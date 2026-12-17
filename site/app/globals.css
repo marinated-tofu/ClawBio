@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ClawBio theme: GitHub-style lab terminal. Green is the brand accent. */
+:root {
+  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: #1f2328;
+  --card: #f6f8fa;
+  --card-foreground: #1f2328;
+  --popover: #ffffff;
+  --popover-foreground: #1f2328;
+  --primary: #1a7f37;
+  --primary-foreground: #ffffff;
+  --secondary: #eaeef2;
+  --secondary-foreground: #1f2328;
+  --muted: #f6f8fa;
+  --muted-foreground: #59636e;
+  --accent: #dafbe1;
+  --accent-foreground: #116329;
+  --destructive: #cf222e;
+  --border: #d1d9e0;
+  --input: #d1d9e0;
+  --ring: #1a7f37;
+  --chart-1: #1a7f37;
+  --chart-2: #0969da;
+  --chart-3: #9a6700;
+  --chart-4: #cf222e;
+  --chart-5: #8250df;
+}
+
+.dark {
+  --background: #0d1117;
+  --foreground: #e6edf3;
+  --card: #161b22;
+  --card-foreground: #e6edf3;
+  --popover: #161b22;
+  --popover-foreground: #e6edf3;
+  --primary: #3fb950;
+  --primary-foreground: #0d1117;
+  --secondary: #21262d;
+  --secondary-foreground: #e6edf3;
+  --muted: #161b22;
+  --muted-foreground: #9198a1;
+  --accent: #12261e;
+  --accent-foreground: #3fb950;
+  --destructive: #f85149;
+  --border: #30363d;
+  --input: #30363d;
+  --ring: #3fb950;
+  --chart-1: #3fb950;
+  --chart-2: #58a6ff;
+  --chart-3: #d29922;
+  --chart-4: #f85149;
+  --chart-5: #bc8cff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-ascii-ink: var(--ascii-ink);
+  --color-ascii-paper: var(--ascii-paper);
+  --color-ascii-blue: var(--ascii-color-blue);
+  --color-ascii-purple: var(--ascii-color-purple);
+  --color-ascii-green: var(--ascii-color-green);
+  --color-ascii-pink: var(--ascii-color-pink);
+  --color-ascii-orange: var(--ascii-color-orange);
+  --color-ascii-red: var(--ascii-color-red);
+  --color-ascii-grey: var(--ascii-color-grey);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  :root {
+    --ascii-ink: var(--primary);
+    --ascii-paper: var(--background);
+    --ascii-cell: 12px;
+    --ascii-font: ui-monospace, "Cascadia Mono", "SF Mono", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+    --ascii-glow: 0.35;
+    --ascii-bloom: var(--ascii-glow);
+    --ascii-color-blue: oklch(0.55 0.17 250);
+    --ascii-color-purple: oklch(0.53 0.2 302);
+    --ascii-color-green: oklch(0.56 0.15 150);
+    --ascii-color-pink: oklch(0.57 0.2 355);
+    --ascii-color-orange: oklch(0.62 0.16 52);
+    --ascii-color-red: oklch(0.55 0.2 27);
+    --ascii-color-grey: oklch(0.56 0.01 250);
+  }
+  .dark {
+    --ascii-ink: var(--primary);
+    --ascii-paper: var(--background);
+    --ascii-glow: 0.9;
+    --ascii-color-blue: oklch(0.72 0.14 240);
+    --ascii-color-purple: oklch(0.72 0.17 304);
+    --ascii-color-green: oklch(0.8 0.17 150);
+    --ascii-color-pink: oklch(0.74 0.17 354);
+    --ascii-color-orange: oklch(0.79 0.15 62);
+    --ascii-color-red: oklch(0.69 0.19 25);
+    --ascii-color-grey: oklch(0.66 0.01 250);
+  }
+}
