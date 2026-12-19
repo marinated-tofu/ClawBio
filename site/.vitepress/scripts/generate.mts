@@ -307,6 +307,12 @@ function addSidebar(path: string, route: string, title: string): void {
   groups.set(s.sidebar, bySidebar)
 }
 
+/**
+ * Generated tool cards, eval fixtures, test data and example outputs: rendered (every Markdown
+ * file has a page) but left out of the local search index, which every reader downloads.
+ */
+const NOT_SEARCHED = /(?:^|\/)(?:galaxy_skills|evals|tests|fixtures|demo_report|expected_output|examples)\//u
+
 function genericPage(src: string, route: string): string {
   const { content, data } = parse(src)
   const fallback = posix.basename(src, '.md').replaceAll(/[-_]+/gu, ' ')
@@ -315,7 +321,7 @@ function genericPage(src: string, route: string): string {
   const body = sanitize(stripFirstH1(content), src).replaceAll(/^# /gmu, '## ')
   out(
     route,
-    `---\ntitle: ${yamlStr(title)}\nsource: ${yamlStr(src)}\neditLink: ${yamlStr(editLink(src))}\n---\n\n# ${title}\n\n` +
+    `---\ntitle: ${yamlStr(title)}\nsource: ${yamlStr(src)}\neditLink: ${yamlStr(editLink(src))}\n${NOT_SEARCHED.test(src) ? 'search: false\n' : ''}---\n\n# ${title}\n\n` +
       `<p class="source-note">Source: <a href="${GH_BLOB}${src}"><code>${src}</code></a></p>\n\n${body.trim() || '_This file is empty._'}\n`,
   )
   return title

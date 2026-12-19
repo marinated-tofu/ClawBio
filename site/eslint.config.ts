@@ -82,6 +82,8 @@ export default defineConfig(
       'vue/require-macro-variable-name': 'error',
       'vue/no-multiple-objects-in-class': 'error',
       'vue/no-static-inline-styles': 'error',
+      'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
+      'vue/define-macros-order': 'error',
       // Off: contradicts the enabled no-non-null-assertion (it asks for `x!` instead of `x as T`).
       '@typescript-eslint/non-nullable-type-assertion-style': 'off',
       // Every accessibility finding fails the build. The catalog labels its inputs with
