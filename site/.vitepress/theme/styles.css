@@ -592,11 +592,3 @@
     font-size: 34px;
   }
 }
-
-/* perf: long pages skip style and layout for sections below the first screenful until they near
-   the viewport (Lighthouse TBT). The first 12 blocks always render, so nothing above the fold shifts;
-   text further down stays in the accessibility tree and find-in-page. */
-.vp-doc > div > :nth-child(n + 13) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 120px;
-}

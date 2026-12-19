@@ -9,3 +9,8 @@
 10109	IGNORE	(Modern Web Application) informational
 90004	IGNORE	(Cross-Origin-Embedder-Policy / Spectre isolation headers) header not settable on GitHub Pages; cross-origin isolation is not used
 90005	IGNORE	(Sec-Fetch-Dest Header is Missing) request header set by browsers, not the server
+10019	IGNORE	(Content-Type Header Empty) only vitepress preview's 404s outside /docs/ and favicon.ico; GitHub Pages sends a content type for every file
+10094	IGNORE	(Base64 Disclosure) matches asset hashes and base64 data URIs in the bundles and pages, not secrets (secrets are checked by npm run guard)
+10099	IGNORE	(Source Code Disclosure - Python) the docs publish Python examples on purpose
+10110	IGNORE	(Dangerous JS Functions) matches the words eval/innerHTML in the security-audit page's text, which documents them
+90003	IGNORE	(Sub Resource Integrity Attribute Missing) Google Fonts stylesheet in a published deck; its CSS varies by browser, so it cannot carry a fixed integrity hash

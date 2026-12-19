@@ -72,7 +72,7 @@ const probe = `() => {
 function failingAudits(
   report: {
     categories: Record<string, { auditRefs?: { id: string; weight: number }[] }>
-    audits: Record<string, { score: number | null }>
+    audits: Record<string, { score: number | null; details?: { items?: { node?: { selector?: string } }[] } }>
   },
   category: string,
 ): string[] {
@@ -80,7 +80,13 @@ function failingAudits(
     const score = report.audits[id]?.score
     return typeof score === 'number' && score < 1
   }
-  return (report.categories[category]?.auditRefs ?? []).filter((a) => a.weight > 0 && below(a.id)).map((a) => a.id)
+  const where = (id: string) => {
+    const node = report.audits[id]?.details?.items?.[0]?.node
+    return node?.selector ? `${id} at ${node.selector}` : id
+  }
+  return (report.categories[category]?.auditRefs ?? [])
+    .filter((a) => a.weight > 0 && below(a.id))
+    .map((a) => where(a.id))
 }
 
 const waived = (page: string, check: string) =>
@@ -128,7 +134,10 @@ try {
     const dir = path.join(tmp, String(pages.length))
     type Report = {
       categories: Record<string, { score: number | null; auditRefs?: { id: string; weight: number }[] }>
-      audits: Record<string, { score: number | null; numericValue?: number }>
+      audits: Record<
+        string,
+        { score: number | null; numericValue?: number; details?: { items?: { node?: { selector?: string } }[] } }
+      >
     }
     let lhr: Report | undefined
     for (let attempt = 0; attempt < 2; attempt++) {

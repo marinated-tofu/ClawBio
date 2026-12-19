@@ -34,9 +34,6 @@ async function scan(page: Page, r: Result): Promise<void> {
   const res = await page.goto(origin + r.page, { waitUntil: 'load' })
   const status = res?.status() ?? 0
   if (status !== (r.page === NOT_FOUND ? 404 : 200)) throw new Error(`HTTP ${status}`)
-  // Render every section so axe can measure contrast below the fold (the theme defers them with
-  // content-visibility: auto for speed; skipped content would only show up as 'incomplete').
-  await page.addStyleTag({ content: '.vp-doc * { content-visibility: visible !important; }' })
   await page.evaluate(() => document.fonts.ready)
   const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze()
   r.violations = axe.violations.map((v) => ({
