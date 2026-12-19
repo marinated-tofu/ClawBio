@@ -1,0 +1,148 @@
+// Unit tests for the pure parts of .vitepress/scripts/generate.mts. Importing the module
+// reads the repository (git ls-files, the catalog) but does not write anything: main()
+// only runs when the file is executed directly.
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import {
+  checkCoverage,
+  checkLegacyUrls,
+  escapeTags,
+  mapLink,
+  pageExists,
+  parseText,
+  problems,
+  routeFor,
+  sanitize,
+  slug,
+  sources,
+} from '../../.vitepress/scripts/generate.mts'
+import type { LegacyUrl } from '../../.vitepress/types.ts'
+
+const GH = 'https://github.com/ClawBio/ClawBio'
+const RAW = 'https://raw.githubusercontent.com/ClawBio/ClawBio/main/'
+
+describe('frontmatter parsing', () => {
+  it('splits YAML frontmatter from the body', () => {
+    const { data, content } = parseText('---\nname: demo\ntags: [a, b]\n---\n# Demo\n', 'x.md')
+    expect(data).toEqual({ name: 'demo', tags: ['a', 'b'] })
+    expect(content.trim()).toBe('# Demo')
+  })
+
+  it('keeps the body when the frontmatter is not valid YAML', () => {
+    const { data, content } = parseText('---\nname: [unclosed\n---\nBody text\n', 'broken.md')
+    expect(data).toEqual({})
+    expect(content).toBe('Body text\n')
+  })
+
+  it('treats a file without frontmatter as all body', () => {
+    expect(parseText('Just text', 'plain.md')).toEqual({ data: {}, content: 'Just text' })
+  })
+})
+
+describe('slug and routes', () => {
+  it('lower-cases and hyphenates each path segment', () => {
+    expect(slug('Docs/My File (v2)')).toBe('docs/my-file-v2-')
+    expect(slug('CHANGELOG')).toBe('changelog')
+  })
+
+  it('routes hand-picked docs, skill pages and other folders', () => {
+    expect(routeFor('docs/usage.md')).toBe('guide/usage')
+    expect(routeFor('README.md')).toBe('guide/readme')
+    expect(routeFor('skills/pharmgx-reporter/SKILL.md')).toBe('skills/pharmgx-reporter')
+    expect(routeFor('skills/pharmgx-reporter/docs.md')).toBe('skills/pharmgx-reporter')
+    expect(routeFor('skills/pharmgx-reporter/Notes On Use.md')).toBe('skills/pharmgx-reporter/notes-on-use')
+    expect(routeFor('skills/Top Level.md')).toBe('skills/repo-top-level')
+    expect(routeFor('docs/some-note.md')).toBe('guide/notes/some-note')
+    expect(routeFor('.github/PULL_REQUEST_TEMPLATE.md')).toBe('community/github/pull_request_template')
+    expect(routeFor('odd/place.md')).toBe('community/repo/odd/place')
+  })
+})
+
+describe('link rewriting', () => {
+  it('maps Markdown files to site routes and keeps the hash', () => {
+    expect(mapLink('docs/usage.md', '#install')).toBe('/guide/usage#install')
+    expect(mapLink('skills/pharmgx-reporter', '')).toBe('/skills/pharmgx-reporter')
+    expect(mapLink('skills', '')).toBe('/skills/')
+    expect(mapLink('.', '')).toBe(GH)
+  })
+
+  it('sends non-Markdown files and folders to GitHub', () => {
+    expect(mapLink('pyproject.toml', '')).toBe(`${GH}/blob/main/pyproject.toml`)
+    expect(mapLink('scripts', '')).toBe(`${GH}/tree/main/scripts`)
+  })
+
+  it('rewrites relative links and images, leaving absolute URLs and anchors alone', () => {
+    const md = [
+      '[usage](usage.md#run) [site](https://example.org) [top](#top)',
+      '![logo](img/logo.png)',
+      '<a href="../README.md">readme</a>',
+    ].join('\n')
+    const out = sanitize(md, 'docs/index.md').split('\n')
+    expect(out[0]).toBe('[usage](/guide/usage#run) [site](https://example.org) [top](#top)')
+    expect(out[1]).toBe(`![logo](${RAW}docs/img/logo.png)`)
+    expect(out[2]).toBe('<a href="/guide/readme">readme</a>')
+  })
+
+  it('leaves links as written when rewrite is off', () => {
+    expect(sanitize('[a](b.md)', 'docs/x.md', false)).toBe('[a](b.md)')
+  })
+})
+
+describe('sanitising for Vue', () => {
+  it('escapes mustaches outside code', () => {
+    expect(sanitize('Hello {{ name }}', 'x.md', false)).toBe('Hello &#123;&#123; name &#125;&#125;')
+  })
+
+  it('leaves inline code and fenced blocks untouched', () => {
+    expect(sanitize('Use `{{ x }}` <T>', 'x.md', false)).toBe('Use `{{ x }}` &lt;T&gt;')
+    const fenced = '```\n{{ raw }} <Unknown>\n```'
+    expect(sanitize(fenced, 'x.md', false)).toBe(fenced)
+  })
+
+  it('closes an unclosed fence so it cannot swallow the page', () => {
+    expect(sanitize('~~~\ncode', 'x.md', false)).toBe('~~~\ncode\n~~~')
+  })
+
+  it('escapes unknown tags and keeps allowed ones and autolinks', () => {
+    expect(escapeTags('<sample-id> and <Foo bar="1">')).toBe('&lt;sample-id&gt; and &lt;Foo bar="1"&gt;')
+    expect(escapeTags('<b>bold</b> <br>')).toBe('<b>bold</b> <br>')
+    expect(escapeTags('<https://example.org>')).toBe('<https://example.org>')
+    expect(escapeTags('a <b unterminated')).toBe('a &lt;b unterminated')
+  })
+})
+
+describe('coverage check', () => {
+  it('passes when every tracked Markdown file has a page', () => {
+    problems.length = 0
+    const result = checkCoverage(new Set(sources))
+    expect(problems).toEqual([])
+    expect(result.total).toBe(sources.length)
+  })
+
+  it('lists the files that have no page', () => {
+    problems.length = 0
+    checkCoverage(new Set(sources.filter((s) => s !== 'docs/usage.md')))
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain('docs/usage.md')
+    problems.length = 0
+  })
+})
+
+describe('redirect mapping (docs.clawbio.ai URLs)', () => {
+  const legacy = JSON.parse(
+    readFileSync(new URL('../../.vitepress/data/legacy-urls.json', import.meta.url), 'utf8'),
+  ) as LegacyUrl[]
+
+  it('maps every old URL to a page that exists', () => {
+    problems.length = 0
+    expect(checkLegacyUrls()).toBe(legacy.length)
+    expect(problems).toEqual([])
+    for (const [from, to] of legacy) expect(pageExists(to), `${from} -> ${to}`).toBe(true)
+  })
+
+  it('reports a route with no page', () => {
+    expect(pageExists('/no/such/page')).toBe(false)
+    expect(pageExists('/')).toBe(true)
+    expect(pageExists('/skills/#anchor')).toBe(true)
+  })
+})

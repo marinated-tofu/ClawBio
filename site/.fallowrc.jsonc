@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/v3.59.1/schema.json",
+  // Not part of the site's code: build output, generated pages and data, and decks and
+  // assets copied as published.
+  "ignorePatterns": [".vitepress/dist/**", ".vitepress/cache/**", ".vitepress/generated/**", "public/**"],
+  // Run by path rather than imported: VitePress' config, node scripts and checks, the
+  // tests, and the linters', formatter's and test runner's config files.
+  "entry": [
+    ".vitepress/config.ts",
+    ".vitepress/scripts/*.{mts,mjs}",
+    "checks/*.mts",
+    "tests/**/*.test.ts",
+    "*.config.{ts,mts}",
+  ],
+  // Peer dependency that stylelint-config-recommended-vue loads to parse <style> in .vue files.
+  "ignoreDependencies": ["postcss-html"],
+  "rules": {
+    // Exception: this is a static site. `vitepress build` bundles every package into
+    // .vitepress/dist, nothing installs production dependencies, so all packages are build
+    // tools and belong in devDependencies.
+    "dev-dependency-in-production": "off",
+  },
+}

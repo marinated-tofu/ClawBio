@@ -69,7 +69,7 @@ export interface Facts {
   repo: string
 }
 
-export interface LeaderboardRow {
+interface LeaderboardRow {
   skill: string
   pass: string
   rate: string

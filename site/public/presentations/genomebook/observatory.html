@@ -217,7 +217,7 @@ async function loadObservatory() {
 
     // Populate trait selector
     const sel = document.getElementById('trait-selector');
-    sel.innerHTML = '';
+    sel.replaceChildren();
     for (const t of (obsData.trait_names || [])) {
       const opt = document.createElement('option');
       opt.value = t; opt.textContent = t.replace(/_/g, ' ');

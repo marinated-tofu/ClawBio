@@ -8,7 +8,7 @@ import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 import type { Facts } from './types.ts'
 
 // Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
-const read = (p: string) => JSON.parse(readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8'))
+const read = (p: string): unknown => JSON.parse(readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8'))
 const facts = read('./generated/facts.json') as Facts
 const skills = read('./generated/skills.json') as Array<{ name: string; title: string; status: string }>
 const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>

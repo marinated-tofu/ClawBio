@@ -1,0 +1,69 @@
+// ESLint covers what oxlint cannot: Vue templates, Vue accessibility, and the
+// typescript-eslint type-aware rules oxlint has no port of. Every rule oxlint already
+// runs (from .oxlintrc.json) is switched off at the end via eslint-plugin-oxlint.
+// `npm run lint:design` runs the design-token rules in eslint.design.config.ts.
+import js from '@eslint/js'
+import oxlint from 'eslint-plugin-oxlint'
+import pluginVue from 'eslint-plugin-vue'
+import vueA11y from 'eslint-plugin-vuejs-accessibility'
+import { defineConfig } from 'eslint/config'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
+
+export const ignores = [
+  '.vitepress/dist/**',
+  '.vitepress/cache/**',
+  '.vitepress/generated/**',
+  'node_modules/**',
+  'coverage/**',
+  'test-results/**',
+  'public/**',
+]
+
+export default defineConfig(
+  { ignores },
+  js.configs.recommended,
+  tseslint.configs.recommendedTypeChecked,
+  // recommended includes the perf/correctness template rules: vue/no-use-v-if-with-v-for,
+  // vue/require-v-for-key, vue/valid-v-for, vue/no-mutating-props, vue/no-side-effects-in-computed-properties.
+  pluginVue.configs['flat/recommended'],
+  vueA11y.configs['flat/recommended'],
+  {
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+      parserOptions: {
+        parser: tseslint.parser,
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+        extraFileExtensions: ['.vue'],
+      },
+    },
+    rules: {
+      // Exception: VitePress components are single-word by convention (Layout, etc.).
+      'vue/multi-word-component-names': 'off',
+      // Exception: layout and whitespace are Prettier's job (`npm run format:check`).
+      'vue/max-attributes-per-line': 'off',
+      'vue/singleline-html-element-content-newline': 'off',
+      'vue/html-self-closing': 'off',
+      'vue/html-indent': 'off',
+      'vue/html-closing-bracket-newline': 'off',
+      'vue/multiline-html-element-content-newline': 'off',
+      // Extra Vue performance and correctness rules beyond `recommended`.
+      'vue/no-unused-refs': 'error',
+      'vue/no-useless-v-bind': 'error',
+      'vue/no-unused-properties': 'error',
+      'vue/require-typed-ref': 'error',
+      'vue/no-ref-object-reactivity-loss': 'error',
+      'vue/prefer-use-template-ref': 'error',
+      // Every accessibility finding fails the build. The catalog labels its inputs with
+      // <label for> wrapping the control, so either nesting or an id satisfies the rule.
+      'vuejs-accessibility/label-has-for': ['error', { required: { some: ['nesting', 'id'] } }],
+    },
+  },
+  {
+    // Plain JS files are not in tsconfig.json, so no type information there.
+    files: ['**/*.{js,mjs,cjs}'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
+  oxlint.buildFromOxlintConfigFile('./.oxlintrc.json'),
+)

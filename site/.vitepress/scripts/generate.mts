@@ -234,7 +234,7 @@ function sanitize(md: string, srcFile: string, rewrite = true): string {
 
 const stripFirstH1 = (md: string): string => md.replace(/^\s*#\s+(.+)\n/, '')
 const firstH1 = (md: string): string | undefined => md.match(/^#\s+(.+)$/m)?.[1]?.trim()
-const yamlStr = (s: unknown): string => JSON.stringify(String(s ?? ''))
+const yamlStr = (s: string): string => JSON.stringify(s)
 const editLink = (p: string): string => `${GH}/edit/main/${p}`
 const cleanTitle = (t: unknown): string =>
   String(t)
@@ -243,7 +243,11 @@ const cleanTitle = (t: unknown): string =>
     .trim()
 
 function parse(src: string): { content: string; data: Record<string, unknown> } {
-  const raw = readFileSync(join(REPO, src), 'utf8')
+  return parseText(readFileSync(join(REPO, src), 'utf8'), src)
+}
+
+/** Split frontmatter from the body; a file whose frontmatter won't parse keeps its body only. */
+function parseText(raw: string, src: string): { content: string; data: Record<string, unknown> } {
   try {
     const { content, data } = matter(raw)
     return { content, data }
@@ -292,7 +296,7 @@ function skillRecord(name: string): SkillRecord {
   return {
     name,
     title: cleanTitle(firstH1(content) || name) || name,
-    description: String(c.description || fm.description || '').trim(),
+    description: (c.description || fm.description || '').trim(),
     status: c.status || 'planned',
     tier: c.maturity_tier || 'spec-only',
     version: c.version || meta.version || '',
@@ -431,11 +435,11 @@ function checkCatalog(): void {
 }
 
 function checkCoverage(rendered: Set<string>): { total: number; excluded: number } {
-  const ex = JSON.parse(
+  const { exclude: ex } = JSON.parse(
     readFileSync(join(SITE, 'md-coverage-exclude.jsonc'), 'utf8')
       .replace(/^\s*\/\/.*$/gm, '')
       .replace(/,(\s*[}\]])/g, '$1'),
-  ).exclude as { path: string; reason: string }[]
+  ) as { exclude: { path: string; reason: string }[] }
   const excluded = new Set(ex.map((e) => e.path))
   const missing = tracked.filter(
     (f) => !rendered.has(f) && !excluded.has(f) && !(f.startsWith('site/') && f !== 'site/README.md'),
@@ -535,7 +539,19 @@ function main(): void {
   }
 }
 
-export { escapeTags, mapLink, pageExists, routeFor, sanitize, slug }
+export {
+  checkCoverage,
+  checkLegacyUrls,
+  escapeTags,
+  mapLink,
+  pageExists,
+  parseText,
+  problems,
+  routeFor,
+  sanitize,
+  slug,
+  sources,
+}
 
 // Run when executed (`node generate.mts`), not when imported by the unit tests.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()

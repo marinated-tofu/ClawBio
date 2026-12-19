@@ -19,6 +19,14 @@
     "skipLibCheck": true,
     "jsx": "preserve"
   },
-  "include": [".vitepress/**/*.ts", ".vitepress/**/*.mts", ".vitepress/**/*.vue", "tests/**/*.ts", "*.ts", "*.mts"],
+  "include": [
+    ".vitepress/**/*.ts",
+    ".vitepress/**/*.mts",
+    ".vitepress/**/*.vue",
+    "tests/**/*.ts",
+    "checks/**/*.mts",
+    "*.ts",
+    "*.mts"
+  ],
   "exclude": ["node_modules", ".vitepress/dist", ".vitepress/cache"]
 }
