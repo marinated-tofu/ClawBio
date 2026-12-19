@@ -32,16 +32,13 @@ The terminal is the text window agents live in. You only need it to run three co
 :::tabs
 == Mac
 
-
 Press <kbd>Cmd</kbd>+<kbd>Space</kbd>, type **Terminal**, press <kbd>Enter</kbd>.
 
 == Windows
 
-
 Press the Windows key, type **PowerShell**, press <kbd>Enter</kbd>. Your prompt starts with `PS C:\`.
 
 == Linux
-
 
 Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>, or open **Terminal** from your applications menu.
 
@@ -53,7 +50,6 @@ Copy one line, paste it into the terminal, press <kbd>Enter</kbd>, and wait for 
 
 :::tabs
 == Claude Code
-
 
 Needs a Claude **Pro, Max, Team or Enterprise** account ([claude.ai](https://claude.ai)).
 
@@ -78,7 +74,6 @@ claude --version
 Prefer clicking to typing? The [Claude Code desktop app](https://claude.com/download) does the same job without a terminal.
 
 == Codex
-
 
 Needs a ChatGPT **Plus, Pro, Business or Enterprise** account ([chatgpt.com](https://chatgpt.com)).
 
@@ -109,7 +104,6 @@ Agents work inside one folder at a time. Make an empty one for your genomics wor
 :::tabs
 == Claude Code
 
-
 ```bash
 mkdir clawbio-lab
 cd clawbio-lab
@@ -117,7 +111,6 @@ claude
 ```
 
 == Codex
-
 
 ```bash
 mkdir clawbio-lab
@@ -167,7 +160,7 @@ Prefer [conda](https://docs.conda.io/)? `conda install -c bioconda clawbio`.
 
 Using [Claude Code](https://claude.com/claude-code)? Install the skills as a plugin:
 
-```
+```text
 /plugin marketplace add ClawBio/ClawBio
 /plugin install clawbio
 ```
@@ -183,7 +176,6 @@ uv run python clawbio.py run pharmgx --demo
 
 <h2 class="section-heading">Explore</h2>
 
-
 <div class="tutorial-cards">
 
 <a class="tutorial-card" href="/tutorials/rnaseq-de-workshop">
@@ -194,7 +186,6 @@ uv run python clawbio.py run pharmgx --demo
   <h3 class="tutorial-card__title">Build One Useful, Verifiable Skill</h3>
   <p class="tutorial-card__desc">Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution. Includes slides and a team worksheet.</p>
 </a>
-
 
 <a class="tutorial-card" href="/tutorials/conversational-genome">
   <div class="tutorial-card__header">
@@ -222,8 +213,6 @@ uv run python clawbio.py run pharmgx --demo
   <h3 class="tutorial-card__title">Setup</h3>
   <p class="tutorial-card__desc">Install an AI coding agent, connect it to a model provider, and run your first prompt.</p>
 </a>
-
-
 
 <a class="tutorial-card" href="/tutorials/build-a-skill">
   <div class="tutorial-card__header">
@@ -277,6 +266,5 @@ uv run python clawbio.py run pharmgx --demo
 </a>
 
 </div>
-
 
 [Skill Library](/skills/) · [SKILL.md Spec](/reference/skillmd-spec) · [Contributing](/contributing/) · [All Tutorials](/tutorials/) · [Presentations](/presentations/)

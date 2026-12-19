@@ -1,5 +1,5 @@
 ---
-title: "Context Management"
+title: 'Context Management'
 description: Understand context windows, cost scaling, and how to keep ClawBio agent runs cheap and accurate.
 ---
 
@@ -32,13 +32,13 @@ Every message re-sends the **entire conversation** to the API — your rules, al
 
 **Cost scales linearly** — every message re-sends the full window.
 
-| Model | $/MTok input | Context window | Cost at 50k | Cost at 150k |
-|---|---|---|---|---|
-| GPT-4o mini | $0.15 | 128k | $0.01 | $0.02 |
-| Kimi K2.5 | $0.60 | 256k | $0.03 | $0.09 |
-| Claude Haiku 4.5 | $1.00 | 200k | $0.05 | $0.15 |
-| Claude Sonnet 4.6 | $3.00 | 200k | $0.15 | $0.45 |
-| Claude Opus 4.6 | $5.00 | 200k | $0.25 | $0.75 |
+| Model             | $/MTok input | Context window | Cost at 50k | Cost at 150k |
+| ----------------- | ------------ | -------------- | ----------- | ------------ |
+| GPT-4o mini       | $0.15        | 128k           | $0.01       | $0.02        |
+| Kimi K2.5         | $0.60        | 256k           | $0.03       | $0.09        |
+| Claude Haiku 4.5  | $1.00        | 200k           | $0.05       | $0.15        |
+| Claude Sonnet 4.6 | $3.00        | 200k           | $0.15       | $0.45        |
+| Claude Opus 4.6   | $5.00        | 200k           | $0.25       | $0.75        |
 
 50 messages at 150k tokens on Sonnet = **$22.50 in input costs alone**. Context management is a billing issue, not just a quality issue.
 
@@ -58,11 +58,11 @@ Resets the conversation entirely. Zero history, zero tool outputs, back to just 
 
 Summarises the entire conversation into a structured digest (~5k tokens) and discards the raw history — typically a **97% reduction**. Unlike `/clear`, it preserves continuity: decisions, file states, and completed work survive in the summary.
 
-| | `/clear` | `/compact` |
-|---|---|---|
-| History after | Gone | Summarised (~5k tokens) |
-| When to use | Between tasks | Mid-task, keep continuity |
-| Cost | Free | One summary call |
+|               | `/clear`      | `/compact`                |
+| ------------- | ------------- | ------------------------- |
+| History after | Gone          | Summarised (~5k tokens)   |
+| When to use   | Between tasks | Mid-task, keep continuity |
+| Cost          | Free          | One summary call          |
 
 ### Check Your Context
 

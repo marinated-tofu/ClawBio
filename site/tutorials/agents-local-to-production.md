@@ -1,5 +1,5 @@
 ---
-title: "Agents: Local to Production"
+title: 'Agents: Local to Production'
 description: Build an AI agent on a local open model, inspect every step, move its tools into an MCP server, and test how its behaviour changes when you swap the model.
 ---
 
@@ -139,11 +139,11 @@ From the model's side nothing changes: the events are identical. In the graph vi
 
 Same agent, same tools, same instruction, four questions. Only the model string changed.
 
-| Question | Gemma 4 e4b (local) | Claude Sonnet 5.5 |
-|---|---|---|
-| What does DPYD do? | 1 tool call, correct, 3.1 s | 1 tool call, correct, 2.7 s |
-| What does BRCA1 do? (not in the tools) | Said not found, 13.7 s | Said not found and listed what it does cover, 3.5 s |
-| Which of your genes is on chromosome 10? | `list_genes` then one lookup, correct, 12.1 s | `list_genes` then all three lookups, correct, 4.0 s |
+| Question                                       | Gemma 4 e4b (local)                                                   | Claude Sonnet 5.5                                                                                |
+| ---------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| What does DPYD do?                             | 1 tool call, correct, 3.1 s                                           | 1 tool call, correct, 2.7 s                                                                      |
+| What does BRCA1 do? (not in the tools)         | Said not found, 13.7 s                                                | Said not found and listed what it does cover, 3.5 s                                              |
+| Which of your genes is on chromosome 10?       | `list_genes` then one lookup, correct, 12.1 s                         | `list_genes` then all three lookups, correct, 4.0 s                                              |
 | Is codeine safe for a CYP2D6 poor metaboliser? | **No tool calls.** Answered from training, raw reasoning in the reply | One lookup, said the tool "returned nothing more specific", then answered from its own knowledge |
 
 The Gemini column failed on every question with `API key not valid`, which turned out to be a duplicated key name in my environment file with the stale value first. A configuration bug, not a model result.

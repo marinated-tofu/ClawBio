@@ -12,7 +12,7 @@ description: Get started with AI coding agents for bioinformatics
 
 This tutorial introduces AI coding agents: tools that can read files, write code, and run commands on your computer. They are different from chatbots because they act on your local environment directly.
 
-*Adapted from Jay Moore's [Skills Cookbook](https://neurogenomics.github.io/agentic-life-sciences-tutorial/) at Imperial College London.*
+_Adapted from Jay Moore's [Skills Cookbook](https://neurogenomics.github.io/agentic-life-sciences-tutorial/) at Imperial College London._
 
 ---
 
@@ -22,11 +22,11 @@ A coding agent is not a single thing — it is a stack of three layers:
 
 ![Agent → Provider → Model](/assets/images/stack-of-agents.svg){.svg-light-bg}
 
-| Layer | What it does | Examples |
-|-------|-------------|----------|
-| **Agent** | Local program that reads files, runs commands, writes code | GitHub Copilot, Claude Code, OpenCode |
-| **Provider** | Service hosting the AI model | GitHub, Anthropic, OpenRouter |
-| **Model** | The LLM generating code | Claude Sonnet 4, GPT-4.1, Kimi K2.5 |
+| Layer        | What it does                                               | Examples                              |
+| ------------ | ---------------------------------------------------------- | ------------------------------------- |
+| **Agent**    | Local program that reads files, runs commands, writes code | GitHub Copilot, Claude Code, OpenCode |
+| **Provider** | Service hosting the AI model                               | GitHub, Anthropic, OpenRouter         |
+| **Model**    | The LLM generating code                                    | Claude Sonnet 4, GPT-4.1, Kimi K2.5   |
 
 The agent runs on your machine. It sends your prompt (plus file context) to the provider, gets a response, and executes it locally. Your genomic data stays on your laptop.
 

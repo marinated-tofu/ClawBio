@@ -21,13 +21,13 @@ Railway auto-detects Python projects and installs dependencies from `pyproject.t
 
 In the Railway dashboard, go to **Variables** and add:
 
-| Variable | Value |
-|---|---|
-| `LLM_API_KEY` | Your LLM provider API key |
-| `LLM_BASE_URL` | Provider endpoint (optional — defaults to OpenAI) |
-| `CLAWBIO_MODEL` | Model name (e.g. `gemini-2.0-flash`) |
-| `TELEGRAM_BOT_TOKEN` | From @BotFather |
-| `RATE_LIMIT_PER_HOUR` | `10` (or your preferred limit) |
+| Variable              | Value                                             |
+| --------------------- | ------------------------------------------------- |
+| `LLM_API_KEY`         | Your LLM provider API key                         |
+| `LLM_BASE_URL`        | Provider endpoint (optional — defaults to OpenAI) |
+| `CLAWBIO_MODEL`       | Model name (e.g. `gemini-2.0-flash`)              |
+| `TELEGRAM_BOT_TOKEN`  | From @BotFather                                   |
+| `RATE_LIMIT_PER_HOUR` | `10` (or your preferred limit)                    |
 
 ::: tip Use Google Gemini for free hosting
 Pair Railway's free tier with Gemini's free API (1,500 req/day) for a zero-cost bot deployment.
@@ -73,10 +73,10 @@ Railway provides built-in logging and metrics:
 
 ## Cost Considerations
 
-| Plan | Included | Overage |
-|---|---|---|
+| Plan  | Included                | Overage       |
+| ----- | ----------------------- | ------------- |
 | Hobby | $5/mo, 8 GB RAM, 8 vCPU | $0.000231/min |
-| Pro | $20/mo, more resources | Usage-based |
+| Pro   | $20/mo, more resources  | Usage-based   |
 
 A Telegram bot running ClawBio skills typically uses minimal resources — the LLM provider handles the heavy computation. The main cost is your LLM API usage, not Railway hosting.
 

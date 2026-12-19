@@ -1,5 +1,5 @@
 ---
-title: "Authored skills in agentic pharmacogenomics (Cell Genomics 2027)"
+title: 'Authored skills in agentic pharmacogenomics (Cell Genomics 2027)'
 description: Trust is engineered, and then checked. Eight AI models, 110 pharmacogenomic cases, 13,200 evaluations of authored skills against retrieval and model memory.
 ---
 
@@ -7,7 +7,7 @@ description: Trust is engineered, and then checked. Eight AI models, 110 pharmac
 
 **Trust is not a property of the model. It is engineered, and then checked.**
 
-Corpas M, Iacoangeli A, Bourdenx M, Aldraimli M, Jabalameli MR, Skene N, Guio H, Fatumo S. *Authored skills improve accuracy in agentic pharmacogenomics but do not establish end-to-end clinical validation.* Cell Genomics 7, 101449 (2027). Open access, CC BY 4.0.
+Corpas M, Iacoangeli A, Bourdenx M, Aldraimli M, Jabalameli MR, Skene N, Guio H, Fatumo S. _Authored skills improve accuracy in agentic pharmacogenomics but do not establish end-to-end clinical validation._ Cell Genomics 7, 101449 (2027). Open access, CC BY 4.0.
 
 <div style="text-align: center; margin: 2em 0;">
   <a href="https://doi.org/10.1016/j.xgen.2026.101449" class="md-button md-button--primary">Read the paper</a>
@@ -31,12 +31,12 @@ Pharmacogenomics was chosen because it is one of the few places in genomics wher
 
 ## What builds trust
 
-| Configuration | Agreement with authored recommendations |
-|---|---|
-| Model memory (free generation) | 63.0% |
-| Model handed guideline prose (RAG generation) | 55.5% |
-| Model given the authored skill | 97.1% |
-| Authored skill executed as code | 97.2% |
+| Configuration                                 | Agreement with authored recommendations |
+| --------------------------------------------- | --------------------------------------- |
+| Model memory (free generation)                | 63.0%                                   |
+| Model handed guideline prose (RAG generation) | 55.5%                                   |
+| Model given the authored skill                | 97.1%                                   |
+| Authored skill executed as code               | 97.2%                                   |
 
 Executed as code, the decision is deterministic (the same input gives the same answer, whichever model is in front of it), auditable (every answer traces to its rule) and able to abstain instead of guessing.
 

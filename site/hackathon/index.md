@@ -1,5 +1,5 @@
 ---
-title: "ClawBio Hackathons: Agentic Genomics"
+title: 'ClawBio Hackathons: Agentic Genomics'
 description: Build bioinformatics AI agent skills with ClawBio. Recap from our first hackathon at Imperial College London and guide for future events.
 ---
 
@@ -28,7 +28,7 @@ below.
 
 ## Hackathon #1: Imperial College London
 
-**19 March 2026 | Sir Michael Uren Hub, White City Campus**
+19 March 2026 | Sir Michael Uren Hub, White City Campus
 
 Our first hackathon brought together 70+ participants from across genomics, AI engineering, proteomics, clinical diagnostics, and epidemiology. In a single afternoon, attendees built and submitted 8 new bioinformatics skills as pull requests to ClawBio.
 
@@ -36,27 +36,27 @@ Our first hackathon brought together 70+ participants from across genomics, AI e
 
 - ![Presentation](/hackathon/img/img1.jpg)
 
-    **Opening session.** Full room for the welcome talks at the Sir Michael Uren Hub.
+  **Opening session.** Full room for the welcome talks at the Sir Michael Uren Hub.
 
 - ![Organisers presenting](/hackathon/img/img2.jpg)
 
-    **Manuel Corpas and Jay Moore** introduce ClawBio and the docs.clawbio.ai hackathon guide.
+  **Manuel Corpas and Jay Moore** introduce ClawBio and the docs.clawbio.ai hackathon guide.
 
 - ![Speaker presenting](/hackathon/img/img4.jpg)
 
-    **Guided tutorial.** Walking through agentic tools and skill building, step by step.
+  **Guided tutorial.** Walking through agentic tools and skill building, step by step.
 
 - ![Hacking session](/hackathon/img/img7.jpg)
 
-    **Build time.** Laptops open, skills taking shape across all five tracks.
+  **Build time.** Laptops open, skills taking shape across all five tracks.
 
 - ![Breakout area](/hackathon/img/img5.jpg)
 
-    **Breakout hacking** with sunset views over White City. Discussions on reproducibility, sensitive biodata, and the future of agentic genomics.
+  **Breakout hacking** with sunset views over White City. Discussions on reproducibility, sensitive biodata, and the future of agentic genomics.
 
 - ![Jay Moore](/hackathon/img/img6.jpg)
 
-    **Jay Moore** (Imperial) between mentoring rounds.
+  **Jay Moore** (Imperial) between mentoring rounds.
 
 </div>
 
@@ -66,29 +66,29 @@ Our first hackathon brought together 70+ participants from across genomics, AI e
 
 ### By the numbers
 
-| Metric | Value |
-|--------|-------|
-| Registrants | 99+ |
-| Attended | 70+ |
-| Skill PRs submitted | 8 |
-| GitHub stars (day of event) | 468 |
-| Forks | 83 |
-| Repo views (14 days) | 10,972 |
-| Unique cloners | 645 |
-| Tracks | 5 (AI engineers, genomics, proteomics, clinical, epi) |
+| Metric                      | Value                                                 |
+| --------------------------- | ----------------------------------------------------- |
+| Registrants                 | 99+                                                   |
+| Attended                    | 70+                                                   |
+| Skill PRs submitted         | 8                                                     |
+| GitHub stars (day of event) | 468                                                   |
+| Forks                       | 83                                                    |
+| Repo views (14 days)        | 10,972                                                |
+| Unique cloners              | 645                                                   |
+| Tracks                      | 5 (AI engineers, genomics, proteomics, clinical, epi) |
 
 ### Skills submitted on the day
 
-| Skill | Author | Description |
-|-------|--------|-------------|
-| PubMed Summariser | @emanueleriontino | PubMed research briefing from gene or disease query |
-| Protocols.io Bridge | @camlloyd | Search and retrieve lab protocols |
-| Skill Builder | @thepigdestroyer | Scaffold new ClawBio skills from spec |
-| Variant Annotation | @toby-clark4 | Annotate variants with ClinVar and gnomAD |
-| Variant Annotation | @HadiKhan-dev | Alternative variant annotation approach |
-| Bioconductor Bridge | @HDash | Doc-enriched Bioconductor package discovery |
-| FHIR PGx | @MarceloGal | Fetch electronic clinical pharmacogenomics data |
-| Clinical Trial Finder | @Duvet05 | Find clinical trials with multiple output formats |
+| Skill                 | Author            | Description                                         |
+| --------------------- | ----------------- | --------------------------------------------------- |
+| PubMed Summariser     | @emanueleriontino | PubMed research briefing from gene or disease query |
+| Protocols.io Bridge   | @camlloyd         | Search and retrieve lab protocols                   |
+| Skill Builder         | @thepigdestroyer  | Scaffold new ClawBio skills from spec               |
+| Variant Annotation    | @toby-clark4      | Annotate variants with ClinVar and gnomAD           |
+| Variant Annotation    | @HadiKhan-dev     | Alternative variant annotation approach             |
+| Bioconductor Bridge   | @HDash            | Doc-enriched Bioconductor package discovery         |
+| FHIR PGx              | @MarceloGal       | Fetch electronic clinical pharmacogenomics data     |
+| Clinical Trial Finder | @Duvet05          | Find clinical trials with multiple output formats   |
 
 ### Institutions represented
 
@@ -143,13 +143,13 @@ SKILL.md is not just documentation. It is the contract that tells humans and AI 
 
 ### Who is this for?
 
-| You are... | You already know | You do not need to know | Good first project |
-|------------|-----------------|------------------------|--------------------|
-| **AI / software engineer** | APIs, Python, automation | Any biology or genomics | [PubMed Summariser](/hackathon/projects/pubmed-summariser), [Clinical Trial Finder](/hackathon/projects/clinical-trial-finder) |
-| **Genomics researcher** | VCFs, pipelines, domain expertise | Agentic AI or SKILL.md | [Variant Annotation](/hackathon/projects/variant-annotation), [QC Report](/hackathon/projects/qc-report) |
-| **Proteomics / multi-omics** | Mass spec, protein databases | ClawBio (no skills exist yet) | [Protein Interaction Mapper](/hackathon/projects/protein-interaction), [Protein Domain Annotator](/hackathon/projects/protein-domain) |
-| **Clinical / diagnostics** | Variant classification, PGx | Agent frameworks | [PGx Interaction Checker](/hackathon/projects/pgx-interaction-checker) |
-| **Epidemiology / public health** | Population data, outbreak analysis | Python scripting (helpers available) | [Vaccine Equity Scorer](/hackathon/projects/vaccine-equity), [GBD Visualiser](/hackathon/projects/gbd-visualiser) |
+| You are...                       | You already know                   | You do not need to know              | Good first project                                                                                                                    |
+| -------------------------------- | ---------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **AI / software engineer**       | APIs, Python, automation           | Any biology or genomics              | [PubMed Summariser](/hackathon/projects/pubmed-summariser), [Clinical Trial Finder](/hackathon/projects/clinical-trial-finder)        |
+| **Genomics researcher**          | VCFs, pipelines, domain expertise  | Agentic AI or SKILL.md               | [Variant Annotation](/hackathon/projects/variant-annotation), [QC Report](/hackathon/projects/qc-report)                              |
+| **Proteomics / multi-omics**     | Mass spec, protein databases       | ClawBio (no skills exist yet)        | [Protein Interaction Mapper](/hackathon/projects/protein-interaction), [Protein Domain Annotator](/hackathon/projects/protein-domain) |
+| **Clinical / diagnostics**       | Variant classification, PGx        | Agent frameworks                     | [PGx Interaction Checker](/hackathon/projects/pgx-interaction-checker)                                                                |
+| **Epidemiology / public health** | Population data, outbreak analysis | Python scripting (helpers available) | [Vaccine Equity Scorer](/hackathon/projects/vaccine-equity), [GBD Visualiser](/hackathon/projects/gbd-visualiser)                     |
 
 ---
 
@@ -358,12 +358,12 @@ ClawBio currently has zero proteomics skills. Build the first one.
 
 ### Judging Criteria
 
-| Criterion | Weight |
-|-----------|--------|
-| Domain correctness | 40% |
-| Reproducibility | 25% |
-| Usefulness | 20% |
-| Code quality | 15% |
+| Criterion          | Weight |
+| ------------------ | ------ |
+| Domain correctness | 40%    |
+| Reproducibility    | 25%    |
+| Usefulness         | 20%    |
+| Code quality       | 15%    |
 
 ---
 

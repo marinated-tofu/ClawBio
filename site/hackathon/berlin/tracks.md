@@ -1,5 +1,5 @@
 ---
-title: "Berlin Challenges"
+title: 'Berlin Challenges'
 description: Three genomics challenges for the ClawBio + Nebius hackathon in Berlin. Paste a prompt into the BioNeMo Research Agent and build on real public data.
 ---
 
@@ -62,11 +62,11 @@ you hoped it had.
 The agent reaches the skill library through three tools. Names may be prefixed in
 your environment, so let the agent find them rather than typing them yourself.
 
-| Tool | What it does |
-|---|---|
-| `clawbio_list_skills(query)` | Search the library. Empty query lists everything. |
-| `clawbio_describe_skill(name)` | Read a skill's contract: inputs, outputs, safety rules |
-| `clawbio_run_skill(skill, demo, input_path, output_dir, extra_args)` | Run it |
+| Tool                                                                 | What it does                                           |
+| -------------------------------------------------------------------- | ------------------------------------------------------ |
+| `clawbio_list_skills(query)`                                         | Search the library. Empty query lists everything.      |
+| `clawbio_describe_skill(name)`                                       | Read a skill's contract: inputs, outputs, safety rules |
+| `clawbio_run_skill(skill, demo, input_path, output_dir, extra_args)` | Run it                                                 |
 
 Two things worth knowing. Skills are called by their **short alias**, so it is
 `prs`, not `gwas-prs`, and `acmg`, not `clinical-variant-reporter`. Ask the agent to
@@ -147,11 +147,11 @@ scores higher today than a confident guess.
 Start with step 0.
 ```
 
-| | |
-|---|---|
-| **Hour one** | Reproduce the 30 paternal and 38 maternal labels, with every filter visible. |
+|              |                                                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Hour one** | Reproduce the 30 paternal and 38 maternal labels, with every filter visible.                                                                                       |
 | **Hour two** | Add one missing evidence layer, such as build-matched population frequency or updated consequence annotation. Keep it separate from the inherited teaching labels. |
-| **Stretch** | An explicit abstention list with a reason attached to every entry. |
+| **Stretch**  | An explicit abstention list with a reason attached to every entry.                                                                                                 |
 
 **The gap worth attacking.** Variants with no gnomAD frequency at all. Absence of a
 frequency is not evidence of rarity, but automated pipelines routinely treat it as though
@@ -247,11 +247,11 @@ Build that verification step into your workflow and show it running when we demo
 Start with step 0.
 ```
 
-| | |
-|---|---|
-| **Hour one** | Tumour versus normal expression and survival for a gene set, via `xena-tcga-gene-query`. |
+|              |                                                                                                                                                       |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Hour one** | Tumour versus normal expression and survival for a gene set, via `xena-tcga-gene-query`.                                                              |
 | **Hour two** | Dependency and evidence. `target-validation-scorer` for a GO/NO-GO with reasoning, `omics-target-evidence-mapper` to aggregate across public sources. |
-| **Stretch** | Prior art. `clinical-trial-finder` and `pubmed-summariser` or `lit-synthesizer`. |
+| **Stretch**  | Prior art. `clinical-trial-finder` and `pubmed-summariser` or `lit-synthesizer`.                                                                      |
 
 ::: danger Every PMID must resolve
 
@@ -346,11 +346,11 @@ An honest "I cannot score this person" is the winning output today.
 Start with step 0.
 ```
 
-| | |
-|---|---|
-| **Hour one** | Compute a PGS Catalog score with `gwas-prs`, on one individual, end to end. |
+|              |                                                                                                                      |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **Hour one** | Compute a PGS Catalog score with `gwas-prs`, on one individual, end to end.                                          |
 | **Hour two** | Stratify. `claw-ancestry-pca` against SGDP, then `equity-scorer` for heterozygosity, FST and composite HEIM metrics. |
-| **Stretch** | Wire the abstention in, with a stated threshold and a message a clinician could act on. Show it firing. |
+| **Stretch**  | Wire the abstention in, with a stated threshold and a message a clinician could act on. Show it firing.              |
 
 **Other angles.** Measure the blind spot genome-wide: which variants have no frequency
 data in any gnomAD population, and how that count differs by the ancestry of the person
@@ -399,22 +399,22 @@ whichever challenge you picked.
 
 - **Route A: write a new skill**
 
-    One skill, one job, a test, a pull request against ClawBio. The best artefact to take
-    home and the clearest finish line. Ask your agent to scaffold it from an existing
-    skill, or start from [Build a Skill](/hackathon/first-skill) and the
-    [SKILL.md specification](/reference/skillmd-spec).
+  One skill, one job, a test, a pull request against ClawBio. The best artefact to take
+  home and the clearest finish line. Ask your agent to scaffold it from an existing
+  skill, or start from [Build a Skill](/hackathon/first-skill) and the
+  [SKILL.md specification](/reference/skillmd-spec).
 
 - **Route B: chain what exists**
 
-    Compose existing skills into a workflow that answers the question end to end, with
-    provenance visible at every step. Fastest route to a working demo, and the one to
-    pick if your team is new to agents.
+  Compose existing skills into a workflow that answers the question end to end, with
+  provenance visible at every step. Fastest route to a working demo, and the one to
+  pick if your team is new to agents.
 
 - **Route C: host your own model**
 
-    If participant Serverless access is confirmed, put an open biology model behind a
-    Nebius endpoint and have a ClawBio skill call it as a tool. Deepest route, most
-    plumbing risk.
+  If participant Serverless access is confirmed, put an open biology model behind a
+  Nebius endpoint and have a ClawBio skill call it as a tool. Deepest route, most
+  plumbing risk.
 
 </div>
 
@@ -449,10 +449,10 @@ failure case and demo it on purpose.
 
 Three criteria, weighted equally, and they apply the same way to all challenges.
 
-| Criterion | The question |
-|-----------|--------------|
-| **Originality** | Is this a genuinely new angle, or a familiar demo with new branding? |
-| **Impact** | If it worked at scale, would it change what someone can actually do? |
+| Criterion                             | The question                                                                                                                       |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Originality**                       | Is this a genuinely new angle, or a familiar demo with new branding?                                                               |
+| **Impact**                            | If it worked at scale, would it change what someone can actually do?                                                               |
 | **Nebius and ClawBio implementation** | How well does it use the agent, the skill library and the Nebius stack? A shell script in a trenchcoat is not an agentic workflow. |
 
 One hard rule across all challenges: **claims that cannot be checked do not count.** A

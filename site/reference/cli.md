@@ -218,9 +218,9 @@ python3 skills/bio-orchestrator/orchestrator.py --list-skills
 
 ## Common Flags
 
-| Flag | Description |
-|------|-------------|
-| `--input` | Path to input file |
-| `--output` | Path to output directory |
-| `--demo` | Run with built-in demo data |
-| `--help` | Show help message |
+| Flag       | Description                 |
+| ---------- | --------------------------- |
+| `--input`  | Path to input file          |
+| `--output` | Path to output directory    |
+| `--demo`   | Run with built-in demo data |
+| `--help`   | Show help message           |

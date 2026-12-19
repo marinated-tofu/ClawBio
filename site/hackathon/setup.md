@@ -1,5 +1,5 @@
 ---
-title: "Hackathon Setup"
+title: 'Hackathon Setup'
 description: Clone ClawBio, set up your Python environment, and verify everything works.
 ---
 
@@ -65,12 +65,15 @@ You should see a pharmacogenomics report with drug recommendations. If this work
 ## Troubleshooting
 
 ### `ModuleNotFoundError: No module named 'pandas'`
+
 You forgot to activate the virtual environment or install dependencies. Run `pip install -e .`.
 
 ### `Permission denied` on output directory
+
 Create the output directory first: `mkdir -p /tmp/my_output`.
 
 ### macOS: `xcrun: error: invalid active developer path`
+
 Install Xcode command line tools: `xcode-select --install`.
 
 ---

@@ -1,5 +1,5 @@
 ---
-title: "Single Cell Portal"
+title: 'Single Cell Portal'
 description: Build an interactive scRNA-seq viewer using AI and public CELLxGENE data.
 ---
 

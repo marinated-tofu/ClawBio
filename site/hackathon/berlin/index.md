@@ -1,5 +1,5 @@
 ---
-title: "ClawBio + Nebius Hackathon Berlin"
+title: 'ClawBio + Nebius Hackathon Berlin'
 description: One day building AI agents that do real genomics work. Tuesday 18 August 2026, Impact Hub Berlin, hosted with Nebius.
 ---
 
@@ -19,14 +19,14 @@ skills on Nebius infrastructure and demo what you made at half four.
 
 ## Where and when
 
-| | |
-|---|---|
-| **Date** | Tuesday 18 August 2026 |
-| **Doors** | 11:30 |
-| **Programme** | 12:00 to 18:00 |
-| **Venue** | Impact Hub Berlin, room "The Loop" |
-| **Address** | Rollbergstraße 28a, 12053 Berlin |
-| **Cost** | Free, and lunch is provided |
+|               |                                    |
+| ------------- | ---------------------------------- |
+| **Date**      | Tuesday 18 August 2026             |
+| **Doors**     | 11:30                              |
+| **Programme** | 12:00 to 18:00                     |
+| **Venue**     | Impact Hub Berlin, room "The Loop" |
+| **Address**   | Rollbergstraße 28a, 12053 Berlin   |
+| **Cost**      | Free, and lunch is provided        |
 
 Come at 11:30 if you can. We start at 12:00 sharp, and the earlier you are set up on
 Nebius the more you build.
@@ -54,18 +54,18 @@ provenance rather than making a model sound convincing.
 
 ## Running order
 
-| Time | Session |
-|------|---------|
-| 11:30 | Doors open. Arrive, get set up on Nebius |
+| Time  | Session                                                          |
+| ----- | ---------------------------------------------------------------- |
+| 11:30 | Doors open. Arrive, get set up on Nebius                         |
 | 12:00 | Welcome, then genomics in an agentic world, an overview (15 min) |
-| 12:15 | Introduction to Nebius products (20 min) |
+| 12:15 | Introduction to Nebius products (20 min)                         |
 | 12:35 | Using and developing ClawBio skills on Nebius, a primer (30 min) |
-| 12:55 | The three challenges, and how demos are judged |
-| 13:05 | Team formation and lunch |
-| 13:20 | Build |
-| 16:10 | Submissions freeze in `#berlin-demos` |
-| 16:30 | Demos, jury decision and the community vote |
-| 18:00 | Close |
+| 12:55 | The three challenges, and how demos are judged                   |
+| 13:05 | Team formation and lunch                                         |
+| 13:20 | Build                                                            |
+| 16:10 | Submissions freeze in `#berlin-demos`                            |
+| 16:30 | Demos, jury decision and the community vote                      |
+| 18:00 | Close                                                            |
 
 Build time is **2 hours 50 minutes**, 13:20 to the 16:10 freeze. That is the constraint
 every challenge is designed around, and it is worth internalising before you scope your
@@ -79,19 +79,19 @@ Three real problems in genomics. Pick one. The same prize pool applies across al
 
 - **1. End the diagnostic odyssey**
 
-    A public four-person exome pedigree and hundreds of candidate variants. Show the
-    segregation evidence, then be explicit about what cannot be concluded without a
-    clinical phenotype.
+  A public four-person exome pedigree and hundreds of candidate variants. Show the
+  segregation evidence, then be explicit about what cannot be concluded without a
+  clinical phenotype.
 
 - **2. A cancer target you would defend**
 
-    Pick a tumour type in TCGA and shortlist targets. For each one, make the case against
-    it as visible as the case for it. Show us a target you killed.
+  Pick a tumour type in TCGA and shortlist targets. For each one, make the case against
+  it as visible as the case for it. Show us a target you killed.
 
 - **3. Whose genome does this fail?**
 
-    Take a published polygenic score, apply it across ancestries, and find where it stops
-    meaning anything. Then build the agent that declines to report it.
+  Take a published polygenic score, apply it across ancestries, and find where it stops
+  meaning anything. Then build the agent that declines to report it.
 
 </div>
 
@@ -114,10 +114,10 @@ The best projects receive Nebius AI Cloud and Token Factory credits to keep buil
 after the day.
 
 | Place | Nebius AI Cloud | Token Factory |
-|-------|-----------------|---------------|
-| 1st | $1,500 | $500 |
-| 2nd | $1,000 | $250 |
-| 3rd | $500 | $100 |
+| ----- | --------------- | ------------- |
+| 1st   | $1,500          | $500          |
+| 2nd   | $1,000          | $250          |
+| 3rd   | $500            | $100          |
 
 **A jury chooses those three**, on originality, impact, and how well the project uses
 Nebius and ClawBio.
@@ -158,12 +158,12 @@ your first hour goes.
 
 [Join the ClawBio Slack](https://join.slack.com/t/clawbioworkspace/shared_invite/zt-46i2vb0gl-k6XHMJdUWE48odbfmONGFg){.md-button .md-button--primary}
 
-| Channel | For |
-|---------|-----|
-| `#berlin-general` | **Your Nebius link and token**, plus announcements |
-| `#berlin-help` | Stuck on anything. Nebius engineers are in here |
-| `#berlin-teams` | Say what you want to build, find people to build it with |
-| `#berlin-demos` | Post your repo and one line before 16:10 |
+| Channel           | For                                                      |
+| ----------------- | -------------------------------------------------------- |
+| `#berlin-general` | **Your Nebius link and token**, plus announcements       |
+| `#berlin-help`    | Stuck on anything. Nebius engineers are in here          |
+| `#berlin-teams`   | Say what you want to build, find people to build it with |
+| `#berlin-demos`   | Post your repo and one line before 16:10                 |
 
 ## Hosts
 

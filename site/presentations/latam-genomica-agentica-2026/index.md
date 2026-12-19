@@ -1,13 +1,13 @@
 ---
-title: "El Laboratorio de Genómica Agéntica en Sidra"
-description: "Charla en español de Manuel Corpas en el III Webinar Latinoamericano en Análisis Bioinformático (DNA Institute, 14 de noviembre de 2026), con diapositivas y vídeo."
+title: 'El Laboratorio de Genómica Agéntica en Sidra'
+description: 'Charla en español de Manuel Corpas en el III Webinar Latinoamericano en Análisis Bioinformático (DNA Institute, 14 de noviembre de 2026), con diapositivas y vídeo.'
 ---
 
 # El Laboratorio de Genómica Agéntica en Sidra
 
 Manuel Corpas, Sidra Medicine (Doha). III Webinar Latinoamericano en Análisis Bioinformático, organizado por DNA Institute. Charla en directo por Zoom, 14 de noviembre de 2026.
 
-*La IA ya analiza genomas. ¿Cuándo podemos confiar en ella?* Un agente puede analizar un genoma sin que nadie escriba una línea de código, y puede equivocarse con un informe impecable sin que nadie lo note. La charla recorre qué cuenta como agente, por qué el fallo peligroso parece correcto, el caso real del archivo vacío en ClawBio, la evidencia en farmacogenómica y tres niveles de validación según la consecuencia de la decisión.
+_La IA ya analiza genomas. ¿Cuándo podemos confiar en ella?_ Un agente puede analizar un genoma sin que nadie escriba una línea de código, y puede equivocarse con un informe impecable sin que nadie lo note. La charla recorre qué cuenta como agente, por qué el fallo peligroso parece correcto, el caso real del archivo vacío en ClawBio, la evidencia en farmacogenómica y tres niveles de validación según la consecuencia de la decisión.
 
 [Descargar las diapositivas en PDF](/presentations/latam-genomica-agentica-2026/Genomica-Agentica-Sidra-LatAm-2026.pdf){.md-button .md-button--primary}
 

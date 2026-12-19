@@ -1,5 +1,5 @@
 ---
-title: "Penguins Analysis"
+title: 'Penguins Analysis'
 description: Data analysis with AI assistants — explore a real dataset and produce publication-ready plots.
 ---
 
@@ -30,10 +30,10 @@ This tutorial walks you through using an AI coding agent to analyse the Palmer P
 
 3. Use this prompt:
 
-    ```
-    Make me some figures of the Palmer Penguins dataset attached.
-    Output the figure in an Excel file.
-    ```
+   ```
+   Make me some figures of the Palmer Penguins dataset attached.
+   Output the figure in an Excel file.
+   ```
 
 4. Interact with the `Plan`. For this example I replied that I want scatter plots comparing body measurements across penguin species. This is where you can influence what the model does. This is the major advantage over other chatbots.
 

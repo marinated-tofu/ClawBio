@@ -1,5 +1,5 @@
 ---
-title: "Agent Package Manager (APM)"
+title: 'Agent Package Manager (APM)'
 description: Dependency manager for AI context — declare, version, and inject context modules automatically.
 ---
 
@@ -94,8 +94,8 @@ description: scRNA-seq analysis pipeline
 
 dependencies:
   apm:
-    - github/awesome-copilot/skills/commit-message   # reusable skill
-    - microsoft/apm-sample-package                     # reference package
+    - github/awesome-copilot/skills/commit-message # reusable skill
+    - microsoft/apm-sample-package # reference package
 ```
 
 To add a dependency:
@@ -111,13 +111,13 @@ This downloads the package into `apm_modules/` and adds it to `apm.yml`. An `apm
 ```yaml
 dependencies:
   apm:
-    - owner/repo                          # latest HEAD
-    - owner/repo#v2.1.0                   # pinned tag
-    - owner/repo#main                     # pinned branch
-    - owner/repo/path/to/subdir           # monorepo subdirectory
-    - ghe.company.com/owner/repo          # GitHub Enterprise
+    - owner/repo # latest HEAD
+    - owner/repo#v2.1.0 # pinned tag
+    - owner/repo#main # pinned branch
+    - owner/repo/path/to/subdir # monorepo subdirectory
+    - ghe.company.com/owner/repo # GitHub Enterprise
   mcp:
-    - microsoft/azure-devops-mcp          # MCP server from GitHub registry
+    - microsoft/azure-devops-mcp # MCP server from GitHub registry
 ```
 
 ---
@@ -155,6 +155,7 @@ input: [dataset_path, condition_column]
 Analyse ${input:dataset_path} for differential expression.
 
 ## Steps
+
 1. Load the count matrix from ${input:dataset_path}
 2. Set up the DESeq2 design using the ${input:condition_column} column
 3. Run the analysis with default parameters
@@ -214,14 +215,14 @@ Any Git repo becomes an APM package by adding one of:
 
 ## APM + What You Already Know
 
-| Tutorial concept | APM equivalent |
-|---|---|
-| `~/.opencode/skills/` (manual copy) | `apm install` (versioned, one command) |
-| `CLAUDE.md` (hand-written) | `apm compile --target claude` (auto-generated) |
-| Sharing agents via "copy this file" | Publish as Git repo, `apm install owner/repo` |
-| `PLAN.md` session handoff | Still manual — APM handles context, not workflow |
+| Tutorial concept                    | APM equivalent                                   |
+| ----------------------------------- | ------------------------------------------------ |
+| `~/.opencode/skills/` (manual copy) | `apm install` (versioned, one command)           |
+| `CLAUDE.md` (hand-written)          | `apm compile --target claude` (auto-generated)   |
+| Sharing agents via "copy this file" | Publish as Git repo, `apm install owner/repo`    |
+| `PLAN.md` session handoff           | Still manual — APM handles context, not workflow |
 
-APM doesn't replace your workflow — it manages the **context** that feeds into it. Your `PLAN.md` and `/compact` habits all still apply. APM just makes the *rules, skills, and instructions* portable and versioned.
+APM doesn't replace your workflow — it manages the **context** that feeds into it. Your `PLAN.md` and `/compact` habits all still apply. APM just makes the _rules, skills, and instructions_ portable and versioned.
 
 ---
 

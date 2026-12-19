@@ -1,5 +1,5 @@
 ---
-title: "Building Custom Agents"
+title: 'Building Custom Agents'
 description: Create specialised AI agents with custom instructions, temperature, and tools.
 ---
 
@@ -42,8 +42,8 @@ Each agent needs a `skill.yaml` file:
 ```yaml
 name: code-reviewer
 description: Reviews code for quality, bugs, and best practices
-temperature: 0.1  # Low = focused, factual
-model: auto  # Use default model
+temperature: 0.1 # Low = focused, factual
+model: auto # Use default model
 
 system_prompt: |
   You are an expert code reviewer specializing in Python and R for data science.

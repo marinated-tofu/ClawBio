@@ -1,5 +1,5 @@
 ---
-title: "Telegram Bot"
+title: 'Telegram Bot'
 description: Set up the RoboTerri Telegram bot to run ClawBio skills from your phone.
 ---
 
@@ -67,7 +67,6 @@ Any provider that speaks the OpenAI chat completions API works. Set `LLM_BASE_UR
 :::tabs
 == Google Gemini (free)
 
-
 ```bash
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 LLM_API_KEY=your-google-api-key
@@ -78,14 +77,12 @@ Get a free API key at [aistudio.google.com/apikey](https://aistudio.google.com/a
 
 == OpenAI
 
-
 ```bash
 LLM_API_KEY=sk-...
 CLAWBIO_MODEL=gpt-4o
 ```
 
 == Anthropic (via OpenRouter)
-
 
 ```bash
 LLM_BASE_URL=https://openrouter.ai/api/v1
@@ -94,7 +91,6 @@ CLAWBIO_MODEL=anthropic/claude-sonnet-4-5-20250929
 ```
 
 == Ollama (local, free)
-
 
 ```bash
 LLM_BASE_URL=http://localhost:11434/v1
@@ -124,14 +120,14 @@ You should see:
 
 Open your bot in Telegram and try these:
 
-| Action | What happens |
-|---|---|
-| `/start` | Welcome message and available commands |
-| `/skills` | List all available ClawBio skills |
-| `/demo pharmgx` | Run PharmGx with demo data — returns a pharmacogenomics report |
-| Send a `.txt` file | Analyses a 23andMe-format genetic file |
-| Send a medication photo | Identifies the drug and checks for gene-drug interactions |
-| Ask a question | Routes to the most relevant skill via the LLM |
+| Action                  | What happens                                                   |
+| ----------------------- | -------------------------------------------------------------- |
+| `/start`                | Welcome message and available commands                         |
+| `/skills`               | List all available ClawBio skills                              |
+| `/demo pharmgx`         | Run PharmGx with demo data — returns a pharmacogenomics report |
+| Send a `.txt` file      | Analyses a 23andMe-format genetic file                         |
+| Send a medication photo | Identifies the drug and checks for gene-drug interactions      |
+| Ask a question          | Routes to the most relevant skill via the LLM                  |
 
 ## 6. Discord Support
 

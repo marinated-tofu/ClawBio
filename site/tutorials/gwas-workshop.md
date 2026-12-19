@@ -1,5 +1,5 @@
 ---
-title: "GWAS Workshop"
+title: 'GWAS Workshop'
 description: Run a complete GWAS analysis with ClawBio in Google Colab. Variant lookup across 9 databases, polygenic risk scores, and SuSiE fine-mapping. No installation required.
 ---
 
@@ -27,14 +27,14 @@ This is **Step 4** in the ClawBio tutorial sequence. In **Step 3** ([Variant Int
 
 ## What's new compared to the Variant Interpretation Workshop
 
-| | Variant Interpretation | This workshop (GWAS) |
-|--|----------------------|---------------------|
-| **Scope** | One genome | Thousands of genomes |
-| **Data type** | Individual genotypes (23andMe) | Population summary statistics |
-| **Analysis** | VEP, ClinVar, gnomAD, CPIC | GWAS Catalog, PGS Catalog, SuSiE |
-| **Question** | "What do my variants mean?" | "Which variants cause disease in the population?" |
-| **New skills** | vcf-annotator, pharmgx-reporter | gwas-lookup, gwas-prs, fine-mapping |
-| **Equity angle** | Database representation bias | Cross-ancestry transferability of GWAS findings |
+|                  | Variant Interpretation          | This workshop (GWAS)                              |
+| ---------------- | ------------------------------- | ------------------------------------------------- |
+| **Scope**        | One genome                      | Thousands of genomes                              |
+| **Data type**    | Individual genotypes (23andMe)  | Population summary statistics                     |
+| **Analysis**     | VEP, ClinVar, gnomAD, CPIC      | GWAS Catalog, PGS Catalog, SuSiE                  |
+| **Question**     | "What do my variants mean?"     | "Which variants cause disease in the population?" |
+| **New skills**   | vcf-annotator, pharmgx-reporter | gwas-lookup, gwas-prs, fine-mapping               |
+| **Equity angle** | Database representation bias    | Cross-ancestry transferability of GWAS findings   |
 
 ---
 
@@ -44,13 +44,13 @@ This is **Step 4** in the ClawBio tutorial sequence. In **Step 3** ([Variant Int
 
 A genome-wide association study (GWAS) tests every common variant in the genome for statistical association with a trait or disease, across thousands or millions of participants. The output is a set of **summary statistics**: per-variant effect sizes, standard errors, and p-values.
 
-| Field | Meaning | Example |
-|-------|---------|---------|
-| `rsid` | Variant identifier | rs7903146 |
-| `beta` | Effect size (log-odds or per-allele) | 0.31 |
-| `se` | Standard error of beta | 0.02 |
-| `p` | P-value for association | 5.2 x 10^-38 |
-| `MAF` | Minor allele frequency | 0.28 |
+| Field  | Meaning                              | Example      |
+| ------ | ------------------------------------ | ------------ |
+| `rsid` | Variant identifier                   | rs7903146    |
+| `beta` | Effect size (log-odds or per-allele) | 0.31         |
+| `se`   | Standard error of beta               | 0.02         |
+| `p`    | P-value for association              | 5.2 x 10^-38 |
+| `MAF`  | Minor allele frequency               | 0.28         |
 
 ::: info Why summary statistics matter
 Summary statistics are **public, free, and sufficient** to run polygenic risk scores, meta-analyses, and fine-mapping. No HPC infrastructure, no data access agreements, no individual-level data required. A researcher in Lima, Kampala, or Dhaka can run the same analyses as one at the Broad Institute.
@@ -72,17 +72,17 @@ This workshop uses three ClawBio skills that cover the full GWAS analysis workfl
 
 Give it an rsID. It queries **nine databases in parallel** and returns a unified report in seconds.
 
-| Database | What it returns | Ancestry coverage |
-|----------|----------------|-------------------|
-| **GWAS Catalog** | Published trait associations | Mixed |
-| **Open Targets** | Credible sets, locus-to-gene scores | Mixed |
-| **UKB-TOPMed PheWeb** | PheWAS across 4,500 phenotypes | Multi-ancestry |
-| **FinnGen r12** | Finnish disease endpoints | Finnish |
-| **Biobank Japan** | East Asian PheWAS | Japanese |
-| **GTEx v8** | eQTL tissue expression | Mostly European |
-| **EBI eQTL Catalogue** | Multi-tissue eQTL associations | Mixed |
-| **LocusZoom** | Regional association context | Both builds |
-| **Ensembl** | Variant resolution, consequence | Reference |
+| Database               | What it returns                     | Ancestry coverage |
+| ---------------------- | ----------------------------------- | ----------------- |
+| **GWAS Catalog**       | Published trait associations        | Mixed             |
+| **Open Targets**       | Credible sets, locus-to-gene scores | Mixed             |
+| **UKB-TOPMed PheWeb**  | PheWAS across 4,500 phenotypes      | Multi-ancestry    |
+| **FinnGen r12**        | Finnish disease endpoints           | Finnish           |
+| **Biobank Japan**      | East Asian PheWAS                   | Japanese          |
+| **GTEx v8**            | eQTL tissue expression              | Mostly European   |
+| **EBI eQTL Catalogue** | Multi-tissue eQTL associations      | Mixed             |
+| **LocusZoom**          | Regional association context        | Both builds       |
+| **Ensembl**            | Variant resolution, consequence     | Reference         |
 
 ```bash
 python skills/gwas-lookup/gwas_lookup.py --rsid rs7903146 --output /tmp/gwas_demo
@@ -102,14 +102,14 @@ A PRS sums the effects of many variants into a single risk estimate:
 
 ClawBio ships with **6 curated scores** from the PGS Catalog for instant demos:
 
-| Trait | PGS ID | Variants |
-|-------|--------|----------|
-| Type 2 diabetes | PGS000013 | 8 |
-| Coronary artery disease | PGS000004 | 46 |
-| Breast cancer | PGS000001 | 77 |
-| Prostate cancer | PGS000057 | 147 |
-| Atrial fibrillation | PGS000011 | 12 |
-| BMI | PGS000039 | 97 |
+| Trait                   | PGS ID    | Variants |
+| ----------------------- | --------- | -------- |
+| Type 2 diabetes         | PGS000013 | 8        |
+| Coronary artery disease | PGS000004 | 46       |
+| Breast cancer           | PGS000001 | 77       |
+| Prostate cancer         | PGS000057 | 147      |
+| Atrial fibrillation     | PGS000011 | 12       |
+| BMI                     | PGS000039 | 97       |
 
 Risk categories: **Low** (<20th percentile), **Average** (20-80th), **Elevated** (80-95th), **High** (>95th).
 
@@ -155,12 +155,12 @@ Query rs7903146 (the strongest common Type 2 diabetes signal, in TCF7L2) across 
 
 Try additional variants:
 
-| rsID | Gene | Trait | Why it matters |
-|------|------|-------|----------------|
-| rs7903146 | TCF7L2 | Type 2 diabetes | Strongest common T2D signal. OR 1.4 per allele. |
-| rs429358 | APOE | Alzheimer's | You found this in the variant interpretation workshop. Now see the GWAS context. |
-| rs3798220 | LPA | Cardiovascular | Lipoprotein(a), an independent risk factor for coronary events. |
-| rs1801282 | PPARG | Type 2 diabetes | Drug target for thiazolidinediones (pioglitazone). |
+| rsID      | Gene   | Trait           | Why it matters                                                                   |
+| --------- | ------ | --------------- | -------------------------------------------------------------------------------- |
+| rs7903146 | TCF7L2 | Type 2 diabetes | Strongest common T2D signal. OR 1.4 per allele.                                  |
+| rs429358  | APOE   | Alzheimer's     | You found this in the variant interpretation workshop. Now see the GWAS context. |
+| rs3798220 | LPA    | Cardiovascular  | Lipoprotein(a), an independent risk factor for coronary events.                  |
+| rs1801282 | PPARG  | Type 2 diabetes | Drug target for thiazolidinediones (pioglitazone).                               |
 
 #### Step 3: Cross-ancestry comparison (3 minutes)
 
@@ -188,18 +188,18 @@ Run SuSiE on a demo locus containing 200 variants with 2 independent causal sign
 
 ## Resources
 
-| Resource | Link |
-|----------|------|
-| GWAS workshop slides | [clawbio.ai/workshop-gwas-slides.html](https://clawbio.ai/workshop-gwas-slides.html) |
-| Variant Interpretation Workshop | [Previous workshop](/tutorials/variant-interpretation-workshop) |
-| ClawBio GitHub | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio) |
-| GWAS Catalog | [ebi.ac.uk/gwas](https://www.ebi.ac.uk/gwas/) |
-| PGS Catalog | [pgscatalog.org](https://www.pgscatalog.org) |
-| Open Targets Genetics | [genetics.opentargets.org](https://genetics.opentargets.org) |
-| Corpasome dataset (Zenodo) | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389) |
-| Ensembl VEP | [ensembl.org/vep](https://ensembl.org/vep) |
-| gnomAD | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org) |
-| CPIC Guidelines | [cpicpgx.org](https://cpicpgx.org) |
+| Resource                        | Link                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| GWAS workshop slides            | [clawbio.ai/workshop-gwas-slides.html](https://clawbio.ai/workshop-gwas-slides.html) |
+| Variant Interpretation Workshop | [Previous workshop](/tutorials/variant-interpretation-workshop)                      |
+| ClawBio GitHub                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                     |
+| GWAS Catalog                    | [ebi.ac.uk/gwas](https://www.ebi.ac.uk/gwas/)                                        |
+| PGS Catalog                     | [pgscatalog.org](https://www.pgscatalog.org)                                         |
+| Open Targets Genetics           | [genetics.opentargets.org](https://genetics.opentargets.org)                         |
+| Corpasome dataset (Zenodo)      | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)               |
+| Ensembl VEP                     | [ensembl.org/vep](https://ensembl.org/vep)                                           |
+| gnomAD                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org)                       |
+| CPIC Guidelines                 | [cpicpgx.org](https://cpicpgx.org)                                                   |
 
 ---
 
@@ -207,8 +207,8 @@ Run SuSiE on a demo locus containing 200 variants with 2 independent causal sign
 
 You have now analysed variants at the individual level (Workshop 1) and the population level (this workshop). The final workshop goes deeper into the same individual genome:
 
-| Workshop | What it adds |
-|----------|-------------|
+| Workshop                                        | What it adds                                                                                                                                                                                                                                                                              |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [30x WGS Workshop](/tutorials/30x-wgs-workshop) | Analyse Manuel Corpas's genome at **full 30x whole-genome sequencing resolution**. Discover 8,925 structural variants, 912K indels, and copy number changes that are invisible to both SNP arrays and summary statistics. Compare WGS findings with the SNP chip results from Workshop 1. |
 
 **Previous:** [Variant Interpretation Workshop](/tutorials/variant-interpretation-workshop) | **Next step:** [30x WGS Workshop](/tutorials/30x-wgs-workshop)

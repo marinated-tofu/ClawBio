@@ -1,5 +1,5 @@
 ---
-title: "30x Whole-Genome Sequencing Workshop"
+title: '30x Whole-Genome Sequencing Workshop'
 description: Explore a real 30x whole-genome sequence with ClawBio in Google Colab. Structural variants, QC metrics, pharmacogenomics. No installation required.
 ---
 
@@ -25,13 +25,13 @@ This is the final step in the ClawBio tutorial sequence. In **Step 3** ([Variant
 
 ## What's new compared to previous workshops
 
-| | Workshop 1 (Variant Interpretation) | Workshop 2 (GWAS) | This workshop (30x WGS) |
-|--|-------------------------------------|-------------------|------------------------|
-| **Data** | 23andMe SNP array (~600K) | Population summary statistics | 30x WGS (4.6M variants) |
-| **Variant types** | SNPs only | SNP associations | SNPs + indels + structural variants + CNVs |
-| **New concepts** | ACMG, VEP, ClinVar, CPIC | PRS, fine-mapping, cross-ancestry | QC metrics, Ti/Tv, structural variants, WGS vs chip |
-| **Key insight** | "What do my variants mean?" | "Which variants matter at the population level?" | "What does my genome look like at full resolution?" |
-| **Skills used** | vcf-annotator, pharmgx-reporter | gwas-lookup, gwas-prs, fine-mapping | variant-annotation (WGS), QC baselines |
+|                   | Workshop 1 (Variant Interpretation) | Workshop 2 (GWAS)                                | This workshop (30x WGS)                             |
+| ----------------- | ----------------------------------- | ------------------------------------------------ | --------------------------------------------------- |
+| **Data**          | 23andMe SNP array (~600K)           | Population summary statistics                    | 30x WGS (4.6M variants)                             |
+| **Variant types** | SNPs only                           | SNP associations                                 | SNPs + indels + structural variants + CNVs          |
+| **New concepts**  | ACMG, VEP, ClinVar, CPIC            | PRS, fine-mapping, cross-ancestry                | QC metrics, Ti/Tv, structural variants, WGS vs chip |
+| **Key insight**   | "What do my variants mean?"         | "Which variants matter at the population level?" | "What does my genome look like at full resolution?" |
+| **Skills used**   | vcf-annotator, pharmgx-reporter     | gwas-lookup, gwas-prs, fine-mapping              | variant-annotation (WGS), QC baselines              |
 
 ---
 
@@ -57,15 +57,15 @@ Use of this personal genome data for research was approved by the UNIR Research 
 
 Consumer genotyping platforms (23andMe, AncestryDNA) test around 600,000 pre-selected positions using a SNP array. Whole-genome sequencing reads every base. The difference is significant:
 
-|  | SNP Array (~600K) | 30x WGS |
-|--|-------------------|---------|
-| **SNPs** | ~600,000 | 3,716,648 |
-| **Indels** | 0 | 912,009 |
-| **Structural variants** | 0 | 8,925 |
-| **Copy number variants** | 0 | 1,387 |
-| **Gene coverage** | Sparse (pre-selected positions) | Complete (every base) |
-| **Ti/Tv ratio** | N/A | 2.03 |
-| **Het/Hom ratio** | N/A | 1.63 |
+|                          | SNP Array (~600K)               | 30x WGS               |
+| ------------------------ | ------------------------------- | --------------------- |
+| **SNPs**                 | ~600,000                        | 3,716,648             |
+| **Indels**               | 0                               | 912,009               |
+| **Structural variants**  | 0                               | 8,925                 |
+| **Copy number variants** | 0                               | 1,387                 |
+| **Gene coverage**        | Sparse (pre-selected positions) | Complete (every base) |
+| **Ti/Tv ratio**          | N/A                             | 2.03                  |
+| **Het/Hom ratio**        | N/A                             | 1.63                  |
 
 SNP arrays answer pre-defined questions. WGS lets you ask questions you did not know to ask.
 
@@ -73,13 +73,13 @@ SNP arrays answer pre-defined questions. WGS lets you ask questions you did not 
 
 ClawBio ships lightweight VCF subsets extracted from the full genome, committed to the repository so you do not need to download the full 224 MB dataset:
 
-| Subset | What it contains | Purpose |
-|--------|-----------------|---------|
-| **chr20 SNPs + indels** | Chromosome 20 variants | Tutorial exploration |
-| **PGx loci** | 5 pharmacogenomic variant calls | WGS vs chip comparison |
-| **NutriGx loci** | 11 nutrigenomics variant calls | Dietary genetics |
-| **SV calls** | 8,925 structural variants | SV exploration |
-| **CNV calls** | 1,387 copy number variants | CNV exploration |
+| Subset                  | What it contains                | Purpose                |
+| ----------------------- | ------------------------------- | ---------------------- |
+| **chr20 SNPs + indels** | Chromosome 20 variants          | Tutorial exploration   |
+| **PGx loci**            | 5 pharmacogenomic variant calls | WGS vs chip comparison |
+| **NutriGx loci**        | 11 nutrigenomics variant calls  | Dietary genetics       |
+| **SV calls**            | 8,925 structural variants       | SV exploration         |
+| **CNV calls**           | 1,387 copy number variants      | CNV exploration        |
 
 ---
 
@@ -91,11 +91,11 @@ You do not need to memorise this before starting. Read through it once so the te
 
 When you receive whole-genome sequencing data, the first thing you check is quality. Three metrics matter most:
 
-| Metric | Expected range | This genome | What it tells you |
-|--------|---------------|-------------|-------------------|
-| **Ti/Tv ratio** | ~2.0 for WGS | 2.03 | Ratio of transitions (A/G, C/T) to transversions (all other changes). Values well below 2.0 suggest sequencing errors or contamination. |
-| **Het/Hom ratio** | 1.5 to 1.7 | 1.63 | Ratio of heterozygous to homozygous alternate calls. Values outside this range may indicate sample contamination or consanguinity. |
-| **Variant count** | 3.5M to 4.5M SNPs | 3,716,648 | Total number of SNP calls. Significantly fewer suggests low coverage; significantly more suggests contamination or a calling error. |
+| Metric            | Expected range    | This genome | What it tells you                                                                                                                       |
+| ----------------- | ----------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ti/Tv ratio**   | ~2.0 for WGS      | 2.03        | Ratio of transitions (A/G, C/T) to transversions (all other changes). Values well below 2.0 suggest sequencing errors or contamination. |
+| **Het/Hom ratio** | 1.5 to 1.7        | 1.63        | Ratio of heterozygous to homozygous alternate calls. Values outside this range may indicate sample contamination or consanguinity.      |
+| **Variant count** | 3.5M to 4.5M SNPs | 3,716,648   | Total number of SNP calls. Significantly fewer suggests low coverage; significantly more suggests contamination or a calling error.     |
 
 ::: tip Why is Ti/Tv expected to be ~2.0?
 Transitions (purine to purine, or pyrimidine to pyrimidine) are chemically more likely than transversions (purine to pyrimidine or vice versa) due to the molecular structure of the bases. A random collection of errors would give Ti/Tv ~0.5, so a value near 2.0 confirms that most calls are real biological variants.
@@ -105,13 +105,13 @@ Transitions (purine to purine, or pyrimidine to pyrimidine) are chemically more 
 
 Structural variants (SVs) are genomic rearrangements larger than 50 base pairs. They are invisible to SNP arrays but captured by WGS.
 
-| Type | Full name | What happens | Count in this genome |
-|------|-----------|-------------|---------------------|
-| **DEL** | Deletion | A segment of DNA is missing | 5,854 |
-| **BND** | Breakend | A translocation or complex rearrangement joins distant genomic positions | 1,413 |
-| **DUP** | Duplication | A segment is copied (can alter gene dosage) | 778 |
-| **INV** | Inversion | A segment is flipped in orientation | 673 |
-| **INS** | Insertion | New DNA is inserted (often mobile elements like Alu or LINE) | 207 |
+| Type    | Full name   | What happens                                                             | Count in this genome |
+| ------- | ----------- | ------------------------------------------------------------------------ | -------------------- |
+| **DEL** | Deletion    | A segment of DNA is missing                                              | 5,854                |
+| **BND** | Breakend    | A translocation or complex rearrangement joins distant genomic positions | 1,413                |
+| **DUP** | Duplication | A segment is copied (can alter gene dosage)                              | 778                  |
+| **INV** | Inversion   | A segment is flipped in orientation                                      | 673                  |
+| **INS** | Insertion   | New DNA is inserted (often mobile elements like Alu or LINE)             | 207                  |
 
 SVs are estimated to cause around 20% of rare genetic disease, but they remain underexplored because older technologies could not detect them reliably.
 
@@ -126,12 +126,12 @@ WGS does not just find "more of the same." It finds qualitatively different type
 
 ### The Corpasome: 13 years of open genomics
 
-| Year | Event |
-|------|-------|
+| Year | Event                                                                                       |
+| ---- | ------------------------------------------------------------------------------------------- |
 | 2013 | Manuel Corpas publishes his 23andMe data under CC0 (one of the first open personal genomes) |
-| 2013 | "Crowdsourcing the Corpasome" paper in Source Code for Biology and Medicine |
-| 2026 | 30x whole-genome sequence published on Zenodo under CC0 |
-| 2026 | Integrated into ClawBio as the default reference genome for demos, tutorials, and CI |
+| 2013 | "Crowdsourcing the Corpasome" paper in Source Code for Biology and Medicine                 |
+| 2026 | 30x whole-genome sequence published on Zenodo under CC0                                     |
+| 2026 | Integrated into ClawBio as the default reference genome for demos, tutorials, and CI        |
 
 ---
 
@@ -212,11 +212,11 @@ The Ensembl VEP REST API is free and public. ClawBio handles all the formatting 
 
 #### Step 5: Exercises (15 minutes, independent work)
 
-| Exercise | What to do | Required? |
-|----------|-----------|-----------|
-| **5a** | Compare WGS and SNP chip findings at pharmacogenomic loci. Why does the chip report more "variants" than the WGS? Which platform gives you more confidence? | Yes |
-| **5b** | Find the largest deletion in the SV calls. What chromosome is it on? Does it overlap any known genes? (Use the [UCSC Genome Browser](https://genome.ucsc.edu) with the GRCh37/hg19 assembly.) | Yes |
-| **5c** | How many chr20 variants have no rsID (ID column is ".")? What does a missing rsID mean? If you found a novel missense variant in a disease gene, what steps would you take to determine if it is pathogenic? | Yes |
+| Exercise | What to do                                                                                                                                                                                                   | Required? |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| **5a**   | Compare WGS and SNP chip findings at pharmacogenomic loci. Why does the chip report more "variants" than the WGS? Which platform gives you more confidence?                                                  | Yes       |
+| **5b**   | Find the largest deletion in the SV calls. What chromosome is it on? Does it overlap any known genes? (Use the [UCSC Genome Browser](https://genome.ucsc.edu) with the GRCh37/hg19 assembly.)                | Yes       |
+| **5c**   | How many chr20 variants have no rsID (ID column is ".")? What does a missing rsID mean? If you found a novel missense variant in a disease gene, what steps would you take to determine if it is pathogenic? | Yes       |
 
 ---
 
@@ -224,22 +224,22 @@ The Ensembl VEP REST API is free and public. ClawBio handles all the formatting 
 
 ### QC interpretation
 
-| Metric | Your value | Verdict |
-|--------|-----------|---------|
-| Ti/Tv ratio | 2.03 | Within expected range (1.9 to 2.2). No evidence of systematic errors. |
-| Het/Hom ratio | 1.63 | Normal for a single outbred individual (expected 1.5 to 1.7). |
-| Total SNPs | 3,716,648 | Within expected range for a European genome at 30x (3.5M to 4.5M). |
-| Total indels | 912,009 | Consistent with WGS calling standards. |
+| Metric        | Your value | Verdict                                                               |
+| ------------- | ---------- | --------------------------------------------------------------------- |
+| Ti/Tv ratio   | 2.03       | Within expected range (1.9 to 2.2). No evidence of systematic errors. |
+| Het/Hom ratio | 1.63       | Normal for a single outbred individual (expected 1.5 to 1.7).         |
+| Total SNPs    | 3,716,648  | Within expected range for a European genome at 30x (3.5M to 4.5M).    |
+| Total indels  | 912,009    | Consistent with WGS calling standards.                                |
 
 ### Structural variant breakdown
 
-| SV type | Count | What to look for |
-|---------|-------|-----------------|
-| DEL | 5,854 | Large deletions overlapping coding genes. CYP2D6 whole-gene deletions change metaboliser phenotype. |
-| BND | 1,413 | Breakends at or near gene boundaries may indicate translocations. |
-| DUP | 778 | Gene duplications can increase expression (e.g., CYP2D6 ultrarapid metabolisers carry extra copies). |
-| INV | 673 | Inversions at gene breakpoints can disrupt function. |
-| INS | 207 | Mobile element insertions (Alu, LINE) are usually benign but can disrupt regulatory regions. |
+| SV type | Count | What to look for                                                                                     |
+| ------- | ----- | ---------------------------------------------------------------------------------------------------- |
+| DEL     | 5,854 | Large deletions overlapping coding genes. CYP2D6 whole-gene deletions change metaboliser phenotype.  |
+| BND     | 1,413 | Breakends at or near gene boundaries may indicate translocations.                                    |
+| DUP     | 778   | Gene duplications can increase expression (e.g., CYP2D6 ultrarapid metabolisers carry extra copies). |
+| INV     | 673   | Inversions at gene breakpoints can disrupt function.                                                 |
+| INS     | 207   | Mobile element insertions (Alu, LINE) are usually benign but can disrupt regulatory regions.         |
 
 ### What WGS found that the SNP chip missed
 
@@ -273,18 +273,18 @@ ClawBio is a research and educational tool. It is not a medical device and does 
 
 ## Resources
 
-| Resource | Link |
-|----------|------|
-| Google Colab notebook | [Open](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb) |
-| Zenodo dataset | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389) |
-| ClawBio GitHub | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio) |
-| Variant Interpretation Workshop | [Previous workshop](/tutorials/variant-interpretation-workshop) |
-| Corpasome paper | [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13) |
-| Ensembl VEP | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html) |
-| ClinVar | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/) |
-| gnomAD | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/) |
-| UCSC Genome Browser | [genome.ucsc.edu](https://genome.ucsc.edu) |
-| CPIC Guidelines | [cpicpgx.org](https://cpicpgx.org/) |
+| Resource                        | Link                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Google Colab notebook           | [Open](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb) |
+| Zenodo dataset                  | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)                                 |
+| ClawBio GitHub                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                       |
+| Variant Interpretation Workshop | [Previous workshop](/tutorials/variant-interpretation-workshop)                                        |
+| Corpasome paper                 | [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)                                   |
+| Ensembl VEP                     | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html)                              |
+| ClinVar                         | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/)                                      |
+| gnomAD                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/)                                        |
+| UCSC Genome Browser             | [genome.ucsc.edu](https://genome.ucsc.edu)                                                             |
+| CPIC Guidelines                 | [cpicpgx.org](https://cpicpgx.org/)                                                                    |
 
 **Previous:** [GWAS Workshop](/tutorials/gwas-workshop) | **Back to:** [All Tutorials](/tutorials/)
 

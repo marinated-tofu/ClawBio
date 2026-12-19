@@ -1,5 +1,5 @@
 ---
-title: "Set Up an AI Coding Agent"
+title: 'Set Up an AI Coding Agent'
 description: Choose an AI agent, install it, sign in, and run your first ClawBio analysis. Written for biologists who have never used a terminal.
 ---
 
@@ -34,12 +34,12 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
 
 ## Choose an agent
 
-| Agent | Made by | You need | Best for |
-|---|---|---|---|
-| **Claude Code** | Anthropic | Claude Pro, Max, Team or Enterprise | The route the ClawBio tutorials assume. Skills install as a plugin. |
-| **Codex** | OpenAI | ChatGPT Plus, Pro, Business or Enterprise | Same idea, OpenAI's models. |
-| **GitHub Copilot** | GitHub | A GitHub account; free for students via [GitHub Education](https://education.github.com) | Students. Runs inside VS Code with a graphical chat panel. |
-| **OpenCode** | Open source | Any provider key, including [OpenRouter](https://openrouter.ai) | Open-weight or free models, or no vendor lock-in. |
+| Agent              | Made by     | You need                                                                                 | Best for                                                            |
+| ------------------ | ----------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Claude Code**    | Anthropic   | Claude Pro, Max, Team or Enterprise                                                      | The route the ClawBio tutorials assume. Skills install as a plugin. |
+| **Codex**          | OpenAI      | ChatGPT Plus, Pro, Business or Enterprise                                                | Same idea, OpenAI's models.                                         |
+| **GitHub Copilot** | GitHub      | A GitHub account; free for students via [GitHub Education](https://education.github.com) | Students. Runs inside VS Code with a graphical chat panel.          |
+| **OpenCode**       | Open source | Any provider key, including [OpenRouter](https://openrouter.ai)                          | Open-weight or free models, or no vendor lock-in.                   |
 
 Free Claude and free ChatGPT plans do not include the agent. If you are a student, Copilot is the zero-cost option and the [GitHub Education guide](/tutorials/github-education) walks through the sign-up with screenshots.
 
@@ -51,7 +51,6 @@ You need a terminal for one or two commands. On a Mac press <kbd>Cmd</kbd>+<kbd>
 
 :::tabs
 == Claude Code
-
 
 **Mac, Linux, WSL**
 
@@ -79,7 +78,6 @@ Requirements: macOS 13+, Windows 10 or later, or Ubuntu 20.04+; 4 GB RAM; an int
 
 == Codex
 
-
 **Mac, Linux, WSL**
 
 ```bash
@@ -102,7 +100,6 @@ Official docs: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs
 
 == GitHub Copilot
 
-
 1. If you are a student, get Copilot Pro free through [GitHub Education](https://education.github.com); the [step-by-step guide](/tutorials/github-education) covers it.
 2. Install [VS Code](https://code.visualstudio.com/).
 3. In VS Code open **Extensions** (left sidebar), search **GitHub Copilot**, click **Install**.
@@ -113,7 +110,6 @@ Official docs: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs
 There is no terminal command to install; the extension is the agent.
 
 == OpenCode
-
 
 Download the app from [opencode.ai](https://opencode.ai/), then add a provider. OpenRouter gives one key for many models, including free ones. Follow the app's own setup screen; the rest of this page applies unchanged.
 
@@ -128,7 +124,6 @@ Agents work inside one folder at a time. Make an empty one and start the agent i
 :::tabs
 == Claude Code
 
-
 ```bash
 mkdir clawbio-lab
 cd clawbio-lab
@@ -137,7 +132,6 @@ claude
 
 == Codex
 
-
 ```bash
 mkdir clawbio-lab
 cd clawbio-lab
@@ -145,7 +139,6 @@ codex
 ```
 
 == Copilot
-
 
 In VS Code choose **File, Open Folder**, create a folder called `clawbio-lab`, open it, then open the Copilot Chat panel.
 

@@ -66,12 +66,12 @@ git push origin skill/my-new-skill
 
 ## Contribution Types
 
-| Type | What You Provide | Review Process |
-|------|-----------------|----------------|
-| SKILL.md only | Methodology description, no code | Schema validation + domain review |
-| Full skill | SKILL.md + Python + demo data + tests | Schema validation + CI pipeline + domain review |
-| Bug fix | Fix to an existing skill | Standard PR review |
-| Documentation | Docs improvements | Standard PR review |
+| Type          | What You Provide                      | Review Process                                  |
+| ------------- | ------------------------------------- | ----------------------------------------------- |
+| SKILL.md only | Methodology description, no code      | Schema validation + domain review               |
+| Full skill    | SKILL.md + Python + demo data + tests | Schema validation + CI pipeline + domain review |
+| Bug fix       | Fix to an existing skill              | Standard PR review                              |
+| Documentation | Docs improvements                     | Standard PR review                              |
 
 ## Code of Conduct
 

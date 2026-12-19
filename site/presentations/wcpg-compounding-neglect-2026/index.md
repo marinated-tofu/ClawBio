@@ -1,5 +1,5 @@
 ---
-title: "Compounding Neglect: How AI Widens the Equity Gap in Psychiatric Genomics, and How We Close It"
+title: 'Compounding Neglect: How AI Widens the Equity Gap in Psychiatric Genomics, and How We Close It'
 description: "Manuel Corpas's plenary keynote for the 2026 World Congress of Psychiatric Genetics, Glasgow, 1 October 2026, with slides, video and podcast audio."
 ---
 

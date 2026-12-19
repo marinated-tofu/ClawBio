@@ -1,5 +1,5 @@
 ---
-title: "Nebius Quickstart"
+title: 'Nebius Quickstart'
 description: Put a Nebius Token Factory model in charge of ClawBio skills in about fifteen minutes. The starting point for every Berlin challenge.
 ---
 
@@ -54,7 +54,6 @@ If either is missing:
 :::tabs
 == macOS
 
-
 ```bash
 xcode-select --install                 # git, if you do not have it
 brew install python@3.12               # python, if yours is older than 3.11
@@ -62,13 +61,11 @@ brew install python@3.12               # python, if yours is older than 3.11
 
 == Linux
 
-
 ```bash
 sudo apt update && sudo apt install -y git python3 python3-venv python3-pip
 ```
 
 == Windows
-
 
 Use [Git for Windows](https://git-scm.com/download/win) and
 [python.org/downloads](https://www.python.org/downloads/). Tick **Add python.exe to
@@ -192,10 +189,10 @@ If it swept, that is not a bug to hide. It is the most interesting slide in your
 The script is about 200 lines and deliberately small. Three obvious extensions, one per
 challenge:
 
-| Challenge | Extension |
-|---|---|
-| 1. Diagnostic odyssey | Add `cnv_acmg_classifier` to `SKILLS` and ask a question only answerable by combining it with the SNV skills |
-| 2. Cancer target | Swap in `target_validation_scorer` and `clinical_trial_finder`, then make the agent argue against its own pick |
+| Challenge             | Extension                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Diagnostic odyssey | Add `cnv_acmg_classifier` to `SKILLS` and ask a question only answerable by combining it with the SNV skills                         |
+| 2. Cancer target      | Swap in `target_validation_scorer` and `clinical_trial_finder`, then make the agent argue against its own pick                       |
 | 3. Whose genome fails | Add `gwas_prs`, ask for a percentile, and see whether the agent surfaces `Reference population: EUR` unprompted. Then make it refuse |
 
 Skills are whitelisted in the `SKILLS` dict at the top. That is deliberate: the model
@@ -218,12 +215,12 @@ capacity test. Until then, do not hard-code a different model into your project.
 
 Measured on 12 August, same 150-word prompt, `max_tokens=1200`:
 
-| Model | Billed | Delivered as answer | Wasted |
-|---|---|---|---|
-| `zai-org/GLM-5.2` | 1200 | **0** | **100%** |
-| `MiniMaxAI/MiniMax-M3` | 905 | ~297 | ~67% |
-| `openai/gpt-oss-120b` | 276 | ~262 | ~5% |
-| `Qwen/Qwen3-235B-A22B-Instruct-2507` | 165 | ~230 | ~0% |
+| Model                                | Billed | Delivered as answer | Wasted   |
+| ------------------------------------ | ------ | ------------------- | -------- |
+| `zai-org/GLM-5.2`                    | 1200   | **0**               | **100%** |
+| `MiniMaxAI/MiniMax-M3`               | 905    | ~297                | ~67%     |
+| `openai/gpt-oss-120b`                | 276    | ~262                | ~5%      |
+| `Qwen/Qwen3-235B-A22B-Instruct-2507` | 165    | ~230                | ~0%      |
 
 GLM-5.2 spent its entire budget in `reasoning_content` and returned an empty answer. It
 was not slow, it emitted 341 tokens/sec, but a participant sees a blank response. If a
@@ -244,15 +241,15 @@ models fail it. That comparison is a demo in its own right.
 
 ## Troubleshooting
 
-| Symptom | Cause |
-|---|---|
-| `NEBIUS_API_KEY is not set` | Export it, or you redeemed the promo code without creating a key afterwards |
-| 401 from the API | Key not created under the project that holds the credits |
-| `--dry-run` fails | A checkout problem, nothing to do with Nebius. Ask in `#berlin-help` |
-| Model ignores the tools | Some small models are weak at function calling. Try a larger one before assuming your code is wrong |
-| Answer with no `[tool call]` lines | The model answered from memory. That is a finding: it is the failure this whole event is about |
-| `404 model does not exist` | You used an ID from the Nebius docs. Run `--list-models` |
-| Empty answer, `finish_reason: length` | A reasoning model burned the budget thinking. Raise `--max-tokens` or switch model |
+| Symptom                               | Cause                                                                                               |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `NEBIUS_API_KEY is not set`           | Export it, or you redeemed the promo code without creating a key afterwards                         |
+| 401 from the API                      | Key not created under the project that holds the credits                                            |
+| `--dry-run` fails                     | A checkout problem, nothing to do with Nebius. Ask in `#berlin-help`                                |
+| Model ignores the tools               | Some small models are weak at function calling. Try a larger one before assuming your code is wrong |
+| Answer with no `[tool call]` lines    | The model answered from memory. That is a finding: it is the failure this whole event is about      |
+| `404 model does not exist`            | You used an ID from the Nebius docs. Run `--list-models`                                            |
+| Empty answer, `finish_reason: length` | A reasoning model burned the budget thinking. Raise `--max-tokens` or switch model                  |
 
 ## Next
 

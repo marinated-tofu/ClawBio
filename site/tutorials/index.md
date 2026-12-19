@@ -137,7 +137,6 @@ Hands-on guides to get productive with AI coding tools and ClawBio. Each tutoria
   <p class="tutorial-card__desc">Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution. Includes slides and a team worksheet.</p>
 </a>
 
-
 <a class="tutorial-card" href="/tutorials/run-your-first-skill">
   <div class="tutorial-card__header">
     <span class="tutorial-card__step">STEP 1</span>

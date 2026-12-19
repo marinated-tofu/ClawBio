@@ -2,7 +2,7 @@
 title: Benchmarks
 ---
 
-# We benchmark our skills. We publish the failures. We fix them.
+# We benchmark our skills, publish the failures and fix them
 
 Every ClawBio skill is tested by an independent benchmark suite that checks scientific
 correctness, edge case behaviour, and reporting honesty. This page is generated from the

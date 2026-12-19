@@ -1,5 +1,5 @@
 ---
-title: "GitHub Education — Free Copilot Access"
+title: 'GitHub Education — Free Copilot Access'
 description: Apply for GitHub Education benefits and activate Copilot Pro with Claude.
 ---
 
@@ -38,7 +38,7 @@ GitHub Education gives verified students and faculty free access to GitHub Copil
 
    ![GitHub Education Benefits page showing approved coupon](/assets/images/github-education-benefits.png)
 
-3. Click the link in the approval message: *"To redeem your Copilot Pro coupon, please sign up via this link"*
+3. Click the link in the approval message: _"To redeem your Copilot Pro coupon, please sign up via this link"_
 4. Follow the prompts to activate Copilot Pro on your account
 
 ## Step 3 — Enable the Copilot Coding Agent

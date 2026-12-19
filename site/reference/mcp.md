@@ -1,5 +1,5 @@
 ---
-title: "MCP Server (deprecated)"
+title: 'MCP Server (deprecated)'
 description: The ClawBio MCP server is deprecated as of 0.7.0 and will be removed in 0.8.0. How to migrate, and the reference for configurations still using it.
 ---
 
@@ -29,7 +29,6 @@ unaffected. This page is about ClawBio's own server only.
 :::tabs
 == Claude Code
 
-
 Install the plugin. It ships the skills themselves, not a remote-call shim:
 
 ```
@@ -38,7 +37,6 @@ Install the plugin. It ships the skills themselves, not a remote-call shim:
 ```
 
 == Cursor, VS Code, Codex, Zed, other Agent Skills readers
-
 
 All four read `~/.agents/skills/` (and a project's `.agents/skills/`). Copy or
 symlink the skill folders you need there. Each folder is self-contained: `SKILL.md`,
@@ -51,7 +49,6 @@ cp -r ClawBio/skills/pharmgx-reporter ClawBio/skills/clinical-variant-reporter ~
 ```
 
 == Any framework, any language
-
 
 Use the CLI or the Python API. Both return the same structured result and
 reproducibility bundle the MCP tools returned.
@@ -102,7 +99,6 @@ The same three lines work across clients; only the file location differs.
 :::tabs
 == Cursor
 
-
 `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (per project):
 
 ```json
@@ -117,7 +113,6 @@ The same three lines work across clients; only the file location differs.
 ```
 
 == Claude Desktop
-
 
 `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS,
 `%APPDATA%\Claude\claude_desktop_config.json` on Windows:
@@ -135,7 +130,6 @@ The same three lines work across clients; only the file location differs.
 
 == VS Code
 
-
 `.vscode/mcp.json` in your workspace:
 
 ```json
@@ -151,7 +145,6 @@ The same three lines work across clients; only the file location differs.
 ```
 
 == Zed
-
 
 `settings.json`:
 
@@ -170,16 +163,16 @@ The same three lines work across clients; only the file location differs.
 
 :::
 
-Restart the client, then ask it something like *"list the ClawBio pharmacogenomics skills
-and run the pharmgx demo"*.
+Restart the client, then ask it something like _"list the ClawBio pharmacogenomics skills
+and run the pharmgx demo"_.
 
 ## Tools
 
-| Tool | Purpose |
-|---|---|
-| `clawbio_list_skills(query)` | Search the skill catalog. An empty query returns everything. Each result carries a `runnable` flag. |
-| `clawbio_describe_skill(name)` | Return a skill's full `SKILL.md` contract: inputs, outputs, safety rules, demo command. Accepts either the skill name or its CLI alias. |
-| `clawbio_run_skill(skill, demo, input_path, output_dir, extra_args)` | Execute a skill and return its structured result, including output file paths. |
+| Tool                                                                 | Purpose                                                                                                                                 |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `clawbio_list_skills(query)`                                         | Search the skill catalog. An empty query returns everything. Each result carries a `runnable` flag.                                     |
+| `clawbio_describe_skill(name)`                                       | Return a skill's full `SKILL.md` contract: inputs, outputs, safety rules, demo command. Accepts either the skill name or its CLI alias. |
+| `clawbio_run_skill(skill, demo, input_path, output_dir, extra_args)` | Execute a skill and return its structured result, including output file paths.                                                          |
 
 ### Not every skill is executable
 

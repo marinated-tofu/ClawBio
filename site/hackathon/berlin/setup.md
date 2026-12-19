@@ -1,5 +1,5 @@
 ---
-title: "Berlin Setup"
+title: 'Berlin Setup'
 description: How to connect to the Nebius BioNeMo Research Agent at the ClawBio + Nebius hackathon in Berlin. A URL and a token, nothing to install.
 ---
 
@@ -68,11 +68,11 @@ Whatever it answers is your real toolkit for the day. Build to that.
 The agent reaches the skill library through three tools. Tool names may be prefixed in
 your environment, so let the agent find them rather than typing them yourself.
 
-| Tool | What it does |
-|---|---|
-| `clawbio_list_skills(query)` | Search the library. An empty query lists everything. |
-| `clawbio_describe_skill(name)` | Read a skill's contract: inputs, outputs, safety rules |
-| `clawbio_run_skill(skill, demo, input_path, output_dir, extra_args)` | Run a skill |
+| Tool                                                                 | What it does                                           |
+| -------------------------------------------------------------------- | ------------------------------------------------------ |
+| `clawbio_list_skills(query)`                                         | Search the library. An empty query lists everything.   |
+| `clawbio_describe_skill(name)`                                       | Read a skill's contract: inputs, outputs, safety rules |
+| `clawbio_run_skill(skill, demo, input_path, output_dir, extra_args)` | Run a skill                                            |
 
 Two things worth knowing:
 
@@ -125,12 +125,12 @@ also open Claude Code or Codex in the clone: the repo ships `CLAUDE.md` and
 
 ## Getting help
 
-| Channel | For |
-|---------|-----|
+| Channel           | For                                                |
+| ----------------- | -------------------------------------------------- |
 | `#berlin-general` | **Your Nebius link and token**, plus announcements |
-| `#berlin-help` | Anything technical, including connection problems |
-| `#berlin-teams` | Finding people to build with |
-| `#berlin-demos` | Your repo and one line, before 16:10 |
+| `#berlin-help`    | Anything technical, including connection problems  |
+| `#berlin-teams`   | Finding people to build with                       |
+| `#berlin-demos`   | Your repo and one line, before 16:10               |
 
 [Join the ClawBio Slack](https://join.slack.com/t/clawbioworkspace/shared_invite/zt-46i2vb0gl-k6XHMJdUWE48odbfmONGFg){.md-button}
 

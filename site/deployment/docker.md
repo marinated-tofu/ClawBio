@@ -43,17 +43,17 @@ This Dockerfile is an example pattern — it is not committed to the ClawBio rep
 Run ClawBio alongside supporting services:
 
 ```yaml
-version: "3.8"
+version: '3.8'
 
 services:
   clawbio:
     build: .
     env_file: .env
     volumes:
-      - ./data:/app/data          # Genomic input data
-      - ./results:/app/results    # Skill output
+      - ./data:/app/data # Genomic input data
+      - ./results:/app/results # Skill output
     ports:
-      - "8080:8080"
+      - '8080:8080'
     restart: unless-stopped
 
   # Optional: local LLM with Ollama
@@ -62,7 +62,7 @@ services:
     volumes:
       - ollama-models:/root/.ollama
     ports:
-      - "11434:11434"
+      - '11434:11434'
 
 volumes:
   ollama-models:
@@ -70,11 +70,11 @@ volumes:
 
 ## Volume Mounts
 
-| Mount | Purpose |
-|---|---|
-| `./data:/app/data` | Input genomic files (VCF, 23andMe .txt, FASTQ) |
-| `./results:/app/results` | Skill output (reports, figures, JSON) |
-| `./skills:/app/skills` | Custom skills (mount for live development) |
+| Mount                    | Purpose                                        |
+| ------------------------ | ---------------------------------------------- |
+| `./data:/app/data`       | Input genomic files (VCF, 23andMe .txt, FASTQ) |
+| `./results:/app/results` | Skill output (reports, figures, JSON)          |
+| `./skills:/app/skills`   | Custom skills (mount for live development)     |
 
 ## Environment Variables
 
@@ -89,13 +89,13 @@ docker run --env-file .env \
 
 Key environment variables:
 
-| Variable | Description | Example |
-|---|---|---|
-| `LLM_API_KEY` | API key for your LLM provider | `sk-...` |
-| `LLM_BASE_URL` | OpenAI-compatible endpoint | `https://api.openai.com/v1` |
-| `CLAWBIO_MODEL` | Model to use | `gpt-4o` |
-| `TELEGRAM_BOT_TOKEN` | Telegram bot token | From @BotFather |
-| `RATE_LIMIT_PER_HOUR` | Per-user rate limit | `10` |
+| Variable              | Description                   | Example                     |
+| --------------------- | ----------------------------- | --------------------------- |
+| `LLM_API_KEY`         | API key for your LLM provider | `sk-...`                    |
+| `LLM_BASE_URL`        | OpenAI-compatible endpoint    | `https://api.openai.com/v1` |
+| `CLAWBIO_MODEL`       | Model to use                  | `gpt-4o`                    |
+| `TELEGRAM_BOT_TOKEN`  | Telegram bot token            | From @BotFather             |
+| `RATE_LIMIT_PER_HOUR` | Per-user rate limit           | `10`                        |
 
 ## GPU Passthrough
 

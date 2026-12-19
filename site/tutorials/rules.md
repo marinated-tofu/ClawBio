@@ -1,5 +1,5 @@
 ---
-title: "Rules and Memory"
+title: 'Rules and Memory'
 description: Create rule files and memory to customise AI agent behaviour across sessions.
 ---
 

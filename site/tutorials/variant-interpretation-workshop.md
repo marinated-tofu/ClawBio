@@ -1,5 +1,5 @@
 ---
-title: "Variant Interpretation Workshop"
+title: 'Variant Interpretation Workshop'
 description: Annotate a real human genome with ClawBio in Google Colab. No installation, no terminal, no prior experience required.
 ---
 
@@ -35,23 +35,23 @@ Meanwhile, AI language models (like ChatGPT or Claude) can answer genomics quest
 
 ClawBio bridges that gap:
 
-| Problem | How ClawBio solves it |
-|---------|----------------------|
-| Manual pipelines are slow and error-prone | Each analysis is packaged as a one-click "skill" with built-in demo data |
-| AI hallucinates biology | Every skill is grounded in published databases (ClinVar, CPIC, gnomAD), not language model guesses |
-| Reproducibility is broken | Every run produces a reproducibility bundle (exact commands, checksums, versions) |
-| Genetic data is sensitive | All processing happens on your machine (or your Colab session). Nothing is uploaded to ClawBio servers. |
+| Problem                                   | How ClawBio solves it                                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Manual pipelines are slow and error-prone | Each analysis is packaged as a one-click "skill" with built-in demo data                                |
+| AI hallucinates biology                   | Every skill is grounded in published databases (ClinVar, CPIC, gnomAD), not language model guesses      |
+| Reproducibility is broken                 | Every run produces a reproducibility bundle (exact commands, checksums, versions)                       |
+| Genetic data is sensitive                 | All processing happens on your machine (or your Colab session). Nothing is uploaded to ClawBio servers. |
 
 ### Who uses it
 
 ClawBio is used by students, researchers, and bioinformaticians. It is open-source (MIT licence), free, and has a growing community:
 
-| | |
-|---|---|
-| **GitHub stars** | 488 |
-| **Forks** | 85 |
+|                      |                                                                                                |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| **GitHub stars**     | 488                                                                                            |
+| **Forks**            | 85                                                                                             |
 | **Available skills** | 39 (variant annotation, pharmacogenomics, GWAS, single-cell RNA-seq, equity scoring, and more) |
-| **Contributors** | 13 |
+| **Contributors**     | 13                                                                                             |
 
 The project launched in January 2026 and has been used at hackathons (Imperial College, DoraHacks), university courses (Westminster, UCL), and research labs.
 
@@ -71,13 +71,13 @@ Most variants have no effect on health. A small number affect how proteins work,
 
 The American College of Medical Genetics and Genomics (ACMG) uses five categories:
 
-| Category | What it means | What happens clinically |
-|----------|---------------|------------------------|
-| **Pathogenic** | This variant causes or strongly contributes to disease | Reported to patient. Genetic counselling offered. |
-| **Likely pathogenic** | Strong evidence, but not conclusive | Reported with a caveat that evidence is still accumulating. |
-| **VUS** (Variant of Uncertain Significance) | Not enough evidence to say whether it matters | **Not acted upon.** May be reclassified as more data becomes available. |
-| **Likely benign** | Probably does not affect health | Usually not reported. |
-| **Benign** | Definitively does not cause disease | Not reported. |
+| Category                                    | What it means                                          | What happens clinically                                                 |
+| ------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| **Pathogenic**                              | This variant causes or strongly contributes to disease | Reported to patient. Genetic counselling offered.                       |
+| **Likely pathogenic**                       | Strong evidence, but not conclusive                    | Reported with a caveat that evidence is still accumulating.             |
+| **VUS** (Variant of Uncertain Significance) | Not enough evidence to say whether it matters          | **Not acted upon.** May be reclassified as more data becomes available. |
+| **Likely benign**                           | Probably does not affect health                        | Usually not reported.                                                   |
+| **Benign**                                  | Definitively does not cause disease                    | Not reported.                                                           |
 
 ::: warning More than half of all known variants are VUS
 The classification backlog is enormous and growing. "We don't know yet" is often the most honest answer in genomics. This is true for humans and AI alike.
@@ -118,13 +118,13 @@ Some genetic variants change how your body processes medications. This field is 
 
 Key examples:
 
-| Gene | What it affects | Why it matters |
-|------|----------------|----------------|
-| **CYP2D6** | Codeine, tamoxifen, antidepressants (51 drugs total) | "Poor metabolisers" get zero pain relief from codeine because they cannot convert it to morphine |
-| **CYP2C19** | Clopidogrel (blood thinner), stomach acid drugs | "Poor metabolisers" on clopidogrel remain at full stroke/heart attack risk because the drug is not activated |
-| **CYP2C9 + VKORC1** | Warfarin (blood thinner) | Wrong dose causes dangerous bleeding (too much) or blood clots (too little). Dosing depends on both genes together. |
-| **TPMT** | Azathioprine (immunosuppressant) | "Poor metabolisers" suffer life-threatening bone marrow suppression at standard doses |
-| **DPYD** | 5-fluorouracil (chemotherapy) | Deficiency can be fatal at standard chemo doses |
+| Gene                | What it affects                                      | Why it matters                                                                                                      |
+| ------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **CYP2D6**          | Codeine, tamoxifen, antidepressants (51 drugs total) | "Poor metabolisers" get zero pain relief from codeine because they cannot convert it to morphine                    |
+| **CYP2C19**         | Clopidogrel (blood thinner), stomach acid drugs      | "Poor metabolisers" on clopidogrel remain at full stroke/heart attack risk because the drug is not activated        |
+| **CYP2C9 + VKORC1** | Warfarin (blood thinner)                             | Wrong dose causes dangerous bleeding (too much) or blood clots (too little). Dosing depends on both genes together. |
+| **TPMT**            | Azathioprine (immunosuppressant)                     | "Poor metabolisers" suffer life-threatening bone marrow suppression at standard doses                               |
+| **DPYD**            | 5-fluorouracil (chemotherapy)                        | Deficiency can be fatal at standard chemo doses                                                                     |
 
 [CPIC](https://cpicpgx.org/) (Clinical Pharmacogenetics Implementation Consortium) publishes evidence-based guidelines that map genetic results to drug recommendations. ClawBio's skills implement these guidelines directly.
 
@@ -150,7 +150,7 @@ Real clinically relevant findings from this genome include:
 - **VKORC1 + CYP2C9**: warfarin sensitivity (standard dose is dangerous)
 - **APOE e3/e4**: elevated Alzheimer's disease risk factor
 
-> Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, **8**, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
+> Corpas, M. (2013). Crowdsourcing the Corpasome. _Source Code for Biology and Medicine_, **8**, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
 
 ---
 
@@ -237,11 +237,11 @@ The warfarin finding is the standout result (see "Understanding your results" be
 
 #### Step 5: Exercises (15 minutes, independent work)
 
-| Exercise | What to do | Required? |
-|----------|-----------|-----------|
-| **5a** | Run the analysis again on a different set of 20 synthetic variants (one click, using the `--demo` flag). Compare the findings with the Corpasome results. | Yes |
-| **5b** | If you have your own 23andMe or AncestryDNA file, upload it and analyse your own genome. Your data stays in the Colab session and is deleted when you close the tab. | Optional |
-| **5c** | Pick one gene from the results. Look up its function, its ACMG classification, and its population frequency. Write a short paragraph: would you report this to a patient? Why or why not? | Yes |
+| Exercise | What to do                                                                                                                                                                                | Required? |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| **5a**   | Run the analysis again on a different set of 20 synthetic variants (one click, using the `--demo` flag). Compare the findings with the Corpasome results.                                 | Yes       |
+| **5b**   | If you have your own 23andMe or AncestryDNA file, upload it and analyse your own genome. Your data stays in the Colab session and is deleted when you close the tab.                      | Optional  |
+| **5c**   | Pick one gene from the results. Look up its function, its ACMG classification, and its population frequency. Write a short paragraph: would you report this to a patient? Why or why not? | Yes       |
 
 ---
 
@@ -251,12 +251,12 @@ The warfarin finding is the standout result (see "Understanding your results" be
 
 ClawBio assigns every variant a priority tier:
 
-| Tier | What it means | Example from this workshop |
-|------|---------------|---------------------------|
-| **Tier 1** | Pathogenic or likely pathogenic. Rare (less than 0.1% of the population). Highest clinical relevance. | CFTR deltaF508: carrier for cystic fibrosis |
-| **Tier 2** | Drug response variant or established risk factor. Actionable under CPIC guidelines. | VKORC1 rs9923231 TT: warfarin high sensitivity |
-| **Tier 3** | Variant of uncertain significance (VUS). Not enough evidence to classify. | Rare missense variants with no ClinVar entry |
-| **Tier 4** | Benign or likely benign. Common in the population (over 1%). | MTHFR A1298C: common polymorphism |
+| Tier       | What it means                                                                                         | Example from this workshop                     |
+| ---------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **Tier 1** | Pathogenic or likely pathogenic. Rare (less than 0.1% of the population). Highest clinical relevance. | CFTR deltaF508: carrier for cystic fibrosis    |
+| **Tier 2** | Drug response variant or established risk factor. Actionable under CPIC guidelines.                   | VKORC1 rs9923231 TT: warfarin high sensitivity |
+| **Tier 3** | Variant of uncertain significance (VUS). Not enough evidence to classify.                             | Rare missense variants with no ClinVar entry   |
+| **Tier 4** | Benign or likely benign. Common in the population (over 1%).                                          | MTHFR A1298C: common polymorphism              |
 
 ### Key findings explained
 
@@ -319,14 +319,14 @@ Without genetic testing, a doctor might prescribe the standard warfarin dose. In
 
 The annotated variants table has one row per variant. Here is what each column means:
 
-| Column | Plain English |
-|--------|--------------|
-| `gene` | Which gene the variant is in (e.g., CYP2D6, CFTR) |
-| `consequence` | What the variant does to the protein: `missense_variant` (changes an amino acid), `synonymous_variant` (no change), `frameshift_variant` (disrupts the protein), etc. |
-| `impact` | Severity: HIGH (likely disrupts protein), MODERATE (changes protein but may be tolerated), LOW (unlikely to matter), MODIFIER (non-coding region) |
-| `clinvar_significance` | What ClinVar says: Pathogenic, Likely pathogenic, VUS, Benign, Drug response |
-| `gnomad_af` | How common the variant is globally. Values below 0.001 (0.1%) are considered rare. |
-| `priority_tier` | ClawBio's overall assessment: Tier 1 (most important) to Tier 4 (benign) |
+| Column                 | Plain English                                                                                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gene`                 | Which gene the variant is in (e.g., CYP2D6, CFTR)                                                                                                                     |
+| `consequence`          | What the variant does to the protein: `missense_variant` (changes an amino acid), `synonymous_variant` (no change), `frameshift_variant` (disrupts the protein), etc. |
+| `impact`               | Severity: HIGH (likely disrupts protein), MODERATE (changes protein but may be tolerated), LOW (unlikely to matter), MODIFIER (non-coding region)                     |
+| `clinvar_significance` | What ClinVar says: Pathogenic, Likely pathogenic, VUS, Benign, Drug response                                                                                          |
+| `gnomad_af`            | How common the variant is globally. Values below 0.001 (0.1%) are considered rare.                                                                                    |
+| `priority_tier`        | ClawBio's overall assessment: Tier 1 (most important) to Tier 4 (benign)                                                                                              |
 
 ::: warning What this analysis cannot tell you
 Consumer genotyping arrays (23andMe, AncestryDNA) test about 600,000 positions out of 3 billion in the genome. They miss structural variants, most rare variants, and copy number changes. A "clear" result from a genotyping array does **not** mean the genome is free of pathogenic variants. Clinical-grade whole genome sequencing is far more comprehensive.
@@ -358,26 +358,26 @@ ClawBio is a research and educational tool. It is not a medical device and does 
 
 ### Workshop resources
 
-| Resource | Link |
-|----------|------|
-| Google Colab notebook | [Open in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) |
-| ClawBio GitHub repository | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio) |
-| ClawBio documentation | [docs.clawbio.ai](https://docs.clawbio.ai) |
-| ClawBio Discord community | [discord.gg/EEp4Neaz](https://discord.gg/EEp4Neaz) |
+| Resource                  | Link                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Google Colab notebook     | [Open in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) |
+| ClawBio GitHub repository | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                                               |
+| ClawBio documentation     | [docs.clawbio.ai](https://docs.clawbio.ai)                                                                                     |
+| ClawBio Discord community | [discord.gg/EEp4Neaz](https://discord.gg/EEp4Neaz)                                                                             |
 
 ### Databases used in this workshop
 
-| Database | What it does | Link |
-|----------|-------------|------|
-| Ensembl VEP | Predicts the functional effect of variants | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html) |
-| ClinVar | Curated variant-disease associations | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/) |
-| gnomAD | Population allele frequencies (76,000+ genomes) | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/) |
-| CPIC | Pharmacogenomics clinical guidelines | [cpicpgx.org](https://cpicpgx.org/) |
+| Database    | What it does                                    | Link                                                                      |
+| ----------- | ----------------------------------------------- | ------------------------------------------------------------------------- |
+| Ensembl VEP | Predicts the functional effect of variants      | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html) |
+| ClinVar     | Curated variant-disease associations            | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/)         |
+| gnomAD      | Population allele frequencies (76,000+ genomes) | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/)           |
+| CPIC        | Pharmacogenomics clinical guidelines            | [cpicpgx.org](https://cpicpgx.org/)                                       |
 
 ### Key papers
 
-- Richards et al. (2015). Standards and guidelines for the interpretation of sequence variants. *Genetics in Medicine*, 17(5), 405-424. [doi:10.1038/gim.2015.30](https://doi.org/10.1038/gim.2015.30)
-- Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, 8, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
+- Richards et al. (2015). Standards and guidelines for the interpretation of sequence variants. _Genetics in Medicine_, 17(5), 405-424. [doi:10.1038/gim.2015.30](https://doi.org/10.1038/gim.2015.30)
+- Corpas, M. (2013). Crowdsourcing the Corpasome. _Source Code for Biology and Medicine_, 8, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
 
 ---
 
@@ -385,10 +385,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
 
 This workshop analysed a **single genome** using a **SNP array** (~600K positions). The next two workshops build on this:
 
-| Workshop | What it adds | Level |
-|----------|-------------|-------|
-| [GWAS Workshop](/tutorials/gwas-workshop) | Scale from one genome to **population-level** analysis. Query nine GWAS databases, compute polygenic risk scores, and fine-map causal variants using public summary statistics. | Intermediate |
-| [30x WGS Workshop](/tutorials/30x-wgs-workshop) | Analyse the **same genome at full resolution** (30x whole-genome sequencing). Discover structural variants, indels, and copy number changes invisible to SNP arrays. | Intermediate |
+| Workshop                                        | What it adds                                                                                                                                                                    | Level        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| [GWAS Workshop](/tutorials/gwas-workshop)       | Scale from one genome to **population-level** analysis. Query nine GWAS databases, compute polygenic risk scores, and fine-map causal variants using public summary statistics. | Intermediate |
+| [30x WGS Workshop](/tutorials/30x-wgs-workshop) | Analyse the **same genome at full resolution** (30x whole-genome sequencing). Discover structural variants, indels, and copy number changes invisible to SNP arrays.            | Intermediate |
 
 **Previous:** [Build a Skill](/tutorials/build-a-skill) | **Next step:** [GWAS Workshop](/tutorials/gwas-workshop)
 

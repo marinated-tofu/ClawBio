@@ -1,5 +1,5 @@
 ---
-title: "Test and Submit"
+title: 'Test and Submit'
 description: Validate your skill, run demo mode, and submit a pull request.
 ---
 

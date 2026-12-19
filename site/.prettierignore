@@ -3,14 +3,7 @@ node_modules
 .vitepress/cache
 .vitepress/generated
 package-lock.json
-# Generated from skills/ and docs/ (see .gitignore)
-skills/*.md
-!skills/index.md
-community/*.md
-!community/index.md
-guide/usage.md
-guide/demo-genome.md
-guide/concepts
-guide/how-to
-guide/tutorials/telegram-adapter.md
-benchmarks/atlas-preflight.md
+redirects-dist
+# Slide decks, data and images ported as-is from docs.clawbio.ai: served, not edited.
+public
+# Generated pages are listed in .gitignore, which Prettier also reads.

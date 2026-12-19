@@ -1,5 +1,5 @@
 ---
-title: "Journal Club Slides"
+title: 'Journal Club Slides'
 description: Create presentations from papers — feed a PDF to an agent and get a slide deck.
 ---
 
@@ -66,12 +66,12 @@ The presentation above works, but the output can be improved significantly by us
 
 Skills give the agent domain-specific knowledge so it doesn't have to figure everything out from scratch each time. The difference is significant:
 
-| | With skill | Without skill |
-|---|---|---|
-| Workflow | Automatic execution | User provides instructions each time |
-| Interaction | 2 clarifying questions | 15 back-and-forth messages |
-| Failed API calls | 0 | 3 requiring retry |
-| Tokens consumed | ~6,000 | ~12,000 |
+|                  | With skill             | Without skill                        |
+| ---------------- | ---------------------- | ------------------------------------ |
+| Workflow         | Automatic execution    | User provides instructions each time |
+| Interaction      | 2 clarifying questions | 15 back-and-forth messages           |
+| Failed API calls | 0                      | 3 requiring retry                    |
+| Tokens consumed  | ~6,000                 | ~12,000                              |
 
 Skills cut cost, reduce errors, and produce better output with less effort.
 

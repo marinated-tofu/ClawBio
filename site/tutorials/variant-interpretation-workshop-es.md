@@ -1,5 +1,5 @@
 ---
-title: "Taller de Interpretación de Variantes"
+title: 'Taller de Interpretación de Variantes'
 description: Anota un genoma humano real con ClawBio en Google Colab. Sin instalación, sin terminal, sin experiencia previa.
 ---
 
@@ -36,23 +36,23 @@ A la vez, los modelos de lenguaje (como ChatGPT o Claude) responden a preguntas 
 
 ClawBio cierra esa brecha:
 
-| Problema | Cómo lo resuelve ClawBio |
-|----------|-------------------------|
-| Los pipelines manuales son lentos y propensos a errores | Cada análisis se empaqueta como un "skill" de un clic con datos de demo incluidos |
-| La IA alucina biología | Cada skill está anclado a bases de datos publicadas (ClinVar, CPIC, gnomAD), no a las suposiciones del modelo |
-| La reproducibilidad está rota | Cada ejecución produce un paquete de reproducibilidad (comandos exactos, checksums, versiones) |
-| Los datos genéticos son sensibles | Todo el procesamiento ocurre en tu máquina (o en tu sesión de Colab). No se sube nada a los servidores de ClawBio. |
+| Problema                                                | Cómo lo resuelve ClawBio                                                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Los pipelines manuales son lentos y propensos a errores | Cada análisis se empaqueta como un "skill" de un clic con datos de demo incluidos                                  |
+| La IA alucina biología                                  | Cada skill está anclado a bases de datos publicadas (ClinVar, CPIC, gnomAD), no a las suposiciones del modelo      |
+| La reproducibilidad está rota                           | Cada ejecución produce un paquete de reproducibilidad (comandos exactos, checksums, versiones)                     |
+| Los datos genéticos son sensibles                       | Todo el procesamiento ocurre en tu máquina (o en tu sesión de Colab). No se sube nada a los servidores de ClawBio. |
 
 ### Quién lo usa
 
 ClawBio lo utilizan estudiantes, investigadores y bioinformáticos. Es open-source (licencia MIT), gratis, y tiene una comunidad creciente:
 
-| | |
-|---|---|
-| **Estrellas en GitHub** | 750+ |
-| **Forks** | 85+ |
-| **Skills disponibles** | 40+ (anotación de variantes, farmacogenómica, GWAS, single-cell RNA-seq, puntuación de equidad y más) |
-| **Contribuidores** | 20+ |
+|                         |                                                                                                       |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Estrellas en GitHub** | 750+                                                                                                  |
+| **Forks**               | 85+                                                                                                   |
+| **Skills disponibles**  | 40+ (anotación de variantes, farmacogenómica, GWAS, single-cell RNA-seq, puntuación de equidad y más) |
+| **Contribuidores**      | 20+                                                                                                   |
 
 El proyecto se lanzó en enero de 2026 y se ha utilizado en hackathons (Imperial College, DoraHacks, Madrid), cursos universitarios (Westminster, UCL) y laboratorios de investigación.
 
@@ -72,13 +72,13 @@ La mayoría de las variantes no afectan a la salud. Una pequeña parte sí cambi
 
 El American College of Medical Genetics and Genomics (ACMG) utiliza cinco categorías:
 
-| Categoría | Qué significa | Qué ocurre clínicamente |
-|-----------|--------------|------------------------|
-| **Patogénica** | La variante causa o contribuye fuertemente a la enfermedad | Se informa al paciente. Se ofrece asesoramiento genético. |
-| **Probablemente patogénica** | Evidencia fuerte, pero no concluyente | Se informa con la advertencia de que la evidencia aún se está acumulando. |
-| **VUS** (variante de significado incierto) | No hay evidencia suficiente para decir si importa | **No se actúa.** Puede reclasificarse al disponer de más datos. |
-| **Probablemente benigna** | Probablemente no afecta a la salud | Habitualmente no se informa. |
-| **Benigna** | No causa enfermedad de forma definitiva | No se informa. |
+| Categoría                                  | Qué significa                                              | Qué ocurre clínicamente                                                   |
+| ------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Patogénica**                             | La variante causa o contribuye fuertemente a la enfermedad | Se informa al paciente. Se ofrece asesoramiento genético.                 |
+| **Probablemente patogénica**               | Evidencia fuerte, pero no concluyente                      | Se informa con la advertencia de que la evidencia aún se está acumulando. |
+| **VUS** (variante de significado incierto) | No hay evidencia suficiente para decir si importa          | **No se actúa.** Puede reclasificarse al disponer de más datos.           |
+| **Probablemente benigna**                  | Probablemente no afecta a la salud                         | Habitualmente no se informa.                                              |
+| **Benigna**                                | No causa enfermedad de forma definitiva                    | No se informa.                                                            |
 
 ::: warning Más de la mitad de las variantes conocidas son VUS
 El atraso de clasificación es enorme y crece. "Aún no lo sabemos" es a menudo la respuesta más honesta en genómica. Esto vale para humanos y para la IA por igual.
@@ -119,13 +119,13 @@ Algunas variantes genéticas cambian la forma en que el cuerpo procesa los fárm
 
 Ejemplos clave:
 
-| Gen | Lo que afecta | Por qué importa |
-|-----|--------------|----------------|
-| **CYP2D6** | Codeína, tamoxifeno, antidepresivos (51 fármacos en total) | Los "metabolizadores pobres" no reciben analgesia de la codeína porque no la convierten en morfina |
-| **CYP2C19** | Clopidogrel (anticoagulante), fármacos para la acidez | Los "metabolizadores pobres" con clopidogrel siguen con riesgo pleno de ictus o infarto porque el fármaco no se activa |
-| **CYP2C9 + VKORC1** | Warfarina (anticoagulante) | Una dosis incorrecta provoca hemorragias peligrosas (demasiado) o trombos (demasiado poco). La dosis depende de los dos genes a la vez. |
-| **TPMT** | Azatioprina (inmunosupresor) | Los "metabolizadores pobres" sufren supresión letal de la médula ósea a dosis estándar |
-| **DPYD** | 5-fluorouracilo (quimioterapia) | La deficiencia puede ser letal a dosis estándar de quimio |
+| Gen                 | Lo que afecta                                              | Por qué importa                                                                                                                         |
+| ------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **CYP2D6**          | Codeína, tamoxifeno, antidepresivos (51 fármacos en total) | Los "metabolizadores pobres" no reciben analgesia de la codeína porque no la convierten en morfina                                      |
+| **CYP2C19**         | Clopidogrel (anticoagulante), fármacos para la acidez      | Los "metabolizadores pobres" con clopidogrel siguen con riesgo pleno de ictus o infarto porque el fármaco no se activa                  |
+| **CYP2C9 + VKORC1** | Warfarina (anticoagulante)                                 | Una dosis incorrecta provoca hemorragias peligrosas (demasiado) o trombos (demasiado poco). La dosis depende de los dos genes a la vez. |
+| **TPMT**            | Azatioprina (inmunosupresor)                               | Los "metabolizadores pobres" sufren supresión letal de la médula ósea a dosis estándar                                                  |
+| **DPYD**            | 5-fluorouracilo (quimioterapia)                            | La deficiencia puede ser letal a dosis estándar de quimio                                                                               |
 
 [CPIC](https://cpicpgx.org/) (Clinical Pharmacogenetics Implementation Consortium) publica guías basadas en evidencia que vinculan resultados genéticos con recomendaciones farmacológicas. Los skills de ClawBio implementan estas guías directamente.
 
@@ -151,7 +151,7 @@ Hallazgos clínicamente relevantes reales en este genoma incluyen:
 - **VKORC1 + CYP2C9**: sensibilidad a warfarina (la dosis estándar es peligrosa)
 - **APOE e3/e4**: factor de riesgo elevado para enfermedad de Alzheimer
 
-> Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, **8**, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
+> Corpas, M. (2013). Crowdsourcing the Corpasome. _Source Code for Biology and Medicine_, **8**, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
 
 ---
 
@@ -238,11 +238,11 @@ El hallazgo de warfarina es el resultado más llamativo (ver "Cómo interpretar 
 
 #### Paso 5: Ejercicios (15 minutos, trabajo independiente)
 
-| Ejercicio | Qué hacer | ¿Obligatorio? |
-|-----------|-----------|---------------|
-| **5a** | Vuelve a correr el análisis con un conjunto distinto de 20 variantes sintéticas (un clic, con la opción `--demo`). Compara los hallazgos con los del Corpasome. | Sí |
-| **5b** | Si tienes tu propio fichero de 23andMe o AncestryDNA, súbelo y analiza tu propio genoma. Tus datos se quedan en la sesión de Colab y se borran al cerrar la pestaña. | Opcional |
-| **5c** | Elige un gen de los resultados. Busca su función, su clasificación ACMG y su frecuencia poblacional. Escribe un párrafo breve: ¿lo informarías a un paciente? ¿Por qué sí o por qué no? | Sí |
+| Ejercicio | Qué hacer                                                                                                                                                                               | ¿Obligatorio? |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| **5a**    | Vuelve a correr el análisis con un conjunto distinto de 20 variantes sintéticas (un clic, con la opción `--demo`). Compara los hallazgos con los del Corpasome.                         | Sí            |
+| **5b**    | Si tienes tu propio fichero de 23andMe o AncestryDNA, súbelo y analiza tu propio genoma. Tus datos se quedan en la sesión de Colab y se borran al cerrar la pestaña.                    | Opcional      |
+| **5c**    | Elige un gen de los resultados. Busca su función, su clasificación ACMG y su frecuencia poblacional. Escribe un párrafo breve: ¿lo informarías a un paciente? ¿Por qué sí o por qué no? | Sí            |
 
 ---
 
@@ -252,12 +252,12 @@ El hallazgo de warfarina es el resultado más llamativo (ver "Cómo interpretar 
 
 ClawBio asigna a cada variante un nivel de prioridad:
 
-| Tier | Qué significa | Ejemplo de este taller |
-|------|--------------|-----------------------|
-| **Tier 1** | Patogénica o probablemente patogénica. Rara (menos del 0,1% de la población). Mayor relevancia clínica. | CFTR deltaF508: portador de fibrosis quística |
-| **Tier 2** | Variante de respuesta a fármaco o factor de riesgo establecido. Accionable según las guías CPIC. | VKORC1 rs9923231 TT: alta sensibilidad a warfarina |
-| **Tier 3** | Variante de significado incierto (VUS). Evidencia insuficiente para clasificar. | Variantes missense raras sin entrada en ClinVar |
-| **Tier 4** | Benigna o probablemente benigna. Común en la población (más del 1%). | MTHFR A1298C: polimorfismo común |
+| Tier       | Qué significa                                                                                           | Ejemplo de este taller                             |
+| ---------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **Tier 1** | Patogénica o probablemente patogénica. Rara (menos del 0,1% de la población). Mayor relevancia clínica. | CFTR deltaF508: portador de fibrosis quística      |
+| **Tier 2** | Variante de respuesta a fármaco o factor de riesgo establecido. Accionable según las guías CPIC.        | VKORC1 rs9923231 TT: alta sensibilidad a warfarina |
+| **Tier 3** | Variante de significado incierto (VUS). Evidencia insuficiente para clasificar.                         | Variantes missense raras sin entrada en ClinVar    |
+| **Tier 4** | Benigna o probablemente benigna. Común en la población (más del 1%).                                    | MTHFR A1298C: polimorfismo común                   |
 
 ### Hallazgos clave explicados
 
@@ -320,14 +320,14 @@ Sin test genético, un médico podría prescribir la dosis estándar de warfarin
 
 La tabla de variantes anotadas tiene una fila por variante. Esto es lo que significa cada columna:
 
-| Columna | En lenguaje natural |
-|---------|--------------------|
-| `gene` | En qué gen está la variante (por ejemplo CYP2D6, CFTR) |
-| `consequence` | Qué hace la variante a la proteína: `missense_variant` (cambia un aminoácido), `synonymous_variant` (sin cambio), `frameshift_variant` (rompe la proteína), etc. |
-| `impact` | Severidad: HIGH (probablemente rompe la proteína), MODERATE (cambia la proteína pero puede tolerarse), LOW (improbable que importe), MODIFIER (región no codificante) |
-| `clinvar_significance` | Lo que dice ClinVar: Patogénica, Probablemente patogénica, VUS, Benigna, Respuesta a fármaco |
-| `gnomad_af` | Cómo de común es la variante a nivel mundial. Valores por debajo de 0,001 (0,1%) se consideran raros. |
-| `priority_tier` | La evaluación global de ClawBio: Tier 1 (más importante) a Tier 4 (benigna) |
+| Columna                | En lenguaje natural                                                                                                                                                   |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gene`                 | En qué gen está la variante (por ejemplo CYP2D6, CFTR)                                                                                                                |
+| `consequence`          | Qué hace la variante a la proteína: `missense_variant` (cambia un aminoácido), `synonymous_variant` (sin cambio), `frameshift_variant` (rompe la proteína), etc.      |
+| `impact`               | Severidad: HIGH (probablemente rompe la proteína), MODERATE (cambia la proteína pero puede tolerarse), LOW (improbable que importe), MODIFIER (región no codificante) |
+| `clinvar_significance` | Lo que dice ClinVar: Patogénica, Probablemente patogénica, VUS, Benigna, Respuesta a fármaco                                                                          |
+| `gnomad_af`            | Cómo de común es la variante a nivel mundial. Valores por debajo de 0,001 (0,1%) se consideran raros.                                                                 |
+| `priority_tier`        | La evaluación global de ClawBio: Tier 1 (más importante) a Tier 4 (benigna)                                                                                           |
 
 ::: warning Lo que este análisis no puede decirte
 Los arrays de genotipado de consumo (23andMe, AncestryDNA) testean unas 600.000 posiciones de los 3.000 millones del genoma. No detectan variantes estructurales, la mayoría de variantes raras ni cambios en número de copias. Un resultado "limpio" de un array de genotipado **no** significa que el genoma esté libre de variantes patogénicas. La secuenciación de genoma completo de calidad clínica es mucho más exhaustiva.
@@ -359,27 +359,27 @@ ClawBio es una herramienta de investigación y educación. No es un dispositivo 
 
 ### Recursos del taller
 
-| Recurso | Enlace |
-|---------|--------|
-| Notebook de Google Colab | [Abrir en Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) |
-| Repositorio de ClawBio en GitHub | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio) |
-| Documentación de ClawBio | [docs.clawbio.ai](https://docs.clawbio.ai) |
-| Comunidad de ClawBio en Discord | [discord.gg/EEp4Neaz](https://discord.gg/EEp4Neaz) |
-| Grupo de WhatsApp ES | [chat.whatsapp.com/FInuUxJa00G7Ql3T28kW4I](https://chat.whatsapp.com/FInuUxJa00G7Ql3T28kW4I) |
+| Recurso                          | Enlace                                                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Notebook de Google Colab         | [Abrir en Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) |
+| Repositorio de ClawBio en GitHub | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                                                |
+| Documentación de ClawBio         | [docs.clawbio.ai](https://docs.clawbio.ai)                                                                                      |
+| Comunidad de ClawBio en Discord  | [discord.gg/EEp4Neaz](https://discord.gg/EEp4Neaz)                                                                              |
+| Grupo de WhatsApp ES             | [chat.whatsapp.com/FInuUxJa00G7Ql3T28kW4I](https://chat.whatsapp.com/FInuUxJa00G7Ql3T28kW4I)                                    |
 
 ### Bases de datos utilizadas en este taller
 
-| Base de datos | Qué hace | Enlace |
-|---------------|----------|--------|
-| Ensembl VEP | Predice el efecto funcional de las variantes | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html) |
-| ClinVar | Asociaciones curadas entre variantes y enfermedades | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/) |
-| gnomAD | Frecuencias alélicas poblacionales (más de 76.000 genomas) | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/) |
-| CPIC | Guías clínicas de farmacogenómica | [cpicpgx.org](https://cpicpgx.org/) |
+| Base de datos | Qué hace                                                   | Enlace                                                                    |
+| ------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Ensembl VEP   | Predice el efecto funcional de las variantes               | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html) |
+| ClinVar       | Asociaciones curadas entre variantes y enfermedades        | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/)         |
+| gnomAD        | Frecuencias alélicas poblacionales (más de 76.000 genomas) | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/)           |
+| CPIC          | Guías clínicas de farmacogenómica                          | [cpicpgx.org](https://cpicpgx.org/)                                       |
 
 ### Artículos clave
 
-- Richards et al. (2015). Standards and guidelines for the interpretation of sequence variants. *Genetics in Medicine*, 17(5), 405-424. [doi:10.1038/gim.2015.30](https://doi.org/10.1038/gim.2015.30)
-- Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, 8, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
+- Richards et al. (2015). Standards and guidelines for the interpretation of sequence variants. _Genetics in Medicine_, 17(5), 405-424. [doi:10.1038/gim.2015.30](https://doi.org/10.1038/gim.2015.30)
+- Corpas, M. (2013). Crowdsourcing the Corpasome. _Source Code for Biology and Medicine_, 8, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
 
 ---
 

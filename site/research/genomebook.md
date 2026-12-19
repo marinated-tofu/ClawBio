@@ -1,5 +1,5 @@
 ---
-title: "Genomebook: Mendelian Inheritance in LLM Agents"
+title: 'Genomebook: Mendelian Inheritance in LLM Agents'
 description: Simulating Mendelian inheritance of behavioural traits in large language model agents across 100 generations.
 ---
 
@@ -46,21 +46,21 @@ The study uses 8 conditions across two tiers:
 
 ### Tier 1: Genetics-only (zero cost, 100 generations, 20 replications each)
 
-| Condition | Purpose |
-|-----------|---------|
-| **Standard** | Full system: compatibility scoring + fitness costs + Mendelian inheritance |
-| **Random mating** | Does selective pairing matter? |
-| **Neutral fitness** | Does fitness pressure drive directional change? |
-| **No inheritance** | Is heredity itself necessary? |
-| **Prompt-only inheritance** | Can trait drift emerge without a genotype layer? |
+| Condition                   | Purpose                                                                    |
+| --------------------------- | -------------------------------------------------------------------------- |
+| **Standard**                | Full system: compatibility scoring + fitness costs + Mendelian inheritance |
+| **Random mating**           | Does selective pairing matter?                                             |
+| **Neutral fitness**         | Does fitness pressure drive directional change?                            |
+| **No inheritance**          | Is heredity itself necessary?                                              |
+| **Prompt-only inheritance** | Can trait drift emerge without a genotype layer?                           |
 
 ### Tier 2: Behavioural (LLM-powered, replicated shorter runs)
 
-| Condition | LLM | Replicates | Purpose |
-|-----------|-----|------------|---------|
-| **Standard + Moltbook** | GPT-5.4-mini | 3 | Primary behavioural data |
-| **No-DNA.md + Moltbook** | GPT-5.4-mini | 3 | Isolate prompt conditioning |
-| **Standard + Moltbook (Claude)** | Claude Haiku 4.5 | 2 | Cross-model portability |
+| Condition                        | LLM              | Replicates | Purpose                     |
+| -------------------------------- | ---------------- | ---------- | --------------------------- |
+| **Standard + Moltbook**          | GPT-5.4-mini     | 3          | Primary behavioural data    |
+| **No-DNA.md + Moltbook**         | GPT-5.4-mini     | 3          | Isolate prompt conditioning |
+| **Standard + Moltbook (Claude)** | Claude Haiku 4.5 | 2          | Cross-model portability     |
 
 ## Figures
 
@@ -91,24 +91,24 @@ python figures/generate_figures.py
 python figures/generate_replication_figures.py
 ```
 
-| File | Purpose |
-|------|---------|
-| `data/run_experiments.py` | Runs all 80 simulations |
-| `data/experiment_results.json` | Full results from 80 simulations |
-| `figures/generate_figures.py` | Regenerates Figs 1-6 |
-| `figures/generate_replication_figures.py` | Regenerates Figs 7-8 |
-| `references/references.bib` | Master bibliography (25 citations) |
+| File                                      | Purpose                            |
+| ----------------------------------------- | ---------------------------------- |
+| `data/run_experiments.py`                 | Runs all 80 simulations            |
+| `data/experiment_results.json`            | Full results from 80 simulations   |
+| `figures/generate_figures.py`             | Regenerates Figs 1-6               |
+| `figures/generate_replication_figures.py` | Regenerates Figs 7-8               |
+| `references/references.bib`               | Master bibliography (25 citations) |
 
 ## Manuscript
 
 **Status**: Under revision for Nature Machine Intelligence
 
-| Format | Use |
-|--------|-----|
-| `final/genomebook_NMI.docx` | Primary submission file |
-| `final/genomebook_NMI.pdf` | For review/reference |
-| `final/genomebook_NMI.tex` | LaTeX source for revisions |
-| `final/references.bib` | BibTeX bibliography |
+| Format                      | Use                        |
+| --------------------------- | -------------------------- |
+| `final/genomebook_NMI.docx` | Primary submission file    |
+| `final/genomebook_NMI.pdf`  | For review/reference       |
+| `final/genomebook_NMI.tex`  | LaTeX source for revisions |
+| `final/references.bib`      | BibTeX bibliography        |
 
 ## Founders
 

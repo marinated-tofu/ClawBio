@@ -1,5 +1,5 @@
 ---
-title: "Your First Skill"
+title: 'Your First Skill'
 description: Create a SKILL.md file that defines your skill's contract.
 ---
 
@@ -39,7 +39,7 @@ Fill in the metadata block at the top:
 name: my-awesome-skill
 version: 0.1.0
 author: Your Name <you@example.com>
-domain: genomics           # or: pharmacogenomics, clinical, population-genetics, multi-omics
+domain: genomics # or: pharmacogenomics, clinical, population-genetics, multi-omics
 description: One-line description of what this skill does
 license: MIT
 
@@ -57,7 +57,7 @@ outputs:
     description: Analysis report
 
 dependencies:
-  python: ">=3.11"
+  python: '>=3.11'
   packages:
     - pandas>=2.0
     - numpy>=1.24

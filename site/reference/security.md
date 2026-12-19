@@ -16,14 +16,14 @@ ClawBio skills run locally, process sensitive genetic data, and are invoked by A
 
 ## Security Checklist for Skills
 
-| Check | Description |
-|-------|-------------|
-| No network calls | No `requests`, `urllib`, `httpx`, `socket` imports in analysis code |
-| Filesystem scope | Skills only access files under their declared input/output paths |
-| No shell injection | No `os.system`, `subprocess.call` with `shell=True`, or `eval`/`exec` |
-| No hardcoded secrets | No API keys, tokens, or credentials in source code |
-| Input validation | All inputs validated before processing (type, format, size) |
-| Pinned dependencies | All dependency versions pinned in requirements |
+| Check                | Description                                                           |
+| -------------------- | --------------------------------------------------------------------- |
+| No network calls     | No `requests`, `urllib`, `httpx`, `socket` imports in analysis code   |
+| Filesystem scope     | Skills only access files under their declared input/output paths      |
+| No shell injection   | No `os.system`, `subprocess.call` with `shell=True`, or `eval`/`exec` |
+| No hardcoded secrets | No API keys, tokens, or credentials in source code                    |
+| Input validation     | All inputs validated before processing (type, format, size)           |
+| Pinned dependencies  | All dependency versions pinned in requirements                        |
 
 ## Best Practices for Skill Authors
 

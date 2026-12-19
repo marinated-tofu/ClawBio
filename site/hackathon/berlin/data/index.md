@@ -1,5 +1,5 @@
 ---
-title: "Berlin Challenge Data"
+title: 'Berlin Challenge Data'
 description: Every dataset used by the Berlin hackathon challenges, with direct download links, checksums and attribution.
 ---
 
@@ -17,11 +17,11 @@ time to it.
 The hour-one input is a small teaching pack hosted here. It is 68 records, so it
 downloads instantly and works on any laptop.
 
-| File | Size | Download |
-|---|---:|---|
-| Segregation VCF, bgzipped | 15 KB | [challenge1-b37-segregation.vcf.gz](/hackathon/berlin/data/challenge1-b37-segregation.vcf.gz) |
-| Tabix index | 4 KB | [challenge1-b37-segregation.vcf.gz.tbi](/hackathon/berlin/data/challenge1-b37-segregation.vcf.gz.tbi) |
-| Readable genotype table | 18 KB | [challenge1-b37-segregation.tsv](/hackathon/berlin/data/challenge1-b37-segregation.tsv) |
+| File                      |  Size | Download                                                                                              |
+| ------------------------- | ----: | ----------------------------------------------------------------------------------------------------- |
+| Segregation VCF, bgzipped | 15 KB | [challenge1-b37-segregation.vcf.gz](/hackathon/berlin/data/challenge1-b37-segregation.vcf.gz)         |
+| Tabix index               |  4 KB | [challenge1-b37-segregation.vcf.gz.tbi](/hackathon/berlin/data/challenge1-b37-segregation.vcf.gz.tbi) |
+| Readable genotype table   | 18 KB | [challenge1-b37-segregation.tsv](/hackathon/berlin/data/challenge1-b37-segregation.tsv)               |
 
 **In the BioNeMo Research Agent**, just paste the three URLs and ask it to fetch them.
 The Challenge 1 prompt template already does this, and it asks the agent to say plainly
@@ -36,6 +36,7 @@ curl -fsSLO https://docs.clawbio.ai/hackathon/berlin/data/challenge1-b37-segrega
 curl -fsSLO https://docs.clawbio.ai/hackathon/berlin/data/challenge1-b37-segregation.vcf.gz.tbi
 curl -fsSLO https://docs.clawbio.ai/hackathon/berlin/data/challenge1-b37-segregation.tsv
 ```
+
 :::
 
 **What is in it.** 68 autosomal, biallelic, PASS records from a four-person exome

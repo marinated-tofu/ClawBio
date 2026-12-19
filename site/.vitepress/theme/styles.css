@@ -96,6 +96,10 @@
   color: var(--cb-text-muted);
 }
 
+.VPSidebarItem.level-0 > .item .text {
+  color: var(--cb-text);
+}
+
 .VPSidebarItem .link:hover .text {
   color: var(--cb-text);
 }
@@ -105,9 +109,6 @@
   color: var(--cb-accent);
 }
 
-.VPSidebarItem.level-0 > .item .text {
-  color: var(--cb-text);
-}
 
 /* ---------- typeset (clawbio.css "Breathing room") ---------- */
 .vp-doc {
@@ -506,12 +507,14 @@
   margin-bottom: 1rem;
 }
 
-.VPFooter a {
+.VPFooter .message a,
+.VPFooter .copyright a {
   color: var(--cb-text-muted);
   text-decoration: none;
 }
 
-.VPFooter a:hover {
+.VPFooter .message a:hover,
+.VPFooter .copyright a:hover {
   color: var(--cb-text);
 }
 

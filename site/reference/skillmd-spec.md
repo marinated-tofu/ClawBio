@@ -18,28 +18,28 @@ Every SKILL.md file consists of two parts:
 
 ### Required Fields
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `name` | string | Unique skill identifier (lowercase, hyphens) |
-| `version` | string | Semantic version (e.g., `1.0.0`) |
-| `author` | string | Skill author name |
-| `domain` | string | Primary domain (e.g., `pharmacogenomics`, `population-genetics`) |
-| `inputs` | list | Input file types and descriptions |
-| `outputs` | list | Output file types and descriptions |
+| Field     | Type   | Description                                                      |
+| --------- | ------ | ---------------------------------------------------------------- |
+| `name`    | string | Unique skill identifier (lowercase, hyphens)                     |
+| `version` | string | Semantic version (e.g., `1.0.0`)                                 |
+| `author`  | string | Skill author name                                                |
+| `domain`  | string | Primary domain (e.g., `pharmacogenomics`, `population-genetics`) |
+| `inputs`  | list   | Input file types and descriptions                                |
+| `outputs` | list   | Output file types and descriptions                               |
 
 ### Optional Fields
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `guideline_authority` | string | Governing body (e.g., `CPIC`, `ACMG`, `EDAM`) |
-| `guideline_version` | string | Version of the referenced guideline |
-| `guideline_doi` | string | DOI of the referenced guideline |
-| `endpoints` | list | Supported invocation methods (`cli`, `mcp`, `http`) |
-| `dependencies` | list | Python packages or system requirements |
-| `demo_data` | string | Path to demo input files |
-| `tags` | list | Searchable keywords |
-| `license` | string | SPDX license identifier (default: `MIT`) |
-| `validation_tier` | string | One of `community`, `verified`, `clinical` |
+| Field                 | Type   | Description                                         |
+| --------------------- | ------ | --------------------------------------------------- |
+| `guideline_authority` | string | Governing body (e.g., `CPIC`, `ACMG`, `EDAM`)       |
+| `guideline_version`   | string | Version of the referenced guideline                 |
+| `guideline_doi`       | string | DOI of the referenced guideline                     |
+| `endpoints`           | list   | Supported invocation methods (`cli`, `mcp`, `http`) |
+| `dependencies`        | list   | Python packages or system requirements              |
+| `demo_data`           | string | Path to demo input files                            |
+| `tags`                | list   | Searchable keywords                                 |
+| `license`             | string | SPDX license identifier (default: `MIT`)            |
+| `validation_tier`     | string | One of `community`, `verified`, `clinical`          |
 
 ### Example Frontmatter
 
@@ -50,18 +50,18 @@ version: 2.1.0
 author: Manuel Corpas
 domain: pharmacogenomics
 guideline_authority: CPIC
-guideline_version: "2024-01"
-guideline_doi: "10.1002/cpt.2350"
+guideline_version: '2024-01'
+guideline_doi: '10.1002/cpt.2350'
 inputs:
   - type: txt
-    description: "23andMe or AncestryDNA raw genotype file"
+    description: '23andMe or AncestryDNA raw genotype file'
   - type: vcf
-    description: "VCF file with pharmacogenomic variants"
+    description: 'VCF file with pharmacogenomic variants'
 outputs:
   - type: json
-    description: "Structured pharmacogenomics report"
+    description: 'Structured pharmacogenomics report'
   - type: html
-    description: "Human-readable report with drug-gene interaction table"
+    description: 'Human-readable report with drug-gene interaction table'
 endpoints:
   - cli
   - mcp
@@ -91,6 +91,7 @@ The core of a SKILL.md. Documents every analytical decision the skill encodes:
 ## Domain Decisions
 
 ### Metaboliser Classification
+
 - Poor Metaboliser: activity score < 1.0
 - Intermediate Metaboliser: activity score 1.0 -- 1.5
 - Normal Metaboliser: activity score 1.5 -- 2.0
@@ -120,11 +121,13 @@ Defines the scope of the skill -- what questions it can and cannot answer:
 ## Agent Boundary
 
 ### In Scope
+
 - Drug-gene interaction lookup for CPIC Level A/B genes
 - Metaboliser phenotype classification
 - Interaction severity flagging
 
 ### Out of Scope
+
 - Dosing recommendations (requires clinical context)
 - Drug-drug interactions (not a pharmacogenomic question)
 - Diagnosis of genetic conditions

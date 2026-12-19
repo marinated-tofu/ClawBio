@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import skills from '../../generated/skills.json'
 
@@ -17,7 +17,18 @@ interface Skill {
 }
 
 const all = skills as Skill[]
+// Lower-cased search text per skill, built once.
+const haystack = new Map(
+  all.map((s) => [s.name, `${s.name} ${s.alias} ${s.description} ${s.tags.join(' ')}`.toLowerCase()]),
+)
 const query = ref('')
+// Filter on a debounced copy so typing stays responsive across 100+ cards.
+const search = ref('')
+let timer: ReturnType<typeof setTimeout> | undefined
+watch(query, (q) => {
+  clearTimeout(timer)
+  timer = setTimeout(() => (search.value = q), 120)
+})
 const status = ref('all')
 const tag = ref('all')
 
@@ -31,17 +42,18 @@ const tagOptions = computed(() => {
 })
 
 const results = computed(() => {
-  const q = query.value.trim().toLowerCase()
+  const q = search.value.trim().toLowerCase()
   return all.filter(
     (s) =>
       (status.value === 'all' || s.status === status.value) &&
       (tag.value === 'all' || s.tags.includes(tag.value)) &&
-      (!q || `${s.name} ${s.alias} ${s.description} ${s.tags.join(' ')}`.toLowerCase().includes(q)),
+      (!q || haystack.get(s.name)?.includes(q) === true),
   )
 })
 
 function reset() {
   query.value = ''
+  search.value = ''
   status.value = 'all'
   tag.value = 'all'
 }
@@ -153,6 +165,7 @@ a:focus-visible {
 }
 
 #count {
+  min-height: 1.6em;
   font-size: 14px;
   color: var(--cb-text-muted);
 }
@@ -168,6 +181,9 @@ a:focus-visible {
 }
 
 .card {
+  /* Off-screen cards skip layout and paint; the intrinsic size keeps the scrollbar steady. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
   display: flex;
   flex-direction: column;
   min-width: 0;

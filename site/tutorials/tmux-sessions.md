@@ -1,5 +1,5 @@
 ---
-title: "tmux Sessions"
+title: 'tmux Sessions'
 description: Run multiple AI coding sessions side-by-side with tmux.
 ---
 
@@ -98,10 +98,10 @@ claude-work backend
 
 ## Switching Between Sessions
 
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl-a` + `s` | Session picker |
-| `Ctrl-a` + `(` | Previous session |
-| `Ctrl-a` + `)` | Next session |
-| `tl` | List all sessions |
-| `ta backend` | Reattach to a session by name |
+| Shortcut       | Action                        |
+| -------------- | ----------------------------- |
+| `Ctrl-a` + `s` | Session picker                |
+| `Ctrl-a` + `(` | Previous session              |
+| `Ctrl-a` + `)` | Next session                  |
+| `tl`           | List all sessions             |
+| `ta backend`   | Reattach to a session by name |

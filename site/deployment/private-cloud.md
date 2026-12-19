@@ -104,9 +104,9 @@ metadata:
   name: clawbio-secrets
 type: Opaque
 stringData:
-  LLM_API_KEY: "your-key"
-  CLAWBIO_MODEL: "gpt-4o"
-  TELEGRAM_BOT_TOKEN: "your-token"
+  LLM_API_KEY: 'your-key'
+  CLAWBIO_MODEL: 'gpt-4o'
+  TELEGRAM_BOT_TOKEN: 'your-token'
 ```
 
 ## Security Considerations
@@ -140,6 +140,7 @@ stringData:
 For environments with no internet access:
 
 1. **Pre-download** all Python dependencies:
+
    ```bash
    pip download . -d ./packages
    ```
@@ -147,6 +148,7 @@ For environments with no internet access:
 2. **Transfer** the ClawBio repo and packages to the air-gapped network (USB, secure transfer)
 
 3. **Install** from local packages:
+
    ```bash
    pip install --no-index --find-links ./packages clawbio
    ```

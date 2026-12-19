@@ -188,11 +188,14 @@ function rewriteUrl(url: string, srcFile: string, isImage: boolean): string {
 
 function escapeTags(line: string): string {
   // Leave autolinks (<https://...>) alone; escape unknown/placeholder tags.
-  return line.replace(/<(\/?)([A-Za-z][\w:-]*)([^<>]*)(>?)/g, (all, slash: string, name: string, rest: string, close: string) => {
-    if (/^(https?|mailto):?/i.test(name) && !slash) return all
-    if (ALLOWED_TAGS.has(name.toLowerCase()) && close) return all
-    return `&lt;${slash}${name}${rest}${close ? '&gt;' : ''}`
-  })
+  return line.replace(
+    /<(\/?)([A-Za-z][\w:-]*)([^<>]*)(>?)/g,
+    (all, slash: string, name: string, rest: string, close: string) => {
+      if (/^(https?|mailto):?/i.test(name) && !slash) return all
+      if (ALLOWED_TAGS.has(name.toLowerCase()) && close) return all
+      return `&lt;${slash}${name}${rest}${close ? '&gt;' : ''}`
+    },
+  )
 }
 
 /** Rewrite links (unless rewrite=false) and make arbitrary GitHub markdown safe for VitePress/Vue. */
@@ -378,17 +381,20 @@ function pyproject(): { pythonVersion: string; version: string } {
 /** Leaderboard from benchmarks.html, which scripts/generate_leaderboard.py writes between BENCH_* markers. */
 function leaderboard(): Leaderboard {
   const html = readFileSync(join(REPO, 'benchmarks.html'), 'utf8')
-  const between = (name: string): string => html.match(new RegExp(`<!-- ${name}_START -->([\\s\\S]*?)<!-- ${name}_END -->`))?.[1] ?? ''
-  const meta = [...between('BENCH_META').matchAll(/meta-label">([\s\S]*?)<\/div>\s*<div class="meta-value">([\s\S]*?)<\/div>/g)].map(
-    ([, label = '', value = '']) => ({
-      label: htmlText(label),
-      value: htmlText(value),
-      href: /href="([^"]+)"/.exec(value)?.[1] ?? '',
-    }),
-  )
+  const between = (name: string): string =>
+    html.match(new RegExp(`<!-- ${name}_START -->([\\s\\S]*?)<!-- ${name}_END -->`))?.[1] ?? ''
+  const meta = [
+    ...between('BENCH_META').matchAll(/meta-label">([\s\S]*?)<\/div>\s*<div class="meta-value">([\s\S]*?)<\/div>/g),
+  ].map(([, label = '', value = '']) => ({
+    label: htmlText(label),
+    value: htmlText(value),
+    href: /href="([^"]+)"/.exec(value)?.[1] ?? '',
+  }))
   const summary = between('BENCH_SUMMARY')
   const tbody = html.match(/<table class="leaderboard">[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1] ?? ''
-  const rows = [...tbody.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((r) => [...(r[1] ?? '').matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1] ?? ''))
+  const rows = [...tbody.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((r) =>
+    [...(r[1] ?? '').matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1] ?? ''),
+  )
   return {
     meta,
     headline: htmlText(summary.match(/summary-headline">([\s\S]*?)<\/div>/)?.[1] ?? ''),
@@ -412,7 +418,9 @@ function checkCatalog(): void {
   const listed = new Set(catalog.skills.map((s) => s.name))
   // scripts/generate_catalog.py leaves some folders out on purpose; read its list, don't copy it.
   const py = readFileSync(join(REPO, 'scripts/generate_catalog.py'), 'utf8')
-  const skip = new Set([...(py.match(/EXCLUDED_FOLDERS\s*=\s*\{([^}]*)\}/)?.[1] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1]))
+  const skip = new Set(
+    [...(py.match(/EXCLUDED_FOLDERS\s*=\s*\{([^}]*)\}/)?.[1] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1]),
+  )
   const missing = skillNames.filter((n) => !listed.has(n) && !skip.has(n))
   const removed = [...listed].filter((n) => !skillNames.includes(n))
   if (missing.length || removed.length || catalog.skill_count !== catalog.skills.length)
@@ -424,7 +432,9 @@ function checkCatalog(): void {
 
 function checkCoverage(rendered: Set<string>): { total: number; excluded: number } {
   const ex = JSON.parse(
-    readFileSync(join(SITE, 'md-coverage-exclude.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''),
+    readFileSync(join(SITE, 'md-coverage-exclude.jsonc'), 'utf8')
+      .replace(/^\s*\/\/.*$/gm, '')
+      .replace(/,(\s*[}\]])/g, '$1'),
   ).exclude as { path: string; reason: string }[]
   const excluded = new Set(ex.map((e) => e.path))
   const missing = tracked.filter(
@@ -437,7 +447,9 @@ function checkCoverage(rendered: Set<string>): { total: number; excluded: number
 function pageExists(route: string): boolean {
   const r = route.replace(/^\//, '').replace(/#.*$/, '')
   if (r === '' || r.endsWith('/')) return existsSync(join(SITE, r, 'index.md'))
-  return existsSync(join(SITE, `${r}.md`)) || existsSync(join(SITE, r, 'index.md')) || existsSync(join(SITE, 'public', r))
+  return (
+    existsSync(join(SITE, `${r}.md`)) || existsSync(join(SITE, r, 'index.md')) || existsSync(join(SITE, 'public', r))
+  )
 }
 
 function checkLegacyUrls(): number {
@@ -454,7 +466,8 @@ function main(): void {
   // skill sub-pages first, so each skill page can list them
   const extrasBySkill = new Map<string, [string, string, string][]>()
   for (const [src, route] of ROUTES) {
-    if (!src.startsWith('skills/') || /^skills\/[^/]+\/SKILL\.md$/.test(src) || /^skills\/[^/]+\/docs\.md$/.test(src)) continue
+    if (!src.startsWith('skills/') || /^skills\/[^/]+\/SKILL\.md$/.test(src) || /^skills\/[^/]+\/docs\.md$/.test(src))
+      continue
     const title = genericPage(src, route)
     rendered.add(src)
     const skill = src.split('/')[1] ?? ''

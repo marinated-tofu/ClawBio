@@ -28,14 +28,14 @@ Use an environment containing the dependencies described in the pinned [skill in
 
 Inspect [SKILL.md](https://github.com/ClawBio/ClawBio/blob/0ba950565ee6a0fe9da3bde2164f6c814bd57dc9/skills/rnaseq-de/SKILL.md), the Python executable and the two example files. These are **toy data: ten genes and six samples**, not disease or treatment evidence.
 
-| Contract | Inspect |
-| --- | --- |
-| Counts | `skills/rnaseq-de/examples/demo_counts.csv`: genes in rows, samples in columns |
+| Contract | Inspect                                                                                         |
+| -------- | ----------------------------------------------------------------------------------------------- |
+| Counts   | `skills/rnaseq-de/examples/demo_counts.csv`: genes in rows, samples in columns                  |
 | Metadata | `skills/rnaseq-de/examples/demo_metadata.csv`: matching sample identifiers, condition and batch |
-| Design | `~ batch + condition` |
-| Contrast | `condition,treated,control`: positive log2 fold change means higher in treated |
-| Method | Explicit PyDESeq2 backend |
-| Output | `tables/de_results.csv`, `result.json`, report, figures and reproducibility files |
+| Design   | `~ batch + condition`                                                                           |
+| Contrast | `condition,treated,control`: positive log2 fold change means higher in treated                  |
+| Method   | Explicit PyDESeq2 backend                                                                       |
+| Output   | `tables/de_results.csv`, `result.json`, report, figures and reproducibility files               |
 
 Count tables are the starting point. Raw-read alignment and counting are upstream work. The agent can help select commands and explain artifacts; people must still judge experimental design, confounding and interpretation.
 
@@ -97,22 +97,22 @@ The hand-off is concrete: `diff-visualizer` accepts the directory containing `ta
 
 Complete individually, then exchange with a partner. Browse the [skill library](/skills/) and inspect existing code and tests before proposing new work. Your contribution might be an adapter, regression test, documentation improvement or reproducible bug report.
 
-| Prompt | Your answer |
-| --- | --- |
-| Who needs this and what specific problem do they have? | |
-| Smallest useful transformation | |
-| Exact input: file type, fields, identifiers, units and available sample | |
-| Exact output: file type, fields and example | |
-| Existing skill or tool to reuse, with repository path | |
-| Gap that remains after checking existing implementations | |
-| Method or tool performing the work | |
-| Decisions that remain with the agent or human | |
-| Known-answer or independently checkable example | |
-| Invalid input to reject or clearly flag | |
-| Evidence to deliver: command, parameters, environment and source data | |
-| Work explicitly outside today's scope | |
-| Build owner and separate reviewer | |
-| First runnable checkpoint | |
+| Prompt                                                                  | Your answer |
+| ----------------------------------------------------------------------- | ----------- |
+| Who needs this and what specific problem do they have?                  |             |
+| Smallest useful transformation                                          |             |
+| Exact input: file type, fields, identifiers, units and available sample |             |
+| Exact output: file type, fields and example                             |             |
+| Existing skill or tool to reuse, with repository path                   |             |
+| Gap that remains after checking existing implementations                |             |
+| Method or tool performing the work                                      |             |
+| Decisions that remain with the agent or human                           |             |
+| Known-answer or independently checkable example                         |             |
+| Invalid input to reject or clearly flag                                 |             |
+| Evidence to deliver: command, parameters, environment and source data   |             |
+| Work explicitly outside today's scope                                   |             |
+| Build owner and separate reviewer                                       |             |
+| First runnable checkpoint                                               |             |
 
 Finish this sentence:
 

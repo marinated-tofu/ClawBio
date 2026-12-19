@@ -1,5 +1,5 @@
 ---
-title: "Add Python Implementation"
+title: 'Add Python Implementation'
 description: Write the Python script that executes your SKILL.md contract.
 ---
 
@@ -10,7 +10,7 @@ description: Write the Python script that executes your SKILL.md contract.
   <span class="time-estimate">~20 min</span>
 </div>
 
-Your SKILL.md defines *what* the skill does. Now write the Python that *executes* it.
+Your SKILL.md defines _what_ the skill does. Now write the Python that _executes_ it.
 
 ---
 
@@ -111,6 +111,7 @@ if __name__ == "__main__":
 Follow these patterns to keep your skill consistent with the rest of ClawBio:
 
 ### Paths
+
 Use `pathlib.Path` everywhere. Derive paths from `__file__` so the skill works from any working directory:
 
 ```python
@@ -119,9 +120,11 @@ DEMO_DATA = SKILL_DIR / "demo_input.txt"
 ```
 
 ### Demo mode
+
 Always support `--demo`. Hackathon judges and users will run this first.
 
 ### Output structure
+
 Write results to the output directory:
 
 ```
@@ -134,9 +137,11 @@ output/
 ```
 
 ### The disclaimer
+
 Every report must include the ClawBio safety disclaimer. Copy it from the template above.
 
 ### No hardcoded paths
+
 Never hardcode `/Users/yourname/...` or absolute paths. Use `Path(__file__).parent` and CLI arguments.
 
 ## 3. Test It

@@ -16,6 +16,19 @@ const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.
 const base = process.env.DOCS_BASE ?? '/docs/'
 const PUBLIC = fileURLToPath(new URL('../public', import.meta.url))
 
+/** Raw HTML links get the base prefixed (VitePress only rebases Markdown links). */
+const rebase = (html: string): string =>
+  html.replace(/<a\b([^>]*?)\bhref="(\/(?!\/)[^"]*)"/g, (_, pre: string, url: string) => {
+    const target = isPublic(url) && !/\btarget=/.test(pre) ? ' target="_self"' : ''
+    return `<a${pre}href="${base}${url.slice(1)}"${target}`
+  })
+
+/** True when a root-relative URL names a file or folder in public/ (decks, slides, data), not a page. */
+const isPublic = (url: string): boolean => {
+  const path = url.replace(/[?#].*$/, '')
+  return path.startsWith('/') && !path.startsWith('//') && existsSync(join(PUBLIC, decodeURI(path)))
+}
+
 const group = (text: string, items: [string, string][], collapsed = false): DefaultTheme.SidebarItem => ({
   text,
   collapsed,
@@ -204,10 +217,6 @@ export default defineConfig({
       // Decks, slides and data files live in public/. Links to them must skip the SPA router
       // and VitePress' .html -> clean-URL rewrite, so they get target="_self" (VitePress then
       // only prefixes the base). Raw HTML (cards, buttons) gets the base prefixed here too.
-      const isPublic = (url: string) => {
-        const path = url.replace(/[?#].*$/, '')
-        return path.startsWith('/') && !path.startsWith('//') && existsSync(join(PUBLIC, decodeURI(path)))
-      }
       const linkOpen = md.renderer.rules.link_open!
       md.renderer.rules.link_open = (tokens, idx, opts, env, self) => {
         const token = tokens[idx]
@@ -215,11 +224,6 @@ export default defineConfig({
         if (token && href && isPublic(href) && !token.attrGet('target')) token.attrSet('target', '_self')
         return linkOpen(tokens, idx, opts, env, self)
       }
-      const rebase = (html: string) =>
-        html.replace(/<a\b([^>]*?)\bhref="(\/(?!\/)[^"]*)"/g, (_, pre: string, url: string) => {
-          const target = isPublic(url) && !/\btarget=/.test(pre) ? ' target="_self"' : ''
-          return `<a${pre}href="${base}${url.slice(1)}"${target}`
-        })
       for (const rule of ['html_block', 'html_inline'] as const) {
         const orig = md.renderer.rules[rule]!
         md.renderer.rules[rule] = (tokens, idx, opts, env, self) => rebase(orig(tokens, idx, opts, env, self))

@@ -1,5 +1,5 @@
 ---
-title: "Try ClawBio in Google Colab"
+title: 'Try ClawBio in Google Colab'
 description: Run a guided PharmGx demo on synthetic teaching data, inspect the evidence, and download your results. No AI account or API key required.
 ---
 

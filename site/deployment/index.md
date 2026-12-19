@@ -31,11 +31,11 @@ Run ClawBio beyond your laptop. Choose the deployment option that fits your need
 
 ## Which Option?
 
-| Requirement | Docker | Railway | Private Cloud |
-|---|---|---|---|
-| Local development | ✅ | — | — |
-| Quick cloud deploy | — | ✅ | — |
-| GPU for ML skills | ✅ | — | ✅ |
-| Data residency compliance | — | — | ✅ |
-| Air-gapped / no internet | — | — | ✅ |
-| Cost | Free | ~$5/mo | Variable |
+| Requirement               | Docker | Railway | Private Cloud |
+| ------------------------- | ------ | ------- | ------------- |
+| Local development         | ✅     | —       | —             |
+| Quick cloud deploy        | —      | ✅      | —             |
+| GPU for ML skills         | ✅     | —       | ✅            |
+| Data residency compliance | —      | —       | ✅            |
+| Air-gapped / no internet  | —      | —       | ✅            |
+| Cost                      | Free   | ~$5/mo  | Variable      |

@@ -20,7 +20,8 @@
     "lint:md": "markdownlint-cli2",
     "format": "prettier --write .",
     "test:a11y": "node .vitepress/scripts/a11y.mjs",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "build:redirects": "node .vitepress/scripts/redirects.mts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

@@ -1,5 +1,5 @@
 ---
-title: "Build a Skill"
+title: 'Build a Skill'
 description: Create a complete ClawBio skill from scratch in Google Colab — SKILL.md, Python, demo data, and validation.
 ---
 

@@ -5,6 +5,8 @@ name: Deploy site
 # source set to "GitHub Actions" (Settings -> Pages); until then the deploy job fails.
 # Before upload, scripts/build_site.py fills index.html's live numbers (data-stat spans),
 # so they no longer need daily PRs. The daily schedule keeps stars and forks current.
+# The documentation (site/, VitePress) is built with base /docs/ and served at
+# clawbio.ai/docs/. The repo's own docs/*.md sources are not served: the docs site renders them.
 
 on:
   push:
@@ -39,10 +41,40 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: uv run --no-project --python 3.12 --with pyyaml python scripts/build_site.py
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build the docs site (base /docs/)
+        working-directory: site
+        env:
+          DOCS_BASE: /docs/
+        run: |
+          npm ci
+          npm run build
+          npm run build:redirects
+
+      # Root pages exactly as before, minus the sources the docs site replaces (docs/, site/);
+      # the VitePress build goes to docs/.
+      - name: Stage the Pages artifact
+        run: |
+          mkdir _site
+          rsync -a --exclude .git --exclude .github --exclude docs --exclude site --exclude _site ./ _site/
+          cp -R site/.vitepress/dist _site/docs
+
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: .
+          path: _site
           # legacy Pages serves dotfiles too (.claude-plugin/, .zenodo.json); .git and .github stay out
+          include-hidden-files: true
+
+      # docs.clawbio.ai -> clawbio.ai/docs/ redirect bundle, published by ClawBio/docs at cutover.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs-clawbio-ai-redirects
+          path: site/redirects-dist
           include-hidden-files: true
 
   deploy:
