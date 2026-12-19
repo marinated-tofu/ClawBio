@@ -50,19 +50,22 @@
   /* status hues: green (accent, beginner), amber (warning, intermediate),
      red (danger, advanced), blue (info, links, event); purple (tutorial) */
   --cb-palette-green-100: #dcfce7;
-  --cb-palette-green-300: #7ee787;
   --cb-palette-green-400: #56d364;
   --cb-palette-green-500: #3fb950;
   --cb-palette-green-700: #2e7d32;
+  --cb-palette-green-800: #166534; /* a11y: #16a34a on #dcfce7 is 3.0:1 */
   --cb-palette-green-900: #1b5e20; /* a11y: replaces Material green #4caf50 (2.8:1 on white) */
   --cb-palette-amber-100: #fef3c7;
-  --cb-palette-amber-400: #c08a1e;
   --cb-palette-amber-500: #d29922;
   --cb-palette-amber-600: #9a6700;
-  --cb-palette-amber-900: #6b3e00;
+  --cb-palette-amber-700: #7d4e00;
+  --cb-palette-amber-800: #92400e; /* a11y: #d97706 on #fef3c7 is 2.9:1 */
   --cb-palette-red-100: #fee2e2;
+  --cb-palette-red-400: #ff7b72; /* a11y: #f85149 on its tint over #161b22 is 4.35:1 */
   --cb-palette-red-500: #f85149;
   --cb-palette-red-600: #cf222e;
+  --cb-palette-red-700: #b91c1c; /* a11y: #dc2626 on #fee2e2 is 4.0:1 */
+  --cb-palette-red-800: #a40e26;
   --cb-palette-blue-100: #dbeafe;
   --cb-palette-blue-200: #a5d6ff;
   --cb-palette-blue-300: #79c0ff;
@@ -70,8 +73,6 @@
   --cb-palette-blue-600: #0969da;
   --cb-palette-blue-700: #1d4ed8; /* a11y: #2563eb on #dbeafe is 4.2:1 */
   --cb-palette-blue-800: #0550ae;
-  --cb-palette-raspberry-200: #ff9bce;
-  --cb-palette-raspberry-600: #b0306f;
   --cb-palette-purple-100: #ede9fe;
   --cb-palette-purple-300: #d2a8ff;
   --cb-palette-purple-600: #7c3aed;
@@ -201,19 +202,19 @@
   --cb-shadow-card-hover: 0 4px 12px color-mix(in srgb, var(--cb-palette-black) 12%, transparent);
 
   /* status (alerts, benchmark pills) */
-  --cb-warn: var(--cb-palette-amber-900); /* cvd: told apart from danger under deuteranopia */
+  --cb-warn: var(--cb-palette-amber-700);
   --cb-warn-soft: color-mix(in srgb, var(--cb-palette-amber-600) 10%, transparent);
-  --cb-danger: var(--cb-palette-raspberry-600);
+  --cb-danger: var(--cb-palette-red-800);
   --cb-danger-soft: color-mix(in srgb, var(--cb-palette-red-600) 10%, transparent);
   --cb-info: var(--cb-palette-blue-800);
   --cb-info-soft: color-mix(in srgb, var(--cb-palette-blue-600) 10%, transparent);
 
   /* badges: text / background */
-  --cb-beginner: var(--cb-accent-hover); /* green-700; cvd: told apart from intermediate under protanopia */
+  --cb-beginner: var(--cb-palette-green-800);
   --cb-beginner-bg: var(--cb-palette-green-100);
-  --cb-intermediate: var(--cb-warn);
+  --cb-intermediate: var(--cb-palette-amber-800);
   --cb-intermediate-bg: var(--cb-palette-amber-100);
-  --cb-advanced: var(--cb-danger);
+  --cb-advanced: var(--cb-palette-red-700);
   --cb-advanced-bg: var(--cb-palette-red-100);
   --cb-event: var(--cb-palette-blue-700);
   --cb-event-bg: var(--cb-palette-blue-100);
@@ -245,19 +246,19 @@
   --cb-shadow-card-hover: 0 4px 20px color-mix(in srgb, var(--cb-palette-green-500) 12%, transparent);
 
   /* status */
-  --cb-warn: var(--cb-palette-amber-400);
+  --cb-warn: var(--cb-palette-amber-500);
   --cb-warn-soft: color-mix(in srgb, var(--cb-palette-amber-500) 10%, transparent);
-  --cb-danger: var(--cb-palette-raspberry-200);
+  --cb-danger: var(--cb-palette-red-500);
   --cb-danger-soft: color-mix(in srgb, var(--cb-palette-red-500) 10%, transparent);
   --cb-info: var(--cb-link);
   --cb-info-soft: color-mix(in srgb, var(--cb-palette-blue-400) 10%, transparent);
 
   /* badges (clawbio.css): text / background */
-  --cb-beginner: var(--cb-palette-green-300);
+  --cb-beginner: var(--cb-accent);
   --cb-beginner-bg: var(--cb-accent-soft);
   --cb-intermediate: var(--cb-warn);
   --cb-intermediate-bg: color-mix(in srgb, var(--cb-palette-amber-500) 15%, transparent);
-  --cb-advanced: var(--cb-danger);
+  --cb-advanced: var(--cb-palette-red-400);
   --cb-advanced-bg: color-mix(in srgb, var(--cb-palette-red-500) 15%, transparent);
   --cb-event: var(--cb-palette-blue-200);
   --cb-event-bg: color-mix(in srgb, var(--cb-palette-blue-200) 15%, transparent);
