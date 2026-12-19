@@ -31,8 +31,8 @@ Requests to other hosts were blocked, so only same-origin failures count.
 The four Lighthouse pages are home, skills, pharmgx-reporter and tutorials/conversational-genome, the same pages as the baseline's `lh.sh`.
 They were measured with the same `lighthouse` package and flags.
 
-On GitHub's runner (CI, gzip as on Pages), all 14 audited pages score Performance 99–100.
-On those runs TBT is 8–88 ms and LCP is 641–1,547 ms.
+On GitHub's runner (CI, gzip as on Pages), all 14 audited pages score Performance 98–100 (run 50540206056, commit 6f8e283).
+On that run TBT is 25–166 ms and LCP is 662–1,497 ms.
 TBT is higher on this machine because its CPU is slower and Lighthouse slows the CPU by 4×.
 
 The baseline's `measure.js` crawl did not finish on the new site: after 65 minutes it had not covered all 594 pages × 4 views, so it was stopped.
@@ -51,7 +51,7 @@ Each gate fails the `Docs site` workflow when it fails.
 | Accessibility (axe-core 4.14, WCAG 2.0/2.1/2.2 A+AA + experimental rules) | `npm run test:a11y`     | 83 hand-written pages, 12 skill pages and the 404 page at 390/1440 px in light and dark: 384 scans, 0 violations, 0 sideways scroll                                                 |
 | Console, page-error and HTTP sweep                                        | `npm run test:sweep`    | 594 pages, 0 with errors                                                                                                                                                            |
 | Visual regression (Playwright)                                            | `npm run test:visual`   | 4 pages × phone/desktop × light/dark = 16 screenshots; baselines are written on CI's Chromium                                                                                       |
-| Chrome DevTools for agents + Lighthouse                                   | `npm run test:devtools` | 14 pages, CI: Accessibility 100, Best Practices 100, SEO 100, Performance 99–100, LCP ≤ 1,547 ms, CLS ≤ 0.054, TBT ≤ 88 ms, no sideways scroll at 375/768/1440 px, 0 console errors |
+| Chrome DevTools for agents + Lighthouse                                   | `npm run test:devtools` | 14 pages, CI: Accessibility 100, Best Practices 100, SEO 100, Performance 98–100, LCP ≤ 1,497 ms, CLS ≤ 0.054, TBT ≤ 166 ms, no sideways scroll at 375/768/1440 px, 0 console errors |
 | Bundle budgets (gzip -9 + brotli q11)                                     | `npm run test:size`     | 0 over budget. Theme 19.7 KB gz, framework 43.7 KB, CSS 21.3 KB, home initial load 101.8 KB gz / 89.8 KB br                                                                         |
 | HTTP smoke                                                                | `npm run test:http`     | 15 routes (incl. 404, robots.txt, llms.txt, llms-full.txt, sitemap.xml, agent-skills index); 562/562 sitemap URLs 200; 111/111 SKILL.md digests match                               |
 | Output guard (secrets, private IPs, internal hosts, local paths)          | `npm run guard`         | 2,429 files, 14 rules, 0 hits, 6 documented exceptions (localhost tutorials, example paths)                                                                                         |
