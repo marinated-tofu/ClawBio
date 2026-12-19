@@ -28,14 +28,19 @@ jobs:
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
       - name: Install dependencies
-        run: uv sync --locked --extra e2e
+        run: uv sync --locked --extra e2e --extra data-extractor
 
       - name: Install Chromium
         run: uv run playwright install --with-deps chromium
 
+      # Mocked-AI and offline tests, plus the live Claude tests when the
+      # ANTHROPIC_API_KEY secret is available (not on PRs from forks, where
+      # the live tests skip with a reason).
       - name: Run e2e tests (video on)
+        env:
+          E2E_LIVE_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: >
-          uv run pytest tests/e2e -m e2e -v
+          uv run pytest tests/e2e -m e2e -v -rs
           --video=on --output=test-results/playwright
           --junitxml=test-results/junit.xml
 
