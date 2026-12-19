@@ -1,0 +1,5 @@
+{
+  // Tracked Markdown files that deliberately have no docs page. Each entry needs a reason.
+  // .vitepress/scripts/generate.mjs fails the build for any other file without a page.
+  "exclude": []
+}

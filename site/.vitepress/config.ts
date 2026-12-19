@@ -1,113 +1,233 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type DefaultTheme } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import llmstxt from 'vitepress-plugin-llms'
+import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 
-// Facts and skill index are produced by .vitepress/scripts/generate-skills.mjs (prebuild).
+// Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
 const read = (p: string) => JSON.parse(readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8'))
 const facts = read('./generated/facts.json') as { skillCount: number; pythonVersion: string; repo: string }
 const skills = read('./generated/skills.json') as Array<{ name: string; title: string; status: string }>
+const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
 
-const base = process.env.DOCS_BASE ?? '/'
+// Served at clawbio.ai/docs/ next to the landing pages; DOCS_BASE=/ for a root deploy.
+const base = process.env.DOCS_BASE ?? '/docs/'
+const PUBLIC = fileURLToPath(new URL('../public', import.meta.url))
+
+const group = (text: string, items: [string, string][], collapsed = false): DefaultTheme.SidebarItem => ({
+  text,
+  collapsed,
+  items: items.map(([t, link]) => ({ text: t, link })),
+})
 
 const guide: DefaultTheme.SidebarItem[] = [
-  {
-    text: 'Getting started',
-    items: [
-      { text: 'Introduction', link: '/guide/' },
-      { text: 'Using ClawBio', link: '/guide/usage' },
-      { text: 'Demo genome', link: '/guide/demo-genome' },
-    ],
-  },
-  {
-    text: 'Concepts',
-    items: [
-      { text: 'Architecture', link: '/guide/concepts/architecture' },
-      { text: 'Skill lifecycle', link: '/guide/concepts/skill-lifecycle' },
-      { text: 'Skill action contract', link: '/guide/concepts/skill-action-contract' },
-      { text: 'Skill intent descriptors', link: '/guide/concepts/skill-intents' },
-      { text: 'Data handling & privacy', link: '/guide/concepts/data-handling' },
-      { text: 'Reproducibility', link: '/guide/concepts/reproducibility' },
-      { text: 'Reference genome', link: '/guide/concepts/reference-genome' },
-      { text: 'Genomebook', link: '/guide/concepts/genomebook' },
-    ],
-  },
-  {
-    text: 'Tutorials',
-    items: [
-      { text: 'Overview & notebooks', link: '/guide/tutorials/' },
-      { text: 'Telegram adapter', link: '/guide/tutorials/telegram-adapter' },
-    ],
-  },
-  {
-    text: 'How-to guides',
-    items: [
-      { text: 'Conversational interfaces', link: '/guide/how-to/conversational-interfaces' },
-      { text: 'Custom domain webchat', link: '/guide/how-to/custom-domain-webchat' },
-      { text: 'Benchmarking', link: '/guide/how-to/benchmarking' },
-      { text: 'Releasing', link: '/guide/how-to/releasing' },
-    ],
-  },
+  group('Getting started', [
+    ['Start here', '/'],
+    ['Introduction', '/guide/'],
+    ['README', '/guide/readme'],
+    ['Using ClawBio', '/guide/usage'],
+    ['Demo genome', '/guide/demo-genome'],
+  ]),
+  group('Concepts', [
+    ['Architecture', '/guide/concepts/architecture'],
+    ['Skill lifecycle', '/guide/concepts/skill-lifecycle'],
+    ['Skill action contract', '/guide/concepts/skill-action-contract'],
+    ['Skill intent descriptors', '/guide/concepts/skill-intents'],
+    ['Data handling & privacy', '/guide/concepts/data-handling'],
+    ['Reproducibility', '/guide/concepts/reproducibility'],
+    ['Reference genome', '/guide/concepts/reference-genome'],
+    ['Genomebook', '/guide/concepts/genomebook'],
+  ]),
+  group('How-to guides', [
+    ['Conversational interfaces', '/guide/how-to/conversational-interfaces'],
+    ['Custom domain webchat', '/guide/how-to/custom-domain-webchat'],
+    ['Benchmarking', '/guide/how-to/benchmarking'],
+    ['Releasing', '/guide/how-to/releasing'],
+    ['Telegram adapter', '/guide/tutorials/telegram-adapter'],
+    ['Notebooks', '/guide/tutorials/'],
+  ]),
+  group('Deployment', [
+    ['Overview', '/deployment/'],
+    ['Docker', '/deployment/docker'],
+    ['Railway', '/deployment/railway'],
+    ['Private cloud', '/deployment/private-cloud'],
+  ]),
+  ...(folders['/guide/'] ?? []),
+]
+
+const tutorials: DefaultTheme.SidebarItem[] = [
+  group('Tutorials', [
+    ['Overview', '/tutorials/'],
+    ['Try Conversational Genome', '/tutorials/conversational-genome'],
+    ['Ask ClawBio in your browser', '/tutorials/ask-clawbio'],
+  ]),
+  group('Basics', [
+    ['Setup', '/tutorials/setup'],
+    ['Penguins analysis', '/tutorials/penguins-analysis'],
+    ['Journal club slides', '/tutorials/journal-club-slides'],
+    ['Single Cell Portal', '/tutorials/single-cell-portal'],
+    ['Context management', '/tutorials/context-management'],
+    ['APM', '/tutorials/apm'],
+  ]),
+  group('Extras', [
+    ['Rules and memory', '/tutorials/rules'],
+    ['GitHub Education', '/tutorials/github-education'],
+    ['Building custom agents', '/tutorials/making-agents'],
+    ['Agents: local to production', '/tutorials/agents-local-to-production'],
+    ['tmux sessions', '/tutorials/tmux-sessions'],
+    ['Telegram bot', '/tutorials/telegram-bot'],
+  ]),
+  group('ClawBio workshops', [
+    ['RNA-seq skill workshop', '/tutorials/rnaseq-de-workshop'],
+    ['1. Run your first skill', '/tutorials/run-your-first-skill'],
+    ['2. Build a skill', '/tutorials/build-a-skill'],
+    ['3. Variant interpretation', '/tutorials/variant-interpretation-workshop'],
+    ['3. Interpretación de variantes', '/tutorials/variant-interpretation-workshop-es'],
+    ['4. GWAS workshop', '/tutorials/gwas-workshop'],
+    ['5. 30x WGS workshop', '/tutorials/30x-wgs-workshop'],
+  ]),
 ]
 
 const byStatus = (status: string) =>
   skills.filter((s) => s.status === status).map((s) => ({ text: s.name, link: `/skills/${s.name}` }))
 
 const skillSidebar: DefaultTheme.SidebarItem[] = [
-  {
-    text: 'Skills',
-    items: [
-      { text: `Catalog (${facts.skillCount})`, link: '/skills/' },
-      { text: 'Highlights', link: '/skills/highlights' },
-    ],
-  },
+  group('Skills', [
+    [`Catalog (${facts.skillCount})`, '/skills/'],
+    ['Highlights', '/skills/highlights'],
+  ]),
   { text: 'MVP', collapsed: false, items: byStatus('mvp') },
   { text: 'Planned', collapsed: true, items: byStatus('planned') },
 ]
 
+const reference: DefaultTheme.SidebarItem[] = [
+  group('Reference', [
+    ['SKILL.md spec', '/reference/skillmd-spec'],
+    ['CLI', '/reference/cli'],
+    ['MCP server (deprecated)', '/reference/mcp'],
+    ['Security', '/reference/security'],
+  ]),
+  ...(folders['/reference/'] ?? []),
+]
+
+// One brief per file in hackathon/projects/, listed from disk.
+const projectBriefs = readdirSync(fileURLToPath(new URL('../hackathon/projects', import.meta.url)))
+  .filter((f) => f.endsWith('.md'))
+  .toSorted()
+  .map((f): [string, string] => [f.slice(0, -3), `/hackathon/projects/${f.slice(0, -3)}`])
+
+const events: DefaultTheme.SidebarItem[] = [
+  group('Berlin 2026', [
+    ['The event', '/hackathon/berlin/'],
+    ['Setup', '/hackathon/berlin/setup'],
+    ['Nebius quickstart', '/hackathon/berlin/nebius-quickstart'],
+    ['Challenges', '/hackathon/berlin/tracks'],
+    ['Challenge data', '/hackathon/berlin/data/'],
+  ]),
+  group('Hackathon guide', [
+    ['Guide', '/hackathon/'],
+    ['Setup', '/hackathon/setup'],
+    ['Build a skill', '/hackathon/first-skill'],
+    ['Add Python', '/hackathon/add-python'],
+    ['Submit', '/hackathon/submit'],
+    ['Agentic tools', '/hackathon/agentic-tools'],
+  ]),
+  group('Project briefs', projectBriefs, true),
+  group('Presentations', [
+    ['All presentations', '/presentations/'],
+    ['Crick: science after pipelines', '/presentations/crick-science-after-pipelines-2026/'],
+    ['LatAm: genómica agéntica', '/presentations/latam-genomica-agentica-2026/'],
+    ['Salerno: agentic genomics', '/presentations/salerno-agentic-genomics-2026/'],
+    ['WCPG: compounding neglect', '/presentations/wcpg-compounding-neglect-2026/'],
+    ['UCL UK DRI downloads', '/presentations/ucl-uk-dri-hackathon-2026/downloads'],
+    ['Madrid hackathon script', '/presentations/hackathon-madrid-mayo-2026/SCRIPT'],
+    ['KCL figures', '/presentations/kcl-hackathon-agentic-genomics-2026/figures/README'],
+    ['London Bioinformatics meetup', '/presentations/london-bioinformatics-meetup-2026'],
+  ]),
+]
+
 const community: DefaultTheme.SidebarItem[] = [
-  {
-    text: 'Community',
-    items: [
-      { text: 'Overview', link: '/community/' },
-      { text: 'Contributing', link: '/community/contributing' },
-      { text: 'Governance', link: '/community/governance' },
-      { text: 'Maintainers', link: '/community/maintainers' },
-      { text: 'Security policy', link: '/community/security' },
-      { text: 'Changelog', link: '/community/changelog' },
-      { text: 'Retired skills', link: '/community/retired' },
-      { text: 'Project brief', link: '/community/brief' },
-    ],
-  },
+  group('Community', [
+    ['Overview', '/community/'],
+    ['Contributing', '/community/contributing'],
+    ['Governance', '/community/governance'],
+    ['Maintainers', '/community/maintainers'],
+    ['Security policy', '/community/security'],
+    ['Changelog', '/community/changelog'],
+    ['Retired skills', '/community/retired'],
+    ['Project brief', '/community/brief'],
+    ['Agent instructions (AGENTS.md)', '/community/agents'],
+    ['Security audit', '/community/security-audit'],
+    ['Remediation plan', '/community/remediation-plan'],
+    ['About this docs site', '/community/docs-site'],
+  ]),
+  group('Contributor guide', [
+    ['Contributing a skill', '/contributing/'],
+    ['Author journey', '/contributing/author-journey'],
+    ['Framework integration', '/contributing/framework-integration'],
+  ]),
+  group('Research', [
+    ['Overview', '/research/'],
+    ['Agentic PGx benchmark', '/research/agentic-pgx-benchmark'],
+    ['Genomebook', '/research/genomebook'],
+  ]),
+  ...(folders['/community/'] ?? []),
 ]
 
 export default defineConfig({
   title: 'ClawBio',
-  description: 'A bioinformatics-native AI agent skill library. Local-first, privacy-focused, reproducible.',
+  description:
+    'Technical documentation, tutorials, and skill reference for ClawBio, the bioinformatics-native AI agent skill library.',
   lang: 'en-GB',
   base,
   cleanUrls: true,
+  // The docs follow clawbio.ai: dark by default, with the light scheme from docs.clawbio.ai on the toggle.
+  appearance: 'dark',
   lastUpdated: false,
-  // Strict build: every internal link must resolve. Generated pages rewrite repo
-  // links to GitHub URLs, so a dead link here is a real bug.
+  // Strict build: every internal page link must resolve (links into public/ are checked by the sweep).
   ignoreDeadLinks: false,
   srcExclude: ['README.md'],
   head: [
-    ['link', { rel: 'icon', href: `${base}favicon.ico` }],
-    ['meta', { name: 'theme-color', content: '#1a7f37' }],
+    ['link', { rel: 'icon', href: `${base}assets/favicon.ico` }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${base}assets/favicon-32.png` }],
+    ['meta', { name: 'theme-color', content: '#0d1117' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:title', content: 'ClawBio docs' }],
+    ['meta', { property: 'og:site_name', content: 'ClawBio Documentation' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
   markdown: {
     config(md) {
       md.use(groupIconMdPlugin)
+      md.use(tabsMarkdownPlugin)
+      // Decks, slides and data files live in public/. Links to them must skip the SPA router
+      // and VitePress' .html -> clean-URL rewrite, so they get target="_self" (VitePress then
+      // only prefixes the base). Raw HTML (cards, buttons) gets the base prefixed here too.
+      const isPublic = (url: string) => {
+        const path = url.replace(/[?#].*$/, '')
+        return path.startsWith('/') && !path.startsWith('//') && existsSync(join(PUBLIC, decodeURI(path)))
+      }
+      const linkOpen = md.renderer.rules.link_open!
+      md.renderer.rules.link_open = (tokens, idx, opts, env, self) => {
+        const token = tokens[idx]
+        const href = token?.attrGet('href')?.toString()
+        if (token && href && isPublic(href) && !token.attrGet('target')) token.attrSet('target', '_self')
+        return linkOpen(tokens, idx, opts, env, self)
+      }
+      const rebase = (html: string) =>
+        html.replace(/<a\b([^>]*?)\bhref="(\/(?!\/)[^"]*)"/g, (_, pre: string, url: string) => {
+          const target = isPublic(url) && !/\btarget=/.test(pre) ? ' target="_self"' : ''
+          return `<a${pre}href="${base}${url.slice(1)}"${target}`
+        })
+      for (const rule of ['html_block', 'html_inline'] as const) {
+        const orig = md.renderer.rules[rule]!
+        md.renderer.rules[rule] = (tokens, idx, opts, env, self) => rebase(orig(tokens, idx, opts, env, self))
+      }
     },
   },
   vite: {
     plugins: [
-      tailwindcss(),
       groupIconVitePlugin(),
       llmstxt({
         domain: 'https://clawbio.ai',
@@ -117,41 +237,59 @@ export default defineConfig({
     ],
   },
   themeConfig: {
-    logo: { src: '/logo.png', alt: '' },
+    siteTitle: '🦖 ClawBio',
     nav: [
-      { text: 'Guide', link: '/guide/', activeMatch: '^/guide/' },
+      { text: 'Guide', link: '/guide/', activeMatch: '^/(guide|deployment)/' },
+      { text: 'Tutorials', link: '/tutorials/', activeMatch: '^/tutorials/' },
       { text: 'Skills', link: '/skills/', activeMatch: '^/skills/' },
+      { text: 'Reference', link: '/reference/skillmd-spec', activeMatch: '^/reference/' },
       { text: 'Benchmarks', link: '/benchmarks/', activeMatch: '^/benchmarks/' },
-      { text: 'Community', link: '/community/', activeMatch: '^/community/' },
+      { text: 'Events', link: '/hackathon/berlin/', activeMatch: '^/(hackathon|presentations)/' },
+      { text: 'Community', link: '/community/', activeMatch: '^/(community|contributing|research)/' },
+      { text: 'clawbio.ai', link: 'https://clawbio.ai' },
     ],
     sidebar: {
       '/guide/': guide,
+      '/deployment/': guide,
+      '/tutorials/': tutorials,
       '/skills/': skillSidebar,
+      '/reference/': reference,
       '/benchmarks/': [
-        {
-          text: 'Benchmarks',
-          items: [
-            { text: 'Leaderboard', link: '/benchmarks/' },
-            { text: 'Atlas preflight', link: '/benchmarks/atlas-preflight' },
-            { text: 'How to benchmark a skill', link: '/guide/how-to/benchmarking' },
-          ],
-        },
+        group('Benchmarks', [
+          ['Leaderboard', '/benchmarks/'],
+          ['Atlas preflight', '/benchmarks/atlas-preflight'],
+          ['How to benchmark a skill', '/guide/how-to/benchmarking'],
+        ]),
       ],
+      '/hackathon/': events,
+      '/presentations/': events,
       '/community/': community,
+      '/contributing/': community,
+      '/research/': community,
     },
     socialLinks: [{ icon: 'github', link: facts.repo }],
     search: { provider: 'local' },
     outline: { level: [2, 3] },
     editLink: {
-      // This function is serialised into the client bundle, so it must be self-contained
-      // (no references to config-scope variables).
+      // Serialised into the client bundle, so it must be self-contained.
       pattern: ({ frontmatter, filePath }) =>
         (frontmatter.editLink as string | undefined) ?? `https://github.com/ClawBio/ClawBio/edit/main/site/${filePath}`,
       text: 'Edit this page on GitHub',
     },
     footer: {
-      message: 'Released under the MIT License.',
-      copyright: `ClawBio contributors. Requires Python ${facts.pythonVersion}.`,
+      // Same links and credit line as the clawbio.ai footer.
+      message: [
+        ['https://github.com/ClawBio/ClawBio', 'GitHub'],
+        ['https://luma.com/clawbio', '📅 Events Calendar'],
+        ['https://clawbio.ai/join/slack/', 'Slack'],
+        ['https://clawbio.ai', 'clawbio.ai'],
+        ['https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md', 'Contributing'],
+        ['https://github.com/ClawBio/ClawBio/blob/main/LICENSE', 'MIT License'],
+      ]
+        .map(([href, text]) => `<a href="${href}">${text}</a>`)
+        .join(''),
+      copyright:
+        '🦖 ClawBio — MIT License · Built by <a href="https://www.linkedin.com/in/manuelcorpas">Manuel Corpas</a> and the community. Research and educational tool. Not a medical device.',
     },
   },
 })
