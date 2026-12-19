@@ -9,14 +9,13 @@
 //   node .vitepress/scripts/redirects.mts [outDir]
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import type { LegacyUrl } from '../types.ts'
 
-const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const SITE = resolve(import.meta.dirname, '../..')
 const TARGET = 'https://clawbio.ai/docs'
 const out = resolve(process.argv[2] ?? join(SITE, 'redirects-dist'))
 
-const escape = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+const escape = (s: string): string => s.replaceAll(/[&<>"']/gu, (c) => `&#${c.codePointAt(0)};`)
 
 /** A page that sends the visitor (and search engines, via canonical) to `to`. */
 export function redirectPage(to: string): string {
@@ -56,7 +55,7 @@ export function notFoundPage(): string {
 }
 
 /** Old directory-style URL -> file in the bundle (`/tutorials/setup/` -> tutorials/setup/index.html). */
-export const fileFor = (from: string): string => join(from.replace(/^\/|\/$/g, ''), 'index.html')
+export const fileFor = (from: string): string => join(from.replaceAll(/^\/|\/$/gu, ''), 'index.html')
 
 function main(): void {
   const legacy = JSON.parse(readFileSync(join(SITE, '.vitepress/data/legacy-urls.json'), 'utf8')) as LegacyUrl[]
@@ -72,4 +71,6 @@ function main(): void {
   console.log(`[redirects] ${legacy.length} pages + 404.html + CNAME -> ${out}`)
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${resolve(process.argv[1])}`).href) main()
+if (process.argv[1] && import.meta.url === new URL(`file://${resolve(process.argv[1])}`).href) {
+  main()
+}

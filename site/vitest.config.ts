@@ -14,16 +14,19 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['.vitepress/scripts/generate.mts', '.vitepress/theme/components/**/*.vue'],
+      include: ['.vitepress/scripts/generate.mts', '.vitepress/theme/components/**/*.vue', 'checks/tokens.mts'],
       reporter: ['text-summary', 'json-summary', 'json', 'html'],
       reportsDirectory: 'test-results/coverage',
       thresholds: {
         // Components: every branch of the templates and filters.
         '.vitepress/theme/components/**/*.vue': { statements: 95, branches: 90, functions: 95, lines: 95 },
-        // Generator: floors at today's level. The unit tests cover its pure functions (parsing,
-        // sanitising, links, routes, checks); main() and the page writers write the whole site
-        // and are exercised by `npm run generate` before every build.
-        '.vitepress/scripts/generate.mts': { statements: 50, branches: 35, functions: 35, lines: 50 },
+        // Whole run: at least 95% of lines.
+        lines: 95,
+        // Generator: the unit tests cover its pure functions and one full main() run (the same
+        // writes as `npm run generate`); floors at today's level.
+        '.vitepress/scripts/generate.mts': { statements: 95, branches: 84, functions: 94, lines: 96 },
+        // Token check: all but its command-line entry block.
+        'checks/tokens.mts': { statements: 93, branches: 83, functions: 100, lines: 93 },
       },
     },
   },

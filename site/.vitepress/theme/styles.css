@@ -4,6 +4,8 @@
  * (nav, buttons, cards, footer) and docs.clawbio.ai's clawbio.css (typeset, hero,
  * tutorial and section cards, badges, admonitions, tables).
  */
+
+/* fallow-ignore-file css-dead-surface -- the VP*, .vp-doc, .custom-block and footer classes are VitePress' own markup, outside this repo */
 @import './tokens.css';
 
 /* ---------- VitePress variables -> ClawBio tokens ---------- */

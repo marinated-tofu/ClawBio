@@ -14,9 +14,9 @@
 // Generated files are gitignored (see site/.gitignore) and listed in
 // .vitepress/generated/manifest.json so the next run removes exactly them.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pathToFileURL } from 'node:url'
 import matter from 'gray-matter'
 import type {
   Catalog,
@@ -30,7 +30,7 @@ import type {
   SkillIndexEntry,
 } from '../types.ts'
 
-const here = dirname(fileURLToPath(import.meta.url))
+const here = import.meta.dirname
 const SITE = resolve(here, '../..')
 const REPO = resolve(SITE, '..')
 const GEN = join(SITE, '.vitepress/generated')
@@ -102,7 +102,7 @@ const tracked: string[] = (() => {
     // No git (tarball checkout): walk the tree instead.
     return readdirSync(REPO, { recursive: true })
       .map((f) => String(f).split('\\').join('/'))
-      .filter((f) => f.endsWith('.md') && !/(^|\/)(node_modules|\.git)\//.test(f))
+      .filter((f) => f.endsWith('.md') && !/(^|\/)(node_modules|\.git)\//u.test(f))
   }
 })()
 const sources = tracked.filter((f) => !f.startsWith('site/') || f === 'site/README.md')
@@ -117,7 +117,7 @@ const skillNames = readdirSync(skillsDir)
 const slug = (p: string): string =>
   p
     .split('/')
-    .map((s) => s.toLowerCase().replace(/[^a-z0-9._-]+/g, '-'))
+    .map((s) => s.toLowerCase().replaceAll(/[^a-z0-9._-]+/gu, '-'))
     .join('/')
 
 /** The SECTIONS entry for a repo path (the last entry matches everything). */
@@ -126,47 +126,64 @@ const sectionOf = (path: string): (typeof SECTIONS)[number] =>
 
 /** repo path -> site route (no extension, no leading slash), or null for merged files */
 function routeFor(path: string): string {
-  if (SYNCED[path]) return SYNCED[path]
-  let m = /^skills\/([^/]+)\/SKILL\.md$/.exec(path)
-  if (m?.[1]) return `skills/${m[1]}`
-  m = /^skills\/([^/]+)\/docs\.md$/.exec(path)
-  if (m?.[1] && skillNames.includes(m[1])) return `skills/${m[1]}` // merged into the skill page
-  m = /^skills\/([^/]+)\/(.+)\.md$/.exec(path)
-  if (m?.[1] && m[2]) return `skills/${m[1]}/${slug(m[2])}`
-  m = /^skills\/([^/]+)\.md$/.exec(path)
-  if (m?.[1]) return `skills/repo-${slug(m[1])}`
+  if (SYNCED[path]) {
+    return SYNCED[path]
+  }
+  let m = /^skills\/([^/]+)\/SKILL\.md$/u.exec(path)
+  if (m?.[1]) {
+    return `skills/${m[1]}`
+  }
+  m = /^skills\/([^/]+)\/docs\.md$/u.exec(path)
+  if (m?.[1] && skillNames.includes(m[1])) {
+    // Merged into the skill page.
+    return `skills/${m[1]}`
+  }
+  m = /^skills\/([^/]+)\/(.+)\.md$/u.exec(path)
+  if (m?.[1] && m[2]) {
+    return `skills/${m[1]}/${slug(m[2])}`
+  }
+  m = /^skills\/([^/]+)\.md$/u.exec(path)
+  if (m?.[1]) {
+    return `skills/repo-${slug(m[1])}`
+  }
   const s = sectionOf(path)
-  return s.to + slug(path.slice(s.from.length).replace(/\.md$/, ''))
+  return s.to + slug(path.slice(s.from.length).replace(/\.md$/u, ''))
 }
 const ROUTES = new Map(sources.map((p) => [p, routeFor(p)]))
 
 // ---------- output bookkeeping ----------
-const written: string[] = []
-function out(route: string, content: string): void {
-  const rel = `${route}.md`
-  const file = join(SITE, rel)
-  if (existsSync(file) && !previous.has(rel)) throw new Error(`[generate] refusing to overwrite hand-written ${rel}`)
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, content)
-  written.push(rel)
-}
 const manifestFile = join(GEN, 'manifest.json')
 const previous = new Set<string>(
   existsSync(manifestFile) ? (JSON.parse(readFileSync(manifestFile, 'utf8')) as string[]) : [],
 )
+const written: string[] = []
+function out(route: string, content: string): void {
+  const rel = `${route}.md`
+  const file = join(SITE, rel)
+  if (existsSync(file) && !previous.has(rel)) {
+    throw new Error(`[generate] refusing to overwrite hand-written ${rel}`)
+  }
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, content)
+  written.push(rel)
+}
 
 // ---------- markdown sanitising ----------
 /** Map a repo-relative path (+ optional #hash) to a site link or a GitHub URL. */
 function mapLink(repoPath: string, hash: string): string {
-  const norm = posix.normalize(repoPath).replace(/\/$/, '')
+  const norm = posix.normalize(repoPath).replace(/\/$/u, '')
   let target
   const md = ROUTES.get(norm) ?? ROUTES.get(`${norm}/README.md`)
-  const skill = norm.match(/^skills\/([^/]+)$/)
-  if (md) target = `/${md}`
-  else if (skill?.[1] && skillNames.includes(skill[1])) target = `/skills/${skill[1]}`
-  else if (norm === 'skills') target = '/skills/'
-  else if (norm === '.' || norm === '') target = GH
-  else {
+  const skill = /^skills\/([^/]+)$/u.exec(norm)
+  if (md) {
+    target = `/${md}`
+  } else if (skill?.[1] && skillNames.includes(skill[1])) {
+    target = `/skills/${skill[1]}`
+  } else if (norm === 'skills') {
+    target = '/skills/'
+  } else if (norm === '.' || norm === '') {
+    target = GH
+  } else {
     const abs = join(REPO, norm)
     const isDir = existsSync(abs) && statSync(abs).isDirectory()
     target = `${isDir ? GH_TREE : GH_BLOB}${norm}`
@@ -174,25 +191,33 @@ function mapLink(repoPath: string, hash: string): string {
   return target + (hash || '')
 }
 
-const LINK_RE = /(!?\[[^\]]*\]\()([^)\s]+)((?:\s+"[^"]*")?\))/g
-const ATTR_RE = /\b(href|src)="([^"]+)"/g
+const LINK_RE = /(!?\[[^\]]*\]\()([^)\s]+)((?:\s+"[^"]*")?\))/gu
+const ATTR_RE = /\b(href|src)="([^"]+)"/gu
 
 function rewriteUrl(url: string, srcFile: string, isImage: boolean): string {
-  if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(url)) return url
-  const [pathPart, hash = ''] = url.split(/(?=#)/)
+  if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/iu.test(url)) {
+    return url
+  }
+  const [pathPart, hash = ''] = url.split(/(?=#)/u)
   const path = pathPart ?? ''
   const repoPath = url.startsWith('/') ? path.slice(1) : posix.join(posix.dirname(srcFile), path)
-  if (isImage) return `${RAW}${posix.normalize(repoPath)}`
+  if (isImage) {
+    return `${RAW}${posix.normalize(repoPath)}`
+  }
   return mapLink(decodeURI(repoPath), hash)
 }
 
 function escapeTags(line: string): string {
   // Leave autolinks (<https://...>) alone; escape unknown/placeholder tags.
-  return line.replace(
-    /<(\/?)([A-Za-z][\w:-]*)([^<>]*)(>?)/g,
+  return line.replaceAll(
+    /<(\/?)([A-Za-z][\w:-]*)([^<>]*)(>?)/gu,
     (all, slash: string, name: string, rest: string, close: string) => {
-      if (/^(https?|mailto):?/i.test(name) && !slash) return all
-      if (ALLOWED_TAGS.has(name.toLowerCase()) && close) return all
+      if (/^(https?|mailto):?/iu.test(name) && !slash) {
+        return all
+      }
+      if (ALLOWED_TAGS.has(name.toLowerCase()) && close) {
+        return all
+      }
       return `&lt;${slash}${name}${rest}${close ? '&gt;' : ''}`
     },
   )
@@ -203,10 +228,13 @@ function sanitize(md: string, srcFile: string, rewrite = true): string {
   let fence: string | null = null
   const res: string[] = []
   for (let line of md.split('\n')) {
-    const f = line.match(/^\s*(`{3,}|~{3,})/)
+    const f = /^\s*(`{3,}|~{3,})/u.exec(line)
     if (f) {
-      if (!fence) fence = f[1] ?? null
-      else if (line.trim().startsWith(fence)) fence = null
+      if (!fence) {
+        fence = f[1] ?? null
+      } else if (line.trim().startsWith(fence)) {
+        fence = null
+      }
       res.push(line)
       continue
     }
@@ -214,54 +242,63 @@ function sanitize(md: string, srcFile: string, rewrite = true): string {
       res.push(line)
       continue
     }
-    if (rewrite)
+    if (rewrite) {
       line = line
-        .replace(LINK_RE, (_, a: string, url: string, b: string) => a + rewriteUrl(url, srcFile, a.startsWith('!')) + b)
-        .replace(ATTR_RE, (_, attr: string, url: string) => `${attr}="${rewriteUrl(url, srcFile, attr === 'src')}"`)
+        .replaceAll(
+          LINK_RE,
+          (_, a: string, url: string, b: string) => a + rewriteUrl(url, srcFile, a.startsWith('!')) + b,
+        )
+        .replaceAll(ATTR_RE, (_, attr: string, url: string) => `${attr}="${rewriteUrl(url, srcFile, attr === 'src')}"`)
+    }
     // Escape prose outside inline code spans; mustaches would be evaluated by Vue.
     line = line
-      .split(/(`+[^`]*`+)/)
+      .split(/(`+[^`]*`+)/u)
       .map((part, i) =>
-        i % 2 ? part : escapeTags(part).replace(/\{\{/g, '&#123;&#123;').replace(/\}\}/g, '&#125;&#125;'),
+        i % 2 ? part : escapeTags(part).replaceAll('{{', '&#123;&#123;').replaceAll('}}', '&#125;&#125;'),
       )
       .join('')
     res.push(line)
   }
   // An unclosed fence would swallow the rest of the page; close it.
-  if (fence) res.push(fence)
+  if (fence) {
+    res.push(fence)
+  }
   return res.join('\n')
 }
 
-const stripFirstH1 = (md: string): string => md.replace(/^\s*#\s+(.+)\n/, '')
-const firstH1 = (md: string): string | undefined => md.match(/^#\s+(.+)$/m)?.[1]?.trim()
+const stripFirstH1 = (md: string): string => md.replace(/^\s*#\s+(.+)\n/u, '')
+const firstH1 = (md: string): string | undefined => /^#\s+(.+)$/mu.exec(md)?.[1]?.trim()
 const yamlStr = (s: string): string => JSON.stringify(s)
 const editLink = (p: string): string => `${GH}/edit/main/${p}`
 const cleanTitle = (t: unknown): string =>
   String(t)
     .replace(/^[^\p{L}\p{N}]+\s*/u, '')
-    .replace(/[`*_]/g, '')
+    .replaceAll(/[`*_]/gu, '')
     .trim()
-
-function parse(src: string): { content: string; data: Record<string, unknown> } {
-  return parseText(readFileSync(join(REPO, src), 'utf8'), src)
-}
 
 /** Split frontmatter from the body; a file whose frontmatter won't parse keeps its body only. */
 function parseText(raw: string, src: string): { content: string; data: Record<string, unknown> } {
   try {
     const { content, data } = matter(raw)
     return { content, data }
-  } catch (err) {
-    const e = err as { reason?: string; message?: string }
+  } catch (error) {
+    const e = error as { reason?: string; message?: string }
     console.warn(`[generate] ${src}: frontmatter not parseable (${e.reason ?? e.message}); body only`)
-    return { content: raw.replace(/^---[\s\S]*?\n---\n/, ''), data: {} }
+    return { content: raw.replace(/^---[\s\S]*?\n---\n/u, ''), data: {} }
   }
 }
 
+function parse(src: string): { content: string; data: Record<string, unknown> } {
+  return parseText(readFileSync(join(REPO, src), 'utf8'), src)
+}
+
 // ---------- generic pages ----------
-const groups = new Map<string, Map<string, SidebarLink[]>>() // sidebar key -> group -> items
+// Sidebar key -> group -> items.
+const groups = new Map<string, Map<string, SidebarLink[]>>()
 function addSidebar(path: string, route: string, title: string): void {
-  if (SYNCED[path]) return
+  if (SYNCED[path]) {
+    return
+  }
   const s = sectionOf(path)
   const bySidebar = groups.get(s.sidebar) ?? new Map<string, SidebarLink[]>()
   const items = bySidebar.get(s.group) ?? []
@@ -272,9 +309,10 @@ function addSidebar(path: string, route: string, title: string): void {
 
 function genericPage(src: string, route: string): string {
   const { content, data } = parse(src)
-  const fallback = posix.basename(src, '.md').replace(/[-_]+/g, ' ')
-  const title = cleanTitle(data.title || firstH1(content) || fallback) || fallback
-  const body = sanitize(stripFirstH1(content), src).replace(/^# /gm, '## ')
+  const fallback = posix.basename(src, '.md').replaceAll(/[-_]+/gu, ' ')
+  const title =
+    cleanTitle((typeof data['title'] === 'string' ? data['title'] : '') || firstH1(content) || fallback) || fallback
+  const body = sanitize(stripFirstH1(content), src).replaceAll(/^# /gmu, '## ')
   out(
     route,
     `---\ntitle: ${yamlStr(title)}\nsource: ${yamlStr(src)}\neditLink: ${yamlStr(editLink(src))}\n---\n\n# ${title}\n\n` +
@@ -291,8 +329,8 @@ function skillRecord(name: string): SkillRecord {
   const { content, data } = parse(src)
   const fm = data as SkillFrontmatter
   const c: CatalogSkill = catalogByName.get(name) ?? { name }
-  const meta = fm.metadata || {}
-  const tags = c.tags?.length ? c.tags : meta.tags || []
+  const meta = fm.metadata ?? {}
+  const tags = c.tags !== undefined && c.tags.length > 0 ? c.tags : (meta.tags ?? [])
   return {
     name,
     title: cleanTitle(firstH1(content) || name) || name,
@@ -307,18 +345,18 @@ function skillRecord(name: string): SkillRecord {
     tags,
     category: tags[0] || 'other',
     inCatalog: catalogByName.has(name),
-    evidence: c.maturity_evidence || {},
-    chaining: c.chaining_partners || [],
+    evidence: c.maturity_evidence ?? {},
+    chaining: c.chaining_partners ?? [],
     src,
     body: content,
   }
 }
 
-const yesNo = (v: unknown): string => (v ? 'yes' : 'no')
+const yesNo = (v: boolean | undefined): string => (v === true ? 'yes' : 'no')
 const htmlText = (h: string): string =>
   h
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replaceAll(/<[^>]+>/gu, ' ')
+    .replaceAll(/\s+/gu, ' ')
     .trim()
 
 function skillPage(s: SkillRecord, extras: [string, string, string][]): string {
@@ -338,21 +376,24 @@ function skillPage(s: SkillRecord, extras: [string, string, string][]): string {
   const table = [
     '| Field | Value |',
     '| --- | --- |',
-    ...rows.map(([k, v]) => `| ${k} | ${String(v).replace(/\|/g, '\\|')} |`),
+    ...rows.map(([k, v]) => `| ${k} | ${String(v).replaceAll('|', String.raw`\|`)} |`),
   ].join('\n')
-  const body = sanitize(stripFirstH1(s.body), s.src).replace(/^# /gm, '## ')
+  const body = sanitize(stripFirstH1(s.body), s.src).replaceAll(/^# /gmu, '## ')
   // Prose ported from docs.clawbio.ai lives next to the skill as docs.md; its links are site routes already.
   const docsSrc = `skills/${s.name}/docs.md`
   const guide = existsSync(join(REPO, docsSrc))
-    ? `## Guide\n\n<p class="source-note">Source: <a href="${GH_BLOB}${docsSrc}"><code>${docsSrc}</code></a></p>\n\n` +
-      sanitize(stripFirstH1(matter(readFileSync(join(REPO, docsSrc), 'utf8')).content), docsSrc, false)
-        .replace(/^(#{1,5}) /gm, '#$1 ')
-        .trim() +
-      '\n\n'
+    ? `## Guide\n\n<p class="source-note">Source: <a href="${GH_BLOB}${docsSrc}"><code>${docsSrc}</code></a></p>\n\n${sanitize(
+        stripFirstH1(matter(readFileSync(join(REPO, docsSrc), 'utf8')).content),
+        docsSrc,
+        false,
+      )
+        .replaceAll(/^(#{1,5}) /gmu, '#$1 ')
+        .trim()}\n\n`
     : ''
-  const more = extras.length
-    ? `## More files\n\n${extras.map(([t, r, p]) => `- [${t}](/${r}) <code>${p.slice(s.src.length - 8)}</code>`).join('\n')}\n`
-    : ''
+  const more =
+    extras.length > 0
+      ? `## More files\n\n${extras.map(([t, r, p]) => `- [${t}](/${r}) <code>${p.slice(s.src.length - 8)}</code>`).join('\n')}\n`
+      : ''
   return `---
 title: ${yamlStr(s.title)}
 description: ${yamlStr(s.description)}
@@ -377,8 +418,8 @@ ${more}`
 function pyproject(): { pythonVersion: string; version: string } {
   const py = readFileSync(join(REPO, 'pyproject.toml'), 'utf8')
   return {
-    pythonVersion: py.match(/requires-python\s*=\s*"([^"]+)"/)?.[1] ?? '',
-    version: py.match(/^version\s*=\s*"([^"]+)"/m)?.[1] ?? '',
+    pythonVersion: /requires-python\s*=\s*"([^"]+)"/u.exec(py)?.[1] ?? '',
+    version: /^version\s*=\s*"([^"]+)"/mu.exec(py)?.[1] ?? '',
   }
 }
 
@@ -386,32 +427,32 @@ function pyproject(): { pythonVersion: string; version: string } {
 function leaderboard(): Leaderboard {
   const html = readFileSync(join(REPO, 'benchmarks.html'), 'utf8')
   const between = (name: string): string =>
-    html.match(new RegExp(`<!-- ${name}_START -->([\\s\\S]*?)<!-- ${name}_END -->`))?.[1] ?? ''
+    new RegExp(`<!-- ${name}_START -->([\\s\\S]*?)<!-- ${name}_END -->`, 'u').exec(html)?.[1] ?? ''
   const meta = [
-    ...between('BENCH_META').matchAll(/meta-label">([\s\S]*?)<\/div>\s*<div class="meta-value">([\s\S]*?)<\/div>/g),
+    ...between('BENCH_META').matchAll(/meta-label">([\s\S]*?)<\/div>\s*<div class="meta-value">([\s\S]*?)<\/div>/gu),
   ].map(([, label = '', value = '']) => ({
     label: htmlText(label),
     value: htmlText(value),
-    href: /href="([^"]+)"/.exec(value)?.[1] ?? '',
+    href: /href="([^"]+)"/u.exec(value)?.[1] ?? '',
   }))
   const summary = between('BENCH_SUMMARY')
-  const tbody = html.match(/<table class="leaderboard">[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1] ?? ''
-  const rows = [...tbody.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((r) =>
-    [...(r[1] ?? '').matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1] ?? ''),
+  const tbody = /<table class="leaderboard">[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/u.exec(html)?.[1] ?? ''
+  const rows = [...tbody.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gu)].map((r) =>
+    [...(r[1] ?? '').matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gu)].map((c) => c[1] ?? ''),
   )
   return {
     meta,
-    headline: htmlText(summary.match(/summary-headline">([\s\S]*?)<\/div>/)?.[1] ?? ''),
-    summary: htmlText(summary.match(/summary-rest">([\s\S]*?)<\/div>/)?.[1] ?? ''),
+    headline: htmlText(/summary-headline">([\s\S]*?)<\/div>/u.exec(summary)?.[1] ?? ''),
+    summary: htmlText(/summary-rest">([\s\S]*?)<\/div>/u.exec(summary)?.[1] ?? ''),
     rows: rows
       .filter((r) => r.length >= 5)
       .map(([skill = '', pass = '', rate = '', findings = '', status = '']) => ({
         skill: htmlText(skill),
         pass: htmlText(pass),
         rate: htmlText(rate),
-        findings: [...findings.matchAll(/finding-tag[^>]*>([^<]*)</g)].map((m) => (m[1] ?? '').trim()).filter(Boolean),
+        findings: [...findings.matchAll(/finding-tag[^>]*>([^<]*)</gu)].map((m) => (m[1] ?? '').trim()).filter(Boolean),
         status: htmlText(status),
-        tone: status.match(/status-(clear|watch|p1|p0)/)?.[1] ?? 'watch',
+        tone: /status-(clear|watch|p1|p0)/u.exec(status)?.[1] ?? 'watch',
       })),
   }
 }
@@ -423,34 +464,39 @@ function checkCatalog(): void {
   // scripts/generate_catalog.py leaves some folders out on purpose; read its list, don't copy it.
   const py = readFileSync(join(REPO, 'scripts/generate_catalog.py'), 'utf8')
   const skip = new Set(
-    [...(py.match(/EXCLUDED_FOLDERS\s*=\s*\{([^}]*)\}/)?.[1] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1]),
+    [...(/EXCLUDED_FOLDERS\s*=\s*\{([^}]*)\}/u.exec(py)?.[1] ?? '').matchAll(/"([^"]+)"/gu)].map((m) => m[1]),
   )
   const missing = skillNames.filter((n) => !listed.has(n) && !skip.has(n))
   const removed = [...listed].filter((n) => !skillNames.includes(n))
-  if (missing.length || removed.length || catalog.skill_count !== catalog.skills.length)
+  if (missing.length > 0 || removed.length > 0 || catalog.skill_count !== catalog.skills.length) {
     problems.push(
       `skills/catalog.json is stale (missing: ${missing.join(', ') || '-'}; removed: ${removed.join(', ') || '-'}). ` +
         'Run: python scripts/generate_catalog.py',
     )
+  }
 }
 
 function checkCoverage(rendered: Set<string>): { total: number; excluded: number } {
   const { exclude: ex } = JSON.parse(
     readFileSync(join(SITE, 'md-coverage-exclude.jsonc'), 'utf8')
-      .replace(/^\s*\/\/.*$/gm, '')
-      .replace(/,(\s*[}\]])/g, '$1'),
+      .replaceAll(/^\s*\/\/.*$/gmu, '')
+      .replaceAll(/,(\s*[}\]])/gu, '$1'),
   ) as { exclude: { path: string; reason: string }[] }
   const excluded = new Set(ex.map((e) => e.path))
   const missing = tracked.filter(
     (f) => !rendered.has(f) && !excluded.has(f) && !(f.startsWith('site/') && f !== 'site/README.md'),
   )
-  if (missing.length) problems.push(`Markdown files with no page:\n  ${missing.join('\n  ')}`)
+  if (missing.length > 0) {
+    problems.push(`Markdown files with no page:\n  ${missing.join('\n  ')}`)
+  }
   return { total: tracked.filter((f) => !f.startsWith('site/') || f === 'site/README.md').length, excluded: ex.length }
 }
 
 function pageExists(route: string): boolean {
-  const r = route.replace(/^\//, '').replace(/#.*$/, '')
-  if (r === '' || r.endsWith('/')) return existsSync(join(SITE, r, 'index.md'))
+  const r = route.replace(/^\//u, '').replace(/#.*$/u, '')
+  if (r === '' || r.endsWith('/')) {
+    return existsSync(join(SITE, r, 'index.md'))
+  }
   return (
     existsSync(join(SITE, `${r}.md`)) || existsSync(join(SITE, r, 'index.md')) || existsSync(join(SITE, 'public', r))
   )
@@ -459,32 +505,47 @@ function pageExists(route: string): boolean {
 function checkLegacyUrls(): number {
   const legacy = JSON.parse(readFileSync(join(SITE, '.vitepress/data/legacy-urls.json'), 'utf8')) as LegacyUrl[]
   const bad = legacy.filter(([, to]) => !pageExists(to))
-  if (bad.length) problems.push(`docs.clawbio.ai URLs with no page:\n  ${bad.map((b) => b.join(' -> ')).join('\n  ')}`)
+  if (bad.length > 0) {
+    problems.push(`docs.clawbio.ai URLs with no page:\n  ${bad.map((b) => b.join(' -> ')).join('\n  ')}`)
+  }
   return legacy.length
 }
 
 // ---------- main ----------
 function main(): void {
-  for (const rel of previous) rmSync(join(SITE, rel), { force: true })
+  for (const rel of previous) {
+    rmSync(join(SITE, rel), { force: true })
+  }
   const rendered = new Set<string>()
   // skill sub-pages first, so each skill page can list them
   const extrasBySkill = new Map<string, [string, string, string][]>()
   for (const [src, route] of ROUTES) {
-    if (!src.startsWith('skills/') || /^skills\/[^/]+\/SKILL\.md$/.test(src) || /^skills\/[^/]+\/docs\.md$/.test(src))
+    if (
+      !src.startsWith('skills/') ||
+      /^skills\/[^/]+\/SKILL\.md$/u.test(src) ||
+      /^skills\/[^/]+\/docs\.md$/u.test(src)
+    ) {
       continue
+    }
     const title = genericPage(src, route)
     rendered.add(src)
     const skill = src.split('/')[1] ?? ''
-    if (skillNames.includes(skill)) extrasBySkill.set(skill, [...(extrasBySkill.get(skill) ?? []), [title, route, src]])
+    if (skillNames.includes(skill)) {
+      extrasBySkill.set(skill, [...(extrasBySkill.get(skill) ?? []), [title, route, src]])
+    }
   }
-  const skills = skillNames.map(skillRecord)
+  const skills = skillNames.map((n) => skillRecord(n))
   for (const s of skills) {
     out(`skills/${s.name}`, skillPage(s, extrasBySkill.get(s.name) ?? []))
     rendered.add(s.src)
-    if (existsSync(join(REPO, 'skills', s.name, 'docs.md'))) rendered.add(`skills/${s.name}/docs.md`)
+    if (existsSync(join(REPO, 'skills', s.name, 'docs.md'))) {
+      rendered.add(`skills/${s.name}/docs.md`)
+    }
   }
   for (const [src, route] of ROUTES) {
-    if (src.startsWith('skills/')) continue
+    if (src.startsWith('skills/')) {
+      continue
+    }
     const title = genericPage(src, route)
     addSidebar(src, route, title)
     rendered.add(src)
@@ -499,7 +560,7 @@ function main(): void {
     plannedCount: skills.filter((s) => s.status !== 'mvp').length,
     galaxyToolCount: catalog.galaxy_tool_count,
     pythonVersion: py.pythonVersion,
-    pythonMin: py.pythonVersion.replace(/^[^\d]*/, ''),
+    pythonMin: py.pythonVersion.replace(/^[^\d]*/u, ''),
     version: py.version,
     installCommand: 'pip install clawbio',
     demoCommand: `clawbio run ${catalogByName.get('pharmgx-reporter')?.cli_alias ?? 'pharmgx'} --demo`,
@@ -533,7 +594,7 @@ function main(): void {
     `[generate] ${written.length} pages from ${cov.total} Markdown files (${rendered.size} rendered, ${cov.excluded} excluded), ` +
       `${skills.length} skills, ${legacy} legacy URLs checked`,
   )
-  if (problems.length) {
+  if (problems.length > 0) {
     console.error(`\n[generate] ${problems.join('\n\n')}`)
     process.exit(1)
   }
@@ -543,6 +604,7 @@ export {
   checkCoverage,
   checkLegacyUrls,
   escapeTags,
+  main,
   mapLink,
   pageExists,
   parseText,
@@ -554,4 +616,6 @@ export {
 }
 
 // Run when executed (`node generate.mts`), not when imported by the unit tests.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main()
+}

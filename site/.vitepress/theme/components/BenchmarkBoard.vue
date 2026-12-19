@@ -1,5 +1,13 @@
 <script setup lang="ts">
 import lb from '../../generated/leaderboard.json'
+
+/** Pill class per tone (generate.mts reads the tone from benchmarks.html's status-* class). */
+const toneClass: Record<string, string> = {
+  clear: 'status-clear',
+  watch: 'status-watch',
+  p1: 'status-p1',
+  p0: 'status-p0',
+}
 </script>
 
 <!-- benchmarks.html's meta cards, summary bar and leaderboard table, read from generated/leaderboard.json. -->
@@ -45,7 +53,7 @@ import lb from '../../generated/leaderboard.json'
               <template v-if="!r.findings.length">none</template>
             </td>
             <td>
-              <span :class="['pill-status', `status-${r.tone}`]">{{ r.status }}</span>
+              <span :class="['pill-status', toneClass[r.tone]]">{{ r.status }}</span>
             </td>
           </tr>
         </tbody>
@@ -55,6 +63,7 @@ import lb from '../../generated/leaderboard.json'
 </template>
 
 <style scoped>
+/* fallow-ignore-file css-dead-surface -- .vp-doc is VitePress' content wrapper, an ancestor outside this component */
 .meta-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));

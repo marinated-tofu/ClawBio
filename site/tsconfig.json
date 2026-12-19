@@ -10,6 +10,11 @@
     "exactOptionalPropertyTypes": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "isolatedModules": true,
     // Node 22 runs the .mts scripts by stripping types: no enums, imports name the .ts file.
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,

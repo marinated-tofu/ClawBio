@@ -6,9 +6,9 @@
 import { existsSync } from 'node:fs'
 import { defineConfig } from '@playwright/test'
 
-const port = Number(process.env.VISUAL_PORT ?? 4174)
+const port = Number(process.env['VISUAL_PORT'] ?? 4174)
 const chrome =
-  process.env.CHROME_PATH ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
+  process.env['CHROME_PATH'] ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
 const viewports = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 800 } }
 
 export default defineConfig({
@@ -17,7 +17,7 @@ export default defineConfig({
   outputDir: '../.cache/test-results/visual',
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}-{platform}/{arg}{ext}',
   fullyParallel: true,
-  workers: Number(process.env.VISUAL_WORKERS ?? 2),
+  workers: Number(process.env['VISUAL_WORKERS'] ?? 2),
   retries: 0,
   reporter: [
     ['list'],
@@ -44,7 +44,7 @@ export default defineConfig({
     command: `node checks/serve.ts`,
     cwd: '..',
     env: { PORT: String(port) },
-    url: `http://127.0.0.1:${port}${(process.env.DOCS_BASE ?? '/docs/').replace(/\/?$/, '/')}`,
-    reuseExistingServer: !process.env.CI,
+    url: `http://127.0.0.1:${port}${(process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')}`,
+    reuseExistingServer: !process.env['CI'],
   },
 })

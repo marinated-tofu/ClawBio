@@ -7,6 +7,7 @@ import {
   checkCoverage,
   checkLegacyUrls,
   escapeTags,
+  main,
   mapLink,
   pageExists,
   parseText,
@@ -24,18 +25,20 @@ const RAW = 'https://raw.githubusercontent.com/ClawBio/ClawBio/main/'
 describe('frontmatter parsing', () => {
   it('splits YAML frontmatter from the body', () => {
     const { data, content } = parseText('---\nname: demo\ntags: [a, b]\n---\n# Demo\n', 'x.md')
-    expect(data).toEqual({ name: 'demo', tags: ['a', 'b'] })
+
+    expect(data).toStrictEqual({ name: 'demo', tags: ['a', 'b'] })
     expect(content.trim()).toBe('# Demo')
   })
 
   it('keeps the body when the frontmatter is not valid YAML', () => {
     const { data, content } = parseText('---\nname: [unclosed\n---\nBody text\n', 'broken.md')
-    expect(data).toEqual({})
+
+    expect(data).toStrictEqual({})
     expect(content).toBe('Body text\n')
   })
 
   it('treats a file without frontmatter as all body', () => {
-    expect(parseText('Just text', 'plain.md')).toEqual({ data: {}, content: 'Just text' })
+    expect(parseText('Just text', 'plain.md')).toStrictEqual({ data: {}, content: 'Just text' })
   })
 })
 
@@ -78,6 +81,7 @@ describe('link rewriting', () => {
       '<a href="../README.md">readme</a>',
     ].join('\n')
     const out = sanitize(md, 'docs/index.md').split('\n')
+
     expect(out[0]).toBe('[usage](/guide/usage#run) [site](https://example.org) [top](#top)')
     expect(out[1]).toBe(`![logo](${RAW}docs/img/logo.png)`)
     expect(out[2]).toBe('<a href="/guide/readme">readme</a>')
@@ -95,7 +99,9 @@ describe('sanitising for Vue', () => {
 
   it('leaves inline code and fenced blocks untouched', () => {
     expect(sanitize('Use `{{ x }}` <T>', 'x.md', false)).toBe('Use `{{ x }}` &lt;T&gt;')
+
     const fenced = '```\n{{ raw }} <Unknown>\n```'
+
     expect(sanitize(fenced, 'x.md', false)).toBe(fenced)
   })
 
@@ -115,15 +121,18 @@ describe('coverage check', () => {
   it('passes when every tracked Markdown file has a page', () => {
     problems.length = 0
     const result = checkCoverage(new Set(sources))
-    expect(problems).toEqual([])
+
+    expect(problems).toStrictEqual([])
     expect(result.total).toBe(sources.length)
   })
 
   it('lists the files that have no page', () => {
     problems.length = 0
     checkCoverage(new Set(sources.filter((s) => s !== 'docs/usage.md')))
+
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain('docs/usage.md')
+
     problems.length = 0
   })
 })
@@ -135,14 +144,33 @@ describe('redirect mapping (docs.clawbio.ai URLs)', () => {
 
   it('maps every old URL to a page that exists', () => {
     problems.length = 0
+
     expect(checkLegacyUrls()).toBe(legacy.length)
-    expect(problems).toEqual([])
-    for (const [from, to] of legacy) expect(pageExists(to), `${from} -> ${to}`).toBe(true)
+    expect(problems).toStrictEqual([])
+
+    for (const [from, to] of legacy) {
+      expect(pageExists(to), `${from} -> ${to}`).toBe(true)
+    }
   })
 
   it('reports a route with no page', () => {
     expect(pageExists('/no/such/page')).toBe(false)
     expect(pageExists('/')).toBe(true)
     expect(pageExists('/skills/#anchor')).toBe(true)
+  })
+})
+
+describe('main', () => {
+  it('writes every page, the skill index, facts, sidebars and the manifest (what `npm run generate` does)', () => {
+    main()
+    const manifest = JSON.parse(readFileSync('.vitepress/generated/manifest.json', 'utf8')) as string[]
+    const skills = JSON.parse(readFileSync('.vitepress/generated/skills.json', 'utf8')) as { name: string }[]
+    const facts = JSON.parse(readFileSync('.vitepress/generated/facts.json', 'utf8')) as { skillCount: number }
+
+    expect(facts.skillCount).toBe(skills.length)
+    expect(manifest).toContain('skills/pharmgx-reporter.md')
+    expect(manifest.length).toBeGreaterThan(skills.length)
+    expect(readFileSync('skills/pharmgx-reporter.md', 'utf8')).toMatch(/^---\ntitle: /u)
+    expect(problems).toStrictEqual([])
   })
 })

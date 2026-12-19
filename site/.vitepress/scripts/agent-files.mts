@@ -10,18 +10,23 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
-const base = (process.env.DOCS_BASE ?? '/docs/').replace(/\/?$/, '/')
+const base = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
 const origin = 'https://clawbio.ai'
 
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: ${base}\n\nSitemap: ${origin}${base}sitemap.xml\n`)
 
-type Skill = { name: string; description?: string }
+interface Skill {
+  name: string
+  description?: string
+}
 const catalog = JSON.parse(readFileSync(join(ROOT, 'skills/catalog.json'), 'utf8')) as { skills: Skill[] }
 const out = join(DIST, '.well-known/agent-skills')
 const skills = []
 for (const s of catalog.skills) {
   const src = join(ROOT, 'skills', s.name, 'SKILL.md')
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(s.name) || !existsSync(src)) continue
+  if (!/^[a-z0-9][a-z0-9-]*$/u.test(s.name) || !existsSync(src)) {
+    continue
+  }
   mkdirSync(join(out, s.name), { recursive: true })
   copyFileSync(src, join(out, s.name, 'SKILL.md'))
   skills.push({
@@ -29,11 +34,11 @@ for (const s of catalog.skills) {
     type: 'skill-md',
     description: (s.description ?? '').trim(),
     url: `${base}.well-known/agent-skills/${s.name}/SKILL.md`,
-    digest: 'sha256:' + createHash('sha256').update(readFileSync(src)).digest('hex'),
+    digest: `sha256:${createHash('sha256').update(readFileSync(src)).digest('hex')}`,
   })
 }
 writeFileSync(
   join(out, 'index.json'),
-  JSON.stringify({ $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json', skills }, null, 2) + '\n',
+  `${JSON.stringify({ $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json', skills }, null, 2)}\n`,
 )
 console.log(`agent-files: robots.txt, agent-skills index with ${skills.length} skills`)

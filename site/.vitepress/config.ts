@@ -1,7 +1,8 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defineConfig, type DefaultTheme } from 'vitepress'
+import { defineConfig } from 'vitepress'
+import type { DefaultTheme } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import llmstxt from 'vitepress-plugin-llms'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
@@ -11,32 +12,34 @@ import type { Facts } from './types.ts'
 // Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
 const read = (p: string): unknown => JSON.parse(readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8'))
 const facts = read('./generated/facts.json') as Facts
-const skills = read('./generated/skills.json') as Array<{ name: string; title: string; status: string }>
+const skills = read('./generated/skills.json') as { name: string; title: string; status: string }[]
 const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
 
 // Served at clawbio.ai/docs/ next to the landing pages; DOCS_BASE=/ for a root deploy.
-const base = process.env.DOCS_BASE ?? '/docs/'
+const base = process.env['DOCS_BASE'] ?? '/docs/'
 const PUBLIC = fileURLToPath(new URL('../public', import.meta.url))
 
 /** Replaces `{{ facts.<key> }}` with the generated value; an unknown key fails the build. */
 const fillFacts = (text: string): string =>
-  text.replace(/\{\{\s*facts\.(\w+)\s*\}\}/g, (_, key: string) => {
-    if (!(key in facts)) throw new Error(`Unknown fact "${key}" (see .vitepress/generated/facts.json)`)
+  text.replaceAll(/\{\{\s*facts\.(\w+)\s*\}\}/gu, (_, key: string) => {
+    if (!(key in facts)) {
+      throw new Error(`Unknown fact "${key}" (see .vitepress/generated/facts.json)`)
+    }
     return String(facts[key as keyof Facts])
-  })
-
-/** Raw HTML links get the base prefixed (VitePress only rebases Markdown links). */
-const rebase = (html: string): string =>
-  html.replace(/<a\b([^>]*?)\bhref="(\/(?!\/)[^"]*)"/g, (_, pre: string, url: string) => {
-    const target = isPublic(url) && !/\btarget=/.test(pre) ? ' target="_self"' : ''
-    return `<a${pre}href="${base}${url.slice(1)}"${target}`
   })
 
 /** True when a root-relative URL names a file or folder in public/ (decks, slides, data), not a page. */
 const isPublic = (url: string): boolean => {
-  const path = url.replace(/[?#].*$/, '')
+  const path = url.replace(/[?#].*$/u, '')
   return path.startsWith('/') && !path.startsWith('//') && existsSync(join(PUBLIC, decodeURI(path)))
 }
+
+/** Raw HTML links get the base prefixed (VitePress only rebases Markdown links). */
+const rebase = (html: string): string =>
+  html.replaceAll(/<a\b([^>]*?)\bhref="(\/(?!\/)[^"]*)"/gu, (_, pre: string, url: string) => {
+    const target = isPublic(url) && !/\btarget=/u.test(pre) ? ' target="_self"' : ''
+    return `<a${pre}href="${base}${url.slice(1)}"${target}`
+  })
 
 const group = (text: string, items: [string, string][], collapsed = false): DefaultTheme.SidebarItem => ({
   text,
@@ -112,7 +115,7 @@ const tutorials: DefaultTheme.SidebarItem[] = [
   ]),
 ]
 
-const byStatus = (status: string) =>
+const byStatus = (status: string): DefaultTheme.SidebarItem[] =>
   skills.filter((s) => s.status === status).map((s) => ({ text: s.name, link: `/skills/${s.name}` }))
 
 const skillSidebar: DefaultTheme.SidebarItem[] = [
@@ -229,23 +232,32 @@ export default defineConfig({
       // `{{ facts.pythonMin }}` anywhere in a page, code blocks included, becomes the value from
       // generated/facts.json (pyproject.toml, catalog.json), so pages never hand-type them.
       md.core.ruler.push('clawbio_facts', (state) => {
-        for (const token of state.tokens)
-          for (const t of [token, ...(token.children ?? [])])
-            if (t.content.includes('{{')) t.content = fillFacts(t.content)
+        for (const token of state.tokens) {
+          for (const t of [token, ...(token.children ?? [])]) {
+            if (t.content.includes('{{')) {
+              t.content = fillFacts(t.content)
+            }
+          }
+        }
       })
       // Decks, slides and data files live in public/. Links to them must skip the SPA router
       // and VitePress' .html -> clean-URL rewrite, so they get target="_self" (VitePress then
       // only prefixes the base). Raw HTML (cards, buttons) gets the base prefixed here too.
-      const linkOpen = md.renderer.rules.link_open!
-      md.renderer.rules.link_open = (tokens, idx, opts, env, self) => {
+      const linkOpen =
+        md.renderer.rules['link_open'] ?? ((tokens, idx, opts, _env, self) => self.renderToken(tokens, idx, opts))
+      md.renderer.rules['link_open'] = (tokens, idx, opts, env, self) => {
         const token = tokens[idx]
         const href = token?.attrGet('href')?.toString()
-        if (token && href && isPublic(href) && !token.attrGet('target')) token.attrSet('target', '_self')
+        if (token && href !== undefined && isPublic(href) && token.attrGet('target') === null) {
+          token.attrSet('target', '_self')
+        }
         return linkOpen(tokens, idx, opts, env, self)
       }
       for (const rule of ['html_block', 'html_inline'] as const) {
-        const orig = md.renderer.rules[rule]!
-        md.renderer.rules[rule] = (tokens, idx, opts, env, self) => rebase(orig(tokens, idx, opts, env, self))
+        const orig = md.renderer.rules[rule]
+        if (orig) {
+          md.renderer.rules[rule] = (tokens, idx, opts, env, self) => rebase(orig(tokens, idx, opts, env, self))
+        }
       }
     },
   },
@@ -258,8 +270,11 @@ export default defineConfig({
         name: 'clawbio:tab-ids',
         enforce: 'pre',
         transform(code, id) {
-          if (!id.includes('vitepress-plugin-tabs/dist/client')) return null
-          return code.replace(/`(tab|panel)-\$\{(tabLabel|__props\.label)\}-/g, "`$1-${$2.replace(/\\s+/g, '-')}-")
+          if (!id.includes('vitepress-plugin-tabs/dist/client')) {
+            return null
+          }
+          // oxlint-disable-next-line no-template-curly-in-string -- the replacement is JavaScript template-literal source
+          return code.replaceAll(/`(tab|panel)-\$\{(tabLabel|__props\.label)\}-/gu, "`$1-${$2.replace(/\\s+/g, '-')}-")
         },
       },
       groupIconVitePlugin(),
@@ -309,7 +324,8 @@ export default defineConfig({
     editLink: {
       // Serialised into the client bundle, so it must be self-contained.
       pattern: ({ frontmatter, filePath }) =>
-        (frontmatter.editLink as string | undefined) ?? `https://github.com/ClawBio/ClawBio/edit/main/site/${filePath}`,
+        (frontmatter['editLink'] as string | undefined) ??
+        `https://github.com/ClawBio/ClawBio/edit/main/site/${filePath}`,
       text: 'Edit this page on GitHub',
     },
     footer: {

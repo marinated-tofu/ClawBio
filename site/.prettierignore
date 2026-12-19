@@ -7,8 +7,8 @@ redirects-dist
 # Slide decks, data and images ported as-is from docs.clawbio.ai: served, not edited.
 public
 # Generated pages are listed in .gitignore, which Prettier also reads.
-# Markdown pages are linted by markdownlint-cli2 (`npm run lint:md`); Prettier formats the code.
-*.md
 coverage/
+# Browser-audit reports and screenshots (checks/*.ts).
+.cache
 # Written by `fallow health --save-baseline`.
 .fallow-health-baseline.json

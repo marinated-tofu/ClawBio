@@ -7,6 +7,7 @@
 import { execFile } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { promisify } from 'node:util'
 
 interface AuditReport {
   metadata?: { vulnerabilities?: Record<string, number>; dependencies?: { prod?: number; total?: number } }
@@ -15,19 +16,26 @@ interface AuditReport {
 const dir = process.argv[2] ?? 'test-results'
 
 /** npm audit exits non-zero when it finds anything, so read stdout whatever the exit code. */
-const audit = (args: string[]): Promise<string> =>
-  new Promise((resolve, reject) => {
-    execFile('npm', ['audit', '--json', ...args], { maxBuffer: 32 * 1024 * 1024 }, (err, stdout) => {
-      if (stdout) resolve(stdout)
-      else reject(err ?? new Error('npm audit printed nothing'))
-    })
-  })
+// oxlint-disable-next-line typescript/strict-void-return -- promisify ignores the ChildProcess that execFile returns
+const run = promisify(execFile)
+async function audit(args: string[]): Promise<string> {
+  try {
+    const { stdout } = await run('npm', ['audit', '--json', ...args], { maxBuffer: 32 * 1024 * 1024 })
+    return stdout
+  } catch (error: unknown) {
+    const { stdout } = error as { stdout?: string }
+    if (stdout !== undefined && stdout !== '') {
+      return stdout
+    }
+    throw error
+  }
+}
 
 await mkdir(dir, { recursive: true })
 const summary = (name: string, raw: string): Record<string, number> => {
   const sev = (JSON.parse(raw) as AuditReport).metadata?.vulnerabilities ?? {}
   console.log(
-    `${name}: ${sev.total ?? 0} vulnerabilities (critical=${sev.critical ?? 0} high=${sev.high ?? 0} moderate=${sev.moderate ?? 0} low=${sev.low ?? 0})`,
+    `${name}: ${sev['total'] ?? 0} vulnerabilities (critical=${sev['critical'] ?? 0} high=${sev['high'] ?? 0} moderate=${sev['moderate'] ?? 0} low=${sev['low'] ?? 0})`,
   )
   return sev
 }
@@ -39,4 +47,4 @@ await writeFile(join(dir, 'npm-audit-all.json'), all)
 
 const sev = summary('production deps', prod)
 summary('all deps (report only)', all)
-process.exit((sev.high ?? 0) + (sev.critical ?? 0) > 0 ? 1 : 0)
+process.exit((sev['high'] ?? 0) + (sev['critical'] ?? 0) > 0 ? 1 : 0)

@@ -34,7 +34,11 @@ const tag = ref('all')
 
 const tagOptions = computed(() => {
   const counts = new Map<string, number>()
-  for (const s of all) for (const t of s.tags) counts.set(t, (counts.get(t) ?? 0) + 1)
+  for (const s of all) {
+    for (const t of s.tags) {
+      counts.set(t, (counts.get(t) ?? 0) + 1)
+    }
+  }
   return [...counts.entries()]
     .filter(([, n]) => n > 1)
     .toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
@@ -51,7 +55,7 @@ const results = computed(() => {
   )
 })
 
-function reset() {
+function reset(): void {
   query.value = ''
   search.value = ''
   status.value = 'all'
@@ -117,6 +121,7 @@ function reset() {
 </template>
 
 <style scoped>
+/* fallow-ignore-file css-dead-surface -- .vp-doc is VitePress' content wrapper, an ancestor outside this component */
 .controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto;

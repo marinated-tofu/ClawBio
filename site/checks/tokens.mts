@@ -8,12 +8,11 @@
 //   - a token is never read, or a var(--cb-*) anywhere in the theme is never defined;
 //   - the palette is read outside tokens.css;
 //   - an @media width is not one of the breakpoints listed in tokens.css (`@breakpoints`).
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { fileURLToPath } from 'node:url'
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = path.join(import.meta.dirname, '..')
 const themeDir = path.join(root, '.vitepress', 'theme')
 const LIGHT = ':root:not(.dark)'
 const DARK = '.dark'
@@ -72,8 +71,11 @@ function checkPalette(palette: readonly Declaration[], errors: string[]): void {
     }
     const key = normaliseHex(value)
     const twin = seen.get(key)
-    if (twin === undefined) seen.set(key, name)
-    else errors.push(`${name} and ${twin} are both ${key}: merge them`)
+    if (twin === undefined) {
+      seen.set(key, name)
+    } else {
+      errors.push(`${name} and ${twin} are both ${key}: merge them`)
+    }
   }
 }
 
@@ -85,8 +87,9 @@ function checkScheme(
 ): void {
   const byValue = new Map<string, string>()
   for (const { name, value } of roles) {
-    if (RAW_COLOUR.test(value.replaceAll(VAR_REF, 'var(')))
+    if (RAW_COLOUR.test(value.replaceAll(VAR_REF, 'var('))) {
       errors.push(`${scheme} ${name}: raw colour "${value}"; read a --cb-palette-* entry`)
+    }
     for (const ref of value.matchAll(VAR_REF)) {
       const target = ref[1] ?? ''
       if (!target.startsWith(PALETTE_PREFIX) && !names.has(target)) {
@@ -94,11 +97,16 @@ function checkScheme(
       }
     }
     const alias = ALIAS.exec(value)?.[1]
-    if (alias !== undefined && !alias.startsWith(PALETTE_PREFIX)) continue
+    if (alias !== undefined && !alias.startsWith(PALETTE_PREFIX)) {
+      continue
+    }
     const key = value.replaceAll(/\s+/gu, ' ')
     const twin = byValue.get(key)
-    if (twin === undefined) byValue.set(key, name)
-    else errors.push(`${scheme} ${name} and ${twin} are both "${key}": make one an alias (var(${twin}))`)
+    if (twin === undefined) {
+      byValue.set(key, name)
+    } else {
+      errors.push(`${scheme} ${name} and ${twin} are both "${key}": make one an alias (var(${twin}))`)
+    }
   }
 }
 
@@ -107,8 +115,16 @@ function checkRoles(declarations: readonly Declaration[], errors: string[]): voi
   const dark = declarations.filter((d) => d.selector === DARK)
   const lightNames = new Set(light.map((d) => d.name))
   const darkNames = new Set(dark.map((d) => d.name))
-  for (const name of lightNames) if (!darkNames.has(name)) errors.push(`${name} has no dark value`)
-  for (const name of darkNames) if (!lightNames.has(name)) errors.push(`${name} has no light value`)
+  for (const name of lightNames) {
+    if (!darkNames.has(name)) {
+      errors.push(`${name} has no dark value`)
+    }
+  }
+  for (const name of darkNames) {
+    if (!lightNames.has(name)) {
+      errors.push(`${name} has no light value`)
+    }
+  }
   checkScheme('light', light, lightNames, errors)
   checkScheme('dark', dark, darkNames, errors)
 }
@@ -125,13 +141,19 @@ function checkUsage(
     for (const ref of stripComments(text).matchAll(VAR_REF)) {
       const name = ref[1] ?? ''
       used.add(name)
-      if (!defined.has(name)) errors.push(`${file}: var(${name}) is not defined in tokens.css`)
+      if (!defined.has(name)) {
+        errors.push(`${file}: var(${name}) is not defined in tokens.css`)
+      }
       if (name.startsWith(PALETTE_PREFIX) && file !== tokensFile) {
         errors.push(`${file}: reads ${name}; outside tokens.css read a role instead`)
       }
     }
   }
-  for (const name of defined) if (!used.has(name)) errors.push(`${name} is never used`)
+  for (const name of defined) {
+    if (!used.has(name)) {
+      errors.push(`${name} is never used`)
+    }
+  }
 }
 
 function checkBreakpoints(breakpoints: readonly string[], sources: readonly Source[], errors: string[]): void {
@@ -141,11 +163,16 @@ function checkBreakpoints(breakpoints: readonly string[], sources: readonly Sour
     for (const media of stripComments(text).matchAll(/@media[^{]*?width\s*[<>]=?\s*(?<width>\d+px)/gu)) {
       const width = media.groups?.['width'] ?? ''
       used.add(width)
-      if (!allowed.has(width))
+      if (!allowed.has(width)) {
         errors.push(`${file}: @media width ${width} is not a breakpoint (${breakpoints.join(', ')})`)
+      }
     }
   }
-  for (const width of allowed) if (!used.has(width)) errors.push(`breakpoint ${width} is never used`)
+  for (const width of allowed) {
+    if (!used.has(width)) {
+      errors.push(`breakpoint ${width} is never used`)
+    }
+  }
 }
 
 /** All problems with the tokens file and the theme sources that read it. */
@@ -157,8 +184,9 @@ export function checkTokens(tokensFile: string, tokensCss: string, sources: read
     errors,
   )
   for (const d of declarations) {
-    if (d.name.startsWith(PALETTE_PREFIX) && d.selector !== ':root')
+    if (d.name.startsWith(PALETTE_PREFIX) && d.selector !== ':root') {
       errors.push(`${d.name}: palette entries belong in :root`)
+    }
   }
   checkRoles(declarations, errors)
   const all = [{ file: tokensFile, text: tokensCss }, ...sources]
@@ -167,16 +195,20 @@ export function checkTokens(tokensFile: string, tokensCss: string, sources: read
   return errors
 }
 
-function themeSources(dir: string): Source[] {
+export function themeSources(dir: string): Source[] {
   return readdirSync(dir, { recursive: true, encoding: 'utf8' })
     .filter((f) => /\.(?:css|vue|ts)$/u.test(f) && !f.endsWith('tokens.css'))
     .map((f) => ({ file: path.join('.vitepress/theme', f), text: readFileSync(path.join(dir, f), 'utf8') }))
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] === import.meta.filename) {
   const tokensFile = '.vitepress/theme/tokens.css'
   const errors = checkTokens(tokensFile, readFileSync(path.join(root, tokensFile), 'utf8'), themeSources(themeDir))
-  for (const e of errors) process.stderr.write(`tokens: ${e}\n`)
-  if (errors.length > 0) process.exit(1)
+  for (const e of errors) {
+    process.stderr.write(`tokens: ${e}\n`)
+  }
+  if (errors.length > 0) {
+    process.exit(1)
+  }
   process.stdout.write('tokens: palette, roles, usage and breakpoints OK\n')
 }

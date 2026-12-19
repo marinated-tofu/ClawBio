@@ -58,14 +58,14 @@ aliases of other roles. Three checks keep it that way:
   palette or other roles, no two roles of a scheme share a value unless one aliases the other,
   every token is used, every `var(--cb-*)` is defined, and `@media` widths are the listed breakpoints.
 - `npm run lint:design` (ESLint): no raw colours or inline styles in components and scripts.
-`.vitepress/theme/tokens.css` is the only file with raw colours: the clawbio.ai palette
-(GitHub dark: `#0d1117`, `#161b22`, `#21262d`, `#30363d`, `#e6edf3`, `#8b949e`, green
-`#3fb950`, blue `#58a6ff`) from the inline CSS of `index.html`, `skills.html` and
-`benchmarks.html`, and docs.clawbio.ai's `stylesheets/clawbio.css`. `styles.css` maps it onto
-VitePress: system font stack, 60px blurred nav, footer links and credit line, `.btn`-style
-buttons, hero, tutorial and section cards, difficulty badges, admonitions and tables. The
-catalog follows `skills.html`; the benchmarks page follows `benchmarks.html`. Dark is the
-default, as on both sites; the toggle gives docs.clawbio.ai's light scheme.
+  `.vitepress/theme/tokens.css` is the only file with raw colours: the clawbio.ai palette
+  (GitHub dark: `#0d1117`, `#161b22`, `#21262d`, `#30363d`, `#e6edf3`, `#8b949e`, green
+  `#3fb950`, blue `#58a6ff`) from the inline CSS of `index.html`, `skills.html` and
+  `benchmarks.html`, and docs.clawbio.ai's `stylesheets/clawbio.css`. `styles.css` maps it onto
+  VitePress: system font stack, 60px blurred nav, footer links and credit line, `.btn`-style
+  buttons, hero, tutorial and section cards, difficulty badges, admonitions and tables. The
+  catalog follows `skills.html`; the benchmarks page follows `benchmarks.html`. Dark is the
+  default, as on both sites; the toggle gives docs.clawbio.ai's light scheme.
 
 ### Accessibility adjustments
 

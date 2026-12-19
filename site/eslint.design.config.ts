@@ -18,7 +18,7 @@ export default defineConfig(
     files: ['.vitepress/theme/**/*.{ts,vue}'],
     plugins: { vue: pluginVue },
     languageOptions: {
-      parser: pluginVue.configs['flat/base'][1]?.languageOptions?.parser,
+      parser: pluginVue.configs['flat/base'][1]?.languageOptions?.['parser'],
       parserOptions: { parser: tseslint.parser, extraFileExtensions: ['.vue'] },
     },
     rules: {
@@ -26,7 +26,7 @@ export default defineConfig(
       'vue/no-static-inline-styles': ['error', { allowBinding: false }],
       'vue/no-restricted-v-bind': ['error', { argument: 'style', message: 'No inline styles; add a class.' }],
       // No arbitrary-value utility classes such as w-[13px]: spacing and size come from the theme.
-      'vue/no-restricted-class': ['error', '/\\[.+\\]/'],
+      'vue/no-restricted-class': ['error', String.raw`/\[.+\]/`],
       // No raw colours in template attributes (fill, stroke, color, ...).
       'vue/no-restricted-static-attribute': [
         'error',

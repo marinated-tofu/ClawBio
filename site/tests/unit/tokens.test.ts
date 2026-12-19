@@ -2,7 +2,7 @@
 // minimal broken example.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { checkTokens, normaliseHex, parseBreakpoints, parseDeclarations } from '../../checks/tokens.mts'
+import { checkTokens, normaliseHex, parseBreakpoints, parseDeclarations, themeSources } from '../../checks/tokens.mts'
 
 const FILE = 'tokens.css'
 
@@ -20,13 +20,10 @@ const valid = roles(
 
 describe('checkTokens', () => {
   it('accepts the theme tokens', () => {
-    const css = readFileSync('.vitepress/theme/tokens.css', 'utf8')
-    const styles = readFileSync('.vitepress/theme/styles.css', 'utf8')
-    const parts = ['BenchmarkBoard', 'SkillCatalog'].map((n) => ({
-      file: n,
-      text: readFileSync(`.vitepress/theme/components/${n}.vue`, 'utf8'),
-    }))
-    expect(checkTokens(FILE, css, [{ file: 'styles.css', text: styles }, ...parts])).toStrictEqual([])
+    const sources = themeSources('.vitepress/theme')
+
+    expect(sources.map((x) => x.file)).toContain('.vitepress/theme/styles.css')
+    expect(checkTokens(FILE, readFileSync('.vitepress/theme/tokens.css', 'utf8'), sources)).toStrictEqual([])
   })
 
   it('accepts a minimal valid file', () => {
@@ -35,6 +32,7 @@ describe('checkTokens', () => {
 
   it('rejects duplicate and non-hex palette entries', () => {
     const css = valid.replace('#222', '#111111').replace(':root {', ':root { --cb-palette-z: red;')
+
     expect(check(css)).toStrictEqual([
       '--cb-palette-z: palette entries are raw hex colours, got "red"',
       '--cb-palette-y and --cb-palette-x are both #111111: merge them',
@@ -51,6 +49,7 @@ describe('checkTokens', () => {
       '--cb-a: #fff; --cb-b: var(--cb-zz);',
       '--cb-a: var(--cb-palette-y); --cb-b: var(--cb-palette-x);',
     )
+
     expect(check(css)).toStrictEqual(
       expect.arrayContaining([
         'light --cb-a: raw colour "#fff"; read a --cb-palette-* entry',
@@ -65,6 +64,7 @@ describe('checkTokens', () => {
       '--cb-a: var(--cb-palette-x); --cb-b: var(--cb-palette-x);',
       '--cb-a: var(--cb-palette-y); --cb-b: var(--cb-a);',
     )
+
     expect(check(css)).toStrictEqual([
       'light --cb-b and --cb-a are both "var(--cb-palette-x)": make one an alias (var(--cb-a))',
     ])
@@ -72,8 +72,11 @@ describe('checkTokens', () => {
 
   it('rejects a role missing from one scheme', () => {
     const css = roles('--cb-a: var(--cb-palette-x); --cb-b: var(--cb-palette-y);', '--cb-a: var(--cb-palette-y);')
+
     expect(check(css)).toStrictEqual(['--cb-b has no dark value'])
+
     const css2 = roles('--cb-a: var(--cb-palette-x);', '--cb-a: var(--cb-palette-y); --cb-b: var(--cb-a);')
+
     expect(check(css2)).toStrictEqual(['--cb-b has no light value'])
   })
 
@@ -89,6 +92,7 @@ describe('checkTokens', () => {
     const css = `/* @breakpoints 640px 720px */ ${valid}`
     const uses =
       'a { color: var(--cb-a); background: var(--cb-b); } @media (width <= 641px) { a { color: var(--cb-a); } }'
+
     expect(check(css, uses)).toStrictEqual([
       'styles.css: @media width 641px is not a breakpoint (640px, 720px)',
       'breakpoint 640px is never used',

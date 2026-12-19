@@ -23,5 +23,10 @@
     // .vitepress/dist, nothing installs production dependencies, so all packages are build
     // tools and belong in devDependencies.
     "dev-dependency-in-production": "off",
+    // Design tokens: raw styling values and unused CSS fail the audit (tokens.css holds the values).
+    "css-token-drift": "error",
+    "css-dead-surface": "error",
+    // Every fallow-ignore comment carries a `-- reason`.
+    "require-suppression-reason": "error",
   },
 }
