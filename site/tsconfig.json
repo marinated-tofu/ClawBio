@@ -32,8 +32,9 @@
     "checks/**/*.mts",
     "scripts/**/*.mts",
     "checks/**/*.ts",
+    "home/.vitepress/**/*.ts",
     "*.ts",
     "*.mts"
   ],
-  "exclude": ["node_modules", ".vitepress/dist", ".vitepress/cache"]
+  "exclude": ["node_modules", ".vitepress/dist", ".vitepress/cache", "home/.vitepress/dist", "home/.vitepress/cache"]
 }

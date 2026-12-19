@@ -13,6 +13,8 @@ import tseslint from 'typescript-eslint'
 export const ignores = [
   '.vitepress/dist/**',
   '.vitepress/cache/**',
+  'home/.vitepress/dist/**',
+  'home/.vitepress/cache/**',
   '.vitepress/generated/**',
   'node_modules/**',
   'coverage/**',

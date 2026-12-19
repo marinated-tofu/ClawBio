@@ -219,7 +219,8 @@ export default defineConfig({
   lastUpdated: false,
   // Strict build: every internal page link must resolve (links into public/ are checked by the sweep).
   ignoreDeadLinks: false,
-  srcExclude: ['README.md'],
+  // home/ is the root pages' own VitePress site (home/.vitepress/config.ts).
+  srcExclude: ['README.md', 'home/**'],
   // sitemap.xml for crawlers; robots.txt and the agent-skills index are written by scripts/agent-files.mts.
   sitemap: { hostname: `https://clawbio.ai${base}` },
   head: [

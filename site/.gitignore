@@ -1,6 +1,8 @@
 node_modules/
 .vitepress/dist/
 .vitepress/cache/
+home/.vitepress/dist/
+home/.vitepress/cache/
 .vitepress/generated/
 redirects-dist/
 # The staged site (npm run build).

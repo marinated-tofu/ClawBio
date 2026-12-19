@@ -1,0 +1,15 @@
+/* Root pages (home/): what every page's own <body> rules did before they moved onto the page's
+   root element. Each page's stylesheet sits in @layer cb-page, under these and under its former
+   style="" attributes. */
+html {
+  background-color: var(--cb-bg);
+}
+
+body {
+  margin: 0;
+}
+
+/* The marketplace's deeper background reaches past its content, as its <body> did. */
+html:has(.cb-market) {
+  background-color: var(--cb-market-bg);
+}

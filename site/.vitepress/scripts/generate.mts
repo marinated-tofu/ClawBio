@@ -4,12 +4,14 @@
 //  - skills/<name>/SKILL.md + skills/catalog.json      -> skills/<name>.md (+ docs.md merged in)
 //  - skills/<name>/**/*.md (references, demos, evals)  -> skills/<name>/<path>.md sub-pages
 //  - pyproject.toml, catalog.json, clawbio/cli.py       -> .vitepress/generated/facts.json
-//  - benchmarks.html leaderboard table                  -> .vitepress/generated/leaderboard.json
+//  - bench_runs/leaderboard.json                         -> .vitepress/generated/leaderboard.json
 //
 // It then fails the build when:
 //  - a tracked Markdown file has no page and is not listed in md-coverage-exclude.jsonc
 //  - skills/catalog.json is missing a skill folder or lists a removed one (stale catalog)
 //  - a docs.clawbio.ai (MkDocs) URL in data/legacy-urls.json has no page to land on
+//  - an old clawbio.ai root URL in data/root-urls.json has no page or redirect, or a root page in
+//    home/ is missing from it
 //
 // Generated files are gitignored (see site/.gitignore) and listed in
 // .vitepress/generated/manifest.json so the next run removes exactly them.
@@ -18,6 +20,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, posix, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import matter from 'gray-matter'
+import { STATUS_LABEL, rowView, summaryText, totals } from '../data/leaderboard.ts'
+import type { BenchData, Status } from '../data/leaderboard.ts'
 import type {
   Catalog,
   CatalogSkill,
@@ -359,11 +363,6 @@ function skillRecord(name: string): SkillRecord {
 }
 
 const yesNo = (v: boolean | undefined): string => (v === true ? 'yes' : 'no')
-const htmlText = (h: string): string =>
-  h
-    .replaceAll(/<[^>]+>/gu, ' ')
-    .replaceAll(/\s+/gu, ' ')
-    .trim()
 
 function skillPage(s: SkillRecord, extras: [string, string, string][]): string {
   const rows = [
@@ -429,37 +428,39 @@ function pyproject(): { pythonVersion: string; version: string } {
   }
 }
 
-/** Leaderboard from benchmarks.html, which scripts/generate_leaderboard.py writes between BENCH_* markers. */
-function leaderboard(): Leaderboard {
-  const html = readFileSync(join(REPO, 'benchmarks.html'), 'utf8')
-  const between = (name: string): string =>
-    new RegExp(`<!-- ${name}_START -->([\\s\\S]*?)<!-- ${name}_END -->`, 'u').exec(html)?.[1] ?? ''
-  const meta = [
-    ...between('BENCH_META').matchAll(/meta-label">([\s\S]*?)<\/div>\s*<div class="meta-value">([\s\S]*?)<\/div>/gu),
-  ].map(([, label = '', value = '']) => ({
-    label: htmlText(label),
-    value: htmlText(value),
-    href: /href="([^"]+)"/u.exec(value)?.[1] ?? '',
-  }))
-  const summary = between('BENCH_SUMMARY')
-  const tbody = /<table class="leaderboard">[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/u.exec(html)?.[1] ?? ''
-  const rows = [...tbody.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gu)].map((r) =>
-    [...(r[1] ?? '').matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gu)].map((c) => c[1] ?? ''),
-  )
+/** The docs' leaderboard (BenchmarkBoard.vue) from bench_runs/leaderboard.json, as on clawbio.ai/benchmarks.html. */
+/** Statuses the docs' leaderboard shows with another status's pill. */
+const DOCS_TONE: Partial<Record<Status, Status>> = { infra: 'p0', regressed: 'watch' }
+
+function leaderboard(skillCount: number): Leaderboard {
+  const data = JSON.parse(readFileSync(join(REPO, 'bench_runs/leaderboard.json'), 'utf8')) as BenchData
+  const sum = totals(data)
   return {
-    meta,
-    headline: htmlText(/summary-headline">([\s\S]*?)<\/div>/u.exec(summary)?.[1] ?? ''),
-    summary: htmlText(/summary-rest">([\s\S]*?)<\/div>/u.exec(summary)?.[1] ?? ''),
-    rows: rows
-      .filter((r) => r.length >= 5)
-      .map(([skill = '', pass = '', rate = '', findings = '', status = '']) => ({
-        skill: htmlText(skill),
-        pass: htmlText(pass),
-        rate: htmlText(rate),
-        findings: [...findings.matchAll(/finding-tag[^>]*>([^<]*)</gu)].map((m) => (m[1] ?? '').trim()).filter(Boolean),
-        status: htmlText(status),
-        tone: /status-(clear|watch|p1|p0)/u.exec(status)?.[1] ?? 'watch',
-      })),
+    meta: [
+      { label: 'Last Run', value: data.date, href: '' },
+      {
+        label: 'Bench',
+        value: `clawbio_bench v${data.suite}`,
+        href: 'https://github.com/biostochastics/clawbio_bench',
+      },
+      { label: 'Bench Author', value: data.author, href: '' },
+      { label: 'ClawBio Commit', value: data.commit, href: `${GH}/commit/${data.commit}` },
+    ],
+    headline: `${String(sum.pass)} / ${String(sum.total)} tests passing (${sum.rate}%)`,
+    summary: summaryText(data, skillCount),
+    rows: data.rows.map((r) => {
+      const view = rowView(r)
+      // A regression has no pill colour of its own on clawbio.ai; the docs show it as "watch".
+      const tone = DOCS_TONE[r.status] ?? r.status
+      return {
+        skill: r.skill,
+        pass: view.passText,
+        rate: view.rateText,
+        findings: view.findings,
+        status: STATUS_LABEL[r.status],
+        tone,
+      }
+    }),
   }
 }
 
@@ -515,6 +516,29 @@ function checkLegacyUrls(): number {
     problems.push(`docs.clawbio.ai URLs with no page:\n  ${bad.map((b) => b.join(' -> ')).join('\n  ')}`)
   }
   return legacy.length
+}
+
+/**
+ * The root pages' URLs (data/root-urls.json): each old clawbio.ai URL lands on a page of home/
+ * (its source file must exist) or on an https redirect target, and every page of home/ is listed.
+ */
+function checkRootUrls(): number {
+  const urls = JSON.parse(readFileSync(join(SITE, '.vitepress/data/root-urls.json'), 'utf8')) as LegacyUrl[]
+  const bad = urls.filter(([, to, source]) =>
+    source === 'redirect' ? !to.startsWith('https://') : !existsSync(join(SITE, source)),
+  )
+  if (bad.length > 0) {
+    problems.push(`clawbio.ai root URLs with no page:\n  ${bad.map((b) => b.join(' -> ')).join('\n  ')}`)
+  }
+  const listed = new Set(urls.map((entry) => entry[2]))
+  const unlisted = readdirSync(join(SITE, 'home'), { recursive: true, encoding: 'utf8' })
+    .filter((f) => f.endsWith('.md') && !f.startsWith('.vitepress'))
+    .map((f) => `home/${f}`)
+    .filter((f) => !listed.has(f))
+  if (unlisted.length > 0) {
+    problems.push(`root pages missing from .vitepress/data/root-urls.json:\n  ${unlisted.join('\n  ')}`)
+  }
+  return urls.length
 }
 
 // ---------- main ----------
@@ -586,12 +610,12 @@ function main(): void {
   writeFileSync(join(GEN, 'skills.json'), JSON.stringify(index, null, 2))
   writeFileSync(join(GEN, 'facts.json'), JSON.stringify(facts, null, 2))
   writeFileSync(join(GEN, 'sidebar.json'), JSON.stringify(sidebar, null, 2))
-  writeFileSync(join(GEN, 'leaderboard.json'), JSON.stringify(leaderboard(), null, 2))
+  writeFileSync(join(GEN, 'leaderboard.json'), JSON.stringify(leaderboard(catalog.skills.length), null, 2))
   writeFileSync(manifestFile, JSON.stringify(written.toSorted(), null, 1))
 
   checkCatalog()
   const cov = checkCoverage(rendered)
-  const legacy = checkLegacyUrls()
+  const legacy = checkLegacyUrls() + checkRootUrls()
   writeFileSync(
     join(GEN, 'coverage.json'),
     JSON.stringify({ total: cov.total, rendered: rendered.size, excluded: cov.excluded }, null, 2),
@@ -609,6 +633,7 @@ function main(): void {
 export {
   checkCoverage,
   checkLegacyUrls,
+  checkRootUrls,
   escapeTags,
   main,
   mapLink,

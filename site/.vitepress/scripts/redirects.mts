@@ -18,20 +18,24 @@ const out = resolve(process.argv[2] ?? join(SITE, 'redirects-dist'))
 const escape = (s: string): string => s.replaceAll(/[&<>"']/gu, (c) => `&#${c.codePointAt(0)};`)
 
 /** A page that sends the visitor (and search engines, via canonical) to `to`. */
-export function redirectPage(to: string): string {
+export function redirectPage(
+  to: string,
+  says = 'The ClawBio documentation has moved to',
+  title = `Moved to ${to}`,
+): string {
   const url = escape(to)
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Moved to ${url}</title>
+<title>${escape(title)}</title>
 <link rel="canonical" href="${url}">
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url=${url}">
 <script>location.replace(${JSON.stringify(to)} + location.hash)</script>
 </head>
 <body>
-<p>The ClawBio documentation has moved to <a href="${url}">${url}</a>.</p>
+<p>${escape(says)} <a href="${url}">${url}</a>.</p>
 </body>
 </html>
 `

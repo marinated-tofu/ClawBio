@@ -2,7 +2,7 @@
   // Hand-written pages are the index.md files (plus this README); every other page is
   // generated from repo sources (skills/*/SKILL.md, docs/*.md) and linted upstream.
   "globs": ["**/index.md", "README.md"],
-  "ignores": ["node_modules", ".vitepress/dist", ".vitepress/cache"],
+  "ignores": ["node_modules", ".vitepress/dist", ".vitepress/cache", "home/.vitepress/dist", "home/.vitepress/cache"],
   // Generated pages (see .gitignore) are linted at their source, not here.
   "gitignore": true,
   "config": {
