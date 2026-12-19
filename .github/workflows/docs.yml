@@ -220,6 +220,8 @@ jobs:
         run: npm run lint
       - name: Design tokens (ESLint design config)
         run: npm run lint:design
+      - name: Design token structure (palette, roles, usage, breakpoints)
+        run: npm run check:tokens
       - name: Typecheck (vue-tsc)
         run: npm run typecheck
       - name: Tests with coverage floors (Vitest)

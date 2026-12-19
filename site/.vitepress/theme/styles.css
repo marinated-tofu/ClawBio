@@ -35,7 +35,7 @@
   --vp-c-note-1: var(--cb-info);
   --vp-c-indigo-1: var(--cb-info);
   --vp-c-indigo-soft: var(--cb-info-soft);
-  --vp-nav-height: 60px;
+  --vp-nav-height: var(--cb-nav-height);
   --vp-nav-bg-color: var(--cb-nav-bg);
   --vp-code-block-bg: var(--cb-bg-2);
   --vp-code-bg: var(--cb-bg-2);
@@ -71,14 +71,14 @@
 }
 
 .VPNavBarTitle .title {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: var(--cb-font-size-18);
+  font-weight: var(--cb-weight-bold);
   color: var(--cb-text);
 }
 
 .VPNavBarMenu .VPNavBarMenuLink {
-  font-size: 0.9rem;
-  font-weight: 400;
+  font-size: var(--cb-font-size-14);
+  font-weight: var(--cb-weight-regular);
   color: var(--cb-text-muted);
 }
 
@@ -87,7 +87,7 @@
 }
 
 .VPNavBarMenu .VPNavBarMenuLink.active {
-  font-weight: 600;
+  font-weight: var(--cb-weight-semibold);
   color: var(--cb-accent);
 }
 
@@ -105,42 +105,42 @@
 }
 
 .VPSidebarItem.is-active > .item .link > .text {
-  font-weight: 600;
+  font-weight: var(--cb-weight-semibold);
   color: var(--cb-accent);
 }
 
 /* ---------- typeset (clawbio.css "Breathing room") ---------- */
 .vp-doc {
-  font-size: 1.0625rem;
-  line-height: 1.8;
+  font-size: var(--cb-font-size-17);
+  line-height: var(--cb-leading-relaxed);
 }
 
 .vp-doc p {
-  margin-bottom: 1.2rem;
-  line-height: 1.8;
+  margin-bottom: var(--cb-flow-paragraph);
+  line-height: var(--cb-leading-relaxed);
 }
 
 .vp-doc li {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--cb-space-8);
 }
 
 .vp-doc h1 {
-  margin-bottom: 1.5rem;
-  font-size: 2rem;
-  letter-spacing: -0.02em;
-  color: var(--cb-heading-accent);
+  margin-bottom: var(--cb-space-24);
+  font-size: var(--cb-font-size-32);
+  letter-spacing: var(--cb-tracking-heading);
+  color: var(--cb-accent);
 }
 
 .vp-doc h2 {
-  margin-top: 3rem;
-  padding-top: 1.5rem;
+  margin-top: var(--cb-space-48);
+  padding-top: var(--cb-space-24);
   border-top: 0;
-  font-size: 1.5rem;
+  font-size: var(--cb-font-size-24);
 }
 
 .vp-doc h3 {
-  margin-top: 2.2rem;
-  font-size: 1.15rem;
+  margin-top: var(--cb-flow-h3);
+  font-size: var(--cb-font-size-18);
 }
 
 .vp-doc a {
@@ -157,7 +157,7 @@
 }
 
 .vp-doc hr {
-  margin: 3rem 0;
+  margin: var(--cb-space-48) 0;
   border-top-color: var(--cb-bg-3);
 }
 
@@ -171,23 +171,23 @@
 }
 
 .vp-doc kbd {
-  padding: 0 0.4em;
+  padding: 0 var(--cb-space-6);
   border: 1px solid var(--cb-border);
-  border-radius: 4px;
+  border-radius: var(--cb-radius-sm);
   font-family: var(--cb-font-mono);
-  font-size: 0.85em;
+  font-size: var(--cb-font-size-kbd);
   color: var(--cb-text);
   background: var(--cb-bg-3);
 }
 
 .vp-doc img {
-  margin-bottom: 1rem;
+  margin-bottom: var(--cb-space-16);
 }
 
 .vp-doc .svg-light-bg,
 .dark .vp-doc img[src$='.svg'] {
-  padding: 1rem;
-  border-radius: 8px;
+  padding: var(--cb-space-16);
+  border-radius: var(--cb-radius-lg);
   background: var(--cb-svg-bg);
 }
 
@@ -204,7 +204,7 @@
 
 .vp-doc div[class*='language-'] {
   border: 1px solid var(--cb-border);
-  border-radius: 10px;
+  border-radius: var(--cb-radius-xl);
 }
 
 /* tables */
@@ -225,7 +225,7 @@
 
 .vp-doc th,
 .vp-doc td {
-  padding: 0.9rem 1.1rem;
+  padding: var(--cb-flow-cell-y) var(--cb-flow-cell-x);
   border-right: 0;
   border-left: 0;
 }
@@ -241,7 +241,7 @@
 
 /* admonitions (clawbio.css .admonition) */
 .vp-doc .custom-block {
-  margin: 1.8rem 0;
+  margin: var(--cb-flow-block) 0;
   border: 1px solid var(--cb-border);
   border-left-width: 4px;
   color: var(--cb-text-body);
@@ -278,20 +278,20 @@
 .vp-doc a.md-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0.25rem 0;
-  padding: 0.65rem 1.4rem;
+  gap: var(--cb-space-8);
+  margin: var(--cb-space-4) 0;
+  padding: var(--cb-space-10) var(--cb-space-22);
   border: 1px solid var(--cb-border);
-  border-radius: 8px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.4;
+  border-radius: var(--cb-radius-lg);
+  font-size: var(--cb-font-size-15);
+  font-weight: var(--cb-weight-semibold);
+  line-height: var(--cb-leading-control);
   color: var(--cb-text);
   text-decoration: none;
   background: var(--cb-bg-3);
   transition:
-    transform 0.2s,
-    background-color 0.2s;
+    transform var(--cb-duration-base) var(--cb-ease-standard),
+    background-color var(--cb-duration-base) var(--cb-ease-standard);
 }
 
 .vp-doc a.md-button:hover {
@@ -315,32 +315,32 @@
 
 /* ---------- hero (docs index) ---------- */
 .vp-doc .hero {
-  margin-bottom: 2rem;
-  padding: 3rem 0 2rem;
+  margin-bottom: var(--cb-space-32);
+  padding: var(--cb-space-48) 0 var(--cb-space-32);
   border-bottom: 1px solid var(--cb-bg-3);
 }
 
 .vp-doc .hero__title {
-  margin: 0 0 0.5rem;
-  font-size: 2.25rem;
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--cb-heading-accent);
+  margin: 0 0 var(--cb-space-8);
+  font-size: var(--cb-font-size-36);
+  font-weight: var(--cb-weight-extrabold);
+  line-height: var(--cb-leading-heading);
+  color: var(--cb-accent);
 }
 
 .vp-doc .hero__subtitle {
-  max-width: 560px;
+  max-width: var(--cb-measure-hero);
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--cb-font-size-18);
   color: var(--cb-text-muted);
 }
 
 .vp-doc .section-heading {
-  margin: 2.5rem 0 1rem;
+  margin: var(--cb-space-40) 0 var(--cb-space-16);
   padding-top: 0;
   border-top: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: var(--cb-font-size-22);
+  font-weight: var(--cb-weight-bold);
 }
 
 /* ---------- tutorial + section cards ---------- */
@@ -348,25 +348,25 @@
 .vp-doc .section-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 1rem 0 2.5rem;
+  gap: var(--cb-space-16);
+  margin: var(--cb-space-16) 0 var(--cb-space-40);
 }
 
 .vp-doc a.tutorial-card,
 .vp-doc a.section-card {
   display: flex;
   flex-direction: column;
-  padding: 1.25rem 1.5rem;
+  padding: var(--cb-space-20) var(--cb-space-24);
   border: 1px solid var(--cb-border);
-  border-radius: 10px;
+  border-radius: var(--cb-radius-xl);
   color: inherit;
   text-decoration: none;
   background: var(--cb-bg-2);
-  box-shadow: var(--cb-shadow);
+  box-shadow: var(--cb-shadow-card);
   transition:
-    transform 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+    transform var(--cb-duration-fast) var(--cb-ease-standard),
+    border-color var(--cb-duration-fast) var(--cb-ease-standard),
+    box-shadow var(--cb-duration-fast) var(--cb-ease-standard);
 }
 
 .vp-doc a.tutorial-card:hover,
@@ -375,34 +375,34 @@
 .vp-doc a.section-card:focus-visible {
   border-color: var(--cb-accent);
   color: inherit;
-  box-shadow: var(--cb-shadow-hover);
+  box-shadow: var(--cb-shadow-card-hover);
   transform: translateY(-2px);
 }
 
 .vp-doc .tutorial-card__header {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--cb-space-8);
   align-items: center;
-  margin-bottom: 0.6rem;
+  margin-bottom: var(--cb-space-10);
 }
 
 .vp-doc .tutorial-card__step {
   margin-left: auto;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: var(--cb-font-size-12);
+  font-weight: var(--cb-weight-extrabold);
+  letter-spacing: var(--cb-tracking-step);
   color: var(--cb-text-muted); /* a11y: was #484f58 (2.2:1) */
 }
 
 .vp-doc .tutorial-card__title,
 .vp-doc .section-card__title {
-  margin: 0 0 0.35rem;
+  margin: 0 0 var(--cb-space-6);
   padding: 0;
   border: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: var(--cb-font-size-18);
+  font-weight: var(--cb-weight-bold);
+  line-height: var(--cb-leading-snug);
   color: var(--cb-text);
 }
 
@@ -411,14 +411,14 @@
   flex: 1;
   margin: 0;
   padding: 0;
-  font-size: 0.88rem;
-  line-height: 1.55;
+  font-size: var(--cb-font-size-14);
+  line-height: var(--cb-leading-compact);
   color: var(--cb-text-muted);
 }
 
 .vp-doc .section-card__icon {
-  margin-bottom: 0.75rem;
-  font-size: 1.8rem;
+  margin-bottom: var(--cb-space-12);
+  font-size: var(--cb-font-size-28);
 }
 
 .vp-doc .tutorial-card .header-anchor,
@@ -429,11 +429,11 @@
 /* ---------- badges ---------- */
 .difficulty-badge {
   display: inline-block;
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  padding: var(--cb-space-2) var(--cb-space-8);
+  border-radius: var(--cb-radius-full);
+  font-size: var(--cb-font-size-12);
+  font-weight: var(--cb-weight-semibold);
+  letter-spacing: var(--cb-tracking-badge);
   text-transform: capitalize;
 }
 
@@ -464,22 +464,22 @@
 
 .time-estimate {
   display: inline-block;
-  margin-left: 0.5rem;
-  font-size: 0.8rem;
+  margin-left: var(--cb-space-8);
+  font-size: var(--cb-font-size-13);
   color: var(--cb-text-muted); /* a11y: was #6e7681 (4.0:1) */
 }
 
 /* skill status pill: clawbio.ai .skill-badge (.badge-mvp / .badge-planned) */
 .status-badge {
   display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0.2rem 0.6rem;
+  margin-left: var(--cb-space-8);
+  padding: var(--cb-space-4) var(--cb-space-10);
   border: 1px solid var(--cb-border);
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: 0.05em;
+  border-radius: var(--cb-radius-full);
+  font-size: var(--cb-font-size-12);
+  font-weight: var(--cb-weight-bold);
+  line-height: var(--cb-leading-control);
+  letter-spacing: var(--cb-tracking-label);
   text-transform: uppercase;
   vertical-align: middle;
   color: var(--cb-text-muted);
@@ -493,30 +493,30 @@
 }
 
 .source-note {
-  font-size: 0.85rem;
+  font-size: var(--cb-font-size-14);
   color: var(--cb-text-muted);
 }
 
 /* ---------- footer (clawbio.ai `footer`) ---------- */
 .VPFooter {
   border-top: 1px solid var(--cb-border);
-  font-size: 0.85rem;
+  font-size: var(--cb-font-size-14);
   background: var(--cb-bg-2);
 }
 
 .VPFooter .message {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
+  gap: var(--cb-space-4) var(--cb-space-24);
   justify-content: center;
-  margin-bottom: 1rem;
+  margin-bottom: var(--cb-space-16);
 }
 
 .VPFooter .message a,
 .VPFooter .copyright a {
   display: inline-block;
-  min-height: 24px;
-  line-height: 24px;
+  min-height: var(--cb-target-min);
+  line-height: var(--cb-target-min);
   color: var(--cb-text-muted);
   text-decoration: none;
 }
@@ -528,8 +528,8 @@
 
 /* keyboard focus: clawbio.ai `outline: 2px solid var(--accent2)` */
 :focus-visible {
-  outline: 2px solid var(--cb-focus);
-  outline-offset: 3px;
+  outline: var(--cb-focus-width) solid var(--cb-focus);
+  outline-offset: var(--cb-focus-offset);
 }
 
 @media (width <= 640px) {
@@ -539,7 +539,7 @@
   }
 
   .vp-doc .hero__title {
-    font-size: 1.75rem;
+    font-size: var(--cb-font-size-28);
   }
 }
 
@@ -548,6 +548,7 @@
   overflow: hidden;
   width: 1px;
   height: 1px;
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the standard visually-hidden box, not spacing */
   margin: -1px;
   padding: 0;
   border: 0;
@@ -557,24 +558,24 @@
 
 /* skills catalog page: clawbio.ai/skills.html `main` */
 .skills-page {
-  max-width: 1440px;
+  max-width: var(--cb-page-max);
   margin: auto;
-  padding: 56px 24px;
+  padding: var(--cb-space-56) var(--cb-space-24);
 }
 
 .skills-page .eyebrow {
   margin: 0;
-  font-size: 13px;
-  letter-spacing: 0.12em;
+  font-size: var(--cb-font-size-13);
+  letter-spacing: var(--cb-tracking-eyebrow);
   text-transform: uppercase;
   color: var(--cb-accent);
 }
 
 .vp-doc.skills-page h1 {
-  margin: 12px 0 18px;
-  font-size: 40px;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
+  margin: var(--cb-space-12) 0 var(--cb-space-18);
+  font-size: var(--cb-font-size-40);
+  line-height: var(--cb-leading-tight);
+  letter-spacing: var(--cb-tracking-display);
   color: var(--cb-text);
 }
 
@@ -585,10 +586,10 @@
 
 @media (width <= 720px) {
   .skills-page {
-    padding-top: 32px;
+    padding-top: var(--cb-space-32);
   }
 
   .vp-doc.skills-page h1 {
-    font-size: 34px;
+    font-size: var(--cb-font-size-34);
   }
 }

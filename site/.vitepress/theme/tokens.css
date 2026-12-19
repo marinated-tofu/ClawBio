@@ -1,98 +1,267 @@
 /*
- * ClawBio design tokens: the only file allowed to hold raw colours
- * (stylelint `color-no-hex` and `declaration-strict-value` enforce it elsewhere).
+ * ClawBio design tokens: the only file allowed to hold raw values. Stylelint
+ * (stylelint.config.mts) makes every other stylesheet read them through var(), and
+ * `npm run check:tokens` (checks/tokens.mts) checks this file's structure.
  *
- * Dark (default): the clawbio.ai palette, copied from the inline <style> of
- * index.html, skills.html and benchmarks.html and from docs.clawbio.ai's
- * stylesheets/clawbio.css ([data-md-color-scheme="clawbio"]).
+ * Three layers:
+ * 1. Palette (--cb-palette-*): every raw colour, once. Nothing outside this file reads it.
+ * 2. Scales: spacing, type, radius, motion, sizes. Raw lengths, used directly.
+ * 3. Roles (--cb-bg, --cb-accent, ...): what the theme reads, set per scheme (:root is
+ *    light, .dark is dark). A role is var(--cb-palette-*), a tint of one
+ *    (color-mix(in srgb, var(--cb-palette-*) N%, transparent)), or an alias of
+ *    another role (var(--cb-role)) where two roles share a colour on purpose.
+ *
+ * Dark (default): the clawbio.ai palette, copied from the inline \3c style> of index.html,
+ * skills.html and benchmarks.html and from docs.clawbio.ai's stylesheets/clawbio.css.
  * Light: docs.clawbio.ai's "default" scheme (Material green) as overridden by clawbio.css.
- * Values that differ from those sources are WCAG 2.2 AA fixes; each is marked
- * `a11y:` and listed in site/README.md under "Accessibility adjustments".
+ * Values that differ from those sources are WCAG 2.2 AA fixes, marked `a11y:` and listed
+ * in site/README.md under "Accessibility adjustments".
+ *
+ * Breakpoints (CSS can't read custom properties in @media; checks/tokens.mts allows only
+ * these widths in `@media (width <= N)`): 640px (cards to one column), 680px (catalog
+ * controls), 720px (catalog page), 1100px (catalog grid to two columns).
+ * @breakpoints 640px 680px 720px 1100px
  */
+
+/* ---------- 1. palette and 2. scales: the same in both schemes ---------- */
 :root {
+  /* ---------- 1. palette ---------- */
+
+  /* neutrals: docs.clawbio.ai light (Material grey) */
+  --cb-palette-white: #fff;
+  --cb-palette-black: #000;
+  --cb-palette-gray-25: #f6f8fa;
+  --cb-palette-gray-50: #f5f5f5;
+  --cb-palette-gray-100: #eee;
+  --cb-palette-gray-200: #e0e0e0;
+  --cb-palette-gray-500: #6e7781;
+  --cb-palette-slate-600: #475569;
+
+  /* neutrals: clawbio.ai dark (GitHub dark) */
+  --cb-palette-ink-50: #e6edf3;
+  --cb-palette-ink-100: #c9d1d9;
+  --cb-palette-ink-400: #8b949e;
+  --cb-palette-ink-500: #768390;
+  --cb-palette-ink-700: #30363d;
+  --cb-palette-ink-800: #21262d;
+  --cb-palette-ink-900: #161b22;
+  --cb-palette-ink-950: #0d1117;
+
+  /* status hues: green (accent, beginner), amber (warning, intermediate),
+     red (danger, advanced), blue (info, links, event); purple (tutorial) */
+  --cb-palette-green-100: #dcfce7;
+  --cb-palette-green-400: #56d364;
+  --cb-palette-green-500: #3fb950;
+  --cb-palette-green-700: #2e7d32;
+  --cb-palette-green-800: #166534; /* a11y: #16a34a on #dcfce7 is 3.0:1 */
+  --cb-palette-green-900: #1b5e20; /* a11y: replaces Material green #4caf50 (2.8:1 on white) */
+  --cb-palette-amber-100: #fef3c7;
+  --cb-palette-amber-500: #d29922;
+  --cb-palette-amber-600: #9a6700;
+  --cb-palette-amber-700: #7d4e00;
+  --cb-palette-amber-800: #92400e; /* a11y: #d97706 on #fef3c7 is 2.9:1 */
+  --cb-palette-red-100: #fee2e2;
+  --cb-palette-red-400: #ff7b72; /* a11y: #f85149 on its tint over #161b22 is 4.35:1 */
+  --cb-palette-red-500: #f85149;
+  --cb-palette-red-600: #cf222e;
+  --cb-palette-red-700: #b91c1c; /* a11y: #dc2626 on #fee2e2 is 4.0:1 */
+  --cb-palette-red-800: #a40e26;
+  --cb-palette-blue-100: #dbeafe;
+  --cb-palette-blue-200: #a5d6ff;
+  --cb-palette-blue-300: #79c0ff;
+  --cb-palette-blue-400: #58a6ff;
+  --cb-palette-blue-600: #0969da;
+  --cb-palette-blue-700: #1d4ed8; /* a11y: #2563eb on #dbeafe is 4.2:1 */
+  --cb-palette-blue-800: #0550ae;
+  --cb-palette-purple-100: #ede9fe;
+  --cb-palette-purple-300: #d2a8ff;
+  --cb-palette-purple-600: #7c3aed;
+
+  /* ---------- 2. scales ---------- */
   --cb-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
   --cb-font-mono: 'Fira Code', 'Cascadia Code', ui-monospace, sfmono-regular, menlo, monospace;
 
-  /* light: docs.clawbio.ai default scheme */
-  --cb-bg: #fff;
-  --cb-bg-2: #f5f5f5;
-  --cb-bg-3: #eee;
-  --cb-border: #e0e0e0;
-  --cb-text: rgb(0 0 0 / 87%);
-  --cb-text-muted: #475569;
-  --cb-text-body: rgb(0 0 0 / 87%);
-  --cb-heading-accent: #1b5e20;
-  --cb-accent: #1b5e20; /* a11y: Material green #4caf50 is 2.8:1 on white; #1b5e20 is clawbio.css's light hero colour */
-  --cb-accent-hover: #2e7d32;
-  --cb-on-accent: #fff;
-  --cb-link: #1b5e20; /* a11y: Material link colour #4caf50 is 2.8:1 on white */
-  --cb-link-hover: #2e7d32;
-  --cb-focus: #0969da;
-  --cb-accent-soft: rgb(46 125 50 / 10%);
-  --cb-accent-line: rgb(46 125 50 / 40%);
-  --cb-nav-bg: rgb(255 255 255 / 92%);
-  --cb-svg-bg: #f6f8fa;
-  --cb-input-border: #6e7781;
-  --cb-shadow: 0 1px 3px rgb(0 0 0 / 8%);
-  --cb-shadow-hover: 0 4px 12px rgb(0 0 0 / 12%);
+  /* Spacing: a 2px (0.125rem) grid; names are px at a 16px root. */
+  --cb-space-2: 0.125rem;
+  --cb-space-4: 0.25rem;
+  --cb-space-6: 0.375rem;
+  --cb-space-8: 0.5rem;
+  --cb-space-10: 0.625rem;
+  --cb-space-12: 0.75rem;
+  --cb-space-14: 0.875rem;
+  --cb-space-16: 1rem;
+  --cb-space-18: 1.125rem;
+  --cb-space-20: 1.25rem;
+  --cb-space-22: 1.375rem;
+  --cb-space-24: 1.5rem;
+  --cb-space-28: 1.75rem;
+  --cb-space-32: 2rem;
+  --cb-space-36: 2.25rem;
+  --cb-space-40: 2.5rem;
+  --cb-space-48: 3rem;
+  --cb-space-56: 3.5rem;
 
-  /* badges (light): text / background */
-  --cb-beginner: #166534; /* a11y: #16a34a on #dcfce7 is 3.0:1 */
-  --cb-beginner-bg: #dcfce7;
-  --cb-intermediate: #92400e; /* a11y: #d97706 on #fef3c7 is 2.9:1 */
-  --cb-intermediate-bg: #fef3c7;
-  --cb-advanced: #b91c1c; /* a11y: #dc2626 on #fee2e2 is 4.0:1 */
-  --cb-advanced-bg: #fee2e2;
-  --cb-event: #1d4ed8; /* a11y: #2563eb on #dbeafe is 4.2:1 */
-  --cb-event-bg: #dbeafe;
-  --cb-tutorial: #7c3aed;
-  --cb-tutorial-bg: #ede9fe;
-  --cb-warn: #7d4e00;
-  --cb-danger: #a40e26;
-  --cb-info: #0550ae;
-  --cb-warn-soft: rgb(154 103 0 / 10%);
-  --cb-danger-soft: rgb(207 34 46 / 10%);
-  --cb-info-soft: rgb(9 105 218 / 10%);
+  /* Reading flow of long pages, exactly as docs.clawbio.ai's clawbio.css: these repeat per
+     paragraph or table row, so they stay off the grid rather than shift long pages. */
+  --cb-flow-paragraph: 1.2rem;
+  --cb-flow-block: 1.8rem;
+  --cb-flow-h3: 2.2rem;
+  --cb-flow-cell-y: 0.9rem;
+  --cb-flow-cell-x: 1.1rem;
+
+  /* Type: font sizes (names are px at a 16px root) */
+  --cb-font-size-12: 0.75rem;
+  --cb-font-size-13: 0.8125rem;
+  --cb-font-size-14: 0.875rem;
+  --cb-font-size-15: 0.9375rem;
+  --cb-font-size-16: 1rem;
+  --cb-font-size-17: 1.0625rem;
+  --cb-font-size-18: 1.125rem;
+  --cb-font-size-22: 1.375rem;
+  --cb-font-size-24: 1.5rem;
+  --cb-font-size-26: 1.625rem;
+  --cb-font-size-28: 1.75rem;
+  --cb-font-size-32: 2rem;
+  --cb-font-size-34: 2.125rem;
+  --cb-font-size-36: 2.25rem;
+  --cb-font-size-40: 2.5rem;
+  --cb-font-size-kbd: 0.85em;
+
+  /* line heights */
+  --cb-leading-tight: 1.15;
+  --cb-leading-heading: 1.2;
+  --cb-leading-snug: 1.3;
+  --cb-leading-title: 1.35;
+  --cb-leading-control: 1.4;
+  --cb-leading-compact: 1.55;
+  --cb-leading-normal: 1.6;
+  --cb-leading-relaxed: 1.8;
+
+  /* font weights */
+  --cb-weight-regular: 400;
+  --cb-weight-semibold: 600;
+  --cb-weight-title: 650;
+  --cb-weight-bold: 700;
+  --cb-weight-extrabold: 800;
+
+  /* letter spacing */
+  --cb-tracking-display: -0.035em;
+  --cb-tracking-heading: -0.02em;
+  --cb-tracking-badge: 0.02em;
+  --cb-tracking-step: 0.04em;
+  --cb-tracking-label: 0.05em;
+  --cb-tracking-caps: 0.06em;
+  --cb-tracking-meta: 0.08em;
+  --cb-tracking-eyebrow: 0.12em;
+
+  /* radius */
+  --cb-radius-sm: 4px;
+  --cb-radius-md: 6px;
+  --cb-radius-lg: 8px;
+  --cb-radius-xl: 10px;
+  --cb-radius-2xl: 12px;
+  --cb-radius-3xl: 14px;
+  --cb-radius-full: 999px;
+
+  /* motion */
+  --cb-duration-fast: 150ms;
+  --cb-duration-base: 200ms;
+  --cb-ease-standard: ease;
+
+  /* sizes */
+  --cb-nav-height: 60px;
+  --cb-target-min: 24px; /* WCAG 2.2 target size (minimum) */
+  --cb-control-height: 46px;
+  --cb-focus-width: 2px;
+  --cb-focus-offset: 3px;
+  --cb-measure-hero: 560px;
+  --cb-page-max: 1440px;
 }
 
-.dark {
-  /* clawbio.ai :root */
-  --cb-bg: #0d1117;
-  --cb-bg-2: #161b22;
-  --cb-bg-3: #21262d;
-  --cb-border: #30363d;
-  --cb-text: #e6edf3;
-  --cb-text-muted: #8b949e;
-  --cb-text-body: #c9d1d9;
-  --cb-heading-accent: #3fb950;
-  --cb-accent: #3fb950;
-  --cb-accent-hover: #56d364;
-  --cb-on-accent: #0d1117;
-  --cb-link: #58a6ff;
-  --cb-link-hover: #79c0ff;
-  --cb-focus: #58a6ff;
-  --cb-accent-soft: rgb(63 185 80 / 15%);
-  --cb-accent-line: rgb(63 185 80 / 40%);
-  --cb-nav-bg: rgb(13 17 23 / 92%);
-  --cb-input-border: #768390; /* skills.html: input{border-color:#768390} */
-  --cb-shadow: none;
-  --cb-shadow-hover: 0 4px 20px rgb(63 185 80 / 12%);
+/* ---------- 3. roles: light (docs.clawbio.ai default scheme) ---------- */
+:root:not(.dark) {
+  --cb-bg: var(--cb-palette-white);
+  --cb-bg-2: var(--cb-palette-gray-50);
+  --cb-bg-3: var(--cb-palette-gray-100);
+  --cb-border: var(--cb-palette-gray-200);
+  --cb-svg-bg: var(--cb-palette-gray-25);
+  --cb-text: color-mix(in srgb, var(--cb-palette-black) 87%, transparent);
+  --cb-text-muted: var(--cb-palette-slate-600);
+  --cb-text-body: var(--cb-text);
+  --cb-accent: var(--cb-palette-green-900);
+  --cb-accent-hover: var(--cb-palette-green-700);
+  --cb-accent-soft: color-mix(in srgb, var(--cb-palette-green-700) 10%, transparent);
+  --cb-accent-line: color-mix(in srgb, var(--cb-palette-green-700) 40%, transparent);
+  --cb-on-accent: var(--cb-bg);
+  --cb-link: var(--cb-accent);
+  --cb-link-hover: var(--cb-accent-hover);
+  --cb-focus: var(--cb-palette-blue-600);
+  --cb-nav-bg: color-mix(in srgb, var(--cb-palette-white) 92%, transparent);
+  --cb-input-border: var(--cb-palette-gray-500);
+  --cb-shadow-card: 0 1px 3px color-mix(in srgb, var(--cb-palette-black) 8%, transparent);
+  --cb-shadow-card-hover: 0 4px 12px color-mix(in srgb, var(--cb-palette-black) 12%, transparent);
 
-  /* badges (dark): clawbio.css */
-  --cb-beginner: #3fb950;
-  --cb-beginner-bg: rgb(63 185 80 / 15%);
-  --cb-intermediate: #d29922;
-  --cb-intermediate-bg: rgb(210 153 34 / 15%);
-  --cb-advanced: #ff7b72; /* a11y: #f85149 on its tint over #161b22 is 4.35:1 */
-  --cb-advanced-bg: rgb(248 81 73 / 15%);
-  --cb-event: #a5d6ff;
-  --cb-event-bg: rgb(165 214 255 / 15%);
-  --cb-tutorial: #d2a8ff;
-  --cb-tutorial-bg: rgb(210 168 255 / 15%);
-  --cb-warn: #d29922;
-  --cb-danger: #f85149;
-  --cb-info: #58a6ff;
-  --cb-warn-soft: rgb(210 153 34 / 10%);
-  --cb-danger-soft: rgb(248 81 73 / 10%);
-  --cb-info-soft: rgb(88 166 255 / 10%);
+  /* status (alerts, benchmark pills) */
+  --cb-warn: var(--cb-palette-amber-700);
+  --cb-warn-soft: color-mix(in srgb, var(--cb-palette-amber-600) 10%, transparent);
+  --cb-danger: var(--cb-palette-red-800);
+  --cb-danger-soft: color-mix(in srgb, var(--cb-palette-red-600) 10%, transparent);
+  --cb-info: var(--cb-palette-blue-800);
+  --cb-info-soft: color-mix(in srgb, var(--cb-palette-blue-600) 10%, transparent);
+
+  /* badges: text / background */
+  --cb-beginner: var(--cb-palette-green-800);
+  --cb-beginner-bg: var(--cb-palette-green-100);
+  --cb-intermediate: var(--cb-palette-amber-800);
+  --cb-intermediate-bg: var(--cb-palette-amber-100);
+  --cb-advanced: var(--cb-palette-red-700);
+  --cb-advanced-bg: var(--cb-palette-red-100);
+  --cb-event: var(--cb-palette-blue-700);
+  --cb-event-bg: var(--cb-palette-blue-100);
+  --cb-tutorial: var(--cb-palette-purple-600);
+  --cb-tutorial-bg: var(--cb-palette-purple-100);
+}
+
+/* ---------- 3. roles: dark (clawbio.ai :root) ---------- */
+.dark {
+  --cb-bg: var(--cb-palette-ink-950);
+  --cb-bg-2: var(--cb-palette-ink-900);
+  --cb-bg-3: var(--cb-palette-ink-800);
+  --cb-border: var(--cb-palette-ink-700);
+  --cb-svg-bg: var(--cb-palette-gray-25);
+  --cb-text: var(--cb-palette-ink-50);
+  --cb-text-muted: var(--cb-palette-ink-400);
+  --cb-text-body: var(--cb-palette-ink-100);
+  --cb-accent: var(--cb-palette-green-500);
+  --cb-accent-hover: var(--cb-palette-green-400);
+  --cb-accent-soft: color-mix(in srgb, var(--cb-palette-green-500) 15%, transparent);
+  --cb-accent-line: color-mix(in srgb, var(--cb-palette-green-500) 40%, transparent);
+  --cb-on-accent: var(--cb-bg);
+  --cb-link: var(--cb-palette-blue-400);
+  --cb-link-hover: var(--cb-palette-blue-300);
+  --cb-focus: var(--cb-link);
+  --cb-nav-bg: color-mix(in srgb, var(--cb-palette-ink-950) 92%, transparent);
+  --cb-input-border: var(--cb-palette-ink-500); /* skills.html: input{border-color:#768390} */
+  --cb-shadow-card: none;
+  --cb-shadow-card-hover: 0 4px 20px color-mix(in srgb, var(--cb-palette-green-500) 12%, transparent);
+
+  /* status */
+  --cb-warn: var(--cb-palette-amber-500);
+  --cb-warn-soft: color-mix(in srgb, var(--cb-palette-amber-500) 10%, transparent);
+  --cb-danger: var(--cb-palette-red-500);
+  --cb-danger-soft: color-mix(in srgb, var(--cb-palette-red-500) 10%, transparent);
+  --cb-info: var(--cb-link);
+  --cb-info-soft: color-mix(in srgb, var(--cb-palette-blue-400) 10%, transparent);
+
+  /* badges (clawbio.css): text / background */
+  --cb-beginner: var(--cb-accent);
+  --cb-beginner-bg: var(--cb-accent-soft);
+  --cb-intermediate: var(--cb-warn);
+  --cb-intermediate-bg: color-mix(in srgb, var(--cb-palette-amber-500) 15%, transparent);
+  --cb-advanced: var(--cb-palette-red-400);
+  --cb-advanced-bg: color-mix(in srgb, var(--cb-palette-red-500) 15%, transparent);
+  --cb-event: var(--cb-palette-blue-200);
+  --cb-event-bg: color-mix(in srgb, var(--cb-palette-blue-200) 15%, transparent);
+  --cb-tutorial: var(--cb-palette-purple-300);
+  --cb-tutorial-bg: color-mix(in srgb, var(--cb-palette-purple-300) 15%, transparent);
 }

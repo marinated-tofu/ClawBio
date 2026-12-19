@@ -2,15 +2,51 @@
 import type { Config } from 'stylelint'
 
 /**
- * Colour longhands must read a design token (var(--cb-*) or var(--vp-*)). Shorthands such as
- * `border: 1px solid var(--cb-border)` mix lengths with a colour, so color-no-hex, color-named
- * and function-disallowed-list catch raw colours there instead.
+ * Properties that must read a design token (var(--cb-*) or VitePress' var(--vp-*)). Raw values
+ * live only in tokens.css (override below). Shorthands are expanded, so `margin: 1rem 0` and
+ * `border-color` inside `border` are checked too; color-no-hex, color-named and
+ * function-disallowed-list also catch raw colours anywhere else in a value.
  */
-const colourProps = ['/color$/', 'fill', 'stroke']
+const tokenProps = [
+  '/color$/',
+  'fill',
+  'stroke',
+  '/^(margin|padding|inset|scroll-margin)(-|$)/',
+  '/^(row-|column-)?gap$/',
+  'font-size',
+  'line-height',
+  'font-weight',
+  'letter-spacing',
+  '/^border(-[a-z]+)*-radius$/',
+  'box-shadow',
+  'z-index',
+  'transition-duration',
+  'transition-timing-function',
+]
+
+/** Values that are not design decisions: resets, keywords and whole-box percentages. */
+const neutralValues = [
+  '0',
+  'auto',
+  'none',
+  'normal',
+  'inherit',
+  'initial',
+  'unset',
+  'transparent',
+  'currentcolor',
+  'currentColor',
+  '100%',
+  '50%',
+]
 
 const config: Config = {
+  // Every stylelint-disable comment needs a `-- reason`, a valid rule and a finding to suppress.
+  reportDescriptionlessDisables: true,
+  reportInvalidScopeDisables: true,
+  reportNeedlessDisables: true,
   extends: ['stylelint-config-standard', 'stylelint-config-recommended-vue'],
-  plugins: ['stylelint-declaration-strict-value'],
+  plugins: ['stylelint-declaration-strict-value', 'stylelint-no-unsupported-browser-features'],
   rules: {
     'import-notation': 'string',
     // Brand palette uses VitePress' --vp-* naming next to our --cb-* tokens.
@@ -29,10 +65,26 @@ const config: Config = {
     'color-named': 'never',
     'function-disallowed-list': ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch'],
     'scale-unlimited/declaration-strict-value': [
-      colourProps,
+      tokenProps,
+      { ignoreValues: neutralValues, expandShorthand: true, recurseLonghand: true, disableFix: true },
+    ],
+    // Durations in the `transition` shorthand come from --cb-duration-*.
+    'declaration-property-value-disallowed-list': { '/^(transition|animation)$/': [String.raw`/\b\d*\.?\d+m?s\b/`] },
+    // Lengths in tokens.css: type in rem/em (scales with the reader's font size), tracking in em.
+    'declaration-property-unit-allowed-list': {
+      'font-size': ['rem', 'em', '%'],
+      'letter-spacing': ['em'],
+      'line-height': ['px'],
+    },
+    // Browser support: every feature must work in the browsers of `browserslist` (package.json).
+    'plugin/no-unsupported-browser-features': [
+      true,
       {
-        ignoreValues: ['transparent', 'inherit', 'currentcolor', 'currentColor', 'initial', 'unset', 'none', '0'],
-        disableFix: true,
+        severity: 'error',
+        // Exception: content-visibility is a rendering optimisation for the catalog cards;
+        // Safari 17 ignores it and simply renders every card.
+        ignore: ['css-content-visibility'],
+        ignorePartialSupport: true,
       },
     ],
   },
@@ -45,6 +97,7 @@ const config: Config = {
         'color-named': null,
         'function-disallowed-list': null,
         'scale-unlimited/declaration-strict-value': null,
+        'declaration-property-value-disallowed-list': null,
       },
     },
   ],

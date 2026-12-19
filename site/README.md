@@ -43,6 +43,21 @@ The generator fails the build when:
 ## Look
 
 The theme reproduces clawbio.ai and docs.clawbio.ai; it adds no design of its own.
+
+### Design tokens
+
+`.vitepress/theme/tokens.css` holds every raw value, in three layers: a palette
+(`--cb-palette-*`, each colour once), scales (spacing on a 2px grid, font sizes, line heights,
+weights, tracking, radius, motion, sizes, breakpoints) and colour roles (`--cb-bg`,
+`--cb-accent`, ...) set per scheme from the palette, as tints of it (`color-mix()`), or as
+aliases of other roles. Three checks keep it that way:
+
+- Stylelint (`stylelint-declaration-strict-value`): colour, spacing, type, radius, shadow,
+  z-index and motion properties must read `var()` everywhere except tokens.css.
+- `npm run check:tokens` (`checks/tokens.mts`): no duplicate palette values, roles read only the
+  palette or other roles, no two roles of a scheme share a value unless one aliases the other,
+  every token is used, every `var(--cb-*)` is defined, and `@media` widths are the listed breakpoints.
+- `npm run lint:design` (ESLint): no raw colours or inline styles in components and scripts.
 `.vitepress/theme/tokens.css` is the only file with raw colours: the clawbio.ai palette
 (GitHub dark: `#0d1117`, `#161b22`, `#21262d`, `#30363d`, `#e6edf3`, `#8b949e`, green
 `#3fb950`, blue `#58a6ff`) from the inline CSS of `index.html`, `skills.html` and

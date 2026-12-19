@@ -17,6 +17,8 @@ export const ignores = [
   'node_modules/**',
   'coverage/**',
   'test-results/**',
+  // Browser-audit reports (checks/*.ts write to .cache/test-results).
+  '.cache/**',
   'public/**',
 ]
 
