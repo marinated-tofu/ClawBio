@@ -126,6 +126,7 @@ function chromePath(): string | undefined {
 }
 
 /** Runs in the page: render, inline computed colours as tokens, drop Mermaid's <style>. */
+/* oxlint-disable unicorn/consistent-function-scoping -- page.evaluate ships only renderInPage's source, so its helpers stay inside */
 async function renderInPage(args: {
   id: string
   source: string
@@ -154,72 +155,86 @@ async function renderInPage(args: {
   }
   // Colours a diagram sets itself (classDef, style) are not tokens: they are drawn neutral so text
   // keeps its contrast in both schemes, and listed in the build log.
+  // Helpers live inside this function because page.evaluate ships only its source to the page.
   const unmapped = new Set<string>()
+  const transparent = new Set(['none', '', 'rgba(0, 0, 0, 0)'])
   const token = (v: string, fallback: string): string => {
-    if (v === 'none' || v === '' || v === 'rgba(0, 0, 0, 0)') {
+    if (transparent.has(v)) {
       return 'none'
     }
     const t = args.tokens[v]
-    if (t) {
-      return t
+    if (t === undefined) {
+      unmapped.add(v)
     }
-    unmapped.add(v)
-    return fallback
+    return t ?? fallback
   }
-  for (const el of root.querySelectorAll('rect, path, polygon, circle, ellipse, line, polyline, text')) {
+  const shapeDecls = (cs: CSSStyleDeclaration, stroke: string): string[] => {
+    if (stroke === 'none') {
+      return []
+    }
+    const dashed = !/^(none|[\d.]+px, 0px)$/u.test(cs.strokeDasharray)
+    return [
+      `stroke:${stroke}`,
+      `stroke-width:${cs.strokeWidth}`,
+      ...(dashed ? [`stroke-dasharray:${cs.strokeDasharray}`] : []),
+    ]
+  }
+  const textDecls = (cs: CSSStyleDeclaration): string[] =>
+    [
+      `text-anchor:${cs.textAnchor}`,
+      cs.dominantBaseline === 'auto' ? '' : `dominant-baseline:${cs.dominantBaseline}`,
+      cs.fontSize === '16px' ? '' : `font-size:${cs.fontSize}`,
+      Number(cs.fontWeight) >= 600 ? `font-weight:${cs.fontWeight}` : '',
+    ].filter(Boolean)
+  const paint = (el: Element): void => {
     const cs = getComputedStyle(el)
     const isText = el.tagName === 'text'
-    const decls = [`fill:${token(cs.fill, isText ? 'var(--cb-text)' : 'var(--cb-bg-2)')}`]
+    const fill = `fill:${token(cs.fill, isText ? 'var(--cb-text)' : 'var(--cb-bg-2)')}`
     const stroke = token(cs.stroke, 'var(--cb-text-muted)')
-    if (stroke !== 'none' && !isText) {
-      decls.push(`stroke:${stroke}`, `stroke-width:${cs.strokeWidth}`)
-      if (!/^(none|[\d.]+px, 0px)$/u.test(cs.strokeDasharray)) {
-        decls.push(`stroke-dasharray:${cs.strokeDasharray}`)
-      }
+    el.setAttribute('style', [fill, ...(isText ? textDecls(cs) : shapeDecls(cs, stroke))].join(';'))
+  }
+  const strip = (diagram: Element): void => {
+    for (const el of diagram.querySelectorAll('tspan')) {
+      el.removeAttribute('style')
     }
-    if (isText) {
-      decls.push(`text-anchor:${cs.textAnchor}`)
-      if (cs.dominantBaseline !== 'auto') {
-        decls.push(`dominant-baseline:${cs.dominantBaseline}`)
-      }
-      if (cs.fontSize !== '16px') {
-        decls.push(`font-size:${cs.fontSize}`)
-      }
-      if (Number(cs.fontWeight) >= 600) {
-        decls.push(`font-weight:${cs.fontWeight}`)
-      }
+    for (const st of diagram.querySelectorAll('style')) {
+      st.remove()
     }
-    el.setAttribute('style', decls.join(';'))
+    for (const el of [diagram, ...diagram.querySelectorAll('[class]')]) {
+      el.removeAttribute('class')
+    }
   }
-  for (const el of root.querySelectorAll('tspan')) {
-    el.removeAttribute('style')
+  const size = (diagram: Element): void => {
+    const width = /max-width:\s*([\d.]+)px/u.exec(diagram.getAttribute('style') ?? '')?.[1] ?? '800'
+    diagram.setAttribute(
+      'style',
+      `max-width:${String(Math.ceil(Number(width)))}px;height:auto;font-family:var(--cb-font);font-size:16px`,
+    )
+    diagram.removeAttribute('height')
   }
-  for (const st of root.querySelectorAll('style')) {
-    st.remove()
-  }
-  for (const el of root.querySelectorAll('[class]')) {
-    el.removeAttribute('class')
-  }
-  root.removeAttribute('class')
-  const width = /max-width:\s*([\d.]+)px/u.exec(root.getAttribute('style') ?? '')?.[1] ?? '800'
-  root.setAttribute(
-    'style',
-    `max-width:${String(Math.ceil(Number(width)))}px;height:auto;font-family:var(--cb-font);font-size:16px`,
-  )
-  root.removeAttribute('height')
-  root.setAttribute('role', 'img')
-  if (!root.querySelector('title')) {
-    // No accTitle in the source: name the image so screen readers announce it (axe svg-img-alt).
-    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title')
+  const label = (diagram: Element): void => {
+    diagram.setAttribute('role', 'img')
+    if (diagram.querySelector('title')) {
+      return
+    }
+    // No accTitle in the source: name the image so screen readers announce it (axe diagram-img-alt).
+    const title = document.createElementNS('http://www.w3.org/2000/diagram', 'title')
     title.id = `${args.id}-title`
     title.textContent = 'Diagram. Its Mermaid source text is in the details below.'
-    root.prepend(title)
-    root.setAttribute('aria-labelledby', title.id)
+    diagram.prepend(title)
+    diagram.setAttribute('aria-labelledby', title.id)
   }
+  for (const el of root.querySelectorAll('rect, path, polygon, circle, ellipse, line, polyline, text')) {
+    paint(el)
+  }
+  strip(root)
+  size(root)
+  label(root)
   // Two decimals of a pixel are invisible; dropping them halves the size of large diagrams.
   const svgText = root.outerHTML.replaceAll(/(\d+\.\d)\d+/gu, '$1')
   return { svg: svgText, unmapped: [...unmapped] }
 }
+/* oxlint-enable unicorn/consistent-function-scoping */
 
 async function render(sources: string[]): Promise<void> {
   const { chromium } = await import('playwright-core')
@@ -256,6 +271,14 @@ async function render(sources: string[]): Promise<void> {
   }
 }
 
+function pruneUnused(sources: readonly string[]): void {
+  const used = new Set(sources.map((src) => `${hashOf(src)}.svg`))
+  for (const f of readdirSync(DIR).filter((name) => name.endsWith('.svg') && !used.has(name))) {
+    rmSync(join(DIR, f))
+    console.log(`[mermaid] removed unused ${f}`)
+  }
+}
+
 /** Render diagrams that have no SVG yet and delete SVGs no page uses. Called from the VitePress config. */
 export async function prerenderDiagrams(siteRoot: string): Promise<void> {
   const sources = [...new Set(markdownFiles(siteRoot).flatMap((f) => mermaidBlocks(readFileSync(f, 'utf8'))))]
@@ -266,11 +289,7 @@ export async function prerenderDiagrams(siteRoot: string): Promise<void> {
   if (missing.length > 0) {
     await render(missing)
   }
-  const used = new Set(sources.map((src) => `${hashOf(src)}.svg`))
-  for (const f of generated ? readdirSync(DIR) : []) {
-    if (f.endsWith('.svg') && !used.has(f)) {
-      rmSync(join(DIR, f))
-      console.log(`[mermaid] removed unused ${f}`)
-    }
+  if (generated) {
+    pruneUnused(sources)
   }
 }

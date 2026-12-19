@@ -65,27 +65,35 @@ export function mixSrgb(a: Rgba, b: Rgba, p: number): Rgba {
   return { r: ch(a.r, b.r), g: ch(a.g, b.g), b: ch(a.b, b.b), a: alpha }
 }
 
-function parseValue(v: string, vars: ReadonlyMap<string, string>, seen: readonly string[]): Rgba {
-  const [, name] = /^var\(\s*(--[\w-]+)\s*\)$/u.exec(v) ?? []
-  if (name) {
-    if (seen.includes(name)) {
-      throw new Error(`Circular token: ${[...seen, name].join(' -> ')}`)
-    }
-    const value = vars.get(name)
-    if (value === undefined) {
-      throw new Error(`Undefined token ${name}`)
-    }
-    return parseValue(value.trim(), vars, [...seen, name])
+function parseVar(name: string, vars: ReadonlyMap<string, string>, seen: readonly string[]): Rgba {
+  if (seen.includes(name)) {
+    throw new Error(`Circular token: ${[...seen, name].join(' -> ')}`)
   }
+  const value = vars.get(name)
+  if (value === undefined) {
+    throw new Error(`Undefined token ${name}`)
+  }
+  // oxlint-disable-next-line no-use-before-define -- mutual recursion: a var() value is parsed again
+  return parseValue(value.trim(), vars, [...seen, name])
+}
+
+/** transparent, #hex or a named colour; undefined for anything else. */
+function parseLiteral(v: string): Rgba | undefined {
   if (v === 'transparent') {
     return { r: 0, g: 0, b: 0, a: 0 }
   }
-  if (v.startsWith('#')) {
-    return parseHex(v)
+  const hex = v.startsWith('#') ? v : NAMED[v]
+  return hex === undefined ? undefined : parseHex(hex)
+}
+
+function parseValue(v: string, vars: ReadonlyMap<string, string>, seen: readonly string[]): Rgba {
+  const [, name] = /^var\(\s*(--[\w-]+)\s*\)$/u.exec(v) ?? []
+  if (name) {
+    return parseVar(name, vars, seen)
   }
-  const named = NAMED[v]
-  if (named) {
-    return parseHex(named)
+  const literal = parseLiteral(v)
+  if (literal) {
+    return literal
   }
   const mix = /^color-mix\(\s*in srgb\s*,\s*(.+?)\s+([\d.]+)%\s*,\s*(.+?)(?:\s+([\d.]+)%)?\s*\)$/u.exec(v)
   if (mix?.[1] && mix[2] && mix[3]) {

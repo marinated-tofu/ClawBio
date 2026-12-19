@@ -78,6 +78,24 @@ interface CvdResult {
   contrasts: { fg: string; bg: string; ratio: number; colours: [string, string] }[]
 }
 
+function seenAs(c: Rgba, vision: (typeof VISIONS)[number]): Rgba {
+  return vision === 'normal' ? c : simulate(c, vision)
+}
+
+/** Colour difference of every pair in a group, under each kind of vision. */
+function groupDistances(group: string, shown: readonly { label: string; colour: Rgba }[]): CvdResult['distances'] {
+  const out: CvdResult['distances'] = []
+  for (const [i, a] of shown.entries()) {
+    for (const b of shown.slice(i + 1)) {
+      for (const vision of VISIONS) {
+        const deltaE = deltaE2000(toLab(seenAs(a.colour, vision)), toLab(seenAs(b.colour, vision)))
+        out.push({ group, a: a.label, b: b.label, vision, deltaE })
+      }
+    }
+  }
+  return out
+}
+
 /** Every measurement for one scheme; translucent colours are painted over --cb-bg first. */
 function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   const page = over(resolveColour('--cb-bg', vars), { r: 1, g: 1, b: 1, a: 1 })
@@ -94,15 +112,7 @@ function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
       pair(fg, bg)
       return { label, colour: solid(fg, solid(bg)) }
     })
-    for (const [i, a] of shown.entries()) {
-      for (const b of shown.slice(i + 1)) {
-        for (const v of VISIONS) {
-          const see = (c: Rgba): Rgba => (v === 'normal' ? c : simulate(c, v))
-          const deltaE = deltaE2000(toLab(see(a.colour)), toLab(see(b.colour)))
-          distances.push({ group: g.name, a: a.label, b: b.label, vision: v, deltaE })
-        }
-      }
-    }
+    distances.push(...groupDistances(g.name, shown))
   }
   for (const [fg, bg] of TEXT_PAIRS) {
     pair(fg, bg)
