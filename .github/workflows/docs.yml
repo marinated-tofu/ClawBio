@@ -41,3 +41,141 @@ jobs:
           name: a11y-report
           path: site/a11y-report.json
           if-no-files-found: ignore
+
+  # =========================================================================== #
+  # Static quality gates (site/). Begin block — browser audits live in the jobs
+  # above; keep these together. Each job uploads its report as an artifact.
+  # =========================================================================== #
+
+  # Gate 1: format, lint (oxlint, ESLint, Stylelint, markdownlint), design tokens,
+  # typecheck and unit/component tests with coverage floors: `npm run verify`.
+  static-verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: Formatting (Prettier)
+        run: npm run format:check
+      - name: Lint (generate, oxlint, ESLint, Stylelint, markdownlint)
+        run: npm run lint
+      - name: Design tokens (ESLint design config)
+        run: npm run lint:design
+      - name: Typecheck (vue-tsc)
+        run: npm run typecheck
+      - name: Tests with coverage floors (Vitest)
+        run: npm run test
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-coverage
+          path: site/test-results/coverage/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Gate 2: dependency vulnerability scan. Fails on high/critical advisories in
+  # production dependencies; the full-tree report is uploaded for review.
+  static-audit-deps:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: npm audit (production deps)
+        run: npm run audit:deps
+      - name: Upload audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit
+          path: |
+            site/test-results/npm-audit-prod.json
+            site/test-results/npm-audit-all.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Modern Web Guidance legacy-scan over the theme, config and published decks.
+  # Fails on findings not in site/checks/web-guidance-baseline.json.
+  static-web-guidance:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scan for legacy web platform patterns
+        run: node checks/web-guidance-check.mts test-results/web-guidance.json
+      - name: Upload scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-guidance-report
+          path: site/test-results/web-guidance.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Code health: fallow audit (unused code and dependencies, duplication, complexity,
+  # import cycles) on the files this change touches. Complexity is compared with
+  # site/.fallow-health-baseline.json, so only new or worse functions fail.
+  static-fallow:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Generate pages (fallow resolves imports of generated data)
+        run: npm run generate
+      - name: fallow audit
+        env:
+          BASE: ${{ github.base_ref || 'main' }}
+        run: |
+          mkdir -p test-results
+          npx fallow audit --base "origin/$BASE" \
+            --health-baseline .fallow-health-baseline.json
+          npx fallow audit --base "origin/$BASE" \
+            --health-baseline .fallow-health-baseline.json --format json > test-results/fallow-audit.json || true
+      - name: Upload fallow report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fallow-report
+          path: site/test-results/fallow-audit.json
+          if-no-files-found: ignore
+          retention-days: 14
+  # =========================================================================== #
+  # End static quality gates block.
+  # =========================================================================== #
