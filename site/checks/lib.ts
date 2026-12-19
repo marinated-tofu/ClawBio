@@ -77,8 +77,10 @@ export async function serve(port = Number(process.env.PORT ?? 0)): Promise<{ ori
     }
     const r = respond(pathname)
     const body = readFileSync(r.file)
-    // GitHub Pages gzips text responses; do the same so Lighthouse sees production-sized transfers.
+    // GitHub Pages gzips text responses; do the same so Lighthouse sees production-sized transfers
+    // (SERVE_GZIP=0 turns it off, to compare with an uncompressed static server).
     const gzip =
+      process.env.SERVE_GZIP !== '0' &&
       /gzip/.test(String(req.headers['accept-encoding'])) &&
       /text|json|xml|svg|javascript/.test(r.headers['content-type']!)
     res.writeHead(r.status, gzip ? { ...r.headers, 'content-encoding': 'gzip', vary: 'Accept-Encoding' } : r.headers)
