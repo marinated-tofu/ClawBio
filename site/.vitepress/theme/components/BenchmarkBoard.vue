@@ -15,8 +15,11 @@ import lb from '../../generated/leaderboard.json'
       </div>
     </dl>
     <div class="summary-bar">
-      <p class="summary-headline">{{ lb.headline }}</p>
-      <p class="summary-rest">{{ lb.summary }}</p>
+      <!-- One paragraph, two lines: a bold lead line styled as a <p> reads as an unmarked heading (axe p-as-heading). -->
+      <p class="summary-text">
+        <strong class="summary-headline">{{ lb.headline }}</strong>
+        <span class="summary-rest">{{ lb.summary }}</span>
+      </p>
     </div>
     <div class="table-wrap" role="region" aria-label="Benchmark leaderboard" tabindex="0">
       <table class="leaderboard">
@@ -98,14 +101,19 @@ import lb from '../../generated/leaderboard.json'
   background: var(--cb-bg-2);
 }
 
-.summary-headline {
+.summary-text {
   margin: 0;
+}
+
+.summary-headline {
+  display: block;
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.3;
 }
 
 .summary-rest {
+  display: block;
   margin: 0.5rem 0 0;
   font-size: 0.95rem;
   color: var(--cb-text-muted);

@@ -1,0 +1,146 @@
+// Shared helpers for the browser and output audits in this folder.
+// Every check serves the built site (.vitepress/dist) under DOCS_BASE, the same base the build used,
+// so links and assets resolve exactly as they will on clawbio.ai/docs/.
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
+import { dirname, extname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { BrowserContext, LaunchOptions } from 'playwright-core'
+
+export const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+export const DIST = join(SITE, '.vitepress/dist')
+export const RESULTS = join(SITE, '.cache/test-results')
+export const BASE = (process.env.DOCS_BASE ?? '/docs/').replace(/\/?$/, '/')
+
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.pdf': 'application/pdf',
+}
+
+/** Resolve a URL path under BASE to a file in dist, the way GitHub Pages does with clean URLs. */
+export function fileFor(pathname: string): string | null {
+  if (!pathname.startsWith(BASE)) return null
+  const rel = decodeURIComponent(pathname.slice(BASE.length))
+  const candidates = rel === '' || rel.endsWith('/') ? [rel + 'index.html'] : [rel, rel + '.html', rel + '/index.html']
+  for (const c of candidates) {
+    const f = join(DIST, c)
+    if (!f.startsWith(DIST)) return null
+    if (existsSync(f) && statSync(f).isFile()) return f
+  }
+  return null
+}
+
+/** Serve dist on 127.0.0.1 (a random port by default). */
+export async function serve(port = Number(process.env.PORT ?? 0)): Promise<{ origin: string; server: Server }> {
+  if (!existsSync(join(DIST, 'index.html'))) throw new Error(`No build in ${DIST}; run npm run build first`)
+  const server = createServer((req, res) => {
+    const { pathname } = new URL(req.url ?? '/', 'http://x')
+    if (pathname === BASE.slice(0, -1)) {
+      res.writeHead(301, { location: BASE }).end()
+      return
+    }
+    const file = fileFor(pathname)
+    const body = readFileSync(file ?? join(DIST, '404.html'))
+    res.writeHead(file ? 200 : 404, {
+      'content-type': TYPES[extname(file ?? '404.html')] ?? 'application/octet-stream',
+      'cache-control': file?.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+    })
+    res.end(body)
+  })
+  await new Promise<void>((r) => server.listen(port, '127.0.0.1', r))
+  const addr = server.address()
+  return { origin: `http://127.0.0.1:${typeof addr === 'object' && addr ? addr.port : port}`, server }
+}
+
+/** Every file under a directory, relative to it. */
+export function walk(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(dir, e.name)).map((f) => join(e.name, f)) : [e.name],
+  )
+}
+
+/** Every built HTML page as a URL path under BASE (clean URLs, no 404 page). */
+export function builtPages(): string[] {
+  return walk(DIST)
+    .filter((f) => f.endsWith('.html') && f !== '404.html')
+    .map((f) => BASE + f.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, ''))
+    .toSorted()
+}
+
+/** True when a built page is a file copied as-is from public/ (legacy HTML decks and slides), not a VitePress page. */
+export function fromPublic(path: string): boolean {
+  const rel = path.slice(BASE.length)
+  return [rel, rel + '.html', rel + 'index.html', rel + '/index.html'].some(
+    (f) => f && existsSync(join(SITE, 'public', f)) && statSync(join(SITE, 'public', f)).isFile(),
+  )
+}
+
+/** A URL path relative to BASE. */
+const relToBase = (p: string) => p.slice(BASE.length)
+
+/**
+ * VitePress pages written by hand (everything outside the generated output listed in
+ * .vitepress/generated/manifest.json and outside public/), and the generated skill pages.
+ */
+export function pageSets(): { handWritten: string[]; skills: string[] } {
+  const manifestFile = join(SITE, '.vitepress/generated/manifest.json')
+  const manifest: unknown = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : []
+  const generated = new Set(
+    (Array.isArray(manifest) ? manifest : ((manifest as { files?: string[] }).files ?? [])).map((f: string) =>
+      f.replace(/\.md$/, '').replace(/(^|\/)index$/, '$1'),
+    ),
+  )
+  const all = builtPages()
+  const skills = all.filter((p) => /^skills\/[^/]+$/.test(relToBase(p)))
+  const handWritten = all.filter((p) => !generated.has(relToBase(p)) && !skills.includes(p) && !fromPublic(p))
+  return { handWritten, skills }
+}
+
+/** An even sample of n items, always including the first and last. */
+export function sample<T>(items: T[], n: number): T[] {
+  if (items.length <= n) return items
+  return Array.from({ length: n }, (_, i) => items[Math.round((i * (items.length - 1)) / (n - 1))]!)
+}
+
+export function writeReport(name: string, data: unknown): string {
+  mkdirSync(RESULTS, { recursive: true })
+  const file = join(RESULTS, name)
+  writeFileSync(file, JSON.stringify(data, null, 2) + '\n')
+  return relative(process.cwd(), file)
+}
+
+/** Abort requests that leave the local server: audits measure this site, not YouTube or Luma embeds. */
+export async function localOnly(context: BrowserContext, origin: string): Promise<void> {
+  await context.route(
+    (u) => u.origin !== origin && !u.protocol.startsWith('data'),
+    (r) => r.abort(),
+  )
+}
+
+/** Playwright's Chromium, or CHROME_PATH / a preinstalled one when the bundled build is absent. */
+export function chromePath(): string | undefined {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH
+  return existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined
+}
+
+/** Launch options for Playwright: the browser from chromePath() when there is one. */
+export function launchOptions(): LaunchOptions {
+  const executablePath = chromePath()
+  return executablePath ? { executablePath } : {}
+}

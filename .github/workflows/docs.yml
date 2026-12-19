@@ -1,6 +1,9 @@
 name: Docs site
 
 on:
+  # Every push to main runs too: the Pages deploy (pages.yml) requires a green run for its commit.
+  push:
+    branches: [main]
   pull_request:
     paths:
       - "site/**"
@@ -16,7 +19,12 @@ permissions:
   contents: read
 
 jobs:
-  docs:
+  # =========================================================================== #
+  # Browser and output audits (site/checks/). Begin block. The site is built
+  # once; every audit downloads that dist. Reports land in
+  # site/.cache/test-results/ and are uploaded as artifacts.
+  # =========================================================================== #
+  build:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -31,16 +39,157 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
-      - run: npm run lint
       - run: npm run build
-      - run: npx playwright-core install --with-deps chromium
-      - run: npm run test:a11y
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs-dist
+          path: site/.vitepress/dist
+          include-hidden-files: true # .well-known/agent-skills
+          retention-days: 7
+
+  # axe-core (WCAG 2.2 A/AA) on every hand-written page + 12 skill pages at 390/1440 light/dark,
+  # every built page for console errors and failed requests, and the screenshot comparison.
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run generate # page lists for the a11y sample come from the generated manifest
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-dist
+          path: site/.vitepress/dist
+      - name: Accessibility (axe-core)
+        run: npm run test:a11y
+      - name: Console, page errors and 4xx/5xx sweep
+        if: success() || failure()
+        run: npm run test:sweep
+      - name: Visual regression (Playwright screenshots)
+        if: success() || failure()
+        env:
+          CI: "true"
+        run: npm run test:visual
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: a11y-report
-          path: site/a11y-report.json
-          if-no-files-found: ignore
+          name: browser-audits
+          include-hidden-files: true
+          path: site/.cache/test-results
+          retention-days: 14
+
+  # Chrome DevTools for agents (Lighthouse a11y/best practices, widths, console) and Lighthouse
+  # performance on a throttled phone. Gates: a11y 100, best practices 100, perf >= 90, LCP/CLS/TBT.
+  devtools:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-dist
+          path: site/.vitepress/dist
+      - name: Chrome DevTools audit
+        run: npm run test:devtools
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devtools-audit
+          include-hidden-files: true
+          path: site/.cache/test-results
+          retention-days: 14
+
+  # Node-only output checks: no install needed (they use node: builtins only).
+  output:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [test:http, test:size, guard]
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-dist
+          path: site/.vitepress/dist
+      - run: npm run ${{ matrix.check }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: output-${{ matrix.check == 'guard' && 'guard' || matrix.check == 'test:http' && 'http' || 'size' }}
+          include-hidden-files: true
+          path: site/.cache/test-results
+          retention-days: 14
+
+  # OWASP ZAP passive baseline against `vitepress preview` of the built site.
+  # Accepted findings, each with a reason, are in .zap/rules.tsv.
+  zap-baseline:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-dist
+          path: site/.vitepress/dist
+      - name: Start vitepress preview
+        working-directory: site
+        run: |
+          npx vitepress preview --port 4173 --host 0.0.0.0 > preview.log 2>&1 &
+          node --input-type=module -e 'for(let i=0;i<60;i++){try{if((await fetch("http://localhost:4173/docs/")).ok)process.exit(0)}catch{}await new Promise(r=>setTimeout(r,1000))}process.exit(1)'
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: http://localhost:4173/docs/
+          rules_file_name: .zap/rules.tsv
+          cmd_options: "-a -j -T 5"
+          artifact_name: zap-baseline-report
+          allow_issue_writing: false
+          fail_action: true
+          allow_scan_to_fail: false
+  # =========================================================================== #
+  # End browser and output audits block.
+  # =========================================================================== #
 
   # =========================================================================== #
   # Static quality gates (site/). Begin block — browser audits live in the jobs

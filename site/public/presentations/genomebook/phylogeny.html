@@ -266,8 +266,8 @@ function renderTree() {
       }
 
       html += '<div class="node ' + sexClass + hlClass + '" data-id="' + n.id + '" ' +
-        'onmouseenter="showTip(event,'' + n.id + '')" onmouseleave="hideTip()" ' +
-        'onclick="focusLineage('' + n.id + '')">' +
+        'onmouseenter="showTip(event,\'' + n.id + '\')" onmouseleave="hideTip()" ' +
+        'onclick="focusLineage(\'' + n.id + '\')">' +
         '<div class="node-name">' + esc(n.name) + '</div>' +
         '<div class="node-meta">' + n.sex[0] + ' &middot; ' +
         (colorMode === 'health' ? ('<span style="color:' + barColor + '">' + n.health + '</span>') : n.sex) +

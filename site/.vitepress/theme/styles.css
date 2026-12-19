@@ -196,6 +196,12 @@
   border: 1px solid var(--cb-border);
 }
 
+/* Indented code blocks render as a bare <pre> (no Shiki wrapper); wrap them so they never widen the page. */
+.vp-doc pre:not(.shiki) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .vp-doc div[class*='language-'] {
   border: 1px solid var(--cb-border);
   border-radius: 10px;

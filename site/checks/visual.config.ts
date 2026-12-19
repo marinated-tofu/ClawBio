@@ -1,0 +1,50 @@
+// Visual regression of four representative pages (home, skill catalog, one skill page, one guide page)
+// at phone (390) and desktop (1280) width, light and dark, against baselines committed under
+// checks/visual/__screenshots__/<project>-linux/. Baselines are Linux-only: fonts differ on macOS.
+//   npm run build && npm run test:visual          (compare)
+//   npm run test:visual:update                     (write new baselines after an intended change)
+import { existsSync } from 'node:fs'
+import { defineConfig } from '@playwright/test'
+
+const port = Number(process.env.VISUAL_PORT ?? 4174)
+const chrome =
+  process.env.CHROME_PATH ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
+const viewports = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 800 } }
+
+export default defineConfig({
+  testDir: 'visual',
+  testMatch: '*.spec.ts',
+  outputDir: '../.cache/test-results/visual',
+  snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}-{platform}/{arg}{ext}',
+  fullyParallel: true,
+  workers: Number(process.env.VISUAL_WORKERS ?? 2),
+  retries: 0,
+  reporter: [
+    ['list'],
+    ['json', { outputFile: '../.cache/test-results/visual.json' }],
+    ['html', { open: 'never', outputFolder: '../.cache/test-results/visual-report' }],
+  ],
+  expect: {
+    toHaveScreenshot: { animations: 'disabled', caret: 'hide', scale: 'css', maxDiffPixelRatio: 0.01, threshold: 0.2 },
+  },
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    browserName: 'chromium',
+    reducedMotion: 'reduce',
+    deviceScaleFactor: 1,
+    ...(chrome ? { launchOptions: { executablePath: chrome } } : {}),
+  },
+  projects: (['phone', 'desktop'] as const).flatMap((size) =>
+    (['light', 'dark'] as const).map((colorScheme) => ({
+      name: `${size}-${colorScheme}`,
+      use: { viewport: viewports[size], colorScheme, isMobile: size === 'phone', hasTouch: size === 'phone' },
+    })),
+  ),
+  webServer: {
+    command: `node checks/serve.ts`,
+    cwd: '..',
+    env: { PORT: String(port) },
+    url: `http://127.0.0.1:${port}${(process.env.DOCS_BASE ?? '/docs/').replace(/\/?$/, '/')}`,
+    reuseExistingServer: !process.env.CI,
+  },
+})

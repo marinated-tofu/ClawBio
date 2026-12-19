@@ -5,6 +5,7 @@ import { defineConfig, type DefaultTheme } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import llmstxt from 'vitepress-plugin-llms'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
+import { rowHeaders } from './md-row-headers.ts'
 import type { Facts } from './types.ts'
 
 // Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
@@ -210,6 +211,8 @@ export default defineConfig({
   // Strict build: every internal page link must resolve (links into public/ are checked by the sweep).
   ignoreDeadLinks: false,
   srcExclude: ['README.md'],
+  // sitemap.xml for crawlers; robots.txt and the agent-skills index are written by scripts/agent-files.mts.
+  sitemap: { hostname: `https://clawbio.ai${base}` },
   head: [
     ['link', { rel: 'icon', href: `${base}assets/favicon.ico` }],
     ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${base}assets/favicon-32.png` }],
@@ -222,6 +225,7 @@ export default defineConfig({
     config(md) {
       md.use(groupIconMdPlugin)
       md.use(tabsMarkdownPlugin)
+      md.use(rowHeaders)
       // `{{ facts.pythonMin }}` anywhere in a page, code blocks included, becomes the value from
       // generated/facts.json (pyproject.toml, catalog.json), so pages never hand-type them.
       md.core.ruler.push('clawbio_facts', (state) => {
@@ -267,6 +271,8 @@ export default defineConfig({
     ],
   },
   themeConfig: {
+    // a11y: the 404 link's accessible name must contain its visible text (WCAG 2.5.3); the default label is 'go to home'.
+    notFound: { linkLabel: 'Take me home' },
     siteTitle: '🦖 ClawBio',
     nav: [
       { text: 'Guide', link: '/guide/', activeMatch: '^/(guide|deployment)/' },

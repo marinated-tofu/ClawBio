@@ -28,7 +28,29 @@ jobs:
     permissions:
       contents: read
       pull-requests: read # merged-PR authors count as contributors
+      actions: read # docs CI gate below reads this commit's Docs site runs
     steps:
+      # Deploy only a commit whose "Docs site" workflow (.github/workflows/docs.yml: build,
+      # accessibility, sweep, visual, DevTools/Lighthouse, HTTP, size, guard, ZAP and the static
+      # gates) passed. Both workflows start on the same push, so wait for it (up to 60 minutes).
+      - name: Require a green Docs site run for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 120); do
+            runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow docs.yml --commit "$GITHUB_SHA" \
+              --limit 20 --json status,conclusion)
+            if [ "$(jq '[.[] | select(.conclusion == "success")] | length' <<<"$runs")" != "0" ]; then
+              echo "Docs site passed for $GITHUB_SHA"; exit 0
+            fi
+            if [ "$(jq 'length' <<<"$runs")" != "0" ] && [ "$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")" = "0" ]; then
+              echo "::error::Docs site failed for $GITHUB_SHA"; exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::No passing Docs site run for $GITHUB_SHA after 60 minutes"
+          exit 1
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

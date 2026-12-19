@@ -1,0 +1,67 @@
+{
+  "$comment": "Bundle budgets for .vitepress/dist, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under dist/assets matches the pattern (first match wins); 'initial' is the sum of the CSS, scripts and modulepreloads the home page loads up front. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout.",
+  "files": [
+    {
+      "name": "app entry",
+      "pattern": "^app\\.[^/]+\\.js$",
+      "gzip": 2000,
+      "brotli": 1800
+    },
+    {
+      "name": "framework (Vue runtime)",
+      "pattern": "^chunks/framework\\.[^/]+\\.js$",
+      "gzip": 48000,
+      "brotli": 44000
+    },
+    {
+      "name": "theme",
+      "pattern": "^chunks/theme\\.[^/]+\\.js$",
+      "gzip": 22000,
+      "brotli": 19500
+    },
+    {
+      "name": "local search index",
+      "pattern": "^chunks/@localSearchIndex[^/]+\\.js$",
+      "gzip": 960000,
+      "brotli": 650000
+    },
+    {
+      "name": "search box",
+      "pattern": "^chunks/VPLocalSearchBox\\.[^/]+\\.js$",
+      "gzip": 23000,
+      "brotli": 20500
+    },
+    {
+      "name": "stylesheet",
+      "pattern": "^style\\.[^/]+\\.css$",
+      "gzip": 23000,
+      "brotli": 20000
+    },
+    {
+      "name": "page chunk",
+      "pattern": "\\.md\\.[^/]+\\.js$",
+      "gzip": 34000,
+      "brotli": 29000
+    },
+    {
+      "name": "skill catalog (catalog page only)",
+      "pattern": "^chunks/SkillCatalog\\.[^/]+\\.js$",
+      "gzip": 22000,
+      "brotli": 19000
+    },
+    {
+      "name": "any other script",
+      "pattern": "\\.js$",
+      "gzip": 16000,
+      "brotli": 14000
+    }
+  ],
+  "initial": {
+    "page": "index.html",
+    "gzip": 112000,
+    "brotli": 99000
+  },
+  "images": {
+    "maxBytes": 204800
+  }
+}

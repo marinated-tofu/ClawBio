@@ -25,6 +25,7 @@
     ".vitepress/**/*.vue",
     "tests/**/*.ts",
     "checks/**/*.mts",
+    "checks/**/*.ts",
     "*.ts",
     "*.mts"
   ],

@@ -4,7 +4,8 @@ layout: page
 outline: false
 ---
 
-<div class="vp-doc skills-page">
+<!-- layout: page has no <main> of its own; this is the landmark (Lighthouse landmark-one-main). -->
+<main class="vp-doc skills-page">
 
 <p class="eyebrow">The ClawBio library</p>
 
@@ -14,4 +15,4 @@ outline: false
 
 <SkillCatalog />
 
-</div>
+</main>

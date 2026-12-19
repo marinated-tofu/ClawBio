@@ -1,0 +1,11 @@
+10020	IGNORE	(Missing Anti-clickjacking Header) GitHub Pages serves the docs and cannot set response headers; the site has no forms or signed-in actions to clickjack
+10021	IGNORE	(X-Content-Type-Options Header Missing) header not settable on GitHub Pages; every file is served with an explicit content type from its extension
+10038	IGNORE	(Content Security Policy Header Not Set) header not settable on GitHub Pages; static documentation with no user input, cookies or third-party scripts
+10063	IGNORE	(Permissions Policy Header Not Set) header not settable on GitHub Pages; the site uses no powerful browser features
+10049	IGNORE	(Storable and Cacheable Content) public documentation is meant to be cached
+10015	IGNORE	(Re-examine Cache-control Directives) public documentation; no private responses
+10027	IGNORE	(Information Disclosure - Suspicious Comments) matches words such as TODO, user and admin inside the Vue and search bundles and the docs text, not secrets (secrets are checked by npm run guard)
+10096	IGNORE	(Timestamp Disclosure - Unix) matches numbers in bundle hash maps and benchmark data
+10109	IGNORE	(Modern Web Application) informational
+90004	IGNORE	(Cross-Origin-Embedder-Policy / Spectre isolation headers) header not settable on GitHub Pages; cross-origin isolation is not used
+90005	IGNORE	(Sec-Fetch-Dest Header is Missing) request header set by browsers, not the server
