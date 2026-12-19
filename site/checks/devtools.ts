@@ -13,7 +13,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { BASE, chromePath, serve, writeReport } from './lib.ts'
+import { BASE, HOME_BASE, chromePath, serve, writeReport } from './lib.ts'
 
 // oxlint-disable-next-line typescript/strict-void-return -- promisify ignores the ChildProcess that execFile returns
 const run = promisify(execFile)
@@ -42,6 +42,19 @@ const DEFAULT_PAGES = [
   'community/',
   'contributing/',
 ]
+/** Every root page of clawbio.ai, under the base without docs/. */
+const ROOT_PAGES = [
+  '',
+  'skills.html',
+  'benchmarks.html',
+  'marketplace.html',
+  'workshop-30x-wgs.html',
+  'workshop-variant-interpretation.html',
+  'workshop-slides.html',
+  'workshop-gwas-slides.html',
+  'definitions/',
+  'releases/v0.7.0/',
+]
 interface Waiver {
   page: string
   check: string
@@ -56,7 +69,10 @@ if (waivers.some((w) => w.check.startsWith('accessibility'))) {
 
 const { origin, server } = await serve(Number(process.env['PORT'] ?? 4175))
 const only = process.env['DEVTOOLS_PAGES']?.split(',').filter((p) => p !== 'all')
-let paths = (only !== undefined && only.length > 0 ? only : DEFAULT_PAGES).map((p) => BASE + p)
+let paths =
+  only !== undefined && only.length > 0
+    ? only.map((p) => BASE + p)
+    : [...ROOT_PAGES.map((p) => HOME_BASE + p), ...DEFAULT_PAGES.map((p) => BASE + p)]
 if (process.env['DEVTOOLS_PAGES'] === 'all') {
   const response = await fetch(`${origin}${BASE}sitemap.xml`)
   const sitemap = await response.text()

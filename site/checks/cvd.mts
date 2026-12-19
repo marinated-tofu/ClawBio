@@ -4,7 +4,7 @@
 //     CIEDE2000 ΔE 10 with normal vision or simulated protanopia, deuteranopia or tritanopia
 //     (Machado et al. 2009, full severity);
 //   - a text colour drops below 4.5:1 (WCAG 2.2 AA) on the background it is drawn on;
-//   - a badge in the built site (.vitepress/dist, when present) carries no text, so its colour
+//   - a badge in the built site (.vitepress/dist and the root pages, when built) carries no text, so its colour
 //     would be its only meaning.
 // Known failures waiting for a palette change are listed in checks/cvd-waivers.json, each with a reason;
 // a waiver that no longer matches a failure fails the check too, so the list only shrinks.
@@ -25,7 +25,7 @@ import {
   toLab,
 } from './colour.ts'
 import type { Deficiency, Rgba } from './colour.ts'
-import { DIST, walk, writeReport } from './lib.ts'
+import { DIST, HOME_DIST, walk, writeReport } from './lib.ts'
 
 const MIN_DELTA_E = 10
 const MIN_CONTRAST = 4.5
@@ -152,8 +152,12 @@ if (process.argv[1] === import.meta.filename) {
   }
   const badges: { file: string; badge: string }[] = []
   if (existsSync(DIST)) {
-    for (const f of walk(DIST).filter((x) => x.endsWith('.html'))) {
-      for (const badge of textlessBadges(readFileSync(join(DIST, f), 'utf8'))) {
+    const pages = [
+      ...walk(DIST).map((f) => [f, join(DIST, f)] as const),
+      ...(existsSync(HOME_DIST) ? walk(HOME_DIST).map((f) => [`root/${f}`, join(HOME_DIST, f)] as const) : []),
+    ].filter(([f]) => f.endsWith('.html'))
+    for (const [f, path] of pages) {
+      for (const badge of textlessBadges(readFileSync(path, 'utf8'))) {
         badges.push({ file: f, badge })
         problems.push(`${f}: badge with no text, colour is its only meaning: ${badge}`)
       }

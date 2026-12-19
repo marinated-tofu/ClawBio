@@ -1,11 +1,12 @@
-// Bundle budgets over .vitepress/dist: every JS and CSS file compressed with gzip -9 and brotli q11,
-// checked against the per-entry limits in checks/budgets.json, plus the total the home page loads.
+// Bundle budgets over .vitepress/dist (the docs) and home/.vitepress/dist (the root pages): every JS
+// and CSS file compressed with gzip -9 and brotli q11, checked against the per-entry limits in
+// checks/budgets.json, plus the total each site's front page loads.
 // Also flags (in the report, without failing) images over images.maxBytes and <img> tags in built pages without width and height.
 //   npm run build && npm run test:size
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
-import { BASE, DIST, walk, writeReport } from './lib.ts'
+import { BASE, DIST, HOME_BASE, HOME_DIST, walk, writeReport } from './lib.ts'
 
 interface Rule {
   name: string
@@ -13,12 +14,14 @@ interface Rule {
   gzip: number
   brotli: number
 }
-const budgets = JSON.parse(readFileSync(new URL('budgets.json', import.meta.url), 'utf8')) as {
+interface Budget {
   files: Rule[]
   initial: { page: string; gzip: number; brotli: number }
+}
+const budgets = JSON.parse(readFileSync(new URL('budgets.json', import.meta.url), 'utf8')) as Budget & {
+  home: Budget
   images: { maxBytes: number }
 }
-const ASSETS = join(DIST, 'assets')
 const measure = (file: string): { raw: number; gzip: number; brotli: number } => {
   const buf = readFileSync(file)
   return {
@@ -28,51 +31,71 @@ const measure = (file: string): { raw: number; gzip: number; brotli: number } =>
   }
 }
 const problems: string[] = []
-const entries: Record<
+type Entries = Record<
   string,
   { files: number; raw: number; gzip: number; brotli: number; largest: string; largestGzip: number }
-> = {}
-for (const f of walk(ASSETS).filter((name) => /\.(js|css)$/u.test(name))) {
-  const rule = budgets.files.find((r) => new RegExp(r.pattern, 'u').test(f))
-  if (!rule) {
-    continue
+>
+
+/** Each asset of one build against its rules; the sizes per rule. */
+function assets(dist: string, rules: readonly Rule[], label: string): Entries {
+  const entries: Entries = {}
+  const dir = join(dist, 'assets')
+  for (const f of walk(dir).filter((name) => /\.(js|css)$/u.test(name))) {
+    const rule = rules.find((r) => new RegExp(r.pattern, 'u').test(f))
+    if (!rule) {
+      continue
+    }
+    const s = measure(join(dir, f))
+    const e = entries[rule.name] ?? { files: 0, raw: 0, gzip: 0, brotli: 0, largest: '', largestGzip: 0 }
+    entries[rule.name] = e
+    e.files += 1
+    e.raw += s.raw
+    e.gzip += s.gzip
+    e.brotli += s.brotli
+    if (s.gzip > e.largestGzip) {
+      Object.assign(e, { largest: f, largestGzip: s.gzip })
+    }
+    if (s.gzip > rule.gzip) {
+      problems.push(`${label} ${f} (${rule.name}): gzip ${s.gzip} > ${rule.gzip}`)
+    }
+    if (s.brotli > rule.brotli) {
+      problems.push(`${label} ${f} (${rule.name}): brotli ${s.brotli} > ${rule.brotli}`)
+    }
   }
-  const s = measure(join(ASSETS, f))
-  const e = entries[rule.name] ?? { files: 0, raw: 0, gzip: 0, brotli: 0, largest: '', largestGzip: 0 }
-  entries[rule.name] = e
-  e.files += 1
-  e.raw += s.raw
-  e.gzip += s.gzip
-  e.brotli += s.brotli
-  if (s.gzip > e.largestGzip) {
-    Object.assign(e, { largest: f, largestGzip: s.gzip })
-  }
-  if (s.gzip > rule.gzip) {
-    problems.push(`${f} (${rule.name}): gzip ${s.gzip} > ${rule.gzip}`)
-  }
-  if (s.brotli > rule.brotli) {
-    problems.push(`${f} (${rule.name}): brotli ${s.brotli} > ${rule.brotli}`)
-  }
+  return entries
 }
 
-// What the home page loads up front: its stylesheets, module scripts and modulepreloads.
-const home = readFileSync(join(DIST, budgets.initial.page), 'utf8')
-const initialFiles = [...home.matchAll(/<(?:link|script)\b[^>]*?(?:href|src)="([^"]+\.(?:js|css))"/gu)]
-  .flatMap((m) => m.slice(1, 2))
-  .filter((u) => u.startsWith(BASE))
-  .map((u) => u.slice(BASE.length))
-const initial = { files: [...new Set(initialFiles)], gzip: 0, brotli: 0 }
-for (const f of initial.files) {
-  const s = measure(join(DIST, f))
-  initial.gzip += s.gzip
-  initial.brotli += s.brotli
+/** What a front page loads up front: its stylesheets, module scripts and modulepreloads. */
+function initialLoad(
+  dist: string,
+  base: string,
+  limit: Budget['initial'],
+  label: string,
+): { files: string[]; gzip: number; brotli: number } {
+  const page = readFileSync(join(dist, limit.page), 'utf8')
+  const urls = [...page.matchAll(/<(?:link|script)\b[^>]*?(?:href|src)="([^"]+\.(?:js|css))"/gu)]
+    .flatMap((m) => m.slice(1, 2))
+    .filter((u) => u.startsWith(base))
+    .map((u) => u.slice(base.length))
+  const initial = { files: [...new Set(urls)], gzip: 0, brotli: 0 }
+  for (const f of initial.files) {
+    const s = measure(join(dist, f))
+    initial.gzip += s.gzip
+    initial.brotli += s.brotli
+  }
+  if (initial.gzip > limit.gzip) {
+    problems.push(`${label} initial load: gzip ${initial.gzip} > ${limit.gzip}`)
+  }
+  if (initial.brotli > limit.brotli) {
+    problems.push(`${label} initial load: brotli ${initial.brotli} > ${limit.brotli}`)
+  }
+  return initial
 }
-if (initial.gzip > budgets.initial.gzip) {
-  problems.push(`home page initial load: gzip ${initial.gzip} > ${budgets.initial.gzip}`)
-}
-if (initial.brotli > budgets.initial.brotli) {
-  problems.push(`home page initial load: brotli ${initial.brotli} > ${budgets.initial.brotli}`)
-}
+
+const entries = assets(DIST, budgets.files, 'docs')
+const initial = initialLoad(DIST, BASE, budgets.initial, 'docs home page')
+const homeEntries = assets(HOME_DIST, budgets.home.files, 'root pages')
+const homeInitial = initialLoad(HOME_DIST, HOME_BASE, budgets.home.initial, 'landing page')
 
 // Images: heavy files, and <img> without intrinsic size (layout shift).
 const images = walk(DIST).filter((f) => /\.(png|jpe?g|gif|webp|avif|svg)$/iu.test(f))
@@ -93,19 +116,28 @@ const file = writeReport('size.json', {
   budgets,
   entries,
   initial,
+  home: { entries: homeEntries, initial: homeInitial },
   images: images.length,
   heavyImages,
   unsizedImages: unsized,
   problems,
 })
-for (const [name, e] of Object.entries(entries)) {
+for (const [name, e] of [
+  ...Object.entries(entries),
+  ...Object.entries(homeEntries).map(([n, entry]) => [`root: ${n}`, entry] as const),
+]) {
   console.log(
     `${name.padEnd(24)} ${String(e.files).padStart(4)} files  gzip ${(e.gzip / 1024).toFixed(1)} KB  brotli ${(e.brotli / 1024).toFixed(1)} KB  largest ${e.largest} (${(e.largestGzip / 1024).toFixed(1)} KB gz)`,
   )
 }
-console.log(
-  `home initial load: ${initial.files.length} files, gzip ${(initial.gzip / 1024).toFixed(1)} KB, brotli ${(initial.brotli / 1024).toFixed(1)} KB`,
-)
+for (const [name, load] of [
+  ['docs home', initial],
+  ['landing', homeInitial],
+] as const) {
+  console.log(
+    `${name} initial load: ${load.files.length} files, gzip ${(load.gzip / 1024).toFixed(1)} KB, brotli ${(load.brotli / 1024).toFixed(1)} KB`,
+  )
+}
 console.log(
   `flagged: ${heavyImages.length} images over ${budgets.images.maxBytes / 1024} KB, ${unsized.length} <img> without width/height (see report)`,
 )

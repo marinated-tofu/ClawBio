@@ -1,17 +1,21 @@
-// axe-core (WCAG 2.0/2.1/2.2 A and AA) on every hand-written VitePress page and an even sample of the generated
-// skill pages, at 390 and 1440px wide in light and dark. Fails on any violation or sideways scroll.
+// axe-core (WCAG 2.0/2.1/2.2 A and AA) on every hand-written VitePress page, every root page of clawbio.ai
+// (landing, skills, benchmarks, marketplace, workshops, ...) and an even sample of the generated skill
+// pages, at 390 and 1440px wide in light and dark. Fails on any violation or sideways scroll.
 //   npm run build && npm run test:a11y          (A11Y_SKILLS=n changes the sample size, default 12)
 import { AxeBuilder } from '@axe-core/playwright'
 import { chromium } from 'playwright-core'
 import type { Page } from 'playwright-core'
-import { BASE, launchOptions, localOnly, pageSets, sample, serve, writeReport } from './lib.ts'
+import { BASE, HOME_BASE, homePages, launchOptions, localOnly, pageSets, sample, serve, writeReport } from './lib.ts'
 
 // 'experimental' adds rules axe has not yet made default, such as label-content-name-mismatch (WCAG 2.5.3).
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'experimental']
 const { handWritten, skills } = pageSets()
 const NOT_FOUND = `${BASE}this-page-does-not-exist`
+const ROOT_NOT_FOUND = `${HOME_BASE}this-page-does-not-exist.html`
+const notFound = new Set([NOT_FOUND, ROOT_NOT_FOUND])
 const skillSample = sample(skills, Number(process.env['A11Y_SKILLS'] ?? 12))
-const pages = [...handWritten, ...skillSample, NOT_FOUND]
+const home = homePages()
+const pages = [...handWritten, ...home, ...skillSample, NOT_FOUND, ROOT_NOT_FOUND]
 const { origin, server } = await serve()
 const browser = await chromium.launch(launchOptions())
 
@@ -34,7 +38,7 @@ const describe = (r: Result): string =>
 async function scan(page: Page, r: Result): Promise<void> {
   const res = await page.goto(origin + r.page, { waitUntil: 'load' })
   const status = res?.status() ?? 0
-  if (status !== (r.page === NOT_FOUND ? 404 : 200)) {
+  if (status !== (notFound.has(r.page) ? 404 : 200)) {
     throw new Error(`HTTP ${status}`)
   }
   await page.evaluate(async () => {
@@ -87,13 +91,14 @@ const file = writeReport('a11y.json', {
   tags: TAGS,
   pages: pages.length,
   handWritten: handWritten.length,
+  rootPages: home.length,
   skillSample: skillSample.length,
-  notFoundPage: 1,
+  notFoundPages: notFound.size,
   runs: results.length,
   failing: failing.length,
   results: failing,
 })
 console.log(
-  `a11y: ${pages.length} pages (${handWritten.length} hand-written, ${skillSample.length} skills, 404) x 4 = ${results.length} scans, ${failing.length} failing. Report: ${file}`,
+  `a11y: ${pages.length} pages (${handWritten.length} hand-written, ${home.length} root, ${skillSample.length} skills, 2 404s) x 4 = ${results.length} scans, ${failing.length} failing. Report: ${file}`,
 )
 process.exit(failing.length > 0 ? 1 : 0)

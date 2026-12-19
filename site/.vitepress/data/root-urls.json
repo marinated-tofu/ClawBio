@@ -1,0 +1,24 @@
+[
+  ["/", "/", "home/index.md"],
+  ["/index.html", "/", "home/index.md"],
+  ["/skills.html", "/skills.html", "home/skills.md"],
+  ["/benchmarks.html", "/benchmarks.html", "home/benchmarks.md"],
+  ["/marketplace.html", "/marketplace.html", "home/marketplace.md"],
+  ["/workshop-30x-wgs.html", "/workshop-30x-wgs.html", "home/workshop-30x-wgs.md"],
+  [
+    "/workshop-variant-interpretation.html",
+    "/workshop-variant-interpretation.html",
+    "home/workshop-variant-interpretation.md"
+  ],
+  ["/workshop-slides.html", "/workshop-slides.html", "home/workshop-slides.md"],
+  ["/workshop-gwas-slides.html", "/workshop-gwas-slides.html", "home/workshop-gwas-slides.md"],
+  ["/definitions/", "/definitions/", "home/definitions/index.md"],
+  ["/definitions/index.html", "/definitions/", "home/definitions/index.md"],
+  ["/releases/v0.7.0/", "/releases/v0.7.0/", "home/releases/v0.7.0/index.md"],
+  ["/releases/v0.7.0/index.html", "/releases/v0.7.0/", "home/releases/v0.7.0/index.md"],
+  [
+    "/join/slack/",
+    "https://join.slack.com/t/clawbioworkspace/shared_invite/zt-46i2vb0gl-k6XHMJdUWE48odbfmONGFg",
+    "redirect"
+  ]
+]

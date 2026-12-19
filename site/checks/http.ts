@@ -1,9 +1,13 @@
-// HTTP smoke test of the built site: key routes, the 404 page, crawler and agent files, every URL in
-// sitemap.xml, and the agent-skills index (each SKILL.md must match its sha256 digest).
+// HTTP smoke test of the built site: key routes, the 404 pages, every old root URL of clawbio.ai
+// (.vitepress/data/root-urls.json: each root page, and the redirect stubs such as /join/slack/),
+// crawler and agent files, every URL in sitemap.xml, and the agent-skills index (each SKILL.md
+// must match its sha256 digest).
 //   npm run build && npm run test:http          (TEST_BASE_URL=http://localhost:4173 to test another server)
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { BASE, serve, writeReport } from './lib.ts'
+import { readFileSync } from 'node:fs'
+import type { LegacyUrl } from '../.vitepress/types.ts'
+import { BASE, HOME_BASE, serve, writeReport } from './lib.ts'
 
 const local = process.env['TEST_BASE_URL'] === undefined ? await serve() : null
 const origin = (process.env['TEST_BASE_URL'] ?? local?.origin ?? '').replace(/\/$/u, '')
@@ -58,6 +62,22 @@ for (const p of [
   await get(BASE + p, 200, html)
 }
 await get(`${BASE}this-page-does-not-exist`, 404, html)
+await get(`${HOME_BASE}this-page-does-not-exist.html`, 404, html)
+
+// The root pages keep every URL they had: a page where there was a page, a redirect stub where
+// there was one (its target in a meta refresh).
+const rootUrls = JSON.parse(
+  readFileSync(new URL('../.vitepress/data/root-urls.json', import.meta.url), 'utf8'),
+) as LegacyUrl[]
+const escapeRegExp = (s: string): string => s.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
+for (const [from, to, source] of rootUrls) {
+  const path = HOME_BASE + from.slice(1)
+  // A redirect stub must point at its target in a meta refresh.
+  const body =
+    source === 'redirect' ? new RegExp(`http-equiv="refresh" content="0; url=${escapeRegExp(to)}"`, 'u') : undefined
+  await get(path, 200, html, body)
+}
+await get(`${HOME_BASE}sitemap.xml`, 200, /xml/u, /<urlset/u)
 await get(
   `${BASE}robots.txt`,
   200,

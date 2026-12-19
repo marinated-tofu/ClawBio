@@ -1,11 +1,11 @@
 // Fails when the built site carries a secret, an internal host or IP, a path from someone's machine,
 // or what looks like real patient data (ClawBio docs use the demo genome and synthetic fixtures only).
-// Scans every text file in .vitepress/dist. Documented exceptions (a tutorial that tells readers to open
+// Scans every text file in .vitepress/dist and in home/.vitepress/dist (the root pages, reported as root/...). Documented exceptions (a tutorial that tells readers to open
 // http://localhost:8501 on their own machine) live in checks/guard-allow.json with a reason each.
 //   npm run build && npm run guard
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { DIST, walk, writeReport } from './lib.ts'
+import { DIST, HOME_DIST, walk, writeReport } from './lib.ts'
 
 const RULES: [string, RegExp][] = [
   ['private key', /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/u],
@@ -53,9 +53,14 @@ interface Allow {
 const { allow } = JSON.parse(readFileSync(new URL('guard-allow.json', import.meta.url), 'utf8')) as { allow: Allow[] }
 const used = new Set<Allow>()
 const hits: { file: string; line: number; rule: string; match: string }[] = []
-const files = walk(DIST).filter((f) => /\.(html|js|mjs|css|json|txt|md|xml|svg|map)$/u.test(f))
-for (const f of files) {
-  for (const [i, line] of readFileSync(join(DIST, f), 'utf8').split('\n').entries()) {
+const TEXT = /\.(html|js|mjs|css|json|txt|md|xml|svg|map)$/u
+/** Every text file of both builds: [path as reported and allow-listed, file on disk]. */
+const files = [
+  ...walk(DIST).map((f) => [f, join(DIST, f)] as const),
+  ...walk(HOME_DIST).map((f) => [`root/${f}`, join(HOME_DIST, f)] as const),
+].filter(([f]) => TEXT.test(f))
+for (const [f, path] of files) {
+  for (const [i, line] of readFileSync(path, 'utf8').split('\n').entries()) {
     for (const [rule, re] of RULES) {
       for (const m of line.matchAll(new RegExp(re.source, `${re.flags}g`))) {
         const a = allow.find((x) => x.rule === rule && new RegExp(x.file, 'u').test(f) && m[0].startsWith(x.match))

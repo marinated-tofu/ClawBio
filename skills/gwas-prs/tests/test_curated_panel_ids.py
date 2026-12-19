@@ -189,7 +189,10 @@ class TestGeneratedMetadata:
             PROJECT_ROOT / "skills" / "ancestry-risk-profiler"
             / "ancestry_risk_profiler.py"
         ).read_text()
-        workshop = (PROJECT_ROOT / "workshop-gwas-slides.html").read_text()
+        # clawbio.ai/workshop-gwas-slides.html
+        workshop = (
+            PROJECT_ROOT / "site" / ".vitepress" / "theme" / "home" / "pages" / "DeckGwas.vue"
+        ).read_text()
         profile = (
             PROJECT_ROOT / "skills" / "profile-report" / "demo_full_profile.json"
         ).read_text()

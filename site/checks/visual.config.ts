@@ -1,6 +1,6 @@
-// Visual regression of four representative pages (home, skill catalog, one skill page, one guide page)
-// at phone (390) and desktop (1280) width, light and dark, against baselines committed under
-// checks/visual/__screenshots__/<project>-linux/. Baselines are Linux-only: fonts differ on macOS.
+// Visual regression of four representative docs pages (home, skill catalog, one skill page, one guide
+// page) at phone (390) and desktop (1280) width, light and dark, and of every root page of clawbio.ai
+// (dark only), against baselines committed under checks/visual/__screenshots__/<project>-linux/. Baselines are Linux-only: fonts differ on macOS.
 //   npm run build && npm run test:visual          (compare)
 //   npm run test:visual:update                     (write new baselines after an intended change)
 import { existsSync } from 'node:fs'

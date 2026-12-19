@@ -4,9 +4,9 @@ name: Deploy site
 # legacy "Deploy from a branch" (main, /) serves today. Needs the repo's Pages
 # source set to "GitHub Actions" (Settings -> Pages); until then the deploy job fails.
 # One command builds everything: `npm run build` in site/ (site/scripts/build.mts) writes
-# site/.output with the root pages, the docs at docs/ (base /docs/) and index.html's live
-# numbers (data-stat spans), so they no longer need daily PRs. The daily schedule keeps stars
-# and forks current. The repo's own docs/*.md sources are not served: the docs site renders them.
+# site/.output with the root pages (the VitePress site in site/home/, their live numbers read
+# from skills/catalog.json, bench_runs/leaderboard.json and the GitHub API at build time) and the
+# docs at docs/ (base /docs/). The daily schedule keeps stars, forks and contributors current. The repo's own docs/*.md sources are not served: the docs site renders them.
 
 on:
   push:
@@ -55,18 +55,15 @@ jobs:
         with:
           persist-credentials: false
 
-      # Python (uv + PyYAML) for the live-numbers step of the build (scripts/build_site.py).
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: site/package-lock.json
 
-      # The one build (site/scripts/build.mts): docs pages, VitePress at /docs/, agent files,
-      # the docs.clawbio.ai redirect bundle, the root pages staged with the docs at docs/, and
-      # index.html's live numbers. Output: site/.output.
+      # The one build (site/scripts/build.mts): docs pages, VitePress at /docs/, the root pages
+      # (with live GitHub numbers; GH_TOKEN reads them), agent files, the docs.clawbio.ai redirect
+      # bundle, all staged with the repository files. Output: site/.output.
       - name: Build the site
         working-directory: site
         env:

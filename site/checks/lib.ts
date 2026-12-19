@@ -1,6 +1,7 @@
 // Shared helpers for the browser and output audits in this folder.
-// Every check serves the built site (.vitepress/dist) under DOCS_BASE, the same base the build used,
-// so links and assets resolve exactly as they will on clawbio.ai/docs/.
+// Every check serves the built site as clawbio.ai lays it out: the docs (.vitepress/dist) under
+// DOCS_BASE, the same base the build used, and the root pages (home/.vitepress/dist) under the
+// base without docs/, beside the repository files the deploy stages with them (img/, skills/...).
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
@@ -12,6 +13,12 @@ const SITE = resolve(import.meta.dirname, '..')
 export const DIST = join(SITE, '.vitepress/dist')
 const RESULTS = join(SITE, '.cache/test-results')
 export const BASE = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
+/** The root pages: landing, skills, benchmarks, marketplace, workshops, definitions, release notes. */
+export const HOME_DIST = join(SITE, 'home/.vitepress/dist')
+export const HOME_BASE = BASE.replace(/docs\/$/u, '')
+const REPO = join(SITE, '..')
+/** Repository folders the deploy does not stage at the root (site/scripts/build.mts). */
+const NOT_STAGED = new Set(['.git', '.github', 'docs', 'site'])
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -38,22 +45,31 @@ const TYPES: Record<string, string> = {
 const candidatesFor = (rel: string): string[] =>
   rel === '' || rel.endsWith('/') ? [`${rel}index.html`] : [rel, `${rel}.html`, `${rel}/index.html`]
 
-const isFile = (f: string): boolean => f.startsWith(DIST) && existsSync(f) && statSync(f).isFile()
+const isFile = (f: string, dir = DIST): boolean => f.startsWith(dir) && existsSync(f) && statSync(f).isFile()
 
-/** Resolve a URL path under BASE to a file in dist, the way GitHub Pages does with clean URLs. */
-function fileFor(pathname: string): string | null {
-  if (!pathname.startsWith(BASE)) {
-    return null
-  }
-  const rel = decodeURIComponent(pathname.slice(BASE.length))
-  return (
-    candidatesFor(rel)
-      .map((c) => join(DIST, c))
-      .find((f) => isFile(f)) ?? null
-  )
+/** The first candidate for rel that is a file under dir. */
+const findIn = (dir: string, rel: string): string | null =>
+  candidatesFor(rel)
+    .map((c) => join(dir, c))
+    .find((f) => isFile(f, dir)) ?? null
+
+/** A root path from the root pages' build, else from the repository files staged beside them. */
+function homeFile(rel: string): string | null {
+  const staged = !NOT_STAGED.has(rel.replace(/\/.*/su, ''))
+  return findIn(HOME_DIST, rel) ?? (staged && rel !== '' ? findIn(REPO, rel) : null)
 }
 
-const NOT_FOUND = join(DIST, '404.html')
+/** Resolve a URL path to a file, the way GitHub Pages does with clean URLs. */
+function fileFor(pathname: string): string | null {
+  if (pathname.startsWith(BASE)) {
+    return findIn(DIST, decodeURIComponent(pathname.slice(BASE.length)))
+  }
+  return pathname.startsWith(HOME_BASE) ? homeFile(decodeURIComponent(pathname.slice(HOME_BASE.length))) : null
+}
+
+/** GitHub Pages answers every missing path with the root 404 page; the docs' own is checked under BASE. */
+const notFoundFor = (pathname: string): string =>
+  pathname.startsWith(BASE) ? join(DIST, '404.html') : join(HOME_DIST, '404.html')
 const typeOf = (file: string): string => TYPES[extname(file)] ?? 'application/octet-stream'
 const cacheFor = (file: string): string =>
   file.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache'
@@ -84,7 +100,7 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
     return
   }
   const file = fileFor(pathname)
-  send(req, res, file ? 200 : 404, file ?? NOT_FOUND)
+  send(req, res, file ? 200 : 404, file ?? notFoundFor(pathname))
 }
 
 const portOf = (server: Server): number => {
@@ -92,14 +108,16 @@ const portOf = (server: Server): number => {
   return typeof addr === 'object' && addr ? addr.port : 0
 }
 
-/** Serve dist on 127.0.0.1 (a random port by default). */
+/** Serve both builds on 127.0.0.1 (SERVE_HOST to change it; a random port by default). */
 export async function serve(port = Number(process.env['PORT'] ?? 0)): Promise<{ origin: string; server: Server }> {
-  if (!existsSync(join(DIST, 'index.html'))) {
-    throw new Error(`No build in ${DIST}; run npm run build first`)
+  for (const dist of [DIST, HOME_DIST]) {
+    if (!existsSync(join(dist, 'index.html'))) {
+      throw new Error(`No build in ${dist}; run npm run build first`)
+    }
   }
   const server = createServer(handle)
   await new Promise<void>((_resolve) => {
-    server.listen(port, '127.0.0.1', _resolve)
+    server.listen(port, process.env['SERVE_HOST'] ?? '127.0.0.1', _resolve)
   })
   return { origin: `http://127.0.0.1:${portOf(server)}`, server }
 }
@@ -116,6 +134,18 @@ export function builtPages(): string[] {
   return walk(DIST)
     .filter((f) => f.endsWith('.html') && f !== '404.html')
     .map((f) => BASE + f.replace(/(^|\/)index\.html$/u, '$1').replace(/\.html$/u, ''))
+    .toSorted()
+}
+
+/**
+ * Every root page as a URL path under HOME_BASE (their .html names, folders for index pages),
+ * leaving out the 404 page and the redirect stubs (join/slack/), which leave the site at once.
+ */
+export function homePages(): string[] {
+  return walk(HOME_DIST)
+    .filter((f) => f.endsWith('.html') && f !== '404.html')
+    .filter((f) => !readFileSync(join(HOME_DIST, f), 'utf8').includes('http-equiv="refresh"'))
+    .map((f) => HOME_BASE + f.replace(/(^|\/)index\.html$/u, '$1'))
     .toSorted()
 }
 
