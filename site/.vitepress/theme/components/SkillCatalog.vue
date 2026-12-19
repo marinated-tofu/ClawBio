@@ -12,6 +12,8 @@ interface Skill {
   tags: string[]
   category: string
   alias: string
+  version: string
+  license: string
 }
 
 const all = skills as Skill[]
@@ -46,42 +48,56 @@ function reset() {
 </script>
 
 <template>
-  <div class="skill-catalog not-prose">
-    <form class="filters" role="search" aria-label="Filter skills" @submit.prevent>
-      <div class="field grow">
-        <label for="skill-q">Search skills</label>
-        <input id="skill-q" v-model="query" type="search" placeholder="e.g. pharmacogenomics, vcf, gwas" />
-      </div>
-      <div class="field">
-        <label for="skill-status">Status</label>
+  <!-- Same cards, search and wording as clawbio.ai/skills.html, plus status and tag filters. -->
+  <div class="skill-catalog">
+    <form class="controls" role="search" aria-label="Filter skills" @submit.prevent>
+      <label class="search" for="skill-q">
+        Search skills
+        <input
+          id="skill-q"
+          v-model="query"
+          type="search"
+          placeholder="Try RNA-seq, variants, proteomics…"
+          autocomplete="off"
+        />
+      </label>
+      <label for="skill-status">
+        Status
         <select id="skill-status" v-model="status">
           <option value="all">All statuses</option>
           <option value="mvp">MVP</option>
           <option value="planned">Planned</option>
         </select>
-      </div>
-      <div class="field">
-        <label for="skill-tag">Tag</label>
+      </label>
+      <label for="skill-tag">
+        Tag
         <select id="skill-tag" v-model="tag">
           <option value="all">All tags</option>
           <option v-for="t in tagOptions" :key="t.value" :value="t.value">{{ t.label }}</option>
         </select>
-      </div>
-      <button type="button" class="reset" @click="reset">Reset filters</button>
+      </label>
+      <button type="button" class="reset" @click="reset">Reset</button>
     </form>
 
-    <p class="count" role="status" aria-live="polite">Showing {{ results.length }} of {{ all.length }} skills</p>
+    <p id="count" role="status" aria-live="polite">{{ results.length }} of {{ all.length }} skills</p>
 
-    <ul class="grid" aria-label="Skills">
-      <li v-for="s in results" :key="s.name" class="card">
-        <h2 class="card-title">
-          <a :href="withBase(`/skills/${s.name}`)">{{ s.name }}</a>
-          <SkillStatus :status="s.status" />
-        </h2>
-        <p class="desc">{{ s.description }}</p>
-        <p v-if="s.tags.length" class="tags">
-          <span class="sr-only">Tags: </span>
-          <span v-for="t in s.tags.slice(0, 4)" :key="t" class="tag">{{ t }}</span>
+    <ul id="results" aria-label="Skills">
+      <li v-for="s in results" :id="s.name" :key="s.name" class="card">
+        <div class="skill-info">
+          <h2 class="name">{{ s.name }}</h2>
+          <span class="badge">
+            <template v-if="s.version">v{{ s.version.replace(/^v/, '') }}</template>
+            <SkillStatus :status="s.status" />
+          </span>
+          <span v-if="s.license" class="license">Licence: {{ s.license }}</span>
+          <span class="description">{{ s.description }}</span>
+          <span v-if="s.tags.length" class="keywords">
+            <span class="sr-only">Tags: </span>
+            <span v-for="t in s.tags.slice(0, 6)" :key="t" class="keyword">{{ t }}</span>
+          </span>
+        </div>
+        <p class="detail">
+          <a :href="withBase(`/skills/${s.name}`)">Read the {{ s.name }} documentation</a>
         </p>
       </li>
     </ul>
@@ -89,126 +105,162 @@ function reset() {
 </template>
 
 <style scoped>
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  align-items: flex-end;
-  margin: 1.5rem 0 0.5rem;
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 16px;
+  align-items: end;
+  margin: 36px 0 20px;
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 10rem;
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--cb-text-muted);
 }
 
-.field.grow {
-  flex: 1 1 16rem;
-}
-
-.field label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-}
-
-.field input,
-.field select {
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--vp-c-text-3);
+input,
+select,
+.reset {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 11px;
+  border: 1px solid var(--cb-input-border);
   border-radius: 6px;
-  color: var(--vp-c-text-1);
-  background: var(--vp-c-bg);
-  font-size: 0.95rem;
-}
-
-.field input:focus-visible,
-.field select:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 2px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--cb-text);
+  background: var(--cb-bg-2);
 }
 
 .reset {
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  color: var(--vp-c-text-1);
-  font-size: 0.9rem;
+  width: auto;
+  padding: 11px 16px;
+  cursor: pointer;
 }
 
 .reset:hover {
-  border-color: var(--vp-c-brand-1);
+  border-color: var(--cb-accent);
 }
 
-.reset:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 2px;
+input:focus-visible,
+select:focus-visible,
+.reset:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--cb-accent);
+  outline-offset: 4px;
 }
 
-.count {
-  margin: 0.75rem 0;
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
+#count {
+  font-size: 14px;
+  color: var(--cb-text-muted);
 }
 
-.grid {
+#results {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   margin: 0;
-  padding: 1rem;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
-  background: var(--vp-c-bg-soft);
+  padding: 24px;
+  border: 1px solid var(--cb-border);
+  border-radius: 14px;
+  background: var(--cb-bg-2);
+  scroll-margin-top: 80px;
 }
 
-.card-title {
-  margin: 0 0 0.5rem;
+.skill-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.vp-doc .name {
+  margin: 0;
   padding: 0;
   border: 0;
-  font-size: 1rem;
-  line-height: 1.6rem;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.35;
   letter-spacing: normal;
+  overflow-wrap: anywhere;
 }
 
-.card-title a {
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.badge {
+  justify-self: start;
+  font-size: 12px;
+  color: var(--cb-text-muted);
 }
 
-.desc {
-  display: -webkit-box;
-  overflow: hidden;
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.4rem;
-  color: var(--vp-c-text-1);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+.license {
+  font-size: 12px;
+  color: var(--cb-text-muted);
 }
 
-.tags {
+.description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cb-text);
+}
+
+.keywords {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0.6rem 0 0;
+  gap: 6px;
+  margin-top: 8px;
 }
 
-.tag {
-  padding: 0 0.45rem;
+.keyword {
+  padding: 2px 8px;
   border-radius: 4px;
-  font-size: 0.75rem;
-  color: var(--vp-c-text-1);
-  background: var(--vp-c-default-soft);
+  font-size: 12px;
+  color: var(--cb-text-muted);
+  background: var(--cb-bg);
+}
+
+.vp-doc .detail {
+  margin: auto 0 0;
+  padding-top: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.detail a {
+  display: inline-block;
+  min-height: 24px;
+}
+
+@media (width <= 1100px) {
+  #results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 680px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .search {
+    grid-column: 1 / -1;
+  }
+
+  #results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: 20px;
+  }
 }
 </style>

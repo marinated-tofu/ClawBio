@@ -1,83 +1,583 @@
-/* Tailwind v4 layered after the VitePress default theme; preflight is skipped so
-   VitePress keeps owning base element styles. */
-@layer theme, base, components, utilities;
+/*
+ * The clawbio.ai / docs.clawbio.ai look on the VitePress default theme.
+ * Every value reads a token from tokens.css; rules mirror clawbio.ai's inline CSS
+ * (nav, buttons, cards, footer) and docs.clawbio.ai's clawbio.css (typeset, hero,
+ * tutorial and section cards, badges, admonitions, tables).
+ */
+@import './tokens.css';
 
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities);
-
-@plugin '@tailwindcss/typography';
-
-@source '../../**/*.md';
-@source './**/*.vue';
-
-@theme {
-  --color-claw-50: #eefbf1;
-  --color-claw-500: #3fb950;
-  --color-claw-700: #1a7f37;
-  --color-claw-900: #0f4d22;
-}
-
-/* Brand: light-mode values meet WCAG AA (>= 4.5:1) as text on white. */
-:root {
-  /* #116329 keeps inline code (brand-1 on --vp-code-bg / table stripes) above 4.5:1. */
-  --vp-c-brand-1: #116329;
-  --vp-c-brand-2: #1a7f37;
-  --vp-c-brand-3: #1a7f37;
-  --vp-c-brand-soft: rgb(63 185 80 / 14%);
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: linear-gradient(120deg, #1a7f37 20%, #0969da);
-  --vp-home-hero-image-background-image: linear-gradient(-45deg, #3fb95055 50%, #58a6ff55 50%);
-  --vp-home-hero-image-filter: blur(56px);
-  --vp-button-brand-bg: #1a7f37;
-  --vp-button-brand-hover-bg: #176e30;
-  --vp-button-brand-active-bg: #0f4d22;
-
-  /* Darker muted text than the default theme for AA contrast on soft backgrounds. */
-  --vp-c-text-2: rgb(60 60 67 / 85%);
-  --vp-c-text-3: rgb(60 60 67 / 72%);
-}
-
+/* ---------- VitePress variables -> ClawBio tokens ---------- */
+:root,
 .dark {
-  --vp-c-brand-1: #3fb950;
-  --vp-c-brand-2: #56d364;
-  --vp-c-brand-3: #238636;
-  --vp-c-brand-soft: rgb(63 185 80 / 16%);
-  --vp-home-hero-name-background: linear-gradient(120deg, #3fb950 20%, #58a6ff);
-  --vp-button-brand-bg: #238636;
-  --vp-button-brand-hover-bg: #2ea043;
-  --vp-button-brand-active-bg: #1a7f37;
-  --vp-button-brand-text: #fff;
-  --vp-c-text-2: rgb(235 235 245 / 78%);
-  --vp-c-text-3: rgb(235 235 245 / 64%);
+  --vp-font-family-base: var(--cb-font);
+  --vp-font-family-mono: var(--cb-font-mono);
+  --vp-c-bg: var(--cb-bg);
+  --vp-c-bg-alt: var(--cb-bg);
+  --vp-c-bg-soft: var(--cb-bg-2);
+  --vp-c-bg-elv: var(--cb-bg-2);
+  --vp-c-divider: var(--cb-border);
+  --vp-c-border: var(--cb-border);
+  --vp-c-gutter: var(--cb-bg-3);
+  --vp-c-text-1: var(--cb-text);
+  --vp-c-text-2: var(--cb-text-muted);
+  --vp-c-text-3: var(--cb-text-muted);
+  --vp-c-brand-1: var(--cb-accent);
+  --vp-c-brand-2: var(--cb-accent-hover);
+  --vp-c-brand-3: var(--cb-accent);
+  --vp-c-brand-soft: var(--cb-accent-soft);
+  --vp-c-default-soft: var(--cb-bg-3);
+  --vp-c-tip-1: var(--cb-accent);
+  --vp-c-tip-soft: var(--cb-accent-soft);
+  --vp-c-warning-1: var(--cb-warn);
+  --vp-c-warning-soft: var(--cb-warn-soft);
+  --vp-c-danger-1: var(--cb-danger);
+  --vp-c-danger-soft: var(--cb-danger-soft);
+  --vp-c-note-1: var(--cb-info);
+  --vp-c-indigo-1: var(--cb-info);
+  --vp-c-indigo-soft: var(--cb-info-soft);
+  --vp-nav-height: 60px;
+  --vp-nav-bg-color: var(--cb-nav-bg);
+  --vp-code-block-bg: var(--cb-bg-2);
+  --vp-code-bg: var(--cb-bg-2);
+  --vp-code-color: var(--cb-text);
+  --vp-code-copy-code-bg: var(--cb-bg-3);
+  --vp-button-brand-bg: var(--cb-accent);
+  --vp-button-brand-text: var(--cb-on-accent);
+  --vp-button-brand-hover-bg: var(--cb-accent-hover);
+  --vp-button-brand-hover-text: var(--cb-on-accent);
+  --vp-button-brand-active-bg: var(--cb-accent-hover);
+  --vp-button-brand-active-text: var(--cb-on-accent);
+  --vp-button-alt-bg: var(--cb-bg-3);
+  --vp-button-alt-text: var(--cb-text);
+  --vp-button-alt-border: var(--cb-border);
+  --vp-local-search-highlight-bg: var(--cb-accent-soft);
+  --vp-local-search-highlight-text: var(--cb-text);
 }
 
+/* ---------- nav (clawbio.ai `nav`) ---------- */
+.VPNavBar,
+.VPNavBar.has-sidebar .content-body,
+.VPNavBar:not(.home.top) .content-body {
+  background: var(--cb-nav-bg);
+}
+
+.VPNavBar {
+  border-bottom: 1px solid var(--cb-border);
+  backdrop-filter: blur(12px);
+}
+
+.VPNavBar .divider-line {
+  display: none;
+}
+
+.VPNavBarTitle .title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--cb-text);
+}
+
+.VPNavBarMenu .VPNavBarMenuLink {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--cb-text-muted);
+}
+
+.VPNavBarMenu .VPNavBarMenuLink:hover {
+  color: var(--cb-text);
+}
+
+.VPNavBarMenu .VPNavBarMenuLink.active {
+  font-weight: 600;
+  color: var(--cb-accent);
+}
+
+/* ---------- sidebar (clawbio.css .md-nav) ---------- */
+.VPSidebarItem .text {
+  color: var(--cb-text-muted);
+}
+
+.VPSidebarItem .link:hover .text {
+  color: var(--cb-text);
+}
+
+.VPSidebarItem.is-active > .item .link > .text {
+  font-weight: 600;
+  color: var(--cb-accent);
+}
+
+.VPSidebarItem.level-0 > .item .text {
+  color: var(--cb-text);
+}
+
+/* ---------- typeset (clawbio.css "Breathing room") ---------- */
+.vp-doc {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+
+.vp-doc p {
+  margin-bottom: 1.2rem;
+  line-height: 1.8;
+}
+
+.vp-doc li {
+  margin-bottom: 0.5rem;
+}
+
+.vp-doc h1 {
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+  color: var(--cb-heading-accent);
+}
+
+.vp-doc h2 {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 0;
+  font-size: 1.5rem;
+}
+
+.vp-doc h3 {
+  margin-top: 2.2rem;
+  font-size: 1.15rem;
+}
+
+.vp-doc a {
+  color: var(--cb-link);
+  text-underline-offset: 3px;
+}
+
+.vp-doc a:hover {
+  color: var(--cb-link-hover);
+}
+
+.vp-doc li > strong:first-child {
+  color: var(--cb-text);
+}
+
+.vp-doc hr {
+  margin: 3rem 0;
+  border-top-color: var(--cb-bg-3);
+}
+
+.vp-doc blockquote {
+  border-left-color: var(--cb-accent);
+  color: var(--cb-text-muted);
+}
+
+.vp-doc blockquote > p {
+  color: var(--cb-text-muted);
+}
+
+.vp-doc kbd {
+  padding: 0 0.4em;
+  border: 1px solid var(--cb-border);
+  border-radius: 4px;
+  font-family: var(--cb-font-mono);
+  font-size: 0.85em;
+  color: var(--cb-text);
+  background: var(--cb-bg-3);
+}
+
+.vp-doc img {
+  margin-bottom: 1rem;
+}
+
+.vp-doc .svg-light-bg,
+.dark .vp-doc img[src$='.svg'] {
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--cb-svg-bg);
+}
+
+/* inline code and blocks */
+.vp-doc :not(pre) > code {
+  border: 1px solid var(--cb-border);
+}
+
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--cb-border);
+  border-radius: 10px;
+}
+
+/* tables */
+.vp-doc table {
+  border: 1px solid var(--cb-border);
+}
+
+.vp-doc tr,
+.vp-doc tr:nth-child(2n) {
+  background: var(--cb-bg);
+}
+
+.vp-doc th {
+  border-bottom: 2px solid var(--cb-border);
+  color: var(--cb-text);
+  background: var(--cb-bg-2);
+}
+
+.vp-doc th,
+.vp-doc td {
+  padding: 0.9rem 1.1rem;
+  border-right: 0;
+  border-left: 0;
+}
+
+.vp-doc td {
+  border-top: 0;
+  border-bottom: 1px solid var(--cb-bg-3);
+}
+
+.vp-doc tbody tr:hover td {
+  background: var(--cb-accent-soft);
+}
+
+/* admonitions (clawbio.css .admonition) */
+.vp-doc .custom-block {
+  margin: 1.8rem 0;
+  border: 1px solid var(--cb-border);
+  border-left-width: 4px;
+  color: var(--cb-text-body);
+  background: var(--cb-bg-2);
+}
+
+.vp-doc .custom-block p,
+.vp-doc .custom-block li {
+  color: var(--cb-text-body);
+}
+
+.vp-doc .custom-block.info {
+  border-left-color: var(--cb-info);
+}
+
+.vp-doc .custom-block.tip,
+.vp-doc .custom-block.warning {
+  border-left-color: var(--cb-accent);
+}
+
+.vp-doc .custom-block.danger {
+  border-left-color: var(--cb-danger);
+}
+
+.vp-doc .custom-block .custom-block-title {
+  color: var(--cb-text);
+}
+
+.vp-doc .custom-block a {
+  color: var(--cb-link);
+}
+
+/* ---------- buttons (clawbio.ai .btn / docs .md-button) ---------- */
+.vp-doc a.md-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+  padding: 0.65rem 1.4rem;
+  border: 1px solid var(--cb-border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cb-text);
+  text-decoration: none;
+  background: var(--cb-bg-3);
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+}
+
+.vp-doc a.md-button:hover {
+  border-color: var(--cb-text-muted);
+  color: var(--cb-text);
+  background: var(--cb-bg-2);
+  transform: translateY(-1px);
+}
+
+.vp-doc a.md-button--primary {
+  border-color: var(--cb-accent);
+  color: var(--cb-on-accent);
+  background: var(--cb-accent);
+}
+
+.vp-doc a.md-button--primary:hover {
+  border-color: var(--cb-accent-hover);
+  color: var(--cb-on-accent);
+  background: var(--cb-accent-hover);
+}
+
+/* ---------- hero (docs index) ---------- */
+.vp-doc .hero {
+  margin-bottom: 2rem;
+  padding: 3rem 0 2rem;
+  border-bottom: 1px solid var(--cb-bg-3);
+}
+
+.vp-doc .hero__title {
+  margin: 0 0 0.5rem;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--cb-heading-accent);
+}
+
+.vp-doc .hero__subtitle {
+  max-width: 560px;
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--cb-text-muted);
+}
+
+.vp-doc .section-heading {
+  margin: 2.5rem 0 1rem;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+/* ---------- tutorial + section cards ---------- */
+.vp-doc .tutorial-cards,
+.vp-doc .section-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2.5rem;
+}
+
+.vp-doc a.tutorial-card,
+.vp-doc a.section-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--cb-border);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--cb-bg-2);
+  box-shadow: var(--cb-shadow);
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.vp-doc a.tutorial-card:hover,
+.vp-doc a.tutorial-card:focus-visible,
+.vp-doc a.section-card:hover,
+.vp-doc a.section-card:focus-visible {
+  border-color: var(--cb-accent);
+  color: inherit;
+  box-shadow: var(--cb-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.vp-doc .tutorial-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
+.vp-doc .tutorial-card__step {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--cb-text-muted); /* a11y: was #484f58 (2.2:1) */
+}
+
+.vp-doc .tutorial-card__title,
+.vp-doc .section-card__title {
+  margin: 0 0 0.35rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--cb-text);
+}
+
+.vp-doc .tutorial-card__desc,
+.vp-doc .section-card__desc {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--cb-text-muted);
+}
+
+.vp-doc .section-card__icon {
+  margin-bottom: 0.75rem;
+  font-size: 1.8rem;
+}
+
+.vp-doc .tutorial-card .header-anchor,
+.vp-doc .section-card .header-anchor {
+  display: none;
+}
+
+/* ---------- badges ---------- */
+.difficulty-badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+}
+
+.difficulty-badge--beginner {
+  color: var(--cb-beginner);
+  background: var(--cb-beginner-bg);
+}
+
+.difficulty-badge--intermediate {
+  color: var(--cb-intermediate);
+  background: var(--cb-intermediate-bg);
+}
+
+.difficulty-badge--advanced {
+  color: var(--cb-advanced);
+  background: var(--cb-advanced-bg);
+}
+
+.difficulty-badge--event {
+  color: var(--cb-event);
+  background: var(--cb-event-bg);
+}
+
+.difficulty-badge--tutorial {
+  color: var(--cb-tutorial);
+  background: var(--cb-tutorial-bg);
+}
+
+.time-estimate {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--cb-text-muted); /* a11y: was #6e7681 (4.0:1) */
+}
+
+/* skill status pill: clawbio.ai .skill-badge (.badge-mvp / .badge-planned) */
 .status-badge {
   display: inline-block;
   margin-left: 0.5rem;
-  padding: 0 0.6rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--cb-border);
   border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   vertical-align: middle;
+  color: var(--cb-text-muted);
+  background: var(--cb-bg-3);
 }
 
 .status-badge.mvp {
-  color: #0f4d22;
-  background: #d2f4da;
+  border-color: var(--cb-accent-line);
+  color: var(--cb-accent);
+  background: var(--cb-accent-soft);
 }
 
-.status-badge.planned {
-  color: #3d3d3d;
-  background: #ececec;
+.source-note {
+  font-size: 0.85rem;
+  color: var(--cb-text-muted);
 }
 
-.dark .status-badge.mvp {
-  color: #d2f4da;
-  background: #1a4d2a;
+/* ---------- footer (clawbio.ai `footer`) ---------- */
+.VPFooter {
+  border-top: 1px solid var(--cb-border);
+  font-size: 0.85rem;
+  background: var(--cb-bg-2);
 }
 
-.dark .status-badge.planned {
-  color: #ececec;
-  background: #3a3a3f;
+.VPFooter .message {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.VPFooter a {
+  color: var(--cb-text-muted);
+  text-decoration: none;
+}
+
+.VPFooter a:hover {
+  color: var(--cb-text);
+}
+
+/* keyboard focus: clawbio.ai `outline: 2px solid var(--accent2)` */
+:focus-visible {
+  outline: 2px solid var(--cb-focus);
+  outline-offset: 3px;
+}
+
+@media (width <= 640px) {
+  .vp-doc .tutorial-cards,
+  .vp-doc .section-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vp-doc .hero__title {
+    font-size: 1.75rem;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* skills catalog page: clawbio.ai/skills.html `main` */
+.skills-page {
+  max-width: 1440px;
+  margin: auto;
+  padding: 56px 24px;
+}
+
+.skills-page .eyebrow {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cb-accent);
+}
+
+.vp-doc.skills-page h1 {
+  margin: 12px 0 18px;
+  font-size: 40px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  color: var(--cb-text);
+}
+
+.skills-page .intro {
+  max-width: 65ch;
+  color: var(--cb-text-muted);
+}
+
+@media (width <= 720px) {
+  .skills-page {
+    padding-top: 32px;
+  }
+
+  .vp-doc.skills-page h1 {
+    font-size: 34px;
+  }
 }

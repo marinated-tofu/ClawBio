@@ -1,16 +1,19 @@
 import type { Theme } from 'vitepress'
-import DefaultTheme from 'vitepress/theme'
+// System fonts, as on clawbio.ai and docs.clawbio.ai: no Inter download.
+import DefaultTheme from 'vitepress/theme-without-fonts'
+import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import 'virtual:group-icons.css'
 import './styles.css'
+import BenchmarkBoard from './components/BenchmarkBoard.vue'
 import SkillCatalog from './components/SkillCatalog.vue'
 import SkillStatus from './components/SkillStatus.vue'
-import HomeQuickStart from './components/HomeQuickStart.vue'
 
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
+    enhanceAppWithTabs(app)
+    app.component('BenchmarkBoard', BenchmarkBoard)
     app.component('SkillCatalog', SkillCatalog)
     app.component('SkillStatus', SkillStatus)
-    app.component('HomeQuickStart', HomeQuickStart)
   },
 } satisfies Theme
