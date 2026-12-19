@@ -6,6 +6,7 @@ import type { DefaultTheme } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import llmstxt from 'vitepress-plugin-llms'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
+import { mermaidFigures, prerenderDiagrams } from './mermaid.ts'
 import { rowHeaders } from './md-row-headers.ts'
 import type { Facts } from './types.ts'
 
@@ -18,6 +19,9 @@ const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.
 // Served at clawbio.ai/docs/ next to the landing pages; DOCS_BASE=/ for a root deploy.
 const base = process.env['DOCS_BASE'] ?? '/docs/'
 const PUBLIC = fileURLToPath(new URL('../public', import.meta.url))
+
+// ```mermaid fences become committed, pre-rendered SVGs (.vitepress/mermaid.ts); new ones render here.
+await prerenderDiagrams(fileURLToPath(new URL('..', import.meta.url)))
 
 /** Replaces `{{ facts.<key> }}` with the generated value; an unknown key fails the build. */
 const fillFacts = (text: string): string =>
@@ -179,6 +183,7 @@ const community: DefaultTheme.SidebarItem[] = [
     ['Contributing', '/community/contributing'],
     ['Governance', '/community/governance'],
     ['Maintainers', '/community/maintainers'],
+    ['Contributors', '/community/contributors'],
     ['Security policy', '/community/security'],
     ['Changelog', '/community/changelog'],
     ['Retired skills', '/community/retired'],
@@ -192,6 +197,7 @@ const community: DefaultTheme.SidebarItem[] = [
     ['Contributing a skill', '/contributing/'],
     ['Author journey', '/contributing/author-journey'],
     ['Framework integration', '/contributing/framework-integration'],
+    ['Design guidelines', '/contributing/design-guidelines'],
   ]),
   group('Research', [
     ['Overview', '/research/'],
@@ -229,6 +235,7 @@ export default defineConfig({
       md.use(groupIconMdPlugin)
       md.use(tabsMarkdownPlugin)
       md.use(rowHeaders)
+      md.use(mermaidFigures)
       // `{{ facts.pythonMin }}` anywhere in a page, code blocks included, becomes the value from
       // generated/facts.json (pyproject.toml, catalog.json), so pages never hand-type them.
       md.core.ruler.push('clawbio_facts', (state) => {

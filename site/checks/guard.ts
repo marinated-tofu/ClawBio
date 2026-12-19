@@ -1,4 +1,5 @@
-// Fails when the built site carries a secret, an internal host or IP, or a path from someone's machine.
+// Fails when the built site carries a secret, an internal host or IP, a path from someone's machine,
+// or what looks like real patient data (ClawBio docs use the demo genome and synthetic fixtures only).
 // Scans every text file in .vitepress/dist. Documented exceptions (a tutorial that tells readers to open
 // http://localhost:8501 on their own machine) live in checks/guard-allow.json with a reason each.
 //   npm run build && npm run guard
@@ -26,6 +27,21 @@ const RULES: [string, RegExp][] = [
   [
     'local path',
     /(?:\/home\/[a-z_][a-z0-9_-]*\/|\/Users\/[A-Za-z][\w.-]*\/|[A-Z]:\\Users\\|\/root\/|\/mnt\/(?:user-data|project-files)\/)/u,
+  ],
+  // Patient identifiers. Each needs its label next to the value (an NHS number, MRN or date of birth
+  // with a "NHS"/"MRN"/"DOB" label), so ordinary numbers and dates do not match.
+  ['NHS number', /\bNHS(?:\s+(?:number|no\.?))?\s*[:#]?\s*\d{3}[ -]?\d{3}[ -]?\d{4}\b/iu],
+  ['medical record number', /\b(?:MRN|medical record (?:number|no\.?))\s*[:#]\s*[A-Z]{0,3}\d{5,}\b/iu],
+  ['date of birth', /\b(?:DOB|date of birth)\s*[:=]\s*(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})\b/iu],
+  [
+    'patient name with DOB',
+    /\b(?:patient|name)\s*[:=]\s*[A-Z][a-z]+ [A-Z][a-z]+\b[^\n]{0,60}\b(?:DOB|date of birth)\b/u,
+  ],
+  // Hospital data: Sidra Medicine is a maintainer's affiliation (talks name it), so only "Sidra patients",
+  // "Sidra cohort", "patients from Sidra" and the like match.
+  [
+    'Sidra patient data',
+    /\bSidra(?:\s+Medicine)?\s+(?:patients?|cohort|MRN|medical records?|EHR|clinical data)\b|\b(?:patients?|cohort|MRN|medical records?|EHR|clinical data)\s+(?:from|at|of)\s+Sidra\b/iu,
   ],
 ]
 interface Allow {

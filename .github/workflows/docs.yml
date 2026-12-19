@@ -168,7 +168,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [test:http, test:size, guard]
+        check: [test:http, test:size, guard, test:cvd]
     defaults:
       run:
         working-directory: site
@@ -187,7 +187,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: output-${{ matrix.check == 'guard' && 'guard' || matrix.check == 'test:http' && 'http' || 'size' }}
+          name: output-${{ matrix.check == 'guard' && 'guard' || matrix.check == 'test:http' && 'http' || matrix.check == 'test:cvd' && 'cvd' || 'size' }}
           include-hidden-files: true
           path: site/.cache/test-results
           retention-days: 14

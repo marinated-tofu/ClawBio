@@ -15,6 +15,7 @@
     "MD033": {
       "allowed_elements": [
         "BenchmarkBoard",
+        "ContributorGrid",
         "SkillCatalog",
         "SkillStatus",
         "script",

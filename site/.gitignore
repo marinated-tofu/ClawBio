@@ -13,6 +13,7 @@ skills/*.md
 skills/*/
 community/*
 !community/index.md
+!community/contributors.md
 guide/usage.md
 guide/readme.md
 guide/demo-genome.md

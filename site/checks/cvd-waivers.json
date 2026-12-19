@@ -1,0 +1,37 @@
+{
+  "$comment": "Known colour-vision failures of checks/cvd.mts, as scheme:a/b. Each badge and alert also shows its name as text (checked by the same script), so no meaning is lost; the colours themselves still need the palette change proposed in the reason. Remove an entry once tokens.css passes it: the check fails on unused waivers.",
+  "waivers": [
+    {
+      "pair": "light:beginner/intermediate",
+      "reason": "Green #166534 and amber #92400e: same lightness, look alike with protanopia (ΔE 7.6). Proposal: --cb-beginner #2e7d32 (green-700), --cb-intermediate #6b3e00."
+    },
+    {
+      "pair": "light:beginner/advanced",
+      "reason": "Green #166534 and red #b91c1c look alike with protanopia (ΔE 6.8). Proposal: --cb-advanced #b0306f (raspberry)."
+    },
+    {
+      "pair": "light:intermediate/advanced",
+      "reason": "Amber #92400e and red #b91c1c look alike with deuteranopia (ΔE 4.0). Same proposal as above."
+    },
+    {
+      "pair": "light:warn/danger",
+      "reason": "Amber #7d4e00 and red #a40e26 look alike with deuteranopia (ΔE 3.8). Proposal: --cb-warn #6b3e00, --cb-danger #b0306f."
+    },
+    {
+      "pair": "dark:beginner/intermediate",
+      "reason": "Green #3fb950 and amber #d29922 look alike with protanopia (ΔE 5.9). Proposal: --cb-beginner #7ee787, --cb-intermediate #c08a1e."
+    },
+    {
+      "pair": "dark:beginner/advanced",
+      "reason": "Green #3fb950 and red #ff7b72 look alike with deuteranopia (ΔE 4.8). Proposal: --cb-advanced #ff9bce (pink)."
+    },
+    {
+      "pair": "dark:intermediate/advanced",
+      "reason": "Amber #d29922 and red #ff7b72 with deuteranopia and tritanopia (ΔE 9.1). Same proposal as above."
+    },
+    {
+      "pair": "dark:warn/danger",
+      "reason": "Amber #d29922 and red #f85149 look alike with deuteranopia (ΔE 6.7). Proposal: --cb-warn #c08a1e, --cb-danger #ff9bce."
+    }
+  ]
+}

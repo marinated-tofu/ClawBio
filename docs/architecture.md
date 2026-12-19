@@ -9,14 +9,69 @@ ClawBio is a collection of modular AI agent skills for bioinformatics, designed 
 ClawBio is easiest to read as a set of layers rather than one monolithic
 agent. Each layer has a narrow responsibility:
 
-| Layer | Main Files / Components | Responsibility |
-|-------|-------------------------|----------------|
-| Interfaces | CLI, Python API, OpenClaw gateway, Claude Code | Accept a user request, collect files, and either name a skill directly or ask for routing. |
-| Skill self-description | `skills/<name>/SKILL.md`, optional `skills/<name>/INTENTS.json`, `skills/catalog.json` | Describe what the skill does, what inputs it accepts, how it is invoked, and when it should be considered. |
-| Routing and planning | `skills/bio-orchestrator/`, `clawbio/skill_intents.py`, `docs/skill-intents.md` | Detect file types, headers, keywords, and structured intent descriptors; select a suitable skill or plan a small chain. |
-| Runner and safety gate | `clawbio.py` / `clawbio.run_skill()` | Validate the selected skill, enforce allowed flags, prepare output directories, and launch the skill script. |
-| Specialist skill execution | `skills/<name>/<script>.py` plus skill-local helpers | Run the domain method and produce skill-owned outputs. |
-| Output contract | `report.md`, `result.json`, `tables/`, `figures/`, `reproducibility/` | Return human-readable reports, machine-readable results, preferred artifacts, suggested follow-ups, and replay metadata where supported. |
+| Layer                      | Main Files / Components                                                                | Responsibility                                                                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Interfaces                 | CLI, Python API, OpenClaw gateway, Claude Code                                         | Accept a user request, collect files, and either name a skill directly or ask for routing.                                               |
+| Skill self-description     | `skills/<name>/SKILL.md`, optional `skills/<name>/INTENTS.json`, `skills/catalog.json` | Describe what the skill does, what inputs it accepts, how it is invoked, and when it should be considered.                               |
+| Routing and planning       | `skills/bio-orchestrator/`, `clawbio/skill_intents.py`, `docs/skill-intents.md`        | Detect file types, headers, keywords, and structured intent descriptors; select a suitable skill or plan a small chain.                  |
+| Runner and safety gate     | `clawbio.py` / `clawbio.run_skill()`                                                   | Validate the selected skill, enforce allowed flags, prepare output directories, and launch the skill script.                             |
+| Specialist skill execution | `skills/<name>/<script>.py` plus skill-local helpers                                   | Run the domain method and produce skill-owned outputs.                                                                                   |
+| Output contract            | `report.md`, `result.json`, `tables/`, `figures/`, `reproducibility/`                  | Return human-readable reports, machine-readable results, preferred artifacts, suggested follow-ups, and replay metadata where supported. |
+
+### Request path
+
+```mermaid
+flowchart TD
+  accTitle: How a ClawBio request runs
+  accDescr: A request arrives from the clawbio CLI, the Python API or an agent host. The Bio Orchestrator or the caller picks a skill. clawbio/cli.py run_skill validates the skill and its flags, records an audit span and runs the skill script as a subprocess, optionally inside the srt sandbox. The script writes report.md, result.json, tables, figures and reproducibility files to the output folder, and the runner returns a structured result, sealed from the model when --sealed is set.
+
+  subgraph IN["Interfaces"]
+    direction LR
+    CLI["clawbio CLI<br/>python clawbio.py"]
+    API["Python API<br/>clawbio.run_skill()"]
+    AG["Agent hosts<br/>Claude Code, OpenClaw,<br/>Hermes, Telegram"]
+  end
+  ORC["skills/bio-orchestrator<br/>file type, header, keywords"]
+  INT["clawbio/skill_intents.py<br/>INTENTS.json descriptors"]
+  subgraph RUN["Runner: clawbio/cli.py run_skill()"]
+    REG["SKILLS registry<br/>+ folder skills"]
+    GATE["flag allow-list,<br/>output folder"]
+    AUD["audit span<br/>clawbio/common/audit.py"]
+    SBX["optional srt sandbox<br/>--sandbox, no network"]
+  end
+  subgraph SK["skills/#lt;name#gt;/"]
+    direction LR
+    MD["SKILL.md<br/>contract"]
+    PY["script.py<br/>+ clawbio/common helpers"]
+  end
+  subgraph OUT["Output folder"]
+    direction LR
+    REP["report.md,<br/>figures/, tables/"]
+    RES["result.json"]
+    RPR["reproducibility/<br/>commands.sh, checksums"]
+  end
+  SEAL["clawbio/privacy.py<br/>--sealed result"]
+  RET["Back to the caller<br/>summary, next steps"]
+
+  AG -->|"free text or file"| ORC
+  INT -.->|"intent descriptors"| ORC
+  ORC -->|"chosen skill"| REG
+  CLI --> REG
+  API --> REG
+  REG --> GATE --> AUD --> SBX -->|"subprocess"| PY
+  MD -.->|"describes"| PY
+  PY --> REP
+  PY --> RES
+  PY --> RPR
+  RES --> SEAL --> RET
+```
+
+Every arrow is code in this repository: `clawbio run <skill>` and `clawbio.run_skill()` both end in
+`clawbio/cli.py` `run_skill()`, which resolves the name against the `SKILLS` registry (plus folder
+skills that only have a `SKILL.md`), refuses flags a skill has not allow-listed, records the run in
+the audit log and starts the script with the current Python. Agent hosts reach the same function; the
+Hermes `clawbio-privacy` plugin (`integrations/hermes/`) adds `--sealed` so genomic results go to the
+user, not the model.
 
 ## Routing Logic
 
@@ -30,6 +85,7 @@ The Bio Orchestrator routes requests based on:
 ## Skill Independence
 
 Every skill works standalone. The Bio Orchestrator adds:
+
 - Automatic routing (user does not need to know skill names)
 - Multi-skill chaining (pipe output of one skill to the next)
 - Unified reporting (combine results from multiple skills)
@@ -57,29 +113,18 @@ chat sessions.
 
 ## Data Flow
 
-```
-Input File(s)
-    │
-    ▼
-Validation (file type, format, size checks)
-    │
-    ▼
-Processing (skill-specific computation)
-    │
-    ▼
-Results (tables, metrics, intermediate files)
-    │
-    ▼
-Visualisation (matplotlib/seaborn figures)
-    │
-    ▼
-Structured Output (result.json + preferred artifacts)
-    │
-    ▼
-Report Assembly (markdown + embedded figures)
-    │
-    ▼
-Optional Reproducibility Export (helper-backed commands, environment, checksums)
+```mermaid
+flowchart TD
+  accTitle: Data flow inside one skill run
+  accDescr: Input files are validated, processed, turned into results and figures, written as result.json and preferred artifacts, assembled into a Markdown report and, for skills that use the shared helpers, exported with replay commands, an environment file and checksums.
+
+  A["Input files"] --> B["Validation<br/>file type, format, size"]
+  B --> C["Processing<br/>skill-specific computation"]
+  C --> D["Results<br/>tables, metrics"]
+  D --> E["Figures<br/>matplotlib, seaborn"]
+  E --> F["result.json<br/>+ preferred artifacts"]
+  F --> G["report.md<br/>with embedded figures"]
+  G -.->|"where supported"| H["reproducibility/<br/>commands, environment, checksums"]
 ```
 
 The same run may also expose UI-facing fields from `result.json`, including
@@ -153,13 +198,56 @@ skill-name/
 ```
 
 The SKILL.md is the primary artifact. The Python files are supporting code that the agent invokes via shell commands. This separation means:
+
 - Skills can be reviewed as markdown (human-readable)
 - Python code can be tested independently
 - Skills work with any compatible agent platform, not just OpenClaw
 
+## Catalog, docs and deployment
+
+```mermaid
+flowchart TD
+  accTitle: How the skill catalog and the docs site are built and deployed
+  accDescr: scripts/generate_catalog.py reads every SKILL.md and the SKILLS registry in clawbio/cli.py and writes skills/catalog.json. The docs generator site/.vitepress/scripts/generate.mts turns the repository's Markdown and the catalog into VitePress pages, and VitePress builds them. The Docs site workflow builds and checks every pull request. On main, the Deploy site workflow waits for a green Docs site run, fills live numbers with scripts/build_site.py and publishes clawbio.ai with the docs at /docs/ to GitHub Pages. Forks publish a preview to their own gh-pages branch.
+
+  subgraph SRC["Sources"]
+    direction LR
+    SKMD["skills/*/SKILL.md"]
+    REGY["clawbio/cli.py<br/>SKILLS registry"]
+    MDS["docs/*.md, README.md,<br/>CONTRIBUTING.md, ..."]
+  end
+  GEN["scripts/generate_catalog.py"]
+  CAT["skills/catalog.json"]
+  SGEN["site/.vitepress/scripts/<br/>generate.mts"]
+  VP["vitepress build<br/>site/.vitepress/dist"]
+  subgraph CI["GitHub Actions"]
+    direction LR
+    DOCS["docs.yml: build, axe,<br/>Lighthouse, visual, guard"]
+    PAGES["pages.yml on main:<br/>build_site.py + /docs/"]
+    PREV["preview.yml on forks:<br/>gh-pages preview"]
+  end
+  LIVE["clawbio.ai<br/>GitHub Pages"]
+
+  SKMD --> GEN
+  REGY --> GEN
+  GEN --> CAT
+  CAT --> SGEN
+  SKMD --> SGEN
+  MDS --> SGEN
+  SGEN --> VP --> DOCS
+  DOCS -->|"green run required"| PAGES --> LIVE
+  VP --> PREV
+```
+
+`skills/catalog.json` is the machine-readable index agents read; CI fails when it is out of date
+with the `SKILL.md` files. The docs site is rebuilt from the same files, so a skill's page, the
+catalog and the CLI registry cannot drift apart. See
+[site/README.md](../site/README.md) for the checks each docs job runs.
+
 ## Integration with OpenBio
 
 The existing [OpenBio skill](https://github.com/openclaw/skills) provides API access to:
+
 - PDB (protein structures)
 - UniProt (protein sequences and annotations)
 - ChEMBL (bioactivity data)

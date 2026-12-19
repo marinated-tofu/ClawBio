@@ -1,0 +1,178 @@
+// Colour-vision check (`npm run test:cvd`). Reads the colour roles from .vitepress/theme/tokens.css in both
+// schemes and fails when:
+//   - two status colours that must be told apart (difficulty, skill status, alerts) are closer than
+//     CIEDE2000 ΔE 10 with normal vision or simulated protanopia, deuteranopia or tritanopia
+//     (Machado et al. 2009, full severity);
+//   - a text colour drops below 4.5:1 (WCAG 2.2 AA) on the background it is drawn on;
+//   - a badge in the built site (.vitepress/dist, when present) carries no text, so its colour
+//     would be its only meaning.
+// Known failures waiting for a palette change are listed in checks/cvd-waivers.json, each with a reason;
+// a waiver that no longer matches a failure fails the check too, so the list only shrinks.
+// Uses node: builtins only, so the CI output job runs it without `npm ci`.
+//   npm run test:cvd                 (after `npm run build` to include the badge scan)
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import process from 'node:process'
+import {
+  contrast,
+  deltaE2000,
+  over,
+  resolveColour,
+  schemeVars,
+  simulate,
+  textlessBadges,
+  toHex,
+  toLab,
+} from './colour.ts'
+import type { Deficiency, Rgba } from './colour.ts'
+import { DIST, walk, writeReport } from './lib.ts'
+
+const MIN_DELTA_E = 10
+const MIN_CONTRAST = 4.5
+const VISIONS: (Deficiency | 'normal')[] = ['normal', 'protanopia', 'deuteranopia', 'tritanopia']
+
+/** Colours that carry a meaning a reader must tell apart, each with the background it sits on. */
+const GROUPS: { name: string; members: [label: string, fg: string, bg: string][] }[] = [
+  {
+    name: 'difficulty badges',
+    members: [
+      ['beginner', '--cb-beginner', '--cb-beginner-bg'],
+      ['intermediate', '--cb-intermediate', '--cb-intermediate-bg'],
+      ['advanced', '--cb-advanced', '--cb-advanced-bg'],
+    ],
+  },
+  {
+    name: 'skill status',
+    members: [
+      ['mvp', '--cb-accent', '--cb-accent-soft'],
+      ['planned', '--cb-text-muted', '--cb-bg-3'],
+    ],
+  },
+  {
+    name: 'alerts',
+    members: [
+      ['warn', '--cb-warn', '--cb-warn-soft'],
+      ['danger', '--cb-danger', '--cb-danger-soft'],
+      ['info', '--cb-info', '--cb-info-soft'],
+    ],
+  },
+]
+
+/** Further text-on-background pairs that must keep 4.5:1. */
+const TEXT_PAIRS: [fg: string, bg: string][] = [
+  ['--cb-text', '--cb-bg'],
+  ['--cb-text', '--cb-bg-2'],
+  ['--cb-text-muted', '--cb-bg'],
+  ['--cb-text-muted', '--cb-bg-2'],
+  ['--cb-link', '--cb-bg'],
+  ['--cb-warn', '--cb-bg'],
+  ['--cb-danger', '--cb-bg'],
+  ['--cb-info', '--cb-bg'],
+  ['--cb-event', '--cb-event-bg'],
+  ['--cb-tutorial', '--cb-tutorial-bg'],
+]
+
+interface CvdResult {
+  scheme: string
+  distances: { group: string; a: string; b: string; vision: string; deltaE: number }[]
+  contrasts: { fg: string; bg: string; ratio: number; colours: [string, string] }[]
+}
+
+/** Every measurement for one scheme; translucent colours are painted over --cb-bg first. */
+function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
+  const page = over(resolveColour('--cb-bg', vars), { r: 1, g: 1, b: 1, a: 1 })
+  const solid = (token: string, under: Rgba = page): Rgba => over(resolveColour(token, vars), under)
+  const distances: CvdResult['distances'] = []
+  const contrasts: CvdResult['contrasts'] = []
+  const pair = (fg: string, bg: string): void => {
+    const b = solid(bg)
+    const f = solid(fg, b)
+    contrasts.push({ fg, bg, ratio: contrast(f, b), colours: [toHex(f), toHex(b)] })
+  }
+  for (const g of GROUPS) {
+    const shown = g.members.map(([label, fg, bg]) => {
+      pair(fg, bg)
+      return { label, colour: solid(fg, solid(bg)) }
+    })
+    for (const [i, a] of shown.entries()) {
+      for (const b of shown.slice(i + 1)) {
+        for (const v of VISIONS) {
+          const see = (c: Rgba): Rgba => (v === 'normal' ? c : simulate(c, v))
+          const deltaE = deltaE2000(toLab(see(a.colour)), toLab(see(b.colour)))
+          distances.push({ group: g.name, a: a.label, b: b.label, vision: v, deltaE })
+        }
+      }
+    }
+  }
+  for (const [fg, bg] of TEXT_PAIRS) {
+    pair(fg, bg)
+  }
+  return { scheme, distances, contrasts }
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const css = readFileSync(join(import.meta.dirname, '../.vitepress/theme/tokens.css'), 'utf8')
+  const { light, dark } = schemeVars(css)
+  const results = [measure('light', light), measure('dark', dark)]
+  const { waivers } = JSON.parse(readFileSync(join(import.meta.dirname, 'cvd-waivers.json'), 'utf8')) as {
+    waivers: { pair: string; reason: string }[]
+  }
+  const usedWaivers = new Set<string>()
+  const problems: string[] = []
+  const waived: string[] = []
+  for (const r of results) {
+    for (const d of r.distances.filter((x) => x.deltaE < MIN_DELTA_E)) {
+      const key = `${r.scheme}:${d.a}/${d.b}`
+      const line = `${r.scheme}: ${d.group} ${d.a} vs ${d.b} under ${d.vision}: ΔE2000 ${d.deltaE.toFixed(1)} < ${String(MIN_DELTA_E)}`
+      if (waivers.some((w) => w.pair === key)) {
+        usedWaivers.add(key)
+        waived.push(line)
+      } else {
+        problems.push(line)
+      }
+    }
+    for (const c of r.contrasts.filter((x) => x.ratio < MIN_CONTRAST)) {
+      problems.push(
+        `${r.scheme}: ${c.fg} on ${c.bg} (${c.colours.join(' on ')}) is ${c.ratio.toFixed(2)}:1 < ${String(MIN_CONTRAST)}:1`,
+      )
+    }
+  }
+  for (const w of waivers.filter((x) => !usedWaivers.has(x.pair))) {
+    problems.push(`waiver ${w.pair} no longer needed: remove it from checks/cvd-waivers.json`)
+  }
+  const badges: { file: string; badge: string }[] = []
+  if (existsSync(DIST)) {
+    for (const f of walk(DIST).filter((x) => x.endsWith('.html'))) {
+      for (const badge of textlessBadges(readFileSync(join(DIST, f), 'utf8'))) {
+        badges.push({ file: f, badge })
+        problems.push(`${f}: badge with no text, colour is its only meaning: ${badge}`)
+      }
+    }
+  } else {
+    console.log('cvd: no .vitepress/dist, badge scan skipped (run npm run build first)')
+  }
+  const worst = results
+    .flatMap((r) => r.distances.map((d) => ({ ...d, scheme: r.scheme })))
+    .toSorted((a, b) => a.deltaE - b.deltaE)
+  const file = writeReport('cvd.json', {
+    minDeltaE: MIN_DELTA_E,
+    minContrast: MIN_CONTRAST,
+    results,
+    badges,
+    waived,
+    problems,
+  })
+  console.log(
+    `cvd: ${String(worst.length)} colour pairs x vision, ${String(results.reduce((n, r) => n + r.contrasts.length, 0))} contrast pairs, ${String(badges.length)} text-less badges, ${String(waived.length)} waived, ${String(problems.length)} problems. Report: ${file}`,
+  )
+  for (const w of worst.slice(0, 5)) {
+    console.log(`  closest: ${w.scheme} ${w.group} ${w.a}/${w.b} ${w.vision} ΔE ${w.deltaE.toFixed(1)}`)
+  }
+  for (const p of waived) {
+    console.log(`  waived: ${p}`)
+  }
+  for (const p of problems) {
+    console.log(`  ${p}`)
+  }
+  process.exit(problems.length > 0 ? 1 : 0)
+}

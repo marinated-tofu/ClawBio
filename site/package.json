@@ -34,6 +34,7 @@
     "test:size": "node checks/size.ts",
     "test:http": "node checks/http.ts",
     "guard": "node checks/guard.ts",
+    "test:cvd": "node checks/cvd.mts",
     "serve:dist": "node checks/serve.ts",
     "check:tokens": "node checks/tokens.mts"
   },
