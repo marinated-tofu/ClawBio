@@ -9,6 +9,10 @@
     ".vitepress/config.ts",
     ".vitepress/scripts/*.{mts,mjs}",
     "checks/*.mts",
+    // Browser and output audits (npm run test:a11y, test:sweep, ...); checks/lib.ts is shared by them.
+    "checks/{a11y,sweep,devtools,size,http,guard,serve}.ts",
+    "checks/visual.config.ts",
+    "checks/visual/*.spec.ts",
     "tests/**/*.test.ts",
     "*.config.{ts,mts}",
   ],

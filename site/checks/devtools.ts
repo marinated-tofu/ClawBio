@@ -66,6 +66,21 @@ const probe = `() => {
     .slice(0, 5).map((el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''))
   return { vw, scrollWidth: document.documentElement.scrollWidth, wide }
 }`
+/** Weighted audits of a Lighthouse category that did not pass. */
+function failingAudits(
+  report: {
+    categories: Record<string, { auditRefs?: { id: string; weight: number }[] }>
+    audits: Record<string, { score: number | null }>
+  },
+  category: string,
+): string[] {
+  const below = (id: string) => {
+    const score = report.audits[id]?.score
+    return typeof score === 'number' && score < 1
+  }
+  return (report.categories[category]?.auditRefs ?? []).filter((a) => a.weight > 0 && below(a.id)).map((a) => a.id)
+}
+
 const waived = (page: string, check: string) =>
   waivers.find((w) => (w.page === page || w.page === '*') && w.check === check)
 
@@ -125,9 +140,7 @@ try {
       scores[id] = c.score === null ? null : Math.round(c.score * 100)
     for (const id of ['accessibility', 'best-practices']) {
       if ((scores[id] ?? 0) < 100) {
-        const failed = (lhr!.categories[id]?.auditRefs ?? [])
-          .filter((a) => a.weight > 0 && lhr!.audits[a.id]?.score !== null && (lhr!.audits[a.id]?.score ?? 1) < 1)
-          .map((a) => a.id)
+        const failed = failingAudits(lhr!, id)
         flag(id, `${id} ${scores[id]} (${failed.join(', ')})`)
       }
     }

@@ -18,13 +18,23 @@ async function get(path: string, expect = 200, type?: RegExp, body?: RegExp): Pr
   checks.push({ path, status: res.status, type: ct.split(';')[0]!, ms: Math.round(performance.now() - start) })
   try {
     assert.equal(res.status, expect, `${path}: HTTP ${res.status}`)
-    if (type) assert.match(ct, type, `${path}: content-type ${ct}`)
-    if (ct.includes('text/html') && expect === 200) assert.match(text, /<title>[^<]+<\/title>/, `${path}: no <title>`)
-    if (body) assert.match(text, body, `${path}: body does not match ${body}`)
+    checkBody(path, ct, text, { type, body, page: ct.includes('text/html') && expect === 200 })
   } catch (e) {
     failures.push((e as Error).message)
   }
   return text
+}
+
+/** Content type, a <title> on HTML pages, and an expected body pattern. */
+function checkBody(
+  path: string,
+  ct: string,
+  text: string,
+  want: { type: RegExp | undefined; body: RegExp | undefined; page: boolean },
+) {
+  if (want.type) assert.match(ct, want.type, `${path}: content-type ${ct}`)
+  if (want.page) assert.match(text, /<title>[^<]+<\/title>/, `${path}: no <title>`)
+  if (want.body) assert.match(text, want.body, `${path}: body does not match ${want.body}`)
 }
 
 const html = /text\/html/

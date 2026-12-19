@@ -2,7 +2,7 @@
 // skill pages, at 390 and 1440px wide in light and dark. Fails on any violation or sideways scroll.
 //   npm run build && npm run test:a11y          (A11Y_SKILLS=n changes the sample size, default 12)
 import { AxeBuilder } from '@axe-core/playwright'
-import { chromium } from 'playwright-core'
+import { chromium, type Page } from 'playwright-core'
 import { BASE, launchOptions, localOnly, pageSets, sample, serve, writeReport } from './lib.ts'
 
 // 'experimental' adds rules axe has not yet made default, such as label-content-name-mismatch (WCAG 2.5.3).
@@ -23,6 +23,29 @@ type Result = {
   error?: string
 }
 const results: Result[] = []
+const failed = (r: Result) => Boolean(r.error ?? (r.overflow || r.violations.length > 0))
+const describe = (r: Result) =>
+  [r.error, r.overflow ? 'overflow' : '', ...r.violations.map((v) => `${v.id}(${v.targets.length}) ${v.targets[0]}`)]
+    .filter(Boolean)
+    .join('; ')
+
+/** Load one page, run axe on it and check for sideways scroll; fills in r. */
+async function scan(page: Page, r: Result): Promise<void> {
+  const res = await page.goto(origin + r.page, { waitUntil: 'load' })
+  const status = res?.status() ?? 0
+  if (status !== (r.page === NOT_FOUND ? 404 : 200)) throw new Error(`HTTP ${status}`)
+  // Render every section so axe can measure contrast below the fold (the theme defers them with
+  // content-visibility: auto for speed; skipped content would only show up as 'incomplete').
+  await page.addStyleTag({ content: '.vp-doc * { content-visibility: visible !important; }' })
+  await page.evaluate(() => document.fonts.ready)
+  const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze()
+  r.violations = axe.violations.map((v) => ({
+    id: v.id,
+    impact: v.impact ?? null,
+    targets: v.nodes.slice(0, 5).map((n) => n.target.join(' ')),
+  }))
+  r.overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+}
 try {
   // The four width x scheme passes run side by side, one browser context each.
   const combos = [390, 1440].flatMap((width) => (['light', 'dark'] as const).map((scheme) => [width, scheme] as const))
@@ -40,25 +63,9 @@ try {
       const page = await context.newPage()
       for (const path of pages) {
         const r: Result = { page: path, width, scheme, violations: [], overflow: false }
-        try {
-          const res = await page.goto(origin + path, { waitUntil: 'load' })
-          if (!res?.ok() && !(path === NOT_FOUND && res?.status() === 404)) throw new Error(`HTTP ${res?.status()}`)
-          await page.evaluate(() => document.fonts.ready)
-          const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze()
-          r.violations = axe.violations.map((v) => ({
-            id: v.id,
-            impact: v.impact ?? null,
-            targets: v.nodes.slice(0, 5).map((n) => n.target.join(' ')),
-          }))
-          r.overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
-        } catch (e) {
-          r.error = (e as Error).message
-        }
+        await scan(page, r).catch((e: Error) => (r.error = e.message))
         results.push(r)
-        if (r.error || r.overflow || r.violations.length)
-          console.log(
-            `FAIL ${path} ${width}px ${scheme}: ${r.error ?? ''}${r.overflow ? ' overflow' : ''} ${r.violations.map((v) => `${v.id}(${v.targets.length}) ${v.targets[0]}`).join('; ')}`,
-          )
+        if (failed(r)) console.log(`FAIL ${path} ${width}px ${scheme}: ${describe(r)}`)
       }
       await context.close()
     }),
@@ -67,7 +74,7 @@ try {
   await browser.close()
   server.close()
 }
-const failing = results.filter((r) => r.error || r.overflow || r.violations.length)
+const failing = results.filter(failed)
 const file = writeReport('a11y.json', {
   tags: TAGS,
   pages: pages.length,

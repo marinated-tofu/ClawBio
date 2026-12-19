@@ -7,9 +7,9 @@ import { dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { BrowserContext, LaunchOptions } from 'playwright-core'
 
-export const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const DIST = join(SITE, '.vitepress/dist')
-export const RESULTS = join(SITE, '.cache/test-results')
+const RESULTS = join(SITE, '.cache/test-results')
 export const BASE = (process.env.DOCS_BASE ?? '/docs/').replace(/\/?$/, '/')
 
 const TYPES: Record<string, string> = {
@@ -33,17 +33,36 @@ const TYPES: Record<string, string> = {
   '.pdf': 'application/pdf',
 }
 
+/** Files that may serve a path relative to BASE: a folder's index, or the file, its .html or its index. */
+const candidatesFor = (rel: string) =>
+  rel === '' || rel.endsWith('/') ? [rel + 'index.html'] : [rel, rel + '.html', rel + '/index.html']
+
+const isFile = (f: string) => f.startsWith(DIST) && existsSync(f) && statSync(f).isFile()
+
 /** Resolve a URL path under BASE to a file in dist, the way GitHub Pages does with clean URLs. */
-export function fileFor(pathname: string): string | null {
+function fileFor(pathname: string): string | null {
   if (!pathname.startsWith(BASE)) return null
   const rel = decodeURIComponent(pathname.slice(BASE.length))
-  const candidates = rel === '' || rel.endsWith('/') ? [rel + 'index.html'] : [rel, rel + '.html', rel + '/index.html']
-  for (const c of candidates) {
-    const f = join(DIST, c)
-    if (!f.startsWith(DIST)) return null
-    if (existsSync(f) && statSync(f).isFile()) return f
+  return (
+    candidatesFor(rel)
+      .map((c) => join(DIST, c))
+      .find(isFile) ?? null
+  )
+}
+
+/** Status, headers and file for a request path: the page, or 404.html with status 404. */
+function respond(pathname: string): { status: number; file: string; headers: Record<string, string> } {
+  const file = fileFor(pathname)
+  const served = file ?? join(DIST, '404.html')
+  const immutable = served.includes('/assets/')
+  return {
+    status: file ? 200 : 404,
+    file: served,
+    headers: {
+      'content-type': TYPES[extname(served)] ?? 'application/octet-stream',
+      'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
+    },
   }
-  return null
 }
 
 /** Serve dist on 127.0.0.1 (a random port by default). */
@@ -55,13 +74,8 @@ export async function serve(port = Number(process.env.PORT ?? 0)): Promise<{ ori
       res.writeHead(301, { location: BASE }).end()
       return
     }
-    const file = fileFor(pathname)
-    const body = readFileSync(file ?? join(DIST, '404.html'))
-    res.writeHead(file ? 200 : 404, {
-      'content-type': TYPES[extname(file ?? '404.html')] ?? 'application/octet-stream',
-      'cache-control': file?.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
-    })
-    res.end(body)
+    const r = respond(pathname)
+    res.writeHead(r.status, r.headers).end(readFileSync(r.file))
   })
   await new Promise<void>((r) => server.listen(port, '127.0.0.1', r))
   const addr = server.address()
@@ -84,7 +98,7 @@ export function builtPages(): string[] {
 }
 
 /** True when a built page is a file copied as-is from public/ (legacy HTML decks and slides), not a VitePress page. */
-export function fromPublic(path: string): boolean {
+function fromPublic(path: string): boolean {
   const rel = path.slice(BASE.length)
   return [rel, rel + '.html', rel + 'index.html', rel + '/index.html'].some(
     (f) => f && existsSync(join(SITE, 'public', f)) && statSync(join(SITE, 'public', f)).isFile(),

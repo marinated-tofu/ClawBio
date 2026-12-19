@@ -3,23 +3,38 @@ import type { MarkdownRenderer } from 'vitepress'
 // A Markdown table whose top-left header cell is empty is a matrix: its first column labels the rows.
 // Render those cells as <th scope="row"> so screen readers announce them with each value
 // (axe td-has-header; WCAG 1.3.1). Tables with a first header label are left as they are.
+type Token = ReturnType<MarkdownRenderer['parse']>[number]
+
+/** Index of the first header cell of the table opening at i, when that cell is empty; else -1. */
+function emptyCornerAt(t: Token[], i: number): number {
+  const th = t.findIndex((tok, j) => j > i && tok.type === 'th_open')
+  return th >= 0 && t[th + 1]?.content.trim() === '' ? th : -1
+}
+
+/** Turn the cell opening at j (and its closing token) into a row header. */
+function toRowHeader(t: Token[], j: number): void {
+  const open = t[j]!
+  const close = t.findIndex((tok, k) => k > j && tok.type === 'td_close')
+  open.type = 'th_open'
+  open.tag = 'th'
+  open.attrSet('scope', 'row')
+  t[close]!.type = 'th_close'
+  t[close]!.tag = 'th'
+}
+
+/** Rewrite the first cell of each body row of a matrix table that starts at token from. */
+function markRows(t: Token[], from: number): void {
+  for (let j = from; j < t.length && t[j]!.type !== 'table_close'; j++) {
+    if (t[j]!.type === 'tr_open' && t[j + 1]?.type === 'td_open') toRowHeader(t, j + 1)
+  }
+}
+
 export function rowHeaders(md: MarkdownRenderer): void {
   md.core.ruler.push('clawbio-row-headers', (state) => {
     const t = state.tokens
-    for (let i = 0; i < t.length; i++) {
-      if (t[i]!.type !== 'table_open') continue
-      const firstTh = t.findIndex((tok, j) => j > i && tok.type === 'th_open')
-      if (firstTh < 0 || t[firstTh + 1]?.content.trim() !== '') continue
-      for (let j = firstTh; j < t.length && t[j]!.type !== 'table_close'; j++) {
-        if (t[j]!.type !== 'tr_open' || t[j + 1]?.type !== 'td_open') continue
-        const open = t[j + 1]!
-        open.type = 'th_open'
-        open.tag = 'th'
-        open.attrSet('scope', 'row')
-        const close = t.findIndex((tok, k) => k > j + 1 && tok.type === 'td_close')
-        t[close]!.type = 'th_close'
-        t[close]!.tag = 'th'
-      }
-    }
+    t.forEach((tok, i) => {
+      const corner = tok.type === 'table_open' ? emptyCornerAt(t, i) : -1
+      if (corner >= 0) markRows(t, corner)
+    })
   })
 }

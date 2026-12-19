@@ -24,13 +24,9 @@ async function worker() {
   for (let p = queue.shift(); p; p = queue.shift()) {
     const page = await context.newPage()
     const errs: string[] = []
+    // Aborted third-party requests (embeds, analytics) log ERR_BLOCKED_BY_CLIENT; not a site error.
     page.on('console', (m) => {
-      if (m.type() !== 'error') return
-      const text = m.text()
-      // Aborted third-party requests (embeds, analytics) log ERR_BLOCKED_BY_CLIENT; not a site error.
-      if (/ERR_BLOCKED_BY_CLIENT|net::ERR_FAILED/.test(text) && !m.location().url.startsWith(origin)) return
-      if (/ERR_BLOCKED_BY_CLIENT/.test(text)) return
-      errs.push(text.slice(0, 200))
+      if (m.type() === 'error' && !/ERR_BLOCKED_BY_CLIENT/.test(m.text())) errs.push(m.text().slice(0, 200))
     })
     page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message.slice(0, 200)))
     page.on('response', (r) => {
