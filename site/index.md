@@ -128,7 +128,7 @@ Copy the whole block into the agent and press <kbd>Enter</kbd>. The agent instal
 I am a biologist with no programming experience. Please set up ClawBio for me
 and run its first demo, explaining what you are doing in plain language.
 
-1. Check whether Python 3.11 or newer is installed. If it is not, install it
+1. Check whether Python {{ facts.pythonMin }} or newer is installed. If it is not, install it
    for my operating system and confirm it works.
 2. Install ClawBio with: pip install clawbio
 3. Run: clawbio run pharmgx --demo
@@ -152,7 +152,7 @@ Next: [Step 1 of the ClawBio tutorial series](/tutorials/run-your-first-skill) p
 ## Quick install (already have Python?)
 
 ```bash
-pip install clawbio                 # Python 3.11+
+pip install clawbio                 # Python {{ facts.pythonMin }}+
 clawbio run pharmgx --demo
 ```
 

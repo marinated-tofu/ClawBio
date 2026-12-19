@@ -22,11 +22,11 @@
   --cb-text-muted: #475569;
   --cb-text-body: rgb(0 0 0 / 87%);
   --cb-heading-accent: #1b5e20;
-  --cb-accent: #2e7d32; /* a11y: Material green #4caf50 is 2.8:1 on white */
-  --cb-accent-hover: #1b5e20;
+  --cb-accent: #1b5e20; /* a11y: Material green #4caf50 is 2.8:1 on white; #1b5e20 is clawbio.css's light hero colour */
+  --cb-accent-hover: #2e7d32;
   --cb-on-accent: #fff;
-  --cb-link: #2e7d32; /* a11y: Material link colour #4caf50 is 2.8:1 on white */
-  --cb-link-hover: #1b5e20;
+  --cb-link: #1b5e20; /* a11y: Material link colour #4caf50 is 2.8:1 on white */
+  --cb-link-hover: #2e7d32;
   --cb-focus: #0969da;
   --cb-accent-soft: rgb(46 125 50 / 10%);
   --cb-accent-line: rgb(46 125 50 / 40%);
@@ -43,13 +43,13 @@
   --cb-intermediate-bg: #fef3c7;
   --cb-advanced: #b91c1c; /* a11y: #dc2626 on #fee2e2 is 4.0:1 */
   --cb-advanced-bg: #fee2e2;
-  --cb-event: #1d4ed8; /* a11y: #2563eb on #dbeafe is 4.3:1 */
+  --cb-event: #1d4ed8; /* a11y: #2563eb on #dbeafe is 4.2:1 */
   --cb-event-bg: #dbeafe;
-  --cb-tutorial: #6d28d9; /* a11y: #7c3aed on #ede9fe is 4.4:1 */
+  --cb-tutorial: #7c3aed;
   --cb-tutorial-bg: #ede9fe;
-  --cb-warn: #9a6700;
-  --cb-danger: #cf222e;
-  --cb-info: #0969da;
+  --cb-warn: #7d4e00;
+  --cb-danger: #a40e26;
+  --cb-info: #0550ae;
   --cb-warn-soft: rgb(154 103 0 / 10%);
   --cb-danger-soft: rgb(207 34 46 / 10%);
   --cb-info-soft: rgb(9 105 218 / 10%);
@@ -83,7 +83,7 @@
   --cb-beginner-bg: rgb(63 185 80 / 15%);
   --cb-intermediate: #d29922;
   --cb-intermediate-bg: rgb(210 153 34 / 15%);
-  --cb-advanced: #f85149;
+  --cb-advanced: #ff7b72; /* a11y: #f85149 on its tint over #161b22 is 4.35:1 */
   --cb-advanced-bg: rgb(248 81 73 / 15%);
   --cb-event: #a5d6ff;
   --cb-event-bg: rgb(165 214 255 / 15%);

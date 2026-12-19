@@ -109,7 +109,6 @@
   color: var(--cb-accent);
 }
 
-
 /* ---------- typeset (clawbio.css "Breathing room") ---------- */
 .vp-doc {
   font-size: 1.0625rem;
@@ -509,6 +508,9 @@
 
 .VPFooter .message a,
 .VPFooter .copyright a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
   color: var(--cb-text-muted);
   text-decoration: none;
 }

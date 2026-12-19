@@ -5,16 +5,24 @@ import { defineConfig, type DefaultTheme } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import llmstxt from 'vitepress-plugin-llms'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
+import type { Facts } from './types.ts'
 
 // Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
 const read = (p: string) => JSON.parse(readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8'))
-const facts = read('./generated/facts.json') as { skillCount: number; pythonVersion: string; repo: string }
+const facts = read('./generated/facts.json') as Facts
 const skills = read('./generated/skills.json') as Array<{ name: string; title: string; status: string }>
 const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
 
 // Served at clawbio.ai/docs/ next to the landing pages; DOCS_BASE=/ for a root deploy.
 const base = process.env.DOCS_BASE ?? '/docs/'
 const PUBLIC = fileURLToPath(new URL('../public', import.meta.url))
+
+/** Replaces `{{ facts.<key> }}` with the generated value; an unknown key fails the build. */
+const fillFacts = (text: string): string =>
+  text.replace(/\{\{\s*facts\.(\w+)\s*\}\}/g, (_, key: string) => {
+    if (!(key in facts)) throw new Error(`Unknown fact "${key}" (see .vitepress/generated/facts.json)`)
+    return String(facts[key as keyof Facts])
+  })
 
 /** Raw HTML links get the base prefixed (VitePress only rebases Markdown links). */
 const rebase = (html: string): string =>
@@ -214,6 +222,13 @@ export default defineConfig({
     config(md) {
       md.use(groupIconMdPlugin)
       md.use(tabsMarkdownPlugin)
+      // `{{ facts.pythonMin }}` anywhere in a page, code blocks included, becomes the value from
+      // generated/facts.json (pyproject.toml, catalog.json), so pages never hand-type them.
+      md.core.ruler.push('clawbio_facts', (state) => {
+        for (const token of state.tokens)
+          for (const t of [token, ...(token.children ?? [])])
+            if (t.content.includes('{{')) t.content = fillFacts(t.content)
+      })
       // Decks, slides and data files live in public/. Links to them must skip the SPA router
       // and VitePress' .html -> clean-URL rewrite, so they get target="_self" (VitePress then
       // only prefixes the base). Raw HTML (cards, buttons) gets the base prefixed here too.
@@ -231,7 +246,18 @@ export default defineConfig({
     },
   },
   vite: {
+    // vitepress-plugin-tabs builds element ids from tab labels, so "Claude Code" yields
+    // aria-controls="panel-Claude Code-…", which ARIA reads as two ids (axe aria-valid-attr-value).
+    ssr: { noExternal: ['vitepress-plugin-tabs'] },
     plugins: [
+      {
+        name: 'clawbio:tab-ids',
+        enforce: 'pre',
+        transform(code, id) {
+          if (!id.includes('vitepress-plugin-tabs/dist/client')) return null
+          return code.replace(/`(tab|panel)-\$\{(tabLabel|__props\.label)\}-/g, "`$1-${$2.replace(/\\s+/g, '-')}-")
+        },
+      },
       groupIconVitePlugin(),
       llmstxt({
         domain: 'https://clawbio.ai',

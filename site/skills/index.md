@@ -4,10 +4,6 @@ layout: page
 outline: false
 ---
 
-<script setup>
-import facts from '../.vitepress/generated/facts.json'
-</script>
-
 <div class="vp-doc skills-page">
 
 <p class="eyebrow">The ClawBio library</p>

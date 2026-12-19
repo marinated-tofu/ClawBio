@@ -16,7 +16,7 @@ Deploy **RoboTerri** — a Telegram bot that runs ClawBio bioinformatics skills 
 
 ## Prerequisites
 
-- Python 3.11+
+- Python {{ facts.pythonMin }}+
 - ClawBio cloned and working (`python3 clawbio.py run pharmgx --demo`)
 - A Telegram account
 - An API key from any OpenAI-compatible LLM provider
