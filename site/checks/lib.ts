@@ -2,7 +2,7 @@
 // Every check serves the built site (.vitepress/dist) under DOCS_BASE, the same base the build used,
 // so links and assets resolve exactly as they will on clawbio.ai/docs/.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { createServer, type Server } from 'node:http'
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
@@ -51,44 +51,50 @@ function fileFor(pathname: string): string | null {
   )
 }
 
-/** Status, headers and file for a request path: the page, or 404.html with status 404. */
-function respond(pathname: string): { status: number; file: string; headers: Record<string, string> } {
-  const file = fileFor(pathname)
-  const served = file ?? join(DIST, '404.html')
-  const immutable = served.includes('/assets/')
-  return {
-    status: file ? 200 : 404,
-    file: served,
-    headers: {
-      'content-type': TYPES[extname(served)] ?? 'application/octet-stream',
-      'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
-    },
+const NOT_FOUND = join(DIST, '404.html')
+const typeOf = (file: string) => TYPES[extname(file)] ?? 'application/octet-stream'
+const cacheFor = (file: string) => (file.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache')
+// GitHub Pages gzips text responses; do the same so Lighthouse sees production-sized transfers
+// (SERVE_GZIP=0 turns it off, to compare with an uncompressed static server).
+const GZIP = process.env.SERVE_GZIP !== '0'
+const compressible = (type: string) => /text|json|xml|svg|javascript/.test(type)
+const acceptsGzip = (req: IncomingMessage) => /gzip/.test(String(req.headers['accept-encoding']))
+
+/** Send a file from dist, gzipped when the client and the type allow it. */
+function send(req: IncomingMessage, res: ServerResponse, status: number, file: string): void {
+  const headers: Record<string, string> = { 'content-type': typeOf(file), 'cache-control': cacheFor(file) }
+  const body = readFileSync(file)
+  if (!(GZIP && acceptsGzip(req) && compressible(headers['content-type']!))) {
+    res.writeHead(status, headers).end(body)
+    return
   }
+  res.writeHead(status, { ...headers, 'content-encoding': 'gzip', vary: 'Accept-Encoding' }).end(gzipSync(body))
+}
+
+/** One request: BASE without its slash redirects; a page or file, else 404.html. */
+const pathOf = (req: IncomingMessage) => new URL(req.url ?? '/', 'http://x').pathname
+
+function handle(req: IncomingMessage, res: ServerResponse): void {
+  const pathname = pathOf(req)
+  if (pathname === BASE.slice(0, -1)) {
+    res.writeHead(301, { location: BASE }).end()
+    return
+  }
+  const file = fileFor(pathname)
+  send(req, res, file ? 200 : 404, file ?? NOT_FOUND)
+}
+
+const portOf = (server: Server) => {
+  const addr = server.address()
+  return typeof addr === 'object' && addr ? addr.port : 0
 }
 
 /** Serve dist on 127.0.0.1 (a random port by default). */
 export async function serve(port = Number(process.env.PORT ?? 0)): Promise<{ origin: string; server: Server }> {
   if (!existsSync(join(DIST, 'index.html'))) throw new Error(`No build in ${DIST}; run npm run build first`)
-  const server = createServer((req, res) => {
-    const { pathname } = new URL(req.url ?? '/', 'http://x')
-    if (pathname === BASE.slice(0, -1)) {
-      res.writeHead(301, { location: BASE }).end()
-      return
-    }
-    const r = respond(pathname)
-    const body = readFileSync(r.file)
-    // GitHub Pages gzips text responses; do the same so Lighthouse sees production-sized transfers
-    // (SERVE_GZIP=0 turns it off, to compare with an uncompressed static server).
-    const gzip =
-      process.env.SERVE_GZIP !== '0' &&
-      /gzip/.test(String(req.headers['accept-encoding'])) &&
-      /text|json|xml|svg|javascript/.test(r.headers['content-type']!)
-    res.writeHead(r.status, gzip ? { ...r.headers, 'content-encoding': 'gzip', vary: 'Accept-Encoding' } : r.headers)
-    res.end(gzip ? gzipSync(body) : body)
-  })
+  const server = createServer(handle)
   await new Promise<void>((r) => server.listen(port, '127.0.0.1', r))
-  const addr = server.address()
-  return { origin: `http://127.0.0.1:${typeof addr === 'object' && addr ? addr.port : port}`, server }
+  return { origin: `http://127.0.0.1:${portOf(server)}`, server }
 }
 
 /** Every file under a directory, relative to it. */

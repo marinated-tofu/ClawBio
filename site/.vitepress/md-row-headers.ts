@@ -24,10 +24,13 @@ function toRowHeader(t: Token[], j: number): void {
 
 /** Rewrite the first cell of each body row of a matrix table that starts at token from. */
 function markRows(t: Token[], from: number): void {
-  for (let j = from; j < t.length && t[j]!.type !== 'table_close'; j++) {
-    if (t[j]!.type === 'tr_open' && t[j + 1]?.type === 'td_open') toRowHeader(t, j + 1)
-  }
+  const end = t.findIndex((tok, k) => k > from && tok.type === 'table_close')
+  const rowStarts = t.slice(from, end).flatMap((tok, k) => (isBodyRow(tok, t[from + k + 1]) ? [from + k + 1] : []))
+  for (const j of rowStarts) toRowHeader(t, j)
 }
+
+/** A table row whose first cell is a data cell. */
+const isBodyRow = (tok: Token, next: Token | undefined) => tok.type === 'tr_open' && next?.type === 'td_open'
 
 export function rowHeaders(md: MarkdownRenderer): void {
   md.core.ruler.push('clawbio-row-headers', (state) => {

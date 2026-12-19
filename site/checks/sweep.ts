@@ -3,7 +3,7 @@
 // Requests to other hosts are aborted (they are not ours to test, and CI has no stable network to them),
 // so console noise caused by those aborts is ignored; everything served from dist must load cleanly.
 //   npm run build && npm run test:sweep
-import { chromium } from 'playwright-core'
+import { chromium, type Page } from 'playwright-core'
 import { builtPages, launchOptions, serve, writeReport } from './lib.ts'
 
 const pages = builtPages()
@@ -20,26 +20,37 @@ await context.route(
 )
 const bad: Record<string, string[]> = {}
 const queue = [...pages]
+/** Record console errors, page errors and failed same-origin responses of one page. */
+function listen(page: Page, errs: string[]): void {
+  // Aborted third-party requests (embeds, analytics) log ERR_BLOCKED_BY_CLIENT; not a site error.
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/ERR_BLOCKED_BY_CLIENT/.test(m.text())) errs.push(m.text().slice(0, 200))
+  })
+  page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message.slice(0, 200)))
+  page.on('response', (r) => {
+    if (r.status() >= 400 && r.url().startsWith(origin)) errs.push(`${r.status()} ${r.url().slice(origin.length)}`)
+  })
+}
+
+/** Load one page and return what went wrong on it. */
+async function visit(p: string): Promise<string[]> {
+  const page = await context.newPage()
+  const errs: string[] = []
+  listen(page, errs)
+  const status = await page
+    .goto(origin + p, { waitUntil: 'load', timeout: 30000 })
+    .then((res) => res?.status() ?? 0)
+    .catch((e: Error) => (errs.push('NAV ' + e.message.slice(0, 120)), 200))
+  if (status !== 200) errs.push(`${status} ${p}`)
+  await page.waitForTimeout(250)
+  await page.close()
+  return [...new Set(errs)]
+}
+
 async function worker() {
   for (let p = queue.shift(); p; p = queue.shift()) {
-    const page = await context.newPage()
-    const errs: string[] = []
-    // Aborted third-party requests (embeds, analytics) log ERR_BLOCKED_BY_CLIENT; not a site error.
-    page.on('console', (m) => {
-      if (m.type() === 'error' && !/ERR_BLOCKED_BY_CLIENT/.test(m.text())) errs.push(m.text().slice(0, 200))
-    })
-    page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message.slice(0, 200)))
-    page.on('response', (r) => {
-      if (r.status() >= 400 && r.url().startsWith(origin)) errs.push(`${r.status()} ${r.url().slice(origin.length)}`)
-    })
-    const res = await page.goto(origin + p, { waitUntil: 'load', timeout: 30000 }).catch((e: Error) => {
-      errs.push('NAV ' + e.message.slice(0, 120))
-      return null
-    })
-    if (res && !res.ok()) errs.push(`${res.status()} ${p}`)
-    await page.waitForTimeout(250)
-    if (errs.length) bad[p] = [...new Set(errs)]
-    await page.close()
+    const errs = await visit(p)
+    if (errs.length) bad[p] = errs
   }
 }
 await Promise.all(Array.from({ length: 4 }, worker))
