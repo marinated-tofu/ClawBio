@@ -1,0 +1,83 @@
+/* Tailwind v4 layered after the VitePress default theme; preflight is skipped so
+   VitePress keeps owning base element styles. */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@plugin '@tailwindcss/typography';
+
+@source '../../**/*.md';
+@source './**/*.vue';
+
+@theme {
+  --color-claw-50: #eefbf1;
+  --color-claw-500: #3fb950;
+  --color-claw-700: #1a7f37;
+  --color-claw-900: #0f4d22;
+}
+
+/* Brand: light-mode values meet WCAG AA (>= 4.5:1) as text on white. */
+:root {
+  /* #116329 keeps inline code (brand-1 on --vp-code-bg / table stripes) above 4.5:1. */
+  --vp-c-brand-1: #116329;
+  --vp-c-brand-2: #1a7f37;
+  --vp-c-brand-3: #1a7f37;
+  --vp-c-brand-soft: rgb(63 185 80 / 14%);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #1a7f37 20%, #0969da);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, #3fb95055 50%, #58a6ff55 50%);
+  --vp-home-hero-image-filter: blur(56px);
+  --vp-button-brand-bg: #1a7f37;
+  --vp-button-brand-hover-bg: #176e30;
+  --vp-button-brand-active-bg: #0f4d22;
+
+  /* Darker muted text than the default theme for AA contrast on soft backgrounds. */
+  --vp-c-text-2: rgb(60 60 67 / 85%);
+  --vp-c-text-3: rgb(60 60 67 / 72%);
+}
+
+.dark {
+  --vp-c-brand-1: #3fb950;
+  --vp-c-brand-2: #56d364;
+  --vp-c-brand-3: #238636;
+  --vp-c-brand-soft: rgb(63 185 80 / 16%);
+  --vp-home-hero-name-background: linear-gradient(120deg, #3fb950 20%, #58a6ff);
+  --vp-button-brand-bg: #238636;
+  --vp-button-brand-hover-bg: #2ea043;
+  --vp-button-brand-active-bg: #1a7f37;
+  --vp-button-brand-text: #fff;
+  --vp-c-text-2: rgb(235 235 245 / 78%);
+  --vp-c-text-3: rgb(235 235 245 / 64%);
+}
+
+.status-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.6rem;
+  vertical-align: middle;
+}
+
+.status-badge.mvp {
+  color: #0f4d22;
+  background: #d2f4da;
+}
+
+.status-badge.planned {
+  color: #3d3d3d;
+  background: #ececec;
+}
+
+.dark .status-badge.mvp {
+  color: #d2f4da;
+  background: #1a4d2a;
+}
+
+.dark .status-badge.planned {
+  color: #ececec;
+  background: #3a3a3f;
+}

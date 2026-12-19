@@ -1,0 +1,53 @@
+{
+  "name": "clawbio-docs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generate": "node .vitepress/scripts/generate-skills.mjs",
+    "predev": "npm run generate",
+    "dev": "vitepress dev",
+    "prebuild": "npm run generate",
+    "build": "vitepress build",
+    "preview": "vitepress preview --port 4173",
+    "lint": "npm run generate && npm run lint:oxlint && npm run lint:eslint && npm run lint:style && npm run lint:format && npm run lint:md",
+    "lint:oxlint": "oxlint --deny-warnings .vitepress",
+    "lint:eslint": "eslint .",
+    "lint:style": "stylelint \".vitepress/theme/**/*.{css,vue}\"",
+    "lint:format": "prettier --check .",
+    "lint:md": "markdownlint-cli2",
+    "format": "prettier --write .",
+    "test:a11y": "node .vitepress/scripts/a11y.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "eslint": "^10.17.0",
+    "eslint-plugin-oxlint": "^1.98.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "eslint-plugin-vuejs-accessibility": "^2.6.3",
+    "globals": "^17.15.0",
+    "gray-matter": "^4.0.3",
+    "markdownlint-cli2": "^0.25.0",
+    "oxlint": "^1.98.0",
+    "playwright-core": "^1.66.1",
+    "postcss-html": "^2.0.1",
+    "prettier": "^3.10.3",
+    "stylelint": "^18.2.0",
+    "stylelint-config-html": "^2.0.0",
+    "stylelint-config-recommended-vue": "^2.0.0",
+    "stylelint-config-standard": "^41.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitepress": "^2.0.0-alpha.21",
+    "vitepress-plugin-group-icons": "^1.8.2",
+    "vitepress-plugin-llms": "^1.15.0",
+    "vue": "^3.5.48",
+    "vue-eslint-parser": "^10.5.1"
+  }
+}
