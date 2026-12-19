@@ -28,33 +28,31 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: site/package-lock.json
 
-      - name: Build the docs site under the project path
+      # The same one build as pages.yml, under the project path and without CNAME
+      # (SITE_PREVIEW=1), so the preview never claims clawbio.ai.
+      - name: Build the site
         working-directory: site
         env:
           DOCS_BASE: /${{ github.event.repository.name }}/docs/
+          SITE_PREVIEW: "1"
+          GH_TOKEN: ${{ github.token }}
         run: |
           npm ci
           npm run build
-
-      # Same staging as pages.yml, minus CNAME so the preview never claims clawbio.ai.
-      - name: Stage the preview
-        run: |
-          mkdir _site
-          rsync -a --exclude .git --exclude .github --exclude docs --exclude site --exclude _site --exclude CNAME ./ _site/
-          cp -R site/.vitepress/dist _site/docs
-          touch _site/.nojekyll
 
       - name: Push to gh-pages
         env:
           TOKEN: ${{ github.token }}
         run: |
-          cd _site
+          cd site/.output
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

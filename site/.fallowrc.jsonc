@@ -2,13 +2,22 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/v3.59.1/schema.json",
   // Not part of the site's code: build output, generated pages and data, and decks and
   // assets copied as published.
-  "ignorePatterns": [".vitepress/dist/**", ".vitepress/cache/**", ".vitepress/generated/**", "public/**"],
+  "ignorePatterns": [
+    ".output/**",
+    "redirects-dist/**",
+    ".vitepress/dist/**",
+    ".vitepress/cache/**",
+    ".vitepress/generated/**",
+    "public/**",
+  ],
   // Run by path rather than imported: VitePress' config, node scripts and checks, the
   // tests, and the linters', formatter's and test runner's config files.
   "entry": [
     ".vitepress/config.ts",
     ".vitepress/scripts/*.{mts,mjs}",
     "checks/*.mts",
+    // The one site build (npm run build).
+    "scripts/build.mts",
     // Browser and output audits (npm run test:a11y, test:sweep, ...); checks/lib.ts is shared by them.
     "checks/{a11y,sweep,devtools,size,http,guard,serve}.ts",
     "checks/visual.config.ts",

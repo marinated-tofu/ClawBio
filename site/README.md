@@ -9,11 +9,31 @@ MkDocs Material) and renders every Markdown file in this repository.
 ```sh
 npm ci
 npm run dev              # generate pages + dev server (http://localhost:5173/docs/)
-npm run build            # generate + strict build (dead links, coverage and URL checks fail it)
-npm run typecheck        # vue-tsc --noEmit, strict tsconfig
-npm run build:redirects  # docs.clawbio.ai redirect bundle in redirects-dist/
-DOCS_BASE=/ npm run build  # build for a root deploy instead of /docs/
+npm run build            # the whole site: see "One build" below (also `make site` at the root)
+npm run verify           # format, lint, design tokens, typecheck, tests with coverage floors
+DOCS_BASE=/ npm run build  # docs at the root instead of /docs/
 ```
+
+## One build
+
+`npm run build` (`scripts/build.mts`) is the only build. It writes `site/.output/`, the whole
+deployable site, in this order:
+
+```text
+generate      .vitepress/scripts/generate.mts   catalog.json vs skill folders, leaderboard from
+                                                benchmarks.html, every docs page, facts, sidebars
+vitepress     VitePress build at DOCS_BASE      -> .vitepress/dist (the browser and output checks read it)
+agent-files   robots.txt, agent-skills index    -> .vitepress/dist
+redirects     docs.clawbio.ai redirect bundle   -> redirects-dist/
+stage         tracked root files (minus .github, docs/, site/) + dist at docs/  -> .output/
+live-numbers  scripts/build_site.py fills .output/index.html's data-stat spans (Python: it shares
+              build_catalog() with generate_catalog.py and pytest; skipped without PyYAML)
+```
+
+`--only <step>[,<step>]` runs single steps. `SITE_PREVIEW=1` leaves out CNAME and adds `.nojekyll`
+(fork previews); `SITE_LIVE_NUMBERS=0` skips the last step. `pages.yml` uploads `.output/` to
+GitHub Pages, `preview.yml` pushes it to a fork's gh-pages, and `docs.yml` runs every check on
+the same build.
 
 ## Where content comes from
 
@@ -84,21 +104,26 @@ Only where the original fails WCAG 2.2 AA (text 4.5:1):
 
 ## Deployment
 
-`.github/workflows/pages.yml` builds this site with base `/docs/` after `scripts/build_site.py`
-and stages the Pages artifact as the repository root (unchanged clawbio.ai pages, minus the
-`docs/` and `site/` sources) plus `site/.vitepress/dist` at `docs/`.
+- **clawbio.ai** (`.github/workflows/pages.yml`, push to main and daily): waits for a green
+  "Docs site" run for the commit, runs `npm run build` with `DOCS_BASE=/docs/`, and deploys
+  `site/.output` with GitHub Pages ("GitHub Actions" source). The redirect bundle is uploaded as
+  the `docs-clawbio-ai-redirects` artifact.
+- **Fork previews** (`.github/workflows/preview.yml`, any branch but main, outside
+  ClawBio/ClawBio): the same build with `DOCS_BASE=/<repo>/docs/` and `SITE_PREVIEW=1`, pushed to
+  the fork's gh-pages, e.g. <https://marinated-tofu.github.io/ClawBio/>.
 
-### docs.clawbio.ai cutover
+### Cutover
 
-docs.clawbio.ai becomes a redirect to clawbio.ai/docs/. `npm run build:redirects` (also
-uploaded by pages.yml as the `docs-clawbio-ai-redirects` artifact) writes:
+docs.clawbio.ai becomes a redirect to clawbio.ai/docs/: one `index.html` per old MkDocs URL
+(meta refresh, `rel=canonical`, `location.replace`), a `404.html` that sends any other path to
+the same path under clawbio.ai/docs/, `CNAME` (`docs.clawbio.ai`) and `.nojekyll`.
 
-- one `index.html` per old MkDocs URL (meta refresh, `rel=canonical`, `location.replace`) to the matching page;
-- `404.html`, which sends any other path (images, decks, data files) to the same path under clawbio.ai/docs/;
-- `CNAME` (`docs.clawbio.ai`) and `.nojekyll`.
+1. Merge this pull request.
+2. In ClawBio/ClawBio, Settings -> Pages -> Source: **GitHub Actions** (if not already).
+3. Copy `site/cutover/docs-repo-deploy.yml` over `ClawBio/docs/.github/workflows/deploy.yml`
+   (replaces `mkdocs gh-deploy`). It checks out ClawBio/ClawBio, runs
+   `node scripts/build.mts --only redirects` and publishes the bundle to ClawBio/docs's gh-pages.
+4. Optionally archive ClawBio/docs.
 
-At cutover, replace ClawBio/docs's `deploy.yml` (`mkdocs gh-deploy --force`) with a job that
-checks out ClawBio/ClawBio, runs `npm ci && npm run build:redirects` in `site/`, and publishes
-`site/redirects-dist` to the gh-pages branch; then archive ClawBio/docs. Until then nothing
-changes for docs.clawbio.ai. Follow-up: point the "Docs" links of the root pages
-(`index.html`, `skills.html`, `benchmarks.html`) at `/docs/`.
+Follow-up: point the "Docs" links of the root pages (`index.html`, `skills.html`,
+`benchmarks.html`) at `/docs/`.

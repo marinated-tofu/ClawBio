@@ -2,7 +2,7 @@
 //   robots.txt                              allow all, point at the sitemap VitePress writes
 //   .well-known/agent-skills/index.json     Agent Skills discovery index built from skills/catalog.json
 //   .well-known/agent-skills/<name>/SKILL.md each skill's SKILL.md, with its sha256 digest in the index
-// Runs as `postbuild`, separate from generate.mts, so it only touches dist.
+// The agent-files step of the one build (scripts/build.mts), separate from generate.mts, so it only touches dist.
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

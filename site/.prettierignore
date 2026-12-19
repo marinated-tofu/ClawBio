@@ -4,6 +4,7 @@ node_modules
 .vitepress/generated
 package-lock.json
 redirects-dist
+.output
 # Slide decks, data and images ported as-is from docs.clawbio.ai: served, not edited.
 public
 # Generated pages are listed in .gitignore, which Prettier also reads.

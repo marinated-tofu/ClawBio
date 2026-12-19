@@ -19,6 +19,9 @@ export const ignores = [
   'test-results/**',
   // Browser-audit reports (checks/*.ts write to .cache/test-results).
   '.cache/**',
+  // The staged site and redirect bundle (npm run build).
+  '.output/**',
+  'redirects-dist/**',
   'public/**',
 ]
 

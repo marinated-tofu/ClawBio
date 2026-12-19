@@ -30,6 +30,7 @@
     ".vitepress/**/*.vue",
     "tests/**/*.ts",
     "checks/**/*.mts",
+    "scripts/**/*.mts",
     "checks/**/*.ts",
     "*.ts",
     "*.mts"

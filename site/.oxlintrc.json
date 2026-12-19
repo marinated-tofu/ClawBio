@@ -24,6 +24,8 @@
     ".vitepress/dist/**",
     ".vitepress/cache/**",
     ".vitepress/generated/**",
+    ".output/**",
+    "redirects-dist/**",
     "node_modules/**",
     "coverage/**",
     "test-results/**",

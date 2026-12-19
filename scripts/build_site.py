@@ -7,6 +7,7 @@ the weekly job (b52ac21a), so they stay hand-typed with their date and scope.
 
     python scripts/build_site.py          # rewrite index.html in place
     python scripts/build_site.py --check  # print the facts, write nothing
+    python scripts/build_site.py --page site/.output/index.html  # fill a staged copy (site/scripts/build.mts)
 """
 from __future__ import annotations
 
@@ -85,14 +86,15 @@ def render(page: str, facts: dict[str, int]) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="print the facts, write nothing")
+    ap.add_argument("--page", type=Path, default=ROOT / "index.html", help="the page to fill (default: index.html)")
     args = ap.parse_args()
     facts = site_facts()
     if args.check:
         print(json.dumps(facts, indent=2))
         return
-    page_path = ROOT / "index.html"
+    page_path = args.page
     page_path.write_text(render(page_path.read_text(encoding="utf-8"), facts), encoding="utf-8")
-    print(f"index.html filled: {facts}")
+    print(f"{page_path.name} filled: {facts}")
 
 
 if __name__ == "__main__":
