@@ -5,7 +5,8 @@
 // Gates: Accessibility 100, Best Practices 100, Performance >= 90 (phone), LCP < 2.5 s, CLS < 0.1,
 // TBT < 200 ms, no sideways scroll, no console errors. SEO is reported only. Waivers, each with a
 // reason, live in checks/devtools-waivers.json (accessibility findings cannot be waived).
-//   npm run build && npm run test:devtools        (DEVTOOLS_PAGES=all audits every sitemap URL)
+//   npm run build && npm run test:devtools        (DEVTOOLS_PAGES=all audits every sitemap URL;
+//   DEVTOOLS_PAGES=skills/,guide/ audits those paths under the base)
 // CHROME_DEVTOOLS / LIGHTHOUSE override the commands; CHROME_PATH points both at a Chrome binary.
 import { execFile } from 'node:child_process'
 import fs from 'node:fs/promises'
@@ -44,7 +45,8 @@ const waivers = (
 if (waivers.some((w) => w.check.startsWith('accessibility'))) throw new Error('Accessibility findings cannot be waived')
 
 const { origin, server } = await serve(Number(process.env.PORT ?? 4175))
-let paths = DEFAULT_PAGES.map((p) => BASE + p)
+const only = process.env.DEVTOOLS_PAGES?.split(',').filter((p) => p !== 'all')
+let paths = (only?.length ? only : DEFAULT_PAGES).map((p) => BASE + p)
 if (process.env.DEVTOOLS_PAGES === 'all') {
   const sitemap = await (await fetch(`${origin}${BASE}sitemap.xml`)).text()
   paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname)

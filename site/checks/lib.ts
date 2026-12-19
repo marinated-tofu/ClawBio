@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { createServer, type Server } from 'node:http'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
 import type { BrowserContext, LaunchOptions } from 'playwright-core'
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -75,7 +76,13 @@ export async function serve(port = Number(process.env.PORT ?? 0)): Promise<{ ori
       return
     }
     const r = respond(pathname)
-    res.writeHead(r.status, r.headers).end(readFileSync(r.file))
+    const body = readFileSync(r.file)
+    // GitHub Pages gzips text responses; do the same so Lighthouse sees production-sized transfers.
+    const gzip =
+      /gzip/.test(String(req.headers['accept-encoding'])) &&
+      /text|json|xml|svg|javascript/.test(r.headers['content-type']!)
+    res.writeHead(r.status, gzip ? { ...r.headers, 'content-encoding': 'gzip', vary: 'Accept-Encoding' } : r.headers)
+    res.end(gzip ? gzipSync(body) : body)
   })
   await new Promise<void>((r) => server.listen(port, '127.0.0.1', r))
   const addr = server.address()

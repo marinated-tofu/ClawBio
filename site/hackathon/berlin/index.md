@@ -10,7 +10,7 @@ description: One day building AI agents that do real genomics work. Tuesday 18 A
   <span class="time-estimate">Tuesday 18 August 2026</span>
 </div>
 
-![ClawBio Berlin](/hackathon/berlin/img/berlin-cover.png){ width="420" style="border-radius: 12px; margin: 1.5rem 0;" }
+![ClawBio Berlin](/hackathon/berlin/img/berlin-cover.webp){ width="420" height="420" fetchpriority="high" style="border-radius: 12px; margin: 1.5rem 0;" }
 
 **Agentic AI for Genomics.** One day, real data, real compute. You build with ClawBio
 skills on Nebius infrastructure and demo what you made at half four.
