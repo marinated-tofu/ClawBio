@@ -122,6 +122,19 @@ prs-abstain = [
     "pillow>=13.0.0,<14",
 ]
 
+# Browser end-to-end tests in tests/e2e (pytest -m e2e). fastapi, uvicorn and
+# python-multipart run skills/data-extractor/web/server.py under test; the
+# browser itself comes from `uv run playwright install chromium`.
+e2e = [
+    "pytest-playwright>=0.7.2",
+    "axe-playwright-python>=0.1.4",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.20",
+    # The server's detect/extract endpoints import it; live tests need a key.
+    "anthropic>=0.40",
+]
+
 [tool.uv]
 # glimix-core (a hard dependency of sushie) requires liknorm, and liknorm 2.0.0
 # pins cffi<2.0. cryptography>=48 requires cffi>=2.0, so leaving liknorm in the
