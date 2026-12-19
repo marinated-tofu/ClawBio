@@ -6,6 +6,17 @@
         "count": 2
       }
     },
+    ".vitepress/mermaid.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
     ".vitepress/scripts/generate.mts": {
       "complexity_critical": {
         "count": 1
@@ -14,6 +25,16 @@
         "count": 1
       },
       "crap_critical": {
+        "count": 1
+      }
+    },
+    "checks/colour.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "checks/cvd.mts": {
+      "crap_moderate": {
         "count": 1
       }
     },
@@ -39,6 +60,11 @@
       "crap_moderate": {
         "count": 1
       }
+    },
+    "scripts/build.mts": {
+      "crap_moderate": {
+        "count": 1
+      }
     }
   },
   "identity_finding_counts": {
@@ -48,6 +74,24 @@
       }
     },
     ".vitepress/config.ts\u0000md.core.ruler.push(\"clawbio_facts\")": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    ".vitepress/mermaid.ts\u0000prerenderDiagrams": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    ".vitepress/mermaid.ts\u0000renderInPage": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    ".vitepress/mermaid.ts\u0000token": {
       "crap_moderate": {
         "count": 1
       }
@@ -62,6 +106,16 @@
         "count": 1
       },
       "crap_critical": {
+        "count": 1
+      }
+    },
+    "checks/colour.ts\u0000parseValue": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "checks/cvd.mts\u0000measure": {
+      "crap_moderate": {
         "count": 1
       }
     },
@@ -87,11 +141,18 @@
       "crap_moderate": {
         "count": 1
       }
+    },
+    "scripts/build.mts\u0000isServed": {
+      "crap_moderate": {
+        "count": 1
+      }
     }
   },
   "runtime_coverage_findings": [],
   "target_keys": [
-    "checks/lib.ts:high impact"
+    "checks/lib.ts:high impact",
+    ".vitepress/config.ts:hidden coupling",
+    ".vitepress/theme/components/SkillCatalog.vue:hidden coupling"
   ],
   "file_lines_categories": true
 }

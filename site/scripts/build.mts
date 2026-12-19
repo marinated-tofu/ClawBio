@@ -52,17 +52,19 @@ function findPython(): [string, string[]] | null {
   return null
 }
 
+function isServed(rel: string, preview: boolean): boolean {
+  const top = rel.split('/')[0] ?? ''
+  return rel !== '' && !NOT_SERVED.has(top) && !(preview && rel === 'CNAME') && existsSync(path.join(REPO, rel))
+}
+
 function stage(preview: boolean): void {
   process.stdout.write(`\n[build] stage ${path.relative(process.cwd(), OUT)}\n`)
   rmSync(OUT, { recursive: true, force: true })
   mkdirSync(OUT, { recursive: true })
   // Tracked files only, as a fresh checkout (what pages.yml deploys) has them.
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf8' }).split('\0')
-  for (const rel of tracked) {
-    const top = rel.split('/')[0] ?? ''
-    if (rel !== '' && !NOT_SERVED.has(top) && !(preview && rel === 'CNAME') && existsSync(path.join(REPO, rel))) {
-      cpSync(path.join(REPO, rel), path.join(OUT, rel), { recursive: true, verbatimSymlinks: true })
-    }
+  for (const rel of tracked.filter((r) => isServed(r, preview))) {
+    cpSync(path.join(REPO, rel), path.join(OUT, rel), { recursive: true, verbatimSymlinks: true })
   }
   cpSync(path.join(SITE, '.vitepress', 'dist'), path.join(OUT, 'docs'), { recursive: true })
   if (preview) {

@@ -14,7 +14,7 @@ export type Deficiency = 'protanopia' | 'deuteranopia' | 'tritanopia'
 type Matrix = readonly [readonly number[], readonly number[], readonly number[]]
 
 /** Machado et al. 2009, severity 1.0, applied to linear RGB. */
-export const MACHADO: Record<Deficiency, Matrix> = {
+const MACHADO: Record<Deficiency, Matrix> = {
   protanopia: [
     [0.152286, 1.052583, -0.204868],
     [0.114503, 0.786281, 0.099216],
@@ -112,7 +112,7 @@ export function over(top: Rgba, bottom: Rgba): Rgba {
 const toLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
 const fromLinear = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)
 
-export function luminance({ r, g, b }: Rgba): number {
+function luminance({ r, g, b }: Rgba): number {
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
 }
 
