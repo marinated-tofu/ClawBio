@@ -1,0 +1,17 @@
+{
+  // Hand-written pages are the index.md files (plus this README); every other page is
+  // generated from repo sources (skills/*/SKILL.md, docs/*.md) and linted upstream.
+  "globs": ["**/index.md", "README.md"],
+  "ignores": ["node_modules", ".vitepress/dist", ".vitepress/cache"],
+  "config": {
+    "default": true,
+    // Prettier owns line length.
+    "MD013": false,
+    // VitePress pages embed Vue components and <script setup>.
+    "MD033": false,
+    // Home page uses the frontmatter hero instead of an H1.
+    "MD041": false,
+    // `title:` frontmatter sets the browser title only; the page H1 is the visible title.
+    "MD025": { "front_matter_title": "" },
+  },
+}
