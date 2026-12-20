@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
 import type { HeadConfig } from 'vitepress'
 import type { BenchData } from '../../.vitepress/data/leaderboard.ts'
+import { pruneTokens } from '../../.vitepress/prune-tokens.ts'
 
 const docsBase = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
 export const base = docsBase.replace(/docs\/$/u, '')
@@ -45,6 +46,7 @@ export default defineConfig({
   // The root pages are dark only, as clawbio.ai has always been: tokens.css' .dark roles.
   appearance: 'force-dark',
   cleanUrls: false,
+  vite: { plugins: [pruneTokens()] },
   ignoreDeadLinks: false,
   sitemap: { hostname: `https://clawbio.ai${base}` },
   head: [

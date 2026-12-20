@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import GuideEnd from '../components/guide/GuideEnd.vue'
 import GuideHead from '../components/guide/GuideHead.vue'
-import GuideMaterials from '../components/guide/GuideMaterials.vue'
+import GuidePractical from '../components/guide/GuidePractical.vue'
 import GuideTakeaways from '../components/guide/GuideTakeaways.vue'
-import GuideWalkthrough from '../components/guide/GuideWalkthrough.vue'
 import type { GuideCard, GuideIntro, GuideLink, GuideMaterialsData, GuideSetup } from '../guide.ts'
 import '../styles/guide.css'
 
@@ -502,9 +501,7 @@ const SETUP: GuideSetup = { colab: COLAB, outputs: OUTPUTS }
       </div>
     </section>
 
-    <GuideMaterials :materials="MATERIALS" />
-
-    <GuideWalkthrough :setup="SETUP">
+    <GuidePractical :practical="{ materials: MATERIALS, setup: SETUP }">
       <div class="slide" data-num="Step 1">
         <h3>Explore the Corpasome (5 minutes)</h3>
         <p>The notebook loads Manuel Corpas's 23andMe genotype file (gzipped, ~600,000 SNPs). You will see:</p>
@@ -609,7 +606,7 @@ const SETUP: GuideSetup = { colab: COLAB, outputs: OUTPUTS }
           </tbody>
         </table>
       </div>
-    </GuideWalkthrough>
+    </GuidePractical>
 
     <section id="results">
       <div class="section-inner">

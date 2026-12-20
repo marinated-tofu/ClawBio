@@ -1,6 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import type { DefaultTheme } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
@@ -8,20 +7,21 @@ import llmstxt from 'vitepress-plugin-llms'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 import { mermaidFigures, prerenderDiagrams } from './mermaid.ts'
 import { rowHeaders } from './md-row-headers.ts'
+import { pruneTokens } from './prune-tokens.ts'
 import type { Facts } from './types.ts'
 
 // Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
-const read = (p: string): unknown => JSON.parse(readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8'))
+const read = (p: string): unknown => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 const facts = read('./generated/facts.json') as Facts
 const skills = read('./generated/skills.json') as { name: string; title: string; status: string }[]
 const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
 
 // Served at clawbio.ai/docs/ next to the landing pages; DOCS_BASE=/ for a root deploy.
 const base = process.env['DOCS_BASE'] ?? '/docs/'
-const PUBLIC = fileURLToPath(new URL('../public', import.meta.url))
+const PUBLIC = join(import.meta.dirname, '../public')
 
 // ```mermaid fences become committed, pre-rendered SVGs (.vitepress/mermaid.ts); new ones render here.
-await prerenderDiagrams(fileURLToPath(new URL('..', import.meta.url)))
+await prerenderDiagrams(join(import.meta.dirname, '..'))
 
 /** Replaces `{{ facts.<key> }}` with the generated value; an unknown key fails the build. */
 const fillFacts = (text: string): string =>
@@ -142,7 +142,7 @@ const reference: DefaultTheme.SidebarItem[] = [
 ]
 
 // One brief per file in hackathon/projects/, listed from disk.
-const projectBriefs = readdirSync(fileURLToPath(new URL('../hackathon/projects', import.meta.url)))
+const projectBriefs = readdirSync(new URL('../hackathon/projects', import.meta.url))
   .filter((f) => f.endsWith('.md'))
   .toSorted()
   .map((f): [string, string] => [f.slice(0, -3), `/hackathon/projects/${f.slice(0, -3)}`])
@@ -286,6 +286,7 @@ export default defineConfig({
         },
       },
       groupIconVitePlugin(),
+      pruneTokens(),
       llmstxt({
         domain: 'https://clawbio.ai',
         title: 'ClawBio',
