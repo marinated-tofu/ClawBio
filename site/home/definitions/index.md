@@ -38,6 +38,8 @@ head:
       href: 'https://clawbio.ai/definitions/'
 ---
 
+<!-- markdownlint-disable MD033 MD026 -- a clawbio.ai page: its layout is HTML around the Markdown text, as its classes need -->
+
 <main id="content" class="wrap">
 
 <div class="eyebrow">Reference definition</div>

@@ -42,6 +42,8 @@ head:
 import { url } from '../../../.vitepress/theme/home/url.ts'
 </script>
 
+<!-- markdownlint-disable MD033 MD026 -- a clawbio.ai page: its layout is HTML around the Markdown text, as its classes need -->
+
 <main id="content">
 
 <header class="hero">

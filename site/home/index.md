@@ -43,6 +43,8 @@ import { url } from '../.vitepress/theme/home/url.ts'
 import { benchDate, benchRows, n, passing } from '../.vitepress/theme/home/facts.ts'
 </script>
 
+<!-- markdownlint-disable MD033 MD026 -- a clawbio.ai page: its layout is HTML around the Markdown text, as its classes need -->
+
 <main id="content">
 <a href="https://luma.com/clawbio" class="u-d-block-bg-gradient-plus6" target="_blank" rel="noopener noreferrer">📅 Join the ClawBio community: follow the official calendar for hackathons, workshops, meetups and new events →</a>
 

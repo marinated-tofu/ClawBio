@@ -4,32 +4,199 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "title": { "type": "string", "minLength": 1, "maxLength": 100, "$comment": "Talk titles run to 96 characters." },
-    "description": { "type": "string", "minLength": 20, "maxLength": 200 },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "$comment": "Talk titles run to 96 characters."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 200
+    },
     "page": {
       "description": "Root pages (home/*.md): the page component HomeLayout.vue renders.",
       "type": "string",
       "pattern": "^[a-z0-9.-]+$"
     },
-    "layout": { "enum": ["doc", "page", "home", false] },
+    "layout": {
+      "enum": ["doc", "page", "home", false]
+    },
     "outline": {
       "oneOf": [
-        { "type": "boolean" },
-        { "type": "integer", "minimum": 1, "maximum": 6 },
-        { "const": "deep" },
-        { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 6 }, "minItems": 2, "maxItems": 2 }
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        {
+          "const": "deep"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
       ]
     },
-    "search": { "type": "boolean" },
-    "sidebar": { "type": "boolean" },
-    "aside": { "oneOf": [{ "type": "boolean" }, { "const": "left" }] },
+    "search": {
+      "type": "boolean"
+    },
+    "sidebar": {
+      "type": "boolean"
+    },
+    "aside": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "const": "left"
+        }
+      ]
+    },
     "head": {
       "type": "array",
       "items": {
         "type": "array",
         "minItems": 2,
         "maxItems": 3,
-        "items": [{ "enum": ["meta", "link", "script", "style"] }, { "type": "object" }, { "type": "string" }]
+        "items": [
+          {
+            "enum": ["meta", "link", "script", "style"]
+          },
+          {
+            "type": "object"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "repos": {
+      "description": "marketplace.md: the curated repositories of its table (MarketplaceBrowser.vue), as gathered in March 2026.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "org",
+          "name",
+          "url",
+          "description",
+          "keywords",
+          "skills",
+          "stars",
+          "starsText",
+          "forks",
+          "forksText",
+          "readiness",
+          "tags",
+          "checklist"
+        ],
+        "properties": {
+          "org": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "integer"
+          },
+          "stars": {
+            "type": "integer"
+          },
+          "starsText": {
+            "type": "string"
+          },
+          "forks": {
+            "type": "integer"
+          },
+          "forksText": {
+            "type": "string"
+          },
+          "readiness": {
+            "enum": ["ready", "partial", "not-ready"]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "checklist": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": [
+                {
+                  "enum": ["y", "p", "n"]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "nativeSkills": {
+      "description": "marketplace.md: ClawBio's own early skills, the second table.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["emoji", "name", "description", "status", "live", "python", "tests", "demo"],
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "live": {
+            "type": "boolean"
+          },
+          "python": {
+            "type": "boolean"
+          },
+          "tests": {
+            "type": ["integer", "null"]
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        }
       }
     }
   }

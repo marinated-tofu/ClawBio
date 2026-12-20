@@ -56,7 +56,12 @@ describe('root URLs', () => {
   })
 
   it('writes a redirect stub only for the redirect entries', () => {
-    expect(rootRedirects(urls).map(([from]) => from)).toStrictEqual(['/join/slack/'])
+    expect(rootRedirects(urls).map(([from]) => from)).toStrictEqual([
+      '/skills.html',
+      '/workshop-30x-wgs.html',
+      '/workshop-variant-interpretation.html',
+      '/join/slack/',
+    ])
 
     const page = redirectPage('https://example.org/x', 'Redirecting to', 'Join us')
 

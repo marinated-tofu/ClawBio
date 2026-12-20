@@ -6,7 +6,7 @@
 //     imported by a Markdown page, and has a component test in tests/components/ (except SkillStatus,
 //     a one-line badge covered through SkillCatalog's tests);
 //   - home/pages/ holds one component per root page, each loaded by HomeLayout.vue;
-//   - home/components/ holds the root pages' shared parts, each imported by some theme file.
+//   - home/components/ holds the root pages' parts, each imported by some theme file or home/ page.
 import { readFileSync, readdirSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -39,10 +39,10 @@ const themeSources = walk(THEME)
   .filter((f) => /\.(vue|ts)$/u.test(f))
   .map((f) => readFileSync(f, 'utf8'))
   .join('\n')
-/** Shared root page parts (home/components/) that no theme file imports. */
+/** Shared root page parts (home/components/) that no theme file and no Markdown page imports. */
 const orphanParts = vueFiles
   .filter((f) => f.startsWith('home/components/'))
-  .filter((f) => !new RegExp(`/${basename(f)}'`, 'u').test(themeSources))
+  .filter((f) => !new RegExp(`/${basename(f)}'`, 'u').test(themeSources) && !markdown.includes(`/${basename(f)}'`))
 const untested = componentNames.filter((n) => n !== 'SkillStatus' && !tested.has(n))
 
 describe('vue theme structure', () => {

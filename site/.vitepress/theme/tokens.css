@@ -24,8 +24,8 @@
  * Breakpoints (CSS can't read custom properties in @media; checks/tokens.mts allows only
  * these widths in `@media (width <= N)`): 640px (cards to one column), 680px (catalog
  * controls), 720px (catalog page), 1100px (catalog grid to two columns); on the root pages
- * also 600px, 700px, 768px and 890px, as they were written.
- * @breakpoints 600px 640px 680px 700px 720px 768px 890px 1100px
+ * also 700px, 768px and 890px, as they were written.
+ * @breakpoints 640px 680px 700px 720px 768px 890px 1100px
  */
 
 /* ---------- 1. palette and 2. scales: the same in both schemes ---------- */
@@ -145,7 +145,6 @@
   --cb-space-8-8: 0.55rem;
   --cb-space-9-6: 0.6rem;
   --cb-space-10-4: 0.65rem;
-  --cb-space-11: 0.6875rem;
   --cb-space-11-2: 0.7rem;
   --cb-space-12-8: 0.8rem;
   --cb-space-14-4: 0.9rem;
@@ -190,7 +189,6 @@
   --cb-font-size-9: 0.5625rem;
   --cb-font-size-10: 0.625rem;
   --cb-font-size-11: 0.6875rem;
-  --cb-font-size-19: 1.1875rem;
   --cb-font-size-30: 1.875rem;
 
   /* root pages: font sizes the hand-written pages set in rem, kept exact (named by their px size) */
@@ -218,7 +216,6 @@
   --cb-font-size-21-6: 1.35rem;
   --cb-font-size-23-2: 1.45rem;
   --cb-font-size-25-6: 1.6rem;
-  --cb-font-size-28-8: 1.8rem;
   --cb-font-size-30-4: 1.9rem;
   --cb-font-size-33-6: 2.1rem;
   --cb-font-size-41-6: 2.6rem;
@@ -315,7 +312,6 @@
   --cb-duration-30000: 30000ms;
 
   /* tints: color-mix(in srgb, var(--cb-role) var(--cb-tint-N), transparent) on the root pages */
-  --cb-tint-4: 4%;
   --cb-tint-5: 5%;
   --cb-tint-6: 6%;
   --cb-tint-8: 8%;
@@ -330,7 +326,6 @@
   /* stacking on the root pages: sticky nav and deck controls (100), skip link (10), layers (1, 2) */
   --cb-z-1: 1;
   --cb-z-2: 2;
-  --cb-z-10: 10;
   --cb-z-100: 100;
 
   /* the marketplace badge's pulse fades to this ring */
