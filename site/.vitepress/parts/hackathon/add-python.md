@@ -1,9 +1,9 @@
 ---
-title: 'Add Python Implementation'
+title: 'Add Python implementation'
 description: Write the Python script that executes your SKILL.md contract.
 ---
 
-# Add Python Implementation
+# Add Python implementation
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
@@ -14,7 +14,7 @@ Your SKILL.md defines _what_ the skill does. Now write the Python that _executes
 
 ---
 
-## 1. Script Structure
+## 1. Script structure
 
 Every ClawBio skill script follows the same pattern:
 
@@ -106,7 +106,7 @@ if __name__ == "__main__":
     main()
 ```
 
-## 2. Key Conventions
+## 2. Key conventions
 
 Follow these patterns to keep your skill consistent with the rest of ClawBio:
 
@@ -127,7 +127,7 @@ Always support `--demo`. Hackathon judges and users will run this first.
 
 Write results to the output directory:
 
-```
+```text
 output/
   report.md          # Main report (required)
   figures/           # Any plots (optional)
@@ -144,7 +144,7 @@ Every report must include the ClawBio safety disclaimer. Copy it from the templa
 
 Never hardcode `/Users/yourname/...` or absolute paths. Use `Path(__file__).parent` and CLI arguments.
 
-## 3. Test It
+## 3. Test it
 
 ```bash
 # Run with demo data
@@ -159,7 +159,7 @@ python3 skills/my-awesome-skill/my_skill.py \
   --output /tmp/test_output_2
 ```
 
-## 4. Add a Figure (Optional, Bonus Points)
+## 4. Add a figure (optional, bonus points)
 
 Judges love visual output. Add a matplotlib figure:
 

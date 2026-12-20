@@ -7,7 +7,7 @@ const { contributors } = defineProps<{ contributors: Contributor[] }>()
 <template>
   <ul class="contributor-grid">
     <li v-for="c in contributors" :key="c.login">
-      <a :href="c.html_url" class="contributor">
+      <a :href="c.html_url" class="contributor" target="_blank" rel="noopener">
         <img :src="`${c.avatar_url}?s=96`" :alt="c.login" width="48" height="48" loading="lazy" decoding="async" />
         <span class="contributor-login">{{ c.login }}</span>
         <span class="contributor-count">{{ c.contributions }} {{ c.contributions === 1 ? 'commit' : 'commits' }}</span>

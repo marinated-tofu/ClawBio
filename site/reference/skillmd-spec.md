@@ -1,9 +1,9 @@
 ---
-title: SKILL.md Specification
+title: 'SKILL.md specification'
 description: Formal specification of the SKILL.md declarative contract
 ---
 
-# SKILL.md Specification
+# SKILL.md specification
 
 SKILL.md is a declarative contract that encodes a domain expert's analytical decisions in a format any agent framework can read, validate, and execute. This page documents the formal specification.
 
@@ -14,9 +14,9 @@ Every SKILL.md file consists of two parts:
 1. **YAML frontmatter** -- machine-readable metadata between `---` delimiters
 2. **Markdown body** -- human-readable methodology, domain decisions, and safety rules
 
-## YAML Frontmatter Fields
+## YAML frontmatter fields
 
-### Required Fields
+### Required fields
 
 | Field     | Type   | Description                                                      |
 | --------- | ------ | ---------------------------------------------------------------- |
@@ -27,7 +27,7 @@ Every SKILL.md file consists of two parts:
 | `inputs`  | list   | Input file types and descriptions                                |
 | `outputs` | list   | Output file types and descriptions                               |
 
-### Optional Fields
+### Optional fields
 
 | Field                 | Type   | Description                                         |
 | --------------------- | ------ | --------------------------------------------------- |
@@ -41,7 +41,7 @@ Every SKILL.md file consists of two parts:
 | `license`             | string | SPDX license identifier (default: `MIT`)            |
 | `validation_tier`     | string | One of `community`, `verified`, `clinical`          |
 
-### Example Frontmatter
+### Example frontmatter
 
 ```yaml
 ---
@@ -76,9 +76,9 @@ license: MIT
 ---
 ```
 
-## Markdown Body Sections
+## Markdown body sections
 
-### Domain Decisions
+### Domain decisions
 
 The core of a SKILL.md. Documents every analytical decision the skill encodes:
 
@@ -100,7 +100,7 @@ The core of a SKILL.md. Documents every analytical decision the skill encodes:
 Source: CPIC 2024-01, Table 2
 ```
 
-### Safety Rules
+### Safety rules
 
 What the skill must never do and when it must defer to a human expert:
 
@@ -113,7 +113,7 @@ What the skill must never do and when it must defer to a human expert:
 4. Refuse to process files with fewer than 10 variants (insufficient data)
 ```
 
-### Agent Boundary
+### Agent boundary
 
 Defines the scope of the skill -- what questions it can and cannot answer:
 
@@ -133,11 +133,11 @@ Defines the scope of the skill -- what questions it can and cannot answer:
 - Diagnosis of genetic conditions
 ```
 
-## JSON Schema
+## JSON schema
 
 The formal JSON schema for SKILL.md frontmatter validation is available at:
 
-```
+```text
 https://clawbio.ai/schemas/skillmd-v2.0.json
 ```
 

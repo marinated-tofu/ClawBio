@@ -1,9 +1,9 @@
 ---
-title: 'Berlin Setup'
+title: 'Berlin setup'
 description: How to connect to the Nebius BioNeMo Research Agent at the ClawBio + Nebius hackathon in Berlin. A URL and a token, nothing to install.
 ---
 
-# Setup
+# Berlin setup
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>

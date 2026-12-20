@@ -1,15 +1,15 @@
 ---
-title: Railway
+title: 'Railway deployment'
 description: Deploy ClawBio to Railway for managed cloud hosting.
 ---
 
-# Railway Deployment
+# Railway deployment
 
 [Railway](https://railway.app) provides managed cloud hosting with GitHub integration. Deploy ClawBio with a few clicks — no Dockerfile required.
 
 ---
 
-## 1. Connect Your Repository
+## 1. Connect your repository
 
 1. Sign up at [railway.app](https://railway.app) and link your GitHub account
 2. Click **New Project → Deploy from GitHub Repo**
@@ -17,7 +17,7 @@ description: Deploy ClawBio to Railway for managed cloud hosting.
 
 Railway auto-detects Python projects and installs dependencies from `pyproject.toml`.
 
-## 2. Set Environment Variables
+## 2. Set environment variables
 
 In the Railway dashboard, go to **Variables** and add:
 
@@ -33,7 +33,7 @@ In the Railway dashboard, go to **Variables** and add:
 Pair Railway's free tier with Gemini's free API (1,500 req/day) for a zero-cost bot deployment.
 :::
 
-## 3. Configure the Start Command
+## 3. Configure the start command
 
 In **Settings → Deploy**, set the start command:
 
@@ -47,7 +47,7 @@ Or for Discord:
 python3 bot/roboterri_discord.py
 ```
 
-## 4. Persistent Storage
+## 4. Persistent storage
 
 By default, Railway containers are ephemeral — files written during a session are lost on redeploy. For persistent skill output:
 
@@ -57,7 +57,7 @@ By default, Railway containers are ephemeral — files written during a session 
 
 This keeps genomic reports and analysis results across deploys.
 
-## 5. Custom Domains
+## 5. Custom domains
 
 1. Go to **Settings → Networking → Custom Domain**
 2. Add your domain (e.g. `bot.clawbio.ai`)
@@ -71,7 +71,7 @@ Railway provides built-in logging and metrics:
 - **Metrics**: CPU, memory, and network usage
 - **Deploy history**: Rollback to any previous deployment
 
-## Cost Considerations
+## Cost considerations
 
 | Plan  | Included                | Overage       |
 | ----- | ----------------------- | ------------- |
@@ -80,11 +80,11 @@ Railway provides built-in logging and metrics:
 
 A Telegram bot running ClawBio skills typically uses minimal resources — the LLM provider handles the heavy computation. The main cost is your LLM API usage, not Railway hosting.
 
-## Example: Full Stack
+## Example: Full stack
 
 Deploy the bot with a local Ollama instance for fully self-hosted LLM:
 
-```
+```text
 Railway project
 ├── clawbio (GitHub deploy)
 │   ├── Start: python3 bot/roboterri.py

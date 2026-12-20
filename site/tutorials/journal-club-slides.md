@@ -1,9 +1,11 @@
 ---
-title: 'Journal Club Slides'
+title: 'Journal club slides'
 description: Create presentations from papers — feed a PDF to an agent and get a slide deck.
 ---
 
-# Automated Presentations: From Papers to PowerPoint
+# Journal club slides
+
+**Automated Presentations: From Papers to PowerPoint**
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
@@ -16,7 +18,7 @@ This tutorial shows how to use an AI coding agent to create a PowerPoint present
 
 ---
 
-## What You'll Learn
+## What you'll learn
 
 - How to summarise scientific papers into presentations
 - How to include figures and key takeaways
@@ -26,7 +28,7 @@ This tutorial shows how to use an AI coding agent to create a PowerPoint present
 
 You can run this in `Plan` mode to optimise the output. Here is a prompt for the paper [Integration of variant annotations using deep set networks boosts rare variant association testing](https://www.nature.com/articles/s41588-024-01919-z):
 
-```
+```text
 Make me 5-10 slide presentation for Journal club for this paper: https://www.nature.com/articles/s41588-024-01919-z
 * Keep word usage low
 * Include main figures
@@ -58,7 +60,7 @@ Some ideas:
 
 ---
 
-## Advanced: Getting Skills with APM
+## Advanced: Getting skills with APM
 
 The presentation above works, but the output can be improved significantly by using a **skill** — a reusable prompt template that teaches the agent how to do a specific task well.
 
@@ -101,7 +103,7 @@ apm compile --target claude                       # generate CLAUDE.md with the 
 
 Restart your Claude Code session (skills are loaded at startup), then invoke it with:
 
-```
+```text
 /pptx Make me a 5-slide journal club presentation for this paper: <url>
 ```
 

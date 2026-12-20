@@ -198,6 +198,10 @@
           }
         }
       }
+    },
+    "lang": {
+      "description": "The page's language when it is not the site's (en-GB): <html lang> (config.ts transformHtml).",
+      "enum": ["es"]
     }
   }
 }

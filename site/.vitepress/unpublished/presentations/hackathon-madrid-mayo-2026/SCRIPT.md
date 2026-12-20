@@ -1,3 +1,8 @@
+---
+lang: es
+description: 'Versión para el slot de 12:30 a 13:00 (briefing e introducción). Tiempos por diapositiva entre paréntesis.'
+---
+
 # Guion del taller, Hackathon ClawBio Madrid
 
 Versión para el slot de 12:30 a 13:00 (briefing e introducción). Tiempos por diapositiva entre paréntesis. No leerlo: usarlo como guía y soltar los puentes en vivo. Total aproximado, 22 minutos.

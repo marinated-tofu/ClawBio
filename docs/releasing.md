@@ -28,7 +28,7 @@ import error and ran nothing. The fix:
 - Every skill's logic (`.md` / `.py` / `.yaml` / `.sh`) ships, so agents can read
   and call every skill (live count: `skill_count` in `skills/catalog.json`).
 - Small data files (< 256 KB) ship; heavy demo data (gzipped genomes,
-  expected-output images, big catalogs) does not.
+  expected-output images, big catalogues) does not.
 - The headline skills in `HEADLINE_SKILLS` ship their full demo payload so the
   quick-start works offline immediately: `pharmgx-reporter`, `drug-photo`,
   `gwas-lookup`, `just-prs-mcp`.
@@ -71,7 +71,7 @@ To cut a release:
    sdist + wheel, runs `twine check`, and publishes to PyPI. Watch it under the
    repo's Actions tab.
 
-### Trusted Publisher registration
+### Trusted publisher registration
 
 The publisher is registered on PyPI under the `clawbio` project -> **Manage** ->
 **Publishing**, as a GitHub publisher with exactly these values. If any of them
@@ -98,7 +98,7 @@ Trusted Publishing also turns on attestations: `pypa/gh-action-pypi-publish`
 signs every file with Sigstore and uploads a PEP 740 attestation. These show as
 "Provenance" on the PyPI file page. Token uploads get none.
 
-### Manual fallback (if you ever need to publish without the Action)
+### Manual fallback (if you ever need to publish without the action)
 
 ```bash
 rm -rf dist && uv build

@@ -1,9 +1,10 @@
 ---
-title: 'Taller de Interpretación de Variantes'
+lang: es
+title: 'Taller de interpretación de variantes'
 description: Anota un genoma humano real con ClawBio en Google Colab. Sin instalación, sin terminal, sin experiencia previa.
 ---
 
-# Taller de Interpretación de Variantes
+# Taller de interpretación de variantes
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--beginner">Principiante</span>
@@ -13,8 +14,8 @@ description: Anota un genoma humano real con ClawBio en Google Colab. Sin instal
 **Sin instalación. Sin terminal. Sin experiencia previa.** Todo corre en tu navegador a través de Google Colab. Solo necesitas una cuenta de Google.
 
 [Abrir el taller en Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
-[Ver las diapositivas del hackathon](https://docs.clawbio.ai/presentations/hackathon-madrid-mayo-2026/){.md-button}
-[Ver la introducción a ClawBio](https://docs.clawbio.ai/presentations/genomica-agentica-es/){.md-button}
+[Ver las diapositivas del hackathon](/presentations/hackathon-madrid-mayo-2026/index.html){.md-button}
+[Ver la introducción a ClawBio](/presentations/genomica-agentica-es/index.html){.md-button}
 
 ::: tip El taller práctico del hackathon ClawBio Madrid
 Este taller acompaña a las dos charlas del hackathon de Madrid (20 mayo 2026). Aplicarás ClawBio a un genoma humano real: anotación de variantes, farmacogenómica e interpretación clínica.
@@ -88,7 +89,7 @@ El atraso de clasificación es enorme y crece. "Aún no lo sabemos" es a menudo 
 
 Cuando tienes una lista de variantes (en un fichero llamado VCF), necesitas averiguar qué hace cada una. El pipeline estándar es:
 
-```
+```text
 Tus variantes (fichero VCF)
     |
     v
@@ -186,7 +187,7 @@ Ejecuta las dos primeras celdas de código. Van a:
 
 Deberías ver:
 
-```
+```text
 ClawBio loaded successfully
 Skills available: 40
 ```
@@ -364,7 +365,7 @@ ClawBio es una herramienta de investigación y educación. No es un dispositivo 
 | Notebook de Google Colab         | [Abrir en Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) |
 | Repositorio de ClawBio en GitHub | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                                                |
 | Documentación de ClawBio         | [docs.clawbio.ai](https://docs.clawbio.ai)                                                                                      |
-| Comunidad de ClawBio en Discord  | [discord.gg/EEp4Neaz](https://discord.gg/EEp4Neaz)                                                                              |
+| Comunidad de ClawBio en Slack    | [Únete al Slack de ClawBio](https://clawbio.ai/join/slack/)                                                                     |
 | Grupo de WhatsApp ES             | [chat.whatsapp.com/FInuUxJa00G7Ql3T28kW4I](https://chat.whatsapp.com/FInuUxJa00G7Ql3T28kW4I)                                    |
 
 ### Bases de datos utilizadas en este taller
@@ -385,4 +386,4 @@ ClawBio es una herramienta de investigación y educación. No es un dispositivo 
 
 ## Qué viene después
 
-Este taller ha analizado un **solo genoma** con un **array de SNP** (~600.000 posiciones). Si quieres seguir trabajando con ClawBio tras el hackathon, abre un issue o un pull request en el [repositorio de GitHub](https://github.com/ClawBio/ClawBio) o pasa por el [grupo de WhatsApp](https://chat.whatsapp.com/FInuUxJa00G7Ql3T28kW4I) y el [Discord](https://discord.gg/EEp4Neaz).
+Este taller ha analizado un **solo genoma** con un **array de SNP** (~600.000 posiciones). Si quieres seguir trabajando con ClawBio tras el hackathon, abre un issue o un pull request en el [repositorio de GitHub](https://github.com/ClawBio/ClawBio) o pasa por el [grupo de WhatsApp](https://chat.whatsapp.com/FInuUxJa00G7Ql3T28kW4I) y el [Slack](https://clawbio.ai/join/slack/).

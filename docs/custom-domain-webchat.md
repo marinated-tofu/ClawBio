@@ -1,4 +1,4 @@
-# Pointing a Custom Domain at an OpenClaw Webchat
+# Pointing a custom domain at an OpenClaw webchat
 
 An **OpenClaw gateway** is the self-hosted conversational layer that sits between a browser chat client and your local ClawBio runtime. The browser sends a natural-language request to the gateway, the gateway asks an external LLM to interpret it, and that LLM translates the request into local ClawBio CLI or Python calls.
 
@@ -10,7 +10,7 @@ This is the plain-language alternative to Telegram or Discord adapters. You migh
 - An OpenClaw gateway running with Tailscale Funnel enabled
 - Your Tailscale Funnel URL (looks like `https://<machine-name>.<tailnet>.ts.net`)
 
-## Option A: Cloudflare Proxy (Recommended)
+## Option A: Cloudflare proxy (recommended)
 
 Cloudflare (free tier) handles TLS and proxies requests to your Tailscale Funnel address. The user sees your clean domain; the `.ts.net` address stays hidden.
 
@@ -79,7 +79,7 @@ Visit `https://chat.yourdomain.com` — you should see the OpenClaw Control UI o
 
 ---
 
-## Option B: Registrar Redirect (No Cloudflare)
+## Option B: Registrar redirect (no Cloudflare)
 
 If you don't want to move DNS, most registrars support subdomain forwarding:
 

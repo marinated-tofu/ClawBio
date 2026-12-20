@@ -1,4 +1,5 @@
 ---
+lang: es
 title: 'El Laboratorio de Genómica Agéntica en Sidra'
 description: 'Charla en español de Manuel Corpas en el III Webinar Latinoamericano en Análisis Bioinformático (DNA Institute, 14 de noviembre de 2026), con diapositivas y vídeo.'
 ---

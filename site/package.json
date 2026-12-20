@@ -39,6 +39,7 @@
     "test:repo-links": "node checks/repo-links.mts",
     "test:live": "node checks/live.mts",
     "test:no-html": "node checks/no-html.mts",
+    "test:consistency": "node --max-old-space-size=1024 checks/consistency.mts",
     "serve:dist": "node checks/serve.ts",
     "check:tokens": "node checks/tokens.mts",
     "test:html": "node checks/html-validate.ts",

@@ -1,13 +1,13 @@
 ---
-title: Research Projects
+title: 'Research projects'
 description: Active research projects built on ClawBio infrastructure and skills.
 ---
 
-# Research Projects
+# Research projects
 
 ClawBio is not just a skill library. It is the foundation for active research in computational genomics, health equity, and AI-driven biology. This section documents ongoing projects, their methods, data, and outputs.
 
-## Active Projects
+## Active projects
 
 <div class="tutorial-cards">
 

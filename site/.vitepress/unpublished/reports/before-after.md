@@ -1,6 +1,10 @@
+---
+description: 'Before: the old clawbio.ai pages and the old MkDocs docs.clawbio.ai (baseline.md, measured 19 Dec 2026).'
+---
+
 # Docs site: test results, before and after
 
-Before: the old clawbio.ai pages and the old MkDocs docs.clawbio.ai (`baseline.md`, measured 2026-12-19).
+Before: the old clawbio.ai pages and the old MkDocs docs.clawbio.ai (`baseline.md`, measured 19 Dec 2026).
 After: the new VitePress site on branch `voidzero-docs`, built with base `/docs/`.
 Both were measured on this machine from a local static server with no compression.
 Requests to other hosts were blocked, so only same-origin failures count.

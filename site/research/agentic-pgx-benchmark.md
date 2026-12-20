@@ -1,5 +1,5 @@
 ---
-title: 'Authored skills in agentic pharmacogenomics (Cell Genomics 2027)'
+title: 'Authored skills in agentic pharmacogenomics'
 description: Trust is engineered, and then checked. Eight AI models, 110 pharmacogenomic cases, 13,200 evaluations of authored skills against retrieval and model memory.
 ---
 
@@ -9,16 +9,12 @@ description: Trust is engineered, and then checked. Eight AI models, 110 pharmac
 
 Corpas M, Iacoangeli A, Bourdenx M, Aldraimli M, Jabalameli MR, Skene N, Guio H, Fatumo S. _Authored skills improve accuracy in agentic pharmacogenomics but do not establish end-to-end clinical validation._ Cell Genomics 7, 101449 (2027). Open access, CC BY 4.0.
 
-<div style="text-align: center; margin: 2em 0;">
-  <a href="https://doi.org/10.1016/j.xgen.2026.101449" class="md-button md-button--primary">Read the paper</a>
-  &nbsp;
-  <a href="https://github.com/ClawBio/ClawBio" class="md-button">ClawBio on GitHub</a>
-  &nbsp;
-  <a href="https://manuelcorpas.com/2026/12/10/cell-genomics-trust-is-engineered-agentic-genomics/" class="md-button">Write-up</a>
-</div>
+[Read the paper](https://doi.org/10.1016/j.xgen.2026.101449){.md-button .md-button--primary}
+[ClawBio on GitHub](https://github.com/ClawBio/ClawBio){.md-button}
+[Write-up](https://manuelcorpas.com/2026/12/10/cell-genomics-trust-is-engineered-agentic-genomics/){.md-button}
 
 <p align="center">
-  <img src="/assets/images/cell-genomics-101449-graphical-abstract.png" alt="Graphical abstract: generation with and without authored rules, and execution of authored rules as deterministic code that returns a recommendation or abstains" width="600">
+  <img src="/assets/images/cell-genomics-101449-graphical-abstract.png" alt="Graphical abstract: generation with and without authored rules, and execution of authored rules as deterministic code that returns a recommendation or abstains" width="600" height="600">
 </p>
 
 ---

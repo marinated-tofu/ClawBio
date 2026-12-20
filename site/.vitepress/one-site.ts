@@ -3,7 +3,7 @@
 // `vitepress build`. This module holds what that needs: the generated data the config reads, the
 // URL rewrite, the docs' links moved under docs/, the docs' public/ folder served at docs/, and the
 // root pages' extra head tags.
-import { cpSync, existsSync, readFileSync, readdirSync } from 'node:fs'
+import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import type { DefaultTheme, HeadConfig, MarkdownRenderer } from 'vitepress'
@@ -113,9 +113,32 @@ export function rootPageHead(assets: readonly string[], relativePath: string): H
   return [benchmarksJsonLd(JSON.parse(readFileSync(leaderboard, 'utf8')) as BenchData)]
 }
 
+/**
+ * The link every static deck gets in its corner, back to the Presentations page, so a deck opened in
+ * its own tab is never a dead end. Added to the built copy only: the deck files stay as they are.
+ */
+export const deckBackLink = (href: string): string =>
+  `<a class="cb-deck-back" href="${href}" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;` +
+  'padding:6px 12px;border-radius:16px;background:rgb(13 17 23 / 85%);color:#fff;font:600 13px/1.4 system-ui,sans-serif;' +
+  'text-decoration:none">Back to ClawBio</a>'
+
 /** Copies the docs' public/ folder to docs/ in the build (home/public/ is already at the root). */
 export function copyDocsPublic(outDir: string): void {
   cpSync(PUBLIC, join(outDir, 'docs'), { recursive: true })
+  const decks = join(outDir, 'docs/presentations')
+  const link = deckBackLink(`${base}docs/presentations/`)
+  for (const file of readdirSync(join(PUBLIC, 'presentations'), { recursive: true, encoding: 'utf8' })) {
+    if (file.endsWith('.html')) {
+      const out = join(decks, file)
+      const html = readFileSync(out, 'utf8')
+      if (!html.includes('cb-deck-back')) {
+        writeFileSync(
+          out,
+          html.replace(/<\/body>/iu, (end) => `${link}\n${end}`),
+        )
+      }
+    }
+  }
 }
 
 /**
@@ -217,7 +240,7 @@ function ownSite(url: string): string | null {
  * The in-site URL (base-less, under /docs/ or at the root) for a link to the repository's
  * content, null for repository content with no page here, or the URL unchanged for anything else.
  */
-function repoLink(url: string): string | null {
+export function repoLink(url: string): string | null {
   const own = ownSite(url)
   if (own !== null) {
     return own

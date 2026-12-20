@@ -1,4 +1,4 @@
-# London Bioinformatics Meetup 2026 Context
+# London Bioinformatics Meetup 2026 context
 
 This note preserves the event-specific context that originally lived in `docs/CLAWBIO-BRIEF.md` when that document functioned as a presentation brief for the project's public launch period.
 
@@ -10,7 +10,7 @@ It is retained as historical reference, not as the current framing for ClawBio.
 - **Date**: 26 Feb 2026, 18:45-19:45
 - **Venue**: Cavendish Campus, University of Westminster
 
-## How ClawBio Was Framed in the Talk
+## How ClawBio was framed in the talk
 
 The talk used a broad AI-fluency structure. Tips 1 through 7 focused on working effectively with AI systems, while tips 8 through 10 pivoted to building with AI. ClawBio was introduced as the central build example: a bioinformatics-native skill library showing how local, reproducible, agent-driven workflows could work in practice.
 
@@ -25,7 +25,7 @@ The live emphasis was on:
 
 Estimated audience size was roughly 40 to 50 people, including bioinformaticians, computational biologists, data scientists, and non-specialists interested in AI tooling.
 
-## Related Materials
+## Related materials
 
 - [ClawBio slides](https://clawbio.ai/docs/presentations/top-1-percent-ai-user/)
 - [README presentations and demos section](../../README.md)

@@ -1,15 +1,15 @@
 ---
-title: Private Cloud
+title: 'Private cloud deployment'
 description: Self-hosted ClawBio deployment for sensitive genomic data.
 ---
 
-# Private Cloud Deployment
+# Private cloud deployment
 
 For organisations handling sensitive genomic data, regulatory compliance, or air-gapped environments, self-hosted deployment gives you full control.
 
 ---
 
-## When to Self-Host
+## When to self-host
 
 - **Data residency requirements** — genomic data must stay in a specific jurisdiction
 - **Institutional policy** — no patient data on third-party cloud platforms
@@ -17,7 +17,7 @@ For organisations handling sensitive genomic data, regulatory compliance, or air
 - **GPU workloads** — ML-heavy skills need dedicated GPU hardware
 - **Cost optimisation** — high-volume usage is cheaper on owned infrastructure
 
-## VM Setup
+## VM setup
 
 ### AWS EC2
 
@@ -60,7 +60,7 @@ az vm create \
   --generate-ssh-keys
 ```
 
-## Kubernetes Deployment
+## Kubernetes deployment
 
 For teams running multiple ClawBio instances or integrating with existing infrastructure:
 
@@ -109,7 +109,7 @@ stringData:
   TELEGRAM_BOT_TOKEN: 'your-token'
 ```
 
-## Security Considerations
+## Security considerations
 
 ### Network
 
@@ -129,13 +129,13 @@ stringData:
 - Never bake secrets into Docker images
 - Rotate keys regularly
 
-### Access Control
+### Access control
 
 - SSH key-based access only — no password authentication
 - Use IAM roles (AWS) / service accounts (GCP) for programmatic access
 - Implement least-privilege principles for all users and services
 
-## Air-Gapped Deployment
+## Air-gapped deployment
 
 For environments with no internet access:
 
@@ -164,7 +164,7 @@ For environments with no internet access:
 Local models (7B–70B parameters) are significantly less capable than cloud models (GPT-4o, Claude Sonnet) for complex bioinformatics reasoning. Test your skills thoroughly with the chosen local model before deploying to production.
 :::
 
-## Monitoring and Maintenance
+## Monitoring and maintenance
 
 - **Logs**: Use systemd journal, CloudWatch, or your existing log aggregation
 - **Updates**: `git pull` and `pip install -e .` — no container rebuild needed for direct deployments

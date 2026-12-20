@@ -1,11 +1,11 @@
 ---
 title: 'Compounding Neglect: How AI Widens the Equity Gap in Psychiatric Genomics, and How We Close It'
-description: "Manuel Corpas's plenary keynote for the 2026 World Congress of Psychiatric Genetics, Glasgow, 1 October 2026, with slides, video and podcast audio."
+description: "Manuel Corpas's plenary keynote for the 2026 World Congress of Psychiatric Genetics, Glasgow, 1 Oct 2026, with slides, video and podcast audio."
 ---
 
 # Compounding Neglect: How AI Widens the Equity Gap in Psychiatric Genomics, and How We Close It
 
-Manuel Corpas, IDEA plenary keynote, 2026 World Congress of Psychiatric Genetics (ISPG), Glasgow, 1 October 2026.
+Manuel Corpas, IDEA plenary keynote, 2026 World Congress of Psychiatric Genetics (ISPG), Glasgow, 1 Oct 2026.
 
 Everything an AI system knows, it learned from a research record that represents some people far better than others. This talk follows that neglect as it compounds, from which diseases get studied and whose genomes wrote the dosing rules, to the literature at the edges of knowledge and the AI models and agents that inherit all of it. It then shows what our pharmacogenomics benchmark found when the answer key itself was wrong, and closes on three things to do next.
 
@@ -44,4 +44,4 @@ Cohort differences on real genomes are not attributed to ancestry: the cohorts d
 - Corpas, Guio and Fatumo. [Agentic genomics: from pipeline automation to autonomous validation](https://doi.org/10.1016/j.xgen.2026.101305). Cell Genomics, 2026.
 - Corpas, Iacoangeli, Bourdenx et al. Pharmacogenomics benchmark, Cell Genomics (accepted). [Code and data](https://doi.org/10.5281/zenodo.22806813).
 
-[Read the documentation](https://docs.clawbio.ai/) | [Follow the events calendar](https://luma.com/clawbio) | [Join the ClawBio Slack channel](https://app.slack.com/client/T0BP97N69KM/C0BP1FSGTHV)
+[Read the documentation](https://docs.clawbio.ai/) | [Follow the events calendar](https://luma.com/clawbio) | [Join the ClawBio Slack channel](https://clawbio.ai/join/slack/)

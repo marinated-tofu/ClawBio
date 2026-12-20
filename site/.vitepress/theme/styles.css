@@ -313,43 +313,30 @@
   color: var(--cb-link);
 }
 
-/* ---------- buttons (clawbio.ai .btn / docs .md-button) ---------- */
-.vp-doc a.md-button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cb-space-8);
-  margin: var(--cb-space-4) 0;
-  padding: var(--cb-space-10) var(--cb-space-22);
-  border: 1px solid var(--cb-border);
-  border-radius: var(--cb-radius-lg);
-  font-size: var(--cb-font-size-15);
-  font-weight: var(--cb-weight-semibold);
-  line-height: var(--cb-leading-control);
-  color: var(--cb-text);
-  text-decoration: none;
-  background: var(--cb-bg-3);
-  transition:
-    transform var(--cb-duration-base) var(--cb-ease-standard),
-    background-color var(--cb-duration-base) var(--cb-ease-standard);
+/* ---------- buttons: VitePress' VPButton (Markdown `{.md-button}`, .vitepress/md-links.ts) ---------- */
+.vp-doc .cb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-12);
+  margin: var(--cb-space-16) 0;
 }
 
-.vp-doc a.md-button:hover {
-  border-color: var(--cb-text-muted);
-  color: var(--cb-text);
-  background: var(--cb-bg-2);
-  transform: translateY(-1px);
+/*
+ * Every link in a page that opens a new tab (another website, a deck) shows VitePress' own
+ * external-link arrow: its vp-doc rule draws it once `content` is set.
+ */
+.vp-doc a[target='_blank']:not(.no-icon, svg a, :has(img, svg))::after {
+  content: var(--vp-direction-mark) '\2060';
 }
 
-.vp-doc a.md-button--primary {
-  border-color: var(--cb-accent);
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
-}
-
-.vp-doc a.md-button--primary:hover {
-  border-color: var(--cb-accent-hover);
-  color: var(--cb-on-accent);
-  background: var(--cb-accent-hover);
+/* A button that opens a new tab (a deck, another website) shows VitePress' external-link arrow. */
+.vp-doc .cb-actions .VPButton[target='_blank']::after {
+  content: '';
+  width: 0.6875rem;
+  height: 0.6875rem;
+  margin-inline-start: var(--cb-space-8);
+  background: currentcolor;
+  mask: var(--vp-icon-external-link) center / 100% 100% no-repeat;
 }
 
 /* ---------- hero (docs index) ---------- */

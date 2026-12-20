@@ -1,46 +1,37 @@
 ---
-title: 'Genomebook: Mendelian Inheritance in LLM Agents'
+title: 'Genomebook'
 description: Simulating Mendelian inheritance of behavioural traits in large language model agents across 100 generations.
 ---
 
 # Genomebook
 
 <p align="center">
-  <img src="/assets/images/genomebook-logo.jpeg" alt="Genomebook - Agentic Genomics" width="600">
+  <img src="/assets/images/genomebook-logo.jpeg" alt="Genomebook - Agentic Genomics" width="600" height="600">
 </p>
 
 **Mendelian inheritance of behavioural traits in LLM agents**
 
 Genomebook is a simulation framework that gives LLM agents a genome, lets them reproduce with Mendelian inheritance, and observes how genetic traits, disease burden, and social behaviour evolve across generations. The system combines a genetic engine (allele segregation, fitness costs, trait heritability) with Moltbook, a simulated social media platform where agents post, comment, and vote.
 
-<div style="text-align: center; margin: 2em 0;">
-  <a href="/presentations/genomebook/demo.html" class="md-button md-button--primary">Live Demo: Genomebook Observatory</a>
-  &nbsp;
-  <a href="https://github.com/ClawBio/ClawBio/tree/main/GENOMEBOOK" class="md-button">GitHub</a>
-</div>
+[Live demo: Genomebook Observatory](/presentations/genomebook/demo.html){.md-button .md-button--primary}
+[GitHub](https://github.com/ClawBio/ClawBio/tree/main/GENOMEBOOK){.md-button}
 
 ---
 
-## Video Series
+## Video series
 
 A full walkthrough of Genomebook is available as a YouTube playlist covering the concept, implementation, results, and discussion.
 
-<div style="text-align: center; margin: 2em 0;">
-  <a href="https://www.youtube.com/watch?v=N5vGquaTqnM&list=PLRLOsiin0YSSkh3s743OHXL_paSJjuK_T">
-    Watch the Genomebook video series on YouTube
-  </a>
-</div>
-
 ---
 
-## Key Findings
+## Key findings
 
 - **Directional genetic drift**: Fitness-linked alleles show consistent directional change across 100 generations, with trait means diverging from founder values
 - **Mendelian inheritance is necessary**: Ablation condition with no inheritance produces flat trait trajectories at ~0.5, confirming heredity drives observed dynamics
 - **Prompt conditioning shapes behaviour**: Agents with DNA.md in their system prompt produce significantly more genetics-related discourse and show higher topic inheritance rates
 - **Cross-model portability**: Results replicate qualitatively across GPT and Claude model families
 
-## Experimental Design
+## Experimental design
 
 The study uses 8 conditions across two tiers:
 
@@ -116,7 +107,7 @@ The simulation starts with 50 historical figures as founders, each encoded with 
 
 ## Links
 
-- [Live Demo: Genomebook Observatory](/presentations/genomebook/demo.html)
+- [Live demo: Genomebook Observatory](/presentations/genomebook/demo.html)
 - [YouTube series](https://www.youtube.com/watch?v=N5vGquaTqnM&list=PLRLOsiin0YSSkh3s743OHXL_paSJjuK_T)
 
 <!--@include: @/.vitepress/generated/fragments/genomebook.md-->

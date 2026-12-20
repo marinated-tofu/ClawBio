@@ -1,13 +1,13 @@
 ---
 title: 'ClawBio + Nebius Hackathon Berlin'
-description: One day building AI agents that do real genomics work. Tuesday 18 August 2026, Impact Hub Berlin, hosted with Nebius.
+description: One day building AI agents that do real genomics work. Tuesday 18 Aug 2026, Impact Hub Berlin, hosted with Nebius.
 ---
 
 # ClawBio + Nebius Hackathon Berlin
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--event">Event</span>
-  <span class="time-estimate">Tuesday 18 August 2026</span>
+  <span class="time-estimate">Tuesday 18 Aug 2026</span>
 </div>
 
 ![ClawBio Berlin](/hackathon/berlin/img/berlin-cover.webp){ width="420" height="420" fetchpriority="high" style="border-radius: 12px; margin: 1.5rem 0;" }
@@ -16,12 +16,13 @@ description: One day building AI agents that do real genomics work. Tuesday 18 A
 skills on Nebius infrastructure and demo what you made at half four.
 
 [Register on Luma](https://luma.com/clawbio-q8pw){.md-button .md-button--primary}
+[View slides](/presentations/agentic-genomics-berlin-2026/index.html){.md-button}
 
 ## Where and when
 
 |               |                                    |
 | ------------- | ---------------------------------- |
-| **Date**      | Tuesday 18 August 2026             |
+| **Date**      | Tuesday 18 Aug 2026                |
 | **Doors**     | 11:30                              |
 | **Programme** | 12:00 to 18:00                     |
 | **Venue**     | Impact Hub Berlin, room "The Loop" |

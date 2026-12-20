@@ -1,3 +1,7 @@
+---
+description: 'Type a request. Watch an AI agent use a ClawBio skill. Inspect the evidence. Ask a follow-up.'
+---
+
 # Ask ClawBio in your browser
 
 **Type a request. Watch an AI agent use a ClawBio skill. Inspect the evidence. Ask a follow-up.**
@@ -8,7 +12,7 @@ This prototype demonstrates agentic skill execution in a terminal-style Google C
 
 **Prototype status:** local tool-loop tests pass. Keyless Gemini selected and read the skill in Colab. Google then returned HTTP 429 (heavy load), so a complete live agent conversation remains unverified. The link targets a fixed prototype revision.
 
-## Start the demo: you must click Run
+## Start the demo: you must click run
 
 **Opening the notebook does not start ClawBio. Click the ▶ play button to the left of “Launch ClawBio”.** Alternatively, select **Runtime > Run all**. If prompted, choose **Run anyway**, then wait for the console to appear. No code editing is needed.
 

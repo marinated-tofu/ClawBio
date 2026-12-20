@@ -2,7 +2,7 @@
 
 We welcome skills from anyone working in bioinformatics, computational biology, or related fields.
 
-**Join the contributors community on Slack: the [`#all-clawbio` channel](https://clawbioworkspace.slack.com/channels/all-clawbio) ([invite](https://clawbio.ai/join/slack/))**
+**Join the contributors community on Slack: the `#all-clawbio` channel ([invite](https://clawbio.ai/join/slack/))**
 
 ## Set up
 
@@ -13,14 +13,14 @@ and every dependency, so you do not need a system Python. Then run `uv sync`.
 Run every command in this guide and in [`AGENTS.md`](AGENTS.md) through `uv run`
 (`uv run python clawbio.py list`, `uv run pytest ...`): a bare `python` may be missing or older than 3.12.
 
-## Working on an Issue
+## Working on an issue
 
 Claim the issue before you start, so two people do not fix the same thing:
 
 1. Check that nobody has it: look for open PRs that link the issue (`gh pr list --state open --search "<issue#>"`) and read the issue's comments.
 2. If it is free, comment "I'd like to work on this" on the issue. A maintainer will assign it to you.
 
-## How to Contribute a Skill
+## How to contribute a skill
 
 ### 1. Copy the template
 
@@ -97,7 +97,7 @@ in `AGENTS.md`.
 If the skill has a `--demo`, add a demo snapshot test that pins the demo's
 outputs inline. See [Demo snapshot tests](AGENTS.md#demo-snapshot-tests).
 
-If you changed `SKILL.md` YAML frontmatter, regenerate the catalog:
+If you changed `SKILL.md` YAML frontmatter, regenerate the catalogue:
 
 ```bash
 uv run python scripts/generate_catalog.py
@@ -117,7 +117,7 @@ git push -u origin add-your-skill-name
 **Option B: Submit to ClawHub**
 Follow the [ClawHub submission guide](https://clawhub.ai/docs/submit).
 
-## Skill Guidelines
+## Skill guidelines
 
 1. **Local-first**: No mandatory cloud data uploads. Network calls only for public databases (PubMed, PDB, UniProt).
    Declare every host your code fetches from in the spec's `compatibility` field, as one sentence:
@@ -152,7 +152,7 @@ whole repository rather than of that one skill. So contributed skill code is
 expected to be permissive.
 
 Anything else is an exception. Ask in the PR and say why; we grant them (the
-catalog already carries a few) but they are declared, not assumed.
+catalogue already carries a few) but they are declared, not assumed.
 
 ### 2. Models, weights and reference data: declare, do not relicense
 
@@ -169,7 +169,7 @@ metadata:
 The two extra fields go under `metadata`, not beside `license`. The
 agentskills spec allows only `name`, `description`, `license`, `allowed-tools`,
 `compatibility` and `metadata` at the top level, and `agentskills validate`
-fails the skill on anything else; `metadata` is the free-form key. The catalog
+fails the skill on anything else; `metadata` is the free-form key. The catalogue
 generator reads both placements, so older skills that declare them at the top
 level keep working.
 
@@ -185,18 +185,18 @@ restriction on top of one that already binds, and it propagates the limit to
 code that did not need it.
 
 Many academic genomics models are non-commercial, and skills wrapping them are
-welcome. Declare the fields honestly and the catalog will carry the signal.
+welcome. Declare the fields honestly and the catalogue will carry the signal.
 
 Omit `model_license` / `data_license` if your skill has no such dependency.
 The most restrictive of the three fields governs any given use; see `LICENSE`.
 
-## Naming Conventions
+## Naming conventions
 
 - Skill folder: lowercase, hyphens (`vcf-annotator`, not `VCF_Annotator`)
 - Python files: lowercase, underscores (`equity_scorer.py`)
 - Skill name in YAML: matches folder name exactly
 
-## Code Standards
+## Code standards
 
 - Python 3.12+
 - Type hints encouraged
@@ -204,7 +204,7 @@ The most restrictive of the three fields governs any given use; see `LICENSE`.
 - No hardcoded absolute paths
 - Tests with pytest
 
-## For AI Agents Contributing Skills
+## For AI agents contributing skills
 
 AI coding agents (Codex, Devin, Claude Code, Cursor, etc.) should follow the same workflow as human contributors, plus:
 
@@ -216,7 +216,7 @@ AI coding agents (Codex, Devin, Claude Code, Cursor, etc.) should follow the sam
 6. Do not hand-type skill, demo or CLI counts anywhere (README, llms.txt, CITATION.cff, .zenodo.json, .claude-plugin/). The only count is `skill_count` in `skills/catalog.json`, and the README badge reads it live. `tests/test_public_claims.py` fails if a literal count appears in those files.
 7. If `skills/catalog.json` conflicts with `main`, take `main`'s version (`git checkout origin/main -- skills/catalog.json`), run `uv run python scripts/generate_catalog.py` to add your skill back, and commit the result. Never resolve the conflict by hand.
 
-### SKILL.md Quality Checklist
+### SKILL.md quality checklist
 
 Treat this as a contributor summary, not as a second source of truth.
 
@@ -230,7 +230,7 @@ Treat this as a contributor summary, not as a second source of truth.
 
 If you are unsure whether a `SKILL.md` is PR-ready, defer to the checklist in `AGENTS.md`.
 
-## 🦖 Skill Ideas We Need
+## 🦖 Skill ideas we need
 
 If you are looking for something to build:
 
@@ -242,7 +242,7 @@ If you are looking for something to build:
 - **Proteomics Analyser**: MaxQuant/DIA-NN wrapper
 - **Spatial Transcriptomics**: Visium/MERFISH analysis
 
-## External Validation
+## External validation
 
 ClawBio skills are independently audited by [clawbio_bench](https://github.com/biostochastics/clawbio_bench), a standalone safety, correctness, and honesty benchmark maintained by Sergey Kornilov (Biostochastics, LLC). The benchmark runs in CI on every PR and produces tamper-evident verdict artifacts.
 

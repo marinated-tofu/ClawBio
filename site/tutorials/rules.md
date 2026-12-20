@@ -1,9 +1,9 @@
 ---
-title: 'Rules and Memory'
+title: 'Rules and memory'
 description: Create rule files and memory to customise AI agent behaviour across sessions.
 ---
 
-# Creating Rules and Memory
+# Rules and memory
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
@@ -14,7 +14,7 @@ Your AI coding agent can use markdown files to save information between sessions
 
 ---
 
-## Making a Rule File
+## Making a rule file
 
 The file name needs to be one of: `AGENTS.md`, `CONTRIBUTING.md`, `README.md`, `DEVELOPER.md`, `STYLEGUIDE.md`
 
@@ -43,7 +43,7 @@ Choose one way to create the file:
 You can also name the rules file `copilot-instructions.md` for GitHub Copilot compatibility.
 :::
 
-## Start Using Your Rules
+## Start using your rules
 
 Let your model know the file exists by running `/init` in `Build` mode.
 
