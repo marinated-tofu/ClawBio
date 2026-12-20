@@ -18,6 +18,8 @@ skills/pharmgx-reporter/report/
 skills/genome-compare/data/manuel_corpas_23andme.txt
 skills/pr-audit/
 data/
+# The docs site's committed data (URL maps, loaders, the GitHub numbers snapshot).
+!site/.vitepress/data/
 !skills/ancestry-risk-profiler/data/
 !skills/ancestry-risk-profiler/data/aisnp_panel.csv
 !skills/ancestry-risk-profiler/data/ancestry_risk_associations.json

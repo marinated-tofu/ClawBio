@@ -1,0 +1,37 @@
+---
+title: Contributors
+description: Everyone who has committed to ClawBio on GitHub, with their contribution counts.
+---
+
+<script setup lang="ts">
+import { data } from '../.vitepress/data/contributors.data.ts'
+import { data as live } from '../.vitepress/data/site-facts.data.ts'
+import { VPFeatures } from 'vitepress/theme'
+
+const total = data.contributors.reduce((sum, c) => sum + c.contributions, 0)
+// Each contributor as a VitePress feature card: avatar, login, commit count, linked to GitHub.
+const members = data.contributors.map((c) => ({
+  icon: { src: `${c.avatar_url}?s=96`, alt: '', width: 48, height: 48 },
+  title: c.login,
+  details: `${c.contributions.toLocaleString('en-GB')} ${c.contributions === 1 ? 'commit' : 'commits'}`,
+  link: c.html_url,
+}))
+</script>
+
+# Contributors
+
+ClawBio is built by **{{ live.contributors }} people** with
+**{{ total.toLocaleString('en-GB') }} commits** between them. Each card links to the
+contributor's GitHub profile; the count is commits on the default branch, as GitHub counts them.
+
+<VPFeatures :features="members" />
+
+List from the GitHub REST API (`/repos/ClawBio/ClawBio/contributors`),
+read when the site is built ({{ data.source }}). Bots are left out. Want to join them? Start with
+[Contributing](/contributing/).
+
+## About a contributor map
+
+A geographic map of contributors is not shown: GitHub does not record where people are, and the
+free-text location on a profile is optional and unverified. A map would need each contributor to
+opt in with a location of their choice, so it is left out.

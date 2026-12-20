@@ -172,7 +172,7 @@ class MoltbookHandler(BaseHTTPRequestHandler):
 
         # Observatory demo page
         if path == "/observatory":
-            obs_html = Path(__file__).resolve().parent.parent.parent / "slides" / "genomebook" / "observatory.html"
+            obs_html = Path(__file__).resolve().parent.parent.parent / "site" / "public" / "presentations" / "genomebook" / "observatory.html"
             if obs_html.exists():
                 self._html_response(obs_html.read_text())
             else:

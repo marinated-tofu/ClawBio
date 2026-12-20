@@ -1,0 +1,472 @@
+/*
+ * The clawbio.ai / docs.clawbio.ai look on the VitePress default theme.
+ * Every value reads a token from tokens.css; rules mirror clawbio.ai's inline CSS
+ * (nav, buttons, cards, footer) and docs.clawbio.ai's clawbio.css (typeset, hero,
+ * tutorial and section cards, badges, admonitions, tables).
+ */
+
+/* fallow-ignore-file css-dead-surface -- the VP*, .vp-doc, .custom-block and footer classes are VitePress' own markup, outside this repo */
+@import './tokens.css';
+
+/* Cascade layers, lowest first: VitePress' preflight, the root pages' reset of it
+   (home/root-page.css) and the root pages' own stylesheets (home/styles/*.css). */
+/* stylelint-disable-next-line layer-name-pattern -- VitePress names its own layer */
+@layer __vitepress_base, cb-root-reset, cb-page;
+
+/* ---------- VitePress variables -> ClawBio tokens ---------- */
+:root,
+.dark {
+  --vp-font-family-base: var(--cb-font);
+  --vp-font-family-mono: var(--cb-font-mono);
+  --vp-c-bg: var(--cb-bg);
+  --vp-c-bg-alt: var(--cb-bg);
+  --vp-c-bg-soft: var(--cb-bg-2);
+  --vp-c-bg-elv: var(--cb-bg-2);
+  --vp-c-divider: var(--cb-border);
+  --vp-c-border: var(--cb-border);
+  --vp-c-gutter: var(--cb-bg-3);
+  --vp-c-text-1: var(--cb-text);
+  --vp-c-text-2: var(--cb-text-muted);
+  --vp-c-text-3: var(--cb-text-muted);
+  --vp-c-brand-1: var(--cb-accent);
+  --vp-c-brand-2: var(--cb-accent-hover);
+  --vp-c-brand-3: var(--cb-accent);
+  --vp-c-brand-soft: var(--cb-accent-soft);
+  --vp-c-default-soft: var(--cb-bg-3);
+  --vp-c-tip-1: var(--cb-accent);
+  --vp-c-tip-soft: var(--cb-accent-soft);
+  --vp-c-warning-1: var(--cb-warn);
+  --vp-c-warning-soft: var(--cb-warn-soft);
+  --vp-c-danger-1: var(--cb-danger);
+  --vp-c-danger-soft: var(--cb-danger-soft);
+  --vp-c-note-1: var(--cb-info);
+  --vp-c-indigo-1: var(--cb-info);
+  --vp-c-indigo-soft: var(--cb-info-soft);
+  --vp-nav-height: var(--cb-nav-height);
+  --vp-nav-bg-color: var(--cb-nav-bg);
+  --vp-code-block-bg: var(--cb-bg-2);
+  --vp-code-bg: var(--cb-bg-2);
+  --vp-code-color: var(--cb-text);
+  --vp-code-copy-code-bg: var(--cb-bg-3);
+  --vp-button-brand-bg: var(--cb-accent);
+  --vp-button-brand-text: var(--cb-on-accent);
+  --vp-button-brand-hover-bg: var(--cb-accent-hover);
+  --vp-button-brand-hover-text: var(--cb-on-accent);
+  --vp-button-brand-active-bg: var(--cb-accent-hover);
+  --vp-button-brand-active-text: var(--cb-on-accent);
+  --vp-button-alt-bg: var(--cb-bg-3);
+  --vp-button-alt-text: var(--cb-text);
+  --vp-button-alt-border: var(--cb-border);
+  --vp-local-search-highlight-bg: var(--cb-accent-soft);
+  --vp-local-search-highlight-text: var(--cb-text);
+}
+
+/* ---------- nav (clawbio.ai `nav`) ---------- */
+.VPNavBar,
+.VPNavBar.has-sidebar .content-body,
+.VPNavBar:not(.home.top) .content-body {
+  background: var(--cb-nav-bg);
+}
+
+.VPNavBar {
+  backdrop-filter: blur(var(--cb-blur-nav));
+}
+
+/* The bar's bottom rule (clawbio.ai's nav border), on every page, the root pages included. */
+.VPNavBar .divider-line {
+  background-color: var(--cb-border);
+}
+
+.VPNavBarTitle .title {
+  font-size: var(--cb-font-size-18);
+  font-weight: var(--cb-weight-bold);
+  color: var(--cb-text);
+}
+
+.VPNavBarMenu .VPNavBarMenuLink {
+  font-size: var(--cb-font-size-14);
+  font-weight: var(--cb-weight-regular);
+  color: var(--cb-text-muted);
+}
+
+.VPNavBarMenu .VPNavBarMenuLink:hover {
+  color: var(--cb-text);
+}
+
+.VPNavBarMenu .VPNavBarMenuLink.active {
+  color: var(--cb-accent);
+}
+
+/* One top bar, laid out the same on every page: a page with a sidebar does not widen the logo's
+   column to the sidebar's width or shift the search after it (checks/e2e/nav.spec.ts). */
+.VPNav .VPNavBar.has-sidebar {
+  --vp-nav-col-offset: 0;
+}
+
+/* ---------- sidebar (clawbio.css .md-nav) ---------- */
+.VPSidebarItem .text {
+  color: var(--cb-text-muted);
+}
+
+.VPSidebarItem.level-0 > .item .text {
+  color: var(--cb-text);
+}
+
+.VPSidebarItem .link:hover .text {
+  color: var(--cb-text);
+}
+
+.VPSidebarItem.is-active > .item .link > .text {
+  font-weight: var(--cb-weight-semibold);
+  color: var(--cb-accent);
+}
+
+/* Below 60rem the sidebar waits off-canvas until the menu opens. Its links are not rendered
+   meanwhile (no style or layout work for a few hundred items while the page loads); they stay
+   rendered until the closing slide has finished. */
+@media (width < 960px) {
+  .VPSidebar .nav {
+    transition: content-visibility var(--cb-duration-500) allow-discrete;
+  }
+
+  .VPSidebar:not(.open) .nav {
+    content-visibility: hidden;
+  }
+}
+
+/* On a page with headings but no sidebar, the "On this page" bar is built as an empty fixed bar
+   and joins the page flow once the theme has read the headings, after the first paint, which
+   pushed the page down (layout shift). Until then the bar's height is kept free at the top. */
+@media (width < 960px) {
+  :root:has(.VPLocalNav.empty.fixed):has(.VPDoc .vp-doc :is(h2, h3)):not(:has(.cb-home)) .VPContent {
+    margin-top: var(--cb-space-48);
+  }
+}
+
+/* ---------- typeset (clawbio.css "Breathing room") ---------- */
+.vp-doc {
+  font-size: var(--cb-font-size-17);
+  line-height: var(--cb-leading-relaxed);
+}
+
+.vp-doc p {
+  margin-bottom: var(--cb-flow-paragraph);
+  line-height: var(--cb-leading-relaxed);
+}
+
+.vp-doc li {
+  margin-bottom: var(--cb-space-8);
+}
+
+.vp-doc h1 {
+  margin-bottom: var(--cb-space-24);
+  font-size: var(--cb-font-size-32);
+  letter-spacing: var(--cb-tracking-heading);
+  color: var(--cb-accent);
+}
+
+.vp-doc h2 {
+  margin-top: var(--cb-space-48);
+  padding-top: var(--cb-space-24);
+  border-top: 0;
+  font-size: var(--cb-font-size-24);
+}
+
+.vp-doc h3 {
+  margin-top: var(--cb-flow-h3);
+  font-size: var(--cb-font-size-18);
+}
+
+.vp-doc a {
+  color: var(--cb-link);
+  text-underline-offset: var(--cb-underline-offset);
+}
+
+.vp-doc a:hover {
+  color: var(--cb-link-hover);
+}
+
+.vp-doc li > strong:first-child {
+  color: var(--cb-text);
+}
+
+.vp-doc hr {
+  margin: var(--cb-space-48) 0;
+  border-top-color: var(--cb-bg-3);
+}
+
+.vp-doc blockquote {
+  border-left-color: var(--cb-accent);
+  color: var(--cb-text-muted);
+}
+
+.vp-doc blockquote > p {
+  color: var(--cb-text-muted);
+}
+
+.vp-doc kbd {
+  padding: 0 var(--cb-space-6);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-sm);
+  font-family: var(--cb-font-mono);
+  font-size: var(--cb-font-size-kbd);
+  color: var(--cb-text);
+  background: var(--cb-bg-3);
+}
+
+.vp-doc img {
+  margin-bottom: var(--cb-space-16);
+}
+
+.vp-doc .svg-light-bg,
+.dark .vp-doc img[src$='.svg'] {
+  padding: var(--cb-space-16);
+  border-radius: var(--cb-radius-lg);
+  background: var(--cb-svg-bg);
+}
+
+/* inline code and blocks */
+.vp-doc :not(pre) > code {
+  border: var(--cb-border-width) solid var(--cb-border);
+}
+
+/* Indented code blocks render as a bare <pre> (no Shiki wrapper); wrap them so they never widen the page. */
+.vp-doc pre:not(.shiki) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.vp-doc div[class*='language-'] {
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-xl);
+}
+
+/* tables */
+.vp-doc table {
+  border: var(--cb-border-width) solid var(--cb-border);
+}
+
+.vp-doc tr,
+.vp-doc tr:nth-child(2n) {
+  background: var(--cb-bg);
+}
+
+.vp-doc th {
+  border-bottom: var(--cb-border-width-2) solid var(--cb-border);
+  color: var(--cb-text);
+  background: var(--cb-bg-2);
+}
+
+.vp-doc th,
+.vp-doc td {
+  padding: var(--cb-flow-cell-y) var(--cb-flow-cell-x);
+  border-right: 0;
+  border-left: 0;
+}
+
+.vp-doc td {
+  border-top: 0;
+  border-bottom: var(--cb-border-width) solid var(--cb-bg-3);
+}
+
+.vp-doc tbody tr:hover td {
+  background: var(--cb-accent-soft);
+}
+
+/* admonitions (clawbio.css .admonition) */
+.vp-doc .custom-block {
+  margin: var(--cb-flow-block) 0;
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-left-width: var(--cb-border-width-4);
+  color: var(--cb-text-body);
+  background: var(--cb-bg-2);
+}
+
+.vp-doc .custom-block p,
+.vp-doc .custom-block li {
+  color: var(--cb-text-body);
+}
+
+.vp-doc .custom-block.info {
+  border-left-color: var(--cb-info);
+}
+
+.vp-doc .custom-block.tip,
+.vp-doc .custom-block.warning {
+  border-left-color: var(--cb-accent);
+}
+
+.vp-doc .custom-block.danger {
+  border-left-color: var(--cb-danger);
+}
+
+.vp-doc .custom-block .custom-block-title {
+  color: var(--cb-text);
+}
+
+.vp-doc .custom-block a {
+  color: var(--cb-link);
+}
+
+/* ---------- buttons: VitePress' VPButton (Markdown `{.md-button}`, .vitepress/md-links.ts) ---------- */
+.vp-doc .cb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-12);
+  margin: var(--cb-space-16) 0;
+}
+
+/* A button that opens a new tab (a deck, another website) shows VitePress' external-link arrow. */
+.vp-doc .cb-actions .VPButton[target='_blank']::after {
+  content: '';
+  width: var(--cb-icon-external);
+  height: var(--cb-icon-external);
+  margin-inline-start: var(--cb-space-8);
+  background: currentcolor;
+  mask: var(--vp-icon-external-link) center / 100% 100% no-repeat;
+}
+
+/* ---------- footer (clawbio.ai `footer`) ---------- */
+.VPFooter {
+  border-top: var(--cb-border-width) solid var(--cb-border);
+  font-size: var(--cb-font-size-14);
+  background: var(--cb-bg-2);
+}
+
+.VPFooter .message {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-4) var(--cb-space-24);
+  justify-content: center;
+  margin-bottom: var(--cb-space-16);
+}
+
+/* VitePress wraps the message in <bdi>: its links are the row's items. */
+.VPFooter .message > bdi {
+  display: contents;
+}
+
+.VPFooter .message a,
+.VPFooter .copyright a {
+  display: inline-block;
+  min-height: var(--cb-target-min);
+  line-height: var(--cb-target-min);
+  color: var(--cb-text-muted);
+  text-decoration: none;
+}
+
+.VPFooter .message a:hover,
+.VPFooter .copyright a:hover {
+  color: var(--cb-text);
+}
+
+/* keyboard focus: clawbio.ai `outline: var(--cb-border-width-2) solid var(--accent2)` */
+:focus-visible {
+  outline: var(--cb-focus-width) solid var(--cb-focus);
+  outline-offset: var(--cb-focus-offset);
+}
+
+/* Code-group tabs are radio inputs hidden under their labels: the label shows the input's focus
+   (WCAG 2.4.7; checks/e2e/keyboard.spec.ts). */
+.vp-code-group .tabs input:focus-visible + label {
+  outline: var(--cb-focus-width) solid var(--cb-focus);
+  outline-offset: calc(-1 * var(--cb-focus-width));
+}
+
+.sr-only {
+  position: absolute;
+  overflow: hidden;
+  width: var(--cb-border-width);
+  height: var(--cb-border-width);
+  margin: calc(-1 * var(--cb-border-width));
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* Full-width doc pages (pageClass: cb-wide: the skill catalog, the leaderboard, related projects'
+   table): no outline, the content as wide as the site's page width beside the sidebar, if any. */
+.cb-wide .VPDoc :is(.container, .content, .content-container) {
+  max-width: var(--cb-page-max);
+}
+
+/* ---------- top bar dropdowns (Events): the top bar links' type and colour; VitePress' own
+   rules colour them on hover and when active (--vp-c-text-2, --vp-c-brand-1, mapped above) ---------- */
+.VPNavBarMenuGroup .button > span {
+  font-size: var(--cb-font-size-14);
+  font-weight: var(--cb-weight-regular);
+  color: var(--cb-text-muted);
+}
+
+/* ---------- VitePress' feature cards (VPFeatures) inside a page's Markdown: the card grid as on
+   the home layout, without the page typography's list bullets, heading rules and outer gutters.
+   ---------- */
+.vp-doc .VPFeatures {
+  margin: var(--cb-space-16) 0;
+  padding: 0;
+}
+
+.vp-doc .VPFeatures .container {
+  max-width: none;
+}
+
+.vp-doc .VPFeatures .items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-doc .VPFeatures .item {
+  margin: 0;
+}
+
+.vp-doc .VPFeature .title {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+  font-size: var(--cb-font-size-16);
+  letter-spacing: normal;
+}
+
+.vp-doc .VPFeature .details {
+  margin: 0;
+}
+
+/* A linked feature card is one link: its title and text keep the card's type, not the page's
+   underlined link style. */
+.vp-doc a.VPFeature {
+  text-decoration: none;
+  color: inherit;
+}
+
+.vp-doc a.VPFeature .title {
+  color: var(--cb-text);
+}
+
+/* The top bar's title column on a page with a sidebar (after the feature-card title rules, which
+   are less specific). */
+.VPNav .VPNavBar.has-sidebar .title {
+  min-width: 0;
+  max-width: none;
+}
+
+/* A long label badge (the landing page's facts line) wraps on a phone instead of widening the page. */
+.vp-doc span.VPBadge {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* A video takes the column's width at its own proportions (its width and height attributes), so
+   nothing moves when its poster and metadata arrive. */
+.vp-doc video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* A page with neither sidebar nor outline (the landing page) has an empty fixed local bar: the
+   server renders it and the browser then drops it, which moved the page up on a phone (layout
+   shift). With a sidebar the bar stays (it holds the menu button), so only the landing page's goes. */
+.cb-home .VPLocalNav.empty.fixed {
+  display: none;
+}

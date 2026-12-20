@@ -2,7 +2,7 @@
 
 Longer write-ups of a few skills. Each skill's own `SKILL.md` is the authoritative reference; the full list is in the [skill directory](https://clawbio.ai/skills.html).
 
-## PharmGx Reporter — *Personal Scale*
+## PharmGx Reporter — *Personal scale*
 
 Generates a pharmacogenomic report from consumer genetic data (23andMe, AncestryDNA):
 
@@ -20,7 +20,7 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
 
 > ~7% of people are CYP2D6 Poor Metabolizers — codeine gives them zero pain relief. ~0.5% carry DPYD variants where standard 5-FU dose can be lethal. This skill catches both.
 
-## Drug Photo — *Personal Scale*
+## Drug Photo — *Personal scale*
 
 Send a photo of any medication to an agent with a vision model. ClawBio identifies the drug from the packaging and returns a personalised dosage card against your own genotype.
 
@@ -35,7 +35,7 @@ python pharmgx_reporter.py --drug warfarin --dose "5mg" --input my_23andme.txt -
 ```
 
 
-## GWAS Lookup — *Population Scale*
+## GWAS Lookup — *Population scale*
 
 Federated variant query across nine genomic databases in a single command:
 
@@ -56,7 +56,7 @@ python gwas_lookup.py --rsid rs3798220 --output report
 python gwas_lookup.py --demo --output /tmp/gwas_lookup_demo
 ```
 
-## UKB Navigator — *Research Scale*
+## UKB Navigator — *Research scale*
 
 Semantic search across the UK Biobank schema. Ask in plain English what UK Biobank measures about any phenotype — get field IDs, descriptions, data types, participant counts, and linked publications back instantly.
 
@@ -68,7 +68,7 @@ python ukb_navigator.py --demo                     --output /tmp/ukb_demo
 
 Built on a ChromaDB embedding of the full UKB Data Showcase (22,000+ fields).
 
-## Ancestry PCA — *Population Scale*
+## Ancestry PCA — *Population scale*
 
 Runs principal component analysis on your cohort against the SGDP reference panel (345 samples, 164 global populations):
 
@@ -84,7 +84,7 @@ python ancestry_pca.py --demo --output ancestry_report
 
 **Demo result**: 736 Peruvian samples across 28 indigenous populations. Amazonian groups (Matzes, Awajun, Candoshi) sit in genetic space that no SGDP population occupies — genuinely underrepresented, not just in GWAS, but in the reference panels themselves.
 
-## Semantic Similarity Index — *Systemic Scale*
+## Semantic Similarity Index — *Systemic scale*
 
 Computes a Semantic Isolation Index for diseases using 13.1M PubMed abstracts and PubMedBERT embeddings (768-dim):
 
@@ -102,7 +102,7 @@ python semantic_sim.py --demo --output sem_report
 
 > Corpas et al. (2026). *HEIM: Health Equity Index for Measuring structural bias in biomedical research.* Under review.
 
-## Galaxy Bridge — *Research Scale*
+## Galaxy Bridge — *Research scale*
 
 ClawBio indexes **8,000+ bioinformatics tools** from [usegalaxy.org](https://usegalaxy.org) via the Galaxy Bridge skill. Search by natural language, inspect tool schemas, and execute remotely — all from the CLI.
 

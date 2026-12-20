@@ -1,0 +1,101 @@
+/** Shapes of the repository data the docs generator reads and writes. */
+
+/** One entry of skills/catalog.json (written by scripts/generate_catalog.py). */
+export interface CatalogSkill {
+  name: string
+  description?: string
+  status?: string
+  maturity_tier?: string
+  maturity_evidence?: { has_tests?: boolean; has_demo?: boolean; [k: string]: unknown }
+  version?: string
+  cli_alias?: string
+  demo_command?: string
+  license?: string
+  tags?: string[]
+  chaining_partners?: string[]
+}
+
+export interface Catalog {
+  version: string
+  generated_by: string
+  skill_count: number
+  galaxy_tool_count: number
+  skills: CatalogSkill[]
+}
+
+/** YAML frontmatter of skills/<name>/SKILL.md (the fields the site reads). */
+export interface SkillFrontmatter {
+  name?: string
+  description?: string
+  license?: string
+  metadata?: {
+    version?: string
+    author?: string
+    tags?: string[]
+    runtime?: { alias?: string }
+  }
+}
+
+/** .vitepress/generated/skills.json */
+export interface SkillIndexEntry {
+  name: string
+  title: string
+  description: string
+  status: string
+  tier: string
+  version: string
+  alias: string
+  demo: string
+  license: string
+  author: string
+  tags: string[]
+  category: string
+  inCatalog: boolean
+  chaining: string[]
+  src: string
+}
+
+export interface Facts {
+  skillCount: number
+  catalogSkillCount: number
+  mvpCount: number
+  plannedCount: number
+  galaxyToolCount: number
+  pythonVersion: string
+  pythonMin: string
+  version: string
+  installCommand: string
+  demoCommand: string
+  repo: string
+}
+
+interface LeaderboardRow {
+  skill: string
+  page: string
+  pass: string
+  rate: string
+  findings: string[]
+  status: string
+  tone: string
+}
+
+export interface Leaderboard {
+  meta: { label: string; value: string; href: string }[]
+  headline: string
+  summary: string
+  rows: LeaderboardRow[]
+}
+
+export interface SidebarLink {
+  text: string
+  link: string
+}
+
+export interface SidebarGroup {
+  text: string
+  collapsed: boolean
+  items: SidebarLink[]
+}
+
+/** [old docs.clawbio.ai URL, new route, source file] */
+export type LegacyUrl = [from: string, to: string, source: string]
