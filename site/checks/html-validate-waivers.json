@@ -42,6 +42,11 @@
       "reason": "The leaderboard's horizontal scroll container: a named, focusable region (axe scrollable-region-focusable). A <section aria-label> would be equivalent; the theme component's markup is left as it is."
     },
     {
+      "rule": "prefer-native-element",
+      "element": "<div class=\"[^\"]*\" tabindex=\"0\" role=\"region\" aria-label=\"Install commands?\"",
+      "reason": "The landing page's install command boxes scroll sideways on a phone: named, focusable regions (axe scrollable-region-focusable). A <section aria-label> would be equivalent; the root page's markup is the porting agent's and is left as it is."
+    },
+    {
       "rule": "wcag/h32",
       "element": "<form class=\"controls\" role=\"search\" aria-label=\"Filter skills\"",
       "reason": "The skill catalog filters as you type (submit is prevented); a submit button would do nothing. Its behaviour is tested in checks/e2e/apg.spec.ts."

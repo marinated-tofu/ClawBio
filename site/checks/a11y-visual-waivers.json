@@ -21,6 +21,13 @@
     },
     {
       "engine": "ibm",
+      "rule": "element_tabbable_role_valid",
+      "page": "^/$",
+      "snippet": "^<div aria-label=\"Install commands?\" role=\"region\" tabindex=\"0\"",
+      "reason": "Root pages: the landing page's install command boxes scroll sideways on a phone, so they are named, focusable regions (axe scrollable-region-focusable requires the focus). IBM wants a widget role, which would misdescribe a scroll box."
+    },
+    {
+      "engine": "ibm",
       "rule": "aria_complementary_labelled",
       "snippet": "class=\"VPSidebar\"",
       "reason": "Framework: VitePress' sidebar <aside> has no accessible name; its <nav> inside is the landmark users reach it by."
@@ -55,19 +62,6 @@
       "rule": "aria_content_in_landmark",
       "page": "^/(benchmarks\\.html|definitions/|marketplace\\.html|releases/v0\\.7\\.0/|skills\\.html|workshop-[a-z0-9-]+\\.html)?$",
       "reason": "Root pages (open): no <main> landmark, so content after the nav is outside every landmark (axe region, best practice). Wrap each page's content in <main>."
-    },
-    {
-      "engine": "ibm",
-      "rule": "skip_main_exists",
-      "page": "^/workshop-(gwas-)?slides\\.html$",
-      "reason": "Root pages (open): the slide decks have no <main> and no skip link."
-    },
-    {
-      "engine": "ibm",
-      "rule": "label_name_visible",
-      "page": "^/$",
-      "snippet": "href=\"https://luma.com/clawbio\"",
-      "reason": "Root pages (open): the Luma banner's aria-label does not contain its visible text (WCAG 2.5.3; axe label-content-name-mismatch fails test:a11y on it too)."
     },
     {
       "engine": "ibm",

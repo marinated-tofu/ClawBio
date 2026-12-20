@@ -54,16 +54,9 @@ test.describe('no sideways scroll from 320 to 1440 px', () => {
   }
 })
 
-/** Open findings, each failing today: the test is marked test.fail() until the page is fixed. */
-const REFLOW_OPEN: Record<string, string> = {
-  [`${ROOT}definitions/`]: 'Root pages (open): the definitions page scrolls sideways at 320 px.',
-}
-
 test.describe('reflow at 200% and 400% zoom', () => {
   for (const path of REFLOW) {
     test(path, async ({ page }) => {
-      test.fail(path in REFLOW_OPEN, REFLOW_OPEN[path])
-
       await page.goto(path)
       await settle(page)
       // 1280 px at 400% zoom is 320 CSS px; at 200%, 640.
