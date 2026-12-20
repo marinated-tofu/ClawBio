@@ -54,18 +54,6 @@
       "reason": "The changelog is a historical record in Keep a Changelog form (ISO dates in version headings); it stays as written."
     },
     {
-      "rule": "headings|dates",
-      "page": "^docs/guide/(?:genomebook/data/souls/|examples/demo_report/)",
-      "owner": "rule",
-      "reason": "People's full names (Genomebook souls) and a generated example report, shown as the program wrote it."
-    },
-    {
-      "rule": "headings|spelling",
-      "page": "^docs/reference/commands/",
-      "owner": "rule",
-      "reason": "Slash-command prompts (commands/*.md) are instructions for agents, like SKILL.md files: not site copy."
-    },
-    {
       "rule": "spelling",
       "page": "^docs/skills/index\\.html$",
       "owner": "rule",
