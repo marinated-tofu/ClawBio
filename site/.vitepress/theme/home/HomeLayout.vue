@@ -7,28 +7,23 @@ import NotFoundPage from './pages/NotFoundPage.vue'
 /** Page components by the `page:` key of each home/*.md frontmatter; each loads only on its page. */
 const pages: Record<string, Component> = {
   landing: defineAsyncComponent(() => import('./pages/LandingPage.vue')),
-  skills: defineAsyncComponent(() => import('./pages/SkillsPage.vue')),
   benchmarks: defineAsyncComponent(() => import('./pages/BenchmarksPage.vue')),
   marketplace: defineAsyncComponent(() => import('./pages/MarketplacePage.vue')),
-  'workshop-30x-wgs': defineAsyncComponent(() => import('./pages/Workshop30xWgs.vue')),
-  'workshop-variant-interpretation': defineAsyncComponent(() => import('./pages/WorkshopVariant.vue')),
-  'workshop-slides': defineAsyncComponent(() => import('./pages/DeckVariant.vue')),
-  'workshop-gwas-slides': defineAsyncComponent(() => import('./pages/DeckGwas.vue')),
+  'workshop-slides': defineAsyncComponent(() => import('./pages/DeckPage.vue')),
+  'workshop-gwas-slides': defineAsyncComponent(() => import('./pages/DeckPage.vue')),
   definitions: defineAsyncComponent(() => import('./pages/DefinitionsPage.vue')),
   'release-v0.7.0': defineAsyncComponent(() => import('./pages/ReleaseV070.vue')),
 }
 
 /**
  * Where each root page's "Skip to content" link goes: past the site navigation to the page's first
- * content (WCAG 2.4.1). The skills page has its own link; decks and the marketplace have no navigation.
+ * content (WCAG 2.4.1). Decks and the marketplace have no navigation.
  */
 const skipTargets: Record<string, string> = {
   landing: 'content',
   benchmarks: 'content',
   definitions: 'content',
   'release-v0.7.0': 'content',
-  'workshop-30x-wgs': 'about',
-  'workshop-variant-interpretation': 'about',
 }
 
 const { frontmatter, page } = useData()

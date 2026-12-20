@@ -13,7 +13,6 @@ description: Explore a real 30x whole-genome sequence with ClawBio in Google Col
 **No installation. No terminal. No API keys. No cost.** Everything runs in your browser via Google Colab. All you need is a Google account.
 
 [Launch the workshop in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb){.md-button .md-button--primary}
-[View introductory slides](https://clawbio.ai/workshop-30x-wgs.html){.md-button}
 
 ::: warning Early release: testers welcome
 This workshop has not been fully tested end-to-end. If you hit errors, please [file an issue on GitHub](https://github.com/ClawBio/ClawBio/issues) or message Manuel directly. Your feedback makes this better for everyone.
