@@ -61,7 +61,7 @@
       "engine": "ibm",
       "rule": "aria_content_in_landmark",
       "page": "^/(benchmarks\\.html|definitions/|marketplace\\.html|releases/v0\\.7\\.0/|skills\\.html|workshop-[a-z0-9-]+\\.html)?$",
-      "reason": "Root pages (open): no <main> landmark, so content after the nav is outside every landmark (axe region, best practice). Wrap each page's content in <main>."
+      "reason": "Root pages: the skip link sits before every landmark, as skip links do (WCAG 2.4.1 technique G1), and the slide decks' previous/next buttons sit outside <main>. Every page has one <main> since the porting agent's landmark fix."
     },
     {
       "engine": "ibm",
