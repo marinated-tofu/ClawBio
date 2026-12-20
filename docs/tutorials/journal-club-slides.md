@@ -7,7 +7,9 @@ description: >-
 
 # Journal club slides
 
-**Automated Presentations: From Papers to PowerPoint**
+Automated Presentations: From Papers to PowerPoint
+
+&#x20;
 
 This tutorial shows how to use an AI coding agent to create a PowerPoint presentation from a scientific paper.
 

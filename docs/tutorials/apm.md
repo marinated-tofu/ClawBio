@@ -7,6 +7,8 @@ description: >-
 
 # Agent Package Manager (APM)
 
+&#x20;
+
 APM is a dependency manager for AI agent context, built by Microsoft. Think **npm or pip, but for prompts, instructions, and agent configurations**.
 
 ***

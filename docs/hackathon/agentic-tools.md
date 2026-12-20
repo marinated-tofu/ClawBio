@@ -5,6 +5,8 @@ description: Get started with AI coding agents for bioinformatics
 
 # Agentic tools tutorial
 
+&#x20;
+
 This tutorial introduces AI coding agents: tools that can read files, write code, and run commands on your computer. They are different from chatbots because they act on your local environment directly.
 
 *Adapted from Jay Moore's [Skills Cookbook](https://neurogenomics.github.io/agentic-life-sciences-tutorial/) at Imperial College London.*

@@ -1,1 +1,0 @@
-import{g as e}from"./framework.1h5IZG9L.js";var t=t=>e(t);export{t};

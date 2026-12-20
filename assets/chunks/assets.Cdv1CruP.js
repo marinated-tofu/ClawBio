@@ -1,0 +1,1 @@
+var e=`/ClawBio/assets/clawbio-release-v070.BPXjllU4.png`;export{e as t};

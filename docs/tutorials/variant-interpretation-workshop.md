@@ -5,30 +5,68 @@ description: >-
   terminal, no prior experience required.
 ---
 
-# Variant interpretation workshop
+# Agentic *variant interpretation*
 
-**No installation. No terminal. No prior experience required.** Everything runs in your browser via Google Colab. All you need is a Google account.
+Hands-on with a real human genome. Annotate clinically relevant variants, interpret pharmacogenomic findings, and understand what AI changes (and does not change) about genomic analysis.
 
-[Launch the workshop in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
-[View introductory slides](/workshop-slides/){.md-button}
+Dr Manuel Corpas · University of Westminster · 27 Mar 2026
+
+[Open in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
+[GitHub Repository](https://github.com/ClawBio/ClawBio){.md-button}
+
+::: info Contents
+
+1. [What is ClawBio?](#about)
+2. [The Problem it Addresses](#problem)
+3. [Community and Growth](#community)
+4. [Background: Variant Interpretation](#background)
+5. [Workshop Materials and Links](#materials)
+6. [Step-by-Step Walkthrough](#walkthrough)
+7. [Understanding Your Results](#results)
+8. [Take-Home Messages](#takeaways)
+
+:::
 
 ::: tip Step 3 of 5: Your first hands-on genomics workshop
 This is **Step 3** in the ClawBio tutorial sequence. In [Step 1](/tutorials/run-your-first-skill) you ran a skill demo. In [Step 2](/tutorials/build-a-skill) you built a skill from scratch. Now you apply ClawBio to a real human genome: variant annotation, pharmacogenomics, and clinical interpretation.
 :::
 
-***
+[View introductory slides](/workshop-slides/){.md-button}
 
-## Part 1: What is ClawBio?
+## What is ClawBio? {#about}
 
-### The short version
+A bioinformatics-native AI agent skill library. Curated, reproducible, open-source.
 
-ClawBio is an open-source toolkit that uses AI to automate genomic analysis. You give it genetic data, it runs the analysis, and you get a structured report. No bioinformatics experience needed to get started.
+### 1. Bioinformatics skills for AI agents {#slide-1}
 
-### The problem it solves
+ClawBio is a collection of self-contained, reproducible bioinformatics skills that any AI agent can call. Each skill handles a specific task: annotating variants, scoring pharmacogenomic risk, running differential expression, searching clinical trials, and more. The skills run locally, keep genetic data on your machine, and produce structured, auditable outputs.
 
-Interpreting a person's genome today involves a chain of manual steps: downloading specialist software, configuring databases, submitting queries to web APIs, parsing raw output files, and cross-referencing results across multiple sources. Each step requires a different tool, different expertise, and different file formats. A single analysis can take hours or days.
+Think of it as a toolbox. The AI agent decides which tool to pick up. The tool does the analysis. You review the results.
 
-Meanwhile, AI language models (like ChatGPT or Claude) can answer genomics questions, but they frequently make things up. They invent gene-drug associations that do not exist, cite retracted papers, and produce star-allele calls with no basis in evidence. In clinical genomics, hallucinated results are dangerous.
+### 2. Local-first. Reproducible. Open {#slide-2}
+
+* **Local-first**: your genomic data never leaves your laptop. Skills process everything in-place.
+* **Reproducible**: every skill exports `commands.sh`, `environment.yml`, and SHA-256 checksums. Re-run any analysis and get the same output.
+* **Open-source**: MIT licensed. Fork it, extend it, contribute back.
+* **Equity-aware**: built-in HEIM diversity metrics flag when analyses depend on biased reference data.
+
+### 3. From raw data to clinical-grade report in one command {#slide-3}
+
+```text
+# Traditional approach: 6 manual steps across 3 tools
+vep --input sample.vcf --output vep_out.txt --cache
+# ...parse JSON, cross-reference ClinVar, check gnomAD, read CPIC tables...
+
+# ClawBio: one command
+python clawbio.py run variant-annotation --input sample.vcf --output report/
+Annotated 21 variants. 3 Tier 1 (pathogenic). 6 Tier 2 (drug response). Report saved.
+```
+
+## Why bioinformatics needs agent skills {#problem}
+
+::: info ClawBio's solution
+Every skill is self-contained with pinned dependencies, demo data, and reproducibility metadata. The AI agent routes to the right skill, the skill does the grounded analysis, and the human reviews the structured output. No hallucination. No broken pipelines.
+:::
 
 ClawBio bridges that gap:
 
@@ -39,131 +77,147 @@ ClawBio bridges that gap:
 | Reproducibility is broken                 | Every run produces a reproducibility bundle (exact commands, checksums, versions)                       |
 | Genetic data is sensitive                 | All processing happens on your machine (or your Colab session). Nothing is uploaded to ClawBio servers. |
 
-### Who uses it
-
-ClawBio is used by students, researchers, and bioinformaticians. It is open-source (MIT licence), free, and has a growing community:
-
-|                      |                                                                                                |
-| -------------------- | ---------------------------------------------------------------------------------------------- |
-| **GitHub stars**     | 488                                                                                            |
-| **Forks**            | 85                                                                                             |
-| **Available skills** | 39 (variant annotation, pharmacogenomics, GWAS, single-cell RNA-seq, equity scoring, and more) |
-| **Contributors**     | 13                                                                                             |
+## Growth and contributors {#community}
 
 The project launched in January 2026 and has been used at hackathons (Imperial College, DoraHacks), university courses (Westminster, UCL), and research labs.
 
-***
+### Project milestones
 
-## Part 2: Background you need for this workshop
+#### v0.4 — Galaxy Integration&#x20;
 
-You do not need to memorise any of this before starting the practical. Read through it once so the terms are familiar, then refer back as you work through the notebook.
+Bridge to 8,000+ Galaxy tools. BioBlend SDK integration. Cross-platform skill chaining.
 
-### What is genomic variation?
+#### v0.3.1 — Agent-Friendly&#x20;
 
-Every person's DNA differs from the "reference genome" at about 4 to 5 million positions. These differences are called variants. The most common type is a single nucleotide polymorphism (SNP): one DNA letter changed to another (e.g., A to G at a specific position).
+Added `llms.txt`, `AGENTS.md`, and machine-readable `catalog.json` so any AI agent can discover and use ClawBio skills automatically.
 
-Most variants have no effect on health. A small number affect how proteins work, how drugs are metabolised, or whether someone is at risk for a disease. The challenge is finding the important ones.
+#### v0.3 — Imperial College AI Agent Hackathon&#x20;
 
-### How are variants classified?
+Security audit (32 fixes). Full README overhaul. Production deployment of RoboTerri Telegram bot.
 
-The American College of Medical Genetics and Genomics (ACMG) uses five categories:
+#### v0.2 — Tests and CI&#x20;
 
-| Category                                    | What it means                                          | What happens clinically                                                 |
-| ------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
-| **Pathogenic**                              | This variant causes or strongly contributes to disease | Reported to patient. Genetic counselling offered.                       |
-| **Likely pathogenic**                       | Strong evidence, but not conclusive                    | Reported with a caveat that evidence is still accumulating.             |
-| **VUS** (Variant of Uncertain Significance) | Not enough evidence to say whether it matters          | **Not acted upon.** May be reclassified as more data becomes available. |
-| **Likely benign**                           | Probably does not affect health                        | Usually not reported.                                                   |
-| **Benign**                                  | Definitively does not cause disease                    | Not reported.                                                           |
+57 automated tests. GitHub Actions CI pipeline. ClawHub skill registry.
+
+#### v0.1 — First public release&#x20;
+
+Core skills: variant annotation, pharmacogenomics, equity scoring, nutrigenomics. The Corpasome as demo genome.
+
+::: info Join the community
+ClawBio is open to contributions. Wanted skills include GWAS automation (PLINK/REGENIE), clinical ACMG classification, pathway enrichment (GO/KEGG), phylogenetics, and spatial transcriptomics. See the [contributing guide](https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md) to get started.
+:::
+
+## Variant interpretation: the biology before the AI {#background}
+
+This section covers the key concepts you need before running the practical.
+
+### 4. Genomic variation in a nutshell {#slide-4}
+
+Every human genome carries 4 to 5 million single nucleotide polymorphisms (SNPs) compared to the reference genome. Most are benign. A small fraction affect protein function, drug metabolism, or disease risk. The challenge is finding the variants that matter in a sea of noise.
+
+Beyond SNPs, variation includes insertions/deletions (indels), copy number variants (CNVs), and structural rearrangements. This workshop focuses on SNPs and small indels because they are what consumer genotyping platforms (23andMe, AncestryDNA) measure.
+
+### 5. The ACMG five-tier classification {#slide-5}
+
+The American College of Medical Genetics and Genomics (ACMG) defines five categories for variant classification:
+
+| Category                                         | Meaning                         | Clinical action                     |
+| ------------------------------------------------ | ------------------------------- | ----------------------------------- |
+|         | Directly contributes to disease | Report. Genetic counselling.        |
+|  | Strong evidence, not conclusive | Report with caveat.                 |
+|               | Uncertain significance          | Do not act on. May be reclassified. |
+|         | Probably no clinical effect     | Generally not reported.             |
+|                | No disease association          | Not reported.                       |
+
+**Key point:** VUS (Variant of Uncertain Significance) is the honest answer when there is not enough evidence. You will never catch up with the classification backlog. Neither will AI. Learning to communicate uncertainty is a core clinical skill.
 
 ::: warning More than half of all known variants are VUS
 The classification backlog is enormous and growing. "We don't know yet" is often the most honest answer in genomics. This is true for humans and AI alike.
 :::
 
-### What is the annotation pipeline?
+### 6. The annotation pipeline {#slide-6}
 
-When you have a list of variants (in a file called a VCF), you need to find out what each one does. The standard pipeline is:
+A standard variant interpretation workflow follows this chain:
 
 ```text
-Your variants (VCF file)
-    |
-    v
-VEP (Ensembl Variant Effect Predictor)
-    --> What gene is affected? What type of change? (missense, synonymous, frameshift...)
-    |
-    v
-ClinVar (NCBI clinical database)
-    --> Has this variant been seen in patients? Is it pathogenic?
-    |
-    v
-gnomAD (population frequency database)
-    --> How common is this variant across 76,000+ genomes?
-    |
-    v
-ACMG classification
-    --> Combining all evidence: Pathogenic / Likely pathogenic / VUS / Likely benign / Benign
-    |
-    v
-Report
+VCF → VEP → ClinVar → gnomAD → ACMG → Report
 ```
 
-In this workshop, ClawBio runs this entire pipeline for you in one step.
+* **VCF**: Variant Call Format, the standard file for storing genomic variants
+* **VEP**: Ensembl Variant Effect Predictor, determines functional consequence (missense, synonymous, etc.)
+* **ClinVar**: NCBI database of variant-disease associations
+* **gnomAD**: Genome Aggregation Database, population allele frequencies across 76,000+ genomes
+* **ACMG**: Classification framework that combines all evidence into a five-tier verdict
 
-### What is pharmacogenomics?
+### 7. Pharmacogenomics: when your genome affects your medication {#slide-7}
 
-Some genetic variants change how your body processes medications. This field is called pharmacogenomics (PGx). Knowing your PGx profile before starting a medication can prevent serious side effects.
+Pharmacogenomics (PGx) studies how genetic variation affects drug response. The key genes and their clinical impact:
 
-Key examples:
+| Gene                | Drugs affected                             | Clinical consequence                                   |
+| ------------------- | ------------------------------------------ | ------------------------------------------------------ |
+| **CYP2D6**          | Codeine, tamoxifen, SSRIs (51 drugs total) | Poor metabolisers get no pain relief from codeine      |
+| **CYP2C19**         | Clopidogrel (Plavix), PPIs                 | Poor metabolisers: clopidogrel does not work           |
+| **CYP2C9 + VKORC1** | Warfarin                                   | Wrong dose causes dangerous bleeding or clotting       |
+| **TPMT**            | Azathioprine, 6-MP                         | Poor metabolisers: severe bone marrow toxicity         |
+| **DPYD**            | 5-fluorouracil, capecitabine               | Deficiency can be fatal at standard chemotherapy doses |
 
-| Gene                | What it affects                                      | Why it matters                                                                                                      |
-| ------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **CYP2D6**          | Codeine, tamoxifen, antidepressants (51 drugs total) | "Poor metabolisers" get zero pain relief from codeine because they cannot convert it to morphine                    |
-| **CYP2C19**         | Clopidogrel (blood thinner), stomach acid drugs      | "Poor metabolisers" on clopidogrel remain at full stroke/heart attack risk because the drug is not activated        |
-| **CYP2C9 + VKORC1** | Warfarin (blood thinner)                             | Wrong dose causes dangerous bleeding (too much) or blood clots (too little). Dosing depends on both genes together. |
-| **TPMT**            | Azathioprine (immunosuppressant)                     | "Poor metabolisers" suffer life-threatening bone marrow suppression at standard doses                               |
-| **DPYD**            | 5-fluorouracil (chemotherapy)                        | Deficiency can be fatal at standard chemo doses                                                                     |
+CPIC (Clinical Pharmacogenetics Implementation Consortium) publishes evidence-based guidelines that map genotype to drug recommendation. ClawBio's pharmgx-reporter skill implements these guidelines directly.
 
-[CPIC](https://cpicpgx.org/) (Clinical Pharmacogenetics Implementation Consortium) publishes evidence-based guidelines that map genetic results to drug recommendations. ClawBio's skills implement these guidelines directly.
+### 8. The equity problem in genomics {#slide-8}
 
-### The equity problem in genomics
+Genomic databases are heavily biased toward European populations:
 
-Most genomic research has been conducted on people of European descent:
+* **86%** of GWAS participants are of European ancestry
+* BRCA variant databases have **30x more** entries for European populations
+* Polygenic risk scores lose up to **80% accuracy** in non-European populations
+* 44% of neglected tropical diseases have **zero** dedicated genomic research infrastructure
 
-* **86%** of genome-wide association study (GWAS) participants are European
-* Databases have **30 times more** BRCA variant data for Europeans than for other populations
-* Polygenic risk scores (genetic risk predictions) lose up to **80% accuracy** in non-European populations
+AI trained on biased data amplifies existing disparities. A variant classified as "benign" in European databases may be pathogenic in another population but simply unstudied. ClawBio's equity-scorer skill quantifies this gap using the HEIM (Health Equity Impact Metric) framework.
 
-This means a variant that looks "benign" in current databases may simply be unstudied in the relevant population. AI systems trained on this biased data amplify the problem rather than fixing it.
+### 9. The Corpasome: a real open genome {#slide-9}
 
-### The genome we are analysing
+In 2013, Manuel Corpas published his 23andMe genotype data under a CC0 (public domain) licence, making it one of the first fully open personal genomes. This workshop uses the Corpasome as its primary dataset.
 
-In this workshop, you will analyse the genome of Dr Manuel Corpas, published in 2013 under a CC0 (public domain) licence. It is one of the first fully open personal genomes.
+Real findings from this genome include:
 
-Real clinically relevant findings from this genome include:
+* **Factor V Leiden** (rs6025): carrier for thrombophilia risk
+* **HFE C282Y** (rs1800562): carrier for hereditary haemochromatosis
+* **CFTR deltaF508** (rs113993960): carrier for cystic fibrosis
+* **VKORC1 + CYP2C9**: warfarin sensitivity (AVOID standard dose)
+* **MTHFR C677T** (rs1801133): folate metabolism variant
+* **APOE e3/e4**: elevated Alzheimer's risk factor
 
-* **Factor V Leiden**: carrier for increased blood clotting risk
-* **HFE C282Y**: carrier for hereditary haemochromatosis (iron overload)
-* **CFTR deltaF508**: carrier for cystic fibrosis
-* **VKORC1 + CYP2C9**: warfarin sensitivity (standard dose is dangerous)
-* **APOE e3/e4**: elevated Alzheimer's disease risk factor
+Citation: Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, 8, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
 
-> Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, **8**, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
+## Workshop materials and links {#materials}
 
-***
+Everything you need to run the practical. No local installation required.
 
-## Part 3: How to run the workshop
+### Essential links
 
-### What you need
+| Resource                    | Link                                                                                                                           | Notes                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| **Google Colab notebook**   | [Open in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) | Main practical. Runs in browser, free tier. |
+| **Lecture slides (PPTX)**   | [Download](https://github.com/ClawBio/ClawBio/raw/main/slides/OpenClaw-Bio-10-Tips.pptx)                                       | ClawBio overview deck                       |
+| **ClawBio GitHub**          | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                                               | Source code, skills, documentation          |
+| **Corpasome paper**         | [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)                                                           | Corpas (2013), Source Code Biol Med         |
+| **Ensembl VEP**             | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html)                                                      | Variant Effect Predictor (public REST API)  |
+| **ClinVar**                 | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/)                                                              | Variant-disease associations database       |
+| **gnomAD**                  | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/)                                                                | Population allele frequency data            |
+| **CPIC Guidelines**         | [cpicpgx.org](https://cpicpgx.org/)                                                                                            | Pharmacogenomics clinical guidelines        |
+| **ACMG Standards**          | [Richards et al. (2015)](https://doi.org/10.1038/gim.2015.30)                                                                  | Genetics in Medicine 17(5):405-24           |
+| **ClawBio Slack community** | [Join the ClawBio Slack](https://clawbio.ai/join/slack/)                                                                       |                                             |
 
-* A **Google account** (any free Gmail account works)
-* A **web browser** (Chrome, Firefox, or Safari)
-* That is it. No software to install, no terminal commands, no API keys, no payment.
+### Skills used in this workshop
+
+### Requirements
+
+* A Google account (for Colab access)
+* A web browser (Chrome, Firefox, or Safari)
+* No installation, no API keys, no payment required
+* Approximately 30 minutes for the guided practical
 
 ### Opening the notebook
-
-Click the button below to open the workshop notebook in Google Colab:
-
-[Launch in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
 
 When it opens, you will see a document with text blocks and code blocks. Code blocks have a **play button** on the left. Click the play button to run each block in order, from top to bottom.
 
@@ -171,212 +225,185 @@ When it opens, you will see a document with text blocks and code blocks. Code bl
 Google Colab is a free service that lets you run Python code in your browser. You do not need to know Python. Just click the play button on each code cell and read the output. If Colab asks you to "connect to a runtime", click **Connect** in the top right corner.
 :::
 
-### Step-by-step guide
+## Step-by-step workshop instructions {#walkthrough}
 
-#### Step 0: Setup (2 minutes)
+Open the [Colab notebook](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) and follow along.
 
-Run the first two code cells. They will:
+### Step 0: Setup (2 minutes) {#step-0}
 
-1. Download the ClawBio toolkit (takes ~15 seconds)
-2. Install the required analysis libraries
-
-You should see:
+Run the first two code cells. They clone the ClawBio repository and install dependencies (`pysam`, `requests`, `pandas`, `matplotlib`). You should see:
 
 ```text
 ClawBio loaded successfully
 Skills available: 39
 ```
 
-::: tip If something goes wrong
-If you see an error, click **Runtime > Restart and run all** in the Colab menu bar. This resets everything and runs all cells from the beginning.
+::: warning If Colab is slow
+The git clone takes 10-20 seconds. If it times out, click "Runtime > Restart and run all". The Colab free tier occasionally throttles new sessions.
 :::
 
-#### Step 1: Explore the genome (5 minutes)
+### Step 1: Explore the Corpasome (5 minutes) {#step-1}
 
-The notebook loads the Corpasome (Manuel Corpas's 23andMe genotype file). You will see:
+The notebook loads Manuel Corpas's 23andMe genotype file (gzipped, ~600,000 SNPs). You will see:
 
-* The file contains approximately **600,000 SNPs**
-* Each line has four columns: rsID (variant name), chromosome, position, genotype
-* A table showing how many variants are on each chromosome (chromosome 1 has the most because it is the largest)
+* The 23andMe file format: rsID, chromosome, position, genotype
+* Total SNP count across all chromosomes
+* A per-chromosome breakdown showing Chr 1 has the most variants and Chr 22 the fewest
 
-#### Step 2: Select clinically relevant variants (3 minutes)
+**Discussion point:** Why does chromosome 1 have the most SNPs? (It is the largest chromosome, ~249 Mb.)
 
-Out of 600,000 variants, the notebook extracts **21 that are known to be clinically important**. These include variants in genes for:
+### Step 2: Convert to VCF (3 minutes) {#step-2}
 
-* Drug metabolism (CYP2C19, CYP2D6, CYP2C9, VKORC1, TPMT, MTHFR)
-* Cancer risk (BRCA1, TP53)
-* Blood clotting (Factor V, Prothrombin)
-* Iron metabolism (HFE)
-* Cystic fibrosis (CFTR)
-* Alzheimer's risk (APOE)
+The notebook extracts 21 clinically relevant variants from the full genotype file and converts them to VCF format. These span:
 
-The notebook converts these into VCF format, which is the standard input for genomic analysis tools.
+* **Pharmacogenomics**: CYP2C19, CYP2C9, CYP2D6, VKORC1, TPMT, MTHFR
+* **Cancer risk**: BRCA1, TP53
+* **Cardiovascular**: Factor V (F5), Prothrombin (F2), HFE
+* **Other Mendelian**: CFTR, APOE, SERPINA1
 
-#### Step 3: Run the Variant Annotation (5 minutes)
+The output VCF is small enough to annotate in seconds using the free Ensembl REST API.
 
-This is the main analysis. The notebook sends the 21 variants to the Ensembl VEP API (a free, public service run by the European Bioinformatics Institute) and retrieves:
+### Step 3: Run variant annotation (5 minutes) {#step-3}
 
-* What gene each variant is in
-* What effect it has on the protein (missense, synonymous, etc.)
-* Whether ClinVar has classified it (pathogenic, benign, VUS, drug response)
-* How common it is across world populations (gnomAD frequency)
-* A priority tier (Tier 1 = most clinically relevant, Tier 4 = benign)
+This is the core analysis step. The `variant-annotation` skill sends the 21 variants to Ensembl VEP and enriches them with ClinVar and gnomAD data. The output includes:
+
+* A **report.md** with a prioritised summary of findings
+* An **annotated_variants.tsv** table with per-variant details
+* A **result.json** for programmatic access
+
+::: info What to watch for
+The VEP API processes 21 variants in a single batch (under the 200-variant limit). You should see status messages as each batch is submitted and cached. If the API is slow, the skill will retry automatically.
+:::
 
 ::: info No API key needed
-The Ensembl VEP REST API is free and public. ClawBio handles all the formatting and submission automatically. You just click the play button.
+The Ensembl VEP REST API is free and public. ClawBio handles all the formatting and submission automatically.
 :::
 
-#### Step 4: Pharmacogenomic interpretation (5 minutes)
+### Step 4: Pharmacogenomic interpretation (5 minutes) {#step-4}
 
-The notebook runs a second analysis focused on drug-gene interactions. It maps the variants to CPIC guideline recommendations: which drugs to avoid, which need dose adjustments, and which are safe at standard doses.
+The `clinpgx` skill maps the annotated variants to CPIC drug recommendations. The key output is a gene-by-gene metaboliser profile and a drug recommendation table.
 
-The warfarin finding is the standout result (see "Understanding your results" below).
+The warfarin finding is the highlight of this step: the combination of VKORC1 TT (high sensitivity) and CYP2C9 \*1/\*2 (intermediate metaboliser) triggers an **AVOID or significantly reduce dose** recommendation. Without genotyping, a standard dose could cause dangerous bleeding.
 
-#### Step 5: Exercises (15 minutes, independent work)
+### Step 5: Exercises (15 minutes, independent work) {#step-5}
 
-| Exercise | What to do                                                                                                                                                                                | Required? |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| **5a**   | Run the analysis again on a different set of 20 synthetic variants (one click, using the `--demo` flag). Compare the findings with the Corpasome results.                                 | Yes       |
-| **5b**   | If you have your own 23andMe or AncestryDNA file, upload it and analyse your own genome. Your data stays in the Colab session and is deleted when you close the tab.                      | Optional  |
-| **5c**   | Pick one gene from the results. Look up its function, its ACMG classification, and its population frequency. Write a short paragraph: would you report this to a patient? Why or why not? | Yes       |
+Three exercises for students:
 
-***
+| Exercise | Task                                                                                                                                                                | Status   |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| **5a**   | Run variant-annotation on the bundled 20-variant synthetic ClinVar panel (`--demo` flag). Compare the findings with your Corpasome results.                         | Required |
+| **5b**   | Upload your own 23andMe or AncestryDNA file and re-run Steps 2-4 on your data. *Privacy note: data stays in Colab, deleted on session end.*                         | Optional |
+| **5c**   | Pick one gene from the results. Research its function, ACMG classification, gnomAD frequency, and write a brief interpretation: would you report this to a patient? | Required |
 
-## Part 4: Understanding your results
+## Understanding your results {#results}
+
+What the output tables and reports mean, and how to interpret the key findings.
 
 ### Priority tiers
 
-ClawBio assigns every variant a priority tier:
+The variant-annotation skill assigns every variant a priority tier based on clinical significance, population frequency, and functional impact:
 
-| Tier       | What it means                                                                                         | Example from this workshop                     |
-| ---------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| **Tier 1** | Pathogenic or likely pathogenic. Rare (less than 0.1% of the population). Highest clinical relevance. | CFTR deltaF508: carrier for cystic fibrosis    |
-| **Tier 2** | Drug response variant or established risk factor. Actionable under CPIC guidelines.                   | VKORC1 rs9923231 TT: warfarin high sensitivity |
-| **Tier 3** | Variant of uncertain significance (VUS). Not enough evidence to classify.                             | Rare missense variants with no ClinVar entry   |
-| **Tier 4** | Benign or likely benign. Common in the population (over 1%).                                          | MTHFR A1298C: common polymorphism              |
+| Tier                                   | Criteria                                                                    | Example from Corpasome                                    |
+| -------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
+|   | Pathogenic or likely pathogenic in ClinVar. Rare in gnomAD (AF < 0.001). | CFTR deltaF508 (rs113993960), carrier for cystic fibrosis |
+|     | Drug response variant or established risk factor. CPIC-actionable.          | VKORC1 rs9923231 TT, warfarin high sensitivity            |
+|  | Variant of uncertain significance. Insufficient evidence to classify.       | Rare missense variants with no ClinVar entry              |
+|      | Benign or likely benign. Common in populations (> 1% frequency).            | MTHFR A1298C (rs1801131), common polymorphism             |
 
-### Key findings explained
+### Key findings from the Corpasome
 
-#### Factor V Leiden (rs6025): Tier 1
+### Finding 1: Factor V Leiden (rs6025)&#x20;
 
-**What the result says:** Heterozygous carrier (one copy of the variant).
+**Gene:** F5 (coagulation factor V). **Genotype:** heterozygous carrier.\
+**Clinical meaning:** 3-8x increased risk of venous thromboembolism (blood clots). The most common inherited thrombophilia in Europeans (~5% carrier frequency). Relevant for oral contraceptive prescribing, surgery planning, and long-haul travel advice.\
+**Action:** Reportable finding. Genetic counselling recommended for family cascade testing.
 
-**What it means:** Factor V is a protein involved in blood clotting. The Leiden variant makes the clotting system overactive, increasing the risk of deep vein thrombosis (blood clots) by 3 to 8 times.
+### Finding 2: HFE C282Y (rs1800562)&#x20;
 
-**Why it matters:** About 5% of Europeans carry this variant. It is relevant for decisions about oral contraceptives (which also increase clotting risk), surgery planning, and advice about long-haul flights. Family members should be offered testing.
+**Gene:** HFE (homeostatic iron regulator). **Genotype:** heterozygous carrier.\
+**Clinical meaning:** Carrier for hereditary haemochromatosis. Homozygotes (C282Y/C282Y) accumulate excess iron, leading to liver damage, diabetes, and heart failure if untreated. Heterozygous carriers have mildly elevated iron but rarely develop clinical disease.\
+**Action:** Monitor serum ferritin periodically. No treatment needed for carriers.
 
-#### HFE C282Y (rs1800562): Tier 1
+### Finding 3: CFTR deltaF508 (rs113993960)&#x20;
 
-**What the result says:** Heterozygous carrier.
+**Gene:** CFTR (cystic fibrosis transmembrane conductance regulator). **Genotype:** heterozygous carrier.\
+**Clinical meaning:** Carrier for cystic fibrosis, the most common lethal autosomal recessive condition in Europeans (~1 in 25 carrier frequency). Two copies needed for disease. Relevant for reproductive planning.\
+**Action:** Partner testing recommended before family planning.
 
-**What it means:** The HFE gene controls iron absorption. People with two copies of C282Y absorb too much iron, which accumulates in the liver, heart, and pancreas, causing serious organ damage (hereditary haemochromatosis). Carriers with one copy have mildly elevated iron but almost never develop the disease.
+### Finding 4: Warfarin: CYP2C9 + VKORC1&#x20;
 
-**Why it matters:** Simple blood tests (serum ferritin, transferrin saturation) can monitor iron levels. Early detection in homozygotes is life-saving because treatment (regular blood donation) is cheap and effective.
+**Genes:** CYP2C9 (\*1/\*2, intermediate metaboliser) + VKORC1 (rs9923231 TT, high sensitivity).\
+**Clinical meaning:** This combination means warfarin is metabolised more slowly than average AND the drug target is more sensitive. Standard dosing would cause dangerously high drug levels and serious bleeding risk.\
+**CPIC recommendation:** AVOID standard dose. Use pharmacogenomic-guided dosing algorithm or consider alternative anticoagulants (DOACs).\
+**Why this matters:** Warfarin has a narrow therapeutic window. Too little means clotting; too much means haemorrhage. This is the textbook example of pharmacogenomics saving lives.
 
-#### CFTR deltaF508 (rs113993960): Tier 1
+### Finding 5: APOE e3/e4 (rs429358 + rs7412)&#x20;
 
-**What the result says:** Heterozygous carrier.
+**Gene:** APOE (apolipoprotein E). **Genotype:** e3/e4.\
+**Clinical meaning:** The e4 allele is the strongest common genetic risk factor for late-onset Alzheimer's disease. One copy (e3/e4) increases risk approximately 3-fold compared to e3/e3. Two copies (e4/e4) increase risk ~12-fold. However, many e4 carriers never develop Alzheimer's, and many Alzheimer's patients do not carry e4.\
+**Ethical note:** APOE status is an ACMG secondary finding (SF v3.2). Disclosure is recommended but must be accompanied by counselling. The result is probabilistic, not deterministic.
 
-**What it means:** CFTR mutations cause cystic fibrosis, a serious condition affecting the lungs and digestive system. You need two copies (one from each parent) to have the disease. Carriers with one copy are healthy. About 1 in 25 Europeans is a carrier.
+### Finding 6: MTHFR C677T (rs1801133)&#x20;
 
-**Why it matters:** Carrier status is relevant for family planning. If both partners carry a CFTR mutation, each child has a 25% chance of having cystic fibrosis. Partner testing is recommended.
+**Gene:** MTHFR (methylenetetrahydrofolate reductase). **Genotype:** heterozygous.\
+**Clinical meaning:** Reduced enzyme activity for folate metabolism. Heterozygotes retain ~65% activity (not clinically significant for most people). Homozygotes (~35% activity) may benefit from methylfolate supplementation, especially during pregnancy. The variant is extremely common (~30-40% of Europeans are carriers).\
+**Context:** MTHFR is frequently over-interpreted in direct-to-consumer reports. Most carriers require no clinical action.
 
-#### Warfarin sensitivity (CYP2C9 + VKORC1): Tier 2
+### Reading the annotated variants table
 
-**What the result says:** CYP2C9 \*1/\*2 (intermediate metaboliser) + VKORC1 rs9923231 TT (high sensitivity).
+The TSV output contains one row per variant. Key columns:
 
-**What it means:** Warfarin is a blood-thinning medication with a very narrow "safe zone". Too little and blood clots form; too much and dangerous bleeding occurs. Two genes determine how much warfarin a person needs:
+| Column                 | What it means                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `gene`                 | Gene symbol (e.g., CYP2D6, CFTR)                                                  |
+| `consequence`          | Functional effect: missense_variant, synonymous, frameshift, etc.                |
+| `impact`               | VEP impact tier: HIGH, MODERATE, LOW, MODIFIER                                    |
+| `clinvar_significance` | ClinVar classification: Pathogenic, Likely pathogenic, VUS, Benign, Drug response |
+| `gnomad_af`            | Global allele frequency in gnomAD. Values below 0.001 (0.1%) are considered rare. |
+| `priority_tier`        | ClawBio's computed tier (1-4) combining all evidence fields                       |
+| `priority_score`       | Numeric score for ranking within a tier. Higher means more clinically relevant.   |
 
-* **CYP2C9** breaks down warfarin. The \*2 variant slows this down, so the drug stays active longer.
-* **VKORC1** is the drug's target. The TT genotype makes the target more sensitive, so less drug is needed.
-
-This combination means the Corpasome individual needs a **significantly lower dose than standard**, or should use an alternative anticoagulant entirely.
-
-::: danger This is the textbook example of pharmacogenomics saving lives
-Without genetic testing, a doctor might prescribe the standard warfarin dose. In this individual, that dose could cause a haemorrhage. Pre-emptive pharmacogenomic testing catches this before the first prescription.
+::: warning Important limitations
+Consumer genotyping arrays (23andMe, AncestryDNA) test ~600,000 of the genome's ~3 billion positions. They miss structural variants, most rare variants, and cannot reliably detect copy number changes. A "clear" report from a genotyping array does not mean the genome is free of pathogenic variants. Clinical-grade whole genome sequencing covers far more ground.
 :::
 
-#### APOE e3/e4 (rs429358 + rs7412): Risk factor
+## Take-home messages {#takeaways}
 
-**What the result says:** APOE genotype e3/e4.
+### 1. The fundamentals have not changed
 
-**What it means:** The APOE gene comes in three common forms: e2, e3, and e4. The e4 variant is the strongest common genetic risk factor for late-onset Alzheimer's disease. One copy (e3/e4) increases risk about 3-fold compared to the most common genotype (e3/e3). Two copies (e4/e4) increase risk about 12-fold.
+Variant interpretation still requires understanding of molecular biology, population genetics, clinical context, and the ACMG framework. AI accelerates the mechanical steps (annotation, database lookups, prioritisation), but it does not replace the human judgement needed to decide whether a variant is clinically actionable.
 
-**Important context:** APOE e4 is a risk factor, not a diagnosis. Many carriers never develop Alzheimer's, and many Alzheimer's patients do not carry e4. This is a probabilistic finding, not a deterministic one. Disclosure should always be accompanied by genetic counselling.
+### 2. Speed has changed dramatically
 
-#### MTHFR C677T (rs1801133): Tier 2
+What used to take a bioinformatician days (downloading tools, configuring environments, running VEP, parsing output, cross-referencing databases) now takes minutes with agent-driven skills. The bottleneck shifts from data processing to interpretation and clinical decision-making.
 
-**What the result says:** Heterozygous (one copy).
+### 3. Pharmacogenomics is actionable today
 
-**What it means:** MTHFR helps process folate (vitamin B9). The C677T variant reduces enzyme activity to about 65% in heterozygotes and about 35% in homozygotes. This is extremely common: 30 to 40% of Europeans carry at least one copy.
+Drug-gene interactions like warfarin/CYP2C9/VKORC1 are well-established, guideline-supported, and directly affect prescribing decisions. This is not hypothetical future medicine. It is already implemented in leading hospitals through pre-emptive PGx testing.
 
-**Important context:** MTHFR is one of the most over-interpreted variants in consumer genomics. For the vast majority of carriers, it has no clinical significance. Homozygotes may benefit from methylfolate supplementation during pregnancy, but heterozygotes generally do not need any action.
+### 4. VUS is the honest answer
 
-### Reading the output table
+Over half of all variants in ClinVar are classified as VUS. The backlog is growing faster than reclassification efforts. Communicating uncertainty to patients, rather than overpromising on what genomics can deliver, is a core skill for anyone working in this field.
 
-The annotated variants table has one row per variant. Here is what each column means:
+### 5. Equity gaps are real and growing
 
-| Column                 | Plain English                                                                                                                                                         |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gene`                 | Which gene the variant is in (e.g., CYP2D6, CFTR)                                                                                                                     |
-| `consequence`          | What the variant does to the protein: `missense_variant` (changes an amino acid), `synonymous_variant` (no change), `frameshift_variant` (disrupts the protein), etc. |
-| `impact`               | Severity: HIGH (likely disrupts protein), MODERATE (changes protein but may be tolerated), LOW (unlikely to matter), MODIFIER (non-coding region)                     |
-| `clinvar_significance` | What ClinVar says: Pathogenic, Likely pathogenic, VUS, Benign, Drug response                                                                                          |
-| `gnomad_af`            | How common the variant is globally. Values below 0.001 (0.1%) are considered rare.                                                                                    |
-| `priority_tier`        | ClawBio's overall assessment: Tier 1 (most important) to Tier 4 (benign)                                                                                              |
+AI systems trained on biased data amplify existing disparities. A variant that appears benign in European databases may be pathogenic in an understudied population. Every genomic analysis should consider the ancestry context of the individual and the reference databases being queried.
 
-::: warning What this analysis cannot tell you
-Consumer genotyping arrays (23andMe, AncestryDNA) test about 600,000 positions out of 3 billion in the genome. They miss structural variants, most rare variants, and copy number changes. A "clear" result from a genotyping array does **not** mean the genome is free of pathogenic variants. Clinical-grade whole genome sequencing is far more comprehensive.
-:::
+### 6. Open data enables open science
 
-***
-
-## Part 5: Take-home messages
-
-1. **The biology has not changed.** AI makes the mechanical steps faster (database lookups, file conversions, prioritisation), but the fundamentals of variant interpretation, molecular biology, population genetics, and clinical context, remain essential. You still need to understand what VUS means before you can explain it to a patient.
-
-2. **Speed has changed dramatically.** An analysis that used to take a bioinformatician days (setting up tools, running VEP, parsing output, cross-referencing ClinVar and gnomAD) now takes minutes. The bottleneck shifts from data processing to clinical interpretation and decision-making.
-
-3. **Pharmacogenomics is already saving lives.** Drug-gene interactions like warfarin/CYP2C9/VKORC1 are not hypothetical future medicine. They are implemented today in hospitals that offer pre-emptive PGx testing. The evidence base and clinical guidelines already exist.
-
-4. **"We don't know yet" is a valid answer.** Over half of all variants in ClinVar are classified as VUS. Communicating uncertainty honestly, rather than overpromising what genomics can deliver, is one of the most important skills in this field.
-
-5. **Equity gaps are real.** When 86% of research has been done on European populations, genomic tools are inherently less reliable for everyone else. AI systems trained on biased data amplify this problem. Every analysis should acknowledge which populations the reference data represents.
-
-6. **Open data makes open science possible.** This entire workshop, a real genome, open-source tools, free APIs, a free notebook, is reproducible by anyone in the world. That transparency is the standard to aim for.
+This entire workshop runs on a CC0-licensed genome, open-source skills, free public APIs, and a free Colab notebook. Reproducible, accessible, and transparent. Anyone in the world can run the same analysis and get the same results. That is the standard to aim for.
 
 ::: danger Medical disclaimer
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. The findings discussed in this workshop are for educational purposes only. Consult a healthcare professional before making any medical decisions based on genetic data.
 :::
 
-***
+## Continue exploring
 
-## Links and references
+ClawBio has 39 skills covering pharmacogenomics, ancestry analysis, equity scoring, single-cell RNA-seq, GWAS, proteomics, metagenomics, and more.
 
-### Workshop resources
-
-| Resource                  | Link                                                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Google Colab notebook     | [Open in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) |
-| ClawBio GitHub repository | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                                               |
-| ClawBio documentation     | [docs.clawbio.ai](https://docs.clawbio.ai)                                                                                     |
-| ClawBio Slack community   | [Join the ClawBio Slack](https://clawbio.ai/join/slack/)                                                                       |
-
-### Databases used in this workshop
-
-| Database    | What it does                                    | Link                                                                      |
-| ----------- | ----------------------------------------------- | ------------------------------------------------------------------------- |
-| Ensembl VEP | Predicts the functional effect of variants      | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html) |
-| ClinVar     | Curated variant-disease associations            | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/)         |
-| gnomAD      | Population allele frequencies (76,000+ genomes) | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/)           |
-| CPIC        | Pharmacogenomics clinical guidelines            | [cpicpgx.org](https://cpicpgx.org/)                                       |
-
-### Key papers
-
-* Richards et al. (2015). Standards and guidelines for the interpretation of sequence variants. *Genetics in Medicine*, 17(5), 405-424. [doi:10.1038/gim.2015.30](https://doi.org/10.1038/gim.2015.30)
-* Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, 8, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
-
-***
+[Open the Colab Notebook](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
+[Browse Skills](/docs/skills/){.md-button}
+[Join the Slack](https://clawbio.ai/join/slack/){.md-button}
 
 ## What's next
 

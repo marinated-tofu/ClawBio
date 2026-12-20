@@ -7,6 +7,8 @@ description: >-
 
 # Berlin setup
 
+&#x20;
+
 **There is nothing to install.** Everything runs in your browser on Nebius. Bring a
 laptop that can open a web page.
 

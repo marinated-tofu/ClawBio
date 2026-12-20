@@ -8,6 +8,8 @@ description: >-
 
 # GWAS workshop
 
+&#x20;
+
 **No installation. No terminal. No API keys. No cost.** Everything runs in your browser via Google Colab. All you need is a Google account.
 
 [Launch in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb){.md-button .md-button--primary}

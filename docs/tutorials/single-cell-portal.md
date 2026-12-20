@@ -5,7 +5,9 @@ description: Build an interactive scRNA-seq viewer using AI and public CELLxGENE
 
 # Single Cell Portal
 
-**Data Portal for Single Cell Sequencing**
+Data Portal for Single Cell Sequencing
+
+&#x20;
 
 Build an interactive viewer for single-cell RNA sequencing data using public datasets from the [CZ CELLxGENE](https://cellxgene.cziscience.com/) data portal.
 

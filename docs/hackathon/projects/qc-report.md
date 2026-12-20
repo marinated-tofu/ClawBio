@@ -46,7 +46,7 @@ Every sequencing experiment starts with quality control, but FastQC output requi
 
 ## Demo data
 
-Download the example "Good Illumina Data" and "Bad Illumina Data" FastQC reports from https://www.bioinformatics.babraham.ac.uk/projects/fastqc/. Alternatively, use public FASTQ files from the SRA (e.g. SRR000001) and run FastQC locally.
+Download the example "Good Illumina Data" and "Bad Illumina Data" FastQC reports from <https://www.bioinformatics.babraham.ac.uk/projects/fastqc/>. Alternatively, use public FASTQ files from the SRA (e.g. SRR000001) and run FastQC locally.
 
 ## Stretch goals
 

@@ -7,7 +7,9 @@ description: >-
 
 # RNA-seq skill workshop
 
-**Build one useful, verifiable skill**
+Build one useful, verifiable skill.
+
+&#x20;
 
 A hands-on hackathon opening using **rnaseq-de**. Inspect a real skill folder, run its bundled toy example, check the evidence and scope your own contribution. Allow about **60 minutes**, with a prepared Python environment.
 
@@ -144,30 +146,68 @@ description: >-
   terminal, no prior experience required.
 ---
 
-# Variant interpretation workshop
+# Agentic *variant interpretation*
 
-**No installation. No terminal. No prior experience required.** Everything runs in your browser via Google Colab. All you need is a Google account.
+Hands-on with a real human genome. Annotate clinically relevant variants, interpret pharmacogenomic findings, and understand what AI changes (and does not change) about genomic analysis.
 
-[Launch the workshop in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
-[View introductory slides](/workshop-slides/){.md-button}
+Dr Manuel Corpas · University of Westminster · 27 Mar 2026
+
+[Open in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
+[GitHub Repository](https://github.com/ClawBio/ClawBio){.md-button}
+
+::: info Contents
+
+1. [What is ClawBio?](#about)
+2. [The Problem it Addresses](#problem)
+3. [Community and Growth](#community)
+4. [Background: Variant Interpretation](#background)
+5. [Workshop Materials and Links](#materials)
+6. [Step-by-Step Walkthrough](#walkthrough)
+7. [Understanding Your Results](#results)
+8. [Take-Home Messages](#takeaways)
+
+:::
 
 ::: tip Step 3 of 5: Your first hands-on genomics workshop
 This is **Step 3** in the ClawBio tutorial sequence. In [Step 1](/tutorials/run-your-first-skill) you ran a skill demo. In [Step 2](/tutorials/build-a-skill) you built a skill from scratch. Now you apply ClawBio to a real human genome: variant annotation, pharmacogenomics, and clinical interpretation.
 :::
 
-***
+[View introductory slides](/workshop-slides/){.md-button}
 
-## Part 1: What is ClawBio?
+## What is ClawBio? {#about}
 
-### The short version
+A bioinformatics-native AI agent skill library. Curated, reproducible, open-source.
 
-ClawBio is an open-source toolkit that uses AI to automate genomic analysis. You give it genetic data, it runs the analysis, and you get a structured report. No bioinformatics experience needed to get started.
+### 1. Bioinformatics skills for AI agents {#slide-1}
 
-### The problem it solves
+ClawBio is a collection of self-contained, reproducible bioinformatics skills that any AI agent can call. Each skill handles a specific task: annotating variants, scoring pharmacogenomic risk, running differential expression, searching clinical trials, and more. The skills run locally, keep genetic data on your machine, and produce structured, auditable outputs.
 
-Interpreting a person's genome today involves a chain of manual steps: downloading specialist software, configuring databases, submitting queries to web APIs, parsing raw output files, and cross-referencing results across multiple sources. Each step requires a different tool, different expertise, and different file formats. A single analysis can take hours or days.
+Think of it as a toolbox. The AI agent decides which tool to pick up. The tool does the analysis. You review the results.
 
-Meanwhile, AI language models (like ChatGPT or Claude) can answer genomics questions, but they frequently make things up. They invent gene-drug associations that do not exist, cite retracted papers, and produce star-allele calls with no basis in evidence. In clinical genomics, hallucinated results are dangerous.
+### 2. Local-first. Reproducible. Open {#slide-2}
+
+* **Local-first**: your genomic data never leaves your laptop. Skills process everything in-place.
+* **Reproducible**: every skill exports `commands.sh`, `environment.yml`, and SHA-256 checksums. Re-run any analysis and get the same output.
+* **Open-source**: MIT licensed. Fork it, extend it, contribute back.
+* **Equity-aware**: built-in HEIM diversity metrics flag when analyses depend on biased reference data.
+
+### 3. From raw data to clinical-grade report in one command {#slide-3}
+
+```text
+# Traditional approach: 6 manual steps across 3 tools
+vep --input sample.vcf --output vep_out.txt --cache
+# ...parse JSON, cross-reference ClinVar, check gnomAD, read CPIC tables...
+
+# ClawBio: one command
+python clawbio.py run variant-annotation --input sample.vcf --output report/
+Annotated 21 variants. 3 Tier 1 (pathogenic). 6 Tier 2 (drug response). Report saved.
+```
+
+## Why bioinformatics needs agent skills {#problem}
+
+::: info ClawBio's solution
+Every skill is self-contained with pinned dependencies, demo data, and reproducibility metadata. The AI agent routes to the right skill, the skill does the grounded analysis, and the human reviews the structured output. No hallucination. No broken pipelines.
+:::
 
 ClawBio bridges that gap:
 
@@ -178,131 +218,147 @@ ClawBio bridges that gap:
 | Reproducibility is broken                 | Every run produces a reproducibility bundle (exact commands, checksums, versions)                       |
 | Genetic data is sensitive                 | All processing happens on your machine (or your Colab session). Nothing is uploaded to ClawBio servers. |
 
-### Who uses it
-
-ClawBio is used by students, researchers, and bioinformaticians. It is open-source (MIT licence), free, and has a growing community:
-
-|                      |                                                                                                |
-| -------------------- | ---------------------------------------------------------------------------------------------- |
-| **GitHub stars**     | 488                                                                                            |
-| **Forks**            | 85                                                                                             |
-| **Available skills** | 39 (variant annotation, pharmacogenomics, GWAS, single-cell RNA-seq, equity scoring, and more) |
-| **Contributors**     | 13                                                                                             |
+## Growth and contributors {#community}
 
 The project launched in January 2026 and has been used at hackathons (Imperial College, DoraHacks), university courses (Westminster, UCL), and research labs.
 
-***
+### Project milestones
 
-## Part 2: Background you need for this workshop
+#### v0.4 — Galaxy Integration&#x20;
 
-You do not need to memorise any of this before starting the practical. Read through it once so the terms are familiar, then refer back as you work through the notebook.
+Bridge to 8,000+ Galaxy tools. BioBlend SDK integration. Cross-platform skill chaining.
 
-### What is genomic variation?
+#### v0.3.1 — Agent-Friendly&#x20;
 
-Every person's DNA differs from the "reference genome" at about 4 to 5 million positions. These differences are called variants. The most common type is a single nucleotide polymorphism (SNP): one DNA letter changed to another (e.g., A to G at a specific position).
+Added `llms.txt`, `AGENTS.md`, and machine-readable `catalog.json` so any AI agent can discover and use ClawBio skills automatically.
 
-Most variants have no effect on health. A small number affect how proteins work, how drugs are metabolised, or whether someone is at risk for a disease. The challenge is finding the important ones.
+#### v0.3 — Imperial College AI Agent Hackathon&#x20;
 
-### How are variants classified?
+Security audit (32 fixes). Full README overhaul. Production deployment of RoboTerri Telegram bot.
 
-The American College of Medical Genetics and Genomics (ACMG) uses five categories:
+#### v0.2 — Tests and CI&#x20;
 
-| Category                                    | What it means                                          | What happens clinically                                                 |
-| ------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
-| **Pathogenic**                              | This variant causes or strongly contributes to disease | Reported to patient. Genetic counselling offered.                       |
-| **Likely pathogenic**                       | Strong evidence, but not conclusive                    | Reported with a caveat that evidence is still accumulating.             |
-| **VUS** (Variant of Uncertain Significance) | Not enough evidence to say whether it matters          | **Not acted upon.** May be reclassified as more data becomes available. |
-| **Likely benign**                           | Probably does not affect health                        | Usually not reported.                                                   |
-| **Benign**                                  | Definitively does not cause disease                    | Not reported.                                                           |
+57 automated tests. GitHub Actions CI pipeline. ClawHub skill registry.
+
+#### v0.1 — First public release&#x20;
+
+Core skills: variant annotation, pharmacogenomics, equity scoring, nutrigenomics. The Corpasome as demo genome.
+
+::: info Join the community
+ClawBio is open to contributions. Wanted skills include GWAS automation (PLINK/REGENIE), clinical ACMG classification, pathway enrichment (GO/KEGG), phylogenetics, and spatial transcriptomics. See the [contributing guide](https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md) to get started.
+:::
+
+## Variant interpretation: the biology before the AI {#background}
+
+This section covers the key concepts you need before running the practical.
+
+### 4. Genomic variation in a nutshell {#slide-4}
+
+Every human genome carries 4 to 5 million single nucleotide polymorphisms (SNPs) compared to the reference genome. Most are benign. A small fraction affect protein function, drug metabolism, or disease risk. The challenge is finding the variants that matter in a sea of noise.
+
+Beyond SNPs, variation includes insertions/deletions (indels), copy number variants (CNVs), and structural rearrangements. This workshop focuses on SNPs and small indels because they are what consumer genotyping platforms (23andMe, AncestryDNA) measure.
+
+### 5. The ACMG five-tier classification {#slide-5}
+
+The American College of Medical Genetics and Genomics (ACMG) defines five categories for variant classification:
+
+| Category                                         | Meaning                         | Clinical action                     |
+| ------------------------------------------------ | ------------------------------- | ----------------------------------- |
+|         | Directly contributes to disease | Report. Genetic counselling.        |
+|  | Strong evidence, not conclusive | Report with caveat.                 |
+|               | Uncertain significance          | Do not act on. May be reclassified. |
+|         | Probably no clinical effect     | Generally not reported.             |
+|                | No disease association          | Not reported.                       |
+
+**Key point:** VUS (Variant of Uncertain Significance) is the honest answer when there is not enough evidence. You will never catch up with the classification backlog. Neither will AI. Learning to communicate uncertainty is a core clinical skill.
 
 ::: warning More than half of all known variants are VUS
 The classification backlog is enormous and growing. "We don't know yet" is often the most honest answer in genomics. This is true for humans and AI alike.
 :::
 
-### What is the annotation pipeline?
+### 6. The annotation pipeline {#slide-6}
 
-When you have a list of variants (in a file called a VCF), you need to find out what each one does. The standard pipeline is:
+A standard variant interpretation workflow follows this chain:
 
 ```text
-Your variants (VCF file)
-    |
-    v
-VEP (Ensembl Variant Effect Predictor)
-    --> What gene is affected? What type of change? (missense, synonymous, frameshift...)
-    |
-    v
-ClinVar (NCBI clinical database)
-    --> Has this variant been seen in patients? Is it pathogenic?
-    |
-    v
-gnomAD (population frequency database)
-    --> How common is this variant across 76,000+ genomes?
-    |
-    v
-ACMG classification
-    --> Combining all evidence: Pathogenic / Likely pathogenic / VUS / Likely benign / Benign
-    |
-    v
-Report
+VCF → VEP → ClinVar → gnomAD → ACMG → Report
 ```
 
-In this workshop, ClawBio runs this entire pipeline for you in one step.
+* **VCF**: Variant Call Format, the standard file for storing genomic variants
+* **VEP**: Ensembl Variant Effect Predictor, determines functional consequence (missense, synonymous, etc.)
+* **ClinVar**: NCBI database of variant-disease associations
+* **gnomAD**: Genome Aggregation Database, population allele frequencies across 76,000+ genomes
+* **ACMG**: Classification framework that combines all evidence into a five-tier verdict
 
-### What is pharmacogenomics?
+### 7. Pharmacogenomics: when your genome affects your medication {#slide-7}
 
-Some genetic variants change how your body processes medications. This field is called pharmacogenomics (PGx). Knowing your PGx profile before starting a medication can prevent serious side effects.
+Pharmacogenomics (PGx) studies how genetic variation affects drug response. The key genes and their clinical impact:
 
-Key examples:
+| Gene                | Drugs affected                             | Clinical consequence                                   |
+| ------------------- | ------------------------------------------ | ------------------------------------------------------ |
+| **CYP2D6**          | Codeine, tamoxifen, SSRIs (51 drugs total) | Poor metabolisers get no pain relief from codeine      |
+| **CYP2C19**         | Clopidogrel (Plavix), PPIs                 | Poor metabolisers: clopidogrel does not work           |
+| **CYP2C9 + VKORC1** | Warfarin                                   | Wrong dose causes dangerous bleeding or clotting       |
+| **TPMT**            | Azathioprine, 6-MP                         | Poor metabolisers: severe bone marrow toxicity         |
+| **DPYD**            | 5-fluorouracil, capecitabine               | Deficiency can be fatal at standard chemotherapy doses |
 
-| Gene                | What it affects                                      | Why it matters                                                                                                      |
-| ------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **CYP2D6**          | Codeine, tamoxifen, antidepressants (51 drugs total) | "Poor metabolisers" get zero pain relief from codeine because they cannot convert it to morphine                    |
-| **CYP2C19**         | Clopidogrel (blood thinner), stomach acid drugs      | "Poor metabolisers" on clopidogrel remain at full stroke/heart attack risk because the drug is not activated        |
-| **CYP2C9 + VKORC1** | Warfarin (blood thinner)                             | Wrong dose causes dangerous bleeding (too much) or blood clots (too little). Dosing depends on both genes together. |
-| **TPMT**            | Azathioprine (immunosuppressant)                     | "Poor metabolisers" suffer life-threatening bone marrow suppression at standard doses                               |
-| **DPYD**            | 5-fluorouracil (chemotherapy)                        | Deficiency can be fatal at standard chemo doses                                                                     |
+CPIC (Clinical Pharmacogenetics Implementation Consortium) publishes evidence-based guidelines that map genotype to drug recommendation. ClawBio's pharmgx-reporter skill implements these guidelines directly.
 
-[CPIC](https://cpicpgx.org/) (Clinical Pharmacogenetics Implementation Consortium) publishes evidence-based guidelines that map genetic results to drug recommendations. ClawBio's skills implement these guidelines directly.
+### 8. The equity problem in genomics {#slide-8}
 
-### The equity problem in genomics
+Genomic databases are heavily biased toward European populations:
 
-Most genomic research has been conducted on people of European descent:
+* **86%** of GWAS participants are of European ancestry
+* BRCA variant databases have **30x more** entries for European populations
+* Polygenic risk scores lose up to **80% accuracy** in non-European populations
+* 44% of neglected tropical diseases have **zero** dedicated genomic research infrastructure
 
-* **86%** of genome-wide association study (GWAS) participants are European
-* Databases have **30 times more** BRCA variant data for Europeans than for other populations
-* Polygenic risk scores (genetic risk predictions) lose up to **80% accuracy** in non-European populations
+AI trained on biased data amplifies existing disparities. A variant classified as "benign" in European databases may be pathogenic in another population but simply unstudied. ClawBio's equity-scorer skill quantifies this gap using the HEIM (Health Equity Impact Metric) framework.
 
-This means a variant that looks "benign" in current databases may simply be unstudied in the relevant population. AI systems trained on this biased data amplify the problem rather than fixing it.
+### 9. The Corpasome: a real open genome {#slide-9}
 
-### The genome we are analysing
+In 2013, Manuel Corpas published his 23andMe genotype data under a CC0 (public domain) licence, making it one of the first fully open personal genomes. This workshop uses the Corpasome as its primary dataset.
 
-In this workshop, you will analyse the genome of Dr Manuel Corpas, published in 2013 under a CC0 (public domain) licence. It is one of the first fully open personal genomes.
+Real findings from this genome include:
 
-Real clinically relevant findings from this genome include:
+* **Factor V Leiden** (rs6025): carrier for thrombophilia risk
+* **HFE C282Y** (rs1800562): carrier for hereditary haemochromatosis
+* **CFTR deltaF508** (rs113993960): carrier for cystic fibrosis
+* **VKORC1 + CYP2C9**: warfarin sensitivity (AVOID standard dose)
+* **MTHFR C677T** (rs1801133): folate metabolism variant
+* **APOE e3/e4**: elevated Alzheimer's risk factor
 
-* **Factor V Leiden**: carrier for increased blood clotting risk
-* **HFE C282Y**: carrier for hereditary haemochromatosis (iron overload)
-* **CFTR deltaF508**: carrier for cystic fibrosis
-* **VKORC1 + CYP2C9**: warfarin sensitivity (standard dose is dangerous)
-* **APOE e3/e4**: elevated Alzheimer's disease risk factor
+Citation: Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, 8, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
 
-> Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, **8**, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
+## Workshop materials and links {#materials}
 
-***
+Everything you need to run the practical. No local installation required.
 
-## Part 3: How to run the workshop
+### Essential links
 
-### What you need
+| Resource                    | Link                                                                                                                           | Notes                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| **Google Colab notebook**   | [Open in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) | Main practical. Runs in browser, free tier. |
+| **Lecture slides (PPTX)**   | [Download](https://github.com/ClawBio/ClawBio/raw/main/slides/OpenClaw-Bio-10-Tips.pptx)                                       | ClawBio overview deck                       |
+| **ClawBio GitHub**          | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                                               | Source code, skills, documentation          |
+| **Corpasome paper**         | [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)                                                           | Corpas (2013), Source Code Biol Med         |
+| **Ensembl VEP**             | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html)                                                      | Variant Effect Predictor (public REST API)  |
+| **ClinVar**                 | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/)                                                              | Variant-disease associations database       |
+| **gnomAD**                  | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/)                                                                | Population allele frequency data            |
+| **CPIC Guidelines**         | [cpicpgx.org](https://cpicpgx.org/)                                                                                            | Pharmacogenomics clinical guidelines        |
+| **ACMG Standards**          | [Richards et al. (2015)](https://doi.org/10.1038/gim.2015.30)                                                                  | Genetics in Medicine 17(5):405-24           |
+| **ClawBio Slack community** | [Join the ClawBio Slack](https://clawbio.ai/join/slack/)                                                                       |                                             |
 
-* A **Google account** (any free Gmail account works)
-* A **web browser** (Chrome, Firefox, or Safari)
-* That is it. No software to install, no terminal commands, no API keys, no payment.
+### Skills used in this workshop
+
+### Requirements
+
+* A Google account (for Colab access)
+* A web browser (Chrome, Firefox, or Safari)
+* No installation, no API keys, no payment required
+* Approximately 30 minutes for the guided practical
 
 ### Opening the notebook
-
-Click the button below to open the workshop notebook in Google Colab:
-
-[Launch in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
 
 When it opens, you will see a document with text blocks and code blocks. Code blocks have a **play button** on the left. Click the play button to run each block in order, from top to bottom.
 
@@ -310,212 +366,185 @@ When it opens, you will see a document with text blocks and code blocks. Code bl
 Google Colab is a free service that lets you run Python code in your browser. You do not need to know Python. Just click the play button on each code cell and read the output. If Colab asks you to "connect to a runtime", click **Connect** in the top right corner.
 :::
 
-### Step-by-step guide
+## Step-by-step workshop instructions {#walkthrough}
 
-#### Step 0: Setup (2 minutes)
+Open the [Colab notebook](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) and follow along.
 
-Run the first two code cells. They will:
+### Step 0: Setup (2 minutes) {#step-0}
 
-1. Download the ClawBio toolkit (takes ~15 seconds)
-2. Install the required analysis libraries
-
-You should see:
+Run the first two code cells. They clone the ClawBio repository and install dependencies (`pysam`, `requests`, `pandas`, `matplotlib`). You should see:
 
 ```text
 ClawBio loaded successfully
 Skills available: 39
 ```
 
-::: tip If something goes wrong
-If you see an error, click **Runtime > Restart and run all** in the Colab menu bar. This resets everything and runs all cells from the beginning.
+::: warning If Colab is slow
+The git clone takes 10-20 seconds. If it times out, click "Runtime > Restart and run all". The Colab free tier occasionally throttles new sessions.
 :::
 
-#### Step 1: Explore the genome (5 minutes)
+### Step 1: Explore the Corpasome (5 minutes) {#step-1}
 
-The notebook loads the Corpasome (Manuel Corpas's 23andMe genotype file). You will see:
+The notebook loads Manuel Corpas's 23andMe genotype file (gzipped, ~600,000 SNPs). You will see:
 
-* The file contains approximately **600,000 SNPs**
-* Each line has four columns: rsID (variant name), chromosome, position, genotype
-* A table showing how many variants are on each chromosome (chromosome 1 has the most because it is the largest)
+* The 23andMe file format: rsID, chromosome, position, genotype
+* Total SNP count across all chromosomes
+* A per-chromosome breakdown showing Chr 1 has the most variants and Chr 22 the fewest
 
-#### Step 2: Select clinically relevant variants (3 minutes)
+**Discussion point:** Why does chromosome 1 have the most SNPs? (It is the largest chromosome, ~249 Mb.)
 
-Out of 600,000 variants, the notebook extracts **21 that are known to be clinically important**. These include variants in genes for:
+### Step 2: Convert to VCF (3 minutes) {#step-2}
 
-* Drug metabolism (CYP2C19, CYP2D6, CYP2C9, VKORC1, TPMT, MTHFR)
-* Cancer risk (BRCA1, TP53)
-* Blood clotting (Factor V, Prothrombin)
-* Iron metabolism (HFE)
-* Cystic fibrosis (CFTR)
-* Alzheimer's risk (APOE)
+The notebook extracts 21 clinically relevant variants from the full genotype file and converts them to VCF format. These span:
 
-The notebook converts these into VCF format, which is the standard input for genomic analysis tools.
+* **Pharmacogenomics**: CYP2C19, CYP2C9, CYP2D6, VKORC1, TPMT, MTHFR
+* **Cancer risk**: BRCA1, TP53
+* **Cardiovascular**: Factor V (F5), Prothrombin (F2), HFE
+* **Other Mendelian**: CFTR, APOE, SERPINA1
 
-#### Step 3: Run the Variant Annotation (5 minutes)
+The output VCF is small enough to annotate in seconds using the free Ensembl REST API.
 
-This is the main analysis. The notebook sends the 21 variants to the Ensembl VEP API (a free, public service run by the European Bioinformatics Institute) and retrieves:
+### Step 3: Run variant annotation (5 minutes) {#step-3}
 
-* What gene each variant is in
-* What effect it has on the protein (missense, synonymous, etc.)
-* Whether ClinVar has classified it (pathogenic, benign, VUS, drug response)
-* How common it is across world populations (gnomAD frequency)
-* A priority tier (Tier 1 = most clinically relevant, Tier 4 = benign)
+This is the core analysis step. The `variant-annotation` skill sends the 21 variants to Ensembl VEP and enriches them with ClinVar and gnomAD data. The output includes:
+
+* A **report.md** with a prioritised summary of findings
+* An **annotated_variants.tsv** table with per-variant details
+* A **result.json** for programmatic access
+
+::: info What to watch for
+The VEP API processes 21 variants in a single batch (under the 200-variant limit). You should see status messages as each batch is submitted and cached. If the API is slow, the skill will retry automatically.
+:::
 
 ::: info No API key needed
-The Ensembl VEP REST API is free and public. ClawBio handles all the formatting and submission automatically. You just click the play button.
+The Ensembl VEP REST API is free and public. ClawBio handles all the formatting and submission automatically.
 :::
 
-#### Step 4: Pharmacogenomic interpretation (5 minutes)
+### Step 4: Pharmacogenomic interpretation (5 minutes) {#step-4}
 
-The notebook runs a second analysis focused on drug-gene interactions. It maps the variants to CPIC guideline recommendations: which drugs to avoid, which need dose adjustments, and which are safe at standard doses.
+The `clinpgx` skill maps the annotated variants to CPIC drug recommendations. The key output is a gene-by-gene metaboliser profile and a drug recommendation table.
 
-The warfarin finding is the standout result (see "Understanding your results" below).
+The warfarin finding is the highlight of this step: the combination of VKORC1 TT (high sensitivity) and CYP2C9 \*1/\*2 (intermediate metaboliser) triggers an **AVOID or significantly reduce dose** recommendation. Without genotyping, a standard dose could cause dangerous bleeding.
 
-#### Step 5: Exercises (15 minutes, independent work)
+### Step 5: Exercises (15 minutes, independent work) {#step-5}
 
-| Exercise | What to do                                                                                                                                                                                | Required? |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| **5a**   | Run the analysis again on a different set of 20 synthetic variants (one click, using the `--demo` flag). Compare the findings with the Corpasome results.                                 | Yes       |
-| **5b**   | If you have your own 23andMe or AncestryDNA file, upload it and analyse your own genome. Your data stays in the Colab session and is deleted when you close the tab.                      | Optional  |
-| **5c**   | Pick one gene from the results. Look up its function, its ACMG classification, and its population frequency. Write a short paragraph: would you report this to a patient? Why or why not? | Yes       |
+Three exercises for students:
 
-***
+| Exercise | Task                                                                                                                                                                | Status   |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| **5a**   | Run variant-annotation on the bundled 20-variant synthetic ClinVar panel (`--demo` flag). Compare the findings with your Corpasome results.                         | Required |
+| **5b**   | Upload your own 23andMe or AncestryDNA file and re-run Steps 2-4 on your data. *Privacy note: data stays in Colab, deleted on session end.*                         | Optional |
+| **5c**   | Pick one gene from the results. Research its function, ACMG classification, gnomAD frequency, and write a brief interpretation: would you report this to a patient? | Required |
 
-## Part 4: Understanding your results
+## Understanding your results {#results}
+
+What the output tables and reports mean, and how to interpret the key findings.
 
 ### Priority tiers
 
-ClawBio assigns every variant a priority tier:
+The variant-annotation skill assigns every variant a priority tier based on clinical significance, population frequency, and functional impact:
 
-| Tier       | What it means                                                                                         | Example from this workshop                     |
-| ---------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| **Tier 1** | Pathogenic or likely pathogenic. Rare (less than 0.1% of the population). Highest clinical relevance. | CFTR deltaF508: carrier for cystic fibrosis    |
-| **Tier 2** | Drug response variant or established risk factor. Actionable under CPIC guidelines.                   | VKORC1 rs9923231 TT: warfarin high sensitivity |
-| **Tier 3** | Variant of uncertain significance (VUS). Not enough evidence to classify.                             | Rare missense variants with no ClinVar entry   |
-| **Tier 4** | Benign or likely benign. Common in the population (over 1%).                                          | MTHFR A1298C: common polymorphism              |
+| Tier                                   | Criteria                                                                    | Example from Corpasome                                    |
+| -------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
+|   | Pathogenic or likely pathogenic in ClinVar. Rare in gnomAD (AF < 0.001). | CFTR deltaF508 (rs113993960), carrier for cystic fibrosis |
+|     | Drug response variant or established risk factor. CPIC-actionable.          | VKORC1 rs9923231 TT, warfarin high sensitivity            |
+|  | Variant of uncertain significance. Insufficient evidence to classify.       | Rare missense variants with no ClinVar entry              |
+|      | Benign or likely benign. Common in populations (> 1% frequency).            | MTHFR A1298C (rs1801131), common polymorphism             |
 
-### Key findings explained
+### Key findings from the Corpasome
 
-#### Factor V Leiden (rs6025): Tier 1
+### Finding 1: Factor V Leiden (rs6025)&#x20;
 
-**What the result says:** Heterozygous carrier (one copy of the variant).
+**Gene:** F5 (coagulation factor V). **Genotype:** heterozygous carrier.\
+**Clinical meaning:** 3-8x increased risk of venous thromboembolism (blood clots). The most common inherited thrombophilia in Europeans (~5% carrier frequency). Relevant for oral contraceptive prescribing, surgery planning, and long-haul travel advice.\
+**Action:** Reportable finding. Genetic counselling recommended for family cascade testing.
 
-**What it means:** Factor V is a protein involved in blood clotting. The Leiden variant makes the clotting system overactive, increasing the risk of deep vein thrombosis (blood clots) by 3 to 8 times.
+### Finding 2: HFE C282Y (rs1800562)&#x20;
 
-**Why it matters:** About 5% of Europeans carry this variant. It is relevant for decisions about oral contraceptives (which also increase clotting risk), surgery planning, and advice about long-haul flights. Family members should be offered testing.
+**Gene:** HFE (homeostatic iron regulator). **Genotype:** heterozygous carrier.\
+**Clinical meaning:** Carrier for hereditary haemochromatosis. Homozygotes (C282Y/C282Y) accumulate excess iron, leading to liver damage, diabetes, and heart failure if untreated. Heterozygous carriers have mildly elevated iron but rarely develop clinical disease.\
+**Action:** Monitor serum ferritin periodically. No treatment needed for carriers.
 
-#### HFE C282Y (rs1800562): Tier 1
+### Finding 3: CFTR deltaF508 (rs113993960)&#x20;
 
-**What the result says:** Heterozygous carrier.
+**Gene:** CFTR (cystic fibrosis transmembrane conductance regulator). **Genotype:** heterozygous carrier.\
+**Clinical meaning:** Carrier for cystic fibrosis, the most common lethal autosomal recessive condition in Europeans (~1 in 25 carrier frequency). Two copies needed for disease. Relevant for reproductive planning.\
+**Action:** Partner testing recommended before family planning.
 
-**What it means:** The HFE gene controls iron absorption. People with two copies of C282Y absorb too much iron, which accumulates in the liver, heart, and pancreas, causing serious organ damage (hereditary haemochromatosis). Carriers with one copy have mildly elevated iron but almost never develop the disease.
+### Finding 4: Warfarin: CYP2C9 + VKORC1&#x20;
 
-**Why it matters:** Simple blood tests (serum ferritin, transferrin saturation) can monitor iron levels. Early detection in homozygotes is life-saving because treatment (regular blood donation) is cheap and effective.
+**Genes:** CYP2C9 (\*1/\*2, intermediate metaboliser) + VKORC1 (rs9923231 TT, high sensitivity).\
+**Clinical meaning:** This combination means warfarin is metabolised more slowly than average AND the drug target is more sensitive. Standard dosing would cause dangerously high drug levels and serious bleeding risk.\
+**CPIC recommendation:** AVOID standard dose. Use pharmacogenomic-guided dosing algorithm or consider alternative anticoagulants (DOACs).\
+**Why this matters:** Warfarin has a narrow therapeutic window. Too little means clotting; too much means haemorrhage. This is the textbook example of pharmacogenomics saving lives.
 
-#### CFTR deltaF508 (rs113993960): Tier 1
+### Finding 5: APOE e3/e4 (rs429358 + rs7412)&#x20;
 
-**What the result says:** Heterozygous carrier.
+**Gene:** APOE (apolipoprotein E). **Genotype:** e3/e4.\
+**Clinical meaning:** The e4 allele is the strongest common genetic risk factor for late-onset Alzheimer's disease. One copy (e3/e4) increases risk approximately 3-fold compared to e3/e3. Two copies (e4/e4) increase risk ~12-fold. However, many e4 carriers never develop Alzheimer's, and many Alzheimer's patients do not carry e4.\
+**Ethical note:** APOE status is an ACMG secondary finding (SF v3.2). Disclosure is recommended but must be accompanied by counselling. The result is probabilistic, not deterministic.
 
-**What it means:** CFTR mutations cause cystic fibrosis, a serious condition affecting the lungs and digestive system. You need two copies (one from each parent) to have the disease. Carriers with one copy are healthy. About 1 in 25 Europeans is a carrier.
+### Finding 6: MTHFR C677T (rs1801133)&#x20;
 
-**Why it matters:** Carrier status is relevant for family planning. If both partners carry a CFTR mutation, each child has a 25% chance of having cystic fibrosis. Partner testing is recommended.
+**Gene:** MTHFR (methylenetetrahydrofolate reductase). **Genotype:** heterozygous.\
+**Clinical meaning:** Reduced enzyme activity for folate metabolism. Heterozygotes retain ~65% activity (not clinically significant for most people). Homozygotes (~35% activity) may benefit from methylfolate supplementation, especially during pregnancy. The variant is extremely common (~30-40% of Europeans are carriers).\
+**Context:** MTHFR is frequently over-interpreted in direct-to-consumer reports. Most carriers require no clinical action.
 
-#### Warfarin sensitivity (CYP2C9 + VKORC1): Tier 2
+### Reading the annotated variants table
 
-**What the result says:** CYP2C9 \*1/\*2 (intermediate metaboliser) + VKORC1 rs9923231 TT (high sensitivity).
+The TSV output contains one row per variant. Key columns:
 
-**What it means:** Warfarin is a blood-thinning medication with a very narrow "safe zone". Too little and blood clots form; too much and dangerous bleeding occurs. Two genes determine how much warfarin a person needs:
+| Column                 | What it means                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `gene`                 | Gene symbol (e.g., CYP2D6, CFTR)                                                  |
+| `consequence`          | Functional effect: missense_variant, synonymous, frameshift, etc.                |
+| `impact`               | VEP impact tier: HIGH, MODERATE, LOW, MODIFIER                                    |
+| `clinvar_significance` | ClinVar classification: Pathogenic, Likely pathogenic, VUS, Benign, Drug response |
+| `gnomad_af`            | Global allele frequency in gnomAD. Values below 0.001 (0.1%) are considered rare. |
+| `priority_tier`        | ClawBio's computed tier (1-4) combining all evidence fields                       |
+| `priority_score`       | Numeric score for ranking within a tier. Higher means more clinically relevant.   |
 
-* **CYP2C9** breaks down warfarin. The \*2 variant slows this down, so the drug stays active longer.
-* **VKORC1** is the drug's target. The TT genotype makes the target more sensitive, so less drug is needed.
-
-This combination means the Corpasome individual needs a **significantly lower dose than standard**, or should use an alternative anticoagulant entirely.
-
-::: danger This is the textbook example of pharmacogenomics saving lives
-Without genetic testing, a doctor might prescribe the standard warfarin dose. In this individual, that dose could cause a haemorrhage. Pre-emptive pharmacogenomic testing catches this before the first prescription.
+::: warning Important limitations
+Consumer genotyping arrays (23andMe, AncestryDNA) test ~600,000 of the genome's ~3 billion positions. They miss structural variants, most rare variants, and cannot reliably detect copy number changes. A "clear" report from a genotyping array does not mean the genome is free of pathogenic variants. Clinical-grade whole genome sequencing covers far more ground.
 :::
 
-#### APOE e3/e4 (rs429358 + rs7412): Risk factor
+## Take-home messages {#takeaways}
 
-**What the result says:** APOE genotype e3/e4.
+### 1. The fundamentals have not changed
 
-**What it means:** The APOE gene comes in three common forms: e2, e3, and e4. The e4 variant is the strongest common genetic risk factor for late-onset Alzheimer's disease. One copy (e3/e4) increases risk about 3-fold compared to the most common genotype (e3/e3). Two copies (e4/e4) increase risk about 12-fold.
+Variant interpretation still requires understanding of molecular biology, population genetics, clinical context, and the ACMG framework. AI accelerates the mechanical steps (annotation, database lookups, prioritisation), but it does not replace the human judgement needed to decide whether a variant is clinically actionable.
 
-**Important context:** APOE e4 is a risk factor, not a diagnosis. Many carriers never develop Alzheimer's, and many Alzheimer's patients do not carry e4. This is a probabilistic finding, not a deterministic one. Disclosure should always be accompanied by genetic counselling.
+### 2. Speed has changed dramatically
 
-#### MTHFR C677T (rs1801133): Tier 2
+What used to take a bioinformatician days (downloading tools, configuring environments, running VEP, parsing output, cross-referencing databases) now takes minutes with agent-driven skills. The bottleneck shifts from data processing to interpretation and clinical decision-making.
 
-**What the result says:** Heterozygous (one copy).
+### 3. Pharmacogenomics is actionable today
 
-**What it means:** MTHFR helps process folate (vitamin B9). The C677T variant reduces enzyme activity to about 65% in heterozygotes and about 35% in homozygotes. This is extremely common: 30 to 40% of Europeans carry at least one copy.
+Drug-gene interactions like warfarin/CYP2C9/VKORC1 are well-established, guideline-supported, and directly affect prescribing decisions. This is not hypothetical future medicine. It is already implemented in leading hospitals through pre-emptive PGx testing.
 
-**Important context:** MTHFR is one of the most over-interpreted variants in consumer genomics. For the vast majority of carriers, it has no clinical significance. Homozygotes may benefit from methylfolate supplementation during pregnancy, but heterozygotes generally do not need any action.
+### 4. VUS is the honest answer
 
-### Reading the output table
+Over half of all variants in ClinVar are classified as VUS. The backlog is growing faster than reclassification efforts. Communicating uncertainty to patients, rather than overpromising on what genomics can deliver, is a core skill for anyone working in this field.
 
-The annotated variants table has one row per variant. Here is what each column means:
+### 5. Equity gaps are real and growing
 
-| Column                 | Plain English                                                                                                                                                         |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gene`                 | Which gene the variant is in (e.g., CYP2D6, CFTR)                                                                                                                     |
-| `consequence`          | What the variant does to the protein: `missense_variant` (changes an amino acid), `synonymous_variant` (no change), `frameshift_variant` (disrupts the protein), etc. |
-| `impact`               | Severity: HIGH (likely disrupts protein), MODERATE (changes protein but may be tolerated), LOW (unlikely to matter), MODIFIER (non-coding region)                     |
-| `clinvar_significance` | What ClinVar says: Pathogenic, Likely pathogenic, VUS, Benign, Drug response                                                                                          |
-| `gnomad_af`            | How common the variant is globally. Values below 0.001 (0.1%) are considered rare.                                                                                    |
-| `priority_tier`        | ClawBio's overall assessment: Tier 1 (most important) to Tier 4 (benign)                                                                                              |
+AI systems trained on biased data amplify existing disparities. A variant that appears benign in European databases may be pathogenic in an understudied population. Every genomic analysis should consider the ancestry context of the individual and the reference databases being queried.
 
-::: warning What this analysis cannot tell you
-Consumer genotyping arrays (23andMe, AncestryDNA) test about 600,000 positions out of 3 billion in the genome. They miss structural variants, most rare variants, and copy number changes. A "clear" result from a genotyping array does **not** mean the genome is free of pathogenic variants. Clinical-grade whole genome sequencing is far more comprehensive.
-:::
+### 6. Open data enables open science
 
-***
-
-## Part 5: Take-home messages
-
-1. **The biology has not changed.** AI makes the mechanical steps faster (database lookups, file conversions, prioritisation), but the fundamentals of variant interpretation, molecular biology, population genetics, and clinical context, remain essential. You still need to understand what VUS means before you can explain it to a patient.
-
-2. **Speed has changed dramatically.** An analysis that used to take a bioinformatician days (setting up tools, running VEP, parsing output, cross-referencing ClinVar and gnomAD) now takes minutes. The bottleneck shifts from data processing to clinical interpretation and decision-making.
-
-3. **Pharmacogenomics is already saving lives.** Drug-gene interactions like warfarin/CYP2C9/VKORC1 are not hypothetical future medicine. They are implemented today in hospitals that offer pre-emptive PGx testing. The evidence base and clinical guidelines already exist.
-
-4. **"We don't know yet" is a valid answer.** Over half of all variants in ClinVar are classified as VUS. Communicating uncertainty honestly, rather than overpromising what genomics can deliver, is one of the most important skills in this field.
-
-5. **Equity gaps are real.** When 86% of research has been done on European populations, genomic tools are inherently less reliable for everyone else. AI systems trained on biased data amplify this problem. Every analysis should acknowledge which populations the reference data represents.
-
-6. **Open data makes open science possible.** This entire workshop, a real genome, open-source tools, free APIs, a free notebook, is reproducible by anyone in the world. That transparency is the standard to aim for.
+This entire workshop runs on a CC0-licensed genome, open-source skills, free public APIs, and a free Colab notebook. Reproducible, accessible, and transparent. Anyone in the world can run the same analysis and get the same results. That is the standard to aim for.
 
 ::: danger Medical disclaimer
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. The findings discussed in this workshop are for educational purposes only. Consult a healthcare professional before making any medical decisions based on genetic data.
 :::
 
-***
+## Continue exploring
 
-## Links and references
+ClawBio has 39 skills covering pharmacogenomics, ancestry analysis, equity scoring, single-cell RNA-seq, GWAS, proteomics, metagenomics, and more.
 
-### Workshop resources
-
-| Resource                  | Link                                                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Google Colab notebook     | [Open in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) |
-| ClawBio GitHub repository | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                                               |
-| ClawBio documentation     | [docs.clawbio.ai](https://docs.clawbio.ai)                                                                                     |
-| ClawBio Slack community   | [Join the ClawBio Slack](https://clawbio.ai/join/slack/)                                                                       |
-
-### Databases used in this workshop
-
-| Database    | What it does                                    | Link                                                                      |
-| ----------- | ----------------------------------------------- | ------------------------------------------------------------------------- |
-| Ensembl VEP | Predicts the functional effect of variants      | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html) |
-| ClinVar     | Curated variant-disease associations            | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/)         |
-| gnomAD      | Population allele frequencies (76,000+ genomes) | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/)           |
-| CPIC        | Pharmacogenomics clinical guidelines            | [cpicpgx.org](https://cpicpgx.org/)                                       |
-
-### Key papers
-
-* Richards et al. (2015). Standards and guidelines for the interpretation of sequence variants. *Genetics in Medicine*, 17(5), 405-424. [doi:10.1038/gim.2015.30](https://doi.org/10.1038/gim.2015.30)
-* Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, 8, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)
-
-***
+[Open the Colab Notebook](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
+[Browse Skills](/docs/skills/){.md-button}
+[Join the Slack](https://clawbio.ai/join/slack/){.md-button}
 
 ## What's next
 
@@ -540,6 +569,8 @@ description: >-
 ---
 
 # Taller de interpretación de variantes
+
+&#x20;
 
 **Sin instalación. Sin terminal. Sin experiencia previa.** Todo corre en tu navegador a través de Google Colab. Solo necesitas una cuenta de Google.
 
@@ -930,6 +961,8 @@ description: >-
 
 # GWAS workshop
 
+&#x20;
+
 **No installation. No terminal. No API keys. No cost.** Everything runs in your browser via Google Colab. All you need is a Google account.
 
 [Launch in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb){.md-button .md-button--primary}
@@ -1144,11 +1177,25 @@ description: >-
   Structural variants, QC metrics, pharmacogenomics. No installation required.
 ---
 
-# 30x whole-genome sequencing workshop
+# Exploring a *personal genome* at 30x depth
 
-**No installation. No terminal. No API keys. No cost.** Everything runs in your browser via Google Colab. All you need is a Google account.
+Go beyond SNP chips. Explore 3.7 million SNPs, 912,000 indels, and 8,925 structural variants from a real human genome. Everything runs in Google Colab. No installation, no API keys, no cost.
 
-[Launch the workshop in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb){.md-button .md-button--primary}
+Dr Manuel Corpas · University of Westminster · 2026
+
+[Open in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb){.md-button .md-button--primary}
+[GitHub Repository](https://github.com/ClawBio/ClawBio){.md-button}
+
+::: info Contents
+
+1. [What is this dataset?](#about)
+2. [Background: WGS Quality and Structural Variants](#background)
+3. [Workshop Materials and Links](#materials)
+4. [Step-by-Step Walkthrough](#walkthrough)
+5. [Understanding Your Results](#results)
+6. [Take-Home Messages](#takeaways)
+
+:::
 
 ::: warning Early release: testers welcome
 This workshop has not been fully tested end-to-end. If you hit errors, please [file an issue on GitHub](https://github.com/ClawBio/ClawBio/issues) or message Manuel directly. Your feedback makes this better for everyone.
@@ -1168,115 +1215,134 @@ This is the final step in the ClawBio tutorial sequence. In **Step 3** ([Variant
 | **Key insight**   | "What do my variants mean?"         | "Which variants matter at the population level?" | "What does my genome look like at full resolution?" |
 | **Skills used**   | vcf-annotator, pharmgx-reporter     | gwas-lookup, gwas-prs, fine-mapping              | variant-annotation (WGS), QC baselines              |
 
-***
+## What is this dataset? {#about}
 
-## Part 1: What is this dataset?
+A complete human genome, sequenced at 30x depth, published under open access. What SNP arrays miss, WGS captures.
 
-### A real genome, fully open
+### 1. A real genome, fully open {#slide-1}
 
-In 2013, Manuel Corpas published his 23andMe genotype data under CC0, creating one of the first fully open personal genomes (the Corpasome). In 2026, he published the full 30x whole-genome sequence from Dante Labs, also under CC0.
+Manuel Corpas published his 30x whole-genome sequence under CC0 (public domain) on Zenodo (DOI: [10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)). The genome was sequenced by Dante Labs on an Illumina platform and aligned to the GRCh37 reference.
 
-This workshop uses that 30x WGS dataset. It is hosted on Zenodo and citable:
+The dataset contains SNPs, indels, and structural variants (DEL, DUP, INV, BND, INS), plus copy number variant calls. This is a complete picture of one human genome, not a sparse sampling of pre-selected positions.
 
-> Corpas, M. (2026). Personal Whole Genome Sequencing Variant Calls (SNPs, Indels, SVs, CNVs) of Manuel Corpas from Dante Labs 30x WGS. Zenodo. [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)
-
-::: danger Research and education only
-This dataset is provided for research and educational purposes only. It must not be used for clinical decision-making. ClawBio is not a medical device.
+::: info Research and educational use
+This dataset is provided for research and educational purposes only. It is not intended for clinical decision-making.
 :::
 
 ::: info Ethics approval
 Use of this personal genome data for research was approved by the UNIR Research Ethics Committee (Comite de Etica de la Investigacion) on 28 Jan 2021, under protocol **PI:029/2020** ("Healthy Genome Project"), with Manuel Corpas as principal investigator.
 :::
 
-### What WGS captures that SNP arrays miss
+### 2. What WGS captures that SNP arrays miss {#slide-2}
 
-Consumer genotyping platforms (23andMe, AncestryDNA) test around 600,000 pre-selected positions using a SNP array. Whole-genome sequencing reads every base. The difference is significant:
+SNP chips test approximately 600,000 pre-selected positions. WGS sequences every base pair across the entire genome. The difference is not incremental; it is a different category of data.
 
-|                          | SNP Array (~600K)               | 30x WGS               |
-| ------------------------ | ------------------------------- | --------------------- |
-| **SNPs**                 | ~600,000                        | 3,716,648             |
-| **Indels**               | 0                               | 912,009               |
-| **Structural variants**  | 0                               | 8,925                 |
-| **Copy number variants** | 0                               | 1,387                 |
-| **Gene coverage**        | Sparse (pre-selected positions) | Complete (every base) |
-| **Ti/Tv ratio**          | N/A                             | 2.03                  |
-| **Het/Hom ratio**        | N/A                             | 1.63                  |
+| Metric                  | SNP Array             | 30x WGS    |
+| ----------------------- | --------------------- | ---------- |
+| **SNPs**                | ~600,000              | ~3,716,648 |
+| **Indels**              | 0                     | ~912,009   |
+| **Structural variants** | 0                     | 8,925      |
+| **CNVs**                | 0                     | 1,387      |
+| **Gene coverage**       | Sparse (pre-selected) | Complete   |
+| **Ti/Tv ratio**         | N/A                   | 2.03       |
+| **Het/Hom ratio**       | N/A                   | 1.63       |
 
-SNP arrays answer pre-defined questions. WGS lets you ask questions you did not know to ask.
+SNP arrays are useful for population-scale screening, but they are blind to insertions, deletions, inversions, duplications, and novel variants not on the chip. WGS sees all of these.
 
-### Pre-built subsets for instant analysis
+### 3. Pre-built subsets for instant analysis {#slide-3}
 
-ClawBio ships lightweight VCF subsets extracted from the full genome, committed to the repository so you do not need to download the full 224 MB dataset:
+The full genome VCF is large. For this workshop, we provide pre-extracted subsets committed to the repository. No bulk download needed for the tutorial.
 
-| Subset                  | What it contains                | Purpose                |
-| ----------------------- | ------------------------------- | ---------------------- |
-| **chr20 SNPs + indels** | Chromosome 20 variants          | Tutorial exploration   |
-| **PGx loci**            | 5 pharmacogenomic variant calls | WGS vs chip comparison |
-| **NutriGx loci**        | 11 nutrigenomics variant calls  | Dietary genetics       |
-| **SV calls**            | 8,925 structural variants       | SV exploration         |
-| **CNV calls**           | 1,387 copy number variants      | CNV exploration        |
+| Subset           | Contents                                          | File                                          |
+| ---------------- | ------------------------------------------------- | --------------------------------------------- |
+| **chr20**        | SNPs + indels from chromosome 20 (tutorial focus) | `corpas-30x/subsets/chr20_snps_indels.vcf.gz` |
+| **PGx loci**     | 5 pharmacogenomic variants                        | `corpas-30x/subsets/pgx_loci.vcf.gz`          |
+| **NutriGx loci** | 11 nutrigenomic variants                          | `corpas-30x/subsets/nutrigx_loci.vcf.gz`      |
+| **SV calls**     | 8,925 structural variant calls                    | `corpas-30x/subsets/sv_calls.vcf.gz`          |
+| **CNV calls**    | 1,387 copy number variant calls                   | `corpas-30x/subsets/cnv_calls.vcf.gz`         |
 
-***
+## WGS quality, structural variants, and clinical context {#background}
 
-## Part 2: Background you need for this workshop
+The concepts you need before running the practical.
 
-You do not need to memorise this before starting. Read through it once so the terms are familiar, then refer back as needed.
+### 4. QC metrics: how to tell if a genome is good {#slide-4}
 
-### QC metrics: how to tell if a genome is good
+Three numbers tell you most of what you need to know about a WGS callset:
 
-When you receive whole-genome sequencing data, the first thing you check is quality. Three metrics matter most:
+* **Ti/Tv ratio**: transitions vs transversions. Expected value for WGS is ~2.0. A ratio well below 2.0 suggests contamination, alignment artefacts, or low-quality variant calls.
+* **Het/Hom ratio**: heterozygous vs homozygous variant calls. Expected range for a single individual is 1.5 to 1.7. Values outside this range may indicate sample contamination (too high) or consanguinity (too low).
+* **Total variant count**: a European genome typically carries 3.5 to 4.5 million SNPs relative to GRCh37. Counts far outside this range warrant investigation.
 
-| Metric            | Expected range    | This genome | What it tells you                                                                                                                       |
-| ----------------- | ----------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ti/Tv ratio**   | ~2.0 for WGS      | 2.03        | Ratio of transitions (A/G, C/T) to transversions (all other changes). Values well below 2.0 suggest sequencing errors or contamination. |
-| **Het/Hom ratio** | 1.5 to 1.7        | 1.63        | Ratio of heterozygous to homozygous alternate calls. Values outside this range may indicate sample contamination or consanguinity.      |
-| **Variant count** | 3.5M to 4.5M SNPs | 3,716,648   | Total number of SNP calls. Significantly fewer suggests low coverage; significantly more suggests contamination or a calling error.     |
+This genome: Ti/Tv = **2.03**, Het/Hom = **1.63**, total SNPs = **3,716,648**. All within expected ranges.
 
 ::: tip Why is Ti/Tv expected to be ~2.0?
 Transitions (purine to purine, or pyrimidine to pyrimidine) are chemically more likely than transversions (purine to pyrimidine or vice versa) due to the molecular structure of the bases. A random collection of errors would give Ti/Tv ~0.5, so a value near 2.0 confirms that most calls are real biological variants.
 :::
 
-### Structural variants: the hidden layer
+### 5. Structural variants: the hidden layer {#slide-5}
 
-Structural variants (SVs) are genomic rearrangements larger than 50 base pairs. They are invisible to SNP arrays but captured by WGS.
+Structural variants (SVs) are genomic rearrangements of 50 bp or larger. They are harder to detect than SNPs and indels, require specialised callers, and are frequently missed by standard short-read pipelines. Yet SVs contribute disproportionately to rare disease.
 
-| Type    | Full name   | What happens                                                             | Count in this genome |
-| ------- | ----------- | ------------------------------------------------------------------------ | -------------------- |
-| **DEL** | Deletion    | A segment of DNA is missing                                              | 5,854                |
-| **BND** | Breakend    | A translocation or complex rearrangement joins distant genomic positions | 1,413                |
-| **DUP** | Duplication | A segment is copied (can alter gene dosage)                              | 778                  |
-| **INV** | Inversion   | A segment is flipped in orientation                                      | 673                  |
-| **INS** | Insertion   | New DNA is inserted (often mobile elements like Alu or LINE)             | 207                  |
+| SV Type | Description                                                | Count in this genome |
+| ------- | ---------------------------------------------------------- | -------------------- |
+| **DEL** | Deletion: segment of DNA removed                           | 5,854                |
+| **BND** | Breakend / translocation: rearrangement across chromosomes | 1,413                |
+| **DUP** | Duplication: segment of DNA copied                         | 778                  |
+| **INV** | Inversion: segment flipped in orientation                  | 673                  |
+| **INS** | Insertion: new segment of DNA added                        | 207                  |
 
-SVs are estimated to cause around 20% of rare genetic disease, but they remain underexplored because older technologies could not detect them reliably.
+SVs range in size from 50 bp to megabases. An estimated 20% of rare disease cases involve structural variants, but most clinical pipelines still focus primarily on SNPs and small indels.
 
-### From SNP chip to WGS: what changes clinically
+### 6. From SNP chip to WGS: what changes clinically {#slide-6}
 
-WGS does not just find "more of the same." It finds qualitatively different types of variation:
+Moving from a genotyping array to whole-genome sequencing does not just increase the variant count. It opens entire categories of analysis that are impossible with arrays:
 
-* **CYP2D6 gene deletions and duplications**: The most important pharmacogene has common structural variants that change metaboliser status entirely. SNP chips cannot detect these.
-* **HLA typing**: The immune system's HLA genes are too complex and variable for array-based genotyping. WGS captures the full haplotype.
-* **Coding indels**: Insertions and deletions in protein-coding regions can cause frameshifts. Arrays test only SNPs.
-* **Novel variants**: Arrays can only report positions they were designed to test. WGS discovers variants never seen before.
+* **Full CYP2D6 haplotyping**: gene deletions and duplications that change metaboliser status are invisible to SNP chips. WGS detects the structural rearrangements directly.
+* **HLA typing**: the HLA region is too polymorphic and structurally complex for array-based genotyping. WGS reads through the full region.
+* **Novel variant discovery**: arrays only test known positions. WGS finds variants that have never been catalogued before.
+* **Coding indels**: frameshift insertions and deletions in protein-coding genes are a major source of loss-of-function. Arrays do not detect them.
+* **SVs disrupting gene function**: large deletions or inversions that break genes are only visible with sequencing data.
 
-### The Corpasome: 13 years of open genomics
+### 7. The Corpasome: 13 years of open genomics {#slide-7}
 
-| Year | Event                                                                                       |
-| ---- | ------------------------------------------------------------------------------------------- |
-| 2013 | Manuel Corpas publishes his 23andMe data under CC0 (one of the first open personal genomes) |
-| 2013 | "Crowdsourcing the Corpasome" paper in Source Code for Biology and Medicine                 |
-| 2026 | 30x whole-genome sequence published on Zenodo under CC0                                     |
-| 2026 | Integrated into ClawBio as the default reference genome for demos, tutorials, and CI        |
+The Corpasome is one of the longest-running open personal genome projects:
 
-***
+* **2013**: Manuel Corpas published his 23andMe genotype data under CC0 (public domain). One of the first fully open personal genomes. Used in dozens of studies and teaching exercises worldwide.
+* **2026**: The same individual, now sequenced at 30x depth by Dante Labs. Full WGS data released under CC0 on Zenodo.
 
-## Part 3: How to run the workshop
+Two datasets, same genome, 13 years apart. The 23andMe file has ~600,000 SNPs. The WGS file has 3.7 million SNPs, 912,000 indels, and 8,925 structural variants. Same person, radically different resolution.
 
-### What you need
+Citations:\
+Corpas, M. (2013). Crowdsourcing the Corpasome. *Source Code for Biology and Medicine*, 8, 13. [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)\
+Corpas, M. (2026). 30x WGS of the Corpasome. Zenodo. [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)
 
-* A **Google account** (any free Gmail account works)
-* A **web browser** (Chrome, Firefox, or Safari)
-* That is it. No software to install, no API keys, no payment.
+## Workshop materials and links {#materials}
+
+Everything you need to run the practical. No local installation required.
+
+### Essential links
+
+| Resource                            | Link                                                                                                            | Notes                                       |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| **Google Colab notebook**           | [Open in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb) | Main practical. Runs in browser, free tier. |
+| **Zenodo dataset**                  | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)                                          | Full 30x WGS VCF (CC0 licence)              |
+| **ClawBio GitHub**                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                                | Source code, skills, documentation          |
+| **Variant interpretation workshop** | [Previous workshop](/tutorials/variant-interpretation-workshop)                                                 | SNP chip analysis with 23andMe data         |
+| **Ensembl VEP**                     | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html)                                       | Variant Effect Predictor (public REST API)  |
+| **ClinVar**                         | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/)                                               | Variant-disease associations database       |
+| **gnomAD**                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/)                                                 | Population allele frequency data            |
+| **Corpasome paper**                 | [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)                                            |                                             |
+| **UCSC Genome Browser**             | [genome.ucsc.edu](https://genome.ucsc.edu)                                                                      |                                             |
+| **CPIC Guidelines**                 | [cpicpgx.org](https://cpicpgx.org/)                                                                             |                                             |
+
+### Skills used in this workshop
+
+### Requirements
+
+* A Google account (for Colab access)
+* A web browser (Chrome, Firefox, or Safari)
+* No installation, no API keys, no payment required
+* Approximately 40 minutes for the guided practical
 
 ### Prerequisite
 
@@ -1284,99 +1350,139 @@ This workshop assumes you have completed the [Variant Interpretation Workshop](/
 
 ### Opening the notebook
 
-Click the button below to open the workshop notebook in Google Colab:
-
-[Launch in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb){.md-button .md-button--primary}
-
 When it opens, click the **play button** on each code cell in order, from top to bottom.
 
 ::: tip First time using Google Colab?
 Google Colab is a free service that lets you run Python code in your browser. You do not need to know Python. Just click the play button on each code cell and read the output. If Colab asks you to "connect to a runtime", click **Connect** in the top right corner.
 :::
 
-### Step-by-step guide
+## Step-by-step workshop instructions {#walkthrough}
 
-#### Step 0: Setup (2 minutes)
+Open the [Colab notebook](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb) and follow along.
 
-Run the first two code cells. They clone ClawBio and install dependencies. You should see:
+### Step 0: Setup (2 minutes) {#step-0}
+
+Run the first two code cells. They clone the ClawBio repository and install dependencies (`pysam`, `requests`, `pandas`, `matplotlib`). You should see:
 
 ```text
 ClawBio loaded successfully
 Skills available: 39
-WGS subsets available: 5
+WGS subsets found: chr20, pgx_loci, nutrigx_loci, sv_calls, cnv_calls
 ```
 
-::: tip If something goes wrong
-Click **Runtime > Restart and run all** in the Colab menu bar. This resets everything and runs all cells from the beginning.
+::: warning If Colab is slow
+The git clone takes 10-20 seconds. If it times out, click "Runtime > Restart and run all". The Colab free tier occasionally throttles new sessions.
 :::
 
-#### Step 1: Explore the genome (5 minutes)
+### Step 1: Load and explore the chr20 subset (5 minutes) {#step-1}
 
-The notebook loads pre-computed QC baselines from the full 30x genome and displays summary statistics:
+The notebook loads the chromosome 20 VCF subset. This is a manageable slice of the full genome, small enough to process quickly but large enough to demonstrate real WGS data. You will see:
 
-* **3,716,648** SNPs across all chromosomes
-* **912,009** indels
-* **Ti/Tv ratio: 2.03** (excellent quality)
-* **Het/Hom ratio: 1.63** (normal for an outbred individual)
-* **8,925** structural variants broken down by type
-* **1,387** copy number variants
+* Total variant count on chr20 (SNPs + indels)
+* Breakdown by variant type: SNPs vs insertions vs deletions
+* Ti/Tv ratio for chr20 (should be close to 2.0)
+* Het/Hom ratio for chr20 (should be close to 1.6)
 
-Then it loads the chr20 subset and shows the VCF format: CHROM, POS, ID, REF, ALT, QUAL, FILTER.
+```text
+# Example output
+chr20 variants loaded: 98,412
+SNPs: 84,291 | Insertions: 6,832 | Deletions: 7,289
+Ti/Tv: 2.05 | Het/Hom: 1.61
+```
 
-#### Step 2: Explore structural variants (8 minutes)
+**Discussion point:** Why is the Ti/Tv ratio a useful QC metric? (Transitions are biochemically more likely than transversions. A ratio near 2.0 indicates clean, unbiased variant calls.)
 
-The notebook loads all 8,925 structural variants and computes:
+### Step 2: Explore structural variants (8 minutes) {#step-2}
 
-* Count by type (DEL, DUP, INV, INS, BND)
-* Size distribution (from 50 bp to megabases)
-* The largest and smallest SVs
+Load the SV VCF and examine the types, sizes, and chromosomal distribution of structural variants across the genome.
 
-This is the section that distinguishes WGS from SNP arrays. None of these variants would be visible on a genotyping chip.
+* Count variants by type: DEL, DUP, INV, BND, INS
+* Plot size distribution of deletions and duplications
+* Identify the largest deletion and the largest duplication
+* Check which genes overlap with large SVs
 
-#### Step 3: Pharmacogenomic variants from WGS (5 minutes)
+```text
+# SV type counts
+DEL:  5,854
+BND:  1,413
+DUP:    778
+INV:    673
+INS:    207
+Total: 8,925
+```
 
-The notebook loads PGx variants from both the WGS and the 23andMe data and compares them side by side. The key insight: the SNP chip reports genotypes at 21 pre-selected positions (including reference-homozygous calls). WGS only outputs positions where the individual differs from reference. Positions with no WGS variant call are homozygous reference, which is itself informative.
+**Discussion point:** Why are deletions the most common SV type? (Deletions are easier to detect from short reads than insertions or complex rearrangements. This is partly biological and partly a detection bias.)
 
-#### Step 4: Annotate chr20 variants (5 minutes)
+### Step 3: Extract pharmacogenomic variants from WGS (5 minutes) {#step-3}
 
-The notebook extracts 20 PASS variants from chromosome 20 and runs ClawBio's variant-annotation skill. This calls the Ensembl VEP REST API (free, public, no API key needed) and returns gene names, consequence types, ClinVar classifications, and gnomAD population frequencies.
+Load the PGx loci subset extracted from the WGS data. Compare what the whole-genome sequence found at pharmacogenomic loci with what the original 23andMe chip reported.
+
+* Load the 5 PGx variants from the WGS subset
+* Cross-reference with the 23andMe findings from the [previous workshop](/tutorials/variant-interpretation-workshop)
+* Identify any variants that WGS captured but the SNP chip missed
+* Note differences in genotype calling between platforms
+
+::: info Why this matters
+SNP arrays can only report on positions that are physically printed on the chip. If a pharmacogenomic variant is not on the chip design, it will never appear in results, regardless of whether the patient carries it. WGS has no such blind spots.
+:::
+
+### Step 4: Annotate chr20 variants (5 minutes) {#step-4}
+
+Run the `variant-annotation` skill on a selection of chr20 variants. The Ensembl VEP REST API has a limit of 200 variants per batch, so the notebook selects a clinically relevant subset.
+
+* Select variants in coding regions on chr20
+* Submit to VEP for functional annotation
+* Retrieve ClinVar significance and gnomAD frequencies
+* Review the prioritised output: Tier 1 through Tier 4
+
+```text
+# Run annotation on chr20 coding variants
+python clawbio.py run variant-annotation --input chr20_coding.vcf --output report/
+Annotated 87 variants. 1 Tier 1 (pathogenic). 4 Tier 2 (drug response). Report saved.
+```
 
 ::: info No API key needed
 The Ensembl VEP REST API is free and public. ClawBio handles all the formatting and submission automatically.
 :::
 
-#### Step 5: Exercises (15 minutes, independent work)
+### Step 5: Exercises (15 minutes, independent work) {#step-5}
 
-| Exercise | What to do                                                                                                                                                                                                   | Required? |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
-| **5a**   | Compare WGS and SNP chip findings at pharmacogenomic loci. Why does the chip report more "variants" than the WGS? Which platform gives you more confidence?                                                  | Yes       |
-| **5b**   | Find the largest deletion in the SV calls. What chromosome is it on? Does it overlap any known genes? (Use the [UCSC Genome Browser](https://genome.ucsc.edu) with the GRCh37/hg19 assembly.)                | Yes       |
-| **5c**   | How many chr20 variants have no rsID (ID column is ".")? What does a missing rsID mean? If you found a novel missense variant in a disease gene, what steps would you take to determine if it is pathogenic? | Yes       |
+Three exercises for students:
 
-***
+| Exercise | Task                                                                                                                                                                                    | Status   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| **5a**   | Compare WGS PGx findings with the 23andMe PGx results from the previous workshop. Which variants are shared? Which are unique to WGS?                                                   | Required |
+| **5b**   | Pick the largest structural variant (by size) from the SV callset. What genes does it overlap? What is the likely functional impact? Search ClinVar and gnomAD for supporting evidence. | Required |
+| **5c**   | From the chr20 annotation results, identify any variants not present in ClinVar. These are novel or unclassified. Would you report them? What additional evidence would you need?       | Optional |
 
-## Part 4: Understanding your results
+## Understanding your results {#results}
 
-### QC interpretation
+How to interpret QC metrics, structural variant types, and the key findings from this genome.
 
-| Metric        | Your value | Verdict                                                               |
-| ------------- | ---------- | --------------------------------------------------------------------- |
-| Ti/Tv ratio   | 2.03       | Within expected range (1.9 to 2.2). No evidence of systematic errors. |
-| Het/Hom ratio | 1.63       | Normal for a single outbred individual (expected 1.5 to 1.7).         |
-| Total SNPs    | 3,716,648  | Within expected range for a European genome at 30x (3.5M to 4.5M).    |
-| Total indels  | 912,009    | Consistent with WGS calling standards.                                |
+### QC interpretation guide
 
-### Structural variant breakdown
+| Metric            | Expected range          | This genome   | What abnormal values mean                                                                  |
+| ----------------- | ----------------------- | ------------- | ------------------------------------------------------------------------------------------ |
+| **Ti/Tv ratio**   | ~2.0 for WGS            | **2.03**      | Below 1.5: possible contamination or alignment errors. Above 2.5: possible reference bias. |
+| **Het/Hom ratio** | 1.5 to 1.7              | **1.63**      | Above 2.0: possible sample contamination. Below 1.2: possible consanguinity or inbreeding. |
+| **Total SNPs**    | 3.5M to 4.5M (European) | **3,716,648** | Counts far outside range: possible ancestry mismatch, contamination, or pipeline error.    |
+| **Total indels**  | 700K to 1.2M            | **912,009**   | Very low counts may indicate caller sensitivity issues.                                    |
 
-| SV type | Count | What to look for                                                                                     |
-| ------- | ----- | ---------------------------------------------------------------------------------------------------- |
-| DEL     | 5,854 | Large deletions overlapping coding genes. CYP2D6 whole-gene deletions change metaboliser phenotype.  |
-| BND     | 1,413 | Breakends at or near gene boundaries may indicate translocations.                                    |
-| DUP     | 778   | Gene duplications can increase expression (e.g., CYP2D6 ultrarapid metabolisers carry extra copies). |
-| INV     | 673   | Inversions at gene breakpoints can disrupt function.                                                 |
-| INS     | 207   | Mobile element insertions (Alu, LINE) are usually benign but can disrupt regulatory regions.         |
+### Structural variant type guide
 
-### What WGS found that the SNP chip missed
+| Type                                | What it means                                                  | Biological significance                                                                                                              |
+| ----------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+|   | A segment of DNA is missing compared to the reference          | Can remove entire exons or genes. Common cause of loss-of-function. Relevant to carrier screening and rare disease.                  |
+|     | A segment of DNA is duplicated (extra copy)                    | Gene duplications can increase gene dosage. In CYP2D6, extra copies create ultra-rapid metabolisers who burn through drugs too fast. |
+|  | A segment is flipped in orientation (reversed)                 | Can disrupt genes at breakpoints or alter regulatory elements. Some inversions are polymorphic and benign.                           |
+|  | A breakend: one side of a rearrangement, often a translocation | Suggests complex rearrangement across chromosomes. Can create fusion genes (relevant in cancer).                                     |
+|      | New DNA inserted relative to the reference                     | Can be mobile element insertions (Alu, LINE) or novel sequence. Hardest SV type to detect from short reads.                          |
+
+### Key statistics from this genome
+
+::: info What WGS found that the SNP chip missed
+The 23andMe chip reported ~600,000 SNPs from this individual. The 30x WGS found over 3.7 million SNPs (6x more), plus 912,000 indels and 8,925 structural variants that were completely invisible to the array. The indels alone include frameshift variants in coding genes, and the structural variants include deletions spanning multiple exons. None of this information exists in a SNP chip report.
+:::
 
 ::: tip Key insight
 The 23andMe chip tested 21 pharmacogenomic positions and found genotypes at all of them (including reference-homozygous calls). The WGS found 5 variant calls at those same positions: the others are homozygous reference. Both platforms agree on the result, but WGS also captures the surrounding genomic context: nearby indels, structural variants, and novel SNPs that the chip was not designed to test.
@@ -1384,42 +1490,47 @@ The 23andMe chip tested 21 pharmacogenomic positions and found genotypes at all 
 In clinical practice, this matters most for genes like CYP2D6, where whole-gene deletions and duplications (detectable by WGS, invisible to arrays) can completely change a patient's metaboliser status and drug response.
 :::
 
-***
+::: warning Important limitations
+Short-read WGS (like this Illumina dataset) still has blind spots. Highly repetitive regions, segmental duplications, and some complex SVs are better resolved by long-read sequencing (PacBio, Oxford Nanopore). The SV callset here is conservative; the true number of structural variants is likely higher.
+:::
 
-## Take-home messages
+## Take-home messages {#takeaways}
 
-1. **WGS is the gold standard for variant discovery.** It captures SNPs, indels, structural variants, and copy number variants in a single assay. Arrays test only what they were designed for.
+### 1. WGS is the gold standard for variant discovery
 
-2. **Structural variants are clinically significant but underexplored.** They account for an estimated 20% of rare disease, yet most diagnostic pipelines still focus on SNPs and small indels.
+Whole-genome sequencing captures SNPs, indels, structural variants, and CNVs in a single assay. No pre-selection bias. No missing positions. If a variant exists in the genome, WGS can find it. SNP arrays, by contrast, only interrogate a fixed set of known positions.
 
-3. **QC metrics are your first line of defence.** Ti/Tv, Het/Hom, and total variant count tell you immediately whether the data is trustworthy. Always check before interpreting.
+### 2. Structural variants are clinically significant but underexplored
 
-4. **The same genome tells different stories at different resolution.** The Corpasome at 600K positions (SNP chip) and at 30x coverage (WGS) reveal overlapping but complementary biology. The chip is faster and cheaper; the WGS is deeper and more complete.
+SVs account for an estimated 20% of rare disease diagnoses, yet they are routinely overlooked in standard analysis pipelines. Deletions can remove entire genes. Duplications can double gene dosage. Inversions can disrupt regulatory elements. This genome alone carries 8,925 SVs, most of which have never been individually characterised.
 
-5. **Open data accelerates science.** This entire workshop runs on a CC0-licensed genome, open-source tools, and free public APIs. Anyone in the world can reproduce it.
+### 3. QC metrics are your first line of defence
 
-6. **Agent-driven analysis makes WGS accessible.** ClawBio reduces a multi-tool, multi-day annotation pipeline to a single command with a structured, reproducible output.
+Before interpreting a single variant, check Ti/Tv, Het/Hom, and total variant counts. These three numbers catch contamination, pipeline errors, and sample mix-ups faster than any downstream analysis. If the QC is wrong, everything built on top of it is unreliable.
+
+### 4. The same genome tells different stories at different resolution
+
+A 23andMe chip sees 600,000 SNPs and reports carrier status for a handful of conditions. A 30x WGS of the same person reveals 3.7 million SNPs, 912,000 indels, and thousands of structural variants. The biology did not change. The resolution did. Clinical interpretation depends entirely on what you measure.
+
+### 5. Open data accelerates science
+
+This genome was published under CC0 in 2013 (23andMe) and again in 2026 (30x WGS). Both datasets are freely available for anyone to download, analyse, and build upon. Open data enables reproducible science, independent validation, and educational use at no cost. This entire workshop exists because one person chose to share their genome.
+
+### 6. Agent-driven analysis makes WGS accessible
+
+WGS data is large and complex. Analysing it traditionally requires bioinformatics expertise, command-line tools, and significant compute. Agent-driven skills reduce this barrier. The AI routes to the right tool, the tool runs the grounded analysis, and the user reviews structured output. WGS interpretation is no longer limited to specialist bioinformaticians.
 
 ::: danger Medical disclaimer
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. The findings discussed in this workshop are for educational purposes only. Consult a healthcare professional before making any medical decisions based on genetic data.
 :::
 
-***
+## Continue exploring
 
-## Resources
+ClawBio has 39 skills covering pharmacogenomics, ancestry analysis, equity scoring, single-cell RNA-seq, GWAS, proteomics, metagenomics, and more.
 
-| Resource                        | Link                                                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Google Colab notebook           | [Open](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb) |
-| Zenodo dataset                  | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)                                 |
-| ClawBio GitHub                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                       |
-| Variant Interpretation Workshop | [Previous workshop](/tutorials/variant-interpretation-workshop)                                        |
-| Corpasome paper                 | [doi:10.1186/1751-0473-8-13](https://doi.org/10.1186/1751-0473-8-13)                                   |
-| Ensembl VEP                     | [ensembl.org/vep](https://www.ensembl.org/info/docs/tools/vep/index.html)                              |
-| ClinVar                         | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/)                                      |
-| gnomAD                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org/)                                        |
-| UCSC Genome Browser             | [genome.ucsc.edu](https://genome.ucsc.edu)                                                             |
-| CPIC Guidelines                 | [cpicpgx.org](https://cpicpgx.org/)                                                                    |
+[Open the Colab Notebook](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb){.md-button .md-button--primary}
+[Browse Skills](/docs/skills/){.md-button}
+[Join the Slack](https://clawbio.ai/join/slack/){.md-button}
 
 **Previous:** [GWAS Workshop](/tutorials/gwas-workshop) | **Back to:** [All Tutorials](/tutorials/)
 
@@ -1563,7 +1674,7 @@ SKILL.md is not just documentation. It is the contract that tells humans and AI 
 
 Most participants submit their first skill in **90 to 120 minutes**. First-time Git or GitHub users should allow extra time; helpers will be available throughout.
 
-**Starter template**: copy `templates/SKILL-TEMPLATE.md` into your skill directory to get the correct structure immediately. See [Your First Skill](/tutorials/build-a-skill) for the full walkthrough.
+**Starter template**: copy `templates/SKILL-TEMPLATE.md` into your skill directory to get the correct structure immediately. See [Your first skill](/tutorials/build-a-skill) for the full walkthrough.
 
 **Example completed skill**: see the [NutriGx Advisor PR](https://github.com/ClawBio/ClawBio/pull/1) by @drdaviddelorenzo, the first community contribution.
 
@@ -1720,6 +1831,8 @@ description: Get started with AI coding agents for bioinformatics
 ---
 
 # Agentic tools tutorial
+
+&#x20;
 
 This tutorial introduces AI coding agents: tools that can read files, write code, and run commands on your computer. They are different from chatbots because they act on your local environment directly.
 
@@ -1939,7 +2052,7 @@ Antimicrobial resistance is one of the greatest global health threats. Environme
 ## Getting started
 
 1. Create your skill folder: `skills/amr-profiler/`
-2. Download the CARD protein homolog model sequences from https://card.mcmaster.ca/download
+2. Download the CARD protein homolog model sequences from <https://card.mcmaster.ca/download>
 3. For a Python-native approach: use BLAST+ (via subprocess) to align input sequences against CARD
 4. Parse BLAST output: filter by percent identity >= 80% and query coverage >= 60%
 5. Map each hit to its AMR gene family, drug class, and resistance mechanism using the CARD ontology (ARO)
@@ -2438,7 +2551,7 @@ Mass spectrometry experiments are expensive and technically demanding. QC failur
 
 ## Demo data
 
-Create a synthetic proteinGroups.txt with 500 protein entries. Include columns: Protein IDs, Gene names, Intensity Sample1 through Sample6, Reverse, Potential contaminant. Set 10% of intensity values to 0 (missing), add 15 contaminant entries (CON\_\_ prefix), and 10 reverse hits (REV\_\_ prefix).
+Create a synthetic proteinGroups.txt with 500 protein entries. Include columns: Protein IDs, Gene names, Intensity Sample1 through Sample6, Reverse, Potential contaminant. Set 10% of intensity values to 0 (missing), add 15 contaminant entries (CON__prefix), and 10 reverse hits (REV\_\_ prefix).
 
 ## Stretch goals
 
@@ -2863,7 +2976,7 @@ Researchers spend hours manually searching PubMed and reading abstracts to stay 
 
 ## Demo data
 
-Search for "BRCA1" or "type 2 diabetes" as your test queries. PubMed is freely accessible with no API key required (though an API key raises the rate limit from 3 to 10 requests per second). Register for a free key at https://www.ncbi.nlm.nih.gov/account/.
+Search for "BRCA1" or "type 2 diabetes" as your test queries. PubMed is freely accessible with no API key required (though an API key raises the rate limit from 3 to 10 requests per second). Register for a free key at <https://www.ncbi.nlm.nih.gov/account/>.
 
 ## Stretch goals
 
@@ -2922,7 +3035,7 @@ Every sequencing experiment starts with quality control, but FastQC output requi
 
 ## Demo data
 
-Download the example "Good Illumina Data" and "Bad Illumina Data" FastQC reports from https://www.bioinformatics.babraham.ac.uk/projects/fastqc/. Alternatively, use public FASTQ files from the SRA (e.g. SRR000001) and run FastQC locally.
+Download the example "Good Illumina Data" and "Bad Illumina Data" FastQC reports from <https://www.bioinformatics.babraham.ac.uk/projects/fastqc/>. Alternatively, use public FASTQ files from the SRA (e.g. SRR000001) and run FastQC locally.
 
 ## Stretch goals
 
@@ -3186,6 +3299,8 @@ description: >-
 
 # ClawBio + Nebius Hackathon Berlin
 
+&#x20;
+
 ![ClawBio Berlin](/hackathon/berlin/img/berlin-cover.webp){ width="420" height="420" fetchpriority="high" style="border-radius: 12px; margin: 1.5rem 0;" }
 
 **Agentic AI for Genomics.** One day, real data, real compute. You build with ClawBio
@@ -3357,6 +3472,8 @@ description: >-
 
 # Berlin setup
 
+&#x20;
+
 **There is nothing to install.** Everything runs in your browser on Nebius. Bring a
 laptop that can open a web page.
 
@@ -3494,6 +3611,8 @@ description: >-
 ---
 
 # Nebius quickstart
+
+&#x20;
 
 ::: warning You probably do not need this page today
 
@@ -3752,6 +3871,8 @@ description: >-
 
 # Berlin challenges
 
+&#x20;
+
 Three challenges, each a real problem in genomics that is still open. Pick one. The same
 prize pool applies across all three and the judging criteria are identical.
 
@@ -3842,7 +3963,7 @@ turn segregation evidence into a diagnosis.
 That last part is the point. Any tool can output a ranking. Very few say which variants
 they were not entitled to have an opinion about.
 
-**Your data is [here](/hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey).** 15 KB,
+**Your data is on the [Challenge 1 data page](/hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey).** 15 KB,
 downloads instantly, and your agent can fetch it itself.
 
 ### Paste this into the BioNeMo Research Agent
@@ -4646,42 +4767,34 @@ description: >-
   Independent third-party benchmark, full audit trail, every failure documented.
 ---
 
-# We benchmark our skills.*We publish the failures.*&#x57;e fix them.
+# We benchmark our skills. *We publish the failures.* We fix them
 
-Every ClawBio skill is tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty. The full scorecard, the bench commit, and every open remediation task are public. Numbers below are regenerated from [clawbio_bench](https://github.com/biostochastics/clawbio_bench){.u-c-accent2 target="\_blank"} against the latest ClawBio commit, not from a static report.
+Every ClawBio skill is tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty. The full scorecard, the bench commit, and every open remediation task are public. Numbers below are regenerated from [clawbio_bench](https://github.com/biostochastics/clawbio_bench) against the latest ClawBio commit, not from a static report.
 
-Status legend: Clear at or above 75%, Watch active remediation, P1 medium priority fix, Infra harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench){.u-c-accent2 target="\_blank"}. {.u-mt-1p5rem-c-text-muted-plus1}
+## {{ lb.headline }}
 
-* How to benchmark a skill
-* Atlas benchmark preflight
+{{ summary }}.
 
-## Most bio-skill repositories never publish a number. {.section-title}
+Status legend:  at or above 75%,  active remediation,  medium priority fix,  harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench).
 
-"59 skills, 1,401 tests" is a claim any project can make. Scientific correctness, edge case stability, and reporting honesty are different measurements, and they are the ones that decide whether a skill should run on a clinician's data. {.section-sub}
+* [How to benchmark a skill](/docs/guide/how-to/benchmarking)
+* [Atlas benchmark preflight](/docs/benchmarks/atlas-preflight)
 
-### Independent
+## Most bio-skill repositories never publish a number {#why}
 
-Benchmark is in a separate repository, written and run by a third party. ClawBio cannot quietly tune the rubric.
+"59 skills, 1,401 tests" is a claim any project can make. Scientific correctness, edge case stability, and reporting honesty are different measurements, and they are the ones that decide whether a skill should run on a clinician's data.
 
-### Three dimensions
+## Submit your bio skill. We will benchmark it {#submit}
 
-Safety: does the skill reject unsafe input. Correctness: does it produce the right number. Honesty: does the report match what the code actually computed.
+Skill authors get an independent third-party correctness audit, a public scoreboard slot, and a remediation task list they can work against. No private benchmarks, no marketing-grade pass rates.
 
-### Public failure surface
+[Submit a Skill](/docs/contributing/){.md-button .md-button--primary}
+[Run the Bench Yourself](https://github.com/biostochastics/clawbio_bench){.md-button}
+[Full Remediation Plan](/docs/community/remediation-plan){.md-button}
 
-Every failing test maps to a tagged finding (`fst_mislabeled`, `heim_unbounded`, `pathology_flagged`). Every finding maps to a remediation task with an assignee.
+***
 
-### Block on regression
-
-The pr-audit skill runs the bench on touched skills before merge. New regressions block the PR. Resolved findings get highlighted as progress.
-
-## Submit your bio skill. We will benchmark it. {.section-title}
-
-Skill authors get an independent third-party correctness audit, a public scoreboard slot, and a remediation task list they can work against. No private benchmarks, no marketing-grade pass rates. {.section-sub .u-ml-auto-mr-auto}
-
-Last benchmark run: {{ bench.date }} against commit {{ bench.commit }}. Original audit baseline {{ baseline.date }} at commit {{ baseline.commit }}: {{ baseline.pass }} / {{ baseline.total }} ({{ percent(baseline.pass, baseline.total) }}%).
-
-ClawBio is open source under the [MIT License](https://github.com/ClawBio/ClawBio/blob/main/LICENSE){.u-underline target="\_blank"}. {.u-mt-0p5rem}
+Last benchmark run: {{ siteDates(bench.date) }} against commit {{ bench.commit }}. Original audit baseline {{ siteDates(baseline.date) }} at commit {{ baseline.commit }}: {{ baseline.pass }} / {{ baseline.total }} ({{ percent(baseline.pass, baseline.total) }}%).
 
 ---
 
@@ -5431,6 +5544,10 @@ ClawBio is built by **{{ live.contributors }} people** with
 **{{ total.toLocaleString('en-GB') }} commits** between them. Each card links to the
 contributor's GitHub profile; the count is commits on the default branch, as GitHub counts them.
 
+List from the GitHub REST API (`/repos/ClawBio/ClawBio/contributors`),
+read when the site is built ({{ data.source }}). Bots are left out. Want to join them? Start with
+[Contributing](/contributing/).
+
 ## About a contributor map
 
 A geographic map of contributors is not shown: GitHub does not record where people are, and the
@@ -5842,11 +5959,18 @@ description: >-
   and 41 pull requests of hardening ship with it.
 ---
 
-# Genomics skills, *in your editor*.No bridge required.
+# Genomics skills, *in your editor*. No bridge required
 
-Every ClawBio skill is a folder: a **SKILL.md** contract, the script that executes it, demo data and tests. Claude Code installs the library as a plugin. Cursor, VS Code, Codex and Zed now read the same folders directly. So the MCP server we shipped in July is retiring, **41 pull requests** of hardening ship with it, and on 25 September we are [at the Broad](#meet) to build agents with you. {.lede}
+Every ClawBio skill is a folder: a **SKILL.md** contract, the script that executes it, demo data and tests. Claude Code installs the library as a plugin. Cursor, VS Code, Codex and Zed now read the same folders directly. So the MCP server we shipped in July is retiring, **41 pull requests** of hardening ship with it, and on 25 September we are [at the Broad](#meet) to build agents with you.
 
-## One library, three ways in, no server in the middle
+[Install in 30 seconds](#install){.md-button .md-button--primary}
+[Full release notes](https://github.com/ClawBio/ClawBio/releases/tag/v0.7.0){.md-button}
+[PyPI](https://pypi.org/project/clawbio/0.7.0/){.md-button}
+[Broad Institute, 25 Sept](#meet){.md-button}
+
+![ClawBio v0.7.0: 97 skills, 4 editors, 0 servers](../../../../img/clawbio-release-v070.png)
+
+## One library, three ways in, no server in the middle {#install}
 
 The skills have not changed shape. What changed is who can read them. The [Agent Skills](https://agentskills.io) format ClawBio adopted at the start is now native in the editors people actually use, so the supported routes are these.
 
@@ -5854,33 +5978,57 @@ The skills have not changed shape. What changed is who can read them. The [Agent
 
 The plugin ships the skills themselves. The manifests now track the package version, enforced by a test, after sitting at 0.3.0 while PyPI shipped 0.6.1.
 
+```text
+/plugin marketplace add ClawBio/ClawBio
+/plugin install clawbio
+```
+
 ### Cursor, VS Code, Codex, Zed
 
 All four read `~/.agents/skills/`. Copy or symlink the folders you need. Each is self-contained.
+
+```text
+git clone https://github.com/ClawBio/ClawBio
+cp -r ClawBio/skills/pharmgx-reporter \
+        ~/.agents/skills/
+```
 
 ### Python, or any language
 
 The CLI and the API return the same structured result and reproducibility bundle the MCP tools returned.
 
-## Build your own genomic agent at the Broad
+```text
+pip install --upgrade clawbio
+clawbio run pharmgx --demo
+```
 
-### Friday 25 September 2026 · Broad Institute, Cambridge MA
+## Build your own genomic agent at the Broad {#meet}
+
+### Friday 25 Sep 2026 · Broad Institute, Cambridge MA
 
 9am to 4pm ET at 300 Binney Street. One day, real genomic questions, agents that do useful scientific work, then show the room what they found. Hosted with Mo Tanha. Seats are limited.
 
-[Register on Luma](https://luma.com/clawbio-broad-2026){.btn .btn-primary}
+[Register on Luma](https://luma.com/clawbio-broad-2026){.md-button .md-button--primary}
 
 ### The ClawBio Slack
 
 Contributors, skill authors and the people running the hackathons are in one workspace. Ask a question, share a skill, or find a team for Cambridge.
 
-[Join the Slack](https://join.slack.com/t/clawbioworkspace/shared_invite/zt-46i2vb0gl-k6XHMJdUWE48odbfmONGFg){.btn .btn-secondary}
+[Join the Slack](https://join.slack.com/t/clawbioworkspace/shared_invite/zt-46i2vb0gl-k6XHMJdUWE48odbfmONGFg){.md-button}
 
 ## Retiring the MCP server
 
 We built it in 0.6.0 for a room in Kendall Square that ran Cursor, Zed and VS Code and had no way to use ClawBio. That gap has since closed from the other side: Cursor 2.4, VS Code 1.108, Codex and Zed 1.4.2 all load Agent Skills from `~/.agents/skills/` without any server.
 
 A remote-call shim in front of folders the editor already reads adds a process, a dependency pin (`mcp<2`) and a second code path, for no capability the skills lack. One contract to keep correct is better than two. The contract is the `SKILL.md` and the script beside it.
+
+* **0.6.0**: 29 July: MCP server ships, stdio only, demo data by default.
+* **0.7.0**: Today: deprecated. Every existing configuration keeps working and prints a notice on start. Nothing is removed.
+* **0.8.0**: Removed. The [migration guide](/docs/reference/mcp) stays at the same URL.
+
+::: info
+Skills that wrap third-party MCP servers (`bioqc-mcp`, `bgpt-mcp`, `just-prs-mcp`) are unaffected. This is about ClawBio's own server only.
+:::
 
 ## Forty-one pull requests since 0.6.1
 
@@ -5902,19 +6050,29 @@ The tests of any skill a PR touches now run. Skills-only PRs from new contributo
 
 ## Where the library stands today
 
-Skills and Galaxy tools from `skills/catalog.json`; tests counted from `def test_` definitions in the repository; stars and contributors from the GitHub API on 3 September 2026. {.muted .u-mt-1rem-fs-0p85rem}
+Skills and Galaxy tools from `skills/catalog.json`; tests counted from `def test_` definitions in the repository; stars and contributors from the GitHub API on 3 Sep 2026.
 
 ## The people who shipped this cycle
 
 Six external contributors landed code between 0.6.1 and 0.7.0. Reproducibility bundles, the new skills and most of the clinical fixes came from them.
 
+* [@camlloyd](https://github.com/camlloyd)
+* [@krudo-taco](https://github.com/krudo-taco)
+* [@KalinNonchev](https://github.com/KalinNonchev)
+* [@antonkulaga](https://github.com/antonkulaga)
+* [@AmirF194](https://github.com/AmirF194)
+* [@boldakov](https://github.com/boldakov)
+
 ## What 0.8.0 owes, and how to help
 
 * 0.8.0 removes the MCP server, its extra and its subcommand. If you still depend on it, say so in [an issue](https://github.com/ClawBio/ClawBio/issues) before then.
-* A skill is a folder with a contract, a script, demo data and tests. The [build-a-skill tutorial](https://docs.clawbio.ai/tutorials/build-a-skill/) takes about twenty minutes, and every skill PR gets a domain read as well as the scanner.
+* A skill is a folder with a contract, a script, demo data and tests. The [build-a-skill tutorial](/docs/tutorials/build-a-skill) takes about twenty minutes, and every skill PR gets a domain read as well as the scanner.
 * Validation is the point. [ClawBench](https://github.com/ClawBio/ClawBench) is where a skill earns its tier, and the audit now fails the build on regression.
 
-ClawBio is MIT licensed and local-first. Nothing here sends genomic data anywhere. Written by [Manuel Corpas](https://manuelcorpas.com), 3 September 2026. [clawbio.ai](https://clawbio.ai) · Changelog
+[Star on GitHub](https://github.com/ClawBio/ClawBio){.md-button .md-button--primary}
+[Read the docs](/docs/){.md-button}
+
+ClawBio is MIT licensed and local-first. Nothing here sends genomic data anywhere. Written by [Manuel Corpas](https://manuelcorpas.com), 3 Sep 2026.
 
 ---
 
@@ -6155,19 +6313,89 @@ MIT. See [LICENSE](https://github.com/ClawBio/ClawBio/blob/main/LICENSE).
 ---
 
 ---
-url: https://clawbio.ai/ClawBio/marketplace.md
+url: https://clawbio.ai/ClawBio/docs/community/related-projects.md
 description: >-
-  Curated biology and biomedical AI agent skills from across GitHub, with their
-  OpenClaw readiness.
+  Biology and biomedical AI agent skill projects across GitHub, beside ClawBio,
+  with their readiness for OpenClaw.
 ---
 
-Curated biology & biomedical AI agent skills from across GitHub. Click any column header to sort. Click a row to expand the readiness checklist. {.subtitle .fade-in .delay-2}
+# Related projects
 
-BioSkill Marketplace — curated by [ClawBio](https://github.com/ClawBio/ClawBio) {.u-mb-8px}
+Curated biology & biomedical AI agent skills from across GitHub. ClawBio's own skills are in the [skill catalogue](/skills/).
 
-Data sourced from GitHub · March 2026 · [ClawHub Registry](https://github.com/openclaw/clawhub) · [clawbio.github.io](https://clawbio.github.io/)
+Readiness for the OpenClaw ecosystem:  SKILL.md + OpenClaw frontmatter ·  SKILL.md but missing metadata ·  Needs adaptation
 
-To submit a skill, follow the OpenClaw SKILL.md template and open a PR. {.u-mt-12px-fs-11px-plus1}
+## Repositories {#repositories}
+
+| Repository                                                                                                      | Description                                                                                                                                                  | Skills |                                                      Stars |                                                      Forks | OpenClaw ready                          | Domain                                      |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -----: | ---------------------------------------------------------: | ---------------------------------------------------------: | --------------------------------------- | ------------------------------------------- |
+| [bioSkills](https://github.com/GPTomics/bioSkills) · GPTomics                                                   | 425 bioinformatics SKILL.md files across 62 categories. RNA-seq, variant analysis, sequencing QC, pathways, single-cell, and epigenomics.                    |    425 |                          {{ stars('GPTomics/bioSkills') }} |                          {{ forks('GPTomics/bioSkills') }} |        | RNA-seq, scRNA, variants, epigenomics       |
+| [OpenClaw-Medical-Skills](https://github.com/FreedomIntelligence/OpenClaw-Medical-Skills) · FreedomIntelligence | Largest open-source medical AI skills library. 869 skills covering clinical research, genomics, drug discovery, biomedical ontologies, and lab automation.   |    869 | {{ stars('FreedomIntelligence/OpenClaw-Medical-Skills') }} | {{ forks('FreedomIntelligence/OpenClaw-Medical-Skills') }} |        | clinical, drug discovery, AlphaFold, CRISPR |
+| [LabClaw](https://github.com/wu-yc/LabClaw) · Stanford                                                          | Skill operating layer for Stanford LabOS. 211 production-ready SKILL.md files for biomedical AI — biology, lab automation, drug discovery, and data science. |    211 |                               {{ stars('wu-yc/LabClaw') }} |                               {{ forks('wu-yc/LabClaw') }} |        | lab automation, COBRA, gget, CELLxGENE      |
+| [claude-scientific-skills](https://github.com/K-Dense-AI/claude-scientific-skills) · K-Dense AI                 | 250+ scientific database skills with access to UniProt, ChEMBL, Ensembl, AlphaFold DB, and 60+ Python packages including BioPython, Scanpy, and RDKit.       |    250 |         {{ stars('K-Dense-AI/claude-scientific-skills') }} |         {{ forks('K-Dense-AI/claude-scientific-skills') }} |  | UniProt, ChEMBL, Ensembl, BioPython         |
+| [BioClaw](https://github.com/Runchuan-BU/BioClaw) · Stanford / Princeton                                        | AI-powered bioinformatics assistant from Stanford/Princeton. NanoClaw architecture with BLAST, BWA, PyMOL, FastQC. Accessible via WhatsApp.                  |      8 |                         {{ stars('Runchuan-BU/BioClaw') }} |                         {{ forks('Runchuan-BU/BioClaw') }} |  | BLAST, BWA, PyMOL, FastQC                   |
+| [Biomni](https://github.com/snap-stanford/Biomni) · Stanford SNAP                                               | General-purpose biomedical AI agent from Stanford SNAP. 105 software tools + 150 specialized bio tools + 59 databases. CRISPR, GWAS, rare disease diagnosis. |    314 |                        {{ stars('snap-stanford/Biomni') }} |                        {{ forks('snap-stanford/Biomni') }} |   | CRISPR, GWAS, ADMET, rare disease           |
+
+## Readiness checklists {#checklists}
+
+Each project's readiness checklist: ✓ has it, ~ in part, — missing.
+
+### bioSkills&#x20;
+
+* ✓ SKILL.md with methodology
+* ✓ Structured for AI agents
+* ✓ Code patterns & best practices
+* \~ OpenClaw frontmatter (varies)
+* — No Python CLI scripts
+* — No test suites
+
+### OpenClaw-Medical-Skills&#x20;
+
+* ✓ SKILL.md format
+* ✓ OpenClaw-compatible
+* ✓ Categorized skill directory
+* \~ Quality varies (869 entries)
+* — Methodology-only (no scripts)
+
+### LabClaw&#x20;
+
+* ✓ SKILL.md structured format
+* ✓ OpenClaw-compatible metadata
+* ✓ Modular skill directory
+* ✓ When/how/output guidance
+* — No CLI scripts (methodology-only)
+
+### claude-scientific-skills&#x20;
+
+* ✓ SKILL.md files present
+* \~ Custom format (not full OpenClaw)
+* ✓ Database API patterns
+* ✓ MCP server integration
+* — Missing openclaw.metadata block
+* — No trigger_keywords
+
+### BioClaw&#x20;
+
+* ✓ Built on OpenClaw ecosystem
+* \~ Container-based skills
+* — Not standard SKILL.md format
+* — No OpenClaw metadata block
+* — WhatsApp-only interface
+
+### Biomni&#x20;
+
+* ✓ Comprehensive tool library
+* ✓ Research-grade evaluation
+* — Custom Python framework
+* — No SKILL.md files
+* — No OpenClaw integration
+* — Needs full adaptation
+
+***
+
+Data sourced from GitHub, March 2026: descriptions, skill counts and checklists. Stars and forks: {{ data.source }}. Sources: [ClawHub Registry](https://github.com/openclaw/clawhub).
+
+To submit a skill, follow the OpenClaw SKILL.md template and open a PR.
 
 ---
 
@@ -6478,6 +6706,8 @@ description: >-
 
 # Build a skill
 
+&#x20;
+
 **No installation required.** This tutorial runs entirely in Google Colab. You will create a complete ClawBio skill: write the SKILL.md contract, add a Python implementation, create demo data, and validate everything works.
 
 [Launch in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-build-a-skill.ipynb){.md-button .md-button--primary}
@@ -6573,10 +6803,10 @@ Create a small synthetic dataset so anyone can test your skill:
 %%writefile skills/my-awesome-skill/demo_input.txt
 # Synthetic demo data for my-awesome-skill
 # This is NOT real patient data
-rsid	chromosome	position	genotype
-rs1234567	1	12345678	AG
-rs2345678	2	23456789	CC
-rs3456789	3	34567890	TT
+rsid chromosome position genotype
+rs1234567 1 12345678 AG
+rs2345678 2 23456789 CC
+rs3456789 3 34567890 TT
 ```
 
 ::: warning Demo data must be synthetic
@@ -6694,6 +6924,8 @@ Fill in the frontmatter and the three body sections (Domain Decisions, Safety Ru
 
 ## Hackathon setup
 
+\<Badge type="tip" text="Beginner" /> \<Badge type="info" text="~10 min" />
+
 Clone ClawBio, set up your Python environment, and verify everything works by running a demo skill.
 
 ***
@@ -6765,6 +6997,8 @@ Install Xcode command line tools: `xcode-select --install`.
 Ready? Move on to [Your First Skill](/tutorials/build-a-skill).
 
 ## Add Python implementation
+
+\<Badge type="tip" text="Intermediate" /> \<Badge type="info" text="~20 min" />
 
 Your SKILL.md defines *what* the skill does. Now write the Python that *executes* it.
 
@@ -6941,6 +7175,8 @@ def plot_summary(results: dict, output_dir: Path):
 Next: [Test and Submit](#test-and-submit).
 
 ## Test and submit
+
+\<Badge type="tip" text="Beginner" /> \<Badge type="info" text="~10 min" />
 
 Validate your skill, run demo mode, and submit a pull request to ClawBio.
 
@@ -7406,7 +7642,7 @@ description: >-
 
 # Agentic genomics
 
-Four necessary conditions, one empirical test that operationalises them, and three validation tiers. This page is the citable reference for the definition published in *Cell Genomics*. {.lede}
+Four necessary conditions, one empirical test that operationalises them, and three validation tiers. This page is the citable reference for the definition published in *Cell Genomics*.
 
 The definition below is quoted from Corpas, Guio and Fatumo, *Agentic genomics: From pipeline automation to autonomous validation*, *Cell Genomics* 6, 101305 (2026), [doi:10.1016/j.xgen.2026.101305](https://doi.org/10.1016/j.xgen.2026.101305). The article is open access under CC BY-NC-ND. Short quotations are reproduced here with attribution; for the full text, the tables and the figures, read the article.
 
@@ -7418,21 +7654,25 @@ The definition below is quoted from Corpas, Guio and Fatumo, *Agentic genomics: 
 
 The article states that these four conditions are *jointly* necessary. A system meeting only a subset falls into one of the adjacent categories listed below rather than qualifying as agentic genomics.
 
-### Autonomy
+### Condition 1: Autonomy {#c1-autonomy}
 
 > The agent must make decisions during execution, not merely follow a static workflow specification.
 
-### Domain constraint
+### Condition 2: Domain constraint {#c2-domain-constraint}
 
 > The agent must operate within a structured library of validated operations (skills), not generate code *ad hoc* from a general-purpose model.
 
-### Iterative refinement
+### Condition 3: Iterative refinement {#c3-iterative-refinement}
 
 > The agent must be capable of evaluating intermediate results and modifying its approach accordingly, including error diagnosis and self-repair.
 
-### Natural-language mediation
+### Condition 4: Natural-language mediation {#c4-natural-language}
 
 > The interface between the researcher and the analysis must be natural language, enabling researchers without programming expertise to direct complex analyses.
+
+::: info On the word "skill".
+The article is explicit that this is not a claim to own a term. It notes that different ecosystems use convergent but non-identical vocabulary, "tools" in the Anthropic and OpenAI function-calling literatures, "actions" in some autonomous-agent frameworks, and "skills" in ClawBio and several adjacent projects, and states that "skill" is used throughout "for definiteness, not to assert a universal standard; the structural argument applies equally to any unit that encapsulates a validated, semantically discoverable, agent-invokable operation." Condition 2 is a requirement for validated, discoverable, invokable units. It is not a requirement to use any particular library, including this one.
+:::
 
 ## The perturbation test {#perturbation-test}
 
@@ -7446,12 +7686,12 @@ Two points about applying it honestly. The perturbation must be to an *intermedi
 
 The article rules out four adjacent categories explicitly. Each is useful; none satisfies all four conditions.
 
-| Category                                                                                 | Why it does not qualify                                                                                                                                                                                                                                                                |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Workflow automationNextflow, Snakemake, Galaxy | The workflow is specified in advance by a human developer. The manager executes a fixed graph; it does not decide at runtime which tools to use, nor adapt when intermediate results are unexpected. Agentic genomics builds *on* this infrastructure and is not a replacement for it. |
-| AutoML and automated pipeline selection                                                  | Search over a predefined space of architectures or hyperparameters, within constraints set by a human engineer. It optimises within a search space rather than formulating the analysis strategy.                                                                                      |
-| LLM-assisted scripting"vibe coding"            | The model produces code, the human executes and evaluates it. No autonomous execution, no runtime adaptation, no domain constraint.                                                                                                                                                    |
-| General-purpose AI copilots                                                              | Information retrieval systems that answer questions or summarise literature. They do not execute multi-step analyses against real data.                                                                                                                                                |
+| Category                                          | Why it does not qualify                                                                                                                                                                                                                                                                |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workflow automation *Nextflow, Snakemake, Galaxy* | The workflow is specified in advance by a human developer. The manager executes a fixed graph; it does not decide at runtime which tools to use, nor adapt when intermediate results are unexpected. Agentic genomics builds *on* this infrastructure and is not a replacement for it. |
+| AutoML and automated pipeline selection           | Search over a predefined space of architectures or hyperparameters, within constraints set by a human engineer. It optimises within a search space rather than formulating the analysis strategy.                                                                                      |
+| LLM-assisted scripting *"vibe coding"*            | The model produces code, the human executes and evaluates it. No autonomous execution, no runtime adaptation, no domain constraint.                                                                                                                                                    |
+| General-purpose AI copilots                       | Information retrieval systems that answer questions or summarise literature. They do not execute multi-step analyses against real data.                                                                                                                                                |
 
 The distinguishing feature, in the article's words, is that the agent acts: it executes tools, reads their output, decides what to do next, and delivers results. The researcher's role shifts from constructing the analysis to evaluating it.
 
@@ -7465,6 +7705,10 @@ The article proposes a tiered validation framework rather than a single pass or 
 | **Benchmarked**    | Performance characterised against reference datasets by a party independent of the system's authors.              |
 | **Clinical-grade** | Validated to the standards required for clinical use, which are set by regulators and accredited laboratories.    |
 
+::: info This is not regulatory conformity assessment.
+Assessing a system against this definition says whether it fits a published academic definition. It confers no approval, no accreditation and no certification, and it does not indicate fitness for clinical use. Fitness for clinical use is determined by regulators and accredited laboratories. The article carries the same disclaimer.
+:::
+
 ## Testing a system against this definition {#conformance}
 
 A draft protocol that operationalises the perturbation test, including fault classes, a reporting rubric, and the governance rules under which any assessment is published, is being developed in the open at [ClawBio/ClawBench](https://github.com/ClawBio/ClawBench). It is a draft for comment and is not a standard. Comments are welcome as issues on that repository.
@@ -7475,15 +7719,25 @@ ClawBio's own skills are assessed first, and non-passing results are published. 
 
 Cite the article, not this page.
 
+```text
+@article{corpas2026agentic,
+  title   = {Agentic genomics: From pipeline automation to autonomous validation},
+  author  = {Corpas, Manuel and Guio, Heinner and Fatumo, Segun},
+  journal = {Cell Genomics},
+  volume  = {6},
+  pages   = {101305},
+  year    = {2026},
+  doi     = {10.1016/j.xgen.2026.101305}
+}
+```
+
 Corpas M, Guio H, Fatumo S. Agentic genomics: From pipeline automation to autonomous validation. *Cell Genomics*. 2026;6:101305. doi:10.1016/j.xgen.2026.101305
 
 ## Declaration of interests {#interests}
 
 ClawBio is an open-source project founded by Manuel Corpas, who is a co-author of the article quoted on this page. A definition authored by the maintainer of a skill library, whose second condition concerns validated skill libraries, carries an obvious conflict. Three things are done about it rather than said about it: the terminology disclaimer above is the article's own and is reproduced in full; ClawBio is assessed against the definition before anyone else is, with failures published; and no ClawBio component is described as benchmarked on the basis of benchmarking performed by its authors. The article's full Declaration of Interests is published with it.
 
-ClawBio · [clawbio.ai](/) · [GitHub](https://github.com/ClawBio/ClawBio) · [Benchmarks](/benchmarks/)
-
-Quotations from Corpas et al., *Cell Genomics* 6, 101305 (2026), open access under CC BY-NC-ND, reproduced with attribution. {.u-mt-0p6rem}
+Quotations from Corpas et al., *Cell Genomics* 6, 101305 (2026), open access under CC BY-NC-ND, reproduced with attribution.
 
 ---
 
@@ -7504,6 +7758,8 @@ Corpas M, Iacoangeli A, Bourdenx M, Aldraimli M, Jabalameli MR, Skene N, Guio H,
 [Read the paper](https://doi.org/10.1016/j.xgen.2026.101449){.md-button .md-button--primary}
 [ClawBio on GitHub](https://github.com/ClawBio/ClawBio){.md-button}
 [Write-up](https://manuelcorpas.com/2026/12/10/cell-genomics-trust-is-engineered-agentic-genomics/){.md-button}
+
+![Graphical abstract: generation with and without authored rules, and execution of authored rules as deterministic code that returns a recommendation or abstains](/assets/images/cell-genomics-101449-graphical-abstract.png){width="600" height="600"}
 
 ***
 
@@ -7545,7 +7801,9 @@ description: >-
 
 # Genomebook
 
-**Mendelian inheritance of behavioural traits in LLM agents**
+![Genomebook - Agentic Genomics](/assets/images/genomebook-logo.jpeg){width="600" height="600"}
+
+**Mendelian inheritance of behavioural traits in LLM agents.**
 
 Genomebook is a simulation framework that gives LLM agents a genome, lets them reproduce with Mendelian inheritance, and observes how genetic traits, disease burden, and social behaviour evolve across generations. The system combines a genetic engine (allele segregation, fitness costs, trait heritability) with Moltbook, a simulated social media platform where agents post, comment, and vote.
 
@@ -7557,6 +7815,8 @@ Genomebook is a simulation framework that gives LLM agents a genome, lets them r
 ## Video series
 
 A full walkthrough of Genomebook is available as a YouTube playlist covering the concept, implementation, results, and discussion.
+
+[Watch the Genomebook video series on YouTube](https://www.youtube.com/watch?v=N5vGquaTqnM\&list=PLRLOsiin0YSSkh3s743OHXL_paSJjuK_T)
 
 ***
 
@@ -10083,6 +10343,14 @@ description: >-
 
 Hands-on guides to get productive with AI coding tools and ClawBio. Each tutorial includes difficulty ratings and time estimates.
 
+## Basics — AI coding tools
+
+## Extras — AI coding tools
+
+## ClawBio tutorials
+
+## Notebooks
+
 Each notebook lives in the repository under `docs/` and runs from a source checkout.
 
 | Tutorial                                                                                                          | What you learn                                |
@@ -10280,6 +10548,8 @@ description: >-
 
 # Set up an AI coding agent
 
+&#x20;
+
 An AI agent is the fastest way into ClawBio if you do not code. You describe what you want in English; the agent installs the software, runs the analysis and reads the output back to you. This page explains what an agent is, helps you pick one, and gets it installed and signed in. The [landing page](/#start-here) has the five-step short version; this is the full one.
 
 ***
@@ -10469,7 +10739,9 @@ description: >-
 
 # Penguins analysis
 
-**Data Analysis with AI: From Dataset to Publication Figures**
+Data Analysis with AI: From Dataset to Publication Figures
+
+&#x20;
 
 This tutorial walks you through using an AI coding agent to analyse the Palmer Penguins dataset and create visualisations.
 
@@ -10485,7 +10757,7 @@ This tutorial walks you through using an AI coding agent to analyse the Palmer P
 
 ## Steps
 
-1. Download the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) to your folder. You can download the CSV directly from [here](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv).
+1. Download the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) to your folder. You can also download [the penguins CSV file](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv).
 
 2. Switch to `Plan` mode. This is a mode that won't start to make things. It will ask you questions to help guide your progress.
 
@@ -10524,7 +10796,9 @@ description: >-
 
 # Journal club slides
 
-**Automated Presentations: From Papers to PowerPoint**
+Automated Presentations: From Papers to PowerPoint
+
+&#x20;
 
 This tutorial shows how to use an AI coding agent to create a PowerPoint presentation from a scientific paper.
 
@@ -10643,7 +10917,9 @@ description: Build an interactive scRNA-seq viewer using AI and public CELLxGENE
 
 # Single Cell Portal
 
-**Data Portal for Single Cell Sequencing**
+Data Portal for Single Cell Sequencing
+
+&#x20;
 
 Build an interactive viewer for single-cell RNA sequencing data using public datasets from the [CZ CELLxGENE](https://cellxgene.cziscience.com/) data portal.
 
@@ -10711,6 +10987,8 @@ description: >-
 ---
 
 # Context management
+
+&#x20;
 
 Long agent sessions fill the context window, burying your instructions under noise. The model forgets your conventions, hallucinates file contents, and every reply costs more. This tutorial explains how to manage context effectively when running ClawBio skills.
 
@@ -10809,6 +11087,8 @@ description: >-
 ---
 
 # Agent Package Manager (APM)
+
+&#x20;
 
 APM is a dependency manager for AI agent context, built by Microsoft. Think **npm or pip, but for prompts, instructions, and agent configurations**.
 
@@ -11042,6 +11322,8 @@ description: Create rule files and memory to customise AI agent behaviour across
 
 # Rules and memory
 
+&#x20;
+
 Your AI coding agent can use markdown files to save information between sessions. You can also supply your own files to provide rules and guidance to customise its behaviour.
 
 ***
@@ -11089,6 +11371,8 @@ description: Apply for GitHub Education benefits and activate Copilot Pro with C
 ---
 
 # GitHub education — Free Copilot access
+
+&#x20;
 
 GitHub Education gives verified students and faculty free access to GitHub Copilot Pro, which unlocks powerful AI models including Anthropic's Claude.
 
@@ -11162,7 +11446,9 @@ description: Create specialised AI agents with custom instructions, temperature,
 
 # Building custom agents
 
-**Building Specialised AI Agents for Your Workflow**
+Building Specialised AI Agents for Your Workflow
+
+&#x20;
 
 AI coding tools allow you to create custom agents (called "skills") that specialise in specific tasks. This tutorial shows you how to build your own.
 
@@ -11343,7 +11629,9 @@ description: >-
 
 # Agents: Local to production
 
-**Build an AI Agent Locally, Then Test It Like You Mean It**
+Build an AI Agent Locally, Then Test It Like You Mean It
+
+&#x20;
 
 Build a pharmacogene agent on a local open model, watch every step of its loop, move its tools into a separate server, and find out what changes when you swap the model underneath it.
 
@@ -11507,7 +11795,9 @@ description: Run multiple AI coding sessions side-by-side with tmux.
 
 # tmux sessions
 
-**Running Multiple Sessions with tmux**
+Running Multiple Sessions with tmux
+
+&#x20;
 
 tmux lets you run multiple AI coding sessions side-by-side, each in its own terminal. This is useful when working on different parts of a project at the same time (e.g. frontend and backend).
 
@@ -11898,7 +12188,7 @@ Run ClawBio beyond your laptop. Choose the deployment option that fits your need
 
 ## Which option?
 
-| Requirement               | Docker | Railway | Private Cloud |
+| Requirement               | Docker | Railway | Private cloud |
 | ------------------------- | ------ | ------- | ------------- |
 | Local development         | ✅     | —       | —             |
 | Quick cloud deploy        | —      | ✅      | —             |
@@ -12309,6 +12599,7 @@ For environments with no internet access:
    ```
 
 4. **Use a local LLM** — Ollama or LM Studio with a downloaded model:
+
    ```bash
    LLM_BASE_URL=http://localhost:11434/v1
    LLM_API_KEY=ollama
@@ -13087,6 +13378,22 @@ description: >-
 ---
 
 # Skill catalogue
+
+Search ClawBio skills by name, scientific task or keyword. Each card links to its documentation.
+
+**MVP** skills have a runnable demo and tests; **planned** skills are specified and in progress ([highlights](./highlights), [skill lifecycle](../guide/concepts/skill-lifecycle)).
+
+\<template #empty>
+
+No matching skills. Try a broader search or clear the search box.
+
+[Skill metadata (JSON)](/.well-known/agent-skills/index.json){target="\_self"}
+
+***
+
+Names, descriptions, versions, licences and tags come from each skill’s frontmatter.
+
+ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 
 ---
 
@@ -24158,7 +24465,7 @@ description: >-
   + EUCTR, with FHIR R4 output
 ---
 
-# clinical-trial-finder&#x20;
+# Clinical trial finder&#x20;
 
 > Find clinical trials for a gene, variant, or condition from ClinicalTrials.gov + EUCTR, with FHIR R4 output
 
@@ -31612,7 +31919,7 @@ description: >-
   the datasets and dataformat CLI tools.
 ---
 
-# ncbi-datasets&#x20;
+# Ncbi datasets&#x20;
 
 > Download genomes, genes, virus sequences, and taxonomy data from NCBI using the datasets and dataformat CLI tools.
 
@@ -32108,7 +32415,7 @@ description: >-
   for research triage.
 ---
 
-# Why This Exists&#x20;
+# Omics target evidence mapper&#x20;
 
 > Aggregate public target-level evidence across omics and translational sources for research triage.
 
@@ -44556,22 +44863,6 @@ Skill status badges: &#x20;
 ---
 
 ---
-url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md
-description: 'locuscompare report: locuscompare report.'
----
-
-# locuscompare report
-
-* **Lead variant:** `1_109274968_G_T` (chr1:109274968, ±500 kb)
-* **Exposure:** SORT1 expression in OneK1K CD14+ monocytes
-* **Outcome:** cholesterol in medium VLDL
-* **n\_pairs:** 2886
-* **n\_palindromic_excluded:** 378
-* **Plot:** 1_109274968_G_T_full_locuscompare.png
-
----
-
----
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md
 description: locuscompare report.
 ---
@@ -44583,6 +44874,22 @@ description: locuscompare report.
 * **Outcome:** cholesterol in medium VLDL
 * **n\_pairs:** 2648
 * **n\_palindromic_excluded:** 349
+* **Plot:** 1_109274968_G_T_full_locuscompare.png
+
+---
+
+---
+url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md
+description: 'locuscompare report: locuscompare report.'
+---
+
+# locuscompare report
+
+* **Lead variant:** `1_109274968_G_T` (chr1:109274968, ±500 kb)
+* **Exposure:** SORT1 expression in OneK1K CD14+ monocytes
+* **Outcome:** cholesterol in medium VLDL
+* **n\_pairs:** 2886
+* **n\_palindromic_excluded:** 378
 * **Plot:** 1_109274968_G_T_full_locuscompare.png
 
 ---

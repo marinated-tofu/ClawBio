@@ -5,6 +5,8 @@ description: Create rule files and memory to customise AI agent behaviour across
 
 # Rules and memory
 
+&#x20;
+
 Your AI coding agent can use markdown files to save information between sessions. You can also supply your own files to provide rules and guidance to customise its behaviour.
 
 ***

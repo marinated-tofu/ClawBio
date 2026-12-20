@@ -8,7 +8,9 @@ description: >-
 
 # Agents: Local to production
 
-**Build an AI Agent Locally, Then Test It Like You Mean It**
+Build an AI Agent Locally, Then Test It Like You Mean It
+
+&#x20;
 
 Build a pharmacogene agent on a local open model, watch every step of its loop, move its tools into a separate server, and find out what changes when you swap the model underneath it.
 

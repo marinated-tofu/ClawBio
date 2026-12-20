@@ -7,6 +7,8 @@ description: >-
 
 # ClawBio + Nebius Hackathon Berlin
 
+&#x20;
+
 ![ClawBio Berlin](/hackathon/berlin/img/berlin-cover.webp){ width="420" height="420" fetchpriority="high" style="border-radius: 12px; margin: 1.5rem 0;" }
 
 **Agentic AI for Genomics.** One day, real data, real compute. You build with ClawBio

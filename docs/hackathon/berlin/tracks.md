@@ -7,6 +7,8 @@ description: >-
 
 # Berlin challenges
 
+&#x20;
+
 Three challenges, each a real problem in genomics that is still open. Pick one. The same
 prize pool applies across all three and the judging criteria are identical.
 
@@ -97,7 +99,7 @@ turn segregation evidence into a diagnosis.
 That last part is the point. Any tool can output a ranking. Very few say which variants
 they were not entitled to have an opinion about.
 
-**Your data is [here](/hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey).** 15 KB,
+**Your data is on the [Challenge 1 data page](/hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey).** 15 KB,
 downloads instantly, and your agent can fetch it itself.
 
 ### Paste this into the BioNeMo Research Agent

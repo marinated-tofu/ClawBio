@@ -11,10 +11,10 @@
 #### Workshops
 
 - [RNA-seq skill workshop](https://clawbio.ai/docs/tutorials/rnaseq-de-workshop.md): A hands-on hackathon opening using rnaseq-de. Inspect a real skill folder, run its bundled toy example, check the evidence and scope your own contribution.
-- [Variant interpretation workshop](https://clawbio.ai/docs/tutorials/variant-interpretation-workshop.md): Annotate a real human genome with ClawBio in Google Colab. No installation, no terminal, no prior experience required.
+- [Agentic variant interpretation](https://clawbio.ai/docs/tutorials/variant-interpretation-workshop.md): Annotate a real human genome with ClawBio in Google Colab. No installation, no terminal, no prior experience required.
 - [Taller de interpretación de variantes](https://clawbio.ai/docs/tutorials/variant-interpretation-workshop-es.md): Anota un genoma humano real con ClawBio en Google Colab. Sin instalación, sin terminal, sin experiencia previa.
 - [GWAS workshop](https://clawbio.ai/docs/tutorials/gwas-workshop.md): Run a complete GWAS analysis with ClawBio in Google Colab. Variant lookup across 9 databases, polygenic risk scores, and SuSiE fine-mapping. No installation required.
-- [30x whole-genome sequencing workshop](https://clawbio.ai/docs/tutorials/30x-wgs-workshop.md): Explore a real 30x whole-genome sequence with ClawBio in Google Colab. Structural variants, QC metrics, pharmacogenomics. No installation required.
+- [Exploring a personal genome at 30x depth](https://clawbio.ai/docs/tutorials/30x-wgs-workshop.md): Explore a real 30x whole-genome sequence with ClawBio in Google Colab. Structural variants, QC metrics, pharmacogenomics. No installation required.
 
 #### Hackathon guide
 
@@ -58,7 +58,7 @@
 
 #### Benchmarks
 
-- [Benchmark Leaderboard · ClawBio](https://clawbio.ai/benchmarks.md): Public scientific-correctness leaderboard for ClawBio bioinformatics skills. Independent third-party benchmark, full audit trail, every failure documented.
+- [We benchmark our skills. We publish the failures. We fix them | ClawBio](https://clawbio.ai/benchmarks.md): Public scientific-correctness leaderboard for ClawBio bioinformatics skills. Independent third-party benchmark, full audit trail, every failure documented.
 - [Atlas benchmark preflight](https://clawbio.ai/docs/benchmarks/atlas-preflight.md): Offline check of whether two declared observation metadata exports support a donor-disjoint, cell-disjoint benchmark split.
 - [Validation and benchmarking](https://clawbio.ai/docs/guide/how-to/benchmarking.md): ClawBio v0.5.0 introduced the platform's first systematic validation infrastructure. Skills are scored against curated ground truth with objective metrics.
 - [ClawBio remediation plan](https://clawbio.ai/docs/benchmarks/remediation-plan.md): Response to the clawbiobench external audit by Sergey Kornilov (Biostochastics, LLC).
@@ -72,10 +72,10 @@
 - [Maintainers](https://clawbio.ai/docs/community/maintainers.md): Who holds which right on ClawBio, as of 11 Sep 2026.
 - [Contributors](https://clawbio.ai/docs/community/contributors.md): Everyone who has committed to ClawBio on GitHub, with their contribution counts.
 - [Changelog](https://clawbio.ai/docs/community/changelog.md): All notable changes to ClawBio are documented in this file.
-- [ClawBio v0.7.0: Genomics skills, in your editor](https://clawbio.ai/releases/v0.7.0.md): ClawBio 0.7.0: every skill is a plain Agent Skills folder that Claude Code, Cursor, VS Code, Codex and Zed read directly. The MCP server is deprecated, and 41 pull requests of hardening ship with it.
+- [Genomics skills, in your editor. No bridge required | ClawBio](https://clawbio.ai/releases/v0.7.0.md): ClawBio 0.7.0: every skill is a plain Agent Skills folder that Claude Code, Cursor, VS Code, Codex and Zed read directly. The MCP server is deprecated, and 41 pull requests of hardening ship with it.
 - [License](https://clawbio.ai/docs/community/license.md): ClawBio is released under the MIT License.
 - [ClawBio brief](https://clawbio.ai/docs/community/brief.md): import { data as live } from '../.vitepress/data/site-facts.data.ts' const liveDate = (iso) => { const d = new Date(iso); return [d.getUTCDate(), 'Jan Feb Mar…
-- [BioSkill Marketplace — OpenClaw Biology Skills](https://clawbio.ai/marketplace.md): Curated biology and biomedical AI agent skills from across GitHub, with their OpenClaw readiness.
+- [Related projects](https://clawbio.ai/docs/community/related-projects.md): Biology and biomedical AI agent skill projects across GitHub, beside ClawBio, with their readiness for OpenClaw.
 
 #### Contributing
 
@@ -88,7 +88,7 @@
 #### Research
 
 - [Research projects](https://clawbio.ai/docs/research.md): Active research projects built on ClawBio infrastructure and skills.
-- [Agentic genomics: the definition — ClawBio](https://clawbio.ai/definitions.md): The four necessary conditions for agentic genomics, the perturbation test that operationalises them, and the three validation tiers, as published in Cell Genomics.
+- [Agentic genomics | ClawBio](https://clawbio.ai/definitions.md): The four necessary conditions for agentic genomics, the perturbation test that operationalises them, and the three validation tiers, as published in Cell Genomics.
 - [Authored skills in agentic pharmacogenomics](https://clawbio.ai/docs/research/agentic-pgx-benchmark.md): Trust is engineered, and then checked. Eight AI models, 110 pharmacogenomic cases, 13,200 evaluations of authored skills against retrieval and model memory.
 - [Genomebook](https://clawbio.ai/docs/research/genomebook.md): Simulating Mendelian inheritance of behavioural traits in large language model agents across 100 generations.
 - [Genomebook v0.2: Mendelian skill inheritance for LLM agent populations](https://clawbio.ai/docs/research/genomebook-report-v0.2.md): 2 introduces heritable executable skills to agent evolution.
@@ -199,7 +199,7 @@
 - [claw-methylation-cycle](https://clawbio.ai/docs/skills/claw-methylation-cycle.md): Methylation cycle analysis — enzymatic activity profiles, Net Methylation Capacity, BH4 axis estimates, compound heterozygosity detection from SNP genotype data.
 - [Semantic Similarity Index](https://clawbio.ai/docs/skills/claw-semantic-sim.md): Semantic Similarity Index for disease research literature using PubMedBERT embeddings
 - [clawpathy-autoresearch](https://clawbio.ai/docs/skills/clawpathy-autoresearch.md): Eval-driven skill tuning. Given a task and an LLM-judge rubric, iteratively rewrites a SKILL.md until a downstream executor agent performs well against the judge. Low-code: all evaluation is LLM-as-judge, not deterministic Python.
-- [clinical-trial-finder](https://clawbio.ai/docs/skills/clinical-trial-finder.md): Find clinical trials for a gene, variant, or condition from ClinicalTrials.gov + EUCTR, with FHIR R4 output
+- [Clinical trial finder](https://clawbio.ai/docs/skills/clinical-trial-finder.md): Find clinical trials for a gene, variant, or condition from ClinicalTrials.gov + EUCTR, with FHIR R4 output
 - [clinical-variant-prioritizer](https://clawbio.ai/docs/skills/clinical-variant-prioritizer.md): Screen a genotype set (array or WGS-derived) against OMIM-morbid, ACMG-SF and Hereditary-Cancer gene panels and prioritise carried variants by ClinVar significance, gnomAD frequency, inheritance model and zygosity, following the pathogenicity-screening method of Corpas et al. 2021 (Whole Genome Interpretation for a Family of Five).
 - [Clinical Variant Reporter](https://clawbio.ai/docs/skills/clinical-variant-reporter.md): Classify germline variants from VCF/BCF files according to the ACMG/AMP 2015 28-criteria evidence framework and generate clinical-grade interpretation reports with per-variant evidence audit trails and ACMG SF v3.2 secondary findings screening.
 - [CNV ACMG Classifier](https://clawbio.ai/docs/skills/cnv-acmg-classifier.md): Classify structural variants / copy-number variants (deletions and duplications) using the ClinGen / ACMG 2019 (Riggs et al. 2020) point framework and return a five-tier classification with a per-section evidence trail. Germline CNV interpretation, not SNV/indel.
@@ -252,9 +252,9 @@ identifiers for bundled fetch). Output: PNG + JSON manifest.
 - [Mendelian Randomisation](https://clawbio.ai/docs/skills/mendelian-randomisation.md): Two-sample Mendelian Randomisation from GWAS summary statistics with IVW, MR-Egger, weighted median/mode, and full sensitivity analysis (Cochran Q, Egger intercept, Steiger, F-statistic, leave-one-out).
 - [Methylation Clock](https://clawbio.ai/docs/skills/methylation-clock.md): Compute epigenetic age from DNA methylation arrays using PyAging clocks from GEO accessions or local files.
 - [MultiQC](https://clawbio.ai/docs/skills/multiqc-reporter.md): Aggregates QC reports from any bioinformatics tool outputs (FastQC, fastp, STAR, Picard, samtools, etc.) into a single MultiQC HTML report plus a ClawBio markdown summary with per-sample QC metrics.
-- [ncbi-datasets](https://clawbio.ai/docs/skills/ncbi-datasets.md): Download genomes, genes, virus sequences, and taxonomy data from NCBI using the datasets and dataformat CLI tools.
+- [Ncbi datasets](https://clawbio.ai/docs/skills/ncbi-datasets.md): Download genomes, genes, virus sequences, and taxonomy data from NCBI using the datasets and dataformat CLI tools.
 - [nfcore-rnastructurome-wrapper](https://clawbio.ai/docs/skills/nfcore-rnastructurome-wrapper.md): Wrapper skill for running nf-core/rnastructurome — chemical-probing RNA structure analysis (SHAPE/DMS, RT-stop/MaP readout) from FASTQ to per-base reactivity, secondary-structure predictions, and 2D diagrams.
-- [Why This Exists](https://clawbio.ai/docs/skills/omics-target-evidence-mapper.md): Aggregate public target-level evidence across omics and translational sources for research triage.
+- [Omics target evidence mapper](https://clawbio.ai/docs/skills/omics-target-evidence-mapper.md): Aggregate public target-level evidence across omics and translational sources for research triage.
 - [Organ Aging Studio](https://clawbio.ai/docs/skills/organ-aging-studio.md): Interactive Goeminne proteomic aging clock with organ filters and per-protein contribution breakdown (protein NPX × coefficient). Agent- and demo-friendly.
 - [Pathway Enricher](https://clawbio.ai/docs/skills/pathway-enricher.md): Gene-set pathway enrichment analysis using Enrichr — queries KEGG, GO (BP/MF/CC), Reactome and WikiPathways. Produces ranked pathway tables, bubble charts, and a reproducible Markdown report.
 - [polars-bio](https://clawbio.ai/docs/skills/polars-bio.md): Fast genomic interval operations (overlap, nearest, merge, coverage, cluster, complement, subtract, count-overlaps), multi-format bioinformatics I/O, DataFusion SQL, and pileup on Polars DataFrames via polars-bio. A scalable bioframe/bedtools alternative.
@@ -303,7 +303,7 @@ TSV slice + manifest + human-readable report.
 - [08: pQTL × GWAS: SORT1 plasma sortilin in UKB-PPP EUR × cholesterol-VLDL](https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/readme.md): 3 work was built around. 3), everything else stays on eQTL Catalogue.
 - [1. Python version — must show 2.7.x](https://clawbio.ai/ClawBio/docs/skills/clawpathy-autoresearch/examples/champions/yengo_height_ldsc_h2.md): Fire when: user asks to reproduce the LDSC SNP-heritability from Yengo et al. 2022 height GWAS.
 - [Agentic genomics: Your science, made executable](https://clawbio.ai/ClawBio/docs/presentations/salerno-agentic-genomics-2026.md): Manuel Corpas, INFLAMomx Training School, University of Salerno, 7 Sep 2026.
-- [Agentic GWAS | ClawBio Workshop Slides](https://clawbio.ai/ClawBio/workshop-gwas-slides.md): Slides for the ClawBio agentic GWAS workshop.
+- [Agentic GWAS | ClawBio](https://clawbio.ai/ClawBio/workshop-gwas-slides.md): Slides for the ClawBio agentic GWAS workshop.
 - [API Reference](https://clawbio.ai/ClawBio/docs/skills/xena-tcga-gene-query/references/api.md): Base URL defaults to http://biotree.top:38123/ucscxena/ (primary, fast). Fallback: https://ucscxenatoolspy.onrender.com.
 - [article-data-fetcher — Workflow Diagram](https://clawbio.ai/ClawBio/docs/skills/article-data-fetcher/workflow.md): article-data-fetcher — Workflow Diagram.
 - [Bundled UKB-PPP regional slices](https://clawbio.ai/ClawBio/docs/skills/ukb-ppp-region-fetch/bundled_slices/readme.md): Pre-computed, harmonised regional pQTL summary statistics for the canonical demo cohort.
@@ -351,8 +351,8 @@ TSV slice + manifest + human-readable report.
 - [igv-validator methodology](https://clawbio.ai/ClawBio/docs/skills/igv-validator/references/methodology.md): How each call type is counted, flagged and given a status. Thresholds and their sources are in the skill's SKILL.md ## Algorithm / Methodology.
 - [Interval operations](https://clawbio.ai/ClawBio/docs/skills/polars-bio/references/interval_operations.md): polars-bio interval ops accept Polars DataFrames/LazyFrames (or file paths) with chrom, start, end columns by default (configurable via cols1/cols2). collect().
 - [Kitchen sink](https://clawbio.ai/ClawBio/docs/reference/kitchen-sink.md): A test page that uses every Markdown feature and docs component once, for the accessibility, overflow and component tests.
-- [locuscompare report](https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md): locuscompare report: locuscompare report.
 - [locuscompare report](https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md): locuscompare report.
+- [locuscompare report](https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md): locuscompare report: locuscompare report.
 - [locuscompare report](https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md): locuscompare report: locuscompare report. (expected_output)
 - [Maintenance and scaling up](https://clawbio.ai/ClawBio/docs/skills/snp-phewas/references/maintenance.md): When the skill goes stale, what to rebuild on a release, and how to serve many variants.
 - [NCBI Datasets CLI Skill](https://clawbio.ai/ClawBio/docs/skills/ncbi-datasets/references/ncbi-datasets.md): Use the following knowledge to help users work with the NCBI Datasets CLI tools (datasets and dataformat).
@@ -390,7 +390,7 @@ TSV slice + manifest + human-readable report.
 - [TuringDB: Startup & Connection](https://clawbio.ai/ClawBio/docs/skills/turingdb-graph/reference/startup.md): Check whether the package is available, and install it if not:
 - [TuringDB: Writing Data](https://clawbio.ai/ClawBio/docs/skills/turingdb-graph/reference/writing.md): All writes (CREATE, SET) require the change workflow. TuringDB uses git-like branching — writes happen inside an isolated change that is then submitted to main.
 - [Validated skills are necessary but not sufficient for trustworthy agentic genomics](https://clawbio.ai/ClawBio/docs/presentations/crick-science-after-pipelines-2026.md): Science after pipelines: Manuel Corpas's Crick AI Club talk, recorded 14 Sep 2026, with slides, video and podcast audio.
-- [Variant Interpretation | ClawBio Workshop Slides](https://clawbio.ai/ClawBio/workshop-slides.md): Slides for the ClawBio agentic variant interpretation workshop.
+- [Variant Interpretation | ClawBio](https://clawbio.ai/ClawBio/workshop-slides.md): Slides for the ClawBio agentic variant interpretation workshop.
 - [Variant PheWAS across biobanks: rs12740374](https://clawbio.ai/ClawBio/docs/skills/snp-phewas/examples/expected_output.md): Date: 2026-10-30 17:37 UTC Skill: snp-phewas Version: 0.3.0 Variant (GRCh38): 1109274968GT Effect allele: T (other allele G) Datasets: Pan-UK Biobank…
 - [Where a locuscompare run starts](https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/references/entry_points.md): locuscompare renders one pair: one molecular QTL (the exposure) and one GWAS (the outcome) around one lead variant.
 - [Whole Exome Sequencing Report: Sample1](https://clawbio.ai/ClawBio/docs/skills/wes-clinical-report-en/examples/demo_wes_report.md): The homozygosity to heterozygosity ratio is 2.35, which is above the expected ~1.5 for outbred populations.

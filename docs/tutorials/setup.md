@@ -7,6 +7,8 @@ description: >-
 
 # Set up an AI coding agent
 
+&#x20;
+
 An AI agent is the fastest way into ClawBio if you do not code. You describe what you want in English; the agent installs the software, runs the analysis and reads the output back to you. This page explains what an agent is, helps you pick one, and gets it installed and signed in. The [landing page](/#start-here) has the five-step short version; this is the full one.
 
 ***

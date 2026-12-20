@@ -5,6 +5,8 @@ description: Apply for GitHub Education benefits and activate Copilot Pro with C
 
 # GitHub education — Free Copilot access
 
+&#x20;
+
 GitHub Education gives verified students and faculty free access to GitHub Copilot Pro, which unlocks powerful AI models including Anthropic's Claude.
 
 [Watch the video tutorial](https://www.youtube.com/watch?v=mZh3Vw9bh-0){.md-button}

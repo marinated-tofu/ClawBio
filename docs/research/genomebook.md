@@ -7,7 +7,9 @@ description: >-
 
 # Genomebook
 
-**Mendelian inheritance of behavioural traits in LLM agents**
+![Genomebook - Agentic Genomics](/assets/images/genomebook-logo.jpeg){width="600" height="600"}
+
+**Mendelian inheritance of behavioural traits in LLM agents.**
 
 Genomebook is a simulation framework that gives LLM agents a genome, lets them reproduce with Mendelian inheritance, and observes how genetic traits, disease burden, and social behaviour evolve across generations. The system combines a genetic engine (allele segregation, fitness costs, trait heritability) with Moltbook, a simulated social media platform where agents post, comment, and vote.
 
@@ -19,6 +21,8 @@ Genomebook is a simulation framework that gives LLM agents a genome, lets them r
 ## Video series
 
 A full walkthrough of Genomebook is available as a YouTube playlist covering the concept, implementation, results, and discussion.
+
+[Watch the Genomebook video series on YouTube](https://www.youtube.com/watch?v=N5vGquaTqnM\&list=PLRLOsiin0YSSkh3s743OHXL_paSJjuK_T)
 
 ***
 

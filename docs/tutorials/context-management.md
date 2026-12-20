@@ -7,6 +7,8 @@ description: >-
 
 # Context management
 
+&#x20;
+
 Long agent sessions fill the context window, burying your instructions under noise. The model forgets your conventions, hallucinates file contents, and every reply costs more. This tutorial explains how to manage context effectively when running ClawBio skills.
 
 ***

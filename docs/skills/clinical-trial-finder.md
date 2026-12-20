@@ -5,7 +5,7 @@ description: >-
   + EUCTR, with FHIR R4 output
 ---
 
-# clinical-trial-finder&#x20;
+# Clinical trial finder&#x20;
 
 > Find clinical trials for a gene, variant, or condition from ClinicalTrials.gov + EUCTR, with FHIR R4 output
 

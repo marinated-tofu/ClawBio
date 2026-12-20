@@ -7,7 +7,9 @@ description: >-
 
 # RNA-seq skill workshop
 
-**Build one useful, verifiable skill**
+Build one useful, verifiable skill.
+
+&#x20;
 
 A hands-on hackathon opening using **rnaseq-de**. Inspect a real skill folder, run its bundled toy example, check the evidence and scope your own contribution. Allow about **60 minutes**, with a prepared Python environment.
 

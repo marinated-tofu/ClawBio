@@ -7,6 +7,8 @@ description: >-
 
 # Build a skill
 
+&#x20;
+
 **No installation required.** This tutorial runs entirely in Google Colab. You will create a complete ClawBio skill: write the SKILL.md contract, add a Python implementation, create demo data, and validate everything works.
 
 [Launch in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-build-a-skill.ipynb){.md-button .md-button--primary}
@@ -102,10 +104,10 @@ Create a small synthetic dataset so anyone can test your skill:
 %%writefile skills/my-awesome-skill/demo_input.txt
 # Synthetic demo data for my-awesome-skill
 # This is NOT real patient data
-rsid	chromosome	position	genotype
-rs1234567	1	12345678	AG
-rs2345678	2	23456789	CC
-rs3456789	3	34567890	TT
+rsid chromosome position genotype
+rs1234567 1 12345678 AG
+rs2345678 2 23456789 CC
+rs3456789 3 34567890 TT
 ```
 
 ::: warning Demo data must be synthetic
@@ -223,6 +225,8 @@ Fill in the frontmatter and the three body sections (Domain Decisions, Safety Ru
 
 ## Hackathon setup
 
+\<Badge type="tip" text="Beginner" /> \<Badge type="info" text="~10 min" />
+
 Clone ClawBio, set up your Python environment, and verify everything works by running a demo skill.
 
 ***
@@ -294,6 +298,8 @@ Install Xcode command line tools: `xcode-select --install`.
 Ready? Move on to [Your First Skill](/tutorials/build-a-skill).
 
 ## Add Python implementation
+
+\<Badge type="tip" text="Intermediate" /> \<Badge type="info" text="~20 min" />
 
 Your SKILL.md defines *what* the skill does. Now write the Python that *executes* it.
 
@@ -470,6 +476,8 @@ def plot_summary(results: dict, output_dir: Path):
 Next: [Test and Submit](#test-and-submit).
 
 ## Test and submit
+
+\<Badge type="tip" text="Beginner" /> \<Badge type="info" text="~10 min" />
 
 Validate your skill, run demo mode, and submit a pull request to ClawBio.
 

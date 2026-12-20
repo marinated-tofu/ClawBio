@@ -7,6 +7,8 @@ description: >-
 
 # Taller de interpretación de variantes
 
+&#x20;
+
 **Sin instalación. Sin terminal. Sin experiencia previa.** Todo corre en tu navegador a través de Google Colab. Solo necesitas una cuenta de Google.
 
 [Abrir el taller en Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}

@@ -9,6 +9,14 @@ description: >-
 
 Hands-on guides to get productive with AI coding tools and ClawBio. Each tutorial includes difficulty ratings and time estimates.
 
+## Basics — AI coding tools
+
+## Extras — AI coding tools
+
+## ClawBio tutorials
+
+## Notebooks
+
 Each notebook lives in the repository under `docs/` and runs from a source checkout.
 
 | Tutorial                                                                                                          | What you learn                                |

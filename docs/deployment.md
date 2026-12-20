@@ -9,7 +9,7 @@ Run ClawBio beyond your laptop. Choose the deployment option that fits your need
 
 ## Which option?
 
-| Requirement               | Docker | Railway | Private Cloud |
+| Requirement               | Docker | Railway | Private cloud |
 | ------------------------- | ------ | ------- | ------------- |
 | Local development         | ✅     | —       | —             |
 | Quick cloud deploy        | —      | ✅      | —             |
@@ -420,6 +420,7 @@ For environments with no internet access:
    ```
 
 4. **Use a local LLM** — Ollama or LM Studio with a downloaded model:
+
    ```bash
    LLM_BASE_URL=http://localhost:11434/v1
    LLM_API_KEY=ollama
