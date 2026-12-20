@@ -17,13 +17,6 @@
   display: none;
 }
 
-/* The root pages run edge to edge under the top bar, as on clawbio.ai. */
-.cb-root-page .VPContent.is-page,
-.cb-root-page .VPPage {
-  padding: 0;
-  max-width: none;
-}
-
 /* A slide deck fills the window under the top bar; its progress bar sits on the bar's lower edge
    and the deck's own controls stand in for the footer. */
 .cb-root .cb-deck .deck {

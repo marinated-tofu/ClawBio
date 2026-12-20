@@ -541,6 +541,11 @@
   margin-bottom: var(--cb-space-16);
 }
 
+/* VitePress wraps the message in <bdi>: its links are the row's items. */
+.VPFooter .message > bdi {
+  display: contents;
+}
+
 .VPFooter .message a,
 .VPFooter .copyright a {
   display: inline-block;

@@ -28,6 +28,16 @@ export default {
       defineAsyncComponent(() => import('./components/SkillCatalog.vue')),
     )
     app.component('SkillStatus', SkillStatus)
+    // Custom layouts (frontmatter `layout: home` and `layout: root-page`; Vue resolves the names), as
+    // vite.dev's: the docs home and the root pages.
+    app.component(
+      'Home',
+      defineAsyncComponent(() => import('./home/DocsHomeLayout.vue')),
+    )
+    app.component(
+      'RootPage',
+      defineAsyncComponent(() => import('./home/RootPageLayout.vue')),
+    )
     // The search box as a WAI-ARIA modal dialog, with focus returned on close (browser only).
     if (typeof document !== 'undefined') {
       searchDialog()

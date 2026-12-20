@@ -303,18 +303,17 @@ export default defineConfig({
   // The root pages (home/*.md, `page:` frontmatter) render their page component inside the shared
   // top bar, with no sidebar and no outline, and keep the complete titles their frontmatter gives.
   // The docs home (`layout: home`) is made of the landing page's parts, in their stylesheet
-  // (.cb-landing, theme/home/DocsHome.vue) rather than the docs' typesetting.
+  // (.cb-landing, theme/home/DocsHomeLayout.vue) rather than the docs' typesetting.
   transformPageData(pageData) {
     if (pageData.relativePath.startsWith('docs/')) {
       if (pageData.frontmatter['layout'] === 'home') {
         pageData.frontmatter['pageClass'] = 'cb-landing cb-docs-home'
-        pageData.frontmatter['markdownStyles'] = false
       }
       return
     }
     pageData.frontmatter['pageClass'] = 'cb-root-page'
     pageData.titleTemplate = ':title'
-    pageData.frontmatter['layout'] ??= 'page'
+    pageData.frontmatter['layout'] ??= 'root-page'
     pageData.frontmatter['sidebar'] = false
     pageData.frontmatter['aside'] = false
     pageData.frontmatter['editLink'] = false

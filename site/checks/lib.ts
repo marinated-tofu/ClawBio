@@ -145,7 +145,7 @@ export function builtPages(): string[] {
  * leaving out the 404 page and the redirect stubs (join/slack/), which leave the site at once.
  */
 export function homePages(): string[] {
-  return walk(HOME_DIST)
+  return walkRoot()
     .filter((f) => f.endsWith('.html') && f !== '404.html')
     .filter((f) => !readFileSync(join(HOME_DIST, f), 'utf8').includes('http-equiv="refresh"'))
     .map((f) => HOME_BASE + f.replace(/(^|\/)index\.html$/u, '$1'))
