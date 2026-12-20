@@ -12,7 +12,7 @@ import './styles/docs-home.css'
 </script>
 
 <template>
-  <main class="cb-docs-home-main">
+  <main class="cb-landing cb-docs-home-main">
     <Content />
   </main>
 </template>

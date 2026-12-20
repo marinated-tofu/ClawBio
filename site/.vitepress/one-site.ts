@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import type { DefaultTheme, HeadConfig, MarkdownRenderer } from 'vitepress'
 import type { BenchData } from './data/leaderboard.ts'
+import { navTree, sideBar, topBar } from './nav.ts'
 import type { Facts } from './types.ts'
 
 // Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
@@ -15,6 +16,11 @@ const read = (p: string): unknown => JSON.parse(readFileSync(new URL(p, import.m
 export const facts = read('./generated/facts.json') as Facts
 export const skills = read('./generated/skills.json') as { name: string; title: string; status: string }[]
 export const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
+
+/** The one navigation (nav.ts): the top bar, the phone menu and the sidebar. */
+const tree = navTree({ skills, skillCount: facts.skillCount, folders, site: join(import.meta.dirname, '..') })
+export const nav = topBar(tree)
+export const sidebar = sideBar(tree)
 
 // DOCS_BASE names where the docs are served (/docs/ on clawbio.ai, /<repo>/docs/ on a fork's
 // preview); the site's base is that without docs/.
@@ -47,14 +53,6 @@ const isRootPage = (url: string): boolean => /^\/[^/]+\.html(?:[?#].*)?$/u.test(
 /** A docs page's root-relative link or file, moved under docs/ (`/guide/` -> `/docs/guide/`). */
 export const intoDocs = (url: string): string =>
   url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/docs/') && !isRootPage(url) ? `/docs${url}` : url
-
-/** Sidebar links (written as docs-relative paths) moved under docs/. */
-export const sidebarIntoDocs = (items: DefaultTheme.SidebarItem[]): DefaultTheme.SidebarItem[] =>
-  items.map((item) => ({
-    ...item,
-    ...(item.link === undefined ? {} : { link: intoDocs(item.link) }),
-    ...(item.items === undefined ? {} : { items: sidebarIntoDocs(item.items) }),
-  }))
 
 const leaderboard = new URL('../../bench_runs/leaderboard.json', import.meta.url)
 

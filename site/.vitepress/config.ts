@@ -1,7 +1,6 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
-import type { DefaultTheme } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import llmstxt from 'vitepress-plugin-llms'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
@@ -14,15 +13,14 @@ import {
   copyDocsPublic,
   docsPublic,
   facts,
-  folders,
   intoDocs,
   isDocsPage,
+  nav,
   repoLinksPlugin,
   rewrite,
   rewriteRepoHrefs,
   rootPageHead,
-  sidebarIntoDocs,
-  skills,
+  sidebar,
 } from './one-site.ts'
 
 // ```mermaid fences become committed, pre-rendered SVGs (.vitepress/mermaid.ts); new ones render here.
@@ -56,227 +54,6 @@ const rebase = (html: string, docs: boolean): string =>
  * the clawbio:docs-public plugin keeps that URL (under the base) rather than bundling a copy.
  */
 const rebaseImages = (html: string): string => html.replaceAll(/(<img\b[^>]*?\bsrc=")\/(?!\/|docs\/)/gu, '$1/docs/')
-
-const group = (text: string, items: [string, string][], collapsed = false): DefaultTheme.SidebarItem => ({
-  text,
-  collapsed,
-  items: items.map(([t, link]) => ({ text: t, link })),
-})
-
-const guide: DefaultTheme.SidebarItem[] = [
-  group('Getting started', [
-    ['Start here', '/'],
-    ['Introduction', '/guide/'],
-    ['Using ClawBio', '/guide/usage'],
-    ['Demo genome', '/guide/demo-genome'],
-  ]),
-  group('Concepts', [
-    ['Architecture', '/guide/concepts/architecture'],
-    ['Skill lifecycle', '/guide/concepts/skill-lifecycle'],
-    ['Skill action contract', '/guide/concepts/skill-action-contract'],
-    ['Skill intent descriptors', '/guide/concepts/skill-intents'],
-    ['Data handling & privacy', '/guide/concepts/data-handling'],
-    ['Reproducibility', '/guide/concepts/reproducibility'],
-    ['Reference genome', '/guide/concepts/reference-genome'],
-    ['Genomebook', '/guide/genomebook/readme'],
-  ]),
-  group('How-to guides', [
-    ['Conversational interfaces', '/guide/how-to/conversational-interfaces'],
-    ['Custom domain webchat', '/guide/how-to/custom-domain-webchat'],
-    ['Benchmarking', '/guide/how-to/benchmarking'],
-    ['Releasing', '/guide/how-to/releasing'],
-  ]),
-  group('Deployment', [
-    ['Overview', '/deployment/'],
-    ['Docker', '/deployment/docker'],
-    ['Railway', '/deployment/railway'],
-    ['Private cloud', '/deployment/private-cloud'],
-  ]),
-  ...(folders['/guide/'] ?? []),
-]
-
-const tutorials: DefaultTheme.SidebarItem[] = [
-  group('Tutorials', [
-    ['Overview', '/tutorials/'],
-    ['Try Conversational Genome', '/tutorials/conversational-genome'],
-    ['Ask ClawBio in your browser', '/tutorials/ask-clawbio'],
-  ]),
-  group('Basics', [
-    ['Setup', '/tutorials/setup'],
-    ['Penguins analysis', '/tutorials/penguins-analysis'],
-    ['Journal club slides', '/tutorials/journal-club-slides'],
-    ['Single Cell Portal', '/tutorials/single-cell-portal'],
-    ['Context management', '/tutorials/context-management'],
-    ['APM', '/tutorials/apm'],
-  ]),
-  group('Extras', [
-    ['Rules and memory', '/tutorials/rules'],
-    ['GitHub Education', '/tutorials/github-education'],
-    ['Building custom agents', '/tutorials/making-agents'],
-    ['Agents: local to production', '/tutorials/agents-local-to-production'],
-    ['tmux sessions', '/tutorials/tmux-sessions'],
-    ['Telegram bot', '/tutorials/telegram-bot'],
-  ]),
-  group('ClawBio workshops', [
-    ['RNA-seq skill workshop', '/tutorials/rnaseq-de-workshop'],
-    ['1. Run your first skill', '/tutorials/run-your-first-skill'],
-    ['2. Build a skill', '/tutorials/build-a-skill'],
-    ['3. Variant interpretation', '/tutorials/variant-interpretation-workshop'],
-    ['3. Interpretación de variantes', '/tutorials/variant-interpretation-workshop-es'],
-    ['4. GWAS workshop', '/tutorials/gwas-workshop'],
-    ['5. 30x WGS workshop', '/tutorials/30x-wgs-workshop'],
-  ]),
-]
-
-const byStatus = (status: string): DefaultTheme.SidebarItem[] =>
-  skills.filter((s) => s.status === status).map((s) => ({ text: s.name, link: `/skills/${s.name}` }))
-
-const skillSidebar: DefaultTheme.SidebarItem[] = [
-  group('Skills', [
-    [`Catalog (${facts.skillCount})`, '/skills/'],
-    ['Highlights', '/skills/highlights'],
-  ]),
-  { text: 'MVP', collapsed: false, items: byStatus('mvp') },
-  { text: 'Planned', collapsed: true, items: byStatus('planned') },
-]
-
-const reference: DefaultTheme.SidebarItem[] = [
-  group('Reference', [
-    ['SKILL.md spec', '/reference/skillmd-spec'],
-    ['CLI', '/reference/cli'],
-    ['MCP server (deprecated)', '/reference/mcp'],
-    ['Security', '/reference/security'],
-  ]),
-  ...(folders['/reference/'] ?? []),
-]
-
-// One brief per file in hackathon/projects/, listed from disk.
-const projectBriefs = readdirSync(new URL('../hackathon/projects', import.meta.url))
-  .filter((f) => f.endsWith('.md'))
-  .toSorted()
-  .map((f): [string, string] => [f.slice(0, -3), `/hackathon/projects/${f.slice(0, -3)}`])
-
-const events: DefaultTheme.SidebarItem[] = [
-  group('Berlin 2026', [
-    ['The event', '/hackathon/berlin/'],
-    ['Setup', '/hackathon/berlin/setup'],
-    ['Nebius quickstart', '/hackathon/berlin/nebius-quickstart'],
-    ['Challenges', '/hackathon/berlin/tracks'],
-    ['Challenge data', '/hackathon/berlin/data/'],
-  ]),
-  group('Hackathon guide', [
-    ['Guide', '/hackathon/'],
-    ['Setup', '/hackathon/setup'],
-    ['Build a skill', '/hackathon/first-skill'],
-    ['Add Python', '/hackathon/add-python'],
-    ['Submit', '/hackathon/submit'],
-    ['Agentic tools', '/hackathon/agentic-tools'],
-  ]),
-  group('Project briefs', projectBriefs, true),
-  group('Presentations', [
-    ['All presentations', '/presentations/'],
-    ['Variant interpretation slides', '/workshop-slides.html'],
-    ['GWAS slides', '/workshop-gwas-slides.html'],
-    ['Crick: science after pipelines', '/presentations/crick-science-after-pipelines-2026/'],
-    ['LatAm: genómica agéntica', '/presentations/latam-genomica-agentica-2026/'],
-    ['Salerno: agentic genomics', '/presentations/salerno-agentic-genomics-2026/'],
-    ['WCPG: compounding neglect', '/presentations/wcpg-compounding-neglect-2026/'],
-    ['UCL UK DRI downloads', '/presentations/ucl-uk-dri-hackathon-2026/downloads'],
-    ['Madrid hackathon script', '/presentations/hackathon-madrid-mayo-2026/SCRIPT'],
-    ['KCL figures', '/presentations/kcl-hackathon-agentic-genomics-2026/figures/README'],
-    ['London Bioinformatics meetup', '/presentations/london-bioinformatics-meetup-2026'],
-  ]),
-]
-
-const community: DefaultTheme.SidebarItem[] = [
-  group('Community', [
-    ['Overview', '/community/'],
-    ['Contributing', '/contributing/'],
-    ['Governance', '/community/governance'],
-    ['Maintainers', '/community/maintainers'],
-    ['Contributors', '/community/contributors'],
-    ['Security policy', '/reference/security'],
-    ['Changelog', '/community/changelog'],
-    ['Retired skills', '/community/retired'],
-    ['License', '/community/license'],
-    ['Project brief', '/community/brief'],
-    ['Agent instructions (AGENTS.md)', '/community/agents'],
-    ['Security audit', '/community/security-audit'],
-    ['Remediation plan', '/community/remediation-plan'],
-    ['About this docs site', '/community/docs-site'],
-  ]),
-  group('Contributor guide', [
-    ['Contributing a skill', '/contributing/'],
-    ['Author journey', '/contributing/author-journey'],
-    ['Framework integration', '/contributing/framework-integration'],
-    ['Design guidelines', '/contributing/design-guidelines'],
-  ]),
-  group('Research', [
-    ['Overview', '/research/'],
-    ['Agentic PGx benchmark', '/research/agentic-pgx-benchmark'],
-    ['Genomebook', '/research/genomebook'],
-  ]),
-  ...(folders['/community/'] ?? []),
-]
-
-/** Links of the one top bar, the same on every page (docs and root pages), as on vite.dev. */
-const nav: DefaultTheme.NavItem[] = [
-  {
-    text: 'Docs',
-    link: '/docs/',
-    activeMatch: '^/docs/(?!skills/|benchmarks/|hackathon/|presentations/|community/|contributing/|research/)',
-  },
-  { text: 'Skills', link: '/docs/skills/', activeMatch: '^/docs/skills/' },
-  { text: 'Benchmarks', link: '/benchmarks.html', activeMatch: '^/(benchmarks$|docs/benchmarks/)' },
-  { text: 'Marketplace', link: '/marketplace.html', activeMatch: '^/marketplace$' },
-  {
-    text: 'Events',
-    activeMatch: '^/(workshop-|docs/hackathon/|docs/presentations/)',
-    items: [
-      {
-        text: 'Workshops',
-        items: [
-          { text: 'Variant interpretation', link: '/docs/tutorials/variant-interpretation-workshop' },
-          { text: '30x WGS', link: '/docs/tutorials/30x-wgs-workshop' },
-          { text: 'Variant interpretation slides', link: '/workshop-slides.html' },
-          { text: 'GWAS slides', link: '/workshop-gwas-slides.html' },
-        ],
-      },
-      {
-        text: 'Hackathons',
-        items: [
-          { text: 'Berlin 2026', link: '/docs/hackathon/berlin/' },
-          { text: 'Hackathon guide', link: '/docs/hackathon/' },
-        ],
-      },
-      { text: 'Presentations', items: [{ text: 'All presentations', link: '/docs/presentations/' }] },
-    ],
-  },
-  { text: 'Community', link: '/docs/community/', activeMatch: '^/docs/(community|contributing|research)/' },
-]
-
-/** Sidebars by docs section; the root pages have none. */
-const sidebar: DefaultTheme.SidebarMulti = Object.fromEntries(
-  Object.entries({
-    '/guide/': guide,
-    '/deployment/': guide,
-    '/tutorials/': tutorials,
-    '/skills/': skillSidebar,
-    '/reference/': reference,
-    '/benchmarks/': [
-      group('Benchmarks', [
-        ['Leaderboard', '/benchmarks.html'],
-        ['Atlas preflight', '/benchmarks/atlas-preflight'],
-        ['How to benchmark a skill', '/guide/how-to/benchmarking'],
-      ]),
-    ],
-    '/hackathon/': events,
-    '/presentations/': events,
-    '/community/': community,
-    '/contributing/': community,
-    '/research/': community,
-  }).map(([key, items]) => [intoDocs(key), sidebarIntoDocs(items)]),
-)
 
 export default defineConfig({
   title: 'ClawBio',
@@ -312,7 +89,7 @@ export default defineConfig({
   transformPageData(pageData) {
     if (pageData.relativePath.startsWith('docs/')) {
       if (pageData.frontmatter['layout'] === 'home') {
-        pageData.frontmatter['pageClass'] = 'cb-landing cb-docs-home'
+        pageData.frontmatter['pageClass'] = 'cb-docs-home'
       }
       return
     }
