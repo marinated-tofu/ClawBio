@@ -3,6 +3,9 @@ import { computed, defineAsyncComponent } from 'vue'
 import type { Component } from 'vue'
 import { useData } from 'vitepress'
 import NotFoundPage from './pages/NotFoundPage.vue'
+import './styles/base.css'
+import './styles/shared.css'
+import './root-page.css'
 
 /** Page components by the `page:` key of each home/*.md frontmatter; each loads only on its page. */
 const pages: Record<string, Component> = {
@@ -18,31 +21,14 @@ const pages: Record<string, Component> = {
   'release-v0.7.0': defineAsyncComponent(() => import('./pages/ReleaseV070.vue')),
 }
 
-/**
- * Where each root page's "Skip to content" link goes: past the site navigation to the page's first
- * content (WCAG 2.4.1). The skills page has its own link; decks and the marketplace have no navigation.
- */
-const skipTargets: Record<string, string> = {
-  landing: 'content',
-  benchmarks: 'content',
-  definitions: 'content',
-  'release-v0.7.0': 'content',
-  'workshop-30x-wgs': 'about',
-  'workshop-variant-interpretation': 'about',
-}
-
-const { frontmatter, page } = useData()
-const skipTo = computed(() => (page.value.isNotFound ? undefined : skipTargets[String(frontmatter.value['page'])]))
-const current = computed(() =>
-  page.value.isNotFound ? NotFoundPage : (pages[String(frontmatter.value['page'])] ?? NotFoundPage),
-)
+const { frontmatter } = useData()
+const current = computed(() => pages[String(frontmatter.value['page'])] ?? NotFoundPage)
 </script>
 
-<!-- vp-raw: links on these pages are ordinary page loads, not VitePress' client-side router
-     (the docs at docs/ are a separate site, and every root page stands alone, as before). -->
+<!-- A root page inside the site's one layout (ThemeLayout.vue). The shared top bar and footer
+     replace each page's own: the page's top-level <nav> and <footer> are hidden (root-page.css). -->
 <template>
-  <div class="vp-raw">
-    <a v-if="skipTo" class="skip-link" :href="`#${skipTo}`">Skip to content</a>
+  <div class="vp-raw cb-root">
     <component :is="current" />
   </div>
 </template>

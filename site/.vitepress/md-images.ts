@@ -5,7 +5,7 @@
 // repository (relative paths, the site's public/ folder, or raw.githubusercontent.com and
 // github.com/.../raw links to this repository). Images that cannot be found keep their tags.
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join, normalize } from 'node:path'
+import { dirname, join, normalize, relative } from 'node:path'
 import type { MarkdownRenderer } from 'vitepress'
 
 interface Size {
@@ -146,7 +146,12 @@ export function sizeHtmlImages(html: string, find: (src: string) => Size | undef
   })
 }
 
-const page = (env: unknown): string => (env as { relativePath?: string }).relativePath ?? ''
+// The source file's path in site/ (env.relativePath is the page's URL path, under docs/ for docs pages).
+const SITE = join(import.meta.dirname, '..')
+const page = (env: unknown): string => {
+  const { realPath, relativePath } = env as { realPath?: string; relativePath?: string }
+  return realPath === undefined ? (relativePath ?? '') : relative(SITE, realPath)
+}
 
 /** Counts the page's images (in markdown-it's env); true for the first. */
 const isFirst =

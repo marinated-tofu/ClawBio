@@ -1,0 +1,14 @@
+/* A root page inside the site's one layout (ThemeLayout.vue, HomeLayout.vue). */
+
+/* The shared top bar and the VitePress footer stand in for each root page's own. */
+.cb-root > * > nav,
+.cb-root > * > footer {
+  display: none;
+}
+
+/* The root pages run edge to edge under the top bar, as on clawbio.ai. */
+.cb-root-page .VPContent.is-page,
+.cb-root-page .VPPage {
+  padding: 0;
+  max-width: none;
+}

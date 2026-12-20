@@ -1,7 +1,8 @@
 // Shared helpers for the browser and output audits in this folder.
-// Every check serves the built site as clawbio.ai lays it out: the docs (.vitepress/dist) under
-// DOCS_BASE, the same base the build used, and the root pages (home/.vitepress/dist) under the
-// base without docs/, beside the repository files the deploy stages with them (img/, skills/...).
+// Every check serves the built site as clawbio.ai lays it out: the one VitePress build
+// (.vitepress/dist) with the docs (its docs/ folder) under DOCS_BASE, the same base the build used,
+// and the root pages under the base without docs/, beside the repository files the deploy stages
+// with them (img/, skills/...).
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
@@ -10,11 +11,11 @@ import { gzipSync } from 'node:zlib'
 import type { BrowserContext, LaunchOptions } from 'playwright-core'
 
 const SITE = resolve(import.meta.dirname, '..')
-export const DIST = join(SITE, '.vitepress/dist')
+export const DIST = join(SITE, '.vitepress/dist/docs')
 const RESULTS = join(SITE, '.cache/test-results')
 export const BASE = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
 /** The root pages: landing, skills, benchmarks, marketplace, workshops, definitions, release notes. */
-export const HOME_DIST = join(SITE, 'home/.vitepress/dist')
+export const HOME_DIST = join(SITE, '.vitepress/dist')
 export const HOME_BASE = BASE.replace(/docs\/$/u, '')
 const REPO = join(SITE, '..')
 /** Repository folders the deploy does not stage at the root (site/scripts/build.mts). */
@@ -68,8 +69,7 @@ export function fileFor(pathname: string): string | null {
 }
 
 /** GitHub Pages answers every missing path with the root 404 page; the docs' own is checked under BASE. */
-const notFoundFor = (pathname: string): string =>
-  pathname.startsWith(BASE) ? join(DIST, '404.html') : join(HOME_DIST, '404.html')
+const NOT_FOUND = join(HOME_DIST, '404.html')
 const typeOf = (file: string): string => TYPES[extname(file)] ?? 'application/octet-stream'
 const cacheFor = (file: string): string =>
   file.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache'
@@ -100,7 +100,7 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
     return
   }
   const file = fileFor(pathname)
-  send(req, res, file ? 200 : 404, file ?? notFoundFor(pathname))
+  send(req, res, file ? 200 : 404, file ?? NOT_FOUND)
 }
 
 const portOf = (server: Server): number => {

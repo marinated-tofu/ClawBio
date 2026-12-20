@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import type { DefaultTheme } from 'vitepress'
@@ -8,17 +8,20 @@ import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 import { sitePlugins } from './markdown.ts'
 import { prerenderDiagrams } from './mermaid.ts'
 import { docsPlugins } from './vite-plugins.ts'
-import type { Facts } from './types.ts'
-
-// Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
-const read = (p: string): unknown => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
-const facts = read('./generated/facts.json') as Facts
-const skills = read('./generated/skills.json') as { name: string; title: string; status: string }[]
-const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
-
-// Served at clawbio.ai/docs/ next to the landing pages; DOCS_BASE=/ for a root deploy.
-const base = process.env['DOCS_BASE'] ?? '/docs/'
-const PUBLIC = join(import.meta.dirname, '../public')
+import {
+  PUBLIC,
+  base,
+  copyDocsPublic,
+  docsPublic,
+  facts,
+  folders,
+  intoDocs,
+  isDocsPage,
+  rewrite,
+  rootPageHead,
+  sidebarIntoDocs,
+  skills,
+} from './one-site.ts'
 
 // ```mermaid fences become committed, pre-rendered SVGs (.vitepress/mermaid.ts); new ones render here.
 await prerenderDiagrams(join(import.meta.dirname, '..'))
@@ -29,7 +32,7 @@ const fillFacts = (text: string): string =>
     if (!(key in facts)) {
       throw new Error(`Unknown fact "${key}" (see .vitepress/generated/facts.json)`)
     }
-    return String(facts[key as keyof Facts])
+    return String(facts[key as keyof typeof facts])
   })
 
 /** True when a root-relative URL names a file or folder in public/ (decks, slides, data), not a page. */
@@ -38,12 +41,19 @@ const isPublic = (url: string): boolean => {
   return path.startsWith('/') && !path.startsWith('//') && existsSync(join(PUBLIC, decodeURI(path)))
 }
 
-/** Raw HTML links get the base prefixed (VitePress only rebases Markdown links). */
-const rebase = (html: string): string =>
+/** Raw HTML links get the base (and on docs pages docs/) prefixed (VitePress only rebases Markdown links). */
+const rebase = (html: string, docs: boolean): string =>
   html.replaceAll(/<a\b([^>]*?)\bhref="(\/(?!\/)[^"]*)"/gu, (_, pre: string, url: string) => {
     const target = isPublic(url) && !/\btarget=/u.test(pre) ? ' target="_self"' : ''
-    return `<a${pre}href="${base}${url.slice(1)}"${target}`
+    const path = docs && !url.startsWith('/docs/') ? `docs/${url.slice(1)}` : url.slice(1)
+    return `<a${pre}href="${base}${path}"${target}`
   })
+
+/**
+ * A docs page's root-relative image sources point into the docs' public/ folder as /docs/<file>;
+ * the clawbio:docs-public plugin resolves them to that file, which Vite then bundles.
+ */
+const rebaseImages = (html: string): string => html.replaceAll(/(<img\b[^>]*?\bsrc=")\/(?!\/|docs\/)/gu, '$1/docs/')
 
 const group = (text: string, items: [string, string][], collapsed = false): DefaultTheme.SidebarItem => ({
   text,
@@ -207,6 +217,65 @@ const community: DefaultTheme.SidebarItem[] = [
   ...(folders['/community/'] ?? []),
 ]
 
+/** Links of the one top bar, the same on every page (docs and root pages), as on vite.dev. */
+const nav: DefaultTheme.NavItem[] = [
+  {
+    text: 'Docs',
+    link: '/docs/',
+    activeMatch: '^/docs/(?!skills/|benchmarks/|hackathon/|presentations/|community/|contributing/|research/)',
+  },
+  { text: 'Skills', link: '/skills.html', activeMatch: String.raw`^/(skills\.html|docs/skills/)` },
+  { text: 'Benchmarks', link: '/benchmarks.html', activeMatch: String.raw`^/(benchmarks\.html|docs/benchmarks/)` },
+  { text: 'Marketplace', link: '/marketplace.html', activeMatch: String.raw`^/marketplace\.html` },
+  {
+    text: 'Events',
+    activeMatch: '^/(workshop-|docs/hackathon/|docs/presentations/)',
+    items: [
+      {
+        text: 'Workshops',
+        items: [
+          { text: 'Variant interpretation', link: '/workshop-variant-interpretation.html' },
+          { text: '30x WGS', link: '/workshop-30x-wgs.html' },
+          { text: 'Variant interpretation slides', link: '/workshop-slides.html' },
+          { text: 'GWAS slides', link: '/workshop-gwas-slides.html' },
+        ],
+      },
+      {
+        text: 'Hackathons',
+        items: [
+          { text: 'Berlin 2026', link: '/docs/hackathon/berlin/' },
+          { text: 'Hackathon guide', link: '/docs/hackathon/' },
+        ],
+      },
+      { text: 'Presentations', items: [{ text: 'All presentations', link: '/docs/presentations/' }] },
+    ],
+  },
+  { text: 'Community', link: '/docs/community/', activeMatch: '^/docs/(community|contributing|research)/' },
+]
+
+/** Sidebars by docs section; the root pages have none. */
+const sidebar: DefaultTheme.SidebarMulti = Object.fromEntries(
+  Object.entries({
+    '/guide/': guide,
+    '/deployment/': guide,
+    '/tutorials/': tutorials,
+    '/skills/': skillSidebar,
+    '/reference/': reference,
+    '/benchmarks/': [
+      group('Benchmarks', [
+        ['Leaderboard', '/benchmarks/'],
+        ['Atlas preflight', '/benchmarks/atlas-preflight'],
+        ['How to benchmark a skill', '/guide/how-to/benchmarking'],
+      ]),
+    ],
+    '/hackathon/': events,
+    '/presentations/': events,
+    '/community/': community,
+    '/contributing/': community,
+    '/research/': community,
+  }).map(([key, items]) => [intoDocs(key), sidebarIntoDocs(items)]),
+)
+
 export default defineConfig({
   title: 'ClawBio',
   description:
@@ -214,24 +283,43 @@ export default defineConfig({
   lang: 'en-GB',
   base,
   cleanUrls: true,
-  // The docs follow clawbio.ai: dark by default, with the light scheme from docs.clawbio.ai on the
+  // The site follows clawbio.ai: dark by default, with the light scheme from docs.clawbio.ai on the
   // toggle. The switch's instant colour change is in theme/appearance.ts.
   appearance: { initialValue: 'dark', disableTransition: false },
   lastUpdated: false,
   // Strict build: every internal page link must resolve (links into public/ are checked by the sweep).
   ignoreDeadLinks: false,
-  // home/ is the root pages' own VitePress site (home/.vitepress/config.ts).
-  srcExclude: ['README.md', 'home/**'],
+  srcExclude: ['README.md'],
+  rewrites: rewrite,
   // sitemap.xml for crawlers; robots.txt and the agent-skills index are written by scripts/agent-files.mts.
   sitemap: { hostname: `https://clawbio.ai${base}` },
   head: [
-    ['link', { rel: 'icon', href: `${base}assets/favicon.ico` }],
-    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${base}assets/favicon-32.png` }],
+    // Some root pages fold their menus behind a button only once JavaScript runs.
+    ['script', {}, "document.documentElement.classList.add('js')"],
+    ['link', { rel: 'icon', href: `${base}docs/assets/favicon.ico` }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${base}docs/assets/favicon-32.png` }],
     ['meta', { name: 'theme-color', content: '#0d1117' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:site_name', content: 'ClawBio Documentation' }],
+    ['meta', { property: 'og:site_name', content: 'ClawBio' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
+  // The root pages (home/*.md, `page:` frontmatter) render their page component inside the shared
+  // top bar, with no sidebar and no outline, and keep the complete titles their frontmatter gives.
+  transformPageData(pageData) {
+    if (pageData.relativePath.startsWith('docs/')) {
+      return
+    }
+    pageData.titleTemplate = ':title'
+    pageData.frontmatter['layout'] ??= 'page'
+    pageData.frontmatter['sidebar'] = false
+    pageData.frontmatter['aside'] = false
+    pageData.frontmatter['editLink'] = false
+  },
+  transformHead: ({ assets, pageData }) => rootPageHead(assets, pageData.relativePath),
+  // The docs' public/ folder is served at docs/ (home/public/ is the site's own, at the root).
+  buildEnd: (siteConfig) => {
+    copyDocsPublic(siteConfig.outDir)
+  },
   markdown: {
     config(md) {
       md.use(groupIconMdPlugin)
@@ -251,6 +339,7 @@ export default defineConfig({
       // Decks, slides and data files live in public/. Links to them must skip the SPA router
       // and VitePress' .html -> clean-URL rewrite, so they get target="_self" (VitePress then
       // only prefixes the base). Raw HTML (cards, buttons) gets the base prefixed here too.
+      // A docs page's root-relative links are written from the docs' root, so they move under docs/.
       const linkOpen =
         md.renderer.rules['link_open'] ?? ((tokens, idx, opts, _env, self) => self.renderToken(tokens, idx, opts))
       md.renderer.rules['link_open'] = (tokens, idx, opts, env, self) => {
@@ -259,17 +348,35 @@ export default defineConfig({
         if (token && href !== undefined && isPublic(href) && token.attrGet('target') === null) {
           token.attrSet('target', '_self')
         }
+        if (token && href !== undefined && isDocsPage(env)) {
+          token.attrSet('href', intoDocs(href))
+        }
         return linkOpen(tokens, idx, opts, env, self)
+      }
+      const { image } = md.renderer.rules
+      if (image) {
+        md.renderer.rules['image'] = (tokens, idx, opts, env, self) => {
+          const html = image(tokens, idx, opts, env, self)
+          return isDocsPage(env) ? rebaseImages(html) : html
+        }
       }
       for (const rule of ['html_block', 'html_inline'] as const) {
         const orig = md.renderer.rules[rule]
         if (orig) {
-          md.renderer.rules[rule] = (tokens, idx, opts, env, self) => rebase(orig(tokens, idx, opts, env, self))
+          md.renderer.rules[rule] = (tokens, idx, opts, env, self) => {
+            const html = rebase(orig(tokens, idx, opts, env, self), isDocsPage(env))
+            return isDocsPage(env) ? rebaseImages(html) : html
+          }
         }
       }
     },
   },
   vite: {
+    // home/public/ is the site's public folder; the docs' public/ is copied to docs/ (buildEnd) and
+    // served there in development by the clawbio:docs-public plugin.
+    publicDir: 'home/public',
+    // Font files stay files (the default inlines those under 4 KB into the stylesheet, as base64).
+    build: { assetsInlineLimit: (file: string) => (/\.woff2?$/u.test(file) ? false : undefined) },
     // vitepress-plugin-tabs builds element ids from tab labels, so "Claude Code" yields
     // aria-controls="panel-Claude Code-…", which ARIA reads as two ids (axe aria-valid-attr-value).
     ssr: { noExternal: ['vitepress-plugin-tabs'] },
@@ -285,6 +392,7 @@ export default defineConfig({
           return code.replaceAll(/`(tab|panel)-\$\{(tabLabel|__props\.label)\}-/gu, "`$1-${$2.replace(/\\s+/g, '-')}-")
         },
       },
+      docsPublic(),
       groupIconVitePlugin(),
       ...docsPlugins(),
       llmstxt({
@@ -298,35 +406,8 @@ export default defineConfig({
     // a11y: the 404 link's accessible name must contain its visible text (WCAG 2.5.3); the default label is 'go to home'.
     notFound: { linkLabel: 'Take me home' },
     siteTitle: '🦖 ClawBio',
-    nav: [
-      { text: 'Guide', link: '/guide/', activeMatch: '^/(guide|deployment)/' },
-      { text: 'Tutorials', link: '/tutorials/', activeMatch: '^/tutorials/' },
-      { text: 'Skills', link: '/skills/', activeMatch: '^/skills/' },
-      { text: 'Reference', link: '/reference/skillmd-spec', activeMatch: '^/reference/' },
-      { text: 'Benchmarks', link: '/benchmarks/', activeMatch: '^/benchmarks/' },
-      { text: 'Events', link: '/hackathon/berlin/', activeMatch: '^/(hackathon|presentations)/' },
-      { text: 'Community', link: '/community/', activeMatch: '^/(community|contributing|research)/' },
-      { text: 'clawbio.ai', link: 'https://clawbio.ai' },
-    ],
-    sidebar: {
-      '/guide/': guide,
-      '/deployment/': guide,
-      '/tutorials/': tutorials,
-      '/skills/': skillSidebar,
-      '/reference/': reference,
-      '/benchmarks/': [
-        group('Benchmarks', [
-          ['Leaderboard', '/benchmarks/'],
-          ['Atlas preflight', '/benchmarks/atlas-preflight'],
-          ['How to benchmark a skill', '/guide/how-to/benchmarking'],
-        ]),
-      ],
-      '/hackathon/': events,
-      '/presentations/': events,
-      '/community/': community,
-      '/contributing/': community,
-      '/research/': community,
-    },
+    nav,
+    sidebar,
     socialLinks: [{ icon: 'github', link: facts.repo }],
     search: { provider: 'local' },
     outline: { level: [2, 3] },
@@ -343,7 +424,6 @@ export default defineConfig({
         ['https://github.com/ClawBio/ClawBio', 'GitHub'],
         ['https://luma.com/clawbio', '📅 Events Calendar'],
         ['https://clawbio.ai/join/slack/', 'Slack'],
-        ['https://clawbio.ai', 'clawbio.ai'],
         ['https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md', 'Contributing'],
         ['https://github.com/ClawBio/ClawBio/blob/main/LICENSE', 'MIT License'],
       ]
