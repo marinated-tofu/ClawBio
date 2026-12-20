@@ -483,7 +483,7 @@ clawbio run pharmgx --demo</pre>
               <span class="u-fs-1p5rem-fsh-0">🔗</span>
               <div>
                 <div class="u-fw-600-fs-0p95rem">
-                  <strong>feat: record what a run read as lineage-ready datasets.</strong>
+                  <strong>feat: record what a run read as lineage-ready datasets.</strong>{{ ' ' }}
                   <code class="u-fs-0p85rem">result.json</code>'s <code class="u-fs-0p85rem">datasets</code> field moves
                   from a free-form dict to a list of
                   <code class="u-fs-0p85rem">{namespace, name, version}</code> entries so a lineage reader such as
@@ -513,7 +513,7 @@ clawbio run pharmgx --demo</pre>
               <span class="u-fs-1p5rem-fsh-0">🏷️</span>
               <div>
                 <div class="u-fw-600-fs-0p95rem">
-                  <strong>feat(audit): record each forwarded flag on the skill_run span.</strong>
+                  <strong>feat(audit): record each forwarded flag on the skill_run span.</strong>{{ ' ' }}
                   <code class="u-fs-0p85rem">skill_run</code> trace spans now carry one
                   <code class="u-fs-0p85rem">clawbio.parameter.&lt;name&gt;</code> attribute per CLI flag a run was
                   given, so a trace viewer such as Phoenix can show and filter on what shaped the run; a flag's path or
