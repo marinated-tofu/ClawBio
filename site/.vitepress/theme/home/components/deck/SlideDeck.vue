@@ -6,6 +6,7 @@ import { CURRENT_SLIDE, useSlideDeck } from '../../slide-deck.ts'
 import '../../styles/deck.css'
 
 const { total } = defineProps<{ total: number }>()
+defineSlots<{ default: () => unknown }>()
 const deck = useSlideDeck(total)
 provide(CURRENT_SLIDE, deck.current)
 </script>

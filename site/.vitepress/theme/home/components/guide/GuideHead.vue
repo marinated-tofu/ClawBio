@@ -3,7 +3,8 @@
 import type { GuideIntro } from '../../guide.ts'
 import { url } from '../../url.ts'
 
-defineProps<{ intro: GuideIntro }>()
+const { intro } = defineProps<{ intro: GuideIntro }>()
+defineSlots<{ default: () => unknown }>()
 </script>
 
 <template>

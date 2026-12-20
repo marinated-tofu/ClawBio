@@ -3,7 +3,8 @@
 // steps (default slot).
 import type { GuideSetup } from '../../guide.ts'
 
-defineProps<{ setup: GuideSetup }>()
+const { setup } = defineProps<{ setup: GuideSetup }>()
+defineSlots<{ default: () => unknown }>()
 </script>
 
 <template>

@@ -2,7 +2,7 @@
 // A workshop guide's numbered take-home messages and the medical disclaimer.
 import type { GuideCard } from '../../guide.ts'
 
-defineProps<{ items: GuideCard[] }>()
+const { items } = defineProps<{ items: GuideCard[] }>()
 </script>
 
 <template>

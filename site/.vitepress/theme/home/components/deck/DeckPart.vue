@@ -3,7 +3,8 @@
 // follows the title goes in the `after` slot. `at` is the slide's index and the part's number.
 import DeckSlide from './DeckSlide.vue'
 
-defineProps<{ at: { slide: number; part: number } }>()
+const { at } = defineProps<{ at: { slide: number; part: number } }>()
+defineSlots<{ default: () => unknown; after?: () => unknown }>()
 </script>
 
 <template>

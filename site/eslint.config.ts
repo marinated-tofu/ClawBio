@@ -32,6 +32,14 @@ const vueOff: Record<string, string> = {
   // The ported decks and marketplace call small inline handlers ("step(1)", "open = false"); the rule's
   // two styles (method vs inline function) disagree across files with no readability gain.
   'v-on-handler-style': 'style only',
+  // The decks and workshop pages pass small static objects ({ slide: 2, part: 1 }) and arrays to
+  // their slide components; the rule's alternative, a named constant per call site, scatters slide
+  // content away from the slide.
+  'no-literals-in-template': 'static slide data',
+  // Vue 3 supports multi-root (fragment) templates; RepoRows renders a table row and its detail
+  // row, which must be siblings inside <tbody>. Attribute fallthrough is checked by
+  // vue/no-duplicate-attr-inheritance.
+  'no-multiple-template-root': 'Vue 3 fragments',
   // One-prop presentational components (SkillStatus, ContributorGrid) whose prop name is its doc.
   'require-prop-comment': 'self-describing props',
   // `:class="['a', b]"` keeps a component's whole class list in one place; splitting static from
@@ -192,6 +200,11 @@ export default defineConfig(
     // block length is not limited for them: a page's template is its content.
     files: ['.vitepress/theme/home/**/*.vue'],
     rules: { 'vue/max-template-depth': ['error', { maxDepth: 12 }] },
+  },
+  {
+    // Exception: a deck's slide count is fixed for its page, so SlideDeck reads its `total` prop once.
+    files: ['.vitepress/theme/home/components/deck/SlideDeck.vue'],
+    rules: { 'vue/no-setup-props-reactivity-loss': 'off' },
   },
   {
     // Plain JS files are not in tsconfig.json, so no type information there.

@@ -3,7 +3,8 @@
 import { url } from '../../url.ts'
 import DeckSlide from './DeckSlide.vue'
 
-defineProps<{ subtitle: string }>()
+const { subtitle } = defineProps<{ subtitle: string }>()
+defineSlots<{ default: () => unknown }>()
 </script>
 
 <template>

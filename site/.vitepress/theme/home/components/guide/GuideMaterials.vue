@@ -3,7 +3,7 @@
 import type { GuideMaterialsData } from '../../guide.ts'
 import { url } from '../../url.ts'
 
-defineProps<{ materials: GuideMaterialsData }>()
+const { materials } = defineProps<{ materials: GuideMaterialsData }>()
 </script>
 
 <template>

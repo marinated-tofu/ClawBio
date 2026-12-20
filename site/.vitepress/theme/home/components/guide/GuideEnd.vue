@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A workshop guide's closing call to action and footer.
-defineProps<{ colab: string }>()
+const { colab } = defineProps<{ colab: string }>()
 </script>
 
 <template>

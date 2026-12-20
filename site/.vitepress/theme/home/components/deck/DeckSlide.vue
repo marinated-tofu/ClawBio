@@ -3,7 +3,8 @@
 import { inject, ref } from 'vue'
 import { CURRENT_SLIDE } from '../../slide-deck.ts'
 
-defineProps<{ n: number }>()
+const { n } = defineProps<{ n: number }>()
+defineSlots<{ default: () => unknown }>()
 const current = inject(CURRENT_SLIDE, ref(0))
 </script>
 

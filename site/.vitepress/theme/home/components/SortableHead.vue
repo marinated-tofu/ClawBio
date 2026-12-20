@@ -3,7 +3,7 @@
 import { nextSort } from '../marketplace.ts'
 import type { Column, Sort } from '../marketplace.ts'
 
-defineProps<{ columns: readonly Column<T>[] }>()
+const { columns } = defineProps<{ columns: readonly Column<T>[] }>()
 const sort = defineModel<Sort | null>({ required: true })
 
 const ariaSort = (column: number): 'ascending' | 'descending' | undefined => {
@@ -26,6 +26,7 @@ const headerClass = (column: number, align?: string): (string | undefined)[] => 
       <th
         v-for="(column, i) in columns"
         :key="column.label"
+        scope="col"
         :class="headerClass(i, column.align)"
         :aria-sort="ariaSort(i)"
       >

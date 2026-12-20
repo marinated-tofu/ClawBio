@@ -3,7 +3,7 @@
 import { MARK_ICON } from '../marketplace.ts'
 import type { NativeSkill } from '../marketplace.ts'
 
-defineProps<{ skill: NativeSkill }>()
+const { skill } = defineProps<{ skill: NativeSkill }>()
 </script>
 
 <template>

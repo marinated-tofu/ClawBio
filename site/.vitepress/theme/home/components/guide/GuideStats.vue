@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A row of headline numbers, each over its label.
-defineProps<{ stats: [string, string][] }>()
+const { stats } = defineProps<{ stats: [string, string][] }>()
 </script>
 
 <template>

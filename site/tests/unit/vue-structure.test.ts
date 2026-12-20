@@ -1,10 +1,12 @@
 // Naming and folder conventions for the Vue theme, which ESLint cannot express for <script setup>
 // components (vue/match-component-file-name needs a `name` option):
-//   - every .vue file is PascalCase.vue and lives in components/, home/ or home/pages/;
+//   - every .vue file is PascalCase.vue and lives in components/, home/, home/pages/ or
+//     home/components/ (one level of grouping folders, such as deck/ and guide/, is allowed there);
 //   - components/ holds the reusable components: each one is registered in theme/index.ts or
 //     imported by a Markdown page, and has a component test in tests/components/ (except SkillStatus,
 //     a one-line badge covered through SkillCatalog's tests);
-//   - home/pages/ holds one component per root page, each loaded by HomeLayout.vue.
+//   - home/pages/ holds one component per root page, each loaded by HomeLayout.vue;
+//   - home/components/ holds the root pages' shared parts, each imported by some theme file.
 import { readFileSync, readdirSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -33,6 +35,14 @@ const unusedComponents = componentNames.filter(
   (n) => !themeIndex.includes(`components/${n}.vue`) && !markdown.includes(`components/${n}.vue`),
 )
 const tested = new Set(readdirSync('tests/components').map((f) => f.replace(/\.test\.ts$/u, '')))
+const themeSources = walk(THEME)
+  .filter((f) => /\.(vue|ts)$/u.test(f))
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n')
+/** Shared root page parts (home/components/) that no theme file imports. */
+const orphanParts = vueFiles
+  .filter((f) => f.startsWith('home/components/'))
+  .filter((f) => !new RegExp(`/${basename(f)}'`, 'u').test(themeSources))
 const untested = componentNames.filter((n) => n !== 'SkillStatus' && !tested.has(n))
 
 describe('vue theme structure', () => {
@@ -40,8 +50,14 @@ describe('vue theme structure', () => {
     expect(vueFiles.filter((f) => !/^[A-Z][A-Za-z0-9]*\.vue$/u.test(basename(f)))).toStrictEqual([])
   })
 
-  it('keeps components in components/, home/ or home/pages/ only', () => {
-    expect(vueFiles.filter((f) => !/^(components|home|home\/pages)\/[^/]+\.vue$/u.test(f))).toStrictEqual([])
+  it('keeps components in components/, home/, home/pages/ or home/components/ only', () => {
+    const allowed = /^(components|home|home\/pages|home\/components(\/[a-z]+)?)\/[^/]+\.vue$/u
+
+    expect(vueFiles.filter((f) => !allowed.test(f))).toStrictEqual([])
+  })
+
+  it('imports every shared root page part from some theme file', () => {
+    expect(orphanParts).toStrictEqual([])
   })
 
   it('uses every reusable component from the theme or a Markdown page', () => {
