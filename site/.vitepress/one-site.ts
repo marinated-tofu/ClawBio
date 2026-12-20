@@ -6,7 +6,7 @@
 import { cpSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
-import type { DefaultTheme, HeadConfig } from 'vitepress'
+import type { DefaultTheme, HeadConfig, MarkdownRenderer } from 'vitepress'
 import type { BenchData } from './data/leaderboard.ts'
 import type { Facts } from './types.ts'
 
@@ -27,10 +27,18 @@ export const PUBLIC = join(import.meta.dirname, '../public')
 export const rewrite = (page: string): string =>
   page.startsWith('home/') ? page.slice('home/'.length) : `docs/${page}`
 
-/** True for a page that renders under docs/ (markdown-it's env.relativePath is the rewritten path). */
+/** The root pages' source folder: every page outside it renders under docs/. */
+const HOME_SRC = join(import.meta.dirname, '../home/')
+
+/**
+ * True for a page that renders under docs/. Decided by the source file (env.realPath on a page
+ * render, env.path when the local search renders a page for its index), as env.relativePath is the
+ * rewritten path on a page render but the source path in the search index's render.
+ */
 export const isDocsPage = (env: unknown): boolean => {
-  const rel = (env as { relativePath?: string }).relativePath ?? ''
-  return rel.startsWith('docs/')
+  const { realPath, path, relativePath } = env as { realPath?: string; path?: string; relativePath?: string }
+  const file = realPath ?? path
+  return file === undefined ? (relativePath ?? '').startsWith('docs/') : !file.startsWith(HOME_SRC)
 }
 
 /** A root page of clawbio.ai (/benchmarks.html, /workshop-slides.html): a .html file at the root. */
@@ -129,4 +137,73 @@ export function docsPublic(): Plugin {
       })
     },
   }
+}
+
+// ---------- links to the repository ----------
+// A link to a file or folder of github.com/ClawBio/ClawBio goes to its page on this site; one with
+// no page here is left as plain text, so no page sends a reader to GitHub to read its content.
+// The repository itself, its issues, discussions, pull requests and commits stay links to GitHub.
+const repoLinks = read('./generated/repo-links.json') as Record<string, string>
+const REPO_FILE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/(?:blob|tree|edit|raw)\/[^/]+\/([^?#]*)[^#]*(#.*)?$/u
+const RELEASE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/releases\/tag\/(v0\.7\.0)\/?$/u
+
+/**
+ * The in-site URL (base-less, under /docs/ or at the root) for a link to the repository's
+ * content, null for repository content with no page here, or the URL unchanged for anything else.
+ */
+export function repoLink(url: string): string | null {
+  const release = RELEASE.exec(url)
+  if (release?.[1] !== undefined) {
+    return `/releases/${release[1]}/`
+  }
+  const m = REPO_FILE.exec(url)
+  if (m === null) {
+    return url
+  }
+  const path = decodeURI(m[1] ?? '').replace(/\/$/u, '')
+  const hash = /^#L\d/u.test(m[2] ?? '') ? '' : (m[2] ?? '')
+  const page = repoLinks[path] ?? repoLinks[`${path}/README.md`]
+  return page === undefined ? null : page + hash
+}
+
+/** Raw HTML: a repository link's href becomes its page's (config.ts' rebase adds the base), or is dropped. */
+export const rewriteRepoHrefs = (html: string): string =>
+  html.replaceAll(/<a\b[^>]*\shref="(https:\/\/github\.com\/ClawBio\/ClawBio\/[^"]+)"[^>]*>/gu, (tag, url: string) => {
+    const to = repoLink(url)
+    if (to === url) {
+      return tag
+    }
+    const inSite = tag.replaceAll(/\s(?:target|rel)="[^"]*"/gu, '')
+    return to === null ? inSite.replace(/\shref="[^"]*"/u, '') : inSite.replace(/\shref="[^"]*"/u, ` href="${to}"`)
+  })
+
+/** Markdown links to the repository's content: to its page, or plain text when it has none. */
+export function repoLinksPlugin(md: MarkdownRenderer): void {
+  md.core.ruler.push('clawbio_repo_links', (state) => {
+    for (const token of state.tokens) {
+      const kids = token.children ?? []
+      for (const [i, t] of kids.entries()) {
+        const href = t.type === 'link_open' ? t.attrGet('href') : null
+        if (typeof href !== 'string') {
+          continue
+        }
+        const to = repoLink(href)
+        if (to === href) {
+          continue
+        }
+        if (to !== null) {
+          t.attrSet('href', to)
+          t.attrs = (t.attrs ?? []).filter(([name]) => name !== 'target' && name !== 'rel')
+          continue
+        }
+        // No page here: the link's text stays, as plain text (links do not nest in Markdown).
+        const close = kids.findIndex((k, j) => j > i && k.type === 'link_close')
+        t.tag = 'span'
+        t.attrs = null
+        if (close !== -1) {
+          ;(kids[close] as typeof t).tag = 'span'
+        }
+      }
+    }
+  })
 }

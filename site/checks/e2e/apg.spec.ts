@@ -314,27 +314,26 @@ test.describe('skill catalog filters (SkillCatalog.vue)', () => {
   })
 })
 
-test.describe('benchmark table (BenchmarkBoard.vue)', () => {
-  test('a named, focusable scroll region around a captioned table with column and row headers', async ({ page }) => {
-    await page.goto(`${DOCS}benchmarks/`)
+test.describe('benchmark table (the benchmarks page, /benchmarks.html)', () => {
+  test('a captioned table with column and row headers', async ({ page }) => {
+    // /docs/benchmarks/ redirects here: the leaderboard is the root benchmarks page's.
+    await page.goto(`${ROOT}benchmarks.html`)
     await settle(page)
-    const region = page.getByRole('region', { name: 'Benchmark leaderboard' })
+    const table = page.getByRole('table', { name: 'Benchmark results per skill' })
 
-    await expect(region).toHaveAttribute('tabindex', '0')
-    await expect(region).toMatchAriaSnapshot(`
-      - region "Benchmark leaderboard":
-        - table "Benchmark results per skill":
-          - caption: Benchmark results per skill
-          - rowgroup:
-            - row "Skill Pass / total Rate Worst findings Status":
-              - columnheader "Skill"
-              - columnheader "Pass / total"
-              - columnheader "Rate"
-              - columnheader "Worst findings"
-              - columnheader "Status"
+    await expect(table).toMatchAriaSnapshot(`
+      - table "Benchmark results per skill":
+        - caption: Benchmark results per skill
+        - rowgroup:
+          - row "Skill Pass / Total Rate Worst Findings Status":
+            - columnheader "Skill"
+            - columnheader "Pass / Total"
+            - columnheader "Rate"
+            - columnheader "Worst Findings"
+            - columnheader "Status"
     `)
 
-    const rows = region.locator('tbody tr')
+    const rows = table.locator('tbody tr')
 
     await expect(rows.first().getByRole('rowheader')).toHaveCount(1)
     expect(await rows.count()).toBeGreaterThan(5)

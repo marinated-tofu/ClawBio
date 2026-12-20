@@ -1,15 +1,20 @@
 <script setup lang="ts">
+import { useData } from 'vitepress'
 import HomeLayout from './HomeLayout.vue'
+
+const { title } = useData()
 
 /**
  * `layout: root-page` (config.ts gives it to every root page of clawbio.ai, home/*.md): the page's
- * component as the page's <main>, between the site's one top bar and footer, with no sidebar.
- * A custom layout, as vite.dev's home is one.
+ * component (which holds the page's <main>) between the site's one top bar and footer, with no
+ * sidebar. A custom layout, as vite.dev's home is one. The wrapper is a named <section>, so the
+ * page's own <header> and <footer> are scoped to it rather than becoming a second banner and
+ * contentinfo beside VitePress' top bar and footer, and a deck's controls sit in a landmark.
  */
 </script>
 
 <template>
-  <main class="cb-root-main">
+  <section class="cb-root-main" :aria-label="title">
     <HomeLayout />
-  </main>
+  </section>
 </template>

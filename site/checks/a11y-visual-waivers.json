@@ -10,7 +10,7 @@
     {
       "engine": "ibm",
       "rule": "aria_id_unique",
-      "snippet": "aria-controls=\"v-\\d+\" aria-expanded=\"false\" type=\"button\" data-v-33e51d80",
+      "snippet": "aria-controls=\"v-\\d+\" aria-expanded=\"false\" type=\"button\" data-v-[0-9a-f]+",
       "reason": "Framework: VitePress' phone \"On this page\" button points at its menu, which is rendered only when open."
     },
     {
@@ -54,21 +54,8 @@
       "engine": "ibm",
       "rule": "aria_content_in_landmark",
       "page": "^/docs/",
-      "snippet": "(class=\"menu\" type=\"button\"|data-v-33e51d80|data-v-d82353ef)",
-      "reason": "Framework: VitePress' phone sidebar and \"On this page\" buttons sit in a bar outside the landmarks, and its 404 page has no <main>."
-    },
-    {
-      "engine": "ibm",
-      "rule": "aria_content_in_landmark",
-      "page": "^/docs/$",
-      "snippet": "class=\"skip-link\"",
-      "reason": "Docs home (a clawbio.ai page, home/MarketingLayout.vue): the skip link sits before every landmark, as on the root pages (WCAG 2.4.1 technique G1)."
-    },
-    {
-      "engine": "ibm",
-      "rule": "aria_content_in_landmark",
-      "page": "^/(benchmarks\\.html|definitions/|marketplace\\.html|releases/v0\\.7\\.0/|skills\\.html|workshop-[a-z0-9-]+\\.html)?$",
-      "reason": "Root pages: the skip link sits before every landmark, as skip links do (WCAG 2.4.1 technique G1), and the slide decks' previous/next buttons sit outside <main>. Every page has one <main> since the porting agent's landmark fix."
+      "snippet": "(class=\"menu\" type=\"button\"|aria-controls=\"v-\\d+\" aria-expanded=\"false\" type=\"button\"|<button data-v-[0-9a-f]+=\"\" type=\"button\">)",
+      "reason": "Framework: VitePress' phone sidebar and \"On this page\" buttons sit in a bar outside the landmarks (matched by markup, not by VitePress' build-specific scope hashes)."
     },
     {
       "engine": "ibm",

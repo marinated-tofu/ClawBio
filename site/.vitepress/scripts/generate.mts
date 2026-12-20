@@ -326,7 +326,6 @@ function sanitize(md: string, srcFile: string, rewrite = true): string {
 const stripFirstH1 = (md: string): string => md.replace(/^\s*#\s+(.+)\n/u, '')
 const firstH1 = (md: string): string | undefined => /^#\s+(.+)$/mu.exec(md)?.[1]?.trim()
 const yamlStr = (s: string): string => JSON.stringify(s)
-const editLink = (p: string): string => `${GH}/edit/main/${p}`
 const cleanTitle = (t: unknown): string =>
   String(t)
     .replace(/^[^\p{L}\p{N}]+\s*/u, '')
@@ -378,7 +377,7 @@ function genericPage(src: string, route: string): string {
   const body = sanitize(stripFirstH1(content), src).replaceAll(/^# /gmu, '## ')
   out(
     route,
-    `---\ntitle: ${yamlStr(title)}\nsource: ${yamlStr(src)}\neditLink: ${yamlStr(editLink(src))}\n${NOT_SEARCHED.test(src) ? 'search: false\n' : ''}---\n\n# ${title}\n\n` +
+    `---\ntitle: ${yamlStr(title)}\nsource: ${yamlStr(src)}\n${NOT_SEARCHED.test(src) ? 'search: false\n' : ''}---\n\n# ${title}\n\n` +
       `${body.trim() || '_This file is empty._'}\n`,
   )
   return title
@@ -478,7 +477,6 @@ function skillPage(s: SkillRecord, extras: [string, string, string][]): string {
   return `---
 title: ${yamlStr(s.title)}
 description: ${yamlStr(s.description)}
-editLink: ${yamlStr(editLink(s.src))}
 outline: [2, 3]
 ---
 
@@ -618,6 +616,45 @@ function checkRootUrls(
   return urls.length
 }
 
+// ---------- repository links ----------
+/** LICENSE as a page: its text, paragraph by paragraph. */
+function licensePage(): string {
+  const text = readFileSync(join(REPO, 'LICENSE'), 'utf8').trim()
+  const [heading = 'License', ...rest] = text.split(/\n\s*\n/u)
+  const paras = rest.map((p) => sanitize(p.replaceAll(/\s*\n\s*/gu, ' ').trim(), 'LICENSE', false))
+  return `---\ntitle: License\ndescription: ${yamlStr(`ClawBio is released under the ${heading.trim()}.`)}\n---\n\n# License\n\nClawBio is released under the **${heading.trim()}**.\n\n${paras.join('\n\n')}\n`
+}
+
+/**
+ * Repository path -> its page on this site (under /docs/), for every file and folder the site
+ * renders: config.ts sends a link to github.com/ClawBio/ClawBio/(blob|tree)/... to that page, on
+ * every page, hand-written or generated, and checks/repo-links.mts fails the build on one that
+ * still leaves the site.
+ */
+function repoLinks(): Record<string, string> {
+  const map: Record<string, string> = { LICENSE: '/docs/community/license', skills: '/docs/skills/' }
+  for (const [src, route] of ROUTES) {
+    map[src] = `/docs/${route}`
+    if (src.endsWith('/README.md')) {
+      map[src.slice(0, -'/README.md'.length)] = `/docs/${route}`
+    }
+  }
+  for (const name of skillNames) {
+    map[`skills/${name}`] = `/docs/skills/${name}`
+  }
+  // A folder with no README of its own: its section's first page.
+  for (const src of ROUTES.keys()) {
+    const dir = posix.dirname(src)
+    if (dir !== '.' && map[dir] === undefined) {
+      const [first] = [...ROUTES.keys()].filter((p) => posix.dirname(p) === dir).toSorted()
+      if (first !== undefined) {
+        map[dir] = map[first] ?? ''
+      }
+    }
+  }
+  return Object.fromEntries(Object.entries(map).toSorted(([a], [b]) => a.localeCompare(b)))
+}
+
 // ---------- main ----------
 function main(): void {
   for (const rel of previous) {
@@ -665,6 +702,10 @@ function main(): void {
     addSidebar(src, route, title)
     rendered.add(src)
   }
+
+  // The licence, as a page of its own, so no link leaves the site to read it.
+  out('community/license', licensePage())
+  writeFileSync(join(GEN, 'repo-links.json'), JSON.stringify(repoLinks(), null, 1))
 
   const index: SkillIndexEntry[] = skills.map(({ body: _b, evidence: _e, ...rest }) => rest)
   const py = pyproject()

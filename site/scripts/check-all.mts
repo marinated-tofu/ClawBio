@@ -45,6 +45,7 @@ const OUTPUT = [
   'test:http',
   'guard',
   'test:cvd',
+  'test:repo-links',
 ]
 /** Run alone, after the output gates (it measures performance). */
 const SERIAL = ['test:devtools']

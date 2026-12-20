@@ -132,10 +132,11 @@ export function walk(dir: string): string[] {
 /** Files of the build outside the docs' folder: the root pages and the shared assets. */
 export const walkRoot = (): string[] => walk(HOME_DIST).filter((f) => !f.startsWith('docs/'))
 
-/** Every built HTML page as a URL path under BASE (clean URLs, no 404 page). */
+/** Every built HTML page as a URL path under BASE (clean URLs, no 404 page, no redirect stub). */
 export function builtPages(): string[] {
   return walk(DIST)
     .filter((f) => f.endsWith('.html') && f !== '404.html')
+    .filter((f) => !readFileSync(join(DIST, f), 'utf8').includes('http-equiv="refresh"'))
     .map((f) => BASE + f.replace(/(^|\/)index\.html$/u, '$1').replace(/\.html$/u, ''))
     .toSorted()
 }

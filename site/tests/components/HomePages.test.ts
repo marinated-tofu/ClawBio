@@ -1,16 +1,16 @@
 // Component tests for the root pages of clawbio.ai (.vitepress/theme/home/pages): the page shells
-// around their Markdown (home/*.md, a stub here), the landing page's live numbers and its menu.
+// around their Markdown (home/*.md, a stub here) and the landing page's live numbers.
 // The live parts the Markdown places are in HomeData.test.ts.
 import { mount } from '@vue/test-utils'
 import axe from 'axe-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
 import { benchDate, benchRows, n, passing } from '../../.vitepress/theme/home/facts.ts'
 import BenchmarksPage from '../../.vitepress/theme/home/pages/BenchmarksPage.vue'
 import DefinitionsPage from '../../.vitepress/theme/home/pages/DefinitionsPage.vue'
 import LandingPage from '../../.vitepress/theme/home/pages/LandingPage.vue'
 import MarketplacePage from '../../.vitepress/theme/home/pages/MarketplacePage.vue'
 import NotFoundPage from '../../.vitepress/theme/home/pages/NotFoundPage.vue'
+import ReleaseV070 from '../../.vitepress/theme/home/pages/ReleaseV070.vue'
 
 const frontmatter = { value: { page: 'landing' } }
 const page = { value: { isNotFound: false } }
@@ -80,57 +80,14 @@ describe('root pages', () => {
       expect(benchDate).toBe('26 Jul 2026')
     })
 
-    it('opens, closes and refocuses the menu', async () => {
-      expect.hasAssertions()
-
-      let wide: ((event: MediaQueryListEvent) => void) | undefined
-      vi.stubGlobal('matchMedia', () => ({
-        addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
-          wide = listener
-        },
-        removeEventListener: vi.fn<() => void>(),
-      }))
-      const w = mount(LandingPage, { attachTo: document.body })
+    it('places its Markdown alone, framed by the one top bar and footer', () => {
+      const w = mount(LandingPage)
 
       expect(w.get('main#content').text()).toBe('Markdown')
-
-      const toggle = w.get('.nav-toggle')
-
-      await toggle.trigger('click')
-
-      expect(w.get('nav').attributes('data-open')).toBe('true')
-
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-      await nextTick()
-
-      expect(w.get('nav').attributes()).not.toHaveProperty('data-open')
-      expect(document.activeElement).toBe(toggle.element)
-
-      // Each link closes the menu (one after another: they share the menu).
-      const closes: boolean[] = []
-      for (const link of w.findAll('#nav-links a')) {
-        // oxlint-disable-next-line no-await-in-loop -- the links share one menu, so they are clicked in turn
-        await toggle.trigger('click')
-        // oxlint-disable-next-line no-await-in-loop -- as above
-        await link.trigger('click')
-        closes.push(w.get('nav').attributes('data-open') === undefined)
-      }
-
-      expect(closes).toStrictEqual(Array.from({ length: closes.length }, () => true))
-
-      await toggle.trigger('click')
-      wide?.({ matches: false } as MediaQueryListEvent)
-      await nextTick()
-
-      expect(w.get('nav').attributes('data-open')).toBe('true')
-
-      wide?.({ matches: true } as MediaQueryListEvent)
-      await nextTick()
-
-      expect(w.get('nav').attributes()).not.toHaveProperty('data-open')
+      expect(w.find('nav').exists()).toBe(false)
+      expect(w.find('footer').exists()).toBe(false)
 
       w.unmount()
-      vi.unstubAllGlobals()
     })
   })
 
@@ -139,6 +96,7 @@ describe('root pages', () => {
       ['benchmarks', BenchmarksPage],
       ['marketplace', MarketplacePage],
       ['definitions', DefinitionsPage],
+      ['release notes v0.7.0', ReleaseV070],
       ['404', NotFoundPage],
     ])('%s has no axe-core violations', async (_name, component) => {
       expect.hasAssertions()

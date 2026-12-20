@@ -17,7 +17,9 @@ import {
   folders,
   intoDocs,
   isDocsPage,
+  repoLinksPlugin,
   rewrite,
+  rewriteRepoHrefs,
   rootPageHead,
   sidebarIntoDocs,
   skills,
@@ -196,6 +198,7 @@ const community: DefaultTheme.SidebarItem[] = [
     ['Security policy', '/reference/security'],
     ['Changelog', '/community/changelog'],
     ['Retired skills', '/community/retired'],
+    ['License', '/community/license'],
     ['Project brief', '/community/brief'],
     ['Agent instructions (AGENTS.md)', '/community/agents'],
     ['Security audit', '/community/security-audit'],
@@ -330,6 +333,7 @@ export default defineConfig({
       md.use(groupIconMdPlugin)
       md.use(tabsMarkdownPlugin)
       sitePlugins(md)
+      repoLinksPlugin(md)
       // `{{ facts.pythonMin }}` anywhere in a page, code blocks included, becomes the value from
       // generated/facts.json (pyproject.toml, catalog.json), so pages never hand-type them.
       // The root pages' headings keep their ids but get no permalink (clawbio.ai never showed one).
@@ -383,7 +387,7 @@ export default defineConfig({
         const orig = md.renderer.rules[rule]
         if (orig) {
           md.renderer.rules[rule] = (tokens, idx, opts, env, self) => {
-            const html = rebase(orig(tokens, idx, opts, env, self), isDocsPage(env))
+            const html = rebase(rewriteRepoHrefs(orig(tokens, idx, opts, env, self)), isDocsPage(env))
             return isDocsPage(env) ? rebaseImages(html) : html
           }
         }
@@ -430,21 +434,13 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: facts.repo }],
     search: { provider: 'local' },
     outline: { level: [2, 3] },
-    editLink: {
-      // Serialised into the client bundle, so it must be self-contained.
-      pattern: ({ frontmatter, filePath }) =>
-        (frontmatter['editLink'] as string | undefined) ??
-        `https://github.com/ClawBio/ClawBio/blob/main/site/${filePath}`,
-      text: 'View source on GitHub',
-    },
     footer: {
       // Same links and credit line as the clawbio.ai footer.
       message: [
-        ['https://github.com/ClawBio/ClawBio', 'GitHub'],
         ['https://luma.com/clawbio', '📅 Events Calendar'],
         ['https://clawbio.ai/join/slack/', 'Slack'],
         [`${base}docs/contributing/`, 'Contributing'],
-        ['https://github.com/ClawBio/ClawBio/blob/main/LICENSE', 'MIT License'],
+        [`${base}docs/community/license`, 'MIT License'],
       ]
         .map(([href, text]) => `<a href="${href}">${text}</a>`)
         .join(''),
