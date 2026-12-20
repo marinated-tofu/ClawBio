@@ -34,8 +34,8 @@
     {
       "name": "stylesheet",
       "pattern": "^style\\.[^/]+\\.css$",
-      "gzip": 23000,
-      "brotli": 20000
+      "gzip": 26500,
+      "brotli": 22800
     },
     {
       "name": "page chunk",

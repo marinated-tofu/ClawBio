@@ -1,21 +1,26 @@
 ---
 title: ClawBio Documentation
 description: Technical documentation, tutorials, and skill reference for ClawBio, the bioinformatics-native AI agent skill library.
+layout: home
+head:
+  # The top bar's narrow-screen menu folds behind its button only once JavaScript runs.
+  - - script
+    - {}
+    - "document.documentElement.classList.add('js')"
 ---
 
-<div class="hero">
-  <h1 class="hero__title">ClawBio Documentation</h1>
-  <p class="hero__subtitle">Run real genomics with an AI agent in about ten minutes. No coding experience needed.</p>
-  <p>
-    <a href="#start-here" class="md-button md-button--primary">Start here</a>
-    &nbsp;
-    <a href="/tutorials/conversational-genome" class="md-button">Try Conversational Genome</a>
-    &nbsp;
-    <a href="https://clawbio.ai" class="md-button">ClawBio Home</a>
-    &nbsp;
-    <a href="https://github.com/ClawBio/ClawBio" class="md-button">GitHub</a>
-  </p>
-</div>
+<section class="hero">
+  <h1>ClawBio <em>Documentation</em></h1>
+  <p>Run real genomics with an AI agent in about ten minutes. No coding experience needed.</p>
+  <div class="hero-ctas">
+    <a href="#start-here" class="btn btn-primary">Start here</a>
+    <a href="/tutorials/conversational-genome" class="btn btn-secondary">Try Conversational Genome</a>
+    <a href="https://clawbio.ai" class="btn btn-secondary">ClawBio Home</a>
+    <a href="https://github.com/ClawBio/ClawBio" class="btn btn-secondary">GitHub</a>
+  </div>
+</section>
+
+<div class="vp-doc docs-home__body">
 
 ## Start here {#start-here}
 
@@ -174,97 +179,109 @@ uv sync
 uv run python clawbio.py run pharmgx --demo
 ```
 
-<h2 class="section-heading">Explore</h2>
+</div>
 
-<div class="tutorial-cards">
+<section>
+<div class="section-inner">
 
-<a class="tutorial-card" href="/tutorials/rnaseq-de-workshop">
-  <div class="tutorial-card__header">
+<h2 class="section-title">Explore</h2>
+
+<div class="features-grid">
+
+<a class="feature-card" href="/tutorials/rnaseq-de-workshop">
+  <div class="docs-home__meta">
     <span class="difficulty-badge difficulty-badge--intermediate">Hands-on workshop</span>
     <span class="time-estimate">60 min</span>
   </div>
-  <h3 class="tutorial-card__title">Build One Useful, Verifiable Skill</h3>
-  <p class="tutorial-card__desc">Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution. Includes slides and a team worksheet.</p>
+  <h3 class="feature-title">Build One Useful, Verifiable Skill</h3>
+  <p class="feature-desc">Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution. Includes slides and a team worksheet.</p>
 </a>
 
-<a class="tutorial-card" href="/tutorials/conversational-genome">
-  <div class="tutorial-card__header">
+<a class="feature-card" href="/tutorials/conversational-genome">
+  <div class="docs-home__meta">
     <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
     <span class="time-estimate">15 min</span>
   </div>
-  <h3 class="tutorial-card__title">Try Conversational Genome</h3>
-  <p class="tutorial-card__desc">Ask questions about a public genome in a hosted chat. No notebook setup. Includes live skill execution and precomputed findings, with limitations explained.</p>
+  <h3 class="feature-title">Try Conversational Genome</h3>
+  <p class="feature-desc">Ask questions about a public genome in a hosted chat. No notebook setup. Includes live skill execution and precomputed findings, with limitations explained.</p>
 </a>
 
-<a class="tutorial-card" href="/hackathon/berlin/">
-  <div class="tutorial-card__header">
+<a class="feature-card" href="/hackathon/berlin/">
+  <div class="docs-home__meta">
     <span class="difficulty-badge difficulty-badge--event">Past workshop</span>
     <span class="time-estimate">Tue 18 Aug 2026</span>
   </div>
-  <h3 class="tutorial-card__title">ClawBio + Nebius Hackathon Berlin</h3>
-  <p class="tutorial-card__desc">One day building agents that do real genomics, at Impact Hub Berlin. Free, lunch provided, Nebius credits for the best builds. Setup, tracks and running order.</p>
+  <h3 class="feature-title">ClawBio + Nebius Hackathon Berlin</h3>
+  <p class="feature-desc">One day building agents that do real genomics, at Impact Hub Berlin. Free, lunch provided, Nebius credits for the best builds. Setup, tracks and running order.</p>
 </a>
 
-<a class="tutorial-card" href="/tutorials/setup">
-  <div class="tutorial-card__header">
+<a class="feature-card" href="/tutorials/setup">
+  <div class="docs-home__meta">
     <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
     <span class="time-estimate">10 min</span>
   </div>
-  <h3 class="tutorial-card__title">Setup</h3>
-  <p class="tutorial-card__desc">Install an AI coding agent, connect it to a model provider, and run your first prompt.</p>
+  <h3 class="feature-title">Setup</h3>
+  <p class="feature-desc">Install an AI coding agent, connect it to a model provider, and run your first prompt.</p>
 </a>
 
-<a class="tutorial-card" href="/tutorials/build-a-skill">
-  <div class="tutorial-card__header">
+<a class="feature-card" href="/tutorials/build-a-skill">
+  <div class="docs-home__meta">
     <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
     <span class="time-estimate">30 min</span>
   </div>
-  <h3 class="tutorial-card__title">Build a Skill</h3>
-  <p class="tutorial-card__desc">Write a SKILL.md, add Python implementation, and submit a PR.</p>
+  <h3 class="feature-title">Build a Skill</h3>
+  <p class="feature-desc">Write a SKILL.md, add Python implementation, and submit a PR.</p>
 </a>
 
-<a class="tutorial-card" href="/skills/">
-  <div class="tutorial-card__header">
+<a class="feature-card" href="/skills/">
+  <div class="docs-home__meta">
     <span class="difficulty-badge difficulty-badge--tutorial">Reference</span>
   </div>
-  <h3 class="tutorial-card__title">Skill Library</h3>
-  <p class="tutorial-card__desc">Browse all available skills: pharmacogenomics, GWAS, scRNA-seq, equity scoring, and more.</p>
+  <h3 class="feature-title">Skill Library</h3>
+  <p class="feature-desc">Browse all available skills: pharmacogenomics, GWAS, scRNA-seq, equity scoring, and more.</p>
 </a>
 
-<a class="tutorial-card" href="/presentations/">
-  <div class="tutorial-card__header">
+<a class="feature-card" href="/presentations/">
+  <div class="docs-home__meta">
     <span class="difficulty-badge difficulty-badge--event">Slides</span>
   </div>
-  <h3 class="tutorial-card__title">Presentations</h3>
-  <p class="tutorial-card__desc">All ClawBio talks, workshops, and pitch decks in one place, newest first.</p>
+  <h3 class="feature-title">Presentations</h3>
+  <p class="feature-desc">All ClawBio talks, workshops, and pitch decks in one place, newest first.</p>
 </a>
 
-<a class="tutorial-card" href="/deployment/">
-  <div class="tutorial-card__header">
+<a class="feature-card" href="/deployment/">
+  <div class="docs-home__meta">
     <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
   </div>
-  <h3 class="tutorial-card__title">Deployment</h3>
-  <p class="tutorial-card__desc">Deploy ClawBio via Docker, Railway, or private cloud.</p>
+  <h3 class="feature-title">Deployment</h3>
+  <p class="feature-desc">Deploy ClawBio via Docker, Railway, or private cloud.</p>
 </a>
 
-<a class="tutorial-card" href="/tutorials/variant-interpretation-workshop">
-  <div class="tutorial-card__header">
+<a class="feature-card" href="/tutorials/variant-interpretation-workshop">
+  <div class="docs-home__meta">
     <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
     <span class="time-estimate">60 min</span>
   </div>
-  <h3 class="tutorial-card__title">Variant Interpretation Workshop</h3>
-  <p class="tutorial-card__desc">Annotate a real human genome in Google Colab. No installation, no terminal, no prior experience required.</p>
+  <h3 class="feature-title">Variant Interpretation Workshop</h3>
+  <p class="feature-desc">Annotate a real human genome in Google Colab. No installation, no terminal, no prior experience required.</p>
 </a>
 
-<a class="tutorial-card" href="/tutorials/30x-wgs-workshop">
-  <div class="tutorial-card__header">
+<a class="feature-card" href="/tutorials/30x-wgs-workshop">
+  <div class="docs-home__meta">
     <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
     <span class="time-estimate">40 min</span>
   </div>
-  <h3 class="tutorial-card__title">30x WGS Workshop</h3>
-  <p class="tutorial-card__desc">Explore a real 30x whole-genome sequence: structural variants, QC metrics, and pharmacogenomics beyond SNP arrays.</p>
+  <h3 class="feature-title">30x WGS Workshop</h3>
+  <p class="feature-desc">Explore a real 30x whole-genome sequence: structural variants, QC metrics, and pharmacogenomics beyond SNP arrays.</p>
 </a>
 
 </div>
 
+<div class="docs-home__links">
+
 [Skill Library](/skills/) · [SKILL.md Spec](/reference/skillmd-spec) · [Contributing](/contributing/) · [All Tutorials](/tutorials/) · [Presentations](/presentations/)
+
+</div>
+
+</div>
+</section>

@@ -10,8 +10,8 @@
     // Prettier owns line length.
     "MD013": false,
     // Inline HTML only for the elements the pages need: Vue components and <script setup>, the
-    // ported docs.clawbio.ai cards and hero (div, p, span, a, h1-h3, main, strong, code), keys and
-    // video embeds.
+    // ported docs.clawbio.ai cards and hero (div, p, span, a, h1-h3, main, strong, code), the docs
+    // home's clawbio.ai sections (section, em: the landing page's hero accent), keys and video embeds.
     "MD033": {
       "allowed_elements": [
         "BenchmarkBoard",
@@ -20,6 +20,8 @@
         "SkillStatus",
         "script",
         "main",
+        "section",
+        "em",
         "div",
         "p",
         "span",

@@ -181,6 +181,7 @@ codificante
 congresogenomica
 cpicpgx
 cruzarlas
+ctas
 depurarlo
 descargable
 diplotype

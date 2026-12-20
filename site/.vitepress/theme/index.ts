@@ -7,11 +7,13 @@ import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import 'virtual:group-icons.css'
 import './styles.css'
 import SkillStatus from './components/SkillStatus.vue'
+import Layout from './home/ThemeLayout.vue'
 import { searchDialog } from './a11y/search-dialog.ts'
 import { instantToggle } from './appearance.ts'
 
 export default {
   extends: DefaultTheme,
+  Layout,
   enhanceApp({ app }) {
     enhanceAppWithTabs(app)
     app.provide('toggle-appearance', instantToggle(app.runWithContext(useData).isDark))
