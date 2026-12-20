@@ -1,8 +1,8 @@
 // The build plugins behind the performance work: lazily hydrated default-theme parts
-// (.vitepress/lazy-theme.ts) and the marketplace's font preloads (home/.vitepress/config.ts).
+// (.vitepress/lazy-theme.ts) and the marketplace's font preloads (.vitepress/one-site.ts).
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { fontPreloads } from '../../home/.vitepress/config.ts'
+import { fontPreloads } from '../../.vitepress/one-site.ts'
 import { lazyTheme, wrapperSource } from '../../.vitepress/lazy-theme.ts'
 import { UNUSED, trimTheme } from '../../.vitepress/theme-trim.ts'
 

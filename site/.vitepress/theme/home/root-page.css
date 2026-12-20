@@ -12,3 +12,17 @@
   padding: 0;
   max-width: none;
 }
+
+/* A slide deck fills the window under the top bar; its progress bar sits on the bar's lower edge
+   and the deck's own controls stand in for the footer. */
+.cb-root .cb-deck .deck {
+  height: calc(100dvh - var(--vp-nav-height));
+}
+
+.cb-root .cb-deck .progress {
+  top: var(--vp-nav-height);
+}
+
+.cb-root-page:has(.cb-deck) .VPFooter {
+  display: none;
+}

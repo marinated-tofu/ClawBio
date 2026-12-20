@@ -25,7 +25,7 @@ import {
   toLab,
 } from './colour.ts'
 import type { Deficiency, Rgba } from './colour.ts'
-import { DIST, HOME_DIST, walk, writeReport } from './lib.ts'
+import { DIST, HOME_DIST, walk, walkRoot, writeReport } from './lib.ts'
 
 const MIN_DELTA_E = 10
 const MIN_CONTRAST = 4.5
@@ -154,7 +154,7 @@ if (process.argv[1] === import.meta.filename) {
   if (existsSync(DIST)) {
     const pages = [
       ...walk(DIST).map((f) => [f, join(DIST, f)] as const),
-      ...(existsSync(HOME_DIST) ? walk(HOME_DIST).map((f) => [`root/${f}`, join(HOME_DIST, f)] as const) : []),
+      ...(existsSync(HOME_DIST) ? walkRoot().map((f) => [`root/${f}`, join(HOME_DIST, f)] as const) : []),
     ].filter(([f]) => f.endsWith('.html'))
     for (const [f, path] of pages) {
       for (const badge of textlessBadges(readFileSync(path, 'utf8'))) {

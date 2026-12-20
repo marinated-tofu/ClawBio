@@ -71,7 +71,7 @@
     {
       "rule": "heading-level",
       "message": "Multiple <h1> are not allowed",
-      "file": "home/\\.vitepress/dist/workshop-(gwas-)?slides\\.html$",
+      "file": "\\.vitepress/dist/workshop-(gwas-)?slides\\.html$",
       "reason": "Content: the workshop slide decks give every slide an <h1>, as the original decks did. Open finding for the root pages' owner."
     },
     {

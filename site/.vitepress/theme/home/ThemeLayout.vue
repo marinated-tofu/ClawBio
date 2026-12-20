@@ -11,15 +11,20 @@ import DefaultTheme from 'vitepress/theme-without-fonts'
  * loads, with its stylesheets, only on such a page.
  */
 const HomeLayout = defineAsyncComponent(() => import('./HomeLayout.vue'))
+const DocsHome = defineAsyncComponent(() => import('./DocsHome.vue'))
 
 const { frontmatter } = useData()
 const isRootPage = computed(() => typeof frontmatter.value['page'] === 'string')
+const isDocsHome = computed(() => !isRootPage.value && frontmatter.value['layout'] === 'home')
 </script>
 
 <template>
-  <DefaultTheme.Layout :class="{ 'cb-root-page': isRootPage }">
+  <DefaultTheme.Layout>
     <template v-if="isRootPage" #page-top>
       <HomeLayout />
+    </template>
+    <template v-if="isDocsHome" #home-hero-before>
+      <DocsHome />
     </template>
   </DefaultTheme.Layout>
 </template>

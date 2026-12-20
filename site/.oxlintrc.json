@@ -24,8 +24,6 @@
   "ignorePatterns": [
     ".vitepress/dist/**",
     ".vitepress/cache/**",
-    "home/.vitepress/dist/**",
-    "home/.vitepress/cache/**",
     ".vitepress/generated/**",
     ".output/**",
     "redirects-dist/**",

@@ -7,7 +7,7 @@
 //   npm run build && npm run test:links
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
-import { BASE, DIST, HOME_BASE, HOME_DIST, fileFor, fromPublic, walk, writeReport } from './lib.ts'
+import { BASE, DIST, HOME_BASE, HOME_DIST, fileFor, fromPublic, walk, walkRoot, writeReport } from './lib.ts'
 
 /** Link text that does not say where a link goes (WCAG 2.4.4, G91). */
 const VAGUE = /^(click here|here|click|read more|more|link|this|this page|this link|go|details)$/iu
@@ -182,7 +182,7 @@ const sources = [
     .filter((f) => f.endsWith('.html'))
     .filter((f) => !fromPublic(BASE + f.replace(/(^|\/)index\.html$/u, '$1')))
     .map((f) => join(DIST, f)),
-  ...walk(HOME_DIST)
+  ...walkRoot()
     .filter((f) => f.endsWith('.html'))
     .map((f) => join(HOME_DIST, f)),
 ]

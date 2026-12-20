@@ -89,8 +89,6 @@ const vueStrict = Object.fromEntries(
 export const ignores = [
   '.vitepress/dist/**',
   '.vitepress/cache/**',
-  'home/.vitepress/dist/**',
-  'home/.vitepress/cache/**',
   '.vitepress/generated/**',
   'node_modules/**',
   'coverage/**',

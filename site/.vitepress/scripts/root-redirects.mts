@@ -1,10 +1,13 @@
-// Writes the root pages' redirects (data/root-urls.json entries whose source is "redirect", such as
-// /join/slack/) into the root pages' build (home/.vitepress/dist), one index.html each.
+// Writes the site's redirects into the build (.vitepress/dist), one small page each:
+//   - data/root-urls.json entries whose source is "redirect", such as /join/slack/;
+//   - every site/redirects/*.json file, each a {"<old path>": "<new URL>"} map (old URLs of pages
+//     that moved, such as a docs page that became part of a root page).
+// A redirect never replaces a page the build wrote: that fails the build.
 //   node .vitepress/scripts/root-redirects.mts [outDir]
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { LegacyUrl } from '../types.ts'
-import { fileFor, redirectPage } from './redirects.mts'
+import { redirectPage } from './redirects.mts'
 
 const SITE = resolve(import.meta.dirname, '../..')
 /** Page titles of the redirects, as the hand-written pages had them. */
@@ -13,15 +16,39 @@ const TITLES: Record<string, string> = { '/join/slack/': 'Join the ClawBio Slack
 /** The redirect entries of root-urls.json. */
 export const rootRedirects = (urls: LegacyUrl[]): LegacyUrl[] => urls.filter((entry) => entry[2] === 'redirect')
 
+/** Every {"from": "to"} pair of the JSON files in a folder (none when it does not exist). */
+export function redirectMaps(dir: string): [string, string][] {
+  if (!existsSync(dir)) {
+    return []
+  }
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .toSorted()
+    .flatMap((f) => Object.entries(JSON.parse(readFileSync(join(dir, f), 'utf8')) as Record<string, string>))
+}
+
+/** The file that answers a path: /a.html -> a.html, /a/ or /a -> a/index.html. */
+export const redirectFile = (from: string): string => {
+  const path = from.replace(/^\//u, '')
+  return path.endsWith('.html') ? path : join(path.replace(/\/$/u, ''), 'index.html')
+}
+
 function main(): void {
-  const out = resolve(process.argv[2] ?? join(SITE, 'home/.vitepress/dist'))
+  const out = resolve(process.argv[2] ?? join(SITE, '.vitepress/dist'))
   const urls = JSON.parse(readFileSync(join(SITE, '.vitepress/data/root-urls.json'), 'utf8')) as LegacyUrl[]
-  for (const [from, to] of rootRedirects(urls)) {
-    const file = join(out, fileFor(from))
+  const pairs: [string, string][] = [
+    ...rootRedirects(urls).map(([from, to]): [string, string] => [from, to]),
+    ...redirectMaps(join(SITE, 'redirects')),
+  ]
+  for (const [from, to] of pairs) {
+    const file = join(out, redirectFile(from))
+    if (existsSync(file)) {
+      throw new Error(`redirect ${from} -> ${to} would replace the page ${file}`)
+    }
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, redirectPage(to, 'Redirecting to', TITLES[from]))
   }
-  console.log(`[root-redirects] ${String(rootRedirects(urls).length)} -> ${out}`)
+  console.log(`[root-redirects] ${String(pairs.length)} -> ${out}`)
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${resolve(process.argv[1])}`).href) {

@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { HtmlValidate } from 'html-validate'
 import type { ConfigData, Message } from 'html-validate'
-import { BASE, DIST, HOME_DIST, fromPublic, walk, writeReport } from './lib.ts'
+import { BASE, DIST, HOME_DIST, fromPublic, walk, walkRoot, writeReport } from './lib.ts'
 
 const config: ConfigData = {
   root: true,
@@ -75,7 +75,7 @@ function pages(): string[] {
     .filter((f) => f.endsWith('.html'))
     .filter((f) => !fromPublic(BASE + f.replace(/(^|\/)index\.html$/u, '$1')))
     .map((f) => join(DIST, f))
-  const home = walk(HOME_DIST)
+  const home = walkRoot()
     .filter((f) => f.endsWith('.html'))
     .map((f) => join(HOME_DIST, f))
     .filter((f) => !readFileSync(f, 'utf8').includes('http-equiv="refresh"'))

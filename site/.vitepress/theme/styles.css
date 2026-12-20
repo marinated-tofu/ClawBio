@@ -624,3 +624,11 @@
     font-size: var(--cb-font-size-34);
   }
 }
+
+/* ---------- top bar dropdowns (Events): the top bar links' type and colour; VitePress' own
+   rules colour them on hover and when active (--vp-c-text-2, --vp-c-brand-1, mapped above) ---------- */
+.VPNavBarMenuGroup .button > span {
+  font-size: var(--cb-font-size-14);
+  font-weight: var(--cb-weight-regular);
+  color: var(--cb-text-muted);
+}

@@ -5,7 +5,7 @@
 //   npm run build && npm run guard
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { DIST, HOME_DIST, walk, writeReport } from './lib.ts'
+import { DIST, HOME_DIST, walk, walkRoot, writeReport } from './lib.ts'
 
 const RULES: [string, RegExp][] = [
   ['private key', /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/u],
@@ -57,7 +57,7 @@ const TEXT = /\.(html|js|mjs|css|json|txt|md|xml|svg|map)$/u
 /** Every text file of both builds: [path as reported and allow-listed, file on disk]. */
 const files = [
   ...walk(DIST).map((f) => [f, join(DIST, f)] as const),
-  ...walk(HOME_DIST).map((f) => [`root/${f}`, join(HOME_DIST, f)] as const),
+  ...walkRoot().map((f) => [`root/${f}`, join(HOME_DIST, f)] as const),
 ].filter(([f]) => TEXT.test(f))
 for (const [f, path] of files) {
   for (const [i, line] of readFileSync(path, 'utf8').split('\n').entries()) {

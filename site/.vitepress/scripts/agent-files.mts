@@ -1,7 +1,7 @@
 // Post-build: writes the crawler and agent discovery files into .vitepress/dist.
-//   robots.txt                              allow all, point at the sitemap VitePress writes
-//   .well-known/agent-skills/index.json     Agent Skills discovery index built from skills/catalog.json
-//   .well-known/agent-skills/<name>/SKILL.md each skill's SKILL.md, with its sha256 digest in the index
+//   robots.txt                                   allow all, point at the sitemap VitePress writes
+//   docs/.well-known/agent-skills/index.json     Agent Skills discovery index built from skills/catalog.json
+//   docs/.well-known/agent-skills/<name>/SKILL.md each skill's SKILL.md, with its sha256 digest in the index
 // The agent-files step of the one build (scripts/build.mts), separate from generate.mts, so it only touches dist.
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -11,16 +11,21 @@ import { fileURLToPath } from 'node:url'
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 const base = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
+/** The site's base: the docs' without docs/ (the one site serves both). */
+const siteBase = base.replace(/docs\/$/u, '')
 const origin = 'https://clawbio.ai'
 
-writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: ${base}\n\nSitemap: ${origin}${base}sitemap.xml\n`)
+writeFileSync(
+  join(DIST, 'robots.txt'),
+  `User-agent: *\nAllow: ${siteBase}\n\nSitemap: ${origin}${siteBase}sitemap.xml\n`,
+)
 
 interface Skill {
   name: string
   description?: string
 }
 const catalog = JSON.parse(readFileSync(join(ROOT, 'skills/catalog.json'), 'utf8')) as { skills: Skill[] }
-const out = join(DIST, '.well-known/agent-skills')
+const out = join(DIST, 'docs/.well-known/agent-skills')
 const skills = []
 for (const s of catalog.skills) {
   const src = join(ROOT, 'skills', s.name, 'SKILL.md')

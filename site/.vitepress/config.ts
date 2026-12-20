@@ -224,9 +224,9 @@ const nav: DefaultTheme.NavItem[] = [
     link: '/docs/',
     activeMatch: '^/docs/(?!skills/|benchmarks/|hackathon/|presentations/|community/|contributing/|research/)',
   },
-  { text: 'Skills', link: '/skills.html', activeMatch: String.raw`^/(skills\.html|docs/skills/)` },
-  { text: 'Benchmarks', link: '/benchmarks.html', activeMatch: String.raw`^/(benchmarks\.html|docs/benchmarks/)` },
-  { text: 'Marketplace', link: '/marketplace.html', activeMatch: String.raw`^/marketplace\.html` },
+  { text: 'Skills', link: '/skills.html', activeMatch: '^/(skills$|docs/skills/)' },
+  { text: 'Benchmarks', link: '/benchmarks.html', activeMatch: '^/(benchmarks$|docs/benchmarks/)' },
+  { text: 'Marketplace', link: '/marketplace.html', activeMatch: '^/marketplace$' },
   {
     text: 'Events',
     activeMatch: '^/(workshop-|docs/hackathon/|docs/presentations/)',
@@ -305,10 +305,17 @@ export default defineConfig({
   ],
   // The root pages (home/*.md, `page:` frontmatter) render their page component inside the shared
   // top bar, with no sidebar and no outline, and keep the complete titles their frontmatter gives.
+  // The docs home (`layout: home`) is made of the landing page's parts, in their stylesheet
+  // (.cb-landing, theme/home/DocsHome.vue) rather than the docs' typesetting.
   transformPageData(pageData) {
     if (pageData.relativePath.startsWith('docs/')) {
+      if (pageData.frontmatter['layout'] === 'home') {
+        pageData.frontmatter['pageClass'] = 'cb-landing cb-docs-home'
+        pageData.frontmatter['markdownStyles'] = false
+      }
       return
     }
+    pageData.frontmatter['pageClass'] = 'cb-root-page'
     pageData.titleTemplate = ':title'
     pageData.frontmatter['layout'] ??= 'page'
     pageData.frontmatter['sidebar'] = false

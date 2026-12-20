@@ -7,7 +7,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { optimize } from 'svgo'
-import { DIST, HOME_DIST, walk, writeReport } from './lib.ts'
+import { DIST, HOME_DIST, walk, walkRoot, writeReport } from './lib.ts'
 
 const SITE = join(import.meta.dirname, '..')
 const IMAGE = /\.(png|jpe?g|gif|webp|avif)$/iu
@@ -26,7 +26,7 @@ const used = new Map<Exception, number>(exceptions.map((e) => [e, 0]))
 
 const files = [
   ...walk(DIST).map((f) => ({ rel: `docs/${f}`, path: join(DIST, f), published: existsSync(join(SITE, 'public', f)) })),
-  ...walk(HOME_DIST).map((f) => ({ rel: `root/${f}`, path: join(HOME_DIST, f), published: false })),
+  ...walkRoot().map((f) => ({ rel: `root/${f}`, path: join(HOME_DIST, f), published: false })),
 ]
 const problems: string[] = []
 const svgNotes: string[] = []

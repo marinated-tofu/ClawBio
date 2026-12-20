@@ -32,14 +32,7 @@
       "addWords": true
     }
   ],
-  "ignorePaths": [
-    "node_modules/**",
-    ".vitepress/dist/**",
-    ".vitepress/cache/**",
-    "home/.vitepress/dist/**",
-    ".output/**",
-    "public/**"
-  ],
+  "ignorePaths": ["node_modules/**", ".vitepress/dist/**", ".vitepress/cache/**", ".output/**", "public/**"],
   "ignoreRegExpList": ["/`[^`]*`/g", "/https?:\\/\\/\\S+/g", "/\\b[0-9a-f]{7,40}\\b/g", "/\\b(rs|chr)\\d+\\w*/gi"],
   "minWordLength": 4,
   "import": ["@cspell/dict-es-es/cspell-ext.json", "@cspell/dict-medicalterms/cspell-ext.json"]

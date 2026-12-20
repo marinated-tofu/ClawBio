@@ -1,5 +1,5 @@
 {
-  "$comment": "Bundle budgets for .vitepress/dist (the docs) and, under 'home', home/.vitepress/dist (the root pages), checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under dist/assets matches the pattern (first match wins); 'initial' is the sum of the CSS, scripts and modulepreloads the home page loads up front. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout.",
+  "$comment": "Bundle budgets for .vitepress/dist, the one site (root pages and docs, one set of assets); 'initial' is the docs home (docs/index.html) and 'home.initial' the landing page, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under dist/assets matches the pattern (first match wins); 'initial' is the sum of the CSS, scripts and modulepreloads the home page loads up front. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout.",
   "files": [
     {
       "name": "app entry",
@@ -50,6 +50,12 @@
       "brotli": 19000
     },
     {
+      "name": "skills directory (skills.html only)",
+      "pattern": "^chunks/SkillsPage\\.[^/]+\\.js$",
+      "gzip": 23500,
+      "brotli": 19000
+    },
+    {
       "name": "any other script",
       "pattern": "\\.js$",
       "gzip": 16000,
@@ -57,55 +63,11 @@
     }
   ],
   "initial": {
-    "page": "index.html",
+    "page": "docs/index.html",
     "gzip": 112000,
     "brotli": 99000
   },
   "home": {
-    "files": [
-      {
-        "name": "app entry",
-        "pattern": "^app\\.[^/]+\\.js$",
-        "gzip": 1000,
-        "brotli": 900
-      },
-      {
-        "name": "framework (Vue runtime)",
-        "pattern": "^chunks/framework\\.[^/]+\\.js$",
-        "gzip": 42000,
-        "brotli": 38000
-      },
-      {
-        "name": "theme",
-        "pattern": "^chunks/theme\\.[^/]+\\.js$",
-        "gzip": 1500,
-        "brotli": 1300
-      },
-      {
-        "name": "stylesheet (every root page)",
-        "pattern": "^style\\.[^/]+\\.css$",
-        "gzip": 15000,
-        "brotli": 12500
-      },
-      {
-        "name": "page chunk",
-        "pattern": "\\.md\\.[^/]+\\.js$",
-        "gzip": 1000,
-        "brotli": 900
-      },
-      {
-        "name": "skills directory (skills.html only)",
-        "pattern": "^chunks/SkillsPage\\.[^/]+\\.js$",
-        "gzip": 23500,
-        "brotli": 19000
-      },
-      {
-        "name": "page component and its data",
-        "pattern": "\\.js$",
-        "gzip": 12500,
-        "brotli": 11000
-      }
-    ],
     "initial": {
       "page": "index.html",
       "gzip": 60000,

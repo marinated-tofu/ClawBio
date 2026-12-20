@@ -1,4 +1,4 @@
-// Bundle budgets over .vitepress/dist (the docs) and home/.vitepress/dist (the root pages): every JS
+// Bundle budgets over .vitepress/dist (the one site: root pages and docs): every JS
 // and CSS file compressed with gzip -9 and brotli q11, checked against the per-entry limits in
 // checks/budgets.json, plus the total each site's front page loads.
 // Also flags (in the report, without failing) images over images.maxBytes and <img> tags in built pages without width and height.
@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
-import { BASE, DIST, HOME_BASE, HOME_DIST, walk, writeReport } from './lib.ts'
+import { DIST, HOME_BASE, HOME_DIST, walk, writeReport } from './lib.ts'
 
 interface Rule {
   name: string
@@ -19,7 +19,7 @@ interface Budget {
   initial: { page: string; gzip: number; brotli: number }
 }
 const budgets = JSON.parse(readFileSync(new URL('budgets.json', import.meta.url), 'utf8')) as Budget & {
-  home: Budget
+  home: Pick<Budget, 'initial'>
   images: { maxBytes: number }
 }
 const measure = (file: string): { raw: number; gzip: number; brotli: number } => {
@@ -103,9 +103,9 @@ function initialLoad(
   return initial
 }
 
-const entries = assets(DIST, budgets.files, 'docs')
-const initial = initialLoad(DIST, BASE, budgets.initial, 'docs home page')
-const homeEntries = assets(HOME_DIST, budgets.home.files, 'root pages')
+// One site: one set of assets (dist/assets) for the root pages and the docs.
+const entries = assets(HOME_DIST, budgets.files, 'site')
+const initial = initialLoad(HOME_DIST, HOME_BASE, budgets.initial, 'docs home page')
 const homeInitial = initialLoad(HOME_DIST, HOME_BASE, budgets.home.initial, 'landing page')
 
 // Images: heavy files, and <img> without intrinsic size (layout shift).
@@ -127,16 +127,13 @@ const file = writeReport('size.json', {
   budgets,
   entries,
   initial,
-  home: { entries: homeEntries, initial: homeInitial },
+  home: { initial: homeInitial },
   images: images.length,
   heavyImages,
   unsizedImages: unsized,
   problems,
 })
-for (const [name, e] of [
-  ...Object.entries(entries),
-  ...Object.entries(homeEntries).map(([n, entry]) => [`root: ${n}`, entry] as const),
-]) {
+for (const [name, e] of Object.entries(entries)) {
   console.log(
     `${name.padEnd(24)} ${String(e.files).padStart(4)} files  gzip ${(e.gzip / 1024).toFixed(1)} KB  brotli ${(e.brotli / 1024).toFixed(1)} KB  largest ${e.largest} (${(e.largestGzip / 1024).toFixed(1)} KB gz)`,
   )
