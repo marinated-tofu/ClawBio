@@ -83,6 +83,6 @@ Corpas M, Guio H, Fatumo S. Agentic genomics: From pipeline automation to autono
 
 ClawBio is an open-source project founded by Manuel Corpas, who is a co-author of the article quoted on this page. A definition authored by the maintainer of a skill library, whose second condition concerns validated skill libraries, carries an obvious conflict. Three things are done about it rather than said about it: the terminology disclaimer above is the article's own and is reproduced in full; ClawBio is assessed against the definition before anyone else is, with failures published; and no ClawBio component is described as benchmarked on the basis of benchmarking performed by its authors. The article's full Declaration of Interests is published with it.
 
-ClawBio · [clawbio.ai](/) · [GitHub](https://github.com/ClawBio/ClawBio) · [Benchmarks](/benchmarks.html)
+ClawBio · [clawbio.ai](/) · [GitHub](https://github.com/ClawBio/ClawBio) · [Benchmarks](/benchmarks/)
 
 Quotations from Corpas et al., *Cell Genomics* 6, 101305 (2026), open access under CC BY-NC-ND, reproduced with attribution. {.u-mt-0p6rem}

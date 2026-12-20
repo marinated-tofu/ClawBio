@@ -141,12 +141,4 @@ workspace/
 * [Champion SKILL.md artifacts](/skills/clawpathy-autoresearch/examples/champions/readme) examples/champions/README.md
 * [scripts/deriveneff.py  (run as: python scripts/deriveneff.py rawsumstats.tsv)](/skills/clawpathy-autoresearch/examples/champions/trubetskoy_scz_finemap_0.235) examples/champions/trubetskoy_scz_finemap_0.235.md
 * [1. Python version — must show 2.7.x](/skills/clawpathy-autoresearch/examples/champions/yengo_height_ldsc_h2) examples/champions/yengo_height_ldsc_h2.md
-* [demotask — workspace skeleton](/skills/clawpathy-autoresearch/examples/demo_task/readme) examples/demo_task/README.md
-* [Rubric — demo GWAS sumstats analysis](/skills/clawpathy-autoresearch/examples/demo_task/rubric) examples/demo_task/rubric.md
-* [GWAS sumstats analysis — seed](/skills/clawpathy-autoresearch/examples/demo_task/skill/skill) examples/demo_task/skill/SKILL.md
 * [clawpathy-autoresearch — eval-driven skill tuning](/skills/clawpathy-autoresearch/examples/presentation_intro) examples/presentation_intro.md
-* [Scout report](/skills/clawpathy-autoresearch/prompts/builder) prompts/builder.md
-* [Task](/skills/clawpathy-autoresearch/prompts/executor) prompts/executor.md
-* [Task](/skills/clawpathy-autoresearch/prompts/judge) prompts/judge.md
-* [Task](/skills/clawpathy-autoresearch/prompts/proposer) prompts/proposer.md
-* [Query](/skills/clawpathy-autoresearch/prompts/scout) prompts/scout.md

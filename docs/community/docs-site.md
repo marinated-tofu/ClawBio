@@ -114,8 +114,9 @@ Only where the original fails WCAG 2.2 AA (text 4.5:1):
 
 ## Deployment
 
-* **clawbio.ai** (`.github/workflows/pages.yml`, push to main and daily): waits for a green
-  "Docs site" run for the commit, runs `npm run build` with `DOCS_BASE=/docs/`, and deploys
+* **clawbio.ai** (`.github/workflows/pages.yml`): called by `docs.yml`'s deploy job on a push to
+  main once every gate passed, and daily (then only if main's head had a green "Docs site" run).
+  It runs `npm run build` with `DOCS_BASE=/docs/` and live GitHub numbers, and deploys
   `site/.output` with GitHub Pages ("GitHub Actions" source). The redirect bundle is uploaded as
   the `docs-clawbio-ai-redirects` artifact.
 * **Fork previews** (`.github/workflows/preview.yml`, any branch but main, outside

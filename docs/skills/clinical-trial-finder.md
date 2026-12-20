@@ -111,4 +111,3 @@ The agent must NOT:
 
 * [examples/](/skills/clinical-trial-finder/examples/readme) examples/README.md
 * [Clinical Trial Finder Report](/skills/clinical-trial-finder/examples/demo_output/report) examples/demo_output/report.md
-* [Captured EUCTR Live Fixtures](/skills/clinical-trial-finder/tests/fixtures/readme) tests/fixtures/README.md

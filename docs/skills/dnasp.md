@@ -270,5 +270,3 @@ observations must be reviewed before changing published concordance counts.
 * [Contributors](/skills/dnasp/contributors) CONTRIBUTORS.md
 * [DnaSP ClawBio statistical reference](/skills/dnasp/docs/index) docs/index.md
 * [DnaSP ClawBio version history](/skills/dnasp/docs/version_history) docs/version_history.md
-* [Test input provenance](/skills/dnasp/tests/fixtures/inputs/readme) tests/fixtures/inputs/README.md
-* [Round-5 DnaSP 6.12.03 evidence used by the tests](/skills/dnasp/tests/fixtures/validation5/readme) tests/fixtures/validation5/README.md

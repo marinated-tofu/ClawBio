@@ -1,1 +1,0 @@
-import{Et as e,Zt as t,at as n,ct as r,s as i,ut as a}from"./framework.1h5IZG9L.js";/* empty css                */var o={class:`cb-docs-home-main`},s=a({__name:`DocsHomeLayout`,setup(a){return(a,s)=>(e(),n(`main`,o,[r(t(i))]))}});export{s as default};

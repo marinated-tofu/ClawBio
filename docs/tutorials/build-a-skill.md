@@ -210,6 +210,17 @@ Once your skill works, submit it to the ClawBio repository. From a local termina
 
 See [Contributing](/contributing/) for PR guidelines.
 
+## Working in a local terminal
+
+The steps above run in a notebook. In a local clone of ClawBio, start from the skill template instead:
+
+```bash
+mkdir -p skills/my-awesome-skill
+cp templates/SKILL-TEMPLATE.md skills/my-awesome-skill/SKILL.md
+```
+
+Fill in the frontmatter and the three body sections (Domain Decisions, Safety Rules, Agent Boundary) as in step 3, add synthetic demo data as in step 4, and check the file with the validator in step 7. Then [add the Python implementation](/hackathon/add-python) and [submit your skill](/hackathon/submit).
+
 ***
 
 **Previous:** [Run Your First Skill](/tutorials/run-your-first-skill) | **Next step:** [Variant Interpretation Workshop](/tutorials/variant-interpretation-workshop) — analyse a real genome hands-on.

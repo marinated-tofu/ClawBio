@@ -310,5 +310,3 @@ The skill renders a 4-panel LocusCompare visualisation for a colocalisation resu
 * [Recipe — UKB-PPP plasma pQTL](/skills/locuscompare-region-render/examples/recipes/ukb_ppp_pqtl/readme) examples/recipes/ukb_ppp_pqtl/README.md
 * [Where a locuscompare run starts](/skills/locuscompare-region-render/references/entry_points) references/entry_points.md
 * [Starting from an Open Targets page](/skills/locuscompare-region-render/references/from_open_targets) references/from_open_targets.md
-* [SORT1 dual-modality (eQTL + pQTL) golden-parity fixture](/skills/locuscompare-region-render/tests/fixtures/golden/sort1_dual_modality_eqtl_pqtl_ldl/notes) tests/fixtures/golden/sort1_dual_modality_eqtl_pqtl_ldl/notes.md
-* [Recorded Open Targets responses](/skills/locuscompare-region-render/tests/fixtures/open_targets/readme) tests/fixtures/open_targets/README.md

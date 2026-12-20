@@ -31,5 +31,5 @@ Estimated audience size was roughly 40 to 50 people, including bioinformaticians
 
 ## Related Materials
 
-* [ClawBio slides](/presentations/top-1-percent-ai-user/index.html)
+* [ClawBio slides](https://clawbio.ai/docs/presentations/top-1-percent-ai-user/)
 * [README presentations and demos section](/guide/)

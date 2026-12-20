@@ -5,7 +5,7 @@ description: >-
   the datasets and dataformat CLI tools.
 ---
 
-# Skill Name&#x20;
+# ncbi-datasets&#x20;
 
 > Download genomes, genes, virus sequences, and taxonomy data from NCBI using the datasets and dataformat CLI tools.
 

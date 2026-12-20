@@ -363,7 +363,3 @@ Chain-ready outputs: `qc_summary.json` (structured, includes `preflight.primer_o
 ## License
 
 MIT — see LICENSE file at the repository root.
-
-## More files
-
-* [Test Fixtures](/skills/claw-amplicon-qc/tests/fixtures/readme) tests/fixtures/README.md

@@ -73,4 +73,4 @@ Install Xcode command line tools: `xcode-select --install`.
 
 ***
 
-Ready? Move on to [Your First Skill](/hackathon/first-skill).
+Ready? Move on to [Your First Skill](/tutorials/build-a-skill).
