@@ -1,0 +1,422 @@
+/* kcl-hackathon-build-your-first-skill-2026: the slide styles of the former static deck (public/presentations/kcl-hackathon-build-your-first-skill-2026/index.html),
+   scoped to its SlideDeck and read through the design tokens. */
+/* stylelint-disable no-descending-specificity -- the deck's rules keep the order its own stylesheet gave them */
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 *,
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 *::before,
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 {
+  --bg: var(--cb-bg);
+  --bg2: var(--cb-bg-2);
+  --bg3: var(--cb-bg-3);
+  --border: var(--cb-border);
+  --text: var(--cb-text);
+  --muted: var(--cb-text-muted);
+  --accent: var(--cb-accent);
+  --accent2: var(--cb-link);
+  --warn: var(--cb-warn);
+  --danger: var(--cb-danger);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: var(--cb-space-64) var(--cb-space-96);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--cb-duration-400) var(--cb-ease-standard);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .slide-inner {
+  max-width: 960px;
+  width: 100%;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 h1 {
+  font-size: var(--cb-font-size-fluid-32-45vw-51);
+  font-weight: var(--cb-weight-extrabold);
+  line-height: var(--cb-leading-tight);
+  margin-bottom: var(--cb-space-16);
+  letter-spacing: var(--cb-tracking-heading);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 h2 {
+  font-size: var(--cb-font-size-fluid-22-3vw-32);
+  font-weight: var(--cb-weight-bold);
+  margin-bottom: var(--cb-space-16);
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 h3 {
+  font-size: var(--cb-font-size-19-2);
+  font-weight: var(--cb-weight-semibold);
+  margin-bottom: var(--cb-space-9-6);
+  color: var(--accent2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 p {
+  font-size: var(--cb-font-size-18-4);
+  line-height: var(--cb-leading-170);
+  color: var(--muted);
+  margin-bottom: var(--cb-space-12-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 p.big {
+  font-size: var(--cb-font-size-21-6);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .green {
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .blue {
+  color: var(--accent2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .yellow {
+  color: var(--warn);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 strong {
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 ul,
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 ol {
+  padding-left: var(--cb-space-24);
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 li {
+  font-size: var(--cb-font-size-17-6);
+  line-height: var(--cb-leading-170);
+  color: var(--muted);
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 li strong {
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 code {
+  font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: var(--cb-space-2-4) var(--cb-space-7-2);
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-14-72);
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 pre {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-19-2) var(--cb-space-24);
+  font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+  font-size: var(--cb-font-size-16-8);
+  line-height: var(--cb-leading-normal);
+  color: var(--text);
+  overflow-x: auto;
+  margin-bottom: var(--cb-space-16);
+  text-align: left;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 pre .comment {
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 pre .cmd {
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 pre .flag {
+  color: var(--accent2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .hero-sub {
+  font-size: var(--cb-font-size-22);
+  color: var(--muted);
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .hero-meta {
+  margin-top: var(--cb-space-32);
+  font-size: var(--cb-font-size-16);
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .hero-meta span {
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .four-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--cb-space-19-2);
+  margin-top: var(--cb-space-24);
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-xl);
+  padding: var(--cb-space-19-2) var(--cb-space-16);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .card .icon {
+  font-size: var(--cb-font-size-28);
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .card h3 {
+  font-size: var(--cb-font-size-16);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .card p {
+  font-size: var(--cb-font-size-14-4);
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .rules-list {
+  list-style: none;
+  padding: 0;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .rules-list li {
+  font-size: var(--cb-font-size-19-2);
+  padding: var(--cb-space-9-6) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .rules-list li:last-child {
+  border-bottom: none;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .rules-list .num {
+  color: var(--accent);
+  font-weight: var(--cb-weight-extrabold);
+  margin-right: var(--cb-space-12-8);
+  font-family: 'SF Mono', monospace;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .mission-list {
+  list-style: none;
+  padding: 0;
+  counter-reset: mission;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .mission-list li {
+  font-size: var(--cb-font-size-20-8);
+  padding: var(--cb-space-11-2) 0;
+  padding-left: var(--cb-space-40);
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .mission-list li:last-child {
+  border-bottom: none;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .mission-list li::before {
+  counter-increment: mission;
+  content: counter(mission);
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: var(--cb-weight-extrabold);
+  font-family: 'SF Mono', monospace;
+  font-size: var(--cb-font-size-22);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .bottom-note {
+  margin-top: var(--cb-space-32);
+  padding-top: var(--cb-space-16);
+  border-top: 1px solid var(--border);
+  font-size: var(--cb-font-size-16);
+  color: var(--muted);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .reveal li {
+  opacity: 0;
+  transition: opacity var(--cb-duration-300) var(--cb-ease-standard);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .reveal li.visible {
+  opacity: 1;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .links-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cb-space-24);
+  margin-top: var(--cb-space-24);
+  width: 100%;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .link-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-xl);
+  padding: var(--cb-space-24);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .link-card h3 {
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .link-card p {
+  font-size: var(--cb-font-size-15-2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .link-card code {
+  font-size: var(--cb-font-size-kbd);
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+@media (width <= 768px) {
+  .cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .slide {
+    padding: var(--cb-space-32) var(--cb-space-32);
+  }
+
+  .cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .four-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .links-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s1 {
+  margin-top: var(--cb-space-8);
+  font-size: var(--cb-font-size-15-2);
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s2 {
+  color: var(--accent2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s3 {
+  margin-bottom: var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s4 {
+  color: var(--warn);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s5 {
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s6 {
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s7 {
+  margin-top: var(--cb-space-12-8);
+  font-size: var(--cb-font-size-16);
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s8 {
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s9 {
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s10 {
+  margin-bottom: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s11 {
+  margin-bottom: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s12 {
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s13 {
+  font-size: var(--cb-font-size-17-6);
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s14 {
+  font-size: var(--cb-font-size-18-4);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s15 {
+  margin-top: var(--cb-space-16);
+  font-size: var(--cb-font-size-16);
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s16 {
+  font-size: var(--cb-font-size-11-2);
+  color: var(--muted);
+  font-weight: var(--cb-weight-regular);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s17 {
+  font-style: normal;
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s18 {
+  margin-top: var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s19 {
+  font-size: var(--cb-font-size-20-8);
+  color: var(--muted);
+  margin-top: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 .s20 {
+  margin-top: var(--cb-space-24);
+  font-size: var(--cb-font-size-16);
+  color: var(--muted);
+}
+
+/* A text run the Markdown wraps in a paragraph that the slide did not have. */
+.cb-deck.cb-deck--kcl-hackathon-build-your-first-skill-2026 p.bare {
+  all: inherit;
+  display: contents;
+}

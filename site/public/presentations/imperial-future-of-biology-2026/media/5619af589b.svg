@@ -1,0 +1,41 @@
+<svg style="width: 95%; max-width: 1300px; height: auto; max-height: 50vh; display: block; margin: 1.4rem auto 0.8rem;" viewBox="0 0 1160 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- 9 LLMs -->
+        <rect fill="#161b22" height="120" rx="10" stroke="#58a6ff" stroke-width="2" width="155" x="10" y="40"></rect>
+        <text fill="#58a6ff" font-family="Segoe UI, sans-serif" font-size="42" font-weight="800" text-anchor="middle" x="87" y="92">8</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="15" text-anchor="middle" x="87" y="120">frontier LLMs</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="87" y="142">4 vendors</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="32" font-weight="600" text-anchor="middle" x="184" y="108">×</text>
+        <!-- 12 PGx cases -->
+        <rect fill="#161b22" height="120" rx="10" stroke="#56d364" stroke-width="2" width="155" x="205" y="40"></rect>
+        <text fill="#56d364" font-family="Segoe UI, sans-serif" font-size="42" font-weight="800" text-anchor="middle" x="282" y="92">12</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="15" text-anchor="middle" x="282" y="120">PGx test cases</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="282" y="142">8 genes</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="32" font-weight="600" text-anchor="middle" x="379" y="108">×</text>
+        <!-- 3 populations -->
+        <rect fill="#161b22" height="120" rx="10" stroke="#e3b341" stroke-width="2" width="155" x="400" y="40"></rect>
+        <text fill="#e3b341" font-family="Segoe UI, sans-serif" font-size="42" font-weight="800" text-anchor="middle" x="477" y="92">3</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="15" text-anchor="middle" x="477" y="120">populations</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="477" y="142">EUR / AMR / AFR</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="32" font-weight="600" text-anchor="middle" x="574" y="108">×</text>
+        <!-- 2 conditions -->
+        <rect fill="#161b22" height="120" rx="10" stroke="#d2a8ff" stroke-width="2" width="155" x="595" y="40"></rect>
+        <text fill="#d2a8ff" font-family="Segoe UI, sans-serif" font-size="42" font-weight="800" text-anchor="middle" x="672" y="92">2</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="15" text-anchor="middle" x="672" y="120">conditions</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="672" y="142">with / without spec</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="32" font-weight="600" text-anchor="middle" x="769" y="108">×</text>
+        <!-- 3 runs -->
+        <rect fill="#161b22" height="120" rx="10" stroke="#ffa198" stroke-width="2" width="155" x="790" y="40"></rect>
+        <text fill="#ffa198" font-family="Segoe UI, sans-serif" font-size="42" font-weight="800" text-anchor="middle" x="867" y="92">3</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="15" text-anchor="middle" x="867" y="120">independent runs</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="867" y="142">stochastic test</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="32" font-weight="600" text-anchor="middle" x="964" y="108">=</text>
+        <!-- Total -->
+        <rect fill="#56d364" fill-opacity="0.14" height="160" rx="14" stroke="#56d364" stroke-width="3" width="155" x="985" y="20"></rect>
+        <text fill="#56d364" font-family="Segoe UI, sans-serif" font-size="46" font-weight="800" text-anchor="middle" x="1062" y="98">1,728</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="15" text-anchor="middle" x="1062" y="128">total</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="1062" y="148">evaluations</text>
+        <!-- Top label -->
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" letter-spacing="0.08em" text-anchor="middle" x="565" y="20">FACTORIAL DESIGN</text>
+        <!-- Bottom label -->
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="13" font-style="italic" text-anchor="middle" x="565" y="190">A ClawBio skill specification is the experimental treatment; the factor varied in the second condition.</text>
+    </svg>

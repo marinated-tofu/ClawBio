@@ -14,6 +14,8 @@ const pages: Record<string, Component> = {
   marketplace: defineAsyncComponent(() => import('./pages/MarketplacePage.vue')),
   'workshop-slides': defineAsyncComponent(() => import('./pages/DeckPage.vue')),
   'workshop-gwas-slides': defineAsyncComponent(() => import('./pages/DeckPage.vue')),
+  // The presentation decks (presentations/<deck>/index.md): their slides are the page's Markdown.
+  deck: defineAsyncComponent(() => import('./pages/DeckPage.vue')),
   definitions: defineAsyncComponent(() => import('./pages/DefinitionsPage.vue')),
   'release-v0.7.0': defineAsyncComponent(() => import('./pages/ReleaseV070.vue')),
 }

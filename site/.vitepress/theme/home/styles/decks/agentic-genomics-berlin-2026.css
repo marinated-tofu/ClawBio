@@ -1,0 +1,490 @@
+/* agentic-genomics-berlin-2026: the slide styles of the former static deck (public/presentations/agentic-genomics-berlin-2026/index.html),
+   scoped to its SlideDeck and read through the design tokens. */
+/* stylelint-disable a11y/no-spread-text -- slide text is set for a projected slide, at the widths the deck gave it */
+/* stylelint-disable no-descending-specificity -- the deck's rules keep the order its own stylesheet gave them */
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .slide-inner {
+  display: contents;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 {
+  --bg: var(--cb-bg);
+  --bg2: var(--cb-bg-2);
+  --bg3: var(--cb-bg-3);
+  --line: var(--cb-border);
+  --line2: var(--cb-bg-3);
+  --fg: var(--cb-text);
+  --fg2: var(--cb-text-body);
+  --mut: var(--cb-input-border);
+  --green: var(--cb-accent);
+  --green-hi: var(--cb-accent-hover);
+  --green-dim: var(--cb-accent);
+  --red: var(--cb-danger);
+  --orange: var(--cb-warn);
+  --blue: var(--cb-link);
+  --pad: clamp(2.5rem, 5vw, 6rem);
+
+  background: var(--bg);
+  color: var(--fg);
+  font-family:
+    Inter,
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-feature-settings:
+    'tnum' 1,
+    'cv05' 1;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 *,
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 *::before,
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--cb-space-48) var(--pad) var(--cb-space-64);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .var(--cb-duration-30000) var(--cb-ease-standard);
+  overflow: hidden;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .slide.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 90% at 50% 0%,
+    color-mix(in srgb, var(--cb-accent) var(--cb-tint-5), transparent),
+    transparent 60%
+  );
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .slide > .slide-inner > * {
+  position: relative;
+  z-index: var(--cb-z-1);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cb-space-9-6);
+  font-size: var(--cb-font-size-11-52);
+  font-weight: var(--cb-weight-semibold);
+  letter-spacing: var(--cb-tracking-180);
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .eyebrow::before {
+  content: '';
+  width: clamp(18px, 2.5vw, 34px);
+  height: 2px;
+  background: var(--green);
+  border-radius: var(--cb-radius-3);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 h1 {
+  font-size: var(--cb-font-size-fluid-42-6vw-72);
+  font-weight: var(--cb-weight-extrabold);
+  line-height: var(--cb-leading-105);
+  letter-spacing: var(--cb-tracking-display);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 h2 {
+  font-size: var(--cb-font-size-fluid-30-4vw-42);
+  font-weight: var(--cb-weight-bold);
+  line-height: var(--cb-leading-112);
+  letter-spacing: var(--cb-tracking-heading);
+  margin-bottom: var(--cb-space-17-6);
+  max-width: 22ch;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 h2.wide {
+  max-width: 32ch;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 p {
+  font-size: var(--cb-font-size-17);
+  line-height: var(--cb-leading-normal);
+  color: var(--fg2);
+  max-width: 62ch;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 p + p {
+  margin-top: var(--cb-space-11-2);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .lead {
+  font-size: var(--cb-font-size-21-6);
+  color: var(--fg);
+  max-width: 44ch;
+  line-height: var(--cb-leading-control);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .small {
+  font-size: var(--cb-font-size-13-44);
+  line-height: var(--cb-leading-compact);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .muted {
+  color: var(--mut);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 strong {
+  color: var(--fg);
+  font-weight: var(--cb-weight-title);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .green {
+  color: var(--green-hi);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .red {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .orange {
+  color: var(--orange);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .blue {
+  color: var(--blue);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .mark {
+  color: var(--fg);
+  border-bottom: 2px solid var(--green);
+  padding-bottom: var(--cb-space-0-8);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .title-slide {
+  justify-content: center;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .title-slide .sub {
+  font-size: var(--cb-font-size-25-6);
+  color: var(--fg2);
+  margin-top: var(--cb-space-17-6);
+  max-width: 34ch;
+  line-height: var(--cb-leading-control);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .byline {
+  margin-top: var(--cb-space-40);
+  padding-top: var(--cb-space-22-4);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-6-4) var(--cb-space-40);
+  align-items: baseline;
+  max-width: 60ch;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .byline .who {
+  font-size: var(--cb-font-size-fluid-16-2vw-19);
+  color: var(--fg);
+  font-weight: var(--cb-weight-semibold);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .byline .where {
+  font-size: var(--cb-font-size-13-44);
+  color: var(--mut);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .cols {
+  display: grid;
+  gap: var(--cb-space-25-6);
+  width: 100%;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .cols.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .cols.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .cols.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (aspect-ratio <=1/1) {
+  .cb-deck.cb-deck--agentic-genomics-berlin-2026 .cols.three,
+  .cb-deck.cb-deck--agentic-genomics-berlin-2026 .cols.four {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .card {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-22);
+  position: relative;
+  overflow: hidden;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--line);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .card.is-green::before {
+  background: var(--green);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .card.is-red::before {
+  background: var(--red);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .card.is-orange::before {
+  background: var(--orange);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .card .k {
+  font-size: var(--cb-font-size-11);
+  font-weight: var(--cb-weight-bold);
+  letter-spacing: var(--cb-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--mut);
+  margin-bottom: var(--cb-space-9-6);
+  display: block;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .card.is-green .k {
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .card.is-red .k {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .card.is-orange .k {
+  color: var(--orange);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .card p {
+  font-size: var(--cb-font-size-14-08);
+  max-width: none;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .stats {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  margin: var(--cb-space-16) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .stats.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .stats.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .stat {
+  padding: var(--cb-space-17-6) var(--cb-space-18);
+  border-left: 1px solid var(--line);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .stat:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .stat .n {
+  font-size: var(--cb-font-size-fluid-35-5vw-61);
+  font-weight: var(--cb-weight-extrabold);
+  line-height: var(--cb-leading-105);
+  letter-spacing: var(--cb-tracking-display);
+  color: var(--green-hi);
+  font-variant-numeric: tabular-nums;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .stat .n.red {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .stat .n.orange {
+  color: var(--orange);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .stat .n.plain {
+  color: var(--fg);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .stat .l {
+  margin-top: var(--cb-space-8-8);
+  font-size: var(--cb-font-size-12);
+  color: var(--mut);
+  line-height: var(--cb-leading-title);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .figwrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cb-space-12-8);
+  min-height: 0;
+  flex: 1;
+  justify-content: center;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .fig {
+  max-width: 100%;
+  max-height: 58vh;
+  object-fit: contain;
+  border-radius: var(--cb-radius-xl);
+  background: var(--cb-banner-text);
+  padding: var(--cb-space-9-6);
+  border: 1px solid var(--line);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .cap {
+  font-size: var(--cb-font-size-12-8);
+  color: var(--fg2);
+  text-align: center;
+  max-width: 80ch;
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 pre {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--green);
+  border-radius: var(--cb-radius-xl);
+  padding: var(--cb-space-22-4);
+  margin: var(--cb-space-16) 0;
+  max-width: 80ch;
+  overflow-x: auto;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 pre code {
+  font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', monospace;
+  color: var(--fg);
+  font-size: var(--cb-font-size-14-08);
+  line-height: var(--cb-leading-relaxed);
+  white-space: pre;
+  display: block;
+  background: none;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 code {
+  font-family: 'SF Mono', 'JetBrains Mono', monospace;
+  color: var(--green-hi);
+  background: var(--bg3);
+  padding: var(--cb-space-1-6) var(--cb-space-6-4);
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-14-4);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .statement {
+  font-size: var(--cb-font-size-fluid-30-4vw-42);
+  font-weight: var(--cb-weight-semibold);
+  line-height: var(--cb-leading-heading);
+  letter-spacing: var(--cb-tracking-neg-17);
+  color: var(--fg);
+  max-width: 26ch;
+  border-left: 3px solid var(--green);
+  padding-left: var(--cb-space-25-6);
+  margin: var(--cb-space-16) 0;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .kicker {
+  font-size: var(--cb-font-size-17-92);
+  color: var(--fg2);
+  max-width: 60ch;
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .notes {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 44vh;
+  overflow: auto;
+  display: none;
+  background: color-mix(in srgb, var(--cb-bg) 97%, transparent);
+  border-top: 1px solid var(--line);
+  padding: var(--cb-space-22-4) var(--pad) var(--cb-space-35-2);
+  z-index: var(--cb-z-2);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .notes.show {
+  display: block;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .notes p {
+  font-size: var(--cb-font-size-16);
+  color: var(--fg2);
+  max-width: 90ch;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .notes .k {
+  font-size: var(--cb-font-size-11);
+  letter-spacing: var(--cb-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--green);
+  display: block;
+  margin-bottom: var(--cb-space-8);
+  font-weight: var(--cb-weight-bold);
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .title-split {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: var(--cb-space-64);
+  align-items: center;
+  width: 100%;
+}
+
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 .title-split .tile {
+  width: 100%;
+  max-width: clamp(240px, 26vw, 420px);
+  aspect-ratio: 1;
+  border-radius: var(--cb-radius-3xl);
+  border: 1px solid var(--line);
+  justify-self: end;
+}
+
+@media (aspect-ratio <=1.2/1) {
+  .cb-deck.cb-deck--agentic-genomics-berlin-2026 .title-split {
+    grid-template-columns: 1fr;
+  }
+
+  .cb-deck.cb-deck--agentic-genomics-berlin-2026 .title-split .tile {
+    display: none;
+  }
+}
+
+/* A text run the Markdown wraps in a paragraph that the slide did not have. */
+.cb-deck.cb-deck--agentic-genomics-berlin-2026 p.bare {
+  all: inherit;
+  display: contents;
+}

@@ -1,0 +1,161 @@
+/* genomebook-pca: the styles of the former public/presentations/genomebook/pca.html, scoped to
+   GenomebookPca and read through the design tokens. */
+.gb-app.gb-app--pca {
+  --bg: var(--cb-bg);
+  --bg2: var(--cb-bg-2);
+  --bg3: var(--cb-bg-3);
+  --border: var(--cb-border);
+  --text: var(--cb-text);
+  --muted: var(--cb-text-muted);
+  --green: var(--cb-accent);
+  --blue: var(--cb-link);
+  --red: var(--cb-danger);
+  --purple: var(--cb-tutorial);
+  --orange: var(--cb-warn);
+  --pink: var(--cb-tutorial);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.gb-app.gb-app--pca * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.gb-app.gb-app--pca .header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: var(--cb-space-11-2) var(--cb-space-24);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.gb-app.gb-app--pca .header h1 {
+  font-size: var(--cb-font-size-17-6);
+  font-weight: var(--cb-weight-extrabold);
+}
+
+.gb-app.gb-app--pca .header h1 span {
+  color: var(--green);
+}
+
+.gb-app.gb-app--pca .header a {
+  color: var(--blue);
+  text-decoration: none;
+  font-size: var(--cb-font-size-12);
+}
+
+.gb-app.gb-app--pca .controls {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: var(--cb-space-8) var(--cb-space-24);
+  display: flex;
+  gap: var(--cb-space-16);
+  align-items: center;
+  font-size: var(--cb-font-size-12-48);
+  flex-shrink: 0;
+}
+
+.gb-app.gb-app--pca .controls label {
+  color: var(--muted);
+}
+
+.gb-app.gb-app--pca .controls select {
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-sm);
+  padding: var(--cb-space-4-8) var(--cb-space-8);
+  font-size: var(--cb-font-size-12-48);
+}
+
+.gb-app.gb-app--pca .info {
+  font-size: var(--cb-font-size-12);
+  color: var(--muted);
+}
+
+.gb-app.gb-app--pca .chart-area {
+  flex: 1;
+  position: relative;
+}
+
+.gb-app.gb-app--pca canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gb-app.gb-app--pca .tooltip {
+  position: fixed;
+  background: var(--bg2);
+  border: 1px solid var(--green);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-12-8);
+  font-size: var(--cb-font-size-12-48);
+  max-width: 320px;
+  pointer-events: none;
+  display: none;
+  z-index: var(--cb-z-100);
+  line-height: var(--cb-leading-150);
+}
+
+.gb-app.gb-app--pca .tt-name {
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-14-08);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.gb-app.gb-app--pca .tt-row {
+  margin-top: var(--cb-space-2-4);
+  font-size: var(--cb-font-size-12);
+}
+
+.gb-app.gb-app--pca .tt-label {
+  color: var(--muted);
+  font-size: var(--cb-font-size-11);
+  text-transform: uppercase;
+}
+
+.gb-app.gb-app--pca .legend {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-9-6) var(--cb-space-12-8);
+  font-size: var(--cb-font-size-11-2);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.gb-app.gb-app--pca .legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--cb-space-6-4);
+  margin: var(--cb-space-2-4) 0;
+}
+
+.gb-app.gb-app--pca .legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.gb-app.gb-app--pca .legend-label {
+  color: var(--muted);
+}
+
+.gb-app.gb-app--pca .legend-label:hover {
+  color: var(--text);
+}

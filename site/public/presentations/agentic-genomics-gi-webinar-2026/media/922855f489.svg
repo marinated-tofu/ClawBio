@@ -1,0 +1,16 @@
+<svg style="width: 88%; max-width: 1000px; height: auto; display: block; margin: 0.4rem auto 0.6rem;" viewBox="0 0 1000 130" xmlns="http://www.w3.org/2000/svg">
+        <rect fill="#161b22" height="60" rx="8" stroke="#adbac7" stroke-width="1.5" width="380" x="20" y="20"></rect>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" letter-spacing="0.05em" text-anchor="middle" x="210" y="44">FIRST WAVE</text>
+        <text fill="#e6edf3" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="210" y="64">Information retrieval · chat · summarisation</text>
+        <line stroke="#58a6ff" stroke-width="2" x1="410" x2="590" y1="50" y2="50"></line>
+        <polygon fill="#58a6ff" points="590,50 580,44 580,56"></polygon>
+        <text fill="#58a6ff" font-family="Segoe UI, sans-serif" font-size="11" font-style="italic" text-anchor="middle" x="500" y="38">tool use, code execution</text>
+        <rect fill="#161b22" height="60" rx="8" stroke="#56d364" stroke-width="2" width="380" x="600" y="20"></rect>
+        <text fill="#56d364" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" letter-spacing="0.05em" text-anchor="middle" x="790" y="44">SECOND WAVE</text>
+        <text fill="#e6edf3" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="790" y="64">Autonomous execution · multi-step planning</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" x="20" y="110">Bottleneck:</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" x="105" y="110">code production</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="14" x="220" y="110">→</text>
+        <text fill="#56d364" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" x="245" y="110">validation &amp; judgement</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="11" font-style="italic" text-anchor="end" x="980" y="110">researcher: producer → evaluator</text>
+    </svg>

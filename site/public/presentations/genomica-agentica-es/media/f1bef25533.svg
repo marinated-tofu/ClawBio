@@ -1,0 +1,27 @@
+<svg style="width: 88%; max-width: 900px; height: auto; display: block; margin: 0.4rem auto 0.8rem;" viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="tierGrad" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0%" stop-color="#56d364"></stop>
+                    <stop offset="50%" stop-color="#58a6ff"></stop>
+                    <stop offset="100%" stop-color="#d2a8ff"></stop>
+                </linearGradient>
+            </defs>
+            <!-- Tier 1: Research -->
+            <polygon fill="#56d364" fill-opacity="0.18" points="20,180 240,180 220,130 40,130" stroke="#56d364" stroke-width="2"></polygon>
+            <text fill="#56d364" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" text-anchor="middle" x="130" y="158">Calidad investigación</text>
+            <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle" x="130" y="200">Exploración de hipótesis</text>
+            <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="11" text-anchor="middle" x="130" y="216">Tests unitarios, todas las salidas revisadas</text>
+            <!-- Tier 2: Benchmarked -->
+            <polygon fill="#58a6ff" fill-opacity="0.20" points="260,130 540,130 520,80 280,80" stroke="#58a6ff" stroke-width="2"></polygon>
+            <text fill="#58a6ff" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" text-anchor="middle" x="400" y="108">Benchmarked</text>
+            <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle" x="400" y="150">Análisis publicables</text>
+            <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="11" text-anchor="middle" x="400" y="166">Referencias públicas (GIAB), métricas publicadas</text>
+            <!-- Tier 3: Clinical -->
+            <polygon fill="#d2a8ff" fill-opacity="0.22" points="560,80 880,80 870,20 570,20" stroke="#d2a8ff" stroke-width="2"></polygon>
+            <text fill="#d2a8ff" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" text-anchor="middle" x="720" y="58">Calidad clínica</text>
+            <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle" x="720" y="100">Atención al paciente, informes diagnósticos</text>
+            <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="11" text-anchor="middle" x="720" y="116">Validación externa multicentro, paquetes firmados, CLIA/CAP</text>
+            <!-- Axis arrow -->
+            <line stroke="#30363d" stroke-dasharray="3,3" stroke-width="1" x1="20" x2="880" y1="200" y2="200"></line>
+            <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" x="20" y="14">Rigor de validación, consecuencia del error →</text>
+        </svg>

@@ -1,0 +1,699 @@
+/* kcl-scgg-agentic-genomics-2026: the slide styles of the former static deck (public/presentations/kcl-scgg-agentic-genomics-2026/index.html),
+   scoped to its SlideDeck and read through the design tokens. */
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .slide-inner {
+  display: contents;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 *,
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 *::before,
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 {
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background: var(--cb-bg);
+  color: var(--cb-text);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: var(--cb-space-32) var(--cb-space-80);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--cb-duration-400) var(--cb-ease-standard);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .slide.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 h1 {
+  font-size: var(--cb-font-size-fluid-32-45vw-51);
+  font-weight: var(--cb-weight-bold);
+  text-align: center;
+  line-height: var(--cb-leading-heading);
+  margin-bottom: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 h2 {
+  font-size: var(--cb-font-size-36);
+  font-weight: var(--cb-weight-semibold);
+  text-align: center;
+  line-height: var(--cb-leading-snug);
+  margin-bottom: var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 h3 {
+  font-size: var(--cb-font-size-23-2);
+  font-weight: var(--cb-weight-medium);
+  color: var(--cb-text-body);
+  text-align: center;
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 p,
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 li {
+  font-size: var(--cb-font-size-20-8);
+  line-height: var(--cb-leading-normal);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 ul {
+  list-style: none;
+  text-align: left;
+  max-width: 85%;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 ul li {
+  padding: var(--cb-space-6-4) 0;
+  padding-left: var(--cb-space-24);
+  position: relative;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 ul li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .small {
+  font-size: var(--cb-font-size-16);
+  color: var(--cb-text-body);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .accent {
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .green {
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .orange {
+  color: var(--cb-warn);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .red {
+  color: var(--cb-advanced);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .purple {
+  color: var(--cb-tutorial);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .muted {
+  color: var(--cb-input-border);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .highlight {
+  background: color-mix(in srgb, var(--cb-link) var(--cb-tint-15), transparent);
+  padding: var(--cb-space-2-4) var(--cb-space-6-4);
+  border-radius: var(--cb-radius-sm);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cb-space-40);
+  width: 92%;
+  align-items: start;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .two-col > * {
+  text-align: left;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--cb-space-25-6);
+  width: 92%;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .four-col {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--cb-space-19-2);
+  width: 92%;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .center {
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .content {
+  width: 92%;
+  max-width: 1200px;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .gap {
+  margin-top: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .card {
+  background: var(--cb-bg-2);
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-xl);
+  padding: var(--cb-space-19-2);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .card h3 {
+  font-size: var(--cb-font-size-fluid-16-2vw-19);
+  color: var(--cb-text);
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .card p {
+  font-size: var(--cb-font-size-14-08);
+  color: var(--cb-text-body);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .card .emoji {
+  font-size: var(--cb-font-size-28);
+  display: block;
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--cb-space-19-2);
+  width: 92%;
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .stat {
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .stat .num {
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .stat .label {
+  font-size: var(--cb-font-size-14-08);
+  color: var(--cb-text-body);
+  margin-top: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 pre {
+  background: var(--cb-bg-2);
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-16) var(--cb-space-20-8);
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: var(--cb-font-size-15-2);
+  line-height: var(--cb-leading-150);
+  text-align: left;
+  overflow-x: auto;
+  max-width: 92%;
+  width: fit-content;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 code {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .cmd {
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .out {
+  color: var(--cb-text-body);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .val {
+  color: var(--cb-warn);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .comment {
+  color: var(--cb-input-border);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .section-label {
+  display: inline-block;
+  background: var(--cb-link);
+  color: var(--cb-bg);
+  font-size: var(--cb-font-size-15-2);
+  font-weight: var(--cb-weight-bold);
+  padding: var(--cb-space-4) var(--cb-space-12);
+  border-radius: var(--cb-radius-20);
+  margin-bottom: var(--cb-space-12-8);
+  letter-spacing: var(--cb-tracking-step);
+  text-transform: uppercase;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .notes {
+  display: none;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .title-slide h1 {
+  font-size: var(--cb-font-size-fluid-30-4vw-42);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .title-slide .subtitle {
+  font-size: var(--cb-font-size-20-8);
+  color: var(--cb-text-body);
+  margin-top: var(--cb-space-8);
+  max-width: 85%;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .title-slide .author {
+  margin-top: var(--cb-space-32);
+  font-size: var(--cb-font-size-fluid-16-2vw-19);
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .title-slide .meta {
+  margin-top: var(--cb-space-8);
+  font-size: var(--cb-font-size-15-2);
+  color: var(--cb-input-border);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .prs-table {
+  width: 92%;
+  max-width: 1000px;
+  border-collapse: collapse;
+  margin-top: var(--cb-space-12-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .prs-table th,
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .prs-table td {
+  padding: var(--cb-space-6-4) var(--cb-space-14-4);
+  text-align: left;
+  border-bottom: 1px solid var(--cb-border);
+  font-size: var(--cb-font-size-16-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .prs-table th {
+  color: var(--cb-text-body);
+  font-weight: var(--cb-weight-semibold);
+  font-size: var(--cb-font-size-14-08);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-label);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .prs-table .low {
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .prs-table .avg {
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .prs-table .elevated {
+  color: var(--cb-warn);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .prs-table .high {
+  color: var(--cb-advanced);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .prs-table .skip {
+  color: var(--cb-input-border);
+  font-style: italic;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .prs-table .self {
+  color: var(--cb-accent-hover);
+  font-weight: var(--cb-weight-bold);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .figure-placeholder {
+  background: var(--cb-bg-2);
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-xl);
+  padding: var(--cb-space-24);
+  width: 92%;
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .figure-placeholder code {
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .clawbio-corner-logo {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: var(--cb-z-100);
+  width: 52px;
+  height: 52px;
+  border-radius: var(--cb-radius-lg);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s1 {
+  max-width: 100%;
+  max-height: 50vh;
+  border-radius: var(--cb-radius-lg);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s2 {
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s3 {
+  font-size: var(--cb-font-size-18-4);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s4 {
+  font-size: var(--cb-font-size-23-2);
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s5 {
+  border-color: var(--cb-input-border);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s6 {
+  border-color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s7 {
+  margin-top: var(--cb-space-32);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s8 {
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s9 {
+  font-size: var(--cb-font-size-25-6);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s10 {
+  margin-top: var(--cb-space-24);
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s11 {
+  width: 130px;
+  height: 130px;
+  border-radius: var(--cb-radius-lg);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s12 {
+  margin: 0;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s13 {
+  margin: 0;
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s14 {
+  text-align: left;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s15 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cb-space-25-6);
+  margin-top: var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s16 {
+  margin-top: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s17 {
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s18 {
+  border-color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s19 {
+  border-color: var(--cb-warn);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s20 {
+  border-color: var(--cb-tutorial);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s21 {
+  margin-top: var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s22 {
+  margin: 0;
+  max-width: 38%;
+  text-align: right;
+  color: var(--cb-text-body);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s23 {
+  max-height: 22vh;
+  border-radius: var(--cb-radius-lg);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s24 {
+  margin-top: var(--cb-space-19-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cb-space-25-6);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s25 {
+  margin: 0;
+  font-size: var(--cb-font-size-13-44);
+  color: var(--cb-text-body);
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s26 {
+  background: var(--cb-bg-2);
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-md);
+  padding: var(--cb-space-8) var(--cb-space-16);
+  max-width: 70%;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s27 {
+  max-width: 92%;
+  max-height: 62vh;
+  border-radius: var(--cb-radius-xl);
+  margin: 0 auto;
+  display: block;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s28 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: var(--cb-space-12-8);
+  width: 92%;
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s29 {
+  max-width: 90%;
+  max-height: 60vh;
+  border-radius: var(--cb-radius-xl);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s30 {
+  margin-top: var(--cb-space-12-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s31 {
+  margin-top: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s32 {
+  max-width: 95%;
+  max-height: 58vh;
+  border-radius: var(--cb-radius-xl);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s33 {
+  margin-top: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s34 {
+  max-width: 85%;
+  max-height: 62vh;
+  border-radius: var(--cb-radius-md);
+  background: var(--cb-banner-text);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s35 {
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s36 {
+  font-size: var(--cb-font-size-20-8);
+  margin: 0 0 var(--cb-space-9-6) 0;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s37 {
+  margin: 0 0 var(--cb-space-6-4) 0;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s38 {
+  margin: 0 0 var(--cb-space-16) 0;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s39 {
+  margin: 0;
+  padding-left: var(--cb-space-17-6);
+  line-height: var(--cb-leading-170);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s40 {
+  margin-top: var(--cb-space-16);
+  font-size: var(--cb-font-size-12-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s41 {
+  margin-top: var(--cb-space-12-8);
+  align-items: center;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s42 {
+  margin: var(--cb-space-4-8) 0 var(--cb-space-6-4) 0;
+  color: var(--cb-text-body);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s43 {
+  margin-top: var(--cb-space-3-2);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s44 {
+  margin-top: var(--cb-space-8);
+  font-size: var(--cb-font-size-12);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s45 {
+  margin-top: var(--cb-space-24);
+  font-size: var(--cb-font-size-17-6);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s46 {
+  text-align: left;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s47 {
+  font-size: var(--cb-font-size-17-6);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s48 {
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s49 {
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s50 {
+  max-width: 90%;
+  margin: 0 auto;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s51 {
+  border-color: var(--cb-accent-hover);
+  border-width: 2px;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s52 {
+  border-color: var(--cb-border);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s53 {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--cb-radius-md);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s54 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s55 {
+  margin-top: var(--cb-space-19-2);
+  display: flex;
+  justify-content: center;
+  gap: var(--cb-space-32);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s56 {
+  margin-top: var(--cb-space-12-8);
+  font-size: var(--cb-font-size-20-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s57 {
+  margin-top: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s58 {
+  max-width: 100%;
+  max-height: 60vh;
+  border-radius: var(--cb-radius-lg);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s59 {
+  max-width: 100%;
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s60 {
+  width: 150px;
+  height: 150px;
+  border-radius: var(--cb-radius-lg);
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s61 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s62 {
+  max-width: 100%;
+  max-height: 65vh;
+  border-radius: var(--cb-radius-lg);
+}
+
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 .s63 {
+  font-size: var(--cb-font-size-30-4);
+}
+
+/* A text run the Markdown wraps in a paragraph that the slide did not have. */
+.cb-deck.cb-deck--kcl-scgg-agentic-genomics-2026 p.bare {
+  all: inherit;
+  display: contents;
+}

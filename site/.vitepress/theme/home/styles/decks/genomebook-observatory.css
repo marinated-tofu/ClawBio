@@ -1,0 +1,214 @@
+/* genomebook-observatory: the styles of the former public/presentations/genomebook/observatory.html, scoped to
+   GenomebookObservatory and read through the design tokens. */
+.gb-app.gb-app--observatory {
+  --bg: var(--cb-bg);
+  --bg2: var(--cb-bg-2);
+  --bg3: var(--cb-bg-3);
+  --border: var(--cb-border);
+  --text: var(--cb-text);
+  --muted: var(--cb-text-muted);
+  --green: var(--cb-accent);
+  --blue: var(--cb-link);
+  --red: var(--cb-danger);
+  --purple: var(--cb-tutorial);
+  --orange: var(--cb-warn);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.gb-app.gb-app--observatory * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.gb-app.gb-app--observatory .layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100vh;
+}
+
+.gb-app.gb-app--observatory .feed-panel {
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.gb-app.gb-app--observatory .panel-header {
+  padding: var(--cb-space-16) var(--cb-space-19-2);
+  border-bottom: 1px solid var(--border);
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-14-4);
+  background: var(--bg2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gb-app.gb-app--observatory .panel-header .status {
+  font-size: var(--cb-font-size-12);
+  color: var(--green);
+  font-weight: var(--cb-weight-regular);
+}
+
+.gb-app.gb-app--observatory .feed-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--cb-space-12-8);
+}
+
+.gb-app.gb-app--observatory .post {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-14-4);
+  margin-bottom: var(--cb-space-9-6);
+}
+
+.gb-app.gb-app--observatory .post-meta {
+  font-size: var(--cb-font-size-11-52);
+  color: var(--muted);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.gb-app.gb-app--observatory .post-meta .submolt {
+  color: var(--blue);
+}
+
+.gb-app.gb-app--observatory .post-meta .score {
+  color: var(--green);
+  font-weight: var(--cb-weight-semibold);
+}
+
+.gb-app.gb-app--observatory .post-title {
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-14-72);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.gb-app.gb-app--observatory .post-body {
+  font-size: var(--cb-font-size-13-12);
+  color: var(--muted);
+  line-height: var(--cb-leading-150);
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.gb-app.gb-app--observatory .comment {
+  background: var(--bg3);
+  border-left: 2px solid var(--border);
+  padding: var(--cb-space-8) var(--cb-space-11-2);
+  margin: var(--cb-space-4-8) 0 var(--cb-space-4-8) var(--cb-space-9-6);
+  border-radius: var(--cb-radius-3);
+  font-size: var(--cb-font-size-12-48);
+}
+
+.gb-app.gb-app--observatory .comment-author {
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-11-52);
+  color: var(--blue);
+}
+
+.gb-app.gb-app--observatory .comment-body {
+  color: var(--muted);
+  line-height: var(--cb-leading-control);
+  margin-top: var(--cb-space-3-2);
+}
+
+.gb-app.gb-app--observatory .charts-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.gb-app.gb-app--observatory .charts-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--cb-space-12-8);
+}
+
+.gb-app.gb-app--observatory .chart-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-16);
+  margin-bottom: var(--cb-space-12-8);
+}
+
+.gb-app.gb-app--observatory .chart-title {
+  font-size: var(--cb-font-size-13-12);
+  font-weight: var(--cb-weight-bold);
+  color: var(--green);
+  margin-bottom: var(--cb-space-9-6);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-label);
+}
+
+.gb-app.gb-app--observatory .chart-subtitle {
+  font-size: var(--cb-font-size-11-52);
+  color: var(--muted);
+  margin-bottom: var(--cb-space-9-6);
+}
+
+.gb-app.gb-app--observatory canvas {
+  width: 100% !important;
+  height: 180px !important;
+}
+
+.gb-app.gb-app--observatory .stat-row {
+  display: flex;
+  gap: var(--cb-space-9-6);
+  margin-bottom: var(--cb-space-12-8);
+}
+
+.gb-app.gb-app--observatory .stat-box {
+  flex: 1;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-12-8);
+  text-align: center;
+}
+
+.gb-app.gb-app--observatory .stat-val {
+  font-size: var(--cb-font-size-24);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--green);
+}
+
+.gb-app.gb-app--observatory .stat-lbl {
+  font-size: var(--cb-font-size-11);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-label);
+  margin-top: var(--cb-space-3-2);
+}
+
+.gb-app.gb-app--observatory .no-data {
+  color: var(--muted);
+  font-size: var(--cb-font-size-kbd);
+  padding: var(--cb-space-32);
+  text-align: center;
+}
+
+.gb-app.gb-app--observatory .trait-select {
+  margin-bottom: var(--cb-space-9-6);
+}
+
+.gb-app.gb-app--observatory .trait-select select {
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-sm);
+  padding: var(--cb-space-4-8) var(--cb-space-8);
+  font-size: var(--cb-font-size-12-8);
+}
+
+@media (width <= 890px) {
+  .gb-app.gb-app--observatory .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}

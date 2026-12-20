@@ -1,0 +1,42 @@
+<svg style="width: 92%; max-width: 1040px; height: auto; max-height: 58vh; display: block; margin: 0.4rem auto 0;" viewBox="0 0 1000 360" xmlns="http://www.w3.org/2000/svg">
+        <style>.lbl { font-family: 'Segoe UI', sans-serif; }</style>
+
+        <!-- y reference: baseline y=300 (0%), 100% at y=40, so 1% = 2.6px -->
+        <line stroke="#30363d" stroke-width="1.5" x1="110" x2="950" y1="300" y2="300"></line>
+        <text class="lbl" fill="#6e7681" font-size="12" text-anchor="end" x="100" y="305">0%</text>
+        <text class="lbl" fill="#6e7681" font-size="12" text-anchor="end" x="100" y="175">50%</text>
+        <text class="lbl" fill="#6e7681" font-size="12" text-anchor="end" x="100" y="45">100%</text>
+
+        <!-- 100% / clinical-grade target line -->
+        <line stroke="#56d364" stroke-dasharray="7 5" stroke-width="1.6" x1="110" x2="950" y1="40" y2="40"></line>
+        <text class="lbl" fill="#56d364" font-size="12.5" font-weight="600" text-anchor="end" x="948" y="33">≈100% for every ancestry when the skill is executed</text>
+
+        <!-- Bar 1: curated benchmark ~96% (the misleading headline) -->
+        <rect fill="#6e7681" height="250" opacity="0.55" rx="4" width="110" x="160" y="50"></rect>
+        <text class="lbl" fill="#adbac7" font-size="18" font-weight="800" text-anchor="middle" x="215" y="40">~96%</text>
+        <text class="lbl" fill="#adbac7" font-size="13" font-weight="600" text-anchor="middle" x="215" y="322">Curated cases</text>
+        <text class="lbl" fill="#6e7681" font-size="11.5" text-anchor="middle" x="215" y="340">(what the paper reports)</text>
+
+        <!-- Bar 2: European 72% -->
+        <rect fill="#56d364" height="187" rx="4" width="110" x="365" y="113"></rect>
+        <text class="lbl" fill="#56d364" font-size="20" font-weight="800" text-anchor="middle" x="420" y="103">72%</text>
+        <text class="lbl" fill="#e6edf3" font-size="13" font-weight="600" text-anchor="middle" x="420" y="322">European</text>
+        <text class="lbl" fill="#6e7681" font-size="11.5" text-anchor="middle" x="420" y="340">Corpas family</text>
+
+        <!-- Bar 3: Latin American 51% -->
+        <rect fill="#e3b341" height="133" rx="4" width="110" x="570" y="167"></rect>
+        <text class="lbl" fill="#e3b341" font-size="20" font-weight="800" text-anchor="middle" x="625" y="157">51%</text>
+        <text class="lbl" fill="#e6edf3" font-size="13" font-weight="600" text-anchor="middle" x="625" y="322">Latin American</text>
+        <text class="lbl" fill="#6e7681" font-size="11.5" text-anchor="middle" x="625" y="340">Peruvian Genome Project</text>
+
+        <!-- Bar 4: East African 40% -->
+        <rect fill="#ffa198" height="104" rx="4" width="110" x="775" y="196"></rect>
+        <text class="lbl" fill="#ffa198" font-size="20" font-weight="800" text-anchor="middle" x="830" y="186">40%</text>
+        <text class="lbl" fill="#e6edf3" font-size="13" font-weight="600" text-anchor="middle" x="830" y="322">East African</text>
+        <text class="lbl" fill="#6e7681" font-size="11.5" text-anchor="middle" x="830" y="340">Uganda Genome Resource</text>
+
+        <!-- the gradient arrow across the three real-genome bars -->
+        <path d="M 420 108 L 830 191" fill="none" opacity="0.9" stroke="#ffa198" stroke-dasharray="2 4" stroke-width="2"></path>
+        <polygon fill="#ffa198" points="833,193 821,186 826,180"></polygon>
+        <text class="lbl" fill="#ffa198" font-size="13" font-style="italic" font-weight="700" text-anchor="middle" x="625" y="128">the gradient: accuracy falls with distance from the European reference</text>
+    </svg>

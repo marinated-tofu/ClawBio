@@ -1,0 +1,31 @@
+<svg style="width:88%; max-width:1100px; height:auto; max-height:50vh; display:block; margin:0.6rem auto 0.4rem;" viewBox="0 0 1100 280" xmlns="http://www.w3.org/2000/svg">
+        <!-- Sin spec -->
+        <rect fill="#161b22" height="160" rx="14" stroke="#ffa198" stroke-width="2" width="280" x="40" y="100"></rect>
+        <text fill="#ffa198" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" letter-spacing="0.06em" text-anchor="middle" x="180" y="138">SIN ESPECIFICACIÓN</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle" x="180" y="158">prompt libre · sin contexto guía</text>
+        <text fill="#ffa198" font-family="Segoe UI, sans-serif" font-size="64" font-weight="800" text-anchor="middle" x="180" y="220">77</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="14" text-anchor="middle" x="180" y="248">errores letales / 161</text>
+        <!-- RAG -->
+        <rect fill="#161b22" height="160" rx="14" stroke="#e3b341" stroke-width="2" width="280" x="350" y="100"></rect>
+        <text fill="#e3b341" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" letter-spacing="0.06em" text-anchor="middle" x="490" y="138">RAG (CPIC)</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle" x="490" y="158">chunks de la guía recuperados</text>
+        <text fill="#e3b341" font-family="Segoe UI, sans-serif" font-size="64" font-weight="800" text-anchor="middle" x="490" y="220">26</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="14" text-anchor="middle" x="490" y="248">errores letales / 162</text>
+        <!-- With spec -->
+        <rect fill="#161b22" height="160" rx="14" stroke="#56d364" stroke-width="3" width="280" x="660" y="100"></rect>
+        <text fill="#56d364" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" letter-spacing="0.06em" text-anchor="middle" x="800" y="138">CON ESPECIFICACIÓN</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle" x="800" y="158">SKILL.md como contrato</text>
+        <text fill="#56d364" font-family="Segoe UI, sans-serif" font-size="64" font-weight="800" text-anchor="middle" x="800" y="220">0</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="14" text-anchor="middle" x="800" y="248">errores letales / 162</text>
+        <!-- Population sub-table badge -->
+        <rect fill="#e3b341" fill-opacity="0.10" height="160" rx="14" stroke="#e3b341" stroke-width="2" width="110" x="970" y="100"></rect>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="0.06em" text-anchor="middle" x="1025" y="128">SIN SPEC</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="11" text-anchor="middle" x="1025" y="148">POR POBLACIÓN</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="1025" y="180">EUR 25 / 53</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="1025" y="200">AMR 28 / 54</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="1025" y="220">AFR 24 / 54</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="10" font-style="italic" text-anchor="middle" x="1025" y="248">distribución uniforme</text>
+        <!-- Top label -->
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" letter-spacing="0.08em" text-anchor="middle" x="540" y="36">ERRORES LETALES DE CLASE A3 EN CASOS DPYD</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="12" font-style="italic" text-anchor="middle" x="540" y="60">RAG reduce un 66% · la especificación elimina el 100%</text>
+    </svg>

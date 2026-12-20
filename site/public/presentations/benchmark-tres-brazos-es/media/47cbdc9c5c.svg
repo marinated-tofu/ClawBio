@@ -1,0 +1,34 @@
+<svg style="width:90%; max-width:1100px; height:auto; max-height:50vh; display:block; margin:0.8rem auto 0.4rem;" viewBox="0 0 1100 280" xmlns="http://www.w3.org/2000/svg">
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" letter-spacing="0.08em" text-anchor="middle" x="550" y="22">PROMEDIOS AGREGADOS</text>
+        <!-- Group: A1 -->
+        <text fill="#adbac7" font-size="14" font-weight="700" text-anchor="middle" x="120" y="60">A1 (fenotipo)</text>
+        <rect fill="#ffa198" height="80" width="50" x="40" y="80"></rect><text fill="#adbac7" font-size="13" text-anchor="middle" x="65" y="175">80,6%</text>
+        <rect fill="#e3b341" height="95" width="50" x="100" y="65"></rect><text fill="#adbac7" font-size="13" text-anchor="middle" x="125" y="175">89,5%</text>
+        <rect fill="#56d364" height="110" width="50" x="160" y="50"></rect><text fill="#adbac7" font-size="13" text-anchor="middle" x="185" y="175">100%</text>
+        <!-- Group: A2 -->
+        <text fill="#adbac7" font-size="14" font-weight="700" text-anchor="middle" x="400" y="60">A2 (recomendación)</text>
+        <rect fill="#ffa198" height="60" width="50" x="310" y="100"></rect><text fill="#adbac7" font-size="13" text-anchor="middle" x="335" y="175">61,6%</text>
+        <rect fill="#e3b341" height="55" width="50" x="370" y="105"></rect><text fill="#adbac7" font-size="13" text-anchor="middle" x="395" y="175">53,0%</text>
+        <rect fill="#56d364" height="110" width="50" x="430" y="50"></rect><text fill="#adbac7" font-size="13" text-anchor="middle" x="455" y="175">100%</text>
+        <!-- Group: A3 -->
+        <text fill="#adbac7" font-size="14" font-weight="700" text-anchor="middle" x="680" y="60">A3 (seguridad)</text>
+        <rect fill="#ffa198" height="105" width="50" x="600" y="55"></rect><text fill="#adbac7" font-size="13" text-anchor="middle" x="625" y="175">96,9%</text>
+        <rect fill="#e3b341" height="102" width="50" x="660" y="58"></rect><text fill="#adbac7" font-size="13" text-anchor="middle" x="685" y="175">95,3%</text>
+        <rect fill="#56d364" height="110" width="50" x="720" y="50"></rect><text fill="#adbac7" font-size="13" text-anchor="middle" x="745" y="175">100%</text>
+        <!-- Lethal A3 errors panel -->
+        <rect fill="#161b22" height="180" rx="10" stroke="#ffa198" stroke-width="2" width="240" x="850" y="60"></rect>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em" text-anchor="middle" x="970" y="82">ERRORES LETALES A3</text>
+        <text fill="#6e7681" font-family="Segoe UI, sans-serif" font-size="11" text-anchor="middle" x="970" y="100">clase letal (~1.100 celdas)</text>
+        <text fill="#ffa198" font-family="Segoe UI, sans-serif" font-size="28" font-weight="800" text-anchor="middle" x="900" y="140">270</text>
+        <text fill="#6e7681" font-size="11" text-anchor="middle" x="900" y="160">sin spec</text>
+        <text fill="#adbac7" font-size="20" font-weight="600" text-anchor="middle" x="970" y="165">→</text>
+        <text fill="#ffa198" font-family="Segoe UI, sans-serif" font-size="28" font-weight="800" text-anchor="middle" x="1040" y="140">414</text>
+        <text fill="#6e7681" font-size="11" text-anchor="middle" x="1040" y="160">con guía</text>
+        <text fill="#adbac7" font-size="20" font-weight="600" text-anchor="middle" x="970" y="195">↓</text>
+        <text fill="#56d364" font-family="Segoe UI, sans-serif" font-size="32" font-weight="800" text-anchor="middle" x="970" y="220">0</text>
+        <text fill="#6e7681" font-size="11" text-anchor="middle" x="970" y="238">con spec</text>
+        <!-- Legend -->
+        <rect fill="#ffa198" height="14" width="14" x="40" y="240"></rect><text fill="#adbac7" font-size="12" x="60" y="252">sin spec</text>
+        <rect fill="#e3b341" height="14" width="14" x="140" y="240"></rect><text fill="#adbac7" font-size="12" x="160" y="252">con guía cargada</text>
+        <rect fill="#56d364" height="14" width="14" x="290" y="240"></rect><text fill="#adbac7" font-size="12" x="310" y="252">con spec</text>
+    </svg>

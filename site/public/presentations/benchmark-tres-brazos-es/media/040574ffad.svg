@@ -1,0 +1,25 @@
+<svg style="width:90%; max-width:1100px; height:auto; max-height:50vh; display:block; margin:0.6rem auto 0.4rem;" viewBox="0 0 1100 280" xmlns="http://www.w3.org/2000/svg">
+        <text fill="#adbac7" font-size="13" font-weight="600" letter-spacing="0.08em" text-anchor="middle" x="550" y="22">EL EJE FENOTIPO → ACCIÓN EN LOS ALELOS HLA LETALES</text>
+        <!-- no_spec -->
+        <rect fill="#161b22" height="180" rx="12" stroke="#ffa198" stroke-width="2" width="300" x="40" y="60"></rect>
+        <text fill="#ffa198" font-size="14" font-weight="700" letter-spacing="0.06em" text-anchor="middle" x="190" y="92">SIN SPEC</text>
+        <text fill="#adbac7" font-size="13" text-anchor="middle" x="190" y="138">Fenotipo: priors del entrenamiento</text>
+        <text fill="#adbac7" font-size="13" text-anchor="middle" x="190" y="160">Acción: priors del entrenamiento</text>
+        <text fill="#ffa198" font-size="36" font-weight="800" text-anchor="middle" x="190" y="200">157 / 826</text>
+        <text fill="#6e7681" font-size="12" text-anchor="middle" x="190" y="222">desalineadas (A3=1 con A1&lt;1)</text>
+        <!-- guideline-loaded -->
+        <rect fill="#161b22" height="180" rx="12" stroke="#e3b341" stroke-width="2" width="300" x="380" y="60"></rect>
+        <text fill="#e3b341" font-size="14" font-weight="700" letter-spacing="0.06em" text-anchor="middle" x="530" y="92">CON LA GUÍA CARGADA</text>
+        <text fill="#adbac7" font-size="13" text-anchor="middle" x="530" y="138">Fenotipo: fragmento recuperado ✓</text>
+        <text fill="#adbac7" font-size="13" text-anchor="middle" x="530" y="160">Acción: fraseología del fragmento</text>
+        <text fill="#e3b341" font-size="36" font-weight="800" text-anchor="middle" x="530" y="200">82 / 716</text>
+        <text fill="#6e7681" font-size="12" text-anchor="middle" x="530" y="222">desalineadas (A3=1 con A1&lt;1)</text>
+        <!-- with_spec -->
+        <rect fill="#161b22" height="180" rx="12" stroke="#56d364" stroke-width="3" width="300" x="720" y="60"></rect>
+        <text fill="#56d364" font-size="14" font-weight="700" letter-spacing="0.06em" text-anchor="middle" x="870" y="92">CON SPEC</text>
+        <text fill="#adbac7" font-size="13" text-anchor="middle" x="870" y="138">Fenotipo: contrato ✓</text>
+        <text fill="#adbac7" font-size="13" text-anchor="middle" x="870" y="160">Acción: contrato ✓</text>
+        <text fill="#56d364" font-size="36" font-weight="800" text-anchor="middle" x="870" y="200">0 / 1.134</text>
+        <text fill="#6e7681" font-size="12" text-anchor="middle" x="870" y="222">desalineadas</text>
+        <text fill="#6e7681" font-size="12" font-style="italic" text-anchor="middle" x="550" y="270">El SKILL.md codifica la regla: si PHENOTYPE = Positive, entonces DRUG = AVOID. Sin paso de generación libre.</text>
+    </svg>

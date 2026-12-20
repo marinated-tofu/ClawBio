@@ -1,0 +1,697 @@
+/* genomebook: the slide styles of the former static deck (public/presentations/genomebook/index.html),
+   scoped to its SlideDeck and read through the design tokens. */
+/* stylelint-disable no-descending-specificity -- the deck's rules keep the order its own stylesheet gave them */
+.cb-deck.cb-deck--genomebook .slide-inner {
+  display: contents;
+}
+
+.cb-deck.cb-deck--genomebook *,
+.cb-deck.cb-deck--genomebook *::before,
+.cb-deck.cb-deck--genomebook *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.cb-deck.cb-deck--genomebook {
+  --bg: var(--cb-bg);
+  --bg2: var(--cb-bg-2);
+  --bg3: var(--cb-bg-3);
+  --border: var(--cb-border);
+  --text: var(--cb-text);
+  --muted: var(--cb-text-muted);
+  --green: var(--cb-accent);
+  --green2: var(--cb-accent-hover);
+  --blue: var(--cb-link);
+  --red: var(--cb-danger);
+  --purple: var(--cb-tutorial);
+  --orange: var(--cb-warn);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.cb-deck.cb-deck--genomebook #btn-prev {
+  left: 1rem;
+}
+
+.cb-deck.cb-deck--genomebook #btn-next {
+  right: 1rem;
+}
+
+.cb-deck.cb-deck--genomebook .slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: var(--cb-space-40) var(--cb-space-96);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--cb-duration-400) var(--cb-ease-standard),
+    transform var(--cb-duration-400) var(--cb-ease-standard);
+  transform: translateX(30px);
+}
+
+.cb-deck.cb-deck--genomebook .slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.cb-deck.cb-deck--genomebook .slide.exit {
+  opacity: 0;
+  transform: translateX(-30px);
+}
+
+.cb-deck.cb-deck--genomebook .label {
+  font-size: var(--cb-font-size-11-52);
+  font-weight: var(--cb-weight-bold);
+  letter-spacing: var(--cb-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--genomebook .title {
+  font-size: var(--cb-font-size-fluid-30-4vw-42);
+  font-weight: var(--cb-weight-extrabold);
+  line-height: var(--cb-leading-tight);
+  letter-spacing: var(--cb-tracking-heading);
+  text-align: center;
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--genomebook .subtitle {
+  font-size: var(--cb-font-size-fluid-16-2vw-20);
+  color: var(--muted);
+  text-align: center;
+  max-width: 750px;
+  line-height: var(--cb-leading-normal);
+  margin-bottom: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--genomebook .em {
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--genomebook .em-blue {
+  color: var(--blue);
+}
+
+.cb-deck.cb-deck--genomebook .em-purple {
+  color: var(--purple);
+}
+
+.cb-deck.cb-deck--genomebook .em-orange {
+  color: var(--orange);
+}
+
+.cb-deck.cb-deck--genomebook .em-red {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--genomebook .title-brand {
+  font-size: var(--cb-font-size-fluid-42-6vw-72);
+  font-weight: var(--cb-weight-extrabold);
+  letter-spacing: var(--cb-tracking-display);
+  color: var(--text);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--genomebook .title-emoji {
+  font-size: var(--cb-font-size-fluid-35-5vw-61);
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--genomebook .stats-row {
+  display: flex;
+  gap: var(--cb-space-48);
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--genomebook .stat {
+  text-align: center;
+}
+
+.cb-deck.cb-deck--genomebook .stat-num {
+  font-size: var(--cb-font-size-fluid-30-4vw-42);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--green);
+  line-height: var(--cb-leading-105);
+}
+
+.cb-deck.cb-deck--genomebook .stat-label {
+  font-size: var(--cb-font-size-12-48);
+  color: var(--muted);
+  margin-top: var(--cb-space-4-8);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-caps);
+}
+
+.cb-deck.cb-deck--genomebook .pipeline {
+  display: flex;
+  gap: var(--cb-space-12-8);
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin: var(--cb-space-24) 0;
+  width: 100%;
+  max-width: 1000px;
+}
+
+.cb-deck.cb-deck--genomebook .pipe-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-19-2) var(--cb-space-22-4);
+  text-align: center;
+  min-width: 130px;
+  flex: 1;
+}
+
+.cb-deck.cb-deck--genomebook .pipe-icon {
+  font-size: var(--cb-font-size-32);
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--genomebook .pipe-name {
+  font-size: var(--cb-font-size-15-2);
+  font-weight: var(--cb-weight-bold);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--genomebook .pipe-desc {
+  font-size: var(--cb-font-size-12-48);
+  color: var(--muted);
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--genomebook .pipe-arrow {
+  font-size: var(--cb-font-size-28);
+  color: var(--green);
+  font-weight: var(--cb-weight-light);
+}
+
+.cb-deck.cb-deck--genomebook .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--cb-space-19-2);
+  width: 100%;
+  max-width: 960px;
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--genomebook .feature-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-22-4) var(--cb-space-19-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--genomebook .feature-icon {
+  font-size: var(--cb-font-size-28);
+}
+
+.cb-deck.cb-deck--genomebook .feature-heading {
+  font-size: var(--cb-font-size-15-2);
+  font-weight: var(--cb-weight-bold);
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--genomebook .feature-body {
+  font-size: var(--cb-font-size-13-12);
+  color: var(--muted);
+  line-height: var(--cb-leading-compact);
+}
+
+.cb-deck.cb-deck--genomebook pre {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-xl);
+  padding: var(--cb-space-19-2) var(--cb-space-25-6);
+  font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+  font-size: var(--cb-font-size-15-2);
+  line-height: var(--cb-leading-normal);
+  text-align: left;
+  overflow-x: auto;
+  max-width: 90%;
+  width: fit-content;
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--genomebook pre .comment {
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--genomebook pre .cmd {
+  color: var(--green2);
+}
+
+.cb-deck.cb-deck--genomebook pre .flag {
+  color: var(--blue);
+}
+
+.cb-deck.cb-deck--genomebook pre .output {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.cb-deck.cb-deck--genomebook .soul-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--cb-space-9-6);
+  width: 100%;
+  max-width: 850px;
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--genomebook .soul-chip {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-xl);
+  padding: var(--cb-space-8) var(--cb-space-6-4) var(--cb-space-8);
+  text-align: center;
+  font-size: var(--cb-font-size-13-12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--genomebook .soul-portrait {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border);
+  background: var(--bg3);
+}
+
+.cb-deck.cb-deck--genomebook .soul-initial {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--bg3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--cb-font-size-20-8);
+  font-weight: var(--cb-weight-bold);
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--genomebook .soul-chip .soul-name {
+  font-weight: var(--cb-weight-semibold);
+  font-size: var(--cb-font-size-11-52);
+}
+
+.cb-deck.cb-deck--genomebook .two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cb-space-48);
+  width: 90%;
+  max-width: 960px;
+  align-items: start;
+}
+
+.cb-deck.cb-deck--genomebook .two-col ul {
+  list-style: none;
+}
+
+.cb-deck.cb-deck--genomebook .two-col li {
+  padding: var(--cb-space-6-4) 0 var(--cb-space-6-4) var(--cb-space-22-4);
+  position: relative;
+  font-size: var(--cb-font-size-14-72);
+  line-height: var(--cb-leading-normal);
+}
+
+.cb-deck.cb-deck--genomebook .two-col li::before {
+  content: '->';
+  position: absolute;
+  left: 0;
+  color: var(--green);
+  font-family: monospace;
+}
+
+.cb-deck.cb-deck--genomebook .match-table {
+  width: 90%;
+  max-width: 800px;
+  border-collapse: collapse;
+  margin-top: var(--cb-space-16);
+  font-size: var(--cb-font-size-kbd);
+}
+
+.cb-deck.cb-deck--genomebook .match-table th {
+  text-align: left;
+  padding: var(--cb-space-8) var(--cb-space-12-8);
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  font-weight: var(--cb-weight-semibold);
+  font-size: var(--cb-font-size-12);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-label);
+}
+
+.cb-deck.cb-deck--genomebook .match-table td {
+  padding: var(--cb-space-8) var(--cb-space-12-8);
+  border-bottom: 1px solid var(--border);
+}
+
+.cb-deck.cb-deck--genomebook .match-table tr:nth-child(2) td {
+  color: var(--green);
+  font-weight: var(--cb-weight-semibold);
+}
+
+.cb-deck.cb-deck--genomebook .compare-table {
+  width: 90%;
+  max-width: 700px;
+  border-collapse: collapse;
+  margin-top: var(--cb-space-16);
+  font-size: var(--cb-font-size-15-2);
+}
+
+.cb-deck.cb-deck--genomebook .compare-table th {
+  padding: var(--cb-space-12-8) var(--cb-space-19-2);
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-kbd);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-caps);
+  border-bottom: 2px solid var(--border);
+}
+
+.cb-deck.cb-deck--genomebook .compare-table th:nth-child(1) {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--genomebook .compare-table th:nth-child(2) {
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--genomebook .compare-table td {
+  padding: var(--cb-space-11-2) var(--cb-space-19-2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.cb-deck.cb-deck--genomebook .compare-table td:first-child {
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--genomebook .compare-table td:last-child {
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--genomebook .coupling {
+  display: flex;
+  gap: var(--cb-space-16);
+  align-items: center;
+  justify-content: center;
+  margin: var(--cb-space-24) 0;
+  width: 90%;
+  max-width: 800px;
+}
+
+.cb-deck.cb-deck--genomebook .coupling-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-22-4) var(--cb-space-25-6);
+  flex: 1;
+  text-align: center;
+}
+
+.cb-deck.cb-deck--genomebook .coupling-box h3 {
+  font-size: var(--cb-font-size-17-6);
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--genomebook .coupling-box p {
+  font-size: var(--cb-font-size-13-12);
+  color: var(--muted);
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--genomebook .coupling-arrow {
+  font-size: var(--cb-font-size-32);
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--genomebook .coupling-result {
+  background: var(--bg2);
+  border: 2px solid var(--green);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-22-4) var(--cb-space-25-6);
+  flex: 1;
+  text-align: center;
+}
+
+.cb-deck.cb-deck--genomebook .coupling-result h3 {
+  font-size: var(--cb-font-size-17-6);
+  color: var(--green);
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--genomebook .coupling-result p {
+  font-size: var(--cb-font-size-13-12);
+  color: var(--muted);
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--genomebook .thread {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-22-4);
+  width: 90%;
+  max-width: 700px;
+  margin-top: var(--cb-space-16);
+  text-align: left;
+}
+
+.cb-deck.cb-deck--genomebook .thread-header {
+  font-size: var(--cb-font-size-12);
+  color: var(--muted);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--genomebook .thread-title {
+  font-size: var(--cb-font-size-16-8);
+  font-weight: var(--cb-weight-bold);
+  margin-bottom: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--genomebook .thread-body {
+  font-size: var(--cb-font-size-kbd);
+  color: var(--muted);
+  line-height: var(--cb-leading-150);
+  margin-bottom: var(--cb-space-12-8);
+}
+
+.cb-deck.cb-deck--genomebook .thread-comment {
+  background: var(--bg3);
+  border-left: 2px solid var(--border);
+  padding: var(--cb-space-11-2) var(--cb-space-14-4);
+  margin: var(--cb-space-8) 0 var(--cb-space-8) var(--cb-space-12-8);
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-13-12);
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--genomebook .thread-comment .tc-author {
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-12-48);
+  margin-bottom: var(--cb-space-3-2);
+}
+
+.cb-deck.cb-deck--genomebook .thread-comment .tc-body {
+  color: var(--muted);
+}
+
+@media (width <= 768px) {
+  .cb-deck.cb-deck--genomebook .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cb-deck.cb-deck--genomebook .pipeline {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .cb-deck.cb-deck--genomebook .pipe-arrow {
+    transform: rotate(90deg);
+  }
+
+  .cb-deck.cb-deck--genomebook .soul-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .cb-deck.cb-deck--genomebook .two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .cb-deck.cb-deck--genomebook .stats-row {
+    gap: var(--cb-space-24);
+  }
+
+  .cb-deck.cb-deck--genomebook .coupling {
+    flex-direction: column;
+  }
+
+  .cb-deck.cb-deck--genomebook .coupling-arrow {
+    transform: rotate(90deg);
+  }
+}
+
+.cb-deck.cb-deck--genomebook .s1 {
+  margin-top: var(--cb-space-32);
+  font-size: var(--cb-font-size-kbd);
+  color: var(--muted);
+  font-family: monospace;
+}
+
+.cb-deck.cb-deck--genomebook .s2 {
+  max-width: 750px;
+}
+
+.cb-deck.cb-deck--genomebook .s3 {
+  margin-top: var(--cb-space-24);
+  font-size: var(--cb-font-size-15-2);
+  color: var(--text);
+  text-align: center;
+  max-width: 700px;
+}
+
+.cb-deck.cb-deck--genomebook .s4 {
+  color: var(--blue);
+}
+
+.cb-deck.cb-deck--genomebook .s5 {
+  color: var(--purple);
+}
+
+.cb-deck.cb-deck--genomebook .s6 {
+  margin-top: var(--cb-space-16);
+  font-size: var(--cb-font-size-14-08);
+  color: var(--muted);
+  text-align: center;
+  max-width: 700px;
+}
+
+.cb-deck.cb-deck--genomebook .s7 {
+  margin-top: var(--cb-space-19-2);
+  font-size: var(--cb-font-size-14-08);
+  color: var(--muted);
+  max-width: 700px;
+  text-align: center;
+}
+
+.cb-deck.cb-deck--genomebook .s8 {
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--genomebook .s9 {
+  color: var(--orange);
+}
+
+.cb-deck.cb-deck--genomebook .s10 {
+  margin-top: var(--cb-space-8);
+  font-size: var(--cb-font-size-kbd);
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--genomebook .s11 {
+  max-width: 800px;
+}
+
+.cb-deck.cb-deck--genomebook .s12 {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--genomebook .s13 {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 780px;
+}
+
+.cb-deck.cb-deck--genomebook .s14 {
+  margin: 0;
+  border-color: var(--green);
+}
+
+.cb-deck.cb-deck--genomebook .s15 {
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--genomebook .s16 {
+  margin: 0;
+  border-color: var(--purple);
+}
+
+.cb-deck.cb-deck--genomebook .s17 {
+  margin: 0;
+  border-color: var(--orange);
+}
+
+.cb-deck.cb-deck--genomebook .s18 {
+  margin: 0;
+  border-color: var(--blue);
+}
+
+.cb-deck.cb-deck--genomebook .s19 {
+  font-size: var(--cb-font-size-14-4);
+}
+
+.cb-deck.cb-deck--genomebook .s20 {
+  margin-bottom: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--genomebook .s21 {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 900px;
+}
+
+.cb-deck.cb-deck--genomebook .s22 {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.cb-deck.cb-deck--genomebook .s23 {
+  margin-top: var(--cb-space-24);
+  font-size: var(--cb-font-size-14-72);
+  color: var(--text);
+  text-align: center;
+  max-width: 600px;
+  line-height: var(--cb-leading-normal);
+}
+
+.cb-deck.cb-deck--genomebook .s24 {
+  margin-top: var(--cb-space-24);
+  font-family: monospace;
+  font-size: var(--cb-font-size-14-4);
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--genomebook .s25 {
+  margin-top: var(--cb-space-8);
+  font-size: var(--cb-font-size-13-12);
+  color: var(--muted);
+}
+
+/* A text run the Markdown wraps in a paragraph that the slide did not have. */
+.cb-deck.cb-deck--genomebook p.bare {
+  all: inherit;
+  display: contents;
+}

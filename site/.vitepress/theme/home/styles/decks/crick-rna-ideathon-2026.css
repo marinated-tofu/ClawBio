@@ -1,0 +1,11 @@
+/* crick-rna-ideathon-2026: the slide styles of the former static deck (public/presentations/crick-rna-ideathon-2026/index.html),
+   scoped to its SlideDeck and read through the design tokens. */
+.cb-deck.cb-deck--crick-rna-ideathon-2026 .slide-inner {
+  display: contents;
+}
+
+/* A text run the Markdown wraps in a paragraph that the slide did not have. */
+.cb-deck.cb-deck--crick-rna-ideathon-2026 p.bare {
+  all: inherit;
+  display: contents;
+}

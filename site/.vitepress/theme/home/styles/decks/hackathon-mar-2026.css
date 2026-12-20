@@ -1,0 +1,674 @@
+/* hackathon-mar-2026: the slide styles of the former static deck (public/presentations/hackathon-mar-2026/index.html),
+   scoped to its SlideDeck and read through the design tokens. */
+.cb-deck.cb-deck--hackathon-mar-2026 .slide-inner {
+  display: contents;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 *,
+.cb-deck.cb-deck--hackathon-mar-2026 *::before,
+.cb-deck.cb-deck--hackathon-mar-2026 *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 {
+  --bg: var(--cb-bg);
+  --bg2: var(--cb-bg-2);
+  --bg3: var(--cb-bg-3);
+  --border: var(--cb-border);
+  --text: var(--cb-text);
+  --muted: var(--cb-text-muted);
+  --green: var(--cb-accent);
+  --green2: var(--cb-accent-hover);
+  --blue: var(--cb-link);
+  --red: var(--cb-danger);
+  --purple: var(--cb-tutorial);
+  --orange: var(--cb-warn);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 #btn-prev {
+  left: 1rem;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 #btn-next {
+  right: 1rem;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: var(--cb-space-40) var(--cb-space-96);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--cb-duration-400) var(--cb-ease-standard),
+    transform var(--cb-duration-400) var(--cb-ease-standard);
+  transform: translateX(30px);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .slide.exit {
+  opacity: 0;
+  transform: translateX(-30px);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .label {
+  font-size: var(--cb-font-size-11-52);
+  font-weight: var(--cb-weight-bold);
+  letter-spacing: var(--cb-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .title {
+  font-size: var(--cb-font-size-fluid-30-4vw-42);
+  font-weight: var(--cb-weight-extrabold);
+  line-height: var(--cb-leading-tight);
+  letter-spacing: var(--cb-tracking-heading);
+  text-align: center;
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .em {
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .em-blue {
+  color: var(--blue);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .em-red {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .em-purple {
+  color: var(--purple);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .title-brand {
+  font-size: var(--cb-font-size-fluid-35-5vw-61);
+  font-weight: var(--cb-weight-extrabold);
+  letter-spacing: var(--cb-tracking-display);
+  color: var(--text);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .title-hook {
+  font-size: var(--cb-font-size-24);
+  color: var(--muted);
+  max-width: 700px;
+  text-align: center;
+  line-height: var(--cb-leading-normal);
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .title-hook strong {
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .title-sub {
+  font-size: var(--cb-font-size-15-2);
+  color: var(--muted);
+  text-align: center;
+  font-style: italic;
+  margin-bottom: var(--cb-space-32);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .stats-row {
+  display: flex;
+  gap: var(--cb-space-48);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .stat {
+  text-align: center;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .stat-num {
+  font-size: var(--cb-font-size-fluid-30-4vw-42);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--green);
+  line-height: var(--cb-leading-105);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .stat-label {
+  font-size: var(--cb-font-size-12-48);
+  color: var(--muted);
+  margin-top: var(--cb-space-4-8);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-caps);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .card-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--cb-space-24);
+  width: 100%;
+  max-width: 960px;
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-25-6) var(--cb-space-22-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .card-icon {
+  font-size: var(--cb-font-size-32);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .card-heading {
+  font-size: var(--cb-font-size-16);
+  font-weight: var(--cb-weight-bold);
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .card-body {
+  font-size: var(--cb-font-size-14-08);
+  color: var(--muted);
+  line-height: var(--cb-leading-normal);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .traction-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--cb-space-24);
+  width: 100%;
+  max-width: 900px;
+  margin-bottom: var(--cb-space-32);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .traction-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-22-4) var(--cb-space-16);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .traction-num {
+  font-size: var(--cb-font-size-fluid-30-4vw-42);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--green);
+  line-height: var(--cb-leading-105);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .traction-label {
+  font-size: var(--cb-font-size-13-12);
+  font-weight: var(--cb-weight-bold);
+  color: var(--text);
+  margin: var(--cb-space-6-4) 0 var(--cb-space-3-2);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .traction-sub {
+  font-size: var(--cb-font-size-12);
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--cb-space-24);
+  width: 100%;
+  max-width: 960px;
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .theme-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-25-6) var(--cb-space-22-4);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .theme-num {
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--green);
+  line-height: var(--cb-leading-105);
+  margin-bottom: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .theme-heading {
+  font-size: var(--cb-font-size-16);
+  font-weight: var(--cb-weight-bold);
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .theme-body {
+  font-size: var(--cb-font-size-kbd);
+  color: var(--muted);
+  line-height: var(--cb-leading-normal);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .track-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--cb-space-16);
+  width: 100%;
+  max-width: 1000px;
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .track-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-19-2) var(--cb-space-16);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .track-letter {
+  font-size: var(--cb-font-size-28);
+  font-weight: var(--cb-weight-extrabold);
+  line-height: var(--cb-leading-105);
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .track-name {
+  font-size: var(--cb-font-size-13-12);
+  font-weight: var(--cb-weight-bold);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .track-desc {
+  font-size: var(--cb-font-size-11-52);
+  color: var(--muted);
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .link-row {
+  display: flex;
+  gap: var(--cb-space-16);
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cb-space-6-4);
+  padding: var(--cb-space-8-8) var(--cb-space-19-2);
+  border-radius: var(--cb-radius-lg);
+  text-decoration: none;
+  font-size: var(--cb-font-size-kbd);
+  font-weight: var(--cb-weight-semibold);
+  transition: all var(--cb-duration-base);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .link-btn-green {
+  background: var(--green);
+  color: var(--bg);
+  border: 1px solid var(--green);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .link-btn-green:hover {
+  background: var(--green2);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .link-btn-outline {
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .link-btn-outline:hover {
+  background: var(--bg2);
+  border-color: var(--muted);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .big-quote {
+  font-size: var(--cb-font-size-fluid-22-3vw-32);
+  font-weight: var(--cb-weight-bold);
+  text-align: center;
+  max-width: 800px;
+  line-height: var(--cb-leading-150);
+  margin: var(--cb-space-24) 0;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .footnote {
+  font-size: var(--cb-font-size-11-52);
+  color: var(--muted);
+  text-align: center;
+  margin-top: var(--cb-space-24);
+  font-style: italic;
+  max-width: 600px;
+}
+
+@media (width <= 768px) {
+  .cb-deck.cb-deck--hackathon-mar-2026 .card-grid-3,
+  .cb-deck.cb-deck--hackathon-mar-2026 .theme-grid {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+    max-height: 70vh;
+  }
+
+  .cb-deck.cb-deck--hackathon-mar-2026 .traction-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cb-deck.cb-deck--hackathon-mar-2026 .track-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cb-deck.cb-deck--hackathon-mar-2026 .slide {
+    padding: var(--cb-space-24) var(--cb-space-64);
+    justify-content: flex-start;
+    padding-top: var(--cb-space-32);
+    overflow-y: auto;
+  }
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s1 {
+  width: 100px;
+  height: 100px;
+  border-radius: var(--cb-radius-20);
+  object-fit: cover;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s2 {
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s3 {
+  margin-top: var(--cb-space-28-8);
+  font-size: var(--cb-font-size-kbd);
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s4 {
+  color: var(--green);
+  font-weight: var(--cb-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s5 {
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s6 {
+  color: var(--green);
+  font-weight: var(--cb-weight-bold);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s7 {
+  color: var(--blue);
+  font-weight: var(--cb-weight-bold);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s8 {
+  color: var(--orange);
+  font-weight: var(--cb-weight-bold);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s9 {
+  color: var(--purple);
+  font-weight: var(--cb-weight-bold);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s10 {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--cb-space-6-4) var(--cb-space-24);
+  max-width: 700px;
+  width: 100%;
+  font-size: var(--cb-font-size-14-72);
+  line-height: var(--cb-leading-200);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s11 {
+  font-size: var(--cb-font-size-24);
+  margin-bottom: var(--cb-space-3-2);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s12 {
+  color: var(--blue);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s13 {
+  text-align: center;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s14 {
+  display: flex;
+  gap: var(--cb-space-32);
+  margin-top: var(--cb-space-32);
+  font-size: var(--cb-font-size-kbd);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s15 {
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s16 {
+  font-size: var(--cb-font-size-11-2);
+  color: var(--muted);
+  margin-top: var(--cb-space-4-8);
+  display: block;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s17 {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s18 {
+  font-size: var(--cb-font-size-fluid-35-5vw-61);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--red);
+  line-height: var(--cb-leading-105);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s19 {
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s20 {
+  border-color: var(--red);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s21 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cb-space-32);
+  max-width: 860px;
+  width: 100%;
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s22 {
+  margin-top: var(--cb-space-32);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s23 {
+  border-top: 3px solid var(--green);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s24 {
+  border-top: 3px solid var(--blue);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s25 {
+  border-top: 3px solid var(--purple);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s26 {
+  border-top: 3px solid var(--orange);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s27 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cb-space-24);
+  max-width: 800px;
+  width: 100%;
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s28 {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-24) var(--cb-space-32);
+  max-width: 700px;
+  width: 100%;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: var(--cb-font-size-14-4);
+  line-height: var(--cb-leading-200);
+  margin-bottom: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s29 {
+  font-size: var(--cb-font-size-28);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s30 {
+  color: var(--muted);
+  font-size: var(--cb-font-size-12-8);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s31 {
+  display: flex;
+  gap: var(--cb-space-40);
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: var(--cb-font-size-14-4);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s32 {
+  border-color: var(--green);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s33 {
+  max-width: 700px;
+  text-align: center;
+  font-size: var(--cb-font-size-15-2);
+  color: var(--muted);
+  line-height: var(--cb-leading-relaxed);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s34 {
+  margin-top: var(--cb-space-24);
+  font-size: var(--cb-font-size-14-72);
+  color: var(--muted);
+  text-align: center;
+  max-width: 700px;
+  line-height: var(--cb-leading-170);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s35 {
+  color: var(--purple);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s36 {
+  color: var(--orange);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s37 {
+  border-top: 3px solid var(--red);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s38 {
+  margin-top: var(--cb-space-19-2);
+  font-size: var(--cb-font-size-14-08);
+  color: var(--muted);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s39 {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--cb-radius-lg);
+  background: var(--bg2);
+  border: 1px solid var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-17-6);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s40 {
+  background: var(--bg2);
+  padding: var(--cb-space-2-4) var(--cb-space-8);
+  border-radius: var(--cb-radius-sm);
+  border: 1px solid var(--border);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s41 {
+  display: flex;
+  align-items: center;
+  gap: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s42 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cb-space-16);
+  font-size: var(--cb-font-size-16);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s43 {
+  max-width: 600px;
+  width: 100%;
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s44 {
+  margin-top: var(--cb-space-32);
+  font-size: var(--cb-font-size-15-2);
+  color: var(--muted);
+  text-align: center;
+  max-width: 600px;
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s45 {
+  font-size: var(--cb-font-size-fluid-32-45vw-51);
+}
+
+.cb-deck.cb-deck--hackathon-mar-2026 .s46 {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-24) var(--cb-space-32);
+  max-width: 600px;
+  width: 100%;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: var(--cb-font-size-kbd);
+  line-height: var(--cb-leading-200);
+  margin-bottom: var(--cb-space-24);
+}
+
+/* A text run the Markdown wraps in a paragraph that the slide did not have. */
+.cb-deck.cb-deck--hackathon-mar-2026 p.bare {
+  all: inherit;
+  display: contents;
+}

@@ -21,7 +21,7 @@
       "pattern": "^[a-z0-9.-]+$"
     },
     "layout": {
-      "enum": ["doc", "page", "home", false]
+      "enum": ["doc", "page", "home", "root-page", false]
     },
     "outline": {
       "oneOf": [

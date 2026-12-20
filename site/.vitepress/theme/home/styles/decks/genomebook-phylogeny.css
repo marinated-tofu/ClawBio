@@ -1,0 +1,263 @@
+/* genomebook-phylogeny: the styles of the former public/presentations/genomebook/phylogeny.html, scoped to
+   GenomebookPhylogeny and read through the design tokens. */
+.gb-app.gb-app--phylogeny {
+  --bg: var(--cb-bg);
+  --bg2: var(--cb-bg-2);
+  --bg3: var(--cb-bg-3);
+  --border: var(--cb-border);
+  --text: var(--cb-text);
+  --muted: var(--cb-text-muted);
+  --green: var(--cb-accent);
+  --blue: var(--cb-link);
+  --red: var(--cb-danger);
+  --purple: var(--cb-tutorial);
+  --orange: var(--cb-warn);
+  --pink: var(--cb-tutorial);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.gb-app.gb-app--phylogeny * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.gb-app.gb-app--phylogeny .header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: var(--cb-space-11-2) var(--cb-space-24);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.gb-app.gb-app--phylogeny .header h1 {
+  font-size: var(--cb-font-size-17-6);
+  font-weight: var(--cb-weight-extrabold);
+}
+
+.gb-app.gb-app--phylogeny .header h1 span {
+  color: var(--green);
+}
+
+.gb-app.gb-app--phylogeny .header .links {
+  font-size: var(--cb-font-size-12);
+}
+
+.gb-app.gb-app--phylogeny .header a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.gb-app.gb-app--phylogeny .controls {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: var(--cb-space-8) var(--cb-space-24);
+  display: flex;
+  gap: var(--cb-space-16);
+  align-items: center;
+  font-size: var(--cb-font-size-12-48);
+  flex-shrink: 0;
+}
+
+.gb-app.gb-app--phylogeny .controls label {
+  color: var(--muted);
+}
+
+.gb-app.gb-app--phylogeny .controls select {
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-sm);
+  padding: var(--cb-space-4-8) var(--cb-space-8);
+  font-size: var(--cb-font-size-12-48);
+}
+
+.gb-app.gb-app--phylogeny .controls .chip {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: var(--cb-space-3-2) var(--cb-space-9-6);
+  border-radius: var(--cb-radius-xl);
+  font-size: var(--cb-font-size-11-52);
+}
+
+.gb-app.gb-app--phylogeny .controls .chip:hover,
+.gb-app.gb-app--phylogeny .controls .chip.active {
+  background: color-mix(in srgb, var(--cb-accent) var(--cb-tint-15), transparent);
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.gb-app.gb-app--phylogeny .tree-area {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+
+.gb-app.gb-app--phylogeny .gen-row {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--cb-space-6-4) var(--cb-space-16);
+  position: relative;
+  min-height: 60px;
+}
+
+.gb-app.gb-app--phylogeny .gen-label {
+  width: 80px;
+  flex-shrink: 0;
+  font-size: var(--cb-font-size-11);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-label);
+  padding-top: var(--cb-space-9-6);
+  font-weight: var(--cb-weight-bold);
+}
+
+.gb-app.gb-app--phylogeny .gen-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-6-4);
+  flex: 1;
+}
+
+.gb-app.gb-app--phylogeny .node {
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--cb-radius-md);
+  padding: var(--cb-space-6-4) var(--cb-space-8);
+  min-width: 130px;
+  max-width: 180px;
+  transition: all var(--cb-duration-base);
+  font-size: var(--cb-font-size-11-52);
+  position: relative;
+}
+
+.gb-app.gb-app--phylogeny .node:hover {
+  border-color: var(--green);
+  transform: translateY(-1px);
+}
+
+.gb-app.gb-app--phylogeny .node.highlighted {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--cb-accent) var(--cb-tint-8), transparent);
+}
+
+.gb-app.gb-app--phylogeny .node.dimmed {
+  opacity: 0.25;
+}
+
+.gb-app.gb-app--phylogeny .node-name {
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-12);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gb-app.gb-app--phylogeny .node-meta {
+  color: var(--muted);
+  font-size: var(--cb-font-size-10);
+  margin-top: var(--cb-space-2-4);
+}
+
+.gb-app.gb-app--phylogeny .node-bar {
+  height: 3px;
+  border-radius: var(--cb-radius-3);
+  margin-top: var(--cb-space-4);
+  background: var(--bg3);
+}
+
+.gb-app.gb-app--phylogeny .node-bar-fill {
+  height: 100%;
+  border-radius: var(--cb-radius-3);
+}
+
+.gb-app.gb-app--phylogeny .sex-m {
+  border-left: 3px solid var(--blue);
+}
+
+.gb-app.gb-app--phylogeny .sex-f {
+  border-left: 3px solid var(--pink);
+}
+
+.gb-app.gb-app--phylogeny .tooltip {
+  position: fixed;
+  background: var(--bg2);
+  border: 1px solid var(--green);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-12-8);
+  font-size: var(--cb-font-size-12-48);
+  max-width: 340px;
+  pointer-events: none;
+  display: none;
+  z-index: var(--cb-z-100);
+  line-height: var(--cb-leading-150);
+}
+
+.gb-app.gb-app--phylogeny .tt-name {
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-14-4);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.gb-app.gb-app--phylogeny .tt-row {
+  margin-top: var(--cb-space-3-2);
+}
+
+.gb-app.gb-app--phylogeny .tt-label {
+  color: var(--muted);
+  font-size: var(--cb-font-size-11);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-step);
+}
+
+.gb-app.gb-app--phylogeny .tt-val {
+  color: var(--text);
+}
+
+.gb-app.gb-app--phylogeny .tt-good {
+  color: var(--green);
+}
+
+.gb-app.gb-app--phylogeny .tt-bad {
+  color: var(--red);
+}
+
+.gb-app.gb-app--phylogeny .tt-mid {
+  color: var(--orange);
+}
+
+.gb-app.gb-app--phylogeny .connectors {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--cb-z-1);
+}
+
+.gb-app.gb-app--phylogeny .summary {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: var(--cb-space-6-4) var(--cb-space-24);
+  display: flex;
+  gap: var(--cb-space-32);
+  font-size: var(--cb-font-size-12);
+  flex-shrink: 0;
+}
+
+.gb-app.gb-app--phylogeny .summary-item {
+  color: var(--muted);
+}
+
+.gb-app.gb-app--phylogeny .summary-item strong {
+  color: var(--green);
+}

@@ -1,0 +1,830 @@
+/* kcl-hackathon-agentic-genomics-2026: the slide styles of the former static deck (public/presentations/kcl-hackathon-agentic-genomics-2026/index.html),
+   scoped to its SlideDeck and read through the design tokens. */
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .slide-inner {
+  display: contents;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 *,
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 *::before,
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 {
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background: var(--cb-bg);
+  color: var(--cb-text);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: var(--cb-space-32) var(--cb-space-80);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--cb-duration-400) var(--cb-ease-standard);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .slide.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 h1 {
+  font-size: var(--cb-font-size-fluid-32-45vw-51);
+  font-weight: var(--cb-weight-bold);
+  text-align: center;
+  line-height: var(--cb-leading-heading);
+  margin-bottom: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 h2 {
+  font-size: var(--cb-font-size-36);
+  font-weight: var(--cb-weight-semibold);
+  text-align: center;
+  line-height: var(--cb-leading-snug);
+  margin-bottom: var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 h3 {
+  font-size: var(--cb-font-size-23-2);
+  font-weight: var(--cb-weight-medium);
+  color: var(--cb-text-body);
+  text-align: center;
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 p,
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 li {
+  font-size: var(--cb-font-size-20-8);
+  line-height: var(--cb-leading-normal);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 ul {
+  list-style: none;
+  text-align: left;
+  max-width: 85%;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 ul li {
+  padding: var(--cb-space-6-4) 0;
+  padding-left: var(--cb-space-24);
+  position: relative;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 ul li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .small {
+  font-size: var(--cb-font-size-16);
+  color: var(--cb-text-body);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .accent {
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .green {
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .orange {
+  color: var(--cb-warn);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .red {
+  color: var(--cb-advanced);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .purple {
+  color: var(--cb-tutorial);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .muted {
+  color: var(--cb-input-border);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .highlight {
+  background: color-mix(in srgb, var(--cb-link) var(--cb-tint-15), transparent);
+  padding: var(--cb-space-2-4) var(--cb-space-6-4);
+  border-radius: var(--cb-radius-sm);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cb-space-40);
+  width: 92%;
+  align-items: start;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .two-col > * {
+  text-align: left;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--cb-space-25-6);
+  width: 92%;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .center {
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .content {
+  width: 92%;
+  max-width: 1200px;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .gap {
+  margin-top: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .card {
+  background: var(--cb-bg-2);
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-xl);
+  padding: var(--cb-space-19-2);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .card h3 {
+  font-size: var(--cb-font-size-fluid-16-2vw-19);
+  color: var(--cb-text);
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .card p {
+  font-size: var(--cb-font-size-14-72);
+  color: var(--cb-text-body);
+  line-height: var(--cb-leading-compact);
+  text-align: left;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--cb-space-19-2);
+  width: 92%;
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .stat {
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .stat .num {
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .stat .label {
+  font-size: var(--cb-font-size-14-08);
+  color: var(--cb-text-body);
+  margin-top: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 code {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  color: var(--cb-accent-hover);
+  background: var(--cb-bg-2);
+  padding: var(--cb-space-0-8) var(--cb-space-6-4);
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-14-4);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .section-label {
+  display: inline-block;
+  background: var(--cb-link);
+  color: var(--cb-bg);
+  font-size: var(--cb-font-size-15-2);
+  font-weight: var(--cb-weight-bold);
+  padding: var(--cb-space-4) var(--cb-space-12);
+  border-radius: var(--cb-radius-20);
+  margin-bottom: var(--cb-space-12-8);
+  letter-spacing: var(--cb-tracking-step);
+  text-transform: uppercase;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .notes {
+  display: none;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .title-slide h1 {
+  font-size: var(--cb-font-size-fluid-32-45vw-51);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .title-slide .subtitle {
+  font-size: var(--cb-font-size-20-8);
+  color: var(--cb-text-body);
+  margin-top: var(--cb-space-8);
+  max-width: 85%;
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .title-slide .author {
+  margin-top: var(--cb-space-32);
+  font-size: var(--cb-font-size-fluid-16-2vw-19);
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .title-slide .meta {
+  margin-top: var(--cb-space-8);
+  font-size: var(--cb-font-size-15-2);
+  color: var(--cb-input-border);
+  text-align: center;
+  line-height: var(--cb-leading-normal);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .fig-img {
+  max-width: 92%;
+  max-height: 62vh;
+  object-fit: contain;
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-lg);
+  background: var(--cb-banner-text);
+  padding: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .fig-caption {
+  margin-top: var(--cb-space-12-8);
+  font-size: var(--cb-font-size-14-08);
+  color: var(--cb-text-body);
+  max-width: 88%;
+  text-align: center;
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .bib-table {
+  width: 92%;
+  max-width: 1100px;
+  border-collapse: collapse;
+  margin-top: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .bib-table th,
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .bib-table td {
+  padding: var(--cb-space-8) var(--cb-space-16);
+  text-align: left;
+  border-bottom: 1px solid var(--cb-border);
+  font-size: var(--cb-font-size-15-2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .bib-table th {
+  color: var(--cb-text-body);
+  font-weight: var(--cb-weight-semibold);
+  font-size: var(--cb-font-size-14-08);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-label);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .bib-table .pos {
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .bib-table .neg {
+  color: var(--cb-advanced);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .principle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cb-space-15-2);
+  width: 92%;
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .principle {
+  background: var(--cb-bg-2);
+  border-left: 3px solid var(--cb-link);
+  padding: var(--cb-space-14-4) var(--cb-space-17-6);
+  border-radius: var(--cb-radius-sm);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .principle h4 {
+  font-size: var(--cb-font-size-17-6);
+  color: var(--cb-link);
+  font-weight: var(--cb-weight-bold);
+  margin-bottom: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .principle p {
+  font-size: var(--cb-font-size-14-72);
+  color: var(--cb-text-body);
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s1 {
+  width: 88%;
+  max-width: 1000px;
+  height: auto;
+  display: block;
+  margin: var(--cb-space-6-4) auto var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s2 {
+  text-align: left;
+  color: var(--cb-text-body);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s3 {
+  text-align: left;
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s4 {
+  max-width: 80%;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s5 {
+  width: 90%;
+  max-width: 1000px;
+  height: auto;
+  max-height: 64vh;
+  display: block;
+  margin: var(--cb-space-6-4) auto var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s6 {
+  max-width: 75%;
+  margin-top: var(--cb-space-4-8);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s7 {
+  max-width: 80%;
+  text-align: center;
+  color: var(--cb-text-body);
+  margin-bottom: var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s8 {
+  font-family: 'SF Mono', monospace;
+  font-size: var(--cb-font-size-13-44);
+  color: var(--cb-advanced);
+  letter-spacing: var(--cb-tracking-meta);
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s9 {
+  text-align: left;
+  color: var(--cb-input-border);
+  font-size: var(--cb-font-size-13-44);
+  font-style: italic;
+  margin-top: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s10 {
+  border-color: var(--cb-advanced);
+  text-align: left;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s11 {
+  background: none;
+  padding: 0;
+  color: var(--cb-input-border);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s12 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cb-space-15-2) var(--cb-space-20-8);
+  width: 88%;
+  max-width: 1100px;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s13 {
+  max-width: 80%;
+  text-align: center;
+  margin-top: var(--cb-space-22-4);
+  font-size: var(--cb-font-size-20-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s14 {
+  font-size: var(--cb-font-size-fluid-42-6vw-72);
+  font-weight: var(--cb-weight-extrabold);
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s15 {
+  font-size: var(--cb-font-size-24);
+  color: var(--cb-text-body);
+  max-width: 80%;
+  text-align: center;
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s16 {
+  font-size: var(--cb-font-size-17-92);
+  color: var(--cb-input-border);
+  max-width: 80%;
+  text-align: center;
+  margin-bottom: var(--cb-space-25-6);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s17 {
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s18 {
+  font-size: var(--cb-font-size-13-44);
+  color: var(--cb-text-body);
+  letter-spacing: var(--cb-tracking-step);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s19 {
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s20 {
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s21 {
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--cb-warn);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s22 {
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--cb-tutorial);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s23 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--cb-space-19-2);
+  width: 80%;
+  max-width: 1000px;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s24 {
+  background: none;
+  padding: 0;
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s25 {
+  background: var(--cb-bg-2);
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-20);
+  padding: var(--cb-space-8-8) var(--cb-space-19-2);
+  font-size: var(--cb-font-size-18-4);
+  color: var(--cb-text-body);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s26 {
+  background: transparent;
+  border: 1px dashed var(--cb-border);
+  border-radius: var(--cb-radius-20);
+  padding: var(--cb-space-8-8) var(--cb-space-19-2);
+  font-size: var(--cb-font-size-18-4);
+  color: var(--cb-input-border);
+  font-style: italic;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s27 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-8) var(--cb-space-10-4);
+  justify-content: center;
+  margin-top: var(--cb-space-28-8);
+  max-width: 1100px;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s28 {
+  color: var(--cb-input-border);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s29 {
+  margin-top: var(--cb-space-22-4);
+  text-align: center;
+  color: var(--cb-text-body);
+  font-size: var(--cb-font-size-16-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s30 {
+  max-width: 85%;
+  margin-top: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s31 {
+  max-width: 85%;
+  text-align: center;
+  margin-top: var(--cb-space-25-6);
+  font-size: var(--cb-font-size-20-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s32 {
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s33 {
+  font-size: var(--cb-font-size-12-8);
+  color: var(--cb-text-body);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s34 {
+  font-size: var(--cb-font-size-25-6);
+  color: var(--cb-input-border);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s35 {
+  font-size: var(--cb-font-size-fluid-30-4vw-42);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s36 {
+  text-align: center;
+  background: color-mix(in srgb, var(--cb-accent-hover) var(--cb-tint-8), transparent);
+  border: 1.5px solid var(--cb-accent-hover);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-8) var(--cb-space-17-6);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s37 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cb-space-11-2);
+  margin-top: var(--cb-space-22-4);
+  flex-wrap: wrap;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s38 {
+  color: var(--cb-advanced);
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-20-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s39 {
+  color: var(--cb-input-border);
+  font-size: var(--cb-font-size-14-08);
+  margin-top: var(--cb-space-4-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s40 {
+  flex: 1;
+  text-align: center;
+  background: var(--cb-bg-2);
+  border-top: 3px solid var(--cb-advanced);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-16) var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s41 {
+  font-size: var(--cb-font-size-30-4);
+  color: var(--cb-accent-hover);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s42 {
+  color: var(--cb-accent-hover);
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-20-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s43 {
+  flex: 1;
+  text-align: center;
+  background: var(--cb-bg-2);
+  border-top: 3px solid var(--cb-accent-hover);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-16) var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s44 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cb-space-15-2);
+  margin-top: var(--cb-space-40);
+  width: 90%;
+  max-width: 1050px;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s45 {
+  max-width: 82%;
+  margin-top: var(--cb-space-28-8);
+  font-size: var(--cb-font-size-20-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s46 {
+  display: block;
+  margin: var(--cb-space-6-4) auto;
+  width: auto;
+  max-width: 97%;
+  max-height: 66vh;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s47 {
+  color: var(--cb-accent-hover);
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s48 {
+  color: var(--cb-text-body);
+  margin-top: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s49 {
+  color: var(--cb-warn);
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s50 {
+  color: var(--cb-advanced);
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s51 {
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s52 {
+  max-width: 88%;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s53 {
+  width: 100%;
+  height: 64vh;
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-3xl);
+  background: var(--cb-bg);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s54 {
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s55 {
+  font-family: 'SF Mono', monospace;
+  font-size: var(--cb-font-size-12);
+  color: var(--cb-input-border);
+  letter-spacing: var(--cb-tracking-100);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s56 {
+  color: var(--cb-link);
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-16);
+  margin-top: var(--cb-space-3-2);
+  line-height: var(--cb-leading-heading);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s57 {
+  background: var(--cb-bg-2);
+  border-top: 3px solid var(--cb-link);
+  padding: var(--cb-space-11-2) var(--cb-space-12-8);
+  border-radius: var(--cb-radius-sm);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s58 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--cb-space-12-8);
+  width: 92%;
+  max-width: 1200px;
+  margin-top: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s59 {
+  color: var(--cb-accent-hover);
+  font-size: var(--cb-font-size-kbd);
+  letter-spacing: var(--cb-tracking-eyebrow);
+  font-weight: var(--cb-weight-bold);
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s60 {
+  font-size: var(--cb-font-size-21-6);
+  color: var(--cb-text);
+  line-height: var(--cb-leading-150);
+  max-width: 100%;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s61 {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cb-accent-hover) var(--cb-tint-8), transparent),
+    color-mix(in srgb, var(--cb-accent-hover) var(--cb-tint-5), transparent)
+  );
+  border: 1.5px solid var(--cb-accent-hover);
+  border-radius: var(--cb-radius-2xl);
+  padding: var(--cb-space-22-4) var(--cb-space-28-8);
+  width: 88%;
+  max-width: 1100px;
+  margin-top: var(--cb-space-25-6);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s62 {
+  max-width: 85%;
+  margin-top: var(--cb-space-16);
+  text-align: center;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s63 {
+  display: block;
+  width: clamp(180px, 22vw, 300px);
+  height: auto;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s64 {
+  background: var(--cb-banner-text);
+  border-radius: var(--cb-radius-3xl);
+  padding: var(--cb-space-16);
+  display: inline-block;
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s65 {
+  margin-top: var(--cb-space-16);
+  color: var(--cb-link);
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-20-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s66 {
+  color: var(--cb-input-border);
+  font-size: var(--cb-font-size-15-2);
+  margin-top: var(--cb-space-3-2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s67 {
+  background: none;
+  padding: 0;
+  color: var(--cb-link);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s68 {
+  color: var(--cb-text-body);
+  font-size: var(--cb-font-size-15-2);
+  margin-top: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s69 {
+  display: block;
+  width: clamp(220px, 26vw, 360px);
+  height: auto;
+  border-radius: var(--cb-radius-3xl);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s70 {
+  margin-top: var(--cb-space-16);
+  color: var(--cb-accent-hover);
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-20-8);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s71 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--cb-space-48);
+  margin-top: var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 .s72 {
+  max-width: 80%;
+  margin-top: var(--cb-space-25-6);
+  color: var(--cb-text-body);
+  font-size: var(--cb-font-size-17-92);
+}
+
+/* A text run the Markdown wraps in a paragraph that the slide did not have. */
+.cb-deck.cb-deck--kcl-hackathon-agentic-genomics-2026 p.bare {
+  all: inherit;
+  display: contents;
+}

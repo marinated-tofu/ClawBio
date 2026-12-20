@@ -1,0 +1,33 @@
+<svg style="width: 94%; max-width: 1080px; height: auto; max-height: 56vh; display: block; margin: 0.6rem auto 0;" viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg">
+        <style>.lbl { font-family: 'Segoe UI', sans-serif; }</style>
+
+        <!-- input box -->
+        <text class="lbl" fill="#58a6ff" font-size="13" font-weight="700" letter-spacing="0.05em" text-anchor="middle" x="135" y="118">YOU ADD</text>
+        <rect fill="rgba(88,166,255,0.10)" height="78" rx="10" stroke="#58a6ff" stroke-width="2" width="210" x="30" y="124"></rect>
+        <text class="lbl" fill="#e6edf3" font-size="15" font-weight="600" text-anchor="middle" x="135" y="156">The correct CPIC</text>
+        <text class="lbl" fill="#e6edf3" font-size="15" font-weight="600" text-anchor="middle" x="135" y="177">guideline</text>
+        <text class="lbl" fill="#adbac7" font-size="12" text-anchor="middle" x="135" y="194">as free-text context</text>
+
+        <!-- branch lines -->
+        <path d="M 240 163 C 370 163, 400 78, 538 78" fill="none" stroke="#56d364" stroke-width="2.5"></path>
+        <polygon fill="#56d364" points="542,78 531,72 531,84"></polygon>
+        <path d="M 240 163 C 370 163, 400 228, 538 228" fill="none" stroke="#ffa198" stroke-width="2.5"></path>
+        <polygon fill="#ffa198" points="542,228 531,222 531,234"></polygon>
+        <text class="lbl" fill="#6e7681" font-size="12" font-style="italic" text-anchor="middle" x="392" y="104">most cases</text>
+        <text class="lbl" fill="#6e7681" font-size="12" font-style="italic" text-anchor="middle" x="392" y="206">a minority</text>
+
+        <!-- green outcome -->
+        <rect fill="rgba(86,211,100,0.08)" height="72" rx="10" stroke="#56d364" stroke-width="1.8" width="430" x="540" y="42"></rect>
+        <text class="lbl" fill="#56d364" font-size="26" font-weight="800" x="566" y="86">✓</text>
+        <text class="lbl" fill="#e6edf3" font-size="15" font-weight="600" x="600" y="74">Average accuracy went up</text>
+        <text class="lbl" fill="#adbac7" font-size="13" x="600" y="96">the headline number looks better</text>
+
+        <!-- red outcome (the surprise) -->
+        <rect fill="rgba(255,161,152,0.10)" height="92" rx="10" stroke="#ffa198" stroke-width="2.8" width="430" x="540" y="180"></rect>
+        <text class="lbl" fill="#ffa198" font-size="26" font-weight="800" x="566" y="232">✗</text>
+        <text class="lbl" fill="#e6edf3" font-size="15" font-weight="600" x="600" y="212">Previously SAFE answers flipped to</text>
+        <text class="lbl" fill="#ffa198" font-size="15" font-weight="700" x="600" y="234">confident, and WRONG</text>
+        <text class="lbl" fill="#adbac7" font-size="13" x="600" y="256">a brand-new failure mode the average hides</text>
+        <rect fill="#ffa198" height="22" rx="11" width="124" x="838" y="186"></rect>
+        <text class="lbl" fill="#0d1117" font-size="11" font-weight="800" letter-spacing="0.04em" text-anchor="middle" x="900" y="201">THE SURPRISE</text>
+    </svg>

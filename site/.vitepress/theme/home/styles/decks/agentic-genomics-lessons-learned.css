@@ -1,0 +1,338 @@
+/* agentic-genomics-lessons-learned: the slide styles of the former static deck (public/presentations/agentic-genomics-lessons-learned/index.html),
+   scoped to its SlideDeck and read through the design tokens. */
+.cb-deck.cb-deck--agentic-genomics-lessons-learned *,
+.cb-deck.cb-deck--agentic-genomics-lessons-learned *::before,
+.cb-deck.cb-deck--agentic-genomics-lessons-learned *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned {
+  --bg: var(--cb-bg);
+  --bg2: var(--cb-bg-2);
+  --bg3: var(--cb-bg-3);
+  --border: var(--cb-border);
+  --text: var(--cb-text);
+  --muted: var(--cb-text-muted);
+  --accent: var(--cb-accent);
+  --accent2: var(--cb-link);
+  --warn: var(--cb-warn);
+  --danger: var(--cb-danger);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: var(--cb-space-64) var(--cb-space-96);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--cb-duration-400) var(--cb-ease-standard);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .slide-inner {
+  max-width: 960px;
+  width: 100%;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned h1 {
+  font-size: var(--cb-font-size-fluid-32-45vw-51);
+  font-weight: var(--cb-weight-extrabold);
+  line-height: var(--cb-leading-tight);
+  margin-bottom: var(--cb-space-16);
+  letter-spacing: var(--cb-tracking-heading);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned h2 {
+  font-size: var(--cb-font-size-fluid-22-3vw-32);
+  font-weight: var(--cb-weight-bold);
+  margin-bottom: var(--cb-space-16);
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned h3 {
+  font-size: var(--cb-font-size-19-2);
+  font-weight: var(--cb-weight-semibold);
+  margin-bottom: var(--cb-space-9-6);
+  color: var(--accent2);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned p {
+  font-size: var(--cb-font-size-18-4);
+  line-height: var(--cb-leading-170);
+  color: var(--muted);
+  margin-bottom: var(--cb-space-12-8);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned p.big {
+  font-size: var(--cb-font-size-21-6);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .green {
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .blue {
+  color: var(--accent2);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .yellow {
+  color: var(--warn);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned strong {
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned ul,
+.cb-deck.cb-deck--agentic-genomics-lessons-learned ol {
+  padding-left: var(--cb-space-24);
+  margin-bottom: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned li {
+  font-size: var(--cb-font-size-17-6);
+  line-height: var(--cb-leading-170);
+  color: var(--muted);
+  margin-bottom: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned li strong {
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--cb-space-16);
+  margin: var(--cb-space-16) 0;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .card-grid.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-xl);
+  padding: var(--cb-space-19-2) var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .card h3 {
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .card p {
+  font-size: var(--cb-font-size-15-2);
+  margin-bottom: 0;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cb-space-12-8);
+  margin: var(--cb-space-16) 0;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .timeline-item {
+  display: flex;
+  gap: var(--cb-space-19-2);
+  align-items: flex-start;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: var(--cb-space-8);
+  flex-shrink: 0;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .timeline-item p {
+  margin: 0;
+  font-size: var(--cb-font-size-16-8);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .tag {
+  display: inline-block;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-md);
+  padding: var(--cb-space-3-2) var(--cb-space-9-6);
+  font-size: var(--cb-font-size-12-8);
+  color: var(--accent2);
+  margin: var(--cb-space-3-2);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .hero-sub {
+  font-size: var(--cb-font-size-19-2);
+  color: var(--muted);
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .hero-meta {
+  font-size: var(--cb-font-size-15-2);
+  color: var(--muted);
+  margin-top: var(--cb-space-32);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .hero-meta span {
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .quote {
+  border-left: 3px solid var(--accent);
+  padding: var(--cb-space-16) var(--cb-space-24);
+  margin: var(--cb-space-19-2) 0;
+  background: var(--bg2);
+  border-radius: 0 var(--cb-radius-lg) var(--cb-radius-lg) 0;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .quote p {
+  color: var(--text);
+  font-size: var(--cb-font-size-19-2);
+  font-style: italic;
+  margin: 0;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .pill {
+  display: inline-block;
+  padding: var(--cb-space-4-8) var(--cb-space-14-4);
+  border-radius: var(--cb-radius-full);
+  font-size: var(--cb-font-size-kbd);
+  font-weight: var(--cb-weight-semibold);
+  margin-bottom: var(--cb-space-12-8);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .pill.green {
+  background: color-mix(in srgb, var(--cb-accent) var(--cb-tint-15), transparent);
+  border: 1px solid color-mix(in srgb, var(--cb-accent) var(--cb-tint-30), transparent);
+  color: var(--accent);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s1 {
+  margin-top: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s2 {
+  margin-top: var(--cb-space-24);
+  font-size: var(--cb-font-size-19-2);
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s3 {
+  background: var(--accent2);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s4 {
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s5 {
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s6 {
+  margin-top: var(--cb-space-19-2);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s7 {
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s8 {
+  margin-top: var(--cb-space-19-2);
+  font-size: var(--cb-font-size-20-8);
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s9 {
+  margin-top: var(--cb-space-12-8);
+  font-size: var(--cb-font-size-20-8);
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s10 {
+  max-width: 380px;
+  border-radius: var(--cb-radius-2xl);
+  margin-top: var(--cb-space-24);
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s11 {
+  text-align: center;
+  font-size: var(--cb-font-size-12-8);
+  color: var(--muted);
+  margin-top: var(--cb-space-8);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s12 {
+  color: var(--accent2);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s13 {
+  margin-top: var(--cb-space-32);
+  font-size: var(--cb-font-size-kbd);
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s14 {
+  margin-bottom: var(--cb-space-24);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s15 {
+  text-align: left;
+  margin-top: var(--cb-space-16);
+  display: inline-block;
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s16 {
+  margin-top: var(--cb-space-16);
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s17 {
+  margin-top: var(--cb-space-9-6);
+  color: var(--muted);
+  font-size: var(--cb-font-size-16);
+}
+
+.cb-deck.cb-deck--agentic-genomics-lessons-learned .s18 {
+  margin-top: var(--cb-space-32);
+  display: flex;
+  gap: var(--cb-space-8);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* A text run the Markdown wraps in a paragraph that the slide did not have. */
+.cb-deck.cb-deck--agentic-genomics-lessons-learned p.bare {
+  all: inherit;
+  display: contents;
+}

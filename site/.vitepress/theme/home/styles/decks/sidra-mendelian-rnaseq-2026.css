@@ -1,0 +1,434 @@
+/* sidra-mendelian-rnaseq-2026: the slide styles of the former static deck (public/presentations/sidra-mendelian-rnaseq-2026/index.html),
+   scoped to its SlideDeck and read through the design tokens. */
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .slide-inner {
+  display: contents;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 *,
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 *::before,
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 {
+  --bg: var(--cb-bg);
+  --bg2: var(--cb-bg-2);
+  --bg3: var(--cb-bg-3);
+  --border: var(--cb-border);
+  --text: var(--cb-text);
+  --muted: var(--cb-text-muted);
+  --green: var(--cb-accent);
+  --green2: var(--cb-accent-hover);
+  --blue: var(--cb-link);
+  --red: var(--cb-danger);
+  --purple: var(--cb-tutorial);
+  --yellow: var(--cb-warn);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 #slide-counter {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  color: var(--muted);
+  font-size: var(--cb-font-size-12-48);
+  letter-spacing: var(--cb-tracking-caps);
+  z-index: var(--cb-z-100);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .slide {
+  display: none;
+  position: absolute;
+  inset: 0;
+  padding: var(--cb-space-56) var(--cb-space-72) var(--cb-space-64);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .slide.active {
+  display: flex;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .label {
+  display: inline-block;
+  background: var(--bg3);
+  color: var(--green);
+  padding: var(--cb-space-5-6) var(--cb-space-14-4);
+  border-radius: var(--cb-radius-full);
+  font-size: var(--cb-font-size-11-2);
+  font-weight: var(--cb-weight-bold);
+  letter-spacing: var(--cb-tracking-eyebrow);
+  text-transform: uppercase;
+  margin-bottom: var(--cb-space-19-2);
+  border: 1px solid var(--border);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 h1.title-main {
+  font-size: var(--cb-font-size-40);
+  font-weight: var(--cb-weight-extrabold);
+  line-height: var(--cb-leading-heading);
+  margin-bottom: var(--cb-space-19-2);
+  max-width: 1100px;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 h2.title {
+  font-size: var(--cb-font-size-32);
+  font-weight: var(--cb-weight-bold);
+  line-height: var(--cb-leading-heading);
+  margin-bottom: var(--cb-space-16);
+  max-width: 1100px;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 h2.title .em {
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 h3.subtitle {
+  font-size: var(--cb-font-size-16-8);
+  font-weight: var(--cb-weight-medium);
+  color: var(--muted);
+  margin-bottom: var(--cb-space-25-6);
+  max-width: 1000px;
+  line-height: var(--cb-leading-compact);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .body {
+  font-size: var(--cb-font-size-16);
+  color: var(--text);
+  line-height: var(--cb-leading-170);
+  max-width: 1000px;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .body p {
+  margin-bottom: var(--cb-space-14-4);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .muted {
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .kbd {
+  display: inline-block;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: var(--cb-space-0-8) var(--cb-space-8);
+  border-radius: var(--cb-radius-sm);
+  font-family: monospace;
+  font-size: var(--cb-font-size-kbd);
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--cb-space-19-2);
+  width: 100%;
+  max-width: 1100px;
+  margin-top: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cb-space-25-6);
+  width: 100%;
+  max-width: 1100px;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-xl);
+  padding: var(--cb-space-19-2) var(--cb-space-20-8);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .card .num {
+  font-size: var(--cb-font-size-36);
+  font-weight: var(--cb-weight-extrabold);
+  color: var(--green);
+  line-height: var(--cb-leading-105);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .card .num.red {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .card .num.blue {
+  color: var(--blue);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .card .num.yellow {
+  color: var(--yellow);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .card .lbl {
+  font-size: var(--cb-font-size-12);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-100);
+  margin-top: var(--cb-space-8);
+  font-weight: var(--cb-weight-bold);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .card .desc {
+  font-size: var(--cb-font-size-14-4);
+  color: var(--text);
+  margin-top: var(--cb-space-11-2);
+  line-height: var(--cb-leading-150);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 table.cmp {
+  width: 100%;
+  max-width: 1100px;
+  border-collapse: collapse;
+  font-size: var(--cb-font-size-14-72);
+  margin-top: var(--cb-space-6-4);
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-xl);
+  overflow: hidden;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 table.cmp th,
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 table.cmp td {
+  padding: var(--cb-space-11-2) var(--cb-space-16);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 table.cmp th {
+  background: var(--bg3);
+  color: var(--green);
+  font-size: var(--cb-font-size-12);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-meta);
+  font-weight: var(--cb-weight-bold);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 table.cmp tr:last-child td {
+  border-bottom: none;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 table.cmp td.demo {
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 table.cmp td.prod {
+  color: var(--text);
+  font-weight: var(--cb-weight-medium);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .terminal {
+  background: var(--cb-market-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-lg);
+  padding: var(--cb-space-19-2) var(--cb-space-24);
+  font-family: 'SF Mono', Menlo, monospace;
+  font-size: var(--cb-font-size-14-08);
+  color: var(--green2);
+  width: 100%;
+  max-width: 1100px;
+  line-height: var(--cb-leading-normal);
+  overflow-x: auto;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .terminal .prompt {
+  color: var(--blue);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .terminal .comment {
+  color: var(--muted);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .terminal .ok {
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .terminal .warn {
+  color: var(--yellow);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .terminal .red {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .heatmap-wrap {
+  display: flex;
+  gap: var(--cb-space-32);
+  align-items: center;
+  width: 100%;
+  max-width: 1100px;
+  margin-top: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .heatmap-wrap img {
+  width: 380px;
+  max-width: 50%;
+  border: 1px solid var(--border);
+  border-radius: var(--cb-radius-lg);
+  background: var(--cb-banner-text);
+  padding: var(--cb-space-9-6);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .heatmap-wrap .legend {
+  font-size: var(--cb-font-size-15-2);
+  line-height: var(--cb-leading-170);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .heatmap-wrap .legend strong {
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .howread {
+  background: var(--bg3);
+  border-left: 3px solid var(--blue);
+  padding: var(--cb-space-11-2) var(--cb-space-16);
+  font-size: var(--cb-font-size-14-08);
+  color: var(--muted);
+  margin: var(--cb-space-9-6) 0 var(--cb-space-16);
+  border-radius: 0 var(--cb-radius-md) var(--cb-radius-md) 0;
+  max-width: 1000px;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 ul.tight {
+  padding-left: var(--cb-space-22-4);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 ul.tight li {
+  margin-bottom: var(--cb-space-7-2);
+  line-height: var(--cb-leading-normal);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .footer {
+  position: fixed;
+  bottom: 14px;
+  left: 18px;
+  color: var(--muted);
+  font-size: var(--cb-font-size-11-52);
+  letter-spacing: var(--cb-tracking-caps);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .disclaimer {
+  position: fixed;
+  bottom: 14px;
+  right: 18px;
+  color: var(--muted);
+  font-size: var(--cb-font-size-11);
+  max-width: 520px;
+  text-align: right;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .callout {
+  background: var(--bg2);
+  border-left: 4px solid var(--green);
+  padding: var(--cb-space-16) var(--cb-space-20-8);
+  border-radius: 0 var(--cb-radius-lg) var(--cb-radius-lg) 0;
+  margin-top: var(--cb-space-9-6);
+  max-width: 1100px;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .callout .title {
+  color: var(--green);
+  font-weight: var(--cb-weight-bold);
+  font-size: var(--cb-font-size-kbd);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-meta);
+  margin-bottom: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .tag {
+  display: inline-block;
+  background: var(--bg3);
+  color: var(--blue);
+  padding: var(--cb-space-4) var(--cb-space-11-2);
+  border-radius: var(--cb-radius-full);
+  font-size: var(--cb-font-size-11-52);
+  font-weight: var(--cb-weight-semibold);
+  letter-spacing: var(--cb-tracking-step);
+  margin: var(--cb-space-2-4) var(--cb-space-3-2) var(--cb-space-2-4) 0;
+  border: 1px solid var(--border);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .tag.warn {
+  color: var(--yellow);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .tag.red {
+  color: var(--red);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s1 {
+  color: var(--green);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s2 {
+  font-size: var(--cb-font-size-41-6);
+  line-height: var(--cb-leading-110);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s3 {
+  color: var(--text);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s4 {
+  font-size: var(--cb-font-size-20-8);
+  max-width: 920px;
+  line-height: var(--cb-leading-compact);
+  margin-top: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s5 {
+  color: var(--muted);
+  font-size: var(--cb-font-size-14-4);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s6 {
+  color: var(--muted);
+  font-size: var(--cb-font-size-kbd);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s7 {
+  margin-top: auto;
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s8 {
+  margin-top: var(--cb-space-6-4);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s9 {
+  color: var(--blue);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s10 {
+  border-left-color: var(--blue);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s11 {
+  margin-top: var(--cb-space-16);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s12 {
+  font-size: var(--cb-font-size-kbd);
+}
+
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 .s13 {
+  margin-top: var(--cb-space-9-6);
+}
+
+/* A text run the Markdown wraps in a paragraph that the slide did not have. */
+.cb-deck.cb-deck--sidra-mendelian-rnaseq-2026 p.bare {
+  all: inherit;
+  display: contents;
+}

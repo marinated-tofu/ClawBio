@@ -1,0 +1,111 @@
+/* doha-hackathon-keynote-2026: the slide styles of the former static deck (public/presentations/doha-hackathon-keynote-2026/index.html),
+   scoped to its SlideDeck and read through the design tokens. */
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 .slide-inner {
+  display: contents;
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 * {
+  box-sizing: border-box;
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 {
+  background: var(--cb-bg);
+  color: var(--cb-text);
+  display: flex;
+  flex-direction: column;
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 a {
+  color: var(--cb-text);
+  text-decoration: none;
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 a:hover {
+  text-decoration: underline;
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 header {
+  min-height: 56px;
+  padding: var(--cb-space-12) var(--cb-space-24);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cb-space-18);
+  border-bottom: 1px solid var(--cb-border);
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 header span {
+  color: var(--cb-text-body);
+  font-size: var(--cb-font-size-13);
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 nav {
+  display: flex;
+  gap: var(--cb-space-20);
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 .slide {
+  margin: 0 auto;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 .slide img {
+  display: block;
+  max-width: 100%;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--cb-space-12);
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 a:focus-visible {
+  outline: 3px solid var(--cb-event);
+  outline-offset: 4px;
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 output {
+  min-width: 55px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 [hidden] {
+  display: none !important;
+}
+
+@media (width <= 700px) {
+  .cb-deck.cb-deck--doha-hackathon-keynote-2026 header {
+    padding: var(--cb-space-10) var(--cb-space-12);
+    gap: var(--cb-space-8);
+    font-size: var(--cb-font-size-12);
+  }
+
+  .cb-deck.cb-deck--doha-hackathon-keynote-2026 header span {
+    display: none;
+  }
+
+  .cb-deck.cb-deck--doha-hackathon-keynote-2026 nav {
+    gap: var(--cb-space-12);
+  }
+
+  .cb-deck.cb-deck--doha-hackathon-keynote-2026 main {
+    padding: 0;
+  }
+}
+
+/* A text run the Markdown wraps in a paragraph that the slide did not have. */
+.cb-deck.cb-deck--doha-hackathon-keynote-2026 p.bare {
+  all: inherit;
+  display: contents;
+}

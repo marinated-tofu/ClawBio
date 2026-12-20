@@ -1,0 +1,31 @@
+<svg style="width: 90%; max-width: 1000px; height: auto; max-height: 64vh; display: block; margin: 0.4rem auto 0.4rem;" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg">
+        <!-- connector lines -->
+        <line stroke="#30363d" stroke-width="1.5" x1="500" x2="500" y1="270" y2="100"></line>
+        <line stroke="#30363d" stroke-width="1.5" x1="500" x2="500" y1="270" y2="440"></line>
+        <line stroke="#30363d" stroke-width="1.5" x1="500" x2="190" y1="270" y2="270"></line>
+        <line stroke="#30363d" stroke-width="1.5" x1="500" x2="810" y1="270" y2="270"></line>
+        <!-- center hub -->
+        <circle cx="500" cy="270" fill="#161b22" r="95" stroke="#56d364" stroke-width="2.5"></circle>
+        <text fill="#e6edf3" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" text-anchor="middle" x="500" y="262">AGENTIC</text>
+        <text fill="#56d364" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" text-anchor="middle" x="500" y="288">GENOMICS</text>
+        <!-- 1. Autonomy (top, green) -->
+        <rect fill="#161b22" height="80" rx="10" stroke="#56d364" stroke-width="2" width="360" x="320" y="20"></rect>
+        <text fill="#56d364" font-family="Segoe UI, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="500" y="48">1. Autonomy</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="500" y="74">Decisions during execution,</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="500" y="91">not a static workflow.</text>
+        <!-- 2. Domain constraint (right, blue) -->
+        <rect fill="#161b22" height="100" rx="10" stroke="#58a6ff" stroke-width="2" width="350" x="630" y="220"></rect>
+        <text fill="#58a6ff" font-family="Segoe UI, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="805" y="248">2. Domain constraint</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="805" y="274">Structured library of validated</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="805" y="291">skills, not ad hoc code.</text>
+        <!-- 3. Iterative refinement (bottom, orange) -->
+        <rect fill="#161b22" height="80" rx="10" stroke="#e3b341" stroke-width="2" width="360" x="320" y="440"></rect>
+        <text fill="#e3b341" font-family="Segoe UI, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="500" y="468">3. Iterative refinement</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="500" y="494">Evaluates intermediate results,</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="500" y="511">recovers from errors.</text>
+        <!-- 4. Natural-language mediation (left, purple) -->
+        <rect fill="#161b22" height="100" rx="10" stroke="#d2a8ff" stroke-width="2" width="350" x="20" y="220"></rect>
+        <text fill="#d2a8ff" font-family="Segoe UI, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="195" y="248">4. Natural-language mediation</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="195" y="274">Researcher describes intent;</text>
+        <text fill="#adbac7" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle" x="195" y="291">agent translates to execution.</text>
+    </svg>
