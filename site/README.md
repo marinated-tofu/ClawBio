@@ -10,7 +10,8 @@ MkDocs Material) and renders every Markdown file in this repository.
 npm ci
 npm run dev              # generate pages + dev server (http://localhost:5173/docs/)
 npm run build            # the whole site: see "One build" below (also `make site` at the root)
-npm run verify           # format, lint, design tokens, typecheck, tests with coverage floors
+npm run verify           # the static gates in parallel: format, lint, design tokens, typecheck, tests
+npm run check:all        # every gate: the static ones, the build, then the browser and output gates
 DOCS_BASE=/ npm run build  # docs at the root instead of /docs/
 ```
 
