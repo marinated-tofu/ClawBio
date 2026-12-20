@@ -5,7 +5,8 @@ import type { GuideMaterialsData, GuideSetup } from '../../guide.ts'
 import GuideMaterials from './GuideMaterials.vue'
 import GuideWalkthrough from './GuideWalkthrough.vue'
 
-defineProps<{ practical: { materials: GuideMaterialsData; setup: GuideSetup } }>()
+const { practical } = defineProps<{ practical: { materials: GuideMaterialsData; setup: GuideSetup } }>()
+defineSlots<{ default: () => unknown }>()
 </script>
 
 <template>
