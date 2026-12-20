@@ -15,6 +15,13 @@
       "reason": "These root pages' H1s are taglines or the old marketplace name; the labels follow once W2 turns them into normal docs pages (the marketplace list moves to /docs/community/)."
     },
     {
+      "rule": "nav-labels",
+      "page": ".",
+      "detail": "^\"Berlin 2026: [^\"]+\" opens .*\\(/docs/hackathon/berlin/",
+      "owner": "main",
+      "reason": "The 'Past events' group names each page after its event ('Berlin 2026: setup'), as the coordinator's menu asks, so the event stays visible once more events are added."
+    },
+    {
       "rule": "headings",
       "page": "^docs/presentations/(?:index|latam-genomica-agentica-2026/index|wcpg-compounding-neglect-2026/index)\\.html$",
       "detail": "^title case: ",

@@ -98,7 +98,6 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Try Conversational Genome', '/docs/tutorials/conversational-genome'],
           ['Ask ClawBio in your browser', '/docs/tutorials/ask-clawbio'],
           ['Try ClawBio in Google Colab', '/docs/tutorials/run-your-first-skill'],
-          ['Build a skill', '/docs/tutorials/build-a-skill'],
           ['Set up an AI coding agent', '/docs/tutorials/setup'],
           ['Penguins analysis', '/docs/tutorials/penguins-analysis'],
           ['Journal club slides', '/docs/tutorials/journal-club-slides'],
@@ -110,19 +109,12 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Building custom agents', '/docs/tutorials/making-agents'],
           ['Agents: local to production', '/docs/tutorials/agents-local-to-production'],
           ['tmux sessions', '/docs/tutorials/tmux-sessions'],
-          ['Telegram bot', '/docs/tutorials/telegram-bot'],
         ]),
         group('How-to guides', [
-          ['Conversational interfaces', '/docs/guide/how-to/conversational-interfaces'],
           ['Pointing a custom domain at an OpenClaw webchat', '/docs/guide/how-to/custom-domain-webchat'],
           ['Packaging & distribution', '/docs/guide/how-to/releasing'],
         ]),
-        group('Deployment', [
-          ['Deployment', '/docs/deployment/'],
-          ['Docker deployment', '/docs/deployment/docker'],
-          ['Railway deployment', '/docs/deployment/railway'],
-          ['Private cloud deployment', '/docs/deployment/private-cloud'],
-        ]),
+        group('Deployment', [['Deployment', '/docs/deployment/']]),
         group('Reference', [
           ['SKILL.md specification', '/docs/reference/skillmd-spec'],
           ['CLI reference', '/docs/reference/cli'],
@@ -155,6 +147,7 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Leaderboard', '/benchmarks/'],
           ['Atlas benchmark preflight', '/docs/benchmarks/atlas-preflight'],
           ['Validation and benchmarking', '/docs/guide/how-to/benchmarking'],
+          ['ClawBio remediation plan', '/docs/benchmarks/remediation-plan'],
         ]),
       ],
     },
@@ -172,21 +165,22 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['GWAS workshop', '/docs/tutorials/gwas-workshop'],
           ['30x whole-genome sequencing workshop', '/docs/tutorials/30x-wgs-workshop'],
         ]),
-        group('Berlin 2026', [
-          ['ClawBio + Nebius Hackathon Berlin', '/docs/hackathon/berlin/'],
-          ['Berlin setup', '/docs/hackathon/berlin/setup'],
-          ['Nebius quickstart', '/docs/hackathon/berlin/nebius-quickstart'],
-          ['Berlin challenges', '/docs/hackathon/berlin/tracks'],
-          ['Berlin challenge data', '/docs/hackathon/berlin/data/'],
-        ]),
         group('Hackathon guide', [
           ['ClawBio hackathons: Agentic Genomics', '/docs/hackathon/'],
-          ['Hackathon setup', '/docs/hackathon/setup'],
-          ['Add Python implementation', '/docs/hackathon/add-python'],
-          ['Test and submit', '/docs/hackathon/submit'],
           ['Agentic tools tutorial', '/docs/hackathon/agentic-tools'],
         ]),
         group('Project briefs', briefs, true),
+        group(
+          'Past events',
+          [
+            ['Berlin 2026: the event', '/docs/hackathon/berlin/'],
+            ['Berlin 2026: setup', '/docs/hackathon/berlin/setup'],
+            ['Berlin 2026: Nebius quickstart', '/docs/hackathon/berlin/nebius-quickstart'],
+            ['Berlin 2026: challenges', '/docs/hackathon/berlin/tracks'],
+            ['Berlin 2026: challenge data', '/docs/hackathon/berlin/data/'],
+          ],
+          true,
+        ),
         // One link: the Presentations page lists every talk, and its decks open in a new tab.
         group('Presentations', [['Presentations', '/docs/presentations/']]),
       ],
@@ -194,7 +188,7 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
     {
       text: 'Community',
       link: '/docs/community/',
-      folders: ['/docs/community/', '/docs/contributing/', '/docs/research/', '/docs/reports/'],
+      folders: ['/docs/community/', '/docs/contributing/', '/docs/research/'],
       groups: [
         group('Community', [
           ['Community', '/docs/community/'],
@@ -203,17 +197,14 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Contributors', '/docs/community/contributors'],
           ['Changelog', '/docs/community/changelog'],
           ['Release notes v0.7.0', '/releases/v0.7.0/'],
-          ['Retired skills', '/docs/community/retired'],
           ['License', '/docs/community/license'],
           ['ClawBio brief', '/docs/community/brief'],
-          ['AGENTS.md — ClawBio agent instructions', '/docs/community/agents'],
-          ['ClawBio safety audit: Silent degradation fixes', '/docs/community/security-audit'],
-          ['ClawBio remediation plan', '/docs/community/remediation-plan'],
           // W2 moves this page to /docs/community/related-projects.
           ['Related projects', '/marketplace/'],
         ]),
         group('Contributing', [
           ['Contributing to ClawBio', '/docs/contributing/'],
+          ['Build a skill', '/docs/tutorials/build-a-skill'],
           ['Author a skill', '/docs/contributing/author-journey'],
           ['Integrate a framework', '/docs/contributing/framework-integration'],
           ['ClawBio design guidelines', '/docs/contributing/design-guidelines'],
@@ -223,10 +214,10 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Agentic genomics', '/definitions/'],
           ['Authored skills in agentic pharmacogenomics', '/docs/research/agentic-pgx-benchmark'],
           ['Genomebook', '/docs/research/genomebook'],
-        ]),
-        group('This site', [
-          ['ClawBio docs site', '/docs/community/docs-site'],
-          ['Docs site: test results, before and after', '/docs/reports/before-after'],
+          [
+            'Genomebook v0.2: Mendelian skill inheritance for LLM agent populations',
+            '/docs/research/genomebook-report-v0.2',
+          ],
         ]),
         ...generated(folders['/community/']),
       ],
