@@ -77,8 +77,8 @@
     {
       "rule": "heading-level",
       "message": "Heading level can only increase by one",
-      "file": "(deployment/index|workshop-30x-wgs|workshop-variant-interpretation)\\.html$",
-      "reason": "Content: a heading level is skipped (h1 to h3 cards on deployment/, two workshop pages). Open finding for the content owner; axe's heading-order is a best-practice rule."
+      "file": "(deployment/index|guide/readme)\\.html$",
+      "reason": "Content: a heading level is skipped (h1 to h3 cards on deployment/, README.md's centred h3, two workshop pages). Open finding for the content owner; axe's heading-order is a best-practice rule."
     },
     {
       "rule": "unique-landmark",

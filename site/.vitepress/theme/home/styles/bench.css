@@ -130,6 +130,15 @@
     font-size: var(--cb-font-size-15-2);
   }
 
+  .cb-bench .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .cb-bench .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--cb-border);
@@ -154,14 +163,16 @@
     border-bottom: 1px solid var(--cb-border);
   }
 
-  .cb-bench table.leaderboard tbody td {
+  .cb-bench table.leaderboard tbody :is(td, th) {
+    text-align: left;
+    font-weight: inherit;
     padding: var(--cb-space-15-2) var(--cb-space-16);
     border-bottom: 1px solid var(--cb-border);
     font-size: var(--cb-font-size-15-04);
     vertical-align: middle;
   }
 
-  .cb-bench table.leaderboard tbody tr:last-child td {
+  .cb-bench table.leaderboard tbody tr:last-child :is(td, th) {
     border-bottom: none;
   }
 
@@ -169,13 +180,13 @@
     background: var(--cb-bg-3);
   }
 
-  .cb-bench table.leaderboard td a.skill-link {
+  .cb-bench table.leaderboard a.skill-link {
     color: var(--cb-text);
     font-weight: var(--cb-weight-semibold);
     text-decoration: none;
   }
 
-  .cb-bench table.leaderboard td a.skill-link:hover {
+  .cb-bench table.leaderboard a.skill-link:hover {
     color: var(--cb-link);
   }
 

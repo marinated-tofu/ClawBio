@@ -17,7 +17,7 @@ import '../styles/landing.css'
       </p>
       <div class="hero-ctas">
         <a class="btn btn-primary" :href="url('/')">ClawBio home &rarr;</a>
-        <a class="btn btn-secondary" :href="url('/skills.html')">Browse skills</a>
+        <a class="btn btn-secondary" :href="url('/docs/skills/')">Browse skills</a>
         <a class="btn btn-secondary" :href="url('/docs/')">Documentation</a>
       </div>
     </main>

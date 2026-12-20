@@ -56,6 +56,7 @@ describe('root URLs', () => {
   })
 
   it('writes a redirect stub only for the redirect entries', () => {
+    // The moved root pages redirect through redirects/content.json (their entries name it).
     expect(rootRedirects(urls).map(([from]) => from)).toStrictEqual(['/join/slack/'])
 
     const page = redirectPage('https://example.org/x', 'Redirecting to', 'Join us')

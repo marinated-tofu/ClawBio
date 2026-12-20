@@ -33,9 +33,12 @@ export const isDocsPage = (env: unknown): boolean => {
   return rel.startsWith('docs/')
 }
 
+/** A root page of clawbio.ai (/benchmarks.html, /workshop-slides.html): a .html file at the root. */
+const isRootPage = (url: string): boolean => /^\/[^/]+\.html(?:[?#].*)?$/u.test(url)
+
 /** A docs page's root-relative link or file, moved under docs/ (`/guide/` -> `/docs/guide/`). */
 export const intoDocs = (url: string): string =>
-  url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/docs/') ? `/docs${url}` : url
+  url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/docs/') && !isRootPage(url) ? `/docs${url}` : url
 
 /** Sidebar links (written as docs-relative paths) moved under docs/. */
 export const sidebarIntoDocs = (items: DefaultTheme.SidebarItem[]): DefaultTheme.SidebarItem[] =>

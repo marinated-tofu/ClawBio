@@ -1,162 +1,16 @@
 <script setup lang="ts">
-import { computed, provide, ref } from 'vue'
-import NativeSkillRow from '../components/NativeSkillRow.vue'
-import RepoRows from '../components/RepoRows.vue'
-import SortableHead from '../components/SortableHead.vue'
-import {
-  REPO_TABLE,
-  nativeSkills,
-  repoColumns,
-  repoCount,
-  repoMatches,
-  repos,
-  skillColumns,
-  sortRows,
-} from '../marketplace.ts'
-import type { Filter, Sort } from '../marketplace.ts'
+import { Content } from 'vitepress'
 import '../styles/market-fonts.css'
 import '../styles/market.css'
-
-const FILTERS: { filter: Filter; label: string }[] = [
-  { filter: 'all', label: 'All' },
-  { filter: 'ready', label: 'OpenClaw Ready' },
-  { filter: 'partial', label: 'Partial' },
-  { filter: 'not-ready', label: 'Framework' },
-]
-
-const query = ref('')
-const filter = ref<Filter>('all')
-const repoSort = ref<Sort | null>(null)
-const skillSort = ref<Sort | null>(null)
-/** Repositories whose readiness checklist is open. */
-const open = ref(new Set<string>())
-
-const sortedRepos = computed(() => sortRows(repos, repoColumns, repoSort.value))
-const sortedSkills = computed(() => sortRows(nativeSkills, skillColumns, skillSort.value))
-const shown = computed(() => new Set(repos.filter((r) => repoMatches(r, query.value, filter.value)).map((r) => r.name)))
-const ready = repos.filter((r) => r.readiness === 'ready').length
-const partial = repos.filter((r) => r.readiness === 'partial').length
-
-function toggle(name: string): void {
-  const next = new Set(open.value)
-  if (!next.delete(name)) {
-    next.add(name)
-  }
-  open.value = next
-}
-provide(REPO_TABLE, {
-  shown: (name) => shown.value.has(name),
-  isOpen: (name) => open.value.has(name),
-  toggle,
-})
 </script>
 
+<!-- marketplace.html: its words and rows are in home/marketplace.md; MarketplaceBrowser.vue sorts and filters them. -->
 <template>
   <div class="cb-market">
     <div class="ambient"></div>
 
     <div class="container">
-      <header>
-        <div class="header-badge fade-in"><span class="pulse"></span> OpenClaw Ecosystem</div>
-        <h1 class="fade-in delay-1">Biology <span class="highlight">Skill</span> Marketplace</h1>
-        <p class="subtitle fade-in delay-2">
-          Curated biology &amp; biomedical AI agent skills from across GitHub. Click any column header to sort. Click a
-          row to expand the readiness checklist.
-        </p>
-      </header>
-
-      <main>
-        <div class="stats-bar fade-in delay-3">
-          <div class="stat">
-            <span class="stat-value">{{ repos.length }}</span><span class="stat-label">Repositories</span>
-          </div>
-          <div class="stat"><span class="stat-value">2,000+</span><span class="stat-label">Total Skills</span></div>
-          <div class="stat">
-            <span class="stat-value">{{ ready }}</span><span class="stat-label">OpenClaw Ready</span>
-          </div>
-          <div class="stat">
-            <span class="stat-value">{{ partial }}</span><span class="stat-label">Partially Ready</span>
-          </div>
-        </div>
-
-        <div class="controls fade-in delay-3">
-          <div class="search-box">
-            <span class="search-icon" aria-hidden="true">&#x2315;</span>
-            <input
-              v-model="query"
-              type="text"
-              aria-label="Search repos, skills, or domains"
-              placeholder="Search repos, skills, or domains..."
-            />
-          </div>
-          <div class="filter-pills">
-            <button
-              v-for="f in FILTERS"
-              :key="f.filter"
-              type="button"
-              class="pill"
-              :class="{ active: filter === f.filter }"
-              :aria-pressed="filter === f.filter"
-              @click="filter = f.filter"
-            >
-              {{ f.label }}
-            </button>
-          </div>
-        </div>
-
-        <div class="legend fade-in delay-3">
-          <div class="legend-item">
-            <span class="readiness ready u-p-2px-8px-fs-10px">&#10003; READY</span> SKILL.md + OpenClaw frontmatter
-          </div>
-          <div class="legend-item">
-            <span class="readiness partial u-p-2px-8px-fs-10px">~ PARTIAL</span> SKILL.md but missing metadata
-          </div>
-          <div class="legend-item">
-            <span class="readiness not-ready u-p-2px-8px-fs-10px">&mdash; FRAMEWORK</span> Needs adaptation
-          </div>
-        </div>
-
-        <div class="section-header fade-in delay-4">
-          <h2>Repositories</h2>
-          <span class="count" aria-live="polite">{{ repoCount(shown.size) }}</span>
-        </div>
-
-        <div class="table-wrap fade-in delay-4">
-          <table class="s-table">
-            <SortableHead v-model="repoSort" :columns="repoColumns" />
-            <tbody>
-              <RepoRows v-for="repo in sortedRepos" :key="repo.name" :repo="repo" />
-            </tbody>
-          </table>
-        </div>
-
-        <div class="section-header fade-in">
-          <h2>ClawBio Native Skills</h2>
-          <span class="count">{{ nativeSkills.length }} skills</span>
-        </div>
-
-        <div class="table-wrap fade-in">
-          <table class="s-table">
-            <SortableHead v-model="skillSort" :columns="skillColumns" />
-            <tbody>
-              <NativeSkillRow v-for="skill in sortedSkills" :key="skill.name" :skill="skill" />
-            </tbody>
-          </table>
-        </div>
-      </main>
-
-      <footer>
-        <p class="u-mb-8px">
-          <strong class="u-c-text-secondary">BioSkill Marketplace</strong> &mdash; curated by
-          <a href="https://github.com/ClawBio/ClawBio">ClawBio</a>
-        </p>
-        <p>
-          Data sourced from GitHub &middot; March 2026 &middot;
-          <a href="https://github.com/openclaw/clawhub">ClawHub Registry</a> &middot;
-          <a href="https://clawbio.github.io/">clawbio.github.io</a>
-        </p>
-        <p class="u-mt-12px-fs-11px-plus1">To submit a skill, follow the OpenClaw SKILL.md template and open a PR.</p>
-      </footer>
+      <Content />
     </div>
   </div>
 </template>

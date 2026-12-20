@@ -25,7 +25,7 @@ const OUT = join(SITE, '.cache/test-results/a11y-visual')
 const ACE = join(SITE, 'node_modules/accessibility-checker-engine/ace.js')
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice', 'experimental']
 /** Pages that also get tab-order and landmark screenshots. */
-const SHOWCASE = new Set([HOME_BASE, `${HOME_BASE}skills.html`, BASE, `${BASE}skills/`, `${BASE}tutorials/setup`])
+const SHOWCASE = new Set([HOME_BASE, BASE, `${BASE}skills/`, `${BASE}tutorials/setup`])
 const VIEWS = [
   { name: 'desktop-light', width: 1280, height: 800, scheme: 'light' },
   { name: 'phone-dark', width: 390, height: 844, scheme: 'dark' },

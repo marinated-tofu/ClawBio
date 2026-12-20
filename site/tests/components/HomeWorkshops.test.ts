@@ -1,15 +1,34 @@
-// Component tests for the workshop pages of clawbio.ai (.vitepress/theme/home): the slide decks'
-// keys, buttons and swipes, and the workshop guides' shared layout.
+// Component tests for the workshop slide decks of clawbio.ai (.vitepress/theme/home): the keys,
+// buttons and swipes of SlideDeck, with slides as home/workshop-*-slides.md writes them.
 import { mount } from '@vue/test-utils'
 import axe from 'axe-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
-import DeckGwas from '../../.vitepress/theme/home/pages/DeckGwas.vue'
-import Workshop30xWgs from '../../.vitepress/theme/home/pages/Workshop30xWgs.vue'
+import { defineComponent, h, nextTick } from 'vue'
+import DeckPart from '../../.vitepress/theme/home/components/deck/DeckPart.vue'
+import DeckSlide from '../../.vitepress/theme/home/components/deck/DeckSlide.vue'
+import DeckTitle from '../../.vitepress/theme/home/components/deck/DeckTitle.vue'
+import SlideDeck from '../../.vitepress/theme/home/components/deck/SlideDeck.vue'
+import DeckPage from '../../.vitepress/theme/home/pages/DeckPage.vue'
 
-vi.mock('vitepress', () => ({
-  withBase: (path: string) => `/preview${path}`,
-}))
+vi.mock('vitepress', async () => {
+  const { defineComponent: define, h: render } = await import('vue')
+  return {
+    withBase: (path: string) => `/preview${path}`,
+    Content: define({ render: () => render('p', 'Markdown') }),
+  }
+})
+
+/** A five-slide deck: a title slide, a part slide and three plain ones. */
+const Deck = defineComponent({
+  render: () =>
+    h(SlideDeck, { total: 5 }, () => [
+      h(DeckTitle, { subtitle: 'Subtitle' }, () => 'Title'),
+      h(DeckSlide, { n: 1 }, () => h('h2', 'One')),
+      h(DeckPart, { at: { slide: 2, part: 1 } }, { default: () => 'Part', after: () => h('p', 'After') }),
+      h(DeckSlide, { n: 3 }, () => h('h2', 'Three')),
+      h(DeckSlide, { n: 4 }, () => h('h2', 'Four')),
+    ]),
+})
 
 /** A touch event at x, as the deck reads it. */
 const touch = (type: string, x: number): void => {
@@ -28,7 +47,7 @@ describe('workshop pages', () => {
     it('moves with the buttons, the keys and a swipe, and keeps within the deck', async () => {
       expect.hasAssertions()
 
-      const w = mount(DeckGwas, { attachTo: document.body })
+      const w = mount(Deck, { attachTo: document.body })
       const slides = w.findAll('.slide')
 
       expect(w.get('.counter').text()).toBe(`1 / ${String(slides.length)}`)
@@ -70,27 +89,14 @@ describe('workshop pages', () => {
     })
   })
 
-  describe('workshop guides', () => {
-    it('render their nav, links, setup step and numbered take-home messages', () => {
-      const w = mount(Workshop30xWgs)
-
-      expect(w.findAll('.nav-links a').map((a) => a.attributes('href'))).toContain('#materials')
-      expect(w.get('.nav-logo').attributes('href')).toBe('/preview/')
-      expect(w.findAll('#materials .data-table tbody tr')).toHaveLength(7)
-      expect(w.get('.data-table a[href^="/preview/"]').text()).toBe('Previous workshop')
-      expect(w.findAll('#walkthrough .code-block')[0]?.findAll('.out')).toHaveLength(3)
-      expect(w.findAll('#walkthrough .code-block')[0]?.findAll('br')).toHaveLength(2)
-      expect(w.findAll('#takeaways .card > span').map((n) => n.text())).toStrictEqual(['1', '2', '3', '4', '5', '6'])
-      expect(w.findAll('.stats-row')[1]?.text()).toContain('Het/Hom')
-
-      w.unmount()
-    })
+  it('the deck page places its Markdown', () => {
+    expect(mount(DeckPage).text()).toBe('Markdown')
   })
 
-  it('workshop-30x-wgs has no axe-core violations', async () => {
+  it('a deck has no axe-core violations', async () => {
     expect.hasAssertions()
 
-    const w = mount(Workshop30xWgs, { attachTo: document.body })
+    const w = mount(Deck, { attachTo: document.body })
     // Contrast needs real layout; the browser audit checks it on the built site.
     const result = await axe.run(w.element as Element, { rules: { 'color-contrast': { enabled: false } } })
 

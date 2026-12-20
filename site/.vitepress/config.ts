@@ -173,6 +173,8 @@ const events: DefaultTheme.SidebarItem[] = [
   group('Project briefs', projectBriefs, true),
   group('Presentations', [
     ['All presentations', '/presentations/'],
+    ['Variant interpretation slides', '/workshop-slides.html'],
+    ['GWAS slides', '/workshop-gwas-slides.html'],
     ['Crick: science after pipelines', '/presentations/crick-science-after-pipelines-2026/'],
     ['LatAm: genómica agéntica', '/presentations/latam-genomica-agentica-2026/'],
     ['Salerno: agentic genomics', '/presentations/salerno-agentic-genomics-2026/'],
@@ -221,7 +223,7 @@ const nav: DefaultTheme.NavItem[] = [
     link: '/docs/',
     activeMatch: '^/docs/(?!skills/|benchmarks/|hackathon/|presentations/|community/|contributing/|research/)',
   },
-  { text: 'Skills', link: '/skills.html', activeMatch: '^/(skills$|docs/skills/)' },
+  { text: 'Skills', link: '/docs/skills/', activeMatch: '^/docs/skills/' },
   { text: 'Benchmarks', link: '/benchmarks.html', activeMatch: '^/(benchmarks$|docs/benchmarks/)' },
   { text: 'Marketplace', link: '/marketplace.html', activeMatch: '^/marketplace$' },
   {
@@ -231,8 +233,8 @@ const nav: DefaultTheme.NavItem[] = [
       {
         text: 'Workshops',
         items: [
-          { text: 'Variant interpretation', link: '/workshop-variant-interpretation.html' },
-          { text: '30x WGS', link: '/workshop-30x-wgs.html' },
+          { text: 'Variant interpretation', link: '/docs/tutorials/variant-interpretation-workshop' },
+          { text: '30x WGS', link: '/docs/tutorials/30x-wgs-workshop' },
           { text: 'Variant interpretation slides', link: '/workshop-slides.html' },
           { text: 'GWAS slides', link: '/workshop-gwas-slides.html' },
         ],
@@ -260,7 +262,7 @@ const sidebar: DefaultTheme.SidebarMulti = Object.fromEntries(
     '/reference/': reference,
     '/benchmarks/': [
       group('Benchmarks', [
-        ['Leaderboard', '/benchmarks/'],
+        ['Leaderboard', '/benchmarks.html'],
         ['Atlas preflight', '/benchmarks/atlas-preflight'],
         ['How to benchmark a skill', '/guide/how-to/benchmarking'],
       ]),
@@ -330,6 +332,20 @@ export default defineConfig({
       sitePlugins(md)
       // `{{ facts.pythonMin }}` anywhere in a page, code blocks included, becomes the value from
       // generated/facts.json (pyproject.toml, catalog.json), so pages never hand-type them.
+      // The root pages' headings keep their ids but get no permalink (clawbio.ai never showed one).
+      md.core.ruler.after('anchor', 'clawbio_root_anchors', (state) => {
+        if (isDocsPage(state.env)) {
+          return
+        }
+        for (const token of state.tokens) {
+          const kids = token.children ?? []
+          const start = kids.findIndex((t) => t.type === 'link_open' && t.attrGet('class') === 'header-anchor')
+          if (start !== -1) {
+            const end = kids.findIndex((t, i) => i > start && t.type === 'link_close')
+            kids.splice(start, end - start + 1)
+          }
+        }
+      })
       md.core.ruler.push('clawbio_facts', (state) => {
         for (const token of state.tokens) {
           for (const t of [token, ...(token.children ?? [])]) {

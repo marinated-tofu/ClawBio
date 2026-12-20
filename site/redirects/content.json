@@ -1,0 +1,14 @@
+{
+  "/skills.html": "/docs/skills/",
+  "/docs/benchmarks/": "/benchmarks.html",
+  "/workshop-30x-wgs.html": "/docs/tutorials/30x-wgs-workshop",
+  "/docs/presentations/30x-wgs-workshop/": "/docs/tutorials/30x-wgs-workshop",
+  "/docs/presentations/30x-wgs-workshop/index.html": "/docs/tutorials/30x-wgs-workshop",
+  "/workshop-variant-interpretation.html": "/docs/tutorials/variant-interpretation-workshop",
+  "/docs/presentations/variant-interpretation-workshop/": "/docs/tutorials/variant-interpretation-workshop",
+  "/docs/presentations/variant-interpretation-workshop/index.html": "/docs/tutorials/variant-interpretation-workshop",
+  "/docs/presentations/agentic-gwas-workshop/": "/workshop-gwas-slides.html",
+  "/docs/presentations/agentic-gwas-workshop/index.html": "/workshop-gwas-slides.html",
+  "/docs/presentations/bioskill-marketplace/": "/marketplace.html",
+  "/docs/presentations/bioskill-marketplace/index.html": "/marketplace.html"
+}

@@ -1,16 +1,15 @@
-// The BioSkill Marketplace's data, sorting and filtering (marketplace.html).
+// The BioSkill Marketplace's sorting and filtering (marketplace.html), over the rows of its Markdown.
 import { describe, expect, it } from 'vitest'
 import {
-  nativeSkills,
   nextSort,
   repoColumns,
   repoCount,
   repoMatches,
-  repos,
   skillColumns,
   sortRows,
 } from '../../.vitepress/theme/home/marketplace.ts'
 import type { Filter } from '../../.vitepress/theme/home/marketplace.ts'
+import { nativeSkills, repos } from '../marketplace-rows.ts'
 
 const names = (rows: readonly { name: string }[]): string[] => rows.map((r) => r.name)
 const column = (columns: readonly { label: string }[], label: string): number =>

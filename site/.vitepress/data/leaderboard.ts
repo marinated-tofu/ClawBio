@@ -116,6 +116,9 @@ const BENCH_FOLDER: Record<string, string> = {
 }
 const DISPLAY_NAME: Record<string, string> = { 'clawbio-finemapping': 'fine-mapping' }
 
+/** A row's skill page in the docs (/docs/skills/<page>): its folder, unless the skill was renamed since. */
+export const skillPage = (folder: string): string => ({ 'nutrigx-advisor': 'nutrigx' })[folder] ?? folder
+
 function status(rate: number, h: Required<Pick<AggregateHarness, 'evaluated' | 'harness_errors'>>): Status {
   if (h.evaluated === 0 && h.harness_errors > 0) {
     return 'infra'
