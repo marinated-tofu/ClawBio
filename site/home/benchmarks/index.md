@@ -20,7 +20,7 @@ head:
       content: 'https://raw.githubusercontent.com/ClawBio/ClawBio/main/img/clawbio-social-preview.png'
   - - meta
     - property: 'og:url'
-      content: 'https://clawbio.ai/benchmarks.html'
+      content: '/benchmarks/'
   - - meta
     - name: 'twitter:card'
       content: 'summary_large_image'
@@ -39,10 +39,10 @@ head:
 ---
 
 <script setup lang="ts">
-import { url } from '../.vitepress/theme/home/url.ts'
-import BenchLeaderboard from '../.vitepress/theme/home/components/BenchLeaderboard.vue'
-import { data as bench } from '../.vitepress/data/leaderboard.data.ts'
-import { percent } from '../.vitepress/data/leaderboard.ts'
+import { url } from '../../.vitepress/theme/home/url.ts'
+import BenchLeaderboard from '../../.vitepress/theme/home/components/BenchLeaderboard.vue'
+import { data as bench } from '../../.vitepress/data/leaderboard.data.ts'
+import { percent } from '../../.vitepress/data/leaderboard.ts'
 
 const { baseline } = bench
 const commitUrl = (sha: string): string => `https://github.com/ClawBio/ClawBio/commit/${sha}`

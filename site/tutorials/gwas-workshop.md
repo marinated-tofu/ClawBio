@@ -13,7 +13,7 @@ description: Run a complete GWAS analysis with ClawBio in Google Colab. Variant 
 **No installation. No terminal. No API keys. No cost.** Everything runs in your browser via Google Colab. All you need is a Google account.
 
 [Launch in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb){.md-button .md-button--primary}
-[View slides](https://clawbio.ai/workshop-gwas-slides.html){.md-button}
+[View slides](/workshop-gwas-slides/){.md-button}
 
 ::: tip Runs in Google Colab
 All code in this workshop runs in Google Colab. Open a new notebook, clone ClawBio (`!git clone https://github.com/ClawBio/ClawBio.git` then `%cd ClawBio` and `!pip install -q -e .`), and follow along.
@@ -190,7 +190,7 @@ Run SuSiE on a demo locus containing 200 variants with 2 independent causal sign
 
 | Resource                        | Link                                                                                 |
 | ------------------------------- | ------------------------------------------------------------------------------------ |
-| GWAS workshop slides            | [clawbio.ai/workshop-gwas-slides.html](https://clawbio.ai/workshop-gwas-slides.html) |
+| GWAS workshop slides            | [clawbio.ai/workshop-gwas-slides/](/workshop-gwas-slides/) |
 | Variant Interpretation Workshop | [Previous workshop](/tutorials/variant-interpretation-workshop)                      |
 | ClawBio GitHub                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                     |
 | GWAS Catalog                    | [ebi.ac.uk/gwas](https://www.ebi.ac.uk/gwas/)                                        |

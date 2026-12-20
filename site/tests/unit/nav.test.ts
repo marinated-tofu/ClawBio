@@ -61,8 +61,8 @@ const listed = tree
 const docsPages = pages.filter((p) => p.startsWith('/docs/'))
 
 describe('one navigation', () => {
-  it('has the six top-bar sections, in order', () => {
-    expect(labels).toStrictEqual(['Docs', 'Skills', 'Benchmarks', 'Marketplace', 'Events', 'Community'])
+  it('has the five top-bar sections, in order', () => {
+    expect(labels).toStrictEqual(['Docs', 'Skills', 'Benchmarks', 'Events', 'Community'])
   })
 
   it('names each sidebar after its top-bar section (every section with docs pages has one)', () => {
@@ -90,7 +90,8 @@ describe('one navigation', () => {
 
   it('puts every page of the site in a section', () => {
     expect(pages.length).toBeGreaterThan(400)
-    expect(pages.filter((p) => sectionOf(tree, p) === undefined)).toStrictEqual([])
+    // The landing page is the logo's, in no section, as vite.dev's home is.
+    expect(pages.filter((p) => sectionOf(tree, p) === undefined)).toStrictEqual(['/index'])
   })
 
   it('lists only pages the build has (static decks aside)', () => {

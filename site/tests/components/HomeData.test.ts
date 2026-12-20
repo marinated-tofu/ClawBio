@@ -1,6 +1,6 @@
 // Component tests for the live parts of the root pages of clawbio.ai (.vitepress/theme/home/components):
 // the benchmark leaderboard, and the marketplace's counts, sorting, filters and checklists over the
-// rows of home/marketplace.md.
+// rows of home/marketplace/index.md.
 import { mount } from '@vue/test-utils'
 import axe from 'axe-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -72,7 +72,7 @@ describe('root page data', () => {
     document.body.innerHTML = ''
   })
 
-  describe('benchmarks.html', () => {
+  describe('benchmarks/', () => {
     it('renders the run, the totals and one row per skill with its pill and bar', () => {
       expect.hasAssertions()
 
@@ -93,7 +93,7 @@ describe('root page data', () => {
     })
   })
 
-  describe('marketplace.html', () => {
+  describe('marketplace/', () => {
     it('sorts by a header, filters by readiness and search, and opens a checklist', async () => {
       expect.hasAssertions()
 

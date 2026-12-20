@@ -4,7 +4,7 @@ import '../styles/market-fonts.css'
 import '../styles/market.css'
 </script>
 
-<!-- marketplace.html: its words and rows are in home/marketplace.md; MarketplaceBrowser.vue sorts and filters them. -->
+<!-- /marketplace/: its words and rows are in home/marketplace/index.md; MarketplaceBrowser.vue sorts and filters them. -->
 <template>
   <div class="cb-market">
     <div class="ambient"></div>

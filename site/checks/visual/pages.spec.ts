@@ -11,10 +11,10 @@ const pages = {
 /** The root pages of clawbio.ai: dark only (they have no light scheme), so the dark projects only. */
 const rootPages = {
   'root-landing': rootBase,
-  'root-benchmarks': `${rootBase}benchmarks.html`,
-  'root-marketplace': `${rootBase}marketplace.html`,
-  'root-workshop-slides': `${rootBase}workshop-slides.html`,
-  'root-workshop-gwas-slides': `${rootBase}workshop-gwas-slides.html`,
+  'root-benchmarks': `${rootBase}benchmarks/`,
+  'root-marketplace': `${rootBase}marketplace/`,
+  'root-workshop-slides': `${rootBase}workshop-slides/`,
+  'root-workshop-gwas-slides': `${rootBase}workshop-gwas-slides/`,
   'root-definitions': `${rootBase}definitions/`,
   'root-release-v0.7.0': `${rootBase}releases/v0.7.0/`,
 }

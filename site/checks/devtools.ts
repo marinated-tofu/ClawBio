@@ -45,10 +45,10 @@ const DEFAULT_PAGES = [
 /** Every root page of clawbio.ai, under the base without docs/. */
 const ROOT_PAGES = [
   '',
-  'benchmarks.html',
-  'marketplace.html',
-  'workshop-slides.html',
-  'workshop-gwas-slides.html',
+  'benchmarks/',
+  'marketplace/',
+  'workshop-slides/',
+  'workshop-gwas-slides/',
   'definitions/',
   'releases/v0.7.0/',
 ]

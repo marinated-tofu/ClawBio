@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The marketplace's interactive part: the counts, the search box and readiness filters, and the two
-// sortable tables. The rows come from home/marketplace.md's frontmatter (`repos`, `nativeSkills`);
+// sortable tables. The rows come from home/marketplace/index.md's frontmatter (`repos`, `nativeSkills`);
 // the page's words, the legend and the section titles are Markdown passed in as slots.
 import { computed, provide, ref } from 'vue'
 import { REPO_TABLE, repoColumns, repoCount, repoMatches, skillColumns, sortRows } from '../marketplace.ts'

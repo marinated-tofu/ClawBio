@@ -18,8 +18,8 @@ export const BASE = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
 export const HOME_DIST = join(SITE, '.vitepress/dist')
 export const HOME_BASE = BASE.replace(/docs\/$/u, '')
 const REPO = join(SITE, '..')
-/** Repository folders the deploy does not stage at the root (site/scripts/build.mts). */
-const NOT_STAGED = new Set(['.git', '.github', 'docs', 'site'])
+/** Repository folders the deploy stages at the root beside the build (site/scripts/build.mts). */
+const STAGED = new Set(['img'])
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -56,7 +56,7 @@ const findIn = (dir: string, rel: string): string | null =>
 
 /** A root path from the root pages' build, else from the repository files staged beside them. */
 function homeFile(rel: string): string | null {
-  const staged = !NOT_STAGED.has(rel.replace(/\/.*/su, ''))
+  const staged = STAGED.has(rel.replace(/\/.*/su, ''))
   return findIn(HOME_DIST, rel) ?? (staged && rel !== '' ? findIn(REPO, rel) : null)
 }
 

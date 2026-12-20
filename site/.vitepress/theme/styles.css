@@ -94,8 +94,18 @@
 }
 
 .VPNavBarMenu .VPNavBarMenuLink.active {
-  font-weight: var(--cb-weight-semibold);
   color: var(--cb-accent);
+}
+
+/* One top bar, laid out the same on every page: a page with a sidebar does not widen the logo's
+   column to the sidebar's width or shift the search after it (checks/e2e/nav.spec.ts). */
+.VPNav .VPNavBar.has-sidebar {
+  --vp-nav-col-offset: 0px;
+}
+
+.VPNav .VPNavBar.has-sidebar .title {
+  min-width: 0;
+  max-width: none;
 }
 
 /* ---------- sidebar (clawbio.css .md-nav) ---------- */

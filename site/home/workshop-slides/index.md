@@ -6,10 +6,10 @@ head: []
 ---
 
 <script setup lang="ts">
-import DeckPart from '../.vitepress/theme/home/components/deck/DeckPart.vue'
-import DeckSlide from '../.vitepress/theme/home/components/deck/DeckSlide.vue'
-import DeckTitle from '../.vitepress/theme/home/components/deck/DeckTitle.vue'
-import SlideDeck from '../.vitepress/theme/home/components/deck/SlideDeck.vue'
+import DeckPart from '../../.vitepress/theme/home/components/deck/DeckPart.vue'
+import DeckSlide from '../../.vitepress/theme/home/components/deck/DeckSlide.vue'
+import DeckTitle from '../../.vitepress/theme/home/components/deck/DeckTitle.vue'
+import SlideDeck from '../../.vitepress/theme/home/components/deck/SlideDeck.vue'
 </script>
 
 <SlideDeck :total="20">

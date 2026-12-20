@@ -3,7 +3,7 @@
 // `vitepress build`. This module holds what that needs: the generated data the config reads, the
 // URL rewrite, the docs' links moved under docs/, the docs' public/ folder served at docs/, and the
 // root pages' extra head tags.
-import { cpSync, existsSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import type { DefaultTheme, HeadConfig, MarkdownRenderer } from 'vitepress'
@@ -28,6 +28,8 @@ const docsBase = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
 export const base = docsBase.replace(/docs\/$/u, '')
 /** The docs' public/ folder, served at docs/ (home/public/ is the site's public folder, at the root). */
 export const PUBLIC = join(import.meta.dirname, '../public')
+/** The site's source folder (srcDir). */
+const SITE_DIR = join(import.meta.dirname, '..')
 
 /** Source page -> URL path: home/<page>.md keeps its root URL, every other page moves under docs/. */
 export const rewrite = (page: string): string =>
@@ -47,8 +49,22 @@ export const isDocsPage = (env: unknown): boolean => {
   return file === undefined ? (relativePath ?? '').startsWith('docs/') : !file.startsWith(HOME_SRC)
 }
 
-/** A root page of clawbio.ai (/benchmarks.html, /workshop-slides.html): a .html file at the root. */
-const isRootPage = (url: string): boolean => /^\/[^/]+\.html(?:[?#].*)?$/u.test(url)
+/** The root pages' URL paths (home/<page>/index.md -> /<page>/), each also without its final slash. */
+const ROOT_PAGES = new Set(
+  readdirSync(join(import.meta.dirname, '../home'), { recursive: true, encoding: 'utf8' })
+    .filter((f) => f.endsWith('index.md') && f !== 'index.md' && !f.startsWith('.vitepress'))
+    .flatMap((f) => {
+      const path = `/${f
+        .split('\\')
+        .join('/')
+        .replace(/index\.md$/u, '')}`
+      return [path, path.slice(0, -1)]
+    }),
+)
+
+/** A root page of clawbio.ai (/benchmarks/, /workshop-slides/, or an old .html address at the root). */
+const isRootPage = (url: string): boolean =>
+  ROOT_PAGES.has(url.replace(/[?#].*$/u, '')) || /^\/[^/]+\.html(?:[?#].*)?$/u.test(url)
 
 /** A docs page's root-relative link or file, moved under docs/ (`/guide/` -> `/docs/guide/`). */
 export const intoDocs = (url: string): string =>
@@ -64,7 +80,7 @@ export function benchmarksJsonLd(bench: Pick<BenchData, 'date'>): HeadConfig {
     name: 'ClawBio Benchmark Leaderboard',
     description:
       'Public scientific-correctness leaderboard for ClawBio bioinformatics skills, audited by an independent third-party benchmark suite.',
-    url: 'https://clawbio.ai/benchmarks.html',
+    url: 'https://clawbio.ai/benchmarks/',
     creator: { '@type': 'Organization', name: 'ClawBio', url: 'https://clawbio.ai' },
     license: 'https://opensource.org/licenses/MIT',
     isAccessibleForFree: true,
@@ -88,10 +104,10 @@ export function fontPreloads(assets: readonly string[], faces: readonly string[]
 
 /** The root pages' own head tags: the marketplace's font preloads, the benchmarks' Dataset. */
 export function rootPageHead(assets: readonly string[], relativePath: string): HeadConfig[] {
-  if (relativePath === 'marketplace.md') {
+  if (relativePath === 'marketplace/index.md') {
     return fontPreloads(assets, MARKETPLACE_FONTS)
   }
-  if (relativePath !== 'benchmarks.md') {
+  if (relativePath !== 'benchmarks/index.md') {
     return []
   }
   return [benchmarksJsonLd(JSON.parse(readFileSync(leaderboard, 'utf8')) as BenchData)]
@@ -145,11 +161,61 @@ const repoLinks = read('./generated/repo-links.json') as Record<string, string>
 const REPO_FILE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/(?:blob|tree|edit|raw)\/[^/]+\/([^?#]*)[^#]*(#.*)?$/u
 const RELEASE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/releases\/tag\/(v0\.7\.0)\/?$/u
 
+// This site is clawbio.ai (and docs.clawbio.ai's docs): an absolute link to either is a link
+// within the site. Old root addresses go where their redirects (redirects/content.json) send them.
+const OWN = /^https:\/\/(?:www\.)?(docs\.)?clawbio\.ai(\/[^?#]*)?([?#].*)?$/u
+const moved = read('../redirects/content.json') as Record<string, string>
+const offSite: ReadonlyMap<string, string> = new Map(
+  (read('./data/root-urls.json') as [string, string, string][])
+    .filter((entry) => entry[2] === 'redirect')
+    .map(([from, to]) => [from, to]),
+)
+
+/** The Slack invite clawbio.ai/join/slack/ redirects to. */
+export const slackInvite = offSite.get('/join/slack/') ?? 'https://clawbio.ai/join/slack/'
+
+/** A folder URL whose page is a file (docs.clawbio.ai served /a/b/ for a/b.md): /docs/a/b. */
+function pagePath(url: string): string {
+  const m = /^\/docs\/(.+)\/$/u.exec(url)
+  const dir = m?.[1]
+  if (dir === undefined || existsSync(join(SITE_DIR, dir, 'index.md'))) {
+    return url
+  }
+  if (existsSync(join(SITE_DIR, `${dir}.md`))) {
+    return `/docs/${dir}`
+  }
+  // A deck served as static HTML from the docs' public/: written from the docs' root, as docs
+  // pages write links to public/ (config.ts opens it outside the router and moves it under docs/).
+  return existsSync(join(PUBLIC, dir, 'index.html')) ? `/${dir}/index.html` : url
+}
+
+/** The in-site URL for an absolute clawbio.ai or docs.clawbio.ai link, else null. */
+function ownSite(url: string): string | null {
+  const m = OWN.exec(url)
+  if (m === null) {
+    return null
+  }
+  const [, docs, path = '/', rest = ''] = m
+  const full = docs === undefined ? path : `/docs${path}`
+  // A root redirect to another site (clawbio.ai/join/slack/): link its target.
+  const away = offSite.get(full)
+  if (away !== undefined) {
+    return away
+  }
+  const to = pagePath(moved[full] ?? full)
+  // The site's root as '/index.html', so a docs page's links (written from the docs' root) keep it.
+  return (to === '/' ? '/index.html' : to) + rest
+}
+
 /**
  * The in-site URL (base-less, under /docs/ or at the root) for a link to the repository's
  * content, null for repository content with no page here, or the URL unchanged for anything else.
  */
 export function repoLink(url: string): string | null {
+  const own = ownSite(url)
+  if (own !== null) {
+    return own
+  }
   const release = RELEASE.exec(url)
   if (release?.[1] !== undefined) {
     return `/releases/${release[1]}/`
@@ -166,14 +232,17 @@ export function repoLink(url: string): string | null {
 
 /** Raw HTML: a repository link's href becomes its page's (config.ts' rebase adds the base), or is dropped. */
 export const rewriteRepoHrefs = (html: string): string =>
-  html.replaceAll(/<a\b[^>]*\shref="(https:\/\/github\.com\/ClawBio\/ClawBio\/[^"]+)"[^>]*>/gu, (tag, url: string) => {
-    const to = repoLink(url)
-    if (to === url) {
-      return tag
-    }
-    const inSite = tag.replaceAll(/\s(?:target|rel)="[^"]*"/gu, '')
-    return to === null ? inSite.replace(/\shref="[^"]*"/u, '') : inSite.replace(/\shref="[^"]*"/u, ` href="${to}"`)
-  })
+  html.replaceAll(
+    /<a\b[^>]*\shref="(https:\/\/(?:github\.com\/ClawBio\/ClawBio\/|(?:www\.|docs\.)?clawbio\.ai)[^"]*)"[^>]*>/gu,
+    (tag, url: string) => {
+      const to = repoLink(url)
+      if (to === url) {
+        return tag
+      }
+      const inSite = tag.replaceAll(/\s(?:target|rel)="[^"]*"/gu, '')
+      return to === null ? inSite.replace(/\shref="[^"]*"/u, '') : inSite.replace(/\shref="[^"]*"/u, ` href="${to}"`)
+    },
+  )
 
 /** Markdown links to the repository's content: to its page, or plain text when it has none. */
 export function repoLinksPlugin(md: MarkdownRenderer): void {

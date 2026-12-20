@@ -123,7 +123,6 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
       folders: ['/docs/guide/', '/docs/deployment/', '/docs/tutorials/', '/docs/reference/'],
       groups: [
         group('Getting started', [
-          ['ClawBio home', '/'],
           ['Start here', '/docs/'],
           ['Introduction', '/docs/guide/'],
           ['Using ClawBio', '/docs/guide/usage'],
@@ -193,21 +192,15 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
     },
     {
       text: 'Benchmarks',
-      link: '/benchmarks.html',
+      link: '/benchmarks/',
       folders: ['/docs/benchmarks/'],
       groups: [
         group('Benchmarks', [
-          ['Leaderboard', '/benchmarks.html'],
+          ['Leaderboard', '/benchmarks/'],
           ['Atlas preflight', '/docs/benchmarks/atlas-preflight'],
           ['How to benchmark a skill', '/docs/guide/how-to/benchmarking'],
         ]),
       ],
-    },
-    {
-      text: 'Marketplace',
-      link: '/marketplace.html',
-      folders: [],
-      groups: [group('Marketplace', [['BioSkill Marketplace', '/marketplace.html']])],
     },
     {
       text: 'Events',
@@ -219,9 +212,9 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['RNA-seq skill workshop', '/docs/tutorials/rnaseq-de-workshop'],
           ['Variant interpretation', '/docs/tutorials/variant-interpretation-workshop'],
           ['Interpretación de variantes', '/docs/tutorials/variant-interpretation-workshop-es'],
-          ['Variant interpretation slides', '/workshop-slides.html'],
+          ['Variant interpretation slides', '/workshop-slides/'],
           ['GWAS workshop', '/docs/tutorials/gwas-workshop'],
-          ['GWAS slides', '/workshop-gwas-slides.html'],
+          ['GWAS slides', '/workshop-gwas-slides/'],
           ['30x WGS workshop', '/docs/tutorials/30x-wgs-workshop'],
         ]),
         group('Berlin 2026', [
@@ -265,6 +258,8 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Agent instructions (AGENTS.md)', '/docs/community/agents'],
           ['Security audit', '/docs/community/security-audit'],
           ['Remediation plan', '/docs/community/remediation-plan'],
+          // W2 moves this page to /docs/community/related-projects.
+          ['Related projects', '/marketplace/'],
         ]),
         group('Contributing', [
           ['Contributing a skill', '/docs/contributing/'],

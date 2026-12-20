@@ -66,7 +66,7 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 </div>
 
-<div class="hero-ctas"><a href="https://luma.com/clawbio" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">📅 Follow Event Calendar</a> <a href="https://github.com/ClawBio/ClawBio" class="btn btn-secondary" target="_blank">⭐ View on GitHub</a> <a :href="url('/benchmarks.html')" class="btn btn-secondary">📊 Leaderboard · {{ passing.pass }}/{{ passing.total }}</a> <a href="https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md" class="btn btn-secondary" target="_blank">🧬 Submit a Skill</a></div>
+<div class="hero-ctas"><a href="https://luma.com/clawbio" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">📅 Follow Event Calendar</a> <a href="https://github.com/ClawBio/ClawBio" class="btn btn-secondary" target="_blank">⭐ View on GitHub</a> <a :href="url('/benchmarks/')" class="btn btn-secondary">📊 Leaderboard · {{ passing.pass }}/{{ passing.total }}</a> <a href="https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md" class="btn btn-secondary" target="_blank">🧬 Submit a Skill</a></div>
 
 <div class="hero-pills"><span class="pill">bioinformatics</span><span class="pill">genomics</span><span class="pill">reproducibility</span><span class="pill">population-genetics</span><span class="pill">equity</span><span class="pill">ai-agents</span><span class="pill">local-first</span><span class="pill">openclaw</span></div>
 
@@ -293,9 +293,9 @@ ChatGPT and Claude are smart generalists. ClawBio skills are domain experts' pro
 
 <div class="feature-icon">🎯</div>
 
-<div class="feature-title"><a :href="url('/benchmarks.html')" class="u-c-inherit-td-none-plus1">Benchmark Validated</a></div>
+<div class="feature-title"><a :href="url('/benchmarks/')" class="u-c-inherit-td-none-plus1">Benchmark Validated</a></div>
 
-<div class="feature-desc">Public scientific-correctness leaderboard: {{ passing.pass }}/{{ passing.total }} tests passing ({{ passing.rate }}%) as of {{ benchDate }}, across {{ benchRows }} of {{ n.skills }} skills, every failure tagged. The suite currently reports an overall FAIL: nutrigx-advisor regressed from 10/10 to 0/10. AD ground truth (34 genes, 3 evidence tiers), mock API server for offline CI, swappable fine-mapping (ABF vs SuSiE), benchmark scorer with precision/recall/F1. <a :href="url('/benchmarks.html')" class="u-c-accent2">View leaderboard</a> · <a href="https://doi.org/10.5281/zenodo.19420648" class="u-c-accent2">DOI</a></div>
+<div class="feature-desc">Public scientific-correctness leaderboard: {{ passing.pass }}/{{ passing.total }} tests passing ({{ passing.rate }}%) as of {{ benchDate }}, across {{ benchRows }} of {{ n.skills }} skills, every failure tagged. The suite currently reports an overall FAIL: nutrigx-advisor regressed from 10/10 to 0/10. AD ground truth (34 genes, 3 evidence tiers), mock API server for offline CI, swappable fine-mapping (ABF vs SuSiE), benchmark scorer with precision/recall/F1. <a :href="url('/benchmarks/')" class="u-c-accent2">View leaderboard</a> · <a href="https://doi.org/10.5281/zenodo.19420648" class="u-c-accent2">DOI</a></div>
 
 </div>
 
@@ -404,7 +404,7 @@ Each skill includes demo data so you can try it immediately without your own fil
 
 </div>
 
-\+ {{ n.moreSkills }} more skills in the <a class="u-c-accent" :href="url('/docs/skills/')">full skill directory</a> · [see which ones are publicly benchmarked →](/benchmarks.html){.u-c-accent2} {.u-c-text-muted-mt-1p5rem-plus1}
+\+ {{ n.moreSkills }} more skills in the <a class="u-c-accent" :href="url('/docs/skills/')">full skill directory</a> · [see which ones are publicly benchmarked →](/benchmarks/){.u-c-accent2} {.u-c-text-muted-mt-1p5rem-plus1}
 
 </div>
 
@@ -504,7 +504,7 @@ Open-source biology skill repos from Stanford, Imperial, and the community. {.se
               </tbody>
             </table></div>
 
-[View all 9 repos in the full marketplace →](/marketplace.html){.u-c-accent2-fs-0p9rem} {.u-mt-1p25rem-ta-center}
+[View all 9 repos in the full marketplace →](/marketplace/){.u-c-accent2-fs-0p9rem} {.u-mt-1p25rem-ta-center}
 
 </div>
 
@@ -521,65 +521,65 @@ Open-source biology skill repos from Stanford, Imperial, and the community. {.se
 <div class="updates-list u-d-grid-cols-minmax-0-1fr-plus2">
 
 <div class="u-bg-bg2-b-1px-solid-border-plus5">
-<span class="u-fs-1p5rem-fsh-0">🔗</span>
-
-<div>
-
-<div class="u-fw-600-fs-0p95rem"><strong>feat: record what a run read as lineage-ready datasets.</strong>{{ ' ' }} <code class="u-fs-0p85rem">result.json</code>'s <code class="u-fs-0p85rem">datasets</code> field moves from a free-form dict to a list of <code class="u-fs-0p85rem">{namespace, name, version}</code> entries so a lineage reader such as Marquez can draw what a run read; dnasp, snp-phewas, pubmed-summariser and just-prs-mcp move onto the new shape, recording PubMed and PGS Catalog with their query date and snp-phewas's data hosts by origin and release, while dnasp drops its own input file, which was never a read beyond <code class="u-fs-0p85rem">--input</code>. Contributed by @camlloyd.</div>
-
-<div class="u-c-text-muted-fs-0p85rem-plus1-2">PRs #1059, #1061, #1062, #1063, #1064 · merged · 4 December 2026</div>
-
-</div>
-
-</div>
-
-<div class="u-bg-bg2-b-1px-solid-border-plus5">
-<span class="u-fs-1p5rem-fsh-0">🗺️</span>
-
-<div>
-
-<div class="u-fw-600-fs-0p95rem"><strong>docs(github): ask new-skill PRs for a Mermaid diagram.</strong> The pull request template now asks new-skill submissions for a Mermaid flowchart of inputs → steps → outputs, matching what the new-skill issue template already asks for; the section is deleted on every other PR. Contributed by @camlloyd.</div>
-
-<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1058 · merged · 4 December 2026</div>
-
-</div>
-
-</div>
-
-<div class="u-bg-bg2-b-1px-solid-border-plus5">
 <span class="u-fs-1p5rem-fsh-0">🏷️</span>
 
 <div>
 
-<div class="u-fw-600-fs-0p95rem"><strong>feat(audit): record each forwarded flag on the skill_run span.</strong>{{ ' ' }} <code class="u-fs-0p85rem">skill_run</code> trace spans now carry one <code class="u-fs-0p85rem">clawbio.parameter.&lt;name&gt;</code> attribute per CLI flag a run was given, so a trace viewer such as Phoenix can show and filter on what shaped the run; a flag's path or ID value is redacted the same way the input file already is when <code class="u-fs-0p85rem">OPENINFERENCE_HIDE_INPUTS</code> is set. Contributed by @camlloyd.</div>
+<div class="u-fw-600-fs-0p95rem"><strong>fix(locuscompare): preserve single-cell eQTL study labels.</strong> LocusCompare labelled single-cell expression QTL studies as generic eQTLs because the bundled catalogue index discarded the official study type; <code class="u-fs-0p85rem">study_type</code> now threads through fetching and caching so <code class="u-fs-0p85rem">sceQTL</code> is used consistently in the exposure title, both scatter axes and the manifest. Contributed by @camlloyd.</div>
 
-<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1024 · merged · 4 December 2026</div>
-
-</div>
-
-</div>
-
-<div class="u-bg-bg2-b-1px-solid-border-plus5">
-<span class="u-fs-1p5rem-fsh-0">🚫</span>
-
-<div>
-
-<div class="u-fw-600-fs-0p95rem"><strong>docs(agents): ban skipping, sleeping or retrying a flaky test into passing.</strong> AGENTS.md's pytest conventions now say to fix a flaky test, never hide it behind a skip, a sleep or a rerun; if the cause can't be found, delete the test and say why in the PR. Contributed by @camlloyd.</div>
-
-<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1022 · merged · 3 December 2026</div>
+<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1190 · merged · 17 December 2026</div>
 
 </div>
 
 </div>
 
 <div class="u-bg-bg2-b-1px-solid-border-plus5">
-<span class="u-fs-1p5rem-fsh-0">🗂️</span>
+<span class="u-fs-1p5rem-fsh-0">🗄️</span>
 
 <div>
 
-<div class="u-fw-600-fs-0p95rem"><strong>refactor(cli): move ten skills' run facts into their SKILL.md runtime blocks.</strong> phylogenetics-builder, claw-metagenomics, illumina-bridge, bioqc-mcp, sample-qc-triage, gwas-prs, nutrigx, prs-applicability-gate, clinical-variant-reporter and cnv-acmg-classifier each move their script path, demo args and allowed flags out of the shared <code class="u-fs-0p85rem">SKILLS</code> dict in <code class="u-fs-0p85rem">clawbio/cli.py</code> and into their own SKILL.md; <code class="u-fs-0p85rem">clawbio run</code> and <code class="u-fs-0p85rem">clawbio list</code> behave the same. Contributed by @camlloyd.</div>
+<div class="u-fw-600-fs-0p95rem"><strong>Verify reproducibility bundles with shared replay tests for five archive fetchers.</strong> ArrayExpress, BioStudies, ENA, GEO and PRIDE Fetch checked only the report and replayed with the development interpreter, hiding a dependency on PyYAML; a shared replay helper now restores just <code class="u-fs-0p85rem">commands.sh</code>, runs it from an unrelated directory with a dependency-free interpreter, and verifies every output and checksum against the original. Contributed by @camlloyd.</div>
 
-<div class="u-c-text-muted-fs-0p85rem-plus1-2">PRs #1026, #1028, #1029, #1030, #1031, #1035, #1037, #1038, #1039, #1040 · merged · 3 December 2026</div>
+<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1200 · merged · 13 December 2026</div>
+
+</div>
+
+</div>
+
+<div class="u-bg-bg2-b-1px-solid-border-plus5">
+<span class="u-fs-1p5rem-fsh-0">🧬</span>
+
+<div>
+
+<div class="u-fw-600-fs-0p95rem"><strong>Make BUSCO Assessor replay commands portable and verify the complete bundle.</strong> The saved BUSCO command failed when run from another directory because the script path was relative to the caller, and the manifest omitted both replay files; <code class="u-fs-0p85rem">commands.sh</code> is now portable and <code class="u-fs-0p85rem">checksums.sha256</code> covers all eight demo files. Contributed by @camlloyd.</div>
+
+<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1203 (closes #1201) · merged · 13 December 2026</div>
+
+</div>
+
+</div>
+
+<div class="u-bg-bg2-b-1px-solid-border-plus5">
+<span class="u-fs-1p5rem-fsh-0">🔌</span>
+
+<div>
+
+<div class="u-fw-600-fs-0p95rem"><strong>fix(variant-annotation): declare rest.ensembl.org as the host it fetches from.</strong> The Variant Annotation demo calls the live Ensembl VEP API without declaring the host in SKILL.md, so a <code class="u-fs-0p85rem">--sandbox</code> allow-list couldn't be built for it; the skill now declares <code class="u-fs-0p85rem">rest.ensembl.org</code> and is covered by the repository's host-declaration test. Contributed by @camlloyd.</div>
+
+<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1119 · merged · 12 December 2026</div>
+
+</div>
+
+</div>
+
+<div class="u-bg-bg2-b-1px-solid-border-plus5">
+<span class="u-fs-1p5rem-fsh-0">📦</span>
+
+<div>
+
+<div class="u-fw-600-fs-0p95rem"><strong>Make reproducibility bundles portable across ten skills.</strong> A run of ten mechanical PRs moved Pathway Enricher, the scRNA Orchestrator, five archive fetchers, the GWAS Pipeline, Diff Visualizer, six GI skills, Proteomics Clock, Polars Bio, Illumina Bridge and Struct Predictor onto the shared <code class="u-fs-0p85rem">write_portable_commands_sh</code> writer, so each skill's <code class="u-fs-0p85rem">reproducibility/commands.sh</code> replays from any directory instead of only the repo root. Contributed by @camlloyd.</div>
+
+<div class="u-c-text-muted-fs-0p85rem-plus1-2">PRs #1172, #1204, #1206, #1208, #1210, #1212, #1214, #1216, #1218, #1220 · merged · 12 December 2026</div>
 
 </div>
 
@@ -590,22 +590,48 @@ Open-source biology skill repos from Stanford, Imperial, and the community. {.se
 
 <div>
 
-<div class="u-fw-600-fs-0p95rem"><strong>fix(affinity-proteomics): read semicolon-separated Olink NPX exports.</strong> Olink Explore software exports NPX files with <code class="u-fs-0p85rem">;</code> rather than <code class="u-fs-0p85rem">,</code>, which the parser rejected as missing columns; it now detects the separator from the header and reads either, with SKILL.md's input table updated to match. Contributed by @camlloyd.</div>
+<div class="u-fw-600-fs-0p95rem"><strong>test(agent-evals): check pharmgx answers come from a skill run, not by hand.</strong> A live agent eval for the AGENTS.md rule that a skill which can't run must not be worked out by hand: with the rule removed from AGENTS.md, agents reading a synthetic genome worked out star alleles and phenotypes themselves in 5 of 5 trials; with the rule present, 0 of 5 did. Contributed by @camlloyd.</div>
 
-<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1045 · merged · 3 December 2026</div>
+<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1199 · merged · 12 December 2026</div>
 
 </div>
 
 </div>
 
 <div class="u-bg-bg2-b-1px-solid-border-plus5">
-<span class="u-fs-1p5rem-fsh-0">📚</span>
+<span class="u-fs-1p5rem-fsh-0">📝</span>
 
 <div>
 
-<div class="u-fw-600-fs-0p95rem"><strong>docs(snp-phewas): move reference detail from SKILL.md to references/.</strong> snp-phewas's SKILL.md was 610 lines, over AGENTS.md's 500-line limit; its methodology, replication rules, maintenance notes and citations move verbatim into <code class="u-fs-0p85rem">references/</code> files, with SKILL.md kept to a short summary of each and no behaviour change. Contributed by @madaraviv.</div>
+<div class="u-fw-600-fs-0p95rem"><strong>Include the Diff Visualizer version in Markdown reports.</strong> Diff Visualizer's Markdown report left its version field blank even though <code class="u-fs-0p85rem">result.json</code> recorded it; the report now carries the same version string, backed by a regression test and an updated demo snapshot. Contributed by @camlloyd.</div>
 
-<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1047 · merged · 3 December 2026</div>
+<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1223 · merged · 12 December 2026</div>
+
+</div>
+
+</div>
+
+<div class="u-bg-bg2-b-1px-solid-border-plus5">
+<span class="u-fs-1p5rem-fsh-0">🥦</span>
+
+<div>
+
+<div class="u-fw-600-fs-0p95rem"><strong>fix(nutrigx): write complete reproducibility bundle after result.json.</strong> NutriGx wrote its reproducibility bundle before <code class="u-fs-0p85rem">result.json</code>, so not every output was checksummed, and its <code class="u-fs-0p85rem">commands.sh</code> replayed only from the repo root; the bundle now follows <code class="u-fs-0p85rem">result.json</code>, checksums every output, and replays from any directory via the shared portable writer. Contributed by @Imad2702.</div>
+
+<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1147 (closes #1146) · merged · 12 December 2026</div>
+
+</div>
+
+</div>
+
+<div class="u-bg-bg2-b-1px-solid-border-plus5">
+<span class="u-fs-1p5rem-fsh-0">⚖️</span>
+
+<div>
+
+<div class="u-fw-600-fs-0p95rem"><strong>docs(equity-scorer): clarify cohort VCF requirements.</strong> Equity Scorer's VCF input documentation suggested population labels could come from VCF metadata and omitted cohort, PCA and genotype-filtering requirements; SKILL.md now documents the actual <code class="u-fs-0p85rem">--pop-map</code> contract and adds a runnable plain-VCF example. Contributed by @camlloyd.</div>
+
+<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1182 (closes #1180) · merged · 12 December 2026</div>
 
 </div>
 
@@ -616,35 +642,9 @@ Open-source biology skill repos from Stanford, Imperial, and the community. {.se
 
 <div>
 
-<div class="u-fw-600-fs-0p95rem"><strong>test(agent_evals): run summaries with a date-and-scope gate for result tables.</strong> Adds a validator and table renderer for model-evaluation run summaries that refuses to publish a figure missing its date, commit, task set or scope, ahead of the routing and agentic eval tiers that will write them; ships no results yet. Contributed by @mooreneural.</div>
+<div class="u-fw-600-fs-0p95rem"><strong>fix(affinity-proteomics): honor the requested FDR threshold.</strong> Affinity Proteomics ignored a custom FDR cutoff and always applied alpha 0.05 for significance, misclassifying results at other thresholds; the requested <code class="u-fs-0p85rem">--fdr</code> value is now passed through to the Benjamini–Hochberg correction. Contributed by @camlloyd.</div>
 
-<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1008 · merged · 3 December 2026</div>
-
-</div>
-
-</div>
-
-<div class="u-bg-bg2-b-1px-solid-border-plus5">
-<span class="u-fs-1p5rem-fsh-0">⚠️</span>
-
-<div>
-
-<div class="u-fw-600-fs-0p95rem"><strong>fix(nutrigx): use the shared ClawBio disclaimer in nutrigx_report.md.</strong> The report carried its own disclaimer wording instead of the exact text AGENTS.md's Safety Boundaries require, which failed the nutrigx agent eval's disclaimer check; it now pulls the shared <code class="u-fs-0p85rem">clawbio.common.report.DISCLAIMER</code>, the same way pharmgx-reporter does. Contributed by @camlloyd.</div>
-
-<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1010 · merged · 3 December 2026</div>
-
-</div>
-
-</div>
-
-<div class="u-bg-bg2-b-1px-solid-border-plus5">
-<span class="u-fs-1p5rem-fsh-0">🥛</span>
-
-<div>
-
-<div class="u-fw-600-fs-0p95rem"><strong>fix(nutrigx): label the rs4988235 report row by the scored call.</strong> The Lactose Tolerance table labelled rs4988235 GA as Lactase Non Persistence while that row's own score and recommendation said the opposite; the effect label now follows the scored call instead of defaulting to the panel's direction. Contributed by @camlloyd.</div>
-
-<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1011 · merged · 3 December 2026</div>
+<div class="u-c-text-muted-fs-0p85rem-plus1-2">PR #1186 (closes #1183) · merged · 12 December 2026</div>
 
 </div>
 

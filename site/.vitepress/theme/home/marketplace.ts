@@ -1,7 +1,7 @@
 // The BioSkill Marketplace (marketplace.html): the types, sorting and filtering of its two tables.
 // The rows themselves (curated agent-skill repositories from across GitHub and ClawBio's own early
 // skills, as gathered in March 2026) are the `repos` and `nativeSkills` frontmatter of
-// home/marketplace.md: a snapshot by design, as the page says "Data sourced from GitHub · March 2026".
+// home/marketplace/index.md: a snapshot by design, as the page says "Data sourced from GitHub · March 2026".
 import type { InjectionKey } from 'vue'
 
 export type Readiness = 'ready' | 'partial' | 'not-ready'

@@ -454,7 +454,7 @@ nativeSkills:
 ---
 
 <script setup lang="ts">
-import MarketplaceBrowser from '../.vitepress/theme/home/components/MarketplaceBrowser.vue'
+import MarketplaceBrowser from '../../.vitepress/theme/home/components/MarketplaceBrowser.vue'
 </script>
 
 <header>

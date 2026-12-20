@@ -11,7 +11,7 @@ const SINK = `${DOCS}reference/kitchen-sink`
 /** Swept at every width from 320 to 1440 px, as MDN sweeps its kitchen-sink page. */
 const EVERY_WIDTH = [SINK, DOCS, ROOT]
 /** Swept every 16 px. */
-const STEPPED = [`${DOCS}skills/`, `${DOCS}benchmarks/`, `${DOCS}tutorials/setup`, `${ROOT}benchmarks.html`]
+const STEPPED = [`${DOCS}skills/`, `${DOCS}benchmarks/`, `${DOCS}tutorials/setup`, `${ROOT}benchmarks/`]
 /** Pages checked at 200% and 400% zoom. */
 const REFLOW = [...EVERY_WIDTH, ...STEPPED, `${DOCS}community/contributors`, `${ROOT}definitions/`]
 
@@ -68,7 +68,7 @@ test.describe('reflow at 200% and 400% zoom', () => {
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  for (const path of [DOCS, SINK, ROOT, `${ROOT}marketplace.html`]) {
+  for (const path of [DOCS, SINK, ROOT, `${ROOT}marketplace/`]) {
     test(`${path}: no animation runs and scrolling is not smooth`, async ({ page }) => {
       await page.goto(path)
       await settle(page)

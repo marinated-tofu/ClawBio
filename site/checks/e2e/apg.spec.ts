@@ -43,8 +43,6 @@ test.describe('disclosure: docs phone menu (VPNavBarHamburger)', () => {
           - listitem:
             - link "Benchmarks"
           - listitem:
-            - link "Marketplace"
-          - listitem:
             - button "Events"
           - listitem:
             - link "Community"
@@ -314,10 +312,10 @@ test.describe('skill catalog filters (SkillCatalog.vue)', () => {
   })
 })
 
-test.describe('benchmark table (the benchmarks page, /benchmarks.html)', () => {
+test.describe('benchmark table (the benchmarks page, /benchmarks/)', () => {
   test('a captioned table with column and row headers', async ({ page }) => {
     // /docs/benchmarks/ redirects here: the leaderboard is the root benchmarks page's.
-    await page.goto(`${ROOT}benchmarks.html`)
+    await page.goto(`${ROOT}benchmarks/`)
     await settle(page)
     const table = page.getByRole('table', { name: 'Benchmark results per skill' })
 
@@ -366,7 +364,7 @@ test.describe('contributor grid (ContributorGrid.vue)', () => {
 
 test.describe('sortable tables (root marketplace, SortableHead.vue)', () => {
   test('column header buttons sort; aria-sort follows', async ({ page }) => {
-    await page.goto(`${ROOT}marketplace.html`)
+    await page.goto(`${ROOT}marketplace/`)
     await settle(page)
     const header = page.getByRole('columnheader').first()
     const button = header.getByRole('button')

@@ -10,8 +10,8 @@ const WALK = [
   `${DOCS}community/contributors`,
   `${DOCS}benchmarks/`,
   ROOT,
-  `${ROOT}benchmarks.html`,
-  `${ROOT}marketplace.html`,
+  `${ROOT}benchmarks/`,
+  `${ROOT}marketplace/`,
   `${ROOT}definitions/`,
 ]
 /** Upper bound on tab stops per page; the walk stops when focus leaves the page. */
@@ -82,7 +82,7 @@ test.describe('skip links', () => {
   // The root pages are in the site's one layout: VitePress' skip link, past the shared top bar.
   const rootPages: [string, string][] = [
     [ROOT, '#VPContent'],
-    [`${ROOT}benchmarks.html`, '#VPContent'],
+    [`${ROOT}benchmarks/`, '#VPContent'],
     [`${ROOT}definitions/`, '#VPContent'],
     [`${ROOT}releases/v0.7.0/`, '#VPContent'],
   ]

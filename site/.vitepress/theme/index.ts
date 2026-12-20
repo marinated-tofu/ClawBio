@@ -28,12 +28,8 @@ export default {
       defineAsyncComponent(() => import('./components/SkillCatalog.vue')),
     )
     app.component('SkillStatus', SkillStatus)
-    // Custom layouts (frontmatter `layout: home` and `layout: root-page`; Vue resolves the names), as
-    // vite.dev's: the docs home and the root pages.
-    app.component(
-      'Home',
-      defineAsyncComponent(() => import('./home/DocsHomeLayout.vue')),
-    )
+    // The root pages' layout (frontmatter `layout: root-page`; Vue resolves the name), a custom
+    // layout as vite.dev's home is one.
     app.component(
       'RootPage',
       defineAsyncComponent(() => import('./home/RootPageLayout.vue')),

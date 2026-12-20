@@ -21,6 +21,7 @@ import {
   rewriteRepoHrefs,
   rootPageHead,
   sidebar,
+  slackInvite,
 } from './one-site.ts'
 
 // ```mermaid fences become committed, pre-rendered SVGs (.vitepress/mermaid.ts); new ones render here.
@@ -84,13 +85,8 @@ export default defineConfig({
   ],
   // The root pages (home/*.md, `page:` frontmatter) render their page component inside the shared
   // top bar, with no sidebar and no outline, and keep the complete titles their frontmatter gives.
-  // The docs home (`layout: home`) is made of the landing page's parts, in their stylesheet
-  // (.cb-landing, theme/home/DocsHomeLayout.vue) rather than the docs' typesetting.
   transformPageData(pageData) {
     if (pageData.relativePath.startsWith('docs/')) {
-      if (pageData.frontmatter['layout'] === 'home') {
-        pageData.frontmatter['pageClass'] = 'cb-docs-home'
-      }
       return
     }
     pageData.frontmatter['pageClass'] = 'cb-root-page'
@@ -214,10 +210,14 @@ export default defineConfig({
     footer: {
       // Same links and credit line as the clawbio.ai footer.
       message: [
+        ['https://github.com/ClawBio/ClawBio', 'GitHub'],
         ['https://luma.com/clawbio', '📅 Events Calendar'],
-        ['https://clawbio.ai/join/slack/', 'Slack'],
+        [slackInvite, 'Slack'],
+        [`${base}docs/`, 'Docs'],
+        [`${base}docs/research/`, 'Research'],
         [`${base}docs/contributing/`, 'Contributing'],
         [`${base}docs/community/license`, 'MIT License'],
+        ['mailto:mc@manuelcorpas.com', 'Contact'],
       ]
         .map(([href, text]) => `<a href="${href}">${text}</a>`)
         .join(''),

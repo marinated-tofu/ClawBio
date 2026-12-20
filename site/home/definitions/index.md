@@ -163,7 +163,7 @@ ClawBio is an open-source project founded by Manuel Corpas, who is a co-author o
 
 <div class="wrap">
 
-ClawBio · [clawbio.ai](/) · [GitHub](https://github.com/ClawBio/ClawBio) · [Benchmarks](/benchmarks.html)
+ClawBio · [clawbio.ai](/) · [GitHub](https://github.com/ClawBio/ClawBio) · [Benchmarks](/benchmarks/)
 
 Quotations from Corpas et al., _Cell Genomics_ 6, 101305 (2026), open access under CC BY-NC-ND, reproduced with attribution. {.u-mt-0p6rem}
 

@@ -13,8 +13,8 @@
 //                    bench_runs/leaderboard.json and the GitHub API (.vitepress/data/).
 //   3. agent files   robots.txt and the agent-skills index in dist.
 //   4. redirects     the docs.clawbio.ai -> clawbio.ai/docs/ bundle in redirects-dist/.
-//   5. stage         the repository root (minus .git, .github, docs/, site/ and other sources the
-//                    docs replace), then the build, into .output/.
+//   5. stage         the build, with the repository's img/ (and CNAME on clawbio.ai), into
+//                    .output/, symbolic links resolved (it fails if one is left).
 //
 // Environment: DOCS_BASE (docs base path; the site's base is it without docs/), SITE_PREVIEW=1 (no
 // CNAME, adds .nojekyll: a fork's gh-pages preview must not claim clawbio.ai), SITE_LIVE_NUMBERS=0
@@ -22,23 +22,34 @@
 // the API). `--only <step>[,<step>]` runs just those steps (the ClawBio/docs cutover workflow runs
 // `--only redirects`, which needs nothing else).
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
 const SITE = path.join(import.meta.dirname, '..')
 const REPO = path.join(SITE, '..')
 const OUT = path.join(SITE, '.output')
-/** Repository paths that are sources, not pages: the docs site renders or replaces them. */
-const NOT_SERVED = new Set(['.github', 'docs', 'site'])
+/**
+ * The repository files the site serves beside its build: the root pages' images (img/) and, on
+ * clawbio.ai only, CNAME. Everything else in the repository (the Python package, tests, lockfiles,
+ * skills, Markdown sources) is rendered by the site or not served at all.
+ */
+const SERVED = new Set(['img', 'CNAME'])
 
 function step(name: string, command: string, args: string[], cwd = SITE): void {
   process.stdout.write(`\n[build] ${name}\n`)
   execFileSync(command, args, { cwd, stdio: 'inherit', env: process.env })
 }
 
-function isServed(rel: string, skip: ReadonlySet<string>): boolean {
-  return !skip.has(rel.replace(/\/.*/su, '')) && existsSync(path.join(REPO, rel))
+function isServed(rel: string, served: ReadonlySet<string>): boolean {
+  return served.has(rel.replace(/\/.*/su, '')) && existsSync(path.join(REPO, rel))
+}
+
+/** Paths under a folder that are symbolic links (GitHub Pages refuses a deploy holding one). */
+function symlinks(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) =>
+    lstatSync(path.join(dir, f)).isSymbolicLink(),
+  )
 }
 
 function stage(preview: boolean): void {
@@ -48,16 +59,20 @@ function stage(preview: boolean): void {
   // Tracked files only, as a fresh checkout (what pages.yml deploys) has them.
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf8' }).split('\0')
   // A preview is served from github.io, so it leaves out the custom domain.
-  const skip = preview ? new Set([...NOT_SERVED, 'CNAME']) : NOT_SERVED
+  const served = preview ? new Set([...SERVED].filter((f) => f !== 'CNAME')) : SERVED
   // Repository files the docs render or replace (generate.mts): exact paths, or folders ending in '/'.
   const unstaged = JSON.parse(
     readFileSync(path.join(SITE, '.vitepress', 'generated', 'unstaged.json'), 'utf8'),
   ) as string[]
   const replaced = (rel: string): boolean => unstaged.some((u) => (u.endsWith('/') ? rel.startsWith(u) : rel === u))
-  for (const rel of tracked.filter((r) => r !== '' && isServed(r, skip) && !replaced(r))) {
-    cpSync(path.join(REPO, rel), path.join(OUT, rel), { recursive: true, verbatimSymlinks: true })
+  for (const rel of tracked.filter((r) => r !== '' && isServed(r, served) && !replaced(r))) {
+    cpSync(path.join(REPO, rel), path.join(OUT, rel), { recursive: true, dereference: true })
   }
-  cpSync(path.join(SITE, '.vitepress', 'dist'), OUT, { recursive: true })
+  cpSync(path.join(SITE, '.vitepress', 'dist'), OUT, { recursive: true, dereference: true })
+  const links = symlinks(OUT)
+  if (links.length > 0) {
+    throw new Error(`[build] stage: symbolic links in the output (GitHub Pages refuses them):\n  ${links.join('\n  ')}`)
+  }
   if (preview) {
     writeFileSync(path.join(OUT, '.nojekyll'), '')
   }

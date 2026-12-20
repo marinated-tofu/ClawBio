@@ -13,7 +13,7 @@ description: Annotate a real human genome with ClawBio in Google Colab. No insta
 **No installation. No terminal. No prior experience required.** Everything runs in your browser via Google Colab. All you need is a Google account.
 
 [Launch the workshop in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
-[View introductory slides](https://clawbio.ai/workshop-slides.html){.md-button}
+[View introductory slides](/workshop-slides/){.md-button}
 
 ::: tip Step 3 of 5: Your first hands-on genomics workshop
 This is **Step 3** in the ClawBio tutorial sequence. In [Step 1](/tutorials/run-your-first-skill) you ran a skill demo. In [Step 2](/tutorials/build-a-skill) you built a skill from scratch. Now you apply ClawBio to a real human genome: variant annotation, pharmacogenomics, and clinical interpretation.

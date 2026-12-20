@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The benchmarks page's live part: the run's meta cards, the totals and one row per skill, read
-// from bench_runs/leaderboard.json at build time. The page's words are in home/benchmarks.md.
+// from bench_runs/leaderboard.json at build time. The page's words are in home/benchmarks/index.md.
 import { data as bench } from '../../../data/leaderboard.data.ts'
 import { STATUS_LABEL, rowView, skillPage, summaryText, totals } from '../../../data/leaderboard.ts'
 import type { Status } from '../../../data/leaderboard.ts'
