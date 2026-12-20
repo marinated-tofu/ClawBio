@@ -1,0 +1,782 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "affinity-proteomics",
+      "type": "skill-md",
+      "description": "Unified analysis pipeline for affinity-based proteomics platforms — Olink (PEA, NPX) and SomaLogic SomaScan (SOMAmer, RFU). Platform-aware QC, normalisation, differential abundance, volcano plots, heatmaps, and PCA.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/affinity-proteomics/SKILL.md",
+      "digest": "sha256:396260a34611d3f65977d11a0cb16836de6d9c31b3071db052233a0f1f296b2d"
+    },
+    {
+      "name": "analyze-fasta",
+      "type": "skill-md",
+      "description": "Analyze a single FASTA file (nucleotide or protein), compute sequence-level metrics (GC, ORFs, MW, pI, GRAVY, secondary-structure fractions) with Biopython, and write a Markdown report plus structured JSON for downstream chaining.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/analyze-fasta/SKILL.md",
+      "digest": "sha256:2962f9663f60d6090c740c50033585fb9600c7affa058098fb7002b7c1765869"
+    },
+    {
+      "name": "ancestry-risk-profiler",
+      "type": "skill-md",
+      "description": "Infers genetic super-population ancestry from a 23andMe/AncestryDNA file and computes ancestry-stratified odds ratios with an exploratory Ancestry Elevation Score (AES) showing where ancestry-specific GWAS effect sizes diverge from European reference estimates. The bundled demo panel requires user-supplied ancestry because high-Fst AIM coverage is below the automatic-inference floor.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/ancestry-risk-profiler/SKILL.md",
+      "digest": "sha256:a85faaca9956573b8d1a5383176882755a360101dbbe3bfbd1504267891ffb16"
+    },
+    {
+      "name": "archaic-introgression",
+      "type": "skill-md",
+      "description": "Detect Neanderthal and Denisovan introgression segments from modern human genomes",
+      "url": "/ClawBio/docs/.well-known/agent-skills/archaic-introgression/SKILL.md",
+      "digest": "sha256:5deab7c0ee7c32e046aca8ee6819d7c12c0c2c9adde9f42da43d38c882d9b086"
+    },
+    {
+      "name": "arrayexpress-fetch",
+      "type": "skill-md",
+      "description": "Query metadata and download data from ArrayExpress, EMBL-EBI's functional genomics collection, now hosted inside BioStudies. Fetch study metadata by E-MTAB accession, list and classify files (IDF/SDRF MAGE-TAB, raw, processed), print the SDRF experimental design, download data by category, write a harmonised metadata.tsv, and build an nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv from the SDRF.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/arrayexpress-fetch/SKILL.md",
+      "digest": "sha256:f2116ed81c1442c523b65faaa7fb65c7a1d8cf92f9d16d28d12c342a4d0038ec"
+    },
+    {
+      "name": "article-data-fetcher",
+      "type": "skill-md",
+      "description": "Given an article DOI or PubMed ID, discover and download the genomics data files deposited by the authors (VCF, FASTA, H5AD, CSV, JSON, BAM, etc.) from public repositories such as GEO, ENA, Zenodo, Figshare, Dryad, and OSF.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/article-data-fetcher/SKILL.md",
+      "digest": "sha256:5084038d842ed80c6897afe6369176e5d71db189538811402db02294b46b332d"
+    },
+    {
+      "name": "bgpt-mcp",
+      "type": "skill-md",
+      "description": "Search scientific papers via the BGPT MCP server and retrieve structured experimental data — methods, results, conclusions, quality scores, and 25+ metadata fields per paper.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/bgpt-mcp/SKILL.md",
+      "digest": "sha256:ff0ce6e0de3b8f00c7ce9326f7821eb5d551061690a9e5601111b4e49ee173e6"
+    },
+    {
+      "name": "bigquery-public",
+      "type": "skill-md",
+      "description": "Run read-only SQL against BigQuery public datasets with local result capture, cost safeguards, and reproducibility outputs.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/bigquery-public/SKILL.md",
+      "digest": "sha256:f7d26dea44a22a0214289d81e412638737fe145504dcefc6bf58a74fdf1b0ee3"
+    },
+    {
+      "name": "bio-orchestrator",
+      "type": "skill-md",
+      "description": "Meta-agent that routes bioinformatics requests to specialised sub-skills. Handles file type detection, analysis planning, report generation, and reproducibility export.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/bio-orchestrator/SKILL.md",
+      "digest": "sha256:195ce620328c537c2fe104d4cc12bfa820fedf88f8019166df00bb110b298dcf"
+    },
+    {
+      "name": "bioconductor-bridge",
+      "type": "skill-md",
+      "description": "Bioconductor package discovery, workflow recommendation, setup inspection, and starter code generation grounded in official Bioconductor containers and BiocManager.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/bioconductor-bridge/SKILL.md",
+      "digest": "sha256:171657f4bd169addc5daa56748188b61879eef043ba32929ffa35a85f1733bd0"
+    },
+    {
+      "name": "bioqc-mcp",
+      "type": "skill-md",
+      "description": "Automated sequencing quality control and advanced visualization wrapping FastQC, MultiQC, and custom chart generation. Exposes an MCP stdio server for live AI integration alongside a ClawBio CLI runner.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/bioqc-mcp/SKILL.md",
+      "digest": "sha256:60474b40cef609fedc41882c895ce15eb26e3e67fa9ba14249fdfd512167ac74"
+    },
+    {
+      "name": "biostudies-fetch",
+      "type": "skill-md",
+      "description": "Query metadata and download data from EMBL-EBI BioStudies, the database that describes biological studies and links their data across collections (ArrayExpress, BioImages, BioModels, EGA-linked studies and standalone submissions). Fetch study metadata by accession, list and download attached files, search across collections, and write a harmonised metadata.tsv.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/biostudies-fetch/SKILL.md",
+      "digest": "sha256:4f29efb914239641bb7a92b52323608c94f6a0281c498f7f4539b05cfec0427a"
+    },
+    {
+      "name": "busco-assessor",
+      "type": "skill-md",
+      "description": "Genome, transcriptome, and protein completeness assessment via BUSCO v6. Agentic lineage routing from organism description, all three BUSCO modes, auto-lineage support, and full demo mode without the BUSCO binary.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/busco-assessor/SKILL.md",
+      "digest": "sha256:0954bea234458ff6020f331b81b35d9b1a6c6fd743d37b400aa0e8ac1c9f8a28"
+    },
+    {
+      "name": "cell-detection",
+      "type": "skill-md",
+      "description": "Cell segmentation in fluorescence microscopy images. Supports Cellpose/cpsam (Cellpose 4.0) with additional backends planned. Produces segmentation masks, per-cell morphology metrics (area, diameter, centroid, eccentricity), overlay figures, and a report.md.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/cell-detection/SKILL.md",
+      "digest": "sha256:adb86c675b794c2ec00f805067643912059e4c2949302de856dea3837df509c8"
+    },
+    {
+      "name": "celltype-specificity-profiler",
+      "type": "skill-md",
+      "description": "Given a gene and a single-cell atlas, compute how cell-type-specific its expression is — the tau specificity index, Sarle's expression bimodality coefficient, and the cell types that drive the signal; a pure analytic transform that chains downstream of scrna-embedding.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/celltype-specificity-profiler/SKILL.md",
+      "digest": "sha256:1e01a55c89a67ecfbd6fed8a950a525e318f8a29b9225faf52765fe14e0ef419"
+    },
+    {
+      "name": "claw-amplicon-qc",
+      "type": "skill-md",
+      "description": "16S/18S rRNA amplicon preprocessing — from raw paired-end FASTQ files through N removal and primer trimming, producing outputs ready for DADA2 quality filtering and denoising. Deliberately stops before quality-filtering decisions that require researcher judgment.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/claw-amplicon-qc/SKILL.md",
+      "digest": "sha256:688e88a45497a614bb54264d9ad5bca1b427ca8d586746d7ddce9b0c885ea513"
+    },
+    {
+      "name": "claw-ancestry-pca",
+      "type": "skill-md",
+      "description": "Ancestry decomposition PCA against the Simons Genome Diversity Project",
+      "url": "/ClawBio/docs/.well-known/agent-skills/claw-ancestry-pca/SKILL.md",
+      "digest": "sha256:f824f12e1f0be3d805bb080c5b1aa23264e08008c517c2260c2b9e10e59b409e"
+    },
+    {
+      "name": "claw-metagenomics",
+      "type": "skill-md",
+      "description": "Shotgun metagenomics profiling — taxonomy, resistome, and functional pathways",
+      "url": "/ClawBio/docs/.well-known/agent-skills/claw-metagenomics/SKILL.md",
+      "digest": "sha256:25a46899cf69fc6454ca01b9125ecbb181028ccf317cfcef5bba16d054dbd7c0"
+    },
+    {
+      "name": "claw-methylation-cycle",
+      "type": "skill-md",
+      "description": "Methylation cycle analysis — enzymatic activity profiles, Net Methylation Capacity, BH4 axis estimates, compound heterozygosity detection from SNP genotype data.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/claw-methylation-cycle/SKILL.md",
+      "digest": "sha256:bcc21d8659c41e5695119475e3c144299f9d8dfc9109712ba5715e7d98f380ac"
+    },
+    {
+      "name": "claw-semantic-sim",
+      "type": "skill-md",
+      "description": "Semantic Similarity Index for disease research literature using PubMedBERT embeddings",
+      "url": "/ClawBio/docs/.well-known/agent-skills/claw-semantic-sim/SKILL.md",
+      "digest": "sha256:77e35a3e1c27dc392b300b888703f51be1fad79e5018fbe9d98fa3c4037a8fe7"
+    },
+    {
+      "name": "clawpathy-autoresearch",
+      "type": "skill-md",
+      "description": "Eval-driven skill tuning. Given a task and an LLM-judge rubric, iteratively rewrites a SKILL.md until a downstream executor agent performs well against the judge. Low-code: all evaluation is LLM-as-judge, not deterministic Python.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/clawpathy-autoresearch/SKILL.md",
+      "digest": "sha256:c4b527e32059a90f935754cd76b51704a213bad137900b13780a95d774c527bd"
+    },
+    {
+      "name": "clinical-trial-finder",
+      "type": "skill-md",
+      "description": "Find clinical trials for a gene, variant, or condition from ClinicalTrials.gov + EUCTR, with FHIR R4 output",
+      "url": "/ClawBio/docs/.well-known/agent-skills/clinical-trial-finder/SKILL.md",
+      "digest": "sha256:1cffc771c93f89ae1cd2ec67d90d3127ec09c01a2946c1e051466937f11114f4"
+    },
+    {
+      "name": "clinical-variant-prioritizer",
+      "type": "skill-md",
+      "description": "Screen a genotype set (array or WGS-derived) against OMIM-morbid, ACMG-SF and Hereditary-Cancer gene panels and prioritise carried variants by ClinVar significance, gnomAD frequency, inheritance model and zygosity, following the pathogenicity-screening method of Corpas et al. 2021 (Whole Genome Interpretation for a Family of Five).",
+      "url": "/ClawBio/docs/.well-known/agent-skills/clinical-variant-prioritizer/SKILL.md",
+      "digest": "sha256:912a95f77f9dfa5f1cc86856ed024ce84b27e2268c0031c9a6e5e7d7fd517db2"
+    },
+    {
+      "name": "clinical-variant-reporter",
+      "type": "skill-md",
+      "description": "Classify germline variants from VCF/BCF files according to the ACMG/AMP 2015 28-criteria evidence framework and generate clinical-grade interpretation reports with per-variant evidence audit trails and ACMG SF v3.2 secondary findings screening.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/clinical-variant-reporter/SKILL.md",
+      "digest": "sha256:44a723641056c8b90e497554ce32d5168d10c6aa3995b2bac9cd21d36f2ca5dd"
+    },
+    {
+      "name": "clinpgx",
+      "type": "skill-md",
+      "description": "Query the ClinPGx API for pharmacogenomic gene-drug data, clinical annotations, CPIC guidelines, and FDA drug labels",
+      "url": "/ClawBio/docs/.well-known/agent-skills/clinpgx/SKILL.md",
+      "digest": "sha256:a264a68ab71ca0f760e9ecf47a7cec7553d4fe3e5d9435721c2a9318ee202843"
+    },
+    {
+      "name": "cnv-acmg-classifier",
+      "type": "skill-md",
+      "description": "Classify structural variants / copy-number variants (deletions and duplications) using the ClinGen / ACMG 2019 (Riggs et al. 2020) point framework and return a five-tier classification with a per-section evidence trail. Germline CNV interpretation, not SNV/indel.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/cnv-acmg-classifier/SKILL.md",
+      "digest": "sha256:d36efa03c2c91ff890ee27f70c3d79be261f96616705bd46080044673d7b852b"
+    },
+    {
+      "name": "crispr-screen-triage",
+      "type": "skill-md",
+      "description": "Deterministic CRISPR screen hit ranking from local guide-level count tables",
+      "url": "/ClawBio/docs/.well-known/agent-skills/crispr-screen-triage/SKILL.md",
+      "digest": "sha256:f28176392be363af4130ffc9685d58a10991122c2abd5de37581134a93f95de1"
+    },
+    {
+      "name": "data-extractor",
+      "type": "skill-md",
+      "description": "Extract numerical data from scientific figure images using Claude vision + OpenCV calibration. Supports 26+ plot types including bar charts, scatter plots, forest plots, Kaplan-Meier curves, box plots, and more.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/data-extractor/SKILL.md",
+      "digest": "sha256:003f284536fcbf839a0ce5ef1c3991609f0fccbb8f08d6e56f72b0fb1670397c"
+    },
+    {
+      "name": "de-summary",
+      "type": "skill-md",
+      "description": "Summarise pre-computed differential expression results with ranked gene lists, biological themes, and publication-ready interpretation.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/de-summary/SKILL.md",
+      "digest": "sha256:ee07da216ecc32750e72b2e71ad105c626cf5e30bfc6e538147c365140613766"
+    },
+    {
+      "name": "deepspot-m",
+      "type": "skill-md",
+      "description": "Transcriptome-wide virtual spatial transcriptomics from H&E histology with DeepSpot-M. Scores a 224x224 tile and returns per-gene log1p-CPM values for any HGNC symbols you ask for, with a CSV, a report and a reproducibility bundle.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/deepspot-m/SKILL.md",
+      "digest": "sha256:345046a1dffb40145cc0cefe05de161aeb114a201eb99b4a2f60c84151258d1f"
+    },
+    {
+      "name": "diff-visualizer",
+      "type": "skill-md",
+      "description": "Rich downstream visualisation and reporting for bulk RNA-seq differential expression and scRNA marker/contrast outputs.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/diff-visualizer/SKILL.md",
+      "digest": "sha256:3aeb9a770d77c5f0d89e7be5ed8c0422f6319567b6ce7d45864a38fc759e4d97"
+    },
+    {
+      "name": "dnasp",
+      "type": "skill-md",
+      "description": "Population genetics of pre-aligned DNA sequences or multi-sample VCFs using selected DnaSP 6 methods. Use for diversity, neutrality statistics, linkage disequilibrium, InDel polymorphism, divergence, MK, Ka/Ks and codon usage; not alignment, phasing or clinical interpretation.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/dnasp/SKILL.md",
+      "digest": "sha256:575cdc9750a606218305edac8e952c21ae5353717ef8811090cb87e77e04d858"
+    },
+    {
+      "name": "drug-photo",
+      "type": "skill-md",
+      "description": "Medication photo to personalised PGx dosage card via Claude vision — snap a pill, get genotype-informed guidance",
+      "url": "/ClawBio/docs/.well-known/agent-skills/drug-photo/SKILL.md",
+      "digest": "sha256:b848b33a93f504dd2f464985caa3d6e7f5e66348726245a46a3e7468a27942f9"
+    },
+    {
+      "name": "drug-repurposing-screen",
+      "type": "skill-md",
+      "description": "Objective-driven pooled viability screen analysis: QC, hit calling, context-selectivity, biomarker sweep, and ranked repurposing candidates. Format-agnostic via schema.yaml + objective.yaml; includes offline demo.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/drug-repurposing-screen/SKILL.md",
+      "digest": "sha256:d17e03635675006eaeda7b2acca69514c87d3bf9431f2837720b8d1d37c2c2b9"
+    },
+    {
+      "name": "ena-fetch",
+      "type": "skill-md",
+      "description": "Query metadata and download sequencing data from the European Nucleotide Archive (ENA) via the Portal and Browser APIs. Works with ENA/SRA accessions (PRJEB/PRJNA studies, ERR/SRR/DRR runs, ERX/SRX experiments, SAMEA/SAMN samples), listing runs and FASTQ links, building custom file reports, running advanced metadata searches, and emitting a standardised metadata.tsv plus a pipeline-ready nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/ena-fetch/SKILL.md",
+      "digest": "sha256:82e80664dd16dfbadf70671a4176705dc39a1b483a40bd07f031283fec5ba7fe"
+    },
+    {
+      "name": "eqtl-catalogue-region-fetch",
+      "type": "skill-md",
+      "description": "Fetch a region of cis-eQTL summary statistics from EBI eQTL Catalogue v7+\nvia tabix-on-FTP. Use when an agent needs eQTL beta / SE / p-value for\nevery variant in a window around a gene's TSS for one specific dataset\n(study × tissue × quantification method). Input: dataset_id, chromosome,\nstart, end, optional molecular_trait_id. Output: harmonised TSV slice.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/eqtl-catalogue-region-fetch/SKILL.md",
+      "digest": "sha256:9eaea303372ed89449c3cb176c546b0b7fdfc80af9b10c5c6d083465a84195d5"
+    },
+    {
+      "name": "equity-scorer",
+      "type": "skill-md",
+      "description": "Compute HEIM diversity and equity metrics from VCF or ancestry data. Generates heterozygosity, FST, PCA plots, and a composite HEIM Equity Score with markdown reports.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/equity-scorer/SKILL.md",
+      "digest": "sha256:bb73f13351c03fa76fb82710025e345870745d45f0c0f90cb76fdccb18ec94ab"
+    },
+    {
+      "name": "fastreer",
+      "type": "skill-md",
+      "description": "Phylogenetic distance matrices and trees from VCF or FASTA data using the fastreeR hybrid Java/Python toolkit (VCF2TREE, VCF2DIST, DIST2TREE, FASTA2DIST).",
+      "url": "/ClawBio/docs/.well-known/agent-skills/fastreer/SKILL.md",
+      "digest": "sha256:ee4a2dc4a4443192f01fd861722ba77e8e17ecb2879b549d3e262705fb106808"
+    },
+    {
+      "name": "fine-mapping",
+      "type": "skill-md",
+      "description": "Statistical fine-mapping of GWAS loci using SuSiE, SuSiE-inf, and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery. SuSiE-inf adds an infinitesimal polygenic component for improved calibration at well-powered loci.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/fine-mapping/SKILL.md",
+      "digest": "sha256:cc273bb15068811adfb9f347119770ceea8caf53f0ccf70458057bb0a207c891"
+    },
+    {
+      "name": "flow-bio",
+      "type": "skill-md",
+      "description": "Flow.bio API bridge — authenticate, browse pipelines/samples/projects, search, upload data, launch pipeline executions, and check run status on any Flow instance.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/flow-bio/SKILL.md",
+      "digest": "sha256:36aa194f846d913fc830524afd6e2b4669b44a5aaaec79b7a5dd3ae703434456"
+    },
+    {
+      "name": "galaxy-bridge",
+      "type": "skill-md",
+      "description": "Galaxy tool discovery, intelligent recommendation, and execution — 8,000+ bioinformatics tools from usegalaxy.org with multi-signal scoring and workflow suggestions",
+      "url": "/ClawBio/docs/.well-known/agent-skills/galaxy-bridge/SKILL.md",
+      "digest": "sha256:88a7aa7535fe598cf783d9a05c4ac69df69db4661b6fc9cea4b1309cfc597e3a"
+    },
+    {
+      "name": "genome-compare",
+      "type": "skill-md",
+      "description": "Compare your genome to George Church (PGP-1) and estimate ancestry composition via IBS and EM admixture",
+      "url": "/ClawBio/docs/.well-known/agent-skills/genome-compare/SKILL.md",
+      "digest": "sha256:b4fce97680c0d327223ba4e83a2aa5d4036cf1e27b6510bd923ec8407b9b0865"
+    },
+    {
+      "name": "genome-match",
+      "type": "skill-md",
+      "description": "Score genetic compatibility across all male-female pairings in a Genomebook generation",
+      "url": "/ClawBio/docs/.well-known/agent-skills/genome-match/SKILL.md",
+      "digest": "sha256:df41cbb7f20b671549b84800f95239ad8c0aa291678c6d76a3e865a178f87373"
+    },
+    {
+      "name": "geo-fetch",
+      "type": "skill-md",
+      "description": "Query metadata and download data from the NCBI Gene Expression Omnibus (GEO). Works with GEO accessions (GSE series, GSM samples, GPL platforms, GDS datasets) to search GEO DataSets, fetch series and sample metadata, list and download series matrix / SOFT / MINiML / supplementary files, fetch the SRA Run Selector files, and emit a standardised metadata.tsv plus a pipeline-ready nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/geo-fetch/SKILL.md",
+      "digest": "sha256:facfaf52abe03683b1797b5ecf763fd1a0d77d183fd9d535187c7ef4cc791c7e"
+    },
+    {
+      "name": "gi-annotation",
+      "type": "skill-md",
+      "description": "Predict gene and transcript structure (intervals, exons, strand) from a DNA sequence using the Genomic Intelligence DNA Annotation model, via the hosted /v1/tasks/annotation/predict API. Submitted asynchronously — the pipeline takes ~20 s for ~20 kbp.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gi-annotation/SKILL.md",
+      "digest": "sha256:ab330e76c3693ee5842da4b65ff85b9715f5ec87bc0201c51ce96aee1840bc8e"
+    },
+    {
+      "name": "gi-chromatin",
+      "type": "skill-md",
+      "description": "Predict chromatin state — histone marks, DNase, TF binding — across 919 tracks (DeepSEA-style) for DNA sequences, via the hosted Genomic Intelligence /v1/tasks/chromatin/predict API.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gi-chromatin/SKILL.md",
+      "digest": "sha256:68cfe355cfa58fe7a1df2721f6fbf1d55fbe8d9f111a6d221f5f1a8a5a1b4ca6"
+    },
+    {
+      "name": "gi-enhancer",
+      "type": "skill-md",
+      "description": "Predict enhancer activity in DNA sequences using the Genomic Intelligence G0 DeepSTARR model, via the hosted /v1/tasks/enhancer/predict API. Returns per-window activity scores.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gi-enhancer/SKILL.md",
+      "digest": "sha256:ef37379491be36c26d37ff3308afa39fb9a594b655b68eeed7d34fe52693544e"
+    },
+    {
+      "name": "gi-expression",
+      "type": "skill-md",
+      "description": "Predict tissue / cell-type expression (log TPM + TPM) from 9,198–500,000 bp of DNA around a TSS, at least 4,599 bp each side (anything but exactly 9,198 bp needs --tss-index) using the Genomic Intelligence G0 Expression model, via the hosted /v1/tasks/expression/predict API. The model is conditioned on a free-text cell-type / assay description.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gi-expression/SKILL.md",
+      "digest": "sha256:b3234b2050710589232bd1dd56bec51b0acbbe95b4414f0b7d5fe92b688a9200"
+    },
+    {
+      "name": "gi-promoter",
+      "type": "skill-md",
+      "description": "Detect promoter regions in DNA sequences using the Genomic Intelligence G0 transformer (GENA-LM BERT Large), via the hosted /v1/tasks/promoter/predict API. Returns per-window promoter probabilities and called regions.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gi-promoter/SKILL.md",
+      "digest": "sha256:c67965a4d4661616a871c1b4d8559b62da8eac5f6699daf7b7a7671b4ca6128b"
+    },
+    {
+      "name": "gi-splice",
+      "type": "skill-md",
+      "description": "Detect splice donor and acceptor sites in DNA sequences using the Genomic Intelligence G0 BigBird transformer, via the hosted /v1/tasks/splice/predict API. Returns per-position site probabilities and called sites.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gi-splice/SKILL.md",
+      "digest": "sha256:aaf3cfdd2f874f73c442670f923d7325568b889c71b81d65df18d00d8fd05a3b"
+    },
+    {
+      "name": "gwas-catalog-region-fetch",
+      "type": "skill-md",
+      "description": "Fetch a region of GWAS summary statistics from the NHGRI-EBI GWAS Catalog\nharmonised collection via tabix-on-FTP. Use when an agent needs GWAS beta /\nSE / p-value for every variant in a window for one specific study (GCST\naccession). Input: accession, chromosome, start, end. Output: harmonised\nTSV slice in canonical format.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gwas-catalog-region-fetch/SKILL.md",
+      "digest": "sha256:3b25bfec5567dd4283855cdbe568088fb59b429cbe044c738f5f0cde50a49ac9"
+    },
+    {
+      "name": "gwas-lookup",
+      "type": "skill-md",
+      "description": "Federated variant lookup across 8 genomic databases — GWAS Catalog, Open Targets, PheWeb (UKB, FinnGen, BBJ), GTEx, and more.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gwas-lookup/SKILL.md",
+      "digest": "sha256:edc5028e045e072db7efbd3607e3f72551c7f7c7dd65c74f48b50e52df034ce3"
+    },
+    {
+      "name": "gwas-pipeline",
+      "type": "skill-md",
+      "description": "End-to-end GWAS automation wrapping PLINK2 for genotype QC and REGENIE for two-step whole-genome regression association testing. Produces Manhattan plots, QQ plots, clumped lead variants, and structured summary statistics.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gwas-pipeline/SKILL.md",
+      "digest": "sha256:0916b6379f2d99e2eeb5eddf33ad9a317668f6c78de04b5ebdae74be02bf6d14"
+    },
+    {
+      "name": "gwas-prs",
+      "type": "skill-md",
+      "description": "Calculate polygenic risk scores from DTC genetic data using the PGS Catalog",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gwas-prs/SKILL.md",
+      "digest": "sha256:631af2a5fed34c1f06dcb698b56b5230bc9a3d17d837176f988f7ee83594bbc0"
+    },
+    {
+      "name": "gwas-sumstats-harmonize",
+      "type": "skill-md",
+      "description": "Harmonize GWAS summary statistics from any common format (GWAS-Catalog SSF, PLINK 1.9/2, REGENIE, METAL, BOLT, SAIGE) to one canonical table (SNP CHR BP EA NEA EAF BETA SE P N): column detection, BETA/SE/P derivation, QC with drop reasons, and allele alignment to a reference panel, run as a Snakemake workflow.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/gwas-sumstats-harmonize/SKILL.md",
+      "digest": "sha256:e496be068aeac307173009e3b4cc9512ea7a1c4cdc58c35af8dcd94bb59328eb"
+    },
+    {
+      "name": "hla-typing",
+      "type": "skill-md",
+      "description": "HLA allele typing from WGS/WES VCF data",
+      "url": "/ClawBio/docs/.well-known/agent-skills/hla-typing/SKILL.md",
+      "digest": "sha256:1e8a0aed4782d956e07960d936d3e9cb96a4236a746584b667d7fccae29365a1"
+    },
+    {
+      "name": "igv-validator",
+      "type": "skill-md",
+      "description": "Read-level validation of variant calls from any VCF, tumor/normal or tumor-only: counts read support in the BAMs (SNVs, indels, SV breakpoints), compares it with the caller's reported counts, flags artifact patterns, takes one IGV screenshot per variant and writes a report.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/igv-validator/SKILL.md",
+      "digest": "sha256:36f095a453cf85e7b6a85f8bfac12cabc6a1adf1cb96ca28cf2d06d746901d6b"
+    },
+    {
+      "name": "illumina-bridge",
+      "type": "skill-md",
+      "description": "Import DRAGEN-exported Illumina result bundles into ClawBio for local tertiary analysis and downstream routing.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/illumina-bridge/SKILL.md",
+      "digest": "sha256:bc4bb1332210df1ab73cabc494739ba4ee571aaf36d436debcfa4725417ffcc5"
+    },
+    {
+      "name": "just-prs-mcp",
+      "type": "skill-md",
+      "description": "Compute evidence-aware polygenic risk scores from a local VCF or WGS file through the validated just-prs engine and a pinned local just-prs MCP server.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/just-prs-mcp/SKILL.md",
+      "digest": "sha256:1c2270287d5b6065c4d8cf9d9250ddfe65d14b7edddac09400fd718b5e11cdd7"
+    },
+    {
+      "name": "labstep",
+      "type": "skill-md",
+      "description": "Query and display Labstep electronic lab notebook data — experiments, protocols, resources, and inventory — via labstepPy.  Supports offline demo mode with synthetic biology data.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/labstep/SKILL.md",
+      "digest": "sha256:0ea332855f720f4cd6e68a81f2054d1cdeb8e97916e95b8e6be565f52071540c"
+    },
+    {
+      "name": "ld-1000g-region-compute",
+      "type": "skill-md",
+      "description": "Compute pairwise r² between a lead variant and every variant in a window\nusing the 1000 Genomes Phase 3 GRCh38 reference panel, ancestry-stratified.\nUse when an agent needs LD coloring for a regional plot or LD pruning\naround a candidate causal variant. Single client (on-demand region fetch\nfrom EBI 1000G FTP); no multi-GB cold-start.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/ld-1000g-region-compute/SKILL.md",
+      "digest": "sha256:0458b83c8ee8afd90cb02d0311f5c700c9b6a5856150f0746cb1f07bd7077940"
+    },
+    {
+      "name": "lit-synthesizer",
+      "type": "skill-md",
+      "description": "Search PubMed and bioRxiv for bioinformatics literature, synthesise results into a structured report, and build a citation graph — all locally, with a reproducibility bundle.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/lit-synthesizer/SKILL.md",
+      "digest": "sha256:a7f3cc85a5545f1f934203cc8c45e30b46b928b06679a8cbc9527eda22fa74b8"
+    },
+    {
+      "name": "locuscompare-region-render",
+      "type": "skill-md",
+      "description": "Render a 4-panel regional LocusCompare diagnostic for one (lead variant,\nexposure study, outcome study) tuple - overlays GWAS Manhattan, QTL Manhattan,\nGENCODE gene track, and cross-trait scatter colored by LD r². Use when an\nagent needs visual confirmation that two GWAS / QTL signals share the same\ncausal variant (the Liu 2019 LocusCompare convention). Inputs: lead variant +\ntwo pre-fetched harmonised sumstats slices (or eQTL Catalogue / GWAS Catalog\nidentifiers for bundled fetch). Output: PNG + JSON manifest.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/locuscompare-region-render/SKILL.md",
+      "digest": "sha256:a4e0f17b4f919d9f124166189afd9b1477d41ce03b98433139bd7edb84ccea03"
+    },
+    {
+      "name": "marker-dominance-mapper",
+      "type": "skill-md",
+      "description": "Deterministic marker-dominance region mapping from local spot-count CSVs",
+      "url": "/ClawBio/docs/.well-known/agent-skills/marker-dominance-mapper/SKILL.md",
+      "digest": "sha256:c55c5149304840b337621fe414008e2decd3be6fa79bd0666500e2fec12f9763"
+    },
+    {
+      "name": "mendelian-randomisation",
+      "type": "skill-md",
+      "description": "Two-sample Mendelian Randomisation from GWAS summary statistics with IVW, MR-Egger, weighted median/mode, and full sensitivity analysis (Cochran Q, Egger intercept, Steiger, F-statistic, leave-one-out).",
+      "url": "/ClawBio/docs/.well-known/agent-skills/mendelian-randomisation/SKILL.md",
+      "digest": "sha256:6063237769ee7d1ce76d19f5fabc10e3e26ff59c1fe8544f127776fcbfb36bdc"
+    },
+    {
+      "name": "methylation-clock",
+      "type": "skill-md",
+      "description": "Compute epigenetic age from DNA methylation arrays using PyAging clocks from GEO accessions or local files.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/methylation-clock/SKILL.md",
+      "digest": "sha256:b434de22d840c130ee68da2e4062b56c8ee911d74b2981ad59fd8aede832b3a4"
+    },
+    {
+      "name": "multiqc-reporter",
+      "type": "skill-md",
+      "description": "Aggregates QC reports from any bioinformatics tool outputs (FastQC, fastp, STAR, Picard, samtools, etc.) into a single MultiQC HTML report plus a ClawBio markdown summary with per-sample QC metrics.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/multiqc-reporter/SKILL.md",
+      "digest": "sha256:4492f45dd2d38c3ab5693de8faf2963635ac95c6988f83b308f5381bd8367cb0"
+    },
+    {
+      "name": "ncbi-datasets",
+      "type": "skill-md",
+      "description": "Download genomes, genes, virus sequences, and taxonomy data from NCBI using the datasets and dataformat CLI tools.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/ncbi-datasets/SKILL.md",
+      "digest": "sha256:36eaa8679d42a190d9498309c566aa5419f135d406b8ac1c809b2a0d8b61276e"
+    },
+    {
+      "name": "nfcore-rnaseq-wrapper",
+      "type": "skill-md",
+      "description": "Wrapper skill for running nf-core/rnaseq bulk RNA-seq preprocessing from FASTQ or BAM inputs with strict preflight, reproducibility outputs, and downstream handoff to ClawBio bulk RNA-seq DE skills.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/nfcore-rnaseq-wrapper/SKILL.md",
+      "digest": "sha256:9e29bbc09c64cd39d11d0441e8efe941a48275a98667b50bdc7abff0fb4a51f9"
+    },
+    {
+      "name": "nfcore-rnastructurome-wrapper",
+      "type": "skill-md",
+      "description": "Wrapper skill for running nf-core/rnastructurome — chemical-probing RNA structure analysis (SHAPE/DMS, RT-stop/MaP readout) from FASTQ to per-base reactivity, secondary-structure predictions, and 2D diagrams.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/nfcore-rnastructurome-wrapper/SKILL.md",
+      "digest": "sha256:82c5bee0fadcec3ba68a3182a0300474a31d0dc30c2861db587186049430e0c2"
+    },
+    {
+      "name": "nfcore-sarek-wrapper",
+      "type": "skill-md",
+      "description": "ClawBio wrapper around nf-core/sarek 3.8.1 covering mapping through annotation for germline, tumor-only, and somatic paired analyses.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/nfcore-sarek-wrapper/SKILL.md",
+      "digest": "sha256:a0f22535c7da7e9ccf20a4818f4109bcaeb1d0b4088761f34f98caf3ece0a1de"
+    },
+    {
+      "name": "nfcore-scrnaseq-wrapper",
+      "type": "skill-md",
+      "description": "Wrapper skill for running nf-core/scrnaseq 4.1.0 upstream single-cell RNA-seq preprocessing from FASTQ with strict preflight, reproducibility outputs, and downstream handoff to ClawBio scRNA skills.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/nfcore-scrnaseq-wrapper/SKILL.md",
+      "digest": "sha256:5937d7bee6e863fcc864f2baa58b3dc2b83540c08c5e1eba2331dcf3083dc9c2"
+    },
+    {
+      "name": "nutrigx",
+      "type": "skill-md",
+      "description": "Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant SNPs and generates actionable dietary guidance, all computed locally.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/nutrigx/SKILL.md",
+      "digest": "sha256:585a5ea657a7aafbeec0e0dc0f835b4b978a2cb30f3e25838c677e6dd1f0ca1f"
+    },
+    {
+      "name": "omics-target-evidence-mapper",
+      "type": "skill-md",
+      "description": "Aggregate public target-level evidence across omics and translational sources for research triage.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/omics-target-evidence-mapper/SKILL.md",
+      "digest": "sha256:f5ab8dcc91c9ee808dbcd383a8a78ee0f6d3a89ee96f59ca9319fd8365a1da2c"
+    },
+    {
+      "name": "organ-aging-studio",
+      "type": "skill-md",
+      "description": "Interactive Goeminne proteomic aging clock with organ filters and per-protein contribution breakdown (protein NPX × coefficient). Agent- and demo-friendly.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/organ-aging-studio/SKILL.md",
+      "digest": "sha256:1007970f267969465e6cfdc1b210f233a0cb430eedf0aaa20a094e7fb923e80f"
+    },
+    {
+      "name": "pathway-enricher",
+      "type": "skill-md",
+      "description": "Gene-set pathway enrichment analysis using Enrichr — queries KEGG, GO (BP/MF/CC), Reactome and WikiPathways. Produces ranked pathway tables, bubble charts, and a reproducible Markdown report.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/pathway-enricher/SKILL.md",
+      "digest": "sha256:95459812e62cd624cd364af2946bd20e0955335d19b0ff1df0af0d03a16e2350"
+    },
+    {
+      "name": "pharmgx-reporter",
+      "type": "skill-md",
+      "description": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs",
+      "url": "/ClawBio/docs/.well-known/agent-skills/pharmgx-reporter/SKILL.md",
+      "digest": "sha256:43206f4851d7e454d9e68bff23497e90cbe9139bd04c61050785f60f32830802"
+    },
+    {
+      "name": "phylogenetics-builder",
+      "type": "skill-md",
+      "description": "End-to-end ML phylogenetic tree inference — MSA, trimming, ModelFinder, IQ-TREE2/RAxML-NG.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/phylogenetics-builder/SKILL.md",
+      "digest": "sha256:e0cccdaf6e0b15c6d3832ffa5ba8d481793585416d7154b8a2847c53d7e53780"
+    },
+    {
+      "name": "polars-bio",
+      "type": "skill-md",
+      "description": "Fast genomic interval operations (overlap, nearest, merge, coverage, cluster, complement, subtract, count-overlaps), multi-format bioinformatics I/O, DataFusion SQL, and pileup on Polars DataFrames via polars-bio. A scalable bioframe/bedtools alternative.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/polars-bio/SKILL.md",
+      "digest": "sha256:5368b4df92db866ae86480c82cb2c45c58da9ad78cf2865f2be74f6b45e45cc9"
+    },
+    {
+      "name": "pride-fetch",
+      "type": "skill-md",
+      "description": "Query metadata and download data from the PRIDE Archive, EMBL-EBI's proteomics identifications database, via the PRIDE Archive REST API v3. Works with PRIDE/ProteomeXchange accessions (PXD, PRD) to fetch project metadata, list and download files (RAW, mzIdentML, mzML, mzTab, MGF, SDRF), search projects, emit a standardised metadata.tsv, write a quantms-ready minimal SDRF sample sheet, and generate a bash + SLURM download script.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/pride-fetch/SKILL.md",
+      "digest": "sha256:1d06fc9b07d920256710441fd210a621ff96c392a0cfff539cf42beb8e764e0f"
+    },
+    {
+      "name": "profile-report",
+      "type": "skill-md",
+      "description": "Unified personal genomic profile report — reads a PatientProfile JSON and synthesizes all skill results into a single \"Your Genomic Profile\" document.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/profile-report/SKILL.md",
+      "digest": "sha256:ba3ffd830ca5199f11d9c701a1dfc2f7a75cd0aab4cf7431127340f0f5185a2f"
+    },
+    {
+      "name": "proteomics-clock",
+      "type": "skill-md",
+      "description": "Compute organ-specific biological age from Olink proteomic data using Goeminne et al. (2025) elastic net aging clocks.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/proteomics-clock/SKILL.md",
+      "digest": "sha256:94b4dec0bc1f8e4120ce29bd3869a0ef02ec6bca44f3f14ddc5a2e11279f43f7"
+    },
+    {
+      "name": "proteomics-de",
+      "type": "skill-md",
+      "description": "Differential expression analysis for label-free quantitative (LFQ) intensity data with standard MaxQuant and DIA-NN output. Workflow includes preprocessing, imputation, and statistical testing.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/proteomics-de/SKILL.md",
+      "digest": "sha256:475b3689ed04977fcb20a8186ae33e1416ad9b0d1422011171fb817d4da95b64"
+    },
+    {
+      "name": "protocols-io",
+      "type": "skill-md",
+      "description": "Search, browse, and retrieve scientific protocols from protocols.io via REST API. Client token authentication for private protocols. Use when user mentions protocols.io, lab protocols, DOI lookup, protocol search, protocol steps, or scientific methods.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/protocols-io/SKILL.md",
+      "digest": "sha256:a9689720bf404d5846bd677be28e5dd235dd5c1eb1b8535d9c21f2fc58efcd15"
+    },
+    {
+      "name": "prs-abstain",
+      "type": "skill-md",
+      "description": "Gates polygenic risk score percentiles on trait applicability, score integrity and ancestry transferability, withholding the percentile when it would be uninterpretable and attributing the error to individual SNPs.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/prs-abstain/SKILL.md",
+      "digest": "sha256:f4337a2926d678fe573a049e3e9ab8014f04d1f7bd697f30a9453c7458a14bc0"
+    },
+    {
+      "name": "prs-applicability-gate",
+      "type": "skill-md",
+      "description": "Deterministic gate for ONE already-computed polygenic score result and ONE person: returns SUPPORTED (raw score, standardised score and reference percentile may be shown), RAW_ONLY (raw score only) or ABSTAIN (nothing), with reason codes, a full rule trace and what would change the result. Never produces absolute risk.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/prs-applicability-gate/SKILL.md",
+      "digest": "sha256:9b9cd6d9aa4648f0abdbbbf8eb3d98897415916efde91306d0c985043129d8bd"
+    },
+    {
+      "name": "pubmed-summariser",
+      "type": "skill-md",
+      "description": "Search PubMed, preserve complete abstracts and sections, and produce research briefings with abstract openings or optional OpenAI/Ollama summaries.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/pubmed-summariser/SKILL.md",
+      "digest": "sha256:f30f89b51ba63fb5eaf5b6e6b62282cc74a79f46c516d80a696d01d5c4a6f546"
+    },
+    {
+      "name": "rare-disease-rnaseq",
+      "type": "skill-md",
+      "description": "Blood RNA-seq expression-outlier detection for rare-disease diagnostics. Cases scored against a control reference panel; outliers ranked and filtered by a haploinsufficient disease-gene panel.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/rare-disease-rnaseq/SKILL.md",
+      "digest": "sha256:37af3ac564146d2b5867275d162d9f1da7197412cdf4a5215a894ceca36a0c68"
+    },
+    {
+      "name": "rare-high-impact-variants",
+      "type": "skill-md",
+      "description": "Count rare, high-impact loss-of-function variants carried in a VCF, annotated with molecular consequence and population allele frequency",
+      "url": "/ClawBio/docs/.well-known/agent-skills/rare-high-impact-variants/SKILL.md",
+      "digest": "sha256:897ab0c916049c7bb3c4980bfe18162805c9703aa9875a50b78dd9ad7bc5a185"
+    },
+    {
+      "name": "recombinator",
+      "type": "skill-md",
+      "description": "Produce offspring genomes from parent pairs via meiotic recombination, mutation, and clinical evaluation",
+      "url": "/ClawBio/docs/.well-known/agent-skills/recombinator/SKILL.md",
+      "digest": "sha256:68f1d855efa218c5e0f68bc60c06e1a064dc9776a08735ab37bb2870ccf8a97b"
+    },
+    {
+      "name": "repro-enforcer",
+      "type": "skill-md",
+      "description": "Export any bioinformatics analysis as a reproducible bundle with Conda environment, Singularity container definition, and Nextflow pipeline.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/repro-enforcer/SKILL.md",
+      "digest": "sha256:708335b62924e186d29e7c12353a782ea63ef834bed225372d966a4d25412450"
+    },
+    {
+      "name": "rnaseq-de",
+      "type": "skill-md",
+      "description": "Differential expression analysis for bulk RNA-seq and pseudo-bulk count matrices with QC, PCA, and contrast testing.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/rnaseq-de/SKILL.md",
+      "digest": "sha256:bb240e048764d18834bfe8e5655e818a19f9ffa9628fcd2b62cbac2c15fb3201"
+    },
+    {
+      "name": "sample-qc-triage",
+      "type": "skill-md",
+      "description": "Deterministic multi-sample QC triage for identity, sex, contamination, and batch-shift outliers",
+      "url": "/ClawBio/docs/.well-known/agent-skills/sample-qc-triage/SKILL.md",
+      "digest": "sha256:375b3244509835d79cd5404444f617c86f06d04fde0adf73735841cc50f99808"
+    },
+    {
+      "name": "scrna-embedding",
+      "type": "skill-md",
+      "description": "Local scVI/scANVI-based single-cell latent embedding and batch-aware integration from raw-count .h5ad or 10x Matrix Market input, with stable integrated AnnData export for downstream latent analysis.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/scrna-embedding/SKILL.md",
+      "digest": "sha256:68d384fee9ed8257636b4e5eb64848180e56099b8fa7ee0ee8bd2c80a9420386"
+    },
+    {
+      "name": "scrna-embedding-audit",
+      "type": "skill-md",
+      "description": "Score one or more single-cell embeddings stored in an h5ad (obsm) against cell-type labels and batch with scIB-style metrics, compute a PCA baseline from the same cells' raw counts in the same run, and state per metric whether each embedding scored higher, lower or not separably from that baseline.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/scrna-embedding-audit/SKILL.md",
+      "digest": "sha256:4a27a779b281cf666aa1300f98e49179506832ca7f01f37001d2dc066f95c3ef"
+    },
+    {
+      "name": "scrna-orchestrator",
+      "type": "skill-md",
+      "description": "Local Scanpy pipeline for single-cell RNA-seq QC, optional doublet detection, clustering, marker discovery, optional CellTypist annotation, optional latent downstream mode from integrated.h5ad/X_scvi, and optional dataset-level plus within-cluster contrastive marker analysis from raw-count .h5ad or 10x Matrix Market input.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/scrna-orchestrator/SKILL.md",
+      "digest": "sha256:039d62dcec557ccc9e7adbfc518e7f0cd1da0082ae85ffbfd59a34fb65f005e8"
+    },
+    {
+      "name": "seq-wrangler",
+      "type": "skill-md",
+      "description": "NGS read QC, alignment, and BAM processing pipeline. Wraps FastQC, BWA/Bowtie2/Minimap2, SAMtools, and MultiQC for automated read-to-BAM workflows.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/seq-wrangler/SKILL.md",
+      "digest": "sha256:2f3370321bcc7f9a2c8522a4be39253e29c7383264d893b3c0ab06fd21199063"
+    },
+    {
+      "name": "seqtk-downsample",
+      "type": "skill-md",
+      "description": "Randomly downsample FASTQ files to N reads or a fraction with `seqtk sample`, single-end or paired-end, fixed seed (default 12345), gzip in and out.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/seqtk-downsample/SKILL.md",
+      "digest": "sha256:e12cac0f1b00c7bae349fa6959a73de5998889456725685deeebd33ac6ab58ef"
+    },
+    {
+      "name": "skill-builder",
+      "type": "skill-md",
+      "description": "Scaffold a new ClawBio skill from a spec file (JSON/YAML) or interactively — generates SKILL.md, Python skeleton, tests, and updates catalog.json",
+      "url": "/ClawBio/docs/.well-known/agent-skills/skill-builder/SKILL.md",
+      "digest": "sha256:257cdef182c3cca43adfc9e28257255f5d1e01db5ffa9c6e34a5ff79532dc8e3"
+    },
+    {
+      "name": "snp-phewas",
+      "type": "skill-md",
+      "description": "Variant PheWAS across three curated biobanks, Pan-UK Biobank, FinnGen R12 and the Million Veteran Program: one variant in, beta / SE / p / allele frequency for every outcome each biobank tested (nulls included), on one effect allele, every untested or unreadable outcome kept as a row with a reason, outcomes harmonized across the biobanks, and a replication verdict per shared outcome for every biobank pair and across all three.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/snp-phewas/SKILL.md",
+      "digest": "sha256:b714a9c00b87938b4e17662cdfdf7e1ad18cb5b45bc929275acec06c3ef14397"
+    },
+    {
+      "name": "spatial-transcriptomics",
+      "type": "skill-md",
+      "description": "Analyse 10x Visium spatial transcriptomics: SpaceRanger outs or spatial h5ad in, then QC, Leiden clustering, Wilcoxon markers, Moran's I, neighbourhood enrichment and co-occurrence in one local report.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/spatial-transcriptomics/SKILL.md",
+      "digest": "sha256:d46dcccad5f7846c3e9beed1d7f7f649a46fdf5c055657395252dea8c35709aa"
+    },
+    {
+      "name": "struct-predictor",
+      "type": "skill-md",
+      "description": "Protein structure prediction with Boltz-2 (default) or OpenFold3. Accepts YAML inputs (single protein or multi-chain complex), runs the chosen backend offline, extracts per-residue pLDDT and PAE confidence, and writes a markdown report with figures.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/struct-predictor/SKILL.md",
+      "digest": "sha256:d53e49a33ff3181ef42201bd55264fe42e6e8529ba074506b50dc4a2fb610ef5"
+    },
+    {
+      "name": "target-validation-scorer",
+      "type": "skill-md",
+      "description": "Evidence-grounded target validation scoring with GO/NO-GO decisions for drug discovery campaigns",
+      "url": "/ClawBio/docs/.well-known/agent-skills/target-validation-scorer/SKILL.md",
+      "digest": "sha256:6f0638980a57775442cedb0ff6091d68ecf961cc8cc4317cda8801421e5eed75"
+    },
+    {
+      "name": "turingdb-graph",
+      "type": "skill-md",
+      "description": "Build, query, and analyse biomedical knowledge graphs in TuringDB, a columnar graph database with git-like versioning.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/turingdb-graph/SKILL.md",
+      "digest": "sha256:5deb3b5a5605a0e0f160fc6e2ae2d9618bcba002f37932a33c083f112fdb1fc6"
+    },
+    {
+      "name": "ukb-navigator",
+      "type": "skill-md",
+      "description": "Semantic search across UK Biobank's 12,000+ data fields and publications — find the right variables for your research question.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/ukb-navigator/SKILL.md",
+      "digest": "sha256:cb05e1260c80394eee461a4820a3611cf6b175a6150b18451acb6fd6fe5d98c5"
+    },
+    {
+      "name": "ukb-ppp-region-fetch",
+      "type": "skill-md",
+      "description": "Fetch a regional slice of plasma pQTL summary statistics from the UK\nBiobank Pharma Proteomics Project (UKB-PPP; Sun 2023 Nature) for a\nspecific (protein, ancestry) measurement. Use when an agent needs\nper-variant beta / SE / p-value around a coloc-lead variant for\ndownstream colocalisation, Mendelian randomisation, or regional\nplotting against a pQTL exposure. The canonical use case is the\ncis-window around the protein's coding gene TSS, but UKB-PPP releases\nfull-genome summary stats per protein so any GRCh38 window (including\ntrans loci) is supported when the user supplies an explicit\n(chromosome, start_bp, end_bp). Input: protein_label (HGNC or\nUniProt), ancestry, chromosome, start_bp, end_bp. Output: harmonised\nTSV slice + manifest + human-readable report.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/ukb-ppp-region-fetch/SKILL.md",
+      "digest": "sha256:5f583dc15692dba39ddabf497f41a0bac8d10efacd6bdb8bf6694d45c8da7b51"
+    },
+    {
+      "name": "variant-annotation",
+      "type": "skill-md",
+      "description": "Annotate VCF variants with Ensembl VEP REST, ClinVar significance, gnomAD/population frequency context, and prioritized variant ranking.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/variant-annotation/SKILL.md",
+      "digest": "sha256:9ef75ca9c7938d86898c28ff02cf85ec2263f6bb0743ae99021584fe8b56fcea"
+    },
+    {
+      "name": "vcf-annotator",
+      "type": "skill-md",
+      "description": "Annotate VCF variants with Ensembl VEP, ClinVar, and gnomAD. Ranks variants by impact (HIGH/MODERATE/LOW/MODIFIER) and generates a reproducible report.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/vcf-annotator/SKILL.md",
+      "digest": "sha256:d7f4e87d07b74ee66f6a1c3b6cfc332d4447a4972554335a9e836a7f623a9702"
+    },
+    {
+      "name": "wes-clinical-report-en",
+      "type": "skill-md",
+      "description": "Generates professional clinical PDF reports in English from WES (Whole Exome Sequencing) data with clinical interpretation summary, pharmacogenomic alerts, and follow-up recommendations.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/wes-clinical-report-en/SKILL.md",
+      "digest": "sha256:eebd3a45f0a9bfc1b9a04984ac0bc7d8f5f4faef80f1093fc8bd3562883cd044"
+    },
+    {
+      "name": "wgs-prs",
+      "type": "skill-md",
+      "description": "End-to-end WGS to polygenic risk score pipeline. Takes paired-end FASTQ files (or a pre-existing VCF) through nf-core/sarek for variant calling, applies VCF QC (normalisation, hard filtering, Ti/Tv and Het/Hom checks), then computes polygenic risk scores via the PGS Catalog. Fills the FASTQ to VCF gap upstream of the gwas-prs skill.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/wgs-prs/SKILL.md",
+      "digest": "sha256:805f62cde81caa55d3132612c80cfbf08a35ac3027ec4b4e55d36b793a37ad40"
+    },
+    {
+      "name": "xena-tcga-gene-query",
+      "type": "skill-md",
+      "description": "Query TCGA tumor biology through the ucscxenatoolspy API. Supports tumor-vs-normal differential expression, gene-gene correlation, survival association, and cancer catalogue browsing across 30+ TCGA cancer types.",
+      "url": "/ClawBio/docs/.well-known/agent-skills/xena-tcga-gene-query/SKILL.md",
+      "digest": "sha256:6dd149d3a562856c343cc57cc10b4bb00c3dd748f566647ce0f3e706d302ce3b"
+    }
+  ]
+}

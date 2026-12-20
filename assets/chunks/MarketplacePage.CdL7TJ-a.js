@@ -1,0 +1,1 @@
+import{Et as e,Zt as t,at as n,ct as r,nt as i,s as a,ut as o}from"./framework.1h5IZG9L.js";var s={class:`cb-market`},c={class:`container`},l=o({__name:`MarketplacePage`,setup(o){return(o,l)=>(e(),n(`div`,s,[l[0]||=i(`div`,{class:`ambient`},null,-1),i(`div`,c,[r(t(a))])]))}});export{l as default};

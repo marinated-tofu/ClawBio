@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /ClawBio/
+
+Sitemap: https://clawbio.ai/ClawBio/sitemap.xml

@@ -1,0 +1,1 @@
+import{Et as e,Zt as t,at as n,ct as r,s as i,ut as a}from"./framework.1h5IZG9L.js";var o={class:`cb-release`},s=a({__name:`ReleaseV070`,setup(a){return(a,s)=>(e(),n(`div`,o,[r(t(i))]))}});export{s as default};

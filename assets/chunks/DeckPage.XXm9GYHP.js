@@ -1,0 +1,1 @@
+import{Et as e,Zt as t,rt as n,s as r,ut as i}from"./framework.1h5IZG9L.js";var a=i({__name:`DeckPage`,setup(i){return(i,a)=>(e(),n(t(r)))}});export{a as default};

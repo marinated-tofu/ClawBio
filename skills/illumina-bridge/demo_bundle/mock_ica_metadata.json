@@ -1,0 +1,16 @@
+{
+  "project": {
+    "id": "00000000-0000-4000-8000-000000000074",
+    "name": "Demo ICA Project",
+    "active": true
+  },
+  "run": {
+    "id": "00000000-0000-4000-8000-000000000075",
+    "reference": "synthetic-analysis-74",
+    "userReference": "DRAGEN Germline Demo",
+    "status": "SUCCEEDED",
+    "pipeline": {
+      "code": "DRAGEN Germline 4.3"
+    }
+  }
+}
