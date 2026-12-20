@@ -1,4 +1,8 @@
 @layer cb-page {
+  /* a11y: text that the original page set in the faint grey (--cb-market-faint, 2.4:1 on the
+     page background) uses the muted text colour (4.5:1 or more); borders keep the faint grey.
+     Footer links are underlined (WCAG 1.4.1: told apart from the text by more than colour). */
+
   /* from marketplace.html */
 
   .cb-market * {
@@ -170,7 +174,7 @@
 
   .cb-market .stat-label {
     font-size: var(--cb-font-size-12);
-    color: var(--cb-market-faint);
+    color: var(--cb-text-muted);
     text-transform: uppercase;
     letter-spacing: var(--cb-tracking-83);
   }
@@ -205,7 +209,7 @@
   }
 
   .cb-market .search-box input::placeholder {
-    color: var(--cb-market-faint);
+    color: var(--cb-text-muted);
   }
 
   .cb-market .search-box input:focus {
@@ -271,7 +275,7 @@
   .cb-market .section-header .count {
     font-family: var(--cb-font-jetbrains);
     font-size: var(--cb-font-size-13);
-    color: var(--cb-market-faint);
+    color: var(--cb-text-muted);
   }
 
   /* ── Readiness Badge ── */
@@ -302,7 +306,7 @@
   .cb-market .readiness.not-ready {
     background: color-mix(in srgb, var(--cb-text-muted) var(--cb-tint-8), transparent);
     border: 1px solid color-mix(in srgb, var(--cb-text-muted) var(--cb-tint-20), transparent);
-    color: var(--cb-market-faint);
+    color: var(--cb-text-muted);
   }
 
   /* ── Sortable Table ── */
@@ -325,7 +329,7 @@
     font-family: var(--cb-font-jetbrains);
     font-size: var(--cb-font-size-11);
     font-weight: var(--cb-weight-medium);
-    color: var(--cb-market-faint);
+    color: var(--cb-text-muted);
     text-transform: uppercase;
     letter-spacing: var(--cb-tracking-73);
     border-bottom: 1px solid var(--cb-bg-3);
@@ -417,7 +421,7 @@
 
   .cb-market footer a {
     color: var(--cb-market-green);
-    text-decoration: none;
+    text-decoration: underline;
   }
 
   .cb-market .col-repo a {
@@ -427,10 +431,8 @@
     color: var(--cb-link);
     text-decoration: none;
     transition: color var(--cb-duration-fast);
-  }
-
-  .cb-market footer a:hover {
-    text-decoration: underline;
+    padding-bottom: var(--cb-space-8);
+    margin-bottom: calc(-1 * var(--cb-space-8));
   }
 
   .cb-market .col-repo a:hover {
@@ -438,11 +440,13 @@
     text-decoration: underline;
   }
 
-  /* The organisation's name is the button that opens the row's readiness checklist. */
+  /* The organisation's name is the button that opens the row's readiness checklist.
+     a11y: a 24px target (WCAG 2.5.8) without moving anything: it grows up into the cell's
+     padding, and the link under it grows down, so the two never overlap. */
   .cb-market .col-repo .org {
     appearance: none;
-    margin: 0;
-    padding: 0;
+    margin: calc(-1 * var(--cb-space-10)) 0 0;
+    padding: var(--cb-space-10) 0 0;
     border: 0;
     background: none;
     line-height: inherit;
@@ -452,7 +456,7 @@
     cursor: pointer;
     font-family: var(--cb-font-jetbrains);
     font-size: var(--cb-font-size-11);
-    color: var(--cb-market-faint);
+    color: var(--cb-text-muted);
   }
 
   .cb-market .col-desc {
@@ -529,7 +533,7 @@
 
   .cb-market .chk .ico.n {
     background: color-mix(in srgb, var(--cb-text-muted) var(--cb-tint-8), transparent);
-    color: var(--cb-market-faint);
+    color: var(--cb-text-muted);
   }
 
   .cb-market .chk .ico.p {
@@ -538,7 +542,7 @@
   }
 
   .cb-market .chk span:last-child {
-    color: var(--cb-market-faint);
+    color: var(--cb-text-muted);
     font-size: var(--cb-font-size-11);
   }
 
@@ -562,7 +566,7 @@
   .cb-market .status-label {
     font-family: var(--cb-font-jetbrains);
     font-size: var(--cb-font-size-11);
-    color: var(--cb-market-faint);
+    color: var(--cb-text-muted);
     margin-left: var(--cb-space-6);
   }
 
@@ -621,7 +625,7 @@
 
   .cb-market footer p {
     font-size: var(--cb-font-size-13);
-    color: var(--cb-market-faint);
+    color: var(--cb-text-muted);
     font-weight: var(--cb-weight-light);
   }
 
@@ -654,6 +658,16 @@
 
   .cb-market .delay-4 {
     animation-delay: var(--cb-duration-400);
+  }
+
+  /* Readers who ask for less motion get the page still: no drift, pulse or fade-in. */
+  @media (prefers-reduced-motion: reduce) {
+    .cb-market .ambient::before,
+    .cb-market .ambient::after,
+    .cb-market .header-badge .pulse,
+    .cb-market .fade-in {
+      animation: none;
+    }
   }
 
   /* ── Responsive ── */
@@ -774,7 +788,7 @@
 
 .cb-market .u-ta-center-c-text-muted {
   text-align: center;
-  color: var(--cb-market-faint);
+  color: var(--cb-text-muted);
 }
 
 .cb-market .u-mb-8px {
@@ -788,5 +802,5 @@
 .cb-market .u-mt-12px-fs-11px-plus1 {
   margin-top: var(--cb-space-12);
   font-size: var(--cb-font-size-11);
-  color: var(--cb-market-faint);
+  color: var(--cb-text-muted);
 }

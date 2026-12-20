@@ -155,9 +155,12 @@
     display: block;
   }
 
-  /* SLIDE DECK */
+  /* SLIDE DECK
+     a11y: minmax(0, 1fr) lets a slide narrow to the screen instead of widening the page to its
+     widest table (WCAG 1.4.10 reflow); on wide screens the column is the same. */
   .cb-guide .slide-deck {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--cb-space-24);
   }
 
@@ -347,8 +350,9 @@
     letter-spacing: var(--cb-tracking-step);
   }
 
+  /* a11y: a 12% tint (not 15%) keeps the red text at 4.5:1 on the striped table rows. */
   .cb-guide .badge-path {
-    background: var(--cb-advanced-bg);
+    background: color-mix(in srgb, var(--cb-danger) var(--cb-tint-12), transparent);
     color: var(--cb-danger);
     border: 1px solid color-mix(in srgb, var(--cb-danger) var(--cb-tint-30), transparent);
   }
@@ -466,6 +470,11 @@
 
     .cb-guide .stats-row {
       grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* a11y: long links and file names break inside a cell, so tables fit the screen (WCAG 1.4.10). */
+    .cb-guide .data-table :is(th, td) {
+      overflow-wrap: anywhere;
     }
   }
 }

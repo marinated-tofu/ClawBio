@@ -349,7 +349,7 @@ import SlideDeck from '../components/deck/SlideDeck.vue'
           <tr>
             <th>Exercise</th>
             <th>Task</th>
-            <th></th>
+            <th aria-label="Status"></th>
           </tr>
         </thead>
         <tbody>

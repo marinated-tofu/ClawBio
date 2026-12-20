@@ -399,7 +399,7 @@ uv run python tests/benchmark/mock_api_server.py &
 
 The root pages of clawbio.ai (landing, skills, benchmarks, marketplace, workshops,
 definitions, release notes) are Vue pages built by VitePress: the second site in
-`site/home/`, with its pages in `site/.vitepress/theme/home/pages/`. Live numbers on the
+`site/home/`, with its pages in the `pages` folder of `site/.vitepress/theme/home/`. Live numbers on the
 landing page (stars, forks, contributors, skills, demo, CLI and test counts, "+ N more
 skills") come from the build-time data loader `site/.vitepress/data/site-facts.data.ts`;
 never type one of them into a page. A new live number goes into that loader

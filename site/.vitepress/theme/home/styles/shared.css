@@ -120,4 +120,13 @@
   :is(.cb-guide, .cb-landing) .code-block .cmd {
     color: var(--cb-link);
   }
+
+  /* a11y: on a phone the section links scroll sideways inside the bar instead of widening the
+     whole page (WCAG 1.4.10 reflow); the benchmarks page hides them instead. */
+  @media (width <= 700px) {
+    :is(.cb-definitions, .cb-guide) .nav-links {
+      min-width: 0;
+      overflow-x: auto;
+    }
+  }
 }

@@ -130,5 +130,5 @@ the same path under clawbio.ai/docs/, `CNAME` (`docs.clawbio.ai`) and `.nojekyll
    `node scripts/build.mts --only redirects` and publishes the bundle to ClawBio/docs's gh-pages.
 4. Optionally archive ClawBio/docs.
 
-Follow-up: point the "Docs" links of the root pages (`.vitepress/theme/home/pages/LandingPage.vue`,
-`SkillsPage.vue`, `BenchmarksPage.vue`) at `/docs/`.
+Follow-up: point the "Docs" links of the root pages (`LandingPage.vue`, `SkillsPage.vue` and
+`BenchmarksPage.vue` in `.vitepress/theme/home/`) at `/docs/`.

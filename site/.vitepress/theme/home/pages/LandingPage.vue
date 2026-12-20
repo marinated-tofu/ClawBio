@@ -119,12 +119,7 @@ const { open: menuOpen, toggle: toggleMenu, close: closeMenu } = useNavMenu(menu
         </li>
       </ul>
     </nav>
-    <a
-      href="https://luma.com/clawbio"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Follow the ClawBio events calendar on Luma"
-      class="u-d-block-bg-gradient-plus6"
+    <a href="https://luma.com/clawbio" target="_blank" rel="noopener noreferrer" class="u-d-block-bg-gradient-plus6"
       >📅 Join the ClawBio community: follow the official calendar for hackathons, workshops, meetups and new events
       &rarr;</a
     >
@@ -223,7 +218,12 @@ const { open: menuOpen, toggle: toggleMenu, close: closeMenu } = useNavMenu(menu
 
         <div class="u-d-grid-cols-repeat-auto-fit-minmax-m-plus2">
           <div>
-            <div class="u-bg-var-bg3-hex-b-1px-solid-border-plus8-2">
+            <div
+              class="u-bg-var-bg3-hex-b-1px-solid-border-plus8-2"
+              tabindex="0"
+              role="region"
+              aria-label="Install command"
+            >
               <span class="u-c-text-muted-userselect-none">&gt; </span>/plugin marketplace add ClawBio/ClawBio
             </div>
             <p class="u-c-text-muted-fs-0p86rem-plus2">
@@ -239,7 +239,7 @@ const { open: menuOpen, toggle: toggleMenu, close: closeMenu } = useNavMenu(menu
               <li>🏠 <strong class="u-c-text">Local-first</strong>. No server, no hosted endpoint, by design</li>
             </ul>
           </div>
-          <div class="u-bg-bg2-b-1px-solid-border-plus6">
+          <div class="u-bg-bg2-b-1px-solid-border-plus6" tabindex="0" role="region" aria-label="Install commands">
             <pre class="u-m-0-c-text-muted"><span class="u-c-hex"># Claude Code</span>
 /plugin marketplace add ClawBio/ClawBio
 /plugin install clawbio

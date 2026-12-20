@@ -62,7 +62,7 @@ const LINKS: GuideLink[] = [
     href: '/workshop-variant-interpretation.html',
     text: 'Previous workshop',
     notes: 'SNP chip analysis with 23andMe data',
-    internal: true,
+    onSite: true,
   },
   {
     name: 'Ensembl VEP',

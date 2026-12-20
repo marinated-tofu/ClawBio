@@ -1,13 +1,13 @@
 // The two workshop guides (workshop-30x-wgs, workshop-variant-interpretation) share their
 // layout; these are the rows and cards each guide fills it with.
 
-/** A row of a guide's "Essential links" table; `internal` links are paths of this site. */
+/** A row of a guide's "Essential links" table; `onSite` links are paths of this site. */
 export interface GuideLink {
   name: string
   href: string
   text: string
   notes: string
-  internal?: boolean
+  onSite?: boolean
 }
 
 /** A titled card: a skill the workshop uses, or a take-home message. */

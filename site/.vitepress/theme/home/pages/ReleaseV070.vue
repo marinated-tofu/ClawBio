@@ -57,7 +57,7 @@ import '../styles/release.css'
               The plugin ships the skills themselves. The manifests now track the package version, enforced by a test,
               after sitting at 0.3.0 while PyPI shipped 0.6.1.
             </p>
-            <pre>
+            <pre tabindex="0">
 /plugin marketplace add ClawBio/ClawBio
 /plugin install clawbio</pre>
           </div>
@@ -67,7 +67,7 @@ import '../styles/release.css'
               All four read <code>~/.agents/skills/</code>. Copy or symlink the folders you need. Each is
               self-contained.
             </p>
-            <pre>
+            <pre tabindex="0">
 git clone https://github.com/ClawBio/ClawBio
 cp -r ClawBio/skills/pharmgx-reporter \
       ~/.agents/skills/</pre>
@@ -77,7 +77,7 @@ cp -r ClawBio/skills/pharmgx-reporter \
             <p>
               The CLI and the API return the same structured result and reproducibility bundle the MCP tools returned.
             </p>
-            <pre>
+            <pre tabindex="0">
 pip install --upgrade clawbio
 clawbio run pharmgx --demo</pre>
           </div>

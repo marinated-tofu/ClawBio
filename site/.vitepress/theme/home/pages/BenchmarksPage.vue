@@ -221,7 +221,9 @@ const commitUrl = (sha: string): string => `https://github.com/ClawBio/ClawBio/c
       </p>
       <p class="u-mt-0p5rem">
         ClawBio is open source under the
-        <a href="https://github.com/ClawBio/ClawBio/blob/main/LICENSE" target="_blank">MIT License</a>.
+        <a href="https://github.com/ClawBio/ClawBio/blob/main/LICENSE" target="_blank" class="u-underline"
+          >MIT License</a
+        >.
       </p>
     </footer>
   </div>

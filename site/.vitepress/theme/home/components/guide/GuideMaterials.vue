@@ -28,7 +28,7 @@ const { materials } = defineProps<{ materials: GuideMaterialsData }>()
               <strong>{{ link.name }}</strong>
             </td>
             <td>
-              <a v-if="link.internal" :href="url(link.href)" class="u-c-accent2">{{ link.text }}</a>
+              <a v-if="link.onSite" :href="url(link.href)" class="u-c-accent2">{{ link.text }}</a>
               <a v-else :href="link.href" target="_blank" class="u-c-accent2">{{ link.text }}</a>
             </td>
             <td>{{ link.notes }}</td>

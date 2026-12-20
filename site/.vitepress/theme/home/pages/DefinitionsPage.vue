@@ -222,7 +222,7 @@ import '../styles/definitions.css'
 
       <h2 id="cite">How to cite</h2>
       <p>Cite the article, not this page.</p>
-      <pre><code>@article{corpas2026agentic,
+      <pre tabindex="0"><code>@article{corpas2026agentic,
   title   = {Agentic genomics: From pipeline automation to autonomous validation},
   author  = {Corpas, Manuel and Guio, Heinner and Fatumo, Segun},
   journal = {Cell Genomics},
