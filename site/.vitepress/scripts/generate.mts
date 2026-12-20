@@ -54,8 +54,6 @@ const SYNCED: Record<string, string> = {
   'docs/data-handling.md': 'guide/concepts/data-handling',
   'docs/reproducibility.md': 'guide/concepts/reproducibility',
   'docs/reference-genome.md': 'guide/concepts/reference-genome',
-  'docs/genomebook.md': 'guide/concepts/genomebook',
-  'docs/tutorial-roboterri-install.md': 'guide/tutorials/telegram-adapter',
   'docs/conversational-interfaces.md': 'guide/how-to/conversational-interfaces',
   'docs/custom-domain-webchat.md': 'guide/how-to/custom-domain-webchat',
   'docs/benchmarking.md': 'guide/how-to/benchmarking',
@@ -64,18 +62,41 @@ const SYNCED: Record<string, string> = {
   'docs/atlas-benchmark-preflight.md': 'benchmarks/atlas-preflight',
   'docs/CLAWBIO-BRIEF.md': 'community/brief',
   'docs/talks/london-bioinformatics-meetup-2026.md': 'presentations/london-bioinformatics-meetup-2026',
-  'README.md': 'guide/readme',
   'AGENTS.md': 'community/agents',
-  'CONTRIBUTING.md': 'community/contributing',
   'GOVERNANCE.md': 'community/governance',
   'MAINTAINERS.md': 'community/maintainers',
-  'SECURITY.md': 'community/security',
   'SECURITY-AUDIT.md': 'community/security-audit',
   'REMEDIATION-PLAN.md': 'community/remediation-plan',
   'CHANGELOG.md': 'community/changelog',
   'RETIRED.md': 'community/retired',
   'site/README.md': 'community/docs-site',
 }
+
+/**
+ * Repository files with no page of their own: their text is in a hand-written page (the generator
+ * writes it to .vitepress/generated/fragments/<fragment>.md, which that page includes with
+ * `<!--@include: @/.vitepress/generated/fragments/<fragment>.md-->`), or a fuller page covers it.
+ * Links to them go to `route`. `demote` keeps the file's title as an h2 under the page's own h1.
+ */
+export const MERGED: Record<string, { route: string; fragment?: string; demote?: boolean }> = {
+  // The getting-started guide covers the README.
+  'README.md': { route: 'guide/' },
+  // GENOMEBOOK/README.md is the fuller overview.
+  'docs/genomebook.md': { route: 'guide/genomebook/readme' },
+  'CONTRIBUTING.md': { route: 'contributing/', fragment: 'contributing' },
+  'SECURITY.md': { route: 'reference/security', fragment: 'security', demote: true },
+  'docs/tutorial-roboterri-install.md': { route: 'tutorials/telegram-bot', fragment: 'telegram-adapter', demote: true },
+}
+
+/**
+ * The repository's slides/ folder holds copies of decks the docs serve from public/presentations/:
+ * its old URLs (clawbio.ai/slides/..., clawbio.github.io/ClawBio/slides/...) link there instead.
+ */
+export const SLIDES: [string, string][] = [
+  ['slides/pitch/', 'presentations/vc-pitch-2026/'],
+  ['slides/genomebook/', 'presentations/genomebook/'],
+  ['slides/', 'presentations/top-1-percent-ai-user/'],
+]
 
 /** Folder -> section prefix, and the sidebar group each lands in. First match wins. */
 const SECTIONS = [
@@ -130,6 +151,10 @@ const sectionOf = (path: string): (typeof SECTIONS)[number] =>
 
 /** repo path -> site route (no extension, no leading slash), or null for merged files */
 function routeFor(path: string): string {
+  const merged = MERGED[path]
+  if (merged) {
+    return merged.route
+  }
   if (SYNCED[path]) {
     return SYNCED[path]
   }
@@ -198,7 +223,35 @@ function mapLink(repoPath: string, hash: string): string {
 const LINK_RE = /(!?\[[^\]]*\]\()([^)\s]+)((?:\s+"[^"]*")?\))/gu
 const ATTR_RE = /\b(href|src)="([^"]+)"/gu
 
+/** A link to a deck under slides/ on clawbio.ai or GitHub Pages -> the docs' copy, else null. */
+function slidesLink(url: string): string | null {
+  const m = /^https:\/\/(?:clawbio\.ai|clawbio\.github\.io\/ClawBio)\/(slides\/[^#?]*)(#.*)?$/u.exec(url)
+  const [, path, hash = ''] = m ?? []
+  if (path === undefined) {
+    return null
+  }
+  const [from, to] = SLIDES.find(([f]) => `${path}/`.startsWith(f)) ?? []
+  if (from === undefined || to === undefined) {
+    return null
+  }
+  const rest = `${path}/`.slice(from.length).replace(/\/$/u, '')
+  return `/${to}${rest === '' || rest.endsWith('/') ? `${rest}index.html` : rest}${hash}`
+}
+
+/** A GitHub link to a repository file the site renders -> its page; anything else stays as is. */
+function githubLink(url: string): string {
+  const m = /^https:\/\/github\.com\/ClawBio\/ClawBio\/(?:blob|tree)\/main\/([^#?]+)(#.*)?$/u.exec(url)
+  if (!m?.[1] || /^#L\d/u.test(m[2] ?? '')) {
+    return url
+  }
+  const target = mapLink(decodeURI(m[1]), m[2] ?? '')
+  return target.startsWith('/') ? target : url
+}
+
 function rewriteUrl(url: string, srcFile: string, isImage: boolean): string {
+  if (!isImage && url.startsWith('https:')) {
+    return slidesLink(url) ?? githubLink(url)
+  }
   if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/iu.test(url)) {
     return url
   }
@@ -326,9 +379,37 @@ function genericPage(src: string, route: string): string {
   out(
     route,
     `---\ntitle: ${yamlStr(title)}\nsource: ${yamlStr(src)}\neditLink: ${yamlStr(editLink(src))}\n${NOT_SEARCHED.test(src) ? 'search: false\n' : ''}---\n\n# ${title}\n\n` +
-      `<p class="source-note">Source: <a href="${GH_BLOB}${src}"><code>${src}</code></a></p>\n\n${body.trim() || '_This file is empty._'}\n`,
+      `${body.trim() || '_This file is empty._'}\n`,
   )
   return title
+}
+
+/** Shift every heading outside code fences one level down (`#` -> `##`). */
+function demoteHeadings(md: string): string {
+  let fence: string | null = null
+  return md
+    .split('\n')
+    .map((line) => {
+      const f = /^\s*(`{3,}|~{3,})/u.exec(line)
+      if (f) {
+        if (fence === null) {
+          fence = f[1] ?? null
+        } else if (line.trim().startsWith(fence)) {
+          fence = null
+        }
+        return line
+      }
+      return fence === null && /^#{1,5} /u.test(line) ? `#${line}` : line
+    })
+    .join('\n')
+}
+
+/** A MERGED file's text for the hand-written page that includes it. */
+function fragment(src: string, name: string, demote: boolean): void {
+  const { content } = parse(src)
+  const body = demote ? demoteHeadings(content.trim()) : stripFirstH1(content)
+  mkdirSync(join(GEN, 'fragments'), { recursive: true })
+  writeFileSync(join(GEN, 'fragments', `${name}.md`), `${sanitize(body, src).trim()}\n`)
 }
 
 // ---------- skills ----------
@@ -376,7 +457,6 @@ function skillPage(s: SkillRecord, extras: [string, string, string][]): string {
     ['Tags', s.tags.map((t) => `\`${t}\``).join(' ')],
     ['Has tests / demo', s.inCatalog ? `${yesNo(s.evidence.has_tests)} / ${yesNo(s.evidence.has_demo)}` : ''],
     ['Chains with', s.chaining.map((n) => (skillNames.includes(n) ? `[${n}](/skills/${n})` : n)).join(', ')],
-    ['Source', `[${s.src}](${GH_BLOB}${s.src})`],
   ].filter(([, v]) => v)
   const table = [
     '| Field | Value |',
@@ -387,11 +467,7 @@ function skillPage(s: SkillRecord, extras: [string, string, string][]): string {
   // Prose ported from docs.clawbio.ai lives next to the skill as docs.md; its links are site routes already.
   const docsSrc = `skills/${s.name}/docs.md`
   const guide = existsSync(join(REPO, docsSrc))
-    ? `## Guide\n\n<p class="source-note">Source: <a href="${GH_BLOB}${docsSrc}"><code>${docsSrc}</code></a></p>\n\n${sanitize(
-        stripFirstH1(matter(readFileSync(join(REPO, docsSrc), 'utf8')).content),
-        docsSrc,
-        false,
-      )
+    ? `## Guide\n\n${sanitize(stripFirstH1(matter(readFileSync(join(REPO, docsSrc), 'utf8')).content), docsSrc, false)
         .replaceAll(/^(#{1,5}) /gmu, '#$1 ')
         .trim()}\n\n`
     : ''
@@ -577,6 +653,14 @@ function main(): void {
     if (src.startsWith('skills/')) {
       continue
     }
+    const merged = MERGED[src]
+    if (merged) {
+      if (merged.fragment !== undefined) {
+        fragment(src, merged.fragment, merged.demote === true)
+      }
+      rendered.add(src)
+      continue
+    }
     const title = genericPage(src, route)
     addSidebar(src, route, title)
     rendered.add(src)
@@ -613,6 +697,9 @@ function main(): void {
   writeFileSync(join(GEN, 'sidebar.json'), JSON.stringify(sidebar, null, 2))
   writeFileSync(join(GEN, 'leaderboard.json'), JSON.stringify(leaderboard(catalog.skills.length), null, 2))
   writeFileSync(manifestFile, JSON.stringify(written.toSorted(), null, 1))
+  // Repository files the deploy must not copy to the site root (scripts/build.mts, stage): each
+  // Markdown file with a page (or merged into one), and the slides/ decks the docs serve.
+  writeFileSync(join(GEN, 'unstaged.json'), JSON.stringify([...[...rendered].toSorted(), 'slides/'], null, 1))
 
   checkCatalog()
   const cov = checkCoverage(rendered)
@@ -632,6 +719,7 @@ function main(): void {
 }
 
 export {
+  ROUTES,
   checkCoverage,
   checkLegacyUrls,
   checkRootUrls,

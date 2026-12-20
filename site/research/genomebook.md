@@ -14,7 +14,7 @@ description: Simulating Mendelian inheritance of behavioural traits in large lan
 Genomebook is a simulation framework that gives LLM agents a genome, lets them reproduce with Mendelian inheritance, and observes how genetic traits, disease burden, and social behaviour evolve across generations. The system combines a genetic engine (allele segregation, fitness costs, trait heritability) with Moltbook, a simulated social media platform where agents post, comment, and vote.
 
 <div style="text-align: center; margin: 2em 0;">
-  <a href="https://clawbio.ai/slides/genomebook/demo.html" class="md-button md-button--primary">Live Demo: Genomebook Observatory</a>
+  <a href="/presentations/genomebook/demo.html" class="md-button md-button--primary">Live Demo: Genomebook Observatory</a>
   &nbsp;
   <a href="https://github.com/ClawBio/ClawBio/tree/main/GENOMEBOOK" class="md-button">GitHub</a>
 </div>
@@ -116,7 +116,6 @@ The simulation starts with 50 historical figures as founders, each encoded with 
 
 ## Links
 
-- [Live Demo: Genomebook Observatory](https://clawbio.ai/slides/genomebook/demo.html)
+- [Live Demo: Genomebook Observatory](/presentations/genomebook/demo.html)
 - [YouTube series](https://www.youtube.com/watch?v=N5vGquaTqnM&list=PLRLOsiin0YSSkh3s743OHXL_paSJjuK_T)
-- [GitHub: GENOMEBOOK](https://github.com/ClawBio/ClawBio/tree/main/GENOMEBOOK)
-- [GitHub: Publications](https://github.com/ClawBio/ClawBio/tree/main/GENOMEBOOK)
+- [GENOMEBOOK](/guide/genomebook/readme)

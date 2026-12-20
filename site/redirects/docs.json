@@ -1,0 +1,20 @@
+{
+  "/docs/guide/readme": "/docs/guide/",
+  "/docs/guide/concepts/genomebook": "/docs/guide/genomebook/readme",
+  "/docs/community/contributing": "/docs/contributing/",
+  "/docs/community/security": "/docs/reference/security",
+  "/docs/guide/tutorials/": "/docs/tutorials/",
+  "/docs/guide/tutorials/telegram-adapter": "/docs/tutorials/telegram-bot",
+  "/docs/hackathon/presentation/": "/docs/presentations/hackathon-mar-2026/",
+  "/docs/hackathon/presentation/index.html": "/docs/presentations/hackathon-mar-2026/index.html",
+  "/slides/": "/docs/presentations/top-1-percent-ai-user/",
+  "/slides/index.html": "/docs/presentations/top-1-percent-ai-user/index.html",
+  "/slides/pitch/": "/docs/presentations/vc-pitch-2026/",
+  "/slides/pitch/index.html": "/docs/presentations/vc-pitch-2026/index.html",
+  "/slides/genomebook/": "/docs/presentations/genomebook/",
+  "/slides/genomebook/index.html": "/docs/presentations/genomebook/index.html",
+  "/slides/genomebook/demo.html": "/docs/presentations/genomebook/demo.html",
+  "/slides/genomebook/observatory.html": "/docs/presentations/genomebook/observatory.html",
+  "/slides/genomebook/pca.html": "/docs/presentations/genomebook/pca.html",
+  "/slides/genomebook/phylogeny.html": "/docs/presentations/genomebook/phylogeny.html"
+}

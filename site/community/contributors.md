@@ -20,7 +20,7 @@ contributor's GitHub profile; the count is commits on the default branch, as Git
 
 <p class="source-note">List from the GitHub REST API (<code>/repos/ClawBio/ClawBio/contributors</code>),
 read when the site is built ({{ data.source }}). Bots are left out. Want to join them? Start with
-<a href="/community/contributing">Contributing</a>.</p>
+<a href="/contributing/">Contributing</a>.</p>
 
 ## About a contributor map
 

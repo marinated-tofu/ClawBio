@@ -17,14 +17,12 @@ community/*
 !community/index.md
 !community/contributors.md
 guide/usage.md
-guide/readme.md
 guide/demo-genome.md
 guide/concepts/
 guide/how-to/
 guide/genomebook/
 guide/examples/
 guide/notes/
-guide/tutorials/telegram-adapter.md
 benchmarks/atlas-preflight.md
 presentations/london-bioinformatics-meetup-2026.md
 reference/commands/

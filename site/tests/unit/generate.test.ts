@@ -50,7 +50,8 @@ describe('slug and routes', () => {
 
   it('routes hand-picked docs, skill pages and other folders', () => {
     expect(routeFor('docs/usage.md')).toBe('guide/usage')
-    expect(routeFor('README.md')).toBe('guide/readme')
+    expect(routeFor('README.md')).toBe('guide/')
+    expect(routeFor('SECURITY.md')).toBe('reference/security')
     expect(routeFor('skills/pharmgx-reporter/SKILL.md')).toBe('skills/pharmgx-reporter')
     expect(routeFor('skills/pharmgx-reporter/docs.md')).toBe('skills/pharmgx-reporter')
     expect(routeFor('skills/pharmgx-reporter/Notes On Use.md')).toBe('skills/pharmgx-reporter/notes-on-use')
@@ -84,7 +85,19 @@ describe('link rewriting', () => {
 
     expect(out[0]).toBe('[usage](/guide/usage#run) [site](https://example.org) [top](#top)')
     expect(out[1]).toBe(`![logo](${RAW}docs/img/logo.png)`)
-    expect(out[2]).toBe('<a href="/guide/readme">readme</a>')
+    expect(out[2]).toBe('<a href="/guide/">readme</a>')
+  })
+
+  it('sends GitHub links to rendered files and old slides/ URLs to their site page', () => {
+    expect(sanitize(`[a](${GH}/blob/main/AGENTS.md#tests)`, 'x.md')).toBe('[a](/community/agents#tests)')
+    expect(sanitize(`[a](${GH}/blob/main/AGENTS.md#L10)`, 'x.md')).toBe(`[a](${GH}/blob/main/AGENTS.md#L10)`)
+    expect(sanitize(`[a](${GH}/blob/main/pyproject.toml)`, 'x.md')).toBe(`[a](${GH}/blob/main/pyproject.toml)`)
+    expect(sanitize('[a](https://clawbio.github.io/ClawBio/slides/)', 'x.md')).toBe(
+      '[a](/presentations/top-1-percent-ai-user/index.html)',
+    )
+    expect(sanitize('[a](https://clawbio.ai/slides/genomebook/demo.html)', 'x.md')).toBe(
+      '[a](/presentations/genomebook/demo.html)',
+    )
   })
 
   it('leaves links as written when rewrite is off', () => {
