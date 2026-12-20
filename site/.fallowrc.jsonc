@@ -2,14 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/v3.59.1/schema.json",
   // Not part of the site's code: build output, generated pages and data, and decks and
   // assets copied as published.
-  "ignorePatterns": [
-    ".output/**",
-    "redirects-dist/**",
-    ".vitepress/dist/**",
-    ".vitepress/cache/**",
-    ".vitepress/generated/**",
-    "public/**",
-  ],
+  "ignorePatterns": [".output/**", ".vitepress/dist/**", ".vitepress/cache/**", ".vitepress/generated/**", "public/**"],
   // Run by path rather than imported: VitePress' config, node scripts and checks, the
   // tests, and the linters', formatter's and test runner's config files.
   "entry": [
@@ -43,6 +36,8 @@
     "@cspell/dict-medicalterms",
     // A stylelint plugin, named by string in stylelint.config.mts.
     "@double-great/stylelint-a11y",
+    // ESLint and Stylelint load eslint.config.ts and stylelint.config.mts through jiti.
+    "jiti",
   ],
   "rules": {
     // Exception: this is a static site. `vitepress build` bundles every package into

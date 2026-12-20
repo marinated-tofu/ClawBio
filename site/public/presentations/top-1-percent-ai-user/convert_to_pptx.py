@@ -25,7 +25,8 @@ SLIDE_W = Inches(13.333)
 SLIDE_H = Inches(7.5)
 
 OUT_DIR = Path(__file__).resolve().parent
-IMG_DIR = OUT_DIR / "img"
+# The figures are the demo report's (examples/demo_report/figures), not copies beside the deck.
+IMG_DIR = OUT_DIR.parents[3] / "examples" / "demo_report" / "figures"
 
 prs = Presentation()
 prs.slide_width = SLIDE_W

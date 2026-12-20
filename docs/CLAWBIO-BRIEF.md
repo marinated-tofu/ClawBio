@@ -182,7 +182,7 @@ The original February 2026 meetup context that launched this brief has been arch
 - **Main README**: [README.md](../README.md)
 - **Changelog**: [CHANGELOG.md](../CHANGELOG.md)
 - **Remediation Plan**: [REMEDIATION-PLAN.md](../REMEDIATION-PLAN.md)
-- **Slides**: [clawbio.github.io/ClawBio/slides/](https://clawbio.github.io/ClawBio/slides/)
+- **Slides**: [clawbio.github.io/ClawBio/slides/](https://clawbio.ai/docs/presentations/top-1-percent-ai-user/)
 - **Reference Genome**: [docs/reference-genome.md](reference-genome.md)
 - **OpenClaw**: [github.com/openclaw/openclaw](https://github.com/openclaw/openclaw)
 - **ClawHub**: [clawhub.ai](https://clawhub.ai)

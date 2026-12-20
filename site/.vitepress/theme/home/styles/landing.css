@@ -1,14 +1,6 @@
 @layer cb-page {
   /* from index.html */
 
-  .cb-landing *,
-  .cb-landing *::before,
-  .cb-landing *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
   :root:has(.cb-landing) {
     scroll-behavior: smooth;
   }
@@ -45,6 +37,7 @@
     line-height: var(--cb-leading-tight);
     margin-bottom: var(--cb-space-19-2);
     letter-spacing: var(--cb-tracking-heading);
+
     /* "bioinformatics-native" is wider than a 320px screen: it may break there, and only there. */
     overflow-wrap: anywhere;
   }

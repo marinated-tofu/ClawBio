@@ -1,14 +1,6 @@
 @layer cb-page {
   /* from definitions/index.html */
 
-  .cb-definitions *,
-  .cb-definitions *::before,
-  .cb-definitions *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
   :root:has(.cb-definitions) {
     scroll-behavior: smooth;
   }

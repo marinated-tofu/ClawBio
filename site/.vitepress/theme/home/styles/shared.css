@@ -1,6 +1,14 @@
 /* Rules the hand-written root pages repeated word for word (nav, buttons, hero accents):
    one copy here, scoped to the pages that had it. The theme loads it before the page stylesheets. */
 @layer cb-page {
+  :is(.cb-bench, .cb-deck, .cb-definitions, .cb-landing, .cb-release) *,
+  :is(.cb-bench, .cb-deck, .cb-definitions, .cb-landing, .cb-release) *::before,
+  :is(.cb-bench, .cb-deck, .cb-definitions, .cb-landing, .cb-release) *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
   :is(.cb-bench, .cb-definitions, .cb-guide, .cb-landing, .cb-release) nav {
     position: sticky;
     top: 0;

@@ -14,8 +14,8 @@ import type { Facts } from './types.ts'
 // Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
 const read = (p: string): unknown => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 export const facts = read('./generated/facts.json') as Facts
-export const skills = read('./generated/skills.json') as { name: string; title: string; status: string }[]
-export const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
+const skills = read('./generated/skills.json') as { name: string; title: string; status: string }[]
+const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
 
 /** The one navigation (nav.ts): the top bar, the phone menu and the sidebar. */
 const tree = navTree({ skills, skillCount: facts.skillCount, folders, site: join(import.meta.dirname, '..') })
@@ -57,7 +57,7 @@ export const intoDocs = (url: string): string =>
 const leaderboard = new URL('../../bench_runs/leaderboard.json', import.meta.url)
 
 /** The benchmarks page's schema.org Dataset, dated by the run it shows. */
-export function benchmarksJsonLd(bench: Pick<BenchData, 'date'>): HeadConfig {
+function benchmarksJsonLd(bench: Pick<BenchData, 'date'>): HeadConfig {
   const dataset = {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
@@ -149,7 +149,7 @@ const RELEASE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/releases\/tag\/(v0\.7
  * The in-site URL (base-less, under /docs/ or at the root) for a link to the repository's
  * content, null for repository content with no page here, or the URL unchanged for anything else.
  */
-export function repoLink(url: string): string | null {
+function repoLink(url: string): string | null {
   const release = RELEASE.exec(url)
   if (release?.[1] !== undefined) {
     return `/releases/${release[1]}/`

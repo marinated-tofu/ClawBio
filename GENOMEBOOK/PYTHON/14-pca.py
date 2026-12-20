@@ -18,7 +18,7 @@ from collections import defaultdict
 BASE = Path(__file__).resolve().parent.parent
 DATA = BASE / "DATA"
 GENOMES_DIR = DATA / "GENOMES"
-DEFAULT_OUTPUT = BASE.parent / "slides" / "genomebook" / "pca.html"
+DEFAULT_OUTPUT = BASE.parent / "site" / "public" / "presentations" / "genomebook" / "pca.html"
 
 
 def load_genomes(max_gen=None):
@@ -270,7 +270,7 @@ canvas {{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; }}
     &nbsp;&middot;&nbsp;
     <a href="phylogeny.html">Phylogeny</a> &middot;
     <a href="demo.html">Observatory</a> &middot;
-    <a href="https://clawbio.github.io/ClawBio/slides/genomebook/">Slides</a>
+    <a href="https://clawbio.ai/docs/presentations/genomebook/">Slides</a>
   </div>
 </div>
 

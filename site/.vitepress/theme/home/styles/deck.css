@@ -1,14 +1,6 @@
 @layer cb-page {
   /* from workshop-slides.html */
 
-  .cb-deck *,
-  .cb-deck *::before,
-  .cb-deck *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
   /* The deck fills the window, as its <html> and <body> did; the app's wrappers (and those of the
      page's Markdown, which holds the deck) pass the height on. */
   :root:has(.cb-deck),

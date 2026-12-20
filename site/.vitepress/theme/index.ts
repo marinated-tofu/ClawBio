@@ -20,10 +20,6 @@ export default {
     // Loaded only on the pages that use them: SkillCatalog carries skills.json (88 KB), which every
     // other page would otherwise download and parse inside the theme chunk (Lighthouse TBT).
     app.component(
-      'BenchmarkBoard',
-      defineAsyncComponent(() => import('./components/BenchmarkBoard.vue')),
-    )
-    app.component(
       'SkillCatalog',
       defineAsyncComponent(() => import('./components/SkillCatalog.vue')),
     )

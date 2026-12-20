@@ -57,7 +57,7 @@ PRIMACY = re.compile(
     re.IGNORECASE,
 )
 PRIMACY_ALLOWLIST_PREFIXES = (
-    "slides/",  # London Bioinformatics Meetup deck, February 2026, as delivered
+    "site/public/presentations/top-1-percent-ai-user/",  # London Bioinformatics Meetup deck, February 2026, as delivered
     "docs/dorahacks-buidl-submission.md",  # submission text as filed, 5 March 2026
     "tests/test_public_claims.py",
 )
