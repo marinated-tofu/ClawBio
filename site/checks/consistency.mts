@@ -586,6 +586,8 @@ const report = writeReport('consistency.json', {
   pages: pages.length,
   rules: Object.fromEntries(byRule),
   open,
+  // Every finding, waived or not, so each owner has the full list of theirs.
+  findings,
   waived: waivers.map(({ rule, page, detail, owner, reason, used }) => ({ rule, page, detail, owner, reason, used })),
 })
 console.log(`consistency: ${String(pages.length)} pages`)

@@ -65,12 +65,6 @@
       "reason": "Content: the workshop slide decks give every slide an <h1>, as the original decks did. Open finding for the root pages' owner."
     },
     {
-      "rule": "heading-level",
-      "message": "Heading level can only increase by one",
-      "file": "(deployment/index|guide/readme)\\.html$",
-      "reason": "Content: a heading level is skipped (h1 to h3 cards on deployment/, README.md's centred h3, two workshop pages). Open finding for the content owner; axe's heading-order is a best-practice rule."
-    },
-    {
       "rule": "unique-landmark",
       "element": "<footer class=\"(VPDocFooter|VPFooter)",
       "reason": "Framework: VitePress' doc footer (prev/next) and site footer are unnamed <footer>s. axe passes landmark-no-duplicate-contentinfo, but IBM Equal Access reports both as contentinfo landmarks without unique names (waived in a11y-visual-waivers.json too). Naming them needs a VitePress theme override; tracked in a11y-e2e.md."
