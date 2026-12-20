@@ -5,10 +5,7 @@ description: Put a Nebius Token Factory model in charge of ClawBio skills in abo
 
 # Nebius quickstart
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
-  <span class="time-estimate">~15 min</span>
-</div>
+<Badge type="tip" text="Beginner" /> <Badge type="info" text="~15 min" />
 
 ::: warning You probably do not need this page today
 

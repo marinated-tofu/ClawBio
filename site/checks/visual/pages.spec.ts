@@ -7,16 +7,19 @@ const pages = {
   catalog: `${base}skills/`,
   skill: `${base}skills/pharmgx-reporter`,
   guide: `${base}guide/`,
+  'related-projects': `${base}community/related-projects`,
 }
-/** The root pages of clawbio.ai: dark only (they have no light scheme), so the dark projects only. */
+/** The root pages of clawbio.ai, in both schemes like every other page. */
 const rootPages = {
   'root-landing': rootBase,
   'root-benchmarks': `${rootBase}benchmarks/`,
-  'root-marketplace': `${rootBase}marketplace/`,
-  'root-workshop-slides': `${rootBase}workshop-slides/`,
-  'root-workshop-gwas-slides': `${rootBase}workshop-gwas-slides/`,
   'root-definitions': `${rootBase}definitions/`,
   'root-release-v0.7.0': `${rootBase}releases/v0.7.0/`,
+}
+/** The two workshop slide decks, kept as the owner left them: dark only, so the dark projects only. */
+const decks = {
+  'root-workshop-slides': `${rootBase}workshop-slides/`,
+  'root-workshop-gwas-slides': `${rootBase}workshop-gwas-slides/`,
 }
 
 test.beforeEach(async ({ context, baseURL }, testInfo) => {
@@ -36,11 +39,12 @@ test.beforeEach(async ({ context, baseURL }, testInfo) => {
 
 const all = [
   ...Object.entries(pages).map(([name, path]) => [name, path, false] as const),
-  ...Object.entries(rootPages).map(([name, path]) => [name, path, true] as const),
+  ...Object.entries(rootPages).map(([name, path]) => [name, path, false] as const),
+  ...Object.entries(decks).map(([name, path]) => [name, path, true] as const),
 ]
 for (const [name, path, darkOnly] of all) {
   test(name, async ({ page }, testInfo) => {
-    test.skip(darkOnly && testInfo.project.use.colorScheme !== 'dark', 'the root pages are dark only')
+    test.skip(darkOnly && testInfo.project.use.colorScheme !== 'dark', 'the slide decks are dark only')
 
     await page.goto(path, { waitUntil: 'load' })
     // The site uses the system font stack, which differs between machines; pin the fonts that

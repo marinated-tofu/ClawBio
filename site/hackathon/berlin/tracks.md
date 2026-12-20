@@ -5,10 +5,7 @@ description: Three genomics challenges for the ClawBio + Nebius hackathon in Ber
 
 # Berlin challenges
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--event">Event</span>
-  <span class="time-estimate">2 h 50 min build time</span>
-</div>
+<Badge type="tip" text="Event" /> <Badge type="info" text="2 h 50 min build time" />
 
 Three challenges, each a real problem in genomics that is still open. Pick one. The same
 prize pool applies across all three and the judging criteria are identical.
@@ -100,7 +97,7 @@ turn segregation evidence into a diagnosis.
 That last part is the point. Any tool can output a ranking. Very few say which variants
 they were not entitled to have an opinion about.
 
-**Your data is [here](/hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey).** 15 KB,
+**Your data is on the [Challenge 1 data page](/hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey).** 15 KB,
 downloads instantly, and your agent can fetch it itself.
 
 ### Paste this into the BioNeMo Research Agent
@@ -395,8 +392,6 @@ matters, because that is what the judging rewards.
 The challenge is the science. This is the engineering, and it is your choice inside
 whichever challenge you picked.
 
-<div class="grid cards">
-
 - **Route A: write a new skill**
 
   One skill, one job, a test, a pull request against ClawBio. The best artefact to take
@@ -415,8 +410,6 @@ whichever challenge you picked.
   If participant Serverless access is confirmed, put an open biology model behind a
   Nebius endpoint and have a ClawBio skill call it as a tool. Deepest route, most
   plumbing risk.
-
-</div>
 
 ::: tip Serverless bonus, on any challenge
 

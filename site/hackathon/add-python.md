@@ -5,10 +5,7 @@ description: Write the Python script that executes your SKILL.md contract.
 
 # Add Python implementation
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-  <span class="time-estimate">~20 min</span>
-</div>
+<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~20 min" />
 
 Your SKILL.md defines _what_ the skill does. Now write the Python that _executes_ it.
 

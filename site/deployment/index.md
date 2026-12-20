@@ -1,37 +1,34 @@
 ---
 title: Deployment
 description: Deploy ClawBio to Docker, Railway, or your own private cloud.
+options:
+  - icon: 🐳
+    title: Docker
+    details: Containerise ClawBio with Docker and docker-compose. Volume mounts for genomic data, GPU passthrough for ML skills.
+    link: /docs/deployment/docker
+  - icon: 🚂
+    title: Railway
+    details: One-click cloud deployment with persistent storage, environment variables, and custom domains.
+    link: /docs/deployment/railway
+  - icon: 🔒
+    title: Private cloud
+    details: Self-hosted on AWS, GCP, or Azure. Kubernetes, VPN, and air-gapped options for sensitive genomic data.
+    link: /docs/deployment/private-cloud
 ---
+
+<script setup lang="ts">
+import { VPFeatures } from 'vitepress/theme'
+</script>
 
 # Deployment
 
 Run ClawBio beyond your laptop. Choose the deployment option that fits your needs.
 
-<div class="section-cards">
-
-<a class="section-card" href="/deployment/docker">
-  <div class="section-card__icon">🐳</div>
-  <h2 class="section-card__title">Docker</h2>
-  <p class="section-card__desc">Containerise ClawBio with Docker and docker-compose. Volume mounts for genomic data, GPU passthrough for ML skills.</p>
-</a>
-
-<a class="section-card" href="/deployment/railway">
-  <div class="section-card__icon">🚂</div>
-  <h2 class="section-card__title">Railway</h2>
-  <p class="section-card__desc">One-click cloud deployment with persistent storage, environment variables, and custom domains.</p>
-</a>
-
-<a class="section-card" href="/deployment/private-cloud">
-  <div class="section-card__icon">🔒</div>
-  <h2 class="section-card__title">Private cloud</h2>
-  <p class="section-card__desc">Self-hosted on AWS, GCP, or Azure. Kubernetes, VPN, and air-gapped options for sensitive genomic data.</p>
-</a>
-
-</div>
+<VPFeatures :features="$frontmatter.options" />
 
 ## Which option?
 
-| Requirement               | Docker | Railway | Private Cloud |
+| Requirement               | Docker | Railway | Private cloud |
 | ------------------------- | ------ | ------- | ------------- |
 | Local development         | ✅     | —       | —             |
 | Quick cloud deploy        | —      | ✅      | —             |

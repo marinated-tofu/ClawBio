@@ -69,6 +69,23 @@ export interface Facts {
   repo: string
 }
 
+interface LeaderboardRow {
+  skill: string
+  page: string
+  pass: string
+  rate: string
+  findings: string[]
+  status: string
+  tone: string
+}
+
+export interface Leaderboard {
+  meta: { label: string; value: string; href: string }[]
+  headline: string
+  summary: string
+  rows: LeaderboardRow[]
+}
+
 export interface SidebarLink {
   text: string
   link: string

@@ -5,12 +5,9 @@ description: Create specialised AI agents with custom instructions, temperature,
 
 # Building custom agents
 
-**Building Specialised AI Agents for Your Workflow**
+Building Specialised AI Agents for Your Workflow
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-  <span class="time-estimate">~20 min</span>
-</div>
+<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~20 min" />
 
 AI coding tools allow you to create custom agents (called "skills") that specialise in specific tasks. This tutorial shows you how to build your own.
 

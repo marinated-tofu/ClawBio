@@ -1,14 +1,11 @@
 ---
-title: 'ClawBio + Nebius Hackathon Berlin'
+title: ClawBio + Nebius Hackathon Berlin
 description: One day building AI agents that do real genomics work. Tuesday 18 Aug 2026, Impact Hub Berlin, hosted with Nebius.
 ---
 
 # ClawBio + Nebius Hackathon Berlin
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--event">Event</span>
-  <span class="time-estimate">Tuesday 18 Aug 2026</span>
-</div>
+<Badge type="info" text="Event" /> <Badge type="info" text="Tuesday 18 Aug 2026" />
 
 ![ClawBio Berlin](/hackathon/berlin/img/berlin-cover.webp){ width="420" height="420" fetchpriority="high" style="border-radius: 12px; margin: 1.5rem 0;" }
 
@@ -76,8 +73,6 @@ idea.
 
 Three real problems in genomics. Pick one. The same prize pool applies across all three.
 
-<div class="grid cards">
-
 - **1. End the diagnostic odyssey**
 
   A public four-person exome pedigree and hundreds of candidate variants. Show the
@@ -93,8 +88,6 @@ Three real problems in genomics. Pick one. The same prize pool applies across al
 
   Take a published polygenic score, apply it across ancestries, and find where it stops
   meaning anything. Then build the agent that declines to report it.
-
-</div>
 
 Not your field? There is an **open challenge** too: bring your own question and we will
 scope it with you at 13:05.

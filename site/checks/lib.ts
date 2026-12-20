@@ -14,7 +14,7 @@ const SITE = resolve(import.meta.dirname, '..')
 export const DIST = join(SITE, '.vitepress/dist/docs')
 const RESULTS = join(SITE, '.cache/test-results')
 export const BASE = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
-/** The root pages: landing, skills, benchmarks, marketplace, workshops, definitions, release notes. */
+/** The root pages: landing, benchmarks, slide decks, definitions, release notes. */
 export const HOME_DIST = join(SITE, '.vitepress/dist')
 export const HOME_BASE = BASE.replace(/docs\/$/u, '')
 const REPO = join(SITE, '..')

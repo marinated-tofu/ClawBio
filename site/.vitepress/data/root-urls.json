@@ -4,8 +4,8 @@
   ["/skills.html", "/docs/skills/", "redirects/content.json"],
   ["/benchmarks.html", "/benchmarks/", "redirects/content.json"],
   ["/benchmarks/", "/benchmarks/", "home/benchmarks/index.md"],
-  ["/marketplace.html", "/marketplace/", "redirects/content.json"],
-  ["/marketplace/", "/marketplace/", "home/marketplace/index.md"],
+  ["/marketplace.html", "/docs/community/related-projects", "redirects/content.json"],
+  ["/marketplace/", "/docs/community/related-projects", "redirects/content.json"],
   ["/workshop-30x-wgs.html", "/docs/tutorials/30x-wgs-workshop", "redirects/content.json"],
   [
     "/workshop-variant-interpretation.html",

@@ -1,7 +1,31 @@
 ---
 title: 'ClawBio hackathons: Agentic Genomics'
 description: Build bioinformatics AI agent skills with ClawBio. Recap from our first hackathon at Imperial College London and guide for future events.
+cards1:
+  - title: Setup
+    details: Clone repo, install dependencies, run a demo. (01 · Beginner · 10 min)
+    link: /docs/hackathon/setup
+  - title: Your first skill
+    details: Scaffold a skill, write SKILL.md, add demo data. (02 · Beginner · 20 min)
+    link: /docs/tutorials/build-a-skill
+  - title: Add Python
+    details: Implement the skill logic with a CLI endpoint. (03 · Intermediate · 20 min)
+    link: /docs/hackathon/add-python
+  - title: Test and submit
+    details: Validate, test, open a PR. (04 · Beginner · 10 min)
+    link: /docs/hackathon/submit
+cards2:
+  - title: Agentic tools tutorial
+    details: How AI coding agents work, setup options (GitHub Copilot, Claude Code, OpenCode), your first AI-assisted analysis, and context management tips. (Intermediate · 15 min)
+    link: /docs/hackathon/agentic-tools
+  - title: ClawBio setup
+    details: Clone ClawBio, run a demo skill, then build your own following the step-by-step guide. (Beginner · 10 min)
+    link: /docs/hackathon/setup
 ---
+
+<script setup lang="ts">
+import { VPFeatures } from 'vitepress/theme'
+</script>
 
 # ClawBio hackathons: Agentic Genomics
 
@@ -32,8 +56,6 @@ below.
 
 Our first hackathon brought together 70+ participants from across genomics, AI engineering, proteomics, clinical diagnostics, and epidemiology. In a single afternoon, attendees built and submitted 8 new bioinformatics skills as pull requests to ClawBio.
 
-<div class="grid cards">
-
 - ![Presentation](/hackathon/img/img1.jpg)
 
   **Opening session.** Full room for the welcome talks at the Sir Michael Uren Hub.
@@ -57,8 +79,6 @@ Our first hackathon brought together 70+ participants from across genomics, AI e
 - ![Jay Moore](/hackathon/img/img6.jpg)
 
   **Jay Moore** (Imperial) between mentoring rounds.
-
-</div>
 
 ![Group photo](/hackathon/img/img3.jpg){ width="1200" height="900" style="border-radius: 12px; margin: 1rem 0;" }
 
@@ -96,9 +116,7 @@ Imperial College London, King's College London, The Crick Institute, UCL, QMUL, 
 
 ### Watch the recording
 
-<div style="text-align: center; margin: 1.5rem 0;">
 <iframe width="100%" height="450" src="https://www.youtube.com/embed/HofzUH7pmQM" title="ClawBio Hackathon #1: Agentic Genomics | Imperial College London" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius: 12px; max-width: 800px;"></iframe>
-</div>
 
 Organised by **Jay Moore** (Imperial), **Manuel Corpas** (Westminster), **Nathan Skene** (Imperial), and **Josh Beale**.
 
@@ -155,53 +173,11 @@ SKILL.md is not just documentation. It is the contract that tells humans and AI 
 
 ### Quick path
 
-<div class="tutorial-cards">
-
-<a class="tutorial-card" href="/hackathon/setup">
-  <div class="tutorial-card__header">
-    <span class="tutorial-card__number">01</span>
-    <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
-    <span class="time-estimate">10 min</span>
-  </div>
-  <h3 class="tutorial-card__title">Setup</h3>
-  <p class="tutorial-card__desc">Clone repo, install dependencies, run a demo.</p>
-</a>
-
-<a class="tutorial-card" href="/tutorials/build-a-skill">
-  <div class="tutorial-card__header">
-    <span class="tutorial-card__number">02</span>
-    <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
-    <span class="time-estimate">20 min</span>
-  </div>
-  <h3 class="tutorial-card__title">Your first skill</h3>
-  <p class="tutorial-card__desc">Scaffold a skill, write SKILL.md, add demo data.</p>
-</a>
-
-<a class="tutorial-card" href="/hackathon/add-python">
-  <div class="tutorial-card__header">
-    <span class="tutorial-card__number">03</span>
-    <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-    <span class="time-estimate">20 min</span>
-  </div>
-  <h3 class="tutorial-card__title">Add Python</h3>
-  <p class="tutorial-card__desc">Implement the skill logic with a CLI endpoint.</p>
-</a>
-
-<a class="tutorial-card" href="/hackathon/submit">
-  <div class="tutorial-card__header">
-    <span class="tutorial-card__number">04</span>
-    <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
-    <span class="time-estimate">10 min</span>
-  </div>
-  <h3 class="tutorial-card__title">Test and submit</h3>
-  <p class="tutorial-card__desc">Validate, test, open a PR.</p>
-</a>
-
-</div>
+<VPFeatures :features="$frontmatter.cards1" />
 
 Most participants submit their first skill in **90 to 120 minutes**. First-time Git or GitHub users should allow extra time; helpers will be available throughout.
 
-**Starter template**: copy `templates/SKILL-TEMPLATE.md` into your skill directory to get the correct structure immediately. See [Your First Skill](/tutorials/build-a-skill) for the full walkthrough.
+**Starter template**: copy `templates/SKILL-TEMPLATE.md` into your skill directory to get the correct structure immediately. See [Your first skill](/tutorials/build-a-skill) for the full walkthrough.
 
 **Example completed skill**: see the [NutriGx Advisor PR](https://github.com/ClawBio/ClawBio/pull/1) by @drdaviddelorenzo, the first community contribution.
 
@@ -231,27 +207,7 @@ That is it. A focused, well-documented skill with clear domain decisions is bett
 
 Two guided tutorials are available to get you started. Both paths converge at the same goal: a working skill you can submit as a PR.
 
-<div class="tutorial-cards">
-
-<a class="tutorial-card" href="/hackathon/agentic-tools">
-  <div class="tutorial-card__header">
-    <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-    <span class="time-estimate">15 min</span>
-  </div>
-  <h3 class="tutorial-card__title">Agentic tools tutorial</h3>
-  <p class="tutorial-card__desc">How AI coding agents work, setup options (GitHub Copilot, Claude Code, OpenCode), your first AI-assisted analysis, and context management tips.</p>
-</a>
-
-<a class="tutorial-card" href="/hackathon/setup">
-  <div class="tutorial-card__header">
-    <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
-    <span class="time-estimate">10 min</span>
-  </div>
-  <h3 class="tutorial-card__title">ClawBio setup</h3>
-  <p class="tutorial-card__desc">Clone ClawBio, run a demo skill, then build your own following the step-by-step guide.</p>
-</a>
-
-</div>
+<VPFeatures :features="$frontmatter.cards2" />
 
 ---
 

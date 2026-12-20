@@ -1,5 +1,5 @@
 // axe-core (WCAG 2.0/2.1/2.2 A and AA) on every hand-written VitePress page, every root page of clawbio.ai
-// (landing, skills, benchmarks, marketplace, workshops, ...) and an even sample of the generated skill
+// (landing, benchmarks, decks, definitions, release notes) and an even sample of the generated skill
 // pages, at 390 and 1440px wide in light and dark. Fails on any violation or sideways scroll.
 //   npm run build && npm run test:a11y          (A11Y_SKILLS=n changes the sample size, default 12)
 import { AxeBuilder } from '@axe-core/playwright'

@@ -11,7 +11,7 @@ const WALK = [
   `${DOCS}benchmarks/`,
   ROOT,
   `${ROOT}benchmarks/`,
-  `${ROOT}marketplace/`,
+  `${DOCS}community/related-projects`,
   `${ROOT}definitions/`,
 ]
 /** Upper bound on tab stops per page; the walk stops when focus leaves the page. */
@@ -79,7 +79,8 @@ test.describe('skip links', () => {
     await expect(page.locator('.VPNav :focus, .VPSidebar :focus')).toHaveCount(0)
   })
 
-  // The root pages are in the site's one layout: VitePress' skip link, past the shared top bar.
+  // The root pages are in the site's one layout: VitePress' skip link, past the shared top bar and
+  // the sidebar.
   const rootPages: [string, string][] = [
     [ROOT, '#VPContent'],
     [`${ROOT}benchmarks/`, '#VPContent'],
@@ -100,7 +101,8 @@ test.describe('skip links', () => {
       await page.keyboard.press('Enter')
       await page.keyboard.press('Tab')
 
-      await expect(page.locator('nav :focus')).toHaveCount(0)
+      // Past the top bar and the sidebar; the page's own "On this page" outline may come first.
+      await expect(page.locator('.VPNav :focus, .VPSidebar :focus, .VPLocalNav :focus')).toHaveCount(0)
       await expect(page.locator(':focus')).toHaveCount(1)
     })
   }

@@ -5,9 +5,16 @@ description: Everyone who has committed to ClawBio on GitHub, with their contrib
 
 <script setup lang="ts">
 import { data } from '../.vitepress/data/contributors.data.ts'
-import ContributorGrid from '../.vitepress/theme/components/ContributorGrid.vue'
+import { VPFeatures } from 'vitepress/theme'
 
 const total = data.contributors.reduce((sum, c) => sum + c.contributions, 0)
+// Each contributor as a VitePress feature card: avatar, login, commit count, linked to GitHub.
+const members = data.contributors.map((c) => ({
+  icon: { src: `${c.avatar_url}?s=96`, alt: '', width: 48, height: 48 },
+  title: c.login,
+  details: `${c.contributions.toLocaleString('en-GB')} ${c.contributions === 1 ? 'commit' : 'commits'}`,
+  link: c.html_url,
+}))
 </script>
 
 # Contributors
@@ -16,11 +23,11 @@ ClawBio is built by **{{ data.contributors.length }} people** with
 **{{ total.toLocaleString('en-GB') }} commits** between them. Each card links to the
 contributor's GitHub profile; the count is commits on the default branch, as GitHub counts them.
 
-<ContributorGrid :contributors="data.contributors" />
+<VPFeatures :features="members" />
 
-<p class="source-note">List from the GitHub REST API (<code>/repos/ClawBio/ClawBio/contributors</code>),
+List from the GitHub REST API (`/repos/ClawBio/ClawBio/contributors`),
 read when the site is built ({{ data.source }}). Bots are left out. Want to join them? Start with
-<a href="/contributing/">Contributing</a>.</p>
+[Contributing](/contributing/).
 
 ## About a contributor map
 

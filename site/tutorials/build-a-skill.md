@@ -5,10 +5,7 @@ description: Create a complete ClawBio skill from scratch in Google Colab — SK
 
 # Build a skill
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-  <span class="time-estimate">~30 min</span>
-</div>
+<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~30 min" />
 
 **No installation required.** This tutorial runs entirely in Google Colab. You will create a complete ClawBio skill: write the SKILL.md contract, add a Python implementation, create demo data, and validate everything works.
 
@@ -105,10 +102,10 @@ Create a small synthetic dataset so anyone can test your skill:
 %%writefile skills/my-awesome-skill/demo_input.txt
 # Synthetic demo data for my-awesome-skill
 # This is NOT real patient data
-rsid	chromosome	position	genotype
-rs1234567	1	12345678	AG
-rs2345678	2	23456789	CC
-rs3456789	3	34567890	TT
+rsid chromosome position genotype
+rs1234567 1 12345678 AG
+rs2345678 2 23456789 CC
+rs3456789 3 34567890 TT
 ```
 
 ::: warning Demo data must be synthetic

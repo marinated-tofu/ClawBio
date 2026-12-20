@@ -5,10 +5,7 @@ description: Run a complete GWAS analysis with ClawBio in Google Colab. Variant 
 
 # GWAS workshop
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-  <span class="time-estimate">~30 min</span>
-</div>
+<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~30 min" />
 
 **No installation. No terminal. No API keys. No cost.** Everything runs in your browser via Google Colab. All you need is a Google account.
 

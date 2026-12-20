@@ -5,10 +5,7 @@ description: Understand context windows, cost scaling, and how to keep ClawBio a
 
 # Context management
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--advanced">Advanced</span>
-  <span class="time-estimate">~20 min</span>
-</div>
+<Badge type="tip" text="Advanced" /> <Badge type="info" text="~20 min" />
 
 Long agent sessions fill the context window, burying your instructions under noise. The model forgets your conventions, hallucinates file contents, and every reply costs more. This tutorial explains how to manage context effectively when running ClawBio skills.
 

@@ -1,16 +1,12 @@
 {
-  // Hand-written pages are the index.md files (plus this README); every other page is
-  // generated from repo sources (skills/*/SKILL.md, docs/*.md) and linted upstream.
-  "globs": ["**/index.md", "README.md"],
+  // Every hand-written page. Generated pages (skills/*/SKILL.md, docs/*.md; see .gitignore)
+  // are left out by "gitignore" below and linted at their source.
+  "globs": ["**/*.md"],
   "ignores": [
     "node_modules",
     ".vitepress/dist",
     ".vitepress/cache",
-    // The ported root pages (home/<page>/index.md, which wrap the old pages' markup in Vue
-    // components) moved into folders to drop .html from their addresses; they were not linted as
-    // home/<page>.md before, and their rebuild with the site's components is still to come.
-    "home/benchmarks/index.md",
-    "home/marketplace/index.md",
+    // The two slide decks stay as the owner left them.
     "home/workshop-slides/index.md",
     "home/workshop-gwas-slides/index.md",
   ],
@@ -20,28 +16,23 @@
     "default": true,
     // Prettier owns line length.
     "MD013": false,
-    // Inline HTML only for the elements the pages need: Vue components and <script setup>, the
-    // ported docs.clawbio.ai cards and hero (div, p, span, a, h1-h3, main, strong, code), the docs
-    // home's clawbio.ai sections (section, em: the landing page's hero accent), keys and video embeds.
+    // No inline HTML (owner rule 3: the words are Markdown): only Vue components (VitePress' Badge,
+    // VPButton and VPFeatures, and the theme's DataList, SlideDeck and Slide),
+    // <script setup> and <template> slots, keys, and video embeds.
     "MD033": {
       "allowed_elements": [
-        "ContributorGrid",
-        "SkillCatalog",
-        "SkillStatus",
+        "Badge",
+        "VPButton",
+        "VPFeatures",
+        "DataList",
+        "SlideDeck",
+        "Slide",
         "script",
-        "main",
-        "section",
-        "em",
-        "div",
-        "p",
-        "span",
-        "a",
-        "h1",
-        "h2",
-        "h3",
-        "strong",
-        "code",
+        "template",
         "kbd",
+        "video",
+        "source",
+        "track",
         "iframe",
       ],
     },
@@ -49,6 +40,8 @@
     // A heading may end in a full stop or an exclamation mark when it is a work's own title (the
     // Presentations page's "Not users. Builders."); other trailing punctuation still fails.
     "MD026": { "punctuation": ",;:" },
+    // Repeated sub-headings ("Paste this into ...") under different challenges are fine.
+    "MD024": { "siblings_only": true },
     // `title:` frontmatter sets the browser title only; the page H1 is the visible title.
     "MD025": { "front_matter_title": "" },
   },

@@ -16,16 +16,7 @@ const VAGUE = /^(click here|here|click|read more|more|link|this|this page|this l
  * Open content findings, by page and href: each waived link must still exist (a waiver that matches
  * nothing fails the run). Listed in a11y-e2e.md for the page owners.
  */
-const WAIVED = new Map<string, string>([
-  [
-    `${BASE}hackathon/berlin/tracks.html -> ${BASE}hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey`,
-    'Content (open): "here" names the data page link in hackathon/berlin/tracks.md.',
-  ],
-  [
-    `${BASE}tutorials/penguins-analysis.html -> https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv`,
-    'Content (open): "here" names the dataset link in tutorials/penguins-analysis.md.',
-  ],
-])
+const WAIVED = new Map<string, string>()
 const waivedSeen = new Set<string>()
 
 interface Page {

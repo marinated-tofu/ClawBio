@@ -44,16 +44,16 @@
       "brotli": 29000
     },
     {
-      "name": "skill catalog (catalog page only)",
-      "pattern": "^chunks/SkillCatalog\\.[^/]+\\.js$",
-      "gzip": 22000,
-      "brotli": 19000
+      "name": "searchable list (skill catalog and leaderboard pages only)",
+      "pattern": "^chunks/DataList\\.[^/]+\\.js$",
+      "gzip": 4000,
+      "brotli": 3500
     },
     {
-      "name": "skills directory (skills.html only)",
-      "pattern": "^chunks/SkillsPage\\.[^/]+\\.js$",
-      "gzip": 23500,
-      "brotli": 19000
+      "name": "site data (every page's sidebar, chunks/metadata)",
+      "pattern": "^chunks/metadata\\.[^/]+\\.js$",
+      "gzip": 17000,
+      "brotli": 15000
     },
     {
       "name": "any other script",

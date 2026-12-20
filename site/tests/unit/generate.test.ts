@@ -14,6 +14,7 @@ import {
   pageExists,
   parseText,
   problems,
+  readableName,
   routeFor,
   sanitize,
   skillTitle,
@@ -160,12 +161,16 @@ describe('coverage check', () => {
 })
 
 describe('placeholder titles', () => {
-  it("takes a skill's name when its heading is template text, and fails when the name is too", () => {
+  it("takes a skill's readable name when its heading is template text or a section heading, and fails when the name is template text too", () => {
     problems.length = 0
 
-    expect(skillTitle('Skill Name', 'ncbi-datasets', 'skills/ncbi-datasets/SKILL.md')).toBe('ncbi-datasets')
-    expect(skillTitle(undefined, 'vcf-annotator', 'x')).toBe('vcf-annotator')
+    expect(skillTitle('Skill Name', 'ncbi-datasets', 'skills/ncbi-datasets/SKILL.md')).toBe('Ncbi datasets')
+    expect(skillTitle(undefined, 'vcf-annotator', 'x')).toBe('Vcf annotator')
     expect(skillTitle('VCF annotator', 'vcf-annotator', 'x')).toBe('VCF annotator')
+    expect(skillTitle('Why This Exists', 'omics-target-evidence-mapper', 'x')).toBe('Omics target evidence mapper')
+    expect(skillTitle('Overview', 'gwas-lookup', 'x')).toBe('Gwas lookup')
+    expect(skillTitle('Introduction', 'gwas-lookup', 'x')).toBe('Gwas lookup')
+    expect(readableName('omics_target-evidence')).toBe('Omics target evidence')
     expect(problems).toStrictEqual([])
 
     skillTitle('TODO', 'skill-name', 'skills/skill-name/SKILL.md')

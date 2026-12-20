@@ -1,7 +1,18 @@
 ---
 title: 'Research projects'
 description: Active research projects built on ClawBio infrastructure and skills.
+cards1:
+  - title: Authored skills in agentic pharmacogenomics
+    details: 'Trust is engineered, and then checked. 8 AI models, 110 cases, 13,200 evaluations: authored skills 97.1% against 63.0% from memory and 55.5% with retrieved guidelines. (Published · Cell Genomics 2027)'
+    link: /docs/research/agentic-pgx-benchmark
+  - title: Genomebook
+    details: Mendelian inheritance of behavioural traits in LLM agents. Simulated evolution across 100 generations with genetic drift, fitness selection, and social media behaviour. (Active · NMI submission)
+    link: /docs/research/genomebook
 ---
+
+<script setup lang="ts">
+import { VPFeatures } from 'vitepress/theme'
+</script>
 
 # Research projects
 
@@ -9,27 +20,7 @@ ClawBio is not just a skill library. It is the foundation for active research in
 
 ## Active projects
 
-<div class="tutorial-cards">
-
-<a class="tutorial-card" href="/research/agentic-pgx-benchmark">
-  <div class="tutorial-card__header">
-    <span class="difficulty-badge difficulty-badge--event">Published</span>
-    <span class="time-estimate">Cell Genomics 2027</span>
-  </div>
-  <h3 class="tutorial-card__title">Authored skills in agentic pharmacogenomics</h3>
-  <p class="tutorial-card__desc">Trust is engineered, and then checked. 8 AI models, 110 cases, 13,200 evaluations: authored skills 97.1% against 63.0% from memory and 55.5% with retrieved guidelines.</p>
-</a>
-
-<a class="tutorial-card" href="/research/genomebook">
-  <div class="tutorial-card__header">
-    <span class="difficulty-badge difficulty-badge--event">Active</span>
-    <span class="time-estimate">NMI submission</span>
-  </div>
-  <h3 class="tutorial-card__title">Genomebook</h3>
-  <p class="tutorial-card__desc">Mendelian inheritance of behavioural traits in LLM agents. Simulated evolution across 100 generations with genetic drift, fitness selection, and social media behaviour.</p>
-</a>
-
-</div>
+<VPFeatures :features="$frontmatter.cards1" />
 
 ---
 

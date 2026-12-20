@@ -6,10 +6,7 @@ description: Anota un genoma humano real con ClawBio en Google Colab. Sin instal
 
 # Taller de interpretación de variantes
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--beginner">Principiante</span>
-  <span class="time-estimate">~60 min</span>
-</div>
+<Badge type="tip" text="Principiante" /> <Badge type="info" text="~60 min" />
 
 **Sin instalación. Sin terminal. Sin experiencia previa.** Todo corre en tu navegador a través de Google Colab. Solo necesitas una cuenta de Google.
 

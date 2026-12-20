@@ -5,10 +5,7 @@ description: Get started with AI coding agents for bioinformatics
 
 # Agentic tools tutorial
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-  <span class="time-estimate">~15 min</span>
-</div>
+<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~15 min" />
 
 This tutorial introduces AI coding agents: tools that can read files, write code, and run commands on your computer. They are different from chatbots because they act on your local environment directly.
 

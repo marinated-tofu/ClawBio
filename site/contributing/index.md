@@ -1,7 +1,18 @@
 ---
 title: 'Contributing to ClawBio'
 description: How to contribute skills to ClawBio
+cards1:
+  - title: Author a Skill
+    details: Create a new bioinformatics skill from scratch using our scaffolding tools. (Intermediate · 30 min)
+    link: /docs/contributing/author-journey
+  - title: Integrate a Framework
+    details: Connect your agent framework to ClawBio's registry, as Agent Skills or through the CLI. (Advanced · 20 min)
+    link: /docs/contributing/framework-integration
 ---
+
+<script setup lang="ts">
+import { VPFeatures } from 'vitepress/theme'
+</script>
 
 # Contributing to ClawBio
 
@@ -9,27 +20,7 @@ ClawBio is an open project. Anyone can contribute a skill -- from a simple SKILL
 
 ## Ways to contribute
 
-<div class="tutorial-cards">
-
-<a class="tutorial-card" href="/contributing/author-journey">
-  <div class="tutorial-card__header">
-    <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-    <span class="time-estimate">30 min</span>
-  </div>
-  <h3 class="tutorial-card__title">Author a Skill</h3>
-  <p class="tutorial-card__desc">Create a new bioinformatics skill from scratch using our scaffolding tools.</p>
-</a>
-
-<a class="tutorial-card" href="/contributing/framework-integration">
-  <div class="tutorial-card__header">
-    <span class="difficulty-badge difficulty-badge--advanced">Advanced</span>
-    <span class="time-estimate">20 min</span>
-  </div>
-  <h3 class="tutorial-card__title">Integrate a Framework</h3>
-  <p class="tutorial-card__desc">Connect your agent framework to ClawBio's registry, as Agent Skills or through the CLI.</p>
-</a>
-
-</div>
+<VPFeatures :features="$frontmatter.cards1" />
 
 <!--@include: @/.vitepress/generated/fragments/contributing.md-->
 

@@ -34,18 +34,14 @@ const VISIONS: (Deficiency | 'normal')[] = ['normal', 'protanopia', 'deuteranopi
 /** Colours that carry a meaning a reader must tell apart, each with the background it sits on. */
 const GROUPS: { name: string; members: [label: string, fg: string, bg: string][] }[] = [
   {
-    name: 'difficulty badges',
+    // VitePress' Badge (theme/styles.css maps its colours): skill status (MVP tip, planned info),
+    // leaderboard status (clear tip, watch warning, P1 info, P0 danger) and tutorial levels.
+    name: 'badges',
     members: [
-      ['beginner', '--cb-beginner', '--cb-beginner-bg'],
-      ['intermediate', '--cb-intermediate', '--cb-intermediate-bg'],
-      ['advanced', '--cb-advanced', '--cb-advanced-bg'],
-    ],
-  },
-  {
-    name: 'skill status',
-    members: [
-      ['mvp', '--cb-accent', '--cb-accent-soft'],
-      ['planned', '--cb-text-muted', '--cb-bg-3'],
+      ['tip', '--cb-accent', '--cb-accent-soft'],
+      ['warning', '--cb-warn', '--cb-warn-soft'],
+      ['danger', '--cb-danger', '--cb-danger-soft'],
+      ['info', '--cb-text-muted', '--cb-bg-3'],
     ],
   },
   {
@@ -68,8 +64,6 @@ const TEXT_PAIRS: [fg: string, bg: string][] = [
   ['--cb-warn', '--cb-bg'],
   ['--cb-danger', '--cb-bg'],
   ['--cb-info', '--cb-bg'],
-  ['--cb-event', '--cb-event-bg'],
-  ['--cb-tutorial', '--cb-tutorial-bg'],
 ]
 
 interface CvdResult {

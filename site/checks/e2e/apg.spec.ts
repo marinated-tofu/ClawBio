@@ -277,7 +277,7 @@ test.describe('code group (VitePress ::: code-group)', () => {
   })
 })
 
-test.describe('skill catalog filters (SkillCatalog.vue)', () => {
+test.describe('skill catalog filters (DataList.vue)', () => {
   test('named search form; filtering updates the live count; Reset restores it', async ({ page }) => {
     await page.goto(`${DOCS}skills/`)
     await settle(page)
@@ -312,8 +312,8 @@ test.describe('skill catalog filters (SkillCatalog.vue)', () => {
   })
 })
 
-test.describe('benchmark table (the benchmarks page, /benchmarks/)', () => {
-  test('a captioned table with column and row headers', async ({ page }) => {
+test.describe('benchmark table (the benchmarks page, /benchmarks/; DataList.vue)', () => {
+  test('a captioned table with sortable column headers and row headers', async ({ page }) => {
     // /docs/benchmarks/ redirects here: the leaderboard is the root benchmarks page's.
     await page.goto(`${ROOT}benchmarks/`)
     await settle(page)
@@ -323,13 +323,27 @@ test.describe('benchmark table (the benchmarks page, /benchmarks/)', () => {
       - table "Benchmark results per skill":
         - caption: Benchmark results per skill
         - rowgroup:
-          - row "Skill Pass / Total Rate Worst Findings Status":
-            - columnheader "Skill"
-            - columnheader "Pass / Total"
-            - columnheader "Rate"
-            - columnheader "Worst Findings"
-            - columnheader "Status"
+          - row "Skill Pass / total Rate Worst findings Status":
+            - columnheader "Skill":
+              - button "Skill"
+            - columnheader "Pass / total":
+              - button "Pass / total"
+            - columnheader "Rate":
+              - button "Rate"
+            - columnheader "Worst findings":
+              - button "Worst findings"
+            - columnheader "Status":
+              - button "Status"
     `)
+
+    const rate = table.getByRole('columnheader', { name: 'Rate' })
+    await rate.getByRole('button').click()
+
+    await expect(rate).toHaveAttribute('aria-sort', 'ascending')
+
+    await rate.getByRole('button').click()
+
+    await expect(rate).toHaveAttribute('aria-sort', 'descending')
 
     const rows = table.locator('tbody tr')
 
@@ -338,44 +352,13 @@ test.describe('benchmark table (the benchmarks page, /benchmarks/)', () => {
   })
 })
 
-test.describe('contributor grid (ContributorGrid.vue)', () => {
-  test('a list of links, each named by login and commit count', async ({ page }) => {
+test.describe('contributors (VitePress feature cards)', () => {
+  test('one card per contributor, each with its GitHub link', async ({ page }) => {
     await page.goto(`${DOCS}community/contributors`)
     await settle(page)
-    const grid = page.locator('.contributor-grid')
-    const links = grid.getByRole('link')
+    const members = page.locator('.VPFeatures .item')
 
-    await expect(grid).toHaveRole('list')
-    expect(await links.count()).toBeGreaterThan(3)
-    await expect(links.first()).toHaveAccessibleName(/^\S+ .*\d+ commits?$/u)
-  })
-
-  test('avatar images inside a link that already shows the login are decorative (alt="")', async ({ page }) => {
-    test.fail(
-      true,
-      'Gap: each avatar has alt set to the login, so screen readers read the login twice ("manuelcorpas manuelcorpas 879 commits"). Fix: alt="" in ContributorGrid.vue (left to the component owner).',
-    )
-
-    await page.goto(`${DOCS}community/contributors`)
-
-    await expect(page.locator('.contributor-grid img').first()).toHaveAttribute('alt', '')
-  })
-})
-
-test.describe('sortable tables (root marketplace, SortableHead.vue)', () => {
-  test('column header buttons sort; aria-sort follows', async ({ page }) => {
-    await page.goto(`${ROOT}marketplace/`)
-    await settle(page)
-    const header = page.getByRole('columnheader').first()
-    const button = header.getByRole('button')
-    await button.click()
-
-    await expect(header).toHaveAttribute('aria-sort', /^(ascending|descending)$/u)
-
-    const first = await header.getAttribute('aria-sort')
-    await button.press('Enter')
-
-    await expect(header).not.toHaveAttribute('aria-sort', first ?? '')
-    await expect(header).toHaveAttribute('scope', 'col')
+    expect(await members.count()).toBeGreaterThan(3)
+    await expect(members.first().getByRole('link')).toHaveAttribute('href', /^https:\/\/github\.com\//u)
   })
 })

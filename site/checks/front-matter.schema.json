@@ -15,11 +15,6 @@
       "minLength": 20,
       "maxLength": 200
     },
-    "page": {
-      "description": "Root pages (home/*.md): the page component HomeLayout.vue renders.",
-      "type": "string",
-      "pattern": "^[a-z0-9.-]+$"
-    },
     "layout": {
       "enum": ["doc", "page", "home", false]
     },
@@ -83,125 +78,47 @@
         ]
       }
     },
-    "repos": {
-      "description": "marketplace.md: the curated repositories of its table (MarketplaceBrowser.vue), as gathered in March 2026.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "org",
-          "name",
-          "url",
-          "description",
-          "keywords",
-          "skills",
-          "stars",
-          "starsText",
-          "forks",
-          "forksText",
-          "readiness",
-          "tags",
-          "checklist"
-        ],
-        "properties": {
-          "org": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string",
-            "pattern": "^https://"
-          },
-          "description": {
-            "type": "string"
-          },
-          "keywords": {
-            "type": "string"
-          },
-          "skills": {
-            "type": "integer"
-          },
-          "stars": {
-            "type": "integer"
-          },
-          "starsText": {
-            "type": "string"
-          },
-          "forks": {
-            "type": "integer"
-          },
-          "forksText": {
-            "type": "string"
-          },
-          "readiness": {
-            "enum": ["ready", "partial", "not-ready"]
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "checklist": {
-            "type": "array",
-            "items": {
-              "type": "array",
-              "minItems": 2,
-              "maxItems": 2,
-              "items": [
-                {
-                  "enum": ["y", "p", "n"]
-                },
-                {
-                  "type": "string"
-                }
-              ]
-            }
-          }
-        }
-      }
-    },
-    "nativeSkills": {
-      "description": "marketplace.md: ClawBio's own early skills, the second table.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["emoji", "name", "description", "status", "live", "python", "tests", "demo"],
-        "properties": {
-          "emoji": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "live": {
-            "type": "boolean"
-          },
-          "python": {
-            "type": "boolean"
-          },
-          "tests": {
-            "type": ["integer", "null"]
-          },
-          "demo": {
-            "type": "boolean"
-          }
-        }
-      }
+    "pageClass": {
+      "description": "cb-wide: the page as wide as the site (skill catalog, leaderboard, related projects).",
+      "enum": ["cb-wide"]
     },
     "lang": {
       "description": "The page's language when it is not the site's (en-GB): <html lang> (config.ts transformHtml).",
       "enum": ["es"]
+    }
+  },
+  "$defs": {
+    "features": {
+      "description": "Cards for VitePress' VPFeatures: each with a title, details and an optional link.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title"],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "linkText": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "patternProperties": {
+    "^(cards[0-9]*|cards_[a-z]+|stats(_[a-z]+)?|principles|numbers|explore|options)$": {
+      "$ref": "#/$defs/features"
     }
   }
 }

@@ -5,12 +5,9 @@ description: Create presentations from papers — feed a PDF to an agent and get
 
 # Journal club slides
 
-**Automated Presentations: From Papers to PowerPoint**
+Automated Presentations: From Papers to PowerPoint
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-  <span class="time-estimate">~25 min</span>
-</div>
+<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~25 min" />
 
 This tutorial shows how to use an AI coding agent to create a PowerPoint presentation from a scientific paper.
 

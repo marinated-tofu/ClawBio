@@ -13,6 +13,7 @@ const tokenProps = [
   'stroke',
   '/^(margin|padding|inset|scroll-margin)(-|$)/',
   '/^(row-|column-)?gap$/',
+  'font-family',
   'font-size',
   'line-height',
   'font-weight',
@@ -89,6 +90,31 @@ const config: Config = {
       tokenProps,
       { ignoreValues: neutralValues, expandShorthand: true, recurseLonghand: true, disableFix: true },
     ],
+    // Lengths: every length is a token (tokens.css, override below); a media query's width is one of
+    // the breakpoints tokens.css lists, which check:tokens enforces.
+    'unit-disallowed-list': [
+      [
+        'px',
+        'rem',
+        'em',
+        'ch',
+        'ex',
+        'vh',
+        'vw',
+        'dvh',
+        'svh',
+        'lvh',
+        'vmin',
+        'vmax',
+        'pt',
+        'pc',
+        'cm',
+        'mm',
+        'in',
+        'q',
+      ],
+      { ignoreMediaFeatureNames: { px: ['min-width', 'max-width', 'width'] } },
+    ],
     // Durations in the `transition` shorthand come from --cb-duration-*.
     'declaration-property-value-disallowed-list': { '/^(transition|animation)$/': [String.raw`/\b\d*\.?\d+m?s\b/`] },
     // Lengths in tokens.css: type in rem/em (scales with the reader's font size), tracking in em.
@@ -119,6 +145,7 @@ const config: Config = {
         'function-disallowed-list': null,
         'scale-unlimited/declaration-strict-value': null,
         'declaration-property-value-disallowed-list': null,
+        'unit-disallowed-list': null,
       },
     },
   ],

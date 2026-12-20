@@ -20,10 +20,13 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, posix, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import matter from 'gray-matter'
+import { STATUS_LABEL, rowView, siteDates, skillPage as skillSlug, summaryText, totals } from '../data/leaderboard.ts'
+import type { BenchData, Status } from '../data/leaderboard.ts'
 import type {
   Catalog,
   CatalogSkill,
   Facts,
+  Leaderboard,
   LegacyUrl,
   SidebarGroup,
   SidebarLink,
@@ -196,6 +199,9 @@ const problems: string[] = []
 /** Template text left in a title ("Skill Name", "TODO", "Lorem ipsum"): never a page title. */
 const PLACEHOLDER =
   /^(?:skill[ -]?name|your skill( name)?|my[- ]awesome[- ]skill|title|todo|tbd|lorem\b.*|untitled|xxx+)$/iu
+/** A section heading, not a title ("Why This Exists", "Overview"): never a skill page's title. */
+const GENERIC_HEADING =
+  /^(?:why this exists|why (?:it|this skill) exists|overview|introduction|intro|about|summary|description|background|usage|purpose|motivation|what (?:it|this skill) does|quick ?start|getting started)$/iu
 
 // ---------- output bookkeeping ----------
 const manifestFile = join(GEN, 'manifest.json')
@@ -549,16 +555,30 @@ function fragment(src: string, name: string, demote: boolean): void {
 }
 
 // ---------- skills ----------
-/** A skill page's title: its SKILL.md's first heading, or its `name` when that heading is template text. */
+/** A skill's frontmatter `name` made readable: "omics-target-evidence-mapper" -> "Omics target evidence mapper". */
+function readableName(name: string): string {
+  const words = name.replaceAll(/[-_]+/gu, ' ').trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+/** A skill page whose title is template text or a section heading fails the build. */
+function checkSkillTitle(title: string, src: string): void {
+  if (PLACEHOLDER.test(title) || GENERIC_HEADING.test(title) || PLACEHOLDER.test(title.replaceAll(' ', '-'))) {
+    problems.push(`${src}: skill page title "${title}" is template text or a section heading, not the skill's name`)
+  }
+}
+
+/**
+ * A skill page's title: its SKILL.md's first heading when that heading is a title, else its
+ * frontmatter `name` made readable. A heading that is template text ("Skill Name") or a section
+ * heading ("Why This Exists", "Overview") is not a title.
+ */
 function skillTitle(h1: string | undefined, name: string, src: string): string {
   const title = cleanTitle(h1 ?? '')
-  if (title !== '' && !PLACEHOLDER.test(title)) {
-    return title
-  }
-  if (PLACEHOLDER.test(name)) {
-    problems.push(`${src}: placeholder title "${title}" and name "${name}"`)
-  }
-  return name
+  const titled = title !== '' && !PLACEHOLDER.test(title) && !GENERIC_HEADING.test(title)
+  const chosen = titled ? title : readableName(name)
+  checkSkillTitle(chosen, src)
+  return chosen
 }
 
 type SkillRecord = SkillIndexEntry & { evidence: NonNullable<CatalogSkill['maturity_evidence']>; body: string }
@@ -629,7 +649,7 @@ description: ${yamlStr(s.description)}
 outline: [2, 3]
 ---
 
-# ${s.title} <SkillStatus status="${s.status}" />
+# ${s.title} ${s.status === 'mvp' ? '<Badge type="tip" text="MVP" />' : '<Badge type="info" text="Planned" />'}
 
 ${s.description ? `> ${sanitize(s.description, s.src)}\n` : ''}
 ${table}
@@ -648,6 +668,43 @@ function pyproject(): { pythonVersion: string; version: string } {
   return {
     pythonVersion: /requires-python\s*=\s*"([^"]+)"/u.exec(py)?.[1] ?? '',
     version: /^version\s*=\s*"([^"]+)"/mu.exec(py)?.[1] ?? '',
+  }
+}
+
+/** The leaderboard (home/benchmarks/index.md, through DataList.vue) from bench_runs/leaderboard.json, as on clawbio.ai/benchmarks.html. */
+/** Statuses the docs' leaderboard shows with another status's pill. */
+const DOCS_TONE: Partial<Record<Status, Status>> = { infra: 'p0', regressed: 'watch' }
+
+function leaderboard(skillCount: number): Leaderboard {
+  const data = JSON.parse(readFileSync(join(REPO, 'bench_runs/leaderboard.json'), 'utf8')) as BenchData
+  const sum = totals(data)
+  return {
+    meta: [
+      { label: 'Last Run', value: siteDates(data.date), href: '' },
+      {
+        label: 'Bench',
+        value: `clawbio_bench v${data.suite}`,
+        href: 'https://github.com/biostochastics/clawbio_bench',
+      },
+      { label: 'Bench Author', value: data.author, href: '' },
+      { label: 'ClawBio Commit', value: data.commit, href: `${GH}/commit/${data.commit}` },
+    ],
+    headline: `${String(sum.pass)} / ${String(sum.total)} tests passing (${sum.rate}%)`,
+    summary: siteDates(summaryText(data, skillCount)),
+    rows: data.rows.map((r) => {
+      const view = rowView(r)
+      // A regression has no pill colour of its own on clawbio.ai; the docs show it as "watch".
+      const tone = DOCS_TONE[r.status] ?? r.status
+      return {
+        skill: r.skill,
+        page: skillSlug(r.folder),
+        pass: view.passText,
+        rate: view.rateText,
+        findings: view.findings,
+        status: STATUS_LABEL[r.status],
+        tone,
+      }
+    }),
   }
 }
 
@@ -850,6 +907,7 @@ function main(): void {
   writeFileSync(join(GEN, 'skills.json'), JSON.stringify(index, null, 2))
   writeFileSync(join(GEN, 'facts.json'), JSON.stringify(facts, null, 2))
   writeFileSync(join(GEN, 'sidebar.json'), JSON.stringify(sidebar, null, 2))
+  writeFileSync(join(GEN, 'leaderboard.json'), JSON.stringify(leaderboard(facts.skillCount), null, 2))
   writeFileSync(manifestFile, JSON.stringify(written.toSorted(), null, 1))
   // Repository files the deploy must not copy to the site root (scripts/build.mts, stage): each
   // Markdown file with a page (or merged into one), and the slides/ decks the docs serve.
@@ -885,6 +943,7 @@ export {
   pageExists,
   parseText,
   problems,
+  readableName,
   routeFor,
   sanitize,
   skillTitle,

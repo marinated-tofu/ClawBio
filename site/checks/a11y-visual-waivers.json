@@ -21,13 +21,6 @@
     },
     {
       "engine": "ibm",
-      "rule": "element_tabbable_role_valid",
-      "page": "^/$",
-      "snippet": "^<div aria-label=\"Install commands?\" role=\"region\" tabindex=\"0\"",
-      "reason": "Root pages: the landing page's install command boxes scroll sideways on a phone, so they are named, focusable regions (axe scrollable-region-focusable requires the focus). IBM wants a widget role, which would misdescribe a scroll box."
-    },
-    {
-      "engine": "ibm",
       "rule": "aria_complementary_labelled",
       "snippet": "class=\"VPSidebar\"",
       "reason": "Framework: VitePress' sidebar <aside> has no accessible name; its <nav> inside is the landmark users reach it by."
@@ -53,21 +46,9 @@
     {
       "engine": "ibm",
       "rule": "aria_content_in_landmark",
-      "page": "^/docs/",
+      "page": "^/(?:docs/|benchmarks/|definitions/|releases/)",
       "snippet": "(class=\"menu\" type=\"button\"|aria-controls=\"v-\\d+\" aria-expanded=\"false\" type=\"button\"|<button data-v-[0-9a-f]+=\"\" type=\"button\">)",
-      "reason": "Framework: VitePress' phone sidebar and \"On this page\" buttons sit in a bar outside the landmarks (matched by markup, not by VitePress' build-specific scope hashes)."
-    },
-    {
-      "engine": "ibm",
-      "rule": "img_alt_redundant",
-      "page": "^/(releases/v0\\.7\\.0/)?$",
-      "reason": "Root pages (open): a linked image's alt repeats the link text beside it (contributor avatars, the release logo); the alt should be empty."
-    },
-    {
-      "engine": "ibm",
-      "rule": "text_contrast_sufficient",
-      "page": "^/marketplace/$",
-      "reason": "Root pages (open): marketplace text below 4.5:1 (axe color-contrast fails test:a11y on it too)."
+      "reason": "Framework (every page with a sidebar, the root docs pages included): VitePress' phone sidebar and \"On this page\" buttons sit in a bar outside the landmarks (matched by markup, not by VitePress' build-specific scope hashes)."
     }
   ]
 }

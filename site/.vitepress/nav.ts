@@ -257,8 +257,7 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Agent instructions (AGENTS.md)', '/docs/community/agents'],
           ['Security audit', '/docs/community/security-audit'],
           ['Remediation plan', '/docs/community/remediation-plan'],
-          // W2 moves this page to /docs/community/related-projects.
-          ['Related projects', '/marketplace/'],
+          ['Related projects', '/docs/community/related-projects'],
         ]),
         group('Contributing', [
           ['Contributing a skill', '/docs/contributing/'],
