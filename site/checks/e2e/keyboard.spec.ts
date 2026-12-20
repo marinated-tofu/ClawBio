@@ -80,14 +80,15 @@ test.describe('skip links', () => {
     await expect(page.locator('.VPNav :focus, .VPSidebar :focus')).toHaveCount(0)
   })
 
+  // The root pages are in the site's one layout: VitePress' skip link, past the shared top bar.
   const rootPages: [string, string][] = [
-    [ROOT, '#content'],
-    [`${ROOT}benchmarks.html`, '#content'],
-    [`${ROOT}definitions/`, '#content'],
-    [`${ROOT}releases/v0.7.0/`, '#content'],
-    [`${ROOT}workshop-30x-wgs.html`, '#about'],
-    [`${ROOT}workshop-variant-interpretation.html`, '#about'],
-    [`${ROOT}skills.html`, '#main'],
+    [ROOT, '#VPContent'],
+    [`${ROOT}benchmarks.html`, '#VPContent'],
+    [`${ROOT}definitions/`, '#VPContent'],
+    [`${ROOT}releases/v0.7.0/`, '#VPContent'],
+    [`${ROOT}workshop-30x-wgs.html`, '#VPContent'],
+    [`${ROOT}workshop-variant-interpretation.html`, '#VPContent'],
+    [`${ROOT}skills.html`, '#VPContent'],
   ]
   for (const [path, target] of rootPages) {
     test(`${path} has a skip link to ${target} that moves past the navigation`, async ({ page }) => {

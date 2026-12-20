@@ -51,7 +51,7 @@ const rebase = (html: string, docs: boolean): string =>
 
 /**
  * A docs page's root-relative image sources point into the docs' public/ folder as /docs/<file>;
- * the clawbio:docs-public plugin resolves them to that file, which Vite then bundles.
+ * the clawbio:docs-public plugin keeps that URL (under the base) rather than bundling a copy.
  */
 const rebaseImages = (html: string): string => html.replaceAll(/(<img\b[^>]*?\bsrc=")\/(?!\/|docs\/)/gu, '$1/docs/')
 
@@ -65,7 +65,6 @@ const guide: DefaultTheme.SidebarItem[] = [
   group('Getting started', [
     ['Start here', '/'],
     ['Introduction', '/guide/'],
-    ['README', '/guide/readme'],
     ['Using ClawBio', '/guide/usage'],
     ['Demo genome', '/guide/demo-genome'],
   ]),
@@ -77,15 +76,13 @@ const guide: DefaultTheme.SidebarItem[] = [
     ['Data handling & privacy', '/guide/concepts/data-handling'],
     ['Reproducibility', '/guide/concepts/reproducibility'],
     ['Reference genome', '/guide/concepts/reference-genome'],
-    ['Genomebook', '/guide/concepts/genomebook'],
+    ['Genomebook', '/guide/genomebook/readme'],
   ]),
   group('How-to guides', [
     ['Conversational interfaces', '/guide/how-to/conversational-interfaces'],
     ['Custom domain webchat', '/guide/how-to/custom-domain-webchat'],
     ['Benchmarking', '/guide/how-to/benchmarking'],
     ['Releasing', '/guide/how-to/releasing'],
-    ['Telegram adapter', '/guide/tutorials/telegram-adapter'],
-    ['Notebooks', '/guide/tutorials/'],
   ]),
   group('Deployment', [
     ['Overview', '/deployment/'],
@@ -190,11 +187,11 @@ const events: DefaultTheme.SidebarItem[] = [
 const community: DefaultTheme.SidebarItem[] = [
   group('Community', [
     ['Overview', '/community/'],
-    ['Contributing', '/community/contributing'],
+    ['Contributing', '/contributing/'],
     ['Governance', '/community/governance'],
     ['Maintainers', '/community/maintainers'],
     ['Contributors', '/community/contributors'],
-    ['Security policy', '/community/security'],
+    ['Security policy', '/reference/security'],
     ['Changelog', '/community/changelog'],
     ['Retired skills', '/community/retired'],
     ['Project brief', '/community/brief'],
@@ -422,8 +419,8 @@ export default defineConfig({
       // Serialised into the client bundle, so it must be self-contained.
       pattern: ({ frontmatter, filePath }) =>
         (frontmatter['editLink'] as string | undefined) ??
-        `https://github.com/ClawBio/ClawBio/edit/main/site/${filePath}`,
-      text: 'Edit this page on GitHub',
+        `https://github.com/ClawBio/ClawBio/blob/main/site/${filePath}`,
+      text: 'View source on GitHub',
     },
     footer: {
       // Same links and credit line as the clawbio.ai footer.
@@ -431,7 +428,7 @@ export default defineConfig({
         ['https://github.com/ClawBio/ClawBio', 'GitHub'],
         ['https://luma.com/clawbio', '📅 Events Calendar'],
         ['https://clawbio.ai/join/slack/', 'Slack'],
-        ['https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md', 'Contributing'],
+        [`${base}docs/contributing/`, 'Contributing'],
         ['https://github.com/ClawBio/ClawBio/blob/main/LICENSE', 'MIT License'],
       ]
         .map(([href, text]) => `<a href="${href}">${text}</a>`)

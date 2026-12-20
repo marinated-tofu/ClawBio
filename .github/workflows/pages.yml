@@ -4,7 +4,7 @@ name: Deploy site
 # legacy "Deploy from a branch" (main, /) serves today. Needs the repo's Pages
 # source set to "GitHub Actions" (Settings -> Pages); until then the deploy job fails.
 # One command builds everything: `npm run build` in site/ (site/scripts/build.mts) writes
-# site/.output with the root pages (the VitePress site in site/home/, their live numbers read
+# site/.output with the one VitePress site: the root pages (site/home/*.md, their live numbers read
 # from skills/catalog.json, bench_runs/leaderboard.json and the GitHub API at build time) and the
 # docs at docs/ (base /docs/). The daily schedule keeps stars, forks and contributors current. The repo's own docs/*.md sources are not served: the docs site renders them.
 

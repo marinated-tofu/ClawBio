@@ -37,21 +37,17 @@ test.describe('disclosure: docs phone menu (VPNavBarHamburger)', () => {
       - navigation "Main Navigation":
         - list:
           - listitem:
-            - link "Guide"
-          - listitem:
-            - link "Tutorials"
+            - link "Docs"
           - listitem:
             - link "Skills"
           - listitem:
-            - link "Reference"
-          - listitem:
             - link "Benchmarks"
           - listitem:
-            - link "Events"
+            - link "Marketplace"
+          - listitem:
+            - button "Events"
           - listitem:
             - link "Community"
-          - listitem:
-            - link /clawbio\\.ai/
       - paragraph: Appearance
       - switch "Appearance"
       - list:
@@ -75,37 +71,28 @@ test.describe('disclosure: docs phone menu (VPNavBarHamburger)', () => {
   })
 })
 
-test.describe('disclosure: root landing page menu (nav-menu.ts)', () => {
+test.describe('disclosure: the same phone menu on a root page (one site, one top bar)', () => {
   test.use({ viewport: PHONE })
 
-  test('button toggles aria-expanded; Escape closes and returns focus; links are reachable', async ({ page }) => {
+  test('the landing page has the docs menu button: it toggles the menu; Escape closes it and returns focus', async ({
+    page,
+  }) => {
     await page.goto(ROOT)
     await settle(page)
-    const button = page.locator('.nav-toggle')
+    const button = page.getByRole('button', { name: 'Menu', exact: true }).first()
 
     await expect(button).toHaveAttribute('aria-expanded', 'false')
-    await expect(button).toHaveAttribute('aria-controls', 'nav-links')
-    await expect(page.locator('#nav-links')).toBeHidden()
 
     await button.focus()
     await page.keyboard.press('Enter')
 
     await expect(button).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.locator('#nav-links')).toBeVisible()
-
-    await page.keyboard.press('Tab')
-
-    expect(await isFocused(page, '#nav-links a')).toBe(true)
+    await expect(page.locator('#VPNavScreen')).toBeVisible()
 
     await page.keyboard.press('Escape')
 
     await expect(button).toHaveAttribute('aria-expanded', 'false')
-    expect(await isFocused(page, '.nav-toggle')).toBe(true)
-    await expect(page.locator('nav').first()).toMatchAriaSnapshot(`
-      - navigation "Main":
-        - link "🦖 ClawBio"
-        - button "Menu"
-    `)
+    expect(await isFocused(page, '.VPNavBarHamburger')).toBe(true)
   })
 })
 

@@ -7,8 +7,6 @@
     "redirects-dist/**",
     ".vitepress/dist/**",
     ".vitepress/cache/**",
-    "home/.vitepress/dist/**",
-    "home/.vitepress/cache/**",
     ".vitepress/generated/**",
     "public/**",
   ],
@@ -16,9 +14,6 @@
   // tests, and the linters', formatter's and test runner's config files.
   "entry": [
     ".vitepress/config.ts",
-    // The root pages of clawbio.ai: a second VitePress site (config and theme) in home/.
-    "home/.vitepress/config.ts",
-    "home/.vitepress/theme/index.ts",
     ".vitepress/scripts/*.{mts,mjs}",
     "checks/*.mts",
     // The one site build (npm run build).

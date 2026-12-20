@@ -8,6 +8,11 @@
 /* fallow-ignore-file css-dead-surface -- the VP*, .vp-doc, .custom-block and footer classes are VitePress' own markup, outside this repo */
 @import './tokens.css';
 
+/* Cascade layers, lowest first: VitePress' preflight, the root pages' reset of it
+   (home/root-page.css) and the root pages' own stylesheets (home/styles/*.css). */
+/* stylelint-disable-next-line layer-name-pattern -- VitePress names its own layer */
+@layer __vitepress_base, cb-root-reset, cb-page;
+
 /* ---------- VitePress variables -> ClawBio tokens ---------- */
 :root,
 .dark {
@@ -64,12 +69,12 @@
 }
 
 .VPNavBar {
-  border-bottom: 1px solid var(--cb-border);
   backdrop-filter: blur(12px);
 }
 
+/* The bar's bottom rule (clawbio.ai's nav border), on every page, the root pages included. */
 .VPNavBar .divider-line {
-  display: none;
+  background-color: var(--cb-border);
 }
 
 .VPNavBarTitle .title {

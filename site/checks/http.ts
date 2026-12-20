@@ -77,22 +77,22 @@ for (const [from, to, source] of rootUrls) {
     source === 'redirect' ? new RegExp(`http-equiv="refresh" content="0; url=${escapeRegExp(to)}"`, 'u') : undefined
   await get(path, 200, html, body)
 }
-await get(`${HOME_BASE}sitemap.xml`, 200, /xml/u, /<urlset/u)
+// One site: robots.txt, the sitemap and llms.txt are the site's, at its root.
 await get(
-  `${BASE}robots.txt`,
+  `${HOME_BASE}robots.txt`,
   200,
   /text\/plain/u,
-  new RegExp(`Sitemap: https://clawbio\\.ai${BASE}sitemap\\.xml`, 'u'),
+  new RegExp(`Sitemap: https://clawbio\\.ai${HOME_BASE}sitemap\\.xml`, 'u'),
 )
-await get(`${BASE}llms.txt`, 200, /text\/plain/u, /^# ClawBio/mu)
-await get(`${BASE}llms-full.txt`, 200, /text\/plain/u, /SKILL|skill/u)
-const sitemap = await get(`${BASE}sitemap.xml`, 200, /xml/u, /<urlset/u)
+await get(`${HOME_BASE}llms.txt`, 200, /text\/plain/u, /^# ClawBio/mu)
+await get(`${HOME_BASE}llms-full.txt`, 200, /text\/plain/u, /SKILL|skill/u)
+const sitemap = await get(`${HOME_BASE}sitemap.xml`, 200, /xml/u, /<urlset/u)
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((m) => new URL(m[1] ?? '').pathname)
 if (locs.length < 50) {
   failures.push(`sitemap.xml lists only ${locs.length} URLs`)
 }
-if (locs.some((l) => !l.startsWith(BASE))) {
-  failures.push(`sitemap.xml has URLs outside ${BASE}`)
+if (!locs.some((l) => l.startsWith(BASE))) {
+  failures.push(`sitemap.xml lists no docs page under ${BASE}`)
 }
 let sitemapOk = 0
 for (const l of locs) {

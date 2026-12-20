@@ -1,5 +1,5 @@
 {
-  "$comment": "Bundle budgets for .vitepress/dist, the one site (root pages and docs, one set of assets); 'initial' is the docs home (docs/index.html) and 'home.initial' the landing page, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under dist/assets matches the pattern (first match wins); 'initial' is the sum of the CSS, scripts and modulepreloads the home page loads up front. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout.",
+  "$comment": "Bundle budgets for .vitepress/dist, the one site (root pages and docs, one set of assets); 'initial' is the docs home (docs/index.html) and 'home.initial' the landing page, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under dist/assets matches the pattern (first match wins); 'initial' is the sum of the CSS, scripts and modulepreloads the home page loads up front. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout. One site since vz-shell: every page, the landing page included, loads VitePress' theme and the one stylesheet, so the landing page's initial load is the docs'.",
   "files": [
     {
       "name": "app entry",
@@ -34,8 +34,8 @@
     {
       "name": "stylesheet",
       "pattern": "^style\\.[^/]+\\.css$",
-      "gzip": 26500,
-      "brotli": 22800
+      "gzip": 38600,
+      "brotli": 32600
     },
     {
       "name": "page chunk",
@@ -64,14 +64,14 @@
   ],
   "initial": {
     "page": "docs/index.html",
-    "gzip": 112000,
-    "brotli": 99000
+    "gzip": 132000,
+    "brotli": 115500
   },
   "home": {
     "initial": {
       "page": "index.html",
-      "gzip": 60000,
-      "brotli": 53000
+      "gzip": 131000,
+      "brotli": 114500
     }
   },
   "images": {

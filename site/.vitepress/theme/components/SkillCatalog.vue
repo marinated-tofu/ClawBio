@@ -113,7 +113,7 @@ function reset(): void {
           </span>
         </div>
         <p class="detail">
-          <a :href="withBase(`/skills/${s.name}`)">Read the {{ s.name }} documentation</a>
+          <a :href="withBase(`/docs/skills/${s.name}`)">Read the {{ s.name }} documentation</a>
         </p>
       </li>
     </ul>

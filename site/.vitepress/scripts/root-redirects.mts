@@ -33,6 +33,10 @@ export const redirectFile = (from: string): string => {
   return path.endsWith('.html') ? path : join(path.replace(/\/$/u, ''), 'index.html')
 }
 
+/** The site's base (DOCS_BASE without docs/): redirect targets on this site are written from /. */
+const siteBase = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/').replace(/docs\/$/u, '')
+const onSite = (to: string): string => (to.startsWith('/') && !to.startsWith('//') ? siteBase + to.slice(1) : to)
+
 function main(): void {
   const out = resolve(process.argv[2] ?? join(SITE, '.vitepress/dist'))
   const urls = JSON.parse(readFileSync(join(SITE, '.vitepress/data/root-urls.json'), 'utf8')) as LegacyUrl[]
@@ -40,13 +44,19 @@ function main(): void {
     ...rootRedirects(urls).map(([from, to]): [string, string] => [from, to]),
     ...redirectMaps(join(SITE, 'redirects')),
   ]
+  const written = new Set<string>()
   for (const [from, to] of pairs) {
     const file = join(out, redirectFile(from))
+    // /a/ and /a/index.html are the same file.
+    if (written.has(file)) {
+      continue
+    }
+    written.add(file)
     if (existsSync(file)) {
       throw new Error(`redirect ${from} -> ${to} would replace the page ${file}`)
     }
     mkdirSync(dirname(file), { recursive: true })
-    writeFileSync(file, redirectPage(to, 'Redirecting to', TITLES[from]))
+    writeFileSync(file, redirectPage(onSite(to), 'Redirecting to', TITLES[from]))
   }
   console.log(`[root-redirects] ${String(pairs.length)} -> ${out}`)
 }

@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SkillCatalog from '../../.vitepress/theme/components/SkillCatalog.vue'
 import SkillStatus from '../../.vitepress/theme/components/SkillStatus.vue'
 
-vi.mock('vitepress', () => ({ withBase: (path: string) => `/docs${path}` }))
+// The site's base is / (the docs are at docs/ under it).
+vi.mock('vitepress', () => ({ withBase: (path: string) => path }))
 
 vi.mock('../../.vitepress/generated/skills.json', () => ({
   default: [

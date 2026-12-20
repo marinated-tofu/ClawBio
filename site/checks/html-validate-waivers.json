@@ -79,6 +79,11 @@
       "message": "Heading level can only increase by one",
       "file": "(deployment/index|workshop-30x-wgs|workshop-variant-interpretation)\\.html$",
       "reason": "Content: a heading level is skipped (h1 to h3 cards on deployment/, two workshop pages). Open finding for the content owner; axe's heading-order is a best-practice rule."
+    },
+    {
+      "rule": "unique-landmark",
+      "selector": "^#VPContent > div > div:nth-child\\(1\\) > div > (nav|footer)$",
+      "reason": "Shell: a root page's own top bar and footer (its component's top-level <nav> and <footer>) stay in the markup but are hidden (display: none, theme/home/root-page.css): the site's one top bar stands in for them. Hidden, they are no landmarks to assistive technology. Goes once the page components drop them."
     }
   ]
 }

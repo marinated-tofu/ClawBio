@@ -51,13 +51,12 @@ jobs:
       - run: npm run build
         env:
           SITE_LIVE_NUMBERS: "0"
-      # Both builds: the docs and the root pages (stored as .vitepress/dist and home/.vitepress/dist).
+      # The one build: the root pages and the docs (at docs/) in .vitepress/dist.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: docs-dist
           path: |
             site/.vitepress/dist
-            site/home/.vitepress/dist
           include-hidden-files: true # .well-known/agent-skills
           retention-days: 7
 
@@ -85,7 +84,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: docs-dist
-          path: site
+          path: site/.vitepress/dist
       - name: Accessibility (axe-core)
         run: npm run test:a11y
       - name: Console, page errors and 4xx/5xx sweep
@@ -127,7 +126,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: docs-dist
-          path: site
+          path: site/.vitepress/dist
       - run: npm run test:visual:update
         env:
           CI: "true"
@@ -159,7 +158,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: docs-dist
-          path: site
+          path: site/.vitepress/dist
       - name: Chrome DevTools audit
         run: npm run test:devtools
       - if: always()
@@ -191,7 +190,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: docs-dist
-          path: site
+          path: site/.vitepress/dist
       - run: npm run ${{ matrix.check }}
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -222,7 +221,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: docs-dist
-          path: site
+          path: site/.vitepress/dist
       - name: Serve the built site (root pages at /, docs at /docs/)
         working-directory: site
         env:
@@ -415,7 +414,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: docs-dist
-          path: site
+          path: site/.vitepress/dist
       - name: HTML validation (html-validate, a11y and WCAG rules)
         run: npm run test:html
       - name: Internal links, anchors, letter case and link purpose
@@ -455,7 +454,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: docs-dist
-          path: site
+          path: site/.vitepress/dist
       - name: Restore lychee cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
@@ -470,7 +469,6 @@ jobs:
             --cache --max-cache-age 1d
             --no-progress
             'site/.vitepress/dist/**/*.html'
-            'site/home/.vitepress/dist/**/*.html'
           output: lychee-report.md
           fail: false
           jobSummary: true

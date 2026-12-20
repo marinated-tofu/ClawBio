@@ -75,6 +75,7 @@ function pages(): string[] {
     .filter((f) => f.endsWith('.html'))
     .filter((f) => !fromPublic(BASE + f.replace(/(^|\/)index\.html$/u, '$1')))
     .map((f) => join(DIST, f))
+    .filter((f) => !readFileSync(f, 'utf8').includes('http-equiv="refresh"'))
   const home = walkRoot()
     .filter((f) => f.endsWith('.html'))
     .map((f) => join(HOME_DIST, f))

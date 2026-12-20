@@ -1,6 +1,6 @@
 // Fails when the built site carries a secret, an internal host or IP, a path from someone's machine,
 // or what looks like real patient data (ClawBio docs use the demo genome and synthetic fixtures only).
-// Scans every text file in .vitepress/dist and in home/.vitepress/dist (the root pages, reported as root/...). Documented exceptions (a tutorial that tells readers to open
+// Scans every text file in .vitepress/dist: the docs (docs/) and the root pages, reported as root/.... Documented exceptions (a tutorial that tells readers to open
 // http://localhost:8501 on their own machine) live in checks/guard-allow.json with a reason each.
 //   npm run build && npm run guard
 import { readFileSync } from 'node:fs'

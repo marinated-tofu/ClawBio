@@ -1,5 +1,5 @@
 {
-  "$comment": "Files in the build output allowed over checks/files.mts' caps, each with its reason. A pattern is a regular expression on the path relative to the build (docs/ for .vitepress/dist, root/ for home/.vitepress/dist). An exception that matches no oversized file fails the check, so it is removed once the file is optimised.",
+  "$comment": "Files in the build output allowed over checks/files.mts' caps, each with its reason. A pattern is a regular expression on the path relative to the build (docs/ for the docs in .vitepress/dist/docs, root/ for the rest of .vitepress/dist). An exception that matches no oversized file fails the check, so it is removed once the file is optimised.",
   "exceptions": [
     {
       "pattern": "^docs/presentations/[^/]+/(slides|figures)(/[^/]+)*/[^/]+\\.(png|jpe?g)$",
@@ -18,7 +18,7 @@
       "reason": "Published single-file HTML decks with their images inlined, copied as is."
     },
     {
-      "pattern": "^docs/llms-full\\.txt$",
+      "pattern": "^root/llms-full\\.txt$",
       "reason": "The whole docs as one text file for language models (vitepress-plugin-llms); never loaded by a page."
     },
     {
@@ -26,7 +26,7 @@
       "reason": "A skill's example report, copied from skills/<name>/examples/ as the skill produced it; linked, not loaded by a page."
     },
     {
-      "pattern": "^docs/assets/chunks/@localSearchIndexroot\\.[^/]+\\.js$",
+      "pattern": "^root/assets/chunks/@localSearchIndexroot\\.[^/]+\\.js$",
       "reason": "The local search index: loaded only when search opens (test:size budgets it)."
     },
     {

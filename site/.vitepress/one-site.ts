@@ -94,15 +94,24 @@ export function copyDocsPublic(outDir: string): void {
 }
 
 /**
- * The docs' public/ folder at docs/: served there by the dev server, and its files resolved for the
- * images that docs pages name by their /docs/... URL (Vite then bundles them).
+ * The docs' public/ folder at docs/: served there by the dev server, and the images that docs pages
+ * name by their /docs/... URL resolved to that URL under the base.
  */
 export function docsPublic(): Plugin {
   return {
     name: 'clawbio:docs-public',
+    // `import img from '/docs/assets/x.png'` (Vue's compiled <img src>) is the file's URL as it is,
+    // not a bundled copy: the docs' public files keep their URLs.
     resolveId(id) {
-      const file = id.startsWith('/docs/') ? join(PUBLIC, decodeURI(id.slice('/docs'.length))) : ''
-      return file !== '' && existsSync(file) ? file : null
+      const file = id.startsWith('/docs/')
+        ? join(PUBLIC, decodeURI(id.slice('/docs'.length).replace(/[?#].*$/u, '')))
+        : ''
+      return file !== '' && existsSync(file) ? `\0docs-public:${id}` : null
+    },
+    load(id) {
+      return id.startsWith('\0docs-public:')
+        ? `export default ${JSON.stringify(base + id.slice('\0docs-public:/'.length))}`
+        : null
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

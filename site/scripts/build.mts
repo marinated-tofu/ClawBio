@@ -22,7 +22,7 @@
 // the API). `--only <step>[,<step>]` runs just those steps (the ClawBio/docs cutover workflow runs
 // `--only redirects`, which needs nothing else).
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
@@ -49,7 +49,12 @@ function stage(preview: boolean): void {
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf8' }).split('\0')
   // A preview is served from github.io, so it leaves out the custom domain.
   const skip = preview ? new Set([...NOT_SERVED, 'CNAME']) : NOT_SERVED
-  for (const rel of tracked.filter((r) => r !== '' && isServed(r, skip))) {
+  // Repository files the docs render or replace (generate.mts): exact paths, or folders ending in '/'.
+  const unstaged = JSON.parse(
+    readFileSync(path.join(SITE, '.vitepress', 'generated', 'unstaged.json'), 'utf8'),
+  ) as string[]
+  const replaced = (rel: string): boolean => unstaged.some((u) => (u.endsWith('/') ? rel.startsWith(u) : rel === u))
+  for (const rel of tracked.filter((r) => r !== '' && isServed(r, skip) && !replaced(r))) {
     cpSync(path.join(REPO, rel), path.join(OUT, rel), { recursive: true, verbatimSymlinks: true })
   }
   cpSync(path.join(SITE, '.vitepress', 'dist'), OUT, { recursive: true })

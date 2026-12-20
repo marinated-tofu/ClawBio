@@ -15,19 +15,19 @@
     },
     {
       "rule": "local path",
-      "file": "^(assets/deployment_(docker|railway)\\.md\\.|deployment/(docker|railway)\\.(html|md)$|llms-full\\.txt$)",
+      "file": "^(root/assets/docs_deployment_(docker|railway)\\.md\\.|deployment/(docker|railway)\\.(html|md)$|root/llms-full\\.txt$)",
       "match": "/root/",
       "reason": "Path inside the Ollama container image (/root/.ollama), not a host path."
     },
     {
       "rule": "local path",
-      "file": "^(assets/guide_demo-genome\\.md\\.|guide/demo-genome\\.(html|md)$|llms-full\\.txt$)",
+      "file": "^(root/assets/docs_guide_demo-genome\\.md\\.|guide/demo-genome\\.(html|md)$|root/llms-full\\.txt$)",
       "match": "/Users/example/",
       "reason": "Placeholder home folder in an example."
     },
     {
       "rule": "local path",
-      "file": "^(assets/hackathon_add-python\\.md\\.|hackathon/add-python\\.(html|md)$|llms-full\\.txt$)",
+      "file": "^(root/assets/docs_hackathon_add-python\\.md\\.|hackathon/add-python\\.(html|md)$|root/llms-full\\.txt$)",
       "match": "/Users/yourname/",
       "reason": "Placeholder home folder in an example."
     },
