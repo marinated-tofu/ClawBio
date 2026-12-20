@@ -88,16 +88,10 @@
         "brotli": 12500
       },
       {
-        "name": "page chunk",
+        "name": "page Markdown (the page's words, and the marketplace's rows)",
         "pattern": "\\.md\\.[^/]+\\.js$",
-        "gzip": 1000,
-        "brotli": 900
-      },
-      {
-        "name": "skills directory (skills.html only)",
-        "pattern": "^chunks/SkillsPage\\.[^/]+\\.js$",
-        "gzip": 23500,
-        "brotli": 19000
+        "gzip": 12500,
+        "brotli": 11000
       },
       {
         "name": "page component and its data",

@@ -45,3 +45,9 @@ html:has(.cb-market) {
     animation: none;
   }
 }
+
+/* The permalink VitePress adds to each Markdown heading: the root pages never showed one, and an
+   empty link would be a tab stop with nothing to see. The heading keeps its id. */
+.vp-raw .header-anchor {
+  display: none;
+}

@@ -2,7 +2,7 @@
 // The benchmarks page's live part: the run's meta cards, the totals and one row per skill, read
 // from bench_runs/leaderboard.json at build time. The page's words are in home/benchmarks.md.
 import { data as bench } from '../../../data/leaderboard.data.ts'
-import { STATUS_LABEL, rowView, summaryText, totals } from '../../../data/leaderboard.ts'
+import { STATUS_LABEL, rowView, skillPage, summaryText, totals } from '../../../data/leaderboard.ts'
 import type { Status } from '../../../data/leaderboard.ts'
 import { data as facts } from '../../../data/site-facts.data.ts'
 import { url } from '../url.ts'
@@ -76,7 +76,7 @@ const commitUrl = (sha: string): string => `https://github.com/ClawBio/ClawBio/c
       <tbody>
         <tr v-for="{ row, view } in rows" :key="row.skill">
           <th scope="row">
-            <a class="skill-link" :href="url(`/docs/skills/${row.folder}`)">{{ row.skill }}</a>
+            <a class="skill-link" :href="url(`/docs/skills/${skillPage(row.folder)}`)">{{ row.skill }}</a>
           </th>
           <td>{{ view.passText }}</td>
           <td>

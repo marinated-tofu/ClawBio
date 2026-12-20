@@ -278,9 +278,11 @@ One of the most over-interpreted variants in consumer genomics. Heterozygotes ty
 
 <DeckPart :at="{ slide: 14, part: 4 }">
 Hands-on <em>Practical</em>
+<template #after>
 
 Open Google Colab now {.big}
 
+</template>
 </DeckPart>
 
 <DeckSlide :n="15">

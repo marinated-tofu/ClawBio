@@ -305,9 +305,11 @@ Google Colab is free. ClawBio is MIT-licensed. PGS Catalog is open. All database
 
 <DeckPart :at="{ slide: 13, part: 3 }">
 Hands-on <em>Practical</em>
+<template #after>
 
 Open Google Colab now {.big}
 
+</template>
 </DeckPart>
 
 <DeckSlide :n="14">

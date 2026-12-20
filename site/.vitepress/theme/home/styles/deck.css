@@ -9,11 +9,14 @@
     padding: 0;
   }
 
-  /* The deck fills the window, as its <html> and <body> did; the app's wrappers pass the height on. */
+  /* The deck fills the window, as its <html> and <body> did; the app's wrappers (and those of the
+     page's Markdown, which holds the deck) pass the height on. */
   :root:has(.cb-deck),
   :root:has(.cb-deck) body,
   :root:has(.cb-deck) #app,
   :root:has(.cb-deck) .vp-raw,
+  .vp-raw div:has(> .cb-deck),
+  .vp-raw div:has(> div > .cb-deck),
   .cb-deck {
     height: 100%;
     overflow: hidden;

@@ -10,7 +10,6 @@ const WALK = [
   `${DOCS}community/contributors`,
   `${DOCS}benchmarks/`,
   ROOT,
-  `${ROOT}skills.html`,
   `${ROOT}benchmarks.html`,
   `${ROOT}marketplace.html`,
   `${ROOT}definitions/`,
@@ -85,9 +84,6 @@ test.describe('skip links', () => {
     [`${ROOT}benchmarks.html`, '#content'],
     [`${ROOT}definitions/`, '#content'],
     [`${ROOT}releases/v0.7.0/`, '#content'],
-    [`${ROOT}workshop-30x-wgs.html`, '#about'],
-    [`${ROOT}workshop-variant-interpretation.html`, '#about'],
-    [`${ROOT}skills.html`, '#main'],
   ]
   for (const [path, target] of rootPages) {
     test(`${path} has a skip link to ${target} that moves past the navigation`, async ({ page }) => {

@@ -11,13 +11,7 @@ const SINK = `${DOCS}reference/kitchen-sink`
 /** Swept at every width from 320 to 1440 px, as MDN sweeps its kitchen-sink page. */
 const EVERY_WIDTH = [SINK, DOCS, ROOT]
 /** Swept every 16 px. */
-const STEPPED = [
-  `${DOCS}skills/`,
-  `${DOCS}benchmarks/`,
-  `${DOCS}tutorials/setup`,
-  `${ROOT}skills.html`,
-  `${ROOT}benchmarks.html`,
-]
+const STEPPED = [`${DOCS}skills/`, `${DOCS}benchmarks/`, `${DOCS}tutorials/setup`, `${ROOT}benchmarks.html`]
 /** Pages checked at 200% and 400% zoom. */
 const REFLOW = [...EVERY_WIDTH, ...STEPPED, `${DOCS}community/contributors`, `${ROOT}definitions/`]
 
@@ -74,7 +68,7 @@ test.describe('reflow at 200% and 400% zoom', () => {
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  for (const path of [DOCS, SINK, ROOT, `${ROOT}marketplace.html`, `${ROOT}skills.html`]) {
+  for (const path of [DOCS, SINK, ROOT, `${ROOT}marketplace.html`]) {
     test(`${path}: no animation runs and scrolling is not smooth`, async ({ page }) => {
       await page.goto(path)
       await settle(page)
@@ -99,7 +93,7 @@ test.describe('reduced motion', () => {
 test.describe('forced colors (high contrast)', () => {
   test.use({ forcedColors: 'active', colorScheme: 'dark' })
 
-  for (const path of [DOCS, SINK, ROOT, `${DOCS}skills/`, `${ROOT}skills.html`]) {
+  for (const path of [DOCS, SINK, ROOT, `${DOCS}skills/`]) {
     test(`${path}: focus ring still shows; screenshot for review`, async ({ page }, testInfo) => {
       await page.goto(path)
       await settle(page)
