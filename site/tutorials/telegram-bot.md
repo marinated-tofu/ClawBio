@@ -152,6 +152,8 @@ Discord commands use `!` instead of `/` (e.g. `!demo pharmgx`).
 - Per-user rate limiting prevents abuse (default: 10 messages/hour)
 - Never commit your `.env` file (already in `.gitignore`)
 
+<!--@include: @/.vitepress/generated/fragments/telegram-adapter.md-->
+
 ---
 
 **Next:** [Context Management](/tutorials/context-management) — understand context windows and keep agent runs efficient.

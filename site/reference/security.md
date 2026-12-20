@@ -7,6 +7,8 @@ description: Security principles and best practices for ClawBio skills
 
 ClawBio skills run locally, process sensitive genetic data, and are invoked by AI agents. These are the security principles we follow.
 
+<!--@include: @/.vitepress/generated/fragments/security.md-->
+
 ## Core Principles
 
 1. **Local execution**: genetic data never leaves the user's machine
@@ -34,7 +36,3 @@ ClawBio skills run locally, process sensitive genetic data, and are invoked by A
 - Include tests with expected output checksums
 - Document all filesystem paths your skill accesses in the SKILL.md
 - Always include the ClawBio safety disclaimer in report output
-
-## Reporting Issues
-
-If you discover a security issue in ClawBio or any published skill, please open a private security advisory on the [GitHub repository](https://github.com/ClawBio/ClawBio/security/advisories).

@@ -31,30 +31,7 @@ ClawBio is an open project. Anyone can contribute a skill -- from a simple SKILL
 
 </div>
 
-## Quick Start
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/ClawBio/ClawBio.git
-cd ClawBio
-
-# 2. Scaffold a new skill
-clawbio init my-new-skill
-
-# 3. Edit the generated SKILL.md
-#    Fill in domain decisions, safety rules, inputs/outputs
-
-# 4. Add demo data and implementation (optional for MVP)
-
-# 5. Validate locally
-clawbio validate skills/my-new-skill/
-
-# 6. Submit a pull request
-git checkout -b skill/my-new-skill
-git add skills/my-new-skill/
-git commit -m "Add my-new-skill"
-git push origin skill/my-new-skill
-```
+<!--@include: @/.vitepress/generated/fragments/contributing.md-->
 
 ## What Makes a Good Skill
 
@@ -76,8 +53,3 @@ git push origin skill/my-new-skill
 ## Code of Conduct
 
 ClawBio follows the [Contributor Covenant](https://www.contributor-covenant.org/version/2/1/code_of_conduct/) code of conduct. Be respectful, constructive, and inclusive.
-
-## Questions?
-
-- Open a [GitHub Discussion](https://github.com/ClawBio/ClawBio/discussions)
-- Join our [Discord](https://discord.gg/clawbio)

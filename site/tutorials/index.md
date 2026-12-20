@@ -198,6 +198,18 @@ Hands-on guides to get productive with AI coding tools and ClawBio. Each tutoria
 
 </div>
 
+<h2 class="section-heading">Notebooks</h2>
+
+Each notebook lives in the repository under `docs/` and runs from a source checkout.
+
+| Tutorial                                                                                                          | What you learn                                |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| [Your first skill](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-first-skill.ipynb)                  | Run a skill, read its report and provenance.  |
+| [Build a skill](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-build-a-skill.ipynb)                   | Write a SKILL.md, a script, a demo and tests. |
+| [GWAS workshop](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb)                   | Look up variants and build a polygenic score. |
+| [Variant interpretation](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) | Annotate and prioritise clinical variants.    |
+| [30x WGS workshop](https://github.com/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb)                      | Work with the Corpas 30x reference genome.    |
+
 ## Prerequisites
 
 All tutorials assume you have:
