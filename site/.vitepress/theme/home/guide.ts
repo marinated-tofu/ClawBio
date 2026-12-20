@@ -16,9 +16,8 @@ export interface GuideCard {
   text: string
 }
 
-/** A guide's top: section nav, hero and contents (ids and labels), and its Colab notebook. */
+/** A guide's top: hero and contents (ids and labels), and its Colab notebook. */
 export interface GuideIntro {
-  nav: [string, string][]
   toc: [string, string][]
   badge: string
   lead: string

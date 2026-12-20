@@ -25,6 +25,7 @@ export default defineConfig({
         '.vitepress/theme/home/pages/{SkillsPage,BenchmarksPage,MarketplacePage,LandingPage,DeckGwas,NotFoundPage,Workshop30xWgs}.vue',
         '.vitepress/theme/home/components/**/*.vue',
         '.vitepress/prune-tokens.ts',
+        '.vitepress/md-images.ts',
       ],
       reporter: ['text-summary', 'json-summary', 'json', 'html'],
       reportsDirectory: 'test-results/coverage',

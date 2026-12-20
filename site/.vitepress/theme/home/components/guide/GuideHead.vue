@@ -1,22 +1,12 @@
 <script setup lang="ts">
-// A workshop guide's top: its section nav, hero (title in the default slot) and contents.
+// A workshop guide's top: its hero (title in the default slot) and contents.
 import type { GuideIntro } from '../../guide.ts'
-import { url } from '../../url.ts'
 
 const { intro } = defineProps<{ intro: GuideIntro }>()
 defineSlots<{ default: () => unknown }>()
 </script>
 
 <template>
-  <nav>
-    <a :href="url('/')" class="nav-logo">ClawBio</a>
-    <ul class="nav-links">
-      <li v-for="[id, label] in intro.nav" :key="id">
-        <a :href="`#${id}`">{{ label }}</a>
-      </li>
-    </ul>
-  </nav>
-
   <div class="hero">
     <div class="hero-badge">{{ intro.badge }}</div>
     <h1><slot /></h1>

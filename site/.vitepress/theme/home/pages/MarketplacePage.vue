@@ -64,83 +64,85 @@ provide(REPO_TABLE, {
         </p>
       </header>
 
-      <div class="stats-bar fade-in delay-3">
-        <div class="stat">
-          <span class="stat-value">{{ repos.length }}</span><span class="stat-label">Repositories</span>
+      <main>
+        <div class="stats-bar fade-in delay-3">
+          <div class="stat">
+            <span class="stat-value">{{ repos.length }}</span><span class="stat-label">Repositories</span>
+          </div>
+          <div class="stat"><span class="stat-value">2,000+</span><span class="stat-label">Total Skills</span></div>
+          <div class="stat">
+            <span class="stat-value">{{ ready }}</span><span class="stat-label">OpenClaw Ready</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">{{ partial }}</span><span class="stat-label">Partially Ready</span>
+          </div>
         </div>
-        <div class="stat"><span class="stat-value">2,000+</span><span class="stat-label">Total Skills</span></div>
-        <div class="stat">
-          <span class="stat-value">{{ ready }}</span><span class="stat-label">OpenClaw Ready</span>
-        </div>
-        <div class="stat">
-          <span class="stat-value">{{ partial }}</span><span class="stat-label">Partially Ready</span>
-        </div>
-      </div>
 
-      <div class="controls fade-in delay-3">
-        <div class="search-box">
-          <span class="search-icon" aria-hidden="true">&#x2315;</span>
-          <input
-            v-model="query"
-            type="text"
-            aria-label="Search repos, skills, or domains"
-            placeholder="Search repos, skills, or domains..."
-          />
+        <div class="controls fade-in delay-3">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">&#x2315;</span>
+            <input
+              v-model="query"
+              type="text"
+              aria-label="Search repos, skills, or domains"
+              placeholder="Search repos, skills, or domains..."
+            />
+          </div>
+          <div class="filter-pills">
+            <button
+              v-for="f in FILTERS"
+              :key="f.filter"
+              type="button"
+              class="pill"
+              :class="{ active: filter === f.filter }"
+              :aria-pressed="filter === f.filter"
+              @click="filter = f.filter"
+            >
+              {{ f.label }}
+            </button>
+          </div>
         </div>
-        <div class="filter-pills">
-          <button
-            v-for="f in FILTERS"
-            :key="f.filter"
-            type="button"
-            class="pill"
-            :class="{ active: filter === f.filter }"
-            :aria-pressed="filter === f.filter"
-            @click="filter = f.filter"
-          >
-            {{ f.label }}
-          </button>
+
+        <div class="legend fade-in delay-3">
+          <div class="legend-item">
+            <span class="readiness ready u-p-2px-8px-fs-10px">&#10003; READY</span> SKILL.md + OpenClaw frontmatter
+          </div>
+          <div class="legend-item">
+            <span class="readiness partial u-p-2px-8px-fs-10px">~ PARTIAL</span> SKILL.md but missing metadata
+          </div>
+          <div class="legend-item">
+            <span class="readiness not-ready u-p-2px-8px-fs-10px">&mdash; FRAMEWORK</span> Needs adaptation
+          </div>
         </div>
-      </div>
 
-      <div class="legend fade-in delay-3">
-        <div class="legend-item">
-          <span class="readiness ready u-p-2px-8px-fs-10px">&#10003; READY</span> SKILL.md + OpenClaw frontmatter
+        <div class="section-header fade-in delay-4">
+          <h2>Repositories</h2>
+          <span class="count" aria-live="polite">{{ repoCount(shown.size) }}</span>
         </div>
-        <div class="legend-item">
-          <span class="readiness partial u-p-2px-8px-fs-10px">~ PARTIAL</span> SKILL.md but missing metadata
+
+        <div class="table-wrap fade-in delay-4">
+          <table class="s-table">
+            <SortableHead v-model="repoSort" :columns="repoColumns" />
+            <tbody>
+              <RepoRows v-for="repo in sortedRepos" :key="repo.name" :repo="repo" />
+            </tbody>
+          </table>
         </div>
-        <div class="legend-item">
-          <span class="readiness not-ready u-p-2px-8px-fs-10px">&mdash; FRAMEWORK</span> Needs adaptation
+
+        <div class="section-header fade-in">
+          <h2>ClawBio Native Skills</h2>
+          <span class="count">{{ nativeSkills.length }} skills</span>
         </div>
-      </div>
 
-      <div class="section-header fade-in delay-4">
-        <h2>Repositories</h2>
-        <span class="count" aria-live="polite">{{ repoCount(shown.size) }}</span>
-      </div>
-
-      <div class="table-wrap fade-in delay-4">
-        <table class="s-table">
-          <SortableHead v-model="repoSort" :columns="repoColumns" />
-          <tbody>
-            <RepoRows v-for="repo in sortedRepos" :key="repo.name" :repo="repo" />
-          </tbody>
-        </table>
-      </div>
-
-      <div class="section-header fade-in">
-        <h2>ClawBio Native Skills</h2>
-        <span class="count">{{ nativeSkills.length }} skills</span>
-      </div>
-
-      <div class="table-wrap fade-in">
-        <table class="s-table">
-          <SortableHead v-model="skillSort" :columns="skillColumns" />
-          <tbody>
-            <NativeSkillRow v-for="skill in sortedSkills" :key="skill.name" :skill="skill" />
-          </tbody>
-        </table>
-      </div>
+        <div class="table-wrap fade-in">
+          <table class="s-table">
+            <SortableHead v-model="skillSort" :columns="skillColumns" />
+            <tbody>
+              <NativeSkillRow v-for="skill in sortedSkills" :key="skill.name" :skill="skill" />
+            </tbody>
+          </table>
+        </div>
+      </main>
 
       <footer>
         <p class="u-mb-8px">

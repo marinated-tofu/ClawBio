@@ -16,9 +16,9 @@ provide(CURRENT_SLIDE, deck.current)
     <svg class="progress" aria-hidden="true"><rect :width="`${deck.progress.value}%`" height="100%" /></svg>
     <div class="counter">{{ deck.counter.value }}</div>
 
-    <div class="deck">
+    <main class="deck">
       <slot />
-    </div>
+    </main>
 
     <div class="controls">
       <button type="button" :disabled="deck.current.value === 0" @click="deck.go(-1)">&larr; Prev</button>

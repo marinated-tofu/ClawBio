@@ -15,7 +15,7 @@ import '../styles/definitions.css'
       </ul>
     </nav>
 
-    <div class="wrap">
+    <main class="wrap">
       <div class="eyebrow">Reference definition</div>
       <h1>Agentic genomics</h1>
       <p class="lede">
@@ -246,7 +246,7 @@ import '../styles/definitions.css'
         on the basis of benchmarking performed by its authors. The article's full Declaration of Interests is published
         with it.
       </p>
-    </div>
+    </main>
 
     <footer>
       <div class="wrap">

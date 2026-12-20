@@ -5,8 +5,8 @@ import type { DefaultTheme } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import llmstxt from 'vitepress-plugin-llms'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
-import { mermaidFigures, prerenderDiagrams } from './mermaid.ts'
-import { rowHeaders } from './md-row-headers.ts'
+import { sitePlugins } from './markdown.ts'
+import { prerenderDiagrams } from './mermaid.ts'
 import { pruneTokens } from './prune-tokens.ts'
 import type { Facts } from './types.ts'
 
@@ -235,8 +235,7 @@ export default defineConfig({
     config(md) {
       md.use(groupIconMdPlugin)
       md.use(tabsMarkdownPlugin)
-      md.use(rowHeaders)
-      md.use(mermaidFigures)
+      sitePlugins(md)
       // `{{ facts.pythonMin }}` anywhere in a page, code blocks included, becomes the value from
       // generated/facts.json (pyproject.toml, catalog.json), so pages never hand-type them.
       md.core.ruler.push('clawbio_facts', (state) => {
