@@ -534,6 +534,13 @@
   outline-offset: var(--cb-focus-offset);
 }
 
+/* Code-group tabs are radio inputs hidden under their labels: the label shows the input's focus
+   (WCAG 2.4.7; checks/e2e/keyboard.spec.ts). */
+.vp-code-group .tabs input:focus-visible + label {
+  outline: var(--cb-focus-width) solid var(--cb-focus);
+  outline-offset: calc(-1 * var(--cb-focus-width));
+}
+
 @media (width <= 640px) {
   .vp-doc .tutorial-cards,
   .vp-doc .section-cards {

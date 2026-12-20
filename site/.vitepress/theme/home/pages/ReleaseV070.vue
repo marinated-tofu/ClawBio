@@ -17,7 +17,7 @@ import '../styles/release.css'
       </div>
     </nav>
 
-    <main>
+    <main id="content">
       <header class="hero">
         <div class="wrap">
           <div class="badge">Release v0.7.0 · 3 September 2026</div>

@@ -6,6 +6,7 @@ import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import 'virtual:group-icons.css'
 import './styles.css'
 import SkillStatus from './components/SkillStatus.vue'
+import { searchDialog } from './a11y/search-dialog.ts'
 
 export default {
   extends: DefaultTheme,
@@ -22,5 +23,9 @@ export default {
       defineAsyncComponent(() => import('./components/SkillCatalog.vue')),
     )
     app.component('SkillStatus', SkillStatus)
+    // The search box as a WAI-ARIA modal dialog, with focus returned on close (browser only).
+    if (typeof document !== 'undefined') {
+      searchDialog()
+    }
   },
 } satisfies Theme

@@ -120,7 +120,7 @@ const { open: menuOpen, toggle: toggleMenu, close: closeMenu } = useNavMenu(menu
       </ul>
     </nav>
 
-    <main>
+    <main id="content">
       <a href="https://luma.com/clawbio" target="_blank" rel="noopener noreferrer" class="u-d-block-bg-gradient-plus6"
         >📅 Join the ClawBio community: follow the official calendar for hackathons, workshops, meetups and new events
         &rarr;</a

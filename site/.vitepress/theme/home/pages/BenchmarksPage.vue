@@ -36,7 +36,7 @@ const commitUrl = (sha: string): string => `https://github.com/ClawBio/ClawBio/c
       </ul>
     </nav>
 
-    <main>
+    <main id="content">
       <section class="hero">
         <div class="hero-badge">Public Scientific Correctness Leaderboard</div>
         <h1>We benchmark our skills.<br /><em>We publish the failures.</em><br />We fix them.</h1>

@@ -18,7 +18,21 @@ const pages: Record<string, Component> = {
   'release-v0.7.0': defineAsyncComponent(() => import('./pages/ReleaseV070.vue')),
 }
 
+/**
+ * Where each root page's "Skip to content" link goes: past the site navigation to the page's first
+ * content (WCAG 2.4.1). The skills page has its own link; decks and the marketplace have no navigation.
+ */
+const skipTargets: Record<string, string> = {
+  landing: 'content',
+  benchmarks: 'content',
+  definitions: 'content',
+  'release-v0.7.0': 'content',
+  'workshop-30x-wgs': 'about',
+  'workshop-variant-interpretation': 'about',
+}
+
 const { frontmatter, page } = useData()
+const skipTo = computed(() => (page.value.isNotFound ? undefined : skipTargets[String(frontmatter.value['page'])]))
 const current = computed(() =>
   page.value.isNotFound ? NotFoundPage : (pages[String(frontmatter.value['page'])] ?? NotFoundPage),
 )
@@ -28,6 +42,7 @@ const current = computed(() =>
      (the docs at docs/ are a separate site, and every root page stands alone, as before). -->
 <template>
   <div class="vp-raw">
+    <a v-if="skipTo" class="skip-link" :href="`#${skipTo}`">Skip to content</a>
     <component :is="current" />
   </div>
 </template>

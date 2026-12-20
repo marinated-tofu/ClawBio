@@ -15,7 +15,7 @@ import '../styles/definitions.css'
       </ul>
     </nav>
 
-    <main class="wrap">
+    <main id="content" class="wrap">
       <div class="eyebrow">Reference definition</div>
       <h1>Agentic genomics</h1>
       <p class="lede">
