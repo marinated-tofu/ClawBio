@@ -3,7 +3,7 @@ url: https://clawbio.ai/ClawBio/docs/contributing/author-journey.md
 description: Step-by-step guide to creating a new ClawBio skill from scratch
 ---
 
-# Author a Skill
+# Author a skill
 
 This guide walks you through creating a new bioinformatics skill for ClawBio, from initial idea to submitted pull request.
 
@@ -38,7 +38,7 @@ The SKILL.md is the most important file. It encodes the domain decisions a train
 
 See the [SKILL.md specification](/reference/skillmd-spec) for the full schema.
 
-## Step 3 — Add Demo Data
+## Step 3 — Add demo data
 
 Create synthetic or public-domain test data in `demo/`. Requirements:
 
@@ -70,7 +70,7 @@ if __name__ == "__main__":
     main()
 ```
 
-## Step 5 — Validate and Submit
+## Step 5 — Validate and submit
 
 ```bash
 # Validate your skill structure

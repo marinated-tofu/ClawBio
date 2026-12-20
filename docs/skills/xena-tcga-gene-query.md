@@ -242,7 +242,7 @@ medical decisions.*
 
 ## Output Structure
 
-```
+```text
 <output_dir>/
 ├── report.md              # Primary markdown report
 ├── result.json            # Machine-readable results (API responses)

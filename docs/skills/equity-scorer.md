@@ -108,7 +108,7 @@ Tabular file with columns:
 
 The HEIM Equity Score (0-100) is a composite metric:
 
-```
+```text
 HEIM_Score = w1 * Representation_Index
            + w2 * Heterozygosity_Balance
            + w3 * FST_Coverage
@@ -160,7 +160,7 @@ When the user asks for diversity/equity analysis:
 
 ## Output Structure
 
-```
+```text
 equity_report/
 ├── report.md                 # Full analysis report
 ├── figures/
@@ -235,3 +235,7 @@ of GWAS findings from this cohort to non-European populations.
 * **No data upload**: All computation local. No external API calls for genomic data.
 * **Large file warning**: If VCF > 1GB, warn the user and suggest subsetting or using `cyvcf2`.
 * **Ancestry sensitivity**: Population labels are analytical categories, not identities. Include this disclaimer in reports.
+
+## More files
+
+* [HEIM Equity Report](/skills/equity-scorer/heim-demo-report) report.md

@@ -177,7 +177,7 @@ Rendered examples of every output — `count/rfcount_summary_all_samples.tsv`, `
 
 All paths relative to `--outdir`. See the [1.0.0 output docs](https://nf-co.re/rnastructurome/1.0.0/docs/output/) for the full annotated layout; the parts an agent will point users to most:
 
-```
+```text
 <outdir>/
 ├── count/
 │   └── rfcount_summary_all_samples.tsv     # per-sample mapping/mutation-rate QC summary

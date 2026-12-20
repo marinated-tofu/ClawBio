@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/seq-wrangler/examples/demo-results/report.md
+description: >-
+  Date: 2026-04-19 04:31 UTC Tool: ClawBio Seq Wrangler v0.1.0 Mode: Demo
+  (synthetic data)
 ---
 
 # Seq Wrangler Report

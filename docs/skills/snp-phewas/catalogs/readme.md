@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/snp-phewas/catalogs/readme.md
+description: >-
+  Metadata only: outcome lists, their source snapshots and an outcome mapping.
+  No association statistics.
 ---
 
 # snp-phewas catalogs

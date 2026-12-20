@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/clawpathy-autoresearch/examples/champions/yengo_height_ldsc_h2.md
+description: >-
+  Fire when: user asks to reproduce the LDSC SNP-heritability from Yengo et al.
+  2022 height GWAS.
 ---
 
 # 1. Python version — must show 2.7.x
@@ -88,7 +91,7 @@ echo "Canonical missing file count: $CANONICAL_MISSING" | tee $OUT/env/ld_prefli
 
 If `CANONICAL_MISSING == 0`: set `LD_PREFIX=$CANONICAL_LD` and write to `$OUT/env/ld_resolution.txt`:
 
-```
+```text
 LD_REFERENCE=canonical_1000G_EUR_HM3_noMHC
 LD_PREFIX=<value>
 FALLBACK_USED=false
@@ -591,7 +594,7 @@ echo "Chr-exclusion sensitivity — documenting for reviewer" | tee -a $OUT/sens
 
 Summarise all sensitivity results in `$OUT/sensitivity/sensitivity_report.txt`:
 
-```
+```text
 Sensitivity test 1 (N floor=$N_FLOOR): h2=X.XX intercept=X.XX
 Sensitivity test 2 (constrained intercept=1): h2=X.XX (from h2_constrained.log)
 GC-correction diagnosis: <text from Step 6.1>

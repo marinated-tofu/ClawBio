@@ -98,7 +98,7 @@ SNP genotype data.
 
 ## Example Output
 
-```
+```text
 ╔══════════════════════════════════════════════════════════════╗
 ║  ClawBio · Methylation Cycle Analysis Report                 ║
 ║  Author: Samuel Carmona Aguirre · RUO — Not a medical device ║
@@ -338,7 +338,7 @@ python skills/claw-methylation-cycle/methylation_cycle.py \
 
 ## Output Structure
 
-```
+```text
 <output_dir>/
 ├── report.md
 ├── result.json

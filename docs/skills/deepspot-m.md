@@ -230,7 +230,7 @@ Upstream states the following limitations, quoted from the "Limitations and bias
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                      # Per-gene report with limitations attached
 ├── result.json                    # Per-gene values and run parameters

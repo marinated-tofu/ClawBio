@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/recipes/gtex_v10_direct/readme.md
+description: >-
+  Convert a GTEx v10 per-tissue cis-eQTL nominal-pass bgz into the canonical
+  locuscompare schema.
 ---
 
 # Recipe — GTEx v10 cis-eQTL direct
@@ -27,7 +30,7 @@ GTEx v10 ships per-tissue all-pairs files at:
 
 Columns:
 
-```
+```text
 phenotype_id  variant_id  start_distance  pval_nominal  slope  slope_se
 ```
 

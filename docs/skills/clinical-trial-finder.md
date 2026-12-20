@@ -70,7 +70,7 @@ description: >-
 
 ## Output Structure
 
-```
+```text
 <output_dir>/
 ├── report.md
 ├── report.html

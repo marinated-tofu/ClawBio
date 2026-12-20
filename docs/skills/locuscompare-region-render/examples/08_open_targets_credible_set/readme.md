@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/08_open_targets_credible_set/readme.md
+description: 'You are looking at this Open Targets Platform page:'
 ---
 
 # Example 08 - from an Open Targets credible-set page (IL23R plasma protein × inflammatory bowel disease)

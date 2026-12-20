@@ -1,5 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/polars-bio/references/file_io.md
+description: >-
+  polars-bio reads bioinformatics formats with read (eager) and scan (lazy,
+  streaming) functions, writes with write/sink, and inspects schemas with
+  describe.
 ---
 
 # File I/O

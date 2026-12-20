@@ -125,7 +125,7 @@ export GI_API_KEY=gi_yourkeyhere
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md              # Headline counts, region table, model + timing
 ├── result.json            # Full {data, meta} envelope from the API

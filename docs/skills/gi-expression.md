@@ -159,7 +159,7 @@ Bundled fixture is HBB centred on its canonical TSS, RC'd to gene-sense, scored 
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md
 ├── result.json

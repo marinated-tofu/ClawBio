@@ -142,7 +142,7 @@ The five sections are **additive** — every applicable section contributes poin
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                       # Primary markdown report
 ├── result.json                     # Machine-readable classifications + evidence

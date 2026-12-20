@@ -7,11 +7,11 @@ description: How to contribute skills to ClawBio
 
 ClawBio is an open project. Anyone can contribute a skill -- from a simple SKILL.md-only methodology description to a fully implemented Python skill with demo data and tests.
 
-## Ways to Contribute
+## Ways to contribute
 
 We welcome skills from anyone working in bioinformatics, computational biology, or related fields.
 
-**Join the contributors community on Slack: the [`#all-clawbio` channel](https://clawbioworkspace.slack.com/channels/all-clawbio) ([invite](https://clawbio.ai/join/slack/))**
+**Join the contributors community on Slack: the `#all-clawbio` channel ([invite](https://clawbio.ai/join/slack/))**
 
 ## Set up
 
@@ -19,17 +19,17 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
 (`curl -LsSf https://astral.sh/uv/install.sh | sh` or `brew install uv`). It provides Python 3.12+
 and every dependency, so you do not need a system Python. Then run `uv sync`.
 
-Run every command in this guide and in [`AGENTS.md`](/community/agents) through `uv run`
+Run every command in this guide and in [`AGENTS.md`](/contributing/) through `uv run`
 (`uv run python clawbio.py list`, `uv run pytest ...`): a bare `python` may be missing or older than 3.12.
 
-## Working on an Issue
+## Working on an issue
 
 Claim the issue before you start, so two people do not fix the same thing:
 
 1. Check that nobody has it: look for open PRs that link the issue (`gh pr list --state open --search "<issue#>"`) and read the issue's comments.
 2. If it is free, comment "I'd like to work on this" on the issue. A maintainer will assign it to you.
 
-## How to Contribute a Skill
+## How to contribute a skill
 
 ### 1. Copy the template
 
@@ -40,14 +40,14 @@ cp templates/SKILL-TEMPLATE.md skills/your-skill-name/SKILL.md
 
 ### 2. Define your skill
 
-Use [`templates/SKILL-TEMPLATE.md`](/community/templates/skill-template) as the structural source of truth.
+Use [`templates/SKILL-TEMPLATE.md`](/tutorials/build-a-skill) as the structural source of truth.
 
 Edit `SKILL.md` with:
 
 * **Top-level YAML fields**: `name`, `description`, and `license`
 * **`metadata` fields**: `version`, `author`, `domain`, `tags`, `inputs`, `outputs`, `dependencies`, `demo_data`, and `endpoints`
 * **`metadata.openclaw` fields**: runtime and routing metadata such as `requires`, `always`, `emoji`, `homepage`, `os`, `install`, and `trigger_keywords`
-* **Markdown body**: follow the template sections and keep them aligned with the PR audit expectations in [`AGENTS.md`](/community/agents)
+* **Markdown body**: follow the template sections and keep them aligned with the PR audit expectations in [`AGENTS.md`](/contributing/)
 
 If there is any discrepancy between documents, follow the template for structure and `AGENTS.md` for audit requirements.
 
@@ -55,7 +55,7 @@ If there is any discrepancy between documents, follow the template for structure
 
 If your skill needs Python/R scripts, add them alongside the SKILL.md:
 
-```
+```text
 skills/your-skill-name/
 ├── SKILL.md           # Required
 ├── your_script.py     # Optional
@@ -97,17 +97,17 @@ uv run pytest skills/your-skill-name/tests/ -v
 
 Use pytest's built-in fixtures where needed: `tmp_path` for temporary files and
 `monkeypatch` for environment/cwd changes. See
-[Pytest conventions](/community/agents#pytest-conventions) for the full fixture guidance.
+[Pytest conventions](/contributing/) for the full fixture guidance.
 
 If the skill computes scores, applies thresholds, parses files or converts
 coordinates, include at least one Hypothesis property test. See
-[Property-based tests for maths and parsing](/community/agents#property-based-tests-for-maths-and-parsing)
+[Property-based tests for maths and parsing](/contributing/)
 in `AGENTS.md`.
 
 If the skill has a `--demo`, add a demo snapshot test that pins the demo's
-outputs inline. See [Demo snapshot tests](/community/agents#demo-snapshot-tests).
+outputs inline. See [Demo snapshot tests](/contributing/).
 
-If you changed `SKILL.md` YAML frontmatter, regenerate the catalog:
+If you changed `SKILL.md` YAML frontmatter, regenerate the catalogue:
 
 ```bash
 uv run python scripts/generate_catalog.py
@@ -128,7 +128,7 @@ git push -u origin add-your-skill-name
 **Option B: Submit to ClawHub**
 Follow the [ClawHub submission guide](https://clawhub.ai/docs/submit).
 
-## Skill Guidelines
+## Skill guidelines
 
 1. **Local-first**: No mandatory cloud data uploads. Network calls only for public databases (PubMed, PDB, UniProt).
    Declare every host your code fetches from in the spec's `compatibility` field, as one sentence:
@@ -163,7 +163,7 @@ whole repository rather than of that one skill. So contributed skill code is
 expected to be permissive.
 
 Anything else is an exception. Ask in the PR and say why; we grant them (the
-catalog already carries a few) but they are declared, not assumed.
+catalogue already carries a few) but they are declared, not assumed.
 
 ### 2. Models, weights and reference data: declare, do not relicense
 
@@ -180,7 +180,7 @@ metadata:
 The two extra fields go under `metadata`, not beside `license`. The
 agentskills spec allows only `name`, `description`, `license`, `allowed-tools`,
 `compatibility` and `metadata` at the top level, and `agentskills validate`
-fails the skill on anything else; `metadata` is the free-form key. The catalog
+fails the skill on anything else; `metadata` is the free-form key. The catalogue
 generator reads both placements, so older skills that declare them at the top
 level keep working.
 
@@ -196,18 +196,18 @@ restriction on top of one that already binds, and it propagates the limit to
 code that did not need it.
 
 Many academic genomics models are non-commercial, and skills wrapping them are
-welcome. Declare the fields honestly and the catalog will carry the signal.
+welcome. Declare the fields honestly and the catalogue will carry the signal.
 
 Omit `model_license` / `data_license` if your skill has no such dependency.
 The most restrictive of the three fields governs any given use; see `LICENSE`.
 
-## Naming Conventions
+## Naming conventions
 
 * Skill folder: lowercase, hyphens (`vcf-annotator`, not `VCF_Annotator`)
 * Python files: lowercase, underscores (`equity_scorer.py`)
 * Skill name in YAML: matches folder name exactly
 
-## Code Standards
+## Code standards
 
 * Python 3.12+
 * Type hints encouraged
@@ -215,11 +215,11 @@ The most restrictive of the three fields governs any given use; see `LICENSE`.
 * No hardcoded absolute paths
 * Tests with pytest
 
-## For AI Agents Contributing Skills
+## For AI agents contributing skills
 
 AI coding agents (Codex, Devin, Claude Code, Cursor, etc.) should follow the same workflow as human contributors, plus:
 
-1. Read [`AGENTS.md`](/community/agents) for setup, commands, code style, and project structure
+1. Read [`AGENTS.md`](/contributing/) for setup, commands, code style, and project structure
 2. Read the target skill's `SKILL.md` before modifying any code
 3. Use `uv run python clawbio.py list` to verify skills still load after changes
 4. Run `uv run pytest skills/your-skill-name/tests/ -v` to confirm your skill's tests pass
@@ -227,12 +227,12 @@ AI coding agents (Codex, Devin, Claude Code, Cursor, etc.) should follow the sam
 6. Do not hand-type skill, demo or CLI counts anywhere (README, llms.txt, CITATION.cff, .zenodo.json, .claude-plugin/). The only count is `skill_count` in `skills/catalog.json`, and the README badge reads it live. `tests/test_public_claims.py` fails if a literal count appears in those files.
 7. If `skills/catalog.json` conflicts with `main`, take `main`'s version (`git checkout origin/main -- skills/catalog.json`), run `uv run python scripts/generate_catalog.py` to add your skill back, and commit the result. Never resolve the conflict by hand.
 
-### SKILL.md Quality Checklist
+### SKILL.md quality checklist
 
 Treat this as a contributor summary, not as a second source of truth.
 
-* [`templates/SKILL-TEMPLATE.md`](/community/templates/skill-template) defines the canonical `SKILL.md` structure.
-* [`AGENTS.md`](/community/agents) defines the formal PR audit and conformance checklist.
+* [`templates/SKILL-TEMPLATE.md`](/tutorials/build-a-skill) defines the canonical `SKILL.md` structure.
+* [`AGENTS.md`](/contributing/) defines the formal PR audit and conformance checklist.
 * Every skill should cover `Trigger`, `Scope`, `Workflow`, `Example Output`, `Gotchas`, `Safety`, and `Agent Boundary`.
 * Include synthetic demo data and support `--demo` whenever the skill has executable automation.
 * Add tests for demo mode and the main expected path when the skill includes code.
@@ -241,7 +241,7 @@ Treat this as a contributor summary, not as a second source of truth.
 
 If you are unsure whether a `SKILL.md` is PR-ready, defer to the checklist in `AGENTS.md`.
 
-## 🦖 Skill Ideas We Need
+## 🦖 Skill ideas we need
 
 If you are looking for something to build:
 
@@ -253,7 +253,7 @@ If you are looking for something to build:
 * **Proteomics Analyser**: MaxQuant/DIA-NN wrapper
 * **Spatial Transcriptomics**: Visium/MERFISH analysis
 
-## External Validation
+## External validation
 
 ClawBio skills are independently audited by [clawbio_bench](https://github.com/biostochastics/clawbio_bench), a standalone safety, correctness, and honesty benchmark maintained by Sergey Kornilov (Biostochastics, LLC). The benchmark runs in CI on every PR and produces tamper-evident verdict artifacts.
 
@@ -273,7 +273,7 @@ We commit to triaging all externally reported findings and referencing the findi
 
 Open an issue or reach out via the repo discussions.
 
-## What Makes a Good Skill
+## What makes a good skill
 
 * **Encodes domain decisions**: thresholds, classification rules, guideline references -- not just a wrapper around a tool
 * **Includes demo data**: users can run the skill immediately without sourcing their own data
@@ -281,7 +281,7 @@ Open an issue or reach out via the repo discussions.
 * **References authoritative guidelines**: CPIC, ACMG, EDAM, or other domain standards with DOIs where available
 * **Is reproducible**: deterministic outputs for deterministic inputs, checksummed demo output
 
-## Contribution Types
+## Contribution types
 
 | Type          | What You Provide                      | Review Process                                  |
 | ------------- | ------------------------------------- | ----------------------------------------------- |

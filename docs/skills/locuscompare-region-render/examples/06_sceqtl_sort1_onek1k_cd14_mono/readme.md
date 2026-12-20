@@ -1,5 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/readme.md
+description: >-
+  3 multi-modality demo, family 3 of 4: shows that the same locuscompare
+  orchestrator that handles bulk-tissue eQTL renders also handles single-cell
+  eQTL studies.
 ---
 
 # 07: sceQTL × GWAS: SORT1 in OneK1K CD14+ monocytes × cholesterol-VLDL

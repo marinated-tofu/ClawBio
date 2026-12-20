@@ -91,7 +91,7 @@ When the user asks to search for scientific papers:
 
 BGPT is a remote MCP server. No local installation is required.
 
-```
+```text
 SSE endpoint:              https://bgpt.pro/mcp/sse
 Streamable HTTP endpoint:  https://bgpt.pro/mcp/stream
 ```
@@ -110,7 +110,7 @@ Streamable HTTP endpoint:  https://bgpt.pro/mcp/stream
 
 ### Tool call
 
-```
+```text
 Tool:   search_papers
 Params: query (string, required)
         num_results (integer, optional, default 10)
@@ -227,7 +227,7 @@ rate 65% vs 32%. Median event-free survival 8.3 months vs 2.0 months.
 
 BGPT returns structured JSON via MCP. Each paper result contains:
 
-```
+```text
 {
   "title": "...",
   "doi": "...",

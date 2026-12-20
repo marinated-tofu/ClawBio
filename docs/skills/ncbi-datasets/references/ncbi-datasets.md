@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/ncbi-datasets/references/ncbi-datasets.md
+description: >-
+  Use the following knowledge to help users work with the NCBI Datasets CLI
+  tools (datasets and dataformat).
 ---
 
 # NCBI Datasets CLI Skill

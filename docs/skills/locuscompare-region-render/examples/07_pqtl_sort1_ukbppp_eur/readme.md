@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/readme.md
+description: 3 work was built around. 3), everything else stays on eQTL Catalogue.
 ---
 
 # 08: pQTL × GWAS: SORT1 plasma sortilin in UKB-PPP EUR × cholesterol-VLDL

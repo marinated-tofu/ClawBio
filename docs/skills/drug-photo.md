@@ -103,7 +103,7 @@ Expected output: A single-drug dosage card showing CYP2C19 metaboliser phenotype
 
 The drug photo skill outputs directly to stdout (summary mode) when invoked via `clawbio.py`. The output is a structured dosage card:
 
-```
+```text
 Drug:       Clopidogrel (Plavix)
 Gene:       CYP2C19
 Phenotype:  Normal Metaboliser (*1/*1)
@@ -130,7 +130,7 @@ Source:     CPIC Guideline (2022)
 
 Send a drug photo to any agent host with a vision model. The model identifies the drug and dose from the packaging, then runs:
 
-```
+```bash
 python clawbio.py run drugphoto --demo --drug Plavix --dose 75mg
 ```
 

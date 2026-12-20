@@ -217,7 +217,7 @@ render_block:
 
 Output directory layout:
 
-```
+```text
 <output_dir>/
 ├── report.md                          # Markdown summary + caveats
 ├── <lead>_full_locuscompare.png       # 4-panel LocusCompare PNG

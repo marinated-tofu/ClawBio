@@ -68,7 +68,7 @@ When an agent asks for a regional cis-QTL slice from eQTL Catalogue:
 
 ## Output Structure
 
-```
+```text
 <output_dir>/
 ├── variants.tsv            # one row per variant, GRCh38, ALT-effect β
 ├── collapsed_rows.tsv      # only when duplicate rsID rows were collapsed
@@ -116,7 +116,7 @@ Config schema (JSON or YAML):
 
 Running `--demo sort1_gtex_minor_salivary_gland`:
 
-```
+```text
 info: using bundled demo sort1_gtex_minor_salivary_gland.json
 eqtl-catalogue-region-fetch: 2740 variants -> /tmp/sort1_demo/variants.tsv
   2833 rows read; 93 duplicate rsID rows collapsed (82 variants carry 2 to 4 rsIDs); 2740 variants returned
@@ -154,14 +154,14 @@ outputs:
 
 `<output_dir>/collapsed_rows.tsv` (one line per duplicate rsID copy that was dropped; first row shown):
 
-```
+```text
 variant_id           molecular_trait_id  rsid       kept_rsid   reason
 1_108778690_T_TTATA  ENSG00000134243     rs5776947  rs35423568  duplicate_rsid_row
 ```
 
 `<output_dir>/variants.tsv` (first three rows shown):
 
-```
+```text
 variant_id              chromosome  position_bp  allele_a  allele_b  beta        se        p          maf       molecular_trait_id  study_id
 1_108774974_TCTAC_T     1           108774974    TCTAC     T         -0.119495   0.138769  0.390778   0.170139  ENSG00000134243     QTD000276
 1_108775337_C_T         1           108775337    C         T          0.0777385  0.112256  0.489859   0.3125    ENSG00000134243     QTD000276

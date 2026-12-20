@@ -91,7 +91,7 @@ When the user provides a gene list:
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                    # Full markdown report with figures
 ├── result.json                  # Structured machine-readable findings

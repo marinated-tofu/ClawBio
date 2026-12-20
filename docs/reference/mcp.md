@@ -5,7 +5,7 @@ description: >-
   How to migrate, and the reference for configurations still using it.
 ---
 
-# MCP Server (deprecated)
+# MCP server (deprecated)
 
 ::: warning Deprecated as of ClawBio 0.7.0, removed in 0.8.0
 The MCP server keeps working through the 0.7.x series and prints a notice on stderr
@@ -33,7 +33,7 @@ unaffected. This page is about ClawBio's own server only.
 
 Install the plugin. It ships the skills themselves, not a remote-call shim:
 
-```
+```text
 /plugin marketplace add ClawBio/ClawBio
 /plugin install clawbio
 ```
@@ -172,13 +172,13 @@ and run the pharmgx demo"*.
 
 | Tool                                                                 | Purpose                                                                                                                                 |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `clawbio_list_skills(query)`                                         | Search the skill catalog. An empty query returns everything. Each result carries a `runnable` flag.                                     |
+| `clawbio_list_skills(query)`                                         | Search the skill catalogue. An empty query returns everything. Each result carries a `runnable` flag.                                   |
 | `clawbio_describe_skill(name)`                                       | Return a skill's full `SKILL.md` contract: inputs, outputs, safety rules, demo command. Accepts either the skill name or its CLI alias. |
 | `clawbio_run_skill(skill, demo, input_path, output_dir, extra_args)` | Execute a skill and return its structured result, including output file paths.                                                          |
 
 ### Not every skill is executable
 
-The catalog contains both executable skills and agent-readable ones that ship only a
+The catalogue contains both executable skills and agent-readable ones that ship only a
 `SKILL.md` contract. `clawbio_list_skills` marks each with a `runnable` boolean, and
 `clawbio_run_skill` refuses non-runnable skills with an explicit message rather than
 failing obscurely. Agents should not have to guess.
@@ -188,7 +188,7 @@ failing obscurely. Agents should not have to guess.
 By default the server runs **demo data only**. Passing `input_path` or `output_dir` is
 refused:
 
-```
+```text
 This ClawBio MCP server is restricted to demo data. To let it read and write
 local files, restart it with CLAWBIO_MCP_ALLOW_LOCAL_FILES=1.
 ```

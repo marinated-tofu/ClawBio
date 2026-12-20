@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/polars-bio/references/polars_primer.md
+description: >-
+  ClawBio has no other skill that explains Polars, so this primer establishes
+  the DataFrame context an agent needs before running polars-bio operations.
 ---
 
 # Polars & the Python ecosystem — a polars-bio primer
@@ -39,7 +42,7 @@ for large data; use pandas interop only at the edges of an existing pandas pipel
 
 ## The stack underneath polars-bio
 
-```
+```text
         your analysis (Polars LazyFrame / DataFrame, or pandas)
                               |
                     polars-bio  (.pb accessor, genomic readers, SQL)

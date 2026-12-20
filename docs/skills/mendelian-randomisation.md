@@ -162,7 +162,7 @@ Sensitivity analyses show consistent estimates across IVW, MR-Egger, Weighted Me
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                              # STROBE-MR aligned report
 ├── result.json                            # Machine-readable estimates + sensitivity

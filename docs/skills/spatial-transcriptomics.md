@@ -184,7 +184,7 @@ genes have undefined Moran's I, represented as `null`/blank/`NA`.
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md
 ├── result.json

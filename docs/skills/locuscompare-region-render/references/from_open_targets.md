@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/references/from_open_targets.md
+description: A user looking at an Open Targets Platform credible-set page, for example
 ---
 
 # Starting from an Open Targets page

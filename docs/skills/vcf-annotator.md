@@ -156,7 +156,7 @@ CFTR, APOE, MTHFR) with ClinVar classifications and gnomAD frequencies.
 
 ## Example Output
 
-```
+```text
 ## 🦖 ClawBio VCF Annotator Report
 
 **Input**: demo_variants.vcf
@@ -176,7 +176,7 @@ CFTR, APOE, MTHFR) with ClinVar classifications and gnomAD frequencies.
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                      # Full annotation report
 ├── results.json                   # All variants as structured JSON

@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/02_eqtl_catalogue_x_gwas_catalog/readme.md
+description: >-
+  The headline real-data path. Bundled fetchers handle all data retrieval; you
+  supply only the dataset ids and the lead variant.
 ---
 
 # Example 02 — eQTL Catalogue × GWAS Catalog (canonical chain)

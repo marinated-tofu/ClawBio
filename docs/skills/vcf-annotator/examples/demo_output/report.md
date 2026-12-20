@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/vcf-annotator/examples/demo_output/report.md
+description: >-
+  Input: demovariants.vcf Date: 2026-04-18 19:07 UTC Total variants: 5 HIGH
+  impact: 2 | MODERATE: 3 | LOW: 0<br> ClinVar Pathogenic/Likely Pathogenic: 3
 ---
 
 # ClawBio VCF Annotator Report

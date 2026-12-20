@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/nfcore-scrnaseq-wrapper/changelog.md
+description: >-
+  All notable changes to the nfcore-scrnaseq-wrapper ClawBio skill are
+  documented here. md YAML frontmatter.
 ---
 
 # nfcore-scrnaseq-wrapper — Changelog

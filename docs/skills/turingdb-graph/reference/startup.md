@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/turingdb-graph/reference/startup.md
+description: 'Check whether the package is available, and install it if not:'
 ---
 
 # TuringDB: Startup & Connection

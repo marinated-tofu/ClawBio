@@ -5,7 +5,7 @@ description: >-
   Structural variants, QC metrics, pharmacogenomics. No installation required.
 ---
 
-# 30x Whole-Genome Sequencing Workshop
+# 30x whole-genome sequencing workshop
 
 **No installation. No terminal. No API keys. No cost.** Everything runs in your browser via Google Colab. All you need is a Google account.
 
@@ -46,7 +46,7 @@ This dataset is provided for research and educational purposes only. It must not
 :::
 
 ::: info Ethics approval
-Use of this personal genome data for research was approved by the UNIR Research Ethics Committee (Comite de Etica de la Investigacion) on 28 January 2021, under protocol **PI:029/2020** ("Healthy Genome Project"), with Manuel Corpas as principal investigator.
+Use of this personal genome data for research was approved by the UNIR Research Ethics Committee (Comite de Etica de la Investigacion) on 28 Jan 2021, under protocol **PI:029/2020** ("Healthy Genome Project"), with Manuel Corpas as principal investigator.
 :::
 
 ### What WGS captures that SNP arrays miss
@@ -161,7 +161,7 @@ Google Colab is a free service that lets you run Python code in your browser. Yo
 
 Run the first two code cells. They clone ClawBio and install dependencies. You should see:
 
-```
+```text
 ClawBio loaded successfully
 Skills available: 39
 WGS subsets available: 5

@@ -218,7 +218,7 @@ n_samples   : 42
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md              # Commands run and what each returned
 ├── result.json            # Machine-readable envelope

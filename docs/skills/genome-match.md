@@ -70,7 +70,7 @@ python skills/genome-match/genome_match.py --top 10
 
 ## Output Format
 
-```
+```text
 Rank          Male x Female              Score   Het   Comp   Risk  Flags
    1      einstein-g0 x curie-g0         0.8234  0.650  0.821  0.000  --
    2      darwin-g0   x franklin-g0      0.7891  0.600  0.790  0.000  --

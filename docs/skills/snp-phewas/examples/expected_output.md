@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/snp-phewas/examples/expected_output.md
+description: >-
+  Date: 2026-10-30 17:37 UTC Skill: snp-phewas Version: 0.3.0 Variant (GRCh38):
+  1109274968GT Effect allele: T (other allele G) Datasets: Pan-UK Biobank…
 ---
 
 # Variant PheWAS across biobanks: rs12740374

@@ -157,7 +157,7 @@ and executions if authenticated.
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md              # Summary of Flow API interaction
 ├── result.json            # Machine-readable response data

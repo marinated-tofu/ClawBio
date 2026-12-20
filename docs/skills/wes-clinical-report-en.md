@@ -78,7 +78,7 @@ English-language clinical PDFs with interpretation.
 
 ## Example Output
 
-```
+```text
 Page 1 (cover):
   [Logo Left]                    [Logo Right]
   +---------------------------------------------+
@@ -125,7 +125,7 @@ python skills/wes-clinical-report-en/wes_clinical_report_en.py --demo --output /
 
 ## Output Structure
 
-```
+```text
 <output_dir>/
 ├── <Sample>_WES_Clinical_Report.pdf   # one per sample (demo: demo_WES_Clinical_Report.pdf)
 └── reproducibility/

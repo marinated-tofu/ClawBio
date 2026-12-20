@@ -116,7 +116,7 @@ Expected output: a synthetic five-sample report with three flagged samples.
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md
 ├── result.json

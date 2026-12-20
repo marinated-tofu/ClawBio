@@ -110,7 +110,7 @@ Expected output: A parsed quality control report in `/tmp/bioqc_demo/report.md` 
 
 Running `python clawbio.py run bioqc --demo` produces:
 
-```
+```text
 output/bioqc-demo-<timestamp>/
 ├── report.md                   # QC summary (per-sample pass/warn/fail table)
 ├── figures/

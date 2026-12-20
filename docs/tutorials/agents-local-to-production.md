@@ -6,7 +6,9 @@ description: >-
   model.
 ---
 
-# Build an AI Agent Locally, Then Test It Like You Mean It
+# Agents: Local to production
+
+**Build an AI Agent Locally, Then Test It Like You Mean It**
 
 Build a pharmacogene agent on a local open model, watch every step of its loop, move its tools into a separate server, and find out what changes when you swap the model underneath it.
 
@@ -78,7 +80,7 @@ sys.exit(asyncio.run(main()))
 
 The test is the part worth copying. It passes only if the tool was called **and** the answer contains a value no model could guess. A test that checks "the agent said something plausible" passes on a hallucination.
 
-**What happens when you break it.** These results are from a real run on 31 October 2026.
+**What happens when you break it.** These results are from a real run on 31 Oct 2026.
 
 * The docstring line does nothing when Python runs the function. It is still the only description of the tool the model receives. You can print exactly what the model sees with `FunctionTool(fn)._get_declaration()`.
 * Deleting the docstring did not break it. Replacing it with a lie ("Return the weather for a city") and removing the hint from the instruction did not break it either. The model weighs the name, the parameters and the description together, and `lookup_gene_code(gene: str)` was a strong enough signal on its own. The dangerous case is the reverse: a vague name like `run` or `query`, a misleading description, and twenty tools to choose between. A lying docstring passed this test, which means a test like this would never catch one.
@@ -88,7 +90,7 @@ The test is the part worth copying. It passes only if the tool was called **and*
 
 ADK ships a web interface that shows every event. It needs one folder per agent, an `agent.py`, and a variable named exactly `root_agent`.
 
-```
+```text
 lesson2/gene_agent/__init__.py   ->  from . import agent
 lesson2/gene_agent/agent.py      ->  root_agent = Agent(..., tools=[lookup_gene, list_genes])
 ```

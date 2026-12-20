@@ -1,5 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/spatial-transcriptomics/examples/public_visium_validation.md
+description: >-
+  Validation date: 2026-09-21. This case uses measured public SpaceRanger
+  counts, not the synthetic demo. No patient data or downloaded matrices are
+  committed.
 ---
 
 # Public Visium validation: Human Lymph Node

@@ -125,7 +125,7 @@ datasets summary genome taxon 'saccharomyces cerevisiae' \
 **Expected output**: one header row followed by one TSV data row per reference assembly; columns match the `--fields` values in order.
 Look like this:
 
-```
+```text
 Assembly Accession	Organism Name	Assembly Level	Assembly Release Date
 GCF_000146045.2	Saccharomyces cerevisiae S288C	Complete Genome	2014-12-17
 ```
@@ -134,7 +134,7 @@ GCF_000146045.2	Saccharomyces cerevisiae S288C	Complete Genome	2014-12-17
 
 After `unzip ncbi_dataset.zip -d my_dataset/`, the extracted archive contains:
 
-```
+```text
 my_dataset/
 ├── ncbi_dataset/
 │   └── data/

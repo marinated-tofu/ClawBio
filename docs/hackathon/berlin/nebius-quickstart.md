@@ -5,7 +5,7 @@ description: >-
   minutes. The starting point for every Berlin challenge.
 ---
 
-# Nebius Quickstart
+# Nebius quickstart
 
 ::: warning You probably do not need this page today
 
@@ -144,7 +144,7 @@ python3 examples/nebius_agent.py \
 
 This is a real run, on 12 August, trimmed only for length:
 
-```
+```text
 Model    : Qwen/Qwen3-235B-A22B-Instruct-2507
 Question : Which variants are genuinely rare and high-impact, and which ones can you not tell either way?
 

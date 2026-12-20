@@ -121,7 +121,7 @@ export GI_API_KEY=gi_yourkeyhere
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md              # Site table (name, span, type, strand, score)
 ├── result.json            # Full {data, meta} envelope

@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/dnasp/contributors.md
+description: >-
+  David De Lorenzo (@drdaviddelorenzo) Python reimplementation, ClawBio
+  adaptation, test suite, documentation.
 ---
 
 # Contributors

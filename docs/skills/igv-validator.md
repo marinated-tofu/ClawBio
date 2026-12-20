@@ -192,7 +192,7 @@ IGV screenshots: 7 image(s) in `figures/igv/`.
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md              # Primary markdown report
 ├── report.html            # Self-contained HTML report (images embedded)
@@ -211,7 +211,7 @@ output_directory/
 
 A summary (`--summarize`, or each `--samplesheet` run folder) adds:
 
-```
+```text
 summary_folder/
 ├── summary.html             # The one page: curated calls vs IGV, raw calls, links to everything
 ├── summary.tsv              # Every call and field

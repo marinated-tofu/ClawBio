@@ -101,7 +101,7 @@ Bundled biology demos in `examples/`:
 
 ## Output Structure
 
-```
+```text
 <output_dir>/
 ├── report.md
 ├── variants.tsv
@@ -116,7 +116,7 @@ Bundled biology demos in `examples/`:
 
 Running `--demo` (SORT1 × cholesterol-VLDL):
 
-```
+```text
 info: using bundled demo sort1_cholesterol_vldl.json
 gwas-catalog-region-fetch: 2914 variants -> /tmp/sort1_vldl_demo/variants.tsv
   source: GCST90269602 (cholesterol in medium VLDL)
@@ -145,7 +145,7 @@ outputs:
 
 `<output_dir>/variants.tsv` (first three rows shown):
 
-```
+```text
 variant_id              chromosome  position_bp  allele_a  allele_b  beta        se        p          eaf       odds_ratio  ci_lower  ci_upper  study_id
 1_108774974_TCTAC_T     1           108774974    TCTAC     T          0.0123     0.0089     0.165     0.171                                     GCST90269602
 1_108775337_C_T         1           108775337    C         T         -0.0205     0.0095     0.031     0.314                                     GCST90269602

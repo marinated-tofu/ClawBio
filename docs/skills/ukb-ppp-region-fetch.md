@@ -101,7 +101,7 @@ When an agent asks for a regional pQTL slice from UKB-PPP:
 
 ## Output Structure
 
-```
+```text
 <output_dir>/
 ├── variants.tsv            # harmonised regional slice
 ├── manifest.yaml           # provenance (manifest.json if PyYAML is missing)
@@ -147,7 +147,7 @@ Config schema (JSON or YAML):
 
 Running `--demo sort1_ukb_ppp_eur` (see `examples/expected_output.md` for the full reproduction):
 
-```
+```text
 info: using bundled demo
 ukb-ppp-region-fetch: ~120,000 variants -> /tmp/sort1_ukbppp_demo/variants.tsv
   source: UKB-PPP | SORT1 (Q99523, OID20213) | European (discovery) (EUR)

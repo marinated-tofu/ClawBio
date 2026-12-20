@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/references/entry_points.md
+description: >-
+  locuscompare renders one pair: one molecular QTL (the exposure) and one GWAS
+  (the outcome) around one lead variant.
 ---
 
 # Where a locuscompare run starts

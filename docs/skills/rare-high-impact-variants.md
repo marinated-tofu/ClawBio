@@ -150,7 +150,7 @@ Of 6 carried, annotated variants, 5 are high-impact (loss-of-function). Of those
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md              # Primary markdown report
 ├── result.json            # Machine-readable results

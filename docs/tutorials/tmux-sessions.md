@@ -3,7 +3,9 @@ url: https://clawbio.ai/ClawBio/docs/tutorials/tmux-sessions.md
 description: Run multiple AI coding sessions side-by-side with tmux.
 ---
 
-# Running Multiple Sessions with tmux
+# tmux sessions
+
+**Running Multiple Sessions with tmux**
 
 tmux lets you run multiple AI coding sessions side-by-side, each in its own terminal. This is useful when working on different parts of a project at the same time (e.g. frontend and backend).
 
@@ -51,7 +53,7 @@ set -g status-right "#[fg=colour136]%H:%M "
 set -sg escape-time 10
 ```
 
-## Add Shell Aliases
+## Add shell aliases
 
 Add the following to your `~/.zshrc` (or `~/.bashrc`):
 
@@ -78,7 +80,7 @@ Then reload your shell:
 source ~/.zshrc
 ```
 
-## Quick Start
+## Quick start
 
 ```bash
 # Start a session named "frontend"
@@ -91,7 +93,7 @@ claude-work frontend
 claude-work backend
 ```
 
-## Switching Between Sessions
+## Switching between sessions
 
 | Shortcut       | Action                        |
 | -------------- | ----------------------------- |

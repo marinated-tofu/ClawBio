@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/guide/concepts/skill-lifecycle.md
+description: >-
+  How a skill enters ClawBio, how it is re-measured as models improve, and how
+  it leaves. 0, 2026-09-17. md says who decides.
 ---
 
 # Skill lifecycle
@@ -38,7 +41,7 @@ default and never retired on accuracy parity alone.
 
 ## Tiers and admission
 
-Tiers follow the maintainers' decision of 2026-08-07: **research**, **benchmarked**, and
+Tiers follow the maintainers' decision of 7 Aug 2026: **research**, **benchmarked**, and
 **clinical** (deferred until a regulator's decision exists). A skill is admitted at the tier its
 evidence supports, never at the tier its author hopes for.
 
@@ -94,3 +97,14 @@ that disagreement is visible later.
 
 Not a promise that any skill is clinically valid. Not a standard. Not a substitute for the
 benchmark card, which is the only evidence that counts for the benchmarked tier.
+
+## Retired skills
+
+The record referenced by [docs/skill-lifecycle.md](/guide/concepts/skill-lifecycle): every skill
+removed from the catalogue, with the date, the evidence and who decided. Nothing is deleted —
+a retired skill's folder moves to `skills/RETIRED/<name>/` with its history intact.
+
+Empty until the first retirement.
+
+| Skill | Date | Evidence | Decided by |
+|---|---|---|---|

@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/eqtl-catalogue-region-fetch/examples/expected_output.md
+description: >-
+  Input: examples/input.json — fetches a 1 Mb window around SORT1 from the GTEx
+  minor salivary gland ge-eQTL dataset (QTD000276).
 ---
 
 # Expected output — SORT1 minor salivary gland ge-eQTL slice
@@ -23,7 +26,7 @@ GTEx minor salivary gland ge-eQTL dataset (QTD000276).
   * `quant_method`: `ge`
   * `dataset_release`: `v7+` (current eQTL Cat release)
 * `variants`: list of `RegionVariant` rows in canonical schema:
-  ```
+  ```text
   variant_id        chromosome  position    ref  alt  beta      se      p_value     maf     molecular_trait_id  dataset_id
   1_108774968_G_A   1           108774968   G    A    0.0123   0.045   0.78        0.12    ENSG00000134243     QTD000276
   ...

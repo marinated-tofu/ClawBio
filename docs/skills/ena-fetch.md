@@ -207,7 +207,7 @@ SAMEA111350649  ERR10181254  Arabidopsis thaliana  NA   mature non-fertilized ov
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md              # Commands run and what each returned
 ├── result.json            # Machine-readable envelope

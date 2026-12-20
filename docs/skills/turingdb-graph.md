@@ -173,7 +173,7 @@ This output must not be used for clinical decision-making.*
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md              # Markdown report (build summary, cohort analysis, or query results)
 ├── summary.json           # Structured JSON (counts, stats, query metadata)

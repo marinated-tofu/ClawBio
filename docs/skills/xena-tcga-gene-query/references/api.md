@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/xena-tcga-gene-query/references/api.md
+description: >-
+  Base URL defaults to http://biotree.top:38123/ucscxena/ (primary, fast).
+  Fallback: https://ucscxenatoolspy.onrender.com.
 ---
 
 # API Reference

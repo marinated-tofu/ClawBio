@@ -5,13 +5,13 @@ description: >-
   cheap and accurate.
 ---
 
-# Context Management
+# Context management
 
 Long agent sessions fill the context window, burying your instructions under noise. The model forgets your conventions, hallucinates file contents, and every reply costs more. This tutorial explains how to manage context effectively when running ClawBio skills.
 
 ***
 
-## What Is Context?
+## What is context?
 
 Every message re-sends the **entire conversation** to the API — your rules, all previous messages, every tool output. This bundle is the **context window**, measured in tokens (~0.75 words each).
 
@@ -23,7 +23,7 @@ Every message re-sends the **entire conversation** to the API — your rules, al
 * **Bash/test output** — a single stack trace ≈ 5k–20k tokens (the silent killer)
 * **Web search results** — 5k–10k per search
 
-## Context Rot and Cost
+## Context rot and cost
 
 **Context rot** happens past ~70% capacity: early instructions get buried, the model attends to recent noise over old rules, and hallucinations increase.
 
@@ -41,17 +41,17 @@ Every message re-sends the **entire conversation** to the API — your rules, al
 
 For up-to-date pricing, see [models.dev](https://models.dev/).
 
-## Why This Matters for ClawBio
+## Why this matters for ClawBio
 
 ClawBio skills generate substantial output — genomic reports, variant tables, pipeline logs. A typical multi-skill session can fill 50% of the context window in 10–15 turns. If you're chaining skills (e.g. PharmGx → NutriGx → Profile Report), context management becomes essential.
 
-## The Solutions
+## The solutions
 
-### `/clear` — Full Reset
+### `/clear` — Full reset
 
 Resets the conversation entirely. Zero history, zero tool outputs, back to just the system prompt. Use it **between unrelated tasks** or when a session has gone off track.
 
-### `/compact` — Summarise and Continue
+### `/compact` — Summarise and continue
 
 Summarises the entire conversation into a structured digest (~5k tokens) and discards the raw history — typically a **97% reduction**. Unlike `/clear`, it preserves continuity: decisions, file states, and completed work survive in the summary.
 
@@ -61,11 +61,11 @@ Summarises the entire conversation into a structured digest (~5k tokens) and dis
 | When to use   | Between tasks | Mid-task, keep continuity |
 | Cost          | Free          | One summary call          |
 
-### Check Your Context
+### Check your context
 
 Use `/context` at any time to see how full the window is:
 
-```
+```text
 ❯ /context
 
   Context Usage
@@ -78,7 +78,7 @@ Use `/context` at any time to see how full the window is:
   Free space:       140k tokens (69.8%)
 ```
 
-## Best Practices for ClawBio Sessions
+## Best practices for ClawBio sessions
 
 1. **One skill per session** when possible — run PharmGx, compact, then run NutriGx
 2. **Compact after large outputs** — if a skill dumps a 500-line report into the context, compact before continuing

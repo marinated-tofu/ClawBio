@@ -12,6 +12,10 @@ description: >-
 
 Corpas M, Iacoangeli A, Bourdenx M, Aldraimli M, Jabalameli MR, Skene N, Guio H, Fatumo S. *Authored skills improve accuracy in agentic pharmacogenomics but do not establish end-to-end clinical validation.* Cell Genomics 7, 101449 (2027). Open access, CC BY 4.0.
 
+[Read the paper](https://doi.org/10.1016/j.xgen.2026.101449){.md-button .md-button--primary}
+[ClawBio on GitHub](https://github.com/ClawBio/ClawBio){.md-button}
+[Write-up](https://manuelcorpas.com/2026/12/10/cell-genomics-trust-is-engineered-agentic-genomics/){.md-button}
+
 ***
 
 ## The question

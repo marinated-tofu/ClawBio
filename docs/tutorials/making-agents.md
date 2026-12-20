@@ -3,13 +3,15 @@ url: https://clawbio.ai/ClawBio/docs/tutorials/making-agents.md
 description: Create specialised AI agents with custom instructions, temperature, and tools.
 ---
 
-# Building Specialised AI Agents for Your Workflow
+# Building custom agents
+
+**Building Specialised AI Agents for Your Workflow**
 
 AI coding tools allow you to create custom agents (called "skills") that specialise in specific tasks. This tutorial shows you how to build your own.
 
 ***
 
-## What Are Custom Agents?
+## What are custom agents?
 
 Custom agents are specialised AI personas you can invoke for specific tasks. They have:
 
@@ -17,11 +19,11 @@ Custom agents are specialised AI personas you can invoke for specific tasks. The
 * **Custom temperature** (creativity vs consistency)
 * **Custom tools** (what they can access)
 
-## Where to Store Agents
+## Where to store agents
 
 Create a `~/.opencode/skills/` directory:
 
-```
+```text
 ~/.opencode/
   skills/
     code-reviewer/
@@ -30,7 +32,7 @@ Create a `~/.opencode/skills/` directory:
       skill.yaml
 ```
 
-## Agent Configuration File
+## Agent configuration file
 
 Each agent needs a `skill.yaml` file:
 
@@ -59,7 +61,7 @@ system_prompt: |
   Be specific with line numbers and suggest concrete fixes.
 ```
 
-## Example: Code Reviewer Agent
+## Example: Code Reviewer agent
 
 Create `~/.opencode/skills/code-reviewer/skill.yaml`:
 
@@ -122,14 +124,14 @@ system_prompt: |
 @code-reviewer please review this file
 ```
 
-## Temperature Guide
+## Temperature guide
 
 * **0.0-0.3**: Precise, factual, consistent (good for code review, documentation)
 * **0.4-0.6**: Balanced (good for general coding tasks)
 * **0.7-0.9**: Creative, exploratory, varied (good for research, brainstorming, design)
 * **1.0+**: Very creative but potentially unfocused
 
-## Tips for Creating Agents
+## Tips for creating agents
 
 1. **Be specific**: The more detailed your system prompt, the more consistent the behaviour
 2. **Use examples**: Include example inputs/outputs in your prompt
@@ -137,7 +139,7 @@ system_prompt: |
 4. **Set boundaries**: What should the agent NOT do?
 5. **Iterate**: Test your agent and refine the prompt based on results
 
-## Advanced: Custom Tools
+## Advanced: Custom tools
 
 You can give your agent access to specific tools:
 
@@ -163,7 +165,7 @@ tools:
   - python
 ```
 
-## Next Steps
+## Next steps
 
 Try creating:
 

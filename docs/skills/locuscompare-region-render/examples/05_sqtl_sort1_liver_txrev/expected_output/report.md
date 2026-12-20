@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md
+description: locuscompare report.
 ---
 
 # locuscompare report

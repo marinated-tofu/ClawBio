@@ -118,7 +118,7 @@ Expected output: a report for a bundled 20-variant synthetic VCF, an `annotated_
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                      # Markdown summary of prioritized findings
 ├── result.json                    # Structured annotation results and summary metrics

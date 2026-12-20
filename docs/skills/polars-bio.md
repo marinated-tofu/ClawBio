@@ -84,7 +84,7 @@ nothing else. Annotation, calling, QC, and phylogenetics live in other skills.
 polars-bio extends **Polars** (a Rust-backed, Apache Arrow-native DataFrame library)
 with genomics. The stack:
 
-```
+```text
 Polars (LazyFrame/DataFrame)  ->  Apache Arrow (columnar memory)
    ->  Apache DataFusion (query/SQL engine)  ->  datafusion-bio (BED/VCF/BAM/... readers)
 ```

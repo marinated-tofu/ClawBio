@@ -28,7 +28,7 @@ by an LLM against a paper/task-specific rubric.
 
 ## Core idea
 
-```
+```text
   propose (sonnet)  →  execute (sonnet, shell)  →  judge (opus, rubric)
        ↑                                                       │
        └──────── feedback: verdict + recommended edits ────────┘
@@ -95,7 +95,7 @@ executor's full transcript to `WORKSPACE/executor_runs/iter-NNN.log`.
 
 ## Workspace layout
 
-```
+```text
 workspace/
   task.json                  # task metadata + loop knobs
   rubric.md                  # LLM-judge rubric (the heart of the system)

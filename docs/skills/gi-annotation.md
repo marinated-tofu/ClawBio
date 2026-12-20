@@ -120,7 +120,7 @@ Bundled fixture is the TP53 locus (19 kbp). Expect several transcripts — TP53 
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md
 ├── result.json

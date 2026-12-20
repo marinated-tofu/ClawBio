@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/01_synthetic_demo/readme.md
+description: >-
+  A 200-variant synthetic locus where exposure and outcome share a known
+  co-localizing causal variant at chr1:500000:A>T.
 ---
 
 # Example 01 — Synthetic offline demo

@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/snp-phewas/references/citations.md
+description: >-
+  Full references, with DOI and PMID, for the three biobanks and the methods the
+  skill uses.
 ---
 
 # Citations

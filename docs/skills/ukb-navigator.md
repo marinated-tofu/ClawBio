@@ -64,7 +64,7 @@ When the user asks about UK Biobank data:
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                    # Full markdown report with matched fields
 ├── matched_fields.csv           # Structured table of matching fields

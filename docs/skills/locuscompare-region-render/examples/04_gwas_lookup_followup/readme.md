@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/04_gwas_lookup_followup/readme.md
+description: >-
+  You ran gwas-lookup rs<id>, saw a striking GWAS + eQTL pair in its CSV tables,
+  and want to visualize the regional pattern around that variant.
 ---
 
 # Example 05 — gwas-lookup follow-up

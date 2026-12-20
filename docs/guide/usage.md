@@ -1,5 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/guide/usage.md
+description: >-
+  The README covers install. This page covers everything else: the Python
+  library, Claude Code, slash commands, every demo, your own data, tests and
+  dependencies.
 ---
 
 # Using ClawBio
@@ -31,7 +35,7 @@ result = run_skill("gwas-lookup", rsid="rs3798220", output="/tmp/report")
 
 Inside [Claude Code](https://claude.ai/claude-code):
 
-```
+```text
 /plugin marketplace add ClawBio/ClawBio
 /plugin install clawbio
 ```
@@ -40,7 +44,7 @@ All skills are then available as agent-routable commands. Alternatively, clone t
 
 > **Needs Claude Code 2.1.277+** (`claude --version`, `claude update`): native `AGENTS.md` support landed there, and older versions read only `CLAUDE.md`, which this repo no longer ships. Every other agent reads `AGENTS.md` regardless of version.
 
-## Slash Commands
+## Slash commands
 
 The repository also ships reusable slash commands in [`commands/`](https://github.com/ClawBio/ClawBio/tree/main/commands) for Claude Code and compatible agents:
 

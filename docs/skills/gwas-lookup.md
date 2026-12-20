@@ -119,7 +119,7 @@ When the user asks to look up a variant:
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                    # Full markdown report
 ├── result.json                  # Standardised result envelope

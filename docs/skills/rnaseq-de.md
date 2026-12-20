@@ -91,7 +91,7 @@ This skill performs differential expression on bulk RNA-seq or pseudo-bulk count
 
 ## Output Structure
 
-```
+```text
 rnaseq_de_report/
 ├── report.md
 ├── result.json

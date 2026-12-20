@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/omics-target-evidence-mapper/examples/expected_output.md
+description: 'The demo should produce:'
 ---
 
 # Expected demo output

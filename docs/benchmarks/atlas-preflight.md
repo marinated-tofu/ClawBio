@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/benchmarks/atlas-preflight.md
+description: >-
+  Offline check of whether two declared observation metadata exports support a
+  donor-disjoint, cell-disjoint benchmark split.
 ---
 
 # Atlas benchmark preflight

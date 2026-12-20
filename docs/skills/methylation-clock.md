@@ -96,7 +96,7 @@ The targets, tissues, and units come from the [PyAging clock catalogue](https://
 
 ### Output Structure
 
-```
+```text
 methylation_clock_report/
 ├── report.md
 ├── result.json

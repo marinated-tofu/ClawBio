@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/igv-validator/references/methodology.md
+description: >-
+  How each call type is counted, flagged and given a status. Thresholds and
+  their sources are in the skill's SKILL.md ## Algorithm / Methodology.
 ---
 
 # igv-validator methodology

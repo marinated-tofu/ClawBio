@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/readme.md
+description: 3 multi-modality demo, family 2 of 4.
 ---
 
 # 06. sQTL × GWAS: SORT1 transcript usage in GTEx liver × cholesterol-VLDL

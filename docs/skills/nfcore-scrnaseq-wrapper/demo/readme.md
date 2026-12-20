@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/nfcore-scrnaseq-wrapper/demo/readme.md
+description: >-
+  Uses the upstream nf-core/scrnaseq -profile test dataset (no local files
+  required; no real patient or sample data is bundled in this repository). 0.
 ---
 
 # nfcore-scrnaseq-wrapper — demo

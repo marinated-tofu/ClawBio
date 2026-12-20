@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/igv-validator/references/cli-options.md
+description: 'py. md ## CLI Reference has the everyday commands.'
 ---
 
 # igv-validator CLI options

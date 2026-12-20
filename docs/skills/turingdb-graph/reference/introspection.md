@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/turingdb-graph/reference/introspection.md
+description: >-
+  Before writing queries against a graph you don't know, use these procedures to
+  understand its shape:
 ---
 
 # TuringDB: Introspection & Versioning

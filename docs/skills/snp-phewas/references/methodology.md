@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/snp-phewas/references/methodology.md
+description: >-
+  How the skill reads, orients, accounts for and harmonizes each biobank's
+  outcomes.
 ---
 
 # SNP PheWAS methodology

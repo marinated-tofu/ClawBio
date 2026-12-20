@@ -168,7 +168,7 @@ When the user asks for a polygenic risk score calculation:
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── prs_report.md          # Full narrative report with risk categories
 ├── prs_results.json       # Compact per-score result records
@@ -265,7 +265,7 @@ replay imports.
 
 The PRS is computed using the standard additive dosage model:
 
-```
+```text
 PRS = SUM(dosage_i * beta_i)
 ```
 
@@ -286,7 +286,7 @@ Population reference distributions for the 6 curated demo panels are stored in `
 
 For scores beyond the 6 curated ones, query the PGS Catalog REST API:
 
-```
+```text
 ## Search by trait
 GET https://www.pgscatalog.org/rest/score/search?trait_id=EFO_0001360
 

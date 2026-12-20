@@ -179,7 +179,7 @@ Running `--demo` prints three sections using synthetic offline data:
 
 ## Output Structure
 
-```
+```text
 stdout (markdown)
 ├── # 🔬 Labstep — <title>        ← experiments section
 │   ├── ## [ID] <experiment name>
@@ -205,7 +205,7 @@ stdout (markdown)
 
 With `--output DIR`, the same content is also written to disk:
 
-```
+```text
 DIR/
 ├── report.md
 ├── result.json

@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/chains/finemapping_chain/readme.md
+description: The natural statgen workflow.
 ---
 
 # Example 04 — fine-mapping chain (ClawBio-internal)

@@ -91,7 +91,7 @@ When the user provides an article identifier:
 
 4. **List available files**: For each repository accession, enumerate all available files and their extensions. Present this list to the user clearly:
 
-   ```
+   ```text
    Found 14 files across 2 repositories:
 
    GEO (GSE123456):
@@ -191,7 +191,7 @@ Expected output: Downloads 2 small public files from a Zenodo demo accession, wr
 
 ## Example Output
 
-```
+```text
 article-data-fetcher — Download Report
 Article: "Single-cell RNA sequencing reveals…"
 DOI: 10.1038/s41586-021-03819-2
@@ -216,7 +216,7 @@ Output directory: ./downloads/GSE123456/
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md
 ├── manifest.json

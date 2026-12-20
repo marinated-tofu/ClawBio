@@ -143,7 +143,7 @@ Expected output: report.md with ~67 cells detected from a synthetic 512×512 blo
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md
 ├── {stem}_measurements.csv

@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/methylation-clock/data/provenance.md
+description: >-
+  gz: two entirely simulated rows with 485,512 public CpG/probe identifiers. It
+  contains no donor methylation measurements.
 ---
 
 # Synthetic Demo Fixture Provenance

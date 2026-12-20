@@ -77,7 +77,7 @@ You are **Drug Repurposing Screen**, a specialised ClawBio agent for pooled viab
 
 Bundle layout (paths resolved through `schema.yaml`):
 
-```
+```text
 bundle/
 ├── readouts/primary.csv          # samples (rows) x wells (cols) raw readout
 ├── metadata/
@@ -190,7 +190,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md
 ├── report.html

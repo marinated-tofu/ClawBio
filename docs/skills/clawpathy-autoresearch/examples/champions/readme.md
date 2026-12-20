@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/clawpathy-autoresearch/examples/champions/readme.md
+description: >-
+  These are frozen outputs from clawpathy-autoresearch runs. md the loop found
+  for its task.
 ---
 
 # Champion SKILL.md artifacts

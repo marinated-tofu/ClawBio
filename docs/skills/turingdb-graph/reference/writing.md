@@ -1,5 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/turingdb-graph/reference/writing.md
+description: >-
+  All writes (CREATE, SET) require the change workflow. TuringDB uses git-like
+  branching — writes happen inside an isolated change that is then submitted to
+  main.
 ---
 
 # TuringDB: Writing Data

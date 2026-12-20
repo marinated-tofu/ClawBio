@@ -114,7 +114,7 @@ Bundled fixture is an active-promoter region from chr19. Expect dense annotation
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md
 ├── result.json

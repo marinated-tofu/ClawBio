@@ -44,7 +44,7 @@ before committing computational or experimental resources.
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                      # Markdown report with scoring and rationale
 ├── validation_report.json         # Machine-readable results with evidence objects

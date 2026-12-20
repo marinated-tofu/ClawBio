@@ -74,7 +74,7 @@ python skills/recombinator/recombinator.py \
 
 ## Output Format
 
-```
+```text
 ID:     g1-001-a3f2c1
 Sex:    Female (XX)
 Health: 0.9500

@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/ld-1000g-region-compute/examples/expected_output.md
+description: >-
+  Input: examples/input.json (computes pairwise r² between 1109274968GT
+  (rs646776) and three nearby variants on the 1000G EUR Phase 3 reference).
 ---
 
 # Expected output: r² between SORT1 lead and three nearby variants
@@ -21,7 +24,7 @@ Input: `examples/input.json` (computes pairwise r² between `1_109274968_G_T`
 
 Sample expected output (real values vary):
 
-```
+```text
 panel: 1000g_phase3_v5b_grch38_basic (EUR)
 plink: PLINK v1.90b6.27 64-bit (2023-05-09)
 pairs:

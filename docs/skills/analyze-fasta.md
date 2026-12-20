@@ -174,7 +174,7 @@ _ClawBio is a research and educational tool. It is not a medical device and does
 
 ## Output Structure
 
-```
+```text
 <output_dir>/
 ├── report.md              # Primary markdown report
 ├── report.html            # Standalone visual report

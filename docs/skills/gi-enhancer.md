@@ -113,7 +113,7 @@ Bundled fixture is the Drosophila *eve* (even-skipped) locus (chr2R:9972000-9982
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md
 ├── result.json

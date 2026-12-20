@@ -152,7 +152,7 @@ field against those sources.
 
 ## Example Output
 
-```
+```text
 ## 🦖 ClawBio Lit Synthesizer Report
 
 **Query**: `CRISPR genome editing`
@@ -181,7 +181,7 @@ Full demo report: `examples/demo_output/report.md`.
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                         # Full synthesis report
 ├── results.json                      # All papers as structured JSON

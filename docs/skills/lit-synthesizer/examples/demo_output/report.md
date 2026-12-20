@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/lit-synthesizer/examples/demo_output/report.md
+description: >-
+  Query: CRISPR genome editing Date: 2026-10-16 14:57 UTC Sources: PubMed (3
+  results) · bioRxiv (1 results) Total papers: 4
 ---
 
 # ClawBio Lit Synthesizer Report

@@ -5,7 +5,7 @@ description: >-
   a prompt into the BioNeMo Research Agent and build on real public data.
 ---
 
-# Challenges
+# Berlin challenges
 
 Three challenges, each a real problem in genomics that is still open. Pick one. The same
 prize pool applies across all three and the judging criteria are identical.
@@ -463,7 +463,7 @@ you built. Demos start at 16:30 and the order is fixed at the freeze, so late su
 do not get a slot.
 
 If you took Route A, also open your pull request against
-[ClawBio](https://github.com/ClawBio/ClawBio); see [Submit](/hackathon/submit) for the
+[ClawBio](https://github.com/ClawBio/ClawBio); see [Submit](/tutorials/build-a-skill#test-and-submit) for the
 mechanics.
 
 Submissions are collected after the event into a write-up of what the room built.

@@ -1,5 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/readme.md
+description: >-
+  Nine numbered demos covering the main entry vectors and QTL modalities for
+  locuscompare, one chain pattern, plus four harmonization recipes for
+  non-bundled…
 ---
 
 # Examples

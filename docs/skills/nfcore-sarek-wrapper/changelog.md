@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/nfcore-sarek-wrapper/changelog.md
+description: >-
+  All notable changes to the nfcore-sarek-wrapper ClawBio skill are documented
+  here. md YAML frontmatter.
 ---
 
 # nfcore-sarek-wrapper — Changelog

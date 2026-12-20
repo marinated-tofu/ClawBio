@@ -144,7 +144,7 @@ Expected output: five harmonized tables (194-196 variants each) whose aligned BE
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                  # Per-dataset mapping, derivations, drops, alignment, λGC
 ├── result.json                # Machine-readable results

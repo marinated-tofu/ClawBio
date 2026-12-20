@@ -68,7 +68,7 @@ Neglected tropical diseases (NTDs) are significantly more semantically isolated 
 
 ## Pipeline
 
-```
+```text
 05-00-heim-sem-setup.py     # Validate environment, create directories
 05-01-heim-sem-fetch.py     # Retrieve PubMed abstracts (checkpointed)
 05-02-heim-sem-embed.py     # Generate PubMedBERT embeddings (MPS/CPU)
@@ -84,7 +84,7 @@ above are not present in this repository yet; there is no runnable demo.
 
 ## Example Output
 
-```
+```text
 Semantic Similarity Index
 =========================
 Diseases analysed: 175

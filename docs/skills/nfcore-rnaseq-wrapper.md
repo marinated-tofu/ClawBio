@@ -220,7 +220,7 @@ python clawbio.py run rnaseq --counts <preferred_counts_tsv> --metadata <your_me
 
 ## Output Structure
 
-```
+```text
 output/
 ├── report.md
 ├── result.json

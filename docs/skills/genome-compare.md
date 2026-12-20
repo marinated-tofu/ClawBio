@@ -123,7 +123,7 @@ Expected output: A report comparing Manuel Corpas (PGP-UK uk6D0CFA) vs George Ch
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                       # Full comparison report
 ├── result.json                     # Machine-readable IBS and ancestry data

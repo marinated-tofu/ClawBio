@@ -272,7 +272,7 @@ one after another instead of at once, the first cold run's legs took 308 s (104 
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                      # Scope, summary, strongest associations, replication, sources
 ├── result.json                    # Counts, status histograms, verdict counts, provenance

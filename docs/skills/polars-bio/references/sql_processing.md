@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/polars-bio/references/sql_processing.md
+description: >-
+  polars-bio registers bioinformatics files as SQL tables and queries them with
+  the DataFusion SQL engine.
 ---
 
 # SQL processing (Apache DataFusion)

@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/polars-bio/references/pileup_operations.md
+description: >-
+  pb.depth(path, ...) computes per-base read depth from an alignment file with
+  CIGAR-aware counting. The ClawBio pileup subcommand wraps it.
 ---
 
 # Pileup / per-base depth

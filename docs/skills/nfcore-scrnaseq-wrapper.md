@@ -355,7 +355,7 @@ output_directory/
 
 `report.md` closes with:
 
-```
+```text
 ## Next Steps
 - python clawbio.py run scrna --input <preferred_h5ad> --output <dir>
 - python clawbio.py run scrna-embedding --input <preferred_h5ad> --output <dir>

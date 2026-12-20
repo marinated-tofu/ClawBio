@@ -143,7 +143,7 @@ Expected output: Predictions for 20 synthetic samples across heart, brain, kidne
 
 ## Output Structure
 
-```
+```text
 proteomics_clock_report/
 ├── report.md
 ├── figures/

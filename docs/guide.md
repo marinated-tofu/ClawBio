@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/guide.md
+description: >-
+  ClawBio is a bioinformatics-native skill library for AI agents that an agent,
+  or you, can run locally on genomic data.
 ---
 
 # Getting started
@@ -52,4 +55,4 @@ From a source checkout, prefix with `uv run python clawbio.py` instead of `clawb
 * [Using ClawBio](./usage): library calls, slash commands, your own data, tests.
 * [Concepts](./concepts/architecture): how skills, the orchestrator and the action contract fit together.
 * [Tutorials](/tutorials/): notebooks that walk through building and running skills.
-* [Skill catalog](/skills/): search all {{ facts.skillCount }} skills.
+* [Skill catalogue](/skills/): search all {{ facts.skillCount }} skills.

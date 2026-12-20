@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/pharmgx-reporter/demo_report/report.md
+description: >-
+  Date: 2026-10-05 12:26 UTC Input: demopatient.txt Format detected: 23andme
+  Checksum (SHA-256):…
 ---
 
 # ClawBio PharmGx Report

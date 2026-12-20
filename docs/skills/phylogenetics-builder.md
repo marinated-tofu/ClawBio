@@ -218,7 +218,7 @@ Triple support labels format: `{alrt}/{abayes}/{ufb}` — thresholds: alrt > 70,
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                    # Primary markdown report with pipeline summary
 ├── result.json                  # Machine-readable ClawBio output contract

@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/ukb-ppp-region-fetch/examples/expected_output.md
+description: 'Expected output: SORT1 ge-pQTL in UKB-PPP European (discovery).'
 ---
 
 # Expected output: SORT1 ge-pQTL in UKB-PPP European (discovery)
@@ -19,7 +20,7 @@ SYNAPSE_AUTH_TOKEN=eyJ... python skills/ukb-ppp-region-fetch/ukb_ppp_region_fetc
 
 produces (numbers below verified live 2026-05-15 against UKB-PPP r1):
 
-```
+```text
 info: using bundled slice SORT1__EUR__chr1__108774968_109774968.json.gz (no Synapse auth needed)
 ukb-ppp-region-fetch: 5205 variants -> /tmp/sort1_ukbppp_demo/variants.tsv
   source: UKB-PPP | SORT1 (Q99523, OID20213) | European (discovery) (EUR) | N = 33,628
@@ -66,7 +67,7 @@ outputs:
 rows state N = 33,628); `cohort_n` is the published EUR discovery cohort size
 (Sun et al. 2023). They differ, and the report states both on separate lines:
 
-```
+```text
 - **Ancestry:** European (discovery) (EUR)
 - **Sample size (per-variant N in the summary statistics):** 33,628
 - **Published cohort size:** 34,557 (European (discovery); Sun et al. 2023). This is the cohort as published, not the N of this slice's rows.
@@ -76,7 +77,7 @@ rows state N = 33,628); `cohort_n` is the published EUR discovery cohort size
 sits at chr1:109274968 (T/G in REGENIE convention) and shows the textbook
 SORT1 plasma sortilin pQTL signal in EUR:
 
-```
+```text
 variant_id          chromosome  position_bp  allele_a  allele_b  beta       se        p          maf       molecular_trait_id  study_id
 1_109274968_G_T     1           109274968    G         T         0.119857   0.00893   4.95e-41   0.220962  OID20213            syn51469328
 ```

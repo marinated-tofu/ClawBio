@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/clawpathy-autoresearch/examples/presentation_intro.md
+description: Jay Moore · UK DRI · ClawBio 2026
 ---
 
 # clawpathy-autoresearch — eval-driven skill tuning
@@ -44,7 +45,7 @@ The skill *is* the learned artifact. The loop is gradient descent, but the
 
 ## The loop
 
-```
+```text
   ┌──────────────┐      ┌──────────────┐      ┌──────────────┐
   │  Proposer    │─────▶│  Executor    │─────▶│   Judge      │
   │  (Sonnet)    │      │  (Sonnet +   │      │   (Opus +    │

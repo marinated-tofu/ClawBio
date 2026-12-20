@@ -1,0 +1,1 @@
+var e=JSON.parse(`{"skills":111,"demo":103,"cli":104,"tests":7080,"stars":1175,"forks":293,"contributors":76,"githubSource":"snapshot of 2026-12-19","githubDate":"2026-12-19"}`);export{e as t};

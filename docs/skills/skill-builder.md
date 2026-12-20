@@ -147,7 +147,7 @@ Full spec with all optional fields:
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                   # Summary of what was generated
 ├── result.json                 # Machine-readable scaffold manifest
@@ -196,4 +196,4 @@ Generated skill at skills/<name>/:
 ## Citations
 
 * [CONTRIBUTING.md](/contributing/) — skill submission guidelines and checklist
-* [templates/SKILL-TEMPLATE.md](/community/templates/skill-template) — canonical SKILL.md template
+* [templates/SKILL-TEMPLATE.md](/tutorials/build-a-skill) — canonical SKILL.md template

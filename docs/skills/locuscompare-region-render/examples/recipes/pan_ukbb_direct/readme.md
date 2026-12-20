@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/recipes/pan_ukbb_direct/readme.md
+description: Convert a Pan-UKBB phenotype tabix-bgz into the canonical locuscompare schema.
 ---
 
 # Recipe — Pan-UKBB direct
@@ -20,7 +21,7 @@ Pan-UKBB FTP: <https://pan-dev.ukbb.broadinstitute.org/downloads>
 
 ## Native columns
 
-```
+```text
 chr  pos  ref  alt  af_meta  beta_meta  se_meta  pval_meta  af_EUR  beta_EUR  se_EUR  pval_EUR  ... <other ancestries>
 ```
 

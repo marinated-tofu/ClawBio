@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/community/governance.md
+description: This document says how ClawBio is run today.
 ---
 
 # Governance
@@ -125,9 +126,9 @@ project.
 
 ## Repository settings
 
-The settings this document relies on, and their state on 17 September 2026:
+The settings this document relies on, and their state on 17 Sep 2026:
 
-* `main` has been branch-protected since 17 September 2026. A merge needs one
+* `main` has been branch-protected since 17 Sep 2026. A merge needs one
   approving review, which cannot come from the author or from whoever pushed
   last; code-owner review for the paths in CODEOWNERS; and eleven required CI
   checks: `skill-lint`, `lockfile-check`, `dependency-audit`, `pip-audit`,
@@ -136,7 +137,7 @@ The settings this document relies on, and their state on 17 September 2026:
   approvals, and force pushes are blocked. The approval and the wider check
   set were added the same day, at the second maintainer's request.
   `enforce_admins` was switched on when the second maintainer was granted
-  admin (17 September 2026), so every rule binds both maintainers.
+  admin (17 Sep 2026), so every rule binds both maintainers.
 * The `scientific-audit` CI job is excluded from the required set, because it
   runs an external audit suite pinned to a commit and is informative rather
   than blocking.

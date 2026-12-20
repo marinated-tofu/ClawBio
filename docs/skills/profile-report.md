@@ -80,7 +80,7 @@ Expected output: A unified report combining PharmGx (12 genes, 51 drugs), NutriG
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── profile_report.md    # Unified markdown report
 │   ├── Executive Summary

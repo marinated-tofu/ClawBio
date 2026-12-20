@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/gwas-catalog-region-fetch/examples/expected_output.md
+description: >-
+  Input: examples/input.json — fetches a 1 Mb window of GCST90269602
+  ("cholesterol in medium VLDL" GWAS).
 ---
 
 # Expected output — cholesterol-VLDL GWAS slice at the SORT1 locus

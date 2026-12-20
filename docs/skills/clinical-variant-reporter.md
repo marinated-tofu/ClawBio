@@ -174,7 +174,7 @@ For live VEP REST extraction, the site-level `clin_sig` aggregate is not used as
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                          # Clinical interpretation report
 ├── result.json                        # Machine-readable classifications + summary

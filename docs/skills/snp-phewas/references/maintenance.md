@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/snp-phewas/references/maintenance.md
+description: >-
+  When the skill goes stale, what to rebuild on a release, and how to serve many
+  variants.
 ---
 
 # Maintenance and scaling up

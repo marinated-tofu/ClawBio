@@ -211,7 +211,7 @@ SNP by SNP rather than stopping at a distance threshold.
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                    # Combined markdown report
 ├── report_clinician.md          # Plain-language report, no jargon

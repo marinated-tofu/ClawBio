@@ -156,7 +156,7 @@ python wgs_prs.py --input-vcf sample.vcf.gz --trait "type 2 diabetes"
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── bridge_report.md
 ├── bridge_report.json

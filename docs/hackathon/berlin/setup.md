@@ -5,7 +5,7 @@ description: >-
   hackathon in Berlin. A URL and a token, nothing to install.
 ---
 
-# Setup
+# Berlin setup
 
 **There is nothing to install.** Everything runs in your browser on Nebius. Bring a
 laptop that can open a web page.

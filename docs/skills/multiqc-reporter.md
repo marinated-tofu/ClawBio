@@ -139,7 +139,7 @@ python skills/multiqc-reporter/multiqc_reporter.py --demo --output /tmp/multiqc_
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md                        # ClawBio markdown summary
 ├── multiqc_report.html              # Standard MultiQC HTML

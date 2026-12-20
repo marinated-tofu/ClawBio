@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/snp-phewas/references/replication.md
+description: >-
+  How replication is called for each biobank pair and across all three, and
+  which pairs are never compared.
 ---
 
 # Replication across biobanks

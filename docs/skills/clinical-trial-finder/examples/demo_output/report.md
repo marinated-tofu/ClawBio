@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/clinical-trial-finder/examples/demo_output/report.md
+description: >-
+  Query: BRCA1 breast cancer Generated: 2026-03-19T16:48:46+00:00 Source:
+  ClinicalTrials.gov API v2 Trials found: 20 (5 recruiting)
 ---
 
 # Clinical Trial Finder Report

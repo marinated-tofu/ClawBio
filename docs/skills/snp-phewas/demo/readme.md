@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/snp-phewas/demo/readme.md
+description: >-
+  Real source rows, not synthetic values. Used by --demo and by the offline
+  tests.
 ---
 
 # snp-phewas demo data

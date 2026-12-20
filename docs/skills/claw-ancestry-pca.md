@@ -84,7 +84,7 @@ The demo uses pre-computed PCA results from the Peruvian Genome Project (736 sam
 
 ## Example Output
 
-```
+```text
 Ancestry Decomposition PCA
 ==========================
 Cohort: 736 samples, 28 populations
@@ -109,7 +109,7 @@ Reproducibility:
 
 ## Output Structure
 
-```
+```text
 <output_dir>/
 ├── report.md
 ├── result.json

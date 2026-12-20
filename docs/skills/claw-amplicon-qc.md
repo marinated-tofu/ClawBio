@@ -205,7 +205,7 @@ Either-side logic means a flag fires if R1 or R2 crosses the threshold — R2-sp
 
 Captured from a real `--demo` invocation. Reproducible: `Rscript amplicon_qc.R --demo --output /tmp/demo`.
 
-```
+```text
   claw-amplicon-qc v0.2.2
   Raw folder:     /path/to/tests/fixtures
   Output folder:  /tmp/demo
@@ -271,7 +271,7 @@ Excerpt from the resulting `report.md`:
 
 ## Output Structure
 
-```
+```text
 output_folder/
 ├── report.md                       # Human-readable QC report (includes ClawBio disclaimer)
 ├── qc_summary.json                 # Machine-readable structured summary

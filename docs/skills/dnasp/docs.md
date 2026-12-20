@@ -1,5 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/dnasp/docs.md
+description: >-
+  1 implements 16 selected population-genetic analysis modules. Its methods
+  combine published estimators with documented DnaSP 6 implementation
+  conventions.
 ---
 
 # DnaSP ClawBio statistical reference

@@ -1,5 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/polars-bio/references/interval_operations.md
+description: >-
+  polars-bio interval ops accept Polars DataFrames/LazyFrames (or file paths)
+  with chrom, start, end columns by default (configurable via cols1/cols2).
+  collect().
 ---
 
 # Interval operations

@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/organ-aging-studio/data/provenance.md
+description: This skill does not ship large public cohorts.
 ---
 
 # Data provenance — Organ Aging Studio

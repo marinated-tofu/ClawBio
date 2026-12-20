@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/clawpathy-autoresearch/examples/champions/trubetskoy_scz_finemap_0.235.md
+description: >-
+  Fire when: user asks to reproduce Trubetskoy et al. 2022 fine-mapping; build
+  FINEMAP v1.4 credible sets on PGC3 SCZ; replicate PGC3 SCZ PIPs.
 ---
 
 # scripts/deriveneff.py  (run as: python scripts/deriveneff.py rawsumstats.tsv)
@@ -1011,7 +1014,7 @@ else: print("\nAUDIT PASSED")
 
 ## Expected Output Layout
 
-```
+```text
 output/
 ├── provenance.json                     # SHA256 for sumstats, loci TSV, FINEMAP binary
 ├── provenance/
@@ -1054,7 +1057,7 @@ output/
 
 `credible_sets/<locus_id>_credible_sets.tsv` required columns:
 
-```
+```text
 variant_id  ld_rsid  chr  pos  allele1  allele2  maf  pip  pip_std
 cs_id  cs_coverage  cs_purity_min_r2  cs_confidence  locus_id
 ```

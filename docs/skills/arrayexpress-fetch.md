@@ -218,7 +218,7 @@ filename heuristic runs — correct for ordinary paired-end data, wrong for 10x.
 
 ### metadata
 
-```
+```text
 E-MTAB-10030
 Title:        Single-cell RNA-seq of rat microglia in monoculture and in
               coculture with neurons and astrocytes
@@ -233,7 +233,7 @@ Files: 26 total
 
 ### files
 
-```
+```text
 26 file(s) for E-MTAB-10030:
 
 idf                   3.1 kB  E-MTAB-10030.idf.txt
@@ -252,7 +252,7 @@ Sample_2,https://ftp.ebi.ac.uk/pub/databases/microarray/data/experiment/MTAB/E-M
 
 ### tables/metadata.tsv
 
-```
+```text
 sample     replicate  species            sex    age      condition  tissue
 Sample 2   1          Rattus norvegicus  mixed  0 to 2   NA         neocortex
 Sample 4   1          Rattus norvegicus  mixed  0 to 2   NA         neocortex
@@ -260,7 +260,7 @@ Sample 4   1          Rattus norvegicus  mixed  0 to 2   NA         neocortex
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md
 ├── result.json

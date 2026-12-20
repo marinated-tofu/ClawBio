@@ -200,7 +200,7 @@ PXD084218   1          Arabidopsis thaliana  NA   NA         NA      Orbitrap Ec
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                  # Commands run and what each returned
 ├── result.json                # Machine-readable envelope

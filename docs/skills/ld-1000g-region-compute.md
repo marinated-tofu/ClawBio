@@ -112,7 +112,7 @@ Setting `partners: null` (or omitting the key in some implementations) computes 
 
 Running `--demo` (SORT1 locus, EUR, 5 partner variants):
 
-```
+```text
 info: using bundled demo sort1_locus_eur.json
 ld-1000g-region-compute: 5 partners -> /tmp/sort1_ld_demo/ld_pairs.tsv
   panel: 1000g_phase3_v5b_grch38_basic (EUR)
@@ -146,7 +146,7 @@ notes: []
 
 `<output_dir>/ld_pairs.tsv`:
 
-```
+```text
 partner_variant_id     r2
 1_109270398_G_A        0.892
 1_109272630_A_G        0.765

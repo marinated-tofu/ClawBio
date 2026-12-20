@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/wes-clinical-report-en/examples/demo_wes_report.md
+description: >-
+  The homozygosity to heterozygosity ratio is 2.35, which is above the expected
+  ~1.5 for outbred populations.
 ---
 
 # Whole Exome Sequencing Report: Sample1

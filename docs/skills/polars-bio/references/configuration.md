@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/polars-bio/references/configuration.md
+description: >-
+  polars-bio is configured via pb.setoption(key, value) / pb.getoption(key),
+  plus logging and metadata helpers.
 ---
 
 # Configuration & runtime options

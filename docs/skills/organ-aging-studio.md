@@ -144,7 +144,7 @@ Example summary row (synthetic demo):
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md
 ├── result.json

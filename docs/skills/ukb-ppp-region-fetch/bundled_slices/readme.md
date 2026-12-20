@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/ukb-ppp-region-fetch/bundled_slices/readme.md
+description: >-
+  Pre-computed, harmonised regional pQTL summary statistics for the canonical
+  demo cohort.
 ---
 
 # Bundled UKB-PPP regional slices
@@ -8,7 +11,7 @@ Pre-computed, harmonised regional pQTL summary statistics for the canonical demo
 
 ## Slice file convention
 
-```
+```text
 <PROTEIN>__<ANCESTRY>__chr<C>__<start>_<end>.json.gz
 ```
 

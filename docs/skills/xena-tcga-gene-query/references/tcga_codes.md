@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/xena-tcga-gene-query/references/tcga_codes.md
+description: >-
+  Use this table to map user-provided cancer names, TCGA abbreviations, and
+  broad tumor categories to API cancer parameters.
 ---
 
 # TCGA Cancer Codes

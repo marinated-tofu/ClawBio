@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/ancestry-risk-profiler/data/provenance.md
+description: >-
+  Purpose: Panel of SNPs with per-allele frequencies across five 1000 Genomes
+  super-populations (AFR, AMR, EAS, EUR, SAS). 3.
 ---
 
 # Data Provenance — ancestry-risk-profiler

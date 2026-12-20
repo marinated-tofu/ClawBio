@@ -118,7 +118,7 @@ Runs on bundled `examples/demo_modern.vcf` (3 samples, 10 SNPs on chr22) and
 
 ## Output Structure
 
-```
+```text
 output_dir/
   introgression_results.json   # Full results with segments and summary
   segments.bed                 # BED file of introgressed regions

@@ -1,13 +1,13 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/presentations/crick-science-after-pipelines-2026.md
 description: >-
-  Science after pipelines: Manuel Corpas's Crick AI Club talk, recorded 14
-  September 2026, with slides, video and podcast audio.
+  Science after pipelines: Manuel Corpas's Crick AI Club talk, recorded 14 Sep
+  2026, with slides, video and podcast audio.
 ---
 
 # Validated skills are necessary but not sufficient for trustworthy agentic genomics
 
-Manuel Corpas, Crick AI Club, Francis Crick Institute. Recorded on Zoom, 14 September 2026.
+Manuel Corpas, Crick AI Club, Francis Crick Institute. Recorded on Zoom, 14 Sep 2026.
 
 *Science after pipelines.* This talk asks what changes when scientists direct agents through objectives instead of manually connecting computational tools. It introduces ClawBio's inspectable scientific skills and the separation between reasoning, specification and execution, then uses two pharmacogenomics figures to examine what validated rules improve and what remains outside their guarantee.
 
@@ -35,4 +35,4 @@ The study evaluates components, not an end-to-end autonomous clinical system. Th
 
 [Benchmark data and provenance](https://doi.org/10.5281/zenodo.22141182) | [Event page](https://luma.com/clawbio-7ibq)
 
-[Read the documentation](https://docs.clawbio.ai/) | [Follow the events calendar](https://luma.com/clawbio) | [Join the ClawBio Slack channel](https://app.slack.com/client/T0BP97N69KM/C0BP1FSGTHV)
+[Read the documentation](https://docs.clawbio.ai/) | [Follow the events calendar](https://luma.com/clawbio) | [Join the ClawBio Slack channel](https://clawbio.ai/join/slack/)

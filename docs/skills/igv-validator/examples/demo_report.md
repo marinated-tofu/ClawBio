@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/igv-validator/examples/demo_report.md
+description: >-
+  Input: democalls.vcf (6 variant(s) checked) · tumor: demotumor · normal:
+  demonormal Date: 2026-10-08 Skill: igv-validator 0.1.0
 ---
 
 # IGV Validator Report

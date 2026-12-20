@@ -1,14 +1,17 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/guide/concepts/reproducibility.md
+description: >-
+  ClawBio's reproducibility support is designed to let someone replay a
+  completed skill run without needing the original agent session.
 ---
 
-# Reproducibility Guide
+# Reproducibility guide
 
-ClawBio's reproducibility support is designed to let someone replay a completed skill run without needing the original agent session. The exact files can vary by skill, but the current shared pattern centers on a `reproducibility/` directory written inside the chosen output directory.
+ClawBio's reproducibility support is designed to let someone replay a completed skill run without needing the original agent session. The exact files can vary by skill, but the current shared pattern centres on a `reproducibility/` directory written inside the chosen output directory.
 
 This guide uses [`multiqc-reporter`](/skills/multiqc-reporter) as the concrete example because it already has a validated direct-script workflow. For this example, the exact recorded replay path is a direct Python invocation of `skills/multiqc-reporter/multiqc_reporter.py` rather than `python clawbio.py run`.
 
-## What The Bundle Contains
+## What the bundle contains
 
 Many skills write these files under `<output_dir>/reproducibility/`:
 
@@ -25,7 +28,7 @@ Keep these limits in mind:
 * External inputs still need to be available when the original run used user-provided files.
 * `analysis_log.md` is not a universal output across all skills.
 
-## Quick Example
+## Quick example
 
 `multiqc-reporter` requires `multiqc` on `PATH`, and the replay is direct script invocation:
 
@@ -42,7 +45,7 @@ Use a fresh output directory. The skill writes:
 
 For this demo run, `reproducibility/commands.sh` records the `--demo` invocation and `reproducibility/environment.yml` captures the suggested Python and `multiqc` environment for the run.
 
-## Recreate The Environment
+## Recreate the environment
 
 The simplest path is to inspect the generated environment first:
 
@@ -60,7 +63,7 @@ multiqc --version
 
 If your workflow or environment manager also produces a lock artifact such as `runtime-lock.json`, treat that as a stricter runtime snapshot than the base `environment.yml`.
 
-## Replay The Analysis
+## Replay the analysis
 
 From the repository checkout, rerun the saved command:
 
@@ -84,7 +87,7 @@ For non-demo runs, make sure the original input directories still exist. The rep
 
 For `multiqc-reporter`, rerunning into the same output directory is valid, but MultiQC may add suffixed artifacts such as `multiqc_report_1.html` or `multiqc_data_1/` instead of replacing the original HTML report and data directory in place. If you want the cleanest manual replay comparison, start from a fresh output directory.
 
-## Verify Outputs
+## Verify outputs
 
 First, inspect the output tree:
 
@@ -109,7 +112,7 @@ If a checksum does not match, check whether:
 
 If the replay added suffixed files such as `multiqc_report_1.html`, that does not automatically mean the recorded bundle failed. `checksums.sha256` only verifies the files that the skill originally recorded for that run.
 
-## External Inputs
+## External inputs
 
 Not every replay is demo-mode.
 
@@ -137,7 +140,7 @@ The replay command points at the wrong repository path
 
 The run succeeds but the report is empty
 
-* `multiqc-reporter` treats "no recognized QC files found" as a valid MultiQC outcome. Check `multiqc_report.html` and `multiqc_data/multiqc_data.json`.
+* `multiqc-reporter` treats "no recognised QC files found" as a valid MultiQC outcome. Check `multiqc_report.html` and `multiqc_data/multiqc_data.json`.
 
 You expected `analysis_log.md`
 

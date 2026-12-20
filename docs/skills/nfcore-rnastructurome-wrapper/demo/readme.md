@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/nfcore-rnastructurome-wrapper/demo/readme.md
+description: This skill has no bundled sample data.
 ---
 
 # Demo

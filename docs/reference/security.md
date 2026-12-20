@@ -83,14 +83,14 @@ Research that follows this policy, avoids accessing or destroying other
 people's data, and gives the maintainers reasonable time to respond will be
 treated as authorised and welcome.
 
-## Core Principles
+## Core principles
 
 1. **Local execution**: genetic data never leaves the user's machine
 2. **No network access**: skills should not make outbound network calls during analysis
 3. **Filesystem discipline**: skills should only read inputs and write to declared output paths
 4. **No shell injection**: no `eval`, `exec`, or `subprocess` with `shell=True`
 
-## Security Checklist for Skills
+## Security checklist for skills
 
 | Check                | Description                                                           |
 | -------------------- | --------------------------------------------------------------------- |
@@ -101,7 +101,7 @@ treated as authorised and welcome.
 | Input validation     | All inputs validated before processing (type, format, size)           |
 | Pinned dependencies  | All dependency versions pinned in requirements                        |
 
-## Best Practices for Skill Authors
+## Best practices for skill authors
 
 * Never import networking libraries in analysis code
 * Never use `eval`, `exec`, or `subprocess` with `shell=True`

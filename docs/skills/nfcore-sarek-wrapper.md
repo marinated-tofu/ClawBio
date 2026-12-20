@@ -233,7 +233,7 @@ Key methods:
 
 ## Example Output
 
-```
+```text
 output/                                       # the --output directory
 ├── .nextflow/                                # Nextflow cache/history (framework-created; excluded from checksums)
 ├── .nextflow.log                            # Nextflow launch log (framework-created; excluded from checksums)

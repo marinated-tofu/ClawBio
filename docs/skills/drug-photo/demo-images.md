@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/drug-photo/demo-images.md
+description: >-
+  Drag these images into an agent chat with a vision model for live demos.
+  Results are checked against Manuel's real 23andMe genotype data.
 ---
 
 # Drug Photo Demo Images

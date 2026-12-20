@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/xena-tcga-gene-query/examples/demo_output.md
+description: 'This file shows the expected output from running:'
 ---
 
 # Xena TCGA Gene Query — Demo Output Example

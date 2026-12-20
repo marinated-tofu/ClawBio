@@ -112,7 +112,7 @@ Expected output: a synthetic six-spot marker map with immune_edge, tumor_core, a
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md
 ├── result.json

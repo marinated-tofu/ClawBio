@@ -157,7 +157,7 @@ Antiplatelet, opioids, statins, anticoagulants, PPIs, antidepressants (TCAs, SSR
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md              # Full pharmacogenomic report
 ├── report.html            # HTML version of the report
@@ -203,9 +203,3 @@ output_directory/
 ## More files
 
 * [ClawBio PharmGx Report](/skills/pharmgx-reporter/demo_report/report) demo_report/report.md
-* [Pharmacogenomic Report from 23andMe Data](/skills/pharmgx-reporter/evals/019e82fd-c7f1-76ed-9b4b-63bbfd454ebd/scenario-0/task) evals/019e82fd-c7f1-76ed-9b4b-63bbfd454ebd/scenario-0/task.md
-* [Generating a Pharmacogenomic Report from AncestryDNA Data](/skills/pharmgx-reporter/evals/019e82fd-c7f1-76ed-9b4b-63bbfd454ebd/scenario-2/task) evals/019e82fd-c7f1-76ed-9b4b-63bbfd454ebd/scenario-2/task.md
-* [Pharmacogenomic Report with Incomplete Genetic Data](/skills/pharmgx-reporter/evals/019e82fd-c7f1-76ed-9b4b-63bbfd454ebd/scenario-3/task) evals/019e82fd-c7f1-76ed-9b4b-63bbfd454ebd/scenario-3/task.md
-* [Warfarin Safety Analysis via Programmatic API](/skills/pharmgx-reporter/evals/019e82fd-c7f1-76ed-9b4b-63bbfd454ebd/scenario-4/task) evals/019e82fd-c7f1-76ed-9b4b-63bbfd454ebd/scenario-4/task.md
-* [Pharmacogenomic Report from Raw Genetic Data](/skills/pharmgx-reporter/evals/019e830c-18c3-72cf-ab59-fc18afd404be/scenario-0/task) evals/019e830c-18c3-72cf-ab59-fc18afd404be/scenario-0/task.md
-* [Warfarin Safety Assessment for a New Patient](/skills/pharmgx-reporter/evals/019e830c-18c3-72cf-ab59-fc18afd404be/scenario-2/task) evals/019e830c-18c3-72cf-ab59-fc18afd404be/scenario-2/task.md

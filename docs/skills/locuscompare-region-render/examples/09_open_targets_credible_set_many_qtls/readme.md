@@ -1,5 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/09_open_targets_credible_set_many_qtls/readme.md
+description: >-
+  Example 09 - from an Open Targets credible-set page that lists many QTLs
+  (PCSK9 lung expression × hypercholesterolemia): You are looking at this Open
+  Targets Platform page:
 ---
 
 # Example 09 - from an Open Targets credible-set page that lists many QTLs (PCSK9 lung expression × hypercholesterolemia)
@@ -44,7 +48,7 @@ The first two are written into `config.yaml` under `provenance.substitutions` an
 
 ## Step 1: the QTLs
 
-```
+```bash
 $ python ot_credible_set.py options e723d7b2d797c4c3d9e3889ef3e79997
 Open Targets credible set e723d7b2d797c4c3d9e3889ef3e79997
   GWAS: GCST90013932, High cholesterol (SPA correction) (Mbatchou J 2021), n=407746
@@ -77,7 +81,7 @@ Eight of the ten rows are PCSK9, in five tissues. Gene-level and exon-level rows
 
 ## Step 2: the GWAS side, for the chosen QTL
 
-```
+```bash
 $ python ot_credible_set.py options e723d7b2d797c4c3d9e3889ef3e79997 --qtl gtex-v10_ge_lung_ensg00000169174
 ...
 Chosen QTL: PCSK9 eQTL (gene) in upper lobe of left lung (gtex-v10_ge_lung_ensg00000169174)

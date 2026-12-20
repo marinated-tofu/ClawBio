@@ -60,7 +60,7 @@ This skill is for research triage only. It does not infer causality, rank therap
 
 ## Output Structure
 
-```
+```text
 <output_dir>/
 ├── report.md
 ├── evidence.json

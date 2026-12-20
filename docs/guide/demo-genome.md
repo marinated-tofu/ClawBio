@@ -1,8 +1,11 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/guide/demo-genome.md
+description: >-
+  ClawBio's demo data comes from a real human genome: the 23andMe genotype of
+  Manuel Corpas, published under a CC0 (public domain) license as part of the…
 ---
 
-# Demo Genome — The Corpasome
+# Demo genome — The Corpasome
 
 ClawBio's demo data comes from a **real human genome**: the 23andMe genotype of Manuel Corpas, published under a CC0 (public domain) license as part of the [Corpasome](https://link.springer.com/article/10.1186/1751-0473-8-13) — one of the first personal genomes to be made fully open for research.
 
@@ -27,7 +30,7 @@ ClawBio ships a compressed copy at `skills/genome-compare/data/manuel_corpas_23a
 
 23andMe files are tab-separated with four columns: rsID, chromosome, position, and genotype. Lines starting with `#` are comments.
 
-```
+```text
 ## rsid  chromosome  position  genotype
 rs4244285   10  96541616    AG
 rs4986893   10  96540410    GG
@@ -103,7 +106,7 @@ ClawBio is a research and educational tool. It is not a medical device and
 does not provide clinical diagnoses. Consult a healthcare professional before
 making any medical decisions.
 
-## 30x Whole-Genome Sequencing
+## 30x whole-genome sequencing
 
 In addition to the 23andMe SNP chip, ClawBio now ships subsets from Manuel Corpas's **30x Illumina whole-genome sequence** (GRCh37, Dante Labs). The WGS data covers ~4 million SNPs, ~600K indels, structural variants (DEL, DUP, INV, BND, INS), and copy number variants, all licensed CC0.
 

@@ -28,9 +28,9 @@ All tutorials assume you have:
 * A **GitHub account**
 * A terminal / command line
 
-The beginner tutorials cover setup from scratch. Intermediate and advanced tutorials assume you've completed the setup tutorial or the [Hackathon Setup](/hackathon/setup).
+The beginner tutorials cover setup from scratch. Intermediate and advanced tutorials assume you've completed the setup tutorial or the [Hackathon Setup](/tutorials/build-a-skill#hackathon-setup).
 
-## Extra Resources
+## Extra resources
 
 * [Anthropic's Guide to Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents)
 * [Claude Code: A Highly Agentic Coding Assistant (DeepLearning.AI)](https://learn.deeplearning.ai/courses/claude-code-a-highly-agentic-coding-assistant)

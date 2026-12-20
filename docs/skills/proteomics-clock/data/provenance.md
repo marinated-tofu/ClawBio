@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/proteomics-clock/data/provenance.md
+description: Demo Data Provenance.
 ---
 
 # Demo Data Provenance

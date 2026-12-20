@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/clinical-trial-finder/examples/readme.md
+description: Example input and output for clinical-trial-finder.
 ---
 
 # examples/
@@ -11,7 +12,7 @@ Example input and output for clinical-trial-finder.
 The skill accepts a plain text file with one search term per line.
 Lines starting with `#` are comments. See `../demo_input.txt`:
 
-```
+```text
 ## Demo query for clinical-trial-finder
 ## This is NOT real patient data -- synthetic search terms only
 ## Searches for trials related to BRCA1 in breast cancer
@@ -24,7 +25,7 @@ Alternatively, use `--query "EGFR lung cancer"` or `--gene BRCA1` directly.
 
 Running `--demo --fhir` produces:
 
-```
+```text
 demo_output/
   report.md              # human-readable markdown report
   report.html            # self-contained HTML report (open in browser)

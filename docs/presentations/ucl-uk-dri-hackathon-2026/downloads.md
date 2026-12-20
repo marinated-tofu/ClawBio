@@ -1,9 +1,11 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/presentations/ucl-uk-dri-hackathon-2026/downloads.md
+description: Manuel Corpas, UK DRI Core Informatics at UCL, 21 Sep 2026.
 ---
+
 # ClawBio AI Skills Hackathon: UK DRI at UCL
 
-Manuel Corpas, UK DRI Core Informatics at UCL, 21 September 2026.
+Manuel Corpas, UK DRI Core Informatics at UCL, 21 Sep 2026.
 
 A 15-minute introduction in 12 slides for the hands-on ClawBio workshop. The presentation introduces AI agents and inspectable skills, scientific judgement, input provenance and data boundaries before the PubMed summariser and differential-expression summary exercises.
 

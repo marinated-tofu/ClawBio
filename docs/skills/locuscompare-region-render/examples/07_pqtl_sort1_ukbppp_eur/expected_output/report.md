@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md
+description: 'locuscompare report: locuscompare report. (expected_output)'
 ---
 
 # locuscompare report

@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/turingdb-graph/reference/biomedical.md
+description: >-
+  Short reference for the recurring patterns when using TuringDB for biomedical
+  and clinical data. md. md.
 ---
 
 # TuringDB: Biomedical Reference
@@ -115,7 +118,7 @@ Each schema is one `CALL db.labels()` away after ingestion — these are the sha
 
 ### 2a. Patient Cohort (healthcare/clinical)
 
-```
+```text
 (Patient) -[:IS]->             (Gender)
 (Patient) -[:IS]->             (BloodType)
 (Patient) -[:HAS]->            (MedicalCondition)
@@ -130,7 +133,7 @@ Patient-level properties: `age`, `dateOfAdmission`, `dischargeDate`, `billingAmo
 
 ### 2b. Pathway / Reaction (Reactome-style)
 
-```
+```text
 (EntityWithAccessionedSequence {referenceType})
 (Complex)
 (Reaction)
@@ -143,7 +146,7 @@ Edges are typically untyped in GML imports. Node properties: `displayName`, `sch
 
 ### 2c. Antibody–Protein–Publication (reagent/citation)
 
-```
+```text
 (Antibody {code, company, clonality, clone, conjugate}) -->(Protein)
 (Antibody) -->(Host {Rabbit, Mouse, ...})
 (Publication {pubmedid, published_year, country, cited_by_count, institution}) -->(Protein)
@@ -157,7 +160,7 @@ Generalises cleanly to drug–target–indication by renaming: `Antibody → Dru
 
 Not pulled from a worked example — this is one way you *could* model a discovery KG, shown as a starting point. Real drug-discovery graphs vary a lot (cf. OpenTargets, BIKG, DrugBank, Hetionet); inspect the source you're ingesting before committing to a schema.
 
-```
+```text
 (Drug)      -[:TARGETS]->     (Target:Protein)
 (Drug)      -[:INDICATED_FOR]-> (Indication:Disease)
 (Target)    -[:PART_OF]->     (Pathway)

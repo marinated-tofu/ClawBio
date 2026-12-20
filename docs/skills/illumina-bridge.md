@@ -208,7 +208,7 @@ The local import must finish whenever possible. ICA failures should be warnings,
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md
 ├── result.json

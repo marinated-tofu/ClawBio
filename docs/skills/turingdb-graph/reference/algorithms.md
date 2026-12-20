@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/turingdb-graph/reference/algorithms.md
+description: >-
+  Uses Dijkstra's algorithm to find the shortest route between nodes, weighted
+  by an edge property.
 ---
 
 # TuringDB: Algorithms
@@ -82,7 +85,7 @@ Metric options: `COSINE`, `EUCLID`
 
 The CSV format is `id,v1,v2,...,vn` — one row per vector, no header. The ID is a numerical identifier you'll use to join results back to graph nodes. Place files in the `data` subdirectory of the TuringDB directory (`~/.turing/data` by default):
 
-```
+```text
 0,1.2,2.0,0.0,0.5
 1,0.8,1.5,0.3,0.2
 2,1.0,1.8,0.1,0.4

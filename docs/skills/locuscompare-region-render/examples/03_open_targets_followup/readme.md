@@ -1,12 +1,13 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/03_open_targets_followup/readme.md
+description: 'You found this in an Open Targets target.colocalisation query:'
 ---
 
 # Example 03 - Open Targets follow-up (LDLR × fatty-acid composition coloc)
 
 You found this in an Open Targets `target.colocalisation` query:
 
-```
+```text
 left_studyId:  GCST90499945  (Saturated fatty acids to total fatty acids %; Zoodsma 2025)
 right_studyId: gtex_tx_skin_sun_exposed_enst00000559340
 h4:            0.965

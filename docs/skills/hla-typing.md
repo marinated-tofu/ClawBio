@@ -141,7 +141,7 @@ Analysis completed on 5 variants. 2 findings reported.
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md              # Primary markdown report
 ├── result.json            # Machine-readable results

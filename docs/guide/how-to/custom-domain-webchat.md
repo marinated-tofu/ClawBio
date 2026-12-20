@@ -1,8 +1,11 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/guide/how-to/custom-domain-webchat.md
+description: >-
+  An OpenClaw gateway is the self-hosted conversational layer that sits between
+  a browser chat client and your local ClawBio runtime.
 ---
 
-# Pointing a Custom Domain at an OpenClaw Webchat
+# Pointing a custom domain at an OpenClaw webchat
 
 An **OpenClaw gateway** is the self-hosted conversational layer that sits between a browser chat client and your local ClawBio runtime. The browser sends a natural-language request to the gateway, the gateway asks an external LLM to interpret it, and that LLM translates the request into local ClawBio CLI or Python calls.
 
@@ -14,7 +17,7 @@ This is the plain-language alternative to Telegram or Discord adapters. You migh
 * An OpenClaw gateway running with Tailscale Funnel enabled
 * Your Tailscale Funnel URL (looks like `https://<machine-name>.<tailnet>.ts.net`)
 
-## Option A: Cloudflare Proxy (Recommended)
+## Option A: Cloudflare proxy (recommended)
 
 Cloudflare (free tier) handles TLS and proxies requests to your Tailscale Funnel address. The user sees your clean domain; the `.ts.net` address stays hidden.
 
@@ -83,7 +86,7 @@ Visit `https://chat.yourdomain.com` — you should see the OpenClaw Control UI o
 
 ***
 
-## Option B: Registrar Redirect (No Cloudflare)
+## Option B: Registrar redirect (no Cloudflare)
 
 If you don't want to move DNS, most registrars support subdomain forwarding:
 
@@ -132,3 +135,13 @@ Same as Option A step 5 — add `https://chat.yourdomain.com` to `controlUi.allo
 | WebSocket connection fails | Check that Tailscale Funnel is enabled: `tailscale funnel status`. Ensure `gateway.tailscale.mode` is `"funnel"` in openclaw.json |
 | CORS / origin blocked | Add your domain to `controlUi.allowedOrigins` in openclaw.json and restart the gateway |
 | SSL errors with Cloudflare | Make sure SSL/TLS mode is set to **Full** (not Flexible or Full Strict) |
+
+## Conversational interfaces
+
+### OpenClaw gateway
+
+The **OpenClaw gateway** is the direct, self-hosted browser/webchat interface for ClawBio. It places a chat client directly in front of a local gateway that orchestrates ClawBio skill calls on your machine.
+
+This is the strongest privacy-preserving conversational setup in the ClawBio stack. It avoids reliance on external messenger platforms, keeps operational control in your hands, and lets the LLM remain at the orchestration layer while the biological analysis itself stays local.
+
+See [docs/custom-domain-webchat.md](/guide/how-to/custom-domain-webchat) for a plain-language walkthrough of the gateway and how to expose a browser-based webchat on your own domain.

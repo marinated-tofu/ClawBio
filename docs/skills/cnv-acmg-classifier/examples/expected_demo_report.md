@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/cnv-acmg-classifier/examples/expected_demo_report.md
+description: 'csv Mode: Synthetic demo data Framework: ClinGen/ACMG 2019 (Riggs et al.'
 ---
 
 # CNV ACMG Classification Report

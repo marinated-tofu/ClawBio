@@ -1,5 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/input_schema.md
+description: >-
+  The canonical input format for locuscompare — and the contract any
+  data-fetcher skill must emit if it wants to plug into locuscompare (or
+  fine-mapping, or any…
 ---
 
 # Canonical sumstats-slice TSV schema

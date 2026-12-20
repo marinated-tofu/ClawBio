@@ -1,9 +1,11 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/presentations/salerno-agentic-genomics-2026.md
+description: Manuel Corpas, INFLAMomx Training School, University of Salerno, 7 Sep 2026.
 ---
+
 # Agentic genomics: Your science, made executable
 
-Manuel Corpas, INFLAMomx Training School, University of Salerno, 7 September 2026.
+Manuel Corpas, INFLAMomx Training School, University of Salerno, 7 Sep 2026.
 
 This lecture asks what changes when a scientist can express a biological question in a form that an AI agent can help execute. It uses real RNA-seq and single-cell examples to show how scientific intent becomes an inspectable result, and why clinical-grade agentic genomics requires deterministic execution, traceable evidence, validation and equity.
 
@@ -26,6 +28,6 @@ This lecture asks what changes when a scientist can express a biological questio
 * A benchmark showing that authored scientific rules and deterministic execution contribute different kinds of value.
 * An equity question: whose science is missing from the validation?
 
-ClawBio is an open-source scientific commons for inspectable biological AI skills. As checked on 7 September 2026, the public repository had 1,126 stars, 261 forks and 48 commit-contributor accounts.
+ClawBio is an open-source scientific commons for inspectable biological AI skills. As checked on 7 Sep 2026, the public repository had 1,126 stars, 261 forks and 48 commit-contributor accounts.
 
 [Explore ClawBio](https://github.com/ClawBio/ClawBio) | [Browse the skills](https://docs.clawbio.ai/skills/)

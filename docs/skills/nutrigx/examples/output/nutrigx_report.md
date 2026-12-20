@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/nutrigx/examples/output/nutrigx_report.md
+description: >-
+  Generated: 2026-09-14 16:45 UTC Tool: ClawBio NutriGx Advisor v0.2.0 Input:
+  syntheticpatient.csv
 ---
 
 # NutriGx Personalised Nutrition Report

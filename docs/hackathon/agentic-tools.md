@@ -3,7 +3,7 @@ url: https://clawbio.ai/ClawBio/docs/hackathon/agentic-tools.md
 description: Get started with AI coding agents for bioinformatics
 ---
 
-# Agentic Tools Tutorial
+# Agentic tools tutorial
 
 This tutorial introduces AI coding agents: tools that can read files, write code, and run commands on your computer. They are different from chatbots because they act on your local environment directly.
 
@@ -11,7 +11,7 @@ This tutorial introduces AI coding agents: tools that can read files, write code
 
 ***
 
-## How AI Coding Agents Work
+## How AI coding agents work
 
 A coding agent is not a single thing — it is a stack of three layers:
 
@@ -64,7 +64,7 @@ Open-source desktop app that connects to multiple providers. Free models availab
 
 ***
 
-## Your First AI-Assisted Analysis
+## Your first AI-assisted analysis
 
 Once your agent is running, try this workflow:
 
@@ -72,7 +72,7 @@ Once your agent is running, try this workflow:
 
 Get the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) (CSV). This is a small, clean dataset of penguin measurements from Antarctica.
 
-### 2. Use Plan mode first
+### 2. Use plan mode first
 
 Most agents have a "Plan" mode that thinks before acting. Use it:
 
@@ -95,7 +95,7 @@ Ask for changes: "Add a correlation matrix", "Use a different colour palette", "
 
 ***
 
-## Managing Context
+## Managing context
 
 AI agents have a context window (how much text they can "remember" at once). For Claude, this is up to 200,000 tokens (~1,500 pages).
 
@@ -114,12 +114,12 @@ Tokens cost money on paid plans. A 50-message conversation at 150k tokens on Cla
 
 ***
 
-## Applying This to ClawBio
+## Applying this to ClawBio
 
 Now that you have an agent running, use it to build a ClawBio skill:
 
 1. **Clone the repo**: ask your agent to `git clone https://github.com/ClawBio/ClawBio.git`
 2. **Run a demo**: `python3 skills/pharmgx-reporter/pharmgx_reporter.py --demo`
-3. **Build your skill**: follow the [Setup](/hackathon/setup) and [Build a Skill](/tutorials/build-a-skill) guides, using your agent to help write the code
+3. **Build your skill**: follow the [Setup](/tutorials/build-a-skill#hackathon-setup) and [Build a Skill](/tutorials/build-a-skill) guides, using your agent to help write the code
 
 The agent writes the Python. You provide the domain decisions. Together, that is a ClawBio skill.

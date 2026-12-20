@@ -162,7 +162,7 @@ the stored one-hot assignment is not an estimated probability.
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── ancestry_risk_report.md       # Primary report
 ├── ancestry_risk_result.json     # Machine-readable results
@@ -195,14 +195,14 @@ files without packaging patient data.
 
 **Ancestry-stratified OR** (log-additive model):
 
-```
+```text
 combined_or = exp( Σᵢ log(OR_ancestry_i) × dosage_i )
 or_eur_combined = exp( Σᵢ log(OR_EUR_i) × dosage_i )
 ```
 
 **Ancestry Elevation Score (AES)** — exploratory, not validated:
 
-```
+```text
 AES = exp( Σᵢ [ log(OR_ancestry_i) − log(OR_EUR_i) ] × dosage_i )
 ```
 

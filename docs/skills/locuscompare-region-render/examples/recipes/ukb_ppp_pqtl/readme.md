@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/recipes/ukb_ppp_pqtl/readme.md
+description: >-
+  Convert a UKB-PPP plasma protein-QTL TSV into the canonical locuscompare
+  schema. Registration-gated source — see Authentication.
 ---
 
 # Recipe — UKB-PPP plasma pQTL
@@ -29,7 +32,7 @@ UKB-PPP: <https://www.synapse.org/Synapse:syn51365303> (Synapse-hosted)
 
 ## Native columns (cis-pQTL TSV)
 
-```
+```text
 CHROM  POS  ID  REF  ALT  A1  TEST  OBS_CT  BETA  SE  P  ERRCODE
 ```
 

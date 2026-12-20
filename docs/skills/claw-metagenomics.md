@@ -135,7 +135,7 @@ The demo uses pre-computed results from the Peru sewage metagenomics study (6 sa
 
 ## Example Output
 
-```
+```text
 Metagenomics Profiler — ClawBio
 ================================
 Mode: demo (pre-computed Peru sewage data)
@@ -174,7 +174,7 @@ Reproducibility:
 
 ## Pipeline Architecture
 
-```
+```text
 FASTQ R1 + R2
      |
      v

@@ -158,7 +158,7 @@ C:2.1%[S:2.1%,D:0.0%],F:0.9%,M:97.0%,n:2137
 
 When `--demo-live` is used (or `--organism` is passed with the `--ncbi` flag), the skill queries the NCBI E-utilities API to resolve the organism's taxonomic lineage and select the most specific BUSCO dataset automatically:
 
-```
+```text
 esearch  → https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=taxonomy&term={name}&retmode=json
             returns: {"esearchresult": {"idlist": ["4932"]}}
 
@@ -249,7 +249,7 @@ Duplication rate of 2.1% is within expected range.
 
 ## Output Structure
 
-```
+```text
 output_dir/
 ├── report.md                        # PRIMARY: completeness report
 ├── result.json                      # scores, lineage, mode, run parameters

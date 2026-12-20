@@ -240,7 +240,7 @@ clinical diagnoses. Consult a healthcare professional before making any medical 
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md              # summary table, then status, allowed claims, rule trace and what would change, per input
 ├── result.json            # ClawBio envelope: summary plus the full decision per input

@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/locuscompare-region-render/examples/recipes/finngen_direct/readme.md
+description: Convert a FinnGen R12+ phenotype TSV into the canonical locuscompare schema.
 ---
 
 # Recipe — FinnGen direct download

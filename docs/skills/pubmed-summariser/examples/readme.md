@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/pubmed-summariser/examples/readme.md
+description: >-
+  py demonstrates calling the actual summarizer from Python and reading its
+  saved JSON.
 ---
 
 # Run a PubMed briefing

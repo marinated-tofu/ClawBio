@@ -72,7 +72,7 @@ python skills/struct-predictor/struct_predictor.py --input complex_ab.yaml --out
 
 ## Output Structure
 
-```
+```text
 output_dir/
   predictions/[name]/                      # Boltz native output (default backend)
     [name]_model_0.cif                     # predicted structure (pLDDT in B-factors)

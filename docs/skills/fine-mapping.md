@@ -109,7 +109,7 @@ Used when no LD matrix is available (assumes variants are independent).
 
 For each variant *i* with z-score *z\_i* and prior variance *W*:
 
-```
+```text
 V_i  = 1 / n_eff    (if se available: V_i = se_i^2)
 ABF_i = sqrt(V_i / (V_i + W)) * exp(z_i^2 * W / (2 * (V_i + W)))
 PIP_i = ABF_i / sum(ABF_j)
@@ -140,7 +140,7 @@ implements the SuSiE model with effect variances estimated by EM:
 
 Extends SuSiE with an infinitesimal variance component τ² that captures diffuse polygenic signal. The residual precision matrix becomes:
 
-```
+```text
 Ω = (τ² · D² + σ² · I)⁻¹   in the LD eigenbasis
 ```
 
@@ -187,7 +187,7 @@ where D² are eigenvalues of X'X (n × LD eigenvalues). When τ²→0 the model 
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                    # Primary markdown report
 ├── fine_mapping.json            # Machine-readable PIPs + credible sets

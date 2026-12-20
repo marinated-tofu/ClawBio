@@ -160,7 +160,7 @@ Excerpt of `report.md` from `python clawbio.py run scrna-embedding-audit --demo`
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md                      # Verdicts, full-data values, definitions, warnings, disclaimer
 ├── result.json                    # Every number with provenance; NaN written as null

@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/scrna-embedding-audit/examples/public_validation.md
+description: 'Date: 2026-10-05. 0 (branch feat/scrna-embedding-audit).'
 ---
 
 # Public-data validation: Wilk et al. 2020 PBMC (CELLxGENE)

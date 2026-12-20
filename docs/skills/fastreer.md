@@ -213,7 +213,7 @@ second closest pair (distance 0.087).
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md              # Summary: samples, tree/matrix preview, interpretation
 ├── result.json            # Machine-readable: command, samples, paths, metadata

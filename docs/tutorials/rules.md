@@ -3,13 +3,13 @@ url: https://clawbio.ai/ClawBio/docs/tutorials/rules.md
 description: Create rule files and memory to customise AI agent behaviour across sessions.
 ---
 
-# Creating Rules and Memory
+# Rules and memory
 
 Your AI coding agent can use markdown files to save information between sessions. You can also supply your own files to provide rules and guidance to customise its behaviour.
 
 ***
 
-## Making a Rule File
+## Making a rule file
 
 The file name needs to be one of: `AGENTS.md`, `CONTRIBUTING.md`, `README.md`, `DEVELOPER.md`, `STYLEGUIDE.md`
 
@@ -38,7 +38,7 @@ Choose one way to create the file:
 You can also name the rules file `copilot-instructions.md` for GitHub Copilot compatibility.
 :::
 
-## Start Using Your Rules
+## Start using your rules
 
 Let your model know the file exists by running `/init` in `Build` mode.
 

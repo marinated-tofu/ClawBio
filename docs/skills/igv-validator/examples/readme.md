@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/igv-validator/examples/readme.md
+description: igv-validator examples (synthetic demo data only).
 ---
 
 # igv-validator examples (synthetic demo data only)

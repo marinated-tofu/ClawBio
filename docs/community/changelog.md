@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/community/changelog.md
+description: All notable changes to ClawBio are documented in this file.
 ---
 
 # Changelog

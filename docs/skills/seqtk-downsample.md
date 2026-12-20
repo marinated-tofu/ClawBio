@@ -137,7 +137,7 @@ Expected output: 100 reads kept from each of two synthetic 500-read FASTQs, with
 
 ## Output Structure
 
-```
+```text
 output_directory/
 ├── report.md
 ├── result.json

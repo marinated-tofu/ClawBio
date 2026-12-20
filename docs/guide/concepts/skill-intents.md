@@ -1,8 +1,9 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/guide/concepts/skill-intents.md
+description: py run ... plans. md without adding chat-platform-specific code.
 ---
 
-# Skill Intent Descriptors
+# Skill intent descriptors
 
 > **Note:** RoboTerri, the Telegram, Discord and WhatsApp bot this page describes as the chat
 > adapter, has been removed from ClawBio. The skill-side contract and the runner behaviour below are
@@ -28,7 +29,7 @@ top-level `entrypoint`/`script`, `execution.entrypoint`, or a conventional file
 such as `<skill_name_with_underscores>.py` in the skill directory. Descriptors
 without an executable entrypoint are still discoverable, but route matches
 return `needs_registration`. If neither file exists, chat adapters fall back to
-the legacy skill/mode behavior. Demo mode is only planned when the raw user text
+the legacy skill/mode behaviour. Demo mode is only planned when the raw user text
 explicitly asks for a demo, example, synthetic data, or sample data, or when the
 user confirms an already proposed demo with text such as "yes" or "go ahead".
 
@@ -102,7 +103,7 @@ shell, or calls chat-platform APIs from metadata. A descriptor may still create
 ordinary request JSON fields such as `shell_line` for a registered skill that
 validates and interprets those fields itself.
 
-## Validation And Safety
+## Validation and safety
 
 Descriptors are validated before use:
 
@@ -121,7 +122,7 @@ blocked core/sensitive flags such as `--input`, `--output`, `--profile`, and
 flags and absolute, traversal, or path-separator values are also rejected there;
 use `input` or `input_template` for request data instead.
 
-## Chat Adapter Behavior
+## Chat adapter behaviour
 
 Executable descriptor-backed skills are added to the chat tool schema together
 with their aliases, intent ids, and leading trigger terms. When a user names a
@@ -156,7 +157,7 @@ Parameterized request example:
 }
 ```
 
-## Planner Output
+## Planner output
 
 `plan_skill_intent(...)` returns a structured `SkillExecutionPlan` with:
 
@@ -169,7 +170,7 @@ Parameterized request example:
 Adapters log the raw text hash or preview, selected skill, selected intent,
 matched route, final command(s), and output bundle path(s).
 
-## GENtle Descriptor Guidance
+## GENtle descriptor guidance
 
 GENtle should add `skills/gentle-cloning/INTENTS.json` using the schema above.
 For runtime/status requests, provide a route whose `trigger_terms` include

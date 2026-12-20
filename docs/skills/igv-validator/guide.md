@@ -1,5 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/docs/skills/igv-validator/guide.md
+description: >-
+  md: every mode with a prompt and a command, the whole-project workflow step by
+  step, and how to read the summary.
 ---
 
 # IGV Validator: user guide
@@ -275,13 +278,13 @@ left out by that rule are explained, not counted as differences. If your table f
 run (`bash run_igv_validation.sh --genes KRAS,BRAF,PTEN`) or typed in
 the script:
 
-```
+```text
   --genes KRAS,BRAF,PTEN
 ```
 
 or from a text file, e.g. `genes.txt` with one name per line:
 
-```
+```text
 KRAS
 BRAF
 PTEN
