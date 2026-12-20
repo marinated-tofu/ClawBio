@@ -1,5 +1,33 @@
 {
   // Tracked Markdown files that deliberately have no docs page. Each entry needs a reason.
-  // .vitepress/scripts/generate.mts fails the build for any other file without a page.
-  "exclude": [],
+  // .vitepress/scripts/generate.mts skips them (links to them are dropped) and fails the build
+  // for any other file without a page, or for an entry here that is not a tracked file.
+  "exclude": [
+    { "path": "skills/claw-amplicon-qc/tests/fixtures/README.md", "reason": "test fixture notes" },
+    { "path": "skills/clinical-trial-finder/tests/fixtures/README.md", "reason": "test fixture notes" },
+    { "path": "skills/dnasp/tests/fixtures/inputs/README.md", "reason": "test fixture notes" },
+    { "path": "skills/dnasp/tests/fixtures/validation5/README.md", "reason": "test fixture notes" },
+    {
+      "path": "skills/locuscompare-region-render/tests/fixtures/golden/sort1_dual_modality_eqtl_pqtl_ldl/notes.md",
+      "reason": "test golden-file notes",
+    },
+    {
+      "path": "skills/locuscompare-region-render/tests/fixtures/open_targets/README.md",
+      "reason": "test fixture notes",
+    },
+    { "path": "skills/clawpathy-autoresearch/prompts/builder.md", "reason": "AI agent prompt read by the skill" },
+    { "path": "skills/clawpathy-autoresearch/prompts/executor.md", "reason": "AI agent prompt read by the skill" },
+    { "path": "skills/clawpathy-autoresearch/prompts/judge.md", "reason": "AI agent prompt read by the skill" },
+    { "path": "skills/clawpathy-autoresearch/prompts/proposer.md", "reason": "AI agent prompt read by the skill" },
+    { "path": "skills/clawpathy-autoresearch/prompts/scout.md", "reason": "AI agent prompt read by the skill" },
+    {
+      "path": "skills/clawpathy-autoresearch/examples/demo_task/README.md",
+      "reason": "sample task workspace skeleton (not runnable)",
+    },
+    { "path": "skills/clawpathy-autoresearch/examples/demo_task/rubric.md", "reason": "sample task: judge rubric" },
+    {
+      "path": "skills/clawpathy-autoresearch/examples/demo_task/skill/SKILL.md",
+      "reason": "sample task: skill template to be filled in",
+    },
+  ],
 }

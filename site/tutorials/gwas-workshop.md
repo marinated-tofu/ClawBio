@@ -188,18 +188,18 @@ Run SuSiE on a demo locus containing 200 variants with 2 independent causal sign
 
 ## Resources
 
-| Resource                        | Link                                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| GWAS workshop slides            | [clawbio.ai/workshop-gwas-slides/](/workshop-gwas-slides/) |
-| Variant Interpretation Workshop | [Previous workshop](/tutorials/variant-interpretation-workshop)                      |
-| ClawBio GitHub                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                     |
-| GWAS Catalog                    | [ebi.ac.uk/gwas](https://www.ebi.ac.uk/gwas/)                                        |
-| PGS Catalog                     | [pgscatalog.org](https://www.pgscatalog.org)                                         |
-| Open Targets Genetics           | [genetics.opentargets.org](https://genetics.opentargets.org)                         |
-| Corpasome dataset (Zenodo)      | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)               |
-| Ensembl VEP                     | [ensembl.org/vep](https://ensembl.org/vep)                                           |
-| gnomAD                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org)                       |
-| CPIC Guidelines                 | [cpicpgx.org](https://cpicpgx.org)                                                   |
+| Resource                        | Link                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| GWAS workshop slides            | [clawbio.ai/workshop-gwas-slides/](/workshop-gwas-slides/)             |
+| Variant Interpretation Workshop | [Previous workshop](/tutorials/variant-interpretation-workshop)        |
+| ClawBio GitHub                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)       |
+| GWAS Catalog                    | [ebi.ac.uk/gwas](https://www.ebi.ac.uk/gwas/)                          |
+| PGS Catalog                     | [pgscatalog.org](https://www.pgscatalog.org)                           |
+| Open Targets Genetics           | [genetics.opentargets.org](https://genetics.opentargets.org)           |
+| Corpasome dataset (Zenodo)      | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389) |
+| Ensembl VEP                     | [ensembl.org/vep](https://ensembl.org/vep)                             |
+| gnomAD                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org)         |
+| CPIC Guidelines                 | [cpicpgx.org](https://cpicpgx.org)                                     |
 
 ---
 

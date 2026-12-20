@@ -127,7 +127,19 @@ const tracked: string[] = (() => {
       .filter((f) => f.endsWith('.md') && !/(^|\/)(node_modules|\.git)\//u.test(f))
   }
 })()
-const sources = tracked.filter((f) => !f.startsWith('site/') || f === 'site/README.md')
+/**
+ * Internal files (test fixtures and notes, agent prompts, task skeletons) that get no page, so
+ * links to them are dropped rather than pointing at a page nobody should read. Each needs a reason.
+ */
+const EXCLUDED: { path: string; reason: string }[] = (
+  JSON.parse(
+    readFileSync(join(SITE, 'md-coverage-exclude.jsonc'), 'utf8')
+      .replaceAll(/^\s*\/\/.*$/gmu, '')
+      .replaceAll(/,(\s*[}\]])/gu, '$1'),
+  ) as { exclude: { path: string; reason: string }[] }
+).exclude
+const excludedPaths = new Set(EXCLUDED.map((e) => e.path))
+const sources = tracked.filter((f) => (!f.startsWith('site/') || f === 'site/README.md') && !excludedPaths.has(f))
 
 const skillsDir = join(REPO, 'skills')
 const catalog = JSON.parse(readFileSync(join(skillsDir, 'catalog.json'), 'utf8')) as Catalog
@@ -176,6 +188,14 @@ function routeFor(path: string): string {
   return s.to + slug(path.slice(s.from.length).replace(/\.md$/u, ''))
 }
 const ROUTES = new Map(sources.map((p) => [p, routeFor(p)]))
+
+// ---------- checks ----------
+const problems: string[] = []
+
+// ---------- placeholder text ----------
+/** Template text left in a title ("Skill Name", "TODO", "Lorem ipsum"): never a page title. */
+const PLACEHOLDER =
+  /^(?:skill[ -]?name|your skill( name)?|my[- ]awesome[- ]skill|title|todo|tbd|lorem\b.*|untitled|xxx+)$/iu
 
 // ---------- output bookkeeping ----------
 const manifestFile = join(GEN, 'manifest.json')
@@ -371,6 +391,9 @@ function genericPage(src: string, route: string): string {
   const fallback = posix.basename(src, '.md').replaceAll(/[-_]+/gu, ' ')
   const title =
     cleanTitle((typeof data['title'] === 'string' ? data['title'] : '') || firstH1(content) || fallback) || fallback
+  if (PLACEHOLDER.test(title) && !/(?:^|\/)templates\//u.test(src)) {
+    problems.push(`${src}: placeholder title "${title}"`)
+  }
   const body = sanitize(stripFirstH1(content), src).replaceAll(/^# /gmu, '## ')
   out(
     route,
@@ -409,6 +432,18 @@ function fragment(src: string, name: string, demote: boolean): void {
 }
 
 // ---------- skills ----------
+/** A skill page's title: its SKILL.md's first heading, or its `name` when that heading is template text. */
+function skillTitle(h1: string | undefined, name: string, src: string): string {
+  const title = cleanTitle(h1 ?? '')
+  if (title !== '' && !PLACEHOLDER.test(title)) {
+    return title
+  }
+  if (PLACEHOLDER.test(name)) {
+    problems.push(`${src}: placeholder title "${title}" and name "${name}"`)
+  }
+  return name
+}
+
 type SkillRecord = SkillIndexEntry & { evidence: NonNullable<CatalogSkill['maturity_evidence']>; body: string }
 
 function skillRecord(name: string): SkillRecord {
@@ -420,7 +455,7 @@ function skillRecord(name: string): SkillRecord {
   const tags = c.tags !== undefined && c.tags.length > 0 ? c.tags : (meta.tags ?? [])
   return {
     name,
-    title: cleanTitle(firstH1(content) || name) || name,
+    title: skillTitle(firstH1(content), name, src),
     description: (c.description || fm.description || '').trim(),
     status: c.status || 'planned',
     tier: c.maturity_tier || 'spec-only',
@@ -499,8 +534,6 @@ function pyproject(): { pythonVersion: string; version: string } {
   }
 }
 
-// ---------- checks ----------
-const problems: string[] = []
 function checkCatalog(): void {
   const listed = new Set(catalog.skills.map((s) => s.name))
   // scripts/generate_catalog.py leaves some folders out on purpose; read its list, don't copy it.
@@ -519,19 +552,22 @@ function checkCatalog(): void {
 }
 
 function checkCoverage(rendered: Set<string>): { total: number; excluded: number } {
-  const { exclude: ex } = JSON.parse(
-    readFileSync(join(SITE, 'md-coverage-exclude.jsonc'), 'utf8')
-      .replaceAll(/^\s*\/\/.*$/gmu, '')
-      .replaceAll(/,(\s*[}\]])/gu, '$1'),
-  ) as { exclude: { path: string; reason: string }[] }
-  const excluded = new Set(ex.map((e) => e.path))
   const missing = tracked.filter(
-    (f) => !rendered.has(f) && !excluded.has(f) && !(f.startsWith('site/') && f !== 'site/README.md'),
+    (f) => !rendered.has(f) && !excludedPaths.has(f) && !(f.startsWith('site/') && f !== 'site/README.md'),
   )
   if (missing.length > 0) {
     problems.push(`Markdown files with no page:\n  ${missing.join('\n  ')}`)
   }
-  return { total: tracked.filter((f) => !f.startsWith('site/') || f === 'site/README.md').length, excluded: ex.length }
+  const stale = EXCLUDED.filter((e) => !tracked.includes(e.path) || !e.reason.trim())
+  if (stale.length > 0) {
+    problems.push(
+      `md-coverage-exclude.jsonc entries that are not tracked files or have no reason:\n  ${stale.map((e) => e.path).join('\n  ')}`,
+    )
+  }
+  return {
+    total: tracked.filter((f) => !f.startsWith('site/') || f === 'site/README.md').length,
+    excluded: EXCLUDED.length,
+  }
 }
 
 function pageExists(route: string): boolean {

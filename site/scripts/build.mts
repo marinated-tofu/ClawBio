@@ -76,6 +76,10 @@ function stage(preview: boolean): void {
   if (preview) {
     writeFileSync(path.join(OUT, '.nojekyll'), '')
   }
+  // The build's id, which checks/live.mts waits for on the live site after a deploy.
+  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim()
+  const id = process.env['SITE_BUILD_ID'] ?? `${commit}-${Date.now()}`
+  writeFileSync(path.join(OUT, 'build.json'), `${JSON.stringify({ id, commit }, null, 2)}\n`)
 }
 
 const node = process.execPath

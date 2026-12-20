@@ -443,14 +443,14 @@ jobs:
           path: site/.cache/test-results
           retention-days: 14
 
-  # External links with lychee over the built pages. Report only: outside sites go down and
-  # rate-limit, so this never blocks a merge. Results are cached for a day (.lycheecache), 429
-  # counts as reachable, and hosts that refuse automated clients are excluded in site/lychee.toml.
+  # External links with lychee over the built pages. Blocking, with checks/live.mts' rule: a link
+  # fails only when its host answers 404 or 410 (site/lychee.toml accepts every other status).
+  # Results are cached for a day (.lycheecache); hosts that refuse automated clients are excluded
+  # in site/lychee.toml.
   links-external:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -474,7 +474,7 @@ jobs:
             --no-progress
             'site/.vitepress/dist/**/*.html'
           output: lychee-report.md
-          fail: false
+          fail: true
           jobSummary: true
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

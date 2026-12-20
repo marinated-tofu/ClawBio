@@ -1,8 +1,9 @@
 // Every gate of the site, in parallel (`npm run check:all`; `npm run verify` is the static half).
 //
 //   1. generate      once: the generated pages, sidebars and facts the static gates read.
-//   2. static gates  in parallel: formatting, oxlint, ESLint, Stylelint, markdownlint, front matter,
-//                    cspell, the design lint, the token check, vue-tsc and the unit tests.
+//   2. static gates  in parallel: formatting, oxlint, Stylelint, markdownlint, front matter, cspell,
+//                    the design lint, the token check, the no-HTML check and vue-tsc; then ESLint
+//                    and the unit tests, one at a time (they write files or need the memory).
 //   3. build         (check:all only) the whole site, as pages.yml builds it.
 //   4. output gates  (check:all only) in parallel: the browser and output checks on the build.
 //                    DevTools (Lighthouse) runs alone after them, as performance scores measured
@@ -22,16 +23,21 @@ const SITE = path.join(import.meta.dirname, '..')
 const STATIC = [
   'format:check',
   'lint:oxlint',
-  'lint:eslint',
   'lint:style',
   'lint:md',
   'lint:frontmatter',
   'lint:spell',
   'lint:design',
   'check:tokens',
+  'test:no-html',
   'typecheck',
-  'test',
 ]
+/**
+ * Run one at a time after the parallel static gates: the unit tests run the generator, which
+ * rewrites the generated pages (other gates reading them meanwhile saw files vanish), and ESLint's
+ * type-aware run needs the memory the parallel gates hold (it crashed beside them).
+ */
+const STATIC_SERIAL = ['lint:eslint', 'test']
 const OUTPUT = [
   'test:a11y',
   'test:a11y-visual',
@@ -60,7 +66,7 @@ const cpus = os.availableParallelism()
 const staticJobs = Number(process.env['CHECK_JOBS'] ?? Math.max(2, cpus))
 // Each browser gate starts its own Chromium: half the CPUs keeps them from starving each other.
 const browserJobs = Number(process.env['CHECK_JOBS'] ?? Math.max(2, Math.floor(cpus / 2)))
-const width = Math.max(...[...STATIC, ...OUTPUT, ...SERIAL, 'generate', 'build'].map((n) => n.length))
+const width = Math.max(...[...STATIC, ...STATIC_SERIAL, ...OUTPUT, ...SERIAL, 'generate', 'build'].map((n) => n.length))
 
 /** Writes `chunk` line by line, each line prefixed with the check's name. */
 function prefixer(name: string, out: NodeJS.WriteStream): (chunk: Buffer) => void {
@@ -115,7 +121,7 @@ const results: Result[] = []
 const generate = await run('generate')
 results.push(generate)
 if (generate.code === 0) {
-  results.push(...(await pool(STATIC, staticJobs)))
+  results.push(...(await pool(STATIC, staticJobs)), ...(await pool(STATIC_SERIAL, 1)))
 }
 if (!onlyStatic) {
   const build = await run('build')
@@ -127,7 +133,9 @@ if (!onlyStatic) {
 
 const failed = results.filter((r) => r.code !== 0)
 const ran = new Set(results.map((r) => r.name))
-const skipped = [...STATIC, ...(onlyStatic ? [] : ['build', ...OUTPUT, ...SERIAL])].filter((n) => !ran.has(n))
+const skipped = [...STATIC, ...STATIC_SERIAL, ...(onlyStatic ? [] : ['build', ...OUTPUT, ...SERIAL])].filter(
+  (n) => !ran.has(n),
+)
 process.stdout.write(`\n${'check'.padEnd(width)}  result   time\n${'-'.repeat(width + 16)}\n`)
 for (const r of results) {
   process.stdout.write(

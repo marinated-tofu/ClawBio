@@ -2,7 +2,18 @@
   // Hand-written pages are the index.md files (plus this README); every other page is
   // generated from repo sources (skills/*/SKILL.md, docs/*.md) and linted upstream.
   "globs": ["**/index.md", "README.md"],
-  "ignores": ["node_modules", ".vitepress/dist", ".vitepress/cache"],
+  "ignores": [
+    "node_modules",
+    ".vitepress/dist",
+    ".vitepress/cache",
+    // The ported root pages (home/<page>/index.md, which wrap the old pages' markup in Vue
+    // components) moved into folders to drop .html from their addresses; they were not linted as
+    // home/<page>.md before, and their rebuild with the site's components is still to come.
+    "home/benchmarks/index.md",
+    "home/marketplace/index.md",
+    "home/workshop-slides/index.md",
+    "home/workshop-gwas-slides/index.md",
+  ],
   // Generated pages (see .gitignore) are linted at their source, not here.
   "gitignore": true,
   "config": {
