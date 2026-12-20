@@ -52,6 +52,7 @@ const OUTPUT = [
   'guard',
   'test:cvd',
   'test:repo-links',
+  'test:consistency',
 ]
 /** Run alone, after the output gates (it measures performance). */
 const SERIAL = ['test:devtools']

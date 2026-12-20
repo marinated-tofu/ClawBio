@@ -203,7 +203,119 @@ const previous = new Set<string>(
   existsSync(manifestFile) ? (JSON.parse(readFileSync(manifestFile, 'utf8')) as string[]) : [],
 )
 const written: string[] = []
-function out(route: string, content: string): void {
+/** The longest run of whole sentences (else words) of a paragraph that fits a meta description. */
+const DESCRIPTION_MAX = 160
+const DESCRIPTION_MIN = 20
+
+/**
+ * A page's own meta description: its first paragraph of prose (headings, HTML, code, tables, lists,
+ * images and callouts skipped; links and emphasis kept as their text), so no two pages share the
+ * site's default. Empty when the page has no prose paragraph.
+ */
+function firstParagraph(markdown: string): string {
+  let fence = false
+  const para: string[] = []
+  for (const line of markdown.split('\n')) {
+    const t = line.trim()
+    if (/^(?:```|~~~)/u.test(t)) {
+      fence = !fence
+      continue
+    }
+    const skip = fence || /^(?:#|<|\||:::|!\[|[-*+] |\d+\. |>|---|\{\{|\[!)/u.test(t)
+    if (t === '' || skip) {
+      if (para.length > 0) {
+        break
+      }
+      continue
+    }
+    para.push(t)
+  }
+  const text = para
+    .join(' ')
+    .replaceAll(/!?\[([^\]]*)\]\([^)]*\)(?:\{[^}]*\})?/gu, '$1')
+    .replaceAll(/[*_`]+/gu, '')
+    .replaceAll(/\s+/gu, ' ')
+    .trim()
+  if (text.length <= DESCRIPTION_MAX) {
+    return text.length >= DESCRIPTION_MIN ? text : ''
+  }
+  const sentences = text.match(/[^.!?]+[.!?]+(?:\s|$)/gu) ?? []
+  let cut = ''
+  for (const sentence of sentences) {
+    if ((cut + sentence).trim().length > DESCRIPTION_MAX) {
+      break
+    }
+    cut += sentence
+  }
+  if (cut.trim().length >= DESCRIPTION_MIN) {
+    return cut.trim()
+  }
+  return `${text.slice(0, DESCRIPTION_MAX - 1).replace(/\s+\S*$/u, '')}…`
+}
+
+const usedDescriptions = new Set<string>()
+
+/** The page with a `description:` from its first paragraph when its front matter has none. */
+function withDescription(content: string, route: string): string {
+  const { data, content: body } = matter(content)
+  if (typeof data['description'] === 'string' && data['description'].trim() !== '') {
+    return content
+  }
+  const title = typeof data['title'] === 'string' ? data['title'] : (/^#\s+(.+)$/mu.exec(body)?.[1] ?? '')
+  let description = firstParagraph(body)
+  // A page with no prose paragraph (a list, a table, a report) is described by its title.
+  if (description === '' && title.trim() !== '') {
+    description = `${title.replaceAll(/[*_`]+/gu, '').trim()}.`
+  }
+  // Two pages with the same first paragraph (copies of one example) are told apart by their titles.
+  if (usedDescriptions.has(description) && title.trim() !== '') {
+    description = `${title.replaceAll(/[*_`]+/gu, '').trim()}: ${description}`
+  }
+  // Still the same (two copies of one example report): the folder it is in tells them apart.
+  if (usedDescriptions.has(description)) {
+    description = `${description} (${posix.basename(posix.dirname(route))})`
+  }
+  if (description === '') {
+    return content
+  }
+  usedDescriptions.add(description)
+  const fm = /^---\n([\s\S]*?)\n---\n/u.exec(content)
+  const line = `description: ${JSON.stringify(description)}`
+  if (fm === null) {
+    return `---\n${line}\n---\n\n${content}`
+  }
+  const kept = (fm[1] ?? '').split('\n').filter((l) => !l.startsWith('description:'))
+  return `---\n${[...kept, line].join('\n')}\n---\n${content.slice(fm[0].length)}`
+}
+
+/** Shell commands: a bare code block whose first line starts with one is `bash`, any other `text`. */
+const SHELL =
+  /^\s*(?:\$ |pip3? |git |cd |python3? |uv |npm |npx |clawbio |export |curl |docker |bash |conda |mkdir |ls |source |brew |gh )/u
+
+/** Every code block names its language: a bare fence gets `bash` (a command) or `text`. */
+function withFenceLanguages(markdown: string): string {
+  const lines = markdown.split('\n')
+  let open: string | null = null
+  for (const [i, line] of lines.entries()) {
+    const fence = /^(\s*)(`{3,}|~{3,})(.*)$/u.exec(line)
+    if (fence === null) {
+      continue
+    }
+    const [, indent = '', marks = '', info = ''] = fence
+    if (open === null) {
+      open = marks
+      if (info.trim() === '') {
+        lines[i] = `${indent}${marks}${SHELL.test(lines[i + 1] ?? '') ? 'bash' : 'text'}`
+      }
+    } else if (marks.startsWith(open) && info.trim() === '') {
+      open = null
+    }
+  }
+  return lines.join('\n')
+}
+
+function out(route: string, page: string): void {
+  const content = withFenceLanguages(withDescription(page, route))
   const rel = `${route}.md`
   const file = join(SITE, rel)
   if (existsSync(file) && !previous.has(rel)) {
@@ -433,7 +545,7 @@ function fragment(src: string, name: string, demote: boolean): void {
   const { content } = parse(src)
   const body = demote ? demoteHeadings(content.trim()) : stripFirstH1(content)
   mkdirSync(join(GEN, 'fragments'), { recursive: true })
-  writeFileSync(join(GEN, 'fragments', `${name}.md`), `${sanitize(body, src).trim()}\n`)
+  writeFileSync(join(GEN, 'fragments', `${name}.md`), `${withFenceLanguages(sanitize(body, src)).trim()}\n`)
 }
 
 // ---------- skills ----------

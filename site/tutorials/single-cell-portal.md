@@ -3,7 +3,9 @@ title: 'Single Cell Portal'
 description: Build an interactive scRNA-seq viewer using AI and public CELLxGENE data.
 ---
 
-# Data Portal for Single Cell Sequencing
+# Single Cell Portal
+
+**Data Portal for Single Cell Sequencing**
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
@@ -16,22 +18,22 @@ Build an interactive viewer for single-cell RNA sequencing data using public dat
 
 ---
 
-## Organise Project
+## Organise project
 
 1. Create a folder for your project on your computer
 2. Create a data folder outside of your project folder
 
-## Get Single-Cell Data
+## Get single-cell data
 
 1. Browse the [CELLxGENE collections](https://cellxgene.cziscience.com/) and find a dataset. For this example we use the [Allen Institute Adult Human Brain Atlas](https://cellxgene.cziscience.com/collections/283d65eb-dd53-496d-adb7-7570c7caa443) — specifically the [midbrain (substantia nigra) snRNA-seq dataset](https://datasets.cellxgene.cziscience.com/5cfe2ee0-d62a-487c-b0fe-124f39f4df21.h5ad).
 
 2. Download the `.h5ad` file to your laptop (it is 416.2 MB). The dataset contains 59,505 cells x 58,232 genes with 11 cell types across 3 donors. Key metadata columns include `cell_type`, `cluster_id`, `supercluster_term`, `donor_id`, and UMAP coordinates in `obsm['X_UMAP']`.
 
-## Get Prompting
+## Get prompting
 
 In `Plan` mode, type:
 
-```
+```text
 Build an interactive viewer for my single-cell RNA data. The file is at [path/to/data.h5ad].
 ```
 
@@ -52,13 +54,13 @@ Once your app is working, you can save it to GitHub:
 
 In chat mode, ask:
 
-```
+```text
 Push my project to a new GitHub repository called [your-repo-name]
 ```
 
 Or create a repo first:
 
-```
+```text
 Create a new private GitHub repository called [your-repo-name], then push my code to it
 ```
 

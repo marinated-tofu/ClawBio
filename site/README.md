@@ -90,7 +90,7 @@ aliases of other roles. Three checks keep it that way:
   `skills.html` and `benchmarks.html`, and docs.clawbio.ai's `stylesheets/clawbio.css`. `styles.css` maps it onto
   VitePress: system font stack, 60px blurred nav, footer links and credit line, `.btn`-style
   buttons, hero, tutorial and section cards, difficulty badges, admonitions and tables. The
-  catalog follows `skills.html`; the benchmarks page follows `benchmarks.html`. Dark is the
+  catalogue follows `skills.html`; the benchmarks page follows `benchmarks.html`. Dark is the
   default, as on both sites; the toggle gives docs.clawbio.ai's light scheme.
 
 ### Accessibility adjustments

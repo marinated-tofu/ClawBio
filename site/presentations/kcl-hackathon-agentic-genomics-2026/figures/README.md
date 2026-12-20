@@ -1,3 +1,7 @@
+---
+description: 'growth.png / growth.svg: a 2x2 panel (commits, pull requests, contributors, PyPI downloads) for the KCL agentic-genomics hackathon deck (18 Jun 2026), styled…'
+---
+
 # ClawBio growth figure
 
 `growth.png` / `growth.svg`: a 2x2 panel (commits, pull requests, contributors,

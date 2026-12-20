@@ -1,9 +1,9 @@
 ---
-title: 'Variant Interpretation Workshop'
+title: 'Variant interpretation workshop'
 description: Annotate a real human genome with ClawBio in Google Colab. No installation, no terminal, no prior experience required.
 ---
 
-# Variant Interpretation Workshop
+# Variant interpretation workshop
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
@@ -87,7 +87,7 @@ The classification backlog is enormous and growing. "We don't know yet" is often
 
 When you have a list of variants (in a file called a VCF), you need to find out what each one does. The standard pipeline is:
 
-```
+```text
 Your variants (VCF file)
     |
     v
@@ -185,7 +185,7 @@ Run the first two code cells. They will:
 
 You should see:
 
-```
+```text
 ClawBio loaded successfully
 Skills available: 39
 ```
@@ -215,7 +215,7 @@ Out of 600,000 variants, the notebook extracts **21 that are known to be clinica
 
 The notebook converts these into VCF format, which is the standard input for genomic analysis tools.
 
-#### Step 3: Run the variant annotation (5 minutes)
+#### Step 3: Run the Variant Annotation (5 minutes)
 
 This is the main analysis. The notebook sends the 21 variants to the Ensembl VEP API (a free, public service run by the European Bioinformatics Institute) and retrieves:
 
@@ -363,7 +363,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
 | Google Colab notebook     | [Open in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) |
 | ClawBio GitHub repository | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                                               |
 | ClawBio documentation     | [docs.clawbio.ai](https://docs.clawbio.ai)                                                                                     |
-| ClawBio Discord community | [discord.gg/EEp4Neaz](https://discord.gg/EEp4Neaz)                                                                             |
+| ClawBio Slack community   | [Join the ClawBio Slack](https://clawbio.ai/join/slack/)                                                                       |
 
 ### Databases used in this workshop
 

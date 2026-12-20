@@ -1,9 +1,9 @@
 ---
-title: 'Test and Submit'
+title: 'Test and submit'
 description: Validate your skill, run demo mode, and submit a pull request.
 ---
 
-# Test and Submit
+# Test and submit
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
@@ -14,7 +14,7 @@ Validate your skill, run demo mode, and submit a pull request to ClawBio.
 
 ---
 
-## 1. Run the Validation Check
+## 1. Run the validation check
 
 Make sure your SKILL.md and Python script are correct:
 
@@ -52,7 +52,7 @@ else:
 "
 ```
 
-## 2. Test Demo Mode
+## 2. Test demo mode
 
 ```bash
 python3 skills/my-awesome-skill/my_skill.py --demo --output /tmp/submission_test
@@ -65,11 +65,11 @@ Verify:
 - [ ] Report contains the safety disclaimer
 - [ ] No real patient data in demo files or output
 
-## 3. Check Your Files
+## 3. Check your files
 
 Your skill directory should look like this:
 
-```
+```text
 skills/my-awesome-skill/
   SKILL.md            # Required: skill definition
   my_skill.py         # Required: Python implementation
@@ -79,7 +79,7 @@ skills/my-awesome-skill/
     test_my_skill.py
 ```
 
-## 4. Submit Your Skill
+## 4. Submit your skill
 
 Two options. Use whichever you are more comfortable with.
 
@@ -115,13 +115,13 @@ gh pr create \
 
 If you get stuck on either route, ask a helper.
 
-## What Happens Next
+## What happens next
 
 1. **CI runs**: automated tests check your SKILL.md structure and demo execution
 2. **Review**: a maintainer reviews domain correctness and code quality
-3. **Merge**: once approved, your skill is live in the ClawBio catalog
+3. **Merge**: once approved, your skill is live in the ClawBio catalogue
 
-## Tips for a Strong Submission
+## Tips for a strong submission
 
 - **Domain decisions matter most**. Judges weight these at 40%. Cite real papers, guidelines, or databases for your thresholds.
 - **Demo data should exercise edge cases**. Include at least one variant that triggers a warning or special handling.
@@ -130,4 +130,4 @@ If you get stuck on either route, ask a helper.
 
 ---
 
-Good luck! If you get stuck, ask in [GitHub Discussions](https://github.com/ClawBio/ClawBio/discussions) or [Discord](https://discord.gg/clawbio).
+Good luck! If you get stuck, ask in [GitHub Discussions](https://github.com/ClawBio/ClawBio/discussions) or [Slack](https://clawbio.ai/join/slack/).

@@ -1,9 +1,9 @@
 ---
-title: 'Berlin Challenge Data'
+title: 'Berlin challenge data'
 description: Every dataset used by the Berlin hackathon challenges, with direct download links, checksums and attribution.
 ---
 
-# Challenge data
+# Berlin challenge data
 
 Everything the three challenges need is either downloadable from this page, bundled
 inside the ClawBio skills, or fetched live from a public API. Nothing requires an

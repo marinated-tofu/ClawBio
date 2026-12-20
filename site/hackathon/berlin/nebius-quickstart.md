@@ -1,9 +1,9 @@
 ---
-title: 'Nebius Quickstart'
+title: 'Nebius quickstart'
 description: Put a Nebius Token Factory model in charge of ClawBio skills in about fifteen minutes. The starting point for every Berlin challenge.
 ---
 
-# Nebius Quickstart
+# Nebius quickstart
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
@@ -147,7 +147,7 @@ python3 examples/nebius_agent.py \
 
 This is a real run, on 12 August, trimmed only for length:
 
-```
+```text
 Model    : Qwen/Qwen3-235B-A22B-Instruct-2507
 Question : Which variants are genuinely rare and high-impact, and which ones can you not tell either way?
 

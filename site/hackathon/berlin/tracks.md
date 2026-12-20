@@ -1,9 +1,9 @@
 ---
-title: 'Berlin Challenges'
+title: 'Berlin challenges'
 description: Three genomics challenges for the ClawBio + Nebius hackathon in Berlin. Paste a prompt into the BioNeMo Research Agent and build on real public data.
 ---
 
-# Challenges
+# Berlin challenges
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--event">Event</span>

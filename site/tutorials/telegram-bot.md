@@ -1,9 +1,9 @@
 ---
-title: 'Telegram Bot'
+title: 'Telegram bot'
 description: Set up the RoboTerri Telegram bot to run ClawBio skills from your phone.
 ---
 
-# Telegram Bot
+# Telegram bot
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
@@ -21,14 +21,14 @@ Deploy **RoboTerri** — a Telegram bot that runs ClawBio bioinformatics skills 
 - A Telegram account
 - An API key from any OpenAI-compatible LLM provider
 
-## 1. Install Bot Dependencies
+## 1. Install bot dependencies
 
 ```bash
 cd ClawBio
 pip3 install -e .
 ```
 
-## 2. Create a Telegram Bot
+## 2. Create a Telegram bot
 
 1. Open Telegram and search for **@BotFather**
 2. Send `/newbot`, choose a name and username
@@ -43,7 +43,7 @@ The bot is open to all users by default. To identify yourself as admin (bypasses
 3. Visit `https://api.telegram.org/bot<YOUR_TOKEN>/getUpdates`
 4. Find `"chat":{"id":123456789}` — that number is your chat ID
 
-## 3. Configure Your LLM Provider
+## 3. Configure your LLM provider
 
 Create a `.env` file in the ClawBio root directory:
 
@@ -60,7 +60,7 @@ TELEGRAM_CHAT_ID=your-chat-id-here
 RATE_LIMIT_PER_HOUR=10
 ```
 
-### Provider Examples
+### Provider examples
 
 Any provider that speaks the OpenAI chat completions API works. Set `LLM_BASE_URL` to point to your provider:
 
@@ -104,7 +104,7 @@ CLAWBIO_MODEL=llama3.1
 Photo/drug detection requires a model with vision capabilities (e.g. GPT-4o, Claude Sonnet, Gemini Pro). Tool calling requires function calling support. Most major providers support both.
 :::
 
-## 4. Run the Bot
+## 4. Run the bot
 
 ```bash
 python3 bot/roboterri.py
@@ -112,11 +112,11 @@ python3 bot/roboterri.py
 
 You should see:
 
-```
+```text
 🤖 RoboTerri is running...
 ```
 
-## 5. Try It Out
+## 5. Try it out
 
 Open your bot in Telegram and try these:
 
@@ -129,7 +129,7 @@ Open your bot in Telegram and try these:
 | Send a medication photo | Identifies the drug and checks for gene-drug interactions      |
 | Ask a question          | Routes to the most relevant skill via the LLM                  |
 
-## 6. Discord Support
+## 6. Discord support
 
 RoboTerri also supports Discord. The setup is similar:
 
@@ -146,7 +146,7 @@ DISCORD_CHANNEL_ID=your-channel-id-here
 
 Discord commands use `!` instead of `/` (e.g. `!demo pharmgx`).
 
-## Security Notes
+## Security notes
 
 - All genetic data is processed locally — nothing leaves your machine
 - Per-user rate limiting prevents abuse (default: 10 messages/hour)

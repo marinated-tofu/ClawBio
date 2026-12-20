@@ -1,9 +1,11 @@
 ---
-title: 'Penguins Analysis'
+title: 'Penguins analysis'
 description: Data analysis with AI assistants — explore a real dataset and produce publication-ready plots.
 ---
 
-# Data Analysis with AI: From Dataset to Publication Figures
+# Penguins analysis
+
+**Data Analysis with AI: From Dataset to Publication Figures**
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
@@ -16,7 +18,7 @@ This tutorial walks you through using an AI coding agent to analyse the Palmer P
 
 ---
 
-## What You'll Learn
+## What you'll learn
 
 - How to use `Plan` mode to guide AI interactions
 - How to prompt for data analysis tasks
@@ -30,7 +32,7 @@ This tutorial walks you through using an AI coding agent to analyse the Palmer P
 
 3. Use this prompt:
 
-   ```
+   ```text
    Make me some figures of the Palmer Penguins dataset attached.
    Output the figure in an Excel file.
    ```

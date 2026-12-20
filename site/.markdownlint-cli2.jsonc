@@ -46,6 +46,9 @@
       ],
     },
     "MD041": true,
+    // A heading may end in a full stop or an exclamation mark when it is a work's own title (the
+    // Presentations page's "Not users. Builders."); other trailing punctuation still fails.
+    "MD026": { "punctuation": ",;:" },
     // `title:` frontmatter sets the browser title only; the page H1 is the visible title.
     "MD025": { "front_matter_title": "" },
   },

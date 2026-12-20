@@ -2,7 +2,7 @@ import { defineAsyncComponent } from 'vue'
 import { useData } from 'vitepress'
 import type { Theme } from 'vitepress'
 // System fonts, as on clawbio.ai and docs.clawbio.ai: no Inter download.
-import DefaultTheme from 'vitepress/theme-without-fonts'
+import DefaultTheme, { VPButton } from 'vitepress/theme-without-fonts'
 import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import 'virtual:group-icons.css'
 import './styles.css'
@@ -24,6 +24,8 @@ export default {
       defineAsyncComponent(() => import('./components/SkillCatalog.vue')),
     )
     app.component('SkillStatus', SkillStatus)
+    // Markdown `{.md-button}` links render as VitePress' own button (.vitepress/md-links.ts).
+    app.component('VPButton', VPButton)
     // The root pages' layout (frontmatter `layout: root-page`; Vue resolves the name), a custom
     // layout as vite.dev's home is one.
     app.component(

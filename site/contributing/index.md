@@ -1,5 +1,5 @@
 ---
-title: Contributing
+title: 'Contributing to ClawBio'
 description: How to contribute skills to ClawBio
 ---
 
@@ -7,7 +7,7 @@ description: How to contribute skills to ClawBio
 
 ClawBio is an open project. Anyone can contribute a skill -- from a simple SKILL.md-only methodology description to a fully implemented Python skill with demo data and tests.
 
-## Ways to Contribute
+## Ways to contribute
 
 <div class="tutorial-cards">
 
@@ -33,7 +33,7 @@ ClawBio is an open project. Anyone can contribute a skill -- from a simple SKILL
 
 <!--@include: @/.vitepress/generated/fragments/contributing.md-->
 
-## What Makes a Good Skill
+## What makes a good skill
 
 - **Encodes domain decisions**: thresholds, classification rules, guideline references -- not just a wrapper around a tool
 - **Includes demo data**: users can run the skill immediately without sourcing their own data
@@ -41,7 +41,7 @@ ClawBio is an open project. Anyone can contribute a skill -- from a simple SKILL
 - **References authoritative guidelines**: CPIC, ACMG, EDAM, or other domain standards with DOIs where available
 - **Is reproducible**: deterministic outputs for deterministic inputs, checksummed demo output
 
-## Contribution Types
+## Contribution types
 
 | Type          | What You Provide                      | Review Process                                  |
 | ------------- | ------------------------------------- | ----------------------------------------------- |

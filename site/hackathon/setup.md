@@ -1,9 +1,9 @@
 ---
-title: 'Hackathon Setup'
+title: 'Hackathon setup'
 description: Clone ClawBio, set up your Python environment, and verify everything works.
 ---
 
-# Hackathon Setup
+# Hackathon setup
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
@@ -14,14 +14,14 @@ Clone ClawBio, set up your Python environment, and verify everything works by ru
 
 ---
 
-## 1. Clone the Repository
+## 1. Clone the repository
 
 ```bash
 git clone https://github.com/ClawBio/ClawBio.git
 cd ClawBio
 ```
 
-## 2. Create a Virtual Environment
+## 2. Create a virtual environment
 
 ```bash
 python3 -m venv .venv
@@ -29,7 +29,7 @@ source .venv/bin/activate  # Linux/macOS
 # .venv\Scripts\activate   # Windows
 ```
 
-## 3. Install Dependencies
+## 3. Install dependencies
 
 ```bash
 pip3 install -e .
@@ -46,7 +46,7 @@ pip3 install pydeseq2        # RNA-seq differential expression
 pip3 install bioblend        # Galaxy Bridge
 ```
 
-## 4. Run a Demo
+## 4. Run a demo
 
 Verify everything works by running a built-in demo:
 

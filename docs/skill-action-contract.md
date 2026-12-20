@@ -1,4 +1,4 @@
-# Skill Action Contract
+# Skill action contract
 
 > **Note:** RoboTerri, the Telegram, Discord and WhatsApp bot this page describes as the chat
 > adapter, has been removed from ClawBio. The skill-side contract and the runner behaviour below are
@@ -24,7 +24,7 @@ See also `docs/skill-intents.md` for declarative routing of free-form user
 prose into a skill. Skill intents help decide what to run; this contract
 describes what a skill can offer after it has run.
 
-## What This Is Not
+## What this is not
 
 This contract deliberately avoids becoming a general workflow engine.
 
@@ -49,7 +49,7 @@ results between them.
 A `waiting` state does not become `ready` on its own. The user, or a future
 scheduled job outside this contract, must re-invoke the skill.
 
-## Result Fields
+## Result fields
 
 The chat-facing fields currently understood by the runner and adapters are:
 
@@ -65,7 +65,7 @@ The chat-facing fields currently understood by the runner and adapters are:
 These fields are additive. A skill can continue to emit only a normal report,
 or only `suggested_actions`, and older action payloads remain valid.
 
-## Three Layers
+## Three layers
 
 The contract separates three ideas that are easy to confuse:
 
@@ -120,7 +120,7 @@ Examples:
 | Reference genome already downloaded and indexed | `ready`         | `state_label: "reference-genome-ready"` with a `state_id` or resource id derived from the genome build, index path, and manifest/checksum   | `Run Alignment`, `Annotate Variants`, `Rebuild Index`, plus a resource manifest artifact     |
 | Interactive sequence-design skill               | `ready`         | `state_label: "construct-loaded"` with a `state_id` for the loaded construct and selected features                                          | `Find Restriction Sites`, `Design Primers`, `Simulate Assembly`, plus map or table artifacts |
 
-## Workflow State
+## Workflow state
 
 `workflow_state` is a sibling of `suggested_actions` in `result.json`.
 
@@ -155,7 +155,7 @@ run-generated identifier when the skill has its own durable state store.
 The important rule is that the skill must be able to explain when a stored
 action should still be accepted and when it should be rejected.
 
-## Lifecycle Values
+## Lifecycle values
 
 `workflow_state.lifecycle` is optional. Omitting it is equivalent to `ready`,
 but adapters should not render a lifecycle header when the field is absent.
@@ -254,7 +254,7 @@ suffix remains:
 1. Top Results (safe refresh)
 ```
 
-## Contract Alerts
+## Contract alerts
 
 `contract_alerts` is an optional sibling of `workflow_state` and
 `suggested_actions` in `result.json`. It is for contract/path discrepancies,
@@ -347,7 +347,7 @@ In v1, planners may emit both unstructured `warnings` and structured
 `contract_alerts`. A future contract version may deprecate `warnings` after
 consumers migrate.
 
-### Local Discrepancy Log
+### Local discrepancy log
 
 ClawBio may persist sanitised copies of contract alerts locally as append-only
 JSONL. This is not telemetry and is never uploaded by this contract.
@@ -392,7 +392,7 @@ logs are bounded by output-directory retention, while operators may archive the
 global fallback log manually. Analysers can aggregate by `kind` or `(kind,
 run_id)` if needed.
 
-## Receiving an Action Request
+## Receiving an action request
 
 Skills that emit executable actions should also detect those action requests on
 input. The usual pattern is to check whether `--input` points to an action JSON
@@ -425,7 +425,7 @@ process, and does not decide whether an independent newer run supersedes an old
 offer. Skills that need durable session semantics can build that on top of this
 contract later.
 
-## Skill-Level Resources
+## Skill-level resources
 
 Some states describe a user's current analysis. Others describe a skill-wide
 local resource that changes what the skill can do, such as a reference genome
@@ -453,7 +453,7 @@ skill should update the resource manifest and therefore its `state_id`; pending
 offers in other chats that still reference the old `state_id` should be
 rejected as `expired` on their next selection.
 
-## Unresolved or Ambiguous Inputs
+## Unresolved or ambiguous inputs
 
 When a skill receives input it cannot resolve, such as a typo, ambiguous genome
 build, or missing reference, model it as a `waiting` state offering likely
@@ -481,7 +481,7 @@ Actions emitted from an unresolved `waiting` state may have no analysis state
 to validate against yet. They establish the initial state when selected, so
 they do not need to carry a `state_id`.
 
-## Stale Requests
+## Stale requests
 
 The skill validates state-aware action requests. If validation fails, the skill
 should return a normal successful result rather than crashing:
@@ -508,7 +508,7 @@ success path. No special rejection UI is required.
 Do not quote unsanitised user input through `chat_summary_lines` or
 `workflow_state.message`; both are shown verbatim to the chat.
 
-## Reference Implementation
+## Reference implementation
 
 For a concrete implementation, see:
 
@@ -535,7 +535,7 @@ flowchart LR
     H -->|stale or mismatched| J["Expired result"]
 ```
 
-## Authoring Checklist
+## Authoring checklist
 
 When adding stateful actions to a skill:
 
@@ -555,7 +555,7 @@ When adding stateful actions to a skill:
    JSON via `--input` and routes to a follow-up handler before the normal
    pipeline.
 
-## What This Makes Possible
+## What this makes possible
 
 A first use of this contract may be deliberately modest: a completed analysis can
 offer a small menu of read-only follow-up cards. That is already useful because

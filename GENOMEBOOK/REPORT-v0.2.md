@@ -1,4 +1,4 @@
-# Genomebook v0.2: Mendelian Skill Inheritance for LLM Agent Populations
+# Genomebook v0.2: Mendelian skill inheritance for LLM agent populations
 
 ## Summary
 
@@ -6,7 +6,7 @@ Genomebook v0.2 introduces heritable executable skills to agent evolution. Each 
 
 A controlled experiment (5 replicates, 50 generations, 2 conditions) demonstrates that Mendelian skill inheritance produces significantly higher fitness than random skill assignment, with a large effect size (Cohen's d = 2.23).
 
-## What Changed from v0.1
+## What changed from v0.1
 
 | Component | v0.1 | v0.2 |
 |-----------|------|------|
@@ -19,7 +19,7 @@ A controlled experiment (5 replicates, 50 generations, 2 conditions) demonstrate
 
 ## Architecture
 
-### Skill Genome
+### Skill genome
 
 Each of 7 skills requires minimum scores on specific heritable traits:
 
@@ -35,7 +35,7 @@ Each of 7 skills requires minimum scores on specific heritable traits:
 
 Trait scores also configure skill parameters (e.g., persistence controls search depth, openness controls search breadth).
 
-### Fitness Function
+### Fitness function
 
 | Component | Weight | Measures |
 |-----------|--------|----------|
@@ -44,7 +44,7 @@ Trait scores also configure skill parameters (e.g., persistence controls search 
 | F3: Novelty | 0.20 | Unique skill combination vs other agents |
 | F4: Skill chaining | 0.20 | Combined 2+ data skills |
 
-### Biomedical Founders (gen-0)
+### Biomedical founders (gen-0)
 
 **Males (10):** Darwin, Cajal, Ibn Sina, Pasteur, Mendel, Fleming, Salk, Crick, Brenner, Sanger
 
@@ -52,7 +52,7 @@ Trait scores also configure skill parameters (e.g., persistence controls search 
 
 Skill portfolios range from 1/7 (Fleming, Anning) to 7/7 (Ibn Sina).
 
-## Experimental Design
+## Experimental design
 
 | Condition | Skills | Inheritance | Purpose |
 |-----------|--------|-------------|---------|
@@ -67,7 +67,7 @@ Skill portfolios range from 1/7 (Fleming, Anning) to 7/7 (Ibn Sina).
 
 ## Results
 
-### Mendelian vs Random: Fitness Trajectory (averaged across 5 replicates)
+### Mendelian vs random: Fitness trajectory (averaged across 5 replicates)
 
 | Gen | Mendelian | Random | Delta |
 |-----|-----------|--------|-------|
@@ -83,7 +83,7 @@ Skill portfolios range from 1/7 (Fleming, Anning) to 7/7 (Ibn Sina).
 | 45 | 0.846 | 0.787 | +0.059 |
 | 49 | 0.835 | 0.788 | +0.047 |
 
-### Summary Statistics (250 generation-measurements per condition)
+### Summary statistics (250 generation-measurements per condition)
 
 | Metric | Mendelian | Random |
 |--------|-----------|--------|
@@ -93,7 +93,7 @@ Skill portfolios range from 1/7 (Fleming, Anning) to 7/7 (Ibn Sina).
 | Cohen's d | **2.23** (large) | |
 | Mean skills at gen 49 | **4.48** | 2.52 |
 
-### Per-Seed Final Fitness (gen 49)
+### Per-seed final fitness (gen 49)
 
 | Seed | Mendelian | Random | Winner |
 |------|-----------|--------|--------|
@@ -103,7 +103,7 @@ Skill portfolios range from 1/7 (Fleming, Anning) to 7/7 (Ibn Sina).
 | 1001 | 0.846 | 0.780 | Mendelian |
 | 2026 | 0.811 | 0.787 | Mendelian |
 
-### Key Findings
+### Key findings
 
 1. **Mendelian inheritance produces consistently higher fitness** across all seeds and nearly all generations (96.4% win rate, Cohen's d = 2.23).
 
@@ -113,7 +113,7 @@ Skill portfolios range from 1/7 (Fleming, Anning) to 7/7 (Ibn Sina).
 
 4. **The advantage is sustained, not transient.** The fitness gap does not close over 50 generations, suggesting inheritance provides a structural advantage that random reassignment cannot replicate.
 
-## Literature Position
+## Literature position
 
 No existing system combines all three: Mendelian diploid inheritance, executable skill portfolios, and measurable fitness. The closest related work:
 
@@ -124,16 +124,16 @@ No existing system combines all three: Mendelian diploid inheritance, executable
 
 ## Files
 
-### New Scripts
+### New scripts
 - `PYTHON/15-skill_executor.py` -- trait gate evaluation + ClawBio API dispatch
 - `PYTHON/16-fitness_evaluator.py` -- F1-F4 fitness scoring
 - `PYTHON/20-evolve_v2.py` -- v2 orchestrator with fitness-weighted mating
 
-### Modified Scripts
+### Modified scripts
 - `PYTHON/01-soul2dna.py` -- filter to exclude offspring when recompiling gen-0
-- `PYTHON/02-genomematch.py` -- optimized genome loading with filename prefix filtering
+- `PYTHON/02-genomematch.py` -- optimised genome loading with filename prefix filtering
 
-### New Data
+### New data
 - `DATA/skill_registry.json` -- 7 skill definitions with trait gates and config formulas
 - `DATA/SOULS/{scientist}.soul.md` -- 12 new biomedical scientist profiles
 - `OUTPUT/replicates_combined.csv` -- full experiment data (500 rows)
@@ -157,7 +157,7 @@ python PYTHON/20-evolve_v2.py --random-skills --dry-run --generations 50 --seed 
 python /tmp/run_replicates_v2.py
 ```
 
-## Next Steps (v0.3)
+## Next steps (v0.3)
 
 1. Run with real Haiku API calls for meaningful synthesis quality scores (~$1)
 2. Add monolith control (single agent, all skills unlocked)
