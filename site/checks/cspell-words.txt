@@ -16,6 +16,7 @@ Aldraimli
 alphafold
 anthropics
 anticoagulante
+antonkulaga
 anótame
 apeglm
 APOE
@@ -48,9 +49,11 @@ bordercolor
 Bourdenx
 BRAF
 Breakend
+breakend
 Breakends
 broadinstitute
 CADD
+callset
 CALR
 camlloyd
 Carracedo
@@ -157,6 +160,8 @@ GWAS
 gwas
 Hadi
 Haiju
+haplotyping
+heim
 Heinner
 hemocromatosis
 heterocigoto
@@ -172,6 +177,7 @@ Iacoangeli
 Ideathon
 IHME
 illumina
+Imad
 indel
 Indels
 indels
@@ -185,11 +191,13 @@ ISPG
 jabal
 Jabalameli
 jsmith
+Kalin
 kdense
 KEGG
 Kimi
 Klim
 KRAS
+krudo
 KSIN
 labclaw
 labos
@@ -199,6 +207,7 @@ lede
 leiden
 liftover
 llms
+locuscompare
 LOINC
 london
 Londonomics
@@ -239,9 +248,11 @@ nextflow
 Nextstrain
 nginx
 NGRL
+Nonchev
 NRAS
 NTRK
 Nutri
+nutrigenomic
 nutrigenomics
 nutrigx
 Okabe
@@ -304,6 +315,7 @@ Qwen
 rdkit
 Reactome
 reclasificarse
+REGENIE
 repítelo
 retmode
 rnaseq
@@ -317,6 +329,7 @@ scanpy
 SCGG
 scrna
 Segun
+SERPINA
 sfmono
 SGDP
 sharepoint

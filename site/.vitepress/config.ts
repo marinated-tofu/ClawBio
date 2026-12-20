@@ -84,17 +84,28 @@ export default defineConfig({
     ['meta', { property: 'og:site_name', content: 'ClawBio' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
-  // The root pages (home/*.md, `page:` frontmatter) render their page component inside the shared
-  // top bar, with no sidebar and no outline, and keep the complete titles their frontmatter gives.
+  // The root pages (home/*.md: the landing page, benchmarks, definitions, a release, the decks) keep
+  // the complete titles their frontmatter gives. They are docs pages with the sidebar of the section
+  // that lists them (nav.ts), except the landing page (top bar only) and the two slide decks (full
+  // window, opened in a new tab), which have no sidebar.
   transformPageData(pageData) {
     if (pageData.relativePath.startsWith('docs/')) {
       return
     }
-    pageData.frontmatter['pageClass'] = 'cb-root-page'
+    // A page's own class (cb-wide: the leaderboard's full page width) is kept beside cb-root-page.
+    const own: unknown = pageData.frontmatter['pageClass']
+    pageData.frontmatter['pageClass'] = typeof own === 'string' ? `cb-root-page ${own}` : 'cb-root-page'
     pageData.titleTemplate = ':title'
-    pageData.frontmatter['layout'] ??= 'root-page'
-    pageData.frontmatter['sidebar'] = false
-    pageData.frontmatter['aside'] = false
+    pageData.frontmatter['layout'] ??= 'doc'
+    if (pageData.frontmatter['layout'] !== 'doc' || pageData.relativePath === 'index.md') {
+      pageData.frontmatter['sidebar'] = false
+      pageData.frontmatter['aside'] = false
+      pageData.frontmatter['outline'] = false
+    }
+    // cb-home: the landing page, which has no outline bar to keep room for (styles.css).
+    if (pageData.relativePath === 'index.md') {
+      pageData.frontmatter['pageClass'] += ' cb-home'
+    }
     pageData.frontmatter['editLink'] = false
   },
   // A page in another language (`lang: es` front matter) says so on <html>; VitePress only takes the

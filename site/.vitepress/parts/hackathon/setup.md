@@ -5,10 +5,7 @@ description: Clone ClawBio, set up your Python environment, and verify everythin
 
 # Hackathon setup
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
-  <span class="time-estimate">~10 min</span>
-</div>
+<Badge type="tip" text="Beginner" /> <Badge type="info" text="~10 min" />
 
 Clone ClawBio, set up your Python environment, and verify everything works by running a demo skill.
 

@@ -5,12 +5,9 @@ description: Data analysis with AI assistants — explore a real dataset and pro
 
 # Penguins analysis
 
-**Data Analysis with AI: From Dataset to Publication Figures**
+Data Analysis with AI: From Dataset to Publication Figures
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
-  <span class="time-estimate">~30 min</span>
-</div>
+<Badge type="tip" text="Beginner" /> <Badge type="info" text="~30 min" />
 
 This tutorial walks you through using an AI coding agent to analyse the Palmer Penguins dataset and create visualisations.
 
@@ -26,7 +23,7 @@ This tutorial walks you through using an AI coding agent to analyse the Palmer P
 
 ## Steps
 
-1. Download the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) to your folder. You can download the CSV directly from [here](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv).
+1. Download the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) to your folder. You can also download [the penguins CSV file](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv).
 
 2. Switch to `Plan` mode. This is a mode that won't start to make things. It will ask you questions to help guide your progress.
 

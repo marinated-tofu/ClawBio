@@ -17,8 +17,9 @@ import tseslint from 'typescript-eslint'
 // each turned off with its reason. Rules that need a limit are configured in the block further down.
 const recommendedVue = new Set(pluginVue.configs['flat/recommended'].flatMap((c) => Object.keys(c.rules ?? {})))
 const vueOff: Record<string, string> = {
-  // The site is English-only with no i18n layer; every template string would be flagged.
-  'no-bare-strings-in-template': 'no i18n',
+  // Switched on below for the shared components (owner rule 3: their words come from the page's
+  // Markdown); the slide decks, which the owner keeps as they are, keep theirs.
+  'no-bare-strings-in-template': 'on below, per folder',
   // Object keys follow the data they mirror (catalog JSON, frontmatter), not the alphabet (same as oxlint's sort-keys).
   'sort-keys': 'data order',
   // Class order in templates follows the BEM-ish block, element, modifier reading order, not the alphabet.
@@ -32,15 +33,13 @@ const vueOff: Record<string, string> = {
   // The ported decks and marketplace call small inline handlers ("step(1)", "open = false"); the rule's
   // two styles (method vs inline function) disagree across files with no readability gain.
   'v-on-handler-style': 'style only',
-  // The decks and workshop pages pass small static objects ({ slide: 2, part: 1 }) and arrays to
-  // their slide components; the rule's alternative, a named constant per call site, scatters slide
-  // content away from the slide.
-  'no-literals-in-template': 'static slide data',
-  // Vue 3 supports multi-root (fragment) templates; RepoRows renders a table row and its detail
-  // row, which must be siblings inside <tbody>. Attribute fallthrough is checked by
+  // The pages pass small static objects and arrays to their components (DataList's view); the
+  // rule's alternative, a named constant per call site, scatters page content away from its place.
+  'no-literals-in-template': 'static page data',
+  // Vue 3 supports multi-root (fragment) templates. Attribute fallthrough is checked by
   // vue/no-duplicate-attr-inheritance.
   'no-multiple-template-root': 'Vue 3 fragments',
-  // One-prop presentational components (SkillStatus, ContributorGrid) whose prop name is its doc.
+  // Props documented by their component's interface comments (DataList's ListItem and labels).
   'require-prop-comment': 'self-describing props',
   // `:class="['a', b]"` keeps a component's whole class list in one place; splitting static from
   // dynamic classes is a style preference with no runtime effect.
@@ -142,8 +141,8 @@ export default defineConfig(
       'vue/no-ref-object-reactivity-loss': 'error',
       'vue/prefer-use-template-ref': 'error',
       'vue/require-explicit-emits': 'error',
-      // Content, ClientOnly and Badge come from VitePress; SkillStatus is registered globally in theme/index.ts.
-      'vue/no-undef-components': ['error', { ignorePatterns: ['^(Content|ClientOnly|Badge|SkillStatus)$'] }],
+      // Content, ClientOnly and Badge come from VitePress.
+      'vue/no-undef-components': ['error', { ignorePatterns: ['^(Content|ClientOnly|Badge)$'] }],
       'vue/component-api-style': ['error', ['script-setup']],
       'vue/block-lang': ['error', { script: { lang: 'ts' } }],
       'vue/no-v-html': 'error',
@@ -193,15 +192,14 @@ export default defineConfig(
     },
   },
   {
-    // The root pages are ports of whole hand-written HTML pages (decks, workshops, the landing page),
-    // so their templates are long and deep. The depth ceiling is today's deepest (MarketplacePage, 12);
-    // block length is not limited for them: a page's template is its content.
-    files: ['.vitepress/theme/home/**/*.vue'],
-    rules: { 'vue/max-template-depth': ['error', { maxDepth: 12 }] },
+    // Owner rule 3: all words are in the Markdown; a shared component renders data and the words its
+    // page passes it. The decks (deck/) are the owner's to keep as they are.
+    files: ['.vitepress/theme/components/*.vue', '.vitepress/theme/Layout.vue'],
+    rules: { 'vue/no-bare-strings-in-template': 'error' },
   },
   {
     // Exception: a deck's slide count is fixed for its page, so SlideDeck reads its `total` prop once.
-    files: ['.vitepress/theme/home/components/deck/SlideDeck.vue'],
+    files: ['.vitepress/theme/components/deck/SlideDeck.vue'],
     rules: { 'vue/no-setup-props-reactivity-loss': 'off' },
   },
   {

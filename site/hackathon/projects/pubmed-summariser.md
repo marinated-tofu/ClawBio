@@ -48,7 +48,7 @@ Researchers spend hours manually searching PubMed and reading abstracts to stay 
 
 ## Demo data
 
-Search for "BRCA1" or "type 2 diabetes" as your test queries. PubMed is freely accessible with no API key required (though an API key raises the rate limit from 3 to 10 requests per second). Register for a free key at https://www.ncbi.nlm.nih.gov/account/.
+Search for "BRCA1" or "type 2 diabetes" as your test queries. PubMed is freely accessible with no API key required (though an API key raises the rate limit from 3 to 10 requests per second). Register for a free key at <https://www.ncbi.nlm.nih.gov/account/>.
 
 ## Stretch goals
 

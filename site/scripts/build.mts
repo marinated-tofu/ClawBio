@@ -6,7 +6,7 @@
 //                    folders, writes every docs page, the skill index, facts, sidebars and the
 //                    leaderboard (fails on any coverage or URL problem).
 //   2. vitepress     the one VitePress site (.vitepress/config.ts) to .vitepress/dist: the root
-//                    pages (home/*.md: landing, skills, benchmarks, marketplace, workshops,
+//                    pages (home/*.md: landing, benchmarks, slide decks,
 //                    definitions, release notes) at the root and the docs at docs/, as one site with
 //                    one top bar, then the redirects (data/root-urls.json, redirects/*.json).
 //                    The root pages' data loaders read skills/catalog.json, skills/directory.json,

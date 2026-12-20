@@ -9,10 +9,11 @@
   "/docs/presentations/variant-interpretation-workshop/index.html": "/docs/tutorials/variant-interpretation-workshop",
   "/docs/presentations/agentic-gwas-workshop/": "/workshop-gwas-slides/",
   "/docs/presentations/agentic-gwas-workshop/index.html": "/workshop-gwas-slides/",
-  "/docs/presentations/bioskill-marketplace/": "/marketplace/",
-  "/docs/presentations/bioskill-marketplace/index.html": "/marketplace/",
+  "/docs/presentations/bioskill-marketplace/": "/docs/community/related-projects",
+  "/docs/presentations/bioskill-marketplace/index.html": "/docs/community/related-projects",
   "/benchmarks.html": "/benchmarks/",
-  "/marketplace.html": "/marketplace/",
+  "/marketplace.html": "/docs/community/related-projects",
+  "/marketplace/": "/docs/community/related-projects",
   "/workshop-slides.html": "/workshop-slides/",
   "/workshop-gwas-slides.html": "/workshop-gwas-slides/"
 }

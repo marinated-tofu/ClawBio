@@ -154,6 +154,7 @@ For environments with no internet access:
    ```
 
 4. **Use a local LLM** — Ollama or LM Studio with a downloaded model:
+
    ```bash
    LLM_BASE_URL=http://localhost:11434/v1
    LLM_API_KEY=ollama

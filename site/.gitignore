@@ -16,6 +16,7 @@ skills/*/
 community/*
 !community/index.md
 !community/contributors.md
+!community/related-projects.md
 guide/usage.md
 guide/demo-genome.md
 guide/concepts/

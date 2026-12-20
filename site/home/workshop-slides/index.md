@@ -1,22 +1,20 @@
 ---
-title: 'Variant Interpretation | ClawBio Workshop Slides'
+title: 'Variant Interpretation | ClawBio'
 description: 'Slides for the ClawBio agentic variant interpretation workshop.'
-page: workshop-slides
+layout: page
 head: []
 ---
 
 <script setup lang="ts">
-import DeckPart from '../../.vitepress/theme/home/components/deck/DeckPart.vue'
-import DeckSlide from '../../.vitepress/theme/home/components/deck/DeckSlide.vue'
-import DeckTitle from '../../.vitepress/theme/home/components/deck/DeckTitle.vue'
-import SlideDeck from '../../.vitepress/theme/home/components/deck/SlideDeck.vue'
+import Slide from '../../.vitepress/theme/components/deck/Slide.vue'
+import SlideDeck from '../../.vitepress/theme/components/deck/SlideDeck.vue'
 </script>
 
 <SlideDeck :total="20">
 
-<DeckTitle subtitle="From a raw genome file to clinical findings">Variant <em>Interpretation</em></DeckTitle>
+<Slide :n="0" kind="title" subtitle="From a raw genome file to clinical findings">Variant <em>Interpretation</em></Slide>
 
-<DeckSlide :n="1">
+<Slide :n="1">
 
 ## Where we are
 
@@ -30,9 +28,9 @@ The genome belongs to **Dr Manuel Corpas**, published under CC0 public domain in
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="2">
+<Slide :n="2">
 
 ## Learning objectives
 
@@ -43,11 +41,11 @@ The genome belongs to **Dr Manuel Corpas**, published under CC0 public domain in
 5.  Classify variants into **priority tiers** and explain clinical significance
 6.  Run all analyses in **Google Colab** with zero infrastructure
 
-</DeckSlide>
+</Slide>
 
-<DeckPart :at="{ slide: 3, part: 1 }">The <em>data</em></DeckPart>
+<Slide :n="3" kind="part" :part="1">The <em>data</em></Slide>
 
-<DeckSlide :n="4">
+<Slide :n="4">
 
 ## What a genotyping file looks like
 
@@ -72,9 +70,9 @@ Consumer tests (23andMe, AncestryDNA) produce a text file with four columns:
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="5">
+<Slide :n="5">
 
 ## The 21 variants we will annotate
 
@@ -110,11 +108,11 @@ BRCA1, TP53
 
 Each variant is converted to VCF format and sent to the **Ensembl VEP REST API** (free, public, no key required). {.u-mt-1rem}
 
-</DeckSlide>
+</Slide>
 
-<DeckPart :at="{ slide: 6, part: 2 }">What the pipeline <em>returns</em></DeckPart>
+<Slide :n="6" kind="part" :part="2">What the pipeline <em>returns</em></Slide>
 
-<DeckSlide :n="7">
+<Slide :n="7">
 
 ## Priority tiers
 
@@ -127,9 +125,9 @@ ClawBio assigns every annotated variant to a tier based on clinical evidence and
 | <span class="badge badge-t3">Tier 3</span>          | VUS: insufficient evidence for classification                           | Rare missense without ClinVar entry |
 | <span class="badge u-bg-tint-c-muted">Tier 4</span> | Benign/likely benign, common (\>1%)                                     | MTHFR A1298C                        |
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="8">
+<Slide :n="8">
 
 ## Reading the output table
 
@@ -144,11 +142,11 @@ The annotation report includes one row per variant with these columns:
 | `gnomad_af`            | Global allele frequency. Below 0.001 (0.1%) = rare        |
 | `priority_tier`        | ClawBio tier 1-4 (see previous slide)                     |
 
-</DeckSlide>
+</Slide>
 
-<DeckPart :at="{ slide: 9, part: 3 }">Six key <em>findings</em></DeckPart>
+<Slide :n="9" kind="part" :part="3">Six key <em>findings</em></Slide>
 
-<DeckSlide :n="10">
+<Slide :n="10">
 
 ## Factor V Leiden <span class="badge badge-t1">Tier 1</span>
 
@@ -180,9 +178,9 @@ Makes blood clotting factor V resistant to inactivation. Blood clots more easily
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="11">
+<Slide :n="11">
 
 ## Warfarin sensitivity <span class="badge badge-t2">Tier 2</span>
 
@@ -214,9 +212,9 @@ Two genes, one dangerous interaction:
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="12">
+<Slide :n="12">
 
 ## Carrier findings <span class="badge badge-t1">Tier 1</span>
 
@@ -244,9 +242,9 @@ Two genes, one dangerous interaction:
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="13">
+<Slide :n="13">
 
 ## Risk factors and common variants
 
@@ -274,18 +272,18 @@ One of the most over-interpreted variants in consumer genomics. Heterozygotes ty
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckPart :at="{ slide: 14, part: 4 }">
+<Slide :n="14" kind="part" :part="4">
 Hands-on <em>Practical</em>
 <template #after>
 
 Open Google Colab now {.big}
 
 </template>
-</DeckPart>
+</Slide>
 
-<DeckSlide :n="15">
+<Slide :n="15">
 
 ## What you will do
 
@@ -304,9 +302,9 @@ Open Google Colab now {.big}
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="16">
+<Slide :n="16">
 
 ## Exercises
 
@@ -343,9 +341,9 @@ Open Google Colab now {.big}
         </tbody>
       </table>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="17">
+<Slide :n="17">
 
 ## What SNP arrays miss
 
@@ -383,9 +381,9 @@ Consumer genotyping arrays test ~600,000 positions out of 3 billion in the genom
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="18">
+<Slide :n="18">
 
 ## Take-home messages
 
@@ -395,9 +393,9 @@ Consumer genotyping arrays test ~600,000 positions out of 3 billion in the genom
 4.  **"We don't know yet" is honest.** Over half of all variants are VUS. Resist the pressure to over-interpret.
 5.  **SNP arrays have blind spots.** A negative result is not a clean bill of health. 30x WGS sees far more.
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="19">
+<Slide :n="19">
 
 ## Resources
 
@@ -412,6 +410,6 @@ Consumer genotyping arrays test ~600,000 positions out of 3 billion in the genom
 | Corpasome (Zenodo)  | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389){.u-c-accent2}                                                          |
 | GWAS session (next) | [docs.clawbio.ai/tutorials/gwas-workshop](https://docs.clawbio.ai/tutorials/gwas-workshop/){.u-c-accent2}                                     |
 
-</DeckSlide>
+</Slide>
 
 </SlideDeck>

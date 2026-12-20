@@ -69,7 +69,7 @@
 }
 
 .VPNavBar {
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(var(--cb-blur-nav));
 }
 
 /* The bar's bottom rule (clawbio.ai's nav border), on every page, the root pages included. */
@@ -100,12 +100,7 @@
 /* One top bar, laid out the same on every page: a page with a sidebar does not widen the logo's
    column to the sidebar's width or shift the search after it (checks/e2e/nav.spec.ts). */
 .VPNav .VPNavBar.has-sidebar {
-  --vp-nav-col-offset: 0px;
-}
-
-.VPNav .VPNavBar.has-sidebar .title {
-  min-width: 0;
-  max-width: none;
+  --vp-nav-col-offset: 0;
 }
 
 /* ---------- sidebar (clawbio.css .md-nav) ---------- */
@@ -129,7 +124,7 @@
 /* Below 60rem the sidebar waits off-canvas until the menu opens. Its links are not rendered
    meanwhile (no style or layout work for a few hundred items while the page loads); they stay
    rendered until the closing slide has finished. */
-@media (width < 60rem) {
+@media (width < 960px) {
   .VPSidebar .nav {
     transition: content-visibility var(--cb-duration-500) allow-discrete;
   }
@@ -142,8 +137,8 @@
 /* On a page with headings but no sidebar, the "On this page" bar is built as an empty fixed bar
    and joins the page flow once the theme has read the headings, after the first paint, which
    pushed the page down (layout shift). Until then the bar's height is kept free at the top. */
-@media (width < 60rem) {
-  :root:has(.VPLocalNav.empty.fixed):has(.VPDoc .vp-doc :is(h2, h3)) .VPContent {
+@media (width < 960px) {
+  :root:has(.VPLocalNav.empty.fixed):has(.VPDoc .vp-doc :is(h2, h3)):not(:has(.cb-home)) .VPContent {
     margin-top: var(--cb-space-48);
   }
 }
@@ -184,7 +179,7 @@
 
 .vp-doc a {
   color: var(--cb-link);
-  text-underline-offset: 3px;
+  text-underline-offset: var(--cb-underline-offset);
 }
 
 .vp-doc a:hover {
@@ -211,7 +206,7 @@
 
 .vp-doc kbd {
   padding: 0 var(--cb-space-6);
-  border: 1px solid var(--cb-border);
+  border: var(--cb-border-width) solid var(--cb-border);
   border-radius: var(--cb-radius-sm);
   font-family: var(--cb-font-mono);
   font-size: var(--cb-font-size-kbd);
@@ -232,7 +227,7 @@
 
 /* inline code and blocks */
 .vp-doc :not(pre) > code {
-  border: 1px solid var(--cb-border);
+  border: var(--cb-border-width) solid var(--cb-border);
 }
 
 /* Indented code blocks render as a bare <pre> (no Shiki wrapper); wrap them so they never widen the page. */
@@ -242,13 +237,13 @@
 }
 
 .vp-doc div[class*='language-'] {
-  border: 1px solid var(--cb-border);
+  border: var(--cb-border-width) solid var(--cb-border);
   border-radius: var(--cb-radius-xl);
 }
 
 /* tables */
 .vp-doc table {
-  border: 1px solid var(--cb-border);
+  border: var(--cb-border-width) solid var(--cb-border);
 }
 
 .vp-doc tr,
@@ -257,7 +252,7 @@
 }
 
 .vp-doc th {
-  border-bottom: 2px solid var(--cb-border);
+  border-bottom: var(--cb-border-width-2) solid var(--cb-border);
   color: var(--cb-text);
   background: var(--cb-bg-2);
 }
@@ -271,7 +266,7 @@
 
 .vp-doc td {
   border-top: 0;
-  border-bottom: 1px solid var(--cb-bg-3);
+  border-bottom: var(--cb-border-width) solid var(--cb-bg-3);
 }
 
 .vp-doc tbody tr:hover td {
@@ -281,8 +276,8 @@
 /* admonitions (clawbio.css .admonition) */
 .vp-doc .custom-block {
   margin: var(--cb-flow-block) 0;
-  border: 1px solid var(--cb-border);
-  border-left-width: 4px;
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-left-width: var(--cb-border-width-4);
   color: var(--cb-text-body);
   background: var(--cb-bg-2);
 }
@@ -324,200 +319,16 @@
 /* A button that opens a new tab (a deck, another website) shows VitePress' external-link arrow. */
 .vp-doc .cb-actions .VPButton[target='_blank']::after {
   content: '';
-  width: 0.6875rem;
-  height: 0.6875rem;
+  width: var(--cb-icon-external);
+  height: var(--cb-icon-external);
   margin-inline-start: var(--cb-space-8);
   background: currentcolor;
   mask: var(--vp-icon-external-link) center / 100% 100% no-repeat;
 }
 
-/* ---------- hero (docs index) ---------- */
-.vp-doc .hero {
-  margin-bottom: var(--cb-space-32);
-  padding: var(--cb-space-48) 0 var(--cb-space-32);
-  border-bottom: 1px solid var(--cb-bg-3);
-}
-
-.vp-doc .hero__title {
-  margin: 0 0 var(--cb-space-8);
-  font-size: var(--cb-font-size-36);
-  font-weight: var(--cb-weight-extrabold);
-  line-height: var(--cb-leading-heading);
-  color: var(--cb-accent);
-}
-
-.vp-doc .hero__subtitle {
-  max-width: var(--cb-measure-hero);
-  margin: 0;
-  font-size: var(--cb-font-size-18);
-  color: var(--cb-text-muted);
-}
-
-.vp-doc .section-heading {
-  margin: var(--cb-space-40) 0 var(--cb-space-16);
-  padding-top: 0;
-  border-top: 0;
-  font-size: var(--cb-font-size-22);
-  font-weight: var(--cb-weight-bold);
-}
-
-/* ---------- tutorial + section cards ---------- */
-.vp-doc .tutorial-cards,
-.vp-doc .section-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--cb-space-16);
-  margin: var(--cb-space-16) 0 var(--cb-space-40);
-}
-
-.vp-doc a.tutorial-card,
-.vp-doc a.section-card {
-  display: flex;
-  flex-direction: column;
-  padding: var(--cb-space-20) var(--cb-space-24);
-  border: 1px solid var(--cb-border);
-  border-radius: var(--cb-radius-xl);
-  color: inherit;
-  text-decoration: none;
-  background: var(--cb-bg-2);
-  box-shadow: var(--cb-shadow-card);
-  transition:
-    transform var(--cb-duration-fast) var(--cb-ease-standard),
-    border-color var(--cb-duration-fast) var(--cb-ease-standard),
-    box-shadow var(--cb-duration-fast) var(--cb-ease-standard);
-}
-
-.vp-doc a.tutorial-card:hover,
-.vp-doc a.tutorial-card:focus-visible,
-.vp-doc a.section-card:hover,
-.vp-doc a.section-card:focus-visible {
-  border-color: var(--cb-accent);
-  color: inherit;
-  box-shadow: var(--cb-shadow-card-hover);
-  transform: translateY(-2px);
-}
-
-.vp-doc .tutorial-card__header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cb-space-8);
-  align-items: center;
-  margin-bottom: var(--cb-space-10);
-}
-
-.vp-doc .tutorial-card__step {
-  margin-left: auto;
-  font-size: var(--cb-font-size-12);
-  font-weight: var(--cb-weight-extrabold);
-  letter-spacing: var(--cb-tracking-step);
-  color: var(--cb-text-muted); /* a11y: was #484f58 (2.2:1) */
-}
-
-.vp-doc .tutorial-card__title,
-.vp-doc .section-card__title {
-  margin: 0 0 var(--cb-space-6);
-  padding: 0;
-  border: 0;
-  font-size: var(--cb-font-size-18);
-  font-weight: var(--cb-weight-bold);
-  line-height: var(--cb-leading-snug);
-  color: var(--cb-text);
-}
-
-.vp-doc .tutorial-card__desc,
-.vp-doc .section-card__desc {
-  flex: 1;
-  margin: 0;
-  padding: 0;
-  font-size: var(--cb-font-size-14);
-  line-height: var(--cb-leading-compact);
-  color: var(--cb-text-muted);
-}
-
-.vp-doc .section-card__icon {
-  margin-bottom: var(--cb-space-12);
-  font-size: var(--cb-font-size-28);
-}
-
-.vp-doc .tutorial-card .header-anchor,
-.vp-doc .section-card .header-anchor {
-  display: none;
-}
-
-/* ---------- badges ---------- */
-.difficulty-badge {
-  display: inline-block;
-  padding: var(--cb-space-2) var(--cb-space-8);
-  border-radius: var(--cb-radius-full);
-  font-size: var(--cb-font-size-12);
-  font-weight: var(--cb-weight-semibold);
-  letter-spacing: var(--cb-tracking-badge);
-  text-transform: capitalize;
-}
-
-.difficulty-badge--beginner {
-  color: var(--cb-beginner);
-  background: var(--cb-beginner-bg);
-}
-
-.difficulty-badge--intermediate {
-  color: var(--cb-intermediate);
-  background: var(--cb-intermediate-bg);
-}
-
-.difficulty-badge--advanced {
-  color: var(--cb-advanced);
-  background: var(--cb-advanced-bg);
-}
-
-.difficulty-badge--event {
-  color: var(--cb-event);
-  background: var(--cb-event-bg);
-}
-
-.difficulty-badge--tutorial {
-  color: var(--cb-tutorial);
-  background: var(--cb-tutorial-bg);
-}
-
-.time-estimate {
-  display: inline-block;
-  margin-left: var(--cb-space-8);
-  font-size: var(--cb-font-size-13);
-  color: var(--cb-text-muted); /* a11y: was #6e7681 (4.0:1) */
-}
-
-/* skill status pill: clawbio.ai .skill-badge (.badge-mvp / .badge-planned) */
-.status-badge {
-  display: inline-block;
-  margin-left: var(--cb-space-8);
-  padding: var(--cb-space-4) var(--cb-space-10);
-  border: 1px solid var(--cb-border);
-  border-radius: var(--cb-radius-full);
-  font-size: var(--cb-font-size-12);
-  font-weight: var(--cb-weight-bold);
-  line-height: var(--cb-leading-control);
-  letter-spacing: var(--cb-tracking-label);
-  text-transform: uppercase;
-  vertical-align: middle;
-  color: var(--cb-text-muted);
-  background: var(--cb-bg-3);
-}
-
-.status-badge.mvp {
-  border-color: var(--cb-accent-line);
-  color: var(--cb-accent);
-  background: var(--cb-accent-soft);
-}
-
-.source-note {
-  font-size: var(--cb-font-size-14);
-  color: var(--cb-text-muted);
-}
-
 /* ---------- footer (clawbio.ai `footer`) ---------- */
 .VPFooter {
-  border-top: 1px solid var(--cb-border);
+  border-top: var(--cb-border-width) solid var(--cb-border);
   font-size: var(--cb-font-size-14);
   background: var(--cb-bg-2);
 }
@@ -549,7 +360,7 @@
   color: var(--cb-text);
 }
 
-/* keyboard focus: clawbio.ai `outline: 2px solid var(--accent2)` */
+/* keyboard focus: clawbio.ai `outline: var(--cb-border-width-2) solid var(--accent2)` */
 :focus-visible {
   outline: var(--cb-focus-width) solid var(--cb-focus);
   outline-offset: var(--cb-focus-offset);
@@ -562,66 +373,22 @@
   outline-offset: calc(-1 * var(--cb-focus-width));
 }
 
-@media (width <= 640px) {
-  .vp-doc .tutorial-cards,
-  .vp-doc .section-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .vp-doc .hero__title {
-    font-size: var(--cb-font-size-28);
-  }
-}
-
 .sr-only {
   position: absolute;
   overflow: hidden;
-  width: 1px;
-  height: 1px;
-  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the standard visually-hidden box, not spacing */
-  margin: -1px;
+  width: var(--cb-border-width);
+  height: var(--cb-border-width);
+  margin: calc(-1 * var(--cb-border-width));
   padding: 0;
   border: 0;
   white-space: nowrap;
   clip-path: inset(50%);
 }
 
-/* skills catalog page: clawbio.ai/skills.html `main` */
-.skills-page {
+/* Full-width doc pages (pageClass: cb-wide: the skill catalog, the leaderboard, related projects'
+   table): no outline, the content as wide as the site's page width beside the sidebar, if any. */
+.cb-wide .VPDoc :is(.container, .content, .content-container) {
   max-width: var(--cb-page-max);
-  margin: auto;
-  padding: var(--cb-space-56) var(--cb-space-24);
-}
-
-.skills-page .eyebrow {
-  margin: 0;
-  font-size: var(--cb-font-size-13);
-  letter-spacing: var(--cb-tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--cb-accent);
-}
-
-.vp-doc.skills-page h1 {
-  margin: var(--cb-space-12) 0 var(--cb-space-18);
-  font-size: var(--cb-font-size-40);
-  line-height: var(--cb-leading-tight);
-  letter-spacing: var(--cb-tracking-display);
-  color: var(--cb-text);
-}
-
-.skills-page .intro {
-  max-width: 65ch;
-  color: var(--cb-text-muted);
-}
-
-@media (width <= 720px) {
-  .skills-page {
-    padding-top: var(--cb-space-32);
-  }
-
-  .vp-doc.skills-page h1 {
-    font-size: var(--cb-font-size-34);
-  }
 }
 
 /* ---------- top bar dropdowns (Events): the top bar links' type and colour; VitePress' own
@@ -630,4 +397,76 @@
   font-size: var(--cb-font-size-14);
   font-weight: var(--cb-weight-regular);
   color: var(--cb-text-muted);
+}
+
+/* ---------- VitePress' feature cards (VPFeatures) inside a page's Markdown: the card grid as on
+   the home layout, without the page typography's list bullets, heading rules and outer gutters.
+   ---------- */
+.vp-doc .VPFeatures {
+  margin: var(--cb-space-16) 0;
+  padding: 0;
+}
+
+.vp-doc .VPFeatures .container {
+  max-width: none;
+}
+
+.vp-doc .VPFeatures .items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-doc .VPFeatures .item {
+  margin: 0;
+}
+
+.vp-doc .VPFeature .title {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+  font-size: var(--cb-font-size-16);
+  letter-spacing: normal;
+}
+
+.vp-doc .VPFeature .details {
+  margin: 0;
+}
+
+/* A linked feature card is one link: its title and text keep the card's type, not the page's
+   underlined link style. */
+.vp-doc a.VPFeature {
+  text-decoration: none;
+  color: inherit;
+}
+
+.vp-doc a.VPFeature .title {
+  color: var(--cb-text);
+}
+
+/* The top bar's title column on a page with a sidebar (after the feature-card title rules, which
+   are less specific). */
+.VPNav .VPNavBar.has-sidebar .title {
+  min-width: 0;
+  max-width: none;
+}
+
+/* A long label badge (the landing page's facts line) wraps on a phone instead of widening the page. */
+.vp-doc span.VPBadge {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* A video takes the column's width at its own proportions (its width and height attributes), so
+   nothing moves when its poster and metadata arrive. */
+.vp-doc video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* A page with neither sidebar nor outline (the landing page) has an empty fixed local bar: the
+   server renders it and the browser then drops it, which moved the page up on a phone (layout
+   shift). With a sidebar the bar stays (it holds the menu button), so only the landing page's goes. */
+.cb-home .VPLocalNav.empty.fixed {
+  display: none;
 }

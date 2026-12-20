@@ -68,7 +68,7 @@ test.describe('reflow at 200% and 400% zoom', () => {
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  for (const path of [DOCS, SINK, ROOT, `${ROOT}marketplace/`]) {
+  for (const path of [DOCS, SINK, ROOT, `${ROOT}benchmarks/`]) {
     test(`${path}: no animation runs and scrolling is not smooth`, async ({ page }) => {
       await page.goto(path)
       await settle(page)

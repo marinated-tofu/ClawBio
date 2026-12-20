@@ -21,9 +21,7 @@ export default defineConfig({
         // The root pages: their data modules, composables and interactive pages.
         '.vitepress/data/leaderboard.ts',
         '.vitepress/data/site-facts.ts',
-        '.vitepress/theme/home/*.ts',
-        '.vitepress/theme/home/pages/{BenchmarksPage,MarketplacePage,LandingPage,DeckPage,DefinitionsPage,ReleaseV070,NotFoundPage}.vue',
-        '.vitepress/theme/home/components/**/*.vue',
+        '.vitepress/theme/components/deck/*.ts',
         '.vitepress/prune-tokens.ts',
         '.vitepress/md-images.ts',
         '.vitepress/lazy-theme.ts',
@@ -43,7 +41,7 @@ export default defineConfig({
         '.vitepress/scripts/generate.mts': { statements: 95, branches: 84, functions: 94, lines: 96 },
         // Root pages: every statement of the pages, their data and composables; branches at today's
         // level (the touch-event fallbacks of the slide deck are not reachable from happy-dom).
-        '.vitepress/theme/home/**/*.{ts,vue}': { statements: 100, branches: 70, functions: 100, lines: 100 },
+        '.vitepress/theme/components/deck/*.ts': { statements: 100, branches: 70, functions: 100, lines: 100 },
         '.vitepress/data/*.ts': { statements: 100, branches: 92, functions: 100, lines: 100 },
         // Token check: all but its command-line entry block.
         'checks/tokens.mts': { statements: 93, branches: 83, functions: 100, lines: 93 },

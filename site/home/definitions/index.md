@@ -1,7 +1,7 @@
 ---
-title: 'Agentic genomics: the definition — ClawBio'
+title: 'Agentic genomics | ClawBio'
 description: 'The four necessary conditions for agentic genomics, the perturbation test that operationalises them, and the three validation tiers, as published in Cell Genomics.'
-page: definitions
+layout: doc
 head:
   - - meta
     - property: 'og:type'
@@ -38,17 +38,13 @@ head:
       href: 'https://clawbio.ai/definitions/'
 ---
 
-<!-- markdownlint-disable MD033 MD026 -- a clawbio.ai page: its layout is HTML around the Markdown text, as its classes need -->
-
-<main id="content" class="wrap">
-
-<div class="eyebrow">Reference definition</div>
+<Badge type="tip" text="Reference definition" />
 
 # Agentic genomics
 
-Four necessary conditions, one empirical test that operationalises them, and three validation tiers. This page is the citable reference for the definition published in _Cell Genomics_. {.lede}
+Four necessary conditions, one empirical test that operationalises them, and three validation tiers. This page is the citable reference for the definition published in _Cell Genomics_.
 
-<div class="ver">Page v1.0 · 27 July 2026</div>
+<Badge type="info" text="Page v1.0 · 27 Jul 2026" />
 
 The definition below is quoted from Corpas, Guio and Fatumo, _Agentic genomics: From pipeline automation to autonomous validation_, _Cell Genomics_ 6, 101305 (2026), [doi:10.1016/j.xgen.2026.101305](https://doi.org/10.1016/j.xgen.2026.101305). The article is open access under CC BY-NC-ND. Short quotations are reproduced here with attribution; for the full text, the tables and the figures, read the article.
 
@@ -60,43 +56,25 @@ The definition below is quoted from Corpas, Guio and Fatumo, _Agentic genomics: 
 
 The article states that these four conditions are _jointly_ necessary. A system meeting only a subset falls into one of the adjacent categories listed below rather than qualifying as agentic genomics.
 
-<div id="c1-autonomy" class="cond">
-<span class="cond-n">Condition 1</span>
-
-### Autonomy
+### Condition 1: Autonomy {#c1-autonomy}
 
 > The agent must make decisions during execution, not merely follow a static workflow specification.
 
-</div>
-
-<div id="c2-domain-constraint" class="cond">
-<span class="cond-n">Condition 2</span>
-
-### Domain constraint
+### Condition 2: Domain constraint {#c2-domain-constraint}
 
 > The agent must operate within a structured library of validated operations (skills), not generate code _ad hoc_ from a general-purpose model.
 
-</div>
-
-<div id="c3-iterative-refinement" class="cond">
-<span class="cond-n">Condition 3</span>
-
-### Iterative refinement
+### Condition 3: Iterative refinement {#c3-iterative-refinement}
 
 > The agent must be capable of evaluating intermediate results and modifying its approach accordingly, including error diagnosis and self-repair.
 
-</div>
-
-<div id="c4-natural-language" class="cond">
-<span class="cond-n">Condition 4</span>
-
-### Natural-language mediation
+### Condition 4: Natural-language mediation {#c4-natural-language}
 
 > The interface between the researcher and the analysis must be natural language, enabling researchers without programming expertise to direct complex analyses.
 
-</div>
-
-<div id="skill-terminology" class="note"><strong>On the word "skill".</strong> The article is explicit that this is not a claim to own a term. It notes that different ecosystems use convergent but non-identical vocabulary, "tools" in the Anthropic and OpenAI function-calling literatures, "actions" in some autonomous-agent frameworks, and "skills" in ClawBio and several adjacent projects, and states that "skill" is used throughout "for definiteness, not to assert a universal standard; the structural argument applies equally to any unit that encapsulates a validated, semantically discoverable, agent-invokable operation." Condition 2 is a requirement for validated, discoverable, invokable units. It is not a requirement to use any particular library, including this one.</div>
+::: info On the word "skill".
+The article is explicit that this is not a claim to own a term. It notes that different ecosystems use convergent but non-identical vocabulary, "tools" in the Anthropic and OpenAI function-calling literatures, "actions" in some autonomous-agent frameworks, and "skills" in ClawBio and several adjacent projects, and states that "skill" is used throughout "for definiteness, not to assert a universal standard; the structural argument applies equally to any unit that encapsulates a validated, semantically discoverable, agent-invokable operation." Condition 2 is a requirement for validated, discoverable, invokable units. It is not a requirement to use any particular library, including this one.
+:::
 
 ## The perturbation test {#perturbation-test}
 
@@ -110,12 +88,12 @@ Two points about applying it honestly. The perturbation must be to an _intermedi
 
 The article rules out four adjacent categories explicitly. Each is useful; none satisfies all four conditions.
 
-| Category                                                                                 | Why it does not qualify                                                                                                                                                                                                                                                                |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Workflow automation<br /><span class="u-c-text-muted">Nextflow, Snakemake, Galaxy</span> | The workflow is specified in advance by a human developer. The manager executes a fixed graph; it does not decide at runtime which tools to use, nor adapt when intermediate results are unexpected. Agentic genomics builds _on_ this infrastructure and is not a replacement for it. |
-| AutoML and automated pipeline selection                                                  | Search over a predefined space of architectures or hyperparameters, within constraints set by a human engineer. It optimises within a search space rather than formulating the analysis strategy.                                                                                      |
-| LLM-assisted scripting<br /><span class="u-c-text-muted">"vibe coding"</span>            | The model produces code, the human executes and evaluates it. No autonomous execution, no runtime adaptation, no domain constraint.                                                                                                                                                    |
-| General-purpose AI copilots                                                              | Information retrieval systems that answer questions or summarise literature. They do not execute multi-step analyses against real data.                                                                                                                                                |
+| Category                                          | Why it does not qualify                                                                                                                                                                                                                                                                |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workflow automation _Nextflow, Snakemake, Galaxy_ | The workflow is specified in advance by a human developer. The manager executes a fixed graph; it does not decide at runtime which tools to use, nor adapt when intermediate results are unexpected. Agentic genomics builds _on_ this infrastructure and is not a replacement for it. |
+| AutoML and automated pipeline selection           | Search over a predefined space of architectures or hyperparameters, within constraints set by a human engineer. It optimises within a search space rather than formulating the analysis strategy.                                                                                      |
+| LLM-assisted scripting _"vibe coding"_            | The model produces code, the human executes and evaluates it. No autonomous execution, no runtime adaptation, no domain constraint.                                                                                                                                                    |
+| General-purpose AI copilots                       | Information retrieval systems that answer questions or summarise literature. They do not execute multi-step analyses against real data.                                                                                                                                                |
 
 The distinguishing feature, in the article's words, is that the agent acts: it executes tools, reads their output, decides what to do next, and delivers results. The researcher's role shifts from constructing the analysis to evaluating it.
 
@@ -129,7 +107,9 @@ The article proposes a tiered validation framework rather than a single pass or 
 | **Benchmarked**    | Performance characterised against reference datasets by a party independent of the system's authors.              |
 | **Clinical-grade** | Validated to the standards required for clinical use, which are set by regulators and accredited laboratories.    |
 
-<div class="note"><strong>This is not regulatory conformity assessment.</strong> Assessing a system against this definition says whether it fits a published academic definition. It confers no approval, no accreditation and no certification, and it does not indicate fitness for clinical use. Fitness for clinical use is determined by regulators and accredited laboratories. The article carries the same disclaimer.</div>
+::: info This is not regulatory conformity assessment.
+Assessing a system against this definition says whether it fits a published academic definition. It confers no approval, no accreditation and no certification, and it does not indicate fitness for clinical use. Fitness for clinical use is determined by regulators and accredited laboratories. The article carries the same disclaimer.
+:::
 
 ## Testing a system against this definition {#conformance}
 
@@ -141,7 +121,8 @@ ClawBio's own skills are assessed first, and non-passing results are published. 
 
 Cite the article, not this page.
 
-<pre tabindex="0"><code>@article{corpas2026agentic,
+```text
+@article{corpas2026agentic,
   title   = {Agentic genomics: From pipeline automation to autonomous validation},
   author  = {Corpas, Manuel and Guio, Heinner and Fatumo, Segun},
   journal = {Cell Genomics},
@@ -149,7 +130,8 @@ Cite the article, not this page.
   pages   = {101305},
   year    = {2026},
   doi     = {10.1016/j.xgen.2026.101305}
-}</code></pre>
+}
+```
 
 Corpas M, Guio H, Fatumo S. Agentic genomics: From pipeline automation to autonomous validation. _Cell Genomics_. 2026;6:101305. doi:10.1016/j.xgen.2026.101305
 
@@ -157,16 +139,4 @@ Corpas M, Guio H, Fatumo S. Agentic genomics: From pipeline automation to autono
 
 ClawBio is an open-source project founded by Manuel Corpas, who is a co-author of the article quoted on this page. A definition authored by the maintainer of a skill library, whose second condition concerns validated skill libraries, carries an obvious conflict. Three things are done about it rather than said about it: the terminology disclaimer above is the article's own and is reproduced in full; ClawBio is assessed against the definition before anyone else is, with failures published; and no ClawBio component is described as benchmarked on the basis of benchmarking performed by its authors. The article's full Declaration of Interests is published with it.
 
-</main>
-
-<footer>
-
-<div class="wrap">
-
-ClawBio · [clawbio.ai](/) · [GitHub](https://github.com/ClawBio/ClawBio) · [Benchmarks](/benchmarks/)
-
-Quotations from Corpas et al., _Cell Genomics_ 6, 101305 (2026), open access under CC BY-NC-ND, reproduced with attribution. {.u-mt-0p6rem}
-
-</div>
-
-</footer>
+Quotations from Corpas et al., _Cell Genomics_ 6, 101305 (2026), open access under CC BY-NC-ND, reproduced with attribution.

@@ -43,15 +43,7 @@ const DEFAULT_PAGES = [
   'contributing/',
 ]
 /** Every root page of clawbio.ai, under the base without docs/. */
-const ROOT_PAGES = [
-  '',
-  'benchmarks/',
-  'marketplace/',
-  'workshop-slides/',
-  'workshop-gwas-slides/',
-  'definitions/',
-  'releases/v0.7.0/',
-]
+const ROOT_PAGES = ['', 'benchmarks/', 'workshop-slides/', 'workshop-gwas-slides/', 'definitions/', 'releases/v0.7.0/']
 interface Waiver {
   page: string
   check: string

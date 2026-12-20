@@ -1,8 +1,7 @@
 // The build plugins behind the performance work: lazily hydrated default-theme parts
-// (.vitepress/lazy-theme.ts) and the marketplace's font preloads (.vitepress/one-site.ts).
+// (.vitepress/lazy-theme.ts).
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { fontPreloads } from '../../.vitepress/one-site.ts'
 import { lazyTheme, wrapperSource } from '../../.vitepress/lazy-theme.ts'
 import { UNUSED, trimTheme } from '../../.vitepress/theme-trim.ts'
 
@@ -65,29 +64,5 @@ describe('trimTheme', () => {
   it('empties the sponsor stylesheet only', () => {
     expect(load(path.join(THEME, 'styles', 'components', 'vp-sponsor.css'))).toBe('')
     expect(load(path.join(THEME, 'styles', 'components', 'vp-doc.css'))).toBeNull()
-  })
-})
-
-describe('fontPreloads', () => {
-  it('preloads the woff2 files of the named faces only', () => {
-    const assets = [
-      '/assets/outfit-latin-300-normal.abc.woff2',
-      '/assets/outfit-latin-300-normal.abc.woff',
-      '/assets/outfit-latin-ext-300-normal.abc.woff2',
-      '/assets/style.abc.css',
-    ]
-
-    expect(fontPreloads(assets, ['outfit-latin-300-normal'])).toStrictEqual([
-      [
-        'link',
-        {
-          rel: 'preload',
-          href: '/assets/outfit-latin-300-normal.abc.woff2',
-          as: 'font',
-          type: 'font/woff2',
-          crossorigin: '',
-        },
-      ],
-    ])
   })
 })

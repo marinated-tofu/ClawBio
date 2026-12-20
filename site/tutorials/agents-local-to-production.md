@@ -5,12 +5,9 @@ description: Build an AI agent on a local open model, inspect every step, move i
 
 # Agents: Local to production
 
-**Build an AI Agent Locally, Then Test It Like You Mean It**
+Build an AI Agent Locally, Then Test It Like You Mean It
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-  <span class="time-estimate">~2 hours</span>
-</div>
+<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~2 hours" />
 
 Build a pharmacogene agent on a local open model, watch every step of its loop, move its tools into a separate server, and find out what changes when you swap the model underneath it.
 

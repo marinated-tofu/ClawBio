@@ -1,6 +1,6 @@
 ---
 title: 'Compounding Neglect: How AI Widens the Equity Gap in Psychiatric Genomics, and How We Close It'
-description: "Manuel Corpas's plenary keynote for the 2026 World Congress of Psychiatric Genetics, Glasgow, 1 Oct 2026, with slides, video and podcast audio."
+description: Manuel Corpas's plenary keynote for the 2026 World Congress of Psychiatric Genetics, Glasgow, 1 Oct 2026, with slides, video and podcast audio.
 ---
 
 # Compounding Neglect: How AI Widens the Equity Gap in Psychiatric Genomics, and How We Close It
@@ -9,9 +9,7 @@ Manuel Corpas, IDEA plenary keynote, 2026 World Congress of Psychiatric Genetics
 
 Everything an AI system knows, it learned from a research record that represents some people far better than others. This talk follows that neglect as it compounds, from which diseases get studied and whose genomes wrote the dosing rules, to the literature at the edges of knowledge and the AI models and agents that inherit all of it. It then shows what our pharmacogenomics benchmark found when the answer key itself was wrong, and closes on three things to do next.
 
-<div class="video-wrapper" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin:1.5rem 0;">
 <iframe src="https://www.youtube.com/embed/Ua1cfKElPp8" title="Compounding Neglect, WCPG 2026 keynote" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen loading="lazy"></iframe>
-</div>
 
 [Download the slides as a PDF](/presentations/wcpg-compounding-neglect-2026/WCPG-2026-Compounding-Neglect-Slides.pdf){.md-button .md-button--primary}
 

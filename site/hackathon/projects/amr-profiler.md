@@ -31,7 +31,7 @@ Antimicrobial resistance is one of the greatest global health threats. Environme
 ## Getting started
 
 1. Create your skill folder: `skills/amr-profiler/`
-2. Download the CARD protein homolog model sequences from https://card.mcmaster.ca/download
+2. Download the CARD protein homolog model sequences from <https://card.mcmaster.ca/download>
 3. For a Python-native approach: use BLAST+ (via subprocess) to align input sequences against CARD
 4. Parse BLAST output: filter by percent identity >= 80% and query coverage >= 60%
 5. Map each hit to its AMR gene family, drug class, and resistance mechanism using the CARD ontology (ARO)

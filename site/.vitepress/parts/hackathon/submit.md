@@ -5,10 +5,7 @@ description: Validate your skill, run demo mode, and submit a pull request.
 
 # Test and submit
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
-  <span class="time-estimate">~10 min</span>
-</div>
+<Badge type="tip" text="Beginner" /> <Badge type="info" text="~10 min" />
 
 Validate your skill, run demo mode, and submit a pull request to ClawBio.
 

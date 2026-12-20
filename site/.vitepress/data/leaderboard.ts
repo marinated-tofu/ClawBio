@@ -170,3 +170,14 @@ export function fromAggregate(report: AggregateReport, previous: BenchData): Ben
       .map(({ rate: _rate, ...row }) => row),
   }
 }
+
+/** Every ISO date (2026-07-26) in a text as the site writes dates: "26 Jul 2026". */
+export const siteDates = (text: string): string =>
+  text.replaceAll(/\b\d{4}-\d{2}-\d{2}\b/gu, (iso) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
+  )

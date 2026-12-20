@@ -20,7 +20,32 @@ const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.
 /** The one navigation (nav.ts): the top bar, the phone menu and the sidebar. */
 const tree = navTree({ skills, skillCount: facts.skillCount, folders, site: join(import.meta.dirname, '..') })
 export const nav = topBar(tree)
-export const sidebar = sideBar(tree)
+
+function isDeckPage(link: string): boolean {
+  return /^\/workshop-(?:gwas-)?slides\//u.test(link)
+}
+
+/**
+ * The sidebar, plus a key for each root page a section lists (the leaderboard, the definition, a
+ * release): those are docs pages with their section's sidebar, as nav.ts lists them. The landing
+ * page and the two slide decks have none (config.ts turns it off).
+ */
+function withRootPages(bar: DefaultTheme.SidebarMulti): DefaultTheme.SidebarMulti {
+  const out = { ...bar }
+  for (const s of tree) {
+    const items = bar[s.folders[0] ?? ''] ?? bar[s.link]
+    for (const g of s.groups) {
+      for (const i of g.items) {
+        if (items && i.link.startsWith('/') && i.link !== '/' && !i.link.startsWith('/docs/') && !isDeckPage(i.link)) {
+          out[i.link] ??= items
+        }
+      }
+    }
+  }
+  return out
+}
+
+export const sidebar = withRootPages(sideBar(tree))
 
 // DOCS_BASE names where the docs are served (/docs/ on clawbio.ai, /<repo>/docs/ on a fork's
 // preview); the site's base is that without docs/.
@@ -91,26 +116,22 @@ function benchmarksJsonLd(bench: Pick<BenchData, 'date'>): HeadConfig {
   return ['script', { type: 'application/ld+json' }, JSON.stringify(dataset, null, 2)]
 }
 
-// The marketplace's first-paint faces: the heading's serif and the body's light and regular
-// weights. Only the Latin subset is preloaded; the others load if a page's text needs them.
-const MARKETPLACE_FONTS = ['instrument-serif-latin-400-normal', 'outfit-latin-300-normal', 'outfit-latin-400-normal']
+/** The root pages' own head tags: the benchmarks' Dataset. */
+/** Root pages whose first screen sets italic text (the landing and release titles, the definition's citation). */
+const ITALIC_FIRST = new Set(['index.md', 'definitions/index.md', 'releases/v0.7.0/index.md'])
 
-/** Preload links for the built woff2 files whose names start with the given Fontsource faces. */
-export function fontPreloads(assets: readonly string[], faces: readonly string[]): HeadConfig[] {
-  return assets
-    .filter((url) => faces.some((face) => url.includes(`/${face}.`)) && url.endsWith('.woff2'))
-    .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }])
-}
-
-/** The root pages' own head tags: the marketplace's font preloads, the benchmarks' Dataset. */
 export function rootPageHead(assets: readonly string[], relativePath: string): HeadConfig[] {
-  if (relativePath === 'marketplace/index.md') {
-    return fontPreloads(assets, MARKETPLACE_FONTS)
+  const head: HeadConfig[] = []
+  // VitePress preloads only the roman font: italic text in the first screen rewrapped when the
+  // italic font arrived after the first paint (layout shift), so these pages preload it too.
+  const italic = assets.find((file) => /inter-italic-latin\.[\w-]+\.woff2$/u.test(file))
+  if (ITALIC_FIRST.has(relativePath) && italic !== undefined) {
+    head.push(['link', { rel: 'preload', href: italic, as: 'font', type: 'font/woff2', crossorigin: '' }])
   }
-  if (relativePath !== 'benchmarks/index.md') {
-    return []
+  if (relativePath === 'benchmarks/index.md') {
+    head.push(benchmarksJsonLd(JSON.parse(readFileSync(leaderboard, 'utf8')) as BenchData))
   }
-  return [benchmarksJsonLd(JSON.parse(readFileSync(leaderboard, 'utf8')) as BenchData)]
+  return head
 }
 
 /**

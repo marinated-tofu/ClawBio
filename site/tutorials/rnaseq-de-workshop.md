@@ -4,12 +4,9 @@ description: 'A hands-on hackathon opening using rnaseq-de. Inspect a real skill
 
 # RNA-seq skill workshop
 
-**Build one useful, verifiable skill**
+Build one useful, verifiable skill.
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-  <span class="time-estimate">~60 min</span>
-</div>
+<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~60 min" />
 
 A hands-on hackathon opening using **rnaseq-de**. Inspect a real skill folder, run its bundled toy example, check the evidence and scope your own contribution. Allow about **60 minutes**, with a prepared Python environment.
 

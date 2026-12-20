@@ -5,10 +5,7 @@ description: Set up the RoboTerri Telegram bot to run ClawBio skills from your p
 
 # Telegram bot
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-  <span class="time-estimate">~20 min</span>
-</div>
+<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~20 min" />
 
 Deploy **RoboTerri** — a Telegram bot that runs ClawBio bioinformatics skills using any LLM as the reasoning engine. Send genetic data, medication photos, or natural language questions and get personalised genomic reports back.
 
@@ -142,7 +139,7 @@ DISCORD_BOT_TOKEN=your-discord-bot-token-here
 DISCORD_CHANNEL_ID=your-channel-id-here
 ```
 
-4. Run: `python3 bot/roboterri_discord.py`
+1. Run: `python3 bot/roboterri_discord.py`
 
 Discord commands use `!` instead of `/` (e.g. `!demo pharmgx`).
 

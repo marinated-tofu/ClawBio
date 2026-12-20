@@ -46,7 +46,7 @@ Mass spectrometry experiments are expensive and technically demanding. QC failur
 
 ## Demo data
 
-Create a synthetic proteinGroups.txt with 500 protein entries. Include columns: Protein IDs, Gene names, Intensity Sample1 through Sample6, Reverse, Potential contaminant. Set 10% of intensity values to 0 (missing), add 15 contaminant entries (CON__ prefix), and 10 reverse hits (REV__ prefix).
+Create a synthetic proteinGroups.txt with 500 protein entries. Include columns: Protein IDs, Gene names, Intensity Sample1 through Sample6, Reverse, Potential contaminant. Set 10% of intensity values to 0 (missing), add 15 contaminant entries (CON__prefix), and 10 reverse hits (REV__ prefix).
 
 ## Stretch goals
 

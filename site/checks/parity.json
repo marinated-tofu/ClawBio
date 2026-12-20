@@ -1,0 +1,108 @@
+{
+  "repo": "ClawBio/ClawBio",
+  "commit": "42b83cf",
+  "threshold": 0.98,
+  "pages": [
+    {
+      "old": "index.html",
+      "built": "index.html",
+      "dropped": {
+        "View all 9 repos in the full marketplace": "The ecosystem table left the landing page; it links to Related projects instead (owner: no Marketplace page)."
+      }
+    },
+    {
+      "old": "benchmarks.html",
+      "built": "benchmarks/index.html",
+      "dropped": {
+        "ClawBio is open source under the MIT License.": "The page's own footer; the site's shared footer carries the licence."
+      }
+    },
+    {
+      "old": "definitions/index.html",
+      "built": "definitions/index.html"
+    },
+    {
+      "old": "releases/v0.7.0/index.html",
+      "built": "releases/v0.7.0/index.html"
+    },
+    {
+      "old": "workshop-30x-wgs.html",
+      "built": "docs/tutorials/30x-wgs-workshop.html",
+      "dropped": {
+        "Browse Skills on GitHub": "The button opens the site's skill catalog, not GitHub (owner: no GitHub links for content the site has): \"Browse Skills\".",
+        "ClawBio is open-source under MIT licence.": "The old page footer; the site footer carries the licence and community line on every page.",
+        "Made by the ClawBio community.": "The old page footer; the site footer carries the licence and community line on every page."
+      }
+    },
+    {
+      "old": "workshop-variant-interpretation.html",
+      "built": "docs/tutorials/variant-interpretation-workshop.html",
+      "dropped": {
+        "Browse Skills on GitHub": "The button opens the site's skill catalog, not GitHub (owner: no GitHub links for content the site has): \"Browse Skills\".",
+        "ClawBio is open-source under MIT licence.": "The old page footer; the site footer carries the licence and community line on every page.",
+        "Made by the ClawBio community.": "The old page footer; the site footer carries the licence and community line on every page."
+      }
+    },
+    {
+      "old": "skills.html",
+      "built": "docs/skills/index.html",
+      "dropped": {
+        "Statistical fine-mapping of GWAS loci using SuSiE and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery.": "The skill's own SKILL.md text: this repository's skills/ is behind upstream main, and the catalog is built from it.",
+        "Tell whether a human VCF is on GRCh37 or GRCh38 from its contig lengths, positions and header text, show the evidence, and refuse to guess when it is missing or contradictory.": "The skill's own SKILL.md text: this repository's skills/ is behind upstream main, and the catalog is built from it."
+      }
+    },
+    {
+      "old": "marketplace.html",
+      "built": "docs/community/related-projects.html",
+      "dropped": {
+        "Click any column header to sort.": "The sortable, expandable table became a page of sections: every checklist is shown, nothing to click.",
+        "Click a row to expand the readiness checklist.": "The sortable, expandable table became a page of sections: every checklist is shown, nothing to click.",
+        "Bioinformatics-native AI agent skill library.": "The ClawBio row: ClawBio is the site itself (owner: drop the redundant ClawBio entries).",
+        "Local-first genomic analysis with reproducibility bundles; the live catalogue is skills/catalog.json.": "The ClawBio row: ClawBio is the site itself (owner: drop the redundant ClawBio entries).",
+        "Demo data --demo flag": "The ClawBio row: ClawBio is the site itself (owner: drop the redundant ClawBio entries).",
+        "Self-evolving agentic framework for bioinformatics.": "the-omics-os/lobster-local: the repository no longer exists on GitHub.",
+        "Modular platform with pluggable execution.": "the-omics-os/lobster-local: the repository no longer exists on GitHub.",
+        "Download QC Cluster Annotate in one conversation.": "the-omics-os/lobster-local: the repository no longer exists on GitHub.",
+        "Bioinformatics agent for NGS analysis and drug design.": "pritampanda15/bioclaw: the repository no longer exists on GitHub.",
+        "Pipeline-oriented approach for next-generation sequencing workflows.": "pritampanda15/bioclaw: the repository no longer exists on GitHub.",
+        "Pharmacogenomics report 12 genes, 31 SNPs, 51 drugs": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Nutrigenomics advisor diet nutrition genetics": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "HEIM genomic equity score population representation": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "IBS genome comparison vs George Church ancestry": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Polygenic risk scores PGS Catalog integration": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Federated variant query 9 genomic databases": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "ClinPGx API gene-drug pharmacogenomic lookup": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Single-cell RNA-seq pipeline Scanpy + doublet removal": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Galaxy tool hub search run 8,000+ bioinformatics tools": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Unified personal genomic profile report": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "UK Biobank schema search semantic field discovery": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Scientific figure digitization extract data from plots": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Auto-router routes queries to the right skill": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "PCA ancestry estimation population structure": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Semantic similarity disease neglect research gaps": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Literature search PubMed, bioRxiv, citation graphs": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "VEP / ClinVar / gnomAD variant annotation": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "AlphaFold / Boltz protein structure prediction": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Reproducibility Nextflow, Singularity, Conda export": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Sequence QC FASTQ, BAM, alignment, trimming": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Metagenomics profiling community analysis": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Drug photo identification pill matching": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Labstep ELN API experiments, protocols, inventory": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Research findings experiment sentiment analysis": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Qubit, TapeStation, qPCR data extraction": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Read lab data from OneDrive/SharePoint (read-only)": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Generate experiment summary .docx from lab data": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "Lab workflow orchestration routes to sub-skills": "The ClawBio Native Skills table: an old copy of the skill catalog (owner: drop it; /docs/skills/ lists every skill).",
+        "BioSkill Marketplace curated by ClawBio": "The page is now Related projects under Community (owner decision)."
+      }
+    },
+    {
+      "old": "workshop-slides.html",
+      "built": "workshop-slides/index.html"
+    },
+    {
+      "old": "workshop-gwas-slides.html",
+      "built": "workshop-gwas-slides/index.html"
+    }
+  ]
+}

@@ -2,17 +2,25 @@
   "$comment": "Findings checks/consistency.mts may still have. Each names its owner and why. A waiver that matches nothing fails the check, so remove one as soon as its fix lands. 'W2' is the root-pages rebuild (site/home/**, theme/home/**); 'main' is the shared shell (nav.ts, config.ts).",
   "waivers": [
     {
-      "rule": "links|buttons|chrome|counts|dates|headings|images|spelling|descriptions|emoji",
-      "page": "^(?:index|benchmarks/index|marketplace/index|definitions/index|releases/v0\\.7\\.0/index|workshop-(?:gwas-)?slides/index)\\.html$",
+      "rule": "headings",
+      "page": "^workshop-(?:gwas-)?slides/index\\.html$",
+      "detail": "^(?:\\d+ H1s|title case: )",
       "owner": "W2",
-      "reason": "The root pages are being rebuilt onto VitePress parts and the shared theme (own .btn buttons, own footers, hand-typed '111 skills', ISO and full-month dates, titles not '<H1> | ClawBio', Workshop slides with 4-5 H1s and no image sizes)."
+      "reason": "The two workshop slide decks keep their slides as the owner left them: each title or part slide is an <h1>, and the slide headings keep their own case."
     },
     {
-      "rule": "nav-labels",
-      "page": ".",
-      "detail": "\\((?:/benchmarks/|/releases/v0\\.7\\.0/|/marketplace/)\\)$",
+      "rule": "counts",
+      "page": "^docs/community/related-projects\\.html$",
+      "detail": "^\"869 skills\"",
       "owner": "W2",
-      "reason": "These root pages' H1s are taglines or the old marketplace name; the labels follow once W2 turns them into normal docs pages (the marketplace list moves to /docs/community/)."
+      "reason": "Another project's size (FreedomIntelligence/OpenClaw-Medical-Skills has 869 skills), not ClawBio's skill count."
+    },
+    {
+      "rule": "counts",
+      "page": "^index\\.html$",
+      "detail": "^\"100\\+ skills\"",
+      "owner": "W2",
+      "reason": "Part of \"2,100+ skills across 9 repositories\", the ecosystem's size, not ClawBio's skill count (the rule reads the number after the comma)."
     },
     {
       "rule": "nav-labels",
@@ -51,6 +59,13 @@
       "page": "^docs/(?:skills/|benchmarks/atlas-preflight)",
       "owner": "owner decision",
       "reason": "These skills' own files state a lower minimum (3.9 to 3.11, or 3.13+ for just-prs-mcp's upstream server). No skill has its own pyproject; the ClawBio package requires 3.12 (pyproject.toml). Left as the skills state it until the owner decides: see consistency-audit.md."
+    },
+    {
+      "rule": "spelling",
+      "page": "^index\\.html$",
+      "detail": "^optimized -> optimised",
+      "owner": "rule",
+      "reason": "vitepress-plugin-llms' hidden note for language models on the landing page (\"Are you an LLM? View /llms.txt for optimized Markdown documentation\"): the plugin's text, never shown."
     }
   ]
 }

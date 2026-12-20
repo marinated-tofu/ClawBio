@@ -1,22 +1,20 @@
 ---
-title: 'Agentic GWAS | ClawBio Workshop Slides'
+title: 'Agentic GWAS | ClawBio'
 description: 'Slides for the ClawBio agentic GWAS workshop.'
-page: workshop-gwas-slides
+layout: page
 head: []
 ---
 
 <script setup lang="ts">
-import DeckPart from '../../.vitepress/theme/home/components/deck/DeckPart.vue'
-import DeckSlide from '../../.vitepress/theme/home/components/deck/DeckSlide.vue'
-import DeckTitle from '../../.vitepress/theme/home/components/deck/DeckTitle.vue'
-import SlideDeck from '../../.vitepress/theme/home/components/deck/SlideDeck.vue'
+import Slide from '../../.vitepress/theme/components/deck/Slide.vue'
+import SlideDeck from '../../.vitepress/theme/components/deck/SlideDeck.vue'
 </script>
 
 <SlideDeck :total="18" class="cb-deck--gwas">
 
-<DeckTitle subtitle="From summary statistics to causal variants">Agentic <em>GWAS</em></DeckTitle>
+<Slide :n="0" kind="title" subtitle="From summary statistics to causal variants">Agentic <em>GWAS</em></Slide>
 
-<DeckSlide :n="1">
+<Slide :n="1">
 
 ## Where we are
 
@@ -30,9 +28,9 @@ In the previous session you annotated a single genome and found clinically relev
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="2">
+<Slide :n="2">
 
 ## Learning objectives
 
@@ -43,11 +41,11 @@ In the previous session you annotated a single genome and found clinically relev
 5.  Recognise **cross-ancestry gaps** in GWAS representation
 6.  Run all three analyses in **Google Colab** with zero infrastructure
 
-</DeckSlide>
+</Slide>
 
-<DeckPart :at="{ slide: 3, part: 1 }">What is a <em>GWAS</em>?</DeckPart>
+<Slide :n="3" kind="part" :part="1">What is a <em>GWAS</em>?</Slide>
 
-<DeckSlide :n="4">
+<Slide :n="4">
 
 ## GWAS in one slide
 
@@ -67,9 +65,9 @@ Test every variant in the genome for association with a trait across thousands o
 
 The last number is the problem. Most GWAS findings may not transfer to non-European populations.
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="5">
+<Slide :n="5">
 
 ## What are summary statistics?
 
@@ -89,11 +87,11 @@ Published GWAS release **summary statistics**: per-variant results without indiv
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckPart :at="{ slide: 6, part: 2 }">Three skills, <em>one pipeline</em></DeckPart>
+<Slide :n="6" kind="part" :part="2">Three skills, <em>one pipeline</em></Slide>
 
-<DeckSlide :n="7">
+<Slide :n="7">
 
 ## The GWAS pipeline
 
@@ -139,9 +137,9 @@ Apply SuSiE to identify credible sets of likely causal variants from summary sta
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="8">
+<Slide :n="8">
 
 ## Skill 1: GWAS Lookup
 
@@ -159,9 +157,9 @@ Give it an rsID. It queries **nine databases in parallel** and returns a unified
 
 One command: `python gwas_lookup.py --rsid rs7903146`
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="9">
+<Slide :n="9">
 
 ## Cross-ancestry: why it matters
 
@@ -191,9 +189,9 @@ One command: `python gwas_lookup.py --rsid rs7903146`
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="10">
+<Slide :n="10">
 
 ## Skill 2: Polygenic Risk Scores
 
@@ -218,9 +216,9 @@ ClawBio ships with **6 curated scores** for instant demos: {.u-mt-1rem}
 
 Risk categories: <span class="green">Low (\<20th)</span> · Average (20-80th) · <span class="yellow">Elevated (80-95th)</span> · <span class="red">High (\>95th)</span>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="11">
+<Slide :n="11">
 
 ## Skill 3: SuSiE Fine-Mapping
 
@@ -251,9 +249,9 @@ GWAS finds associated regions. Fine-mapping finds the **causal variants** within
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="12">
+<Slide :n="12">
 
 ## Democratising GWAS
 
@@ -301,18 +299,18 @@ Google Colab is free. ClawBio is MIT-licensed. PGS Catalog is open. All database
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckPart :at="{ slide: 13, part: 3 }">
+<Slide :n="13" kind="part" :part="3">
 Hands-on <em>Practical</em>
 <template #after>
 
 Open Google Colab now {.big}
 
 </template>
-</DeckPart>
+</Slide>
 
-<DeckSlide :n="14">
+<Slide :n="14">
 
 ## What you will do
 
@@ -330,9 +328,9 @@ Open Google Colab now {.big}
 
 </div>
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="15">
+<Slide :n="15">
 
 ## Variants we will explore
 
@@ -343,9 +341,9 @@ Open Google Colab now {.big}
 | rs3798220 | LPA          | Heart disease   | Lipoprotein(a). Risk factor for coronary events.                   |
 | rs1801282 | PPARG        | Type 2 diabetes | Drug target for thiazolidinediones.                                |
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="16">
+<Slide :n="16">
 
 ## Take-home messages
 
@@ -355,9 +353,9 @@ Open Google Colab now {.big}
 4.  **Fine-mapping narrows GWAS hits to causal variants.** SuSiE credible sets are the state of the art.
 5.  **Infrastructure is no longer a barrier.** Google Colab + ClawBio = publication-quality GWAS analysis for free.
 
-</DeckSlide>
+</Slide>
 
-<DeckSlide :n="17">
+<Slide :n="17">
 
 ## Resources
 
@@ -372,6 +370,6 @@ Open Google Colab now {.big}
 | Ensembl VEP                     | [ensembl.org/vep](https://ensembl.org/vep){.u-c-accent2}                                              |
 | gnomAD                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org){.u-c-accent2}                          |
 
-</DeckSlide>
+</Slide>
 
 </SlideDeck>

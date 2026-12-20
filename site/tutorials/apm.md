@@ -5,10 +5,7 @@ description: Dependency manager for AI context — declare, version, and inject 
 
 # Agent Package Manager (APM)
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--advanced">Advanced</span>
-  <span class="time-estimate">~30 min</span>
-</div>
+<Badge type="tip" text="Advanced" /> <Badge type="info" text="~30 min" />
 
 APM is a dependency manager for AI agent context, built by Microsoft. Think **npm or pip, but for prompts, instructions, and agent configurations**.
 

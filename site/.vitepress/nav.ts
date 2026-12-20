@@ -144,7 +144,7 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
       folders: ['/docs/benchmarks/'],
       groups: [
         group('Benchmarks', [
-          ['Leaderboard', '/benchmarks/'],
+          ['We benchmark our skills. We publish the failures. We fix them', '/benchmarks/'],
           ['Atlas benchmark preflight', '/docs/benchmarks/atlas-preflight'],
           ['Validation and benchmarking', '/docs/guide/how-to/benchmarking'],
           ['ClawBio remediation plan', '/docs/benchmarks/remediation-plan'],
@@ -160,10 +160,10 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
       groups: [
         group('Workshops', [
           ['RNA-seq skill workshop', '/docs/tutorials/rnaseq-de-workshop'],
-          ['Variant interpretation workshop', '/docs/tutorials/variant-interpretation-workshop'],
+          ['Agentic variant interpretation', '/docs/tutorials/variant-interpretation-workshop'],
           ['Taller de interpretación de variantes', '/docs/tutorials/variant-interpretation-workshop-es'],
           ['GWAS workshop', '/docs/tutorials/gwas-workshop'],
-          ['30x whole-genome sequencing workshop', '/docs/tutorials/30x-wgs-workshop'],
+          ['Exploring a personal genome at 30x depth', '/docs/tutorials/30x-wgs-workshop'],
         ]),
         group('Hackathon guide', [
           ['ClawBio hackathons: Agentic Genomics', '/docs/hackathon/'],
@@ -196,11 +196,10 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Maintainers', '/docs/community/maintainers'],
           ['Contributors', '/docs/community/contributors'],
           ['Changelog', '/docs/community/changelog'],
-          ['Release notes v0.7.0', '/releases/v0.7.0/'],
+          ['Genomics skills, in your editor. No bridge required', '/releases/v0.7.0/'],
           ['License', '/docs/community/license'],
           ['ClawBio brief', '/docs/community/brief'],
-          // W2 moves this page to /docs/community/related-projects.
-          ['Related projects', '/marketplace/'],
+          ['Related projects', '/docs/community/related-projects'],
         ]),
         group('Contributing', [
           ['Contributing to ClawBio', '/docs/contributing/'],

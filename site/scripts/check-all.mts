@@ -2,10 +2,12 @@
 //
 //   1. generate      once: the generated pages, sidebars and facts the static gates read.
 //   2. static gates  in parallel: formatting, oxlint, Stylelint, markdownlint, front matter, cspell,
-//                    the design lint, the token check, the no-HTML check and vue-tsc; then ESLint
-//                    and the unit tests, one at a time (they write files or need the memory).
+//                    the design lint, the token check, the no-HTML check, the component check (at
+//                    most 4 components, none used once, no page stylesheets) and vue-tsc; then
+//                    ESLint and the unit tests, one at a time (they write files or need the memory).
 //   3. build         (check:all only) the whole site, as pages.yml builds it.
-//   4. output gates  (check:all only) in parallel: the browser and output checks on the build.
+//   4. output gates  (check:all only) in parallel: the browser and output checks on the build,
+//                    text parity with the old pages and the sidebar on every page but four.
 //                    DevTools (Lighthouse) runs alone after them, as performance scores measured
 //                    on a busy CPU would be wrong.
 //
@@ -30,6 +32,7 @@ const STATIC = [
   'lint:design',
   'check:tokens',
   'test:no-html',
+  'check:components',
   'typecheck',
 ]
 /**
@@ -53,6 +56,8 @@ const OUTPUT = [
   'test:cvd',
   'test:repo-links',
   'test:consistency',
+  'test:parity',
+  'test:sidebar',
 ]
 /** Run alone, after the output gates (it measures performance). */
 const SERIAL = ['test:devtools']

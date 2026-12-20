@@ -5,10 +5,7 @@ description: Choose an AI agent, install it, sign in, and run your first ClawBio
 
 # Set up an AI coding agent
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
-  <span class="time-estimate">~15 min</span>
-</div>
+<Badge type="tip" text="Beginner" /> <Badge type="info" text="~15 min" />
 
 An AI agent is the fastest way into ClawBio if you do not code. You describe what you want in English; the agent installs the software, runs the analysis and reads the output back to you. This page explains what an agent is, helps you pick one, and gets it installed and signed in. The [landing page](/#start-here) has the five-step short version; this is the full one.
 

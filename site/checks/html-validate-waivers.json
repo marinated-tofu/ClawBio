@@ -32,21 +32,6 @@
       "reason": "Framework: VitePress' \"On this page\" title is a div with role=heading aria-level=2."
     },
     {
-      "rule": "prefer-native-element",
-      "element": "<div class=\"[^\"]*\" tabindex=\"0\" role=\"region\" aria-label=\"Install commands?\"",
-      "reason": "The landing page's install command boxes scroll sideways on a phone: named, focusable regions (axe scrollable-region-focusable). A <section aria-label> would be equivalent; the root page's markup is the porting agent's and is left as it is."
-    },
-    {
-      "rule": "wcag/h32",
-      "element": "<form class=\"controls\" role=\"search\" aria-label=\"Filter skills\"",
-      "reason": "The skill catalog filters as you type (submit is prevented); a submit button would do nothing. Its behaviour is tested in checks/e2e/apg.spec.ts."
-    },
-    {
-      "rule": "no-redundant-for",
-      "file": "skills/index\\.html$",
-      "reason": "The catalog's labels both wrap their control and name it with for=; redundant, not wrong (vuejs-accessibility/label-has-for accepts either)."
-    },
-    {
       "rule": "no-deprecated-attr",
       "message": "Attribute \"(align|frameborder)\" is deprecated",
       "file": "(guide/(genomebook/)?readme|research/(agentic-pgx-benchmark|genomebook)|hackathon/index|presentations/latam-genomica-agentica-2026/index)\\.html$",

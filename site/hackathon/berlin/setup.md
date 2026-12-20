@@ -5,10 +5,7 @@ description: How to connect to the Nebius BioNeMo Research Agent at the ClawBio 
 
 # Berlin setup
 
-<div class="tutorial-card__header">
-  <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
-  <span class="time-estimate">~2 min</span>
-</div>
+<Badge type="tip" text="Beginner" /> <Badge type="info" text="~2 min" />
 
 **There is nothing to install.** Everything runs in your browser on Nebius. Bring a
 laptop that can open a web page.
