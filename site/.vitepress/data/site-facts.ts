@@ -15,6 +15,8 @@ export interface SiteFacts extends GithubFacts {
   tests: number
   /** Where the GitHub numbers came from: the API, or the snapshot and why. */
   githubSource: string
+  /** The day the GitHub numbers were read (YYYY-MM-DD): the build's, or the snapshot's. */
+  githubDate: string
 }
 
 interface CatalogFlags {

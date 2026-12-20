@@ -173,4 +173,4 @@ Local models (7B–70B parameters) are significantly less capable than cloud mod
 
 ---
 
-**See also:** [Docker](/deployment/docker) for containerised deployment, [Railway](/deployment/railway) for managed cloud hosting.
+**See also:** [Docker](#docker-deployment) for containerised deployment, [Railway](#railway-deployment) for managed cloud hosting.

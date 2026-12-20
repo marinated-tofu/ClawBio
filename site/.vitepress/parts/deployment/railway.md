@@ -94,9 +94,9 @@ Railway project
 ```
 
 ::: warning GPU not available on Railway
-Railway does not currently offer GPU instances. For ML-heavy skills (scRNA embedding, structure prediction), use [Docker with GPU passthrough](/deployment/docker#gpu-passthrough) or a [private cloud](/deployment/private-cloud) deployment.
+Railway does not currently offer GPU instances. For ML-heavy skills (scRNA embedding, structure prediction), use [Docker with GPU passthrough](#gpu-passthrough) or a [private cloud](#private-cloud-deployment) deployment.
 :::
 
 ---
 
-**Next:** [Private Cloud](/deployment/private-cloud) — self-hosted deployment for sensitive data.
+**Next:** [Private Cloud](#private-cloud-deployment) — self-hosted deployment for sensitive data.

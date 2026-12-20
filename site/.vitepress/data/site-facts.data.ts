@@ -10,17 +10,23 @@ import type { GithubFacts, SiteFacts } from './site-facts.ts'
 
 const REPO = new URL('../../../', import.meta.url)
 
-function snapshot(reason: string): GithubFacts & { githubSource: string } {
+function snapshot(reason: string): GithubFacts & { githubSource: string; githubDate: string } {
   const s = JSON.parse(readFileSync(new URL('github-stats.json', import.meta.url), 'utf8')) as GithubFacts & {
     fetched: string
   }
   console.warn(`[site-facts] ${reason}; using the GitHub snapshot of ${s.fetched}`)
-  return { stars: s.stars, forks: s.forks, contributors: s.contributors, githubSource: `snapshot of ${s.fetched}` }
+  return {
+    stars: s.stars,
+    forks: s.forks,
+    contributors: s.contributors,
+    githubSource: `snapshot of ${s.fetched}`,
+    githubDate: s.fetched,
+  }
 }
 
 const token = (): string | undefined => process.env['GH_TOKEN'] ?? process.env['GITHUB_TOKEN']
 
-async function github(): Promise<GithubFacts & { githubSource: string }> {
+async function github(): Promise<GithubFacts & { githubSource: string; githubDate: string }> {
   if (process.env['SITE_LIVE_NUMBERS'] === '0') {
     return snapshot('SITE_LIVE_NUMBERS=0')
   }
@@ -28,6 +34,7 @@ async function github(): Promise<GithubFacts & { githubSource: string }> {
     return {
       ...(await githubFacts(fetch, token())),
       githubSource: 'api',
+      githubDate: new Date().toISOString().slice(0, 10),
     }
   } catch (error) {
     return snapshot(error instanceof Error ? error.message : String(error))

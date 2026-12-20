@@ -187,15 +187,6 @@ Hands-on guides to get productive with AI coding tools and ClawBio. Each tutoria
   <p class="tutorial-card__desc">Explore a real 30x whole-genome sequence. Structural variants, QC metrics, and pharmacogenomics comparison. Goes beyond what SNP arrays can see.</p>
 </a>
 
-<a class="tutorial-card" href="/tutorials/telegram-bot">
-  <div class="tutorial-card__header">
-    <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
-    <span class="time-estimate">20 min</span>
-  </div>
-  <h3 class="tutorial-card__title">Telegram Bot (Bonus)</h3>
-  <p class="tutorial-card__desc">Deploy RoboTerri, a Telegram bot that runs ClawBio skills via any LLM provider.</p>
-</a>
-
 </div>
 
 <h2 class="section-heading">Notebooks</h2>
@@ -219,7 +210,7 @@ All tutorials assume you have:
 - A **GitHub account**
 - A terminal / command line
 
-The beginner tutorials cover setup from scratch. Intermediate and advanced tutorials assume you've completed the setup tutorial or the [Hackathon Setup](/hackathon/setup).
+The beginner tutorials cover setup from scratch. Intermediate and advanced tutorials assume you've completed the setup tutorial or the [Hackathon Setup](/tutorials/build-a-skill#hackathon-setup).
 
 ## Extra Resources
 

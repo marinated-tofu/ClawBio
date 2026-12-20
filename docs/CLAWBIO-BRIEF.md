@@ -154,7 +154,7 @@ The current public skill inventory in `README.md` spans personal genomics, popul
 - **External audit** by Sergey Kornilov / Biostochastics documented in `REMEDIATION-PLAN.md`
 - **UK AI Agent Hackathon 2026 Winner**
 - **Bioinformatics Application Note submitted**
-- as of **29 April 2026**, the repository showed **767 GitHub stars** and **154 forks**
+- as of **<!--fact:date-->29 April 2026<!--/fact-->**, the repository showed **<!--fact:stars-->767<!--/fact--> GitHub stars** and **<!--fact:forks-->154<!--/fact--> forks**
 
 ## Why ClawBio Is Different
 

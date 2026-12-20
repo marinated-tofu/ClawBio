@@ -5,10 +5,13 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   EXCLUDED,
+  addSidebar,
   checkCoverage,
   checkLegacyUrls,
   checkTitle,
   escapeTags,
+  hatchVersion,
+  liveFacts,
   main,
   mapLink,
   pageExists,
@@ -16,9 +19,11 @@ import {
   problems,
   routeFor,
   sanitize,
+  sidebarJson,
   skillTitle,
   slug,
   sources,
+  unpublished,
 } from '../../.vitepress/scripts/generate.mts'
 import type { LegacyUrl } from '../../.vitepress/types.ts'
 
@@ -60,8 +65,18 @@ describe('slug and routes', () => {
     expect(routeFor('skills/pharmgx-reporter/Notes On Use.md')).toBe('skills/pharmgx-reporter/notes-on-use')
     expect(routeFor('skills/Top Level.md')).toBe('skills/repo-top-level')
     expect(routeFor('docs/some-note.md')).toBe('guide/notes/some-note')
-    expect(routeFor('.github/PULL_REQUEST_TEMPLATE.md')).toBe('community/github/pull_request_template')
+    expect(routeFor('.github/PULL_REQUEST_TEMPLATE.md')).toBe('contributing/')
     expect(routeFor('odd/place.md')).toBe('community/repo/odd/place')
+  })
+
+  it('sends unpublished files to the page that replaces them', () => {
+    expect(routeFor('AGENTS.md')).toBe('contributing/')
+    expect(routeFor('GENOMEBOOK/DATA/SOULS/crick.soul.md')).toBe('research/genomebook')
+    expect(routeFor('skills/galaxy-bridge/galaxy_skills/align-sequences.md')).toBe('skills/galaxy-bridge')
+    expect(routeFor('skills/pharmgx-reporter/evals/x/scenario-0/task.md')).toBe('skills/pharmgx-reporter')
+    expect(routeFor('skills/clawpathy-autoresearch/prompts/judge.md')).toBe('skills/clawpathy-autoresearch')
+    expect(routeFor('skills/wes-clinical-report-es/SKILL.md')).toBe('skills/')
+    expect(mapLink('AGENTS.md', '#tests')).toBe('/contributing/')
   })
 })
 
@@ -92,8 +107,8 @@ describe('link rewriting', () => {
   })
 
   it('sends GitHub links to rendered files and old slides/ URLs to their site page', () => {
-    expect(sanitize(`[a](${GH}/blob/main/AGENTS.md#tests)`, 'x.md')).toBe('[a](/community/agents#tests)')
-    expect(sanitize(`[a](${GH}/blob/main/AGENTS.md#L10)`, 'x.md')).toBe(`[a](${GH}/blob/main/AGENTS.md#L10)`)
+    expect(sanitize(`[a](${GH}/blob/main/GOVERNANCE.md#tests)`, 'x.md')).toBe('[a](/community/governance#tests)')
+    expect(sanitize(`[a](${GH}/blob/main/GOVERNANCE.md#L10)`, 'x.md')).toBe(`[a](${GH}/blob/main/GOVERNANCE.md#L10)`)
     expect(sanitize(`[a](${GH}/blob/main/pyproject.toml)`, 'x.md')).toBe(`[a](${GH}/blob/main/pyproject.toml)`)
     expect(sanitize('[a](https://clawbio.github.io/ClawBio/slides/)', 'x.md')).toBe(
       '[a](/presentations/top-1-percent-ai-user/index.html)',
@@ -130,6 +145,33 @@ describe('sanitising for Vue', () => {
     expect(escapeTags('<b>bold</b> <br>')).toBe('<b>bold</b> <br>')
     expect(escapeTags('<https://example.org>')).toBe('<https://example.org>')
     expect(escapeTags('a <b unterminated')).toBe('a &lt;b unterminated')
+  })
+})
+
+describe('live numbers and versions', () => {
+  it('binds fact markers to the build data and loads it from the page folder', () => {
+    const { body, script } = liveFacts('**<!--fact:stars-->767<!--/fact--> stars**', 'community/brief', 'b.md')
+
+    expect(body).toBe("**{{ live.stars.toLocaleString('en-GB') }} stars**")
+    expect(script).toContain("from '../.vitepress/data/site-facts.data.ts'")
+    expect(liveFacts('<!--fact:forks-->1<!--/fact-->', 'top', 'b.md').script).toContain("from './.vitepress/")
+  })
+
+  it('leaves text without markers alone and fails on an unknown fact', () => {
+    expect(liveFacts('plain', 'a/b', 'b.md')).toStrictEqual({ body: 'plain', script: '' })
+    expect(() => liveFacts('<!--fact:nope-->1<!--/fact-->', 'a/b', 'b.md')).toThrow(/unknown fact "nope"/u)
+  })
+
+  it('reads a dynamic version from the file [tool.hatch.version] names', () => {
+    expect(hatchVersion('[tool.hatch.version]\npath = "clawbio/__init__.py"\n')).toMatch(/^\d+\.\d+\.\d+/u)
+    expect(hatchVersion('[project]\nname = "x"\n')).toBe('')
+    expect(hatchVersion('[tool.hatch.version]\npath = "no/such/file.py"\n')).toBe('')
+  })
+
+  it('knows published from unpublished files', () => {
+    expect(unpublished('docs/usage.md')).toBeUndefined()
+    expect(unpublished('skills/polars-bio/references/file_io.md')).toBeUndefined()
+    expect(unpublished('corpas-30x/README.md')).toBe('guide/concepts/reference-genome')
   })
 })
 
@@ -222,5 +264,25 @@ describe('main', () => {
     expect(manifest.length).toBeGreaterThan(skills.length)
     expect(readFileSync('skills/pharmgx-reporter.md', 'utf8')).toMatch(/^---\ntitle: /u)
     expect(problems).toStrictEqual([])
+  })
+})
+
+// After main(), so the extra pages below never reach the sidebar.json it writes.
+describe('generated sidebar groups', () => {
+  it('puts a repository page with no hand-picked route in its folder group, sorted', () => {
+    addSidebar('docs/z-note.md', 'guide/notes/z-note', 'Z note')
+    addSidebar('docs/a-note.md', 'guide/notes/a-note', 'A note')
+    addSidebar('docs/usage.md', 'guide/usage', 'Using ClawBio')
+
+    expect(sidebarJson()['/guide/']).toStrictEqual([
+      {
+        text: 'More notes',
+        collapsed: true,
+        items: [
+          { text: 'A note', link: '/guide/notes/a-note' },
+          { text: 'Z note', link: '/guide/notes/z-note' },
+        ],
+      },
+    ])
   })
 })

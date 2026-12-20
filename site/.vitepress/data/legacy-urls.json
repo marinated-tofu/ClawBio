@@ -7,16 +7,16 @@
     "contributing/framework-integration.md"
   ],
   ["/contributing/", "/contributing/", "contributing/index.md"],
-  ["/deployment/docker/", "/deployment/docker", "deployment/docker.md"],
+  ["/deployment/docker/", "/deployment/#docker-deployment", "deployment/index.md"],
   ["/deployment/", "/deployment/", "deployment/index.md"],
-  ["/deployment/private-cloud/", "/deployment/private-cloud", "deployment/private-cloud.md"],
-  ["/deployment/railway/", "/deployment/railway", "deployment/railway.md"],
-  ["/hackathon/add-python/", "/hackathon/add-python", "hackathon/add-python.md"],
+  ["/deployment/private-cloud/", "/deployment/#private-cloud-deployment", "deployment/index.md"],
+  ["/deployment/railway/", "/deployment/#railway-deployment", "deployment/index.md"],
+  ["/hackathon/add-python/", "/tutorials/build-a-skill#add-python-implementation", "tutorials/build-a-skill.md"],
   ["/hackathon/agentic-tools/", "/hackathon/agentic-tools", "hackathon/agentic-tools.md"],
   ["/hackathon/first-skill/", "/tutorials/build-a-skill", "tutorials/build-a-skill.md"],
   ["/hackathon/", "/hackathon/", "hackathon/index.md"],
-  ["/hackathon/setup/", "/hackathon/setup", "hackathon/setup.md"],
-  ["/hackathon/submit/", "/hackathon/submit", "hackathon/submit.md"],
+  ["/hackathon/setup/", "/tutorials/build-a-skill#hackathon-setup", "tutorials/build-a-skill.md"],
+  ["/hackathon/submit/", "/tutorials/build-a-skill#test-and-submit", "tutorials/build-a-skill.md"],
   ["/presentations/", "/presentations/", "presentations/index.md"],
   ["/reference/cli/", "/reference/cli", "reference/cli.md"],
   ["/reference/mcp/", "/reference/mcp", "reference/mcp.md"],
@@ -58,7 +58,7 @@
   ["/tutorials/run-your-first-skill/", "/tutorials/run-your-first-skill", "tutorials/run-your-first-skill.md"],
   ["/tutorials/setup/", "/tutorials/setup", "tutorials/setup.md"],
   ["/tutorials/single-cell-portal/", "/tutorials/single-cell-portal", "tutorials/single-cell-portal.md"],
-  ["/tutorials/telegram-bot/", "/tutorials/telegram-bot", "tutorials/telegram-bot.md"],
+  ["/tutorials/telegram-bot/", "/guide/how-to/custom-domain-webchat", "docs/custom-domain-webchat.md"],
   ["/tutorials/tmux-sessions/", "/tutorials/tmux-sessions", "tutorials/tmux-sessions.md"],
   [
     "/tutorials/variant-interpretation-workshop-es/",
@@ -163,8 +163,8 @@
   ],
   [
     "/presentations/hackathon-madrid-mayo-2026/SCRIPT/",
-    "/presentations/hackathon-madrid-mayo-2026/SCRIPT",
-    "presentations/hackathon-madrid-mayo-2026/SCRIPT.md"
+    "/presentations/hackathon-madrid-mayo-2026/index.html",
+    "public/presentations/hackathon-madrid-mayo-2026/index.html"
   ],
   [
     "/presentations/latam-genomica-agentica-2026/",
@@ -189,7 +189,7 @@
   ["/hackathon/berlin/data/", "/hackathon/berlin/data/", "hackathon/berlin/data/index.md"],
   [
     "/presentations/kcl-hackathon-agentic-genomics-2026/figures/README/",
-    "/presentations/kcl-hackathon-agentic-genomics-2026/figures/README",
-    "presentations/kcl-hackathon-agentic-genomics-2026/figures/README.md"
+    "/presentations/kcl-hackathon-agentic-genomics-2026/index.html",
+    "public/presentations/kcl-hackathon-agentic-genomics-2026/index.html"
   ]
 ]
