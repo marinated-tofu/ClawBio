@@ -31,6 +31,10 @@
     "checks/{a11y,sweep,devtools,size,http,guard,serve}.ts",
     "checks/visual.config.ts",
     "checks/visual/*.spec.ts",
+    // Accessibility linters and end-to-end checks (npm run test:html, test:links, test:a11y-visual, test:e2e).
+    "checks/{html-validate,links,a11y-visual}.ts",
+    "checks/e2e.config.ts",
+    "checks/e2e/*.spec.ts",
     "tests/**/*.test.ts",
     "*.config.{ts,mts}",
   ],

@@ -150,7 +150,7 @@ export function homePages(): string[] {
 }
 
 /** True when a built page is a file copied as-is from public/ (legacy HTML decks and slides), not a VitePress page. */
-function fromPublic(path: string): boolean {
+export function fromPublic(path: string): boolean {
   const rel = path.slice(BASE.length)
   return [rel, `${rel}.html`, `${rel}index.html`, `${rel}/index.html`].some(
     (f) => f !== '' && existsSync(join(SITE, 'public', f)) && statSync(join(SITE, 'public', f)).isFile(),

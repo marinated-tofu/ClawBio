@@ -36,7 +36,8 @@
     "guard": "node checks/guard.ts",
     "test:cvd": "node checks/cvd.mts",
     "serve:dist": "node checks/serve.ts",
-    "check:tokens": "node checks/tokens.mts"
+    "check:tokens": "node checks/tokens.mts",
+    "test:html": "node checks/html-validate.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -46,6 +47,7 @@
     "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/test-utils": "^2.6.0",
+    "accessibility-checker-engine": "^4.0.36",
     "axe-core": "^4.14.1",
     "eslint": "^10.17.0",
     "eslint-plugin-oxlint": "^1.98.0",
@@ -55,6 +57,7 @@
     "globals": "^17.15.0",
     "gray-matter": "^4.0.3",
     "happy-dom": "^21.0.4",
+    "html-validate": "^11.29.0",
     "jiti": "^2.7.0",
     "markdownlint-cli2": "^0.25.0",
     "oxlint": "^1.98.0",

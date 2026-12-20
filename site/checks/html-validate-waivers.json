@@ -1,0 +1,79 @@
+{
+  "$comment": "Findings html-validate reports that the site does not fix, each with its reason. Framework: markup that VitePress or a plugin renders (fixing it needs a forked theme component). Content: open findings in page content owned elsewhere, listed in a11y-e2e.md for the content owner. A waiver that matches nothing fails test:html.",
+  "waivers": [
+    {
+      "rule": "text-content",
+      "element": "<button title=\"Copy code\"[^>]*class=\"copy\"",
+      "reason": "Framework: VitePress' copy-code button is named by its title (\"Copy code\"), which the accessible-name algorithm uses; axe and Lighthouse accept it. Its name is checked in the browser by checks/e2e/apg.spec.ts."
+    },
+    {
+      "rule": "no-implicit-button-type",
+      "element": "<button title=\"Copy code\"[^>]*class=\"copy\"",
+      "reason": "Framework: VitePress' copy-code button, outside any form, so its default type has no effect."
+    },
+    {
+      "rule": "no-implicit-button-type",
+      "element": "class=\"plugin-tabs--tab\"",
+      "reason": "Framework: vitepress-plugin-tabs' tab buttons, outside any form."
+    },
+    {
+      "rule": "no-missing-references",
+      "element": "class=\"plugin-tabs--tab\"",
+      "reason": "Framework: vitepress-plugin-tabs renders only the selected panel, so an unselected tab's aria-controls names a panel that is not in the DOM until selected. See the APG table (code-group tabs) in a11y-e2e.md."
+    },
+    {
+      "rule": "attribute-misuse",
+      "element": "<link rel=\"preload stylesheet\"",
+      "reason": "Framework: VitePress emits rel=\"preload stylesheet\" as=\"style\"; html-validate reads only the first rel token. Valid HTML."
+    },
+    {
+      "rule": "unique-landmark",
+      "element": "<footer class=\"(VPDocFooter|VPFooter)",
+      "reason": "Framework: VitePress' doc footer (edit link, prev/next) and site footer are unnamed <footer>s. Chromium maps the doc footer, which sits inside the doc's sectioning container, to a generic role, so only one contentinfo landmark is exposed (axe landmark-no-duplicate-contentinfo passes)."
+    },
+    {
+      "rule": "prefer-native-element",
+      "element": "class=\"outline-title\"[^>]*role=\"heading\"",
+      "reason": "Framework: VitePress' \"On this page\" title is a div with role=heading aria-level=2."
+    },
+    {
+      "rule": "prefer-native-element",
+      "element": "<div class=\"table-wrap\" role=\"region\" aria-label=\"Benchmark leaderboard\" tabindex=\"0\"",
+      "reason": "The leaderboard's horizontal scroll container: a named, focusable region (axe scrollable-region-focusable). A <section aria-label> would be equivalent; the theme component's markup is left as it is."
+    },
+    {
+      "rule": "wcag/h32",
+      "element": "<form class=\"controls\" role=\"search\" aria-label=\"Filter skills\"",
+      "reason": "The skill catalog filters as you type (submit is prevented); a submit button would do nothing. Its behaviour is tested in checks/e2e/apg.spec.ts."
+    },
+    {
+      "rule": "no-redundant-for",
+      "file": "skills/index\\.html$",
+      "reason": "The catalog's labels both wrap their control and name it with for=; redundant, not wrong (vuejs-accessibility/label-has-for accepts either)."
+    },
+    {
+      "rule": "no-deprecated-attr",
+      "message": "Attribute \"(align|frameborder)\" is deprecated",
+      "file": "(guide/(genomebook/)?readme|research/(agentic-pgx-benchmark|genomebook)|hackathon/index|presentations/latam-genomica-agentica-2026/index)\\.html$",
+      "reason": "Content: raw HTML in repository Markdown (README.md, GENOMEBOOK, hackathon and talk pages); presentational, ignored by assistive technology."
+    },
+    {
+      "rule": "attribute-allowed-values",
+      "message": "Attribute \"width\" has invalid value \"100%\"",
+      "file": "(hackathon/index|presentations/latam-genomica-agentica-2026/index)\\.html$",
+      "reason": "Content: raw HTML in the hackathon and talk Markdown; the browser ignores the invalid width and CSS sizes the element."
+    },
+    {
+      "rule": "heading-level",
+      "message": "Multiple <h1> are not allowed",
+      "file": "home/\\.vitepress/dist/workshop-(gwas-)?slides\\.html$",
+      "reason": "Content: the workshop slide decks give every slide an <h1>, as the original decks did. Open finding for the root pages' owner."
+    },
+    {
+      "rule": "heading-level",
+      "message": "Heading level can only increase by one",
+      "file": "(deployment/index|guide/readme|workshop-30x-wgs|workshop-variant-interpretation)\\.html$",
+      "reason": "Content: a heading level is skipped (h1 to h3 cards on deployment/, README.md's centred h3, two workshop pages). Open finding for the content owner; axe's heading-order is a best-practice rule."
+    }
+  ]
+}
