@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue'
+import { Toggle } from 'reka-ui'
 import NativeSkillRow from '../components/NativeSkillRow.vue'
 import RepoRows from '../components/RepoRows.vue'
 import SortableHead from '../components/SortableHead.vue'
@@ -89,21 +90,21 @@ provide(REPO_TABLE, {
               placeholder="Search repos, skills, or domains..."
             />
           </div>
-          <div class="filter-pills">
-            <button
+          <!-- Reka UI toggles (aria-pressed): pressing one chooses its filter; pressing the chosen one
+               again keeps it. Each pill is its own tab stop, as on clawbio.ai. -->
+          <div class="filter-pills" role="group" aria-label="Filter by readiness">
+            <Toggle
               v-for="f in FILTERS"
               :key="f.filter"
-              type="button"
               class="pill"
               :class="{ active: filter === f.filter }"
-              :aria-pressed="filter === f.filter"
-              @click="filter = f.filter"
+              :model-value="filter === f.filter"
+              @update:model-value="filter = f.filter"
             >
               {{ f.label }}
-            </button>
+            </Toggle>
           </div>
         </div>
-
         <div class="legend fade-in delay-3">
           <div class="legend-item">
             <span class="readiness ready u-p-2px-8px-fs-10px">&#10003; READY</span> SKILL.md + OpenClaw frontmatter
@@ -124,9 +125,7 @@ provide(REPO_TABLE, {
         <div class="table-wrap fade-in delay-4">
           <table class="s-table">
             <SortableHead v-model="repoSort" :columns="repoColumns" />
-            <tbody>
-              <RepoRows v-for="repo in sortedRepos" :key="repo.name" :repo="repo" />
-            </tbody>
+            <RepoRows v-for="repo in sortedRepos" :key="repo.name" :repo="repo" />
           </table>
         </div>
 

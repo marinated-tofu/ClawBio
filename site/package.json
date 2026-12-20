@@ -80,6 +80,7 @@
     "playwright-core": "^1.66.1",
     "postcss-html": "^2.0.1",
     "prettier": "^3.10.3",
+    "reka-ui": "^2.12.0",
     "stylelint": "^18.2.0",
     "stylelint-config-html": "^2.0.0",
     "stylelint-config-recommended-vue": "^2.0.0",

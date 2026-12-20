@@ -1,9 +1,8 @@
 // Each interactive component against the WAI-ARIA Authoring Practices Guide (APG) pattern it
 // implements: roles, states, keyboard and focus, with its accessibility tree locked by
-// toMatchAriaSnapshot. Where VitePress or a plugin does not follow the pattern and the site cannot
-// change it without forking the component, the test states the APG requirement and is marked as an
-// expected failure (Playwright's test.fail) with the gap: if the framework ever fixes it, the test passes unexpectedly and fails
-// the run, so the gap list in a11y-e2e.md cannot go stale.
+// toMatchAriaSnapshot. The gaps VitePress and its plugins leave (the phone menu's aria-controls,
+// the search combobox, Home and End on tabs, the code group's radio group) are patched in
+// .vitepress/theme-aria.ts; clawbio.ai's own disclosures and toggle group are Reka UI components.
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { DOCS, ROOT, settle } from './helpers.ts'
@@ -66,12 +65,18 @@ test.describe('disclosure: docs phone menu (VPNavBarHamburger)', () => {
     expect(await isFocused(page, '.VPNavBarHamburger')).toBe(true)
   })
 
-  test('APG disclosure: the button names the panel it controls (aria-controls)', async ({ page }) => {
-    test.fail(true, 'Gap (VitePress): VPNavBarHamburger has aria-expanded but no aria-controls.')
-
+  test('APG disclosure: once open, the button names the panel it controls (aria-controls)', async ({ page }) => {
     await page.goto(SINK)
+    await settle(page)
+    const button = page.locator('.VPNavBarHamburger')
 
-    await expect(page.locator('.VPNavBarHamburger')).toHaveAttribute('aria-controls', 'VPNavScreen')
+    // VitePress renders the panel only while it is open: no reference to a missing element before.
+    await expect(button).not.toHaveAttribute('aria-controls')
+
+    await button.click()
+
+    await expect(button).toHaveAttribute('aria-controls', 'VPNavScreen')
+    await expect(page.locator('#VPNavScreen')).toBeVisible()
   })
 })
 
@@ -202,11 +207,6 @@ test.describe('dialog: local search (VPLocalSearchBox)', () => {
   })
 
   test('APG combobox: the input is a combobox that points at the listbox and the active option', async ({ page }) => {
-    test.fail(
-      true,
-      'Gap (VitePress): the search input is a plain searchbox; it has no role=combobox, aria-controls, aria-expanded or aria-activedescendant, so screen readers are not told which result is selected.',
-    )
-
     await page.goto(SINK)
     await page.locator('.VPNavBarSearchButton').click()
     await page.keyboard.type('vcf')
@@ -247,8 +247,6 @@ test.describe('tabs: vitepress-plugin-tabs (:::tabs)', () => {
   })
 
   test('APG tabs: Home and End move to the first and last tab', async ({ page }) => {
-    test.fail(true, 'Gap (vitepress-plugin-tabs): Home and End do nothing; APG lists them as optional but recommended.')
-
     await page.goto(SINK)
     const tabs = page.locator('.plugin-tabs').first()
     await tabs.getByRole('tab', { name: 'macOS' }).focus()
@@ -281,11 +279,6 @@ test.describe('code group (VitePress ::: code-group)', () => {
   })
 
   test('APG tabs or radio group: the choices are grouped and named', async ({ page }) => {
-    test.fail(
-      true,
-      'Gap (VitePress): code-group choices are bare radio inputs with no radiogroup or tablist around them and no group name; the visible block is not a labelled panel.',
-    )
-
     await page.goto(SINK)
 
     await expect(page.locator('.vp-code-group .tabs').first()).toHaveAttribute('role', /^(radiogroup|tablist)$/u)
@@ -367,11 +360,6 @@ test.describe('contributor grid (ContributorGrid.vue)', () => {
   })
 
   test('avatar images inside a link that already shows the login are decorative (alt="")', async ({ page }) => {
-    test.fail(
-      true,
-      'Gap: each avatar has alt set to the login, so screen readers read the login twice ("manuelcorpas manuelcorpas 879 commits"). Fix: alt="" in ContributorGrid.vue (left to the component owner).',
-    )
-
     await page.goto(`${DOCS}community/contributors`)
 
     await expect(page.locator('.contributor-grid img').first()).toHaveAttribute('alt', '')
@@ -393,5 +381,54 @@ test.describe('sortable tables (root marketplace, SortableHead.vue)', () => {
 
     await expect(header).not.toHaveAttribute('aria-sort', first ?? '')
     await expect(header).toHaveAttribute('scope', 'col')
+  })
+})
+
+test.describe('toggle group: marketplace readiness filter (Reka UI ToggleGroup)', () => {
+  test('a named group of toggle buttons; one pressed at a time; pressing the chosen one keeps it', async ({ page }) => {
+    await page.goto(`${ROOT}marketplace.html`)
+    await settle(page)
+    const group = page.getByRole('group', { name: 'Filter by readiness' })
+    const all = group.getByRole('button', { name: 'All', exact: true })
+    const ready = group.getByRole('button', { name: 'OpenClaw Ready' })
+
+    await expect(all).toHaveAttribute('aria-pressed', 'true')
+
+    await all.focus()
+    await page.keyboard.press('Tab')
+
+    await expect(ready).toBeFocused()
+
+    await page.keyboard.press('Enter')
+
+    await expect(ready).toHaveAttribute('aria-pressed', 'true')
+    await expect(all).toHaveAttribute('aria-pressed', 'false')
+
+    await ready.click()
+
+    await expect(ready).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+test.describe('disclosure: marketplace readiness checklist (Reka UI Collapsible)', () => {
+  test('the organisation button controls its checklist row; a click on the row toggles it too', async ({ page }) => {
+    await page.goto(`${ROOT}marketplace.html`)
+    await settle(page)
+    const button = page.locator('.col-repo .org').first()
+    const panel = page.locator(`#${(await button.getAttribute('aria-controls')) ?? 'missing'}`)
+
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    await expect(panel).toHaveCount(1)
+
+    await button.focus()
+    await page.keyboard.press('Enter')
+
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    await expect(panel).toHaveClass(/\bopen\b/u)
+
+    await page.locator('tr.clickable').first().locator('.col-desc').click()
+
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    await expect(panel).not.toHaveClass(/\bopen\b/u)
   })
 })

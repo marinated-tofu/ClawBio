@@ -28,6 +28,7 @@ export default defineConfig({
         '.vitepress/md-images.ts',
         '.vitepress/lazy-theme.ts',
         '.vitepress/theme-trim.ts',
+        '.vitepress/theme-aria.ts',
         '.vitepress/theme/lazy-hydration.ts',
         '.vitepress/theme/appearance.ts',
       ],

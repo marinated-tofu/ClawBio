@@ -1,12 +1,12 @@
-// The landing page's narrow-screen menu (below 60em the nav links fold behind a Menu button):
-// the button toggles it, choosing a link or pressing Escape closes it (Escape returns focus to
+// The landing page's narrow-screen menu (below 60em the nav links fold behind a Menu button): its
+// open state, which the Reka UI disclosure in components/SiteNav.vue toggles, and what that
+// disclosure does not do: choosing a link or pressing Escape closes it (Escape returns focus to
 // the button), and widening the window past 60em closes it.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 
 export interface NavMenu {
   open: Ref<boolean>
-  toggle: () => void
   close: () => void
 }
 
@@ -17,9 +17,6 @@ export function useNavMenu(button: Readonly<Ref<HTMLButtonElement | null>>): Nav
   const open = ref(false)
   const close = (): void => {
     open.value = false
-  }
-  const toggle = (): void => {
-    open.value = !open.value
   }
   const onKey = (event: KeyboardEvent): void => {
     if (event.key === 'Escape' && open.value) {
@@ -42,5 +39,5 @@ export function useNavMenu(button: Readonly<Ref<HTMLButtonElement | null>>): Nav
     document.removeEventListener('keydown', onKey)
     wide?.removeEventListener('change', onWide)
   })
-  return { open, toggle, close }
+  return { open, close }
 }

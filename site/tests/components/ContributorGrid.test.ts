@@ -18,7 +18,7 @@ describe('contributorGrid', () => {
 
     const img = w.get('img')
 
-    expect(img.attributes()).toMatchObject({ alt: 'ada', width: '48', height: '48', loading: 'lazy' })
+    expect(img.attributes()).toMatchObject({ alt: '', width: '48', height: '48', loading: 'lazy' })
     expect(img.attributes('src')).toBe('https://avatars.example/1?s=96')
     expect(w.get('a').attributes('href')).toBe('https://github.com/ada')
     expect(cards[0]?.text()).toContain('12 commits')

@@ -483,7 +483,7 @@ clawbio run pharmgx --demo</pre>
               <span class="u-fs-1p5rem-fsh-0">🔗</span>
               <div>
                 <div class="u-fw-600-fs-0p95rem">
-                  <strong>feat: record what a run read as lineage-ready datasets.</strong>{{ ' ' }}
+                  <strong>feat: record what a run read as lineage-ready datasets. </strong>
                   <code class="u-fs-0p85rem">result.json</code>'s <code class="u-fs-0p85rem">datasets</code> field moves
                   from a free-form dict to a list of
                   <code class="u-fs-0p85rem">{namespace, name, version}</code> entries so a lineage reader such as
@@ -513,7 +513,7 @@ clawbio run pharmgx --demo</pre>
               <span class="u-fs-1p5rem-fsh-0">🏷️</span>
               <div>
                 <div class="u-fw-600-fs-0p95rem">
-                  <strong>feat(audit): record each forwarded flag on the skill_run span.</strong>{{ ' ' }}
+                  <strong>feat(audit): record each forwarded flag on the skill_run span. </strong>
                   <code class="u-fs-0p85rem">skill_run</code> trace spans now carry one
                   <code class="u-fs-0p85rem">clawbio.parameter.&lt;name&gt;</code> attribute per CLI flag a run was
                   given, so a trace viewer such as Phoenix can show and filter on what shaped the run; a flag's path or
@@ -637,7 +637,7 @@ clawbio run pharmgx --demo</pre>
             <a href="https://github.com/camlloyd" target="_blank" title="Cameron Lloyd" class="u-td-none-d-flex-plus2">
               <img
                 src="https://github.com/camlloyd.png?size=128"
-                alt="Cameron Lloyd"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -653,7 +653,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/jaymoore-research.png?size=128"
-                alt="Jay Moore"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -669,7 +669,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/YonghaoZhao722.png?size=128"
-                alt="Yonghao Zhao"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -680,7 +680,7 @@ clawbio run pharmgx --demo</pre>
             <a href="https://github.com/smoe" target="_blank" title="Steffen Möller" class="u-td-none-d-flex-plus2">
               <img
                 src="https://github.com/smoe.png?size=128"
-                alt="Steffen Möller"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -696,7 +696,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/danilomonge.png?size=128"
-                alt="Danilo Monge"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -712,7 +712,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/drdaviddelorenzo.png?size=128"
-                alt="David de Lorenzo"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -728,7 +728,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/dalloliogm.png?size=128"
-                alt="Giovanni Dall'Olio"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -739,7 +739,7 @@ clawbio run pharmgx --demo</pre>
             <a href="https://github.com/sooraj-codes" target="_blank" title="Sooraj" class="u-td-none-d-flex-plus2">
               <img
                 src="https://github.com/sooraj-codes.png?size=128"
-                alt="Sooraj"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -755,7 +755,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/Babajan-B.png?size=128"
-                alt="Babajan Banaganapalli"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -766,7 +766,7 @@ clawbio run pharmgx --demo</pre>
             <a href="https://github.com/RezaJF" target="_blank" title="Reza Jabal" class="u-td-none-d-flex-plus2">
               <img
                 src="https://github.com/RezaJF.png?size=128"
-                alt="Reza Jabal"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -782,7 +782,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/alexharston.png?size=128"
-                alt="Alex Harston"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -798,7 +798,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/boldakov.png?size=128"
-                alt="Alexander Boldakov"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -814,7 +814,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/romainstuder.png?size=128"
-                alt="romainstuder"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -825,7 +825,7 @@ clawbio run pharmgx --demo</pre>
             <a href="https://github.com/madaraviv" target="_blank" title="madaraviv" class="u-td-none-d-flex-plus2">
               <img
                 src="https://github.com/madaraviv.png?size=128"
-                alt="madaraviv"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -841,7 +841,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/clinicaerus.png?size=128"
-                alt="UNIMED Consulting"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
@@ -857,7 +857,7 @@ clawbio run pharmgx --demo</pre>
             >
               <img
                 src="https://github.com/familygenome.png?size=128"
-                alt="familygenome"
+                alt=""
                 width="64"
                 height="64"
                 loading="lazy"
