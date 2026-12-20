@@ -11,7 +11,7 @@ description: Annotate a VCF file with ClinVar classifications, gnomAD frequencie
 
 ## What You'll Build
 
-A ClawBio skill that reads a VCF file, sends each variant to the Ensembl VEP REST API, and produces an annotated output with gene name, consequence type, ClinVar clinical significance, and gnomAD allele frequency. The result is a clean TSV and a summary.
+A ClawBio skill that reads a VCF file, sends each variant to the Ensembl VEP REST API, and produces an annotated output with gene name, consequence type, ClinVar clinical significance, and gnomAD allele frequency. The result is a clean TSV and a markdown summary.
 
 ## Why This Matters
 
@@ -20,7 +20,7 @@ Raw VCF files from sequencing pipelines contain thousands of variants with no cl
 ## Inputs and Outputs
 
 **Input**: A VCF file (standard format, single or multi-sample)
-**Output**: Annotated TSV with columns: CHROM, POS, REF, ALT, Gene, Consequence, ClinVar, gnomAD_AF. Plus a summary of pathogenic/likely pathogenic findings.
+**Output**: Annotated TSV with columns: CHROM, POS, REF, ALT, Gene, Consequence, ClinVar, gnomAD_AF. Plus a markdown summary of pathogenic/likely pathogenic findings.
 
 ## Key APIs / Data Sources
 
@@ -33,7 +33,7 @@ Raw VCF files from sequencing pipelines contain thousands of variants with no cl
 2. Parse the input VCF using Python (skip header lines starting with `#`)
 3. Batch variants into groups of 200 and POST to VEP: `POST https://rest.ensembl.org/vep/homo_sapiens/region`
 4. Extract gene, consequence, ClinVar, and frequency fields from the JSON response
-5. Write annotated results to TSV and generate a summary of clinically relevant findings
+5. Write annotated results to TSV and generate a markdown summary of clinically relevant findings
 
 ## Domain Decisions for SKILL.md
 

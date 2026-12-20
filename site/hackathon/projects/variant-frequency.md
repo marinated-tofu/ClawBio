@@ -33,7 +33,7 @@ Variant frequency varies dramatically across populations. A variant that is comm
 2. Build a GraphQL query that fetches variant data by rsID from gnomAD v4
 3. Extract population-level allele frequencies from the response
 4. Create a horizontal bar chart using matplotlib with population labels on the y-axis
-5. Save the chart as PNG and include frequency values in a table
+5. Save the chart as PNG and include frequency values in a markdown table
 
 ## Domain Decisions for SKILL.md
 

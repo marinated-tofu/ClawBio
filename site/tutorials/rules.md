@@ -10,7 +10,7 @@ description: Create rule files and memory to customise AI agent behaviour across
   <span class="time-estimate">~10 min</span>
 </div>
 
-Your AI coding agent can use files to save information between sessions. You can also supply your own files to provide rules and guidance to customise its behaviour.
+Your AI coding agent can use markdown files to save information between sessions. You can also supply your own files to provide rules and guidance to customise its behaviour.
 
 ---
 

@@ -11,7 +11,7 @@ description: Fetch domain architecture, known variants, and AlphaFold structure 
 
 ## What You'll Build
 
-A ClawBio skill that takes a UniProt accession ID and retrieves the protein's domain architecture, known disease-associated variants, and links to the AlphaFold predicted structure. The output is a structured report with a domain map diagram.
+A ClawBio skill that takes a UniProt accession ID and retrieves the protein's domain architecture, known disease-associated variants, and links to the AlphaFold predicted structure. The output is a structured markdown report with a domain map diagram.
 
 ## Why This Matters
 

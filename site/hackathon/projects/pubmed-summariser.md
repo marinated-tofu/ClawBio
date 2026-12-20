@@ -1,6 +1,6 @@
 ---
 title: PubMed Research Summariser
-description: Query PubMed for recent papers on a gene or disease and produce a structured summary.
+description: Query PubMed for recent papers on a gene or disease and produce a structured markdown summary.
 ---
 
 # PubMed Research Summariser
@@ -11,7 +11,7 @@ description: Query PubMed for recent papers on a gene or disease and produce a s
 
 ## What You'll Build
 
-A ClawBio skill that takes a gene name or disease term, queries the PubMed E-utilities API, and returns a structured summary of the top recent papers. The summary includes titles, authors, journals, publication dates, and key findings extracted from abstracts.
+A ClawBio skill that takes a gene name or disease term, queries the PubMed E-utilities API, and returns a structured markdown summary of the top recent papers. The summary includes titles, authors, journals, publication dates, and key findings extracted from abstracts.
 
 ## Why This Matters
 
@@ -20,7 +20,7 @@ Researchers spend hours manually searching PubMed and reading abstracts to stay 
 ## Inputs and Outputs
 
 **Input**: A gene name (e.g. "BRCA1") or disease term (e.g. "type 2 diabetes")
-**Output**: Structured with paper titles, authors, journal, date, and a one-sentence abstract highlight for each of the top 10 results
+**Output**: Structured markdown with paper titles, authors, journal, date, and a one-sentence abstract highlight for each of the top 10 results
 
 ## Key APIs / Data Sources
 
@@ -33,7 +33,7 @@ Researchers spend hours manually searching PubMed and reading abstracts to stay 
 2. Use `esearch.fcgi?db=pubmed&term=BRCA1&retmax=10&sort=date` to get PMIDs
 3. Use `efetch.fcgi?db=pubmed&id=PMID1,PMID2&retmode=xml` to fetch full records
 4. Parse the XML to extract title, authors, journal, date, and abstract text
-5. Format results as a table or structured list
+5. Format results as a markdown table or structured list
 
 ## Domain Decisions for SKILL.md
 

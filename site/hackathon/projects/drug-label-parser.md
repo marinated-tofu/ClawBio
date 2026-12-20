@@ -20,7 +20,7 @@ FDA drug labels contain critical PGx information, but it is buried in dense text
 ## Inputs and Outputs
 
 **Input**: Drug name (e.g. "warfarin", "codeine", "clopidogrel")
-**Output**: Structured report with: boxed warnings, PGx-relevant sections, recommended dose adjustments, and CYP enzyme mentions
+**Output**: Structured markdown report with: boxed warnings, PGx-relevant sections, recommended dose adjustments, and CYP enzyme mentions
 
 ## Key APIs / Data Sources
 

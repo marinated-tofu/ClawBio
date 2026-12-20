@@ -11,7 +11,7 @@ description: Visualise Global Burden of Disease data showing DALYs, prevalence, 
 
 ## What You'll Build
 
-A ClawBio skill that takes a disease name, loads GBD (Global Burden of Disease) summary data, and produces publication-quality figures showing DALYs (Disability-Adjusted Life Years), prevalence, and mortality trends with regional comparisons. The output is a set of figures and a summary report.
+A ClawBio skill that takes a disease name, loads GBD (Global Burden of Disease) summary data, and produces publication-quality figures showing DALYs (Disability-Adjusted Life Years), prevalence, and mortality trends with regional comparisons. The output is a set of figures and a summary markdown report.
 
 ## Why This Matters
 

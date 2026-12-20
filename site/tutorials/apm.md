@@ -142,7 +142,7 @@ After compiling, your AI tool picks up the generated file automatically — Clau
 
 ## Writing Reusable Prompts
 
-APM uses files with YAML frontmatter. These live in `.apm/prompts/`:
+APM uses markdown files with YAML frontmatter. These live in `.apm/prompts/`:
 
 ```markdown
 ---

@@ -20,7 +20,7 @@ Researchers and clinicians currently visit multiple websites and manually cross-
 ## Inputs and Outputs
 
 **Input**: An rsID (e.g. "rs3798220") or gene name (e.g. "LPA")
-**Output**: Unified report combining: ClinVar classification and review status, gnomAD population frequencies, Open Targets associated diseases and drugs
+**Output**: Unified markdown report combining: ClinVar classification and review status, gnomAD population frequencies, Open Targets associated diseases and drugs
 
 ## Key APIs / Data Sources
 

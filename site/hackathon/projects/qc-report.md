@@ -33,7 +33,7 @@ Every sequencing experiment starts with quality control, but FastQC output requi
 2. Download sample FastQC data from the FastQC website (or run FastQC on any public FASTQ)
 3. Parse `summary.txt` for module-level PASS/WARN/FAIL verdicts
 4. Parse `fastqc_data.txt` for detailed metrics: per-base quality scores, adapter content percentages, duplication levels
-5. Apply your thresholds and generate a structured report
+5. Apply your thresholds and generate a structured markdown report
 
 ## Domain Decisions for SKILL.md
 
