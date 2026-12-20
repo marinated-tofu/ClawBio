@@ -222,7 +222,13 @@ mkdir -p skills/my-awesome-skill
 cp templates/SKILL-TEMPLATE.md skills/my-awesome-skill/SKILL.md
 ```
 
-Fill in the frontmatter and the three body sections (Domain Decisions, Safety Rules, Agent Boundary) as in step 3, add synthetic demo data as in step 4, and check the file with the validator in step 7. Then [add the Python implementation](/hackathon/add-python) and [submit your skill](/hackathon/submit).
+Fill in the frontmatter and the three body sections (Domain Decisions, Safety Rules, Agent Boundary) as in step 3, add synthetic demo data as in step 4, and check the file with the validator in step 7. Then [add the Python implementation](#add-python-implementation) and [submit your skill](#test-and-submit).
+
+<!--@include: @/.vitepress/generated/fragments/hackathon-setup.md-->
+
+<!--@include: @/.vitepress/generated/fragments/hackathon-add-python.md-->
+
+<!--@include: @/.vitepress/generated/fragments/hackathon-submit.md-->
 
 ---
 

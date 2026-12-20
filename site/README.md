@@ -60,6 +60,16 @@ runs before `dev` and `build`:
 `generated/facts.json` can be used in any page, code blocks included; they are filled at
 build time and an unknown key fails the build.
 
+Some files have no page of their own (the page inventory the owner approved on 2026-12-20).
+`UNPUBLISHED` in `generate.mts` lists repository files kept off the site (agent instructions, slash
+commands, GitHub forms, Genomebook soul files, skills' Galaxy tool cards, evals, prompts and test
+notes, skill folders `generate_catalog.py` leaves out of the catalogue); links to them go to the
+page that replaces them, and `redirects/docs.json` sends their old addresses there. Hand-written
+pages folded into another page sit in `.vitepress/parts/` and reach that page as a fragment
+(`PARTS`); retired hand-written pages sit in `.vitepress/unpublished/`. Neither folder is built.
+`<!--fact:stars-->767<!--/fact-->` in a repository file reads 767 on GitHub and the build's number
+on the site (`stars`, `forks`, `contributors`, `date`).
+
 The generator fails the build when:
 
 - a tracked `.md` file has no page (exceptions, each with a reason, go in `md-coverage-exclude.jsonc`);

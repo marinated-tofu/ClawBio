@@ -51,22 +51,19 @@ const SYNCED: Record<string, string> = {
   'docs/data-handling.md': 'guide/concepts/data-handling',
   'docs/reproducibility.md': 'guide/concepts/reproducibility',
   'docs/reference-genome.md': 'guide/concepts/reference-genome',
-  'docs/conversational-interfaces.md': 'guide/how-to/conversational-interfaces',
   'docs/custom-domain-webchat.md': 'guide/how-to/custom-domain-webchat',
   'docs/benchmarking.md': 'guide/how-to/benchmarking',
   'docs/releasing.md': 'guide/how-to/releasing',
   'docs/skill-highlights.md': 'skills/highlights',
   'docs/atlas-benchmark-preflight.md': 'benchmarks/atlas-preflight',
   'docs/CLAWBIO-BRIEF.md': 'community/brief',
-  'docs/talks/london-bioinformatics-meetup-2026.md': 'presentations/london-bioinformatics-meetup-2026',
-  'AGENTS.md': 'community/agents',
   'GOVERNANCE.md': 'community/governance',
   'MAINTAINERS.md': 'community/maintainers',
-  'SECURITY-AUDIT.md': 'community/security-audit',
-  'REMEDIATION-PLAN.md': 'community/remediation-plan',
+  'REMEDIATION-PLAN.md': 'benchmarks/remediation-plan',
   'CHANGELOG.md': 'community/changelog',
-  'RETIRED.md': 'community/retired',
-  'site/README.md': 'community/docs-site',
+  'GENOMEBOOK/REPORT-v0.2.md': 'research/genomebook-report-v0.2',
+  // A sample report of the equity-scorer skill: listed under that skill's "More files".
+  'examples/demo_report/report.md': 'skills/equity-scorer/heim-demo-report',
 }
 
 /**
@@ -75,14 +72,60 @@ const SYNCED: Record<string, string> = {
  * `<!--@include: @/.vitepress/generated/fragments/<fragment>.md-->`), or a fuller page covers it.
  * Links to them go to `route`. `demote` keeps the file's title as an h2 under the page's own h1.
  */
-export const MERGED: Record<string, { route: string; fragment?: string; demote?: boolean }> = {
+export const MERGED: Record<string, { route: string; fragment?: string; demote?: boolean; append?: boolean }> = {
   // The getting-started guide covers the README.
   'README.md': { route: 'guide/' },
-  // GENOMEBOOK/README.md is the fuller overview.
-  'docs/genomebook.md': { route: 'guide/genomebook/readme' },
+  // research/genomebook.md includes GENOMEBOOK/README.md, the fuller overview.
+  'docs/genomebook.md': { route: 'research/genomebook' },
+  'GENOMEBOOK/README.md': { route: 'research/genomebook', fragment: 'genomebook', demote: true },
   'CONTRIBUTING.md': { route: 'contributing/', fragment: 'contributing' },
   'SECURITY.md': { route: 'reference/security', fragment: 'security', demote: true },
-  'docs/tutorial-roboterri-install.md': { route: 'tutorials/telegram-bot', fragment: 'telegram-adapter', demote: true },
+  'docs/talks/london-bioinformatics-meetup-2026.md': {
+    route: 'presentations/',
+    fragment: 'london-bioinformatics-meetup-2026',
+    demote: true,
+  },
+  // `append`: the file's text closes the generated page at `route`, its headings one level down.
+  'RETIRED.md': { route: 'guide/concepts/skill-lifecycle', append: true },
+  'docs/conversational-interfaces.md': { route: 'guide/how-to/custom-domain-webchat', append: true },
+}
+
+/**
+ * Hand-written pages folded into another page: the file sits in .vitepress/parts/ (no page of its
+ * own) and the generator writes it, headings one level down, to fragments/<fragment>.md for the page
+ * that includes it. Its links are site links already.
+ */
+export const PARTS: Record<string, string> = {
+  '.vitepress/parts/deployment/docker.md': 'deployment-docker',
+  '.vitepress/parts/deployment/railway.md': 'deployment-railway',
+  '.vitepress/parts/deployment/private-cloud.md': 'deployment-private-cloud',
+  '.vitepress/parts/hackathon/setup.md': 'hackathon-setup',
+  '.vitepress/parts/hackathon/add-python.md': 'hackathon-add-python',
+  '.vitepress/parts/hackathon/submit.md': 'hackathon-submit',
+}
+
+/**
+ * Repository files with no page (the page inventory approved on 2026-12-20): notes for developers
+ * and AI agents, GitHub forms, data files, a removed bot's install guide. They stay in the
+ * repository; a link to one goes to `route`, and redirects/docs.json sends its old address there.
+ */
+export const UNPUBLISHED: Record<string, string> = {
+  'site/README.md': 'community/',
+  'AGENTS.md': 'contributing/',
+  'SECURITY-AUDIT.md': 'community/changelog',
+  'commands/analyse.md': 'guide/usage',
+  'commands/list-skills.md': 'guide/usage',
+  'commands/new-skill.md': 'guide/usage',
+  'commands/run-demo.md': 'guide/usage',
+  '.github/ISSUE_TEMPLATE/bug_report.md': 'contributing/',
+  '.github/ISSUE_TEMPLATE/new_skill.md': 'contributing/',
+  '.github/PULL_REQUEST_TEMPLATE.md': 'contributing/',
+  'templates/SKILL-TEMPLATE.md': 'tutorials/build-a-skill',
+  'clawbio/providers/README.md': 'guide/usage',
+  'GENOMEBOOK/PYTHON/PLAN.md': 'research/genomebook',
+  'corpas-30x/README.md': 'guide/concepts/reference-genome',
+  'corpas-30x/regions/README.md': 'guide/concepts/reference-genome',
+  'docs/tutorial-roboterri-install.md': 'guide/how-to/custom-domain-webchat',
 }
 
 /**
@@ -144,9 +187,42 @@ const sources = tracked.filter((f) => (!f.startsWith('site/') || f === 'site/REA
 const skillsDir = join(REPO, 'skills')
 const catalog = JSON.parse(readFileSync(join(skillsDir, 'catalog.json'), 'utf8')) as Catalog
 const catalogByName = new Map<string, CatalogSkill>(catalog.skills.map((s) => [s.name, s]))
+/** Skill folders scripts/generate_catalog.py leaves out of the catalogue on purpose (read, not copied). */
+const excludedSkills = new Set(
+  [
+    ...(
+      /EXCLUDED_FOLDERS\s*=\s*\{([^}]*)\}/u.exec(
+        readFileSync(join(REPO, 'scripts/generate_catalog.py'), 'utf8'),
+      )?.[1] ?? ''
+    ).matchAll(/"([^"]+)"/gu),
+  ].map((m) => m[1] ?? ''),
+)
+/** Every skill the catalogue may list: the site shows the same skills as skills/catalog.json. */
 const skillNames = readdirSync(skillsDir)
-  .filter((d) => existsSync(join(skillsDir, d, 'SKILL.md')))
+  .filter((d) => existsSync(join(skillsDir, d, 'SKILL.md')) && !excludedSkills.has(d))
   .toSorted()
+
+/** Unpublished by folder: the Genomebook soul files, skills' tool cards, AI evals, prompts and test notes. */
+const UNPUBLISHED_FOLDERS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^GENOMEBOOK\/DATA\/SOULS\//u, () => 'research/genomebook'],
+  [/^skills\/([^/]+)\/(?:.+\/)?(?:galaxy_skills|evals|prompts|tests)\//u, (m) => `skills/${m[1] ?? ''}`],
+  [/^skills\/([^/]+)\//u, (m) => (excludedSkills.has(m[1] ?? '') ? 'skills/' : '')],
+]
+
+/** The page a link to an unpublished file goes to, or undefined for a published file. */
+function unpublished(path: string): string | undefined {
+  if (UNPUBLISHED[path] !== undefined) {
+    return UNPUBLISHED[path]
+  }
+  for (const [re, to] of UNPUBLISHED_FOLDERS) {
+    const m = re.exec(path)
+    const route = m ? to(m) : ''
+    if (route !== '') {
+      return route
+    }
+  }
+  return undefined
+}
 
 const slug = (p: string): string =>
   p
@@ -160,6 +236,10 @@ const sectionOf = (path: string): (typeof SECTIONS)[number] =>
 
 /** repo path -> site route (no extension, no leading slash), or null for merged files */
 function routeFor(path: string): string {
+  const hidden = unpublished(path)
+  if (hidden !== undefined) {
+    return hidden
+  }
   const merged = MERGED[path]
   if (merged) {
     return merged.route
@@ -330,6 +410,11 @@ function out(route: string, page: string): void {
 /** Map a repo-relative path (+ optional #hash) to a site link or a GitHub URL. */
 function mapLink(repoPath: string, hash: string): string {
   const norm = posix.normalize(repoPath).replace(/\/$/u, '')
+  // An unpublished file's anchors are not on the page its links go to.
+  const hidden = unpublished(norm)
+  if (hidden !== undefined) {
+    return `/${hidden}`
+  }
   let target
   const md = ROUTES.get(norm) ?? ROUTES.get(`${norm}/README.md`)
   const skill = /^skills\/([^/]+)$/u.exec(norm)
@@ -505,21 +590,6 @@ function checkTitle(title: string, src: string): void {
   }
 }
 
-function genericPage(src: string, route: string): string {
-  const { content, data } = parse(src)
-  const fallback = posix.basename(src, '.md').replaceAll(/[-_]+/gu, ' ')
-  const title =
-    cleanTitle((typeof data['title'] === 'string' ? data['title'] : '') || firstH1(content) || fallback) || fallback
-  checkTitle(title, src)
-  const body = sanitize(stripFirstH1(content), src).replaceAll(/^# /gmu, '## ')
-  out(
-    route,
-    `---\ntitle: ${yamlStr(title)}\nsource: ${yamlStr(src)}\n${NOT_SEARCHED.test(src) ? 'search: false\n' : ''}---\n\n# ${title}\n\n` +
-      `${body.trim() || '_This file is empty._'}\n`,
-  )
-  return title
-}
-
 /** Shift every heading outside code fences one level down (`#` -> `##`). */
 function demoteHeadings(md: string): string {
   let fence: string | null = null
@@ -540,12 +610,77 @@ function demoteHeadings(md: string): string {
     .join('\n')
 }
 
+/**
+ * Live numbers in repository Markdown: `<!--fact:stars-->767<!--/fact-->` reads 767 on GitHub and
+ * the build's number on the site (site-facts.data.ts: the GitHub API, or its committed snapshot).
+ */
+const FACTS: Record<string, string> = {
+  stars: "live.stars.toLocaleString('en-GB')",
+  forks: "live.forks.toLocaleString('en-GB')",
+  contributors: 'live.contributors',
+  date: 'liveDate(live.githubDate)',
+}
+const FACT_RE = /<!--fact:(\w+)-->[\s\S]*?<!--\/fact-->/gu
+
+/** The page's text with its fact markers bound to the build's numbers, and the script that loads them. */
+function liveFacts(body: string, route: string, src: string): { body: string; script: string } {
+  if (!body.includes('<!--fact:')) {
+    return { body, script: '' }
+  }
+  const bound = body.replaceAll(FACT_RE, (_, name: string) => {
+    const expr = FACTS[name]
+    if (expr === undefined) {
+      throw new Error(`[generate] ${src}: unknown fact "${name}" (known: ${Object.keys(FACTS).join(', ')})`)
+    }
+    return `{{ ${expr} }}`
+  })
+  const up = '../'.repeat(route.split('/').length - 1)
+  return {
+    body: bound,
+    script:
+      `<script setup>\nimport { data as live } from '${up || './'}.vitepress/data/site-facts.data.ts'\n` +
+      // The site's one date format, "26 Jul 2026" (checks/consistency.mts); en-GB's short September is "Sept".
+      "const liveDate = (iso) => { const d = new Date(iso); return [d.getUTCDate(), 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getUTCMonth()], d.getUTCFullYear()].join(' ') }\n" +
+      '</script>\n\n',
+  }
+}
+
+function genericPage(src: string, route: string): string {
+  const { content, data } = parse(src)
+  const fallback = posix.basename(src, '.md').replaceAll(/[-_]+/gu, ' ')
+  const title =
+    cleanTitle((typeof data['title'] === 'string' ? data['title'] : '') || firstH1(content) || fallback) || fallback
+  checkTitle(title, src)
+  const { body, script } = liveFacts(sanitize(stripFirstH1(content), src).replaceAll(/^# /gmu, '## '), route, src)
+  // MERGED files that close this page.
+  const appended = Object.entries(MERGED)
+    .filter(([, m]) => m.append === true && m.route === route)
+    .map(([file]) => `\n\n${sanitize(demoteHeadings(parse(file).content.trim()), file)}`)
+    .join('')
+  out(
+    route,
+    `---\ntitle: ${yamlStr(title)}\nsource: ${yamlStr(src)}\n${NOT_SEARCHED.test(src) ? 'search: false\n' : ''}---\n\n${script}# ${title}\n\n` +
+      `${body.trim() || '_This file is empty._'}${appended}\n`,
+  )
+  return title
+}
+
 /** A MERGED file's text for the hand-written page that includes it. */
 function fragment(src: string, name: string, demote: boolean): void {
   const { content } = parse(src)
   const body = demote ? demoteHeadings(content.trim()) : stripFirstH1(content)
   mkdirSync(join(GEN, 'fragments'), { recursive: true })
   writeFileSync(join(GEN, 'fragments', `${name}.md`), `${withFenceLanguages(sanitize(body, src)).trim()}\n`)
+}
+
+/** A PARTS file's text for the hand-written page that includes it (its links are site links). */
+function partFragment(rel: string, name: string): void {
+  const { content } = parseText(readFileSync(join(SITE, rel), 'utf8'), rel)
+  mkdirSync(join(GEN, 'fragments'), { recursive: true })
+  writeFileSync(
+    join(GEN, 'fragments', `${name}.md`),
+    `${sanitize(demoteHeadings(content.trim()), rel, false).trim()}\n`,
+  )
 }
 
 // ---------- skills ----------
@@ -643,22 +778,27 @@ ${more}`
 }
 
 // ---------- facts ----------
+/** A dynamic version: __version__ in the file [tool.hatch.version] names. */
+function hatchVersion(py: string): string {
+  const path = /\[tool\.hatch\.version\]\s*\npath\s*=\s*"([^"]+)"/u.exec(py)?.[1]
+  if (path === undefined || !existsSync(join(REPO, path))) {
+    return ''
+  }
+  return /^__version__\s*=\s*"([^"]+)"/mu.exec(readFileSync(join(REPO, path), 'utf8'))?.[1] ?? ''
+}
+
 function pyproject(): { pythonVersion: string; version: string } {
   const py = readFileSync(join(REPO, 'pyproject.toml'), 'utf8')
   return {
     pythonVersion: /requires-python\s*=\s*"([^"]+)"/u.exec(py)?.[1] ?? '',
-    version: /^version\s*=\s*"([^"]+)"/mu.exec(py)?.[1] ?? '',
+    version: /^version\s*=\s*"([^"]+)"/mu.exec(py)?.[1] ?? hatchVersion(py),
   }
 }
 
 function checkCatalog(): void {
   const listed = new Set(catalog.skills.map((s) => s.name))
-  // scripts/generate_catalog.py leaves some folders out on purpose; read its list, don't copy it.
-  const py = readFileSync(join(REPO, 'scripts/generate_catalog.py'), 'utf8')
-  const skip = new Set(
-    [...(/EXCLUDED_FOLDERS\s*=\s*\{([^}]*)\}/u.exec(py)?.[1] ?? '').matchAll(/"([^"]+)"/gu)].map((m) => m[1]),
-  )
-  const missing = skillNames.filter((n) => !listed.has(n) && !skip.has(n))
+  // skillNames already leaves out the folders scripts/generate_catalog.py skips on purpose.
+  const missing = skillNames.filter((n) => !listed.has(n))
   const removed = [...listed].filter((n) => !skillNames.includes(n))
   if (missing.length > 0 || removed.length > 0 || catalog.skill_count !== catalog.skills.length) {
     problems.push(
@@ -769,6 +909,20 @@ function repoLinks(): Record<string, string> {
   return Object.fromEntries(Object.entries(map).toSorted(([a], [b]) => a.localeCompare(b)))
 }
 
+/** The generated sidebar groups (sidebar.json): every repository page with no hand-picked route. */
+function sidebarJson(): Record<string, SidebarGroup[]> {
+  return Object.fromEntries(
+    [...groups].map(([k, g]) => [
+      k,
+      [...g].map(([text, items]) => ({
+        text,
+        collapsed: true,
+        items: items.toSorted((a, b) => a.link.localeCompare(b.link)),
+      })),
+    ]),
+  )
+}
+
 // ---------- main ----------
 function main(): void {
   for (const rel of previous) {
@@ -778,8 +932,13 @@ function main(): void {
   // skill sub-pages first, so each skill page can list them
   const extrasBySkill = new Map<string, [string, string, string][]>()
   for (const [src, route] of ROUTES) {
+    if (unpublished(src) !== undefined) {
+      rendered.add(src)
+      continue
+    }
+    const skillRoute = /^skills\/([^/]+)\/./u.exec(route)
     if (
-      !src.startsWith('skills/') ||
+      !(src.startsWith('skills/') || skillRoute) ||
       /^skills\/[^/]+\/SKILL\.md$/u.test(src) ||
       /^skills\/[^/]+\/docs\.md$/u.test(src)
     ) {
@@ -787,7 +946,7 @@ function main(): void {
     }
     const title = genericPage(src, route)
     rendered.add(src)
-    const skill = src.split('/')[1] ?? ''
+    const skill = skillRoute?.[1] ?? ''
     if (skillNames.includes(skill)) {
       extrasBySkill.set(skill, [...(extrasBySkill.get(skill) ?? []), [title, route, src]])
     }
@@ -801,7 +960,7 @@ function main(): void {
     }
   }
   for (const [src, route] of ROUTES) {
-    if (src.startsWith('skills/')) {
+    if (src.startsWith('skills/') || rendered.has(src)) {
       continue
     }
     const merged = MERGED[src]
@@ -815,6 +974,10 @@ function main(): void {
     const title = genericPage(src, route)
     addSidebar(src, route, title)
     rendered.add(src)
+  }
+
+  for (const [rel, name] of Object.entries(PARTS)) {
+    partFragment(rel, name)
   }
 
   // The licence, as a page of its own, so no link leaves the site to read it.
@@ -836,16 +999,7 @@ function main(): void {
     demoCommand: `clawbio run ${catalogByName.get('pharmgx-reporter')?.cli_alias ?? 'pharmgx'} --demo`,
     repo: GH,
   }
-  const sidebar: Record<string, SidebarGroup[]> = Object.fromEntries(
-    [...groups].map(([k, g]) => [
-      k,
-      [...g].map(([text, items]) => ({
-        text,
-        collapsed: true,
-        items: items.toSorted((a, b) => a.link.localeCompare(b.link)),
-      })),
-    ]),
-  )
+  const sidebar = sidebarJson()
   mkdirSync(GEN, { recursive: true })
   writeFileSync(join(GEN, 'skills.json'), JSON.stringify(index, null, 2))
   writeFileSync(join(GEN, 'facts.json'), JSON.stringify(facts, null, 2))
@@ -877,9 +1031,12 @@ export {
   ROUTES,
   checkCoverage,
   checkLegacyUrls,
+  addSidebar,
   checkRootUrls,
   checkTitle,
   escapeTags,
+  hatchVersion,
+  liveFacts,
   main,
   mapLink,
   pageExists,
@@ -887,9 +1044,11 @@ export {
   problems,
   routeFor,
   sanitize,
+  sidebarJson,
   skillTitle,
   slug,
   sources,
+  unpublished,
 }
 
 // Run when executed (`node generate.mts`), not when imported by the unit tests.

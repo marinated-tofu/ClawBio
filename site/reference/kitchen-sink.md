@@ -2,6 +2,10 @@
 title: Kitchen sink
 description: A test page that uses every Markdown feature and docs component once, for the accessibility, overflow and component tests.
 search: false
+head:
+  - - meta
+    - name: robots
+      content: noindex
 ---
 
 # Kitchen sink

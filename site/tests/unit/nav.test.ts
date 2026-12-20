@@ -90,7 +90,7 @@ describe('one navigation', () => {
   })
 
   it('puts every page of the site in a section', () => {
-    expect(pages.length).toBeGreaterThan(400)
+    expect(pages.length).toBeGreaterThan(300)
     // The landing page is the logo's, in no section, as vite.dev's home is.
     expect(pages.filter((p) => sectionOf(tree, p) === undefined)).toStrictEqual(['/index'])
   })

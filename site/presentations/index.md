@@ -247,3 +247,5 @@ ClawBio presentations, ordered newest first. Open a presentation for its slides 
 Presentations are available as HTML decks or downloadable PDF and PowerPoint files. Use the **arrow keys** or **space** to advance, and **F** for fullscreen where supported. Speaker notes, when present, are toggled with **S**.
 
 Want a workshop or talk for your team, meetup, or conference? Reach out via [GitHub](https://github.com/ClawBio/ClawBio) or [clawbio.ai](https://clawbio.ai).
+
+<!--@include: @/.vitepress/generated/fragments/london-bioinformatics-meetup-2026.md-->

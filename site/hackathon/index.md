@@ -7,23 +7,6 @@ description: Build bioinformatics AI agent skills with ClawBio. Recap from our f
 
 ![ClawBio Hackathon Banner](/hackathon/img/hackathon-cover.jpg){ width="1200" height="1032" style="border-radius: 12px; margin-bottom: 1.5rem;" }
 
-::: tip Next hackathon: Berlin, Tuesday 18 Aug 2026
-
-**ClawBio + Nebius Hackathon Berlin: Agentic AI for Genomics.** Impact Hub Berlin,
-12:00 to 18:00. Free, lunch provided, and Nebius credits for the best builds.
-
-Everything for that event lives under **Berlin 2026** in the top navigation:
-
-[The Event](/hackathon/berlin/) &nbsp;&middot;&nbsp;
-[Setup](/hackathon/berlin/setup) &nbsp;&middot;&nbsp;
-[Challenges](/hackathon/berlin/tracks) &nbsp;&middot;&nbsp;
-[Register](https://luma.com/clawbio-q8pw)
-
-The tracks, setup and judging on **this** page are the general hackathon guide, kept
-from the Imperial event. For Berlin, use the Berlin pages: they supersede what is
-below.
-:::
-
 ---
 
 ## Hackathon #1: Imperial College London
@@ -157,7 +140,7 @@ SKILL.md is not just documentation. It is the contract that tells humans and AI 
 
 <div class="tutorial-cards">
 
-<a class="tutorial-card" href="/hackathon/setup">
+<a class="tutorial-card" href="/tutorials/build-a-skill#hackathon-setup">
   <div class="tutorial-card__header">
     <span class="tutorial-card__number">01</span>
     <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
@@ -177,7 +160,7 @@ SKILL.md is not just documentation. It is the contract that tells humans and AI 
   <p class="tutorial-card__desc">Scaffold a skill, write SKILL.md, add demo data.</p>
 </a>
 
-<a class="tutorial-card" href="/hackathon/add-python">
+<a class="tutorial-card" href="/tutorials/build-a-skill#add-python-implementation">
   <div class="tutorial-card__header">
     <span class="tutorial-card__number">03</span>
     <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>
@@ -187,7 +170,7 @@ SKILL.md is not just documentation. It is the contract that tells humans and AI 
   <p class="tutorial-card__desc">Implement the skill logic with a CLI endpoint.</p>
 </a>
 
-<a class="tutorial-card" href="/hackathon/submit">
+<a class="tutorial-card" href="/tutorials/build-a-skill#test-and-submit">
   <div class="tutorial-card__header">
     <span class="tutorial-card__number">04</span>
     <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
@@ -242,7 +225,7 @@ Two guided tutorials are available to get you started. Both paths converge at th
   <p class="tutorial-card__desc">How AI coding agents work, setup options (GitHub Copilot, Claude Code, OpenCode), your first AI-assisted analysis, and context management tips.</p>
 </a>
 
-<a class="tutorial-card" href="/hackathon/setup">
+<a class="tutorial-card" href="/tutorials/build-a-skill#hackathon-setup">
   <div class="tutorial-card__header">
     <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
     <span class="time-estimate">10 min</span>
@@ -275,7 +258,7 @@ winget install GitHub.cli # Windows
 
 Then authenticate: `gh auth login`
 
-If you prefer not to install `gh`, you can submit your PR through the GitHub web interface instead. Both routes are covered in the [Submit](/hackathon/submit) guide.
+If you prefer not to install `gh`, you can submit your PR through the GitHub web interface instead. Both routes are covered in the [Submit](/tutorials/build-a-skill#test-and-submit) guide.
 
 ---
 

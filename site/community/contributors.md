@@ -5,6 +5,7 @@ description: Everyone who has committed to ClawBio on GitHub, with their contrib
 
 <script setup lang="ts">
 import { data } from '../.vitepress/data/contributors.data.ts'
+import { data as live } from '../.vitepress/data/site-facts.data.ts'
 import ContributorGrid from '../.vitepress/theme/components/ContributorGrid.vue'
 
 const total = data.contributors.reduce((sum, c) => sum + c.contributions, 0)
@@ -12,7 +13,7 @@ const total = data.contributors.reduce((sum, c) => sum + c.contributions, 0)
 
 # Contributors
 
-ClawBio is built by **{{ data.contributors.length }} people** with
+ClawBio is built by **{{ live.contributors }} people** with
 **{{ total.toLocaleString('en-GB') }} commits** between them. Each card links to the
 contributor's GitHub profile; the count is commits on the default branch, as GitHub counts them.
 

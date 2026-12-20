@@ -109,4 +109,5 @@ The simulation starts with 50 historical figures as founders, each encoded with 
 
 - [Live demo: Genomebook Observatory](/presentations/genomebook/demo.html)
 - [YouTube series](https://www.youtube.com/watch?v=N5vGquaTqnM&list=PLRLOsiin0YSSkh3s743OHXL_paSJjuK_T)
-- [GENOMEBOOK](/guide/genomebook/readme)
+
+<!--@include: @/.vitepress/generated/fragments/genomebook.md-->

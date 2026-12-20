@@ -5,6 +5,10 @@ description: Search ClinicalTrials.gov for active trials matching a gene or cond
 
 # Clinical trial finder
 
+::: tip Built
+This project is now a ClawBio skill: [clinical-trial-finder](/skills/clinical-trial-finder).
+:::
+
 **Track**: A - AI Engineers
 **Difficulty**: Beginner
 **Time estimate**: 2-4 hours

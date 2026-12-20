@@ -21,6 +21,7 @@ vi.mock('../../.vitepress/data/site-facts.data.ts', () => ({
     cli: 104,
     tests: 7087,
     githubSource: 'api',
+    githubDate: '2026-12-19',
   },
 }))
 vi.mock('../../.vitepress/data/leaderboard.data.ts', () => ({

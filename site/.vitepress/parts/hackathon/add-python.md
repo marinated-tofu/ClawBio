@@ -182,4 +182,4 @@ def plot_summary(results: dict, output_dir: Path):
 
 ---
 
-Next: [Test and Submit](/hackathon/submit).
+Next: [Test and Submit](#test-and-submit).

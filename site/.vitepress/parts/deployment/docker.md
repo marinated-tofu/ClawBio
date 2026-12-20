@@ -154,4 +154,4 @@ HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
 
 ---
 
-**Next:** [Railway](/deployment/railway) — deploy to the cloud with one click.
+**Next:** [Railway](#railway-deployment) — deploy to the cloud with one click.

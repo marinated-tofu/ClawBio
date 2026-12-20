@@ -1,5 +1,7 @@
 // Post-build: writes the crawler and agent discovery files into .vitepress/dist.
 //   robots.txt                                   allow all, point at the sitemap VitePress writes
+//   sitemap.xml                                  without the pages that ask not to be indexed
+//                                                (frontmatter head: meta robots noindex, such as the kitchen sink)
 //   docs/.well-known/agent-skills/index.json     Agent Skills discovery index built from skills/catalog.json
 //   docs/.well-known/agent-skills/<name>/SKILL.md each skill's SKILL.md, with its sha256 digest in the index
 //   llms.txt                                     de-duplicated: vitepress-plugin-llms writes the table of
@@ -22,6 +24,36 @@ writeFileSync(
   join(DIST, 'robots.txt'),
   `User-agent: *\nAllow: ${siteBase}\n\nSitemap: ${origin}${siteBase}sitemap.xml\n`,
 )
+
+/** The built page of a sitemap URL: /a -> a.html, /a/ -> a/index.html. */
+const builtPage = (loc: string): string => {
+  const path = decodeURI(new URL(loc).pathname).replace(/^\//u, '')
+  return path === '' || path.endsWith('/') ? `${path}index.html` : `${path}.html`
+}
+const NOINDEX = /<meta name="robots" content="noindex"/u
+
+/** sitemap.xml without the <url> entries of pages that carry a robots noindex meta tag. */
+export function pruneSitemap(xml: string, isNoindex: (loc: string) => boolean): { xml: string; dropped: string[] } {
+  const dropped: string[] = []
+  const out = xml.replaceAll(/<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/gu, (entry, loc: string) => {
+    if (!isNoindex(loc)) {
+      return entry
+    }
+    dropped.push(loc)
+    return ''
+  })
+  return { xml: out, dropped }
+}
+
+const sitemap = join(DIST, 'sitemap.xml')
+if (existsSync(sitemap)) {
+  const pruned = pruneSitemap(readFileSync(sitemap, 'utf8'), (loc) => {
+    const file = join(DIST, builtPage(loc))
+    return existsSync(file) && NOINDEX.test(readFileSync(file, 'utf8'))
+  })
+  writeFileSync(sitemap, pruned.xml)
+  console.log(`agent-files: sitemap.xml without ${String(pruned.dropped.length)} noindex page(s)`)
+}
 
 interface Skill {
   name: string

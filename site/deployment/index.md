@@ -9,19 +9,19 @@ Run ClawBio beyond your laptop. Choose the deployment option that fits your need
 
 <div class="section-cards">
 
-<a class="section-card" href="/deployment/docker">
+<a class="section-card" href="#docker-deployment">
   <div class="section-card__icon">🐳</div>
   <h2 class="section-card__title">Docker</h2>
   <p class="section-card__desc">Containerise ClawBio with Docker and docker-compose. Volume mounts for genomic data, GPU passthrough for ML skills.</p>
 </a>
 
-<a class="section-card" href="/deployment/railway">
+<a class="section-card" href="#railway-deployment">
   <div class="section-card__icon">🚂</div>
   <h2 class="section-card__title">Railway</h2>
   <p class="section-card__desc">One-click cloud deployment with persistent storage, environment variables, and custom domains.</p>
 </a>
 
-<a class="section-card" href="/deployment/private-cloud">
+<a class="section-card" href="#private-cloud-deployment">
   <div class="section-card__icon">🔒</div>
   <h2 class="section-card__title">Private cloud</h2>
   <p class="section-card__desc">Self-hosted on AWS, GCP, or Azure. Kubernetes, VPN, and air-gapped options for sensitive genomic data.</p>
@@ -39,3 +39,9 @@ Run ClawBio beyond your laptop. Choose the deployment option that fits your need
 | Data residency compliance | —      | —       | ✅            |
 | Air-gapped / no internet  | —      | —       | ✅            |
 | Cost                      | Free   | ~$5/mo  | Variable      |
+
+<!--@include: @/.vitepress/generated/fragments/deployment-docker.md-->
+
+<!--@include: @/.vitepress/generated/fragments/deployment-railway.md-->
+
+<!--@include: @/.vitepress/generated/fragments/deployment-private-cloud.md-->

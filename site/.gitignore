@@ -20,11 +20,10 @@ guide/usage.md
 guide/demo-genome.md
 guide/concepts/
 guide/how-to/
-guide/genomebook/
-guide/examples/
 guide/notes/
 benchmarks/atlas-preflight.md
-presentations/london-bioinformatics-meetup-2026.md
+benchmarks/remediation-plan.md
+research/genomebook-report-v0.2.md
 reference/commands/
 reference/package/
 # Check and test reports (checks/lib.ts writeReport, Playwright, lychee).
