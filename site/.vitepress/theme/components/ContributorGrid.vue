@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Contributor } from '../../data/contributors.data.ts'
 
-defineProps<{ contributors: Contributor[] }>()
+const { contributors } = defineProps<{ contributors: Contributor[] }>()
 </script>
 
 <template>

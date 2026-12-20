@@ -1,0 +1,58 @@
+// Naming and folder conventions for the Vue theme, which ESLint cannot express for <script setup>
+// components (vue/match-component-file-name needs a `name` option):
+//   - every .vue file is PascalCase.vue and lives in components/, home/ or home/pages/;
+//   - components/ holds the reusable components: each one is registered in theme/index.ts or
+//     imported by a Markdown page, and has a component test in tests/components/ (except SkillStatus,
+//     a one-line badge covered through SkillCatalog's tests);
+//   - home/pages/ holds one component per root page, each loaded by HomeLayout.vue.
+import { readFileSync, readdirSync } from 'node:fs'
+import { basename, join, relative } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const THEME = '.vitepress/theme'
+
+function walk(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+  )
+}
+
+const vueFiles = walk(THEME)
+  .filter((f) => f.endsWith('.vue'))
+  .map((f) => relative(THEME, f))
+const componentNames = vueFiles.filter((f) => f.startsWith('components/')).map((f) => basename(f, '.vue'))
+const pageFiles = vueFiles.filter((f) => f.startsWith('home/pages/'))
+const markdown = walk('.')
+  .filter((f) => f.endsWith('.md') && !/node_modules|\/dist\/|\/cache\//u.test(f))
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n')
+const themeIndex = readFileSync(join(THEME, 'index.ts'), 'utf8')
+const homeLayout = readFileSync(join(THEME, 'home/HomeLayout.vue'), 'utf8')
+/** Reusable components used neither by the theme nor by any Markdown page. */
+const unusedComponents = componentNames.filter(
+  (n) => !themeIndex.includes(`components/${n}.vue`) && !markdown.includes(`components/${n}.vue`),
+)
+const tested = new Set(readdirSync('tests/components').map((f) => f.replace(/\.test\.ts$/u, '')))
+const untested = componentNames.filter((n) => n !== 'SkillStatus' && !tested.has(n))
+
+describe('vue theme structure', () => {
+  it('names every component file in PascalCase', () => {
+    expect(vueFiles.filter((f) => !/^[A-Z][A-Za-z0-9]*\.vue$/u.test(basename(f)))).toStrictEqual([])
+  })
+
+  it('keeps components in components/, home/ or home/pages/ only', () => {
+    expect(vueFiles.filter((f) => !/^(components|home|home\/pages)\/[^/]+\.vue$/u.test(f))).toStrictEqual([])
+  })
+
+  it('uses every reusable component from the theme or a Markdown page', () => {
+    expect(unusedComponents).toStrictEqual([])
+  })
+
+  it('has a component test for every reusable component', () => {
+    expect(untested).toStrictEqual([])
+  })
+
+  it('loads every root page component from HomeLayout.vue', () => {
+    expect(pageFiles.filter((f) => !homeLayout.includes(`./pages/${basename(f)}`))).toStrictEqual([])
+  })
+})

@@ -10,6 +10,74 @@ import { defineConfig } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
+// ---- Vue component structure (strict). Begin block. -------------------------------------------
+// `flat/recommended` is eslint-plugin-vue's strongest preset. On top of it, every rule the plugin
+// leaves uncategorised is switched on as an error, except layout rules (Prettier formats), the
+// no-restricted-* family (they do nothing without a project-specific list) and the rules below,
+// each turned off with its reason. Rules that need a limit are configured in the block further down.
+const recommendedVue = new Set(pluginVue.configs['flat/recommended'].flatMap((c) => Object.keys(c.rules ?? {})))
+const vueOff: Record<string, string> = {
+  // The site is English-only with no i18n layer; every template string would be flagged.
+  'no-bare-strings-in-template': 'no i18n',
+  // Object keys follow the data they mirror (catalog JSON, frontmatter), not the alphabet (same as oxlint's sort-keys).
+  'sort-keys': 'data order',
+  // Class order in templates follows the BEM-ish block, element, modifier reading order, not the alphabet.
+  'static-class-names-order': 'reading order',
+  // Quoting of keys is Prettier's job (quoteProps: as-needed).
+  'quote-props': 'Prettier',
+  // Every target=_blank link on the root pages is to a trusted first-party or partner site, and
+  // browsers have implied rel=noopener for target=_blank since 2021; noreferrer would drop the
+  // referrer the event partners use for attribution.
+  'no-template-target-blank': 'implied noopener',
+  // The ported decks and marketplace call small inline handlers ("step(1)", "open = false"); the rule's
+  // two styles (method vs inline function) disagree across files with no readability gain.
+  'v-on-handler-style': 'style only',
+  // One-prop presentational components (SkillStatus, ContributorGrid) whose prop name is its doc.
+  'require-prop-comment': 'self-describing props',
+  // `:class="['a', b]"` keeps a component's whole class list in one place; splitting static from
+  // dynamic classes is a style preference with no runtime effect.
+  'prefer-separate-static-class': 'style only',
+  // The site has no <script> options API components; `name` is not needed with <script setup>.
+  'require-name-property': 'script setup',
+  'require-default-export': 'script setup',
+  // script setup components expose nothing by design; the rule would demand an empty defineExpose().
+  'require-expose': 'script setup',
+  // Option-API only rules: superseded by define-props-declaration: type-based.
+  'require-emit-validator': 'type-based emits',
+  'prefer-define-options': 'no options',
+  // match-component-file-name needs a `name` option, which script setup components do not have;
+  // the file-name convention is checked by tests/unit/vue-structure.test.ts instead.
+  'match-component-file-name': 'see vue-structure.test.ts',
+  // These are configured with a limit or an option in the rules block below.
+  'max-props': 'configured below',
+  'max-template-depth': 'configured below',
+  'max-lines-per-block': 'configured below',
+  'no-unsupported-features': 'configured below',
+  'component-name-in-template-casing': 'configured below',
+  'enforce-style-attribute': 'configured below',
+  'no-undef-components': 'configured below',
+  'component-api-style': 'configured below',
+  'block-lang': 'configured below',
+  'define-props-declaration': 'configured below',
+  'define-emits-declaration': 'configured below',
+  'block-order': 'configured below',
+}
+const vueStrict = Object.fromEntries(
+  Object.entries(pluginVue.rules)
+    .filter(([name, rule]) => {
+      const { meta } = rule as { meta?: { type?: string; deprecated?: unknown } }
+      return (
+        !recommendedVue.has(`vue/${name}`) &&
+        meta?.type !== 'layout' &&
+        meta?.deprecated === undefined &&
+        !/^(no-)?restricted/u.test(name) &&
+        !(name in vueOff)
+      )
+    })
+    .map(([name]) => [`vue/${name}`, 'error' as const]),
+)
+// ---- Vue component structure. End block. ------------------------------------------------------
+
 export const ignores = [
   '.vitepress/dist/**',
   '.vitepress/cache/**',
@@ -38,6 +106,8 @@ export default defineConfig(
   vueA11y.configs['flat/recommended'],
   // Every vuejs-accessibility rule as an error, not only the recommended set.
   { rules: Object.fromEntries(Object.keys(vueA11y.rules).map((r) => [`vuejs-accessibility/${r}`, 'error'])) },
+  // Every uncategorised eslint-plugin-vue rule (see vueStrict above).
+  { files: ['**/*.vue'], rules: vueStrict },
   {
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
@@ -86,12 +156,42 @@ export default defineConfig(
       'vue/no-static-inline-styles': 'error',
       'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
       'vue/define-macros-order': 'error',
+      // ---- Vue component structure (strict), with limits. Each limit is today's ceiling: a
+      // component may not grow past it. Layout rules that are not Prettier's job are on too.
+      'vue/component-name-in-template-casing': ['error', 'PascalCase', { registeredComponentsOnly: false }],
+      'vue/enforce-style-attribute': ['error', { allow: ['scoped'] }],
+      'vue/max-props': ['error', { maxProps: 4 }],
+      'vue/no-unsupported-features': ['error', { version: '^3.5.0' }],
+      'vue/padding-line-between-blocks': 'error',
+      'vue/block-tag-newline': 'error',
+      'vue/html-comment-content-spacing': 'error',
+      'vue/v-for-delimiter-style': 'error',
+      'vue/new-line-between-multi-line-property': 'error',
+      'vue/padding-lines-in-component-definition': 'error',
+      // Off: a blank line between every sibling element would double the ported pages' length
+      // for no structural gain; padding-line-between-blocks separates the SFC blocks.
+      'vue/padding-line-between-tags': 'off',
       // Off: contradicts the enabled no-non-null-assertion (it asks for `x!` instead of `x as T`).
       '@typescript-eslint/non-nullable-type-assertion-style': 'off',
       // Every accessibility finding fails the build. The catalog labels its inputs with
       // <label for> wrapping the control, so either nesting or an id satisfies the rule.
       'vuejs-accessibility/label-has-for': ['error', { required: { some: ['nesting', 'id'] } }],
     },
+  },
+  {
+    // Reusable components (used from Markdown): shallow templates and short blocks.
+    files: ['.vitepress/theme/components/**/*.vue'],
+    rules: {
+      'vue/max-template-depth': ['error', { maxDepth: 7 }],
+      'vue/max-lines-per-block': ['error', { template: 120, script: 120, style: 170 }],
+    },
+  },
+  {
+    // The root pages are ports of whole hand-written HTML pages (decks, workshops, the landing page),
+    // so their templates are long and deep. The depth ceiling is today's deepest (MarketplacePage, 12);
+    // block length is not limited for them: a page's template is its content.
+    files: ['.vitepress/theme/home/**/*.vue'],
+    rules: { 'vue/max-template-depth': ['error', { maxDepth: 12 }] },
   },
   {
     // Plain JS files are not in tsconfig.json, so no type information there.

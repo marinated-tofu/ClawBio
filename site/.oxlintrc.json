@@ -53,6 +53,10 @@
     // Arrow wrappers such as () => import('x') return the promise as is: require-await and
     // return-await rule out the async forms.
     "typescript/promise-function-async": ["error", { "checkArrowFunctions": false }],
+    // Vue component structure: oxlint runs these, so eslint-plugin-oxlint turns ESLint's copies off.
+    // At most 4 props a component (today's most is 2); props are destructured from defineProps.
+    "vue/max-props": ["error", { "maxProps": 4 }],
+    "vue/define-props-destructuring": ["error", { "destructure": "always" }],
     // ---- Off, each with its reason (restriction and style hold opposing rule pairs) ----
     // Off: numbers here are data (viewport widths, budgets, HTTP codes); a name per literal adds indirection.
     "no-magic-numbers": "off",
