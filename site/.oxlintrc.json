@@ -4,7 +4,8 @@
   // It reads the <script> blocks of .vue files; Vue templates and Vue accessibility are
   // ESLint's job (eslint.config.ts), which turns off every rule oxlint already runs.
   // jsx-a11y and react are not enabled: there is no JSX (Vue templates are ESLint's job).
-  "plugins": ["typescript", "unicorn", "import", "vue", "oxc", "promise", "vitest", "node"],
+  // jsdoc checks the doc comments that are written (tag names, empty tags, defaults, types).
+  "plugins": ["typescript", "unicorn", "import", "vue", "oxc", "promise", "vitest", "node", "jsdoc"],
   // Every stable category is an error. nursery is left out: its rules are still in development.
   "categories": {
     "correctness": "error",
@@ -37,6 +38,12 @@
     "public/**"
   ],
   "rules": {
+    // Exceptions: TypeScript signatures carry parameter and return types, and the comments are
+    // prose. Requiring @param/@returns on every documented function would repeat the types.
+    "jsdoc/require-param": "off",
+    "jsdoc/require-returns": "off",
+    "jsdoc/require-param-type": "off",
+    "jsdoc/require-returns-type": "off",
     // ---- Configured stricter than their defaults ----
     "func-style": ["error", "declaration", { "allowArrowFunctions": true }],
     "sort-imports": ["error", { "ignoreDeclarationSort": true }],
