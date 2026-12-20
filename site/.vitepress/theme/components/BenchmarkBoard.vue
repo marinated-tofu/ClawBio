@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import lb from '../../generated/leaderboard.json'
 
-/** Pill class per tone (generate.mts reads the tone from benchmarks.html's status-* class). */
+/** Pill class per tone (generate.mts gives each row the tone of its status on the benchmarks page). */
 const toneClass: Record<string, string> = {
   clear: 'status-clear',
   watch: 'status-watch',
@@ -10,7 +10,7 @@ const toneClass: Record<string, string> = {
 }
 </script>
 
-<!-- benchmarks.html's meta cards, summary bar and leaderboard table, read from generated/leaderboard.json. -->
+<!-- The benchmarks page's meta cards, summary bar and leaderboard table, read from generated/leaderboard.json. -->
 <template>
   <div class="board">
     <dl class="meta-grid">

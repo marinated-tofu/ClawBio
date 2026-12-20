@@ -11,8 +11,8 @@
  *    (color-mix(in srgb, var(--cb-palette-*) N%, transparent)), or an alias of
  *    another role (var(--cb-role)) where two roles share a colour on purpose.
  *
- * Dark (default): the clawbio.ai palette, copied from the inline \3c style> of index.html,
- * skills.html and benchmarks.html and from docs.clawbio.ai's stylesheets/clawbio.css.
+ * Dark (default): the clawbio.ai palette, copied from the inline \3c style> of the former
+ * hand-written index.html, skills.html and benchmarks.html and from docs.clawbio.ai's stylesheets/clawbio.css.
  * Light: docs.clawbio.ai's "default" scheme (Material green) as overridden by clawbio.css.
  * Values that differ from those sources are WCAG 2.2 AA fixes, marked `a11y:` and listed
  * in site/README.md under "Accessibility adjustments".

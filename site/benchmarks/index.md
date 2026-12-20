@@ -6,8 +6,8 @@ title: Benchmarks
 
 Every ClawBio skill is tested by an independent benchmark suite that checks scientific
 correctness, edge case behaviour, and reporting honesty. This page is generated from the
-[public leaderboard](https://clawbio.ai/benchmarks.html), which `scripts/generate_leaderboard.py`
-writes from the latest bench run.
+same data as the [public leaderboard](https://clawbio.ai/benchmarks.html):
+`bench_runs/leaderboard.json`, which `site/scripts/leaderboard.mts` writes from the latest bench run.
 
 <BenchmarkBoard />
 

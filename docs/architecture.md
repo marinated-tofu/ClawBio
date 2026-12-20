@@ -208,7 +208,7 @@ The SKILL.md is the primary artifact. The Python files are supporting code that 
 ```mermaid
 flowchart TD
   accTitle: How the skill catalog and the docs site are built and deployed
-  accDescr: scripts/generate_catalog.py reads every SKILL.md and the SKILLS registry in clawbio/cli.py and writes skills/catalog.json. The docs generator site/.vitepress/scripts/generate.mts turns the repository's Markdown and the catalog into VitePress pages, and VitePress builds them. The Docs site workflow builds and checks every pull request. On main, the Deploy site workflow waits for a green Docs site run, fills live numbers with scripts/build_site.py and publishes clawbio.ai with the docs at /docs/ to GitHub Pages. Forks publish a preview to their own gh-pages branch.
+  accDescr: scripts/generate_catalog.py reads every SKILL.md and the SKILLS registry in clawbio/cli.py and writes skills/catalog.json. The docs generator site/.vitepress/scripts/generate.mts turns the repository's Markdown and the catalog into VitePress pages, and VitePress builds them. The Docs site workflow builds and checks every pull request. On main, the Deploy site workflow waits for a green Docs site run, builds clawbio.ai's root pages and docs in one VitePress build (live numbers from build-time data loaders) and publishes clawbio.ai with the docs at /docs/ to GitHub Pages. Forks publish a preview to their own gh-pages branch.
 
   subgraph SRC["Sources"]
     direction LR
@@ -223,7 +223,7 @@ flowchart TD
   subgraph CI["GitHub Actions"]
     direction LR
     DOCS["docs.yml: build, axe,<br/>Lighthouse, visual, guard"]
-    PAGES["pages.yml on main:<br/>build_site.py + /docs/"]
+    PAGES["pages.yml on main:<br/>root pages + /docs/"]
     PREV["preview.yml on forks:<br/>gh-pages preview"]
   end
   LIVE["clawbio.ai<br/>GitHub Pages"]

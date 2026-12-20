@@ -21,17 +21,22 @@ deployable site, in this order:
 
 ```text
 generate      .vitepress/scripts/generate.mts   catalog.json vs skill folders, leaderboard from
-                                                benchmarks.html, every docs page, facts, sidebars
+                                                bench_runs/leaderboard.json, every docs page, facts,
+                                                sidebars, root-urls.json vs the root pages
 vitepress     VitePress build at DOCS_BASE      -> .vitepress/dist (the browser and output checks read it)
+home          the root pages (home/, second VitePress site; data loaders in .vitepress/data/)
+                                                -> home/.vitepress/dist, plus redirects such as /join/slack/
 agent-files   robots.txt, agent-skills index    -> .vitepress/dist
 redirects     docs.clawbio.ai redirect bundle   -> redirects-dist/
-stage         tracked root files (minus .github, docs/, site/) + dist at docs/  -> .output/
-live-numbers  scripts/build_site.py fills .output/index.html's data-stat spans (Python: it shares
-              build_catalog() with generate_catalog.py and pytest; skipped without PyYAML)
+stage         tracked root files (minus .github, docs/, site/) + root pages + dist at docs/  -> .output/
 ```
 
 `--only <step>[,<step>]` runs single steps. `SITE_PREVIEW=1` leaves out CNAME and adds `.nojekyll`
-(fork previews); `SITE_LIVE_NUMBERS=0` skips the last step. `pages.yml` uploads `.output/` to
+(fork previews); `SITE_LIVE_NUMBERS=0` makes the root pages use the committed GitHub numbers
+(`.vitepress/data/github-stats.json`) instead of the GitHub API, for reproducible audits.
+Every old URL of the root pages is listed in `.vitepress/data/root-urls.json` (a page, or a
+redirect such as `/join/slack/`; rotate the Slack invite there), and `generate` fails on a
+root page the list leaves out. `pages.yml` uploads `.output/` to
 GitHub Pages, `preview.yml` pushes it to a fork's gh-pages, and `docs.yml` runs every check on
 the same build.
 
@@ -47,7 +52,7 @@ runs before `dev` and `build`:
 | `skills/<name>.md`                                                                                                      | `skills/<name>/SKILL.md` + `skills/catalog.json` + optional `skills/<name>/docs.md`                     | no, generated |
 | `skills/<name>/**`                                                                                                      | every other `.md` in the skill folder (references, demos, evals, Galaxy tools)                          | no, generated |
 | `guide/**`, `community/**`, `reference/commands`, `reference/package`                                                   | `docs/*.md`, root `*.md`, `GENOMEBOOK/`, `examples/`, `commands/`, `clawbio/`, `templates/`, `.github/` | no, generated |
-| `.vitepress/generated/*.json`                                                                                           | facts (pyproject.toml, catalog.json), skill index, sidebars, leaderboard (benchmarks.html)              | no, generated |
+| `.vitepress/generated/*.json`                                                                                           | facts (pyproject.toml, catalog.json), skill index, sidebars, leaderboard (bench_runs/leaderboard.json)  | no, generated |
 | `public/`                                                                                                               | decks, slides, images and data from docs.clawbio.ai, served as files                                    | yes           |
 
 `{{ facts.pythonMin }}`, `{{ facts.skillCount }}` and the other keys of
@@ -80,8 +85,8 @@ aliases of other roles. Three checks keep it that way:
 - `npm run lint:design` (ESLint): no raw colours or inline styles in components and scripts.
   `.vitepress/theme/tokens.css` is the only file with raw colours: the clawbio.ai palette
   (GitHub dark: `#0d1117`, `#161b22`, `#21262d`, `#30363d`, `#e6edf3`, `#8b949e`, green
-  `#3fb950`, blue `#58a6ff`) from the inline CSS of `index.html`, `skills.html` and
-  `benchmarks.html`, and docs.clawbio.ai's `stylesheets/clawbio.css`. `styles.css` maps it onto
+  `#3fb950`, blue `#58a6ff`) from the inline CSS of the former hand-written `index.html`,
+  `skills.html` and `benchmarks.html`, and docs.clawbio.ai's `stylesheets/clawbio.css`. `styles.css` maps it onto
   VitePress: system font stack, 60px blurred nav, footer links and credit line, `.btn`-style
   buttons, hero, tutorial and section cards, difficulty badges, admonitions and tables. The
   catalog follows `skills.html`; the benchmarks page follows `benchmarks.html`. Dark is the
@@ -125,5 +130,5 @@ the same path under clawbio.ai/docs/, `CNAME` (`docs.clawbio.ai`) and `.nojekyll
    `node scripts/build.mts --only redirects` and publishes the bundle to ClawBio/docs's gh-pages.
 4. Optionally archive ClawBio/docs.
 
-Follow-up: point the "Docs" links of the root pages (`index.html`, `skills.html`,
-`benchmarks.html`) at `/docs/`.
+Follow-up: point the "Docs" links of the root pages (`.vitepress/theme/home/pages/LandingPage.vue`,
+`SkillsPage.vue`, `BenchmarksPage.vue`) at `/docs/`.
