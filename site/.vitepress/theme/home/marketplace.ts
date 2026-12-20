@@ -1,6 +1,7 @@
 // The BioSkill Marketplace (marketplace.html): curated agent-skill repositories from across GitHub
 // and ClawBio's own early skills, as gathered in March 2026, with the sorting and filtering the
 // page offers. A snapshot by design: the page says "Data sourced from GitHub · March 2026".
+import type { InjectionKey } from 'vue'
 
 export type Readiness = 'ready' | 'partial' | 'not-ready'
 /** A checklist mark: y done, p partly, n missing. */
@@ -621,3 +622,13 @@ export function repoMatches(repo: Repo, query: string, filter: Filter): boolean 
 
 /** "9 repos", "1 repo". */
 export const repoCount = (n: number): string => `${String(n)} repo${n === 1 ? '' : 's'}`
+
+/** The repository table's state, which MarketplacePage provides to each RepoRows. */
+export interface RepoTable {
+  /** Whether the repository's row is shown under the search and filter. */
+  shown: (name: string) => boolean
+  /** Whether the repository's readiness checklist is open. */
+  isOpen: (name: string) => boolean
+  toggle: (name: string) => void
+}
+export const REPO_TABLE: InjectionKey<RepoTable> = Symbol('repo table')

@@ -522,8 +522,12 @@ function checkLegacyUrls(): number {
  * The root pages' URLs (data/root-urls.json): each old clawbio.ai URL lands on a page of home/
  * (its source file must exist) or on an https redirect target, and every page of home/ is listed.
  */
-function checkRootUrls(): number {
-  const urls = JSON.parse(readFileSync(join(SITE, '.vitepress/data/root-urls.json'), 'utf8')) as LegacyUrl[]
+function checkRootUrls(
+  urls = JSON.parse(readFileSync(join(SITE, '.vitepress/data/root-urls.json'), 'utf8')) as LegacyUrl[],
+  pages = readdirSync(join(SITE, 'home'), { recursive: true, encoding: 'utf8' })
+    .filter((f) => f.endsWith('.md') && !f.startsWith('.vitepress'))
+    .map((f) => `home/${f}`),
+): number {
   const bad = urls.filter(([, to, source]) =>
     source === 'redirect' ? !to.startsWith('https://') : !existsSync(join(SITE, source)),
   )
@@ -531,10 +535,7 @@ function checkRootUrls(): number {
     problems.push(`clawbio.ai root URLs with no page:\n  ${bad.map((b) => b.join(' -> ')).join('\n  ')}`)
   }
   const listed = new Set(urls.map((entry) => entry[2]))
-  const unlisted = readdirSync(join(SITE, 'home'), { recursive: true, encoding: 'utf8' })
-    .filter((f) => f.endsWith('.md') && !f.startsWith('.vitepress'))
-    .map((f) => `home/${f}`)
-    .filter((f) => !listed.has(f))
+  const unlisted = pages.filter((f) => !listed.has(f))
   if (unlisted.length > 0) {
     problems.push(`root pages missing from .vitepress/data/root-urls.json:\n  ${unlisted.join('\n  ')}`)
   }

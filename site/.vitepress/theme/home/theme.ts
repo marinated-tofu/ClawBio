@@ -3,6 +3,7 @@
 import type { Theme } from 'vitepress'
 import '../tokens.css'
 import './styles/base.css'
+import './styles/shared.css'
 import HomeLayout from './HomeLayout.vue'
 
 export default { Layout: HomeLayout } satisfies Theme

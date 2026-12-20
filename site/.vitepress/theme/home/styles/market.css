@@ -438,7 +438,18 @@
     text-decoration: underline;
   }
 
+  /* The organisation's name is the button that opens the row's readiness checklist. */
   .cb-market .col-repo .org {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
     font-family: var(--cb-font-jetbrains);
     font-size: var(--cb-font-size-11);
     color: var(--cb-market-faint);
@@ -491,13 +502,6 @@
     font-size: var(--cb-font-size-10);
     color: var(--cb-link);
     white-space: nowrap;
-  }
-
-  .cb-market .col-checks {
-    display: flex;
-    flex-direction: column;
-    gap: var(--cb-space-3);
-    font-size: var(--cb-font-size-12);
   }
 
   .cb-market .chk {
@@ -553,10 +557,6 @@
 
   .cb-market .status-dot.beta {
     background: var(--cb-market-amber);
-  }
-
-  .cb-market .status-dot.planned {
-    background: var(--cb-market-faint);
   }
 
   .cb-market .status-label {
@@ -680,23 +680,33 @@
     }
   }
 
-  /* ── Scrollbar ── */
-  .cb-market ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  /* ── Scrollbar ── (every scrollbar of the page, as the page's global rules did)
+     Thin and in the page's colours where scrollbar-color works; ::-webkit-scrollbar for the rest. */
+  :root:has(.cb-market) {
+    /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- Safari on iOS has overlay scrollbars and ignores the colour; nothing breaks */
+    scrollbar-color: var(--cb-bg-3) var(--cb-market-bg);
+    /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- same as above */
+    scrollbar-width: thin;
   }
 
-  .cb-market ::-webkit-scrollbar-track {
-    background: var(--cb-market-bg);
-  }
+  @supports not (scrollbar-color: auto) {
+    :root:has(.cb-market) ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
 
-  .cb-market ::-webkit-scrollbar-thumb {
-    background: var(--cb-bg-3);
-    border-radius: var(--cb-radius-sm);
-  }
+    :root:has(.cb-market) ::-webkit-scrollbar-track {
+      background: var(--cb-market-bg);
+    }
 
-  .cb-market ::-webkit-scrollbar-thumb:hover {
-    background: var(--cb-market-faint);
+    :root:has(.cb-market) ::-webkit-scrollbar-thumb {
+      background: var(--cb-bg-3);
+      border-radius: var(--cb-radius-sm);
+    }
+
+    :root:has(.cb-market) ::-webkit-scrollbar-thumb:hover {
+      background: var(--cb-market-faint);
+    }
   }
 
   /* ── Row expand ── */
@@ -705,17 +715,19 @@
     border-bottom: 1px solid var(--cb-bg-3) !important;
   }
 
+  /* Opens to its natural height (interpolate-size; browsers without it open at once). */
   .cb-market .detail-inner {
-    max-height: 0;
+    block-size: 0;
     overflow: hidden;
+    interpolate-size: allow-keywords;
     transition:
-      max-height var(--cb-duration-300) ease,
+      block-size var(--cb-duration-300) ease,
       padding var(--cb-duration-300) ease;
     padding: 0 var(--cb-space-16);
   }
 
   .cb-market .detail-row.open .detail-inner {
-    max-height: 300px;
+    block-size: auto;
     padding: var(--cb-space-16);
   }
 

@@ -16,10 +16,17 @@
   // tests, and the linters', formatter's and test runner's config files.
   "entry": [
     ".vitepress/config.ts",
+    // The root pages of clawbio.ai: a second VitePress site (config and theme) in home/.
+    "home/.vitepress/config.ts",
+    "home/.vitepress/theme/index.ts",
     ".vitepress/scripts/*.{mts,mjs}",
     "checks/*.mts",
     // The one site build (npm run build).
     "scripts/build.mts",
+    // VitePress data loaders: VitePress runs their default export at build time.
+    ".vitepress/data/*.data.ts",
+    // Turns a benchmark run into bench_runs/leaderboard.json (bench-leaderboard.yml).
+    "scripts/leaderboard.mts",
     // Browser and output audits (npm run test:a11y, test:sweep, ...); checks/lib.ts is shared by them.
     "checks/{a11y,sweep,devtools,size,http,guard,serve}.ts",
     "checks/visual.config.ts",

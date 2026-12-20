@@ -298,15 +298,6 @@
     color: var(--cb-link);
   }
 
-  /* Big number */
-  .cb-deck .big-number {
-    font-size: var(--cb-font-size-80);
-    font-weight: var(--cb-weight-extrabold);
-    color: var(--cb-accent);
-    line-height: var(--cb-leading-100);
-    margin-bottom: var(--cb-space-8);
-  }
-
   /* Comparison columns */
   .cb-deck .compare {
     display: grid;
@@ -468,22 +459,6 @@
     .cb-deck .compare {
       grid-template-columns: 1fr;
     }
-  }
-
-  /* from workshop-gwas-slides.html */
-  .cb-deck .badge-gwas {
-    background: color-mix(in srgb, var(--cb-link) var(--cb-tint-15), transparent);
-    color: var(--cb-link);
-  }
-
-  .cb-deck .badge-prs {
-    background: var(--cb-intermediate-bg);
-    color: var(--cb-warn);
-  }
-
-  .cb-deck .badge-fine {
-    background: color-mix(in srgb, var(--cb-accent) var(--cb-tint-12), transparent);
-    color: var(--cb-accent);
   }
 
   .cb-deck--gwas .title-slide {

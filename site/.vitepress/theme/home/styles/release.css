@@ -24,30 +24,6 @@
     color: var(--cb-accent);
   }
 
-  .cb-release nav {
-    position: sticky;
-    top: 0;
-    z-index: var(--cb-z-100);
-    background: var(--cb-nav-bg);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--cb-border);
-    padding: 0 var(--cb-space-32);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 60px;
-  }
-
-  .cb-release .nav-logo {
-    display: flex;
-    align-items: center;
-    gap: var(--cb-space-9-6);
-    font-weight: var(--cb-weight-bold);
-    font-size: var(--cb-font-size-18-4);
-    text-decoration: none;
-    color: var(--cb-text);
-  }
-
   .cb-release .nav-logo img {
     width: 30px;
     height: 30px;
@@ -82,10 +58,6 @@
 
   .cb-release .people a:hover {
     border-color: var(--cb-accent);
-  }
-
-  .cb-release .nav-links a:hover {
-    color: var(--cb-text);
   }
 
   .cb-release .wrap {
@@ -151,11 +123,6 @@
     font-weight: var(--cb-weight-semibold);
     text-decoration: none;
     font-size: var(--cb-font-size-15-2);
-  }
-
-  .cb-release .btn-primary {
-    background: var(--cb-accent);
-    color: var(--cb-bg);
   }
 
   .cb-release .btn-secondary {

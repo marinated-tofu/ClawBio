@@ -36,30 +36,41 @@ type Entries = Record<
   { files: number; raw: number; gzip: number; brotli: number; largest: string; largestGzip: number }
 >
 
+type Size = ReturnType<typeof measure>
+
+/** Adds one asset's sizes to its rule's entry. */
+function add(entries: Entries, name: string, f: string, s: Size): void {
+  const e = entries[name] ?? { files: 0, raw: 0, gzip: 0, brotli: 0, largest: '', largestGzip: 0 }
+  entries[name] = e
+  e.files += 1
+  e.raw += s.raw
+  e.gzip += s.gzip
+  e.brotli += s.brotli
+  if (s.gzip > e.largestGzip) {
+    Object.assign(e, { largest: f, largestGzip: s.gzip })
+  }
+}
+
+/** One asset against its rule's gzip and brotli limits. */
+function check(rule: Rule, f: string, s: Size, label: string): void {
+  if (s.gzip > rule.gzip) {
+    problems.push(`${label} ${f} (${rule.name}): gzip ${s.gzip} > ${rule.gzip}`)
+  }
+  if (s.brotli > rule.brotli) {
+    problems.push(`${label} ${f} (${rule.name}): brotli ${s.brotli} > ${rule.brotli}`)
+  }
+}
+
 /** Each asset of one build against its rules; the sizes per rule. */
 function assets(dist: string, rules: readonly Rule[], label: string): Entries {
   const entries: Entries = {}
   const dir = join(dist, 'assets')
   for (const f of walk(dir).filter((name) => /\.(js|css)$/u.test(name))) {
     const rule = rules.find((r) => new RegExp(r.pattern, 'u').test(f))
-    if (!rule) {
-      continue
-    }
-    const s = measure(join(dir, f))
-    const e = entries[rule.name] ?? { files: 0, raw: 0, gzip: 0, brotli: 0, largest: '', largestGzip: 0 }
-    entries[rule.name] = e
-    e.files += 1
-    e.raw += s.raw
-    e.gzip += s.gzip
-    e.brotli += s.brotli
-    if (s.gzip > e.largestGzip) {
-      Object.assign(e, { largest: f, largestGzip: s.gzip })
-    }
-    if (s.gzip > rule.gzip) {
-      problems.push(`${label} ${f} (${rule.name}): gzip ${s.gzip} > ${rule.gzip}`)
-    }
-    if (s.brotli > rule.brotli) {
-      problems.push(`${label} ${f} (${rule.name}): brotli ${s.brotli} > ${rule.brotli}`)
+    if (rule) {
+      const s = measure(join(dir, f))
+      add(entries, rule.name, f, s)
+      check(rule, f, s, label)
     }
   }
   return entries

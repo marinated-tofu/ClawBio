@@ -1,56 +1,149 @@
 <script setup lang="ts">
+import GuideEnd from '../components/guide/GuideEnd.vue'
+import GuideHead from '../components/guide/GuideHead.vue'
+import GuideStats from '../components/guide/GuideStats.vue'
+import GuideMaterials from '../components/guide/GuideMaterials.vue'
+import GuideTakeaways from '../components/guide/GuideTakeaways.vue'
+import GuideWalkthrough from '../components/guide/GuideWalkthrough.vue'
+import type { GuideCard, GuideIntro, GuideLink, GuideMaterialsData, GuideSetup } from '../guide.ts'
 import { url } from '../url.ts'
 import '../styles/guide.css'
+
+/** The genome's variant counts; `sv` names the structural variants. */
+const genomeStats = (sv: string): [string, string][] => [
+  ['3.7M', 'SNPs'],
+  ['912K', 'Indels'],
+  ['8,925', sv],
+  ['1,387', 'CNVs'],
+]
+const QC_STATS: [string, string][] = [
+  ['2.03', 'Ti/Tv'],
+  ['1.63', 'Het/Hom'],
+]
+const COLAB = 'https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb'
+const NAV: [string, string][] = [
+  ['about', 'About'],
+  ['background', 'Background'],
+  ['materials', 'Materials'],
+  ['walkthrough', 'Walkthrough'],
+  ['results', 'Results'],
+  ['takeaways', 'Takeaways'],
+]
+const TOC: [string, string][] = [
+  ['about', 'What is this dataset?'],
+  ['background', 'Background: WGS Quality and Structural Variants'],
+  ['materials', 'Workshop Materials and Links'],
+  ['walkthrough', 'Step-by-Step Walkthrough'],
+  ['results', 'Understanding Your Results'],
+  ['takeaways', 'Take-Home Messages'],
+]
+const LEAD =
+  'Go beyond SNP chips. Explore 3.7 million SNPs, 912,000 indels, and 8,925 structural variants from a real human genome. Everything runs in Google Colab. No installation, no API keys, no cost.'
+const LINKS: GuideLink[] = [
+  {
+    name: 'Google Colab notebook',
+    href: 'https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb',
+    text: 'Open in Colab',
+    notes: 'Main practical. Runs in browser, free tier.',
+  },
+  {
+    name: 'Zenodo dataset',
+    href: 'https://doi.org/10.5281/zenodo.19297389',
+    text: 'doi:10.5281/zenodo.19297389',
+    notes: 'Full 30x WGS VCF (CC0 licence)',
+  },
+  {
+    name: 'ClawBio GitHub',
+    href: 'https://github.com/ClawBio/ClawBio',
+    text: 'github.com/ClawBio/ClawBio',
+    notes: 'Source code, skills, documentation',
+  },
+  {
+    name: 'Variant interpretation workshop',
+    href: '/workshop-variant-interpretation.html',
+    text: 'Previous workshop',
+    notes: 'SNP chip analysis with 23andMe data',
+    internal: true,
+  },
+  {
+    name: 'Ensembl VEP',
+    href: 'https://www.ensembl.org/info/docs/tools/vep/index.html',
+    text: 'ensembl.org/vep',
+    notes: 'Variant Effect Predictor (public REST API)',
+  },
+  {
+    name: 'ClinVar',
+    href: 'https://www.ncbi.nlm.nih.gov/clinvar/',
+    text: 'ncbi.nlm.nih.gov/clinvar',
+    notes: 'Variant-disease associations database',
+  },
+  {
+    name: 'gnomAD',
+    href: 'https://gnomad.broadinstitute.org/',
+    text: 'gnomad.broadinstitute.org',
+    notes: 'Population allele frequency data',
+  },
+]
+const SKILLS: GuideCard[] = [
+  {
+    title: 'variant-annotation',
+    text: 'Annotates VCF variants via Ensembl VEP REST API. Extracts ClinVar significance, gnomAD frequencies, and assigns Tier 1-4 priority. Outputs report, TSV, and JSON.',
+  },
+  {
+    title: 'pharmgx-reporter',
+    text: 'Pharmacogenomic report from genotype data. 12 genes, 31 SNPs, 51 drugs. CPIC-grounded, zero external dependencies, runs offline. Now compatible with WGS VCF input.',
+  },
+  {
+    title: 'bio-orchestrator',
+    text: 'Routes queries to the right skill automatically. Handles multi-step analyses that span variant annotation, pharmacogenomics, and structural variant exploration.',
+  },
+]
+const OUTPUTS = [
+  'ClawBio loaded successfully',
+  'Skills available: 39',
+  'WGS subsets found: chr20, pgx_loci, nutrigx_loci, sv_calls, cnv_calls',
+]
+const TAKEAWAYS: GuideCard[] = [
+  {
+    title: 'WGS is the gold standard for variant discovery',
+    text: 'Whole-genome sequencing captures SNPs, indels, structural variants, and CNVs in a single assay. No pre-selection bias. No missing positions. If a variant exists in the genome, WGS can find it. SNP arrays, by contrast, only interrogate a fixed set of known positions.',
+  },
+  {
+    title: 'Structural variants are clinically significant but underexplored',
+    text: 'SVs account for an estimated 20% of rare disease diagnoses, yet they are routinely overlooked in standard analysis pipelines. Deletions can remove entire genes. Duplications can double gene dosage. Inversions can disrupt regulatory elements. This genome alone carries 8,925 SVs, most of which have never been individually characterised.',
+  },
+  {
+    title: 'QC metrics are your first line of defence',
+    text: 'Before interpreting a single variant, check Ti/Tv, Het/Hom, and total variant counts. These three numbers catch contamination, pipeline errors, and sample mix-ups faster than any downstream analysis. If the QC is wrong, everything built on top of it is unreliable.',
+  },
+  {
+    title: 'The same genome tells different stories at different resolution',
+    text: 'A 23andMe chip sees 600,000 SNPs and reports carrier status for a handful of conditions. A 30x WGS of the same person reveals 3.7 million SNPs, 912,000 indels, and thousands of structural variants. The biology did not change. The resolution did. Clinical interpretation depends entirely on what you measure.',
+  },
+  {
+    title: 'Open data accelerates science',
+    text: 'This genome was published under CC0 in 2013 (23andMe) and again in 2026 (30x WGS). Both datasets are freely available for anyone to download, analyse, and build upon. Open data enables reproducible science, independent validation, and educational use at no cost. This entire workshop exists because one person chose to share their genome.',
+  },
+  {
+    title: 'Agent-driven analysis makes WGS accessible',
+    text: 'WGS data is large and complex. Analysing it traditionally requires bioinformatics expertise, command-line tools, and significant compute. Agent-driven skills reduce this barrier. The AI routes to the right tool, the tool runs the grounded analysis, and the user reviews structured output. WGS interpretation is no longer limited to specialist bioinformaticians.',
+  },
+]
+const INTRO: GuideIntro = {
+  nav: NAV,
+  toc: TOC,
+  badge: 'Whole-Genome Sequencing Workshop',
+  lead: LEAD,
+  meta: 'Dr Manuel Corpas · University of Westminster · 2026',
+  colab: COLAB,
+}
+const MATERIALS: GuideMaterialsData = { links: LINKS, skills: SKILLS, minutes: 40 }
+const SETUP: GuideSetup = { colab: COLAB, outputs: OUTPUTS }
 </script>
 
 <template>
   <div class="cb-guide">
-    <nav>
-      <a :href="url('/')" class="nav-logo">ClawBio</a>
-      <ul class="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#background">Background</a></li>
-        <li><a href="#materials">Materials</a></li>
-        <li><a href="#walkthrough">Walkthrough</a></li>
-        <li><a href="#results">Results</a></li>
-        <li><a href="#takeaways">Takeaways</a></li>
-      </ul>
-    </nav>
-
-    <div class="hero">
-      <div class="hero-badge">Whole-Genome Sequencing Workshop</div>
-      <h1>Exploring a <em>Personal Genome</em> at 30x Depth</h1>
-      <p class="lead">
-        Go beyond SNP chips. Explore 3.7 million SNPs, 912,000 indels, and 8,925 structural variants from a real human
-        genome. Everything runs in Google Colab. No installation, no API keys, no cost.
-      </p>
-      <p class="hero-meta">Dr Manuel Corpas &middot; University of Westminster &middot; 2026</p>
-      <div class="hero-ctas">
-        <a
-          href="https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb"
-          class="btn btn-primary"
-          target="_blank"
-          >Open in Google Colab</a
-        >
-        <a href="https://github.com/ClawBio/ClawBio" class="btn btn-secondary" target="_blank">GitHub Repository</a>
-      </div>
-    </div>
-
-    <section>
-      <div class="section-inner">
-        <div class="toc">
-          <h3>Contents</h3>
-          <ol>
-            <li><a href="#about">What is this dataset?</a></li>
-            <li><a href="#background">Background: WGS Quality and Structural Variants</a></li>
-            <li><a href="#materials">Workshop Materials and Links</a></li>
-            <li><a href="#walkthrough">Step-by-Step Walkthrough</a></li>
-            <li><a href="#results">Understanding Your Results</a></li>
-            <li><a href="#takeaways">Take-Home Messages</a></li>
-          </ol>
-        </div>
-      </div>
-    </section>
+    <GuideHead :intro="INTRO"> Exploring a <em>Personal Genome</em> at 30x Depth </GuideHead>
 
     <section id="about">
       <div class="section-inner">
@@ -61,12 +154,7 @@ import '../styles/guide.css'
           captures.
         </p>
 
-        <div class="stats-row">
-          <div class="stat-box"><span class="num">3.7M</span><span class="label">SNPs</span></div>
-          <div class="stat-box"><span class="num">912K</span><span class="label">Indels</span></div>
-          <div class="stat-box"><span class="num">8,925</span><span class="label">Structural Variants</span></div>
-          <div class="stat-box"><span class="num">1,387</span><span class="label">CNVs</span></div>
-        </div>
+        <GuideStats :stats="genomeStats('Structural Variants')" />
 
         <div class="slide-deck">
           <div class="slide" data-num="1">
@@ -335,299 +423,146 @@ import '../styles/guide.css'
       </div>
     </section>
 
-    <section id="materials">
-      <div class="section-inner">
-        <p class="section-label">Materials</p>
-        <h2 class="section-title">Workshop materials and links</h2>
-        <p class="section-sub">Everything you need to run the practical. No local installation required.</p>
+    <GuideMaterials :materials="MATERIALS" />
 
-        <h3 class="u-mb-1rem">Essential links</h3>
-        <table class="data-table">
+    <GuideWalkthrough :setup="SETUP">
+      <div class="slide" data-num="Step 1">
+        <h3>Load and explore the chr20 subset (5 minutes)</h3>
+        <p>
+          The notebook loads the chromosome 20 VCF subset. This is a manageable slice of the full genome, small enough
+          to process quickly but large enough to demonstrate real WGS data. You will see:
+        </p>
+        <ul>
+          <li>Total variant count on chr20 (SNPs + indels)</li>
+          <li>Breakdown by variant type: SNPs vs insertions vs deletions</li>
+          <li>Ti/Tv ratio for chr20 (should be close to 2.0)</li>
+          <li>Het/Hom ratio for chr20 (should be close to 1.6)</li>
+        </ul>
+        <div class="code-block">
+          <span class="comment"># Example output</span><br />
+          <span class="cmd">chr20 variants loaded: 98,412</span><br />
+          <span class="cmd">SNPs: 84,291 | Insertions: 6,832 | Deletions: 7,289</span><br />
+          <span class="cmd">Ti/Tv: 2.05 | Het/Hom: 1.61</span>
+        </div>
+        <p class="u-mt-0p6rem">
+          <strong>Discussion point:</strong> Why is the Ti/Tv ratio a useful QC metric? (Transitions are biochemically
+          more likely than transversions. A ratio near 2.0 indicates clean, unbiased variant calls.)
+        </p>
+      </div>
+
+      <div class="slide" data-num="Step 2">
+        <h3>Explore structural variants (8 minutes)</h3>
+        <p>
+          Load the SV VCF and examine the types, sizes, and chromosomal distribution of structural variants across the
+          genome.
+        </p>
+        <ul>
+          <li>Count variants by type: DEL, DUP, INV, BND, INS</li>
+          <li>Plot size distribution of deletions and duplications</li>
+          <li>Identify the largest deletion and the largest duplication</li>
+          <li>Check which genes overlap with large SVs</li>
+        </ul>
+        <div class="code-block">
+          <span class="comment"># SV type counts</span><br />
+          <span class="cmd">DEL: 5,854</span><br />
+          <span class="cmd">BND: 1,413</span><br />
+          <span class="cmd">DUP: 778</span><br />
+          <span class="cmd">INV: 673</span><br />
+          <span class="cmd">INS: 207</span><br />
+          <span class="cmd">Total: 8,925</span>
+        </div>
+        <p class="u-mt-0p6rem">
+          <strong>Discussion point:</strong> Why are deletions the most common SV type? (Deletions are easier to detect
+          from short reads than insertions or complex rearrangements. This is partly biological and partly a detection
+          bias.)
+        </p>
+      </div>
+
+      <div class="slide" data-num="Step 3">
+        <h3>Extract pharmacogenomic variants from WGS (5 minutes)</h3>
+        <p>
+          Load the PGx loci subset extracted from the WGS data. Compare what the whole-genome sequence found at
+          pharmacogenomic loci with what the original 23andMe chip reported.
+        </p>
+        <ul>
+          <li>Load the 5 PGx variants from the WGS subset</li>
+          <li>
+            Cross-reference with the 23andMe findings from the
+            <a :href="url('/workshop-variant-interpretation.html')" class="u-c-accent2">previous workshop</a>
+          </li>
+          <li>Identify any variants that WGS captured but the SNP chip missed</li>
+          <li>Note differences in genotype calling between platforms</li>
+        </ul>
+        <div class="callout">
+          <strong>Why this matters</strong>
+          <p>
+            SNP arrays can only report on positions that are physically printed on the chip. If a pharmacogenomic
+            variant is not on the chip design, it will never appear in results, regardless of whether the patient
+            carries it. WGS has no such blind spots.
+          </p>
+        </div>
+      </div>
+
+      <div class="slide" data-num="Step 4">
+        <h3>Annotate chr20 variants (5 minutes)</h3>
+        <p>
+          Run the <code>variant-annotation</code> skill on a selection of chr20 variants. The Ensembl VEP REST API has a
+          limit of 200 variants per batch, so the notebook selects a clinically relevant subset.
+        </p>
+        <ul>
+          <li>Select variants in coding regions on chr20</li>
+          <li>Submit to VEP for functional annotation</li>
+          <li>Retrieve ClinVar significance and gnomAD frequencies</li>
+          <li>Review the prioritised output: Tier 1 through Tier 4</li>
+        </ul>
+        <div class="code-block">
+          <span class="comment"># Run annotation on chr20 coding variants</span><br />
+          <span class="cmd">python clawbio.py run variant-annotation --input chr20_coding.vcf --output report/</span
+          ><br />
+          <span class="out">Annotated 87 variants. 1 Tier 1 (pathogenic). 4 Tier 2 (drug response). Report saved.</span>
+        </div>
+      </div>
+
+      <div class="slide" data-num="Step 5">
+        <h3>Exercises (15 minutes, independent work)</h3>
+        <p>Three exercises for students:</p>
+        <table class="data-table u-mt-0p8rem">
           <thead>
             <tr>
-              <th>Resource</th>
-              <th>Link</th>
-              <th>Notes</th>
+              <th>Exercise</th>
+              <th>Task</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Google Colab notebook</strong></td>
+              <td><strong>5a</strong></td>
               <td>
-                <a
-                  href="https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb"
-                  target="_blank"
-                  class="u-c-accent2"
-                  >Open in Colab</a
-                >
+                Compare WGS PGx findings with the 23andMe PGx results from the previous workshop. Which variants are
+                shared? Which are unique to WGS?
               </td>
-              <td>Main practical. Runs in browser, free tier.</td>
+              <td>Required</td>
             </tr>
             <tr>
-              <td><strong>Zenodo dataset</strong></td>
+              <td><strong>5b</strong></td>
               <td>
-                <a href="https://doi.org/10.5281/zenodo.19297389" target="_blank" class="u-c-accent2"
-                  >doi:10.5281/zenodo.19297389</a
-                >
+                Pick the largest structural variant (by size) from the SV callset. What genes does it overlap? What is
+                the likely functional impact? Search ClinVar and gnomAD for supporting evidence.
               </td>
-              <td>Full 30x WGS VCF (CC0 licence)</td>
+              <td>Required</td>
             </tr>
             <tr>
-              <td><strong>ClawBio GitHub</strong></td>
+              <td><strong>5c</strong></td>
               <td>
-                <a href="https://github.com/ClawBio/ClawBio" target="_blank" class="u-c-accent2"
-                  >github.com/ClawBio/ClawBio</a
-                >
+                From the chr20 annotation results, identify any variants not present in ClinVar. These are novel or
+                unclassified. Would you report them? What additional evidence would you need?
               </td>
-              <td>Source code, skills, documentation</td>
-            </tr>
-            <tr>
-              <td><strong>Variant interpretation workshop</strong></td>
-              <td><a :href="url('/workshop-variant-interpretation.html')" class="u-c-accent2">Previous workshop</a></td>
-              <td>SNP chip analysis with 23andMe data</td>
-            </tr>
-            <tr>
-              <td><strong>Ensembl VEP</strong></td>
-              <td>
-                <a href="https://www.ensembl.org/info/docs/tools/vep/index.html" target="_blank" class="u-c-accent2"
-                  >ensembl.org/vep</a
-                >
-              </td>
-              <td>Variant Effect Predictor (public REST API)</td>
-            </tr>
-            <tr>
-              <td><strong>ClinVar</strong></td>
-              <td>
-                <a href="https://www.ncbi.nlm.nih.gov/clinvar/" target="_blank" class="u-c-accent2"
-                  >ncbi.nlm.nih.gov/clinvar</a
-                >
-              </td>
-              <td>Variant-disease associations database</td>
-            </tr>
-            <tr>
-              <td><strong>gnomAD</strong></td>
-              <td>
-                <a href="https://gnomad.broadinstitute.org/" target="_blank" class="u-c-accent2"
-                  >gnomad.broadinstitute.org</a
-                >
-              </td>
-              <td>Population allele frequency data</td>
+              <td>Optional</td>
             </tr>
           </tbody>
         </table>
-
-        <h3 class="u-mt-2p5rem-mb-1rem">Skills used in this workshop</h3>
-        <div class="card-grid">
-          <div class="card">
-            <h3>variant-annotation</h3>
-            <p>
-              Annotates VCF variants via Ensembl VEP REST API. Extracts ClinVar significance, gnomAD frequencies, and
-              assigns Tier 1-4 priority. Outputs report, TSV, and JSON.
-            </p>
-          </div>
-          <div class="card">
-            <h3>pharmgx-reporter</h3>
-            <p>
-              Pharmacogenomic report from genotype data. 12 genes, 31 SNPs, 51 drugs. CPIC-grounded, zero external
-              dependencies, runs offline. Now compatible with WGS VCF input.
-            </p>
-          </div>
-          <div class="card">
-            <h3>bio-orchestrator</h3>
-            <p>
-              Routes queries to the right skill automatically. Handles multi-step analyses that span variant annotation,
-              pharmacogenomics, and structural variant exploration.
-            </p>
-          </div>
-        </div>
-
-        <h3 class="u-mt-2p5rem-mb-1rem">Requirements</h3>
-        <ul class="checklist">
-          <li>A Google account (for Colab access)</li>
-          <li>A web browser (Chrome, Firefox, or Safari)</li>
-          <li>No installation, no API keys, no payment required</li>
-          <li>Approximately 40 minutes for the guided practical</li>
-        </ul>
       </div>
-    </section>
-
-    <section id="walkthrough" class="alt-bg">
-      <div class="section-inner">
-        <p class="section-label">Walkthrough</p>
-        <h2 class="section-title">Step-by-step workshop instructions</h2>
-        <p class="section-sub">
-          Open the
-          <a
-            href="https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb"
-            target="_blank"
-            class="u-c-accent2"
-            >Colab notebook</a
-          >
-          and follow along.
-        </p>
-
-        <div class="slide-deck">
-          <div class="slide" data-num="Step 0">
-            <h3>Setup (2 minutes)</h3>
-            <p>
-              Run the first two code cells. They clone the ClawBio repository and install dependencies
-              (<code>pysam</code>, <code>requests</code>, <code>pandas</code>, <code>matplotlib</code>). You should see:
-            </p>
-            <div class="code-block">
-              <span class="out">ClawBio loaded successfully</span><br />
-              <span class="out">Skills available: 39</span><br />
-              <span class="out">WGS subsets found: chr20, pgx_loci, nutrigx_loci, sv_calls, cnv_calls</span>
-            </div>
-            <div class="callout warn">
-              <strong>If Colab is slow</strong>
-              <p>
-                The git clone takes 10-20 seconds. If it times out, click "Runtime > Restart and run all". The Colab
-                free tier occasionally throttles new sessions.
-              </p>
-            </div>
-          </div>
-
-          <div class="slide" data-num="Step 1">
-            <h3>Load and explore the chr20 subset (5 minutes)</h3>
-            <p>
-              The notebook loads the chromosome 20 VCF subset. This is a manageable slice of the full genome, small
-              enough to process quickly but large enough to demonstrate real WGS data. You will see:
-            </p>
-            <ul>
-              <li>Total variant count on chr20 (SNPs + indels)</li>
-              <li>Breakdown by variant type: SNPs vs insertions vs deletions</li>
-              <li>Ti/Tv ratio for chr20 (should be close to 2.0)</li>
-              <li>Het/Hom ratio for chr20 (should be close to 1.6)</li>
-            </ul>
-            <div class="code-block">
-              <span class="comment"># Example output</span><br />
-              <span class="cmd">chr20 variants loaded: 98,412</span><br />
-              <span class="cmd">SNPs: 84,291 | Insertions: 6,832 | Deletions: 7,289</span><br />
-              <span class="cmd">Ti/Tv: 2.05 | Het/Hom: 1.61</span>
-            </div>
-            <p class="u-mt-0p6rem">
-              <strong>Discussion point:</strong> Why is the Ti/Tv ratio a useful QC metric? (Transitions are
-              biochemically more likely than transversions. A ratio near 2.0 indicates clean, unbiased variant calls.)
-            </p>
-          </div>
-
-          <div class="slide" data-num="Step 2">
-            <h3>Explore structural variants (8 minutes)</h3>
-            <p>
-              Load the SV VCF and examine the types, sizes, and chromosomal distribution of structural variants across
-              the genome.
-            </p>
-            <ul>
-              <li>Count variants by type: DEL, DUP, INV, BND, INS</li>
-              <li>Plot size distribution of deletions and duplications</li>
-              <li>Identify the largest deletion and the largest duplication</li>
-              <li>Check which genes overlap with large SVs</li>
-            </ul>
-            <div class="code-block">
-              <span class="comment"># SV type counts</span><br />
-              <span class="cmd">DEL: 5,854</span><br />
-              <span class="cmd">BND: 1,413</span><br />
-              <span class="cmd">DUP: 778</span><br />
-              <span class="cmd">INV: 673</span><br />
-              <span class="cmd">INS: 207</span><br />
-              <span class="cmd">Total: 8,925</span>
-            </div>
-            <p class="u-mt-0p6rem">
-              <strong>Discussion point:</strong> Why are deletions the most common SV type? (Deletions are easier to
-              detect from short reads than insertions or complex rearrangements. This is partly biological and partly a
-              detection bias.)
-            </p>
-          </div>
-
-          <div class="slide" data-num="Step 3">
-            <h3>Extract pharmacogenomic variants from WGS (5 minutes)</h3>
-            <p>
-              Load the PGx loci subset extracted from the WGS data. Compare what the whole-genome sequence found at
-              pharmacogenomic loci with what the original 23andMe chip reported.
-            </p>
-            <ul>
-              <li>Load the 5 PGx variants from the WGS subset</li>
-              <li>
-                Cross-reference with the 23andMe findings from the
-                <a :href="url('/workshop-variant-interpretation.html')" class="u-c-accent2">previous workshop</a>
-              </li>
-              <li>Identify any variants that WGS captured but the SNP chip missed</li>
-              <li>Note differences in genotype calling between platforms</li>
-            </ul>
-            <div class="callout">
-              <strong>Why this matters</strong>
-              <p>
-                SNP arrays can only report on positions that are physically printed on the chip. If a pharmacogenomic
-                variant is not on the chip design, it will never appear in results, regardless of whether the patient
-                carries it. WGS has no such blind spots.
-              </p>
-            </div>
-          </div>
-
-          <div class="slide" data-num="Step 4">
-            <h3>Annotate chr20 variants (5 minutes)</h3>
-            <p>
-              Run the <code>variant-annotation</code> skill on a selection of chr20 variants. The Ensembl VEP REST API
-              has a limit of 200 variants per batch, so the notebook selects a clinically relevant subset.
-            </p>
-            <ul>
-              <li>Select variants in coding regions on chr20</li>
-              <li>Submit to VEP for functional annotation</li>
-              <li>Retrieve ClinVar significance and gnomAD frequencies</li>
-              <li>Review the prioritised output: Tier 1 through Tier 4</li>
-            </ul>
-            <div class="code-block">
-              <span class="comment"># Run annotation on chr20 coding variants</span><br />
-              <span class="cmd">python clawbio.py run variant-annotation --input chr20_coding.vcf --output report/</span
-              ><br />
-              <span class="out"
-                >Annotated 87 variants. 1 Tier 1 (pathogenic). 4 Tier 2 (drug response). Report saved.</span
-              >
-            </div>
-          </div>
-
-          <div class="slide" data-num="Step 5">
-            <h3>Exercises (15 minutes, independent work)</h3>
-            <p>Three exercises for students:</p>
-            <table class="data-table u-mt-0p8rem">
-              <thead>
-                <tr>
-                  <th>Exercise</th>
-                  <th>Task</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>5a</strong></td>
-                  <td>
-                    Compare WGS PGx findings with the 23andMe PGx results from the previous workshop. Which variants are
-                    shared? Which are unique to WGS?
-                  </td>
-                  <td>Required</td>
-                </tr>
-                <tr>
-                  <td><strong>5b</strong></td>
-                  <td>
-                    Pick the largest structural variant (by size) from the SV callset. What genes does it overlap? What
-                    is the likely functional impact? Search ClinVar and gnomAD for supporting evidence.
-                  </td>
-                  <td>Required</td>
-                </tr>
-                <tr>
-                  <td><strong>5c</strong></td>
-                  <td>
-                    From the chr20 annotation results, identify any variants not present in ClinVar. These are novel or
-                    unclassified. Would you report them? What additional evidence would you need?
-                  </td>
-                  <td>Optional</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
+    </GuideWalkthrough>
 
     <section id="results">
       <div class="section-inner">
@@ -726,14 +661,7 @@ import '../styles/guide.css'
         </table>
 
         <h3 class="u-mt-2p5rem-mb-1rem">Key statistics from this genome</h3>
-        <div class="stats-row">
-          <div class="stat-box"><span class="num">3.7M</span><span class="label">SNPs</span></div>
-          <div class="stat-box"><span class="num">912K</span><span class="label">Indels</span></div>
-          <div class="stat-box"><span class="num">8,925</span><span class="label">SVs</span></div>
-          <div class="stat-box"><span class="num">1,387</span><span class="label">CNVs</span></div>
-          <div class="stat-box"><span class="num">2.03</span><span class="label">Ti/Tv</span></div>
-          <div class="stat-box"><span class="num">1.63</span><span class="label">Het/Hom</span></div>
-        </div>
+        <GuideStats :stats="[...genomeStats('SVs'), ...QC_STATS]" />
 
         <div class="callout u-mt-1p5rem">
           <strong>What WGS found that the SNP chip missed</strong>
@@ -756,131 +684,8 @@ import '../styles/guide.css'
       </div>
     </section>
 
-    <section id="takeaways" class="alt-bg">
-      <div class="section-inner">
-        <p class="section-label">Summary</p>
-        <h2 class="section-title">Take-home messages</h2>
+    <GuideTakeaways :items="TAKEAWAYS" />
 
-        <div class="card-grid u-cols-1fr">
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">1</span>
-            <div>
-              <h3>WGS is the gold standard for variant discovery</h3>
-              <p>
-                Whole-genome sequencing captures SNPs, indels, structural variants, and CNVs in a single assay. No
-                pre-selection bias. No missing positions. If a variant exists in the genome, WGS can find it. SNP
-                arrays, by contrast, only interrogate a fixed set of known positions.
-              </p>
-            </div>
-          </div>
-
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">2</span>
-            <div>
-              <h3>Structural variants are clinically significant but underexplored</h3>
-              <p>
-                SVs account for an estimated 20% of rare disease diagnoses, yet they are routinely overlooked in
-                standard analysis pipelines. Deletions can remove entire genes. Duplications can double gene dosage.
-                Inversions can disrupt regulatory elements. This genome alone carries 8,925 SVs, most of which have
-                never been individually characterised.
-              </p>
-            </div>
-          </div>
-
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">3</span>
-            <div>
-              <h3>QC metrics are your first line of defence</h3>
-              <p>
-                Before interpreting a single variant, check Ti/Tv, Het/Hom, and total variant counts. These three
-                numbers catch contamination, pipeline errors, and sample mix-ups faster than any downstream analysis. If
-                the QC is wrong, everything built on top of it is unreliable.
-              </p>
-            </div>
-          </div>
-
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">4</span>
-            <div>
-              <h3>The same genome tells different stories at different resolution</h3>
-              <p>
-                A 23andMe chip sees 600,000 SNPs and reports carrier status for a handful of conditions. A 30x WGS of
-                the same person reveals 3.7 million SNPs, 912,000 indels, and thousands of structural variants. The
-                biology did not change. The resolution did. Clinical interpretation depends entirely on what you
-                measure.
-              </p>
-            </div>
-          </div>
-
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">5</span>
-            <div>
-              <h3>Open data accelerates science</h3>
-              <p>
-                This genome was published under CC0 in 2013 (23andMe) and again in 2026 (30x WGS). Both datasets are
-                freely available for anyone to download, analyse, and build upon. Open data enables reproducible
-                science, independent validation, and educational use at no cost. This entire workshop exists because one
-                person chose to share their genome.
-              </p>
-            </div>
-          </div>
-
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">6</span>
-            <div>
-              <h3>Agent-driven analysis makes WGS accessible</h3>
-              <p>
-                WGS data is large and complex. Analysing it traditionally requires bioinformatics expertise,
-                command-line tools, and significant compute. Agent-driven skills reduce this barrier. The AI routes to
-                the right tool, the tool runs the grounded analysis, and the user reviews structured output. WGS
-                interpretation is no longer limited to specialist bioinformaticians.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="callout danger u-mt-2rem">
-          <strong>Medical disclaimer</strong>
-          <p>
-            ClawBio is a research and educational tool. It is not a medical device and does not provide clinical
-            diagnoses. The findings discussed in this workshop are for educational purposes only. Consult a healthcare
-            professional before making any medical decisions based on genetic data.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="section-inner u-ta-center">
-        <p class="section-label">Get involved</p>
-        <h2 class="section-title">Continue exploring</h2>
-        <p class="section-sub u-m-0-auto-2rem">
-          ClawBio has 39 skills covering pharmacogenomics, ancestry analysis, equity scoring, single-cell RNA-seq, GWAS,
-          proteomics, metagenomics, and more.
-        </p>
-        <div class="hero-ctas">
-          <a
-            href="https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb"
-            class="btn btn-primary"
-            target="_blank"
-            >Open the Colab Notebook</a
-          >
-          <a href="https://github.com/ClawBio/ClawBio" class="btn btn-secondary" target="_blank"
-            >Browse Skills on GitHub</a
-          >
-          <a href="https://clawbio.ai/join/slack/" class="btn btn-secondary" target="_blank">Join the Slack</a>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <p>
-        <a href="https://github.com/ClawBio/ClawBio">GitHub</a> &middot;
-        <a href="https://clawbio.ai/join/slack/">Slack</a> &middot;
-        <a href="https://t.me/ClawBioContributors">Telegram</a> &middot;
-        <a href="https://t.me/RoboTerri_bot">Try RoboTerri</a>
-      </p>
-      <p class="u-mt-0p8rem">ClawBio is open-source under MIT licence. Made by the ClawBio community.</p>
-    </footer>
+    <GuideEnd :colab="COLAB" />
   </div>
 </template>

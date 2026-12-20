@@ -11,7 +11,7 @@ export interface Contributor {
   contributions: number
 }
 
-export interface ContributorData {
+interface ContributorData {
   contributors: Contributor[]
   /** Where the list came from: the live API or the snapshot. */
   source: string
@@ -40,12 +40,17 @@ function snapshot(reason: string): ContributorData {
   return { contributors: data.contributors, source: `snapshot of ${data.fetched}` }
 }
 
-async function fetchAll(): Promise<ContributorData> {
+function requestHeaders(): Record<string, string> {
   const token = process.env['GH_TOKEN'] ?? process.env['GITHUB_TOKEN']
   const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'clawbio-docs' }
   if (token) {
     headers['Authorization'] = `Bearer ${token}`
   }
+  return headers
+}
+
+async function fetchAll(): Promise<ContributorData> {
+  const headers = requestHeaders()
   // Three pages of 100 in parallel; empty pages past the end cost nothing.
   const responses = await Promise.all(
     [1, 2, 3].map((page) => fetch(`${API}&page=${String(page)}`, { headers, signal: AbortSignal.timeout(10_000) })),

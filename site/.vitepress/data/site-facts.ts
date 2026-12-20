@@ -17,7 +17,7 @@ export interface SiteFacts extends GithubFacts {
   githubSource: string
 }
 
-export interface CatalogFlags {
+interface CatalogFlags {
   has_demo?: boolean
   has_script?: boolean
 }

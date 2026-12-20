@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, provide, ref } from 'vue'
+import NativeSkillRow from '../components/NativeSkillRow.vue'
+import RepoRows from '../components/RepoRows.vue'
+import SortableHead from '../components/SortableHead.vue'
 import {
-  MARK_ICON,
-  READINESS_LABEL,
+  REPO_TABLE,
   nativeSkills,
-  nextSort,
   repoColumns,
   repoCount,
   repoMatches,
@@ -35,30 +36,18 @@ const shown = computed(() => new Set(repos.filter((r) => repoMatches(r, query.va
 const ready = repos.filter((r) => r.readiness === 'ready').length
 const partial = repos.filter((r) => r.readiness === 'partial').length
 
-const ariaSort = (sort: Sort | null, column: number): 'ascending' | 'descending' | undefined => {
-  if (sort?.column !== column) {
-    return undefined
-  }
-  return sort.ascending ? 'ascending' : 'descending'
-}
-const headerClass = (sort: Sort | null, column: number, align?: string): (string | undefined)[] => [
-  sort?.column === column ? 'sorted' : undefined,
-  sort?.column === column && !sort.ascending ? 'desc' : undefined,
-  align === 'right' ? 'u-ta-right' : undefined,
-  align === 'center' ? 'u-ta-center' : undefined,
-]
-
-function toggle(name: string, event: Event): void {
-  // A click on the repository's own link follows the link and leaves the checklist as it is.
-  if (event.target instanceof Element && event.target.closest('a')) {
-    return
-  }
+function toggle(name: string): void {
   const next = new Set(open.value)
   if (!next.delete(name)) {
     next.add(name)
   }
   open.value = next
 }
+provide(REPO_TABLE, {
+  shown: (name) => shown.value.has(name),
+  isOpen: (name) => open.value.has(name),
+  toggle,
+})
 </script>
 
 <template>
@@ -132,61 +121,9 @@ function toggle(name: string, event: Event): void {
 
       <div class="table-wrap fade-in delay-4">
         <table class="s-table">
-          <thead>
-            <tr>
-              <th
-                v-for="(column, i) in repoColumns"
-                :key="column.label"
-                :class="headerClass(repoSort, i, column.align)"
-                :aria-sort="ariaSort(repoSort, i)"
-              >
-                <button type="button" class="sort" @click="repoSort = nextSort(repoSort, i)">
-                  {{ column.label }} <span class="sort-arrow" aria-hidden="true">&#9650;</span>
-                </button>
-              </th>
-            </tr>
-          </thead>
+          <SortableHead v-model="repoSort" :columns="repoColumns" />
           <tbody>
-            <template v-for="repo in sortedRepos" :key="repo.name">
-              <tr
-                v-show="shown.has(repo.name)"
-                class="clickable"
-                tabindex="0"
-                :aria-expanded="open.has(repo.name)"
-                @click="toggle(repo.name, $event)"
-                @keydown.enter.self="toggle(repo.name, $event)"
-                @keydown.space.self.prevent="toggle(repo.name, $event)"
-              >
-                <td>
-                  <div class="col-repo">
-                    <span class="org">{{ repo.org }}</span><a :href="repo.url" target="_blank">{{ repo.name }}</a>
-                  </div>
-                </td>
-                <td class="col-desc">{{ repo.description }}</td>
-                <td class="col-num u-ta-right">{{ repo.skills }}</td>
-                <td class="col-stars u-ta-right">&#9733; {{ repo.starsText }}</td>
-                <td class="col-forks u-ta-right">&#9741; {{ repo.forksText }}</td>
-                <td>
-                  <span class="readiness" :class="repo.readiness">{{ READINESS_LABEL[repo.readiness] }}</span>
-                </td>
-                <td>
-                  <div class="col-tags">
-                    <span v-for="tag in repo.tags" :key="tag" class="tag">{{ tag }}</span>
-                  </div>
-                </td>
-              </tr>
-              <tr v-show="shown.has(repo.name)" class="detail-row" :class="{ open: open.has(repo.name) }">
-                <td colspan="7">
-                  <div class="detail-inner">
-                    <div class="detail-grid">
-                      <div v-for="[mark, text] in repo.checklist" :key="text" class="chk">
-                        <span class="ico" :class="mark">{{ MARK_ICON[mark] }}</span><span>{{ text }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </template>
+            <RepoRows v-for="repo in sortedRepos" :key="repo.name" :repo="repo" />
           </tbody>
         </table>
       </div>
@@ -198,42 +135,9 @@ function toggle(name: string, event: Event): void {
 
       <div class="table-wrap fade-in">
         <table class="s-table">
-          <thead>
-            <tr>
-              <th
-                v-for="(column, i) in skillColumns"
-                :key="column.label"
-                :class="headerClass(skillSort, i, column.align)"
-                :aria-sort="ariaSort(skillSort, i)"
-              >
-                <button type="button" class="sort" @click="skillSort = nextSort(skillSort, i)">
-                  {{ column.label }} <span class="sort-arrow" aria-hidden="true">&#9650;</span>
-                </button>
-              </th>
-            </tr>
-          </thead>
+          <SortableHead v-model="skillSort" :columns="skillColumns" />
           <tbody>
-            <tr v-for="skill in sortedSkills" :key="skill.name">
-              <td>
-                <div class="skill-name-cell">
-                  <span class="skill-emoji">{{ skill.emoji }}</span><span class="skill-name">{{ skill.name }}</span>
-                </div>
-              </td>
-              <td class="skill-desc-text">{{ skill.description }}</td>
-              <td>
-                <span class="status-dot" :class="skill.live ? 'live' : 'beta'"></span
-                ><span class="status-label">{{ skill.status }}</span>
-              </td>
-              <td :class="skill.python ? 'u-ta-center-c-accent-green' : 'u-ta-center-c-text-muted'">
-                {{ skill.python ? MARK_ICON.y : MARK_ICON.n }}
-              </td>
-              <td :class="skill.tests === null ? 'u-ta-center-c-text-muted' : 'u-ta-center-c-accent-green-plus2'">
-                {{ skill.tests ?? MARK_ICON.n }}
-              </td>
-              <td :class="skill.demo ? 'u-ta-center-c-accent-green' : 'u-ta-center-c-text-muted'">
-                {{ skill.demo ? MARK_ICON.y : MARK_ICON.n }}
-              </td>
-            </tr>
+            <NativeSkillRow v-for="skill in sortedSkills" :key="skill.name" :skill="skill" />
           </tbody>
         </table>
       </div>

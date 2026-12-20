@@ -1,59 +1,147 @@
 <script setup lang="ts">
-import { url } from '../url.ts'
+import GuideEnd from '../components/guide/GuideEnd.vue'
+import GuideHead from '../components/guide/GuideHead.vue'
+import GuideMaterials from '../components/guide/GuideMaterials.vue'
+import GuideTakeaways from '../components/guide/GuideTakeaways.vue'
+import GuideWalkthrough from '../components/guide/GuideWalkthrough.vue'
+import type { GuideCard, GuideIntro, GuideLink, GuideMaterialsData, GuideSetup } from '../guide.ts'
 import '../styles/guide.css'
+
+const COLAB =
+  'https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb'
+const NAV: [string, string][] = [
+  ['about', 'About'],
+  ['community', 'Community'],
+  ['background', 'Background'],
+  ['materials', 'Materials'],
+  ['walkthrough', 'Walkthrough'],
+  ['results', 'Results'],
+  ['takeaways', 'Takeaways'],
+]
+const TOC: [string, string][] = [
+  ['about', 'What is ClawBio?'],
+  ['problem', 'The Problem it Addresses'],
+  ['community', 'Community and Growth'],
+  ['background', 'Background: Variant Interpretation'],
+  ['materials', 'Workshop Materials and Links'],
+  ['walkthrough', 'Step-by-Step Walkthrough'],
+  ['results', 'Understanding Your Results'],
+  ['takeaways', 'Take-Home Messages'],
+]
+const LEAD =
+  'Hands-on with a real human genome. Annotate clinically relevant variants, interpret pharmacogenomic findings, and understand what AI changes (and does not change) about genomic analysis.'
+const LINKS: GuideLink[] = [
+  {
+    name: 'Google Colab notebook',
+    href: 'https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb',
+    text: 'Open in Colab',
+    notes: 'Main practical. Runs in browser, free tier.',
+  },
+  {
+    name: 'Lecture slides (PPTX)',
+    href: 'https://github.com/ClawBio/ClawBio/raw/main/slides/OpenClaw-Bio-10-Tips.pptx',
+    text: 'Download',
+    notes: 'ClawBio overview deck',
+  },
+  {
+    name: 'ClawBio GitHub',
+    href: 'https://github.com/ClawBio/ClawBio',
+    text: 'github.com/ClawBio/ClawBio',
+    notes: 'Source code, skills, documentation',
+  },
+  {
+    name: 'Corpasome paper',
+    href: 'https://doi.org/10.1186/1751-0473-8-13',
+    text: 'doi:10.1186/1751-0473-8-13',
+    notes: 'Corpas (2013), Source Code Biol Med',
+  },
+  {
+    name: 'Ensembl VEP',
+    href: 'https://www.ensembl.org/info/docs/tools/vep/index.html',
+    text: 'ensembl.org/vep',
+    notes: 'Variant Effect Predictor (public REST API)',
+  },
+  {
+    name: 'ClinVar',
+    href: 'https://www.ncbi.nlm.nih.gov/clinvar/',
+    text: 'ncbi.nlm.nih.gov/clinvar',
+    notes: 'Variant-disease associations database',
+  },
+  {
+    name: 'gnomAD',
+    href: 'https://gnomad.broadinstitute.org/',
+    text: 'gnomad.broadinstitute.org',
+    notes: 'Population allele frequency data',
+  },
+  {
+    name: 'CPIC Guidelines',
+    href: 'https://cpicpgx.org/',
+    text: 'cpicpgx.org',
+    notes: 'Pharmacogenomics clinical guidelines',
+  },
+  {
+    name: 'ACMG Standards',
+    href: 'https://doi.org/10.1038/gim.2015.30',
+    text: 'Richards et al. (2015)',
+    notes: 'Genetics in Medicine 17(5):405-24',
+  },
+]
+const SKILLS: GuideCard[] = [
+  {
+    title: 'variant-annotation',
+    text: 'Annotates VCF variants via Ensembl VEP REST API. Extracts ClinVar significance, gnomAD frequencies, and assigns Tier 1-4 priority. Outputs report, TSV, and JSON.',
+  },
+  {
+    title: 'pharmgx-reporter',
+    text: 'Pharmacogenomic report from 23andMe/AncestryDNA data. 12 genes, 31 SNPs, 51 drugs. CPIC-grounded, zero external dependencies, runs offline.',
+  },
+  {
+    title: 'clinpgx',
+    text: 'Deep gene-drug lookup via the ClinPGx API. Provides detailed CPIC guideline context, PharmGKB annotations, and FDA label information.',
+  },
+]
+const OUTPUTS = ['ClawBio loaded successfully', 'Skills available: 39']
+const TAKEAWAYS: GuideCard[] = [
+  {
+    title: 'The fundamentals have not changed',
+    text: 'Variant interpretation still requires understanding of molecular biology, population genetics, clinical context, and the ACMG framework. AI accelerates the mechanical steps (annotation, database lookups, prioritisation), but it does not replace the human judgement needed to decide whether a variant is clinically actionable.',
+  },
+  {
+    title: 'Speed has changed dramatically',
+    text: 'What used to take a bioinformatician days (downloading tools, configuring environments, running VEP, parsing output, cross-referencing databases) now takes minutes with agent-driven skills. The bottleneck shifts from data processing to interpretation and clinical decision-making.',
+  },
+  {
+    title: 'Pharmacogenomics is actionable today',
+    text: 'Drug-gene interactions like warfarin/CYP2C9/VKORC1 are well-established, guideline-supported, and directly affect prescribing decisions. This is not hypothetical future medicine. It is already implemented in leading hospitals through pre-emptive PGx testing.',
+  },
+  {
+    title: 'VUS is the honest answer',
+    text: 'Over half of all variants in ClinVar are classified as VUS. The backlog is growing faster than reclassification efforts. Communicating uncertainty to patients, rather than overpromising on what genomics can deliver, is a core skill for anyone working in this field.',
+  },
+  {
+    title: 'Equity gaps are real and growing',
+    text: 'AI systems trained on biased data amplify existing disparities. A variant that appears benign in European databases may be pathogenic in an understudied population. Every genomic analysis should consider the ancestry context of the individual and the reference databases being queried.',
+  },
+  {
+    title: 'Open data enables open science',
+    text: 'This entire workshop runs on a CC0-licensed genome, open-source skills, free public APIs, and a free Colab notebook. Reproducible, accessible, and transparent. Anyone in the world can run the same analysis and get the same results. That is the standard to aim for.',
+  },
+]
+const INTRO: GuideIntro = {
+  nav: NAV,
+  toc: TOC,
+  badge: 'Systems Biology Workshop',
+  lead: LEAD,
+  meta: 'Dr Manuel Corpas · University of Westminster · 27 March 2026',
+  colab: COLAB,
+}
+const MATERIALS: GuideMaterialsData = { links: LINKS, skills: SKILLS, minutes: 30 }
+const SETUP: GuideSetup = { colab: COLAB, outputs: OUTPUTS }
 </script>
 
 <template>
   <div class="cb-guide">
-    <nav>
-      <a :href="url('/')" class="nav-logo">ClawBio</a>
-      <ul class="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#community">Community</a></li>
-        <li><a href="#background">Background</a></li>
-        <li><a href="#materials">Materials</a></li>
-        <li><a href="#walkthrough">Walkthrough</a></li>
-        <li><a href="#results">Results</a></li>
-        <li><a href="#takeaways">Takeaways</a></li>
-      </ul>
-    </nav>
-
-    <div class="hero">
-      <div class="hero-badge">Systems Biology Workshop</div>
-      <h1>Agentic <em>Variant Interpretation</em></h1>
-      <p class="lead">
-        Hands-on with a real human genome. Annotate clinically relevant variants, interpret pharmacogenomic findings,
-        and understand what AI changes (and does not change) about genomic analysis.
-      </p>
-      <p class="hero-meta">Dr Manuel Corpas &middot; University of Westminster &middot; 27 March 2026</p>
-      <div class="hero-ctas">
-        <a
-          href="https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb"
-          class="btn btn-primary"
-          target="_blank"
-          >Open in Google Colab</a
-        >
-        <a href="https://github.com/ClawBio/ClawBio" class="btn btn-secondary" target="_blank">GitHub Repository</a>
-      </div>
-    </div>
-
-    <section>
-      <div class="section-inner">
-        <div class="toc">
-          <h3>Contents</h3>
-          <ol>
-            <li><a href="#about">What is ClawBio?</a></li>
-            <li><a href="#problem">The Problem it Addresses</a></li>
-            <li><a href="#community">Community and Growth</a></li>
-            <li><a href="#background">Background: Variant Interpretation</a></li>
-            <li><a href="#materials">Workshop Materials and Links</a></li>
-            <li><a href="#walkthrough">Step-by-Step Walkthrough</a></li>
-            <li><a href="#results">Understanding Your Results</a></li>
-            <li><a href="#takeaways">Take-Home Messages</a></li>
-          </ol>
-        </div>
-      </div>
-    </section>
+    <GuideHead :intro="INTRO"> Agentic <em>Variant Interpretation</em> </GuideHead>
 
     <section id="about">
       <div class="section-inner">
@@ -414,285 +502,114 @@ import '../styles/guide.css'
       </div>
     </section>
 
-    <section id="materials">
-      <div class="section-inner">
-        <p class="section-label">Materials</p>
-        <h2 class="section-title">Workshop materials and links</h2>
-        <p class="section-sub">Everything you need to run the practical. No local installation required.</p>
+    <GuideMaterials :materials="MATERIALS" />
 
-        <h3 class="u-mb-1rem">Essential links</h3>
-        <table class="data-table">
+    <GuideWalkthrough :setup="SETUP">
+      <div class="slide" data-num="Step 1">
+        <h3>Explore the Corpasome (5 minutes)</h3>
+        <p>The notebook loads Manuel Corpas's 23andMe genotype file (gzipped, ~600,000 SNPs). You will see:</p>
+        <ul>
+          <li>The 23andMe file format: rsID, chromosome, position, genotype</li>
+          <li>Total SNP count across all chromosomes</li>
+          <li>A per-chromosome breakdown showing Chr 1 has the most variants and Chr 22 the fewest</li>
+        </ul>
+        <p class="u-mt-0p6rem">
+          <strong>Discussion point:</strong> Why does chromosome 1 have the most SNPs? (It is the largest chromosome,
+          ~249 Mb.)
+        </p>
+      </div>
+
+      <div class="slide" data-num="Step 2">
+        <h3>Convert to VCF (3 minutes)</h3>
+        <p>
+          The notebook extracts 21 clinically relevant variants from the full genotype file and converts them to VCF
+          format. These span:
+        </p>
+        <ul>
+          <li><strong>Pharmacogenomics</strong>: CYP2C19, CYP2C9, CYP2D6, VKORC1, TPMT, MTHFR</li>
+          <li><strong>Cancer risk</strong>: BRCA1, TP53</li>
+          <li><strong>Cardiovascular</strong>: Factor V (F5), Prothrombin (F2), HFE</li>
+          <li><strong>Other Mendelian</strong>: CFTR, APOE, SERPINA1</li>
+        </ul>
+        <p class="u-mt-0p6rem">
+          The output VCF is small enough to annotate in seconds using the free Ensembl REST API.
+        </p>
+      </div>
+
+      <div class="slide" data-num="Step 3">
+        <h3>Run variant annotation (5 minutes)</h3>
+        <p>
+          This is the core analysis step. The <code>variant-annotation</code> skill sends the 21 variants to Ensembl VEP
+          and enriches them with ClinVar and gnomAD data. The output includes:
+        </p>
+        <ul>
+          <li>A <strong>report.md</strong> with a prioritised summary of findings</li>
+          <li>An <strong>annotated_variants.tsv</strong> table with per-variant details</li>
+          <li>A <strong>result.json</strong> for programmatic access</li>
+        </ul>
+        <div class="callout">
+          <strong>What to watch for</strong>
+          <p>
+            The VEP API processes 21 variants in a single batch (under the 200-variant limit). You should see status
+            messages as each batch is submitted and cached. If the API is slow, the skill will retry automatically.
+          </p>
+        </div>
+      </div>
+
+      <div class="slide" data-num="Step 4">
+        <h3>Pharmacogenomic interpretation (5 minutes)</h3>
+        <p>
+          The <code>clinpgx</code> skill maps the annotated variants to CPIC drug recommendations. The key output is a
+          gene-by-gene metaboliser profile and a drug recommendation table.
+        </p>
+        <p class="u-mt-0p6rem">
+          The warfarin finding is the highlight of this step: the combination of VKORC1 TT (high sensitivity) and CYP2C9
+          *1/*2 (intermediate metaboliser) triggers an
+          <strong>AVOID or significantly reduce dose</strong> recommendation. Without genotyping, a standard dose could
+          cause dangerous bleeding.
+        </p>
+      </div>
+
+      <div class="slide" data-num="Step 5">
+        <h3>Exercises (15 minutes, independent work)</h3>
+        <p>Three exercises for students:</p>
+        <table class="data-table u-mt-0p8rem">
           <thead>
             <tr>
-              <th>Resource</th>
-              <th>Link</th>
-              <th>Notes</th>
+              <th>Exercise</th>
+              <th>Task</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Google Colab notebook</strong></td>
+              <td><strong>5a</strong></td>
               <td>
-                <a
-                  href="https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb"
-                  target="_blank"
-                  class="u-c-accent2"
-                  >Open in Colab</a
-                >
+                Run variant-annotation on the bundled 20-variant synthetic ClinVar panel (<code>--demo</code> flag).
+                Compare the findings with your Corpasome results.
               </td>
-              <td>Main practical. Runs in browser, free tier.</td>
+              <td>Required</td>
             </tr>
             <tr>
-              <td><strong>Lecture slides (PPTX)</strong></td>
+              <td><strong>5b</strong></td>
               <td>
-                <a
-                  href="https://github.com/ClawBio/ClawBio/raw/main/slides/OpenClaw-Bio-10-Tips.pptx"
-                  target="_blank"
-                  class="u-c-accent2"
-                  >Download</a
-                >
+                Upload your own 23andMe or AncestryDNA file and re-run Steps 2-4 on your data.
+                <em>Privacy note: data stays in Colab, deleted on session end.</em>
               </td>
-              <td>ClawBio overview deck</td>
+              <td>Optional</td>
             </tr>
             <tr>
-              <td><strong>ClawBio GitHub</strong></td>
+              <td><strong>5c</strong></td>
               <td>
-                <a href="https://github.com/ClawBio/ClawBio" target="_blank" class="u-c-accent2"
-                  >github.com/ClawBio/ClawBio</a
-                >
+                Pick one gene from the results. Research its function, ACMG classification, gnomAD frequency, and write
+                a brief interpretation: would you report this to a patient?
               </td>
-              <td>Source code, skills, documentation</td>
-            </tr>
-            <tr>
-              <td><strong>Corpasome paper</strong></td>
-              <td>
-                <a href="https://doi.org/10.1186/1751-0473-8-13" target="_blank" class="u-c-accent2"
-                  >doi:10.1186/1751-0473-8-13</a
-                >
-              </td>
-              <td>Corpas (2013), Source Code Biol Med</td>
-            </tr>
-            <tr>
-              <td><strong>Ensembl VEP</strong></td>
-              <td>
-                <a href="https://www.ensembl.org/info/docs/tools/vep/index.html" target="_blank" class="u-c-accent2"
-                  >ensembl.org/vep</a
-                >
-              </td>
-              <td>Variant Effect Predictor (public REST API)</td>
-            </tr>
-            <tr>
-              <td><strong>ClinVar</strong></td>
-              <td>
-                <a href="https://www.ncbi.nlm.nih.gov/clinvar/" target="_blank" class="u-c-accent2"
-                  >ncbi.nlm.nih.gov/clinvar</a
-                >
-              </td>
-              <td>Variant-disease associations database</td>
-            </tr>
-            <tr>
-              <td><strong>gnomAD</strong></td>
-              <td>
-                <a href="https://gnomad.broadinstitute.org/" target="_blank" class="u-c-accent2"
-                  >gnomad.broadinstitute.org</a
-                >
-              </td>
-              <td>Population allele frequency data</td>
-            </tr>
-            <tr>
-              <td><strong>CPIC Guidelines</strong></td>
-              <td><a href="https://cpicpgx.org/" target="_blank" class="u-c-accent2">cpicpgx.org</a></td>
-              <td>Pharmacogenomics clinical guidelines</td>
-            </tr>
-            <tr>
-              <td><strong>ACMG Standards</strong></td>
-              <td>
-                <a href="https://doi.org/10.1038/gim.2015.30" target="_blank" class="u-c-accent2"
-                  >Richards et al. (2015)</a
-                >
-              </td>
-              <td>Genetics in Medicine 17(5):405-24</td>
+              <td>Required</td>
             </tr>
           </tbody>
         </table>
-
-        <h3 class="u-mt-2p5rem-mb-1rem">Skills used in this workshop</h3>
-        <div class="card-grid">
-          <div class="card">
-            <h3>variant-annotation</h3>
-            <p>
-              Annotates VCF variants via Ensembl VEP REST API. Extracts ClinVar significance, gnomAD frequencies, and
-              assigns Tier 1-4 priority. Outputs report, TSV, and JSON.
-            </p>
-          </div>
-          <div class="card">
-            <h3>pharmgx-reporter</h3>
-            <p>
-              Pharmacogenomic report from 23andMe/AncestryDNA data. 12 genes, 31 SNPs, 51 drugs. CPIC-grounded, zero
-              external dependencies, runs offline.
-            </p>
-          </div>
-          <div class="card">
-            <h3>clinpgx</h3>
-            <p>
-              Deep gene-drug lookup via the ClinPGx API. Provides detailed CPIC guideline context, PharmGKB annotations,
-              and FDA label information.
-            </p>
-          </div>
-        </div>
-
-        <h3 class="u-mt-2p5rem-mb-1rem">Requirements</h3>
-        <ul class="checklist">
-          <li>A Google account (for Colab access)</li>
-          <li>A web browser (Chrome, Firefox, or Safari)</li>
-          <li>No installation, no API keys, no payment required</li>
-          <li>Approximately 30 minutes for the guided practical</li>
-        </ul>
       </div>
-    </section>
-
-    <section id="walkthrough" class="alt-bg">
-      <div class="section-inner">
-        <p class="section-label">Walkthrough</p>
-        <h2 class="section-title">Step-by-step workshop instructions</h2>
-        <p class="section-sub">
-          Open the
-          <a
-            href="https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb"
-            target="_blank"
-            class="u-c-accent2"
-            >Colab notebook</a
-          >
-          and follow along.
-        </p>
-
-        <div class="slide-deck">
-          <div class="slide" data-num="Step 0">
-            <h3>Setup (2 minutes)</h3>
-            <p>
-              Run the first two code cells. They clone the ClawBio repository and install dependencies
-              (<code>pysam</code>, <code>requests</code>, <code>pandas</code>, <code>matplotlib</code>). You should see:
-            </p>
-            <div class="code-block">
-              <span class="out">ClawBio loaded successfully</span><br />
-              <span class="out">Skills available: 39</span>
-            </div>
-            <div class="callout warn">
-              <strong>If Colab is slow</strong>
-              <p>
-                The git clone takes 10-20 seconds. If it times out, click "Runtime > Restart and run all". The Colab
-                free tier occasionally throttles new sessions.
-              </p>
-            </div>
-          </div>
-
-          <div class="slide" data-num="Step 1">
-            <h3>Explore the Corpasome (5 minutes)</h3>
-            <p>The notebook loads Manuel Corpas's 23andMe genotype file (gzipped, ~600,000 SNPs). You will see:</p>
-            <ul>
-              <li>The 23andMe file format: rsID, chromosome, position, genotype</li>
-              <li>Total SNP count across all chromosomes</li>
-              <li>A per-chromosome breakdown showing Chr 1 has the most variants and Chr 22 the fewest</li>
-            </ul>
-            <p class="u-mt-0p6rem">
-              <strong>Discussion point:</strong> Why does chromosome 1 have the most SNPs? (It is the largest
-              chromosome, ~249 Mb.)
-            </p>
-          </div>
-
-          <div class="slide" data-num="Step 2">
-            <h3>Convert to VCF (3 minutes)</h3>
-            <p>
-              The notebook extracts 21 clinically relevant variants from the full genotype file and converts them to VCF
-              format. These span:
-            </p>
-            <ul>
-              <li><strong>Pharmacogenomics</strong>: CYP2C19, CYP2C9, CYP2D6, VKORC1, TPMT, MTHFR</li>
-              <li><strong>Cancer risk</strong>: BRCA1, TP53</li>
-              <li><strong>Cardiovascular</strong>: Factor V (F5), Prothrombin (F2), HFE</li>
-              <li><strong>Other Mendelian</strong>: CFTR, APOE, SERPINA1</li>
-            </ul>
-            <p class="u-mt-0p6rem">
-              The output VCF is small enough to annotate in seconds using the free Ensembl REST API.
-            </p>
-          </div>
-
-          <div class="slide" data-num="Step 3">
-            <h3>Run variant annotation (5 minutes)</h3>
-            <p>
-              This is the core analysis step. The <code>variant-annotation</code> skill sends the 21 variants to Ensembl
-              VEP and enriches them with ClinVar and gnomAD data. The output includes:
-            </p>
-            <ul>
-              <li>A <strong>report.md</strong> with a prioritised summary of findings</li>
-              <li>An <strong>annotated_variants.tsv</strong> table with per-variant details</li>
-              <li>A <strong>result.json</strong> for programmatic access</li>
-            </ul>
-            <div class="callout">
-              <strong>What to watch for</strong>
-              <p>
-                The VEP API processes 21 variants in a single batch (under the 200-variant limit). You should see status
-                messages as each batch is submitted and cached. If the API is slow, the skill will retry automatically.
-              </p>
-            </div>
-          </div>
-
-          <div class="slide" data-num="Step 4">
-            <h3>Pharmacogenomic interpretation (5 minutes)</h3>
-            <p>
-              The <code>clinpgx</code> skill maps the annotated variants to CPIC drug recommendations. The key output is
-              a gene-by-gene metaboliser profile and a drug recommendation table.
-            </p>
-            <p class="u-mt-0p6rem">
-              The warfarin finding is the highlight of this step: the combination of VKORC1 TT (high sensitivity) and
-              CYP2C9 *1/*2 (intermediate metaboliser) triggers an
-              <strong>AVOID or significantly reduce dose</strong> recommendation. Without genotyping, a standard dose
-              could cause dangerous bleeding.
-            </p>
-          </div>
-
-          <div class="slide" data-num="Step 5">
-            <h3>Exercises (15 minutes, independent work)</h3>
-            <p>Three exercises for students:</p>
-            <table class="data-table u-mt-0p8rem">
-              <thead>
-                <tr>
-                  <th>Exercise</th>
-                  <th>Task</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>5a</strong></td>
-                  <td>
-                    Run variant-annotation on the bundled 20-variant synthetic ClinVar panel (<code>--demo</code> flag).
-                    Compare the findings with your Corpasome results.
-                  </td>
-                  <td>Required</td>
-                </tr>
-                <tr>
-                  <td><strong>5b</strong></td>
-                  <td>
-                    Upload your own 23andMe or AncestryDNA file and re-run Steps 2-4 on your data.
-                    <em>Privacy note: data stays in Colab, deleted on session end.</em>
-                  </td>
-                  <td>Optional</td>
-                </tr>
-                <tr>
-                  <td><strong>5c</strong></td>
-                  <td>
-                    Pick one gene from the results. Research its function, ACMG classification, gnomAD frequency, and
-                    write a brief interpretation: would you report this to a patient?
-                  </td>
-                  <td>Required</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
+    </GuideWalkthrough>
 
     <section id="results">
       <div class="section-inner">
@@ -871,128 +788,8 @@ import '../styles/guide.css'
       </div>
     </section>
 
-    <section id="takeaways" class="alt-bg">
-      <div class="section-inner">
-        <p class="section-label">Summary</p>
-        <h2 class="section-title">Take-home messages</h2>
+    <GuideTakeaways :items="TAKEAWAYS" />
 
-        <div class="card-grid u-cols-1fr">
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">1</span>
-            <div>
-              <h3>The fundamentals have not changed</h3>
-              <p>
-                Variant interpretation still requires understanding of molecular biology, population genetics, clinical
-                context, and the ACMG framework. AI accelerates the mechanical steps (annotation, database lookups,
-                prioritisation), but it does not replace the human judgement needed to decide whether a variant is
-                clinically actionable.
-              </p>
-            </div>
-          </div>
-
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">2</span>
-            <div>
-              <h3>Speed has changed dramatically</h3>
-              <p>
-                What used to take a bioinformatician days (downloading tools, configuring environments, running VEP,
-                parsing output, cross-referencing databases) now takes minutes with agent-driven skills. The bottleneck
-                shifts from data processing to interpretation and clinical decision-making.
-              </p>
-            </div>
-          </div>
-
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">3</span>
-            <div>
-              <h3>Pharmacogenomics is actionable today</h3>
-              <p>
-                Drug-gene interactions like warfarin/CYP2C9/VKORC1 are well-established, guideline-supported, and
-                directly affect prescribing decisions. This is not hypothetical future medicine. It is already
-                implemented in leading hospitals through pre-emptive PGx testing.
-              </p>
-            </div>
-          </div>
-
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">4</span>
-            <div>
-              <h3>VUS is the honest answer</h3>
-              <p>
-                Over half of all variants in ClinVar are classified as VUS. The backlog is growing faster than
-                reclassification efforts. Communicating uncertainty to patients, rather than overpromising on what
-                genomics can deliver, is a core skill for anyone working in this field.
-              </p>
-            </div>
-          </div>
-
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">5</span>
-            <div>
-              <h3>Equity gaps are real and growing</h3>
-              <p>
-                AI systems trained on biased data amplify existing disparities. A variant that appears benign in
-                European databases may be pathogenic in an understudied population. Every genomic analysis should
-                consider the ancestry context of the individual and the reference databases being queried.
-              </p>
-            </div>
-          </div>
-
-          <div class="card u-d-flex-gap-1p2rem-plus1">
-            <span class="u-fs-1p8rem-fsh-0">6</span>
-            <div>
-              <h3>Open data enables open science</h3>
-              <p>
-                This entire workshop runs on a CC0-licensed genome, open-source skills, free public APIs, and a free
-                Colab notebook. Reproducible, accessible, and transparent. Anyone in the world can run the same analysis
-                and get the same results. That is the standard to aim for.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="callout danger u-mt-2rem">
-          <strong>Medical disclaimer</strong>
-          <p>
-            ClawBio is a research and educational tool. It is not a medical device and does not provide clinical
-            diagnoses. The findings discussed in this workshop are for educational purposes only. Consult a healthcare
-            professional before making any medical decisions based on genetic data.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="section-inner u-ta-center">
-        <p class="section-label">Get involved</p>
-        <h2 class="section-title">Continue exploring</h2>
-        <p class="section-sub u-m-0-auto-2rem">
-          ClawBio has 39 skills covering pharmacogenomics, ancestry analysis, equity scoring, single-cell RNA-seq, GWAS,
-          proteomics, metagenomics, and more.
-        </p>
-        <div class="hero-ctas">
-          <a
-            href="https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb"
-            class="btn btn-primary"
-            target="_blank"
-            >Open the Colab Notebook</a
-          >
-          <a href="https://github.com/ClawBio/ClawBio" class="btn btn-secondary" target="_blank"
-            >Browse Skills on GitHub</a
-          >
-          <a href="https://clawbio.ai/join/slack/" class="btn btn-secondary" target="_blank">Join the Slack</a>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <p>
-        <a href="https://github.com/ClawBio/ClawBio">GitHub</a> &middot;
-        <a href="https://clawbio.ai/join/slack/">Slack</a> &middot;
-        <a href="https://t.me/ClawBioContributors">Telegram</a> &middot;
-        <a href="https://t.me/RoboTerri_bot">Try RoboTerri</a>
-      </p>
-      <p class="u-mt-0p8rem">ClawBio is open-source under MIT licence. Made by the ClawBio community.</p>
-    </footer>
+    <GuideEnd :colab="COLAB" />
   </div>
 </template>

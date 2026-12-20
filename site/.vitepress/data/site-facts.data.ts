@@ -18,13 +18,15 @@ function snapshot(reason: string): GithubFacts & { githubSource: string } {
   return { stars: s.stars, forks: s.forks, contributors: s.contributors, githubSource: `snapshot of ${s.fetched}` }
 }
 
+const token = (): string | undefined => process.env['GH_TOKEN'] ?? process.env['GITHUB_TOKEN']
+
 async function github(): Promise<GithubFacts & { githubSource: string }> {
   if (process.env['SITE_LIVE_NUMBERS'] === '0') {
     return snapshot('SITE_LIVE_NUMBERS=0')
   }
   try {
     return {
-      ...(await githubFacts(fetch, process.env['GH_TOKEN'] ?? process.env['GITHUB_TOKEN'])),
+      ...(await githubFacts(fetch, token())),
       githubSource: 'api',
     }
   } catch (error) {

@@ -3,7 +3,7 @@
 // clawbio.ai/benchmarks.html, the landing page and the docs' benchmarks page all read it.
 
 export type Status = 'clear' | 'watch' | 'p1' | 'p0' | 'infra' | 'regressed'
-export type Tone = 'accent' | 'warn' | 'danger' | 'muted'
+type Tone = 'accent' | 'warn' | 'danger' | 'muted'
 
 export interface BenchRow {
   /** Bench name as shown (clawbio-finemapping is shown as fine-mapping). */
@@ -56,7 +56,7 @@ export function tone(r: Pick<BenchRow, 'pass' | 'evaluated' | 'harnessErrors'>):
   return rate >= 50 ? 'warn' : 'danger'
 }
 
-export interface RowView {
+interface RowView {
   passText: string
   rateText: string
   /** Bar width in percent (0 for a harness error). */
@@ -92,7 +92,7 @@ export function summaryText(data: BenchData, skillCount: number): string {
 
 // ---------- from a clawbio_bench aggregate_report.json ----------
 
-export interface AggregateHarness {
+interface AggregateHarness {
   evaluated?: number
   pass_count?: number
   pass_rate?: number

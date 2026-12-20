@@ -20,53 +20,12 @@
     line-height: var(--cb-leading-normal);
   }
 
-  .cb-landing nav {
-    position: sticky;
-    top: 0;
-    z-index: var(--cb-z-100);
-    background: var(--cb-nav-bg);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--cb-border);
-    padding: 0 var(--cb-space-32);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 60px;
-  }
-
-  .cb-landing .nav-logo {
-    display: flex;
-    align-items: center;
-    gap: var(--cb-space-9-6);
-    font-weight: var(--cb-weight-bold);
-    font-size: var(--cb-font-size-18-4);
-    text-decoration: none;
-    color: var(--cb-text);
-  }
-
-  .cb-landing .nav-links {
-    display: flex;
-    gap: var(--cb-space-24);
-    list-style: none;
-  }
-
   .cb-landing footer a {
     color: var(--cb-text-muted);
     text-decoration: none;
   }
 
-  .cb-landing .nav-links a {
-    color: var(--cb-text-muted);
-    text-decoration: none;
-    font-size: var(--cb-font-size-14-4);
-    transition: color var(--cb-duration-base);
-  }
-
   .cb-landing footer a:hover {
-    color: var(--cb-text);
-  }
-
-  .cb-landing .nav-links a:hover {
     color: var(--cb-text);
   }
 
@@ -80,31 +39,12 @@
     );
   }
 
-  .cb-landing .hero-badge {
-    display: inline-block;
-    background: var(--cb-accent-soft);
-    border: 1px solid var(--cb-accent-line);
-    color: var(--cb-accent);
-    font-size: var(--cb-font-size-12-8);
-    font-weight: var(--cb-weight-semibold);
-    letter-spacing: var(--cb-tracking-meta);
-    text-transform: uppercase;
-    padding: var(--cb-space-4-8) var(--cb-space-14-4);
-    border-radius: var(--cb-radius-full);
-    margin-bottom: var(--cb-space-24);
-  }
-
   .cb-landing .hero h1 {
     font-size: var(--cb-font-size-fluid-35-5vw-61);
     font-weight: var(--cb-weight-extrabold);
     line-height: var(--cb-leading-tight);
     margin-bottom: var(--cb-space-19-2);
     letter-spacing: var(--cb-tracking-heading);
-  }
-
-  .cb-landing .hero h1 em {
-    font-style: normal;
-    color: var(--cb-accent);
   }
 
   .cb-landing .hero p {
@@ -119,40 +59,6 @@
     gap: var(--cb-space-16);
     justify-content: center;
     flex-wrap: wrap;
-  }
-
-  .cb-landing .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--cb-space-8);
-    padding: var(--cb-space-10-4) var(--cb-space-22-4);
-    border-radius: var(--cb-radius-lg);
-    font-weight: var(--cb-weight-semibold);
-    font-size: var(--cb-font-size-15-2);
-    text-decoration: none;
-    transition: all var(--cb-duration-base);
-  }
-
-  .cb-landing .btn-primary {
-    background: var(--cb-accent);
-    color: var(--cb-bg);
-  }
-
-  .cb-landing .btn-primary:hover {
-    background: var(--cb-accent-hover);
-    transform: translateY(-1px);
-  }
-
-  .cb-landing .btn-secondary {
-    background: var(--cb-bg-3);
-    color: var(--cb-text);
-    border: 1px solid var(--cb-border);
-  }
-
-  .cb-landing .btn-secondary:hover {
-    background: var(--cb-bg-2);
-    border-color: var(--cb-text-muted);
-    transform: translateY(-1px);
   }
 
   .cb-landing .hero-pills {
@@ -179,15 +85,6 @@
   .cb-landing .section-inner {
     max-width: 1000px;
     margin: 0 auto;
-  }
-
-  .cb-landing .section-label {
-    font-size: var(--cb-font-size-12-8);
-    font-weight: var(--cb-weight-semibold);
-    letter-spacing: var(--cb-tracking-100);
-    text-transform: uppercase;
-    color: var(--cb-accent);
-    margin-bottom: var(--cb-space-12);
   }
 
   .cb-landing .section-title {
@@ -231,14 +128,6 @@
     font-size: var(--cb-font-size-13-6);
     line-height: var(--cb-leading-170);
     overflow-x: auto;
-  }
-
-  .cb-landing .code-block .comment {
-    color: var(--cb-text-muted);
-  }
-
-  .cb-landing .code-block .cmd {
-    color: var(--cb-link);
   }
 
   .cb-landing .code-block .success {
@@ -318,12 +207,6 @@
     border: 1px solid var(--cb-accent-line);
   }
 
-  .cb-landing .badge-planned {
-    background: color-mix(in srgb, var(--cb-text-muted) var(--cb-tint-15), transparent);
-    color: var(--cb-text-muted);
-    border: 1px solid var(--cb-border);
-  }
-
   .cb-landing .features-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
@@ -354,65 +237,6 @@
     line-height: var(--cb-leading-normal);
   }
 
-  .cb-landing .showcase-card {
-    display: grid;
-    grid-template-columns: 120px 1fr;
-    gap: var(--cb-space-32);
-    align-items: center;
-    background: var(--cb-bg-2);
-    border: 1px solid var(--cb-border);
-    border-radius: var(--cb-radius-3xl);
-    padding: var(--cb-space-32);
-    max-width: 800px;
-    margin: 0 auto;
-  }
-
-  .cb-landing .showcase-avatar {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    border: 3px solid var(--cb-accent);
-    object-fit: cover;
-  }
-
-  .cb-landing .showcase-name {
-    font-weight: var(--cb-weight-bold);
-    font-size: var(--cb-font-size-18-4);
-    margin-bottom: var(--cb-space-4-8);
-  }
-
-  .cb-landing .showcase-role {
-    color: var(--cb-accent);
-    font-size: var(--cb-font-size-13-6);
-    font-weight: var(--cb-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--cb-tracking-caps);
-    margin-bottom: var(--cb-space-9-6);
-  }
-
-  .cb-landing .showcase-desc {
-    color: var(--cb-text-muted);
-    font-size: var(--cb-font-size-15-2);
-    line-height: var(--cb-leading-normal);
-  }
-
-  .cb-landing .showcase-skills {
-    display: flex;
-    gap: var(--cb-space-8);
-    flex-wrap: wrap;
-    margin-top: var(--cb-space-12-8);
-  }
-
-  .cb-landing .showcase-skill {
-    background: color-mix(in srgb, var(--cb-accent) var(--cb-tint-12), transparent);
-    border: 1px solid color-mix(in srgb, var(--cb-accent) var(--cb-tint-30), transparent);
-    color: var(--cb-accent);
-    font-size: var(--cb-font-size-12);
-    font-weight: var(--cb-weight-semibold);
-    padding: var(--cb-space-3-2) var(--cb-space-9-6);
-    border-radius: var(--cb-radius-full);
-  }
-
   /* 8 then 4 columns: both divide the 16 avatars, so every row is full. Keep the count a multiple of 8. */
   .cb-landing .contrib-grid {
     display: grid;
@@ -425,14 +249,6 @@
     .cb-landing .contrib-grid {
       grid-template-columns: repeat(4, minmax(0, 84px));
       column-gap: var(--cb-space-12);
-    }
-  }
-
-  @media (width <= 600px) {
-    .cb-landing .showcase-card {
-      grid-template-columns: 1fr;
-      text-align: center;
-      justify-items: center;
     }
   }
 
