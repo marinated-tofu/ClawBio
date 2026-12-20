@@ -321,14 +321,6 @@
   margin: var(--cb-space-16) 0;
 }
 
-/*
- * Every link in a page that opens a new tab (another website, a deck) shows VitePress' own
- * external-link arrow: its vp-doc rule draws it once `content` is set.
- */
-.vp-doc a[target='_blank']:not(.no-icon, svg a, :has(img, svg))::after {
-  content: var(--vp-direction-mark) '\2060';
-}
-
 /* A button that opens a new tab (a deck, another website) shows VitePress' external-link arrow. */
 .vp-doc .cb-actions .VPButton[target='_blank']::after {
   content: '';

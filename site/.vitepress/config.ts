@@ -97,6 +97,12 @@ export default defineConfig({
     pageData.frontmatter['aside'] = false
     pageData.frontmatter['editLink'] = false
   },
+  // A page in another language (`lang: es` front matter) says so on <html>; VitePress only takes the
+  // site's or a locale's lang.
+  transformHtml: (code, _id, { pageData }) => {
+    const lang = pageData.frontmatter['lang'] as unknown
+    return typeof lang === 'string' ? code.replace(/<html lang="[^"]*"/u, `<html lang="${lang}"`) : code
+  },
   transformHead: ({ assets, pageData }) => rootPageHead(assets, pageData.relativePath),
   // The docs' public/ folder is served at docs/ (home/public/ is the site's own, at the root).
   buildEnd: (siteConfig) => {
@@ -203,6 +209,8 @@ export default defineConfig({
     // a11y: the 404 link's accessible name must contain its visible text (WCAG 2.5.3); the default label is 'go to home'.
     notFound: { linkLabel: 'Take me home' },
     siteTitle: '🦖 ClawBio',
+    // VitePress's arrow on links that open a new tab (other websites and the decks).
+    externalLinkIcon: true,
     nav,
     sidebar,
     socialLinks: [{ icon: 'github', link: facts.repo }],
@@ -212,7 +220,7 @@ export default defineConfig({
       // Same links and credit line as the clawbio.ai footer.
       message: [
         ['https://github.com/ClawBio/ClawBio', 'GitHub'],
-        ['https://luma.com/clawbio', '📅 Events Calendar'],
+        ['https://luma.com/clawbio', 'Events Calendar'],
         [slackInvite, 'Slack'],
         [`${base}docs/`, 'Docs'],
         [`${base}docs/research/`, 'Research'],
@@ -220,10 +228,15 @@ export default defineConfig({
         [`${base}docs/community/license`, 'MIT License'],
         ['mailto:mc@manuelcorpas.com', 'Contact'],
       ]
-        .map(([href, text]) => `<a href="${href}">${text}</a>`)
+        // Links to other websites open a new tab, as everywhere on the site.
+        .map(([href = '', text = '']) =>
+          /^https?:/u.test(href)
+            ? `<a href="${href}" target="_blank" rel="noopener">${text}</a>`
+            : `<a href="${href}">${text}</a>`,
+        )
         .join(''),
       copyright:
-        '🦖 ClawBio — MIT License · Built by <a href="https://www.linkedin.com/in/manuelcorpas">Manuel Corpas</a> and the community. Research and educational tool. Not a medical device.',
+        '🦖 ClawBio — MIT License · Built by <a href="https://www.linkedin.com/in/manuelcorpas" target="_blank" rel="noopener">Manuel Corpas</a> and the community. Research and educational tool. Not a medical device.',
     },
   },
 })

@@ -95,7 +95,8 @@ test.describe('disclosure: the same phone menu on a root page (one site, one top
 })
 
 test.describe('disclosure: docs "More options" flyout (VPFlyout)', () => {
-  test.use({ viewport: { width: 1000, height: 800 } })
+  // The flyout only appears when the top bar's items do not all fit: at 1000 px they now do.
+  test.use({ viewport: { width: 800, height: 800 } })
 
   test('button reports aria-expanded and controls its menu; Escape closes it', async ({ page }) => {
     await page.goto(SINK)

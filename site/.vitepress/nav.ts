@@ -4,15 +4,13 @@
 // same name, with the same groups. Every page of the site belongs to exactly one section
 // (sectionOf), which also lights its top-bar entry. tests/unit/nav.test.ts holds the tree to that.
 // Links are site paths without the base: the docs under /docs/, the root pages at the root.
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join, posix } from 'node:path'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import type { DefaultTheme } from 'vitepress'
 
 interface NavPage {
   readonly text: string
   readonly link: string
-  /** Static files (a deck's index.html) skip the SPA router. */
-  readonly target?: '_self'
 }
 interface NavGroup {
   readonly text: string
@@ -30,7 +28,7 @@ export interface NavSection {
 }
 
 interface Inputs {
-  readonly skills: readonly { name: string; status: string }[]
+  readonly skills: readonly { name: string; title: string; status: string }[]
   readonly skillCount: number
   /** Generated folder groups (.vitepress/generated/sidebar.json), keyed by docs folder. */
   readonly folders: Record<string, DefaultTheme.SidebarItem[]>
@@ -53,58 +51,12 @@ const generated = (items: DefaultTheme.SidebarItem[] | undefined): NavGroup[] =>
     items: (g.items ?? []).map((i) => page(i.text ?? '', `/docs${i.link ?? ''}`)),
   }))
 
-/** A page's title: its frontmatter title, else its first heading, else the fallback. */
+/** A Markdown page's title, as its sidebar label: its first heading, else its frontmatter title, else the fallback. */
 function titleOf(file: string, fallback: string): string {
   const text = readFileSync(file, 'utf8')
   const fm = /^---\n[\s\S]*?^title:\s*['"]?(.+?)['"]?\s*$/mu.exec(text)?.[1]
-  const h = file.endsWith('.html')
-    ? /<title>([^<]+)<\/title>/u.exec(text)?.[1]
-    : /^#\s+(.+)$/mu.exec(text.replace(/^---\n[\s\S]*?\n---\n/u, ''))?.[1]
-  return (fm ?? h ?? fallback).replaceAll(/\s*[—|·-]\s*ClawBio\s*$/gu, '').trim()
-}
-
-/**
- * One entry per deck and talk, from the folders: site/presentations/ (Markdown pages, each
- * folder's index.md or a <name>.md) and public/presentations/ (decks still served as static HTML,
- * opened outside the SPA router). Other Markdown pages in a deck's folder follow it.
- */
-function presentations(site: string): NavPage[] {
-  const md = join(site, 'presentations')
-  const pub = join(site, 'public/presentations')
-  const names = new Set<string>()
-  for (const dir of [md, pub]) {
-    for (const e of existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : []) {
-      if (e.isDirectory() || (e.name.endsWith('.md') && e.name !== 'index.md')) {
-        names.add(e.name.replace(/\.md$/u, ''))
-      }
-    }
-  }
-  const pages: NavPage[] = []
-  for (const name of [...names].toSorted()) {
-    const folderIndex = join(md, name, 'index.md')
-    const file = join(md, `${name}.md`)
-    const deck = join(pub, name, 'index.html')
-    if (existsSync(folderIndex)) {
-      pages.push(page(titleOf(folderIndex, name), `/docs/presentations/${name}/`))
-    } else if (existsSync(file)) {
-      pages.push(page(titleOf(file, name), `/docs/presentations/${name}`))
-    } else if (existsSync(deck)) {
-      pages.push({ text: titleOf(deck, name), link: `/docs/presentations/${name}/`, target: '_self' })
-    }
-    const folder = join(md, name)
-    const extra = existsSync(folder)
-      ? readdirSync(folder, { recursive: true })
-          .map(String)
-          .filter((f) => f.endsWith('.md') && f !== 'index.md')
-          .toSorted()
-      : []
-    for (const f of extra) {
-      pages.push(
-        page(titleOf(join(folder, f), f), `/docs/presentations/${name}/${posix.normalize(f).replace(/\.md$/u, '')}`),
-      )
-    }
-  }
-  return pages
+  const h = /^#\s+(.+)$/mu.exec(text.replace(/^---\n[\s\S]*?\n---\n/u, ''))?.[1]
+  return (h ?? fm ?? fallback).trim()
 }
 
 /** The navigation tree. */
@@ -112,9 +64,13 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
   const briefs = readdirSync(join(site, 'hackathon/projects'))
     .filter((f) => f.endsWith('.md'))
     .toSorted()
-    .map((f): [string, string] => [f.slice(0, -3), `/docs/hackathon/projects/${f.slice(0, -3)}`])
+    .map((f): [string, string] => [
+      titleOf(join(site, 'hackathon/projects', f), f.slice(0, -3)),
+      `/docs/hackathon/projects/${f.slice(0, -3)}`,
+    ])
+  // A skill's label is its page's title (the readable name), as on the page itself.
   const byStatus = (status: string): NavPage[] =>
-    skills.filter((s) => s.status === status).map((s) => page(s.name, `/docs/skills/${s.name}`))
+    skills.filter((s) => s.status === status).map((s) => page(s.title, `/docs/skills/${s.name}`))
 
   return [
     {
@@ -124,33 +80,33 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
       groups: [
         group('Getting started', [
           ['Start here', '/docs/'],
-          ['Introduction', '/docs/guide/'],
+          ['Getting started', '/docs/guide/'],
           ['Using ClawBio', '/docs/guide/usage'],
-          ['Demo genome', '/docs/guide/demo-genome'],
+          ['Demo genome — The Corpasome', '/docs/guide/demo-genome'],
         ]),
         group('Concepts', [
-          ['Architecture', '/docs/guide/concepts/architecture'],
+          ['ClawBio architecture', '/docs/guide/concepts/architecture'],
           ['Skill lifecycle', '/docs/guide/concepts/skill-lifecycle'],
           ['Skill action contract', '/docs/guide/concepts/skill-action-contract'],
           ['Skill intent descriptors', '/docs/guide/concepts/skill-intents'],
-          ['Data handling & privacy', '/docs/guide/concepts/data-handling'],
-          ['Reproducibility', '/docs/guide/concepts/reproducibility'],
-          ['Reference genome', '/docs/guide/concepts/reference-genome'],
+          ['Data handling: what leaves your machine', '/docs/guide/concepts/data-handling'],
+          ['Reproducibility guide', '/docs/guide/concepts/reproducibility'],
+          ['Reference genome -- Corpas 30x WGS', '/docs/guide/concepts/reference-genome'],
         ]),
         group('Tutorials', [
-          ['Overview', '/docs/tutorials/'],
+          ['Tutorials', '/docs/tutorials/'],
           ['Try Conversational Genome', '/docs/tutorials/conversational-genome'],
           ['Ask ClawBio in your browser', '/docs/tutorials/ask-clawbio'],
-          ['Run your first skill', '/docs/tutorials/run-your-first-skill'],
+          ['Try ClawBio in Google Colab', '/docs/tutorials/run-your-first-skill'],
           ['Build a skill', '/docs/tutorials/build-a-skill'],
-          ['Setup', '/docs/tutorials/setup'],
+          ['Set up an AI coding agent', '/docs/tutorials/setup'],
           ['Penguins analysis', '/docs/tutorials/penguins-analysis'],
           ['Journal club slides', '/docs/tutorials/journal-club-slides'],
           ['Single Cell Portal', '/docs/tutorials/single-cell-portal'],
           ['Context management', '/docs/tutorials/context-management'],
-          ['APM', '/docs/tutorials/apm'],
+          ['Agent Package Manager (APM)', '/docs/tutorials/apm'],
           ['Rules and memory', '/docs/tutorials/rules'],
-          ['GitHub Education', '/docs/tutorials/github-education'],
+          ['GitHub education — Free Copilot access', '/docs/tutorials/github-education'],
           ['Building custom agents', '/docs/tutorials/making-agents'],
           ['Agents: local to production', '/docs/tutorials/agents-local-to-production'],
           ['tmux sessions', '/docs/tutorials/tmux-sessions'],
@@ -158,20 +114,20 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
         ]),
         group('How-to guides', [
           ['Conversational interfaces', '/docs/guide/how-to/conversational-interfaces'],
-          ['Custom domain webchat', '/docs/guide/how-to/custom-domain-webchat'],
-          ['Releasing', '/docs/guide/how-to/releasing'],
+          ['Pointing a custom domain at an OpenClaw webchat', '/docs/guide/how-to/custom-domain-webchat'],
+          ['Packaging & distribution', '/docs/guide/how-to/releasing'],
         ]),
         group('Deployment', [
-          ['Overview', '/docs/deployment/'],
-          ['Docker', '/docs/deployment/docker'],
-          ['Railway', '/docs/deployment/railway'],
-          ['Private cloud', '/docs/deployment/private-cloud'],
+          ['Deployment', '/docs/deployment/'],
+          ['Docker deployment', '/docs/deployment/docker'],
+          ['Railway deployment', '/docs/deployment/railway'],
+          ['Private cloud deployment', '/docs/deployment/private-cloud'],
         ]),
         group('Reference', [
-          ['SKILL.md spec', '/docs/reference/skillmd-spec'],
-          ['CLI', '/docs/reference/cli'],
+          ['SKILL.md specification', '/docs/reference/skillmd-spec'],
+          ['CLI reference', '/docs/reference/cli'],
           ['MCP server (deprecated)', '/docs/reference/mcp'],
-          ['Security policy', '/docs/reference/security'],
+          ['Security', '/docs/reference/security'],
         ]),
         ...generated(folders['/guide/']),
         ...generated(folders['/reference/']),
@@ -183,8 +139,8 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
       folders: ['/docs/skills/'],
       groups: [
         group('Skills', [
-          [`Catalog (${skillCount})`, '/docs/skills/'],
-          ['Highlights', '/docs/skills/highlights'],
+          [`Skill catalogue (${skillCount})`, '/docs/skills/'],
+          ['Skill highlights', '/docs/skills/highlights'],
         ]),
         { text: 'MVP', items: byStatus('mvp') },
         { text: 'Planned', collapsed: true, items: byStatus('planned') },
@@ -197,8 +153,8 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
       groups: [
         group('Benchmarks', [
           ['Leaderboard', '/benchmarks/'],
-          ['Atlas preflight', '/docs/benchmarks/atlas-preflight'],
-          ['How to benchmark a skill', '/docs/guide/how-to/benchmarking'],
+          ['Atlas benchmark preflight', '/docs/benchmarks/atlas-preflight'],
+          ['Validation and benchmarking', '/docs/guide/how-to/benchmarking'],
         ]),
       ],
     },
@@ -206,37 +162,33 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
       text: 'Events',
       link: '/docs/hackathon/',
       dropdown: true,
-      folders: ['/docs/hackathon/', '/docs/presentations/'],
+      // The two workshop decks (root pages, no sidebar) are reached from their workshop pages.
+      folders: ['/docs/hackathon/', '/docs/presentations/', '/workshop-slides/', '/workshop-gwas-slides/'],
       groups: [
         group('Workshops', [
           ['RNA-seq skill workshop', '/docs/tutorials/rnaseq-de-workshop'],
-          ['Variant interpretation', '/docs/tutorials/variant-interpretation-workshop'],
-          ['Interpretación de variantes', '/docs/tutorials/variant-interpretation-workshop-es'],
-          ['Variant interpretation slides', '/workshop-slides/'],
+          ['Variant interpretation workshop', '/docs/tutorials/variant-interpretation-workshop'],
+          ['Taller de interpretación de variantes', '/docs/tutorials/variant-interpretation-workshop-es'],
           ['GWAS workshop', '/docs/tutorials/gwas-workshop'],
-          ['GWAS slides', '/workshop-gwas-slides/'],
-          ['30x WGS workshop', '/docs/tutorials/30x-wgs-workshop'],
+          ['30x whole-genome sequencing workshop', '/docs/tutorials/30x-wgs-workshop'],
         ]),
         group('Berlin 2026', [
-          ['The event', '/docs/hackathon/berlin/'],
-          ['Setup', '/docs/hackathon/berlin/setup'],
+          ['ClawBio + Nebius Hackathon Berlin', '/docs/hackathon/berlin/'],
+          ['Berlin setup', '/docs/hackathon/berlin/setup'],
           ['Nebius quickstart', '/docs/hackathon/berlin/nebius-quickstart'],
-          ['Challenges', '/docs/hackathon/berlin/tracks'],
-          ['Challenge data', '/docs/hackathon/berlin/data/'],
+          ['Berlin challenges', '/docs/hackathon/berlin/tracks'],
+          ['Berlin challenge data', '/docs/hackathon/berlin/data/'],
         ]),
         group('Hackathon guide', [
-          ['Guide', '/docs/hackathon/'],
-          ['Setup', '/docs/hackathon/setup'],
-          ['Add Python', '/docs/hackathon/add-python'],
-          ['Submit', '/docs/hackathon/submit'],
-          ['Agentic tools', '/docs/hackathon/agentic-tools'],
+          ['ClawBio hackathons: Agentic Genomics', '/docs/hackathon/'],
+          ['Hackathon setup', '/docs/hackathon/setup'],
+          ['Add Python implementation', '/docs/hackathon/add-python'],
+          ['Test and submit', '/docs/hackathon/submit'],
+          ['Agentic tools tutorial', '/docs/hackathon/agentic-tools'],
         ]),
         group('Project briefs', briefs, true),
-        {
-          text: 'Presentations',
-          collapsed: true,
-          items: [page('All presentations', '/docs/presentations/'), ...presentations(site)],
-        },
+        // One link: the Presentations page lists every talk, and its decks open in a new tab.
+        group('Presentations', [['Presentations', '/docs/presentations/']]),
       ],
     },
     {
@@ -245,7 +197,7 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
       folders: ['/docs/community/', '/docs/contributing/', '/docs/research/', '/docs/reports/'],
       groups: [
         group('Community', [
-          ['Overview', '/docs/community/'],
+          ['Community', '/docs/community/'],
           ['Governance', '/docs/community/governance'],
           ['Maintainers', '/docs/community/maintainers'],
           ['Contributors', '/docs/community/contributors'],
@@ -253,28 +205,28 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Release notes v0.7.0', '/releases/v0.7.0/'],
           ['Retired skills', '/docs/community/retired'],
           ['License', '/docs/community/license'],
-          ['Project brief', '/docs/community/brief'],
-          ['Agent instructions (AGENTS.md)', '/docs/community/agents'],
-          ['Security audit', '/docs/community/security-audit'],
-          ['Remediation plan', '/docs/community/remediation-plan'],
+          ['ClawBio brief', '/docs/community/brief'],
+          ['AGENTS.md — ClawBio agent instructions', '/docs/community/agents'],
+          ['ClawBio safety audit: Silent degradation fixes', '/docs/community/security-audit'],
+          ['ClawBio remediation plan', '/docs/community/remediation-plan'],
           // W2 moves this page to /docs/community/related-projects.
           ['Related projects', '/marketplace/'],
         ]),
         group('Contributing', [
-          ['Contributing a skill', '/docs/contributing/'],
-          ['Author journey', '/docs/contributing/author-journey'],
-          ['Framework integration', '/docs/contributing/framework-integration'],
-          ['Design guidelines', '/docs/contributing/design-guidelines'],
+          ['Contributing to ClawBio', '/docs/contributing/'],
+          ['Author a skill', '/docs/contributing/author-journey'],
+          ['Integrate a framework', '/docs/contributing/framework-integration'],
+          ['ClawBio design guidelines', '/docs/contributing/design-guidelines'],
         ]),
         group('Research', [
-          ['Overview', '/docs/research/'],
-          ['Agentic genomics: the definition', '/definitions/'],
-          ['Agentic PGx benchmark', '/docs/research/agentic-pgx-benchmark'],
+          ['Research projects', '/docs/research/'],
+          ['Agentic genomics', '/definitions/'],
+          ['Authored skills in agentic pharmacogenomics', '/docs/research/agentic-pgx-benchmark'],
           ['Genomebook', '/docs/research/genomebook'],
         ]),
         group('This site', [
-          ['About this docs site', '/docs/community/docs-site'],
-          ['Before and after', '/docs/reports/before-after'],
+          ['ClawBio docs site', '/docs/community/docs-site'],
+          ['Docs site: test results, before and after', '/docs/reports/before-after'],
         ]),
         ...generated(folders['/community/']),
       ],
@@ -350,18 +302,24 @@ export function sideBar(tree: readonly NavSection[]): DefaultTheme.SidebarMulti 
       [
         {
           text: s.text,
-          items: s.groups.map((g) => ({
-            text: g.text,
-            collapsed: g.collapsed ?? false,
-            items: g.items.map((i) => ({ text: i.text, link: i.link, ...(i.target ? { target: i.target } : {}) })),
-          })),
+          // A group of one page by its own name is that page's link.
+          items: s.groups.map((g) =>
+            g.items.length === 1 && g.items[0]?.text === g.text
+              ? { text: g.text, link: g.items[0].link }
+              : {
+                  text: g.text,
+                  collapsed: g.collapsed ?? false,
+                  items: g.items.map((i) => ({ text: i.text, link: i.link })),
+                },
+          ),
         },
       ] satisfies DefaultTheme.SidebarItem[],
     ]),
   )
   // VitePress takes the matching key with the most path segments, and the first of equals: longer
   // keys go first, so a page another section lists wins over the folder (or folder page) it sits in.
-  const folders = tree.flatMap((s) => s.folders.map((f) => [f, s] as const))
+  // Root pages (outside /docs/) show no sidebar, so need no key.
+  const folders = tree.flatMap((s) => s.folders.filter((f) => f.startsWith('/docs/')).map((f) => [f, s] as const))
   /** The section whose folder holds a path (the longest folder that starts it). */
   const byFolder = (path: string): NavSection | undefined =>
     folders.filter(([f]) => path.startsWith(f)).toSorted(([a], [b]) => b.length - a.length)[0]?.[1]

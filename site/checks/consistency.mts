@@ -247,8 +247,9 @@ const PHRASES: readonly string[] = [
 
 // ---------------------------------------------------------------- page helpers
 
-// A fresh window every few pages keeps memory flat (a window holds on to the documents it parsed).
-const PAGES_PER_WINDOW = 25
+// A fresh window every few pages keeps memory flat (a window holds on to the documents it parsed):
+// at 25 pages a window the check came within a few MB of its 1 GB heap.
+const PAGES_PER_WINDOW = 10
 let window = new Window()
 let parser = new window.DOMParser()
 let parsed = 0
@@ -340,7 +341,8 @@ const addChrome = (rule: string, detail: string): void => {
 const SLACK = 'https://join.slack.com/t/clawbioworkspace/shared_invite/'
 const descriptions = new Map<string, string[]>()
 const h1ByUrl = new Map<string, string>()
-const sidebarLinks: { page: string; text: string; url: string }[] = []
+/** Each sidebar link once (by label and URL), with the first page it was seen on: every docs page repeats its sidebar. */
+const sidebarLinks = new Map<string, { page: string; text: string; url: string }>()
 
 const urlOf = (page: string): string =>
   `/${page.replace(/(?:^|\/)index\.html$/u, (m) => (m.startsWith('/') ? '/' : '')).replace(/\.html$/u, '')}`
@@ -389,7 +391,12 @@ for (const { page, html } of pages) {
     }
   }
   for (const a of doc.querySelectorAll('.VPSidebar a[href]')) {
-    sidebarLinks.push({ page, text: norm(a.textContent), url: (a.getAttribute('href') ?? '').replace(/#.*$/u, '') })
+    const text = norm(a.textContent)
+    const url = (a.getAttribute('href') ?? '').replace(/#.*$/u, '')
+    const key = `${text}\u0000${url}`
+    if (!sidebarLinks.has(key)) {
+      sidebarLinks.set(key, { page, text, url })
+    }
   }
 
   // headings
@@ -545,15 +552,13 @@ for (const [description, list] of descriptions) {
     }
   }
 }
-const seen = new Set<string>()
-for (const { page, text, url } of sidebarLinks) {
-  const key = `${text}\u0000${url}`
+for (const { page, text, url } of sidebarLinks.values()) {
   const h1 = h1ByUrl.get(url.replace(/\.html$/u, '')) ?? h1ByUrl.get(`${url.replace(/\/$/u, '')}/`)
-  if (seen.has(key) || h1 === undefined || /^https?:/u.test(url)) {
+  if (h1 === undefined || /^https?:/u.test(url)) {
     continue
   }
-  seen.add(key)
-  if (text.toLowerCase() !== h1.toLowerCase()) {
+  // A label may add the page's count, as "Skill catalogue (112)".
+  if (text.replace(/\s+\(\d+\)$/u, '').toLowerCase() !== h1.toLowerCase()) {
     add('nav-labels', page, `"${text}" opens "${h1}" (${url})`)
   }
 }

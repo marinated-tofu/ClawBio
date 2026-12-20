@@ -2,7 +2,9 @@
 description: 'A hands-on hackathon opening using rnaseq-de. Inspect a real skill folder, run its bundled toy example, check the evidence and scope your own contribution.'
 ---
 
-# Build one useful, verifiable skill
+# RNA-seq skill workshop
+
+**Build one useful, verifiable skill**
 
 <div class="tutorial-card__header">
   <span class="difficulty-badge difficulty-badge--intermediate">Intermediate</span>

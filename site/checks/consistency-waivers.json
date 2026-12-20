@@ -8,37 +8,11 @@
       "reason": "The root pages are being rebuilt onto VitePress parts and the shared theme (own .btn buttons, own footers, hand-typed '111 skills', ISO and full-month dates, titles not '<H1> | ClawBio', Workshop slides with 4-5 H1s and no image sizes)."
     },
     {
-      "rule": "links",
-      "page": "^\\(shared top bar, sidebar or footer\\)$",
-      "detail": "^external link not in a new tab: .* -> https://(?:github\\.com/ClawBio/ClawBio|luma\\.com/clawbio|join\\.slack\\.com/|www\\.linkedin\\.com/in/manuelcorpas)",
-      "owner": "main",
-      "reason": "The footer's raw HTML links in config.ts (themeConfig.footer) need target=\"_blank\" rel=\"noopener\"."
-    },
-    {
-      "rule": "links",
-      "page": "^\\(shared top bar, sidebar or footer\\)$",
-      "detail": "^deck link not in a new tab: ",
-      "owner": "main",
-      "reason": "nav.ts: the Presentations sidebar lists each deck (target _self) and the Workshops group has 'Variant interpretation slides' and 'GWAS slides'; the agreed change is one 'Presentations' link and no slides entries (the previous/next links follow)."
-    },
-    {
-      "rule": "emoji",
-      "page": "^\\(shared top bar, sidebar or footer\\)$",
-      "detail": "📅",
-      "owner": "main",
-      "reason": "The footer's 'Events Calendar' link (config.ts themeConfig.footer) carries 📅."
-    },
-    {
-      "rule": "lang",
-      "page": "^docs/(?:presentations/(?:latam-genomica-agentica-2026/index|hackathon-madrid-mayo-2026/SCRIPT)|tutorials/variant-interpretation-workshop-es)\\.html$",
-      "owner": "main",
-      "reason": "The pages carry `lang: es` front matter; VitePress only sets <html lang> from the site or a locale, so config.ts needs transformHtml to write the page's lang."
-    },
-    {
       "rule": "nav-labels",
       "page": ".",
-      "owner": "main",
-      "reason": "Sidebar labels in nav.ts that are not the title of the page they open: the list is in the consistency report and consistency-audit.md."
+      "detail": "\\((?:/benchmarks/|/releases/v0\\.7\\.0/|/marketplace/)\\)$",
+      "owner": "W2",
+      "reason": "These root pages' H1s are taglines or the old marketplace name; the labels follow once W2 turns them into normal docs pages (the marketplace list moves to /docs/community/)."
     },
     {
       "rule": "headings",

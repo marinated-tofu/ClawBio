@@ -17,5 +17,7 @@
   "/slides/genomebook/observatory.html": "/docs/presentations/genomebook/observatory.html",
   "/slides/genomebook/pca.html": "/docs/presentations/genomebook/pca.html",
   "/slides/genomebook/phylogeny.html": "/docs/presentations/genomebook/phylogeny.html",
-  "/docs/hackathon/first-skill": "/docs/tutorials/build-a-skill"
+  "/docs/hackathon/first-skill": "/docs/tutorials/build-a-skill",
+  "/docs/skills/nutrigx-advisor/": "/docs/skills/nutrigx",
+  "/docs/presentations/kcl-hackathon-agentic-genomics-2026/figures/": "/docs/presentations/kcl-hackathon-agentic-genomics-2026/figures/README"
 }

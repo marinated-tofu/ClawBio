@@ -10,7 +10,7 @@ import { rewrite } from '../../.vitepress/one-site.ts'
 
 const SITE = join(import.meta.dirname, '../..')
 const read = (p: string): unknown => JSON.parse(readFileSync(join(SITE, '.vitepress/generated', p), 'utf8'))
-const skills = read('skills.json') as { name: string; status: string }[]
+const skills = read('skills.json') as { name: string; title: string; status: string }[]
 const tree = navTree({
   skills,
   skillCount: skills.length,
@@ -57,11 +57,8 @@ const built = new Set(pages.map((p) => normal(p)))
 const lit = (p: string): string[] =>
   bar.filter((i) => new RegExp(String(i.activeMatch), 'u').test(normal(p))).map((i) => String(i.text))
 const sectionText = (p: string): string => sectionOf(tree, p)?.text ?? ''
-/** Every page the tree lists, less the decks still served as static HTML (target _self). */
-const listed = tree
-  .flatMap((s) => s.groups.flatMap((g) => g.items))
-  .filter((i) => i.target === undefined)
-  .map((i) => i.link)
+/** Every page the tree lists. */
+const listed = tree.flatMap((s) => s.groups.flatMap((g) => g.items)).map((i) => i.link)
 const docsPages = pages.filter((p) => p.startsWith('/docs/'))
 
 describe('one navigation', () => {
@@ -98,7 +95,7 @@ describe('one navigation', () => {
     expect(pages.filter((p) => sectionOf(tree, p) === undefined)).toStrictEqual(['/index'])
   })
 
-  it('lists only pages the build has (static decks aside)', () => {
+  it('lists only pages the build has', () => {
     expect(listed.filter((link) => !built.has(normal(link)))).toStrictEqual([])
   })
 
