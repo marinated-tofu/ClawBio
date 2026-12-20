@@ -14,7 +14,6 @@
     // home's clawbio.ai sections (section, em: the landing page's hero accent), keys and video embeds.
     "MD033": {
       "allowed_elements": [
-        "BenchmarkBoard",
         "ContributorGrid",
         "SkillCatalog",
         "SkillStatus",

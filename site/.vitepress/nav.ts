@@ -8,13 +8,13 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import type { DefaultTheme } from 'vitepress'
 
-export interface NavPage {
+interface NavPage {
   readonly text: string
   readonly link: string
   /** Static files (a deck's index.html) skip the SPA router. */
   readonly target?: '_self'
 }
-export interface NavGroup {
+interface NavGroup {
   readonly text: string
   readonly items: readonly NavPage[]
   readonly collapsed?: boolean
@@ -227,7 +227,6 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
         group('Hackathon guide', [
           ['Guide', '/docs/hackathon/'],
           ['Setup', '/docs/hackathon/setup'],
-          ['Build a skill', '/docs/hackathon/first-skill'],
           ['Add Python', '/docs/hackathon/add-python'],
           ['Submit', '/docs/hackathon/submit'],
           ['Agentic tools', '/docs/hackathon/agentic-tools'],
@@ -352,10 +351,17 @@ export function sideBar(tree: readonly NavSection[]): DefaultTheme.SidebarMulti 
   )
   // VitePress takes the matching key with the most path segments, and the first of equals: longer
   // keys go first, so a page another section lists wins over the folder (or folder page) it sits in.
-  const pages = tree.flatMap((s) =>
-    s.groups.flatMap((g) => g.items.filter((i) => i.link.startsWith('/docs/')).map((i) => [i.link, s] as const)),
-  )
   const folders = tree.flatMap((s) => s.folders.map((f) => [f, s] as const))
+  /** The section whose folder holds a path (the longest folder that starts it). */
+  const byFolder = (path: string): NavSection | undefined =>
+    folders.filter(([f]) => path.startsWith(f)).toSorted(([a], [b]) => b.length - a.length)[0]?.[1]
+  // A page needs a key of its own only when its folder is another section's (or no section's):
+  // VitePress writes the whole sidebar once per key into every page's site data.
+  const pages = tree.flatMap((s) =>
+    s.groups.flatMap((g) =>
+      g.items.filter((i) => i.link.startsWith('/docs/') && byFolder(i.link) !== s).map((i) => [i.link, s] as const),
+    ),
+  )
   const out: DefaultTheme.SidebarMulti = {}
   for (const [key, s] of [...pages, ...folders].toSorted(([a], [b]) => b.length - a.length)) {
     out[key] ??= bySection.get(s) ?? []

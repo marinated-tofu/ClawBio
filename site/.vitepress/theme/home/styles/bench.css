@@ -1,14 +1,6 @@
 @layer cb-page {
   /* from benchmarks.html */
 
-  .cb-bench *,
-  .cb-bench *::before,
-  .cb-bench *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
   :root:has(.cb-bench) {
     scroll-behavior: smooth;
   }

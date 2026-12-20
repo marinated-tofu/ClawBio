@@ -13,7 +13,7 @@
   ["/deployment/railway/", "/deployment/railway", "deployment/railway.md"],
   ["/hackathon/add-python/", "/hackathon/add-python", "hackathon/add-python.md"],
   ["/hackathon/agentic-tools/", "/hackathon/agentic-tools", "hackathon/agentic-tools.md"],
-  ["/hackathon/first-skill/", "/hackathon/first-skill", "hackathon/first-skill.md"],
+  ["/hackathon/first-skill/", "/tutorials/build-a-skill", "tutorials/build-a-skill.md"],
   ["/hackathon/", "/hackathon/", "hackathon/index.md"],
   ["/hackathon/setup/", "/hackathon/setup", "hackathon/setup.md"],
   ["/hackathon/submit/", "/hackathon/submit", "hackathon/submit.md"],

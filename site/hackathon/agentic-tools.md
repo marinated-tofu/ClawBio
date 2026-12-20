@@ -125,6 +125,6 @@ Now that you have an agent running, use it to build a ClawBio skill:
 
 1. **Clone the repo**: ask your agent to `git clone https://github.com/ClawBio/ClawBio.git`
 2. **Run a demo**: `python3 skills/pharmgx-reporter/pharmgx_reporter.py --demo`
-3. **Build your skill**: follow the [Setup](/hackathon/setup) and [Build a Skill](/hackathon/first-skill) guides, using your agent to help write the code
+3. **Build your skill**: follow the [Setup](/hackathon/setup) and [Build a Skill](/tutorials/build-a-skill) guides, using your agent to help write the code
 
 The agent writes the Python. You provide the domain decisions. Together, that is a ClawBio skill.

@@ -2,6 +2,9 @@
 //   robots.txt                                   allow all, point at the sitemap VitePress writes
 //   docs/.well-known/agent-skills/index.json     Agent Skills discovery index built from skills/catalog.json
 //   docs/.well-known/agent-skills/<name>/SKILL.md each skill's SKILL.md, with its sha256 digest in the index
+//   llms.txt                                     de-duplicated: vitepress-plugin-llms writes the table of
+//                                                contents once per sidebar key, and every key holds the
+//                                                whole tree, so each page was listed about 114 times
 // The agent-files step of the one build (scripts/build.mts), separate from generate.mts, so it only touches dist.
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -47,3 +50,62 @@ writeFileSync(
   `${JSON.stringify({ $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json', skills }, null, 2)}\n`,
 )
 console.log(`agent-files: robots.txt, agent-skills index with ${skills.length} skills`)
+
+/**
+ * llms.txt with each link listed once. vitepress-plugin-llms writes the table of contents once per
+ * sidebar key, and every key holds the whole tree, so the same headings and pages repeat (each
+ * page about 114 times). Lines are regrouped under their heading path (e.g. Skills > Planned), each
+ * path printed once in first-seen order, and a link whose target was already listed is dropped.
+ */
+export function dedupeLlmsTxt(text: string): string {
+  const lines = text.split('\n')
+  const first = lines.findIndex((l) => /^##+ /u.test(l))
+  if (first === -1) {
+    return text
+  }
+  const groups = new Map<string, { path: string[]; body: string[] }>()
+  const seen = new Set<string>()
+  let heads: string[] = []
+  for (const line of lines.slice(first)) {
+    const depth = /^(#+) /u.exec(line)?.[1]?.length
+    if (depth !== undefined) {
+      heads = [...heads.slice(0, depth - 2), line]
+      continue
+    }
+    if (line.trim() === '') {
+      continue
+    }
+    const target = /^\s*- \[[^\]]*\]\(([^)]+)\)/u.exec(line)?.[1]
+    if (target !== undefined) {
+      if (seen.has(target)) {
+        continue
+      }
+      seen.add(target)
+    }
+    const key = heads.join('\u0000')
+    const group = groups.get(key) ?? { path: heads, body: [] }
+    group.body.push(line)
+    groups.set(key, group)
+  }
+  const result = lines.slice(0, first)
+  const printed = new Set<string>()
+  for (const { path, body } of groups.values()) {
+    for (const [i, heading] of path.entries()) {
+      const key = path.slice(0, i + 1).join('\u0000')
+      if (!printed.has(key)) {
+        printed.add(key)
+        result.push(heading, '')
+      }
+    }
+    result.push(...body, '')
+  }
+  return `${result.join('\n').trimEnd()}\n`
+}
+
+const llms = join(DIST, 'llms.txt')
+if (existsSync(llms)) {
+  const before = readFileSync(llms, 'utf8')
+  const after = dedupeLlmsTxt(before)
+  writeFileSync(llms, after)
+  console.log(`agent-files: llms.txt ${String(before.length)} -> ${String(after.length)} characters`)
+}

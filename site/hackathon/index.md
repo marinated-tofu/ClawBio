@@ -167,7 +167,7 @@ SKILL.md is not just documentation. It is the contract that tells humans and AI 
   <p class="tutorial-card__desc">Clone repo, install dependencies, run a demo.</p>
 </a>
 
-<a class="tutorial-card" href="/hackathon/first-skill">
+<a class="tutorial-card" href="/tutorials/build-a-skill">
   <div class="tutorial-card__header">
     <span class="tutorial-card__number">02</span>
     <span class="difficulty-badge difficulty-badge--beginner">Beginner</span>
@@ -201,7 +201,7 @@ SKILL.md is not just documentation. It is the contract that tells humans and AI 
 
 Most participants submit their first skill in **90 to 120 minutes**. First-time Git or GitHub users should allow extra time; helpers will be available throughout.
 
-**Starter template**: copy `templates/SKILL-TEMPLATE.md` into your skill directory to get the correct structure immediately. See [Your First Skill](/hackathon/first-skill) for the full walkthrough.
+**Starter template**: copy `templates/SKILL-TEMPLATE.md` into your skill directory to get the correct structure immediately. See [Your First Skill](/tutorials/build-a-skill) for the full walkthrough.
 
 **Example completed skill**: see the [NutriGx Advisor PR](https://github.com/ClawBio/ClawBio/pull/1) by @drdaviddelorenzo, the first community contribution.
 

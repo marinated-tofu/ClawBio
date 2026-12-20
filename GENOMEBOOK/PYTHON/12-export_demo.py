@@ -6,7 +6,7 @@ self-contained HTML file that works without a server. Push to GitHub
 Pages for judges to navigate.
 
 Usage:
-    python 12-export_demo.py                          # Export to slides/genomebook/demo.html
+    python 12-export_demo.py                          # Export to site/public/presentations/genomebook/demo.html
     python 12-export_demo.py --output /tmp/demo.html  # Custom path
 """
 
@@ -20,7 +20,7 @@ DATA = BASE / "DATA"
 DB_PATH = DATA / "moltbook.db"
 GENOMES_DIR = DATA / "GENOMES"
 OBSERVATORY_JSON = DATA / "observatory.json"
-DEFAULT_OUTPUT = BASE.parent / "slides" / "genomebook" / "demo.html"
+DEFAULT_OUTPUT = BASE.parent / "site" / "public" / "presentations" / "genomebook" / "demo.html"
 
 
 def load_moltbook_data():
@@ -216,7 +216,7 @@ def build_static_html(moltbook, observatory, genome_nodes=None, pca_points=None,
 <meta name="description" content="Genomebook: genotype-driven agent reproduction. Watch AI agents evolve through Mendelian inheritance.">
 <meta property="og:title" content="Genomebook Observatory">
 <meta property="og:description" content="20 founder souls. Mendelian inheritance. Heritable traits. Watch AI agents reproduce and evolve.">
-<meta property="og:url" content="https://clawbio.github.io/ClawBio/slides/genomebook/demo.html">
+<meta property="og:url" content="https://clawbio.ai/docs/presentations/genomebook/demo.html">
 <style>
 :root {{
   --bg: #0d1117; --bg2: #161b22; --bg3: #21262d;
@@ -339,7 +339,7 @@ canvas {{ width: 100% !important; height: 180px !important; }}
     <div class="meta">Genotype-driven agent reproduction</div>
     <a href="https://github.com/ClawBio/ClawBio/tree/main/GENOMEBOOK" target="_blank">github.com/ClawBio/ClawBio/GENOMEBOOK</a>
     &nbsp;&middot;&nbsp;
-    <a href="https://clawbio.github.io/ClawBio/slides/genomebook/" target="_blank">Slides</a>
+    <a href="https://clawbio.ai/docs/presentations/genomebook/" target="_blank">Slides</a>
   </div>
 </div>
 
@@ -850,7 +850,7 @@ def main():
     print(f"Observatory: {'yes' if observatory else 'no'}")
     print(f"Written: {out_path}")
     print(f"\nPush to GitHub and judges can view at:")
-    print(f"  https://clawbio.github.io/ClawBio/slides/genomebook/demo.html")
+    print(f"  https://clawbio.ai/docs/presentations/genomebook/demo.html")
 
 
 if __name__ == "__main__":

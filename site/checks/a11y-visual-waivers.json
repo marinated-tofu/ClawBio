@@ -66,7 +66,7 @@
     {
       "engine": "ibm",
       "rule": "text_contrast_sufficient",
-      "page": "^/marketplace\\.html$",
+      "page": "^/marketplace/$",
       "reason": "Root pages (open): marketplace text below 4.5:1 (axe color-contrast fails test:a11y on it too)."
     }
   ]

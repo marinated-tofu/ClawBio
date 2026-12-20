@@ -14,7 +14,7 @@
   <a href="https://clawbioworkspace.slack.com/channels/all-clawbio"><img src="https://img.shields.io/badge/slack-%23all--clawbio-4A154B?logo=slack&logoColor=white" alt="Get help on the ClawBio Slack"></a>
   <a href="https://doi.org/10.5281/zenodo.19420648"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.19420648.svg" alt="DOI"></a>
   <a href="https://github.com/ClawBio/ClawBio/issues"><img src="https://img.shields.io/github/issues/ClawBio/ClawBio" alt="Open Issues"></a>
-  <a href="https://clawbio.github.io/ClawBio/slides/"><img src="https://img.shields.io/badge/slides-London_Bioinformatics_Meetup-purple" alt="Slides"></a>
+  <a href="https://clawbio.ai/docs/presentations/top-1-percent-ai-user/"><img src="https://img.shields.io/badge/slides-London_Bioinformatics_Meetup-purple" alt="Slides"></a>
 </p>
 
 <p align="center"><strong>📅 <a href="https://luma.com/clawbio">Follow the ClawBio Events Calendar</a></strong> for hackathons, workshops and meetups.</p>
@@ -183,7 +183,7 @@ ClawBio follows [Semantic Versioning](https://semver.org/). The current release 
 - **OpenClaw**: [github.com/openclaw/openclaw](https://github.com/openclaw/openclaw), the agent platform
 - **ClawHub**: [clawhub.ai](https://clawhub.ai), skill registry
 - **HEIM Index**: [heim-index.org](https://heim-index.org), Health Equity Index for Minorities
-- **Talks**: [docs.clawbio.ai/presentations](https://docs.clawbio.ai/presentations/); earlier ones: [London Bioinformatics Meetup slides](https://clawbio.github.io/ClawBio/slides/), [UK AI Agent Hack video](https://www.youtube.com/watch?v=eEEA71qSOmU), [DoraHacks Demo Day video](https://www.youtube.com/watch?v=vxUDdjXMFwk)
+- **Talks**: [docs.clawbio.ai/presentations](https://docs.clawbio.ai/presentations/); earlier ones: [London Bioinformatics Meetup slides](https://clawbio.ai/docs/presentations/top-1-percent-ai-user/), [UK AI Agent Hack video](https://www.youtube.com/watch?v=eEEA71qSOmU), [DoraHacks Demo Day video](https://www.youtube.com/watch?v=vxUDdjXMFwk)
 
 ## License
 

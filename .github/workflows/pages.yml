@@ -8,19 +8,16 @@ name: Deploy site
 # from skills/catalog.json, bench_runs/leaderboard.json and the GitHub API at build time) and the
 # docs at docs/ (base /docs/). The daily schedule keeps stars, forks and contributors current. The repo's own docs/*.md sources are not served: the docs site renders them.
 
+# Called by docs.yml (its deploy job) on every push to main, after all of the site's gates pass;
+# also runs on the daily schedule and by hand, deploying main's head only if its Docs site run passed.
 on:
-  push:
-    branches: [main]
+  workflow_call:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
@@ -30,32 +27,24 @@ jobs:
       pull-requests: read # merged-PR authors count as contributors
       actions: read # docs CI gate below reads this commit's Docs site runs
     steps:
-      # Deploy only a commit whose "Docs site" workflow (.github/workflows/docs.yml: build,
-      # accessibility, sweep, visual, DevTools/Lighthouse, HTTP, size, guard, ZAP and the static
-      # gates) passed. Both workflows start on the same push, so wait for it (up to 60 minutes).
+      # Called from docs.yml, the gates already passed (its deploy job needs them all). On the
+      # schedule or by hand, deploy only a commit whose Docs site run (docs.yml) succeeded.
       - name: Require a green Docs site run for this commit
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for i in $(seq 1 120); do
-            runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow docs.yml --commit "$GITHUB_SHA" \
-              --limit 20 --json status,conclusion)
-            if [ "$(jq '[.[] | select(.conclusion == "success")] | length' <<<"$runs")" != "0" ]; then
-              echo "Docs site passed for $GITHUB_SHA"; exit 0
-            fi
-            if [ "$(jq 'length' <<<"$runs")" != "0" ] && [ "$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")" = "0" ]; then
-              echo "::error::Docs site failed for $GITHUB_SHA"; exit 1
-            fi
-            sleep 30
-          done
-          echo "::error::No passing Docs site run for $GITHUB_SHA after 60 minutes"
-          exit 1
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow docs.yml --commit "$GITHUB_SHA" \
+            --status success --limit 1 --json databaseId)
+          if [ "$(jq 'length' <<<"$runs")" = "0" ]; then
+            echo "::error::No passing Docs site run for $GITHUB_SHA"; exit 1
+          fi
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -80,7 +69,7 @@ jobs:
           include-hidden-files: true
 
       # docs.clawbio.ai -> clawbio.ai/docs/ redirect bundle, published by ClawBio/docs at cutover.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-clawbio-ai-redirects
           path: site/redirects-dist
@@ -89,6 +78,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    # One deploy at a time (a run called from docs.yml and a scheduled one can overlap); none cancelled.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write

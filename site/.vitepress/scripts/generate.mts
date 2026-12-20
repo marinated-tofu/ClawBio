@@ -20,13 +20,10 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, posix, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import matter from 'gray-matter'
-import { STATUS_LABEL, rowView, summaryText, totals } from '../data/leaderboard.ts'
-import type { BenchData, Status } from '../data/leaderboard.ts'
 import type {
   Catalog,
   CatalogSkill,
   Facts,
-  Leaderboard,
   LegacyUrl,
   SidebarGroup,
   SidebarLink,
@@ -502,42 +499,6 @@ function pyproject(): { pythonVersion: string; version: string } {
   }
 }
 
-/** The docs' leaderboard (BenchmarkBoard.vue) from bench_runs/leaderboard.json, as on clawbio.ai/benchmarks.html. */
-/** Statuses the docs' leaderboard shows with another status's pill. */
-const DOCS_TONE: Partial<Record<Status, Status>> = { infra: 'p0', regressed: 'watch' }
-
-function leaderboard(skillCount: number): Leaderboard {
-  const data = JSON.parse(readFileSync(join(REPO, 'bench_runs/leaderboard.json'), 'utf8')) as BenchData
-  const sum = totals(data)
-  return {
-    meta: [
-      { label: 'Last Run', value: data.date, href: '' },
-      {
-        label: 'Bench',
-        value: `clawbio_bench v${data.suite}`,
-        href: 'https://github.com/biostochastics/clawbio_bench',
-      },
-      { label: 'Bench Author', value: data.author, href: '' },
-      { label: 'ClawBio Commit', value: data.commit, href: `${GH}/commit/${data.commit}` },
-    ],
-    headline: `${String(sum.pass)} / ${String(sum.total)} tests passing (${sum.rate}%)`,
-    summary: summaryText(data, skillCount),
-    rows: data.rows.map((r) => {
-      const view = rowView(r)
-      // A regression has no pill colour of its own on clawbio.ai; the docs show it as "watch".
-      const tone = DOCS_TONE[r.status] ?? r.status
-      return {
-        skill: r.skill,
-        pass: view.passText,
-        rate: view.rateText,
-        findings: view.findings,
-        status: STATUS_LABEL[r.status],
-        tone,
-      }
-    }),
-  }
-}
-
 // ---------- checks ----------
 const problems: string[] = []
 function checkCatalog(): void {
@@ -736,7 +697,6 @@ function main(): void {
   writeFileSync(join(GEN, 'skills.json'), JSON.stringify(index, null, 2))
   writeFileSync(join(GEN, 'facts.json'), JSON.stringify(facts, null, 2))
   writeFileSync(join(GEN, 'sidebar.json'), JSON.stringify(sidebar, null, 2))
-  writeFileSync(join(GEN, 'leaderboard.json'), JSON.stringify(leaderboard(catalog.skills.length), null, 2))
   writeFileSync(manifestFile, JSON.stringify(written.toSorted(), null, 1))
   // Repository files the deploy must not copy to the site root (scripts/build.mts, stage): each
   // Markdown file with a page (or merged into one), and the slides/ decks the docs serve.

@@ -401,7 +401,7 @@ whichever challenge you picked.
 
   One skill, one job, a test, a pull request against ClawBio. The best artefact to take
   home and the clearest finish line. Ask your agent to scaffold it from an existing
-  skill, or start from [Build a Skill](/hackathon/first-skill) and the
+  skill, or start from [Build a Skill](/tutorials/build-a-skill) and the
   [SKILL.md specification](/reference/skillmd-spec).
 
 - **Route B: chain what exists**

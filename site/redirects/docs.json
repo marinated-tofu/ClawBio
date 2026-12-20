@@ -16,5 +16,6 @@
   "/slides/genomebook/demo.html": "/docs/presentations/genomebook/demo.html",
   "/slides/genomebook/observatory.html": "/docs/presentations/genomebook/observatory.html",
   "/slides/genomebook/pca.html": "/docs/presentations/genomebook/pca.html",
-  "/slides/genomebook/phylogeny.html": "/docs/presentations/genomebook/phylogeny.html"
+  "/slides/genomebook/phylogeny.html": "/docs/presentations/genomebook/phylogeny.html",
+  "/docs/hackathon/first-skill": "/docs/tutorials/build-a-skill"
 }

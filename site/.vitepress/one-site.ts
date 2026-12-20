@@ -14,8 +14,8 @@ import type { Facts } from './types.ts'
 // Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
 const read = (p: string): unknown => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 export const facts = read('./generated/facts.json') as Facts
-export const skills = read('./generated/skills.json') as { name: string; title: string; status: string }[]
-export const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
+const skills = read('./generated/skills.json') as { name: string; title: string; status: string }[]
+const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
 
 /** The one navigation (nav.ts): the top bar, the phone menu and the sidebar. */
 const tree = navTree({ skills, skillCount: facts.skillCount, folders, site: join(import.meta.dirname, '..') })
@@ -73,7 +73,7 @@ export const intoDocs = (url: string): string =>
 const leaderboard = new URL('../../bench_runs/leaderboard.json', import.meta.url)
 
 /** The benchmarks page's schema.org Dataset, dated by the run it shows. */
-export function benchmarksJsonLd(bench: Pick<BenchData, 'date'>): HeadConfig {
+function benchmarksJsonLd(bench: Pick<BenchData, 'date'>): HeadConfig {
   const dataset = {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
@@ -176,6 +176,12 @@ export const slackInvite = offSite.get('/join/slack/') ?? 'https://clawbio.ai/jo
 
 /** A folder URL whose page is a file (docs.clawbio.ai served /a/b/ for a/b.md): /docs/a/b. */
 function pagePath(url: string): string {
+  // A file in the docs' public/ (a deck's page): written from the docs' root, as docs pages write
+  // links to public/ (config.ts opens it outside the router and moves it under docs/).
+  const file = /^\/docs\/(.+\.[a-z0-9]+)$/u.exec(url)?.[1]
+  if (file !== undefined && existsSync(join(PUBLIC, decodeURI(file)))) {
+    return `/${file}`
+  }
   const m = /^\/docs\/(.+)\/$/u.exec(url)
   const dir = m?.[1]
   if (dir === undefined || existsSync(join(SITE_DIR, dir, 'index.md'))) {
@@ -211,7 +217,7 @@ function ownSite(url: string): string | null {
  * The in-site URL (base-less, under /docs/ or at the root) for a link to the repository's
  * content, null for repository content with no page here, or the URL unchanged for anything else.
  */
-export function repoLink(url: string): string | null {
+function repoLink(url: string): string | null {
   const own = ownSite(url)
   if (own !== null) {
     return own
