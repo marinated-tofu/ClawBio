@@ -2,7 +2,7 @@
 // for each audited page, Chrome DevTools for agents (chrome-devtools-mcp's CLI) checks 375, 768 and
 // 1440px for sideways scrolling, lists console errors, and runs its Lighthouse audit (Accessibility,
 // Best Practices, SEO); the Lighthouse CLI then measures Performance on a throttled phone (median of 3).
-// Gates: Accessibility 100, Best Practices 100, Performance >= 90 (phone), LCP < 2.5 s, CLS < 0.1,
+// Gates: Accessibility 100, Best Practices 100, Performance >= 98 (phone), LCP < 1.5 s, CLS < 0.01,
 // TBT < 200 ms, no sideways scroll, no console errors. SEO is reported only. Waivers, each with a
 // reason, live in checks/devtools-waivers.json (accessibility findings cannot be waived).
 //   npm run build && npm run test:devtools        (DEVTOOLS_PAGES=all audits every sitemap URL;
@@ -25,7 +25,7 @@ function command(line: string): [string, string[]] {
 const [cmd, pre] = command(process.env['CHROME_DEVTOOLS'] ?? 'npx --yes -p chrome-devtools-mcp@1.13.0 chrome-devtools')
 const [lhCmd, lhPre] = command(process.env['LIGHTHOUSE'] ?? 'npx --yes lighthouse@13.9.1')
 const chrome = chromePath()
-const LIMITS = { performance: 90, lcp: 2500, cls: 0.1, tbt: 200 }
+const LIMITS = { performance: 98, lcp: 1500, cls: 0.01, tbt: 200 }
 const DEFAULT_PAGES = [
   '',
   'guide/',
