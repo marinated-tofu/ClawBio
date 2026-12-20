@@ -29,7 +29,7 @@
     {
       "rule": "unique-landmark",
       "element": "<footer class=\"(VPDocFooter|VPFooter)",
-      "reason": "Framework: VitePress' doc footer (edit link, prev/next) and site footer are unnamed <footer>s. Chromium maps the doc footer, which sits inside the doc's sectioning container, to a generic role, so only one contentinfo landmark is exposed (axe landmark-no-duplicate-contentinfo passes)."
+      "reason": "Framework: VitePress' doc footer (edit link, prev/next) and site footer are unnamed <footer>s. axe passes landmark-no-duplicate-contentinfo, but IBM Equal Access reports both as contentinfo landmarks without unique names (waived in a11y-visual-waivers.json too). Naming them needs a VitePress theme override; tracked in a11y-e2e.md."
     },
     {
       "rule": "prefer-native-element",

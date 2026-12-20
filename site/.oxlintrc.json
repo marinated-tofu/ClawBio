@@ -31,6 +31,8 @@
     "node_modules/**",
     "coverage/**",
     "test-results/**",
+    // Audit reports (checks/*.ts write to .cache/test-results).
+    ".cache/**",
     // Decks and slide viewers copied as published from docs.clawbio.ai.
     "public/**"
   ],
@@ -168,7 +170,7 @@
     },
     {
       // Exception: Playwright specs follow Playwright's *.spec.ts convention, Vitest's are *.test.ts.
-      "files": ["checks/visual/**"],
+      "files": ["checks/visual/**", "checks/e2e/**"],
       "rules": { "vitest/consistent-test-filename": "off" }
     },
     {

@@ -60,7 +60,7 @@ function homeFile(rel: string): string | null {
 }
 
 /** Resolve a URL path to a file, the way GitHub Pages does with clean URLs. */
-function fileFor(pathname: string): string | null {
+export function fileFor(pathname: string): string | null {
   if (pathname.startsWith(BASE)) {
     return findIn(DIST, decodeURIComponent(pathname.slice(BASE.length)))
   }

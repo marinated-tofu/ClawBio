@@ -39,7 +39,16 @@
     "*.config.{ts,mts}",
   ],
   // Peer dependency that stylelint-config-recommended-vue loads to parse <style> in .vue files.
-  "ignoreDependencies": ["postcss-html"],
+  "ignoreDependencies": [
+    "postcss-html",
+    // Loaded by file path: checks/a11y-visual.ts injects its ace.js into the page.
+    "accessibility-checker-engine",
+    // cspell dictionaries, named in cspell.config.json's "import" list.
+    "@cspell/dict-es-es",
+    "@cspell/dict-medicalterms",
+    // A stylelint plugin, named by string in stylelint.config.mts.
+    "@double-great/stylelint-a11y",
+  ],
   "rules": {
     // Exception: this is a static site. `vitepress build` bundles every package into
     // .vitepress/dist, nothing installs production dependencies, so all packages are build

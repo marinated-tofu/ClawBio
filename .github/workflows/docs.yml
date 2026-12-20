@@ -383,3 +383,104 @@ jobs:
   # =========================================================================== #
   # End static quality gates block.
   # =========================================================================== #
+
+  # =========================================================================== #
+  # Accessibility end-to-end and link audits (site/checks/). Begin block.
+  # Reports (the annotated a11y-visual HTML report, Playwright HTML report,
+  # html-validate, links and files JSON) are uploaded as the a11y-e2e artifact.
+  # =========================================================================== #
+
+  # html-validate (recommended + a11y + document) on every built page, internal links and
+  # anchors with link purpose, the build output file caps and SVG hygiene, IBM Equal Access
+  # plus axe with annotated screenshots, and the Playwright keyboard, APG and layout specs.
+  a11y-e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run generate
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: docs-dist
+          path: site
+      - name: HTML validation (html-validate, a11y and WCAG rules)
+        run: npm run test:html
+      - name: Internal links, anchors, letter case and link purpose
+        if: success() || failure()
+        run: npm run test:links
+      - name: Build output file sizes and SVG hygiene
+        if: success() || failure()
+        run: npm run test:files
+      - name: IBM Equal Access and axe, annotated screenshots
+        if: success() || failure()
+        run: npm run test:a11y-visual
+      - name: Keyboard, WAI-ARIA APG patterns, reflow, reduced motion, forced colours (Playwright)
+        if: success() || failure()
+        env:
+          CI: "true"
+        run: npm run test:e2e
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: a11y-e2e
+          include-hidden-files: true
+          path: site/.cache/test-results
+          retention-days: 14
+
+  # External links with lychee over the built pages. Report only: outside sites go down and
+  # rate-limit, so this never blocks a merge. Results are cached for a day (.lycheecache), 429
+  # counts as reachable, and hosts that refuse automated clients are excluded in site/lychee.toml.
+  links-external:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: docs-dist
+          path: site
+      - name: Restore lychee cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .lycheecache
+          key: lychee-${{ github.sha }}
+          restore-keys: lychee-
+      - name: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --config site/lychee.toml
+            --cache --max-cache-age 1d
+            --no-progress
+            'site/.vitepress/dist/**/*.html'
+            'site/home/.vitepress/dist/**/*.html'
+          output: lychee-report.md
+          fail: false
+          jobSummary: true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: links-external
+          path: lychee-report.md
+          if-no-files-found: ignore
+          retention-days: 14
+  # =========================================================================== #
+  # End accessibility end-to-end and link audits block.
+  # =========================================================================== #

@@ -29,3 +29,5 @@ benchmarks/atlas-preflight.md
 presentations/london-bioinformatics-meetup-2026.md
 reference/commands/
 reference/package/
+# Check and test reports (checks/lib.ts writeReport, Playwright, lychee).
+.cache/

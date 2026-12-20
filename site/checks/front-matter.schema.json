@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "Front matter of the hand-written Markdown pages in site/ (checks/front-matter.mts, as MDN checks its pages against front-matter-config.json). Generated pages are checked at their source. Unknown keys are errors: a misspelt key (titel:) silently does nothing in VitePress.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 100, "$comment": "Talk titles run to 96 characters." },
+    "description": { "type": "string", "minLength": 20, "maxLength": 200 },
+    "page": {
+      "description": "Root pages (home/*.md): the page component HomeLayout.vue renders.",
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "layout": { "enum": ["doc", "page", "home", false] },
+    "outline": {
+      "oneOf": [
+        { "type": "boolean" },
+        { "type": "integer", "minimum": 1, "maximum": 6 },
+        { "const": "deep" },
+        { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 6 }, "minItems": 2, "maxItems": 2 }
+      ]
+    },
+    "search": { "type": "boolean" },
+    "sidebar": { "type": "boolean" },
+    "aside": { "oneOf": [{ "type": "boolean" }, { "const": "left" }] },
+    "head": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 3,
+        "items": [{ "enum": ["meta", "link", "script", "style"] }, { "type": "object" }, { "type": "string" }]
+      }
+    }
+  }
+}

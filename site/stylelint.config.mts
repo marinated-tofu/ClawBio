@@ -46,8 +46,29 @@ const config: Config = {
   reportInvalidScopeDisables: true,
   reportNeedlessDisables: true,
   extends: ['stylelint-config-standard', 'stylelint-config-recommended-vue'],
-  plugins: ['stylelint-declaration-strict-value', 'stylelint-no-unsupported-browser-features'],
+  plugins: [
+    'stylelint-declaration-strict-value',
+    'stylelint-no-unsupported-browser-features',
+    '@double-great/stylelint-a11y',
+  ],
   rules: {
+    // ---- Accessibility (@double-great/stylelint-a11y). On: ----
+    'a11y/no-outline-none': true,
+    'a11y/font-size-is-readable': true,
+    'a11y/line-height-is-vertical-rhythmed': true,
+    'a11y/no-obsolete-attribute': true,
+    'a11y/no-obsolete-element': true,
+    'a11y/no-spread-text': true,
+    'a11y/no-text-align-justify': true,
+    // Off, each with its reason:
+    // - selector-pseudo-class-focus wants every :hover rule repeated for :focus. Focus has its own
+    //   global ring (:focus-visible in styles.css), checked on every tab stop by checks/e2e/keyboard.spec.ts.
+    // - media-prefers-reduced-motion flags every transition; hover and colour transitions are state
+    //   changes, not motion. Animations are stopped under reduced motion (home/styles/base.css),
+    //   checked by checks/e2e/layout.spec.ts.
+    // - no-display-none flags every display: none, which is how closed menus and the phone layout hide.
+    // - content-property-no-static-value: its one finding is the workshop slide number (attr(data-num)), meant to be read.
+    // - media-prefers-color-scheme: crashes on the theme's .dark selectors (plugin bug, 3.8.4).
     'import-notation': 'string',
     // Brand palette uses VitePress' --vp-* naming next to our --cb-* tokens.
     'custom-property-pattern': null,

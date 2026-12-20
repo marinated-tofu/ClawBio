@@ -1,0 +1,85 @@
+{
+  "$comment": "IBM Equal Access violations the site does not fix, each with its reason. Framework: markup VitePress or a plugin renders (a fix needs a forked theme component). Root pages (open): findings on the root pages of clawbio.ai, which are being ported to VitePress; each is listed in a11y-e2e.md for the port's owner and must be removed here once fixed (a waiver that matches nothing fails test:a11y-visual).",
+  "waivers": [
+    {
+      "engine": "ibm",
+      "rule": "aria_id_unique",
+      "snippet": "class=\"plugin-tabs--tab\"",
+      "reason": "Framework: vitepress-plugin-tabs renders only the selected panel, so an unselected tab's aria-controls names a panel that is not yet in the DOM."
+    },
+    {
+      "engine": "ibm",
+      "rule": "aria_id_unique",
+      "snippet": "aria-controls=\"v-\\d+\" aria-expanded=\"false\" type=\"button\" data-v-33e51d80",
+      "reason": "Framework: VitePress' phone \"On this page\" button points at its menu, which is rendered only when open."
+    },
+    {
+      "engine": "ibm",
+      "rule": "element_tabbable_role_valid",
+      "snippet": "^<(pre|table) [^>]*tabindex=\"0\"",
+      "reason": "Framework: code blocks and tables can scroll sideways, so VitePress makes them focusable for keyboard scrolling (WCAG 2.1.1; axe scrollable-region-focusable requires it). IBM's rule wants a widget role, which would misdescribe a table or a code block."
+    },
+    {
+      "engine": "ibm",
+      "rule": "aria_complementary_labelled",
+      "snippet": "class=\"VPSidebar\"",
+      "reason": "Framework: VitePress' sidebar <aside> has no accessible name; its <nav> inside is the landmark users reach it by."
+    },
+    {
+      "engine": "ibm",
+      "rule": "aria_contentinfo_label_unique",
+      "snippet": "class=\"(VPDocFooter|VPFooter)\"",
+      "reason": "Framework: VitePress' doc footer (edit link, prev/next) and site footer are both unnamed <footer>s; only pages without a sidebar render both."
+    },
+    {
+      "engine": "ibm",
+      "rule": "aria_landmark_name_unique",
+      "snippet": "class=\"(VPDocFooter|VPFooter)\"",
+      "reason": "Framework: as aria_contentinfo_label_unique."
+    },
+    {
+      "engine": "ibm",
+      "rule": "input_checkboxes_grouped",
+      "snippet": "<input [^>]*name=\"group-\\d+\" type=\"radio\"",
+      "reason": "Framework: VitePress code groups are radio inputs with labels styled as tabs, without a fieldset; see the APG table (code-group tabs) in a11y-e2e.md."
+    },
+    {
+      "engine": "ibm",
+      "rule": "aria_content_in_landmark",
+      "page": "^/docs/",
+      "snippet": "(class=\"menu\" type=\"button\"|data-v-33e51d80|data-v-d82353ef)",
+      "reason": "Framework: VitePress' phone sidebar and \"On this page\" buttons sit in a bar outside the landmarks, and its 404 page has no <main>."
+    },
+    {
+      "engine": "ibm",
+      "rule": "aria_content_in_landmark",
+      "page": "^/(benchmarks\\.html|definitions/|marketplace\\.html|releases/v0\\.7\\.0/|skills\\.html|workshop-[a-z0-9-]+\\.html)?$",
+      "reason": "Root pages (open): no <main> landmark, so content after the nav is outside every landmark (axe region, best practice). Wrap each page's content in <main>."
+    },
+    {
+      "engine": "ibm",
+      "rule": "skip_main_exists",
+      "page": "^/workshop-(gwas-)?slides\\.html$",
+      "reason": "Root pages (open): the slide decks have no <main> and no skip link."
+    },
+    {
+      "engine": "ibm",
+      "rule": "label_name_visible",
+      "page": "^/$",
+      "snippet": "href=\"https://luma.com/clawbio\"",
+      "reason": "Root pages (open): the Luma banner's aria-label does not contain its visible text (WCAG 2.5.3; axe label-content-name-mismatch fails test:a11y on it too)."
+    },
+    {
+      "engine": "ibm",
+      "rule": "img_alt_redundant",
+      "page": "^/(releases/v0\\.7\\.0/)?$",
+      "reason": "Root pages (open): a linked image's alt repeats the link text beside it (contributor avatars, the release logo); the alt should be empty."
+    },
+    {
+      "engine": "ibm",
+      "rule": "text_contrast_sufficient",
+      "page": "^/marketplace\\.html$",
+      "reason": "Root pages (open): marketplace text below 4.5:1 (axe color-contrast fails test:a11y on it too)."
+    }
+  ]
+}
