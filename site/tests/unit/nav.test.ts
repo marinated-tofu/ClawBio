@@ -21,7 +21,7 @@ const bar = topBar(tree)
 const side = sideBar(tree)
 
 /**
- * Every page VitePress builds (srcDir site/, srcExclude README.md), as its URL path: the Markdown
+ * Every page VitePress builds (srcDir site/, srcExclude README.md and OWNER-RULES.md), as its URL path: the Markdown
  * files on disk and the generated ones (their manifest, as generate.test.ts rewrites them meanwhile).
  */
 const pages = [
@@ -33,7 +33,7 @@ const pages = [
     ...(read('manifest.json') as string[]),
   ]),
 ]
-  .filter((f) => f !== 'README.md')
+  .filter((f) => f !== 'README.md' && f !== 'OWNER-RULES.md')
   .map((f) => `/${rewrite(f.split('\\').join('/'))}`.replace(/\.md$/u, ''))
 
 const titleOf = (items: unknown): string => String((items as DefaultTheme.SidebarItem[])[0]?.text)
@@ -53,6 +53,10 @@ const dropdowns = tree
 const sidebarKeys = Object.keys(side).toSorted((a, b) => b.split('/').length - a.split('/').length)
 const sidebarOf = (path: string): string => titleOf(side[sidebarKeys.find((k) => path.startsWith(k)) ?? ''])
 const built = new Set(pages.map((p) => normal(p)))
+/** The top-bar entries whose activeMatch a page lights. */
+const lit = (p: string): string[] =>
+  bar.filter((i) => new RegExp(String(i.activeMatch), 'u').test(normal(p))).map((i) => String(i.text))
+const sectionText = (p: string): string => sectionOf(tree, p)?.text ?? ''
 /** Every page the tree lists, less the decks still served as static HTML (target _self). */
 const listed = tree
   .flatMap((s) => s.groups.flatMap((g) => g.items))
@@ -96,6 +100,12 @@ describe('one navigation', () => {
 
   it('lists only pages the build has (static decks aside)', () => {
     expect(listed.filter((link) => !built.has(normal(link)))).toStrictEqual([])
+  })
+
+  it("lights only a page's own section in the top bar (the landing page lights none)", () => {
+    const wrong = pages.filter((p) => lit(p).join(',') !== sectionText(p))
+
+    expect(wrong.map((p) => `${p}: ${lit(p).join(',')}`)).toStrictEqual([])
   })
 
   it("shows a page's own section in its sidebar", () => {

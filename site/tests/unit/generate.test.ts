@@ -4,8 +4,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
+  EXCLUDED,
   checkCoverage,
   checkLegacyUrls,
+  checkTitle,
   escapeTags,
   main,
   mapLink,
@@ -14,6 +16,7 @@ import {
   problems,
   routeFor,
   sanitize,
+  skillTitle,
   slug,
   sources,
 } from '../../.vitepress/scripts/generate.mts'
@@ -136,7 +139,13 @@ describe('coverage check', () => {
     const result = checkCoverage(new Set(sources))
 
     expect(problems).toStrictEqual([])
-    expect(result.total).toBe(sources.length)
+    expect(result.total).toBe(sources.length + EXCLUDED.length)
+    expect(result.excluded).toBe(EXCLUDED.length)
+  })
+
+  it('gives the excluded internal files no page', () => {
+    expect(EXCLUDED.length).toBeGreaterThan(0)
+    expect(sources.filter((s) => EXCLUDED.some((e) => e.path === s))).toStrictEqual([])
   })
 
   it('lists the files that have no page', () => {
@@ -145,6 +154,34 @@ describe('coverage check', () => {
 
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain('docs/usage.md')
+
+    problems.length = 0
+  })
+})
+
+describe('placeholder titles', () => {
+  it("takes a skill's name when its heading is template text, and fails when the name is too", () => {
+    problems.length = 0
+
+    expect(skillTitle('Skill Name', 'ncbi-datasets', 'skills/ncbi-datasets/SKILL.md')).toBe('ncbi-datasets')
+    expect(skillTitle(undefined, 'vcf-annotator', 'x')).toBe('vcf-annotator')
+    expect(skillTitle('VCF annotator', 'vcf-annotator', 'x')).toBe('VCF annotator')
+    expect(problems).toStrictEqual([])
+
+    skillTitle('TODO', 'skill-name', 'skills/skill-name/SKILL.md')
+
+    expect(problems).toHaveLength(1)
+
+    problems.length = 0
+  })
+
+  it('fails a page titled with template text, except a template', () => {
+    problems.length = 0
+    checkTitle('Lorem ipsum', 'docs/x.md')
+    checkTitle('Skill Name', 'templates/SKILL-TEMPLATE.md')
+    checkTitle('Getting started', 'docs/y.md')
+
+    expect(problems).toStrictEqual(['docs/x.md: placeholder title "Lorem ipsum"'])
 
     problems.length = 0
   })

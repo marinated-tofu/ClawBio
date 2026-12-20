@@ -304,14 +304,24 @@ export function sectionOf(tree: readonly NavSection[], path: string): NavSection
 
 const escape = (s: string): string => s.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
 
-/** The regex that lights a section's top-bar entry: its pages and folders, not pages other sections list. */
+/**
+ * The regex that lights a section's top-bar entry: its folders, except pages other sections list
+ * there, plus the pages it lists outside its folders. (Folders never nest across sections.)
+ */
 function activeMatch(tree: readonly NavSection[], section: NavSection): string {
-  const own = section.groups.flatMap((g) => g.items.map((i) => escape(normal(i.link))))
-  const others = tree
-    .filter((s) => s !== section)
-    .flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => escape(normal(i.link)))))
+  const inOwn = (p: string): boolean => section.folders.some((f) => p.startsWith(f))
+  const links = (sections: readonly NavSection[]): string[] =>
+    sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => normal(i.link))))
+  const own = [...new Set(links([section]).filter((p) => !inOwn(p)))].map((p) => escape(p))
+  const others = [...new Set(links(tree.filter((s) => s !== section)).filter((p) => inOwn(p)))].map((p) => escape(p))
   const folders = section.folders.map((f) => escape(f))
-  return `^(?!(?:${others.join('|')})$)(?:(?:${own.join('|')})$${folders.length > 0 ? `|${folders.join('|')}` : ''})`
+  const branches = [
+    ...(own.length > 0 ? [`(?:${own.join('|')})$`] : []),
+    ...(folders.length > 0
+      ? [`${others.length > 0 ? `(?!(?:${others.join('|')})$)` : ''}(?:${folders.join('|')})`]
+      : []),
+  ]
+  return `^(?:${branches.join('|')})`
 }
 
 /** The top bar (and phone menu): one entry per section; a dropdown section lists its groups. */

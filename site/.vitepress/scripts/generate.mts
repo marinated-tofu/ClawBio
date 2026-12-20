@@ -386,14 +386,19 @@ function addSidebar(path: string, route: string, title: string): void {
  */
 const NOT_SEARCHED = /(?:^|\/)(?:galaxy_skills|evals|tests|fixtures|demo_report|expected_output|examples)\//u
 
+/** A placeholder title fails the build, except in templates, whose placeholders are the point. */
+function checkTitle(title: string, src: string): void {
+  if (PLACEHOLDER.test(title) && !/(?:^|\/)templates\//u.test(src)) {
+    problems.push(`${src}: placeholder title "${title}"`)
+  }
+}
+
 function genericPage(src: string, route: string): string {
   const { content, data } = parse(src)
   const fallback = posix.basename(src, '.md').replaceAll(/[-_]+/gu, ' ')
   const title =
     cleanTitle((typeof data['title'] === 'string' ? data['title'] : '') || firstH1(content) || fallback) || fallback
-  if (PLACEHOLDER.test(title) && !/(?:^|\/)templates\//u.test(src)) {
-    problems.push(`${src}: placeholder title "${title}"`)
-  }
+  checkTitle(title, src)
   const body = sanitize(stripFirstH1(content), src).replaceAll(/^# /gmu, '## ')
   out(
     route,
@@ -756,10 +761,12 @@ function main(): void {
 }
 
 export {
+  EXCLUDED,
   ROUTES,
   checkCoverage,
   checkLegacyUrls,
   checkRootUrls,
+  checkTitle,
   escapeTags,
   main,
   mapLink,
@@ -768,6 +775,7 @@ export {
   problems,
   routeFor,
   sanitize,
+  skillTitle,
   slug,
   sources,
 }
