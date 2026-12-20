@@ -7,7 +7,7 @@ import llmstxt from 'vitepress-plugin-llms'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 import { sitePlugins } from './markdown.ts'
 import { prerenderDiagrams } from './mermaid.ts'
-import { pruneTokens } from './prune-tokens.ts'
+import { docsPlugins } from './vite-plugins.ts'
 import type { Facts } from './types.ts'
 
 // Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
@@ -214,8 +214,9 @@ export default defineConfig({
   lang: 'en-GB',
   base,
   cleanUrls: true,
-  // The docs follow clawbio.ai: dark by default, with the light scheme from docs.clawbio.ai on the toggle.
-  appearance: 'dark',
+  // The docs follow clawbio.ai: dark by default, with the light scheme from docs.clawbio.ai on the
+  // toggle. The switch's instant colour change is in theme/appearance.ts.
+  appearance: { initialValue: 'dark', disableTransition: false },
   lastUpdated: false,
   // Strict build: every internal page link must resolve (links into public/ are checked by the sweep).
   ignoreDeadLinks: false,
@@ -285,7 +286,7 @@ export default defineConfig({
         },
       },
       groupIconVitePlugin(),
-      pruneTokens(),
+      ...docsPlugins(),
       llmstxt({
         domain: 'https://clawbio.ai',
         title: 'ClawBio',

@@ -111,6 +111,28 @@
   color: var(--cb-accent);
 }
 
+/* Below 60rem the sidebar waits off-canvas until the menu opens. Its links are not rendered
+   meanwhile (no style or layout work for a few hundred items while the page loads); they stay
+   rendered until the closing slide has finished. */
+@media (width < 60rem) {
+  .VPSidebar .nav {
+    transition: content-visibility var(--cb-duration-500) allow-discrete;
+  }
+
+  .VPSidebar:not(.open) .nav {
+    content-visibility: hidden;
+  }
+}
+
+/* On a page with headings but no sidebar, the "On this page" bar is built as an empty fixed bar
+   and joins the page flow once the theme has read the headings, after the first paint, which
+   pushed the page down (layout shift). Until then the bar's height is kept free at the top. */
+@media (width < 60rem) {
+  :root:has(.VPLocalNav.empty.fixed):has(.VPDoc .vp-doc :is(h2, h3)) .VPContent {
+    margin-top: var(--cb-space-48);
+  }
+}
+
 /* ---------- typeset (clawbio.css "Breathing room") ---------- */
 .vp-doc {
   font-size: var(--cb-font-size-17);
