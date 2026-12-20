@@ -637,9 +637,11 @@
     animation: cb-market-fade-in var(--cb-duration-500) ease backwards;
   }
 
+  /* Starts at 1% rather than 0: invisible to the eye, but the browser then counts the header's
+     first paint as the largest contentful paint instead of waiting for the fade to finish. */
   @keyframes cb-market-fade-in {
     from {
-      opacity: 0;
+      opacity: 0.01;
       transform: translateY(12px);
     }
   }

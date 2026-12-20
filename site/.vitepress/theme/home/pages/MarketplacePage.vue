@@ -14,6 +14,7 @@ import {
   sortRows,
 } from '../marketplace.ts'
 import type { Filter, Sort } from '../marketplace.ts'
+import '../styles/market-fonts.css'
 import '../styles/market.css'
 
 const FILTERS: { filter: Filter; label: string }[] = [

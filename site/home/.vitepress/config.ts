@@ -37,6 +37,17 @@ export function benchmarksJsonLd(bench: Pick<BenchData, 'date'>): HeadConfig {
   return ['script', { type: 'application/ld+json' }, JSON.stringify(dataset, null, 2)]
 }
 
+// The marketplace's first-paint faces: the heading's serif and the body's light and regular
+// weights. Only the Latin subset is preloaded; the others load if a page's text needs them.
+const MARKETPLACE_FONTS = ['instrument-serif-latin-400-normal', 'outfit-latin-300-normal', 'outfit-latin-400-normal']
+
+/** Preload links for the built woff2 files whose names start with the given Fontsource faces. */
+export function fontPreloads(assets: readonly string[], faces: readonly string[]): HeadConfig[] {
+  return assets
+    .filter((url) => faces.some((face) => url.includes(`/${face}.`)) && url.endsWith('.woff2'))
+    .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }])
+}
+
 export default defineConfig({
   base,
   lang: 'en',
@@ -46,7 +57,12 @@ export default defineConfig({
   // The root pages are dark only, as clawbio.ai has always been: tokens.css' .dark roles.
   appearance: 'force-dark',
   cleanUrls: false,
-  vite: { plugins: [pruneTokens()] },
+  vite: {
+    plugins: [pruneTokens()],
+    // Font files stay files (the default inlines those under 4 KB into the one stylesheet that
+    // every root page loads, as base64).
+    build: { assetsInlineLimit: (file: string) => (/\.woff2?$/u.test(file) ? false : undefined) },
+  },
   ignoreDeadLinks: false,
   sitemap: { hostname: `https://clawbio.ai${base}` },
   head: [
@@ -59,7 +75,10 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/png', sizes: '96x96', href: `${base}img/favicon-96.png` }],
     ['link', { rel: 'apple-touch-icon', href: `${base}img/clawbio-logo.jpeg` }],
   ],
-  transformHead({ pageData }) {
+  transformHead({ assets, pageData }) {
+    if (pageData.relativePath === 'marketplace.md') {
+      return fontPreloads(assets, MARKETPLACE_FONTS)
+    }
     if (pageData.relativePath !== 'benchmarks.md') {
       return []
     }
