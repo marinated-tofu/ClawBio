@@ -68,8 +68,8 @@ Every ClawBio skill is tested by an independent benchmark suite that checks scie
 
 Status legend: <span class="pill-status status-clear">Clear</span> at or above 75%, <span class="pill-status status-watch">Watch</span> active remediation, <span class="pill-status status-p1">P1</span> medium priority fix, <span class="pill-status status-p0">Infra</span> harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench){.u-c-accent2 target="_blank"}. {.u-mt-1p5rem-c-text-muted-plus1}
 
-- <a :href="url('/docs/guide/how-to/benchmarking')">How to benchmark a skill</a>
-- <a :href="url('/docs/benchmarks/atlas-preflight')">Atlas benchmark preflight</a>
+- <a class="u-c-accent2" :href="url('/docs/guide/how-to/benchmarking')">How to benchmark a skill</a>
+- <a class="u-c-accent2" :href="url('/docs/benchmarks/atlas-preflight')">Atlas benchmark preflight</a>
 
 </div>
 

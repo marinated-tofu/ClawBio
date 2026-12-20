@@ -59,7 +59,7 @@ const commitUrl = (sha: string): string => `https://github.com/ClawBio/ClawBio/c
     </div>
   </div>
 
-  <div class="table-wrap" role="region" aria-label="Benchmark leaderboard" tabindex="0">
+  <div class="table-wrap">
     <table class="leaderboard">
       <caption class="sr-only">
         Benchmark results per skill

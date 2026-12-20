@@ -310,11 +310,38 @@ Open Google Colab now {.big}
 
 ## Exercises
 
-| Exercise | Task                                                                                                              |                                      |
-| -------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| **5a**   | Rerun the pipeline on 20 synthetic variants using the `--demo` flag. Compare your output to the expected results. | <span class="green">Required</span>  |
-| **5b**   | Upload your own 23andMe or AncestryDNA file (if you have one) and run the pipeline on your data.                  | <span class="yellow">Optional</span> |
-| **5c**   | Pick one gene from the output. Research: what is its ACMG classification? How common is it? Would you report it?  | <span class="green">Required</span>  |
+<table>
+        <thead>
+          <tr>
+            <th>Exercise</th>
+            <th>Task</th>
+            <th aria-label="Status"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>5a</strong></td>
+            <td>
+              Rerun the pipeline on 20 synthetic variants using the <code>--demo</code> flag. Compare your output to the
+              expected results.
+            </td>
+            <td><span class="green">Required</span></td>
+          </tr>
+          <tr>
+            <td><strong>5b</strong></td>
+            <td>Upload your own 23andMe or AncestryDNA file (if you have one) and run the pipeline on your data.</td>
+            <td><span class="yellow">Optional</span></td>
+          </tr>
+          <tr>
+            <td><strong>5c</strong></td>
+            <td>
+              Pick one gene from the output. Research: what is its ACMG classification? How common is it? Would you
+              report it?
+            </td>
+            <td><span class="green">Required</span></td>
+          </tr>
+        </tbody>
+      </table>
 
 </DeckSlide>
 

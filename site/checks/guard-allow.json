@@ -39,7 +39,7 @@
     },
     {
       "rule": "local path",
-      "file": "^root/(index\\.html$|assets/chunks/LandingPage\\.)",
+      "file": "^root/(index\\.html$|assets/index\\.md\\.)",
       "match": "/home/jsmith/",
       "reason": "Made-up example path in the landing page's 'without ClawBio' code sample (hardcoded paths are the problem it shows)."
     }
