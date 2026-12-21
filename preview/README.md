@@ -9,7 +9,7 @@ preview/tools/build.sh
 python3 -m http.server -d preview/dist
 ```
 
-Then open http://localhost:8000. The build needs Node, npm and git. It takes the docs site from the `gh-pages` branch, so the docs are always the last published build.
+Then open http://localhost:8000. The build needs Node, npm and git. The new docs come from `design-system/`. The published site, used for Benchmarks, Events and Community, comes from the `gh-pages` branch.
 
 ## Change it
 
@@ -18,7 +18,7 @@ Then open http://localhost:8000. The build needs Node, npm and git. It takes the
 | Which sections appear | `views.js` |
 | The home page | `home/` |
 | The skills catalog | `skills/` |
-| The design system docs | `design-system/` |
+| The docs and design system | `design-system/` |
 | The logo files | `logo/` |
 | The Figma pictures and page list | `figma/img/`, `figma/frames.json` |
 | The frame around everything | `index.html`, `preview.css`, `preview.js` |

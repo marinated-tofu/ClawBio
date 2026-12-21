@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-m
 /* Links to other parts of the preview. The shell handles the click; on its own the page follows the href. */
 for (const a of document.querySelectorAll('[data-go]')) {
   const [id, to] = a.dataset.go.split(/:(.*)/);
-  a.href = id === 'skills' ? '../skills/index.html' + (to ? '#' + to : '') : '../site/index.html#~' + to.replace('?search', '');
+  a.href = id === 'skills' ? '../skills/index.html' + (to ? '#' + to : '') : id === 'docs' ? '../design-system/index.html#d-' + to.replace('?search', '') : '../site/index.html#~' + to;
 }
 for (const a of document.querySelectorAll('a[href^="http"]:not([data-go])')) { a.target = '_blank'; a.rel = 'noopener'; }
 const burger = $('.burger'), menu = $('#menu');

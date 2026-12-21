@@ -30,6 +30,7 @@ function setRoute(id, src) { // open a page inside a section
   show(id);
   const f = $('iframe', made[id]);
   if (id === 'skills') { if (f.contentWindow.location.href.includes('/skills/')) f.contentWindow.location.hash = src; else f.src = 'skills/index.html#' + src; }
+  else if (id === 'docs') { if (f.contentWindow.location.href.includes('/design-system/')) f.contentWindow.location.hash = 'd-' + src; else f.src = 'design-system/index.html#d-' + src; }
   else { f.src = 'about:blank'; setTimeout(() => { f.src = 'site/index.html#~' + src; }, 30); }
 }
 function goHome() { // the ClawBio logo opens the top of the home page
@@ -49,40 +50,57 @@ const wire = {
       e.preventDefault();
       const [id, to] = a.dataset.go.split(/:(.*)/);
       setRoute(id, to.replace('?search', ''));
-      if (to.endsWith('?search')) $('iframe', made.site).addEventListener('load', function open() {
-        if (!this.src.includes('site/')) return;
-        this.removeEventListener('load', open);
-        setTimeout(() => this.contentDocument.querySelector('.VPNavBarSearch button, .VPNavBarSearchButton')?.click(), 600);
-      });
+      if (to.endsWith('?search')) { // the docs may still be loading, so wait for their search box
+        const f = $('iframe', made.docs); let tries = 100;
+        (function open() {
+          const d = f.contentDocument;
+          if (d?.readyState === 'complete' && d.querySelector('.pal')) d.querySelector('.search').click();
+          else if (tries--) setTimeout(open, 100);
+        })();
+      }
     });
   },
-  // The docs site's skill links open the refined Skills section
+  // The published site's Docs link opens the new docs, and its skill links open the refined Skills section
   site(f) {
     f.contentDocument.addEventListener('click', e => {
       const a = e.target.closest?.('a[href]');
       if (!a || e.metaKey || e.ctrlKey) return;
       const path = new URL(a.href, f.contentWindow.location.href).pathname;
       if (/\/site\/(index\.html)?$/.test(path) && !a.getAttribute('href').startsWith('#')) { e.preventDefault(); e.stopImmediatePropagation(); return goHome(); }
+      if (/\/site\/docs\/$/.test(path)) { e.preventDefault(); e.stopImmediatePropagation(); return setRoute('docs', 'start'); }
       const m = path.match(/\/site\/docs\/skills\/(?:([\w-]+)\/?)?$/);
       if (!m || (m[1] && !skillNames?.has(m[1]))) return;
       e.preventDefault(); e.stopImmediatePropagation();
       setRoute('skills', m[1] || '');
     }, true);
   },
-  // The Skills page's logo opens Home, and its top menu opens the matching part of the docs site
+  // The Skills page's logo opens Home, and its top menu opens the matching section
   skills(f) {
-    const to = { Docs: 'docs/', Benchmarks: 'benchmarks/', Events: 'docs/hackathon/', Community: 'docs/community/' };
+    const to = { Benchmarks: 'benchmarks/', Events: 'docs/hackathon/', Community: 'docs/community/' };
     f.contentDocument.addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey) return;
       if (e.target.closest?.('a.logo')) { e.preventDefault(); e.stopImmediatePropagation(); return goHome(); }
       const a = e.target.closest?.('.top .nav a');
-      const r = a && to[a.textContent.replace(/[^A-Za-z]/g, '')];
-      if (!r) return;
+      const name = a?.textContent.replace(/[^A-Za-z]/g, '');
+      if (name !== 'Docs' && !to[name]) return;
       e.preventDefault(); e.stopImmediatePropagation();
-      setRoute('site', r);
+      if (name === 'Docs') setRoute('docs', 'start'); else setRoute('site', to[name]);
+    }, true);
+  },
+  // The new docs' logo opens Home, and its top menu opens the matching section
+  docs(f) {
+    const to = { Benchmarks: 'benchmarks/', Events: 'docs/hackathon/', Community: 'docs/community/' };
+    f.contentDocument.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey) return;
+      const a = e.target.closest?.('a.logo, .tnav a'), name = a?.textContent.trim();
+      if (!a || name === 'Docs') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (a.matches('.logo')) goHome(); else if (name === 'Skills') setRoute('skills', ''); else setRoute('site', to[name]);
     }, true);
   },
 };
+
+wire['design-system'] = wire.docs; // the same page, opened at the design system part
 
 /* ---------- Figma ---------- */
 // A picture is a file name, or [pack, number] when tools/pack.js joined the files
