@@ -32,6 +32,12 @@ function setRoute(id, src) { // open a page inside a section
   if (id === 'skills') { if (f.contentWindow.location.href.includes('/skills/')) f.contentWindow.location.hash = src; else f.src = 'skills/index.html#' + src; }
   else { f.src = 'about:blank'; setTimeout(() => { f.src = 'site/index.html#~' + src; }, 30); }
 }
+function goHome() { // the ClawBio logo opens the top of the home page
+  show('home');
+  // A section that was hidden cannot scroll until it is laid out, so try for a few frames
+  const w = $('iframe', made.home).contentWindow; let left = 10;
+  (function up() { w.scrollTo({ top: 0, behavior: 'instant' }); if (left--) requestAnimationFrame(up); })();
+}
 let skillNames = null;
 fetch('skills/skills.json').then(r => r.json()).then(d => { skillNames = new Set((Array.isArray(d) ? d : d.skills || []).map(s => s.n)); }).catch(() => {});
 const wire = {
@@ -56,17 +62,19 @@ const wire = {
       const a = e.target.closest?.('a[href]');
       if (!a || e.metaKey || e.ctrlKey) return;
       const path = new URL(a.href, f.contentWindow.location.href).pathname;
-      if (/\/site\/(index\.html)?$/.test(path) && !a.getAttribute('href').startsWith('#')) { e.preventDefault(); e.stopImmediatePropagation(); return show('home'); }
+      if (/\/site\/(index\.html)?$/.test(path) && !a.getAttribute('href').startsWith('#')) { e.preventDefault(); e.stopImmediatePropagation(); return goHome(); }
       const m = path.match(/\/site\/docs\/skills\/(?:([\w-]+)\/?)?$/);
       if (!m || (m[1] && !skillNames?.has(m[1]))) return;
       e.preventDefault(); e.stopImmediatePropagation();
       setRoute('skills', m[1] || '');
     }, true);
   },
-  // The Skills page's top menu opens the matching part of the docs site
+  // The Skills page's logo opens Home, and its top menu opens the matching part of the docs site
   skills(f) {
     const to = { Docs: 'docs/', Benchmarks: 'benchmarks/', Events: 'docs/hackathon/', Community: 'docs/community/' };
     f.contentDocument.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey) return;
+      if (e.target.closest?.('a.logo')) { e.preventDefault(); e.stopImmediatePropagation(); return goHome(); }
       const a = e.target.closest?.('.top .nav a');
       const r = a && to[a.textContent.replace(/[^A-Za-z]/g, '')];
       if (!r) return;
@@ -194,6 +202,7 @@ function show(id) {
   $('#phone').hidden = !v.page && !v.live;
   if (location.hash.slice(1) !== v.id) history.replaceState(null, '', '#' + v.id);
 }
+$('.brand').addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); goHome(); });
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 $('#phone').addEventListener('click', e => { const on = document.body.classList.toggle('phone'); e.currentTarget.setAttribute('aria-pressed', on); });
 show(location.hash.slice(1));
