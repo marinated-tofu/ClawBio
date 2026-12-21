@@ -16,7 +16,7 @@ Then open http://localhost:8000. There is nothing to build.
 sh preview/tools/publish-pages.sh
 ```
 
-This adds the preview to the `gh-pages` branch as `preview/`, so it opens at https://marinated-tofu.github.io/ClawBio/preview/. Everything else on the site stays as it is. Put `FRONT=1` before the command to make the first page of the site open the preview too. If the docs are published again and replace that branch, run it once more.
+This adds the home page, docs and skills to the `gh-pages` branch as `preview/`. The "All designs" menu, the Figma pictures and the study links stay out of the live site. It opens at https://marinated-tofu.github.io/ClawBio/preview/. Everything else on the site stays as it is. Put `FRONT=1` before the command to make the first page of the site open the preview too. If the docs are published again and replace that branch, run it once more.
 
 ## Change it
 
