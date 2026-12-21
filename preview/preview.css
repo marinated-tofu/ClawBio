@@ -27,6 +27,7 @@ button,input,select{font:inherit;color:inherit}
 .boot{padding:24px}
 .view{position:absolute;inset:0;overflow:auto}
 .view.frame,.view.live{overflow:hidden;display:flex;justify-content:center;background:var(--panel)}
+.view.frame[hidden]{display:flex!important;visibility:hidden}
 .view iframe{border:0;width:100%;height:100%;background:var(--bg)}
 .host{width:100%;height:100%}
 .phone .view.frame iframe,.phone .view.live .host{width:390px;max-width:100%}

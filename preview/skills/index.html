@@ -7,6 +7,7 @@
 <meta name="claude:search" content="A rebuilt ClawBio skills catalogue with a page for each of 112 bioinformatics and clinical genomics skills. Each skill page opens with a short animated chat demo showing a slash command, the steps the skill runs and the result, then the full documentation. Dark docs-site layout with sidebar, filters and an on-this-page menu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../nav/nav.css">
 <style>
 :root{--canvas:#0a0a0a;--surface:#141414;--card:#161616;--muted:#1f1f1f;--border:#2b2b2b;--subtle:#242424;--tp:#f8f8f8;--ts:#cacaca;--tm:#7d7d7d;--acc:#48d373;--accs:#06210d;--acc2:#1f6b38;--warn:#e8b04a;--red:#f06a5f;--blue:#5aa6f0;--paper:#f4f1ea;--ink:#1c1c1c;
 --fh:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--fb:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
@@ -20,13 +21,6 @@ button,input,select{font:inherit;color:inherit}
 .tag.mvp{color:var(--acc);background:var(--accs);border-color:transparent}
 .tag.planned{color:var(--tm)}
 /* top nav */
-.top{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;gap:20px;padding:0 24px;background:var(--canvas);border-bottom:1px solid var(--border)}
-.logo{display:flex;align-items:center;gap:8px;font:600 17px var(--fh);color:var(--tp)}.logo:hover{text-decoration:none}
-.search{display:flex;align-items:center;gap:8px;width:240px;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--tm);font-size:13px;cursor:pointer}
-.search kbd{margin-left:auto;font:500 11px var(--fm);border:1px solid var(--border);border-radius:2px;padding:1px 5px}
-.nav{display:flex;gap:4px;margin-left:auto}.nav a{color:var(--ts);font:500 14px var(--fb);padding:8px 10px;border-radius:2px}.nav a.on{color:var(--tp);background:var(--muted)}.nav a:hover{text-decoration:none;color:var(--tp)}
-.icb{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--border);border-radius:4px;background:none;cursor:pointer;color:var(--ts)}
-.menu{display:none}
 /* shell */
 .shell{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 64px)}
 .side{position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;border-right:1px solid var(--border);padding:20px 12px 40px}
@@ -237,11 +231,10 @@ footer{border-top:1px solid var(--border);padding:24px 48px;color:var(--tm);font
 @media (max-width:900px){
  .shell{grid-template-columns:1fr}.side{position:fixed;left:0;top:64px;bottom:0;width:290px;z-index:30;background:var(--canvas);transform:translateX(-100%);transition:transform .2s}
  body.nav-open .side{transform:none}body.nav-open .scrim{display:block;position:fixed;inset:64px 0 0;background:rgba(0,0,0,.5);z-index:25}
- .menu{display:grid}.nav{display:none}.search{width:auto;flex:1}.search span{display:none}
+ 
  main{padding:24px 16px 60px}footer{padding:20px 16px}
 }
 @media (max-width:640px){
- .top{gap:10px;padding:0 12px}.logo span{display:none}
  .grid{grid-template-columns:1fr}h1{font-size:28px}
  .ch{height:460px}.ch-log{padding:12px}.viz svg{height:190px}.d-note{display:none}
  table.fv th{width:110px}.pn{grid-template-columns:1fr}.pn .nx{grid-column:1}
@@ -251,19 +244,13 @@ footer{border-top:1px solid var(--border);padding:24px 48px;color:var(--tm);font
 </style>
 </head>
 <body>
-<header class="top">
- <button class="icb menu" id="menu" aria-label="Open menu">☰</button>
- <a class="logo" href="#"><span aria-hidden="true">🦖</span>ClawBio</a>
- <button class="search" id="search" aria-label="Search skills"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg><span>Search</span><kbd>⌘K</kbd></button>
- <nav class="nav" aria-label="Main"><a href="#">Docs</a><a href="#" class="on">Skills</a><a href="#">Benchmarks</a><a href="#">Events ▾</a><a href="#">Community</a></nav>
- <button class="icb" id="theme" aria-label="Switch to light theme">◐</button>
- <a class="icb" href="https://github.com/ClawBio/ClawBio" target="_blank" rel="noopener" aria-label="ClawBio on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg></a>
-</header>
+<header id="nav" data-on="Skills" data-pages="Browse all skills"></header>
+<script src="../nav/nav.js"></script>
 <div class="shell">
  <aside class="side" id="side" aria-label="Skills"></aside>
  <div class="scrim" id="scrim"></div><div class="fdock" id="fdock"></div><div class="gmodal" id="gmodal" role="dialog" aria-modal="true" aria-label="Graph of all skills"><div class="gmodal-p"><div class="gmodal-h"><span>All skills, by theme</span><button type="button" id="gmodal-x">Close</button></div><div id="gmodal-b"></div></div></div>
  <div style="min-width:0"><main id="main"></main>
- <footer><span>🦖 ClawBio</span><span>Skills are research tools, not medical devices.</span><span>Demo data is illustrative.</span></footer></div>
+ <footer><span>ClawBio</span><span>Skills are research tools, not medical devices.</span><span>Demo data is illustrative.</span></footer></div>
 </div>
 <script src="demos.js"></script>
 <script src="player.js"></script>
@@ -427,14 +414,11 @@ document.addEventListener('click',e=>{
  const fl=e.target.closest('[data-filter]');if(fl){e.preventDefault();F={q:'',st:fl.dataset.filter,tag:''};if(location.hash&&location.hash!=='#')location.hash='';else renderCat();return}
  const c=e.target.closest('a[href="#"]');if(c&&c.closest('.side,.crumbs,.top')&&!c.dataset.filter){if(c.closest('.side')&&c.dataset.n==='__cat')F={q:'',st:'',tag:''}}
 });
-function focusSearch(){if(BY[decodeURIComponent(location.hash.slice(1))]){location.hash='';setTimeout(()=>$('#q')&&$('#q').focus(),50)}else $('#q')&&$('#q').focus()}
-$('#search').addEventListener('click',focusSearch);
-document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();focusSearch()}if(e.key==='Escape'){document.body.classList.remove('nav-open');if($('#gmodal').classList.contains('on')){gModal&&gModal.stop();gModal=null;$('#gmodal').classList.remove('on')}}});
-$('#menu').addEventListener('click',()=>document.body.classList.toggle('nav-open'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('nav-open');if($('#gmodal').classList.contains('on')){gModal&&gModal.stop();gModal=null;$('#gmodal').classList.remove('on')}}});
+addEventListener('nav:pages',()=>document.body.classList.add('nav-open'));
 $('#gmodal-x').addEventListener('click',()=>{gModal&&gModal.stop();gModal=null;$('#gmodal').classList.remove('on')});
 $('#gmodal').addEventListener('click',e=>{if(e.target.id==='gmodal'){gModal&&gModal.stop();gModal=null;$('#gmodal').classList.remove('on')}});
 $('#scrim').addEventListener('click',()=>document.body.classList.remove('nav-open'));
-const th=$('#theme');th.addEventListener('click',()=>{const l=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=l?'light':'dark';th.setAttribute('aria-label',l?'Switch to dark theme':'Switch to light theme')});
 window.addEventListener('hashchange',route);
 fetch('skills.json').then(r=>r.json()).then(d=>{
  SK=d;const by=(a,b)=>disp(a).localeCompare(disp(b),'en-GB',{sensitivity:'base'});

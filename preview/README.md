@@ -15,7 +15,9 @@ Then open http://localhost:8000. There is nothing to build.
 | To change | Edit |
 | --- | --- |
 | Which sections appear | `views.js` |
+| The navigation bar and search on every page | `nav/`. Run `node tools/search-index.js` after changing docs pages or skills |
 | The home page | `home/` |
+| The contributor herd and commit race | `home/people.js`, `home/people.css`. Run `tools/people.sh` to refresh the commit counts |
 | The skills catalog | `skills/` |
 | The docs and the design system pages | `design-system/` |
 | The Benchmarks, Events and Community pages | Made from the `gh-pages` branch by `tools/docs-from-site.js` |

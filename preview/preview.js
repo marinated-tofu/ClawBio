@@ -15,72 +15,18 @@ function liveInto(host, v) {
 }
 
 /* ---------- pages in this preview ---------- */
-function frameView(v) {
-  const f = el('iframe', { title: v.name, src: v.page, allow: 'fullscreen; clipboard-write' });
-  if (wire[v.id]) { // wire each new document as soon as it exists, so an early click is not missed
-    let done; const look = () => {
-      try { const d = f.contentDocument; if (d && d !== done && d.URL !== 'about:blank') { done = d; wire[v.id](f); }
-        if (d?.body && v.id !== 'home') sameLogo(d); }
-      catch (e) { console.warn('Links between sections are off:', e); clearInterval(timer); }
-    };
-    const timer = setInterval(look, 100); f.addEventListener('load', look);
-  }
-  return el('section', { className: 'view frame' }, f);
-}
-const pageOf = { home: 'home/', docs: 'design-system/', skills: 'skills/' };
-function setRoute(id, hash) { // open a page inside a section
+const frameView = v => el('section', { className: 'view frame' }, el('iframe', { title: v.name, src: v.page, allow: 'fullscreen; clipboard-write' }));
+// The pages ask for other pages and outside links by message (nav/nav.js), since a framed page cannot open them itself
+addEventListener('message', e => {
+  const m = e.data?.clawbio, from = Object.values(made).map(s => $('iframe', s)?.contentWindow);
+  if (!m || !from.includes(e.source)) return;
+  if (m.go in made || VIEWS.some(v => v.id === m.go && v.page)) openPage(m.go, String(m.hash || ''));
+  else if (/^https?:\/\//.test(m.open)) { const a = el('a', { href: m.open, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); }
+});
+function openPage(id, hash) {
+  if (!made[id]) { const v = VIEWS.find(x => x.id === id); build1({ ...v, page: v.page.split('#')[0] + '#' + hash }); }
+  else $('iframe', made[id]).contentWindow.postMessage({ clawbio: { hash } }, '*');
   show(id);
-  const f = $('iframe', made[id]), w = f.contentWindow;
-  if (w.location.href.includes('/' + pageOf[id])) { w.location.hash = hash; if (!hash) w.scrollTo(0, 0); }
-  else f.src = pageOf[id] + 'index.html#' + hash;
-}
-// Links between the home page, the docs and the skills change section instead of loading a page inside a page.
-// Skills has its own top menu with empty links, so those go by name.
-const menuTo = { Docs: 'd-start', Benchmarks: 'd-benchmarks', Events: 'd-events', Community: 'd-community' };
-function links(f) {
-  f.contentDocument.addEventListener('click', e => {
-    const a = e.target.closest?.('a[href]');
-    if (!a || e.metaKey || e.ctrlKey || a.target === '_blank') return;
-    let go;
-    if (a.matches('.top .logo')) go = ['home', ''];
-    else if (a.matches('.top .nav a')) { const d = menuTo[a.textContent.replace(/[^A-Za-z]/g, '')]; go = d ? ['docs', d] : null; }
-    else { const m = a.getAttribute('href').match(/^\.\.\/(home|skills)\/index\.html(?:#(.*))?$/); go = m && [m[1], m[2] || '']; }
-    if (!go) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    go[0] === 'home' ? goHome() : setRoute(...go);
-  }, true);
-}
-function goHome() { show('home'); $('iframe', made.home).contentWindow.scrollTo(0, 0); }
-// Every page shows the current logo, whichever one it was built with
-function sameLogo(d) {
-  if (!d.head || d.getElementById('same-logo')) return;
-  const url = n => `url("${new URL('logo/' + n + '.svg', location.href)}")`, t = '.top .logo';
-  d.head.append(Object.assign(d.createElement('style'), { id: 'same-logo', textContent: `
-    ${t}{display:flex!important;align-items:flex-end!important;align-self:center;gap:4px!important;height:28px!important;font-size:0!important;line-height:1!important;border:0!important}
-    ${t}>*{display:none!important}
-    ${t}::before{content:"";width:36px;height:28px;flex:none;background:${url('rex-final-green')} center/36px 28px no-repeat}
-    ${t}::after{content:"ClawBio";font:500 18px/1 Geist,Inter,sans-serif;letter-spacing:-.025em;color:#f8f8f8}
-    html:is(.light,[data-theme=light]) ${t}::before{background-image:${url('rex-final-ink')}}
-    html:is(.light,[data-theme=light]) ${t}::after{color:#0f0f0f}` }));
-}
-const wire = {
-  // Links on the home page open the other sections
-  home(f) {
-    f.contentDocument.addEventListener('click', e => {
-      const a = e.target.closest?.('[data-go]');
-      if (!a || e.metaKey || e.ctrlKey) return;
-      e.preventDefault();
-      const [id, to] = a.dataset.go.split(':');
-      if (to === '?search') { show('docs'); return openSearch($('iframe', made.docs)); }
-      setRoute(id, id === 'docs' ? 'd-' + to : to);
-    });
-  },
-  docs: links, skills: links, 'design-system': links,
-};
-function openSearch(f, tries = 50) {
-  const d = f.contentDocument;
-  if (d?.querySelector('.pal')) d.querySelector('.search').click(), f.contentWindow.focus(), d.querySelector('.pal input').focus();
-  else if (tries) setTimeout(openSearch, 100, f, tries - 1);
 }
 
 /* ---------- Figma ---------- */
@@ -181,20 +127,21 @@ const build = {
 
 /* ---------- tabs ---------- */
 for (const v of VIEWS) tabs.append(el('a', { href: '#' + v.id, textContent: v.name }));
+function build1(v) {
+  let s;
+  if (v.page) s = frameView(v);
+  else if (v.live) { const host = el('div', { className: 'host' }); s = el('section', { className: 'view live' }, host); }
+  else s = el('section', { className: 'view' });
+  $('.boot')?.remove();
+  s.hidden = true; stage.append(made[v.id] = s);
+  if (v.live) liveInto(s.firstChild, v);
+  if (v.build) build[v.build](s);
+}
 function show(id) {
   const v = VIEWS.find(x => x.id === id) || VIEWS[0];
   if (current === v.id) return;
   current = v.id;
-  if (!made[v.id]) {
-    let s;
-    if (v.page) s = frameView(v);
-    else if (v.live) { const host = el('div', { className: 'host' }); s = el('section', { className: 'view live' }, host); }
-    else s = el('section', { className: 'view' });
-    $('.boot')?.remove();
-    stage.append(made[v.id] = s);
-    if (v.live) liveInto(s.firstChild, v);
-    if (v.build) build[v.build](s);
-  }
+  if (!made[v.id]) build1(v);
   for (const k in made) made[k].hidden = k !== v.id;
   [...tabs.children].forEach((a, i) => { if (VIEWS[i] === v) { a.setAttribute('aria-current', 'page'); } else a.removeAttribute('aria-current'); });
   const open = $('#open'); open.hidden = !(v.open || v.live); open.href = v.open || v.live || '#';
@@ -210,4 +157,6 @@ addEventListener('pointerdown', e => { if (!e.target.closest('#switch')) menu(fa
 addEventListener('blur', () => menu(false)); // a click inside a framed page
 $('#phone').addEventListener('click', e => { const on = document.body.classList.toggle('phone'); e.currentTarget.setAttribute('aria-pressed', on); });
 show(location.hash.slice(1));
+// Load the main pages early, so the bar stays still when you move between them
+setTimeout(() => ['home', 'docs', 'skills'].forEach(id => made[id] || build1(VIEWS.find(v => v.id === id))), 1200);
 }

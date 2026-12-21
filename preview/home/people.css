@@ -1,0 +1,29 @@
+/* The herd and the race, in the community section */
+.herd,.race{--pc:var(--card,#141414);--pl:var(--line,#242424);--pa:var(--acc,#48d373);--pd:var(--dim2,#a3a3a3);--pi:var(--ink,#f8f8f8);--gold:var(--wst,#ffc55c);width:100%}
+.herd{margin-top:16px;border:1px solid var(--pl);border-radius:2px;background:var(--pc)}
+.pen{position:relative;height:360px;overflow:hidden;cursor:pointer;touch-action:manipulation;background:radial-gradient(circle,color-mix(in srgb,var(--pa) 34%,transparent) 1.4px,transparent 1.9px) 0 0/12px 12px;-webkit-user-select:none;user-select:none}
+.pen::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--pc) 24%,transparent 130%)}
+.rx{color:var(--c,var(--pa));overflow:visible;display:block;width:100%;height:auto}
+.rx .eye{fill:#fff}.rx .pup{fill:#0a0a0a}.rx .crown{fill:var(--gold)}
+.run .la{animation:rxstep .28s steps(1) infinite}.run .lb{animation:rxstep .28s steps(1) -.14s infinite}@keyframes rxstep{50%{transform:translateY(-8px)}}
+.pen button{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;width:var(--w)}
+.pen button:focus-visible{outline:2px solid var(--pi);outline-offset:3px}
+.pen .hop,.lane .hop{animation:rxhop .5s cubic-bezier(.3,0,.4,1)}@keyframes rxhop{40%{transform:translateY(-34%)}70%{transform:none}84%{transform:translateY(-10%)}}
+.pen .flip{transform:scaleX(-1)}
+.tag{position:absolute;left:0;top:0;z-index:9999;padding:3px 7px;background:var(--pi);color:var(--bg,#0a0a0a);font-size:12px;line-height:1.3;white-space:nowrap;border-radius:2px;pointer-events:none}
+.bit{position:absolute;left:0;top:0;pointer-events:none;width:18px;z-index:9998}.bit svg{display:block;width:100%;height:auto;overflow:visible}
+.snack svg{animation:rxdrop .45s cubic-bezier(.5,0,.8,.6)}@keyframes rxdrop{from{transform:translateY(-160px)}}
+.heart svg{animation:rxheart .9s ease-out forwards}@keyframes rxheart{to{transform:translateY(-34px);opacity:0}}
+.penbar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:10px 12px 10px 18px;border-top:1px solid var(--pl);font-size:14px;color:var(--pd)}.penbar b{font-weight:500;color:var(--pi)}.penbar a{color:var(--pa);margin-left:8px;white-space:nowrap}.penbar .btn{flex:none}
+.race{margin-top:44px}.race header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px}.race h3{font-size:24px;letter-spacing:-.02em}.race header p{margin-top:6px;color:var(--pd);font-size:14px}.race header .btn{flex:none}
+.race ol{list-style:none;margin:0;padding:0;border:1px solid var(--pl);border-radius:2px;background:var(--pc)}
+.lane{display:grid;grid-template-columns:28px 190px minmax(0,1fr) 64px;align-items:center;gap:16px;height:60px;padding:0 18px}.lane+.lane{border-top:1px solid var(--pl)}
+.lane .n{font:500 18px Geist,sans-serif;color:var(--pd);font-variant-numeric:tabular-nums}.lane:first-child .n{color:var(--gold)}
+.lane .who{min-width:0;color:var(--pi);font-size:14px;line-height:1.35;overflow-wrap:anywhere}.lane .who small{display:block;font-size:12px;color:var(--gold)}.lane .who:hover{color:var(--pa)}
+.lane .trk{position:relative;height:100%;background:radial-gradient(circle,color-mix(in srgb,var(--pa) 40%,transparent) 1.3px,transparent 1.8px) 0 100%/10px 10px repeat-x;background-position:0 calc(100% - 3px)}
+.lane .rnr{position:absolute;bottom:11px;left:0;width:46px}
+.lane .c{text-align:right;font-variant-numeric:tabular-nums;font-size:15px;color:var(--pi)}
+.src{margin-top:12px;font-size:13px;color:var(--dim,#8f8f8f)}
+@media(max-width:700px){.pen{height:380px}.penbar{align-items:flex-start;flex-direction:column;gap:10px;min-height:104px}.penbar a{margin-left:0;display:block}.race header{align-items:flex-start;flex-direction:column}
+.lane{grid-template-columns:20px minmax(0,1fr) auto;grid-template-rows:auto 42px;height:auto;gap:2px 10px;padding:10px 14px 8px}.lane .trk{grid-column:1/-1;grid-row:2}.lane .rnr{width:34px;bottom:8px}.lane .c{grid-column:3}.lane .n{font-size:15px}.lane .who small{display:inline;margin-left:8px}}
+@media(prefers-reduced-motion:reduce){.run .la,.run .lb,.pen .hop,.lane .hop,.snack svg{animation:none}}

@@ -1,14 +1,5 @@
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* Links to other parts of the preview. The shell handles the click; on its own the page follows the href. */
-for (const a of document.querySelectorAll('[data-go]')) {
-  const [id, to] = a.dataset.go.split(/:(.*)/);
-  a.href = id === 'skills' ? '../skills/index.html' + (to ? '#' + to : '') : '../site/index.html#~' + to.replace('?search', '');
-}
-for (const a of document.querySelectorAll('a[href^="http"]:not([data-go])')) { a.target = '_blank'; a.rel = 'noopener'; }
-const burger = $('.burger'), menu = $('#menu');
-burger.onclick = () => burger.setAttribute('aria-expanded', menu.classList.toggle('open'));
-
 /* Prompt box */
 const ASKS = [
   { q: 'Check whether warfarin is safe with my genotype file', skill: 'pharmgx-reporter', result: '12 genes called, warfarin flagged, CPIC cited' },
@@ -44,12 +35,12 @@ for (const b of document.querySelectorAll('.copy')) b.onclick = async () => {
   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
 };
 
-/* Halftone helix, from option C */
+/* Halftone helix, from option C. It runs level and keeps clear of every edge, so no window size cuts it. */
 function runArt(canvas, o) {
   const ctx = canvas.getContext('2d');
   const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const cell = o.cell || 12, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const COLS = ['#115629', '#139948', '#48d373', '#abeeb8'];
+  const DARK = ['#115629', '#139948', '#48d373', '#abeeb8'], LIGHT = ['#abeeb8', '#48d373', '#139948', '#115629'];
   const ramp = o.ramp || ' .:-=+*#%@';
   let W = 0, H = 0, cols = 0, rows = 0, buf = null, raf = 0, visible = true, last = 0;
   const t0 = performance.now();
@@ -62,6 +53,7 @@ function runArt(canvas, o) {
   const band = (v) => (v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : 3);
   const draw = (t) => {
     if (!buf) return;
+    const COLS = document.documentElement.dataset.theme === 'light' ? LIGHT : DARK;
     buf.fill(0);
     o.sample({ cols, rows, cell, W, H, buf, t });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -109,7 +101,7 @@ function helix(p) {
     const { cols, rows, cell, W, H, buf, t } = g;
     const L = (p.axis === 'h' ? W : H) * p.len, R = Math.min(W, H) * p.radius;
     const ca = Math.cos((p.tilt * Math.PI) / 180), sa = Math.sin((p.tilt * Math.PI) / 180);
-    const cx = W * p.cx, cy = H * p.cy, spin = t * (p.spin || 0.5);
+    const cx = W * p.cx, cy = H * p.cy, spin = t * (p.spin || 0.5), turns = Math.max(2, Math.round(L / (R * p.pitch) * 2) / 2);
     const put3 = (u, x3, z, v) => {
       const a = u * L; let X, Y;
       if (p.axis === 'h') { X = a; Y = x3; } else { X = x3; Y = a; }
@@ -120,7 +112,7 @@ function helix(p) {
       const val = v * (0.4 + 0.6 * ((z / R + 1) / 2)) * Math.max(0, fade);
       const i = r * cols + c; if (val > buf[i]) buf[i] = val;
     };
-    const N = Math.round((L / cell) * (p.density || 7)), tw = p.turns * 6.2832;
+    const N = Math.round((L / cell) * (p.density || 7)), tw = turns * 6.2832;
     for (let i = 0; i < N; i++) {
       const u = i / N - 0.5, ang = u * tw + spin;
       for (let k = 0; k < 2; k++) {
@@ -133,7 +125,7 @@ function helix(p) {
         }
       }
     }
-    const rungs = Math.round(p.turns * 10);
+    const rungs = Math.round(turns * 10);
     for (let j = 0; j < rungs; j++) {
       const u = (j + 0.5) / rungs - 0.5, ang = u * tw + spin;
       const x1 = Math.cos(ang) * R, z1 = Math.sin(ang) * R;
@@ -141,4 +133,4 @@ function helix(p) {
     }
   };
 }
-runArt($('#helix'), { cell: 12, speed: 1, still: 5, sample: helix({ axis: 'h', tilt: -6, turns: 5.5, radius: 0.24, len: 1.15, cx: 0.5, cy: 0.5, cloud: 2, spin: 0.5 }) });
+runArt($('#helix'), { cell: innerWidth < 700 ? 9 : 12, speed: 1, still: 5, sample: helix({ axis: 'h', tilt: 0, pitch: 3.6, radius: 0.4, len: 0.98, cx: 0.5, cy: 0.5, cloud: 2, spin: 0.5 }) });
