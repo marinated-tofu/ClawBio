@@ -1,8 +1,8 @@
 // Joins the many small files of a built preview into a few, for hosts with a file limit (the claude.ai artifact).
-// usage: node pack.js <built preview> <out dir>
+// usage: node pack.js <preview folder> <out dir>
 const fs = require('fs'), path = require('path');
-const [, , SRC, OUT] = process.argv;
-fs.cpSync(SRC, OUT, { recursive: true, filter: f => !/\/(figma\/img|skills\/md)(\/|$)/.test(f.slice(SRC.length)) });
+const [SRC, OUT] = process.argv.slice(2).map(p => path.resolve(p));
+fs.cpSync(SRC, OUT, { recursive: true, filter: f => !/^\/(figma\/img|skills\/md|tools|README|\.)/.test(f.slice(SRC.length)) });
 
 // Figma pictures, about 3 MB a pack, in page order
 const F = path.join(SRC, 'figma'), data = JSON.parse(fs.readFileSync(path.join(F, 'frames.json')));
@@ -22,22 +22,3 @@ const sp = path.join(OUT, 'skills/index.html'); let h = fs.readFileSync(sp, 'utf
 const one = "const r=await fetch('md/'+n+'.md');mdCache[n]=r.ok?await r.text():''";
 if (!h.includes(one)) throw Error('skills/index.html loads its documents another way now');
 fs.writeFileSync(sp, h.replace(one, () => "const all=await(getMd.all??=fetch('md.json').then(r=>r.json()));mdCache[n]=all[n]||''"));
-
-// Docs pages, bundled in groups; shared chunks stay as they are
-const A = path.join(OUT, 'site/assets'), all = fs.readdirSync(A), app = all.find(f => /^app\..*\.js$/.test(f));
-const pages = all.filter(f => /\.md\..*\.js$/.test(f)), G = 12, where = {};
-for (let g = 0; g < G; g++) {
-  const mine = pages.filter((_, i) => i % G === g); mine.forEach(f => { where[f] = g; });
-  require('esbuild').buildSync({
-    stdin: { contents: mine.map((f, i) => `import * as p${i} from ${JSON.stringify('./' + f)};`).join('\n') + `\nexport default {${mine.map((f, i) => `${JSON.stringify(f)}:p${i}`).join(',')}};`, resolveDir: A },
-    bundle: true, format: 'esm', minifySyntax: true, minifyWhitespace: true, charset: 'utf8', outfile: path.join(A, `pages${g}.js`),
-    external: ['./chunks/*', './app.*'],
-  });
-}
-pages.forEach(f => fs.unlinkSync(path.join(A, f)));
-let js = fs.readFileSync(path.join(A, app), 'utf8');
-if (!js.includes('i=import(n)')) throw Error('the docs app loads its pages another way now');
-js = js.replace('i=import(n)', 'i=__page(n)') + `\nfunction __page(u){const f=u.split('/').pop(),g=__where[f];return g==null?import(u):import('./pages'+g+'.js').then(m=>m.default[f])}\nvar __where=${JSON.stringify(where)};`;
-fs.writeFileSync(path.join(A, app), js);
-const ip = path.join(OUT, 'site/index.html');
-fs.writeFileSync(ip, fs.readFileSync(ip, 'utf8').replace(/<link rel="modulepreload"[^>]*\.md\.[^>]*>/g, ''));

@@ -1,15 +1,14 @@
 # ClawBio site preview
 
-One page to browse the redesigned ClawBio site: the new home page, the docs site, the skills catalog, the design system, the Figma pages, the logo, the landing header options, the case study and the earlier studies.
+One page to browse the redesigned ClawBio site: the new home page, the docs, the skills catalog, the design system, the Figma pages, the logo, the landing header options, the case study and the earlier studies.
 
 ## See it
 
 ```bash
-preview/tools/build.sh
-python3 -m http.server -d preview/dist
+python3 -m http.server -d preview
 ```
 
-Then open http://localhost:8000. The build needs Node, npm and git. The new docs come from `design-system/`. The published site, used for Benchmarks, Events and Community, comes from the `gh-pages` branch.
+Then open http://localhost:8000. There is nothing to build.
 
 ## Change it
 
@@ -18,7 +17,8 @@ Then open http://localhost:8000. The build needs Node, npm and git. The new docs
 | Which sections appear | `views.js` |
 | The home page | `home/` |
 | The skills catalog | `skills/` |
-| The docs and design system | `design-system/` |
+| The docs and the design system pages | `design-system/` |
+| The Benchmarks, Events and Community pages | Made from the `gh-pages` branch by `tools/docs-from-site.js` |
 | The logo files | `logo/` |
 | The Figma pictures and page list | `figma/img/`, `figma/frames.json` |
 | The frame around everything | `index.html`, `preview.css`, `preview.js` |

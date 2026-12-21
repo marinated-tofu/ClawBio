@@ -5,9 +5,8 @@
 const VIEWS = [
   { id: 'home', name: 'Home', page: 'home/index.html', open: 'https://claude.ai/artifact/L3ebpi3nAW16ncB1tmG7mj' },
   { id: 'docs', name: 'Docs', page: 'design-system/index.html#d-start', open: 'https://claude.ai/artifact/BKwCCnfXeY8faQBv7gPai1' },
-  { id: 'site', name: 'Published site', page: 'site/index.html#~benchmarks/', open: 'https://marinated-tofu.github.io/ClawBio/' },
   { id: 'skills', name: 'Skills', page: 'skills/index.html', open: 'https://claude.ai/artifact/4bo3jRqBRFHvbfdQg3ozyt' },
-  { id: 'design-system', name: 'Design system', page: 'design-system/index.html', open: 'https://claude.ai/artifact/BKwCCnfXeY8faQBv7gPai1' },
+  { id: 'design-system', name: 'Design system', page: 'design-system/index.html#overview', open: 'https://claude.ai/artifact/BKwCCnfXeY8faQBv7gPai1' },
   { id: 'figma', name: 'Figma', build: 'figma', open: 'https://www.figma.com/design/fjvWDSJ67s7u6oZMIdK1MO/Clawbio-Site' },
   { id: 'logo', name: 'Logo', build: 'logo', open: 'https://claude.ai/artifact/MYG4SfrSrT83oDC3ZirRwB' },
   { id: 'landing-header', name: 'Landing header', live: 'https://claude.ai/artifact/L3ebpi3nAW16ncB1tmG7mj', note: 'Four landing page headers on one canvas. Option C is the current pick.' },
