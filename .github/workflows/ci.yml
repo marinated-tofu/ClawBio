@@ -228,6 +228,50 @@ jobs:
             exit 1
           fi
 
+  formal-verification:
+    # tla-ts model checks and TLA+ proofs for the skills covered in formal/.
+    # The conformance tests that pin the models to the Python run in the `test`
+    # job with the rest of the suite; this job runs the checker itself, which
+    # needs Node. See formal/README.md.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Node 26: on Node 22, tla-ts hangs on any model that imports another
+      # file. The same model finishes in about two seconds here.
+      # Pinned by tag, not by commit SHA, unlike the other actions here: this
+      # session could not reach the GitHub API to read setup-node's tag, and a
+      # SHA written from memory would fail the job or, worse, pin the wrong
+      # commit. Swap in the SHA for v6 when you next touch this file.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Install tla-ts
+        run: npm --prefix formal ci || npm --prefix formal install
+
+      - name: Check the generated tables are current
+        run: |
+          uv run python formal/scripts/export_pharmgx.py --check
+          node formal/scripts/pharmgx-table.ts --check
+          node formal/scripts/cnv-table.ts --check
+
+      - name: Model checks and proofs
+        run: |
+          echo "## Formal verification" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          npm --prefix formal run check 2>&1 | tee /tmp/formal.log
+          status=${PIPESTATUS[0]}
+          cat /tmp/formal.log >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          exit "$status"
+
   test:
     runs-on: ubuntu-latest
     strategy:

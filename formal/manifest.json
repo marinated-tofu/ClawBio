@@ -1,0 +1,46 @@
+{
+  "models": [
+    {
+      "file": "pharmgx/pharmgx.tla.ts",
+      "kind": "model",
+      "expect": 0,
+      "why": "Rules pharmgx-reporter keeps on every fully genotyped input: mapped phenotype, no-function never normal, two no-function alleles are Poor, DPYD matches CPIC's activity score, a diplotype names two alleles."
+    },
+    {
+      "file": "pharmgx/canary.tla.ts",
+      "kind": "model",
+      "expect": 12,
+      "why": "A false rule that only the deepest input of the last gene breaks. Must fail, or the pass above is vacuous."
+    },
+    {
+      "file": "pharmgx/findings.tla.ts",
+      "kind": "model",
+      "expect": 12,
+      "why": "Known findings: a detected allele can be dropped silently, and partial coverage can give a definite phenotype that full genotyping would overturn. Must fail until they are fixed."
+    },
+    {
+      "file": "pharmgx/DpydConservative.tla",
+      "kind": "proof",
+      "expect": 0,
+      "why": "Proof, for any number of variant alleles, that keeping the two lowest-function ones can only over-call DPYD severity, never under-call it."
+    },
+    {
+      "file": "cnv-acmg/combine.tla.ts",
+      "kind": "model",
+      "expect": 0,
+      "why": "The ClinGen CNV combining rules AGENTS.md asks for, over every pair of inputs: more case evidence or more genes never weakens the call, de novo never weakens it, inheritance from an unaffected parent never strengthens it, a benign region is never pathogenic, and ClinGen's own 2A-inherited worked example comes out a VUS."
+    },
+    {
+      "file": "cnv-acmg/canary.tla.ts",
+      "kind": "model",
+      "expect": 12,
+      "why": "A false rule that only one corner of the CNV input space breaks. Must fail, or the pass above is vacuous."
+    },
+    {
+      "file": "cnv-acmg/Monotone.tla",
+      "kind": "proof",
+      "expect": 0,
+      "why": "Proof that a higher total is never a weaker classification, for every total rather than only the reachable ones, and that a benign-region call cannot reach pathogenic."
+    }
+  ]
+}

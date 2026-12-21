@@ -1,0 +1,1 @@
+{ "compilerOptions": { "module": "preserve", "moduleResolution": "bundler", "strict": true, "allowImportingTsExtensions": true, "noEmit": true } }
