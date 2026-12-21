@@ -17,23 +17,22 @@
 <script src="../nav/nav.js"></script>
 <main id="top">
 <section class="hero">
+  <canvas id="helix" aria-hidden="true"></canvas>
   <div class="mid">
     <h1><span>The first <em>bioinformatics-native</em></span> <span>AI agent skill library</span></h1>
     <p class="lead">ClawBio gives Claude Code, Codex and other agents 111 tested bioinformatics skills. No coding needed to run your first analysis.</p>
     <div class="ask">
-      <div class="typed"><span id="typed"></span><span class="caret" aria-hidden="true"></span></div>
+      <div class="typed"><span id="typed"></span><span class="caret" aria-hidden="true"></span><p class="ran" id="ran"></p></div>
       <div class="row">
         <button type="button" class="ico" id="attach" aria-label="Show the example with a VCF file"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-        <span class="agent">Claude Code</span>
+        <button type="button" class="agent" id="agent"></button>
         <button type="button" class="ico run" id="run" aria-label="Show the next example"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
     </div>
-    <p class="ran" id="ran"></p>
     <div class="acts"><a class="btn pri" href="../design-system/index.html#d-start">Read the docs <span aria-hidden="true">→</span></a><a class="btn sec" href="../skills/index.html">Browse skills</a></div>
   </div>
-  <canvas id="helix" aria-hidden="true"></canvas>
 </section>
-<section class="cite" aria-label="Evidence sources"><p>Skills cite open evidence from</p><div><span>CPIC</span><span>ClinVar</span><span>PharmGKB</span><span>gnomAD</span><span>PGS Catalog</span></div></section>
+<section class="cite" aria-labelledby="cite-h"><p id="cite-h"><b>Skills draw on 20 open evidence sources.</b> Pick one to see a skill that uses it.</p><div class="belts"></div></section>
 
 <section class="alt centre"><div class="in">
   <h2>Build agentic bioinformatics with us</h2>

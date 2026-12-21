@@ -14,20 +14,21 @@ html{overflow-y:scroll;background:var(--n-bg);color-scheme:dark}html[data-theme=
 :root[data-theme=light] #nav .n-logo::before{background-image:url(../logo/rex-final-ink.svg)}
 #nav .n-find{flex:0 1 240px;display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 12px;background:var(--n-field);border:1px solid var(--n-line);border-radius:2px;color:var(--n-dim);font-weight:400}
 #nav .n-find kbd{margin-left:auto;padding:0 6px;border:1px solid var(--n-line);border-radius:2px;font:500 11px/18px Inter,sans-serif;color:var(--n-dim)}
-#nav .n-links{display:flex;gap:4px;margin-left:auto}
+/* the links sit on the middle of the bar, whatever is on either side */
+#nav .n-links{display:flex;gap:4px;position:absolute;left:50%;transform:translateX(-50%)}
 #nav .n-links a{display:flex;align-items:center;height:36px;padding:0 12px;border-radius:2px;white-space:nowrap}
 #nav .n-links a[aria-current]{color:var(--n-ink);background:var(--n-on)}
 #nav .n-btn{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;min-width:36px;padding:0;background:none;border:1px solid var(--n-line);border-radius:2px;white-space:nowrap}
 #nav .n-btn:hover,#nav .n-find:hover{border-color:var(--n-dim)}
 #nav .n-git{padding:0 12px;color:var(--n-ink);font-variant-numeric:tabular-nums}
 #nav .n-git svg:last-of-type{color:var(--n-acc);margin-left:2px}
-#nav .n-theme{margin-left:8px}
+#nav .n-theme{margin-left:auto}
 #nav .n-menu,#nav .n-links .n-only{display:none}
-@media(max-width:1020px){#nav .n-find{flex:0 0 36px;padding:0;justify-content:center}#nav .n-find span,#nav .n-find kbd{display:none}}
+@media(max-width:1240px){#nav .n-find{flex:0 0 36px;padding:0;justify-content:center}#nav .n-find span,#nav .n-find kbd{display:none}}
 @media(max-width:900px){
   #nav{padding:0 16px}#nav .n-logo{margin-right:auto}#nav .n-theme{margin-left:0}
   #nav .n-menu{display:flex;padding:0 12px}#nav .n-git{display:none}
-  #nav .n-links{display:none;position:absolute;top:calc(var(--nav-h) - 1px);left:0;right:0;flex-direction:column;gap:0;padding:8px;background:var(--n-bg);border-block:1px solid var(--n-line)}
+  #nav .n-links{display:none;transform:none;top:calc(var(--nav-h) - 1px);left:0;right:0;flex-direction:column;gap:0;padding:8px;background:var(--n-bg);border-block:1px solid var(--n-line)}
   #nav.open .n-links{display:flex}#nav .n-links a,#nav .n-links button{display:flex;align-items:center;width:100%;height:44px;padding:0 12px;border:0;border-radius:2px;background:none;font-size:16px;text-align:left}
   #nav .n-links .n-only{display:flex}
 }
