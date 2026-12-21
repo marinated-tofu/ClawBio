@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClawBio</title>
+<link rel="icon" href="../logo/rex-final-head-green.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../nav/nav.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="people.css">
+</head>
+<body>
+<!-- Header: option C, "ask your agent", from the landing header canvas. Sections below follow the Home frame in Figma. -->
+<header id="nav"></header>
+<script src="../nav/nav.js"></script>
+<main id="top">
+<section class="hero">
+  <canvas id="helix" aria-hidden="true"></canvas>
+  <div class="mid">
+    <h1><span>The first <em>bioinformatics-native</em></span> <span>AI agent skill library</span></h1>
+    <p class="lead">ClawBio gives Claude Code, Codex and other agents 111 tested bioinformatics skills. No coding needed to run your first analysis.</p>
+    <div class="ask">
+      <div class="typed"><span id="typed"></span><span class="caret" aria-hidden="true"></span><p class="ran" id="ran"></p></div>
+      <div class="row">
+        <button type="button" class="ico" id="attach" aria-label="Show the example with a VCF file"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="agent" id="agent"></button>
+        <button type="button" class="ico run" id="run" aria-label="Show the next example"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="acts"><a class="btn pri" href="../design-system/index.html#d-start">Read the docs <span aria-hidden="true">→</span></a><a class="btn sec" href="../skills/index.html">Browse skills</a></div>
+  </div>
+</section>
+<section class="cite" aria-labelledby="cite-h"><p id="cite-h"><b>Skills draw on 20 open evidence sources.</b> Pick one to see a skill that uses it.</p><div class="belts"></div></section>
+
+<section class="alt centre"><div class="in">
+  <h2>Build agentic bioinformatics with us</h2>
+  <p class="lead">Follow the official calendar to join hackathons, workshops and meetups where the community builds, tests and extends the platform.</p>
+  <a class="btn pri" href="https://luma.com/clawbio">Follow ClawBio on Luma</a>
+  <figure><video controls preload="metadata" playsinline src="media/david-nutrigx-demo.mp4#t=1"><track kind="captions" srclang="en" label="English" src="media/nutrigx-demo.vtt"></video><figcaption>NutriGx Advisor, a community-contributed skill, running locally on raw genetic data</figcaption></figure>
+</div></section>
+
+<section id="editor"><div class="in">
+  <h2>Genomics skills, in your editor</h2>
+  <p class="lead">Every ClawBio skill is a plain <a href="https://agentskills.io">Agent Skills</a> folder: a <code>SKILL.md</code> contract, the script that executes it, demo data and tests. Skills run on your machine and hand back the report, the result, and checksums so the analysis can be replayed.</p>
+  <div class="two">
+    <ul class="ticks"><li><b>111 skills</b>, 104 with a deterministic CLI entry point</li><li><b>Demo data included</b>, your files only when you pass them</li><li><b>Local-first.</b> No server, no hosted endpoint, by design</li></ul>
+    <div class="code"><button type="button" class="copy">Copy</button><pre><i># Claude Code</i>
+/plugin marketplace add ClawBio/ClawBio
+/plugin install clawbio
+
+<i># Cursor, VS Code, Codex, Zed: Agent Skills</i>
+git clone https://github.com/ClawBio/ClawBio
+cp -r ClawBio/skills/pharmgx-reporter ~/.agents/skills/
+
+<i># Python, any language</i>
+pip install clawbio
+clawbio run pharmgx --demo</pre></div>
+  </div>
+  <p class="warn"><b>MCP server deprecated.</b> The server introduced in v0.6.0 is deprecated as of v0.7.0 and will be removed in v0.8.0. <a href="../design-system/index.html#d-mcp">Why, and how to migrate</a></p>
+  <div class="acts"><a class="btn pri" href="../design-system/index.html#d-release-v070">What is new in v0.7.0</a><a class="btn sec" href="../design-system/index.html#d-mcp">MCP migration guide</a></div>
+</div></section>
+
+<section class="alt"><div class="in">
+  <h2>Reproducing bioinformatics analyses is broken</h2>
+  <div class="two">
+    <div><div class="code bad"><pre><i># Without ClawBio</i>
+$ git clone repo &amp;&amp; cd repo
+# Wrong Python version...
+# Reference data link is dead...
+# Paths hardcoded to /home/jsmith/data/
+# Email first author. Wait 3 weeks.
+# Give up.</pre></div>
+    <ul class="ticks no"><li>Dependency hell and broken environments</li><li>Dead links to reference data</li><li>Hardcoded paths and missing configs</li><li>AI hallucinates star alleles and outdated guidelines</li><li>No audit trail, no checksums</li></ul></div>
+    <div><div class="code good"><pre><i># With ClawBio</i>
+$ python skills/multiqc-reporter/multiqc_reporter.py \
+    --demo --output /tmp/multiqc_demo
+<u>✓ Demo report regenerated.
+✓ Replay command saved alongside outputs.
+✓ Checksums available for verification.</u>
+<i># Or with natural language:</i>
+$ openclaw "Profile my pharmacogenes"</pre></div>
+    <p class="note">Many skills write a <code>reproducibility/</code> bundle with replay commands, environment metadata, and output checksums. Exact files vary by skill, and some replays still require local tools or original inputs.</p></div>
+  </div>
+</div></section>
+
+<section><div class="in">
+  <h2>Domain expertise, frozen into code</h2>
+  <p class="lead">ChatGPT and Claude are smart generalists. ClawBio skills are domain experts' proven pipelines, executed correctly every time.</p>
+  <div class="cards four">
+    <div><h3>Local-first by default</h3><p>Your genome is analysed on your machine. Skills that transmit data to external services are clearly labelled and run only when you invoke them.</p></div>
+    <div><h3>Reproducible</h3><p>Many skills export replay bundles with commands, environment metadata, and output checksums, so runs can be rechecked later.</p></div>
+    <div><h3>Modular</h3><p>Each skill is a self-contained directory that plugs into the orchestrator, or runs standalone.</p></div>
+    <div><h3>MIT licensed</h3><p>Open-source, free, community-driven. Clone it, run it, build a skill, submit a PR.</p></div>
+    <div><h3>Equity-aware</h3><p>Built-in support for underrepresented populations. HEIM diversity metrics baked into the roadmap.</p></div>
+    <a href="../design-system/index.html#d-benchmarks"><h3>Publicly benchmarked</h3><p>161 of 182 tests passing (88.5%) as of 26 Jul 2026, across 10 of 111 skills. The suite currently reports an overall FAIL, and every failure is tagged.</p></a>
+    <div><h3>Built on OpenClaw</h3><p>The open agent platform that routes natural language to the right specialist skill.</p></div>
+    <div><h3>Claude Code plugin</h3><p>Install with two commands. All skills are available at once.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="in">
+  <h2>111 skills, 103 with runnable demo data</h2>
+  <p class="lead">Each skill includes demo data so you can try it immediately without your own files.</p>
+  <div class="cards three">
+    <a href="../skills/index.html#pharmgx-reporter"><h3>PharmGx Reporter</h3><p>Pharmacogenomic report from 23andMe/AncestryDNA: 12 genes, 31 SNPs, 51 drugs, CPIC guidelines.</p></a>
+    <a href="../skills/index.html#nutrigx"><h3>NutriGx Advisor</h3><p>Personalised nutrition report from consumer genetic data: MTHFR, folate, vitamin D, caffeine, lactose, omega-3, and more.</p></a>
+    <a href="../skills/index.html#gwas-lookup"><h3>GWAS Lookup</h3><p>Federated variant lookup across 9 genomic databases: GWAS Catalog, Open Targets, PheWeb, GTEx, eQTL Catalogue, and more.</p></a>
+    <a href="../skills/index.html#gwas-prs"><h3>GWAS polygenic risk</h3><p>Calculate polygenic risk scores from DTC genetic data using curated PGS Catalog scores across 6 traits.</p></a>
+    <a href="../skills/index.html#equity-scorer"><h3>Equity Scorer</h3><p>Compute HEIM diversity and equity metrics from VCF or ancestry data: heterozygosity, FST, and population representation.</p></a>
+    <a class="more" href="../skills/index.html"><h3>106 more skills →</h3><p>Open the full catalog and the skill map.</p></a>
+  </div>
+</div></section>
+
+<section><div class="in">
+  <div class="two top"><div>
+    <h2>2,100+ skills across 9 repositories</h2>
+    <p class="lead">Open-source biology skill repos from Stanford, Imperial, and the community.</p>
+    <a class="link" href="../design-system/index.html#d-related-projects">View all 9 repos in Related projects</a>
+  </div><div class="scroll"><table><thead><tr><th>Repo<th>OpenClaw<th>Stars<th>Forks<th>Skills</thead><tbody>
+    <tr><td>ClawBio<td>Yes<td>1,232<td>293<td>111<tr><td>OpenClaw-Medical-Skills<td>Yes<td>1,037<td>123<td>869<tr><td>bioSkills<td>Yes<td>331<td>52<td>425<tr><td>LabClaw<td>Yes<td>317<td>54<td>211<tr><td>claude-scientific-skills<td>Partly<td>14.5k<td>1,585<td>250<tr><td>Biomni<td>No<td>2,826<td>508<td>314
+  </tbody></table></div></div>
+</div></section>
+
+<section class="alt"><div class="in">
+  <h2>Latest from the community</h2>
+  <ul class="news">
+    <li><span>17 Dec 2026</span><div><b>Preserve single-cell eQTL study labels</b><p>LocusCompare now uses sceQTL consistently in the exposure title, both scatter axes and the manifest. PR #1190</p></div></li>
+    <li><span>13 Dec 2026</span><div><b>Shared replay tests for five archive fetchers</b><p>ArrayExpress, BioStudies, ENA, GEO and PRIDE Fetch bundles are now replayed and checked against every output. PR #1200</p></div></li>
+    <li><span>13 Dec 2026</span><div><b>Portable BUSCO Assessor replay commands</b><p>The saved command runs from any directory, and checksums cover all eight demo files. PR #1203</p></div></li>
+    <li><span>12 Dec 2026</span><div><b>Portable bundles across ten skills</b><p>Each skill's commands.sh replays from any directory instead of only the repo root.</p></div></li>
+  </ul>
+  <a class="link" href="https://github.com/ClawBio/ClawBio/pulls?q=is%3Apr+is%3Amerged">View all merged pull requests on GitHub</a>
+</div></section>
+
+<section><div class="in">
+  <h2>Built in the open by a global community</h2>
+  <p class="lead">87 contributors have shipped skills, fixes and benchmarks. If you work with genomics, proteomics, metabolomics, imaging or clinical data, wrap your pipeline as a skill.</p>
+  <div class="herd"><div class="pen"></div><div class="penbar"><p aria-live="polite">Every rex is a contributor. The more they shipped, the bigger the rex. Tap one to say hello, or tap the ground to feed them.</p><button type="button" class="btn sec small">Drop a DNA snack</button></div></div>
+  <div class="race"><header><div><h3>The commit race</h3><p>The top ten contributors. Crowns mark the people who run the project.</p></div><button type="button" class="btn sec small">Race again</button></header><ol></ol><p class="src"></p></div>
+  <div class="acts"><a class="btn pri" href="../design-system/index.html#d-contributing">Add your skill</a><a class="btn sec" href="https://join.slack.com/t/clawbioworkspace/shared_invite/zt-46i2vb0gl-k6XHMJdUWE48odbfmONGFg">Join the Slack</a><a class="btn sec" href="https://github.com/ClawBio/ClawBio/graphs/contributors">See all contributors</a></div>
+</div></section>
+
+<section class="alt"><div class="in">
+  <h2>Get started in 30 seconds</h2>
+  <p class="lead">Install with pip, conda, as a Claude Code plugin, or as Agent Skills. Every skill includes demo data.</p>
+  <div class="code tabs"><div class="tablist" role="tablist"><button role="tab" type="button" aria-selected="true">pip</button><button role="tab" type="button" aria-selected="false">conda</button><button role="tab" type="button" aria-selected="false">Claude Code</button><button role="tab" type="button" aria-selected="false">Agent Skills</button></div><button type="button" class="copy">Copy</button><pre id="install"></pre></div>
+  <div class="acts"><a class="btn pri" href="../design-system/index.html#d-start">Read the docs <span aria-hidden="true">→</span></a><a class="btn sec" href="https://github.com/ClawBio/ClawBio">Star on GitHub</a></div>
+</div></section>
+</main>
+<footer><div class="in"><a class="brand" href="#top" aria-label="Back to top"><img src="../logo/rex-final-green.svg" width="36" height="28" alt="">ClawBio</a>
+<div class="flinks"><a href="https://github.com/ClawBio/ClawBio">GitHub</a><a href="https://luma.com/clawbio">Events calendar</a><a href="https://join.slack.com/t/clawbioworkspace/shared_invite/zt-46i2vb0gl-k6XHMJdUWE48odbfmONGFg">Slack</a><a href="../design-system/index.html#d-research">Research</a><a href="../design-system/index.html#d-contributing">Contributing</a><a href="../design-system/index.html#d-license">MIT License</a></div>
+<p>Built by Manuel Corpas and the community. Research and educational tool. Not a medical device.</p></div></footer>
+<script src="home.js"></script>
+<script src="people.js"></script>
+</body>
+</html>
