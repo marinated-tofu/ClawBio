@@ -3,25 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClawBio site preview</title>
-<meta name="claude:search" content="One place to click through the whole ClawBio redesign: the new docs with benchmarks, events and community pages, the refined skills catalogue with its graph and demos, the design system, every Figma frame, the pixel rex logo and the design studies. Dark, black and green, with a corner menu to switch designs and a phone-width view. A site prototype and project hub.">
-<link rel="icon" href="logo/rex-final-head-green.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="preview.css">
+<title>ClawBio</title>
+<script>location.replace({ '#docs': 'design-system/index.html#d-start', '#skills': 'skills/index.html' }[location.hash] || 'home/index.html')</script>
+<noscript><meta http-equiv="refresh" content="0;url=home/index.html"></noscript>
+<style>body{background:#0a0a0a;color:#f8f8f8;font:16px/1.5 system-ui,sans-serif;padding:24px}a{color:#41d97f}</style>
 </head>
-<body>
-<main id="stage"><p class="boot">Loading the ClawBio site.</p></main>
-<div id="switch">
-  <div id="panel" hidden>
-    <nav id="tabs" aria-label="Site and designs"></nav>
-    <div class="tools">
-      <button id="phone" type="button" aria-pressed="false">Phone width</button>
-      <a id="open" target="_blank" rel="noopener">Open original</a>
-    </div>
-  </div>
-  <button id="more" class="btn" type="button" aria-expanded="false" aria-controls="panel">All designs</button>
-</div>
-<script src="views.js"></script>
-<script src="preview.js"></script>
-</body>
+<body><p>Opening the <a href="home/index.html">ClawBio site</a>. The published docs are at <a href="../docs/">docs</a>.</p></body>
 </html>
