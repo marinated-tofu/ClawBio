@@ -1,0 +1,9 @@
+name = "clawbio-formal"
+defaultTargets = ["ClawBio"]
+
+[[lean_lib]]
+name = "ClawBio"
+
+[[lean_exe]]
+name = "tables"
+root = "Tables"

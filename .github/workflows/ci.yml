@@ -229,48 +229,78 @@ jobs:
           fi
 
   formal-verification:
-    # tla-ts model checks and TLA+ proofs for the skills covered in formal/.
-    # The conformance tests that pin the models to the Python run in the `test`
-    # job with the rest of the suite; this job runs the checker itself, which
-    # needs Node. See formal/README.md.
+    # Lean 4 proofs for the skills covered in formal/lean. The conformance
+    # tests that pin each Lean model to the Python it mirrors run in the `test`
+    # job with the rest of the suite; this job builds the proofs, which is what
+    # needs a Lean toolchain. See formal/README.md.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # Node 26: on Node 22, tla-ts hangs on any model that imports another
-      # file. The same model finishes in about two seconds here.
-      # Pinned by tag, not by commit SHA, unlike the other actions here: this
-      # session could not reach the GitHub API to read setup-node's tag, and a
-      # SHA written from memory would fail the job or, worse, pin the wrong
-      # commit. Swap in the SHA for v6 when you next touch this file.
-      - uses: actions/setup-node@v6
-        with:
-          node-version: "26"
-
       - name: Install uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
-      - name: Install tla-ts
-        run: npm --prefix formal ci || npm --prefix formal install
+      # The toolchain version comes from formal/lean/lean-toolchain, so elan
+      # installs exactly what the proofs were checked with.
+      - name: Install Lean
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v4.1.2/elan-x86_64-unknown-linux-gnu.tar.gz \
+            | tar xz -C /usr/local/bin
+          elan toolchain install "$(cat formal/lean/lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      - name: Cache the Lean build
+        # Pinned by tag, not SHA: the GitHub API was not reachable from the
+        # environment this job was written in, so a commit SHA could not be
+        # verified. Please replace with the pinned SHA for v4 before merging.
+        uses: actions/cache@v4
+        with:
+          path: formal/lean/.lake
+          key: lean-${{ hashFiles('formal/lean/lean-toolchain', 'formal/lean/ClawBio/**') }}
+          restore-keys: lean-
+
+      # Each skill's Lean model is generated from the Python it mirrors, and
+      # its input space is written out for tests/formal/ to replay. Both can
+      # go stale, which is how a verification effort quietly stops meaning
+      # anything, so regeneration is checked rather than trusted.
       - name: Check the generated tables are current
         run: |
-          uv run python formal/scripts/export_pharmgx.py --check
-          node formal/scripts/pharmgx-table.ts --check
-          node formal/scripts/cnv-table.ts --check
+          for s in pharmgx cnv_acmg crispr equity marker nutrigx prs sample_qc; do
+            script="formal/scripts/export_${s}.py"
+            if [ -f "$script" ]; then uv run python "$script" --check; fi
+          done
+          cd formal/lean
+          lake exe tables --check
+          lake env lean --run ../scripts/marker_table.lean --check
+          lake env lean --run ../scripts/nutrigx_table.lean --check
+          lake env lean --run ../scripts/crispr_table.lean --check
+          lake env lean --run ../scripts/equity_rows.lean --check
+          lake env lean --run ../scripts/prs_tables.lean --check
+          lake env lean --run ../scripts/sample_qc_table.lean --check
 
-      - name: Model checks and proofs
+      - name: Build the proofs
         run: |
           echo "## Formal verification" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          npm --prefix formal run check 2>&1 | tee /tmp/formal.log
+          cd formal/lean
+          lake build 2>&1 | tee /tmp/lean.log
           status=${PIPESTATUS[0]}
-          cat /tmp/formal.log >> $GITHUB_STEP_SUMMARY
+          cat /tmp/lean.log >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           exit "$status"
+
+      # A proof of False, or an unfinished one, would make everything above
+      # pass while proving nothing. `lake build` does not fail on a `sorry`,
+      # so check for one explicitly, and for any axiom beyond Lean's own three.
+      - name: Reject sorry and stray axioms
+        run: |
+          if grep -rn --include='*.lean' -E '\bsorry\b' formal/lean/ClawBio formal/lean/Tables.lean; then
+            echo "a proof is unfinished" && exit 1
+          fi
+          cd formal/lean && lake env lean --run ../scripts/audit_axioms.lean
 
   test:
     runs-on: ubuntu-latest
