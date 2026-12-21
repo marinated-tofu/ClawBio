@@ -17,7 +17,7 @@
     // Prettier owns line length.
     "MD013": false,
     // No inline HTML (owner rule 3: the words are Markdown): only Vue components (VitePress' Badge,
-    // VPButton and VPFeatures, and the theme's DataList, SlideDeck and Slide),
+    // VPButton and VPFeatures, and the theme's own, in .vitepress/theme/components/),
     // <script setup> and <template> slots, keys, and video embeds.
     "MD033": {
       "allowed_elements": [
@@ -25,6 +25,11 @@
         "VPButton",
         "VPFeatures",
         "DataList",
+        "HelixPrompt",
+        "SourceBelt",
+        "ContributorHerd",
+        "ContributorRace",
+        "SkillGraph",
         "SlideDeck",
         "Slide",
         "script",

@@ -101,7 +101,7 @@ Hidden content.
 
 ## Components
 
-Skill status badges: <Badge type="tip" text="MVP" /> <Badge type="info" text="Planned" />
+Skill status badges: <Badge type="tip" text="Core" /> <Badge type="info" text="Extended" />
 
 ## Headings
 

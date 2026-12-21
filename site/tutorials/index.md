@@ -36,6 +36,9 @@ cards2:
   - title: tmux sessions
     details: Run multiple AI coding sessions side-by-side using tmux for parallel workflows. (Intermediate · 10 min)
     link: /docs/tutorials/tmux-sessions
+  - title: Telegram bot
+    details: Build a small teaching bot that runs ClawBio skills on your machine from a Telegram chat. (Intermediate · 20 min)
+    link: /docs/tutorials/telegram-bot
 cards3:
   - title: Build one useful, verifiable skill
     details: Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution. Includes slides and a team worksheet. (Hands-on workshop · 60 min)

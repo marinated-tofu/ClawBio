@@ -1,11 +1,14 @@
 /*
- * The clawbio.ai / docs.clawbio.ai look on the VitePress default theme.
- * Every value reads a token from tokens.css; rules mirror clawbio.ai's inline CSS
- * (nav, buttons, cards, footer) and docs.clawbio.ai's clawbio.css (typeset, hero,
- * tutorial and section cards, badges, admonitions, tables).
+ * The ClawBio look on the VitePress default theme. Every value reads a token from tokens.css.
  */
 
 /* fallow-ignore-file css-dead-surface -- the VP*, .vp-doc, .custom-block and footer classes are VitePress' own markup, outside this repo */
+
+/* the site's typefaces, served with it (SIL Open Font Licence): headings, text, italic text, code */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/inter/wght-italic.css';
+@import '@fontsource-variable/geist-mono';
 @import './tokens.css';
 
 /* Cascade layers, lowest first: VitePress' preflight, the root pages' reset of it
@@ -19,14 +22,14 @@
   --vp-font-family-base: var(--cb-font);
   --vp-font-family-mono: var(--cb-font-mono);
   --vp-c-bg: var(--cb-bg);
-  --vp-c-bg-alt: var(--cb-bg);
+  --vp-c-bg-alt: var(--cb-bg-alt);
   --vp-c-bg-soft: var(--cb-bg-2);
   --vp-c-bg-elv: var(--cb-bg-2);
   --vp-c-divider: var(--cb-border);
   --vp-c-border: var(--cb-border);
   --vp-c-gutter: var(--cb-bg-3);
   --vp-c-text-1: var(--cb-text);
-  --vp-c-text-2: var(--cb-text-muted);
+  --vp-c-text-2: var(--cb-text-body);
   --vp-c-text-3: var(--cb-text-muted);
   --vp-c-brand-1: var(--cb-accent);
   --vp-c-brand-2: var(--cb-accent-hover);
@@ -44,7 +47,11 @@
   --vp-c-indigo-soft: var(--cb-info-soft);
   --vp-nav-height: var(--cb-nav-height);
   --vp-nav-bg-color: var(--cb-nav-bg);
-  --vp-code-block-bg: var(--cb-bg-2);
+  --vp-nav-home-bg-color: var(--cb-nav-bg);
+  --vp-nav-logo-height: var(--cb-logo-height);
+  --vp-sidebar-bg-color: var(--cb-bg);
+  --vp-layout-max-width: var(--cb-page-max);
+  --vp-code-block-bg: var(--cb-bg-code);
   --vp-code-bg: var(--cb-bg-2);
   --vp-code-color: var(--cb-text);
   --vp-code-copy-code-bg: var(--cb-bg-3);
@@ -54,47 +61,126 @@
   --vp-button-brand-hover-text: var(--cb-on-accent);
   --vp-button-brand-active-bg: var(--cb-accent-hover);
   --vp-button-brand-active-text: var(--cb-on-accent);
-  --vp-button-alt-bg: var(--cb-bg-3);
+  --vp-button-alt-bg: transparent;
   --vp-button-alt-text: var(--cb-text);
   --vp-button-alt-border: var(--cb-border);
+  --vp-button-alt-hover-bg: transparent;
+  --vp-button-alt-hover-text: var(--cb-text);
+  --vp-button-alt-hover-border: var(--cb-border-strong);
+  --vp-badge-info-bg: var(--cb-bg-3);
+  --vp-badge-info-text: var(--cb-text-body);
   --vp-local-search-highlight-bg: var(--cb-accent-soft);
   --vp-local-search-highlight-text: var(--cb-text);
 }
 
-/* ---------- nav (clawbio.ai `nav`) ---------- */
-.VPNavBar,
-.VPNavBar.has-sidebar .content-body,
-.VPNavBar:not(.home.top) .content-body {
-  background: var(--cb-nav-bg);
-}
-
-.VPNavBar {
-  backdrop-filter: blur(var(--cb-blur-nav));
-}
-
-/* The bar's bottom rule (clawbio.ai's nav border), on every page, the root pages included. */
-.VPNavBar .divider-line {
+/* ---------- top bar: rex and name, search beside it, the sections in the middle, theme and stars ---------- */
+.VPNav .VPNavBar .divider-line {
   background-color: var(--cb-border);
 }
 
 .VPNavBarTitle .title {
+  font-family: var(--cb-font-heading);
   font-size: var(--cb-font-size-18);
-  font-weight: var(--cb-weight-bold);
+  font-weight: var(--cb-weight-title);
+  letter-spacing: var(--cb-tracking-heading);
   color: var(--cb-text);
 }
 
-.VPNavBarMenu .VPNavBarMenuLink {
+.VPNavBarTitle .logo {
+  image-rendering: pixelated;
+}
+
+.VPNavBarMenu .VPNavBarMenuLink,
+.VPNavBarMenuGroup .button > span {
   font-size: var(--cb-font-size-14);
-  font-weight: var(--cb-weight-regular);
-  color: var(--cb-text-muted);
+  font-weight: var(--cb-weight-title);
+  color: var(--cb-text-body);
 }
 
-.VPNavBarMenu .VPNavBarMenuLink:hover {
+.VPNavBarMenu .VPNavBarMenuLink:hover,
+.VPNavBarMenu .VPNavBarMenuLink.active,
+.VPNavBarMenuGroup .button:hover > span,
+.VPNavBarMenuGroup.active .button > span {
   color: var(--cb-text);
 }
 
-.VPNavBarMenu .VPNavBarMenuLink.active {
-  color: var(--cb-accent);
+.VPNavBarMenu .VPNavBarMenuLink.active > span,
+.VPNavBarMenuGroup.active .button > :first-child {
+  text-decoration: underline;
+  text-decoration-thickness: var(--cb-border-width-2);
+  text-decoration-color: var(--cb-accent);
+  text-underline-offset: var(--cb-space-6);
+}
+
+.VPNav .VPNavBar .content-body > .menu {
+  justify-content: center;
+}
+
+.VPNav .VPNavBar .content-body > .VPNavAppearance::before {
+  content: none;
+}
+
+/* GitHub is the star link here; the phone menu keeps VitePress' own icon. */
+.VPNav .VPNavBar .VPNavBarSocialLinks {
+  display: none;
+}
+
+.cb-stars {
+  display: none;
+}
+
+@media (width >= 768px) {
+  .VPNavBarSearchButton {
+    border: var(--cb-border-width) solid var(--cb-border);
+    border-radius: var(--cb-radius-sm);
+  }
+
+  .VPNavBarSearchButton:hover {
+    border-color: var(--cb-border-strong);
+  }
+
+  .VPNavBarSearchButton .text {
+    min-width: var(--cb-search-min);
+    text-align: start;
+  }
+
+  .cb-stars {
+    display: flex;
+    gap: var(--cb-space-6);
+    align-items: center;
+    height: var(--cb-space-36);
+    margin-inline-start: var(--cb-space-12);
+    padding: 0 var(--cb-space-12);
+    border: var(--cb-border-width) solid var(--cb-border);
+    border-radius: var(--cb-radius-sm);
+    font-size: var(--cb-font-size-14);
+    font-weight: var(--cb-weight-title);
+    font-variant-numeric: tabular-nums;
+    color: var(--cb-text);
+  }
+
+  .cb-stars:hover {
+    border-color: var(--cb-border-strong);
+  }
+
+  .cb-stars::after {
+    order: 1;
+    width: var(--cb-space-12);
+    height: var(--cb-space-12);
+    background: var(--cb-accent);
+    content: '';
+    clip-path: polygon(50% 0, 62% 36%, 100% 36%, 69% 59%, 81% 96%, 50% 73%, 19% 96%, 31% 59%, 0 36%, 38% 36%);
+  }
+
+  .cb-stars .count {
+    order: 2;
+  }
+}
+
+@media (width <= 1100px) {
+  .VPNavBarSearchButton :is(.text, .keys) {
+    display: none;
+  }
 }
 
 /* One top bar, laid out the same on every page: a page with a sidebar does not widen the logo's
@@ -103,12 +189,24 @@
   --vp-nav-col-offset: 0;
 }
 
-/* ---------- sidebar (clawbio.css .md-nav) ---------- */
+/* ---------- sidebar ---------- */
+.VPSidebar {
+  border-inline-end: var(--cb-border-width) solid var(--cb-border);
+}
+
 .VPSidebarItem .text {
-  color: var(--cb-text-muted);
+  font-size: var(--cb-font-size-13);
+  color: var(--cb-text-body);
 }
 
 .VPSidebarItem.level-0 > .item .text {
+  font-family: var(--cb-font-heading);
+  font-size: var(--cb-font-size-15-2);
+  font-weight: var(--cb-weight-title);
+  color: var(--cb-text);
+}
+
+.VPSidebarItem.level-1 > .item .text {
   color: var(--cb-text);
 }
 
@@ -143,10 +241,25 @@
   }
 }
 
-/* ---------- typeset (clawbio.css "Breathing room") ---------- */
+/* ---------- type: headings in Geist, medium weight, set tight ---------- */
+.vp-doc :is(h1, h2, h3, h4),
+.VPFeature .title {
+  font-family: var(--cb-font-heading);
+  font-weight: var(--cb-weight-title);
+  letter-spacing: var(--cb-tracking-heading);
+  color: var(--cb-text);
+  text-wrap: balance;
+}
+
+.vp-doc :is(h1, h2) em {
+  font-style: normal;
+  color: var(--cb-accent);
+}
+
 .vp-doc {
-  font-size: var(--cb-font-size-17);
+  font-size: var(--cb-font-size-15);
   line-height: var(--cb-leading-relaxed);
+  color: var(--cb-text-body);
 }
 
 .vp-doc p {
@@ -160,15 +273,14 @@
 
 .vp-doc h1 {
   margin-bottom: var(--cb-space-24);
-  font-size: var(--cb-font-size-32);
-  letter-spacing: var(--cb-tracking-heading);
-  color: var(--cb-accent);
+  font-size: var(--cb-font-size-fluid-32-4vw-40);
+  line-height: var(--cb-leading-tight);
 }
 
 .vp-doc h2 {
   margin-top: var(--cb-space-48);
   padding-top: var(--cb-space-24);
-  border-top: 0;
+  border-top: var(--cb-border-width) solid var(--cb-border);
   font-size: var(--cb-font-size-24);
 }
 
@@ -252,7 +364,7 @@
 }
 
 .vp-doc th {
-  border-bottom: var(--cb-border-width-2) solid var(--cb-border);
+  border-bottom: var(--cb-border-width) solid var(--cb-border);
   color: var(--cb-text);
   background: var(--cb-bg-2);
 }
@@ -273,11 +385,12 @@
   background: var(--cb-accent-soft);
 }
 
-/* admonitions (clawbio.css .admonition) */
+/* admonitions */
 .vp-doc .custom-block {
   margin: var(--cb-flow-block) 0;
   border: var(--cb-border-width) solid var(--cb-border);
-  border-left-width: var(--cb-border-width-4);
+  border-left-width: var(--cb-border-width-2);
+  border-radius: var(--cb-radius-sm);
   color: var(--cb-text-body);
   background: var(--cb-bg-2);
 }
@@ -291,9 +404,12 @@
   border-left-color: var(--cb-info);
 }
 
-.vp-doc .custom-block.tip,
-.vp-doc .custom-block.warning {
+.vp-doc .custom-block.tip {
   border-left-color: var(--cb-accent);
+}
+
+.vp-doc .custom-block.warning {
+  border-left-color: var(--cb-warn);
 }
 
 .vp-doc .custom-block.danger {
@@ -309,6 +425,17 @@
 }
 
 /* ---------- buttons: VitePress' VPButton (Markdown `{.md-button}`, .vitepress/md-links.ts) ---------- */
+.vp-doc .VPButton.medium,
+.VPButton.VPButton.medium,
+.VPButton.VPButton.big {
+  border-radius: var(--cb-radius-sm);
+  font-weight: var(--cb-weight-title);
+}
+
+.VPBadge {
+  border-radius: var(--cb-radius-sm);
+}
+
 .vp-doc .cb-actions {
   display: flex;
   flex-wrap: wrap;
@@ -326,11 +453,11 @@
   mask: var(--vp-icon-external-link) center / 100% 100% no-repeat;
 }
 
-/* ---------- footer (clawbio.ai `footer`) ---------- */
+/* ---------- footer ---------- */
 .VPFooter {
   border-top: var(--cb-border-width) solid var(--cb-border);
   font-size: var(--cb-font-size-14);
-  background: var(--cb-bg-2);
+  background: var(--cb-bg);
 }
 
 .VPFooter .message {
@@ -360,7 +487,7 @@
   color: var(--cb-text);
 }
 
-/* keyboard focus: clawbio.ai `outline: var(--cb-border-width-2) solid var(--accent2)` */
+/* keyboard focus */
 :focus-visible {
   outline: var(--cb-focus-width) solid var(--cb-focus);
   outline-offset: var(--cb-focus-offset);
@@ -391,14 +518,6 @@
   max-width: var(--cb-page-max);
 }
 
-/* ---------- top bar dropdowns (Events): the top bar links' type and colour; VitePress' own
-   rules colour them on hover and when active (--vp-c-text-2, --vp-c-brand-1, mapped above) ---------- */
-.VPNavBarMenuGroup .button > span {
-  font-size: var(--cb-font-size-14);
-  font-weight: var(--cb-weight-regular);
-  color: var(--cb-text-muted);
-}
-
 /* ---------- VitePress' feature cards (VPFeatures) inside a page's Markdown: the card grid as on
    the home layout, without the page typography's list bullets, heading rules and outer gutters.
    ---------- */
@@ -412,7 +531,7 @@
 }
 
 .vp-doc .VPFeatures .items {
-  margin: 0;
+  margin: calc(-1 * var(--cb-space-8));
   padding: 0;
   list-style: none;
 }
@@ -426,10 +545,19 @@
   padding: 0;
   border-top: 0;
   font-size: var(--cb-font-size-16);
-  letter-spacing: normal;
+}
+
+.VPFeature.VPFeature {
+  border-color: var(--cb-border);
+  border-radius: var(--cb-radius-sm);
+}
+
+.VPFeature.VPFeature.link:hover {
+  border-color: var(--cb-accent);
 }
 
 .vp-doc .VPFeature .details {
+  font-weight: var(--cb-weight-regular);
   margin: 0;
 }
 
@@ -469,4 +597,144 @@
    shift). With a sidebar the bar stays (it holds the menu button), so only the landing page's goes. */
 .cb-home .VPLocalNav.empty.fixed {
   display: none;
+}
+
+/* ---------- the landing page (`sections: true`, .vitepress/md-sections.ts): full-width bands, one
+   to a `##` heading, on alternating grounds. A heading's class picks the band's layout. ---------- */
+.cb-home .VPDoc.VPDoc.VPDoc {
+  padding: 0;
+}
+
+.cb-home .VPDoc.VPDoc.VPDoc :is(.container, .content, .content-container) {
+  max-width: none;
+  padding: 0;
+}
+
+/* the evidence sources' line, between the first screen and the first band */
+.cb-home .vp-doc > div > p {
+  margin: 0;
+  padding: var(--cb-space-48) var(--cb-gutter) var(--cb-space-32);
+  border-top: var(--cb-border-width) solid var(--cb-bg-3);
+  text-align: center;
+}
+
+.cb-section {
+  margin-top: 0;
+  padding: var(--cb-space-section) max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));
+  border-top: var(--cb-border-width) solid var(--cb-bg-3);
+}
+
+.cb-home .vp-doc .belts {
+  margin-bottom: var(--cb-space-64);
+}
+
+.cb-section:nth-of-type(odd) {
+  background: var(--cb-bg-alt);
+}
+
+.vp-doc .cb-section > h2 {
+  margin: 0 0 var(--cb-space-16);
+  padding: 0;
+  border: 0;
+  font-size: var(--cb-font-size-fluid-32-4vw-40);
+  line-height: var(--cb-leading-tight);
+}
+
+.vp-doc .cb-section > h2 + p {
+  max-width: var(--cb-measure-lead);
+  font-size: var(--cb-font-size-17-6);
+}
+
+.vp-doc .cb-section > :last-child {
+  margin-bottom: 0;
+}
+
+.cb-section .VPFeature {
+  background: var(--cb-bg-2);
+}
+
+.vp-doc .cb-section span.lang {
+  display: none;
+}
+
+/* one column, centred */
+.cb-centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cb-centre video {
+  width: 100%;
+  max-width: var(--cb-measure-video);
+  margin-top: var(--cb-space-20);
+  border: var(--cb-border-width) solid var(--cb-border);
+}
+
+.vp-doc .cb-centre video + p {
+  font-size: var(--cb-font-size-13);
+  color: var(--cb-text-muted);
+}
+
+@media (width >= 960px) {
+  /* two columns: lists, code and the paragraph after them take one each, all else the full width */
+  .cb-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--cb-space-24);
+    align-items: start;
+  }
+
+  .vp-doc .cb-split > * {
+    grid-column: 1 / -1;
+  }
+
+  .vp-doc.vp-doc .cb-split > :is(ul, div[class*='language-'], ul + p) {
+    grid-column: auto;
+    margin: var(--cb-space-16) 0 var(--cb-space-20);
+  }
+
+  /* a table beside the words */
+  .cb-beside {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--cb-space-64);
+  }
+
+  .vp-doc .cb-beside > table {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    display: table;
+    align-self: start;
+    margin: 0;
+  }
+}
+
+.vp-doc .cb-section table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* the first screen's words (HelixPrompt.vue) */
+.vp-doc .hero h1 {
+  max-width: var(--cb-measure-h1);
+  margin: 0;
+  font-size: var(--cb-font-size-hero);
+  line-height: var(--cb-leading-hero);
+}
+
+.vp-doc .hero h1 em {
+  display: inline-block;
+}
+
+.vp-doc .hero h1 + p {
+  max-width: var(--cb-measure-hero);
+  margin: var(--cb-space-20) 0 0;
+  font-size: var(--cb-font-size-18);
+}
+
+.vp-doc .hero .cb-actions {
+  justify-content: center;
+  margin-top: var(--cb-space-32);
 }

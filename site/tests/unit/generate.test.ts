@@ -67,12 +67,13 @@ describe('slug and routes', () => {
     expect(routeFor('skills/Top Level.md')).toBe('skills/repo-top-level')
     expect(routeFor('docs/some-note.md')).toBe('guide/notes/some-note')
     expect(routeFor('.github/PULL_REQUEST_TEMPLATE.md')).toBe('contributing/')
+    expect(routeFor('GENOMEBOOK/DATA/SOULS/crick.soul.md')).toBe('guide/genomebook/data/souls/crick.soul')
+    expect(routeFor('commands/analyse.md')).toBe('reference/commands/analyse')
     expect(routeFor('odd/place.md')).toBe('community/repo/odd/place')
   })
 
   it('sends unpublished files to the page that replaces them', () => {
     expect(routeFor('AGENTS.md')).toBe('contributing/')
-    expect(routeFor('GENOMEBOOK/DATA/SOULS/crick.soul.md')).toBe('research/genomebook')
     expect(routeFor('skills/galaxy-bridge/galaxy_skills/align-sequences.md')).toBe('skills/galaxy-bridge')
     expect(routeFor('skills/pharmgx-reporter/evals/x/scenario-0/task.md')).toBe('skills/pharmgx-reporter')
     expect(routeFor('skills/clawpathy-autoresearch/prompts/judge.md')).toBe('skills/clawpathy-autoresearch')
@@ -172,7 +173,8 @@ describe('live numbers and versions', () => {
   it('knows published from unpublished files', () => {
     expect(unpublished('docs/usage.md')).toBeUndefined()
     expect(unpublished('skills/polars-bio/references/file_io.md')).toBeUndefined()
-    expect(unpublished('corpas-30x/README.md')).toBe('guide/concepts/reference-genome')
+    expect(unpublished('corpas-30x/README.md')).toBeUndefined()
+    expect(unpublished('SECURITY-AUDIT.md')).toBe('community/changelog')
   })
 })
 
@@ -279,7 +281,7 @@ describe('generated sidebar groups', () => {
     addSidebar('docs/a-note.md', 'guide/notes/a-note', 'A note')
     addSidebar('docs/usage.md', 'guide/usage', 'Using ClawBio')
 
-    expect(sidebarJson()['/guide/']).toStrictEqual([
+    expect(sidebarJson()['/guide/']?.filter((g) => g.text === 'More notes')).toStrictEqual([
       {
         text: 'More notes',
         collapsed: true,

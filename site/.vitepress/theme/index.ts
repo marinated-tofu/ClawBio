@@ -1,7 +1,7 @@
 import { defineAsyncComponent } from 'vue'
 import { useData } from 'vitepress'
 import type { Theme } from 'vitepress'
-// System fonts, as on clawbio.ai and docs.clawbio.ai: no Inter download.
+// The theme's own Inter is left out: styles.css brings the site's three typefaces.
 import DefaultTheme, { VPButton } from 'vitepress/theme-without-fonts'
 import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import 'virtual:group-icons.css'
@@ -20,6 +20,15 @@ export default {
     app.component(
       'DataList',
       defineAsyncComponent(() => import('./components/DataList.vue')),
+    )
+    // A skill page's example run, and the catalogue's graph of every skill.
+    app.component(
+      'SkillDemo',
+      defineAsyncComponent(() => import('./components/SkillDemo.vue')),
+    )
+    app.component(
+      'SkillGraph',
+      defineAsyncComponent(() => import('./components/SkillGraph.vue')),
     )
     // Markdown `{.md-button}` links render as VitePress' own button (.vitepress/md-links.ts).
     app.component('VPButton', VPButton)

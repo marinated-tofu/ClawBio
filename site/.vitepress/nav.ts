@@ -109,6 +109,7 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Building custom agents', '/docs/tutorials/making-agents'],
           ['Agents: local to production', '/docs/tutorials/agents-local-to-production'],
           ['tmux sessions', '/docs/tutorials/tmux-sessions'],
+          ['Minimal Telegram adapter tutorial', '/docs/tutorials/telegram-bot'],
         ]),
         group('How-to guides', [
           ['Pointing a custom domain at an OpenClaw webchat', '/docs/guide/how-to/custom-domain-webchat'],
@@ -134,8 +135,8 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           [`Skill catalogue (${skillCount})`, '/docs/skills/'],
           ['Skill highlights', '/docs/skills/highlights'],
         ]),
-        { text: 'MVP', items: byStatus('mvp') },
-        { text: 'Planned', collapsed: true, items: byStatus('planned') },
+        { text: 'Core', items: byStatus('mvp') },
+        { text: 'Extended', collapsed: true, items: byStatus('planned') },
       ],
     },
     {

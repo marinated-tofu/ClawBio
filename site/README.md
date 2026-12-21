@@ -61,8 +61,8 @@ runs before `dev` and `build`:
 build time and an unknown key fails the build.
 
 Some files have no page of their own (the page inventory the owner approved on 2026-12-20).
-`UNPUBLISHED` in `generate.mts` lists repository files kept off the site (agent instructions, slash
-commands, GitHub forms, Genomebook soul files, skills' Galaxy tool cards, evals, prompts and test
+`UNPUBLISHED` in `generate.mts` lists repository files kept off the site (agent instructions,
+GitHub forms, skills' Galaxy tool cards, evals, prompts and test
 notes, skill folders `generate_catalog.py` leaves out of the catalogue); links to them go to the
 page that replaces them, and `redirects/docs.json` sends their old addresses there. Hand-written
 pages folded into another page sit in `.vitepress/parts/` and reach that page as a fragment

@@ -130,12 +130,19 @@ const config: Config = {
         severity: 'error',
         // Exception: content-visibility is a rendering optimisation for the catalog cards;
         // Safari 17 ignores it and simply renders every card.
-        ignore: ['css-content-visibility'],
+        // touch-action: Safari has none and pinch-zoom only as `manipulation`; the browsers that do
+        // not know it scroll while a dot of the skill graph is dragged, and nothing else changes.
+        ignore: ['css-content-visibility', 'css-touch-action'],
         ignorePartialSupport: true,
       },
     ],
   },
   overrides: [
+    {
+      // A component's stylesheet in its own file (`<style scoped src>`) uses Vue's :deep() too.
+      files: ['.vitepress/theme/components/**/*.css'],
+      rules: { 'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['deep'] }] },
+    },
     {
       // The one file that defines the palette.
       files: ['.vitepress/theme/tokens.css'],

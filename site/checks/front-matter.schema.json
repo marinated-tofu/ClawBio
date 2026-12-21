@@ -85,6 +85,135 @@
     "lang": {
       "description": "The page's language when it is not the site's (en-GB): <html lang> (config.ts transformHtml).",
       "enum": ["es"]
+    },
+    "sections": {
+      "description": "The page is laid out in full-width bands, one per ## heading (.vitepress/md-sections.ts).",
+      "const": true
+    },
+    "agents": {
+      "description": "The landing page's prompt box: the agents and editors that run skills.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "prompt": {
+      "description": "The prompt box's labels (HelixPrompt).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["next", "where", "ran"],
+      "properties": {
+        "next": {
+          "type": "string",
+          "minLength": 1
+        },
+        "where": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ran": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "examples": {
+      "description": "What the prompt box types: the question, the skill that answers and its result.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ask", "skill", "result"],
+        "properties": {
+          "ask": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skill": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "sources": {
+      "description": "The evidence sources that drift past (SourceBelt), each with a skill that reads it.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "text", "art", "link"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "art": {
+            "type": "string",
+            "minLength": 1
+          },
+          "link": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "herd": {
+      "description": "The contributor herd's words (ContributorHerd).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hint", "rex", "profile", "eaten", "feed"],
+      "properties": {
+        "hint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rex": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eaten": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feed": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "race": {
+      "description": "The commit race's words (ContributorRace).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["again", "commits"],
+      "properties": {
+        "again": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commits": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   },
   "$defs": {

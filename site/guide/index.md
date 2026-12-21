@@ -10,7 +10,7 @@ import facts from '../.vitepress/generated/facts.json'
 # Getting started
 
 ClawBio is a bioinformatics-native skill library for AI agents. It ships
-{{ facts.skillCount }} skills ({{ facts.mvpCount }} at MVP) that an agent, or you,
+{{ facts.skillCount }} skills ({{ facts.mvpCount }} core) that an agent, or you,
 can run locally on genomic data.
 
 ## Install

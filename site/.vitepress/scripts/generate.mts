@@ -45,6 +45,7 @@ const RAW = 'https://raw.githubusercontent.com/ClawBio/ClawBio/main/'
 
 /** Hand-picked routes for the repo's narrative docs; everything else is routed by folder. */
 const SYNCED: Record<string, string> = {
+  'docs/tutorial-roboterri-install.md': 'tutorials/telegram-bot',
   'docs/usage.md': 'guide/usage',
   'docs/demo-genome.md': 'guide/demo-genome',
   'docs/architecture.md': 'guide/concepts/architecture',
@@ -116,19 +117,10 @@ export const UNPUBLISHED: Record<string, string> = {
   'site/README.md': 'community/',
   'AGENTS.md': 'contributing/',
   'SECURITY-AUDIT.md': 'community/changelog',
-  'commands/analyse.md': 'guide/usage',
-  'commands/list-skills.md': 'guide/usage',
-  'commands/new-skill.md': 'guide/usage',
-  'commands/run-demo.md': 'guide/usage',
   '.github/ISSUE_TEMPLATE/bug_report.md': 'contributing/',
   '.github/ISSUE_TEMPLATE/new_skill.md': 'contributing/',
   '.github/PULL_REQUEST_TEMPLATE.md': 'contributing/',
   'templates/SKILL-TEMPLATE.md': 'tutorials/build-a-skill',
-  'clawbio/providers/README.md': 'guide/usage',
-  'GENOMEBOOK/PYTHON/PLAN.md': 'research/genomebook',
-  'corpas-30x/README.md': 'guide/concepts/reference-genome',
-  'corpas-30x/regions/README.md': 'guide/concepts/reference-genome',
-  'docs/tutorial-roboterri-install.md': 'guide/how-to/custom-domain-webchat',
 }
 
 /**
@@ -205,9 +197,8 @@ const skillNames = readdirSync(skillsDir)
   .filter((d) => existsSync(join(skillsDir, d, 'SKILL.md')) && !excludedSkills.has(d))
   .toSorted()
 
-/** Unpublished by folder: the Genomebook soul files, skills' tool cards, AI evals, prompts and test notes. */
+/** Unpublished by folder: skills' tool cards, AI evals, prompts and test notes. */
 const UNPUBLISHED_FOLDERS: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^GENOMEBOOK\/DATA\/SOULS\//u, () => 'research/genomebook'],
   [/^skills\/([^/]+)\/(?:.+\/)?(?:galaxy_skills|evals|prompts|tests)\//u, (m) => `skills/${m[1] ?? ''}`],
   [/^skills\/([^/]+)\//u, (m) => (excludedSkills.has(m[1] ?? '') ? 'skills/' : '')],
 ]
@@ -746,11 +737,60 @@ function skillRecord(name: string): SkillRecord {
   }
 }
 
+// ---------- a skill page's example run and neighbours ----------
+type SkillDemoData = Record<string, { result: string } & Record<string, unknown>>
+interface SkillGraphData {
+  themes: { id: string; name: string }[]
+  skills: Record<string, { theme: string; links: string[] }>
+}
+const siteData = (file: string): unknown => JSON.parse(readFileSync(join(SITE, '.vitepress/data', file), 'utf8'))
+const demos = siteData('skill-demos.json') as SkillDemoData
+const graph = siteData('skill-graph.json') as SkillGraphData
+/** A skill's page title, by name; filled before the pages are written. */
+const skillTitles = new Map<string, string>()
+
+/** Where a demo's values come from, in the words under it. */
+function demoNote(s: SkillRecord, result: string): string {
+  if (result.includes('Real counts')) {
+    return 'Real ClinicalTrials.gov counts'
+  }
+  return s.tier === 'spec-only' ? 'Not built yet: shows the planned output' : 'Example data'
+}
+
+/** The front matter SkillDemo.vue and SkillNeighbours.vue read (JSON is YAML too). */
+function skillExtras(s: SkillRecord): string {
+  const demo = demos[s.name]
+  const own = graph.skills[s.name]
+  const lines: string[] = []
+  if (demo) {
+    lines.push(`demo: ${JSON.stringify({ ...demo, note: demoNote(s, demo.result) })}`)
+  }
+  if (own) {
+    const back = Object.entries(graph.skills).filter(([, g]) => g.links.includes(s.name))
+    const near = [...new Set([...own.links, ...back.map(([n]) => n)])].filter((n) => skillNames.includes(n))
+    if (near.length > 0) {
+      const node = (name: string): object => ({
+        name,
+        title: skillTitles.get(name) ?? readableName(name),
+        theme: graph.skills[name]?.theme ?? own.theme,
+      })
+      const view = { title: 'Works with', skill: node(s.name), neighbours: near.slice(0, 10).map((n) => node(n)) }
+      lines.push(`graph: ${JSON.stringify(view)}`)
+    }
+  }
+  return lines.map((l) => `${l}\n`).join('')
+}
+
+const DEMO = `<script setup>
+import words from '../.vitepress/data/demo-words.json'
+</script>
+`
+
 const yesNo = (v: boolean | undefined): string => (v === true ? 'yes' : 'no')
 
 function skillPage(s: SkillRecord, extras: [string, string, string][]): string {
   const rows = [
-    ['Status', s.status],
+    ['Status', s.status === 'mvp' ? 'Core' : 'Extended'],
     ['Maturity tier', s.tier],
     ['Version', s.version && `\`${s.version}\``],
     ['CLI alias', s.alias && `\`${s.alias}\``],
@@ -782,11 +822,13 @@ function skillPage(s: SkillRecord, extras: [string, string, string][]): string {
 title: ${yamlStr(s.title)}
 description: ${yamlStr(s.description)}
 outline: [2, 3]
----
+${skillExtras(s)}---
 
-# ${s.title} ${s.status === 'mvp' ? '<Badge type="tip" text="MVP" />' : '<Badge type="info" text="Planned" />'}
+${s.name in demos ? DEMO : ''}
+# ${s.title} ${s.status === 'mvp' ? '<Badge type="tip" text="Core" />' : '<Badge type="info" text="Extended" />'}
 
 ${s.description ? `> ${sanitize(s.description, s.src)}\n` : ''}
+${s.name in demos ? `<SkillDemo :demo="$frontmatter.demo" :words="words" name="${s.alias || s.name}" />\n` : ''}
 ${table}
 
 ${s.inCatalog ? '' : '::: warning Not in catalog.json\nThis skill has a SKILL.md but is not listed in `skills/catalog.json` yet.\n:::\n'}
@@ -1009,6 +1051,9 @@ function main(): void {
     }
   }
   const skills = skillNames.map((n) => skillRecord(n))
+  for (const s of skills) {
+    skillTitles.set(s.name, s.title)
+  }
   for (const s of skills) {
     out(`skills/${s.name}`, skillPage(s, extrasBySkill.get(s.name) ?? []))
     rendered.add(s.src)

@@ -7,6 +7,7 @@ pageClass: cb-wide
 ---
 
 <script setup lang="ts">
+import skillGraph from '../.vitepress/data/skill-graph.json'
 import skills from '../.vitepress/generated/skills.json'
 
 // The catalog's words (its controls and counts), with the page's other text.
@@ -21,8 +22,8 @@ const labels = {
   read: 'Read the {name} documentation',
 }
 const STATUS = {
-  mvp: { text: 'MVP', type: 'tip' },
-  planned: { text: 'Planned', type: 'info' },
+  mvp: { text: 'Core', type: 'tip' },
+  planned: { text: 'Extended', type: 'info' },
 } as const
 const view = {
   id: 'skill',
@@ -32,24 +33,40 @@ const view = {
     label: 'Status',
     all: 'All statuses',
     options: [
-      { value: 'mvp', label: 'MVP' },
-      { value: 'planned', label: 'Planned' },
+      { value: 'mvp', label: 'Core' },
+      { value: 'planned', label: 'Extended' },
     ],
   },
   { key: 'tag', label: 'Tag', all: 'All tags' },
   ],
 }
+// The graph's skills: their pages' titles and descriptions with the graph's themes and links.
+const graphLabels = {
+  graph: 'Graph of every skill, grouped by theme. The list below has the same skills.',
+  replay: 'Replay',
+  close: 'Close',
+  works: 'Works with',
+  open: 'Open the skill page',
+}
+const nodes: Record<string, { theme: string; links: string[] }> = skillGraph.skills
+const graph = skills.map(({ name, title, description }) => ({
+  name,
+  title,
+  description,
+  theme: nodes[name]?.theme ?? 'lab',
+  links: nodes[name]?.links ?? [],
+}))
 // Every skill, from skills/catalog.json via the build (generated/skills.json).
 const items = skills.map((s) => ({
   id: s.name,
-  title: s.name,
+  title: s.title,
   link: `/docs/skills/${s.name}`,
   meta: [s.version ? `v${s.version.replace(/^v/u, '')}` : '', s.license ? `Licence: ${s.license}` : ''].filter(Boolean),
   badge: s.status === 'mvp' ? STATUS.mvp : STATUS.planned,
   description: s.description,
   tags: s.tags.slice(0, 6),
   facets: { status: s.status, tag: s.tags },
-  keywords: `${s.alias} ${s.tags.join(' ')}`,
+  keywords: `${s.name} ${s.alias} ${s.tags.join(' ')}`,
 }))
 </script>
 
@@ -59,7 +76,11 @@ const items = skills.map((s) => ({
 
 Search ClawBio skills by name, scientific task or keyword. Each card links to its documentation.
 
-**MVP** skills have a runnable demo and tests; **planned** skills are specified and in progress ([highlights](./highlights), [skill lifecycle](../guide/concepts/skill-lifecycle)).
+**Core** skills have a runnable demo and tests. **Extended** skills are the rest of the library: each page says how far its skill is, and whether it has tests and a demo ([highlights](./highlights), [skill lifecycle](../guide/concepts/skill-lifecycle)).
+
+Every dot is a skill, coloured by theme; a line joins two that work together. Choose a dot to see what it does, or drag it.
+
+<SkillGraph :skills="graph" :themes="skillGraph.themes" :labels="graphLabels" />
 
 <DataList :items="items" :labels="labels" :view="view">
 

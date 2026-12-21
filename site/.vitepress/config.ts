@@ -63,8 +63,7 @@ export default defineConfig({
   lang: 'en-GB',
   base,
   cleanUrls: true,
-  // The site follows clawbio.ai: dark by default, with the light scheme from docs.clawbio.ai on the
-  // toggle. The switch's instant colour change is in theme/appearance.ts.
+  // Dark by default, with the light scheme on the toggle. The switch's instant colour change is in theme/appearance.ts.
   appearance: { initialValue: 'dark', disableTransition: false },
   lastUpdated: false,
   // Strict build: every internal page link must resolve (links into public/ are checked by the sweep).
@@ -78,8 +77,9 @@ export default defineConfig({
     // Some root pages fold their menus behind a button only once JavaScript runs.
     ['script', {}, "document.documentElement.classList.add('js')"],
     ['link', { rel: 'icon', href: `${base}docs/assets/favicon.ico` }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}brand/rex-head.svg` }],
     ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${base}docs/assets/favicon-32.png` }],
-    ['meta', { name: 'theme-color', content: '#0d1117' }],
+    ['meta', { name: 'theme-color', content: '#0a0a0a' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'ClawBio' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
@@ -219,7 +219,8 @@ export default defineConfig({
   themeConfig: {
     // a11y: the 404 link's accessible name must contain its visible text (WCAG 2.5.3); the default label is 'go to home'.
     notFound: { linkLabel: 'Take me home' },
-    siteTitle: '🦖 ClawBio',
+    siteTitle: 'ClawBio',
+    logo: { light: '/brand/rex-ink.svg', dark: '/brand/rex-green.svg', alt: '', width: 36, height: 28 },
     // VitePress's arrow on links that open a new tab (other websites and the decks).
     externalLinkIcon: true,
     nav,
@@ -247,7 +248,7 @@ export default defineConfig({
         )
         .join(''),
       copyright:
-        '🦖 ClawBio — MIT License · Built by <a href="https://www.linkedin.com/in/manuelcorpas" target="_blank" rel="noopener">Manuel Corpas</a> and the community. Research and educational tool. Not a medical device.',
+        'ClawBio — MIT License · Built by <a href="https://www.linkedin.com/in/manuelcorpas" target="_blank" rel="noopener">Manuel Corpas</a> and the community. Research and educational tool. Not a medical device.',
     },
   },
 })

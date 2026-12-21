@@ -291,8 +291,8 @@ test.describe('skill catalog filters (DataList.vue)', () => {
         - text: Status
         - combobox "Status":
           - option "All statuses" [selected]
-          - option "MVP"
-          - option "Planned"
+          - option "Core"
+          - option "Extended"
         - text: Tag
         - combobox "Tag"
         - button "Reset"

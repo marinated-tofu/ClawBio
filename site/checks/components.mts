@@ -1,11 +1,11 @@
 // As few components as possible, each reusable (owner rule). Pages are built from VitePress' own
 // parts (VPButton, Badge, VPFeatures, VPTeamMembers, containers, tabs) and Markdown; the site has at
-// most MAX components of its own:
+// most MAX components of its own, the finished design's animated parts included:
 //   - every .vue file is the theme's Layout (.vitepress/theme/Layout.vue) or lives in
 //     .vitepress/theme/components/ (deck/ holds the workshop slide decks' SlideDeck and Slide);
-//   - there are at most MAX of them, the Layout included: a fifth fails;
+//   - there are at most MAX of them, the Layout included: one more fails;
 //   - every one but the Layout is used by at least two pages or components (a page counts once
-//     however often it uses it);
+//     however often it uses it), unless ONE_PLACE says why it has just one;
 //   - no page has its own stylesheet: no .css outside the theme's styles.css, tokens.css and the
 //     shared components' CSS, and no <style> block in a Markdown page.
 //   node checks/components.mts          (npm run check:components; part of npm run verify)
@@ -32,8 +32,17 @@ const pages = files.filter((f) => f.endsWith('.md') && !f.startsWith('tests/'))
 const text = new Map([...vue, ...pages].map((f) => [f, readFileSync(join(SITE, f), 'utf8')]))
 const errors: string[] = []
 
-/** The most components the site may have, its Layout included (Layout, DataList, SlideDeck, Slide). */
-const MAX = 4
+/** The most components the site may have, its Layout included: Layout, DataList, SlideDeck, Slide; the landing
+ * page's HelixPrompt, SourceBelt, PixelRex, ContributorHerd and ContributorRace; the skill pages'
+ * SkillDemo, SkillGraph and SkillNeighbours. */
+const MAX = 12
+/** Components with one place, each with its reason. */
+const ONE_PLACE: Readonly<Record<string, string>> = {
+  HelixPrompt: "the landing page's first screen",
+  SourceBelt: "the landing page's evidence sources",
+  SkillGraph: "the skill catalogue's map of all skills",
+  SkillNeighbours: 'every skill page, through the Layout',
+}
 if (vue.length > MAX) {
   errors.push(`${String(vue.length)} components (${vue.join(', ')}); the site may have at most ${String(MAX)}`)
 }
@@ -56,7 +65,7 @@ for (const f of shared) {
   const name = basename(f, '.vue')
   const by = users(name, text, f)
   report.push(`${name}: ${String(by.length)} (${by.slice(0, 4).join(', ')}${by.length > 4 ? ', ...' : ''})`)
-  if (by.length < 2) {
+  if (by.length < 2 && !(by.length === 1 && name in ONE_PLACE)) {
     errors.push(
       `${f}: used by ${String(by.length)} page or component (${by.join(', ') || 'none'}); a component must be used in at least two places`,
     )
@@ -81,6 +90,6 @@ if (errors.length > 0) {
   process.exitCode = 1
 } else {
   console.log(
-    `components: ${String(vue.length)} of at most ${String(MAX)} (the Layout and ${String(shared.length)} shared, each used in two or more places); no page stylesheets`,
+    `components: ${String(vue.length)} of at most ${String(MAX)} (the Layout and ${String(shared.length)} shared, each used in two or more places or with its reason); no page stylesheets`,
   )
 }

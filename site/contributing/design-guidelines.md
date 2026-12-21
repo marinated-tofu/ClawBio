@@ -42,7 +42,7 @@ Meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA everywhere, in light and
 About 1 in 12 men and 1 in 200 women have a colour-vision deficiency.
 
 - **Never use colour alone.** Every status says its meaning in words, and where space allows an
-  icon or shape too: a badge reads "Advanced" or "MVP", an alert has a title, a chart line has a
+  icon or shape too: a badge reads "Advanced" or "Core", an alert has a title, a chart line has a
   label or marker as well as a colour.
 - **Status colours must stay distinct** with protanopia, deuteranopia and tritanopia, not only
   with normal vision. The check simulates all three and needs a CIEDE2000 difference of at
