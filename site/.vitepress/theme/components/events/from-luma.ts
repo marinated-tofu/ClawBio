@@ -31,15 +31,12 @@ function plainCard(e: LumaEvent, labels: WallLabels): PastEvent {
 /** The past events, newest first: Luma's, with the page's additions, and the page's own. */
 export function wallEvents(listed: readonly ListedEvent[], luma: LumaData, labels: WallLabels): PastEvent[] {
   const past = new Map(luma.past.map((e) => [e.slug, e]))
-  const upcoming = new Set(luma.upcoming.map((e) => e.slug))
   const written = listed.flatMap(({ luma: slug, starts, ...own }) => {
     if (slug === undefined) {
       return [{ starts: starts ?? '', card: own as PastEvent }]
     }
     const e = past.get(slug)
-    if (e === undefined && !upcoming.has(slug)) {
-      throw new Error(`Events page: no event "${slug}" on Luma or in luma-events.json`)
-    }
+    // Still to come, or made private on Luma: no card. tests/unit/luma.test.ts catches a mistyped slug.
     return e === undefined
       ? []
       : [

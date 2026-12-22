@@ -15,7 +15,7 @@ export interface LumaEntry {
   location_type: string
   location_visibility: 'public' | 'guests-only'
   registration_open: boolean
-  geo_address_json: { address: string; city: string | null } | null
+  geo_address_json: { address?: string | null; city?: string | null } | null
 }
 
 /** One page of GET /v1/calendars/events/list. */
@@ -125,8 +125,9 @@ function placeOf(e: LumaEntry): Pick<LumaEvent, 'online' | 'place' | 'city'> {
   if (!['offline', 'missing'].includes(e.location_type)) {
     return { online: true }
   }
-  const { address, city } = e.geo_address_json ?? { address: '', city: null }
-  if (city === null) {
+  const address = e.geo_address_json?.address ?? ''
+  const city = e.geo_address_json?.city ?? ''
+  if (city === '') {
     return { online: false, ...(address !== '' && e.location_visibility === 'public' && { place: address }) }
   }
   const shown = e.location_visibility === 'public' && address !== '' ? address : city
@@ -195,4 +196,22 @@ export function lumaData(entries: readonly LumaEntry[], now: Date): LumaData {
 export function overlay(sample: readonly LumaEntry[], live: readonly LumaEntry[]): LumaEntry[] {
   const known = new Set(live.map((e) => lumaSlug(e.url)))
   return [...live, ...sample.filter((e) => !known.has(lumaSlug(e.url)))]
+}
+
+/**
+ * The page's events: the live ones, or the sample when `live` fails or sends something unreadable.
+ * Trouble at Luma must never stop a deploy, so nothing here rejects; `warn` says what happened.
+ */
+export async function lumaOrSample(
+  sample: readonly LumaEntry[],
+  live: () => Promise<LumaEntry[]>,
+  now: Date,
+  warn: (reason: string) => void,
+): Promise<LumaData> {
+  try {
+    return lumaData(overlay(sample, await live()), now)
+  } catch (error) {
+    warn(error instanceof Error ? error.message : String(error))
+    return lumaData(sample, now)
+  }
 }

@@ -1,7 +1,8 @@
 // The Events page's events: Luma's API (data/luma.ts) and the page's additions (events/from-luma.ts).
 import { readFileSync } from 'node:fs'
+import matter from 'gray-matter'
 import { describe, expect, it, vi } from 'vitest'
-import { lumaData, lumaEntries, lumaSlug, overlay } from '../../.vitepress/data/luma.ts'
+import { lumaData, lumaEntries, lumaOrSample, lumaSlug, overlay } from '../../.vitepress/data/luma.ts'
 import type { LumaEntry, LumaPage } from '../../.vitepress/data/luma.ts'
 import { nextEvent, wallEvents } from '../../.vitepress/theme/components/events/from-luma.ts'
 
@@ -109,6 +110,35 @@ describe('luma events', () => {
   })
 })
 
+describe('trouble at Luma', () => {
+  it.each([
+    ['an error', (): Promise<LumaEntry[]> => Promise.reject(new Error('Luma API answered 500'))],
+    ['an answer without events', () => Promise.resolve(undefined as unknown as LumaEntry[])],
+    ['a date nobody can read', () => Promise.resolve([event({ start_at: 'soon' })])],
+    ['an unknown time zone', () => Promise.resolve([event({ timezone: 'Mars/Base' })])],
+  ])('falls back to the sample on %s', async (_, live) => {
+    expect.hasAssertions()
+
+    const reasons: string[] = []
+    const warn = (reason: string): void => {
+      reasons.push(reason)
+    }
+
+    await expect(lumaOrSample(sample, live, after, warn)).resolves.toStrictEqual(lumaData(sample, after))
+    expect(reasons).toHaveLength(1)
+  })
+
+  it('shows the live events otherwise', async () => {
+    expect.hasAssertions()
+
+    const warn = vi.fn<(reason: string) => void>()
+    const data = await lumaOrSample([], () => Promise.resolve([event({ geo_address_json: {} })]), after, warn)
+
+    expect(data.upcoming.map((e) => e.title)).toStrictEqual(['An evening'])
+    expect(warn).not.toHaveBeenCalled()
+  })
+})
+
 describe('next event', () => {
   it('says so when none is coming', () => {
     expect(nextEvent(lumaData(sample, after), closed, words)).toStrictEqual(closed)
@@ -160,10 +190,21 @@ describe('past events', () => {
     expect(cards[1]).toMatchObject({ kind: 'hackathon', place: '1 High Street, London', poster: { word: 'London' } })
   })
 
-  it('leaves out one that is still to come, and reports a slug nobody knows', () => {
-    const data = lumaData([event()], after)
+  it('leaves out one that is still to come, or that Luma has made private', () => {
+    const hidden = overlay([event()], [event({ visibility: 'private' })])
 
-    expect(wallEvents([{ luma: 'evening' }], data, labels)).toStrictEqual([])
-    expect(() => wallEvents([{ luma: 'typo' }], data, labels)).toThrow('typo')
+    expect(wallEvents([{ luma: 'evening' }], lumaData([event()], after), labels)).toStrictEqual([])
+    expect(wallEvents([{ luma: 'evening' }], lumaData(hidden, later), labels)).toStrictEqual([])
+  })
+
+  it('lists only slugs that the sample knows', () => {
+    const page = matter(readFileSync(new URL('../../home/events/index.md', import.meta.url), 'utf8'))
+    const listed = (page.data as { events: { luma?: string }[] }).events
+      .map((e) => e.luma)
+      .filter((slug) => slug !== undefined)
+    const known = new Set(sample.map((e) => lumaSlug(e.url)))
+
+    expect(listed.length).toBeGreaterThan(0)
+    expect(listed.filter((slug) => !known.has(slug))).toStrictEqual([])
   })
 })
