@@ -1,6 +1,6 @@
 ---
 title: Start here
-description: Run real genomics with an AI agent in about ten minutes, with no coding experience. Install an agent, let it install ClawBio and run your first analysis.
+description: Technical documentation, tutorials, and skill reference for ClawBio, the bioinformatics-native AI agent skill library.
 
 explore:
   - title: Build One Useful, Verifiable Skill
@@ -40,13 +40,6 @@ import { VPFeatures } from 'vitepress/theme'
 </script>
 
 # Start here
-
-Run real genomics with an AI agent in about ten minutes. No coding experience needed.
-
-[Start here](#start-here){.md-button .md-button--primary}
-[Try Conversational Genome](/tutorials/conversational-genome){.md-button}
-[ClawBio Home](https://clawbio.ai){.md-button}
-[GitHub](https://github.com/ClawBio/ClawBio){.md-button}
 
 This is for a biologist who has never opened a terminal. You will install one AI agent, then let the agent install ClawBio and run your first analysis for you. Budget ten minutes.
 
