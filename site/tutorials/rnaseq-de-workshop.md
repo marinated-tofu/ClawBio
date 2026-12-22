@@ -2,16 +2,14 @@
 description: 'A hands-on hackathon opening using rnaseq-de. Inspect a real skill folder, run its bundled toy example, check the evidence and scope your own contribution.'
 ---
 
-# RNA-seq skill workshop
-
-Build one useful, verifiable skill.
+# Build one useful, verifiable skill
 
 <Badge type="tip" text="Intermediate" /> <Badge type="info" text="~60 min" />
 
 A hands-on hackathon opening using **rnaseq-de**. Inspect a real skill folder, run its bundled toy example, check the evidence and scope your own contribution. Allow about **60 minutes**, with a prepared Python environment.
 
-[Jump to the worksheet](#team-scoping-worksheet){.md-button .md-button--primary}
-[View slides](/presentations/rnaseq-de-workshop/index.html){.md-button}
+[Open the presentation](/presentations/rnaseq-de-workshop/index.html){.md-button .md-button--primary}
+[Jump to the worksheet](#team-scoping-worksheet){.md-button}
 
 ## What you will learn
 
@@ -132,4 +130,4 @@ Your partner must be able to explain the input, output and success check without
 
 ## Sources and scope
 
-This workshop is grounded in the literal [rnaseq-de implementation](https://github.com/ClawBio/ClawBio/tree/0ba950565ee6a0fe9da3bde2164f6c814bd57dc9/skills/rnaseq-de) and [diff-visualizer implementation](https://github.com/ClawBio/ClawBio/tree/0ba950565ee6a0fe9da3bde2164f6c814bd57dc9/skills/diff-visualizer), plus a local rehearsal on 26 Sep 2026. It teaches inspectable execution and contribution design. No real-data validation or biological discovery is claimed.
+This workshop is grounded in the literal [rnaseq-de implementation](https://github.com/ClawBio/ClawBio/tree/0ba950565ee6a0fe9da3bde2164f6c814bd57dc9/skills/rnaseq-de) and [diff-visualizer implementation](https://github.com/ClawBio/ClawBio/tree/0ba950565ee6a0fe9da3bde2164f6c814bd57dc9/skills/diff-visualizer), plus a local rehearsal on 26 September 2026. It teaches inspectable execution and contribution design. No real-data validation or biological discovery is claimed.

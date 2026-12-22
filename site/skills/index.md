@@ -1,6 +1,6 @@
 ---
 description: "Search ClawBio skills by name, scientific task or keyword. Each card links to its documentation, generated from the skill's SKILL.md."
-title: 'Skill catalogue'
+title: 'Skill Library'
 aside: false
 outline: false
 pageClass: cb-wide
@@ -73,7 +73,7 @@ const items = skills.map((s) => ({
 
 <Badge type="tip" text="The ClawBio library" />
 
-# Skill catalogue
+# Skill Library
 
 Search ClawBio skills by name, scientific task or keyword. Each card links to its documentation.
 

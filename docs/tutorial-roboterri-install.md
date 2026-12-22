@@ -1,4 +1,4 @@
-# Minimal Telegram adapter tutorial
+# Minimal Telegram Adapter Tutorial
 
 This compact Telegram walkthrough builds a small teaching bot rather than the
 current production adapters. It preserves the original request/response pattern
@@ -13,7 +13,7 @@ and is more operationally involved.
 
 ---
 
-## Table of contents
+## Table of Contents
 
 1. [Overview](#1-overview)
 2. [Prerequisites](#2-prerequisites)
@@ -52,7 +52,7 @@ The bot you'll build:
 - runs the analysis **locally** — no genetic data leaves your machine
 - sends reports and figures back to Telegram, where you decide the next step
 
-### Common confusions
+### Common Confusions
 
 - **LLM integration**: this toy bot does not use an LLM. It maps `/demo` and file
   extensions directly to `python3 clawbio.py run ...`. The maintained adapters in
@@ -89,7 +89,7 @@ sudo apt update && sudo apt install python3.12 python3.12-venv python3-pip
 
 ---
 
-## 3. Clone and install ClawBio
+## 3. Clone and Install ClawBio
 
 ```bash
 git clone https://github.com/ClawBio/ClawBio.git
@@ -114,7 +114,7 @@ pip3 install "python-telegram-bot[job-queue]>=21.0" python-dotenv
 
 ---
 
-## 4. Create a Telegram bot
+## 4. Create a Telegram Bot
 
 1. Open Telegram and search for **@BotFather**
 2. Send `/newbot`
@@ -136,7 +136,7 @@ demo - Run a ClawBio demo skill
 
 ---
 
-## 5. Get your Telegram chat ID
+## 5. Get Your Telegram Chat ID
 
 Restrict your bot so only you can use it. To find your chat ID:
 
@@ -154,7 +154,7 @@ Alternatively, search for **@userinfobot** on Telegram and send `/start`.
 
 ---
 
-## 6. Configure environment
+## 6. Configure Environment
 
 Create a file called `.env` in the ClawBio directory:
 
@@ -174,7 +174,7 @@ echo ".env" >> .gitignore
 
 ---
 
-## 7. Build the bot
+## 7. Build the Bot
 
 Create a file called `telegram_bot.py` in the ClawBio directory:
 
@@ -329,7 +329,7 @@ This is a self-contained bot (~100 lines) that:
 
 ---
 
-## 8. Run it
+## 8. Run It
 
 ```bash
 python3 telegram_bot.py
@@ -358,7 +358,7 @@ To reattach from the command line: screen -r clawbio-bot
 
 ---
 
-## 9. Test it
+## 9. Test It
 
 Open your Telegram bot and try:
 
@@ -397,7 +397,7 @@ Bot: Received 23andMe_raw_data.txt. Analysing...
 
 ---
 
-## 10. What the maintained adapters add
+## 10. What the Maintained Adapters Add
 
 The teaching bot above is intentionally thin. The maintained adapters in
 [`bot/`](../bot/) build on the same local `clawbio.py` runner, but add the pieces
@@ -421,7 +421,7 @@ follow-up fields are described in the [Skill Action Contract](skill-action-contr
 
 ---
 
-## 11. Next steps
+## 11. Next Steps
 
 - **Add more skills**: Extend `handle_file()` to route `.fastq` to metagenomics, or add keyword detection
 - **Use a maintained adapter**: See the comparison above and the setup notes in [`bot/README.md`](../bot/README.md)

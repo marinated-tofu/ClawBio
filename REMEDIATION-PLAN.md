@@ -1,16 +1,16 @@
-# ClawBio remediation plan
+# ClawBio Remediation Plan
 
 Response to the clawbio_bench external audit by Sergey Kornilov (Biostochastics, LLC).
 
 | | |
 |---|---|
-| **Audit date** | 5 Apr 2026 |
+| **Audit date** | 2026-04-05   |
 | **Audit commit** | `1481fb4` |
 | **Benchmark** | [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench) v0.1.0 |
 | **Result** | 80/140 tests passing (57.1%) |
 | **This plan** | 13 tasks, 3 priority tiers |
 
-## Executive summary
+## Executive Summary
 
 An independent benchmark suite tested 7 ClawBio skills across three dimensions: safety (does it reject unsafe inputs?), correctness (does it produce the right numerical answer?), and honesty (does it report what it actually did?). Two skills failed critically: equity-scorer (20% pass rate) and fine-mapping (25% pass rate). PharmGx is at 42%. The remaining skills are above 75%.
 
@@ -30,7 +30,7 @@ The most serious finding is a scientific honesty failure: equity-scorer computes
 
 ---
 
-## P0: Fix before next release
+## P0: Fix Before Next Release
 
 These findings undermine scientific credibility. No release should ship until they are resolved.
 
@@ -58,12 +58,12 @@ These findings undermine scientific credibility. No release should ship until th
 
 ### 2. Equity-scorer: HEIM unbounded with custom weights
 
-**Finding:** U-2/F-27 `heim_unbounded`. Passing `--weights 1,1,1,1` produces HEIM scores exceeding 100 (observed: ~330). The HEIM score is defined on [0, 100] but there is no validation or normalisation of user-supplied weights.
+**Finding:** U-2/F-27 `heim_unbounded`. Passing `--weights 1,1,1,1` produces HEIM scores exceeding 100 (observed: ~330). The HEIM score is defined on [0, 100] but there is no validation or normalization of user-supplied weights.
 
 **File:** `skills/equity-scorer/equity_scorer.py`
 
 **Fix:**
-1. Validate that weights sum to 1.0 (or normalise them if they do not)
+1. Validate that weights sum to 1.0 (or normalize them if they do not)
 2. Clamp final HEIM score to [0, 100]
 3. Raise `ValueError` if any weight is negative
 
@@ -161,7 +161,7 @@ if coverage <= 0 or coverage > 1:
 
 ---
 
-## P1: Fix within 2 weeks
+## P1: Fix Within 2 Weeks
 
 These findings degrade trust but do not block the release.
 
@@ -255,7 +255,7 @@ These findings degrade trust but do not block the release.
 
 ---
 
-## Verification protocol
+## Verification Protocol
 
 For every fix in this plan:
 

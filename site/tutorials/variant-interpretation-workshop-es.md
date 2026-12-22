@@ -1,10 +1,10 @@
 ---
 lang: es
-title: 'Taller de interpretación de variantes'
+title: 'Taller de Interpretación de Variantes'
 description: Anota un genoma humano real con ClawBio en Google Colab. Sin instalación, sin terminal, sin experiencia previa.
 ---
 
-# Taller de interpretación de variantes
+# Taller de Interpretación de Variantes
 
 <Badge type="tip" text="Principiante" /> <Badge type="info" text="~60 min" />
 

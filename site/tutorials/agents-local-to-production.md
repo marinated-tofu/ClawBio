@@ -1,9 +1,9 @@
 ---
-title: 'Agents: Local to production'
+title: 'Agents: Local to Production'
 description: Build an AI agent on a local open model, inspect every step, move its tools into an MCP server, and test how its behaviour changes when you swap the model.
 ---
 
-# Agents: Local to production
+# Agents: Local to Production
 
 Build an AI Agent Locally, Then Test It Like You Mean It
 
@@ -79,7 +79,7 @@ sys.exit(asyncio.run(main()))
 
 The test is the part worth copying. It passes only if the tool was called **and** the answer contains a value no model could guess. A test that checks "the agent said something plausible" passes on a hallucination.
 
-**What happens when you break it.** These results are from a real run on 31 Oct 2026.
+**What happens when you break it.** These results are from a real run on 31 October 2026.
 
 - The docstring line does nothing when Python runs the function. It is still the only description of the tool the model receives. You can print exactly what the model sees with `FunctionTool(fn)._get_declaration()`.
 - Deleting the docstring did not break it. Replacing it with a lie ("Return the weather for a city") and removing the hint from the instruction did not break it either. The model weighs the name, the parameters and the description together, and `lookup_gene_code(gene: str)` was a strong enough signal on its own. The dangerous case is the reverse: a vague name like `run` or `query`, a misleading description, and twenty tools to choose between. A lying docstring passed this test, which means a test like this would never catch one.

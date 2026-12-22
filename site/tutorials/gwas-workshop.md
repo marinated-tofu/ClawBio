@@ -1,9 +1,9 @@
 ---
-title: 'GWAS workshop'
+title: 'GWAS Workshop'
 description: Run a complete GWAS analysis with ClawBio in Google Colab. Variant lookup across 9 databases, polygenic risk scores, and SuSiE fine-mapping. No installation required.
 ---
 
-# GWAS workshop
+# GWAS Workshop
 
 <Badge type="tip" text="Intermediate" /> <Badge type="info" text="~30 min" />
 
@@ -22,7 +22,7 @@ This is **Step 4** in the ClawBio tutorial sequence. In **Step 3** ([Variant Int
 
 ---
 
-## What's new compared to the variant interpretation workshop
+## What's new compared to the Variant Interpretation Workshop
 
 |                  | Variant Interpretation          | This workshop (GWAS)                              |
 | ---------------- | ------------------------------- | ------------------------------------------------- |
@@ -91,7 +91,7 @@ Or run the demo with pre-fetched data:
 python skills/gwas-lookup/gwas_lookup.py --demo --output /tmp/gwas_demo
 ```
 
-### Skill 2: Polygenic risk scores (PRS)
+### Skill 2: Polygenic Risk Scores (PRS)
 
 A PRS sums the effects of many variants into a single risk estimate:
 
@@ -114,7 +114,7 @@ Risk categories: **Low** (<20th percentile), **Average** (20-80th), **Elevated**
 python skills/gwas-prs/gwas_prs.py --demo --output /tmp/prs_demo
 ```
 
-### Skill 3: SuSiE fine-mapping
+### Skill 3: SuSiE Fine-Mapping
 
 GWAS finds associated **regions**. Fine-mapping finds the **causal variants** within them.
 
@@ -163,7 +163,7 @@ Try additional variants:
 
 Compare allele frequencies for your variant across UK Biobank, FinnGen, and Biobank Japan. Note how effect sizes and frequencies differ between populations.
 
-#### Step 4: Polygenic risk scores (5 minutes)
+#### Step 4: Polygenic Risk Scores (5 minutes)
 
 Compute PRS for 6 traits using the Corpasome (Manuel Corpas's 23andMe data). The tool matches genotyped variants to published PGS Catalog scoring files and estimates percentile rank against reference populations.
 

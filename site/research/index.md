@@ -1,5 +1,5 @@
 ---
-title: 'Research projects'
+title: 'Research Projects'
 description: Active research projects built on ClawBio infrastructure and skills.
 cards1:
   - title: Authored skills in agentic pharmacogenomics
@@ -14,11 +14,11 @@ cards1:
 import { VPFeatures } from 'vitepress/theme-without-fonts'
 </script>
 
-# Research projects
+# Research Projects
 
 ClawBio is not just a skill library. It is the foundation for active research in computational genomics, health equity, and AI-driven biology. This section documents ongoing projects, their methods, data, and outputs.
 
-## Active projects
+## Active Projects
 
 <VPFeatures :features="$frontmatter.cards1" />
 

@@ -1,13 +1,13 @@
-# Genomebook evolution MVP - Implementation plan
+# Genomebook Evolution MVP - Implementation Plan
 
-## Config: Full run with Sonnet
+## Config: Full Run with Sonnet
 - 20 agents, 3 rounds/gen, 100 generations
 - ~6,000 API calls, ~12M tokens, ~$36
 - Model: claude-sonnet-4-5-20250929
 
-## Files to create
+## Files to Create
 
-### 1. `GENOMEBOOK/PYTHON/10-evolve.py` — Simulation orchestrator
+### 1. `GENOMEBOOK/PYTHON/10-evolve.py` — Simulation Orchestrator
 
 The main loop that runs everything end-to-end:
 
@@ -67,7 +67,7 @@ Offspring of {parent_a} and {parent_b}. Inherited {top_traits}. Health score: {h
 - DNA file: `DATA/DNA/{agent_id}.dna.md`
 - Genome file: `DATA/GENOMES/{agent_id}.genome.json`
 
-### 2. `GENOMEBOOK/PYTHON/11-observatory.py` — Emergent property tracker
+### 2. `GENOMEBOOK/PYTHON/11-observatory.py` — Emergent Property Tracker
 
 Reads evolution_log.jsonl + all genomes, computes population genetics metrics:
 
@@ -104,7 +104,7 @@ python 11-observatory.py                    # Generate observatory.json
 python 11-observatory.py --summary          # Print terminal summary
 ```
 
-### 3. `site/public/presentations/genomebook/observatory.html` — Live demo page
+### 3. `site/public/presentations/genomebook/observatory.html` — Live Demo Page
 
 Single-page web UI with two panels:
 
@@ -126,7 +126,7 @@ Single-page web UI with two panels:
 
 **No build step.** Single HTML file, inline CSS/JS, no npm.
 
-## Execution order
+## Execution Order
 
 1. Build `10-evolve.py` with `--dry-run` first (genetics only, verify 100 gens work)
 2. Build `11-observatory.py`, verify it reads dry-run output
@@ -137,7 +137,7 @@ Single-page web UI with two panels:
 7. Generate observatory data: `python 11-observatory.py`
 8. Open demo page: `observatory.html`
 
-## Success criteria
+## Success Criteria
 
 - `--dry-run` produces 100 generations of genomes + SOUL.md + DNA.md in <60 seconds
 - `observatory.json` contains trait drift data for all 26 traits across all generations

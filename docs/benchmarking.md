@@ -1,6 +1,6 @@
 # Validation and benchmarking
 
-ClawBio v0.5.0 introduced the platform's first systematic validation infrastructure. Skills are scored against curated ground truth with objective metrics.
+ClawBio v0.5.0 introduces the platform's first systematic validation infrastructure. Skills are scored against curated ground truth with objective metrics.
 
 **What's in the benchmark suite:**
 

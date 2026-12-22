@@ -11,7 +11,7 @@ APM is a dependency manager for AI agent context, built by Microsoft. Think **np
 
 ---
 
-## The problem
+## The Problem
 
 Without APM, teams end up with:
 
@@ -24,7 +24,7 @@ APM solves this with a single manifest file (`apm.yml`) that declares what conte
 
 ---
 
-## How it works
+## How It Works
 
 ```text
 apm.yml                  <- declare dependencies
@@ -65,7 +65,7 @@ apm --version
 
 ---
 
-## Initialise a project
+## Initialise a Project
 
 ```bash
 cd your-project
@@ -80,7 +80,7 @@ This creates:
 
 ---
 
-## The `apm.yml` manifest
+## The `apm.yml` Manifest
 
 Here's a minimal example for a life-sciences project:
 
@@ -119,7 +119,7 @@ dependencies:
 
 ---
 
-## Compile and use
+## Compile and Use
 
 ```bash
 # Auto-detect which AI tools you use and generate their config files
@@ -137,7 +137,7 @@ After compiling, your AI tool picks up the generated file automatically — Clau
 
 ---
 
-## Writing reusable prompts
+## Writing Reusable Prompts
 
 APM uses markdown files with YAML frontmatter. These live in `.apm/prompts/`:
 
@@ -168,7 +168,7 @@ apm run deseq --param dataset_path="counts.csv" --param condition_column="treatm
 
 ---
 
-## Writing instructions
+## Writing Instructions
 
 Instructions are project-wide rules that get compiled into your context files. Store them in `.apm/instructions/`:
 
@@ -188,7 +188,7 @@ These get folded into `CLAUDE.md` / `AGENTS.md` at compile time, so every AI too
 
 ---
 
-## Useful commands
+## Useful Commands
 
 ```bash
 apm deps list              # show installed packages
@@ -201,7 +201,7 @@ apm preview prompt.md      # render a prompt without executing
 
 ---
 
-## Making your project APM-compatible
+## Making Your Project APM-Compatible
 
 Any Git repo becomes an APM package by adding one of:
 
@@ -210,7 +210,7 @@ Any Git repo becomes an APM package by adding one of:
 
 ---
 
-## APM + what you already know
+## APM + What You Already Know
 
 | Tutorial concept                    | APM equivalent                                   |
 | ----------------------------------- | ------------------------------------------------ |
@@ -223,7 +223,7 @@ APM doesn't replace your workflow — it manages the **context** that feeds into
 
 ---
 
-## Further reading
+## Further Reading
 
 - [microsoft/apm on GitHub](https://github.com/microsoft/apm) — source and full documentation
 - [APM Manifesto](https://github.com/microsoft/apm/blob/main/MANIFESTO.md) — design philosophy

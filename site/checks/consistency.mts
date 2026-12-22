@@ -557,7 +557,7 @@ for (const { page, text, url } of sidebarLinks.values()) {
   if (h1 === undefined || /^https?:/u.test(url)) {
     continue
   }
-  // A label may add the page's count, as "Skill catalogue (112)".
+  // A label may add the page's count, as "Skill Library (112)".
   if (text.replace(/\s+\(\d+\)$/u, '').toLowerCase() !== h1.toLowerCase()) {
     add('nav-labels', page, `"${text}" opens "${h1}" (${url})`)
   }

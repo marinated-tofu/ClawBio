@@ -1,9 +1,9 @@
 ---
-title: 'Agentic tools tutorial'
+title: 'Agentic Tools Tutorial'
 description: Get started with AI coding agents for bioinformatics
 ---
 
-# Agentic tools tutorial
+# Agentic Tools Tutorial
 
 <Badge type="tip" text="Intermediate" /> <Badge type="info" text="~15 min" />
 
@@ -13,7 +13,7 @@ _Adapted from Jay Moore's [Skills Cookbook](https://neurogenomics.github.io/agen
 
 ---
 
-## How AI coding agents work
+## How AI Coding Agents Work
 
 A coding agent is not a single thing — it is a stack of three layers:
 
@@ -66,7 +66,7 @@ Open-source desktop app that connects to multiple providers. Free models availab
 
 ---
 
-## Your first AI-assisted analysis
+## Your First AI-Assisted Analysis
 
 Once your agent is running, try this workflow:
 
@@ -74,7 +74,7 @@ Once your agent is running, try this workflow:
 
 Get the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) (CSV). This is a small, clean dataset of penguin measurements from Antarctica.
 
-### 2. Use plan mode first
+### 2. Use Plan mode first
 
 Most agents have a "Plan" mode that thinks before acting. Use it:
 
@@ -97,7 +97,7 @@ Ask for changes: "Add a correlation matrix", "Use a different colour palette", "
 
 ---
 
-## Managing context
+## Managing Context
 
 AI agents have a context window (how much text they can "remember" at once). For Claude, this is up to 200,000 tokens (~1,500 pages).
 
@@ -116,7 +116,7 @@ Tokens cost money on paid plans. A 50-message conversation at 150k tokens on Cla
 
 ---
 
-## Applying this to ClawBio
+## Applying This to ClawBio
 
 Now that you have an agent running, use it to build a ClawBio skill:
 

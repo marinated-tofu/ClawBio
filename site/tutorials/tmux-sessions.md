@@ -1,9 +1,9 @@
 ---
-title: 'tmux sessions'
+title: 'tmux Sessions'
 description: Run multiple AI coding sessions side-by-side with tmux.
 ---
 
-# tmux sessions
+# tmux Sessions
 
 Running Multiple Sessions with tmux
 
@@ -55,7 +55,7 @@ set -g status-right "#[fg=colour136]%H:%M "
 set -sg escape-time 10
 ```
 
-## Add shell aliases
+## Add Shell Aliases
 
 Add the following to your `~/.zshrc` (or `~/.bashrc`):
 
@@ -82,7 +82,7 @@ Then reload your shell:
 source ~/.zshrc
 ```
 
-## Quick start
+## Quick Start
 
 ```bash
 # Start a session named "frontend"
@@ -95,7 +95,7 @@ claude-work frontend
 claude-work backend
 ```
 
-## Switching between sessions
+## Switching Between Sessions
 
 | Shortcut       | Action                        |
 | -------------- | ----------------------------- |

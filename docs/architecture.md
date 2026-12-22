@@ -1,10 +1,10 @@
-# 🦖 ClawBio architecture
+# 🦖 ClawBio Architecture
 
 ## Overview
 
 ClawBio is a collection of modular AI agent skills for bioinformatics, designed around three principles: local-first execution, reproducible analysis, and composable workflows.
 
-## System design
+## System Design
 
 ClawBio is easiest to read as a set of layers rather than one monolithic
 agent. Each layer has a narrow responsibility:
@@ -73,7 +73,7 @@ the audit log and starts the script with the current Python. Agent hosts reach t
 Hermes `clawbio-privacy` plugin (`integrations/hermes/`) adds `--sealed` so genomic results go to the
 user, not the model.
 
-## Routing logic
+## Routing Logic
 
 The Bio Orchestrator routes requests based on:
 
@@ -82,7 +82,7 @@ The Bio Orchestrator routes requests based on:
 3. **User intent**: Explicit skill names override automatic routing.
 4. **Chaining**: Multi-step requests trigger sequential skill invocation with output piping.
 
-## Skill independence
+## Skill Independence
 
 Every skill works standalone. The Bio Orchestrator adds:
 
@@ -93,7 +93,7 @@ Every skill works standalone. The Bio Orchestrator adds:
 
 A user can invoke any skill directly without the orchestrator.
 
-## Skill self-description
+## Skill Self-Description
 
 Skills describe themselves before they execute. `SKILL.md` is the primary
 human- and agent-readable contract: it records the domain method, expected
@@ -111,20 +111,20 @@ Together, `SKILL.md`, optional intent descriptors, and `skills/catalog.json`
 let agents discover what a skill can do without scraping prose from previous
 chat sessions.
 
-## Data flow
+## Data Flow
 
 ```mermaid
 flowchart TD
   accTitle: Data flow inside one skill run
   accDescr: Input files are validated, processed, turned into results and figures, written as result.json and preferred artifacts, assembled into a Markdown report and, for skills that use the shared helpers, exported with replay commands, an environment file and checksums.
 
-  A["Input files"] --> B["Validation<br/>file type, format, size"]
-  B --> C["Processing<br/>skill-specific computation"]
-  C --> D["Results<br/>tables, metrics"]
-  D --> E["Figures<br/>matplotlib, seaborn"]
-  E --> F["result.json<br/>+ preferred artifacts"]
-  F --> G["report.md<br/>with embedded figures"]
-  G -.->|"where supported"| H["reproducibility/<br/>commands, environment, checksums"]
+  A["Input File(s)"] --> B["Validation (file type, format, size checks)"]
+  B --> C["Processing (skill-specific computation)"]
+  C --> D["Results (tables, metrics, intermediate files)"]
+  D --> E["Visualisation (matplotlib/seaborn figures)"]
+  E --> F["Structured Output (result.json + preferred artifacts)"]
+  F --> G["Report Assembly (markdown + embedded figures)"]
+  G -.->|"where supported"| H["Optional Reproducibility Export (helper-backed commands, environment, checksums)"]
 ```
 
 The same run may also expose UI-facing fields from `result.json`, including
@@ -135,7 +135,7 @@ contract/path mismatches without inventing follow-up commands. See
 [docs/skill-action-contract.md](skill-action-contract.md) for the canonical
 schema reference.
 
-## Structured next steps
+## Structured Next Steps
 
 Where supported, a skill can describe valid follow-up actions in its
 `result.json` output:
@@ -151,7 +151,7 @@ This keeps next-step menus tied to the skill's own state rather than to an
 agent's guess. Not every skill emits these fields yet; skills without them still
 return the standard report and output bundle.
 
-## Privacy model
+## Privacy Model
 
 ClawBio is local-first, which means something specific rather than absolute:
 
@@ -163,7 +163,7 @@ ClawBio is local-first, which means something specific rather than absolute:
 
 ClawBio does not currently offer a local backend for the Ensembl VEP-dependent skills, so a fully air-gapped deployment must exclude them or supply its own annotation source.
 
-## Reproducibility contract
+## Reproducibility Contract
 
 ClawBio's validated reproducibility contract is not universal across every skill. For skills that use the shared reproducibility helpers, the output directory typically includes:
 
@@ -174,14 +174,14 @@ ClawBio's validated reproducibility contract is not universal across every skill
 
 Important boundaries:
 
-- Reproducibility behaviour can vary by skill.
+- Reproducibility behavior can vary by skill.
 - Replays may still require external tools or the original input files to be present locally.
 - `analysis_log.md` is not a guaranteed output for every skill.
 - Portable replay scripts reduce path friction, but they are not a blanket promise that every run will reproduce unchanged on every machine.
 
 See `docs/reproducibility.md` for the user workflow and a concrete `multiqc-reporter` example.
 
-## Skill packaging
+## Skill Packaging
 
 Each skill is a directory containing:
 

@@ -18,7 +18,7 @@ SOUL.md  -->  Soul2DNA  -->  .genome.json  -->  GenomeMatch  -->  Recombinator  
 - **26 traits** across 55 loci (trait_registry.json)
 - **Disease registry** with penetrance, fitness costs, and onset probabilities
 
-## Quick start
+## Quick Start
 
 ```bash
 # Compile all souls to genomes (Genomebook sandbox script; not a catalogued skill)
@@ -31,7 +31,7 @@ python skills/genome-match/genome_match.py --demo
 python skills/recombinator/recombinator.py --demo
 ```
 
-## What it models
+## What It Models
 
 - **Additive, dominant, recessive** inheritance at each locus
 - **Heterozygosity advantage** (heterosis) in compatibility scoring

@@ -1,5 +1,5 @@
 ---
-title: Exploring a personal genome at 30x depth
+title: Exploring a Personal Genome at 30x Depth
 description: Explore a real 30x whole-genome sequence with ClawBio in Google Colab. Structural variants, QC metrics, pharmacogenomics. No installation required.
 stats_about:
   - title: 3.7M
@@ -38,7 +38,7 @@ import { VPFeatures } from 'vitepress/theme-without-fonts'
 
 <Badge type="tip" text="Whole-Genome Sequencing Workshop" />
 
-# Exploring a _personal genome_ at 30x depth
+# Exploring a _Personal Genome_ at 30x Depth
 
 Go beyond SNP chips. Explore 3.7 million SNPs, 912,000 indels, and 8,925 structural variants from a real human genome. Everything runs in Google Colab. No installation, no API keys, no cost.
 

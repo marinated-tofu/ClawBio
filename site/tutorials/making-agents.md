@@ -1,9 +1,9 @@
 ---
-title: 'Building custom agents'
+title: 'Building Custom Agents'
 description: Create specialised AI agents with custom instructions, temperature, and tools.
 ---
 
-# Building custom agents
+# Building Custom Agents
 
 Building Specialised AI Agents for Your Workflow
 
@@ -13,7 +13,7 @@ AI coding tools allow you to create custom agents (called "skills") that special
 
 ---
 
-## What are custom agents?
+## What Are Custom Agents?
 
 Custom agents are specialised AI personas you can invoke for specific tasks. They have:
 
@@ -21,7 +21,7 @@ Custom agents are specialised AI personas you can invoke for specific tasks. The
 - **Custom temperature** (creativity vs consistency)
 - **Custom tools** (what they can access)
 
-## Where to store agents
+## Where to Store Agents
 
 Create a `~/.opencode/skills/` directory:
 
@@ -34,7 +34,7 @@ Create a `~/.opencode/skills/` directory:
       skill.yaml
 ```
 
-## Agent configuration file
+## Agent Configuration File
 
 Each agent needs a `skill.yaml` file:
 
@@ -63,7 +63,7 @@ system_prompt: |
   Be specific with line numbers and suggest concrete fixes.
 ```
 
-## Example: Code Reviewer agent
+## Example: Code Reviewer Agent
 
 Create `~/.opencode/skills/code-reviewer/skill.yaml`:
 
@@ -126,14 +126,14 @@ system_prompt: |
 @code-reviewer please review this file
 ```
 
-## Temperature guide
+## Temperature Guide
 
 - **0.0-0.3**: Precise, factual, consistent (good for code review, documentation)
 - **0.4-0.6**: Balanced (good for general coding tasks)
 - **0.7-0.9**: Creative, exploratory, varied (good for research, brainstorming, design)
 - **1.0+**: Very creative but potentially unfocused
 
-## Tips for creating agents
+## Tips for Creating Agents
 
 1. **Be specific**: The more detailed your system prompt, the more consistent the behaviour
 2. **Use examples**: Include example inputs/outputs in your prompt
@@ -141,7 +141,7 @@ system_prompt: |
 4. **Set boundaries**: What should the agent NOT do?
 5. **Iterate**: Test your agent and refine the prompt based on results
 
-## Advanced: Custom tools
+## Advanced: Custom Tools
 
 You can give your agent access to specific tools:
 
@@ -167,7 +167,7 @@ tools:
   - python
 ```
 
-## Next steps
+## Next Steps
 
 Try creating:
 

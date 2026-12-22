@@ -328,15 +328,15 @@ test.describe('benchmark table (the benchmarks page, /benchmarks/; DataList.vue)
       - table "Benchmark results per skill":
         - caption: Benchmark results per skill
         - rowgroup:
-          - row "Skill Pass / total Rate Worst findings Status":
+          - row "Skill Pass / Total Rate Worst Findings Status":
             - columnheader "Skill":
               - button "Skill"
-            - columnheader "Pass / total":
-              - button "Pass / total"
+            - columnheader "Pass / Total":
+              - button "Pass / Total"
             - columnheader "Rate":
               - button "Rate"
-            - columnheader "Worst findings":
-              - button "Worst findings"
+            - columnheader "Worst Findings":
+              - button "Worst Findings"
             - columnheader "Status":
               - button "Status"
     `)

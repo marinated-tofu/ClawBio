@@ -1,5 +1,5 @@
 ---
-title: Agentic variant interpretation
+title: Agentic Variant Interpretation
 description: Annotate a real human genome with ClawBio in Google Colab. No installation, no terminal, no prior experience required.
 cards_problem:
   - icon: 🚫
@@ -38,11 +38,11 @@ import { VPFeatures } from 'vitepress/theme-without-fonts'
 
 <Badge type="tip" text="Systems Biology Workshop" />
 
-# Agentic _variant interpretation_
+# Agentic _Variant Interpretation_
 
 Hands-on with a real human genome. Annotate clinically relevant variants, interpret pharmacogenomic findings, and understand what AI changes (and does not change) about genomic analysis.
 
-Dr Manuel Corpas · University of Westminster · 27 Mar 2026
+Dr Manuel Corpas · University of Westminster · 27 March 2026
 
 [Open in Google Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.md-button .md-button--primary}
 [GitHub Repository](https://github.com/ClawBio/ClawBio){.md-button}

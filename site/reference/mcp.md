@@ -1,9 +1,9 @@
 ---
-title: 'MCP server (deprecated)'
+title: 'MCP Server (deprecated)'
 description: The ClawBio MCP server is deprecated as of 0.7.0 and will be removed in 0.8.0. How to migrate, and the reference for configurations still using it.
 ---
 
-# MCP server (deprecated)
+# MCP Server (deprecated)
 
 ::: warning Deprecated as of ClawBio 0.7.0, removed in 0.8.0
 The MCP server keeps working through the 0.7.x series and prints a notice on stderr
@@ -170,13 +170,13 @@ and run the pharmgx demo"_.
 
 | Tool                                                                 | Purpose                                                                                                                                 |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `clawbio_list_skills(query)`                                         | Search the skill catalogue. An empty query returns everything. Each result carries a `runnable` flag.                                   |
+| `clawbio_list_skills(query)`                                         | Search the skill catalog. An empty query returns everything. Each result carries a `runnable` flag.                                     |
 | `clawbio_describe_skill(name)`                                       | Return a skill's full `SKILL.md` contract: inputs, outputs, safety rules, demo command. Accepts either the skill name or its CLI alias. |
 | `clawbio_run_skill(skill, demo, input_path, output_dir, extra_args)` | Execute a skill and return its structured result, including output file paths.                                                          |
 
 ### Not every skill is executable
 
-The catalogue contains both executable skills and agent-readable ones that ship only a
+The catalog contains both executable skills and agent-readable ones that ship only a
 `SKILL.md` contract. `clawbio_list_skills` marks each with a `runnable` boolean, and
 `clawbio_run_skill` refuses non-runnable skills with an explicit message rather than
 failing obscurely. Agents should not have to guess.

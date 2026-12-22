@@ -1,9 +1,9 @@
 ---
-title: 'Integrate a framework'
+title: 'Integrate a Framework'
 description: Connect your agent framework to ClawBio's skill registry, as Agent Skills or through the CLI
 ---
 
-# Integrate a framework
+# Integrate a Framework
 
 ClawBio skills are framework-agnostic by design. This guide explains how to connect your agent framework to the ClawBio skill registry so your agents can discover and execute skills.
 
@@ -33,14 +33,14 @@ the script, demo data and tests. If your framework reads Agent Skills (`~/.agent
 convention Cursor, VS Code, Codex and Zed share), copy the folders there and there is
 nothing to integrate.
 
-## MCP bridge (deprecated)
+## MCP Bridge (deprecated)
 
 ClawBio 0.6.0 added an MCP server (`clawbio mcp`) exposing skills as tools. It is
 deprecated as of 0.7.0 and will be removed in 0.8.0; see the
 [MCP page](/reference/mcp) for why and how to migrate. Do not build a new
 integration on it.
 
-## Direct integration
+## Direct Integration
 
 Integrate directly with the CLI:
 
@@ -77,7 +77,7 @@ print(meta["inputs"])   # Expected input formats
 print(meta["outputs"])  # What the skill produces
 ```
 
-## Testing your integration
+## Testing Your Integration
 
 ```bash
 # Verify your framework can discover skills

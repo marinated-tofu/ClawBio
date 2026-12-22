@@ -1,5 +1,5 @@
 ---
-title: 'We benchmark our skills. We publish the failures. We fix them | ClawBio'
+title: 'We benchmark our skills. We publish the failures. We fix them. | ClawBio'
 description: 'Public scientific-correctness leaderboard for ClawBio bioinformatics skills. Independent third-party benchmark, full audit trail, every failure documented.'
 layout: doc
 pageClass: cb-wide
@@ -51,15 +51,21 @@ head:
 <script setup lang="ts">
 import { VPFeatures } from 'vitepress/theme-without-fonts'
 import { data as bench } from '../../.vitepress/data/leaderboard.data.ts'
-import { percent, siteDates } from '../../.vitepress/data/leaderboard.ts'
+import { percent, summaryText } from '../../.vitepress/data/leaderboard.ts'
 import lb from '../../.vitepress/generated/leaderboard.json'
 
 const { baseline } = bench
 // The run's summary without its full stop, which the page writes: a line ending in }} would be read
-// as Markdown attributes.
-const summary = lb.summary.replace(/\.$/u, '')
+// as Markdown attributes. Its dates stay as the old page wrote them (2026-04-05); the skill count is
+// the generated one.
+const skillCount = Number(/ of (\d+) skills/u.exec(lb.summary)?.[1] ?? 0)
+const summary = summaryText(bench, skillCount).replace(/\.$/u, '')
 // The run's facts as stat tiles: value over label, linked where there is a page.
-const meta = lb.meta.map((m) => ({ title: m.value, details: m.label, ...(m.href ? { link: m.href } : {}) }))
+const meta = lb.meta.map((m) => ({
+  title: m.label === 'Last Run' ? bench.date : m.value,
+  details: m.label,
+  ...(m.href ? { link: m.href } : {}),
+}))
 const TONE = { clear: 'tip', watch: 'warning', p1: 'info', p0: 'danger' } as const
 // A skill benchmarked twice (two harnesses) gets a second row: its id takes the row's number.
 const items = lb.rows.map((r, n) => ({
@@ -73,9 +79,9 @@ const items = lb.rows.map((r, n) => ({
 }))
 const columns = [
   { key: 'title', label: 'Skill' },
-  { key: 'pass', label: 'Pass / total', numeric: true },
+  { key: 'pass', label: 'Pass / Total', numeric: true },
   { key: 'rate', label: 'Rate', numeric: true },
-  { key: 'tags', label: 'Worst findings' },
+  { key: 'tags', label: 'Worst Findings' },
   { key: 'badge', label: 'Status' },
 ]
 const labels = {
@@ -97,7 +103,7 @@ const view = {
 
 <Badge type="tip" text="Public Scientific Correctness Leaderboard" />
 
-# We benchmark our skills. _We publish the failures._ We fix them
+# We benchmark our skills. _We publish the failures._ We fix them.
 
 Every ClawBio skill is tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty. The full scorecard, the bench commit, and every open remediation task are public. Numbers below are regenerated from [clawbio_bench](https://github.com/biostochastics/clawbio_bench) against the latest ClawBio commit, not from a static report.
 
@@ -116,13 +122,13 @@ Status legend: <Badge type="tip" text="Clear" /> at or above 75%, <Badge type="w
 
 <Badge type="tip" text="Why this exists" />
 
-## Most bio-skill repositories never publish a number {#why}
+## Most bio-skill repositories never publish a number. {#why}
 
 "59 skills, 1,401 tests" is a claim any project can make. Scientific correctness, edge case stability, and reporting honesty are different measurements, and they are the ones that decide whether a skill should run on a clinician's data.
 
 <VPFeatures :features="$frontmatter.principles" />
 
-## Submit your bio skill. We will benchmark it {#submit}
+## Submit your bio skill. We will benchmark it. {#submit}
 
 Skill authors get an independent third-party correctness audit, a public scoreboard slot, and a remediation task list they can work against. No private benchmarks, no marketing-grade pass rates.
 
@@ -132,4 +138,4 @@ Skill authors get an independent third-party correctness audit, a public scorebo
 
 ---
 
-Last benchmark run: {{ siteDates(bench.date) }} against commit {{ bench.commit }}. Original audit baseline {{ siteDates(baseline.date) }} at commit {{ baseline.commit }}: {{ baseline.pass }} / {{ baseline.total }} ({{ percent(baseline.pass, baseline.total) }}%).
+Last benchmark run: {{ bench.date }} against commit {{ bench.commit }}. Original audit baseline {{ baseline.date }} at commit {{ baseline.commit }}: {{ baseline.pass }} / {{ baseline.total }} ({{ percent(baseline.pass, baseline.total) }}%).

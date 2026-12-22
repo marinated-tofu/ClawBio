@@ -26,9 +26,9 @@ Run ClawBio beyond your laptop. Choose the deployment option that fits your need
 
 <VPFeatures :features="$frontmatter.options" />
 
-## Which option?
+## Which Option?
 
-| Requirement               | Docker | Railway | Private cloud |
+| Requirement               | Docker | Railway | Private Cloud |
 | ------------------------- | ------ | ------- | ------------- |
 | Local development         | ✅     | —       | —             |
 | Quick cloud deploy        | —      | ✅      | —             |

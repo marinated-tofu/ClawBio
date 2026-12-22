@@ -1,6 +1,6 @@
-# ClawBio safety audit: Silent degradation fixes
+# ClawBio Safety Audit:  Silent Degradation Fixes
 
-**Date**: 28 Feb 2026
+**Date**: 2026-02-28
 **Commit**: `bbad73c`
 **Scope**: All 4 production skills (PharmGx, Equity Scorer, NutriGx, Metagenomics)
 
@@ -10,7 +10,7 @@ A community review identified a systematic pattern across ClawBio skills: when e
 
 This created a systematic bias toward **under-reporting risk and over-reporting normalcy**.
 
-## Audit methodology
+## Audit Methodology
 
 Every function in all four production skills was examined for:
 1. Missing input data treated as reference/normal
@@ -49,7 +49,7 @@ The most critical skill — drug safety recommendations.
 | Severity | Finding | Fix |
 |----------|---------|-----|
 | **CRITICAL** | 100% UNKNOWN populations scored 0.74/1.0 on representation | Sets to `None` with warning when >50% UNKNOWN |
-| **CRITICAL** | CSV pipeline fabricated heterozygosity from hardcoded literature estimates | Labelled `literature_estimate` in report |
+| **CRITICAL** | CSV pipeline fabricated heterozygosity from hardcoded literature estimates | Labeled `literature_estimate` in report |
 | **CRITICAL** | CSV pipeline claimed 100% FST coverage with no FST computed | Set to `0` (no FST computed) |
 | **HIGH** | Missing GT field in VCF → used index 0 (wrong field) | Raises `ValueError` |
 | **HIGH** | Division-by-zero → fabricated 0.0 allele frequency | Uses `NaN`, downstream uses `nanmean()` |
@@ -85,7 +85,7 @@ The most critical skill — drug safety recommendations.
 - Analysis failed (explicit `FAILED` banner)
 - Analysis skipped by user (explicit `skipped` note)
 
-## Design principle
+## Design Principle
 
 The core architectural fix: **distinguish "tested and found normal" from "never tested."**
 
@@ -102,26 +102,26 @@ Before this patch, every function in every pipeline treated these two states ide
 - PharmGx bad input: aborts with exit code 1 (zero SNPs)
 - PharmGx safety regression: 7/7 tests pass (NOT_TESTED, Indeterminate, Unknown, warfarin, indeterminate drugs)
 - Equity Scorer VCF demo: HEIM Score 76.2/100 with all figures
-- Equity Scorer CSV demo: FST coverage now 0.0 (was 1.0), het labelled as literature estimate
+- Equity Scorer CSV demo: FST coverage now 0.0 (was 1.0), het labeled as literature estimate
 - NutriGx demo: 23/28 SNPs found, 5 allele mismatches correctly flagged
 - NutriGx empty input: aborts with exit code 1
 - Metagenomics: syntax verified (requires external databases for full run)
 
 ---
 
-# Security audit: Genome Comparator skill
+# Security Audit: Genome Comparator Skill
 
-**Date**: 2 Mar 2026
+**Date**: 2026-03-02
 **Commit**: `6e1f0e9`
 **Scope**: New `genome-compare` skill + integration changes (clawbio.py, orchestrator.py, ci.yml, Makefile, CLAUDE.md, README.md, RoboTerri Telegram bot)
 
 ## Background
 
-The genome-compare skill was added for the UK AI Agent Hack demo day (7 Mar 2026). It compares a user's 23andMe genotype data against George Church's public PGP-1 genome via Identity By State (IBS) and estimates continental ancestry via EM admixture. Demo patient is Manuel Corpas (PGP-UK uk6D0CFA). Four parallel security audits were conducted: genome_compare.py, integration files, RoboTerri Telegram bot, and data files.
+The genome-compare skill was added for the UK AI Agent Hack demo day (7 March 2026). It compares a user's 23andMe genotype data against George Church's public PGP-1 genome via Identity By State (IBS) and estimates continental ancestry via EM admixture. Demo patient is Manuel Corpas (PGP-UK uk6D0CFA). Four parallel security audits were conducted: genome_compare.py, integration files, RoboTerri Telegram bot, and data files.
 
-## Audit methodology
+## Audit Methodology
 
-Every file added or modified on 2 Mar 2026 was examined for:
+Every file added or modified on 2026-03-02   was examined for:
 1. Network exfiltration (HTTP requests, socket connections, cloud SDK usage)
 2. Command injection (subprocess, os.system, eval, exec)
 3. Path traversal (user-supplied paths escaping intended directories)
@@ -133,7 +133,7 @@ Every file added or modified on 2 Mar 2026 was examined for:
 9. Genetic data privacy (raw genotypes vs aggregate statistics)
 10. CI/CD pipeline safety (dependency pinning, permissions)
 
-## Positive security properties
+## Positive Security Properties
 
 These are intentional design decisions that eliminate entire vulnerability classes:
 
@@ -170,7 +170,7 @@ These are intentional design decisions that eliminate entire vulnerability class
 | INFO | GC-009 | Division by Zero | `n_concordant/n_overlap` at line 558 if `n_overlap == 0` | 558 | Add `if n_overlap > 0` guard |
 | INFO | GC-010 | DoS (positive) | EM iteration properly bounded at 200 with convergence check | 297, 324 | No action needed |
 
-### Integration files (5 findings)
+### Integration Files (5 findings)
 
 | Severity | ID | Category | Finding | File | Lines | Recommendation |
 |----------|-----|----------|---------|------|-------|----------------|
@@ -180,7 +180,7 @@ These are intentional design decisions that eliminate entire vulnerability class
 | LOW | INT-004 | Keyword Collision | `"compare"` and `"ibs"` are overly broad orchestrator keywords | orchestrator.py | 67-72 | Use multi-word keywords; add word-boundary matching |
 | LOW | INT-005 | CI Pipeline | Dependencies not pinned; `permissions:` not restricted | ci.yml | 25-28 | Pin versions; add `permissions: contents: read` |
 
-### RoboTerri Telegram bot (5 findings)
+### RoboTerri Telegram Bot (5 findings)
 
 | Severity | ID | Category | Finding | Lines | Recommendation |
 |----------|-----|----------|---------|-------|----------------|
@@ -190,7 +190,7 @@ These are intentional design decisions that eliminate entire vulnerability class
 | **MEDIUM** | TG-004 | DoS | No file size or type validation before passing to skill subprocess | 1957-1964 | Add 50MB limit and extension allowlist |
 | LOW | TG-005 | Info Disclosure | Absolute server paths sent to Telegram chat | 2015-2016 | Use relative path or directory name only |
 
-### Data files (0 actionable findings)
+### Data Files (0 actionable findings)
 
 | Status | File | Details |
 |--------|------|---------|
@@ -200,27 +200,27 @@ These are intentional design decisions that eliminate entire vulnerability class
 | CLEAN | `manuel_ancestry.json` | Valid JSON, 1 URL (PGP-UK profile — legitimate provenance) |
 | CLEAN | `test_genome_compare.py` | No eval/exec/subprocess, no network access, deterministic inputs |
 
-## Summary by severity
+## Summary by Severity
 
 | Severity | Count | IDs |
 |----------|-------|-----|
-| ~~**HIGH**~~ **FIXED** | 3 | INT-001, INT-002, TG-001 (all fixed 2 Mar 2026) |
+| ~~**HIGH**~~ **FIXED** | 3 | INT-001, INT-002, TG-001 (all fixed 2026-03-02)   |
 | **MEDIUM** | 5 | GC-001, INT-003, TG-002, TG-003, TG-004 |
 | **LOW** | 7 | GC-002, GC-003, GC-004, GC-005, GC-008, INT-004, INT-005, TG-005 |
 | **INFO** | 4 | GC-006, GC-007, GC-009, GC-010 |
 
 **Note**: TG-001 (PDF f-string injection) and INT-001 (`extra_args` passthrough) are pre-existing patterns, not introduced by the genome-compare commit. They are documented here because they affect the genome-compare execution path.
 
-## Priority remediation
+## Priority Remediation
 
-1. ~~**Immediate** — TG-001: Fix PDF extraction code injection~~ **FIXED 2 Mar 2026**
-2. ~~**Immediate** — INT-001: Allowlist `extra_args` per skill~~ **FIXED 2 Mar 2026**
-3. ~~**Immediate** — INT-002: Validate skill names contain no path separators~~ **FIXED 2 Mar 2026**
+1. ~~**Immediate** — TG-001: Fix PDF extraction code injection~~ **FIXED 2026-03-02**
+2. ~~**Immediate** — INT-001: Allowlist `extra_args` per skill~~ **FIXED 2026-03-02**
+3. ~~**Immediate** — INT-002: Validate skill names contain no path separators~~ **FIXED 2026-03-02**
 4. **Short-term** — TG-002, TG-003, TG-004: Sanitize filenames, scope files by chat, add size limits
 5. **Short-term** — INT-003: Redact filesystem paths from error messages sent to Telegram
 6. **Maintenance** — GC-001 through GC-009: Hardening for service deployment
 
-## Overall assessment
+## Overall Assessment
 
 The genome-compare skill itself is **well-written and security-conscious**. Its most important property is what it does NOT do: no subprocess calls, no network access, no dangerous deserialization, no credential handling. The attack surface is very small. All HIGH findings (INT-001, INT-002, TG-001) are in the surrounding infrastructure (clawbio.py runner, orchestrator, Telegram bot) rather than in the skill code itself.
 

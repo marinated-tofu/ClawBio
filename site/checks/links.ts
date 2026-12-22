@@ -16,7 +16,16 @@ const VAGUE = /^(click here|here|click|read more|more|link|this|this page|this l
  * Open content findings, by page and href: each waived link must still exist (a waiver that matches
  * nothing fails the run). Listed in a11y-e2e.md for the page owners.
  */
-const WAIVED = new Map<string, string>()
+const WAIVED = new Map<string, string>([
+  [
+    '/docs/hackathon/berlin/tracks.html -> /docs/hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey',
+    'Owner: verbatim. The original docs.clawbio.ai sentence, restored word for word: "Your data is here."',
+  ],
+  [
+    '/docs/tutorials/penguins-analysis.html -> https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv',
+    'Owner: verbatim. The original docs.clawbio.ai sentence, restored word for word: "You can download the CSV directly from here."',
+  ],
+])
 const waivedSeen = new Set<string>()
 
 interface Page {
