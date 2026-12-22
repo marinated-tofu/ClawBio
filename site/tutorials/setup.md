@@ -29,6 +29,12 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
 
 ---
 
+## Watch it first
+
+<!--@include: @/.vitepress/parts/setup-videos.md-->
+
+---
+
 ## Choose an agent
 
 | Agent              | Made by     | You need                                                                                 | Best for                                                            |
@@ -166,6 +172,23 @@ Once ClawBio is installed, any agent can run every skill through the `clawbio` c
 
 - **Claude Code**: inside the session type `/plugin marketplace add ClawBio/ClawBio`, then `/plugin install clawbio`.
 - **Codex, Cursor, VS Code, Zed**: each skill is a plain [Agent Skills](https://agentskills.io) folder. Copy the ones you want from `skills/` in the [repository](https://github.com/ClawBio/ClawBio) into `~/.agents/skills/`.
+
+---
+
+## Use it day to day
+
+Two ways to use ClawBio day to day, with a note beside each step on why it helps: inside **Claude Code** with plain-English requests, or on the **command line** and in Python. The screens are drawn, not recorded, and the command output is shortened. [Using ClawBio](/guide/usage) has every command.
+
+:::tabs
+== In Claude Code
+
+<video controls muted playsinline preload="none" width="1280" height="912" poster="/docs/assets/videos/using-claude-code.webp" src="/docs/assets/videos/using-claude-code.mp4" aria-label="Using ClawBio inside Claude Code, step by step"></video>
+
+== Command line
+
+<video controls muted playsinline preload="none" width="1280" height="912" poster="/docs/assets/videos/using-command-line.webp" src="/docs/assets/videos/using-command-line.mp4" aria-label="Using ClawBio on the command line and in Python, step by step"></video>
+
+:::
 
 ---
 

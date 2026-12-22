@@ -22,8 +22,11 @@
   mask: linear-gradient(transparent 20%, var(--cb-text));
 }
 
-/* A herd with words over it fills the first screen, edge to edge. */
+/* A herd with words over it fills the first screen, edge to edge. Its words and its bar line up with
+   the page's bands (.cb-section in styles.css). */
 .tall {
+  --herd-inset: max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));
+
   isolation: isolate;
   position: relative;
   border-width: 0 0 var(--cb-border-width);
@@ -42,7 +45,7 @@
   position: absolute;
   z-index: var(--cb-z-100);
   top: var(--cb-space-48);
-  left: var(--cb-gutter);
+  left: var(--herd-inset);
   max-width: min(var(--cb-measure-lead), calc(100% - 2 * var(--cb-gutter)));
   pointer-events: none;
 }
@@ -154,7 +157,7 @@
 }
 
 .tall .bar {
-  padding-inline: var(--cb-gutter);
+  padding-inline: var(--herd-inset);
   background: var(--cb-bg);
 }
 

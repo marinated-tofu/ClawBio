@@ -47,6 +47,10 @@ This is for a biologist who has never opened a terminal. You will install one AI
 A chatbot answers questions. An agent also does things on your computer: it can install software, run programs and read the files they produce. You will type plain English and the agent will do the terminal work. Two good agents are Claude Code (Anthropic) and Codex (OpenAI). Pick whichever company you already have a paid account with; the free tiers do not include these agents.
 :::
 
+## Watch it first
+
+<!--@include: @/.vitepress/parts/setup-videos.md-->
+
 ## Step 1. Open a terminal
 
 The terminal is the text window agents live in. You only need it to run three commands.
@@ -172,6 +176,19 @@ Once ClawBio is installed, both agents can already run every skill through the `
 Next: [Step 1 of the ClawBio tutorial series](/tutorials/run-your-first-skill) picks up from exactly this point.
 
 ## Quick install (already have Python?)
+
+A short demo of what ClawBio does, with a note beside each step on why it matters. The screens are drawn, not recorded, and the command output is shortened.
+
+:::tabs
+== Command line
+
+<video controls muted playsinline preload="none" width="1280" height="912" poster="/docs/assets/videos/start-command-line.webp" src="/docs/assets/videos/start-command-line.mp4" aria-label="Installing ClawBio and running a first skill on the command line, step by step"></video>
+
+== Claude Code
+
+<video controls muted playsinline preload="none" width="1280" height="912" poster="/docs/assets/videos/start-claude-code.webp" src="/docs/assets/videos/start-claude-code.mp4" aria-label="Installing ClawBio and running a first skill in Claude Code, step by step"></video>
+
+:::
 
 ```bash
 pip install clawbio                 # Python 3.11+
