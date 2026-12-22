@@ -571,6 +571,21 @@
     },
     "result": "Tool picks and job results."
   },
+  "genome-build-check": {
+    "ask": "Which reference build is this VCF on?",
+    "file": "synthetic_conflicting.vcf",
+    "steps": ["Read contig lengths and positions", "Weigh the evidence", "Name the build, or refuse"],
+    "visual": "table",
+    "settings": {
+      "cols": ["File", "Verdict"],
+      "rows": [
+        ["synthetic_conflicting.vcf", "conflicting"],
+        ["synthetic_no_contigs.vcf", "indeterminate"]
+      ],
+      "hl": [0]
+    },
+    "result": "A verdict and its evidence: header lengths say GRCh38, but positions run past its chromosome ends."
+  },
   "genome-compare": {
     "ask": "How similar is my genome to George Church's?",
     "file": "my_23andme.txt",

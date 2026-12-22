@@ -1,8 +1,6 @@
 name: Deploy site
 
-# Publishes the repository root to GitHub Pages (clawbio.ai), byte-for-byte what
-# legacy "Deploy from a branch" (main, /) serves today. Needs the repo's Pages
-# source set to "GitHub Actions" (Settings -> Pages); until then the deploy job fails.
+# Publishes the site to GitHub Pages (clawbio.ai). The repo's Pages source is already "GitHub Actions".
 # One command builds everything: `npm run build` in site/ (site/scripts/build.mts) writes
 # site/.output with the one VitePress site: the root pages (site/home/*.md, their live numbers read
 # from skills/catalog.json, bench_runs/leaderboard.json and the GitHub API at build time) and the

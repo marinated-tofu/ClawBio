@@ -249,8 +249,8 @@ def format_pharmgx_preview(report_text: str, report_path: str):
         if len(row) < 4:
             continue
         gene, _, diplotype, phenotype = row[:4]
-        # Split off "(X/Y SNPs tested)" qualifier from diplotype for cleaner display
-        dip_match = re.match(r'^(.+?)\s*(\(\d/\d SNPs tested\))?$', diplotype)
+        # Split off "(X/Y SNPs tested[; M not tested])" qualifier from diplotype for cleaner display
+        dip_match = re.match(r'^(.+?)\s*(\(\d+/\d+ SNPs tested(?:; [^()]+ not tested)?\))?$', diplotype)
         dip_core = dip_match[1] if dip_match else diplotype
         dip_note = f" {DIM}{dip_match[2]}{RESET}" if dip_match and dip_match[2] else ""
         # Preserve the report's phenotype, including uncertainty and coverage
@@ -341,6 +341,13 @@ SKILLS = {
         "script": SKILLS_DIR / "analyze-fasta" / "analyze_fasta.py",
         "demo_args": ["--demo"],
         "description": "Single FASTA analyzer (auto-detect nucleotide/protein, GC, ORFs, MW, pI, GRAVY)",
+        "allowed_extra_flags": set(),
+        "accepts_genotypes": False,
+    },
+    "genome-build-check": {
+        "script": SKILLS_DIR / "genome-build-check" / "genome_build_check.py",
+        "demo_args": ["--demo"],
+        "description": "Which build is a human VCF on (GRCh37/GRCh38)? Evidence-based, refuses to guess",
         "allowed_extra_flags": set(),
         "accepts_genotypes": False,
     },
@@ -1267,6 +1274,9 @@ SKILLS = {
             "--run-pipeline", "--run-samples", "--run-data", "--run-params",
             "--genome", "--json",
         },
+        # Every flag here must also be in allowed_extra_flags: this set only
+        # marks which allowed flags take one or more values (argparse nargs="+").
+        "allowed_extra_flags_with_several_values": {"--search-samples"},
         "no_input_required": True,
         "accepts_genotypes": False,
     },
@@ -1742,6 +1752,8 @@ _SRT_BLOCKED_RE = re.compile(r"^\[SandboxDebug\] Connection blocked to (\S+):\d+
 
 def _srt_settings(out_dir: Path | None) -> dict:
     """srt settings for a sandboxed run: no network; writes only to the output folder and temp."""
+    if out_dir is not None:
+        _validate_sandbox_output(out_dir)
     tmp = str(Path(tempfile.gettempdir()).resolve())
     writable = ([str(out_dir)] if out_dir else []) + [tmp, "/tmp", "/private/tmp"]
     return {
@@ -1749,7 +1761,7 @@ def _srt_settings(out_dir: Path | None) -> dict:
         "filesystem": {
             "denyRead": ["~/.ssh", "~/.aws", "~/.gnupg", "~/.config/gh"],
             "allowWrite": writable,
-            "denyWrite": [],
+            "denyWrite": [{"path": str(CLAWBIO_DIR.resolve()), "literal": True}],
         },
     }
 
@@ -1871,6 +1883,10 @@ def _run_skill(
     else:
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         out_dir = DEFAULT_OUTPUT_ROOT / f"{skill_name}_{ts}"
+    if sandbox and out_dir:
+        refusal = _sandbox_output_refusal(skill_name, out_dir)
+        if refusal:
+            return refusal
     if out_dir:
         output_error = _ensure_output_directory(out_dir)
         if output_error:
@@ -1911,6 +1927,7 @@ def _run_skill(
     if extra_args:
         allowed = skill_info.get("allowed_extra_flags", set())
         flags_without_values = skill_info.get("allowed_extra_flags_without_values", set())
+        flags_with_several_values = skill_info.get("allowed_extra_flags_with_several_values", set())
         path_flags = skill_info.get("extra_path_flags", set())
         blocked = {"--input", "--output", "--demo"}
         # nf-core parameters are snake_case; the pipeline wrappers expose them as
@@ -1956,6 +1973,12 @@ def _run_skill(
                         value = str(Path(value).expanduser().resolve())
                     filtered.append(value)
                     i += 1
+                    # A flag that takes several values (flow --search-samples a=1 b=2)
+                    # keeps every token up to the next flag.
+                    if flag in flags_with_several_values:
+                        while i + 1 < len(extra_args) and not extra_args[i + 1].startswith("-"):
+                            filtered.append(extra_args[i + 1])
+                            i += 1
             i += 1
         # Refuse rather than drop: a run missing the user's option can exit 0 with the wrong answer.
         if refused or stray_value:
@@ -1972,6 +1995,7 @@ def _run_skill(
         cmd.extend(filtered)
 
     settings_dir = None
+    run_kwargs: dict = {}
     if sandbox:
         srt = shutil.which("srt")
         if not srt:
@@ -1991,6 +2015,10 @@ def _run_skill(
         settings.write_text(json.dumps(_srt_settings(out_dir)), encoding="utf-8")
         # --debug is what names the blocked hosts; _split_srt_debug takes its lines back out.
         cmd = [srt, "--debug", "--settings", str(settings), "--", *cmd]
+        # numba caches beside the library's source (.venv), which srt keeps read-only.
+        env = {**os.environ}
+        env.setdefault("NUMBA_CACHE_DIR", str(Path(tempfile.gettempdir()) / "clawbio_cache" / "numba"))
+        run_kwargs["env"] = env
 
     # Run subprocess
     t0 = time.time()
@@ -2001,6 +2029,7 @@ def _run_skill(
             text=True,
             timeout=timeout,
             cwd=str(script_path.parent),
+            **run_kwargs,
         )
         duration = round(time.time() - t0, 2)
     except subprocess.TimeoutExpired:
@@ -2068,6 +2097,30 @@ def _run_skill(
     return result
 
 
+def _validate_sandbox_output(out_dir: Path) -> None:
+    """Reject source overlaps before mkdir, including symlinked ancestors."""
+    output = out_dir.expanduser().resolve()
+    source = CLAWBIO_DIR.resolve()
+    if output.is_relative_to(source) or source.is_relative_to(output):
+        raise ValueError(
+            "Sandbox writes cannot overlap the source checkout. "
+            "Choose --output outside the checkout (for example ~/work/clawbio/run)."
+        )
+
+
+def _sandbox_output_refusal(skill_name: str, out_dir: Path) -> dict | None:
+    try:
+        _validate_sandbox_output(out_dir)
+    except (OSError, ValueError) as exc:
+        return {
+            "skill": skill_name, "success": False, "exit_code": -1,
+            "output_dir": str(out_dir), "files": [], "stdout": "",
+            "stderr": f"Sandbox policy setup failed; refusing unsandboxed execution: {exc}",
+            "duration_seconds": 0,
+        }
+    return None
+
+
 def _ensure_output_directory(out_dir: Path) -> dict[str, object] | None:
     if out_dir.exists() and not out_dir.is_dir():
         return {
@@ -2117,6 +2170,17 @@ def _run_full_profile(
             "duration_seconds": 0,
         }
 
+    # Validate the destination before profile creation or output writes.
+    if output_dir:
+        out_dir = Path(output_dir).expanduser().resolve()
+    else:
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        out_dir = DEFAULT_OUTPUT_ROOT / f"full_profile_{ts}"
+    if sandbox:
+        refusal = _sandbox_output_refusal("full-profile", out_dir)
+        if refusal:
+            return refusal
+
     # Create profile if only input was given
     if not profile_path and input_path:
         upload_result = upload_profile(input_path)
@@ -2133,12 +2197,6 @@ def _run_full_profile(
             }
         profile_path = upload_result["profile_path"]
 
-    # Setup output
-    if output_dir:
-        out_dir = Path(output_dir)
-    else:
-        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-        out_dir = DEFAULT_OUTPUT_ROOT / f"full_profile_{ts}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()

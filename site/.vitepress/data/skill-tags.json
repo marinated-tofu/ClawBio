@@ -40,6 +40,7 @@
   "fine-mapping": ["Finding causes"],
   "flow-bio": ["Lab and pipelines"],
   "galaxy-bridge": ["Lab and pipelines"],
+  "genome-build-check": ["Data quality"],
   "genome-compare": ["Ancestry", "Consumer DNA tests"],
   "genome-match": ["Inherited conditions", "Disease risk"],
   "geo-fetch": ["Public data"],

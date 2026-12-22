@@ -132,13 +132,6 @@
     "$comment": "The same kinds of change in text this check does not compare (code blocks, short labels, repository Markdown), listed so the owner can approve or reject them too.",
     "items": [
       {
-        "kind": "a",
-        "where": "(none)",
-        "was": "The first bioinformatics-native AI agent skill library",
-        "now": "(unchanged)",
-        "reason": "No instance in this change: site/home/index.md still says \"The first bioinformatics-native\" (the old landing's H1); README.md upstream already says \"A bioinformatics-native\". tests/test_public_claims.py passes."
-      },
-      {
         "kind": "b",
         "where": "site/index.md (agent prompt, code block)",
         "was": "1. Check whether Python 3.11 or newer is installed.",

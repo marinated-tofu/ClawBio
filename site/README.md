@@ -125,7 +125,7 @@ Only where the original fails WCAG 2.2 AA (text 4.5:1):
   It runs `npm run build` with `DOCS_BASE=/docs/` and live GitHub numbers, and deploys
   `site/.output` with GitHub Pages ("GitHub Actions" source). The redirect bundle is uploaded as
   the `docs-clawbio-ai-redirects` artifact.
-- **Fork previews** (`.github/workflows/preview.yml`, any branch but main, outside
+- **Fork previews** (`.github/workflows/preview.yml`, run by hand on a branch, outside
   ClawBio/ClawBio): the same build with `DOCS_BASE=/<repo>/docs/` and `SITE_PREVIEW=1`, pushed to
   the fork's gh-pages, e.g. <https://marinated-tofu.github.io/ClawBio/>.
 

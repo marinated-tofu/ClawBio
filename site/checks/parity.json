@@ -50,11 +50,7 @@
     },
     {
       "old": "skills.html",
-      "built": "docs/skills/index.html",
-      "dropped": {
-        "Statistical fine-mapping of GWAS loci using SuSiE and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery.": "The skill's own SKILL.md text: this repository's skills/ is behind upstream main, and the catalog is built from it.",
-        "Tell whether a human VCF is on GRCh37 or GRCh38 from its contig lengths, positions and header text, show the evidence, and refuse to guess when it is missing or contradictory.": "The skill's own SKILL.md text: this repository's skills/ is behind upstream main, and the catalog is built from it."
-      }
+      "built": "docs/skills/index.html"
     },
     {
       "old": "marketplace.html",

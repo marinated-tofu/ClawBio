@@ -1,15 +1,4 @@
 {
   "about": "Modern Web Guidance legacy-scan findings we checked and keep. checks/web-guidance-check.mts fails on anything not listed, and on entries that no longer match. Remove an entry once its code is fixed.",
-  "accepted": [
-    {
-      "guide": "animate-to-intrinsic-sizes",
-      "file": "public/presentations/bioskill-marketplace/index.html",
-      "reason": "Published slide deck, served as-is from public/. The max-height transition is a collapsed panel inside one slide; the deck is kept identical to the version presented."
-    },
-    {
-      "guide": "customize-scrollbar-color-and-thickness",
-      "file": "public/presentations/bioskill-marketplace/index.html",
-      "reason": "Published slide deck, served as-is from public/. The ::-webkit-scrollbar styling only affects a code panel in Chromium; other browsers show the default scrollbar."
-    }
-  ]
+  "accepted": []
 }

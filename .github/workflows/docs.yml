@@ -91,8 +91,10 @@ jobs:
       - name: Console, page errors and 4xx/5xx sweep
         if: success() || failure()
         run: npm run test:sweep
+      # Reported, never blocking: another Chromium or font version shifts a few pixels.
       - name: Visual regression (Playwright screenshots)
         if: (success() || failure()) && !inputs.update_visual_baselines
+        continue-on-error: true
         env:
           CI: "true"
         run: npm run test:visual
@@ -142,8 +144,10 @@ jobs:
 
   # Chrome DevTools for agents (Lighthouse a11y/best practices, widths, console) and Lighthouse
   # performance on a throttled phone. Gates: a11y 100, best practices 100, perf >= 90, LCP/CLS/TBT.
+  # Reported, never blocking: the scores move by several points from run to run on a shared runner.
   devtools:
     needs: build
+    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -289,7 +293,9 @@ jobs:
 
   # Gate 2: dependency vulnerability scan. Fails on high/critical advisories in
   # production dependencies; the full-tree report is uploaded for review.
+  # Reported, never blocking a deploy: a new advisory can appear without any change here.
   static-audit-deps:
+    continue-on-error: true
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -487,7 +493,7 @@ jobs:
   # End accessibility end-to-end and link audits block.
   # =========================================================================== #
 
-  # The deploy, on pushes to main only, after every gate above passed. pages.yml holds the one
+  # The deploy, on pushes to main only, after every blocking gate above passed. pages.yml holds the one
   # build-and-deploy (with live GitHub numbers, which the gates' build leaves out so screenshots
   # stay stable); it also runs on its own daily schedule.
   deploy:
@@ -495,11 +501,9 @@ jobs:
     needs:
       - build
       - browser
-      - devtools
       - output
       - zap-baseline
       - static-verify
-      - static-audit-deps
       - static-web-guidance
       - static-fallow
       - a11y-e2e

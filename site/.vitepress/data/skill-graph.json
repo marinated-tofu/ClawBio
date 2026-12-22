@@ -223,6 +223,7 @@
       "theme": "lab",
       "links": ["claw-metagenomics", "equity-scorer", "pharmgx-reporter", "vcf-annotator"]
     },
+    "genome-build-check": { "theme": "sequence", "links": ["clinical-variant-reporter", "pharmgx-reporter"] },
     "genome-compare": {
       "theme": "risk",
       "links": ["claw-ancestry-pca", "profile-report"]
