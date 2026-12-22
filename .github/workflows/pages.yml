@@ -4,12 +4,16 @@ name: Deploy site
 # One command builds everything: `npm run build` in site/ (site/scripts/build.mts) writes
 # site/.output with the one VitePress site: the root pages (site/home/*.md, their live numbers read
 # from skills/catalog.json, bench_runs/leaderboard.json and the GitHub API at build time) and the
-# docs at docs/ (base /docs/). The daily schedule keeps stars, forks and contributors current. The repo's own docs/*.md sources are not served: the docs site renders them.
+# docs at docs/ (base /docs/). The daily schedule keeps stars, forks, contributors and the Events page
+# (from Luma, with the LUMA_API_KEY secret) current. The repo's own docs/*.md sources are not served: the docs site renders them.
 
 # Called by docs.yml (its deploy job) on every push to main, after all of the site's gates pass;
 # also runs on the daily schedule and by hand, deploying main's head only if its Docs site run passed.
 on:
   workflow_call:
+    secrets:
+      LUMA_API_KEY: # the Events page's live events; without it the page shows the committed sample
+        required: false
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
@@ -48,6 +52,9 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
 
+      - run: npm ci
+        working-directory: site
+
       # The one build (site/scripts/build.mts): docs pages, VitePress at /docs/, the root pages
       # (with live GitHub numbers; GH_TOKEN reads them), agent files, the docs.clawbio.ai redirect
       # bundle, all staged with the repository files. Output: site/.output.
@@ -56,8 +63,8 @@ jobs:
         env:
           DOCS_BASE: /docs/
           GH_TOKEN: ${{ github.token }}
+          LUMA_API_KEY: ${{ secrets.LUMA_API_KEY }}
         run: |
-          npm ci
           npm run build
           # A page only the browser tests use (docs.yml); it is not part of the published site.
           rm -rf .output/docs/reference/kitchen-sink*

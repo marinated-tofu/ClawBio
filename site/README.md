@@ -35,6 +35,11 @@ stage         tracked root files (minus .github, docs/, site/) + root pages + di
 `--only <step>[,<step>]` runs single steps. `SITE_PREVIEW=1` leaves out CNAME and adds `.nojekyll`
 (fork previews); `SITE_LIVE_NUMBERS=0` makes the root pages use the committed GitHub numbers
 (`.vitepress/data/github-stats.json`) instead of the GitHub API, for reproducible audits.
+`LUMA_API_KEY` makes the Events page read its events from the ClawBio calendar on Luma. Without it the
+page uses the sample in `.vitepress/data/luma-events.json`, which has the format of Luma's answer. To turn
+it on for the deployed site, create a key in Luma (the calendar's Settings, Developer; it needs Luma Plus)
+and save it as the repository secret `LUMA_API_KEY`; `pages.yml` passes it to the build, every day and on
+each push to main.
 Every old URL of the root pages is listed in `.vitepress/data/root-urls.json` (a page, or a
 redirect such as `/join/slack/`; rotate the Slack invite there), and `generate` fails on a
 root page the list leaves out. `pages.yml` uploads `.output/` to

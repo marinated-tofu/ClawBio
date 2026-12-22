@@ -45,7 +45,7 @@ const SCALE = 0.45
     </p>
     <div>
       <h2 id="next">{{ next.title }}</h2>
-      <p>{{ next.text }}</p>
+      <p v-if="next.text">{{ next.text }}</p>
       <ul v-if="next.facts">
         <li v-for="f in next.facts" :key="f">{{ f }}</li>
       </ul>
