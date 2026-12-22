@@ -205,7 +205,7 @@ Follow the rex from the first hackathon in London to the latest in Doha.
 No event is listed right now. New ones appear on the Luma calendar first.
 
 [Follow ClawBio on Luma](https://luma.com/clawbio){.md-button .md-button--primary}
-[Hackathon guide](/hackathon/){.md-button}
+[See all events](https://clawbio.ai/events/){.md-button}
 
 ## Who turns up {#crowd}
 
