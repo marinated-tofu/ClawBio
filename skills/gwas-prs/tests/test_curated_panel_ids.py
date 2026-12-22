@@ -191,7 +191,7 @@ class TestGeneratedMetadata:
         ).read_text()
         # clawbio.ai/workshop-gwas-slides.html
         workshop = (
-            PROJECT_ROOT / "site" / ".vitepress" / "theme" / "home" / "pages" / "DeckGwas.vue"
+            PROJECT_ROOT / "site" / "home" / "workshop-gwas-slides" / "index.md"
         ).read_text()
         profile = (
             PROJECT_ROOT / "skills" / "profile-report" / "demo_full_profile.json"
@@ -199,4 +199,5 @@ class TestGeneratedMetadata:
         assert "--pgs-id PGS000013` for Type 2 Diabetes" not in ancestry
         for legacy_pgs_id in EXPECTED_PANELS.values():
             assert f"<td>{legacy_pgs_id}</td>" not in workshop
+            assert f"| {legacy_pgs_id} |" not in workshop
             assert f'"pgs_id": "{legacy_pgs_id}"' not in profile
