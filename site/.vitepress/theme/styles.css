@@ -730,6 +730,11 @@
   line-height: var(--cb-leading-hero);
 }
 
+/* A title in three lines: the highlighted sentence has its own. */
+.vp-doc h1.cb-lines em {
+  display: block;
+}
+
 .vp-doc .hero h1 em {
   display: inline-block;
 }

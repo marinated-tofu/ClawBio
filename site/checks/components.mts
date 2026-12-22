@@ -34,13 +34,14 @@ const errors: string[] = []
 
 /** The most components the site may have, its Layout included: Layout, DataList, SlideDeck, Slide; the landing
  * page's HelixPrompt, SourceBelt, PixelRex, ContributorHerd and ContributorRace; the skill pages'
- * SkillDemo, SkillGraph and SkillNeighbours. */
-const MAX = 12
+ * SkillDemo, SkillGraph and SkillNeighbours; the benchmarks page's TestDots. */
+const MAX = 13
 /** Components with one place, each with its reason. */
 const ONE_PLACE: Readonly<Record<string, string>> = {
   HelixPrompt: "the landing page's first screen",
   SourceBelt: "the landing page's evidence sources",
   SkillGraph: "the skill catalogue's map of all skills",
+  TestDots: "the benchmark run's picture, at the top of its page",
   SkillNeighbours: 'every skill page, through the Layout',
 }
 if (vue.length > MAX) {

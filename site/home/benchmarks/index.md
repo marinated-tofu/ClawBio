@@ -53,6 +53,7 @@ import { VPFeatures } from 'vitepress/theme-without-fonts'
 import { data as bench } from '../../.vitepress/data/leaderboard.data.ts'
 import { percent, summaryText } from '../../.vitepress/data/leaderboard.ts'
 import lb from '../../.vitepress/generated/leaderboard.json'
+import TestDots from '../../.vitepress/theme/components/TestDots.vue'
 
 const { baseline } = bench
 // The run's summary without its full stop, which the page writes: a line ending in }} would be read
@@ -77,6 +78,12 @@ const items = lb.rows.map((r, n) => ({
   cells: { pass: r.pass, rate: r.rate },
   facets: { status: r.status },
 }))
+// The same run as a picture, a dot per test.
+const tests = lb.rows.map((r) => {
+  const [pass = 0, total = 0] = r.pass.split(' / ').map((v) => Number.parseInt(v, 10))
+  return { name: r.skill, pass, total }
+})
+const testLabels = { summary: lb.headline, passed: 'Test passed', failed: 'Test failed' }
 const columns = [
   { key: 'title', label: 'Skill' },
   { key: 'pass', label: 'Pass / Total', numeric: true },
@@ -103,9 +110,11 @@ const view = {
 
 <Badge type="tip" text="Public Scientific Correctness Leaderboard" />
 
-# We benchmark our skills. _We publish the failures._ We fix them.
+# We benchmark our skills. _We publish the failures._ We fix them. {.cb-lines}
 
 Every ClawBio skill is tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty. The full scorecard, the bench commit, and every open remediation task are public. Numbers below are regenerated from [clawbio_bench](https://github.com/biostochastics/clawbio_bench) against the latest ClawBio commit, not from a static report.
+
+<TestDots :rows="tests" :labels="testLabels" />
 
 <VPFeatures :features="meta" />
 
