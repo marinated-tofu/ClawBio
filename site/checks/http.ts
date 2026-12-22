@@ -50,7 +50,7 @@ async function get(path: string, expect = 200, type?: RegExp, body?: RegExp): Pr
 const html = /text\/html/u
 for (const p of [
   '',
-  'guide/',
+  'guide/usage',
   'tutorials/',
   'skills/',
   'skills/pharmgx-reporter',

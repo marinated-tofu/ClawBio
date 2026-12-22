@@ -216,7 +216,7 @@ Genomic data should not traverse a third-party server to be analysed.
 
 ## Requirements
 
-- Python {{ facts.pythonMin }}+
+- Python 3.11+
 - `mcp>=1.9,<2` — installed automatically by the `[mcp]` extra
 
 ::: warning mcp 2.0

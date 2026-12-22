@@ -5,10 +5,6 @@ description: Annotate a VCF file with ClinVar classifications, gnomAD frequencie
 
 # Variant Annotation Pipeline
 
-::: tip Built
-This project is now a ClawBio skill: [variant-annotation](/skills/variant-annotation).
-:::
-
 **Track**: B - Genomics Researchers
 **Difficulty**: Intermediate
 **Time estimate**: 2-4 hours

@@ -28,7 +28,7 @@ const chrome = chromePath()
 const LIMITS = { performance: 98, lcp: 1500, cls: 0.01, tbt: 200 }
 const DEFAULT_PAGES = [
   '',
-  'guide/',
+  'guide/usage',
   'guide/concepts/data-handling',
   'tutorials/',
   'tutorials/setup',

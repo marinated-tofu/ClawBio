@@ -86,8 +86,8 @@ const SYNCED: Record<string, string> = {
  * Links to them go to `route`. `demote` keeps the file's title as an h2 under the page's own h1.
  */
 export const MERGED: Record<string, { route: string; fragment?: string; demote?: boolean; append?: boolean }> = {
-  // The getting-started guide covers the README.
-  'README.md': { route: 'guide/' },
+  // The Docs start page covers the README.
+  'README.md': { route: '' },
   // research/genomebook.md includes GENOMEBOOK/README.md, the fuller overview.
   'docs/genomebook.md': { route: 'research/genomebook' },
   'GENOMEBOOK/README.md': { route: 'research/genomebook', fragment: 'genomebook', demote: true },
@@ -420,7 +420,7 @@ function mapLink(repoPath: string, hash: string): string {
   let target
   const md = ROUTES.get(norm) ?? ROUTES.get(`${norm}/README.md`)
   const skill = /^skills\/([^/]+)$/u.exec(norm)
-  if (md) {
+  if (md !== undefined) {
     target = `/${md}`
   } else if (skill?.[1] && skillNames.includes(skill[1])) {
     target = `/skills/${skill[1]}`
@@ -612,48 +612,13 @@ function demoteHeadings(md: string): string {
     .join('\n')
 }
 
-/**
- * Live numbers in repository Markdown: `<!--fact:stars-->767<!--/fact-->` reads 767 on GitHub and
- * the build's number on the site (site-facts.data.ts: the GitHub API, or its committed snapshot).
- */
-const FACTS: Record<string, string> = {
-  stars: "live.stars.toLocaleString('en-GB')",
-  forks: "live.forks.toLocaleString('en-GB')",
-  contributors: 'live.contributors',
-  date: 'liveDate(live.githubDate)',
-}
-const FACT_RE = /<!--fact:(\w+)-->[\s\S]*?<!--\/fact-->/gu
-
-/** The page's text with its fact markers bound to the build's numbers, and the script that loads them. */
-function liveFacts(body: string, route: string, src: string): { body: string; script: string } {
-  if (!body.includes('<!--fact:')) {
-    return { body, script: '' }
-  }
-  const bound = body.replaceAll(FACT_RE, (_, name: string) => {
-    const expr = FACTS[name]
-    if (expr === undefined) {
-      throw new Error(`[generate] ${src}: unknown fact "${name}" (known: ${Object.keys(FACTS).join(', ')})`)
-    }
-    return `{{ ${expr} }}`
-  })
-  const up = '../'.repeat(route.split('/').length - 1)
-  return {
-    body: bound,
-    script:
-      `<script setup>\nimport { data as live } from '${up || './'}.vitepress/data/site-facts.data.ts'\n` +
-      // The site's one date format, "26 Jul 2026" (checks/consistency.mts); en-GB's short September is "Sept".
-      "const liveDate = (iso) => { const d = new Date(iso); return [d.getUTCDate(), 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getUTCMonth()], d.getUTCFullYear()].join(' ') }\n" +
-      '</script>\n\n',
-  }
-}
-
 function genericPage(src: string, route: string): string {
   const { content, data } = parse(src)
   const fallback = posix.basename(src, '.md').replaceAll(/[-_]+/gu, ' ')
   const title =
     cleanTitle((typeof data['title'] === 'string' ? data['title'] : '') || firstH1(content) || fallback) || fallback
   checkTitle(title, src)
-  const { body, script } = liveFacts(sanitize(stripFirstH1(content), src).replaceAll(/^# /gmu, '## '), route, src)
+  const body = sanitize(stripFirstH1(content), src).replaceAll(/^# /gmu, '## ')
   // MERGED files that close this page.
   const appended = Object.entries(MERGED)
     .filter(([, m]) => m.append === true && m.route === route)
@@ -661,7 +626,7 @@ function genericPage(src: string, route: string): string {
     .join('')
   out(
     route,
-    `---\ntitle: ${yamlStr(title)}\nsource: ${yamlStr(src)}\n${NOT_SEARCHED.test(src) ? 'search: false\n' : ''}---\n\n${script}# ${title}\n\n` +
+    `---\ntitle: ${yamlStr(title)}\nsource: ${yamlStr(src)}\n${NOT_SEARCHED.test(src) ? 'search: false\n' : ''}---\n\n# ${title}\n\n` +
       `${body.trim() || '_This file is empty._'}${appended}\n`,
   )
   return title
@@ -1192,7 +1157,6 @@ export {
   checkTitle,
   escapeTags,
   hatchVersion,
-  liveFacts,
   main,
   mapLink,
   pageExists,

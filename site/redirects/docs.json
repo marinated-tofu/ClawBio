@@ -1,5 +1,6 @@
 {
-  "/docs/guide/readme": "/docs/guide/",
+  "/docs/guide/readme": "/docs/",
+  "/docs/guide/": "/docs/",
   "/docs/guide/concepts/genomebook": "/docs/research/genomebook",
   "/docs/community/contributing": "/docs/contributing/",
   "/docs/community/security": "/docs/reference/security",

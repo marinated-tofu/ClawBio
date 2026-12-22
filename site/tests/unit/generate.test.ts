@@ -11,7 +11,6 @@ import {
   checkTitle,
   escapeTags,
   hatchVersion,
-  liveFacts,
   main,
   mapLink,
   pageExists,
@@ -59,7 +58,7 @@ describe('slug and routes', () => {
 
   it('routes hand-picked docs, skill pages and other folders', () => {
     expect(routeFor('docs/usage.md')).toBe('guide/usage')
-    expect(routeFor('README.md')).toBe('guide/')
+    expect(routeFor('README.md')).toBe('')
     expect(routeFor('SECURITY.md')).toBe('reference/security')
     expect(routeFor('skills/pharmgx-reporter/SKILL.md')).toBe('skills/pharmgx-reporter')
     expect(routeFor('skills/pharmgx-reporter/Notes On Use.md')).toBe('skills/pharmgx-reporter/notes-on-use')
@@ -104,7 +103,7 @@ describe('link rewriting', () => {
 
     expect(out[0]).toBe('[usage](/guide/usage#run) [site](https://example.org) [top](#top)')
     expect(out[1]).toBe(`![logo](${RAW}docs/img/logo.png)`)
-    expect(out[2]).toBe('<a href="/guide/">readme</a>')
+    expect(out[2]).toBe('<a href="/">readme</a>')
   })
 
   it('sends GitHub links to rendered files and old slides/ URLs to their site page', () => {
@@ -150,19 +149,6 @@ describe('sanitising for Vue', () => {
 })
 
 describe('live numbers and versions', () => {
-  it('binds fact markers to the build data and loads it from the page folder', () => {
-    const { body, script } = liveFacts('**<!--fact:stars-->767<!--/fact--> stars**', 'community/brief', 'b.md')
-
-    expect(body).toBe("**{{ live.stars.toLocaleString('en-GB') }} stars**")
-    expect(script).toContain("from '../.vitepress/data/site-facts.data.ts'")
-    expect(liveFacts('<!--fact:forks-->1<!--/fact-->', 'top', 'b.md').script).toContain("from './.vitepress/")
-  })
-
-  it('leaves text without markers alone and fails on an unknown fact', () => {
-    expect(liveFacts('plain', 'a/b', 'b.md')).toStrictEqual({ body: 'plain', script: '' })
-    expect(() => liveFacts('<!--fact:nope-->1<!--/fact-->', 'a/b', 'b.md')).toThrow(/unknown fact "nope"/u)
-  })
-
   it('reads a dynamic version from the file [tool.hatch.version] names', () => {
     expect(hatchVersion('[tool.hatch.version]\npath = "clawbio/__init__.py"\n')).toMatch(/^\d+\.\d+\.\d+/u)
     expect(hatchVersion('[project]\nname = "x"\n')).toBe('')

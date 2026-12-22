@@ -786,6 +786,20 @@
       "detail": "genomenook-logo",
       "owner": "verbatim",
       "reason": "GENOMEBOOK/README.md's own image tag, which gives only a width; the repository file stays as it is."
+    },
+    {
+      "rule": "python",
+      "page": "^docs/tutorials/index\\.html$",
+      "detail": "3.11",
+      "owner": "verbatim",
+      "reason": "The original sentence of docs.clawbio.ai; pyproject.toml now requires a newer Python."
+    },
+    {
+      "rule": "python",
+      "page": "^docs/reference/mcp\\.html$",
+      "detail": "3.11",
+      "owner": "verbatim",
+      "reason": "The original sentence of docs.clawbio.ai; pyproject.toml now requires a newer Python."
     }
   ]
 }

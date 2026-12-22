@@ -1,14 +1,10 @@
 // Build-time list of ClawBio's GitHub contributors for community/contributors.md.
 // Reads the GitHub REST API (GH_TOKEN or GITHUB_TOKEN raises the rate limit) and falls back to the
-// committed snapshot in contributors.json when the API is offline, rate-limited or slow.
+// committed snapshot in contributors.json when the API is offline, rate-limited or slow, or when
+// SITE_LIVE_NUMBERS=0 asks for a reproducible build.
 import { readFileSync } from 'node:fs'
 import { defineLoader } from 'vitepress'
-
-/** A date as the site writes dates: "19 Dec 2026" (the tone guide's format). */
-const dayMonthYear = (iso: string): string =>
-  new Date(iso)
-    .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-    .replace('Sept', 'Sep')
+import { siteDate } from './dates.ts'
 
 export interface Contributor {
   login: string
@@ -43,7 +39,7 @@ function snapshot(reason: string): ContributorData {
   const file = new URL('contributors.json', import.meta.url)
   const data = JSON.parse(readFileSync(file, 'utf8')) as { contributors: Contributor[]; fetched: string }
   console.warn(`[contributors] ${reason}; using the snapshot from ${data.fetched}`)
-  return { contributors: data.contributors, source: `snapshot of ${dayMonthYear(data.fetched)}` }
+  return { contributors: data.contributors, source: `snapshot of ${siteDate(data.fetched)}` }
 }
 
 function requestHeaders(): Record<string, string> {
@@ -79,8 +75,8 @@ export { data }
 
 export default defineLoader({
   async load(): Promise<ContributorData> {
-    if (process.env['CONTRIBUTORS_OFFLINE'] === '1') {
-      return snapshot('CONTRIBUTORS_OFFLINE=1')
+    if (process.env['SITE_LIVE_NUMBERS'] === '0') {
+      return snapshot('SITE_LIVE_NUMBERS=0')
     }
     try {
       return await fetchAll()

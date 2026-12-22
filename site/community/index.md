@@ -158,7 +158,6 @@ const faces = [
   { title: 'Babajan Banaganapalli', text: 'BioQC', links: [github('Babajan-B')] },
   { title: 'Victoria Begley', text: 'RNA structurome wrapper. RNAcentral, EMBL-EBI', links: [github('Vicbeg')] },
   { title: 'Rinat Rizvanov', text: 'PRSGuard, from the Boston hackathon', links: [github('rinatrizvanov')] },
-  { title: 'You, next', open: true, text: "Already a contributor? Send us your LinkedIn on Slack and we'll add it to your card.", links: [{ text: 'Add my LinkedIn', href: '#slack', main: true }] },
 ]
 const hatchery = {
   name: 'Your name',

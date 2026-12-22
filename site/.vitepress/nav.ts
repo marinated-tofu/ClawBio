@@ -80,7 +80,6 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
       groups: [
         group('Getting started', [
           ['Start here', '/docs/'],
-          ['Getting started', '/docs/guide/'],
           ['Using ClawBio', '/docs/guide/usage'],
           ['Demo genome — The Corpasome', '/docs/guide/demo-genome'],
         ]),
@@ -205,7 +204,6 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Build a skill', '/docs/tutorials/build-a-skill'],
           ['Author a skill', '/docs/contributing/author-journey'],
           ['Integrate a framework', '/docs/contributing/framework-integration'],
-          ['ClawBio design guidelines', '/docs/contributing/design-guidelines'],
         ]),
         group('Research', [
           ['Research projects', '/docs/research/'],

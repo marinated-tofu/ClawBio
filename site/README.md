@@ -72,8 +72,6 @@ page that replaces them, and `redirects/docs.json` sends their old addresses the
 pages folded into another page sit in `.vitepress/parts/` and reach that page as a fragment
 (`PARTS`); that folder is not built on its own. The decks in the repository's `slides/` folder are
 copied to `public/presentations/` by `publishDecks()`.
-`<!--fact:stars-->767<!--/fact-->` in a repository file reads 767 on GitHub and the build's number
-on the site (`stars`, `forks`, `contributors`, `date`).
 
 The generator fails the build when:
 

@@ -5,10 +5,6 @@ description: Query PubMed for recent papers on a gene or disease and produce a s
 
 # PubMed Research Summariser
 
-::: tip Built
-This project is now a ClawBio skill: [pubmed-summariser](/skills/pubmed-summariser).
-:::
-
 **Track**: A - AI Engineers
 **Difficulty**: Beginner
 **Time estimate**: 2-4 hours

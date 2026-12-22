@@ -1,5 +1,6 @@
 // The live numbers the landing page's Markdown (home/index.md) shows: GitHub stars, forks and
 // contributors, the skill and test counts, and the benchmark totals, all read at build time.
+import { siteDate } from './dates.ts'
 import { data as bench } from './leaderboard.data.ts'
 import { totals } from './leaderboard.ts'
 import { data as facts } from './site-facts.data.ts'
@@ -25,9 +26,4 @@ export const passing = totals(bench)
 export const benchRows = bench.rows.length
 
 /** "26 Jul 2026" */
-export const benchDate = new Date(`${bench.date}T00:00:00Z`).toLocaleDateString('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
+export const benchDate = siteDate(bench.date)
