@@ -1,0 +1,1 @@
+var e=`/ClawBio/next/docs/hackathon/img/img2.jpg`,t=`/ClawBio/next/docs/hackathon/img/img4.jpg`,n=`/ClawBio/next/docs/hackathon/img/img7.jpg`,r=`/ClawBio/next/docs/hackathon/img/img5.jpg`,i=`/ClawBio/next/docs/hackathon/img/img6.jpg`,a=`/ClawBio/next/docs/hackathon/img/img3.jpg`;export{t as a,n as i,i as n,e as o,r,a as t};

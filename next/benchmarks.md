@@ -5,7 +5,7 @@ description: >-
   Independent third-party benchmark, full audit trail, every failure documented.
 ---
 
-# We benchmark our skills. *We publish the failures.* We fix them.
+# We benchmark our skills. *We publish the failures.* We fix them. {.cb-lines}
 
 Every ClawBio skill is tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty. The full scorecard, the bench commit, and every open remediation task are public. Numbers below are regenerated from [clawbio_bench](https://github.com/biostochastics/clawbio_bench) against the latest ClawBio commit, not from a static report.
 
