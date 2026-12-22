@@ -13,6 +13,7 @@ const PAGES = [
   `${DOCS}guide/usage`,
   `${DOCS}skills/pharmgx-reporter`,
   `${ROOT}benchmarks/`,
+  `${ROOT}events/`,
   `${ROOT}marketplace/`,
   `${ROOT}workshop-slides/`,
   `${ROOT}no-such-page`,

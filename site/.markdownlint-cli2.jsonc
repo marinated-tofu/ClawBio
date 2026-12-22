@@ -27,6 +27,8 @@
         "DataList",
         "HelixPrompt",
         "SourceBelt",
+        "EventHero",
+        "EventWall",
         "ContributorHerd",
         "ContributorRace",
         "SkillGraph",

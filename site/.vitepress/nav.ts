@@ -151,11 +151,12 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
     },
     {
       text: 'Events',
-      link: '/docs/hackathon/',
+      link: '/events/',
       dropdown: true,
       // The two workshop decks (root pages, no sidebar) are reached from their workshop pages.
-      folders: ['/docs/hackathon/', '/docs/presentations/', '/workshop-slides/', '/workshop-gwas-slides/'],
+      folders: ['/events/', '/docs/hackathon/', '/docs/presentations/', '/workshop-slides/', '/workshop-gwas-slides/'],
       groups: [
+        group('All events', [['Build agentic bioinformatics with us', '/events/']]),
         group('Workshops', [
           ['RNA-seq skill workshop', '/docs/tutorials/rnaseq-de-workshop'],
           ['Agentic variant interpretation', '/docs/tutorials/variant-interpretation-workshop'],

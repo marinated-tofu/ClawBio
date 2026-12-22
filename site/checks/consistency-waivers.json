@@ -730,6 +730,13 @@
       "detail": "^1[237] December 2026$",
       "owner": "verbatim",
       "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
+    },
+    {
+      "rule": "headings",
+      "page": "^events/index\\.html$",
+      "detail": "^title case: \"(?:ClawBio @ Kendall|Hackathon ClawBio Madrid)",
+      "owner": "rule",
+      "reason": "The events' own names, as Luma lists them."
     }
   ]
 }

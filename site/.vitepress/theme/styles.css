@@ -709,12 +709,15 @@
     column-gap: var(--cb-space-64);
   }
 
-  .vp-doc .cb-beside > table {
+  .vp-doc .cb-beside > :is(table, ul) {
     grid-row: 1 / -1;
     grid-column: 2;
-    display: table;
     align-self: start;
     margin: 0;
+  }
+
+  .vp-doc .cb-beside > table {
+    display: table;
   }
 }
 
@@ -743,4 +746,153 @@
 .vp-doc .hero .cb-actions {
   justify-content: center;
   margin-top: var(--cb-space-32);
+}
+
+/* ---------- the Events page's bands ---------- */
+
+/* a list beside the words: one ruled row to an item, its link first */
+.vp-doc .cb-beside > ul {
+  padding: 0;
+  list-style: none;
+}
+
+.vp-doc .cb-beside > ul > li {
+  margin: 0;
+  padding: var(--cb-space-16) 0;
+  border-top: var(--cb-border-width) solid var(--cb-border);
+}
+
+.vp-doc .cb-beside > ul p {
+  margin: 0;
+  font-size: var(--cb-font-size-14);
+}
+
+.vp-doc .cb-beside > ul p:first-child {
+  font-family: var(--cb-font-heading);
+  font-size: var(--cb-font-size-18);
+  line-height: var(--cb-leading-title);
+  letter-spacing: var(--cb-tracking-heading);
+}
+
+/* photos that scroll sideways across the whole band, and a one-row table of big numbers */
+.cb-reel {
+  --band-edge: max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));
+
+  padding-inline: 0;
+}
+
+.vp-doc.vp-doc .cb-reel > * {
+  margin-inline: var(--band-edge);
+}
+
+.vp-doc.vp-doc .cb-reel > ul {
+  overflow-x: auto;
+  display: flex;
+  gap: var(--cb-space-16);
+  margin: var(--cb-space-32) 0;
+  padding: 0 var(--band-edge) var(--cb-space-16);
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--band-edge);
+}
+
+.vp-doc .cb-reel > ul > li {
+  flex: none;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.vp-doc .cb-reel li img {
+  width: auto;
+  max-width: none;
+  height: var(--cb-reel-height);
+  margin: 0;
+  border-radius: var(--cb-radius-sm);
+}
+
+.vp-doc.vp-doc .cb-reel li p {
+  margin: 0 0 var(--cb-space-8);
+  font-size: var(--cb-font-size-14);
+}
+
+/* the caption wraps at its photo's width */
+.vp-doc.vp-doc .cb-reel li p:last-child {
+  width: 0;
+  min-width: 100%;
+}
+
+.vp-doc.vp-doc .cb-reel > table {
+  display: table;
+  width: calc(100% - 2 * var(--band-edge));
+  table-layout: fixed;
+  border: 0;
+}
+
+.vp-doc .cb-reel :is(tr, th, td, tbody tr:hover td) {
+  padding-inline: 0;
+  border: 0;
+  text-align: start;
+  background: none;
+}
+
+.vp-doc .cb-reel thead tr {
+  border-top: var(--cb-border-width) solid var(--cb-border-strong);
+}
+
+.vp-doc .cb-reel th {
+  padding-inline-end: var(--cb-space-8);
+  font-weight: var(--cb-weight-regular);
+  vertical-align: top;
+  color: var(--cb-text-body);
+}
+
+.vp-doc.vp-doc .cb-reel td {
+  padding-block: 0;
+  font-family: var(--cb-font-heading);
+  font-size: var(--cb-font-size-fluid-32-5vw-51);
+  line-height: var(--cb-leading-tight);
+  letter-spacing: var(--cb-tracking-heading);
+  color: var(--cb-text);
+}
+
+/* steps: feature cards headed by how long each takes */
+.vp-doc .cb-steps .VPFeature {
+  border-width: var(--cb-border-width-4) 0 0;
+  border-color: var(--cb-accent);
+  background: var(--cb-accent-soft);
+}
+
+.vp-doc .cb-steps .VPFeature .icon {
+  justify-content: start;
+  width: auto;
+  height: auto;
+  font-family: var(--cb-font-heading);
+  font-size: var(--cb-font-size-24);
+  letter-spacing: var(--cb-tracking-heading);
+  color: var(--cb-accent);
+  background: none;
+}
+
+/* the invitation: green in both schemes, a dinosaur looking in from the right */
+.cb-section.cb-host {
+  background: var(--cb-accent) url('/events/brachio-ink.svg') no-repeat right 12% bottom / auto 88%;
+}
+
+.vp-doc .cb-host > h2 {
+  max-width: var(--cb-measure-hero);
+  color: var(--cb-accent-soft);
+}
+
+.cb-host .VPButton.alt {
+  border-color: var(--cb-accent-soft);
+  color: var(--cb-text);
+  background: var(--cb-accent-soft);
+}
+
+@media (width <= 768px) {
+  .cb-section.cb-host {
+    padding-bottom: calc(var(--cb-space-96) + var(--cb-space-96));
+    background-position: right var(--cb-gutter) bottom;
+    background-size: auto 45%;
+  }
 }
