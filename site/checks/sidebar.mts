@@ -11,6 +11,7 @@ import { HOME_DIST, walk } from './lib.ts'
 const NO_SIDEBAR: Record<string, string> = {
   'index.html': 'the landing page: the top bar only',
   'events/index.html': 'the Events page: an event landing page, the top bar only',
+  'benchmarks/index.html': 'the Benchmarks page: full-width bands, the top bar only',
   'workshop-slides/index.html': 'a slide deck: the full window, opened in a new tab',
   'workshop-gwas-slides/index.html': 'a slide deck: the full window, opened in a new tab',
   '404.html': "VitePress' page not found",

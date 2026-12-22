@@ -34,7 +34,7 @@ const errors: string[] = []
 
 /** The most components the site may have, its Layout included: Layout, DataList, SlideDeck, Slide; the landing
  * page's HelixPrompt, SourceBelt, PixelRex, ContributorHerd and ContributorRace; the skill pages'
- * SkillDemo, SkillGraph and SkillNeighbours; the benchmarks page's TestDots; the Events page's EventHero and
+ * SkillDemo, SkillGraph and SkillNeighbours; the benchmarks page's BenchHero; the Events page's EventHero and
  * EventWall; the community page's EventTrail, HatchRex, PixelCards and RexCrowd. */
 const MAX = 19
 /** Components with one place, each with its reason. */
@@ -44,7 +44,7 @@ const ONE_PLACE: Readonly<Record<string, string>> = {
   EventHero: "the Events page's first screen and next event",
   EventWall: "the Events page's past events",
   SkillGraph: "the skill catalogue's map of all skills",
-  TestDots: "the benchmark run's picture, at the top of its page",
+  BenchHero: "the Benchmarks page's first screen and the run's picture",
   EventTrail: "the community page's year of events",
   HatchRex: "the community page's egg",
   PixelCards: 'the community page, for its workshops, its skills and its people',

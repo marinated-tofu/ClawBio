@@ -384,7 +384,7 @@
     },
     {
       "rule": "nav-labels",
-      "page": "^benchmarks/index\\.html$",
+      "page": "^docs/benchmarks/atlas-preflight\\.html$",
       "detail": "^(?:\"We benchmark our skills\\. We publish the failures\\. We fix them\" opens \"We benchmark our skills\\. We publish the failures\\. We fix them\\.\" \\(/benchmarks/\\))$",
       "owner": "verbatim",
       "reason": "The page title is restored word for word from the original; the menu label in nav.ts (owner: main) keeps its own wording."
