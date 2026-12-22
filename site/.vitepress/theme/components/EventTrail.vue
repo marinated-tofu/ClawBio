@@ -5,8 +5,8 @@
 import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { withBase } from 'vitepress'
 import PixelRex from './PixelRex.vue'
-import { linkTo } from './community/links.ts'
-import type { Link } from './community/links.ts'
+import { linkTo } from './links.ts'
+import type { Link } from './links.ts'
 import { CITIES, along, landPath, roads } from './community/map.ts'
 import type { CityName } from './community/map.ts'
 

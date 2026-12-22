@@ -5,7 +5,7 @@ import { withBase } from 'vitepress'
 import { computed, ref } from 'vue'
 import { DINOS } from './events/dinos.ts'
 import type { DinoName } from './events/dinos.ts'
-import { linkTo } from './events/links.ts'
+import { linkTo } from './links.ts'
 import type { PastEvent, WallLabels } from './events/types.ts'
 
 const { events, labels } = defineProps<{ events: PastEvent[]; labels: WallLabels }>()

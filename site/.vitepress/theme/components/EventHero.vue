@@ -5,7 +5,7 @@
 import { withBase } from 'vitepress'
 import { VPButton } from 'vitepress/theme-without-fonts'
 import { DINOS } from './events/dinos.ts'
-import { linkTo } from './events/links.ts'
+import { linkTo } from './links.ts'
 import type { NextEvent, Photo } from './events/types.ts'
 
 const { photo, next } = defineProps<{ photo: Photo; next: NextEvent }>()

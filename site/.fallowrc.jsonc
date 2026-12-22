@@ -38,8 +38,6 @@
     "@cspell/dict-medicalterms",
     // A stylelint plugin, named by string in stylelint.config.mts.
     "@double-great/stylelint-a11y",
-    // ESLint and Stylelint load eslint.config.ts and stylelint.config.mts through jiti.
-    "jiti",
   ],
   "rules": {
     // Exception: this is a static site. `vitepress build` bundles every package into

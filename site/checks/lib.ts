@@ -108,7 +108,7 @@ const portOf = (server: Server): number => {
   return typeof addr === 'object' && addr ? addr.port : 0
 }
 
-/** Serve both builds on 127.0.0.1 (SERVE_HOST to change it; a random port by default). */
+/** Serve both builds on 127.0.0.1 (a random port by default). */
 export async function serve(port = Number(process.env['PORT'] ?? 0)): Promise<{ origin: string; server: Server }> {
   for (const dist of [DIST, HOME_DIST]) {
     if (!existsSync(join(dist, 'index.html'))) {
@@ -117,7 +117,7 @@ export async function serve(port = Number(process.env['PORT'] ?? 0)): Promise<{ 
   }
   const server = createServer(handle)
   await new Promise<void>((_resolve) => {
-    server.listen(port, process.env['SERVE_HOST'] ?? '127.0.0.1', _resolve)
+    server.listen(port, '127.0.0.1', _resolve)
   })
   return { origin: `http://127.0.0.1:${portOf(server)}`, server }
 }

@@ -12,7 +12,8 @@ export interface Link {
 
 export function linkTo(href: string): { href: string; target?: string; rel?: string } {
   const external = /^https?:/u.test(href)
+  const url = external || href.startsWith('#') ? href : withBase(href)
   return external || /^\/docs\/presentations\/.+\.html$/u.test(href)
-    ? { href: external ? href : withBase(href), target: '_blank', rel: 'noopener' }
-    : { href: withBase(href) }
+    ? { href: url, target: '_blank', rel: 'noopener' }
+    : { href: url }
 }

@@ -4,8 +4,8 @@
 // `portrait` (above them, for people). All words come from the page's Markdown.
 import PixelRex from './PixelRex.vue'
 import type { Dino } from './community/dinos.ts'
-import { linkTo } from './community/links.ts'
-import type { Link } from './community/links.ts'
+import { linkTo } from './links.ts'
+import type { Link } from './links.ts'
 import { pixelPath } from './home/pixel-art.ts'
 import type { PixelArt } from './home/pixel-art.ts'
 

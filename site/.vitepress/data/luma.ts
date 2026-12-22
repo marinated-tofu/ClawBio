@@ -41,7 +41,7 @@ export interface LumaEvent {
 }
 
 /** The next event, with what its ticket shows. */
-export interface LumaTicket extends LumaEvent {
+interface LumaTicket extends LumaEvent {
   days: string
   month: string
   weekdays: string
