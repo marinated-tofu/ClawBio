@@ -4,27 +4,29 @@
 // answer, the events come from the sample in luma-events.json, in the format of Luma's answer.
 import { readFileSync } from 'node:fs'
 import { defineLoader } from 'vitepress'
-import { lumaData, lumaEntries, overlay } from './luma.ts'
-import type { LumaData, LumaEntry, LumaPage } from './luma.ts'
+import { lumaData, lumaEntries, lumaOrSample } from './luma.ts'
+import type { LumaData, LumaPage } from './luma.ts'
 
-async function entries(): Promise<LumaEntry[]> {
+async function load(): Promise<LumaData> {
   const sample = (JSON.parse(readFileSync(new URL('luma-events.json', import.meta.url), 'utf8')) as LumaPage).entries
   const key = process.env['LUMA_API_KEY'] ?? ''
+  const now = new Date()
   if (key === '' || process.env['SITE_LIVE_NUMBERS'] === '0') {
     console.warn('[luma] no live events asked for; using the sample in luma-events.json')
-    return sample
+    return lumaData(sample, now)
   }
-  try {
-    return overlay(sample, await lumaEntries(fetch, key))
-  } catch (error) {
+  const events = await lumaOrSample(
+    sample,
+    () => lumaEntries(fetch, key),
+    now,
     // "::warning::" shows it on the GitHub Actions run.
-    console.warn(`::warning::[luma] ${error instanceof Error ? error.message : String(error)}; using the sample events`)
-    return sample
-  }
+    (reason) => {
+      console.warn(`::warning::[luma] ${reason}; using the sample events`)
+    },
+  )
+  return events
 }
 
 export declare const data: LumaData
 
-export default defineLoader({
-  load: async (): Promise<LumaData> => lumaData(await entries(), new Date()),
-})
+export default defineLoader({ load })
