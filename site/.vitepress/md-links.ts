@@ -10,7 +10,7 @@
 import { existsSync } from 'node:fs'
 import { join, posix, relative } from 'node:path'
 import type { MarkdownRenderer } from 'vitepress'
-import { PUBLIC, intoDocs, isDocsPage, repoLink } from './one-site.ts'
+import { PUBLIC, base, intoDocs, isDocsPage, repoLink } from './one-site.ts'
 
 type Token = ReturnType<MarkdownRenderer['parse']>[number]
 
@@ -101,9 +101,11 @@ function linkText(kids: Token[], open: Token): string {
 /** A VPButton for a md-button link. */
 function button(open: Token, text: string, env: unknown): string {
   const raw = String(open.attrGet('href') ?? '')
-  const href = siteUrl(repoLink(raw) ?? raw, env)
+  const url = siteUrl(repoLink(raw) ?? raw, env)
+  // VPButton adds the site's base to pages, not to files such as a deck's PDF.
+  const href = !isExternal(url) && /\.pdf(?:[?#]|$)/u.test(url) ? base + url.slice(1) : url
   const theme = /\bmd-button--primary\b/u.test(String(open.attrGet('class') ?? '')) ? 'brand' : 'alt'
-  const newTab = isExternal(href) || isDeck(href)
+  const newTab = isExternal(url) || isDeck(url)
   const tab = newTab ? ' target="_blank" rel="noopener"' : ''
   return `<VPButton tag="a" size="medium" theme="${theme}" href="${escape(href)}"${tab} text="${escape(text)}" />`
 }
