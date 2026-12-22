@@ -211,13 +211,36 @@ footer{padding:40px 0 0;color:var(--ink-3);font-size:.88rem}
   <div class="tally">
     <div><b>8</b><span>skills</span></div>
     <div><b>442</b><span>theorems</span></div>
-    <div><b>39,566</b><span>inputs checked</span></div>
+    <div><b>39,570</b><span>inputs checked</span></div>
     <div><b>37</b><span>bugs found</span></div>
   </div>
 </header>
 
 <section>
-  <h2>Where to start</h2>
+  <h2>First, what ClawBio is</h2>
+  <p class="sub">Start here if none of this is familiar.</p>
+  <p>ClawBio is a box of small programs for reading biology data, mostly DNA. Each program is called a <em>skill</em>. You give a skill a file, it does one job, and it hands back a report.</p>
+  <figure>
+    <svg viewBox="0 0 560 100" role="img" aria-label="A DNA file goes into a skill and a report comes out">
+      <rect class="box" x="2" y="20" width="150" height="56" rx="3"/>
+      <text class="t" x="77" y="45" text-anchor="middle">Your DNA file</text>
+      <text class="s" x="77" y="62" text-anchor="middle">a long list of letters</text>
+      <path class="ln" d="M160 48H196M190 43L196 48L190 53"/>
+      <rect class="boxacc" x="205" y="20" width="150" height="56" rx="3"/>
+      <text class="t" x="280" y="45" text-anchor="middle">One skill</text>
+      <text class="s" x="280" y="62" text-anchor="middle">looks up what they mean</text>
+      <path class="ln" d="M363 48H399M393 43L399 48L393 53"/>
+      <rect class="box" x="408" y="20" width="150" height="56" rx="3"/>
+      <text class="t" x="483" y="45" text-anchor="middle">A report</text>
+      <text class="s" x="483" y="62" text-anchor="middle">“breaks this drug down slowly”</text>
+    </svg>
+    <figcaption>Example: the drug skill. Some people clear a medicine from their body slowly, so a normal dose can be too much for them.</figcaption>
+  </figure>
+  <p>The danger is a report that looks fine and is wrong. The program does not crash, so nobody notices. This work went looking for those cases.</p>
+</section>
+
+<section>
+  <h2>How the checking works</h2>
   <p class="sub">Four ideas, and then the list.</p>
 
   <div class="step">
@@ -278,8 +301,8 @@ footer{padding:40px 0 0;color:var(--ink-3);font-size:.88rem}
 
   <div class="callout">
     <h3>Why so many of these are the same bug</h3>
-    <p>Fourteen of the 37 come from one thing: a value that is not a number reaching a decision. In these files, an unreadable measurement can arrive written as <code class="mono">nan</code> (“not a number”) or <code class="mono">inf</code> (infinity), and every file reader here accepts both, because each only checks that the text parses as a number.</p>
-      <p>The damage comes next. A decision is a chain of comparisons — is it above this, is it below that — and <em>every comparison against</em> <code class="mono">nan</code> <em>is false</em>. Greater than: false. Less than: false. Equal: false. So no test fires, nothing is flagged, and control falls off the end of the chain onto whatever the final branch happens to be. In five of these skills that last branch is the confident one. Garbage goes in and a clean, specific, wrong answer comes out.</p>
+    <p>Nine of the 37 involve one thing: a value that is missing or not a real number reaching a decision. In these files, an unreadable measurement can arrive written as <code class="mono">nan</code> (“not a number”) or <code class="mono">inf</code> (infinity), and several of the file readers here accept both, because they only check that the text parses as a number.</p>
+      <p>The damage comes next. A decision is a chain of comparisons — is it above this, is it below that — and <em>every comparison against</em> <code class="mono">nan</code> <em>is false</em>. Greater than: false. Less than: false. Equal: false. So no test fires, nothing is flagged, and control falls off the end of the chain onto whatever the final branch happens to be. Often that last branch is a confident one. Garbage goes in and a clean, specific, wrong answer comes out.</p>
     <p>The project's own property list opens with the line “NaN, infinity and empty input never produce a confident result”. It fails in six of the eight skills.</p>
   </div>
 
