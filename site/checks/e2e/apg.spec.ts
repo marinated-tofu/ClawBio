@@ -176,6 +176,10 @@ test.describe('dialog: local search (VPLocalSearchBox)', () => {
     await page.goto(SINK)
     await settle(page)
     await page.locator('.VPNavBarSearchButton').click()
+
+    // The search box loads on the first click.
+    await expect(page.locator('#localsearch-input')).toBeFocused()
+
     await page.keyboard.type('vcf')
     const listbox = page.getByRole('listbox')
 

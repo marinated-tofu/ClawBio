@@ -131,10 +131,7 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
       link: '/docs/skills/',
       folders: ['/docs/skills/'],
       groups: [
-        group('Skills', [
-          [`Skill catalogue (${skillCount})`, '/docs/skills/'],
-          ['Skill highlights', '/docs/skills/highlights'],
-        ]),
+        group('Skills', [[`Skill catalogue (${skillCount})`, '/docs/skills/']]),
         { text: 'Core', items: byStatus('mvp') },
         { text: 'Extended', collapsed: true, items: byStatus('planned') },
       ],

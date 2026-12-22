@@ -707,6 +707,10 @@ function skillTitle(h1: string | undefined, name: string, src: string): string {
   return chosen
 }
 
+/** A file of .vitepress/data. */
+const siteData = (file: string): unknown => JSON.parse(readFileSync(join(SITE, '.vitepress/data', file), 'utf8'))
+const plainTags = siteData('skill-tags.json') as Record<string, string[]>
+
 type SkillRecord = SkillIndexEntry & { evidence: NonNullable<CatalogSkill['maturity_evidence']>; body: string }
 
 function skillRecord(name: string): SkillRecord {
@@ -715,7 +719,7 @@ function skillRecord(name: string): SkillRecord {
   const fm = data as SkillFrontmatter
   const c: CatalogSkill = catalogByName.get(name) ?? { name }
   const meta = fm.metadata ?? {}
-  const tags = c.tags !== undefined && c.tags.length > 0 ? c.tags : (meta.tags ?? [])
+  const keywords = c.tags !== undefined && c.tags.length > 0 ? c.tags : (meta.tags ?? [])
   return {
     name,
     title: skillTitle(firstH1(content), name, src),
@@ -727,8 +731,9 @@ function skillRecord(name: string): SkillRecord {
     demo: c.demo_command || '',
     license: c.license || fm.license || '',
     author: meta.author || '',
-    tags,
-    category: tags[0] || 'other',
+    tags: plainTags[name] ?? [],
+    keywords,
+    category: keywords[0] || 'other',
     inCatalog: catalogByName.has(name),
     evidence: c.maturity_evidence ?? {},
     chaining: c.chaining_partners ?? [],
@@ -743,7 +748,6 @@ interface SkillGraphData {
   themes: { id: string; name: string }[]
   skills: Record<string, { theme: string; links: string[] }>
 }
-const siteData = (file: string): unknown => JSON.parse(readFileSync(join(SITE, '.vitepress/data', file), 'utf8'))
 const demos = siteData('skill-demos.json') as SkillDemoData
 const graph = siteData('skill-graph.json') as SkillGraphData
 /** A skill's page title, by name; filled before the pages are written. */
@@ -797,7 +801,8 @@ function skillPage(s: SkillRecord, extras: [string, string, string][]): string {
     ['Demo', s.demo && `\`${s.demo}\``],
     ['License', s.license],
     ['Author', s.author],
-    ['Tags', s.tags.map((t) => `\`${t}\``).join(' ')],
+    ['Tags', s.tags.join(', ')],
+    ['Technical keywords', s.keywords.map((t) => `\`${t}\``).join(' ')],
     ['Has tests / demo', s.inCatalog ? `${yesNo(s.evidence.has_tests)} / ${yesNo(s.evidence.has_demo)}` : ''],
     ['Chains with', s.chaining.map((n) => (skillNames.includes(n) ? `[${n}](/skills/${n})` : n)).join(', ')],
   ].filter(([, v]) => v)

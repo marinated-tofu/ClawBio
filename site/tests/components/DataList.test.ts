@@ -151,6 +151,33 @@ describe('dataList', () => {
     w.unmount()
   })
 
+  it('tells a picture above the list what it shows and which card is being read', async () => {
+    expect.hasAssertions()
+
+    const w = mount(DataList, {
+      props: { items, labels, view: { id: 'skill', filters } },
+      slots: { above: `<template #above="s"><i>{{ s.shown.join() }}:{{ s.reading }}</i></template>` },
+      global: { components: { Badge } },
+    })
+    await w.get('#skill-status').setValue('planned')
+
+    expect(w.get('i').text()).toBe('proteomics-qc:')
+
+    const card = w.get('#proteomics-qc')
+    await card.trigger('pointerenter')
+
+    expect(w.get('i').text()).toBe('proteomics-qc:proteomics-qc')
+
+    await card.trigger('pointerleave')
+    await card.trigger('focusin')
+
+    expect(w.get('i').text()).toBe('proteomics-qc:proteomics-qc')
+
+    await card.trigger('focusout')
+
+    expect(w.get('i').text()).toBe('proteomics-qc:')
+  })
+
   it('renders a table with row headers when given columns, and sorts by a column both ways', async () => {
     expect.hasAssertions()
 

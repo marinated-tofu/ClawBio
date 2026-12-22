@@ -23,6 +23,14 @@ export interface ListItem {
   keywords?: string
 }
 
+/** What the list shows now, for a picture of the same items above it. */
+export interface ListState {
+  /** The items the search and filters leave, by id. */
+  shown: string[]
+  /** The card under the pointer or holding the focus, by id; '' for none. */
+  reading: string
+}
+
 export interface ListColumn {
   /** `title`, `badge`, `tags`, or a key of the items' cells. */
   key: string

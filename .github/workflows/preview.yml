@@ -5,9 +5,11 @@ name: Preview site
 # ClawBio/ClawBio (forks), so the production deploy (pages.yml) is never affected. Needs the
 # repo's Pages source set to "Deploy from a branch: gh-pages / (root)".
 
+# site-redesign is left out: the live preview stays as it is until the owner has seen the new design.
+
 on:
   push:
-    branches-ignore: [main, gh-pages]
+    branches-ignore: [main, gh-pages, site-redesign]
   workflow_dispatch:
 
 permissions:

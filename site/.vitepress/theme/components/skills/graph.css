@@ -1,12 +1,17 @@
-/* The skill graph (SkillGraph.vue): the dots, the chosen skill's card and the themes under them. */
+/* The skill graph (SkillGraph.vue): its buttons beside the list's count, the dots under them and the
+   chosen skill's card. The list's grid places the parts. */
 .graph {
-  margin: var(--cb-space-24) 0;
-  border: var(--cb-border-width) solid var(--cb-border);
-  border-radius: var(--cb-radius-sm);
+  display: contents;
+}
+
+.bar {
+  display: flex;
+  gap: var(--cb-space-8);
 }
 
 .stage {
   position: relative;
+  grid-column: 1 / -1;
 }
 
 svg {
@@ -58,14 +63,19 @@ text {
   stroke: var(--cb-accent);
 }
 
-.dim circle.chosen {
+.off {
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+circle.ring {
   stroke: var(--cb-text);
   stroke-width: var(--cb-border-width-2);
 }
 
-.replay,
-.near button,
-.legend button {
+.bar button,
+.shut,
+.near button {
   min-height: var(--cb-space-32);
   padding: 0 var(--cb-space-12);
   border: var(--cb-border-width) solid var(--cb-border);
@@ -75,19 +85,18 @@ text {
   background: var(--cb-bg);
 }
 
-.replay {
-  position: absolute;
-  top: var(--cb-space-12);
-  right: var(--cb-space-12);
+.shut {
+  align-self: end;
+  margin: var(--cb-space-12);
 }
 
 .near button {
   margin: var(--cb-space-4) var(--cb-space-4) 0 0;
 }
 
-.replay:hover,
-.near button:hover,
-.legend button:hover {
+.bar button:hover,
+.shut:hover,
+.near button:hover {
   border-color: var(--cb-border-strong);
 }
 
@@ -135,40 +144,51 @@ text {
   content: '✕' / '';
 }
 
-.legend {
+dialog {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  color: var(--cb-text);
+  background: var(--cb-bg);
+}
+
+dialog[open] {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--cb-space-8);
-  padding: var(--cb-space-12);
-  border-top: var(--cb-border-width) solid var(--cb-border);
+  flex-direction: column;
 }
 
-.legend button::before {
-  display: inline-block;
-  width: var(--cb-space-9-6);
-  height: var(--cb-space-9-6);
-  margin-inline-end: var(--cb-space-8);
-  background: var(--theme);
-  content: '';
+dialog .stage {
+  flex: 1;
+  min-height: 0;
 }
 
-.legend button[aria-pressed='true'] {
-  border-color: var(--cb-accent);
+dialog svg {
+  height: 100%;
 }
 
-/* The graph is drawn a third of its size on a phone: the themes below name the colours, and only the chosen one's name shows. */
+dialog .card {
+  top: auto;
+  bottom: var(--cb-space-12);
+}
+
 @media (width <= 680px) {
-  text {
-    display: none;
+  .stage svg {
+    aspect-ratio: 600 / 640;
   }
 
-  text.lit {
-    display: initial;
-    font-size: var(--cb-font-size-graph);
+  dialog .stage svg {
+    aspect-ratio: auto;
+  }
+
+  text {
+    font-size: var(--cb-font-size-18);
   }
 
   circle {
-    transform: scale(1.6);
+    transform: scale(1.4);
     transform-origin: center;
     transform-box: fill-box;
   }

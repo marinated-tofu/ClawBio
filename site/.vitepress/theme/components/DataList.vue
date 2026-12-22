@@ -5,10 +5,10 @@
 import { computed, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { facetValues, fill, filterOptions, sortItems } from './data-list.ts'
-import type { ListColumn, ListItem, ListLabels, ListView } from './data-list.ts'
+import type { ListColumn, ListItem, ListLabels, ListState, ListView } from './data-list.ts'
 
 const { items, labels, view } = defineProps<{ items: ListItem[]; labels: ListLabels; view: ListView }>()
-defineSlots<{ empty: () => unknown }>()
+defineSlots<{ above?: (state: ListState) => unknown; empty: () => unknown }>()
 
 const href = (link: string): string => (/^https?:/u.test(link) ? link : withBase(link))
 const filters = computed(() => view.filters ?? [])
@@ -57,6 +57,10 @@ const results = computed(() => {
   return column ? sortItems(shown, column, ascending.value) : shown
 })
 
+/** The card being read, and what the slot above the list hears of it. */
+const reading = ref('')
+const state = computed(() => ({ shown: results.value.map((i) => i.id), reading: reading.value }))
+
 function reset(): void {
   query.value = ''
   search.value = ''
@@ -88,9 +92,12 @@ function reset(): void {
       <button type="button" class="reset" @click="reset">{{ labels.reset }}</button>
     </div>
 
-    <p :id="`${view.id}-count`" class="count" role="status" aria-live="polite">
-      {{ fill(labels.count, { shown: results.length, total: items.length }) }}
-    </p>
+    <div class="top">
+      <p :id="`${view.id}-count`" class="count" role="status" aria-live="polite">
+        {{ fill(labels.count, { shown: results.length, total: items.length }) }}
+      </p>
+      <slot name="above" v-bind="state" />
+    </div>
 
     <table v-if="columns.length">
       <caption class="sr-only">
@@ -128,8 +135,17 @@ function reset(): void {
     </table>
 
     <ul v-else class="cards" :aria-label="labels.list">
-      <li v-for="i in results" :id="i.id" :key="i.id" class="card">
-        <div class="info">
+      <li
+        v-for="i in results"
+        :id="i.id"
+        :key="i.id"
+        class="card"
+        @pointerenter="reading = i.id"
+        @pointerleave="reading = ''"
+        @focusin="reading = i.id"
+        @focusout="reading = ''"
+      >
+        <div class="about">
           <h2 class="name">{{ i.title }}</h2>
           <span v-if="i.meta?.length || i.badge" class="meta">
             <template v-if="i.meta?.[0]">{{ i.meta[0] }}</template>
@@ -175,7 +191,7 @@ input,
 select,
 .reset {
   width: 100%;
-  min-height: var(--cb-control-height);
+  height: calc(var(--cb-control-height) + var(--cb-space-4));
   margin-top: var(--cb-space-4);
   padding: var(--cb-space-12);
   border: var(--cb-border-width) solid var(--cb-input-border);
@@ -196,6 +212,13 @@ select,
   border-color: var(--cb-accent);
 }
 
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--cb-space-8) var(--cb-space-12);
+  align-items: center;
+}
+
 .count {
   min-height: var(--cb-chip-row-min);
   font-size: var(--cb-font-size-14);
@@ -212,7 +235,6 @@ select,
   background: var(--cb-bg-3);
 }
 
-/* ---------- cards ---------- */
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -238,7 +260,7 @@ select,
   scroll-margin-top: calc(var(--cb-nav-height) + var(--cb-space-20));
 }
 
-.info {
+.about {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--cb-space-12);
@@ -278,7 +300,6 @@ select,
   min-height: var(--cb-target-min);
 }
 
-/* ---------- table (VitePress' own table style; it scrolls sideways when narrow) ---------- */
 .sort {
   padding: 0;
   border: 0;

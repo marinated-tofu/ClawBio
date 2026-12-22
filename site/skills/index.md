@@ -40,9 +40,10 @@ const view = {
   { key: 'tag', label: 'Tag', all: 'All tags' },
   ],
 }
-// The graph's skills: their pages' titles and descriptions with the graph's themes and links.
+// The graph's words, then its skills: their pages' titles and descriptions with the graph's themes and links.
 const graphLabels = {
   graph: 'Graph of every skill, grouped by theme. The list below has the same skills.',
+  full: 'Full screen',
   replay: 'Replay',
   close: 'Close',
   works: 'Works with',
@@ -64,9 +65,9 @@ const items = skills.map((s) => ({
   meta: [s.version ? `v${s.version.replace(/^v/u, '')}` : '', s.license ? `Licence: ${s.license}` : ''].filter(Boolean),
   badge: s.status === 'mvp' ? STATUS.mvp : STATUS.planned,
   description: s.description,
-  tags: s.tags.slice(0, 6),
+  tags: s.tags,
   facets: { status: s.status, tag: s.tags },
-  keywords: `${s.name} ${s.alias} ${s.tags.join(' ')}`,
+  keywords: `${s.name} ${s.alias} ${s.keywords.join(' ')}`,
 }))
 </script>
 
@@ -78,11 +79,11 @@ Search ClawBio skills by name, scientific task or keyword. Each card links to it
 
 **Core** skills have a runnable demo and tests. **Extended** skills are the rest of the library: each page says how far its skill is, and whether it has tests and a demo ([highlights](./highlights), [skill lifecycle](../guide/concepts/skill-lifecycle)).
 
-Every dot is a skill, coloured by theme; a line joins two that work together. Choose a dot to see what it does, or drag it.
-
-<SkillGraph :skills="graph" :themes="skillGraph.themes" :labels="graphLabels" />
-
 <DataList :items="items" :labels="labels" :view="view">
+
+<template #above="list">
+<SkillGraph :skills="graph" :themes="skillGraph.themes" :labels="graphLabels" :list="list" />
+</template>
 
 <template #empty>
 
@@ -95,6 +96,6 @@ No matching skills. Try a broader search or clear the search box.
 
 ---
 
-Names, descriptions, versions, licences and tags come from each skill’s frontmatter.
+Names, descriptions, versions and licences come from each skill’s frontmatter.
 
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.

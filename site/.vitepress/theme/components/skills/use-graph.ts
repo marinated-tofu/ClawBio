@@ -1,5 +1,5 @@
 // The skill graph's moving parts: where every dot is, dragging one, and playing the layout again.
-import { onBeforeUnmount, onMounted, shallowRef, triggerRef } from 'vue'
+import { onBeforeUnmount, onMounted, shallowRef, triggerRef, watch } from 'vue'
 import type { Ref, ShallowRef } from 'vue'
 import { bodyAt, step } from './force.ts'
 import type { Body, Size } from './force.ts'
@@ -15,20 +15,30 @@ export interface Graph extends Pick<Layout, 'links' | 'near'> {
   grab: (event: PointerEvent, i: number, onTap: () => void) => void
 }
 
-/** `layout` is read once: the skills are the page's own data, set at the build. */
-export function useGraph(layout: () => Layout, size: Size, svg: Readonly<Ref<SVGSVGElement | null>>): Graph {
-  const { links, near, places } = layout()
-  /** Every dot near the middle, a little apart (a sunflower's spiral). */
-  const start = (): Body[] =>
-    places.map(([x, y], i) => {
-      const r = 3 * Math.sqrt(i)
-      return bodyAt(size.width / 2 + r * Math.cos(i * 2.4), size.height / 2 + r * Math.sin(i * 2.4), x, y)
-    })
-  const settled = start()
+/** Every dot near the middle, a little apart (a sunflower's spiral). */
+const start = (places: Layout['places'], { width, height }: Size): Body[] =>
+  places.map(([x, y], i) => {
+    const r = 3 * Math.sqrt(i)
+    return bodyAt(width / 2 + r * Math.cos(i * 2.4), height / 2 + r * Math.sin(i * 2.4), x, y)
+  })
+
+/** Every dot where the layout comes to rest. */
+function settle({ links, places }: Layout, size: Size): Body[] {
+  const bodies = start(places, size)
   for (let heat = 1; heat > SETTLED; heat *= COOL) {
-    step(settled, links, heat, size)
+    step(bodies, links, heat, size)
   }
-  const bodies = shallowRef(settled)
+  return bodies
+}
+
+/** The skills are the page's own data, set at the build; the drawing's size changes with the room it has. */
+export function useGraph(
+  layout: (size: Size) => Layout,
+  size: Readonly<Ref<Size>>,
+  svg: Readonly<Ref<SVGSVGElement | null>>,
+): Graph {
+  const { links, near } = layout(size.value)
+  const bodies = shallowRef(settle(layout(size.value), size.value))
   let heat = 0
   let held: Body | undefined
   let frame = 0
@@ -38,7 +48,7 @@ export function useGraph(layout: () => Layout, size: Size, svg: Readonly<Ref<SVG
     if (heat > SETTLED || held) {
       frame = requestAnimationFrame(tick)
       heat = Math.max(held ? 0.25 : 0, heat * COOL)
-      step(bodies.value, links, heat, size, held)
+      step(bodies.value, links, heat, size.value, held)
       triggerRef(bodies)
     }
   }
@@ -49,7 +59,7 @@ export function useGraph(layout: () => Layout, size: Size, svg: Readonly<Ref<SVG
   }
   const replay = (): void => {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      bodies.value = start()
+      bodies.value = start(layout(size.value).places, size.value)
       warm(1)
     }
   }
@@ -62,8 +72,8 @@ export function useGraph(layout: () => Layout, size: Size, svg: Readonly<Ref<SVG
       const body = bodies.value[i]
       if (box && body && (held || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 5)) {
         held = body
-        body.x = ((e.clientX - box.left) / box.width) * size.width
-        body.y = ((e.clientY - box.top) / box.height) * size.height
+        body.x = ((e.clientX - box.left) / box.width) * size.value.width
+        body.y = ((e.clientY - box.top) / box.height) * size.value.height
         warm(0.3)
       }
     }
@@ -79,6 +89,10 @@ export function useGraph(layout: () => Layout, size: Size, svg: Readonly<Ref<SVG
     addEventListener('pointerup', drop, { signal })
     addEventListener('pointercancel', drop, { signal })
   }
+  watch(size, (to) => {
+    heat = 0
+    bodies.value = settle(layout(to), to)
+  })
   onMounted(() => {
     seen = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {

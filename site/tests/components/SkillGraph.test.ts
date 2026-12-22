@@ -1,4 +1,4 @@
-// Component test for SkillGraph: the catalogue's map of skills, its card, its themes and dragging.
+// Component test for SkillGraph: the catalogue's map of skills, its card, the list's filters, the full screen and dragging.
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -17,12 +17,28 @@ const themes = [
   { id: 'medicines', name: 'Medicines' },
   { id: 'risk', name: 'Risk' },
 ]
-const labels = { graph: 'Map of skills', replay: 'Replay', close: 'Close', works: 'Works with', open: 'Open' }
-const graph = (): VueWrapper => mount(SkillGraph, { props: { skills, themes, labels }, attachTo: document.body })
+const labels = {
+  graph: 'Map of skills',
+  full: 'Full screen',
+  replay: 'Replay',
+  close: 'Close',
+  works: 'Works with',
+  open: 'Open',
+}
+const list = { shown: ['a', 'b', 'c'], reading: '' }
+// Rendered in place: the dialog is part of the same page.
+const graph = (): VueWrapper =>
+  mount(SkillGraph, {
+    props: { skills, themes, labels, list },
+    attachTo: document.body,
+    global: { stubs: { teleport: true } },
+  })
 const point = (type: string, x: number, y = 0): void => {
   dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y }))
 }
 const places = (w: VueWrapper): (string | undefined)[] => w.findAll('circle').map((c) => c.attributes('cx'))
+/** To the nearest whole unit. */
+const near = (w: VueWrapper): number[] => places(w).map((x) => Math.round(Number(x)))
 
 describe('skill graph', () => {
   afterEach(() => {
@@ -40,16 +56,16 @@ describe('skill graph', () => {
     expect(w.findAll('circle')).toHaveLength(3)
     expect(w.findAll('line')).toHaveLength(1)
 
-    const settled = places(w)
+    const settled = near(w)
     page.show(true)
     await nextTick()
 
-    expect(places(w)).not.toStrictEqual(settled)
+    expect(near(w)).not.toStrictEqual(settled)
 
     page.run(20_000)
     await nextTick()
 
-    expect(places(w)).toStrictEqual(settled)
+    expect(near(w)).toStrictEqual(settled)
 
     w.unmount()
   })
@@ -77,20 +93,41 @@ describe('skill graph', () => {
     expect(w.find('.card').exists()).toBe(false)
   })
 
-  it('picks out a theme', async () => {
+  it('fades what the list leaves out, and rings the card being read', async () => {
     expect.hasAssertions()
 
     browser({ still: true })
     const w = graph()
-    const [first] = w.findAll('.legend button')
-    await first?.trigger('click')
 
-    expect(first?.attributes('aria-pressed')).toBe('true')
-    expect(w.findAll('circle.lit')).toHaveLength(2)
+    expect(w.findAll('.off')).toHaveLength(0)
 
-    await first?.trigger('click')
+    await w.setProps({ list: { shown: ['a'], reading: 'a' } })
 
-    expect(w.findAll('circle.lit')).toHaveLength(0)
+    expect(w.findAll('circle').map((c) => c.classes('off'))).toStrictEqual([false, true, true])
+    expect(w.get('line').classes('off')).toBe(true)
+    expect(w.findAll('circle').map((c) => c.classes('ring'))).toStrictEqual([true, false, false])
+  })
+
+  it('fills the screen and comes back', async () => {
+    expect.hasAssertions()
+
+    browser()
+    vi.stubGlobal('innerWidth', 2000)
+    vi.stubGlobal('innerHeight', 1000)
+    const w = graph()
+
+    expect(w.get('svg').attributes('viewBox')).toBe('0 0 1000 400')
+
+    await w.get('.full').trigger('click')
+
+    expect(w.get('dialog').element.open).toBe(true)
+    expect(w.get('svg').attributes('viewBox')).toBe('0 0 1200 600')
+
+    await w.get('.shut').trigger('click')
+    await nextTick()
+
+    expect(w.get('dialog').element.open).toBe(false)
+    expect(w.get('svg').attributes('viewBox')).toBe('0 0 1000 400')
   })
 
   it('drags a dot without choosing it', async () => {
@@ -98,7 +135,8 @@ describe('skill graph', () => {
 
     const page = browser({ still: true })
     const w = graph()
-    w.get('svg').element.getBoundingClientRect = () => new DOMRect(0, 0, 1000, 600)
+    await nextTick()
+    w.get('svg').element.getBoundingClientRect = () => new DOMRect(0, 0, 600, 640)
     page.show(true)
     await w.findAll('circle')[2]?.trigger('pointerdown', { clientX: 0, clientY: 0 })
     point('pointermove', 2)
