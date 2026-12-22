@@ -22,6 +22,46 @@
   mask: linear-gradient(transparent 20%, var(--cb-text));
 }
 
+/* A herd with words over it fills the first screen, edge to edge. */
+.tall {
+  isolation: isolate;
+  position: relative;
+  border-width: 0 0 var(--cb-border-width);
+}
+
+.tall .pen {
+  height: var(--cb-pen-tall);
+}
+
+.tall .ground {
+  mask: linear-gradient(transparent 34%, var(--cb-text) 80%);
+}
+
+/* The rexes can be reached between the words. */
+.words {
+  position: absolute;
+  z-index: var(--cb-z-100);
+  top: var(--cb-space-48);
+  left: var(--cb-gutter);
+  max-width: min(var(--cb-measure-lead), calc(100% - 2 * var(--cb-gutter)));
+  pointer-events: none;
+}
+
+.words > :deep(*) {
+  pointer-events: auto;
+}
+
+.words :deep(h1) {
+  margin-bottom: var(--cb-space-16);
+  font-size: var(--cb-font-size-hero);
+  line-height: var(--cb-leading-hero);
+}
+
+.words :deep(p) {
+  max-width: var(--cb-measure-hero);
+  font-size: var(--cb-font-size-18);
+}
+
 /* what a tap lands on */
 .walker {
   cursor: pointer;
@@ -111,6 +151,11 @@
   min-height: var(--cb-space-64);
   padding: var(--cb-space-12) var(--cb-space-16);
   border-top: var(--cb-border-width) solid var(--cb-border);
+}
+
+.tall .bar {
+  padding-inline: var(--cb-gutter);
+  background: var(--cb-bg);
 }
 
 .bar p {

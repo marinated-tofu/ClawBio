@@ -269,6 +269,12 @@
   --cb-demo-visual: 250px;
   --cb-demo-pop: 22.5rem;
   --cb-graph-card: 20rem;
+
+  /* the community page: the herd's first screen, the year's events and the egg */
+  --cb-pen-tall: clamp(620px, calc(100svh - 128px), 820px);
+  --cb-stop-height: 480px;
+  --cb-stop-width: 5rem;
+  --cb-nest-max: 440px;
 }
 
 /* ---------- 3. roles: light ---------- */
