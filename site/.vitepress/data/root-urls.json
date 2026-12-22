@@ -16,6 +16,7 @@
   ["/workshop-slides/", "/workshop-slides/", "home/workshop-slides/index.md"],
   ["/workshop-gwas-slides.html", "/workshop-gwas-slides/", "redirects/content.json"],
   ["/workshop-gwas-slides/", "/workshop-gwas-slides/", "home/workshop-gwas-slides/index.md"],
+  ["/events/", "/events/", "home/events/index.md"],
   ["/definitions/", "/definitions/", "home/definitions/index.md"],
   ["/definitions/index.html", "/definitions/", "home/definitions/index.md"],
   ["/releases/v0.7.0/", "/releases/v0.7.0/", "home/releases/v0.7.0/index.md"],

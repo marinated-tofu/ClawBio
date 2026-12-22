@@ -11,6 +11,7 @@ const WALK = [
   `${DOCS}benchmarks/`,
   ROOT,
   `${ROOT}benchmarks/`,
+  `${ROOT}events/`,
   `${DOCS}community/related-projects`,
   `${ROOT}definitions/`,
 ]

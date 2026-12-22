@@ -13,6 +13,7 @@ const pages = {
 const rootPages = {
   'root-landing': rootBase,
   'root-benchmarks': `${rootBase}benchmarks/`,
+  'root-events': `${rootBase}events/`,
   'root-definitions': `${rootBase}definitions/`,
   'root-release-v0.7.0': `${rootBase}releases/v0.7.0/`,
 }

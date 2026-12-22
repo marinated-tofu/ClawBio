@@ -86,8 +86,8 @@ export default defineConfig({
   ],
   // The root pages (home/*.md: the landing page, benchmarks, definitions, a release, the decks) keep
   // the complete titles their frontmatter gives. They are docs pages with the sidebar of the section
-  // that lists them (nav.ts), except the landing page (top bar only) and the two slide decks (full
-  // window, opened in a new tab), which have no sidebar.
+  // that lists them (nav.ts), except the landing page and the Events page (top bar only) and the two
+  // slide decks (full window, opened in a new tab), which have no sidebar.
   transformPageData(pageData) {
     if (pageData.relativePath.startsWith('docs/')) {
       return
@@ -97,13 +97,15 @@ export default defineConfig({
     pageData.frontmatter['pageClass'] = typeof own === 'string' ? `cb-root-page ${own}` : 'cb-root-page'
     pageData.titleTemplate = ':title'
     pageData.frontmatter['layout'] ??= 'doc'
-    if (pageData.frontmatter['layout'] !== 'doc' || pageData.relativePath === 'index.md') {
+    // The landing page and the Events page are laid out in full-width bands (md-sections.ts).
+    const bands = pageData.frontmatter['sections'] === true
+    if (pageData.frontmatter['layout'] !== 'doc' || bands) {
       pageData.frontmatter['sidebar'] = false
       pageData.frontmatter['aside'] = false
       pageData.frontmatter['outline'] = false
     }
-    // cb-home: the landing page, which has no outline bar to keep room for (styles.css).
-    if (pageData.relativePath === 'index.md') {
+    // cb-home: a page in bands, which has no outline bar to keep room for (styles.css).
+    if (bands) {
       pageData.frontmatter['pageClass'] += ' cb-home'
     }
     pageData.frontmatter['editLink'] = false
