@@ -51,10 +51,10 @@ python3 skills/pharmgx-reporter/pharmgx_reporter.py \
   --output <report_dir>
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes | Path to 23andMe, AncestryDNA, or VCF file |
-| `--output` | Yes | Output directory for report and figures |
+| Argument   | Required | Description                               |
+| ---------- | -------- | ----------------------------------------- |
+| `--input`  | Yes      | Path to 23andMe, AncestryDNA, or VCF file |
+| `--output` | Yes      | Output directory for report and figures   |
 
 ### Safety Rules
 

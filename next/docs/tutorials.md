@@ -27,7 +27,7 @@ Hands-on guides to get productive with AI coding tools and ClawBio. Each tutoria
 
 All tutorials assume you have:
 
-* **Python {{ facts.pythonMin }}+** installed
+* **Python 3.11+** installed
 * **Git** installed
 * A **GitHub account**
 * A terminal / command line

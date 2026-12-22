@@ -53,13 +53,13 @@ python3 skills/gwas-prs/gwas_prs.py \
   --output /tmp/prs_demo
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes\* | Path to 23andMe or AncestryDNA raw data file |
-| `--trait` | No | Trait name for PGS Catalog lookup |
-| `--pgs-id` | No | Direct PGS Catalog score ID |
-| `--output` | Yes | Output directory for report and figures |
-| `--demo` | No | Run with synthetic demo patient (~300 SNPs, 6 traits) |
+| Argument   | Required | Description                                           |
+| ---------- | -------- | ----------------------------------------------------- |
+| `--input`  | Yes\*     | Path to 23andMe or AncestryDNA raw data file          |
+| `--trait`  | No       | Trait name for PGS Catalog lookup                     |
+| `--pgs-id` | No       | Direct PGS Catalog score ID                           |
+| `--output` | Yes      | Output directory for report and figures               |
+| `--demo`   | No       | Run with synthetic demo patient (~300 SNPs, 6 traits) |
 
 \*Not required when using `--demo`.
 

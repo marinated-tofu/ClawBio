@@ -58,12 +58,12 @@ python3 skills/equity-scorer/equity_scorer.py \
   --output <report_dir>
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes | Path to multi-sample VCF or ancestry CSV |
-| `--pop-map` | No | CSV mapping sample IDs to population labels |
-| `--output` | Yes | Output directory for report and figures |
-| `--weights` | No | Comma-separated weights for the four HEIM dimensions (default: 0.35,0.25,0.20,0.20) |
+| Argument    | Required | Description                                                                         |
+| ----------- | -------- | ----------------------------------------------------------------------------------- |
+| `--input`   | Yes      | Path to multi-sample VCF or ancestry CSV                                            |
+| `--pop-map` | No       | CSV mapping sample IDs to population labels                                         |
+| `--output`  | Yes      | Output directory for report and figures                                             |
+| `--weights` | No       | Comma-separated weights for the four HEIM dimensions (default: 0.35,0.25,0.20,0.20) |
 
 ### Output
 

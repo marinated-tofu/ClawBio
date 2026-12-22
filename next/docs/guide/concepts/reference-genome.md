@@ -118,55 +118,14 @@ Lightweight extracts committed to the repository for instant use in tutorials an
 | SV calls | Structural variants (DEL, DUP, INV, BND, INS) | `corpas-30x/subsets/sv_calls.vcf.gz` |
 | CNV calls | Copy number variants | `corpas-30x/subsets/cnv_calls.vcf.gz` |
 
-## Contents
-
-```text
-corpas-30x/
-  full/                              # Large VCFs (git-ignored, download on demand)
-    snps.vcf.gz                      # ~174 MB, genome-wide SNP calls
-    indels.vcf.gz                    # ~50 MB, genome-wide indel calls
-    sv.pass.vcf.gz                   # ~865 KB, structural variant calls (PASS only)
-    cnv.vcf.gz                       # ~95 KB, copy number variant calls
-
-  subsets/                           # Lightweight extracts for tutorials and CI
-    chr20_snps_indels.vcf.gz         # Chromosome 20 SNPs + indels
-    pgx_loci.vcf.gz                  # 31 pharmacogenomic loci
-    nutrigx_loci.vcf.gz              # 30 nutrigenomics loci
-    sv_calls.vcf.gz                  # SV calls (copy of full, already small)
-    cnv_calls.vcf.gz                 # CNV calls (copy of full, already small)
-
-  baselines/                         # Frozen expected values for regression tests
-    qc_summary.json                  # Ti/Tv, Het/Hom, variant counts
-
-  regions/                           # rsID lists for subset extraction
-    pgx_rsids.json                   # 31 PGx SNP rsIDs
-    nutrigx_rsids.json               # 30 NutriGx SNP rsIDs
-
-  manifest.json                      # Machine-readable file inventory + checksums
-  CITATION.cff                       # Machine-readable citation
-  run_benchmark.py                   # CI benchmark runner
-```
-
-## Data preparation
-
-Full VCFs are too large for git. To download and prepare the data:
+To generate these subsets from the full VCFs:
 
 ```bash
-## Download full VCFs from Zenodo (~225 MB)
 python scripts/prepare_corpas_30x.py --download
-
-## Generate lightweight subsets (requires bcftools >= 1.17)
 python scripts/prepare_corpas_30x.py --subsets
-
-## Compute QC baselines for regression tests
-python scripts/prepare_corpas_30x.py --baselines
-
-## Verify checksums
-python scripts/prepare_corpas_30x.py --verify
-
-## Or do everything at once
-python scripts/prepare_corpas_30x.py --all
 ```
+
+Requires `bcftools >= 1.17`.
 
 ## How to cite / use
 

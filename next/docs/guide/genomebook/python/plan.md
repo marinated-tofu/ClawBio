@@ -118,7 +118,7 @@ python 11-observatory.py                    # Generate observatory.json
 python 11-observatory.py --summary          # Print terminal summary
 ```
 
-### 3. `site/public/presentations/genomebook/observatory.html` — Live Demo Page
+### 3. `slides/genomebook/observatory.html` — Live Demo Page
 
 Single-page web UI with two panels:
 

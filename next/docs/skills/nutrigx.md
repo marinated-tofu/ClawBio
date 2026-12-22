@@ -44,10 +44,10 @@ python3 skills/nutrigx_advisor/nutrigx_advisor.py \
   --output <report_dir>
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes | Path to 23andMe or AncestryDNA raw data file |
-| `--output` | Yes | Output directory for report and figures |
+| Argument   | Required | Description                                  |
+| ---------- | -------- | -------------------------------------------- |
+| `--input`  | Yes      | Path to 23andMe or AncestryDNA raw data file |
+| `--output` | Yes      | Output directory for report and figures      |
 
 ### Output
 

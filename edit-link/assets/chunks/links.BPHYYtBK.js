@@ -1,0 +1,1 @@
+import{g as e}from"./framework.D0DyH_Bl.js";function t(t){let n=/^https?:/u.test(t),r=n||t.startsWith(`#`)?t:e(t);return n||/^\/docs\/presentations\/.+\.html$/u.test(t)?{href:r,target:`_blank`,rel:`noopener`}:{href:r}}export{t};

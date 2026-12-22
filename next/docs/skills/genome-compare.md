@@ -49,11 +49,11 @@ python3 skills/genome-compare/genome_compare.py \
   --output <report_dir>
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes\* | Path to 23andMe raw data file |
-| `--output` | Yes | Output directory for report and figures |
-| `--demo` | No | Run built-in Corpas vs Church comparison |
+| Argument   | Required | Description                              |
+| ---------- | -------- | ---------------------------------------- |
+| `--input`  | Yes\*     | Path to 23andMe raw data file            |
+| `--output` | Yes      | Output directory for report and figures  |
+| `--demo`   | No       | Run built-in Corpas vs Church comparison |
 
 \*Not required when using `--demo`.
 

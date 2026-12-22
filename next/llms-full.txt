@@ -2279,10 +2279,6 @@ description: >-
 
 # Clinical Trial Finder
 
-::: tip Built
-This project is now a ClawBio skill: [clinical-trial-finder](/skills/clinical-trial-finder).
-:::
-
 **Track**: A - AI Engineers
 **Difficulty**: Beginner
 **Time estimate**: 2-4 hours
@@ -3064,10 +3060,6 @@ description: >-
 
 # PubMed Research Summariser
 
-::: tip Built
-This project is now a ClawBio skill: [pubmed-summariser](/skills/pubmed-summariser).
-:::
-
 **Track**: A - AI Engineers
 **Difficulty**: Beginner
 **Time estimate**: 2-4 hours
@@ -3307,10 +3299,6 @@ description: >-
 ---
 
 # Variant Annotation Pipeline
-
-::: tip Built
-This project is now a ClawBio skill: [variant-annotation](/skills/variant-annotation).
-:::
 
 **Track**: B - Genomics Researchers
 **Difficulty**: Intermediate
@@ -4898,8 +4886,8 @@ Estimated audience size was roughly 40 to 50 people, including bioinformaticians
 
 ### Related Materials
 
-* [ClawBio slides](https://clawbio.ai/docs/presentations/top-1-percent-ai-user/)
-* [README presentations and demos section](/guide/)
+* [ClawBio slides](/presentations/top-1-percent-ai-user/index.html)
+* [README presentations and demos section](/)
 
 ---
 
@@ -6336,9 +6324,8 @@ If you are evaluating ClawBio for commercial use, read a skill's `license`, `mod
 ---
 url: https://clawbio.ai/ClawBio/next/docs/community/brief.md
 description: >-
-  import { data as live } from '../.vitepress/data/site-facts.data.ts' const
-  liveDate = (iso) => { const d = new Date(iso); return [d.getUTCDate(), 'Jan
-  Feb Mar…
+  Use this brief to explain ClawBio to collaborators, researchers, workshop
+  organisers, and funders.
 ---
 
 # ClawBio Brief
@@ -6497,7 +6484,7 @@ The current public skill inventory in `README.md` spans personal genomics, popul
 * **External audit** by Sergey Kornilov / Biostochastics documented in `REMEDIATION-PLAN.md`
 * **UK AI Agent Hackathon 2026 Winner**
 * **Bioinformatics Application Note submitted**
-* as of **{{ liveDate(live.githubDate) }}**, the repository showed **{{ live.stars.toLocaleString('en-GB') }} GitHub stars** and **{{ live.forks.toLocaleString('en-GB') }} forks**
+* as of **29 April 2026**, the repository showed **767 GitHub stars** and **154 forks**
 
 ## Why ClawBio Is Different
 
@@ -6522,10 +6509,10 @@ The original February 2026 meetup context that launched this brief has been arch
 
 ## Links
 
-* **Main README**: [README.md](/guide/)
+* **Main README**: [README.md](/)
 * **Changelog**: [CHANGELOG.md](/community/changelog)
 * **Remediation Plan**: [REMEDIATION-PLAN.md](/benchmarks/remediation-plan)
-* **Slides**: [clawbio.github.io/ClawBio/slides/](https://clawbio.ai/docs/presentations/top-1-percent-ai-user/)
+* **Slides**: [clawbio.github.io/ClawBio/slides/](/presentations/top-1-percent-ai-user/index.html)
 * **Reference Genome**: [docs/reference-genome.md](/guide/concepts/reference-genome)
 * **OpenClaw**: [github.com/openclaw/openclaw](https://github.com/openclaw/openclaw)
 * **ClawHub**: [clawhub.ai](https://clawhub.ai)
@@ -7869,106 +7856,6 @@ ls /tmp/test/
 ---
 
 ---
-url: https://clawbio.ai/ClawBio/next/docs/contributing/design-guidelines.md
-description: >-
-  How ClawBio skills, reports and docs should look, read and behave, and the
-  checks that enforce each rule.
----
-
-# ClawBio design guidelines
-
-These are ClawBio's house rules for anything a person reads or uses: skill reports, chat replies,
-figures and this docs site. They borrow the shape of Apple's
-[Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/):
-a few principles, each with concrete rules. Where a rule can be checked by a machine, it is,
-and the table at the end links to the check.
-
-## Clarity
-
-Readers are clinicians, biologists and students, often in a hurry.
-
-* **Lead with the answer.** A report opens with the finding and its confidence, then the method.
-  `result.json` carries the same summary in `chat_summary_lines` (see the
-  [skill action contract](/guide/concepts/skill-action-contract)).
-* **One idea per figure.** Label axes with units, keep legends next to the data, and give every
-  figure a caption that says what to look at.
-* **Show uncertainty and limits.** Say what the skill did not check, which reference build it
-  used and when a result is not clinical advice.
-
-## Accessibility
-
-Meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA everywhere, in light and dark.
-
-* **Contrast**: text at least 4.5:1 against its background (3:1 for large text, icons and
-  chart marks). Pick colours from the design tokens in `site/.vitepress/theme/tokens.css`,
-  never raw values: the tokens are measured in both schemes.
-* **Keyboard**: everything that works with a mouse works with the keyboard, in a sensible order,
-  with a visible focus ring (`--cb-focus`). Targets are at least 24 by 24 px.
-* **Structure**: one `h1` per page, headings in order, tables with header cells, images with
-  `alt` text that says what the image shows. Diagrams carry a title, a description and their
-  source text (see [Architecture](/guide/concepts/architecture)).
-* **Motion**: no auto-playing animation; anything that moves respects `prefers-reduced-motion`.
-
-## Colour that works for everyone
-
-About 1 in 12 men and 1 in 200 women have a colour-vision deficiency.
-
-* **Never use colour alone.** Every status says its meaning in words, and where space allows an
-  icon or shape too: a badge reads "Advanced" or "Core", an alert has a title, a chart line has a
-  label or marker as well as a colour.
-* **Status colours must stay distinct** with protanopia, deuteranopia and tritanopia, not only
-  with normal vision. The check simulates all three and needs a CIEDE2000 difference of at
-  least 10 between colours that mean different things.
-* **For charts**, use a colour-blind-safe categorical palette (for example Okabe-Ito) and vary
-  lightness or marker shape as well as hue. Avoid red against green.
-
-## Plain language
-
-* Write for a scientist outside your field: short sentences, active voice, define each acronym
-  once. "Variant", not "SNV" in a heading; "the gene that processes codeine", then "CYP2D6".
-* Name the action in buttons and links: "Download the report", not "Click here".
-* Use British spelling in the docs, as the rest of the site does.
-
-## Privacy and synthetic data only
-
-ClawBio handles genomes, so the docs, tests, demos and screenshots use **synthetic data only**.
-
-* **Never** commit, paste or screenshot real patient data: no hospital or biobank records (this
-  includes Sidra Medicine, Qatar Biobank and any other clinical partner), no names with dates of
-  birth, no NHS numbers or medical record numbers, no real raw genotype files.
-* Use the [demo genome](/guide/demo-genome), each skill's `--demo` data and the synthetic
-  fixtures under `tests/` and `skills/*/tests/`. When you need a new example, generate it and
-  say in the file that it is synthetic.
-* Say which skills send data off the machine, and what they send; see
-  [data handling and privacy](/guide/concepts/data-handling).
-
-## Reproducibility
-
-* A result is only useful if someone else can get it again. Skills that use the shared helpers
-  write `reproducibility/commands.sh`, an environment file and checksums
-  (see [Reproducibility](/guide/concepts/reproducibility)).
-* Pin reference data and tool versions, record them in the report, and keep random seeds fixed
-  in demos.
-* Docs numbers (skill counts, Python version) come from the repository at build time, never typed
-  by hand.
-
-## How each rule is enforced
-
-| Rule                                                                                         | Check                                                                                                                                                                                                                                                                          | Runs in                         |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
-| WCAG 2.2 AA on every hand-written page, light and dark, phone and desktop width              | [axe-core](https://github.com/ClawBio/ClawBio/blob/main/site/checks/a11y.ts) (`npm run test:a11y`)                                                                                                                                                                             | Docs site CI, browser job       |
-| Lighthouse accessibility and best practices at 100, performance budgets                      | [Chrome DevTools audit](https://github.com/ClawBio/ClawBio/blob/main/site/checks/devtools.ts) (`npm run test:devtools`)                                                                                                                                                        | Docs site CI, devtools job      |
-| Colours only from design tokens, no inline styles                                            | [stylelint config](https://github.com/ClawBio/ClawBio/blob/main/site/stylelint.config.mts), [design-token lint](https://github.com/ClawBio/ClawBio/blob/main/site/eslint.design.config.ts), [token check](https://github.com/ClawBio/ClawBio/blob/main/site/checks/tokens.mts) | Docs site CI, static-verify job |
-| Status colours distinct under colour-vision deficiency, text at 4.5:1, no colour-only badges | [CVD check](https://github.com/ClawBio/ClawBio/blob/main/site/checks/cvd.mts) (`npm run test:cvd`)                                                                                                                                                                             | Docs site CI, output job        |
-| No secrets, local paths or real patient identifiers in the built site                        | [output guard](https://github.com/ClawBio/ClawBio/blob/main/site/checks/guard.ts) (`npm run guard`)                                                                                                                                                                            | Docs site CI, output job        |
-| Keyboard and ARIA rules in components                                                        | [ESLint with vuejs-accessibility](https://github.com/ClawBio/ClawBio/blob/main/site/eslint.config.ts) (`npm run lint`)                                                                                                                                                         | Docs site CI, static-verify job |
-| Networked skills listed with what they send                                                  | `tests/test_data_handling_doc.py`                                                                                                                                                                                                                                              | CI, test job                    |
-
-Plain language and clarity have no automatic check: reviewers look for them in every pull request.
-
----
-
----
 url: https://clawbio.ai/ClawBio/next/docs/research.md
 description: Active research projects built on ClawBio infrastructure and skills.
 ---
@@ -8281,7 +8168,7 @@ Every AI agent has a SOUL.md (personality, traits, goals). Genomebook adds a sec
 
 The system is seeded with 20 SOUL.md profiles inspired by scientists and inventors who shaped humanity (Einstein, Curie, Turing, Da Vinci, Darwin, Franklin, and others), turning intellectual history into a living, recombinable genetic substrate.
 
-**[Preprint (bioRxiv)](https://www.biorxiv.org/cgi/content/short/2026.03.22.713494v1)** | **[v0.1 Release](https://github.com/ClawBio/ClawBio/releases/tag/genomebook-v0.1)** | **[Live Demo](https://clawbio.ai/docs/presentations/genomebook/demo.html)** | **[Slides](https://clawbio.ai/docs/presentations/genomebook/)** | **[Phylogeny](https://clawbio.ai/docs/presentations/genomebook/phylogeny.html)** | **[PCA](https://clawbio.ai/docs/presentations/genomebook/pca.html)**
+**[Preprint (bioRxiv)](https://www.biorxiv.org/cgi/content/short/2026.03.22.713494v1)** | **[v0.1 Release](https://github.com/ClawBio/ClawBio/releases/tag/genomebook-v0.1)** | **[Live Demo](/presentations/genomebook/demo.html)** | **[Slides](/presentations/genomebook/index.html)** | **[Phylogeny](/presentations/genomebook/phylogeny.html)** | **[PCA](/presentations/genomebook/pca.html)**
 
 ***
 
@@ -8571,67 +8458,6 @@ python /tmp/run_replicates_v2.py
 ---
 
 ---
-url: https://clawbio.ai/ClawBio/next/docs/guide.md
-description: >-
-  ClawBio is a bioinformatics-native skill library for AI agents that an agent,
-  or you, can run locally on genomic data.
----
-
-# Getting started
-
-ClawBio is a bioinformatics-native skill library for AI agents. It ships
-{{ facts.skillCount }} skills ({{ facts.mvpCount }} core) that an agent, or you,
-can run locally on genomic data.
-
-## Install
-
-ClawBio needs Python {{ facts.pythonVersion }}.
-
-::: code-group
-
-```sh [pip]
-pip install clawbio
-```
-
-```sh [conda]
-conda install -c bioconda clawbio
-```
-
-```sh [uv (source checkout)]
-git clone https://github.com/ClawBio/ClawBio.git && cd ClawBio
-uv sync
-```
-
-:::
-
-## Run your first skill
-
-Every skill has a `--demo` mode with bundled data. The pharmacogenomics reporter
-runs against the public [Corpasome demo genome](./demo-genome) in under two seconds:
-
-```sh
-clawbio run pharmgx --demo
-```
-
-From a source checkout, prefix with `uv run python clawbio.py` instead of `clawbio`.
-
-## Use it from your agent
-
-* **Claude Code plugin**: `/plugin marketplace add ClawBio/ClawBio`
-* **Any editor that reads [Agent Skills](https://agentskills.io)**: copy or symlink
-  folders from `skills/` into `~/.agents/skills/`.
-* **Python library**: `from clawbio import run_skill; run_skill("pharmgx", demo=True)`
-
-## Where next
-
-* [Using ClawBio](./usage): library calls, slash commands, your own data, tests.
-* [Concepts](./concepts/architecture): how skills, the orchestrator and the action contract fit together.
-* [Tutorials](/tutorials/): notebooks that walk through building and running skills.
-* [Skill Library](/skills/): search all {{ facts.skillCount }} skills.
-
----
-
----
 url: https://clawbio.ai/ClawBio/next/docs/guide/usage.md
 description: >-
   The README covers install. This page covers everything else: the Python
@@ -8907,69 +8733,14 @@ ClawBio is a collection of modular AI agent skills for bioinformatics, designed 
 ClawBio is easiest to read as a set of layers rather than one monolithic
 agent. Each layer has a narrow responsibility:
 
-| Layer                      | Main Files / Components                                                                | Responsibility                                                                                                                           |
-| -------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Interfaces                 | CLI, Python API, OpenClaw gateway, Claude Code                                         | Accept a user request, collect files, and either name a skill directly or ask for routing.                                               |
-| Skill self-description     | `skills/<name>/SKILL.md`, optional `skills/<name>/INTENTS.json`, `skills/catalog.json` | Describe what the skill does, what inputs it accepts, how it is invoked, and when it should be considered.                               |
-| Routing and planning       | `skills/bio-orchestrator/`, `clawbio/skill_intents.py`, `docs/skill-intents.md`        | Detect file types, headers, keywords, and structured intent descriptors; select a suitable skill or plan a small chain.                  |
-| Runner and safety gate     | `clawbio.py` / `clawbio.run_skill()`                                                   | Validate the selected skill, enforce allowed flags, prepare output directories, and launch the skill script.                             |
-| Specialist skill execution | `skills/<name>/<script>.py` plus skill-local helpers                                   | Run the domain method and produce skill-owned outputs.                                                                                   |
-| Output contract            | `report.md`, `result.json`, `tables/`, `figures/`, `reproducibility/`                  | Return human-readable reports, machine-readable results, preferred artifacts, suggested follow-ups, and replay metadata where supported. |
-
-### Request path
-
-```mermaid
-flowchart TD
-  accTitle: How a ClawBio request runs
-  accDescr: A request arrives from the clawbio CLI, the Python API or an agent host. The Bio Orchestrator or the caller picks a skill. clawbio/cli.py run_skill validates the skill and its flags, records an audit span and runs the skill script as a subprocess, optionally inside the srt sandbox. The script writes report.md, result.json, tables, figures and reproducibility files to the output folder, and the runner returns a structured result, sealed from the model when --sealed is set.
-
-  subgraph IN["Interfaces"]
-    direction LR
-    CLI["clawbio CLI<br/>python clawbio.py"]
-    API["Python API<br/>clawbio.run_skill()"]
-    AG["Agent hosts<br/>Claude Code, OpenClaw,<br/>Hermes, Telegram"]
-  end
-  ORC["skills/bio-orchestrator<br/>file type, header, keywords"]
-  INT["clawbio/skill_intents.py<br/>INTENTS.json descriptors"]
-  subgraph RUN["Runner: clawbio/cli.py run_skill()"]
-    REG["SKILLS registry<br/>+ folder skills"]
-    GATE["flag allow-list,<br/>output folder"]
-    AUD["audit span<br/>clawbio/common/audit.py"]
-    SBX["optional srt sandbox<br/>--sandbox, no network"]
-  end
-  subgraph SK["skills/#lt;name#gt;/"]
-    direction LR
-    MD["SKILL.md<br/>contract"]
-    PY["script.py<br/>+ clawbio/common helpers"]
-  end
-  subgraph OUT["Output folder"]
-    direction LR
-    REP["report.md,<br/>figures/, tables/"]
-    RES["result.json"]
-    RPR["reproducibility/<br/>commands.sh, checksums"]
-  end
-  SEAL["clawbio/privacy.py<br/>--sealed result"]
-  RET["Back to the caller<br/>summary, next steps"]
-
-  AG -->|"free text or file"| ORC
-  INT -.->|"intent descriptors"| ORC
-  ORC -->|"chosen skill"| REG
-  CLI --> REG
-  API --> REG
-  REG --> GATE --> AUD --> SBX -->|"subprocess"| PY
-  MD -.->|"describes"| PY
-  PY --> REP
-  PY --> RES
-  PY --> RPR
-  RES --> SEAL --> RET
-```
-
-Every arrow is code in this repository: `clawbio run <skill>` and `clawbio.run_skill()` both end in
-`clawbio/cli.py` `run_skill()`, which resolves the name against the `SKILLS` registry (plus folder
-skills that only have a `SKILL.md`), refuses flags a skill has not allow-listed, records the run in
-the audit log and starts the script with the current Python. Agent hosts reach the same function; the
-Hermes `clawbio-privacy` plugin (`integrations/hermes/`) adds `--sealed` so genomic results go to the
-user, not the model.
+| Layer | Main Files / Components | Responsibility |
+|-------|-------------------------|----------------|
+| Interfaces | CLI, Python API, OpenClaw gateway, Claude Code | Accept a user request, collect files, and either name a skill directly or ask for routing. |
+| Skill self-description | `skills/<name>/SKILL.md`, optional `skills/<name>/INTENTS.json`, `skills/catalog.json` | Describe what the skill does, what inputs it accepts, how it is invoked, and when it should be considered. |
+| Routing and planning | `skills/bio-orchestrator/`, `clawbio/skill_intents.py`, `docs/skill-intents.md` | Detect file types, headers, keywords, and structured intent descriptors; select a suitable skill or plan a small chain. |
+| Runner and safety gate | `clawbio.py` / `clawbio.run_skill()` | Validate the selected skill, enforce allowed flags, prepare output directories, and launch the skill script. |
+| Specialist skill execution | `skills/<name>/<script>.py` plus skill-local helpers | Run the domain method and produce skill-owned outputs. |
+| Output contract | `report.md`, `result.json`, `tables/`, `figures/`, `reproducibility/` | Return human-readable reports, machine-readable results, preferred artifacts, suggested follow-ups, and replay metadata where supported. |
 
 ## Routing Logic
 
@@ -9011,18 +8782,29 @@ chat sessions.
 
 ## Data Flow
 
-```mermaid
-flowchart TD
-  accTitle: Data flow inside one skill run
-  accDescr: Input files are validated, processed, turned into results and figures, written as result.json and preferred artifacts, assembled into a Markdown report and, for skills that use the shared helpers, exported with replay commands, an environment file and checksums.
-
-  A["Input File(s)"] --> B["Validation (file type, format, size checks)"]
-  B --> C["Processing (skill-specific computation)"]
-  C --> D["Results (tables, metrics, intermediate files)"]
-  D --> E["Visualisation (matplotlib/seaborn figures)"]
-  E --> F["Structured Output (result.json + preferred artifacts)"]
-  F --> G["Report Assembly (markdown + embedded figures)"]
-  G -.->|"where supported"| H["Optional Reproducibility Export (helper-backed commands, environment, checksums)"]
+```text
+Input File(s)
+    │
+    ▼
+Validation (file type, format, size checks)
+    │
+    ▼
+Processing (skill-specific computation)
+    │
+    ▼
+Results (tables, metrics, intermediate files)
+    │
+    ▼
+Visualisation (matplotlib/seaborn figures)
+    │
+    ▼
+Structured Output (result.json + preferred artifacts)
+    │
+    ▼
+Report Assembly (markdown + embedded figures)
+    │
+    ▼
+Optional Reproducibility Export (helper-backed commands, environment, checksums)
 ```
 
 The same run may also expose UI-facing fields from `result.json`, including
@@ -9100,47 +8882,6 @@ The SKILL.md is the primary artifact. The Python files are supporting code that 
 * Skills can be reviewed as markdown (human-readable)
 * Python code can be tested independently
 * Skills work with any compatible agent platform, not just OpenClaw
-
-## Catalogue, docs and deployment
-
-```mermaid
-flowchart TD
-  accTitle: How the skill catalog and the docs site are built and deployed
-  accDescr: scripts/generate_catalog.py reads every SKILL.md and the SKILLS registry in clawbio/cli.py and writes skills/catalog.json. The docs generator site/.vitepress/scripts/generate.mts turns the repository's Markdown and the catalog into VitePress pages, and VitePress builds them. The Docs site workflow builds and checks every pull request. On main, the Deploy site workflow waits for a green Docs site run, builds clawbio.ai's root pages and docs in one VitePress build (live numbers from build-time data loaders) and publishes clawbio.ai with the docs at /docs/ to GitHub Pages. Forks publish a preview to their own gh-pages branch.
-
-  subgraph SRC["Sources"]
-    direction LR
-    SKMD["skills/*/SKILL.md"]
-    REGY["clawbio/cli.py<br/>SKILLS registry"]
-    MDS["docs/*.md, README.md,<br/>CONTRIBUTING.md, ..."]
-  end
-  GEN["scripts/generate_catalog.py"]
-  CAT["skills/catalog.json"]
-  SGEN["site/.vitepress/scripts/<br/>generate.mts"]
-  VP["vitepress build<br/>site/.vitepress/dist"]
-  subgraph CI["GitHub Actions"]
-    direction LR
-    DOCS["docs.yml: build, axe,<br/>Lighthouse, visual, guard"]
-    PAGES["pages.yml on main:<br/>root pages + /docs/"]
-    PREV["preview.yml on forks:<br/>gh-pages preview"]
-  end
-  LIVE["clawbio.ai<br/>GitHub Pages"]
-
-  SKMD --> GEN
-  REGY --> GEN
-  GEN --> CAT
-  CAT --> SGEN
-  SKMD --> SGEN
-  MDS --> SGEN
-  SGEN --> VP --> DOCS
-  DOCS -->|"green run required"| PAGES --> LIVE
-  VP --> PREV
-```
-
-`skills/catalog.json` is the machine-readable index agents read; CI fails when it is out of date
-with the `SKILL.md` files. The docs site is rebuilt from the same files, so a skill's page, the
-catalogue and the CLI registry cannot drift apart. See
-[site/README.md](/community/) for the checks each docs job runs.
 
 ## Integration with OpenBio
 
@@ -10626,55 +10367,14 @@ Lightweight extracts committed to the repository for instant use in tutorials an
 | SV calls | Structural variants (DEL, DUP, INV, BND, INS) | `corpas-30x/subsets/sv_calls.vcf.gz` |
 | CNV calls | Copy number variants | `corpas-30x/subsets/cnv_calls.vcf.gz` |
 
-## Contents
-
-```text
-corpas-30x/
-  full/                              # Large VCFs (git-ignored, download on demand)
-    snps.vcf.gz                      # ~174 MB, genome-wide SNP calls
-    indels.vcf.gz                    # ~50 MB, genome-wide indel calls
-    sv.pass.vcf.gz                   # ~865 KB, structural variant calls (PASS only)
-    cnv.vcf.gz                       # ~95 KB, copy number variant calls
-
-  subsets/                           # Lightweight extracts for tutorials and CI
-    chr20_snps_indels.vcf.gz         # Chromosome 20 SNPs + indels
-    pgx_loci.vcf.gz                  # 31 pharmacogenomic loci
-    nutrigx_loci.vcf.gz              # 30 nutrigenomics loci
-    sv_calls.vcf.gz                  # SV calls (copy of full, already small)
-    cnv_calls.vcf.gz                 # CNV calls (copy of full, already small)
-
-  baselines/                         # Frozen expected values for regression tests
-    qc_summary.json                  # Ti/Tv, Het/Hom, variant counts
-
-  regions/                           # rsID lists for subset extraction
-    pgx_rsids.json                   # 31 PGx SNP rsIDs
-    nutrigx_rsids.json               # 30 NutriGx SNP rsIDs
-
-  manifest.json                      # Machine-readable file inventory + checksums
-  CITATION.cff                       # Machine-readable citation
-  run_benchmark.py                   # CI benchmark runner
-```
-
-## Data preparation
-
-Full VCFs are too large for git. To download and prepare the data:
+To generate these subsets from the full VCFs:
 
 ```bash
-## Download full VCFs from Zenodo (~225 MB)
 python scripts/prepare_corpas_30x.py --download
-
-## Generate lightweight subsets (requires bcftools >= 1.17)
 python scripts/prepare_corpas_30x.py --subsets
-
-## Compute QC baselines for regression tests
-python scripts/prepare_corpas_30x.py --baselines
-
-## Verify checksums
-python scripts/prepare_corpas_30x.py --verify
-
-## Or do everything at once
-python scripts/prepare_corpas_30x.py --all
 ```
+
+Requires `bcftools >= 1.17`.
 
 ## How to cite / use
 
@@ -10745,7 +10445,7 @@ Hands-on guides to get productive with AI coding tools and ClawBio. Each tutoria
 
 All tutorials assume you have:
 
-* **Python {{ facts.pythonMin }}+** installed
+* **Python 3.11+** installed
 * **Git** installed
 * A **GitHub account**
 * A terminal / command line
@@ -10952,6 +10652,21 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
 
 ***
 
+## Watch it first
+
+A short walkthrough of every step. Pick how you want to set up: the **desktop app** needs no terminal at all, or follow the **Mac** or **Windows** terminal steps. The screens are drawn, not recorded, and the command output is shortened.
+
+:::tabs
+\== Desktop app
+
+\== Mac terminal
+
+\== Windows terminal
+
+:::
+
+***
+
 ## Choose an agent
 
 | Agent              | Made by     | You need                                                                                 | Best for                                                            |
@@ -11070,7 +10785,7 @@ Now paste this into the agent. It installs Python if you do not have it, install
 I am a biologist with no programming experience. Please set up ClawBio for me
 and run its first demo, explaining what you are doing in plain language.
 
-1. Check whether Python {{ facts.pythonMin }} or newer is installed. If it is not, install it
+1. Check whether Python 3.11 or newer is installed. If it is not, install it
    for my operating system and confirm it works.
 2. Install ClawBio with: pip install clawbio
 3. Run: clawbio run pharmgx --demo
@@ -11089,6 +10804,19 @@ Once ClawBio is installed, any agent can run every skill through the `clawbio` c
 
 * **Claude Code**: inside the session type `/plugin marketplace add ClawBio/ClawBio`, then `/plugin install clawbio`.
 * **Codex, Cursor, VS Code, Zed**: each skill is a plain [Agent Skills](https://agentskills.io) folder. Copy the ones you want from `skills/` in the [repository](https://github.com/ClawBio/ClawBio) into `~/.agents/skills/`.
+
+***
+
+## Use it day to day
+
+Two ways to use ClawBio day to day, with a note beside each step on why it helps: inside **Claude Code** with plain-English requests, or on the **command line** and in Python. The screens are drawn, not recorded, and the command output is shortened. [Using ClawBio](/guide/usage) has every command.
+
+:::tabs
+\== In Claude Code
+
+\== Command line
+
+:::
 
 ***
 
@@ -14091,7 +13819,7 @@ Genomic data should not traverse a third-party server to be analysed.
 
 ## Requirements
 
-* Python {{ facts.pythonMin }}+
+* Python 3.11+
 * `mcp>=1.9,<2` — installed automatically by the `[mcp]` extra
 
 ::: warning mcp 2.0
@@ -14994,7 +14722,7 @@ python 11-observatory.py                    # Generate observatory.json
 python 11-observatory.py --summary          # Print terminal summary
 ```
 
-### 3. `site/public/presentations/genomebook/observatory.html` — Live Demo Page
+### 3. `slides/genomebook/observatory.html` — Live Demo Page
 
 Single-page web UI with two panels:
 
@@ -17668,12 +17396,12 @@ python3 skills/equity-scorer/equity_scorer.py \
   --output <report_dir>
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes | Path to multi-sample VCF or ancestry CSV |
-| `--pop-map` | No | CSV mapping sample IDs to population labels |
-| `--output` | Yes | Output directory for report and figures |
-| `--weights` | No | Comma-separated weights for the four HEIM dimensions (default: 0.35,0.25,0.20,0.20) |
+| Argument    | Required | Description                                                                         |
+| ----------- | -------- | ----------------------------------------------------------------------------------- |
+| `--input`   | Yes      | Path to multi-sample VCF or ancestry CSV                                            |
+| `--pop-map` | No       | CSV mapping sample IDs to population labels                                         |
+| `--output`  | Yes      | Output directory for report and figures                                             |
+| `--weights` | No       | Comma-separated weights for the four HEIM dimensions (default: 0.35,0.25,0.20,0.20) |
 
 ### Output
 
@@ -17942,15 +17670,15 @@ python3 skills/galaxy-bridge/galaxy_bridge.py \
 python3 skills/galaxy-bridge/galaxy_bridge.py --demo
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--search` | No | Search Galaxy toolshed by keyword |
-| `--list-categories` | No | List all available tool categories |
-| `--tool-details` | No | Show full details for a tool ID |
-| `--run` | No | Execute a Galaxy tool by ID |
-| `--input` | No | Input file for tool execution |
-| `--output` | No | Output directory for results |
-| `--demo` | No | Run offline FastQC demo |
+| Argument            | Required | Description                        |
+| ------------------- | -------- | ---------------------------------- |
+| `--search`          | No       | Search Galaxy toolshed by keyword  |
+| `--list-categories` | No       | List all available tool categories |
+| `--tool-details`    | No       | Show full details for a tool ID    |
+| `--run`             | No       | Execute a Galaxy tool by ID        |
+| `--input`           | No       | Input file for tool execution      |
+| `--output`          | No       | Output directory for results       |
+| `--demo`            | No       | Run offline FastQC demo            |
 
 ### Output
 
@@ -18196,11 +17924,11 @@ python3 skills/genome-compare/genome_compare.py \
   --output <report_dir>
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes\* | Path to 23andMe raw data file |
-| `--output` | Yes | Output directory for report and figures |
-| `--demo` | No | Run built-in Corpas vs Church comparison |
+| Argument   | Required | Description                              |
+| ---------- | -------- | ---------------------------------------- |
+| `--input`  | Yes\*     | Path to 23andMe raw data file            |
+| `--output` | Yes      | Output directory for report and figures  |
+| `--demo`   | No       | Run built-in Corpas vs Church comparison |
 
 \*Not required when using `--demo`.
 
@@ -18376,12 +18104,12 @@ python3 skills/gwas-lookup/gwas_lookup.py \
   --output /tmp/gwas_lookup_demo
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--rsid` | Yes\* | Variant rsID to query |
-| `--output` | Yes | Output directory for report and tables |
-| `--skip` | No | Comma-separated list of databases to skip |
-| `--demo` | No | Run with pre-fetched demo data for rs3798220 |
+| Argument   | Required | Description                                  |
+| ---------- | -------- | -------------------------------------------- |
+| `--rsid`   | Yes\*     | Variant rsID to query                        |
+| `--output` | Yes      | Output directory for report and tables       |
+| `--skip`   | No       | Comma-separated list of databases to skip    |
+| `--demo`   | No       | Run with pre-fetched demo data for rs3798220 |
 
 \*Not required when using `--demo`.
 
@@ -18554,13 +18282,13 @@ python3 skills/gwas-prs/gwas_prs.py \
   --output /tmp/prs_demo
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes\* | Path to 23andMe or AncestryDNA raw data file |
-| `--trait` | No | Trait name for PGS Catalog lookup |
-| `--pgs-id` | No | Direct PGS Catalog score ID |
-| `--output` | Yes | Output directory for report and figures |
-| `--demo` | No | Run with synthetic demo patient (~300 SNPs, 6 traits) |
+| Argument   | Required | Description                                           |
+| ---------- | -------- | ----------------------------------------------------- |
+| `--input`  | Yes\*     | Path to 23andMe or AncestryDNA raw data file          |
+| `--trait`  | No       | Trait name for PGS Catalog lookup                     |
+| `--pgs-id` | No       | Direct PGS Catalog score ID                           |
+| `--output` | Yes      | Output directory for report and figures               |
+| `--demo`   | No       | Run with synthetic demo patient (~300 SNPs, 6 traits) |
 
 \*Not required when using `--demo`.
 
@@ -20554,10 +20282,10 @@ python3 skills/nutrigx_advisor/nutrigx_advisor.py \
   --output <report_dir>
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes | Path to 23andMe or AncestryDNA raw data file |
-| `--output` | Yes | Output directory for report and figures |
+| Argument   | Required | Description                                  |
+| ---------- | -------- | -------------------------------------------- |
+| `--input`  | Yes      | Path to 23andMe or AncestryDNA raw data file |
+| `--output` | Yes      | Output directory for report and figures      |
 
 ### Output
 
@@ -20926,10 +20654,10 @@ python3 skills/pharmgx-reporter/pharmgx_reporter.py \
   --output <report_dir>
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes | Path to 23andMe, AncestryDNA, or VCF file |
-| `--output` | Yes | Output directory for report and figures |
+| Argument   | Required | Description                               |
+| ---------- | -------- | ----------------------------------------- |
+| `--input`  | Yes      | Path to 23andMe, AncestryDNA, or VCF file |
+| `--output` | Yes      | Output directory for report and figures   |
 
 ### Safety Rules
 
@@ -21630,14 +21358,14 @@ python3 skills/rnaseq-de/rnaseq_de.py \
   --output /tmp/rnaseq_de_demo
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--counts` | Yes\* | Path to gene count matrix (CSV or TSV, genes as rows) |
-| `--metadata` | Yes\* | Path to sample metadata (CSV or TSV) |
-| `--formula` | Yes\* | DESeq2-style design formula (e.g. `~ batch + condition`) |
-| `--contrast` | Yes\* | Contrast specification: `factor,level,reference` |
-| `--output` | Yes | Output directory for report and figures |
-| `--demo` | No | Run with built-in synthetic dataset |
+| Argument     | Required | Description                                              |
+| ------------ | -------- | -------------------------------------------------------- |
+| `--counts`   | Yes\*     | Path to gene count matrix (CSV or TSV, genes as rows)    |
+| `--metadata` | Yes\*     | Path to sample metadata (CSV or TSV)                     |
+| `--formula`  | Yes\*     | DESeq2-style design formula (e.g. `~ batch + condition`) |
+| `--contrast` | Yes\*     | Contrast specification: `factor,level,reference`         |
+| `--output`   | Yes      | Output directory for report and figures                  |
+| `--demo`     | No       | Run with built-in synthetic dataset                      |
 
 \*Not required when using `--demo`.
 
@@ -22149,12 +21877,12 @@ python3 skills/scrna-orchestrator/scrna_orchestrator.py \
   --demo --doublet-method scrublet --output /tmp/scrna_doublet_demo
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes\* | Path to AnnData (.h5ad) file |
-| `--output` | Yes | Output directory |
-| `--demo` | No | Use built-in PBMC3k demo data |
-| `--doublet-method` | No | Doublet detection method (scrublet) |
+| Argument           | Required | Description                         |
+| ------------------ | -------- | ----------------------------------- |
+| `--input`          | Yes\*     | Path to AnnData (.h5ad) file        |
+| `--output`         | Yes      | Output directory                    |
+| `--demo`           | No       | Use built-in PBMC3k demo data       |
+| `--doublet-method` | No       | Doublet detection method (scrublet) |
 
 ### Pipeline Steps
 

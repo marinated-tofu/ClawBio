@@ -78,7 +78,7 @@
 - [Changelog](https://clawbio.ai/docs/community/changelog.md): All notable changes to ClawBio are documented in this file.
 - [Genomics skills, in your editor. No bridge required. | ClawBio](https://clawbio.ai/releases/v0.7.0.md): ClawBio 0.7.0: every skill is a plain Agent Skills folder that Claude Code, Cursor, VS Code, Codex and Zed read directly. The MCP server is deprecated, and 41 pull requests of hardening ship with it.
 - [License](https://clawbio.ai/docs/community/license.md): ClawBio is released under the MIT License.
-- [ClawBio Brief](https://clawbio.ai/docs/community/brief.md): import { data as live } from '../.vitepress/data/site-facts.data.ts' const liveDate = (iso) => { const d = new Date(iso); return [d.getUTCDate(), 'Jan Feb Mar…
+- [ClawBio Brief](https://clawbio.ai/docs/community/brief.md): Use this brief to explain ClawBio to collaborators, researchers, workshop organisers, and funders.
 - [Related projects](https://clawbio.ai/docs/community/related-projects.md): Biology and biomedical AI agent skill projects across GitHub, beside ClawBio, with their readiness for OpenClaw.
 
 #### Contributing
@@ -87,7 +87,6 @@
 - [Build a Skill](https://clawbio.ai/docs/tutorials/build-a-skill.md): Create a complete ClawBio skill from scratch in Google Colab — SKILL.md, Python, demo data, and validation.
 - [Author a Skill](https://clawbio.ai/docs/contributing/author-journey.md): Step-by-step guide to creating a new ClawBio skill from scratch
 - [Integrate a Framework](https://clawbio.ai/docs/contributing/framework-integration.md): Connect your agent framework to ClawBio's skill registry, as Agent Skills or through the CLI
-- [ClawBio design guidelines](https://clawbio.ai/docs/contributing/design-guidelines.md): How ClawBio skills, reports and docs should look, read and behave, and the checks that enforce each rule.
 
 #### Research
 
@@ -103,7 +102,6 @@
 
 #### Getting started
 
-- [Getting started](https://clawbio.ai/docs/guide.md): ClawBio is a bioinformatics-native skill library for AI agents that an agent, or you, can run locally on genomic data.
 - [Using ClawBio](https://clawbio.ai/docs/guide/usage.md): The README covers install. This page covers everything else: the Python library, Claude Code, slash commands, every demo, your own data, tests and dependencies.
 - [Demo Genome — The Corpasome](https://clawbio.ai/docs/guide/demo-genome.md): ClawBio's demo data comes from a real human genome: the 23andMe genotype of Manuel Corpas, published under a CC0 (public domain) license as part of the…
 

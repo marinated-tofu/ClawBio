@@ -59,15 +59,15 @@ python3 skills/galaxy-bridge/galaxy_bridge.py \
 python3 skills/galaxy-bridge/galaxy_bridge.py --demo
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--search` | No | Search Galaxy toolshed by keyword |
-| `--list-categories` | No | List all available tool categories |
-| `--tool-details` | No | Show full details for a tool ID |
-| `--run` | No | Execute a Galaxy tool by ID |
-| `--input` | No | Input file for tool execution |
-| `--output` | No | Output directory for results |
-| `--demo` | No | Run offline FastQC demo |
+| Argument            | Required | Description                        |
+| ------------------- | -------- | ---------------------------------- |
+| `--search`          | No       | Search Galaxy toolshed by keyword  |
+| `--list-categories` | No       | List all available tool categories |
+| `--tool-details`    | No       | Show full details for a tool ID    |
+| `--run`             | No       | Execute a Galaxy tool by ID        |
+| `--input`           | No       | Input file for tool execution      |
+| `--output`          | No       | Output directory for results       |
+| `--demo`            | No       | Run offline FastQC demo            |
 
 ### Output
 

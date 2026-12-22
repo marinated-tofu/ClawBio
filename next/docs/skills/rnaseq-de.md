@@ -51,14 +51,14 @@ python3 skills/rnaseq-de/rnaseq_de.py \
   --output /tmp/rnaseq_de_demo
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--counts` | Yes\* | Path to gene count matrix (CSV or TSV, genes as rows) |
-| `--metadata` | Yes\* | Path to sample metadata (CSV or TSV) |
-| `--formula` | Yes\* | DESeq2-style design formula (e.g. `~ batch + condition`) |
-| `--contrast` | Yes\* | Contrast specification: `factor,level,reference` |
-| `--output` | Yes | Output directory for report and figures |
-| `--demo` | No | Run with built-in synthetic dataset |
+| Argument     | Required | Description                                              |
+| ------------ | -------- | -------------------------------------------------------- |
+| `--counts`   | Yes\*     | Path to gene count matrix (CSV or TSV, genes as rows)    |
+| `--metadata` | Yes\*     | Path to sample metadata (CSV or TSV)                     |
+| `--formula`  | Yes\*     | DESeq2-style design formula (e.g. `~ batch + condition`) |
+| `--contrast` | Yes\*     | Contrast specification: `factor,level,reference`         |
+| `--output`   | Yes      | Output directory for report and figures                  |
+| `--demo`     | No       | Run with built-in synthetic dataset                      |
 
 \*Not required when using `--demo`.
 

@@ -31,6 +31,21 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
 
 ***
 
+## Watch it first
+
+A short walkthrough of every step. Pick how you want to set up: the **desktop app** needs no terminal at all, or follow the **Mac** or **Windows** terminal steps. The screens are drawn, not recorded, and the command output is shortened.
+
+:::tabs
+\== Desktop app
+
+\== Mac terminal
+
+\== Windows terminal
+
+:::
+
+***
+
 ## Choose an agent
 
 | Agent              | Made by     | You need                                                                                 | Best for                                                            |
@@ -149,7 +164,7 @@ Now paste this into the agent. It installs Python if you do not have it, install
 I am a biologist with no programming experience. Please set up ClawBio for me
 and run its first demo, explaining what you are doing in plain language.
 
-1. Check whether Python {{ facts.pythonMin }} or newer is installed. If it is not, install it
+1. Check whether Python 3.11 or newer is installed. If it is not, install it
    for my operating system and confirm it works.
 2. Install ClawBio with: pip install clawbio
 3. Run: clawbio run pharmgx --demo
@@ -168,6 +183,19 @@ Once ClawBio is installed, any agent can run every skill through the `clawbio` c
 
 * **Claude Code**: inside the session type `/plugin marketplace add ClawBio/ClawBio`, then `/plugin install clawbio`.
 * **Codex, Cursor, VS Code, Zed**: each skill is a plain [Agent Skills](https://agentskills.io) folder. Copy the ones you want from `skills/` in the [repository](https://github.com/ClawBio/ClawBio) into `~/.agents/skills/`.
+
+***
+
+## Use it day to day
+
+Two ways to use ClawBio day to day, with a note beside each step on why it helps: inside **Claude Code** with plain-English requests, or on the **command line** and in Python. The screens are drawn, not recorded, and the command output is shortened. [Using ClawBio](/guide/usage) has every command.
+
+:::tabs
+\== In Claude Code
+
+\== Command line
+
+:::
 
 ***
 

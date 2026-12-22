@@ -7,10 +7,6 @@ description: >-
 
 # Clinical Trial Finder
 
-::: tip Built
-This project is now a ClawBio skill: [clinical-trial-finder](/skills/clinical-trial-finder).
-:::
-
 **Track**: A - AI Engineers
 **Difficulty**: Beginner
 **Time estimate**: 2-4 hours

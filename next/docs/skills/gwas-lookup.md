@@ -54,12 +54,12 @@ python3 skills/gwas-lookup/gwas_lookup.py \
   --output /tmp/gwas_lookup_demo
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--rsid` | Yes\* | Variant rsID to query |
-| `--output` | Yes | Output directory for report and tables |
-| `--skip` | No | Comma-separated list of databases to skip |
-| `--demo` | No | Run with pre-fetched demo data for rs3798220 |
+| Argument   | Required | Description                                  |
+| ---------- | -------- | -------------------------------------------- |
+| `--rsid`   | Yes\*     | Variant rsID to query                        |
+| `--output` | Yes      | Output directory for report and tables       |
+| `--skip`   | No       | Comma-separated list of databases to skip    |
+| `--demo`   | No       | Run with pre-fetched demo data for rs3798220 |
 
 \*Not required when using `--demo`.
 

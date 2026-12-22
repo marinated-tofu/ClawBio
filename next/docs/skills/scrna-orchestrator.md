@@ -47,12 +47,12 @@ python3 skills/scrna-orchestrator/scrna_orchestrator.py \
   --demo --doublet-method scrublet --output /tmp/scrna_doublet_demo
 ```
 
-| Argument | Required | Description |
-|----------|----------|-------------|
-| `--input` | Yes\* | Path to AnnData (.h5ad) file |
-| `--output` | Yes | Output directory |
-| `--demo` | No | Use built-in PBMC3k demo data |
-| `--doublet-method` | No | Doublet detection method (scrublet) |
+| Argument           | Required | Description                         |
+| ------------------ | -------- | ----------------------------------- |
+| `--input`          | Yes\*     | Path to AnnData (.h5ad) file        |
+| `--output`         | Yes      | Output directory                    |
+| `--demo`           | No       | Use built-in PBMC3k demo data       |
+| `--doublet-method` | No       | Doublet detection method (scrublet) |
 
 ### Pipeline Steps
 

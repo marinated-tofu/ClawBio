@@ -1,9 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/community/brief.md
 description: >-
-  import { data as live } from '../.vitepress/data/site-facts.data.ts' const
-  liveDate = (iso) => { const d = new Date(iso); return [d.getUTCDate(), 'Jan
-  Feb Mar…
+  Use this brief to explain ClawBio to collaborators, researchers, workshop
+  organisers, and funders.
 ---
 
 # ClawBio Brief
@@ -162,7 +161,7 @@ The current public skill inventory in `README.md` spans personal genomics, popul
 * **External audit** by Sergey Kornilov / Biostochastics documented in `REMEDIATION-PLAN.md`
 * **UK AI Agent Hackathon 2026 Winner**
 * **Bioinformatics Application Note submitted**
-* as of **{{ liveDate(live.githubDate) }}**, the repository showed **{{ live.stars.toLocaleString('en-GB') }} GitHub stars** and **{{ live.forks.toLocaleString('en-GB') }} forks**
+* as of **29 April 2026**, the repository showed **767 GitHub stars** and **154 forks**
 
 ## Why ClawBio Is Different
 
@@ -187,10 +186,10 @@ The original February 2026 meetup context that launched this brief has been arch
 
 ## Links
 
-* **Main README**: [README.md](/guide/)
+* **Main README**: [README.md](/)
 * **Changelog**: [CHANGELOG.md](/community/changelog)
 * **Remediation Plan**: [REMEDIATION-PLAN.md](/benchmarks/remediation-plan)
-* **Slides**: [clawbio.github.io/ClawBio/slides/](https://clawbio.ai/docs/presentations/top-1-percent-ai-user/)
+* **Slides**: [clawbio.github.io/ClawBio/slides/](/presentations/top-1-percent-ai-user/index.html)
 * **Reference Genome**: [docs/reference-genome.md](/guide/concepts/reference-genome)
 * **OpenClaw**: [github.com/openclaw/openclaw](https://github.com/openclaw/openclaw)
 * **ClawHub**: [clawhub.ai](https://clawhub.ai)

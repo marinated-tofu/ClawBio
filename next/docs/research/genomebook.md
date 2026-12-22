@@ -127,7 +127,7 @@ Every AI agent has a SOUL.md (personality, traits, goals). Genomebook adds a sec
 
 The system is seeded with 20 SOUL.md profiles inspired by scientists and inventors who shaped humanity (Einstein, Curie, Turing, Da Vinci, Darwin, Franklin, and others), turning intellectual history into a living, recombinable genetic substrate.
 
-**[Preprint (bioRxiv)](https://www.biorxiv.org/cgi/content/short/2026.03.22.713494v1)** | **[v0.1 Release](https://github.com/ClawBio/ClawBio/releases/tag/genomebook-v0.1)** | **[Live Demo](https://clawbio.ai/docs/presentations/genomebook/demo.html)** | **[Slides](https://clawbio.ai/docs/presentations/genomebook/)** | **[Phylogeny](https://clawbio.ai/docs/presentations/genomebook/phylogeny.html)** | **[PCA](https://clawbio.ai/docs/presentations/genomebook/pca.html)**
+**[Preprint (bioRxiv)](https://www.biorxiv.org/cgi/content/short/2026.03.22.713494v1)** | **[v0.1 Release](https://github.com/ClawBio/ClawBio/releases/tag/genomebook-v0.1)** | **[Live Demo](/presentations/genomebook/demo.html)** | **[Slides](/presentations/genomebook/index.html)** | **[Phylogeny](/presentations/genomebook/phylogeny.html)** | **[PCA](/presentations/genomebook/pca.html)**
 
 ***
 
