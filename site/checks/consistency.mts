@@ -30,6 +30,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import process from 'node:process'
 import { Window } from 'happy-dom'
+import { isDeck } from '../.vitepress/md-links.ts'
 import { HOME_DIST, walk, writeReport } from './lib.ts'
 
 const SITE = join(import.meta.dirname, '..')
@@ -299,20 +300,6 @@ function prose(root: El): string {
   return norm(parts.join(' ').replaceAll(/\S+\.(?:json|md|py|yaml|yml|ts|mts|csv|tsv|html)\b/gu, ' '))
 }
 
-/** A static deck file (public/, served under docs/) or one of the two root slide pages. */
-const DECK_PAGES = new Set(['/workshop-slides/', '/workshop-gwas-slides/', '/workshop-slides', '/workshop-gwas-slides'])
-function isDeckUrl(path: string): boolean {
-  if (DECK_PAGES.has(path)) {
-    return true
-  }
-  const m = /^\/docs\/(presentations\/.+)$/u.exec(path)
-  if (m?.[1] === undefined) {
-    return false
-  }
-  const rel = decodeURI(m[1])
-  const file = rel.endsWith('/') ? `${rel}index.html` : rel
-  return /\.(?:html|pdf)$/u.test(file) && existsSync(join(PUBLIC, file))
-}
 const isStaticDeckFile = (page: string): boolean =>
   page.startsWith('docs/') && existsSync(join(PUBLIC, page.slice('docs/'.length)))
 
@@ -382,7 +369,7 @@ for (const { page, html } of pages) {
       if (target !== '_blank' || !/\bno(?:opener|referrer)\b/u.test(rel)) {
         report('links', `external link not in a new tab: ${label}`)
       }
-    } else if (isDeckUrl(path)) {
+    } else if (isDeck(path)) {
       if (target !== '_blank') {
         report('links', `deck link not in a new tab: ${label}`)
       }

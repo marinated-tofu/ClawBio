@@ -144,7 +144,7 @@ export function rootPageHead(assets: readonly string[], relativePath: string): H
  * The link every static deck gets in its corner, back to the Presentations page, so a deck opened in
  * its own tab is never a dead end. Added to the built copy only: the deck files stay as they are.
  */
-export const deckBackLink = (href: string): string =>
+const deckBackLink = (href: string): string =>
   `<a class="cb-deck-back" href="${href}" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;` +
   'padding:6px 12px;border-radius:16px;background:rgb(13 17 23 / 85%);color:#fff;font:600 13px/1.4 system-ui,sans-serif;' +
   'text-decoration:none">Back to ClawBio</a>'

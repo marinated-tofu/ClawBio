@@ -109,7 +109,7 @@ function button(open: Token, text: string, env: unknown): string {
 }
 
 /** target="_blank" rel="noopener" on raw HTML links to other websites and to decks. */
-export const newTabLinks = (html: string, env: unknown): string =>
+const newTabLinks = (html: string, env: unknown): string =>
   html.replaceAll(/<a\b([^>]*?)\bhref="([^"]*)"([^>]*)>/gu, (tag, pre: string, href: string, post: string) => {
     const attrs = pre + post
     if (/\starget=/u.test(attrs) || /^(?:mailto|tel):|^#/u.test(href)) {

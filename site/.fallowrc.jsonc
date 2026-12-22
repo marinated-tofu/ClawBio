@@ -13,6 +13,8 @@
     "scripts/build.mts",
     // VitePress data loaders: VitePress runs their default export at build time.
     ".vitepress/data/*.data.ts",
+    // The root pages' numbers, imported from Markdown (home/index.md, community/index.md).
+    ".vitepress/data/home-facts.ts",
     // Turns a benchmark run into bench_runs/leaderboard.json (bench-leaderboard.yml).
     "scripts/leaderboard.mts",
     // Browser and output audits (npm run test:a11y, test:sweep, ...); checks/lib.ts is shared by them.
