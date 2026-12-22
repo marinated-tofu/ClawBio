@@ -104,6 +104,7 @@ export const PARTS: Record<string, string> = {
   '.vitepress/parts/deployment/railway.md': 'deployment-railway',
   '.vitepress/parts/deployment/private-cloud.md': 'deployment-private-cloud',
   '.vitepress/parts/hackathon/setup.md': 'hackathon-setup',
+  '.vitepress/parts/hackathon/first-skill.md': 'hackathon-first-skill',
   '.vitepress/parts/hackathon/add-python.md': 'hackathon-add-python',
   '.vitepress/parts/hackathon/submit.md': 'hackathon-submit',
 }

@@ -2,7 +2,7 @@
 title: Contributors
 description: Everyone who has committed to ClawBio on GitHub, with their contribution counts.
 herd:
-  hint: 'Every rex is a contributor. The more commits, the bigger the rex. Choose one to say hello, or tap the ground to feed them.'
+  hint: 'Every rex is a contributor. Choose one to say hello, or tap the ground to feed them.'
   rex: '{name}, commits: {count}'
   profile: 'GitHub profile'
   eaten: 'Eaten by'
@@ -52,11 +52,4 @@ GitHub counts them.
 <VPFeatures :features="members" />
 
 List from the GitHub REST API (`/repos/ClawBio/ClawBio/contributors`),
-read when the site is built ({{ data.source }}). Bots are left out. Want to join them? Start with
-[Contributing](/contributing/).
-
-## About a contributor map
-
-A geographic map of contributors is not shown: GitHub does not record where people are, and the
-free-text location on a profile is optional and unverified. A map would need each contributor to
-opt in with a location of their choice, so it is left out.
+read when the site is built ({{ data.source }}). Bots are left out.

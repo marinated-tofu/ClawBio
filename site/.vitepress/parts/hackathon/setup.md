@@ -3,22 +3,22 @@ title: 'Hackathon setup'
 description: Clone ClawBio, set up your Python environment, and verify everything works.
 ---
 
-# Hackathon setup
+# Hackathon Setup
 
-<Badge type="tip" text="Beginner" /> <Badge type="info" text="~10 min" />
+Beginner · ~10 min
 
 Clone ClawBio, set up your Python environment, and verify everything works by running a demo skill.
 
 ---
 
-## 1. Clone the repository
+## 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ClawBio/ClawBio.git
 cd ClawBio
 ```
 
-## 2. Create a virtual environment
+## 2. Create a Virtual Environment
 
 ```bash
 python3 -m venv .venv
@@ -26,7 +26,7 @@ source .venv/bin/activate  # Linux/macOS
 # .venv\Scripts\activate   # Windows
 ```
 
-## 3. Install dependencies
+## 3. Install Dependencies
 
 ```bash
 pip3 install -e .
@@ -43,7 +43,7 @@ pip3 install pydeseq2        # RNA-seq differential expression
 pip3 install bioblend        # Galaxy Bridge
 ```
 
-## 4. Run a demo
+## 4. Run a Demo
 
 Verify everything works by running a built-in demo:
 
@@ -75,4 +75,4 @@ Install Xcode command line tools: `xcode-select --install`.
 
 ---
 
-Ready? Move on to [Your First Skill](/tutorials/build-a-skill).
+Ready? Move on to [Your First Skill](#your-first-skill).

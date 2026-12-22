@@ -89,7 +89,7 @@ sources:
   - { name: 'ENA', text: 'Raw sequencing reads', art: dna, link: '/docs/skills/ena-fetch' }
   - { name: 'ArrayExpress', text: 'Functional genomics studies', art: grid, link: '/docs/skills/arrayexpress-fetch' }
 herd:
-  hint: 'Every rex is a contributor. The more commits, the bigger the rex. Choose one to say hello, or tap the ground to feed them.'
+  hint: 'Every rex is a contributor. Choose one to say hello, or tap the ground to feed them.'
   rex: '{name}, commits: {count}'
   profile: 'GitHub profile'
   eaten: 'Eaten by'

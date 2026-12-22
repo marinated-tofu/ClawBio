@@ -3,15 +3,15 @@ title: 'Add Python implementation'
 description: Write the Python script that executes your SKILL.md contract.
 ---
 
-# Add Python implementation
+# Add Python Implementation
 
-<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~20 min" />
+Intermediate · ~20 min
 
 Your SKILL.md defines _what_ the skill does. Now write the Python that _executes_ it.
 
 ---
 
-## 1. Script structure
+## 1. Script Structure
 
 Every ClawBio skill script follows the same pattern:
 
@@ -103,7 +103,7 @@ if __name__ == "__main__":
     main()
 ```
 
-## 2. Key conventions
+## 2. Key Conventions
 
 Follow these patterns to keep your skill consistent with the rest of ClawBio:
 
@@ -141,7 +141,7 @@ Every report must include the ClawBio safety disclaimer. Copy it from the templa
 
 Never hardcode `/Users/yourname/...` or absolute paths. Use `Path(__file__).parent` and CLI arguments.
 
-## 3. Test it
+## 3. Test It
 
 ```bash
 # Run with demo data
@@ -156,7 +156,7 @@ python3 skills/my-awesome-skill/my_skill.py \
   --output /tmp/test_output_2
 ```
 
-## 4. Add a figure (optional, bonus points)
+## 4. Add a Figure (Optional, Bonus Points)
 
 Judges love visual output. Add a matplotlib figure:
 

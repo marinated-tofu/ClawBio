@@ -3,15 +3,15 @@ title: 'Test and submit'
 description: Validate your skill, run demo mode, and submit a pull request.
 ---
 
-# Test and submit
+# Test and Submit
 
-<Badge type="tip" text="Beginner" /> <Badge type="info" text="~10 min" />
+Beginner · ~10 min
 
 Validate your skill, run demo mode, and submit a pull request to ClawBio.
 
 ---
 
-## 1. Run the validation check
+## 1. Run the Validation Check
 
 Make sure your SKILL.md and Python script are correct:
 
@@ -49,7 +49,7 @@ else:
 "
 ```
 
-## 2. Test demo mode
+## 2. Test Demo Mode
 
 ```bash
 python3 skills/my-awesome-skill/my_skill.py --demo --output /tmp/submission_test
@@ -62,7 +62,7 @@ Verify:
 - [ ] Report contains the safety disclaimer
 - [ ] No real patient data in demo files or output
 
-## 3. Check your files
+## 3. Check Your Files
 
 Your skill directory should look like this:
 
@@ -76,7 +76,7 @@ skills/my-awesome-skill/
     test_my_skill.py
 ```
 
-## 4. Submit your skill
+## 4. Submit Your Skill
 
 Two options. Use whichever you are more comfortable with.
 
@@ -112,13 +112,13 @@ gh pr create \
 
 If you get stuck on either route, ask a helper.
 
-## What happens next
+## What Happens Next
 
 1. **CI runs**: automated tests check your SKILL.md structure and demo execution
 2. **Review**: a maintainer reviews domain correctness and code quality
-3. **Merge**: once approved, your skill is live in the ClawBio catalogue
+3. **Merge**: once approved, your skill is live in the ClawBio catalog
 
-## Tips for a strong submission
+## Tips for a Strong Submission
 
 - **Domain decisions matter most**. Judges weight these at 40%. Cite real papers, guidelines, or databases for your thresholds.
 - **Demo data should exercise edge cases**. Include at least one variant that triggers a warning or special handling.

@@ -2,6 +2,20 @@
   "$comment": "Findings checks/consistency.mts may still have. Each names its owner and why. A waiver that matches nothing fails the check, so remove one as soon as its fix lands. 'W2' is the root-pages rebuild (site/home/**, theme/home/**); 'main' is the shared shell (nav.ts, config.ts). 'verbatim' is original wording restored word for word (checks/parity.mts compares it with the original): the rules for case, dates and spelling apply only to text that is not from a source.",
   "waivers": [
     {
+      "rule": "spelling",
+      "page": "^docs/tutorials/build-a-skill\\.html$",
+      "detail": "ClawBio catalog",
+      "owner": "verbatim",
+      "reason": "The original sentence of docs.clawbio.ai's Test and Submit page."
+    },
+    {
+      "rule": "chat",
+      "page": "^docs/contributing/index\\.html$",
+      "detail": "all-clawbio",
+      "owner": "verbatim",
+      "reason": "CONTRIBUTING.md links the channel next to the invite; its text is the repository's own."
+    },
+    {
       "rule": "headings",
       "page": "^workshop-(?:gwas-)?slides/index\\.html$",
       "detail": "^(?:\\d+ H1s|title case: )",
@@ -539,7 +553,7 @@
     {
       "rule": "headings",
       "page": "^docs/tutorials/build-a-skill\\.html$",
-      "detail": "^(?:title case: \"2\\. Create Your Skill Directory\"|title case: \"4\\. Add Demo Data\"|title case: \"8\\. Submit Your Skill\")$",
+      "detail": "^title case: \"(?:2\\. Create Your Skill Directory|4\\. Add Demo Data|8\\. Submit Your Skill|2\\. Create a Virtual Environment|Your First Skill|1\\. Create Your Skill Directory|4\\. Add a Figure \\(Optional, Bonus Points\\)|1\\. Run the Validation Check|2\\. Test Demo Mode|3\\. Check Your Files|4\\. Submit Your Skill|What Happens Next|Tips for a Strong Submission)\"$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
     },

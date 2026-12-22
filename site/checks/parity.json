@@ -107,7 +107,7 @@
     }
   ],
   "docs": {
-    "$comment": "The old docs.clawbio.ai pages, by their Markdown in ClawBio/docs. Not compared here: docs/tutorials/30x-wgs-workshop.md and docs/tutorials/variant-interpretation-workshop.md (the site's workshop pages are the clawbio.ai workshop pages, compared above), docs/skills/index.md (the skill catalog is the clawbio.ai skills page, compared above), and the pages the site does not have (deployment/docker, private-cloud, railway, hackathon/add-python, first-skill, setup, submit, tutorials/telegram-bot, the Madrid talk script and a figures README).",
+    "$comment": "The old docs.clawbio.ai pages, by their Markdown in ClawBio/docs. Not compared here: docs/tutorials/30x-wgs-workshop.md and docs/tutorials/variant-interpretation-workshop.md (the site's workshop pages are the clawbio.ai workshop pages, compared above), docs/skills/index.md (the skill catalog is the clawbio.ai skills page, compared above), and the pages the site does not have (deployment/docker, private-cloud, railway, tutorials/telegram-bot, the Madrid talk script and a figures README).",
     "repo": "ClawBio/docs",
     "commit": "109a0e90af7462bf8836da0649dfe2d129fc38ed",
     "pages": [
@@ -257,13 +257,24 @@
         "built": "docs/presentations/crick-science-after-pipelines-2026/index.html"
       },
       {
+        "old": "docs/hackathon/setup.md",
+        "built": "docs/tutorials/build-a-skill.html"
+      },
+      {
+        "old": "docs/hackathon/first-skill.md",
+        "built": "docs/tutorials/build-a-skill.html"
+      },
+      {
+        "old": "docs/hackathon/add-python.md",
+        "built": "docs/tutorials/build-a-skill.html"
+      },
+      {
+        "old": "docs/hackathon/submit.md",
+        "built": "docs/tutorials/build-a-skill.html"
+      },
+      {
         "old": "docs/presentations/index.md",
-        "built": "docs/presentations/index.html",
-        "dropped": {
-          "Exploring a 30x Whole-Genome Sequence": "The deck is not in this repository (not in site/public/presentations), so the site has no page to list.",
-          "End-to-end WGS interpretation workshop": "The deck is not in this repository (not in site/public/presentations), so the site has no page to list.",
-          "The OpenClaw biology skills marketplace pitch": "The deck is not in this repository (not in site/public/presentations), so the site has no page to list."
-        }
+        "built": "docs/presentations/index.html"
       },
       {
         "old": "docs/presentations/latam-genomica-agentica-2026/index.md",
