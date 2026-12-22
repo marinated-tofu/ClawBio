@@ -3,35 +3,23 @@
   "waivers": [
     {
       "pair": "light:tip/warning",
-      "reason": "VitePress Badge colours (tip and warning, mapped to --cb-accent, --cb-warn and --cb-danger) look alike under protanopia or deuteranopia. Every badge shows its name as text (MVP, Planned, Clear, Watch, P0), so no meaning is lost; the palette change that fixes it (as proposed for --cb-warn and --cb-danger below) waits for the owner's approval of the new design system."
+      "reason": "VitePress Badge colours (tip and warning, mapped to --cb-accent, --cb-warn and --cb-danger) look alike under protanopia or deuteranopia. Every badge shows its name as text (MVP, Planned, Clear, Watch, P0), so no meaning is lost; the colours are the owner's finished design."
     },
     {
       "pair": "light:tip/danger",
-      "reason": "VitePress Badge colours (tip and danger, mapped to --cb-accent, --cb-warn and --cb-danger) look alike under protanopia or deuteranopia. Every badge shows its name as text (MVP, Planned, Clear, Watch, P0), so no meaning is lost; the palette change that fixes it (as proposed for --cb-warn and --cb-danger below) waits for the owner's approval of the new design system."
-    },
-    {
-      "pair": "light:warning/danger",
-      "reason": "VitePress Badge colours (warning and danger, mapped to --cb-accent, --cb-warn and --cb-danger) look alike under protanopia or deuteranopia. Every badge shows its name as text (MVP, Planned, Clear, Watch, P0), so no meaning is lost; the palette change that fixes it (as proposed for --cb-warn and --cb-danger below) waits for the owner's approval of the new design system."
+      "reason": "VitePress Badge colours (tip and danger, mapped to --cb-accent, --cb-warn and --cb-danger) look alike under protanopia or deuteranopia. Every badge shows its name as text (MVP, Planned, Clear, Watch, P0), so no meaning is lost; the colours are the owner's finished design."
     },
     {
       "pair": "dark:tip/warning",
-      "reason": "VitePress Badge colours (tip and warning, mapped to --cb-accent, --cb-warn and --cb-danger) look alike under protanopia or deuteranopia. Every badge shows its name as text (MVP, Planned, Clear, Watch, P0), so no meaning is lost; the palette change that fixes it (as proposed for --cb-warn and --cb-danger below) waits for the owner's approval of the new design system."
+      "reason": "VitePress Badge colours (tip and warning, mapped to --cb-accent, --cb-warn and --cb-danger) look alike under protanopia or deuteranopia. Every badge shows its name as text (MVP, Planned, Clear, Watch, P0), so no meaning is lost; the colours are the owner's finished design."
     },
     {
-      "pair": "dark:tip/danger",
-      "reason": "VitePress Badge colours (tip and danger, mapped to --cb-accent, --cb-warn and --cb-danger) look alike under protanopia or deuteranopia. Every badge shows its name as text (MVP, Planned, Clear, Watch, P0), so no meaning is lost; the palette change that fixes it (as proposed for --cb-warn and --cb-danger below) waits for the owner's approval of the new design system."
+      "pair": "light:danger/info",
+      "reason": "VitePress Badge colours (danger red and the neutral info) look alike under protanopia. Every badge shows its name as text, so no meaning is lost."
     },
     {
-      "pair": "dark:warning/danger",
-      "reason": "VitePress Badge colours (warning and danger, mapped to --cb-accent, --cb-warn and --cb-danger) look alike under protanopia or deuteranopia. Every badge shows its name as text (MVP, Planned, Clear, Watch, P0), so no meaning is lost; the palette change that fixes it (as proposed for --cb-warn and --cb-danger below) waits for the owner's approval of the new design system."
-    },
-    {
-      "pair": "light:warn/danger",
-      "reason": "Amber #7d4e00 and red #a40e26 look alike with deuteranopia (ΔE 3.8). Proposal: --cb-warn #6b3e00, --cb-danger #b0306f."
-    },
-    {
-      "pair": "dark:warn/danger",
-      "reason": "Amber #d29922 and red #f85149 look alike with deuteranopia (ΔE 6.7). Proposal: --cb-warn #c08a1e, --cb-danger #ff9bce."
+      "pair": "dark:danger/info",
+      "reason": "VitePress Badge colours (danger red and the neutral info) look alike under protanopia. Every badge shows its name as text, so no meaning is lost."
     }
   ]
 }

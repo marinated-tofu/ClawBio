@@ -33,7 +33,7 @@ stats_results:
 ---
 
 <script setup lang="ts">
-import { VPFeatures } from 'vitepress/theme'
+import { VPFeatures } from 'vitepress/theme-without-fonts'
 </script>
 
 <Badge type="tip" text="Whole-Genome Sequencing Workshop" />

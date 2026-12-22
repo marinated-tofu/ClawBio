@@ -16,7 +16,7 @@ stats:
 ---
 
 <script setup lang="ts">
-import { VPFeatures } from 'vitepress/theme'
+import { VPFeatures } from 'vitepress/theme-without-fonts'
 import { data } from '../.vitepress/data/related-projects.data.ts'
 
 const n = (v: number | undefined): string => (v === undefined ? '?' : v.toLocaleString('en-GB'))

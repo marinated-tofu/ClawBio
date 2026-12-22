@@ -6,6 +6,7 @@ herd:
   rex: '{name}, commits: {count}'
   profile: 'GitHub profile'
   eaten: 'Eaten by'
+  meet: 'Meet a rex'
   feed: 'Drop a DNA snack'
 race:
   again: 'Race again'
@@ -18,7 +19,7 @@ import { data as live } from '../.vitepress/data/site-facts.data.ts'
 import { people } from '../.vitepress/data/people.ts'
 import ContributorHerd from '../.vitepress/theme/components/ContributorHerd.vue'
 import ContributorRace from '../.vitepress/theme/components/ContributorRace.vue'
-import { VPFeatures } from 'vitepress/theme'
+import { VPFeatures } from 'vitepress/theme-without-fonts'
 
 const total = data.contributors.reduce((sum, c) => sum + c.contributions, 0)
 // Each contributor as a VitePress feature card: avatar, login, commit count, linked to GitHub.

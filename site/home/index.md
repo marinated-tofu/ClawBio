@@ -93,6 +93,7 @@ herd:
   rex: '{name}, commits: {count}'
   profile: 'GitHub profile'
   eaten: 'Eaten by'
+  meet: 'Meet a rex'
   feed: 'Drop a DNA snack'
 race:
   again: 'Race again'
@@ -101,7 +102,7 @@ race:
 
 <script setup lang="ts">
 import { withBase } from 'vitepress'
-import { VPButton, VPFeatures } from 'vitepress/theme'
+import { VPButton, VPFeatures } from 'vitepress/theme-without-fonts'
 import ContributorHerd from '../.vitepress/theme/components/ContributorHerd.vue'
 import ContributorRace from '../.vitepress/theme/components/ContributorRace.vue'
 import HelixPrompt from '../.vitepress/theme/components/HelixPrompt.vue'

@@ -66,6 +66,19 @@
       "detail": "^optimized -> optimised",
       "owner": "rule",
       "reason": "vitepress-plugin-llms' hidden note for language models on the landing page (\"Are you an LLM? View /llms.txt for optimized Markdown documentation\"): the plugin's text, never shown."
+    },
+    {
+      "rule": "headings",
+      "page": "^docs/guide/genomebook/data/souls/",
+      "detail": "^title case: \"[^\"]+ \\(\\d{4}-(?:\\d{4})?\\)\"",
+      "owner": "rule",
+      "reason": "A scientist's name and years."
+    },
+    {
+      "rule": "headings|spelling",
+      "page": "^docs/reference/commands/",
+      "owner": "rule",
+      "reason": "Slash commands are read by agents; their files (commands/) are shown as their authors wrote them, as skill files are."
     }
   ]
 }

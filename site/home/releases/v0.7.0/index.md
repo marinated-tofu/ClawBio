@@ -52,7 +52,7 @@ head:
 ---
 
 <script setup lang="ts">
-import { VPFeatures } from 'vitepress/theme'
+import { VPFeatures } from 'vitepress/theme-without-fonts'
 </script>
 
 <Badge type="tip" text="Release v0.7.0 · 3 Sep 2026" />

@@ -17,7 +17,7 @@ options:
 ---
 
 <script setup lang="ts">
-import { VPFeatures } from 'vitepress/theme'
+import { VPFeatures } from 'vitepress/theme-without-fonts'
 </script>
 
 # Deployment

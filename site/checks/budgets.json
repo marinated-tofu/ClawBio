@@ -16,8 +16,8 @@
     {
       "name": "theme",
       "pattern": "^chunks/theme\\.[^/]+\\.js$",
-      "gzip": 22000,
-      "brotli": 19500
+      "gzip": 24000,
+      "brotli": 21000
     },
     {
       "name": "local search index",

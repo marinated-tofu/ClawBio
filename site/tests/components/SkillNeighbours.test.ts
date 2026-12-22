@@ -22,7 +22,7 @@ describe('skill neighbours', () => {
     expect(w.text()).toContain('Works with')
     expect(links.map((a) => a.attributes('href'))).toStrictEqual(['/preview/docs/skills/b', '/preview/docs/skills/c'])
     expect(links[1]?.attributes('aria-label')).toBe('A skill with a very long name indeed')
-    expect(links[1]?.text()).toContain('…')
+    expect(links[1]?.text()).toContain('A skill with a very…')
     expect(w.findAll('line')).toHaveLength(2)
   })
 })

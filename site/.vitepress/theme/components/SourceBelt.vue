@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Two rows of links that drift past each other: the open evidence sources the skills read, each
-// linking to a skill that reads it. They stop while the pointer or the focus is on them, and stand
-// still, wrapped, under reduced motion. The names and texts come from the page's Markdown.
+// linking to a skill that reads it. They stop while the pointer is on them, and stand still,
+// wrapped, while the keyboard's focus is in them and under reduced motion. The names and texts come from the page's Markdown.
 import { computed } from 'vue'
 import { withBase } from 'vitepress'
 import { pixelPath } from './home/pixel-art.ts'
@@ -121,6 +121,25 @@ b {
   to {
     transform: translateX(-50%);
   }
+}
+
+/* With the keyboard's focus in them, all the sources stand in view, as under reduced motion below. */
+.belts:has(a:focus-visible) {
+  mask: none;
+}
+
+.belts:has(a:focus-visible) .belt {
+  width: auto;
+  animation: none;
+}
+
+.vp-doc .belts:has(a:focus-visible) ul {
+  flex-wrap: wrap;
+  row-gap: var(--cb-space-12);
+}
+
+.vp-doc .belts:has(a:focus-visible) .copy {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

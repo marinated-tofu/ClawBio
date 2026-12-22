@@ -85,8 +85,8 @@
   --cb-palette-stain-700: #6b3f8f;
 
   /* ---------- 2. scales ---------- */
-  --cb-font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --cb-font-heading: 'Geist Variable', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cb-font: 'Inter Variable', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cb-font-heading: 'Geist Variable', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --cb-font-mono: 'Geist Mono Variable', ui-monospace, sfmono-regular, menlo, monospace;
 
   /* root pages: the system monospace stack, the decks' SF Mono, and the marketplace's web fonts */
@@ -409,4 +409,24 @@
   --cb-paper-mark: var(--cb-text-body);
   --cb-stain: var(--cb-palette-stain-200);
   --cb-nucleus: var(--cb-palette-stain-700);
+}
+
+/* What stands in until the site's fonts arrive (styles.css): Arial (or its twin on Linux), scaled to their widths and
+   heights, so no line breaks elsewhere when they do. */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 105.33%;
+  ascent-override: 95.9%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 107.09%;
+  ascent-override: 90.6%;
+  descent-override: 22.4%;
+  line-gap-override: 0%;
 }

@@ -6,6 +6,8 @@
 }
 
 .pen {
+  /* Each rex has a z-index by its place, for this pen only. */
+  isolation: isolate;
   position: relative;
   overflow: hidden;
   height: var(--cb-pen-height);
@@ -20,7 +22,9 @@
   mask: linear-gradient(transparent 20%, var(--cb-text));
 }
 
-.pen button {
+/* what a tap lands on */
+.walker {
+  cursor: pointer;
   position: absolute;
   inset: 0 auto auto 0;
   width: var(--cb-rex-1);
@@ -68,7 +72,7 @@
 }
 
 /* the name over the rex that is pointed at */
-.pen button:is(:hover, :focus-visible)::after {
+.walker:is(:hover, .met)::after {
   position: absolute;
   bottom: calc(100% + var(--cb-space-12));
   left: 50%;
@@ -121,7 +125,13 @@
   color: var(--cb-warn);
 }
 
-.feed {
+.buttons {
+  display: flex;
+  flex: none;
+  gap: var(--cb-space-8);
+}
+
+.buttons button {
   flex: none;
   min-height: var(--cb-space-36);
   padding: 0 var(--cb-space-12);
@@ -131,7 +141,7 @@
   color: var(--cb-text);
 }
 
-.feed:hover {
+.buttons button:hover {
   border-color: var(--cb-border-strong);
 }
 

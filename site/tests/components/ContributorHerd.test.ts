@@ -17,6 +17,7 @@ const labels = {
   profile: 'GitHub profile',
   eaten: 'Eaten by',
   feed: 'Drop a DNA snack',
+  meet: 'Meet a rex',
 }
 const herd = (): VueWrapper => mount(ContributorHerd, { props: { people, labels }, attachTo: document.body })
 const size = (): void => {
@@ -36,13 +37,9 @@ describe('contributor herd', () => {
 
     browser()
     const w = herd()
-    const rexes = w.findAll('.pen button')
+    const rexes = w.findAll('.walker')
 
-    expect(rexes.map((r) => r.attributes('aria-label'))).toStrictEqual([
-      'ada, commits: 1,200',
-      'grace, commits: 25',
-      'tu, commits: 1',
-    ])
+    expect(rexes.map((r) => r.attributes('data-name'))).toStrictEqual(['ada', 'grace', 'tu'])
     expect(rexes.map((r) => r.classes().find((c) => c.startsWith('size-')))).toStrictEqual([
       'size-5',
       'size-3',
@@ -53,7 +50,13 @@ describe('contributor herd', () => {
     await rexes[0]?.trigger('click')
 
     expect(w.get('.bar p').text()).toContain('Lead maintainer')
+    expect(w.get('.bar p').text()).toContain('ada, commits: 1,200')
     expect(w.get('.bar a').attributes('href')).toBe('https://github.com/ada')
+
+    await w.get('.buttons button').trigger('click')
+
+    expect(w.get('.bar p').text()).toContain('grace, commits: 25')
+    expect(w.findAll('.walker.met')).toHaveLength(1)
   })
 
   it('walks, and the first to reach a snack eats it', async () => {
@@ -65,12 +68,12 @@ describe('contributor herd', () => {
     page.show(true)
     page.run(12_000)
     page.resize()
-    const [first] = w.findAll('.pen button')
-    await first?.trigger('pointerenter')
-    await first?.trigger('pointerleave')
-    await first?.trigger('focus')
-    await first?.trigger('blur')
-    await w.get('.feed').trigger('click')
+    const [first] = w.findAll('.walker')
+    await first?.trigger('pointerover')
+    await w.get('.ground').trigger('pointerover')
+    await first?.trigger('pointerover')
+    await w.get('.pen').trigger('pointerleave')
+    await w.findAll('.buttons button')[1]?.trigger('click')
 
     expect(w.get('.snack').attributes('hidden')).toBeUndefined()
 

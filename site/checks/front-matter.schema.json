@@ -175,7 +175,7 @@
       "description": "The contributor herd's words (ContributorHerd).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["hint", "rex", "profile", "eaten", "feed"],
+      "required": ["hint", "rex", "profile", "eaten", "feed", "meet"],
       "properties": {
         "hint": {
           "type": "string",
@@ -194,6 +194,10 @@
           "minLength": 1
         },
         "feed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "meet": {
           "type": "string",
           "minLength": 1
         }

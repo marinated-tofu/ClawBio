@@ -18,7 +18,7 @@ import NotFound from 'vitepress/dist/client/theme-default/NotFound.vue'
 const { theme, frontmatter } = useData()
 const stars = facts.stars.toLocaleString('en-GB')
 const github = 'GitHub'
-const starsLabel = `ClawBio on GitHub, ${stars} stars`
+const starsLabel = `${github} ${stars} stars`
 /** A skill page's own skill and neighbours (front matter written by scripts/generate.mts). */
 const graph = computed(
   () => frontmatter.value['graph'] as { title: string; skill: GraphSkill; neighbours: GraphSkill[] } | undefined,
@@ -29,7 +29,7 @@ const graph = computed(
   <DefaultTheme.Layout>
     <template #nav-bar-content-after>
       <a class="cb-stars" :href="theme.socialLinks[0].link" :aria-label="starsLabel" target="_blank" rel="noopener">
-        {{ github }}<span class="count">{{ stars }}</span>
+        {{ github }} <span class="count">{{ stars }}</span>
       </a>
     </template>
     <template #aside-outline-before>

@@ -118,15 +118,21 @@ function benchmarksJsonLd(bench: Pick<BenchData, 'date'>): HeadConfig {
 
 /** The root pages' own head tags: the benchmarks' Dataset. */
 /** Root pages whose first screen sets italic text (the landing and release titles, the definition's citation). */
-const ITALIC_FIRST = new Set(['index.md', 'definitions/index.md', 'releases/v0.7.0/index.md'])
+const ITALIC_FIRST = new Set(['definitions/index.md', 'releases/v0.7.0/index.md'])
 
 export function rootPageHead(assets: readonly string[], relativePath: string): HeadConfig[] {
   const head: HeadConfig[] = []
-  // VitePress preloads only the roman font: italic text in the first screen rewrapped when the
-  // italic font arrived after the first paint (layout shift), so these pages preload it too.
-  const italic = assets.find((file) => /inter-italic-latin\.[\w-]+\.woff2$/u.test(file))
-  if (ITALIC_FIRST.has(relativePath) && italic !== undefined) {
-    head.push(['link', { rel: 'preload', href: italic, as: 'font', type: 'font/woff2', crossorigin: '' }])
+  // The headings' and the text's font, before the first paint: text drawn in a fallback font first
+  // rewraps when its own font arrives (layout shift). Italic text only where the first screen has it.
+  const fonts = ['geist-latin-wght-normal', 'inter-latin-wght-normal']
+  if (ITALIC_FIRST.has(relativePath)) {
+    fonts.push('inter-latin-wght-italic')
+  }
+  for (const font of fonts) {
+    const href = assets.find((file) => file.includes(`/${font}.`))
+    if (href !== undefined) {
+      head.push(['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }])
+    }
   }
   if (relativePath === 'benchmarks/index.md') {
     head.push(benchmarksJsonLd(JSON.parse(readFileSync(leaderboard, 'utf8')) as BenchData))

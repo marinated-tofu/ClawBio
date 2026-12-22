@@ -49,7 +49,7 @@ head:
 ---
 
 <script setup lang="ts">
-import { VPFeatures } from 'vitepress/theme'
+import { VPFeatures } from 'vitepress/theme-without-fonts'
 import { data as bench } from '../../.vitepress/data/leaderboard.data.ts'
 import { percent, siteDates } from '../../.vitepress/data/leaderboard.ts'
 import lb from '../../.vitepress/generated/leaderboard.json'

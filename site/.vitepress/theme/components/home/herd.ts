@@ -23,7 +23,7 @@ interface Walker extends Rex {
 export interface Herd {
   /** Drops a snack at a point of the pen (a random one without a point). */
   feed: (point?: { x: number; y: number }) => void
-  /** The rex under the pointer or focus stands still; -1 for none. */
+  /** The rex under the pointer or focus stands still, in front of the others; -1 for none. */
   hold: (index: number) => void
   stop: () => void
 }
@@ -41,6 +41,9 @@ interface Pen {
 const RUNNERS = 14
 /** The pen's grass starts this far down; above it is sky (and room for names). */
 const HORIZON = 0.34
+
+/** The rex pointed at or focused stands in front of the others (their z-index is how far down they are). */
+const IN_FRONT = 9999
 
 /** Small, repeatable random numbers: the herd starts the same way on every visit. */
 function random(seed: number): () => number {
@@ -181,8 +184,16 @@ export function startHerd({ pen, snack, rexes, onEat }: Pen): Herd {
       }
     },
     hold: (index) => {
+      const before = walkers[held]
+      if (before) {
+        place(before)
+      }
       held = index
-      walkers[index]?.element.classList.remove('running')
+      const w = walkers[index]
+      if (w) {
+        w.element.classList.remove('running')
+        w.element.style.zIndex = String(IN_FRONT)
+      }
     },
     stop: () => {
       cancelAnimationFrame(frame)
