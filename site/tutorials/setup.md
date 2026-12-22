@@ -1,9 +1,9 @@
 ---
-title: 'Set up an AI coding agent'
+title: 'Set Up an AI Coding Agent'
 description: Choose an AI agent, install it, sign in, and run your first ClawBio analysis. Written for biologists who have never used a terminal.
 ---
 
-# Set up an AI coding agent
+# Set Up an AI Coding Agent
 
 <Badge type="tip" text="Beginner" /> <Badge type="info" text="~15 min" />
 

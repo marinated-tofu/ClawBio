@@ -1,24 +1,24 @@
 ---
-title: 'ClawBio hackathons: Agentic Genomics'
+title: 'ClawBio Hackathons: Agentic Genomics'
 description: Build bioinformatics AI agent skills with ClawBio. Recap from our first hackathon at Imperial College London and guide for future events.
 cards1:
   - title: Setup
     details: Clone repo, install dependencies, run a demo. (01 · Beginner · 10 min)
     link: /docs/tutorials/build-a-skill#hackathon-setup
-  - title: Your first skill
+  - title: Your First Skill
     details: Scaffold a skill, write SKILL.md, add demo data. (02 · Beginner · 20 min)
     link: /docs/tutorials/build-a-skill
   - title: Add Python
     details: Implement the skill logic with a CLI endpoint. (03 · Intermediate · 20 min)
     link: /docs/tutorials/build-a-skill#add-python-implementation
-  - title: Test and submit
+  - title: Test and Submit
     details: Validate, test, open a PR. (04 · Beginner · 10 min)
     link: /docs/tutorials/build-a-skill#test-and-submit
 cards2:
-  - title: Agentic tools tutorial
+  - title: Agentic Tools Tutorial
     details: How AI coding agents work, setup options (GitHub Copilot, Claude Code, OpenCode), your first AI-assisted analysis, and context management tips. (Intermediate · 15 min)
     link: /docs/hackathon/agentic-tools
-  - title: ClawBio setup
+  - title: ClawBio Setup
     details: Clone ClawBio, run a demo skill, then build your own following the step-by-step guide. (Beginner · 10 min)
     link: /docs/tutorials/build-a-skill#hackathon-setup
 ---
@@ -27,15 +27,33 @@ cards2:
 import { VPFeatures } from 'vitepress/theme'
 </script>
 
-# ClawBio hackathons: Agentic Genomics
+# ClawBio Hackathons: Agentic Genomics
 
 ![ClawBio Hackathon Banner](/hackathon/img/hackathon-cover.jpg){ width="1200" height="1032" style="border-radius: 12px; margin-bottom: 1.5rem;" }
+
+::: tip Next hackathon: Berlin, Tuesday 18 August 2026
+
+**ClawBio + Nebius Hackathon Berlin: Agentic AI for Genomics.** Impact Hub Berlin,
+12:00 to 18:00. Free, lunch provided, and Nebius credits for the best builds.
+
+Everything for that event lives under **Berlin 2026** in the top navigation:
+
+[The Event](/hackathon/berlin/) &nbsp;&middot;&nbsp;
+[Setup](/hackathon/berlin/setup) &nbsp;&middot;&nbsp;
+[Challenges](/hackathon/berlin/tracks) &nbsp;&middot;&nbsp;
+[Register](https://luma.com/clawbio-q8pw)
+
+The tracks, setup and judging on **this** page are the general hackathon guide, kept
+from the Imperial event. For Berlin, use the Berlin pages: they supersede what is
+below.
+
+:::
 
 ---
 
 ## Hackathon #1: Imperial College London
 
-19 Mar 2026 | Sir Michael Uren Hub, White City Campus
+19 March 2026 | Sir Michael Uren Hub, White City Campus
 
 Our first hackathon brought together 70+ participants from across genomics, AI engineering, proteomics, clinical diagnostics, and epidemiology. In a single afternoon, attendees built and submitted 8 new bioinformatics skills as pull requests to ClawBio.
 
@@ -117,13 +135,13 @@ Want to host a ClawBio hackathon at your institution? [Open an issue](https://gi
 
 ---
 
-## Hackathon guide
+## Hackathon Guide
 
 Everything below is the reusable guide for participating in any ClawBio hackathon. It covers setup, skill building, and submission.
 
 ---
 
-### The problem
+### The Problem
 
 Modern bioinformatics knowledge is fragmented across papers, scripts, and private pipelines. Reproducing even simple analyses often requires reconstructing hidden decisions from incomplete documentation. Only about 1 in 4 computational biology papers can be reproduced without contacting the authors (Garijo et al., PLOS ONE 2013; Collberg and Proebsting, 2016). Meanwhile, general-purpose LLMs hallucinate gene-drug associations, use outdated clinical guidelines, and produce results with no audit trail.
 
@@ -154,13 +172,13 @@ SKILL.md is not just documentation. It is the contract that tells humans and AI 
 
 ---
 
-### Quick path
+### Quick Path
 
 <VPFeatures :features="$frontmatter.cards1" />
 
 Most participants submit their first skill in **90 to 120 minutes**. First-time Git or GitHub users should allow extra time; helpers will be available throughout.
 
-**Starter template**: copy `templates/SKILL-TEMPLATE.md` into your skill directory to get the correct structure immediately. See [Your first skill](/tutorials/build-a-skill) for the full walkthrough.
+**Starter template**: copy `templates/SKILL-TEMPLATE.md` into your skill directory to get the correct structure immediately. See [Your First Skill](/tutorials/build-a-skill) for the full walkthrough.
 
 **Example completed skill**: see the [NutriGx Advisor PR](https://github.com/ClawBio/ClawBio/pull/1) by @drdaviddelorenzo, the first community contribution.
 
@@ -178,7 +196,7 @@ That is it. A focused, well-documented skill with clear domain decisions is bett
 
 ---
 
-### Three themes
+### Three Themes
 
 1. **Gaps in genomics tools**: What analyses are still manual, brittle, or unreproducible? Build a skill that fills one of those gaps.
 2. **Trustworthy agentic approaches**: How do we make AI agents safe for biology? Encode domain decisions and safety rules into SKILL.md so agents execute with proven logic, not hallucinations.
@@ -218,11 +236,11 @@ If you prefer not to install `gh`, you can submit your PR through the GitHub web
 
 ---
 
-### Choose your track
+### Choose Your Track
 
 We have attendees ranging from AI agent engineers with no genomics background to researchers with 40+ years in computational biology. Pick the track that fits you. Each project is labelled as a **90-minute build** (achievable in the afternoon) or a **stretch build** (ambitious, likely a prototype).
 
-#### Track A: AI engineers new to Genomics
+#### Track A: AI Engineers New to Genomics
 
 You build agents, automation, and APIs professionally. You just haven't touched genomic data before. These skills let you apply your engineering strengths to biology using public APIs, no wet-lab knowledge required.
 
@@ -238,7 +256,7 @@ You build agents, automation, and APIs professionally. You just haven't touched 
 - [Drug Label Parser](/hackathon/projects/drug-label-parser)
 - [Multi-Database Aggregator](/hackathon/projects/multi-db-aggregator)
 
-#### Track B: Genomics researchers new to agentic AI
+#### Track B: Genomics Researchers New to Agentic AI
 
 You work with genomic data daily. Wrap your existing expertise into a skill.
 
@@ -253,7 +271,7 @@ You work with genomic data daily. Wrap your existing expertise into a skill.
 - [Variant Annotation Pipeline](/hackathon/projects/variant-annotation)
 - [Single-Cell Cluster Annotator](/hackathon/projects/cell-type-annotator)
 
-#### Track C: Proteomics and multi-omics
+#### Track C: Proteomics and Multi-Omics
 
 ClawBio currently has zero proteomics skills. Build the first one.
 
@@ -267,7 +285,7 @@ ClawBio currently has zero proteomics skills. Build the first one.
 - [Mass Spec QC Skill](/hackathon/projects/mass-spec-qc)
 - [Phosphoproteomics Enricher](/hackathon/projects/phospho-enricher)
 
-#### Track D: Clinical and diagnostic applications
+#### Track D: Clinical and Diagnostic Applications
 
 **All clinical track outputs are educational prototypes only. They must not be used for clinical decision-making or patient management.**
 
@@ -281,7 +299,7 @@ ClawBio currently has zero proteomics skills. Build the first one.
 - [Diagnostic Yield Calculator](/hackathon/projects/diagnostic-yield)
 - [Tumour Mutational Burden](/hackathon/projects/tmb-calculator)
 
-#### Track E: Epidemiology and public Health
+#### Track E: Epidemiology and Public Health
 
 **90-minute builds:**
 
@@ -295,7 +313,7 @@ ClawBio currently has zero proteomics skills. Build the first one.
 
 ---
 
-### Judging criteria
+### Judging Criteria
 
 | Criterion          | Weight |
 | ------------------ | ------ |

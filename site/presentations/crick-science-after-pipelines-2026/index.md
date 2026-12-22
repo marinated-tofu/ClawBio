@@ -1,11 +1,11 @@
 ---
 title: 'Validated skills are necessary but not sufficient for trustworthy agentic genomics'
-description: "Science after pipelines: Manuel Corpas's Crick AI Club talk, recorded 14 Sep 2026, with slides, video and podcast audio."
+description: "Science after pipelines: Manuel Corpas's Crick AI Club talk, recorded 14 September 2026, with slides, video and podcast audio."
 ---
 
 # Validated skills are necessary but not sufficient for trustworthy agentic genomics
 
-Manuel Corpas, Crick AI Club, Francis Crick Institute. Recorded on Zoom, 14 Sep 2026.
+Manuel Corpas, Crick AI Club, Francis Crick Institute. Recorded on Zoom, 14 September 2026.
 
 _Science after pipelines._ This talk asks what changes when scientists direct agents through objectives instead of manually connecting computational tools. It introduces ClawBio's inspectable scientific skills and the separation between reasoning, specification and execution, then uses two pharmacogenomics figures to examine what validated rules improve and what remains outside their guarantee.
 

@@ -1,9 +1,9 @@
 ---
-title: 'Nebius quickstart'
+title: 'Nebius Quickstart'
 description: Put a Nebius Token Factory model in charge of ClawBio skills in about fifteen minutes. The starting point for every Berlin challenge.
 ---
 
-# Nebius quickstart
+# Nebius Quickstart
 
 <Badge type="tip" text="Beginner" /> <Badge type="info" text="~15 min" />
 

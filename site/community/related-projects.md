@@ -8,11 +8,11 @@ stats:
   - title: '6'
     details: Repositories
   - title: 2,000+
-    details: Total skills
+    details: Total Skills
   - title: '3'
-    details: OpenClaw ready
+    details: OpenClaw Ready
   - title: '2'
-    details: Partially ready
+    details: Partially Ready
 ---
 
 <script setup lang="ts">
@@ -102,6 +102,6 @@ Each project's readiness checklist: ✓ has it, ~ in part, — missing.
 
 ---
 
-Data sourced from GitHub, March 2026: descriptions, skill counts and checklists. Stars and forks: {{ data.source }}. Sources: [ClawHub Registry](https://github.com/openclaw/clawhub).
+Data sourced from GitHub · March 2026 · descriptions, skill counts and checklists. Stars and forks: {{ data.source }}. Sources: [ClawHub Registry](https://github.com/openclaw/clawhub).
 
 To submit a skill, follow the OpenClaw SKILL.md template and open a PR.

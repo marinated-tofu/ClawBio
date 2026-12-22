@@ -1,9 +1,9 @@
 ---
-title: 'Berlin challenges'
+title: 'Berlin Challenges'
 description: Three genomics challenges for the ClawBio + Nebius hackathon in Berlin. Paste a prompt into the BioNeMo Research Agent and build on real public data.
 ---
 
-# Berlin challenges
+# Challenges
 
 <Badge type="tip" text="Event" /> <Badge type="info" text="2 h 50 min build time" />
 
@@ -97,8 +97,12 @@ turn segregation evidence into a diagnosis.
 That last part is the point. Any tool can output a ranking. Very few say which variants
 they were not entitled to have an opinion about.
 
-**Your data is on the [Challenge 1 data page](/hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey).** 15 KB,
+<!-- markdownlint-disable MD059 -- the original wording links "here" -->
+
+**Your data is [here](/hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey).** 15 KB,
 downloads instantly, and your agent can fetch it itself.
+
+<!-- markdownlint-enable MD059 -->
 
 ### Paste this into the BioNeMo Research Agent
 

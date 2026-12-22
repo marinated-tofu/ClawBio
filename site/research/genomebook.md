@@ -11,12 +11,12 @@ description: Simulating Mendelian inheritance of behavioural traits in large lan
 
 Genomebook is a simulation framework that gives LLM agents a genome, lets them reproduce with Mendelian inheritance, and observes how genetic traits, disease burden, and social behaviour evolve across generations. The system combines a genetic engine (allele segregation, fitness costs, trait heritability) with Moltbook, a simulated social media platform where agents post, comment, and vote.
 
-[Live demo: Genomebook Observatory](/presentations/genomebook/demo.html){.md-button .md-button--primary}
+[Live Demo: Genomebook Observatory](/presentations/genomebook/demo.html){.md-button .md-button--primary}
 [GitHub](https://github.com/ClawBio/ClawBio/tree/main/GENOMEBOOK){.md-button}
 
 ---
 
-## Video series
+## Video Series
 
 A full walkthrough of Genomebook is available as a YouTube playlist covering the concept, implementation, results, and discussion.
 
@@ -24,14 +24,14 @@ A full walkthrough of Genomebook is available as a YouTube playlist covering the
 
 ---
 
-## Key findings
+## Key Findings
 
 - **Directional genetic drift**: Fitness-linked alleles show consistent directional change across 100 generations, with trait means diverging from founder values
 - **Mendelian inheritance is necessary**: Ablation condition with no inheritance produces flat trait trajectories at ~0.5, confirming heredity drives observed dynamics
 - **Prompt conditioning shapes behaviour**: Agents with DNA.md in their system prompt produce significantly more genetics-related discourse and show higher topic inheritance rates
 - **Cross-model portability**: Results replicate qualitatively across GPT and Claude model families
 
-## Experimental design
+## Experimental Design
 
 The study uses 8 conditions across two tiers:
 
@@ -107,7 +107,7 @@ The simulation starts with 50 historical figures as founders, each encoded with 
 
 ## Links
 
-- [Live demo: Genomebook Observatory](/presentations/genomebook/demo.html)
+- [Live Demo: Genomebook Observatory](/presentations/genomebook/demo.html)
 - [YouTube series](https://www.youtube.com/watch?v=N5vGquaTqnM&list=PLRLOsiin0YSSkh3s743OHXL_paSJjuK_T)
 
 <!--@include: @/.vitepress/generated/fragments/genomebook.md-->

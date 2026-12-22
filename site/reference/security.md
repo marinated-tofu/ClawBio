@@ -9,14 +9,14 @@ ClawBio skills run locally, process sensitive genetic data, and are invoked by A
 
 <!--@include: @/.vitepress/generated/fragments/security.md-->
 
-## Core principles
+## Core Principles
 
 1. **Local execution**: genetic data never leaves the user's machine
 2. **No network access**: skills should not make outbound network calls during analysis
 3. **Filesystem discipline**: skills should only read inputs and write to declared output paths
 4. **No shell injection**: no `eval`, `exec`, or `subprocess` with `shell=True`
 
-## Security checklist for skills
+## Security Checklist for Skills
 
 | Check                | Description                                                           |
 | -------------------- | --------------------------------------------------------------------- |
@@ -27,7 +27,7 @@ ClawBio skills run locally, process sensitive genetic data, and are invoked by A
 | Input validation     | All inputs validated before processing (type, format, size)           |
 | Pinned dependencies  | All dependency versions pinned in requirements                        |
 
-## Best practices for skill authors
+## Best Practices for Skill Authors
 
 - Never import networking libraries in analysis code
 - Never use `eval`, `exec`, or `subprocess` with `shell=True`
@@ -36,3 +36,7 @@ ClawBio skills run locally, process sensitive genetic data, and are invoked by A
 - Include tests with expected output checksums
 - Document all filesystem paths your skill accesses in the SKILL.md
 - Always include the ClawBio safety disclaimer in report output
+
+## Reporting Issues
+
+If you discover a security issue in ClawBio or any published skill, please open a private security advisory on the [GitHub repository](https://github.com/ClawBio/ClawBio/security/advisories).

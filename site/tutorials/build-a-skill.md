@@ -1,9 +1,9 @@
 ---
-title: 'Build a skill'
+title: 'Build a Skill'
 description: Create a complete ClawBio skill from scratch in Google Colab — SKILL.md, Python, demo data, and validation.
 ---
 
-# Build a skill
+# Build a Skill
 
 <Badge type="tip" text="Intermediate" /> <Badge type="info" text="~30 min" />
 
@@ -23,7 +23,7 @@ Open a new Google Colab notebook and install ClawBio:
 !pip install -q -e .
 ```
 
-## 2. Create your skill directory
+## 2. Create Your Skill Directory
 
 Pick a name for your skill. Skill names are lowercase with hyphens:
 
@@ -94,7 +94,7 @@ The agent must NOT override thresholds, invent gene-drug associations,
 or skip safety warnings defined in this SKILL.md.
 ```
 
-## 4. Add demo data
+## 4. Add Demo Data
 
 Create a small synthetic dataset so anyone can test your skill:
 
@@ -113,7 +113,7 @@ Never commit real patient data. Generate synthetic variants that exercise
 your skill's logic without containing identifiable information.
 :::
 
-## 5. Write the Python implementation
+## 5. Write the Python Implementation
 
 ```python
 %%writefile skills/my-awesome-skill/my_skill.py
@@ -160,7 +160,7 @@ if __name__ == "__main__":
     run(args.input, args.output)
 ```
 
-## 6. Test it
+## 6. Test It
 
 ```python
 !python3 skills/my-awesome-skill/my_skill.py \
@@ -175,7 +175,7 @@ Check the output:
 !cat /tmp/my-skill-demo/summary.json
 ```
 
-## 7. Validate your SKILL.md
+## 7. Validate Your SKILL.md
 
 Check that the SKILL.md parses correctly:
 
@@ -196,7 +196,7 @@ else:
     print(f'SKILL.md valid: {meta["name"]} v{meta["version"]}')
 ```
 
-## 8. Submit your skill
+## 8. Submit Your Skill
 
 Once your skill works, submit it to the ClawBio repository. From a local terminal (or Colab):
 

@@ -1,0 +1,94 @@
+{
+  "$comment": "Approved exceptions to word-for-word parity (checks/parity.mts). Each is an old sentence the site shows in other words, with the text it shows instead ('now'; '#' is any number) and the reason. An exception whose sentence is back on the page, or whose 'now' text is gone, fails the check. Kinds: a = no primacy claim (tests/test_public_claims.py); b = Python version read from pyproject.toml; c = live count read at build time; d = Discord invite replaced by the Slack invite (consistency rule 'chat'). Every entry waits for the owner's approval.",
+  "exceptions": [
+    {
+      "kind": "c",
+      "page": "index.html",
+      "sentence": "Public scientific-correctness leaderboard: 161/182 tests passing (88.5%) as of 26 Jul 2026, across 10 of 95 skills, every failure tagged.",
+      "now": "Public scientific-correctness leaderboard: 161/182 tests passing (88.5%) as of 26 Jul 2026, across 10 of # skills, every failure tagged.",
+      "reason": "The skill count is the live one from skills/catalog.json (95 when the old page was written)."
+    },
+    {
+      "kind": "c",
+      "page": "benchmarks.html",
+      "sentence": "10 of 95 skills audited across 3 dimensions: safety, correctness, honesty.",
+      "now": "10 of # skills audited across 3 dimensions: safety, correctness, honesty.",
+      "reason": "The skill count is the live one from skills/catalog.json (95 when the old page was written)."
+    },
+    {
+      "kind": "d",
+      "page": "docs/hackathon/index.md",
+      "sentence": "Primary channel: Discord for technical help, PR reviews, and community",
+      "now": "Primary channel: Slack for technical help, PR reviews, and community",
+      "reason": "The Discord invite no longer works; ClawBio's chat is the Slack workspace."
+    },
+    {
+      "kind": "d",
+      "page": "docs/tutorials/variant-interpretation-workshop-es.md",
+      "sentence": "Comunidad de ClawBio en Discord",
+      "now": "Comunidad de ClawBio en Slack",
+      "reason": "The Discord invite no longer works; ClawBio's chat is the Slack workspace."
+    },
+    {
+      "kind": "d",
+      "page": "docs/tutorials/variant-interpretation-workshop-es.md",
+      "sentence": "Si quieres seguir trabajando con ClawBio tras el hackathon, abre un issue o un pull request en el repositorio de GitHub o pasa por el grupo de WhatsApp y el Discord.",
+      "now": "Si quieres seguir trabajando con ClawBio tras el hackathon, abre un issue o un pull request en el repositorio de GitHub o pasa por el grupo de WhatsApp y el Slack.",
+      "reason": "The Discord invite no longer works; ClawBio's chat is the Slack workspace."
+    }
+  ],
+  "outside": {
+    "$comment": "The same kinds of change in text this check does not compare (code blocks, short labels, repository Markdown), listed so the owner can approve or reject them too.",
+    "items": [
+      {
+        "kind": "a",
+        "where": "(none)",
+        "was": "The first bioinformatics-native AI agent skill library",
+        "now": "(unchanged)",
+        "reason": "No instance in this change: site/home/index.md still says \"The first bioinformatics-native\" (the old landing's H1); README.md upstream already says \"A bioinformatics-native\". tests/test_public_claims.py passes."
+      },
+      {
+        "kind": "b",
+        "where": "site/index.md (agent prompt, code block)",
+        "was": "1. Check whether Python 3.11 or newer is installed.",
+        "now": "1. Check whether Python {{ facts.pythonMin }} or newer is installed. (3.12 today)",
+        "reason": "pyproject.toml requires 3.12."
+      },
+      {
+        "kind": "b",
+        "where": "site/index.md (Quick install, code block)",
+        "was": "pip install clawbio                 # Python 3.11+",
+        "now": "pip install clawbio                 # Python {{ facts.pythonMin }}+",
+        "reason": "pyproject.toml requires 3.12."
+      },
+      {
+        "kind": "b",
+        "where": "site/tutorials/setup.md (agent prompt, code block)",
+        "was": "1. Check whether Python 3.11 or newer is installed.",
+        "now": "1. Check whether Python {{ facts.pythonMin }} or newer is installed.",
+        "reason": "pyproject.toml requires 3.12."
+      },
+      {
+        "kind": "b",
+        "where": "site/tutorials/index.md (Prerequisites)",
+        "was": "Python 3.11+ installed",
+        "now": "Python {{ facts.pythonMin }}+ installed",
+        "reason": "pyproject.toml requires 3.12."
+      },
+      {
+        "kind": "b",
+        "where": "site/reference/mcp.md (Requirements)",
+        "was": "Python 3.11+",
+        "now": "Python {{ facts.pythonMin }}+",
+        "reason": "pyproject.toml requires 3.12."
+      },
+      {
+        "kind": "c",
+        "where": "docs/CLAWBIO-BRIEF.md (community/brief)",
+        "was": "as of 29 April 2026, the repository showed 767 GitHub stars and 154 forks",
+        "now": "the date, stars and forks are <!--fact:...--> markers the generator fills from the GitHub API",
+        "reason": "The words are the original; the numbers and the date are read at build time."
+      }
+    ]
+  }
+}

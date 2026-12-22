@@ -36,7 +36,7 @@ All skills are then available as agent-routable commands. Alternatively, clone t
 
 > **Needs Claude Code 2.1.277+** (`claude --version`, `claude update`): native `AGENTS.md` support landed there, and older versions read only `CLAUDE.md`, which this repo no longer ships. Every other agent reads `AGENTS.md` regardless of version.
 
-## Slash commands
+## Slash Commands
 
 The repository also ships reusable slash commands in [`commands/`](../commands/) for Claude Code and compatible agents:
 

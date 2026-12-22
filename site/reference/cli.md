@@ -1,13 +1,13 @@
 ---
-title: 'CLI reference'
+title: 'CLI Reference'
 description: Complete command-line reference for all ClawBio skills
 ---
 
-# CLI reference
+# CLI Reference
 
 Every ClawBio skill with a Python implementation is invocable via the command line. All skills follow a consistent argument pattern: `--input`, `--output`, and `--demo`.
 
-## ClawBio CLI tools
+## ClawBio CLI Tools
 
 ```bash
 # Scaffold a new skill
@@ -20,7 +20,7 @@ clawbio validate skills/<skill-name>/
 clawbio publish skills/<skill-name>/
 ```
 
-## Skill commands
+## Skill Commands
 
 ### PharmGx Reporter
 
@@ -216,7 +216,7 @@ python3 skills/bio-orchestrator/orchestrator.py \
 python3 skills/bio-orchestrator/orchestrator.py --list-skills
 ```
 
-## Common flags
+## Common Flags
 
 | Flag       | Description                 |
 | ---------- | --------------------------- |

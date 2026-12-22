@@ -1,5 +1,5 @@
 ---
-title: 'Genomics skills, in your editor. No bridge required | ClawBio'
+title: 'Genomics skills, in your editor. No bridge required. | ClawBio'
 description: 'ClawBio 0.7.0: every skill is a plain Agent Skills folder that Claude Code, Cursor, VS Code, Codex and Zed read directly. The MCP server is deprecated, and 41 pull requests of hardening ship with it.'
 layout: doc
 numbers:
@@ -55,9 +55,9 @@ head:
 import { VPFeatures } from 'vitepress/theme'
 </script>
 
-<Badge type="tip" text="Release v0.7.0 · 3 Sep 2026" />
+<Badge type="tip" text="Release v0.7.0 · 3 September 2026" />
 
-# Genomics skills, _in your editor_. No bridge required
+# Genomics skills, _in your editor_. No bridge required.
 
 Every ClawBio skill is a folder: a **SKILL.md** contract, the script that executes it, demo data and tests. Claude Code installs the library as a plugin. Cursor, VS Code, Codex and Zed now read the same folders directly. So the MCP server we shipped in July is retiring, **41 pull requests** of hardening ship with it, and on 25 September we are [at the Broad](#meet) to build agents with you.
 
@@ -106,7 +106,7 @@ clawbio run pharmgx --demo
 
 ## Build your own genomic agent at the Broad {#meet}
 
-### Friday 25 Sep 2026 · Broad Institute, Cambridge MA
+### Friday 25 September 2026 · Broad Institute, Cambridge MA
 
 9am to 4pm ET at 300 Binney Street. One day, real genomic questions, agents that do useful scientific work, then show the room what they found. Hosted with Mo Tanha. Seats are limited.
 
@@ -160,7 +160,7 @@ The tests of any skill a PR touches now run. Skills-only PRs from new contributo
 
 <VPFeatures :features="$frontmatter.numbers" />
 
-Skills and Galaxy tools from `skills/catalog.json`; tests counted from `def test_` definitions in the repository; stars and contributors from the GitHub API on 3 Sep 2026.
+Skills and Galaxy tools from `skills/catalog.json`; tests counted from `def test_` definitions in the repository; stars and contributors from the GitHub API on 3 September 2026.
 
 <Badge type="tip" text="Thank you" />
 
@@ -186,4 +186,4 @@ Six external contributors landed code between 0.6.1 and 0.7.0. Reproducibility b
 [Star on GitHub](https://github.com/ClawBio/ClawBio){.md-button .md-button--primary}
 [Read the docs](/docs/){.md-button}
 
-ClawBio is MIT licensed and local-first. Nothing here sends genomic data anywhere. Written by [Manuel Corpas](https://manuelcorpas.com), 3 Sep 2026.
+ClawBio is MIT licensed and local-first. Nothing here sends genomic data anywhere. Written by [Manuel Corpas](https://manuelcorpas.com), 3 September 2026.

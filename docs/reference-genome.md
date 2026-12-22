@@ -1,4 +1,4 @@
-# Reference genome -- Corpas 30x WGS
+# Reference Genome -- Corpas 30x WGS
 
 ClawBio's reference genome is a real, fully open personal genome: the 30x whole-genome sequence of Manuel Corpas, published under CC0. It serves as the default dataset for demos, tutorials, and regression testing across all ClawBio skills.
 
@@ -34,7 +34,7 @@ This is a fully open personal genome sequenced at 30x depth on Illumina by Dante
 
 ## Use cases
 
-### 1. Personal genome QC dashboard
+### 1. Personal Genome QC Dashboard
 
 Load the variant calls and get an instant quality overview: variant counts by type, Ti/Tv ratio, Het/Hom ratio, chromosome distribution, and pass/fail flags. The "first thing you run" after importing any genome.
 
@@ -44,7 +44,7 @@ Load the variant calls and get an instant quality overview: variant counts by ty
 - "Show me the quality metrics for the reference genome"
 - "Is the Ti/Tv ratio within expected range for a 30x WGS?"
 
-### 2. Pharmacogenomics deep dive
+### 2. Pharmacogenomics Deep Dive
 
 Run the full PharmGx pipeline on a real genome instead of a demo snippet. Star-allele calls across 12 genes, drug interaction cards for 51 medications, and a personalised prescribing report.
 
@@ -54,7 +54,7 @@ Run the full PharmGx pipeline on a real genome instead of a demo snippet. Star-a
 - `clawbio pharmgx --vcf corpas-30x/subsets/pgx_loci.vcf.gz`
 - "What pharmacogenomic variants does the reference genome carry?"
 
-### 3. Structural variant exploration
+### 3. Structural Variant Exploration
 
 Explore DEL, DUP, INV, BND, and INS calls from a real genome. Filter by type and size, check overlap with genes, and visualise SV distributions. This fills a gap since most demos use SNP/indel data only.
 
@@ -64,7 +64,7 @@ Explore DEL, DUP, INV, BND, and INS calls from a real genome. Filter by type and
 - "Show me all structural variants larger than 10kb"
 - "Which genes are disrupted by deletions in this genome?"
 
-### 4. Ancestry and population context
+### 4. Ancestry and Population Context
 
 Run PCA against the SGDP reference panel to see where this European individual clusters. Combine with equity-scorer to show how representation gaps affect interpretation.
 
@@ -74,7 +74,7 @@ Run PCA against the SGDP reference panel to see where this European individual c
 - "Where does the reference genome cluster relative to global populations?"
 - "Compare the Corpas genome against George Church's"
 
-### 5. Nutrigenomics and wellness report
+### 5. Nutrigenomics and Wellness Report
 
 Generate a complete nutrigenomics profile covering 40 SNPs across 13 dietary domains: caffeine metabolism, lactose tolerance, vitamin needs, fat metabolism, and more.
 
@@ -84,7 +84,7 @@ Generate a complete nutrigenomics profile covering 40 SNPs across 13 dietary dom
 - "What does this genome say about caffeine metabolism?"
 - "Generate the full wellness report for the reference genome"
 
-### 6. End-to-end pipeline regression test
+### 6. End-to-End Pipeline Regression Test
 
 A single command that runs QC, PharmGx, NutriGx, ancestry, SV summary, and variant annotation, then compares outputs against frozen baselines. The CI integration point.
 

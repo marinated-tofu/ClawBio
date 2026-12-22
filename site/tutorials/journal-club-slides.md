@@ -1,9 +1,9 @@
 ---
-title: 'Journal club slides'
+title: 'Journal Club Slides'
 description: Create presentations from papers — feed a PDF to an agent and get a slide deck.
 ---
 
-# Journal club slides
+# Journal Club Slides
 
 Automated Presentations: From Papers to PowerPoint
 
@@ -15,7 +15,7 @@ This tutorial shows how to use an AI coding agent to create a PowerPoint present
 
 ---
 
-## What you'll learn
+## What You'll Learn
 
 - How to summarise scientific papers into presentations
 - How to include figures and key takeaways
@@ -57,7 +57,7 @@ Some ideas:
 
 ---
 
-## Advanced: Getting skills with APM
+## Advanced: Getting Skills with APM
 
 The presentation above works, but the output can be improved significantly by using a **skill** — a reusable prompt template that teaches the agent how to do a specific task well.
 
