@@ -1,6 +1,6 @@
 # ClawBio
 
-> Bioinformatics-native AI agent skill library with 111 skills.
+> Bioinformatics-native AI agent skill library with 112 skills.
 
 ## Table of Contents
 
@@ -95,7 +95,7 @@
 - [Agentic genomics | ClawBio](https://clawbio.ai/definitions.md): The four necessary conditions for agentic genomics, the perturbation test that operationalises them, and the three validation tiers, as published in Cell Genomics.
 - [Authored skills in agentic pharmacogenomics](https://clawbio.ai/docs/research/agentic-pgx-benchmark.md): Trust is engineered, and then checked. Eight AI models, 110 pharmacogenomic cases, 13,200 evaluations of authored skills against retrieval and model memory.
 - [Genomebook](https://clawbio.ai/docs/research/genomebook.md): Simulating Mendelian inheritance of behavioural traits in large language model agents across 100 generations.
-- [Genomebook v0.2: Mendelian Skill Inheritance  for LLM Agent Populations](https://clawbio.ai/docs/research/genomebook-report-v0.2.md): 2 introduces heritable executable skills to agent evolution.
+- [Genomebook v0.2: Mendelian Skill Inheritance for LLM Agent Populations](https://clawbio.ai/docs/research/genomebook-report-v0.2.md): 2 introduces heritable executable skills to agent evolution.
 
 ### Docs
 
@@ -138,7 +138,7 @@
 
 #### How-to guides
 
-- [Pointing a Custom Domain  at an OpenClaw Webchat](https://clawbio.ai/docs/guide/how-to/custom-domain-webchat.md): An OpenClaw gateway is the self-hosted conversational layer that sits between a browser chat client and your local ClawBio runtime.
+- [Pointing a Custom Domain at an OpenClaw Webchat](https://clawbio.ai/docs/guide/how-to/custom-domain-webchat.md): An OpenClaw gateway is the self-hosted conversational layer that sits between a browser chat client and your local ClawBio runtime.
 - [Packaging & distribution](https://clawbio.ai/docs/guide/how-to/releasing.md): How ClawBio ships as pip install clawbio and conda install -c bioconda clawbio.
 
 #### Reference
@@ -251,8 +251,9 @@ every variant in a window around a gene's TSS for one specific dataset
 (study × tissue × quantification method). Input: dataset_id, chromosome,
 start, end, optional molecular_trait_id. Output: harmonised TSV slice.
 - [fastreeR](https://clawbio.ai/docs/skills/fastreer.md): Phylogenetic distance matrices and trees from VCF or FASTA data using the fastreeR hybrid Java/Python toolkit (VCF2TREE, VCF2DIST, DIST2TREE, FASTA2DIST).
-- [SuSiE Fine-Mapper](https://clawbio.ai/docs/skills/fine-mapping.md): Statistical fine-mapping of GWAS loci using SuSiE, SuSiE-inf, and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery. SuSiE-inf adds an infinitesimal polygenic component for improved calibration at well-powered loci.
+- [SuSiE Fine-Mapper](https://clawbio.ai/docs/skills/fine-mapping.md): Statistical fine-mapping of GWAS loci using SuSiE and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery.
 - [Flow Bio Bridge](https://clawbio.ai/docs/skills/flow-bio.md): Flow.bio API bridge — authenticate, browse pipelines/samples/projects, search, upload data, launch pipeline executions, and check run status on any Flow instance.
+- [Genome Build Check](https://clawbio.ai/docs/skills/genome-build-check.md): Tell whether a human VCF is on GRCh37 or GRCh38 from its contig lengths, positions and header text, show the evidence, and refuse to guess when it is missing or contradictory.
 - [GenomeMatch](https://clawbio.ai/docs/skills/genome-match.md): Score genetic compatibility across all male-female pairings in a Genomebook generation
 - [GEO Fetch](https://clawbio.ai/docs/skills/geo-fetch.md): Query metadata and download data from the NCBI Gene Expression Omnibus (GEO). Works with GEO accessions (GSE series, GSM samples, GPL platforms, GDS datasets) to search GEO DataSets, fetch series and sample metadata, list and download series matrix / SOFT / MINiML / supplementary files, fetch the SRA Run Selector files, and emit a standardised metadata.tsv plus a pipeline-ready nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv.
 - [gi-annotation](https://clawbio.ai/docs/skills/gi-annotation.md): Predict gene and transcript structure (intervals, exons, strand) from a DNA sequence using the Genomic Intelligence DNA Annotation model, via the hosted /v1/tasks/annotation/predict API. Submitted asynchronously — the pipeline takes ~20 s for ~20 kbp.
@@ -379,6 +380,7 @@ TSV slice + manifest + human-readable report.
 - [Expected output: r² between SORT1 lead and three nearby variants](https://clawbio.ai/ClawBio/next/docs/skills/ld-1000g-region-compute/examples/expected_output.md): Input: examples/input.json (computes pairwise r² between 1109274968GT (rs646776) and three nearby variants on the 1000G EUR Phase 3 reference).
 - [Expected output: SORT1 ge-pQTL in UKB-PPP European (discovery)](https://clawbio.ai/ClawBio/next/docs/skills/ukb-ppp-region-fetch/examples/expected_output.md): Expected output: SORT1 ge-pQTL in UKB-PPP European (discovery).
 - [File I/O](https://clawbio.ai/ClawBio/next/docs/skills/polars-bio/references/file_io.md): polars-bio reads bioinformatics formats with read (eager) and scan (lazy, streaming) functions, writes with write/sink, and inspects schemas with describe.
+- [Genome Build Check](https://clawbio.ai/ClawBio/next/docs/skills/genome-build-check/examples/demo_report.md): Skill: genome-build-check 0.1.0
 - [HEIM Equity Report](https://clawbio.ai/ClawBio/next/docs/skills/equity-scorer/heim-demo-report.md): Date: 2026-02-23 13:32 UTC Input: demopopulations.vcf Checksum (SHA-256): f847bb32a384508cd062bda6caac0979297dbef3fe14d7e645c2b21f1f9f7c68 Samples: 50…
 - [IGV Validator Report](https://clawbio.ai/ClawBio/next/docs/skills/igv-validator/examples/demo_report.md): Input: democalls.vcf (6 variant(s) checked) · tumor: demotumor · normal: demonormal Date: 2026-10-08 Skill: igv-validator 0.1.0
 - [IGV Validator: user guide](https://clawbio.ai/ClawBio/next/docs/skills/igv-validator/guide.md): md: every mode with a prompt and a command, the whole-project workflow step by step, and how to read the summary.
@@ -387,9 +389,9 @@ TSV slice + manifest + human-readable report.
 - [igv-validator methodology](https://clawbio.ai/ClawBio/next/docs/skills/igv-validator/references/methodology.md): How each call type is counted, flagged and given a status. Thresholds and their sources are in the skill's SKILL.md ## Algorithm / Methodology.
 - [Interval operations](https://clawbio.ai/ClawBio/next/docs/skills/polars-bio/references/interval_operations.md): polars-bio interval ops accept Polars DataFrames/LazyFrames (or file paths) with chrom, start, end columns by default (configurable via cols1/cols2). collect().
 - [Kitchen sink](https://clawbio.ai/ClawBio/next/docs/reference/kitchen-sink.md): A test page that uses every Markdown feature and docs component once, for the accessibility, overflow and component tests.
-- [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md): locuscompare report.
 - [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md): locuscompare report: locuscompare report.
 - [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md): locuscompare report: locuscompare report. (expected_output)
+- [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md): locuscompare report.
 - [Maintenance and scaling up](https://clawbio.ai/ClawBio/next/docs/skills/snp-phewas/references/maintenance.md): When the skill goes stale, what to rebuild on a release, and how to serve many variants.
 - [NCBI Datasets CLI Skill](https://clawbio.ai/ClawBio/next/docs/skills/ncbi-datasets/references/ncbi-datasets.md): Use the following knowledge to help users work with the NCBI Datasets CLI tools (datasets and dataformat).
 - [nf-core/rnastructurome parameter reference](https://clawbio.ai/ClawBio/next/docs/skills/nfcore-rnastructurome-wrapper/references/parameters.md): 0. md ## Maintenance section.

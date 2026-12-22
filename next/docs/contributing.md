@@ -11,7 +11,7 @@ ClawBio is an open project. Anyone can contribute a skill -- from a simple SKILL
 
 We welcome skills from anyone working in bioinformatics, computational biology, or related fields.
 
-**Join the contributors community on Slack: the `#all-clawbio` channel ([invite](https://clawbio.ai/join/slack/))**
+**Join the contributors community on Slack: the [`#all-clawbio` channel](https://clawbioworkspace.slack.com/channels/all-clawbio) ([invite](https://clawbio.ai/join/slack/))**
 
 ## Set up
 

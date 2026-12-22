@@ -1,0 +1,1 @@
+import{g as e}from"./framework.DquY53n-.js";function t(t){let n=/^https?:/u.test(t);return n||/^\/docs\/presentations\/.+\.html$/u.test(t)?{href:n?t:e(t),target:`_blank`,rel:`noopener`}:{href:e(t)}}export{t};

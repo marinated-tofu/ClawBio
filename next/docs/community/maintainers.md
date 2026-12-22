@@ -21,7 +21,7 @@ the same pull request. The roles are defined in [GOVERNANCE.md](/community/gover
 
 | Person | GitHub | ORCID | Since |
 |--------|--------|-------|-------|
-| Cameron Lloyd | [@camlloyd](https://github.com/camlloyd) | [0000-0003-1055-2282](https://orcid.org/0000-0003-1055-2282) | 2026-09-17   |
+| Cameron Lloyd | [@camlloyd](https://github.com/camlloyd) | [0000-0003-1055-2282](https://orcid.org/0000-0003-1055-2282) | 2026-09-17 |
 
 Listed by name only at his request. Holds repository admin and is named in
 `.github/CODEOWNERS` beside the lead maintainer.

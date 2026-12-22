@@ -212,33 +212,22 @@ Once your skill works, submit it to the ClawBio repository. From a local termina
 
 See [Contributing](/contributing/) for PR guidelines.
 
-## Working in a local terminal
+## Hackathon Setup
 
-The steps above run in a notebook. In a local clone of ClawBio, start from the skill template instead:
-
-```bash
-mkdir -p skills/my-awesome-skill
-cp templates/SKILL-TEMPLATE.md skills/my-awesome-skill/SKILL.md
-```
-
-Fill in the frontmatter and the three body sections (Domain Decisions, Safety Rules, Agent Boundary) as in step 3, add synthetic demo data as in step 4, and check the file with the validator in step 7. Then [add the Python implementation](#add-python-implementation) and [submit your skill](#test-and-submit).
-
-## Hackathon setup
-
-\<Badge type="tip" text="Beginner" /> \<Badge type="info" text="~10 min" />
+Beginner · ~10 min
 
 Clone ClawBio, set up your Python environment, and verify everything works by running a demo skill.
 
 ***
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ClawBio/ClawBio.git
 cd ClawBio
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python3 -m venv .venv
@@ -246,7 +235,7 @@ source .venv/bin/activate  # Linux/macOS
 # .venv\Scripts\activate   # Windows
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 pip3 install -e .
@@ -263,7 +252,7 @@ pip3 install pydeseq2        # RNA-seq differential expression
 pip3 install bioblend        # Galaxy Bridge
 ```
 
-### 4. Run a demo
+### 4. Run a Demo
 
 Verify everything works by running a built-in demo:
 
@@ -295,17 +284,159 @@ Install Xcode command line tools: `xcode-select --install`.
 
 ***
 
-Ready? Move on to [Your First Skill](/tutorials/build-a-skill).
+Ready? Move on to [Your First Skill](#your-first-skill).
 
-## Add Python implementation
+## Your First Skill
 
-\<Badge type="tip" text="Intermediate" /> \<Badge type="info" text="~20 min" />
+Beginner · ~20 min
+
+Every ClawBio skill starts with a SKILL.md file — the contract that tells agents what your skill does, what inputs it needs, and what domain decisions it encodes.
+
+***
+
+### 1. Create Your Skill Directory
+
+```bash
+mkdir -p skills/my-awesome-skill
+```
+
+### 2. Copy the Template
+
+```bash
+cp templates/SKILL-TEMPLATE.md skills/my-awesome-skill/SKILL.md
+```
+
+### 3. Edit SKILL.md
+
+Open `skills/my-awesome-skill/SKILL.md` in your editor. The file has two parts:
+
+#### YAML Frontmatter
+
+Fill in the metadata block at the top:
+
+```yaml
+---
+name: my-awesome-skill
+version: 0.1.0
+author: Your Name <you@example.com>
+domain: genomics # or: pharmacogenomics, clinical, population-genetics, multi-omics
+description: One-line description of what this skill does
+license: MIT
+
+inputs:
+  - name: input_file
+    type: file
+    format: [vcf, csv, tsv, txt]
+    description: Input data file
+    required: true
+
+outputs:
+  - name: report
+    type: file
+    format: md
+    description: Analysis report
+
+dependencies:
+  python: '>=3.11'
+  packages:
+    - pandas>=2.0
+    - numpy>=1.24
+
+tags: [genomics, variants, your-tags-here]
+
+demo_data:
+  - path: demo_input.txt
+    description: Synthetic test data with 50 variants
+
+endpoints:
+  cli: python skills/my-awesome-skill/my_skill.py --input {input_file} --output {output_dir}
+---
+```
+
+#### Markdown Body
+
+Below the frontmatter, write three sections:
+
+```markdown
+## Domain Decisions
+
+Document the scientific choices your skill makes. These are the decisions
+a domain expert would make that an AI agent should NOT override.
+
+- **Threshold for significance**: p < 0.05 after Bonferroni correction
+- **Reference database**: ClinVar (release 2025-12)
+- **Population frequency filter**: exclude variants with gnomAD AF > 0.01
+
+## Safety Rules
+
+- Never report a clinical diagnosis; always include the research-use disclaimer
+- Flag DPYD*2A carriers with an urgent warning (fluorouracil toxicity risk)
+- Do not extrapolate results across ancestries unless the model was trained on that population
+
+## Agent Boundary
+
+The agent (LLM) dispatches and explains. The skill (Python) executes.
+The agent must NOT override thresholds, invent gene-drug associations,
+or skip safety warnings defined in this SKILL.md.
+```
+
+### 4. Add Demo Data
+
+Create a small synthetic dataset so anyone can test your skill without real patient data:
+
+```bash
+# Example: create a simple demo input file
+cat > skills/my-awesome-skill/demo_input.txt << 'EOF'
+# Synthetic demo data for my-awesome-skill
+# This is NOT real patient data
+rsid chromosome position genotype
+rs1234567 1 12345678 AG
+rs2345678 2 23456789 CC
+rs3456789 3 34567890 TT
+EOF
+```
+
+::: warning Demo data must be synthetic
+Never commit real patient data. Generate synthetic variants that exercise
+your skill's logic without containing identifiable information.
+:::
+
+### 5. Validate Your SKILL.md
+
+Check that your SKILL.md is well-formed:
+
+```bash
+python3 -c "
+import yaml
+from pathlib import Path
+
+skill_path = Path('skills/my-awesome-skill/SKILL.md')
+text = skill_path.read_text()
+front = text.split('---')[1]
+meta = yaml.safe_load(front)
+
+required = ['name', 'version', 'author', 'domain', 'description', 'inputs', 'outputs']
+missing = [f for f in required if f not in meta]
+if missing:
+    print(f'Missing fields: {missing}')
+else:
+    print(f'SKILL.md valid: {meta[\"name\"]} v{meta[\"version\"]}')
+"
+```
+
+***
+
+Next: [Add Python Implementation](#add-python-implementation).
+
+## Add Python Implementation
+
+Intermediate · ~20 min
 
 Your SKILL.md defines *what* the skill does. Now write the Python that *executes* it.
 
 ***
 
-### 1. Script structure
+### 1. Script Structure
 
 Every ClawBio skill script follows the same pattern:
 
@@ -397,7 +528,7 @@ if __name__ == "__main__":
     main()
 ```
 
-### 2. Key conventions
+### 2. Key Conventions
 
 Follow these patterns to keep your skill consistent with the rest of ClawBio:
 
@@ -435,7 +566,7 @@ Every report must include the ClawBio safety disclaimer. Copy it from the templa
 
 Never hardcode `/Users/yourname/...` or absolute paths. Use `Path(__file__).parent` and CLI arguments.
 
-### 3. Test it
+### 3. Test It
 
 ```bash
 # Run with demo data
@@ -450,7 +581,7 @@ python3 skills/my-awesome-skill/my_skill.py \
   --output /tmp/test_output_2
 ```
 
-### 4. Add a figure (optional, bonus points)
+### 4. Add a Figure (Optional, Bonus Points)
 
 Judges love visual output. Add a matplotlib figure:
 
@@ -475,15 +606,15 @@ def plot_summary(results: dict, output_dir: Path):
 
 Next: [Test and Submit](#test-and-submit).
 
-## Test and submit
+## Test and Submit
 
-\<Badge type="tip" text="Beginner" /> \<Badge type="info" text="~10 min" />
+Beginner · ~10 min
 
 Validate your skill, run demo mode, and submit a pull request to ClawBio.
 
 ***
 
-### 1. Run the validation check
+### 1. Run the Validation Check
 
 Make sure your SKILL.md and Python script are correct:
 
@@ -521,7 +652,7 @@ else:
 "
 ```
 
-### 2. Test demo mode
+### 2. Test Demo Mode
 
 ```bash
 python3 skills/my-awesome-skill/my_skill.py --demo --output /tmp/submission_test
@@ -534,7 +665,7 @@ Verify:
 * \[ ] Report contains the safety disclaimer
 * \[ ] No real patient data in demo files or output
 
-### 3. Check your files
+### 3. Check Your Files
 
 Your skill directory should look like this:
 
@@ -548,7 +679,7 @@ skills/my-awesome-skill/
     test_my_skill.py
 ```
 
-### 4. Submit your skill
+### 4. Submit Your Skill
 
 Two options. Use whichever you are more comfortable with.
 
@@ -584,13 +715,13 @@ gh pr create \
 
 If you get stuck on either route, ask a helper.
 
-### What happens next
+### What Happens Next
 
 1. **CI runs**: automated tests check your SKILL.md structure and demo execution
 2. **Review**: a maintainer reviews domain correctness and code quality
-3. **Merge**: once approved, your skill is live in the ClawBio catalogue
+3. **Merge**: once approved, your skill is live in the ClawBio catalog
 
-### Tips for a strong submission
+### Tips for a Strong Submission
 
 * **Domain decisions matter most**. Judges weight these at 40%. Cite real papers, guidelines, or databases for your thresholds.
 * **Demo data should exercise edge cases**. Include at least one variant that triggers a warning or special handling.

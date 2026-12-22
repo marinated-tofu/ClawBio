@@ -4809,6 +4809,12 @@ ClawBio presentations, ordered newest first. Open a presentation for its slides 
 
 [Notes](/tutorials/gwas-workshop){.md-button}
 
+## Exploring a 30x Whole-Genome Sequence
+
+2026-03-28. End-to-end WGS interpretation workshop
+
+[Notes](/tutorials/30x-wgs-workshop){.md-button}
+
 ## Agentic Genomics Workshop
 
 2026-03-27. Intro deck for the Imperial / London workshops
@@ -4834,6 +4840,12 @@ ClawBio presentations, ordered newest first. Open a presentation for its slides 
 2026-03-18. Kickoff slides for the Imperial hackathon
 
 [Slides](/presentations/hackathon-mar-2026/index.html){.md-button .md-button--primary}
+
+## BioSkill Marketplace
+
+2026-03-12. The OpenClaw biology skills marketplace pitch
+
+[Notes](/community/related-projects){.md-button}
 
 ## ClawBio VC Pitch 2026
 
@@ -4869,7 +4881,7 @@ It is retained as historical reference, not as the current framing for ClawBio.
 * **Date**: 26 Feb 2026, 18:45-19:45
 * **Venue**: Cavendish Campus, University of Westminster
 
-### How ClawBio Was Framed  in the Talk
+### How ClawBio Was Framed in the Talk
 
 The talk used a broad AI-fluency structure. Tips 1 through 7 focused on working effectively with AI systems, while tips 8 through 10 pivoted to building with AI. ClawBio was introduced as the central build example: a bioinformatics-native skill library showing how local, reproducible, agent-driven workflows could work in practice.
 
@@ -5125,7 +5137,7 @@ Response to the clawbio_bench external audit by Sergey Kornilov (Biostochastics,
 
 | | |
 |---|---|
-| **Audit date** | 2026-04-05   |
+| **Audit date** | 2026-04-05 |
 | **Audit commit** | `1481fb4` |
 | **Benchmark** | [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench) v0.1.0 |
 | **Result** | 80/140 tests passing (57.1%) |
@@ -5427,7 +5439,87 @@ description: >-
   or follow releases.
 ---
 
-# Community
+# Every rex here is a person
+
+Together they built ClawBio. Say hello on Slack, meet us at a hackathon, or hatch your own and commit to join them.
+
+[Join the Slack](https://clawbio.ai/join/slack/){.md-button .md-button--primary}
+[Hatch your rex](#hatch){.md-button}
+
+* **12** events in 2026
+* **8** of them hackathons
+* **5** cities
+* **{{ n.contributors }}** contributors
+* **{{ n.skills }}** skills in the library
+  {.cb-numbers}
+
+## One year, twelve events, five cities {#events}
+
+Follow the rex from the first hackathon in London to the latest in Doha.
+
+No event is listed right now. New ones appear on the Luma calendar first.
+
+[Follow ClawBio on Luma](https://luma.com/clawbio){.md-button .md-button--primary}
+[Hackathon guide](/hackathon/){.md-button}
+
+## Who turns up {#crowd}
+
+232 people registered to be in the room in Doha. Here they are, one small rex each, grouped by job title. You don't have to be a programmer.
+
+Doha hackathon registrations on Luma, 4 Dec 2026, from [the opening talk](/presentations/doha-hackathon-2026/index.html). Another 95 registered online.
+
+**At the first hackathon, people came from** Imperial College London, King's College London, The Crick Institute, UCL, QMUL, University of Westminster, Brunel University, PUCP Peru, FinalDose.ai, Canos.ai, Vivid-Dx, Flow.bio, FLock.io, Valink Tx and Inforcer.
+
+* ![A large group standing in front of a wall of screens at the Boston hackathon](/assets/images/community/boston.webp) Boston, September 2026
+* ![A group photo in front of a wood-panelled wall, with one person lying across the floor](/assets/images/community/london.webp) London, 2026
+* ![People with laptops by tall windows at sunset](/assets/images/community/breakout.webp) Breakout hacking over White City
+* ![A circle of people working on laptops](/assets/images/community/build.webp) Build time at Imperial
+  {.cb-photos}
+
+## Previous workshops you can still take {#workshops}
+
+The slides and notebooks stay up. The Colab ones run in your browser, with nothing to install.
+
+[See every talk and slide deck](/presentations/)
+
+## What people built {#work}
+
+A hackathon project can end up in the library, where any agent can call it. These did.
+
+* **UK AI Agent Hackathon 2026** ClawBio won the biggest prize
+* **AI London hackathon, March 2026** Genomebook took 3rd place
+* **Cell Genomics, 2026** [Agentic genomics: from pipeline automation to autonomous validation](https://doi.org/10.1016/j.xgen.2026.101305)
+  {.cb-wins}
+
+## Meet the people {#people}
+
+Crowns mark the three who run the project. The others here have a skill in the library with their name on it.
+
+The herd at the top is GitHub's list of contributors ({{ source }}), with the AI accounts left out.
+
+## Hatch your rex {#hatch}
+
+Give it a name, pick a species and a colour, and it joins the herd in your browser.
+
+\<HatchRex :labels="hatchery" @hatched="guest = $event">
+
+[Commit on GitHub to join for real](https://github.com/ClawBio/ClawBio){.md-button .md-button--primary}
+
+To be part of it for everyone, make your first commit on GitHub: the [contributing guide](/contributing/) shows how. Once your pull request is merged, a rex with your GitHub name joins the herd.
+
+## Come and say hello {#slack .cb-call}
+
+Contributors, skill authors and the people running the hackathons are in one workspace. Ask a question, share a skill or find a team. Here is a first message, if you want one.
+
+```text-vue
+Hi all, I'm {{ guest ? guest.name : '...' }}.
+{{ guest ? `I just hatched a ${guest.dino.name} on the community page.` : 'I found you on the community page.' }}
+I'd like to work on ...
+```
+
+[Join the Slack](https://clawbio.ai/join/slack/){.md-button .md-button--primary}
+
+## How it is run {#project}
 
 ClawBio is an open project. Start here to contribute, report a vulnerability or
 follow releases.
@@ -5621,7 +5713,7 @@ the same pull request. The roles are defined in [GOVERNANCE.md](/community/gover
 
 | Person | GitHub | ORCID | Since |
 |--------|--------|-------|-------|
-| Cameron Lloyd | [@camlloyd](https://github.com/camlloyd) | [0000-0003-1055-2282](https://orcid.org/0000-0003-1055-2282) | 2026-09-17   |
+| Cameron Lloyd | [@camlloyd](https://github.com/camlloyd) | [0000-0003-1055-2282](https://orcid.org/0000-0003-1055-2282) | 2026-09-17 |
 
 Listed by name only at his request. Holds repository admin and is named in
 `.github/CODEOWNERS` beside the lead maintainer.
@@ -5684,14 +5776,7 @@ Each card links to the contributor's GitHub profile; the count is commits on the
 GitHub counts them.
 
 List from the GitHub REST API (`/repos/ClawBio/ClawBio/contributors`),
-read when the site is built ({{ data.source }}). Bots are left out. Want to join them? Start with
-[Contributing](/contributing/).
-
-## About a contributor map
-
-A geographic map of contributors is not shown: GitHub does not record where people are, and the
-free-text location on a profile is optional and unverified. A map would need each contributor to
-opt in with a location of their choice, so it is left out.
+read when the site is built ({{ data.source }}). Bots are left out.
 
 ---
 
@@ -6275,7 +6360,7 @@ Both are designed for local execution: biological data does not leave the resear
 
 At a high level, ClawBio provides documented workflows for pharmacogenomics, GWAS lookup, PRS calculation, UK Biobank exploration, fine-mapping, and sequencing analysis, with clear inputs, outputs, and reproducibility artifacts.
 
-## How It Relates  to OpenClaw
+## How It Relates to OpenClaw
 
 ClawBio is built on [OpenClaw](https://github.com/OpenClaw/OpenClaw), an agent framework for persistent, tool-using AI systems. OpenClaw provides the runtime and skill model; ClawBio adds the bioinformatics layer: domain-specific skills, safety constraints, demo data, reproducibility conventions, and project documentation.
 
@@ -6551,7 +6636,7 @@ ClawBio is an open project. Anyone can contribute a skill -- from a simple SKILL
 
 We welcome skills from anyone working in bioinformatics, computational biology, or related fields.
 
-**Join the contributors community on Slack: the `#all-clawbio` channel ([invite](https://clawbio.ai/join/slack/))**
+**Join the contributors community on Slack: the [`#all-clawbio` channel](https://clawbioworkspace.slack.com/channels/all-clawbio) ([invite](https://clawbio.ai/join/slack/))**
 
 ## Set up
 
@@ -7055,33 +7140,22 @@ Once your skill works, submit it to the ClawBio repository. From a local termina
 
 See [Contributing](/contributing/) for PR guidelines.
 
-## Working in a local terminal
+## Hackathon Setup
 
-The steps above run in a notebook. In a local clone of ClawBio, start from the skill template instead:
-
-```bash
-mkdir -p skills/my-awesome-skill
-cp templates/SKILL-TEMPLATE.md skills/my-awesome-skill/SKILL.md
-```
-
-Fill in the frontmatter and the three body sections (Domain Decisions, Safety Rules, Agent Boundary) as in step 3, add synthetic demo data as in step 4, and check the file with the validator in step 7. Then [add the Python implementation](#add-python-implementation) and [submit your skill](#test-and-submit).
-
-## Hackathon setup
-
-\<Badge type="tip" text="Beginner" /> \<Badge type="info" text="~10 min" />
+Beginner · ~10 min
 
 Clone ClawBio, set up your Python environment, and verify everything works by running a demo skill.
 
 ***
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ClawBio/ClawBio.git
 cd ClawBio
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python3 -m venv .venv
@@ -7089,7 +7163,7 @@ source .venv/bin/activate  # Linux/macOS
 # .venv\Scripts\activate   # Windows
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 pip3 install -e .
@@ -7106,7 +7180,7 @@ pip3 install pydeseq2        # RNA-seq differential expression
 pip3 install bioblend        # Galaxy Bridge
 ```
 
-### 4. Run a demo
+### 4. Run a Demo
 
 Verify everything works by running a built-in demo:
 
@@ -7138,17 +7212,159 @@ Install Xcode command line tools: `xcode-select --install`.
 
 ***
 
-Ready? Move on to [Your First Skill](/tutorials/build-a-skill).
+Ready? Move on to [Your First Skill](#your-first-skill).
 
-## Add Python implementation
+## Your First Skill
 
-\<Badge type="tip" text="Intermediate" /> \<Badge type="info" text="~20 min" />
+Beginner · ~20 min
+
+Every ClawBio skill starts with a SKILL.md file — the contract that tells agents what your skill does, what inputs it needs, and what domain decisions it encodes.
+
+***
+
+### 1. Create Your Skill Directory
+
+```bash
+mkdir -p skills/my-awesome-skill
+```
+
+### 2. Copy the Template
+
+```bash
+cp templates/SKILL-TEMPLATE.md skills/my-awesome-skill/SKILL.md
+```
+
+### 3. Edit SKILL.md
+
+Open `skills/my-awesome-skill/SKILL.md` in your editor. The file has two parts:
+
+#### YAML Frontmatter
+
+Fill in the metadata block at the top:
+
+```yaml
+---
+name: my-awesome-skill
+version: 0.1.0
+author: Your Name <you@example.com>
+domain: genomics # or: pharmacogenomics, clinical, population-genetics, multi-omics
+description: One-line description of what this skill does
+license: MIT
+
+inputs:
+  - name: input_file
+    type: file
+    format: [vcf, csv, tsv, txt]
+    description: Input data file
+    required: true
+
+outputs:
+  - name: report
+    type: file
+    format: md
+    description: Analysis report
+
+dependencies:
+  python: '>=3.11'
+  packages:
+    - pandas>=2.0
+    - numpy>=1.24
+
+tags: [genomics, variants, your-tags-here]
+
+demo_data:
+  - path: demo_input.txt
+    description: Synthetic test data with 50 variants
+
+endpoints:
+  cli: python skills/my-awesome-skill/my_skill.py --input {input_file} --output {output_dir}
+---
+```
+
+#### Markdown Body
+
+Below the frontmatter, write three sections:
+
+```markdown
+## Domain Decisions
+
+Document the scientific choices your skill makes. These are the decisions
+a domain expert would make that an AI agent should NOT override.
+
+- **Threshold for significance**: p < 0.05 after Bonferroni correction
+- **Reference database**: ClinVar (release 2025-12)
+- **Population frequency filter**: exclude variants with gnomAD AF > 0.01
+
+## Safety Rules
+
+- Never report a clinical diagnosis; always include the research-use disclaimer
+- Flag DPYD*2A carriers with an urgent warning (fluorouracil toxicity risk)
+- Do not extrapolate results across ancestries unless the model was trained on that population
+
+## Agent Boundary
+
+The agent (LLM) dispatches and explains. The skill (Python) executes.
+The agent must NOT override thresholds, invent gene-drug associations,
+or skip safety warnings defined in this SKILL.md.
+```
+
+### 4. Add Demo Data
+
+Create a small synthetic dataset so anyone can test your skill without real patient data:
+
+```bash
+# Example: create a simple demo input file
+cat > skills/my-awesome-skill/demo_input.txt << 'EOF'
+# Synthetic demo data for my-awesome-skill
+# This is NOT real patient data
+rsid chromosome position genotype
+rs1234567 1 12345678 AG
+rs2345678 2 23456789 CC
+rs3456789 3 34567890 TT
+EOF
+```
+
+::: warning Demo data must be synthetic
+Never commit real patient data. Generate synthetic variants that exercise
+your skill's logic without containing identifiable information.
+:::
+
+### 5. Validate Your SKILL.md
+
+Check that your SKILL.md is well-formed:
+
+```bash
+python3 -c "
+import yaml
+from pathlib import Path
+
+skill_path = Path('skills/my-awesome-skill/SKILL.md')
+text = skill_path.read_text()
+front = text.split('---')[1]
+meta = yaml.safe_load(front)
+
+required = ['name', 'version', 'author', 'domain', 'description', 'inputs', 'outputs']
+missing = [f for f in required if f not in meta]
+if missing:
+    print(f'Missing fields: {missing}')
+else:
+    print(f'SKILL.md valid: {meta[\"name\"]} v{meta[\"version\"]}')
+"
+```
+
+***
+
+Next: [Add Python Implementation](#add-python-implementation).
+
+## Add Python Implementation
+
+Intermediate · ~20 min
 
 Your SKILL.md defines *what* the skill does. Now write the Python that *executes* it.
 
 ***
 
-### 1. Script structure
+### 1. Script Structure
 
 Every ClawBio skill script follows the same pattern:
 
@@ -7240,7 +7456,7 @@ if __name__ == "__main__":
     main()
 ```
 
-### 2. Key conventions
+### 2. Key Conventions
 
 Follow these patterns to keep your skill consistent with the rest of ClawBio:
 
@@ -7278,7 +7494,7 @@ Every report must include the ClawBio safety disclaimer. Copy it from the templa
 
 Never hardcode `/Users/yourname/...` or absolute paths. Use `Path(__file__).parent` and CLI arguments.
 
-### 3. Test it
+### 3. Test It
 
 ```bash
 # Run with demo data
@@ -7293,7 +7509,7 @@ python3 skills/my-awesome-skill/my_skill.py \
   --output /tmp/test_output_2
 ```
 
-### 4. Add a figure (optional, bonus points)
+### 4. Add a Figure (Optional, Bonus Points)
 
 Judges love visual output. Add a matplotlib figure:
 
@@ -7318,15 +7534,15 @@ def plot_summary(results: dict, output_dir: Path):
 
 Next: [Test and Submit](#test-and-submit).
 
-## Test and submit
+## Test and Submit
 
-\<Badge type="tip" text="Beginner" /> \<Badge type="info" text="~10 min" />
+Beginner · ~10 min
 
 Validate your skill, run demo mode, and submit a pull request to ClawBio.
 
 ***
 
-### 1. Run the validation check
+### 1. Run the Validation Check
 
 Make sure your SKILL.md and Python script are correct:
 
@@ -7364,7 +7580,7 @@ else:
 "
 ```
 
-### 2. Test demo mode
+### 2. Test Demo Mode
 
 ```bash
 python3 skills/my-awesome-skill/my_skill.py --demo --output /tmp/submission_test
@@ -7377,7 +7593,7 @@ Verify:
 * \[ ] Report contains the safety disclaimer
 * \[ ] No real patient data in demo files or output
 
-### 3. Check your files
+### 3. Check Your Files
 
 Your skill directory should look like this:
 
@@ -7391,7 +7607,7 @@ skills/my-awesome-skill/
     test_my_skill.py
 ```
 
-### 4. Submit your skill
+### 4. Submit Your Skill
 
 Two options. Use whichever you are more comfortable with.
 
@@ -7427,13 +7643,13 @@ gh pr create \
 
 If you get stuck on either route, ask a helper.
 
-### What happens next
+### What Happens Next
 
 1. **CI runs**: automated tests check your SKILL.md structure and demo execution
 2. **Review**: a maintainer reviews domain correctness and code quality
-3. **Merge**: once approved, your skill is live in the ClawBio catalogue
+3. **Merge**: once approved, your skill is live in the ClawBio catalog
 
-### Tips for a strong submission
+### Tips for a Strong Submission
 
 * **Domain decisions matter most**. Judges weight these at 40%. Cite real papers, guidelines, or databases for your thresholds.
 * **Demo data should exercise edge cases**. Include at least one variant that triggers a warning or special handling.
@@ -8137,7 +8353,7 @@ DATA/
   observatory.json         Computed analytics for demo page
 ```
 
-### What We Found  (8 generations, 626 agents, 792 posts)
+### What We Found (8 generations, 626 agents, 792 posts)
 
 **Children address parents spontaneously.** "Father, your claim cuts close to my inheritance." Gen 2 agents reference grandparents. "Lineage" appears 459 times across the corpus. Nobody programmed family awareness.
 
@@ -8182,7 +8398,7 @@ url: https://clawbio.ai/ClawBio/next/docs/research/genomebook-report-v0.2.md
 description: 2 introduces heritable executable skills to agent evolution.
 ---
 
-# Genomebook v0.2: Mendelian Skill Inheritance  for LLM Agent Populations
+# Genomebook v0.2: Mendelian Skill Inheritance for LLM Agent Populations
 
 ## Summary
 
@@ -8277,7 +8493,7 @@ Skill portfolios range from 1/7 (Fleming, Anning) to 7/7 (Ibn Sina).
 | Cohen's d | **2.23** (large) | |
 | Mean skills at gen 49 | **4.48** | 2.52 |
 
-### Per-Seed Final Fitness   (gen 49)
+### Per-Seed Final Fitness (gen 49)
 
 | Seed | Mendelian | Random | Winner |
 |------|-----------|--------|--------|
@@ -8988,7 +9204,7 @@ default and never retired on accuracy parity alone.
 
 ## Tiers and admission
 
-Tiers follow the maintainers' decision of 2026-08-07:   **research**, **benchmarked**, and
+Tiers follow the maintainers' decision of 2026-08-07: **research**, **benchmarked**, and
 **clinical** (deferred until a regulator's decision exists). A skill is admitted at the tier its
 evidence supports, never at the tier its author hopes for.
 
@@ -9885,7 +10101,7 @@ description: ClawBio is local-first.
 
 ClawBio is local-first. This page says exactly what that means, skill by skill,
 so that an institution can decide which skills it may run on data it is
-responsible for. It was written against `main` on 2026-09-04,   and updated on 2026-09-23   when the archive-fetch skills landed, by reading the
+responsible for. It was written against `main` on 2026-09-04, and updated on 2026-09-23 when the archive-fetch skills landed, by reading the
 code, not the descriptions. `tests/test_data_handling_doc.py` scans every skill
 for outbound-call code and fails if a networked skill is missing from this page,
 so the list cannot silently fall behind the code.
@@ -10018,17 +10234,17 @@ the `ftp.*` hostnames, these skills never speak the FTP protocol: every
 opened, so all traffic is ordinary **HTTPS on TCP/443**. What differs is the
 destination host, not the port or protocol.
 
-Checked 2026-09-22,   the EBI file hosts share one address, distinct from the
+Checked 2026-09-22, the EBI file hosts share one address, distinct from the
 metadata host:
 
-| Host | Role | Address (2026-09-22)   |
+| Host | Role | Address (2026-09-22) |
 |---|---|---|
 | `www.ebi.ac.uk` | BioStudies / ENA / PRIDE **metadata** APIs | `193.62.193.80` |
 | `ftp.ebi.ac.uk` | BioStudies + ArrayExpress **file bytes** | `193.62.193.165` |
 | `ftp.sra.ebi.ac.uk` | ENA **FASTQ** bytes | `193.62.193.165` |
 | `ftp.pride.ebi.ac.uk` | PRIDE **file** bytes, submitter SDRFs | `193.62.193.165` |
 | `eutils.ncbi.nlm.nih.gov` | GEO E-utilities | `34.107.134.59` |
-| `www.ncbi.nlm.nih.gov` | GEO accession pages (SRA project, sample SOFT) | `34.107.134.59` (2026-09-30)   |
+| `www.ncbi.nlm.nih.gov` | GEO accession pages (SRA project, sample SOFT) | `34.107.134.59` (2026-09-30) |
 | `ftp.ncbi.nlm.nih.gov` | GEO series matrix / SOFT / supplementary | `130.14.250.7`, `130.14.250.10` |
 
 So the request to a network administrator is *"allow these destination
@@ -10048,7 +10264,7 @@ done
 Generated download scripts are built to survive a flaky link. **`curl` is the
 default**; `--tool wget` is the alternative, and both resume a dropped
 multi-gigabyte transfer rather than restarting it (`-C -` for curl, `-c` for
-wget — verified against GNU Wget 1.25.0 on 2026-09-23:   a truncated file
+wget — verified against GNU Wget 1.25.0 on 2026-09-23: a truncated file
 produced `206 Partial Content`, only the remainder was transferred, and the
 result was byte-identical to a fresh download). Both also get `--retry 5` with
 a 10 s wait and a 30 s connect timeout.
@@ -10241,6 +10457,30 @@ When a skill was originally run with user-supplied files or directories:
 * expect the skill's external dependencies to be installed locally
 
 This matters for `multiqc-reporter` because non-demo runs depend on the original QC directories, and MultiQC itself must be installed before replay.
+
+## Test a generated bundle
+
+For a deterministic offline skill, run its demo in a fresh pytest directory
+and pass that directory to the shared check. For example, after the demo
+has written its outputs:
+
+```python
+from clawbio.common.tests.replay import assert_replay
+
+assert_replay(tmp_path / "demo output")
+```
+
+Use a disposable directory. The check moves the original aside, copies only
+`reproducibility/commands.sh` back, and runs it with Bash from an unrelated
+directory. Both runs must have a report, result JSON, environment recipe and
+replay command. The manifest must cover every file except itself. Outputs
+must match byte for byte except for JSON formatting and the top-level
+`completed_at` field in `result.json`.
+
+By default the replay uses the pytest interpreter. To check dependencies,
+pass `python=path_to_isolated_python`. The helper checks the recipe structure
+but does not install it. See `tests/test_archive_reproducibility.py` for
+five examples using a fresh environment without third-party packages.
 
 ## Troubleshooting
 
@@ -10495,15 +10735,11 @@ Hands-on guides to get productive with AI coding tools and ClawBio. Each tutoria
 
 ## Notebooks
 
-Each notebook lives in the repository under `docs/` and runs from a source checkout.
-
-| Tutorial                                                                                                          | What you learn                                |
-| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| [Your first skill](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-first-skill.ipynb)                  | Run a skill, read its report and provenance.  |
-| [Build a skill](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-build-a-skill.ipynb)                   | Write a SKILL.md, a script, a demo and tests. |
-| [GWAS Workshop](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb)                   | Look up variants and build a polygenic score. |
-| [Variant interpretation](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) | Annotate and prioritise clinical variants.    |
-| [30x WGS Workshop](https://github.com/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb)                      | Work with the Corpas 30x reference genome.    |
+* [Your first skill](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-first-skill.ipynb)
+* [Build a skill](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-build-a-skill.ipynb)
+* [GWAS Workshop](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb)
+* [Variant interpretation](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb)
+* [30x WGS Workshop](https://github.com/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb)
 
 ## Prerequisites
 
@@ -12532,7 +12768,7 @@ description: >-
   a browser chat client and your local ClawBio runtime.
 ---
 
-# Pointing a Custom Domain  at an OpenClaw Webchat
+# Pointing a Custom Domain at an OpenClaw Webchat
 
 An **OpenClaw gateway** is the self-hosted conversational layer that sits between a browser chat client and your local ClawBio runtime. The browser sends a natural-language request to the gateway, the gateway asks an external LLM to interpret it, and that LLM translates the request into local ClawBio CLI or Python calls.
 
@@ -12613,7 +12849,7 @@ Visit `https://chat.yourdomain.com` — you should see the OpenClaw Control UI o
 
 ***
 
-## Option B: Registrar Redirect (No  Cloudflare)
+## Option B: Registrar Redirect (No Cloudflare)
 
 If you don't want to move DNS, most registrars support subdomain forwarding:
 
@@ -15285,7 +15521,7 @@ Run the 18-point SKILL.md conformance checklist against the new skill. Check eac
 |-------|------------|
 | YAML: `name` | Present, matches folder name |
 | YAML: `version` | Semver format |
-| YAML: `author` | Present |
+| YAML: `author` | GitHub handle(s), `@handle` |
 | YAML: `description` | One line, specific |
 | YAML: `inputs` | Present with format and required flag |
 | YAML: `outputs` | Present with format |
@@ -16752,6 +16988,8 @@ One skill, one task. This skill ranks gene hits from guide-level screen counts a
 
 `essentiality` and `druggability` are user-supplied downstream annotations. This skill only averages and weights them after guide-level depletion is calculated.
 
+All counts and supplied annotation scores must be finite. Counts must be nonnegative; fractional counts remain accepted. Signed finite annotation scores are allowed because their scales are supplied by the caller. Invalid numeric input exits with code 2 before report generation.
+
 ## Workflow
 
 1. **Validate**: Confirm required columns and numeric counts/scores.
@@ -17341,6 +17579,16 @@ output_directory/
     └── checksums.sha256
 ```
 
+## Replay
+
+Copy only `reproducibility/commands.sh` into the same layout under a fresh output
+directory. Set `CLAWBIO_ROOT` to your checkout and run the copy with Bash in
+the environment described by `environment.yml`. Existing reports are protected.
+Inputs outside the checkout must remain available at their recorded paths.
+Run `sha256sum -c reproducibility/checksums.sha256` from the output directory
+to verify the generated files. The report records hashes for primary tables.
+Keep separate hashes for user-supplied counts, metadata and AnnData files.
+
 ## Safety
 
 * Local-first only.
@@ -17453,10 +17701,38 @@ You are the **Equity Scorer**, a specialised bioinformatics agent for computing 
 
 ### VCF File
 
-Standard Variant Call Format (.vcf or .vcf.gz) with:
+Use a multi-sample genotype VCF. The parser loads a genotype matrix into memory;
+size the cohort and variant subset accordingly. No index is needed.
 
-* Genotype fields (GT) for multiple samples
-* Optional: population/ancestry annotations in sample metadata
+* Include a `#CHROM` header with sample IDs and a `GT` field in each record's
+  `FORMAT` column. Phased (`0|1`) and unphased (`0/1`) calls are accepted; phase
+  is not used. Missing calls are excluded from allele-frequency calculations.
+* Supply population labels with `--pop-map map.csv`, with columns
+  `sample_id,population` and IDs matching the VCF exactly. Labels are not read
+  from VCF metadata. Without a map, the skill infers recognized population
+  prefixes from sample IDs; unmatched IDs become `UNKNOWN` with a warning.
+* The PCA report needs at least two samples and two variants to display PC1
+  and PC2.
+  Meaningful population comparisons need multiple labelled groups with enough
+  samples and informative variants; that numerical minimum is not a study-design
+  recommendation. Single-sample, sites-only/annotation-only and empty VCFs are
+  unsuitable. These requirements are not all enforced by early input validation.
+* Prefer quality-filtered, biallelic, diploid autosomal genotypes. The parser
+  accepts haploid calls but treats them as homozygous diploid calls; it collapses
+  all non-reference alleles at multiallelic sites (including `1/2`) into a dosage
+  of 0–2. Those conversions do not preserve ploidy or allele-specific diversity.
+  Subset/prepare appropriate calls before interpreting heterozygosity or FST.
+* The skill does not perform variant quality filtering, relatedness filtering or
+  LD pruning. A small contiguous test region can verify software behavior but
+  cannot establish genome-wide population equity.
+
+Example with the bundled synthetic cohort:
+
+```bash
+uv run python skills/equity-scorer/equity_scorer.py \
+  --input examples/demo_populations.vcf --pop-map examples/demo_population_map.csv \
+  --output /tmp/equity-demo-report
+```
 
 ### Ancestry CSV
 
@@ -18022,6 +18298,7 @@ output_directory/
 
 * All processing is local. Genetic data never leaves the machine.
 * Ancestry estimation is approximate — for clinical-grade results, use ADMIXTURE or professional services.
+* If the EM algorithm does not converge, ancestry is reported as not estimated (`converged: false`, empty `continental` in `result.json`). Do not quote proportions in that case.
 * ClawBio is a research and educational tool. It is not a medical device.
 
 ## Integration with Bio Orchestrator
@@ -18920,6 +19197,8 @@ One skill, one task. This skill maps spots by marker dominance and does not perf
 | Format | Extension | Required Fields | Example |
 |--------|-----------|-----------------|---------|
 | CSV | `.csv` | spot_id, x, y, total_counts, EPCAM, PTPRC, COL1A1, MKI67 | `demo_marker_counts.csv` |
+
+Coordinates and count values must be finite. Total counts and marker counts must be nonnegative; fractional counts remain accepted. Signed coordinates are allowed. Invalid numeric input exits with code 2 before report generation.
 
 ## Workflow
 
@@ -21497,6 +21776,8 @@ One skill, one task. This skill triages sample-level QC metrics and does not rea
 | Format | Extension | Required Fields | Example |
 |--------|-----------|-----------------|---------|
 | CSV | `.csv` | sample_id, batch, total_reads, mapped_pct, duplicate_pct, mitochondrial_pct, contamination_pct, complexity_score; optional expected_sex, observed_sex, fingerprint_match_pct | `demo_qc_metrics.csv` |
+
+All supplied numeric metrics, including optional fingerprint percentages, must be finite. Read counts must be nonnegative; fractional counts remain accepted. A blank optional fingerprint value remains untested. Invalid numeric input exits with code 2 before report generation.
 
 ## Workflow
 
@@ -28423,7 +28704,7 @@ eQTL Catalogue (Kerimov 2021 *Nat Genet*) is the de facto umbrella aggregator fo
 * **All eQTLs for a gene across all tissues**: this skill returns one (study × tissue × quant_method) at a time. Iterating across tissues is the orchestrator's job, not a single skill invocation.
 * **Protein QTLs beyond one plasma dataset**: the catalogue carries a single protein dataset, QTD000584 (Sun 2018 INTERVAL plasma SomaScan data, which the catalogue reprocessed and added in release 6 as its first protein QTL dataset: 3,215 aptamers, cis only, n = 3,301, `quant_method` `aptamer`; 1 of the 758 datasets in the bundled table; Sun BB, Maranville JC, Peters JE, et al. Genomic atlas of the human plasma proteome. Nature. 2018;558(7708):73-79. doi:10.1038/s41586-018-0175-2. PMID: 29875488), and this skill fetches it like any other: over the 1 Mb SORT1 window it returns rows for 11 aptamers covering 10 genes (gotcha 6), so pass `gene_id` or `molecular_trait_id` to keep one. For UKB-PPP plasma cis-pQTL, use the `ukb-ppp-region-fetch` skill (Sun 2023 Nature, Synapse-backed); other proteomic cohorts, such as deCODE, are not in the catalogue.
 * **trans-eQTL data**: eQTL Catalogue's cis-window is ±1 Mb of TSS; trans-eQTL signals are at distant variants and require a different upstream (e.g., eQTLGen for blood trans).
-* **Fine-mapping credible sets / PIPs**: credible-set posteriors (SuSiE) live at a different FTP path (`http://ftp.ebi.ac.uk/pub/databases/spot/eQTL/susie/`) and require a separate skill. For SuSiE / SuSiE-inf / ABF fine-mapping with PIPs and credible sets, use the sibling `fine-mapping` skill already on ClawBio main. The nominal-pass `.all.tsv.gz` files this skill fetches do NOT include posterior inclusion probabilities.
+* **Fine-mapping credible sets / PIPs**: credible-set posteriors (SuSiE) live at a different FTP path (`http://ftp.ebi.ac.uk/pub/databases/spot/eQTL/susie/`) and require a separate skill. For SuSiE / ABF fine-mapping with PIPs and credible sets, use the sibling `fine-mapping` skill already on ClawBio main. The nominal-pass `.all.tsv.gz` files this skill fetches do NOT include posterior inclusion probabilities.
 
 ## Scope
 
@@ -28930,21 +29211,20 @@ excluded from the MIT wheel (`hatch_build.py`).
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/fine-mapping.md
 description: >-
-  Statistical fine-mapping of GWAS loci using SuSiE, SuSiE-inf, and Approximate
-  Bayes Factors to identify credible sets and posterior inclusion probabilities
-  (PIPs) for causal variant discovery. SuSiE-inf adds an infinitesimal polygenic
-  component for improved calibration at well-powered loci.
+  Statistical fine-mapping of GWAS loci using SuSiE and Approximate Bayes
+  Factors to identify credible sets and posterior inclusion probabilities (PIPs)
+  for causal variant discovery.
 ---
 
 # SuSiE Fine-Mapper&#x20;
 
-> Statistical fine-mapping of GWAS loci using SuSiE, SuSiE-inf, and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery. SuSiE-inf adds an infinitesimal polygenic component for improved calibration at well-powered loci.
+> Statistical fine-mapping of GWAS loci using SuSiE and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery.
 
 | Field | Value |
 | --- | --- |
 | Status | Extended |
 | Maturity tier | tested |
-| Version | `0.3.0` |
+| Version | `0.4.0` |
 | Demo | `python skills/fine-mapping/fine_mapping.py --demo` |
 | License | MIT |
 | Author | ClawBio |
@@ -28968,11 +29248,10 @@ GWAS identifies associated loci, not causal variants. A single GWAS signal can c
 
 1. **Approximate Bayes Factors (ABF)**: Single-causal-variant fine-mapping from z-scores alone; no LD matrix required
 2. **SuSiE (Sum of Single Effects)**: Multi-signal fine-mapping with LD, delegated to the sushie package (mancusolab/sushie, JAX-based) via its summary-statistics interface run with a single ancestry; requires the `fine-mapping` extra (`uv sync --extra fine-mapping`)
-3. **SuSiE-inf**: SuSiE extended with an infinitesimal polygenic background component (τ²); produces tighter credible sets at well-powered loci by absorbing diffuse background signal; recommended when N > 50k or locus shows residual polygenic inflation
-4. **Swappable benchmark**: `tests/benchmark/finemapping_benchmark.py` evaluates ABF, SuSiE, and SuSiE-inf head-to-head on synthetic loci with known causal variants; composite score (recall, precision, PIP concentration, rank)
-5. **Credible sets**: 95% and 99% credible sets computed from PIPs; reports size, coverage, and lead variant
-6. **Visualisation**: Locus PIP plot (colour-coded by LD r²), regional association plot overlaid with PIPs (optionally with a gene track fetched from Ensembl), credible set summary table
-7. **LD computation**: Accepts a pre-computed LD matrix (`.npy` or `.tsv`)
+3. **Swappable benchmark**: `tests/benchmark/finemapping_benchmark.py` evaluates ABF and SuSiE head-to-head on synthetic loci with known causal variants; composite score (recall, precision, PIP concentration, rank)
+4. **Credible sets**: 95% and 99% credible sets computed from PIPs; reports size, coverage, and lead variant
+5. **Visualisation**: Locus PIP plot (colour-coded by LD r²), regional association plot overlaid with PIPs (optionally with a gene track fetched from Ensembl), credible set summary table
+6. **LD computation**: Accepts a pre-computed LD matrix (`.npy` or `.tsv`)
 
 ## Input Formats
 
@@ -29058,42 +29337,12 @@ implements the SuSiE model with effect variances estimated by EM:
 3. PIPs are sushie's `pip_cs` — computed over the kept signals: `PIP_i = 1 - prod_l (1 - α_l_i)`
 4. Credible sets for the report: greedily add highest-α variants per signal until cumulative α ≥ 0.95, with the min-|r| purity flag (Wang 2020 §3.2)
 
-### SuSiE-inf (Cui et al. 2024)
-
-> **Two engines, not one.** Only the `--ld` SuSiE path runs on sushie. SuSiE-inf
-> still uses this skill's own numpy IBSS implementation (`fine_mapping_core/susie_inf.py`),
-> because sushie has no infinitesimal-component model to delegate to. The two
-> therefore differ in their priors: sushie re-estimates the effect variance by
-> EM, while SuSiE-inf keeps the fixed Wakefield-style prior and a `null_weight`.
-> PIPs from the two paths are not interchangeable — do not compare them on the
-> same locus and read the difference as a biological result.
-
-Extends SuSiE with an infinitesimal variance component τ² that captures diffuse polygenic signal. The residual precision matrix becomes:
-
-```text
-Ω = (τ² · D² + σ² · I)⁻¹   in the LD eigenbasis
-```
-
-where D² are eigenvalues of X'X (n × LD eigenvalues). When τ²→0 the model reduces to standard SuSiE.
-
-1. Eigendecompose LD once: `LD = V diag(d²/n) V'`
-2. IBSS loop with Ω-weighted residuals instead of σ²-only residuals
-3. Method-of-moments update each iteration: σ² always, τ² only when `run_susie_inf(est_tausq=True)`. The τ² estimate is applied as it stands, with no floor; a non-positive solution sets τ² = 0
-4. PIPs aggregate over all L effects, `PIP_i = 1 - prod_l (1 - α_l_i)`, with or without τ²
-5. Credible sets via per-effect PIPs (p×L matrix) with purity filter
-
-**When to prefer SuSiE-inf over SuSiE**:
-
-* Large cohort (N > 50k): background polygenic signal is detectable
-* Locus shows many nominally associated variants (diffuse signal)
-* SuSiE returns very large credible sets (many variants absorbed as "sparse" effects)
-
 **Key thresholds / parameters**:
 
 * Prior W (ABF): 0.04 (source: Wakefield 2009, Am J Hum Genet)
 * Credible set coverage: 95% (adjustable via `--coverage`)
 * Max signals L: 10 (adjustable via `--max-signals`)
-* Min purity (SuSiE/SuSiE-inf CS filter): 0.5 **minimum** absolute pairwise LD |r| within the set (Wang 2020 §3.2), not mean r². Under the sushie engine this value is forwarded to sushie's own `purity` argument, so it prunes at fit time as well as flagging downstream
+* Min purity (SuSiE CS filter): 0.5 **minimum** absolute pairwise LD |r| within the set (Wang 2020 §3.2), not mean r². Under the sushie engine this value is forwarded to sushie's own `purity` argument, so it prunes at fit time as well as flagging downstream
 * Convergence tolerance (SuSiE engine): ELBO change < 1e-4 (sushie `min_tol`)
 
 ## Gotchas
@@ -29104,7 +29353,6 @@ where D² are eigenvalues of X'X (n × LD eigenvalues). When τ²→0 the model 
 4. **Non-convergence is a warning plus a flag, not an exception.** Hitting `max_iter` emits a `RuntimeWarning` and sets `converged: False`, mirroring `susieR::susie_rss`; finite PIPs are still returned. The model will want to report those PIPs as results. Do not — surface `converged` in the report and say the estimate is provisional.
 5. **`coverage` and `min_purity` must lie strictly inside (0, 1).** sushie rejects the endpoints, so `--coverage 1.0` or `--min-purity 0` raise a `ValueError` before any data is loaded. The old pure-Python engine accepted them, and ABF still does; only the SuSiE path is this strict, so scripts that passed `1.0` need updating.
 6. **`--max-signals` above the variant count is clamped, not honoured.** sushie refuses a fit whose internal `min_snps` guard sits below `L`, so a 9-variant locus under the default `--max-signals 10` would otherwise be a hard error where the old engine simply ran. `run_susie` clamps `L` to the number of variants and emits a `RuntimeWarning`. The model will want to read the clamp as data loss. It is not — a locus of `p` variants cannot support more than `p` distinct single effects.
-7. **A SuSiE-inf fit has an infinitesimal component only if `tausq` in its result is above 0.** `run_susie_inf` estimates τ² only when called with `est_tausq=True`; by default τ² stays at its starting value of 0 and the fit is SuSiE with this module's prior and null weight. The model will want to describe any `run_susie_inf` output as "adjusted for polygenic background". Do not: read `tausq` first. And do not dismiss a small value as noise. On per-SNP scale a real estimate is of order 1e-5 to 1e-4, and it is multiplied by n times the LD eigenvalues, so on a 200-variant diffuse locus τ² = 5.5e-5 moves an outlier's PIP from 0.154 to 0.022.
 
 ## Example Queries
 
@@ -29173,7 +29421,6 @@ output_directory/
 
 * [Wang et al. (2020) JRSS-B](https://doi.org/10.1111/rssb.12388) — SuSiE algorithm
 * [Wakefield (2009) Am J Hum Genet](https://doi.org/10.1016/j.ajhg.2008.12.010) — Approximate Bayes Factors for GWAS
-* [Cui et al. (2024) Nature Genetics](https://doi.org/10.1038/s41588-023-01597-3) — SuSiE-inf: improving fine-mapping by modeling infinitesimal effects
 
 ---
 
@@ -29379,6 +29626,149 @@ output_dir/
 
 * [Flow.bio](https://flow.bio) — Bioinformatics platform
 * [Nextflow](https://nextflow.io/) — Workflow engine powering Flow pipelines
+
+---
+
+---
+url: https://clawbio.ai/ClawBio/next/docs/skills/genome-build-check.md
+description: >-
+  Tell whether a human VCF is on GRCh37 or GRCh38 from its contig lengths,
+  positions and header text, show the evidence, and refuse to guess when it is
+  missing or contradictory.
+---
+
+# Genome Build Check&#x20;
+
+> Tell whether a human VCF is on GRCh37 or GRCh38 from its contig lengths, positions and header text, show the evidence, and refuse to guess when it is missing or contradictory.
+
+| Field | Value |
+| --- | --- |
+| Status | Extended |
+| Maturity tier | cli-registered |
+| Version | `0.1.0` |
+| CLI alias | `genome-build-check` |
+| Demo | `python clawbio.py run genome-build-check --demo` |
+| License | MIT |
+| Author | Mohamed Cherif |
+| Tags | Data quality |
+| Technical keywords | `vcf` `genome-build` `grch37` `grch38` `qc` |
+| Has tests / demo | yes / yes |
+
+## Skill specification
+
+You are **Genome Build Check**, a ClawBio agent that reports which human reference build a VCF is on.
+
+## Trigger
+
+**Fire this skill when the user says any of:**
+
+* "which genome build is this VCF?"
+* "is this GRCh37 or GRCh38?" / "hg19 or hg38?"
+* "check the reference build before annotating"
+
+**Do NOT fire when:**
+
+* The user wants coordinates converted (liftover). This skill converts nothing.
+* The input is not a human VCF.
+
+## Why This Exists
+
+Running a tool with the wrong build can give wrong annotations without an error. Some ClawBio tools take
+the build as a flag with a default (`clinical-variant-reporter --assembly`); `pharmgx-reporter` detects it
+only from its own pharmacogene SNPs. This is a general check to run first.
+
+## Scope
+
+One task: name the build of a human VCF, or say it cannot.
+
+## Workflow
+
+1. **Read** `##contig` lengths, `##reference` / `##assembly` / `assembly=` text, and the highest POS per
+   chromosome. Only chromosomes 1-22, X and Y are used; a `chr` prefix is ignored.
+2. **Weigh** the evidence with the rules below.
+3. **Write** `report.md`, `result.json`, `tables/evidence.tsv` and `reproducibility/`.
+
+## Domain Decisions
+
+| Situation | Verdict |
+|---|---|
+| All header contig lengths match one build, nothing contradicts it | `GRCh37` or `GRCh38` |
+| Lengths match both builds, or some match one and others match neither | `conflicting` |
+| Lengths match one build but a position is past its chromosome end, or header text names the other | `conflicting` |
+| No length matches either build (including no `##contig` lines) | `indeterminate` |
+
+* A position past a chromosome end (more than length + 1) rules that build out. It never proves the other one.
+* Header text is supporting evidence only; it never produces a call by itself.
+* Mitochondrial contigs and scaffolds are ignored.
+
+## CLI Reference
+
+```bash
+python clawbio.py run genome-build-check --input sample.vcf.gz --output out/
+python clawbio.py run genome-build-check --demo --output /tmp/demo
+```
+
+## Example Output
+
+```markdown
+| File | Verdict | Reason |
+|---|---|---|
+| synthetic_conflicting.vcf | **conflicting** | Header lengths say GRCh38, but positions run past its chromosome ends. |
+| synthetic_no_contigs.vcf | **indeterminate** | No contig length in the header matches GRCh37 or GRCh38. |
+```
+
+## Output Structure
+
+```text
+output_directory/
+├── report.md
+├── result.json
+├── tables/
+│   └── evidence.tsv
+└── reproducibility/
+    ├── commands.sh
+    ├── environment.yml
+    └── checksums.sha256
+```
+
+## Gotchas
+
+* You will want to call a build from `##reference=...GRCh37.fa`. Do not: header text is often stale after
+  re-processing. Without matching lengths the answer is `indeterminate`.
+* You will want to call GRCh37 because a position rules out GRCh38. Do not: other assemblies exist.
+* You will want to read a `GRCh37`/`GRCh38` verdict as proof the variants are correct. It is not: REF alleles
+  are not checked against a FASTA, so a file lifted over with an old header can pass.
+* Many sites-only or hand-made VCFs have no `##contig` lines and will be `indeterminate`. That is intended.
+
+## Safety
+
+* Local only: no network access, nothing uploaded.
+* Every report carries the ClawBio disclaimer: a research tool, not a medical device.
+* Use public or synthetic data for demos.
+
+## Agent Boundary
+
+The agent dispatches and explains. The Python script decides the verdict. The agent must not upgrade
+`indeterminate` or `conflicting` to a build.
+
+## Chaining Partners
+
+Run before `clinical-variant-reporter`, `variant-annotation` or `vcf-annotator`; pass the build on only
+when the verdict is `GRCh37` or `GRCh38`.
+
+## Maintenance
+
+Re-check if a new human assembly comes into common use (for example T2T-CHM13, currently `indeterminate`).
+
+## Citations
+
+* [UCSC hg19 chrom.sizes](https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes), downloaded 2026-12-06
+* [UCSC hg38 chrom.sizes](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes), downloaded 2026-12-06
+* [VCF 4.2 specification](https://samtools.github.io/hts-specs/VCFv4.2.pdf): telomeric positions
+
+## More files
+
+* [Genome Build Check](/skills/genome-build-check/examples/demo_report) examples/demo_report.md
 
 ---
 
@@ -29965,9 +30355,18 @@ output_dir/
 ├── report.md
 ├── result.json
 └── reproducibility/
-    ├── command.sh
-    └── environment.json
+    ├── commands.sh
+    ├── environment.yml
+    └── checksums.sha256
 ```
+
+From the output directory, verify saved files with `sha256sum -c reproducibility/checksums.sha256`.
+To replay, set `GI_API_KEY` and point `CLAWBIO_ROOT` at the checkout, then run
+`bash reproducibility/commands.sh`. This sends the input again and replaces the
+outputs. Keep the original input available. Responses and request IDs may change.
+The endpoint, model, request metadata and completion time are recorded in
+`result.json`. For URLs with a path, credentials, query or fragment, the endpoint
+is omitted. Supply it via `GI_BASE_URL` at replay time.
 
 ## Integration with Bio Orchestrator
 
@@ -30103,9 +30502,18 @@ output_dir/
 ├── report.md
 ├── result.json
 └── reproducibility/
-    ├── command.sh
-    └── environment.json
+    ├── commands.sh
+    ├── environment.yml
+    └── checksums.sha256
 ```
+
+From the output directory, verify saved files with `sha256sum -c reproducibility/checksums.sha256`.
+To replay, set `GI_API_KEY` and point `CLAWBIO_ROOT` at the checkout, then run
+`bash reproducibility/commands.sh`. This sends the input again and replaces the
+outputs. Keep the original input available. Responses and request IDs may change.
+The endpoint, model, request metadata and completion time are recorded in
+`result.json`. For URLs with a path, credentials, query or fragment, the endpoint
+is omitted. Supply it via `GI_BASE_URL` at replay time.
 
 ## Integration with Bio Orchestrator
 
@@ -30240,9 +30648,18 @@ output_dir/
 ├── report.md
 ├── result.json
 └── reproducibility/
-    ├── command.sh
-    └── environment.json
+    ├── commands.sh
+    ├── environment.yml
+    └── checksums.sha256
 ```
+
+From the output directory, verify saved files with `sha256sum -c reproducibility/checksums.sha256`.
+To replay, set `GI_API_KEY` and point `CLAWBIO_ROOT` at the checkout, then run
+`bash reproducibility/commands.sh`. This sends the input again and replaces the
+outputs. Keep the original input available. Responses and request IDs may change.
+The endpoint, model, request metadata and completion time are recorded in
+`result.json`. For URLs with a path, credentials, query or fragment, the endpoint
+is omitted. Supply it via `GI_BASE_URL` at replay time.
 
 ## Integration with Bio Orchestrator
 
@@ -30423,9 +30840,18 @@ output_dir/
 ├── report.md
 ├── result.json
 └── reproducibility/
-    ├── command.sh
-    └── environment.json
+    ├── commands.sh
+    ├── environment.yml
+    └── checksums.sha256
 ```
+
+From the output directory, verify saved files with `sha256sum -c reproducibility/checksums.sha256`.
+To replay, set `GI_API_KEY` and point `CLAWBIO_ROOT` at the checkout, then run
+`bash reproducibility/commands.sh`. This sends the input again and replaces the
+outputs. Keep the original input available. Responses and request IDs may change.
+The endpoint, model, request metadata and completion time are recorded in
+`result.json`. For URLs with a path, credentials, query or fragment, the endpoint
+is omitted. Supply it via `GI_BASE_URL` at replay time.
 
 ## Integration with Bio Orchestrator
 
@@ -30572,9 +30998,18 @@ output_dir/
 ├── report.md              # Headline counts, region table, model + timing
 ├── result.json            # Full {data, meta} envelope from the API
 └── reproducibility/
-    ├── command.sh         # Exact invocation
-    └── environment.json   # API base, model, request_id, timestamp
+    ├── commands.sh
+    ├── environment.yml
+    └── checksums.sha256
 ```
+
+From the output directory, verify saved files with `sha256sum -c reproducibility/checksums.sha256`.
+To replay, set `GI_API_KEY` and point `CLAWBIO_ROOT` at the checkout, then run
+`bash reproducibility/commands.sh`. This sends the input again and replaces the
+outputs. Keep the original input available. Responses and request IDs may change.
+The endpoint, model, request metadata and completion time are recorded in
+`result.json`. For URLs with a path, credentials, query or fragment, the endpoint
+is omitted. Supply it via `GI_BASE_URL` at replay time.
 
 ## Integration with Bio Orchestrator
 
@@ -30717,9 +31152,18 @@ output_dir/
 ├── report.md              # Site table (name, span, type, strand, score)
 ├── result.json            # Full {data, meta} envelope
 └── reproducibility/
-    ├── command.sh
-    └── environment.json
+    ├── commands.sh
+    ├── environment.yml
+    └── checksums.sha256
 ```
+
+From the output directory, verify saved files with `sha256sum -c reproducibility/checksums.sha256`.
+To replay, set `GI_API_KEY` and point `CLAWBIO_ROOT` at the checkout, then run
+`bash reproducibility/commands.sh`. This sends the input again and replaces the
+outputs. Keep the original input available. Responses and request IDs may change.
+The endpoint, model, request metadata and completion time are recorded in
+`result.json`. For URLs with a path, credentials, query or fragment, the endpoint
+is omitted. Supply it via `GI_BASE_URL` at replay time.
 
 ## Integration with Bio Orchestrator
 
@@ -31030,6 +31474,18 @@ python clawbio.py run gwas-pipe --demo
 
 Expected output: A full GWAS report on REGENIE's official 500-sample, 1000-variant example dataset with binary trait Y1, including QC summary, REGENIE Step 1/2 output, Manhattan plot, QQ plot with lambda GC, and reproducibility bundle.
 
+## Replay
+
+Use a fresh output directory for each run. To replay, copy only
+`reproducibility/commands.sh` into the same layout in a new directory. Set
+`CLAWBIO_ROOT` to the checkout and run the copy with Bash using the dependencies
+in `reproducibility/environment.yml`. External inputs must remain accessible at
+their recorded paths. A missing requested BGEN file stops the run before QC.
+Omit `--bgen` to use BED for Step 2. The script preserves QC, LD pruning and step block sizes.
+Run `sha256sum -c reproducibility/checksums.sha256` from the output directory.
+The manifest covers generated files, including intermediate genotype files.
+Keep these files and the audit log private when processing sensitive data.
+
 ## Dependencies
 
 **Required** (external binaries):
@@ -31048,7 +31504,7 @@ Install via conda: `CONDA_SUBDIR=osx-64 conda create -n clawbio-gwas -c conda-fo
 
 * **Local-first**: All computation runs locally via PLINK2/REGENIE subprocesses
 * **Disclaimer**: Every report includes the ClawBio medical disclaimer
-* **Audit trail**: Every PLINK2/REGENIE command logged to `reproducibility/commands.sh`
+* **Audit trail**: Every PLINK2/REGENIE command logged to `reproducibility/tool_commands.log`
 * **No hallucinated science**: All QC thresholds trace to Anderson et al. 2010 / REGENIE documentation
 
 ## Integration with Bio Orchestrator
@@ -32066,14 +32522,32 @@ output_directory/
     └── checksums.sha256
 ```
 
+## Replay
+
+Copy only `reproducibility/commands.sh` into the same layout under a fresh
+output directory. Set `CLAWBIO_ROOT` to your checkout and run the copy with
+Bash using the environment in `reproducibility/environment.yml`. The script
+records the selected VCF, SampleSheet and QC files. Keep external inputs at
+their recorded paths and treat the script as private.
+
+For a copied synthetic demo, `--allow-mock-metadata` permits the bundled mock
+when the key is absent. Keyless ICA imports stay offline on replay, even if
+a key is now set. For credentialed ICA lookups, supply the key and the same
+trusted API endpoint through the environment. Live metadata can change.
+
+From the output directory, run `sha256sum -c reproducibility/checksums.sha256`
+to verify the generated files. The report records the three input hashes
+and the mock metadata hash when used.
+
 ## Dependencies
 
 **Required**:
 
-* `requests` — optional ICA metadata lookup
+* `PyYAML` — skill metadata
 
 **Optional**:
 
+* `requests` — ICA metadata lookup
 * `ILLUMINA_ICA_API_KEY` — enables metadata-only ICA enrichment
 * `ILLUMINA_ICA_BASE_URL` — override the ICA API root with a trusted `https://*.illumina.com` endpoint if needed
 
@@ -34978,6 +35452,28 @@ half-open**, BED-native), `--genome <chrom-sizes>` (bound `complement` gaps),
 `--output` (required). The coordinate flag sets the *output representation* only —
 it does not change how inputs are parsed, and interval results are identical either way.
 
+## Replay
+
+Use a fresh output directory. Copy only `reproducibility/commands.sh` into
+the same layout there, set `CLAWBIO_ROOT` to the checkout, and run the copy
+with Bash using the dependencies in `reproducibility/environment.yml`.
+The recipe uses the detected Polars Bio version when available. Use a
+separate environment if other tools require incompatible PyArrow versions.
+
+Keep source files, references and indexes unchanged. Files outside the
+checkout must remain available at their recorded paths.
+Treat scripts and reports as private because they can contain paths, URLs
+and SQL text. From the output directory run
+`sha256sum -c reproducibility/checksums.sha256` to verify generated files.
+Schema-only runs have no data table. Nested columns may produce
+`result.ndjson` instead of `result.csv`.
+
+Run the skill suite in isolation from the repository's optional dependencies:
+
+```bash
+uv run --no-project --isolated --python 3.12 --with polars-bio,matplotlib,pyyaml,pytest python -m pytest skills/polars-bio/tests
+```
+
 ## Example Output
 
 `--demo` runs `overlap` on the bundled synthetic BED sets and writes
@@ -35482,7 +35978,7 @@ You are **Proteomics Clock**, a specialised ClawBio agent for computing organ-sp
 1. **Multi-organ prediction**: 23 organ-specific clocks (Adipose through Thyroid, plus Organismal, Multi-organ, Conventional)
 2. **Two generations**: Gen1 (chronological age) and Gen2 (mortality-based with Gompertz conversion to years)
 3. **Missing protein reporting**: Tracks which proteins are absent per organ, reports coverage percentage
-4. **Runtime coefficient download**: Fetches latest coefficients from GitHub, caches locally
+4. **Runtime coefficient download**: Fetches pinned coefficients from GitHub, caches locally
 
 ## Scope
 
@@ -35575,6 +36071,7 @@ Expected output: Predictions for 20 synthetic samples across heart, brain, kidne
 ```text
 proteomics_clock_report/
 ├── report.md
+├── result.json
 ├── figures/
 │   ├── organ_distributions.png
 │   ├── organ_correlation.png
@@ -35591,6 +36088,23 @@ proteomics_clock_report/
     └── checksums.sha256
 ```
 
+## Replay
+
+Copy only `reproducibility/commands.sh` into the same layout under a fresh output
+directory. Set `CLAWBIO_ROOT` to the checkout and run the copy with Bash using
+the dependencies in `reproducibility/environment.yml`. Keep the input file
+and pinned coefficients available. For offline replay, point `CLAWBIO_CACHE`
+to the same populated cache. External input paths may appear in the script
+and report, so treat them as private.
+
+Run `sha256sum -c reproducibility/checksums.sha256` from the output directory
+to verify generated files. `result.json` records the input digest, selected settings,
+sample count and SHA-256 of each coefficient file used. The dataset commit
+identifies the configured download source. A local cache can contain different
+bytes, so compare `data.coefficient_sha256` across runs. The CLI retains its original JSON summary.
+The age-column argument is recorded for reproducibility. The current model
+does not calculate age residuals.
+
 ## Gotchas
 
 * **Bladder has 0 proteins**: The Bladder organ clock exists in the data but has no assigned proteins. It is excluded by default. Do not attempt to predict for it.
@@ -35599,7 +36113,7 @@ proteomics_clock_report/
 * **Missing proteins silently degrade accuracy**: With many missing proteins, predictions become unreliable. Always check `missing_proteins.csv` and the coverage report.
 * **Non-Olink data needs rescaling**: If using SomaLogic or mass-spec data, you must standardise and rescale using the standard deviations from Table S3 of the paper. This skill currently assumes Olink NPX input.
 * **An empty coefficient fold is an error, not a missing organ**: If the selected fold of a coefficient file has no numeric protein coefficients, the run stops with an error naming the file instead of reporting NaN for that organ. Do not switch `--fold` or drop the organ to get past it; that reports a different model or none. Delete the named file from the cache (see Network Calls) and rerun to download it again.
-* **Read the text outputs as UTF-8**: `report.md`, `tables/clock_metadata.json` and the `reproducibility/` files are written as UTF-8 with LF line endings on every OS. `report.md` and `commands.sh` repeat the input and output paths, which can hold any character, so do not read them with the locale's default encoding (cp1252 on many Windows systems).
+* **Read the text outputs as UTF-8**: `report.md`, `result.json`, `tables/clock_metadata.json` and the `reproducibility/` files are written as UTF-8 with LF line endings on every OS. Read these files with an explicit UTF-8 encoding, especially for paths containing non-ASCII characters.
 
 ## Network Calls
 
@@ -39233,9 +39747,18 @@ output_dir/
     plddt.png                              # per-residue pLDDT confidence plot
     pae.png                                # PAE inter-residue error heatmap
   reproducibility/
-    commands.sh                            # exact struct_predictor.py command used
-    environment.txt                        # backend package version snapshot
+    commands.sh                            # portable replay command
+    environment.yml                        # selected backend and Python dependencies
+    checksums.sha256                       # generated files, including backend outputs
 ```
+
+Run `sha256sum -c reproducibility/checksums.sha256` from the original output
+directory. To replay, copy only `reproducibility/commands.sh` into the same layout
+under a fresh directory, set `CLAWBIO_ROOT` to your checkout and run the copy with
+Bash. Keep external input files at their recorded locations. These paths may
+appear in the bundle. The recipe pins the backend when its package version is
+visible to Python. Model weights and compatible hardware still need to be
+available. Checksums verify the saved files. New predictions can differ.
 
 ## YAML Complex Format
 
@@ -39443,6 +39966,12 @@ validation considerations used in early-stage drug discovery.
 * Known toxicity or clinical safety signal from literature/trials: -10
 
 If a target has strong disease relevance but also major systemic safety liability, prefer CONDITIONAL_GO over GO.
+
+After standard JSON floating-point decoding, each supplied `penalty` must be a
+finite number less than or equal to zero. Extremely small JSON numbers may round
+to zero during decoding and then contribute no adjustment.
+Positive, non-finite, boolean, and non-numeric values are rejected before scoring
+or writing reports. An omitted penalty retains the default of zero.
 
 Safety penalties reduce the final score but do not change sub-scores.
 A target can score 80 on evidence but drop to 65 after safety adjustment.
@@ -42874,6 +43403,15 @@ User-supplied TSVs from any other source are first-class citizens: provide a pat
 
 The schema itself is versioned in the file header via a `# locuscompare-schema-version: 1.0` comment line. v1 is locked once the upstream PR lands; future versions bump the integer for breaking changes (column rename, semantics change), the minor for additive changes (new optional columns).
 
+## Study type for pre-fetched exposure files
+
+In the run config, set `exposure.study_type` to `single-cell` or `bulk` when
+known from the source metadata. This is a config field, not a TSV column.
+Together with `exposure.quant_method: ge`, `single-cell` labels the exposure and
+scatter axes as `sceQTL`. Omit it when unknown; the skill does not infer study
+type from study names or tissue labels. Other values are rejected. Catalogue
+fetches obtain study type from the bundled official release-7 metadata.
+
 ---
 
 ---
@@ -46028,6 +46566,80 @@ CB, UB, ...) with zero overhead when unused.
 ---
 
 ---
+url: https://clawbio.ai/ClawBio/next/docs/skills/genome-build-check/examples/demo_report.md
+description: 'Skill: genome-build-check 0.1.0'
+---
+
+# Genome Build Check
+
+**Skill**: genome-build-check 0.1.0
+
+| File | Verdict | Reason |
+|---|---|---|
+| synthetic_conflicting.vcf | **conflicting** | Header lengths say GRCh38, but positions run past its chromosome ends. |
+| synthetic_grch37.vcf | **GRCh37** | Every primary contig length in the header matches GRCh37. |
+| synthetic_grch38.vcf | **GRCh38** | Every primary contig length in the header matches GRCh38. |
+| synthetic_no_contigs.vcf | **indeterminate** | No contig length in the header matches GRCh37 or GRCh38. |
+
+## Evidence: synthetic_conflicting.vcf
+
+| Evidence | Build | Chromosomes / value |
+|---|---|---|
+| contig_length_match | GRCh37 | - |
+| position_past_end | GRCh37 | - |
+| header_text | GRCh37 | - |
+| contig_length_match | GRCh38 | 1 |
+| position_past_end | GRCh38 | 1 |
+| header_text | GRCh38 | - |
+| contig_length_unknown | neither | - |
+
+## Evidence: synthetic_grch37.vcf
+
+| Evidence | Build | Chromosomes / value |
+|---|---|---|
+| contig_length_match | GRCh37 | 1,2 |
+| position_past_end | GRCh37 | - |
+| header_text | GRCh37 | - |
+| contig_length_match | GRCh38 | - |
+| position_past_end | GRCh38 | - |
+| header_text | GRCh38 | - |
+| contig_length_unknown | neither | - |
+
+## Evidence: synthetic_grch38.vcf
+
+| Evidence | Build | Chromosomes / value |
+|---|---|---|
+| contig_length_match | GRCh37 | - |
+| position_past_end | GRCh37 | - |
+| header_text | GRCh37 | - |
+| contig_length_match | GRCh38 | 1,2 |
+| position_past_end | GRCh38 | - |
+| header_text | GRCh38 | - |
+| contig_length_unknown | neither | - |
+
+## Evidence: synthetic_no_contigs.vcf
+
+| Evidence | Build | Chromosomes / value |
+|---|---|---|
+| contig_length_match | GRCh37 | - |
+| position_past_end | GRCh37 | - |
+| header_text | GRCh37 | yes |
+| contig_length_match | GRCh38 | - |
+| position_past_end | GRCh38 | - |
+| header_text | GRCh38 | - |
+| contig_length_unknown | neither | - |
+
+`indeterminate` and `conflicting` mean: do not assume a build. Confirm it with whoever produced the file. This check reads no reference FASTA and converts no coordinates.
+
+***
+
+## Disclaimer
+
+*ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
+
+---
+
+---
 url: https://clawbio.ai/ClawBio/next/docs/skills/equity-scorer/heim-demo-report.md
 description: >-
   Date: 2026-02-23 13:32 UTC Input: demopopulations.vcf Checksum (SHA-256):
@@ -46828,22 +47440,6 @@ Skill status badges: &#x20;
 ---
 
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md
-description: locuscompare report.
----
-
-# locuscompare report
-
-* **Lead variant:** `1_109274968_G_T` (chr1:109274968, ±500 kb)
-* **Exposure:** SORT1 transcript usage in GTEx liver (txrev)
-* **Outcome:** cholesterol in medium VLDL
-* **n\_pairs:** 2648
-* **n\_palindromic_excluded:** 349
-* **Plot:** 1_109274968_G_T_full_locuscompare.png
-
----
-
----
 url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md
 description: 'locuscompare report: locuscompare report.'
 ---
@@ -46871,6 +47467,22 @@ description: 'locuscompare report: locuscompare report. (expected_output)'
 * **Outcome:** cholesterol in medium VLDL
 * **n\_pairs:** 4606
 * **n\_palindromic_excluded:** 635
+* **Plot:** 1_109274968_G_T_full_locuscompare.png
+
+---
+
+---
+url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md
+description: locuscompare report.
+---
+
+# locuscompare report
+
+* **Lead variant:** `1_109274968_G_T` (chr1:109274968, ±500 kb)
+* **Exposure:** SORT1 transcript usage in GTEx liver (txrev)
+* **Outcome:** cholesterol in medium VLDL
+* **n\_pairs:** 2648
+* **n\_palindromic_excluded:** 349
 * **Plot:** 1_109274968_G_T_full_locuscompare.png
 
 ---

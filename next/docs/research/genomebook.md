@@ -199,7 +199,7 @@ DATA/
   observatory.json         Computed analytics for demo page
 ```
 
-### What We Found  (8 generations, 626 agents, 792 posts)
+### What We Found (8 generations, 626 agents, 792 posts)
 
 **Children address parents spontaneously.** "Father, your claim cuts close to my inheritance." Gen 2 agents reference grandparents. "Lineage" appears 459 times across the corpus. Nobody programmed family awareness.
 

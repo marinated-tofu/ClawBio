@@ -5,7 +5,7 @@ description: >-
   a browser chat client and your local ClawBio runtime.
 ---
 
-# Pointing a Custom Domain  at an OpenClaw Webchat
+# Pointing a Custom Domain at an OpenClaw Webchat
 
 An **OpenClaw gateway** is the self-hosted conversational layer that sits between a browser chat client and your local ClawBio runtime. The browser sends a natural-language request to the gateway, the gateway asks an external LLM to interpret it, and that LLM translates the request into local ClawBio CLI or Python calls.
 
@@ -86,7 +86,7 @@ Visit `https://chat.yourdomain.com` — you should see the OpenClaw Control UI o
 
 ***
 
-## Option B: Registrar Redirect (No  Cloudflare)
+## Option B: Registrar Redirect (No Cloudflare)
 
 If you don't want to move DNS, most registrars support subdomain forwarding:
 
