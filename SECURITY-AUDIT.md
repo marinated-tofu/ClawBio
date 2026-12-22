@@ -1,4 +1,4 @@
-# ClawBio Safety Audit:  Silent Degradation Fixes
+# ClawBio Safety Audit: Silent Degradation Fixes
 
 **Date**: 2026-02-28
 **Commit**: `bbad73c`
@@ -121,7 +121,7 @@ The genome-compare skill was added for the UK AI Agent Hack demo day (7 March 20
 
 ## Audit Methodology
 
-Every file added or modified on 2026-03-02   was examined for:
+Every file added or modified on 2026-03-02 was examined for:
 1. Network exfiltration (HTTP requests, socket connections, cloud SDK usage)
 2. Command injection (subprocess, os.system, eval, exec)
 3. Path traversal (user-supplied paths escaping intended directories)
@@ -204,7 +204,7 @@ These are intentional design decisions that eliminate entire vulnerability class
 
 | Severity | Count | IDs |
 |----------|-------|-----|
-| ~~**HIGH**~~ **FIXED** | 3 | INT-001, INT-002, TG-001 (all fixed 2026-03-02)   |
+| ~~**HIGH**~~ **FIXED** | 3 | INT-001, INT-002, TG-001 (all fixed 2026-03-02) |
 | **MEDIUM** | 5 | GC-001, INT-003, TG-002, TG-003, TG-004 |
 | **LOW** | 7 | GC-002, GC-003, GC-004, GC-005, GC-008, INT-004, INT-005, TG-005 |
 | **INFO** | 4 | GC-006, GC-007, GC-009, GC-010 |

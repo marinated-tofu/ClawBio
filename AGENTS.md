@@ -318,7 +318,7 @@ copy it from that code's current output.
 10. **Regenerate the catalog**: `uv run python scripts/generate_catalog.py`. Do not hand-type skill, demo or CLI counts into README.md, llms.txt, CITATION.cff, .zenodo.json or `.claude-plugin/`; `skill_count` in `skills/catalog.json` is the only count and `tests/test_public_claims.py` rejects literals. On a `catalog.json` merge conflict, take `main`'s version and regenerate
 11. **Verify and self-audit**: `uv run pytest` passes, `uv run python clawbio.py list` shows the skill, and all 18 conformance checks below PASS. Read `CONTRIBUTING.md` for naming conventions, code standards, and the wanted-skills list.
 
-### SKILL.md Conformance Checklist  (must all PASS)
+### SKILL.md Conformance Checklist (must all PASS)
 
 | Check | Requirement |
 |-------|------------|

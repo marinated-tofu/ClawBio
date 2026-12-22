@@ -4,7 +4,7 @@ Response to the clawbio_bench external audit by Sergey Kornilov (Biostochastics,
 
 | | |
 |---|---|
-| **Audit date** | 2026-04-05   |
+| **Audit date** | 2026-04-05 |
 | **Audit commit** | `1481fb4` |
 | **Benchmark** | [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench) v0.1.0 |
 | **Result** | 80/140 tests passing (57.1%) |

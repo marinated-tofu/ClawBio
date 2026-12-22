@@ -1,4 +1,4 @@
-# Genomebook v0.2: Mendelian Skill Inheritance  for LLM Agent Populations
+# Genomebook v0.2: Mendelian Skill Inheritance for LLM Agent Populations
 
 ## Summary
 
@@ -93,7 +93,7 @@ Skill portfolios range from 1/7 (Fleming, Anning) to 7/7 (Ibn Sina).
 | Cohen's d | **2.23** (large) | |
 | Mean skills at gen 49 | **4.48** | 2.52 |
 
-### Per-Seed Final Fitness   (gen 49)
+### Per-Seed Final Fitness (gen 49)
 
 | Seed | Mendelian | Random | Winner |
 |------|-----------|--------|--------|

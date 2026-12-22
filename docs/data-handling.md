@@ -2,7 +2,7 @@
 
 ClawBio is local-first. This page says exactly what that means, skill by skill,
 so that an institution can decide which skills it may run on data it is
-responsible for. It was written against `main` on 2026-09-04,   and updated on 2026-09-23   when the archive-fetch skills landed, by reading the
+responsible for. It was written against `main` on 2026-09-04, and updated on 2026-09-23 when the archive-fetch skills landed, by reading the
 code, not the descriptions. `tests/test_data_handling_doc.py` scans every skill
 for outbound-call code and fails if a networked skill is missing from this page,
 so the list cannot silently fall behind the code.
@@ -135,17 +135,17 @@ the `ftp.*` hostnames, these skills never speak the FTP protocol: every
 opened, so all traffic is ordinary **HTTPS on TCP/443**. What differs is the
 destination host, not the port or protocol.
 
-Checked 2026-09-22,   the EBI file hosts share one address, distinct from the
+Checked 2026-09-22, the EBI file hosts share one address, distinct from the
 metadata host:
 
-| Host | Role | Address (2026-09-22)   |
+| Host | Role | Address (2026-09-22) |
 |---|---|---|
 | `www.ebi.ac.uk` | BioStudies / ENA / PRIDE **metadata** APIs | `193.62.193.80` |
 | `ftp.ebi.ac.uk` | BioStudies + ArrayExpress **file bytes** | `193.62.193.165` |
 | `ftp.sra.ebi.ac.uk` | ENA **FASTQ** bytes | `193.62.193.165` |
 | `ftp.pride.ebi.ac.uk` | PRIDE **file** bytes, submitter SDRFs | `193.62.193.165` |
 | `eutils.ncbi.nlm.nih.gov` | GEO E-utilities | `34.107.134.59` |
-| `www.ncbi.nlm.nih.gov` | GEO accession pages (SRA project, sample SOFT) | `34.107.134.59` (2026-09-30)   |
+| `www.ncbi.nlm.nih.gov` | GEO accession pages (SRA project, sample SOFT) | `34.107.134.59` (2026-09-30) |
 | `ftp.ncbi.nlm.nih.gov` | GEO series matrix / SOFT / supplementary | `130.14.250.7`, `130.14.250.10` |
 
 So the request to a network administrator is *"allow these destination
@@ -165,7 +165,7 @@ done
 Generated download scripts are built to survive a flaky link. **`curl` is the
 default**; `--tool wget` is the alternative, and both resume a dropped
 multi-gigabyte transfer rather than restarting it (`-C -` for curl, `-c` for
-wget — verified against GNU Wget 1.25.0 on 2026-09-23:   a truncated file
+wget — verified against GNU Wget 1.25.0 on 2026-09-23: a truncated file
 produced `206 Partial Content`, only the remainder was transferred, and the
 result was byte-identical to a fresh download). Both also get `--retry 5` with
 a 10 s wait and a 30 s connect timeout.

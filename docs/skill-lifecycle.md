@@ -34,7 +34,7 @@ default and never retired on accuracy parity alone.
 
 ## Tiers and admission
 
-Tiers follow the maintainers' decision of 2026-08-07:   **research**, **benchmarked**, and
+Tiers follow the maintainers' decision of 2026-08-07: **research**, **benchmarked**, and
 **clinical** (deferred until a regulator's decision exists). A skill is admitted at the tier its
 evidence supports, never at the tier its author hopes for.
 
