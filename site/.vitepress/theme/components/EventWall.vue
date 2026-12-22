@@ -54,7 +54,7 @@ const guests = (n: number): string => labels.guests.replace('{count}', n.toLocal
         <div class="about">
           <p class="date">{{ e.date }}</p>
           <h3 :lang="e.lang">{{ e.title }}</h3>
-          <p>{{ e.place }}</p>
+          <p v-if="e.place">{{ e.place }}</p>
           <p v-if="e.guests">{{ guests(e.guests) }}</p>
           <p class="links">
             <a v-for="l in e.links" :key="l.href" v-bind="linkTo(l.href)" class="no-icon"

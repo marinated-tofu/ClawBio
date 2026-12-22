@@ -510,3 +510,5 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+    secrets:
+      LUMA_API_KEY: ${{ secrets.LUMA_API_KEY }}

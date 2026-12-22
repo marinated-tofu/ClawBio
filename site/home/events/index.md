@@ -7,128 +7,111 @@ photo:
   alt: A full room listening to the opening talk at a ClawBio hackathon
   width: 1200
   height: 900
-# The band under the first screen. When an event opens for registration, put it here: its title, text and links, plus
-# `date` (days, month, weekdays) and `facts` (time, place, price), and the band turns into its ticket.
+# The band under the first screen when no event is coming. The next event comes from Luma (.vitepress/data/luma.ts), and the
+# band turns into its ticket.
 next:
   title: No event is open for registration right now
   text: Follow the calendar on Luma to hear about the next one.
   links:
     - { text: Open the Luma calendar, href: 'https://luma.com/clawbio' }
+ticket: { register: Register on Luma, details: See it on Luma, online: Online }
 wall:
   show: Show
   all: All
   kinds: { hackathon: Hackathons, online: Online, meetup: Meetups }
   guests: '{count} guests on Luma'
+  page: Event page
+  online: Online
   more: { text: See the calendar on Luma, href: 'https://luma.com/clawbio' }
-# Newest first; the first one is shown large.
+# What the page adds to past events. `luma` is the end of the event's Luma address: its title, date and place come from
+# Luma, unless written here. An event on Luma that is not listed here gets a plain card. One that is not on Luma is
+# written in full, with `starts` to place it. The newest is shown large.
 events:
-  - kind: hackathon
-    date: 5 and 6 Dec 2026
-    title: 'Agents for Precision Health: a ClawBio Hackathon in Doha'
+  - luma: clawbio-mzh0
+    kind: hackathon
     place: Sidra Medicine, Education City, Doha
     guests: 240
     poster: { word: Doha, dino: rex, photo: /events/field.webp }
     links:
-      - { text: Event page, href: 'https://luma.com/clawbio-mzh0' }
       - { text: Online stream page, href: 'https://luma.com/clawbio-doha-online' }
       - { text: Opening talk slides, href: /docs/presentations/doha-hackathon-2026/index.html }
       - { text: Keynote slides, href: /docs/presentations/doha-hackathon-keynote-2026/index.html }
-  - kind: hackathon
-    date: 25 Sep 2026
-    title: ClawBio, developing your own genomic agent from scratch
+  - luma: clawbio-broad-2026
+    kind: hackathon
     place: Broad Institute, Cambridge MA
     poster: { photo: /events/boston.webp }
-    links:
-      - { text: Event page, href: 'https://luma.com/clawbio-broad-2026' }
   - kind: hackathon
+    starts: '2026-09-21'
     date: 21 Sep 2026
     title: 'ClawBio AI Skills Hackathon: UK DRI at UCL'
     place: UCL, London
     poster: { word: UCL, dino: trike29, ink: bright }
     links:
       - { text: Slides, href: /docs/presentations/ucl-uk-dri-hackathon-2026/index.html }
-  - kind: online
-    date: 14 Sep 2026
-    title: Validated skills are necessary but not sufficient for trustworthy agentic genomics
+  - luma: clawbio-7ibq
+    kind: online
     place: Crick AI Club, on Zoom
     guests: 109
     poster: { word: Crick, dino: para36, ink: pale }
     links:
-      - { text: Event page, href: 'https://luma.com/clawbio-7ibq' }
       - { text: Video, href: 'https://www.youtube.com/watch?v=k-oJZjFLWuU' }
       - { text: Notes and slides, href: /docs/presentations/crick-science-after-pipelines-2026/ }
-  - kind: hackathon
-    date: 18 Aug 2026
-    title: 'ClawBio + Nebius Hackathon Berlin: Agentic AI for Genomics'
+  - luma: clawbio-q8pw
+    kind: hackathon
     place: Impact Hub Berlin
     guests: 123
     poster: { photo: /docs/hackathon/berlin/img/berlin-cover.webp }
     links:
-      - { text: Event page, href: 'https://luma.com/clawbio-q8pw' }
       - { text: Programme, href: /docs/hackathon/berlin/ }
       - { text: Slides, href: /docs/presentations/agentic-genomics-berlin-2026/index.html }
-  - kind: meetup
-    date: 5 Aug 2026
-    title: ClawBio @ Kendall - Agentic Biology Networking Event
+  - luma: plvedw0h
+    kind: meetup
     place: Catalyst Restaurant, Cambridge MA
     guests: 55
     poster: { word: Kendall, dino: carno24, ink: deep }
-    links:
-      - { text: Event page, href: 'https://luma.com/plvedw0h' }
-  - kind: online
-    date: 24 Jun 2026
-    title: 'ClawBio × Genomic Intelligence: Agentic Genomics in Practice'
+  - luma: 6mov0cxa
+    kind: online
     place: On Zoom
     guests: 269
     poster: { word: Online, dino: anky39, ink: plain }
     links:
-      - { text: Event page, href: 'https://luma.com/6mov0cxa' }
       - { text: Slides, href: /docs/presentations/agentic-genomics-gi-webinar-2026/index.html }
-  - kind: hackathon
-    date: 18 Jun 2026
-    title: "ClawBio Hackathon: Agentic Genomics @ King's"
+  - luma: xevi225p
+    kind: hackathon
     place: SGDP Centre, King's College London
     guests: 148
     poster: { word: "King's", dino: spino26, ink: bright }
     links:
-      - { text: Event page, href: 'https://luma.com/xevi225p' }
       - { text: Slides, href: /docs/presentations/kcl-hackathon-agentic-genomics-2026/index.html }
-  - kind: hackathon
-    date: 20 May 2026
+  - luma: 3nsrnnuk
+    kind: hackathon
     title: 'Hackathon ClawBio Madrid: Agentes de IA para Salud y Genómica'
     lang: es
     place: C. de Asura, 90, Madrid
     guests: 54
     poster: { word: Madrid, dino: allo17, ink: pale }
     links:
-      - { text: Event page, href: 'https://luma.com/3nsrnnuk' }
       - { text: Slides, href: /docs/presentations/hackathon-madrid-mayo-2026/index.html }
-  - kind: hackathon
-    date: 23 Apr 2026
-    title: 'AI Agents for Health: ClawBio Hackathon'
+  - luma: 8qtu0xaz
+    kind: hackathon
     place: University of Westminster, London
     guests: 102
     poster: { word: London, dino: upright24, ink: deep }
     links:
-      - { text: Event page, href: 'https://luma.com/8qtu0xaz' }
       - { text: Slides, href: /docs/presentations/hackathon-apr-2026/index.html }
-  - kind: online
-    date: 22 Apr 2026
-    title: 'Agentic Genomics: Leverage the Power of AI in Genomics'
+  - luma: vc98zeik
+    kind: online
     place: On Microsoft Teams
     guests: 811
     poster: { word: Online, dino: raptor22 }
     links:
-      - { text: Event page, href: 'https://luma.com/vc98zeik' }
       - { text: Slides, href: /docs/presentations/agentic-genomics-apr-2026/index.html }
-  - kind: hackathon
-    date: 19 Mar 2026
-    title: 'ClawBio Hackathon: Agentic Genomics'
+  - luma: kolhdoi9
+    kind: hackathon
     place: Sir Michael Uren Hub, Imperial College London
     guests: 108
     poster: { photo: /events/cover.webp }
     links:
-      - { text: Event page, href: 'https://luma.com/kolhdoi9' }
       - { text: Recording, href: 'https://www.youtube.com/watch?v=HofzUH7pmQM' }
       - { text: Photos, href: '#imperial' }
 cards_steps:
@@ -154,9 +137,11 @@ cards_steps:
 import { VPButton, VPFeatures } from 'vitepress/theme-without-fonts'
 import EventHero from '../../.vitepress/theme/components/EventHero.vue'
 import EventWall from '../../.vitepress/theme/components/EventWall.vue'
+import { nextEvent, wallEvents } from '../../.vitepress/theme/components/events/from-luma.ts'
+import { data as luma } from '../../.vitepress/data/luma-events.data.ts'
 </script>
 
-<EventHero :photo="$frontmatter.photo" :next="$frontmatter.next">
+<EventHero :photo="$frontmatter.photo" :next="nextEvent(luma, $frontmatter.next, $frontmatter.ticket)">
 
 # Build agentic bioinformatics with us
 
@@ -169,7 +154,7 @@ Follow the official calendar to join hackathons, workshops and meetups where the
 
 ## Past events {#past}
 
-<EventWall :events="$frontmatter.events" :labels="$frontmatter.wall" />
+<EventWall :events="wallEvents($frontmatter.events, luma, $frontmatter.wall)" :labels="$frontmatter.wall" />
 
 ## Hackathon #1: Imperial College London {#imperial .cb-reel}
 

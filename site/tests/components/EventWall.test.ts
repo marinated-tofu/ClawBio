@@ -11,6 +11,8 @@ const labels = {
   all: 'All',
   kinds: { hackathon: 'Hackathons', online: 'Online' },
   guests: '{count} guests',
+  page: 'Event page',
+  online: 'Online',
   more: { text: 'See the calendar', href: 'https://luma.com/x' },
 }
 const events = [
