@@ -19,15 +19,26 @@ herd:
 ---
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { defineAsyncComponent, hydrateOnIdle, hydrateOnVisible, ref } from 'vue'
 import ContributorHerd from '../.vitepress/theme/components/ContributorHerd.vue'
-import EventTrail from '../.vitepress/theme/components/EventTrail.vue'
-import HatchRex from '../.vitepress/theme/components/HatchRex.vue'
-import PixelCards from '../.vitepress/theme/components/PixelCards.vue'
-import RexCrowd from '../.vitepress/theme/components/RexCrowd.vue'
 import { DINOS } from '../.vitepress/theme/components/community/dinos.ts'
 import { n } from '../.vitepress/data/home-facts.ts'
 import { people, source } from '../.vitepress/data/people.ts'
+
+// The parts below the first screen take over their HTML as they come near it, so the herd starts sooner.
+// The egg does so at once when it remembers a rex, which joins the herd.
+const remembers = (): boolean => {
+  try {
+    return localStorage.getItem('cb-rex') !== null
+  } catch {
+    return false
+  }
+}
+const hydrate = hydrateOnVisible({ rootMargin: '300px' })
+const EventTrail = defineAsyncComponent({ loader: () => import('../.vitepress/theme/components/EventTrail.vue'), hydrate })
+const PixelCards = defineAsyncComponent({ loader: () => import('../.vitepress/theme/components/PixelCards.vue'), hydrate })
+const RexCrowd = defineAsyncComponent({ loader: () => import('../.vitepress/theme/components/RexCrowd.vue'), hydrate })
+const HatchRex = defineAsyncComponent({ loader: () => import('../.vitepress/theme/components/HatchRex.vue'), hydrate: (start, each) => (remembers() ? hydrateOnIdle() : hydrate)(start, each) })
 
 const guest = ref()
 const deck = (name: string): string => `/docs/presentations/${name}/index.html`

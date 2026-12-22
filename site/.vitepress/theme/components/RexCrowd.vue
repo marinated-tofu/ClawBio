@@ -25,6 +25,8 @@ const { groups } = defineProps<{ groups: { label: string; count: number; ink?: I
 
 <style scoped>
 .crowd {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--cb-pen-tall);
   margin: var(--cb-space-32) 0 var(--cb-space-16);
   padding: 0;
   list-style: none;

@@ -1,5 +1,7 @@
 /* The card layouts of PixelCards.vue. */
 .cards {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--cb-pen-tall);
   display: grid;
   gap: var(--cb-space-16);
   margin: var(--cb-space-32) 0 var(--cb-space-24);

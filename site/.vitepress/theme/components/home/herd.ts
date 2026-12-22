@@ -7,9 +7,12 @@ export interface Rex {
   readonly body: HTMLElement
 }
 
-interface Walker extends Rex {
+interface Sized extends Rex {
   readonly width: number
   readonly height: number
+}
+
+interface Walker extends Sized {
   readonly speed: number
   x: number
   y: number
@@ -58,6 +61,12 @@ function random(seed: number): () => number {
   }
 }
 
+const measure = (rex: Rex): Sized => ({
+  ...rex,
+  width: rex.element.offsetWidth,
+  height: rex.element.offsetHeight,
+})
+
 function place(w: Walker): void {
   const { style } = w.element
   style.transform = `translate(${(w.x - w.width / 2).toFixed(1)}px, ${(w.y - w.height).toFixed(1)}px)`
@@ -75,26 +84,26 @@ export function startHerd({ pen, snack, rexes, words, onEat }: Pen): Herd {
   let frame = 0
   let last = 0
 
-  /** How far down the words reach, 0 without any. */
-  const under = (): number => (words ? words.offsetTop + words.offsetHeight : 0)
+  /** The words' right and bottom edges. Read here and on a resize only: a read after a rex has moved lays the page out again. */
+  const edges = (): { right: number; bottom: number } | undefined =>
+    words ? { right: words.offsetLeft + words.offsetWidth, bottom: words.offsetTop + words.offsetHeight } : undefined
+  let clear = edges()
   /** The highest a rex may stand at `toX`: on the grass, below the words or beside them. */
   const highest = (w: Walker): number => {
-    if (!words) {
+    if (!clear) {
       return Math.max(w.height + 34, height * HORIZON)
     }
-    const beside = w.toX - w.width / 2 > words.offsetLeft + words.offsetWidth
-    return Math.min((beside ? height * 0.2 : under() + 16) + w.height + 22, height - 30)
+    const beside = w.toX - w.width / 2 > clear.right
+    return Math.min((beside ? height * 0.2 : clear.bottom + 16) + w.height + 22, height - 30)
   }
   const spot = (w: Walker): void => {
     w.toX = w.width / 2 + rand() * (width - w.width)
     const top = highest(w)
     w.toY = top + rand() * (height - 14 - top)
   }
-  const walker = (rex: Rex): Walker => {
+  const walker = (rex: Sized): Walker => {
     const w: Walker = {
       ...rex,
-      width: rex.element.offsetWidth,
-      height: rex.element.offsetHeight,
       speed: 22 + rand() * 20,
       x: 0,
       y: 0,
@@ -109,7 +118,8 @@ export function startHerd({ pen, snack, rexes, words, onEat }: Pen): Herd {
     place(w)
     return w
   }
-  const walkers = rexes.map((rex) => walker(rex))
+  // All measured, then all placed: one layout, not one for each rex.
+  const walkers = rexes.map((rex) => measure(rex)).map((rex) => walker(rex))
 
   const eat = (index: number): void => {
     food = null
@@ -160,10 +170,11 @@ export function startHerd({ pen, snack, rexes, words, onEat }: Pen): Herd {
     const scale = pen.clientWidth / (width || 1)
     width = pen.clientWidth
     height = pen.clientHeight
+    clear = edges()
     for (const w of walkers) {
       w.x *= scale
       w.toX *= scale
-      if (words) {
+      if (clear) {
         spot(w)
         w.x = w.toX
         w.y = w.toY
@@ -187,7 +198,7 @@ export function startHerd({ pen, snack, rexes, words, onEat }: Pen): Herd {
       const x = Math.max(20, Math.min(width - 20, point?.x ?? width * (0.15 + Math.random() * 0.7)))
       const y = Math.max(
         height * 0.4,
-        words ? under() + 50 : 0,
+        clear ? clear.bottom + 50 : 0,
         Math.min(height - 12, point?.y ?? height * (0.5 + Math.random() * 0.45)),
       )
       food = { x, y }
@@ -220,7 +231,7 @@ export function startHerd({ pen, snack, rexes, words, onEat }: Pen): Herd {
       }
     },
     join: (rex) => {
-      walkers[rexes.length] = walker(rex)
+      walkers[rexes.length] = walker(measure(rex))
     },
     stop: () => {
       cancelAnimationFrame(frame)
