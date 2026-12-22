@@ -14,6 +14,7 @@ const NO_SIDEBAR: Record<string, string> = {
   'workshop-slides/index.html': 'a slide deck: the full window, opened in a new tab',
   'workshop-gwas-slides/index.html': 'a slide deck: the full window, opened in a new tab',
   '404.html': "VitePress' page not found",
+  'docs/community/index.html': 'the community page: full-width bands, the top bar only',
 }
 
 const pages = walk(HOME_DIST).filter(

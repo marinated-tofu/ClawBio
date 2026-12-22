@@ -753,6 +753,113 @@
   margin-top: var(--cb-space-32);
 }
 
+/* ---------- the community page (community/index.md): its numbers, photographs and Slack band ---------- */
+.vp-doc :is(.cb-numbers, .cb-photos, .cb-wins) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-doc :is(.cb-numbers, .cb-photos, .cb-wins) > li {
+  margin: 0;
+}
+
+.vp-doc .cb-numbers {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--cb-space-24);
+  padding: var(--cb-space-36) max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));
+  color: var(--cb-text-muted);
+}
+
+.vp-doc .cb-numbers > li > strong:first-child {
+  display: block;
+  font-family: var(--cb-font-heading);
+  font-size: var(--cb-font-size-hero);
+  font-weight: var(--cb-weight-title);
+  line-height: var(--cb-leading-hero);
+  letter-spacing: var(--cb-tracking-heading);
+}
+
+.vp-doc .cb-photos {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--cb-space-6);
+  margin-top: var(--cb-space-32);
+}
+
+.vp-doc .cb-photos img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-bottom: var(--cb-space-8);
+  object-fit: cover;
+}
+
+.vp-doc .cb-wins {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--cb-space-16);
+  margin-top: var(--cb-space-32);
+}
+
+.vp-doc .cb-wins > li {
+  padding: var(--cb-space-16);
+  border: var(--cb-border-width) solid var(--cb-border-strong);
+  border-radius: var(--cb-radius-sm);
+}
+
+.vp-doc .cb-wins > li > strong:first-child {
+  display: block;
+  color: var(--cb-warn);
+}
+
+/* a band to act on: the accent as its ground */
+.cb-section.cb-call {
+  --vp-button-brand-bg: var(--cb-on-accent);
+  --vp-button-brand-text: var(--cb-text);
+  --vp-button-brand-hover-bg: var(--cb-on-accent);
+  --vp-button-brand-hover-text: var(--cb-text);
+
+  color: var(--cb-on-accent);
+  background: var(--cb-accent);
+}
+
+.vp-doc .cb-call > h2 {
+  font-size: var(--cb-font-size-hero);
+  color: inherit;
+}
+
+@media (width >= 960px) {
+  /* the words beside what to do */
+  .cb-call {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: var(--cb-space-64);
+  }
+
+  .vp-doc .cb-call > div {
+    grid-column: 2;
+  }
+
+  .vp-doc.vp-doc .cb-call > h2 + p + div {
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+}
+
+@media (width <= 768px) {
+  .vp-doc :is(.cb-numbers, .cb-photos) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vp-doc .cb-numbers > li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .vp-doc .cb-wins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- the Events page's bands ---------- */
 
 /* a list beside the words: one ruled row to an item, its link first */

@@ -70,8 +70,8 @@
   "home": {
     "initial": {
       "page": "index.html",
-      "gzip": 131000,
-      "brotli": 114500
+      "gzip": 134000,
+      "brotli": 116500
     }
   },
   "images": {

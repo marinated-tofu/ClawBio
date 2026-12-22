@@ -49,6 +49,10 @@
     "sidebar": {
       "type": "boolean"
     },
+    "prev": {
+      "description": "false: no link to the page before in the sidebar.",
+      "const": false
+    },
     "aside": {
       "oneOf": [
         {
@@ -79,8 +83,8 @@
       }
     },
     "pageClass": {
-      "description": "cb-wide: the page as wide as the site (skill catalog, leaderboard, related projects).",
-      "enum": ["cb-wide"]
+      "description": "cb-wide: the page as wide as the site (skill catalog, leaderboard, related projects). cb-home: full-width bands and no sidebar (with sections: true; the community page).",
+      "enum": ["cb-wide", "cb-home"]
     },
     "lang": {
       "description": "The page's language when it is not the site's (en-GB): <html lang> (config.ts transformHtml).",
@@ -200,6 +204,10 @@
         "meet": {
           "type": "string",
           "minLength": 1
+        },
+        "guest": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -244,66 +252,71 @@
       }
     },
     "next": {
-      "description": "The next event (EventHero): a ticket when it has a date, else what to do meanwhile.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["title", "text", "links"],
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1
-        },
-        "text": {
-          "type": "string",
-          "minLength": 1
-        },
-        "links": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["text", "href"],
-            "properties": {
-              "text": {
-                "type": "string",
-                "minLength": 1
-              },
-              "href": {
+      "description": "false: no link to the page after in the sidebar. An object: the next event (EventHero), a ticket when it has a date, else what to do meanwhile.",
+      "anyOf": [
+        { "const": false },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "text", "links"],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "links": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text", "href"],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "href": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "date": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["days", "month"],
+              "properties": {
+                "days": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "month": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "weekdays": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "facts": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
                 "type": "string",
                 "minLength": 1
               }
             }
           }
-        },
-        "date": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["days", "month"],
-          "properties": {
-            "days": {
-              "type": "string",
-              "minLength": 1
-            },
-            "month": {
-              "type": "string",
-              "minLength": 1
-            },
-            "weekdays": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
-        "facts": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
         }
-      }
+      ]
     },
     "wall": {
       "description": "The past events' labels (EventWall).",

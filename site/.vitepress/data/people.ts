@@ -3,8 +3,8 @@ import { data } from './contributors.data.ts'
 import { ROLES } from './roles.ts'
 import type { Person } from '../theme/components/home/people.ts'
 
-/** An AI agent's account, which GitHub lists as a person. */
-const AGENTS = new Set(['claude'])
+/** AI agents' accounts, which GitHub lists as people. */
+const AGENTS = new Set(['claude', 'cursoragent'])
 
 export const people: Person[] = data.contributors
   .filter((c) => !AGENTS.has(c.login))

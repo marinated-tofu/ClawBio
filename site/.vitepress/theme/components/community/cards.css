@@ -1,0 +1,179 @@
+/* The card layouts of PixelCards.vue. */
+.cards {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--cb-pen-tall);
+  display: grid;
+  gap: var(--cb-space-16);
+  margin: var(--cb-space-32) 0 var(--cb-space-24);
+}
+
+.poster {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.portrait {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--cb-space-48);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-sm);
+  background: var(--cb-bg-2);
+}
+
+.row .card {
+  flex-direction: row;
+  gap: var(--cb-space-16);
+  padding: var(--cb-space-20) 0;
+  border-width: var(--cb-border-width) 0 0;
+  background: none;
+}
+
+.art {
+  color: var(--cb-accent);
+}
+
+.art svg {
+  fill: currentcolor;
+}
+
+.poster .art {
+  display: grid;
+  place-items: center;
+  padding: var(--cb-space-32);
+  background: var(--cb-accent-soft);
+}
+
+.poster .art svg {
+  width: var(--cb-space-96);
+}
+
+.row .art {
+  flex: none;
+  width: var(--cb-rex-3);
+  padding-top: var(--cb-space-4);
+}
+
+.portrait .art {
+  width: var(--cb-rex-5);
+  max-width: 100%;
+  margin: var(--cb-space-36) auto 0;
+}
+
+.portrait .shade-1 .art {
+  color: var(--cb-accent-hover);
+}
+
+.portrait .shade-2 .art {
+  color: var(--cb-rex-pale);
+}
+
+.portrait .shade-3 .art {
+  color: var(--cb-rex-deep);
+}
+
+.card.open {
+  border: var(--cb-border-width-2) dashed var(--cb-accent);
+  background: var(--cb-accent-soft);
+}
+
+.card.open .art {
+  color: var(--cb-accent-line);
+}
+
+.poster .card:nth-child(3n + 2) .art {
+  color: var(--cb-on-accent);
+  background: var(--cb-accent);
+}
+
+.poster .card:nth-child(3n) .art {
+  background: var(--cb-bg-3);
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--cb-space-20);
+}
+
+.row .words {
+  padding: 0;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: var(--cb-font-size-18);
+  line-height: var(--cb-leading-title);
+}
+
+.card p {
+  margin: var(--cb-space-6) 0 0;
+  line-height: var(--cb-leading-normal);
+}
+
+.card .note {
+  font-size: var(--cb-font-size-14);
+  color: var(--cb-text-muted);
+}
+
+.card .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-8) var(--cb-space-16);
+  align-items: center;
+  margin-top: auto;
+  padding-top: var(--cb-space-12);
+}
+
+.links a {
+  line-height: var(--cb-leading-relaxed);
+}
+
+.card .links .main {
+  padding: var(--cb-space-4) var(--cb-space-12);
+  border-radius: var(--cb-radius-sm);
+  font-weight: var(--cb-weight-title);
+  text-decoration: none;
+  color: var(--cb-on-accent);
+  background: var(--cb-accent);
+}
+
+.card .links .main:hover {
+  background: var(--cb-accent-hover);
+}
+
+@media (width <= 1100px) {
+  .portrait {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 960px) {
+  .poster,
+  .portrait {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 680px) {
+  .poster,
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portrait {
+    gap: var(--cb-space-12);
+  }
+
+  .portrait .words {
+    padding: var(--cb-space-12);
+  }
+}

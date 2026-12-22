@@ -22,7 +22,7 @@ export default defineConfig({
         '.vitepress/data/leaderboard.ts',
         '.vitepress/data/site-facts.ts',
         '.vitepress/theme/components/deck/*.ts',
-        '.vitepress/theme/components/{home,skills}/**/*.ts',
+        '.vitepress/theme/components/{home,skills,community}/**/*.ts',
         '.vitepress/prune-tokens.ts',
         '.vitepress/md-images.ts',
         '.vitepress/md-sections.ts',

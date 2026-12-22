@@ -737,6 +737,27 @@
       "detail": "^title case: \"(?:ClawBio @ Kendall|Hackathon ClawBio Madrid)",
       "owner": "rule",
       "reason": "The events' own names, as Luma lists them."
+    },
+    {
+      "rule": "chrome",
+      "page": "^docs/community/index\\.html$",
+      "detail": "^no sidebar$",
+      "owner": "main",
+      "reason": "The community landing page is laid out in full-width bands with the top bar only, as the landing page is (checks/sidebar.mts lists it)."
+    },
+    {
+      "rule": "headings",
+      "page": "^docs/community/index\\.html$",
+      "detail": "^(?:<title> \"Community \\| ClawBio\" is not |title case: \"Clinical Trial Finder\")",
+      "owner": "main",
+      "reason": "The page is Community in the browser's tab and in the menu; its H1 greets the visitor instead. Clinical Trial Finder is a skill's own name."
+    },
+    {
+      "rule": "nav-labels",
+      "page": ".",
+      "detail": "^\"Community\" opens \"Every rex here is a person\"",
+      "owner": "main",
+      "reason": "The menu names the page; its H1 greets the visitor."
     }
   ]
 }
