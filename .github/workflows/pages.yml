@@ -1,8 +1,8 @@
 name: Deploy site
 
 # Publishes the site to GitHub Pages (clawbio.ai). The repo's Pages source is already "GitHub Actions".
-# One command builds everything: `npm run build` in site/ (site/scripts/build.mts) writes
-# site/.output with the one VitePress site: the root pages (site/home/*.md, their live numbers read
+# One command builds everything: `npm run build` in docs/ (docs/scripts/build.mts) writes
+# docs/.output with the one VitePress site: the root pages (docs/home/*.md, their live numbers read
 # from skills/catalog.json, bench_runs/leaderboard.json and the GitHub API at build time) and the
 # docs at docs/ (base /docs/). The daily schedule keeps stars, forks, contributors and the Events page
 # (from Luma, with the LUMA_API_KEY secret) current. The repo's own docs/*.md sources are not served: the docs site renders them.
@@ -37,16 +37,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: docs/package-lock.json
 
       - run: npm ci
-        working-directory: site
+        working-directory: docs
 
-      # The one build (site/scripts/build.mts): docs pages, VitePress at /docs/, the root pages
+      # The one build (docs/scripts/build.mts): docs pages, VitePress at /docs/, the root pages
       # (with live GitHub numbers; GH_TOKEN reads them), agent files, the docs.clawbio.ai redirect
-      # bundle, all staged with the repository files. Output: site/.output.
+      # bundle, all staged with the repository files. Output: docs/.output.
       - name: Build the site
-        working-directory: site
+        working-directory: docs
         env:
           DOCS_BASE: /docs/
           GH_TOKEN: ${{ github.token }}
@@ -58,7 +58,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site/.output
+          path: docs/.output
           # legacy Pages serves dotfiles too (.claude-plugin/, .zenodo.json); .git and .github stay out
           include-hidden-files: true
 
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-clawbio-ai-redirects
-          path: site/redirects-dist
+          path: docs/redirects-dist
           include-hidden-files: true
 
   deploy:
@@ -82,7 +82,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       # The deploy is done only when clawbio.ai serves it and every page and link on it answers
-      # (site rules 9 and 10, site/SITE-RULES.md). The build id comes from the uploaded build.
+      # (site rules 9 and 10, docs/SITE-RULES.md). The build id comes from the uploaded build.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -90,5 +90,5 @@ jobs:
         with:
           node-version: 22
       - name: Check the live site
-        working-directory: site
+        working-directory: docs
         run: node checks/live.mts "${{ steps.deployment.outputs.page_url }}"

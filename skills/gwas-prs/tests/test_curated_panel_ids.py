@@ -191,7 +191,7 @@ class TestGeneratedMetadata:
         ).read_text()
         # clawbio.ai/workshop-gwas-slides.html
         workshop = (
-            PROJECT_ROOT / "site" / "home" / "workshop-gwas-slides" / "index.md"
+            PROJECT_ROOT / "docs" / "home" / "workshop-gwas-slides" / "index.md"
         ).read_text()
         profile = (
             PROJECT_ROOT / "skills" / "profile-report" / "demo_full_profile.json"

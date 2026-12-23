@@ -2,7 +2,7 @@
 
 The ClawBio documentation: a VitePress 2 site, written in TypeScript, served at
 [clawbio.ai/docs/](https://clawbio.ai/docs/). It replaces docs.clawbio.ai (ClawBio/docs,
-MkDocs Material) and renders every Markdown file in this repository.
+MkDocs Material). The site is this folder: a Markdown file's path is its address.
 
 ## Commands
 
@@ -17,19 +17,15 @@ DOCS_BASE=/ npm run build  # docs at the root instead of /docs/
 
 ## One build
 
-`npm run build` (`scripts/build.mts`) is the only build. It writes `site/.output/`, the whole
+`npm run build` (`scripts/build.mts`) is the only build. It writes `docs/.output/`, the whole
 deployable site, in this order:
 
 ```text
-generate      .vitepress/scripts/generate.mts   catalog.json vs skill folders, leaderboard from
-                                                bench_runs/leaderboard.json, every docs page, facts,
-                                                sidebars, root-urls.json vs the root pages
-vitepress     VitePress build at DOCS_BASE      -> .vitepress/dist (the browser and output checks read it)
-home          the root pages (home/, second VitePress site; data loaders in .vitepress/data/)
-                                                -> home/.vitepress/dist, plus redirects such as /join/slack/
+generate      .vitepress/scripts/generate.mts   one page per skill, from skills/*/SKILL.md
+vitepress     every page: the root pages (home/) and the docs, then the redirects  -> .vitepress/dist
 agent-files   robots.txt, agent-skills index    -> .vitepress/dist
 redirects     docs.clawbio.ai redirect bundle   -> redirects-dist/
-stage         tracked root files (minus .github, docs/, site/) + root pages + dist at docs/  -> .output/
+stage         the build, with the repository's img/ and CNAME  -> .output/
 ```
 
 `--only <step>[,<step>]` runs single steps. `SITE_PREVIEW=1` leaves out CNAME and adds `.nojekyll`
@@ -41,43 +37,30 @@ it on for the deployed site, create a key in Luma (the calendar's Settings, Deve
 and save it as the repository secret `LUMA_API_KEY`; `pages.yml` passes it to the build, every day and on
 each push to main.
 Every old URL of the root pages is listed in `.vitepress/data/root-urls.json` (a page, or a
-redirect such as `/join/slack/`; rotate the Slack invite there), and `generate` fails on a
+redirect such as `/join/slack/`; rotate the Slack invite there), and a unit test fails on a
 root page the list leaves out. `pages.yml` uploads `.output/` to
 GitHub Pages, and `docs.yml` runs every check on the same build.
 
 ## Where content comes from
 
-Nothing in a page is copied by hand from another file. `.vitepress/scripts/generate.mts`
-runs before `dev` and `build`:
+| Page                                                             | Source                                                                                  |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `/docs/<path>`                                                   | `docs/<path>.md`                                                                        |
+| `/<path>/` (the landing page, benchmarks, events, releases)      | `docs/home/<path>/index.md`                                                             |
+| `/docs/skills/<name>`                                            | `skills/<name>/SKILL.md`, its catalogue entry and `.vitepress/parts/skills/<name>.md`   |
+| `/docs/contributing/`, the security, governance and maintainers' | the file of that name at the top of the repository, included with `<!--@include: -->`   |
+| `/docs/presentations/`, `/docs/assets/` and other files          | `docs/public/`, served as they are                                                      |
 
-| Page                                                                                                                    | Source                                                                                                 | Committed?    |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------- |
-| `index.md`, `tutorials/`, `hackathon/`, `deployment/`, `reference/*.md`, `contributing/`, `research/`, `presentations/` | hand-written, ported from docs.clawbio.ai                                                              | yes           |
-| `guide/index.md`, `skills/index.md`, `benchmarks/index.md`, `community/index.md`                                        | hand-written                                                                                           | yes           |
-| `skills/<name>.md`                                                                                                      | `skills/<name>/SKILL.md` + `skills/catalog.json` + optional `.vitepress/parts/skills/<name>.md`        | no, generated |
-| `skills/<name>/**`                                                                                                      | every other `.md` in the skill folder (references, demos, evals, Galaxy tools)                         | no, generated |
-| `guide/**`, `community/**`, `reference/commands`, `reference/package`                                                   | `docs/*.md`, root `*.md`, `examples/`, `commands/`, `clawbio/`, `templates/`, `.github/`               | no, generated |
-| `.vitepress/generated/*.json`                                                                                           | facts (pyproject.toml, catalog.json), skill index, sidebars, leaderboard (bench_runs/leaderboard.json) | no, generated |
-| `public/`                                                                                                               | decks, slides, images and data from docs.clawbio.ai, served as files                                   | yes           |
+To add a page, add a Markdown file here and a line to `.vitepress/nav.ts`: a unit test fails on a page
+that is in no section, and on a line with no page. The Markdown here that is not on the site is listed
+in `UNBUILT` (`.vitepress/one-site.ts`). A page that moves or goes gets a line in `redirects/docs.json`.
 
-`{{ facts.pythonMin }}`, `{{ facts.skillCount }}` and the other keys of
-`generated/facts.json` can be used in any page, code blocks included; they are filled at
-build time and an unknown key fails the build.
+Links are written as they work on GitHub (`architecture.md`, `../skills/gwas-prs/SKILL.md`): one to a
+file with a page here goes to that page, any other to the file on GitHub.
 
-Some files have no page of their own (the page inventory).
-`UNPUBLISHED` in `generate.mts` lists repository files kept off the site (agent instructions,
-GitHub forms, skills' Galaxy tool cards, evals, prompts and test
-notes, skill folders `generate_catalog.py` leaves out of the catalogue); links to them go to the
-page that replaces them, and `redirects/docs.json` sends their old addresses there. Hand-written
-pages folded into another page sit in `.vitepress/parts/` and reach that page as a fragment
-(`PARTS`); that folder is not built on its own. The decks in the repository's `slides/` folder are
-copied to `public/presentations/` by `publishDecks()`.
-
-The generator fails the build when:
-
-- a tracked `.md` file has no page (exceptions, each with a reason, go in `md-coverage-exclude.jsonc`);
-- `skills/catalog.json` misses a skill folder or lists a removed one (run `python scripts/generate_catalog.py`);
-- a docs.clawbio.ai URL in `.vitepress/data/legacy-urls.json` has no page.
+Only the skill pages are written by a script, `.vitepress/scripts/generate.mts`, before `dev` and
+`build`. It also writes `facts.json`: `{{ facts.pythonMin }}` and `{{ facts.skillCount }}` can be used
+in any page, code blocks included, and an unknown key fails the build.
 
 ## Look
 
@@ -124,7 +107,7 @@ Only where the original fails WCAG 2.2 AA (text 4.5:1):
 ## Deployment
 
 - **clawbio.ai** (`.github/workflows/pages.yml`): every push to main, and daily. It runs
-  `npm run build` with `DOCS_BASE=/docs/` and live GitHub numbers, and deploys `site/.output` with
+  `npm run build` with `DOCS_BASE=/docs/` and live GitHub numbers, and deploys `docs/.output` with
   GitHub Pages ("GitHub Actions" source). `docs.yml` runs the site's checks on pull requests. The
   redirect bundle is uploaded as the `docs-clawbio-ai-redirects` artifact.
 - **Previews on a fork**: `DOCS_BASE=/<repo>/docs/ SITE_PREVIEW=1 npm run build`, then push
@@ -138,7 +121,7 @@ the same path under clawbio.ai/docs/, `CNAME` (`docs.clawbio.ai`) and `.nojekyll
 
 1. Merge this pull request.
 2. In ClawBio/ClawBio, Settings -> Pages -> Source: **GitHub Actions** (if not already).
-3. Copy `site/cutover/docs-repo-deploy.yml` over `ClawBio/docs/.github/workflows/deploy.yml`
+3. Copy `docs/cutover/docs-repo-deploy.yml` over `ClawBio/docs/.github/workflows/deploy.yml`
    (replaces `mkdocs gh-deploy`). It checks out ClawBio/ClawBio, runs
    `node scripts/build.mts --only redirects` and publishes the bundle to ClawBio/docs's gh-pages.
 4. Optionally archive ClawBio/docs.

@@ -1,6 +1,6 @@
 // No hand-written HTML (`npm run test:no-html`, site rule 4, SITE-RULES.md): pages are Markdown.
 // Fails on any tracked .html file in the repository except the presentation decks chosen
-// to keep as static HTML (site/public/presentations/, slides/) and the skills' own example outputs and test
+// to keep as static HTML (docs/public/presentations/, slides/) and the skills' own example outputs and test
 // fixtures (each skill folder is self-contained). Redirect stubs are generated into the build, not
 // tracked, so none is listed here.
 import { execFileSync } from 'node:child_process'
@@ -9,8 +9,8 @@ import process from 'node:process'
 
 const REPO = join(import.meta.dirname, '../..')
 const KEPT = [
-  // The decks, kept as they are; those in slides/ are published from there (generate.mts).
-  /^(?:site\/public\/presentations|slides)\//u,
+  // The decks, kept as they are.
+  /^(?:docs\/public\/presentations|slides)\//u,
   // A skill's example report, test fixture or bundled web UI belongs to the skill.
   /^skills\/[^/]+\/(?:examples|tests|demo|web)\//u,
 ]

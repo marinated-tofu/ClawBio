@@ -21,7 +21,7 @@
     },
     {
       "rule": "local path",
-      "file": "^(root/assets/docs_guide_demo-genome\\.md\\.|guide/demo-genome\\.(html|md)$|root/llms-full\\.txt$)",
+      "file": "^(root/assets/docs_demo-genome\\.md\\.|demo-genome\\.(html|md)$|root/llms-full\\.txt$)",
       "match": "/Users/example/",
       "reason": "Placeholder home folder in an example."
     },

@@ -4,21 +4,20 @@
 // URL rewrite, the docs' links moved under docs/, the docs' public/ folder served at docs/, and the
 // root pages' extra head tags.
 import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, matchesGlob, posix, relative } from 'node:path'
 import type { Plugin } from 'vite'
 import type { DefaultTheme, HeadConfig, MarkdownRenderer } from 'vitepress'
 import type { BenchData } from './data/leaderboard.ts'
 import { navTree, sideBar, topBar } from './nav.ts'
 import type { Facts } from './types.ts'
 
-// Facts, skill index and folder sidebars come from .vitepress/scripts/generate.mjs (prebuild).
+// The facts and the skill index come from .vitepress/scripts/generate.mts, which runs first.
 const read = (p: string): unknown => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 export const facts = read('./generated/facts.json') as Facts
 const skills = read('./generated/skills.json') as { name: string; title: string; status: string }[]
-const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
 
 /** The one navigation (nav.ts): the top bar, the phone menu and the sidebar. */
-const tree = navTree({ skills, skillCount: facts.skillCount, folders })
+const tree = navTree({ skills, skillCount: facts.skillCount })
 export const nav = topBar(tree)
 
 function isDeckPage(link: string): boolean {
@@ -56,23 +55,26 @@ export const PUBLIC = join(import.meta.dirname, '../public')
 /** The site's source folder (srcDir). */
 const SITE_DIR = join(import.meta.dirname, '..')
 
-/** Source page -> URL path: home/<page>.md keeps its root URL, every other page moves under docs/. */
+/** Source file -> URL path. A page's path is its address: home/ is the site's root, the rest is under /docs/. */
 export const rewrite = (page: string): string =>
-  page.startsWith('home/') ? page.slice('home/'.length) : `docs/${page}`
+  page.startsWith('home/') ? page.slice('home/'.length) : `docs/${page.toLowerCase()}`
 
-/**
- * Markdown that stays in the repository but is not built: notes for the people working on the site, and the
- * pages of past events (hackathon guide, talk notes, workshops) and Genomebook. The Events page is the one page about
- * events; redirects/docs.json sends the old addresses there. Paths are relative to site/.
- */
+/** The first paragraph of a page as plain text: the description of a page whose front matter has none. */
+export function firstParagraph(file: string): string {
+  const text = readFileSync(file, 'utf8').replaceAll(/^(?:```|~~~)[\s\S]*?^(?:```|~~~)/gmu, '')
+  const first = text.split(/\n\s*\n/u).find((block) => /^[\p{L}`[*]{1,2}\p{L}/u.test(block)) ?? ''
+  const plain = first.replaceAll(/\]\([^)]*\)|[[\]`*]/gu, '').replaceAll(/\s+/gu, ' ')
+  return plain.length > 200 ? `${plain.slice(0, 200).replace(/\s\S*$/u, '')}…` : plain
+}
+
+/** Markdown in docs/ that is not a page of the site. Every other file is one. */
 export const UNBUILT = [
   'README.md',
-  'SITE-RULES.md',
-  'hackathon/**',
-  'presentations/**',
-  'research/genomebook.md',
-  'tutorials/*-workshop.md',
-  'tutorials/*-workshop-es.md',
+  'archive/**',
+  'talks/**',
+  'genomebook.md',
+  'skill-highlights.md',
+  'atlas-benchmark-preflight.md',
 ]
 
 /** The root pages' source folder: every page outside it renders under docs/. */
@@ -166,11 +168,7 @@ const deckBackLink = (href: string): string =>
 
 /** Copies the docs' public/ folder to docs/ in the build (home/public/ is already at the root). */
 export function copyDocsPublic(outDir: string): void {
-  // Genomebook's logo is for research/genomebook.md, which is not built (UNBUILT).
-  cpSync(PUBLIC, join(outDir, 'docs'), {
-    recursive: true,
-    filter: (file) => !file.endsWith('genomebook-logo.jpeg'),
-  })
+  cpSync(PUBLIC, join(outDir, 'docs'), { recursive: true })
   const decks = join(outDir, 'docs/presentations')
   const link = deckBackLink(`${base}events/`)
   for (const file of readdirSync(join(PUBLIC, 'presentations'), { recursive: true, encoding: 'utf8' })) {
@@ -223,10 +221,49 @@ export function docsPublic(): Plugin {
 }
 
 // ---------- links to the repository ----------
-// A link to a file or folder of github.com/ClawBio/ClawBio goes to its page on this site; one with
-// no page here is left as plain text, so no page sends a reader to GitHub to read its content.
-// The repository itself, its issues, discussions, pull requests and commits stay links to GitHub.
-const repoLinks = read('./generated/repo-links.json') as Record<string, string>
+// A link to a file or folder of github.com/ClawBio/ClawBio goes to its page on this site, if it has
+// one, and stays a link to GitHub if not.
+const skillPages = new Set(skills.map((s) => s.name))
+
+export const GITHUB = 'https://github.com/ClawBio/ClawBio'
+
+/** What is outside docs/ and has a page: that page includes the file, and names it as its `source`. */
+const TOP_LEVEL: Record<string, string> = {
+  'README.md': '/docs/',
+  skills: '/docs/skills/',
+  'CONTRIBUTING.md': '/docs/contributing/',
+  'SECURITY.md': '/docs/reference/security',
+  'GOVERNANCE.md': '/docs/community/governance',
+  'MAINTAINERS.md': '/docs/community/maintainers',
+}
+
+/** The page for a file or folder of the repository, if it has one. */
+export function pageOf(path: string): string | undefined {
+  const [top, name = '', ...rest] = path.split('/')
+  if (top === 'skills' && name !== '') {
+    return skillPages.has(name) && /^(?:SKILL\.md)?$/u.test(rest.join('/')) ? `/docs/skills/${name}` : undefined
+  }
+  const file = path.replace(/^docs\/?/u, '')
+  const page = file === '' || file.endsWith('.md') ? file || 'index.md' : posix.join(file, 'index.md')
+  const built = top === 'docs' && !UNBUILT.some((p) => matchesGlob(page, p)) && existsSync(join(SITE_DIR, page))
+  return built ? `/${rewrite(page).replace(/(?:(^|\/)index)?\.md$/u, '$1')}` : TOP_LEVEL[path]
+}
+
+/**
+ * A page's relative link to a file of the repository, as that file's GitHub address: '' when the
+ * repository has no such file. Any other link is as written, and VitePress fails the build on a dead one.
+ */
+function fromFile(href: string, env: unknown): string {
+  const { realPath, path, frontmatter } = env as { realPath?: string; path?: string; frontmatter?: { source?: string } }
+  const from = frontmatter?.source ?? posix.join('docs', relative(SITE_DIR, realPath ?? path ?? ''))
+  const to = posix.join(posix.dirname(from), href)
+  const exists = existsSync(join(SITE_DIR, '..', to.replace(/[?#].*$/u, '')))
+  if (/^(?:[a-z][a-z0-9+.-]*:|[#/])/iu.test(href) || (!exists && to.startsWith('docs/'))) {
+    return href
+  }
+  return exists ? `${GITHUB}/blob/main/${to}` : ''
+}
+
 const REPO_FILE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/(?:blob|tree|edit|raw)\/[^/]+\/([^?#]*)[^#]*(#.*)?$/u
 
 // This site is clawbio.ai (and docs.clawbio.ai's docs): an absolute link to either is a link
@@ -282,10 +319,10 @@ function ownSite(url: string): string | null {
 }
 
 /**
- * The in-site URL (base-less, under /docs/ or at the root) for a link to the repository's
- * content, null for repository content with no page here, or the URL unchanged for anything else.
+ * The in-site URL (base-less, under /docs/ or at the root) for a link to the repository's content
+ * that has a page here, or the URL unchanged for anything else.
  */
-export function repoLink(url: string): string | null {
+export function repoLink(url: string): string {
   const own = ownSite(url)
   if (own !== null) {
     return own
@@ -296,11 +333,11 @@ export function repoLink(url: string): string | null {
   }
   const path = decodeURI(m[1] ?? '').replace(/\/$/u, '')
   const hash = /^#L\d/u.test(m[2] ?? '') ? '' : (m[2] ?? '')
-  const page = repoLinks[path] ?? repoLinks[`${path}/README.md`]
-  return page === undefined ? null : page + hash
+  const page = pageOf(path)
+  return page === undefined ? url : page + hash
 }
 
-/** Raw HTML: a repository link's href becomes its page's (config.ts' rebase adds the base), or is dropped. */
+/** Raw HTML: a repository link's href becomes its page's (config.ts' rebase adds the base). */
 export const rewriteRepoHrefs = (html: string): string =>
   html.replaceAll(
     /<a\b[^>]*\shref="(https:\/\/(?:github\.com\/ClawBio\/ClawBio\/|(?:www\.|docs\.)?clawbio\.ai)[^"]*)"[^>]*>/gu,
@@ -310,36 +347,19 @@ export const rewriteRepoHrefs = (html: string): string =>
         return tag
       }
       const inSite = tag.replaceAll(/\s(?:target|rel)="[^"]*"/gu, '')
-      return to === null ? inSite.replace(/\shref="[^"]*"/u, '') : inSite.replace(/\shref="[^"]*"/u, ` href="${to}"`)
+      return inSite.replace(/\shref="[^"]*"/u, ` href="${to}"`)
     },
   )
 
-/** Markdown links to the repository's content: to its page, or plain text when it has none. */
+/** Markdown links to the repository's content: to its page, or to the file on GitHub; plain text if it is gone. */
 export function repoLinksPlugin(md: MarkdownRenderer): void {
   md.core.ruler.push('clawbio_repo_links', (state) => {
-    for (const token of state.tokens) {
-      const kids = token.children ?? []
-      for (const [i, t] of kids.entries()) {
-        const href = t.type === 'link_open' ? t.attrGet('href') : null
-        if (typeof href !== 'string') {
-          continue
-        }
-        const to = repoLink(href)
-        if (to === href) {
-          continue
-        }
-        if (to !== null) {
-          t.attrSet('href', to)
-          t.attrs = (t.attrs ?? []).filter(([name]) => name !== 'target' && name !== 'rel')
-          continue
-        }
-        // No page here: the link's text stays, as plain text (links do not nest in Markdown).
-        const close = kids.findIndex((k, j) => j > i && k.type === 'link_close')
-        t.tag = 'span'
-        t.attrs = null
-        if (close !== -1) {
-          ;(kids[close] as typeof t).tag = 'span'
-        }
+    for (const t of state.tokens.flatMap((token) => token.children ?? [])) {
+      const href = t.type === 'link_open' ? t.attrGet('href') : null
+      const to = typeof href === 'string' ? repoLink(fromFile(href, state.env)) : href
+      if (to !== null && to !== href) {
+        const kept = (t.attrs ?? []).filter(([name]) => !['href', 'target', 'rel'].includes(name))
+        t.attrs = to === '' ? kept : [['href', to], ...kept]
       }
     }
   })

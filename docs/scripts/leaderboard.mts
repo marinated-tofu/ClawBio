@@ -2,7 +2,7 @@
 // The pages read that file at build time; this replaces scripts/generate_leaderboard.py, which
 // rewrote benchmarks.html between markers.
 //
-//   node site/scripts/leaderboard.mts [aggregate_report.json] [leaderboard.json]
+//   node docs/scripts/leaderboard.mts [aggregate_report.json] [leaderboard.json]
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'

@@ -1,19 +1,14 @@
----
-title: scRNA Orchestrator
-description: End-to-end single-cell RNA-seq analysis pipeline
----
-
-# scRNA Orchestrator
+## Guide
 
 End-to-end single-cell RNA-seq pipeline built on Scanpy. QC filtering, normalisation, dimensionality reduction, clustering, marker gene identification, and doublet removal.
 
-## Quick Demo
+### Quick Demo
 
 ```bash
 python3 skills/scrna-orchestrator/scrna_orchestrator.py --demo --output /tmp/scrna_demo
 ```
 
-## CLI Reference
+### CLI Reference
 
 ```bash
 python3 skills/scrna-orchestrator/scrna_orchestrator.py \
@@ -32,7 +27,7 @@ python3 skills/scrna-orchestrator/scrna_orchestrator.py \
 | `--demo`           | No       | Use built-in PBMC3k demo data       |
 | `--doublet-method` | No       | Doublet detection method (scrublet) |
 
-## Pipeline Steps
+### Pipeline Steps
 
 1. **QC Filtering** — mitochondrial %, gene counts, cell counts
 2. **Normalisation** — library size normalisation + log1p
@@ -44,7 +39,7 @@ python3 skills/scrna-orchestrator/scrna_orchestrator.py \
 8. **Marker Genes** — rank_genes_groups per cluster
 9. **Doublet Detection** — optional Scrublet integration
 
-## Output
+### Output
 
 - `report.md` — Analysis report with QC stats and cluster annotations
 - `figures/` — UMAP plots, QC violin plots, marker gene dotplots

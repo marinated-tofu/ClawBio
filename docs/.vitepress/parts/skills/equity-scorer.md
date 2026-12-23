@@ -1,13 +1,8 @@
----
-title: Equity Scorer
-description: HEIM equity scoring for genomic datasets
----
-
-# Equity Scorer
+## Guide
 
 Compute the HEIM (Health Equity Index Metric) score for a genomic dataset. Measures population representation, allele frequency divergence (FST), heterozygosity balance, and sample-size equity across cohorts.
 
-## Quick Demo
+### Quick Demo
 
 ```bash
 python3 skills/equity-scorer/equity_scorer.py \
@@ -16,7 +11,7 @@ python3 skills/equity-scorer/equity_scorer.py \
   --output /tmp/equity_demo
 ```
 
-## CLI Reference
+### CLI Reference
 
 ```bash
 # From a multi-sample VCF with population map
@@ -45,7 +40,7 @@ python3 skills/equity-scorer/equity_scorer.py \
 | `--output`  | Yes      | Output directory for report and figures                                             |
 | `--weights` | No       | Comma-separated weights for the four HEIM dimensions (default: 0.35,0.25,0.20,0.20) |
 
-## Output
+### Output
 
 - `report.md` -- HEIM equity report with per-dimension scores and overall index
 - `figures/` -- Population distribution charts, FST heatmap, heterozygosity plots

@@ -38,7 +38,7 @@ cards2:
     link: /docs/tutorials/tmux-sessions
   - title: Telegram Bot (Bonus)
     details: Deploy RoboTerri, a Telegram bot that runs ClawBio skills via any LLM provider. (Intermediate · 20 min)
-    link: /docs/tutorials/telegram-bot
+    link: /docs/tutorial-roboterri-install
 cards3:
   - title: Run Your First Skill
     details: Clone the repo, install dependencies, run the PharmGx demo, and understand ClawBio's input-output flow. (STEP 1 · Beginner · 15 min)

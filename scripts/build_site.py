@@ -1,6 +1,6 @@
 """The live numbers clawbio.ai shows: skills, demo and CLI counts, tests, stars, forks, contributors.
 
-The root pages compute them at build time in TypeScript (site/.vitepress/data/site-facts.ts,
+The root pages compute them at build time in TypeScript (docs/.vitepress/data/site-facts.ts,
 the same counting rules); this Python copy feeds img/build_stats_hero.py, which renders the
 stats hero image.
 

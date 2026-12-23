@@ -48,16 +48,14 @@ head:
 <script setup lang="ts">
 import { VPFeatures } from 'vitepress/theme-without-fonts'
 import { data as bench } from '../../.vitepress/data/leaderboard.data.ts'
-import { percent, summaryText } from '../../.vitepress/data/leaderboard.ts'
-import lb from '../../.vitepress/generated/leaderboard.json'
+import { leaderboardView, percent } from '../../.vitepress/data/leaderboard.ts'
+import { facts } from '../../.vitepress/data/home-facts.ts'
 import BenchHero from '../../.vitepress/theme/components/BenchHero.vue'
 
 const { baseline } = bench
-// The run's summary without its full stop, which the page writes: a line ending in }} would be read
-// as Markdown attributes. Its dates stay as the old page wrote them (2026-04-05); the skill count is
-// the generated one.
-const skillCount = Number(/ of (\d+) skills/u.exec(lb.summary)?.[1] ?? 0)
-const summary = summaryText(bench, skillCount).replace(/\.$/u, '')
+const lb = leaderboardView(bench, facts.skillCount)
+// Without its full stop, which the page writes: a line ending in }} would be read as Markdown attributes.
+const summary = lb.summary.replace(/\.$/u, '')
 // The run's facts as stat tiles: value over label, linked where there is a page.
 const meta = lb.meta.map((m) => ({
   title: m.label === 'Last Run' ? bench.date : m.value,
@@ -125,8 +123,7 @@ Every ClawBio skill is tested by an independent benchmark suite that checks scie
 
 Status legend: <Badge type="tip" text="Clear" /> at or above 75%, <Badge type="warning" text="Watch" /> active remediation, <Badge type="info" text="P1" /> medium priority fix, <Badge type="danger" text="Infra" /> harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench).
 
-- [How to benchmark a skill](/docs/guide/how-to/benchmarking)
-- [Atlas benchmark preflight](/docs/benchmarks/atlas-preflight)
+- [How to benchmark a skill](/docs/benchmarking)
 
 ## <Badge type="tip" text="Why this exists" /> Most bio-skill repositories never publish a number. {#why .cb-beside}
 
@@ -154,6 +151,6 @@ Skill authors get an independent third-party correctness audit, a public scorebo
 
 [Submit a Skill](/docs/contributing/){.md-button .md-button--primary}
 [Run the Bench Yourself](https://github.com/biostochastics/clawbio_bench){.md-button}
-[Full Remediation Plan](/docs/community/remediation-plan){.md-button}
+[Full Remediation Plan](https://github.com/ClawBio/ClawBio/blob/main/REMEDIATION-PLAN.md){.md-button}
 
 Last benchmark run: {{ bench.date }} against commit {{ bench.commit }}. Original audit baseline {{ baseline.date }} at commit {{ baseline.commit }}: {{ baseline.pass }} / {{ baseline.total }} ({{ percent(baseline.pass, baseline.total) }}%).

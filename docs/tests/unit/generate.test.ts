@@ -1,280 +1,86 @@
-// Unit tests for the pure parts of .vitepress/scripts/generate.mts. Importing the module
-// reads the repository (git ls-files, the catalog) but does not write anything: main()
-// only runs when the file is executed directly.
-import { readFileSync } from 'node:fs'
+// The skill pages' script (.vitepress/scripts/generate.mts). Importing it reads the repository but
+// writes nothing: it only writes when it is run.
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import {
-  EXCLUDED,
-  addSidebar,
-  checkCoverage,
-  checkLegacyUrls,
-  checkTitle,
-  escapeTags,
-  hatchVersion,
-  main,
-  mapLink,
-  pageExists,
-  parseText,
-  problems,
-  readableName,
-  routeFor,
-  sanitize,
-  sidebarJson,
-  skillTitle,
-  slug,
-  sources,
-  unpublished,
-} from '../../.vitepress/scripts/generate.mts'
+import { pageOf } from '../../.vitepress/one-site.ts'
+import { forVue, titleOf } from '../../.vitepress/scripts/generate.mts'
 import type { LegacyUrl } from '../../.vitepress/types.ts'
 
-const GH = 'https://github.com/ClawBio/ClawBio'
-const RAW = 'https://raw.githubusercontent.com/ClawBio/ClawBio/main/'
+const SITE = join(import.meta.dirname, '../..')
 
-describe('frontmatter parsing', () => {
-  it('splits YAML frontmatter from the body', () => {
-    const { data, content } = parseText('---\nname: demo\ntags: [a, b]\n---\n# Demo\n', 'x.md')
-
-    expect(data).toStrictEqual({ name: 'demo', tags: ['a', 'b'] })
-    expect(content.trim()).toBe('# Demo')
+describe('a SKILL.md made safe for Vue', () => {
+  it('escapes mustaches and unknown tags outside code', () => {
+    expect(forVue('Hello {{ name }}')).toBe('Hello &#123;&#123; name }}')
+    expect(forVue('<sample-id> and <Foo bar="1">')).toBe('&lt;sample-id> and &lt;Foo bar="1">')
   })
 
-  it('keeps the body when the frontmatter is not valid YAML', () => {
-    const { data, content } = parseText('---\nname: [unclosed\n---\nBody text\n', 'broken.md')
-
-    expect(data).toStrictEqual({})
-    expect(content).toBe('Body text\n')
-  })
-
-  it('treats a file without frontmatter as all body', () => {
-    expect(parseText('Just text', 'plain.md')).toStrictEqual({ data: {}, content: 'Just text' })
-  })
-})
-
-describe('slug and routes', () => {
-  it('lower-cases and hyphenates each path segment', () => {
-    expect(slug('Docs/My File (v2)')).toBe('docs/my-file-v2-')
-    expect(slug('CHANGELOG')).toBe('changelog')
-  })
-
-  it('routes hand-picked docs, skill pages and other folders', () => {
-    expect(routeFor('docs/usage.md')).toBe('guide/usage')
-    expect(routeFor('README.md')).toBe('')
-    expect(routeFor('SECURITY.md')).toBe('reference/security')
-    expect(routeFor('skills/pharmgx-reporter/SKILL.md')).toBe('skills/pharmgx-reporter')
-    expect(routeFor('skills/pharmgx-reporter/Notes On Use.md')).toBe('skills/pharmgx-reporter/notes-on-use')
-    expect(routeFor('skills/Top Level.md')).toBe('skills/repo-top-level')
-    expect(routeFor('docs/some-note.md')).toBe('guide/notes/some-note')
-    expect(routeFor('.github/PULL_REQUEST_TEMPLATE.md')).toBe('contributing/')
-    expect(routeFor('GENOMEBOOK/DATA/SOULS/crick.soul.md')).toBe('research/')
-    expect(routeFor('commands/analyse.md')).toBe('reference/commands/analyse')
-    expect(routeFor('odd/place.md')).toBe('community/repo/odd/place')
-  })
-
-  it('sends unpublished files to the page that replaces them', () => {
-    expect(routeFor('AGENTS.md')).toBe('contributing/')
-    expect(routeFor('skills/galaxy-bridge/galaxy_skills/align-sequences.md')).toBe('skills/galaxy-bridge')
-    expect(routeFor('skills/pharmgx-reporter/evals/x/scenario-0/task.md')).toBe('skills/pharmgx-reporter')
-    expect(routeFor('skills/clawpathy-autoresearch/prompts/judge.md')).toBe('skills/clawpathy-autoresearch')
-    expect(routeFor('skills/wes-clinical-report-es/SKILL.md')).toBe('skills/')
-    expect(mapLink('AGENTS.md', '#tests')).toBe('https://github.com/ClawBio/ClawBio/blob/main/AGENTS.md#tests')
-  })
-})
-
-describe('link rewriting', () => {
-  it('maps Markdown files to site routes and keeps the hash', () => {
-    expect(mapLink('docs/usage.md', '#install')).toBe('/guide/usage#install')
-    expect(mapLink('skills/pharmgx-reporter', '')).toBe('/skills/pharmgx-reporter')
-    expect(mapLink('skills', '')).toBe('/skills/')
-    expect(mapLink('.', '')).toBe(GH)
-  })
-
-  it('sends non-Markdown files and folders to GitHub', () => {
-    expect(mapLink('pyproject.toml', '')).toBe(`${GH}/blob/main/pyproject.toml`)
-    expect(mapLink('scripts', '')).toBe(`${GH}/tree/main/scripts`)
-  })
-
-  it('rewrites relative links and images, leaving absolute URLs and anchors alone', () => {
-    const md = [
-      '[usage](usage.md#run) [site](https://example.org) [top](#top)',
-      '![logo](img/logo.png)',
-      '<a href="../README.md">readme</a>',
-    ].join('\n')
-    const out = sanitize(md, 'docs/index.md').split('\n')
-
-    expect(out[0]).toBe('[usage](/guide/usage#run) [site](https://example.org) [top](#top)')
-    expect(out[1]).toBe(`![logo](${RAW}docs/img/logo.png)`)
-    expect(out[2]).toBe('<a href="/">readme</a>')
-  })
-
-  it('sends GitHub links to rendered files and old slides/ URLs to their site page', () => {
-    expect(sanitize(`[a](${GH}/blob/main/GOVERNANCE.md#tests)`, 'x.md')).toBe('[a](/community/governance#tests)')
-    expect(sanitize(`[a](${GH}/blob/main/GOVERNANCE.md#L10)`, 'x.md')).toBe(`[a](${GH}/blob/main/GOVERNANCE.md#L10)`)
-    expect(sanitize(`[a](${GH}/blob/main/pyproject.toml)`, 'x.md')).toBe(`[a](${GH}/blob/main/pyproject.toml)`)
-    expect(sanitize('[a](https://clawbio.github.io/ClawBio/slides/)', 'x.md')).toBe(
-      '[a](/presentations/top-1-percent-ai-user/index.html)',
-    )
-    expect(sanitize('[a](https://clawbio.ai/slides/pitch/index.html)', 'x.md')).toBe(
-      '[a](/presentations/vc-pitch-2026/index.html)',
-    )
-  })
-
-  it('leaves links as written when rewrite is off', () => {
-    expect(sanitize('[a](b.md)', 'docs/x.md', false)).toBe('[a](b.md)')
-  })
-})
-
-describe('sanitising for Vue', () => {
-  it('escapes mustaches outside code', () => {
-    expect(sanitize('Hello {{ name }}', 'x.md', false)).toBe('Hello &#123;&#123; name &#125;&#125;')
-  })
-
-  it('leaves inline code and fenced blocks untouched', () => {
-    expect(sanitize('Use `{{ x }}` <T>', 'x.md', false)).toBe('Use `{{ x }}` &lt;T&gt;')
-
-    const fenced = '```\n{{ raw }} <Unknown>\n```'
-
-    expect(sanitize(fenced, 'x.md', false)).toBe(fenced)
-  })
-
-  it('closes an unclosed fence so it cannot swallow the page', () => {
-    expect(sanitize('~~~\ncode', 'x.md', false)).toBe('~~~\ncode\n~~~')
-  })
-
-  it('escapes unknown tags and keeps allowed ones and autolinks', () => {
-    expect(escapeTags('<sample-id> and <Foo bar="1">')).toBe('&lt;sample-id&gt; and &lt;Foo bar="1"&gt;')
-    expect(escapeTags('<b>bold</b> <br>')).toBe('<b>bold</b> <br>')
-    expect(escapeTags('<https://example.org>')).toBe('<https://example.org>')
-    expect(escapeTags('a <b unterminated')).toBe('a &lt;b unterminated')
-  })
-})
-
-describe('live numbers and versions', () => {
-  it('reads a dynamic version from the file [tool.hatch.version] names', () => {
-    expect(hatchVersion('[tool.hatch.version]\npath = "clawbio/__init__.py"\n')).toMatch(/^\d+\.\d+\.\d+/u)
-    expect(hatchVersion('[project]\nname = "x"\n')).toBe('')
-    expect(hatchVersion('[tool.hatch.version]\npath = "no/such/file.py"\n')).toBe('')
-  })
-
-  it('knows published from unpublished files', () => {
-    expect(unpublished('docs/usage.md')).toBeUndefined()
-    expect(unpublished('skills/polars-bio/references/file_io.md')).toBeUndefined()
-    expect(unpublished('corpas-30x/README.md')).toBeUndefined()
-    expect(unpublished('SECURITY-AUDIT.md')).toBe('community/changelog')
-  })
-})
-
-describe('coverage check', () => {
-  it('passes when every tracked Markdown file has a page', () => {
-    problems.length = 0
-    const result = checkCoverage(new Set(sources))
-
-    expect(problems).toStrictEqual([])
-    expect(result.total).toBe(sources.length + EXCLUDED.length)
-    expect(result.excluded).toBe(EXCLUDED.length)
-  })
-
-  it('gives the excluded internal files no page', () => {
-    expect(EXCLUDED.length).toBeGreaterThan(0)
-    expect(sources.filter((s) => EXCLUDED.some((e) => e.path === s))).toStrictEqual([])
-  })
-
-  it('lists the files that have no page', () => {
-    problems.length = 0
-    checkCoverage(new Set(sources.filter((s) => s !== 'docs/usage.md')))
-
-    expect(problems).toHaveLength(1)
-    expect(problems[0]).toContain('docs/usage.md')
-
-    problems.length = 0
-  })
-})
-
-describe('placeholder titles', () => {
-  it("takes a skill's readable name when its heading is template text or a section heading, and fails when the name is template text too", () => {
-    problems.length = 0
-
-    expect(skillTitle('Skill Name', 'ncbi-datasets', 'skills/ncbi-datasets/SKILL.md')).toBe('Ncbi datasets')
-    expect(skillTitle(undefined, 'vcf-annotator', 'x')).toBe('Vcf annotator')
-    expect(skillTitle('VCF annotator', 'vcf-annotator', 'x')).toBe('VCF annotator')
-    expect(skillTitle('Why This Exists', 'omics-target-evidence-mapper', 'x')).toBe('Omics target evidence mapper')
-    expect(skillTitle('Overview', 'gwas-lookup', 'x')).toBe('Gwas lookup')
-    expect(skillTitle('Introduction', 'gwas-lookup', 'x')).toBe('Gwas lookup')
-    expect(readableName('omics_target-evidence')).toBe('Omics target evidence')
-    expect(problems).toStrictEqual([])
-
-    skillTitle('TODO', 'skill-name', 'skills/skill-name/SKILL.md')
-
-    expect(problems).toHaveLength(1)
-
-    problems.length = 0
-  })
-
-  it('fails a page titled with template text, except a template', () => {
-    problems.length = 0
-    checkTitle('Lorem ipsum', 'docs/x.md')
-    checkTitle('Skill Name', 'templates/SKILL-TEMPLATE.md')
-    checkTitle('Getting started', 'docs/y.md')
-
-    expect(problems).toStrictEqual(['docs/x.md: placeholder title "Lorem ipsum"'])
-
-    problems.length = 0
-  })
-})
-
-describe('redirect mapping (docs.clawbio.ai URLs)', () => {
-  const legacy = JSON.parse(
-    readFileSync(new URL('../../.vitepress/data/legacy-urls.json', import.meta.url), 'utf8'),
-  ) as LegacyUrl[]
-
-  it('maps every old URL to a page that exists', () => {
-    problems.length = 0
-
-    expect(checkLegacyUrls()).toBe(legacy.length)
-    expect(problems).toStrictEqual([])
-
-    for (const [from, to] of legacy) {
-      expect(pageExists(to), `${from} -> ${to}`).toBe(true)
+  it('keeps HTML, links in angle brackets and code as written', () => {
+    for (const text of [
+      '<b>bold</b> <br>',
+      '<https://example.org>',
+      'Use `{{ x }}`',
+      '```\n# {{ raw }} <Unknown>\n```',
+    ]) {
+      expect(forVue(text)).toBe(text)
     }
   })
 
-  it('reports a route with no page', () => {
-    expect(pageExists('/no/such/page')).toBe(false)
-    expect(pageExists('/')).toBe(true)
-    expect(pageExists('/skills/#anchor')).toBe(true)
+  it('makes a second top heading a section', () => {
+    expect(forVue('# Notes\n\n## More')).toBe('## Notes\n\n## More')
   })
 })
 
-describe('main', () => {
-  it('writes every page, the skill index, facts, sidebars and the manifest (what `npm run generate` does)', () => {
-    main()
-    const manifest = JSON.parse(readFileSync('.vitepress/generated/manifest.json', 'utf8')) as string[]
-    const skills = JSON.parse(readFileSync('.vitepress/generated/skills.json', 'utf8')) as { name: string }[]
-    const facts = JSON.parse(readFileSync('.vitepress/generated/facts.json', 'utf8')) as { skillCount: number }
+describe('skill titles', () => {
+  it('is the heading, without its marks', () => {
+    expect(titleOf('🧬 `VCF` Annotator', 'vcf-annotator')).toBe('VCF Annotator')
+  })
 
-    expect(facts.skillCount).toBe(skills.length)
-    expect(manifest).toContain('skills/pharmgx-reporter.md')
-    expect(manifest.length).toBeGreaterThan(skills.length)
-    expect(readFileSync('skills/pharmgx-reporter.md', 'utf8')).toMatch(/^---\ntitle: /u)
-    expect(problems).toStrictEqual([])
+  it("is the folder's name when the heading is missing or template text", () => {
+    for (const heading of ['', 'Skill Name', 'Why This Exists', 'Overview']) {
+      expect(titleOf(heading, 'ncbi-datasets')).toBe('Ncbi datasets')
+    }
   })
 })
 
-// After main(), so the extra pages below never reach the sidebar.json it writes.
-describe('generated sidebar groups', () => {
-  it('puts a repository page with no hand-picked route in its folder group, sorted', () => {
-    addSidebar('docs/z-note.md', 'guide/notes/z-note', 'Z note')
-    addSidebar('docs/a-note.md', 'guide/notes/a-note', 'A note')
-    addSidebar('docs/usage.md', 'guide/usage', 'Using ClawBio')
+describe('the page of a repository file', () => {
+  it('is its path for a file in docs/, and its skill for a SKILL.md', () => {
+    expect(pageOf('docs/usage.md')).toBe('/docs/usage')
+    expect(pageOf('docs/tutorials/index.md')).toBe('/docs/tutorials/')
+    expect(pageOf('docs/tutorials')).toBe('/docs/tutorials/')
+    expect(pageOf('docs')).toBe('/docs/')
+    expect(pageOf('skills')).toBe('/docs/skills/')
+    expect(pageOf('skills/pharmgx-reporter/SKILL.md')).toBe('/docs/skills/pharmgx-reporter')
+    expect(pageOf('CONTRIBUTING.md')).toBe('/docs/contributing/')
+  })
 
-    expect(sidebarJson()['/guide/']?.filter((g) => g.text === 'More notes')).toStrictEqual([
-      {
-        text: 'More notes',
-        collapsed: true,
-        items: [
-          { text: 'A note', link: '/guide/notes/a-note' },
-          { text: 'Z note', link: '/guide/notes/z-note' },
-        ],
-      },
-    ])
+  it('is none for a file the site does not build', () => {
+    for (const file of [
+      'CHANGELOG.md',
+      'docs/genomebook.md',
+      'docs/talks',
+      'docs/no-such.md',
+      'skills/pharmgx-reporter/x.md',
+    ]) {
+      expect(pageOf(file)).toBeUndefined()
+    }
+  })
+})
+
+describe('old docs.clawbio.ai addresses', () => {
+  const legacy = JSON.parse(readFileSync(join(SITE, '.vitepress/data/legacy-urls.json'), 'utf8')) as LegacyUrl[]
+  const moved = JSON.parse(readFileSync(join(SITE, 'redirects/docs.json'), 'utf8')) as Record<string, string>
+  const answers = (to: string): boolean => {
+    const path = to.replace(/#.*$/u, '')
+    const file = path.slice(1)
+    return (
+      Object.hasOwn(moved, `/docs${path}`) ||
+      [`${file}.md`, `${file}index.md`, `public/${file}`].some((f) => existsSync(join(SITE, f)))
+    )
+  }
+
+  it('each lead to a page, or to an address that does', () => {
+    expect(legacy.filter(([, to]) => !answers(to))).toStrictEqual([])
+    expect(answers('/no/such/page')).toBe(false)
   })
 })

@@ -6,7 +6,7 @@ const pages = {
   home: base,
   catalog: `${base}skills/`,
   skill: `${base}skills/pharmgx-reporter`,
-  guide: `${base}guide/usage`,
+  guide: `${base}usage`,
   'related-projects': `${base}community/related-projects`,
 }
 /** The root pages of clawbio.ai, in both schemes like every other page. */

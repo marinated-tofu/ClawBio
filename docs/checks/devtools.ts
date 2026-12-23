@@ -6,7 +6,7 @@
 // TBT < 200 ms, no sideways scroll, no console errors. SEO is reported only. Waivers, each with a
 // reason, live in checks/devtools-waivers.json (accessibility findings cannot be waived).
 //   npm run build && npm run test:devtools        (DEVTOOLS_PAGES=all audits every sitemap URL;
-//   DEVTOOLS_PAGES=skills/,guide/ audits those paths under the base)
+//   DEVTOOLS_PAGES=skills/,tutorials/ audits those paths under the base)
 // CHROME_DEVTOOLS / LIGHTHOUSE override the commands; CHROME_PATH points both at a Chrome binary.
 import { execFile } from 'node:child_process'
 import fs from 'node:fs/promises'
@@ -28,8 +28,8 @@ const chrome = chromePath()
 const LIMITS = { performance: 98, lcp: 1500, cls: 0.01, tbt: 200 }
 const DEFAULT_PAGES = [
   '',
-  'guide/usage',
-  'guide/concepts/data-handling',
+  'usage',
+  'data-handling',
   'tutorials/',
   'tutorials/setup',
   'skills/',

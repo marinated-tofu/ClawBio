@@ -1,4 +1,4 @@
-// Builds the docs.clawbio.ai redirect bundle (site/redirects-dist/).
+// Builds the docs.clawbio.ai redirect bundle (docs/redirects-dist/).
 //
 // At cutover, ClawBio/docs publishes this folder to its gh-pages branch instead of the
 // MkDocs build. Every old URL then lands on the same page under https://clawbio.ai/docs/:

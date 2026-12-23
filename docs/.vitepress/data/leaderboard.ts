@@ -1,7 +1,8 @@
 // The public benchmark leaderboard: bench_runs/leaderboard.json, its derived figures, and the
-// conversion from a clawbio_bench aggregate_report.json (site/scripts/leaderboard.mts).
+// conversion from a clawbio_bench aggregate_report.json (docs/scripts/leaderboard.mts).
 // clawbio.ai/benchmarks.html, the landing page and the docs' benchmarks page all read it.
 
+import type { Leaderboard } from '../types.ts'
 import { siteDate } from './dates.ts'
 
 export type Status = 'clear' | 'watch' | 'p1' | 'p0' | 'infra' | 'regressed'
@@ -175,3 +176,34 @@ export function fromAggregate(report: AggregateReport, previous: BenchData): Ben
 
 /** Every ISO date (2026-07-26) in a text as the site writes dates: "26 Jul 2026". */
 export const siteDates = (text: string): string => text.replaceAll(/\b\d{4}-\d{2}-\d{2}\b/gu, siteDate)
+
+/** The run as the benchmarks page shows it: its facts, headline and summary, and a row per skill. */
+export function leaderboardView(data: BenchData, skillCount: number): Leaderboard {
+  const sum = totals(data)
+  const suite = 'https://github.com/biostochastics/clawbio_bench'
+  const commit = `https://github.com/ClawBio/ClawBio/commit/${data.commit}`
+  return {
+    meta: [
+      { label: 'Last Run', value: siteDates(data.date), href: '' },
+      { label: 'Bench', value: `clawbio_bench v${data.suite}`, href: suite },
+      { label: 'Bench Author', value: data.author, href: '' },
+      { label: 'ClawBio Commit', value: data.commit, href: commit },
+    ],
+    headline: `${String(sum.pass)} / ${String(sum.total)} tests passing (${sum.rate}%)`,
+    summary: summaryText(data, skillCount),
+    rows: data.rows.map((r) => {
+      const view = rowView(r)
+      // Two statuses have no pill of their own: they take another's.
+      const pill = { infra: 'p0', regressed: 'watch' }[r.status as string] ?? r.status
+      return {
+        skill: r.skill,
+        page: skillPage(r.folder),
+        pass: view.passText,
+        rate: view.rateText,
+        findings: view.findings,
+        status: STATUS_LABEL[r.status],
+        tone: pill,
+      }
+    }),
+  }
+}

@@ -3,23 +3,25 @@
 import { siteDate } from './dates.ts'
 import { data as bench } from './leaderboard.data.ts'
 import { totals } from './leaderboard.ts'
-import { data as facts } from './site-facts.data.ts'
+import { data as live } from './site-facts.data.ts'
 import { formatCount } from './site-facts.ts'
-import generated from '../generated/facts.json' with { type: 'json' }
+import facts from '../generated/facts.json' with { type: 'json' }
+
+export { default as facts } from '../generated/facts.json' with { type: 'json' }
 
 /** How many skills home/index.md shows as cards (keep in step with its .skill-card list); the rest are counted in "+ N more skills". */
 export const SHOWCASE_COUNT = 5
 
 export const n = {
-  stars: formatCount(facts.stars),
-  forks: formatCount(facts.forks),
-  contributors: formatCount(facts.contributors),
-  // The skill count every page shows: the generator's (skills with a page), not catalog.json's.
-  skills: formatCount(generated.skillCount),
-  demo: formatCount(facts.demo),
-  cli: formatCount(facts.cli),
-  tests: formatCount(facts.tests),
-  moreSkills: formatCount(generated.skillCount - SHOWCASE_COUNT),
+  stars: formatCount(live.stars),
+  forks: formatCount(live.forks),
+  contributors: formatCount(live.contributors),
+  // The skill count every page shows: the generator's.
+  skills: formatCount(facts.skillCount),
+  demo: formatCount(live.demo),
+  cli: formatCount(live.cli),
+  tests: formatCount(live.tests),
+  moreSkills: formatCount(facts.skillCount - SHOWCASE_COUNT),
 }
 
 export const passing = totals(bench)

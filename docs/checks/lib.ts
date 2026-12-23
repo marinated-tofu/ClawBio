@@ -18,7 +18,7 @@ export const BASE = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
 export const HOME_DIST = join(SITE, '.vitepress/dist')
 export const HOME_BASE = BASE.replace(/docs\/$/u, '')
 const REPO = join(SITE, '..')
-/** Repository folders the deploy stages at the root beside the build (site/scripts/build.mts). */
+/** Repository folders the deploy stages at the root beside the build (docs/scripts/build.mts). */
 const STAGED = new Set(['img'])
 
 const TYPES: Record<string, string> = {
@@ -164,22 +164,11 @@ export function fromPublic(path: string): boolean {
 /** A URL path relative to BASE. */
 const relToBase = (p: string): string => p.slice(BASE.length)
 
-/**
- * VitePress pages written by hand (everything outside the generated output listed in
- * .vitepress/generated/manifest.json and outside public/), and the generated skill pages.
- */
+/** VitePress pages written by hand, and the generated skill pages (public/'s own pages are in neither). */
 export function pageSets(): { handWritten: string[]; skills: string[] } {
-  const manifestFile = join(SITE, '.vitepress/generated/manifest.json')
-  const manifest: unknown = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : []
-  const generated = new Set(
-    (Array.isArray(manifest) ? manifest : ((manifest as { files?: string[] }).files ?? [])).map((f: string) =>
-      f.replace(/\.md$/u, '').replace(/(^|\/)index$/u, '$1'),
-    ),
-  )
   const all = builtPages()
   const skills = all.filter((p) => /^skills\/[^/]+$/u.test(relToBase(p)))
-  const handWritten = all.filter((p) => !generated.has(relToBase(p)) && !skills.includes(p) && !fromPublic(p))
-  return { handWritten, skills }
+  return { handWritten: all.filter((p) => !skills.includes(p) && !fromPublic(p)), skills }
 }
 
 /** An even sample of n items, always including the first and last. */

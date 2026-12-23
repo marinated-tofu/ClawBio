@@ -1,8 +1,12 @@
 {
-  // Every hand-written page. Generated pages (skills/*/SKILL.md, docs/*.md; see .gitignore)
+  // Every hand-written page. Generated pages (skills/*.md; see .gitignore)
   // are left out by "gitignore" below and linted at their source.
   "globs": ["**/*.md"],
   "ignores": [
+    // ClawBio's own documents (docs/*.md) and what is not on the site.
+    "!(index).md",
+    "talks",
+    "archive",
     "node_modules",
     ".vitepress/dist",
     ".vitepress/cache",

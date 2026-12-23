@@ -1,9 +1,4 @@
----
-title: 'Test and submit'
-description: Validate your skill, run demo mode, and submit a pull request.
----
-
-# Test and Submit
+## Test and Submit
 
 Beginner · ~10 min
 
@@ -11,7 +6,7 @@ Validate your skill, run demo mode, and submit a pull request to ClawBio.
 
 ---
 
-## 1. Run the Validation Check
+### 1. Run the Validation Check
 
 Make sure your SKILL.md and Python script are correct:
 
@@ -49,7 +44,7 @@ else:
 "
 ```
 
-## 2. Test Demo Mode
+### 2. Test Demo Mode
 
 ```bash
 python3 skills/my-awesome-skill/my_skill.py --demo --output /tmp/submission_test
@@ -62,7 +57,7 @@ Verify:
 - [ ] Report contains the safety disclaimer
 - [ ] No real patient data in demo files or output
 
-## 3. Check Your Files
+### 3. Check Your Files
 
 Your skill directory should look like this:
 
@@ -76,11 +71,11 @@ skills/my-awesome-skill/
     test_my_skill.py
 ```
 
-## 4. Submit Your Skill
+### 4. Submit Your Skill
 
 Two options. Use whichever you are more comfortable with.
 
-### Option A: Terminal (if you have `gh` installed)
+#### Option A: Terminal (if you have `gh` installed)
 
 ```bash
 # Fork and clone
@@ -101,7 +96,7 @@ gh pr create \
   --body "SKILL.md + demo data + runnable --demo command"
 ```
 
-### Option B: GitHub web interface (no CLI needed)
+#### Option B: GitHub web interface (no CLI needed)
 
 1. Go to [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio) and click **Fork** (top right)
 2. In your fork, click **Add file > Upload files**
@@ -112,13 +107,13 @@ gh pr create \
 
 If you get stuck on either route, ask a helper.
 
-## What Happens Next
+### What Happens Next
 
 1. **CI runs**: automated tests check your SKILL.md structure and demo execution
 2. **Review**: a maintainer reviews domain correctness and code quality
 3. **Merge**: once approved, your skill is live in the ClawBio catalog
 
-## Tips for a Strong Submission
+### Tips for a Strong Submission
 
 - **Domain decisions matter most**. Judges weight these at 40%. Cite real papers, guidelines, or databases for your thresholds.
 - **Demo data should exercise edge cases**. Include at least one variant that triggers a warning or special handling.

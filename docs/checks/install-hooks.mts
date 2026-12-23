@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `npm install` runs this (the `prepare` script): point git at site/.githooks so the
+// `npm install` runs this (the `prepare` script): point git at docs/.githooks so the
 // pre-commit hook runs. Skipped in CI and outside a git checkout, and never fails the install.
 import { execFileSync } from 'node:child_process'
 

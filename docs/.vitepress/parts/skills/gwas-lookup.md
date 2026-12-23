@@ -1,13 +1,8 @@
----
-title: GWAS Lookup
-description: Federated variant query across genomic databases
----
-
-# GWAS Lookup
+## Guide
 
 Query a variant by rsID across nine genomic databases in a single call: GWAS Catalog, ClinVar, gnomAD, GTEx, Open Targets, PheWAS, Biobank Japan, FinnGen, and UK Biobank. Returns unified trait associations, allele frequencies, eQTL data, and clinical significance.
 
-## Quick Demo
+### Quick Demo
 
 ```bash
 python3 skills/gwas-lookup/gwas_lookup.py \
@@ -15,7 +10,7 @@ python3 skills/gwas-lookup/gwas_lookup.py \
   --output /tmp/gwas_lookup_demo
 ```
 
-## CLI Reference
+### CLI Reference
 
 ```bash
 # Look up a single variant
@@ -44,7 +39,7 @@ python3 skills/gwas-lookup/gwas_lookup.py \
 
 *Not required when using `--demo`.
 
-## Output
+### Output
 
 - `report.md` -- Unified variant report with cross-database findings
 - `tables/` -- Per-database association tables (CSV)

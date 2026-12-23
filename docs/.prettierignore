@@ -1,3 +1,9 @@
+# ClawBio's own documents and notebooks: read on GitHub too, edited there.
+/*.md
+!/index.md
+/*.ipynb
+talks
+archive
 node_modules
 .vitepress/dist
 .vitepress/cache

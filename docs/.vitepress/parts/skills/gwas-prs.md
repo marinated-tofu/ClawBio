@@ -1,13 +1,8 @@
----
-title: GWAS PRS
-description: Polygenic risk scores from consumer genetic data
----
-
-# GWAS PRS
+## Guide
 
 Calculate polygenic risk scores (PRS) from 23andMe or AncestryDNA data using curated PGS Catalog scores. Supports trait-based lookup or direct PGS ID specification for diseases such as type 2 diabetes, coronary artery disease, and breast cancer.
 
-## Quick Demo
+### Quick Demo
 
 ```bash
 python3 skills/gwas-prs/gwas_prs.py \
@@ -15,7 +10,7 @@ python3 skills/gwas-prs/gwas_prs.py \
   --output /tmp/prs_demo
 ```
 
-## CLI Reference
+### CLI Reference
 
 ```bash
 # Score by trait name
@@ -46,7 +41,7 @@ python3 skills/gwas-prs/gwas_prs.py \
 
 *Not required when using `--demo`.
 
-## Output
+### Output
 
 - `report.md` -- PRS report with risk percentiles and population context
 - `figures/` -- Risk distribution plots per trait

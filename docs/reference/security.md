@@ -8,7 +8,7 @@ source: SECURITY.md
 
 ClawBio skills run locally, process sensitive genetic data, and are invoked by AI agents. These are the security principles we follow.
 
-<!--@include: @/.vitepress/generated/fragments/security.md-->
+<!--@include: ../../SECURITY.md{2,}-->
 
 ## Core Principles
 

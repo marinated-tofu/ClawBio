@@ -1,10 +1,8 @@
-// The one build of the whole deployable site (`npm run build` in site/, `make site` at the root).
-// Writes site/.output/: clawbio.ai's root pages plus the docs at docs/, exactly what pages.yml
+// The one build of the whole deployable site (`npm run build` in docs/, `make site` at the root).
+// Writes docs/.output/: clawbio.ai's root pages plus the docs at docs/, exactly what pages.yml
 // uploads to GitHub Pages.
 //
-//   1. generate      .vitepress/scripts/generate.mts: checks skills/catalog.json against the skill
-//                    folders, writes every docs page, the skill index, facts, sidebars and the
-//                    leaderboard (fails on any coverage or URL problem).
+//   1. generate      .vitepress/scripts/generate.mts: writes a page for each skill.
 //   2. vitepress     the one VitePress site (.vitepress/config.ts) to .vitepress/dist: the root
 //                    pages (home/*.md: landing, benchmarks, slide decks,
 //                    definitions, release notes) at the root and the docs at docs/, as one site with
@@ -22,7 +20,7 @@
 // the API). `--only <step>[,<step>]` runs just those steps (the ClawBio/docs cutover workflow runs
 // `--only redirects`, which needs nothing else).
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
@@ -60,12 +58,7 @@ function stage(preview: boolean): void {
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf8' }).split('\0')
   // A preview is served from github.io, so it leaves out the custom domain.
   const served = preview ? new Set([...SERVED].filter((f) => f !== 'CNAME')) : SERVED
-  // Repository files the docs render or replace (generate.mts): exact paths, or folders ending in '/'.
-  const unstaged = JSON.parse(
-    readFileSync(path.join(SITE, '.vitepress', 'generated', 'unstaged.json'), 'utf8'),
-  ) as string[]
-  const replaced = (rel: string): boolean => unstaged.some((u) => (u.endsWith('/') ? rel.startsWith(u) : rel === u))
-  for (const rel of tracked.filter((r) => r !== '' && isServed(r, served) && !replaced(r))) {
+  for (const rel of tracked.filter((r) => r !== '' && isServed(r, served))) {
     cpSync(path.join(REPO, rel), path.join(OUT, rel), { recursive: true, dereference: true })
   }
   cpSync(path.join(SITE, '.vitepress', 'dist'), OUT, { recursive: true, dereference: true })

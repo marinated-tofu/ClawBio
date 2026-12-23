@@ -49,7 +49,7 @@ interface Waiver {
   selector?: string
   /** Regular expression on the finding's message. */
   message?: string
-  /** Regular expression on the page's file, relative to site/. */
+  /** Regular expression on the page's file, relative to docs/. */
   file?: string
   /** Regular expression on the element's start tag as written in the page. */
   element?: string

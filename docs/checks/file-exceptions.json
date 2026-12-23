@@ -22,10 +22,6 @@
       "reason": "The whole docs as one text file for language models (vitepress-plugin-llms); never loaded by a page."
     },
     {
-      "pattern": "^docs/skills/[^/]+/examples/.*\\.html$",
-      "reason": "A skill's example report, copied from skills/<name>/examples/ as the skill produced it; linked, not loaded by a page."
-    },
-    {
       "pattern": "^root/assets/chunks/@localSearchIndexroot\\.[^/]+\\.js$",
       "reason": "The local search index: loaded only when search opens (test:size budgets it)."
     },

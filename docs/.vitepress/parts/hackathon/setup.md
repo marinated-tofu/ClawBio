@@ -1,9 +1,4 @@
----
-title: 'Hackathon setup'
-description: Clone ClawBio, set up your Python environment, and verify everything works.
----
-
-# Hackathon Setup
+## Hackathon Setup
 
 Beginner · ~10 min
 
@@ -11,14 +6,14 @@ Clone ClawBio, set up your Python environment, and verify everything works by ru
 
 ---
 
-## 1. Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ClawBio/ClawBio.git
 cd ClawBio
 ```
 
-## 2. Create a Virtual Environment
+### 2. Create a Virtual Environment
 
 ```bash
 python3 -m venv .venv
@@ -26,7 +21,7 @@ source .venv/bin/activate  # Linux/macOS
 # .venv\Scripts\activate   # Windows
 ```
 
-## 3. Install Dependencies
+### 3. Install Dependencies
 
 ```bash
 pip3 install -e .
@@ -43,7 +38,7 @@ pip3 install pydeseq2        # RNA-seq differential expression
 pip3 install bioblend        # Galaxy Bridge
 ```
 
-## 4. Run a Demo
+### 4. Run a Demo
 
 Verify everything works by running a built-in demo:
 
@@ -59,17 +54,17 @@ cat /tmp/pharmgx_demo/report.md
 
 You should see a pharmacogenomics report with drug recommendations. If this works, your environment is ready.
 
-## Troubleshooting
+### Troubleshooting
 
-### `ModuleNotFoundError: No module named 'pandas'`
+#### `ModuleNotFoundError: No module named 'pandas'`
 
 You forgot to activate the virtual environment or install dependencies. Run `pip install -e .`.
 
-### `Permission denied` on output directory
+#### `Permission denied` on output directory
 
 Create the output directory first: `mkdir -p /tmp/my_output`.
 
-### macOS: `xcrun: error: invalid active developer path`
+#### macOS: `xcrun: error: invalid active developer path`
 
 Install Xcode command line tools: `xcode-select --install`.
 

@@ -146,7 +146,7 @@ export function sizeHtmlImages(html: string, find: (src: string) => Size | undef
   })
 }
 
-// The source file's path in site/ (env.relativePath is the page's URL path, under docs/ for docs pages).
+// The source file's path in docs/ (env.relativePath is the page's URL path, under docs/ for docs pages).
 const SITE = join(import.meta.dirname, '..')
 const page = (env: unknown): string => {
   const { realPath, relativePath } = env as { realPath?: string; relativePath?: string }

@@ -53,23 +53,13 @@ export interface SkillIndexEntry {
   /** The skill's own tags, from its frontmatter. */
   keywords: string[]
   category: string
-  inCatalog: boolean
   chaining: string[]
-  src: string
 }
 
+/** .vitepress/generated/facts.json: values that pages write as `{{ facts.pythonMin }}`. */
 export interface Facts {
   skillCount: number
-  catalogSkillCount: number
-  mvpCount: number
-  plannedCount: number
-  galaxyToolCount: number
-  pythonVersion: string
   pythonMin: string
-  version: string
-  installCommand: string
-  demoCommand: string
-  repo: string
 }
 
 interface LeaderboardRow {
@@ -87,17 +77,6 @@ export interface Leaderboard {
   headline: string
   summary: string
   rows: LeaderboardRow[]
-}
-
-export interface SidebarLink {
-  text: string
-  link: string
-}
-
-export interface SidebarGroup {
-  text: string
-  collapsed: boolean
-  items: SidebarLink[]
 }
 
 /** [old docs.clawbio.ai URL, new route, source file] */

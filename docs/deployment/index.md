@@ -37,8 +37,8 @@ Run ClawBio beyond your laptop. Choose the deployment option that fits your need
 | Air-gapped / no internet  | —      | —       | ✅            |
 | Cost                      | Free   | ~$5/mo  | Variable      |
 
-<!--@include: @/.vitepress/generated/fragments/deployment-docker.md-->
+<!--@include: @/.vitepress/parts/deployment/docker.md-->
 
-<!--@include: @/.vitepress/generated/fragments/deployment-railway.md-->
+<!--@include: @/.vitepress/parts/deployment/railway.md-->
 
-<!--@include: @/.vitepress/generated/fragments/deployment-private-cloud.md-->
+<!--@include: @/.vitepress/parts/deployment/private-cloud.md-->

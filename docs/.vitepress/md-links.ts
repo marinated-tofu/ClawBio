@@ -101,7 +101,7 @@ function linkText(kids: Token[], open: Token): string {
 /** A VPButton for a md-button link. */
 function button(open: Token, text: string, env: unknown): string {
   const raw = String(open.attrGet('href') ?? '')
-  const url = siteUrl(repoLink(raw) ?? raw, env)
+  const url = siteUrl(repoLink(raw), env)
   // VPButton adds the site's base to pages, not to files such as a deck's PDF.
   const href = !isExternal(url) && /\.pdf(?:[?#]|$)/u.test(url) ? base + url.slice(1) : url
   const theme = /\bmd-button--primary\b/u.test(String(open.attrGet('class') ?? '')) ? 'brand' : 'alt'

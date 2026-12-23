@@ -1,19 +1,14 @@
----
-title: Illumina Bridge
-description: Integration with Illumina Connected Analytics (ICA) platform
----
-
-# Illumina Bridge
+## Guide
 
 Connect ClawBio to the Illumina Connected Analytics (ICA) platform. List projects, browse pipeline runs, and pull analysis outputs into your local environment for downstream processing.
 
-## Quick Demo
+### Quick Demo
 
 ```bash
 python3 skills/illumina-bridge/illumina_bridge.py --demo
 ```
 
-## CLI Reference
+### CLI Reference
 
 ```bash
 # List ICA projects
@@ -29,13 +24,13 @@ python3 skills/illumina-bridge/illumina_bridge.py \
   --project <project_id> --run <run_id> --output /tmp/demo
 ```
 
-## Requirements
+### Requirements
 
 - An Illumina Connected Analytics account
 - An ICA API key (set via `ICA_API_KEY` environment variable)
 - `requests` Python package
 
-## Domain Decisions
+### Domain Decisions
 
 - Pipeline outputs are downloaded as-is without transformation
 - File integrity is verified via checksums provided by ICA

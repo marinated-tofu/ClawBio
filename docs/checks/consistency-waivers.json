@@ -1,5 +1,5 @@
 {
-  "$comment": "Findings checks/consistency.mts may still have. Each names its owner and why. A waiver that matches nothing fails the check, so remove one as soon as its fix lands. 'root-pages' is the root pages (site/home/**, theme/home/**); 'main' is the shared shell (nav.ts, config.ts). 'verbatim' is original wording restored word for word (checks/parity.mts compares it with the original): the rules for case, dates and spelling apply only to text that is not from a source.",
+  "$comment": "Findings checks/consistency.mts may still have. Each names its owner and why. A waiver that matches nothing fails the check, so remove one as soon as its fix lands. 'root-pages' is the root pages (docs/home/**, theme/home/**); 'main' is the shared shell (nav.ts, config.ts). 'verbatim' is original wording restored word for word (checks/parity.mts compares it with the original): the rules for case, dates and spelling apply only to text that is not from a source.",
   "waivers": [
     {
       "rule": "spelling",
@@ -37,26 +37,14 @@
       "reason": "Part of \"2,100+ skills across 9 repositories\", the ecosystem's size, not ClawBio's skill count (the rule reads the number after the comma)."
     },
     {
-      "rule": "headings|dates|spelling",
-      "page": "^docs/community/changelog\\.html$",
-      "owner": "rule",
-      "reason": "The changelog is a historical record in Keep a Changelog form (ISO dates in version headings); it stays as written."
-    },
-    {
       "rule": "spelling",
       "page": "^docs/skills/index\\.html$",
       "owner": "rule",
       "reason": "The catalogue cards show each skill's own description from catalog.json (skill text, as for skill pages)."
     },
     {
-      "rule": "code",
-      "page": "^docs/skills/nutrigx\\.html$",
-      "owner": "rule",
-      "reason": "An indented (not fenced) block in the skill's SKILL.md; skill files are left as their authors wrote them."
-    },
-    {
       "rule": "python",
-      "page": "^docs/(?:skills/|benchmarks/atlas-preflight)",
+      "page": "^docs/skills/",
       "owner": "design",
       "reason": "These skills' own files state a lower minimum (3.9 to 3.11, or 3.13+ for just-prs-mcp's upstream server). No skill has its own pyproject; the ClawBio package requires 3.12 (pyproject.toml). Left as the skills state it."
     },
@@ -76,35 +64,14 @@
     },
     {
       "rule": "headings",
-      "page": "^docs/benchmarks/remediation-plan\\.html$",
-      "detail": "^(?:title case: \"ClawBio Remediation Plan\"|title case: \"P0: Fix Before Next Release\"|title case: \"P1: Fix Within 2 Weeks\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "dates",
-      "page": "^docs/benchmarks/remediation-plan\\.html$",
-      "detail": "^(?:2026-04-05)$",
-      "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "spelling",
-      "page": "^docs/benchmarks/remediation-plan\\.html$",
-      "detail": "^(?:normalization -> normalisation \\(\"or normalization\"\\)|normalize -> normalise \\(\"or normalize\"\\))$",
-      "owner": "verbatim",
-      "reason": "Spelling restored word for word from the original page (upstream ClawBio or docs.clawbio.ai). checks/parity.mts holds it to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/community/brief\\.html$",
+      "page": "^docs/clawbio-brief\\.html$",
       "detail": "^(?:title case: \"Additional Strategic Milestones\"|title case: \"Current Project State\"|title case: \"How It Relates to OpenClaw\"|title case: \"Project Milestones Since Launch\"|title case: \"Who This Is For\"|title case: \"Why ClawBio Is Different\"|title case: \"Why It Matters\"|title case: \"v0\\.3\\.0 — Imperial College AI Agent Hack\"|title case: \"v0\\.5\\.0 — Validation & Benchmark Infrastructure\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "spelling",
-      "page": "^docs/community/brief\\.html$",
+      "page": "^docs/clawbio-brief\\.html$",
       "detail": "^(?:catalog -> catalogue \\(\"Galaxy catalog\"\\))$",
       "owner": "verbatim",
       "reason": "Spelling restored word for word from the original page (upstream ClawBio or docs.clawbio.ai). checks/parity.mts holds it to the original."
@@ -153,84 +120,84 @@
     },
     {
       "rule": "headings",
-      "page": "^docs/guide/concepts/architecture\\.html$",
+      "page": "^docs/architecture\\.html$",
       "detail": "^(?:title case: \"Structured Next Steps\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "spelling",
-      "page": "^docs/guide/concepts/architecture\\.html$",
+      "page": "^docs/architecture\\.html$",
       "detail": "^(?:behavior -> behaviour \\(\"Reproducibility behavior\"\\))$",
       "owner": "verbatim",
       "reason": "Spelling restored word for word from the original page (upstream ClawBio or docs.clawbio.ai). checks/parity.mts holds it to the original."
     },
     {
       "rule": "dates",
-      "page": "^docs/guide/concepts/data-handling\\.html$",
+      "page": "^docs/data-handling\\.html$",
       "detail": "^(?:2026-09-04|2026-09-22|2026-09-23|2026-09-30)$",
       "owner": "verbatim",
       "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "headings",
-      "page": "^docs/guide/concepts/reference-genome\\.html$",
+      "page": "^docs/reference-genome\\.html$",
       "detail": "^(?:title case: \"1\\. Personal Genome QC Dashboard\"|title case: \"2\\. Pharmacogenomics Deep Dive\"|title case: \"3\\. Structural Variant Exploration\"|title case: \"4\\. Ancestry and Population Context\"|title case: \"5\\. Nutrigenomics and Wellness Report\"|title case: \"6\\. End-to-End Pipeline Regression Test\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "headings",
-      "page": "^docs/guide/concepts/reproducibility\\.html$",
+      "page": "^docs/reproducibility\\.html$",
       "detail": "^(?:title case: \"Recreate The Environment\"|title case: \"Replay The Analysis\"|title case: \"What The Bundle Contains\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "spelling",
-      "page": "^docs/guide/concepts/reproducibility\\.html$",
+      "page": "^docs/reproducibility\\.html$",
       "detail": "^(?:centers -> centres \\(\"pattern centers\"\\)|recognized -> recognised \\(\"no recognized\"\\))$",
       "owner": "verbatim",
       "reason": "Spelling restored word for word from the original page (upstream ClawBio or docs.clawbio.ai). checks/parity.mts holds it to the original."
     },
     {
       "rule": "headings",
-      "page": "^docs/guide/concepts/skill-action-contract\\.html$",
+      "page": "^docs/skill-action-contract\\.html$",
       "detail": "^(?:title case: \"Local Discrepancy Log\"|title case: \"Receiving an Action Request\"|title case: \"Skill Action Contract\"|title case: \"Unresolved or Ambiguous Inputs\"|title case: \"What This Is Not\"|title case: \"What This Makes Possible\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "headings",
-      "page": "^docs/guide/concepts/skill-intents\\.html$",
+      "page": "^docs/skill-intents\\.html$",
       "detail": "^(?:title case: \"Chat Adapter Behavior\"|title case: \"GENtle Descriptor Guidance\"|title case: \"Skill Intent Descriptors\"|title case: \"Validation And Safety\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "spelling",
-      "page": "^docs/guide/concepts/skill-intents\\.html$",
+      "page": "^docs/skill-intents\\.html$",
       "detail": "^(?:Behavior -> behaviour \\(\"Adapter Behavior\"\\)|behavior -> behaviour \\(\"skillmode behavior\"\\))$",
       "owner": "verbatim",
       "reason": "Spelling restored word for word from the original page (upstream ClawBio or docs.clawbio.ai). checks/parity.mts holds it to the original."
     },
     {
       "rule": "dates",
-      "page": "^docs/guide/concepts/skill-lifecycle\\.html$",
+      "page": "^docs/skill-lifecycle\\.html$",
       "detail": "^(?:2026-08-07)$",
       "owner": "verbatim",
       "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "headings",
-      "page": "^docs/guide/how-to/custom-domain-webchat\\.html$",
+      "page": "^docs/custom-domain-webchat\\.html$",
       "detail": "^(?:title case: \"Pointing a Custom Domain at an OpenClaw Webchat\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "spelling",
-      "page": "^docs/guide/how-to/releasing\\.html$",
+      "page": "^docs/releasing\\.html$",
       "detail": "^(?:catalogs -> catalogues \\(\"big catalogs\"\\))$",
       "owner": "verbatim",
       "reason": "Spelling restored word for word from the original page (upstream ClawBio or docs.clawbio.ai). checks/parity.mts holds it to the original."
@@ -363,13 +330,6 @@
     },
     {
       "rule": "nav-labels",
-      "page": "^docs/benchmarks/atlas-preflight\\.html$",
-      "detail": "^(?:\"We benchmark our skills\\. We publish the failures\\. We fix them\" opens \"We benchmark our skills\\. We publish the failures\\. We fix them\\.\" \\(/benchmarks/\\))$",
-      "owner": "verbatim",
-      "reason": "The page title is restored word for word from the original; the menu label in nav.ts (owner: main) keeps its own wording."
-    },
-    {
-      "rule": "nav-labels",
       "page": "^definitions/index\\.html$",
       "detail": "^(?:\"Genomics skills, in your editor\\. No bridge required\" opens \"Genomics skills, in your editor\\. No bridge required\\.\" \\(/releases/v0\\.7\\.0/\\))$",
       "owner": "verbatim",
@@ -383,12 +343,6 @@
       "reason": "The page title is restored word for word from the original; the menu label in nav.ts (owner: main) keeps its own wording."
     },
     {
-      "rule": "headings|spelling",
-      "page": "^docs/reference/commands/",
-      "owner": "rule",
-      "reason": "Slash commands are read by agents; their files (commands/) are shown as their authors wrote them, as skill files are."
-    },
-    {
       "rule": "headings",
       "page": "^docs/tutorials/index\\.html$",
       "detail": "^title case: ",
@@ -397,15 +351,8 @@
     },
     {
       "rule": "headings",
-      "page": "^docs/tutorials/telegram-bot\\.html$",
+      "page": "^docs/tutorial-roboterri-install\\.html$",
       "detail": "^title case: ",
-      "owner": "rule",
-      "reason": "Generated from a repository file, shown as its author wrote it."
-    },
-    {
-      "rule": "dates|headings",
-      "page": "^docs/guide/examples/corpas-30x/readme\\.html$",
-      "detail": "^(?:28 January 2021|title case: .*)$",
       "owner": "rule",
       "reason": "Generated from a repository file, shown as its author wrote it."
     },
@@ -439,7 +386,7 @@
     },
     {
       "rule": "dates",
-      "page": "^docs/community/brief\\.html$",
+      "page": "^docs/clawbio-brief\\.html$",
       "detail": "^29 April 2026$",
       "owner": "verbatim",
       "reason": "docs/CLAWBIO-BRIEF.md's own date, in the format it was written."
@@ -457,6 +404,20 @@
       "detail": "3.11",
       "owner": "verbatim",
       "reason": "The original sentence of docs.clawbio.ai; pyproject.toml now requires a newer Python."
+    },
+    {
+      "rule": "nav-labels",
+      "page": ".",
+      "detail": "^\"ClawBio architecture\" opens",
+      "owner": "verbatim",
+      "reason": "The page's title is the author's own (an emoji, a full stop); the menu leaves that out."
+    },
+    {
+      "rule": "nav-labels",
+      "page": ".",
+      "detail": "^\"We benchmark our skills\\. We publish the failures\\. We fix them\" opens",
+      "owner": "verbatim",
+      "reason": "The page's title is the author's own (an emoji, a full stop); the menu leaves that out."
     }
   ]
 }

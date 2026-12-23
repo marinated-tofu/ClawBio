@@ -26,7 +26,7 @@ describe('lazyTheme', () => {
 
   it('leaves other components, other importers and the wrapper’s own import alone', () => {
     expect(resolveId('./components/VPFooter.vue', path.join(THEME, 'Layout.vue'))).toBeNull()
-    expect(resolveId('./VPNav.vue', '/x/site/.vitepress/theme/index.ts')).toBeNull()
+    expect(resolveId('./VPNav.vue', '/x/docs/.vitepress/theme/index.ts')).toBeNull()
     expect(resolveId(path.join(THEME, 'components', 'VPNav.vue'), '\0clawbio-lazy:VPNav')).toBeNull()
     expect(resolveId('./VPNav.vue')).toBeNull()
   })

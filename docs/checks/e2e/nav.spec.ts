@@ -10,7 +10,7 @@ import { DOCS, ROOT, settle } from './helpers.ts'
 const PAGES = [
   ROOT,
   DOCS,
-  `${DOCS}guide/usage`,
+  `${DOCS}usage`,
   `${DOCS}skills/pharmgx-reporter`,
   `${ROOT}benchmarks/`,
   `${ROOT}events/`,

@@ -210,13 +210,13 @@ Once your skill works, submit it to the ClawBio repository. From a local termina
 
 See [Contributing](/contributing/) for PR guidelines.
 
-<!--@include: @/.vitepress/generated/fragments/hackathon-setup.md-->
+<!--@include: @/.vitepress/parts/hackathon/setup.md-->
 
-<!--@include: @/.vitepress/generated/fragments/hackathon-first-skill.md-->
+<!--@include: @/.vitepress/parts/hackathon/first-skill.md-->
 
-<!--@include: @/.vitepress/generated/fragments/hackathon-add-python.md-->
+<!--@include: @/.vitepress/parts/hackathon/add-python.md-->
 
-<!--@include: @/.vitepress/generated/fragments/hackathon-submit.md-->
+<!--@include: @/.vitepress/parts/hackathon/submit.md-->
 
 ---
 

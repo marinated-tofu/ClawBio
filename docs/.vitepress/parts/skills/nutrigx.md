@@ -1,13 +1,8 @@
----
-title: NutriGx Advisor
-description: Nutrigenomics recommendations from consumer genetic data
----
-
-# NutriGx Advisor
+## Guide
 
 Generate personalised nutrigenomics recommendations from 23andMe or AncestryDNA data. Maps genotypes for MTHFR, lactose tolerance, caffeine metabolism, vitamin D, omega-3, and other diet-relevant variants to actionable dietary guidance.
 
-## Quick Demo
+### Quick Demo
 
 ```bash
 python3 skills/nutrigx_advisor/nutrigx_advisor.py \
@@ -15,7 +10,7 @@ python3 skills/nutrigx_advisor/nutrigx_advisor.py \
   --output /tmp/nutrigx_demo
 ```
 
-## CLI Reference
+### CLI Reference
 
 ```bash
 python3 skills/nutrigx_advisor/nutrigx_advisor.py \
@@ -28,7 +23,7 @@ python3 skills/nutrigx_advisor/nutrigx_advisor.py \
 | `--input`  | Yes      | Path to 23andMe or AncestryDNA raw data file |
 | `--output` | Yes      | Output directory for report and figures      |
 
-## Output
+### Output
 
 - `report.md` -- Personalised nutrigenomics report with dietary recommendations
 - `figures/` -- Nutrient metabolism charts

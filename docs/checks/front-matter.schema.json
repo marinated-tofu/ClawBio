@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$comment": "Front matter of the hand-written Markdown pages in site/ (checks/front-matter.mts, as MDN checks its pages against front-matter-config.json). Generated pages are checked at their source. Unknown keys are errors: a misspelt key (titel:) silently does nothing in VitePress.",
+  "$comment": "Front matter of the hand-written Markdown pages in docs/ (checks/front-matter.mts, as MDN checks its pages against front-matter-config.json). Generated pages are checked at their source. Unknown keys are errors: a misspelt key (titel:) silently does nothing in VitePress.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

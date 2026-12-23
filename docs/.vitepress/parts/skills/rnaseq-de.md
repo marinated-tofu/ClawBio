@@ -1,13 +1,8 @@
----
-title: RNA-seq DE
-description: RNA-seq differential expression analysis
----
-
-# RNA-seq DE
+## Guide
 
 Run differential expression analysis on bulk or pseudo-bulk RNA-seq count matrices using PyDESeq2. Specify a design formula and contrast to identify differentially expressed genes, generate volcano plots, and export ranked gene lists.
 
-## Quick Demo
+### Quick Demo
 
 ```bash
 python3 skills/rnaseq-de/rnaseq_de.py \
@@ -15,7 +10,7 @@ python3 skills/rnaseq-de/rnaseq_de.py \
   --output /tmp/rnaseq_de_demo
 ```
 
-## CLI Reference
+### CLI Reference
 
 ```bash
 # Standard DE analysis
@@ -43,7 +38,7 @@ python3 skills/rnaseq-de/rnaseq_de.py \
 
 *Not required when using `--demo`.
 
-## Output
+### Output
 
 - `report.md` -- DE analysis report with summary statistics
 - `figures/` -- Volcano plot, MA plot, PCA of samples

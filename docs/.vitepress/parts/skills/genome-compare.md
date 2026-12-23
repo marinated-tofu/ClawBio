@@ -1,13 +1,8 @@
----
-title: Genome Compare
-description: Pairwise genome comparison with identity-by-state scoring
----
-
-# Genome Compare
+## Guide
 
 Compare two personal genomes and compute identity-by-state (IBS) similarity. The demo compares Manuel Corpas against George Church using their public 23andMe data and provides ancestry estimation.
 
-## Quick Demo
+### Quick Demo
 
 ```bash
 python3 skills/genome-compare/genome_compare.py \
@@ -15,7 +10,7 @@ python3 skills/genome-compare/genome_compare.py \
   --output /tmp/demo
 ```
 
-## CLI Reference
+### CLI Reference
 
 ```bash
 # Compare your genome against the reference (George Church)
@@ -37,7 +32,7 @@ python3 skills/genome-compare/genome_compare.py \
 
 *Not required when using `--demo`.
 
-## Output
+### Output
 
 - `report.md` -- Pairwise comparison report with IBS score and ancestry estimates
 - `figures/` -- IBS distribution plots, chromosome-level similarity

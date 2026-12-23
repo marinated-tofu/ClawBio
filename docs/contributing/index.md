@@ -23,7 +23,7 @@ ClawBio is an open project. Anyone can contribute a skill -- from a simple SKILL
 
 <VPFeatures :features="$frontmatter.cards1" />
 
-<!--@include: @/.vitepress/generated/fragments/contributing.md-->
+<!--@include: ../../CONTRIBUTING.md{2,}-->
 
 ## What Makes a Good Skill
 

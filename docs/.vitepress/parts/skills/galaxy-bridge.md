@@ -1,19 +1,14 @@
----
-title: Galaxy Bridge
-description: Galaxy tool integration for NGS pipelines
----
-
-# Galaxy Bridge
+## Guide
 
 Search, inspect, and run tools on a Galaxy server (usegalaxy.org) from the ClawBio CLI. Browse tool categories, view tool details, and execute NGS workflows without leaving your terminal.
 
-## Quick Demo
+### Quick Demo
 
 ```bash
 python3 skills/galaxy-bridge/galaxy_bridge.py --demo
 ```
 
-## CLI Reference
+### CLI Reference
 
 ```bash
 # Search for tools
@@ -48,7 +43,7 @@ python3 skills/galaxy-bridge/galaxy_bridge.py --demo
 | `--output`          | No       | Output directory for results       |
 | `--demo`            | No       | Run offline FastQC demo            |
 
-## Output
+### Output
 
 - Search results with tool IDs, descriptions, and versions
 - Tool detail pages with parameter schemas

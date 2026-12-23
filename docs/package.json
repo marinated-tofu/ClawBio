@@ -45,7 +45,7 @@
     "check:components": "node checks/components.mts",
     "test:html": "node checks/html-validate.ts",
     "lint:frontmatter": "node checks/front-matter.mts",
-    "lint:spell": "cspell --no-progress --gitignore \"**/*.md\"",
+    "lint:spell": "cspell --no-progress --gitignore index.md README.md \"*/**/*.md\" \".vitepress/**/*.md\"",
     "test:links": "node checks/links.ts",
     "test:parity": "node checks/parity.mts",
     "test:sidebar": "node checks/sidebar.mts",

@@ -77,7 +77,7 @@ const items = skills.map((s) => ({
 
 Search ClawBio skills by name, scientific task or keyword. Each card links to its documentation.
 
-**Core** skills have a runnable demo and tests. **Extended** skills are the rest of the library: each page says how far its skill is, and whether it has tests and a demo ([highlights](./highlights), [skill lifecycle](../guide/concepts/skill-lifecycle)).
+**Core** skills have a runnable demo and tests. **Extended** skills are the rest of the library: each page says how far its skill is, and whether it has tests and a demo ([skill lifecycle](../skill-lifecycle)).
 
 <DataList :items="items" :labels="labels" :view="view">
 

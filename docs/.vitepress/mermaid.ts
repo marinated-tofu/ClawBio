@@ -284,7 +284,7 @@ export async function prerenderDiagrams(siteRoot: string): Promise<void> {
   const sources = [...new Set(markdownFiles(siteRoot).flatMap((f) => mermaidBlocks(readFileSync(f, 'utf8'))))]
   mkdirSync(DIR, { recursive: true })
   // Pages synced from docs/ exist only after `npm run generate`; before that, prune nothing.
-  const generated = existsSync(join(siteRoot, '.vitepress/generated/manifest.json'))
+  const generated = existsSync(join(siteRoot, '.vitepress/generated/skills.json'))
   const missing = sources.filter((src) => !existsSync(svgPath(src)))
   if (missing.length > 0) {
     await render(missing)

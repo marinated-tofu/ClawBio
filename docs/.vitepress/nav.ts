@@ -25,8 +25,6 @@ export interface NavSection {
 interface Inputs {
   readonly skills: readonly { name: string; title: string; status: string }[]
   readonly skillCount: number
-  /** Generated folder groups (.vitepress/generated/sidebar.json), keyed by docs folder. */
-  readonly folders: Record<string, DefaultTheme.SidebarItem[]>
 }
 
 const page = (text: string, link: string): NavPage => ({ text, link })
@@ -36,16 +34,8 @@ const group = (text: string, items: [string, string][], collapsed = false): NavG
   items: items.map(([t, link]) => page(t, link)),
 })
 
-/** Generated folder groups (docs-relative links) as nav groups under /docs/. */
-const generated = (items: DefaultTheme.SidebarItem[] | undefined): NavGroup[] =>
-  (items ?? []).map((g) => ({
-    text: g.text ?? '',
-    collapsed: true,
-    items: (g.items ?? []).map((i) => page(i.text ?? '', `/docs${i.link ?? ''}`)),
-  }))
-
 /** The navigation tree. */
-export function navTree({ skills, skillCount, folders }: Inputs): NavSection[] {
+export function navTree({ skills, skillCount }: Inputs): NavSection[] {
   // A skill's label is its page's title (the readable name), as on the page itself.
   const byStatus = (status: string): NavPage[] =>
     skills.filter((s) => s.status === status).map((s) => page(s.title, `/docs/skills/${s.name}`))
@@ -54,28 +44,21 @@ export function navTree({ skills, skillCount, folders }: Inputs): NavSection[] {
     {
       text: 'Docs',
       link: '/docs/',
-      folders: [
-        '/docs/guide/',
-        '/docs/deployment/',
-        '/docs/tutorials/',
-        '/docs/reference/',
-        '/docs/contributing/',
-        '/docs/community/',
-      ],
+      folders: ['/docs/'],
       groups: [
         group('Getting started', [
           ['Start here', '/docs/'],
-          ['Using ClawBio', '/docs/guide/usage'],
-          ['Demo genome — The Corpasome', '/docs/guide/demo-genome'],
+          ['Using ClawBio', '/docs/usage'],
+          ['Demo genome — The Corpasome', '/docs/demo-genome'],
         ]),
         group('Concepts', [
-          ['ClawBio architecture', '/docs/guide/concepts/architecture'],
-          ['Skill lifecycle', '/docs/guide/concepts/skill-lifecycle'],
-          ['Skill action contract', '/docs/guide/concepts/skill-action-contract'],
-          ['Skill intent descriptors', '/docs/guide/concepts/skill-intents'],
-          ['Data handling: what leaves your machine', '/docs/guide/concepts/data-handling'],
-          ['Reproducibility guide', '/docs/guide/concepts/reproducibility'],
-          ['Reference genome -- Corpas 30x WGS', '/docs/guide/concepts/reference-genome'],
+          ['ClawBio architecture', '/docs/architecture'],
+          ['Skill lifecycle', '/docs/skill-lifecycle'],
+          ['Skill action contract', '/docs/skill-action-contract'],
+          ['Skill intent descriptors', '/docs/skill-intents'],
+          ['Data handling: what leaves your machine', '/docs/data-handling'],
+          ['Reproducibility guide', '/docs/reproducibility'],
+          ['Reference genome -- Corpas 30x WGS', '/docs/reference-genome'],
         ]),
         group('Contributing and project', [
           ['Contributing to ClawBio', '/docs/contributing/'],
@@ -85,10 +68,7 @@ export function navTree({ skills, skillCount, folders }: Inputs): NavSection[] {
           ['Governance', '/docs/community/governance'],
           ['Maintainers', '/docs/community/maintainers'],
           ['Security policy', '/docs/reference/security'],
-          ['Changelog', '/docs/community/changelog'],
-          ['Retired skills', '/docs/community/retired'],
-          ['ClawBio brief', '/docs/community/brief'],
-          ['License', '/docs/community/license'],
+          ['ClawBio brief', '/docs/clawbio-brief'],
         ]),
         group('Tutorials', [
           ['Tutorials', '/docs/tutorials/'],
@@ -106,11 +86,12 @@ export function navTree({ skills, skillCount, folders }: Inputs): NavSection[] {
           ['Building custom agents', '/docs/tutorials/making-agents'],
           ['Agents: local to production', '/docs/tutorials/agents-local-to-production'],
           ['tmux sessions', '/docs/tutorials/tmux-sessions'],
-          ['Minimal Telegram adapter tutorial', '/docs/tutorials/telegram-bot'],
+          ['Minimal Telegram adapter tutorial', '/docs/tutorial-roboterri-install'],
         ]),
         group('How-to guides', [
-          ['Pointing a custom domain at an OpenClaw webchat', '/docs/guide/how-to/custom-domain-webchat'],
-          ['Packaging & distribution', '/docs/guide/how-to/releasing'],
+          ['Pointing a custom domain at an OpenClaw webchat', '/docs/custom-domain-webchat'],
+          ['Conversational interfaces', '/docs/conversational-interfaces'],
+          ['Packaging & distribution', '/docs/releasing'],
         ]),
         group('Deployment', [['Deployment', '/docs/deployment/']]),
         group('Reference', [
@@ -118,9 +99,6 @@ export function navTree({ skills, skillCount, folders }: Inputs): NavSection[] {
           ['CLI reference', '/docs/reference/cli'],
           ['MCP server (deprecated)', '/docs/reference/mcp'],
         ]),
-        ...generated(folders['/guide/']),
-        ...generated(folders['/reference/']),
-        ...generated(folders['/community/']),
       ],
     },
     {
@@ -136,13 +114,11 @@ export function navTree({ skills, skillCount, folders }: Inputs): NavSection[] {
     {
       text: 'Benchmarks',
       link: '/benchmarks/',
-      folders: ['/docs/benchmarks/'],
+      folders: ['/benchmarks/'],
       groups: [
         group('Benchmarks', [
           ['We benchmark our skills. We publish the failures. We fix them', '/benchmarks/'],
-          ['Atlas benchmark preflight', '/docs/benchmarks/atlas-preflight'],
-          ['Validation and benchmarking', '/docs/guide/how-to/benchmarking'],
-          ['ClawBio remediation plan', '/docs/benchmarks/remediation-plan'],
+          ['Validation and benchmarking', '/docs/benchmarking'],
         ]),
       ],
     },
@@ -156,7 +132,7 @@ export function navTree({ skills, skillCount, folders }: Inputs): NavSection[] {
     {
       text: 'Community',
       link: '/docs/community/',
-      folders: ['/docs/research/'],
+      folders: ['/docs/community/', '/docs/research/'],
       groups: [
         group('Community', [
           ['Community', '/docs/community/'],
@@ -198,20 +174,23 @@ const escape = (s: string): string => s.replaceAll(/[.*+?^${}()|[\]\\]/gu, Strin
 
 /**
  * The regex that lights a section's top-bar entry: its folders, except pages other sections list
- * there, plus the pages it lists outside its folders. (Folders never nest across sections.)
+ * there and folders of theirs inside, plus the pages it lists outside its folders or in those.
  */
 function activeMatch(tree: readonly NavSection[], section: NavSection): string {
   const inOwn = (p: string): boolean => section.folders.some((f) => p.startsWith(f))
+  // A folder of another section inside one of this section's (/docs/skills/ in /docs/).
+  const inner = tree.filter((s) => s !== section).flatMap((s) => s.folders.filter((f) => inOwn(f)))
   const links = (sections: readonly NavSection[]): string[] =>
     sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => normal(i.link))))
-  const own = [...new Set(links([section]).filter((p) => !inOwn(p)))].map((p) => escape(p))
+  const own = [...new Set(links([section]).filter((p) => !inOwn(p) || inner.some((f) => p.startsWith(f))))].map((p) =>
+    escape(p),
+  )
   const others = [...new Set(links(tree.filter((s) => s !== section)).filter((p) => inOwn(p)))].map((p) => escape(p))
   const folders = section.folders.map((f) => escape(f))
+  const not = [...others.map((p) => `${p}$`), ...inner.map((f) => escape(f))]
   const branches = [
     ...(own.length > 0 ? [`(?:${own.join('|')})$`] : []),
-    ...(folders.length > 0
-      ? [`${others.length > 0 ? `(?!(?:${others.join('|')})$)` : ''}(?:${folders.join('|')})`]
-      : []),
+    ...(folders.length > 0 ? [`${not.length > 0 ? `(?!${not.join('|')})` : ''}(?:${folders.join('|')})`] : []),
   ]
   return `^(?:${branches.join('|')})`
 }

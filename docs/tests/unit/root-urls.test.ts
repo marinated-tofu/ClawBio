@@ -1,14 +1,13 @@
 // The root pages' URL list (data/root-urls.json) and their redirect stubs (join/slack/).
-import { readFileSync } from 'node:fs'
+import { existsSync, globSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { checkRootUrls, problems } from '../../.vitepress/scripts/generate.mts'
 import { redirectPage } from '../../.vitepress/scripts/redirects.mts'
 import { rootRedirects } from '../../.vitepress/scripts/root-redirects.mts'
 import type { LegacyUrl } from '../../.vitepress/types.ts'
 
-const urls = JSON.parse(
-  readFileSync(new URL('../../.vitepress/data/root-urls.json', import.meta.url), 'utf8'),
-) as LegacyUrl[]
+const SITE = join(import.meta.dirname, '../..')
+const urls = JSON.parse(readFileSync(join(SITE, '.vitepress/data/root-urls.json'), 'utf8')) as LegacyUrl[]
 
 describe('root URLs', () => {
   it('keeps every old root URL of clawbio.ai', () => {
@@ -30,29 +29,19 @@ describe('root URLs', () => {
     )
   })
 
-  it('lands each URL on a page of home/ or a redirect, and lists every page', () => {
-    const before = problems.length
+  it('lands each URL on a page of home/ or an https redirect', () => {
+    const targets = rootRedirects(urls)
+    const pages = urls.filter((entry) => !targets.includes(entry))
+    const lost = pages.filter((entry) => !existsSync(join(SITE, entry[2])))
 
-    expect(checkRootUrls()).toBe(urls.length)
-    expect(problems.slice(before)).toStrictEqual([])
+    expect(targets.filter(([, to]) => !to.startsWith('https://'))).toStrictEqual([])
+    expect(lost).toStrictEqual([])
   })
 
-  it('reports a URL with no page, a redirect that is not https and an unlisted page', () => {
-    const before = problems.length
+  it('lists every page of home/', () => {
+    const listed = new Set(urls.map((entry) => entry[2]))
 
-    checkRootUrls(
-      [
-        ['/gone.html', '/gone.html', 'home/gone.md'],
-        ['/chat/', 'http://example.org', 'redirect'],
-      ],
-      ['home/gone.md', 'home/new.md'],
-    )
-    const found = problems.splice(before)
-
-    expect(found).toHaveLength(2)
-    expect(found[0]).toContain('/gone.html -> /gone.html -> home/gone.md')
-    expect(found[0]).toContain('/chat/ -> http://example.org')
-    expect(found[1]).toContain('home/new.md')
+    expect(globSync('home/**/*.md', { cwd: SITE }).filter((page) => !listed.has(page))).toStrictEqual([])
   })
 
   it('writes a redirect stub only for the redirect entries', () => {

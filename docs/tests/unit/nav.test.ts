@@ -11,27 +11,15 @@ import { UNBUILT, rewrite } from '../../.vitepress/one-site.ts'
 const SITE = join(import.meta.dirname, '../..')
 const read = (p: string): unknown => JSON.parse(readFileSync(join(SITE, '.vitepress/generated', p), 'utf8'))
 const skills = read('skills.json') as { name: string; title: string; status: string }[]
-const tree = navTree({
-  skills,
-  skillCount: skills.length,
-  folders: read('sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>,
-})
+const tree = navTree({ skills, skillCount: skills.length })
 const bar = topBar(tree)
 const side = sideBar(tree)
 
-/**
- * Every page VitePress builds (srcDir site/, except UNBUILT), as its URL path: the Markdown
- * files on disk and the generated ones (their manifest, as generate.test.ts rewrites them meanwhile).
- */
-const pages = [
-  ...new Set([
-    ...globSync('**/*.md', {
-      cwd: SITE,
-      exclude: (f) => /^(?:node_modules|\.vitepress|\.cache|\.output|test-results|checks|tests)$/u.test(f),
-    }),
-    ...(read('manifest.json') as string[]),
-  ]),
-]
+/** Every page VitePress builds (srcDir docs/, except UNBUILT), as its URL path. */
+const pages = globSync('**/*.md', {
+  cwd: SITE,
+  exclude: (f) => /^(?:node_modules|\.vitepress|\.cache|\.output|test-results|checks|tests|public)$/u.test(f),
+})
   .filter((f) => !UNBUILT.some((g) => matchesGlob(f, g)))
   .map((f) => `/${rewrite(f.split('\\').join('/'))}`.replace(/\.md$/u, ''))
 
@@ -81,7 +69,7 @@ describe('one navigation', () => {
   })
 
   it('puts every page of the site in a section', () => {
-    expect(pages.length).toBeGreaterThan(250)
+    expect(pages.length).toBeGreaterThan(skills.length)
     // The landing page is the logo's, in no section, as vite.dev's home is.
     expect(pages.filter((p) => sectionOf(tree, p) === undefined)).toStrictEqual(['/index'])
   })

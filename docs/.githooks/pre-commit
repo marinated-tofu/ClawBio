@@ -1,12 +1,12 @@
 #!/bin/sh
 # Pre-commit for the docs site: Prettier and oxlint on the staged site files only.
-# Installed by `npm install` in site/ (core.hooksPath). Skip once with `git commit --no-verify`.
+# Installed by `npm install` in docs/ (core.hooksPath). Skip once with `git commit --no-verify`.
 set -e
 top=$(git rev-parse --show-toplevel)
-cd "$top/site"
+cd "$top/docs"
 
-# Staged, added/copied/modified files under site/, relative to site/.
-files=$(git diff --cached --name-only --diff-filter=ACM --relative=site -- . | grep -v '^public/' || true)
+# Staged, added/copied/modified files under docs/, relative to docs/.
+files=$(git diff --cached --name-only --diff-filter=ACM --relative=docs -- . | grep -v '^public/' || true)
 [ -z "$files" ] && exit 0
 
 fmt=$(printf '%s\n' "$files" | grep -E '\.(ts|mts|mjs|js|vue|css|json|jsonc|ya?ml)$' || true)

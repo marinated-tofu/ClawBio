@@ -1,9 +1,4 @@
----
-title: 'Your First Skill'
-description: Create a SKILL.md file that defines your skill's contract.
----
-
-# Your First Skill
+## Your First Skill
 
 Beginner · ~20 min
 
@@ -11,23 +6,23 @@ Every ClawBio skill starts with a SKILL.md file — the contract that tells agen
 
 ---
 
-## 1. Create Your Skill Directory
+### 1. Create Your Skill Directory
 
 ```bash
 mkdir -p skills/my-awesome-skill
 ```
 
-## 2. Copy the Template
+### 2. Copy the Template
 
 ```bash
 cp templates/SKILL-TEMPLATE.md skills/my-awesome-skill/SKILL.md
 ```
 
-## 3. Edit SKILL.md
+### 3. Edit SKILL.md
 
 Open `skills/my-awesome-skill/SKILL.md` in your editor. The file has two parts:
 
-### YAML Frontmatter
+#### YAML Frontmatter
 
 Fill in the metadata block at the top:
 
@@ -70,7 +65,7 @@ endpoints:
 ---
 ```
 
-### Markdown Body
+#### Markdown Body
 
 Below the frontmatter, write three sections:
 
@@ -97,7 +92,7 @@ The agent must NOT override thresholds, invent gene-drug associations,
 or skip safety warnings defined in this SKILL.md.
 ```
 
-## 4. Add Demo Data
+### 4. Add Demo Data
 
 Create a small synthetic dataset so anyone can test your skill without real patient data:
 
@@ -118,7 +113,7 @@ Never commit real patient data. Generate synthetic variants that exercise
 your skill's logic without containing identifiable information.
 :::
 
-## 5. Validate Your SKILL.md
+### 5. Validate Your SKILL.md
 
 Check that your SKILL.md is well-formed:
 

@@ -1,5 +1,5 @@
 {
-  "$comment": "The public benchmark leaderboard (clawbio.ai/benchmarks.html, the docs' benchmarks page and the landing page's pass count). Written from bench_runs/latest/aggregate_report.json by site/scripts/leaderboard.mts (bench-leaderboard.yml); edit by hand only to record a run that the aggregate does not hold, and say so in `note`.",
+  "$comment": "The public benchmark leaderboard (clawbio.ai/benchmarks.html, the docs' benchmarks page and the landing page's pass count). Written from bench_runs/latest/aggregate_report.json by docs/scripts/leaderboard.mts (bench-leaderboard.yml); edit by hand only to record a run that the aggregate does not hold, and say so in `note`.",
   "date": "2026-07-26",
   "suite": "0.1.5",
   "author": "Biostochastics LLC",

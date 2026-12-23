@@ -399,14 +399,14 @@ uv run python tests/benchmark/mock_api_server.py &
 ## Homepage (clawbio.ai landing page) — STRICT
 
 The root pages of clawbio.ai (landing, skills, benchmarks, marketplace, workshops,
-definitions, release notes) are Markdown pages built by VitePress: `site/home/` holds the pages, and
-the Vue components they use are in `site/.vitepress/theme/`. Live numbers on the
+definitions, release notes) are Markdown pages built by VitePress: `docs/home/` holds the pages, and
+the Vue components they use are in `docs/.vitepress/theme/`. Live numbers on the
 landing page (stars, forks, contributors, skills, demo, CLI and test counts, "+ N more
-skills") come from the build-time data loader `site/.vitepress/data/site-facts.data.ts`;
+skills") come from the build-time data loader `docs/.vitepress/data/site-facts.data.ts`;
 never type one of them into a page. A new live number goes into that loader
-(`site/.vitepress/data/site-facts.ts`, tested in `site/tests/unit/site-facts.test.ts`).
+(`docs/.vitepress/data/site-facts.ts`, tested in `docs/tests/unit/site-facts.test.ts`).
 The benchmarks page reads `bench_runs/leaderboard.json`. Old URLs are kept in
-`site/.vitepress/data/root-urls.json`, which the build checks. These constraints are
+`docs/.vitepress/data/root-urls.json`, which the build checks. These constraints are
 deliberate:
 
 - **The skills grid shows exactly 5 cards.** It is a sample, not a directory; do not

@@ -1,6 +1,6 @@
 // Writes the site's redirects into the build (.vitepress/dist), one small page each:
 //   - data/root-urls.json entries whose source is "redirect", such as /join/slack/;
-//   - every site/redirects/*.json file, each a {"<old path>": "<new URL>"} map (old URLs of pages
+//   - every docs/redirects/*.json file, each a {"<old path>": "<new URL>"} map (old URLs of pages
 //     that moved, such as a docs page that became part of a root page).
 // A redirect never replaces a page the build wrote: that fails the build.
 //   node .vitepress/scripts/root-redirects.mts [outDir]

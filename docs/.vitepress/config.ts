@@ -8,12 +8,14 @@ import { sitePlugins } from './markdown.ts'
 import { prerenderDiagrams } from './mermaid.ts'
 import { docsPlugins } from './vite-plugins.ts'
 import {
+  GITHUB,
   PUBLIC,
   UNBUILT,
   base,
   copyDocsPublic,
   docsPublic,
   facts,
+  firstParagraph,
   intoDocs,
   isDocsPage,
   nav,
@@ -90,6 +92,7 @@ export default defineConfig({
   // slide decks (full window, opened in a new tab), which have no sidebar.
   transformPageData(pageData) {
     if (pageData.relativePath.startsWith('docs/')) {
+      pageData.description ||= firstParagraph(join(import.meta.dirname, '..', pageData.filePath))
       return
     }
     // A page's own class (cb-wide: the leaderboard's full page width) is kept beside cb-root-page.
@@ -127,6 +130,12 @@ export default defineConfig({
       md.use(tabsMarkdownPlugin)
       sitePlugins(md)
       repoLinksPlugin(md)
+      // A code block without a language is plain text.
+      md.core.ruler.push('clawbio_plain_code', (state) => {
+        for (const token of state.tokens.filter((t) => t.type === 'fence' && t.info.trim() === '')) {
+          token.info = 'text'
+        }
+      })
       // `{{ facts.pythonMin }}` anywhere in a page, code blocks included, becomes the value from
       // generated/facts.json (pyproject.toml, catalog.json), so pages never hand-type them.
       // The root pages' headings keep their ids but get no permalink (clawbio.ai never showed one).
@@ -227,13 +236,13 @@ export default defineConfig({
     externalLinkIcon: true,
     nav,
     sidebar,
-    socialLinks: [{ icon: 'github', link: facts.repo }],
+    socialLinks: [{ icon: 'github', link: GITHUB }],
     // "Edit this page on GitHub", at the foot of a docs page: a page built from a repository file
     // (front matter `source`) opens that file, any other its own Markdown. The function is
     // serialised into the client bundle, so it must be self-contained.
     editLink: {
       pattern: ({ frontmatter, filePath }) =>
-        `https://github.com/marinated-tofu/ClawBio/edit/site-redesign/${(frontmatter['source'] as string | undefined) ?? `site/${filePath}`}`,
+        `https://github.com/marinated-tofu/ClawBio/edit/site-redesign/${(frontmatter['source'] as string | undefined) ?? `docs/${filePath}`}`,
       text: 'Edit this page on GitHub',
     },
     search: { provider: 'local' },
@@ -247,7 +256,7 @@ export default defineConfig({
         [`${base}docs/`, 'Docs'],
         [`${base}docs/research/`, 'Research'],
         [`${base}docs/contributing/`, 'Contributing'],
-        [`${base}docs/community/license`, 'MIT License'],
+        [`${GITHUB}/blob/main/LICENSE`, 'MIT License'],
         ['mailto:mc@manuelcorpas.com', 'Contact'],
       ]
         // Links to other websites open a new tab, as everywhere on the site.

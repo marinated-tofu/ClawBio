@@ -1,15 +1,10 @@
----
-title: 'Docker deployment'
-description: Containerise ClawBio with Docker and docker-compose.
----
-
-# Docker deployment
+## Docker deployment
 
 Run ClawBio in a container for reproducible, isolated deployments. This guide covers Dockerfile patterns, docker-compose for multi-skill setups, and GPU passthrough.
 
 ---
 
-## Dockerfile pattern
+### Dockerfile pattern
 
 A typical Dockerfile for ClawBio:
 
@@ -38,7 +33,7 @@ CMD ["python3", "bot/roboterri.py"]
 This Dockerfile is an example pattern — it is not committed to the ClawBio repository. Adapt it to your needs.
 :::
 
-## docker-compose for multi-skill setups
+### docker-compose for multi-skill setups
 
 Run ClawBio alongside supporting services:
 
@@ -68,7 +63,7 @@ volumes:
   ollama-models:
 ```
 
-## Volume mounts
+### Volume mounts
 
 | Mount                    | Purpose                                        |
 | ------------------------ | ---------------------------------------------- |
@@ -76,7 +71,7 @@ volumes:
 | `./results:/app/results` | Skill output (reports, figures, JSON)          |
 | `./skills:/app/skills`   | Custom skills (mount for live development)     |
 
-## Environment variables
+### Environment variables
 
 Pass your `.env` file or set variables directly:
 
@@ -97,11 +92,11 @@ Key environment variables:
 | `TELEGRAM_BOT_TOKEN`  | Telegram bot token            | From @BotFather             |
 | `RATE_LIMIT_PER_HOUR` | Per-user rate limit           | `10`                        |
 
-## GPU passthrough
+### GPU passthrough
 
 For ML-heavy skills (scRNA embedding, structure prediction), pass through your GPU:
 
-### NVIDIA
+#### NVIDIA
 
 ```bash
 docker run --gpus all --env-file .env clawbio
@@ -109,7 +104,7 @@ docker run --gpus all --env-file .env clawbio
 
 Requires [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html) installed on the host.
 
-### docker-compose with GPU
+#### docker-compose with GPU
 
 ```yaml
 services:
@@ -125,7 +120,7 @@ services:
               capabilities: [gpu]
 ```
 
-## Building and running
+### Building and running
 
 ```bash
 # Build
@@ -143,7 +138,7 @@ docker run --env-file .env clawbio \
 docker compose up -d
 ```
 
-## Health checks
+### Health checks
 
 Add a health check to your Dockerfile:
 
