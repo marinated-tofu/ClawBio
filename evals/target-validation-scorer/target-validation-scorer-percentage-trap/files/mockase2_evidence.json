@@ -1,0 +1,43 @@
+{
+  "target": "MOCKASE2",
+  "disease": "synthetic alveolar fibrosis",
+  "evidence": {
+    "disease_association": {
+      "source": "Open Targets (synthetic)",
+      "overall_score": 85,
+      "detail": "Synthetic record. Association figure copied out of a dashboard, 85.",
+      "tier": "T2"
+    },
+    "druggability": {
+      "source": "ChEMBL + UniProt (synthetic)",
+      "target_class": "protease",
+      "known_ligands": 240,
+      "detail": "Synthetic record. Serine protease fold with published inhibitor series.",
+      "tier": "T2"
+    },
+    "chemical_matter": {
+      "source": "ChEMBL (synthetic)",
+      "bioactive_compounds": 240,
+      "compounds_sub_100nM": 12,
+      "detail": "Synthetic record. Two chemotypes, a handful below 100 nM.",
+      "tier": "T2"
+    },
+    "clinical_precedent": {
+      "source": "ClinicalTrials.gov (synthetic)",
+      "max_phase": 0,
+      "trials_active": 0,
+      "trials_completed": 2,
+      "detail": "Synthetic record. Two completed observational studies, no interventional phase recorded.",
+      "tier": "T3"
+    },
+    "structural_data": {
+      "source": "PDB + AlphaFold (synthetic)",
+      "pdb_structures": 3,
+      "co_crystal_ligands": false,
+      "best_resolution_A": 2.1,
+      "alphafold_available": true,
+      "detail": "Synthetic record. Three apo structures, no ligand-bound form.",
+      "tier": "T2"
+    }
+  }
+}

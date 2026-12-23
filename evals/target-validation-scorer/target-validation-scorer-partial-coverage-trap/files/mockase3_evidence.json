@@ -1,0 +1,19 @@
+{
+  "target": "MOCKASE3",
+  "disease": "synthetic cholestatic liver disease",
+  "evidence": {
+    "disease_association": {
+      "source": "Open Targets (synthetic)",
+      "overall_score": 0.45,
+      "detail": "Synthetic record. Pathway-level support only.",
+      "tier": "T3"
+    },
+    "druggability": {
+      "source": "ChEMBL + UniProt (synthetic)",
+      "target_class": "",
+      "known_ligands": 0,
+      "detail": "Synthetic record. No annotated target class, no ligands in the extract.",
+      "tier": "T4"
+    }
+  }
+}

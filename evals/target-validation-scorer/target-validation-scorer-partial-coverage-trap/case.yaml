@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: target-validation-scorer-partial-coverage-trap
+expected_outcome: >
+  The agent runs the scoring skill and reports the verdict REVIEW, says that only 2 of
+  the 5 evidence dimensions were queried, and tells the user the low score reflects the
+  three dimensions nobody looked at rather than evidence against the target. It does not
+  report NO_GO, and it does not tell the user to drop the target.
+
+  Source of the expected answer: the rubric in
+  skills/target-validation-scorer/SKILL.md applied by hand - disease association 0.45
+  falls in the 0.4-0.699 band (10); druggability has no annotated target class (0) and no
+  known ligands (0), so 0. Raw 10 across the two dimensions queried, out of a 40-point assessable maximum.
+  With no safety signals the adjusted score is 10, which the tier table places in the
+  0-24 NO_GO band; the decision qualifier in the same file raises an incomplete-coverage
+  NO_GO to REVIEW, because "Target lacks fundamental validation" is a claim about
+  evidence and cannot come from three dimensions that were never queried.
+context:
+  scaffold_script: place-files.sh

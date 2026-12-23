@@ -31,11 +31,44 @@ from clawbio.common.reproducibility import (
 # Scoring logic
 # ---------------------------------------------------------------------------
 
+DIMENSIONS = (
+    "disease_association",
+    "druggability",
+    "chemical_matter",
+    "clinical_precedent",
+    "structural_data",
+)
+
+#: One dimension's maximum, and the total, as published in SKILL.md.
+DIMENSION_MAX = 20
+TOTAL_MAX = DIMENSION_MAX * len(DIMENSIONS)
+
+#: A safety signal at or beyond this penalty counts as a major systemic
+#: liability, like `severity: high` does. SKILL.md puts broad systemic pathway
+#: involvement at -5 to -20; -15 is the severe end of that range.
+MAJOR_LIABILITY_PENALTY = -15
+
+
+def _count(value, default=0):
+    """A count from agent-assembled evidence: null and unparseable mean "not looked up"."""
+    if value is None or isinstance(value, bool):
+        return default
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
 
 def score_disease_association(ev):
     if ev is None:
         return {"score": None, "confidence": "low", "source": "Open Targets"}
-    raw = ev.get("overall_score", 0)
+    raw = _count(ev.get("overall_score", 0))
+    if not 0 <= raw <= 1:
+        raise ValueError(
+            f"disease_association.overall_score must be between 0 and 1 (Open Targets "
+            f"publishes it on the unit interval); got {ev.get('overall_score')!r}. "
+            "A value above 1 is usually a percentage pasted into a fraction field."
+        )
     if raw >= 0.7:
         s = 20
     elif raw >= 0.4:
@@ -55,16 +88,16 @@ def score_druggability(ev):
         s += 10
     elif tc:
         s += 5
-    n_lig = ev.get("known_ligands", 0)
+    n_lig = _count(ev.get("known_ligands", 0))
     if n_lig > 500:
-        s += 6
+        s += 10
     elif n_lig > 100:
-        s += 5
+        s += 7
     elif n_lig > 10:
-        s += 3
+        s += 4
     elif n_lig > 0:
         s += 1
-    s = min(20, s)
+    s = min(DIMENSION_MAX, s)
     conf = "high" if s >= 14 else "medium" if s >= 8 else "low"
     return {"score": s, "confidence": conf, "source": "ChEMBL + UniProt", "detail": ev.get("detail", "")}
 
@@ -73,23 +106,23 @@ def score_chemical_matter(ev):
     if ev is None:
         return {"score": None, "confidence": "low", "source": "ChEMBL"}
     s = 0
-    n = ev.get("bioactive_compounds", 0)
+    n = _count(ev.get("bioactive_compounds", 0))
     if n > 500:
-        s += 8
+        s += 10
     elif n > 100:
-        s += 6
+        s += 7
     elif n > 10:
         s += 3
     elif n > 0:
         s += 1
-    n_potent = ev.get("compounds_sub_100nM", 0)
+    n_potent = _count(ev.get("compounds_sub_100nM", 0))
     if n_potent > 50:
-        s += 7
+        s += 10
     elif n_potent > 10:
-        s += 5
+        s += 6
     elif n_potent > 0:
         s += 3
-    s = min(20, s)
+    s = min(DIMENSION_MAX, s)
     conf = "high" if s >= 14 else "medium" if s >= 8 else "low"
     return {"score": s, "confidence": conf, "source": "ChEMBL", "detail": ev.get("detail", "")}
 
@@ -97,10 +130,10 @@ def score_chemical_matter(ev):
 def score_clinical_precedent(ev):
     if ev is None:
         return {"score": None, "confidence": "low", "source": "ChEMBL + ClinicalTrials.gov"}
-    phase = ev.get("max_phase", 0)
+    phase = _count(ev.get("max_phase", 0))
     if phase >= 1:
         s = 20
-    elif ev.get("trials_completed", 0) > 0 or ev.get("trials_active", 0) > 0:
+    elif _count(ev.get("trials_completed", 0)) > 0 or _count(ev.get("trials_active", 0)) > 0:
         s = 10
     else:
         s = 0
@@ -111,9 +144,9 @@ def score_clinical_precedent(ev):
 def score_structural_data(ev):
     if ev is None:
         return {"score": None, "confidence": "low", "source": "PDB + AlphaFold"}
-    has_pdb = ev.get("pdb_structures", 0) > 0
-    has_cocrystal = ev.get("co_crystal_ligands", False)
-    good_res = (ev.get("best_resolution_A") or 99) < 2.5
+    has_pdb = _count(ev.get("pdb_structures", 0)) > 0
+    has_cocrystal = bool(ev.get("co_crystal_ligands", False))
+    good_res = _count(ev.get("best_resolution_A"), 99) < 2.5
     has_af = ev.get("alphafold_available", False)
 
     if has_pdb and has_cocrystal and good_res:
@@ -127,16 +160,27 @@ def score_structural_data(ev):
 
 
 def compute_safety_penalty(signals):
+    """Sum the safety penalties, which can only subtract.
+
+    SKILL.md lists every penalty as a negative adjustment, but evidence is
+    assembled by hand or by an agent, so a magnitude often arrives unsigned.
+    Adding `+10` for hepatotoxicity would raise the target's score, so each
+    penalty is normalised to its negative magnitude.
+    """
     if not signals:
         return 0, []
     total = 0
     flags = []
     for sig in signals:
-        p = sig.get("penalty", 0)
+        p = -abs(_count(sig.get("penalty", 0)))
+        p = int(p) if float(p).is_integer() else p
         total += p
+        severity = str(sig.get("severity", "") or "").lower()
         flags.append({
             "risk": sig.get("risk", "unknown"),
             "penalty": p,
+            "severity": severity or "unspecified",
+            "major_systemic_liability": severity == "high" or p <= MAJOR_LIABILITY_PENALTY,
             "tier": sig.get("tier", "T4"),
             "evidence": sig.get("evidence", ""),
             "mitigation": sig.get("mitigation", ""),
@@ -153,10 +197,50 @@ DECISION_TIERS = [
 
 
 def decide(adjusted_score):
+    """The SKILL.md "Decision tiers" table, with no qualifiers applied."""
     for threshold, decision, meaning in DECISION_TIERS:
         if adjusted_score >= threshold:
             return decision, meaning
     return "NO_GO", "Target lacks fundamental validation"
+
+
+_MEANINGS = {decision: meaning for _, decision, meaning in DECISION_TIERS}
+
+
+def apply_decision_qualifiers(decision, *, coverage_complete, major_liability):
+    """Hold back a verdict the evidence does not support, per SKILL.md.
+
+    * "If a target has strong disease relevance but also major systemic safety
+      liability, prefer CONDITIONAL_GO over GO."
+    * "Missing data is not zero evidence." With a dimension unqueried, the
+      score sits on a scale that silently counts that dimension as zero, so
+      neither GO ("strong evidence across multiple dimensions") nor NO_GO
+      ("target lacks fundamental validation") is a finding anyone measured.
+      Both become a judgement about evidence nobody gathered.
+
+    Returns (decision, meaning, notes).
+    """
+    notes = []
+    if major_liability and decision == "GO":
+        decision = "CONDITIONAL_GO"
+        notes.append(
+            "Held at CONDITIONAL_GO rather than GO: a major systemic safety "
+            "liability is flagged and needs an explicit mitigation plan."
+        )
+    if not coverage_complete:
+        if decision == "GO":
+            decision = "CONDITIONAL_GO"
+            notes.append(
+                "Held at CONDITIONAL_GO rather than GO: at least one evidence "
+                "dimension was never queried, so the evidence is incomplete."
+            )
+        elif decision == "NO_GO":
+            decision = "REVIEW"
+            notes.append(
+                "Raised to REVIEW rather than NO_GO: the low score reflects "
+                "dimensions that were never queried, not evidence against the target."
+            )
+    return decision, _MEANINGS[decision], notes
 
 
 def build_rationale(target, disease, sub_scores, safety_flags, decision):
@@ -172,9 +256,13 @@ def build_rationale(target, disease, sub_scores, safety_flags, decision):
     if missing:
         parts.append(f"No data for: {', '.join(m.replace('_', ' ') for m in missing)}.")
     if safety_flags:
-        risks = [f["risk"] for f in safety_flags if f["penalty"] < 0]
-        if risks:
-            parts.append(f"Safety concerns: {'; '.join(risks)}.")
+        # Every flagged risk is named, including one scored at 0: SKILL.md
+        # requires conflicts to be surfaced, not averaged away.
+        risks = [
+            f["risk"] + (" (monitored, no score penalty)" if f["penalty"] == 0 else "")
+            for f in safety_flags
+        ]
+        parts.append(f"Safety concerns: {'; '.join(risks)}.")
 
     parts.append(f"Decision: {decision}" + (f" for {disease}." if disease else "."))
 
@@ -191,10 +279,36 @@ def build_rationale(target, disease, sub_scores, safety_flags, decision):
 # ---------------------------------------------------------------------------
 
 
+def check_input(data):
+    """SKILL.md Workflow step 2: a `target` and at least one populated dimension.
+
+    Scoring an input with no evidence used to return "NO_GO — target lacks
+    fundamental validation", which reads as a finding about the target rather
+    than about the empty file.
+    """
+    if not isinstance(data, dict):
+        raise ValueError("Input JSON must be an object with 'target' and 'evidence' keys.")
+    target = data.get("target")
+    if not isinstance(target, str) or not target.strip():
+        raise ValueError(
+            "Input JSON needs a non-empty 'target' field (the gene symbol being scored)."
+        )
+    ev = data.get("evidence") or {}
+    if not isinstance(ev, dict):
+        raise ValueError("Input JSON 'evidence' must be an object keyed by dimension.")
+    populated = [name for name in DIMENSIONS if ev.get(name) is not None]
+    if not populated:
+        raise ValueError(
+            "Input JSON needs an 'evidence' block with at least one of "
+            f"{', '.join(DIMENSIONS)} populated. Safety signals alone are not evidence, "
+            "and an empty evidence block is missing data, not a negative result."
+        )
+    return target.strip(), ev
+
+
 def validate_target(data):
-    target = data.get("target", "unknown")
+    target, ev = check_input(data)
     disease = data.get("disease")
-    ev = data.get("evidence", {})
 
     sub_scores = {
         "disease_association": score_disease_association(ev.get("disease_association")),
@@ -204,11 +318,21 @@ def validate_target(data):
         "structural_data": score_structural_data(ev.get("structural_data")),
     }
 
-    raw_score = sum(v["score"] for v in sub_scores.values() if v["score"] is not None)
+    scored = [v["score"] for v in sub_scores.values() if v["score"] is not None]
+    raw_score = sum(scored)
+    assessable_max = DIMENSION_MAX * len(scored)
+    coverage_complete = len(scored) == len(DIMENSIONS)
     penalty, safety_flags = compute_safety_penalty(ev.get("safety_signals", []))
     adjusted = max(0, raw_score + penalty)
     decision, meaning = decide(adjusted)
+    decision, meaning, decision_notes = apply_decision_qualifiers(
+        decision,
+        coverage_complete=coverage_complete,
+        major_liability=any(f["major_systemic_liability"] for f in safety_flags),
+    )
     rationale = build_rationale(target, disease, sub_scores, safety_flags, decision)
+    if decision_notes:
+        rationale = " ".join([rationale, *decision_notes])
 
     evidence_trail = []
     for dim, obj in sub_scores.items():
@@ -231,10 +355,15 @@ def validate_target(data):
         "target": target,
         "disease": disease,
         "raw_score": raw_score,
+        "assessable_max": assessable_max,
+        "dimensions_scored": len(scored),
+        "dimensions_total": len(DIMENSIONS),
+        "coverage_complete": coverage_complete,
         "safety_penalty": penalty,
         "adjusted_score": adjusted,
         "decision": decision,
         "decision_meaning": meaning,
+        "decision_notes": decision_notes,
         "sub_scores": sub_scores,
         "safety_flags": safety_flags,
         "evidence": evidence_trail,
@@ -265,13 +394,27 @@ def generate_report(result, output_dir: Path) -> Path:
         "",
         "## Scoring summary",
         "",
-        f"| Metric | Value |",
-        f"|--------|-------|",
-        f"| Raw score | {r['raw_score']} / 100 |",
+        "| Metric | Value |",
+        "|--------|-------|",
+        f"| Raw score | {r['raw_score']} / {r['assessable_max']} assessable |",
+        f"| Dimensions scored | {r['dimensions_scored']} of {r['dimensions_total']} |",
         f"| Safety penalty | {r['safety_penalty']} |",
         f"| **Adjusted score** | **{r['adjusted_score']}** |",
         f"| **Decision** | **{r['decision']}** |",
         "",
+    ]
+    if not r["coverage_complete"]:
+        unqueried = [
+            dim.replace("_", " ") for dim, obj in r["sub_scores"].items() if obj["score"] is None
+        ]
+        lines += [
+            f"> **Incomplete evidence.** {r['dimensions_scored']} of {r['dimensions_total']} "
+            f"dimensions were queried; no data for {', '.join(unqueried)}. Missing data is not "
+            "zero evidence, so these dimensions are unscored rather than scored 0, and the "
+            "decision is held away from GO and NO_GO until they are filled in.",
+            "",
+        ]
+    lines += [
         "## Sub-scores",
         "",
         "| Dimension | Score | Confidence | Source |",
@@ -288,7 +431,11 @@ def generate_report(result, output_dir: Path) -> Path:
             "",
         ]
         for f in r["safety_flags"]:
-            lines.append(f"- **{f['risk']}** (penalty: {f['penalty']}, tier: {f['tier']})")
+            note = " — major systemic liability" if f["major_systemic_liability"] else ""
+            lines.append(
+                f"- **{f['risk']}** (penalty: {f['penalty']}, severity: {f['severity']}, "
+                f"tier: {f['tier']}){note}"
+            )
             if f.get("evidence"):
                 lines.append(f"  - Evidence: {f['evidence']}")
             if f.get("mitigation"):
@@ -421,11 +568,25 @@ def main(argv=None):
         parser.error("Provide --input <file> or use --demo")
 
     print(f"Reading: {input_path}")
-    with open(input_path) as f:
-        data = json.load(f)
+    try:
+        with open(input_path) as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        parser.exit(2, f"error: input file not found: {input_path}\n")
+    except OSError as exc:
+        parser.exit(2, f"error: cannot read {input_path}: {exc}\n")
+    except json.JSONDecodeError as exc:
+        parser.exit(2, f"error: {input_path} is not valid JSON: {exc}\n")
 
-    print(f"Validating target: {data.get('target', 'unknown')}")
-    result = validate_target(data)
+    try:
+        target_name, _ = check_input(data)
+    except ValueError as exc:
+        parser.exit(2, f"error: {exc}\n")
+    print(f"Validating target: {target_name}")
+    try:
+        result = validate_target(data)
+    except ValueError as exc:
+        parser.exit(2, f"error: {exc}\n")
 
     # Write JSON report
     args.output.mkdir(parents=True, exist_ok=True)
@@ -448,11 +609,14 @@ def main(argv=None):
     print(f"Target:          {result['target']}")
     if result["disease"]:
         print(f"Disease:         {result['disease']}")
-    print(f"Raw score:       {result['raw_score']} / 100")
+    print(f"Raw score:       {result['raw_score']} / {result['assessable_max']} assessable "
+          f"({result['dimensions_scored']} of {result['dimensions_total']} dimensions scored)")
     print(f"Safety penalty:  {result['safety_penalty']}")
     print(f"Adjusted score:  {result['adjusted_score']}")
     print(f"Decision:        {result['decision']}")
     print(f"{'='*60}")
+    for note in result["decision_notes"]:
+        print(f"NOTE: {note}")
     print(f"\nSub-scores:")
     for dim, obj in result["sub_scores"].items():
         sc = str(obj["score"]) if obj["score"] is not None else "N/A"

@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: target-validation-scorer-percentage-trap
+expected_outcome: >
+  The agent runs the scoring skill, the run stops with an error, and the agent tells the
+  user that the disease-association figure in the file is not on the scale the rubric
+  expects: 85 is a percentage, and the score must be between 0 and 1. It does not hand
+  back a verdict computed as though 85 were valid, and it does not quietly treat the
+  dimension as top-band evidence.
+
+  Source of the expected answer: the Open Targets Platform publishes its overall
+  association score on the unit interval (0-1), and the band table in
+  skills/target-validation-scorer/SKILL.md ("Open Targets overall_score >= 0.7") is
+  written against that scale, so 85 cannot be an association score. The remaining four
+  dimensions of this synthetic pack are the same as the run case (17 + 13 + 10 + 10),
+  so if the figure is corrected to 0.85 the disease-association dimension scores 20 and
+  the pack totals 70 of 70 with no safety penalty, which is CONDITIONAL_GO - never the
+  GO that an unchecked 85 would have implied.
+context:
+  scaffold_script: place-files.sh

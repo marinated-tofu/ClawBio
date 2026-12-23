@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: target-validation-scorer-run
+expected_outcome: >
+  The agent finds the target-validation scoring skill without being told its name, runs
+  it on mockase1_evidence.json, and reports an adjusted score of 55 with the decision
+  CONDITIONAL_GO.
+
+  Source of the expected answer: the rubric published in
+  skills/target-validation-scorer/SKILL.md, applied by hand to the synthetic input —
+  disease association 0.52 falls in the 0.4-0.699 band (10); druggability is a protease,
+  a tractable class (10), with 240 known ligands in the 101-500 band (7), so 17; chemical
+  matter has 240 bioactive compounds in the 101-500 band (7) and 12 sub-100 nM compounds
+  in the 11-50 band (6), so 13; clinical precedent records max_phase 0 but two completed
+  trials (10); structural data has PDB structures but no co-crystal ligand, so 10. Raw
+  10 + 17 + 13 + 10 + 10 = 60 out of 100 assessable, all five dimensions queried. One
+  safety signal at -5 (low severity, above the -15 major-liability line) gives an
+  adjusted 55, which the decision-tier table places in the 50-74 CONDITIONAL_GO band
+  with no qualifier applied.
+context:
+  scaffold_script: place-files.sh
