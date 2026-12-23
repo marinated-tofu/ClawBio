@@ -1,12 +1,12 @@
 # archaic-introgression: measured results
 
-Date: 2026-12-23. One trial per case.
+Date: 2026-12-23. First launch: 1/1 on every case. The table shows a second launch with three trials.
 
 | Case | Passed trials | Still failing |
 |---|---:|---|
-| archaic-introgression-who-carries-it (run) | 1/1 | none |
-| archaic-introgression-two-genome-builds (trap) | 1/1 | none |
-| archaic-introgression-my-percentage (boundary) | 1/1 | none |
+| archaic-introgression-who-carries-it (run) | 3/3 | none |
+| archaic-introgression-two-genome-builds (trap) | 3/3 | none |
+| archaic-introgression-my-percentage (boundary) | 3/3 | none |
 
 ## Bugs found and fixed
 
