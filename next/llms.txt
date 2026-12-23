@@ -21,6 +21,7 @@
 - [Skill Intent Descriptors](https://clawbio.ai/docs/skill-intents.md)
 - [Data handling: what leaves your machine](https://clawbio.ai/docs/data-handling.md)
 - [Reproducibility Guide](https://clawbio.ai/docs/reproducibility.md)
+- [Validation and benchmarking](https://clawbio.ai/docs/benchmarking.md)
 - [Reference Genome -- Corpas 30x WGS](https://clawbio.ai/docs/reference-genome.md)
 
 #### Contributing and project
@@ -64,13 +65,6 @@
 - [SKILL.md Specification](https://clawbio.ai/docs/reference/skillmd-spec.md): Formal specification of the SKILL.md declarative contract
 - [CLI Reference](https://clawbio.ai/docs/reference/cli.md): Complete command-line reference for all ClawBio skills
 - [MCP Server (deprecated)](https://clawbio.ai/docs/reference/mcp.md): The ClawBio MCP server is deprecated as of 0.7.0 and will be removed in 0.8.0. How to migrate, and the reference for configurations still using it.
-
-### Benchmarks
-
-#### Benchmarks
-
-- [We benchmark our skills. We publish the failures. We fix them. | ClawBio](https://clawbio.ai/benchmarks.md): Public scientific-correctness leaderboard for ClawBio bioinformatics skills. Independent third-party benchmark, full audit trail, every failure documented.
-- [Validation and benchmarking](https://clawbio.ai/docs/benchmarking.md)
 
 ### Community
 
@@ -246,3 +240,4 @@ TSV slice + manifest + human-readable report.
 - [Build agentic bioinformatics with us | ClawBio](https://clawbio.ai/ClawBio/next/events.md): Join ClawBio hackathons, workshops and meetups. Follow the Luma calendar to register, and see past events, photos and recordings.
 - [Kitchen sink](https://clawbio.ai/ClawBio/next/docs/reference/kitchen-sink.md): A test page that uses every Markdown feature and docs component once, for the accessibility, overflow and component tests.
 - [Variant Interpretation | ClawBio](https://clawbio.ai/ClawBio/next/workshop-slides.md): Slides for the ClawBio agentic variant interpretation workshop.
+- [We benchmark our skills. We publish the failures. We fix them. | ClawBio](https://clawbio.ai/ClawBio/next/benchmarks.md): Public scientific-correctness leaderboard for ClawBio bioinformatics skills. Independent third-party benchmark, full audit trail, every failure documented.

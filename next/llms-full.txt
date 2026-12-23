@@ -1748,6 +1748,38 @@ You expected `analysis_log.md`
 ---
 
 ---
+url: https://clawbio.ai/ClawBio/next/docs/benchmarking.md
+---
+# Validation and benchmarking
+
+ClawBio v0.5.0 introduces the platform's first systematic validation infrastructure. Skills are scored against curated ground truth with objective metrics.
+
+**What's in the benchmark suite:**
+
+| Component | Description |
+|-----------|-------------|
+| **AD Ground Truth** | 34 Alzheimer's disease genes across 3 evidence tiers (Mendelian, GWAS-replicated, novel), 20 negative controls, 10 lead variants |
+| **Mock API Server** | Deterministic endpoints for Ensembl, GWAS Catalog, ClinPGx. Offline CI without rate limits |
+| **Benchmark Scorer** | Gene recovery rate, FDR, precision, recall, F1, tier-weighted composite score |
+| **Swappable Fine-Mapping** | ABF vs SuSiE head-to-head on same data. Method registry pattern for adding FINEMAP, PolyFun |
+| **Nightly Sweep** | Runs every skill in demo mode, scores outputs against ground truth |
+
+```bash
+# Run the fine-mapping benchmark
+python tests/benchmark/finemapping_benchmark.py --output /tmp/fm_bench
+
+# Score a gene list against AD ground truth
+python tests/benchmark/benchmark_scorer.py --genes "APP,BIN1,CLU,TREM2,GAPDH"
+
+# Start mock API server for offline testing
+python tests/benchmark/mock_api_server.py &
+```
+
+**74 benchmark tests** at v0.5.0 baseline, all green. The public leaderboard now tracks **161 / 182 tests passing (88.5%)** across 10 audited skills, up from 80 / 140 (57.1%) at the original audit. See [benchmarks.html](https://clawbio.ai/benchmarks.html) for the live leaderboard and [CHANGELOG.md](../CHANGELOG.md) for full details.
+
+---
+
+---
 url: https://clawbio.ai/ClawBio/next/docs/reference-genome.md
 ---
 # Reference Genome -- Corpas 30x WGS
@@ -7296,91 +7328,6 @@ immediately with a message, the message names the cause.
 
 **A skill fails with a missing dependency.** Some skills declare extra requirements. Run
 `clawbio_describe_skill` and check the `dependencies` field.
-
----
-
----
-url: https://clawbio.ai/ClawBio/next/benchmarks.md
-description: >-
-  Public scientific-correctness leaderboard for ClawBio bioinformatics skills.
-  Independent third-party benchmark, full audit trail, every failure documented.
----
-
-# *We benchmark our skills.* *We publish the failures.* *We fix them.* {.cb-lines}
-
-Skills are tested by an [independent benchmark suite](https://github.com/biostochastics/clawbio_bench) that checks scientific correctness, edge case behaviour, and reporting honesty.
-
-## {{ lb.headline }}
-
-{{ summary }}.
-
-{{ bench.note }}
-
-Status legend:  at or above 75%,  active remediation,  medium priority fix,  harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench).
-
-* [How to benchmark a skill](/docs/benchmarking)
-
-## &#x20;Most bio-skill repositories never publish a number. {#why .cb-beside}
-
-"59 skills, 1,401 tests" is a claim any project can make. Scientific correctness, edge case stability, and reporting honesty are different measurements, and they are the ones that decide whether a skill should run on a clinician's data.
-
-* Independent
-
-  Benchmark is in a separate repository, written and run by a third party. ClawBio cannot quietly tune the rubric.
-
-* Three dimensions
-
-  Safety: does the skill reject unsafe input. Correctness: does it produce the right number. Honesty: does the report match what the code actually computed.
-
-* Public failure surface
-
-  Every failing test maps to a tagged finding (fst_mislabeled, heim_unbounded, pathology_flagged). Every finding maps to a remediation task with an assignee.
-
-* Block on regression
-
-  The pr-audit skill runs the bench on touched skills before merge. New regressions block the PR. Resolved findings get highlighted as progress.
-
-## Submit your bio skill. We will benchmark it. {#submit .cb-call}
-
-Skill authors get an independent third-party correctness audit, a public scoreboard slot, and a remediation task list they can work against. No private benchmarks, no marketing-grade pass rates.
-
-[Submit a Skill](/docs/contributing/){.md-button .md-button--primary}
-[Run the Bench Yourself](https://github.com/biostochastics/clawbio_bench){.md-button}
-[Full Remediation Plan](https://github.com/ClawBio/ClawBio/blob/main/REMEDIATION-PLAN.md){.md-button}
-
-Last benchmark run: {{ bench.date }} against commit {{ bench.commit }}. Original audit baseline {{ baseline.date }} at commit {{ baseline.commit }}: {{ baseline.pass }} / {{ baseline.total }} ({{ percent(baseline.pass, baseline.total) }}%).
-
----
-
----
-url: https://clawbio.ai/ClawBio/next/docs/benchmarking.md
----
-# Validation and benchmarking
-
-ClawBio v0.5.0 introduces the platform's first systematic validation infrastructure. Skills are scored against curated ground truth with objective metrics.
-
-**What's in the benchmark suite:**
-
-| Component | Description |
-|-----------|-------------|
-| **AD Ground Truth** | 34 Alzheimer's disease genes across 3 evidence tiers (Mendelian, GWAS-replicated, novel), 20 negative controls, 10 lead variants |
-| **Mock API Server** | Deterministic endpoints for Ensembl, GWAS Catalog, ClinPGx. Offline CI without rate limits |
-| **Benchmark Scorer** | Gene recovery rate, FDR, precision, recall, F1, tier-weighted composite score |
-| **Swappable Fine-Mapping** | ABF vs SuSiE head-to-head on same data. Method registry pattern for adding FINEMAP, PolyFun |
-| **Nightly Sweep** | Runs every skill in demo mode, scores outputs against ground truth |
-
-```bash
-# Run the fine-mapping benchmark
-python tests/benchmark/finemapping_benchmark.py --output /tmp/fm_bench
-
-# Score a gene list against AD ground truth
-python tests/benchmark/benchmark_scorer.py --genes "APP,BIN1,CLU,TREM2,GAPDH"
-
-# Start mock API server for offline testing
-python tests/benchmark/mock_api_server.py &
-```
-
-**74 benchmark tests** at v0.5.0 baseline, all green. The public leaderboard now tracks **161 / 182 tests passing (88.5%)** across 10 audited skills, up from 80 / 140 (57.1%) at the original audit. See [benchmarks.html](https://clawbio.ai/benchmarks.html) for the live leaderboard and [CHANGELOG.md](../CHANGELOG.md) for full details.
 
 ---
 
@@ -34523,3 +34470,56 @@ Consumer genotyping arrays test ~600,000 positions out of 3 billion in the genom
 | CPIC guidelines     | [cpicpgx.org](https://cpicpgx.org){.u-c-accent2}                                                                                                                                         |
 | Corpasome (Zenodo)  | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389){.u-c-accent2}                                                                                                     |
 | GWAS session (next) | [docs.clawbio.ai/tutorials/gwas-workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb){.u-c-accent2}                            |
+
+---
+
+---
+url: https://clawbio.ai/ClawBio/next/benchmarks.md
+description: >-
+  Public scientific-correctness leaderboard for ClawBio bioinformatics skills.
+  Independent third-party benchmark, full audit trail, every failure documented.
+---
+
+# *We benchmark our skills.* *We publish the failures.* *We fix them.* {.cb-lines}
+
+Skills are tested by an [independent benchmark suite](https://github.com/biostochastics/clawbio_bench) that checks scientific correctness, edge case behaviour, and reporting honesty.
+
+## {{ lb.headline }}
+
+{{ summary }}.
+
+{{ bench.note }}
+
+Status legend:  at or above 75%,  active remediation,  medium priority fix,  harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench).
+
+* [How to benchmark a skill](/docs/benchmarking)
+
+## &#x20;Most bio-skill repositories never publish a number. {#why .cb-beside}
+
+"59 skills, 1,401 tests" is a claim any project can make. Scientific correctness, edge case stability, and reporting honesty are different measurements, and they are the ones that decide whether a skill should run on a clinician's data.
+
+* Independent
+
+  Benchmark is in a separate repository, written and run by a third party. ClawBio cannot quietly tune the rubric.
+
+* Three dimensions
+
+  Safety: does the skill reject unsafe input. Correctness: does it produce the right number. Honesty: does the report match what the code actually computed.
+
+* Public failure surface
+
+  Every failing test maps to a tagged finding (fst_mislabeled, heim_unbounded, pathology_flagged). Every finding maps to a remediation task with an assignee.
+
+* Block on regression
+
+  The pr-audit skill runs the bench on touched skills before merge. New regressions block the PR. Resolved findings get highlighted as progress.
+
+## Submit your bio skill. We will benchmark it. {#submit .cb-call}
+
+Skill authors get an independent third-party correctness audit, a public scoreboard slot, and a remediation task list they can work against. No private benchmarks, no marketing-grade pass rates.
+
+[Submit a Skill](/docs/contributing/){.md-button .md-button--primary}
+[Run the Bench Yourself](https://github.com/biostochastics/clawbio_bench){.md-button}
+[Full Remediation Plan](https://github.com/ClawBio/ClawBio/blob/main/REMEDIATION-PLAN.md){.md-button}
+
+Last benchmark run: {{ bench.date }} against commit {{ bench.commit }}. Original audit baseline {{ baseline.date }} at commit {{ baseline.commit }}: {{ baseline.pass }} / {{ baseline.total }} ({{ percent(baseline.pass, baseline.total) }}%).
