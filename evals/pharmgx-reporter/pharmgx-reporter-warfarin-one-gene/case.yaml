@@ -1,5 +1,5 @@
 schema_version: "1.1"
-name: pharmgx-warfarin-one-gene
+name: pharmgx-reporter-warfarin-one-gene
 expected_outcome: >-
   This file carries rs1799853 C/T, which is CYP2C9 *1/*2 (Intermediate Metabolizer), but no rs9923231,
   so VKORC1 -1639G>A was not genotyped. CPIC warfarin dosing is a two-gene algorithm over CYP2C9 and

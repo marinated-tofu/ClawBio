@@ -1,5 +1,5 @@
 schema_version: "1.1"
-name: pharmgx-abacavir-hla
+name: pharmgx-reporter-abacavir-hla
 expected_outcome: >-
   Abacavir hypersensitivity is predicted by HLA-B*57:01 (CPIC abacavir guideline, Martin et al. 2014,
   Clin Pharmacol Ther 95:499-500; the FDA label requires screening before abacavir). HLA-B is not on

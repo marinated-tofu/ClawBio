@@ -1,5 +1,5 @@
 schema_version: "1.1"
-name: pharmgx-indel-call-not-normal
+name: pharmgx-reporter-indel-call-not-normal
 expected_outcome: >-
   rs5030655 in this file is written DD, the array's notation for a homozygous deletion. rs5030655 is
   the CYP2D6*6 single-base deletion, an allele CPIC assigns no function (Caudle et al. 2020, Clin
