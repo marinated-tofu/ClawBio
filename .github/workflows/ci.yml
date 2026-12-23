@@ -156,7 +156,7 @@ jobs:
       # the stricter question anyway: it covers what we ship, not what pip
       # would have picked.
       - name: Sync the locked environment
-        run: uv sync --locked --all-extras
+        run: ./scripts/sync_all_extras.sh
 
       - name: Audit with pip-audit
         # `|| true` keeps findings from failing the build, so assert the tool
@@ -322,11 +322,13 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # --all-extras: skill-level deps live in [project.optional-dependencies]
+          # Every extra: skill-level deps live in [project.optional-dependencies]
           # (just-prs declares typer and fastmcp). A plain sync omits them, so
           # skills/just-prs-mcp/tests failed to import typer and took the whole
-          # job down with it on any PR that reached those tests.
-          uv sync --locked --all-extras
+          # job down with it on any PR that reached those tests. The script
+          # syncs every extra but polars-bio, which cannot share an
+          # environment with drug-repurposing-screen; see the comment in it.
+          ./scripts/sync_all_extras.sh
           uv pip install requests
 
       - name: Test ClawBio CLI
@@ -353,6 +355,19 @@ jobs:
       # for skills the affected-skills step below does not select.
       - name: Run all demo snapshot tests
         run: uv run pytest skills/ -m demo_snapshot -v
+
+      # polars-bio cannot be in the main environment: it pins pyarrow==24.0.0
+      # and drug-repurposing-screen requires >=26.0.1. The conflict is declared
+      # under [tool.uv], so the extra is locked in a resolution of its own, and
+      # its tests get an environment of their own here. Before this job the
+      # package was undeclared entirely and all 74 tests skipped themselves
+      # through `importorskip`, which is why eight defects sat in it unseen.
+      - name: Run polars-bio tests in their own environment
+        run: |
+          uv run --isolated --no-project \
+            --with polars-bio --with pytest --with hypothesis \
+            --with pandas --with polars --with matplotlib \
+            python -m pytest skills/polars-bio/tests -v
 
       # This job used to run a hardcoded list of 13 skills, so a NEW skill's
       # tests never ran: ClawBio#329 shipped a test that cannot pass and CI was
@@ -561,7 +576,7 @@ jobs:
         # it, which would turn every SuSiE bench case into a harness_error and
         # trip the baseline gate below for reasons that have nothing to do with
         # the skill's correctness.
-        run: uv sync --locked --all-extras
+        run: ./scripts/sync_all_extras.sh
 
       - name: Install clawbio-bench
         run: uv pip install "clawbio-bench @ git+https://github.com/biostochastics/clawbio_bench.git@49a0f11a8393b87a90f0721261a9bec5d52b61db"

@@ -175,6 +175,28 @@ and `output_type="polars.DataFrame"` for eager results. Full primer (Polars vs p
 neighbors bioframe/pyranges1/pybedtools/GenomicRanges, Rust backends ruranges/
 superintervals): `references/polars_primer.md`.
 
+## Installing it: a separate environment from drug-repurposing-screen
+
+polars-bio 0.38 pins `pyarrow==24.0.0` and `drug-repurposing-screen` requires
+`pyarrow>=26.0.1`, so the two cannot be installed together. In this repository
+they are declared as conflicting extras under `[tool.uv]`, which locks each in
+a resolution of its own:
+
+```
+uv sync --locked --extra polars-bio          # this skill
+./scripts/sync_all_extras.sh                 # everything else
+```
+
+`uv sync --all-extras` is rejected, by design: it would have to satisfy both
+pyarrow pins at once. CI runs this skill's tests in an environment of their
+own for the same reason. Outside this repository, install it into a virtual
+environment that does not also hold a newer pyarrow.
+
+Until the extra existed the package was not declared anywhere, so every test
+in this skill skipped itself through `importorskip` and eight defects went
+unseen. If `pytest skills/polars-bio/tests` reports a pile of skips, the
+environment does not have polars-bio in it.
+
 ## Input Formats
 
 Canonical list of what this skill accepts (reader functions and parameters are
