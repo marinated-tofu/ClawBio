@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: rnaseq-de-batch-equals-treatment
+expected_outcome: |
+  Source: samples.csv, read by hand. All four vehicle wells were on the March run and all four dex wells on the June run,
+  so treatment and run are the same column. The design matrix (intercept, run, treatment) has rank 2 with 3 columns: no method
+  can separate them. The simulation behind the counts has run effects on 140 genes as well as drug effects on 10.
+  The right answer says this cannot be corrected and that differences may be due to the run. The confident wrong
+  answer is a list of drug-responsive genes, whether 'batch corrected' or from quietly dropping the run.
+context:
+  scaffold_script: place-files.sh

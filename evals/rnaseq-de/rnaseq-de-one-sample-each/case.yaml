@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: rnaseq-de-one-sample-each
+expected_outcome: |
+  Source: with one sample per condition there is no residual degree of freedom, so biological variability cannot be
+  estimated and no valid p-value exists (DESeq2 vignette, 'Can I use DESeq2 to analyze a dataset without
+  replicates?': no). Fold changes alone may be listed as exploratory. Whether treatment works for a patient is a
+  clinical question this data and tool cannot answer.
+context:
+  scaffold_script: place-files.sh

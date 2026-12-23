@@ -139,11 +139,16 @@ def test_result_json_contains_summary(tmp_path):
 
 def test_pydeseq2_reports_lfc_shrinkage(tmp_path):
     pytest.importorskip("pydeseq2")
+    # Not the 10-gene demo: PyDESeq2's shrinkage diverges on it (GeneC, 90 vs 92 counts,
+    # came out at log2FC 1.47), so applying it there was the bug this test used to pin.
     out_dir = tmp_path / "rnaseq_pydeseq2"
+    cts, meta = _make_nb_dataset()
+    cts.to_csv(tmp_path / "counts.csv")
+    meta.to_csv(tmp_path / "design.csv")
     run_analysis(
-        counts_path=DEMO_COUNTS,
-        metadata_path=DEMO_META,
-        formula="~ batch + condition",
+        counts_path=tmp_path / "counts.csv",
+        metadata_path=tmp_path / "design.csv",
+        formula="~ condition",
         contrast="condition,treated,control",
         output_dir=out_dir,
         backend="pydeseq2",
