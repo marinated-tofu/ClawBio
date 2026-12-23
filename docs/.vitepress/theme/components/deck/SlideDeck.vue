@@ -16,7 +16,7 @@ provide(CURRENT_SLIDE, deck.current)
 
 <template>
   <main class="cb-root-main" :aria-label="title">
-    <div class="vp-raw cb-root">
+    <div class="cb-root vp-raw">
       <div class="cb-deck">
         <svg class="progress" aria-hidden="true"><rect :width="`${deck.progress.value}%`" height="100%" /></svg>
         <div class="counter">{{ deck.counter.value }}</div>

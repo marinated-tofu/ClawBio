@@ -44,7 +44,7 @@ const guests = (n: number): string => labels.guests.replace('{count}', n.toLocal
     </div>
     <ul class="cards">
       <li v-for="e in shown" :key="e.title" :class="{ big: e === events[0] }">
-        <div class="poster dark" :class="e.poster.ink">
+        <div class="dark poster" :class="e.poster.ink">
           <img v-if="e.poster.photo" :src="withBase(e.poster.photo)" alt="" width="800" height="600" loading="lazy" />
           <b v-if="e.poster.word" aria-hidden="true">{{ e.poster.word }}</b>
           <svg v-if="e.poster.dino" v-bind="drawing(e.poster.dino)" aria-hidden="true">
@@ -63,7 +63,7 @@ const guests = (n: number): string => labels.guests.replace('{count}', n.toLocal
           </p>
         </div>
       </li>
-      <li v-if="chosen === ''" class="more dark">
+      <li v-if="chosen === ''" class="dark more">
         <a v-bind="linkTo(labels.more.href)" class="no-icon">
           {{ labels.more.text }}
           <svg v-bind="drawing('dilo42')" aria-hidden="true"><path :d="DINOS.dilo42.path" fill-rule="evenodd" /></svg>
@@ -74,6 +74,7 @@ const guests = (n: number): string => labels.guests.replace('{count}', n.toLocal
 </template>
 
 <style scoped>
+/* fallow-ignore-file css-dead-surface -- the inks' names come from the page's data (events/from-luma.ts) */
 .filters {
   display: flex;
   flex-wrap: wrap;

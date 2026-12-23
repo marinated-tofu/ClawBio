@@ -27,7 +27,9 @@ document.addEventListener('fullscreenchange', () => {
   fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
 });
 document.addEventListener('keydown', event => {
-  if (event.altKey || event.ctrlKey || event.metaKey || /INPUT|TEXTAREA|SELECT|BUTTON|A/.test(event.target.tagName)) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input, textarea, select')) return;
+  // Space presses a focused button or link; the other keys still move the slides from there.
+  if (event.key === ' ' && event.target.closest('button, a')) return;
   if (event.key.toLowerCase() === 'f') { event.preventDefault(); toggleFullscreen(); return; }
   if (['ArrowRight','ArrowDown','PageDown',' ','ArrowLeft','ArrowUp','PageUp','Home','End'].includes(event.key)) {
     event.preventDefault(); show(nextSlide(current, event.key, slides.length));

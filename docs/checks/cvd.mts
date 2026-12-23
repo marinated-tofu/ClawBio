@@ -119,6 +119,10 @@ function groupDistances(group: string, shown: readonly { label: string; colour: 
   return out
 }
 
+/** The colour pairs of shapes and lines in one scheme. */
+const shapePairs = (scheme: string): typeof SHAPE_PAIRS =>
+  scheme === 'light' ? [...SHAPE_PAIRS, ...LIGHT_SHAPE_PAIRS] : SHAPE_PAIRS
+
 /** Every measurement for one scheme; translucent colours are painted over --cb-bg first. */
 function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   const page = over(resolveColour('--cb-bg', vars), { r: 1, g: 1, b: 1, a: 1 })
@@ -140,7 +144,7 @@ function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   for (const [fg, bg] of TEXT_PAIRS) {
     pair(fg, bg)
   }
-  for (const [fg, bg] of [...SHAPE_PAIRS, ...(scheme === 'light' ? LIGHT_SHAPE_PAIRS : [])]) {
+  for (const [fg, bg] of shapePairs(scheme)) {
     pair(fg, bg, MIN_SHAPE_CONTRAST)
   }
   return { scheme, distances, contrasts }

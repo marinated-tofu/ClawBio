@@ -37,8 +37,8 @@ export const redirectFile = (from: string): string => {
 const siteBase = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/').replace(/docs\/$/u, '')
 const onSite = (to: string): string => (to.startsWith('/') && !to.startsWith('//') ? siteBase + to.slice(1) : to)
 
-function main(): void {
-  const out = resolve(process.argv[2] ?? join(SITE, '.vitepress/dist'))
+/** Writes every redirect into a built site; how many there are. It never replaces a page. */
+export function writeRedirects(out: string): number {
   const urls = JSON.parse(readFileSync(join(SITE, '.vitepress/data/root-urls.json'), 'utf8')) as LegacyUrl[]
   const pairs: [string, string][] = [
     ...rootRedirects(urls).map(([from, to]): [string, string] => [from, to]),
@@ -58,9 +58,10 @@ function main(): void {
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, redirectPage(onSite(to), 'Redirecting to', TITLES[from]))
   }
-  console.log(`[root-redirects] ${String(pairs.length)} -> ${out}`)
+  return pairs.length
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${resolve(process.argv[1])}`).href) {
-  main()
+  const out = resolve(process.argv[2] ?? join(SITE, '.vitepress/dist'))
+  console.log(`[root-redirects] ${String(writeRedirects(out))} -> ${out}`)
 }

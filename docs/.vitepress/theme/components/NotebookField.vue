@@ -29,12 +29,13 @@ const state = (i: number): string => {
     </svg>
     <p>
       <span><i></i>{{ labels.going }}</span>
-      <span :class="['key', { on: step > 0 }]"><i class="red"></i>{{ labels.lost }}</span>
+      <span class="key" :class="{ on: step > 0 }"><i class="red"></i>{{ labels.lost }}</span>
     </p>
   </div>
 </template>
 
 <style scoped>
+/* fallow-ignore-file css-dead-surface -- .vp-doc is VitePress' content wrapper, an ancestor outside this component */
 svg {
   display: block;
   width: 100%;

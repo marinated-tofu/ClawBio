@@ -7,6 +7,7 @@ import { GENOME } from './genome.ts'
 import { LISTS } from './lists.ts'
 
 // Each visual reads its own settings; skill-demos.json keeps them together (tests draw every demo).
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the settings come from JSON, a different shape for each name
 const VISUALS = { ...CHARTS, ...GENOME, ...LISTS } as unknown as Readonly<Record<string, Visual<object>>>
 
 /** The named picture at `progress` (0 to 1); the same `seed` gives the same random points. */

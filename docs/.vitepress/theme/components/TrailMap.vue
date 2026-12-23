@@ -34,7 +34,7 @@ const spots = Object.entries(SPOTS).map(([name, c]) => ({ name, at: c }))
     <g v-show="maps.world.opacity > 0" v-bind="maps.world">
       <path :d="landPath" fill="url(#land-dots)" />
       <path v-for="d in roads(route)" :key="d" class="road" :d="d" />
-      <g v-for="c in cities" :key="c.name" :class="['city', { on: c.name === at.city }]">
+      <g v-for="c in cities" :key="c.name" class="city" :class="{ on: c.name === at.city }">
         <path :d="`M${c.at.x - 7} ${c.at.y - 7}h14v14h-14z`" />
         <text
           :opacity="Math.max(0, 1 - rex.close * 3)"
@@ -49,7 +49,7 @@ const spots = Object.entries(SPOTS).map(([name, c]) => ({ name, at: c }))
     <g v-show="maps.london.opacity > 0" v-bind="maps.london">
       <path class="ground" d="M0 0h1060v470h-1060z" />
       <path :d="londonPath" fill="url(#land-dots)" />
-      <g v-for="c in spots" :key="c.name" :class="['city', { on: c.name === at.spot }]">
+      <g v-for="c in spots" :key="c.name" class="city" :class="{ on: c.name === at.spot }">
         <path :d="`M${c.at.x - 7} ${c.at.y - 7}h14v14h-14z`" />
         <text :x="c.at.x + c.at.dx" :y="c.at.y + c.at.dy" :text-anchor="c.at.anchor">
           {{ c.name }}

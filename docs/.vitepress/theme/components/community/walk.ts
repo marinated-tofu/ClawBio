@@ -59,17 +59,18 @@ function shown({ city, spot }: Place, close: number): Point {
   return { x: x + (SPOTS[spot].x - MIDDLE.x) * scale, y: y + (SPOTS[spot].y - MIDDLE.y) * scale }
 }
 
+/** The rex pacing up and down at a place, `part` (0 to 1) of the way through. */
+function pace(place: Place, part: number): Pose {
+  const close = place.spot === undefined ? 0 : 1
+  const { x, y } = shown(place, close)
+  return { x: x + Math.sin(part * 2 * Math.PI) * PACE, y, left: part > 0.25 && part < 0.75, close }
+}
+
 /** The rex `part` (0 to 1) of the way from one place to the next. */
 export function pose(from: Place, to: Place, part: number): Pose {
   const [near, far] = [from.spot !== undefined, to.spot !== undefined]
   if (from.city === to.city && from.spot === to.spot) {
-    const at = shown(to, far ? 1 : 0)
-    return {
-      x: at.x + Math.sin(part * 2 * Math.PI) * PACE,
-      y: at.y,
-      left: part > 0.25 && part < 0.75,
-      close: far ? 1 : 0,
-    }
+    return pace(to, part)
   }
   if (near && far) {
     const [a, b] = [shown(from, 1), shown(to, 1)]

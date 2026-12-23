@@ -1,3 +1,5 @@
+/* fallow-ignore-file css-dead-surface -- the themes' names come from the skills' data (skill-graph.json) */
+
 /* The skills' twelve themes: --theme is a skill's colour in the graphs. */
 .medicines {
   --theme: var(--cb-theme-medicines);

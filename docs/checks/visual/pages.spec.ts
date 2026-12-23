@@ -23,12 +23,23 @@ const decks = {
   'root-workshop-gwas-slides': `${rootBase}workshop-gwas-slides/`,
 }
 
+// The site uses the system font stack, which differs between machines; pin the fonts that Playwright's
+// --with-deps installs everywhere so the Linux baselines hold on any runner.
+const FONTS = `*:not(pre, code, pre *, code *) { font-family: 'DejaVu Sans', 'Noto Color Emoji', sans-serif !important; }
+  pre, code, pre *, code * { font-family: 'DejaVu Sans Mono', monospace !important; }`
+
 test.beforeEach(async ({ context, baseURL }, testInfo) => {
   const scheme = testInfo.project.use.colorScheme ?? 'light'
   // VitePress keeps the scheme in localStorage; match it to the project so the toggle agrees.
   await context.addInitScript((s) => {
     localStorage.setItem('vitepress-theme-appearance', s)
   }, scheme)
+  // Before the page's own scripts: the homepage draws its letters once, in the font it finds then.
+  await context.addInitScript((css) => {
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync(css)
+    document.adoptedStyleSheets = [sheet]
+  }, FONTS)
   // Only this site: third-party embeds and badges would make screenshots flaky.
   await context.route(
     (u) => u.origin !== new URL(baseURL ?? '').origin,
@@ -48,12 +59,6 @@ for (const [name, path, darkOnly] of all) {
     test.skip(darkOnly && testInfo.project.use.colorScheme !== 'dark', 'the slide decks are dark only')
 
     await page.goto(path, { waitUntil: 'load' })
-    // The site uses the system font stack, which differs between machines; pin the fonts that
-    // Playwright's --with-deps installs everywhere so the Linux baselines hold on any runner.
-    await page.addStyleTag({
-      content: `*:not(pre, code, pre *, code *) { font-family: 'DejaVu Sans', 'Noto Color Emoji', sans-serif !important; }
-        pre, code, pre *, code * { font-family: 'DejaVu Sans Mono', monospace !important; }`,
-    })
     await page.evaluate(async () => {
       await document.fonts.ready
     })

@@ -173,6 +173,15 @@ const norm = (s: string): string =>
     .replaceAll(/[\u200B\u2060]/gu, '')
     .replaceAll(/\s+/gu, ' ')
     .trim()
+/** Two or more capitalised common words after the first. */
+function isTitleCase(heading: string): boolean {
+  let plain = heading.replaceAll(EMOJI, '')
+  for (const phrase of [...PHRASES].toSorted((a, b) => b.length - a.length)) {
+    plain = plain.replaceAll(phrase, 'X')
+  }
+  return capitalWords(plain, PROPER).length >= 2
+}
+
 /** A heading's own text, without its permalink. */
 function headingText(h: El): string {
   const c = h.cloneNode(true)
@@ -312,15 +321,8 @@ for (const { page, html } of pages) {
       if (emoji !== null) {
         add('headings', page, `emoji in heading: "${text}"`)
       }
-      if (!isSkillPage) {
-        let plain = text.replaceAll(EMOJI, '')
-        for (const ph of [...PHRASES].toSorted((a, b) => b.length - a.length)) {
-          plain = plain.replaceAll(ph, 'X')
-        }
-        // Two or more capitalised common words after the first: title case.
-        if (capitalWords(plain, PROPER).length >= 2) {
-          add('headings', page, `title case: "${text}"`)
-        }
+      if (!isSkillPage && isTitleCase(text)) {
+        add('headings', page, `title case: "${text}"`)
       }
     }
   }
@@ -357,12 +359,12 @@ for (const { page, html } of pages) {
         add('names', page, `${m[0]} -> ${name}`)
       }
     }
-    if (!historical) {
-      for (const m of text.matchAll(/\b(\d{2,3})\+?\s+(?:ClawBio\s+|bioinformatics\s+|AI\s+)?skills\b/gu)) {
-        const n = Number(m[1])
-        if (n >= 100 && n !== facts.skillCount) {
-          add('counts', page, `"${m[0]}" (the generated count is ${String(facts.skillCount)})`)
-        }
+    for (const m of historical
+      ? []
+      : text.matchAll(/\b(\d{2,3})\+?\s+(?:ClawBio\s+|bioinformatics\s+|AI\s+)?skills\b/gu)) {
+      const n = Number(m[1])
+      if (n >= 100 && n !== facts.skillCount) {
+        add('counts', page, `"${m[0]}" (the generated count is ${String(facts.skillCount)})`)
       }
     }
     for (const m of text.matchAll(

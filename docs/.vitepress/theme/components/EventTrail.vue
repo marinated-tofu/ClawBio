@@ -45,6 +45,7 @@ const { at, playing, moving, scrolled, rex, passed, play, choose } = useYear(() 
   buttons: useTemplateRef<HTMLElement[]>('buttons'),
 })
 const stop = computed(() => stops[at.value] ?? stops[0])
+const where = computed(() => ({ city: stop.value.place, spot: stop.value.spot }))
 </script>
 
 <template>
@@ -52,8 +53,8 @@ const stop = computed(() => stops[at.value] ?? stops[0])
     <div ref="stage" class="stage">
       <button type="button" class="play" @click="play">{{ playing ? labels.pause : labels.play }}</button>
       <div class="trip">
-        <div :class="['map', { running: moving }]">
-          <TrailMap :rex="rex" :route="route" :at="{ city: stop.place, spot: stop.spot }" :label="labels.map" />
+        <div class="map" :class="{ running: moving }">
+          <TrailMap :rex="rex" :route="route" :at="where" :label="labels.map" />
           <p v-if="!stop.place" class="online">{{ labels.online }}</p>
         </div>
         <article class="stop" :aria-live="scrolled ? 'off' : 'polite'">

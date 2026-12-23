@@ -63,8 +63,6 @@
     // A heading may end in a full stop or an exclamation mark when it is a work's own title (the
     // Presentations page's "Not users. Builders."); other trailing punctuation still fails.
     "MD026": { "punctuation": ",;:" },
-    // Repeated sub-headings ("Paste this into ...") under different challenges are fine.
-    "MD024": { "siblings_only": true },
     // Pages are assembled from parts (<!--@include: -->), so a #fragment often names a heading in
     // another file; test:links checks every fragment against the built page instead.
     "MD051": false,

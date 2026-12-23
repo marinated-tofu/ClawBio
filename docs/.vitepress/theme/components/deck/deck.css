@@ -1,3 +1,4 @@
+/* fallow-ignore-file css-dead-surface -- VPFooter and header-anchor are VitePress' own */
 @layer cb-page {
   /* from workshop-slides.html */
 

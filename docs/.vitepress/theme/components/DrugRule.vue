@@ -20,7 +20,7 @@ const { rule, step } = defineProps<{ rule: Rule; step: number }>()
 <template>
   <div class="rule">
     <div class="part people">
-      <div v-for="p in rule.people" :key="p.gene" :class="['person', { works: p.works }]">
+      <div v-for="p in rule.people" :key="p.gene" class="person" :class="{ works: p.works }">
         <span class="pill"
           ><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path :d="pixelPath('pill')" /></svg
           >{{ rule.medicine }}</span
@@ -29,11 +29,11 @@ const { rule, step } = defineProps<{ rule: Rule; step: number }>()
         <b>{{ p.result }}</b>
       </div>
     </div>
-    <div :class="['part', 'skill', { off: step < 1 }]">
+    <div class="part skill" :class="{ off: step < 1 }">
       <p class="file">{{ rule.file }}</p>
       <pre><code v-for="c in rule.code" :key="c">{{ c }}</code></pre>
     </div>
-    <div :class="['part', 'agents', { off: step < 2 }]">
+    <div class="agents part" :class="{ off: step < 2 }">
       <p v-for="a in rule.agents" :key="a">
         <span>{{ a }}</span><b>{{ rule.answer }}</b>
       </p>
@@ -42,6 +42,7 @@ const { rule, step } = defineProps<{ rule: Rule; step: number }>()
 </template>
 
 <style scoped>
+/* fallow-ignore-file css-dead-surface -- .vp-doc is VitePress' content wrapper, an ancestor outside this component */
 .rule {
   display: grid;
   gap: var(--cb-space-20);

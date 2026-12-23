@@ -68,6 +68,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* fallow-ignore-file css-dead-surface -- .vp-doc is VitePress' content wrapper, an ancestor outside this component */
 .install {
   width: 100%;
   max-width: var(--cb-measure-prompt);

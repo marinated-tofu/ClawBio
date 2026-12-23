@@ -27,8 +27,7 @@ const guest = (name: string): { guest: Guest } => ({ guest: { name, dino: DINOS[
 const herd = (): VueWrapper => mount(ContributorHerd, { props: { people, labels }, attachTo: document.body })
 const drop = async (w: VueWrapper, times = 1): Promise<void> => {
   for (let i = 0; i < times; i += 1) {
-    // One press after the other, as a visitor makes them.
-    // oxlint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- one press after the other, as a visitor makes them
     await w.findAll('.buttons button')[1]?.trigger('click')
   }
 }

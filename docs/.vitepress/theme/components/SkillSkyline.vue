@@ -52,7 +52,7 @@ watch(lit, (id) => {
 <template>
   <figure>
     <div class="skyline" role="img" :aria-label="labels.summary">
-      <div v-for="t in skyline" :key="t.id" :class="['tower', t.id, { dim: lit && lit !== t.id }]">
+      <div v-for="t in skyline" :key="t.id" class="tower" :class="[t.id, { dim: lit && lit !== t.id }]">
         <div class="squares">
           <i v-for="n in t.skills" :key="n" :class="{ none: n > t.demo }"></i>
           <div v-if="t.id === (seat ?? tallest)" class="rex-seat"><PixelRex /></div>
@@ -64,7 +64,7 @@ watch(lit, (id) => {
     <figcaption>
       <span><i></i>{{ labels.demo }}</span>
       <span><i class="none"></i>{{ labels.none }}</span>
-      <span :class="['turn', lit]">
+      <span class="turn" :class="lit">
         <template v-if="answered"
           ><b>{{ example.skill }}</b> {{ example.result }}</template
         >
