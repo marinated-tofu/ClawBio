@@ -18,8 +18,6 @@
 - [Research Projects](https://clawbio.ai/docs/research.md): Active research projects built on ClawBio infrastructure and skills.
 - [Agentic genomics | ClawBio](https://clawbio.ai/definitions.md): The four necessary conditions for agentic genomics, the perturbation test that operationalises them, and the three validation tiers, as published in Cell Genomics.
 - [Authored skills in agentic pharmacogenomics](https://clawbio.ai/docs/research/agentic-pgx-benchmark.md): Trust is engineered, and then checked. Eight AI models, 110 pharmacogenomic cases, 13,200 evaluations of authored skills against retrieval and model memory.
-- [Genomebook](https://clawbio.ai/docs/research/genomebook.md): Simulating Mendelian inheritance of behavioural traits in large language model agents across 100 generations.
-- [Genomebook v0.2: Mendelian Skill Inheritance for LLM Agent Populations](https://clawbio.ai/docs/research/genomebook-report-v0.2.md): 2 introduces heritable executable skills to agent evolution.
 
 ### Benchmarks
 
@@ -92,22 +90,6 @@
 - [SKILL.md Specification](https://clawbio.ai/docs/reference/skillmd-spec.md): Formal specification of the SKILL.md declarative contract
 - [CLI Reference](https://clawbio.ai/docs/reference/cli.md): Complete command-line reference for all ClawBio skills
 - [MCP Server (deprecated)](https://clawbio.ai/docs/reference/mcp.md): The ClawBio MCP server is deprecated as of 0.7.0 and will be removed in 0.8.0. How to migrate, and the reference for configurations still using it.
-
-#### Genomebook
-
-- [Francoise Barre-Sinoussi (1947-)](https://clawbio.ai/docs/guide/genomebook/data/souls/barresinoussi.soul.md): analyticalreasoning: 0.85 creativity: 0.65 risktolerance: 0.65 empathy: 0.80 persistence: 0.90 verbalfluency: 0.70 spatialreasoning: 0.65 introversion: 0.50…
-- [Sydney Brenner (1927-2019)](https://clawbio.ai/docs/guide/genomebook/data/souls/brenner.soul.md): analyticalreasoning: 0.95 creativity: 0.90 risktolerance: 0.65 empathy: 0.55 persistence: 0.80 verbalfluency: 0.95 spatialreasoning: 0.75 introversion: 0.30…
-- [Francis Harry Compton Crick (1916-2004)](https://clawbio.ai/docs/guide/genomebook/data/souls/crick.soul.md): analyticalreasoning: 0.95 creativity: 0.85 risktolerance: 0.70 empathy: 0.45 persistence: 0.80 verbalfluency: 0.85 spatialreasoning: 0.90 introversion: 0.35…
-- [Jennifer Anne Doudna (1964-)](https://clawbio.ai/docs/guide/genomebook/data/souls/doudna.soul.md): analyticalreasoning: 0.90 creativity: 0.85 risktolerance: 0.70 empathy: 0.65 persistence: 0.85 verbalfluency: 0.80 spatialreasoning: 0.85 introversion: 0.45…
-- [Alexander Fleming (1881-1955)](https://clawbio.ai/docs/guide/genomebook/data/souls/fleming.soul.md): analyticalreasoning: 0.75 creativity: 0.70 risktolerance: 0.55 empathy: 0.65 persistence: 0.60 verbalfluency: 0.60 spatialreasoning: 0.65 introversion: 0.55…
-- [Barbara McClintock (1902-1992)](https://clawbio.ai/docs/guide/genomebook/data/souls/mcclintock.soul.md): analyticalreasoning: 0.95 creativity: 0.85 risktolerance: 0.60 empathy: 0.50 persistence: 0.98 verbalfluency: 0.55 spatialreasoning: 0.95 introversion: 0.90…
-- [Gregor Johann Mendel (1822-1884)](https://clawbio.ai/docs/guide/genomebook/data/souls/mendel.soul.md): analyticalreasoning: 0.90 creativity: 0.65 risktolerance: 0.35 empathy: 0.70 persistence: 0.95 verbalfluency: 0.55 spatialreasoning: 0.65 introversion: 0.80…
-- [Louis Pasteur (1822-1895)](https://clawbio.ai/docs/guide/genomebook/data/souls/pasteur.soul.md): analyticalreasoning: 0.90 creativity: 0.80 risktolerance: 0.65 empathy: 0.60 persistence: 0.95 verbalfluency: 0.75 spatialreasoning: 0.70 introversion: 0.55…
-- [Jonas Edward Salk (1914-1995)](https://clawbio.ai/docs/guide/genomebook/data/souls/salk.soul.md): analyticalreasoning: 0.85 creativity: 0.70 risktolerance: 0.75 empathy: 0.85 persistence: 0.90 verbalfluency: 0.75 spatialreasoning: 0.60 introversion: 0.50…
-- [Frederick Sanger (1918-2013)](https://clawbio.ai/docs/guide/genomebook/data/souls/sanger.soul.md): analyticalreasoning: 0.90 creativity: 0.65 risktolerance: 0.40 empathy: 0.65 persistence: 0.98 verbalfluency: 0.45 spatialreasoning: 0.70 introversion: 0.90…
-- [Nettie Maria Stevens (1861-1912)](https://clawbio.ai/docs/guide/genomebook/data/souls/stevens.soul.md): analyticalreasoning: 0.85 creativity: 0.60 risktolerance: 0.50 empathy: 0.60 persistence: 0.90 verbalfluency: 0.55 spatialreasoning: 0.85 introversion: 0.75…
-- [Tu Youyou (1930-)](https://clawbio.ai/docs/guide/genomebook/data/souls/tuyouyou.soul.md): analyticalreasoning: 0.85 creativity: 0.70 risktolerance: 0.70 empathy: 0.75 persistence: 0.95 verbalfluency: 0.50 spatialreasoning: 0.65 introversion: 0.70…
-- [Genomebook Evolution MVP - Implementation Plan](https://clawbio.ai/docs/guide/genomebook/python/plan.md): The main loop that runs everything end-to-end:
 
 #### Examples
 
@@ -331,9 +313,9 @@ TSV slice + manifest + human-readable report.
 - [igv-validator methodology](https://clawbio.ai/ClawBio/next/docs/skills/igv-validator/references/methodology.md): How each call type is counted, flagged and given a status. Thresholds and their sources are in the skill's SKILL.md ## Algorithm / Methodology.
 - [Interval operations](https://clawbio.ai/ClawBio/next/docs/skills/polars-bio/references/interval_operations.md): polars-bio interval ops accept Polars DataFrames/LazyFrames (or file paths) with chrom, start, end columns by default (configurable via cols1/cols2). collect().
 - [Kitchen sink](https://clawbio.ai/ClawBio/next/docs/reference/kitchen-sink.md): A test page that uses every Markdown feature and docs component once, for the accessibility, overflow and component tests.
-- [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md): locuscompare report.
 - [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md): locuscompare report: locuscompare report.
 - [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md): locuscompare report: locuscompare report. (expected_output)
+- [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md): locuscompare report.
 - [Maintenance and scaling up](https://clawbio.ai/ClawBio/next/docs/skills/snp-phewas/references/maintenance.md): When the skill goes stale, what to rebuild on a release, and how to serve many variants.
 - [NCBI Datasets CLI Skill](https://clawbio.ai/ClawBio/next/docs/skills/ncbi-datasets/references/ncbi-datasets.md): Use the following knowledge to help users work with the NCBI Datasets CLI tools (datasets and dataformat).
 - [nf-core/rnastructurome parameter reference](https://clawbio.ai/ClawBio/next/docs/skills/nfcore-rnastructurome-wrapper/references/parameters.md): 0. md ## Maintenance section.
