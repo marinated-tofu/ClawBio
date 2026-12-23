@@ -27,23 +27,29 @@ def markerName : Marker → String
   | Marker.col1a1 => "COL1A1"
   | Marker.mki67 => "MKI67"
 
-/-- The tissue regions `_region_for` can return. -/
+/-- The tissue regions `_region_for` can return, including the
+    `unassigned` label a spot with no dominant marker is given. -/
 inductive Region where
   | tumorCore
   | immuneEdge
   | stromalZone
   | proliferativeCore
+  | unassigned
   deriving DecidableEq, Repr
 
 /-- Every region, in the summary's priority order. -/
 def allRegions : List Region :=
-  [Region.tumorCore, Region.immuneEdge, Region.stromalZone, Region.proliferativeCore]
+  [Region.tumorCore, Region.immuneEdge, Region.stromalZone, Region.proliferativeCore, Region.unassigned]
 
 def regionName : Region → String
   | Region.tumorCore => "tumor_core"
   | Region.immuneEdge => "immune_edge"
   | Region.stromalZone => "stromal_zone"
   | Region.proliferativeCore => "proliferative_core"
+  | Region.unassigned => "unassigned"
+
+/-- The label for a spot whose highest marker level is shared. -/
+def unassigned : Region := Region.unassigned
 
 /-- `_region_for`'s dominant-marker lookup table. -/
 def markerRegion : Marker → Region
@@ -58,6 +64,7 @@ def isHotspot : Region → Bool
   | Region.immuneEdge => false
   | Region.stromalZone => false
   | Region.proliferativeCore => true
+  | Region.unassigned => false
 
 /-- `map_spots`'s `priority` dict: the tie-break when two regions hold the
     same number of spots. -/
@@ -66,5 +73,6 @@ def regionPriority : Region → Nat
   | Region.immuneEdge => 1
   | Region.stromalZone => 2
   | Region.proliferativeCore => 3
+  | Region.unassigned => 4
 
 end ClawBio.Marker

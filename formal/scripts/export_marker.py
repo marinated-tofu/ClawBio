@@ -53,45 +53,81 @@ def probe_spot(module, high: str | None) -> dict:
     return row
 
 
+def probe_spots(module) -> list[dict]:
+    """One spot per marker, each a unique maximum, plus one tied spot.
+
+    The tied spot is what makes the `unassigned` region reachable, so every
+    region in the skill's priority table is exercised.
+    """
+    spots = [probe_spot(module, m) | {"spot_id": f"PROBE_{m}"} for m in module.MARKERS]
+    return spots + [probe_spot(module, None) | {"spot_id": "PROBE_TIED"}]
+
+
 def derive_marker_regions(module) -> dict[str, str]:
     """Run `_region_for` on a one-hot spot per marker."""
-    return {m: module._region_for(probe_spot(module, m)) for m in module.MARKERS}
+    regions = {}
+    for marker in module.MARKERS:
+        region, reason = module._region_for(probe_spot(module, marker))
+        if reason is not None:
+            raise SystemExit(f"probe spot for {marker} was not a unique maximum: {reason}")
+        regions[marker] = region
+    if regions != dict(module.REGION_BY_MARKER):
+        raise SystemExit(f"REGION_BY_MARKER disagrees with _region_for: {regions} vs {module.REGION_BY_MARKER}")
+    return regions
 
 
-def derive_hotspots(module, marker_regions: dict[str, str]) -> dict[str, bool]:
+def derive_unassigned(module) -> str:
+    """Run `_region_for` on a spot with every marker at the same level."""
+    region, reason = module._region_for(probe_spot(module, None))
+    if reason is None:
+        raise SystemExit("a spot with every marker equal was given a confident region")
+    if region != module.UNASSIGNED:
+        raise SystemExit(f"a tied spot was labelled {region!r}, not {module.UNASSIGNED!r}")
+    return region
+
+
+def derive_hotspots(module, regions: list[str]) -> dict[str, bool]:
     """Run `map_spots` and read back the hotspot flag each region earned."""
-    spots = [probe_spot(module, m) | {"spot_id": f"PROBE_{m}"} for m in module.MARKERS]
-    result = module.map_spots(spots)
+    result = module.map_spots(probe_spots(module))
     hotspots: dict[str, bool] = {}
     for spot in result["spots"]:
         hotspots[str(spot["region"])] = bool(spot["hotspot"])
-    missing = set(marker_regions.values()) - set(hotspots)
+    missing = set(regions) - set(hotspots)
     if missing:
         raise SystemExit(f"probe spots did not reach every region: {sorted(missing)}")
+    if {r for r, flag in hotspots.items() if flag} != set(module.HOTSPOT_REGIONS):
+        raise SystemExit(f"HOTSPOT_REGIONS disagrees with map_spots: {hotspots}")
     return hotspots
 
 
-def derive_priority(module, marker_regions: dict[str, str]) -> list[str]:
+def derive_priority(module) -> list[str]:
     """Recover the region summary tie-break order.
 
     `map_spots` sorts regions by (-spot_count, priority). One probe spot per
     region gives every region a count of 1, so the surviving order is the
-    priority order itself.
+    priority order itself. Cross-checked against the module's own table, so a
+    constant that no longer matches behaviour fails here.
     """
-    spots = [probe_spot(module, m) | {"spot_id": f"PROBE_{m}"} for m in module.MARKERS]
-    result = module.map_spots(spots)
+    result = module.map_spots(probe_spots(module))
     counts = {str(r["region"]): int(r["spot_count"]) for r in result["regions"]}
     if set(counts.values()) != {1}:
         raise SystemExit(f"probe spots did not give every region one spot: {counts}")
-    return [str(r["region"]) for r in result["regions"]]
+    order = [str(r["region"]) for r in result["regions"]]
+    declared = sorted(module.REGION_PRIORITY, key=lambda r: module.REGION_PRIORITY[r])
+    if order != declared:
+        raise SystemExit(f"REGION_PRIORITY disagrees with map_spots: {order} vs {declared}")
+    return order
 
 
 def render() -> str:
     module = load_module()
     markers = list(module.MARKERS)
     marker_regions = derive_marker_regions(module)
-    priority = derive_priority(module, marker_regions)
-    hotspots = derive_hotspots(module, marker_regions)
+    unassigned = derive_unassigned(module)
+    priority = derive_priority(module)
+    hotspots = derive_hotspots(module, priority)
+    if unassigned not in priority:
+        raise SystemExit(f"{unassigned!r} is missing from the region summary priority table")
 
     required = set(module.REQUIRED_COLUMNS)
     if not set(markers) <= required:
@@ -126,7 +162,8 @@ def render() -> str:
     regions = priority  # priority order is a deterministic total order over regions
     lines += [
         "",
-        "/-- The tissue regions `_region_for` can return. -/",
+        "/-- The tissue regions `_region_for` can return, including the",
+        "    `unassigned` label a spot with no dominant marker is given. -/",
         "inductive Region where",
     ]
     lines += [f"  | {ctor(r)}" for r in regions]
@@ -141,6 +178,9 @@ def render() -> str:
     ]
     lines += [f"  | Region.{ctor(r)} => {lean_str(r)}" for r in regions]
     lines += [
+        "",
+        "/-- The label for a spot whose highest marker level is shared. -/",
+        f"def unassigned : Region := Region.{ctor(unassigned)}",
         "",
         "/-- `_region_for`'s dominant-marker lookup table. -/",
         "def markerRegion : Marker → Region",

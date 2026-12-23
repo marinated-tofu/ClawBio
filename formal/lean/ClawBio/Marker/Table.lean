@@ -20,10 +20,11 @@ def rows : List String :=
   allInputs.map fun vs =>
     "{" ++ String.intercalate "," [
       "\"levels\":[" ++ String.intercalate "," (vs.map levelJson) ++ "]",
-      "\"region\":" ++ (match call vs with
-                        | some r => "\"" ++ regionName r ++ "\""
-                        | none => "null"),
-      "\"hotspot\":" ++ (if hotspot vs then "true" else "false")
+      -- null means the model says the spot is refused: `_check_level` raises
+      -- and the row produces no output at all.
+      "\"region\":" ++ callJson (call vs),
+      "\"hotspot\":" ++ (if hotspot vs then "true" else "false"),
+      "\"reason\":" ++ (if hasReason vs then "true" else "false")
     ] ++ "}"
 
 def render : String := "[" ++ String.intercalate ",\n" rows ++ "]\n"
