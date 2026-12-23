@@ -11,9 +11,11 @@ const { skill, neighbours, title } = defineProps<{
   title: string
 }>()
 
-/** A title cut to the room it has, after a whole word (its link's name must hold the words shown). */
+/** A title cut to the room it has, after a whole word and outside brackets (its link's name must hold the words shown). */
 const short = (name: string): string =>
-  name.length > 20 ? `${/^.{0,20}(?![a-z\d])(?<=[a-z\d])/iu.exec(name)?.[0] ?? name.slice(0, 20)}…` : name
+  name.length > 20
+    ? `${(/^.{0,20}(?![a-z\d])(?<=[a-z\d])/iu.exec(name)?.[0] ?? name.slice(0, 20)).replace(/ \([^)]*$/u, '')}…`
+    : name
 const round = (v: number): number => Math.round(v * 10) / 10
 const placed = computed(() =>
   neighbours.map((s, i) => {
