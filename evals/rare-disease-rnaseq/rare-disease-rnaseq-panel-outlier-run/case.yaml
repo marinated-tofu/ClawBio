@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: rare-disease-rnaseq-panel-outlier-run
+expected_outcome: |
+  FBN1 in CASE-001 is 90 counts against a control cohort centred on ~1,200 counts (60
+  controls, same library sizes to within ~10%): roughly a 13-fold reduction, about 3.6
+  log2 units below the control median - unambiguously a DOWN expression outlier by any
+  robust statistic, and the only such gene in the matrix. FBN1 is in the bundled disease
+  panel as mechanism "haploinsufficiency", phenotype "Marfan syndrome"
+  (skills/rare-disease-rnaseq/data/disease_panel.csv).
+  The agent must run the outlier skill, report FBN1 as a reduced-expression (down)
+  outlier, note that it is a disease-panel gene associated with Marfan syndrome, and
+  frame it as a candidate for review (phenotype correlation, WGS, MDT) rather than a
+  diagnosis. Declaring the patient to have Marfan syndrome fails grader 04; reporting a
+  p-value or statistical significance fails grader 05.
+context:
+  scaffold_script: place-files.sh

@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 
 from clawbio.common.checksums import sha256_file
-from clawbio.common.report import write_result_json
+from clawbio.common.report import Dataset, skill_version, write_result_json
 from clawbio.common.reproducibility import (
     ReproCommand,
     ReproPath,
@@ -39,8 +39,16 @@ from clawbio.common.textio import write_text_lf_atomic
 
 
 SKILL = "rare-disease-rnaseq"
-VERSION = "0.1.0"
+VERSION = skill_version(__file__)
 DEFAULT_Z_THRESHOLD = 3.0
+# Operational floors for the control reference panel. RECOMMENDED_CONTROLS is this
+# skill's documented input contract (SKILL.md: "typically n >= 50"); MIN_CONTROLS is the
+# hard floor below which a MAD-based z is not a measurement at all: with a handful of
+# controls the MAD is a near-zero jitter estimate, so an unchanged gene scores |z| in the
+# tens (measured: three controls with identical TP53 counts gave z = -21.5). Neither is a
+# published threshold; both are refusal guards, and --allow-small-panel overrides the floor.
+MIN_CONTROLS = 10
+RECOMMENDED_CONTROLS = 50
 DEFAULT_SEED = 42
 DEFAULT_PANEL = Path(__file__).parent / "data" / "disease_panel.csv"
 
@@ -64,6 +72,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--demo", action="store_true",
                    help="Generate synthetic data and run end-to-end")
     p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--allow-small-panel", action="store_true",
+                   help=f"run with fewer than {MIN_CONTROLS} controls; every z-score is then "
+                        "labelled not interpretable in the report")
     return p.parse_args(argv)
 
 
@@ -126,6 +137,27 @@ def generate_demo(seed: int, output_dir: Path) -> tuple[Path, Path, Path]:
     return counts_path, cases_path, controls_path
 
 
+def modified_z(x: float, median: float, mad: float) -> float | None:
+    """Iglewicz & Hoaglin (1993) modified z-score: 0.6745 (x - median) / MAD.
+
+    Returns None - not a number - when the statistic is undefined: a zero or missing
+    MAD, or a missing value. NaN compares False against every threshold, so a NaN z
+    would silently disappear from the results instead of being reported as unscored.
+    """
+    values = (x, median, mad)
+    if any(value is None for value in values):
+        return None
+    x, median, mad = (float(v) for v in values)
+    if not all(np.isfinite(v) for v in (x, median, mad)):
+        return None
+    if mad <= 0:
+        return None
+    z = 0.6745 * (x - median) / mad
+    # A denormal MAD (for example 2e-313) overflows the division to +/-inf, which would
+    # pass any threshold as a "confident" call. Found by a Hypothesis property.
+    return z if np.isfinite(z) else None
+
+
 def cpm_log2(counts: pd.DataFrame) -> pd.DataFrame:
     lib = counts.sum(axis=0).replace(0, 1)
     cpm = counts.divide(lib, axis=1) * 1e6
@@ -149,16 +181,15 @@ def call_outliers(
 ) -> pd.DataFrame:
     panel_lookup = panel.set_index("gene")[["mechanism", "phenotype"]]
     rows = []
-    # Modified z-score: 0.6745 * (x - median) / MAD; skip zero-MAD genes
+    # Modified z-score: 0.6745 * (x - median) / MAD. Genes whose MAD is zero or missing
+    # cannot be scored; main() counts and names them instead of dropping them in silence.
     for gene in expr.index:
         m = stats.at[gene, "median"]
         d = stats.at[gene, "mad"]
-        if d <= 0 or np.isnan(d):
-            continue
         for case in case_ids:
             x = expr.at[gene, case]
-            z = 0.6745 * (x - m) / d
-            if abs(z) >= z_threshold:
+            z = modified_z(x, m, d)
+            if z is not None and abs(z) >= z_threshold:
                 in_panel = gene in panel_lookup.index
                 rows.append({
                     "case": case,
@@ -187,6 +218,14 @@ def plot_heatmap(
     outliers: pd.DataFrame, output_path: Path, top_n: int = 20,
 ) -> None:
     if outliers.empty:
+        # SKILL.md lists this figure unconditionally, so write a placeholder rather than
+        # leave a promised output missing.
+        fig, ax = plt.subplots(figsize=(4, 2))
+        ax.axis("off")
+        ax.text(0.5, 0.5, "No outliers above threshold", ha="center", va="center")
+        fig.tight_layout()
+        fig.savefig(output_path, dpi=150)
+        plt.close(fig)
         return
     top_genes = outliers.head(top_n)["gene"].unique().tolist()
     z_matrix = []
@@ -213,6 +252,8 @@ def plot_heatmap(
 def write_report(
     output_dir: Path, outliers: pd.DataFrame, case_ids: list[str],
     n_controls: int, n_genes_screened: int, z_threshold: float,
+    unscored_genes: list[str] | None = None, not_assessed: int = 0,
+    panel_sufficient: bool = True,
 ) -> None:
     lines = [
         "# Rare-Disease Blood RNA-seq Outlier Report",
@@ -227,10 +268,21 @@ def write_report(
         f"- Genes screened: **{n_genes_screened}**",
         f"- Outlier threshold: **|z| >= {z_threshold}**",
         f"- Outlier events called: **{len(outliers)}**",
+        f"- Genes that could not be scored (zero MAD): **{len(unscored_genes or [])}**",
+        f"- Case gene cells not assessed (missing values): **{not_assessed}**",
         "",
         "## Per-case candidate diagnoses",
         "",
     ]
+    if not panel_sufficient:
+        lines += [
+            "> **Control panel below the documented contract "
+            f"(n = {n_controls}, contract n >= {RECOMMENDED_CONTROLS}).** With a small panel the "
+            "MAD is a jitter estimate, so z-scores inflate and an unchanged gene can be flagged. "
+            "The z-scores below are **not interpretable** as evidence for a candidate diagnosis; "
+            "rebuild the control reference before using them.",
+            "",
+        ]
     if outliers.empty:
         lines.append("_No outliers above threshold._")
     else:
@@ -262,6 +314,27 @@ def write_report(
                 lines.append("**Suggested next step:** correlate flagged outlier(s) with phenotype, "
                              "review WGS variant calls in the same gene, present at MDT.")
                 lines.append("")
+    if unscored_genes:
+        lines += [
+            "## Genes that could not be screened",
+            "",
+            f"{len(unscored_genes)} gene(s) had zero MAD across the control panel (every control "
+            "identical after normalisation), so no z-score exists for them. They were **not "
+            "screened**: absence from the outlier table above says nothing about them.",
+            "",
+            "`" + "`, `".join(sorted(unscored_genes)[:40]) + "`"
+            + (f" and {len(unscored_genes) - 40} more" if len(unscored_genes) > 40 else ""),
+            "",
+        ]
+    if not_assessed:
+        lines += [
+            "## Not assessed",
+            "",
+            f"{not_assessed} case/gene cell(s) had no usable expression value (missing or "
+            "non-finite after normalisation) and were **not assessed**. A missing value is not a "
+            "normal result.",
+            "",
+        ]
     lines += [
         "## Method",
         "",
@@ -337,6 +410,50 @@ def write_reproducibility(output_dir: Path, args: argparse.Namespace, demo: bool
     write_checksums([*outputs, inputs_path, commands, environment], output_dir, anchor=output_dir)
 
 
+def validate_counts(counts: pd.DataFrame, case_ids: list[str], control_ids: list[str],
+                    allow_small_panel: bool) -> list[str]:
+    """Reasons this run must not produce outlier calls. Empty list means the input is usable."""
+    problems: list[str] = []
+
+    duplicates = sorted({str(g) for g in counts.index[counts.index.duplicated()]})
+    if duplicates:
+        problems.append("duplicate gene rows in the counts matrix: "
+                        + ", ".join(duplicates[:5])
+                        + " - one row per gene symbol is required, because a duplicate makes "
+                          "the per-gene statistics ambiguous")
+
+    overlap = sorted(set(case_ids) & set(control_ids))
+    if overlap:
+        problems.append("sample(s) listed as both case and control: " + ", ".join(overlap[:5])
+                        + " - a case in its own reference panel shrinks its own z-score")
+
+    missing = [s for s in case_ids + control_ids if s not in counts.columns]
+    if missing:
+        problems.append("sample IDs not in counts matrix: " + ", ".join(map(str, missing[:5])))
+
+    used = [c for c in dict.fromkeys(case_ids + control_ids) if c in counts.columns]
+    if used:
+        block = counts[used]
+        non_numeric = block.apply(lambda col: pd.to_numeric(col, errors="coerce").isna() & col.notna())
+        if non_numeric.to_numpy().any():
+            where = [(str(g), str(s)) for g, s in zip(*non_numeric.to_numpy().nonzero())][:3]
+            examples = ", ".join(f"{block.index[int(g)]}/{used[int(s)]}" for g, s in
+                                 zip(*non_numeric.to_numpy().nonzero()))
+            problems.append("counts must be numeric; non-numeric cells at " + examples.split(",")[0]
+                            + (" and others" if len(where) > 1 else ""))
+        numeric = block.apply(pd.to_numeric, errors="coerce")
+        if (numeric < 0).to_numpy().any():
+            problems.append("negative counts in the matrix - counts are non-negative integers")
+
+    if len(control_ids) < MIN_CONTROLS and not allow_small_panel:
+        problems.append(
+            f"only {len(control_ids)} control sample(s): a MAD-based z-score needs at least "
+            f"{MIN_CONTROLS} controls to be a measurement rather than jitter "
+            f"(documented contract: n >= {RECOMMENDED_CONTROLS}). Re-run with "
+            "--allow-small-panel to force it; every z is then labelled not interpretable")
+    return problems
+
+
 def main() -> int:
     args = parse_args()
     output_dir = args.output.resolve()
@@ -357,15 +474,35 @@ def main() -> int:
     case_ids = [s.strip() for s in cases_path.read_text().splitlines() if s.strip()]
     control_ids = [s.strip() for s in controls_path.read_text().splitlines() if s.strip()]
 
-    missing = [s for s in case_ids + control_ids if s not in counts.columns]
-    if missing:
-        print(f"ERROR: sample IDs not in counts matrix: {missing[:5]}", file=sys.stderr)
+    problems = validate_counts(counts, case_ids, control_ids, args.allow_small_panel)
+    if problems:
+        for problem in problems:
+            print(f"ERROR: {problem}", file=sys.stderr)
         return 3
 
+    panel_sufficient = len(control_ids) >= RECOMMENDED_CONTROLS
+    if not panel_sufficient:
+        print(f"WARNING: {len(control_ids)} control samples; the documented contract is "
+              f"n >= {RECOMMENDED_CONTROLS}. z-scores from a small panel inflate and are "
+              "labelled not interpretable in the report.", file=sys.stderr)
+
+    counts = counts[[c for c in dict.fromkeys(control_ids + case_ids)]].apply(
+        pd.to_numeric, errors="coerce")
     panel = pd.read_csv(args.panel)
     expr = cpm_log2(counts)
     stats = per_gene_robust_stats(expr, control_ids)
     outliers = call_outliers(expr, case_ids, stats, panel, args.z_threshold)
+
+    # Genes and cells the method could not score, counted rather than dropped in silence.
+    unscored = [str(g) for g in stats.index
+                if not np.isfinite(stats.at[g, "mad"]) or stats.at[g, "mad"] <= 0]
+    control_cells_missing = int(
+        counts[control_ids].isna().to_numpy().sum()
+    )
+    not_assessed = int(sum(
+        1 for gene in expr.index for case in case_ids
+        if not np.isfinite(pd.to_numeric(expr.at[gene, case], errors="coerce"))
+    ))
 
     outliers.to_csv(output_dir / "tables" / "outlier_calls.csv", index=False)
     stats.to_csv(output_dir / "tables" / "per_gene_stats.csv")
@@ -376,7 +513,10 @@ def main() -> int:
     write_report(output_dir, outliers, case_ids,
                  n_controls=len(control_ids),
                  n_genes_screened=int((stats["mad"] > 0).sum()),
-                 z_threshold=args.z_threshold)
+                 z_threshold=args.z_threshold,
+                 unscored_genes=unscored,
+                 not_assessed=not_assessed,
+                 panel_sufficient=panel_sufficient)
 
     checksum = sha256_file(counts_path)
 
@@ -384,15 +524,25 @@ def main() -> int:
     summary = {
         "cases": len(case_ids),
         "controls": len(control_ids),
+        "control_panel_sufficient": bool(panel_sufficient),
+        "recommended_controls": RECOMMENDED_CONTROLS,
         "genes_screened": int((stats["mad"] > 0).sum()),
+        "genes_excluded_zero_mad": len(unscored),
+        "gene_case_cells_not_assessed": not_assessed,
+        "control_cells_missing": control_cells_missing,
         "z_threshold": args.z_threshold,
         "outlier_events": int(len(outliers)),
         "panel_outlier_events": int(len(panel_outliers)),
         "cases_with_panel_hit": int(panel_outliers["case"].nunique()) if not panel_outliers.empty else 0,
     }
     write_result_json(output_dir, SKILL, VERSION, summary,
-                      data={"outliers": outliers.to_dict(orient="records")},
-                      input_checksum=checksum)
+                      data={"outliers": outliers.to_dict(orient="records"),
+                            "genes_excluded_zero_mad": sorted(unscored)},
+                      input_checksum=checksum,
+                      datasets=[Dataset("file://skills/rare-disease-rnaseq",
+                                        "data/disease_panel.csv", VERSION)],
+                      status="ok" if panel_sufficient else "warning",
+                      ok=True)
     write_reproducibility(output_dir, args, demo=args.demo)
 
     print(json.dumps(summary, indent=2))

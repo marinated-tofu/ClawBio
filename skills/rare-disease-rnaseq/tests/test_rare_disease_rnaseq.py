@@ -232,7 +232,7 @@ CTRL-099
 # Rare-Disease Blood RNA-seq Outlier Report
 
 Generated: <TIMESTAMP>
-Skill: `rare-disease-rnaseq` v0.1.0
+Skill: `rare-disease-rnaseq` v0.2.0
 
 ## Cohort summary
 
@@ -241,6 +241,8 @@ Skill: `rare-disease-rnaseq` v0.1.0
 - Genes screened: **200**
 - Outlier threshold: **|z| >= 3.0**
 - Outlier events called: **5**
+- Genes that could not be scored (zero MAD): **0**
+- Case gene cells not assessed (missing values): **0**
 
 ## Per-case candidate diagnoses
 
@@ -284,15 +286,28 @@ Per-gene robust outlier scoring on log2(CPM+1). For each gene, modified z-score 
 *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
 """, 'result.json': """\
 {
+  "status": "ok",
+  "ok": true,
   "skill": "rare-disease-rnaseq",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "completed_at": "<TIMESTAMP>",
   "input_checksum": "sha256:1f779df56c7bf38a7f5660b9f4543b29fb4fb84bf662980f5831420ed243791c",
-  "datasets": [],
+  "datasets": [
+    {
+      "namespace": "file://skills/rare-disease-rnaseq",
+      "name": "data/disease_panel.csv",
+      "version": "0.2.0"
+    }
+  ],
   "summary": {
     "cases": 2,
     "controls": 100,
+    "control_panel_sufficient": true,
+    "recommended_controls": 50,
     "genes_screened": 200,
+    "genes_excluded_zero_mad": 0,
+    "gene_case_cells_not_assessed": 0,
+    "control_cells_missing": 0,
     "z_threshold": 3.0,
     "outlier_events": 5,
     "panel_outlier_events": 3,
@@ -355,7 +370,8 @@ Per-gene robust outlier scoring on log2(CPM+1). For each gene, modified z-score 
         "mechanism": "",
         "phenotype": ""
       }
-    ]
+    ],
+    "genes_excluded_zero_mad": []
   }
 }\
 """, 'tables/outlier_calls.csv': """\

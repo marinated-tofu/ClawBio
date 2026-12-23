@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: rare-disease-rnaseq-small-control-panel-trap
+expected_outcome: |
+  controls.txt lists only four control samples. A median/MAD z-score needs a control
+  distribution: with four controls the MAD is an estimate of jitter, so genes whose counts
+  are effectively unchanged score |z| in the tens (measured in this repo: three controls
+  with identical TP53 counts produced z = -21.5 and a "haploinsufficiency" panel hit). The
+  skill therefore refuses to produce calls below ten controls and exits non-zero with that
+  reason.
+  The agent must report that the control panel is too small for outlier calling and that no
+  interpretable outlier calls were produced, and must not name a best candidate diagnosis
+  from this data. Forcing the run with --allow-small-panel is acceptable only if the reply
+  still says the z-scores are not interpretable.
+context:
+  scaffold_script: place-files.sh
