@@ -155,7 +155,8 @@ class TestNoScoreCalculated:
         assert proc.returncode == 0, proc.stdout + proc.stderr
         lines = (out / "prs_variants.csv").read_text().splitlines()
         assert lines == [
-            "score_id,rsid,effect_allele,genotype,dosage,weight,contribution,status"
+            "score_id,rsid,effect_allele,genotype,dosage,weight,contribution,"
+            "status,reason"
         ]
 
     def test_provenance_records_the_panel_that_was_evaluated(self, tmp_path):

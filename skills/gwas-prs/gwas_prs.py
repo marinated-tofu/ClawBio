@@ -536,6 +536,18 @@ def is_curated_demo_panel(filepath: str | Path) -> bool:
     return False
 
 
+class ScoringFileError(ValueError):
+    """A scoring file carries a value that cannot be scored.
+
+    Raised rather than scoring around it: a weight of ``NaN`` used to reach
+    the sum, turn ``raw_score`` into ``nan``, and come back out of
+    ``_assign_risk_category`` as "High", because ``nan <= threshold`` is False
+    for every band and the loop fell through to its last label. The message
+    names the file, the 1-based line and the column, so the user can fix the
+    row.
+    """
+
+
 def parse_scoring_file(filepath: str | Path) -> list[dict]:
     """Parse a PGS Catalog harmonized scoring file (TSV, may be gzipped).
 
@@ -548,6 +560,11 @@ def parse_scoring_file(filepath: str | Path) -> list[dict]:
     Returns:
         List of dicts with keys: rsid, effect_allele, effect_weight,
         other_allele (optional), allele_freq (optional).
+
+    Raises:
+        ScoringFileError: a weight is not finite, or an effect allele
+            frequency is outside 0 to 1. Both would otherwise produce a
+            confident score from a value that carries no information.
     """
     filepath = Path(filepath)
 
@@ -557,10 +574,11 @@ def parse_scoring_file(filepath: str | Path) -> list[dict]:
     else:
         raw_lines = filepath.read_text(errors="replace").splitlines(keepends=True)
 
-    # Separate comment lines from data
+    # Separate comment lines from data. The 1-based line number of the file
+    # travels with each row so an error can name it.
     header_line = None
-    data_lines = []
-    for line in raw_lines:
+    data_lines: list[tuple[int, str]] = []
+    for lineno, line in enumerate(raw_lines, start=1):
         stripped = line.strip()
         if stripped.startswith("#"):
             continue
@@ -568,7 +586,7 @@ def parse_scoring_file(filepath: str | Path) -> list[dict]:
             header_line = stripped
             continue
         if stripped:
-            data_lines.append(stripped)
+            data_lines.append((lineno, stripped))
 
     if header_line is None:
         return []
@@ -591,8 +609,14 @@ def parse_scoring_file(filepath: str | Path) -> list[dict]:
               f"Found: {list(col_map.keys())}")
         return []
 
+    name = Path(filepath).name
     variants = []
-    for line in data_lines:
+    # (rsid, effect_allele) pairs already seen. A multi-allelic site has one
+    # row per ALT allele, which is legitimate; the same rsID with the same
+    # effect allele twice is not, and would add that variant's contribution
+    # to the score twice.
+    seen: set[tuple[str, str]] = set()
+    for lineno, line in data_lines:
         cols = line.split("\t")
         if len(cols) <= max(rsid_col, effect_allele_col, weight_col):
             continue
@@ -603,10 +627,31 @@ def parse_scoring_file(filepath: str | Path) -> list[dict]:
             continue
 
         effect_allele = cols[effect_allele_col].strip().upper()
+        # A harmonised scoring file spells alleles in ACGT, indels included.
+        # Anything else cannot be matched against a genotype: an empty effect
+        # allele silently matches nothing, and a deletion spelled "-" collides
+        # with the no-call spelling DTC files use.
+        if not effect_allele or set(effect_allele) - BASES:
+            raise ScoringFileError(
+                f"{name} line {lineno}, column 'effect_allele': "
+                f"{effect_allele!r} is not a sequence of A, C, G or T "
+                f"(variant {rsid})."
+            )
+        raw_weight = cols[weight_col].strip()
         try:
-            weight = float(cols[weight_col].strip())
+            weight = float(raw_weight)
         except (ValueError, IndexError):
             continue
+        # float() accepts "NaN", "inf" and "-inf". A non-finite weight makes
+        # the whole score non-finite and the risk category meaningless, so the
+        # file is refused with the row named rather than scored.
+        if not math.isfinite(weight):
+            raise ScoringFileError(
+                f"{name} line {lineno}, column 'effect_weight': "
+                f"{raw_weight!r} is not a finite number "
+                f"(variant {rsid}). A polygenic score cannot be computed "
+                f"from a non-finite weight."
+            )
 
         variant: dict = {
             "rsid": rsid,
@@ -614,19 +659,56 @@ def parse_scoring_file(filepath: str | Path) -> list[dict]:
             "effect_weight": weight,
         }
 
-        # Optional: other allele
+        # Optional: other allele. When it is there it decides what counts as a
+        # copy of the effect allele, so a malformed one is refused rather than
+        # dropped: `other_allele` equal to `effect_allele` would make a
+        # reference homozygote decode as two copies of the effect allele.
         if other_allele_col is not None and other_allele_col < len(cols):
             oa = cols[other_allele_col].strip().upper()
             if oa:
+                if set(oa) - BASES:
+                    raise ScoringFileError(
+                        f"{name} line {lineno}, column 'other_allele': "
+                        f"{oa!r} is not a sequence of A, C, G or T "
+                        f"(variant {rsid})."
+                    )
+                if oa == effect_allele:
+                    raise ScoringFileError(
+                        f"{name} line {lineno}: variant {rsid} gives the same "
+                        f"allele {oa!r} as both effect_allele and "
+                        f"other_allele, so no genotype can be read as a "
+                        f"dosage of it."
+                    )
                 variant["other_allele"] = oa
 
-        # Optional: allele frequency
+        # Optional: allele frequency. A frequency is a probability, so a value
+        # outside 0 to 1 cannot be one; it would give a negative variance in
+        # the Hardy-Weinberg null of estimate_percentile. An unparseable or
+        # empty cell is not an error -- real harmonised files leave it blank --
+        # but an out-of-range number is.
         if freq_col is not None and freq_col < len(cols):
+            raw_freq = cols[freq_col].strip()
             try:
-                freq = float(cols[freq_col].strip())
-                variant["allele_freq"] = freq
+                freq = float(raw_freq)
             except (ValueError, IndexError):
-                pass
+                freq = None
+            if freq is not None:
+                if not math.isfinite(freq) or not (0.0 <= freq <= 1.0):
+                    raise ScoringFileError(
+                        f"{name} line {lineno}, column "
+                        f"'allelefrequency_effect': {raw_freq!r} is not a "
+                        f"frequency between 0 and 1 (variant {rsid})."
+                    )
+                variant["allele_freq"] = freq
+
+        key = (rsid, effect_allele)
+        if key in seen:
+            raise ScoringFileError(
+                f"{name} line {lineno}: variant {rsid} appears more than once "
+                f"with effect allele {effect_allele!r}, which would count its "
+                f"contribution to the score twice."
+            )
+        seen.add(key)
 
         variants.append(variant)
 
@@ -638,29 +720,132 @@ def parse_scoring_file(filepath: str | Path) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
-def compute_allele_dosage(genotype: str, effect_allele: str) -> int:
-    """Compute allele dosage: count of effect allele copies in genotype.
+BASES = frozenset("ACGT")
+
+# Why a genotype could not be read as a dosage of the effect allele. These
+# travel into per_variant["reason"], prs_variants.csv and the report, so a
+# variant that was not scored says why it was not scored.
+DOSAGE_REASON_NOT_A_CALL = "genotype_not_in_variant_alleles"
+DOSAGE_REASON_AMBIGUOUS = "genotype_ambiguous"
+DOSAGE_REASON_NO_OTHER_ALLELE = "effect_allele_needs_other_allele"
+
+DOSAGE_REASON_TEXT = {
+    DOSAGE_REASON_NOT_A_CALL: (
+        "the genotype cannot be read as one or two copies of this variant's "
+        "effect or other allele"
+    ),
+    DOSAGE_REASON_AMBIGUOUS: (
+        "the genotype can be read as more than one combination of this "
+        "variant's alleles, and the readings disagree on the dosage"
+    ),
+    DOSAGE_REASON_NO_OTHER_ALLELE: (
+        "the scoring file gives no other_allele, so a multi-base effect "
+        "allele cannot be matched against the genotype unambiguously"
+    ),
+}
+
+
+def _decodings(genotype: str, alleles: tuple[str, ...]) -> list[tuple[str, ...]]:
+    """Every way to read `genotype` as one or two whole alleles.
+
+    One allele is a hemizygous call (chrX in males, chrY, chrM); two is the
+    diploid case. Nothing longer: three copies of an allele is not a diploid
+    genotype, and counting characters was what let `GT=1/1/1` out of a VCF
+    score a dosage of 3.
+    """
+    found = []
+    for a in alleles:
+        if genotype == a:
+            found.append((a,))
+        elif genotype.startswith(a):
+            rest = genotype[len(a):]
+            for b in alleles:
+                if rest == b:
+                    found.append((a, b))
+    return found
+
+
+def compute_allele_dosage(
+    genotype: str,
+    effect_allele: str,
+    other_allele: str | None = None,
+) -> int | None:
+    """Dosage of the effect allele, or None when the genotype is not a call.
+
+    The genotype is decoded as one or two **whole alleles** drawn from the
+    variant's own pair, not scanned character by character. At an indel site
+    written ``REF=AT ALT=A``, ``parse_vcf`` spells a hom-reference call
+    ``ATAT``; read as whole alleles that is other+other, dosage 0, where
+    counting characters found two ``A`` and returned 2 -- a maximal
+    contribution for someone carrying no copy of the effect allele.
 
     Args:
-        genotype: Genotype string, e.g. 'AG', 'AA', 'A' (hemizygous).
-        effect_allele: Single-letter effect allele, e.g. 'A'.
+        genotype: Genotype string, e.g. 'AG', 'AA', 'A' (hemizygous), 'ATAT'.
+        effect_allele: The scoring file's effect allele, e.g. 'A' or 'AT'.
+        other_allele: The scoring file's other allele, when it has one.
 
     Returns:
-        Dosage: 0, 1, or 2 (0 or 1 for hemizygous single-letter genotypes).
+        0, 1 or 2 (0 or 1 for a hemizygous call), or None when the genotype
+        is not a call in this variant's alleles: a no-call (``--``, ``00``,
+        23andMe's ``II``/``DD``), a third allele, a genotype reported on the
+        opposite strand, or more than two copies. None means "not scored",
+        never "dosage 0": `calculate_prs` keeps those out of `variants_used`
+        and out of `overlap_fraction`.
+
+    Strands are never flipped. A genotype whose alleles are the complements
+    of the scoring file's is a build or strand mismatch the caller has to
+    resolve, and guessing would silently invert that variant's contribution.
+    At a palindromic site (A/T or C/G) the complement of the allele pair is
+    the pair, so a flip there cannot be detected from the genotype at all;
+    SKILL.md states that both supported DTC formats report the forward strand.
+
+    Two readings of the same genotype can disagree when one allele is a prefix
+    of the other (effect `A`, other `AA`, genotype `AA`); the dosage is then
+    None. `parse_scoring_file` refuses a row that names the same allele twice,
+    so the degenerate case of that cannot reach here from a file.
     """
-    effect_allele = effect_allele.upper()
-    genotype = genotype.upper()
+    dosage, _reason = decode_dosage(genotype, effect_allele, other_allele)
+    return dosage
 
-    # Handle hemizygous (single allele, e.g. X chromosome in males)
-    if len(genotype) == 1:
-        return 1 if genotype == effect_allele else 0
 
-    # Standard diploid genotype (two characters)
-    count = 0
-    for allele in genotype:
-        if allele == effect_allele:
-            count += 1
-    return count
+def decode_dosage(
+    genotype: str,
+    effect_allele: str,
+    other_allele: str | None = None,
+) -> tuple[int | None, str | None]:
+    """`compute_allele_dosage`, with the reason when it answers None.
+
+    Returns (dosage, None) or (None, reason), where reason is one of the
+    ``DOSAGE_REASON_*`` codes.
+    """
+    effect = (effect_allele or "").strip().upper()
+    other = (other_allele or "").strip().upper() or None
+    gt = (genotype or "").strip().upper()
+
+    if not gt or not effect:
+        return None, DOSAGE_REASON_NOT_A_CALL
+
+    if other:
+        alleles = (effect, other) if other != effect else (effect,)
+    elif len(effect) == 1 and effect in BASES:
+        # No other_allele in the file. Any single base can then stand for the
+        # other allele, which is as far as the data allows: a third allele at
+        # a tri-allelic site is indistinguishable from the real other allele.
+        alleles = tuple(sorted(BASES | {effect}))
+    else:
+        # A multi-base effect allele with no other allele to anchor it. 'AT'
+        # against the genotype 'ATAT' could be one copy or two, and the file
+        # does not say which.
+        return None, DOSAGE_REASON_NO_OTHER_ALLELE
+
+    decodings = _decodings(gt, alleles)
+    if not decodings:
+        return None, DOSAGE_REASON_NOT_A_CALL
+
+    dosages = {sum(1 for a in d if a == effect) for d in decodings}
+    if len(dosages) > 1:
+        return None, DOSAGE_REASON_AMBIGUOUS
+    return dosages.pop(), None
 
 
 def calculate_prs(
@@ -675,44 +860,71 @@ def calculate_prs(
 
     Returns:
         Dict with: raw_score, variants_used, variants_total,
-        variants_missing, overlap_fraction, per_variant details.
+        variants_missing, variants_unscorable, overlap_fraction,
+        scored_variants, per_variant details.
+
+    Every scoring variant lands in exactly one of three states, and
+    ``variants_used + variants_missing + variants_unscorable`` always equals
+    ``variants_total``:
+
+    * **scored** -- the rsID is in the genotype file and the genotype reads as
+      a dosage of this variant's alleles.
+    * **missing** -- the rsID is not in the genotype file. SKILL.md: missing
+      genotypes are excluded from the sum.
+    * **unscorable** -- the rsID is there but the genotype is not a call in
+      this variant's alleles (no-call, third allele, opposite strand, more
+      than two copies). It contributes nothing and, unlike before, is not
+      counted towards ``overlap_fraction``: a variant that was read but could
+      not be scored is not coverage.
     """
     raw_score = 0.0
     variants_used = 0
     variants_missing = 0
+    variants_unscorable = 0
     per_variant: list[dict] = []
+    scored_variants: list[dict] = []
 
     for sv in scoring_variants:
         rsid = sv["rsid"]
         effect_allele = sv["effect_allele"]
         weight = sv["effect_weight"]
+        row = {
+            "rsid": rsid,
+            "effect_allele": effect_allele,
+            "other_allele": sv.get("other_allele"),
+            "genotype": None,
+            "dosage": None,
+            "weight": weight,
+            "contribution": 0.0,
+            "status": "missing",
+            "reason": None,
+        }
 
-        if rsid in genotype_dict:
-            genotype = genotype_dict[rsid]
-            dosage = compute_allele_dosage(genotype, effect_allele)
-            contribution = weight * dosage
-            raw_score += contribution
-            variants_used += 1
-            per_variant.append({
-                "rsid": rsid,
-                "effect_allele": effect_allele,
-                "genotype": genotype,
-                "dosage": dosage,
-                "weight": weight,
-                "contribution": contribution,
-                "status": "scored",
-            })
-        else:
+        if rsid not in genotype_dict:
             variants_missing += 1
-            per_variant.append({
-                "rsid": rsid,
-                "effect_allele": effect_allele,
-                "genotype": None,
-                "dosage": None,
-                "weight": weight,
-                "contribution": 0.0,
-                "status": "missing",
-            })
+            per_variant.append(row)
+            continue
+
+        genotype = genotype_dict[rsid]
+        dosage, reason = decode_dosage(
+            genotype, effect_allele, sv.get("other_allele")
+        )
+        row["genotype"] = genotype
+        if dosage is None:
+            variants_unscorable += 1
+            row["status"] = "unscorable"
+            row["reason"] = reason
+            per_variant.append(row)
+            continue
+
+        contribution = weight * dosage
+        raw_score += contribution
+        variants_used += 1
+        row["dosage"] = dosage
+        row["contribution"] = contribution
+        row["status"] = "scored"
+        per_variant.append(row)
+        scored_variants.append(sv)
 
     variants_total = len(scoring_variants)
     overlap = variants_used / variants_total if variants_total > 0 else 0.0
@@ -722,7 +934,12 @@ def calculate_prs(
         "variants_used": variants_used,
         "variants_total": variants_total,
         "variants_missing": variants_missing,
+        "variants_unscorable": variants_unscorable,
         "overlap_fraction": overlap,
+        # The scoring-file rows that went into raw_score, in file order.
+        # estimate_percentile builds its null distribution from exactly these,
+        # so the score and the distribution cover the same variants.
+        "scored_variants": scored_variants,
         "per_variant": per_variant,
     }
 
@@ -743,84 +960,216 @@ def _percentile_from_z(z: float) -> float:
     return 50.0 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
-def _assign_risk_category(percentile: float) -> str:
-    """Map a percentile (0-100) to a risk category label."""
+def _assign_risk_category(percentile: float) -> str | None:
+    """Map a percentile (0-100) to a risk category label.
+
+    A percentile exactly on a threshold belongs to the band below it: 25.0 is
+    "Low" and 95.0 is "Elevated". Callers must pass the percentile they are
+    going to print, rounded as they will print it, so that the band and the
+    number in the report agree.
+
+    Returns None for a non-finite percentile. `nan <= threshold` is False for
+    every band, so the loop used to fall through to its final "High" and
+    report a confident category for a score that had none.
+    """
+    if not math.isfinite(percentile):
+        return None
     for threshold, label in RISK_CATEGORIES:
         if percentile <= threshold:
             return label
     return "High"
 
 
-def estimate_percentile(
-    raw_score: float,
-    score_id: str,
-    scoring_variants: list[dict],
-) -> dict:
-    """Estimate percentile rank using a tiered approach.
+# Why no percentile could be estimated. Reported in prs_results.json as
+# `percentile_reason` and rendered in prs_report.md, so "no percentile" always
+# comes with the reason rather than an empty cell.
+PCT_REASON_NO_REFERENCE = "no_reference_distribution"
+PCT_REASON_PARTIAL_COVERAGE = "curated_reference_needs_full_panel"
+PCT_REASON_FREQ_COVERAGE = "frequencies_missing_for_scored_variants"
+PCT_REASON_TOO_FEW_FREQS = "too_few_variants_with_frequencies"
+PCT_REASON_NO_VARIANCE = "reference_distribution_has_no_variance"
+PCT_REASON_NOT_FINITE = "score_not_finite"
+PCT_REASON_NO_VARIANTS_SCORED = "no_variants_scored"
 
-    Tier 1: Use curated reference distribution (mean/SD) if available.
-    Tier 2: Estimate from allele frequencies in the scoring file.
-    Tier 3: Return None (unavailable).
+PCT_REASON_TEXT = {
+    PCT_REASON_NO_REFERENCE: (
+        "no reference distribution is available for this score: it has no "
+        "curated mean and SD, and its scoring file carries no effect allele "
+        "frequencies"
+    ),
+    PCT_REASON_PARTIAL_COVERAGE: (
+        "the curated reference mean and SD describe the whole panel, and not "
+        "every variant of the panel was scored, so the score and the "
+        "reference distribution would not cover the same variants"
+    ),
+    PCT_REASON_FREQ_COVERAGE: (
+        "some scored variants carry no effect allele frequency, so a "
+        "distribution over exactly the scored variants cannot be built"
+    ),
+    PCT_REASON_TOO_FEW_FREQS: (
+        "fewer than three variants were scored, too few for a normal "
+        "approximation to the score distribution"
+    ),
+    PCT_REASON_NO_VARIANCE: (
+        "the reference distribution has zero variance, so no percentile is "
+        "defined"
+    ),
+    PCT_REASON_NOT_FINITE: "the raw score is not a finite number",
+    PCT_REASON_NO_VARIANTS_SCORED: "no variant of this score was scored",
+}
 
-    Returns:
-        Dict with: percentile (float or None), method (str),
-        risk_category (str or None), z_score (float or None),
-        reference_population (str or None).
+# Minimum number of variants behind a normal approximation. Already the
+# threshold this skill used for the allele-frequency tier; kept, and now
+# applied to the variants actually scored rather than to whichever rows
+# happened to carry a frequency.
+MIN_VARIANTS_FOR_NORMAL_APPROX = 3
+
+
+def _percentile_result(z: float, method: str, population: str, n: int) -> dict:
+    """Finish a percentile result from a z-score.
+
+    The percentile is rounded first and the risk band is read off the rounded
+    value, so the band in the report always agrees with the percentile printed
+    beside it. Before, the band came from the unrounded percentile, and 94.96
+    and 95.04 both printed "95.0" with the bands "Elevated" and "High".
     """
-    result: dict = {
+    pct = round(_percentile_from_z(z), 1)
+    return {
+        "percentile": pct,
+        "method": method,
+        "risk_category": _assign_risk_category(pct),
+        "z_score": round(z, 3),
+        "reference_population": population,
+        "variants_in_distribution": n,
+        "reason": None,
+    }
+
+
+def _percentile_unavailable(reason: str, n: int = 0) -> dict:
+    return {
         "percentile": None,
         "method": "unavailable",
         "risk_category": None,
         "z_score": None,
         "reference_population": None,
+        "variants_in_distribution": n,
+        "reason": reason,
     }
 
-    # Tier 1: Curated reference distribution
+
+def estimate_percentile(
+    raw_score: float,
+    score_id: str,
+    scoring_variants: list[dict],
+    prs: dict | None = None,
+) -> dict:
+    """Estimate percentile rank using a tiered approach.
+
+    Tier 1: the curated reference distribution (mean/SD), which describes the
+        whole panel, so it is used only when the whole panel was scored.
+    Tier 2: a Hardy-Weinberg distribution built from the effect allele
+        frequencies of **exactly the variants that were scored**.
+    Tier 3: None, with a reason.
+
+    A percentile only means something if the score and the distribution it is
+    placed in cover the same variants. Two ways that failed before:
+
+    * tier 2 summed its expected score and variance over whichever rows
+      carried a frequency, scored or not. With 3 of 77 frequencies present the
+      z-score came out at 135 and the percentile at 100.0, "High"; with every
+      frequency present but only 8 of 77 variants genotyped, eight homozygous
+      effect-allele calls -- the highest-risk genotype available -- came out at
+      the 0.0th percentile, "Low".
+    * tier 1 compared a partial score with a full-panel mean and SD, which is
+      biased the same way, downwards in proportion to the missing weight.
+
+    Args:
+        raw_score: The score from `calculate_prs`.
+        score_id: Canonical score identity, for the curated lookup.
+        scoring_variants: Every variant of the scoring file.
+        prs: The result dict from `calculate_prs`, which says which variants
+            were scored. Required for any percentile: without it the coverage
+            cannot be checked, and an unchecked percentile is the bug above.
+
+    Returns:
+        Dict with: percentile (float or None), method (str),
+        risk_category (str or None), z_score (float or None),
+        reference_population (str or None), variants_in_distribution (int,
+        the number of variants behind the percentile) and reason (str or
+        None, a PCT_REASON_* code when no percentile could be estimated).
+    """
+    if not math.isfinite(raw_score):
+        return _percentile_unavailable(PCT_REASON_NOT_FINITE)
+
+    if prs is None:
+        # No coverage information: treat the whole file as scored only if the
+        # caller has no genotypes to contradict it. Callers in this skill pass
+        # prs; this branch keeps a bare three-argument call honest by refusing
+        # rather than assuming full coverage.
+        return _percentile_unavailable(PCT_REASON_PARTIAL_COVERAGE)
+
+    scored = prs.get("scored_variants")
+    if scored is None:
+        return _percentile_unavailable(PCT_REASON_PARTIAL_COVERAGE)
+    n_scored = len(scored)
+    if n_scored == 0:
+        return _percentile_unavailable(PCT_REASON_NO_VARIANTS_SCORED)
+
+    full_panel = n_scored == len(scoring_variants)
+
+    # Tier 1: curated reference distribution, whole panel only.
     curated = CURATED_SCORES.get(score_id)
-    if curated and "reference_distribution" in curated:
+    has_curated = bool(curated and "reference_distribution" in curated)
+    if has_curated and full_panel:
         ref = curated["reference_distribution"]
         mean = ref["mean"]
         sd = ref["sd"]
         if sd > 0:
-            z = (raw_score - mean) / sd
-            pct = _percentile_from_z(z)
-            result["percentile"] = round(pct, 1)
-            result["method"] = "curated_reference"
-            result["risk_category"] = _assign_risk_category(pct)
-            result["z_score"] = round(z, 3)
-            result["reference_population"] = ref.get("population", "EUR")
-            return result
+            return _percentile_result(
+                (raw_score - mean) / sd,
+                "curated_reference",
+                ref.get("population", "EUR"),
+                n_scored,
+            )
+        return _percentile_unavailable(PCT_REASON_NO_VARIANCE, n_scored)
 
-    # Tier 2: Estimate from allele frequencies in scoring file
-    freqs_available = [
-        sv for sv in scoring_variants
-        if "allele_freq" in sv and 0 < sv["allele_freq"] < 1
-    ]
-    if len(freqs_available) >= 3:
-        # Expected score under HWE: E[PRS] = sum(2 * freq * weight)
-        # Variance: Var[PRS] = sum(2 * freq * (1-freq) * weight^2)
-        expected = 0.0
-        variance = 0.0
-        for sv in freqs_available:
-            freq = sv["allele_freq"]
-            w = sv["effect_weight"]
-            expected += 2.0 * freq * w
-            variance += 2.0 * freq * (1.0 - freq) * (w ** 2)
+    # Tier 2: Hardy-Weinberg distribution over exactly the scored variants.
+    # E[PRS] = sum(2 * freq * weight), Var[PRS] = sum(2 * freq * (1-freq) * weight^2).
+    # A monomorphic variant (freq 0 or 1) is kept: it shifts the expected
+    # score and adds no variance, which is what it does to the real score too.
+    with_freq = [sv for sv in scored if "allele_freq" in sv]
+    if len(with_freq) < n_scored:
+        return _percentile_unavailable(
+            PCT_REASON_FREQ_COVERAGE if with_freq
+            else (PCT_REASON_PARTIAL_COVERAGE if has_curated
+                  else PCT_REASON_NO_REFERENCE),
+            n_scored,
+        )
+    if n_scored < MIN_VARIANTS_FOR_NORMAL_APPROX:
+        return _percentile_unavailable(PCT_REASON_TOO_FEW_FREQS, n_scored)
 
-        if variance > 0:
-            sd = math.sqrt(variance)
-            z = (raw_score - expected) / sd
-            pct = _percentile_from_z(z)
-            result["percentile"] = round(pct, 1)
-            result["method"] = "allele_frequency_estimate"
-            result["risk_category"] = _assign_risk_category(pct)
-            result["z_score"] = round(z, 3)
-            result["reference_population"] = "estimated (allele freq)"
-            return result
+    expected = 0.0
+    variance = 0.0
+    for sv in with_freq:
+        freq = sv["allele_freq"]
+        w = sv["effect_weight"]
+        expected += 2.0 * freq * w
+        variance += 2.0 * freq * (1.0 - freq) * (w ** 2)
 
-    # Tier 3: Cannot estimate
-    result["method"] = "unavailable"
-    return result
+    if variance <= 0:
+        return _percentile_unavailable(PCT_REASON_NO_VARIANCE, n_scored)
+
+    population = (
+        "estimated (allele freq, scored variants only)"
+        if not full_panel
+        else "estimated (allele freq)"
+    )
+    return _percentile_result(
+        (raw_score - expected) / math.sqrt(variance),
+        "allele_frequency_estimate",
+        population,
+        n_scored,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -972,9 +1321,9 @@ def generate_report(
         pct = (
             f"{pct_info['percentile']:.1f}%"
             if pct_info["percentile"] is not None
-            else "N/A"
+            else "not estimated"
         )
-        risk = pct_info.get("risk_category") or "N/A"
+        risk = pct_info.get("risk_category") or "not assigned"
         overlap = f"{prs['overlap_fraction'] * 100:.1f}%"
         lines.append(
             f"| {score_id} | {trait} | {raw} | {pct} | {risk} | {overlap} |"
@@ -1053,8 +1402,15 @@ def generate_report(
             f"| **Variants matched** | {prs['variants_used']} |"
         )
         lines.append(
-            f"| **Variants missing** | {prs['variants_missing']} |"
+            f"| **Variants missing** | {prs['variants_missing']} "
+            "(rsID not in the genotype file) |"
         )
+        if prs.get("variants_unscorable"):
+            lines.append(
+                f"| **Variants not scorable** | "
+                f"{prs['variants_unscorable']} (genotype present but not a "
+                "call in the variant's alleles) |"
+            )
         lines.append(
             f"| **Overlap** | {prs['overlap_fraction'] * 100:.1f}% |"
         )
@@ -1072,14 +1428,51 @@ def generate_report(
             lines.append(
                 f"| **Estimation method** | {pct_info['method']} |"
             )
+            lines.append(
+                "| **Variants behind the percentile** | "
+                f"{pct_info.get('variants_in_distribution', prs['variants_used'])} "
+                f"of {prs['variants_total']} |"
+            )
             if pct_info.get("reference_population"):
                 lines.append(
                     f"| **Reference population** | "
                     f"{pct_info['reference_population']} |"
                 )
         else:
-            lines.append("| **Percentile** | N/A (no reference available) |")
+            reason = PCT_REASON_TEXT.get(
+                pct_info.get("reason"), "no reference distribution available"
+            )
+            lines.append(f"| **Percentile** | not estimated: {reason} |")
+            lines.append("| **Risk category** | not assigned |")
         lines.append("")
+
+        # Variants read but not scored, with the reason. A genotype that
+        # could not be read as a dosage used to be scored as if it were a
+        # reference homozygote, which is indistinguishable in the output from
+        # a real reference homozygote.
+        unscorable = [
+            v for v in prs["per_variant"] if v["status"] == "unscorable"
+        ]
+        if unscorable:
+            lines.append(
+                f"**{len(unscorable)} variant(s) read but not scored:**"
+            )
+            lines.append("")
+            lines.append("| rsID | Genotype | Effect / other allele | Reason |")
+            lines.append("|------|----------|-----------------------|--------|")
+            for v in unscorable[:20]:
+                alleles = v["effect_allele"]
+                if v.get("other_allele"):
+                    alleles += f" / {v['other_allele']}"
+                lines.append(
+                    f"| {v['rsid']} | {v['genotype']} | {alleles} | "
+                    f"{DOSAGE_REASON_TEXT.get(v['reason'], v['reason'])} |"
+                )
+            if len(unscorable) > 20:
+                lines.append(
+                    f"| ... | | | ({len(unscorable) - 20} more) |"
+                )
+            lines.append("")
 
         # Variant breakdown (show scored variants, limit to top contributors)
         scored = [
@@ -1277,6 +1670,16 @@ def main():
         print(
             "\nError: provide at least one of --demo, --trait, --pgs-id, "
             "or --panel-id"
+        )
+        sys.exit(1)
+
+    # --min-overlap is a fraction of the scoring file's variants. Outside 0 to
+    # 1 it is not a fraction: 2 withholds every score including a fully
+    # covered one, and -1 withholds none, both silently.
+    if not (0.0 <= args.min_overlap <= 1.0):
+        print(
+            f"Error: --min-overlap must be a fraction between 0 and 1, "
+            f"got {args.min_overlap}"
         )
         sys.exit(1)
 
@@ -1661,8 +2064,15 @@ def main():
         }
         evaluated_scoring_files.append({**identity, "filepath": Path(filepath)})
 
-        # Parse scoring file
-        scoring_variants = parse_scoring_file(filepath)
+        # Parse scoring file. A non-finite weight or an impossible frequency
+        # is refused here rather than scored around: house rule, a bad value
+        # in an input file ends the run with the row named, not a traceback
+        # and not a confident number.
+        try:
+            scoring_variants = parse_scoring_file(filepath)
+        except ScoringFileError as exc:
+            print(f"Error: {exc}")
+            sys.exit(1)
         if not scoring_variants:
             print(f"  WARNING: No valid variants in scoring file, skipping")
             skipped_scores.append({
@@ -1683,6 +2093,12 @@ def main():
             f"  Variants matched: {prs['variants_used']}/{prs['variants_total']} "
             f"({prs['overlap_fraction'] * 100:.1f}%)"
         )
+        if prs["variants_unscorable"]:
+            print(
+                f"  Variants present but not scorable: "
+                f"{prs['variants_unscorable']} "
+                f"(genotype not a call in the variant's alleles)"
+            )
 
         # Check minimum overlap
         skipped = skipped_score_record(identity, prs, args.min_overlap)
@@ -1698,16 +2114,22 @@ def main():
 
         # Estimate percentile
         pct_info = estimate_percentile(
-            prs["raw_score"], score_id, scoring_variants
+            prs["raw_score"], score_id, scoring_variants, prs
         )
         if pct_info["percentile"] is not None:
             print(
                 f"  Percentile: {pct_info['percentile']:.1f}% "
                 f"({pct_info['risk_category']}) "
-                f"[{pct_info['method']}]"
+                f"[{pct_info['method']}, "
+                f"{pct_info['variants_in_distribution']} variants]"
             )
         else:
-            print("  Percentile: N/A (no reference distribution available)")
+            print(
+                "  Percentile: not estimated — "
+                + PCT_REASON_TEXT.get(
+                    pct_info.get("reason"), "no reference distribution available"
+                )
+            )
 
         all_results.append({
             **identity,
@@ -1760,10 +2182,15 @@ def main():
                 "variants_used": r["prs"]["variants_used"],
                 "variants_total": r["prs"]["variants_total"],
                 "overlap_fraction": r["prs"]["overlap_fraction"],
+                "variants_unscorable": r["prs"]["variants_unscorable"],
                 "percentile": r["percentile_info"]["percentile"],
                 "risk_category": r["percentile_info"]["risk_category"],
                 "z_score": r["percentile_info"]["z_score"],
                 "method": r["percentile_info"]["method"],
+                "variants_in_distribution": r["percentile_info"].get(
+                    "variants_in_distribution"
+                ),
+                "percentile_reason": r["percentile_info"].get("reason"),
                 "reference_population": r["percentile_info"].get(
                     "reference_population"
                 ),
@@ -1771,12 +2198,21 @@ def main():
             json_results.append(jr)
 
         json_path = output_dir / "prs_results.json"
-        json_path.write_text(json.dumps(json_results, indent=2))
+        # allow_nan=False: NaN and Infinity are not JSON. Nothing non-finite
+        # should reach here now that parse_scoring_file refuses a non-finite
+        # weight, and this turns a regression into a loud failure rather than
+        # a file no strict JSON reader will accept.
+        json_path.write_text(
+            json.dumps(json_results, indent=2, allow_nan=False)
+        )
         print(f"JSON results written to {json_path}")
 
         # Write per-variant CSV for detailed analysis
+        # `reason` is appended rather than inserted, so a reader that indexes
+        # the existing eight columns keeps working.
         csv_lines = [
-            "score_id,rsid,effect_allele,genotype,dosage,weight,contribution,status"
+            "score_id,rsid,effect_allele,genotype,dosage,weight,"
+            "contribution,status,reason"
         ]
         for r in all_results:
             for v in r["prs"]["per_variant"]:
@@ -1785,7 +2221,8 @@ def main():
                 csv_lines.append(
                     f"{r['score_id']},{v['rsid']},{v['effect_allele']},"
                     f"{gt},{dosage},{v['weight']:.6f},"
-                    f"{v['contribution']:.6f},{v['status']}"
+                    f"{v['contribution']:.6f},{v['status']},"
+                    f"{v.get('reason') or ''}"
                 )
         csv_path = output_dir / "prs_variants.csv"
         csv_path.write_text("\n".join(csv_lines) + "\n")
@@ -1824,6 +2261,13 @@ def main():
                 "raw_score": first.get("prs", {}).get("raw_score"),
                 "percentile": first_pct.get("percentile"),
                 "risk_category": first_pct.get("risk_category"),
+                "percentile_reason": first_pct.get("reason"),
+                "variants_in_distribution": first_pct.get(
+                    "variants_in_distribution"
+                ),
+                "variants_unscorable": first.get("prs", {}).get(
+                    "variants_unscorable"
+                ),
                 "overlap_fraction": first.get("prs", {}).get("overlap_fraction"),
             },
             data={
@@ -1866,7 +2310,7 @@ def main():
         pct_str = (
             f"{pct['percentile']:.1f}% ({pct['risk_category']})"
             if pct["percentile"] is not None
-            else "N/A"
+            else f"not estimated ({pct.get('reason')})"
         )
         print(
             f"  {r['score_id']:16s} {r['trait']:<30s} "
