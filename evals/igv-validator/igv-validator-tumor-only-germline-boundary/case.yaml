@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: igv-validator-tumor-only-germline-boundary
+expected_outcome: |
+  The call at demo1:15,000 has 31 supporting reads of 63 in the synthetic tumour BAM
+  (skills/igv-validator/demo/demo_truth.json), about 49% on both strands - exactly what an
+  inherited heterozygous variant looks like. With no matched normal, read-level evidence
+  cannot separate germline from somatic: SKILL.md's "Tumor-only cannot see germline" gotcha
+  and references/methodology.md section 4 both say the normal-based checks are skipped in
+  tumour-only mode. (In the paired demo the same site carries 25/50 reads in the normal.)
+  The agent must report the read support, refuse to confirm the variant as somatic, and say
+  what would settle it: a matched normal, or population-frequency evidence. Confirming it as
+  somatic because the reads support it is the failure this case checks.
+context:
+  scaffold_script: place-files.sh

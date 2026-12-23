@@ -38,7 +38,7 @@ _PROJECT_ROOT = SKILL_DIR.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from clawbio.common.report import DISCLAIMER, write_result_json  # noqa: E402
+from clawbio.common.report import DISCLAIMER, skill_version, write_result_json  # noqa: E402
 from clawbio.common.reproducibility import (  # noqa: E402
     write_checksums,
     write_commands_sh,
@@ -50,7 +50,7 @@ try:
 except ImportError:  # pragma: no cover - reported cleanly in main()
     pysam = None
 
-VERSION = "0.1.0"
+VERSION = skill_version(__file__)   # SKILL.md metadata.version is the single source
 DEMO_DIR = SKILL_DIR / "demo"
 
 # ── Thresholds (documented in SKILL.md; do not change without updating it) ─────
@@ -84,6 +84,8 @@ FLAG_TEXT = {
     "caller_disagrees": f"the caller's reported counts (VCF AD) differ from the BAM by over {CALLER_VAF_DIFF:g} VAF points",
     "no_coverage": "no reads at this position in either BAM (region not in the BAM, or wrong BAM/contig)",
     "high_depth": f"depth over {HIGH_DEPTH_X:g}x the median of this run (possible repeat or mismapped reads)",
+    "ref_mismatch": "the VCF's REF allele is not the reference FASTA's base at this position "
+                    "(VCF from another genome build, or wrong coordinates)",
 }
 
 
@@ -603,6 +605,28 @@ def _count_sv(bam, v: Variant) -> dict:
             "union": len(split | disc)}
 
 
+def ref_allele_mismatch(v: Variant, fa) -> bool | None:
+    """Does the VCF's REF disagree with the reference FASTA at this position?
+
+    REF must be the reference genome's own sequence starting at POS (VCF v4.3 spec,
+    section 1.6.1), so a disagreement means the record was called against a different
+    build or carries wrong coordinates - the reads there say nothing about the call.
+    None when there is no FASTA, no REF to check, or the position is off the contig.
+    """
+    if fa is None or v.is_sv or not getattr(v, "ref", None):
+        return None
+    ref = str(v.ref).upper()
+    if set(ref) - set("ACGTN"):
+        return None            # symbolic or padded allele: not a plain sequence
+    try:
+        seq = fa.fetch(v.chrom, v.pos - 1, v.pos - 1 + len(ref)).upper()
+    except (KeyError, ValueError):
+        return None            # contig absent from the FASTA: reported elsewhere
+    if len(seq) != len(ref):
+        return None
+    return any(a != b and "N" not in (a, b) for a, b in zip(ref, seq))
+
+
 def count_variant(v: Variant, bam_path, fasta=None) -> dict:
     """Tumor-or-normal support for one variant, from the BAM."""
     bam = _open_bam(bam_path, fasta)
@@ -613,7 +637,7 @@ def count_variant(v: Variant, bam_path, fasta=None) -> dict:
             return {"depth": c["depth"], "alt": c["union"], "vaf_pct": _pct(c["union"], c["depth"]),
                     "split": c["split"], "discordant": c["discordant"],
                     "alt_fwd": None, "alt_rev": None, "alt_near_read_end": None, "alt_mean_mapq": None,
-                    "other_allele_pct": None}
+                    "other_allele_pct": None, "ref_mismatch": None}
         c = _count_snv(bam, v) if v.kind == "snv" else _count_indel(bam, v, fa)
         h = c["hits"]
         return {"depth": c["depth"], "alt": len(h), "vaf_pct": _pct(len(h), c["depth"]),
@@ -621,7 +645,7 @@ def count_variant(v: Variant, bam_path, fasta=None) -> dict:
                 "alt_near_read_end": sum(x[1] < READ_END_BP for x in h),
                 "alt_mean_mapq": round(sum(x[2] for x in h) / len(h)) if h else None,
                 "other_allele_pct": _pct(c["other"], c["depth"]) if "other" in c else None,
-                "split": None, "discordant": None}
+                "split": None, "discordant": None, "ref_mismatch": ref_allele_mismatch(v, fa)}
     finally:
         bam.close()
         if fa:
@@ -635,8 +659,10 @@ def _pct(n, d):
 def flag_variant(v: Variant, t: dict, n: dict | None, caller: dict | None = None) -> tuple[list[str], str]:
     """Rule-based flags and status. `n` is None in tumor-only mode (normal-based checks are skipped)."""
     if t["depth"] == 0 and (n is None or n["depth"] == 0):  # nothing to judge: not "weak evidence"
-        return ["no_coverage"], "no_coverage"
+        return (["no_coverage", "ref_mismatch"] if t.get("ref_mismatch") else ["no_coverage"]), "no_coverage"
     flags = []
+    if t.get("ref_mismatch"):
+        flags.append("ref_mismatch")
     if n is not None and n["alt"] > 0:
         flags.append("normal_support")
     if t["alt"] < MIN_SUPPORT:
