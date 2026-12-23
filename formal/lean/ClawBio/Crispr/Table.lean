@@ -27,6 +27,10 @@ private def esc (s : String) : String :=
 
 private def str (s : String) : String := "\"" ++ esc s ++ "\""
 
+def guideJson (x : Guide) : String :=
+  "{\"lfc\":" ++ toString x.lfc
+    ++ ",\"wellCovered\":" ++ (if x.wellCovered then "true" else "false") ++ "}"
+
 def tableRow (i : Input) : String :=
   let g := geneOf i
   "{" ++ String.intercalate "," [
@@ -34,10 +38,13 @@ def tableRow (i : Input) : String :=
     "\"median2\":" ++ toString i.median2,
     "\"ess\":" ++ toString i.ess,
     "\"drug\":" ++ toString i.drug,
-    "\"lfcs\":[" ++ String.intercalate "," (g.lfcs.map toString) ++ "]",
-    "\"guideCount\":" ++ toString g.lfcs.length,
+    "\"covered\":" ++ toString i.covered,
+    "\"guides\":[" ++ String.intercalate "," (g.guides.map guideJson) ++ "]",
+    "\"guideCount\":" ++ toString (guideCount g),
+    "\"wellCoveredCount\":" ++ toString (wellCoveredCount g),
     "\"score\":" ++ toString (scoreOfGene g),
-    "\"priority\":" ++ str (render (priorityOf g))
+    "\"priority\":" ++ str (render (priorityOf g)),
+    "\"reason\":" ++ str (renderReason (reasonOf g))
   ] ++ "}"
 
 def tableJson : String :=

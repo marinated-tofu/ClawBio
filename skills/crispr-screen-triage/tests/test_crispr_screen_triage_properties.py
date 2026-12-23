@@ -2,28 +2,25 @@
 
 The properties follow the table in AGENTS.md, "Property-based tests for maths
 and parsing", for the triage score and the `_priority` step function. The
-`xfail(strict=True)` tests at the bottom record defects found against this
-code, each reproduced by running it rather than by reading it. They are
-recorded and not patched: a change to a triage threshold is a
-functional-genomics decision.
+tests below the first divider began as strict xfails recording defects found
+against this code; the code is fixed and the markers are gone, so each one now
+guards the fix. Each defect's docstring says what the old behaviour was.
 
 The same decision layer is mirrored in Lean under
 `formal/lean/ClawBio/Crispr/`, where the properties below are proved over
-every input in a boundary-value space rather than sampled, and the defects are
-stated as theorems in `Findings.lean`.
+every input in a boundary-value space rather than sampled.
 
 Two of the usual probes have nothing to bite on here: the skill computes no
 p-value, FDR or multiple-testing correction at all, by design (`SKILL.md`:
 "This is not a canonical statistical screen caller"), so there is no
 significance threshold to sit exactly on and no empty correction set. The
-`low_count` flag is the only coverage check the skill makes, and
-`test_a_low_coverage_gene_can_be_called_high` is what became of probing it.
+`low_count` flag is the only coverage check the skill makes, and the evidence
+gate below is what became of probing it.
 """
 
 from __future__ import annotations
 
 import importlib.util
-import itertools
 import json
 import math
 import subprocess
@@ -133,8 +130,9 @@ def test_annotations_alone_never_make_a_top_hit(lfcs, ess, drug):
     """A gene with no depletion and in-range annotations tops out at 0.45.
 
     This is the rule that keeps a gene with no screen signal out of
-    `top_hits`. It holds only inside the 0-to-1 range `SKILL.md` documents;
-    see `test_an_out_of_range_annotation_alone_makes_a_top_hit`.
+    `top_hits`. It holds because `load_counts` and `triage_genes` now refuse
+    an annotation outside the 0-to-1 range `SKILL.md` documents; see
+    `test_an_out_of_range_annotation_is_refused`.
     """
     assert call(lfcs, ess, drug)["priority"] == "watch"
 
@@ -195,157 +193,267 @@ def test_a_gene_with_no_guides_is_rejected(tmp_path):
     )
     with pytest.raises(ValueError, match="no guides"):
         MODULE.load_counts(empty)
+    # And nothing downstream assumes a gene exists: `_median` is only ever
+    # reached through a gene that has at least one guide.
+    result = MODULE.triage_genes([])
+    assert result["genes"] == result["guides"] == result["top_hits"] == []
+    assert result["summary"] == {
+        "gene_count": 0,
+        "guide_count": 0,
+        "top_hit_count": 0,
+        "withheld_gene_count": 0,
+    }
+
+
+def test_a_genes_annotations_are_the_mean_over_its_guides():
+    """The annotations are per gene but supplied per guide row.
+
+    `SKILL.md` says the gene value is the mean, so rows that disagree are
+    averaged rather than refused. Pinned here because nothing else states what
+    happens when a file gives one gene two different druggabilities.
+    """
+    rows = [
+        guide("g0", DEPTH - 1, round(DEPTH * 2**-2.0) - 1, 1.0, 1.0),
+        guide("g1", DEPTH - 1, round(DEPTH * 2**-2.0) - 1, 0.0, 0.0),
+    ]
+    gene = MODULE.triage_genes(rows)["genes"][0]
+    assert gene["essentiality"] == gene["druggability"] == 0.5
 
 
 # --------------------------------------------------------------------------
-# Defects. Each is reproduced by running this code, and mirrored by a theorem
-# in formal/lean/ClawBio/Crispr/Findings.lean.
+# The evidence gate, and the input checks. Each test below was a strict xfail
+# against the earlier code; the marker is gone because the behaviour is fixed.
 # --------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "_priority never reads guide_count, so a single guide is enough for a "
-        "high call. No screen method calls a gene on one guide: a lone dropout "
-        "is as likely to be a cutting-site artefact or a cloning skew as a real "
-        "fitness effect. Recorded, not patched: Findings.singleGuideCanBeHigh."
-    ),
-)
 def test_a_single_guide_gene_is_not_called_high():
-    """A gene with fewer than two guides never gets a confident hit call."""
-    gene = call([-2.0], 0.0, 1.0)
-    assert gene["guide_count"] == 1
-    assert gene["priority_score"] == 1.35
-    assert gene["priority"] != "high"
+    """A gene with fewer than two guides never gets a confident hit call.
 
+    A lone dropout is as likely to be a cutting-site artefact, an off-target
+    effect or a cloning skew as a real fitness effect, so no screen method
+    calls a gene on one guide. The score is still reported: only the label is
+    withheld, and the gene stays in the table.
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "triage_genes computes low_count = control + treatment < 100 for every "
-        "guide and reports low_count_guides per gene, but _priority never "
-        "consults it. 20 control reads and none after treatment is the classic "
-        "low-coverage dropout artefact and is called high on its own. "
-        "Recorded, not patched: Findings.lowCoverageCanBeHigh."
-    ),
-)
-def test_a_low_coverage_gene_can_be_called_high():
-    """A gene with no guide above the read cutoff never gets a confident call."""
-    result = MODULE.triage_genes([guide("g0", 20.0, 0.0, 0.0, 0.0)])
+    Proved over the whole model space as
+    `ClawBio.Crispr.Rules.topHitNeedsTwoWellCoveredGuides`.
+    """
+    result = MODULE.triage_genes(from_lfcs([-2.0], 0.0, 1.0))
     gene = result["genes"][0]
-    assert gene["low_count_guides"] == gene["guide_count"] == 1
-    assert gene["median_log2_fold_change"] == -4.392
-    assert gene["priority"] != "high"
+    assert gene["guide_count"] == 1
+    assert gene["priority_score"] == 1.35, "the score itself is unchanged"
+    assert gene["priority"] == "watch"
+    assert gene["priority_reason"] == "insufficient_guides"
+    assert result["top_hits"] == []
+    assert result["genes"] == [gene], "a withheld gene stays visible"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "load_counts coerces essentiality and druggability with float() and "
-        "checks nothing else, so a column on another scale (a percentage, a raw "
-        "DepMap or ChEMBL figure) passes into the weighted sum. A gene enriched "
-        "two-fold with druggability 3.25 is a medium top hit and outranks a gene "
-        "depleted to the documented -1.0 median. Recorded, not patched: "
-        "Findings.outOfRangeAnnotationAloneIsATopHit."
-    ),
-)
-def test_an_out_of_range_annotation_alone_makes_a_top_hit():
-    """An annotation outside 0 to 1 never makes an undepleted gene a top hit."""
-    enriched = call([2.0], 0.0, 3.25)
-    assert enriched["priority"] == "watch"
-    assert enriched["priority_score"] > call([-1.0], 0.0, 0.0)["priority_score"]
+def test_a_low_coverage_gene_is_not_called_high():
+    """A gene with too few well-covered guides never gets a confident call.
+
+    `triage_genes` has always computed `low_count = control + treatment < 100`
+    per guide; now a gene needs `MIN_WELL_COVERED_GUIDES` guides above that
+    cutoff before `_priority` is consulted. 20 control reads and none after
+    treatment is a 4.4-fold log2 dropout on 20 reads, which is the classic
+    low-coverage artefact.
+    """
+    result = MODULE.triage_genes(
+        [guide("g0", 20.0, 0.0, 0.0, 0.0), guide("g1", 21.0, 0.0, 0.0, 0.0)]
+    )
+    gene = result["genes"][0]
+    assert gene["guide_count"] == 2
+    assert gene["low_count_guides"] == 2
+    assert gene["well_covered_guides"] == 0
+    assert gene["median_log2_fold_change"] == -4.425
+    assert gene["priority_score"] > 1.35, "the score still says depleted"
+    assert gene["priority"] == "watch"
+    assert gene["priority_reason"] == "low_coverage"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "An infinite annotation makes the score infinite, which clears both "
-        "cutoffs, so NaN/infinity does reach a confident result: the first row "
-        "of the AGENTS.md property table. float('inf') is what a division by a "
-        "zero denominator upstream produces, and load_counts accepts it."
-    ),
-)
-def test_an_infinite_annotation_never_produces_a_confident_call():
-    """NaN and infinity never produce a confident result."""
-    gene = call([-2.0], float("inf"), 0.0)
+def test_one_well_covered_guide_out_of_three_is_still_low_coverage():
+    """The gate counts well-covered guides, not guides."""
+    result = MODULE.triage_genes(
+        [
+            guide("g0", DEPTH - 1, round(DEPTH * 2**-2.0) - 1, 0.0, 1.0),
+            guide("g1", 20.0, 0.0, 0.0, 1.0),
+            guide("g2", 20.0, 0.0, 0.0, 1.0),
+        ]
+    )
+    gene = result["genes"][0]
+    assert (gene["guide_count"], gene["well_covered_guides"]) == (3, 1)
+    assert gene["priority_reason"] == "low_coverage"
     assert gene["priority"] == "watch"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "A NaN count makes every comparison in sorted() false, so _median "
-        "returns whichever element the input order leaves in the middle. The "
-        "gene's label then depends on the order of the rows in the CSV: the "
-        "same three guides give watch or high depending on which row is first. "
-        "Output does not depend on input order, from the AGENTS.md table."
-    ),
-)
-def test_a_nan_count_makes_the_call_depend_on_row_order():
-    """A gene's call never depends on the order of its guides."""
-    rows = [
-        guide("g1", 1000.0, 10.0, 0.5, 0.5),
-        guide("g2", float("nan"), 10.0, 0.5, 0.5),
-        guide("g3", 1000.0, 900.0, 0.5, 0.5),
-    ]
-    calls = {
-        MODULE.triage_genes(list(order))["genes"][0]["priority"]
-        for order in itertools.permutations(rows)
-    }
-    assert calls == {"watch"}, calls
+def test_two_well_covered_guides_are_enough_for_a_hit():
+    """The gate does not hide a real hit: the check against over-correction."""
+    result = MODULE.triage_genes(from_lfcs([-2.0, -2.0], 0.0, 1.0))
+    gene = result["genes"][0]
+    assert (gene["guide_count"], gene["well_covered_guides"]) == (2, 2)
+    assert gene["priority_reason"] is None
+    assert gene["priority"] == "high"
+    assert result["top_hits"] == [gene]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "load_counts validates that the count columns are numeric but not that "
-        "they are counts. A control count of -1 makes the denominator "
-        "(control + 1.0) zero and triage_genes raises an uncaught "
-        "ZeroDivisionError, so the CLI exits with a traceback rather than the "
-        "'ERROR: ...' message every other malformed input gets. Any other "
-        "negative count raises ValueError('math domain error'), which main() "
-        "does catch but reports with no mention of the column or the row."
-    ),
+@given(
+    lfcs=st.lists(st.floats(-8, 8), min_size=1, max_size=4),
+    covered=st.lists(st.booleans(), min_size=1, max_size=4),
+    ess=annotations,
+    drug=annotations,
 )
-def test_a_negative_count_is_rejected_cleanly(tmp_path):
-    """A malformed input is reported, not raised through the CLI."""
-    bad = tmp_path / "negative.csv"
-    bad.write_text(
-        "guide_id,gene,control_count,treatment_count,essentiality,druggability\n"
-        "g1,X,-1,10,0.5,0.5\n",
+@settings(deadline=None)
+def test_a_top_hit_always_has_two_well_covered_guides(lfcs, covered, ess, drug):
+    """The gate, as a property over mixed coverage.
+
+    A low-coverage guide cannot carry an arbitrary fold change — there are not
+    enough reads to express the ratio — so each guide here is either deep or
+    shallow at the same nominal fold change, and only the coverage varies.
+    """
+    rows = []
+    for index, (lfc, deep) in enumerate(zip(lfcs, covered)):
+        depth = DEPTH if deep else 20.0
+        treated = max(0.0, round(depth * 2**lfc) - 1)
+        rows.append(guide(f"g{index}", depth - 1, treated, ess, drug))
+    result = MODULE.triage_genes(rows)
+    gene = result["genes"][0]
+    if gene["priority"] != "watch":
+        assert gene["well_covered_guides"] >= MODULE.MIN_WELL_COVERED_GUIDES
+        assert gene["priority_reason"] is None
+    assert gene["well_covered_guides"] == gene["guide_count"] - gene["low_count_guides"]
+
+
+@given(
+    control=st.floats(0, 1e6),
+    treated=st.floats(0, 1e6),
+    ess=annotations,
+    drug=annotations,
+)
+@settings(deadline=None)
+def test_every_in_range_input_is_accepted(control, treated, ess, drug):
+    """No valid input is refused: the other check against over-correction.
+
+    Any finite non-negative counts and any annotations in 0 to 1 are scored.
+    """
+    gene = MODULE.triage_genes([guide("g0", control, treated, ess, drug)])["genes"][0]
+    assert math.isfinite(gene["priority_score"])
+    assert gene["priority"] == "watch", "one guide, so the gate holds it"
+
+
+# --------------------------------------------------------------------------
+# Input checks. Every one of these raises through load_counts' existing clean
+# error path, so the CLI reports it and exits 2 rather than raising.
+# --------------------------------------------------------------------------
+
+
+def write_csv(tmp_path: Path, body: str) -> Path:
+    path = tmp_path / "input.csv"
+    path.write_text(
+        "guide_id,gene,control_count,treatment_count,essentiality,druggability\n" + body,
         encoding="utf-8",
     )
+    return path
+
+
+@pytest.mark.parametrize(
+    "body, column",
+    [
+        ("g1,X,1000,10,nan,0.5\n", "essentiality"),
+        ("g1,X,1000,10,inf,0.5\n", "essentiality"),
+        ("g1,X,1000,10,0.5,-inf\n", "druggability"),
+        ("g1,X,nan,10,0.5,0.5\n", "control_count"),
+        ("g1,X,1000,inf,0.5,0.5\n", "treatment_count"),
+    ],
+)
+def test_a_non_finite_value_is_refused_naming_the_row_and_column(tmp_path, body, column):
+    """NaN and infinity never reach the arithmetic.
+
+    A NaN makes every comparison in `sorted()` false, so `_median` returned
+    whichever guide the row order left in the middle, and a gene's label
+    depended on the order of the rows in the CSV. An infinite annotation made
+    the score infinite, which cleared both cutoffs.
+    """
+    with pytest.raises(ValueError, match=f"Row 2: column {column} must be a finite number"):
+        MODULE.load_counts(write_csv(tmp_path, body))
+
+
+@pytest.mark.parametrize("value", ["-1", "-0.001", "1.001", "3.25", "100"])
+def test_an_out_of_range_annotation_is_refused(tmp_path, value):
+    """An annotation outside 0 to 1 is refused, naming the row and column.
+
+    `load_counts` used to coerce these columns with `float()` and check
+    nothing else, so a column on another scale (a percentage, a raw DepMap or
+    ChEMBL figure, a sign error) passed into the weighted sum, and a gene
+    enriched two-fold with druggability 3.25 was reported as a top hit.
+    """
+    with pytest.raises(ValueError, match="Row 2: column druggability must be between 0 and 1"):
+        MODULE.load_counts(write_csv(tmp_path, f"g1,X,1000,10,0.5,{value}\n"))
+
+
+@pytest.mark.parametrize("body, column", [
+    ("g1,X,-1,10,0.5,0.5\n", "control_count"),
+    ("g1,X,-5,10,0.5,0.5\n", "control_count"),
+    ("g1,X,10,-1,0.5,0.5\n", "treatment_count"),
+])
+def test_a_negative_count_is_refused(tmp_path, body, column):
+    """A negative count is refused rather than raising out of the arithmetic.
+
+    A control count of -1 made the denominator `control + 1.0` zero and
+    `triage_genes` raised an uncaught `ZeroDivisionError`; anything more
+    negative raised `ValueError("math domain error")` from `math.log2`.
+    """
+    with pytest.raises(ValueError, match=f"Row 2: column {column} must not be negative"):
+        MODULE.load_counts(write_csv(tmp_path, body))
+
+
+@pytest.mark.parametrize("body", [
+    "g1,X,-1,10,0.5,0.5\n",
+    "g1,X,1000,10,nan,0.5\n",
+    "g1,X,1000,10,0.5,3.25\n",
+    "g1,X,1000,notanumber,0.5,0.5\n",
+])
+def test_the_cli_reports_a_bad_value_without_a_traceback(tmp_path, body):
+    """Every refusal goes through the CLI's existing clean error path."""
     proc = subprocess.run(
-        [sys.executable, str(MODULE_PATH), "--input", str(bad), "--output", str(tmp_path / "out")],
+        [
+            sys.executable,
+            str(MODULE_PATH),
+            "--input",
+            str(write_csv(tmp_path, body)),
+            "--output",
+            str(tmp_path / "out"),
+        ],
         capture_output=True,
         text=True,
+        check=False,
     )
     assert "Traceback" not in proc.stderr, proc.stderr
+    assert proc.stderr.startswith("ERROR: Row 2: column "), proc.stderr
     assert proc.returncode == 2
+    assert not (tmp_path / "out").exists(), "nothing is written for a refused input"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "json.dumps writes bare NaN and Infinity tokens, which RFC 8259 does "
-        "not allow, so result.json stops being machine-readable for any strict "
-        "parser (JSON.parse, jq, serde_json) as soon as one annotation is "
-        "missing or infinite. Python's own json.load accepts them, which is why "
-        "the skill's tests do not see it."
-    ),
-)
-def test_result_json_is_valid_json_with_a_missing_annotation(tmp_path):
-    """result.json parses under a strict JSON parser."""
-    src = tmp_path / "nan.csv"
-    src.write_text(
-        "guide_id,gene,control_count,treatment_count,essentiality,druggability\n"
-        "g1,X,1000,10,nan,0.5\n",
-        encoding="utf-8",
-    )
+def test_triage_genes_refuses_a_bad_value_when_called_as_a_library(tmp_path):
+    """The check is not only in the file reader.
+
+    `triage_genes` is importable and the Lean mirror in formal/lean models it,
+    not `load_counts`, so the same values are refused here, named by guide.
+    """
+    with pytest.raises(ValueError, match="Guide 'g0': column essentiality must be a finite"):
+        MODULE.triage_genes([guide("g0", 1000.0, 10.0, float("nan"), 0.5)])
+    with pytest.raises(ValueError, match="Guide 'g0': column control_count must not be negative"):
+        MODULE.triage_genes([guide("g0", -1.0, 10.0, 0.5, 0.5)])
+
+
+def test_result_json_is_strictly_valid(tmp_path):
+    """result.json parses under a parser that rejects NaN and Infinity.
+
+    RFC 8259 has no NaN or Infinity token, so a strict parser (JSON.parse, jq,
+    serde_json) rejected the whole file as soon as one annotation was missing.
+    The writer now passes `allow_nan=False`, which would raise rather than
+    write one.
+    """
     out = tmp_path / "out"
     subprocess.run(
-        [sys.executable, str(MODULE_PATH), "--input", str(src), "--output", str(out)],
+        [sys.executable, str(MODULE_PATH), "--demo", "--output", str(out)],
         capture_output=True,
         text=True,
         check=True,
@@ -354,4 +462,57 @@ def test_result_json_is_valid_json_with_a_missing_annotation(tmp_path):
     def reject(token: str):
         raise ValueError(f"not valid JSON: {token}")
 
-    json.loads((out / "result.json").read_text(), parse_constant=reject)
+    parsed = json.loads((out / "result.json").read_text(), parse_constant=reject)
+    assert parsed["summary"]["withheld_gene_count"] == 0
+
+
+def test_a_repeated_guide_id_is_refused(tmp_path):
+    """One row per guide: a repeated guide_id is an error, not two guides.
+
+    Found while attacking the evidence gate. A duplicated row counted one
+    sgRNA twice, so a single well-covered guide pasted in twice cleared the
+    two-guide gate and was called `high` again. It also skews the median,
+    which is why the check is in `triage_genes` and not only in the reader.
+    """
+    body = "g1,X,1048575,262143,0.0,1.0\n" * 2
+    with pytest.raises(ValueError, match="Row 3: guide_id 'g1' appears more than once"):
+        MODULE.load_counts(write_csv(tmp_path, body))
+    rows = [
+        guide("g1", DEPTH - 1, round(DEPTH * 2**-2.0) - 1, 0.0, 1.0),
+        guide("g1", DEPTH - 1, round(DEPTH * 2**-2.0) - 1, 0.0, 1.0),
+    ]
+    with pytest.raises(ValueError, match=r"guide_id appears more than once: \['g1'\]"):
+        MODULE.triage_genes(rows)
+
+
+def test_the_report_table_agrees_with_result_json(tmp_path):
+    """Every number in report.md is the number in result.json.
+
+    The report is rendered from the same rounded values, so this is an
+    invariant of the writer rather than of the maths; it is the one the reader
+    of the report actually relies on.
+    """
+    out = tmp_path / "out"
+    subprocess.run(
+        [sys.executable, str(MODULE_PATH), "--demo", "--output", str(out)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    result = json.loads((out / "result.json").read_text())
+    table = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in (out / "report.md").read_text().splitlines()
+        if line.startswith("| ") and not line.startswith("| Rank")
+    ]
+    assert len(table) == len(result["genes"])
+    for row, gene in zip(table, result["genes"]):
+        _rank, name, guides_, median, ess, drug, score, priority, reason = row
+        assert name == gene["gene"]
+        assert int(guides_) == gene["guide_count"]
+        assert float(median) == gene["median_log2_fold_change"]
+        assert float(ess) == gene["essentiality"]
+        assert float(drug) == gene["druggability"]
+        assert float(score) == gene["priority_score"]
+        assert priority == gene["priority"]
+        assert reason == MODULE.PRIORITY_REASONS.get(gene["priority_reason"], "")

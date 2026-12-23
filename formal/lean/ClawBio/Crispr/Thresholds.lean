@@ -26,7 +26,18 @@ def druggabilityCoeff : Int := 250
 def essentialityCoeff : Int := 200
 
 /-- `control + treatment < 100` flags a guide as low coverage.
-    Recorded because `_priority` does not consult it; see Findings.lean. -/
+    The model takes that flag as given per guide: it is a function of the raw
+    counts, which the model does not carry. -/
 def lowCountReads : Int := 100
+
+/-- `MIN_WELL_COVERED_GUIDES`: how many guides above `lowCountReads` a gene
+    needs before `_priority` is consulted at all. -/
+def minWellCoveredGuides : Nat := 2
+
+/-- The range `load_counts` and `triage_genes` accept for both annotation
+    columns, in thousandths. Outside it the input is refused, so the model's
+    input space does not contain it. -/
+def annotationMin : Int := 0
+def annotationMax : Int := 1000
 
 end ClawBio.Crispr

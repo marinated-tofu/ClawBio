@@ -1,0 +1,306 @@
+[
+  {
+    "id": "crispr-screen-triage-01",
+    "rule": "The input file names every required column.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:load_counts",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage.py::test_load_counts_names_each_missing_column"
+  },
+  {
+    "id": "crispr-screen-triage-02",
+    "rule": "Every count and annotation cell parses as a number.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:load_counts",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage.py::test_load_counts_rejects_non_numeric_counts"
+  },
+  {
+    "id": "crispr-screen-triage-03",
+    "rule": "A file with no guide rows is refused, and nothing downstream assumes a gene exists.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:load_counts",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage_properties.py::test_a_gene_with_no_guides_is_rejected"
+  },
+  {
+    "id": "crispr-screen-triage-04",
+    "rule": "Counts and annotations are finite, so no NaN reaches sorted() and no infinity reaches the score.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_check_value",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage_properties.py::test_a_non_finite_value_is_refused_naming_the_row_and_column"
+  },
+  {
+    "id": "crispr-screen-triage-05",
+    "rule": "Counts are not negative, so control + 1 is positive and log2 is taken of a positive ratio.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_check_value",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage_properties.py::test_a_negative_count_is_refused"
+  },
+  {
+    "id": "crispr-screen-triage-06",
+    "rule": "Both annotations are between 0 and 1, the range SKILL.md documents.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_check_value",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage_properties.py::test_an_out_of_range_annotation_is_refused"
+  },
+  {
+    "id": "crispr-screen-triage-07",
+    "rule": "There is one row per guide: a repeated guide_id is refused rather than counted twice.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:load_counts",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage_properties.py::test_a_repeated_guide_id_is_refused"
+  },
+  {
+    "id": "crispr-screen-triage-08",
+    "rule": "A gene's median log2 fold change is the median of its guides' rounded fold changes.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_median",
+    "status": "proved",
+    "scope": "1340 enumerated inputs",
+    "evidence": "ClawBio.Crispr.Rules.medianMatchesShape"
+  },
+  {
+    "id": "crispr-screen-triage-09",
+    "rule": "The median ignores guides far above and below the middle, which a mean would not.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_median",
+    "status": "tested",
+    "scope": "400 enumerated inputs",
+    "evidence": "tests/formal/test_crispr_conformance.py::test_the_median_ignores_the_flanking_guides"
+  },
+  {
+    "id": "crispr-screen-triage-10",
+    "rule": "well_covered_guides is guide_count minus low_count_guides.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "tested",
+    "scope": "1340 enumerated inputs",
+    "evidence": "tests/formal/test_crispr_conformance.py::test_the_gate_uses_the_skills_own_read_cutoff"
+  },
+  {
+    "id": "crispr-screen-triage-11",
+    "rule": "A gene cannot have more well-covered guides than guides.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.wellCoveredLeGuideCount"
+  },
+  {
+    "id": "crispr-screen-triage-12",
+    "rule": "A top hit always has at least MIN_WELL_COVERED_GUIDES guides above the read cutoff.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.topHitNeedsTwoWellCoveredGuides"
+  },
+  {
+    "id": "crispr-screen-triage-13",
+    "rule": "A top hit always has at least MIN_WELL_COVERED_GUIDES guides.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.topHitNeedsTwoGuides"
+  },
+  {
+    "id": "crispr-screen-triage-14",
+    "rule": "A gene the evidence gate holds back is reported as watch whatever its score.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.gatedGeneIsWatch"
+  },
+  {
+    "id": "crispr-screen-triage-15",
+    "rule": "The evidence gate does not change priority_score, so a withheld gene's row still says how it scored.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.scoreIgnoresCoverage"
+  },
+  {
+    "id": "crispr-screen-triage-16",
+    "rule": "The call depends on the guides only through their fold changes and how many are well covered, not on which ones or their order.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.callDependsOnlyOnMedianAndCounts"
+  },
+  {
+    "id": "crispr-screen-triage-17",
+    "rule": "The gate is a step function at its cutoff: any two genes that clear it get the same call.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.gateIsAStepAtTheCutoff"
+  },
+  {
+    "id": "crispr-screen-triage-18",
+    "rule": "More depletion is never a weaker call.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_priority",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.geneMoreDepletionNeverWeakens"
+  },
+  {
+    "id": "crispr-screen-triage-19",
+    "rule": "A higher essentiality or druggability is never a weaker call.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_priority",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.geneMoreAnnotationNeverWeakens"
+  },
+  {
+    "id": "crispr-screen-triage-20",
+    "rule": "Both high cutoffs are inclusive: a gene exactly on 1.35 and exactly on -1.0 is high.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_priority",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.onBothHighCutoffsIsHigh"
+  },
+  {
+    "id": "crispr-screen-triage-21",
+    "rule": "A gene exactly on the medium cutoff is a top hit.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_priority",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.onMediumCutoffIsTopHit"
+  },
+  {
+    "id": "crispr-screen-triage-22",
+    "rule": "One step under either high cutoff is not high.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_priority",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.oneStepUnderIsNotHigh"
+  },
+  {
+    "id": "crispr-screen-triage-23",
+    "rule": "Enrichment contributes nothing to the score, however large.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.enrichmentContributesNothing"
+  },
+  {
+    "id": "crispr-screen-triage-24",
+    "rule": "An enrichment is never a stronger call than a depletion of the same size.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.enrichmentNeverBeatsDepletion"
+  },
+  {
+    "id": "crispr-screen-triage-25",
+    "rule": "A gene called high always has a median log2 fold change at or under -1.0.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_priority",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.highIsAlwaysDepleted"
+  },
+  {
+    "id": "crispr-screen-triage-26",
+    "rule": "Every top hit is depleted, because in-range annotations alone cannot reach the medium cutoff.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.topHitIsAlwaysDepleted"
+  },
+  {
+    "id": "crispr-screen-triage-27",
+    "rule": "Every gene the model enumerates has both annotations in range, matching what load_counts accepts.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:_check_value",
+    "status": "proved",
+    "scope": "1340 enumerated inputs",
+    "evidence": "ClawBio.Crispr.Rules.annotationsAreInRangeEnumerated"
+  },
+  {
+    "id": "crispr-screen-triage-28",
+    "rule": "top_hits holds exactly the genes that are not watch, and top_hit_count is its length.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Crispr.Rules.topHitIsNotWatch"
+  },
+  {
+    "id": "crispr-screen-triage-29",
+    "rule": "priority_reason is set exactly when the gate withheld the label, and names which condition failed.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "tested",
+    "scope": "1340 enumerated inputs",
+    "evidence": "tests/formal/test_crispr_conformance.py::test_python_matches_model"
+  },
+  {
+    "id": "crispr-screen-triage-30",
+    "rule": "result.json contains no NaN or Infinity token, so a strict JSON parser accepts it.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:write_outputs",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage_properties.py::test_result_json_is_strictly_valid"
+  },
+  {
+    "id": "crispr-screen-triage-31",
+    "rule": "Every number in report.md is the number in result.json for the same gene.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:write_outputs",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage_properties.py::test_the_report_table_agrees_with_result_json"
+  },
+  {
+    "id": "crispr-screen-triage-32",
+    "rule": "The gene table order is deterministic: priority score descending, then gene name.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage.py::test_genes_with_equal_scores_are_ordered_by_name"
+  },
+  {
+    "id": "crispr-screen-triage-33",
+    "rule": "The summary counts equal the lengths of the lists they describe.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "tested",
+    "scope": "1340 enumerated inputs",
+    "evidence": "tests/formal/test_crispr_conformance.py::test_top_hits_match_the_model"
+  },
+  {
+    "id": "crispr-screen-triage-34",
+    "rule": "A gene held back by the gate stays in the gene table rather than disappearing.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "tested",
+    "scope": "1340 enumerated inputs",
+    "evidence": "tests/formal/test_crispr_conformance.py::test_a_withheld_gene_keeps_its_score_and_stays_visible"
+  },
+  {
+    "id": "crispr-screen-triage-35",
+    "rule": "A gene's two annotations are the mean over its guides, so rows that disagree are averaged, not refused.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/crispr-screen-triage/tests/test_crispr_screen_triage_properties.py::test_a_genes_annotations_are_the_mean_over_its_guides"
+  },
+  {
+    "id": "crispr-screen-triage-36",
+    "rule": "The counts are raw read counts in the same library, not normalised or already ratioed; nothing in the code can tell.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:load_counts",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": ""
+  },
+  {
+    "id": "crispr-screen-triage-37",
+    "rule": "A gene name is a non-empty string; blank gene cells are grouped together into one unnamed gene.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": ""
+  },
+  {
+    "id": "crispr-screen-triage-38",
+    "rule": "The two conditions are sequenced to comparable depth; the low-count cutoff is on their sum, so a gene deep in control and shallow after treatment is not flagged.",
+    "where": "skills/crispr-screen-triage/crispr_screen_triage.py:triage_genes",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": ""
+  }
+]

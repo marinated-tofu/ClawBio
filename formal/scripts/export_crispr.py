@@ -17,6 +17,7 @@ Usage: python formal/scripts/export_crispr.py [--check]
 from __future__ import annotations
 
 import ast
+import importlib.util
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -86,18 +87,18 @@ def labels(fn: ast.AST) -> set[str]:
     }
 
 
-def low_count_threshold(fn: ast.AST) -> float:
-    """`control + treated < 100`: the low-coverage read-count cutoff."""
-    for node in ast.walk(fn):
-        if (
-            isinstance(node, ast.Compare)
-            and isinstance(node.left, ast.BinOp)
-            and isinstance(node.left.op, ast.Add)
-            and len(node.ops) == 1
-            and isinstance(node.ops[0], ast.Lt)
-        ):
-            return _const(node.comparators[0])
-    raise SystemExit(f"{SKILL.name}: no low-count comparison found")
+def skill_module():
+    """The skill itself, for the constants it names at module level.
+
+    The cutoffs inside `_priority` and the score weights are literals in
+    function bodies and have to be parsed out; `LOW_COUNT_READS`,
+    `MIN_WELL_COVERED_GUIDES` and the annotation range are module constants
+    and are read straight off the module.
+    """
+    spec = importlib.util.spec_from_file_location("crispr_screen_triage_export", SKILL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def coefficient(weight: float, unit: Fraction, name: str) -> int:
@@ -123,7 +124,14 @@ def render() -> str:
     cmp_priority = comparisons(_func(tree, "_priority"))
     w = weights(_func(tree, "triage_genes"))
     found_labels = labels(_func(tree, "_priority"))
-    low_count = low_count_threshold(_func(tree, "triage_genes"))
+    skill = skill_module()
+    low_count = float(skill.LOW_COUNT_READS)
+    min_covered = int(skill.MIN_WELL_COVERED_GUIDES)
+    ann_min, ann_max = float(skill.ANNOTATION_MIN), float(skill.ANNOTATION_MAX)
+    if set(skill.ANNOTATION_COLUMNS) != {"essentiality", "druggability"}:
+        raise SystemExit(f"unexpected annotation columns: {skill.ANNOTATION_COLUMNS}")
+    if set(skill.PRIORITY_REASONS) != {"insufficient_guides", "low_coverage"}:
+        raise SystemExit(f"unexpected priority reasons: {sorted(skill.PRIORITY_REASONS)}")
 
     expected_labels = {"high", "medium", "watch"}
     if found_labels != expected_labels:
@@ -171,8 +179,19 @@ def render() -> str:
         f"def essentialityCoeff : Int := {coefficient(w['essentiality'], LFC_UNIT, 'essentiality')}",
         "",
         f"/-- `control + treatment < {low_count:g}` flags a guide as low coverage.",
-        "    Recorded because `_priority` does not consult it; see Findings.lean. -/",
+        "    The model takes that flag as given per guide: it is a function of the raw",
+        "    counts, which the model does not carry. -/",
         f"def lowCountReads : Int := {scaled(low_count, Fraction(1), 'low-count cutoff')}",
+        "",
+        "/-- `MIN_WELL_COVERED_GUIDES`: how many guides above `lowCountReads` a gene",
+        "    needs before `_priority` is consulted at all. -/",
+        f"def minWellCoveredGuides : Nat := {min_covered}",
+        "",
+        "/-- The range `load_counts` and `triage_genes` accept for both annotation",
+        "    columns, in thousandths. Outside it the input is refused, so the model's",
+        "    input space does not contain it. -/",
+        f"def annotationMin : Int := {scaled(ann_min, LFC_UNIT, 'annotation minimum')}",
+        f"def annotationMax : Int := {scaled(ann_max, LFC_UNIT, 'annotation maximum')}",
         "",
         "end ClawBio.Crispr",
     ]
