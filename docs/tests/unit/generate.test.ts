@@ -94,11 +94,12 @@ describe('a skill page', () => {
     write(docs)
     writeFileSync(join(docs, 'skills/removed-skill.md'), '')
     writeFileSync(join(docs, 'skills/index.md'), 'The library')
-    write(docs)
+    const report = write(docs)
     const written = readdirSync(join(docs, 'skills'))
     const facts = readFileSync(join(docs, '.vitepress/generated/facts.json'), 'utf8')
     rmSync(docs, { recursive: true })
 
+    expect(report).toContain(`${String(all.size)} skill pages`)
     expect(written).toHaveLength(all.size + 1)
     expect(written).not.toContain('removed-skill.md')
     expect(JSON.parse(facts)).toMatchObject({ skillCount: all.size })

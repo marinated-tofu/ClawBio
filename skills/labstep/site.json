@@ -1,0 +1,24 @@
+{
+  "tags": ["Lab and pipelines"],
+  "theme": "lab",
+  "links": [],
+  "demo": {
+    "ask": "What experiments did we run last week?",
+    "file": "Labstep query",
+    "steps": [
+      "Connect to the notebook",
+      "Read experiments and protocols",
+      "List inventory used"
+    ],
+    "visual": "table",
+    "settings": {
+      "cols": ["Experiment", "Protocol", "Date"],
+      "rows": [
+        ["qPCR run 14", "qPCR SYBR", "14 Dec"],
+        ["Western blot 7", "WB standard", "16 Dec"],
+        ["RNA extraction", "PAXgene", "18 Dec"]
+      ]
+    },
+    "result": "Notebook records in one list."
+  }
+}

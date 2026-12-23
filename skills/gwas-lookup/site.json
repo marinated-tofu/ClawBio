@@ -1,0 +1,35 @@
+{
+  "tags": ["Disease risk", "Finding causes"],
+  "theme": "causes",
+  "links": [
+    "clinpgx",
+    "fine-mapping",
+    "gwas-prs",
+    "lit-synthesizer",
+    "snp-phewas"
+  ],
+  "demo": {
+    "ask": "What is known about rs429358?",
+    "file": "rsID: rs429358",
+    "steps": [
+      "Query 8 databases at once",
+      "GWAS Catalog, Open Targets, PheWebs, GTEx",
+      "Merge into one report"
+    ],
+    "visual": "network",
+    "settings": {
+      "centre": "rs429358",
+      "nodes": [
+        "GWAS Catalog",
+        "Open Targets",
+        "UKB PheWeb",
+        "FinnGen",
+        "BBJ",
+        "GTEx",
+        "dbSNP",
+        "Ensembl"
+      ]
+    },
+    "result": "A unified association report: Alzheimer's, LDL and more, with sources."
+  }
+}

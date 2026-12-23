@@ -1,0 +1,20 @@
+{
+  "tags": ["Single cells"],
+  "theme": "activity",
+  "links": [
+    "celltype-specificity-profiler",
+    "scrna-embedding-audit",
+    "scrna-orchestrator"
+  ],
+  "demo": {
+    "ask": "Integrate these batches.",
+    "file": "batches.h5ad",
+    "steps": ["Train scVI", "Learn a batch-aware latent space", "Save X_scvi"],
+    "visual": "umap",
+    "settings": {
+      "clusters": ["Batch 1", "Batch 2", "Batch 3"],
+      "mix": true
+    },
+    "result": "An integrated h5ad where batches mix and cell types separate."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "tags": ["Inherited conditions", "Disease risk"],
+  "theme": "microbes",
+  "links": [],
+  "demo": {
+    "ask": "Score every pairing in this generation.",
+    "file": "genomebook_gen3/",
+    "steps": [
+      "Load all genomes",
+      "Score compatibility for each pair",
+      "Rank the pairs"
+    ],
+    "visual": "rank",
+    "settings": {
+      "items": ["Ada × Ben", "Cleo × Dev", "Eve × Finn", "Gia × Hal"],
+      "hl": 0
+    },
+    "result": "Ranked pairings in a synthetic-genetics sandbox."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "tags": ["Inherited conditions"],
+  "theme": "variants",
+  "links": ["equity-scorer", "lit-synthesizer", "pharmgx-reporter"],
+  "demo": {
+    "ask": "What is the impact of each variant?",
+    "file": "sample.vcf",
+    "steps": ["Annotate with VEP", "Add ClinVar and gnomAD", "Sort by impact"],
+    "visual": "bars",
+    "settings": {
+      "items": [
+        ["HIGH", 4],
+        ["MODERATE", 37],
+        ["LOW", 112],
+        ["MODIFIER", 845]
+      ],
+      "unit": "variants",
+      "hl": 0
+    },
+    "result": "An impact-ranked report from HIGH to MODIFIER."
+  }
+}

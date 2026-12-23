@@ -49,7 +49,7 @@ GitHub Pages, and `docs.yml` runs every check on the same build.
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `/docs/<path>`                                                   | `docs/<path>.md`                                                                        |
 | `/<path>/` (the landing page, benchmarks, events, releases)      | `docs/home/<path>/index.md`                                                             |
-| `/docs/skills/<name>`                                            | `skills/<name>/SKILL.md`, its catalogue entry and `.vitepress/parts/skills/<name>.md`   |
+| `/docs/skills/<name>`                                            | `skills/<name>/SKILL.md` and `site.json`, `catalog.json`, `.vitepress/parts/skills/<name>.md` |
 | `/docs/contributing/`, the security, governance and maintainers' | the file of that name at the top of the repository, included with `<!--@include: -->`   |
 | `/docs/presentations/`, `/docs/assets/` and other files          | `docs/public/`, served as they are                                                      |
 

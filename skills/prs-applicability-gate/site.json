@@ -1,0 +1,29 @@
+{
+  "tags": ["Disease risk", "Ancestry"],
+  "theme": "risk",
+  "links": ["profile-report"],
+  "demo": {
+    "ask": "Is this risk score valid for this person?",
+    "file": "prs_gate_input.json",
+    "steps": [
+      "Check the score's development ancestry",
+      "Check marker coverage and integrity",
+      "Run 12 ordered rules"
+    ],
+    "visual": "gate",
+    "settings": {
+      "rules": [
+        ["Trait matches the score", "met"],
+        ["Markers present: 94%", "met"],
+        ["Ancestry within calibration", "not met"],
+        ["Absolute risk requested", "never"]
+      ],
+      "out": "RAW_ONLY",
+      "words": {
+        "title": "Decision",
+        "note": "percentile withheld"
+      }
+    },
+    "result": "SUPPORTED, RAW_ONLY or ABSTAIN, with reason codes and the full rule trace."
+  }
+}

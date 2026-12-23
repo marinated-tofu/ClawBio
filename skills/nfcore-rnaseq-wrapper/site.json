@@ -1,0 +1,19 @@
+{
+  "tags": ["Gene activity", "Lab and pipelines"],
+  "theme": "lab",
+  "links": ["diff-visualizer", "multiqc-reporter", "rnaseq-de"],
+  "demo": {
+    "ask": "Process this RNA-seq run.",
+    "file": "samplesheet.csv",
+    "steps": [
+      "Strict preflight",
+      "Run nf-core/rnaseq",
+      "Collect counts and MultiQC"
+    ],
+    "visual": "flow",
+    "settings": {
+      "nodes": ["FASTQ", "Trim", "STAR", "Salmon", "Counts", "MultiQC"]
+    },
+    "result": "A counts matrix, MultiQC and provenance."
+  }
+}

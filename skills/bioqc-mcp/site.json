@@ -1,0 +1,19 @@
+{
+  "tags": ["Data quality"],
+  "theme": "lab",
+  "links": ["multiqc-reporter"],
+  "demo": {
+    "ask": "QC these FASTQ files and chart them.",
+    "file": "fastq/",
+    "steps": ["Run FastQC", "Aggregate with MultiQC", "Draw 20+ charts"],
+    "visual": "qc",
+    "settings": {
+      "n": 10,
+      "flags": [
+        [2, "warn", "Adapter content"],
+        [7, "fail", "Low quality tail"]
+      ]
+    },
+    "result": "A QC report and charts."
+  }
+}

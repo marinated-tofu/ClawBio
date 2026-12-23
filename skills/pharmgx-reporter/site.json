@@ -1,0 +1,26 @@
+{
+  "tags": ["Medicines", "Patient reports", "Consumer DNA tests"],
+  "theme": "medicines",
+  "links": ["clinpgx", "drug-photo", "profile-report"],
+  "demo": {
+    "ask": "Which of my medicines might my genes affect?",
+    "file": "my_23andme.txt",
+    "steps": [
+      "Read 31 drug-related SNPs",
+      "Call star alleles in 12 genes",
+      "Map to metaboliser status",
+      "Match 51 drugs to CPIC guidance"
+    ],
+    "visual": "cards",
+    "settings": {
+      "items": [
+        ["Clopidogrel", "AVOID", "CYP2C19 poor metaboliser"],
+        ["Codeine", "CAUTION", "CYP2D6 intermediate"],
+        ["Warfarin", "CAUTION", "CYP2C9 *1/*3, VKORC1 A/G"],
+        ["Simvastatin", "STANDARD", "SLCO1B1 normal function"],
+        ["Omeprazole", "STANDARD", "CYP2C19 guidance applied"]
+      ]
+    },
+    "result": "A drug-by-drug card: standard, caution or avoid, each tied to a CPIC guideline."
+  }
+}

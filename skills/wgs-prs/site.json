@@ -1,0 +1,19 @@
+{
+  "tags": ["Disease risk", "Lab and pipelines"],
+  "theme": "risk",
+  "links": ["gwas-prs", "just-prs-mcp", "prs-applicability-gate"],
+  "demo": {
+    "ask": "Take my raw genome reads to polygenic scores.",
+    "file": "sample_R1/R2.fastq.gz",
+    "steps": [
+      "Call variants with nf-core/sarek",
+      "QC the VCF",
+      "Score with gwas-prs"
+    ],
+    "visual": "flow",
+    "settings": {
+      "nodes": ["FASTQ", "sarek", "VCF QC", "PRS", "Report"]
+    },
+    "result": "A VCF QC summary and a PRS report from raw reads."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "tags": ["Inherited conditions", "Patient reports"],
+  "theme": "variants",
+  "links": ["clinpgx", "gwas-lookup", "pharmgx-reporter"],
+  "demo": {
+    "ask": "Classify the variants in this exome.",
+    "file": "proband.vep.vcf",
+    "steps": [
+      "Apply 28 ACMG/AMP criteria",
+      "Combine evidence with the 2015 rules",
+      "Screen ACMG SF v3.2 genes"
+    ],
+    "visual": "acmg",
+    "settings": {
+      "gene": "BRCA1 c.68_69del",
+      "codes": [
+        ["PVS1", "Very strong"],
+        ["PM2", "Supporting"],
+        ["PP4", "Supporting"]
+      ],
+      "cls": 3,
+      "classes": [
+        "Benign",
+        "Likely benign",
+        "VUS",
+        "Likely path.",
+        "Pathogenic"
+      ]
+    },
+    "result": "Each variant gets one of five classes with its evidence trail."
+  }
+}

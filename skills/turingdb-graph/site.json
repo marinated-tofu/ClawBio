@@ -1,0 +1,27 @@
+{
+  "tags": ["Lab and pipelines", "For developers"],
+  "theme": "evidence",
+  "links": [],
+  "demo": {
+    "ask": "Which drugs target genes linked to asthma?",
+    "file": "graph query",
+    "steps": [
+      "Build the knowledge graph",
+      "Query disease to gene to drug",
+      "Version the result"
+    ],
+    "visual": "network",
+    "settings": {
+      "centre": "Asthma",
+      "nodes": [
+        "IL5",
+        "IL4R",
+        "TSLP",
+        "Mepolizumab",
+        "Dupilumab",
+        "Tezepelumab"
+      ]
+    },
+    "result": "A queried graph and a report."
+  }
+}

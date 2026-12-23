@@ -1,0 +1,26 @@
+{
+  "tags": ["Patient reports"],
+  "theme": "lifestyle",
+  "links": [],
+  "demo": {
+    "ask": "Put all my genetic results into one report.",
+    "file": "patient_profile.json",
+    "steps": [
+      "Collect PharmGx, NutriGx and PRS results",
+      "Merge into one profile",
+      "Write the summary pages"
+    ],
+    "visual": "doc",
+    "settings": {
+      "title": "Your Genomic Profile",
+      "secs": [
+        "Medicines and your genes",
+        "Nutrition",
+        "Polygenic risk",
+        "Ancestry",
+        "What this report cannot tell you"
+      ]
+    },
+    "result": "One personal genomic profile, with every section traced to the skill that made it."
+  }
+}

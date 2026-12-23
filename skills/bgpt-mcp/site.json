@@ -1,0 +1,24 @@
+{
+  "tags": ["Research papers"],
+  "theme": "evidence",
+  "links": ["lit-synthesizer"],
+  "demo": {
+    "ask": "Find studies with methods and effect sizes on vitamin D and fractures.",
+    "file": "search query",
+    "steps": [
+      "Query the BGPT server",
+      "Pull methods and results fields",
+      "Score quality"
+    ],
+    "visual": "table",
+    "settings": {
+      "cols": ["Study", "Design", "Quality"],
+      "rows": [
+        ["Smith 2023", "RCT", "High"],
+        ["Lee 2022", "Cohort", "Medium"],
+        ["Patel 2021", "Meta-analysis", "High"]
+      ]
+    },
+    "result": "Structured records per paper: methods, results, sample size and quality."
+  }
+}

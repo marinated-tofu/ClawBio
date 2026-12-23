@@ -7,7 +7,7 @@ import type { VNode } from 'vue'
 export const HEIGHT = 340
 export const WIDTH = 600
 
-/** A visual: its progress, its settings (skill-demos.json) and repeatable random numbers. */
+/** A visual: its progress, its settings (from the skill's site.json) and repeatable random numbers. */
 export type Visual<Settings> = (progress: number, settings: Settings, random: () => number) => VNode[]
 
 export const clamp = (x: number): number => Math.max(0, Math.min(1, x))

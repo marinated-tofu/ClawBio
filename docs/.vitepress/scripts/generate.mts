@@ -1,20 +1,21 @@
 // Writes the one kind of page nobody writes by hand: docs/skills/<name>.md from skills/<name>/SKILL.md
-// (gitignored), and the two data files that pages and the config read (skills.json, facts.json).
+// (gitignored), and the data files that pages and the config read (skills.json, skill-graph.json, facts.json).
 // Every other page is a Markdown file in docs/: its path is its address.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import matter from 'gray-matter'
+import { SKILL_THEMES, graphSkills, missingDemos, skillSite } from '../data/skill-site.ts'
 import type { Catalog, CatalogSkill, Facts, SkillFrontmatter, SkillIndexEntry } from '../types.ts'
 
 const DOCS = join(import.meta.dirname, '../..')
 const REPO = join(DOCS, '..')
 const read = (path: string): string => readFileSync(join(REPO, path), 'utf8')
-const data = (file: string): unknown => JSON.parse(read(`docs/.vitepress/data/${file}`))
 
 const catalog = JSON.parse(read('skills/catalog.json')) as Catalog
-const tags = data('skill-tags.json') as Record<string, string[]>
-const demos = data('skill-demos.json') as Record<string, { note?: string }>
-const graph = (data('skill-graph.json') as { skills: Record<string, { theme: string; links: string[] }> }).skills
+/** Each skill's site.json: its plain tags, theme, related skills and example run. */
+const sites = new Map(catalog.skills.map((c) => [c.name, skillSite(join(REPO, 'skills'), c.name)]))
+/** The graph's skills: those whose site.json gives a theme. */
+const graph = graphSkills(sites)
 
 // ---------- Markdown ----------
 const HTML =
@@ -58,7 +59,7 @@ export function skill(
     demo: c.demo_command ?? '',
     license: c.license ?? '',
     author: (file.data as SkillFrontmatter).metadata?.author ?? '',
-    tags: tags[c.name] ?? [],
+    tags: sites.get(c.name)?.tags ?? [],
     keywords: c.tags ?? [],
     category: c.tags?.[0] ?? 'other',
     chaining: c.chaining_partners ?? [],
@@ -104,7 +105,7 @@ function worksWith(s: Skill, all: ReadonlyMap<string, Skill>): object | undefine
 
 /** The skill's demo with a note on its data: the demo's own (real data says so), or what the skill's tier means. */
 function demoOf(s: Skill): object | undefined {
-  const demo = demos[s.name]
+  const demo = sites.get(s.name)?.demo
   const note = s.tier === 'spec-only' ? 'Not built yet: shows the planned output' : 'Example data'
   return demo && { ...demo, note: demo.note ?? note }
 }
@@ -150,8 +151,8 @@ const facts: Facts = {
   pythonMin: /requires-python\s*=\s*"\D*([\d.]+)/u.exec(read('pyproject.toml'))?.[1] ?? '',
 }
 
-/** Writes each skill's page and the two data files into the docs folder (in place of the last ones). */
-export function write(docs: string): void {
+/** Writes each skill's page and the data files into the docs folder (in place of the last ones); returns what to report. */
+export function write(docs: string): string {
   const skills = join(docs, 'skills')
   const generated = join(docs, '.vitepress/generated')
   mkdirSync(skills, { recursive: true })
@@ -164,10 +165,11 @@ export function write(docs: string): void {
   }
   const index = [...all.values()].map(({ body: _body, evidence: _evidence, ...entry }) => entry)
   writeFileSync(join(generated, 'skills.json'), JSON.stringify(index))
+  writeFileSync(join(generated, 'skill-graph.json'), JSON.stringify({ themes: SKILL_THEMES, skills: graph }))
   writeFileSync(join(generated, 'facts.json'), JSON.stringify(facts))
+  return [`[generate] ${all.size} skill pages`, ...missingDemos(sites, process.env['GITHUB_ACTIONS'])].join('\n')
 }
 
 if (import.meta.main) {
-  write(DOCS)
-  console.log(`[generate] ${all.size} skill pages`)
+  console.log(write(DOCS))
 }

@@ -1,0 +1,26 @@
+{
+  "tags": ["For developers"],
+  "theme": "lab",
+  "links": ["bio-orchestrator"],
+  "demo": {
+    "ask": "Make me a new skill from this spec.",
+    "file": "new_skill.yaml",
+    "steps": [
+      "Scaffold SKILL.md",
+      "Write the script stub and tests",
+      "Register in the CLI"
+    ],
+    "visual": "code",
+    "settings": {
+      "lines": [
+        "skills/my-skill/",
+        "  SKILL.md",
+        "  my_skill.py",
+        "  tests/test_my_skill.py",
+        "  demo/",
+        "catalog.json  (updated)"
+      ]
+    },
+    "result": "A conforming skill folder with tests."
+  }
+}

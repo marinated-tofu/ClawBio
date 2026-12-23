@@ -1,0 +1,26 @@
+{
+  "tags": ["Gene activity"],
+  "theme": "sequence",
+  "links": ["gi-expression", "gi-promoter", "gi-splice"],
+  "demo": {
+    "ask": "Predict the gene structure.",
+    "file": "contig.fasta",
+    "steps": [
+      "Upload to the hosted model",
+      "Predict exons and strand",
+      "Build transcripts"
+    ],
+    "visual": "tracks",
+    "settings": {
+      "len": 100,
+      "feats": [
+        [8, 16, "e"],
+        [30, 38, "e"],
+        [52, 58, "e"],
+        [74, 90, "e"]
+      ],
+      "labels": ["Predicted exon"]
+    },
+    "result": "Predicted transcripts with exons and strand."
+  }
+}

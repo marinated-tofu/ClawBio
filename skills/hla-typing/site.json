@@ -1,0 +1,25 @@
+{
+  "tags": ["Medicines"],
+  "theme": "medicines",
+  "links": ["pharmgx-reporter", "profile-report"],
+  "demo": {
+    "ask": "What are my HLA alleles?",
+    "file": "exome.vcf",
+    "steps": [
+      "Read the HLA region",
+      "Match against allele references",
+      "Report two alleles per gene"
+    ],
+    "visual": "table",
+    "settings": {
+      "cols": ["Gene", "Allele 1", "Allele 2"],
+      "rows": [
+        ["HLA-A", "02:01", "24:02"],
+        ["HLA-B", "57:01", "35:01"],
+        ["HLA-C", "06:02", "04:01"]
+      ],
+      "hl": [1]
+    },
+    "result": "An HLA report (scaffold: thresholds still to be set)."
+  }
+}

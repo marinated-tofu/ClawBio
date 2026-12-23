@@ -1,0 +1,20 @@
+{
+  "tags": ["Drug discovery"],
+  "theme": "trials",
+  "links": ["omics-target-evidence-mapper", "target-validation-scorer"],
+  "demo": {
+    "ask": "Which genes does this cell line depend on?",
+    "file": "guide_counts.csv",
+    "steps": [
+      "Normalise guide counts",
+      "Score each gene with one fixed formula",
+      "Rank the hits"
+    ],
+    "visual": "rank",
+    "settings": {
+      "items": ["MYC", "KRAS", "PCNA", "RPL11", "POLR2A", "CDK1"],
+      "hl": 1
+    },
+    "result": "A ranked gene list from a transparent, deterministic score."
+  }
+}

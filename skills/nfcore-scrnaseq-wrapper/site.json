@@ -1,0 +1,15 @@
+{
+  "tags": ["Single cells", "Lab and pipelines"],
+  "theme": "lab",
+  "links": ["multiqc-reporter", "scrna-embedding", "scrna-orchestrator"],
+  "demo": {
+    "ask": "Process this 10x run.",
+    "file": "samplesheet.csv",
+    "steps": ["Preflight", "Run nf-core/scrnaseq", "Pick the best h5ad"],
+    "visual": "flow",
+    "settings": {
+      "nodes": ["FASTQ", "STARsolo", "Cell calling", "QC", "h5ad"]
+    },
+    "result": "An h5ad ready for single-cell analysis."
+  }
+}

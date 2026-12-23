@@ -1,0 +1,27 @@
+{
+  "tags": ["Public data", "For developers"],
+  "theme": "causes",
+  "links": [],
+  "demo": {
+    "ask": "How many ClinVar variants are pathogenic, by gene?",
+    "file": "SQL query",
+    "steps": [
+      "Estimate cost first",
+      "Run read-only SQL",
+      "Save results and query"
+    ],
+    "visual": "bars",
+    "settings": {
+      "items": [
+        ["BRCA2", 3412],
+        ["BRCA1", 2861],
+        ["ATM", 1520],
+        ["MSH2", 1214],
+        ["TTN", 1102]
+      ],
+      "unit": "variants",
+      "hl": 0
+    },
+    "result": "A CSV of results and a report, with cost limits."
+  }
+}

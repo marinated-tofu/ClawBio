@@ -1,0 +1,24 @@
+{
+  "tags": ["Medicines"],
+  "theme": "medicines",
+  "links": ["gwas-lookup", "pharmgx-reporter"],
+  "demo": {
+    "ask": "What do the guidelines say about CYP2D6 and tamoxifen?",
+    "file": "gene: CYP2D6, drug: tamoxifen",
+    "steps": [
+      "Query ClinPGx",
+      "Pull CPIC guideline and FDA label",
+      "Collect clinical annotations"
+    ],
+    "visual": "table",
+    "settings": {
+      "cols": ["Source", "Finding", "Level"],
+      "rows": [
+        ["CPIC", "Poor metabolisers: consider an aromatase inhibitor", "A"],
+        ["FDA label", "Pharmacogenomic information section", "Info"],
+        ["Clinical annotation", "Reduced endoxifen in poor metabolisers", "1A"]
+      ]
+    },
+    "result": "A gene and drug lookup with guideline level and source."
+  }
+}

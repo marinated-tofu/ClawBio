@@ -1,0 +1,17 @@
+{
+  "tags": ["Tissue and images"],
+  "theme": "cancer",
+  "links": [],
+  "demo": {
+    "ask": "Count and measure the cells in this image.",
+    "file": "well_A1.tif",
+    "steps": [
+      "Segment with Cellpose",
+      "Measure area and shape",
+      "Export masks and CSV"
+    ],
+    "visual": "cells",
+    "settings": {},
+    "result": "Masks plus per-cell size and shape."
+  }
+}

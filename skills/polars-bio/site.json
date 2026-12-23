@@ -1,0 +1,22 @@
+{
+  "tags": ["Lab and pipelines", "For developers"],
+  "theme": "lab",
+  "links": ["multiqc-reporter", "variant-annotation", "vcf-annotator"],
+  "demo": {
+    "ask": "Which variants fall in these regions?",
+    "file": "variants.vcf + regions.bed",
+    "steps": ["Read both files", "Overlap intervals", "Count per region"],
+    "visual": "tracks",
+    "settings": {
+      "len": 100,
+      "feats": [
+        [10, 30, "r"],
+        [45, 60, "r"],
+        [75, 90, "r"]
+      ],
+      "dots": true,
+      "labels": ["Region", "Variant"]
+    },
+    "result": "Overlap tables and a report, fast."
+  }
+}

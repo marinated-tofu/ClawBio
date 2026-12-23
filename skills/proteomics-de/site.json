@@ -1,0 +1,20 @@
+{
+  "tags": ["Proteins"],
+  "theme": "activity",
+  "links": [],
+  "demo": {
+    "ask": "Which proteins change in my LFQ data?",
+    "file": "proteinGroups.txt",
+    "steps": [
+      "Filter and log-transform",
+      "Impute missing values",
+      "t-test with s0-based FDR"
+    ],
+    "visual": "volcano",
+    "settings": {
+      "up": "HSPA5",
+      "down": "ALB"
+    },
+    "result": "DE results and plots from MaxQuant or DIA-NN output."
+  }
+}

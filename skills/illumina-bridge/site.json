@@ -1,0 +1,24 @@
+{
+  "tags": ["Lab and pipelines"],
+  "theme": "lab",
+  "links": ["clinpgx", "equity-scorer", "gwas-lookup"],
+  "demo": {
+    "ask": "Import this DRAGEN run.",
+    "file": "dragen_export/",
+    "steps": [
+      "Parse the sample sheet",
+      "Pick the right VCFs",
+      "Normalise QC metrics"
+    ],
+    "visual": "files",
+    "settings": {
+      "items": [
+        ["SampleSheet.csv", "parsed"],
+        ["sample1.hard-filtered.vcf.gz", "selected"],
+        ["sample1.mapping_metrics.csv", "normalised"],
+        ["manifest.json", "written"]
+      ]
+    },
+    "result": "A sample manifest ready for local follow-up."
+  }
+}

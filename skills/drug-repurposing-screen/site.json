@@ -1,0 +1,27 @@
+{
+  "tags": ["Drug discovery"],
+  "theme": "trials",
+  "links": [
+    "clinical-trial-finder",
+    "pharmgx-reporter",
+    "pubmed-summariser",
+    "target-validation-scorer"
+  ],
+  "demo": {
+    "ask": "Which approved drugs kill this cancer selectively?",
+    "file": "viability_screen/",
+    "steps": [
+      "Plate QC (SSMD)",
+      "Fit dose-response curves",
+      "Rank selective hits"
+    ],
+    "visual": "curve",
+    "settings": {
+      "kind": "dose",
+      "series": ["Drug A", "Drug B", "Drug C"],
+      "x": "log dose",
+      "y": "viability"
+    },
+    "result": "A ranked repurposing table with selectivity and biomarkers."
+  }
+}

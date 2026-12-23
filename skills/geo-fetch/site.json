@@ -1,0 +1,24 @@
+{
+  "tags": ["Public data"],
+  "theme": "lab",
+  "links": ["nfcore-rnaseq-wrapper", "nfcore-scrnaseq-wrapper", "rnaseq-de"],
+  "demo": {
+    "ask": "Get the data for GSE185657.",
+    "file": "GSE185657",
+    "steps": [
+      "Read series metadata",
+      "List sample files",
+      "Write an nf-core samplesheet"
+    ],
+    "visual": "files",
+    "settings": {
+      "items": [
+        ["metadata.tsv", "12 KB"],
+        ["GSM5620001_counts.txt.gz", "4.1 MB"],
+        ["GSM5620002_counts.txt.gz", "4.0 MB"],
+        ["samplesheet.csv", "2 KB"]
+      ]
+    },
+    "result": "metadata.tsv and a ready samplesheet."
+  }
+}

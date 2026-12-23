@@ -1,0 +1,21 @@
+{
+  "tags": ["Finding causes", "Lab and pipelines"],
+  "theme": "causes",
+  "links": [
+    "gwas-lookup",
+    "gwas-prs",
+    "gwas-sumstats-harmonize",
+    "mendelian-randomisation",
+    "variant-annotation"
+  ],
+  "demo": {
+    "ask": "Run a GWAS on my cohort for LDL cholesterol.",
+    "file": "cohort.pgen + pheno.tsv",
+    "steps": ["PLINK2 QC", "REGENIE step 1 and 2", "Plot Manhattan and QQ"],
+    "visual": "manhattan",
+    "settings": {
+      "peaks": [1, 2, 19]
+    },
+    "result": "Summary statistics, lead variants and Manhattan and QQ plots."
+  }
+}

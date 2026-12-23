@@ -1,0 +1,22 @@
+{
+  "tags": ["Disease risk", "Consumer DNA tests"],
+  "theme": "risk",
+  "links": ["profile-report", "prs-abstain", "prs-applicability-gate"],
+  "demo": {
+    "ask": "What is my polygenic risk score for type 2 diabetes?",
+    "file": "my_23andme.txt",
+    "steps": [
+      "Fetch PGS Catalog weights for the trait",
+      "Match the score's variants in the file",
+      "Sum the weighted alleles"
+    ],
+    "visual": "curve",
+    "settings": {
+      "kind": "dist",
+      "mark": 0.78,
+      "label": "Your score",
+      "x": "score in the reference population"
+    },
+    "result": "A raw score placed on a reference distribution. Show the percentile only after the applicability gate."
+  }
+}

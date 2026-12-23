@@ -1,0 +1,19 @@
+{
+  "tags": ["Microbes", "Data quality"],
+  "theme": "microbes",
+  "links": [],
+  "demo": {
+    "ask": "Prepare these 16S reads for DADA2.",
+    "file": "paired_fastq/",
+    "steps": ["Drop reads with N", "Trim primers", "Track losses per sample"],
+    "visual": "funnel",
+    "settings": {
+      "steps": [
+        ["Raw pairs", 84210],
+        ["No N bases", 83902],
+        ["Primers found and trimmed", 79615]
+      ]
+    },
+    "result": "Trimmed reads and a loss table, stopping before judgement calls."
+  }
+}

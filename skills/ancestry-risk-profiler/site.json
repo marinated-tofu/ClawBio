@@ -1,0 +1,24 @@
+{
+  "tags": ["Disease risk", "Ancestry", "Consumer DNA tests"],
+  "theme": "risk",
+  "links": ["gwas-prs", "pharmgx-reporter", "profile-report"],
+  "demo": {
+    "ask": "How does my ancestry change my disease risk estimates?",
+    "file": "my_23andme.txt",
+    "steps": [
+      "Infer super-population from ancestry markers",
+      "Abstain if fewer than 30 informative markers",
+      "Compare ancestry-specific odds ratios with European ones"
+    ],
+    "visual": "forest",
+    "settings": {
+      "items": [
+        ["Type 2 diabetes", 1.32, 1.1, 1.6],
+        ["Prostate cancer", 1.48, 1.2, 1.8],
+        ["Asthma", 0.94, 0.8, 1.1],
+        ["Lupus", 1.71, 1.3, 2.2]
+      ]
+    },
+    "result": "An Ancestry Elevation Score per condition, labelled exploratory."
+  }
+}

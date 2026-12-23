@@ -1,0 +1,15 @@
+{
+  "tags": ["Lab and pipelines"],
+  "theme": "lab",
+  "links": ["rnaseq-de", "scrna-orchestrator"],
+  "demo": {
+    "ask": "Launch the RNA-seq pipeline on Flow.bio.",
+    "file": "FASTQ + credentials",
+    "steps": ["Sign in", "Upload samples", "Launch and check status"],
+    "visual": "flow",
+    "settings": {
+      "nodes": ["Upload", "Pipeline", "Running", "Done"]
+    },
+    "result": "Pipeline runs on Flow.bio."
+  }
+}

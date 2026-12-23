@@ -1,0 +1,27 @@
+{
+  "tags": ["Drug discovery", "Single cells"],
+  "theme": "trials",
+  "links": ["clinical-trial-finder", "target-validation-scorer"],
+  "demo": {
+    "ask": "Which cells express ACE2?",
+    "file": "atlas.h5ad + ACE2",
+    "steps": [
+      "Average expression per cell type",
+      "Tau specificity index",
+      "Bimodality"
+    ],
+    "visual": "bars",
+    "settings": {
+      "items": [
+        ["Enterocytes", 88],
+        ["Kidney proximal tubule", 71],
+        ["Type II pneumocytes", 22],
+        ["Endothelial", 6],
+        ["T cells", 1]
+      ],
+      "unit": "",
+      "hl": 0
+    },
+    "result": "A specificity profile: tau 0.91, highly cell-type specific."
+  }
+}

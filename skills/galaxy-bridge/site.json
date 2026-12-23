@@ -1,0 +1,25 @@
+{
+  "tags": ["Lab and pipelines"],
+  "theme": "lab",
+  "links": [
+    "claw-metagenomics",
+    "equity-scorer",
+    "pharmgx-reporter",
+    "vcf-annotator"
+  ],
+  "demo": {
+    "ask": "Find a Galaxy tool to trim adapters.",
+    "file": "task description",
+    "steps": [
+      "Search 8,000+ tools",
+      "Score by multiple signals",
+      "Run on usegalaxy.org"
+    ],
+    "visual": "rank",
+    "settings": {
+      "items": ["Trimmomatic", "Cutadapt", "fastp", "Trim Galore!"],
+      "hl": 1
+    },
+    "result": "Tool picks and job results."
+  }
+}

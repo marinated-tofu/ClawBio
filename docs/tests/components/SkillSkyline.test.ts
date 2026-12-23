@@ -5,7 +5,7 @@ import { mount } from '@vue/test-utils'
 import matter from 'gray-matter'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import graph from '../../.vitepress/data/skill-graph.json' with { type: 'json' }
+import { skillSite } from '../../.vitepress/data/skill-site.ts'
 import SkillSkyline from '../../.vitepress/theme/components/SkillSkyline.vue'
 import { browser, violations } from './browser.ts'
 
@@ -69,7 +69,7 @@ describe('skill skyline', () => {
   it('gives turns to skills that are in the library', () => {
     const page = matter(readFileSync('home/index.md', 'utf8')).data as { examples: { skill: string }[] }
 
-    expect(page.examples.filter((e) => !(e.skill in graph.skills))).toStrictEqual([])
+    expect(page.examples.filter((e) => skillSite('../skills', e.skill).theme === undefined)).toStrictEqual([])
   })
 
   it('has no accessibility violations', async () => {

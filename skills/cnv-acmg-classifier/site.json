@@ -1,0 +1,29 @@
+{
+  "tags": ["Inherited conditions"],
+  "theme": "variants",
+  "links": ["profile-report"],
+  "demo": {
+    "ask": "Is this deletion pathogenic?",
+    "file": "cnv_calls.tsv",
+    "steps": [
+      "Score genomic content (section 2)",
+      "Score gene overlap and dosage",
+      "Sum points across 5 sections"
+    ],
+    "visual": "points",
+    "settings": {
+      "secs": [
+        ["1. Genomic content", 0],
+        ["2. Dosage-sensitive genes", 0.9],
+        ["3. Gene count", 0],
+        ["4. Literature and cases", 0.15],
+        ["5. Inheritance", 0]
+      ],
+      "words": {
+        "total": "Total points",
+        "answer": "Pathogenic (≥ 0.99)"
+      }
+    },
+    "result": "Total 1.05 points: Pathogenic (0.99 or above), with points shown per section."
+  }
+}

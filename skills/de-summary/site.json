@@ -1,0 +1,24 @@
+{
+  "tags": ["Gene activity"],
+  "theme": "activity",
+  "links": ["diff-visualizer", "lit-synthesizer", "pubmed-summariser"],
+  "demo": {
+    "ask": "Explain these DE results in plain words.",
+    "file": "de_results.tsv",
+    "steps": [
+      "Rank up and down genes",
+      "Group into themes",
+      "Write the summary"
+    ],
+    "visual": "doc",
+    "settings": {
+      "title": "What changed",
+      "secs": [
+        "Top up: interferon response",
+        "Top down: cell cycle",
+        "Themes and caveats"
+      ]
+    },
+    "result": "Ranked gene lists and themes, written up."
+  }
+}

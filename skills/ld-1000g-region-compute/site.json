@@ -1,0 +1,17 @@
+{
+  "tags": ["Ancestry", "Finding causes"],
+  "theme": "causes",
+  "links": ["locuscompare-region-render"],
+  "demo": {
+    "ask": "Which neighbours are in LD with my lead SNP?",
+    "file": "lead variant + window",
+    "steps": [
+      "Load 1000 Genomes, chosen ancestry",
+      "Compute r² with every neighbour",
+      "Write the table"
+    ],
+    "visual": "ld",
+    "settings": {},
+    "result": "An r² table coloured the way locus plots colour LD."
+  }
+}

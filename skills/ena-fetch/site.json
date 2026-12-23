@@ -1,0 +1,24 @@
+{
+  "tags": ["Public data"],
+  "theme": "lab",
+  "links": ["nfcore-rnaseq-wrapper", "nfcore-scrnaseq-wrapper"],
+  "demo": {
+    "ask": "Get the reads for PRJEB12345.",
+    "file": "PRJEB12345",
+    "steps": [
+      "Query the ENA Portal API",
+      "List FASTQ links",
+      "Write an nf-core samplesheet"
+    ],
+    "visual": "files",
+    "settings": {
+      "items": [
+        ["metadata.tsv", "8 KB"],
+        ["ERR1234567_1.fastq.gz", "1.2 GB"],
+        ["ERR1234567_2.fastq.gz", "1.2 GB"],
+        ["samplesheet.csv", "1 KB"]
+      ]
+    },
+    "result": "Run metadata, FASTQ links and a samplesheet."
+  }
+}

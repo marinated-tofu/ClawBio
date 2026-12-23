@@ -1,0 +1,26 @@
+{
+  "tags": ["Single cells"],
+  "theme": "activity",
+  "links": ["scrna-orchestrator"],
+  "demo": {
+    "ask": "Is this embedding better than PCA?",
+    "file": "integrated.h5ad",
+    "steps": [
+      "Score biology conservation",
+      "Score batch removal",
+      "Compare with a PCA baseline"
+    ],
+    "visual": "table",
+    "settings": {
+      "cols": ["Metric", "PCA", "scVI", "Beats PCA"],
+      "rows": [
+        ["ARI", "0.61", "0.74", "Yes"],
+        ["Silhouette (label)", "0.52", "0.58", "Yes"],
+        ["kBET", "0.31", "0.69", "Yes"],
+        ["Graph connectivity", "0.88", "0.86", "No"]
+      ],
+      "hl": [3]
+    },
+    "result": "Per-metric verdicts against a PCA baseline."
+  }
+}

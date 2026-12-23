@@ -1,0 +1,25 @@
+{
+  "tags": ["Medicines", "Tissue and images", "Consumer DNA tests"],
+  "theme": "medicines",
+  "links": [],
+  "demo": {
+    "ask": "Is this pill right for me? [photo]",
+    "file": "pill_photo.jpg",
+    "steps": [
+      "Identify the medicine from the photo",
+      "Look up the drug in PharmGx single-drug mode",
+      "Combine with the genotype file"
+    ],
+    "visual": "cards",
+    "settings": {
+      "items": [
+        [
+          "Sertraline 50 mg",
+          "CAUTION",
+          "CYP2C19 poor metaboliser: consider lower start dose"
+        ]
+      ]
+    },
+    "result": "A one-drug dosage card: standard, caution, avoid or insufficient data."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "tags": ["Gene activity", "Lab and pipelines"],
+  "theme": "lab",
+  "links": ["multiqc-reporter"],
+  "demo": {
+    "ask": "Probe this RNA's structure.",
+    "file": "samplesheet.csv",
+    "steps": [
+      "Guide the nf-core run",
+      "Reactivities per base",
+      "Fold structures"
+    ],
+    "visual": "seq",
+    "settings": {
+      "seq": "GGACUUCGGUCCAGGAUCCUGAAAGGAUC",
+      "marks": [
+        [3, 8, "loop"],
+        [17, 22, "loop"]
+      ],
+      "note": "GC content 55%   length 29 bases"
+    },
+    "result": "Per-base reactivities and structures (instructions only today)."
+  }
+}
