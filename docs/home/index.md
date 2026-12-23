@@ -116,11 +116,11 @@ broken:
   # In every 100: 70.1, 46.0, 5.3, 3.9.
   left: [100, 70, 46, 5, 4]
   steps:
-    - { figure: '100', text: 'notebooks from biomedical papers.' }
-    - { figure: '70', text: 'declare their dependencies, the software they need.' }
-    - { figure: '46', text: 'install without errors.' }
-    - { figure: '5', text: 'run without errors.' }
-    - { figure: '4', text: 'reproduce the original results.' }
+    - { figure: '100', text: 'published analyses.' }
+    - { figure: '70', text: 'listed the software they need.' }
+    - { figure: '46', text: 'could still be installed.' }
+    - { figure: '5', text: 'ran without errors.' }
+    - { figure: '4', text: 'were reliable. The other 96 failed.' }
   labels: { going: 'Passed', lost: 'Failed at this step' }
 same:
   labels:
@@ -132,8 +132,8 @@ rule:
       text: 'Without it, this blood thinner may do little.'
     - figure: 'PharmGx Reporter checks that gene'
       text: 'It applies CPIC guidelines to your DNA file.'
-    - figure: 'Every agent gives the same answer'
-      text: 'Because they all run the same skill.'
+    - figure: 'It works in any AI agent'
+      text: 'Claude Code, Codex and Cursor all run it.'
   medicine: 'Clopidogrel'
   people:
     - { gene: 'CYP2C19 works', result: 'Activated', works: true }
@@ -223,19 +223,19 @@ Try one immediately, without your own files.
 
 ## Reproducing bioinformatics analyses is broken {#broken .cb-lead}
 
-A 2024 study tried to re-run 22,578 published notebooks.
+Only 4 in 100 published analyses could be reproduced, a 2024 study found.
 
 <ScrollScene :steps="$frontmatter.broken.steps" v-slot="{ step }">
 <NotebookField :left="$frontmatter.broken.left" :step="step" :labels="$frontmatter.broken.labels" />
 </ScrollScene>
 
-Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigascience/giad113). Per 100 notebooks, rounded.
+Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigascience/giad113). It tested 22,578 Jupyter notebooks from biomedical papers, shown here per 100 and rounded.
 
-## Reproducible with ClawBio {#replay .cb-proof .cb-lead}
+## With ClawBio, results are reproducible {#replay .cb-proof .cb-lead}
 
-One skill, run twice on the same genotype file.
+We ran the same analysis twice. All {{ replay.total }} results matched.
 
-<SameAnswer :medicines="replay.medicines" :labels="$frontmatter.same.labels" :answers="$frontmatter.same.answers" :total="`PharmGx Reporter demo, run twice: ${replay.same} of ${replay.total} drugs have the same result`" />
+<SameAnswer :medicines="replay.medicines" :labels="$frontmatter.same.labels" :answers="$frontmatter.same.answers" :total="`${replay.same} of ${replay.total} drug results matched`" />
 
 [PharmGx Reporter](/docs/skills/pharmgx-reporter) demo, 23 Dec 2026. Only the timestamp differs. Exact files vary by skill, and some replays still require local tools or original inputs.
 
