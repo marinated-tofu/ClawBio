@@ -1,0 +1,21 @@
+{
+  "tags": ["Disease risk", "Ancestry"],
+  "theme": "risk",
+  "links": [],
+  "demo": {
+    "ask": "Should we show this person's percentile?",
+    "file": "prs_results.json",
+    "steps": [
+      "Project the person onto reference PCs",
+      "Measure distance to the reference cloud",
+      "Decide: show or withhold"
+    ],
+    "visual": "pca",
+    "settings": {
+      "groups": ["Reference (EUR)", "AFR", "EAS"],
+      "hl": "This person",
+      "far": true
+    },
+    "result": "Percentile withheld: the person sits too far from the score's reference population."
+  }
+}

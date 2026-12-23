@@ -1,0 +1,20 @@
+{
+  "tags": ["Gene activity"],
+  "theme": "sequence",
+  "links": ["gi-enhancer", "gi-promoter", "variant-annotation"],
+  "demo": {
+    "ask": "What chromatin marks does this sequence carry?",
+    "file": "enhancer.fasta",
+    "steps": [
+      "Upload to the hosted model",
+      "Predict 919 tracks",
+      "Rank the strongest"
+    ],
+    "visual": "heatmap",
+    "settings": {
+      "rows": ["H3K27ac", "H3K4me1", "DNase", "CTCF", "POLR2A", "H3K27me3"],
+      "cols": 10
+    },
+    "result": "Track predictions for histone marks, DNase and TF binding."
+  }
+}

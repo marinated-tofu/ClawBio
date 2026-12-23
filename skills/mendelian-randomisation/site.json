@@ -1,0 +1,17 @@
+{
+  "tags": ["Drug discovery", "Finding causes"],
+  "theme": "causes",
+  "links": [],
+  "demo": {
+    "ask": "Does LDL cause heart disease?",
+    "file": "harmonised_instruments.json",
+    "steps": [
+      "IVW, Egger, weighted median and mode",
+      "Heterogeneity and pleiotropy checks",
+      "Leave-one-out"
+    ],
+    "visual": "mr",
+    "settings": {},
+    "result": "Causal estimates from four methods, four plots and a STROBE-MR report."
+  }
+}

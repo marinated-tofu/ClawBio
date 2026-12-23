@@ -1,0 +1,21 @@
+{
+  "tags": ["For developers"],
+  "theme": "lab",
+  "links": [],
+  "demo": {
+    "ask": "Improve this skill's instructions.",
+    "file": "task + rubric",
+    "steps": [
+      "Rewrite SKILL.md",
+      "Run it on the task",
+      "Score with a judge, keep or revert"
+    ],
+    "visual": "curve",
+    "settings": {
+      "kind": "learn",
+      "x": "rounds of rewriting",
+      "y": "judge score"
+    },
+    "result": "An improved SKILL.md, kept only when the judge score rises."
+  }
+}

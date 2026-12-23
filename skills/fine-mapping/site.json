@@ -1,0 +1,13 @@
+{
+  "tags": ["Finding causes"],
+  "theme": "causes",
+  "links": ["gwas-prs", "vcf-annotator"],
+  "demo": {
+    "ask": "Which variant in this locus is causal?",
+    "file": "locus_sumstats.tsv + LD",
+    "steps": ["Run SuSiE", "Build 95% credible sets", "Compute PIPs"],
+    "visual": "pip",
+    "settings": {},
+    "result": "Credible sets with each variant's posterior inclusion probability."
+  }
+}

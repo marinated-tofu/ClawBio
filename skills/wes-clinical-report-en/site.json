@@ -1,0 +1,26 @@
+{
+  "tags": ["Medicines", "Inherited conditions", "Patient reports"],
+  "theme": "variants",
+  "links": [],
+  "demo": {
+    "ask": "Turn this exome report into a clinical PDF.",
+    "file": "wes_report.md",
+    "steps": [
+      "Parse sections 1 to 7",
+      "Lay out findings and PGx alerts",
+      "Render the PDF"
+    ],
+    "visual": "doc",
+    "settings": {
+      "title": "Whole Exome Sequencing Report",
+      "secs": [
+        "Summary of findings",
+        "Pathogenic variants",
+        "Pharmacogenomic alerts",
+        "Recommended follow-up",
+        "Methods and limitations"
+      ]
+    },
+    "result": "A professional English clinical PDF."
+  }
+}

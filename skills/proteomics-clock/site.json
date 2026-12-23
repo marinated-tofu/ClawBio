@@ -1,0 +1,22 @@
+{
+  "tags": ["Ageing", "Proteins"],
+  "theme": "lifestyle",
+  "links": ["profile-report"],
+  "demo": {
+    "ask": "How old are my organs, by protein?",
+    "file": "olink_npx.csv",
+    "steps": ["Match clock proteins", "Apply organ clocks", "Report coverage"],
+    "visual": "organs",
+    "settings": {
+      "age": 54,
+      "items": [
+        ["Heart", 58],
+        ["Kidney", 63],
+        ["Liver", 51],
+        ["Brain", 55],
+        ["Immune", 49]
+      ]
+    },
+    "result": "Organ ages next to calendar age, with protein coverage."
+  }
+}

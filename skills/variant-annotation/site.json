@@ -1,0 +1,32 @@
+{
+  "tags": ["Inherited conditions"],
+  "theme": "variants",
+  "links": [
+    "clinical-variant-reporter",
+    "clinpgx",
+    "gwas-lookup",
+    "pharmgx-reporter",
+    "profile-report"
+  ],
+  "demo": {
+    "ask": "Annotate and rank these variants.",
+    "file": "sample.vcf",
+    "steps": [
+      "Query Ensembl VEP",
+      "Add ClinVar and gnomAD",
+      "Rank into priority tiers"
+    ],
+    "visual": "table",
+    "settings": {
+      "cols": ["Variant", "Gene", "Consequence", "ClinVar", "Tier"],
+      "rows": [
+        ["17:43094464 del", "BRCA1", "frameshift", "Pathogenic", "1"],
+        ["7:117559590 del", "CFTR", "inframe del", "Pathogenic", "1"],
+        ["2:47403191 G>A", "MSH2", "missense", "VUS", "2"],
+        ["1:155235252 C>T", "GBA1", "synonymous", "Benign", "4"]
+      ],
+      "hl": [0, 1]
+    },
+    "result": "An annotated table and a ranked report, top tier first."
+  }
+}

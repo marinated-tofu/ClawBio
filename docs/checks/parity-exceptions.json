@@ -83,7 +83,7 @@
       "page": "skills.html",
       "sentence": "Names, descriptions, versions, licences and tags come from each skill’s frontmatter.",
       "now": "Names, descriptions, versions and licences come from each skill’s frontmatter.",
-      "reason": "Plainer tags: the site's own (.vitepress/data/skill-tags.json)."
+      "reason": "Plainer tags: the site's own (skills/<name>/site.json)."
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "tags": ["Ageing", "Gene activity"],
+  "theme": "lifestyle",
+  "links": [],
+  "demo": {
+    "ask": "What is the epigenetic age of these samples?",
+    "file": "GSE40279",
+    "steps": [
+      "Load methylation beta values",
+      "Apply PyAging clocks",
+      "Diagnostics"
+    ],
+    "visual": "scatter",
+    "settings": {
+      "xl": "Calendar age",
+      "yl": "Epigenetic age"
+    },
+    "result": "Predicted ages per sample with diagnostics."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "tags": ["Ancestry"],
+  "theme": "risk",
+  "links": [],
+  "demo": {
+    "ask": "How diverse is this dataset?",
+    "file": "cohort.vcf",
+    "steps": ["Heterozygosity and FST", "PCA", "Composite HEIM score"],
+    "visual": "gauge",
+    "settings": {
+      "v": 41,
+      "label": "HEIM 41",
+      "items": [
+        ["Representation", 8],
+        ["Heterozygosity", 12],
+        ["Differentiation", 11],
+        ["Coverage", 10]
+      ]
+    },
+    "result": "A 0 to 100 HEIM equity score with its four parts shown."
+  }
+}

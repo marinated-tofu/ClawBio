@@ -1,0 +1,21 @@
+{
+  "tags": ["Cancer", "Gene activity", "Public data"],
+  "theme": "cancer",
+  "links": ["pubmed-summariser"],
+  "demo": {
+    "ask": "Is TP53 linked to survival in breast cancer?",
+    "file": "gene + cancer type",
+    "steps": [
+      "Tumour vs normal",
+      "Correlations",
+      "Survival split by expression"
+    ],
+    "visual": "curve",
+    "settings": {
+      "kind": "km",
+      "series": ["High expression", "Low expression"],
+      "x": "time (years)"
+    },
+    "result": "Tumour-normal, correlation and survival statistics."
+  }
+}

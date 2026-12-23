@@ -1,0 +1,25 @@
+{
+  "tags": ["Public data"],
+  "theme": "causes",
+  "links": ["gwas-lookup", "gwas-prs", "lit-synthesizer"],
+  "demo": {
+    "ask": "Which UK Biobank fields cover sleep?",
+    "file": "question: sleep",
+    "steps": [
+      "Embed the question",
+      "Search 12,000+ fields",
+      "Link related papers"
+    ],
+    "visual": "table",
+    "settings": {
+      "cols": ["Field", "Name", "Participants"],
+      "rows": [
+        ["1160", "Sleep duration", "501,000"],
+        ["1200", "Sleeplessness / insomnia", "502,000"],
+        ["1220", "Daytime dozing", "499,000"],
+        ["90004", "Accelerometer sleep", "103,000"]
+      ]
+    },
+    "result": "Matching fields and papers for your question."
+  }
+}

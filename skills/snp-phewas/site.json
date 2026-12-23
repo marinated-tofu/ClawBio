@@ -1,0 +1,24 @@
+{
+  "tags": ["Disease risk", "Finding causes"],
+  "theme": "causes",
+  "links": [],
+  "demo": {
+    "ask": "What else is rs7903146 associated with?",
+    "file": "rsID: rs7903146",
+    "steps": [
+      "Read Pan-UKB, FinnGen and MVP",
+      "Keep nulls as well as hits",
+      "Judge replication"
+    ],
+    "visual": "forest",
+    "settings": {
+      "items": [
+        ["Type 2 diabetes", 1.38, 1.34, 1.42],
+        ["HbA1c", 1.12, 1.09, 1.15],
+        ["BMI", 0.98, 0.96, 1],
+        ["Gallstones", 1.06, 1, 1.12]
+      ]
+    },
+    "result": "A PheWAS table and a replication matrix across three biobanks."
+  }
+}

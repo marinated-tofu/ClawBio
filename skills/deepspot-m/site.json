@@ -1,0 +1,19 @@
+{
+  "tags": ["Cancer", "Tissue and images"],
+  "theme": "cancer",
+  "links": ["diff-visualizer", "marker-dominance-mapper"],
+  "demo": {
+    "ask": "Predict gene expression from this H&E tile.",
+    "file": "he_tile_224px.png",
+    "steps": [
+      "Score the tile with DeepSpot-M",
+      "Predict log1p-CPM per gene",
+      "Write the CSV"
+    ],
+    "visual": "he",
+    "settings": {
+      "genes": ["EPCAM", "CD3E", "COL1A1", "MKI67"]
+    },
+    "result": "Per-gene expression predicted from histology alone."
+  }
+}

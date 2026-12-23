@@ -7,7 +7,7 @@ pageClass: cb-wide
 ---
 
 <script setup lang="ts">
-import skillGraph from '../.vitepress/data/skill-graph.json'
+import skillGraph from '../.vitepress/generated/skill-graph.json'
 import skills from '../.vitepress/generated/skills.json'
 
 // The catalog's words (its controls and counts), with the page's other text.

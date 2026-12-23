@@ -1,0 +1,24 @@
+{
+  "tags": ["Data quality"],
+  "theme": "lab",
+  "links": ["seq-wrangler"],
+  "demo": {
+    "ask": "Which samples should I drop?",
+    "file": "qc_metrics.csv",
+    "steps": [
+      "Check sex against the form",
+      "Check identity and contamination",
+      "Check batch shift"
+    ],
+    "visual": "qc",
+    "settings": {
+      "n": 16,
+      "flags": [
+        [3, "fail", "Sex mismatch"],
+        [9, "warn", "Contamination 3.1%"],
+        [13, "fail", "Duplicate identity"]
+      ]
+    },
+    "result": "Per-sample flags with fixed thresholds."
+  }
+}

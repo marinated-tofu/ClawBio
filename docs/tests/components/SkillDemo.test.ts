@@ -1,16 +1,27 @@
 // Component test for SkillDemo: a skill's example run, played step by step, with the site's own data.
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import demos from '../../.vitepress/data/skill-demos.json' with { type: 'json' }
+import { skillSite } from '../../.vitepress/data/skill-site.ts'
 import words from '../../.vitepress/data/demo-words.json' with { type: 'json' }
 import SkillDemo from '../../.vitepress/theme/components/SkillDemo.vue'
 import { drawVisual } from '../../.vitepress/theme/components/skills/visuals/index.ts'
 import { browser, violations } from './browser.ts'
 
 const name = 'pharmgx-reporter'
-const demo = { ...demos[name], note: 'Example data' }
+const SKILLS = join(import.meta.dirname, '../../../skills')
+const demos = readdirSync(SKILLS).flatMap((skill) => {
+  const own = skillSite(SKILLS, skill).demo
+  return own ? [{ skill, ...own }] : []
+})
+const example = demos.find((d) => d.skill === name)
+if (!example) {
+  throw new Error(`skills/${name}/site.json has no demo`)
+}
+const demo = { ...example, note: 'Example data' }
 const play = (): VueWrapper => mount(SkillDemo, { props: { demo, name, words }, attachTo: document.body })
 
 describe('skill demo', () => {
@@ -99,7 +110,7 @@ describe('skill demo', () => {
 })
 
 describe('demo pictures', () => {
-  it.each(Object.entries(demos))('%s draws at every stage', (skill, { visual, settings }) => {
+  it.each(demos)('$skill draws at every stage', ({ skill, visual, settings }) => {
     for (const at of [0, 0.3, 0.6, 0.85, 1]) {
       const html = mount(() => drawVisual(visual, at, settings, skill)).html()
 

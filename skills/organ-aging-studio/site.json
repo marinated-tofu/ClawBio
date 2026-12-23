@@ -1,0 +1,27 @@
+{
+  "tags": ["Ageing", "Proteins"],
+  "theme": "lifestyle",
+  "links": [],
+  "demo": {
+    "ask": "Why is my kidney age high?",
+    "file": "olink_npx.csv",
+    "steps": [
+      "Apply the kidney clock",
+      "Break into per-protein contributions",
+      "Rank the drivers"
+    ],
+    "visual": "bars",
+    "settings": {
+      "items": [
+        ["CST3", 3.1],
+        ["LTBP2", 2.2],
+        ["REN", 1.4],
+        ["SLC34A1", 0.9],
+        ["UMOD", -0.8]
+      ],
+      "unit": "years",
+      "hl": 0
+    },
+    "result": "Per-protein contributions that explain each organ age."
+  }
+}

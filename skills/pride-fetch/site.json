@@ -1,0 +1,23 @@
+{
+  "tags": ["Proteins", "Public data"],
+  "theme": "lab",
+  "links": ["proteomics-de"],
+  "demo": {
+    "ask": "Get proteomics project PXD012345.",
+    "file": "PXD012345",
+    "steps": [
+      "Query PRIDE Archive",
+      "List raw and result files",
+      "Write a quantms SDRF"
+    ],
+    "visual": "files",
+    "settings": {
+      "items": [
+        ["metadata.tsv", "9 KB"],
+        ["sample01.raw", "1.8 GB"],
+        ["sdrf.tsv", "4 KB"]
+      ]
+    },
+    "result": "Project metadata and a quantms-ready SDRF."
+  }
+}

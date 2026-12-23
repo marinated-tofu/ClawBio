@@ -1,0 +1,13 @@
+{
+  "tags": ["Drug discovery", "Proteins"],
+  "theme": "activity",
+  "links": [],
+  "demo": {
+    "ask": "Predict the structure of this protein.",
+    "file": "protein.yaml",
+    "steps": ["Run Boltz-2", "Score pLDDT per residue", "Score PAE"],
+    "visual": "structure",
+    "settings": {},
+    "result": "A structure file with confidence coloured per residue."
+  }
+}

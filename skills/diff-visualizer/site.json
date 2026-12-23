@@ -1,0 +1,16 @@
+{
+  "tags": ["Gene activity"],
+  "theme": "activity",
+  "links": [],
+  "demo": {
+    "ask": "Make the figures for my DE results.",
+    "file": "rnaseq-de output/",
+    "steps": ["Volcano", "Heatmap of top genes", "HTML report"],
+    "visual": "heatmap",
+    "settings": {
+      "rows": ["IL6", "CXCL8", "TNF", "SOX2", "MKI67", "CCND1"],
+      "cols": 8
+    },
+    "result": "Volcano plots, heatmaps and a report from existing results."
+  }
+}

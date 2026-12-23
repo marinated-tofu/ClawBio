@@ -1,0 +1,26 @@
+{
+  "tags": ["Evolution"],
+  "theme": "microbes",
+  "links": [],
+  "demo": {
+    "ask": "Is this gene under selection?",
+    "file": "aligned.fasta",
+    "steps": [
+      "Diversity and Tajima's D",
+      "Linkage disequilibrium",
+      "McDonald-Kreitman test"
+    ],
+    "visual": "table",
+    "settings": {
+      "cols": ["Statistic", "Value"],
+      "rows": [
+        ["Nucleotide diversity (π)", "0.0041"],
+        ["Tajima's D", "-2.13"],
+        ["Fu and Li's D*", "-2.51"],
+        ["MK neutrality index", "0.42"]
+      ],
+      "hl": [1]
+    },
+    "result": "DnaSP 6 statistics, checked against DnaSP's own output."
+  }
+}

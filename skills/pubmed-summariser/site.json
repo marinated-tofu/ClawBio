@@ -1,0 +1,21 @@
+{
+  "tags": ["Research papers"],
+  "theme": "evidence",
+  "links": ["article-data-fetcher", "lit-synthesizer"],
+  "demo": {
+    "ask": "Brief me on recent papers about GLP-1 and Alzheimer's.",
+    "file": "search term",
+    "steps": ["Search PubMed", "Keep full abstracts", "Write a cited briefing"],
+    "visual": "doc",
+    "settings": {
+      "title": "Briefing: GLP-1 and Alzheimer's",
+      "secs": [
+        "12 papers, 2024 to 2026",
+        "Trial results so far",
+        "Mechanisms proposed",
+        "Every line cited"
+      ]
+    },
+    "result": "A briefing where each claim links to its paper."
+  }
+}

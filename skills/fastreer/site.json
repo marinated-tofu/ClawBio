@@ -1,0 +1,19 @@
+{
+  "tags": ["Evolution"],
+  "theme": "microbes",
+  "links": [],
+  "demo": {
+    "ask": "Make a tree straight from this VCF.",
+    "file": "samples.vcf",
+    "steps": [
+      "Cosine distance between samples",
+      "Write a PHYLIP matrix",
+      "Cluster samples into a tree"
+    ],
+    "visual": "tree",
+    "settings": {
+      "leaves": ["S1", "S2", "S3", "S4", "S5", "S6", "S7"]
+    },
+    "result": "A Newick tree and a distance matrix."
+  }
+}

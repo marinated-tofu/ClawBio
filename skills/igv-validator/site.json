@@ -1,0 +1,17 @@
+{
+  "tags": ["Inherited conditions", "Cancer"],
+  "theme": "variants",
+  "links": ["clinical-variant-reporter"],
+  "demo": {
+    "ask": "Are these tumour calls real?",
+    "file": "calls.vcf + tumour.bam",
+    "steps": [
+      "Count read support per variant",
+      "Compare tumour and normal",
+      "Take one IGV snapshot per call"
+    ],
+    "visual": "pileup",
+    "settings": {},
+    "result": "A review page with a screenshot per call and an artefact flag where the reads disagree."
+  }
+}

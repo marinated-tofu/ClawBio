@@ -1,0 +1,22 @@
+{
+  "tags": ["Lab and pipelines"],
+  "theme": "lab",
+  "links": ["labstep"],
+  "demo": {
+    "ask": "Find a protocol for RNA extraction from blood.",
+    "file": "keyword",
+    "steps": ["Search protocols.io", "Open the best match", "Return the steps"],
+    "visual": "steps",
+    "settings": {
+      "items": [
+        "Collect blood in PAXgene tube",
+        "Incubate 2 h at room temperature",
+        "Centrifuge and wash pellet",
+        "Proteinase K digestion",
+        "Column purification",
+        "DNase treatment and elution"
+      ]
+    },
+    "result": "The protocol's steps, ready to follow."
+  }
+}

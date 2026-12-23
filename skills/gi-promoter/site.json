@@ -1,0 +1,20 @@
+{
+  "tags": ["Gene activity"],
+  "theme": "sequence",
+  "links": ["gi-expression", "gwas-lookup", "variant-annotation"],
+  "demo": {
+    "ask": "Where are the promoters in this sequence?",
+    "file": "region.fasta",
+    "steps": [
+      "Upload to the hosted model",
+      "Score promoter probability",
+      "Call regions"
+    ],
+    "visual": "signal",
+    "settings": {
+      "label": "Promoter probability",
+      "peaks": [0.22, 0.71]
+    },
+    "result": "Called promoter regions along the sequence."
+  }
+}

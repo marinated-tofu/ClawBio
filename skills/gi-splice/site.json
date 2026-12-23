@@ -1,0 +1,26 @@
+{
+  "tags": ["Gene activity"],
+  "theme": "sequence",
+  "links": ["gi-annotation", "variant-annotation"],
+  "demo": {
+    "ask": "Where are the splice sites?",
+    "file": "gene.fasta",
+    "steps": [
+      "Upload to the hosted model",
+      "Score donor and acceptor sites",
+      "Call sites"
+    ],
+    "visual": "tracks",
+    "settings": {
+      "len": 100,
+      "feats": [
+        [10, 22, "e"],
+        [40, 50, "e"],
+        [70, 86, "e"]
+      ],
+      "splice": true,
+      "labels": ["Exon", "Splice site"]
+    },
+    "result": "Called donor and acceptor sites."
+  }
+}

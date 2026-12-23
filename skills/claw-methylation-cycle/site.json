@@ -1,0 +1,28 @@
+{
+  "tags": ["Diet and nutrition", "Consumer DNA tests"],
+  "theme": "lifestyle",
+  "links": [],
+  "demo": {
+    "ask": "Score my methylation cycle genes.",
+    "file": "raw_genotypes.txt",
+    "steps": [
+      "Read the 9-gene methylation panel",
+      "Score enzyme activity per gene",
+      "Check compound heterozygosity"
+    ],
+    "visual": "bars",
+    "settings": {
+      "items": [
+        ["MTHFR", 45],
+        ["MTRR", 70],
+        ["MTR", 88],
+        ["COMT", 60],
+        ["CBS", 92],
+        ["BHMT", 80]
+      ],
+      "unit": "% activity",
+      "hl": 0
+    },
+    "result": "Enzyme activity per gene and priority recommendations. MTHFR compound heterozygosity is flagged for clinical review."
+  }
+}

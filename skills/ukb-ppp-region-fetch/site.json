@@ -1,0 +1,16 @@
+{
+  "tags": ["Finding causes", "Proteins", "Public data"],
+  "theme": "causes",
+  "links": ["fine-mapping"],
+  "demo": {
+    "ask": "Pull plasma protein QTLs for PCSK9.",
+    "file": "protein + ancestry + region",
+    "steps": ["Find the UKB-PPP file", "Slice the window", "Harmonise columns"],
+    "visual": "manhattan",
+    "settings": {
+      "peaks": [1],
+      "zoom": true
+    },
+    "result": "A pQTL slice ready for LocusCompare."
+  }
+}

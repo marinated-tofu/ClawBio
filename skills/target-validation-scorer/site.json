@@ -1,0 +1,27 @@
+{
+  "tags": ["Drug discovery"],
+  "theme": "trials",
+  "links": [],
+  "demo": {
+    "ask": "Is KRAS G12D a good target for pancreatic cancer?",
+    "file": "target + disease",
+    "steps": [
+      "Score 5 evidence areas",
+      "Apply safety penalties",
+      "Decide GO or NO-GO"
+    ],
+    "visual": "gauge",
+    "settings": {
+      "v": 78,
+      "label": "GO",
+      "items": [
+        ["Genetics", 18],
+        ["Expression", 16],
+        ["Tractability", 14],
+        ["Clinical", 17],
+        ["Literature", 13]
+      ]
+    },
+    "result": "A 0 to 100 score with a GO or NO-GO decision and its evidence trail."
+  }
+}

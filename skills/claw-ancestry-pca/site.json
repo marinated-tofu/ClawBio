@@ -1,0 +1,20 @@
+{
+  "tags": ["Ancestry"],
+  "theme": "risk",
+  "links": ["prs-abstain", "prs-applicability-gate"],
+  "demo": {
+    "ask": "Where does my cohort sit among world populations?",
+    "file": "cohort.vcf + pop_map",
+    "steps": [
+      "Merge with 345 SGDP genomes",
+      "Run joint PCA",
+      "Draw the 4-panel figure"
+    ],
+    "visual": "pca",
+    "settings": {
+      "groups": ["Africa", "Europe", "East Asia", "South Asia", "Americas"],
+      "hl": "Cohort"
+    },
+    "result": "A PCA figure and a table of PCs per sample."
+  }
+}

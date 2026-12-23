@@ -1,0 +1,22 @@
+{
+  "tags": ["Ancestry", "Evolution"],
+  "theme": "microbes",
+  "links": ["vcf-annotator"],
+  "demo": {
+    "ask": "Find Neanderthal segments in these genomes.",
+    "file": "modern.vcf + archaic.vcf",
+    "steps": ["Scan with IBDmix", "Call segments", "Sum per-person burden"],
+    "visual": "tracks",
+    "settings": {
+      "len": 100,
+      "feats": [
+        [8, 15, "n"],
+        [30, 34, "n"],
+        [51, 60, "d"],
+        [77, 83, "n"]
+      ],
+      "labels": ["Neanderthal", "Denisovan"]
+    },
+    "result": "Introgressed segments and archaic ancestry burden per person."
+  }
+}

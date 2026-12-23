@@ -1,0 +1,25 @@
+{
+  "tags": ["Inherited conditions"],
+  "theme": "microbes",
+  "links": [],
+  "demo": {
+    "ask": "Simulate a child from these two genomes.",
+    "file": "parent_a.json + parent_b.json",
+    "steps": [
+      "Recombine each chromosome",
+      "Add new mutations",
+      "Check disease loci"
+    ],
+    "visual": "tracks",
+    "settings": {
+      "len": 100,
+      "feats": [
+        [0, 38, "a"],
+        [38, 70, "b"],
+        [70, 100, "a"]
+      ],
+      "labels": ["From parent A", "From parent B"]
+    },
+    "result": "An offspring genome in a teaching sandbox."
+  }
+}

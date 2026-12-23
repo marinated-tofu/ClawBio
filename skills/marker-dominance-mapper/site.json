@@ -1,0 +1,19 @@
+{
+  "tags": ["Single cells", "Tissue and images"],
+  "theme": "cancer",
+  "links": ["diff-visualizer"],
+  "demo": {
+    "ask": "Map tumour, immune and stroma regions.",
+    "file": "spot_markers.csv",
+    "steps": [
+      "Read 4 marker counts per spot",
+      "Pick the dominant marker",
+      "Draw the region map"
+    ],
+    "visual": "tissue",
+    "settings": {
+      "labels": ["Tumour", "Immune", "Stroma", "Proliferative"]
+    },
+    "result": "A region map SVG coloured by the dominant marker."
+  }
+}

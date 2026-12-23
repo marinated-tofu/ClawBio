@@ -2,7 +2,7 @@
 // picture draws itself and the answer comes in. `momentAt` gives what is on the screen at a time.
 import { clamp } from './draw.ts'
 
-/** One skill's example (.vitepress/data/skill-demos.json). */
+/** One skill's example (the demo in skills/<name>/site.json). */
 export interface Demo {
   /** What the person asks. */
   ask: string

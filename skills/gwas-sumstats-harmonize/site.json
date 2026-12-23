@@ -1,0 +1,24 @@
+{
+  "tags": ["Finding causes"],
+  "theme": "causes",
+  "links": ["fine-mapping", "mendelian-randomisation"],
+  "demo": {
+    "ask": "Make these three GWAS files line up.",
+    "file": "regenie.txt, plink.glm, metal.tbl",
+    "steps": [
+      "Detect each format",
+      "Align alleles to one reference",
+      "Count every dropped variant"
+    ],
+    "visual": "funnel",
+    "settings": {
+      "steps": [
+        ["Variants read", 9204511],
+        ["Alleles aligned", 9081377],
+        ["Palindromic ambiguous dropped", 8960220],
+        ["Canonical table", 8960220]
+      ]
+    },
+    "result": "One canonical table per study and a QC report of every drop."
+  }
+}

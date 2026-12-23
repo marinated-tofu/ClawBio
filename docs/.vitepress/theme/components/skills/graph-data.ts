@@ -5,7 +5,7 @@ import type { Size } from './force.ts'
 export interface GraphSkill {
   name: string
   title: string
-  /** One of the twelve themes (.vitepress/data/skill-graph.json). */
+  /** One of the twelve themes (.vitepress/data/skill-site.ts). */
   theme: string
   description?: string
   /** The skills it works with, by name. */

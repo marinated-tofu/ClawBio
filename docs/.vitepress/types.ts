@@ -48,7 +48,7 @@ export interface SkillIndexEntry {
   demo: string
   license: string
   author: string
-  /** The site's own plain tags (.vitepress/data/skill-tags.json). */
+  /** The site's own plain tags (skills/<name>/site.json). */
   tags: string[]
   /** The skill's own tags, from its frontmatter. */
   keywords: string[]

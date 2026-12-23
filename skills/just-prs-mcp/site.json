@@ -1,0 +1,26 @@
+{
+  "tags": ["Disease risk"],
+  "theme": "risk",
+  "links": ["profile-report", "prs-applicability-gate"],
+  "demo": {
+    "ask": "Score my whole genome for the traits with strong evidence.",
+    "file": "genome.vcf.gz",
+    "steps": [
+      "Start the pinned just-prs MCP server",
+      "Check marker coverage per score",
+      "Keep only reliable scores"
+    ],
+    "visual": "table",
+    "settings": {
+      "cols": ["Trait", "Coverage", "Percentile", "Reliable"],
+      "rows": [
+        ["Coronary artery disease", "96%", "71st", "Yes"],
+        ["Type 2 diabetes", "94%", "58th", "Yes"],
+        ["Breast cancer", "61%", "not shown", "No"],
+        ["Atrial fibrillation", "92%", "83rd", "Yes"]
+      ],
+      "hl": [2]
+    },
+    "result": "Evidence-aware scores: absolute risk only where coverage and calibration are good enough."
+  }
+}
