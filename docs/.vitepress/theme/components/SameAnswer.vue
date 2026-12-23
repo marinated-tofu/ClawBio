@@ -31,7 +31,7 @@ const { medicines } = defineProps<{
             {{ m.name }}<small>{{ m.use }}</small>
           </th>
           <td v-for="(a, i) in [m.first, m.second]" :key="i">
-            <span :class="['answer', a]">{{ answers[a as Answer] }}</span>
+            <span class="answer" :class="a">{{ answers[a as Answer] }}</span>
           </td>
           <td class="match">
             <span :class="m.first === m.second ? 'yes' : 'no'">{{
@@ -46,6 +46,7 @@ const { medicines } = defineProps<{
 </template>
 
 <style scoped>
+/* fallow-ignore-file css-dead-surface -- .vp-doc is VitePress' content wrapper, an ancestor outside this component */
 .same-answer {
   margin: var(--cb-space-32) 0;
   color: var(--cb-text);

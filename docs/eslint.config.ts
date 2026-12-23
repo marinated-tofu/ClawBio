@@ -22,28 +22,19 @@ const vueOff: Record<string, string> = {
   'no-bare-strings-in-template': 'on below, per folder',
   // Object keys follow the data they mirror (catalog JSON, frontmatter), not the alphabet (same as oxlint's sort-keys).
   'sort-keys': 'data order',
-  // Class order in templates follows the BEM-ish block, element, modifier reading order, not the alphabet.
-  'static-class-names-order': 'reading order',
   // Quoting of keys is Prettier's job (quoteProps: as-needed).
   'quote-props': 'Prettier',
-  // Every target=_blank link on the root pages is to a trusted first-party or partner site, and
-  // browsers have implied rel=noopener for target=_blank since 2021; noreferrer would drop the
-  // referrer the event partners use for attribution.
-  'no-template-target-blank': 'implied noopener',
+  // Configured below: noopener is required; noreferrer would drop the referrer the event partners
+  // use for attribution.
+  'no-template-target-blank': 'configured below',
   // The ported decks and marketplace call small inline handlers ("step(1)", "open = false"); the rule's
   // two styles (method vs inline function) disagree across files with no readability gain.
   'v-on-handler-style': 'style only',
-  // The pages pass small static objects and arrays to their components (DataList's view); the
-  // rule's alternative, a named constant per call site, scatters page content away from its place.
-  'no-literals-in-template': 'static page data',
   // Vue 3 supports multi-root (fragment) templates. Attribute fallthrough is checked by
   // vue/no-duplicate-attr-inheritance.
   'no-multiple-template-root': 'Vue 3 fragments',
   // Props documented by their component's interface comments (DataList's ListItem and labels).
   'require-prop-comment': 'self-describing props',
-  // `:class="['a', b]"` keeps a component's whole class list in one place; splitting static from
-  // dynamic classes is a style preference with no runtime effect.
-  'prefer-separate-static-class': 'style only',
   // The site has no <script> options API components; `name` is not needed with <script setup>.
   'require-name-property': 'script setup',
   'require-default-export': 'script setup',
@@ -92,11 +83,17 @@ export const ignores = [
   // The staged site and redirect bundle (npm run build).
   '.output/**',
   'redirects-dist/**',
-  'public/**',
+  // Decks and assets copied as published, except the slide viewers' own code (checked at the end).
+  'public/**/*',
+  '!public/presentations/',
+  '!public/presentations/*/',
+  '!public/presentations/*/*.mjs',
 ]
 
 export default defineConfig(
   { ignores },
+  // A disable comment that no longer silences anything, or a rule comment that changes nothing, fails.
+  { linterOptions: { reportUnusedDisableDirectives: 'error', reportUnusedInlineConfigs: 'error' } },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
@@ -119,8 +116,9 @@ export default defineConfig(
       },
     },
     rules: {
-      // Exception: VitePress components are single-word by convention (Layout, etc.).
-      'vue/multi-word-component-names': 'off',
+      // Exception: Layout is VitePress' name for it, and Slide is one slide of SlideDeck.
+      'vue/multi-word-component-names': ['error', { ignores: ['Layout', 'Slide'] }],
+      'vue/no-template-target-blank': ['error', { allowReferrer: true }],
       // Exception: layout and whitespace are Prettier's job (`npm run format:check`).
       'vue/max-attributes-per-line': 'off',
       'vue/singleline-html-element-content-newline': 'off',
@@ -202,5 +200,8 @@ export default defineConfig(
     files: ['**/*.{js,mjs,cjs}'],
     extends: [tseslint.configs.disableTypeChecked],
   },
-  oxlint.buildFromOxlintConfigFile('./.oxlintrc.json'),
+  // Without its ignore list, which is oxlint's own: `ignores` above is ESLint's.
+  oxlint.buildFromOxlintConfigFile('./.oxlintrc.json').filter((config) => config.rules !== undefined),
+  // oxlint leaves public/ out, so its rules come back on for the slide viewers.
+  { files: ['public/**/*.mjs'], rules: js.configs.recommended.rules },
 )

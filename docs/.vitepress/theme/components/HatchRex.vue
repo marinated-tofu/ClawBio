@@ -110,9 +110,9 @@ onBeforeUnmount(() => {
           <svg v-bind="box" aria-hidden="true" :class="`ink-${ink}`"><PixelRex :dino="dino" /></svg>
           <path class="shell" :d="SHELL" />
         </g>
-        <g v-else :class="['egg', state]">
+        <g v-else class="egg" :class="state">
           <path class="shell" :d="EGG" />
-          <path :class="['spots', `ink-${ink}`]" :d="SPOTS" />
+          <path class="spots" :class="`ink-${ink}`" :d="SPOTS" />
         </g>
       </svg>
       <p aria-live="polite">
@@ -155,7 +155,8 @@ onBeforeUnmount(() => {
           v-for="c in INKS"
           :key="c"
           type="button"
-          :class="['colour', `ink-${c}`]"
+          class="colour"
+          :class="`ink-${c}`"
           :aria-label="labels.colours[c]"
           :title="labels.colours[c]"
           :aria-pressed="c === ink"

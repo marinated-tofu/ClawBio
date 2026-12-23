@@ -65,7 +65,7 @@ export function serve(
   spot: Point,
   options: { gene?: boolean; flight?: { at: (part: number) => Point; seconds: number } } = {},
 ): Snack {
-  const element = model.cloneNode(true) as SVGElement
+  const element = document.importNode(model, true)
   element.removeAttribute('hidden')
   element.style.zIndex = String(Math.round(spot.y) + 1)
   const { flight } = options

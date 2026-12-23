@@ -17,13 +17,14 @@ export default defineConfig({
   fullyParallel: true,
   workers: Number(process.env['VISUAL_WORKERS'] ?? 2),
   retries: 0,
+  forbidOnly: true,
   reporter: [
     ['list'],
     ['json', { outputFile: '../.cache/test-results/visual.json' }],
     ['html', { open: 'never', outputFolder: '../.cache/test-results/visual-report' }],
   ],
   expect: {
-    toHaveScreenshot: { animations: 'disabled', caret: 'hide', scale: 'css', maxDiffPixelRatio: 0.01, threshold: 0.2 },
+    toHaveScreenshot: { animations: 'disabled', caret: 'hide', scale: 'css', maxDiffPixelRatio: 0.001, threshold: 0.2 },
   },
   use: {
     baseURL: `http://127.0.0.1:${port}`,

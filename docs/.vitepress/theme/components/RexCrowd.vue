@@ -12,7 +12,7 @@ const { groups } = defineProps<{ groups: { label: string; count: number; ink?: I
       <p>
         <b>{{ g.count }}</b> {{ g.label }}
       </p>
-      <div :class="['rexes', g.ink && `ink-${g.ink}`]" aria-hidden="true">
+      <div class="rexes" :class="g.ink && `ink-${g.ink}`" aria-hidden="true">
         <!-- The first rex is drawn, the others repeat it. -->
         <svg v-for="k in g.count" :key="k" viewBox="0 0 144 112" shape-rendering="crispEdges">
           <path v-if="i === 0 && k === 1" id="crowd-rex" :d="REX.body + REX.left + REX.right" />

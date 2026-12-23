@@ -17,7 +17,7 @@ const SCALE = 0.45
 </script>
 
 <template>
-  <div class="event-hero dark">
+  <div class="dark event-hero">
     <img
       class="photo"
       :src="withBase(photo.src)"

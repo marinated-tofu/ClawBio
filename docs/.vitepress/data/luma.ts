@@ -192,10 +192,13 @@ export function lumaData(entries: readonly LumaEntry[], now: Date): LumaData {
   }
 }
 
-/** The sample's events with the live ones over them: a past event keeps its card if Luma stops listing it. */
-export function overlay(sample: readonly LumaEntry[], live: readonly LumaEntry[]): LumaEntry[] {
+/**
+ * The sample's events with the live ones over them: a past event keeps its card if Luma stops listing
+ * it. One still to come that Luma does not list is cancelled or private, so it is left out.
+ */
+export function overlay(sample: readonly LumaEntry[], live: readonly LumaEntry[], now: Date): LumaEntry[] {
   const known = new Set(live.map((e) => lumaSlug(e.url)))
-  return [...live, ...sample.filter((e) => !known.has(lumaSlug(e.url)))]
+  return [...live, ...sample.filter((e) => Date.parse(e.end_at) <= now.getTime() && !known.has(lumaSlug(e.url)))]
 }
 
 /**
@@ -209,7 +212,7 @@ export async function lumaOrSample(
   warn: (reason: string) => void,
 ): Promise<LumaData> {
   try {
-    return lumaData(overlay(sample, await live()), now)
+    return lumaData(overlay(sample, await live(), now), now)
   } catch (error) {
     warn(error instanceof Error ? error.message : String(error))
     return lumaData(sample, now)

@@ -1,13 +1,38 @@
 // The root pages' URL list (data/root-urls.json) and their redirect stubs (join/slack/).
-import { existsSync, globSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { redirectPage } from '../../.vitepress/scripts/redirects.mts'
-import { rootRedirects } from '../../.vitepress/scripts/root-redirects.mts'
+import { rootRedirects, writeRedirects } from '../../.vitepress/scripts/root-redirects.mts'
 import type { LegacyUrl } from '../../.vitepress/types.ts'
 
 const SITE = join(import.meta.dirname, '../..')
 const urls = JSON.parse(readFileSync(join(SITE, '.vitepress/data/root-urls.json'), 'utf8')) as LegacyUrl[]
+
+describe('redirect files', () => {
+  let out = ''
+
+  beforeEach(() => {
+    out = mkdtempSync(join(tmpdir(), 'redirects-'))
+  })
+
+  afterEach(() => {
+    rmSync(out, { recursive: true })
+  })
+
+  it('are written into the built site, one for each address', () => {
+    expect(writeRedirects(out)).toBeGreaterThan(1)
+    expect(readFileSync(join(out, 'join/slack/index.html'), 'utf8')).toContain('http-equiv="refresh"')
+  })
+
+  it('never replace a page', () => {
+    mkdirSync(join(out, 'join/slack'), { recursive: true })
+    writeFileSync(join(out, 'join/slack/index.html'), 'A page')
+
+    expect(() => writeRedirects(out)).toThrow(/would replace the page/u)
+  })
+})
 
 describe('root URLs', () => {
   it('keeps every old root URL of clawbio.ai', () => {

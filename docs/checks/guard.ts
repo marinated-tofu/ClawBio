@@ -61,14 +61,15 @@ const files = [
 ].filter(([f]) => TEXT.test(f))
 for (const [f, path] of files) {
   for (const [i, line] of readFileSync(path, 'utf8').split('\n').entries()) {
-    for (const [rule, re] of RULES) {
-      for (const m of line.matchAll(new RegExp(re.source, `${re.flags}g`))) {
-        const a = allow.find((x) => x.rule === rule && new RegExp(x.file, 'u').test(f) && m[0].startsWith(x.match))
-        if (a) {
-          used.add(a)
-        } else {
-          hits.push({ file: f, line: i + 1, rule, match: m[0].slice(0, 80) })
-        }
+    const found = RULES.flatMap(([rule, re]) =>
+      [...line.matchAll(new RegExp(re.source, `${re.flags}g`))].map((m) => ({ rule, match: m[0] })),
+    )
+    for (const { rule, match } of found) {
+      const a = allow.find((x) => x.rule === rule && new RegExp(x.file, 'u').test(f) && match.startsWith(x.match))
+      if (a) {
+        used.add(a)
+      } else {
+        hits.push({ file: f, line: i + 1, rule, match: match.slice(0, 80) })
       }
     }
   }

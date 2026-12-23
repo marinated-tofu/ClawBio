@@ -112,7 +112,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div :class="['herd', { tall: slots.default }]">
+  <div class="herd" :class="{ tall: slots.default }">
     <div v-if="slots.default" ref="words" class="words"><slot></slot></div>
     <!-- For the pointer only: the buttons under it do the same for the keyboard and a screen reader. -->
     <div ref="pen" class="pen" aria-hidden="true">
@@ -121,7 +121,8 @@ onBeforeUnmount(() => {
         v-for="(p, i) in people"
         :key="p.login"
         ref="rexes"
-        :class="['walker', sizeOf(p.commits), `shade-${i % 4}`, { met: i === chosen, evolved: evolved.has(i) }]"
+        class="walker"
+        :class="[sizeOf(p.commits), `shade-${i % 4}`, { met: i === chosen, evolved: evolved.has(i) }]"
         :data-name="p.login"
         :data-index="i"
       >
@@ -130,12 +131,8 @@ onBeforeUnmount(() => {
       <span
         v-if="guest"
         ref="visitor"
-        :class="[
-          'walker',
-          'size-5',
-          `ink-${guest.ink}`,
-          { met: chosen === people.length, evolved: evolved.has(people.length) },
-        ]"
+        class="size-5 walker"
+        :class="[`ink-${guest.ink}`, { met: chosen === people.length, evolved: evolved.has(people.length) }]"
         :data-name="guest.name"
         :data-index="people.length"
       >

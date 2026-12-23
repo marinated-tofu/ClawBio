@@ -46,6 +46,7 @@ const config: Config = {
   reportDescriptionlessDisables: true,
   reportInvalidScopeDisables: true,
   reportNeedlessDisables: true,
+  reportUnscopedDisables: true,
   extends: ['stylelint-config-standard', 'stylelint-config-recommended-vue'],
   plugins: [
     'stylelint-declaration-strict-value',
@@ -53,6 +54,18 @@ const config: Config = {
     '@double-great/stylelint-a11y',
   ],
   rules: {
+    // ---- Beyond the standard set: no !important, nesting at most one level deep, and no animation or
+    // media query that is not defined. ----
+    'declaration-no-important': true,
+    'max-nesting-depth': 1,
+    'no-unknown-animations': true,
+    'no-unknown-custom-media': true,
+    'no-descending-specificity': true,
+    'selector-max-attribute': 2,
+    'selector-max-id': 1,
+    'selector-max-universal': 2,
+    'font-weight-notation': 'numeric',
+    'time-min-milliseconds': 10,
     // ---- Accessibility (@double-great/stylelint-a11y). On: ----
     'a11y/no-outline-none': true,
     'a11y/font-size-is-readable': true,
@@ -132,8 +145,19 @@ const config: Config = {
         // Safari 17 ignores it and simply renders every card.
         // touch-action: Safari has none and pinch-zoom only as `manipulation`; the browsers that do
         // not know it scroll while a dot of the skill graph is dragged, and nothing else changes.
-        ignore: ['css-content-visibility', 'css-touch-action'],
-        ignorePartialSupport: true,
+        // The rest are supported everywhere in the way they are used here; caniuse counts them as
+        // partial for a corner of the feature: text-decoration-skip and -style, clip-path on SVG,
+        // display: contents on buttons, break-before in columns, and stretch as a width.
+        ignore: [
+          'css-content-visibility',
+          'css-touch-action',
+          'text-decoration',
+          'css-clip-path',
+          'css-display-contents',
+          'multicolumn',
+          'intrinsic-width',
+        ],
+        ignorePartialSupport: false,
       },
     ],
   },

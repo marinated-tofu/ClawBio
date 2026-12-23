@@ -29,9 +29,9 @@ interface Inputs {
 }
 
 const page = (text: string, link: string): NavPage => ({ text, link })
-const group = (text: string, items: [string, string][], collapsed = false): NavGroup => ({
+const group = (text: string, items: [string, string][]): NavGroup => ({
   text,
-  collapsed,
+  collapsed: false,
   items: items.map(([t, link]) => page(t, link)),
 })
 

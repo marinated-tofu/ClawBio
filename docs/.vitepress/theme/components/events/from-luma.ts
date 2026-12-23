@@ -10,7 +10,7 @@ const slugOf = (l: EventLink): string => l.href.replace(/^https:\/\/luma\.com\//
 
 /** The card of an event nobody has written about yet: its city and a dinosaur, the same at every build. */
 function plainCard(e: LumaEvent, labels: WallLabels): PastEvent {
-  const names = Object.keys(DINOS) as DinoName[]
+  const names = Object.keys(DINOS).filter((name): name is DinoName => name in DINOS)
   const pick = Array.from(e.slug, (c) => c.codePointAt(0) ?? 0).reduce((a, b) => a + b, 0)
   const place = e.place ?? (e.online ? labels.online : undefined)
   const elsewhere = e.online ? 'online' : 'meetup'
@@ -33,7 +33,7 @@ export function wallEvents(listed: readonly ListedEvent[], luma: LumaData, label
   const past = new Map(luma.past.map((e) => [e.slug, e]))
   const written = listed.flatMap(({ luma: slug, starts, ...own }) => {
     if (slug === undefined) {
-      return [{ starts: starts ?? '', card: own as PastEvent }]
+      return [{ starts: starts ?? '', card: { kind: '', date: '', title: '', poster: {}, links: [], ...own } }]
     }
     const e = past.get(slug)
     // Still to come, or made private on Luma: no card. tests/unit/luma.test.ts catches a mistyped slug.

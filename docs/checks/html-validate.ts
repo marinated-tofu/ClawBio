@@ -27,8 +27,11 @@ const config: ConfigData = {
     // page may start at <h2>; skipped levels and a second <h1> are still errors. The page having
     // exactly one <h1> is axe's page-has-heading-one, which test:a11y runs.
     'heading-level': ['error', { minInitialRank: 'h2' }],
-    // Off: subresource integrity is for third-party hosts; every script and stylesheet is same-origin.
-    'require-sri': 'off',
+    // Subresource integrity is for other hosts' files: the site has none, and one may not come in without it.
+    'require-sri': ['error', { target: 'crossorigin' }],
+    // Titles are the page's H1 plus " | ClawBio". The longest ones are the Benchmarks page's headline and
+    // a skill's full name; search engines cut a title at about 60 to 70 characters.
+    'long-title': ['error', { maxlength: 73 }],
     // Off: Vue and VitePress set CSS custom properties through style attributes at render; the
     // templates themselves are checked by vue/no-static-inline-styles.
     'no-inline-style': 'off',
@@ -40,8 +43,6 @@ const config: ConfigData = {
     // Off: `disabled` and `disabled=""` are both valid; markdown-it task lists and Vue SSR pick the form.
     'attribute-boolean-style': 'off',
     'attribute-empty-style': 'off',
-    // Off: titles are the page's H1 plus " | ClawBio"; Lighthouse SEO (100) checks them.
-    'long-title': 'off',
   },
 }
 

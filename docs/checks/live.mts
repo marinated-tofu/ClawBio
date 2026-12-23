@@ -51,7 +51,6 @@ async function status(url: string): Promise<number> {
 if (wanted !== undefined) {
   const start = Date.now()
   for (;;) {
-    // oxlint-disable-next-line no-await-in-loop -- polling
     const live = await fetch(`${SITE}build.json`, { cache: 'no-store' })
       .then(async (r) => (r.ok ? ((await r.json()) as { id: string }).id : undefined))
       .catch(() => null)
@@ -63,7 +62,6 @@ if (wanted !== undefined) {
       console.error(`FAIL live: ${SITE} still serves build ${String(live)} after ${WAIT_S}s, not ${wanted}`)
       process.exit(1)
     }
-    // oxlint-disable-next-line no-await-in-loop -- polling
     await sleep(10_000)
   }
 }
@@ -84,7 +82,6 @@ async function each<T>(items: T[], fn: (item: T) => Promise<void>): Promise<void
   await Promise.all(
     Array.from({ length: CONCURRENCY }, async () => {
       for (let item = queue.shift(); item !== undefined; item = queue.shift()) {
-        // oxlint-disable-next-line no-await-in-loop -- a worker drains the shared queue
         await fn(item)
       }
     }),

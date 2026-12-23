@@ -35,8 +35,8 @@ const { cards, layout } = defineProps<{ cards: readonly Card[]; layout: 'mosaic'
 </script>
 
 <template>
-  <div :class="['cards', layout]">
-    <article v-for="(c, i) in cards" :key="c.title" :class="['card', `shade-${i % 4}`, c.size, { open: c.open }]">
+  <div class="cards" :class="layout">
+    <article v-for="(c, i) in cards" :key="c.title" class="card" :class="[`shade-${i % 4}`, c.size, { open: c.open }]">
       <div class="art">
         <p v-if="c.word" class="word" aria-hidden="true">{{ c.word }}</p>
         <pre v-else-if="c.code"><code v-for="line in c.code" :key="line">{{ line }}</code></pre>

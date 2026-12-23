@@ -33,7 +33,6 @@ const PARTS = {
 async function bar(page: Page): Promise<string[]> {
   const boxes: string[] = []
   for (const [name, selector] of Object.entries(PARTS)) {
-    // oxlint-disable-next-line no-await-in-loop -- the parts are read in a fixed order
     const found = await page.locator(selector).evaluateAll((els) =>
       els
         .filter((el) => el.getClientRects().length > 0)
@@ -52,11 +51,8 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 })
     const bars: Record<string, string[]> = {}
     for (const path of PAGES) {
-      // oxlint-disable-next-line no-await-in-loop -- one page at a time, in one tab
       await page.goto(path)
-      // oxlint-disable-next-line no-await-in-loop -- as above
       await settle(page)
-      // oxlint-disable-next-line no-await-in-loop -- as above
       bars[path] = await bar(page)
     }
     const landing = bars[ROOT] ?? []

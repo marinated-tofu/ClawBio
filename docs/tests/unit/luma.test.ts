@@ -104,9 +104,14 @@ describe('luma events', () => {
   })
 
   it('keeps a past event Luma no longer lists, and takes the live version of the others', () => {
-    const merged = overlay([event(), event({ url: 'https://luma.com/gone' })], [event({ name: 'Renamed' })])
+    const gone = event({ url: 'https://luma.com/gone' })
+    const merged = overlay([event(), gone], [event({ name: 'Renamed' })], new Date('2027-02-01'))
 
     expect(merged.map((e) => e.name)).toStrictEqual(['Renamed', 'An evening'])
+  })
+
+  it('drops an event still to come that Luma no longer lists: it was cancelled', () => {
+    expect(overlay([event()], [], after)).toStrictEqual([])
   })
 })
 
@@ -218,8 +223,20 @@ describe('past events', () => {
     expect(cards[1]).toMatchObject({ kind: 'hackathon', place: '1 High Street, London', poster: { word: 'London' } })
   })
 
+  it('names a plain card after its city, or else after where it takes place', () => {
+    const online = event({ url: 'https://luma.com/online', location_type: 'zoom', geo_address_json: null })
+    const secret = event({ url: 'https://luma.com/secret', geo_address_json: null })
+    const cards = wallEvents([], lumaData([event(), online, secret], later), labels)
+
+    expect(cards.map((c) => `${c.kind} ${String(c.poster.word)}`).toSorted()).toStrictEqual([
+      'meetup ClawBio',
+      'meetup London',
+      'online Online',
+    ])
+  })
+
   it('leaves out one that is still to come, or that Luma has made private', () => {
-    const hidden = overlay([event()], [event({ visibility: 'private' })])
+    const hidden = overlay([event()], [event({ visibility: 'private' })], later)
 
     expect(wallEvents([{ luma: 'evening' }], lumaData([event()], after), labels)).toStrictEqual([])
     expect(wallEvents([{ luma: 'evening' }], lumaData(hidden, later), labels)).toStrictEqual([])
