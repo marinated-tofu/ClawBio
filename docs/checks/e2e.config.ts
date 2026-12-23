@@ -2,20 +2,37 @@
 // skip links, no traps, Escape, focus return), each interactive component against the WAI-ARIA
 // Authoring Practices pattern it implements, with its accessibility tree locked by
 // toMatchAriaSnapshot, reduced motion, 200% and 400% zoom reflow, a sideways-scroll sweep at every
-// width from 320 to 1440 px, link purpose, and forced-colors screenshots.
+// width from 320 to 1440 px, link purpose, forced-colors screenshots, and what the site's own
+// interactions do (interactions.spec.ts). Every test runs in light and in dark.
 //   npm run build && npm run test:e2e
 import { existsSync } from 'node:fs'
 import { defineConfig } from '@playwright/test'
+import type { Project } from '@playwright/test'
 
 const port = Number(process.env['E2E_PORT'] ?? 4186)
 const chrome =
   process.env['CHROME_PATH'] ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
+
+/** Every test runs in light and in dark. The site opens in dark unless a visitor chose, so the choice is stored. */
+const scheme = (name: 'dark' | 'light'): Project => ({
+  name,
+  use: {
+    colorScheme: name,
+    storageState: {
+      cookies: [],
+      origins: [
+        { origin: `http://127.0.0.1:${port}`, localStorage: [{ name: 'vitepress-theme-appearance', value: name }] },
+      ],
+    },
+  },
+})
 
 export default defineConfig({
   testDir: 'e2e',
   testMatch: '*.spec.ts',
   outputDir: '../.cache/test-results/e2e',
   snapshotPathTemplate: '{testDir}/__snapshots__/{testFilePath}/{arg}{ext}',
+  projects: [scheme('light'), scheme('dark')],
   fullyParallel: true,
   workers: Number(process.env['E2E_WORKERS'] ?? 2),
   // No retries: a test that passes only on a retry is a bug, not flakiness to hide.

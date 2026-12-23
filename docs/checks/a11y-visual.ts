@@ -1,7 +1,7 @@
 // A second rule engine and a visual report. IBM Equal Access (accessibility-checker-engine, the
 // "IBM_Accessibility" ruleset: WCAG 2.2 A/AA plus IBM's own requirements) and axe-core (with
 // best-practice rules, and its "needs review" results) run on every hand-written docs page, every
-// root page and both 404 pages, at 1280 px light and 390 px dark. Every finding is outlined on a
+// root page and both 404 pages, at 1280 and 390 px, in light and dark. Every finding is outlined on a
 // full-page screenshot, numbered, and listed in an HTML report:
 //   .cache/test-results/a11y-visual/index.html  (+ one PNG per page and view with findings)
 // Showcase pages also get a tab-order screenshot (each tab stop numbered, in order) and a
@@ -28,6 +28,8 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-
 const SHOWCASE = new Set([HOME_BASE, BASE, `${BASE}skills/`, `${BASE}tutorials/setup`])
 const VIEWS = [
   { name: 'desktop-light', width: 1280, height: 800, scheme: 'light' },
+  { name: 'desktop-dark', width: 1280, height: 800, scheme: 'dark' },
+  { name: 'phone-light', width: 390, height: 844, scheme: 'light' },
   { name: 'phone-dark', width: 390, height: 844, scheme: 'dark' },
 ] as const
 /** Full-page screenshots are cut at this height (px): a few long pages run to 30,000 px. */

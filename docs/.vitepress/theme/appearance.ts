@@ -25,3 +25,13 @@ export function instantToggle(isDark: Ref<boolean>): () => Promise<void> {
     style.remove()
   }
 }
+
+/**
+ * Marks the built page's theme switches with the visitor's scheme. The page is built in dark, and
+ * hydration leaves an attribute that differs as it is, so in light the switch would stay checked.
+ */
+export function markAppearance(isDark: boolean): void {
+  for (const toggle of document.querySelectorAll('.VPSwitchAppearance')) {
+    toggle.setAttribute('aria-checked', String(isDark))
+  }
+}

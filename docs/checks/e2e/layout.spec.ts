@@ -97,7 +97,7 @@ test.describe('reduced motion', () => {
 })
 
 test.describe('forced colors (high contrast)', () => {
-  test.use({ forcedColors: 'active', colorScheme: 'dark' })
+  test.use({ forcedColors: 'active' })
 
   for (const path of [DOCS, SINK, ROOT, `${DOCS}skills/`]) {
     test(`${path}: focus ring still shows; screenshot for review`, async ({ page }, testInfo) => {

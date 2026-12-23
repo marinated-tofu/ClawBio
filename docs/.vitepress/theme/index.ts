@@ -8,14 +8,15 @@ import 'virtual:group-icons.css'
 import './styles.css'
 import Layout from './Layout.vue'
 import { searchDialog } from './a11y/search-dialog.ts'
-import { instantToggle } from './appearance.ts'
+import { instantToggle, markAppearance } from './appearance.ts'
 
 export default {
   extends: DefaultTheme,
   Layout,
   enhanceApp({ app }) {
     enhanceAppWithTabs(app)
-    app.provide('toggle-appearance', instantToggle(app.runWithContext(useData).isDark))
+    const { isDark } = app.runWithContext(useData)
+    app.provide('toggle-appearance', instantToggle(isDark))
     // The searchable list (skill catalog, benchmark leaderboard), loaded only on the pages that use it.
     app.component(
       'DataList',
@@ -37,8 +38,10 @@ export default {
     )
     // Markdown `{.md-button}` links render as VitePress' own button (.vitepress/md-links.ts).
     app.component('VPButton', VPButton)
-    // The search box as a WAI-ARIA modal dialog, with focus returned on close (browser only).
+    // In the browser only: the theme switch's state, and the search box as a WAI-ARIA modal dialog,
+    // with focus returned on close.
     if (typeof document !== 'undefined') {
+      markAppearance(isDark.value)
       searchDialog()
     }
   },

@@ -130,11 +130,15 @@ test.describe('switch: appearance (VPSwitchAppearance)', () => {
     await expect(toggle).toHaveRole('switch')
     await expect(toggle).toHaveAccessibleName('Appearance')
 
-    const before = await toggle.getAttribute('aria-checked')
+    // The page is built in dark: wait for the switch to take up the visitor's own choice.
+    const chosen = await page.evaluate(() => document.documentElement.classList.contains('dark'))
+
+    await expect(toggle).toHaveAttribute('aria-checked', String(chosen))
+
     await toggle.focus()
     await page.keyboard.press('Space')
 
-    await expect(toggle).not.toHaveAttribute('aria-checked', before ?? '')
+    await expect(toggle).toHaveAttribute('aria-checked', String(!chosen))
 
     const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'))
 
