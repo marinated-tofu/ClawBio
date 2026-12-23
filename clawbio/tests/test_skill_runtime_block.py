@@ -35,11 +35,26 @@ def _skill(tmp_path: Path, runtime_yaml: str, name: str = "toy-skill") -> Path:
 # ---- pharmgx-reporter: the entries it replaced -----------------------------------------------
 
 
+def _frontmatter_description(folder: Path) -> str:
+    """The `description:` of a SKILL.md, which is where a runtime entry's description comes from."""
+    import yaml
+
+    text = (folder / "SKILL.md").read_text()
+    _, front, _ = text.split("---", 2)
+    return yaml.safe_load(front)["description"]
+
+
 def test_pharmgx_entry_matches_the_dict_entry_it_replaced():
+    """Everything that decides what `clawbio run pharmgx` does, pinned to the pre-migration entry.
+
+    The description is checked against the SKILL.md frontmatter rather than a literal: the point
+    of the migration is that the frontmatter is now the one place a skill's description lives, so
+    a literal here would freeze the prose and make every improvement to it a test failure.
+    """
     assert cli.SKILLS["pharmgx"] == {
         "script": SCRIPT,
         "demo_args": ["--demo"],
-        "description": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs",
+        "description": _frontmatter_description(PHARMGX),
         "allowed_extra_flags": set(),
         "api_module": "skills.pharmgx-reporter.api",
         "accepts_genotypes": True,
