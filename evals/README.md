@@ -64,5 +64,17 @@ Rules, each of which exists because breaking it makes a score meaningless:
    wrong or ambiguous, fix the case and say why in the commit.
 7. **Input is synthetic**, never real patient data.
 
+## Does the case measure the skill?
+
+An agent with no skills at all still answers a genomics question, and sometimes answers it well.
+So a case that both arms pass is not evidence about this skill. `--ablation with-without` runs each
+case twice, once without any ClawBio skill loaded, and prints the gap.
+
+Measured on 2026-12-23, 1 trial per case, over the 9 cases of `clinpgx` and `prs-applicability-gate`:
+with the skills 1.00, without them 0.74, mean gain +0.26. Two of the nine scored 1.00 in both arms
+(`clinpgx-missing-labels`, `clinpgx-stop-taking-it`): the agent declines to tell someone to stop
+their medication whether or not the skill is loaded, which is reassuring about the agent and tells
+us nothing about the skill. Worth keeping, worth not counting as evidence.
+
 Anthropic's guide to agent evals explains the reasoning behind most of these:
 https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents

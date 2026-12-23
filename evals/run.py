@@ -72,9 +72,18 @@ def shims(dest: Path) -> None:
 
 
 def summarise(result: dict) -> str:
-    lines = ["| Case | Score | Trials passed | Failed checks |", "|---|---:|---:|---|"]
+    ablated = any(case["arms"].get("without") for case in result["cases"])
+    header = "| Case | Score | Trials passed | Failed checks |"
+    if ablated:
+        # Without the skills the agent still answers, so a case both arms pass measures nothing
+        # about this skill; the gap between the arms is what the case is actually worth.
+        header = "| Case | Score | Without the skills | Trials passed | Failed checks |"
+    lines = [header, "|---|---:|---:|---:|---|" if ablated else "|---|---:|---:|---|"]
     for case in result["cases"]:
         trials = case["arms"].get("with", [])
+        baseline = case["arms"].get("without") or []
+        without = (f"{sum(t['score'] for t in baseline) / len(baseline):.2f}"
+                   if baseline else "")
         failed: dict[str, int] = {}
         for trial in trials:
             if trial.get("error"):
@@ -83,8 +92,13 @@ def summarise(result: dict) -> str:
                 if not grader.get("passed", True) and grader.get("scored", True):
                     failed[grader["name"]] = failed.get(grader["name"], 0) + 1
         passed = sum(bool(t.get("passed")) for t in trials)
-        lines.append(f"| {case['name']} | {case['aggregates']['score']:.2f} | {passed}/{len(trials)} | "
+        lines.append(f"| {case['name']} | {case['aggregates']['score']:.2f} | "
+                     + (f"{without} | " if ablated else "")
+                     + f"{passed}/{len(trials)} | "
                      + ", ".join(f"{k} (x{v})" for k, v in failed.items()) + " |")
+    delta = result["aggregates"].get("meanDelta")
+    if delta is not None:
+        lines += ["", f"Mean gain from the skills: {delta:+.2f}."]
     return "\n".join(lines)
 
 
