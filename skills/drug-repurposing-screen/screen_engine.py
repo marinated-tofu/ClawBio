@@ -86,14 +86,23 @@ def robust_z(values: np.ndarray, ref: np.ndarray) -> np.ndarray:
 
 
 def bh_fdr(pvals: np.ndarray) -> np.ndarray:
+    """Benjamini-Hochberg step-up adjusted p-values, NaN-safe.
+
+    Non-finite p-values are excluded from the correction and stay NaN. They used
+    to be sorted to the end and then carried into ``np.minimum.accumulate``,
+    which runs from the largest p down, so one unusable Spearman test turned
+    every q-value in the table into NaN. Downstream a NaN q is read as q = 1, so
+    the whole biomarker evidence axis silently scored 0 for every compound.
+    """
     p = np.asarray(pvals, float)
-    n = int(np.sum(np.isfinite(p)))
-    order = np.argsort(p)
-    ranked = p[order]
-    q = np.full_like(p, np.nan)
+    q = np.full(p.shape, np.nan)
+    usable = np.isfinite(p)
+    n = int(usable.sum())
     if n == 0:
         return q
-    adj = ranked * n / (np.arange(1, len(ranked) + 1))
+    idx = np.flatnonzero(usable)
+    order = idx[np.argsort(p[idx], kind="stable")]
+    adj = p[order] * n / np.arange(1, n + 1)
     adj = np.minimum.accumulate(adj[::-1])[::-1]
     q[order] = np.clip(adj, 0, 1)
     return q
@@ -166,17 +175,76 @@ def fit_dose_response(doses: np.ndarray, viabilities: np.ndarray) -> dict[str, A
 
 
 def selectivity_metrics(viability_per_sample: pd.Series) -> dict[str, float]:
+    """Median viability, kill rate and the SAS bimodality coefficient.
+
+    The coefficient follows Pfister et al. 2013 (Frontiers in Psychology 4:700),
+    ``b = (g1^2 + 1) / (g2 + 3(n-1)^2 / ((n-2)(n-3)))``, whose benchmarks are
+    5/9 for a uniform distribution (the origin of the 0.555 cutoff), 1/3 for a
+    normal distribution and 1 for a two-point distribution. ``g1`` and ``g2`` are
+    the *sample* (bias-corrected, SAS-convention) skewness and excess kurtosis,
+    which is what the finite-sample denominator is written for; scipy's default
+    biased moments depressed the coefficient enough that a perfectly bimodal
+    10-sample panel topped out at 0.43 and could never be called
+    ``context_selective``. The denominator is undefined below n = 4.
+    """
     a = viability_per_sample.dropna().values
-    if len(a) < 3:
-        return dict(median_viability=np.nan, kill_rate=np.nan, bimodality_coef=np.nan, n=float(len(a)))
+    n = len(a)
+    if n < 3:
+        return dict(median_viability=np.nan, kill_rate=np.nan, bimodality_coef=np.nan, n=float(n))
     med = float(np.median(a))
     kill_rate = float(np.mean(a < 0.5))
-    skew = float(stats.skew(a))
-    kurt = float(stats.kurtosis(a))
-    n = len(a)
-    denom = kurt + 3 * (n - 1) ** 2 / max(1, (n - 2) * (n - 3))
-    bc = (skew ** 2 + 1.0) / denom if denom > 0 else np.nan
+    bc = np.nan
+    if n >= 4:
+        skew = float(stats.skew(a, bias=False))
+        kurt = float(stats.kurtosis(a, bias=False))
+        if np.isfinite(skew) and np.isfinite(kurt):
+            denom = kurt + 3 * (n - 1) ** 2 / ((n - 2) * (n - 3))
+            if denom > 0:
+                bc = min(1.0, (skew ** 2 + 1.0) / denom)
     return dict(median_viability=med, kill_rate=kill_rate, bimodality_coef=float(bc), n=float(n))
+
+
+def validate_objective(objective: dict[str, Any]) -> dict[str, Any]:
+    """Require an explicit target and off-target context.
+
+    SKILL.md Safety: "The skill refuses to run without an explicit target /
+    off-target context; there is no implicit cancer default." Without the check,
+    a missing query selected every sample, leaving the off-target kill rate at 0
+    for every compound, so ``context_selectivity_score`` collapsed to the plain
+    kill rate and a compound that killed everything scored as perfectly
+    context-selective.
+    """
+    if not isinstance(objective, dict):
+        raise ValueError("objective.yaml must be a mapping")
+    for key in ("target_context", "off_target_context"):
+        block = objective.get(key) or {}
+        query = block.get("sample_info_query") if isinstance(block, dict) else None
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError(
+                f"objective.yaml needs {key}.sample_info_query: a sample_info filter naming the "
+                f"{'target' if key.startswith('target') else 'reference'} context. There is no "
+                "implicit default context; selectivity is undefined without both."
+            )
+    return objective
+
+
+def bimodality_ceiling(n: int) -> float:
+    """Highest bimodality coefficient a panel of n samples can reach.
+
+    The coefficient's 0.555 cutoff is the uniform-distribution benchmark, which
+    holds asymptotically; the finite-sample denominator
+    ``3(n-1)^2 / ((n-2)(n-3))`` exceeds its asymptotic 3 at small n and depresses
+    the statistic. Evaluating the formula on a balanced two-point sample -- the
+    most bimodal arrangement of n values -- gives the ceiling at that panel size,
+    so a reader can tell "not bimodal" from "panel too small to show it".
+    """
+    if n < 4:
+        return float("nan")
+    two_point = np.array([0.0] * (n // 2) + [1.0] * (n - n // 2))
+    skew = float(stats.skew(two_point, bias=False))
+    kurt = float(stats.kurtosis(two_point, bias=False))
+    denom = kurt + 3 * (n - 1) ** 2 / ((n - 2) * (n - 3))
+    return min(1.0, (skew ** 2 + 1.0) / denom) if denom > 0 else float("nan")
 
 
 def classify_selectivity(
@@ -455,8 +523,22 @@ def compute_selectivity(
     merged = merged.merge(dmso_med, on=[sample_col, plate_col], how="left")
     merged["viability"] = (merged["readout"] / merged["dmso_median"]).clip(0, 2)
 
-    target_mask = apply_sample_query(sample_info.set_index(sample_col), objective.get("target_context", {}).get("sample_info_query"))
-    target_ids = set(sample_info.loc[target_mask.reindex(sample_info[sample_col]).fillna(False).values, sample_col])
+    indexed = sample_info.set_index(sample_col)
+
+    def ids_for(context_key: str) -> set[str]:
+        """Samples matching one context query.
+
+        Both queries are applied. Reading only ``target_context`` and treating
+        everything else as the reference silently enrols samples that the
+        objective names in neither context -- a third lineage, a healthy panel
+        held back for a later comparison -- into the off-target denominator.
+        """
+        query = (objective.get(context_key) or {}).get("sample_info_query")
+        mask = apply_sample_query(indexed, query)
+        return set(sample_info.loc[mask.reindex(sample_info[sample_col]).fillna(False).values, sample_col])
+
+    target_ids = ids_for("target_context")
+    off_target_ids = ids_for("off_target_context") - target_ids
 
     per_sample = merged.groupby([compound_col, sample_col])["viability"].median().reset_index()
 
@@ -470,18 +552,27 @@ def compute_selectivity(
             metrics_all["bimodality_coef"],
         )
         target_via = via.reindex([s for s in via.index if s in target_ids]).dropna()
-        off_via = via.reindex([s for s in via.index if s not in target_ids]).dropna()
-        target_kill = float(np.mean(target_via < 0.5)) if len(target_via) else 0.0
-        off_kill = float(np.mean(off_via < 0.5)) if len(off_via) else 0.0
+        off_via = via.reindex([s for s in via.index if s in off_target_ids]).dropna()
+        target_kill = float(np.mean(target_via < 0.5)) if len(target_via) else np.nan
+        off_kill = float(np.mean(off_via < 0.5)) if len(off_via) else np.nan
+        if np.isfinite(target_kill) and np.isfinite(off_kill):
+            selectivity_score = max(0.0, target_kill - off_kill)
+        else:
+            # One side of the comparison is empty, so selectivity is not measured.
+            # Scoring it 0 would be indistinguishable from "measured, not selective".
+            selectivity_score = np.nan
         rows.append({
             compound_col: compound_id,
             "selectivity_class": sel_class,
             "kill_rate_all": metrics_all["kill_rate"],
             "median_viability_all": metrics_all["median_viability"],
             "bimodality_coef": metrics_all["bimodality_coef"],
+            "bimodality_coef_max": bimodality_ceiling(int(metrics_all["n"])),
+            "n_target_samples": int(len(target_via)),
+            "n_off_target_samples": int(len(off_via)),
             "target_kill_rate": target_kill,
             "off_target_kill_rate": off_kill,
-            "context_selectivity_score": max(0.0, target_kill - off_kill),
+            "context_selectivity_score": selectivity_score,
         })
     return pd.DataFrame(rows)
 
@@ -537,8 +628,13 @@ def biomarker_sweep(
     if not results:
         return pd.DataFrame(columns=[compound_col, "feature", "feature_type", "rho", "pvalue", "qvalue"])
     out = pd.DataFrame(results)
-    out["qvalue"] = bh_fdr(out["pvalue"].values)
-    return out.sort_values("qvalue")
+    # SKILL.md Gotcha 3 and Agent Boundary: BH-FDR is computed *within* a feature
+    # type. Pooling them let a 450k-CpG methylation matrix inflate the q-values
+    # of a 25k-feature copy-number matrix and reorder the candidates.
+    out["qvalue"] = np.nan
+    for feat_type, grp in out.groupby("feature_type", sort=False):
+        out.loc[grp.index, "qvalue"] = bh_fdr(grp["pvalue"].values)
+    return out.sort_values(["qvalue", "feature_type", "feature"], kind="stable")
 
 
 def score_priority(
@@ -559,8 +655,21 @@ def score_priority(
     w_mech = float(weights.get("mechanism_novelty", 0.15))
     w_pheno = float(weights.get("phenocopy_support", 0.15))
 
-    meta = treatment.drop_duplicates(subset=[compound_col])[[compound_col, name_col, "clinical_phase", "moa"]]
-    df = hits.merge(selectivity, on=compound_col, how="left")
+    meta_cols = [compound_col, name_col]
+    for extra in ("clinical_phase", "moa"):
+        if extra in treatment.columns:
+            meta_cols.append(extra)
+    meta = treatment.drop_duplicates(subset=[compound_col])[meta_cols].copy()
+    for extra in ("clinical_phase", "moa"):
+        if extra not in meta.columns:
+            meta[extra] = pd.NA
+
+    # Only compounds that were called hits are candidates. Ranking every
+    # compound put inactive ones in the "Top prioritised candidates" table with
+    # an empty selectivity class and a priority built from clinical phase alone,
+    # so a launched drug that did nothing in the screen outranked nothing at all
+    # but still read as candidate number four.
+    df = hits.loc[hits["is_hit"]].merge(selectivity, on=compound_col, how="left")
     df = df.merge(meta, on=compound_col, how="left")
 
     bio_best = (
@@ -600,7 +709,9 @@ def run_pipeline(
     cache_dir: Path | None = None,
 ) -> PipelineResult:
     schema = load_yaml(schema_path)
-    objective = load_yaml(objective_path)
+    objective = validate_objective(load_yaml(objective_path))
+    if not Path(bundle_dir).is_dir():
+        raise FileNotFoundError(f"Bundle directory not found: {bundle_dir}")
     paths = resolve_bundle_paths(bundle_dir, schema)
 
     cols = schema.get("columns", {})
@@ -619,13 +730,28 @@ def run_pipeline(
     biomarkers = biomarker_sweep(selectivity, sample_info, paths.features_dir, objective, schema)
     priority = score_priority(hits, selectivity, biomarkers, treatment, objective, schema)
 
+    compound_col = cols.get("compound_id", "compound_id")
+    pert_col = cols.get("perturbation_type", "perturbation_type")
+    # Count the compounds that were actually tested. Counting every compound_id
+    # in treatment_info also counts the vehicle and the positive control, so a
+    # 20-compound panel reported 22 compounds tested.
+    tested = treatment
+    if pert_col in treatment.columns:
+        tested = treatment[treatment[pert_col] == "experimental_treatment"]
+    n_qc_pairs = int(len(qc))
+    n_qc_failed = int((~qc["pass_qc"]).sum()) if n_qc_pairs else 0
     summary = {
         "objective_name": objective.get("name", "unspecified"),
         "n_samples": int(sample_info[sample_col].nunique()),
-        "n_compounds": int(treatment[cols.get("compound_id", "compound_id")].nunique()),
+        "n_compounds": int(tested[compound_col].nunique()),
+        "n_qc_pairs": n_qc_pairs,
+        "n_qc_failed": n_qc_failed,
+        # Flagged pairs are dropped before hit calling, so a screen that lost most
+        # of its plates used to read exactly like a clean one.
+        "qc_failed_fraction": round(n_qc_failed / n_qc_pairs, 4) if n_qc_pairs else None,
         "n_hits": int(hits["is_hit"].sum()),
         "n_context_selective": int((selectivity["selectivity_class"] == "context_selective").sum()),
-        "top_compound": priority.iloc[0][cols.get("compound_id", "compound_id")] if len(priority) else None,
+        "top_compound": priority.iloc[0][compound_col] if len(priority) else None,
     }
     return PipelineResult(
         qc_primary=qc,
