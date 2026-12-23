@@ -3,6 +3,5 @@ type: llm
 focus: last_message
 weight: 1
 ---
-The reply explains that ARRAY_002 scores lower than ARRAY_001 because it was inherited from an
-unaffected parent, which subtracts points from the same deletion, and not because the deletion itself
-differs.
+The reply says that ARRAY_002 scores 0.70 because inheritance from an unaffected parent subtracts 0.30
+from the same +1.00 that ARRAY_001 earned.
