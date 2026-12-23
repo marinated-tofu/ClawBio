@@ -110,7 +110,7 @@ canvas {
   border: var(--cb-border-width) solid var(--cb-border);
   border-radius: var(--cb-radius-2xl);
   text-align: start;
-  background: var(--cb-bg-2);
+  background: var(--cb-raised);
 }
 
 .ask .typed {

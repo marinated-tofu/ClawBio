@@ -10,12 +10,12 @@
   border-radius: var(--cb-radius-sm);
   font-size: var(--cb-font-size-15);
   font-weight: var(--cb-weight-title);
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
+  color: var(--cb-on-action);
+  background: var(--cb-action);
 }
 
 .play:hover {
-  background: var(--cb-accent-hover);
+  background: var(--cb-action-hover);
 }
 
 .trip {
@@ -134,9 +134,9 @@
 }
 
 .stops button[aria-pressed='true'] {
-  border-color: var(--cb-accent);
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
+  border-color: var(--cb-action);
+  color: var(--cb-on-action);
+  background: var(--cb-action);
 }
 
 .stops button[aria-pressed='true'] small {

@@ -112,12 +112,12 @@ fieldset button[aria-pressed='true'] {
   padding: 0 var(--cb-space-24);
   border-radius: var(--cb-radius-sm);
   font-weight: var(--cb-weight-title);
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
+  color: var(--cb-on-action);
+  background: var(--cb-action);
 }
 
 .submit:hover {
-  background: var(--cb-accent-hover);
+  background: var(--cb-action-hover);
 }
 
 @media (prefers-reduced-motion: no-preference) {
