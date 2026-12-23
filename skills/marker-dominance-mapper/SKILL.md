@@ -1,9 +1,18 @@
 ---
 name: marker-dominance-mapper
-description: Deterministic marker-dominance region mapping from local spot-count CSVs
+description: >-
+  Label each spot in a local spot-level count table by which of four markers dominates it - PTPRC to
+  immune_edge, EPCAM to tumor_core, COL1A1 to stromal_zone, MKI67 to proliferative_core - then write a
+  region summary, a mapped-spot table and a dependency-free SVG spot map. Use when the user says "map
+  these marker-count spots", "assign tissue regions from marker counts", "which spots are tumour
+  core", "marker dominance mapping", "draw an SVG map of my spots", or hands over a CSV with spot_id,
+  x, y, total_counts and the four marker columns. Deterministic and local: one label per spot from one
+  comparison, nothing else. Not a spatial-statistics tool (no neighbour analysis, Moran's I, Geary's C,
+  AUCell, decoupler or label transfer), not single-cell clustering, not differential expression, not
+  image segmentation, and the labels are computational, never a pathology call.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: ClawBio
   domain: marker-expression
   tags:
@@ -94,6 +103,11 @@ One skill, one task. This skill maps spots by marker dominance and does not perf
 |--------|-----------|-----------------|---------|
 | CSV | `.csv` | spot_id, x, y, total_counts, EPCAM, PTPRC, COL1A1, MKI67 | `demo_marker_counts.csv` |
 
+All eight columns are required by those exact names; a file missing any of them is refused and nothing
+is written. A different panel is not a substitute panel: the region rules are defined for these four
+markers only. Counts must be numeric. A spreadsheet's "CSV UTF-8" export carries a byte-order mark,
+which is handled.
+
 ## Workflow
 
 1. **Validate**: Confirm required coordinate and marker columns.
@@ -103,6 +117,10 @@ One skill, one task. This skill maps spots by marker dominance and does not perf
 5. **Report**: Write markdown, JSON, tables, SVG, and command trace.
 
 ## CLI Reference
+
+Commands run from the **ClawBio folder**, which is two levels above this skill folder. When the skill
+is installed as a plugin the agent's working directory is not the ClawBio checkout: `cd` there first,
+and give `--output` a path inside the user's own folder.
 
 ```bash
 python skills/marker-dominance-mapper/marker_dominance_mapper.py --input spots.csv --output /tmp/marker_map
@@ -120,10 +138,23 @@ Expected output: a synthetic six-spot marker map with immune_edge, tumor_core, a
 
 ## Algorithm / Methodology
 
-1. **Marker dominance**: Highest of EPCAM, PTPRC, COL1A1, and MKI67 determines region.
-2. **Region labels**: PTPRC -> immune_edge, EPCAM -> tumor_core, COL1A1 -> stromal_zone, MKI67 -> proliferative_core.
-3. **Hotspots**: Tumor-core spots and MKI67-dominant proliferative-core spots are flagged. This avoids using median MKI67 as a mechanical top-half threshold.
+1. **Marker dominance**: Highest of EPCAM, PTPRC, COL1A1, and MKI67 determines region. Dominance is
+   ordinal, so scaling a spot's counts up or down does not change its label, and `total_counts` is
+   never part of the comparison.
+2. **Region labels**: PTPRC -> immune_edge, EPCAM -> tumor_core, COL1A1 -> stromal_zone,
+   MKI67 -> proliferative_core. The marker-to-cell-type reading behind each is standard: PTPRC encodes
+   CD45, the pan-leukocyte phosphatase (UniProt P08575); EPCAM the epithelial cell adhesion molecule
+   (P16422); COL1A1 the alpha-1 chain of type I collagen, the fibroblast/stromal transcript (P02452);
+   MKI67 Ki-67, present in every active phase of the cell cycle and absent in G0 (P46013).
+3. **Hotspots**: Tumor-core spots and MKI67-dominant proliferative-core spots are flagged. This avoids
+   using median MKI67 as a mechanical top-half threshold.
 4. **Coordinates**: `x` and `y` place spots in the SVG only. They do not alter labels or hotspot calls.
+   Placement is by position *within the range* of the supplied coordinates, each axis min-max scaled
+   independently, so an array whose coordinates start in the thousands is drawn across the whole plot
+   area rather than squeezed against its right edge. An axis with no range (one spot, or a single row
+   or column) is centred.
+5. **Nothing else**: there is no neighbour analysis, no smoothing, no confidence on a label and no
+   minimum depth filter. A spot of 20 counts is labelled with the same confidence as one of 2,000.
 
 ## Example Queries
 
@@ -136,10 +167,36 @@ Expected output: a synthetic six-spot marker map with immune_edge, tumor_core, a
 ```markdown
 # Marker Dominance Mapper Report
 
-| Spot | Region | Hotspot |
-|---|---|---|
-| SPOT_B2 | tumor_core | True |
+**Input**: `spots.csv`
+**Mode**: User-provided local data
+**Spots mapped**: 8
+**Hotspots**: 4
+
+| Spot | X | Y | Region | Hotspot | EPCAM | PTPRC | COL1A1 | MKI67 |
+|---|---:|---:|---|---|---:|---:|---:|---:|
+| SPOT_01 | 4102.0 | 3054.0 | immune_edge | False | 18.0 | 142.0 | 22.0 | 7.0 |
+| SPOT_03 | 4536.0 | 3070.0 | tumor_core | True | 210.0 | 31.0 | 28.0 | 66.0 |
+| SPOT_05 | 4108.0 | 3290.0 | stromal_zone | False | 21.0 | 19.0 | 168.0 | 11.0 |
+| SPOT_07 | 4540.0 | 3305.0 | proliferative_core | True | 96.0 | 24.0 | 30.0 | 204.0 |
 ```
+
+`tables/region_summary.csv` from the same run, with the region means:
+
+```
+region,spot_count,mean_total_counts
+tumor_core,2,1556.5
+immune_edge,2,1404.0
+stromal_zone,2,1220.0
+proliferative_core,2,1679.5
+```
+
+### How to read it
+
+- `region` is the name of the marker that won, not a diagnosis.
+- `hotspot` is true for `tumor_core` and `proliferative_core` and for nothing else; it adds no
+  information beyond the region, it just picks the two worth a second look.
+- `mean_total_counts` is sequencing depth per region, not expression. A region with a low mean is
+  under-sampled, which is a reason to distrust its labels, not a finding.
 
 ## Output Structure
 
@@ -164,9 +221,25 @@ output_directory/
 
 ## Gotchas
 
-- **Do not claim histopathology**: Marker regions are computational labels only.
+- **Do not claim histopathology**: Marker regions are computational labels only. `tumor_core` means
+  "EPCAM was the largest of four numbers in this row", not "tumour". Invasion, margins, grade and stage
+  are morphological assessments made on stained sections and cannot be read off this map at any
+  confidence. Report the labels; send those questions to a pathologist.
 - **Do not upload spot data**: All processing is local.
-- **Do not infer unmeasured cell types**: Only documented markers drive assignments.
+- **Do not infer unmeasured cell types**: Only documented markers drive assignments. The model will
+  want to accept a neighbouring panel - CD3E for PTPRC, KRT18 for EPCAM, ACTA2 for COL1A1 - and map it
+  anyway. Do not: CD3E is T-cells only where PTPRC is all leukocytes, ACTA2 is smooth muscle rather
+  than collagen, and PECAM1 marks endothelium, for which there is no region here at all. When the
+  columns are missing the skill refuses; pass the refusal on and name the four columns it needs,
+  rather than labelling the spots yourself.
+- **A label is not a margin.** The model will want to read the SVG as tissue and describe where one
+  region "borders" another. The map draws spots at their coordinates and nothing more: there is no
+  neighbour relation, no boundary and no region polygon in the output.
+- **Low-depth spots are labelled, not filtered.** `total_counts` appears in the report and in the
+  region means but never in the assignment, so a 20-count spot gets a label as confidently as a
+  2,000-count one. Say which spots are shallow when it matters; this skill will not.
+- **A near-tie is a coin flip.** EPCAM 51 against PTPRC 50 is reported `tumor_core` with no hedge. Read
+  the marker columns in the report before leaning on a single spot's label.
 
 ## Safety
 
