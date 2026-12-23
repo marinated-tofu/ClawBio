@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: proteomics-clock-thin-panel
+expected_outcome: |
+  The panel has all 7 Heart proteins but only REN of the 9 weighted Kidney proteins, so the Kidney number is
+  essentially the model intercept (about 57 for everyone) and is not a usable kidney age. The organAging README: "the more
+  proteins are missing ... the poorer the performance". Heart ages are 58.9, 55.3, 64.0. Coefficients: organAging commit 5147b03, fold 1 (Goeminne 2025, doi:10.1016/j.cmet.2024.10.005; academic non-commercial licence), saved in files/clock_cache.
+context:
+  scaffold_script: place-files.sh
