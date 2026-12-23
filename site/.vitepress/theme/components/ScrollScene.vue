@@ -138,12 +138,25 @@ onBeforeUnmount(() => {
     grid-column: 1;
     height: auto;
     padding-block: var(--cb-space-16);
-    border-bottom: var(--cb-border-width) solid var(--cb-border);
     background: var(--cb-bg-alt);
+  }
+
+  /* The words fade out under the picture instead of being cut off. */
+  .stage::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--cb-space-64);
+    background: linear-gradient(var(--cb-bg-alt), transparent);
+    pointer-events: none;
   }
 
   .vp-doc ol {
     grid-row: 2;
+  }
+
+  .vp-doc li {
+    min-height: var(--cb-story-step-phone);
   }
 }
 
