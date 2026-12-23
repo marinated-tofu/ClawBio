@@ -1,0 +1,31 @@
+<script setup lang="ts">
+// A cell of DataList's table: the item's name as the row's heading, its badge, its tags or its text.
+import TagList from './TagList.vue'
+import { link } from './data-list.ts'
+import type { ListColumn, ListItem } from './data-list.ts'
+
+const { item, column } = defineProps<{
+  /** The row's item. */
+  item: ListItem
+  /** The part of it that this cell shows. */
+  column: ListColumn
+}>()
+</script>
+
+<template>
+  <th v-if="column.key === 'title'" scope="row">
+    <a v-if="item.link" :href="link(item.link)">{{ item.title }}</a>
+    <template v-else>{{ item.title }}</template>
+  </th>
+  <td v-else-if="column.key === 'badge'">
+    <Badge v-if="item.badge" :type="item.badge.type" :text="item.badge.text" />
+  </td>
+  <td v-else-if="column.key === 'tags'"><TagList :tags="item.tags" /></td>
+  <td v-else :class="{ num: column.numeric }">{{ item.cells?.[column.key] }}</td>
+</template>
+
+<style scoped>
+.num {
+  white-space: nowrap;
+}
+</style>

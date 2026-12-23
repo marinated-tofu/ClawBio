@@ -8,7 +8,12 @@ import type { DinoName } from './events/dinos.ts'
 import { linkTo } from './links.ts'
 import type { PastEvent, WallLabels } from './events/types.ts'
 
-const { events, labels } = defineProps<{ events: PastEvent[]; labels: WallLabels }>()
+const { events, labels } = defineProps<{
+  /** The past events, newest first. */
+  events: PastEvent[]
+  /** The wall's words, from the page. */
+  labels: WallLabels
+}>()
 
 /** The kind shown; '' is every kind. */
 const chosen = ref('')

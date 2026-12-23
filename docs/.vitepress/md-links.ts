@@ -110,7 +110,7 @@ function button(open: Token, text: string, env: unknown): string {
   return `<VPButton tag="a" size="medium" theme="${theme}" href="${escape(href)}"${tab} text="${escape(text)}" />`
 }
 
-/** target="_blank" rel="noopener" on raw HTML links to other websites and to decks. */
+/** Puts target="_blank" rel="noopener" on raw HTML links to other websites and to decks. */
 const newTabLinks = (html: string, env: unknown): string =>
   html.replaceAll(/<a\b([^>]*?)\bhref="([^"]*)"([^>]*)>/gu, (tag, pre: string, href: string, post: string) => {
     const attrs = pre + post

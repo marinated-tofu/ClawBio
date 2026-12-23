@@ -9,9 +9,11 @@ import { firstStates, rexCells } from './benchmarks/rex-cells.ts'
 import type { State } from './benchmarks/rex-cells.ts'
 
 const { rows, first, date, labels } = defineProps<{
+  /** A skill of the run: its tests, and how many passed. */
   rows: { name: string; pass: number; total: number }[]
   /** The first audit, and the date of the run in `rows`. */
   first: { date: string; pass: number; total: number }
+  /** The date of the run in `rows`. */
   date: string
   /** `summary`: the picture in one sentence; `passed`, `failed`: the key; `list`: the skills' accessible name. */
   labels: Record<'failed' | 'list' | 'passed' | 'replay' | 'summary', string>

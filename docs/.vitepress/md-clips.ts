@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import type { MarkdownRenderer } from 'vitepress'
 import { imageFile, imageSize } from './md-images.ts'
 
-/** markdown-it plugin: Markdown images whose file is an .mp4. */
+/** A markdown-it plugin: Markdown images whose file is an .mp4. */
 export function clips(roots: { repo: string; site: string }): (md: MarkdownRenderer) => void {
   return (md) => {
     const { image } = md.renderer.rules

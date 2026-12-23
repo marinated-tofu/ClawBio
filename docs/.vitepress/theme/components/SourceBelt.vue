@@ -16,6 +16,7 @@ interface Source {
 }
 
 const { sources, label } = defineProps<{
+  /** The evidence sources, half of them in each row. */
   sources: Source[]
   /** The list's accessible name. */
   label: string

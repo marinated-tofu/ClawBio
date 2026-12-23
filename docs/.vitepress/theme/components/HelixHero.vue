@@ -9,6 +9,7 @@ import { useTyping } from './home/use-typing.ts'
 import type { Example } from './home/use-typing.ts'
 
 const { examples, agents, labels } = defineProps<{
+  /** What the box types, and the skill that answers. */
   examples: readonly Example[]
   /** The agents and editors that run skills: the box names a different one each time. */
   agents: readonly string[]

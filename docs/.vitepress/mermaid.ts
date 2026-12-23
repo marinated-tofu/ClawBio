@@ -86,7 +86,7 @@ function figure(source: string): string {
   )
 }
 
-/** markdown-it plugin: ```mermaid fences render as the committed SVG. */
+/** A markdown-it plugin: ```mermaid fences render as the committed SVG. */
 export function mermaidFigures(md: MarkdownRenderer): void {
   const { fence } = md.renderer.rules
   md.renderer.rules['fence'] = (tokens, idx, opts, env, self) => {

@@ -10,7 +10,12 @@ export interface TypeStyle {
   /** Letter spacing in em. */
   tracking: number
 }
-const { text, type } = defineProps<{ text: string; type: TypeStyle }>()
+const { text, type } = defineProps<{
+  /** The line to draw. */
+  text: string
+  /** Its style. */
+  type: TypeStyle
+}>()
 
 /** How wide a letter is and how high a line is, against its size. */
 const LETTER = 0.62

@@ -253,14 +253,12 @@ for (const { page, html } of pages) {
   // kept as the skill's authors wrote it (the tone guide does not apply to skills).
   const isSkillPage = page.startsWith('docs/skills/') && page !== 'docs/skills/index.html'
 
-  // links
-  for (const a of doc.querySelectorAll('a[href]')) {
+  // Links
+  const links = [...doc.querySelectorAll('a[href]')]
+  for (const a of links.filter((l) => !/^(?:mailto|tel|javascript):|^#/u.test(l.getAttribute('href') ?? ''))) {
     const href = a.getAttribute('href') ?? ''
     const target = a.getAttribute('target')
     const rel = a.getAttribute('rel') ?? ''
-    if (/^(?:mailto|tel|javascript):|^#/u.test(href)) {
-      continue
-    }
     const external = /^(?:https?:)?\/\//u.test(href) && !/^https?:\/\/(?:www\.)?clawbio\.ai(?:\/|$)/u.test(href)
     const path = href.replace(/[?#].*$/u, '')
     const label = `${norm(a.textContent).slice(0, 40)} -> ${href}`
@@ -297,7 +295,7 @@ for (const { page, html } of pages) {
     }
   }
 
-  // headings
+  // Headings
   const h1s = [...doc.querySelectorAll('h1')].filter((h) => !h.closest('.VPNav, .VPNavBar, .VPLocalNav'))
   const title = norm(doc.querySelector('title')?.textContent ?? '')
   if (h1s.length !== 1) {
@@ -340,7 +338,7 @@ for (const { page, html } of pages) {
     }
   }
 
-  // prose: dates, spelling, names, counts, Python, language
+  // Prose: dates, spelling, names, counts, Python, language
   if (content !== null) {
     const text = prose(content)
     const historical = /^docs\/(?:presentations|reports|community\/changelog|releases)|^releases\//u.test(page)
@@ -383,7 +381,7 @@ for (const { page, html } of pages) {
       add('lang', page, `Spanish prose but lang="${lang}"`)
     }
 
-    // buttons
+    // Buttons
     for (const b of content.querySelectorAll('a[class], button[class]')) {
       const cls = b.getAttribute('class') ?? ''
       if (
@@ -393,7 +391,7 @@ for (const { page, html } of pages) {
         add('buttons', page, `"${cls}": ${norm(b.textContent).slice(0, 40)}`)
       }
     }
-    // images
+    // Images
     for (const img of content.querySelectorAll('img')) {
       const src = img.getAttribute('src') ?? ''
       if (!img.hasAttribute('alt')) {
@@ -403,12 +401,12 @@ for (const { page, html } of pages) {
         add('images', page, `no width/height: ${src}`)
       }
     }
-    // code blocks
+    // Code blocks
     const bare = content.querySelectorAll('div[class="language-"], div.language-').length
     if (bare > 0) {
       add('code', page, `${String(bare)} code block(s) with no language`)
     }
-    // own footer on a root page
+    // Own footer on a root page
     if (!isDocs && content.querySelector('footer') !== null) {
       add('chrome', page, 'the page has its own footer (use the shared one)')
     }
@@ -436,11 +434,12 @@ for (const [description, list] of descriptions) {
 }
 for (const { page, text, url } of sidebarLinks.values()) {
   const h1 = h1ByUrl.get(url.replace(/\.html$/u, '')) ?? h1ByUrl.get(`${url.replace(/\/$/u, '')}/`)
-  if (h1 === undefined || /^https?:/u.test(url)) {
-    continue
-  }
   // A label may add the page's count, as "Skill Library (112)".
-  if (text.replace(/\s+\(\d+\)$/u, '').toLowerCase() !== h1.toLowerCase()) {
+  if (
+    h1 !== undefined &&
+    !/^https?:/u.test(url) &&
+    text.replace(/\s+\(\d+\)$/u, '').toLowerCase() !== h1.toLowerCase()
+  ) {
     add('nav-labels', page, `"${text}" opens "${h1}" (${url})`)
   }
 }

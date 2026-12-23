@@ -75,14 +75,8 @@ video {
   grid-column: 1 / -1;
 }
 
-/* Every step has the same place, so the page under the video never moves; one is shown at a time. */
-.vp-doc .steps :deep(> ol) {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+/* Every step has the same place, so the page under the video never moves; one is shown at a time. The list is a
+   grid (styles.css). */
 .steps :deep(> ol > li) {
   display: grid;
   visibility: hidden;

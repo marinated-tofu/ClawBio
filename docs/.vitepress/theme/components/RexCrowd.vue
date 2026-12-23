@@ -3,7 +3,10 @@
 import type { Ink } from './community/guest.ts'
 import { REX } from './home/rex-path.ts'
 
-const { groups } = defineProps<{ groups: { label: string; count: number; ink?: Ink }[] }>()
+const { groups } = defineProps<{
+  /** Each group: its name, how many rexes, and their colour. */
+  groups: { label: string; count: number; ink?: Ink }[]
+}>()
 </script>
 
 <template>

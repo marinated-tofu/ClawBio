@@ -33,6 +33,7 @@ export interface Stop {
 }
 
 const { stops, labels } = defineProps<{
+  /** The events in order, the first one first. */
   stops: readonly [Stop, ...Stop[]]
   /** `map`, `list`: accessible names; `online`: shown on the map while the event has no place. */
   labels: { play: string; pause: string; online: string; map: string; list: string }
@@ -82,7 +83,7 @@ const where = computed(() => ({ city: stop.value.place, spot: stop.value.spot })
           :aria-pressed="i === at"
           @click="choose(i)"
         >
-          <small>{{ s.date.replace(/ \d{4}$/u, '') }}</small> {{ s.short }}
+          <small class="small-line">{{ s.date.replace(/ \d{4}$/u, '') }}</small> {{ s.short }}
         </button>
       </div>
       <svg class="passed" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">

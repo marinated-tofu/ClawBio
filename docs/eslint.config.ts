@@ -27,23 +27,21 @@ const vueOff: Record<string, string> = {
   // Configured below: noopener is required; noreferrer would drop the referrer the event partners
   // use for attribution.
   'no-template-target-blank': 'configured below',
-  // The ported decks and marketplace call small inline handlers ("step(1)", "open = false"); the rule's
-  // two styles (method vs inline function) disagree across files with no readability gain.
+  // Handlers are a function's name, or one call or assignment (@click="step(1)"), whichever is shorter; each
+  // setting of this rule allows only some of those.
   'v-on-handler-style': 'style only',
   // Vue 3 supports multi-root (fragment) templates. Attribute fallthrough is checked by
   // vue/no-duplicate-attr-inheritance.
   'no-multiple-template-root': 'Vue 3 fragments',
-  // Props documented by their component's interface comments (DataList's ListItem and labels).
-  'require-prop-comment': 'self-describing props',
   // The site has no <script> options API components; `name` is not needed with <script setup>.
   'require-name-property': 'script setup',
   'require-default-export': 'script setup',
-  // script setup components expose nothing by design; the rule would demand an empty defineExpose().
+  // Script setup components expose nothing by design; the rule would demand an empty defineExpose().
   'require-expose': 'script setup',
   // Option-API only rules: superseded by define-props-declaration: type-based.
   'require-emit-validator': 'type-based emits',
   'prefer-define-options': 'no options',
-  // match-component-file-name needs a `name` option, which script setup components do not have;
+  // Rule match-component-file-name needs a `name` option, which script setup components do not have;
   // the file-name convention is checked by tests/unit/vue-structure.test.ts instead.
   'match-component-file-name': 'see vue-structure.test.ts',
   // These are configured with a limit or an option in the rules block below.
@@ -97,7 +95,7 @@ export default defineConfig(
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
-  // recommended includes the perf/correctness template rules: vue/no-use-v-if-with-v-for,
+  // Preset recommended includes the perf/correctness template rules: vue/no-use-v-if-with-v-for,
   // vue/require-v-for-key, vue/valid-v-for, vue/no-mutating-props, vue/no-side-effects-in-computed-properties.
   pluginVue.configs['flat/recommended'],
   vueA11y.configs['flat/recommended'],
@@ -202,6 +200,6 @@ export default defineConfig(
   },
   // Without its ignore list, which is oxlint's own: `ignores` above is ESLint's.
   oxlint.buildFromOxlintConfigFile('./.oxlintrc.json').filter((config) => config.rules !== undefined),
-  // oxlint leaves public/ out, so its rules come back on for the slide viewers.
+  // Oxlint leaves public/ out, so its rules come back on for the slide viewers.
   { files: ['public/**/*.mjs'], rules: js.configs.recommended.rules },
 )

@@ -19,7 +19,9 @@ export interface Tower {
 }
 
 const { towers, examples, labels } = defineProps<{
+  /** The columns. */
   towers: readonly Tower[]
+  /** The skills that take turns, each with what it hands back. */
   examples: readonly Example[]
   /** `summary`: the picture in one sentence; `demo`, `none`: the key. */
   labels: Record<'demo' | 'none' | 'summary', string>

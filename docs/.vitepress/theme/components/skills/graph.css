@@ -76,12 +76,6 @@ circle.ring {
 .bar button,
 .shut,
 .near button {
-  min-height: var(--cb-space-32);
-  padding: 0 var(--cb-space-12);
-  border: var(--cb-border-width) solid var(--cb-border);
-  border-radius: var(--cb-radius-sm);
-  font-size: var(--cb-font-size-13);
-  color: var(--cb-text);
   background: var(--cb-bg);
 }
 
@@ -92,12 +86,6 @@ circle.ring {
 
 .near button {
   margin: var(--cb-space-4) var(--cb-space-4) 0 0;
-}
-
-.bar button:hover,
-.shut:hover,
-.near button:hover {
-  border-color: var(--cb-border-strong);
 }
 
 .card {

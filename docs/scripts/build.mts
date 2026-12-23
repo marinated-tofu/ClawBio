@@ -39,9 +39,9 @@ const OUT = path.join(SITE, '.output')
  */
 const SERVED = new Set(['img', 'CNAME'])
 
-function step(name: string, command: string, args: string[], cwd = SITE): void {
+function step(name: string, command: string, args: string[]): void {
   process.stdout.write(`\n[build] ${name}\n`)
-  execFileSync(command, args, { cwd, stdio: 'inherit', env: process.env })
+  execFileSync(command, args, { cwd: SITE, stdio: 'inherit', env: process.env })
 }
 
 function isServed(rel: string, served: ReadonlySet<string>): boolean {

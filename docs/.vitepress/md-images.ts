@@ -162,7 +162,7 @@ const isFirst =
     return e.images === 1
   }
 
-/** markdown-it plugin: Markdown images and <img> in raw HTML. */
+/** A markdown-it plugin: Markdown images and <img> in raw HTML. */
 export function imageSizes(roots: { repo: string; site: string }): (md: MarkdownRenderer) => void {
   const find =
     (env: unknown) =>

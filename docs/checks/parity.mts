@@ -101,14 +101,12 @@ for (const [source, pages] of [
   [config, config.pages],
   [config.docs, config.docs.pages],
 ] as const) {
-  for (const page of pages) {
-    const builtPath = join(HOME_DIST, page.built)
-    if (!existsSync(builtPath)) {
-      console.error(`✗ ${page.old}: ${page.built} is not built (run npm run build)`)
-      failed = true
-      continue
-    }
-    const builtText = `${visibleText(readFileSync(builtPath, 'utf8'))}\n${chunkText(page.built)}`
+  for (const page of pages.filter((p) => !existsSync(join(HOME_DIST, p.built)))) {
+    console.error(`✗ ${page.old}: ${page.built} is not built (run npm run build)`)
+    failed = true
+  }
+  for (const page of pages.filter((p) => existsSync(join(HOME_DIST, p.built)))) {
+    const builtText = `${visibleText(readFileSync(join(HOME_DIST, page.built), 'utf8'))}\n${chunkText(page.built)}`
     const built = key(builtText)
     const builtExact = verbatim(builtText)
     const dropped = page.dropped ?? {}
@@ -117,10 +115,7 @@ for (const [source, pages] of [
     const counted = all.filter((s) => !(s in dropped))
     const missing: string[] = []
     let excepted = 0
-    for (const s of counted) {
-      if (builtExact.includes(verbatim(s))) {
-        continue
-      }
+    for (const s of counted.filter((sentence) => !builtExact.includes(verbatim(sentence)))) {
       const exception = exceptions.find((e) => e.page === page.old && e.sentence === s)
       if (exception !== undefined && shows(builtExact, exception.now)) {
         usedExceptions.add(exception)

@@ -44,14 +44,9 @@ export function writeRedirects(out: string): number {
     ...rootRedirects(urls).map(([from, to]): [string, string] => [from, to]),
     ...redirectMaps(join(SITE, 'redirects')),
   ]
-  const written = new Set<string>()
-  for (const [from, to] of pairs) {
-    const file = join(out, redirectFile(from))
-    // /a/ and /a/index.html are the same file.
-    if (written.has(file)) {
-      continue
-    }
-    written.add(file)
+  // /a/ and /a/index.html are the same file: the first one counts.
+  const files = new Map(pairs.toReversed().map((pair) => [join(out, redirectFile(pair[0])), pair]))
+  for (const [file, [from, to]] of files) {
     if (existsSync(file)) {
       throw new Error(`redirect ${from} -> ${to} would replace the page ${file}`)
     }

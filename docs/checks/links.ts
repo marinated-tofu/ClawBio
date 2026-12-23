@@ -185,11 +185,11 @@ const sources = [
 const errors: Problem[] = []
 const warnings: Problem[] = []
 let links = 0
-for (const file of sources) {
+const pages = sources.flatMap((file) => {
   const page = pageAt(file)
-  if (!page || isRedirectStub(page)) {
-    continue
-  }
+  return page === null || isRedirectStub(page) ? [] : [page]
+})
+for (const page of pages) {
   // Only the page's own markup: VitePress inlines its route table in a <script>, which has no links.
   const body = page.html.replaceAll(/<script[\s\S]*?<\/script>/giu, '')
   for (const m of body.matchAll(LINK)) {

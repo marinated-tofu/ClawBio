@@ -18,7 +18,7 @@ export function instantToggle(isDark: Ref<boolean>): () => Promise<void> {
     style.textContent = NO_TRANSITIONS
     document.head.append(style)
     isDark.value = !isDark.value
-    // useDark writes the class in a post-flush watcher; nextTick waits for that flush.
+    // Its useDark writes the class in a post-flush watcher; nextTick waits for that flush.
     await nextTick()
     // Reading a computed style applies the new colours before the rule goes away.
     getComputedStyle(style).getPropertyValue('opacity')

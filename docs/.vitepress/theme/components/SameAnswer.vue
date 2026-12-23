@@ -4,6 +4,7 @@
 type Answer = 'avoid' | 'caution' | 'indeterminate' | 'standard'
 
 const { medicines } = defineProps<{
+  /** A medicine, what it is for, and the answer of each run. */
   medicines: readonly { name: string; use: string; first: string; second: string }[]
   /** `medicine`, `first`, `second`, `match`: the columns; `same`, `differs`: the last one's words. */
   labels: Record<'differs' | 'first' | 'match' | 'medicine' | 'same' | 'second', string>
@@ -28,7 +29,7 @@ const { medicines } = defineProps<{
       <tbody>
         <tr v-for="m in medicines" :key="m.name">
           <th scope="row">
-            {{ m.name }}<small>{{ m.use }}</small>
+            {{ m.name }}<small class="small-line">{{ m.use }}</small>
           </th>
           <td v-for="(a, i) in [m.first, m.second]" :key="i">
             <span class="answer" :class="a">{{ answers[a as Answer] }}</span>
@@ -81,13 +82,6 @@ const { medicines } = defineProps<{
 .vp-doc tbody th {
   font-size: var(--cb-font-size-17-6);
   font-weight: var(--cb-weight-title);
-}
-
-small {
-  display: block;
-  font-size: var(--cb-font-size-13);
-  font-weight: var(--cb-weight-regular);
-  color: var(--cb-text-muted);
 }
 
 .answer {

@@ -32,13 +32,13 @@ const pages = files.filter((f) => f.endsWith('.md') && !f.startsWith('tests/'))
 const text = new Map([...vue, ...pages].map((f) => [f, readFileSync(join(SITE, f), 'utf8')]))
 const errors: string[] = []
 
-/** The most components the site may have, its Layout included: Layout, DataList, SlideDeck, Slide; the landing
+/** The most components the site may have, its Layout included: Layout, DataList with its DataTable, DataCell, DataCards and TagList, SlideDeck, Slide; the landing
  * page's HelixHero, InstallBar, SourceBelt, ScrollScene, NotebookField, SameAnswer, DrugRule, SkillSkyline, PixelRex, ContributorHerd and ContributorRace; the skill pages'
  * SkillDemo, SkillGraph and SkillNeighbours; the benchmarks page's BenchHero; the Events page's EventHero and
- * EventWall; the community page's EventTrail with its TrailMap, HatchRex, PixelCards and RexCrowd; the setup
- * pages' StepVideo; the design system pages' DesignToken, TypeSample, EaseCurve, DesignSample, SampleChart
- * and StatTile. */
-const MAX = 33
+ * EventWall; the community page's EventTrail with its TrailMap, HatchRex, PixelCards with its CardArt, and RexCrowd; the setup
+ * pages' StepVideo; the design system pages' DesignToken, TypeSample, EaseCurve, DesignSample, SampleChart,
+ * SparkLine and StatTile. */
+const MAX = 39
 /** Components with one place, each with its reason. */
 const ONE_PLACE: Readonly<Record<string, string>> = {
   HelixHero: "the landing page's first screen",
@@ -55,6 +55,10 @@ const ONE_PLACE: Readonly<Record<string, string>> = {
   BenchHero: "the Benchmarks page's first screen and the run's picture",
   EventTrail: "the community page's year of events",
   TrailMap: "EventTrail's map",
+  DataTable: "DataList's table",
+  DataCell: "DataTable's cells",
+  DataCards: "DataList's cards",
+  CardArt: "PixelCards' pictures",
   HatchRex: "the community page's egg",
   PixelCards: 'the community page, for its workshops, its skills and its people',
   RexCrowd: 'the community page, for the people who came',
@@ -62,6 +66,7 @@ const ONE_PLACE: Readonly<Record<string, string>> = {
   EaseCurve: "the design system's easing curves",
   DesignSample: "the design system's live controls",
   SampleChart: "the design system's charts",
+  SparkLine: "the design system's trends in a table",
   StatTile: "the design system's headline number",
   SkillNeighbours: 'every skill page, through the Layout',
 }

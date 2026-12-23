@@ -183,19 +183,6 @@ svg {
   border-top: var(--cb-border-width) solid var(--cb-border);
 }
 
-.controls button {
-  min-height: var(--cb-space-32);
-  padding: 0 var(--cb-space-12);
-  border: var(--cb-border-width) solid var(--cb-border);
-  border-radius: var(--cb-radius-sm);
-  font-size: var(--cb-font-size-13);
-  color: var(--cb-text);
-}
-
-.controls button:hover {
-  border-color: var(--cb-border-strong);
-}
-
 .controls input {
   flex: 1;
   min-width: var(--cb-space-64);

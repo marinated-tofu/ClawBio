@@ -3,7 +3,12 @@
 // again. Under reduced motion the square changes sides without travelling.
 import { computed, ref, useTemplateRef } from 'vue'
 
-const { name, curve } = defineProps<{ name: string; curve: readonly [number, number, number, number] }>()
+const { name, curve } = defineProps<{
+  /** What the curve is called. */
+  name: string
+  /** Its two control points, as in cubic-bezier(). */
+  curve: readonly [number, number, number, number]
+}>()
 
 const PLAY_MS = 600
 const SIZE = 100

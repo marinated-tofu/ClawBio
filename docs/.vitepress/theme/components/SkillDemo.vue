@@ -12,9 +12,11 @@ import { usePlayer } from './skills/use-player.ts'
 import { drawVisual } from './skills/visuals/index.ts'
 
 const { demo, name, words } = defineProps<{
+  /** The run: what is asked, its steps and its result. */
   demo: Demo
   /** The skill's command, without its slash. */
   name: string
+  /** The words around the run: its buttons, its states and what is said to a screen reader. */
   words: Record<
     | 'agent'
     | 'load'
@@ -95,9 +97,11 @@ const picture = (): VNode[] => drawVisual(demo.visual, now.value.drawn, demo.set
         <template v-else>{{ words.type }}</template>
       </div>
       <div class="controls">
-        <button type="button" @click="playing = !playing">{{ playing ? words.pause : words.play }}</button>
+        <button type="button" class="small-control" @click="playing = !playing">
+          {{ playing ? words.pause : words.play }}
+        </button>
         <input v-model.number="time" type="range" min="0" :max="total" step="0.1" :aria-label="words.scrub" />
-        <button type="button" @click="replay">{{ words.replay }}</button>
+        <button type="button" class="small-control" @click="replay">{{ words.replay }}</button>
         <span class="note">{{ demo.note }}</span>
       </div>
     </div>

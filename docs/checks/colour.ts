@@ -77,7 +77,7 @@ function parseVar(name: string, vars: ReadonlyMap<string, string>, seen: readonl
   return parseValue(value.trim(), vars, [...seen, name])
 }
 
-/** transparent, #hex or a named colour; undefined for anything else. */
+/** Transparent, #hex or a named colour; undefined for anything else. */
 function parseLiteral(v: string): Rgba | undefined {
   if (v === 'transparent') {
     return { r: 0, g: 0, b: 0, a: 0 }

@@ -523,6 +523,28 @@
   clip-path: inset(50%);
 }
 
+/* A line of its own beside or under a name (SameAnswer.vue, EventTrail.vue). */
+.small-line {
+  display: block;
+  font-size: var(--cb-font-size-13);
+  font-weight: var(--cb-weight-regular);
+  color: var(--cb-text-muted);
+}
+
+/* A control of a picture: play, replay, close (SkillDemo.vue, SkillGraph.vue). */
+.small-control {
+  min-height: var(--cb-space-32);
+  padding: 0 var(--cb-space-12);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-13);
+  color: var(--cb-text);
+}
+
+.small-control:hover {
+  border-color: var(--cb-border-strong);
+}
+
 /* Full-width doc pages (pageClass: cb-wide: the skill catalog, the leaderboard, related projects'
    table): no outline, the content as wide as the site's page width beside the sidebar, if any. */
 .cb-wide .VPDoc :is(.container, .content, .content-container) {
@@ -777,7 +799,8 @@
 }
 
 /* ---------- the community page (community/index.md): its numbers, photographs and Slack band ---------- */
-.vp-doc :is(.cb-numbers, .cb-photos, .cb-wins) {
+.vp-doc :is(.cb-numbers, .cb-photos, .cb-wins),
+.vp-doc .step-video .steps > ol {
   display: grid;
   margin: 0;
   padding: 0;

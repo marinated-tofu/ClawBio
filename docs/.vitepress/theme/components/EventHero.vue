@@ -11,7 +11,9 @@ import { linkTo } from './links.ts'
 import type { NextEvent, Photo } from './events/types.ts'
 
 const { photo, next, labels } = defineProps<{
+  /** The picture beside the headline. */
   photo: Photo
+  /** The next event, or what to do until there is one. */
   next: NextEvent
   /** The pause button's two names. */
   labels: { pause: string; play: string }

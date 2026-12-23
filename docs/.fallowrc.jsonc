@@ -39,25 +39,6 @@
     // A stylelint plugin, named by string in stylelint.config.mts.
     "@double-great/stylelint-a11y",
   ],
-  "health": {
-    // Limits are fallow's own (cyclomatic 20, cognitive 15, CRAP 30). Two templates are over: splitting
-    // them would take more components than checks/components.mts allows. They may not grow.
-    "thresholdOverrides": [
-      {
-        "files": [".vitepress/theme/components/DataList.vue"],
-        "functions": ["<template>"],
-        "maxCyclomatic": 32,
-        "maxCognitive": 78,
-        "reason": "one list drawn as cards or as a table; every branch is one optional field of an item",
-      },
-      {
-        "files": [".vitepress/theme/components/PixelCards.vue"],
-        "functions": ["<template>"],
-        "maxCognitive": 29,
-        "reason": "four card layouts; every branch is one optional field of a card",
-      },
-    ],
-  },
   "rules": {
     // Exception: this is a static site. `vitepress build` bundles every package into
     // .vitepress/dist, nothing installs production dependencies, so all packages are build
@@ -88,13 +69,14 @@
     "prop-drilling": "error",
     "thin-wrapper": "error",
     "duplicate-prop-shape": "error",
+    "css-duplicate-block": "error",
+    "constant-parameters": "error",
     // Off, each with its reason:
     // - private-type-leaks wants every type a function mentions exported; unused-types then reports them.
     // - test-only-exports reports small functions that are exported to be tested on their own.
     // - css-selector-complexity (at its default, a warning): most of styles.css overrides VitePress'
     //   own selectors, and an override has to be at least as specific as what it overrides.
-    // - css-duplicate-block (a warning): two components that share a few declarations, each scoped.
-    // - constant-parameters and low-signal-tests stay at their default: they point at places to look at.
+    // - low-signal-tests reports two waits in checks/e2e/: one paces the scrolling, one gives an animation time to start.
     // Design tokens: raw styling values and unused CSS fail the audit (tokens.css holds the values).
     "css-token-drift": "error",
     "css-dead-surface": "error",

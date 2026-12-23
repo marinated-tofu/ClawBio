@@ -75,7 +75,7 @@ export default defineConfig({
   ignoreDeadLinks: false,
   srcExclude: UNBUILT,
   rewrites: rewrite,
-  // sitemap.xml for crawlers; robots.txt and the agent-skills index are written by scripts/agent-files.mts.
+  // The sitemap.xml for crawlers; robots.txt and the agent-skills index are written by scripts/agent-files.mts.
   sitemap: { hostname: `https://clawbio.ai${base}` },
   head: [
     // Some root pages fold their menus behind a button only once JavaScript runs.
@@ -109,7 +109,7 @@ export default defineConfig({
       pageData.frontmatter['aside'] = false
       pageData.frontmatter['outline'] = false
     }
-    // cb-home: a page in bands, which has no outline bar to keep room for (styles.css).
+    // Class cb-home: a page in bands, which has no outline bar to keep room for (styles.css).
     if (bands) {
       pageData.frontmatter['pageClass'] += ' cb-home'
     }
@@ -194,12 +194,12 @@ export default defineConfig({
     },
   },
   vite: {
-    // home/public/ is the site's public folder; the docs' public/ is copied to docs/ (buildEnd) and
+    // Folder home/public/ is the site's public folder; the docs' public/ is copied to docs/ (buildEnd) and
     // served there in development by the clawbio:docs-public plugin.
     publicDir: 'home/public',
     // Font files stay files (the default inlines those under 4 KB into the stylesheet, as base64).
     build: { assetsInlineLimit: (file: string) => (/\.woff2?$/u.test(file) ? false : undefined) },
-    // vitepress-plugin-tabs builds element ids from tab labels, so "Claude Code" yields
+    // Plugin vitepress-plugin-tabs builds element ids from tab labels, so "Claude Code" yields
     // aria-controls="panel-Claude Code-…", which ARIA reads as two ids (axe aria-valid-attr-value).
     ssr: { noExternal: ['vitepress-plugin-tabs'] },
     plugins: [
@@ -225,7 +225,7 @@ export default defineConfig({
     ],
   },
   themeConfig: {
-    // a11y: the 404 link's accessible name must contain its visible text (WCAG 2.5.3); the default label is 'go to home'.
+    // The 404 link's accessible name must contain its visible text (WCAG 2.5.3); the default label is 'go to home'.
     notFound: { linkLabel: 'Take me home' },
     siteTitle: 'ClawBio',
     logo: { light: '/brand/rex-ink.svg', dark: '/brand/rex-green.svg', alt: '', width: 36, height: 28 },

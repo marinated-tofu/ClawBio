@@ -3,7 +3,12 @@
 // each colour stands for.
 import { computed } from 'vue'
 
-const { title, parts } = defineProps<{ title: string; parts: readonly { name: string; value: number }[] }>()
+const { title, parts } = defineProps<{
+  /** What the number counts. */
+  title: string
+  /** What it is made of. */
+  parts: readonly { name: string; value: number }[]
+}>()
 
 const TICKS = 60
 const STEP = 5
@@ -39,6 +44,8 @@ const ticks = computed(() =>
 </template>
 
 <style scoped>
+/* fallow-ignore-file css-dead-surface -- .vp-doc is VitePress' content wrapper, an ancestor outside this component; the
+   inks' numbers are the parts' places */
 .tile {
   margin: var(--cb-space-16) 0;
   padding: var(--cb-space-16);

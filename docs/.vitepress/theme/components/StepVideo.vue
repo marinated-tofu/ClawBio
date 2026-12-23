@@ -8,6 +8,7 @@ import { withBase } from 'vitepress'
 const { name, starts } = defineProps<{
   /** The video's file name in public/assets/videos/, without its extension. */
   name: string
+  /** When each step begins, in seconds. */
   starts: number[]
   /** What the video shows, for screen readers. */
   title: string

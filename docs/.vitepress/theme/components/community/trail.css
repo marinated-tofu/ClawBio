@@ -122,13 +122,6 @@
   background: var(--cb-bg);
 }
 
-.stops small {
-  display: block;
-  font-size: var(--cb-font-size-13);
-  font-weight: var(--cb-weight-regular);
-  color: var(--cb-text-muted);
-}
-
 .stops button:hover {
   border-color: var(--cb-accent);
 }

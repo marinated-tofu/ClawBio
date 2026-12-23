@@ -11,7 +11,9 @@ import type { GraphSkill, GraphTheme } from './skills/graph-data.ts'
 import { useGraph } from './skills/use-graph.ts'
 
 const { skills, themes, labels, list } = defineProps<{
+  /** The dots. */
   skills: GraphSkill[]
+  /** The groups that colour them. */
   themes: GraphTheme[]
   /** `graph`: its accessible name; `full`, `replay`, `close`: buttons; `works`: "Works with"; `open`: the link. */
   labels: Record<'close' | 'full' | 'graph' | 'open' | 'replay' | 'works', string>
@@ -70,11 +72,11 @@ onMounted(fit)
 <template>
   <div class="graph">
     <div class="bar">
-      <button type="button" class="full" @click="openFull">{{ labels.full }}</button>
-      <button type="button" class="replay" @click="replay">{{ labels.replay }}</button>
+      <button type="button" class="full small-control" @click="openFull">{{ labels.full }}</button>
+      <button type="button" class="replay small-control" @click="replay">{{ labels.replay }}</button>
     </div>
     <dialog id="skill-graph-full" ref="dialog" :aria-label="labels.graph" @close="closed">
-      <button type="button" class="shut" @click="dialog?.close()">{{ labels.close }}</button>
+      <button type="button" class="shut small-control" @click="dialog?.close()">{{ labels.close }}</button>
     </dialog>
     <Teleport to="#skill-graph-full" :disabled="!full" defer>
       <div class="stage">
@@ -121,7 +123,9 @@ onMounted(fit)
           <p>{{ card.description }}</p>
           <p v-if="neighbours.length" class="near">
             {{ labels.works }}
-            <button v-for="i in neighbours" :key="i" type="button" @click="pick(i)">{{ skills[i]?.title }}</button>
+            <button v-for="i in neighbours" :key="i" type="button" class="small-control" @click="pick(i)">
+              {{ skills[i]?.title }}
+            </button>
           </p>
           <a :href="withBase(`/docs/skills/${card.name}`)">{{ labels.open }}</a>
         </div>

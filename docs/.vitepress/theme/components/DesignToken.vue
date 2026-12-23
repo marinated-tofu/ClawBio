@@ -13,6 +13,7 @@ const {
 } = defineProps<{
   /** The token without its --cb- prefix. */
   name: string
+  /** Which mode's value to show. */
   scheme?: 'light' | 'dark'
   /** Shows the token's name too. */
   label?: boolean
@@ -53,6 +54,7 @@ const { copied, copy } = useCopy(1400)
 </template>
 
 <style scoped>
+/* fallow-ignore-file css-dead-surface -- .vp-doc is VitePress' content wrapper, an ancestor outside this component */
 .token {
   position: relative;
   display: inline-block;

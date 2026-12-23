@@ -11,11 +11,13 @@ import { layers } from './community/walk.ts'
 import type { Pose } from './community/walk.ts'
 
 const { rex } = defineProps<{
+  /** Where the rex is, and how close the map is. */
   rex: Pose
   /** The cities in the order it goes to them. */
   route: readonly CityName[]
   /** The city, and the part of London, that it is at. */
   at: { city: CityName | undefined; spot: SpotName | undefined }
+  /** The map in one sentence. */
   label: string
 }>()
 

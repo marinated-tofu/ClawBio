@@ -7,6 +7,7 @@ import { VIEW, pathsOf } from './story/field.ts'
 const { left, step } = defineProps<{
   /** How many of the hundred are left at each step, the first being all of them. */
   left: readonly number[]
+  /** The step being read, from 0. */
   step: number
   /** What a green one and a red one mean. */
   labels: { going: string; lost: string }

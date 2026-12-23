@@ -175,7 +175,7 @@ async function axeFinding(
   }
 }
 
-/** axe-core violations and "needs review" (incomplete) results, one finding per node. */
+/** Axe-core violations and "needs review" (incomplete) results, one finding per node. */
 async function axe(page: Page): Promise<Finding[]> {
   const r = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()
   const groups = [

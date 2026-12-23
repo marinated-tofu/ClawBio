@@ -1,6 +1,8 @@
 // DataList.vue's types and pure helpers: what an item, a column and a filter are, and how the list
 // fills its labels, reads an item's filter values, builds filter options and sorts.
 
+import { withBase } from 'vitepress'
+
 type BadgeType = 'tip' | 'info' | 'warning' | 'danger'
 
 export interface ListItem {
@@ -39,6 +41,12 @@ export interface ListColumn {
   numeric?: boolean
 }
 
+/** The column the table is sorted by ('' for none), and which way. */
+export interface ListSort {
+  key: string
+  ascending: boolean
+}
+
 export interface ListFilter {
   key: string
   label: string
@@ -74,6 +82,9 @@ export interface ListView {
   filters?: ListFilter[]
   columns?: ListColumn[]
 }
+
+/** An item's address: a site path with the site's base, or a full URL as it is. */
+export const link = (to: string): string => (/^https?:/u.test(to) ? to : withBase(to))
 
 /** `text` with each {key} replaced by its value. */
 export const fill = (text: string, values: Record<string, string | number>): string =>

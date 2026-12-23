@@ -14,7 +14,12 @@ export interface Rule {
   answer: string
 }
 
-const { rule, step } = defineProps<{ rule: Rule; step: number }>()
+const { rule, step } = defineProps<{
+  /** The medicine, its rule and the answer. */
+  rule: Rule
+  /** How many of the three parts are shown, from 0. */
+  step: number
+}>()
 </script>
 
 <template>

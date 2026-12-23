@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// A chart in the design system's style: an area over time, columns to compare, or a sparkline for a
-// table's row. The pointer picks a point, which is read out above the chart; every chart but a
-// sparkline also has its numbers as a table.
+// A chart in the design system's style: an area over time, or columns to compare. The
+// pointer picks a point, which is read out above the chart; its numbers are under it as a table.
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 
 export interface Point {
@@ -14,16 +13,17 @@ const {
   points,
   target = 0,
 } = defineProps<{
-  kind: 'area' | 'column' | 'spark'
+  /** An area over time, or columns. */
+  kind: 'area' | 'column'
   /** What the chart measures, with its unit. */
   title: string
+  /** The values, in order. */
   points: readonly Point[]
   /** A dashed reference line. */
   target?: number
 }>()
 
 const WORDS = { target: 'Target', table: 'Show as table' }
-const SPARK = { width: 96, height: 24, top: 4, bottom: 4, side: 4 }
 /** The widest a column gets. */
 const COLUMN = 24
 /** The room a column's name needs. */
@@ -37,15 +37,12 @@ const picked = ref<number>()
 let watcher: ResizeObserver | undefined
 
 const format = (n: number): string => n.toLocaleString('en-GB')
-const box = computed(() =>
-  kind === 'spark' ? SPARK : { width: width.value, height: 200, top: 24, bottom: 36, side: kind === 'area' ? 4 : 0 },
-)
+const box = computed(() => ({ width: width.value, height: 200, top: 24, bottom: 36, side: kind === 'area' ? 4 : 0 }))
 const values = computed(() => points.map((p) => p.value))
-const low = computed(() => (kind === 'spark' ? Math.min(...values.value) : 0))
 const high = computed(() => {
   const most = Math.max(...values.value, target)
   const step = 10 ** Math.floor(Math.log10(most))
-  return kind === 'spark' ? most : Math.ceil(most / step) * step
+  return Math.ceil(most / step) * step
 })
 /** A column has a slot of its own; a line runs from edge to edge. */
 const slot = computed(
@@ -54,11 +51,13 @@ const slot = computed(
 const x = (i: number): number => box.value.side + slot.value * (kind === 'column' ? i + 0.5 : i)
 const y = (value: number): number => {
   const { top, bottom, height } = box.value
-  return height - bottom - ((value - low.value) / (high.value - low.value)) * (height - top - bottom)
+  return height - bottom - (value / high.value) * (height - top - bottom)
 }
 const line = computed(() => `M${values.value.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}`)
 /** Columns' names take turns on two lines where they are close together. */
 const labelY = (i: number): number => box.value.height - (slot.value < NAME && i % 2 === 1 ? 6 : 20)
+/** The points drawn as columns. */
+const columns = computed(() => (kind === 'column' ? points : []))
 const last = computed(() => points.length - 1)
 const at = computed(() => picked.value ?? last.value)
 const mark = computed(() => ({ x: x(at.value) - 4, y: y(values.value[at.value] ?? 0) - 4, width: 8, height: 8 }))
@@ -82,11 +81,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <svg v-if="kind === 'spark'" class="spark" v-bind="SPARK" role="img" :aria-label="title">
-    <path class="line" :d="line" />
-    <rect class="mark" v-bind="mark" />
-  </svg>
-  <figure v-else ref="figure" class="chart">
+  <figure ref="figure" class="chart">
     <figcaption>
       {{ title }}
       <span v-if="picked !== undefined"
@@ -117,7 +112,7 @@ onBeforeUnmount(() => {
         <text x="4" :y="box.height - 20">{{ points[0]?.label }}</text>
         <text :x="box.width - 4" :y="box.height - 20" text-anchor="end">{{ points[last]?.label }}</text>
       </template>
-      <g v-for="(p, i) in kind === 'column' ? points : []" :key="p.label" :class="{ dim: i !== (picked ?? i) }">
+      <g v-for="(p, i) in columns" :key="p.label" :class="{ dim: i !== (picked ?? i) }">
         <rect
           class="mark"
           :x="x(i) - Math.min(COLUMN, slot / 2) / 2"

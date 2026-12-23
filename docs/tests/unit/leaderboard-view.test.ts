@@ -25,7 +25,7 @@ describe("the benchmark page's view of a run", () => {
   it('gives the statuses without a pill of their own another one', () => {
     const [first] = run.rows
     const tones = ['infra', 'regressed', 'clear'].map(
-      (status) => leaderboardView({ ...run, rows: [{ ...first, status }] } as BenchData, 112).rows[0]?.tone,
+      (status) => leaderboardView({ ...run, rows: [{ ...first, status }] } as BenchData, 100).rows[0]?.tone,
     )
 
     expect(tones).toStrictEqual(['p0', 'watch', 'clear'])

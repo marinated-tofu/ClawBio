@@ -1,16 +1,23 @@
 <script setup lang="ts">
-// The site's one searchable list: a search box, select filters, a live count and either cards (the
-// skill catalog) or a table with sortable columns (the benchmark leaderboard). The items and every
+// The site's one searchable list: a search box, select filters, a live count and either cards (DataCards,
+// the skill catalog) or a table with sortable columns (DataTable, the benchmark leaderboard). The items and every
 // word (labels, column names) come from the page's Markdown; this file holds no prose.
 import { computed, ref, watch } from 'vue'
-import { withBase } from 'vitepress'
+import DataCards from './DataCards.vue'
+import DataTable from './DataTable.vue'
 import { facetValues, fill, filterOptions, sortItems } from './data-list.ts'
-import type { ListColumn, ListItem, ListLabels, ListState, ListView } from './data-list.ts'
+import type { ListColumn, ListItem, ListLabels, ListSort, ListState, ListView } from './data-list.ts'
 
-const { items, labels, view } = defineProps<{ items: ListItem[]; labels: ListLabels; view: ListView }>()
+const { items, labels, view } = defineProps<{
+  /** Everything there is to find. */
+  items: ListItem[]
+  /** The list's words, from the page. */
+  labels: ListLabels
+  /** Its filters, and its columns when it is a table. */
+  view: ListView
+}>()
 defineSlots<{ above?: (state: ListState) => unknown; empty: () => unknown }>()
 
-const href = (link: string): string => (/^https?:/u.test(link) ? link : withBase(link))
 const filters = computed(() => view.filters ?? [])
 const columns = computed(() => view.columns ?? [])
 const options = computed(() => filters.value.map((f) => filterOptions(f, items)))
@@ -35,12 +42,10 @@ watch(query, (q) => {
 })
 /** Each filter's chosen value; a filter not in here is off ("all"). */
 const chosen = ref<Record<string, string>>({})
-const sortKey = ref('')
-const ascending = ref(true)
+const sort = ref<ListSort>({ key: '', ascending: true })
 
 function sortBy(column: ListColumn): void {
-  ascending.value = sortKey.value !== column.key || !ascending.value
-  sortKey.value = column.key
+  sort.value = { key: column.key, ascending: sort.value.key !== column.key || !sort.value.ascending }
 }
 
 const results = computed(() => {
@@ -53,8 +58,8 @@ const results = computed(() => {
       }) &&
       (q === '' || haystack.value.get(i.id)?.includes(q) === true),
   )
-  const column = columns.value.find((c) => c.key === sortKey.value)
-  return column ? sortItems(shown, column, ascending.value) : shown
+  const column = columns.value.find((c) => c.key === sort.value.key)
+  return column ? sortItems(shown, column, sort.value.ascending) : shown
 })
 
 /** The card being read, and what the slot above the list hears of it. */
@@ -65,7 +70,7 @@ function reset(): void {
   query.value = ''
   search.value = ''
   chosen.value = {}
-  sortKey.value = ''
+  sort.value = { key: '', ascending: true }
 }
 </script>
 
@@ -99,76 +104,20 @@ function reset(): void {
       <slot name="above" v-bind="state" />
     </div>
 
-    <table v-if="columns.length">
-      <caption class="sr-only">
-        {{
-          labels.list
-        }}
-      </caption>
-      <thead>
-        <tr>
-          <th
-            v-for="c in columns"
-            :key="c.key"
-            scope="col"
-            :aria-sort="sortKey === c.key ? (ascending ? 'ascending' : 'descending') : undefined"
-          >
-            <button type="button" class="sort" @click="sortBy(c)">{{ c.label }}</button>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="i in results" :id="i.id" :key="i.id">
-          <template v-for="c in columns" :key="c.key">
-            <th v-if="c.key === 'title'" scope="row">
-              <a v-if="i.link" :href="href(i.link)">{{ i.title }}</a>
-              <template v-else>{{ i.title }}</template>
-            </th>
-            <td v-else-if="c.key === 'badge'"><Badge v-if="i.badge" :type="i.badge.type" :text="i.badge.text" /></td>
-            <td v-else-if="c.key === 'tags'">
-              <span v-for="t in i.tags" :key="t" class="chip">{{ t }}</span>
-            </td>
-            <td v-else :class="{ num: c.numeric }">{{ i.cells?.[c.key] }}</td>
-          </template>
-        </tr>
-      </tbody>
-    </table>
-
-    <ul v-else class="cards" :aria-label="labels.list">
-      <li
-        v-for="i in results"
-        :id="i.id"
-        :key="i.id"
-        class="card"
-        @pointerenter="reading = i.id"
-        @pointerleave="reading = ''"
-        @focusin="reading = i.id"
-        @focusout="reading = ''"
-      >
-        <div class="about">
-          <h2 class="name">{{ i.title }}</h2>
-          <span v-if="i.meta?.length || i.badge" class="meta">
-            <template v-if="i.meta?.[0]">{{ i.meta[0] }}</template>
-            <Badge v-if="i.badge" :type="i.badge.type" :text="i.badge.text" />
-          </span>
-          <span v-for="m in i.meta?.slice(1)" :key="m" class="meta">{{ m }}</span>
-          <span v-if="i.description" class="description">{{ i.description }}</span>
-          <span v-if="i.tags?.length" class="chips">
-            <span class="sr-only">{{ labels.tags }} </span>
-            <span v-for="t in i.tags" :key="t" class="chip">{{ t }}</span>
-          </span>
-        </div>
-        <p v-if="i.link && labels.read" class="detail">
-          <a :href="href(i.link)">{{ fill(labels.read, { name: i.title }) }}</a>
-        </p>
-      </li>
-    </ul>
+    <DataTable
+      v-if="columns.length"
+      :items="results"
+      :columns="columns"
+      :caption="labels.list"
+      :sort="sort"
+      @sort="sortBy"
+    />
+    <DataCards v-else v-model:reading="reading" :items="results" :labels="labels" />
     <div v-show="!results.length" :id="`${view.id}-empty`"><slot name="empty" /></div>
   </div>
 </template>
 
 <style scoped>
-/* fallow-ignore-file css-dead-surface -- .vp-doc is VitePress' content wrapper, an ancestor outside this component */
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -223,119 +172,5 @@ select,
   min-height: var(--cb-chip-row-min);
   font-size: var(--cb-font-size-14);
   color: var(--cb-text-muted);
-}
-
-.chip {
-  display: inline-block;
-  margin: var(--cb-space-2) var(--cb-space-4) var(--cb-space-2) 0;
-  padding: var(--cb-space-2) var(--cb-space-8);
-  border-radius: var(--cb-radius-sm);
-  font-size: var(--cb-font-size-12);
-  color: var(--cb-text-muted);
-  background: var(--cb-bg-3);
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--cb-space-20);
-  align-items: stretch;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.card {
-  /* Off-screen cards skip layout and paint; the intrinsic size keeps the scrollbar steady. */
-  content-visibility: auto;
-  contain-intrinsic-size: auto var(--cb-card-estimate);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  margin: 0;
-  padding: var(--cb-space-24);
-  border: var(--cb-border-width) solid var(--cb-border);
-  border-radius: var(--cb-radius-lg);
-  background: var(--cb-bg-2);
-  scroll-margin-top: calc(var(--cb-nav-height) + var(--cb-space-20));
-}
-
-.about {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--cb-space-12);
-}
-
-.vp-doc .name {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: var(--cb-font-size-18);
-  font-weight: var(--cb-weight-title);
-  line-height: var(--cb-leading-title);
-  letter-spacing: normal;
-  overflow-wrap: anywhere;
-}
-
-.meta {
-  font-size: var(--cb-font-size-12);
-  color: var(--cb-text-muted);
-}
-
-.description {
-  font-size: var(--cb-font-size-14);
-  line-height: var(--cb-leading-normal);
-  color: var(--cb-text);
-}
-
-.vp-doc .detail {
-  margin: auto 0 0;
-  padding-top: var(--cb-space-20);
-  font-size: var(--cb-font-size-14);
-  line-height: var(--cb-leading-normal);
-}
-
-.detail a {
-  display: inline-block;
-  min-height: var(--cb-target-min);
-}
-
-.sort {
-  padding: 0;
-  border: 0;
-  font: inherit;
-  text-align: inherit;
-  color: inherit;
-  background: none;
-  cursor: pointer;
-}
-
-th[aria-sort='ascending'] .sort::after {
-  content: ' ▲';
-}
-
-th[aria-sort='descending'] .sort::after {
-  content: ' ▼';
-}
-
-.num {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-@media (width <= 1100px) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (width <= 680px) {
-  .cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .card {
-    padding: var(--cb-space-20);
-  }
 }
 </style>

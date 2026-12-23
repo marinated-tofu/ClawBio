@@ -18,6 +18,7 @@ const {
   labels,
   guest = null,
 } = defineProps<{
+  /** Who has a rex, and their commits. */
   people: Person[]
   /** `rex`: "{name}, {count} commits"; `profile`: "View on GitHub"; `eaten`: "Eaten by"; `meet`, `feed`: the buttons; `burst`: said when the herd grows; `guest`: "{name} the {kind}, hatched by you". */
   labels: {

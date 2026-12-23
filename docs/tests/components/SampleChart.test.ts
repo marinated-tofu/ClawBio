@@ -1,4 +1,4 @@
-// Component test for SampleChart: the area, the columns and the sparkline, and what the pointer does.
+// Component test for SampleChart: the area and the columns, and what the pointer does.
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SampleChart from '../../.vitepress/theme/components/SampleChart.vue'
@@ -10,7 +10,7 @@ const points = [
   { label: 'Tue', value: 1234 },
   { label: 'Wed', value: 600 },
 ]
-const chart = (kind: 'area' | 'column' | 'spark', target = 0): ReturnType<typeof mount> =>
+const chart = (kind: 'area' | 'column', target = 0): ReturnType<typeof mount> =>
   mount(SampleChart, { props: { kind, title: 'Runs', points, target }, attachTo: document.body })
 let b: Browser
 
@@ -79,13 +79,5 @@ describe('sample chart', () => {
 
     expect(w.findAll('tr').map((r) => r.text())).toStrictEqual(['Mon10', 'Tue1,234', 'Wed600'])
     await expect(violations(w)).resolves.toStrictEqual([])
-  })
-
-  it('draws a sparkline alone', () => {
-    const w = chart('spark')
-
-    expect(w.find('figure').exists()).toBe(false)
-    expect(w.attributes('aria-label')).toBe('Runs')
-    expect(w.find('path').attributes('d')).toBe('M4.0 20.0L48.0 4.0L92.0 12.3')
   })
 })

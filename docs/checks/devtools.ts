@@ -79,7 +79,7 @@ async function cli(...args: string[]): Promise<Record<string, unknown>> {
   const { stdout } = await run(cmd, [...pre, ...args, '--output-format', 'json'], { maxBuffer: 32 * 1024 * 1024 })
   return stdout.trim() ? (JSON.parse(stdout) as Record<string, unknown>) : {}
 }
-/** evaluate_script wraps the value in a markdown message. */
+/** DevTools wraps the value in a markdown message. */
 const scriptValue = (reply: Record<string, unknown>): { vw: number; scrollWidth: number; wide: string[] } | null => {
   const match = /```json\n([\s\S]*?)\n```/u.exec(typeof reply['message'] === 'string' ? reply['message'] : '')
   return match?.[1] === undefined ? null : (JSON.parse(match[1]) as { vw: number; scrollWidth: number; wide: string[] })

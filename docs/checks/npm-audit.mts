@@ -15,7 +15,7 @@ interface AuditReport {
 
 const dir = process.argv[2] ?? 'test-results'
 
-/** npm audit exits non-zero when it finds anything, so read stdout whatever the exit code. */
+/** The audit exits non-zero when it finds anything, so read stdout whatever the exit code. */
 // oxlint-disable-next-line typescript/strict-void-return -- promisify ignores the ChildProcess that execFile returns
 const run = promisify(execFile)
 async function audit(args: string[]): Promise<string> {

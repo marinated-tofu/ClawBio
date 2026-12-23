@@ -13,6 +13,7 @@ const {
 } = defineProps<{
   /** Each way to install: its tab and its command. Without a command it is the prompt for an agent. */
   ways: readonly { name: string; command?: string }[]
+  /** `ways`: the accessible name of the choice; `copy`, `copied`: the button. */
   labels: Record<'copied' | 'copy' | 'ways', string>
   /** Only a button with this text, which copies the first way. */
   button?: string

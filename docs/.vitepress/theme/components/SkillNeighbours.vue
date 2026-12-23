@@ -6,8 +6,11 @@ import { withBase } from 'vitepress'
 import type { GraphSkill } from './skills/graph-data.ts'
 
 const { skill, neighbours, title } = defineProps<{
+  /** The skill whose page this is. */
   skill: GraphSkill
+  /** The skills it works with. */
   neighbours: GraphSkill[]
+  /** The heading over the picture. */
   title: string
 }>()
 

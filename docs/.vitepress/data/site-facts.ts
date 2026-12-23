@@ -35,7 +35,7 @@ export function catalogFacts(skills: readonly CatalogFlags[]): Pick<SiteFacts, '
 
 const TEST_DEF = /^\s*def test_/gmu
 
-/** pytest test functions in the given Python sources. */
+/** Pytest test functions in the given Python sources. */
 export const countTests = (sources: readonly string[]): number =>
   sources.reduce((n, text) => n + [...text.matchAll(TEST_DEF)].length, 0)
 

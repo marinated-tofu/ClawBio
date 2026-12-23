@@ -12,7 +12,16 @@ const {
   kind = '',
   subtitle = '',
   part = 0,
-} = defineProps<{ n: number; kind?: '' | 'title' | 'part'; subtitle?: string; part?: number }>()
+} = defineProps<{
+  /** Its place in the deck, from 0. */
+  n: number
+  /** A set slide, or none. */
+  kind?: '' | 'title' | 'part'
+  /** The title slide's second line. */
+  subtitle?: string
+  /** The part slide's number. */
+  part?: number
+}>()
 defineSlots<{ default: () => unknown; after?: () => unknown }>()
 const current = inject(CURRENT_SLIDE, ref(0))
 const KIND_CLASS = { '': '', title: 'title-slide center', part: 'section-slide center' } as const

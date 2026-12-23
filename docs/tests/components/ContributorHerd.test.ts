@@ -50,12 +50,14 @@ const size = (): void => {
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
 }
 
+const clean = (): void => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  document.body.innerHTML = ''
+}
+
 describe('contributor herd', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.restoreAllMocks()
-    document.body.innerHTML = ''
-  })
+  afterEach(clean)
 
   it('stands still while paused, on a page that gives it the button', async () => {
     expect.hasAssertions()
@@ -145,6 +147,50 @@ describe('contributor herd', () => {
 
     w.unmount()
   })
+
+  it('keeps clear of the words over it, and takes in a rex the visitor hatched', async () => {
+    expect.hasAssertions()
+
+    size()
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(120)
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100)
+    const page = browser({ still: true })
+    const w = mount(ContributorHerd, {
+      props: { people, labels: { ...labels, guest: '{name} the {kind}, yours' } },
+      slots: { default: 'Every rex is a person' },
+      attachTo: document.body,
+    })
+    page.show(true)
+    page.resize()
+
+    expect(w.classes()).toContain('tall')
+    expect(w.get('.words').text()).toBe('Every rex is a person')
+
+    await w.setProps(guest('Mo'))
+    await nextTick()
+    await w.setProps(guest('Bo'))
+    await nextTick()
+    await w.get('.ink-rose').trigger('click')
+
+    expect(w.findAll('.walker')).toHaveLength(4)
+    expect(w.get('.bar p').text()).toBe('Bo the T. rex, yours')
+
+    await w.get('.buttons button').trigger('click')
+
+    expect(w.get('.bar p').text()).toContain('ada')
+  })
+
+  it('has no accessibility violations', async () => {
+    expect.hasAssertions()
+
+    browser()
+
+    await expect(violations(herd())).resolves.toStrictEqual([])
+  })
+})
+
+describe('dna snacks', () => {
+  afterEach(clean)
 
   it('has as many snacks at once as were dropped or laid, and all are eaten', async () => {
     expect.hasAssertions()
@@ -263,45 +309,5 @@ describe('contributor herd', () => {
     await drop(w)
     w.unmount()
     vi.useRealTimers()
-  })
-
-  it('keeps clear of the words over it, and takes in a rex the visitor hatched', async () => {
-    expect.hasAssertions()
-
-    size()
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(120)
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100)
-    const page = browser({ still: true })
-    const w = mount(ContributorHerd, {
-      props: { people, labels: { ...labels, guest: '{name} the {kind}, yours' } },
-      slots: { default: 'Every rex is a person' },
-      attachTo: document.body,
-    })
-    page.show(true)
-    page.resize()
-
-    expect(w.classes()).toContain('tall')
-    expect(w.get('.words').text()).toBe('Every rex is a person')
-
-    await w.setProps(guest('Mo'))
-    await nextTick()
-    await w.setProps(guest('Bo'))
-    await nextTick()
-    await w.get('.ink-rose').trigger('click')
-
-    expect(w.findAll('.walker')).toHaveLength(4)
-    expect(w.get('.bar p').text()).toBe('Bo the T. rex, yours')
-
-    await w.get('.buttons button').trigger('click')
-
-    expect(w.get('.bar p').text()).toContain('ada')
-  })
-
-  it('has no accessibility violations', async () => {
-    expect.hasAssertions()
-
-    browser()
-
-    await expect(violations(herd())).resolves.toStrictEqual([])
   })
 })

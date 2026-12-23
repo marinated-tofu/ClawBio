@@ -67,8 +67,9 @@ function checkPalette(palette: readonly Declaration[], errors: string[]): void {
   for (const { name, value } of palette) {
     if (!RAW_HEX.test(value)) {
       errors.push(`${name}: palette entries are raw hex colours, got "${value}"`)
-      continue
     }
+  }
+  for (const { name, value } of palette.filter((entry) => RAW_HEX.test(entry.value))) {
     const key = normaliseHex(value)
     const twin = seen.get(key)
     if (twin === undefined) {
@@ -106,9 +107,8 @@ function checkScheme(
   const byValue = new Map<string, string>()
   for (const { name, value } of roles) {
     errors.push(...valueErrors(`${scheme} ${name}`, value, names))
-    if (isAlias(value)) {
-      continue
-    }
+  }
+  for (const { name, value } of roles.filter((role) => !isAlias(role.value))) {
     const key = value.replaceAll(/\s+/gu, ' ')
     const twin = byValue.get(key)
     if (twin === undefined) {

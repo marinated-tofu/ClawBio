@@ -9,7 +9,10 @@ export type Sample =
   | { kind: 'choice'; items: readonly { text: string; look: 'switch' | 'checkbox'; on: boolean }[] }
   | { kind: 'card'; items: readonly { type: string; name: string; text: string; status: string; chosen?: boolean }[] }
 
-const { sample } = defineProps<{ sample: Sample }>()
+const { sample } = defineProps<{
+  /** The kind of control, and its items or words. */
+  sample: Sample
+}>()
 
 const id = useId()
 /** What the reader typed into the field, once they have. */

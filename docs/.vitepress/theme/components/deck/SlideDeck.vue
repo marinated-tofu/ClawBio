@@ -7,7 +7,10 @@ import { useData } from 'vitepress'
 import { CURRENT_SLIDE, useSlideDeck } from './slide-deck.ts'
 import './deck.css'
 
-const { total } = defineProps<{ total: number }>()
+const { total } = defineProps<{
+  /** How many slides the deck has. */
+  total: number
+}>()
 defineSlots<{ default: () => unknown }>()
 const { title } = useData()
 const deck = useSlideDeck(total)

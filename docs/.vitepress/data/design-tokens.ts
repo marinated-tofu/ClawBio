@@ -3,7 +3,7 @@
 import { parseDeclarations } from '../../checks/tokens.mts'
 
 /** Token values by name, without the --cb- prefix. */
-export type TokenValues = Readonly<Record<string, string>>
+type TokenValues = Readonly<Record<string, string>>
 export interface DesignTokens {
   readonly light: TokenValues
   readonly dark: TokenValues

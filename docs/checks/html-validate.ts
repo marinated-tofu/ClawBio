@@ -1,4 +1,4 @@
-// html-validate on every built VitePress page: the docs (not the legacy decks copied as-is from
+// Runs html-validate on every built VitePress page: the docs (not the legacy decks copied as-is from
 // public/) and the root pages of clawbio.ai. Every rule of html-validate's recommended, a11y (WCAG
 // techniques H30, H32, H36, H37, H63, H67, H71) and document presets is on; the options and the
 // rules switched off below each carry a reason. Findings in VitePress' and its plugins' own markup,

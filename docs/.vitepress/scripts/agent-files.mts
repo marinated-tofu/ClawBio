@@ -27,7 +27,7 @@ const builtPage = (loc: string): string => {
 }
 const NOINDEX = /<meta name="robots" content="noindex"/u
 
-/** sitemap.xml without the <url> entries of pages that carry a robots noindex meta tag. */
+/** The sitemap.xml without the <url> entries of pages that carry a robots noindex meta tag. */
 export function pruneSitemap(xml: string, isNoindex: (loc: string) => boolean): { xml: string; dropped: string[] } {
   const dropped: string[] = []
   const out = xml.replaceAll(/<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/gu, (entry, loc: string) => {
@@ -113,7 +113,7 @@ function printGroups(groups: readonly Group[]): string[] {
 }
 
 /**
- * llms.txt with each link listed once. vitepress-plugin-llms writes the table of contents once per
+ * The llms.txt with each link listed once. vitepress-plugin-llms writes the table of contents once per
  * sidebar key, and every key holds the whole tree, so the same headings and pages repeat (each
  * page about 114 times). Lines are regrouped under their heading path (e.g. Skills > Planned), each
  * path printed once in first-seen order, and a link whose target was already listed is dropped.

@@ -12,7 +12,10 @@ export interface Step {
   note?: string
 }
 
-const { steps } = defineProps<{ steps: readonly Step[] }>()
+const { steps } = defineProps<{
+  /** The story, a step at a time. */
+  steps: readonly Step[]
+}>()
 defineSlots<{ default: (props: { step: number }) => unknown }>()
 
 const items = useTemplateRef<HTMLElement[]>('items')

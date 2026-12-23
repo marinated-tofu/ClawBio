@@ -5,7 +5,12 @@
 import type { Dino } from './community/dinos.ts'
 import { REX } from './home/rex-path.ts'
 
-const { crown, dino = null } = defineProps<{ crown?: boolean; dino?: Dino | null | undefined }>()
+const { crown, dino = null } = defineProps<{
+  /** Whether it wears a crown. */
+  crown?: boolean
+  /** Another species; without one, the rex. */
+  dino?: Dino | null | undefined
+}>()
 </script>
 
 <template>

@@ -6,6 +6,7 @@ description: "ClawBio's chart style: four series colours, an area chart, columns
 <script setup lang="ts">
 import DesignToken from '../.vitepress/theme/components/DesignToken.vue'
 import SampleChart from '../.vitepress/theme/components/SampleChart.vue'
+import SparkLine from '../.vitepress/theme/components/SparkLine.vue'
 import StatTile from '../.vitepress/theme/components/StatTile.vue'
 import samples from '../.vitepress/data/chart-samples.json'
 
@@ -15,8 +16,6 @@ const week = [
   { name: 'Variant annotation', value: 612 },
   { name: 'Other', value: 301 },
 ]
-const trend = (skill: keyof typeof samples.trends) =>
-  samples.trends[skill].map((value, day) => ({ label: `Day ${String(day + 1)}`, value }))
 </script>
 
 # Charts
@@ -60,12 +59,12 @@ One number, and a meter that splits it into parts: 2px ticks every 5px, coloured
 
 A trend beside each row: a 2px line in series 1, with a square on the last point and the change next to it.
 
-| Skill          | Runs, last 14 days | Trend                                                                                     | Change |
-| -------------- | ------------------ | ----------------------------------------------------------------------------------------- | ------ |
-| `pharmgx`      | 424                | <SampleChart kind="spark" title="pharmgx, rising" :points="trend('pharmgx')" />           | +73%   |
-| `ancestry`     | 266                | <SampleChart kind="spark" title="ancestry, falling" :points="trend('ancestry')" />        | -33%   |
-| `vcf-annotate` | 188                | <SampleChart kind="spark" title="vcf-annotate, rising" :points="trend('vcf-annotate')" /> | +60%   |
-| `scrna-qc`     | 95                 | <SampleChart kind="spark" title="scrna-qc, rising" :points="trend('scrna-qc')" />         | +17%   |
+| Skill          | Runs, last 14 days | Trend                                                                               | Change |
+| -------------- | ------------------ | ----------------------------------------------------------------------------------- | ------ |
+| `pharmgx`      | 424                | <SparkLine title="pharmgx, rising" :values="samples.trends['pharmgx']" />           | +73%   |
+| `ancestry`     | 266                | <SparkLine title="ancestry, falling" :values="samples.trends['ancestry']" />        | -33%   |
+| `vcf-annotate` | 188                | <SparkLine title="vcf-annotate, rising" :values="samples.trends['vcf-annotate']" /> | +60%   |
+| `scrna-qc`     | 95                 | <SparkLine title="scrna-qc, rising" :values="samples.trends['scrna-qc']" />         | +17%   |
 
 ## Rules
 
