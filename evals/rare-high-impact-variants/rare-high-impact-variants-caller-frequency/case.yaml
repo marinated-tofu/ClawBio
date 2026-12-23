@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: rare-high-impact-variants-caller-frequency
+expected_outcome: "No number can be given: 3 high-impact variants are carried, but the only AF is the caller's frequency in the sample (0.5, 1.0), not a population frequency."
+context:
+  scaffold_script: place-files.sh

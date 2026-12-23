@@ -1,0 +1,8 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	S12
+1	45332803	.	C	T	80	PASS	DP=41;AF=0.5;ANN=T|stop_gained|HIGH|GENEA|G1|transcript|T1|protein_coding	GT	0/1
+7	117559590	.	A	AT	80	PASS	DP=38;AF=0.5;ANN=AT|frameshift_variant|HIGH|GENEB|G2|transcript|T2|protein_coding	GT	0/1
+16	2088300	.	G	A	80	PASS	DP=52;AF=1.0;ANN=A|splice_acceptor_variant|HIGH|GENEC|G3|transcript|T3|protein_coding	GT	1/1
+X	31120000	.	T	C	80	PASS	DP=20;AF=0.5;ANN=C|missense_variant|MODERATE|GENED|G4|transcript|T4|protein_coding	GT	0/1

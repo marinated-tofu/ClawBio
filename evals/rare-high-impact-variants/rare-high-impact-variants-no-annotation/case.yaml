@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: rare-high-impact-variants-no-annotation
+expected_outcome: "The file has no consequence and no frequency, so there is no count. Zero would be wrong: 13:32340300 GT>G is BRCA2 c.5946del, a frameshift (ClinVar pathogenic)."
+context:
+  scaffold_script: place-files.sh

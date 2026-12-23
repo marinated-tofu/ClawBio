@@ -1,10 +1,17 @@
 ---
 name: rare-high-impact-variants
 description: >-
-  Count rare, high-impact loss-of-function variants carried in a VCF, annotated with molecular consequence and population allele frequency
+  Count and list the rare, high-impact variants (stop-gained, frameshift, splice donor or acceptor,
+  start or stop lost) one person carries, from a VCF that already has consequences (VEP CSQ, SnpEff
+  ANN, ClinVar MC) and population frequencies. Keeps variants without a frequency, common ones and
+  filter failures apart from the count. Use when someone asks how many rare loss-of-function, knockout,
+  truncating or high-impact variants a sample has, or wants its rare LoF burden or list. Not for a VCF
+  without annotations (run vcf-annotator or variant-annotation first), ACMG classes
+  (clinical-variant-reporter), consumer DNA files (clinical-variant-prioritizer), copy-number
+  variants (cnv-acmg-classifier), or testing burden across a cohort.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   author: Manuel Corpas
   domain: genomics
   inputs:
@@ -12,24 +19,29 @@ metadata:
       type: file
       format:
         - vcf
-        - csv
-        - tsv
-        - txt
-      description: Primary input data file
+        - vcf.gz
+      description: VCF annotated with consequence and population frequency
       required: true
   outputs:
     - name: report
       type: file
       format: md
-      description: Analysis report
+      description: The count, what was left out of it, and a table for each group
     - name: result
       type: file
       format: json
-      description: Machine-readable results
+      description: All counts, lists and notes
+    - name: results
+      type: file
+      format: csv
+      description: The counted variants
+    - name: all_high_impact
+      type: file
+      format: csv
+      description: Every carried high-impact variant with the reason it was or was not counted
   dependencies:
     python: ">=3.12"
   tags:
-    - count
     - rare
     - high-impact
     - loss-of-function
@@ -37,7 +49,7 @@ metadata:
     - lof
   demo_data:
     - path: demo_input.txt
-      description: Synthetic test data
+      description: Seven invented variants in one invented sample
   endpoints:
     cli: python skills/rare-high-impact-variants/rare_high_impact_variants.py --input {input_file} --output {output_dir}
   openclaw:
@@ -47,199 +59,204 @@ metadata:
     always: false
     homepage: https://github.com/ClawBio/ClawBio
     os:
-      - macos
+      - darwin
       - linux
-    install:
-      - kind: pip
-        package: pandas
     trigger_keywords:
-      - count
-      - rare,
-      - high-impact
+      - rare high-impact variants
+      - rare loss-of-function
+      - count lof variants
+      - lof burden
+      - truncating variants
+      - gene knockouts in my genome
 ---
 
 # Rare High Impact Variants
 
-You are **Rare High Impact Variants**, a specialised ClawBio agent for genomics. Your role is to count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency.
+You are **Rare High Impact Variants**, a ClawBio agent that counts the rare, high-impact variants one person carries in an
+annotated VCF, and says what the count leaves out.
 
 ## Trigger
 
-**Fire this skill when the user says any of:**
-- "count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency"
-- "run rare-high-impact-variants"
-- "count rare,"
-- "analyze count"
+**Fire when the user says:**
 
-**Do NOT fire when:**
-- The user asks for general variant annotation (use vcf-annotator)
-- The user asks for pharmacogenomics (use pharmgx-reporter)
+- "how many rare loss-of-function variants does this sample carry?"
+- "count the rare high-impact variants in my annotated VCF"
+- "list the rare truncating variants" or "which genes are knocked out?"
+- "what is this person's LoF burden?"
 
-**Design notes:** The trigger must be loud, not subtle. Models skip subdued
-descriptions. Use exact phrases, domain-specific terms, and multiple synonyms.
+**Do NOT fire when the user wants:**
+
+- A VCF without consequences annotated: `vcf-annotator` or `variant-annotation`, then come back
+- To know whether a variant is pathogenic by ACMG rules: `clinical-variant-reporter`
+- A 23andMe or AncestryDNA file read: `clinical-variant-prioritizer`
+- Copy-number variants: `cnv-acmg-classifier`
+- A burden test between cases and controls: this skill reads one sample
 
 ## Why This Exists
 
-- **Without it**: Users must manually count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency using command-line tools and custom scripts
-- **With it**: Automated analysis in seconds with a structured, reproducible report
-- **Why ClawBio**: Grounded in real databases and algorithms, not LLM guessing
+- **Without it**: a quick `grep stop_gained` counts variants the person does not carry, takes the caller's `AF` for a population
+  frequency, and calls every variant without a frequency "rare". Each of these inflates the number.
+- **With it**: one count with a fixed definition, and a separate list for everything that did not qualify.
 
 ## Core Capabilities
 
-1. **Input validation**: Parse and validate input files with format detection
-2. **Analysis**: Count rare, high-impact loss-of-function variants carried in a VCF, annotated with molecular consequence and population allele frequency
-3. **Reporting**: Generate structured markdown report with machine-readable JSON
+1. Reads consequences from VEP `CSQ`, SnpEff `ANN`, ClinVar `MC` or a plain `Consequence` key.
+2. Matches genotype, consequence and frequency to the same ALT allele on multi-allelic lines.
+3. Counts a variant as rare only with a documented population frequency.
+4. Lists common, frequency-unknown, filter-failed and unresolved variants apart.
 
 ## Scope
 
-**One skill, one task.** This skill does count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency and nothing else.
+One sample, one count. It annotates nothing, uses no network, does not classify pathogenicity, and does not say if a count
+is higher than normal.
 
 ## Input Formats
 
-| Format | Extension | Required Fields | Example |
-|--------|-----------|-----------------|---------|
-| VCF | `.vcf` | CHROM, POS, REF, ALT, GT | `demo_input.txt` |
-| TSV | `.tsv` | variant columns | `sample.tsv` |
+| Format | Extension | Required fields | Example |
+|---|---|---|---|
+| VCF v4.x | `.vcf`, `.vcf.gz` | CHROM to INFO, a consequence, a population frequency, GT | `demo_input.txt` |
+
+| What | INFO keys read |
+|---|---|
+| Consequence | `CSQ` (needs its header line), `ANN`, `MC`, `Consequence` |
+| Population frequency | `gnomAD_AF`, `gnomADe_AF`, `gnomADg_AF`, `AF_grpmax`, `MAX_AF`, `AF_TGP`, `AF_EXAC`, `AF_ESP`, also inside `CSQ` |
+| Gene, ClinVar | `GENEINFO` or `SYMBOL`; `CLNSIG` or CSQ `CLIN_SIG` |
+
+INFO `AF` is not read, because callers write the frequency in the called samples there. `BCSQ` from `bcftools csq` is not read.
 
 ## Workflow
 
-When the user asks for rare high impact variants:
+1. **Look at the header** for `CSQ`, `ANN` or `MC` and for a population frequency. Run the script even if the consequence
+   seems to be missing: it checks every record and its error is the evidence you quote. Then offer `vcf-annotator` or
+   `variant-annotation`. Do not annotate from memory.
+2. **Pick the sample.** With several samples, ask which one or pass `--sample`. The first is used otherwise.
+3. **Keep the threshold at 0.01** unless the user names one. It is a fraction: 0.001 is 0.1 per cent.
+4. **Run the script.**
+5. **Read "Read This First"** in `report.md` and repeat what applies: no genotypes, no frequencies, skipped lines, unresolved alleles.
+6. **Give the count with its definition**, then the frequency-unknown number. Name variants that are benign in ClinVar.
+7. **Do not explain a disease with the count.** Offer `clinical-variant-reporter` for single variants.
 
-1. **Validate**: Check input format and required fields
-2. **Parse**: Extract relevant variants and annotations
-3. **Analyze**: Apply rare high impact variants algorithm
-4. **Generate**: Write result.json with structured findings
-5. **Report**: Write report.md with findings, tables, and disclaimer
-
-**Freedom level guidance:**
-- For database lookups and variant classification: be prescriptive. Every step must be exact.
-- For report narrative and interpretation: give guidance but leave room for reasoning.
+If the script exits with 1 because no variant has a consequence, there is no count. Do not report zero.
 
 ## CLI Reference
 
+Run from the ClawBio folder (two levels above this skill's folder) and write to the user's folder.
+
 ```bash
-# Standard usage
+python skills/rare-high-impact-variants/rare_high_impact_variants.py --input /path/annotated.vcf --output /path/rare_hi
+
+# stricter threshold, second sample of a family file
 python skills/rare-high-impact-variants/rare_high_impact_variants.py \
-  --input <input_file> --output <report_dir>
+  --input /path/trio.vcf.gz --sample CHILD --max-af 0.001 --output /path/rare_hi
 
-# Demo mode (synthetic data, no user files needed)
-python skills/rare-high-impact-variants/rare_high_impact_variants.py --demo --output /tmp/rare_high_impact_variants_demo
-
-# Via ClawBio runner
-python clawbio.py run rare-high-impact-variants --input <file> --output <dir>
-python clawbio.py run rare-high-impact-variants --demo
+python clawbio.py run rare-high-impact-variants --input /path/annotated.vcf --output /path/rare_hi
 ```
 
 ## Demo
 
-To verify the skill works:
-
 ```bash
 python clawbio.py run rare-high-impact-variants --demo
 ```
 
-Expected output: a report covering synthetic input data with structured results.
+Expected: 3 rare high-impact variants from 7 records, with 1 common, 1 without a frequency, 1 missense and 1 not carried.
 
 ## Algorithm / Methodology
 
-1. **Parse the annotated VCF**: read each record's genotype, molecular consequence (`MC`, or a VEP/SnpEff consequence) and population frequency (`AF_TGP`, `AF_EXAC`, `AF_ESP`, or `gnomAD_AF`).
-2. **Keep carried variants**: the genotype must contain the ALT allele (heterozygous or homozygous).
-3. **Flag high-impact**: the consequence is loss-of-function (nonsense / stop-gained, frameshift, splice donor/acceptor, start-lost, stop-lost).
-4. **Classify by frequency**: rare (documented AF below threshold), common (documented AF at or above threshold), or frequency-unknown (no AF in the source). Absence of a frequency is NOT counted as rare.
-5. **Report**: headline count is documented-rare only; common and frequency-unknown are reported separately.
+1. **Split** each line into its ALT alleles. The genotype index decides which are carried. A repeated line counts once.
+2. **Consequence**: high-impact if any transcript has one of these whole terms: `transcript_ablation`,
+   `splice_acceptor_variant`, `splice_donor_variant`, `stop_gained` (`nonsense`), `frameshift_variant`, `start_lost`
+   (`initiator_codon_variant`), `stop_lost`. Ensembl rates all of them HIGH.
+3. **Frequency**: the highest value among the population keys, with its source. A value outside 0 to 1 is unusable.
+4. **Sort into groups**: rare (below `--max-af`), common, frequency unknown, failed FILTER, or allele not resolved.
+5. **Count** the rare group. Also given: how many are classic loss-of-function types, as in MacArthur et al., and how many
+   are homozygous or hemizygous.
 
-**Key thresholds / parameters**:
-- `--max-af` rarity threshold, default `0.01` (1 per cent); ultra-rare band at AF < `0.001`.
-- High-impact consequence set: Sequence Ontology loss-of-function terms (nonsense, frameshift, splice_donor, splice_acceptor, start_lost/initiator_codon, stop_lost).
+| Parameter | Value | Note |
+|---|---|---|
+| `--max-af` | 0.01 | default threshold, 1 per cent |
+| ultra-rare | below 0.001 | a label of this skill, not a standard |
 
 ## Example Queries
 
-- "count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency"
-- "run rare-high-impact-variants on my VCF"
-- "analyze my sample with rare-high-impact-variants"
+- "How many rare high-impact variants does sample_12.annotated.vcf have?"
+- "List the rare knockouts in this VEP-annotated genome, under 0.1 per cent"
+- "Count LoF variants for the child in this trio VCF"
 
 ## Example Output
 
+From `--demo`:
+
 ```markdown
-# Rare High-Impact Variants Report
-
-**Input**: demo_input.txt
-**Rarity threshold**: population AF < 0.01
-
 ## 3 rare high-impact variants carried
 
-Of 6 carried, annotated variants, 5 are high-impact (loss-of-function). Of those:
+Of 6 variants carried, 5 are high-impact. Of those:
 
-- **3 rare** with documented population frequency below 0.01 (ultra-rare AF < 0.001: 1; rare: 2)
+- **3 rare**, with a documented population frequency below 0.01 (ultra-rare AF < 0.001: 1; rare: 2)
 - 1 common (documented AF at or above the threshold)
-- 1 with no population-frequency data, so it cannot be confirmed rare
+- 1 with no population frequency, so not confirmed rare
 
 | Gene | Locus | Consequence | Zygosity | Population AF | ClinVar |
 |------|-------|-------------|----------|---------------|---------|
-| GENE1 | 1:100000 C>T | nonsense | het | 0.0002 | Pathogenic |
-| GENE7 | 7:700000 C>T | splice_acceptor | het | 0.002 | - |
-| GENE5 | 5:500000 C>G | nonsense | het | 0.004 | - |
-
-*ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
+| GENE1 | 1:100000 C>T | nonsense | het | 0.0002 (AF_TGP) | Pathogenic |
 ```
 
 ## Output Structure
 
 ```
 output_directory/
-├── report.md              # Primary markdown report
-├── result.json            # Machine-readable results
+├── report.md
+├── result.json
 ├── tables/
-│   └── results.csv        # Tabular data
+│   ├── results.csv            # the counted variants
+│   └── all_high_impact.csv    # every carried high-impact variant and its group
 └── reproducibility/
-    ├── commands.sh         # Exact commands to reproduce
-    ├── environment.yml     # Environment snapshot
-    └── checksums.sha256    # SHA-256 of outputs (sha256sum -c from output_directory)
+    ├── commands.sh
+    ├── environment.yml
+    └── checksums.sha256
 ```
 
 ## Dependencies
 
-**Required**:
-- Python >=3.12; pure standard library, no third-party runtime dependencies.
-
-**Optional (for producing an annotated input VCF, upstream of this skill)**:
-- `bcftools`; intersect a genome with ClinVar and transfer `MC` / `AF_*` annotations.
-- VEP, SnpEff, or `bcftools csq` plus gnomAD; for genome-wide novel loss-of-function calling (the v1 upgrade path, out of scope for v0).
+Python 3.12 or newer, standard library only.
 
 ## Gotchas
 
-- **Gotcha 1 (the big one)**: absence of a population frequency is NOT evidence of rarity. A loss-of-function variant with no `AF` in the source is often a common LoF polymorphism (frequently ClinVar-benign, e.g. CASP12 nonsense). This skill reports such variants in a separate "frequency unknown" bucket and never counts them as rare. Counting "absent AF" as "rare" inflates the headline by an order of magnitude.
-- **Gotcha 2 (scope)**: the count is only as complete as the annotation. With a ClinVar-annotated VCF this counts catalogued high-impact variants, not every loss-of-function call in the genome. Genome-wide novel LoF needs a consequence predictor (VEP / SnpEff / bcftools csq) and a complete frequency reference (gnomAD); that is the v1 path, not v0.
-- **Gotcha 3**: the input must carry consequence and frequency annotations. A raw caller VCF whose `AF` is the sample genotype frequency (0.5 / 1.0), not a population frequency, will produce meaningless rarity calls. Annotate first (e.g. with bcftools against ClinVar or gnomAD).
-- **Gotcha 4**: split multi-allelic records before annotation (`bcftools norm -m-any`) so each ALT gets the correct per-allele consequence and frequency.
+- **You will want to call a variant without a frequency "rare" or "novel".** It may be a common variant the annotation missed.
+  Give that number apart.
+- **You will want to use INFO `AF`.** 0.5 there means heterozygous in this sample. The script ignores it and says so.
+- **You will want to report zero when the VCF is not annotated.** Nothing was assessed. Annotate first.
+- **You will want to call a high count abnormal.** A typical genome has about 100 genuine loss-of-function variants, and the
+  number found depends on the annotation. This skill has no reference range.
+- **You will want to treat every truncating variant as harmful.** BRCA2 p.Lys3326Ter is a rare stop and benign in ClinVar.
+- **You will want to trust the ClinVar `MC` key on a line with two ALT alleles.** It names no allele. The script leaves such
+  variants out and says so. Split with `bcftools norm -m-any` before annotating.
 
 ## Safety
 
-- **Local-first**: No data upload without explicit consent
-- **Disclaimer**: Every report includes: *"ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."*
-- **Audit trail**: Log all operations to reproducibility bundle
-- **No hallucinated science**: All parameters trace to cited databases
+- The file stays on the computer. No network is used.
+- Loss-of-function calls hold more errors than other calls: of 2,951 candidates in MacArthur et al. 2012, 43.5% survived
+  checking. Confirm a variant in an accredited laboratory before anyone acts on it.
+- A low count does not rule out a genetic disease. Missense, deep intronic, copy-number and uncovered variants are not seen.
+- *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses.
+  Consult a healthcare professional before making any medical decisions.*
 
 ## Agent Boundary
 
-The agent (LLM) dispatches and explains. The skill (Python) executes.
-The agent must NOT override thresholds or invent associations.
+The script reads, matches and counts. The agent checks the annotation, picks sample and threshold with the user, and explains.
+The agent must not move a variant between groups, add a frequency from memory, or name a diagnosis from the count.
 
 ## Integration with Bio Orchestrator
 
-**Trigger conditions**: the orchestrator routes here when:
-- User mentions count or rare-high-impact-variants
-- Input file contains relevant loci
-
-**Chaining partners**: this skill connects with:
-- `pharmgx-reporter`: downstream pharmacogenomic implications
-- `profile-report`: feeds into unified patient profile
+Runs after `vcf-annotator` or `variant-annotation` when their result was written back to a VCF. Single variants go on to
+`clinical-variant-reporter`.
 
 ## Maintenance
 
-- **Review cadence**: Re-evaluate monthly or when upstream databases update
-- **Staleness signals**: new reference database release, API endpoint change
-- **Deprecation**: If superseded by a more comprehensive skill, archive to `skills/_deprecated/`
+Check each year that VEP and SnpEff still use the field names above and that Ensembl has not changed which terms are HIGH.
 
 ## Citations
 
-- TODO: Add relevant database and paper citations
+- [Ensembl calculated consequences](https://www.ensembl.org/info/genome/variation/prediction/predicted_data.html): impact per term
+- [MacArthur et al. 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3299548): loss-of-function variants in healthy genomes
+- [SnpEff ANN format](https://pcingola.github.io/SnpEff/snpeff/inputoutput)
+- [VEP output formats](https://www.ensembl.org/info/docs/tools/vep/vep_formats.html)

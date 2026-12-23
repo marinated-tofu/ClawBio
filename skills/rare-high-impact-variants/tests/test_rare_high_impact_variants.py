@@ -220,39 +220,61 @@ def test_demo_output_matches_snapshot(tmp_path):
 # Rare High-Impact Variants Report
 
 **Input**: demo_input.txt
+**Sample**: SAMPLE
 **Rarity threshold**: population AF < 0.01
 
 ## 3 rare high-impact variants carried
 
-Of 6 carried, annotated variants, 5 are high-impact (loss-of-function). Of those:
+Of 6 variants carried, 5 are high-impact. Of those:
 
-- **3 rare** with documented population frequency below 0.01 (ultra-rare AF < 0.001: 1; rare: 2)
+- **3 rare**, with a documented population frequency below 0.01 (ultra-rare AF < 0.001: 1; rare: 2)
 - 1 common (documented AF at or above the threshold)
-- 1 with no population-frequency data, so they cannot be confirmed rare (absence of a frequency is not evidence of rarity; many are common LoF polymorphisms)
+- 1 with no population frequency, so not confirmed rare
+
+Of the 3 rare: 3 are classic loss-of-function types (nonsense, frameshift, splice donor or acceptor), and 0 are homozygous or hemizygous.
 
 ## Variants
 
 | Gene | Locus | Consequence | Zygosity | Population AF | ClinVar |
 |------|-------|-------------|----------|---------------|---------|
-| GENE1 | 1:100000 C>T | nonsense | het | 0.0002 | Pathogenic |
-| GENE7 | 7:700000 C>T | splice_acceptor | het | 0.002 | - |
-| GENE5 | 5:500000 C>G | nonsense | het | 0.004 | - |
+| GENE1 | 1:100000 C>T | nonsense | het | 0.0002 (AF_TGP) | Pathogenic |
+| GENE7 | 7:700000 C>T | splice_acceptor | het | 0.002 (AF_ESP) | - |
+| GENE5 | 5:500000 C>G | nonsense | het | 0.004 (AF_EXAC) | - |
+
+## Frequency Unknown
+
+| Gene | Locus | Consequence | Zygosity | Population AF | ClinVar |
+|------|-------|-------------|----------|---------------|---------|
+| GENE2 | 2:200000 GA>G | frameshift | hom | none | Likely pathogenic |
+
+## Common
+
+| Gene | Locus | Consequence | Zygosity | Population AF | ClinVar |
+|------|-------|-------------|----------|---------------|---------|
+| GENE3 | 3:300000 G>A | splice_donor | het | 0.25 (AF_TGP) | - |
 
 ## Scope
 
-Counts high-impact (loss-of-function) variants annotated with molecular consequence and population frequency in the input VCF. 'Rare' requires a documented frequency below the threshold; variants with no frequency are reported separately and not called rare. Genome-wide novel LoF calling (VEP / SnpEff / bcftools csq) and a complete frequency reference (gnomAD) are out of scope for v0.1.0.
+Counts high-impact variants that the input VCF already annotates with a consequence and a population frequency. A variant the annotation missed is not counted. 'Rare' and 'high-impact' do not mean disease-causing: healthy genomes carry about 100 genuine loss-of-function variants (MacArthur et al. 2012), and more than half of the raw calls in that study were errors or not true loss of function.
 
 *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
 """, 'result.json': """\
 {
   "skill": "rare-high-impact-variants",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "status": "ok",
   "source": "demo_input.txt",
+  "sample": "SAMPLE",
+  "genotypes_present": true,
   "rarity_threshold": 0.01,
   "variants_processed": 7,
   "carried_variants": 6,
+  "not_called": 0,
+  "no_consequence": 0,
   "high_impact_carried": 5,
   "rare_high_impact_count": 3,
+  "rare_classic_lof_count": 3,
+  "rare_homozygous_or_hemizygous": 0,
   "high_impact_common": 1,
   "high_impact_frequency_unknown": 1,
   "by_rarity": {
@@ -271,7 +293,10 @@ Counts high-impact (loss-of-function) variants annotated with molecular conseque
       "consequence": "nonsense",
       "zygosity": "het",
       "population_af": 0.0002,
+      "af_source": "AF_TGP",
       "clnsig": "Pathogenic",
+      "transcripts": "",
+      "loftee": "",
       "rarity": "ultra_rare"
     },
     {
@@ -281,7 +306,10 @@ Counts high-impact (loss-of-function) variants annotated with molecular conseque
       "consequence": "splice_acceptor",
       "zygosity": "het",
       "population_af": 0.002,
+      "af_source": "AF_ESP",
       "clnsig": "",
+      "transcripts": "",
+      "loftee": "",
       "rarity": "rare"
     },
     {
@@ -291,19 +319,62 @@ Counts high-impact (loss-of-function) variants annotated with molecular conseque
       "consequence": "nonsense",
       "zygosity": "het",
       "population_af": 0.004,
+      "af_source": "AF_EXAC",
       "clnsig": "",
+      "transcripts": "",
+      "loftee": "",
       "rarity": "rare"
     }
   ],
+  "common": [
+    {
+      "gene": "GENE3",
+      "rsid": "rs3",
+      "locus": "3:300000 G>A",
+      "consequence": "splice_donor",
+      "zygosity": "het",
+      "population_af": 0.25,
+      "af_source": "AF_TGP",
+      "clnsig": "",
+      "transcripts": "",
+      "loftee": "",
+      "rarity": "common"
+    }
+  ],
+  "frequency_unknown": [
+    {
+      "gene": "GENE2",
+      "rsid": "",
+      "locus": "2:200000 GA>G",
+      "consequence": "frameshift",
+      "zygosity": "hom",
+      "population_af": null,
+      "af_source": "",
+      "clnsig": "Likely_pathogenic",
+      "transcripts": "",
+      "loftee": "",
+      "rarity": "frequency_unknown"
+    }
+  ],
+  "failed_filter": [],
+  "unresolved": [],
   "frequency_unknown_genes": [
     "GENE2"
   ],
-  "scope_note": "Counts high-impact (loss-of-function) variants annotated with molecular consequence and population frequency in the input VCF. 'Rare' requires a documented frequency below the threshold; variants with no frequency are reported separately and not called rare. Genome-wide novel LoF calling (VEP / SnpEff / bcftools csq) and a complete frequency reference (gnomAD) are out of scope for v0.1.0.",
-  "disclaimer": "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."
+  "scope_note": "Counts high-impact variants that the input VCF already annotates with a consequence and a population frequency. A variant the annotation missed is not counted. 'Rare' and 'high-impact' do not mean disease-causing: healthy genomes carry about 100 genuine loss-of-function variants (MacArthur et al. 2012), and more than half of the raw calls in that study were errors or not true loss of function.",
+  "disclaimer": "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.",
+  "notes": []
 }\
+""", 'tables/all_high_impact.csv': """\
+gene,locus,consequence,zygosity,population_af,rarity,clnsig,rsid,af_source,transcripts,loftee
+GENE1,1:100000 C>T,nonsense,het,0.0002,ultra_rare,Pathogenic,rs1,AF_TGP,,
+GENE7,7:700000 C>T,splice_acceptor,het,0.002,rare,,rs7,AF_ESP,,
+GENE5,5:500000 C>G,nonsense,het,0.004,rare,,rs5,AF_EXAC,,
+GENE2,2:200000 GA>G,frameshift,hom,,frequency_unknown,Likely_pathogenic,,,,
+GENE3,3:300000 G>A,splice_donor,het,0.25,common,,rs3,AF_TGP,,
 """, 'tables/results.csv': """\
-gene,locus,consequence,zygosity,population_af,rarity,clnsig
-GENE1,1:100000 C>T,nonsense,het,0.0002,ultra_rare,Pathogenic
-GENE7,7:700000 C>T,splice_acceptor,het,0.002,rare,
-GENE5,5:500000 C>G,nonsense,het,0.004,rare,
+gene,locus,consequence,zygosity,population_af,rarity,clnsig,rsid,af_source,transcripts,loftee
+GENE1,1:100000 C>T,nonsense,het,0.0002,ultra_rare,Pathogenic,rs1,AF_TGP,,
+GENE7,7:700000 C>T,splice_acceptor,het,0.002,rare,,rs7,AF_ESP,,
+GENE5,5:500000 C>G,nonsense,het,0.004,rare,,rs5,AF_EXAC,,
 """})
