@@ -1,6 +1,11 @@
 ---
 name: phylogenetics-builder
-description: End-to-end ML phylogenetic tree inference — MSA, trimming, ModelFinder, IQ-TREE2/RAxML-NG.
+description: >-
+  Builds a maximum-likelihood phylogenetic tree from DNA or protein sequences: aligns them (MAFFT and others), trims, selects a
+  model with ModelFinder, runs IQ-TREE 2 or RAxML-NG with branch support, and roots by outgroup or midpoint. Use when the user
+  wants a tree from a FASTA file or an alignment, asks which substitution model fits, how well a clade is supported, or wants a
+  tree rooted. Needs IQ-TREE 2 (and an aligner for unaligned input). Not for trees or distances from a VCF or k-mers (fastreer),
+  population statistics on an alignment (dnasp), an alignment alone, or dating a tree.
 license: MIT
 metadata:
   runtime:
@@ -43,7 +48,7 @@ metadata:
     - evolutionary tree
     - molecular phylogeny
   author: ClawBio
-  version: 0.3.0
+  version: 0.4.0
   tags:
   - phylogenetics
   - bioinformatics
@@ -51,15 +56,13 @@ metadata:
   - workflows
   demo_data:
   - path: demo_alignment.fasta
-    description: "Synthetic 12-taxon primate alignment (500 bp, pre-aligned)"
+    description: "Simulated alignment, 12 taxa named after primates and rodents, 1,500 bp (HKY)"
   dependencies:
-    python: '>=3.10'
+    python: '>=3.12'
     packages:
     - pandas>=2.0
     - biopython>=1.80
     - matplotlib>=3.5
-    optional:
-    - ete3>=3.1  # midpoint rooting
   domain: genomics
   endpoints:
     cli: python skills/phylogenetics-builder/phylogenetics_builder.py --input {input_file} --output {output_dir}
@@ -135,14 +138,14 @@ Supported pipeline stages:
 - **Automatic model selection**: IQ-TREE2 ModelFinder (`-m MFP`), BIC-selected
 - **Two inference engines**: IQ-TREE2 (default) and RAxML-NG
 - **Three bootstrap modes**: UFBoot (1 000 reps, threshold ≥ 95), standard Felsenstein (100 reps, threshold ≥ 70), triple support (UFBoot + aLRT + aBayes)
-- **Post-inference rooting**: outgroup or midpoint (ETE3 primary, Bio.Phylo `root_at_midpoint` fallback)
+- **Rooting**: outgroup or midpoint; every support value stays on the branch it was measured for
 - **Visualisation**: proportional phylogram via Bio.Phylo + matplotlib
 - **Reproducibility bundle**: exact CLI command, Conda environment definition, SHA-256 checksums
-- **Offline demo**: pre-computed 12-taxon primate tree — never refuses when binaries are absent
+- **Offline demo**: saved IQ-TREE result for the demo data, labelled as such
 
 ## Workflow
 
-1. **Validate input** — parse FASTA, check ≥3 sequences, check alignment if `--aligned` is set.
+1. **Validate input** — parse FASTA, check ≥4 sequences, check alignment if `--aligned` is set.
 2. **MSA** (skip if `--aligned`) — run the chosen aligner; default is `mafft --auto` for speed/quality balance. Alternative aligners: `muscle`, `clustalw`, `kalign`, `tcoffee`, `prank`.
 3. **Trim** (skip with `--no-trim`) — run `trimal -automated1`. This removes gapped columns that add noise without information. Skip for protein alignments where all columns are informative.
 4. **Model selection** (skip if `--model` provided) — run `iqtree2 -m MFP`. Parse `Best-fit model according to BIC:` from the `.iqtree` log. The selected model is passed directly to tree inference.
@@ -150,18 +153,22 @@ Supported pipeline stages:
    - **IQ-TREE2** (default): `iqtree2 -s aln.fa -m MODEL --prefix prefix [-bb 1000] [-b 100] [-bb 1000 -alrt 1000 -abayes]`
    - **RAxML-NG**: first `raxml-ng --check` (validates input), then `raxml-ng --all --msa aln.fa --model MODEL --bs-trees N`
 6. **Rooting** (optional):
-   - Outgroup: pass `--outgroup TAXON` to tree builder (`-o` in IQ-TREE, `--outgroup` in RAxML-NG)
-   - Midpoint: use ETE3 `t.get_midpoint_outgroup(); t.set_outgroup(midpoint)` post-inference
+   - Outgroup: `--outgroup TAXON[,TAXON]`. The names are checked before the run. If they are not one group in the tree, the tree stays
+     unrooted and the report says so.
+   - Midpoint: `--root midpoint`. Assumes similar rates in all lineages.
 7. **Parse & render** — extract branch lengths and support values from Newick; draw proportional phylogram with Bio.Phylo + matplotlib.
 8. **Report** — write `report.md`, `result.json` (ClawBio contract), `phylo_tree.nwk`, `alignment/aligned.fasta` and `alignment/trimmed.fasta` when those stages ran and the destination is not this run's own input, `figures/phylogram.png`, `tables/branch_support.csv`, `reproducibility/`.
 
-**Demo fallback (MANDATORY):** If no binaries are installed, skip to pre-computed tree from `examples/demo_tree.nwk`. Always show a result, never refuse.
+**Without IQ-TREE:** `--demo` shows the saved result. For the user's own data the script stops. Say that no tree was computed; never offer
+the demo tree, or a tree drawn from general knowledge, as the result.
 
 **Freedom level per step:**
 - Steps 1–6 are prescriptive (exact CLI flags matter).
 - Report narrative can be written flexibly by the agent.
 
 ## CLI Reference
+
+Run from the ClawBio folder (two levels above this skill's folder) and point `--output` to the user's folder. The alias is `python clawbio.py run phylo`.
 
 ```bash
 # Full pipeline: unaligned → MSA → trim → ModelFinder → IQ-TREE2
@@ -192,7 +199,7 @@ python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input aligned.fasta --output /tmp/phylo --aligned \
   --outgroup Mus_musculus,Rattus_norvegicus
 
-# Midpoint rooting (requires ETE3)
+# Midpoint rooting
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input aligned.fasta --output /tmp/phylo --aligned \
   --root midpoint
@@ -222,71 +229,71 @@ python skills/phylogenetics-builder/phylogenetics_builder.py \
 |------|---------|-------------|
 | `--input FILE` | — | Input FASTA (unaligned or aligned) |
 | `--output DIR` | — | Output directory |
-| `--demo` | off | Run with built-in 12-taxon primate data |
+| `--demo` | off | Run on the simulated 12-taxon data |
 | `--aligned` | off | Input is already aligned — skip MSA |
 | `--aligner` | mafft | MSA algorithm: mafft / muscle / clustalw / kalign / tcoffee / prank |
 | `--engine` | iqtree2 | Tree engine: iqtree2 / raxml-ng |
 | `--model MODEL` | auto | Skip ModelFinder; use this substitution model |
 | `--bootstrap` | ufboot | Bootstrap: ufboot / standard / all |
 | `--outgroup TAXA` | — | Comma-separated outgroup taxon name(s) |
-| `--root midpoint` | — | Midpoint rooting via ETE3 (post-inference) |
+| `--root midpoint` | — | Root the finished tree at its midpoint |
 | `--no-trim` | off | Skip trimAl trimming |
 | `--threads N` | 2 | CPU threads for tree inference |
 | `--seed N` | 42 | Random seed for reproducibility |
 
 ## MSA Algorithm Guide
 
-| Aligner | Speed (10 seqs) | Speed (250 seqs) | Recommendation |
-|---------|-----------------|------------------|----------------|
-| mafft | 4.4 s | 42 s | **Default** — best speed/quality balance |
-| kalign | 0.5 s | 8 s | Fastest for large datasets (>100 seqs) |
-| muscle | 5 s | 30 min | Good for protein alignments |
-| clustalw | 5.6 s | 49 min | Legacy; avoid for large datasets |
-| tcoffee | slow | very slow | Most accurate; use for ≤20 sequences |
-| prank | slow | very slow | Codon-aware; use with `-codon` for coding DNA |
-
-_Benchmarks on SUP35 gene dataset from NGS Handbook._
+| Aligner | Recommendation |
+|---------|----------------|
+| mafft | **Default**, good balance of speed and quality |
+| kalign | Fast, for many sequences |
+| muscle | Good for proteins; needs version 5 |
+| clustalw | Older; avoid for large sets |
+| tcoffee | Slow; for up to about 20 sequences |
+| prank | Slow; places gaps by evolution |
 
 ## Bootstrap Guide
 
-| Mode | Flag | Speed | Use when |
-|------|------|-------|----------|
-| `ufboot` | `-bb 1000` | ~3 sec | Default; fast and reliable (threshold: ≥95) |
-| `standard` | `-b 100` | ~3 min | Publication standard; slower Felsenstein bootstrap |
-| `all` | `-bb 1000 -alrt 1000 -abayes` | ~5 sec | Need triple validation; parse with `/` delimiter |
+| Mode | Flag | Use when |
+|------|------|----------|
+| `ufboot` | `-bb 1000` | Default; fast (threshold: ≥95) |
+| `standard` | `-b 100` | Felsenstein bootstrap; much slower (threshold: ≥70) |
+| `all` | `-bb 1000 -alrt 1000 -abayes` | Three measures side by side |
+
+RAxML-NG has no ultrafast bootstrap. It runs the standard one (100 replicates with `standard`, else 1,000), read against 70.
 
 Triple support labels format: `{alrt}/{abayes}/{ufb}` — thresholds: alrt > 70, abayes > 0.7, ufb > 95.
 
+## How to interpret the result
+
+- **Start with the support line** of the report: how many internal branches are below the cutoff. A group below it is not established,
+  whatever the picture shows.
+- **Support belongs to a branch**, that is to a split of the sequences. Tips and the root have none, and the table leaves them blank.
+- **An unrooted tree has no "first" or "oldest" sequence.** The drawing starts somewhere, but that is not a root.
+- **An outgroup root is an assumption of the user**, not a finding.
+- **High support is not truth.** Long branches can attract each other, and a gene tree can differ from the species tree.
+- **Branch lengths** are expected substitutions per site, not time.
+- **Identical sequences** are listed in the report. Their order in the tree means nothing.
+
 ## Example Output
 
+From `--demo`:
+
 ```markdown
-# Phylogenetics Builder Report
-
-### Pipeline Summary
-
-| Parameter | Value |
-|-----------|-------|
-| Input | `sequences.fasta` |
 | Taxa | 12 |
-| Aligner | mafft |
 | Trimming | trimAl -automated1 |
-| Substitution model | `TIM3+F+G4` |
+| Substitution model | `HKY+F` (selected by ModelFinder (BIC)) |
 | Tree engine | iqtree2 |
-| Bootstrap | UFBoot (1 000 replicates) |
 | Rooting | unrooted |
 
-### Pipeline Steps
-- `msa:mafft`
-- `trim:trimal`
-- `modelfinder:TIM3+F+G4`
-- `tree:iqtree2:ufboot`
+## Reading the tree
 
-### Branch Lengths & Support Values
+0 of 9 internal branches have support below 95, so those groups are not established.
+
 | Node / Taxon | Branch Length | Support |
 |:-------------|:-------------:|:-------:|
-| Homo_sapiens | 0.01000 | 100 |
-| Pan_troglodytes | 0.00800 | 98 |
-...
+| Homo_sapiens | 0.00934 |  |
+| InnerNode_2 | 0.00424 | 99 |
 ```
 
 ## Output Structure
@@ -300,7 +307,8 @@ output_directory/
 ├── figures/
 │   └── phylogram.png            # Proportional phylogram (matplotlib)
 ├── tables/
-│   └── branch_support.csv       # Per-node branch lengths and support values
+│   ├── branch_support.csv       # Per-node branch lengths, support, members
+│   └── taxon_names.csv          # optional: only when names had to be changed
 └── reproducibility/
     ├── commands.sh              # Exact CLI command used
     ├── environment.yml          # Conda environment definition
@@ -310,9 +318,12 @@ output_directory/
 ## Gotchas
 
 - **Prank writes to `{prefix}.best.fas`, not `{prefix}`**. If using prank as aligner, the skill auto-renames this file. If you call prank manually, remember to look for the `.best.fas` suffix.
-- **ModelFinder adds `+F` to models; RAxML-NG rejects it**. `TIM3+F+G4` from IQ-TREE ModelFinder must be stripped to `TIM3+G4` for RAxML-NG. The skill handles this automatically via `adapt_model_for_engine()`. If you pass `--model` manually with `--engine raxml-ng`, omit the `+F`.
+- **Model names differ between programs.** IQ-TREE's `TIM3+F` is `TIM3uf+F` in RAxML-NG; `TIM3` there has equal base frequencies. The skill
+  translates a ModelFinder model. A `--model` you pass yourself goes to the program as written.
+- **Names are cut at the first space by IQ-TREE.** The skill replaces spaces and special characters with `_` and lists the changes in
+  `tables/taxon_names.csv`. Names that would become equal are refused.
 - **UFBoot threshold is 95, not 70**. A common mistake is applying the standard bootstrap threshold (70) to UFBoot values. UFBoot support of 70 is NOT reliable. Use ≥ 95 as the cutoff for UFBoot.
-- **Triple support labels contain `/`**. With `--bootstrap all`, node labels encode `alrt/abayes/ufb` (e.g. `80.5/0.85/97`). Standard Newick readers interpret the whole string as a confidence value. Use `strsplit(label, "/")` in R or split by `/` in Python.
+- **Triple support labels contain `/`**. With `--bootstrap all`, node labels encode `alrt/abayes/ufb` (e.g. `80.5/0.85/97`). `branch_support.csv` has them in separate columns.
 - **trimAl on protein alignments may over-trim**. For small protein alignments (<20 sequences, >200 aa), use `--no-trim` or use `-nogaps` strategy instead of `-automated1`, which can remove too many columns.
 - **IQ-TREE `-T AUTO` can block tests**. Always specify explicit thread count (`-T 2`) in automated/test contexts to avoid IQ-TREE hanging on thread detection.
 - **Pre-aligned input still needs equal-length sequences**. If you use `--aligned`, the skill validates that all sequences are the same length. Gaps (`-`) are allowed; just ensure no sequences were accidentally truncated.
@@ -335,7 +346,8 @@ Route to this skill when the query matches any `trigger_keywords` or the intent 
 After the run, read `result.json`:
 - `chat_summary_lines` — surface to the user verbatim.
 - `preferred_artifacts` — open the figure and tree file for the user.
-- `run_mode == "demo-fallback"` — surface `contract_alerts[0]` to prompt IQ-TREE2 installation.
+- `contract_alerts` — names changed, no trimming, identical sequences, failed rooting, saved demo result. Tell the user.
+- `weak_branches` of `internal_branches`, and `rooting`.
 - `workflow_state == "completed"` — no retry needed.
 
 Do **not** pass raw tool flags from the user directly to the CLI without validation; use the documented `--flag` surface only.
@@ -344,18 +356,16 @@ Do **not** pass raw tool flags from the user directly to the CLI without validat
 
 | Skill | When to chain |
 |-------|--------------|
-| `fastreer` | User wants a fast k-mer distance tree without full MSA |
-| `variant-annotation` | Annotate variants found in sequences before building tree |
-| `genome-compare` | Compare multiple genomes before phylogenetic inference |
-| `profile-report` | Add evolutionary context to a patient profile |
+| `fastreer` | Tree or distances from a VCF, or k-mer distances without alignment |
+| `dnasp` | Diversity and neutrality statistics; use `alignment/aligned.fasta` |
 | `claw-ancestry-pca` | Population structure analysis complements phylogenetics |
 
 ## Dependencies
 
 | Dependency | Version | Required | Purpose |
 |------------|---------|----------|---------|
-| python | ≥ 3.10 | yes | Runtime |
-| biopython | ≥ 1.80 | yes | Newick I/O, `root_at_midpoint`, visualisation |
+| python | ≥ 3.12 | yes | Runtime |
+| biopython | ≥ 1.80 | yes | Newick reading, visualisation |
 | matplotlib | ≥ 3.5 | yes | Phylogram rendering |
 | pandas | ≥ 2.0 | yes | Branch support CSV export |
 | iqtree2 | ≥ 2.0 | recommended | ModelFinder + default tree engine |
@@ -363,7 +373,6 @@ Do **not** pass raw tool flags from the user directly to the CLI without validat
 | mafft | any | optional | Default MSA aligner |
 | muscle | ≥ 5.0 | optional | Alternative MSA aligner (v5 `-align`/`-output` syntax) |
 | trimal | any | optional | Alignment column trimming |
-| ete3 | ≥ 3.1 | optional | Midpoint rooting (Bio.Phylo fallback if absent) |
 | clustalw | any | optional | Legacy MSA aligner |
 | kalign | ≥ 3 | optional | Fast MSA for large datasets |
 | t_coffee | any | optional | High-accuracy MSA for ≤ 20 sequences |
@@ -392,5 +401,5 @@ conda install -c bioconda iqtree raxml-ng mafft muscle trimal clustalw kalign3 t
 - [ClustalW](https://doi.org/10.1093/nar/22.22.4673) — Thompson et al., 1994
 - [KAlign](https://doi.org/10.1186/1471-2105-6-298) — Lassmann & Sonnhammer, 2005
 - [PRANK](https://doi.org/10.1126/science.1158395) — Löytynoja & Goldman, 2008
-- [ETE3](https://doi.org/10.1093/molbev/msw046) — Huerta-Cepas et al., 2016
+- Support belongs to branches when rooting: [Czech et al., 2017](https://doi.org/10.1093/molbev/msx055)
 - [Bio.Phylo](https://doi.org/10.1186/1471-2105-13-209) — Talevich et al., 2012
