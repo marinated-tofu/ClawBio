@@ -73,8 +73,8 @@ def test_triage_ranks_depleted_druggable_genes():
     module = load_module()
     rows = module.load_counts(SKILL_DIR / "demo_screen_counts.csv")
     result = module.triage_genes(rows)
-    assert result["summary"]["gene_count"] == 6
-    assert result["summary"]["guide_count"] == 12
+    assert result["summary"]["gene_count"] == 10
+    assert result["summary"]["guide_count"] == 20
     assert result["top_hits"][0]["gene"] == "BRCA1"
     assert result["top_hits"][0]["priority"] == "high"
     assert result["genes"][0]["median_log2_fold_change"] < -1.0
@@ -166,7 +166,7 @@ def test_demo_cli_writes_expected_outputs(tmp_path):
     result = json.loads((out / "result.json").read_text(encoding="utf-8"))
     assert result["skill"] == "crispr-screen-triage"
     assert result["top_hits"][0]["gene"] == "BRCA1"
-    assert result["summary"]["guide_count"] == 12
+    assert result["summary"]["guide_count"] == 20
     assert (out / "tables" / "triaged_genes.csv").exists()
     assert (out / "tables" / "guide_metrics.csv").exists()
     assert (out / "reproducibility" / "commands.sh").exists()
@@ -256,30 +256,38 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 **Input**: `demo_screen_counts.csv`
 **Mode**: Synthetic demo data
-**Guides scored**: 12
-**Genes scored**: 6
+**Guides scored**: 20
+**Genes scored**: 10
+**Treatment library size factor (median ratio)**: 0.9789
 
 | Rank | Gene | Guides | Median log2FC | Essentiality | Druggability | Score | Priority |
 |---:|---|---:|---:|---:|---:|---:|---|
-| 1 | BRCA1 | 2 | -2.668 | 0.95 | 0.88 | 1.878 | high |
-| 2 | PARP1 | 2 | -2.044 | 0.9 | 0.92 | 1.534 | high |
-| 3 | ATR | 2 | -1.478 | 0.86 | 0.8 | 1.185 | medium |
-| 4 | RPL5 | 2 | -0.871 | 0.99 | 0.2 | 0.727 | watch |
-| 5 | NOISE1 | 2 | 0.344 | 0.15 | 0.3 | 0.105 | watch |
-| 6 | SAFE1 | 2 | -0.029 | 0.2 | 0.1 | 0.081 | watch |
+| 1 | BRCA1 | 2 | -2.599 | 0.95 | 0.88 | 1.84 | high |
+| 2 | PARP1 | 2 | -1.997 | 0.9 | 0.92 | 1.508 | high |
+| 3 | ATR | 2 | -1.419 | 0.86 | 0.8 | 1.153 | medium |
+| 4 | RPL5 | 2 | -0.841 | 0.99 | 0.2 | 0.71 | watch |
+| 5 | CTRL3 | 2 | 0.051 | 0.3 | 0.25 | 0.122 | watch |
+| 6 | NOISE1 | 2 | 0.374 | 0.15 | 0.3 | 0.105 | watch |
+| 7 | CTRL5 | 2 | 0.031 | 0.22 | 0.2 | 0.094 | watch |
+| 8 | CTRL2 | 2 | 0.05 | 0.25 | 0.15 | 0.087 | watch |
+| 9 | CTRL4 | 2 | 0.026 | 0.18 | 0.12 | 0.066 | watch |
+| 10 | SAFE1 | 2 | 0.001 | 0.2 | 0.1 | 0.065 | watch |
 
 ## Interpretation
 
 Top hits show replicated guide-level depletion plus user-supplied essentiality and druggability annotations.
+
+Treatment counts are divided by the median-ratio size factor above before any fold change is computed, so a difference in sequencing depth between the two libraries is not read as depletion (Li et al., Genome Biol 2014;15:554). Only depletion scores: a gene that gained reads cannot reach a hit priority here.
 
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 """, 'result.json': """\
 {
   "skill": "crispr-screen-triage",
   "summary": {
-    "gene_count": 6,
-    "guide_count": 12,
-    "top_hit_count": 3
+    "gene_count": 10,
+    "guide_count": 20,
+    "top_hit_count": 3,
+    "treatment_size_factor": 0.9789
   },
   "guides": [
     {
@@ -288,8 +296,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "control_count": 1200.0,
       "druggability": 0.88,
       "essentiality": 0.95,
-      "treatment_count": 180.0,
-      "log2_fold_change": -2.73,
+      "treatment_count": 190.0,
+      "normalised_treatment_count": 194.1,
+      "log2_fold_change": -2.622,
       "low_count": false
     },
     {
@@ -299,7 +308,8 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "druggability": 0.88,
       "essentiality": 0.95,
       "treatment_count": 160.0,
-      "log2_fold_change": -2.607,
+      "normalised_treatment_count": 163.46,
+      "log2_fold_change": -2.577,
       "low_count": false
     },
     {
@@ -308,8 +318,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "control_count": 900.0,
       "druggability": 0.92,
       "essentiality": 0.9,
-      "treatment_count": 210.0,
-      "log2_fold_change": -2.094,
+      "treatment_count": 215.0,
+      "normalised_treatment_count": 219.64,
+      "log2_fold_change": -2.03,
       "low_count": false
     },
     {
@@ -319,7 +330,8 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "druggability": 0.92,
       "essentiality": 0.9,
       "treatment_count": 190.0,
-      "log2_fold_change": -1.994,
+      "normalised_treatment_count": 194.1,
+      "log2_fold_change": -1.964,
       "low_count": false
     },
     {
@@ -328,8 +340,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "control_count": 750.0,
       "druggability": 0.8,
       "essentiality": 0.86,
-      "treatment_count": 260.0,
-      "log2_fold_change": -1.525,
+      "treatment_count": 270.0,
+      "normalised_treatment_count": 275.83,
+      "log2_fold_change": -1.44,
       "low_count": false
     },
     {
@@ -339,27 +352,8 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "druggability": 0.8,
       "essentiality": 0.86,
       "treatment_count": 300.0,
-      "log2_fold_change": -1.43,
-      "low_count": false
-    },
-    {
-      "guide_id": "gSAFE1_1",
-      "gene": "SAFE1",
-      "control_count": 1000.0,
-      "druggability": 0.1,
-      "essentiality": 0.2,
-      "treatment_count": 970.0,
-      "log2_fold_change": -0.044,
-      "low_count": false
-    },
-    {
-      "guide_id": "gSAFE1_2",
-      "gene": "SAFE1",
-      "control_count": 940.0,
-      "druggability": 0.1,
-      "essentiality": 0.2,
-      "treatment_count": 930.0,
-      "log2_fold_change": -0.015,
+      "normalised_treatment_count": 306.48,
+      "log2_fold_change": -1.399,
       "low_count": false
     },
     {
@@ -369,7 +363,8 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "druggability": 0.2,
       "essentiality": 0.99,
       "treatment_count": 820.0,
-      "log2_fold_change": -0.87,
+      "normalised_treatment_count": 837.71,
+      "log2_fold_change": -0.84,
       "low_count": false
     },
     {
@@ -379,7 +374,30 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "druggability": 0.2,
       "essentiality": 0.99,
       "treatment_count": 710.0,
-      "log2_fold_change": -0.872,
+      "normalised_treatment_count": 725.34,
+      "log2_fold_change": -0.841,
+      "low_count": false
+    },
+    {
+      "guide_id": "gSAFE1_1",
+      "gene": "SAFE1",
+      "control_count": 1000.0,
+      "druggability": 0.1,
+      "essentiality": 0.2,
+      "treatment_count": 970.0,
+      "normalised_treatment_count": 990.95,
+      "log2_fold_change": -0.013,
+      "low_count": false
+    },
+    {
+      "guide_id": "gSAFE1_2",
+      "gene": "SAFE1",
+      "control_count": 940.0,
+      "druggability": 0.1,
+      "essentiality": 0.2,
+      "treatment_count": 930.0,
+      "normalised_treatment_count": 950.09,
+      "log2_fold_change": 0.015,
       "low_count": false
     },
     {
@@ -389,7 +407,8 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "druggability": 0.3,
       "essentiality": 0.15,
       "treatment_count": 760.0,
-      "log2_fold_change": 0.341,
+      "normalised_treatment_count": 776.42,
+      "log2_fold_change": 0.371,
       "low_count": false
     },
     {
@@ -399,7 +418,96 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "druggability": 0.3,
       "essentiality": 0.15,
       "treatment_count": 700.0,
-      "log2_fold_change": 0.347,
+      "normalised_treatment_count": 715.12,
+      "log2_fold_change": 0.378,
+      "low_count": false
+    },
+    {
+      "guide_id": "gCTRL2_1",
+      "gene": "CTRL2",
+      "control_count": 820.0,
+      "druggability": 0.15,
+      "essentiality": 0.25,
+      "treatment_count": 810.0,
+      "normalised_treatment_count": 827.5,
+      "log2_fold_change": 0.013,
+      "low_count": false
+    },
+    {
+      "guide_id": "gCTRL2_2",
+      "gene": "CTRL2",
+      "control_count": 760.0,
+      "druggability": 0.15,
+      "essentiality": 0.25,
+      "treatment_count": 790.0,
+      "normalised_treatment_count": 807.06,
+      "log2_fold_change": 0.087,
+      "low_count": false
+    },
+    {
+      "guide_id": "gCTRL3_1",
+      "gene": "CTRL3",
+      "control_count": 1100.0,
+      "druggability": 0.25,
+      "essentiality": 0.3,
+      "treatment_count": 1080.0,
+      "normalised_treatment_count": 1103.33,
+      "log2_fold_change": 0.004,
+      "low_count": false
+    },
+    {
+      "guide_id": "gCTRL3_2",
+      "gene": "CTRL3",
+      "control_count": 1050.0,
+      "druggability": 0.25,
+      "essentiality": 0.3,
+      "treatment_count": 1100.0,
+      "normalised_treatment_count": 1123.76,
+      "log2_fold_change": 0.098,
+      "low_count": false
+    },
+    {
+      "guide_id": "gCTRL4_1",
+      "gene": "CTRL4",
+      "control_count": 690.0,
+      "druggability": 0.12,
+      "essentiality": 0.18,
+      "treatment_count": 700.0,
+      "normalised_treatment_count": 715.12,
+      "log2_fold_change": 0.052,
+      "low_count": false
+    },
+    {
+      "guide_id": "gCTRL4_2",
+      "gene": "CTRL4",
+      "control_count": 720.0,
+      "druggability": 0.12,
+      "essentiality": 0.18,
+      "treatment_count": 705.0,
+      "normalised_treatment_count": 720.23,
+      "log2_fold_change": 0.0,
+      "low_count": false
+    },
+    {
+      "guide_id": "gCTRL5_1",
+      "gene": "CTRL5",
+      "control_count": 880.0,
+      "druggability": 0.2,
+      "essentiality": 0.22,
+      "treatment_count": 900.0,
+      "normalised_treatment_count": 919.44,
+      "log2_fold_change": 0.063,
+      "low_count": false
+    },
+    {
+      "guide_id": "gCTRL5_2",
+      "gene": "CTRL5",
+      "control_count": 930.0,
+      "druggability": 0.2,
+      "essentiality": 0.22,
+      "treatment_count": 910.0,
+      "normalised_treatment_count": 929.66,
+      "log2_fold_change": -0.001,
       "low_count": false
     }
   ],
@@ -407,47 +515,57 @@ ClawBio is a research and educational tool. It is not a medical device and does 
     {
       "gene": "BRCA1",
       "guide_count": 2,
-      "median_log2_fold_change": -2.668,
+      "median_log2_fold_change": -2.599,
       "essentiality": 0.95,
       "druggability": 0.88,
       "low_count_guides": 0,
-      "priority_score": 1.878,
+      "priority_score": 1.84,
       "priority": "high"
     },
     {
       "gene": "PARP1",
       "guide_count": 2,
-      "median_log2_fold_change": -2.044,
+      "median_log2_fold_change": -1.997,
       "essentiality": 0.9,
       "druggability": 0.92,
       "low_count_guides": 0,
-      "priority_score": 1.534,
+      "priority_score": 1.508,
       "priority": "high"
     },
     {
       "gene": "ATR",
       "guide_count": 2,
-      "median_log2_fold_change": -1.478,
+      "median_log2_fold_change": -1.419,
       "essentiality": 0.86,
       "druggability": 0.8,
       "low_count_guides": 0,
-      "priority_score": 1.185,
+      "priority_score": 1.153,
       "priority": "medium"
     },
     {
       "gene": "RPL5",
       "guide_count": 2,
-      "median_log2_fold_change": -0.871,
+      "median_log2_fold_change": -0.841,
       "essentiality": 0.99,
       "druggability": 0.2,
       "low_count_guides": 0,
-      "priority_score": 0.727,
+      "priority_score": 0.71,
+      "priority": "watch"
+    },
+    {
+      "gene": "CTRL3",
+      "guide_count": 2,
+      "median_log2_fold_change": 0.051,
+      "essentiality": 0.3,
+      "druggability": 0.25,
+      "low_count_guides": 0,
+      "priority_score": 0.122,
       "priority": "watch"
     },
     {
       "gene": "NOISE1",
       "guide_count": 2,
-      "median_log2_fold_change": 0.344,
+      "median_log2_fold_change": 0.374,
       "essentiality": 0.15,
       "druggability": 0.3,
       "low_count_guides": 0,
@@ -455,13 +573,43 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "priority": "watch"
     },
     {
+      "gene": "CTRL5",
+      "guide_count": 2,
+      "median_log2_fold_change": 0.031,
+      "essentiality": 0.22,
+      "druggability": 0.2,
+      "low_count_guides": 0,
+      "priority_score": 0.094,
+      "priority": "watch"
+    },
+    {
+      "gene": "CTRL2",
+      "guide_count": 2,
+      "median_log2_fold_change": 0.05,
+      "essentiality": 0.25,
+      "druggability": 0.15,
+      "low_count_guides": 0,
+      "priority_score": 0.087,
+      "priority": "watch"
+    },
+    {
+      "gene": "CTRL4",
+      "guide_count": 2,
+      "median_log2_fold_change": 0.026,
+      "essentiality": 0.18,
+      "druggability": 0.12,
+      "low_count_guides": 0,
+      "priority_score": 0.066,
+      "priority": "watch"
+    },
+    {
       "gene": "SAFE1",
       "guide_count": 2,
-      "median_log2_fold_change": -0.029,
+      "median_log2_fold_change": 0.001,
       "essentiality": 0.2,
       "druggability": 0.1,
       "low_count_guides": 0,
-      "priority_score": 0.081,
+      "priority_score": 0.065,
       "priority": "watch"
     }
   ],
@@ -469,56 +617,68 @@ ClawBio is a research and educational tool. It is not a medical device and does 
     {
       "gene": "BRCA1",
       "guide_count": 2,
-      "median_log2_fold_change": -2.668,
+      "median_log2_fold_change": -2.599,
       "essentiality": 0.95,
       "druggability": 0.88,
       "low_count_guides": 0,
-      "priority_score": 1.878,
+      "priority_score": 1.84,
       "priority": "high"
     },
     {
       "gene": "PARP1",
       "guide_count": 2,
-      "median_log2_fold_change": -2.044,
+      "median_log2_fold_change": -1.997,
       "essentiality": 0.9,
       "druggability": 0.92,
       "low_count_guides": 0,
-      "priority_score": 1.534,
+      "priority_score": 1.508,
       "priority": "high"
     },
     {
       "gene": "ATR",
       "guide_count": 2,
-      "median_log2_fold_change": -1.478,
+      "median_log2_fold_change": -1.419,
       "essentiality": 0.86,
       "druggability": 0.8,
       "low_count_guides": 0,
-      "priority_score": 1.185,
+      "priority_score": 1.153,
       "priority": "medium"
     }
   ],
   "disclaimer": "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."
 }
 """, 'tables/guide_metrics.csv': """\
-guide_id,gene,control_count,treatment_count,log2_fold_change,essentiality,druggability,low_count
-gBRCA1_1,BRCA1,1200.0,180.0,-2.73,0.95,0.88,False
-gBRCA1_2,BRCA1,980.0,160.0,-2.607,0.95,0.88,False
-gPARP1_1,PARP1,900.0,210.0,-2.094,0.9,0.92,False
-gPARP1_2,PARP1,760.0,190.0,-1.994,0.9,0.92,False
-gATR_1,ATR,750.0,260.0,-1.525,0.86,0.8,False
-gATR_2,ATR,810.0,300.0,-1.43,0.86,0.8,False
-gSAFE1_1,SAFE1,1000.0,970.0,-0.044,0.2,0.1,False
-gSAFE1_2,SAFE1,940.0,930.0,-0.015,0.2,0.1,False
-gRPL5_1,RPL5,1500.0,820.0,-0.87,0.99,0.2,False
-gRPL5_2,RPL5,1300.0,710.0,-0.872,0.99,0.2,False
-gNOISE1_1,NOISE1,600.0,760.0,0.341,0.15,0.3,False
-gNOISE1_2,NOISE1,550.0,700.0,0.347,0.15,0.3,False
+guide_id,gene,control_count,treatment_count,normalised_treatment_count,log2_fold_change,essentiality,druggability,low_count
+gBRCA1_1,BRCA1,1200.0,190.0,194.1,-2.622,0.95,0.88,False
+gBRCA1_2,BRCA1,980.0,160.0,163.46,-2.577,0.95,0.88,False
+gPARP1_1,PARP1,900.0,215.0,219.64,-2.03,0.9,0.92,False
+gPARP1_2,PARP1,760.0,190.0,194.1,-1.964,0.9,0.92,False
+gATR_1,ATR,750.0,270.0,275.83,-1.44,0.86,0.8,False
+gATR_2,ATR,810.0,300.0,306.48,-1.399,0.86,0.8,False
+gRPL5_1,RPL5,1500.0,820.0,837.71,-0.84,0.99,0.2,False
+gRPL5_2,RPL5,1300.0,710.0,725.34,-0.841,0.99,0.2,False
+gSAFE1_1,SAFE1,1000.0,970.0,990.95,-0.013,0.2,0.1,False
+gSAFE1_2,SAFE1,940.0,930.0,950.09,0.015,0.2,0.1,False
+gNOISE1_1,NOISE1,600.0,760.0,776.42,0.371,0.15,0.3,False
+gNOISE1_2,NOISE1,550.0,700.0,715.12,0.378,0.15,0.3,False
+gCTRL2_1,CTRL2,820.0,810.0,827.5,0.013,0.25,0.15,False
+gCTRL2_2,CTRL2,760.0,790.0,807.06,0.087,0.25,0.15,False
+gCTRL3_1,CTRL3,1100.0,1080.0,1103.33,0.004,0.3,0.25,False
+gCTRL3_2,CTRL3,1050.0,1100.0,1123.76,0.098,0.3,0.25,False
+gCTRL4_1,CTRL4,690.0,700.0,715.12,0.052,0.18,0.12,False
+gCTRL4_2,CTRL4,720.0,705.0,720.23,0.0,0.18,0.12,False
+gCTRL5_1,CTRL5,880.0,900.0,919.44,0.063,0.22,0.2,False
+gCTRL5_2,CTRL5,930.0,910.0,929.66,-0.001,0.22,0.2,False
 """, 'tables/triaged_genes.csv': """\
 gene,guide_count,median_log2_fold_change,essentiality,druggability,low_count_guides,priority_score,priority
-BRCA1,2,-2.668,0.95,0.88,0,1.878,high
-PARP1,2,-2.044,0.9,0.92,0,1.534,high
-ATR,2,-1.478,0.86,0.8,0,1.185,medium
-RPL5,2,-0.871,0.99,0.2,0,0.727,watch
-NOISE1,2,0.344,0.15,0.3,0,0.105,watch
-SAFE1,2,-0.029,0.2,0.1,0,0.081,watch
+BRCA1,2,-2.599,0.95,0.88,0,1.84,high
+PARP1,2,-1.997,0.9,0.92,0,1.508,high
+ATR,2,-1.419,0.86,0.8,0,1.153,medium
+RPL5,2,-0.841,0.99,0.2,0,0.71,watch
+CTRL3,2,0.051,0.3,0.25,0,0.122,watch
+NOISE1,2,0.374,0.15,0.3,0,0.105,watch
+CTRL5,2,0.031,0.22,0.2,0,0.094,watch
+CTRL2,2,0.05,0.25,0.15,0,0.087,watch
+CTRL4,2,0.026,0.18,0.12,0,0.066,watch
+SAFE1,2,0.001,0.2,0.1,0,0.065,watch
 """})

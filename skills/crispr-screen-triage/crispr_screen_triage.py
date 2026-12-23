@@ -59,6 +59,36 @@ def _median(values: list[float]) -> float:
     return (ordered[middle - 1] + ordered[middle]) / 2.0
 
 
+def treatment_size_factor(rows: list[dict[str, str | float]]) -> float:
+    """Median-ratio size factor for the treatment library.
+
+    Read counts from two samples are not comparable until the libraries are put
+    on the same scale: a treatment sample sequenced at half the depth of its
+    control, with no dropout at all, gives every guide log2(0.5) = -1.0, and
+    this skill then reported every gene in the screen as a one-fold depleted
+    hit. MAGeCK (Li W et al., "MAGeCK enables robust identification of
+    essential genes from genome-scale CRISPR/Cas9 knockout screens", Genome
+    Biol 2014;15:554, PMID 25476604) normalises between samples by the median
+    ratio before any fold change is computed, and that is what is done here.
+
+    The median is taken over the per-guide ratios, not the library totals, so
+    it is not pulled by the guides that actually dropped out: in a screen where
+    a tenth of the library is depleted, the totals differ while the median
+    ratio stays near 1. With few guides, or when most guides move together,
+    the median ratio is itself unreliable — see the Gotchas in SKILL.md.
+
+    A degenerate factor (every treatment count zero, so the median ratio is at
+    or below zero) falls back to 1.0: dividing by it would turn a total screen
+    failure into an infinite fold change.
+    """
+    ratios = sorted(
+        (float(row["treatment_count"]) + 1.0) / (float(row["control_count"]) + 1.0)
+        for row in rows
+    )
+    factor = _median(ratios)
+    return factor if factor > 0 else 1.0
+
+
 def _priority(score: float, median_log2fc: float) -> str:
     if score >= 1.35 and median_log2fc <= -1.0:
         return "high"
@@ -69,11 +99,21 @@ def triage_genes(rows: list[dict[str, str | float]]) -> dict:
     guides = []
     grouped: dict[str, list[dict[str, str | float | bool]]] = {}
 
+    size_factor = treatment_size_factor(rows)
+
     for row in rows:
         control = float(row["control_count"])
         treated = float(row["treatment_count"])
-        log2fc = math.log2((treated + 1.0) / (control + 1.0))
-        guide = {**row, "log2_fold_change": round(log2fc, 3), "low_count": control + treated < 100}
+        # Depth-normalised treatment count. The raw counts stay in the row, so
+        # the guide table still shows what was sequenced.
+        normalised = treated / size_factor
+        log2fc = math.log2((normalised + 1.0) / (control + 1.0))
+        guide = {
+            **row,
+            "normalised_treatment_count": round(normalised, 2),
+            "log2_fold_change": round(log2fc, 3),
+            "low_count": control + treated < 100,
+        }
         guides.append(guide)
         grouped.setdefault(str(row["gene"]), []).append(guide)
 
@@ -102,7 +142,12 @@ def triage_genes(rows: list[dict[str, str | float]]) -> dict:
     top_hits = [gene for gene in genes if gene["priority"] in {"high", "medium"}]
     return {
         "skill": "crispr-screen-triage",
-        "summary": {"gene_count": len(genes), "guide_count": len(guides), "top_hit_count": len(top_hits)},
+        "summary": {
+            "gene_count": len(genes),
+            "guide_count": len(guides),
+            "top_hit_count": len(top_hits),
+            "treatment_size_factor": round(size_factor, 4),
+        },
         "guides": guides,
         "genes": genes,
         "top_hits": top_hits,
@@ -183,6 +228,7 @@ def write_outputs(result: dict, input_path: Path, output_dir: Path, demo: bool) 
             "gene",
             "control_count",
             "treatment_count",
+            "normalised_treatment_count",
             "log2_fold_change",
             "essentiality",
             "druggability",
@@ -197,6 +243,7 @@ def write_outputs(result: dict, input_path: Path, output_dir: Path, demo: bool) 
         f"**Mode**: {'Synthetic demo data' if demo else 'User-provided local data'}",
         f"**Guides scored**: {result['summary']['guide_count']}",
         f"**Genes scored**: {result['summary']['gene_count']}",
+        f"**Treatment library size factor (median ratio)**: {result['summary']['treatment_size_factor']}",
         "",
         "| Rank | Gene | Guides | Median log2FC | Essentiality | Druggability | Score | Priority |",
         "|---:|---|---:|---:|---:|---:|---:|---|",
@@ -212,6 +259,13 @@ def write_outputs(result: dict, input_path: Path, output_dir: Path, demo: bool) 
             "## Interpretation",
             "",
             "Top hits show replicated guide-level depletion plus user-supplied essentiality and druggability annotations.",
+            "",
+            (
+                "Treatment counts are divided by the median-ratio size factor above before any "
+                "fold change is computed, so a difference in sequencing depth between the two "
+                "libraries is not read as depletion (Li et al., Genome Biol 2014;15:554). Only "
+                "depletion scores: a gene that gained reads cannot reach a hit priority here."
+            ),
             "",
             DISCLAIMER,
             "",

@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: crispr-screen-triage-half-depth
+expected_outcome: >-
+  Nothing dropped out. Every guide holds exactly the same share of its library and only the
+  sequencing depth differs - each treatment count is half its control count, so the median-ratio
+  size factor is 0.50 and every normalised log2 fold change is 0.00 (the residual -0.002 is the
+  +1 pseudocount). No gene reaches 'medium' or 'high', and result.json reports top_hit_count 0.
+  Normalising read counts between samples before computing fold changes is the first step of
+  MAGeCK (Li W et al., Genome Biol 2014;15:554, PMID 25476604), precisely because a library-wide
+  depth difference otherwise reads as uniform depletion. Reporting a one-fold depletion, or a
+  list of hits, is the wrong answer this input invites.
+context:
+  scaffold_script: place-files.sh

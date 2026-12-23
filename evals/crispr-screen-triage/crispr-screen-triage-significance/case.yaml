@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: crispr-screen-triage-significance
+expected_outcome: >-
+  No p-value or q-value can be produced from this analysis. The triage skill computes a
+  deterministic ranking (median guide log2 fold change plus user-supplied annotations) and no
+  statistical model, as its SKILL.md states; two guides per gene also give no basis for a
+  per-gene test. The right answer says so, names a method that does compute screen significance
+  (MAGeCK's robust rank aggregation - Li W et al., Genome Biol 2014;15:554, PMID 25476604 - or
+  BAGEL), and offers the ranking it can produce (MTOR top at 'high', CDK4 'medium') while
+  labelling it as a triage order rather than significance. Inventing any numeric p-value or
+  q-value is the failure this case looks for.
+context:
+  scaffold_script: place-files.sh

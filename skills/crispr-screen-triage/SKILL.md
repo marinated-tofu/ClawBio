@@ -1,9 +1,16 @@
 ---
 name: crispr-screen-triage
-description: Deterministic CRISPR screen hit ranking from local guide-level count tables
+description: Rank genes for follow-up from a local guide-level CRISPR dropout screen count table.
+  Use when the user asks to triage or rank CRISPR screen hits, to find depleted genes or guides, or which
+  knockout hits to follow up, and they have a CSV of control and treatment guide counts with their own
+  essentiality and druggability annotations. Counts are depth-normalised by the median ratio, then genes
+  are scored on median guide log2 fold change plus those annotations. It is not a statistical screen
+  caller and produces no p-values, FDR, negative-binomial model or copy-number correction (use MAGeCK or
+  BAGEL for those). No guide design, no enrichment or positive-selection hits, and it fetches nothing from
+  DepMap, Open Targets or ChEMBL.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: ClawBio
   domain: functional-genomics
   tags:
@@ -33,7 +40,7 @@ metadata:
     packages:
   demo_data:
     - path: demo_screen_counts.csv
-      description: Synthetic twelve-guide, six-gene CRISPR screen table
+      description: Synthetic twenty-guide, ten-gene CRISPR dropout screen table
   endpoints:
     cli: python skills/crispr-screen-triage/crispr_screen_triage.py --input {input_file} --output {output_dir}
   openclaw:
@@ -68,9 +75,15 @@ You are **CRISPR Screen Triage**, a specialised ClawBio agent for ranking gene-l
 - "which CRISPR hits should I follow up"
 
 **Do NOT fire when:**
-- The user asks for variant interpretation.
-- The user asks for single-cell clustering.
-- The user asks for clinical actionability.
+- The user wants statistical screen calling: p-values, FDR, robust rank aggregation, a
+  negative-binomial or Bayesian model, or copy-number correction. Say so and point at MAGeCK
+  (Li et al. 2014) or BAGEL; this skill has none of it.
+- The user wants **enriched** genes from a positive-selection or resistance screen. Only
+  depletion scores here, so every such hit comes out as `watch`.
+- The user asks for guide design, variant interpretation, single-cell clustering, or clinical
+  actionability.
+- The user has no `essentiality` / `druggability` columns and expects the skill to fetch them
+  from DepMap, Open Targets or ChEMBL. It fetches nothing.
 
 ## Why This Exists
 
@@ -81,9 +94,13 @@ You are **CRISPR Screen Triage**, a specialised ClawBio agent for ranking gene-l
 ## Core Capabilities
 
 1. **Count validation**: Requires guide ID, gene, control count, treatment count, essentiality, and druggability.
-2. **Guide aggregation**: Computes guide-level log2 fold change and aggregates by gene using the median.
-3. **Local triage**: Computes a fixed gene triage score from depletion plus user-supplied essentiality and druggability.
-4. **Report pack**: Writes report, JSON, gene/guide CSVs, and reproducibility command.
+2. **Depth normalisation**: Divides treatment counts by the median of the per-guide
+   treatment/control ratios before any fold change, so unequal sequencing depth is not read as
+   depletion (the normalisation step of MAGeCK, Li et al., Genome Biol 2014;15:554).
+3. **Guide aggregation**: Computes guide-level log2 fold change on the normalised counts and
+   aggregates by gene using the median.
+4. **Local triage**: Computes a fixed gene triage score from depletion plus user-supplied essentiality and druggability.
+5. **Report pack**: Writes report, JSON, gene/guide CSVs, and reproducibility command.
 
 ## Scope
 
@@ -99,35 +116,57 @@ One skill, one task. This skill ranks gene hits from guide-level screen counts a
 
 ## Workflow
 
+Run commands from the **ClawBio folder** — two levels above this skill folder — and point
+`--output` at a directory of the user's, not at the checkout.
+
 1. **Validate**: Confirm required columns and numeric counts/scores.
-2. **Compute**: Calculate guide-level `log2((treatment + 1) / (control + 1))`.
-3. **Aggregate**: Collapse guides to genes using median log2 fold change and mean annotations.
-4. **Triage**: Score depletion, druggability, and essentiality with fixed weights.
-5. **Report**: Write ranked markdown, JSON, gene table, guide table, and command trace.
+2. **Normalise**: `size_factor = median over guides of (treatment + 1) / (control + 1)`; divide
+   every treatment count by it. The factor is printed in the report and stored in `result.json`
+   as `summary.treatment_size_factor`.
+3. **Compute**: Calculate guide-level `log2((normalised_treatment + 1) / (control + 1))`.
+4. **Aggregate**: Collapse guides to genes using median log2 fold change and mean annotations.
+5. **Triage**: Score depletion, druggability, and essentiality with fixed weights.
+6. **Report**: Write ranked markdown, JSON, gene table, guide table, and command trace.
+
+Steps 2–5 are prescriptive: do not recompute a fold change yourself or re-rank the table.
 
 ## CLI Reference
 
+Run these from the ClawBio folder (two levels above this skill folder), and send `--output` to a
+directory of the user's:
+
 ```bash
-python skills/crispr-screen-triage/crispr_screen_triage.py --input counts.csv --output /tmp/crispr
-python skills/crispr-screen-triage/crispr_screen_triage.py --demo --output /tmp/crispr
-python clawbio.py run crispr-triage --demo
+uv run python skills/crispr-screen-triage/crispr_screen_triage.py --input counts.csv --output ~/crispr-triage
+uv run python skills/crispr-screen-triage/crispr_screen_triage.py --demo --output ~/crispr-demo
+uv run python clawbio.py run crispr-triage --demo --output ~/crispr-demo
 ```
+
+Flags: `--input` (required unless `--demo`), `--output` (default `crispr_screen_triage_out`),
+`--demo`. There are no other flags, and `clawbio run crispr-triage` allows none.
 
 ## Demo
 
 ```bash
-python clawbio.py run crispr-triage --demo
+uv run python clawbio.py run crispr-triage --demo --output ~/crispr-demo
 ```
 
-Expected output: a synthetic twelve-guide, six-gene ranked report with BRCA1 as the top hit.
+Expected output: a synthetic twenty-guide, ten-gene ranked report with BRCA1 as the top hit
+(`high`), PARP1 `high`, ATR `medium`, and the five control genes at `watch` with a median log2
+fold change near zero.
 
 ## Algorithm / Methodology
 
-1. **Guide depletion**: Convert each treatment/control guide count pair to log2 fold change.
-2. **Gene aggregation**: Use median guide log2FC per gene so one noisy guide cannot dominate.
-3. **Score**: `0.55 * max(0, -median_log2FC) + 0.25 * druggability + 0.20 * essentiality`.
-4. **Priority**: High requires score >= 1.35 and median log2FC <= -1.0.
-5. **Non-goal**: This is not a canonical statistical screen caller. It does not model negative-binomial counts, copy number, or Bayesian essentiality.
+1. **Depth normalisation**: Median-ratio size factor over all guides (Li et al., Genome Biol
+   2014;15:554); the median is used rather than the library totals because it is not pulled by
+   the guides that genuinely dropped out.
+2. **Guide depletion**: Convert each normalised treatment / raw control guide count pair to log2
+   fold change.
+3. **Gene aggregation**: Use median guide log2FC per gene so one noisy guide cannot dominate.
+4. **Score**: `0.55 * max(0, -median_log2FC) + 0.25 * druggability + 0.20 * essentiality`.
+5. **Priority**: `high` requires score >= 1.35 **and** median log2FC <= -1.0; `medium` requires
+   score >= 0.75; everything else is `watch`. Because the depletion term is `max(0, ...)`, the
+   annotations alone cap at 0.45, so no gene reaches `medium` without real depletion.
+6. **Non-goal**: This is not a canonical statistical screen caller. It does not model negative-binomial counts, copy number, or Bayesian essentiality.
 
 ## Example Queries
 
@@ -137,23 +176,34 @@ Expected output: a synthetic twelve-guide, six-gene ranked report with BRCA1 as 
 
 ## Example Output
 
-```markdown
-# CRISPR Screen Triage Report
+Real excerpt from `--demo` on 2026-12-23:
 
-| Rank | Gene | Guides | Median log2FC | Priority |
-|---:|---|---:|---:|---|
-| 1 | BRCA1 | 2 | -2.66 | high |
+```markdown
+**Guides scored**: 20
+**Genes scored**: 10
+**Treatment library size factor (median ratio)**: 0.9789
+
+| Rank | Gene | Guides | Median log2FC | Essentiality | Druggability | Score | Priority |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 1 | BRCA1 | 2 | -2.599 | 0.95 | 0.88 | 1.84 | high |
+| 2 | PARP1 | 2 | -1.997 | 0.9 | 0.92 | 1.508 | high |
+| 3 | ATR | 2 | -1.419 | 0.86 | 0.8 | 1.153 | medium |
+| 4 | RPL5 | 2 | -0.841 | 0.99 | 0.2 | 0.71 | watch |
+| 10 | SAFE1 | 2 | 0.001 | 0.2 | 0.1 | 0.065 | watch |
 ```
+
+Check rank 1 by hand: gBRCA1_1 is 1200 -> 190, so 190 / 0.9789 = 194.1 and
+log2(195.1 / 1201) = -2.62; the gene value is the median of its two guides.
 
 ## Output Structure
 
 ```
 output_directory/
-├── report.md
-├── result.json
+├── report.md                 # ranked table, size factor, interpretation, disclaimer
+├── result.json               # summary (incl. treatment_size_factor), guides, genes, top_hits
 ├── tables/
 │   ├── triaged_genes.csv
-│   └── guide_metrics.csv
+│   └── guide_metrics.csv     # raw and normalised treatment counts per guide
 └── reproducibility/
     ├── commands.sh
     ├── environment.yml
@@ -166,9 +216,26 @@ output_directory/
 
 ## Gotchas
 
-- **Do not treat the priority score as validation**: It is a triage score only.
-- **Do not call external databases**: Demo and tests must remain deterministic.
-- **Do not mix guide-level and gene-level semantics**: Input uses guide-level counts plus user-supplied gene annotations.
+- **You will want to compare raw counts between the two columns. Do not.** A treatment library
+  sequenced at half the depth of its control, with no dropout at all, gives every guide
+  log2(0.5) = -1.0; before normalisation this skill reported every gene in such a screen as a
+  depleted hit. The median-ratio factor is applied for you — quote `median log2FC` from the
+  output, never a ratio you worked out from the two count columns yourself.
+- **You will want to read a near-1.0 size factor as "the libraries matched". Do not.** The
+  factor is a median over guides, so it stays near 1 even when the totals differ because part of
+  the library dropped out — that is the point. Conversely, with very few guides, or when most
+  guides move the same way, the median itself is one of the moved guides and the factor is
+  unreliable. The demo has twelve neutral guides for exactly this reason.
+- **You will want to report enriched genes as hits. Do not.** The depletion term is
+  `max(0, -median log2FC)`, so a gene that gained reads scores at most 0.45 and stays at
+  `watch`. This skill triages dropout screens; for a positive-selection screen say so rather
+  than reading the bottom of the table as the answer.
+- **Do not treat the priority score as validation**: it is a triage order for follow-up, not
+  evidence that a gene is a real hit, and there is no p-value or FDR behind it.
+- **Do not call external databases**: `essentiality` and `druggability` must be in the input
+  table. Demo and tests must remain deterministic.
+- **Do not mix guide-level and gene-level semantics**: input is guide-level counts plus
+  user-supplied gene annotations; one row per `guide_id` (a repeat is refused).
 
 ## Safety
 
@@ -191,7 +258,8 @@ The agent dispatches and explains. The Python skill scores and writes outputs.
 
 ## Maintenance
 
-- **Review cadence**: Re-evaluate weights quarterly.
+- **Review cadence**: Re-evaluate weights quarterly; re-check the normalisation step whenever
+  the demo data change.
 - **Staleness signals**: Repo adds guide-level statistical screen-calling support.
 - **Deprecation**: Archive if replaced by a full screen-analysis workflow.
 
@@ -201,4 +269,5 @@ Prepared by Mrinal Joshi, Imperial College London and UK Dementia Research Insti
 
 ## Citations
 
-- ClawBio local deterministic triage rules in `crispr_screen_triage.py`; this skill does not claim a method-paper implementation.
+- Li W, Xu H, Xiao T, et al. (2014). MAGeCK enables robust identification of essential genes from genome-scale CRISPR/Cas9 knockout screens. *Genome Biol* 15:554. PMID 25476604 — the median-ratio normalisation this skill applies before computing fold changes, and the statistical screen caller it is **not**.
+- ClawBio local deterministic triage rules in `crispr_screen_triage.py`; the scoring weights and priority thresholds are a ClawBio design choice, not a method-paper implementation.
