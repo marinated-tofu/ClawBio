@@ -9,7 +9,7 @@ description: >-
   predicting whether a drug will be safe or succeed.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   author: Jacky Siu
   domain: single-cell
   tags:
@@ -55,7 +55,7 @@ metadata:
       - pandas>=2.0
   demo_data:
     - path: examples/expected_demo_profile.json
-      description: Reference output of `--demo` on scanpy's bundled real pbmc3k dataset (gene MS4A1).
+      description: Reference output of `--demo` on scanpy's bundled real pbmc3k dataset (gene MS4A1), recorded under 0.2.0; it predates the fields 0.3.0 added and could not be regenerated offline.
   endpoints:
     cli: python skills/celltype-specificity-profiler/profiler.py --gene {gene} --atlas {atlas} --output {output_dir}
   openclaw:
@@ -115,27 +115,31 @@ You are **Cell-Type Specificity Profiler**, a specialised ClawBio agent for sing
 
 ## Before You Run
 
-The script does not check these points. Check them first, because each one gives a normal-looking but wrong result. `python -c` with anndata is enough.
+Since 0.3.0 the script checks these itself and stops or warns with a named reason, so a wrong input gives an error rather than a normal-looking number. What it does:
 
-| Check | What happens otherwise | What to do |
-|---|---|---|
-| `X.min() >= 0` | Scaled (z-scored) values are clipped at 0 and scored | Use the log-normalised layer or `.raw`, saved as a new h5ad. If there is none, stop and say so |
-| `X` is not raw counts (whole numbers) | Depth differences between cell types enter tau | Normalise to 10,000 per cell and apply `log1p`, and say that you did |
-| The gene is above 0 in some cells | tau 0.0 and "broadly expressed" | Report "not detected in this atlas". That is not proof of no expression |
-| The `--cell-type-key` column exists | Another label column is used without a message | Compare the name with `obs.columns` |
-| No missing labels | `TypeError` | Drop or name those cells, and give the number |
-| `var_names` are unique and hold symbols | `IndexError`, or "gene not found" for Ensembl indexes (CELLxGENE files keep symbols in `feature_name`) | Pass the Ensembl ID as `--gene`, or set the index first |
-| `--output` is a new folder | Earlier results are overwritten | Choose another folder |
+| Input | What the script does |
+|---|---|
+| Any negative value for the gene (z-scored / scaled `X`) | Stops: "Negative values mean the matrix is z-scored". Use the log-normalised layer or `.raw`, saved as a new h5ad. If the file has neither, say so and ask the person who produced the file for the unscaled matrix — do not rebuild expression from the z-scores (see Gotchas) |
+| Whole-number values with a maximum of 20 or more | Runs, and adds an `input_notes` entry that this looks like counts (raw, or normalised to a fixed total and rounded). Normalise to 10,000 per cell and apply `log1p` first, and say that you did |
+| NaN or infinity for the gene | Stops |
+| `--cell-type-key` naming a column the atlas does not have | Stops and lists `obs.columns`. Without the flag, the first of `cell_type`, `celltype`, `cell_type_name`, `louvain`, `leiden`, `CellType` is used |
+| Cells with no cell-type label | Dropped, counted in `input_notes` ("N of M cells have no cell-type label and were left out") |
+| A gene name that occurs twice in `var_names` | Stops: the expression column is ambiguous. Run `var_names_make_unique()` first |
+| An Ensembl `var` index | `feature_name`, `gene_symbols`, `gene_symbol`, `gene_name`, `gene_names`, `symbol` are searched for the symbol, and `input_notes` records which column matched |
+| A non-empty `--output` folder | Stops unless `--overwrite` is given |
 
 ## Reading the Result
 
-1. `low_expression: true`: the gene is on in under 1% of cells. Do not repeat the "cell-type-specific" text. One positive cell in 9,000 already gives tau 1.0.
-2. `n_cell_types_used_for_tau`: with 1, tau is null and the interpretation text is wrong. With 2 or 3, say that tau rests on very few types.
-3. `top_cell_types` can start with a type under 20 cells, which tau ignores. Name the highest type with at least 20 cells as the answer, and mention the small one separately: "platelets look
-   higher, but there are only 8 of them". Give the script's tau. Do not work out a second tau that includes small types, because one unreliable mean then sets the maximum for all the others.
+1. `specificity_verdict` is the only verdict to repeat: `cell-type-specific`, `broadly expressed`, or `null`. When it is null, `interpretation` says why (gene not detected, fewer than 2 cell
+   types with 20 or more cells, or fewer than 20 cells expressing the gene) and there is no specificity answer to give — say that, and do not read a verdict out of the tau number next to it.
+2. `low_expression: true`: the gene is on in under 1% of cells, so the bimodality coefficient is unreliable. With `n_cells_expressing` under 20 the verdict is withheld as well.
+3. `top_cell_types` holds only cell types with at least 20 cells, which are the ones tau uses; `small_cell_types_not_ranked` holds the rest with their means. Name the top entry as the answer
+   and mention the small ones separately: "platelets look higher, but there are only 8 of them". Give the script's tau. Do not work out a second tau that includes small types, because one
+   unreliable mean then sets the maximum for all the others.
 4. Tau describes this atlas. Adding cell types that do not express the gene raises it. State the tissue and the number of cell types with the value.
 5. A bimodality coefficient above 5/9 (0.555) is a hint, not proof of two groups. A single skewed peak can exceed it (Pfister et al. 2013, Table A1: 0.73).
-6. A specific gene is not a safe target. Tau says nothing about tissues that are missing from the atlas, protein level, or what the gene does there.
+6. `input_notes` is not decoration: read it out when it is not empty, especially the counts warning and the number of unlabelled cells.
+7. A specific gene is not a safe target. Tau says nothing about tissues that are missing from the atlas, protein level, or what the gene does there.
 
 ## Why This Exists
 
@@ -173,14 +177,14 @@ In the chain, the `.h5ad` is the **output of upstream `scrna-embedding`**, not f
 1. **Load**: Read the `.h5ad` (or `--demo`); resolve the cell-type `obs` column (`--cell-type-key`, auto-detected from common names).
 2. **Resolve gene**: Map the symbol against the atlas `var` index (small alias map, e.g. CD276 ↔ B7-H3); fail loudly on a genuinely missing symbol rather than returning zeros. *(Prescriptive.)*
 3. **Subset**: If `--tissue` is given, restrict to that label; error if absent. *(Prescriptive.)*
-4. **Aggregate & score**: Pseudobulk mean expression per cell type → `tau`; bimodality coefficient over expressing cells; set `low_expression` when the gene is expressed in <1% of cells. *(Prescriptive.)*
-5. **Generate**: Write `profile.json`, `per_celltype.csv`, and the reproducibility bundle; if `--trial-prior`, attach the labelled odds ratios. *(Prescriptive.)*
+4. **Aggregate & score**: Pseudobulk mean expression per cell type (full precision; the printed table is rounded afterwards) → `tau`; bimodality coefficient over expressing cells; set `low_expression` when the gene is expressed in <1% of cells; set `specificity_verdict` only when the gene is detected, at least 2 cell types have 20 or more cells, and at least 20 cells express it. *(Prescriptive.)*
+5. **Generate**: Write `profile.json`, `per_celltype.csv`, and the reproducibility bundle; if `--trial-prior`, attach the labelled odds ratios when, and only when, the verdict is `cell-type-specific`. *(Prescriptive.)*
 
 ## CLI Reference
 
 Run commands from the ClawBio folder, two levels above this skill's folder. Give `--output` as a path in the user's folder, and use absolute paths for `--atlas`.
 
-`--cell-type-key` names the label column. There is no `report.md`: the results are JSON and CSV, so write the summary yourself.
+`--cell-type-key` names the label column; a name that is not in `obs` is an error, not a fallback. `--overwrite` is needed to write into a folder that already holds files. There is no `report.md`: the results are JSON and CSV, so write the summary yourself.
 
 ```bash
 # Standard usage — profile a gene against your own atlas
@@ -216,8 +220,12 @@ The demo runs on scanpy's bundled, **real** `pbmc3k` 10x dataset (2,638 cells, a
 
 **Key thresholds / parameters**:
 - `TAU_THRESHOLD = 0.69` — tau > 0.69 → "cell-type-specific". This is **not** a universal constant: Zhang et al. 2026 (Extended Methods) derived it as the midpoint of a K-means (k=2) split of *their trial-level* tau distribution, so it is cohort-specific. Treat continuous `tau` as the real output and recalibrate the cut on your own distribution if you binarize.
-- `MIN_CELLS_FOR_TAU = 20` — cell types with <20 cells are dropped from the tau computation (source: Zhang et al. 2026).
+- `MIN_CELLS_FOR_TAU = 20` — cell types with <20 cells are dropped from the tau computation (source: Zhang et al. 2026). They are also kept out of `top_cell_types` and listed in `small_cell_types_not_ranked`.
+- `MIN_EXPRESSING_CELLS_FOR_VERDICT = 20` — **no published source**; this skill's own floor, set equal to `MIN_CELLS_FOR_TAU`. Below it, `specificity_verdict` is null. Tau is fixed by the single
+  largest cell-type mean, so with fewer positive cells in the whole atlas than a cell type needs to enter tau at all, the verdict would rest on less evidence than the means it is computed from
+  (one positive cell in 9,000 gives tau 1.0). Tau, `n_cells_expressing` and the table are still reported, so a caller who wants a different floor can apply it.
 - `LOW_EXPRESSION_FRACTION = 0.01` — gene expressed in <1% of cells flags an unreliable BC.
+- `RAW_COUNT_MAX_HINT = 20` — whole-number values this large are not `log1p` of CP10K (ceiling `log1p(1e4)` ≈ 9.2), so they are reported as probable counts.
 - Trial-prior odds ratios: phase I→II OR 1.27 (95% CI 1.22–1.33), primary-endpoint OR 1.11 (95% CI 1.09–1.14) — from the February 2026 preprint. The study has since appeared in Science (September 2026) with its results stated as percentages. These two values were not re-checked against the published version, so call them preprint values. The script attaches them to any gene, including broad ones. Leave them out when tau is at or below the threshold.
 
 ## Example Queries
@@ -229,7 +237,7 @@ The demo runs on scanpy's bundled, **real** `pbmc3k` 10x dataset (2,638 cells, a
 
 ## Example Output
 
-`profile.json` (demo, `--demo --trial-prior`, abbreviated):
+`profile.json` (demo, `--demo --trial-prior`, abbreviated; the cell-type numbers are the recorded pbmc3k run in `examples/expected_demo_profile.json`, with the fields 0.3.0 added):
 
 ```json
 {
@@ -242,12 +250,20 @@ The demo runs on scanpy's bundled, **real** `pbmc3k` 10x dataset (2,638 cells, a
   "n_cell_types_used_for_tau": 7,
   "n_cell_types_excluded_small": 1,
   "bimodality_coefficient": 0.4936,
+  "specificity_verdict": "cell-type-specific",
   "interpretation": "cell-type-specific (tau > 0.69)",
+  "n_cells": 2638,
+  "n_cells_expressing": 415,
+  "min_cells_expressing_for_verdict": 20,
   "low_expression": false,
   "top_cell_types": [
-    {"cell_type": "B cells", "mean_expr": 0.993, "pct_expressing": 0.8596},
-    {"cell_type": "FCGR3A+ Monocytes", "mean_expr": 0.0601, "pct_expressing": 0.0867}
+    {"cell_type": "B cells", "mean_expr": 0.993, "pct_expressing": 0.8596, "n_cells": 342},
+    {"cell_type": "FCGR3A+ Monocytes", "mean_expr": 0.0601, "pct_expressing": 0.0867, "n_cells": 150}
   ],
+  "small_cell_types_not_ranked": [
+    {"cell_type": "Megakaryocytes", "mean_expr": 0.0462, "pct_expressing": 0.0667, "n_cells": 15}
+  ],
+  "input_notes": [],
   "trial_prior": {
     "note": "Odds ratios from Zhang et al. 2026 (bioRxiv 10.64898/2026.02.23.707551)",
     "phase_I_to_II_OR": 1.27,
@@ -260,9 +276,9 @@ The demo runs on scanpy's bundled, **real** `pbmc3k` 10x dataset (2,638 cells, a
 `per_celltype.csv`:
 
 ```csv
-cell_type,mean_expr,median_expr,pct_expressing,n_cells
-B cells,0.993,1.0986,0.8596,342
-FCGR3A+ Monocytes,0.0601,0.0,0.0867,150
+cell_type,mean_expr,median_expr,pct_expressing,n_cells,n_cells_expressing
+B cells,0.993,1.0986,0.8596,342,294
+FCGR3A+ Monocytes,0.0601,0.0,0.0867,150,13
 ```
 
 *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses.*
@@ -295,26 +311,39 @@ No network access required in `--demo` mode after pbmc3k is cached on first fetc
 - **Tau is not a safety verdict**: You will want to answer "will it be safe?" with a high tau. Do not. Say what tau measures, and that organs outside the atlas and protein expression need their own check.
 
 - **Sparse genes**: The model will want to trust the bimodality coefficient for any gene. Do not — a gene expressed in <1% of cells gives an unstable BC; the skill sets `low_expression: true` and the BC must be treated as unreliable.
+- **A null verdict is an answer**: The model will want to turn a tau of 1.0 into "highly specific" whatever `specificity_verdict` says. Do not — with 19 or fewer positive cells, or fewer than two
+  cell types of 20 or more cells, the skill gives no verdict on purpose and `interpretation` says which case it is. Report that, with `n_cells_expressing`, and ask for a deeper atlas.
+- **Counts are not expression here**: The model will want to run the skill on whatever matrix it is handed, including raw counts or a CP10K matrix rounded to whole numbers. Do not — the skill
+  warns in `input_notes` rather than stopping, because estimated counts exist, but tau over counts tracks sequencing depth per cell type. Normalise to 10,000 per cell, apply `log1p`, say so.
 - **Annotation granularity drives tau**: The model will want to compare tau across atlases. Do not — coarse labels ("immune cell") inflate apparent ubiquity, fine labels raise tau. Always report the annotation level; never compare tau across atlases with different ontologies.
 - **The 0.69 threshold is cohort-specific**: The model will want to treat `tau > 0.69` as an absolute "specific" verdict. Do not — Zhang et al. 2026 obtained 0.69 from K-means (k=2) on *their* trial-level tau distribution, so the binary call is an interpretive convenience. Report the continuous `tau`, and recalibrate the cut on your own distribution if you must binarize.
 - **Per-atlas tau ≠ the paper's per-gene tau**: The model will want to compare a single run against the paper's published per-gene values. Do not — this skill returns tau *within the one matrix it is handed*, whereas Zhang et al. 2026 average per-tissue tau across all tissues where the gene is expressed (a job for the orchestrator calling this skill per tissue).
 - **Thin atlases under-power tau**: The model will want to trust tau from a small slice. Do not — cell types with <20 cells are dropped from the tau computation, so on a thin atlas several groups may be excluded; check `n_cell_types_used_for_tau` first.
 - **Log-normalized input required**: The model will want to feed whatever `X` is present. Do not — tau assumes non-negative expression. Z-scored matrices (with negatives) produce meaningless tau; the demo deliberately reads `.raw` (log-normalized) rather than the z-scored `.X`.
+- **Do not un-scale a z-scored matrix**: The model will want to rescue a scaled file by shifting the values so the minimum becomes 0 and computing tau on that, since tau ignores a constant
+  factor. Do not, and do not offer it as an option. `sc.pp.scale` is usually run with `max_value` clipping, and regressing out covariates is common before it; neither is recorded in the file, so
+  you cannot tell whether the shift recovers the original values or invents them, and a tau from invented values is indistinguishable from a real one. Ask for the unscaled matrix instead.
 - **Symbol/Ensembl mismatch**: The model will want to return zeros when a symbol is absent. Do not — the gene must resolve in `var`; a small alias map handles CD276 ↔ B7-H3, but novel/retired symbols fail loudly.
 - **`--trial-prior` is correlational**: The model will want to present odds ratios as predictive. Do not — they come from one observational study and are not a guarantee of trial success.
 
 ## Known Problems
 
-Found on 2026-12-23 and still open in `profiler.py`. Each has an expected-failure test in `tests/test_celltype_specificity_profiler_known_answers.py`: silent genes and
-single-type atlases called "broadly expressed", one positive cell called specific, scaled values accepted, small types ranked first, means rounded to 4 decimals before tau, the label
-column fallback, crashes on missing labels and repeated gene names, symbol columns not searched, and the trial prior attached to broad genes.
+The thirteen problems found on 2026-12-23 are fixed in 0.3.0 and each has a plain (no longer expected-failure) test in `tests/test_celltype_specificity_profiler_known_answers.py`:
+silent genes and single-type atlases called "broadly expressed", one positive cell called specific, scaled values accepted, small types ranked first, means rounded to 4 decimals before tau,
+the `--cell-type-key` fallback, crashes on missing labels and repeated gene names, symbol columns not searched, the trial prior attached to broad genes, counts accepted in silence, and a
+used `--output` folder overwritten. What is still open:
+
+- The `--demo` path needs `sc.datasets.pbmc3k_processed()`, so it cannot run without network access; `examples/expected_demo_profile.json` is from 0.2.0 and lacks the new fields.
+- The negative-value and counts checks read the one gene's column, not the whole matrix: a matrix where that gene happens to be non-negative still passes. Check `X.min()` yourself for a new atlas.
+- `--tissue` only accepts an exact match on a column named `tissue`.
 
 ## Safety
 
 - **Local-first**: Pure local computation on a provided matrix; no data upload.
 - **Disclaimer**: *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
 - **Audit trail**: Writes a `commands.sh` / `environment.yml` / `checksums.sha256` reproducibility bundle for every run.
-- **No hallucinated science**: tau, bimodality, thresholds, and odds ratios all trace to cited sources; a missing gene or `tissue` column raises an error. A misspelt `--cell-type-key` does not (see Before You Run).
+- **No hallucinated science**: tau, bimodality, thresholds, and odds ratios all trace to cited sources, except `MIN_EXPRESSING_CELLS_FOR_VERDICT`, which is this skill's own floor and is labelled
+  as such in the code and above. A missing gene, a missing `tissue` column, a misspelt `--cell-type-key`, a duplicated gene name and a scaled matrix all raise an error with the reason named.
 
 ## Agent Boundary
 

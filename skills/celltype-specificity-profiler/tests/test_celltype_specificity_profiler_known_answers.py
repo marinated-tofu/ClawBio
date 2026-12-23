@@ -1,6 +1,6 @@
 """Known-answer, property and error-path tests for celltype-specificity-profiler. No test needs the network.
 
-Tests marked xfail describe bugs in profiler.py that were found on 2026-12-23 and are not fixed yet. Remove the marker with the fix.
+The bugs found on 2026-12-23 are fixed; the tests that described them are plain tests now, so a regression fails instead of passing as expected.
 """
 
 from __future__ import annotations
@@ -24,12 +24,19 @@ ad = pytest.importorskip("anndata")
 KEYS = ["A"] * 30 + ["B"] * 30 + ["C"] * 30
 
 
-def run(folder: Path, values, types=KEYS, *flags, genes=("GENE",), gene="GENE", obs=None, var=None) -> dict:
+def write_atlas(folder: Path, values, types=KEYS, *, genes=("GENE",), obs=None, var=None) -> Path:
     X = np.asarray(values, dtype="float32").reshape(len(types), -1)
     table = pd.DataFrame({"cell_type": types, **(obs or {})}, index=[f"c{i}" for i in range(len(types))])
     adata = ad.AnnData(X, obs=table, var=pd.DataFrame(var or {}, index=list(genes)))
     adata.write_h5ad(folder / "atlas.h5ad")
-    profiler.main(["--atlas", str(folder / "atlas.h5ad"), "--gene", gene, "--output", str(folder / "out"), *flags])
+    return folder / "atlas.h5ad"
+
+
+def run(folder: Path, values, types=KEYS, *flags, genes=("GENE",), gene="GENE", obs=None, var=None) -> dict:
+    atlas = write_atlas(folder, values, types, genes=genes, obs=obs, var=var)
+    # --overwrite, because several tests below run twice into the same folder; the guard
+    # itself is tested in test_a_used_output_folder_is_refused.
+    profiler.main(["--atlas", str(atlas), "--gene", gene, "--output", str(folder / "out"), "--overwrite", *flags])
     return json.loads((folder / "out" / "profile.json").read_text())
 
 
@@ -149,67 +156,74 @@ def test_missing_arguments_are_named(argv, message):
         profiler.main(argv)
 
 
-# --- known bugs, not fixed yet --------------------------------------------------------
+# --- bugs found on 2026-12-23, now fixed ------------------------------------------
 
 
-@pytest.mark.xfail(reason="a gene with no expression gets tau 0 and 'broadly expressed'")
 def test_silent_gene_is_not_called_broadly_expressed(tmp_path):
     assert run(tmp_path, [0] * 90)["interpretation"] != "broadly expressed"
 
 
-@pytest.mark.xfail(reason="tau is null with one usable cell type, but the text says 'broadly expressed'")
 def test_one_cell_type_gives_no_interpretation(tmp_path):
     result = run(tmp_path, [1, 2] * 15, ["A"] * 30)
     assert result["tau"] is None and result["interpretation"] != "broadly expressed"
 
 
-@pytest.mark.xfail(reason="one expressing cell in 9,000 gives tau 1.0 and 'cell-type-specific'")
 def test_one_expressing_cell_is_not_called_specific(tmp_path):
     result = run(tmp_path, [3] + [0] * 8999, ["A"] * 3000 + ["B"] * 3000 + ["C"] * 3000)
     assert not result["interpretation"].startswith("cell-type-specific")
 
 
-@pytest.mark.xfail(reason="negative values are clipped to 0 and scored")
 def test_scaled_matrix_is_refused(tmp_path):
     with pytest.raises(SystemExit):
         run(tmp_path, np.random.default_rng(0).normal(size=90))
 
 
-@pytest.mark.xfail(reason="a cell type of 3 cells, left out of tau, is reported as the top cell type")
 def test_top_cell_type_has_enough_cells(tmp_path):
     result = run(tmp_path, [0.1] * 60 + [9] * 3, ["A"] * 30 + ["B"] * 30 + ["tiny"] * 3)
     assert result["top_cell_types"][0]["cell_type"] != "tiny"
 
 
-@pytest.mark.xfail(reason="means are rounded to 4 decimals before tau is computed")
 def test_tau_does_not_depend_on_rounding(tmp_path):
     """Means 0.00004, 0 and 0: tau is 1, whatever the unit."""
     assert run(tmp_path, [0.00004] * 30 + [0] * 60)["tau"] == 1.0
 
 
-@pytest.mark.xfail(reason="a misspelt --cell-type-key falls back to another column without a message")
 def test_unknown_cell_type_column_is_refused(tmp_path):
     with pytest.raises(SystemExit):
         run(tmp_path, [1] * 90, KEYS, "--cell-type-key", "cell_typ")
 
 
-@pytest.mark.xfail(reason="missing labels raise TypeError", raises=TypeError)
 def test_cells_without_a_label_do_not_crash(tmp_path):
     run(tmp_path, [1] * 90, ["A"] * 30 + ["B"] * 30 + [None] * 30)
 
 
-@pytest.mark.xfail(reason="a gene name that occurs twice raises IndexError", raises=IndexError)
-def test_repeated_gene_name_does_not_crash(tmp_path):
-    run(tmp_path, np.ones((90, 2)), genes=("GENE", "GENE"))
+def test_repeated_gene_name_gives_a_clear_error(tmp_path):
+    """Two columns named GENE used to give `IndexError: boolean index did not match indexed array`, from 180 values for 90 cells."""
+    with pytest.raises(SystemExit, match="occurs 2 times"):
+        run(tmp_path, np.ones((90, 2)), genes=("GENE", "GENE"))
 
 
-@pytest.mark.xfail(reason="symbols in var['feature_name'] are not searched, so CELLxGENE files find no gene", raises=SystemExit)
 def test_symbol_column_is_searched_when_the_index_holds_ensembl_ids(tmp_path):
     assert run(tmp_path, [1] * 90, genes=("ENSG00000156738",), gene="MS4A1", var={"feature_name": ["MS4A1"]})["gene"] == "MS4A1"
 
 
-@pytest.mark.xfail(reason="the odds ratios for specific targets are attached to a gene that is not specific")
 def test_trial_prior_is_not_attached_to_a_broad_gene(tmp_path):
     result = run(tmp_path, [2] * 90, KEYS, "--trial-prior")
     assert result["tau"] == 0
     assert "phase_I_to_II_OR" not in result["trial_prior"]
+
+
+def test_counts_in_x_are_reported(tmp_path):
+    """Whole numbers up to 40 are not log1p(CP10K), whose ceiling is log1p(10,000) = 9.2. Tau on counts follows sequencing depth."""
+    result = run(tmp_path, [40] * 30 + [3] * 30 + [0] * 30)
+    assert any("looks like counts" in note for note in result["input_notes"])
+
+
+def test_a_used_output_folder_is_refused(tmp_path):
+    """Other ClawBio skills refuse a non-empty --output unless --overwrite is given; this one overwrote the files."""
+    atlas = write_atlas(tmp_path, [1] * 90)
+    argv = ["--atlas", str(atlas), "--gene", "GENE", "--output", str(tmp_path / "out")]
+    profiler.main(argv)
+    with pytest.raises(SystemExit, match="not empty"):
+        profiler.main(argv)
+    assert profiler.main([*argv, "--overwrite"]) == 0
