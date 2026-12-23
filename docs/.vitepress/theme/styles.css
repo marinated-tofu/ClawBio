@@ -632,6 +632,9 @@
 }
 
 .cb-section:nth-of-type(odd) {
+  /* on this ground a card is white in light mode, so it stands out */
+  --cb-bg-2: var(--cb-raised);
+
   background: var(--cb-bg-alt);
 }
 

@@ -46,7 +46,7 @@ const { crown, dino = null } = defineProps<{ crown?: boolean; dino?: Dino | null
 }
 
 .crown {
-  fill: var(--cb-warn);
+  fill: var(--cb-crown);
 }
 
 @media (prefers-reduced-motion: no-preference) {

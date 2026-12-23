@@ -4,6 +4,7 @@
 //     CIEDE2000 ΔE 10 with normal vision or simulated protanopia, deuteranopia or tritanopia
 //     (Machado et al. 2009, full severity);
 //   - a text colour drops below 4.5:1 (WCAG 2.2 AA) on the background it is drawn on;
+//   - a shape that must be seen (the rexes, the helix, a field's edge) drops below 3:1 on its background;
 //   - a badge in the built site (.vitepress/dist and the root pages, when built) carries no text, so its colour
 //     would be its only meaning.
 // Known failures waiting for a palette change are listed in checks/cvd-waivers.json, each with a reason;
@@ -29,6 +30,7 @@ import { DIST, HOME_DIST, walk, walkRoot, writeReport } from './lib.ts'
 
 const MIN_DELTA_E = 10
 const MIN_CONTRAST = 4.5
+const MIN_SHAPE_CONTRAST = 3
 const VISIONS: (Deficiency | 'normal')[] = ['normal', 'protanopia', 'deuteranopia', 'tritanopia']
 
 /** Colours that carry a meaning a reader must tell apart, each with the background it sits on. */
@@ -64,12 +66,25 @@ const TEXT_PAIRS: [fg: string, bg: string][] = [
   ['--cb-warn', '--cb-bg'],
   ['--cb-danger', '--cb-bg'],
   ['--cb-info', '--cb-bg'],
+  ['--cb-text-muted', '--cb-bg-alt'],
+  ['--cb-link', '--cb-bg-alt'],
+  ['--cb-link', '--cb-bg-3'],
+]
+
+/** Shapes that carry a picture, a control or a line of the art: 3:1 (WCAG 2.2, non-text contrast). */
+const SHAPE_PAIRS: [fg: string, bg: string][] = [
+  ['--cb-input-border', '--cb-bg'],
+  ['--cb-rex-deep', '--cb-bg-2'],
+  ['--cb-rex-pale', '--cb-bg-2'],
+  ['--cb-crown', '--cb-bg-2'],
+  ['--cb-helix-2', '--cb-bg'],
+  ['--cb-helix-3', '--cb-bg'],
 ]
 
 interface CvdResult {
   scheme: string
   distances: { group: string; a: string; b: string; vision: string; deltaE: number }[]
-  contrasts: { fg: string; bg: string; ratio: number; colours: [string, string] }[]
+  contrasts: { fg: string; bg: string; ratio: number; min: number; colours: [string, string] }[]
 }
 
 function seenAs(c: Rgba, vision: (typeof VISIONS)[number]): Rgba {
@@ -96,10 +111,10 @@ function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   const solid = (token: string, under: Rgba = page): Rgba => over(resolveColour(token, vars), under)
   const distances: CvdResult['distances'] = []
   const contrasts: CvdResult['contrasts'] = []
-  const pair = (fg: string, bg: string): void => {
+  const pair = (fg: string, bg: string, min = MIN_CONTRAST): void => {
     const b = solid(bg)
     const f = solid(fg, b)
-    contrasts.push({ fg, bg, ratio: contrast(f, b), colours: [toHex(f), toHex(b)] })
+    contrasts.push({ fg, bg, ratio: contrast(f, b), min, colours: [toHex(f), toHex(b)] })
   }
   for (const g of GROUPS) {
     const shown = g.members.map(([label, fg, bg]) => {
@@ -110,6 +125,9 @@ function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   }
   for (const [fg, bg] of TEXT_PAIRS) {
     pair(fg, bg)
+  }
+  for (const [fg, bg] of SHAPE_PAIRS) {
+    pair(fg, bg, MIN_SHAPE_CONTRAST)
   }
   return { scheme, distances, contrasts }
 }
@@ -135,9 +153,9 @@ if (process.argv[1] === import.meta.filename) {
         problems.push(line)
       }
     }
-    for (const c of r.contrasts.filter((x) => x.ratio < MIN_CONTRAST)) {
+    for (const c of r.contrasts.filter((x) => x.ratio < x.min)) {
       problems.push(
-        `${r.scheme}: ${c.fg} on ${c.bg} (${c.colours.join(' on ')}) is ${c.ratio.toFixed(2)}:1 < ${String(MIN_CONTRAST)}:1`,
+        `${r.scheme}: ${c.fg} on ${c.bg} (${c.colours.join(' on ')}) is ${c.ratio.toFixed(2)}:1 < ${String(c.min)}:1`,
       )
     }
   }

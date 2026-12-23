@@ -145,7 +145,7 @@ figcaption i {
 }
 
 .dim .squares i {
-  opacity: 0.2;
+  opacity: var(--cb-dim);
 }
 
 i.none {

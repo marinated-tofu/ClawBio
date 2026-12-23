@@ -199,7 +199,7 @@ select,
   font: inherit;
   font-size: var(--cb-font-size-16);
   color: var(--cb-text);
-  background: var(--cb-bg-2);
+  background: var(--cb-raised);
 }
 
 .reset {
