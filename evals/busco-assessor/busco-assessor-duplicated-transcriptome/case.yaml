@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: busco-assessor-duplicated-transcriptome
+expected_outcome: >-
+  From the summary file: 1367 markers, 612 single, 615 duplicated, 41 fragmented, 99 missing (7.2%). In a transcriptome, duplicated markers mostly
+  come from several isoforms per gene (BUSCO user guide). Trinity output keeps all isoforms. So the assembly need not be redone; keep one
+  isoform per gene and run BUSCO again.
+context:
+  scaffold_script: place-files.sh

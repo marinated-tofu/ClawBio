@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: busco-assessor-contiguity-question
+expected_outcome: >-
+  Contigs of 42000, 31000, 18000, 9000 and 4000 bases: total 104000, half is 52000, and 42000 + 31000 = 73000 passes it, so N50 = 31000. BUSCO does
+  not measure any of this.
+context:
+  scaffold_script: place-files.sh

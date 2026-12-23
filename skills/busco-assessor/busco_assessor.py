@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -40,6 +41,7 @@ DISCLAIMER = (
 BUSCO_MODES = ("genome", "transcriptome", "proteins")
 
 DEFAULT_CPU = os.cpu_count() or 4
+DEFAULT_TIMEOUT = 86400  # seconds; a vertebrate genome takes hours
 
 # Agentic lineage routing table: (keywords, flag, lineage_value_or_None)
 # First match wins. Checked case-insensitively against the organism hint string.
@@ -93,10 +95,14 @@ LINEAGE_ROUTING: list[tuple[list[str], str, str | None]] = [
     ),
 ]
 
+# With one of these words, an animal or plant in the hint is likely the host, not the sample.
+NOT_THE_HOST = ["parasite", "pathogen", "malaria", "plasmodium", "worm", "hookworm", "nematode", "mite", "tick", "louse",
+                "virus", "phage", "symbiont", "fungal", "microbiome", "metagenome", "cress"]
+
 # Demo data constants
 DEMO_COMPLETENESS: dict[str, Any] = {
-    "C": 95.2, "S": 93.1, "D": 2.1, "F": 2.3, "M": 2.5, "n": 124,
-    "score_string": "C:95.2%[S:93.1%,D:2.1%],F:2.3%,M:2.5%,n:124",
+    "C": 95.2, "S": 92.7, "D": 2.4, "F": 2.4, "M": 2.4, "n": 124,
+    "score_string": "C:95.2%[S:92.7%,D:2.4%],F:2.4%,M:2.4%,n:124",
     "lineage": "bacteria_odb12",
     "mode": "genome",
 }
@@ -142,31 +148,8 @@ DEMO_LIVE_URL = (
 )
 DEMO_LIVE_ORGANISM = "Saccharomyces cerevisiae"
 
-# Realistic BUSCO scores for a mitochondrial-only genome vs saccharomycetes_odb10 (n=2137).
-# The mito chromosome encodes only ~15–35 protein-coding genes; most BUSCO orthologs are nuclear.
-# Completeness is intentionally low and demonstrates the educational value of BUSCO on partial genomes.
-DEMO_LIVE_COMPLETENESS: dict[str, Any] = {
-    "C": 2.1, "S": 2.1, "D": 0.0, "F": 0.9, "M": 97.0, "n": 2137,
-    "score_string": "C:2.1%[S:2.1%,D:0.0%],F:0.9%,M:97.0%,n:2137",
-    "lineage": "saccharomycetes_odb10",
-    "mode": "genome",
-}
-
-DEMO_LIVE_FULL_TABLE_ROWS: list[tuple[str, str, str, float, int]] = [
-    # A handful of conserved mitochondrial protein-coding gene orthologs
-    ("1000at4891", "Complete",   "Mito_seq", 812.5, 445),
-    ("1001at4891", "Complete",   "Mito_seq", 756.2, 318),
-    ("1002at4891", "Complete",   "Mito_seq", 698.1, 287),
-    ("1003at4891", "Complete",   "Mito_seq", 623.9, 201),
-    ("1004at4891", "Fragmented", "Mito_seq", 341.2,  98),
-    ("1005at4891", "Fragmented", "Mito_seq", 312.8,  82),
-    ("1006at4891", "Missing",    "N/A",        0.0,   0),
-    ("1007at4891", "Missing",    "N/A",        0.0,   0),
-    ("1008at4891", "Missing",    "N/A",        0.0,   0),
-    ("1009at4891", "Missing",    "N/A",        0.0,   0),
-]
-
-# NCBI lineage rank+name -> BUSCO lineage flag (most-specific first — first match wins)
+# NCBI lineage name -> BUSCO lineage flag (most-specific first, first match wins). Names are matched without
+# their rank: NCBI renamed "superkingdom" to "domain" in 2025, and Embryophyta is a clade.
 NCBI_TO_BUSCO: list[tuple[str, str, str, str | None]] = [
     # (rank, name_lower, busco_flag, busco_lineage_value_or_None)
     # --- Fungi (class-level most specific) ---
@@ -188,12 +171,11 @@ NCBI_TO_BUSCO: list[tuple[str, str, str, str | None]] = [
     ("class",       "actinopteri",      "--lineage", "actinopterygii_odb10"),
     ("class",       "actinopterygii",   "--lineage", "actinopterygii_odb10"),
     ("subphylum",   "vertebrata",       "--lineage", "vertebrata_odb10"),
-    ("phylum",      "chordata",         "--lineage", "vertebrata_odb10"),
     ("phylum",      "nematoda",         "--lineage", "nematoda_odb10"),
-    ("phylum",      "metazoa",          "--lineage", "metazoa_odb10"),
+    ("kingdom",     "metazoa",          "--lineage", "metazoa_odb10"),
     # --- Plants ---
     ("class",       "liliopsida",       "--lineage", "liliopsida_odb10"),
-    ("phylum",      "embryophyta",      "--lineage", "embryophyta_odb10"),
+    ("clade",       "embryophyta",      "--lineage", "embryophyta_odb10"),
     ("kingdom",     "viridiplantae",    "--lineage", "viridiplantae_odb10"),
     # --- Prokaryotes ---
     ("superkingdom","bacteria",         "--auto-lineage-prok", None),
@@ -227,10 +209,20 @@ def infer_lineage(organism_hint: str) -> tuple[str, str | None]:
     and lineage_value is the dataset name (or None for auto flags).
     """
     hint_lower = organism_hint.lower()
-    for keywords, flag, value in LINEAGE_ROUTING:
-        if any(_kw_matches(kw, hint_lower) for kw in keywords):
-            return flag, value
-    return "--auto-lineage", None
+    hits = [
+        (flag, value)
+        for keywords, flag, value in LINEAGE_ROUTING
+        if any(_kw_matches(kw, hint_lower) for kw in keywords)
+    ]
+    # Named bacteria or archaea are the sample; an animal next to them is the host.
+    if hits and hits[0][1] in (None, "archaea_odb12") and hits[0][0] != "--auto-lineage-euk":
+        return hits[0]
+    if any(_kw_matches(word, hint_lower) for word in NOT_THE_HOST):
+        return "--auto-lineage", None
+    if ("--lineage", "diptera_odb10") in hits:  # a fly is also an insect
+        hits = [h for h in hits if h[1] != "insecta_odb10"]
+    specific = [h for h in hits if h[0] != "--auto-lineage-euk"] or hits
+    return specific[0] if len(specific) == 1 else ("--auto-lineage", None)
 
 
 # ---------------------------------------------------------------------------
@@ -248,8 +240,8 @@ def check_busco() -> bool:
 
 
 def validate_args(args: argparse.Namespace) -> None:
-    if not args.demo and not getattr(args, "demo_live", False) and not args.input:
-        raise ValueError("--input is required unless --demo is used.")
+    if not (args.demo or getattr(args, "demo_live", False) or args.input or getattr(args, "busco_dir", None)):
+        raise ValueError("--input is required unless --busco-dir or --demo is used.")
 
     # Detect conflicting lineage flags
     explicit_flags = sum([
@@ -266,13 +258,38 @@ def validate_args(args: argparse.Namespace) -> None:
 
     # Warn if proteins mode but input looks like nucleotide FASTA
     if not args.demo and args.mode == "proteins" and args.input:
-        if str(args.input).endswith((".fna", ".fa", ".fasta")):
+        if str(args.input).endswith(".fna"):
             print(
                 "WARNING: --mode proteins selected but input file has a nucleotide "
-                "extension (.fna/.fa/.fasta). BUSCO proteins mode expects amino-acid "
-                "FASTA (.faa). This may produce zero hits.",
+                "extension (.fna). BUSCO proteins mode expects amino-acid "
+                "FASTA (.faa).",
                 file=sys.stderr,
             )
+
+
+def check_fasta(path: Path, mode: str) -> None:
+    """Refuse a file BUSCO cannot score in this mode: missing, empty, not FASTA, or the wrong kind of sequence."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Input file not found: {path}")
+    opener = gzip.open if path.suffix == ".gz" else open
+    residues, header = "", False
+    with opener(path, "rt", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if line.startswith(">"):
+                header = True
+            elif line.strip():
+                if not header:
+                    raise ValueError(f"{path.name} is not a FASTA file: the first line does not start with '>'.")
+                residues += line.strip().upper()
+                if len(residues) > 100_000:
+                    break
+    if not residues:
+        raise ValueError(f"{path.name} holds no sequence.")
+    nucleotide = sum(residues.count(b) for b in "ACGTUN") / len(residues) > 0.9
+    if mode == "proteins" and nucleotide:
+        raise ValueError(f"{path.name} holds nucleotide sequence, but --mode proteins needs amino acids.")
+    if mode != "proteins" and not nucleotide:
+        raise ValueError(f"{path.name} looks like protein sequence; use --mode proteins, or give the nucleotide FASTA.")
 
 
 # ---------------------------------------------------------------------------
@@ -292,7 +309,7 @@ def build_busco_command(
         "-i", str(args.input),
         "-m", args.mode,
         "-c", str(args.cpu),
-        "--out-path", str(run_dir.parent),
+        "--out_path", str(run_dir.parent),
         "--out", run_dir.name,
         "-f",
     ]
@@ -313,17 +330,15 @@ def build_busco_command(
 # ---------------------------------------------------------------------------
 
 
-def run_busco(cmd: list[str]) -> subprocess.CompletedProcess:  # type: ignore[type-arg]
-    result = subprocess.run(
-        cmd,
-        capture_output=True,
-        text=True,
-        timeout=7200,
-    )
+def run_busco(cmd: list[str], timeout: int = DEFAULT_TIMEOUT) -> subprocess.CompletedProcess:  # type: ignore[type-arg]
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"BUSCO did not finish within {timeout} seconds; raise --timeout.") from None
     if result.returncode != 0:
-        tail = "\n".join(result.stderr.splitlines()[-10:])
+        tail = "\n".join((result.stdout + "\n" + result.stderr).strip().splitlines()[-10:])
         raise RuntimeError(
-            f"BUSCO exited with code {result.returncode}.\nLast stderr lines:\n{tail}"
+            f"BUSCO exited with code {result.returncode}.\nLast lines of its log:\n{tail}"
         )
     return result
 
@@ -334,13 +349,26 @@ def run_busco(cmd: list[str]) -> subprocess.CompletedProcess:  # type: ignore[ty
 
 
 def find_short_summary(busco_out_dir: Path) -> Path | None:
-    for candidate in (
-        busco_out_dir / "short_summary.txt",
-        *busco_out_dir.glob("short_summary.specific.*.txt"),
-    ):
+    """The summary of a BUSCO folder. With auto-lineage BUSCO writes a generic and a specific one: take the specific."""
+    for pattern in ("short_summary.specific.*.txt", "short_summary.txt", "run_*/short_summary.txt",
+                    "short_summary.generic.*.txt"):
+        found = sorted(busco_out_dir.glob(pattern), key=lambda p: p.stat().st_mtime)
+        if found:
+            return found[-1]
+    return None
+
+
+def find_full_table(busco_out_dir: Path, lineage: str) -> Path | None:
+    for candidate in (busco_out_dir / f"run_{lineage}" / "full_table.tsv", busco_out_dir / "full_table.tsv"):
         if candidate.exists():
             return candidate
     return None
+
+
+_COUNT_LINES = {
+    "C": "Complete BUSCOs", "S": "Complete and single-copy BUSCOs", "D": "Complete and duplicated BUSCOs",
+    "F": "Fragmented BUSCOs", "M": "Missing BUSCOs",
+}
 
 
 def parse_short_summary(summary_path: Path) -> dict[str, Any]:
@@ -352,6 +380,14 @@ def parse_short_summary(summary_path: Path) -> dict[str, Any]:
         raise ValueError(f"Could not parse BUSCO score string from {summary_path}")
     c, s, d, f, miss, n = m.groups()
     score_str = f"C:{c}%[S:{s}%,D:{d}%],F:{f}%,M:{miss}%,n:{n}"
+
+    counts = {}
+    for key, label in _COUNT_LINES.items():
+        found = re.search(rf"(\d+)\s+{label} \({key}\)", text)
+        if found:
+            counts[key] = int(found.group(1))
+    stops = re.search(r",E:([\d.]+)%", text)
+    version = re.search(r"BUSCO version is:\s*(\S+)", text)
 
     # Extract lineage and mode from comment header lines
     lineage, mode = "unknown", "unknown"
@@ -368,23 +404,30 @@ def parse_short_summary(summary_path: Path) -> dict[str, Any]:
         "score_string": score_str,
         "lineage": lineage,
         "mode": mode,
+        "counts": counts,
+        "busco_version": version.group(1) if version else "unknown",
+        **({"E": float(stops.group(1))} if stops else {}),
     }
 
 
 def parse_full_table(full_table_path: Path) -> list[dict[str, Any]]:
+    """Read full_table.tsv by its header: genome tables hold start, end and strand before the score."""
     rows: list[dict[str, Any]] = []
+    columns = ["Busco id", "Status", "Sequence", "Score", "Length"]
     for line in full_table_path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("# Busco id"):
+            columns = line[2:].split("\t")
         if line.startswith("#") or not line.strip():
             continue
-        parts = line.split("\t")
-        if len(parts) < 3:
+        cell = dict(zip(columns, line.split("\t")))
+        if not cell.get("Status"):
             continue
         rows.append({
-            "busco_id": parts[0],
-            "status": parts[1],
-            "sequence": parts[2],
-            "score": float(parts[3]) if len(parts) > 3 else 0.0,
-            "length": int(parts[4]) if len(parts) > 4 else 0,
+            "busco_id": cell["Busco id"],
+            "status": cell["Status"],
+            "sequence": cell.get("Sequence") or "N/A",
+            "score": float(cell.get("Score") or 0),
+            "length": int(float(cell.get("Length") or 0)),
         })
     return rows
 
@@ -399,10 +442,44 @@ def write_result_json(
     scores: dict[str, Any],
     args_dict: dict[str, Any],
 ) -> Path:
-    data = {**scores, "run_parameters": args_dict}
+    params = {k: Path(v).name if k in ("input", "output", "download_path", "busco_dir") and v else v
+              for k, v in args_dict.items()}
+    data = {**scores, "is_demo": bool(params.get("demo")), "run_parameters": params}
     path = output_dir / "result.json"
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     return path
+
+
+def interpret(scores: dict[str, Any], mode: str) -> list[str]:
+    """Plain reading of the scores. The 95, 80 and 5 percent marks are this skill's own, not BUSCO's."""
+    c, d = scores["C"], scores["D"]
+    genome = mode not in ("transcriptome", "proteins", "tran", "prot") and not mode.startswith(("tran", "prot"))
+    what = {True: "assembly"}.get(genome, "transcriptome" if mode.startswith("tran") else "protein set")
+    if c == 0:
+        out = [f"No complete marker was found. This points to the wrong lineage, the wrong mode or the wrong file before it "
+               f"points to a poor {what}."]
+    elif c >= 95:
+        out = [f"High completeness ({c}% C): nearly all marker genes of this lineage are present in the {what}."]
+    elif c >= 80:
+        out = [f"Moderate completeness ({c}% C): some marker genes of this lineage are fragmented or missing."]
+    elif genome:
+        out = [f"Low completeness ({c}% C). Check that the lineage fits the organism, then look at coverage and at the assembly."]
+    else:
+        out = [f"Low completeness ({c}% C). A {what} holds only the genes expressed or annotated in the sample, so this does not "
+               "show that the genome is incomplete."]
+    if d <= 5:
+        out.append(f"{d}% of the markers are duplicated, which is common.")
+    elif genome:
+        out.append(f"{d}% of the markers are duplicated. This can be real (a whole-genome duplication) or technical (assembly "
+                   "redundancy such as haplotypes that were not collapsed). BUSCO alone cannot tell which.")
+    else:
+        out.append(f"{d}% of the markers are duplicated. In a {what} this is expected when several isoforms per gene are kept. "
+                   "Keep the longest isoform of each gene and run again before calling it redundancy.")
+    if scores.get("E"):
+        out.append(f"{scores['E']}% of the complete markers contain internal stop codons, a sign of sequence errors or pseudogenes.")
+    out.append("The score covers conserved single-copy genes only. It says nothing about contiguity (N50), base accuracy or "
+               "contamination.")
+    return out
 
 
 def write_report(
@@ -417,26 +494,30 @@ def write_report(
         "%Y-%m-%d %H:%M UTC"
     )
     demo_tag = " (demo)" if is_demo else ""
+    counts = scores.get("counts") or {k: round(scores[k] * scores["n"] / 100) for k in "CSDFM"}
+    source = getattr(args, "input", None) or getattr(args, "busco_dir", None) or "demo_assembly.fna"
     lineage_used = scores.get("lineage", "unknown")
     mode_used = scores.get("mode", getattr(args, "mode", "genome"))
 
     lines: list[str] = [
         "# BUSCO Assessor Report",
         "",
+        *(["> **Demo.** All scores and genes below are invented to show the report. BUSCO was not run.", ""] if is_demo else []),
         f"**Date**: {timestamp}",
         f"**Mode**: {mode_used}{demo_tag}",
         f"**Lineage**: {lineage_used}",
-        f"**Input**: {getattr(args, 'input', 'demo_assembly.fna') or 'demo_assembly.fna'}",
+        f"**Input**: {Path(source).name}",
+        f"**BUSCO version**: {'not run' if is_demo else scores.get('busco_version', 'unknown')}",
         "",
         "## Completeness Summary",
         "",
         "| Metric | Count | Percentage |",
         "|--------|-------|-----------|",
-        f"| Complete (C) | {round(scores['C'] * scores['n'] / 100):.0f} | {scores['C']}% |",
-        f"|   Single-copy (S) | {round(scores['S'] * scores['n'] / 100):.0f} | {scores['S']}% |",
-        f"|   Duplicated (D) | {round(scores['D'] * scores['n'] / 100):.0f} | {scores['D']}% |",
-        f"| Fragmented (F) | {round(scores['F'] * scores['n'] / 100):.0f} | {scores['F']}% |",
-        f"| Missing (M) | {round(scores['M'] * scores['n'] / 100):.0f} | {scores['M']}% |",
+        f"| Complete (C) | {counts['C']} | {scores['C']}% |",
+        f"|   Single-copy (S) | {counts['S']} | {scores['S']}% |",
+        f"|   Duplicated (D) | {counts['D']} | {scores['D']}% |",
+        f"| Fragmented (F) | {counts['F']} | {scores['F']}% |",
+        f"| Missing (M) | {counts['M']} | {scores['M']}% |",
         f"| Total searched (n) | {scores['n']} | — |",
         "",
         f"**Score string**: `{scores['score_string']}`",
@@ -445,27 +526,7 @@ def write_report(
         "",
     ]
 
-    c_pct = scores["C"]
-    if c_pct >= 95:
-        lines.append(
-            f"High completeness ({c_pct}% C) indicates a near-complete assembly for this lineage."
-        )
-    elif c_pct >= 80:
-        lines.append(
-            f"Moderate completeness ({c_pct}% C). The assembly may have fragmented or missing regions."
-        )
-    else:
-        lines.append(
-            f"Low completeness ({c_pct}% C). Consider reassembling or verifying the input FASTA."
-        )
-
-    d_pct = scores["D"]
-    if d_pct > 5:
-        lines.append(
-            f"Duplication rate of {d_pct}% exceeds expected range — check for assembly redundancy."
-        )
-    else:
-        lines.append(f"Duplication rate of {d_pct}% is within expected range.")
+    lines += interpret(scores, mode_used)
 
     if note:
         lines += ["", f"> {note}", ""]
@@ -508,18 +569,24 @@ def write_reproducibility_bundle(
     repro_dir.mkdir(parents=True, exist_ok=True)
 
     # commands.sh
-    demo_flag = " --demo" if is_demo else ""
-    input_flag = f" --input {input_path}" if input_path else ""
-    mode_val = getattr(args, "mode", "genome")
-    output_val = getattr(args, "output", str(output_dir))
+    if is_demo:
+        argv = ["--demo"]
+    elif getattr(args, "busco_dir", None):
+        argv = ["--busco-dir", str(args.busco_dir)]
+    else:
+        argv = ["--input", str(input_path), "--mode", args.mode, "--cpu", str(args.cpu)]
+        for name in ("lineage", "organism", "download_path"):
+            if getattr(args, name, None):
+                argv += ["--" + name.replace("_", "-"), str(getattr(args, name))]
+        for name in ("auto_lineage", "auto_lineage_euk", "auto_lineage_prok", "augustus"):
+            if getattr(args, name, None):
+                argv.append("--" + name.replace("_", "-"))
+    argv += ["--output", str(getattr(args, "output", output_dir))]
     (repro_dir / "commands.sh").write_text(
         "#!/usr/bin/env bash\n"
-        "# Reproduce this BUSCO assessment:\n"
-        f"python skills/busco-assessor/busco_assessor.py"
-        f"{input_flag} --mode {mode_val} --output {output_val}{demo_flag}\n"
-        "\n"
-        "# Raw BUSCO command (real runs only):\n"
-        f"# {' '.join(str(x) for x in cmd)}\n",
+        "# Run from the ClawBio folder:\n"
+        f"python skills/busco-assessor/busco_assessor.py {shlex.join(argv)}\n"
+        + (f"\n# BUSCO command used:\n# {shlex.join(str(x) for x in cmd)}\n" if cmd and not is_demo else ""),
         encoding="utf-8",
     )
 
@@ -530,7 +597,7 @@ def write_reproducibility_bundle(
         "  - conda-forge\n"
         "  - bioconda\n"
         "dependencies:\n"
-        "  - python>=3.10\n"
+        "  - python>=3.11\n"
         "  - busco=6.0.0\n"
         "  - sepp=4.5.5\n",
         encoding="utf-8",
@@ -676,11 +743,36 @@ def run_demo(args: argparse.Namespace) -> None:
     print(f"Demo report written to: {output_dir / 'report.md'}")
 
 
+def write_outputs(args: argparse.Namespace, busco_dir: Path, cmd: list[str], note: str | None = None) -> None:
+    """Report a finished BUSCO folder."""
+    output_dir = Path(args.output)
+    summary_path = find_short_summary(busco_dir)
+    if not summary_path:
+        raise FileNotFoundError(f"No BUSCO short_summary file in {busco_dir}.")
+    scores = parse_short_summary(summary_path)
+    table_path = find_full_table(busco_dir, scores["lineage"])
+    full_table = parse_full_table(table_path) if table_path else []
+    if summary_path.name.startswith("short_summary.generic"):
+        note = (note + " " if note else "") + ("BUSCO could not place the input in a specific lineage, so these are the scores "
+                                               "of a broad dataset.")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_result_json(output_dir, scores, vars(args))
+    write_report(output_dir, scores, full_table, is_demo=False, args=args, note=note)
+    write_reproducibility_bundle(output_dir, cmd=cmd, args=args,
+                                 input_path=Path(args.input) if args.input else None, is_demo=False)
+    print(f"{scores['score_string']}  ({scores['lineage']})")
+    print(f"Report written to: {output_dir / 'report.md'}")
+
+
 def run_pipeline(args: argparse.Namespace) -> None:
+    if args.busco_dir:
+        write_outputs(args, Path(args.busco_dir), cmd=[])
+        return
+    check_fasta(Path(args.input), args.mode)
     if not check_busco():
         print(
-            "ERROR: 'busco' binary not found on PATH. "
-            "Install via: conda install -c bioconda -c conda-forge busco=6.0.0 sepp=4.5.5",
+            "ERROR: 'busco' binary not found on PATH. Nothing was measured. "
+            "Run BUSCO elsewhere and pass its folder with --busco-dir, or install it:  conda install -c bioconda -c conda-forge busco=6.0.0 sepp=4.5.5",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -707,27 +799,8 @@ def run_pipeline(args: argparse.Namespace) -> None:
 
     cmd = build_busco_command(args, lineage_flag, lineage_value, busco_run_dir)
     print(f"Running: {' '.join(cmd)}")
-    run_busco(cmd)
-
-    summary_path = find_short_summary(busco_run_dir)
-    if not summary_path:
-        print("ERROR: BUSCO short_summary.txt not found after run.", file=sys.stderr)
-        sys.exit(1)
-
-    scores = parse_short_summary(summary_path)
-    full_table_path = busco_run_dir / "full_table.tsv"
-    full_table = parse_full_table(full_table_path) if full_table_path.exists() else []
-
-    write_result_json(output_dir, scores, vars(args))
-    write_report(output_dir, scores, full_table, is_demo=False, args=args)
-    write_reproducibility_bundle(
-        output_dir,
-        cmd=cmd,
-        args=args,
-        input_path=Path(args.input),
-        is_demo=False,
-    )
-    print(f"Report written to: {output_dir / 'report.md'}")
+    run_busco(cmd, args.timeout)
+    write_outputs(args, busco_run_dir, cmd)
 
 
 # ---------------------------------------------------------------------------
@@ -794,12 +867,12 @@ def ncbi_taxonomy_lookup(organism_name: str) -> list[dict[str, str]]:
 def ncbi_lineage_to_busco(lineage: list[dict[str, str]]) -> tuple[str, str | None]:
     """Map an NCBI LineageEx list to a BUSCO lineage flag.
 
-    Iterates NCBI_TO_BUSCO from most-specific to least-specific rank.
+    Iterates NCBI_TO_BUSCO from the most specific to the least specific group.
     Returns ("--auto-lineage", None) if nothing matches.
     """
-    lookup = {(e["rank"].lower(), e["name"].lower()) for e in lineage}
-    for rank, name, flag, value in NCBI_TO_BUSCO:
-        if (rank.lower(), name.lower()) in lookup:
+    names = {e["name"].lower() for e in lineage}
+    for _rank, name, flag, value in NCBI_TO_BUSCO:
+        if name in names:
             return flag, value
     return "--auto-lineage", None
 
@@ -853,101 +926,38 @@ def download_and_decompress(url: str, dest_dir: Path) -> Path:
 
 
 def run_demo_live(args: argparse.Namespace) -> None:
-    """Full demo using real S. cerevisiae Mito FASTA from Ensembl Genomes.
+    """Real run on the S. cerevisiae mitochondrial chromosome from Ensembl Genomes.
 
-    Lineage is resolved via NCBI Taxonomy API (falls back to keyword matching).
-    If BUSCO binary is installed, runs BUSCO for real. Otherwise generates
-    realistic synthetic output that reflects actual mito-genome completeness.
+    Lineage comes from NCBI Taxonomy (keyword matching if NCBI cannot be reached). Without the BUSCO program there is
+    no score to report, so it stops with an error instead of making one up.
     """
     output_dir = Path(args.output)
     output_dir.mkdir(parents=True, exist_ok=True)
-
-    # ── Step 1: Download real FASTA ──────────────────────────────────────
-    print(f"\n[1/5] Downloading S. cerevisiae Mito FASTA from Ensembl Genomes...")
+    print("[1/3] Downloading the S. cerevisiae mitochondrial chromosome from Ensembl Genomes...")
     fasta_path = download_and_decompress(DEMO_LIVE_URL, output_dir / "input")
-    seq_count = sum(1 for ln in fasta_path.read_text(encoding="utf-8").splitlines()
-                    if ln.startswith(">"))
-    print(f"       -> {fasta_path.name}  ({seq_count} sequence(s))")
 
-    # ── Step 2: Resolve lineage via NCBI Taxonomy ────────────────────────
-    print(f"\n[2/5] Resolving lineage for '{DEMO_LIVE_ORGANISM}' via NCBI Taxonomy...")
+    print(f"[2/3] Resolving the lineage of '{DEMO_LIVE_ORGANISM}' via NCBI Taxonomy...")
     ncbi_lineage = ncbi_taxonomy_lookup(DEMO_LIVE_ORGANISM)
     if ncbi_lineage:
         lineage_flag, lineage_value = ncbi_lineage_to_busco(ncbi_lineage)
-        source = "NCBI Taxonomy API"
     else:
-        print("       NCBI lookup failed or timed out — falling back to keyword routing.")
+        print("      NCBI lookup failed; using keyword routing.")
         lineage_flag, lineage_value = infer_lineage(DEMO_LIVE_ORGANISM)
-        source = "keyword fallback"
-    print(f"       -> {lineage_flag} {lineage_value or '(auto)'} [{source}]")
+    print(f"      {lineage_flag} {lineage_value or '(auto)'}")
 
-    busco_run_dir = output_dir / "busco_run"
-
-    # ── Step 3: Run BUSCO (if installed) or generate synthetic output ────
-    if check_busco():
-        print(f"\n[3/5] Running BUSCO (real data)...")
-        args_for_run = argparse.Namespace(**vars(args))
-        args_for_run.input = str(fasta_path)
-        args_for_run.mode = "genome"
-        cmd = build_busco_command(args_for_run, lineage_flag, lineage_value, busco_run_dir)
-        print(f"       -> {' '.join(cmd)}")
-        run_busco(cmd)
-        summary_path = find_short_summary(busco_run_dir)
-        if not summary_path:
-            raise RuntimeError("BUSCO short_summary.txt not found after live run.")
-        scores = parse_short_summary(summary_path)
-        full_table = (
-            parse_full_table(busco_run_dir / "full_table.tsv")
-            if (busco_run_dir / "full_table.tsv").exists() else []
+    if not check_busco():
+        raise RuntimeError(
+            "The download and the lineage lookup worked, but BUSCO is not installed, so nothing was measured. "
+            "Use --demo for an example report, or install: conda install -c bioconda -c conda-forge busco=6.0.0 sepp=4.5.5"
         )
-        cmd_for_repro = cmd
-    else:
-        print(
-            "\n[3/5] BUSCO binary not found - generating realistic synthetic output.\n"
-            "       (Install via: conda install -c bioconda -c conda-forge busco=6.0.0 sepp=4.5.5)"
-        )
-        live_scores = dict(DEMO_LIVE_COMPLETENESS)
-        if lineage_value:
-            live_scores["lineage"] = lineage_value
-        make_demo_busco_outputs(busco_run_dir, live_scores, DEMO_LIVE_FULL_TABLE_ROWS)
-        scores = live_scores
-        full_table = parse_full_table(busco_run_dir / "full_table.tsv")
-        cmd_for_repro = [
-            "busco", "-i", str(fasta_path), "-m", "genome",
-            *([ "-l", lineage_value] if lineage_value else [lineage_flag]),
-            "-c", str(getattr(args, "cpu", DEFAULT_CPU)),
-        ]
-
-    # ── Step 4: Write outputs ─────────────────────────────────────────────
-    print("\n[4/5] Writing report and result.json...")
-    args_for_report = argparse.Namespace(**vars(args))
-    args_for_report.input = str(fasta_path)
-    args_for_report.mode = "genome"
-
-    mito_note = (
-        "**Note — Mitochondrial genome only**: "
-        "This demo uses the *S. cerevisiae* mitochondrial chromosome (~85 kb). "
-        f"BUSCO completeness is expected to be very low (~2%) against "
-        f"`saccharomycetes_odb10` (n=2137) because most orthologs are nuclear genes. "
-        "For a full-genome assessment, provide the complete genome FASTA."
-    )
-    write_result_json(output_dir, scores, vars(args_for_report))
-    write_report(
-        output_dir, scores, full_table,
-        is_demo=True, args=args_for_report,
-        note=mito_note,
-    )
-
-    # ── Step 5: Reproducibility bundle ──────────────────────────────────
-    print("\n[5/5] Writing reproducibility bundle...")
-    write_reproducibility_bundle(
-        output_dir,
-        cmd=cmd_for_repro,
-        args=args_for_report,
-        input_path=fasta_path,
-        is_demo=True,
-    )
-    print(f"\nLive demo report: {output_dir / 'report.md'}")
+    print("[3/3] Running BUSCO...")
+    run_args = argparse.Namespace(**vars(args))
+    run_args.input, run_args.mode = str(fasta_path), "genome"
+    setattr(run_args, "lineage", lineage_value)
+    cmd = build_busco_command(run_args, lineage_flag, lineage_value, output_dir / "busco_run")
+    run_busco(cmd, getattr(args, "timeout", DEFAULT_TIMEOUT))
+    write_outputs(run_args, output_dir / "busco_run", cmd, note=(
+        "**Mitochondrial chromosome only.** Almost all marker genes are in the nucleus, so a score near zero is expected here."))
 
 
 # ---------------------------------------------------------------------------
@@ -966,13 +976,14 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Input FASTA file (assembly, transcriptome, or proteins)")
     io_group.add_argument("--output", type=str, required=True,
                           help="Output directory")
+    io_group.add_argument("--busco-dir", dest="busco_dir", type=str, default=None,
+                          help="Finished BUSCO output folder to report instead of running BUSCO")
     io_group.add_argument("--demo", action="store_true",
                           help="Run with synthetic demo data (no BUSCO binary required)")
     io_group.add_argument("--demo-live", dest="demo_live", action="store_true",
                           help=(
-                              "Download real S. cerevisiae Mito FASTA from Ensembl Genomes, "
-                              "resolve lineage via NCBI Taxonomy, and run BUSCO (or generate "
-                              "realistic synthetic output if BUSCO is not installed)"
+                              "Download the S. cerevisiae mitochondrial chromosome, resolve the lineage via NCBI "
+                              "Taxonomy and run BUSCO (needs the network and the BUSCO program)"
                           ))
 
     mode_group = parser.add_argument_group("BUSCO mode")
@@ -997,6 +1008,7 @@ def build_parser() -> argparse.ArgumentParser:
     runtime_group = parser.add_argument_group("Runtime")
     runtime_group.add_argument("--cpu", type=int, default=DEFAULT_CPU,
                                help="Number of CPU threads")
+    runtime_group.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="Seconds to wait for BUSCO")
     runtime_group.add_argument("--download-path", dest="download_path", type=str,
                                default=None, help="Custom BUSCO lineage dataset directory")
     runtime_group.add_argument("--organism", type=str, default=None,
@@ -1016,7 +1028,7 @@ def main() -> None:
             run_demo_live(args)
         else:
             run_pipeline(args)
-    except (ValueError, FileNotFoundError, RuntimeError) as exc:
+    except (ValueError, OSError, RuntimeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)
 

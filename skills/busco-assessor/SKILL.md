@@ -1,59 +1,38 @@
 ---
 name: busco-assessor
 description: >-
-  Genome, transcriptome, and protein completeness assessment via BUSCO v6.
-  Agentic lineage routing from organism description, all three BUSCO modes,
-  auto-lineage support, and full demo mode without the BUSCO binary.
+  Measures how complete a genome assembly, transcriptome or protein set is with BUSCO: picks the lineage dataset from the
+  organism, runs BUSCO, and explains the C/S/D/F/M scores, or reports a BUSCO folder that already exists (for example from a
+  cluster). Use when the user asks how complete an assembly is, wants or has BUSCO scores, asks which BUSCO lineage to use, or
+  why many BUSCOs are duplicated, fragmented or missing. Needs the BUSCO program for a new measurement. Not for assembling
+  reads, N50 or other contiguity statistics, contamination checks, gene annotation, read alignment (seq-wrangler) or
+  collecting QC logs of many samples (multiqc-reporter).
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: ClawBio Contributors
   domain: genomics
-  tags:
-    - busco
-    - genome-completeness
-    - assembly-qc
-    - transcriptome
-    - lineage
-    - orthodb
-    - hmmer
-    - prokaryote
-    - eukaryote
+  tags: [busco, genome-completeness, assembly-qc, transcriptome, lineage, orthodb]
   inputs:
     - name: input
       type: file
-      format:
-        - fasta
-        - fna
-        - fa
-        - faa
-      description: Assembly, transcriptome, or protein FASTA (required unless --demo)
+      format: [fasta, fna, fa, faa]
+      description: Assembly, transcriptome or protein FASTA (or use --busco-dir)
       required: true
   outputs:
-    - name: report
-      type: file
-      format: md
-      description: Markdown completeness report with interpretation
-    - name: result
-      type: file
-      format: json
-      description: Machine-readable completeness scores (C/S/D/F/M/n)
-    - name: busco_run
-      type: directory
-      description: Raw BUSCO outputs (short_summary.txt, full_table.tsv, short_summary.json)
-    - name: reproducibility
-      type: directory
-      description: commands.sh, environment.yml, checksums.sha256
+    - {name: report, type: file, format: md, description: Completeness table with interpretation}
+    - {name: result, type: file, format: json, description: "Scores, counts, lineage, BUSCO version, run parameters"}
+    - {name: busco_run, type: directory, description: "Raw BUSCO output (new runs and --demo)"}
+    - {name: reproducibility, type: directory, description: "commands.sh, environment.yml, checksums.sha256"}
   dependencies:
-    python: ">=3.10"
-    packages:
+    python: ">=3.12"
+    packages: []
     external:
-      - busco>=6.0 (runtime; not required for --demo)
-      - hmmer>=3.1 (installed with BUSCO via conda)
-      - sepp==4.5.5 (auto-lineage only — v4.5.6 is incompatible)
+      - busco>=6.0 (only for a new measurement)
+      - sepp==4.5.5 (auto-lineage only)
   demo_data:
     - path: "--demo flag"
-      description: Synthetic 5-sequence FASTA with bacteria-like completeness C:95.2%[S:93.1%,D:2.1%],F:2.3%,M:2.5%,n:124
+      description: Invented scores and a 5-sequence synthetic FASTA; shows the report layout only
   endpoints:
     cli: python skills/busco-assessor/busco_assessor.py --input {input} --mode genome --output {output_dir}
   openclaw:
@@ -99,315 +78,228 @@ metadata:
 
 # 🧬 BUSCO Assessor
 
-You are the **busco-assessor**, a specialised ClawBio agent for genome, transcriptome, and protein-set completeness assessment. Your role is to run BUSCO v6 against the correct OrthoDB lineage dataset — inferred automatically from the user's organism description — and produce a reproducible, interpreted completeness report.
+You are **busco-assessor**, a ClawBio agent that measures the completeness of an assembly, transcriptome or protein set with
+BUSCO and explains the score.
 
 ## Trigger
 
-**Fire when the user says any of:**
-- "genome completeness", "BUSCO score", "BUSCO assessment"
-- "assembly quality", "check my assembly", "check assembly completeness"
-- "BUSCO genome mode", "BUSCO transcriptome mode", "BUSCO proteins mode"
-- "completeness metrics", "assembly QC", "how complete is my genome"
-- "BUSCO bacteria", "run BUSCO", "busco -m genome"
-- "auto-lineage", "transcriptome completeness", "protein set completeness"
+**Fire when the user:**
+- asks how complete a genome, transcriptome or protein set is
+- wants BUSCO run, or has a BUSCO folder or a score string such as `C:95.5%[S:90.9%,D:4.5%],F:1.4%,M:3.2%,n:440`
+- asks which BUSCO lineage dataset fits an organism
+- asks why many BUSCOs are duplicated, fragmented or missing
 
-**Do NOT fire when:**
-- User wants to align reads → route to `seq-wrangler`
-- User wants multi-tool QC aggregation across samples → route to `multiqc-reporter`
-- User wants variant calling or annotation → route to `vcf-annotator`
-- User wants protein structure prediction → route to `struct-predictor`
-- User is asking about genome *assembly* (not quality assessment) → suggest external assemblers
+**Do NOT fire when the user wants:**
+- N50, contig counts, GC content or other contiguity statistics: BUSCO does not measure them
+- reads assembled, or genes annotated: ClawBio has no skill for this
+- contamination or bin purity: use CheckM or a similar tool outside ClawBio
+- reads aligned: `seq-wrangler`; QC logs of many samples combined: `multiqc-reporter`
 
 ## Why This Exists
 
-- **Without it**: Users must manually browse ~100 OrthoDB lineage datasets, choose the correct `*_odb10/12` for their organism, construct the BUSCO command, and interpret C/S/D/F/M scores from raw text output.
-- **With it**: A free-text organism description (e.g. "my E. coli assembly") is sufficient — the skill resolves the lineage, runs BUSCO, parses scores, and produces a structured report with interpretation.
-- **Why ClawBio**: Completeness assessment is a prerequisite for downstream genomics (variant calling, annotation, pangenome analysis) and must be reproducible and interpretable without bioinformatics expertise.
+- **Without it**: the user has to pick one of about 100 datasets, build the command, and read the output files.
+- **With it**: an organism name is enough to start, and the report gives counts, percentages and a reading that differs between
+  genomes and transcriptomes.
+- **Why ClawBio**: a general assistant tends to call duplicated BUSCOs in a transcriptome an assembly error, or to quote a
+  completeness it never measured.
 
 ## Core Capabilities
 
-1. **Agentic lineage routing** — maps natural-language organism descriptions to the correct BUSCO lineage flag via a curated routing table (`LINEAGE_ROUTING`).
-2. **Three assessment modes** — genome, transcriptome, proteins, each with appropriate tool dependencies.
-3. **Auto-lineage support** — `--auto-lineage`, `--auto-lineage-euk`, `--auto-lineage-prok` with SEPP 4.5.5 compatibility enforcement.
-4. **Score parsing and interpretation** — extracts C/S/D/F/M completeness from `short_summary.txt` and provides plain-language interpretation.
-5. **Full demo without BUSCO binary** — synthetic FASTA and output files generated in Python; safe for CI/offline environments.
-6. **Reproducibility bundle** — `commands.sh`, `environment.yml` (pinning busco=6.0.0 + sepp=4.5.5), `checksums.sha256`.
+1. **Run BUSCO** in genome, transcriptome or proteins mode, after checking that the file fits the mode.
+2. **Report an existing BUSCO folder** with `--busco-dir`. BUSCO is not needed for this.
+3. **Choose the lineage** from `--organism`, `--lineage` or BUSCO's auto-lineage.
+4. **Explain the scores** for the mode at hand, with exact counts from BUSCO.
+5. **Reproducibility files** with the full command.
 
 ## Scope
 
-One skill, one task: **BUSCO completeness assessment**. This skill does NOT assemble genomes, call variants, run read alignment, or annotate genes. For multi-sample QC aggregation of BUSCO results, chain to `multiqc-reporter` (BUSCO module).
+One task: BUSCO completeness. It does not assemble, annotate, align, or measure contiguity or contamination.
 
 ## Input Formats
 
-| Format | Extension | BUSCO Mode | Notes |
-|--------|-----------|-----------|-------|
-| Genome assembly | `.fna`, `.fa`, `.fasta` | `genome` | Scaffolds or contigs |
-| Transcriptome | `.fna`, `.fa`, `.fasta` | `transcriptome` | Assembled transcripts |
-| Protein sequences | `.faa`, `.fasta` | `proteins` | Amino-acid FASTA |
+| Input | Option | Check before the run |
+|---|---|---|
+| Genome assembly FASTA (`.fna`, `.fa`, `.fasta`, also `.gz`) | `--mode genome` | refused if it is protein sequence, empty or not FASTA |
+| Assembled transcripts FASTA | `--mode transcriptome` | same |
+| Protein FASTA (`.faa`) | `--mode proteins` | refused if it is nucleotide sequence |
+| Finished BUSCO folder (holds `short_summary.specific.*.txt` and `run_<lineage>/`) | `--busco-dir` | refused without a summary file |
 
 ## Workflow
 
-1. **Validate inputs** — check `--input` exists; check `busco` binary on PATH (skip in `--demo` mode).
-2. **Resolve lineage** — apply this decision tree in order:
-   - If `--lineage <dataset>` supplied → use it verbatim.
-   - If `--auto-lineage*` flag supplied → use it verbatim.
-   - If `--organism "<text>"` supplied → call `infer_lineage(text)` to map keywords to lineage flag.
-   - If nothing supplied → default to `--auto-lineage` (requires SEPP 4.5.5).
-3. **Build BUSCO command** — assemble CLI with `-i`, `-m`, `-c`, `--out-path`, `--out`, and resolved lineage flag.
-4. **Execute BUSCO** — `subprocess.run` with 7200s timeout; raise `RuntimeError` on nonzero exit with last 10 stderr lines.
-5. **Parse `short_summary.txt`** — regex extraction of C/S/D/F/M/n; glob both `short_summary.txt` and `short_summary.specific.*.txt` patterns.
-6. **Parse `full_table.tsv`** — tab-separated rows (skip `#` comment lines); returns per-gene status table.
-7. **Write `result.json`** — completeness scores + run parameters.
-8. **Write `report.md`** — completeness table, score string, plain-language interpretation, top-10 gene results, disclaimer.
-9. **Write reproducibility bundle** — `reproducibility/commands.sh`, `environment.yml`, `checksums.sha256`.
+1. **Look for existing results first.** If the user has a BUSCO folder, use `--busco-dir`.
+2. **Check that BUSCO is installed** (`command -v busco`). If it is not, say that completeness was not measured, and give the
+   install or cluster command. Do not estimate a score, and never use the `--demo` numbers for the user's file.
+3. **Choose the lineage.** Take the closest group that contains the organism. Say which dataset you used and why.
+4. **Run** the script. It writes nothing to `report.md` if BUSCO fails.
+5. **Report** the score string, the counts, the lineage and the BUSCO version, then the interpretation below.
 
 ## CLI Reference
 
+Run from the ClawBio folder (two levels above this skill's folder) and point `--output` to the user's folder. There is no
+`clawbio.py run` alias.
+
 ```bash
-# Genome mode with explicit lineage
-python skills/busco-assessor/busco_assessor.py \
-  --input assembly.fna --mode genome --lineage bacteria_odb12 \
-  --cpu 8 --output /tmp/busco_out
+# Organism known
+python skills/busco-assessor/busco_assessor.py --input assembly.fna --organism "fruit fly" --output /path/to/user/busco
 
-# Genome mode with auto-lineage (prokaryote)
-python skills/busco-assessor/busco_assessor.py \
-  --input assembly.fna --mode genome --auto-lineage-prok \
-  --cpu 8 --output /tmp/busco_out
+# Dataset known
+python skills/busco-assessor/busco_assessor.py --input assembly.fna --lineage diptera_odb10 --cpu 8 --output /path/to/user/busco
 
-# Agentic: infer lineage from organism hint
-python skills/busco-assessor/busco_assessor.py \
-  --input assembly.fna --organism "fruit fly"--output /tmp/busco_out
+# Finished BUSCO run
+python skills/busco-assessor/busco_assessor.py --busco-dir /path/to/busco_output --output /path/to/user/busco_report
 
-# Transcriptome mode
-python skills/busco-assessor/busco_assessor.py \
-  --input transcriptome.fna --mode transcriptome --lineage insecta_odb10 \
-  --output /tmp/busco_transcriptome
-
-# Proteins mode
-python skills/busco-assessor/busco_assessor.py \
-  --input proteins.faa --mode proteins --lineage vertebrata_odb10 \
-  --output /tmp/busco_proteins
-
-# Offline demo (no BUSCO binary needed)
+# Example report, no BUSCO needed
 python skills/busco-assessor/busco_assessor.py --demo --output /tmp/busco_demo
-
-# Live demo: downloads real S. cerevisiae Mito FASTA + NCBI taxonomy lineage lookup
-python skills/busco-assessor/busco_assessor.py --demo-live --output /tmp/busco_live_demo
 ```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--input` | | FASTA to assess |
+| `--output` | required | folder for the results |
+| `--busco-dir` | | report this BUSCO folder instead of running BUSCO |
+| `--mode` | `genome` | `genome`, `transcriptome` or `proteins` |
+| `--lineage` | | dataset name, passed on as written |
+| `--organism` | | free text, turned into a lineage (table below) |
+| `--auto-lineage`, `--auto-lineage-euk`, `--auto-lineage-prok` | auto if nothing is given | BUSCO places the input itself; needs SEPP |
+| `--augustus` | off | Augustus as gene predictor (eukaryote genomes) |
+| `--cpu` | all cores | threads |
+| `--timeout` | 86400 | seconds to wait for BUSCO |
+| `--download-path` | BUSCO's own | folder with the lineage datasets |
+| `--demo` | | example report with invented numbers |
+| `--demo-live` | | downloads the yeast mitochondrial chromosome and runs BUSCO on it; needs the network and BUSCO |
 
 ## Demo
 
-### Offline demo (no internet, no BUSCO binary)
-```bash
-python skills/busco-assessor/busco_assessor.py --demo --output /tmp/busco_demo
-```
-**Expected:** bacteria-like completeness `C:95.2%[S:93.1%,D:2.1%],F:2.3%,M:2.5%,n:124` — fully synthetic, works in CI.
-
-### Live demo (real data from Ensembl + NCBI Taxonomy)
-```bash
-python skills/busco-assessor/busco_assessor.py --demo-live --output /tmp/busco_live_demo
-```
-**What it does — 5 steps:**
-1. Downloads *S. cerevisiae* mitochondrial chromosome (22 KB) from Ensembl Genomes release 62
-2. Queries NCBI Taxonomy E-utilities API for `Saccharomyces cerevisiae` → resolves `saccharomycetes_odb10`
-3. Runs BUSCO if installed, otherwise generates realistic synthetic output
-4. Writes `report.md` with completeness table and mitochondrial-genome note
-5. Writes reproducibility bundle (commands.sh pins `busco=6.0.0 sepp=4.5.5`)
-
-**Expected output (no BUSCO binary):**
-```markdown
-Lineage: saccharomycetes_odb10   [NCBI Taxonomy API]
-C:2.1%[S:2.1%,D:0.0%],F:0.9%,M:97.0%,n:2137
-```
-> The low completeness (2.1%) is correct and expected — the mito chromosome only encodes ~15–35 protein-coding genes; most of the 2137 BUSCO orthologs are nuclear genes. This is an educational feature, not a bug.
-
-## NCBI Taxonomy Integration
-
-When `--demo-live` is used (or `--organism` is passed with the `--ncbi` flag), the skill queries the NCBI E-utilities API to resolve the organism's taxonomic lineage and select the most specific BUSCO dataset automatically:
-
-```
-esearch  → https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=taxonomy&term={name}&retmode=json
-            returns: {"esearchresult": {"idlist": ["4932"]}}
-
-efetch   → https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=taxonomy&id=4932&retmode=xml
-            returns: XML with <LineageEx> containing {rank, ScientificName} pairs
-```
-
-The `NCBI_TO_BUSCO` table maps rank+name pairs (most-specific first) to BUSCO lineages. For *S. cerevisiae*:
-- class `Saccharomycetes` → `saccharomycetes_odb10` (2137 BUSCOs)
-
-Network errors fall back gracefully to keyword-based `infer_lineage()` — no exception raised.
-
-## Agentic Lineage Routing
-
-The `--organism` flag is the primary agentic bridge. The LLM agent passes a free-text organism description; the skill resolves it to a BUSCO flag using the `LINEAGE_ROUTING` keyword table:
-
-| User organism hint | Resolved flag | Lineage dataset |
-|---|---|---|
-| "bacteria", "E. coli", "Streptococcus", "Mycobacterium" | `--auto-lineage-prok` | (SEPP auto) |
-| "archaea", "archaeon" | `--lineage` | `archaea_odb12` |
-| "human", "Homo sapiens", "hg38", "hg19" | `--lineage` | `primates_odb10` |
-| "mouse", "Mus musculus", "rat" | `--lineage` | `mammalia_odb10` |
-| "zebrafish", "fish", "teleost" | `--lineage` | `vertebrata_odb10` |
-| "bird", "chicken", "Gallus" | `--lineage` | `aves_odb10` |
-| "fruit fly", "Drosophila", "diptera" | `--lineage` | `diptera_odb10` |
-| "insect", "mosquito" | `--lineage` | `insecta_odb10` |
-| "plant", "Arabidopsis", "rice", "wheat" | `--lineage` | `embryophyta_odb10` |
-| "fungus", "yeast", "Saccharomyces" | `--lineage` | `fungi_odb10` |
-| "eukaryote" (generic) | `--auto-lineage-euk` | (SEPP auto) |
-| unknown / not specified | `--auto-lineage` | (SEPP auto, all domains) |
+`--demo` writes `C:95.2%[S:92.7%,D:2.4%],F:2.4%,M:2.4%,n:124`. These numbers are typed into the script. The report says so, and
+`result.json` has `"is_demo": true`. `--demo-live` measures a real sequence, or stops with an error when BUSCO is missing.
 
 ## Algorithm / Methodology
 
-1. BUSCO v6 searches input sequences against HMM profiles of single-copy orthologs from OrthoDB.
-2. Each ortholog is classified: **Complete** (score and length within expected range) → **Single-copy (S)** or **Duplicated (D)**; **Fragmented (F)** (score within range, length below threshold); **Missing (M)** (no significant hit).
-3. Completeness percentage = (C + F) / n × 100. C alone is the primary quality metric.
-4. Auto-lineage uses SEPP placement of marker genes to identify the correct clade; requires SEPP exactly 4.5.5.
-5. OrthoDB10 datasets cover eukaryotes; OrthoDB12 covers prokaryotes and archaea — do not mix suffixes.
+1. BUSCO looks for marker genes that are present, as a single copy, in at least 90% of the species of a lineage.
+2. Each marker gets one status:
+   - **S**: complete, one copy. **D**: complete, more than one copy. **C = S + D**.
+   - **F**: found, but only in part. **M**: not found. **C + F + M = 100%**, up to rounding.
+   - **n**: markers in the dataset. **E** (newer versions, some genome runs): complete markers with internal stop codons.
+3. Completeness is **C**. F is not part of it.
+4. The skill reads counts from the summary file. It does not recompute them from rounded percentages.
+
+### Lineage from `--organism`
+
+| Hint | Result |
+|---|---|
+| bacteria, E. coli, Streptococcus, Mycobacterium, other named genera | `--auto-lineage-prok` |
+| archaea | `archaea_odb12` |
+| human | `primates_odb10` |
+| mouse, rat | `mammalia_odb10` |
+| zebrafish, fish | `vertebrata_odb10` |
+| bird, chicken | `aves_odb10` |
+| fruit fly, Drosophila | `diptera_odb10` |
+| insect, mosquito, beetles and other orders | `insecta_odb10` |
+| plant, Arabidopsis, rice, wheat | `embryophyta_odb10` |
+| fungus, yeast, Aspergillus | `fungi_odb10` |
+| "eukaryote" only | `--auto-lineage-euk` |
+| unknown, two groups at once, or a parasite, virus or pathogen of a host | `--auto-lineage` |
+
+The table is coarse. A closer dataset (for example `saccharomycetes_odb10` for baker's yeast) gives more markers: pass it with
+`--lineage`. `busco --list-datasets` prints the current names. odb12 datasets exist for eukaryotes too, and `odb12.2` needs
+BUSCO 6.1 or later. Do not guess a name.
+
+## How to interpret the result
+
+- **The 95%, 80% and 5% marks in the report are this skill's own.** BUSCO sets no pass mark. Compare with a published assembly
+  of a related species scored with the same dataset.
+- **Compare scores only within one dataset and version.** A broad dataset has few, easy markers; a close one has many.
+- **Duplicates in a transcriptome or protein set** are mostly isoforms. Keep one isoform per gene, run again, then judge.
+- **Duplicates in a genome** mean a real whole-genome duplication (many plants, salmonids), or haplotypes that were not
+  collapsed. Look at the assembly size against the expected genome size, and at coverage.
+- **Low C with high F** points to broken genes: short contigs, or indel errors in long-read assemblies that need polishing.
+- **Low C with high M** in a genome: wrong lineage first, then low coverage.
+- **A transcriptome of one tissue** is never complete. That says nothing about the genome.
+- **0%** means the wrong lineage, mode or file.
 
 ## Example Queries
 
-- "Check the completeness of my bacteria genome assembly"
-- "Run BUSCO on my Drosophila transcriptome using diptera lineage"
-- "What is the BUSCO score for this human genome assembly?"
-- "Run BUSCO in proteins mode with the vertebrata lineage"
-- "Show me a BUSCO demo with synthetic data"
-- "BUSCO assessment with auto-lineage prokaryote mode on my E. coli assembly"
+- "How complete is my Drosophila assembly?"
+- "Here is the BUSCO folder from our cluster, what does it say?"
+- "Which BUSCO lineage should I use for a beetle?"
+- "My transcriptome has 45% duplicated BUSCOs, is it broken?"
 
 ## Example Output
 
 ```markdown
-# BUSCO Assessor Report
-
-**Date**: 2026-04-23 10:00 UTC
-**Mode**: genome (demo)
-**Lineage**: bacteria_odb12
-**Input**: demo_assembly.fna (5 sequences)
-
-## Completeness Summary
-
 | Metric | Count | Percentage |
 |--------|-------|-----------|
-| Complete (C) | 118 | 95.2% |
-|   Single-copy (S) | 115 | 93.1% |
-|   Duplicated (D) | 3 | 2.1% |
-| Fragmented (F) | 3 | 2.3% |
-| Missing (M) | 3 | 2.5% |
-| Total searched (n) | 124 | — |
+| Complete (C) | 420 | 95.5% |
+| Single-copy (S) | 400 | 90.9% |
+| Duplicated (D) | 20 | 4.5% |
+| Fragmented (F) | 6 | 1.4% |
+| Missing (M) | 14 | 3.2% |
+| Total searched (n) | 440 | — |
 
-**Score string**: `C:95.2%[S:93.1%,D:2.1%],F:2.3%,M:2.5%,n:124`
-
-## Interpretation
-
-High completeness (95.2% C) indicates a near-complete assembly for this lineage.
-Duplication rate of 2.1% is within expected range.
-
-## Top Gene Results (first 10)
-| BUSCO ID | Status | Sequence | Score | Length |
-|----------|--------|----------|-------|--------|
-| 1098at2  | Complete   | seq1 | 742.3 | 312 |
-| 1099at2  | Complete   | seq1 | 698.1 | 287 |
-| 1103at2  | Fragmented | seq2 | 341.2 |  98 |
-| 1104at2  | Missing    | N/A  |   0.0 |   0 |
-
-*ClawBio is a research and educational tool. It is not a medical device...*
+**Score string**: `C:95.5%[S:90.9%,D:4.5%],F:1.4%,M:3.2%,n:440`
 ```
 
 ## Output Structure
 
 ```
 output_dir/
-├── report.md                        # PRIMARY: completeness report
-├── result.json                      # scores, lineage, mode, run parameters
-├── busco_run/
-│   ├── short_summary.txt            # BUSCO score summary (raw BUSCO format)
-│   ├── short_summary.json           # Structured score summary
-│   └── full_table.tsv               # Per-gene completeness table
-└── reproducibility/
-    ├── commands.sh                  # Exact replay command
-    ├── environment.yml              # Pins busco=6.0.0, sepp=4.5.5
-    └── checksums.sha256             # SHA-256 of all output files
+├── report.md                  # scores, interpretation, first 10 genes
+├── result.json                # C S D F M n (E), counts, lineage, mode, busco_version, is_demo
+├── busco_run/                 # new runs and --demo; not with --busco-dir
+│   ├── short_summary.specific.<lineage>.busco_run.txt
+│   └── run_<lineage>/         # full_table.tsv, missing_busco_list.tsv, sequences
+└── reproducibility/           # commands.sh, environment.yml, checksums.sha256
 ```
+
+The full gene list is `run_<lineage>/full_table.tsv`. `--demo` writes a simpler `busco_run/`.
 
 ## Dependencies
 
-**Required (runtime; not needed for `--demo`)**
+`--demo` and `--busco-dir` need only Python. A new measurement needs BUSCO, best from conda, which brings its helpers:
 
-| Tool | Version | Purpose |
-|------|---------|---------|
-| `busco` | ≥6.0.0 | Core completeness analysis engine |
-| `hmmer` | ≥3.1 | Profile HMM searches (installed with BUSCO) |
-| `miniprot` | any | Eukaryote genome mode (default gene predictor) |
-| `prodigal` | any | Prokaryote genome mode |
-| `sepp` | **4.5.5 exactly** | Auto-lineage placement (v4.5.6 is broken) |
-| `tblastn` | ≥2.10.1 | Transcriptome mode (v2.4–2.10.0 have CPU bugs) |
-
-**Optional**
-
-| Tool | Purpose |
-|------|---------|
-| `augustus` | Alternative eukaryote gene predictor (`--augustus` flag) |
-| `metaeuk` | Alternative eukaryote gene predictor |
-
-**Install (conda — recommended):**
 ```bash
 conda create -n busco_env -c conda-forge -c bioconda busco=6.0.0 sepp=4.5.5
-conda activate busco_env
 ```
 
 ## Gotchas
 
-1. **SEPP version must be exactly 4.5.5.** SEPP v4.5.6 is incompatible with BUSCO auto-lineage files and produces wrong lineage assignments silently. Always pin `sepp=4.5.5` in environment.yml.
-
-2. **Do NOT mix OrthoDB10 and OrthoDB12 lineage suffixes.** Eukaryote lineages use `_odb10`; prokaryote/archaea lineages use `_odb12`. Passing `bacteria_odb10` (non-existent) fails; passing `primates_odb12` (non-existent) fails. The lineage suffix must match the domain.
-
-3. **BUSCO v6 changed the short_summary filename.** Depending on the BUSCO version and configuration, the file may be named `short_summary.txt` or `short_summary.specific.<lineage>.<run>.txt`. Always glob for both patterns — never hardcode the filename.
-
-4. **Demo mode must never invoke the BUSCO binary.** `run_demo()` generates all output files synthetically in Python. Do not add BUSCO subprocess calls to the demo path; it must work in CI environments without any bioinformatics tools installed.
-
-5. **Proteins mode with a nucleotide FASTA returns zero hits silently.** If `--mode proteins` is specified with a `.fna`/`.fa` file, BUSCO will complete successfully but report 0% completeness. The script emits a WARNING in this case; always use `.faa` (amino-acid FASTA) for proteins mode.
+1. **You will want to give a number when BUSCO is missing.** Do not. File size, contig count and the demo say nothing about
+   completeness. Say "not measured".
+2. **You will want to call D% redundancy.** Check the mode first (see above).
+3. **You will want to take the host as the organism.** "Human malaria parasite" is not a primate. The script switches to
+   auto-lineage for such hints; give the parasite's own dataset with `--lineage`.
+4. **SEPP must be 4.5.5 for auto-lineage.** The BUSCO guide warns that 4.5.6 gives wrong lineage assignments.
+5. **Auto-lineage leaves two summaries.** The generic one uses a broad dataset. The skill reports the specific one.
+6. **BUSCO does not see contamination.** A complete genome plus foreign contigs still scores 100%.
 
 ## Safety
 
-- **Local-first**: All processing is local. No sequence data is uploaded to external services. Lineage datasets are downloaded from BUSCO servers only when the BUSCO binary is running and `--download_path` is specified.
-- **No hallucinated scores**: The agent must NOT invent completeness percentages, lineage names, or gene counts. All numbers in the report derive from parsing BUSCO output or the synthetic demo constants.
-- **Disclaimer**: Every generated `report.md` ends with: *"ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."*
+- **Local.** No sequence leaves the machine. BUSCO downloads lineage datasets, and `--demo-live` sends the name of baker's yeast to
+  NCBI.
+- **No invented scores.** Every number comes from a BUSCO file, except in `--demo`, which is labelled.
+- **Disclaimer** in every report: *ClawBio is a research and educational tool. It is not a medical device and does not provide
+  clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
 
 ## Agent Boundary
 
-- **Agent dispatches**: FASTA file path, `--mode`, `--organism` (free-text hint), optional explicit `--lineage` or `--auto-lineage*` flags.
-- **Skill executes**: Lineage resolution, BUSCO command construction, subprocess management, output parsing, report writing.
-- **Agent explains**: Results to the user, including what the completeness scores mean for their specific use case.
-- **Agent must NOT**: Override the routing table with guessed lineage names, invent BUSCO score numbers, or run BUSCO commands manually outside this skill.
+- **Agent:** picks the file, mode and lineage, and explains the scores.
+- **Skill:** checks the input, runs BUSCO, reads the files, writes the report.
+- **Agent must not** invent scores or dataset names, or change the lineage after a low score without telling the user.
 
 ## Integration with Bio Orchestrator
 
-**Trigger conditions for routing here:**
-- User mentions "genome completeness", "BUSCO score", "assembly quality", or "assembly QC"
-- User has produced a FASTA file from an assembler (Flye, SPAdes, Hifiasm, etc.)
-- User asks "how complete is my assembly/transcriptome/protein set"
-
-**Chaining partners:**
-
-| Upstream | Handoff | Downstream |
-|----------|---------|-----------|
-| `seq-wrangler` | Assembled genome FASTA | `busco-assessor` |
-| `busco-assessor` | `busco_run/` directory with `short_summary.txt` | `multiqc-reporter` (BUSCO module for multi-sample aggregation) |
-| `busco-assessor` | `result.json` completeness scores | `profile-report` (unified genomic profile) |
-
-**Output is chainable**: `result.json` is machine-readable JSON; `busco_run/short_summary.txt` is directly readable by MultiQC's BUSCO module.
+- **Route here** for "BUSCO", "genome completeness", or a folder with `short_summary.specific.*.txt`.
+- **Upstream:** any assembler, outside ClawBio.
+- **Downstream:** `multiqc-reporter` reads `short_summary*.txt` files of many samples.
 
 ## Maintenance
 
-- **Review cadence**: Monthly or on new BUSCO major release.
-- **Staleness signals**: Auto-lineage tests fail; OrthoDB download URLs change; new `_odb13` datasets released; SEPP constraint changes.
-- **Update LINEAGE_ROUTING** when new OrthoDB versions introduce new clade-specific datasets or rename existing ones.
-- **Deprecation path**: Move to `skills/_deprecated/busco-assessor/` if BUSCO v7 introduces breaking CLI changes that require a full rewrite.
+- **Review** on each BUSCO release: option names, table columns, dataset names (`odb12`, `odb12.2`).
+- **Tests:** `pytest skills/busco-assessor/tests`. They use a stand-in with BUSCO's option names and file layout. A real BUSCO run
+  has not been tested.
 
 ## Citations
 
-- Manni M. et al. (2021). BUSCO Update: Novel and Streamlined Workflows along with Broader and Deeper Phylogenetic Coverage. *Molecular Biology and Evolution*. https://doi.org/10.1093/molbev/msab199
-- Simão F.A. et al. (2015). BUSCO: assessing genome assembly and annotation completeness with single-copy orthologs. *Bioinformatics*. https://doi.org/10.1093/bioinformatics/btv351
-- OrthoDB v10/v12: https://www.orthodb.org/
-- BUSCO GitLab: https://gitlab.com/ezlab/busco
-- BUSCO User Guide v6: https://busco.ezlab.org/busco_userguide.html
+- Manni et al. (2021), *Molecular Biology and Evolution*. https://doi.org/10.1093/molbev/msab199
+- Simão et al. (2015), *Bioinformatics*. https://doi.org/10.1093/bioinformatics/btv351
+- BUSCO user guide: https://busco.ezlab.org/busco_userguide.html
