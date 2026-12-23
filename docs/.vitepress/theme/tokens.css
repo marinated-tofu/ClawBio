@@ -29,15 +29,13 @@
   /* neutrals, light to dark */
   --cb-palette-white: #fff;
   --cb-palette-gray-50: #f8f8f8;
-  --cb-palette-gray-75: #fafafa;
-  --cb-palette-gray-100: #f5f5f5;
-  --cb-palette-gray-200: #ededed;
-  --cb-palette-gray-250: #dadada;
+  --cb-palette-gray-75: #f7f7f7;
+  --cb-palette-gray-100: #eee;
+  --cb-palette-gray-200: #e7e7e7;
+  --cb-palette-gray-250: #d4d4d4;
   --cb-palette-gray-300: #cacaca;
   --cb-palette-gray-400: #a3a3a3;
-  --cb-palette-gray-450: #8f8f8f;
   --cb-palette-gray-500: #7f7f7f;
-  --cb-palette-gray-550: #707070;
   --cb-palette-gray-600: #585858;
   --cb-palette-gray-650: #4d4d4d;
   --cb-palette-gray-800: #2b2b2b;
@@ -49,13 +47,13 @@
 
   /* the green of the rex: accent on dark (400), on light (750), and their soft grounds */
   --cb-palette-green-50: #e8fbeb;
-  --cb-palette-green-100: #e3f6e8;
+  --cb-palette-green-100: #d0f7d6;
   --cb-palette-green-200: #abeeb8;
   --cb-palette-green-300: #78e292;
   --cb-palette-green-400: #48d373;
-  --cb-palette-green-600: #00853a;
+  --cb-palette-green-550: #22a853;
+  --cb-palette-green-600: #139948;
   --cb-palette-green-700: #137738;
-  --cb-palette-green-750: #007a33;
   --cb-palette-green-900: #115629;
   --cb-palette-green-950: #06210d;
 
@@ -92,7 +90,6 @@
 
   /* the four chart series, in order: 500 on dark, 600 on light */
   --cb-palette-chart-green-500: #28bc5e;
-  --cb-palette-chart-green-600: #139948;
   --cb-palette-chart-blue-500: #3b82f6;
   --cb-palette-chart-blue-600: #2563eb;
   --cb-palette-chart-pink-500: #de6c9e;
@@ -310,30 +307,28 @@
 
 /* ---------- 3. roles: light ---------- */
 :root:not(.dark) {
-  --cb-bg: var(--cb-palette-white);
-  --cb-bg-alt: var(--cb-palette-gray-75);
-  --cb-bg-2: var(--cb-palette-gray-100);
+  --cb-bg: var(--cb-palette-gray-75);
+  --cb-bg-alt: var(--cb-palette-gray-100);
+  --cb-bg-2: var(--cb-palette-white);
   --cb-bg-3: var(--cb-palette-gray-200);
-  --cb-raised: var(--cb-bg);
+  --cb-panel: var(--cb-bg-2);
   --cb-bg-code: var(--cb-bg-2);
   --cb-border: var(--cb-palette-gray-250);
-  --cb-border-strong: var(--cb-palette-gray-450);
-  --cb-svg-bg: var(--cb-bg);
+  --cb-border-strong: var(--cb-palette-gray-500);
+  --cb-svg-bg: var(--cb-bg-2);
   --cb-text: var(--cb-palette-gray-950);
   --cb-text-body: var(--cb-palette-gray-800);
   --cb-text-muted: var(--cb-palette-gray-650);
-  --cb-accent: var(--cb-palette-green-750);
+  --cb-accent: var(--cb-palette-green-700);
   --cb-accent-hover: var(--cb-palette-green-900);
   --cb-accent-soft: var(--cb-palette-green-100);
   --cb-accent-line: var(--cb-border-strong);
-  --cb-on-accent: var(--cb-bg);
+  --cb-on-accent: var(--cb-bg-2);
 
-  /* what to press, and the bands that ask for it: black here, the green in the dark */
-  --cb-action: var(--cb-text);
-  --cb-action-hover: var(--cb-text-body);
-  --cb-on-action: var(--cb-bg);
-  --cb-band: var(--cb-text);
-  --cb-on-band: var(--cb-bg);
+  /* what to press, and the bands that ask for it: the same green in both modes */
+  --cb-action: var(--cb-palette-green-400);
+  --cb-action-hover: var(--cb-palette-green-300);
+  --cb-on-action: var(--cb-palette-green-950);
   --cb-link: var(--cb-accent);
   --cb-link-hover: var(--cb-accent-hover);
   --cb-focus: var(--cb-accent);
@@ -342,8 +337,8 @@
 
   /* what is switched off or not chosen: a shape's fill, how strong it is, and how much of its own colour it keeps */
   --cb-idle: var(--cb-border-strong);
-  --cb-dim: 1;
-  --cb-dim-hue: 0%;
+  --cb-dim: 0.7;
+  --cb-dim-hue: 100%;
 
   /* status (alerts, benchmark pills) */
   --cb-warn: var(--cb-palette-amber-700);
@@ -357,14 +352,14 @@
   --cb-intermediate-bg: var(--cb-warn-soft);
   --cb-advanced-bg: var(--cb-danger-soft);
 
-  /* the landing page: the helix's five inks, faint to strong, and the rexes */
-  --cb-helix-1: var(--cb-palette-gray-550);
-  --cb-helix-2: var(--cb-palette-green-600);
-  --cb-helix-3: var(--cb-accent);
-  --cb-helix-4: var(--cb-text-body);
-  --cb-helix-5: var(--cb-text);
-  --cb-rex-deep: var(--cb-text);
-  --cb-rex-pale: var(--cb-helix-2);
+  /* the pictures' green (rexes, icons, squares), the helix's inks from faint to strong, and the other rexes */
+  --cb-helix-1: var(--cb-art);
+  --cb-helix-2: var(--cb-helix-1);
+  --cb-art: var(--cb-palette-green-600);
+  --cb-helix-4: var(--cb-accent-hover);
+  --cb-helix-5: var(--cb-on-action);
+  --cb-rex-deep: var(--cb-on-action);
+  --cb-rex-pale: var(--cb-palette-green-550);
   --cb-crown: var(--cb-palette-amber-600);
   --cb-pupil: var(--cb-bg);
   --cb-eye: var(--cb-text);
@@ -384,7 +379,7 @@
   --cb-theme-lab: var(--cb-text-muted);
 
   /* the demos' pictures (SkillDemo.vue): a dimmer green, a sheet of paper, a stained tissue */
-  --cb-accent-dim: var(--cb-helix-2);
+  --cb-accent-dim: var(--cb-rex-pale);
   --cb-paper: var(--cb-bg-3);
   --cb-on-paper: var(--cb-text);
   --cb-paper-mark: var(--cb-border-strong);
@@ -392,7 +387,7 @@
   --cb-nucleus: var(--cb-palette-stain-700);
 
   /* charts: the series colours, always in this order (design-system/charts.md) */
-  --cb-chart-1: var(--cb-palette-chart-green-600);
+  --cb-chart-1: var(--cb-art);
   --cb-chart-2: var(--cb-palette-chart-blue-600);
   --cb-chart-3: var(--cb-palette-chart-pink-600);
   --cb-chart-4: var(--cb-palette-chart-violet-600);
@@ -404,7 +399,7 @@
   --cb-bg-alt: var(--cb-palette-gray-925);
   --cb-bg-2: var(--cb-palette-gray-900);
   --cb-bg-3: var(--cb-palette-gray-850);
-  --cb-raised: var(--cb-bg-2);
+  --cb-panel: var(--cb-bg);
   --cb-bg-code: var(--cb-palette-gray-975);
   --cb-border: var(--cb-palette-gray-800);
   --cb-border-strong: var(--cb-palette-gray-600);
@@ -422,8 +417,6 @@
   --cb-action: var(--cb-accent);
   --cb-action-hover: var(--cb-accent-hover);
   --cb-on-action: var(--cb-on-accent);
-  --cb-band: var(--cb-accent);
-  --cb-on-band: var(--cb-on-accent);
   --cb-link: var(--cb-accent);
   --cb-link-hover: var(--cb-accent-hover);
   --cb-focus: var(--cb-accent);
@@ -447,10 +440,10 @@
   --cb-intermediate-bg: var(--cb-warn-soft);
   --cb-advanced-bg: var(--cb-danger-soft);
 
-  /* the landing page: the helix's five inks, faint to strong, and the rexes */
+  /* the pictures' green (rexes, icons, squares), the helix's inks from faint to strong, and the other rexes */
   --cb-helix-1: var(--cb-accent-line);
   --cb-helix-2: var(--cb-palette-green-700);
-  --cb-helix-3: var(--cb-accent);
+  --cb-art: var(--cb-accent);
   --cb-helix-4: var(--cb-palette-green-200);
   --cb-helix-5: var(--cb-palette-green-50);
   --cb-rex-deep: var(--cb-helix-2);

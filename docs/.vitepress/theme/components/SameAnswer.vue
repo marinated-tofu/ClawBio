@@ -50,7 +50,7 @@ const { medicines } = defineProps<{
 .same-answer {
   margin: var(--cb-space-32) 0;
   color: var(--cb-text);
-  background: var(--cb-bg);
+  background: var(--cb-panel);
 }
 
 .vp-doc table {
@@ -113,7 +113,7 @@ small {
 }
 
 .standard::before {
-  background: var(--cb-accent);
+  background: var(--cb-art);
 }
 
 .yes {

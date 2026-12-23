@@ -44,7 +44,7 @@ const ticks = computed(() =>
   padding: var(--cb-space-16);
   border: var(--cb-border-width) solid var(--cb-border);
   font-size: var(--cb-font-size-14);
-  background: var(--cb-raised);
+  background: var(--cb-bg-2);
 }
 
 .vp-doc p {

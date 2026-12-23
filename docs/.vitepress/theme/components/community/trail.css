@@ -148,7 +148,7 @@
   display: block;
   width: 100%;
   height: var(--cb-space-4);
-  fill: var(--cb-accent);
+  fill: var(--cb-art);
   background: var(--cb-border);
 }
 

@@ -68,7 +68,7 @@ Triggers an action. Labels are in sentence case, one to three words, verb first 
 
 | Variant   | Fill                                        | Use for                                    |
 | --------- | ------------------------------------------- | ------------------------------------------ |
-| Primary   | `accent/default`, with `text/on-accent`     | The one main action of the view            |
+| Primary   | `--cb-action`, with `--cb-on-action`        | The one main action of the view            |
 | Secondary | `bg/inverse`, with `text/inverse`           | A strong second action                     |
 | Outline   | `bg/raised`, with `border/default`          | Neutral actions in toolbars                |
 | Ghost     | None, and `bg/hover` on hover               | Cancel and other quiet actions             |

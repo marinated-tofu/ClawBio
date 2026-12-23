@@ -48,7 +48,7 @@ path {
 }
 
 .here {
-  fill: var(--cb-accent);
+  fill: var(--cb-art);
 }
 
 .lost {
@@ -74,7 +74,7 @@ i {
   width: var(--cb-space-9-6);
   height: var(--cb-space-9-6);
   margin-inline-end: var(--cb-space-8);
-  background: var(--cb-accent);
+  background: var(--cb-art);
 }
 
 .red {

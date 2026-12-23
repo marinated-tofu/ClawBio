@@ -22,8 +22,7 @@ Each token has a dark value, which is the default, and a light one. Press any co
 | ------------ | ------------- | ------------------------------------------- | ----------------------------- | --------------------------------- |
 | `bg/canvas`  | `--cb-bg`     | <DesignToken name="bg" scheme="dark" />     | <DesignToken name="bg" />     | Page background                   |
 | `bg/surface` | `--cb-bg-alt` | <DesignToken name="bg-alt" scheme="dark" /> | <DesignToken name="bg-alt" /> | Sidebars, panels, sections        |
-| `bg/raised`  | `--cb-raised` | <DesignToken name="raised" scheme="dark" /> | <DesignToken name="raised" /> | Cards, popovers, menus            |
-| `bg/muted`   | `--cb-bg-2`   | <DesignToken name="bg-2" scheme="dark" />   | <DesignToken name="bg-2" />   | Inputs, chips, wells              |
+| `bg/raised`  | `--cb-bg-2`   | <DesignToken name="bg-2" scheme="dark" />   | <DesignToken name="bg-2" />   | Cards, popovers, menus, inputs    |
 | `bg/hover`   | `--cb-bg-3`   | <DesignToken name="bg-3" scheme="dark" />   | <DesignToken name="bg-3" />   | Hover for rows and quiet controls |
 
 {.cb-tokens}
@@ -63,7 +62,9 @@ Each token has a dark value, which is the default, and a light one. Press any co
 
 {.cb-tokens}
 
-The site's main button has its own token, `--cb-action`: green in the dark and black in the light.
+The site's main button and its green bands have their own token, `--cb-action`, with `--cb-on-action` for the text on it. Both are the same in dark and light. Pictures and icons use `--cb-art`, which is a darker green in the light so that it shows on white.
+
+`bg/muted` has no token of its own here: use `--cb-bg-2`, or `--cb-bg-3` for a chip on a card.
 
 ## Status
 

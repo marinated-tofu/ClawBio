@@ -4,7 +4,7 @@
 figure {
   margin: var(--cb-space-32) 0 var(--cb-space-48);
   border: var(--cb-border-width) solid var(--cb-border);
-  background: var(--cb-bg);
+  background: var(--cb-panel);
 }
 
 @keyframes hop {
@@ -70,7 +70,7 @@ i.none {
   position: absolute;
   bottom: 100%;
   width: 100%;
-  color: var(--cb-accent);
+  color: var(--cb-art);
   animation: hop var(--cb-duration-300) var(--cb-ease-standard);
 }
 
