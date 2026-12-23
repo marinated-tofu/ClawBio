@@ -8,7 +8,7 @@ description: >-
   Olink NPX tables. For organ ages of a cohort without the breakdown use proteomics-clock; for DNA
   methylation clocks use methylation-clock. Not a diagnosis of any organ.
 license: MIT
-compatibility: "Needs network access to raw.githubusercontent.com on first use of each organ"
+compatibility: "Needs network access to raw.githubusercontent.com; on first use of each organ only, then cached"
 metadata:
   version: 0.2.0
   author: ClawBio hackathon contributor

@@ -10,7 +10,7 @@ description: >-
   (clinical-variant-prioritizer, pharmgx-reporter), counting rare variants in an already annotated
   VCF (rare-high-impact-variants), or calling variants from reads.
 license: MIT
-compatibility: "Live mode needs network access to rest.ensembl.org or grch37.rest.ensembl.org; --demo and --vep-json work offline"
+compatibility: "Needs network access to rest.ensembl.org, grch37.rest.ensembl.org; the host follows the genome build, and --demo and --vep-json work offline"
 metadata:
   version: 0.2.0
   author: Sooraj (github.com/sooraj-codes)

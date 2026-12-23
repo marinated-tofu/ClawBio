@@ -11,7 +11,7 @@ description: >-
   for plain annotation tables (variant-annotation), copy-number variants
   (cnv-acmg-classifier), tumour or somatic variants, or drug response (pharmgx-reporter).
 license: MIT
-compatibility: "Live mode needs network access to rest.ensembl.org, grch37.rest.ensembl.org; --demo and --vep-json work offline"
+compatibility: "Needs network access to rest.ensembl.org, grch37.rest.ensembl.org; live mode only, --demo and --vep-json work offline"
 metadata:
   version: 0.2.0
   author: Reza

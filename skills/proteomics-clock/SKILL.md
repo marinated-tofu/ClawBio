@@ -9,7 +9,7 @@ description: >-
   result use organ-aging-studio; for DNA methylation clocks use methylation-clock; for case-control
   protein differences use affinity-proteomics.
 license: MIT
-compatibility: "Needs network access to raw.githubusercontent.com on first use of each organ"
+compatibility: "Needs network access to raw.githubusercontent.com; on first use of each organ only, then cached"
 metadata:
   version: 0.2.0
   author: Maria Dermit
