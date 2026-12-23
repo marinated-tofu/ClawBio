@@ -151,6 +151,7 @@ genotyping
 GERP
 gget
 GIAB
+giad
 glycopeptide
 gnom
 gnomad
@@ -229,6 +230,7 @@ metabolizan
 metabolomics
 methylfolate
 metilfolato
+Mietchen
 Moltbook
 Momx
 monge

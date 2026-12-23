@@ -1,0 +1,51 @@
+{
+  "skill": "equity-scorer",
+  "date": "2026-12-23",
+  "files": [
+    {
+      "name": "population_summary.csv",
+      "first": "6866c564f453e017d4fd578f61cc73417e53cba7b9e219ddfab9b2c4b402f81e",
+      "replay": "6866c564f453e017d4fd578f61cc73417e53cba7b9e219ddfab9b2c4b402f81e"
+    },
+    {
+      "name": "fst_matrix.csv",
+      "first": "376d44c0f3a6a6dcd125c9bd6c407e992cf5dc6678fbe0ca32d102ec7c3ece36",
+      "replay": "376d44c0f3a6a6dcd125c9bd6c407e992cf5dc6678fbe0ca32d102ec7c3ece36"
+    },
+    {
+      "name": "heterozygosity.csv",
+      "first": "a21d180ee0984db6f89cb5976405071d3720e3ec9b739ac7b44fdf8840672b88",
+      "replay": "a21d180ee0984db6f89cb5976405071d3720e3ec9b739ac7b44fdf8840672b88"
+    },
+    {
+      "name": "heim_score.json",
+      "first": "d0b89ef48209c8e65c32216a4fa5ecec59922a300acef7ce08015e6dbad46779",
+      "replay": "d0b89ef48209c8e65c32216a4fa5ecec59922a300acef7ce08015e6dbad46779"
+    },
+    {
+      "name": "heim_gauge.png",
+      "first": "fa7e1996ac1edecf483b551a627563ae94ae4ffd872786770cf38986478f246f",
+      "replay": "fa7e1996ac1edecf483b551a627563ae94ae4ffd872786770cf38986478f246f"
+    },
+    {
+      "name": "ancestry_bar.png",
+      "first": "8519f0da8f99c1779073bd7d26ab4c617a47e9f215c9972c07d66c317f774fb7",
+      "replay": "8519f0da8f99c1779073bd7d26ab4c617a47e9f215c9972c07d66c317f774fb7"
+    },
+    {
+      "name": "heterozygosity.png",
+      "first": "5d7b0e0c04e068aa365f994320ff3831039cb3e9d728cd859c0be54f4f83172a",
+      "replay": "5d7b0e0c04e068aa365f994320ff3831039cb3e9d728cd859c0be54f4f83172a"
+    },
+    {
+      "name": "fst_heatmap.png",
+      "first": "e5290cc86e8522de9d45aa510693eb74d23b8ab7b7f31ff171f5940718e8c34d",
+      "replay": "e5290cc86e8522de9d45aa510693eb74d23b8ab7b7f31ff171f5940718e8c34d"
+    },
+    {
+      "name": "pca_plot.png",
+      "first": "0d0561158189e38a789b7d06bd069ad281cc297e51ac0409b9ce5501d7b9ca27",
+      "replay": "0d0561158189e38a789b7d06bd069ad281cc297e51ac0409b9ce5501d7b9ca27"
+    }
+  ]
+}

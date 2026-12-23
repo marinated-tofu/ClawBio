@@ -216,6 +216,119 @@
         }
       }
     },
+    "broken": {
+      "description": "The landing page's notebook study: how many were left at each step (PixelField) and the text beside it (ScrollScene).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["counts", "steps", "labels"],
+      "properties": {
+        "counts": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "steps": {
+          "$ref": "#/$defs/steps"
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scale", "lost"],
+          "properties": {
+            "scale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "lost": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "prints": {
+      "description": "The words of the two runs compared (HashPrints).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first", "replay", "same", "differs"],
+      "properties": {
+        "first": {
+          "type": "string",
+          "minLength": 1
+        },
+        "replay": {
+          "type": "string",
+          "minLength": 1
+        },
+        "same": {
+          "type": "string",
+          "minLength": 1
+        },
+        "differs": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "rule": {
+      "description": "One expert rule, from a person to every agent (FrozenRule), and the text beside it (ScrollScene).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "says", "file", "code", "agents", "answer"],
+      "properties": {
+        "steps": {
+          "$ref": "#/$defs/steps"
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "agents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "skyline": {
+      "description": "The key of the skills drawn as towers (SkillSkyline).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["demo", "none"],
+      "properties": {
+        "demo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "none": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "race": {
       "description": "The commit race's words (ContributorRace).",
       "type": "object",
@@ -473,6 +586,30 @@
     }
   },
   "$defs": {
+    "steps": {
+      "description": "The steps of a ScrollScene: a large number or a few words, its text and an optional small line.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["figure", "text"],
+        "properties": {
+          "figure": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
     "features": {
       "description": "Cards for VitePress' VPFeatures: each with a title, details and an optional link.",
       "type": "array",

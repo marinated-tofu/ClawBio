@@ -839,6 +839,16 @@
   color: inherit;
 }
 
+/* the proof: the same ground, one column */
+.cb-section.cb-proof {
+  color: var(--cb-on-accent);
+  background: var(--cb-accent);
+}
+
+.vp-doc .cb-proof :is(h2, a, a:hover) {
+  color: inherit;
+}
+
 @media (width >= 960px) {
   /* the words beside what to do */
   .cb-call {
