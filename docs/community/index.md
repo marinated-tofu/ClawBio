@@ -15,6 +15,7 @@ herd:
   eaten: 'Eaten by'
   meet: 'Meet a rex'
   feed: 'Drop a DNA snack'
+  burst: 'Every rex ate a piece of a chromosome and evolved. It wears off.'
   guest: '{name} the {kind}, hatched by you'
 ---
 
@@ -177,7 +178,7 @@ const hatchery = {
 }
 </script>
 
-<ContributorHerd :people="people" :labels="$frontmatter.herd" :guest="guest">
+<ContributorHerd :people="people" :labels="$frontmatter.herd" :guest="guest" :species="DINOS.slice(1)">
 
 # Every rex here is a person
 

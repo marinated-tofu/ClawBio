@@ -1,26 +1,41 @@
 <script setup lang="ts">
 // One pixel rex per contributor, wandering a pen: the more commits, the bigger the rex. Pointing at
 // one shows who it is, choosing it (or the first button) shows their commits and profile, and a
-// click on the ground (or the second button) drops a DNA snack the nearest ones race to. Words put
-// inside it lie over a taller pen, and a visitor's own rex (HatchRex.vue) can join as the
-// `guest`. All words come from the page's Markdown.
+// click on the ground lays a DNA snack there for the nearest one to eat. The second button drops one
+// from the sky; pressed fast, it builds a chromosome that bursts and evolves the whole herd for a
+// few seconds. Words put inside it lie over a taller pen, and a visitor's own rex (HatchRex.vue)
+// can join as the `guest`. All words come from the page's Markdown.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import PixelRex from './PixelRex.vue'
+import { useEvolution } from './home/evolution.ts'
 import { startHerd } from './home/herd.ts'
 import type { Herd } from './home/herd.ts'
 import type { Person } from './home/people.ts'
 import type { Guest } from './community/guest.ts'
+import type { Dino } from './community/dinos.ts'
 
 const {
   people,
   labels,
   guest = null,
+  species = [],
 } = defineProps<{
   people: Person[]
-  /** `rex`: "{name}, {count} commits"; `profile`: "View on GitHub"; `eaten`: "Eaten by"; `meet`, `feed`: the buttons; `guest`: "{name} the {kind}, hatched by you". */
-  labels: { hint: string; rex: string; profile: string; eaten: string; feed: string; meet: string; guest?: string }
+  /** `rex`: "{name}, {count} commits"; `profile`: "View on GitHub"; `eaten`: "Eaten by"; `meet`, `feed`: the buttons; `burst`: said when the herd evolves; `guest`: "{name} the {kind}, hatched by you". */
+  labels: {
+    hint: string
+    rex: string
+    profile: string
+    eaten: string
+    feed: string
+    meet: string
+    burst?: string
+    guest?: string
+  }
   /** The rex the visitor hatched, last in the herd. */
   guest?: Guest | null | undefined
+  /** What the rexes evolve into; without it they only change colour and grow. */
+  species?: readonly Dino[]
 }>()
 
 const slots = defineSlots<{ default?: () => unknown }>()
@@ -33,11 +48,15 @@ const say = (p: Person): string =>
 
 const pen = useTemplateRef<HTMLElement>('pen')
 const snack = useTemplateRef<SVGSVGElement>('snack')
+const gene = useTemplateRef<SVGSVGElement>('gene')
+const chromosome = useTemplateRef<SVGSVGElement>('chromosome')
 const rexes = useTemplateRef<HTMLElement[]>('rexes')
 const visitor = useTemplateRef<HTMLElement>('visitor')
 const words = useTemplateRef<HTMLElement>('words')
 const chosen = ref(-1)
 const ate = ref(false)
+const feast = ref(false)
+const { evolve, evolved, became, look } = useEvolution(() => species)
 const met = computed(() => people[chosen.value])
 const greeting = computed(() =>
   guest && chosen.value === people.length
@@ -48,28 +67,12 @@ let herd: Herd | undefined
 
 function meet(index: number, eating = false): void {
   chosen.value = index
+  feast.value = false
   ate.value = eating
   const body = (rexes.value?.[index] ?? visitor.value)?.firstElementChild
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     body?.animate([{ translate: '0 0' }, { translate: '0 -34%' }, { translate: '0 0' }], { duration: 420 })
   }
-}
-/** The rex under the pointer, -1 for none. */
-const under = (event: Event): number => {
-  const rex = event.target instanceof Element ? event.target.closest<HTMLElement>('.walker') : null
-  return Number(rex?.dataset['index'] ?? -1)
-}
-function press(event: MouseEvent): void {
-  const index = under(event)
-  if (index === -1) {
-    const box = (event.currentTarget as Element).getBoundingClientRect()
-    herd?.feed({ x: event.clientX - box.left, y: event.clientY - box.top })
-  } else {
-    meet(index)
-  }
-}
-const point = (event: Event): void => {
-  herd?.hold(under(event))
 }
 const join = (): void => {
   if (visitor.value) {
@@ -84,18 +87,23 @@ watch(
   },
 )
 onMounted(() => {
-  if (pen.value && snack.value && rexes.value) {
-    pen.value.addEventListener('click', press)
-    pen.value.addEventListener('pointerover', point)
-    pen.value.addEventListener('pointerleave', () => herd?.hold(-1))
+  if (pen.value && snack.value && gene.value && chromosome.value && rexes.value) {
     herd = startHerd({
       pen: pen.value,
       snack: snack.value,
+      gene: gene.value,
+      chromosome: chromosome.value,
       rexes: rexes.value.map((element) => ({ element, body: element.firstElementChild as HTMLElement })),
       words: words.value,
+      onChoose: meet,
       onEat: (i) => {
         meet(i, true)
       },
+      onBurst: () => {
+        chosen.value = -1
+        feast.value = labels.burst !== undefined
+      },
+      onEvolve: evolve,
     })
     join()
   }
@@ -115,16 +123,21 @@ onBeforeUnmount(() => {
         v-for="(p, i) in people"
         :key="p.login"
         ref="rexes"
-        :class="['walker', sizeOf(p.commits), `shade-${i % 4}`, { met: i === chosen }]"
+        :class="['walker', sizeOf(p.commits), ...look(i), { met: i === chosen }]"
         :data-name="p.login"
         :data-index="i"
       >
-        <span class="body"><PixelRex :crown="p.role !== undefined" /></span>
+        <span class="body"><PixelRex :crown="p.role !== undefined" :dino="became(i)" /></span>
       </span>
       <span
         v-if="guest"
         ref="visitor"
-        :class="['walker', 'size-5', `ink-${guest.ink}`, { met: chosen === people.length }]"
+        :class="[
+          'walker',
+          'size-5',
+          `ink-${guest.ink}`,
+          { met: chosen === people.length, evolved: evolved(people.length) },
+        ]"
         :data-name="guest.name"
         :data-index="people.length"
       >
@@ -136,22 +149,33 @@ onBeforeUnmount(() => {
           d="M14 0h4v4h-4zM10 4h4v4h-4zM7 7h4v4h-4zM4 10h4v4h-4zM0 14h4v4h-4zM0 18h4v6h-4zM4 1h10v2h-10zM4 15h10v2h-10zM4 20h10v2h-10z"
         />
       </svg>
+      <svg ref="gene" class="snack" viewBox="0 0 18 24" shape-rendering="crispEdges" aria-hidden="true" hidden>
+        <path
+          d="M2 0h4v2h2v4h2v-4h2v-2h4v2h2v6h-2v2h-2v4h2v2h2v6h-2v2h-4v-2h-2v-6h-2v6h-2v2h-4v-2h-2v-6h2v-2h2v-4h-2v-2h-2v-6h2z"
+        />
+        <path class="one" d="M0 4h8v2h-8zM10 4h8v2h-8zM0 18h8v2h-8zM10 18h8v2h-8z" />
+      </svg>
+      <svg ref="chromosome" class="chromosome" viewBox="0 0 17 23" shape-rendering="crispEdges" aria-hidden="true">
+        <path />
+        <path class="one" />
+      </svg>
     </div>
     <div class="bar">
       <p aria-live="polite">
         <template v-if="met">
-          <template v-if="ate">{{ labels.eaten }} </template>{{ say(met) }}
+          {{ ate ? `${labels.eaten} ${say(met)}` : say(met) }}
           <b v-if="met.role">{{ met.role }}</b>
           <a :href="met.url" class="no-icon" target="_blank" rel="noopener">{{ labels.profile }}</a>
         </template>
         <template v-else-if="greeting">
-          <template v-if="ate">{{ labels.eaten }} </template>{{ greeting }}
+          {{ ate ? `${labels.eaten} ${greeting}` : greeting }}
         </template>
+        <template v-else-if="feast">{{ labels.burst }}</template>
         <template v-else>{{ labels.hint }}</template>
       </p>
       <div class="buttons">
         <button type="button" @click="meet((chosen + 1) % (people.length + (guest ? 1 : 0)))">{{ labels.meet }}</button>
-        <button type="button" @click="herd?.feed()">{{ labels.feed }}</button>
+        <button type="button" @click="herd?.drop()">{{ labels.feed }}</button>
       </div>
     </div>
   </div>

@@ -104,6 +104,7 @@ herd:
   eaten: 'Eaten by'
   meet: 'Meet a rex'
   feed: 'Drop a DNA snack'
+  burst: 'Every rex ate a piece of a chromosome and evolved. It wears off.'
 install:
   ways:
     - { name: 'pip', command: 'pip install clawbio' }

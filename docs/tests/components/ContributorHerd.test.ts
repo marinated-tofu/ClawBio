@@ -20,9 +20,19 @@ const labels = {
   eaten: 'Eaten by',
   feed: 'Drop a DNA snack',
   meet: 'Meet a rex',
+  burst: 'Every rex evolved',
 }
 const guest = (name: string): { guest: Guest } => ({ guest: { name, dino: DINOS[0], ink: 'rose' } })
 const herd = (): VueWrapper => mount(ContributorHerd, { props: { people, labels }, attachTo: document.body })
+const drop = async (w: VueWrapper, times = 1): Promise<void> => {
+  for (let i = 0; i < times; i += 1) {
+    // One press after the other, as a visitor makes them.
+    // oxlint-disable-next-line no-await-in-loop
+    await w.findAll('.buttons button')[1]?.trigger('click')
+  }
+}
+/** The snacks in the pen: all but the two drawings they are copied from. */
+const snacks = (w: VueWrapper): Element[] => [...(w.element as Element).querySelectorAll('.snack:not([hidden])')]
 const size = (): void => {
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
@@ -62,7 +72,7 @@ describe('contributor herd', () => {
     expect(w.findAll('.walker.met')).toHaveLength(1)
   })
 
-  it('walks, and the first to reach a snack eats it', async () => {
+  it('walks, and a snack dropped from the sky lands in front of a rex, which eats it', async () => {
     expect.hasAssertions()
 
     size()
@@ -76,30 +86,126 @@ describe('contributor herd', () => {
     await w.get('.ground').trigger('pointerover')
     await first?.trigger('pointerover')
     await w.get('.pen').trigger('pointerleave')
-    await w.findAll('.buttons button')[1]?.trigger('click')
+    await drop(w)
+    const [snack] = snacks(w)
 
-    expect(w.get('.snack').attributes('hidden')).toBeUndefined()
+    // Above the pen's top edge, then on its way down.
+    expect(snack?.getAttribute('style')).toMatch(/, -\d/u)
 
-    page.run(12_000)
+    const start = snack?.getAttribute('style')
+    page.run(300)
+
+    expect(snack?.getAttribute('style')).not.toBe(start)
+    expect(w.get('.bar p').text()).toBe('Choose a rex')
+
+    page.run(6000)
     await nextTick()
 
-    expect(w.get('.bar p').text()).toContain('Eaten by')
-    expect(w.get('.snack').attributes('hidden')).toBeDefined()
+    expect(w.get('.bar p').text()).toMatch(/^Eaten by (?:ada|grace|tu), commits/u)
+    expect(snacks(w)).toHaveLength(0)
 
     w.unmount()
   })
 
-  it('takes a snack where the ground is clicked, eaten at once under reduced motion', async () => {
+  it('has as many snacks at once as were dropped or laid, and all are eaten', async () => {
     expect.hasAssertions()
 
+    size()
+    const page = browser()
+    const w = herd()
+    page.show(true)
+    await drop(w, 5)
+    await w.get('.ground').trigger('click', { clientX: 300, clientY: 90 })
+    await w.get('.ground').trigger('click', { clientX: 500, clientY: 350 })
+
+    expect(snacks(w)).toHaveLength(7)
+    // A snack laid on the ground stays where it was clicked.
+    expect(snacks(w)[5]?.getAttribute('style')).toContain('translate(290.5px, 65.0px)')
+
+    page.run(150)
+
+    expect(snacks(w)[5]?.getAttribute('style')).toContain('translate(290.5px, 65.0px)')
+
+    page.resize()
+    page.run(40_000)
+
+    expect(snacks(w)).toHaveLength(0)
+  })
+
+  it('builds a chromosome from fast drops, which bursts and evolves every rex for a while', async () => {
+    expect.hasAssertions()
+
+    size()
+    const page = browser()
+    const w = mount(ContributorHerd, { props: { people, labels, species: DINOS.slice(1) }, attachTo: document.body })
+    page.show(true)
+    await drop(w, 8)
+    page.run(50)
+
+    expect(Number(w.get('.chromosome').attributes('data-count'))).toBeGreaterThan(0)
+
+    // It fades if the visitor stops.
+    page.run(8000)
+
+    expect(w.get('.chromosome').attributes('data-count')).toBe('0')
+
+    await drop(w, 12)
+
+    expect(page.animated()).toBeGreaterThan(0)
+
+    // Nothing drops while it throbs; then there is a piece for every rex.
+    await drop(w)
+    page.run(1050)
+    await nextTick()
+
+    expect(w.get('.bar p').text()).toBe('Every rex evolved')
+    expect(snacks(w)).toHaveLength(3)
+
+    page.run(4000)
+    await nextTick()
+
+    expect(w.findAll('.walker.evolved.other')).toHaveLength(3)
+
+    page.run(10_000)
+    await nextTick()
+
+    expect(w.findAll('.walker.evolved')).toHaveLength(0)
+  })
+
+  it('has no falling under reduced motion: a snack is there for a moment, then eaten', async () => {
+    expect.hasAssertions()
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     size()
     const page = browser({ still: true })
     const w = herd()
     page.show(true)
     await w.get('.ground').trigger('click', { clientX: 300, clientY: 300 })
+    await drop(w)
 
+    expect(snacks(w)).toHaveLength(2)
+
+    vi.advanceTimersByTime(1000)
+    await nextTick()
+
+    expect(snacks(w)).toHaveLength(0)
     expect(w.get('.bar p').text()).toContain('Eaten by')
+
+    await drop(w, 11)
+    vi.advanceTimersByTime(1000)
+    await nextTick()
+
+    expect(w.findAll('.walker.evolved')).toHaveLength(3)
+
+    vi.advanceTimersByTime(8000)
+    await nextTick()
+
+    expect(w.findAll('.walker.evolved')).toHaveLength(0)
     expect(page.animated()).toBe(0)
+
+    await drop(w)
+    w.unmount()
+    vi.useRealTimers()
   })
 
   it('keeps clear of the words over it, and takes in a rex the visitor hatched', async () => {
@@ -132,10 +238,6 @@ describe('contributor herd', () => {
     await w.get('.buttons button').trigger('click')
 
     expect(w.get('.bar p').text()).toContain('ada')
-
-    await w.get('.ground').trigger('click', { clientX: 300, clientY: 10 })
-
-    expect(w.get('.bar p').text()).toContain('Eaten by')
   })
 
   it('has no accessibility violations', async () => {
