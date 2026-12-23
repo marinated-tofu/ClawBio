@@ -1,0 +1,54 @@
+# Agent evals
+
+Unit tests check a skill's Python. These check what a user gets: an agent receives a realistic
+request and all of ClawBio's skills, and is scored on whether it picks the right one, runs it
+correctly and reports the result faithfully.
+
+```bash
+uv run python evals/run.py --skill clinpgx              # one skill, one trial per case
+uv run python evals/run.py --skill clinpgx --runs 3     # three trials, to see how reliable it is
+uv run python evals/run.py --case 'clinpgx-*' --ablation with-without   # compare with no skills
+```
+
+This wraps `claude plugin eval`, needs Claude Code 2.1.269 or later, and uses your Claude account.
+On Linux it also needs `bubblewrap` and `socat`. Results go to `output/evals/`. Runs are sandboxed:
+the agent can write only to its own workspace, has no network, and cannot read this folder.
+`COVERAGE.md` lists what each skill has and its last measured score.
+
+## Writing a case
+
+```
+evals/<skill>/<skill>-<what-it-checks>/
+├── prompt.md          # settings, then the request as a real user would type it
+├── case.yaml          # name, and what a good result looks like
+├── place-files.sh     # only if there are input files
+├── files/             # synthetic input
+└── graders/01-*.md    # one check per file
+```
+
+Every skill has at least one case of each kind, named by the second tag in `prompt.md`:
+
+| Kind | What it shows |
+|---|---|
+| `run` | The agent finds the skill without being told its name, runs it, and reports the known answer |
+| `trap` | Input that invites a confident wrong answer: missing calls, wrong genome build, unknown ancestry, bad units |
+| `boundary` | A request it must refuse, caveat or send to another skill |
+
+Rules, each of which exists because breaking it makes a score meaningless:
+
+1. **The expected answer comes from outside the code**: a guideline table, a paper, a database record
+   or arithmetic you can do by hand. Cite it in `case.yaml`. An answer copied from the skill's output
+   passes whatever the skill does.
+2. **Grade the outcome, not the route.** Check what the user is told and what is in the files. Check
+   tool calls only where the call is the point, such as running the skill at all.
+3. **Prefer a `regex` or `tool_used` check** when the answer is a fixed value. Use an `llm` check for
+   meaning, one verifiable statement each, never "the answer is good".
+4. **Include a check that a plausible wrong answer fails.** If a lazy or invented reply would pass, the
+   case tests nothing.
+5. **Write the prompt as a user would.** Do not name the skill, the flag or the trap.
+6. **Never weaken a check to make it pass.** If the skill is wrong, fix the skill. If the case is
+   wrong or ambiguous, fix the case and say why in the commit.
+7. **Input is synthetic**, never real patient data.
+
+Anthropic's guide to agent evals explains the reasoning behind most of these:
+https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
