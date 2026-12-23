@@ -61,6 +61,6 @@ export type SpotName = 'Imperial' | 'Westminster' | "King's" | 'UCL'
 export const SPOTS: Readonly<Record<SpotName, City>> = {
   Imperial: { x: 200, y: 121, dx: 0, dy: 36, anchor: 'middle' },
   Westminster: { x: 562, y: 92, dx: -14, dy: 14, anchor: 'end' },
-  "King's": { x: 780, y: 445, dx: 14, dy: 6, anchor: 'start' },
+  "King's": { x: 780, y: 437, dx: 14, dy: 12, anchor: 'start' },
   UCL: { x: 622, y: 60, dx: 14, dy: 14, anchor: 'start' },
 }
