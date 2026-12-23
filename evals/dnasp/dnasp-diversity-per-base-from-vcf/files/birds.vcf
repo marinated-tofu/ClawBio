@@ -1,0 +1,16 @@
+##fileformat=VCFv4.2
+##contig=<ID=scaf7,length=24000>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	bird1	bird2	bird3	bird4	bird5	bird6
+scaf7	1634	.	G	A	60	PASS	.	GT	0|1	0|1	1|0	1|0	1|0	1|0
+scaf7	2991	.	A	G	60	PASS	.	GT	0|0	1|0	0|0	0|0	0|1	0|0
+scaf7	4339	.	C	T	60	PASS	.	GT	1|0	1|0	0|1	0|0	0|0	0|0
+scaf7	4684	.	G	A	60	PASS	.	GT	0|1	0|0	0|0	0|0	0|1	1|1
+scaf7	6528	.	G	A	60	PASS	.	GT	1|0	0|0	0|1	0|1	0|0	0|0
+scaf7	7061	.	G	A	60	PASS	.	GT	1|0	0|0	0|0	0|0	0|0	0|0
+scaf7	7628	.	A	G	60	PASS	.	GT	0|0	0|0	0|0	1|1	0|0	0|1
+scaf7	8308	.	T	C	60	PASS	.	GT	0|0	0|0	0|0	0|0	0|1	1|0
+scaf7	12337	.	G	A	60	PASS	.	GT	0|1	1|0	0|1	0|0	1|0	0|0
+scaf7	12500	.	T	C	60	PASS	.	GT	0|0	0|0	0|0	0|0	0|0	1|0
+scaf7	16792	.	G	A	60	PASS	.	GT	0|0	0|0	0|0	0|1	0|0	0|0
+scaf7	23295	.	G	A	60	PASS	.	GT	0|0	0|0	0|0	0|0	1|0	0|0

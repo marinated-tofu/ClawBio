@@ -1,12 +1,13 @@
 ---
 name: dnasp
-description: Population genetics of pre-aligned DNA sequences or multi-sample VCFs
-  using selected DnaSP 6 methods. Use for diversity, neutrality statistics, linkage
-  disequilibrium, InDel polymorphism, divergence, MK, Ka/Ks and codon usage; not alignment,
-  phasing or clinical interpretation.
+description: Population genetics of aligned DNA sequences or multi-sample VCFs with DnaSP 6 methods. Computes pi,
+  haplotype diversity, theta, Tajima's D, Fu and Li, Fu's Fs, R2, LD, recombination (Rm), mismatch distribution, InDels, Dxy,
+  Fst, HKA, McDonald-Kreitman, Ka/Ks and codon usage. Use when the user asks for any of these on an aligned FASTA, NEXUS or
+  VCF file, asks whether a gene shows selection or a population has expanded, or names DnaSP. Not for aligning sequences or
+  trees (phylogenetics-builder), phasing, ancestry PCA (claw-ancestry-pca), or clinical interpretation.
 license: MIT
 metadata:
-  version: 0.6.1
+  version: 0.7.0
   author: David De Lorenzo
   domain: molecular-evolution
   tags:
@@ -208,37 +209,19 @@ metadata:
     - InDel polymorphism
     - divergence between populations
     - Dxy Da net divergence
-    - fixed differences populations
     - Ramos-Onsins Rozas R2
-    - Fu Li D F outgroup
-    - outgroup polarised mutations
     - HKA test neutrality
-    - Hudson Kreitman Aguade
-    - two-locus neutrality
-    - polymorphism divergence ratio
     - McDonald-Kreitman test
     - MK test
     - adaptive evolution test
-    - alpha McDonald-Kreitman
-    - neutrality index NI
-    - direction of selection DoS
     - Ka/Ks
     - dN/dS
-    - omega synonymous nonsynonymous
     - synonymous substitution rate
     - nonsynonymous substitution rate
-    - coding sequence neutrality
     - Nei-Gojobori method
     - Fu's Fs test
-    - Fu 1997 Fs
     - site frequency spectrum
-    - SFS folded unfolded
-    - allele frequency spectrum
-    - singleton excess
-    - minor allele frequency distribution
     - VCF population genetics
-    - multi-sample VCF nucleotide diversity
-    - VCF to haplotypes
     - population genomics from VCF
 ---
 
@@ -316,7 +299,21 @@ conversion: `FULI.vb` also changes singleton and external-mutation capping
 9. For Windows GUI comparison, follow the separate validation checklist and
    capture raw DnaSP output. Source-derived expectations are not GUI observations.
 
+## How to interpret the result
+
+- **Tajima's D, Fu and Li, Fs.** Negative: more rare variants than expected (growth, a sweep, or weak purifying selection).
+  Positive: more intermediate ones (structure, a bottleneck, or balancing selection). One locus cannot tell demography from
+  selection. Without `--n-sim` there is no P-value, so do not say "significant".
+- **MK.** alpha above 0 and NI below 1 fit adaptive fixation, but only with a small Fisher P. Low-frequency harmful variants
+  push alpha down. Cells below about 5 give an unstable alpha.
+- **Ka/Ks.** Below 1: purifying selection on average. A gene-wide value below 1 does not exclude positive selection at a few codons.
+- **Fst.** Zero or negative means no differentiation. Report negative values as they are.
+- **Net sites.** One short sequence removes its gap columns for all. If the report warns, drop that sequence or say how many
+  columns are left.
+
 ## Example Output
+
+Run from the ClawBio folder (two levels above this skill's folder) and point `--output` to a new folder of the user.
 
 ```bash
 python skills/dnasp/dnasp.py --demo --output new_demo_run
@@ -372,6 +369,7 @@ pinned requirements. The Windows validation runner targets Python 3.12.
   Do not. Identifiers must be unique and an explicit outgroup must resolve.
 - The model will want to call VCF diversity per-base diversity. Do not. VCF
   columns represent retained variant records; invariant callable bases are absent.
+  For a per-base value, divide k by the number of callable positions, if the user knows it.
 - The model will want to use any coding annotation in a NEXUS file. Do not.
   This implementation requires a preselected coding alignment and does not read
   CHARSET coding annotations. In COII, use positions 1-681 for codon usage.
@@ -384,6 +382,11 @@ pinned requirements. The Windows validation runner targets Python 3.12.
 - The model will want to infer genomic-scale performance from the tiny bundled
   VCF examples. Do not. LD enumerates all biallelic-site pairs and uses quadratic
   storage; read the measured limits in the reference before a large run.
+
+- The model will want to say "all samples were used" for a VCF. Do not. As in DnaSP, a
+  sample without a genotype at the first record of a chromosome is left out there; the report names it.
+- The model will want to accept a population file as it is. Do not. Read the warnings on
+  names that do not match, and on populations with one sequence (no Fst).
 
 ## Known Differences from DnaSP 6.12.03
 
@@ -424,7 +427,7 @@ Differences of setting or definition, not errors:
 
 ## Version History
 
-Current version 0.6.1. Every change that alters a result, and the version compared
+Current version 0.7.0. Every change that alters a result, and the version compared
 with DnaSP 6.12.03 (0.5.2), is recorded in `docs/version_history.md`.
 
 ## Safety

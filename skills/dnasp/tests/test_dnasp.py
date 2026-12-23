@@ -3681,14 +3681,15 @@ class TestComputeFst:
         assert result.fst_pairwise[("A", "B")] == pytest.approx(1.0)
         assert result.fst_mean == pytest.approx(1.0)
 
-    def test_identical_pops_fst_zero(self):
-        # Same sequences in both pops → Fst = 0
+    def test_identical_pops_fst_is_negative(self):
+        # Within 4/4 = 1, between (0+4+4+0)/4/4 = 0.5: 1 - 1/0.5 = -1 (Hudson, Slatkin and Maddison 1992).
+        # The old test wanted 0, which came from clipping; docs/index.md says negative estimates are possible.
         pop_seqs = {
             "A": ["AAAA", "TTTT"],
             "B": ["AAAA", "TTTT"],
         }
         result = dn.compute_fst(pop_seqs)
-        assert result.fst_pairwise[("A", "B")] == pytest.approx(0.0)
+        assert result.fst_pairwise[("A", "B")] == pytest.approx(-1.0)
 
     def test_pi_within_homozygous_pop(self):
         # Monomorphic pop → pi_within = 0
@@ -4289,7 +4290,7 @@ Statistics computed using DnaSP-Python (ClawBio), reimplementing core DnaSP 6 al
   "status": "ok",
   "ok": true,
   "skill": "dnasp",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "completed_at": "<TIMESTAMP>",
   "input_checksum": "sha256:359c69271b8acf47089bec8500ed138dd1645c6f50e41280a2995b5980c00a7a",
   "datasets": [],
@@ -4698,6 +4699,7 @@ Statistics computed using DnaSP-Python (ClawBio), reimplementing core DnaSP 6 al
       ],
       "skipped": {}
     },
+    "input_notes": [],
     "variant_sites_only": false,
     "artifacts": [
       "figures/codon_usage.png",
@@ -5102,6 +5104,7 @@ Region	Sample_Size	Sites	NetSites	S	Eta	Hap	Hd	VarHd	Pi	ThetaK	G+Ctot	ThetaWattN
     ],
     "skipped": {}
   },
+  "input_notes": [],
   "variant_sites_only": false
 }
 """})

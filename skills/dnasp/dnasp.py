@@ -58,7 +58,7 @@ Usage:
 
 from __future__ import annotations
 
-__version__ = "0.6.1"
+__version__ = "0.7.0"
 __author__  = "David De Lorenzo"
 __credits__ = [
     # Python reimplementation and ClawBio adaptation
@@ -72,6 +72,7 @@ __licence__ = "MIT"
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import shlex
@@ -751,6 +752,7 @@ class VCFPopulation:
     containing them can differ from DnaSP by a site or two.
     """
     alignments: dict[str, Alignment]      # {chrom: Alignment}
+    left_out: dict[str, list[str]]        # {chrom: samples without a call at its first record}
     sample_names: list[str]               # base sample IDs from the header
     haplotype_names: list[str]            # <sample>_h1/<sample>_h2, or <sample>
     ploidy: int                          # 1 or 2 (from the first genotype seen)
@@ -827,7 +829,7 @@ def parse_vcf(
     cols_by_chrom: dict[str, list[list[str]]] = {}   # chrom -> list of columns
     included_by_chrom: dict[str, list[int]] = {}      # chrom -> sample indices
 
-    with open(path, encoding="utf-8") as fh:
+    with (gzip.open if path.suffix == ".gz" else open)(path, "rt", encoding="utf-8") as fh:
         for raw in fh:
             line = raw.rstrip("\n")
             if not line or line.startswith("##"):
@@ -964,6 +966,8 @@ def parse_vcf(
 
     return VCFPopulation(
         alignments=alignments,
+        left_out={chrom: [s for j, s in enumerate(sample_names) if j not in inc]
+                  for chrom, inc in included_by_chrom.items()},
         sample_names=sample_names,
         haplotype_names=hap_names,
         ploidy=ploidy or 2,
@@ -3863,7 +3867,9 @@ def compute_fst(pop_seqs: dict[str, list[str]]) -> FstStats:
       Fst = 1 − π_s / π_t
 
     Fst = 0 → populations identical; Fst = 1 → fixed differences only.
-    Returns None for a pair when π_t == 0 (no between-pop variation).
+    Negative values are kept: they mean no differentiation, and clipping them at 0
+    would push the mean up. Returns None for a pair when π_t == 0 (no between-pop
+    variation) or when a population has one sequence (its π is undefined).
 
     Parameters
     ----------
@@ -3944,10 +3950,10 @@ def compute_fst(pop_seqs: dict[str, list[str]]) -> FstStats:
             dxy = _dxy(pop_seqs[p1], pop_seqs[p2])
             result.pi_between[(p1, p2)] = dxy
             pi_s = (result.pi_within[p1] + result.pi_within[p2]) / 2.0
-            if dxy > 0:
+            if min(len(pop_seqs[p1]), len(pop_seqs[p2])) < 2:
+                result.fst_pairwise[(p1, p2)] = None  # diversity within one sequence is undefined
+            elif dxy > 0:
                 fst = 1.0 - pi_s / dxy
-                # Clamp to [0, 1]  -  negative values arise with small samples
-                fst = max(0.0, min(1.0, fst))
                 result.fst_pairwise[(p1, p2)] = fst
                 fst_values.append(fst)
             else:
@@ -4454,6 +4460,8 @@ def write_report(
         f"| Net sites (after gap removal) | {rs.L_net} |",
         "",
     ]
+    for text in results.get("input_notes") or []:
+        lines += [f"> **Warning:** {text}", ""]
     if variant_sites_only:
         lines += [
             "> **VCF-derived alignment.** Columns represent retained biallelic "
@@ -5049,7 +5057,9 @@ def write_report(
         ]
         for (p1, p2), fst_val in fst_s.fst_pairwise.items():
             dxy = fst_s.pi_between.get((p1, p2), 0.0)
-            fst_str = _fmt(fst_val, 4) if fst_val is not None else "N/A (Dxy=0)"
+            lone = min(fst_s.pop_sizes.get(p1, 0), fst_s.pop_sizes.get(p2, 0)) < 2
+            fst_str = (_fmt(fst_val, 4) if fst_val is not None
+                       else "N/A (a population has one sequence)" if lone else "N/A (Dxy=0)")
             lines.append(f"| {p1} vs {p2} | {_fmt(dxy, 6)} | {fst_str} |")
         lines.append("")
         if fst_s.fst_mean is not None:
@@ -5560,6 +5570,33 @@ def run_demo(output_dir: Path, analyses: set[str]) -> None:
 # Main pipeline
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _input_notes(aln: Alignment, pops: Optional[dict[str, str]], fst: bool, variant_sites_only: bool) -> list[str]:
+    """What complete deletion and the population file leave out. No column left in an alignment is an error."""
+    notes = []
+    _, kept = complete_deletion(aln.seqs)
+    if aln.L and kept < aln.L / 2:
+        gaps = [sum(c not in _NUCLEOTIDES for c in s) for s in aln.seqs]
+        worst = [aln.names[i] for i in sorted(range(aln.n), key=lambda i: -gaps[i]) if gaps[i]][:3]
+        text = (f"only {kept} of {aln.L} columns have a base in every sequence. All other columns are left out. "
+                f"Sequences with the most gaps or missing bases: {', '.join(worst)}")
+        if not kept and not variant_sites_only:
+            raise ValueError(f"Nothing can be computed: {text}. Remove or complete them.")
+        notes.append(text[0].upper() + text[1:] + ".")
+    if pops:
+        if not variant_sites_only:
+            absent = [n for n in aln.names if n not in pops]
+            unknown = [n for n in pops if n not in aln.names]
+            if absent:
+                notes.append(f"No population assigned, left out of fst and divergence: {', '.join(absent)}.")
+            if unknown:
+                notes.append(f"Names in the population file that are not in the alignment: {', '.join(unknown)}.")
+        sizes = Counter(pops[n] for n in aln.names if n in pops)
+        lone = [p for p, n in sizes.items() if n < 2]
+        if fst and lone:
+            notes.append(f"Fst needs at least two sequences per population; not computed for: {', '.join(lone)}.")
+    return notes
+
+
 def _run(
     input_path: Optional[Path],
     output_dir: Path,
@@ -5579,8 +5616,9 @@ def _run(
     sim_given: str = "S",
     sim_seed: Optional[int] = None,
     sim_label: str = "",
+    notes: Optional[list[str]] = None,
 ) -> None:
-    output_dir.mkdir(parents=True, exist_ok=True)
+    notes = list(notes or [])
 
     if preloaded_aln is not None:
         aln = preloaded_aln
@@ -5631,6 +5669,12 @@ def _run(
         if 'fst' in analyses and not pop_assignments:
             raise ValueError("Fst requires --pop-file")
 
+    notes += _input_notes(aln, pop_assignments if analyses & {"fst", "divergence"} else None,
+                          "fst" in analyses, variant_sites_only)
+    for note in notes:
+        print(f"  Warning: {note}", file=sys.stderr)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
     active = ", ".join(sorted(analyses))
     print(f"Running analyses: {active}")
 
@@ -5651,6 +5695,7 @@ def _run(
         skipped['kaks'] = 'No comparable coding positions'
     results['analysis_status'] = {'requested': sorted(analyses), 'completed': completed, 'skipped': skipped}
     results['genetic_code'] = genetic_code
+    results['input_notes'] = notes
     results['variant_sites_only'] = variant_sites_only
     if strict and skipped:
         raise ValueError('; '.join(f"{name}: {reason}" for name, reason in skipped.items()))
@@ -6067,6 +6112,9 @@ def _main(argv: Optional[list[str]] = None) -> int:
                         f"{', '.join(unassigned)}  -  excluded from fst / divergence",
                         file=sys.stderr,
                     )
+            left_out = vcf.left_out.get(chrom, [])
+            notes = ([f"Left out of {chrom}: {', '.join(left_out)}. They have no genotype at its first variant, and "
+                      "DnaSP keeps only samples that have one."] if left_out else [])
             print(f"\n=== {chrom}  ({chrom_aln.n} haplotypes x {chrom_aln.L} variant sites) ===")
             # Each child's reproducibility record replays that CHROM only.
             child_args = (cli_args if any(a == "--region" or a.startswith("--region=") for a in cli_args)
@@ -6077,7 +6125,7 @@ def _main(argv: Optional[list[str]] = None) -> int:
                 outgroup_name=args.outgroup, hka_loci=hka_loci,
                 preloaded_aln=chrom_aln, source_name=f"{args.vcf.name}#{chrom}",
                 variant_sites_only=True, genetic_code=genetic_code,
-                **sim, sim_label=chrom,
+                **sim, sim_label=chrom, notes=notes,
             )
         if multi:
             # The runner reads only <output>/result.json: summarise the per-CHROM runs there,
