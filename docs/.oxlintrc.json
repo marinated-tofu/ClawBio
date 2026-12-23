@@ -194,11 +194,6 @@
       "rules": { "vitest/consistent-test-filename": ["error", { "pattern": ".*\\.spec\\.ts$" }] }
     },
     {
-      // Exception: the herd's whole animation is one function that shares its state. It may not grow.
-      "files": [".vitepress/theme/components/home/herd.ts"],
-      "rules": { "max-lines-per-function": ["error", { "max": 390, "skipBlankLines": true, "skipComments": true }] }
-    },
-    {
       // Exception: the command-line audit scripts drive one browser page and write one
       // report at a time; awaiting in order is the point, not a missed Promise.all.
       "files": [".vitepress/scripts/**", "checks/**"],
