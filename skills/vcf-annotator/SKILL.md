@@ -141,7 +141,8 @@ These checks validate structure, not full INFO or genotype semantics.
 3. **ClinVar lookup**: Query NCBI E-utilities for pathogenicity classification
 4. **gnomAD frequency**: Query gnomAD GraphQL API for allele frequencies
 5. **Impact ranking**: Sort by HIGH → MODERATE → LOW → MODIFIER
-6. **Report**: Write `report.md` with variant table, detailed annotations, and reproducibility bundle
+6. **Check lookup completeness**: Record per variant whether each source answered, failed, or was never queried
+7. **Report**: Write `report.md` with the lookup-status table, variant table, detailed annotations, and reproducibility bundle. Where a source did not answer for every variant, the counts drawn from it (HIGH/MODERATE/LOW impact; ClinVar Pathogenic/Likely Pathogenic) are printed as `withheld`, the shortfall is stated (`3/3 VEP lookups failed`), and the run exits non-zero
 
 ## CLI Reference
 
@@ -254,6 +255,14 @@ output_directory/
 
 - **GRCh37 vs GRCh38**: The skill defaults to GRCh38 (hg38). If your VCF
   uses GRCh37 coordinates, VEP results may be incorrect.
+
+- **A failed lookup is not a zero count**: with VEP refused, every variant's
+  impact stays `UNKNOWN`, and a record whose ID column is `.` is never sent to
+  ClinVar at all. "0 HIGH impact, 0 Pathogenic" would then be a statement about
+  the network, not about the sample. The skill withholds those counts and exits
+  non-zero instead; read the **Lookup Status** table before quoting any count.
+  How much partial annotation is still worth reporting is not decided here —
+  any shortfall withholds the affected count.
 
 ## Safety
 

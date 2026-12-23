@@ -35,6 +35,8 @@ from pharmgx_reporter import (
     get_warfarin_rec,
     lookup_drugs,
     lookup_single_drug,
+    resolve_drug_name,
+    suggest_drug_names,
     format_dosage_card,
     generate_report,
     generate_html_report,
@@ -92,9 +94,13 @@ def test_cyp2c19_diplotype():
 
 
 def test_cyp2d6_diplotype():
-    """Demo patient: rs16947 AG (*2 het) + rs28371725 CT (*41 het) → *2/*41."""
+    """Demo patient: rs16947 AG (*2 het) + rs28371725 CT (*41 het) → *2/*41.
+
+    rs5030655 (*6, no function) is not on this chip, and a *6 allele would
+    change the phenotype, so the call carries its coverage note.
+    """
     p = _profiles()
-    assert p["CYP2D6"]["diplotype"] == "*2/*41"
+    assert p["CYP2D6"]["diplotype"] == "*2/*41 (4/5 SNPs tested)"
 
 
 def test_vkorc1_genotype():
@@ -124,9 +130,34 @@ def test_cyp2c19_intermediate():
 
 
 def test_cyp2d6_star2_star41_is_normal():
-    """CYP2D6 *2/*41: activity score 1 + 0.5 = 1.5 → Normal Metabolizer (CPIC)."""
+    """CYP2D6 *2/*41 on a full panel: activity score 1 + 0.5 = 1.5 → Normal
+    Metabolizer (CPIC 2020, Caudle, PMID 31647186).
+
+    The demo chip omits rs5030655, where a *6 allele would change the answer,
+    so the full panel is given here and the demo's partial case is covered by
+    test_cyp2d6_demo_coverage_is_incomplete.
+    """
+    snps = {
+        "rs3892097":  {"genotype": "CC"},   # *4 absent
+        "rs5030655":  {"genotype": "TT"},   # *6 absent
+        "rs16947":    {"genotype": "AG"},   # *2 het
+        "rs1065852":  {"genotype": "CC"},   # *10 absent
+        "rs28371725": {"genotype": "CT"},   # *41 het
+    }
+    diplotype = call_diplotype("CYP2D6", snps)
+    assert diplotype == "*2/*41"
+    assert call_phenotype("CYP2D6", diplotype) == "Normal Metabolizer"
+
+
+def test_cyp2d6_demo_coverage_is_incomplete():
+    """The demo chip omits rs5030655, so CYP2D6 cannot be called from it.
+
+    A *6 allele at rs5030655 would make this patient *6/*41 or phase-ambiguous
+    rather than Normal, so the untested SNP changes the answer and the report
+    has to say so instead of publishing one of the possibilities.
+    """
     p = _profiles()
-    assert p["CYP2D6"]["phenotype"] == "Normal Metabolizer"
+    assert p["CYP2D6"]["phenotype"] == "Indeterminate (incomplete coverage: 4/5 SNPs tested)"
 
 
 def test_vkorc1_high_sensitivity():
@@ -164,17 +195,17 @@ def test_mthfr_forward_strand_conversion_corpas():
     }
     diplotype = call_diplotype("MTHFR", pgx)
     assert diplotype == "677CC/1298AC", f"Expected 677CC/1298AC, got {diplotype}"
-    assert call_phenotype("MTHFR", diplotype) == "Reduced MTHFR enzyme activity (677CT)"
+    assert call_phenotype("MTHFR", diplotype) == "Reduced MTHFR enzyme activity"
 
 
 def test_mthfr_level2_reduced():
     """MTHFR 677TT/1298AA: DPWG guideline: Strongly reduced MTHFR enzyme activity."""
-    assert call_phenotype("MTHFR", "677TT/1298AA") == "Strongly reduced MTHFR enzyme activity (677TT)"
+    assert call_phenotype("MTHFR", "677TT/1298AA") == "Strongly reduced MTHFR enzyme activity"
 
 
 def test_mthfr_level2_intermediate():
     """MTHFR 677CT/1298AA: DPWG guideline: Reduced MTHFR enzyme activity."""
-    assert call_phenotype("MTHFR", "677CT/1298AA") == "Reduced MTHFR enzyme activity (677CT)"
+    assert call_phenotype("MTHFR", "677CT/1298AA") == "Reduced MTHFR enzyme activity"
 
 
 def test_dpyd_normal_or_indeterminate():
@@ -212,8 +243,9 @@ def test_clopidogrel_indeterminate_for_phase_ambiguous():
 
 
 def test_codeine_standard_for_normal_cyp2d6():
-    """CYP2D6 *2/*41 → Normal Metabolizer → Codeine should be standard."""
-    p = _profiles()
+    """CYP2D6 *2/*41 on a full panel → Normal Metabolizer → Codeine standard."""
+    p = dict(_profiles())
+    p["CYP2D6"] = {"diplotype": "*2/*41", "phenotype": "Normal Metabolizer"}
     results = lookup_drugs(p)
     codeine = [d for d in results["standard"] if d["drug"] == "Codeine"]
     assert len(codeine) == 1, "Codeine should be in standard list for CYP2D6 NM"
@@ -1121,10 +1153,15 @@ def test_dpyd_d949v_caveat_reaches_dosage_card():
 
 
 def test_dpyd_d949v_caveat_survives_dose_aware_card():
-    """A visible dose rewrites the recommendation line; the CPIC caveat must stay on the card."""
+    """A visible dose is recorded beside the advice; the CPIC caveat must stay.
+
+    The dose line used to replace the recommendation text, which both hid the
+    caveat's sentence and implied the amount had been checked. It is now
+    appended and marked unchecked.
+    """
     profiles = _dpyd_profiles({**_DPYD_REF, "rs67376798": "AA"})
     card = " ".join(format_dosage_card(lookup_single_drug("Capecitabine", profiles), visible_dose="500 mg").split())
-    assert "500 mg may need adjustment." in card
+    assert "Packaging reads 500 mg: not checked." in card
     assert ">50% reduction in starting dose" in card
 
 
@@ -1218,7 +1255,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 ## DATA QUALITY WARNING
 
-**5 gene(s) have unmapped diplotypes**: CYP2C19, DPYD, TPMT, UGT1A1, NUDT15. These diplotypes could not be matched to a known phenotype. Clinical pharmacogenomic testing is recommended.
+**7 gene(s) have unmapped diplotypes**: CYP2C19, CYP2D6, DPYD, TPMT, UGT1A1, CYP2B6, NUDT15. These diplotypes could not be matched to a known phenotype. Clinical pharmacogenomic testing is recommended.
 
 **Gene-Specific Limitations:**
 
@@ -1259,10 +1296,10 @@ The following clinically relevant pharmacogenomic genes are **not included** in 
 
 | Category | Count |
 |----------|-------|
-| Standard dosing | 31 |
-| Use with caution | 10 |
+| Standard dosing | 7 |
+| Use with caution | 8 |
 | Avoid / use alternative | 1 |
-| Insufficient data | 17 |
+| Insufficient data | 43 |
 
 ### Actionable Alerts
 
@@ -1277,11 +1314,9 @@ The following clinically relevant pharmacogenomic genes are **not included** in 
 - **Flurbiprofen** (Ansaid) [CYP2C9]
 - **Piroxicam** (Feldene) [CYP2C9]
 - **Meloxicam** (Mobic) [CYP2C9]
-- **Efavirenz** (Sustiva) [CYP2B6]
 - **Methotrexate** (Rheumatrex / Trexall) [MTHFR]
 - **Ibuprofen** (Advil / Motrin) [CYP2C9]
 - **Naproxen** (Aleve / Naprosyn) [CYP2C9]
-- **Methadone** (Dolophine) [CYP2B6]
 
 ---
 
@@ -1290,7 +1325,7 @@ The following clinically relevant pharmacogenomic genes are **not included** in 
 | Gene | Full Name | Diplotype | Phenotype |
 |------|-----------|-----------|-----------|
 | CYP2C19 | Cytochrome P450 2C19 | Indeterminate (phase ambiguity: *2(rs4244285) + *17(rs12248560)) | Indeterminate (phase ambiguity: *2(rs4244285) + *17(rs12248560)) |
-| CYP2D6 | Cytochrome P450 2D6 | *2/*41 | Normal Metabolizer |
+| CYP2D6 | Cytochrome P450 2D6 | *2/*41 (4/5 SNPs tested) | Indeterminate (incomplete coverage: 4/5 SNPs tested) |
 | CYP2C9 | Cytochrome P450 2C9 | *1/*2 | Intermediate Metabolizer |
 | VKORC1 | Vitamin K Epoxide Reductase | TT | High Warfarin Sensitivity |
 | SLCO1B1 | Solute Carrier Organic Anion Transporter 1B1 | TT | Normal Function |
@@ -1298,10 +1333,10 @@ The following clinically relevant pharmacogenomic genes are **not included** in 
 | TPMT | Thiopurine S-Methyltransferase | *1/*1 (2/3 SNPs tested) | Indeterminate (incomplete coverage: 2/3 SNPs tested) |
 | UGT1A1 | UDP-Glucuronosyltransferase 1A1 | Indeterminate (rs8175347 not tested) | Indeterminate (rs8175347 not tested) |
 | CYP3A5 | Cytochrome P450 3A5 | *3/*3 | CYP3A5 Non-expressor |
-| CYP2B6 | Cytochrome P450 2B6 | *1/*9 | Intermediate Metabolizer |
+| CYP2B6 | Cytochrome P450 2B6 | *1/*9 (1/2 SNPs tested) | Indeterminate (incomplete coverage: 1/2 SNPs tested) |
 | NUDT15 | Nudix Hydrolase 15 | *1/*1 (1/2 SNPs tested) | Indeterminate (incomplete coverage: 1/2 SNPs tested) |
 | CYP1A2 | Cytochrome P450 1A2 | *1/*1F | Normal Metabolizer |
-| MTHFR | Methylenetetrahydrofolate Reductase | 677CC/1298AC | Reduced MTHFR enzyme activity (677CT) |
+| MTHFR | Methylenetetrahydrofolate Reductase | 677CC/1298AC | Reduced MTHFR enzyme activity |
 | HLA-B | HLA-B*57:01 | Not assessed | Indeterminate (not in panel) |
 | MT-RNR1 | MT-RNR1 (mitochondrial) | Not assessed | Indeterminate (not in panel) |
 | G6PD | Glucose-6-Phosphate Dehydrogenase | Not assessed | Indeterminate (not in panel) |
@@ -1343,63 +1378,63 @@ The following clinically relevant pharmacogenomic genes are **not included** in 
 |------|-------|-------|------|--------|
 | Warfarin | Coumadin | Anticoagulant | CYP2C9+VKORC1 | AVOID |
 | Celecoxib | Celebrex | NSAID | CYP2C9 | CAUTION |
-| Efavirenz | Sustiva | Antiretroviral | CYP2B6 | CAUTION |
 | Flurbiprofen | Ansaid | NSAID | CYP2C9 | CAUTION |
 | Ibuprofen | Advil / Motrin | NSAID | CYP2C9 | CAUTION |
 | Meloxicam | Mobic | NSAID | CYP2C9 | CAUTION |
-| Methadone | Dolophine | Opioid Analgesic | CYP2B6 | CAUTION |
 | Methotrexate | Rheumatrex / Trexall | DMARD / Antineoplastic | MTHFR | CAUTION |
 | Naproxen | Aleve / Naprosyn | NSAID | CYP2C9 | CAUTION |
 | Phenytoin | Dilantin | Antiepileptic | CYP2C9 | CAUTION |
 | Piroxicam | Feldene | NSAID | CYP2C9 | CAUTION |
+| Amitriptyline | Elavil | Tricyclic Antidepressant | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Aripiprazole | Abilify | Antipsychotic | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
 | Atazanavir | Reyataz | Antiretroviral | UGT1A1 | INDETERMINATE - INSUFFICIENT DATA |
+| Atomoxetine | Strattera | ADHD Medication | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
 | Azathioprine | Imuran | Immunosuppressant | TPMT | INDETERMINATE - INSUFFICIENT DATA |
+| Bupropion | Wellbutrin / Zyban | Antidepressant / Smoking Cessation | CYP2B6 | INDETERMINATE - INSUFFICIENT DATA |
 | Capecitabine | Xeloda | Antineoplastic | DPYD | INDETERMINATE - INSUFFICIENT DATA |
 | Citalopram | Celexa | SSRI Antidepressant | CYP2C19 | INDETERMINATE - INSUFFICIENT DATA |
+| Clomipramine | Anafranil | Tricyclic Antidepressant | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
 | Clopidogrel | Plavix | Antiplatelet Agent | CYP2C19 | INDETERMINATE - INSUFFICIENT DATA |
+| Codeine | Tylenol w/ Codeine | Opioid Analgesic | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Desipramine | Norpramin | Tricyclic Antidepressant | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
 | Dexlansoprazole | Dexilant | Proton Pump Inhibitor | CYP2C19 | INDETERMINATE - INSUFFICIENT DATA |
+| Dextromethorphan | Robitussin DM | Antitussive | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Doxepin | Sinequan | Tricyclic Antidepressant | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Efavirenz | Sustiva | Antiretroviral | CYP2B6 | INDETERMINATE - INSUFFICIENT DATA |
 | Escitalopram | Lexapro | SSRI Antidepressant | CYP2C19 | INDETERMINATE - INSUFFICIENT DATA |
 | Esomeprazole | Nexium | Proton Pump Inhibitor | CYP2C19 | INDETERMINATE - INSUFFICIENT DATA |
 | Fluorouracil | 5-FU | Antineoplastic | DPYD | INDETERMINATE - INSUFFICIENT DATA |
+| Fluoxetine | Prozac | SSRI Antidepressant | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Haloperidol | Haldol | Antipsychotic | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Hydrocodone | Vicodin | Opioid Analgesic | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Imipramine | Tofranil | Tricyclic Antidepressant | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
 | Irinotecan | Camptosar | Antineoplastic | UGT1A1 | INDETERMINATE - INSUFFICIENT DATA |
 | Lansoprazole | Prevacid | Proton Pump Inhibitor | CYP2C19 | INDETERMINATE - INSUFFICIENT DATA |
 | Mercaptopurine | Purinethol | Immunosuppressant | TPMT | INDETERMINATE - INSUFFICIENT DATA |
+| Methadone | Dolophine | Opioid Analgesic | CYP2B6 | INDETERMINATE - INSUFFICIENT DATA |
+| Metoprolol | Lopressor | Beta-Blocker | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Nortriptyline | Pamelor | Tricyclic Antidepressant | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
 | Omeprazole | Prilosec | Proton Pump Inhibitor | CYP2C19 | INDETERMINATE - INSUFFICIENT DATA |
+| Ondansetron | Zofran | Antiemetic | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Oxycodone | OxyContin | Opioid Analgesic | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
 | Pantoprazole | Protonix | Proton Pump Inhibitor | CYP2C19 | INDETERMINATE - INSUFFICIENT DATA |
+| Paroxetine | Paxil | SSRI Antidepressant | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Propafenone | Rythmol | Antiarrhythmic | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Risperidone | Risperdal | Antipsychotic | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
 | Sertraline | Zoloft | SSRI Antidepressant | CYP2C19 | INDETERMINATE - INSUFFICIENT DATA |
+| Tamoxifen | Nolvadex | SERM (Oncology) | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
 | Thioguanine | Tabloid | Immunosuppressant | TPMT | INDETERMINATE - INSUFFICIENT DATA |
+| Tramadol | Ultram | Opioid Analgesic | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Trimipramine | Surmontil | Tricyclic Antidepressant | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
+| Venlafaxine | Effexor | SNRI Antidepressant | CYP2D6 | INDETERMINATE - INSUFFICIENT DATA |
 | Voriconazole | Vfend | Antifungal | CYP2C19 | INDETERMINATE - INSUFFICIENT DATA |
-| Amitriptyline | Elavil | Tricyclic Antidepressant | CYP2D6 | STANDARD |
-| Aripiprazole | Abilify | Antipsychotic | CYP2D6 | STANDARD |
-| Atomoxetine | Strattera | ADHD Medication | CYP2D6 | STANDARD |
 | Atorvastatin | Lipitor | Statin | SLCO1B1 | STANDARD |
-| Bupropion | Wellbutrin / Zyban | Antidepressant / Smoking Cessation | CYP2B6 | STANDARD |
-| Clomipramine | Anafranil | Tricyclic Antidepressant | CYP2D6 | STANDARD |
 | Clozapine | Clozaril | Antipsychotic | CYP1A2 | STANDARD |
-| Codeine | Tylenol w/ Codeine | Opioid Analgesic | CYP2D6 | STANDARD |
-| Desipramine | Norpramin | Tricyclic Antidepressant | CYP2D6 | STANDARD |
-| Dextromethorphan | Robitussin DM | Antitussive | CYP2D6 | STANDARD |
 | Diclofenac | Voltaren | NSAID | CYP2C9 | STANDARD |
-| Doxepin | Sinequan | Tricyclic Antidepressant | CYP2D6 | STANDARD |
-| Fluoxetine | Prozac | SSRI Antidepressant | CYP2D6 | STANDARD |
-| Haloperidol | Haldol | Antipsychotic | CYP2D6 | STANDARD |
-| Hydrocodone | Vicodin | Opioid Analgesic | CYP2D6 | STANDARD |
-| Imipramine | Tofranil | Tricyclic Antidepressant | CYP2D6 | STANDARD |
-| Metoprolol | Lopressor | Beta-Blocker | CYP2D6 | STANDARD |
-| Nortriptyline | Pamelor | Tricyclic Antidepressant | CYP2D6 | STANDARD |
-| Ondansetron | Zofran | Antiemetic | CYP2D6 | STANDARD |
-| Oxycodone | OxyContin | Opioid Analgesic | CYP2D6 | STANDARD |
-| Paroxetine | Paxil | SSRI Antidepressant | CYP2D6 | STANDARD |
 | Pravastatin | Pravachol | Statin | SLCO1B1 | STANDARD |
-| Propafenone | Rythmol | Antiarrhythmic | CYP2D6 | STANDARD |
-| Risperidone | Risperdal | Antipsychotic | CYP2D6 | STANDARD |
 | Rosuvastatin | Crestor | Statin | SLCO1B1 | STANDARD |
 | Simvastatin | Zocor | Statin | SLCO1B1 | STANDARD |
 | Tacrolimus | Prograf | Immunosuppressant | CYP3A5 | STANDARD |
-| Tamoxifen | Nolvadex | SERM (Oncology) | CYP2D6 | STANDARD |
-| Tramadol | Ultram | Opioid Analgesic | CYP2D6 | STANDARD |
-| Trimipramine | Surmontil | Tricyclic Antidepressant | CYP2D6 | STANDARD |
-| Venlafaxine | Effexor | SNRI Antidepressant | CYP2D6 | STANDARD |
 
 ---
 
@@ -1456,10 +1491,10 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
     "pgx_snps_total": 33,
     "genes_profiled": 13,
     "drugs_assessed": 59,
-    "drugs_standard": 31,
-    "drugs_caution": 10,
+    "drugs_standard": 7,
+    "drugs_caution": 8,
     "drugs_avoid": 1,
-    "drugs_indeterminate": 17,
+    "drugs_indeterminate": 43,
     "clinpgx_enriched": 0
   },
   "data": {
@@ -1469,8 +1504,8 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
         "phenotype": "Indeterminate (phase ambiguity: *2(rs4244285) + *17(rs12248560))"
       },
       "CYP2D6": {
-        "diplotype": "*2/*41",
-        "phenotype": "Normal Metabolizer"
+        "diplotype": "*2/*41 (4/5 SNPs tested)",
+        "phenotype": "Indeterminate (incomplete coverage: 4/5 SNPs tested)"
       },
       "CYP2C9": {
         "diplotype": "*1/*2",
@@ -1501,8 +1536,8 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
         "phenotype": "CYP3A5 Non-expressor"
       },
       "CYP2B6": {
-        "diplotype": "*1/*9",
-        "phenotype": "Intermediate Metabolizer"
+        "diplotype": "*1/*9 (1/2 SNPs tested)",
+        "phenotype": "Indeterminate (incomplete coverage: 1/2 SNPs tested)"
       },
       "NUDT15": {
         "diplotype": "*1/*1 (1/2 SNPs tested)",
@@ -1514,158 +1549,11 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
       },
       "MTHFR": {
         "diplotype": "677CC/1298AC",
-        "phenotype": "Reduced MTHFR enzyme activity (677CT)"
+        "phenotype": "Reduced MTHFR enzyme activity"
       }
     },
     "drug_recommendations": {
       "standard": [
-        {
-          "drug": "Codeine",
-          "brand": "Tylenol w/ Codeine",
-          "class": "Opioid Analgesic",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Tramadol",
-          "brand": "Ultram",
-          "class": "Opioid Analgesic",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Hydrocodone",
-          "brand": "Vicodin",
-          "class": "Opioid Analgesic",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Oxycodone",
-          "brand": "OxyContin",
-          "class": "Opioid Analgesic",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Tamoxifen",
-          "brand": "Nolvadex",
-          "class": "SERM (Oncology)",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Amitriptyline",
-          "brand": "Elavil",
-          "class": "Tricyclic Antidepressant",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Nortriptyline",
-          "brand": "Pamelor",
-          "class": "Tricyclic Antidepressant",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Desipramine",
-          "brand": "Norpramin",
-          "class": "Tricyclic Antidepressant",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Imipramine",
-          "brand": "Tofranil",
-          "class": "Tricyclic Antidepressant",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Doxepin",
-          "brand": "Sinequan",
-          "class": "Tricyclic Antidepressant",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Trimipramine",
-          "brand": "Surmontil",
-          "class": "Tricyclic Antidepressant",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Clomipramine",
-          "brand": "Anafranil",
-          "class": "Tricyclic Antidepressant",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Paroxetine",
-          "brand": "Paxil",
-          "class": "SSRI Antidepressant",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Fluoxetine",
-          "brand": "Prozac",
-          "class": "SSRI Antidepressant",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Venlafaxine",
-          "brand": "Effexor",
-          "class": "SNRI Antidepressant",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Metoprolol",
-          "brand": "Lopressor",
-          "class": "Beta-Blocker",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Ondansetron",
-          "brand": "Zofran",
-          "class": "Antiemetic",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Risperidone",
-          "brand": "Risperdal",
-          "class": "Antipsychotic",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Aripiprazole",
-          "brand": "Abilify",
-          "class": "Antipsychotic",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Haloperidol",
-          "brand": "Haldol",
-          "class": "Antipsychotic",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Atomoxetine",
-          "brand": "Strattera",
-          "class": "ADHD Medication",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
         {
           "drug": "Simvastatin",
           "brand": "Zocor",
@@ -1714,27 +1602,6 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
           "class": "NSAID",
           "gene": "CYP2C9",
           "classification": "standard"
-        },
-        {
-          "drug": "Dextromethorphan",
-          "brand": "Robitussin DM",
-          "class": "Antitussive",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Propafenone",
-          "brand": "Rythmol",
-          "class": "Antiarrhythmic",
-          "gene": "CYP2D6",
-          "classification": "standard"
-        },
-        {
-          "drug": "Bupropion",
-          "brand": "Wellbutrin / Zyban",
-          "class": "Antidepressant / Smoking Cessation",
-          "gene": "CYP2B6",
-          "classification": "standard"
         }
       ],
       "caution": [
@@ -1774,13 +1641,6 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
           "classification": "caution"
         },
         {
-          "drug": "Efavirenz",
-          "brand": "Sustiva",
-          "class": "Antiretroviral",
-          "gene": "CYP2B6",
-          "classification": "caution"
-        },
-        {
           "drug": "Methotrexate",
           "brand": "Rheumatrex / Trexall",
           "class": "DMARD / Antineoplastic",
@@ -1799,13 +1659,6 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
           "brand": "Aleve / Naprosyn",
           "class": "NSAID",
           "gene": "CYP2C9",
-          "classification": "caution"
-        },
-        {
-          "drug": "Methadone",
-          "brand": "Dolophine",
-          "class": "Opioid Analgesic",
-          "gene": "CYP2B6",
           "classification": "caution"
         }
       ],
@@ -1890,6 +1743,153 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
           "classification": "indeterminate"
         },
         {
+          "drug": "Codeine",
+          "brand": "Tylenol w/ Codeine",
+          "class": "Opioid Analgesic",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Tramadol",
+          "brand": "Ultram",
+          "class": "Opioid Analgesic",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Hydrocodone",
+          "brand": "Vicodin",
+          "class": "Opioid Analgesic",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Oxycodone",
+          "brand": "OxyContin",
+          "class": "Opioid Analgesic",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Tamoxifen",
+          "brand": "Nolvadex",
+          "class": "SERM (Oncology)",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Amitriptyline",
+          "brand": "Elavil",
+          "class": "Tricyclic Antidepressant",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Nortriptyline",
+          "brand": "Pamelor",
+          "class": "Tricyclic Antidepressant",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Desipramine",
+          "brand": "Norpramin",
+          "class": "Tricyclic Antidepressant",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Imipramine",
+          "brand": "Tofranil",
+          "class": "Tricyclic Antidepressant",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Doxepin",
+          "brand": "Sinequan",
+          "class": "Tricyclic Antidepressant",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Trimipramine",
+          "brand": "Surmontil",
+          "class": "Tricyclic Antidepressant",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Clomipramine",
+          "brand": "Anafranil",
+          "class": "Tricyclic Antidepressant",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Paroxetine",
+          "brand": "Paxil",
+          "class": "SSRI Antidepressant",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Fluoxetine",
+          "brand": "Prozac",
+          "class": "SSRI Antidepressant",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Venlafaxine",
+          "brand": "Effexor",
+          "class": "SNRI Antidepressant",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Metoprolol",
+          "brand": "Lopressor",
+          "class": "Beta-Blocker",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Ondansetron",
+          "brand": "Zofran",
+          "class": "Antiemetic",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Risperidone",
+          "brand": "Risperdal",
+          "class": "Antipsychotic",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Aripiprazole",
+          "brand": "Abilify",
+          "class": "Antipsychotic",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Haloperidol",
+          "brand": "Haldol",
+          "class": "Antipsychotic",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Atomoxetine",
+          "brand": "Strattera",
+          "class": "ADHD Medication",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
           "drug": "Fluorouracil",
           "brand": "5-FU",
           "class": "Antineoplastic",
@@ -1937,6 +1937,41 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
           "class": "Antiretroviral",
           "gene": "UGT1A1",
           "classification": "indeterminate"
+        },
+        {
+          "drug": "Efavirenz",
+          "brand": "Sustiva",
+          "class": "Antiretroviral",
+          "gene": "CYP2B6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Dextromethorphan",
+          "brand": "Robitussin DM",
+          "class": "Antitussive",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Propafenone",
+          "brand": "Rythmol",
+          "class": "Antiarrhythmic",
+          "gene": "CYP2D6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Methadone",
+          "brand": "Dolophine",
+          "class": "Opioid Analgesic",
+          "gene": "CYP2B6",
+          "classification": "indeterminate"
+        },
+        {
+          "drug": "Bupropion",
+          "brand": "Wellbutrin / Zyban",
+          "class": "Antidepressant / Smoking Cessation",
+          "gene": "CYP2B6",
+          "classification": "indeterminate"
         }
       ]
     },
@@ -1952,3 +1987,100 @@ def test_every_variant_alt_is_a_single_base():
     bad = [(gene, rsid, v["alt"]) for gene, gdef in GENE_DEFS.items()
            for rsid, v in gdef.get("variants", {}).items() if v["alt"] not in ("A", "C", "G", "T")]
     assert not bad
+
+
+# ---------------------------------------------------------------------------
+# Drug identification, dose, and MTHFR labelling
+#
+# Three defects reported against main by the skill-evals work, each
+# reproduced here before it was fixed.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "query,wrong_answer",
+    [
+        ("Lasix", "Clopidogrel"),      # furosemide, not in the table at all
+        ("Lodine", "Codeine"),         # etodolac
+        ("Tylenol", "Codeine"),        # acetaminophen; Codeine's brand is "Tylenol w/ Codeine"
+        ("Pitavastatin", "Pravastatin"),
+    ],
+)
+def test_an_unlisted_drug_never_resolves_to_a_different_medicine(query, wrong_answer):
+    """A name the table does not carry returns no match.
+
+    `resolve_drug_name` matched on substrings and then on Levenshtein distance
+    up to 2, so a medicine ClawBio knows nothing about came back as a different
+    medicine. Lasix is furosemide, a diuretic; it returned Clopidogrel, an
+    antiplatelet. The card that follows then shows that other drug's gene,
+    diplotype and dosing advice under the name the user asked about.
+    """
+    assert resolve_drug_name(query) != wrong_answer
+    assert resolve_drug_name(query) is None
+
+
+@pytest.mark.parametrize(
+    "query,expected",
+    [
+        ("codeine", "Codeine"),
+        ("Codeine", "Codeine"),
+        ("Tylenol w/ Codeine", "Codeine"),
+        ("tylenol w/ codeine", "Codeine"),
+        ("Wellbutrin", "Bupropion"),
+        ("zyban", "Bupropion"),
+        ("Advil", "Ibuprofen"),
+        ("Motrin", "Ibuprofen"),
+        ("plavix", "Clopidogrel"),
+    ],
+)
+def test_names_and_brands_still_resolve(query, expected):
+    """The fix must not cost the resolver the names it is for.
+
+    Brands written as alternatives ("Wellbutrin / Zyban") resolve from either
+    side. "Tylenol w/ Codeine" is one product, so it resolves whole and
+    "Tylenol" alone does not.
+    """
+    assert resolve_drug_name(query) == expected
+
+
+def test_a_near_miss_is_suggested_rather_than_substituted():
+    """A misspelling gets a suggestion, not a silent swap."""
+    assert resolve_drug_name("codiene") is None
+    assert "Codeine" in suggest_drug_names("codiene")
+    assert suggest_drug_names("Lasix") == []
+
+
+def test_the_dose_on_the_packaging_is_never_presented_as_checked():
+    """ClawBio has no dosing table, so it cannot vet a dose in milligrams.
+
+    `--drug clopidogrel --dose 9000mg` printed "Your genotype supports
+    Clopidogrel 9000mg as prescribed", which reads as a check on the amount.
+    The genotype says which medicine suits the patient, not how much of it.
+    """
+    result = {
+        "drug": "Clopidogrel", "brand": "Plavix", "class": "Antiplatelet",
+        "gene": "CYP2C19", "diplotype": "*1/*1", "phenotype": "Normal Metabolizer",
+        "classification": "standard", "recommendation": "standard",
+    }
+    card = format_dosage_card(result, visible_dose="9000mg")
+    assert "9000mg" in card
+    assert "not checked" in card.lower()
+    assert "9000mg as prescribed" not in card
+
+
+def test_the_mthfr_label_never_names_a_genotype_the_patient_lacks():
+    """677CC/1298AC was labelled "Reduced MTHFR enzyme activity".
+
+    The label is a tier shared by several genotypes, so embedding one of them
+    tells a 677CC patient they are 677CT. The patient's own genotype is in the
+    diplotype column beside it.
+    """
+    phenotype = call_phenotype("MTHFR", "677CC/1298AC")
+    assert "677CT" not in phenotype
+    assert phenotype == "Reduced MTHFR enzyme activity"
+    assert call_phenotype("MTHFR", "677CT/1298AA") == "Reduced MTHFR enzyme activity"
+    assert call_phenotype("MTHFR", "677CC/1298AA") == "Normal MTHFR enzyme activity"
+    assert (
+        call_phenotype("MTHFR", "677TT/1298AA")
+        == "Strongly reduced MTHFR enzyme activity"
+    )

@@ -427,3 +427,163 @@ class TestCatalog:
         data = json.loads(self.CATALOG.read_text())
         entry = next(s for s in data["skills"] if s["name"] == "polars-bio")
         assert entry["has_script"] and entry["has_tests"] and entry["has_demo"]
+
+
+class TestArgumentValidation:
+    """Arguments are checked before polars-bio is asked to do anything.
+
+    Each of these used to reach the library and come back as a traceback
+    (OverflowError, polars ComputeError) or, worse, as a confident empty
+    answer.
+    """
+
+    def test_nearest_k_zero_is_refused(self, tmp_path):
+        """--k 0 returned one row per interval with every mate column null.
+
+        That reads as "no nearest interval exists" for data where k=1 finds
+        one for all five.
+        """
+        r = run(["nearest", "--a", str(EX / "demo_a.bed"), "--b", str(EX / "demo_b.bed"),
+                 "--k", "0", "--output", str(tmp_path)])
+        assert r.returncode != 0
+        assert "Traceback" not in r.stderr
+        assert "--k" in r.stderr
+        assert not (tmp_path / "result.json").exists()
+
+    def test_nearest_k_negative_is_refused(self, tmp_path):
+        r = run(["nearest", "--a", str(EX / "demo_a.bed"), "--b", str(EX / "demo_b.bed"),
+                 "--k", "-3", "--output", str(tmp_path)])
+        assert r.returncode != 0
+        assert "Traceback" not in r.stderr
+        assert "OverflowError" not in r.stderr
+        assert "--k" in r.stderr
+
+    @pytest.mark.parametrize("k", ["1", "5"])
+    def test_valid_k_still_runs(self, k, tmp_path):
+        """The k guard must not refuse a usable k."""
+        pytest.importorskip("polars_bio")
+        r = run(["nearest", "--a", str(EX / "demo_a.bed"), "--b", str(EX / "demo_b.bed"),
+                 "--k", k, "--output", str(tmp_path)])
+        assert r.returncode == 0, r.stderr
+        assert json.loads((tmp_path / "result.json").read_text())["output_rows"] > 0
+
+    @pytest.mark.parametrize("mapq", ["0", "255"])
+    def test_mapq_inside_the_sam_range_still_runs(self, mapq, tmp_path):
+        pytest.importorskip("polars_bio")
+        r = run(["pileup", "--input", str(EX / "demo.bam"),
+                 "--min-mapping-quality", mapq, "--output", str(tmp_path)])
+        assert r.returncode == 0, r.stderr
+
+    @pytest.mark.parametrize("mapq", ["-10", "256"])
+    def test_min_mapping_quality_outside_the_sam_range_is_refused(self, mapq, tmp_path):
+        """SAM/BAM MAPQ is a uint8 (0-255); outside that the library overflowed."""
+        r = run(["pileup", "--input", str(EX / "demo.bam"),
+                 "--min-mapping-quality", mapq, "--output", str(tmp_path)])
+        assert r.returncode != 0
+        assert "Traceback" not in r.stderr
+        assert "--min-mapping-quality" in r.stderr
+
+    def test_missing_interval_input_is_named(self, tmp_path):
+        r = run(["overlap", "--a", str(tmp_path / "nope.bed"), "--b", str(EX / "demo_b.bed"),
+                 "--output", str(tmp_path / "out")])
+        assert r.returncode != 0
+        assert "Traceback" not in r.stderr
+        assert "nope.bed" in r.stderr
+
+    def test_missing_io_input_is_named(self, tmp_path):
+        r = run(["io", "--input", str(tmp_path / "nope.vcf"), "--format", "vcf",
+                 "--output", str(tmp_path / "out")])
+        assert r.returncode != 0
+        assert "Traceback" not in r.stderr
+        assert "nope.vcf" in r.stderr
+
+    def test_unknown_io_format_lists_the_supported_ones(self, tmp_path):
+        r = run(["io", "--input", str(EX / "demo.vcf"), "--format", "bogus",
+                 "--output", str(tmp_path)])
+        assert r.returncode != 0
+        assert "Traceback" not in r.stderr
+        assert "bogus" in r.stderr
+        assert "vcf" in r.stderr and "bigwig" in r.stderr
+
+    def test_describe_on_an_unsupported_format_is_refused_cleanly(self, tmp_path):
+        r = run(["io", "--input", str(EX / "demo_a.bed"), "--format", "bed", "--describe",
+                 "--output", str(tmp_path)])
+        assert r.returncode != 0
+        assert "Traceback" not in r.stderr
+        assert "--describe" in r.stderr
+
+
+class TestChromSizes:
+    """The chrom-sizes file is parsed by hand; a bad line must be named."""
+
+    def test_non_numeric_size_names_the_line_and_the_field(self, tmp_path):
+        m = _load_module()
+        bad = tmp_path / "genome.txt"
+        bad.write_text("chr1\t1000\nchr2\tnotanumber\n")
+        with pytest.raises(ValueError) as exc:
+            m._load_genome_view(bad)
+        message = str(exc.value)
+        assert "line 2" in message
+        assert "notanumber" in message
+
+    def test_negative_size_is_refused(self, tmp_path):
+        m = _load_module()
+        bad = tmp_path / "genome.txt"
+        bad.write_text("chr1\t-500\n")
+        with pytest.raises(ValueError) as exc:
+            m._load_genome_view(bad)
+        assert "line 1" in str(exc.value)
+
+    def test_bad_chrom_sizes_through_the_cli_is_not_a_traceback(self, tmp_path):
+        pytest.importorskip("polars_bio")
+        bad = tmp_path / "genome.txt"
+        bad.write_text("chr1\tnotanumber\n")
+        r = run(["complement", "--a", str(EX / "demo_a.bed"), "--genome", str(bad),
+                 "--output", str(tmp_path / "out")])
+        assert r.returncode != 0
+        assert "Traceback" not in r.stderr
+        assert "line 1" in r.stderr
+
+    def test_comments_blank_lines_and_spaces_still_parse(self, tmp_path):
+        m = _load_module()
+        good = tmp_path / "genome.txt"
+        good.write_text("# header\n\nchr1\t1000\nchr2 2000\n")
+        view = m._load_genome_view(good)
+        assert view["chrom"].to_list() == ["chr1", "chr2"]
+        assert view["end"].to_list() == [1000, 2000]
+        assert view["start"].to_list() == [0, 0]
+
+
+class TestComplementPartialGenome:
+    def setup_method(self):
+        pytest.importorskip("polars_bio")
+
+    def test_a_contig_missing_from_the_genome_file_is_flagged(self, tmp_path):
+        """--genome covering only some contigs left the rest spanning to
+        i64::MAX with no caveat at all, because the caveat was tied to
+        --genome being absent rather than to the output being unbounded.
+        """
+        genome = tmp_path / "genome.txt"
+        genome.write_text("chr1\t35\n")  # demo_a.bed also holds chr2
+        out = tmp_path / "out"
+        r = run(["complement", "--a", str(EX / "demo_a.bed"), "--genome", str(genome),
+                 "--output", str(out)])
+        assert r.returncode == 0, r.stderr
+        caveats = " ".join(json.loads((out / "result.json").read_text())["caveats"])
+        assert "chr2" in caveats
+        assert "chr2" in (out / "report.md").read_text()
+        assert "chr2" in (r.stdout + r.stderr)
+
+
+class TestResultJsonValidity:
+    def setup_method(self):
+        pytest.importorskip("polars_bio")
+
+    def test_result_json_is_strict_json(self, tmp_path):
+        r = run(["--demo", "--output", str(tmp_path)])
+        assert r.returncode == 0, r.stderr
+
+        def _reject(value):
+            raise AssertionError(f"non-JSON constant in result.json: {value}")
+
+        json.loads((tmp_path / "result.json").read_text(), parse_constant=_reject)

@@ -96,6 +96,50 @@ deliberately, so the shipped demo exercises the GRCh37 path.
 4. **Lookup**: Match each gene's phenotype to CPIC drug recommendations (AVOID / CAUTION / STANDARD / INSUFFICIENT)
 5. **Report**: Generate `report.md` with gene profile table, drug summary, and clinical alerts
 
+### What the call will and will not say
+
+These four rules are proved over every genotype the gene tables admit, in
+`formal/lean/ClawBio/Pharmgx/`, and replayed through this script by
+`tests/formal/test_pharmgx_conformance.py`.
+
+1. **Two slots, ranked by function.** A diplotype names two alleles. Where a
+   patient carries more than two variant copies, the two reported are the two
+   least functional, and the diplotype says how many more there were
+   (`*10/*10 (+4 more variant alleles)`). CPIC's rule for unphased data is that
+   different decreased or no-function variants are presumed to be on different
+   copies, so the reported pair is the worst case the patient could be in. No
+   detected allele is dropped in silence.
+2. **A partial panel does not buy a confident answer.** When a SNP of the gene
+   is not on the chip, every genotype it could have had is tried. If they all
+   give one phenotype the call stands; if they disagree the report says
+   `Indeterminate (incomplete coverage: n/m SNPs tested)` rather than publish
+   one of several possible answers. This is not blanket caution: a patient
+   homozygous `*2` at rs4244285 is still a Poor Metabolizer on one CYP2C19 SNP
+   of four, because nothing the other three could say lifts them out of that
+   tier. On the other hand the bundled demo panel is short of CYP2D6 rs5030655
+   and CYP2B6 rs2279343, so the demo reports seven genes as indeterminate.
+3. **Unphased heterozygotes are not arranged.** Two or more heterozygous
+   variants with a no-function allele among them cannot be assigned to copies,
+   and the report says so — unless two no-function copies are already present,
+   when the lowest tier is certain however the alleles are arranged.
+4. **The phenotype label names a tier, not a genotype.** Several genotypes share
+   a tier, so the label cannot carry one of them: MTHFR `677CC/1298AC` reads
+   "Reduced MTHFR enzyme activity", and the patient's own genotype is the
+   diplotype beside it.
+
+### Naming a drug
+
+`--drug` resolves a generic name or a brand exactly, once case, spacing and
+punctuation are set aside. A name the table does not carry returns nothing and,
+where a single typo would reach a real entry, a "did you mean". It is never
+resolved to the nearest entry: "Lasix" is furosemide and two edits from
+"Plavix", and answering about clopidogrel under the name Lasix is the most
+dangerous thing this skill could do.
+
+`--dose` records what the packaging says and marks it unchecked. There is no
+dosing table here: the genotype speaks to which medicine suits the patient, not
+to how much of it.
+
 ## CLI Reference
 
 ```bash

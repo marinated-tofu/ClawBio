@@ -1,0 +1,82 @@
+[
+  {
+    "id": "analyze-fasta-01",
+    "rule": "Every record, not only the first, is at least MIN_SEQUENCE_LENGTH (10) residues; a shorter one is refused by record number and id with a non-zero exit and no partial report.",
+    "where": "skills/analyze-fasta/analyze_fasta.py:analyze_fasta",
+    "status": "tested",
+    "scope": "sampled; a 1-residue and a 0-residue second record",
+    "evidence": "skills/analyze-fasta/tests/test_analyze_fasta.py::test_every_record_is_checked_for_minimum_length, skills/analyze-fasta/tests/test_analyze_fasta.py::test_an_empty_record_is_refused_by_name"
+  },
+  {
+    "id": "analyze-fasta-02",
+    "rule": "Every record, not only the first, is at most MAX_N_RATIO (50%) Ns; a mostly-N record is refused by record number and id rather than published with a GC computed from its handful of real bases.",
+    "where": "skills/analyze-fasta/analyze_fasta.py:analyze_fasta",
+    "status": "tested",
+    "scope": "sampled; a second record of 190 Ns and 10 bases",
+    "evidence": "skills/analyze-fasta/tests/test_analyze_fasta.py::test_every_record_is_checked_for_ns_not_just_the_first, skills/analyze-fasta/tests/test_analyze_fasta.py::test_loud_failure_too_many_ns"
+  },
+  {
+    "id": "analyze-fasta-03",
+    "rule": "Nucleotide metrics are never computed over a protein record: every record is typed with the same detector as the first and a disagreement is refused by record, because gc_fraction counts the amino acids G and C.",
+    "where": "skills/analyze-fasta/analyze_fasta.py:analyze_fasta, detect_sequence_type",
+    "status": "tested",
+    "scope": "sampled; a protein record after a nucleotide one, and the reverse. Known limit: the documented 85%-ACGTUN heuristic reads an Ala/Gly/Cys/Thr-rich protein stretch as nucleotide, so such a record is refused rather than scored; the error says so and names the record.",
+    "evidence": "skills/analyze-fasta/tests/test_analyze_fasta.py::test_a_protein_record_in_a_nucleotide_fasta_is_refused, skills/analyze-fasta/tests/test_analyze_fasta.py::test_mixed_type_refusal_can_fire_on_an_ala_gly_rich_protein"
+  },
+  {
+    "id": "analyze-fasta-04",
+    "rule": "The ORF count in report.md equals orfs_found in result.json; it is never the length of the ten-longest `orfs` list.",
+    "where": "skills/analyze-fasta/analyze_fasta.py:format_markdown_report",
+    "status": "tested",
+    "scope": "sampled; a 8250 bp sequence holding 25 ORFs of 330 bp",
+    "evidence": "skills/analyze-fasta/tests/test_analyze_fasta.py::test_report_md_orf_count_is_not_capped_at_ten"
+  },
+  {
+    "id": "analyze-fasta-05",
+    "rule": "length_aa is the length of the record as given; X and * are stripped only to instantiate ProteinAnalysis, and the stripped count is reported separately as length_aa_analyzed.",
+    "where": "skills/analyze-fasta/analyze_fasta.py:analyze_protein",
+    "status": "tested",
+    "scope": "sampled; a 50-residue protein with 20 X residues",
+    "evidence": "skills/analyze-fasta/tests/test_analyze_fasta.py::test_protein_length_is_the_sequence_length_not_the_stripped_length"
+  },
+  {
+    "id": "analyze-fasta-06",
+    "rule": "A protein metric ProtParam could not compute is reported as 'not computed' with its reason, never as 0, and the run counts such records in summary.records_with_analysis_errors.",
+    "where": "skills/analyze-fasta/analyze_fasta.py:format_markdown_report, analyze_fasta",
+    "status": "tested",
+    "scope": "sampled; a sequence carrying the ambiguity letter J. Deliberately non-fatal: U, B, Z and J occur in real UniProt records, so refusing the run would reject valid input.",
+    "evidence": "skills/analyze-fasta/tests/test_analyze_fasta.py::test_a_failed_protein_analysis_is_not_reported_as_zero"
+  },
+  {
+    "id": "analyze-fasta-07",
+    "rule": "N50 is one of the input lengths, does not depend on their order, and is the smallest length whose descending cumulative sum reaches half the total.",
+    "where": "skills/analyze-fasta/analyze_fasta.py:calculate_n50",
+    "status": "tested",
+    "scope": "Hypothesis property, 300 examples per run, 1-40 lengths, with [1], [2,2] and [1,1,1] pinned",
+    "evidence": "skills/analyze-fasta/tests/test_analyze_fasta.py::test_n50_properties"
+  },
+  {
+    "id": "analyze-fasta-08",
+    "rule": "result.json parses under a strict JSON reader: written with allow_nan=False.",
+    "where": "skills/analyze-fasta/analyze_fasta.py:write_clawbio_output",
+    "status": "tested",
+    "scope": "sampled; the demo run, read back with json.loads(parse_constant=...) rejecting every JSON constant",
+    "evidence": "skills/analyze-fasta/tests/test_analyze_fasta.py::test_result_json_is_strict_json"
+  },
+  {
+    "id": "analyze-fasta-09",
+    "rule": "GC content is (G + C) / (A + T + G + C + N) * 100, as SKILL.md 'Algorithm' step 2 states.",
+    "where": "skills/analyze-fasta/analyze_fasta.py:analyze_nucleotide",
+    "status": "broken",
+    "scope": "SKILL.md and the code disagree and this sweep did not pick a side: the code calls Biopython gc_fraction, whose default ambiguous=\"remove\" leaves N out of the denominator.",
+    "evidence": "Reproduced: a record of 190 Ns + ACGTAGCTAG reported \"gc_content\": 50.0 (5 of the 10 real bases) where the documented formula gives 2.5 (5 of 200). Left unpatched: choosing one changes every published GC number, and the brief forbids picking a side on a documented-versus-implemented threshold. Only reachable now for records at or under 50% Ns, since analyze-fasta-02 refuses the rest. Recorded in SKILL.md under 'Known divergences'."
+  },
+  {
+    "id": "analyze-fasta-10",
+    "rule": "A sequence whose nucleotide-letter ratio is exactly 0.85 is typed as nucleotide, as SKILL.md ('Ratio >= 0.85 -> nucleotide') states.",
+    "where": "skills/analyze-fasta/analyze_fasta.py:detect_sequence_type",
+    "status": "broken",
+    "scope": "SKILL.md says >= 0.85, the code says > 0.85; this sweep did not pick a side.",
+    "evidence": "Reproduced: detect_sequence_type(\"A\"*85 + \"W\"*15), exactly 85% nucleotide letters, returns \"protein\"; SKILL.md says such a sequence is nucleotide. Left unpatched: the brief forbids picking a side on a documented-versus-implemented threshold. Recorded in SKILL.md under 'Known divergences'."
+  }
+]

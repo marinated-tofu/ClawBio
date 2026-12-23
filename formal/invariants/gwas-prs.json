@@ -1,0 +1,322 @@
+[
+  {
+    "id": "gwas-prs-01",
+    "rule": "A dosage is 0, 1 or 2, or there is no dosage at all; it is never 3 or more.",
+    "where": "skills/gwas-prs/gwas_prs.py:decode_dosage",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.dosageInRange"
+  },
+  {
+    "id": "gwas-prs-02",
+    "rule": "A variant is scored only when the genotype reads as one or two whole copies of that variant's own effect or other allele.",
+    "where": "skills/gwas-prs/gwas_prs.py:decode_dosage",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.onlyACallHasADosage"
+  },
+  {
+    "id": "gwas-prs-03",
+    "rule": "A genotype carrying more than two allele copies, which parse_vcf spells for a polyploid VCF call, has no dosage.",
+    "where": "skills/gwas-prs/gwas_prs.py:_decodings",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.threeCopiesHaveNoDosage"
+  },
+  {
+    "id": "gwas-prs-04",
+    "rule": "Exchanging the effect and other alleles twice gives back the original dosage.",
+    "where": "skills/gwas-prs/gwas_prs.py:decode_dosage",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.flipInvolutive"
+  },
+  {
+    "id": "gwas-prs-05",
+    "rule": "Exchanging the effect and other alleles turns the dosage of a diploid call in those two alleles into 2 minus that dosage.",
+    "where": "skills/gwas-prs/gwas_prs.py:decode_dosage",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.flipComplementsDosage"
+  },
+  {
+    "id": "gwas-prs-06",
+    "rule": "Whether a genotype can be scored does not depend on which of the variant's two alleles is called the effect allele.",
+    "where": "skills/gwas-prs/gwas_prs.py:decode_dosage",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.flipPreservesScorability"
+  },
+  {
+    "id": "gwas-prs-07",
+    "rule": "A hemizygous genotype, one allele copy, never reports a dosage of 2.",
+    "where": "skills/gwas-prs/gwas_prs.py:decode_dosage",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.hemizygousIsAtMostOne"
+  },
+  {
+    "id": "gwas-prs-08",
+    "rule": "raw_score is exactly the sum of the per-variant contributions reported in per_variant.",
+    "where": "skills/gwas-prs/gwas_prs.py:calculate_prs",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.scoreIsSumOfContributions"
+  },
+  {
+    "id": "gwas-prs-09",
+    "rule": "A variant that was not scored contributes exactly zero to the score, whatever its weight.",
+    "where": "skills/gwas-prs/gwas_prs.py:calculate_prs",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.unscorableContributesNothing"
+  },
+  {
+    "id": "gwas-prs-10",
+    "rule": "The score does not depend on the order the variants appear in the scoring file.",
+    "where": "skills/gwas-prs/gwas_prs.py:calculate_prs",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.scoreOrderIndependent"
+  },
+  {
+    "id": "gwas-prs-11",
+    "rule": "Float addition is not associative, so the Python score is order-independent only to within rounding of the magnitude of its terms.",
+    "where": "skills/gwas-prs/gwas_prs.py:calculate_prs",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_score_does_not_depend_on_variant_order"
+  },
+  {
+    "id": "gwas-prs-12",
+    "rule": "Every scoring variant is scored, missing or unscorable, exactly one of the three, and the three counts add up to the number of variants in the file.",
+    "where": "skills/gwas-prs/gwas_prs.py:calculate_prs",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.everyVariantHasExactlyOneStatus"
+  },
+  {
+    "id": "gwas-prs-13",
+    "rule": "overlap_fraction is variants_used over variants_total, so a variant that was read but could not be scored is not counted as coverage.",
+    "where": "skills/gwas-prs/gwas_prs.py:calculate_prs",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_only_scored_variants_count_as_coverage"
+  },
+  {
+    "id": "gwas-prs-14",
+    "rule": "A reported percentile is computed from a distribution covering exactly the variants that were scored, and reports that count as variants_in_distribution.",
+    "where": "skills/gwas-prs/gwas_prs.py:estimate_percentile",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.percentileCoversExactlyTheScoredVariants"
+  },
+  {
+    "id": "gwas-prs-15",
+    "rule": "The curated reference mean and SD, which describe the whole panel, are used only when every variant of the panel was scored.",
+    "where": "skills/gwas-prs/gwas_prs.py:estimate_percentile",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.curatedReferenceNeedsTheWholePanel"
+  },
+  {
+    "id": "gwas-prs-16",
+    "rule": "The Hardy-Weinberg percentile tier needs an effect allele frequency for every scored variant and at least three of them.",
+    "where": "skills/gwas-prs/gwas_prs.py:estimate_percentile",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.alleleFrequencyNeedsEveryScoredVariant"
+  },
+  {
+    "id": "gwas-prs-17",
+    "rule": "No percentile is reported when no variant of the score was scored.",
+    "where": "skills/gwas-prs/gwas_prs.py:estimate_percentile",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.nothingScoredMeansNoPercentile"
+  },
+  {
+    "id": "gwas-prs-18",
+    "rule": "Every percentile the skill reports comes with a risk band, and every absent percentile comes with a reason code and no band.",
+    "where": "skills/gwas-prs/gwas_prs.py:estimate_percentile",
+    "status": "tested",
+    "scope": "112 enumerated inputs",
+    "evidence": "tests/formal/test_prs_conformance.py::test_percentile_tier_matches_model"
+  },
+  {
+    "id": "gwas-prs-19",
+    "rule": "A higher percentile never lands in a lower risk band.",
+    "where": "skills/gwas-prs/gwas_prs.py:_assign_risk_category",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.bandMonotone"
+  },
+  {
+    "id": "gwas-prs-20",
+    "rule": "A percentile exactly on a cutoff belongs to the band below it: 25.0 is Low and 95.0 is Elevated.",
+    "where": "skills/gwas-prs/gwas_prs.py:_assign_risk_category",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Prs.cutoffsLandOnTheLowerBand"
+  },
+  {
+    "id": "gwas-prs-21",
+    "rule": "The risk band is the band of the percentile the report prints, not of the unrounded one.",
+    "where": "skills/gwas-prs/gwas_prs.py:_percentile_result",
+    "status": "tested",
+    "scope": "6 enumerated inputs",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_a_percentile_either_side_of_a_cutoff_prints_one_band"
+  },
+  {
+    "id": "gwas-prs-22",
+    "rule": "RISK_CATEGORIES thresholds ascend, are distinct, and end at 100, which is what makes the first-match loop in _assign_risk_category monotone and total.",
+    "where": "skills/gwas-prs/gwas_prs.py:RISK_CATEGORIES",
+    "status": "tested",
+    "scope": "all inputs",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_risk_category_thresholds_ascend_to_one_hundred"
+  },
+  {
+    "id": "gwas-prs-23",
+    "rule": "Every effect weight in a scoring file is a finite number.",
+    "where": "skills/gwas-prs/gwas_prs.py:parse_scoring_file",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_a_scoring_file_either_parses_cleanly_or_is_refused"
+  },
+  {
+    "id": "gwas-prs-24",
+    "rule": "Every effect allele frequency in a scoring file is a probability between 0 and 1, so the Hardy-Weinberg variance cannot be negative.",
+    "where": "skills/gwas-prs/gwas_prs.py:parse_scoring_file",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_an_impossible_allele_frequency_is_refused"
+  },
+  {
+    "id": "gwas-prs-25",
+    "rule": "Both alleles of a scoring-file row are non-empty sequences of A, C, G and T.",
+    "where": "skills/gwas-prs/gwas_prs.py:parse_scoring_file",
+    "status": "tested",
+    "scope": "4 enumerated inputs",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_an_allele_that_is_not_acgt_is_refused"
+  },
+  {
+    "id": "gwas-prs-26",
+    "rule": "A scoring-file row does not name the same allele as both the effect allele and the other allele.",
+    "where": "skills/gwas-prs/gwas_prs.py:parse_scoring_file",
+    "status": "tested",
+    "scope": "all inputs",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_the_same_allele_as_both_effect_and_other_is_refused"
+  },
+  {
+    "id": "gwas-prs-27",
+    "rule": "A scoring file carries each rsID at most once per effect allele, so no variant's contribution is added to the score twice.",
+    "where": "skills/gwas-prs/gwas_prs.py:parse_scoring_file",
+    "status": "tested",
+    "scope": "all inputs",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_a_repeated_variant_is_refused"
+  },
+  {
+    "id": "gwas-prs-28",
+    "rule": "A blank or unparseable frequency cell is an absent frequency, not a malformed one, because real harmonised files leave it empty.",
+    "where": "skills/gwas-prs/gwas_prs.py:parse_scoring_file",
+    "status": "tested",
+    "scope": "2 enumerated inputs",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_a_blank_frequency_is_not_an_error"
+  },
+  {
+    "id": "gwas-prs-29",
+    "rule": "Every file the skill writes is valid JSON, with no NaN or Infinity in it.",
+    "where": "skills/gwas-prs/gwas_prs.py:main",
+    "status": "tested",
+    "scope": "1 enumerated input",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_the_demo_writes_json_with_no_nan_and_a_reason_for_every_missing_band"
+  },
+  {
+    "id": "gwas-prs-30",
+    "rule": "A number in prs_report.md equals the number for the same score in prs_results.json.",
+    "where": "skills/gwas-prs/gwas_prs.py:generate_report",
+    "status": "tested",
+    "scope": "1 enumerated input",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_the_demo_writes_json_with_no_nan_and_a_reason_for_every_missing_band"
+  },
+  {
+    "id": "gwas-prs-31",
+    "rule": "Every key of a prs_results.json record is documented in the skill's SKILL.md field table.",
+    "where": "skills/gwas-prs/gwas_prs.py:main",
+    "status": "tested",
+    "scope": "1 enumerated input",
+    "evidence": "skills/gwas-prs/tests/test_repro_bundle.py::test_demo_cli_writes_the_documented_output_contract"
+  },
+  {
+    "id": "gwas-prs-32",
+    "rule": "Every curated panel has a reference distribution with a finite mean, a strictly positive SD and a named population, or no percentile could be reported for it.",
+    "where": "skills/gwas-prs/gwas_prs.py:CURATED_SCORES",
+    "status": "tested",
+    "scope": "all inputs",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_every_curated_reference_distribution_is_usable"
+  },
+  {
+    "id": "gwas-prs-33",
+    "rule": "Each curated panel file holds exactly the number of variants its metadata claims, with no repeated rsID.",
+    "where": "skills/gwas-prs/data",
+    "status": "tested",
+    "scope": "all inputs",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_every_curated_panel_file_has_the_variant_count_it_claims"
+  },
+  {
+    "id": "gwas-prs-34",
+    "rule": "curated_scores.json mirrors CURATED_SCORES field by field.",
+    "where": "skills/gwas-prs/generate_curated_scores.py:render",
+    "status": "tested",
+    "scope": "all inputs",
+    "evidence": "skills/gwas-prs/tests/test_score_provenance.py::TestTheTwoSourcesAgree::test_json_and_engine_agree_on_every_shared_field"
+  },
+  {
+    "id": "gwas-prs-35",
+    "rule": "A genotype reported on the opposite strand from the scoring file is not scored.",
+    "where": "skills/gwas-prs/gwas_prs.py:decode_dosage",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_a_strand_flipped_genotype_is_never_scored"
+  },
+  {
+    "id": "gwas-prs-36",
+    "rule": "At a palindromic site (A/T or C/G) a strand flip cannot be detected from the genotype alone, so the skill relies on the genotype file being on the forward strand as SKILL.md states.",
+    "where": "skills/gwas-prs/gwas_prs.py:decode_dosage",
+    "status": "broken",
+    "scope": "",
+    "evidence": "decode_dosage('TT', 'A', 'T') returns (0, None) and decode_dosage('AA', 'A', 'T') returns (2, None): a forward-strand A/A and a reverse-strand T/T of the same person are both scored, with opposite dosages"
+  },
+  {
+    "id": "gwas-prs-37",
+    "rule": "The genotype file and the scoring file use the same genome build, which the skill cannot check because a DTC file carries no build marker it reads.",
+    "where": "skills/gwas-prs/gwas_prs.py:main",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": "--build is recorded in the report header and used only to pick the bundled panel file; nothing compares it with the genotype file"
+  },
+  {
+    "id": "gwas-prs-38",
+    "rule": "rsIDs identify the same variant in the genotype file and the scoring file; a merged or retired rsID would silently match the wrong site.",
+    "where": "skills/gwas-prs/gwas_prs.py:calculate_prs",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": "matching is a dict lookup on the rsID string with no position or allele cross-check against the scoring file's chr_name and chr_position columns, which the parser does not read"
+  },
+  {
+    "id": "gwas-prs-39",
+    "rule": "--min-overlap is a fraction between 0 and 1.",
+    "where": "skills/gwas-prs/gwas_prs.py:main",
+    "status": "tested",
+    "scope": "3 enumerated inputs",
+    "evidence": "skills/gwas-prs/tests/test_prs_properties.py::test_the_cli_refuses_a_min_overlap_that_is_not_a_fraction"
+  },
+  {
+    "id": "gwas-prs-40",
+    "rule": "A percentile from the Hardy-Weinberg tier assumes the scored variants are in linkage equilibrium and that the person's ancestry matches the frequencies in the scoring file.",
+    "where": "skills/gwas-prs/gwas_prs.py:estimate_percentile",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": "no test or proof; the assumption is stated in SKILL.md's ancestry caveat and in the report's Limitations section, and cannot be checked from the inputs the skill reads"
+  }
+]

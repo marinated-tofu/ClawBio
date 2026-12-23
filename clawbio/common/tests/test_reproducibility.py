@@ -1,6 +1,7 @@
 """Tests for clawbio.common.reproducibility."""
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from unittest.mock import patch, MagicMock
@@ -627,3 +628,94 @@ def test_default_python_version_matches_requires_python():
     default = inspect.signature(write_environment_yml).parameters["python_version"].default
     assert tuple(map(int, default.split("."))) >= tuple(map(int, floor.split("."))), (
         f"default python_version={default!r} is below requires-python {requires!r}")
+
+
+# ---------------------------------------------------------------------------
+# Defect sweep: the bundle must verify with the tool the docs name
+# ---------------------------------------------------------------------------
+
+_HAS_SHA256SUM = shutil.which("sha256sum") is not None
+needs_sha256sum = pytest.mark.skipif(
+    not _HAS_SHA256SUM, reason="needs GNU coreutils sha256sum"
+)
+
+# AGENTS.md: `cd <output_dir> && sha256sum -c reproducibility/checksums.sha256`.
+_ODD_NAMES = [
+    "plain.txt",
+    "with space.txt",
+    "uni\u00e9_\u03b2.txt",
+    "back\\slash.txt",
+    "new\nline.txt",
+    "tab\there.txt",
+]
+
+
+@needs_sha256sum
+@pytest.mark.parametrize("name", _ODD_NAMES)
+def test_checksums_verify_with_sha256sum_c(tmp_path, name):
+    """A label is written into a line-oriented format: GNU coreutils escapes a
+    name holding a backslash or a newline and marks the line with a leading
+    `\\`. Written raw, `new\\nline.txt` became two lines and `sha256sum -c`
+    reported `improperly formatted`, so the bundle did not verify."""
+    out = tmp_path / "out"
+    out.mkdir()
+    target = out / name
+    target.write_bytes(b"payload")
+    write_checksums([target], out, anchor=out)
+    proc = subprocess.run(
+        ["sha256sum", "-c", "reproducibility/checksums.sha256"],
+        cwd=out, capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, f"{proc.stdout}\n{proc.stderr}"
+    assert "improperly formatted" not in proc.stderr
+    assert proc.stdout.strip().endswith(": OK")
+
+
+@needs_sha256sum
+def test_checksums_verify_for_a_whole_bundle_of_odd_names(tmp_path):
+    out = tmp_path / "out"
+    (out / "tables").mkdir(parents=True)
+    paths = []
+    for name in _ODD_NAMES:
+        p = out / "tables" / name
+        p.write_bytes(name.encode("utf-8"))
+        paths.append(p)
+    write_checksums(paths, out, anchor=out)
+    proc = subprocess.run(
+        ["sha256sum", "-c", "reproducibility/checksums.sha256"],
+        cwd=out, capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, f"{proc.stdout}\n{proc.stderr}"
+    assert proc.stdout.count(": OK") == len(_ODD_NAMES)
+
+
+def test_checksums_label_for_an_ordinary_name_is_unescaped(tmp_path):
+    """Escaping must touch only the names that need it: every existing bundle
+    keeps its bytes."""
+    f = tmp_path / "tables" / "summary.tsv"
+    f.parent.mkdir()
+    f.write_bytes(b"x")
+    write_checksums([f], tmp_path, anchor=tmp_path)
+    line = (tmp_path / "reproducibility" / "checksums.sha256").read_text().splitlines()[0]
+    assert line == f"{sha256_file(f)}  tables/summary.tsv"
+
+
+def test_a_directory_in_the_paths_is_refused_by_name(tmp_path):
+    """A directory has no sha256. methylation_clock.py feeds
+    `(output_dir / "figures").glob("*")` straight in, so a subfolder there
+    reached `open(dir, "rb")` and the run died on an IsADirectoryError that
+    named neither the writer nor what it was given."""
+    out = tmp_path / "out"
+    (out / "figures" / "panels").mkdir(parents=True)
+    with pytest.raises(ValueError, match="panels"):
+        write_checksums([out / "figures" / "panels"], out, anchor=out)
+
+
+def test_a_missing_path_is_still_skipped(tmp_path):
+    """The documented skip stays: callers list outputs a run may not produce."""
+    f = tmp_path / "there.txt"
+    f.write_bytes(b"x")
+    write_checksums([f, tmp_path / "absent.txt"], tmp_path, anchor=tmp_path)
+    assert (tmp_path / "reproducibility" / "checksums.sha256").read_text() == (
+        f"{sha256_file(f)}  there.txt\n"
+    )

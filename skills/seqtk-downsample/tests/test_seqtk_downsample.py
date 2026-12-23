@@ -409,3 +409,140 @@ def test_real_pbmc_fastq_downsamples_to_10000_reads(tmp_path):
     assert len(read_names(got)) == 10000
     data = json.loads((out / "result.json").read_text())
     assert data["files"][0]["reads_out"] == 10000
+
+
+# ──────────────────────────────────────────────
+# Input that is not a 4-line FASTQ
+# ──────────────────────────────────────────────
+
+def write_fasta(path: Path, n: int, wrap: bool = False) -> Path:
+    body = "ACGTA\nCGTAA\n" if wrap else "ACGTACGTAA\n"
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "wt") as fh:
+        fh.write("".join(f">read{i} synthetic\n{body}" for i in range(n)))
+    return path
+
+
+@needs_seqtk
+@pytest.mark.parametrize("wrap", [False, True])
+def test_fasta_input_is_refused_by_line(tmp_path, wrap):
+    """A FASTA is not a 4-line FASTQ, and seqtk happily samples it.
+
+    SKILL.md's Input Formats table requires 4-line FASTQ records. Without a
+    check, 10 sampled FASTA records were counted as 5 reads (two lines each
+    taken for four) and the report claimed the input "held fewer reads than
+    the 10 requested".
+    """
+    src = write_fasta(tmp_path / "in.fasta", 100, wrap=wrap)
+    out = tmp_path / "out"
+    res = run_cli(["--input", src, "--output", out, "--n-reads", 10], expect_code=1)
+    assert "Traceback" not in res.stderr
+    assert "in.fasta" in res.stderr
+    assert "line 1" in res.stderr
+    assert not (out / "result.json").exists()
+
+
+@needs_seqtk
+def test_gzipped_fasta_input_is_refused(tmp_path):
+    src = write_fasta(tmp_path / "in.fasta.gz", 50)
+    res = run_cli(
+        ["--input", src, "--output", tmp_path / "out", "--n-reads", 5], expect_code=1
+    )
+    assert "Traceback" not in res.stderr
+    assert "in.fasta.gz" in res.stderr
+
+
+@needs_seqtk
+def test_separator_line_must_start_with_plus(tmp_path):
+    src = tmp_path / "bad.fastq"
+    src.write_text("@read0\nACGTACGTAA\nNOTAPLUS\nIIIIIIIIII\n" * 10)
+    res = run_cli(
+        ["--input", src, "--output", tmp_path / "out", "--n-reads", 2], expect_code=1
+    )
+    assert "Traceback" not in res.stderr
+    assert "line 3" in res.stderr
+
+
+def test_count_reads_refuses_a_record_that_is_not_four_lines(tmp_path):
+    """count_reads is what the report's "Reads kept" column comes from.
+
+    Counting `lines // 4` turns any other record shape into a confident,
+    wrong number instead of an error.
+    """
+    mod = _load_module()
+    bad = tmp_path / "two_line.fastq"
+    bad.write_text(">read0\nACGTACGTAA\n>read1\nACGTACGTAA\n")
+    with pytest.raises(mod.DownsampleError) as exc:
+        mod.count_reads(bad)
+    assert "line 1" in str(exc.value)
+
+
+def test_count_reads_refuses_a_truncated_final_record(tmp_path):
+    mod = _load_module()
+    bad = tmp_path / "trunc.fastq"
+    bad.write_text("@read0\nACGTACGTAA\n+\nIIIIIIIIII\n@read1\nACGTACGTAA\n")
+    with pytest.raises(mod.DownsampleError) as exc:
+        mod.count_reads(bad)
+    assert "line 5" in str(exc.value) or "line 6" in str(exc.value)
+
+
+def test_count_reads_accepts_a_valid_fastq(tmp_path):
+    mod = _load_module()
+    good = write_fastq(tmp_path / "ok.fastq", 7)
+    assert mod.count_reads(good) == 7
+    gz = write_fastq(tmp_path / "ok.fastq.gz", 3)
+    assert mod.count_reads(gz) == 3
+
+
+def test_count_reads_accepts_an_empty_file(tmp_path):
+    mod = _load_module()
+    empty = tmp_path / "empty.fastq"
+    empty.write_text("")
+    assert mod.count_reads(empty) == 0
+
+
+# ──────────────────────────────────────────────
+# Mate-key parsing property
+# ──────────────────────────────────────────────
+
+@given(
+    stem=st.text(
+        alphabet=st.sampled_from("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:._-"),
+        min_size=1,
+        max_size=30,
+    ),
+    comment=st.text(alphabet=st.sampled_from("ABC 123:+"), max_size=20),
+)
+@settings(deadline=None, max_examples=200)
+@example(stem="A00123:45:HXXXX:1:1101:1000:1000", comment="1:N:0:ACGT")
+@example(stem="read1", comment="")
+def test_mate_key_ignores_the_comment_and_the_mate_suffix(stem, comment):
+    """Both mates of a pair must normalise to the same key.
+
+    Casava 1.8 puts the mate number in the comment; older files use a /1 or /2
+    suffix. Neither may change the key, or the pairing check compares the wrong
+    things.
+    """
+    mod = _load_module()
+    if stem.endswith("/1") or stem.endswith("/2"):
+        return
+    tail = f" {comment}" if comment else ""
+    k1 = mod.normalise_read_name(f"@{stem}/1{tail}")
+    k2 = mod.normalise_read_name(f"@{stem}/2{tail}")
+    k3 = mod.normalise_read_name(f"@{stem}{tail}")
+    assert k1 == k2 == k3 == stem
+
+
+# ──────────────────────────────────────────────
+# result.json validity
+# ──────────────────────────────────────────────
+
+@needs_seqtk
+def test_result_json_is_strict_json(tmp_path):
+    out = tmp_path / "out"
+    run_cli(["--demo", "--output", out])
+
+    def _reject(value):
+        raise AssertionError(f"non-JSON constant in result.json: {value}")
+
+    json.loads((out / "result.json").read_text(), parse_constant=_reject)

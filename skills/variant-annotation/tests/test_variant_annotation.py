@@ -12,6 +12,8 @@ from typing import Any, cast
 
 import pytest
 import requests
+from hypothesis import example, given
+from hypothesis import strategies as st
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 _SKILL_DIR = Path(__file__).resolve().parent.parent
@@ -485,3 +487,96 @@ def test_main_exits_on_pipeline_error(monkeypatch, capsys):
         va.main()
     assert exc.value.code == 1
     assert "ERROR: boom" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------------------
+# Regression — gnomAD AF must be the global frequency, not the lowest
+# subpopulation. SKILL.md: "Clinically relevant rule: ClinVar pathogenic /
+# likely pathogenic plus `gnomAD AF < 0.001`" — that rule is about the variant's
+# gnomAD allele frequency, so reading the smallest ancestry-group frequency in
+# its place makes a globally common variant look rare.
+# ---------------------------------------------------------------------------
+APOE_RS429358_ENTRY = {
+    # VEP REST response shape as recorded in this file's ``vep_entry`` fixture:
+    # colocated_variants[].frequencies keyed by ALT base, each holding one
+    # key per gnomAD dataset ('gnomade' = exomes global, 'gnomadg' = genomes
+    # global) plus per-population keys suffixed with the population code.
+    "input": "19 44908684 . T C",
+    "id": "rs429358",
+    "most_severe_consequence": "missense_variant",
+    "transcript_consequences": [
+        {
+            "transcript_id": "ENST00000252486",
+            "gene_symbol": "APOE",
+            "gene_id": "ENSG00000130203",
+            "consequence_terms": ["missense_variant"],
+            "impact": "MODERATE",
+            "canonical": 1,
+        }
+    ],
+    "colocated_variants": [
+        {
+            "id": "rs429358",
+            "clin_sig": ["pathogenic", "risk_factor"],
+            "frequencies": {
+                "C": {
+                    "gnomade": 0.1500,
+                    "gnomade_nfe": 0.1430,
+                    "gnomade_eas": 0.0920,
+                    "gnomade_asj": 0.0008,
+                }
+            },
+        }
+    ],
+}
+
+APOE_RS429358_RECORD = {
+    "input_id": "19 44908684 . T C",
+    "chrom": "19",
+    "pos": 44908684,
+    "ref": "T",
+    "alt": "C",
+    "genotype": "0/1",
+}
+
+
+def test_gnomad_af_is_the_global_frequency_not_the_lowest_subpopulation():
+    freqs = va.extract_frequency_fields(APOE_RS429358_ENTRY, "C")
+    assert freqs["gnomad_af"] == pytest.approx(0.1500)
+    # The smallest subpopulation frequency is still reported, under min_af.
+    assert freqs["min_af"] == pytest.approx(0.0008)
+
+
+def test_a_globally_common_variant_is_not_called_rare():
+    annotation = va.normalize_annotation(APOE_RS429358_RECORD, APOE_RS429358_ENTRY)
+    assert annotation["is_rare"] is False
+
+
+def test_a_globally_common_pathogenic_variant_is_not_tier_1():
+    annotation = va.normalize_annotation(APOE_RS429358_RECORD, APOE_RS429358_ENTRY)
+    assert annotation["clinically_relevant"] is False
+    assert annotation["priority_bucket"] != "Tier 1"
+
+
+def test_gnomad_genomes_global_is_used_when_exomes_is_absent():
+    entry = json.loads(json.dumps(APOE_RS429358_ENTRY))
+    freqs_block = entry["colocated_variants"][0]["frequencies"]["C"]
+    freqs_block.pop("gnomade")
+    freqs_block["gnomadg"] = 0.1490
+    assert va.extract_frequency_fields(entry, "C")["gnomad_af"] == pytest.approx(0.1490)
+
+
+@given(
+    global_af=st.floats(0.0, 1.0),
+    subpop_afs=st.lists(st.floats(0.0, 1.0), min_size=1, max_size=6),
+)
+@example(global_af=0.15, subpop_afs=[0.143, 0.092, 0.0008])
+def test_subpopulation_frequencies_never_replace_the_global_one(
+    global_af, subpop_afs
+):
+    pops = ["afr", "amr", "asj", "eas", "nfe", "sas"]
+    block = {"gnomade": global_af}
+    for pop, af in zip(pops, subpop_afs):
+        block[f"gnomade_{pop}"] = af
+    entry = {"colocated_variants": [{"frequencies": {"C": block}}]}
+    assert va.extract_frequency_fields(entry, "C")["gnomad_af"] == global_af

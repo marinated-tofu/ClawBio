@@ -1,0 +1,178 @@
+[
+  {
+    "id": "pharmgx-01",
+    "rule": "Every fully genotyped result maps to a phenotype in the gene's own table; nothing falls through to \"Unknown (unmapped diplotype: ...)\".",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:call_phenotype",
+    "status": "proved",
+    "scope": "1,744 enumerated inputs (every alt-count vector of every star-allele and DPYD gene)",
+    "evidence": "ClawBio.Pharmgx.fullyTestedIsMapped"
+  },
+  {
+    "id": "pharmgx-02",
+    "rule": "A detected no-function allele never reports normal metabolism.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_core_diplotype",
+    "status": "proved",
+    "scope": "1,744 enumerated inputs",
+    "evidence": "ClawBio.Pharmgx.noFunctionIsNeverNormal"
+  },
+  {
+    "id": "pharmgx-03",
+    "rule": "Two no-function copies are always the gene's lowest tier, whichever variants carry them (CYP3A5 spells it \"CYP3A5 Non-expressor\").",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_pair_from_counts",
+    "status": "proved",
+    "scope": "1,744 enumerated inputs",
+    "evidence": "ClawBio.Pharmgx.twoNoFunctionAllelesArePoor"
+  },
+  {
+    "id": "pharmgx-04",
+    "rule": "DPYD matches CPIC's activity score with the two lowest-function alleles presumed in trans.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_pair_from_counts",
+    "status": "proved",
+    "scope": "256 enumerated DPYD inputs; the minimality it rests on is proved for every allele multiset up to six alleles",
+    "evidence": "ClawBio.Pharmgx.dpydFollowsCpic, ClawBio.Pharmgx.twoSmallestIsMinimal"
+  },
+  {
+    "id": "pharmgx-05",
+    "rule": "Keeping the two lowest-function alleles can only over-call severity, never under-call it: the reported score is the lowest any phase could give, and the phenotype never improves as the score falls.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_pair_from_counts",
+    "status": "proved",
+    "scope": "dpydTierMonotone and twoSmallest_le hold for every input by induction, with no bound; the minimality step is enumerated to six alleles",
+    "evidence": "ClawBio.Pharmgx.dpydTierMonotone, ClawBio.Pharmgx.twoSmallest_le"
+  },
+  {
+    "id": "pharmgx-06",
+    "rule": "Every call names two alleles or says why it cannot.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:call_diplotype",
+    "status": "proved",
+    "scope": "1,744 enumerated inputs",
+    "evidence": "ClawBio.Pharmgx.everyResultIsNamedOrDeclined"
+  },
+  {
+    "id": "pharmgx-07",
+    "rule": "The diplotype and the phenotype never disagree about whether a call was made.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:call_phenotype",
+    "status": "proved",
+    "scope": "1,744 enumerated inputs",
+    "evidence": "ClawBio.Pharmgx.diplotypeAndPhenotypeAgree"
+  },
+  {
+    "id": "pharmgx-08",
+    "rule": "A detected variant allele is never dropped in silence: either every detected allele is named, or the diplotype carries a \"(+n more variant allele)\" count.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_pair_from_counts",
+    "status": "proved",
+    "scope": "1,744 enumerated inputs; 225 of them broke this before the fix",
+    "evidence": "ClawBio.Pharmgx.noAlleleIsDroppedInSilence, ClawBio.Pharmgx.fixed_droppedAlleles, tests/formal/test_pharmgx_conformance.py::test_every_detected_allele_is_named_or_its_absence_disclosed"
+  },
+  {
+    "id": "pharmgx-09",
+    "rule": "A dropped copy never has less function than a kept one, and the pair printed is that ranked pair.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_pair_from_counts",
+    "status": "proved",
+    "scope": "1,744 enumerated inputs",
+    "evidence": "ClawBio.Pharmgx.droppedCopiesAreNeverTheWorst, ClawBio.Pharmgx.reportedPairIsTheRankedPair"
+  },
+  {
+    "id": "pharmgx-10",
+    "rule": "A confident call cannot be overturned by a SNP that was not genotyped; where it could be, the report says the coverage is incomplete.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_coverage_is_settled",
+    "status": "proved",
+    "scope": "1,744 enumerated inputs; 571 of them broke this before the fix",
+    "evidence": "ClawBio.Pharmgx.confidentCallsSurviveFullGenotyping, ClawBio.Pharmgx.fixed_partialCoverage, tests/formal/test_pharmgx_conformance.py::test_a_confident_call_is_never_overturned_by_an_untested_snp"
+  },
+  {
+    "id": "pharmgx-11",
+    "rule": "The coverage rule withholds only what is genuinely in doubt: a partial panel that settles the tier still gets a definite phenotype.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_coverage_is_settled",
+    "status": "proved",
+    "scope": "one witness, plus the 1,744-input rule above which would be satisfied by blanket caution without it",
+    "evidence": "ClawBio.Pharmgx.fixed_partialCoverage_isNotBlanket"
+  },
+  {
+    "id": "pharmgx-12",
+    "rule": "Phase ambiguity is flagged only where the arrangement of the alleles could change the phenotype: two no-function copies are certain however they are arranged.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_core_diplotype",
+    "status": "proved",
+    "scope": "1,744 enumerated inputs, via pharmgx-03; the CYP3A5 witness is explicit",
+    "evidence": "ClawBio.Pharmgx.fixed_phaseAmbiguityOverCall"
+  },
+  {
+    "id": "pharmgx-13",
+    "rule": "The case of a genotype string does not change the call.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_variant_counts",
+    "status": "tested",
+    "scope": "Hypothesis property over genotype strings; the model works on copy counts, so it cannot state this",
+    "evidence": "skills/pharmgx-reporter/tests/test_pharmgx_properties.py::test_lowercase_genotypes_match_uppercase"
+  },
+  {
+    "id": "pharmgx-14",
+    "rule": "A drug name the table does not carry resolves to nothing, never to a different medicine.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:resolve_drug_name",
+    "status": "tested",
+    "scope": "four reported misresolutions plus nine names and brands that must still resolve",
+    "evidence": "skills/pharmgx-reporter/tests/test_pharmgx.py::test_an_unlisted_drug_never_resolves_to_a_different_medicine, skills/pharmgx-reporter/tests/test_pharmgx.py::test_names_and_brands_still_resolve"
+  },
+  {
+    "id": "pharmgx-15",
+    "rule": "A near miss is offered as a suggestion, never substituted; one edit, counting a transposition as one, because two edits reach different medicines.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:suggest_drug_names",
+    "status": "tested",
+    "scope": "codeine/codiene and Lasix/Plavix",
+    "evidence": "skills/pharmgx-reporter/tests/test_pharmgx.py::test_a_near_miss_is_suggested_rather_than_substituted"
+  },
+  {
+    "id": "pharmgx-16",
+    "rule": "A dose read off the packaging is recorded and marked unchecked; no output presents it as vetted.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:format_dosage_card",
+    "status": "tested",
+    "scope": "the standard card and the DPYD caveat card",
+    "evidence": "skills/pharmgx-reporter/tests/test_pharmgx.py::test_the_dose_on_the_packaging_is_never_presented_as_checked, skills/pharmgx-reporter/tests/test_pharmgx.py::test_dpyd_d949v_caveat_survives_dose_aware_card"
+  },
+  {
+    "id": "pharmgx-17",
+    "rule": "A phenotype label names an activity tier, not a genotype, because several genotypes share a tier.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:GENE_DEFS['MTHFR']['phenotypes']",
+    "status": "tested",
+    "scope": "the four MTHFR tiers",
+    "evidence": "skills/pharmgx-reporter/tests/test_pharmgx.py::test_the_mthfr_label_never_names_a_genotype_the_patient_lacks"
+  },
+  {
+    "id": "pharmgx-18",
+    "rule": "The Lean model and the shipped Python agree on the diplotype and the phenotype for every input in the enumerated space.",
+    "where": "formal/pharmgx/expected.generated.json",
+    "status": "proved",
+    "scope": "1,744 rows, replayed through the real call_diplotype and call_phenotype",
+    "evidence": "tests/formal/test_pharmgx_conformance.py::test_python_matches_model"
+  },
+  {
+    "id": "pharmgx-19",
+    "rule": "The input space the rules are proved over is every alt-count vector of every gene, so narrowing what \"every input\" means would break a theorem first.",
+    "where": "formal/lean/ClawBio/Pharmgx/Call.lean:allInputs",
+    "status": "proved",
+    "scope": "the space itself",
+    "evidence": "ClawBio.Pharmgx.inputsComplete, ClawBio.Pharmgx.inputCount, ClawBio.Pharmgx.callsMatchVariants"
+  },
+  {
+    "id": "pharmgx-20",
+    "rule": "The bundled demo panel does not cover every SNP of every gene it reports, so the demo's CYP2D6, CYP2B6, DPYD, TPMT, UGT1A1 and NUDT15 calls are indeterminate rather than wrong.",
+    "where": "skills/pharmgx-reporter/demo_patient.txt",
+    "status": "broken",
+    "scope": "CYP2D6 rs5030655 and CYP2B6 rs2279343 among others are absent from the demo file. Not patched: the repository holds no trustworthy source for those SNPs' reference bases (corpas-30x/regions/pgx_rsids.json is rsIDs only, and the bundled pgx VCF carries five variants with no rsIDs), and AGENTS.md forbids inventing them. Extending the demo panel is the maintainer's call.",
+    "evidence": "skills/pharmgx-reporter/tests/test_pharmgx.py::test_cyp2d6_demo_coverage_is_incomplete"
+  },
+  {
+    "id": "pharmgx-21",
+    "rule": "Genotype strings that are not plain ref/alt calls - no-calls such as \"--\", strand flips, tri-allelic sites - are outside the model entirely.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:_variant_counts",
+    "status": "unchecked",
+    "scope": "the model works on copy counts, so it says nothing about these",
+    "evidence": ""
+  },
+  {
+    "id": "pharmgx-22",
+    "rule": "MTHFR 677CC/1298AC is grouped with 677CT/1298AA as one reduced-activity tier.",
+    "where": "skills/pharmgx-reporter/pharmgx_reporter.py:GENE_DEFS['MTHFR']['phenotypes']",
+    "status": "unchecked",
+    "scope": "the grouping predates this work and cites no source in the file; DPWG treats 1298AC alone as closer to normal. The label was corrected, the grouping was not, because changing it needs a source.",
+    "evidence": ""
+  }
+]

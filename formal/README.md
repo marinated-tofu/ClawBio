@@ -1,0 +1,500 @@
+# formal
+
+Machine-checked proofs for ClawBio's clinical decision logic, in
+[Lean 4](https://lean-lang.org/). Eight skills are covered, and the layout is
+meant for others to follow.
+
+ClawBio is Python, and Lean cannot read Python, so each covered skill has three
+pieces:
+
+| Piece | What it is |
+|---|---|
+| `lean/ClawBio/<Skill>/<Model>.lean` | A Lean mirror of the decision function |
+| `lean/ClawBio/<Skill>/Rules.lean` | The claims the code must keep, proved |
+| `lean/ClawBio/<Skill>/Findings.lean` | The inputs that used to be miscalled, as regression theorems |
+
+A mirror can drift from the code it mirrors, which is the usual way a
+verification effort quietly stops meaning anything. So each model's whole input
+space is written out to `<skill>/expected.generated.json`, and a pytest in
+`tests/formal/` replays every row through the real Python and requires
+identical output. Those tests need no Lean and run in the ordinary test suite.
+The proofs build in their own CI job.
+
+This split follows what teams who do this report: MongoDB generate tests from
+TLC's state graph and run them as ordinary unit tests, and Microsoft's CCF
+keeps the heavy exhaustive runs out of per-commit CI. The conformance test is
+the part that catches drift on every PR; the model is the part that finds the
+bug in the first place.
+
+## Running it
+
+Lean 4 is pinned by `lean/lean-toolchain`; `elan` installs that exact version.
+
+```shell
+cd formal/lean
+lake build                             # every proof
+lake build ClawBio.Pharmgx.Rules       # one skill
+cd ../.. && uv run pytest tests/formal/ -q     # conformance, no Lean needed
+```
+
+Kernel time is real: `SampleQc.Rules` takes about 430 s, `Equity.Rules` 400 s,
+`Crispr.Rules` 100 s,
+`Pharmgx.Rules` 60 s, `Nutrigx.Rules` 35 s, `Cnv.Rules` 44 s. That is the cost
+of exhaustive `decide` without trusting the compiler, and it is why the proofs
+have a job of their own rather than running on every test invocation.
+
+## Two rules of this directory
+
+**Plain `decide`, never `native_decide`.** `native_decide` compiles the
+decision procedure and trusts the compiler and the runtime, which puts both in
+the trusted base of a clinical claim. Every theorem here is checked by Lean's
+own kernel. It is slower by two orders of magnitude; for a 1,744-input space
+that is a minute, which is affordable.
+
+**No `sorry`, and no axiom beyond Lean's own three.** `lake build` only warns
+on `sorry`, so a half-finished proof would sit in a green build claiming
+something. `scripts/audit_axioms.lean` walks every `ClawBio.*` theorem and
+fails if any rests on anything but `propext`, `Quot.sound` and
+`Classical.choice`. It therefore also catches `native_decide`, which shows up
+as `Lean.ofReduceBool`. CI runs it, and a `grep` for `sorry`, after the build.
+Both guards were mutation-tested: adding `theorem canary : 1 = 1 := by sorry`
+leaves `lake build` green and makes the auditor exit 1.
+
+### Why the kernel cannot see strings
+
+Lean's `String` functions (`splitOn`, `toUpper`, `isPrefixOf`,
+`intercalate`, interpolation) and `List.mergeSort` are defined by well-founded
+recursion and do not reduce in the kernel, so `decide` gets stuck on anything
+that touches them. Every model here therefore answers with an inductive type,
+and the exact strings the Python prints are produced by a separate `render`
+used only by the JSON emitter. Where a sort was needed it is hand-rolled
+(`twoSmallest` as a fold, `_median` as an insertion sort).
+
+### How vacuity is ruled out
+
+A model that never evaluates its rules passes forever. Each skill therefore
+proves two extra theorems: `inputCount`, which pins the size of the enumerated
+space to a literal, and `inputsComplete`, which restates that size as the
+product of the listed value sets. Narrowing a space to make a rule pass breaks
+`inputCount` first, in the same file.
+
+## Regenerating
+
+The mirrors read the real tables, exported from Python, so an allele, SNP or
+weight added to a skill reaches the models without being retyped. Several
+export scripts read the shipped code by running it or by parsing its AST, so a
+rename cannot leave a stale table behind:
+
+```shell
+uv run python formal/scripts/export_pharmgx.py          # tables -> Lean
+cd formal/lean
+lake exe tables                                         # pharmgx + cnv rows -> JSON
+lake env lean --run ../scripts/marker_table.lean        # one per later skill
+```
+
+CI runs every one of them with `--check` and fails if a committed file is
+stale.
+
+## What is proved
+
+Counts below are theorems, and "all inputs" marks a claim proved for every
+value of its type rather than over the enumerated space.
+
+### pharmgx-reporter — 26 theorems, 1,744 inputs
+
+Every gene, every combination of alt-allele copy counts for up to five SNPs,
+plus "not on the chip" for each.
+
+- every fully genotyped result maps to a phenotype in the gene's table
+- a detected no-function allele never reports normal metabolism
+- two no-function alleles are always a poor metabolizer
+- DPYD matches CPIC's activity score with the two lowest-function alleles
+  presumed in trans, the rule
+  [PR #499](https://github.com/ClawBio/ClawBio/pull/499) established
+- a reported diplotype names two alleles unless the report says it cannot tell
+- no detected variant allele is dropped in silence: either the pair names every
+  one, or the diplotype carries a `(+n more variant alleles)` count
+- a dropped copy never has less function than a kept one, and the pair printed
+  is that ranked pair — the second half matters, because the ranking could
+  otherwise be computed and then ignored
+- a confident call cannot be overturned by a SNP that was not genotyped, and
+  the rule is not blanket caution: a partial panel that settles the tier still
+  gets a definite phenotype
+- *(all inputs)* keeping the two lowest-function alleles can only over-call
+  DPYD severity, never under-call it, for **any** number of variant alleles:
+  the two smallest values of a list give the smallest sum of any two, and
+  CPIC's score-to-phenotype map never improves as the score falls
+
+The last three were findings before they were rules. The coverage rule makes
+the kernel enumerate every genotype the ungenotyped SNPs could have had, per
+input, which is why `Pharmgx/Rules.lean` uses `decide +kernel`: that skips the
+elaborator's own duplicate evaluation, and the check that counts is still the
+kernel's.
+
+### cnv-acmg-classifier — 14 theorems, 1,470 inputs
+
+The combining layer of the ClinGen CNV metric (Riggs 2020): how Sections 1 to
+5 add up and how a total becomes one of the five tiers. AGENTS.md asks for
+"more evidence in one direction never moves the result the other way", which is
+a statement about two scorings at once that a Hypothesis property can only
+sample.
+
+- more case evidence, or more genes, never makes the call less pathogenic
+- de novo never weakens the call; inheritance from an unaffected parent never
+  strengthens it
+- a CNV wholly inside an established benign region is never called pathogenic
+- ClinGen's own worked example, 2A inherited from an unaffected parent, comes
+  out a variant of uncertain significance
+- *(all inputs)* the tier is monotone in the total, so monotonicity still holds
+  if a future section or point value makes new totals reachable
+
+### marker-dominance-mapper — 37 theorems, 1,296 inputs
+
+Not genotypes: this is a spatial-transcriptomics tool that turns four marker
+counts per spot into a tissue region by `argmax`. Levels are modelled on `Int`,
+one unit per UMI, with `none` for a NaN or infinite cell.
+
+- *(all inputs)* every spot gets a region; two spots with different dominant
+  markers never get the same region; a spot's label depends on that row alone;
+  reordering rows reorders the labels and changes nothing else
+- *(all inputs)* a hotspot is only ever EPCAM- or MKI67-dominant, as the report
+  claims; distinct regions never share a summary sort key, so the summary order
+  needs no sort-stability assumption
+- the winning marker really is at least every other; exchanging two markers'
+  levels exchanges their labels, with **no exclusions** now that ties are
+  reported and bad levels refused
+- *(all inputs)* a tied spot is unassigned, is never a hotspot, and carries a
+  reason; a refused spot is never a hotspot
+- *(all inputs)* the label names a marker strictly above every other, and at
+  most one marker can be: together those say the label is a function of the
+  levels and of nothing else, which is the general content of the swap
+  symmetry that the enumeration checks pair by pair
+
+### gwas-prs — 50 theorems, 767 inputs
+
+Weights in millionths of a log-odds unit, percentiles in tenths of a percent.
+Four spaces: 425 variants (five weights by 85 genotypes) in each of two allele
+spellings, 216 orderings of a six-variant panel, 112 coverage patterns, and 14
+percentiles either side of each cutoff.
+
+- *(all inputs)* a dosage is 0, 1 or 2; a hemizygous call never reports two
+  copies; swapping which allele is the effect allele twice is the identity, and
+  one swap gives `2 - dosage` for a well-formed diploid call in the variant's
+  own two alleles
+- *(all inputs)* the score is the sum of its contributions, an absent variant
+  and a zero weight contribute nothing, and the score is the same for **any two
+  permutations** of any variant list, proved by induction on the permutation
+  derivation (core Lean has `List.Perm` but not `sum_eq_of_perm`, so that is
+  proved here too)
+- *(all inputs)* `variants_used + variants_missing = total`, so
+  `overlap_fraction` cannot overstate coverage; risk bands are monotone in the
+  percentile for every `Int` percentile, not only the boundary values
+- a percentile exactly on a cutoff lands in the lower band: 25.0 is Low, 95.0
+  is Elevated
+- *(all inputs)* a genotype is scored only if it decodes as one or two whole
+  alleles from the variant's own pair; anything else is `unscorable`, which
+  contributes nothing **and does not count as coverage**. Every variant has
+  exactly one of the three statuses
+- *(all inputs)* a curated reference distribution is used only when every panel
+  variant was scored, and a frequency-based null covers exactly the scored
+  variants — the two rules that together stop a score over part of a panel
+  being placed against a reference built for all of it
+- *(all inputs)* nothing scored means no percentile, rather than a default
+  band
+
+`estimate_percentile`'s arithmetic is **not** modelled: it needs `erf` and
+`sqrt`, which have no exact integer counterpart. What the model states is which
+distribution the percentile is entitled to be computed against, which is where
+both findings were. The band-off-the-unrounded-value finding rests on live
+Python evidence alone, and its witness had to be constructed by inverting the
+CDF: random scores land within 0.05 of a cutoff too rarely for a property to
+find one.
+
+### nutrigx — 34 theorems, 1,256 inputs
+
+476 call inputs (28 panel SNPs × 17 genotypes) and 780 scoring inputs, with
+weights in hundredths and the score in hundredths of a point.
+
+- a homozygous reference call never carries a risk allele (the FTO rs9939609
+  flip bug stays fixed); homozygous risk scores 2 and heterozygous 1, for every
+  SNP
+- a non-palindromic SNP reported on the minus strand gets the same counts as on
+  the plus strand, and the strand conversion round-trips
+- a scored genotype's bases all belong to **one** strand reading of the site,
+  and every reading the site can produce is still scored — the second half is
+  the guard against over-correcting the first
+- a tier is named only when the untested SNPs of that domain cannot change it,
+  and full coverage is never indeterminate
+- the score lies inside the range the report prints beside it, and neither the
+  score nor the tier depends on panel row order
+- a failed call is distinguished from an untyped SNP and is never scored; a
+  domain is `Unknown` exactly when nothing in it was scored; the coverage counts
+  account for every SNP in the domain
+- more copies of a risk allele never lower the score and never soften the
+  category, over all 2,073 single-SNP-increase pairs
+- a protective heterozygote is never counted as risk (`dominant_protective` at
+  rs4988235)
+- *(all inputs)* rounding and the category map are monotone in the weighted
+  numerator, so the monotonicity rule survives new SNPs and weights
+
+### crispr-screen-triage — 37 theorems, 1,340 inputs
+
+The skill has no statistics by design (`SKILL.md`: "not a canonical statistical
+screen caller"), so there is no p-value or FDR to check. What exists is a
+score-and-threshold pipeline, mirrored in full. Log2 fold changes are in
+thousandths, which is the grid the Python itself works on
+(`round(log2fc, 3)`), and the median is carried doubled so an even guide count
+averages exactly.
+
+- *(all inputs)* a higher score never gives a weaker label; more depletion,
+  more essentiality and more druggability never weaken a call
+- *(all inputs)* an enrichment contributes nothing and is never a stronger call
+  than the depletion of the same magnitude; a `high` call always has median
+  ≤ −1.0; annotations alone top out at 0.45 and stay `watch`
+- both cutoffs are inclusive, as documented, and one half-thousandth under
+  either is not `high`; `top_hits` is exactly the non-`watch` genes
+- *(all inputs)* a gene with fewer than two guides above the low-count
+  threshold is `watch` whatever its score, the gate is a step exactly at two
+  covered guides, and the score itself ignores coverage — so the gate withholds
+  the call without moving the number it withholds
+- *(all inputs)* every top hit has a negative median, which only became
+  provable once annotations were held to 0–1: before that, an annotation of
+  3.25 on an enriched gene reached a medium top hit
+
+`export_crispr.py` derives the three weights from the Python's own source and
+refuses to emit a file if a new weight stops being a whole number of
+millionths, rather than silently rounding a proof.
+
+### equity-scorer — 16 theorems, 1,584 inputs
+
+Components in ten-thousandths of their 0–1 range, the composite in hundredths
+of a point. Cohorts are boundary-chosen: empty, one sample, single-population
+for each label, exactly half vs just over half UNKNOWN, and one matching
+`GLOBAL_PROPORTIONS` to the integer. The rules are spread over `Rules.lean`,
+`Monotone.lean`, `Order.lean` and `Fixed.lean`, because one module holding all
+sixteen was killed for memory three times on this machine; each builds alone.
+
+- the score never leaves 0–100 and each component stays within 0–1
+- a cohort measured as more heterozygous never scores lower; computing another
+  pairwise FST never lowers the score
+- reversing the population order never changes the score
+- a higher score never gets a worse rating, at every one of the 10,001 integer
+  scores
+- a component with weight 0 cannot move the score, and all the weight on one
+  component makes the score that component
+- a cohort with no valid calls anywhere has no heterozygosity balance at all,
+  rather than a balance of 0 — the AGENTS.md defect, and the six findings of
+  this skill, are now rules 9–14 rather than counterexamples
+- the letter case of an ancestry label never changes the score, over all 1,584
+  inputs; the unknown-ancestry guard fires whatever the case
+- a label in no reference table never outscores a reference label, and losing a
+  label never raises the representation index
+- a cohort with no samples is not scored
+
+Infinity, an out-of-range heterozygosity and a negative count have no `Int`
+counterpart, so those rules are carried by Hypothesis against the real Python
+alone.
+
+### sample-qc-triage — 31 theorems, 31,104 inputs
+
+Every metric in hundredths of its natural unit, the read-depth score in tenths.
+The space is each of the eight thresholds' exact value plus one step either
+side: every test in `analyze_records` is one comparison against one constant,
+so a metric enters only through a step function of itself and cannot change
+behaviour between neighbouring boundaries. That argument is written into
+`Triage.lean` rather than left implicit.
+
+- *(all inputs)* worsening one metric never removes an issue from the list:
+  `issues` is the fixed priority order filtered by the six rules, each rule is
+  monotone in its own metrics, and the two compose. This replaces an
+  enumeration-bound claim with one that holds for every `Int`
+- `mapping_drop` is reported whenever the mapping rate is below the limit, and
+  never displaces a higher-priority finding — it used to be appended only when
+  nothing else had fired, so any other issue hid it
+- three reads short of a 10-million-read cohort median is not a read-depth
+  outlier, while a collapse to half the cohort depth still is: the Poisson
+  floor, proved in integer arithmetic against a generated table of nine cohort
+  depths because the divisor needs a square root the kernel will not reduce
+- a sample worse on one metric and identical on the rest is never triaged as
+  healthier, one theorem per metric (a single combined theorem was OOM-killed)
+- all eight tests are strict, so a metric exactly on its threshold raises
+  nothing and one step past it raises exactly the governed issue; at
+  `mapped_pct` exactly 80.00% the issue changes from `batch_shift` to
+  `mapping_drop` rather than vanishing
+- the reported dominant issue is always the highest-priority one present, and
+  the issues list is never built out of order
+- nothing is passed while one of the six tests fired, and there is no status
+  without a reason beside it
+- a missing fingerprint never raises `identity_mismatch`, so a pass there means
+  "nothing found", not "identity confirmed"
+
+*Worsening a metric never removes an issue from the list* was stated, found
+false, and left stated with its negation proved, because the rule was right and
+the code was wrong: `mapping_drop` was appended only when nothing else had
+fired. It is now proved, for every `Int`, which is stronger than the
+enumeration that refuted it. One statement was corrected rather than weakened:
+"one read short is already an outlier" was refuted by `decide` — one read is
+z = 1.0 — so it now reads "three reads short", with a comment saying why.
+
+## What was found, and what was fixed
+
+Thirty-seven findings, every one reproduced by running the shipped code rather
+than by reading it. **All of them are now fixed**, along with fourteen more
+defects found while fixing them, in the second adversarial pass over each
+skill, or reported by the skill-evals work. What each `Findings.lean` holds is
+no longer a counterexample but the same input as a regression theorem about the
+corrected behaviour, so the historical bug has a named test rather than only a
+general rule to violate.
+
+The findings fell into six patterns, and every skill showed at least three:
+
+| # | Pattern | A case of it |
+|---|---|---|
+| 1 | A confident result from input that cannot support one | `min(1.0, nan)` is `1.0`, so a population with no calls scored as perfect heterozygosity balance |
+| 2 | A confident result from partial data | One nutrigx SNP out of four reported 10.0/10 Elevated, with the advice that goes with it |
+| 3 | The published figure depends on an order nobody chose | A tied marker broken by whichever column came first in the CSV header |
+| 4 | Evidence for one thing read off another | A genotype matched base by base, so `AC` counted a copy of an allele the site does not carry |
+| 5 | A traceback where a named error belongs | A negative control count raised `ZeroDivisionError` out of crispr-screen-triage |
+| 6 | Output that is not valid JSON | `result.json` carrying bare `NaN`, which no strict reader will accept |
+
+Pattern 2 is the one worth dwelling on, because it is the one a test suite
+almost never catches: the code is correct on the data it has, and wrong about
+how much that data can tell you. Four of the eight skills published a tier, a
+band or a phenotype that the measurements they did not take could have
+reversed. The fix in each case is the same shape — try every value the missing
+data could have had, and publish an answer only if they all agree — and in each
+case it is not blanket caution. A pharmgx patient homozygous `*2` at rs4244285
+is still called a Poor Metabolizer on one CYP2C19 SNP of four, because nothing
+the other three could say lifts them out of that tier.
+
+### Beyond the eight modelled skills
+
+The eight skills above are modelled in Lean. The rest of the library is not,
+and a read-only audit was run over it instead: run the real code on real data
+where there is any, on hand-built input where there is not, and look for the
+same six patterns. Two sweeps are recorded, finding for finding, in
+
+- `formal/audits/clinical-variant-skills.md` — fourteen skills that call a
+  variant or report one to a patient; twelve findings, three of them reproduced
+  on the real Corpas genome bundled with this repository.
+- `formal/audits/scoring-and-statistics-skills.md` — skills that compute a
+  number and then band, rank or judge it; twelve findings, five reproduced on
+  shipped demos.
+
+Those files are the record of what was found. They also record what was
+checked and found clean, which is worth as much, and what could only be read
+rather than run, which is worth less and is marked as such.
+
+### Where the record lives now
+
+`formal/invariants/<skill>.json` is the ledger for each skill: one entry per
+invariant, with
+
+| status | meaning |
+|---|---|
+| `proved` | a Lean theorem carries it |
+| `tested` | a pytest or a Hypothesis property carries it |
+| `broken` | a real defect, deliberately not patched, with the input named |
+| `unchecked` | nothing in this repository establishes it |
+
+`tests/formal/test_invariant_ledgers.py` checks every ledger against the
+repository: that each cited theorem exists, each cited test collects, each path
+resolves, and that a `broken` entry says enough to reproduce it. A ledger
+naming a test that has been renamed away is worse than no ledger, because it
+reads as evidence and is not.
+
+### What was deliberately left
+
+Seven entries are `broken`: a real defect, reproduced, not patched, because
+patching it needs a decision this work cannot make.
+
+- **sample-qc-triage.** A cohort of exactly two samples can never produce a
+  read-depth outlier, however far apart the counts are: with two points the
+  median is halfway between them, both deviations equal half their distance,
+  and the score is always exactly ±1.0. Structural to the MAD, and deciding how
+  small a cohort is still a cohort is a judgement call.
+- **nutrigx.** A repeated rsID in an input file is resolved last-wins in
+  silence; multi-mapped probes do produce repeats. Refuse, keep-first, or treat
+  a disagreement as a no-call — three defensible answers, and the maintainer
+  picks. Separately, `vitamin_b6` has no dietary advice entry, which writing
+  would be a nutrition decision.
+- **gwas-prs.** A strand flip at a palindromic A/T or C/G site cannot be
+  detected from the genotype alone; nothing in the input distinguishes it.
+- **clawbio/common.** The genotype matrix counts non-reference alleles, so
+  `1/2` and `2/2` both come out 2 and a multi-allelic heterozygote cannot be
+  told from a homozygous alternate. That collapse is the standard one for
+  frequency and PCA work, but equity-scorer reads observed heterozygosity off
+  this matrix and so understates it at multi-allelic sites. Flipping the
+  convention would fix equity-scorer and break claw-ancestry-pca; the fix is
+  additive and belongs with whoever owns equity-scorer's statistics.
+- **pharmgx-reporter.** The bundled demo panel does not cover every SNP of
+  every gene it reports, so seven of the demo's genes now read
+  `Indeterminate (incomplete coverage)` rather than a definite phenotype. The
+  demo file is real public data from Manuel Corpas's 23andMe genome, and the
+  missing SNPs are missing because they are not on that chip — CYP2D6
+  rs5030655 is a single-base deletion, which a two-base genotype column cannot
+  carry at all. Completing the panel would mean attributing genotypes to a
+  named person that no source here supports.
+
+### Where the monotonicity rule had to be narrowed
+
+A gene-free CNV scores 1B (−0.60), a variant of uncertain significance, while
+the same CNV with 24 genes and −0.90 of curator evidence scores −0.90, likely
+benign. Adding genes made the call more benign, because `score_cnv` returns at
+1B before Sections 2 to 5 run, so the 1B penalty is dropped rather than
+superseded. Both sides are on the benign side of the thresholds. The
+monotonicity rules are therefore stated for CNVs that have content, where
+comparing two scorings compares like with like; `Cnv/Rules.lean` records the
+old statement and why it was wrong. This is the one place where a rule was
+weakened rather than the code fixed, and it is in the README so that the
+weakening is not quiet.
+
+## What a passing run does not say
+
+- **Outside the enumeration.** Each model fixes a finite set of values — copy
+  counts 0 to 2 plus "not on the chip", gene counts at the boundaries of each
+  step function, eleven population labels. A bug needing a value outside those
+  sets is not found, except where a theorem is marked *(all inputs)*.
+- **Outside the model.** Only the decision functions are mirrored. Parsing,
+  coordinate handling, dosage maps, PCA, figures and report rendering are
+  covered by the skills' own tests and by Hypothesis.
+- **Outside `Int`.** No model has a `Float`: float addition is not
+  associative, so order-independence stated over `Float` would be false, and
+  `Int` has no NaN or infinity. Every finding about NaN or `inf` rests on
+  Hypothesis against the real Python, not on a proof.
+- **Only the rules that are written down.** A passing build says the stated
+  rules held. It says nothing about a rule nobody stated — and every finding
+  above was found by stating a rule, not by running the existing suite.
+
+## Adding a skill
+
+1. Write `lean/ClawBio/<Skill>/<Model>.lean` mirroring the decision function,
+   importing a generated table rather than retyping constants. Answer with an
+   inductive type, not a `String`, and keep the arithmetic on `Int` or `Nat` in
+   fixed units.
+2. Write `Rules.lean`. State the rules first, before checking whether they
+   hold; a rule written to match the current output tests nothing. Include
+   `inputCount` and `inputsComplete`.
+3. Write the input space to `<skill>/expected.generated.json` from a
+   `Table.lean` with a `--check` mode, with the `main` in
+   `scripts/<skill>_table.lean` so the model's modules stay importable
+   together.
+4. Add a pytest in `tests/formal/` that replays every row through the real
+   Python.
+5. Add the modules to `lean/ClawBio.lean`, and the two `--check` commands to
+   the `formal-verification` job in `.github/workflows/ci.yml`.
+6. Where a rule should hold beyond the enumeration, prove it for all inputs by
+   induction or `omega` and mark it as such.
+7. Put each defect you find in `Findings.lean` as a theorem exhibiting the
+   counterexample, and as a `strict=True` xfail against the real Python. When
+   it is fixed, turn both into tests of the corrected behaviour on that same
+   input rather than deleting them: a historical bug deserves a named test, not
+   only a general rule it would violate.
+8. Write `formal/invariants/<skill>.json`, one entry per invariant, including
+   the ones nothing checks. An honest `unchecked` is worth more than a rule
+   quietly left unstated, and `tests/formal/test_invariant_ledgers.py` will
+   check that everything the ledger cites exists.
+
+Never narrow a type, weaken a rule or add a hypothesis to make a proof pass. If
+a rule turns out to be wrong, as the gene-count monotonicity rule above did,
+fix the rule and say in the file why the old statement was wrong.

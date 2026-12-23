@@ -178,6 +178,15 @@ The demo runs on scanpy's bundled, **real** `pbmc3k` 10x dataset (2,638 cells, a
 2. Aggregate to **pseudobulk mean expression per cell type** (expects log-normalized, non-negative input).
 3. **tau** = Σᵢ(1 − xᵢ/x_max) / (n − 1) over n cell types; xᵢ = mean expression in cell type i. NaN for n < 2. Following Zhang et al. 2026, cell types with **fewer than 20 cells are excluded** from the tau computation (their pseudobulk means are unreliable and, via the max-normalization, can distort tau); they remain in `per_celltype_stats`, and the profile records `n_cell_types_used_for_tau` / `n_cell_types_excluded_small`.
 4. **Bimodality coefficient** = (g1² + 1) / (g2 + 3·(n−1)²/((n−2)(n−3))), g1/g2 = bias-corrected sample skewness/excess kurtosis over expressing cells. NaN for n < 4 or zero variance.
+
+   An expression value that is NaN, infinite or negative is **refused** before
+   any score is computed, naming the cell (row) and the gene (column), with a
+   non-zero exit — tau cannot describe such a matrix. Where tau is undefined
+   (fewer than two cell types with ≥ 20 cells, or the gene detected in no cell
+   at all) `tau` is `null` and `interpretation` says *insufficient data*; it is
+   never reported as "broadly expressed", and `trial_prior.lower_AE_rate` is
+   then `null` rather than `false`. `profile.json` is written with
+   `allow_nan=False`, so it always parses under a strict JSON reader.
 5. Rank cell types by mean expression; if `--trial-prior`, label tau against `tau_threshold` and attach the published ORs.
 
 **Key thresholds / parameters**:
@@ -263,7 +272,8 @@ No network access required in `--demo` mode after pbmc3k is cached on first fetc
 - **The 0.69 threshold is cohort-specific**: The model will want to treat `tau > 0.69` as an absolute "specific" verdict. Do not — Zhang et al. 2026 obtained 0.69 from K-means (k=2) on *their* trial-level tau distribution, so the binary call is an interpretive convenience. Report the continuous `tau`, and recalibrate the cut on your own distribution if you must binarize.
 - **Per-atlas tau ≠ the paper's per-gene tau**: The model will want to compare a single run against the paper's published per-gene values. Do not — this skill returns tau *within the one matrix it is handed*, whereas Zhang et al. 2026 average per-tissue tau across all tissues where the gene is expressed (a job for the orchestrator calling this skill per tissue).
 - **Thin atlases under-power tau**: The model will want to trust tau from a small slice. Do not — cell types with <20 cells are dropped from the tau computation, so on a thin atlas several groups may be excluded; check `n_cell_types_used_for_tau` first.
-- **Log-normalized input required**: The model will want to feed whatever `X` is present. Do not — tau assumes non-negative expression. Z-scored matrices (with negatives) produce meaningless tau; the demo deliberately reads `.raw` (log-normalized) rather than the z-scored `.X`.
+- **An undefined tau is not a verdict**: The model will want to read a missing tau as "broadly expressed". Do not — `tau: null` with an *insufficient data* `interpretation` means the question was not answered; report that, not a band.
+- **Log-normalized input required**: The model will want to feed whatever `X` is present. Do not — tau assumes non-negative expression. Z-scored matrices (with negatives) produce meaningless tau; the demo deliberately reads `.raw` (log-normalized) rather than the z-scored `.X`. A negative value is now refused by cell and gene rather than clipped to zero.
 - **Symbol/Ensembl mismatch**: The model will want to return zeros when a symbol is absent. Do not — the gene must resolve in `var`; a small alias map handles CD276 ↔ B7-H3, but novel/retired symbols fail loudly.
 - **`--trial-prior` is correlational**: The model will want to present odds ratios as predictive. Do not — they come from one observational study and are not a guarantee of trial success.
 

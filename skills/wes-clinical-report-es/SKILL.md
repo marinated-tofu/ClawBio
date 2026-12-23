@@ -198,6 +198,11 @@ report must follow this structure:
    included. Do not claim complete metaboliser phenotyping.
 6. **Hardcoded project ID**: the footer references project
    X202SC26016276-Z01-F001. Update for other projects.
+7. **Blank cells are data, not noise**: a markdown row writes an empty cell
+   as two adjacent pipes, and the parser keeps it. Columns are read by header
+   position, so a dropped blank would shift every later cell one column left
+   and read Classification out of the Consequence column. Do not "tidy"
+   blanks out of the input report.
 
 ## Safety
 

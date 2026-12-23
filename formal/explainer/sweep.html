@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the sweep found</title>
+<meta name="claude:search" content="A visual account of a correctness sweep over the ClawBio genomics library: 87 defects found across 37 skills, 86 fixed, with Lean proofs over 40,561 enumerated inputs for the eight skills that make clinical calls. Groups every finding under six recurring patterns, shows which sweep found it, and marks what was deliberately left undone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16191d; --ink-2:#4a5058; --ink-3:#767d87;
+  --paper:#f6f5f1; --card:#fffefb; --rule:#dddbd3;
+  --bad:#a4343a; --bad-bg:#fbf0f0; --warn:#9a6414; --warn-bg:#fdf6ea;
+  --good:#2f6b4f; --good-bg:#eef5f0; --cool:#2d5a7b; --cool-bg:#eef3f7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
+h1{font-size:46px;line-height:1.08;margin:6px 0 18px}
+h2{font-size:30px;line-height:1.15;margin:0 0 6px}
+h3{font-size:19px;margin:0 0 4px}
+p{margin:0 0 14px}
+.eyebrow{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-3);margin:0}
+header{padding:72px 0 34px}
+.lede{font-family:Newsreader,Georgia,serif;font-size:21px;line-height:1.5;color:var(--ink-2);max-width:40em}
+.sub{color:var(--ink-3);font-size:15px;margin:0 0 22px;max-width:46em}
+section{border-bottom:1px solid var(--rule);padding:38px 0}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:13px}
+
+/* tallies */
+.tally{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.tally div{background:var(--card);border:1px solid var(--rule);border-radius:9px;
+  padding:12px 18px;min-width:118px}
+.tally b{display:block;font-family:Newsreader,Georgia,serif;font-size:30px;line-height:1.1}
+.tally span{font:500 11px/1.3 "IBM Plex Mono",monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-3)}
+
+/* patterns */
+.pat{display:grid;grid-template-columns:30px 1fr 150px 54px;gap:14px;align-items:center;
+  padding:13px 0;border-top:1px solid var(--rule)}
+.pat:first-of-type{border-top:none}
+.pat .n{font-family:Newsreader,Georgia,serif;font-size:21px;color:var(--ink-3);text-align:center}
+.pat .t{font-weight:500}
+.pat .t em{display:block;font-style:normal;font-weight:400;color:var(--ink-2);font-size:14.5px;line-height:1.45}
+.bar{height:9px;border-radius:5px;background:#e7e5de;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bad);border-radius:5px}
+.pat .c{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink-2);text-align:right}
+
+/* sweeps */
+.sweeps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px}
+.sw{background:var(--card);border:1px solid var(--rule);border-radius:11px;padding:20px 22px}
+.sw .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.sw .score{font-family:Newsreader,Georgia,serif;font-size:25px;white-space:nowrap}
+.sw .score s{text-decoration:none;color:var(--ink-3);font-size:15px}
+.sw p{font-size:14.5px;line-height:1.5;color:var(--ink-2);margin:0 0 12px}
+.sw ul{margin:0;padding-left:17px;font-size:14px;color:var(--ink-2);line-height:1.55}
+.sw li{margin-bottom:5px}
+.sw li b{color:var(--ink);font-weight:500}
+
+/* worst */
+.worst{display:grid;gap:14px;margin-top:18px}
+.w{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--bad);
+  border-radius:0 10px 10px 0;padding:18px 22px}
+.w .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.pill{font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.07em;text-transform:uppercase;
+  padding:5px 8px;border-radius:5px}
+.p-skill{background:var(--cool-bg);color:var(--cool);font-family:"IBM Plex Mono",monospace}
+.p-fixed{background:var(--good-bg);color:var(--good)}
+.p-left{background:var(--warn-bg);color:var(--warn)}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule);
+  border-radius:8px;overflow:hidden;margin:12px 0 10px}
+.io>div{padding:12px 15px}
+.io .before{background:var(--bad-bg);border-right:1px solid var(--rule)}
+.io .after{background:var(--good-bg)}
+.io h4{margin:0 0 6px;font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink-3)}
+.io code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.55;
+  display:block;white-space:pre-wrap;word-break:break-word}
+.w .why{font-size:14.5px;color:var(--ink-2);margin:0}
+
+/* left undone */
+.left li{margin-bottom:11px;color:var(--ink-2);font-size:15px;line-height:1.55}
+.left li b{color:var(--ink);font-weight:500}
+ul.left{padding-left:19px;margin:10px 0 0;max-width:52em}
+
+footer{padding:36px 0 70px;color:var(--ink-3);font-size:13.5px}
+@media(max-width:720px){
+  h1{font-size:34px} .io{grid-template-columns:1fr}
+  .io .before{border-right:none;border-bottom:1px solid var(--rule)}
+  .pat{grid-template-columns:24px 1fr;gap:8px}
+  .pat .bar,.pat .c{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">ClawBio · correctness sweep</p>
+  <h1>What the sweep found</h1>
+  <p class="lede">Thirty-seven of the library's skills were taken apart and run against input designed to break them. Eighty-seven defects came out. Eighty-six are fixed, each held in place by a test that fails if the fix is undone, and for the eight skills that make a clinical call, by a proof as well.</p>
+  <div class="tally">
+    <div><b>37</b><span>skills examined</span></div>
+    <div><b>87</b><span>defects found</span></div>
+    <div><b>86</b><span>fixed</span></div>
+    <div><b>245</b><span>theorems</span></div>
+    <div><b>40,561</b><span>inputs proved over</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>One shape, over and over</h2>
+  <p class="sub">Every finding fell into one of six patterns, and the same pattern turned up in skills written years and authors apart. The bar is how many of the 87 each accounts for.</p>
+
+  <div class="pat">
+    <div class="n">1</div>
+    <div class="t">A confident answer from input that cannot support one
+      <em>A measurement that is missing, infinite or not a number reaches a decision. Every comparison against it is false, so the code falls through to the confident branch.</em></div>
+    <div class="bar"><i style="width:100%"></i></div>
+    <div class="c">24</div>
+  </div>
+  <div class="pat">
+    <div class="n">2</div>
+    <div class="t">A headline published on evidence that cannot carry it
+      <em>The code is right about the data it has and wrong about how much that data can tell you. An organ age from no measured proteins. A phenotype from one spot of four.</em></div>
+    <div class="bar"><i style="width:88%"></i></div>
+    <div class="c">21</div>
+  </div>
+  <div class="pat">
+    <div class="n">3</div>
+    <div class="t">The published figure depends on an order nobody chose
+      <em>A tie broken by whichever column came first in the file. A segment labelled with the first chromosome it happened to see.</em></div>
+    <div class="bar"><i style="width:46%"></i></div>
+    <div class="c">11</div>
+  </div>
+  <div class="pat">
+    <div class="n">4</div>
+    <div class="t">Evidence for one thing read off another
+      <em>A frequency read from the wrong allele. A genotype matched letter by letter. A guideline for one drug returned for a different one.</em></div>
+    <div class="bar"><i style="width:46%"></i></div>
+    <div class="c">11</div>
+  </div>
+  <div class="pat">
+    <div class="n">5</div>
+    <div class="t">A missing input assumed rather than refused
+      <em>No genotype column, so assume the variant is carried. A gzipped file, so raise a decode error from three frames down.</em></div>
+    <div class="bar"><i style="width:50%"></i></div>
+    <div class="c">12</div>
+  </div>
+  <div class="pat">
+    <div class="n">6</div>
+    <div class="t">Output that is not what it claims to be
+      <em>A documented machine-readable <span class="mono">result.json</span> carrying bare <span class="mono">NaN</span>, which Python's own reader accepts and no other reader will.</em></div>
+    <div class="bar"><i style="width:33%"></i></div>
+    <div class="c">8</div>
+  </div>
+</section>
+
+<section>
+  <h2>Four sweeps</h2>
+  <p class="sub">Different methods, because the skills differ. Proofs where the decision is small enough to enumerate; running the real code on real data everywhere else.</p>
+
+  <div class="sweeps">
+    <div class="sw">
+      <div class="top"><h3>Eight skills, proved</h3><div class="score">37<s> / 37 fixed</s></div></div>
+      <p>The skills that turn a genome into a clinical statement, mirrored in Lean and checked over every input they accept: 40,561 of them, by Lean's own kernel, with no compiled shortcut.</p>
+      <ul>
+        <li><b>pharmgx-reporter</b> — drug metabolism</li>
+        <li><b>gwas-prs</b> and <b>cnv-acmg-classifier</b> — risk scores and copy-number calls</li>
+        <li><b>nutrigx</b>, <b>crispr-screen-triage</b>, <b>marker-dominance-mapper</b></li>
+        <li><b>equity-scorer</b>, <b>sample-qc-triage</b></li>
+      </ul>
+    </div>
+
+    <div class="sw">
+      <div class="top"><h3>Fourteen clinical skills</h3><div class="score">12<s> / 11 fixed</s></div></div>
+      <p>Everything that calls a variant or reports one to a patient, run on the real genome bundled with the repository where there was one, and on hand-built input where there was not.</p>
+      <ul>
+        <li>Three findings reproduced on real whole-genome data</li>
+        <li>Five more skills read and found already careful</li>
+        <li>One left: an ancestry estimate that needs research, not a patch</li>
+      </ul>
+    </div>
+
+    <div class="sw">
+      <div class="top"><h3>Fourteen scoring skills</h3><div class="score">12<s> / 12 fixed</s></div></div>
+      <p>Everything that computes a number and then bands, ranks or judges it. Five of the twelve findings reproduce on the skill's own shipped demo, which is to say on the output a new user sees first.</p>
+      <ul>
+        <li>Five skills checked and found honest, including the ones that already abstain</li>
+        <li>Three code readings recorded as readings, not claimed as findings</li>
+      </ul>
+    </div>
+
+    <div class="sw">
+      <div class="top"><h3>Five skills and the shared code</h3><div class="score">26<s> / 26 fixed</s></div></div>
+      <p>Five skills handed over from the test-writing work, plus the report builder, the guideline matcher and the bundle writer that fifty skills call.</p>
+      <ul>
+        <li>One shared fix reaches every skill that writes <span class="mono">result.json</span></li>
+        <li>A checksum bundle now verifies under <span class="mono">sha256sum -c</span> whatever the file is called</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The four worst</h2>
+  <p class="sub">Picked for what a person would have done on the strength of the answer.</p>
+
+  <div class="worst">
+    <div class="w">
+      <div class="hd"><span class="pill p-skill">clinical-variant-reporter</span><span class="pill p-fixed">fixed</span></div>
+      <h3>A rare pathogenic mutation classified as harmless</h3>
+      <div class="io">
+        <div class="before"><h4>what it said</h4><code>BRCA1 stop_gained
+gnomad_af  0.12
+codes      BA1, BS1, PVS1
+verdict    Benign</code></div>
+        <div class="after"><h4>what is true</h4><code>BRCA1 stop_gained
+gnomad_af  0.000004
+codes      PM2, PVS1
+verdict    Likely Pathogenic</code></div>
+      </div>
+      <p class="why">A site can carry several alternative spellings, each with its own population frequency. The code took the largest of them, so a mutation seen in four people per million inherited a common neighbour's frequency, triggered the rule that says "too common to be harmful", and was filed as benign before the evidence that it truncates the protein could be weighed. The frequency is now read for the one spelling being asked about, and withheld when there is none.</p>
+    </div>
+
+    <div class="w">
+      <div class="hd"><span class="pill p-skill">organ-aging-studio</span><span class="pill p-fixed">fixed</span></div>
+      <h3>An organ age computed from no measurements at all</h3>
+      <div class="io">
+        <div class="before"><h4>what it said</h4><code>Immune   57.7 years
+         8.3 years younger
+         0 of 124 proteins</code></div>
+        <div class="after"><h4>what is true</h4><code>Immune   no prediction
+         no protein of this
+         clock was measured</code></div>
+      </div>
+      <p class="why">With none of the clock's proteins present, the only number the model can return is the constant it starts from. That constant was printed as a measured age, with an eight-year gap against the person's real age beside it, on the skill's own demo. An organ with nothing measured now gets no age, and every row says how many proteins it used.</p>
+    </div>
+
+    <div class="w">
+      <div class="hd"><span class="pill p-skill">vcf-annotator</span><span class="pill p-fixed">fixed</span></div>
+      <h3>A clean bill of health from lookups that never happened</h3>
+      <div class="io">
+        <div class="before"><h4>what it said</h4><code>0 variants are HIGH impact
+0 variants are Pathogenic
+   in ClinVar
+exit 0</code></div>
+        <div class="after"><h4>what is true</h4><code>5 of 5 lookups failed
+5 of 5 were never
+   attempted
+counts withheld, exit 1</code></div>
+      </div>
+      <p class="why">Three sources were unreachable and each failed quietly into a default. The report that came out is indistinguishable from a genuine clean result, and the only sign anything went wrong was on the error stream nobody reads. Half of it was not even a network problem: ClinVar is looked up by identifier only, so any file without identifiers — which is most of them — reported "not found" for every variant.</p>
+    </div>
+
+    <div class="w">
+      <div class="hd"><span class="pill p-skill">genome-compare</span><span class="pill p-left">left undone</span></div>
+      <h3>An ancestry estimate that contradicts the report it is printed in</h3>
+      <div class="io">
+        <div class="before"><h4>what it says</h4><code>African     28.8%
+East Asian  14.4%
+European    54.9%
+from 47 markers</code></div>
+        <div class="after"><h4>printed below it</h4><code>European    97.7%
+African      0.3%
+East Asian   0.1%
+his own 23andMe report</code></div>
+      </div>
+      <p class="why">The skill prints its own ground truth three paragraphs under its own estimate and draws no conclusion. A 28-point error is not small-panel noise; something upstream is wrong, most likely which strand the markers are read on. Finding out means re-deriving the expected values for those markers from a reference population, and deciding what uncertainty to publish alongside. That is research, and guessing at it would be exactly the mistake the rest of this sweep is about.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>What was left, on purpose</h2>
+  <p class="sub">A sweep that fixes everything it touches is a sweep that invented some answers. These are written down instead, each with the input that reproduces it.</p>
+  <ul class="left">
+    <li><b>Where a number would have to be invented.</b> How many proteins are enough to publish a biological age; how many evidence axes are enough for a go or no-go verdict. The code now refuses only where no threshold is needed — nothing measured at all — and prints the coverage beside every answer so the reader can judge. Choosing the cut-off is the owner's call.</li>
+    <li><b>Where two reasonable answers exist.</b> A repeated identifier in an input file: refuse it, keep the first, or treat the disagreement as a no-call. All three are defensible.</li>
+    <li><b>Where the input genuinely cannot say.</b> A strand flip at a site whose two letters are each other's complement leaves no trace in the data. A genotype matrix that counts non-reference copies cannot tell a two-mutation heterozygote from a homozygote.</li>
+    <li><b>Where a cohort is too small for the statistic.</b> With two samples, the outlier test can never fire, whatever the gap between them. That is arithmetic, not a bug, and deciding how small is too small is a judgement.</li>
+    <li><b>Seven of these are recorded as <span class="mono">broken</span></b> in the per-skill ledgers, with the exact input, so none of them can quietly become folklore.</li>
+  </ul>
+</section>
+
+<section style="border-bottom:none">
+  <h2>How a fix was allowed to count</h2>
+  <p class="sub">Four rules, applied to all 86.</p>
+  <ul class="left">
+    <li><b>Reproduce it first.</b> Every finding here was produced by running the shipped code, never by reading it. Where only a code reading was possible, it is labelled a reading and not counted.</li>
+    <li><b>Write the failing test before the fix.</b> The test names the real-world behaviour, not the implementation.</li>
+    <li><b>Undo the fix by hand and watch the suite go red.</b> All 86 were checked this way, and the file restored byte for byte afterwards. A fix no test notices is not a fix.</li>
+    <li><b>Guard against over-correcting.</b> Each refusal comes with a test that valid input still passes, because a skill that refuses everything is correct and useless.</li>
+  </ul>
+</section>
+
+<footer>
+  <div class="wrap" style="padding:0">Every finding, its reproduction and its fix are in the repository: <span class="mono">formal/README.md</span> for the proved skills, <span class="mono">formal/audits/</span> for the two read-only sweeps, and <span class="mono">formal/invariants/</span> for the per-skill ledgers of what is proved, what is tested and what is still broken.</div>
+</footer>
+
+</div>
+</body>
+</html>

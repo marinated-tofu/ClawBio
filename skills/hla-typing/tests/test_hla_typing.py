@@ -1,5 +1,6 @@
 """Tests for hla-typing. Red/green TDD: these should fail until implementation is complete."""
 
+import gzip
 import json
 import subprocess
 import sys
@@ -42,6 +43,25 @@ class TestCLI:
         )
         assert result.returncode == 0, f"stderr: {result.stderr}"
         assert (tmp_path / "report.md").exists()
+
+    def test_gzipped_vcf_is_named_as_unsupported_not_a_decode_traceback(self, tmp_path):
+        """Every shared demo VCF in this repository is .vcf.gz (see AGENTS.md,
+        "Shared Demo Data"), so a gzipped input is the ordinary case, not a
+        corrupt one. The skill reads text only; it must say so by name."""
+        gz = tmp_path / "sample.vcf.gz"
+        with gzip.open(gz, "wt") as fh:
+            fh.write("##fileformat=VCFv4.2\n")
+            fh.write("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n")
+            fh.write("6\t29910247\t.\tA\tG\t.\tPASS\t.\n")
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "--input", str(gz),
+             "--output", str(tmp_path / "out")],
+            capture_output=True, text=True
+        )
+        assert result.returncode != 0
+        assert "gzip" in result.stderr.lower()
+        assert "UnicodeDecodeError" not in result.stderr
+        assert "Traceback" not in result.stderr
 
     def test_missing_input_exits_nonzero(self, tmp_path):
         result = subprocess.run(

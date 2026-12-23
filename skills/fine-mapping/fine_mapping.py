@@ -292,7 +292,11 @@ def run_finemapping(
 
     # --- Step 4: Write outputs ---
     print("  Writing report...")
-    report_md = generate_markdown(df, credible_sets, method, params, input_path=input_label)
+    input_audit = df.attrs.get("input_audit") or {
+        "n_submitted": len(df), "n_analysed": len(df), "n_dropped": 0, "dropped": [],
+    }
+    report_md = generate_markdown(df, credible_sets, method, params, input_path=input_label,
+                                  input_audit=input_audit)
     (output_dir / "report.md").write_text(report_md)
 
     print("  Writing tables...")
@@ -307,6 +311,9 @@ def run_finemapping(
         "method": method,
         "params": params,
         "n_variants": len(df),
+        "n_variants_submitted": int(input_audit["n_submitted"]),
+        "n_variants_dropped": int(input_audit["n_dropped"]),
+        "dropped_variants": input_audit["dropped"],
         "n_credible_sets": len(credible_sets),
         "lead_rsid": str(df.loc[df["pip"].idxmax(), "rsid"]),
         "lead_pip": float(df["pip"].max()),
@@ -324,6 +331,8 @@ def run_finemapping(
             summary={
                 "method": method,
                 "n_variants": len(df),
+                "n_variants_submitted": int(input_audit["n_submitted"]),
+                "n_variants_dropped": int(input_audit["n_dropped"]),
                 "n_credible_sets": len(credible_sets),
                 "lead_rsid": results["lead_rsid"],
                 "lead_pip": results["lead_pip"],

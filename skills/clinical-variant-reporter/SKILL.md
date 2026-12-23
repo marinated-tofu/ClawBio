@@ -97,7 +97,7 @@ When the user asks for ACMG classification of a VCF:
 
 1. **Validate**: Check VCF/BCF format, detect assembly, verify required columns exist
 2. **Annotate** (if needed): If the input lacks VEP annotations, submit variants to Ensembl VEP REST in batches for consequence, gene, and transcript data — or chain from the existing `variant-annotation` skill output
-3. **Retrieve Evidence**: For each variant, extract gnomAD AF, ClinVar significance, consequence impact, and in silico predictor scores from VEP response
+3. **Retrieve Evidence**: For each variant, extract gnomAD AF, ClinVar significance, consequence impact, and in silico predictor scores from VEP response. `colocated_variants[].frequencies` and `clin_sig_allele` are keyed by alternate allele: read only the queried ALT's entry, and withhold the frequency when VEP reports none for it — another ALT's frequency at the same coordinate is evidence about that allele, not this one
 4. **Evaluate Criteria**: Apply each of the 28 ACMG/AMP evidence codes with appropriate strength
 5. **Classify**: Apply ACMG combining rules to yield one of five classifications per variant
 6. **Screen SF**: Cross-reference all variants against ACMG SF v3.2 gene list (81 genes)

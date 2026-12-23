@@ -132,6 +132,19 @@ class QcResult:
         return "\n".join(lines)
 
 
+def _as_compared(value: float) -> str:
+    """Render a QC ratio with every digit the threshold comparison used.
+
+    Fixed-width formatting hides the digits that decide a band: a Ti/Tv ratio
+    of 1.7996 printed as "1.800" reads as equal to a 1.8 minimum, so the
+    failure message contradicts its own figures.
+    """
+    text = f"{value:.10g}"
+    if "." not in text and "e" not in text and "n" not in text:
+        text += ".0"
+    return text
+
+
 # ---------------------------------------------------------------------------
 # Main class
 # ---------------------------------------------------------------------------
@@ -455,11 +468,11 @@ class VcfQC:
         if result.titv_ratio is not None:
             if result.titv_ratio < cfg.min_titv_ratio:
                 reasons.append(
-                    f"Ti/Tv ratio too low: {result.titv_ratio:.3f} < {cfg.min_titv_ratio}"
+                    f"Ti/Tv ratio too low: {_as_compared(result.titv_ratio)} < {cfg.min_titv_ratio}"
                 )
             elif result.titv_ratio > cfg.max_titv_ratio:
                 warnings.append(
-                    f"Ti/Tv ratio unusually high: {result.titv_ratio:.3f} > {cfg.max_titv_ratio} "
+                    f"Ti/Tv ratio unusually high: {_as_compared(result.titv_ratio)} > {cfg.max_titv_ratio} "
                     "(possible contamination or amplicon data)"
                 )
         else:

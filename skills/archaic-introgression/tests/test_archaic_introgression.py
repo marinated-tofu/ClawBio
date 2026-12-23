@@ -137,6 +137,88 @@ class TestIBDmixRunner:
 
 
 # -----------------------------------------------------------------------
+# Regression -- reference concordance is not evidence of introgression
+# -----------------------------------------------------------------------
+
+
+def _write_vcf(path, sample, rows):
+    header = (
+        "##fileformat=VCFv4.2\n"
+        f"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{sample}\n"
+    )
+    body = "".join(
+        f"{chrom}\t{pos}\t.\tA\tG\t.\tPASS\t.\tGT\t{gt}\n"
+        for chrom, pos, gt in rows
+    )
+    path.write_text(header + body)
+    return path
+
+
+class TestSharedReferenceAllelesAreNotIntrogression:
+    """IBDmix scores shared *derived* alleles: a site where the modern sample and
+    the archaic genome are both homozygous reference carries no information about
+    shared ancestry, because that is also what two unrelated genomes look like.
+    Chen et al., Cell 2020;180(4):677-687 -- the IBDmix model this fallback
+    approximates -- accumulates LOD from allele sharing, not from reference
+    concordance.
+    """
+
+    def _homref_pair(self, tmp_path, n_sites=40):
+        rows = [("1", 100000 + 1000 * i, "0/0") for i in range(n_sites)]
+        modern = _write_vcf(tmp_path / "modern.vcf", "NA00001", rows)
+        archaic = _write_vcf(tmp_path / "archaic.vcf", "AltaiNea", rows)
+        return modern, archaic
+
+    def test_a_sample_hom_ref_everywhere_has_no_introgressed_segment(self, tmp_path):
+        modern, archaic = self._homref_pair(tmp_path)
+        segments = ai.run_ibdmix(modern, archaic, tmp_path / "out")
+        assert segments == []
+
+    def test_reference_concordance_alone_never_reaches_the_lod_threshold(self, tmp_path):
+        """Thirty-odd ordinary reference-matching sites must not call a segment."""
+        modern, archaic = self._homref_pair(tmp_path, n_sites=400)
+        segments = ai.run_ibdmix(modern, archaic, tmp_path / "out")
+        assert segments == []
+
+    def test_shared_derived_alleles_still_call_a_segment(self, tmp_path):
+        rows = [("1", 100000 + 1000 * i, "1/1") for i in range(10)]
+        modern = _write_vcf(tmp_path / "modern.vcf", "NA00001", rows)
+        archaic = _write_vcf(tmp_path / "archaic.vcf", "AltaiNea", rows)
+        segments = ai.run_ibdmix(modern, archaic, tmp_path / "out")
+        assert len(segments) == 1
+
+
+class TestSegmentsDoNotSpanContigs:
+    """Positions from different contigs are not comparable coordinates. Pooling
+    them makes one segment whose start is on one chromosome and whose end is on
+    another, labelled with whichever contig came first in the file.
+    """
+
+    def _two_contig_pair(self, tmp_path):
+        rows = (
+            [("1", 100000 + 1000 * i, "1/1") for i in range(25)]
+            + [("22", 20000000 + 1000 * i, "1/1") for i in range(25)]
+        )
+        modern = _write_vcf(tmp_path / "modern.vcf", "NA00001", rows)
+        archaic = _write_vcf(tmp_path / "archaic.vcf", "AltaiNea", rows)
+        return modern, archaic
+
+    def test_two_contigs_produce_one_segment_each(self, tmp_path):
+        modern, archaic = self._two_contig_pair(tmp_path)
+        segments = ai.run_ibdmix(modern, archaic, tmp_path / "out")
+        assert sorted(seg.chrom for seg in segments) == ["1", "22"]
+
+    def test_no_segment_spans_two_chromosomes(self, tmp_path):
+        modern, archaic = self._two_contig_pair(tmp_path)
+        segments = ai.run_ibdmix(modern, archaic, tmp_path / "out")
+        for seg in segments:
+            if seg.chrom == "1":
+                assert seg.start >= 100000 and seg.end <= 124000
+            else:
+                assert seg.start >= 20000000 and seg.end <= 20024000
+
+
+# -----------------------------------------------------------------------
 # TestSprimeRunner (1 test)
 # -----------------------------------------------------------------------
 
@@ -352,7 +434,7 @@ def test_demo_output_matches_snapshot(tmp_path):
       "end": 16051249,
       "archaic_source": "Neanderthal",
       "method": "ibdmix_fallback",
-      "score": 3.3,
+      "score": 3.2,
       "num_variants": 9,
       "length": 1134
     },
@@ -373,7 +455,7 @@ def test_demo_output_matches_snapshot(tmp_path):
       "total_segments": 1,
       "total_length_bp": 1134,
       "mean_segment_length": 1134.0,
-      "mean_score": 3.3
+      "mean_score": 3.2
     },
     "SAMPLE03": {
       "total_segments": 1,
@@ -385,6 +467,6 @@ def test_demo_output_matches_snapshot(tmp_path):
 }\
 """, 'segments.bed': """\
 #chrom	start	end	sample	score
-chr22	16050114	16051249	SAMPLE01	3.30
+chr22	16050114	16051249	SAMPLE01	3.20
 chr22	16050074	16051249	SAMPLE03	3.10
 """})

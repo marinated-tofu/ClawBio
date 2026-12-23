@@ -1,0 +1,282 @@
+[
+  {
+    "id": "nutrigx-01",
+    "rule": "A scored genotype's bases all belong to one strand reading of the site: both from {ref, risk}, or both from their complements.",
+    "where": "skills/nutrigx/extract_genotypes.py:extract_snp_genotypes",
+    "status": "proved",
+    "scope": "476 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.inconsistentGenotypesAreRefused"
+  },
+  {
+    "id": "nutrigx-02",
+    "rule": "Every genotype the site can produce on either strand is still scored, with the count it carries.",
+    "where": "skills/nutrigx/extract_genotypes.py:extract_snp_genotypes",
+    "status": "proved",
+    "scope": "476 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.strandConsistentCallsAreScored"
+  },
+  {
+    "id": "nutrigx-03",
+    "rule": "A risk count is 0, 1 or 2, which is the only range snp_raw_score accepts.",
+    "where": "skills/nutrigx/extract_genotypes.py:extract_snp_genotypes",
+    "status": "proved",
+    "scope": "476 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.copiesAreDiploid"
+  },
+  {
+    "id": "nutrigx-04",
+    "rule": "A genotype field that is not exactly two bases is a failed call for that SNP, never a count.",
+    "where": "skills/nutrigx/extract_genotypes.py:extract_snp_genotypes",
+    "status": "proved",
+    "scope": "476 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.nonDiploidCallsAreFailedCalls"
+  },
+  {
+    "id": "nutrigx-05",
+    "rule": "Complementing a reported genotype does not change the count read off it, except at the three palindromic SNPs where strand cannot be told.",
+    "where": "skills/nutrigx/extract_genotypes.py:extract_snp_genotypes",
+    "status": "proved",
+    "scope": "476 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.strandFlipRoundTrips"
+  },
+  {
+    "id": "nutrigx-06",
+    "rule": "A homozygous reference call carries no risk allele, palindromic site or not.",
+    "where": "skills/nutrigx/extract_genotypes.py:extract_snp_genotypes",
+    "status": "proved",
+    "scope": "476 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.homRefScoresZero"
+  },
+  {
+    "id": "nutrigx-07",
+    "rule": "A count is never read off an allele the site has on neither strand.",
+    "where": "skills/nutrigx/extract_genotypes.py:extract_snp_genotypes",
+    "status": "proved",
+    "scope": "476 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.noRiskAlleleNoCopies"
+  },
+  {
+    "id": "nutrigx-08",
+    "rule": "A failed call and an untyped SNP are different statuses, so a no_call is not reported as absent from the chip.",
+    "where": "skills/nutrigx/extract_genotypes.py:extract_snp_genotypes",
+    "status": "proved",
+    "scope": "476 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.noCallIsNotFound"
+  },
+  {
+    "id": "nutrigx-09",
+    "rule": "Genotype calls reaching extract_snp_genotypes are uppercase A/C/G/T/D/I, because clean_genotype_table has already run on every entry path.",
+    "where": "skills/nutrigx/parse_input.py:clean_genotype_table",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_invariants.py::test_genotype_calls_reach_the_scorer_uppercased"
+  },
+  {
+    "id": "nutrigx-10",
+    "rule": "Cleaning a genotype table keeps every rsID, so an invalid call is reported as a failed call rather than vanishing as an untyped SNP.",
+    "where": "skills/nutrigx/parse_input.py:clean_genotype_table",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_invariants.py::test_cleaning_a_genotype_table_keeps_every_rsid"
+  },
+  {
+    "id": "nutrigx-11",
+    "rule": "Each rsID appears on at most one row of the input file; the parsers index by rsID and keep the last row.",
+    "where": "skills/nutrigx/parse_input.py:parse_23andme",
+    "status": "broken",
+    "scope": "",
+    "evidence": "A 23andMe file with 'rs1801133\\t1\\t11856378\\tCC' and 'rs1801133\\t1\\t11856378\\tTT' is scored as TT with no warning; pinned by skills/nutrigx/tests/test_invariants.py::test_a_repeated_rsid_is_not_resolved_silently (xfail, strict)"
+  },
+  {
+    "id": "nutrigx-12",
+    "rule": "An rsID identifies the same SNP as the panel does; no parser checks the coordinate or the genome build against the panel, which carries neither.",
+    "where": "skills/nutrigx/parse_input.py:parse_vcf",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": "The panel has no chromosome or position field, so there is nothing to check an input row against. A liftover error or a renumbered rsID would be scored as the panel's SNP."
+  },
+  {
+    "id": "nutrigx-13",
+    "rule": "A VCF sample column's FORMAT field carries GT, and every GT index names an allele of that row.",
+    "where": "skills/nutrigx/parse_input.py:parse_vcf",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_invariants.py::test_a_vcf_row_without_gt_is_skipped"
+  },
+  {
+    "id": "nutrigx-14",
+    "rule": "Every panel weight is a finite positive number, and every allele a single base; a panel that breaks either is refused by name.",
+    "where": "skills/nutrigx/score_variants.py:validate_panel",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_properties.py::test_a_panel_weight_that_cannot_be_scored_is_refused"
+  },
+  {
+    "id": "nutrigx-15",
+    "rule": "A site has two different alleles: ref_allele and risk_allele are never equal.",
+    "where": "skills/nutrigx/score_variants.py:validate_panel",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_invariants.py::test_a_site_with_one_allele_is_refused"
+  },
+  {
+    "id": "nutrigx-16",
+    "rule": "Each rsID appears once in the panel, because the panel is indexed by rsID.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_invariants.py::test_every_rsid_appears_once_in_the_panel"
+  },
+  {
+    "id": "nutrigx-17",
+    "rule": "Every domain that was scored has positive weight behind it, so the branch that reported a flat zero for a weightless domain is unreachable.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "proved",
+    "scope": "780 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.scoredDomainsHaveWeight"
+  },
+  {
+    "id": "nutrigx-18",
+    "rule": "The published score is a function of the genotypes and the weights alone, not of the panel's row order.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "proved",
+    "scope": "780 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.scoreIsIndependentOfPanelOrder"
+  },
+  {
+    "id": "nutrigx-19",
+    "rule": "Rounding the score for display never moves it across a category threshold, because the category is read off the exact value.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "proved",
+    "scope": "780 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.roundingNeverChangesCategory"
+  },
+  {
+    "id": "nutrigx-20",
+    "rule": "The Low threshold is below the Moderate threshold, and both lie inside the 0-10 scale.",
+    "where": "skills/nutrigx/score_variants.py:_category",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Nutrigx.monoCategoryOf"
+  },
+  {
+    "id": "nutrigx-21",
+    "rule": "A tier is named only when the untested SNPs of that domain could not change it; otherwise the domain is Indeterminate.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "proved",
+    "scope": "780 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.aTierMeansTheUntestedSnpsCannotChangeIt"
+  },
+  {
+    "id": "nutrigx-22",
+    "rule": "The published score lies inside the range printed beside it.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "proved",
+    "scope": "780 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.scoreLiesInsideItsRange"
+  },
+  {
+    "id": "nutrigx-23",
+    "rule": "A fully genotyped domain is never Indeterminate, and its range collapses onto its score.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "proved",
+    "scope": "780 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.fullCoverageIsNeverIndeterminate"
+  },
+  {
+    "id": "nutrigx-24",
+    "rule": "A domain is Unknown exactly when none of its SNPs was scored, and then has no score and no range.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "proved",
+    "scope": "780 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.unknownIffNothingTested"
+  },
+  {
+    "id": "nutrigx-25",
+    "rule": "tested_snps plus missing_snps equals the number of SNPs the domain has, so the coverage line cannot understate what was missed.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "proved",
+    "scope": "780 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.coverageCountsAreComplete"
+  },
+  {
+    "id": "nutrigx-26",
+    "rule": "Every score and both ends of every range stay on the 0-10 scale.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "proved",
+    "scope": "780 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.scoreInRange"
+  },
+  {
+    "id": "nutrigx-27",
+    "rule": "More copies of a risk allele never lower the score, either end of its range, or the tier.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "proved",
+    "scope": "2073 enumerated pairs",
+    "evidence": "ClawBio.Nutrigx.moreRiskNeverLowersScore"
+  },
+  {
+    "id": "nutrigx-28",
+    "rule": "One copy of the lactase non-persistence allele scores the same as none, because persistence is dominant.",
+    "where": "skills/nutrigx/score_variants.py:snp_raw_score",
+    "status": "proved",
+    "scope": "28 enumerated inputs",
+    "evidence": "ClawBio.Nutrigx.dominantProtectiveIgnoresHeterozygotes"
+  },
+  {
+    "id": "nutrigx-29",
+    "rule": "A call whose status is found carries both risk_count and normalised, which the scorer reads without checking.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_invariants.py::test_a_found_call_must_carry_its_genotype_and_count"
+  },
+  {
+    "id": "nutrigx-30",
+    "rule": "No score reaches result.json as NaN or Infinity, so the JSON the skill writes is valid.",
+    "where": "skills/nutrigx/score_variants.py:compute_nutrient_risk_scores",
+    "status": "tested",
+    "scope": "780 enumerated inputs",
+    "evidence": "tests/formal/test_nutrigx_conformance.py::test_every_published_score_is_valid_json"
+  },
+  {
+    "id": "nutrigx-31",
+    "rule": "Every nutrient domain in the panel has a display label in the report.",
+    "where": "skills/nutrigx/generate_report.py:generate_report",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_invariants.py::test_every_panel_domain_has_a_report_label"
+  },
+  {
+    "id": "nutrigx-32",
+    "rule": "Every nutrient domain in the panel has dietary advice for each of the three tiers.",
+    "where": "skills/nutrigx/generate_report.py:RECOMMENDATIONS",
+    "status": "broken",
+    "scope": "",
+    "evidence": "vitamin_b6 (rs1256335, ALPL) is scored and reported but has no RECOMMENDATIONS entry, so its section reads 'No specific recommendation available.' at every tier, as the shipped demo report shows. Pinned by skills/nutrigx/tests/test_invariants.py::test_which_domains_have_no_dietary_advice_is_pinned"
+  },
+  {
+    "id": "nutrigx-33",
+    "rule": "Each score printed in the report is the number result.json carries for that domain.",
+    "where": "skills/nutrigx/generate_report.py:generate_report",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_invariants.py::test_the_report_prints_the_score_from_the_result"
+  },
+  {
+    "id": "nutrigx-34",
+    "rule": "A genotype or filename written into the report cannot break out of its Markdown code span.",
+    "where": "skills/nutrigx/generate_report.py:safe_display_genotype",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_genotype_validation.py::test_safe_display_genotype_strips_table_breaking_characters"
+  },
+  {
+    "id": "nutrigx-35",
+    "rule": "The radar chart needs at least three domains with a named tier; below that no radar is drawn, and the heatmap is unaffected.",
+    "where": "skills/nutrigx/generate_report.py:_generate_figures",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/nutrigx/tests/test_invariants.py::test_a_run_with_too_few_tiers_for_a_radar_still_gets_its_heatmap"
+  }
+]

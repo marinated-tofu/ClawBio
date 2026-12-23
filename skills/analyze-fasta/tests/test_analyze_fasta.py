@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
 from inline_snapshot import snapshot
 
 from clawbio.common import demo_runner
@@ -13,6 +15,17 @@ from clawbio.common import demo_runner
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPT = SKILL_DIR / "analyze_fasta.py"
 EXAMPLE_DIR = SKILL_DIR / "example_data"
+
+
+def _load_analyze_fasta():
+    """Import the skill module by path (no package structure)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("analyze_fasta_mod", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["analyze_fasta_mod"] = mod
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def run_cli(args, expect_code=0):
@@ -607,6 +620,7 @@ def test_demo_output_matches_snapshot(tmp_path):
     &quot;max_length&quot;: 690,
     &quot;avg_length&quot;: 690.0,
     &quot;n50&quot;: 690,
+    &quot;records_with_analysis_errors&quot;: 0,
     &quot;avg_gc_content&quot;: 56.23,
     &quot;total_orfs&quot;: 1
   }
@@ -722,6 +736,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 | max_length | 690 |
 | avg_length | 690.0 |
 | n50 | 690 |
+| records_with_analysis_errors | 0 |
 | avg_gc_content | 56.23 |
 | total_orfs | 1 |
 
@@ -792,8 +807,207 @@ _ClawBio is a research and educational tool. It is not a medical device and does
     "max_length": 690,
     "avg_length": 690.0,
     "n50": 690,
+    "records_with_analysis_errors": 0,
     "avg_gc_content": 56.23,
     "total_orfs": 1
   }
 }\
 """})
+
+
+# ──────────────────────────────────────────────
+# Sweep: confident numbers from partial or foreign data
+# ──────────────────────────────────────────────
+
+CLEAN_NUC = "ATGGCGATCGATCGATCGGCTAGCTAGCATCGATCGATTTTAAACCCGGG" * 4
+
+
+def _read_json(out):
+    return json.loads((out / "result.json").read_text())
+
+
+def test_report_md_orf_count_is_not_capped_at_ten(tmp_path):
+    """report.md is the primary deliverable; its ORF count must match result.json.
+
+    `orfs` in result.json is deliberately truncated to the ten longest, so
+    counting that list reported 10 for a sequence holding 25 ORFs.
+    """
+    orf = "ATG" + "AAA" * 108 + "TAA"  # 330 bp, >= 100 aa
+    src = tmp_path / "many.fasta"
+    src.write_text(">manyorfs\n" + orf * 25 + "\n")
+    out = tmp_path / "out"
+    run_cli(["--input", str(src), "--output", str(out)])
+    found = _read_json(out)["sequences"][0]["orfs_found"]
+    assert found > 10
+    assert f"**ORFs (>=100 aa):** {found}" in (out / "report.md").read_text()
+
+
+def test_every_record_is_checked_for_ns_not_just_the_first(tmp_path):
+    """SKILL.md: ">50% Ns -> datos insuficientes". It applied to record 1 only.
+
+    A second record of 190 Ns and 10 real bases was published with a GC content
+    computed over those 10 bases, and it moved avg_gc_content.
+    """
+    src = tmp_path / "n_second.fasta"
+    src.write_text(f">clean\n{CLEAN_NUC}\n>mostly_n\n{'N' * 190}ACGTAGCTAG\n")
+    out = tmp_path / "out"
+    res = run_cli(["--input", str(src), "--output", str(out)], expect_code=1)
+    assert "Traceback" not in res.stderr
+    assert "mostly_n" in res.stderr
+    assert not (out / "result.json").exists()
+
+
+def test_every_record_is_checked_for_minimum_length(tmp_path):
+    src = tmp_path / "tiny_second.fasta"
+    src.write_text(f">clean\n{CLEAN_NUC}\n>tiny\nA\n")
+    out = tmp_path / "out"
+    res = run_cli(["--input", str(src), "--output", str(out)], expect_code=1)
+    assert "Traceback" not in res.stderr
+    assert "tiny" in res.stderr
+    assert not (out / "result.json").exists()
+
+
+def test_an_empty_record_is_refused_by_name(tmp_path):
+    src = tmp_path / "empty_second.fasta"
+    src.write_text(f">clean\n{CLEAN_NUC}\n>empty\n\n")
+    out = tmp_path / "out"
+    res = run_cli(["--input", str(src), "--output", str(out)], expect_code=1)
+    assert "Traceback" not in res.stderr
+    assert "empty" in res.stderr
+
+
+def test_a_protein_record_in_a_nucleotide_fasta_is_refused(tmp_path):
+    """gc_fraction counts the amino acids G and C, so a protein record mixed
+    into a nucleotide FASTA was published with its glycine+cysteine percentage
+    as "GC content", and that number moved avg_gc_content.
+
+    SKILL.md: "If the FASTA mixes nucleotides and proteins, ask the user to
+    split the file rather than reporting hybrid metrics."
+    """
+    prot = "MGGCCGGCCGGMKWLVTGACGCGCGGGCCMKWLVTGAGGCCGGCCGGMKWLVTG"
+    src = tmp_path / "mixed.fasta"
+    src.write_text(f">nuc\n{CLEAN_NUC}\n>prot\n{prot}\n")
+    out = tmp_path / "out"
+    res = run_cli(["--input", str(src), "--output", str(out)], expect_code=1)
+    assert "Traceback" not in res.stderr
+    assert "prot" in res.stderr
+    assert not (out / "result.json").exists()
+
+
+def test_protein_length_is_the_sequence_length_not_the_stripped_length(tmp_path):
+    """X and * are stripped only to keep ProtParam happy.
+
+    Reporting the stripped count as `length_aa` disagreed with the summary's
+    own total_residues / min_length for the same record.
+    """
+    seq = "MKWLVTGAAGGIG" + "X" * 20 + "YSLLKEQGHEVIGIDRL"
+    src = tmp_path / "x.fasta"
+    src.write_text(f">withx\n{seq}\n")
+    out = tmp_path / "out"
+    run_cli(["--input", str(src), "--output", str(out)])
+    data = _read_json(out)
+    rec = data["sequences"][0]
+    assert rec["length_aa"] == len(seq) == 50
+    assert rec["length_aa_analyzed"] == 30
+    assert data["summary"]["total_residues"] == len(seq)
+    assert f"**Length:** {len(seq)} aa" in (out / "report.md").read_text()
+
+
+def test_a_failed_protein_analysis_is_not_reported_as_zero(tmp_path):
+    """ProtParam rejects ambiguity letters such as J, B, Z and U.
+
+    report.md printed "Isoelectric point (pI): 0" and "Molecular weight: 0 Da"
+    for those records; a pI of 0 is not a possible value, and the error was
+    only in result.json.
+    """
+    src = tmp_path / "bad.fasta"
+    src.write_text(">badprot\nMKWLVTGAAGGIGJJJJYSLLKEQGHEVIGIDRLAAAKKKWWW\n")
+    out = tmp_path / "out"
+    run_cli(["--input", str(src), "--output", str(out)])
+    data = _read_json(out)
+    assert "analysis_error" in data["sequences"][0]
+    assert data["summary"]["records_with_analysis_errors"] == 1
+    text = (out / "report.md").read_text()
+    assert "Isoelectric point (pI):** 0\n" not in text
+    assert "not computed" in text
+    assert "J" in text
+
+
+def test_result_json_is_strict_json(tmp_path):
+    out = tmp_path / "out"
+    run_cli(["--demo", "--output", str(out)])
+
+    def _reject(value):
+        raise AssertionError(f"non-JSON constant in result.json: {value}")
+
+    json.loads((out / "result.json").read_text(), parse_constant=_reject)
+
+
+# ──────────────────────────────────────────────
+# Properties: N50 and type detection
+# ──────────────────────────────────────────────
+
+@given(lengths=st.lists(st.integers(min_value=1, max_value=10_000), min_size=1, max_size=40))
+@settings(deadline=None, max_examples=300)
+@example(lengths=[1])
+@example(lengths=[2, 2])
+@example(lengths=[1, 1, 1])
+def test_n50_properties(lengths):
+    """N50 does not depend on the order of the input lengths, is one of them,
+    and is the smallest length whose cumulative sum (descending) reaches half
+    the total — the definition in SKILL.md step 4.
+    """
+    mod = _load_analyze_fasta()
+    import random
+
+    shuffled = list(lengths)
+    random.Random(7).shuffle(shuffled)
+    n50 = mod.calculate_n50(lengths)
+    assert mod.calculate_n50(shuffled) == n50
+    assert n50 in lengths
+    desc = sorted(lengths, reverse=True)
+    total = sum(desc)
+    running = 0
+    for value in desc:
+        running += value
+        if running >= total / 2:
+            assert n50 == value
+            break
+
+
+@given(
+    n=st.integers(min_value=10, max_value=400),
+    letter=st.sampled_from("ACGTUNacgtun"),
+)
+@settings(deadline=None, max_examples=100)
+def test_pure_nucleotide_strings_detect_as_nucleotide(n, letter):
+    mod = _load_analyze_fasta()
+    assert mod.detect_sequence_type(letter * n) == "nucleotide"
+
+
+@given(n=st.integers(min_value=10, max_value=400))
+@settings(deadline=None, max_examples=50)
+def test_pure_protein_strings_detect_as_protein(n):
+    mod = _load_analyze_fasta()
+    # W, M, K, L, V, S, P, F, I, H, Q, E, D, R, Y are not nucleotide letters
+    assert mod.detect_sequence_type("WMKLVSPFIHQEDRY" * n) == "protein"
+
+
+def test_mixed_type_refusal_can_fire_on_an_ala_gly_rich_protein(tmp_path):
+    """Known limit of the documented 85%-ACGTUN heuristic, applied per record.
+
+    An Ala/Gly/Cys/Thr stretch is 100% nucleotide letters, so a protein FASTA
+    holding one is refused rather than scored. That was already true of a
+    one-record file (the first record decides the whole file's type); the
+    per-record check only makes it loud instead of hybrid. The message says so
+    and names the record, so the user can split the file.
+    """
+    src = tmp_path / "polyala.fasta"
+    src.write_text(
+        ">realprot\nMKLFTIGLLLATAATITAATTNALPQWWWYYY\n"
+        ">polyala\nAAAGGGCCCTTTAAAGGGCCCTTTAAAGGG\n"
+    )
+    out = tmp_path / "out"
+    res = run_cli(["--input", str(src), "--output", str(out)], expect_code=1)
+    assert "polyala" in res.stderr
+    assert "falso positivo" in res.stderr

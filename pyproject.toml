@@ -92,6 +92,12 @@ labstep = ["labstep>=3.0"]
 galaxy-bridge = ["bioblend>=1.2"]
 affinity-proteomics = ["statsmodels>=0.14"]
 drug-repurposing-screen = ["pyarrow>=26.0.1"]
+# skills/polars-bio. Declared conflicting with drug-repurposing-screen under
+# [tool.uv] below: polars-bio 0.38 pins pyarrow==24.0.0 and
+# drug-repurposing-screen needs >=26.0.1, so the two cannot share one
+# environment. Without this extra the skill was never installed anywhere and
+# all 74 of its tests skipped themselves silently.
+polars-bio = ["polars-bio>=0.38,<0.39"]
 # Scanpy/Leiden for skills/spatial-transcriptomics. Squidpy is not on this
 # extra: 1.4–1.6 all pull spatialdata + dask + s3fs into `uv sync --all-extras`
 # for every CI job. Spatial statistics (Moran's I, neighbourhood enrichment,
@@ -123,6 +129,13 @@ prs-abstain = [
 ]
 
 [tool.uv]
+# polars-bio pins pyarrow==24.0.0 and drug-repurposing-screen requires
+# >=26.0.1. Declaring the conflict locks each extra in its own resolution, so
+# both skills keep the pyarrow they need. `uv sync --all-extras` cannot satisfy
+# both at once and is rejected: CI syncs the full set minus polars-bio, and
+# runs that skill's tests in an environment of their own.
+conflicts = [[{ extra = "polars-bio" }, { extra = "drug-repurposing-screen" }]]
+
 # glimix-core (a hard dependency of sushie) requires liknorm, and liknorm 2.0.0
 # pins cffi<2.0. cryptography>=48 requires cffi>=2.0, so leaving liknorm in the
 # graph drags cryptography from 48.0.0 down to 45.0.7 for EVERY user of this

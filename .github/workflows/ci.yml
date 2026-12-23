@@ -156,7 +156,7 @@ jobs:
       # the stricter question anyway: it covers what we ship, not what pip
       # would have picked.
       - name: Sync the locked environment
-        run: uv sync --locked --all-extras
+        run: ./scripts/sync_all_extras.sh
 
       - name: Audit with pip-audit
         # `|| true` keeps findings from failing the build, so assert the tool
@@ -228,6 +228,77 @@ jobs:
             exit 1
           fi
 
+  formal-verification:
+    # Lean 4 proofs for the skills covered in formal/lean. The conformance
+    # tests that pin each Lean model to the Python it mirrors run in the `test`
+    # job with the rest of the suite; this job builds the proofs, which is what
+    # needs a Lean toolchain. See formal/README.md.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      # The toolchain version comes from formal/lean/lean-toolchain, so elan
+      # installs exactly what the proofs were checked with.
+      - name: Install Lean
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v4.1.2/elan-x86_64-unknown-linux-gnu.tar.gz \
+            | tar xz -C /usr/local/bin
+          elan toolchain install "$(cat formal/lean/lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache the Lean build
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: formal/lean/.lake
+          key: lean-${{ hashFiles('formal/lean/lean-toolchain', 'formal/lean/ClawBio/**') }}
+          restore-keys: lean-
+
+      # Each skill's Lean model is generated from the Python it mirrors, and
+      # its input space is written out for tests/formal/ to replay. Both can
+      # go stale, which is how a verification effort quietly stops meaning
+      # anything, so regeneration is checked rather than trusted.
+      - name: Check the generated tables are current
+        run: |
+          for s in pharmgx cnv_acmg crispr equity marker nutrigx prs sample_qc; do
+            script="formal/scripts/export_${s}.py"
+            if [ -f "$script" ]; then uv run python "$script" --check; fi
+          done
+          cd formal/lean
+          lake exe tables --check
+          lake env lean --run ../scripts/marker_table.lean --check
+          lake env lean --run ../scripts/nutrigx_table.lean --check
+          lake env lean --run ../scripts/crispr_table.lean --check
+          lake env lean --run ../scripts/equity_rows.lean --check
+          lake env lean --run ../scripts/prs_tables.lean --check
+          lake env lean --run ../scripts/sample_qc_table.lean --check
+
+      - name: Build the proofs
+        run: |
+          echo "## Formal verification" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cd formal/lean
+          lake build 2>&1 | tee /tmp/lean.log
+          status=${PIPESTATUS[0]}
+          cat /tmp/lean.log >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          exit "$status"
+
+      # A proof of False, or an unfinished one, would make everything above
+      # pass while proving nothing. `lake build` does not fail on a `sorry`,
+      # so check for one explicitly, and for any axiom beyond Lean's own three.
+      - name: Reject sorry and stray axioms
+        run: |
+          if grep -rn --include='*.lean' -E '\bsorry\b' formal/lean/ClawBio formal/lean/Tables.lean; then
+            echo "a proof is unfinished" && exit 1
+          fi
+          cd formal/lean && lake env lean --run ../scripts/audit_axioms.lean
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -251,11 +322,13 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # --all-extras: skill-level deps live in [project.optional-dependencies]
+          # Every extra: skill-level deps live in [project.optional-dependencies]
           # (just-prs declares typer and fastmcp). A plain sync omits them, so
           # skills/just-prs-mcp/tests failed to import typer and took the whole
-          # job down with it on any PR that reached those tests.
-          uv sync --locked --all-extras
+          # job down with it on any PR that reached those tests. The script
+          # syncs every extra but polars-bio, which cannot share an
+          # environment with drug-repurposing-screen; see the comment in it.
+          ./scripts/sync_all_extras.sh
           uv pip install requests
 
       - name: Test ClawBio CLI
@@ -282,6 +355,19 @@ jobs:
       # for skills the affected-skills step below does not select.
       - name: Run all demo snapshot tests
         run: uv run pytest skills/ -m demo_snapshot -v
+
+      # polars-bio cannot be in the main environment: it pins pyarrow==24.0.0
+      # and drug-repurposing-screen requires >=26.0.1. The conflict is declared
+      # under [tool.uv], so the extra is locked in a resolution of its own, and
+      # its tests get an environment of their own here. Before this job the
+      # package was undeclared entirely and all 74 tests skipped themselves
+      # through `importorskip`, which is why eight defects sat in it unseen.
+      - name: Run polars-bio tests in their own environment
+        run: |
+          uv run --isolated --no-project \
+            --with polars-bio --with pytest --with hypothesis \
+            --with pandas --with polars --with matplotlib \
+            python -m pytest skills/polars-bio/tests -v
 
       # This job used to run a hardcoded list of 13 skills, so a NEW skill's
       # tests never ran: ClawBio#329 shipped a test that cannot pass and CI was
@@ -490,7 +576,7 @@ jobs:
         # it, which would turn every SuSiE bench case into a harness_error and
         # trip the baseline gate below for reasons that have nothing to do with
         # the skill's correctness.
-        run: uv sync --locked --all-extras
+        run: ./scripts/sync_all_extras.sh
 
       - name: Install clawbio-bench
         run: uv pip install "clawbio-bench @ git+https://github.com/biostochastics/clawbio_bench.git@49a0f11a8393b87a90f0721261a9bec5d52b61db"

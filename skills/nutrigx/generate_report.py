@@ -97,6 +97,35 @@ RECOMMENDATIONS = {
 }
 
 
+# A domain whose untested SNPs could still change its category gets no tier
+# advice. The text says what is missing rather than guessing: a single measured
+# SNP must never be written up as "several variants".
+INDETERMINATE_RECOMMENDATION = (
+    "Not enough of this domain was genotyped to place it in a risk category. "
+    "The SNPs that were called give {score}/10, but the untested SNPs put the "
+    "domain anywhere from {low} to {high} on the same scale. Genotyping the "
+    "remaining SNPs would settle it; no dietary change is indicated by this "
+    "domain on the data available."
+)
+
+CATEGORY_EMOJI = {
+    "Low": "\U0001F7E2",
+    "Moderate": "\U0001F7E1",
+    "Elevated": "\U0001F534",
+    "Indeterminate": "\u2754",
+    "Unknown": "\u26AA",
+}
+
+
+def coverage_note(data: dict) -> str:
+    """The `(1/4 SNPs tested, 3.08-10.0)` suffix for a partially covered domain."""
+    coverage = data.get("coverage", "")
+    rng = data.get("score_range")
+    if rng and data.get("missing_snps") and rng[0] != rng[1]:
+        return f"{coverage}, {rng[0]}-{rng[1]}"
+    return coverage
+
+
 _SAFE_FILENAME_CHARS = re.compile(r"[^A-Za-z0-9 ._()\[\]-]")
 
 
@@ -142,6 +171,9 @@ def generate_report(snp_calls, risk_scores, snp_panel, output_dir, figures=True,
     # ── Executive Summary ─────────────────────────────────────────────────────
     elevated = [(d, v) for d, v in risk_scores.items() if v["category"] == "Elevated"]
     moderate = [(d, v) for d, v in risk_scores.items() if v["category"] == "Moderate"]
+    indeterminate = [
+        (d, v) for d, v in risk_scores.items() if v["category"] == "Indeterminate"
+    ]
 
     lines += ["## Executive Summary", ""]
     total_tested = sum(v["tested_snps"] for v in risk_scores.values())
@@ -164,6 +196,17 @@ def generate_report(snp_calls, risk_scores, snp_panel, output_dir, figures=True,
             lines.append(f"- {label} (score: {v['score']}/10)")
         lines.append("")
 
+    if indeterminate:
+        lines.append(
+            f"**{len(indeterminate)} domain(s) not placed in a category** — the SNPs that "
+            f"were not genotyped could still change the answer:"
+        )
+        for d, v in indeterminate:
+            label = DOMAIN_LABELS.get(d, d)
+            rng = v["score_range"]
+            lines.append(f"- {label} ({v['coverage']}, could be {rng[0]}-{rng[1]}/10)")
+        lines.append("")
+
     lines += [
         "---",
         "",
@@ -172,14 +215,27 @@ def generate_report(snp_calls, risk_scores, snp_panel, output_dir, figures=True,
         "| Nutrient Domain | Score (0–10) | Risk Category |",
         "|-----------------|:------------:|:-------------:|",
     ]
+    any_indeterminate = False
     for domain, data in sorted(risk_scores.items(), key=lambda x: -(x[1]["score"] or 0)):
         label = DOMAIN_LABELS.get(domain, domain)
-        score = data["score"] if data["score"] is not None else "N/A"
         cat = data["category"]
-        coverage = data.get("coverage", "")
-        emoji = {"Low": "🟢", "Moderate": "🟡", "Elevated": "🔴", "Unknown": "⚪"}.get(cat, "")
-        cat_display = f"{cat} ({coverage})" if coverage else cat
+        score = data["score"] if data["score"] is not None else "N/A"
+        if cat == "Indeterminate":
+            # The score is the called SNPs only, so it is not a rating of the
+            # domain. Marked rather than hidden, and explained under the table.
+            score = f"{score}*"
+            any_indeterminate = True
+        emoji = CATEGORY_EMOJI.get(cat, "")
+        note = coverage_note(data)
+        cat_display = f"{cat} ({note})" if note else cat
         lines.append(f"| {label} | {score} | {emoji} {cat_display} |")
+    if any_indeterminate:
+        lines += [
+            "",
+            "\\* The score covers only the SNPs that were called, so it does not rate the "
+            "domain. The range beside the category is where the domain could land once "
+            "the rest are genotyped.",
+        ]
     lines += ["", "---", ""]
 
     # ── Per-Domain Sections ───────────────────────────────────────────────────
@@ -190,16 +246,26 @@ def generate_report(snp_calls, risk_scores, snp_panel, output_dir, figures=True,
         label = DOMAIN_LABELS.get(domain, domain)
         score = data["score"]
         cat = data["category"]
+        rng = data.get("score_range") or [score, score]
         if cat == "Unknown":
             rec = "Insufficient genetic data to assess this domain."
+        elif cat == "Indeterminate":
+            rec = INDETERMINATE_RECOMMENDATION.format(score=score, low=rng[0], high=rng[1])
         else:
             rec = RECOMMENDATIONS.get(domain, {}).get(cat, "No specific recommendation available.")
 
         coverage = data.get("coverage", "")
+        if cat == "Indeterminate":
+            score_line = (
+                f"**Risk Score**: not assessed — the {data['tested_snps']} SNP(s) called "
+                f"give {score}/10, the domain could be {rng[0]}–{rng[1]}/10  "
+            )
+        else:
+            score_line = f"**Risk Score**: {score}/10 — **{cat}**  "
         lines += [
             f"### {label}",
             "",
-            f"**Risk Score**: {score}/10 — **{cat}**  ",
+            score_line,
             f"**SNPs tested**: {data['tested_snps']} | **Not on chip**: {data['missing_snps']} | **Coverage**: {coverage}",
             "",
         ]
@@ -282,37 +348,45 @@ def _generate_figures(risk_scores: dict, output_dir: Path):
         return
 
     # ── Radar Chart ───────────────────────────────────────────────────────────
-    scored = {d: v for d, v in risk_scores.items() if v["score"] is not None}
+    # Only domains with a category. An Indeterminate domain's score is the
+    # called SNPs renormalised over their own weight, so plotting it on the
+    # same axes as a fully covered domain reads as a rating it does not have.
+    scored = {
+        d: v
+        for d, v in risk_scores.items()
+        if v["score"] is not None and v["category"] != "Indeterminate"
+    }
     labels = [DOMAIN_LABELS.get(d, d) for d in scored]
     values = [v["score"] for v in scored.values()]
 
-    if len(labels) < 3:
-        return
+    # A radar with fewer than three spokes is not a chart. The heatmap below
+    # does not depend on this, so it is a guard and not an early return: an
+    # input where most domains are Indeterminate still gets its heatmap.
+    if len(labels) >= 3:
+        N = len(labels)
+        angles = [n / float(N) * 2 * np.pi for n in range(N)]
+        angles += angles[:1]
+        values_plot = values + values[:1]
 
-    N = len(labels)
-    angles = [n / float(N) * 2 * np.pi for n in range(N)]
-    angles += angles[:1]
-    values_plot = values + values[:1]
+        fig, ax = plt.subplots(figsize=(8, 8), subplot_kw=dict(polar=True))
+        ax.set_theta_offset(np.pi / 2)
+        ax.set_theta_direction(-1)
+        plt.xticks(angles[:-1], labels, color="grey", size=8)
+        ax.set_rlabel_position(0)
+        plt.yticks([2, 4, 6, 8, 10], ["2", "4", "6", "8", "10"], color="grey", size=7)
+        plt.ylim(0, 10)
+        ax.plot(angles, values_plot, linewidth=2, linestyle="solid", color="#2196F3")
+        ax.fill(angles, values_plot, alpha=0.25, color="#2196F3")
 
-    fig, ax = plt.subplots(figsize=(8, 8), subplot_kw=dict(polar=True))
-    ax.set_theta_offset(np.pi / 2)
-    ax.set_theta_direction(-1)
-    plt.xticks(angles[:-1], labels, color="grey", size=8)
-    ax.set_rlabel_position(0)
-    plt.yticks([2, 4, 6, 8, 10], ["2", "4", "6", "8", "10"], color="grey", size=7)
-    plt.ylim(0, 10)
-    ax.plot(angles, values_plot, linewidth=2, linestyle="solid", color="#2196F3")
-    ax.fill(angles, values_plot, alpha=0.25, color="#2196F3")
+        # Colour zones
+        for r, color, alpha in [(3.5, "green", 0.05), (6.5, "orange", 0.05), (10, "red", 0.05)]:
+            ax.fill_between(angles, 0, r, alpha=alpha, color=color)
 
-    # Colour zones
-    for r, color, alpha in [(3.5, "green", 0.05), (6.5, "orange", 0.05), (10, "red", 0.05)]:
-        ax.fill_between(angles, 0, r, alpha=alpha, color=color)
-
-    plt.title("NutriGx Nutrient Risk Profile", size=14, fontweight="bold", pad=20)
-    plt.tight_layout()
-    with safe_open_write(output_dir / "nutrigx_radar.png", binary=True) as _fh:
-        fig.savefig(_fh, format="png", dpi=150, bbox_inches="tight")
-    plt.close()
+        plt.title("NutriGx Nutrient Risk Profile", size=14, fontweight="bold", pad=20)
+        plt.tight_layout()
+        with safe_open_write(output_dir / "nutrigx_radar.png", binary=True) as _fh:
+            fig.savefig(_fh, format="png", dpi=150, bbox_inches="tight")
+        plt.close()
 
     # ── Heatmap ───────────────────────────────────────────────────────────────
     try:

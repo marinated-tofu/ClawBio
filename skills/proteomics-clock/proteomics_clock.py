@@ -16,6 +16,7 @@ import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 matplotlib.use("Agg")
@@ -269,6 +270,124 @@ def download_coefficients(
 # ---------------------------------------------------------------------------
 
 
+def assert_finite_npx(df: pd.DataFrame) -> None:
+    """Refuse a non-finite NPX value, naming every sample and protein it is in.
+
+    An infinite NPX multiplies into an infinite weighted sum, which is published
+    as a biological age of `inf`. A blank cell is a different thing: it is a
+    measurement that was never taken (see `samples_missing_inputs`).
+    """
+    offenders: list[str] = []
+    ids = df["sample_id"].astype(str) if "sample_id" in df.columns else pd.Series(
+        [f"row {i}" for i in range(len(df))], index=df.index
+    )
+    for col in df.columns:
+        if col == "sample_id" or not pd.api.types.is_numeric_dtype(df[col]):
+            continue
+        values = pd.to_numeric(df[col], errors="coerce")
+        bad = values.notna() & ~np.isfinite(values)
+        for idx in df.index[bad]:
+            offenders.append(f"{ids.loc[idx]}/{col}={values.loc[idx]}")
+    if offenders:
+        raise ValueError(
+            "Non-finite NPX values (sample/protein=value): "
+            + ", ".join(offenders[:20])
+            + (f" and {len(offenders) - 20} more" if len(offenders) > 20 else "")
+            + ". NPX must be finite; fix or remove these cells before predicting."
+        )
+
+
+def _coefs_for(
+    coefficients: dict[str, dict[str, float]], organ: str, generation: str
+) -> dict[str, float] | None:
+    """The coefficient set for one organ clock, under either key spelling."""
+    key = f"{organ}_{generation}"
+    if key in coefficients:
+        return coefficients[key]
+    if organ in coefficients:
+        return coefficients[organ]
+    return None
+
+
+def organ_coverage(
+    df: pd.DataFrame,
+    coefficients: dict[str, dict[str, float]],
+    organs: list[str],
+    generation: str,
+) -> pd.DataFrame:
+    """Coverage per organ clock as present-of-total, with the percentage.
+
+    `proteins_in_model` is the number of protein weights in the published clock;
+    `proteins_present` is how many of them this input carries. A missing-protein
+    count without this denominator says nothing about what a prediction rests on.
+    """
+    rows: list[dict[str, Any]] = []
+    for organ in organs:
+        coefs = _coefs_for(coefficients, organ, generation)
+        if coefs is None:
+            continue
+        protein_coefs = [p for p in coefs if p != "Intercept"]
+        present = [p for p in protein_coefs if p in df.columns]
+        total = len(protein_coefs)
+        rows.append(
+            {
+                "organ": organ,
+                "generation": generation,
+                "proteins_present": len(present),
+                "proteins_in_model": total,
+                "coverage_percent": round(100.0 * len(present) / total, 4) if total else 0.0,
+                "prediction_published": bool(present),
+            }
+        )
+    return pd.DataFrame(
+        rows,
+        columns=["organ", "generation", "proteins_present", "proteins_in_model",
+                 "coverage_percent", "prediction_published"],
+    )
+
+
+def samples_missing_inputs(
+    df: pd.DataFrame,
+    coefficients: dict[str, dict[str, float]],
+    organs: list[str],
+    generation: str,
+) -> pd.DataFrame:
+    """Samples whose prediction for an organ is dropped by a blank NPX cell.
+
+    A blank cell in one protein of a clock makes that sample's weighted sum NaN,
+    so the sample silently leaves that organ's N. Name the sample and the
+    proteins rather than publishing a smaller count with no explanation.
+    """
+    rows: list[dict[str, Any]] = []
+    ids = df["sample_id"].astype(str) if "sample_id" in df.columns else pd.Series(
+        [str(i) for i in range(len(df))], index=df.index
+    )
+    for organ in organs:
+        coefs = _coefs_for(coefficients, organ, generation)
+        if coefs is None:
+            continue
+        present = [p for p in coefs if p != "Intercept" and p in df.columns]
+        if not present:
+            continue
+        values = df[present].apply(pd.to_numeric, errors="coerce")
+        for idx in df.index:
+            blanks = [p for p in present if pd.isna(values.loc[idx, p])]
+            if blanks:
+                rows.append(
+                    {
+                        "organ": organ,
+                        "generation": generation,
+                        "sample_id": ids.loc[idx],
+                        "n_not_measured": len(blanks),
+                        "proteins_not_measured": "; ".join(blanks),
+                    }
+                )
+    return pd.DataFrame(
+        rows,
+        columns=["organ", "generation", "sample_id", "n_not_measured", "proteins_not_measured"],
+    )
+
+
 def predict_organ_ages(
     df: pd.DataFrame,
     coefficients: dict[str, dict[str, float]],
@@ -421,9 +540,23 @@ def write_report(
     gen2_preds: pd.DataFrame | None,
     missing_df: pd.DataFrame,
     metadata_json: dict,
+    coverage_df: pd.DataFrame | None = None,
+    unmeasured_df: pd.DataFrame | None = None,
 ) -> None:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     n_samples = gen1_preds.shape[0] if gen1_preds is not None else (gen2_preds.shape[0] if gen2_preds is not None else 0)
+
+    coverage_df = coverage_df if coverage_df is not None else pd.DataFrame()
+    unmeasured_df = unmeasured_df if unmeasured_df is not None else pd.DataFrame()
+
+    def _coverage_cell(organ: str, gen_label: str) -> str:
+        if coverage_df.empty:
+            return "n/a"
+        match = coverage_df[(coverage_df["organ"] == organ) & (coverage_df["generation"] == gen_label)]
+        if match.empty:
+            return "n/a"
+        row = match.iloc[0]
+        return f"{int(row['proteins_present'])}/{int(row['proteins_in_model'])} ({row['coverage_percent']:.1f}%)"
 
     summary_rows = []
     for preds, gen_label in [(gen1_preds, "gen1"), (gen2_preds, "gen2")]:
@@ -437,10 +570,29 @@ def write_report(
             if valid.empty:
                 continue
             summary_rows.append(
-                f"| {col} | {gen_label} | {valid.count()} | {valid.mean():.2f} | {valid.std(ddof=1):.2f} |"
+                f"| {col} | {gen_label} | {valid.count()} | {valid.mean():.2f} | "
+                f"{valid.std(ddof=1):.2f} | {_coverage_cell(col, gen_label)} |"
             )
 
-    summary_block = "\n".join(summary_rows) if summary_rows else "| (none) | - | 0 | n/a | n/a |"
+    summary_block = "\n".join(summary_rows) if summary_rows else "| (none) | - | 0 | n/a | n/a | n/a |"
+
+    coverage_rows = []
+    for _, row in coverage_df.iterrows():
+        published = "yes" if row["prediction_published"] else "no — no protein of this clock was measured"
+        coverage_rows.append(
+            f"| {row['organ']} | {row['generation']} | {int(row['proteins_present'])} | "
+            f"{int(row['proteins_in_model'])} | {row['coverage_percent']:.1f}% | {published} |"
+        )
+    coverage_block = "\n".join(coverage_rows) if coverage_rows else "| (none) | - | 0 | 0 | 0.0% | no |"
+
+    if unmeasured_df.empty:
+        unmeasured_block = "Every sample had a value for every protein of every clock reported above."
+    else:
+        unmeasured_block = "\n".join(
+            f"- {row['organ']} ({row['generation']}): sample `{row['sample_id']}` is not predicted — "
+            f"{int(row['n_not_measured'])} protein(s) blank: {row['proteins_not_measured']}"
+            for _, row in unmeasured_df.iterrows()
+        )
 
     missing_counts = {}
     if not missing_df.empty:
@@ -485,9 +637,26 @@ using elastic net coefficients trained on UK Biobank data.
 
 ## Prediction Summary
 
-| Organ | Generation | N | Mean | Std |
-|---|---|---:|---:|---:|
+N is the number of samples predicted, not the number submitted; coverage is the
+proteins of the published clock this input carried.
+
+| Organ | Generation | N | Mean | Std | Coverage |
+|---|---|---:|---:|---:|---:|
 {summary_block}
+
+## Coverage
+
+| Organ | Generation | Proteins present | Proteins in model | Coverage | Prediction published |
+|---|---|---:|---:|---:|---|
+{coverage_block}
+
+A clock with zero coverage publishes no age: its only output would be the model
+intercept. Coverage far below 100% does not invalidate a prediction on its own,
+but the figure above is what it rests on.
+
+## Samples Without a Prediction
+
+{unmeasured_block}
 
 ## Missing Proteins
 
@@ -547,6 +716,7 @@ def run_analysis(
     df = load_input(input_path)
     if df.empty:
         raise ValueError("Input data is empty")
+    assert_finite_npx(df)
     input_warnings = assess_input_npx_scale(df)
 
     if verbose:
@@ -558,6 +728,13 @@ def run_analysis(
     gen1_preds = None
     gen2_preds = None
     all_missing = pd.DataFrame(columns=["organ", "protein", "generation"])
+    coverage_frames: list[pd.DataFrame] = []
+    unmeasured_frames: list[pd.DataFrame] = []
+    for gen in (["gen1", "gen2"] if generation == "both" else [generation]):
+        coverage_frames.append(organ_coverage(df, coefficients, organs, gen))
+        unmeasured_frames.append(samples_missing_inputs(df, coefficients, organs, gen))
+    coverage_df = pd.concat(coverage_frames, ignore_index=True)
+    unmeasured_df = pd.concat(unmeasured_frames, ignore_index=True)
 
     if generation in ("gen1", "both"):
         if verbose:
@@ -606,6 +783,8 @@ def run_analysis(
         summary = pd.DataFrame()
     summary.to_csv(output_dir / "tables" / "prediction_summary.csv", index=False)
     all_missing.to_csv(output_dir / "tables" / "missing_proteins.csv", index=False)
+    coverage_df.to_csv(output_dir / "tables" / "coverage.csv", index=False)
+    unmeasured_df.to_csv(output_dir / "tables" / "samples_missing_inputs.csv", index=False)
 
     # Clock metadata
     metadata = {
@@ -615,6 +794,8 @@ def run_analysis(
         "n_coefficients_loaded": len(coefficients),
         "convert_mortality_to_years": convert_mortality_to_years,
         "input_sanity_warnings": input_warnings,
+        "coverage": coverage_df.to_dict(orient="records"),
+        "samples_missing_inputs": unmeasured_df.to_dict(orient="records"),
     }
     write_text_lf(output_dir / "tables" / "clock_metadata.json", json.dumps(metadata, indent=2))
 
@@ -639,6 +820,8 @@ def run_analysis(
         gen2_preds=gen2_preds,
         missing_df=all_missing,
         metadata_json=metadata,
+        coverage_df=coverage_df,
+        unmeasured_df=unmeasured_df,
     )
 
     clocks_found = []
@@ -651,6 +834,7 @@ def run_analysis(
         "input": str(input_path),
         "n_samples": int(df.shape[0]),
         "clocks_found": clocks_found,
+        "coverage": coverage_df.to_dict(orient="records"),
     }
 
 

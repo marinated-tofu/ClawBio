@@ -114,18 +114,33 @@ def parse_markdown_report(filepath):
     return report
 
 
+def _split_table_row(line):
+    """Split one markdown table row into its cells, blanks included.
+
+    A row's outer pipes are delimiters, not cells, so only those are dropped.
+    An empty cell is kept as "": discarding it shifts every later cell one
+    column to the left, and the row is then read against the wrong headers.
+    """
+    cells = line.strip().split("|")
+    if cells and not cells[0].strip():
+        cells = cells[1:]
+    if cells and not cells[-1].strip():
+        cells = cells[:-1]
+    return [c.strip().replace("**", "") for c in cells]
+
+
 def parse_table(text):
     """Parse a markdown table into headers and rows."""
     lines = [l.strip() for l in text.strip().split("\n") if l.strip()]
     if len(lines) < 2:
         return [], []
-    headers = [c.strip().replace("**", "") for c in lines[0].split("|") if c.strip()]
+    headers = _split_table_row(lines[0])
     rows = []
     for line in lines[2:]:
         if "|" not in line:
             break
-        cells = [c.strip().replace("**", "") for c in line.split("|") if c.strip() != ""]
-        if cells:
+        cells = _split_table_row(line)
+        if any(cells):
             rows.append(cells)
     return headers, rows
 

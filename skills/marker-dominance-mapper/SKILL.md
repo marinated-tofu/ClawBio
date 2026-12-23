@@ -79,8 +79,8 @@ You are **Marker Dominance Mapper**, a specialised ClawBio agent for assigning m
 
 ## Core Capabilities
 
-1. **Spot validation**: Requires coordinates, total counts, and four marker columns.
-2. **Region assignment**: Uses dominant marker expression for immune, tumor, stromal, and proliferative regions.
+1. **Spot validation**: Requires coordinates, total counts, and four marker columns. Refuses duplicate columns, and any count that is not a number, is infinite, or is negative, naming the row and the column.
+2. **Region assignment**: Uses dominant marker expression for immune, tumor, stromal, and proliferative regions. A spot whose highest marker level is shared by two or more markers has no dominant marker and is labelled `unassigned`.
 3. **Hotspot summary**: Flags tumor-core and MKI67-dominant proliferative-core spots for review.
 4. **Visual map**: Writes a dependency-free SVG spot map with region colours.
 
@@ -96,8 +96,8 @@ One skill, one task. This skill maps spots by marker dominance and does not perf
 
 ## Workflow
 
-1. **Validate**: Confirm required coordinate and marker columns.
-2. **Assign**: Map dominant marker to region label.
+1. **Validate**: Confirm required coordinate and marker columns, reject duplicates, and reject any count that is not a finite non-negative number.
+2. **Assign**: Map dominant marker to region label, or `unassigned` when no marker is highest on its own.
 3. **Summarise**: Count regions and hotspots.
 4. **Render**: Draw a local SVG coordinate map with deterministic colours.
 5. **Report**: Write markdown, JSON, tables, SVG, and command trace.
@@ -122,8 +122,8 @@ Expected output: a synthetic six-spot marker map with immune_edge, tumor_core, a
 
 1. **Marker dominance**: Highest of EPCAM, PTPRC, COL1A1, and MKI67 determines region.
 2. **Region labels**: PTPRC -> immune_edge, EPCAM -> tumor_core, COL1A1 -> stromal_zone, MKI67 -> proliferative_core.
-3. **Hotspots**: Tumor-core spots and MKI67-dominant proliferative-core spots are flagged. This avoids using median MKI67 as a mechanical top-half threshold.
-4. **Coordinates**: `x` and `y` place spots in the SVG only. They do not alter labels or hotspot calls.
+3. **No dominant marker**: When two or more markers share the highest level there is nothing to read a label from, so the spot is `unassigned`, is not a hotspot, and `region_reason` names the tied markers. An all-zero spot is one such case: with negative counts refused, a highest level of zero means every marker is zero. The alternative, breaking the tie by column order, reports the order of the file instead of the data.
+4. **Coordinates**: `x` and `y` place spots in the SVG only. They do not alter labels or hotspot calls. They are the one numeric field that may be negative, since a layout may be centred on the tissue; counts may not.
 
 ## Example Queries
 

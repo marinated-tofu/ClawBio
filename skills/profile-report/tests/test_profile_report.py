@@ -262,6 +262,44 @@ class TestRenderNutrigx:
         result = pr.render_nutrigx_section(empty_profile)
         assert "Not yet assessed" in result
 
+    def test_indeterminate_domain_shows_its_range_and_is_counted(self):
+        """A domain nutrigx could not tier is reported as lacking coverage.
+
+        nutrigx names a tier only when the SNPs it could not read cannot change
+        it; otherwise the category is "Indeterminate" and the domain carries a
+        `score_range`. The profile report must not print the partial score as
+        if it were the domain's rating, and must count the domain among those
+        short of coverage.
+        """
+        profile = {
+            "skill_results": {
+                "nutrigx": {
+                    "data": {
+                        "data": {
+                            "risk_scores": {
+                                "omega3_metabolism": {
+                                    "score": 10.0,
+                                    "score_range": [3.08, 10.0],
+                                    "category": "Indeterminate",
+                                    "coverage": "1/4 SNPs",
+                                },
+                                "caffeine_metabolism": {
+                                    "score": 2.0,
+                                    "score_range": [2.0, 2.0],
+                                    "category": "Low",
+                                    "coverage": "3/3 SNPs",
+                                },
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        result = pr.render_nutrigx_section(profile)
+        assert "3.1–10.0" in result
+        assert "| 10.0 |" not in result
+        assert "1 of 2 domains lack sufficient SNP coverage" in result
+
 
 class TestRenderAncestry:
     def test_with_data(self, full_profile: dict):

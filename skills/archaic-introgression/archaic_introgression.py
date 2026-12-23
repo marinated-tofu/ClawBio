@@ -343,8 +343,11 @@ def _lod_score_segment(
             # Both carry alt allele: evidence for shared ancestry
             delta = 0.8 + 0.2 * min(m_gt, a_gt)
         elif m_gt == 0 and a_gt == 0:
-            # Both hom-ref: weak positive signal
-            delta = 0.1
+            # Both hom-reference: no information. Two unrelated genomes match the
+            # reference at most sites, so crediting concordance here lets a few
+            # dozen ordinary sites call a segment on their own. IBDmix scores
+            # shared DERIVED alleles (Chen et al., Cell 2020;180(4):677-687).
+            delta = 0.0
         else:
             # Discordant: evidence against
             delta = -0.5
@@ -447,33 +450,44 @@ def _run_ibdmix_fallback(
     lod_threshold: float,
     samples: Optional[List[str]] = None,
 ) -> List[IntrogressionSegment]:
-    """Pure-Python LOD-based IBDmix fallback."""
+    """Pure-Python LOD-based IBDmix fallback.
+
+    Scored one contig at a time: positions on different chromosomes are not
+    comparable coordinates, so a single LOD run across them yields a segment
+    whose start and end lie on different chromosomes, labelled with whichever
+    contig happened to come first in the file.
+    """
     all_samples = parse_vcf_samples(modern_vcf)
     modern_genos = parse_vcf_genotypes(modern_vcf)
     archaic_genos = parse_vcf_genotypes(archaic_vcf)
     modern_variants = parse_vcf_variants(modern_vcf)
     archaic_variants = parse_vcf_variants(archaic_vcf)
 
-    # Build position arrays
-    modern_positions = [int(v["pos"]) for v in modern_variants]
-    archaic_positions_set = {int(v["pos"]) for v in archaic_variants}
+    # Index the archaic callset by (contig, position). Position alone is not a
+    # key: the same coordinate exists on every chromosome.
+    archaic_index = {
+        (v["chrom"], int(v["pos"])): i for i, v in enumerate(archaic_variants)
+    }
 
-    # Filter to shared positions
-    shared_mask = [i for i, p in enumerate(modern_positions) if p in archaic_positions_set]
-    if not shared_mask:
+    # Shared sites, grouped by contig, kept in file order within each contig.
+    shared_by_chrom: Dict[str, List[Tuple[int, int, int]]] = {}
+    for i, v in enumerate(modern_variants):
+        j = archaic_index.get((v["chrom"], int(v["pos"])))
+        if j is None:
+            continue
+        shared_by_chrom.setdefault(v["chrom"], []).append((int(v["pos"]), i, j))
+    if not shared_by_chrom:
         return []
 
-    positions = [modern_positions[i] for i in shared_mask]
-    m_genos = modern_genos[:, shared_mask]
-
-    # Build archaic genotype array at shared positions
-    archaic_pos_list = [int(v["pos"]) for v in archaic_variants]
-    archaic_pos_to_idx = {p: i for i, p in enumerate(archaic_pos_list)}
-    archaic_shared_mask = [archaic_pos_to_idx[p] for p in positions]
-    a_genos = archaic_genos[:, archaic_shared_mask]
-
-    # Determine chromosome from first variant
-    chrom = modern_variants[shared_mask[0]]["chrom"] if modern_variants else "unknown"
+    per_chrom = [
+        (
+            chrom,
+            [pos for pos, _, _ in sites],
+            modern_genos[:, [i for _, i, _ in sites]],
+            archaic_genos[:, [j for _, _, j in sites]],
+        )
+        for chrom, sites in shared_by_chrom.items()
+    ]
 
     # Filter samples
     if samples:
@@ -485,22 +499,23 @@ def _run_ibdmix_fallback(
 
     segments: List[IntrogressionSegment] = []
     for idx, sample_idx in enumerate(sample_indices):
-        raw_segs = _lod_score_segment(
-            m_genos, a_genos, positions, sample_idx, lod_threshold
-        )
-        for start, end, score, n_var in raw_segs:
-            segments.append(
-                IntrogressionSegment(
-                    sample=sample_names[idx],
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    archaic_source="Neanderthal",
-                    method="ibdmix_fallback",
-                    score=round(score, 4),
-                    num_variants=n_var,
-                )
+        for chrom, positions, m_genos, a_genos in per_chrom:
+            raw_segs = _lod_score_segment(
+                m_genos, a_genos, positions, sample_idx, lod_threshold
             )
+            for start, end, score, n_var in raw_segs:
+                segments.append(
+                    IntrogressionSegment(
+                        sample=sample_names[idx],
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        archaic_source="Neanderthal",
+                        method="ibdmix_fallback",
+                        score=round(score, 4),
+                        num_variants=n_var,
+                    )
+                )
 
     return segments
 

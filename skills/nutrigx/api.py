@@ -16,7 +16,7 @@ if str(_SKILL_DIR) not in sys.path:
 
 from extract_genotypes import extract_snp_genotypes
 from parse_input import clean_genotype_table
-from score_variants import compute_nutrient_risk_scores
+from score_variants import compute_nutrient_risk_scores, validate_panel
 from generate_report import generate_report
 
 
@@ -46,6 +46,7 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
                 "panel_size": int,
                 "elevated_domains": list[str],
                 "moderate_domains": list[str],
+                "indeterminate_domains": list[str],
                 "domains_assessed": int,
             },
             "risk_scores": { domain: { score, category, ... } },
@@ -62,6 +63,11 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
 
     with open(panel_path) as f:
         snp_panel = json.load(f)
+
+    # Before the genotypes are read, so a panel that cannot be scored is named
+    # rather than half-applied: extract_snp_genotypes reads ref_allele and
+    # risk_allele, and runs before compute_nutrient_risk_scores would check them.
+    validate_panel(snp_panel)
 
     # Callers build the genotype dict themselves, so validate it here too.
     genotypes = clean_genotype_table(genotypes)
@@ -100,6 +106,9 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
     # Build summary
     elevated_domains = [d for d, v in risk_scores.items() if v["category"] == "Elevated"]
     moderate_domains = [d for d, v in risk_scores.items() if v["category"] == "Moderate"]
+    indeterminate_domains = [
+        d for d, v in risk_scores.items() if v["category"] == "Indeterminate"
+    ]
     total_tested = sum(v["tested_snps"] for v in risk_scores.values())
     total_missing = sum(v["missing_snps"] for v in risk_scores.values())
 
@@ -113,6 +122,7 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
             "panel_size": len(snp_panel),
             "elevated_domains": elevated_domains,
             "moderate_domains": moderate_domains,
+            "indeterminate_domains": indeterminate_domains,
             "domains_assessed": len(risk_scores),
         },
         "risk_scores": risk_scores,

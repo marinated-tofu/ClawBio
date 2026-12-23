@@ -451,8 +451,17 @@ def render_nutrigx_section(profile: dict) -> str:
         lines.append("|--------|-------|----------|----------|")
         for domain, info in sorted(risk_scores.items()):
             score = info.get("score")
-            score_str = f"{score:.1f}" if score is not None else "—"
             category = info.get("category", "Unknown")
+            score_range = info.get("score_range")
+            if category == "Indeterminate" and score_range:
+                # nutrigx could not tier this domain: the SNPs it could not read
+                # would move the score across a boundary. Printing the partial
+                # score alone would read as the domain's rating.
+                score_str = f"{score_range[0]:.1f}–{score_range[1]:.1f}"
+            elif score is not None:
+                score_str = f"{score:.1f}"
+            else:
+                score_str = "—"
             coverage = info.get("coverage", "—")
             display_domain = domain.replace("_", " ").title()
             lines.append(f"| {display_domain} | {score_str} | {category} | {coverage} |")
@@ -460,7 +469,11 @@ def render_nutrigx_section(profile: dict) -> str:
 
         # Highlight domains with data
         assessed = [d for d, info in risk_scores.items() if info.get("score") is not None]
-        unknown = [d for d, info in risk_scores.items() if info.get("category") == "Unknown"]
+        unknown = [
+            d
+            for d, info in risk_scores.items()
+            if info.get("category") in ("Unknown", "Indeterminate")
+        ]
         if unknown:
             lines.append(
                 f"_Note: {len(unknown)} of {len(risk_scores)} domains lack sufficient SNP coverage. "

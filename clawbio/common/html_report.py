@@ -302,6 +302,31 @@ details > :not(summary) { padding: 0 var(--cb-space-md); }
 }
 """
 
+def _pct_text(value: float, maximum: float) -> str:
+    """``value`` of ``maximum`` as a percentage, printed and drawn as one number.
+
+    The figure carries as many decimal places as it takes not to land on an
+    endpoint it has not reached: 9999/10000 is ``99.99``, not ``100`` beside a
+    full bar, and 1/20000 is ``0.01``, not ``0``. One string is used for the
+    label and for the bar's CSS width, so the two can never disagree.
+    """
+    if not maximum:
+        return "0"
+    exact = min(100.0, max(0.0, value / maximum * 100))
+    complete, empty = exact >= 100.0, exact <= 0.0
+    for places in range(1, 7):
+        pct = round(exact, places)
+        if (pct >= 100.0) == complete and (pct <= 0.0) == empty:
+            return _plain(pct, places)
+    return _plain(exact, 6)
+
+
+def _plain(pct: float, places: int) -> str:
+    """``pct`` without an exponent: CSS has no `1e-05`, and a width it cannot
+    read is dropped, which leaves the fill div at the bar's full width."""
+    return f"{pct:.{places}f}".rstrip("0").rstrip(".") or "0"
+
+
 # Badge CSS class mapping
 _BADGE_CLASS = {
     "standard": "badge-standard",
@@ -418,7 +443,7 @@ class HtmlReportBuilder:
             sev_cls = f" stat-{html.escape(severity)}" if severity else ""
             stats.append(
                 f'<div class="exec-stat{sev_cls}">'
-                f'<span class="stat-icon">{icon}</span>'
+                f'<span class="stat-icon">{html.escape(icon)}</span>'
                 f'<div class="stat-text"><strong>{html.escape(title)}</strong>'
                 f"<span>{html.escape(desc)}</span></div></div>"
             )
@@ -435,7 +460,8 @@ class HtmlReportBuilder:
         size: int = 180,
     ) -> "HtmlReportBuilder":
         """Add an inline SVG donut chart with legend."""
-        total = sum(s[1] for s in segments) or 1
+        total = sum(s[1] for s in segments)
+        divisor = total or 1  # only the arc maths needs a non-zero divisor
         radius = 60
         circumference = 2 * math.pi * radius
         cx, cy = size // 2, size // 2
@@ -445,7 +471,7 @@ class HtmlReportBuilder:
         for _label, count, color in segments:
             if count == 0:
                 continue
-            dash = (count / total) * circumference
+            dash = (count / divisor) * circumference
             gap = circumference - dash
             circles.append(
                 f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" '
@@ -486,16 +512,37 @@ class HtmlReportBuilder:
     def add_progress_bar(
         self, label: str, value: int, maximum: int, color: str = "green"
     ) -> "HtmlReportBuilder":
-        """Add a labeled progress bar."""
-        pct = min(100, (value / maximum * 100)) if maximum else 0
+        """Add a labeled progress bar.
+
+        The printed percentage and the bar's width are the same number, so the
+        label can never claim a completeness the bar does not draw: 995/1000 is
+        99.5%, not ``(100%)`` beside a 99.5%-wide bar.
+
+        Raises:
+            ValueError: if ``value`` or ``maximum`` is NaN or infinite. Those
+                cannot support a bar — ``min(100, nan)`` is ``100``, which drew
+                a full bar labelled ``nan`` — so they are refused by name
+                rather than published.
+        """
+        for name, number in (("value", value), ("maximum", maximum)):
+            try:
+                finite = math.isfinite(number)
+            except TypeError:  # not a number at all: left to the division below
+                finite = True
+            if not finite:
+                raise ValueError(
+                    f"add_progress_bar({label!r}): {name} is {number}, "
+                    "which cannot support a progress bar"
+                )
+        pct = _pct_text(value, maximum)
         self._sections.append(
             f'<div style="margin:8px 0;">'
             f'<div style="display:flex;justify-content:space-between;font-size:0.85em;">'
             f"<span>{html.escape(label)}</span>"
-            f"<span>{value}/{maximum} ({pct:.0f}%)</span></div>"
+            f"<span>{value}/{maximum} ({pct}%)</span></div>"
             f'<div class="progress-bar-container">'
             f'<div class="progress-bar-fill fill-{html.escape(color)}" '
-            f'style="width:{pct:.1f}%"></div></div></div>'
+            f'style="width:{pct}%"></div></div></div>'
         )
         return self
 

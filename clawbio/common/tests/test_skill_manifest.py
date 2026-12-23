@@ -7,7 +7,11 @@ from pathlib import Path
 import pytest
 from hypothesis import given, strategies as st
 
-from clawbio.common.skill_manifest import SkillManifestError, read_skill_manifest
+from clawbio.common.skill_manifest import (
+    SkillManifestError,
+    read_skill_manifest,
+    runtime_skill_dirs,
+)
 
 SKILLS_DIR = Path(__file__).resolve().parents[3] / "skills"
 
@@ -163,3 +167,22 @@ def test_clinical_trial_finder_declares_every_host_its_code_fetches():
     # constants.CT_API, constants.EUCTR_API, gwas_bridge._GWAS_API, opentargets.OT_GRAPHQL
     assert set(read_skill_manifest(SKILLS_DIR / "clinical-trial-finder").network_hosts) == {
         "clinicaltrials.gov", "www.clinicaltrialsregister.eu", "www.ebi.ac.uk", "api.platform.opentargets.org"}
+
+
+def test_runtime_skill_dirs_does_not_depend_on_creation_order(tmp_path):
+    """The registry is built from a directory listing, whose order is the
+    filesystem's. The duplicate-alias error names one of the two SKILL.md
+    files, so the listing order must not decide which."""
+    names = ["zeta-skill", "alpha-skill", "mid-skill"]
+    for name in names:
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "SKILL.md").write_text(
+            "---\nname: %s\nmetadata:\n  version: 1.0.0\n  runtime:\n    alias: %s\n---\n"
+            % (name, name)
+        )
+    (tmp_path / "no-runtime").mkdir()
+    (tmp_path / "no-runtime" / "SKILL.md").write_text(
+        "---\nname: no-runtime\nmetadata:\n  version: 1.0.0\n---\n"
+    )
+    found = runtime_skill_dirs(tmp_path)
+    assert [p.name for p in found] == sorted(names)

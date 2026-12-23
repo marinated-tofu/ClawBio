@@ -143,7 +143,13 @@ def test_more_depletion_never_lowers_priority(control, treated, fewer, essential
     depleted = min(treated, fewer)
 
     def gene(t):
-        return module.triage_genes([_guide("G", control, t, essentiality, druggability)])["genes"][0]
+        # Two guides, so the result is not held at "watch" by the evidence
+        # gate; the guide_id has to differ or the rows are indistinguishable.
+        rows = [
+            _guide("G", control, t, essentiality, druggability, guide_id="gG_a"),
+            _guide("G", control, t, essentiality, druggability, guide_id="gG_b"),
+        ]
+        return module.triage_genes(rows)["genes"][0]
 
     base, more = gene(treated), gene(depleted)
     assert more["priority_score"] >= base["priority_score"]
@@ -259,18 +265,22 @@ def test_demo_output_matches_snapshot(tmp_path):
 **Guides scored**: 12
 **Genes scored**: 6
 
-| Rank | Gene | Guides | Median log2FC | Essentiality | Druggability | Score | Priority |
-|---:|---|---:|---:|---:|---:|---:|---|
-| 1 | BRCA1 | 2 | -2.668 | 0.95 | 0.88 | 1.878 | high |
-| 2 | PARP1 | 2 | -2.044 | 0.9 | 0.92 | 1.534 | high |
-| 3 | ATR | 2 | -1.478 | 0.86 | 0.8 | 1.185 | medium |
-| 4 | RPL5 | 2 | -0.871 | 0.99 | 0.2 | 0.727 | watch |
-| 5 | NOISE1 | 2 | 0.344 | 0.15 | 0.3 | 0.105 | watch |
-| 6 | SAFE1 | 2 | -0.029 | 0.2 | 0.1 | 0.081 | watch |
+| Rank | Gene | Guides | Median log2FC | Essentiality | Druggability | Score | Priority | Reason |
+|---:|---|---:|---:|---:|---:|---:|---|---|
+| 1 | BRCA1 | 2 | -2.668 | 0.95 | 0.88 | 1.878 | high |  |
+| 2 | PARP1 | 2 | -2.044 | 0.9 | 0.92 | 1.534 | high |  |
+| 3 | ATR | 2 | -1.478 | 0.86 | 0.8 | 1.185 | medium |  |
+| 4 | RPL5 | 2 | -0.871 | 0.99 | 0.2 | 0.727 | watch |  |
+| 5 | NOISE1 | 2 | 0.344 | 0.15 | 0.3 | 0.105 | watch |  |
+| 6 | SAFE1 | 2 | -0.029 | 0.2 | 0.1 | 0.081 | watch |  |
 
 ## Interpretation
 
 Top hits show replicated guide-level depletion plus user-supplied essentiality and druggability annotations.
+
+A gene is only called a hit when at least 2 of its guides carry 100 or more reads across both conditions. Genes below that keep their score and stay in the table, held at `watch` with the reason in the last column.
+
+**Genes held at watch for lack of evidence**: 0
 
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 """, 'result.json': """\
@@ -279,7 +289,8 @@ ClawBio is a research and educational tool. It is not a medical device and does 
   "summary": {
     "gene_count": 6,
     "guide_count": 12,
-    "top_hit_count": 3
+    "top_hit_count": 3,
+    "withheld_gene_count": 0
   },
   "guides": [
     {
@@ -411,8 +422,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "essentiality": 0.95,
       "druggability": 0.88,
       "low_count_guides": 0,
+      "well_covered_guides": 2,
       "priority_score": 1.878,
-      "priority": "high"
+      "priority": "high",
+      "priority_reason": null
     },
     {
       "gene": "PARP1",
@@ -421,8 +434,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "essentiality": 0.9,
       "druggability": 0.92,
       "low_count_guides": 0,
+      "well_covered_guides": 2,
       "priority_score": 1.534,
-      "priority": "high"
+      "priority": "high",
+      "priority_reason": null
     },
     {
       "gene": "ATR",
@@ -431,8 +446,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "essentiality": 0.86,
       "druggability": 0.8,
       "low_count_guides": 0,
+      "well_covered_guides": 2,
       "priority_score": 1.185,
-      "priority": "medium"
+      "priority": "medium",
+      "priority_reason": null
     },
     {
       "gene": "RPL5",
@@ -441,8 +458,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "essentiality": 0.99,
       "druggability": 0.2,
       "low_count_guides": 0,
+      "well_covered_guides": 2,
       "priority_score": 0.727,
-      "priority": "watch"
+      "priority": "watch",
+      "priority_reason": null
     },
     {
       "gene": "NOISE1",
@@ -451,8 +470,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "essentiality": 0.15,
       "druggability": 0.3,
       "low_count_guides": 0,
+      "well_covered_guides": 2,
       "priority_score": 0.105,
-      "priority": "watch"
+      "priority": "watch",
+      "priority_reason": null
     },
     {
       "gene": "SAFE1",
@@ -461,8 +482,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "essentiality": 0.2,
       "druggability": 0.1,
       "low_count_guides": 0,
+      "well_covered_guides": 2,
       "priority_score": 0.081,
-      "priority": "watch"
+      "priority": "watch",
+      "priority_reason": null
     }
   ],
   "top_hits": [
@@ -473,8 +496,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "essentiality": 0.95,
       "druggability": 0.88,
       "low_count_guides": 0,
+      "well_covered_guides": 2,
       "priority_score": 1.878,
-      "priority": "high"
+      "priority": "high",
+      "priority_reason": null
     },
     {
       "gene": "PARP1",
@@ -483,8 +508,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "essentiality": 0.9,
       "druggability": 0.92,
       "low_count_guides": 0,
+      "well_covered_guides": 2,
       "priority_score": 1.534,
-      "priority": "high"
+      "priority": "high",
+      "priority_reason": null
     },
     {
       "gene": "ATR",
@@ -493,8 +520,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "essentiality": 0.86,
       "druggability": 0.8,
       "low_count_guides": 0,
+      "well_covered_guides": 2,
       "priority_score": 1.185,
-      "priority": "medium"
+      "priority": "medium",
+      "priority_reason": null
     }
   ],
   "disclaimer": "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."
@@ -514,11 +543,11 @@ gRPL5_2,RPL5,1300.0,710.0,-0.872,0.99,0.2,False
 gNOISE1_1,NOISE1,600.0,760.0,0.341,0.15,0.3,False
 gNOISE1_2,NOISE1,550.0,700.0,0.347,0.15,0.3,False
 """, 'tables/triaged_genes.csv': """\
-gene,guide_count,median_log2_fold_change,essentiality,druggability,low_count_guides,priority_score,priority
-BRCA1,2,-2.668,0.95,0.88,0,1.878,high
-PARP1,2,-2.044,0.9,0.92,0,1.534,high
-ATR,2,-1.478,0.86,0.8,0,1.185,medium
-RPL5,2,-0.871,0.99,0.2,0,0.727,watch
-NOISE1,2,0.344,0.15,0.3,0,0.105,watch
-SAFE1,2,-0.029,0.2,0.1,0,0.081,watch
+gene,guide_count,median_log2_fold_change,essentiality,druggability,low_count_guides,well_covered_guides,priority_score,priority,priority_reason
+BRCA1,2,-2.668,0.95,0.88,0,2,1.878,high,
+PARP1,2,-2.044,0.9,0.92,0,2,1.534,high,
+ATR,2,-1.478,0.86,0.8,0,2,1.185,medium,
+RPL5,2,-0.871,0.99,0.2,0,2,0.727,watch,
+NOISE1,2,0.344,0.15,0.3,0,2,0.105,watch,
+SAFE1,2,-0.029,0.2,0.1,0,2,0.081,watch,
 """})

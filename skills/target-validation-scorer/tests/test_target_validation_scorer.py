@@ -5,10 +5,13 @@ import sys
 from pathlib import Path
 
 import pytest
+from hypothesis import given, strategies as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from target_validation_scorer import (
+    InputFieldError,
+    main,
     score_disease_association,
     score_druggability,
     score_chemical_matter,
@@ -55,6 +58,20 @@ class TestScoreDiseaseAssociation:
     def test_boundary_0_4(self):
         r = score_disease_association({"overall_score": 0.4})
         assert r["score"] == 10
+
+    def test_non_finite_association_is_missing_evidence_not_a_scored_zero(self):
+        """SKILL.md Safety Rules: missing data is not zero evidence. A NaN
+        overall_score is a measurement that did not arrive, so the dimension is
+        unscored, not scored 0/20 with the claim of weak evidence."""
+        r = score_disease_association({"overall_score": float("nan")})
+        assert r["score"] is None
+        assert r["confidence"] == "low"
+
+    def test_a_numeric_field_given_as_a_string_names_the_field_and_the_value(self):
+        with pytest.raises(InputFieldError) as excinfo:
+            score_disease_association({"overall_score": "0.72"})
+        assert "disease_association.overall_score" in str(excinfo.value)
+        assert "0.72" in str(excinfo.value)
 
 
 # ---------------------------------------------------------------------------
@@ -289,10 +306,35 @@ class TestValidateTarget:
             v["score"] for v in result["sub_scores"].values() if v["score"] is not None
         )
 
-    def test_all_none_evidence(self):
+    def test_no_evidence_at_all_publishes_no_decision(self):
+        """Zero coverage cannot support a verdict: a target nobody looked at is
+        not a target that failed. No threshold is needed to know that."""
         result = validate_target({"target": "X", "evidence": {}})
         assert result["raw_score"] == 0
-        assert result["decision"] == "NO_GO"
+        assert result["decision"] == "INSUFFICIENT_EVIDENCE"
+        assert result["coverage"]["dimensions_scored"] == 0
+
+    def test_unmeasured_dimensions_withhold_the_tier_and_are_named(self):
+        """Four unqueried dimensions must not act as zeros against a denominator
+        of 100. SKILL.md Safety Rules: missing data is not zero evidence."""
+        result = validate_target({"target": "TGFBR1", "evidence": {
+            "disease_association": {"overall_score": 0.72},
+        }})
+        assert result["raw_score"] == 20
+        assert result["decision"] == "INSUFFICIENT_EVIDENCE"
+        assert result["coverage"] == {
+            "dimensions_scored": 1,
+            "dimensions_total": 5,
+            "score_denominator": 20,
+            "unscored_dimensions": ["druggability", "chemical_matter",
+                                    "clinical_precedent", "structural_data"],
+        }
+
+    def test_coverage_is_complete_when_every_dimension_was_measured(self):
+        result = validate_target(json.loads(DEMO_DATA.read_text()))
+        assert result["coverage"]["dimensions_scored"] == 5
+        assert result["coverage"]["score_denominator"] == 100
+        assert result["decision"] in ("GO", "CONDITIONAL_GO", "REVIEW", "NO_GO")
 
 
 # ---------------------------------------------------------------------------
@@ -311,8 +353,64 @@ class TestGenerateReport:
         assert "Rationale" in text
         assert "research and educational tool" in text
 
+    def test_report_states_the_denominator_the_score_rests_on(self, tmp_path):
+        result = validate_target({"target": "TGFBR1", "evidence": {
+            "disease_association": {"overall_score": 0.72},
+        }})
+        text = generate_report(result, tmp_path).read_text()
+        assert "| Raw score | 20 / 20 |" in text
+        assert "| Dimensions scored | 1 of 5 |" in text
+        assert "INSUFFICIENT_EVIDENCE" in text
+
     def test_creates_output_dir(self, tmp_path):
         result = validate_target({"target": "T", "evidence": {}})
         out = tmp_path / "new_dir"
         path = generate_report(result, out)
         assert path.exists()
+
+
+# ---------------------------------------------------------------------------
+# Coverage properties
+# ---------------------------------------------------------------------------
+
+DIMENSION_NAMES = (
+    "disease_association", "druggability", "chemical_matter",
+    "clinical_precedent", "structural_data",
+)
+
+
+@given(scored=st.sets(st.sampled_from(DIMENSION_NAMES)))
+def test_a_tier_is_published_only_when_every_dimension_was_scored(scored):
+    """Coverage is scored-of-total, the denominator follows it, and the tier
+    appears only at full coverage — no partial coverage threshold exists."""
+    from target_validation_scorer import coverage_of, decide_with_coverage
+
+    sub_scores = {
+        dim: {"score": 20 if dim in scored else None} for dim in DIMENSION_NAMES
+    }
+    coverage = coverage_of(sub_scores)
+    assert coverage["dimensions_scored"] == len(scored)
+    assert coverage["dimensions_total"] == len(DIMENSION_NAMES)
+    assert coverage["score_denominator"] == 20 * len(scored)
+    assert set(coverage["unscored_dimensions"]) == set(DIMENSION_NAMES) - scored
+    decision, _ = decide_with_coverage(20 * len(scored), coverage)
+    assert (decision == "INSUFFICIENT_EVIDENCE") == (len(scored) < len(DIMENSION_NAMES))
+
+
+# ---------------------------------------------------------------------------
+# CLI input errors
+# ---------------------------------------------------------------------------
+
+class TestCliInputErrors:
+    def test_a_string_in_a_numeric_field_exits_with_a_named_error(self, tmp_path, capsys):
+        bad = tmp_path / "bad.json"
+        bad.write_text(json.dumps({
+            "target": "TGFBR1",
+            "evidence": {"disease_association": {"overall_score": "0.72"}},
+        }))
+        with pytest.raises(SystemExit) as excinfo:
+            main(["--input", str(bad), "--output", str(tmp_path / "out")])
+        assert excinfo.value.code != 0
+        err = capsys.readouterr().err
+        assert "disease_association.overall_score" in err
+        assert "Traceback" not in err

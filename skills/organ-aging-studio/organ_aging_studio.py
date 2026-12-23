@@ -103,6 +103,25 @@ def compute_organ_age(
 
     chrono = row.get("age")
     chrono_age = float(chrono) if chrono is not None and not pd.isna(chrono) else None
+
+    # No protein of this clock was measured: the weighted sum is empty and the
+    # only number left is the model intercept, which is not this person's age.
+    # Publish no age and no delta rather than the intercept (and, for gen2, the
+    # cohort mean the Gompertz transform maps a zero hazard to).
+    if not contributions:
+        return {
+            "predicted_age_years": None,
+            "chronological_age_years": chrono_age,
+            "age_delta_years": None,
+            "raw_delta_years": None,
+            "intercept": round(intercept, 4),
+            "n_proteins_used": 0,
+            "n_proteins_available": 0,
+            "n_proteins_in_model": len(protein_coefs),
+            "is_partial_prediction": True,
+            "contributions": [],
+        }
+
     delta = round(predicted - chrono_age, 2) if chrono_age is not None else None
 
     return {
@@ -263,16 +282,28 @@ def build_report(results: dict[str, Any]) -> str:
         sid = sample["sample_id"]
         lines.append(f"### Sample `{sid}`")
         lines.append("")
-        lines.append("| Organ | Predicted age | Chronological | Raw delta | Proteins used |")
-        lines.append("|-------|---------------|---------------|-----------|---------------|")
+        lines.append(
+            "| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |"
+        )
+        lines.append(
+            "|-------|---------------|---------------|-----------|---------------|----------|"
+        )
         for organ, data in sample["organs"].items():
             chrono = data["chronological_age_years"]
             chrono_s = f"{chrono:.1f}" if chrono is not None else "—"
             delta = data["age_delta_years"]
             delta_s = f"{delta:+.1f}" if delta is not None else "—"
+            predicted = data["predicted_age_years"]
+            predicted_s = f"{predicted:.1f}" if predicted is not None else "—"
+            if data["n_proteins_used"] == 0:
+                coverage_s = "no protein of this clock measured"
+            elif data["is_partial_prediction"]:
+                coverage_s = "partial model"
+            else:
+                coverage_s = "full model"
             lines.append(
-                f"| {organ} | {data['predicted_age_years']:.1f} | {chrono_s} | {delta_s} | "
-                f"{data['n_proteins_used']}/{data['n_proteins_in_model']} |"
+                f"| {organ} | {predicted_s} | {chrono_s} | {delta_s} | "
+                f"{data['n_proteins_used']}/{data['n_proteins_in_model']} | {coverage_s} |"
             )
         lines.append("")
 
@@ -295,6 +326,10 @@ def build_report(results: dict[str, Any]) -> str:
             "```",
             "predicted_age = intercept + Σ (protein_NPX × coefficient)",
             "```",
+            "",
+            "A clock with no measured protein publishes no age and no delta: its only output would be the "
+            "model intercept. `partial model` means some of the clock's proteins were measured and the rest "
+            "were treated as absent, so the age rests on the `Proteins used` fraction beside it.",
             "",
             "Coefficients are downloaded from the pinned [organAging](https://github.com/ludgergoeminne/organAging) repository.",
             "Delta values are the raw predicted-minus-chronological gap, not age-residualised acceleration.",

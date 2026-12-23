@@ -314,19 +314,68 @@ def _counts_dense_or_sparse(x):
     return np.asarray(x, dtype=np.float64)
 
 
-def _check_counts(counts) -> tuple[float, np.ndarray]:
-    """Reject negative or non-finite counts; return (non_integer_fraction, per-cell totals)."""
+def _name_count_cell(counts, flat_index: int, obs_names, var_names) -> str:
+    """Name the cell (row) and gene (column) holding one offending count."""
     from scipy import sparse
 
-    values = counts.data if sparse.issparse(counts) else np.asarray(counts).ravel()
-    if values.size and not np.all(np.isfinite(values)):
-        raise InputError("counts contain non-finite values")
-    if values.size and np.any(values < 0):
-        raise InputError(
-            "counts contain negative values; pass --counts-layer pointing at raw counts"
-        )
+    if sparse.issparse(counts):
+        coo = counts.tocoo()
+        row, col = int(coo.row[flat_index]), int(coo.col[flat_index])
+    else:
+        n_cols = int(np.asarray(counts).shape[1])
+        row, col = divmod(int(flat_index), n_cols)
+
+    def _label(names, index, prefix):
+        try:
+            return f"{prefix} {str(list(names)[index])!r}"
+        except (TypeError, IndexError):
+            return f"{prefix} index {index}"
+
+    cell = _label(obs_names, row, "cell") if obs_names is not None else f"cell index {row}"
+    gene = _label(var_names, col, "gene") if var_names is not None else f"gene index {col}"
+    return f"{cell} (row {row}), {gene} (column {col})"
+
+
+def _check_counts(
+    counts, obs_names=None, var_names=None
+) -> tuple[float, np.ndarray]:
+    """Reject negative or non-finite counts; return (non_integer_fraction, per-cell totals).
+
+    An offending value is reported with the cell and the gene that carries it.
+    The non-integer fraction is taken over *every* value of the matrix, stored
+    or not: counting a sparse matrix's ``.data`` alone made the published
+    fraction a property of the storage layout rather than of the data (one
+    fractional entry in a 100x50 matrix read as 50% sparse, 0.02% dense).
+    """
+    from scipy import sparse
+
+    is_sparse = sparse.issparse(counts)
+    values = counts.data if is_sparse else np.asarray(counts).ravel()
+    total_values = (
+        int(np.prod(counts.shape)) if hasattr(counts, "shape") else int(values.size)
+    )
+    if values.size:
+        bad = np.flatnonzero(~np.isfinite(values))
+        if bad.size:
+            raise InputError(
+                "counts contain non-finite values: "
+                f"{float(values[bad[0]])!r} at "
+                f"{_name_count_cell(counts, int(bad[0]), obs_names, var_names)}"
+                f" ({bad.size} value(s) in all)"
+            )
+        negative = np.flatnonzero(values < 0)
+        if negative.size:
+            raise InputError(
+                "counts contain negative values: "
+                f"{float(values[negative[0]])!r} at "
+                f"{_name_count_cell(counts, int(negative[0]), obs_names, var_names)}"
+                f" ({negative.size} value(s) in all); "
+                "pass --counts-layer pointing at raw counts"
+            )
     non_integer = (
-        float(np.mean(np.abs(values - np.rint(values)) > 1e-6)) if values.size else 0.0
+        float(np.sum(np.abs(values - np.rint(values)) > 1e-6) / total_values)
+        if values.size and total_values
+        else 0.0
     )
     totals = np.asarray(counts.sum(axis=1)).ravel()
     return non_integer, totals
@@ -467,7 +516,9 @@ def run_audit(
     keys = select_embeddings(adata, embedding_keys, warnings)
 
     counts = _counts_dense_or_sparse(adata.X)
-    non_integer_fraction, totals = _check_counts(counts)
+    non_integer_fraction, totals = _check_counts(
+        counts, obs_names=adata.obs_names, var_names=adata.var_names
+    )
     non_integer_warning = _non_integer_counts_warning(
         non_integer_fraction,
         count_source=count_source,

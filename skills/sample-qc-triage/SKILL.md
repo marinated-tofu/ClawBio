@@ -104,7 +104,7 @@ One skill, one task. This skill triages sample-level QC metrics and does not rea
 
 ## Workflow
 
-1. **Validate**: Confirm required columns and numeric metric fields.
+1. **Validate**: Confirm required columns and numeric metric fields, and refuse any metric that is not a finite number, a negative read count, or a percentage outside its range.
 2. **Check identity**: Compare optional sex labels and fingerprint match percentages.
 3. **Score**: Apply deterministic flags for complexity, contamination, and batch/read-depth shifts.
 4. **Summarise**: Count flagged samples and issue categories.
@@ -132,7 +132,40 @@ Expected output: a synthetic five-sample report with three flagged samples.
 2. **Identity mismatch**: optional `fingerprint_match_pct < 95`.
 3. **Low complexity**: `complexity_score < 0.60` or `duplicate_pct > 35`.
 4. **Contamination**: `contamination_pct > 5`.
-5. **Batch shift**: read-depth median absolute deviation outlier, `mapped_pct < 80`, or `mitochondrial_pct > 15`.
+5. **Batch shift**: read-depth outlier (below), `mapped_pct < 80`, or `mitochondrial_pct > 15`.
+6. **Mapping drop**: `mapped_pct < 90`.
+
+Every rule that fires is listed in `issues`, in the order above.
+`dominant_issue` is the first of them, so it is the highest-priority rule that
+fired; a sample can be flagged for several at once.
+
+### Read-depth outliers
+
+A sample is a read-depth outlier when
+`(cohort median total_reads - total_reads) / scale > 2.5`, so only a sample
+*below* its cohort counts. `scale` is the cohort's median absolute deviation of
+`total_reads`, floored at `0.6745 * sqrt(median)`.
+
+The floor is what makes the score mean anything on a uniform cohort. More than
+half a plate sequenced to one target routinely shares a read count, which makes
+the median absolute deviation exactly zero; without a floor the score is the
+raw read shortfall, and a sample three reads below a ten-million-read median
+scores 3.0. For a Poisson count with mean `mu` the standard deviation is
+`sqrt(mu)`, and in the normal approximation the median absolute deviation is
+`Phi^-1(0.75) * sigma = 0.6745 * sigma`. Sequencing yields are over-dispersed
+relative to Poisson, so this is a lower bound on the spread a healthy cohort
+can show, which is what a floor should be: a cohort with a real spread keeps
+its own deviation, and a sample that genuinely under-sequenced is still many
+multiples of the floor below the median.
+
+A cohort whose median `total_reads` is zero is refused: no read-depth
+comparison is possible.
+
+With exactly two samples the median sits halfway between the two read counts
+and both deviations equal half their distance, so the score is always exactly
+`+/-1.0` however far apart they are and this rule can never fire. Use three or
+more samples for read-depth triage; the other five rules are per-sample and are
+unaffected.
 
 ## Example Queries
 
@@ -173,6 +206,10 @@ output_directory/
 - **Do not infer clinical suitability**: QC flags are operational, not diagnoses.
 - **Do not upload data**: All parsing and scoring are local-only.
 - **Do not use hidden thresholds**: Thresholds must remain documented in this file.
+- **A flagged sample can have several issues**: `dominant_issue` names the highest-priority one, and `issues` lists them all. `mapping_drop` is reported whenever `mapped_pct < 90`, even when a worse problem was also found, so `summary.issue_counts` counts every sample with a mapping problem.
+- **One row per sample**: a repeated `sample_id` is refused, naming both rows. Every output is keyed by `sample_id` alone, so a repeat makes the report table, the flags CSV and `issue_counts` ambiguous.
+- **Unreadable metrics are refused, not scored**: `nan` and `inf` parse as floats, and every comparison against `nan` is false, so a NaN metric would otherwise be scored as if it had cleared every threshold. Such a row is rejected by row number and column name.
+- **Read-depth sensitivity on a perfectly uniform cohort**: with no spread at all, the Poisson floor makes the check fire from about 0.05% below the median at 10M reads. Real yields are over-dispersed, so this is tighter than a batch-shift check probably wants; a floor expressed as a fraction of the median is the usual alternative, and choosing one is an open question for the maintainer rather than a threshold this skill will invent.
 
 ## Safety
 

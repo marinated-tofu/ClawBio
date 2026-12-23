@@ -137,7 +137,7 @@ You are **analyze-fasta**, a specialised ClawBio agent for single-FASTA inspecti
 
 When the user asks for FASTA analysis:
 
-1. **Validate** (prescriptive): file exists; at least one record; first record >=10 chars; <=50% Ns. Any failure → exit 1 with explicit message. Never write a partial report.
+1. **Validate** (prescriptive): file exists; at least one record; **every** record >=10 chars, <=50% Ns, and of the same sequence type as the first. Any failure → exit 1 with a message naming the record by number and id. Never write a partial report.
 2. **Detect type** (prescriptive): nucleotide if >=85% of first 500 chars are in `ACGTUNacgtun`, else protein.
 3. **Compute metrics per record** (prescriptive): use Biopython `gc_fraction`, `molecular_weight`, `ProteinAnalysis`. Round consistently (GC to 2 dp, MW to 1 dp, pI to 2 dp).
 4. **Generate** (prescriptive): write `result.json` (full structured data), `report.md` (human-readable), `report.html` (visual), and `reproducibility/{commands.sh,environment.yml,checksums.sha256,run.json}`.
@@ -176,10 +176,21 @@ So an LLM agent can apply the same logic without the script:
 
 1. **Sequence type detection**: count chars in first 500 of the first record that match `[ACGTUNacgtun]`. Ratio >= 0.85 → nucleotide, else protein. (No silent fallback; if ambiguous, document in `result.json`.)
 2. **Nucleotide GC**: `gc = (G + C) / (A + T + G + C + N) * 100`. Use Biopython `gc_fraction` to match the production behaviour.
-3. **ORF discovery**: scan all 3 forward frames for `ATG ... [TAA|TAG|TGA]`. Keep ORFs with `length_bp >= 300` (>= 100 aa).
+3. **ORF discovery**: scan all **6** reading frames (3 forward on the sequence, 3 on its reverse complement) for `ATG ... [TAA|TAG|TGA]`. Keep ORFs with `length_bp >= 300` (>= 100 aa). `orfs_found` is the full count; `orfs` holds only the ten longest, so count `orfs_found`, never `len(orfs)`.
 4. **N50**: sort lengths descending; cumulative sum until it reaches half of the total. Length at that point is N50.
 5. **Protein metrics**: Biopython `ProteinAnalysis`. Strip `X` and `*` before instantiating to avoid ProtParam errors.
 6. **Secondary-structure fractions**: ProtParam `secondary_structure_fraction()` → (helix, turn, sheet); convert to percent.
+
+**Known divergences between this document and the code** (unresolved — do not
+pick a side from the output alone):
+
+- Step 1 above gives `gc = (G + C) / (A + T + G + C + N) * 100`, but the code
+  calls Biopython `gc_fraction`, whose default `ambiguous="remove"` leaves N out
+  of the denominator. On a record of 190 Ns and 10 real bases the two give 2.5%
+  and 50.0%. Whoever owns the methodology must say which one the skill means.
+- The detection threshold is written as `>= 0.85` here and implemented as
+  `> 0.85`, so a sequence at exactly 85% nucleotide letters is typed
+  differently by the document and by the code.
 
 **Key thresholds**:
 - Min sequence length: 10 chars (source: arbitrary lower bound to reject empty/garbage input).
@@ -258,8 +269,9 @@ _ClawBio is a research and educational tool. It is not a medical device and does
 
 - **The model will want to claim "this is gene X / from organism Y" from GC content alone.** Do not. GC is a weak signal — many taxa overlap. State GC as a number; if the user asks for a guess, frame it explicitly as "consistent with" rather than "this is".
 - **The model will treat ORFs >100 aa as proof of coding.** Do not. The ORF finder is naive: forward strand only, no reading-frame validation against known annotations, no Kozak / Shine-Dalgarno check. Frame ORFs as candidates, never confirmed.
-- **The model will silently re-interpret a sequence with many Ns as a real result.** Do not. The script aborts with `>50% Ns`; the agent must not bypass that with a "best-effort" fallback. Surface the failure to the user.
-- **The model will mix nucleotide and protein metrics if a multi-record FASTA mixes types.** The skill detects type from the first record only. If the FASTA mixes nucleotides and proteins, ask the user to split the file rather than reporting hybrid metrics.
+- **The model will silently re-interpret a sequence with many Ns as a real result.** Do not. The script aborts with `>50% Ns` — for *any* record, not just the first; the agent must not bypass that with a "best-effort" fallback. Surface the failure to the user. Note that `gc_fraction` drops Ns from the denominator, so a record that is mostly Ns would otherwise report a GC computed from the handful of real bases.
+- **The model will mix nucleotide and protein metrics if a multi-record FASTA mixes types.** The skill types the file from the first record, then checks every other record against it and exits 1 naming the record that disagrees — `gc_fraction` counts the amino acids G and C, so a protein record would otherwise be published with its glycine+cysteine percentage as "GC content". Ask the user to split the file. The 85% heuristic can misread an Ala/Gly/Cys/Thr-rich protein stretch as nucleotide; the error message says so, and splitting the record out is still the right move.
+- **The model will read a `0` protein metric as a measurement.** Do not. When ProtParam refuses a sequence (an ambiguity letter such as J, B, Z or U), `report.md` prints `not computed (<reason>)`, `result.json` carries `analysis_error` for that record, and `summary.records_with_analysis_errors` counts them. A molecular weight or pI of 0 is not a possible value.
 - **The model will use the script's HTML output as the primary deliverable.** Use `report.md` for chaining; the HTML is a courtesy for human inspection only.
 
 ## Safety

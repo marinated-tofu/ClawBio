@@ -109,17 +109,56 @@ When the user asks for a polygenic risk score calculation:
 
 4. **Calculate PRS**: For each variant in the scoring file:
    - Look up the genotype in the patient file by rsID
-   - Count the dosage of the effect allele (0, 1, or 2)
+   - Decode the genotype as one or two **whole alleles** drawn from the
+     variant's `effect_allele` and `other_allele`, and count the copies of the
+     effect allele: 0, 1 or 2 (0 or 1 for a hemizygous call)
    - Multiply dosage by effect_weight
    - Sum across all matched variants
    - Record the number of matched vs total variants (coverage)
    - If the matched share is below `--min-overlap` (default 0.5), do not calculate the score; record it as skipped (see Output Structure)
 
-5. **Estimate percentile**: Using the reference distribution (mean, SD) from `curated_scores.json`, compute the Z-score: `Z = (PRS - mean) / SD`. Convert to percentile using the normal CDF. Assign risk category:
-   - **Low risk**: < 20th percentile
-   - **Average risk**: 20th-80th percentile
-   - **Elevated risk**: 80th-95th percentile
-   - **High risk**: > 95th percentile
+   > **A genotype that is not a call in the variant's alleles is not scored.**
+   > The decoding is by whole alleles, not by characters. At an indel site
+   > written `REF=AT ALT=A`, a VCF hom-reference call reaches the scorer as
+   > `ATAT`, which is other+other, dosage 0; counting characters would find
+   > two `A` and score 2. A no-call (`--`, `00`, 23andMe's `II`/`DD`), a third
+   > allele, a genotype on the opposite strand, and anything that reads as
+   > more than two copies have no dosage. Those variants are counted as
+   > `variants_unscorable`, contribute nothing, and are **not** counted
+   > towards `overlap_fraction`: a variant that was read but could not be
+   > scored is not coverage. Each is listed in `prs_variants.csv` with
+   > `status` `unscorable` and a `reason`, and in the report under
+   > "variant(s) read but not scored". Strands are never flipped silently;
+   > a strand or build mismatch is the caller's to resolve.
+   >
+   > A scoring file is refused with the file, line and column named, and the
+   > run exits 1, if any row has a non-finite `effect_weight`, an
+   > `allelefrequency_effect` outside 0 to 1, an allele that is not a sequence
+   > of A, C, G or T, the same allele as both `effect_allele` and
+   > `other_allele`, or repeats an rsID with the same effect allele (which
+   > would add that variant's contribution twice; a multi-allelic site, with
+   > one row per ALT allele, is still accepted).
+
+5. **Estimate percentile**: compute the Z-score `Z = (PRS - mean) / SD` and
+   convert to a percentile with the normal CDF. The score and the
+   distribution it is placed in must cover **the same variants**, so:
+   - the curated reference distribution (mean, SD) describes the whole panel
+     and is used only when every variant of the panel was scored
+     (`method: curated_reference`);
+   - otherwise a Hardy-Weinberg distribution is built from the effect allele
+     frequencies of exactly the variants that were scored
+     (`method: allele_frequency_estimate`), which needs a frequency for every
+     scored variant and at least three of them;
+   - if neither holds, `percentile` and `risk_category` are `null` and
+     `percentile_reason` says why. There is no default band.
+
+   `variants_in_distribution` records how many variants are behind the
+   percentile. Risk categories come from `RISK_CATEGORIES` in `gwas_prs.py`,
+   and a percentile exactly on a cutoff belongs to the band below it:
+   - **Low risk**: percentile <= 25
+   - **Average risk**: 25 to 75
+   - **Elevated risk**: 75 to 95
+   - **High risk**: above 95
 
 6. **Generate report**: Write structured output to the report directory including a Markdown summary, CSV score table, and optional bell curve figure.
 
@@ -186,16 +225,22 @@ The report includes:
 | z_score | (PRS - mean) / SD |
 | percentile | Population percentile (0-100) |
 | risk_category | Low / Average / Elevated / High |
-| variants_used | Number of variants found in patient file |
+| variants_used | Number of variants found in the patient file and scored |
 | variants_total | Total variants in scoring file |
-| overlap_fraction | Fraction of scoring variants matched |
+| variants_unscorable | Variants present in the patient file whose genotype is not a call in the variant's alleles |
+| overlap_fraction | variants_used / variants_total |
 | method | Percentile estimation method |
+| variants_in_distribution | Variants behind the percentile; equals variants_used when a percentile was estimated |
+| percentile_reason | Why no percentile was estimated; null when one was |
 | reference_population | Population used for percentile context |
 
 ### prs_variants.csv Columns
 
-`prs_variants.csv` records `pgs_id`, `rsid`, effect allele, observed genotype,
-dosage, effect weight, per-variant contribution, and match status. It may
+`prs_variants.csv` records `score_id`, `rsid`, effect allele, observed
+genotype, dosage, effect weight, per-variant contribution, match status
+(`scored`, `missing` or `unscorable`) and, for an unscorable row, the
+`reason`. `dosage` and `contribution` are empty and 0 for any row that was not
+scored. It may
 contain genotype-derived details and must be handled with the same privacy
 controls as the source genetic data.
 
@@ -236,7 +281,11 @@ Where:
 - `dosage_i` = number of effect alleles at variant i (0, 1, or 2)
 - `beta_i` = effect weight from the PGS scoring file (typically log odds ratio or beta coefficient)
 
-Missing genotypes (variant not in patient file) are excluded from the sum. The coverage percentage indicates the fraction of scoring variants that were matched. Scores with < 50% coverage should be interpreted with extra caution.
+Missing genotypes (variant not in patient file) are excluded from the sum, and
+so are genotypes that cannot be read as a dosage of the variant's own alleles.
+The coverage percentage is the fraction of scoring variants that were scored,
+not the fraction that were merely present. Scores with < 50% coverage should be
+interpreted with extra caution.
 
 ## Reference Distributions
 

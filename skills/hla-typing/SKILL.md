@@ -100,6 +100,10 @@ descriptions. Use exact phrases, domain-specific terms, and multiple synonyms.
 | VCF    | `.vcf`    | CHROM, POS, REF, ALT, GT | `demo_input.txt` |
 | TSV    | `.tsv`    | variant columns          | `sample.tsv`     |
 
+Plain text only. A gzip-compressed input (`.vcf.gz`, including every shared demo
+VCF in this repository) is refused by name with a non-zero exit; decompress it
+first (`gunzip -k`, or `bgzip -d`).
+
 ## Workflow
 
 When the user asks for HLA typing:
@@ -201,6 +205,7 @@ output_directory/
 - **Gotcha 1**: The model tends to infer results from gene names alone. Instead, always require actual genotype data from the input file. Why: inferred results are unreliable and clinically dangerous.
 - **Gotcha 2**: When input contains multi-allelic sites, the model will attempt to split them. The correct approach is to process them as-is and flag complexity in the report.
 - **Gotcha 3**: Empty or malformed VCF lines cause silent failures. Always validate each record before processing and log skipped lines to stderr.
+- **Gotcha 4**: The model will want to hand this skill a `.vcf.gz`, because that is the shape most VCFs ship in. Do not. The reader is text-only and refuses gzip by name rather than raising `UnicodeDecodeError` on the first compressed byte.
 
 ## Safety
 

@@ -1,0 +1,386 @@
+[
+  {
+    "id": "sample-qc-01",
+    "rule": "The input table carries every required column before any row is read.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:load_metrics",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_triage.py::test_parse_metrics_rejects_missing_columns"
+  },
+  {
+    "id": "sample-qc-02",
+    "rule": "The input table has at least one data row.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:load_metrics",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_triage.py::test_empty_input_handled"
+  },
+  {
+    "id": "sample-qc-03",
+    "rule": "Each sample_id appears on exactly one row, because every output is keyed by it alone.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:load_metrics",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_a_repeated_sample_id_is_refused"
+  },
+  {
+    "id": "sample-qc-04",
+    "rule": "Every required numeric cell parses as a float, and a cell that does not is reported by row and column.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:load_metrics",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_a_row_with_too_few_columns_names_the_row"
+  },
+  {
+    "id": "sample-qc-05",
+    "rule": "A blank fingerprint_match_pct means the identity check was not done, not a score of zero.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:load_metrics",
+    "status": "tested",
+    "scope": "7776 enumerated inputs per sex outcome",
+    "evidence": "tests/formal/test_sample_qc_conformance.py::test_python_matches_model"
+  },
+  {
+    "id": "sample-qc-06",
+    "rule": "The input file is UTF-8; any other encoding raises UnicodeDecodeError rather than a named error.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:load_metrics",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": ""
+  },
+  {
+    "id": "sample-qc-07",
+    "rule": "Every metric scored is a finite number, so no comparison against a threshold is vacuously false.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:_validate_metrics",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_a_metric_outside_its_range_is_refused_by_row_and_column"
+  },
+  {
+    "id": "sample-qc-08",
+    "rule": "Percentages lie in 0-100, the complexity score in 0-1, and read counts are not negative.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:_validate_metrics",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_a_metric_outside_its_range_is_refused_by_row_and_column"
+  },
+  {
+    "id": "sample-qc-09",
+    "rule": "The ends of every range are legal measurements and are still accepted.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:_validate_metrics",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_valid_edge_values_are_still_accepted"
+  },
+  {
+    "id": "sample-qc-10",
+    "rule": "Every numeric column in the schema has a declared range, so none skips validation.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:_validate_metrics",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_every_numeric_column_has_a_declared_range"
+  },
+  {
+    "id": "sample-qc-11",
+    "rule": "Every metric value the Lean model scores is inside the range the code accepts.",
+    "where": "formal/lean/ClawBio/SampleQc/Triage.lean:issues",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.everyEnumeratedValueIsInRange"
+  },
+  {
+    "id": "sample-qc-12",
+    "rule": "Percent columns are percentages, not fractions: a mapped_pct of 0.95 is read as 0.95%.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:_validate_metrics",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": ""
+  },
+  {
+    "id": "sample-qc-13",
+    "rule": "The read-depth divisor is never zero, so the score is always defined.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:_read_depth_scale",
+    "status": "proved",
+    "scope": "9 enumerated cohort depths",
+    "evidence": "ClawBio.SampleQc.theFloorIsAtLeastOneRead"
+  },
+  {
+    "id": "sample-qc-14",
+    "rule": "A sample three reads below an otherwise uniform cohort is not a read-depth outlier.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:_read_depth_scale",
+    "status": "proved",
+    "scope": "9 enumerated cohort depths",
+    "evidence": "ClawBio.SampleQc.threeReadsIsNeverADepthOutlier"
+  },
+  {
+    "id": "sample-qc-15",
+    "rule": "A sample at half its cohort's depth is always a read-depth outlier.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:_read_depth_scale",
+    "status": "proved",
+    "scope": "9 enumerated cohort depths",
+    "evidence": "ClawBio.SampleQc.halfDepthIsAlwaysADepthOutlier"
+  },
+  {
+    "id": "sample-qc-16",
+    "rule": "The Poisson floor only ever replaces a cohort spread smaller than itself.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:_read_depth_scale",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_a_cohort_whose_own_spread_is_larger_keeps_it"
+  },
+  {
+    "id": "sample-qc-17",
+    "rule": "The cohort median read count is positive before its square root is taken.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_zero_read_counts_are_refused_rather_than_dividing_by_the_median"
+  },
+  {
+    "id": "sample-qc-18",
+    "rule": "A cohort of exactly two samples can never produce a read-depth outlier, however far apart the two read counts are.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:_read_depth_scale",
+    "status": "broken",
+    "scope": "",
+    "evidence": "two samples with total_reads 1000000 and any larger value: the score is always exactly 1.0"
+  },
+  {
+    "id": "sample-qc-19",
+    "rule": "Only a sample below its cohort median can be a read-depth outlier.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_a_sample_above_the_cohort_median_is_never_a_depth_outlier"
+  },
+  {
+    "id": "sample-qc-20",
+    "rule": "The issue list is in the priority order SKILL.md documents, and dominant_issue is its first entry.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.dominantIsTheHighestPriorityIssue"
+  },
+  {
+    "id": "sample-qc-21",
+    "rule": "A sample is flagged exactly when its issue list is non-empty.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.flaggedIffSomeIssue"
+  },
+  {
+    "id": "sample-qc-22",
+    "rule": "A sample reported as passing met every documented threshold.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.passMeansEveryThresholdMet"
+  },
+  {
+    "id": "sample-qc-23",
+    "rule": "mapping_drop is reported exactly when mapped_pct is below its documented limit.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.mappingDropIsAlwaysReported"
+  },
+  {
+    "id": "sample-qc-24",
+    "rule": "mapping_drop never displaces a higher-priority finding as the dominant issue.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.mappingDropIsDominantOnlyWhenAlone"
+  },
+  {
+    "id": "sample-qc-25",
+    "rule": "Worsening one metric never removes an issue from the report.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.SampleQc.worseningNeverRemovesAnIssue"
+  },
+  {
+    "id": "sample-qc-26",
+    "rule": "Each issue depends only on its own metrics: the issue list is the fixed priority order filtered by the six rules.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.SampleQc.issuesIsTheFilteredOrder"
+  },
+  {
+    "id": "sample-qc-27",
+    "rule": "A metric exactly on its threshold raises nothing, and one step past it raises exactly that threshold's issue.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.thresholdsLandOnTheDocumentedSide"
+  },
+  {
+    "id": "sample-qc-28",
+    "rule": "An absent fingerprint_match_pct never raises identity_mismatch, so a pass is not a claim that identity was checked.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.absentFingerprintNeverClaimsIdentityWasChecked"
+  },
+  {
+    "id": "sample-qc-29",
+    "rule": "A lower complexity_score is never triaged as healthier.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.worseComplexityIsNeverHealthier"
+  },
+  {
+    "id": "sample-qc-30",
+    "rule": "A higher duplicate_pct is never triaged as healthier.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.worseDuplicateIsNeverHealthier"
+  },
+  {
+    "id": "sample-qc-31",
+    "rule": "A higher contamination_pct is never triaged as healthier.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.worseContaminationIsNeverHealthier"
+  },
+  {
+    "id": "sample-qc-32",
+    "rule": "A lower mapped_pct is never triaged as healthier.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.worseMappedIsNeverHealthier"
+  },
+  {
+    "id": "sample-qc-33",
+    "rule": "A higher mitochondrial_pct is never triaged as healthier.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.worseMitoIsNeverHealthier"
+  },
+  {
+    "id": "sample-qc-34",
+    "rule": "A larger read-depth shortfall is never triaged as healthier.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.worseReadDepthIsNeverHealthier"
+  },
+  {
+    "id": "sample-qc-35",
+    "rule": "A lower fingerprint_match_pct is never triaged as healthier.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.worseFingerprintIsNeverHealthier"
+  },
+  {
+    "id": "sample-qc-36",
+    "rule": "A sex mismatch is never triaged as healthier than any other outcome of that check.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.sexMismatchIsNeverHealthier"
+  },
+  {
+    "id": "sample-qc-37",
+    "rule": "The thresholds in the code are the thresholds SKILL.md documents.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_status_agrees_with_the_documented_thresholds"
+  },
+  {
+    "id": "sample-qc-38",
+    "rule": "The batch-shift mapping limit is stricter than the mapping-drop limit, so the first implies the second.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_the_two_mapping_thresholds_are_in_order"
+  },
+  {
+    "id": "sample-qc-39",
+    "rule": "summary.issue_counts is the per-sample tally, summary.flagged_count the number flagged, and summary.sample_count the number of rows.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_bad_input_only_ever_raises_value_error"
+  },
+  {
+    "id": "sample-qc-40",
+    "rule": "A sample's verdict does not depend on the order the rows arrive in.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_output_does_not_depend_on_input_order"
+  },
+  {
+    "id": "sample-qc-41",
+    "rule": "The output keeps the input row order, which the report table and the flags CSV are zipped by.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:analyze_records",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_the_output_keeps_the_input_row_order"
+  },
+  {
+    "id": "sample-qc-42",
+    "rule": "The numbers in report.md and the rows of sample_flags.csv agree with result.json.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:write_outputs",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_the_report_numbers_equal_the_json_numbers"
+  },
+  {
+    "id": "sample-qc-43",
+    "rule": "result.json is valid JSON with no NaN or Infinity tokens.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:write_outputs",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_the_result_json_never_contains_nan_or_infinity"
+  },
+  {
+    "id": "sample-qc-44",
+    "rule": "Nothing but ValueError escapes on a bad input file, so the CLI never exits on a traceback.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:main",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_properties.py::test_bad_input_only_ever_raises_value_error"
+  },
+  {
+    "id": "sample-qc-45",
+    "rule": "The Lean mirror answers exactly what the real analyze_records answers.",
+    "where": "formal/lean/ClawBio/SampleQc/Triage.lean:issues",
+    "status": "tested",
+    "scope": "31104 enumerated inputs",
+    "evidence": "tests/formal/test_sample_qc_conformance.py::test_python_matches_model"
+  },
+  {
+    "id": "sample-qc-46",
+    "rule": "The Lean model's input space is the full product of its component value lists.",
+    "where": "formal/lean/ClawBio/SampleQc/Triage.lean:Inputs.all",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.inputsComplete"
+  },
+  {
+    "id": "sample-qc-47",
+    "rule": "The enumeration behind every 'for every input' theorem really runs.",
+    "where": "formal/lean/ClawBio/SampleQc/Rules.lean:enumerationIsReal",
+    "status": "proved",
+    "scope": "31104 enumerated inputs",
+    "evidence": "ClawBio.SampleQc.enumerationIsReal"
+  },
+  {
+    "id": "sample-qc-48",
+    "rule": "Two identical runs produce identical bytes, which is what makes the bundled checksums mean anything.",
+    "where": "skills/sample-qc-triage/sample_qc_triage.py:write_outputs",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/sample-qc-triage/tests/test_sample_qc_triage.py::test_demo_outputs_are_byte_stable_across_hash_seeds"
+  }
+]

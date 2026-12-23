@@ -1,0 +1,34 @@
+[
+  {
+    "id": "html-01",
+    "rule": "Every value the builder is handed is HTML-escaped before it reaches the page; only add_raw_html takes markup, by contract.",
+    "where": "clawbio/common/html_report.py:HtmlReportBuilder.add_executive_summary",
+    "status": "tested",
+    "scope": "the executive summary's icon field, the one field that was interpolated raw; an icon of '<script>alert(1)</script>' reached the report verbatim",
+    "evidence": "clawbio/common/tests/test_html_report.py::TestExecutiveSummaryEscaping::test_icon_is_escaped, clawbio/common/tests/test_html_report.py::TestExecutiveSummaryEscaping::test_emoji_icon_is_unchanged"
+  },
+  {
+    "id": "html-02",
+    "rule": "A progress bar is drawn only from numbers that can support one: a NaN or infinite value or maximum is refused by name, never published.",
+    "where": "clawbio/common/html_report.py:HtmlReportBuilder.add_progress_bar",
+    "status": "tested",
+    "scope": "add_progress_bar('Call rate', float('nan'), 100), which min(100, nan) turned into a full green bar labelled 'nan/100 (100%)'",
+    "evidence": "clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_non_finite_value_is_refused_by_name, clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_non_finite_maximum_is_refused_by_name"
+  },
+  {
+    "id": "html-03",
+    "rule": "The percentage printed beside a progress bar is the same string as the bar's CSS width, carries enough places not to land on an endpoint it has not reached, and never uses scientific notation.",
+    "where": "clawbio/common/html_report.py:HtmlReportBuilder.add_progress_bar",
+    "status": "tested",
+    "scope": "995/1000 printed '(100%)' from '{pct:.0f}' next to a bar drawn at 99.5% from '{pct:.1f}'; 9999/10000 still read 100% once both were rounded to one place; 1/10000000 rendered 'width:1e-05%', which CSS drops, leaving the fill at the bar's full width. Hypothesis over value <= maximum <= 10,000,000",
+    "evidence": "clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_label_percentage_never_reads_100_until_the_count_is_complete, clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_a_rounded_label_never_swallows_the_last_missing_item, clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_a_tiny_fraction_is_not_written_in_scientific_notation, clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_label_and_bar_agree_and_stay_in_range"
+  },
+  {
+    "id": "html-04",
+    "rule": "The number in the middle of a donut chart is the sum of its segments.",
+    "where": "clawbio/common/html_report.py:HtmlReportBuilder.add_donut_chart",
+    "status": "tested",
+    "scope": "an all-zero breakdown, where 'sum(...) or 1' published '1' under the word 'drugs'; the divisor guard now stands apart from the published total",
+    "evidence": "clawbio/common/tests/test_html_report.py::TestDonutTotal::test_centre_total_is_the_sum_of_the_segments, clawbio/common/tests/test_html_report.py::TestDonutTotal::test_centre_total_still_counts_a_populated_chart"
+  }
+]

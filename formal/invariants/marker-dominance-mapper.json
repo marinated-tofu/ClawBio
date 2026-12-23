@@ -1,0 +1,354 @@
+[
+  {
+    "id": "marker-dominance-mapper-01",
+    "rule": "A marker level or total count that is not a number is refused, never scored.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_check_level",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.notANumberIsRefused"
+  },
+  {
+    "id": "marker-dominance-mapper-02",
+    "rule": "A negative count is refused, because a count cannot be negative.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_check_level",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.negativeCountIsRefused"
+  },
+  {
+    "id": "marker-dominance-mapper-03",
+    "rule": "A spot is refused exactly when one of its levels is not a finite non-negative count.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "1296 enumerated inputs",
+    "evidence": "ClawBio.Marker.onlyCountsAreScored"
+  },
+  {
+    "id": "marker-dominance-mapper-04",
+    "rule": "x and y may be negative: they place a spot in the SVG and are not counts.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_check_level",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_negative_coordinates_are_still_accepted"
+  },
+  {
+    "id": "marker-dominance-mapper-05",
+    "rule": "load_spots and map_spots refuse exactly the same spots, so importing map_spots on its own is not the weaker path.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:load_spots",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_the_loader_and_the_mapper_agree_about_what_is_refusable"
+  },
+  {
+    "id": "marker-dominance-mapper-06",
+    "rule": "A refusal names the physical file line and the column, and never raises a traceback.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:load_spots",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_the_refusal_names_the_row_and_the_column"
+  },
+  {
+    "id": "marker-dominance-mapper-07",
+    "rule": "The row number in an error message is the file line, so a blank line does not shift it.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:load_spots",
+    "status": "tested",
+    "scope": "",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_an_error_names_the_file_line_not_the_record_number"
+  },
+  {
+    "id": "marker-dominance-mapper-08",
+    "rule": "Column names are unique, because csv.DictReader keeps only the last column of a repeated name.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:load_spots",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_a_duplicate_column_is_rejected"
+  },
+  {
+    "id": "marker-dominance-mapper-09",
+    "rule": "All eight required columns are present, matched by exact name, so a lowercase header is caught.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:load_spots",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_a_marker_column_under_another_name_is_rejected"
+  },
+  {
+    "id": "marker-dominance-mapper-10",
+    "rule": "Every non-identifier cell parses as a float, so an empty cell or a '.' never becomes a count.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:load_spots",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_a_non_numeric_marker_cell_is_rejected"
+  },
+  {
+    "id": "marker-dominance-mapper-11",
+    "rule": "The input has at least one data row, which is what lets _write_svg take a maximum over the coordinates.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:load_spots",
+    "status": "tested",
+    "scope": "",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_dominance_mapper.py::test_empty_input_handled"
+  },
+  {
+    "id": "marker-dominance-mapper-12",
+    "rule": "spot_id is not a unique key: two rows with the same id stay two spots and are not merged.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "tested",
+    "scope": "",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_duplicate_spot_ids_are_kept_rather_than_merged"
+  },
+  {
+    "id": "marker-dominance-mapper-13",
+    "rule": "Every spot that is not refused gets exactly one region, and nothing falls through to a default or an empty label.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.everyScoredSpotHasARegion"
+  },
+  {
+    "id": "marker-dominance-mapper-14",
+    "rule": "Every region reported is one of the five the skill documents, and its name is never empty.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "1296 enumerated inputs",
+    "evidence": "ClawBio.Marker.everySpotIsLabelled"
+  },
+  {
+    "id": "marker-dominance-mapper-15",
+    "rule": "REGION_BY_MARKER has an entry for every marker in MARKERS, so the dominant-marker lookup cannot raise KeyError.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "tested",
+    "scope": "1296 enumerated inputs",
+    "evidence": "tests/formal/test_marker_conformance.py::test_every_scored_spot_has_exactly_one_documented_region"
+  },
+  {
+    "id": "marker-dominance-mapper-16",
+    "rule": "A spot whose highest marker level is shared is reported as unassigned, not as the region of whichever column comes first.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.tiedSpotIsUnassigned"
+  },
+  {
+    "id": "marker-dominance-mapper-17",
+    "rule": "An unassigned spot is never a hotspot.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.tiedSpotIsNeverAHotspot"
+  },
+  {
+    "id": "marker-dominance-mapper-18",
+    "rule": "A spot with no positive count in any marker is never a hotspot.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "proved",
+    "scope": "1296 enumerated inputs",
+    "evidence": "ClawBio.Marker.noPositiveSignalIsNeverAHotspot"
+  },
+  {
+    "id": "marker-dominance-mapper-19",
+    "rule": "The all-zero spot is unassigned rather than tumour core.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.allZeroSpotIsUnassigned"
+  },
+  {
+    "id": "marker-dominance-mapper-20",
+    "rule": "_region_for returns a reason exactly when it returns unassigned, so no region is left without an explanation.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "1296 enumerated inputs",
+    "evidence": "ClawBio.Marker.reasonAccompaniesUnassigned"
+  },
+  {
+    "id": "marker-dominance-mapper-21",
+    "rule": "The dominant marker's level is strictly above every other marker's level.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.dominantIsStrictTop"
+  },
+  {
+    "id": "marker-dominance-mapper-22",
+    "rule": "At most one marker can be strictly above all the others, so the dominant marker is unique when it exists.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.strictTopIsUnique"
+  },
+  {
+    "id": "marker-dominance-mapper-23",
+    "rule": "Two spots whose dominant markers differ never get the same region.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.regionOfMarkerIsInjective"
+  },
+  {
+    "id": "marker-dominance-mapper-24",
+    "rule": "No marker's region is the unassigned label, so a spot with a dominant marker is never reported as having none.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.markerRegionIsNeverUnassigned"
+  },
+  {
+    "id": "marker-dominance-mapper-25",
+    "rule": "A hotspot is only ever an EPCAM- or MKI67-dominant spot, as the report claims.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.hotspotOnlyFromTumourOrProliferation"
+  },
+  {
+    "id": "marker-dominance-mapper-26",
+    "rule": "The hotspot flag is a function of the region alone, so two spots with the same region never disagree about it.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "proved",
+    "scope": "1296 enumerated inputs",
+    "evidence": "ClawBio.Marker.hotspotAgreesWithRegion"
+  },
+  {
+    "id": "marker-dominance-mapper-27",
+    "rule": "Exchanging two markers' levels exchanges their region labels, with no exclusion for ties or refusals.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "1296 enumerated inputs",
+    "evidence": "ClawBio.Marker.swapSymmetry"
+  },
+  {
+    "id": "marker-dominance-mapper-28",
+    "rule": "Exchanging two markers' levels never turns a refused spot into a scored one or the reverse.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_region_for",
+    "status": "proved",
+    "scope": "1296 enumerated inputs",
+    "evidence": "ClawBio.Marker.swapNeverChangesWhetherASpotIsScored"
+  },
+  {
+    "id": "marker-dominance-mapper-29",
+    "rule": "A spot's region depends on that row alone and not on where the row sits in the file.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.callDependsOnlyOnTheSpot"
+  },
+  {
+    "id": "marker-dominance-mapper-30",
+    "rule": "Reordering the rows reorders the labels and changes nothing else.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.labelsAreRowOrderIndependent"
+  },
+  {
+    "id": "marker-dominance-mapper-31",
+    "rule": "No two distinct regions share a summary sort key, so the summary order needs no sort-stability assumption.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.summaryKeysAreDistinct"
+  },
+  {
+    "id": "marker-dominance-mapper-32",
+    "rule": "Every region the code can report is a key of REGION_PRIORITY, so no two regions fall back to the same priority.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "tested",
+    "scope": "",
+    "evidence": "tests/formal/test_marker_conformance.py::test_region_summary_order_is_a_function_of_the_counts"
+  },
+  {
+    "id": "marker-dominance-mapper-33",
+    "rule": "A region's mean total counts does not depend on the order the rows came in.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Marker.meanIsRowOrderIndependent"
+  },
+  {
+    "id": "marker-dominance-mapper-34",
+    "rule": "Each region group holds at least one spot, so the mean never divides by zero.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:map_spots",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_region_summary_order_does_not_depend_on_row_order"
+  },
+  {
+    "id": "marker-dominance-mapper-35",
+    "rule": "The per-region spot counts partition the spots, and the summary counts equal the numbers printed in report.md.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:write_outputs",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_the_report_numbers_are_the_result_json_numbers"
+  },
+  {
+    "id": "marker-dominance-mapper-36",
+    "rule": "result.json is valid JSON with no NaN or infinity tokens.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:write_outputs",
+    "status": "tested",
+    "scope": "",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_result_json_never_carries_a_nan"
+  },
+  {
+    "id": "marker-dominance-mapper-37",
+    "rule": "The SVG is well-formed XML whatever the spot_id contains.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_write_svg",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_the_svg_is_well_formed_whatever_the_spot_id_contains"
+  },
+  {
+    "id": "marker-dominance-mapper-38",
+    "rule": "The SVG legend names every region the skill can report, including unassigned.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_write_svg",
+    "status": "tested",
+    "scope": "",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_the_svg_legend_names_every_region_the_skill_can_report"
+  },
+  {
+    "id": "marker-dominance-mapper-39",
+    "rule": "mapped_spots.csv carries every field of a mapped spot, in a fixed column order.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_write_csv",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_the_report_numbers_are_the_result_json_numbers"
+  },
+  {
+    "id": "marker-dominance-mapper-40",
+    "rule": "Malformed input exits 2 with an ERROR: line and no traceback.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:main",
+    "status": "tested",
+    "scope": "",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_dominance_mapper.py::test_cli_rejects_malformed_input_without_traceback"
+  },
+  {
+    "id": "marker-dominance-mapper-41",
+    "rule": "_write_svg scales by the largest x and y, so a layout whose coordinates are all negative is drawn mirrored rather than refused.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_write_svg",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/marker-dominance-mapper/tests/test_marker_properties.py::test_negative_coordinates_are_still_accepted"
+  },
+  {
+    "id": "marker-dominance-mapper-42",
+    "rule": "The marker columns hold raw UMI counts rather than library-size-normalised expression; nothing in the code can tell the difference, and a normalised table would be scored as if it were counts.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:load_spots",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": "no check exists: a normalised table is accepted and labelled, since every level is still a finite non-negative number"
+  },
+  {
+    "id": "marker-dominance-mapper-43",
+    "rule": "total_counts is the library size of the spot and is at least the sum of the four marker levels; the code never compares them.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:load_spots",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": "no check exists: spot_id=S1,total_counts=1,EPCAM=1000,PTPRC=1,COL1A1=1,MKI67=1 is accepted and reported as tumor_core"
+  },
+  {
+    "id": "marker-dominance-mapper-44",
+    "rule": "x and y are array coordinates in one consistent unit across the file; the SVG scales by their maximum and assumes nothing else.",
+    "where": "skills/marker-dominance-mapper/marker_dominance_mapper.py:_write_svg",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": "no check exists: coordinates are only divided by their own maximum, so a mixed-unit file is drawn without complaint"
+  }
+]

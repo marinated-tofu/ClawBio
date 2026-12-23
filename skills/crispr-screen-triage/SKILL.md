@@ -80,7 +80,7 @@ You are **CRISPR Screen Triage**, a specialised ClawBio agent for ranking gene-l
 
 ## Core Capabilities
 
-1. **Count validation**: Requires guide ID, gene, control count, treatment count, essentiality, and druggability.
+1. **Count validation**: Requires guide ID, gene, control count, treatment count, essentiality, and druggability. Counts must be finite and not negative; `essentiality` and `druggability` must be finite and between 0 and 1. Anything else is refused, naming the row and the column.
 2. **Guide aggregation**: Computes guide-level log2 fold change and aggregates by gene using the median.
 3. **Local triage**: Computes a fixed gene triage score from depletion plus user-supplied essentiality and druggability.
 4. **Report pack**: Writes report, JSON, gene/guide CSVs, and reproducibility command.
@@ -127,7 +127,12 @@ Expected output: a synthetic twelve-guide, six-gene ranked report with BRCA1 as 
 2. **Gene aggregation**: Use median guide log2FC per gene so one noisy guide cannot dominate.
 3. **Score**: `0.55 * max(0, -median_log2FC) + 0.25 * druggability + 0.20 * essentiality`.
 4. **Priority**: High requires score >= 1.35 and median log2FC <= -1.0.
-5. **Non-goal**: This is not a canonical statistical screen caller. It does not model negative-binomial counts, copy number, or Bayesian essentiality.
+5. **Evidence gate**: A gene is only called `high` or `medium` when at least two of its guides carry 100 or more reads
+   across both conditions, which is the skill's existing low-count cutoff. Below that the gene keeps its score, stays in
+   the gene table, and is reported as `watch` with `priority_reason` set to `insufficient_guides` or `low_coverage`.
+   Two guides is a ClawBio design choice, not a published threshold: it is the smallest number that is not a single
+   guide. A maintainer who wants a screen-specific minimum should set it in `MIN_WELL_COVERED_GUIDES`.
+6. **Non-goal**: This is not a canonical statistical screen caller. It does not model negative-binomial counts, copy number, or Bayesian essentiality.
 
 ## Example Queries
 
@@ -144,6 +149,9 @@ Expected output: a synthetic twelve-guide, six-gene ranked report with BRCA1 as 
 |---:|---|---:|---:|---|
 | 1 | BRCA1 | 2 | -2.66 | high |
 ```
+
+`result.json` and `tables/triaged_genes.csv` also carry `well_covered_guides` and `priority_reason` per gene, and
+`summary.withheld_gene_count`.
 
 ## Output Structure
 
@@ -169,6 +177,11 @@ output_directory/
 - **Do not treat the priority score as validation**: It is a triage score only.
 - **Do not call external databases**: Demo and tests must remain deterministic.
 - **Do not mix guide-level and gene-level semantics**: Input uses guide-level counts plus user-supplied gene annotations.
+- **A `watch` with a reason is not a negative result**: It means the screen did not supply enough covered guides to
+  decide. Check `priority_reason` before reading a `watch` as evidence against a gene.
+- **Open question for the maintainer**: the median log2FC is taken over every guide, including low-count ones, so a
+  shallow guide still moves a gene's score even though it cannot be part of the evidence for a hit. Restricting the
+  median to well-covered guides is a scientific choice about the method and has not been made here.
 
 ## Safety
 

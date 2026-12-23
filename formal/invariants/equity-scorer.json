@@ -1,0 +1,362 @@
+[
+  {
+    "id": "equity-scorer-01",
+    "rule": "A population label is trimmed and upper-cased before anything counts it, so two spellings name one population.",
+    "where": "skills/equity-scorer/equity_scorer.py:normalise_population_label",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/equity-scorer/tests/test_equity_properties.py::test_labels_that_differ_only_in_case_are_one_population"
+  },
+  {
+    "id": "equity-scorer-02",
+    "rule": "After normalisation each population appears once and every count is above zero.",
+    "where": "skills/equity-scorer/equity_scorer.py:normalise_pop_counts",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_sample_and_population_counts_agree_with_the_cohort"
+  },
+  {
+    "id": "equity-scorer-03",
+    "rule": "A population listed with no samples is not counted as present, and a cohort of nothing but those is refused.",
+    "where": "skills/equity-scorer/equity_scorer.py:normalise_pop_counts",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.cohortWithNoSamplesIsNotScored"
+  },
+  {
+    "id": "equity-scorer-04",
+    "rule": "The representation index is between 0 and 1, or None when it could not be determined.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_representation_index",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.componentsInRange"
+  },
+  {
+    "id": "equity-scorer-05",
+    "rule": "A cohort whose ancestry is not one of the seven reference populations is never given a representation index.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_representation_index",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.unknownAncestryIsAlwaysFlagged"
+  },
+  {
+    "id": "equity-scorer-06",
+    "rule": "Ancestry the reference does not know never scores better on representation than ancestry it does.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_representation_index",
+    "status": "proved",
+    "scope": "22 enumerated cohorts",
+    "evidence": "ClawBio.Equity.unrecognisedNeverOutscoresReference"
+  },
+  {
+    "id": "equity-scorer-07",
+    "rule": "Relabelling samples of a known population as unknown never raises the representation index.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_representation_index",
+    "status": "proved",
+    "scope": "22 enumerated cohorts x 7 populations",
+    "evidence": "ClawBio.Equity.losingALabelNeverRaisesTheIndex"
+  },
+  {
+    "id": "equity-scorer-08",
+    "rule": "The heterozygosity balance is between 0 and 1, or None when no population was measured.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heterozygosity_balance",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.componentsInRange"
+  },
+  {
+    "id": "equity-scorer-09",
+    "rule": "A cohort in which no population has a valid call is given no heterozygosity balance, neither 1.0 nor 0.0.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heterozygosity_balance",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.noCallsAnywhereHasNoBalance"
+  },
+  {
+    "id": "equity-scorer-10",
+    "rule": "A heterozygosity that is infinite, negative, or above the 0.5 maximum of 2pq is refused rather than clamped.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heterozygosity_balance",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/equity-scorer/tests/test_equity_properties.py::test_observed_het_passed_by_mistake_is_refused"
+  },
+  {
+    "id": "equity-scorer-11",
+    "rule": "The heterozygosity balance divides expected heterozygosity (2pq) by its theoretical maximum of 0.5, and the VCF pipeline supplies the expected value.",
+    "where": "skills/equity-scorer/equity_scorer.py:run_vcf_pipeline",
+    "status": "tested",
+    "scope": "the demo cohort and a known answer",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_vcf_pipeline_scores_expected_heterozygosity"
+  },
+  {
+    "id": "equity-scorer-12",
+    "rule": "FST coverage is between 0 and 1, or None when fewer than two populations leave no pair to compute.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_fst_coverage",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.componentsInRange"
+  },
+  {
+    "id": "equity-scorer-13",
+    "rule": "The FST coverage denominator counts only the populations that have genotype calls, and a population with no calls is reported rather than dropped.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.noCallPopulationIsNotHidden"
+  },
+  {
+    "id": "equity-scorer-14",
+    "rule": "The geographic spread is between 0 and 1 and divides by the length of CONTINENT_MAP.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_geographic_spread",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.componentsInRange"
+  },
+  {
+    "id": "equity-scorer-15",
+    "rule": "CONTINENT_MAP and GLOBAL_PROPORTIONS cover the same seven populations, and each maps to a distinct continent.",
+    "where": "skills/equity-scorer/equity_scorer.py:CONTINENT_MAP",
+    "status": "tested",
+    "scope": "all inputs",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_continent_map_and_global_proportions_cover_the_same_populations"
+  },
+  {
+    "id": "equity-scorer-16",
+    "rule": "The global reference proportions are shares of one population and sum to about 1.",
+    "where": "skills/equity-scorer/equity_scorer.py:GLOBAL_PROPORTIONS",
+    "status": "tested",
+    "scope": "all inputs",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_global_proportions_are_a_distribution"
+  },
+  {
+    "id": "equity-scorer-17",
+    "rule": "Every key of the reference tables is already in normalised form, so a cohort using a published label is not read as unknown ancestry.",
+    "where": "skills/equity-scorer/equity_scorer.py:GLOBAL_PROPORTIONS",
+    "status": "tested",
+    "scope": "all inputs",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_reference_labels_are_already_normalised"
+  },
+  {
+    "id": "equity-scorer-18",
+    "rule": "Every literature heterozygosity estimate is an expected heterozygosity inside 0 to 0.5 and keyed by a normalised label.",
+    "where": "skills/equity-scorer/equity_scorer.py:LITERATURE_HET",
+    "status": "tested",
+    "scope": "all inputs",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_literature_heterozygosity_estimates_are_expected_values"
+  },
+  {
+    "id": "equity-scorer-19",
+    "rule": "The HEIM score stays between 0 and 100.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.scoreInRange"
+  },
+  {
+    "id": "equity-scorer-20",
+    "rule": "A higher score never gets a worse rating; the bands are in descending order.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "proved",
+    "scope": "all 10001 integer scores",
+    "evidence": "ClawBio.Equity.ratingFollowsScore"
+  },
+  {
+    "id": "equity-scorer-21",
+    "rule": "A component given no weight cannot move the score.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.weightZeroMeansIgnored"
+  },
+  {
+    "id": "equity-scorer-22",
+    "rule": "The score does not depend on the order the populations arrive in, nor on which population has no calls.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.orderIndependent"
+  },
+  {
+    "id": "equity-scorer-23",
+    "rule": "More heterozygosity never lowers the score.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.moreHeterozygosityNeverLowers"
+  },
+  {
+    "id": "equity-scorer-24",
+    "rule": "Computing more pairwise FST values never lowers the score.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.moreFstPairsNeverLowers"
+  },
+  {
+    "id": "equity-scorer-25",
+    "rule": "The letter case of a population label never changes the score.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "proved",
+    "scope": "1584 enumerated inputs",
+    "evidence": "ClawBio.Equity.labelCaseNeverChangesTheScore"
+  },
+  {
+    "id": "equity-scorer-26",
+    "rule": "The normalised weights sum to 1, so the score keeps its scale whatever scale the weights are given in.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/equity-scorer/tests/test_equity_properties.py::test_weights_are_normalised_so_scale_is_fixed"
+  },
+  {
+    "id": "equity-scorer-27",
+    "rule": "A weight that is negative or not finite, all-zero weights, and finite weights whose sum overflows to infinity are all refused.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/equity-scorer/tests/test_equity_properties.py::test_weights_that_overflow_their_sum_are_rejected"
+  },
+  {
+    "id": "equity-scorer-28",
+    "rule": "A negative sample count is refused rather than scored.",
+    "where": "skills/equity-scorer/equity_scorer.py:normalise_pop_counts",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/equity-scorer/tests/test_equity_properties.py::test_negative_sample_counts_are_rejected"
+  },
+  {
+    "id": "equity-scorer-29",
+    "rule": "n_samples is the sum of population_counts and n_populations is its length.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "tested",
+    "scope": "one worked cohort",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_sample_and_population_counts_agree_with_the_cohort"
+  },
+  {
+    "id": "equity-scorer-30",
+    "rule": "The Lean mirror and the real compute_heim_score agree on every component, count and rating.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heim_score",
+    "status": "tested",
+    "scope": "1584 enumerated inputs",
+    "evidence": "tests/formal/test_equity_conformance.py::test_matches_model"
+  },
+  {
+    "id": "equity-scorer-31",
+    "rule": "Observed and expected heterozygosity are missing for exactly the same populations, so the measured count agrees with the report's table.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heterozygosity",
+    "status": "tested",
+    "scope": "one worked matrix",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_observed_and_expected_het_are_missing_together"
+  },
+  {
+    "id": "equity-scorer-32",
+    "rule": "Observed heterozygosity is between 0 and 1 and expected heterozygosity is 2pq, given dosages of 0 to 2.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_heterozygosity",
+    "status": "tested",
+    "scope": "the demo cohort and hand-made matrices",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_heterozygosity_values"
+  },
+  {
+    "id": "equity-scorer-33",
+    "rule": "A dosage outside the 0 to 2 that parse_vcf_matrix promises makes 2pq negative, which the balance refuses rather than scoring.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_allele_frequencies",
+    "status": "tested",
+    "scope": "one worked matrix",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_out_of_range_dosage_surfaces_as_an_error"
+  },
+  {
+    "id": "equity-scorer-34",
+    "rule": "The pairwise FST matrix is symmetric with a zero diagonal, and never negative where it is defined.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_pairwise_fst",
+    "status": "tested",
+    "scope": "the demo cohort",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_fst_symmetric"
+  },
+  {
+    "id": "equity-scorer-35",
+    "rule": "The PCA explained-variance ratios sum to at most 1.",
+    "where": "skills/equity-scorer/equity_scorer.py:compute_pca",
+    "status": "tested",
+    "scope": "the demo cohort",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_pca_variance_sums_to_at_most_one"
+  },
+  {
+    "id": "equity-scorer-36",
+    "rule": "PCA needs two finite components to plot; with fewer the PCA is dropped from the run rather than crashing it.",
+    "where": "skills/equity-scorer/equity_scorer.py:run_vcf_pipeline",
+    "status": "tested",
+    "scope": "a one-sample VCF",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_single_sample_vcf_does_not_crash"
+  },
+  {
+    "id": "equity-scorer-37",
+    "rule": "A figure with nothing finite to draw is skipped, and the run still completes and says what it could not measure.",
+    "where": "skills/equity-scorer/equity_scorer.py:run_vcf_pipeline",
+    "status": "tested",
+    "scope": "a VCF with every genotype missing",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_vcf_with_no_called_genotypes_says_what_it_could_not_measure"
+  },
+  {
+    "id": "equity-scorer-38",
+    "rule": "Every sample in the file gets a population, and one missing from the pop map is UNKNOWN rather than dropped.",
+    "where": "skills/equity-scorer/equity_scorer.py:load_population_map",
+    "status": "tested",
+    "scope": "a hand-made map",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_every_sample_gets_a_population"
+  },
+  {
+    "id": "equity-scorer-39",
+    "rule": "The HEIM score printed in report.md is the score in result.json.",
+    "where": "skills/equity-scorer/equity_scorer.py:generate_report",
+    "status": "tested",
+    "scope": "one worked cohort",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_report_score_matches_the_json"
+  },
+  {
+    "id": "equity-scorer-40",
+    "rule": "The JSON the skill writes is valid JSON: no NaN and no Infinity.",
+    "where": "skills/equity-scorer/equity_scorer.py:run_csv_pipeline",
+    "status": "tested",
+    "scope": "one worked cohort",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_heim_score_json_has_no_nan"
+  },
+  {
+    "id": "equity-scorer-41",
+    "rule": "Bad input is refused with an error naming what is wrong and exit status 1, never a traceback.",
+    "where": "skills/equity-scorer/equity_scorer.py:main",
+    "status": "tested",
+    "scope": "a CSV with no rows and all-zero weights",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_csv_with_no_samples_is_refused_cleanly"
+  },
+  {
+    "id": "equity-scorer-42",
+    "rule": "A report never quotes a ratio to a global proportion for a label that has none; it used to invent a 1% share.",
+    "where": "skills/equity-scorer/equity_scorer.py:generate_report",
+    "status": "tested",
+    "scope": "the demo cohort",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_demo_output_matches_snapshot"
+  },
+  {
+    "id": "equity-scorer-43",
+    "rule": "A report and its reproducibility bundle carry no absolute path of an input file.",
+    "where": "skills/equity-scorer/equity_scorer.py:_repro_input_arg",
+    "status": "tested",
+    "scope": "an input outside the repository",
+    "evidence": "skills/equity-scorer/tests/test_repro_bundle.py::test_out_of_repo_inputs_do_not_leak_paths"
+  },
+  {
+    "id": "equity-scorer-44",
+    "rule": "The FST matrix is indexed by population label, and the report reads it by label rather than by position.",
+    "where": "skills/equity-scorer/equity_scorer.py:generate_report",
+    "status": "tested",
+    "scope": "the demo cohort",
+    "evidence": "skills/equity-scorer/tests/test_equity_scorer.py::test_report_fst_rows_are_labelled_with_the_right_pair"
+  },
+  {
+    "id": "equity-scorer-45",
+    "rule": "parse_vcf_matrix returns dosages of 0 to 2 or -1 for missing; the skill relies on that contract and does not re-check it.",
+    "where": "skills/equity-scorer/equity_scorer.py:parse_vcf",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": "clawbio/common/parsers.py is shared code this round may not edit; see the open question in the report"
+  }
+]

@@ -143,9 +143,14 @@ Expected output: a report covering synthetic input data with structured results.
 
 1. **Parse the annotated VCF**: read each record's genotype, molecular consequence (`MC`, or a VEP/SnpEff consequence) and population frequency (`AF_TGP`, `AF_EXAC`, `AF_ESP`, or `gnomAD_AF`).
 2. **Keep carried variants**: the genotype must contain the ALT allele (heterozygous or homozygous).
-3. **Flag high-impact**: the consequence is loss-of-function (nonsense / stop-gained, frameshift, splice donor/acceptor, start-lost, stop-lost).
+3. **Flag high-impact**: the consequence is loss-of-function (nonsense / stop-gained, frameshift, splice donor/acceptor, start-lost, stop-lost). The annotation is split into whole Sequence Ontology terms and matched term by term, never by substring: `splice_donor_region_variant`, `splice_donor_5th_base_variant` and `splice_polypyrimidine_tract_variant` contain `splice_donor` but are LOW/MODIFIER impact, not loss of function.
 4. **Classify by frequency**: rare (documented AF below threshold), common (documented AF at or above threshold), or frequency-unknown (no AF in the source). Absence of a frequency is NOT counted as rare.
-5. **Report**: headline count is documented-rare only; common and frequency-unknown are reported separately.
+5. **Report**: headline count is documented-rare only; common and frequency-unknown are reported separately. `consequence_annotated_carried` says how many carried records actually carried a consequence annotation.
+
+**Refusals** (non-zero exit, no report written):
+- No FORMAT/sample column. A sites-only VCF (ClinVar's own release VCF is one) has no genotype, so carriage and zygosity are undeterminable; they are not assumed.
+- No record in the input carries a consequence annotation. The count is defined over annotated records, so with none there is no count: "0 rare high-impact variants" would read as a negative finding.
+- A non-finite population frequency (`NaN`, `inf`) in an AF INFO key. The error names the variant and the key. A non-finite value is below no threshold and above no threshold, so it would fall through into the rare band, serialise as a bare `NaN` token no JSON parser accepts, and leave the findings sort undefined.
 
 **Key thresholds / parameters**:
 - `--max-af` rarity threshold, default `0.01` (1 per cent); ultra-rare band at AF < `0.001`.
@@ -210,7 +215,8 @@ output_directory/
 - **Gotcha 1 (the big one)**: absence of a population frequency is NOT evidence of rarity. A loss-of-function variant with no `AF` in the source is often a common LoF polymorphism (frequently ClinVar-benign, e.g. CASP12 nonsense). This skill reports such variants in a separate "frequency unknown" bucket and never counts them as rare. Counting "absent AF" as "rare" inflates the headline by an order of magnitude.
 - **Gotcha 2 (scope)**: the count is only as complete as the annotation. With a ClinVar-annotated VCF this counts catalogued high-impact variants, not every loss-of-function call in the genome. Genome-wide novel LoF needs a consequence predictor (VEP / SnpEff / bcftools csq) and a complete frequency reference (gnomAD); that is the v1 path, not v0.
 - **Gotcha 3**: the input must carry consequence and frequency annotations. A raw caller VCF whose `AF` is the sample genotype frequency (0.5 / 1.0), not a population frequency, will produce meaningless rarity calls. Annotate first (e.g. with bcftools against ClinVar or gnomAD).
-- **Gotcha 4**: split multi-allelic records before annotation (`bcftools norm -m-any`) so each ALT gets the correct per-allele consequence and frequency.
+- **Gotcha 4 (annotation coverage)**: the skill refuses an input where *no* record is annotated, but it cannot tell you how much annotation is enough. A VCF where only a handful of records carry a consequence still reports a count over those records; read `consequence_annotated_carried` against `carried_variants` before quoting the headline.
+- **Gotcha 5**: split multi-allelic records before annotation (`bcftools norm -m-any`) so each ALT gets the correct per-allele consequence and frequency.
 
 ## Safety
 

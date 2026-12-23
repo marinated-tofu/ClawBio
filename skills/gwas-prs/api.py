@@ -52,9 +52,18 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
     Returns:
         Dict with keys:
             - results: list of per-score dicts (score_id, pgs_id, trait, raw_score,
-              percentile, risk_category, overlap_fraction, ...)
+              percentile, risk_category, overlap_fraction, ...). `percentile`
+              and `risk_category` are None when no percentile could be
+              estimated honestly; `percentile_reason` then says why, and
+              `variants_in_distribution` records how many variants are behind
+              a percentile that was estimated.
             - scores_calculated: int
             - disclaimer: str
+
+    Raises:
+        ValueError: unknown panel, both selectors given, or (as
+            `gwas_prs.ScoringFileError`) a scoring file with a non-finite
+            weight or an impossible allele frequency, naming the row.
     """
     options = options or {}
     build = options.get("build", "GRCh37")
@@ -121,8 +130,11 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
         if prs["overlap_fraction"] < min_overlap:
             continue
 
+        # `prs` says which variants were actually scored. estimate_percentile
+        # needs it: a percentile means nothing unless the score and the
+        # distribution it is placed in cover the same variants.
         pct_info = _engine.estimate_percentile(
-            prs["raw_score"], sf["score_id"], scoring_variants
+            prs["raw_score"], sf["score_id"], scoring_variants, prs
         )
 
         all_results.append({
@@ -141,11 +153,14 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
             "raw_score": prs["raw_score"],
             "variants_used": prs["variants_used"],
             "variants_total": prs["variants_total"],
+            "variants_unscorable": prs["variants_unscorable"],
             "overlap_fraction": prs["overlap_fraction"],
             "percentile": pct_info["percentile"],
             "risk_category": pct_info["risk_category"],
             "z_score": pct_info["z_score"],
             "method": pct_info["method"],
+            "variants_in_distribution": pct_info.get("variants_in_distribution"),
+            "percentile_reason": pct_info.get("reason"),
             "reference_population": pct_info.get("reference_population"),
         })
 

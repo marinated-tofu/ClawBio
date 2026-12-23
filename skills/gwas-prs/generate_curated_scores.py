@@ -52,7 +52,8 @@ def render(curated: dict) -> str:
         pgs_id: {field: meta[field] for field in FIELDS}
         for pgs_id, meta in curated.items()
     }
-    return json.dumps(out, indent=2) + "\n"
+    # allow_nan=False: NaN and Infinity are not JSON.
+    return json.dumps(out, indent=2, allow_nan=False) + "\n"
 
 
 def main() -> int:

@@ -1,6 +1,14 @@
 """Unit tests for clawbio.common.rec_shortener (structured table parser)."""
 
-from clawbio.common.rec_shortener import extract_phenotype_rec, extract_all_recs_from_guidelines
+from hypothesis import example, given
+from hypothesis import strategies as st
+
+from clawbio.common.rec_shortener import (
+    extract_all_recs_from_guidelines,
+    extract_all_source_recs,
+    extract_phenotype_rec,
+    shorten_rec,
+)
 
 
 # ── extract_phenotype_rec ────────────────────────────────────────────────────
@@ -144,3 +152,87 @@ class TestPhenotypeMatching:
         """
         rec, _ = extract_phenotype_rec(html, "Normal Function", "SLCO1B1")
         assert "Standard" in rec
+
+
+# ── Defect sweep: a recommendation must belong to the drug and the phenotype ──
+
+_CLOPIDOGREL = {
+    "source": "CPIC",
+    "name": "Annotation of CPIC Guideline for clopidogrel and CYP2C19",
+    "textMarkdown": {"html": """
+        <table>
+        <tr><th>Phenotype</th><th>Recommendation</th><th>Classification</th></tr>
+        <tr><td>Poor Metabolizer</td><td>Avoid clopidogrel; use prasugrel.</td><td>Strong</td></tr>
+        </table>
+    """},
+}
+
+
+class TestGuidelineMustMatchTheDrug:
+    """`gene` defaults to "", and `"" in name` is always True, so the drug
+    filter fell open: every guideline in the list matched every drug."""
+
+    def test_unrelated_drug_without_a_gene_gets_no_recommendation(self):
+        assert extract_all_recs_from_guidelines(
+            [_CLOPIDOGREL], "furosemide", "Poor Metabolizer"
+        ) == ("", "", "")
+
+    def test_unrelated_drug_without_a_gene_gets_no_source_recs(self):
+        assert extract_all_source_recs(
+            [_CLOPIDOGREL], "furosemide", "Poor Metabolizer"
+        ) == []
+
+    def test_empty_drug_name_matches_nothing(self):
+        assert extract_all_recs_from_guidelines(
+            [_CLOPIDOGREL], "", "Poor Metabolizer"
+        ) == ("", "", "")
+
+    def test_the_named_drug_still_matches_without_a_gene(self):
+        rec, strength, source = extract_all_recs_from_guidelines(
+            [_CLOPIDOGREL], "clopidogrel", "Poor Metabolizer"
+        )
+        assert rec == "Avoid clopidogrel; use prasugrel."
+        assert (strength, source) == ("Strong", "CPIC")
+
+    def test_the_gene_still_matches_when_one_is_given(self):
+        rec, _, source = extract_all_recs_from_guidelines(
+            [_CLOPIDOGREL], "some-other-drug", "Poor Metabolizer", gene="CYP2C19"
+        )
+        assert (rec, source) == ("Avoid clopidogrel; use prasugrel.", "CPIC")
+
+
+_CYP3A5_TABLE = """
+    <table>
+    <tr><th>Phenotype</th><th>Recommendation</th><th>Classification</th></tr>
+    <tr><td>CYP3A5 Non-expressor</td><td>Standard starting dose of tacrolimus.</td><td>Strong</td></tr>
+    </table>
+"""
+
+
+class TestNegatedPhenotypeIsNotTheSamePhenotype:
+    """`\\bexpressor\\b` matches inside `non-expressor` because the hyphen is a
+    word boundary, so an expressor was handed the non-expressor's row."""
+
+    def test_expressor_does_not_match_a_non_expressor_row(self):
+        assert extract_phenotype_rec(_CYP3A5_TABLE, "CYP3A5 Expressor", "CYP3A5") == ("", "")
+
+    def test_bare_expressor_does_not_match_a_non_expressor_row(self):
+        assert extract_phenotype_rec(_CYP3A5_TABLE, "Expressor", "CYP3A5") == ("", "")
+
+    def test_non_expressor_still_matches_its_own_row(self):
+        rec, strength = extract_phenotype_rec(_CYP3A5_TABLE, "CYP3A5 Non-expressor", "CYP3A5")
+        assert rec == "Standard starting dose of tacrolimus."
+        assert strength == "Strong"
+
+    def test_expressor_matches_its_own_row(self):
+        table = _CYP3A5_TABLE.replace("CYP3A5 Non-expressor", "CYP3A5 Expressor")
+        rec, _ = extract_phenotype_rec(table, "CYP3A5 Expressor", "CYP3A5")
+        assert rec == "Standard starting dose of tacrolimus."
+
+
+class TestShortenRec:
+    @given(st.text(max_size=400))
+    @example("")
+    @example("Use label recommended dosing.g Utilize an alternative analgesic.")
+    def test_never_longer_than_the_cap(self, text):
+        assert len(shorten_rec(text)) <= 120

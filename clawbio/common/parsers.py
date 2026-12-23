@@ -406,7 +406,15 @@ def parse_vcf_matrix(filepath: str | Path):
             chrom, pos, vid = parts[0], parts[1], parts[2]
             if vid == ".":
                 vid = f"{chrom}:{pos}"
-            variant_ids.append(vid)
+
+            # A line that stops short of the genotype columns used to raise
+            # IndexError from parts[8], which names neither the variant nor the
+            # problem.
+            if len(parts) < 10:
+                raise ValueError(
+                    f"Variant {vid} has {len(parts)} columns; a VCF data line "
+                    f"with genotypes needs at least 10. Line: {line.strip()[:80]!r}"
+                )
 
             fmt_fields = parts[8].split(":")
             if "GT" not in fmt_fields:
@@ -416,25 +424,67 @@ def parse_vcf_matrix(filepath: str | Path):
                 )
             gt_idx = fmt_fields.index("GT")
 
+            # The header's sample list is the shape of every row. Without this
+            # check a ragged line quietly lost a sample's genotypes: one variant
+            # with one genotype column against a two-sample header produced a
+            # 1x1 matrix, and every count, frequency and projection downstream
+            # ran on one sample while reporting two. Several variants of
+            # differing widths raised numpy's own inhomogeneous-shape error,
+            # which names no variant.
+            if len(parts) - 9 != len(samples):
+                raise ValueError(
+                    f"Variant {vid}: the header declares {len(samples)} samples "
+                    f"but the line carries {len(parts) - 9} genotype columns."
+                )
+
+            variant_ids.append(vid)
+
             row = []
-            for sample_field in parts[9:]:
+            for sample_name, sample_field in zip(samples, parts[9:], strict=True):
                 gt_str = sample_field.split(":")[gt_idx]
                 gt_str = gt_str.replace("|", "/")
                 if "." in gt_str:
                     row.append(-1)
+                    continue
+                allele_indices = gt_str.split("/")
+                try:
+                    called = [int(a) for a in allele_indices]
+                except ValueError:
+                    # GT holds allele indices into [REF] + ALT, not bases.
+                    raise ValueError(
+                        f"Variant {vid}, sample {sample_name}: genotype "
+                        f"{gt_str!r} is not a set of allele indices."
+                    ) from None
+                if any(a < 0 for a in called):
+                    raise ValueError(
+                        f"Variant {vid}, sample {sample_name}: genotype "
+                        f"{gt_str!r} has a negative allele index."
+                    )
+                if len(called) == 1:
+                    # Haploid genotype (e.g. chrX males): treat as homozygous
+                    row.append(2 if called[0] > 0 else 0)
                 else:
-                    allele_indices = gt_str.split("/")
-                    if len(allele_indices) == 1:
-                        # Haploid genotype (e.g. chrX males): treat as homozygous
-                        row.append(2 if int(allele_indices[0]) > 0 else 0)
-                    else:
-                        # Count non-reference alleles (ALT > 0) so multi-allelic
-                        # calls like 0/2, 1/2, and 2/2 stay within 0..2.
-                        row.append(min(2, sum(1 for a in allele_indices if int(a) > 0)))
+                    # Count non-reference alleles (ALT > 0) so multi-allelic
+                    # calls like 0/2, 1/2, and 2/2 stay within 0..2. Note what
+                    # this costs: 1/2 and 2/2 both come out 2, so the matrix
+                    # cannot tell a multi-allelic heterozygote from a homozygous
+                    # alternate, and observed heterozygosity read off it is
+                    # understated at those sites. The convention is deliberate
+                    # and pinned by tests/test_vcf_matrix_parser.py; the loss is
+                    # recorded in formal/invariants/clawbio-common.json.
+                    row.append(min(2, sum(1 for a in called if a > 0)))
             genotype_rows.append(row)
 
     if not samples:
         raise ValueError("No samples found in VCF header")
+    if len(set(samples)) != len(samples):
+        repeated = sorted({s for s in samples if samples.count(s) > 1})
+        raise ValueError(
+            "The VCF header repeats "
+            + ", ".join(repeated)
+            + ": two columns under one sample name make every per-sample "
+            "result ambiguous."
+        )
     if not genotype_rows:
         raise ValueError("No variants found in VCF")
 

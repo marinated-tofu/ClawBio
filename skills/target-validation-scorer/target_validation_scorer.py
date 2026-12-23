@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from datetime import datetime, timezone
@@ -31,11 +32,69 @@ from clawbio.common.reproducibility import (
 # Scoring logic
 # ---------------------------------------------------------------------------
 
+DIMENSIONS = (
+    "disease_association",
+    "druggability",
+    "chemical_matter",
+    "clinical_precedent",
+    "structural_data",
+)
+
+#: The decision tiers in SKILL.md are defined on the full 100-point scale, i.e.
+#: on all five dimensions. A dimension that was never queried is missing
+#: evidence, not a zero (SKILL.md "Safety Rules"), so a run that did not measure
+#: every dimension gets coverage and sub-scores but no tier.
+NO_DECISION = "INSUFFICIENT_EVIDENCE"
+DIMENSION_MAX = 20
+
+
+class InputFieldError(ValueError):
+    """A field of the input is not the type the scoring rules need.
+
+    Carries the field path and the offending value so the CLI can report a named
+    input error instead of a traceback.
+    """
+
+
+def _number(ev, field, dim, default=0):
+    """Read a numeric evidence field.
+
+    Returns the number, `default` when the field is absent, or ``None`` when the
+    value is present but not finite — a non-finite measurement is missing
+    evidence, never a scored zero. Anything that is not a number at all (a
+    string, a list) is an input error naming the field and the value.
+    """
+    if field not in ev:
+        return default
+    value = ev[field]
+    if value is None:
+        return default
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise InputFieldError(
+            f"evidence.{dim}.{field} must be a number, got {type(value).__name__} {value!r}"
+        )
+    if not math.isfinite(value):
+        return None
+    return value
+
+
+def _unmeasured(dim, source, ev, field):
+    """A dimension whose deciding value is not finite: no score, no confidence."""
+    return {
+        "score": None,
+        "confidence": "low",
+        "source": source,
+        "detail": ev.get("detail", ""),
+        "unmeasured": f"{dim}.{field} is not a finite number",
+    }
+
 
 def score_disease_association(ev):
     if ev is None:
         return {"score": None, "confidence": "low", "source": "Open Targets"}
-    raw = ev.get("overall_score", 0)
+    raw = _number(ev, "overall_score", "disease_association")
+    if raw is None:
+        return _unmeasured("disease_association", "Open Targets", ev, "overall_score")
     if raw >= 0.7:
         s = 20
     elif raw >= 0.4:
@@ -50,12 +109,14 @@ def score_druggability(ev):
     if ev is None:
         return {"score": None, "confidence": "low", "source": "ChEMBL + UniProt"}
     s = 0
+    n_lig = _number(ev, "known_ligands", "druggability")
+    if n_lig is None:
+        return _unmeasured("druggability", "ChEMBL + UniProt", ev, "known_ligands")
     tc = ev.get("target_class", "").lower()
     if tc in ("kinase", "gpcr", "nuclear receptor", "protease", "ion channel"):
         s += 10
     elif tc:
         s += 5
-    n_lig = ev.get("known_ligands", 0)
     if n_lig > 500:
         s += 6
     elif n_lig > 100:
@@ -73,7 +134,9 @@ def score_chemical_matter(ev):
     if ev is None:
         return {"score": None, "confidence": "low", "source": "ChEMBL"}
     s = 0
-    n = ev.get("bioactive_compounds", 0)
+    n = _number(ev, "bioactive_compounds", "chemical_matter")
+    if n is None:
+        return _unmeasured("chemical_matter", "ChEMBL", ev, "bioactive_compounds")
     if n > 500:
         s += 8
     elif n > 100:
@@ -82,7 +145,9 @@ def score_chemical_matter(ev):
         s += 3
     elif n > 0:
         s += 1
-    n_potent = ev.get("compounds_sub_100nM", 0)
+    n_potent = _number(ev, "compounds_sub_100nM", "chemical_matter")
+    if n_potent is None:
+        return _unmeasured("chemical_matter", "ChEMBL", ev, "compounds_sub_100nM")
     if n_potent > 50:
         s += 7
     elif n_potent > 10:
@@ -97,10 +162,17 @@ def score_chemical_matter(ev):
 def score_clinical_precedent(ev):
     if ev is None:
         return {"score": None, "confidence": "low", "source": "ChEMBL + ClinicalTrials.gov"}
-    phase = ev.get("max_phase", 0)
+    phase = _number(ev, "max_phase", "clinical_precedent")
+    completed = _number(ev, "trials_completed", "clinical_precedent")
+    active = _number(ev, "trials_active", "clinical_precedent")
+    if phase is None:
+        return _unmeasured("clinical_precedent", "ChEMBL + ClinicalTrials.gov", ev, "max_phase")
+    if completed is None or active is None:
+        field = "trials_completed" if completed is None else "trials_active"
+        return _unmeasured("clinical_precedent", "ChEMBL + ClinicalTrials.gov", ev, field)
     if phase >= 1:
         s = 20
-    elif ev.get("trials_completed", 0) > 0 or ev.get("trials_active", 0) > 0:
+    elif completed > 0 or active > 0:
         s = 10
     else:
         s = 0
@@ -111,9 +183,15 @@ def score_clinical_precedent(ev):
 def score_structural_data(ev):
     if ev is None:
         return {"score": None, "confidence": "low", "source": "PDB + AlphaFold"}
-    has_pdb = ev.get("pdb_structures", 0) > 0
+    n_pdb = _number(ev, "pdb_structures", "structural_data")
+    if n_pdb is None:
+        return _unmeasured("structural_data", "PDB + AlphaFold", ev, "pdb_structures")
+    resolution = _number(ev, "best_resolution_A", "structural_data", default=99)
+    if resolution is None:
+        return _unmeasured("structural_data", "PDB + AlphaFold", ev, "best_resolution_A")
+    has_pdb = n_pdb > 0
     has_cocrystal = ev.get("co_crystal_ligands", False)
-    good_res = (ev.get("best_resolution_A") or 99) < 2.5
+    good_res = (resolution or 99) < 2.5
     has_af = ev.get("alphafold_available", False)
 
     if has_pdb and has_cocrystal and good_res:
@@ -132,7 +210,11 @@ def compute_safety_penalty(signals):
     total = 0
     flags = []
     for sig in signals:
-        p = sig.get("penalty", 0)
+        p = _number(sig, "penalty", "safety_signals")
+        if p is None:
+            raise InputFieldError(
+                "evidence.safety_signals.penalty must be a finite number, got a non-finite value"
+            )
         total += p
         flags.append({
             "risk": sig.get("risk", "unknown"),
@@ -157,6 +239,37 @@ def decide(adjusted_score):
         if adjusted_score >= threshold:
             return decision, meaning
     return "NO_GO", "Target lacks fundamental validation"
+
+
+def coverage_of(sub_scores):
+    """Coverage as scored-of-total, with the denominator the score rests on."""
+    unscored = [d for d in DIMENSIONS if sub_scores[d]["score"] is None]
+    scored = len(DIMENSIONS) - len(unscored)
+    return {
+        "dimensions_scored": scored,
+        "dimensions_total": len(DIMENSIONS),
+        "score_denominator": scored * DIMENSION_MAX,
+        "unscored_dimensions": unscored,
+    }
+
+
+def decide_with_coverage(adjusted_score, coverage):
+    """The tier, or no tier when the evidence cannot carry one.
+
+    The tiers in SKILL.md are bands of the full 100-point scale. With a
+    dimension unmeasured the scale is shorter, so an unqueried dimension would
+    act as a zero and push the verdict down. Rather than rescale (which would
+    assume the measured dimensions represent the missing ones), the tier is
+    withheld and the coverage is published in its place.
+    """
+    if coverage["dimensions_scored"] < coverage["dimensions_total"]:
+        missing = ", ".join(d.replace("_", " ") for d in coverage["unscored_dimensions"])
+        return NO_DECISION, (
+            f"Scored on {coverage['dimensions_scored']} of {coverage['dimensions_total']} "
+            f"dimensions ({coverage['score_denominator']} points of 100 assessable); "
+            f"no decision tier applies while these were never measured: {missing}"
+        )
+    return decide(adjusted_score)
 
 
 def build_rationale(target, disease, sub_scores, safety_flags, decision):
@@ -207,7 +320,8 @@ def validate_target(data):
     raw_score = sum(v["score"] for v in sub_scores.values() if v["score"] is not None)
     penalty, safety_flags = compute_safety_penalty(ev.get("safety_signals", []))
     adjusted = max(0, raw_score + penalty)
-    decision, meaning = decide(adjusted)
+    coverage = coverage_of(sub_scores)
+    decision, meaning = decide_with_coverage(adjusted, coverage)
     rationale = build_rationale(target, disease, sub_scores, safety_flags, decision)
 
     evidence_trail = []
@@ -233,6 +347,7 @@ def validate_target(data):
         "raw_score": raw_score,
         "safety_penalty": penalty,
         "adjusted_score": adjusted,
+        "coverage": coverage,
         "decision": decision,
         "decision_meaning": meaning,
         "sub_scores": sub_scores,
@@ -267,11 +382,17 @@ def generate_report(result, output_dir: Path) -> Path:
         "",
         f"| Metric | Value |",
         f"|--------|-------|",
-        f"| Raw score | {r['raw_score']} / 100 |",
+        f"| Raw score | {r['raw_score']} / {r['coverage']['score_denominator']} |",
+        f"| Dimensions scored | {r['coverage']['dimensions_scored']} of "
+        f"{r['coverage']['dimensions_total']} |",
         f"| Safety penalty | {r['safety_penalty']} |",
         f"| **Adjusted score** | **{r['adjusted_score']}** |",
         f"| **Decision** | **{r['decision']}** |",
         "",
+    ]
+    if r["decision"] == NO_DECISION:
+        lines += [f"> **No decision tier.** {r['decision_meaning']}.", ""]
+    lines += [
         "## Sub-scores",
         "",
         "| Dimension | Score | Confidence | Source |",
@@ -425,7 +546,11 @@ def main(argv=None):
         data = json.load(f)
 
     print(f"Validating target: {data.get('target', 'unknown')}")
-    result = validate_target(data)
+    try:
+        result = validate_target(data)
+    except InputFieldError as exc:
+        print(f"Input error in {input_path.name}: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
 
     # Write JSON report
     args.output.mkdir(parents=True, exist_ok=True)
@@ -448,7 +573,9 @@ def main(argv=None):
     print(f"Target:          {result['target']}")
     if result["disease"]:
         print(f"Disease:         {result['disease']}")
-    print(f"Raw score:       {result['raw_score']} / 100")
+    cov = result["coverage"]
+    print(f"Raw score:       {result['raw_score']} / {cov['score_denominator']}")
+    print(f"Dimensions:      {cov['dimensions_scored']} of {cov['dimensions_total']} scored")
     print(f"Safety penalty:  {result['safety_penalty']}")
     print(f"Adjusted score:  {result['adjusted_score']}")
     print(f"Decision:        {result['decision']}")

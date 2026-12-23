@@ -1,0 +1,82 @@
+[
+  {
+    "id": "seqtk-01",
+    "rule": "Every input is a 4-line FASTQ: the first record's header starts with '@' and its separator with '+', or the run is refused by file name and line number with a non-zero exit, before seqtk reads anything.",
+    "where": "skills/seqtk-downsample/seqtk_downsample.py:check_fastq_shape",
+    "status": "tested",
+    "scope": "sampled; plain and gzipped FASTA, wrapped FASTA, a bad separator line, a non-UTF-8 file and a mislabelled .gz",
+    "evidence": "skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_fasta_input_is_refused_by_line, skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_gzipped_fasta_input_is_refused, skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_separator_line_must_start_with_plus"
+  },
+  {
+    "id": "seqtk-02",
+    "rule": "The read count in report.md and result.json is counted record by record, never as lines // 4, so a record of another shape is an error rather than a confident wrong number.",
+    "where": "skills/seqtk-downsample/seqtk_downsample.py:read_keys, count_reads",
+    "status": "tested",
+    "scope": "sampled; two-line records, a truncated final record, a valid plain and gzipped FASTQ, an empty file",
+    "evidence": "skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_count_reads_refuses_a_record_that_is_not_four_lines, skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_count_reads_refuses_a_truncated_final_record, skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_count_reads_accepts_a_valid_fastq, skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_count_reads_accepts_an_empty_file"
+  },
+  {
+    "id": "seqtk-03",
+    "rule": "Both mates of a pair normalise to the same key: neither the FASTQ comment (where Casava 1.8 puts the mate number) nor a trailing /1 or /2 changes it.",
+    "where": "skills/seqtk-downsample/seqtk_downsample.py:normalise_read_name",
+    "status": "tested",
+    "scope": "Hypothesis property, 200 examples per run, with a Casava 1.8 name pinned by @example",
+    "evidence": "skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_mate_key_ignores_the_comment_and_the_mate_suffix"
+  },
+  {
+    "id": "seqtk-04",
+    "rule": "--fraction lies strictly in (0, 1) and is finite; --n-reads is a positive integer; the two are never given together.",
+    "where": "skills/seqtk-downsample/seqtk_downsample.py:validate_amount",
+    "status": "tested",
+    "scope": "sampled; pre-existing tests, not changed by this sweep",
+    "evidence": "skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_invalid_amounts_are_rejected"
+  },
+  {
+    "id": "seqtk-05",
+    "rule": "result.json parses under a strict JSON reader: written with allow_nan=False, so no bare NaN or Infinity token can appear.",
+    "where": "skills/seqtk-downsample/seqtk_downsample.py:main",
+    "status": "tested",
+    "scope": "sampled; the demo run, read back with json.loads(parse_constant=...) rejecting every JSON constant",
+    "evidence": "skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_result_json_is_strict_json"
+  },
+  {
+    "id": "seqtk-06",
+    "rule": "Paired outputs are mate-synchronous: the two downsampled files carry the same read keys in the same order and the same number of records, or both are deleted and the run fails.",
+    "where": "skills/seqtk-downsample/seqtk_downsample.py:_check_mates_in_sync",
+    "status": "tested",
+    "scope": "sampled; pre-existing tests, not changed by this sweep",
+    "evidence": "skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_paired_end_with_mismatched_read_order_fails_loudly"
+  },
+  {
+    "id": "seqtk-07",
+    "rule": "fewer_than_requested is true only when the input really held fewer reads than --n-reads requested.",
+    "where": "skills/seqtk-downsample/seqtk_downsample.py:downsample",
+    "status": "tested",
+    "scope": "sampled; the flag is derived from the record-by-record count, so the FASTA miscount that used to set it spuriously is now refused upstream",
+    "evidence": "skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_asking_for_more_reads_than_exist_returns_all_and_says_so, skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_fasta_input_is_refused_by_line"
+  },
+  {
+    "id": "seqtk-08",
+    "rule": "The output is byte-identical across runs with the same seed, input and amount (gzip written with mtime=0 and no embedded filename), so reproducibility/checksums.sha256 holds on a replay.",
+    "where": "skills/seqtk-downsample/seqtk_downsample.py:_sample_to_gzip",
+    "status": "tested",
+    "scope": "sampled; pre-existing test, not changed by this sweep",
+    "evidence": "skills/seqtk-downsample/tests/test_seqtk_downsample.py::test_same_seed_gives_byte_identical_gzip_output"
+  },
+  {
+    "id": "seqtk-09",
+    "rule": "Input records beyond the first are of the documented 4-line shape.",
+    "where": "skills/seqtk-downsample/seqtk_downsample.py:check_fastq_shape",
+    "status": "broken",
+    "scope": "only the first record of each input is inspected, to keep the check O(1) on a multi-gigabyte FASTQ",
+    "evidence": "Breaks on: a FASTQ whose first record is well formed and whose 500th record is a 2-line FASTA record. seqtk still samples it and, if none of the malformed records is drawn, the run succeeds; if one is drawn, count_reads on the (small) output refuses it by line number, so no wrong count is published. Left unpatched: validating every record would read the whole input a second time, which SKILL.md's own gotcha calls out as the expensive part of the run; the output-side check in read_keys already stops a wrong number from being reported."
+  },
+  {
+    "id": "seqtk-10",
+    "rule": "The reproducibility bundle replays from any directory.",
+    "where": "skills/seqtk-downsample/seqtk_downsample.py:write_bundle",
+    "status": "broken",
+    "scope": "the skill calls write_commands_sh, not write_portable_commands_sh, contrary to AGENTS.md 'Reproducibility' under Code Style",
+    "evidence": "Breaks on: `cd /tmp && bash <output_dir>/reproducibility/commands.sh` — the recorded line is `python skills/seqtk-downsample/seqtk_downsample.py ...`, relative to the repo root, and the line also carries `--output <new_output_dir>`, a placeholder, so the script is a record rather than a replay. Left unpatched: it is not one of the six sweep patterns, and skills/seqtk-downsample/tests/test_seqtk_downsample.py pins the current commands.sh text."
+  }
+]

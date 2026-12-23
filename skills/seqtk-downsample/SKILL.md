@@ -120,11 +120,15 @@ This skill does FASTQ random downsampling with `seqtk sample` and nothing else. 
 | Format | Extension | Required Fields | Example |
 |--------|-----------|-----------------|---------|
 | FASTQ | `.fastq`, `.fq` | 4-line records | `a.fastq` |
+
+Records must be exactly four lines (`@header`, sequence, `+`, quality). The read
+counts in `report.md` and `result.json` are counted record by record, and a
+record of any other shape is reported by file and line rather than counted.
 | gzipped FASTQ | `.fastq.gz`, `.fq.gz` | 4-line records | `synthetic_demo_R1.fastq.gz` |
 
 ## Workflow
 
-1. **Validate** (prescriptive): exactly one of `--n-reads` / `--fraction`; fraction strictly between 0 and 1; input files exist; `seqtk` found.
+1. **Validate** (prescriptive): exactly one of `--n-reads` / `--fraction`; fraction strictly between 0 and 1; input files exist; `seqtk` found. Each input's first record must be a 4-line FASTQ record (header starting `@`, separator starting `+`); anything else — a FASTA, a truncated record, a non-text file — is refused by file and line number with a non-zero exit, before seqtk reads the file.
 2. **Refuse to overwrite** (prescriptive): stop if the output directory already holds results.
 3. **Sample** (prescriptive): `seqtk sample -s <seed> <input> <amount>`, compressed to `downsampled/<name>.downsampled.fastq.gz`. Paired files get the same seed.
 4. **Verify pairing** (prescriptive): compare read names of R1 and R2 outputs; delete both and fail on mismatch.
@@ -223,6 +227,7 @@ output_directory/
 - **The model will want to read a big FASTQ twice or `head` it to save time.** `seqtk sample` must read the whole file once (about a minute for a 2 GB `.gz`); `head` gives the first reads, not a random sample.
 - **The model will want to assume this skill and the nf-core `seqtk/sample` module give the same reads by default. They do not.** The nf-core module (`SEQTK_SAMPLE`, upstream `modules/nf-core/seqtk/sample`) defaults to `-s100`; this skill defaults to 12345. To match inside Nextflow, set `ext.args = '-s12345'` for that process. With the same seed, seqtk version and amount, both run the same `seqtk sample` command and keep the same reads (checked on the demo files by running the module's command by hand; Nextflow itself was not run).
 - **If the input has fewer reads than requested, all reads are kept.** The report and `fewer_than_requested` in `result.json` say so; relay it to the user.
+- **The model will want to hand this skill a FASTA because seqtk accepts one. Do not.** `seqtk sample` will happily sample FASTA, but a FASTA record is two lines, not four, so the "Reads kept" count would be halved and `fewer_than_requested` would read `true` for an input that was not short at all. The skill refuses a non-FASTQ input by line number; convert it first.
 
 ## Safety
 

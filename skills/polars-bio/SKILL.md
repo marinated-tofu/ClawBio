@@ -175,6 +175,28 @@ and `output_type="polars.DataFrame"` for eager results. Full primer (Polars vs p
 neighbors bioframe/pyranges1/pybedtools/GenomicRanges, Rust backends ruranges/
 superintervals): `references/polars_primer.md`.
 
+## Installing it: a separate environment from drug-repurposing-screen
+
+polars-bio 0.38 pins `pyarrow==24.0.0` and `drug-repurposing-screen` requires
+`pyarrow>=26.0.1`, so the two cannot be installed together. In this repository
+they are declared as conflicting extras under `[tool.uv]`, which locks each in
+a resolution of its own:
+
+```
+uv sync --locked --extra polars-bio          # this skill
+./scripts/sync_all_extras.sh                 # everything else
+```
+
+`uv sync --all-extras` is rejected, by design: it would have to satisfy both
+pyarrow pins at once. CI runs this skill's tests in an environment of their
+own for the same reason. Outside this repository, install it into a virtual
+environment that does not also hold a newer pyarrow.
+
+Until the extra existed the package was not declared anywhere, so every test
+in this skill skipped itself through `importorskip` and eight defects went
+unseen. If `pytest skills/polars-bio/tests` reports a pile of skips, the
+environment does not have polars-bio in it.
+
 ## Input Formats
 
 Canonical list of what this skill accepts (reader functions and parameters are
@@ -195,8 +217,11 @@ detailed in `references/file_io.md`).
 
 ## Workflow
 
-1. **Validate**: confirm the subcommand and that required inputs exist (BED >=4 cols;
-   BAM has a `.bai`).
+1. **Validate**: the runner checks, before polars-bio reads anything, that every
+   named input path exists, that `--k >= 1`, that `--min-mapping-quality` is in
+   0-255 (the SAM spec's uint8 MAPQ range), and that `--format` is one it
+   supports — each is refused by flag and value with a non-zero exit, never a
+   traceback. A `.bai` next to a BAM is checked by the `pileup` path.
 2. **Run** the CLI subcommand with `--output <dir>` (see CLI Reference).
 3. **Open** the generated `figure.png` and read `report.md`; summarize the row counts
    and schema for the user.
@@ -273,8 +298,11 @@ it does not change how inputs are parsed, and interval results are identical eit
 
 ## Gotchas
 
-1. **BED needs >=4 columns.** The polars-bio BED reader silently returns 0 rows for
-   3-column BED. Demo files are BED6. Always include a name column.
+1. **BED needs >=4 columns.** The polars-bio BED reader was reported to return 0
+   rows silently for 3-column BED. **Not reproduced on polars-bio 0.38.0**: a
+   3-column copy of the demo files gives the same 5 overlap rows as BED6. Treat
+   this as version-dependent, check `output_rows` against what you expect, and
+   include a name column when you can.
 2. **The coordinate flag is output representation, not input parsing.** The reader
    already knows BED is 0-based half-open on disk. `--one-based` only changes how
    output coordinates are *displayed* (1-based closed shifts each start +1); it does
@@ -286,19 +314,26 @@ it does not change how inputs are parsed, and interval results are identical eit
 3. **`complement` needs contig bounds.** Without `--genome`, trailing gaps span to
    `i64::MAX` (not genomically meaningful); the runner emits a caveat in `report.md`
    and stderr. Pass `--genome <chrom-sizes>` (chrom&lt;TAB&gt;size per line) for bounded gaps.
-4. **Operations return LazyFrames.** The CLI requests eager output
+   Passing `--genome` is not the same as covering every contig: a contig absent from
+   the chrom-sizes file still comes back unbounded, so the runner inspects the output
+   and names those contigs in the caveat. A chrom-sizes line that is not
+   `chrom<TAB>size`, or that carries a negative size, is refused by line and column.
+4. **`--k 0` is not "no limit".** `nearest --k 0` returned one row per input
+   interval with every mate column and the distance null — indistinguishable from
+   "this interval has no neighbour". The runner refuses `--k < 1`.
+5. **Operations return LazyFrames.** The CLI requests eager output
    (`output_type="polars.DataFrame"`); if you call the library directly, remember
    `.collect()`.
-5. **Probe-build order matters.** For two-input ops the first DataFrame is probed
+6. **Probe-build order matters.** For two-input ops the first DataFrame is probed
    against the second — pass the larger set first for speed.
-6. **`expand` and `sort_bedframe` are not exposed** as functions in the current
+7. **`expand` and `sort_bedframe` are not exposed** as functions in the current
    polars-bio Python API, so they are intentionally not subcommands. Use Polars
    expressions for padding/sorting if needed.
-7. **BAM needs a `.bai` index** for `io`/`sql`/`pileup`; the runner errors clearly if
+8. **BAM needs a `.bai` index** for `io`/`sql`/`pileup`; the runner errors clearly if
    missing (`samtools index aln.bam`). CRAM needs a `reference_path`.
-8. **Nested columns can't be CSV.** GFF/GTF/VCF outputs with list/struct columns are
+9. **Nested columns can't be CSV.** GFF/GTF/VCF outputs with list/struct columns are
    written as `result.ndjson` instead of `result.csv` automatically.
-9. **INT32 position limit (~2.1 Gb)** per contig — fine for known genomes.
+10. **INT32 position limit (~2.1 Gb)** per contig — fine for known genomes.
 
 ## Safety
 

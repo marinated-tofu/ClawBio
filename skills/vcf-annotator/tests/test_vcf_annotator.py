@@ -8,6 +8,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -494,6 +495,67 @@ def test_optional_reader_is_closed(sample_vcf, monkeypatch, fails):
     reader.close.assert_called_once()
 
 
+# ── Regression: a failed lookup is not a zero count ───────────────────────────
+# With every VEP call refused, impact stays "UNKNOWN" for every variant, so the
+# HIGH/MODERATE/LOW tally is all zero; ClinVar is never queried for a record
+# whose ID column is ".", so its significance stays "Not found". The report then
+# states "0 variant(s) carry HIGH impact consequences. 0 variant(s) are
+# classified as Pathogenic or Likely Pathogenic in ClinVar" and exits 0 — a
+# negative clinical finding published from a run that annotated nothing.
+
+class TestFailedLookupsAreNotPublishedAsZeroCounts:
+    def _refuse_network(self, monkeypatch):
+        def refused(*args, **kwargs):
+            raise urllib.error.HTTPError(
+                "https://rest.ensembl.org/", 403, "Forbidden", {}, None)
+        monkeypatch.setattr(annotator.urllib.request, "urlopen", refused)
+        monkeypatch.setattr(annotator.time, "sleep", lambda _s: None)
+
+    def _run(self, sample_vcf, tmp_path, monkeypatch):
+        out = tmp_path / "report"
+        monkeypatch.setattr(annotator, "HAS_CYVCF2", False)
+        self._refuse_network(monkeypatch)
+        monkeypatch.setattr(
+            sys, "argv",
+            [str(SCRIPT), "--input", str(sample_vcf), "--output", str(out)])
+        with pytest.raises(SystemExit) as exc:
+            annotator.main()
+        return out, exc.value.code
+
+    def test_a_run_whose_lookups_all_failed_exits_nonzero(
+        self, sample_vcf, tmp_path, monkeypatch
+    ):
+        _, code = self._run(sample_vcf, tmp_path, monkeypatch)
+        assert code != 0
+
+    def test_the_report_withholds_the_counts_and_says_how_many_lookups_failed(
+        self, sample_vcf, tmp_path, monkeypatch
+    ):
+        out, _ = self._run(sample_vcf, tmp_path, monkeypatch)
+        report = (out / "report.md").read_text()
+        assert "3/3 VEP lookups failed" in report
+        assert "0 variant(s) carry HIGH impact" not in report
+        assert "**HIGH impact**: 0" not in report
+        assert "**ClinVar Pathogenic/Likely Pathogenic**: 0" not in report
+
+    def test_clinvar_lookups_never_attempted_are_reported_as_such(
+        self, sample_vcf, tmp_path, monkeypatch
+    ):
+        """The third record's ID column is '.', so there is no rsID to search
+        ClinVar with and no query is made. That is not a ClinVar answer."""
+        out, _ = self._run(sample_vcf, tmp_path, monkeypatch)
+        report = (out / "report.md").read_text()
+        assert "1/3 ClinVar lookups were not attempted" in report
+
+    def test_a_successful_run_still_publishes_its_counts(self, tmp_path):
+        """Demo annotations are curated, not fetched: nothing was withheld."""
+        out = tmp_path / "report"
+        generate_report(DEMO_ANNOTATIONS, out)
+        report = (out / "report.md").read_text()
+        assert "withheld" not in report
+        assert "variant(s) carry HIGH impact consequences" in report
+
+
 # ── Demo output snapshot ──────────────────────────────────────────────────────
 # Fails when a code change alters any demo number. If the change is intended,
 # run `pytest skills/vcf-annotator/tests --inline-snapshot=fix`; it rewrites the
@@ -515,6 +577,16 @@ def test_demo_output_matches_snapshot(tmp_path):
 ## Summary
 
 Annotated 5 variants against Ensembl VEP, ClinVar, and gnomAD. 2 variant(s) carry HIGH impact consequences. 3 variant(s) are classified as Pathogenic or Likely Pathogenic in ClinVar. Variants are ranked by predicted functional impact below.
+
+---
+
+## Lookup Status
+
+| Source | Answered | Failed | Not attempted |
+|--------|----------|--------|---------------|
+| VEP | 5 | 0 | 0 |
+| ClinVar | 5 | 0 | 0 |
+| gnomAD | 5 | 0 | 0 |
 
 ---
 
