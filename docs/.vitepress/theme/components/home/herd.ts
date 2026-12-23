@@ -2,7 +2,8 @@
 // from the sky lands in front of one of them. Dropping them fast builds a chromosome, which bursts
 // into a piece for every rex, and a rex that eats one evolves for a few seconds. The component
 // (ContributorHerd.vue) draws the rexes; this moves them.
-import { COLUMNS, ROWS, build } from './chromosome.ts'
+import { FINALE, startChromosome } from './chromosome.ts'
+import type { Stage } from './chromosome.ts'
 import { arc, fall, fly, serve } from './snacks.ts'
 import type { Point, Snack } from './snacks.ts'
 
@@ -44,7 +45,8 @@ interface Pen {
   /** The drawings to copy: the DNA snack, and a piece of the chromosome. */
   readonly snack: SVGElement
   readonly gene: SVGElement
-  readonly chromosome: SVGElement
+  /** Laid over the pen. */
+  readonly canvas: HTMLCanvasElement
   readonly rexes: readonly Rex[]
   /** Words laid over the pen's top left corner, which the herd keeps clear of. */
   readonly words?: HTMLElement | null
@@ -60,11 +62,13 @@ interface Pen {
 
 /** Each drop from the sky adds 1 to the heat, which cools by this much a second. */
 const COOLING = 1.5
-/** The heat at which the chromosome begins to show, and at which it bursts. */
-const WARM = 3
-const HOT = 12
-/** Seconds the finished chromosome throbs before it bursts, and a rex stays evolved. */
-const THROB = 1
+/** The heat at which the helix begins to show, and at which it is whole. */
+const WARM = 28
+const HOT = 50
+/** The rain gets heavier: one more snack a drop for each of this much heat, up to `POUR` at once. */
+const HEAVIER = 6
+const POUR = 6
+/** Seconds a rex stays evolved. */
 const EVOLVED = 7
 /** Seconds a snack is there to see before it is eaten, for a visitor who prefers reduced motion. */
 const GLIMPSE = 0.9
@@ -105,18 +109,7 @@ function place(w: Walker): void {
   w.body.classList.toggle('flip', w.toX < w.x - 2)
 }
 
-export function startHerd({
-  pen,
-  snack,
-  gene,
-  chromosome,
-  rexes,
-  words,
-  onChoose,
-  onEat,
-  onBurst,
-  onEvolve,
-}: Pen): Herd {
+export function startHerd({ pen, snack, gene, canvas, rexes, words, onChoose, onEat, onBurst, onEvolve }: Pen): Herd {
   const rand = random(11)
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   let width = pen.clientWidth
@@ -129,7 +122,6 @@ export function startHerd({
   let read = 0
   /** Seconds until the burst; 0 when none is coming. */
   let fuse = 0
-  let throb: Animation | undefined
   /** Without motion, whether a timer is cooling the heat. */
   let cooling = false
   let frame = 0
@@ -201,7 +193,7 @@ export function startHerd({
     w.toY = w.y
     if (eaten.gene) {
       w.evolved = EVOLVED + rand() * 2
-      w.body.animate([{ scale: 1 }, { scale: 2 }, { scale: 1.5 }], { duration: 280 })
+      w.body.animate([{ scale: 1 }, { scale: 2.7 }, { scale: 2 }], { duration: 420, easing: 'ease-out' })
       onEvolve(index, true)
     } else {
       onEat(index)
@@ -231,13 +223,13 @@ export function startHerd({
     const x = w.x + side * step
     return { x: open(x) ? x : w.x - side * step, y: Math.min(height - 8, w.y - 2) }
   }
-  /** The middle of the sky, beside the words or below them. */
-  const middle = (): Point => {
-    if (clear && width - clear.right > 320) {
-      return { x: (clear.right + width) / 2, y: height * 0.45 }
-    }
-    return { x: width / 2, y: ((clear?.bottom ?? 0) + height) / 2 }
+  /** Where the chromosome is: the middle of the grass, below the words. */
+  const stage = (): Stage => {
+    const top = clear?.bottom ?? 0
+    return { width, height, middle: { x: width / 2, y: (top + height) / 2 }, tall: (height - top) * 0.9 }
   }
+  canvas.style.zIndex = String(IN_FRONT + 1)
+  const chromosome = startChromosome(canvas, stage)
   /** The heat now, after cooling. */
   const warmth = (): number => {
     const now = performance.now()
@@ -245,14 +237,9 @@ export function startHerd({
     read = now
     return heat
   }
-  /** Shows how near the burst is: the chromosome grows, and the ground shakes. */
+  /** Shows how near the burst is, 0 to 1: the helix grows, and the ground shakes. */
   const show = (part: number): void => {
-    const tall = height * 0.5
-    const { x, y } = middle()
-    chromosome.style.zIndex = String(IN_FRONT + 1)
-    chromosome.style.height = `${tall.toFixed(0)}px`
-    chromosome.style.transform = `translate(${(x - (tall * COLUMNS) / ROWS / 2).toFixed(0)}px, ${(y - tall / 2).toFixed(0)}px)`
-    build(chromosome, part)
+    chromosome.grow(part, still.matches)
     pen.style.translate =
       part > 0 && !still.matches ? `${(Math.sin(performance.now() / 22) * 3 * part).toFixed(1)}px 0` : ''
   }
@@ -269,11 +256,11 @@ export function startHerd({
       }
     })
   }
-  /** The chromosome is whole: it draws in every snack there is, and every rex looks up at it. */
+  /** The helix is whole: it draws in every snack there is and coils up, and every rex looks at it. */
   const light = (): void => {
     heat = 0
-    fuse = THROB
-    show(1)
+    fuse = FINALE
+    chromosome.coil(still.matches)
     if (still.matches) {
       later(GLIMPSE, () => {
         fuse = 0
@@ -283,52 +270,48 @@ export function startHerd({
       })
       return
     }
-    const to = middle()
+    const to = stage().middle
     for (const s of snacks) {
       const from = s.flight ? s.flight.at(s.flight.part) : s.spot
       s.spot = to
-      s.flight = { at: arc(from, to, 0), seconds: THROB * 0.6, part: 0 }
+      s.flight = { at: arc(from, to, 0), seconds: 0.6, part: 0 }
     }
     for (const w of walkers) {
       w.snack = undefined
-      w.wait = THROB * 2
+      w.wait = FINALE * 2
       w.toX = to.x
       w.element.classList.remove('running')
       place(w)
     }
-    throb = chromosome.animate(
-      [
-        { scale: 1 },
-        { scale: 1.12, offset: 0.2 },
-        { scale: 1, offset: 0.4 },
-        { scale: 1.2, offset: 0.6 },
-        { scale: 0.7, offset: 0.85 },
-        { scale: 1.8, opacity: 0 },
-      ],
-      { duration: THROB * 1000, fill: 'forwards' },
-    )
   }
-  /** A piece of the chromosome flies to every rex. */
+  /** A piece of the chromosome flies to every rex, and the blast makes each one jump as it passes. */
   const burst = (): void => {
     show(0)
-    throb?.cancel()
+    chromosome.burst()
     for (const s of snacks) {
       clearAway(s)
     }
-    const from = middle()
+    const from = stage().middle
     for (const w of walkers) {
       // On its far side, so that the herd spreads out.
       const to = ahead(w, w.x < from.x ? -1 : 1)
       const flight = { at: arc(from, to, height * (0.2 + Math.random() * 0.4)), seconds: 0.8 + Math.random() * 0.9 }
       const piece = serve(pen, gene, to, { gene: true, flight })
+      piece.element.style.zIndex = String(IN_FRONT + 2)
       snacks.add(piece)
       w.wait = 0
       aim(w, piece)
+      w.body.animate([{ translate: 0 }, { translate: '0 -60%' }, { translate: 0 }], {
+        duration: 420,
+        delay: Math.hypot(w.x - from.x, w.y - from.y) * 0.8,
+        easing: 'ease-out',
+      })
     }
     onBurst()
   }
   /** The snacks' and the chromosome's step of `dt` seconds. */
   const rain = (dt: number): void => {
+    chromosome.step(dt)
     for (const s of snacks) {
       if (fly(s, dt) && fuse > 0) {
         clearAway(s)
@@ -336,6 +319,7 @@ export function startHerd({
     }
     if (fuse > 0) {
       fuse -= dt
+      pen.style.translate = `${(Math.sin(performance.now() / 22) * 3).toFixed(1)}px 0`
       if (fuse <= 0) {
         fuse = 0
         burst()
@@ -456,6 +440,25 @@ export function startHerd({
       glimpse(s, nearest(walkers, point))
     }
   }
+  /** Sends one snack down from the sky, in front of a rex that has none if there is one. */
+  const send = (): void => {
+    const free = walkers.filter((o, i) => !o.snack && i !== held)
+    const from = free.length > 0 ? free : walkers
+    const w = from[Math.floor(Math.random() * from.length)]
+    if (!w) {
+      return
+    }
+    const to = ahead(w)
+    const flight = { at: fall(to, 30 + Math.random() * 40 * Math.min(6, heat)), seconds: 0.8 + Math.random() * 0.4 }
+    const s = serve(pen, snack, to, still.matches ? {} : { flight })
+    snacks.add(s)
+    if (still.matches) {
+      glimpse(s, w)
+    } else if (!w.snack) {
+      w.wait = 0.1
+      aim(w, s)
+    }
+  }
   /** The rex under the pointer stands still, in front of the others; -1 for none. */
   const hold = (index: number): void => {
     const before = walkers[held]
@@ -487,10 +490,7 @@ export function startHerd({
 
   return {
     drop: () => {
-      const free = walkers.filter((o, i) => !o.snack && i !== held)
-      const from = free.length > 0 ? free : walkers
-      const w = from[Math.floor(Math.random() * from.length)]
-      if (!w || fuse > 0) {
+      if (fuse > 0) {
         return
       }
       // A new build-up starts once the last chromosome is eaten.
@@ -501,19 +501,11 @@ export function startHerd({
           return
         }
       }
-      const to = ahead(w)
-      if (still.matches) {
-        const s = serve(pen, snack, to)
-        snacks.add(s)
-        glimpse(s, w)
-        cool()
-        return
+      for (let i = Math.min(POUR, 1 + Math.floor(heat / HEAVIER)); i > 0; i -= 1) {
+        send()
       }
-      const s = serve(pen, snack, to, { flight: { at: fall(to), seconds: 1.2 - (0.5 * heat) / HOT } })
-      snacks.add(s)
-      if (!w.snack) {
-        w.wait = 0.1
-        aim(w, s)
+      if (still.matches) {
+        cool()
       }
     },
     join: (rex) => {

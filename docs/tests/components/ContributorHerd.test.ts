@@ -1,6 +1,7 @@
 // Component test for ContributorHerd: the pen of pixel rexes, one per contributor.
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
+import type { Mock } from 'vitest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import ContributorHerd from '../../.vitepress/theme/components/ContributorHerd.vue'
@@ -33,6 +34,13 @@ const drop = async (w: VueWrapper, times = 1): Promise<void> => {
 }
 /** The snacks in the pen: all but the two drawings they are copied from. */
 const snacks = (w: VueWrapper): Element[] => [...(w.element as Element).querySelectorAll('.snack:not([hidden])')]
+/** A stand-in for the canvas's brush, which happy-dom lacks: its fillRect. */
+const canvas = (): Mock => {
+  const fillRect = vi.fn<() => void>()
+  const brush = { fillRect, createRadialGradient: () => ({ addColorStop: vi.fn<() => void>() }) }
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(brush as unknown as RenderingContext)
+  return fillRect
+}
 const size = (): void => {
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
@@ -132,39 +140,52 @@ describe('contributor herd', () => {
     expect(snacks(w)).toHaveLength(0)
   })
 
-  it('builds a chromosome from fast drops, which bursts and evolves every rex for a while', async () => {
+  it('rains more with fast drops, until a chromosome bursts and evolves every rex for a while', async () => {
     expect.hasAssertions()
 
     size()
     const page = browser()
-    const w = mount(ContributorHerd, { props: { people, labels, species: DINOS.slice(1) }, attachTo: document.body })
+    const drawn = canvas()
+    const w = herd()
     page.show(true)
-    await drop(w, 8)
+    await drop(w, 13)
+
+    // More snacks than drops: the rain gets heavier.
+    expect(snacks(w).length).toBeGreaterThan(13)
+
     page.run(50)
 
-    expect(Number(w.get('.chromosome').attributes('data-count'))).toBeGreaterThan(0)
+    // Not yet hot enough for the helix.
+    expect(drawn).not.toHaveBeenCalled()
+
+    await drop(w, 30)
+    page.run(1500)
+
+    expect(drawn.mock.calls.length).toBeGreaterThan(0)
 
     // It fades if the visitor stops.
-    page.run(8000)
+    page.run(200_000)
+    drawn.mockClear()
+    page.run(500)
 
-    expect(w.get('.chromosome').attributes('data-count')).toBe('0')
+    expect(drawn).not.toHaveBeenCalled()
+    expect(snacks(w)).toHaveLength(0)
 
-    await drop(w, 12)
-
-    expect(page.animated()).toBeGreaterThan(0)
-
-    // Nothing drops while it throbs; then there is a piece for every rex.
+    await drop(w, 50)
+    page.run(1000)
+    page.resize()
+    // Nothing drops while it coils and beats; then there is a piece for every rex.
     await drop(w)
-    page.run(1050)
+    page.run(1150)
     await nextTick()
 
     expect(w.get('.bar p').text()).toBe('Every rex evolved')
     expect(snacks(w)).toHaveLength(3)
 
-    page.run(4000)
+    page.run(5000)
     await nextTick()
 
-    expect(w.findAll('.walker.evolved.other')).toHaveLength(3)
+    expect(w.findAll('.walker.evolved')).toHaveLength(3)
 
     page.run(10_000)
     await nextTick()
@@ -178,6 +199,7 @@ describe('contributor herd', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     size()
     const page = browser({ still: true })
+    const drawn = canvas()
     const w = herd()
     page.show(true)
     await w.get('.ground').trigger('click', { clientX: 300, clientY: 300 })
@@ -191,7 +213,11 @@ describe('contributor herd', () => {
     expect(snacks(w)).toHaveLength(0)
     expect(w.get('.bar p').text()).toContain('Eaten by')
 
-    await drop(w, 11)
+    await drop(w, 40)
+
+    expect(drawn.mock.calls.length).toBeGreaterThan(0)
+
+    await drop(w, 10)
     vi.advanceTimersByTime(1000)
     await nextTick()
 

@@ -178,7 +178,7 @@ const hatchery = {
 }
 </script>
 
-<ContributorHerd :people="people" :labels="$frontmatter.herd" :guest="guest" :species="DINOS.slice(1)">
+<ContributorHerd :people="people" :labels="$frontmatter.herd" :guest="guest">
 
 # Every rex here is a person
 

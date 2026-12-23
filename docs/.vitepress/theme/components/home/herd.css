@@ -114,21 +114,10 @@
   transform: scaleX(-1);
 }
 
-/* A rex that ate a piece of the chromosome is larger for a while. Another species stands on the
-   ground the rex stood on, though it is not as tall. */
+/* A rex that ate a piece of the chromosome is larger for a while. */
 .evolved .body {
-  scale: 1.5;
+  scale: 2;
   transform-origin: bottom;
-}
-
-.walker.other {
-  aspect-ratio: 144 / 112;
-}
-
-.other .body {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
 }
 
 /* the name over the rex that is pointed at */
@@ -146,17 +135,19 @@
   content: attr(data-name) / '';
 }
 
-.snack,
-.chromosome {
+.snack {
   position: absolute;
   top: 0;
   left: 0;
   fill: var(--cb-text);
+  width: var(--cb-space-19-2);
   pointer-events: none;
 }
 
-.snack {
-  width: var(--cb-space-19-2);
+.chromosome {
+  position: relative;
+  display: block;
+  pointer-events: none;
 }
 
 .snack[hidden] {

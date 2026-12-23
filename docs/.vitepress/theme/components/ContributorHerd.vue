@@ -12,13 +12,11 @@ import { startHerd } from './home/herd.ts'
 import type { Herd } from './home/herd.ts'
 import type { Person } from './home/people.ts'
 import type { Guest } from './community/guest.ts'
-import type { Dino } from './community/dinos.ts'
 
 const {
   people,
   labels,
   guest = null,
-  species = [],
 } = defineProps<{
   people: Person[]
   /** `rex`: "{name}, {count} commits"; `profile`: "View on GitHub"; `eaten`: "Eaten by"; `meet`, `feed`: the buttons; `burst`: said when the herd evolves; `guest`: "{name} the {kind}, hatched by you". */
@@ -34,8 +32,6 @@ const {
   }
   /** The rex the visitor hatched, last in the herd. */
   guest?: Guest | null | undefined
-  /** What the rexes evolve into; without it they only change colour and grow. */
-  species?: readonly Dino[]
 }>()
 
 const slots = defineSlots<{ default?: () => unknown }>()
@@ -49,14 +45,14 @@ const say = (p: Person): string =>
 const pen = useTemplateRef<HTMLElement>('pen')
 const snack = useTemplateRef<SVGSVGElement>('snack')
 const gene = useTemplateRef<SVGSVGElement>('gene')
-const chromosome = useTemplateRef<SVGSVGElement>('chromosome')
+const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const rexes = useTemplateRef<HTMLElement[]>('rexes')
 const visitor = useTemplateRef<HTMLElement>('visitor')
 const words = useTemplateRef<HTMLElement>('words')
 const chosen = ref(-1)
 const ate = ref(false)
 const feast = ref(false)
-const { evolve, evolved, became, look } = useEvolution(() => species)
+const { evolve, evolved, look } = useEvolution()
 const met = computed(() => people[chosen.value])
 const greeting = computed(() =>
   guest && chosen.value === people.length
@@ -87,12 +83,12 @@ watch(
   },
 )
 onMounted(() => {
-  if (pen.value && snack.value && gene.value && chromosome.value && rexes.value) {
+  if (pen.value && snack.value && gene.value && canvas.value && rexes.value) {
     herd = startHerd({
       pen: pen.value,
       snack: snack.value,
       gene: gene.value,
-      chromosome: chromosome.value,
+      canvas: canvas.value,
       rexes: rexes.value.map((element) => ({ element, body: element.firstElementChild as HTMLElement })),
       words: words.value,
       onChoose: meet,
@@ -127,7 +123,7 @@ onBeforeUnmount(() => {
         :data-name="p.login"
         :data-index="i"
       >
-        <span class="body"><PixelRex :crown="p.role !== undefined" :dino="became(i)" /></span>
+        <span class="body"><PixelRex :crown="p.role !== undefined" /></span>
       </span>
       <span
         v-if="guest"
@@ -155,10 +151,7 @@ onBeforeUnmount(() => {
         />
         <path class="one" d="M0 4h8v2h-8zM10 4h8v2h-8zM0 18h8v2h-8zM10 18h8v2h-8z" />
       </svg>
-      <svg ref="chromosome" class="chromosome" viewBox="0 0 17 23" shape-rendering="crispEdges" aria-hidden="true">
-        <path />
-        <path class="one" />
-      </svg>
+      <canvas ref="canvas" class="chromosome"></canvas>
     </div>
     <div class="bar">
       <p aria-live="polite">

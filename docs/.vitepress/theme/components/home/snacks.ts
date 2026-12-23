@@ -39,14 +39,14 @@ export function fly(snack: Snack, dt: number): boolean {
   return true
 }
 
-/** From the sky, faster and faster, to `spot`, with one small bounce. */
+/** From `high` above the pen, faster and faster, to `spot`, with one small bounce. */
 export const fall =
-  (spot: Point) =>
+  (spot: Point, high: number) =>
   (part: number): Point => {
     const bounce = (part - LANDED) / (1 - LANDED)
     return {
       x: spot.x,
-      y: part < LANDED ? spot.y * (part / LANDED) ** 2 : spot.y - 72 * bounce * (1 - bounce),
+      y: part < LANDED ? (spot.y + high) * (part / LANDED) ** 2 - high : spot.y - 72 * bounce * (1 - bounce),
     }
   }
 
