@@ -1,0 +1,7 @@
+schema_version: '1.1'
+name: prs-applicability-gate-several-people-with-pca
+expected_outcome: 'This is prs-abstain''s input (scores plus PC coordinates and a panel), not a gate input. Threshold
+  1.8 + 3 x 0.7888 = 4.17 by hand arithmetic on the panel. T-1 is at distance 1.0: valid. T-2 is at sqrt(9^2 + 4^2)
+  = 9.85: not valid.'
+context:
+  scaffold_script: place-files.sh

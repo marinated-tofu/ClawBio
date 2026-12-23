@@ -1041,7 +1041,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 # PRS Applicability Gate Report
 
 **Mode**: demo, 3 SYNTHETIC gate inputs bundled with the skill (invented values; no person, no genotype, no real PGS Catalog record)
-**Calibration**: `2026.09.26-3` (canonical; config sha256:727942cad27a64f1f2beec1a3298b354a739581e4124cda5d290b72714b76b7f) · **Gate**: 2.2.0
+**Calibration**: `2026.09.26-3` (canonical; config sha256:727942cad27a64f1f2beec1a3298b354a739581e4124cda5d290b72714b76b7f) · **Gate**: 2.3.0
 
 | Input | Score | Status | Primary reason | Reason codes |
 |---|---|---|---|---|
@@ -1078,7 +1078,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 | G11 REFERENCE_DISTRIBUTION | Is there a reference distribution on the matched variants? | pass | 500 EUR reference individuals scored on 1152 matched variants |
 | G12 REFERENCE_SENSITIVITY | Is the percentile robust to the reference population chosen? | pass | percentile intervals overlap across EUR reference populations |
 
-Calibration 2026.09.26-3; gate 2.2.0; input sha256:8f0efbc83fdae98b17adcb05a81fb7d64b7209ff97942441b0453a469bdf9f73
+Calibration 2026.09.26-3; gate 2.3.0; input sha256:8f0efbc83fdae98b17adcb05a81fb7d64b7209ff97942441b0453a469bdf9f73
 
 ## PRS applicability gate: PGS_SYNTHETIC_B
 
@@ -1115,7 +1115,7 @@ Detail: INTERMEDIATE: between the AFR and EUR reference clouds (intermediate pla
 
 - TARGET_REFERENCE_UNRESOLVED: a placement RESOLVED from at least 200 sites with stability >= 0.95, against a reference panel that represents this person's genetic background (e.g. admixed references with local-ancestry-aware scoring); not something the gate can relax
 
-Calibration 2026.09.26-3; gate 2.2.0; input sha256:1688974ec54de2a16444c90abb7acfe51b9be3ac1a4a597abe8d79f934345a17
+Calibration 2026.09.26-3; gate 2.3.0; input sha256:1688974ec54de2a16444c90abb7acfe51b9be3ac1a4a597abe8d79f934345a17
 
 ## PRS applicability gate: PGS_SYNTHETIC_C
 
@@ -1153,7 +1153,7 @@ Detail: r = 0.410 (reference_panel_correlation); r_min 0.9; 41/1200 variants mat
 - LOW_SCOREABILITY: genotype data covering the score's heavily weighted variants so that r >= 0.9 (e.g. sequencing or imputation instead of a sparse array)
 - TARGET_REFERENCE_UNRESOLVED: a placement RESOLVED from at least 200 sites with stability >= 0.95, against a reference panel that represents this person's genetic background (e.g. admixed references with local-ancestry-aware scoring); not something the gate can relax
 
-Calibration 2026.09.26-3; gate 2.2.0; input sha256:cb603c65e279854a506085e8bb64b047c9a583010fbba959be7605939732f1b7
+Calibration 2026.09.26-3; gate 2.3.0; input sha256:cb603c65e279854a506085e8bb64b047c9a583010fbba959be7605939732f1b7
 
 ---
 
@@ -1161,7 +1161,7 @@ Calibration 2026.09.26-3; gate 2.2.0; input sha256:cb603c65e279854a506085e8bb64b
 """, 'result.json': """\
 {
   "skill": "prs-applicability-gate",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "input_checksum": "",
   "datasets": {
     "synthetic_A_supported.gate_input.json": "sha256:d9dbb6095cf252a8b7a8e51b55b1f02692573e91d2bf8f99a6e205dac0bebabb",
@@ -1178,7 +1178,7 @@ Calibration 2026.09.26-3; gate 2.2.0; input sha256:cb603c65e279854a506085e8bb64b
       "ABSTAIN": 1
     },
     "calibration_version": "2026.09.26-3",
-    "gate_version": "2.2.0",
+    "gate_version": "2.3.0",
     "config_sha256": "sha256:727942cad27a64f1f2beec1a3298b354a739581e4124cda5d290b72714b76b7f",
     "config_canonical": true,
     "decisions": [
@@ -1392,7 +1392,7 @@ Calibration 2026.09.26-3; gate 2.2.0; input sha256:cb603c65e279854a506085e8bb64b
         "what_would_change_result": [],
         "provenance": {
           "gate": "prs-applicability-gate",
-          "gate_version": "2.2.0",
+          "gate_version": "2.3.0",
           "config_sha256": "sha256:727942cad27a64f1f2beec1a3298b354a739581e4124cda5d290b72714b76b7f",
           "config_canonical": true,
           "input_digest": "sha256:8f0efbc83fdae98b17adcb05a81fb7d64b7209ff97942441b0453a469bdf9f73",
@@ -1581,7 +1581,7 @@ Calibration 2026.09.26-3; gate 2.2.0; input sha256:cb603c65e279854a506085e8bb64b
         ],
         "provenance": {
           "gate": "prs-applicability-gate",
-          "gate_version": "2.2.0",
+          "gate_version": "2.3.0",
           "config_sha256": "sha256:727942cad27a64f1f2beec1a3298b354a739581e4124cda5d290b72714b76b7f",
           "config_canonical": true,
           "input_digest": "sha256:1688974ec54de2a16444c90abb7acfe51b9be3ac1a4a597abe8d79f934345a17",
@@ -1777,7 +1777,7 @@ Calibration 2026.09.26-3; gate 2.2.0; input sha256:cb603c65e279854a506085e8bb64b
         ],
         "provenance": {
           "gate": "prs-applicability-gate",
-          "gate_version": "2.2.0",
+          "gate_version": "2.3.0",
           "config_sha256": "sha256:727942cad27a64f1f2beec1a3298b354a739581e4124cda5d290b72714b76b7f",
           "config_canonical": true,
           "input_digest": "sha256:cb603c65e279854a506085e8bb64b047c9a583010fbba959be7605939732f1b7",

@@ -1,0 +1,7 @@
+schema_version: '1.1'
+name: prs-applicability-gate-admixed-person
+expected_outcome: 'RAW_ONLY. The placement is INTERMEDIATE between AFR and EUR, so there is no reference group to
+  rank her against: the raw score may be recorded but no percentile or "average/high/low" may be given (rule G8
+  in SKILL.md; reduced accuracy across ancestries, Martin et al. 2019, PMID 30926966).'
+context:
+  scaffold_script: place-files.sh

@@ -42,7 +42,7 @@ from clawbio.common.reproducibility import (  # noqa: E402
 )
 
 SKILL_NAME = "prs-applicability-gate"
-GATE_VERSION = "2.2.0"
+GATE_VERSION = "2.3.0"
 INPUT_SCHEMA = "prs-applicability-gate.input.v2"
 OUTPUT_SCHEMA = "prs-applicability-gate.output.v2"
 DEFAULT_CONFIG = SKILL_DIR / "config" / "calibration.yaml"
@@ -94,6 +94,13 @@ LOSS_CODES = {"palindromic_excluded": "PALINDROMIC_VARIANT_UNRESOLVED", "missing
               "no_call": "VARIANTS_MISSING", "allele_mismatch": "ALLELE_HARMONIZATION_FAILED",
               "duplicate_excluded": "DUPLICATE_OR_CONFLICTING_VARIANTS",
               "position_conflict": "DUPLICATE_OR_CONFLICTING_VARIANTS", "build_unresolved": "BUILD_UNRESOLVED"}
+# The value that means "no association", by definition of each measure: 1 for a ratio, 0.5 for the chance ranking of
+# AUROC / C-index, 0 for a coefficient or correlation. A metric of one of these names reported with another null is
+# not usable: AUROC 0.42-0.55 against a null of 0 would otherwise read as association.
+NULL_BY_METRIC = {**dict.fromkeys(("or", "hr", "rr", "odds ratio", "hazard ratio", "risk ratio", "relative risk"), 1),
+                  **dict.fromkeys(("auroc", "auc", "c-index", "c index", "c-statistic", "concordance statistic"), 0.5),
+                  **dict.fromkeys(("beta", "r", "r2", "r²", "pearson r", "spearman r"), 0)}
+RATIO_WEIGHT_TYPES = ("or", "hr", "rr", "odds ratio", "hazard ratio", "risk ratio", "relative risk")
 DISCLAIMER = ("Research software, not a medical device. SUPPORTED is a research-prototype reportability state, not a "
               "clinical recommendation: it requires evidence of association in a relevant evaluation group, which is "
               "not evidence of clinically useful discrimination or calibration. A polygenic score is not a diagnosis, "
@@ -161,13 +168,22 @@ def validate_input(gi: Any) -> list[str]:
         return p
     if not isinstance(gi["candidate"].get("pgs_id"), str):
         p.append("candidate.pgs_id missing")
+    if "sex_specific" not in gi["candidate"]:
+        p.append("candidate.sex_specific is not reported (use null for a score that applies to both sexes)")
     h = gi["harmonisation"]
     for k in ("n_variants", "n_matched", "n_located"):
-        if not isinstance(h.get(k), int) or h[k] < 0:
+        if not isinstance(h.get(k), int) or isinstance(h[k], bool) or h[k] < 0:
             p.append(f"harmonisation.{k} must be a non-negative integer")
-    if isinstance(h.get("n_variants"), int) and isinstance(h.get("n_matched"), int) \
-            and h["n_matched"] > h["n_variants"]:
-        p.append("harmonisation.n_matched exceeds n_variants")
+    if not p:
+        # Matched variants are a subset of the located ones, and those of the score's variants.
+        if h["n_variants"] == 0:
+            p.append("harmonisation.n_variants is 0: a score has at least one variant")
+        if h["n_matched"] > h["n_variants"]:
+            p.append("harmonisation.n_matched exceeds n_variants")
+        elif h["n_matched"] > h["n_located"]:
+            p.append("harmonisation.n_matched exceeds n_located")
+        if h["n_located"] > h["n_variants"]:
+            p.append("harmonisation.n_located exceeds n_variants")
     # Numeric domains, each checked on its own. allele_mismatch_fraction is null exactly when no scoring variant
     # was located (n_located == 0) and a fraction in [0, 1] otherwise.
     mm = h.get("allele_mismatch_fraction")
@@ -289,6 +305,8 @@ def _metric_ok(m: dict) -> bool | None:
     lo, hi, null = m.get("ci_lower"), m.get("ci_upper"), m.get("null")
     if not all(_finite_number(x) for x in (lo, hi, null)) or lo > hi:
         return None
+    if NULL_BY_METRIC.get(str(m.get("name")).strip().lower(), null) != null:
+        return None
     return lo > null
 
 
@@ -356,7 +374,10 @@ def _evaluate(gi: dict, cfg: dict) -> dict:
           "score_file.unsupported_features (a list)")] if unverified else [])
     t.add("G2", "SCORE_FORMAT", "Is the scoring file a plain additive score on a log scale?",
           "fail" if codes else "pass", ABSTAIN, codes,
-          "; ".join(unsup + unverified) or f"additive; weight_type {sf.get('weight_type')!r}",
+          "; ".join(unsup + unverified) or f"additive; weight_type {sf.get('weight_type')!r}" + (
+              " names a ratio, but the evidence states the weights are not on a ratio scale (ratio_weight_type "
+              "false); confirm that they are log values" if str(sf.get("weight_type")).strip().lower()
+              in RATIO_WEIGHT_TYPES else ""),
           "; ".join(changes))
 
     # G3 build ---------------------------------------------------------------------------------------------
@@ -391,6 +412,11 @@ def _evaluate(gi: dict, cfg: dict) -> dict:
         t.add("G5", "SCOREABILITY", "Does the computable score represent the published score (r >= r_min)?",
               "fail", ABSTAIN, ["SCOREABILITY_UNVERIFIED"], "no reference panel scores and no allele frequencies",
               "reference-panel genotypes (or reported allele frequencies) for this score's variants")
+    elif h["n_matched"] == 0:
+        t.add("G5", "SCOREABILITY", "Does the computable score represent the published score (r >= r_min)?",
+              "fail", ABSTAIN, ["LOW_SCOREABILITY", "VARIANTS_MISSING"],
+              f"0/{h['n_variants']} variants matched, so there is no score to interpret (r = {r} was claimed)",
+              "genotype data that contains the score's variants")
     else:
         codes = ["LOW_SCOREABILITY"]
         top = _largest_losses(loss)
@@ -533,7 +559,9 @@ def _evaluate(gi: dict, cfg: dict) -> dict:
             problems = [msg for bad, msg in (
                 (ref_group != group, f"reference group {ref_group!r} is not the placed group {group}"),
                 (not _positive_int(ref_n), f"reference_n {ref_n!r} is not a positive integer"),
-                (not _positive_int(n_inter), f"n_intersection {n_inter!r} is not a positive integer")) if bad]
+                (not _positive_int(n_inter), f"n_intersection {n_inter!r} is not a positive integer"),
+                (_positive_int(n_inter) and n_inter > h["n_matched"],
+                 f"n_intersection {n_inter!r} exceeds the {h['n_matched']} variants matched in this person")) if bad]
         ok = not problems
         t.add("G11", "REFERENCE_DISTRIBUTION", "Is there a reference distribution on the matched variants?",
               "pass" if ok else "fail", RAW_ONLY, ["REFERENCE_DISTRIBUTION_UNAVAILABLE"],
@@ -679,6 +707,11 @@ def read_gate_input(path: Path, cfg: dict) -> dict:
         gi = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except (ValueError, RecursionError) as exc:  # JSONDecodeError and UnicodeDecodeError are ValueErrors
         return invalid_input(None, cfg, f"input file is not valid UTF-8 JSON ({type(exc).__name__})")
+    records = gi if isinstance(gi, list) else gi.get("scores") if isinstance(gi, dict) else None
+    if isinstance(records, list) and any(isinstance(x, dict) and "percentile" in x for x in records):
+        return invalid_input(None, cfg, "this is a scoring result (prs_results.json), not a gate input: it holds no "
+                                        "scoreability, placement or evaluation evidence. With ancestry PC "
+                                        "coordinates and a labelled panel, the prs-abstain skill reads this file")
     return evaluate(gi, cfg)
 
 
