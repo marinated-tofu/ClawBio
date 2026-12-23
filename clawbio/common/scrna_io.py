@@ -70,8 +70,10 @@ def detect_fixed_total_normalisation(adata) -> str | None:
         None,
     )
     what = f"{named}" if named else f"a fixed total of about {mean:,.0f}"
+    # The wording keeps the phrase "normalised by library size" that scrna-embedding and
+    # scrna-orchestrator already use for this refusal, so their messages do not change.
     return (
-        f"Detected values already normalised to {what}: every cell's values sum to about "
+        f"Detected values already normalised by library size to {what}: every cell's values sum to about "
         f"{mean:,.0f}, while raw library sizes differ widely between cells. Normalising them "
         "again would scale each cell by a library size it no longer has. Give the raw counts "
         "(in X or in a counts layer), not the normalised matrix."

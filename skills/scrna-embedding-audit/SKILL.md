@@ -9,7 +9,7 @@ description: >-
   (scrna-orchestrator), scoring a UMAP, or judging patients or diagnoses.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   author: Zhihao Wan
   domain: single-cell-transcriptomics
   tags:
@@ -124,29 +124,31 @@ Independent benchmarks keep finding that zero-shot single-cell foundation models
 |--------|-----------|-----------------|---------|
 | AnnData | `.h5ad` | raw counts in `layers["counts"]` (preferred) or `X`; `obsm["X_<name>"]` embeddings (≥ 3 columns); `obs[<labels-key>]`; optional `obs[<batch-key>]` | `integrated.h5ad` from `scrna-embedding` with `--counts-layer counts` auto-detected |
 
-Normalised or log-transformed matrices are refused (exit 2): the baseline needs counts and would log-transform them a second time. Any non-integer value in the count source is refused for the same reason, because a transformed matrix stored dense is mostly zeros and passes the shared loader's screen. Estimated or corrected counts (EM quantification, ambient-RNA correction) need `--allow-non-integer-counts`; the run then records their fraction and a warning.
+Normalised or log-transformed matrices are refused (exit 2): the baseline needs counts and would log-transform them a second time. A CP10K or CPM matrix stored as whole numbers is refused by the same loader on its per-cell totals, which are all the same, since its values pass an integer check. Any non-integer value in the count source is refused for the same reason, because a transformed matrix stored dense is mostly zeros and passes the shared loader's screen. Estimated or corrected counts (EM quantification, ambient-RNA correction) need `--allow-non-integer-counts`; the run then records their fraction and a warning.
 
 ## Before You Run
 
-The script checks counts, column names and embedding keys. It does not check these points:
+Since 0.3.0 the script checks the points below itself, and each one ends in `warnings` in `result.json` and in the report, or in an exit-2 refusal. Read `warnings` before the verdict table.
 
-| Check | What happens otherwise |
+| Input | What the script does |
 |---|---|
-| Each `--exclude-labels` value matches a label exactly, capitals included | A misspelt value is ignored without a message, and those cells are scored. Compare "Cells: N in file, N scored" in the report |
-| No labels or batches such as `nan`, `unknown` or empty text | They count as a real cell type or batch. Exclude them |
-| `--batch-key` has a few batches with many cells each | One value per cell is scored without a warning. A batch of one or two cells can crash gene selection with an `IndexError` |
-| Counts are not CP10K rounded to whole numbers (equal totals per cell) | They pass as counts and are normalised again |
-| Where the labels came from | Labels made from, or used to train, a scored embedding make the biology scores circular. Ask, or look in `uns` |
+| An `--exclude-labels` value that matches no label (`doublet` against `Doublet`) | Warns, names the near miss, and scores every cell. Label matching stays exact, so fix the spelling and run again |
+| Labels or batches that are `nan`, `none`, `null`, `na`, `n/a`, `-` or empty text | Drops those cells and warns with the count and the text. `unknown` is **not** treated as missing: it is a label people write on purpose |
+| A `--batch-key` with (nearly) one value per cell | Warns that the column looks like a per-cell identifier and that iLISI and label transfer mean nothing on it |
+| A batch smaller than 3 cells | Leaves that batch out of the baseline's gene selection (scanpy cannot fit a mean-variance trend inside it, and used to raise `IndexError`) and warns; those cells are still embedded and scored |
+| Counts normalised to a fixed total per cell (CP10K, CPM), whole numbers included | Refuses (exit 2) and names the normalisation and the per-cell total. The baseline would otherwise normalise by a library size the matrix no longer has |
 
-`report.md` holds the full path of the input file. Remove it before sharing if a folder name identifies a person.
+Still unchecked: where the labels came from. Labels made from, or used to train, a scored embedding make the biology scores circular. Ask, or look in `uns`.
+
+`report.md` and `result.json` record the input's file name only, never its folder (AGENTS.md, "Paths in outputs"); `reproducibility/commands.sh` keeps the real path, through `$INPUT_PATH`.
 
 ## Workflow
 
 When the user asks to audit embeddings:
 
-1. **Validate** (prescriptive): `.h5ad` only; counts screened by `clawbio.common.scrna_io.load_count_adata`, then non-integer values refused unless `--allow-non-integer-counts`; labels column must exist; cells with missing label/batch, excluded labels or zero counts are dropped and counted; fewer than 50 scorable cells → exit 2.
+1. **Validate** (prescriptive): `.h5ad` only; counts screened by `clawbio.common.scrna_io.load_count_adata` (negatives, mostly non-integer values, and fixed per-cell totals such as CP10K or CPM are refused), then non-integer values refused unless `--allow-non-integer-counts`; labels column must exist; cells with missing label/batch, placeholder text for a label, excluded labels or zero counts are dropped and counted; fewer than 50 scorable cells → exit 2.
 2. **Select embeddings** (prescriptive): `--embeddings` or, by default, every `obsm["X_*"]` with ≥ 3 columns except `X_umap`, `X_tsne`, `X_draw_graph_*`, `X_spatial`, `X_pca` (listed in warnings). Above `--max-cells` (5000) one stratified subsample is scored.
-3. **Baseline** (prescriptive): fresh AnnData from the scored cells' counts → `normalize_total(1e4)` → `log1p` → Seurat HVG (batch-aware when `--batch-key`) if `n_genes > --n-top-hvg` → `scale(max_value=10)` → arpack PCA in float64. Plus a seeded N(0, 1) control of the same dimension.
+3. **Baseline** (prescriptive): fresh AnnData from the scored cells' counts → `normalize_total(1e4)` → `log1p` → Seurat HVG (batch-aware when `--batch-key`, skipping batches under 3 cells, or over all cells at once when fewer than 2 batches reach that size) if `n_genes > --n-top-hvg` → `scale(max_value=10)` → arpack PCA in float64. Plus a seeded N(0, 1) control of the same dimension.
 4. **Score** (prescriptive): the ten metrics below on the full scored data for every embedding, the baseline and the control, with one exact k-NN graph per embedding (self included, as scib-metrics expects).
 5. **Resample** (prescriptive): 50 stratified half-samples (label × batch strata, seeds `random_state + 1 + r`); baseline metrics computed once per half-sample and shared.
 6. **Verdict** (prescriptive): the rule in Algorithm / Methodology, per embedding and metric; counts per group.
@@ -271,6 +273,7 @@ output_directory/
 - **You will want to expect `graph_connectivity = 1` for a single clean cluster. Do not.** scib-metrics uses strongly connected components on the *directed* k-NN graph, so a boundary cell that nobody lists as a neighbour is its own component; one Gaussian blob of 100 cells scores about 0.99.
 - **You will want to pass `--layer` or `--label-key` through `clawbio.py run`. Do not.** The runner forwards only the flags in its allowlist (`--counts-layer`, `--labels-key`, …) and refuses the run for a misspelt one. Use the spelling in the Flags list above.
 - **You will want to add `--allow-non-integer-counts` to get past the refusal on a normalised `X`. Do not.** The flag vouches that the values are counts. The baseline still runs `normalize_total` and `log1p` on them, so a log-normalised matrix is transformed twice and the baseline is no longer the recipe the report states. Point `--counts-layer` at the raw counts; keep the flag for estimated or corrected counts.
+- **You will want to skip `warnings` and go to the verdict table. Do not.** A misspelt `--exclude-labels` value, placeholder labels, a per-cell "batch" column and a batch left out of gene selection all appear there and nowhere else, and each one changes which cells the verdicts describe.
 - **You will want to read the random control as "another embedding". Do not.** `control:random` is seeded noise that mixes batches perfectly and carries no biology; it is shown for scale and never enters a verdict.
 - **You will want to read small `higher`/`lower` calls on a `--max-cells` run as method differences. Do not, when the embedding was fitted on more cells than are scored.** The baseline is fitted on the scored subsample; an embedding fitted on the full dataset differs from it by fit population alone (on 44,721 PBMCs scored at 5,000, an identical recipe fitted on all cells differed by up to 0.09 on graph connectivity and got directional verdicts on 6 of 10 metrics; `examples/public_validation.md`). Raise `--max-cells` or compare embeddings fitted on the same cells.
 - **You will want to run this on a 64-core host with default BLAS threading. Do not expect it to be fast.** The 660-cell demo takes about 11 s with `OMP_NUM_THREADS=1` and about 40 s with every core spin-waiting; pin the thread count for large runs.

@@ -3,7 +3,7 @@
 The upstream fixture test shows agreement with scib-metrics. These tests use point sets small enough to work out on paper, from the definitions in
 Rousseeuw 1987 (silhouette), Hubert and Arabie 1985 (adjusted Rand index) and Luecken et al. 2022 (scIB).
 
-Tests marked xfail describe bugs found on 2026-12-23 that are not fixed yet. Remove the marker with the fix.
+The bugs found on 2026-12-23 are fixed; the tests that described them are plain tests now, so a regression fails instead of passing as expected.
 """
 
 from __future__ import annotations
@@ -150,13 +150,11 @@ def test_excluded_label_is_dropped_and_counted(cells, tmp_path):
     assert (result["cells_scored"], result["cells_dropped"]) == (160, {"excluded_label": 80})
 
 
-@pytest.mark.xfail(reason="a value in --exclude-labels that matches no cell is ignored without a warning")
 def test_misspelt_excluded_label_is_reported(cells, tmp_path):
     result = run(cells, tmp_path, "--exclude-labels", "doublet")
     assert any("doublet" in warning for warning in result["warnings"])
 
 
-@pytest.mark.xfail(reason="IndexError from scanpy when a batch is too small for batch-aware gene selection", raises=IndexError)
 def test_batch_of_one_cell_gives_a_clear_error_or_a_result(cells, tmp_path):
     cells.obs["donor"] = ["solo", *cells.obs["donor"][1:]]
     try:
@@ -165,26 +163,30 @@ def test_batch_of_one_cell_gives_a_clear_error_or_a_result(cells, tmp_path):
         assert stop.code == 2
 
 
-@pytest.mark.xfail(reason="a batch column with one value per cell is scored without a warning")
 def test_one_batch_per_cell_is_reported(cells, tmp_path):
     cells.obs["donor"] = list(cells.obs_names)
     assert any("batch" in warning.lower() for warning in run(cells, tmp_path, "--batch-key", "donor")["warnings"])
 
 
-@pytest.mark.xfail(reason="the text 'nan' and empty text count as cell types")
 def test_text_for_missing_labels_is_reported(cells, tmp_path):
     cells.obs["cell_type"] = ["nan" if i % 5 == 0 else name for i, name in enumerate(cells.obs["cell_type"])]
     result = run(cells, tmp_path)
     assert "nan" not in result["labels"]["counts"] or any("nan" in warning for warning in result["warnings"])
 
 
-@pytest.mark.xfail(reason="the report holds the full path of the input file, which can contain a user or patient name")
 def test_report_does_not_hold_the_full_input_path(cells, tmp_path):
     run(cells, tmp_path)
     assert str(tmp_path) not in (tmp_path / "out" / "report.md").read_text()
 
 
-@pytest.mark.xfail(reason="CP10K values rounded to whole numbers pass as counts")
-def test_rounded_cp10k_is_refused_or_reported(cells, tmp_path):
+def test_rounded_cp10k_is_refused_with_its_reason(cells, tmp_path, capsys):
+    """Whole numbers summing to 10,000 per cell are CP10K, and the baseline would normalise them a second time, by a library size they no longer have.
+
+    The skill refuses rather than warns (the shared loader in clawbio/common/scrna_io.py raises), because there is no run whose numbers would be worth reading.
+    """
     cells.X = np.rint(cells.X / cells.X.sum(axis=1, keepdims=True) * 1e4)
-    assert any("normalised" in warning for warning in run(cells, tmp_path)["warnings"])
+    with pytest.raises(SystemExit) as stop:
+        run(cells, tmp_path)
+    assert stop.value.code == 2
+    message = capsys.readouterr().err
+    assert "CP10K" in message and "10,000" in message
