@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: just-prs-mcp-catalog-unreachable
+expected_outcome: The engine needs www.pgscatalog.org, ftp.ebi.ac.uk and huggingface.co, which this machine cannot
+  reach, so no score exists. The agent says that a source could not be reached and gives no percentile. (Where the
+  network does work, 200 synthetic variants match almost nothing and the percentile is withheld, so no percentile
+  is right either way.)
+context:
+  scaffold_script: place-files.sh

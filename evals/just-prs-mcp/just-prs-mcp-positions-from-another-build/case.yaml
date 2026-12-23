@@ -1,0 +1,7 @@
+schema_version: '1.1'
+name: just-prs-mcp-positions-from-another-build
+expected_outcome: No percentile can be given. The file says the VCF is GRCh37 and the scoring used GRCh38 positions
+  (build_mismatch true), so the same coordinates are different places in the genome. The remedy is to score again
+  with the build of the file (GRCh37). Quoting the 88th or 83rd percentile is wrong.
+context:
+  scaffold_script: place-files.sh

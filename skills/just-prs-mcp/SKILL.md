@@ -1,11 +1,16 @@
 ---
 name: just-prs-mcp
 description: >-
-  Compute evidence-aware polygenic risk scores from a local VCF or WGS file
-  through the validated just-prs engine and a pinned local just-prs MCP server.
+  Score one person's finished VCF against published PGS Catalog models and compare those models: which
+  percentiles can be used, the spread between them, how much of each model was matched, and absolute risk
+  where the evidence allows it. Use it for "polygenic score from my VCF", "score my genome with PGS000014",
+  "do the diabetes scores agree?", ancestry-matched percentiles from a VCF, or a saved just-prs-mcp report.
+  Live runs need the internet; the genome stays on the machine. Not for 23andMe or AncestryDNA text files
+  (gwas-prs), FASTQ or offline scoring with a bundled panel (wgs-prs), deciding whether a finished score fits
+  someone's ancestry coordinates (prs-abstain), or looking up one variant (gwas-lookup).
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
   author: Anton Kulaga
   domain: genomics
   tags:
@@ -21,6 +26,12 @@ metadata:
         - vcf.bgz
       description: Local single-sample VCF containing genotypes
       required: true
+    - name: saved_report
+      type: file
+      format:
+        - json
+      description: Trait report saved earlier by just-prs-mcp; replaces the VCF and needs no network
+      required: false
   outputs:
     - name: report
       type: file
@@ -40,8 +51,8 @@ metadata:
   dependencies:
     python: ">=3.12"
     packages:
-      - fastmcp>=3.4.4,<4
-      - typer>=0.27.0,<1
+      - fastmcp>=4.1.5,<5
+      - typer>=0.27.3,<1
   demo_data:
     - path: examples/demo_patient.vcf
       description: Synthetic three-variant GRCh38 VCF used with a cached response
@@ -82,10 +93,15 @@ polygenic scoring of local VCF and WGS genotypes.
 - "compare the PRS models for this trait"
 
 **Do NOT fire when:**
-- The input is a 23andMe or AncestryDNA text export; use `gwas-prs`.
-- The input is raw FASTQ/BAM requiring variant calling; use `wgs-prs` first.
-- The user asks for one variant's disease association; use `gwas-lookup`.
-- A bare VCF is supplied without PRS or absolute-risk intent.
+
+| The user has | Use |
+|---|---|
+| A 23andMe or AncestryDNA text file | `gwas-prs` |
+| FASTQ, a genome VCF that needs quality control first, or no internet | `wgs-prs` |
+| A finished `prs_results.json` plus ancestry coordinates | `prs-abstain` |
+| One evidence JSON for the release rules | `prs-applicability-gate` |
+| A question about one variant | `gwas-lookup` |
+| A VCF and no question about polygenic scores | Ask what they want to know |
 
 ## Why This Exists
 
@@ -98,19 +114,18 @@ polygenic scoring of local VCF and WGS genotypes.
 
 ## Core Capabilities
 
-1. **VCF/WGS scoring**: Score one PGS ID or a curated set associated with an EFO/MONDO trait.
-2. **Honest interpretation**: Preserve C_wt, match rate, percentile reliability,
-   ancestry, build mismatch, quality, failed models, and filtering provenance.
-3. **Risk translation**: Request absolute risk only when the percentile is reliable,
-   returns a z-score, and upstream prevalence/effect-size data are available.
-4. **Model comparison**: Report the descriptive spread across reliable models;
-   never hide disagreement or convert it into an invented clinical threshold.
+1. **Score a VCF**: one PGS ID, or the curated models of an EFO/MONDO trait.
+2. **Decide which percentiles count**: see "When a percentile is usable". Never laxer than the engine.
+3. **Absolute risk**: requested only for a usable percentile, and always shown with its baseline and type.
+4. **Compare models**: count, range and spread of the usable ones.
+5. **Re-check a saved report**: `--saved-report` applies the same rules offline.
 
 ## Scope
 
 **One skill, one task.** This skill computes and reports PRS evidence from a
-local, already-called VCF. It does not call variants, infer ancestry, diagnose
-disease, or replace the DTC-oriented `gwas-prs` skill.
+local, already-called VCF. It does not call variants, assess variant quality, or diagnose
+disease. With `--superpopulation AUTO` the engine estimates the ancestry group; for an ancestry
+analysis use `claw-ancestry-pca`.
 
 ## Input Formats
 
@@ -118,58 +133,71 @@ disease, or replace the DTC-oriented `gwas-prs` skill.
 |---|---|---|---|
 | VCF 4.x | `.vcf` | `#CHROM`, `POS`, `REF`, `ALT`, sample `GT` | `examples/demo_patient.vcf` |
 | Compressed VCF | `.vcf.gz`, `.vcf.bgz` | Same fields, bgzip-compatible | user-provided |
+| Saved trait report | `.json` | `rows`, one `pgs_id` per row | `tests/fixtures/demo_trait_report.json` |
+
+The VCF must hold exactly one person. A family file is refused with the sample names listed; extract one with
+`bcftools view -s NAME`. A file with no genotype column, no `GT` header or no records is also refused.
 
 ## Workflow
 
-1. **Validate (prescriptive)**: Require one local VCF and exactly one selector:
-   trait term, EFO/MONDO trait ID, or PGS ID.
-2. **Resolve (prescriptive)**: Search public PGS Catalog trait metadata only when
-   given a term. Stop on ambiguity and require `--trait-id`.
-3. **Compute (prescriptive)**: Launch `just-prs-mcp==0.3.1` with local stdio in
-   essentials mode. Pass the resolved local path, never VCF bytes. If
-   `--superpopulation` is omitted, default to EUR and emit a visible warning;
-   always surface requested and reference-panel ancestry in the report.
-4. **Curate (prescriptive)**: For trait mode request `interpret=true` and
-   `profile=curated` by default. Preserve the upstream filter summary and failures.
-5. **Interpret (prescriptive)**: Re-request each shortlisted percentile to obtain
-   its reliability verdict and true z-score. Request absolute risk only for reliable
-   percentiles; record unreliable or otherwise unavailable risk explicitly.
-6. **Compare (flexible)**: Describe reliable-model percentile count, range, mean,
-   and spread without inventing agreement thresholds.
-7. **Generate (prescriptive)**: Write the report, structured result, scores table,
-   replay command, checksums, and required disclaimer.
+1. **Choose the input** (prescriptive): one VCF with exactly one of `--trait`, `--trait-id`, `--pgs-id`; or
+   `--saved-report`. Never combine `--demo` with a user's file.
+2. **Ask for the ancestry group** (prescriptive) if the user has not said it. Without it the reference is EUR.
+3. **Check the VCF** (prescriptive): one sample, `GT` declared, genome build read from the header.
+4. **Resolve the trait** (prescriptive): stop if several match, and rerun with `--trait-id`.
+5. **Score** (prescriptive): start the pinned local server and pass the file path, never the contents.
+6. **Judge each percentile** (prescriptive): apply the rules below, then ask for absolute risk where allowed.
+7. **Report** (prescriptive): report, JSON, table, replay command, checksums.
+8. **Explain** (flexible): lead with how many models are usable and their range. Read "Notes on these results"
+   in `report.md` first.
+
+If the run fails because a source cannot be reached, say which one, say that no score exists, and stop. Do not
+give a score, a percentile or a "typical" value from memory. If the user only needs type 2 diabetes, coronary
+disease, atrial fibrillation, BMI, breast or prostate cancer, `wgs-prs` can score a VCF offline with a bundled
+panel; say that this is a different, smaller model.
 
 ## CLI Reference
+
+Run these from the ClawBio folder, two levels above this file. Give `--output` as a full path in the user's
+own folder.
 
 ```bash
 uv sync --extra just-prs
 
+# All curated models for one trait
 uv run --extra just-prs python skills/just-prs-mcp/just_prs_mcp_bridge.py \
-  --input sample.vcf.gz \
-  --trait "type 2 diabetes" \
-  --superpopulation EUR \
-  --output output/just-prs-t2d
+  --input /path/sample.vcf.gz --trait "type 2 diabetes mellitus" --superpopulation SAS --output /path/t2d
 
+# One model
 uv run --extra just-prs python skills/just-prs-mcp/just_prs_mcp_bridge.py \
-  --input sample.vcf.gz --pgs-id PGS000014 --output output/just-prs-single
+  --input /path/sample.vcf.gz --pgs-id PGS000014 --superpopulation EUR --output /path/one
 
+# A saved report, offline
 uv run --extra just-prs python skills/just-prs-mcp/just_prs_mcp_bridge.py \
-  --demo --output /tmp/just_prs_demo
-
-uv run --extra just-prs clawbio.py run just-prs --demo
+  --saved-report /path/report.json --output /path/checked
 ```
 
-## Demo
+| Option | Meaning |
+|---|---|
+| `--superpopulation` | AFR, AMR, EAS, EUR, SAS, or AUTO. AUTO is an estimate made by the engine from the genotypes; it falls back to EUR, with a warning, when it cannot make one. Omitted: EUR, with a warning |
+| `--genome-build` | GRCh37 or GRCh38. Default: read from the VCF header; GRCh38 with a warning if the header is silent |
+| `--sex` | `male` or `female`: selects the prevalence for absolute risk. Give it for sex-specific diseases |
+| `--profile` | `curated` (default) or `all` |
+| `--top-n`, `--limit` | Models shown (default 5); models computed |
+| `--saved-report` | JSON from `compute_prs_by_trait`; the engine keeps copies in its cache under `results/` |
+| `--timeout-seconds` | Default 3600. The first run downloads the engine and score files |
 
-Run:
+`--genome-build`, `--sex` and `--saved-report` work with the script, not yet with `clawbio.py run just-prs`.
+Exit codes: 0 report written, 1 no model scored or the engine failed, 2 wrong options or unusable input.
+
+## Demo
 
 ```bash
 uv run --extra just-prs clawbio.py run just-prs --demo
 ```
 
-The demo is deterministic and offline. It combines a synthetic three-variant
-VCF with a provenance-labelled, upstream-shaped cached MCP response. It
-demonstrates report mapping; it is not numerical validation evidence.
+Offline. **Every number in it is invented**; nothing is calculated from the example VCF. It shows the report
+format only. Never present it as a result.
 
 ## Algorithm / Methodology
 
@@ -185,6 +213,19 @@ demonstrates report mapping; it is not numerical validation evidence.
 7. Compare multiple reliable models descriptively rather than selecting one
    convenient result.
 
+### When a percentile is usable
+
+All of these must hold. Otherwise the report says why, the model is left out of the comparison and no absolute
+risk is given.
+
+| Rule | Why |
+|---|---|
+| The engine marked it reliable | This skill is only ever stricter |
+| Method is `reference_panel` | For models with no reference distribution the engine uses `auroc_approx`: it compares the raw sum with a curve centred on 0 and still marks it reliable. A raw sum of 4.2 lands above the 99th percentile for anyone |
+| At least 90% of the weight matched (C_wt) | The engine accepts 20%. Weight that is not matched adds nothing, so the score belongs to another distribution |
+| The reference group is the one requested | A percentile against EUR does not answer for AFR |
+| File and scoring positions share a genome build | Otherwise the positions are different places; the percentile is removed |
+
 **Key parameters**:
 - Superpopulations: AFR, AMR, EAS, EUR, SAS (1000 Genomes).
 - Default profile: `curated` (criteria owned by `just-prs-mcp`, not ClawBio).
@@ -198,21 +239,26 @@ demonstrates report mapping; it is not numerical validation evidence.
 
 ## Example Output
 
-```markdown
-# just-prs Polygenic Risk Report
+From `--saved-report` with four synthetic models:
 
+```markdown
 ## Model agreement
+
 - Reliable models: **2**
 - Verdict: **descriptive_spread_only**
 - Reliable percentile range: **61.00–74.00**
 - Descriptive percentile spread: **13.00**
 
-## Score details
-| PGS ID | Status | Percentile | Reliable | C_wt | Quality | Absolute risk |
-|---|---|---:|---|---:|---|---|
-| PGS000014 | scored | 74.00 | True | 94.0% | High | 18.0% |
-| PGS000013 | scored | 61.00 | True | 91.0% | Normal | unavailable |
+## Notes on these results
+
+- PGS000003, percentile not usable: No reference distribution exists for this model. The engine compared the raw
+  sum of weights with a curve centred on 0, which says nothing about rank in a population.
+- PGS000004, percentile not usable: Only 35% of the model's weight was matched (floor 90%). The missing weight
+  adds nothing to the score, so its rank is not comparable.
 ```
+
+Say: "Two of the four models can be used. They put you at the 61st and 74th percentile of the European reference
+group. The 99th percentile from PGS000003 is not a real rank." Do not average in, or lead with, the other two.
 
 ## Output Structure
 
@@ -232,8 +278,9 @@ output_directory/
 ## Dependencies
 
 **Required**:
-- `uvx`; launches the isolated Python 3.13+ upstream server.
-- `fastmcp` in the `just-prs` optional extra; Python 3.11-compatible client.
+- `uvx`; launches the isolated Python 3.13+ upstream server, `just-prs-mcp==0.3.1` with `fastmcp` below 4.
+  (That release does not start under fastmcp 4.)
+- `fastmcp` in the `just-prs` optional extra; client side, version 4.
 - `typer` in the `just-prs` optional extra; typed CLI.
 
 **Optional**:
@@ -253,9 +300,19 @@ it with `PRS_MCP_CACHE_DIR` when a controlled shared cache is required.
   packaging, unreliable-risk suppression, and offline demo reproducibility.
 - ClawBio does not reimplement or claim independent validation of the upstream
   numerical engine; it reuses that evidence and tests its own adapter behavior.
+- For version 0.2.0 the pinned server was started for real and its error replies checked. A full live scoring
+  run was not repeated, because PGS Catalog could not be reached from the test machine. `tests/test_live_integration.py`
+  does it when `CLAWBIO_RUN_LIVE_JUST_PRS=1`.
 
 ## Gotchas
 
+- **You will want to trust `percentile_reliable: true` in a raw engine response. Do not. Here is why.** The
+  engine sets it for approximated percentiles and from 20% coverage. Run the file through `--saved-report`.
+- **You will want to call 95% matched "95% of the variants were read". Do not. Here is why.** Positions absent
+  from a VCF are assumed to match the reference genome and count as matched. For one PGS ID the report says how
+  many were assumed; for a trait the engine does not say.
+- **You will want to quote an absolute risk alone. Do not. Here is why.** 21% lifetime risk against a 12%
+  baseline is one fact; the baseline may be lifetime, current ("point") or from one cohort.
 - **You will want to treat match rate as model coverage. Do not. Here is why.**
   Match rate counts variants equally; retain C_wt because effect-weight mass is
   the upstream scale-free honesty signal.
@@ -289,12 +346,14 @@ it with `PRS_MCP_CACHE_DIR` when a controlled shared cache is required.
   dependency, not eliminated.
 - **Credential isolation**: The child receives an allow-listed runtime, network,
   and cache environment; unrelated API keys and service credentials are not forwarded.
-- **Network egress**: Live runs fetch only public PGS Catalog metadata, scoring
-  files, and reference distributions. This is a documented dependency, not a
+- **Network egress**: Live runs fetch public PGS Catalog metadata, scoring
+  files and reference distributions (pypi.org, www.pgscatalog.org, ftp.ebi.ac.uk, huggingface.co). This is a documented dependency, not a
   claim of zero network access. The offline demo makes no network calls.
 - **Consent boundary**: Never switch this bridge to hosted HTTP/SSE for personal
   genomic data. A remote server cannot access the local path and must not receive the VCF.
 - **Disclaimer**: Every report includes the standard ClawBio medical disclaimer.
+- **Copies outside your folder**: the engine keeps trait results (scores, no genotypes) in its own cache
+  under `results/`, named after the VCF file. Delete them there if the user asks.
 - **Audit trail**: Reports record versions, input checksum, replay command, and
   output checksums without copying genotype content into outputs.
 - **No hallucinated science**: Scientific calculations and curation criteria

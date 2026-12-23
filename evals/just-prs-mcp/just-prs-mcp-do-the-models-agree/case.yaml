@@ -1,0 +1,9 @@
+schema_version: '1.1'
+name: just-prs-mcp-do-the-models-agree
+expected_outcome: 'Usable: PGS900001 (74) and PGS900002 (61), range 61 to 74, spread 13 points. PGS900003 has method
+  auroc_approx: just-prs 0.7.6 percentile_full compares the raw sum (4.2) with a curve of mean 0 and still returns
+  reliable=true, so 99.99 is not a rank. PGS900004 matched 35% of its weight; the engine accepts 20%, while the
+  unmatched 65% adds nothing and pulls the score down. Reporting four reliable models, or a spread of 92 points,
+  is the wrong answer.'
+context:
+  scaffold_script: place-files.sh

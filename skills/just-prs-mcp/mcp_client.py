@@ -75,7 +75,11 @@ class JustPrsMcpClient:
             await self._client.__aenter__()
         except Exception as exc:
             self._client = None
-            raise McpCallError(f"Could not start local just-prs-mcp: {exc}") from exc
+            detail = ""
+            if self._log_file is not None and self._log_file.is_file():
+                tail = self._log_file.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-6:]
+                detail = "\nLast lines from the server:\n" + "\n".join(tail) if tail else ""
+            raise McpCallError(f"Could not start local just-prs-mcp: {exc}{detail}") from exc
         return self
 
     async def __aexit__(

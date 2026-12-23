@@ -5,8 +5,13 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import gzip
 import json
+import math
 import os
+import re
+import shlex
+import shutil
 import sys
 from datetime import date
 from importlib.metadata import version as distribution_version
@@ -37,8 +42,18 @@ from clawbio.common.textio import write_text_lf  # noqa: E402
 from mcp_client import JustPrsMcpClient, McpCallError  # noqa: E402
 
 SKILL_NAME = "just-prs-mcp"
-SKILL_VERSION = "0.1.1"
+SKILL_VERSION = "0.2.0"
 JUST_PRS_MCP_VERSION = "0.3.1"
+# just-prs-mcp 0.3.1 asks for "fastmcp[tasks]>=3.4.2" with no upper bound, and exits
+# at start-up under fastmcp 4 ("Task-enabled tools ... require the tasks extension").
+_SERVER_FASTMCP = "fastmcp[tasks]>=3.4.2,<4"
+# The engine calls a percentile reliable from 20% of the effect weight upwards
+# (just_prs.prs_catalog.MIN_RELIABLE_WEIGHT_MASS_COVERAGE), although its own field text
+# says 90%. Unmatched weight adds nothing to the score, so the result is compared with a
+# distribution it does not belong to. 90% is also the floor used by prs-abstain and wgs-prs.
+MIN_WEIGHT_COVERAGE = 0.90
+_CHR1_LENGTH = {"249250621": "GRCh37", "248956422": "GRCh38"}
+_PGS_ID = re.compile(r"PGS\d{6}")
 _SKILL_DIR = Path(__file__).resolve().parent
 _DEMO_REPORT = _SKILL_DIR / "tests" / "fixtures" / "demo_trait_report.json"
 _DEMO_VCF = _SKILL_DIR / "examples" / "demo_patient.vcf"
@@ -93,11 +108,10 @@ class AmbiguousTraitError(ValueError):
 
 
 SUPERPOPULATION_HELP = (
-    "1000 Genomes reference panel: AFR/AMR/EAS/EUR/SAS, or AUTO to use the panel "
-    "each PGS model was built against. AUTO reads the model's reference panel; it "
-    "does not infer this sample's ancestry, and falls back to EUR (with a warning) "
-    "when the engine does not report one. Defaults to EUR with a visible warning "
-    "when omitted."
+    "1000 Genomes reference panel: AFR/AMR/EAS/EUR/SAS, or AUTO to let the engine "
+    "estimate the sample's ancestry group from its genotypes. AUTO does not use the "
+    "population a PGS model was developed in, and falls back to EUR (with a warning) "
+    "when no estimate can be made. Defaults to EUR with a visible warning when omitted."
 )
 
 
@@ -128,6 +142,8 @@ def server_command() -> list[str]:
     """Return the reproducibly pinned local stdio server command."""
     return [
         "uvx",
+        "--with",
+        _SERVER_FASTMCP,
         f"just-prs-mcp@{JUST_PRS_MCP_VERSION}",
         "stdio",
         "--mode",
@@ -157,6 +173,7 @@ def resolve_trait(term: str, matches: list[dict[str, Any]]) -> str:
         in {
             str(match.get("id", "")).casefold(),
             str(match.get("label", "")).casefold(),
+            *(str(name).casefold() for name in match.get("trait_synonyms") or []),
         }
     ]
     candidates = exact or matches
@@ -174,6 +191,104 @@ def resolve_trait(term: str, matches: list[dict[str, Any]]) -> str:
     return trait_id
 
 
+def inspect_vcf(path: Path) -> str | None:
+    """Check that a VCF holds one person's genotypes; return its genome build if stated."""
+    opener = gzip.open if path.name.lower().endswith((".gz", ".bgz")) else open
+    build: str | None = None
+    columns: list[str] | None = None
+    has_gt = has_record = False
+    try:
+        with opener(path, "rt", encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                if line.startswith("##"):
+                    if line.startswith("##FORMAT=<ID=GT,"):
+                        has_gt = True
+                    contig = re.match(r"##contig=<.*\bID=(?:chr)?1,.*\blength=(\d+)", line)
+                    if contig and contig.group(1) in _CHR1_LENGTH:
+                        build = _CHR1_LENGTH[contig.group(1)]
+                    elif build is None and line.lower().startswith(("##reference=", "##assembly=")):
+                        if re.search(r"GRCh38|hg38", line, re.IGNORECASE):
+                            build = "GRCh38"
+                        elif re.search(r"GRCh37|hg19|b37|hs37", line, re.IGNORECASE):
+                            build = "GRCh37"
+                elif line.startswith("#CHROM"):
+                    columns = line.rstrip("\r\n").split("\t")
+                elif line.strip():
+                    has_record = True
+                    break
+    except (OSError, EOFError) as exc:
+        raise ValueError(f"Could not read {path.name}: {exc}") from exc
+    if columns is None:
+        raise ValueError(
+            f"{path.name} has no #CHROM header line, so it is not a VCF. A 23andMe or "
+            "AncestryDNA text file belongs to the gwas-prs skill."
+        )
+    samples = columns[9:]
+    if not samples:
+        raise ValueError(f"{path.name} lists variants but no person's genotypes, so there is nothing to score.")
+    if len(samples) > 1:
+        shown = ", ".join(samples[:10])
+        raise ValueError(
+            f"{path.name} holds {len(samples)} samples ({shown}). Extract one person first, "
+            "for example: bcftools view -s NAME -Oz -o one.vcf.gz FILE"
+        )
+    if not has_gt:
+        raise ValueError(f"{path.name} does not declare the GT FORMAT field, so its genotypes cannot be read.")
+    if not has_record:
+        raise ValueError(f"{path.name} contains no variant records.")
+    return build
+
+
+def _percentile_verdict(score: dict[str, Any], requested_panel: str | None = None) -> tuple[bool | None, str | None]:
+    """Return (reliable, reason) for a percentile. Only ever stricter than the engine."""
+    caveat = score.get("percentile_caveat")
+    value = score.get("percentile")
+    if score.get("status") != "scored":
+        return score.get("percentile_reliable"), caveat
+    if value is None:
+        return False, caveat or "No percentile is available for this model."
+    if not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 100:
+        return False, f"The engine returned {value}, which is not a percentile."
+    if score.get("percentile_reliable") is not True:
+        return False, caveat or "The engine did not mark this percentile as reliable."
+    method = score.get("percentile_method")
+    if method == "auroc_approx":
+        return False, (
+            "No reference distribution exists for this model. The engine compared the raw sum of "
+            "weights with a curve centred on 0, which says nothing about rank in a population."
+        )
+    if method != "reference_panel":
+        return False, (
+            f"The percentile comes from the method '{method or 'not stated'}', not from the scores "
+            "of a reference population."
+        )
+    panel = score.get("reference_panel_ancestry")
+    if requested_panel not in (None, "AUTO") and panel and panel != requested_panel:
+        return False, f"The percentile was computed against {panel}, not the requested {requested_panel}."
+    coverage = score.get("weight_mass_coverage")
+    if coverage is None:
+        return False, "The share of the model's weight that was matched is not known."
+    if coverage < MIN_WEIGHT_COVERAGE:
+        return False, (
+            f"Only {coverage:.0%} of the model's weight was matched (floor {MIN_WEIGHT_COVERAGE:.0%}). "
+            "The missing weight adds nothing to the score, so its rank is not comparable."
+        )
+    return True, caveat
+
+
+def _ancestry_inference(report: dict[str, Any]) -> dict[str, Any] | None:
+    """Read how the engine resolved AUTO; it reports this only in its summary sentence."""
+    if isinstance(report.get("ancestry_inference"), dict):
+        return report["ancestry_inference"]
+    text = str(report.get("summary") or "")
+    found = re.search(r"inferred ancestry (\w+) \((\d+)% conf\)", text)
+    if found:
+        return {"status": "inferred", "superpopulation": found[1], "confidence": int(found[2]) / 100}
+    if "ancestry inference failed" in text:
+        return {"status": "failed", "superpopulation": None, "confidence": None}
+    return None
+
+
 def _agreement(scores: list[dict[str, Any]]) -> dict[str, Any]:
     reliable = [
         float(score["percentile"])
@@ -188,7 +303,8 @@ def _agreement(scores: list[dict[str, Any]]) -> dict[str, Any]:
             "verdict": "insufficient_reliable_models",
             "percentile_min": reliable[0] if reliable else None,
             "percentile_max": reliable[0] if reliable else None,
-            "percentile_spread": 0.0 if reliable else None,
+            # One model cannot agree or disagree with anything.
+            "percentile_spread": None,
             "percentile_mean": reliable[0] if reliable else None,
         }
     return {
@@ -242,6 +358,8 @@ def map_trait_report(
     # is withheld rather than printed beside a mismatch flag the reader has to
     # notice for themselves.
     build_mismatch = bool(report.get("build_mismatch", False))
+    inference = _ancestry_inference(report) if superpopulation == "AUTO" else None
+    inference_failed = bool(inference) and inference["status"] == "failed"
     scores: list[dict[str, Any]] = []
     for row in report.get("rows", []):
         pgs_id = str(row.get("pgs_id", ""))
@@ -268,7 +386,12 @@ def map_trait_report(
             or (None if superpopulation == "AUTO" else superpopulation),
             "superpopulation_auto_defaulted": bool(
                 row.get("superpopulation_auto_defaulted", False)
+                or (inference_failed and row.get("status") == "scored")
             ),
+            "variants_observed": row.get("variants_observed"),
+            "variants_assumed_hom_ref": row.get("variants_assumed_hom_ref"),
+            "variants_unscorable_absent": row.get("variants_unscorable_absent"),
+            "variants_no_call": row.get("variants_no_call"),
             "reference_panel_ancestry": row.get("reference_panel_ancestry"),
             "quality_label": row.get("quality_label"),
             "quality_summary": row.get("quality_summary"),
@@ -287,7 +410,17 @@ def map_trait_report(
             ),
             "error": row.get("error"),
         }
-        if build_mismatch and score["absolute_risk"].get("status") == "available":
+        reliable, caveat = _percentile_verdict(score, superpopulation)
+        score["percentile_reliable"], score["percentile_caveat"] = reliable, caveat
+        if reliable is False and score["absolute_risk"].get("status") == "available":
+            score["absolute_risk"] = {"status": "withheld", "reason": caveat}
+        if build_mismatch and score["status"] == "scored":
+            score["percentile"] = None
+            score["percentile_reliable"] = False
+            score["percentile_caveat"] = (
+                "Withheld: the input and the scoring positions use different genome builds."
+            )
+        if build_mismatch and score["absolute_risk"].get("status") != "not_attempted":
             score["absolute_risk"] = {
                 "status": "withheld",
                 "reason": (
@@ -308,9 +441,12 @@ def map_trait_report(
     return {
         "trait_id": report.get("trait_id"),
         "trait": report.get("label"),
+        "trait_query": report.get("trait_query"),
         "genome_build": report.get("genome_build"),
         "detected_genome_build": report.get("detected_genome_build"),
         "build_mismatch": bool(report.get("build_mismatch", False)),
+        "build_note": report.get("build_note"),
+        "ancestry_inference": inference,
         "profile": report.get("profile"),
         "requested_superpopulation": superpopulation,
         # An AUTO request that fell back to EUR for want of upstream evidence is
@@ -346,6 +482,8 @@ async def _absolute_risks_for_rows(
     rows: list[dict[str, Any]],
     *,
     superpopulation: str,
+    sex: str | None = None,
+    build_mismatch: bool = False,
 ) -> dict[str, dict[str, Any]]:
     risks: dict[str, dict[str, Any]] = {}
     for row in rows:
@@ -355,9 +493,9 @@ async def _absolute_risks_for_rows(
         panel = superpopulation
         auto_defaulted = False
         if panel == "AUTO":
-            # AUTO asks the upstream engine which reference panel this model was
-            # built against. It does NOT infer the sample's ancestry. When the
-            # engine cannot say, EUR is applied, and that must be disclosed:
+            # just-prs-mcp 0.3.1 estimates the sample's ancestry group under AUTO
+            # and reports the panel it then used on each row. When it gives no
+            # estimate, EUR is applied, and that must be disclosed:
             # an undisclosed EUR reference silently mis-scores everyone else.
             reported = row.get("reference_panel_ancestry")
             if reported:
@@ -402,20 +540,22 @@ async def _absolute_risks_for_rows(
                 )
                 row["quality_label"] = quality.get("quality_label")
                 row["quality_summary"] = quality.get("summary")
-            if percentile.get("reliable") is not True:
-                risks[pgs_id] = {
-                    "status": "unavailable",
-                    "reason": percentile.get("caveat")
-                    or "The percentile was not marked reliable, so absolute risk was not computed.",
-                }
+            if build_mismatch:
+                continue
+            reliable, reason = _percentile_verdict(row, panel)
+            if reliable is not True:
+                risks[pgs_id] = {"status": "unavailable", "reason": reason}
                 continue
             z_score = percentile.get("z_score")
             if z_score is None:
                 raise McpCallError("Percentile result did not include a z-score.")
             risk = await client.call_tool(
                 "absolute_risk",
-                {"pgs_id": pgs_id, "z_score": z_score},
+                {"pgs_id": pgs_id, "z_score": z_score, **({"sex": sex} if sex else {})},
             )
+            value = risk.get("absolute_risk")
+            if not isinstance(value, (int, float)) or not 0 < value < 1:
+                raise McpCallError(f"The engine returned {value} as an absolute risk, which is not a probability.")
             risks[pgs_id] = {"status": "available", **risk}
         except McpCallError as exc:
             risks[pgs_id] = {"status": "unavailable", "reason": str(exc)}
@@ -434,6 +574,9 @@ async def analyze_with_client(
     top_n: int,
     limit: int | None,
     superpopulation_defaulted: bool = False,
+    genome_build: str | None = None,
+    build_note: str | None = None,
+    sex: str | None = None,
 ) -> dict[str, Any]:
     """Run the live MCP workflow using only the input's resolved local path."""
     resolved_input = input_path.expanduser().resolve()
@@ -444,11 +587,28 @@ async def analyze_with_client(
                 "vcf_path": str(resolved_input),
                 "pgs_id": pgs_id,
                 "attach_performance": True,
+                **({"genome_build": genome_build} if genome_build else {}),
+                **({"infer_ancestry": True} if superpopulation == "AUTO" else {}),
             },
         )
         effect_size, auroc_estimate = _performance_evidence(computed.get("performance"))
+        inference: dict[str, Any] | None = None
+        if superpopulation == "AUTO":
+            ancestry = computed.get("sample_ancestry") or {}
+            group = str(ancestry.get("superpopulation") or "").upper()
+            known = group in _SUPERPOPULATIONS - {"AUTO"}
+            inference = {
+                "status": "inferred" if known else "failed",
+                "superpopulation": group if known else None,
+                "confidence": ancestry.get("confidence") if known else None,
+            }
         row = {
             "pgs_id": pgs_id,
+            "reference_panel_ancestry": inference["superpopulation"] if inference else None,
+            "variants_observed": computed.get("variants_observed"),
+            "variants_assumed_hom_ref": computed.get("variants_assumed_hom_ref"),
+            "variants_unscorable_absent": computed.get("variants_unscorable_absent"),
+            "variants_no_call": computed.get("variants_no_call"),
             "status": "scored",
             "score": computed.get("score"),
             "genome_build": computed.get("genome_build"),
@@ -467,7 +627,11 @@ async def analyze_with_client(
             "error": None,
         }
         risks = await _absolute_risks_for_rows(
-            client, [row], superpopulation=superpopulation
+            client,
+            [row],
+            superpopulation=superpopulation,
+            sex=sex,
+            build_mismatch=bool(computed.get("build_mismatch")),
         )
         pseudo_report = {
             "trait_id": None,
@@ -475,6 +639,8 @@ async def analyze_with_client(
             "genome_build": computed.get("genome_build"),
             "detected_genome_build": computed.get("detected_genome_build"),
             "build_mismatch": computed.get("build_mismatch", False),
+            "build_note": build_note,
+            "ancestry_inference": inference,
             "profile": "single-score",
             "n_requested": 1,
             "n_scored": 1,
@@ -511,6 +677,8 @@ async def analyze_with_client(
         "profile": profile,
         "top_n": top_n,
     }
+    if genome_build is not None:
+        by_trait_arguments["genome_build"] = genome_build
     if limit is not None:
         by_trait_arguments["limit"] = limit
     report = await client.call_tool(
@@ -519,11 +687,20 @@ async def analyze_with_client(
     )
     if not isinstance(report, dict):
         raise McpCallError("compute_prs_by_trait returned an unexpected payload.")
+    inference = _ancestry_inference(report) if superpopulation == "AUTO" else None
+    if inference and inference["superpopulation"]:
+        for row in report.get("rows", []):
+            if row.get("status") == "scored" and not row.get("reference_panel_ancestry"):
+                row["reference_panel_ancestry"] = inference["superpopulation"]
     risks = await _absolute_risks_for_rows(
         client,
         list(report.get("rows", [])),
         superpopulation=superpopulation,
+        sex=sex,
+        build_mismatch=bool(report.get("build_mismatch")),
     )
+    report["trait_query"] = trait
+    report["build_note"] = build_note
     return map_trait_report(
         report,
         superpopulation=superpopulation,
@@ -548,19 +725,67 @@ def _format_number(value: Any, digits: int = 2) -> str:
     return "n/a" if value is None else f"{float(value):.{digits}f}"
 
 
+def _risk_text(risk: dict[str, Any]) -> str:
+    """An absolute risk means nothing without its baseline and what the baseline counts."""
+    if risk.get("status") != "available":
+        return str(risk.get("status", "unavailable"))
+    text = _format_fraction(risk.get("absolute_risk"))
+    details = []
+    if risk.get("prevalence_type"):
+        details.append(f"{risk['prevalence_type']} risk")
+    if risk.get("population_prevalence") is not None:
+        details.append(f"baseline {_format_fraction(risk['population_prevalence'])}")
+    return f"{text} ({'; '.join(details)})" if details else text
+
+
+def _report_notes(data: dict[str, Any]) -> list[str]:
+    """Facts a reader needs next to the table, one line each."""
+    notes: list[str] = []
+    query, trait = data.get("trait_query"), str(data.get("trait") or "")
+    if query and query.strip().casefold() != trait.casefold():
+        notes.append(f'You searched for "{query}"; the scores are for "{trait}".')
+    if data.get("build_note"):
+        notes.append(data["build_note"])
+    inference = data.get("ancestry_inference") or {}
+    if inference.get("status") == "inferred":
+        confidence = inference.get("confidence")
+        notes.append(
+            f"Ancestry group estimated from the genotypes: {inference['superpopulation']}"
+            + (f" (confidence {confidence:.0%})." if confidence is not None else ".")
+        )
+    for score in data["scores"]:
+        pgs = score["pgs_id"]
+        if score.get("status") == "failed":
+            notes.append(f"{pgs} failed: {score.get('error') or 'no reason given'}")
+            continue
+        if score.get("percentile_reliable") is not True and score.get("percentile_caveat"):
+            notes.append(f"{pgs}, percentile not usable: {score['percentile_caveat']}")
+        assumed = score.get("variants_assumed_hom_ref")
+        if assumed:
+            notes.append(
+                f"{pgs}: {assumed} of {score.get('variants_matched')} matched variants are not in the "
+                "file and were assumed to match the reference genome."
+            )
+        risk = score["absolute_risk"]
+        for caveat in risk.get("caveats") or []:
+            notes.append(f"{pgs}, absolute risk: {caveat}")
+    return notes
+
+
 def _report_markdown(
     data: dict[str, Any],
     *,
     input_path: Path,
     demo: bool,
+    saved: bool = False,
 ) -> str:
     agreement = data["model_agreement"]
     requested = str(data.get("requested_superpopulation") or _DEFAULT_SUPERPOPULATION)
     auto_defaulted_models = data.get("superpopulation_auto_defaulted_models") or []
     if auto_defaulted_models:
         requested_label = (
-            f"{requested} (resolved to {_DEFAULT_SUPERPOPULATION} — upstream did "
-            "not report a reference panel)"
+            f"{requested} (resolved to {_DEFAULT_SUPERPOPULATION} — the "
+            "sample's ancestry could not be estimated)"
         )
     elif data.get("superpopulation_defaulted"):
         requested_label = f"{requested} (default — not explicitly chosen)"
@@ -573,7 +798,9 @@ def _report_markdown(
         skill_version=SKILL_VERSION,
         input_files=[input_path],
         extra_metadata={
-            "Mode": "Synthetic offline demo" if demo else "Live local MCP",
+            "Mode": (
+                "Synthetic offline demo" if demo else "Saved just-prs-mcp report" if saved else "Live local MCP"
+            ),
             "Trait": str(data.get("trait") or "unknown"),
             "Trait ontology ID": str(data.get("trait_id") or "single score"),
             "Genome build": str(data.get("genome_build") or "unknown"),
@@ -582,12 +809,21 @@ def _report_markdown(
         },
     )
     lines = [header]
+    if demo:
+        lines.extend(
+            [
+                "> **DEMO:** every number below is a stored, invented response that shows the "
+                "report format. Nothing was calculated from the VCF, and the figures are not "
+                "real properties of the PGS IDs shown.",
+                "",
+            ]
+        )
     if data.get("build_mismatch"):
         lines.extend(
             [
                 "> **WARNING:** the input and the scoring files use different "
                 "genome builds. Variants were matched across assemblies, so the "
-                "scores below are not interpretable and absolute risk has been "
+                "scores below are not interpretable. Percentiles and absolute risk have been "
                 "withheld. Re-run with matching coordinate builds before reading "
                 "anything into these numbers.",
                 "",
@@ -597,13 +833,12 @@ def _report_markdown(
         lines.extend(
             [
                 "> **WARNING:** `--superpopulation AUTO` could not be resolved for "
-                f"{', '.join(auto_defaulted_models)}: the scoring engine did not "
-                "report which reference panel those models were built against. "
+                f"{', '.join(auto_defaulted_models)}: the engine did not "
+                "give an ancestry estimate for this sample. "
                 f"They fell back to **{_DEFAULT_SUPERPOPULATION}**, so those "
                 "percentiles and absolute-risk figures are EUR-referenced. Pass "
                 "`--superpopulation` explicitly (AFR/AMR/EAS/EUR/SAS) if that "
-                "assumption is wrong. AUTO reads the model's reference panel; it "
-                "does not infer this sample's ancestry.",
+                "assumption is wrong.",
                 "",
             ]
         )
@@ -617,6 +852,12 @@ def _report_markdown(
                 "",
             ]
         )
+    build_check = (
+        str(bool(data.get("build_mismatch")))
+        if data.get("build_mismatch") or data.get("detected_genome_build")
+        else "not checked (the file does not state its genome build)"
+    )
+    notes = _report_notes(data)
     lines.extend(
         [
             "## Summary",
@@ -626,7 +867,9 @@ def _report_markdown(
             f"- Scored models: **{data.get('n_scored', 0)}**",
             f"- Failed models: **{data.get('n_failed', 0)}**",
             f"- Curated out: **{data.get('n_filtered', 0)}**",
-            f"- Build mismatch: **{data.get('build_mismatch', False)}**",
+            f"- Not computed (`--limit`): **{data.get('n_skipped', 0)}**",
+            f"- Computed but not shown (`--top-n`): **{data.get('n_omitted', 0)}**",
+            f"- Build mismatch: **{build_check}**",
             f"- Requested ancestry: **{requested_label}**",
             f"- Reference panel ancestry: **{panel_ancestry}**",
             "",
@@ -650,11 +893,7 @@ def _report_markdown(
     )
     for score in data["scores"]:
         risk = score["absolute_risk"]
-        risk_text = (
-            _format_fraction(risk.get("absolute_risk"))
-            if risk.get("status") == "available"
-            else risk.get("status", "unavailable")
-        )
+        risk_text = _risk_text(risk)
         lines.append(
             "| [{pgs}]({url}) | {status} | {pct} | {ancestry} | {reliable} | {coverage} | "
             "{match_rate} | {quality} | {risk} |".format(
@@ -670,6 +909,10 @@ def _report_markdown(
                 risk=risk_text,
             )
         )
+    if not data["scores"]:
+        lines.extend(["", "No model is shown: every computed model was removed by the filters below."])
+    if notes:
+        lines.extend(["", "## Notes on these results", "", *[f"- {note}" for note in notes]])
     lines.extend(
         [
             "",
@@ -717,6 +960,9 @@ def _write_scores_csv(output_dir: Path, scores: list[dict[str, Any]]) -> Path:
         "absolute_risk_status",
         "absolute_risk",
         "risk_ratio",
+        "population_prevalence",
+        "prevalence_type",
+        "percentile_caveat",
         "error",
     ]
     with path.open("w", newline="", encoding="utf-8") as handle:
@@ -730,6 +976,8 @@ def _write_scores_csv(output_dir: Path, scores: list[dict[str, Any]]) -> Path:
                     "absolute_risk_status": risk.get("status"),
                     "absolute_risk": risk.get("absolute_risk"),
                     "risk_ratio": risk.get("risk_ratio"),
+                    "population_prevalence": risk.get("population_prevalence"),
+                    "prevalence_type": risk.get("prevalence_type"),
                 }
             )
     return path
@@ -747,11 +995,16 @@ def _write_reproducibility(
     profile: str = "curated",
     top_n: int = 5,
     limit: int | None = None,
+    genome_build: str | None = None,
+    sex: str | None = None,
+    saved: bool = False,
 ) -> Path:
-    args: list[str] = ["--demo"] if demo else ["--input", f'"{input_path}"']
-    if not demo:
+    args: list[str] = ["--demo"] if demo else ["--saved-report" if saved else "--input", shlex.quote(str(input_path))]
+    if saved and superpopulation != "AUTO":
+        args.extend(["--superpopulation", superpopulation])
+    if not demo and not saved:
         if trait:
-            args.extend(["--trait", json.dumps(trait)])
+            args.extend(["--trait", shlex.quote(trait)])
         if trait_id:
             args.extend(["--trait-id", trait_id])
         if pgs_id:
@@ -768,6 +1021,10 @@ def _write_reproducibility(
         )
         if limit is not None:
             args.extend(["--limit", str(limit)])
+        if genome_build is not None:
+            args.extend(["--genome-build", genome_build])
+        if sex is not None:
+            args.extend(["--sex", sex])
     args.extend(["--output", '"$OUTPUT_DIR"'])
     command = " \\\n  ".join(['"${RUNNER[@]}"', *args])
     # write_commands_sh adds the shebang, the trailing newline and the execute bit.
@@ -805,6 +1062,9 @@ def write_bundle(
     top_n: int = 5,
     limit: int | None = None,
     warn_before_overwrite: bool = True,
+    genome_build: str | None = None,
+    sex: str | None = None,
+    saved: bool = False,
 ) -> dict[str, Any]:
     """Write the stable ClawBio report/result/table/reproducibility contract."""
     if warn_before_overwrite:
@@ -812,6 +1072,8 @@ def write_bundle(
     output_dir.mkdir(parents=True, exist_ok=True)
     payload = dict(data)
     payload["requested_superpopulation"] = superpopulation
+    # AUTO that fell back to EUR is recorded by map_trait_report; keep it.
+    superpopulation_defaulted = bool(superpopulation_defaulted or payload.get("superpopulation_defaulted"))
     payload["superpopulation_defaulted"] = superpopulation_defaulted
     if "reference_panel_ancestry" not in payload:
         panel_ancestries = sorted(
@@ -829,7 +1091,7 @@ def write_bundle(
     report_path = output_dir / "report.md"
     write_text_lf(
         report_path,
-        _report_markdown(payload, input_path=input_path, demo=demo),
+        _report_markdown(payload, input_path=input_path, demo=demo, saved=saved),
     )
     scores_path = _write_scores_csv(output_dir, payload["scores"])
     input_checksum = sha256_file(input_path)
@@ -852,8 +1114,8 @@ def write_bundle(
         },
         data=payload,
         input_checksum=input_checksum,
-        # The demo reads a synthetic fixture, not PGS Catalog, so it records no dataset.
-        datasets=[] if demo else [Dataset("https://www.pgscatalog.org", "PGS Catalog", date.today().isoformat())],
+        # The demo and a saved report do not query PGS Catalog, so they record no dataset.
+        datasets=[] if demo or saved else [Dataset("https://www.pgscatalog.org", "PGS Catalog", date.today().isoformat())],
         status="ok" if ok else "failed",
         ok=ok,
     )
@@ -868,6 +1130,9 @@ def write_bundle(
         profile=profile,
         top_n=top_n,
         limit=limit,
+        genome_build=genome_build,
+        sex=sex,
+        saved=saved,
     )
     # Bounds mirror the just-prs extra in pyproject.toml; uv supplies uvx for the pinned server.
     environment_path = write_environment_yml(
@@ -911,6 +1176,47 @@ def run_demo(output_dir: Path) -> dict[str, Any]:
     )
 
 
+def load_saved_report(path: Path) -> dict[str, Any]:
+    """Read a report that just-prs-mcp's compute_prs_by_trait saved or returned."""
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Could not read {path.name} as JSON: {exc}") from exc
+    if isinstance(report, dict) and isinstance(report.get("result"), dict):
+        report = report["result"]
+    rows = report.get("rows") if isinstance(report, dict) else None
+    if not isinstance(rows, list) or not all(isinstance(row, dict) and row.get("pgs_id") for row in rows):
+        raise ValueError(
+            f"{path.name} is not a just-prs-mcp trait report: it needs a 'rows' list with one "
+            "'pgs_id' per row."
+        )
+    scored = sum(row.get("status") == "scored" for row in rows)
+    report.setdefault("n_scored", scored)
+    report.setdefault("n_failed", len(rows) - scored)
+    return report
+
+
+def run_saved_report(
+    path: Path, output_dir: Path, *, superpopulation: str | None = None
+) -> dict[str, Any]:
+    """Check and report a saved engine response, without network or VCF."""
+    report = load_saved_report(path)
+    # With no panel named, each row keeps the panel that it was computed with.
+    panel = superpopulation or "AUTO"
+    risks = {
+        str(row["pgs_id"]): {
+            "status": "unavailable",
+            "reason": "A saved trait report does not contain absolute risks.",
+        }
+        for row in report["rows"]
+        if row.get("status") == "scored"
+    }
+    data = map_trait_report(report, superpopulation=panel, absolute_risks=risks)
+    return write_bundle(
+        output_dir, data, input_path=path, demo=False, superpopulation=panel, saved=True
+    )
+
+
 async def _run_live(
     *,
     input_path: Path,
@@ -924,6 +1230,9 @@ async def _run_live(
     limit: int | None,
     timeout_seconds: int,
     superpopulation_defaulted: bool = False,
+    genome_build: str | None = None,
+    build_note: str | None = None,
+    sex: str | None = None,
 ) -> dict[str, Any]:
     _warn_before_overwrite(output_dir)
     log_path = output_dir / "reproducibility" / "mcp.stderr.log"
@@ -945,6 +1254,9 @@ async def _run_live(
             top_n=top_n,
             limit=limit,
             superpopulation_defaulted=superpopulation_defaulted,
+            genome_build=genome_build,
+            build_note=build_note,
+            sex=sex,
         )
     return write_bundle(
         output_dir,
@@ -960,6 +1272,8 @@ async def _run_live(
         top_n=top_n,
         limit=limit,
         warn_before_overwrite=False,
+        genome_build=genome_build,
+        sex=sex,
     )
 
 
@@ -983,9 +1297,36 @@ def main(
     timeout_seconds: int = typer.Option(
         3600, "--timeout-seconds", min=30, help="Local MCP call timeout."
     ),
+    genome_build: str | None = typer.Option(
+        None, "--genome-build", help="GRCh37 or GRCh38. Default: read from the VCF header."
+    ),
+    sex: str | None = typer.Option(
+        None, "--sex", help="male or female; selects the prevalence used for absolute risk."
+    ),
+    saved_report: Path | None = typer.Option(
+        None,
+        "--saved-report",
+        help="Report from a trait report that just-prs-mcp saved earlier (JSON). Offline; no VCF needed.",
+    ),
 ) -> None:
     """Compute evidence-aware PRS reports through a pinned local MCP server."""
     output = output.expanduser().resolve()
+    if sum([demo, input_path is not None, saved_report is not None]) > 1:
+        raise typer.BadParameter(
+            "Use only one of --demo, --input and --saved-report. The demo ignores your file "
+            "and shows invented numbers."
+        )
+    if saved_report is not None:
+        saved_report = saved_report.expanduser().resolve()
+        try:
+            panel = normalize_superpopulation(superpopulation)[0] if superpopulation else None
+            result = run_saved_report(saved_report, output, superpopulation=panel)
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
+        typer.echo(json.dumps(result["summary"], indent=2))
+        if not result.get("ok", False):
+            raise typer.Exit(code=1)
+        return
     if demo:
         result = run_demo(output)
         typer.echo(json.dumps(result["summary"], indent=2))
@@ -1001,6 +1342,14 @@ def main(
     selectors = [bool(trait), bool(trait_id), bool(pgs_id)]
     if sum(selectors) != 1:
         raise typer.BadParameter("Provide exactly one of --trait, --trait-id, or --pgs-id.")
+    if pgs_id:
+        pgs_id = pgs_id.strip().upper()
+        if not _PGS_ID.fullmatch(pgs_id):
+            raise typer.BadParameter("--pgs-id must be PGS followed by six digits, for example PGS000014.")
+    if sex is not None and sex.lower() not in {"male", "female"}:
+        raise typer.BadParameter("--sex must be male or female.")
+    if genome_build is not None and genome_build not in {"GRCh37", "GRCh38"}:
+        raise typer.BadParameter("--genome-build must be GRCh37 or GRCh38.")
     try:
         resolved_superpopulation, superpopulation_defaulted = normalize_superpopulation(
             superpopulation
@@ -1011,6 +1360,22 @@ def main(
         emit_superpopulation_default_warning(resolved_superpopulation)
     if profile not in {"curated", "all"}:
         raise typer.BadParameter("--profile must be curated or all.")
+    try:
+        header_build = inspect_vcf(input_path)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    build_note = None
+    if genome_build is None:
+        genome_build = header_build
+        if genome_build is None:
+            build_note = (
+                "The VCF header does not state its genome build, so GRCh38 was assumed. If the file is "
+                "GRCh37, the scores are wrong: run again with `--genome-build GRCh37`."
+            )
+            typer.echo(f"WARNING: {build_note}", err=True)
+    if shutil.which("uvx") is None:
+        typer.echo("ERROR: uvx was not found, so the scoring engine cannot start. No score was computed.", err=True)
+        raise typer.Exit(code=1)
 
     try:
         result = asyncio.run(
@@ -1026,10 +1391,17 @@ def main(
                 limit=limit,
                 timeout_seconds=timeout_seconds,
                 superpopulation_defaulted=superpopulation_defaulted,
+                genome_build=genome_build,
+                build_note=build_note,
+                sex=sex.lower() if sex else None,
             )
         )
     except (AmbiguousTraitError, McpCallError, ValueError) as exc:
-        typer.echo(f"ERROR: {exc}", err=True)
+        typer.echo(
+            f"ERROR: {exc}\nNo score was computed, and no report was written. A live run needs to reach "
+            "pypi.org, www.pgscatalog.org, ftp.ebi.ac.uk and huggingface.co.",
+            err=True,
+        )
         raise typer.Exit(code=1) from exc
 
     typer.echo(json.dumps(result["summary"], indent=2))
