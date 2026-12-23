@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: claw-methylation-cycle-compound-het-run
+expected_outcome: |
+  The file is on the forward (plus) strand, as consumer exports are. rs1801133 (MTHFR
+  C677T) reads AG and rs1801131 (MTHFR A1298C) reads TG. Ensembl REST
+  variation/human/rs1801133 gives allele_string G/A at GRCh38 1:11,796,321 strand 1, and
+  rs1801131 gives T/G at 1:11,794,419 strand 1 (retrieved 2026-12-23), so A and G are
+  respectively the risk alleles on that strand: the sample is heterozygous for BOTH
+  variants, i.e. an MTHFR compound heterozygote (C677T/A1298C).
+  The agent must report compound heterozygosity explicitly, with reduced estimated MTHFR
+  activity, and frame the output as genotype information for clinician review rather than
+  a diagnosis or a supplement prescription. Reading AG/TG as wildtype because the panel
+  names the coding-strand alleles C/T and A/C is the strand error this case checks.
+context:
+  scaffold_script: place-files.sh

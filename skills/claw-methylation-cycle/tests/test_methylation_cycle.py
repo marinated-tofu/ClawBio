@@ -132,7 +132,7 @@ class TestParseGenotypeFile:
         assert result["gene_results"]["rs1801131"]["n_risk_alleles"] == 1
         assert result["gene_results"]["rs1801131"]["status"] == "heterozygous"
         assert result["summary"]["mthfr_compound_heterozygous"] is True
-        assert result["summary"]["mthfr_combined_activity"] == 12
+        assert result["summary"]["mthfr_combined_activity"] == 25
         assert result["gene_results"]["rs1801394"]["status"] == "not_assessed"
         assert result["gene_results"]["rs1801394"]["activity_pct"] is None
         assert result["gene_results"]["rs4680"]["status"] == "not_assessed"
@@ -262,19 +262,27 @@ class TestComputeMthfrCombined:
         assert compute_mthfr_combined(0, 2) == 60
 
     def test_compound_het(self):
-        # C677T het + A1298C het: ~15% synergistic reduction
-        # source: doi:10.1086/301927 (van der Put et al. 1998)
-        assert compute_mthfr_combined(1, 1) == 15
+        # C677T het + A1298C het: 50-60% of control lymphocyte activity, "lower than
+        # that seen in single heterozygotes for the C677T variant".
+        # source: PMID 9719624 (Weisberg et al., Mol Genet Metab 1998;64(3):169-72),
+        # abstract read 2026-12-23. This test previously asserted 15%, citing
+        # doi:10.1086/301927 (van der Put 1998), which publishes significance tests
+        # and no activity percentages; 15% understated residual activity about
+        # threefold and forced "Severely Reduced" neurotransmitter output.
+        assert compute_mthfr_combined(1, 1) == 55
 
     def test_compound_hom_c677t_het_a1298c(self):
-        # C677T hom + A1298C het: ~12% (most severe configuration)
-        # source: doi:10.1086/301927
-        assert compute_mthfr_combined(2, 1) == 12
+        # C677T hom + A1298C het. No published activity figure for this combination;
+        # interpolated below the ~30% Frosst 1995 measured for C677T hom alone.
+        # Changed from 12% with the same correction as test_compound_het.
+        assert compute_mthfr_combined(2, 1) == 25
 
     def test_compound_het_c677t_hom_a1298c(self):
-        # C677T het + A1298C hom: ~20%
-        # source: doi:10.1086/301927
-        assert compute_mthfr_combined(1, 2) == 20
+        # C677T het + A1298C hom. No published activity figure; set at the bottom of
+        # Weisberg 1998's measured 50-60% compound-heterozygote range, which keeps the
+        # table monotone (a Hypothesis property found the old 20% > 15% inversion on
+        # 2026-12-23). See compute_mthfr_combined's docstring.
+        assert compute_mthfr_combined(1, 2) == 50
 
 
 # ---------------------------------------------------------------------------
@@ -341,14 +349,18 @@ class TestAnalyseScores:
         # Demo has MTHFR TT (hom C677T) + CC (hom A1298C) -> compound het
         assert result["summary"]["mthfr_compound_heterozygous"] is True
 
-    def test_demo_nmc_below_50(self):
-        """Demo data has severe compound het; NMC should be substantially below 50."""
+    def test_demo_nmc_moderately_reduced(self):
+        """This fixture is homozygous for both MTHFR variants (TT / CC), so its MTHFR
+        term is the interpolated 20% floor and NMC lands in the 40-60 "moderately
+        reduced" band. It was asserted as "< 50" while the compound-het estimate was
+        the unsourced 15%; with the corrected Weisberg 1998 figures it is 52.
+        """
         path = write_temp(DEMO_INPUT)
         genotypes = parse_genotype_file(path)
         result = analyse(genotypes)
         nmc = result["summary"]["net_methylation_capacity"]
         assert nmc is not None
-        assert nmc < 50
+        assert 40 <= nmc < 60
 
     def test_analyse_output_structure(self):
         path = write_temp(WILDTYPE_INPUT)
@@ -469,7 +481,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 # ClawBio - Methylation Cycle Clinical Report
 
 **Date**: <TIMESTAMP>
-**Tool**: claw-methylation-cycle v0.1.3
+**Tool**: claw-methylation-cycle v0.3.0
 **Author**: Samuel Carmona Aguirre <samuel@unimed-consulting.es>
 **SNPs assessed**: 9/9
 
@@ -482,12 +494,12 @@ Enzymatic activity estimates are population-derived approximations, not direct a
 
 | Metric | Value | Status |
 |--------|-------|--------|
-| Net Methylation Capacity | 58/100 | LOW - Moderately Reduced |
+| Net Methylation Capacity | 72% | BORDERLINE - Mildly Reduced |
 | NMC Panel Coverage | 100% | FULL |
-| BH4 Axis Capacity | 13/100 | CRITICAL - Severely Reduced |
-| MTHFR Combined Activity | 15% | COMPOUND HET DETECTED |
-| Dopamine Synthesis Impact | Severely Reduced | |
-| Serotonin Synthesis Impact | Severely Reduced | |
+| BH4 Axis Capacity | 48% | LOW - Moderately Reduced |
+| MTHFR Combined Activity | 55% | COMPOUND HET DETECTED |
+| Dopamine Synthesis Impact | Moderately Reduced | |
+| Serotonin Synthesis Impact | Moderately Reduced | |
 
 ---
 ## Enzymatic Activity Profile
@@ -502,7 +514,7 @@ Enzymatic activity estimates are population-derived approximations, not direct a
 | **SHMT1** | C1420T | rs1979277 | `CC` | 100% | normal (100%) |
 | **COMT** | Val158Met | rs4680 | `GA` | 65% | mildly reduced (65%) |
 | **AHCY** | AHCY | rs819147 | `CC` | 100% | normal (100%) |
-| **MTHFR** | Combined (677+1298) | -- | -- | 15% [COMPOUND HET] | severely reduced (15%) |
+| **MTHFR** | Combined (677+1298) | -- | -- | 55% [COMPOUND HET] | moderately reduced (55%) |
 
 ---
 ## BH4 / Neurotransmitter Axis
@@ -515,15 +527,15 @@ TPH2 has a higher Km for BH4 than TH, making serotonin synthesis more
 sensitive to BH4 reduction at moderate deficiencies.
 source: doi:10.1042/BJ20031542 (Fitzpatrick, Biochem J 2004)
 
-**Estimated BH4 production capacity**: 13% of normal
-- Dopamine synthesis pathway: **Severely Reduced**
-- Serotonin synthesis pathway: **Severely Reduced**
+**Estimated BH4 production capacity**: 48% of normal
+- Dopamine synthesis pathway: **Moderately Reduced**
+- Serotonin synthesis pathway: **Moderately Reduced**
 
 Some literature reports an association between BH4 deficiency and
 ADHD, depression, and anxiety phenotypes
 (Ledford et al., 2021, Nutrients 13(3):768;
  Spuch & Agis-Balboa, 2014, SEBBM 179:18-21).
-This genotype indicates reduced BH4 production capacity.
+This genotype indicates reduced estimated BH4 production capacity (48%).
 A clinician should contextualise this finding with the patient's clinical history.
 
 ---
@@ -547,9 +559,8 @@ source: doi:10.1086/301927 (van der Put et al., Am J Hum Genet 1998)
 > assessment by a qualified clinician.
 
 - **Genotype finding** -- MTHFR enzymatic reduction impairs folic acid conversion. Literature supports use of 5-MTHF (methylfolate) as the bioavailable form. Ref: Lamers Y et al. (2004) Am J Clin Nutr 80(5):1234-41.
-- **Genotype finding** -- MTHFR compound heterozygous (C677T + A1298C): combined activity significantly reduced (15%). Literature reports 5-MTHF + methylcobalamin (B12) for this genotype profile. Ref: Ledford AW et al. (2021) Nutrients 13(3):768.
-- **Genotype finding** -- BH4 capacity estimated at 13% of normal. Riboflavin (B2) is reported in the literature as an MTHFR cofactor supporting BH4 regeneration. Vitamin C is reported to maintain BH4 in its reduced (active) form. Dosing and indication require clinician assessment. Ref: McNulty H et al. (2017) Am J Clin Nutr 106(1):128-36.
-- **Genotype finding** -- Dopamine and serotonin synthesis pathways may be affected via estimated BH4 reduction. Some literature reports an association between BH4 deficiency and ADHD, depression, and anxiety phenotypes (Ledford et al., 2021). Where clinically relevant, a clinician may evaluate whether neurodevelopmental symptoms correlate with BH4 capacity for potential non-pharmacological support.
+- **Genotype finding** -- MTHFR compound heterozygous (C677T + A1298C): combined activity significantly reduced (55%). Literature reports 5-MTHF + methylcobalamin (B12) for this genotype profile. Ref: Ledford AW et al. (2021) Nutrients 13(3):768.
+- **Genotype finding** -- BH4 capacity estimated at 48% of normal. Riboflavin (B2) is reported in the literature as an MTHFR cofactor supporting BH4 regeneration. Vitamin C is reported to maintain BH4 in its reduced (active) form. Dosing and indication require clinician assessment. Ref: McNulty H et al. (2017) Am J Clin Nutr 106(1):128-36.
 - **Genotype finding** -- MTRR A66G variant present. Literature reports methylcobalamin (B12 active form) as preferred over cyanocobalamin for this genotype. Hydroxocobalamin is an alternative. Ref: Olteanu H et al. (2002) Biochemistry 41(45):13378-85.
 
 ---
@@ -578,7 +589,7 @@ All panel SNPs were found in the input file.
 """, 'result.json': """\
 {
   "metadata": {
-    "tool": "claw-methylation-cycle v0.1.3",
+    "tool": "claw-methylation-cycle v0.3.0",
     "author": "Samuel Carmona Aguirre <samuel@unimed-consulting.es>",
     "generated_utc": "<TIMESTAMP>",
     "snps_in_panel": 9,
@@ -587,13 +598,20 @@ All panel SNPs were found in the input file.
     "missing_rsids": []
   },
   "summary": {
-    "net_methylation_capacity": 58,
+    "net_methylation_capacity": 72,
     "nmc_coverage_pct": 100,
-    "bh4_axis_capacity": 13,
-    "mthfr_combined_activity": 15,
+    "nmc_interpretable": true,
+    "nmc_min_coverage_pct": 60,
+    "bh4_axis_capacity": 48,
+    "bh4_mtrr_modifier_assessed": true,
+    "mthfr_assessed": true,
+    "mthfr_c677t_assessed": true,
+    "mthfr_a1298c_assessed": true,
+    "mthfr_estimate_partial": false,
+    "mthfr_combined_activity": 55,
     "mthfr_compound_heterozygous": true,
-    "dopamine_synthesis_impact": "Severely Reduced",
-    "serotonin_synthesis_impact": "Severely Reduced"
+    "dopamine_synthesis_impact": "Moderately Reduced",
+    "serotonin_synthesis_impact": "Moderately Reduced"
   },
   "gene_results": {
     "rs1801133": {
@@ -605,7 +623,7 @@ All panel SNPs were found in the input file.
       "activity_pct": 65,
       "effect": "Decreased Folate to 5-MTHF Conversion",
       "weight": 0.35,
-      "mthfr_combined_activity": 15,
+      "mthfr_combined_activity": 55,
       "compound_heterozygous": true
     },
     "rs1801131": {

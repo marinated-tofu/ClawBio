@@ -20,7 +20,12 @@ def test_demo_writes_verifiable_repro_bundle(tmp_path):
         assert (repro / name).is_file(), name
 
     commands = (repro / "commands.sh").read_text()
-    assert "python skills/claw-methylation-cycle/methylation_cycle.py --demo" in commands
+    # v0.2.0 writes a portable bundle (write_portable_commands_sh), so the command names
+    # the script under $CLAWBIO_ROOT and the output under $OUTPUT_DIR instead of the
+    # generating machine's paths.
+    assert "CLAWBIO_ROOT" in commands and "$OUTPUT_DIR" in commands
+    assert "skills/claw-methylation-cycle/methylation_cycle.py" in commands
+    assert "--demo" in commands
     assert str(SKILL_DIR) not in commands
 
     lines = (repro / "checksums.sha256").read_text().splitlines()
