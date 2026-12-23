@@ -5,7 +5,7 @@
 import type { Leaderboard } from '../types.ts'
 import { siteDate } from './dates.ts'
 
-export type Status = 'clear' | 'watch' | 'p1' | 'p0' | 'infra' | 'regressed'
+type Status = 'clear' | 'watch' | 'p1' | 'p0' | 'infra' | 'regressed'
 type Tone = 'accent' | 'warn' | 'danger' | 'muted'
 
 export interface BenchRow {
@@ -120,7 +120,7 @@ const BENCH_FOLDER: Record<string, string> = {
 const DISPLAY_NAME: Record<string, string> = { 'clawbio-finemapping': 'fine-mapping' }
 
 /** A row's skill page in the docs (/docs/skills/<page>): its folder, unless the skill was renamed since. */
-export const skillPage = (folder: string): string => ({ 'nutrigx-advisor': 'nutrigx' })[folder] ?? folder
+const skillPage = (folder: string): string => ({ 'nutrigx-advisor': 'nutrigx' })[folder] ?? folder
 
 function status(rate: number, h: Required<Pick<AggregateHarness, 'evaluated' | 'harness_errors'>>): Status {
   if (h.evaluated === 0 && h.harness_errors > 0) {
@@ -175,9 +175,10 @@ export function fromAggregate(report: AggregateReport, previous: BenchData): Ben
 }
 
 /** Every ISO date (2026-07-26) in a text as the site writes dates: "26 Jul 2026". */
-export const siteDates = (text: string): string => text.replaceAll(/\b\d{4}-\d{2}-\d{2}\b/gu, siteDate)
+const siteDates = (text: string): string => text.replaceAll(/\b\d{4}-\d{2}-\d{2}\b/gu, siteDate)
 
 /** The run as the benchmarks page shows it: its facts, headline and summary, and a row per skill. */
+// fallow-ignore-next-line unused-export -- used by home/benchmarks/index.md, which fallow does not read
 export function leaderboardView(data: BenchData, skillCount: number): Leaderboard {
   const sum = totals(data)
   const suite = 'https://github.com/biostochastics/clawbio_bench'
