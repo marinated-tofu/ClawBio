@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// A walkthrough video with its steps underneath: the step that is playing, with what to copy, and a
-// bar of steps to jump to. The steps are the numbered list in the slot (Markdown), so the words
-// and the code blocks stay on the page; `starts` says when each one begins in the video, in seconds.
+// A tutorial video that fits on one laptop screen: its steps are beside it, to jump to, and the step that
+// is playing is underneath, with what to copy. The steps are the numbered list in the slot (Markdown), so
+// the words and the code blocks stay on the page; `starts` says when each one begins, in seconds.
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { withBase } from 'vitepress'
 
@@ -14,15 +14,7 @@ const { name, starts } = defineProps<{
 }>()
 defineSlots<{ default: () => unknown }>()
 
-const WORDS = {
-  pause: 'Pause',
-  play: 'Play',
-  back: 'Previous step',
-  backSign: '‹',
-  next: 'Next step',
-  nextSign: '›',
-  restart: 'Restart',
-}
+const WORDS = { pause: 'Pause', play: 'Play', restart: 'Restart', full: 'Full screen' }
 /** A browser may land this many seconds before the point it was sent to. */
 const SEEK_ERROR = 0.05
 
@@ -31,8 +23,10 @@ const steps = useTemplateRef<HTMLElement>('steps')
 const time = ref(0)
 const length = ref(0)
 const playing = ref(false)
-/** Each step's heading, read from the list, to name its part of the bar. */
+/** Each step's heading, read from the list, for the steps beside the video. */
 const headings = ref<string[]>([])
+/** An iPhone has no full screen for a page's own button. */
+const canFill = ref(false)
 /** Set when the reader pauses, so scrolling back to the video does not start it again. */
 let held = false
 let seen: IntersectionObserver | undefined
@@ -85,6 +79,9 @@ function ready(): void {
     video.value.currentTime = time.value
   }
 }
+async function fullScreen(): Promise<void> {
+  await video.value?.requestFullscreen()
+}
 async function restart(): Promise<void> {
   goTo(0)
   held = false
@@ -101,6 +98,7 @@ watch(step, showStep)
 onMounted(() => {
   headings.value = items().map((li) => li.firstElementChild?.textContent ?? '')
   showStep()
+  canFill.value = document.fullscreenEnabled
   held = matchMedia('(prefers-reduced-motion: reduce)').matches
   seen = new IntersectionObserver(async (entries) => {
     if (!entries.some((e) => e.isIntersecting)) {
@@ -135,35 +133,31 @@ onBeforeUnmount(() => {
       @pause="playing = false"
       @ended="held = true"
     ></video>
+    <div class="side">
+      <ol class="list">
+        <li v-for="(start, i) in starts" :key="start">
+          <button
+            type="button"
+            :aria-label="`${i + 1}. ${headings[i] ?? ''}`"
+            :aria-current="i === step ? 'step' : undefined"
+            @click="goTo(i)"
+          >
+            {{ i + 1 }}<span class="name">{{ `. ${headings[i] ?? ''}` }}</span>
+            <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+              <rect :width="played(i)" height="1" />
+            </svg>
+          </button>
+        </li>
+      </ol>
+      <div class="controls">
+        <button type="button" @click="toggle">{{ playing ? WORDS.pause : WORDS.play }}</button>
+        <button type="button" @click="restart">{{ WORDS.restart }}</button>
+        <button v-if="canFill" type="button" @click="fullScreen">{{ WORDS.full }}</button>
+      </div>
+    </div>
     <!-- Using a step (selecting its text, pressing its copy button) pauses the video on that step. -->
     <div ref="steps" class="steps" :aria-live="playing ? 'off' : 'polite'" @pointerdown="hold" @focusin="hold">
-      <p class="count">{{ `Step ${step + 1} of ${starts.length}` }}</p>
       <slot></slot>
-    </div>
-    <div class="controls">
-      <button type="button" @click="toggle">{{ playing ? WORDS.pause : WORDS.play }}</button>
-      <button type="button" :aria-label="WORDS.back" :disabled="step === 0" @click="goTo(step - 1)">
-        {{ WORDS.backSign }}
-      </button>
-      <button type="button" :aria-label="WORDS.next" :disabled="step === starts.length - 1" @click="goTo(step + 1)">
-        {{ WORDS.nextSign }}
-      </button>
-      <div class="bar">
-        <button
-          v-for="(start, i) in starts"
-          :key="start"
-          type="button"
-          :aria-label="`Step ${i + 1}: ${headings[i] ?? ''}`"
-          :title="headings[i]"
-          :aria-current="i === step ? 'step' : undefined"
-          @click="goTo(i)"
-        >
-          <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-            <rect :width="played(i)" height="1" />
-          </svg>
-        </button>
-      </div>
-      <button type="button" @click="restart">{{ WORDS.restart }}</button>
     </div>
   </section>
 </template>

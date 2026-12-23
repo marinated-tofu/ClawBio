@@ -56,7 +56,7 @@ describe('step video', () => {
     await playTo(w, 12)
 
     expect(shown(w)).toStrictEqual(['Install'])
-    expect(w.get('.count').text()).toBe('Step 2 of 3')
+    expect(w.get('[aria-current]').text()).toBe('2. Install')
     expect(w.findAll('rect').map((r) => r.attributes('width'))).toStrictEqual(['1', '0.2', '0'])
 
     show(false)
@@ -65,26 +65,34 @@ describe('step video', () => {
     expect(w.get('.controls button').text()).toBe('Play')
   })
 
-  it('jumps to a step, forward, back and to the start', async () => {
+  it('jumps to a step and back to the start', async () => {
     expect.hasAssertions()
 
     browser()
     const w = page()
-    await nextTick()
-    await w.get('[aria-label="Step 3: Read the report"]').trigger('click')
+    await w.findAll('.list button')[2]?.trigger('click')
 
     expect(film(w).currentTime).toBe(20)
     expect(shown(w)).toStrictEqual(['Read the report'])
-    expect(w.get('[aria-label="Next step"]').attributes()).toHaveProperty('disabled')
 
-    await w.get('[aria-label="Previous step"]').trigger('click')
-
-    expect(shown(w)).toStrictEqual(['Install'])
-
-    await w.get('.controls > button:last-child').trigger('click')
+    await w.findAll('.controls button')[1]?.trigger('click')
 
     expect(shown(w)).toStrictEqual(['Open Terminal'])
     expect(w.get('.controls button').text()).toBe('Pause')
+  })
+
+  it('opens full screen where the browser can', async () => {
+    expect.hasAssertions()
+
+    browser()
+    const full = vi.fn<() => Promise<void>>()
+    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true })
+    const w = page()
+    film(w).requestFullscreen = full
+    await nextTick()
+    await w.findAll('.controls button')[2]?.trigger('click')
+
+    expect(full).toHaveBeenCalledExactlyOnceWith()
   })
 
   it('stays on a step while the reader uses it, until they press play', async () => {
