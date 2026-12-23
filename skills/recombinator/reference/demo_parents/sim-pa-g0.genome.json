@@ -1,0 +1,85 @@
+{
+  "id": "sim-pa-g0",
+  "name": "Sim Pa",
+  "sex": "Male",
+  "sex_chromosomes": "XY",
+  "generation": 0,
+  "ancestry": "Simulated",
+  "domain": "simulation",
+  "source": "synthetic placeholder, skills/recombinator/reference",
+  "loci": {
+    "LOC_F1": {
+      "ref": "A",
+      "alt": "G",
+      "chromosome": "1",
+      "position": 1000,
+      "dominance": "additive",
+      "effect_size": 1.0,
+      "alleles": [
+        "G",
+        "G"
+      ]
+    },
+    "LOC_F2": {
+      "ref": "C",
+      "alt": "T",
+      "chromosome": "1",
+      "position": 2000,
+      "dominance": "additive",
+      "effect_size": 1.0,
+      "alleles": [
+        "C",
+        "T"
+      ]
+    },
+    "LOC_V1": {
+      "ref": "G",
+      "alt": "A",
+      "chromosome": "2",
+      "position": 3000,
+      "dominance": "additive",
+      "effect_size": 1.0,
+      "alleles": [
+        "G",
+        "A"
+      ]
+    },
+    "DIS_R1": {
+      "ref": "A",
+      "alt": "T",
+      "chromosome": "7",
+      "position": 4000,
+      "dominance": "additive",
+      "effect_size": 1.0,
+      "alleles": [
+        "A",
+        "T"
+      ]
+    },
+    "DIS_D1": {
+      "ref": "C",
+      "alt": "G",
+      "chromosome": "4",
+      "position": 5000,
+      "dominance": "additive",
+      "effect_size": 1.0,
+      "alleles": [
+        "C",
+        "G"
+      ]
+    },
+    "DIS_X1": {
+      "ref": "G",
+      "alt": "C",
+      "chromosome": "X",
+      "position": 6000,
+      "dominance": "additive",
+      "effect_size": 1.0,
+      "alleles": [
+        "G",
+        "G"
+      ]
+    }
+  },
+  "trait_scores": {}
+}

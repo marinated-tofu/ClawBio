@@ -1,0 +1,13 @@
+{
+  "diseases": {
+    "SIM-R1": {
+      "inheritance": "autosomal_recessive",
+      "required_genotype": {
+        "DIS_R1": "alt/alt"
+      },
+      "penetrance": 1.0,
+      "fitness_cost": -0.4,
+      "severity": "severe"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "diseases": {
+    "SIM-D1": {
+      "inheritance": "autosomal_dominant",
+      "required_genotype": {
+        "DIS_D1": "alt/?"
+      },
+      "penetrance": 0.0,
+      "fitness_cost": -0.3,
+      "severity": "moderate"
+    }
+  }
+}

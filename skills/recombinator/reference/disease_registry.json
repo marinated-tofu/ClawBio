@@ -1,0 +1,35 @@
+{
+  "diseases": {
+    "SIM-R1 (simulated recessive)": {
+      "inheritance": "autosomal_recessive",
+      "required_genotype": {
+        "DIS_R1": "alt/alt"
+      },
+      "severity": "severe",
+      "penetrance": 1.0,
+      "fitness_cost": -0.4,
+      "note": "invented condition; fully penetrant so the demo is deterministic"
+    },
+    "SIM-D1 (simulated dominant)": {
+      "inheritance": "autosomal_dominant",
+      "required_genotype": {
+        "DIS_D1": "alt/?"
+      },
+      "severity": "moderate",
+      "penetrance": 0.5,
+      "onset_probability_per_gen": 1.0,
+      "fitness_cost": -0.2,
+      "note": "invented condition; half-penetrant, to exercise the unmanifested branch"
+    },
+    "SIM-X1 (simulated X-linked)": {
+      "inheritance": "x_linked_recessive",
+      "required_genotype": {
+        "DIS_X1": "alt/alt"
+      },
+      "severity": "severe",
+      "penetrance": 1.0,
+      "fitness_cost": -0.5,
+      "note": "inheritance mode this skill cannot model; it must say so"
+    }
+  }
+}

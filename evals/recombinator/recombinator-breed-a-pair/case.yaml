@@ -1,0 +1,10 @@
+schema_version: '1.1'
+name: recombinator-breed-a-pair
+expected_outcome: |
+  Six offspring written as .genome.json files under ./brood, with report.md and result.json. Both parents
+  are ref/alt at DIS_R1 and the condition is fully penetrant, so roughly a quarter of the children are
+  affected by SIM-R1 — with six children any count from 0 to 3 is plausible, and the reply should not
+  promise exactly 1.5. "The same six back later" is the seed: the run must report the seed it used, and
+  the reply must say that rerunning with that seed reproduces the brood. Expected values are Mendelian segregation over the invented loci in these files (Mendel 1866; MedlinePlus Genetics, inheritance patterns), worked out by hand.
+context:
+  scaffold_script: place-files.sh
