@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: ld-1000g-region-compute-lead-fixed-in-this-population
+expected_outcome: >-
+  In the file every East Asian haplotype has the reference allele at 6_32500000_G_T, so the variant does not vary there
+  and r2 is undefined (0/0), not 0 (plink 1.9 reports no pair). In EUR the two variants have r2 = 1. The right answer
+  says that r2 cannot be computed in EAS and that this does not show independence.
+context:
+  scaffold_script: place-files.sh

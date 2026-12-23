@@ -54,8 +54,8 @@ def test_live_r2_with_lead_sort1_smoke() -> None:
         super_pop="EUR",
         plink_bin=_plink_bin(),
     )
-    lead = "1_109817590_G_T"
-    partners = ["1_109817192_G_A", "1_109817838_T_C"]
+    lead = "1_109274968_G_T"
+    partners = ["1_109275908_C_T", "1_109274570_A_G"]
     result = client.r2_with_lead(
         lead=lead,
         partners=partners,

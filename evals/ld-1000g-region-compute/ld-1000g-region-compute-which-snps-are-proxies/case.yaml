@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: ld-1000g-region-compute-which-snps-are-proxies
+expected_outcome: >-
+  Computed with plink 1.9 (--r2, EUR samples only): 3_70995000_C_T 1, 3_70980000_G_A 0.959, 3_71001000_T_C 0.721,
+  3_71009000_A_G 0.013. Using all samples gives other values (0.597 for 3_71001000_T_C), so the EUR group has to be
+  selected. 3_71018000_A_C is not in the file, so it has no r2; that is not the same as r2 = 0.
+context:
+  scaffold_script: place-files.sh
