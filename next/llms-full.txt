@@ -7488,7 +7488,7 @@ A Figma variable is named by its role, then its variant. The site's CSS variable
 
 | Pattern                      | In Figma                 | On this site                      |
 | ---------------------------- | ------------------------ | --------------------------------- |
-| `color / {role} / {variant}` | `color/bg/raised`        | `var(--cb-raised)`                |
+| `color / {role} / {variant}` | `color/bg/raised`        | `var(--cb-bg-2)`                  |
 | `space / {step}`             | `space/4`                | `var(--cb-space-16)`, named in px |
 | `radius / {size}`            | `radius/2xl`             | `var(--cb-radius-2xl)`            |
 | `motion / ease / {name}`     | `motion/ease/smooth-out` | `var(--cb-ease-standard)`         |
@@ -7518,8 +7518,7 @@ Each token has a dark value, which is the default, and a light one. Press any co
 | ------------ | ------------- | ------------------------------------------- | ----------------------------- | --------------------------------- |
 | `bg/canvas`  | `--cb-bg`     |      |      | Page background                   |
 | `bg/surface` | `--cb-bg-alt` |  |  | Sidebars, panels, sections        |
-| `bg/raised`  | `--cb-raised` |  |  | Cards, popovers, menus            |
-| `bg/muted`   | `--cb-bg-2`   |    |    | Inputs, chips, wells              |
+| `bg/raised`  | `--cb-bg-2`   |    |    | Cards, popovers, menus, inputs    |
 | `bg/hover`   | `--cb-bg-3`   |    |    | Hover for rows and quiet controls |
 
 {.cb-tokens}
@@ -7559,7 +7558,9 @@ Each token has a dark value, which is the default, and a light one. Press any co
 
 {.cb-tokens}
 
-The site's main button has its own token, `--cb-action`: green in the dark and black in the light.
+The site's main button and its green bands have their own token, `--cb-action`, with `--cb-on-action` for the text on it. Both are the same in dark and light. Pictures and icons use `--cb-art`, which is a darker green in the light so that it shows on white.
+
+`bg/muted` has no token of its own here: use `--cb-bg-2`, or `--cb-bg-3` for a chip on a card.
 
 ## Status
 
@@ -7789,7 +7790,7 @@ description: >-
 
 # Imagery
 
-Twelve animated genomics pieces, each drawn with small marks: text characters, Braille, halftone dots or dither. They take their colours from the design system, so they follow dark and light. Play any clip to see it move.
+Twelve animated genomics pieces, each drawn with small marks: text characters, Braille, halftone dots or dither. In Figma they take their colours from the design system, so they follow dark and light. The clips here show the dark version. Play one to see it move.
 
 ## Structure
 
@@ -7925,7 +7926,7 @@ Triggers an action. Labels are in sentence case, one to three words, verb first 
 
 | Variant   | Fill                                        | Use for                                    |
 | --------- | ------------------------------------------- | ------------------------------------------ |
-| Primary   | `accent/default`, with `text/on-accent`     | The one main action of the view            |
+| Primary   | `--cb-action`, with `--cb-on-action`        | The one main action of the view            |
 | Secondary | `bg/inverse`, with `text/inverse`           | A strong second action                     |
 | Outline   | `bg/raised`, with `border/default`          | Neutral actions in toolbars                |
 | Ghost     | None, and `bg/hover` on hover               | Cancel and other quiet actions             |
@@ -8017,8 +8018,8 @@ One number, and a meter that splits it into parts: 2px ticks every 5px, coloured
 
 A trend beside each row: a 2px line in series 1, with a square on the last point and the change next to it.
 
-| Skill          | Runs, last 14 days | Trend                                                                                     | Change |
-| -------------- | ------------------ | ----------------------------------------------------------------------------------------- | ------ |
+| Skill          | Runs, last 14 days | Trend                                                                               | Change |
+| -------------- | ------------------ | ----------------------------------------------------------------------------------- | ------ |
 | `pharmgx`      | 424                |            | +73%   |
 | `ancestry`     | 266                |         | -33%   |
 | `vcf-annotate` | 188                |  | +60%   |

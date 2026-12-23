@@ -1,0 +1,14 @@
+import{Dt as e,at as t,n,nt as r,ot as i}from"./chunks/framework.BRJokBdC.js";import{n as a}from"./chunks/assets.BgBma8hM.js";var o=JSON.parse(`{"title":"ClawBio Brief","description":"Use this brief to explain ClawBio to collaborators, researchers, workshop organisers, and funders. It can also serve as a quick orientation document for AI agents working from the repository docs.","frontmatter":{},"headers":[],"relativePath":"docs/clawbio-brief.md","filePath":"CLAWBIO-BRIEF.md"}`),s={name:`docs/clawbio-brief.md`},c={class:`diagram`},l={id:`diagram-deb32daf26524e0a`,width:`100%`,xmlns:`http://www.w3.org/2000/svg`,style:{"max-width":`465px`,height:`auto`,"font-family":`var(--cb-font)`,"font-size":`16px`},viewBox:`0 0 464.6 862`,role:`img`,"aria-roledescription":`flowchart-v2`,"aria-labelledby":`diagram-deb32daf26524e0a-title`},u=n(s,[[`render`,function(n,o,s,u,d,f){return e(),t(`div`,null,[o[2]||=i("",21),r(`figure`,c,[(e(),t(`svg`,l,[...o[0]||=[i("",5)]])),o[1]||=r(`details`,null,[r(`summary`,null,`Diagram source (Mermaid)`),r(`pre`,null,[r(`code`,null,`flowchart TD
+    request["User request or input file"]
+    classified["Input and intent classified"]
+    selected["Suitable skill selected"]
+    launched["Skill run launched"]
+    analysed["Domain analysis completed"]
+    artifacts["Report + tables + figures + reproducibility bundle"]
+
+    request -->|"Bio Orchestrator detects file type, headers, and intent"| classified
+    classified -->|"Bio Orchestrator selects a suitable skill from the registry"| selected
+    request -->|"User names a skill directly via CLI/API"| launched
+    selected -->|"clawbio.py validates the selected skill and allowed flags"| launched
+    launched -->|"Specialist skill script runs its documented method"| analysed
+    analysed -->|"Specialist skill writes its outputs"| artifacts`)])],-1)]),o[3]||=i("",27)])}]]);export{o as __pageData,u as default};

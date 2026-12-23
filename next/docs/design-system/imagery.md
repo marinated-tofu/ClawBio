@@ -7,7 +7,7 @@ description: >-
 
 # Imagery
 
-Twelve animated genomics pieces, each drawn with small marks: text characters, Braille, halftone dots or dither. They take their colours from the design system, so they follow dark and light. Play any clip to see it move.
+Twelve animated genomics pieces, each drawn with small marks: text characters, Braille, halftone dots or dither. In Figma they take their colours from the design system, so they follow dark and light. The clips here show the dark version. Play one to see it move.
 
 ## Structure
 

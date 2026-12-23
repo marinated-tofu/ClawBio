@@ -52,7 +52,7 @@ A Figma variable is named by its role, then its variant. The site's CSS variable
 
 | Pattern                      | In Figma                 | On this site                      |
 | ---------------------------- | ------------------------ | --------------------------------- |
-| `color / {role} / {variant}` | `color/bg/raised`        | `var(--cb-raised)`                |
+| `color / {role} / {variant}` | `color/bg/raised`        | `var(--cb-bg-2)`                  |
 | `space / {step}`             | `space/4`                | `var(--cb-space-16)`, named in px |
 | `radius / {size}`            | `radius/2xl`             | `var(--cb-radius-2xl)`            |
 | `motion / ease / {name}`     | `motion/ease/smooth-out` | `var(--cb-ease-standard)`         |

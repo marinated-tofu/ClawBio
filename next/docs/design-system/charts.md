@@ -40,8 +40,8 @@ One number, and a meter that splits it into parts: 2px ticks every 5px, coloured
 
 A trend beside each row: a 2px line in series 1, with a square on the last point and the change next to it.
 
-| Skill          | Runs, last 14 days | Trend                                                                                     | Change |
-| -------------- | ------------------ | ----------------------------------------------------------------------------------------- | ------ |
+| Skill          | Runs, last 14 days | Trend                                                                               | Change |
+| -------------- | ------------------ | ----------------------------------------------------------------------------------- | ------ |
 | `pharmgx`      | 424                |            | +73%   |
 | `ancestry`     | 266                |         | -33%   |
 | `vcf-annotate` | 188                |  | +60%   |
