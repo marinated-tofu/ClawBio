@@ -28,6 +28,17 @@ test.describe('install line (InstallBar)', () => {
     await expect(bar.getByRole('status')).toHaveText('Copied')
     expect(await read()).toContain('AGENTS.md')
   })
+
+  test('copies the setup prompt from the box on the first screen, not the question typed in it', async ({ page }) => {
+    await page.goto(ROOT)
+    await settle(page)
+    const box = page.locator('.hero .ask')
+    await box.getByRole('button', { name: 'Copy setup prompt' }).focus()
+    await page.keyboard.press('Enter')
+
+    await expect(box.getByRole('status')).toHaveText('Copied')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Download ClawBio/u)
+  })
 })
 
 test.describe('events map (EventTrail)', () => {

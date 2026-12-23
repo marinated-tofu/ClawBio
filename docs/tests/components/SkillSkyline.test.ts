@@ -1,5 +1,5 @@
-// Component test for SkillSkyline: a tower for each theme, a square for each skill, and the typed
-// questions that light a tower.
+// Component test for SkillSkyline: a tower for each theme, a square for each skill, and the example
+// skills that light a tower.
 import { readFileSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
 import matter from 'gray-matter'
@@ -26,7 +26,7 @@ const examples = [
   { ask: 'Is it safe?', skill: 'a', result: 'Yes' },
   { ask: 'What is it?', skill: 'c', result: 'A cell' },
 ]
-const props = { towers, labels, examples, agents: ['Claude Code', 'Codex'] }
+const props = { towers, labels, examples }
 
 describe('skill skyline', () => {
   beforeEach(() => {
@@ -48,47 +48,25 @@ describe('skill skyline', () => {
     expect(w.findAll('.rex-seat')).toHaveLength(1)
   })
 
-  it('types a question, then lights the tower of the skill that answers and seats the rex on it', async () => {
+  it('lights the tower of the skill whose turn it is and seats the rex on it', async () => {
     expect.hasAssertions()
 
     const w = mount(SkillSkyline, { props })
-    vi.advanceTimersByTime(38 * 3)
-    await nextTick()
 
-    expect(w.get('.typed').text()).toBe('Is')
     expect(w.findAll('.dim')).toHaveLength(0)
     expect(w.get('.lab').find('.rex-seat').exists()).toBe(true)
 
-    vi.advanceTimersByTime(38 * 30)
+    vi.advanceTimersByTime(38 * 33)
     await nextTick()
 
-    expect(w.get('.ran').text()).toContain('Ran a')
+    expect(w.get('.turn').text()).toBe('a Yes')
     expect(w.findAll('.dim')).toHaveLength(2)
     expect(w.get('.tower.risk').find('.rex-seat').exists()).toBe(true)
 
-    await w.get('button').trigger('click')
-
-    expect(w.get('.where').text()).toBe('in Codex')
-    expect(w.findAll('.dim')).toHaveLength(0)
-
     w.unmount()
   })
 
-  it('shows each question complete under reduced motion', async () => {
-    expect.hasAssertions()
-
-    browser({ still: true })
-    const w = mount(SkillSkyline, { props })
-    vi.advanceTimersByTime(40)
-    await nextTick()
-
-    expect(w.get('.typed').text()).toBe('Is it safe?')
-    expect(w.get('.ran').text()).toContain('Yes')
-
-    w.unmount()
-  })
-
-  it("asks the landing page's questions of skills that are in the library", () => {
+  it('gives turns to skills that are in the library', () => {
     const page = matter(readFileSync('home/index.md', 'utf8')).data as { examples: { skill: string }[] }
 
     expect(page.examples.filter((e) => !(e.skill in graph.skills))).toStrictEqual([])

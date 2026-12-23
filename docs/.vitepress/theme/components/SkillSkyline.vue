@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The library as a skyline: a column for each theme and a square for each of its skills, an outline
-// when the skill has no demo data. Above it someone types a question; when a skill answers, the rex
-// hops to that skill's theme and the others dim. An illustration, not a form: its button shows the
-// next example. The skyline's text is one sentence.
+// when the skill has no demo data. Example skills take turns: the rex hops to the skill's theme, the
+// others dim and the line under the picture says what the skill hands back. The picture's text is
+// one sentence.
 import { computed, ref, watch } from 'vue'
 import PixelRex from './PixelRex.vue'
 import { useTyping } from './home/use-typing.ts'
@@ -18,17 +18,14 @@ export interface Tower {
   names: readonly string[]
 }
 
-const { towers, examples, agents, labels } = defineProps<{
+const { towers, examples, labels } = defineProps<{
   towers: readonly Tower[]
   examples: readonly Example[]
-  /** The agents and editors that run skills: a different one with each question. */
-  agents: readonly string[]
-  /** `summary`: the picture in one sentence; `demo`, `none`: the key; `next`: the button; `where`: "in {agent}"; `ran`: before the skill's name. */
-  labels: Record<'demo' | 'next' | 'none' | 'ran' | 'summary' | 'where', string>
+  /** `summary`: the picture in one sentence; `demo`, `none`: the key. */
+  labels: Record<'demo' | 'none' | 'summary', string>
 }>()
 
-const { example, typed, answered, turn, play } = useTyping(() => examples)
-const where = computed(() => labels.where.replace('{agent}', agents[turn.value % agents.length] ?? ''))
+const { example, answered } = useTyping(() => examples)
 
 /** The tallest in the middle, falling away to both sides. */
 const skyline = computed(() => {
@@ -54,20 +51,6 @@ watch(lit, (id) => {
 
 <template>
   <figure>
-    <div class="ask">
-      <div class="words">
-        <p class="typed">{{ typed }}<span class="caret"></span></p>
-        <p :class="['ran', lit]">
-          <template v-if="answered">
-            <span class="tick"></span>{{ labels.ran }} <b>{{ example.skill }}</b><span class="result">{{
-              example.result
-            }}</span>
-          </template>
-        </p>
-      </div>
-      <span class="where">{{ where }}</span>
-      <button type="button" class="next" :aria-label="labels.next" @click="play(turn + 1)"></button>
-    </div>
     <div class="skyline" role="img" :aria-label="labels.summary">
       <div v-for="t in skyline" :key="t.id" :class="['tower', t.id, { dim: lit && lit !== t.id }]">
         <div class="squares">
@@ -81,6 +64,11 @@ watch(lit, (id) => {
     <figcaption>
       <span><i></i>{{ labels.demo }}</span>
       <span><i class="none"></i>{{ labels.none }}</span>
+      <span :class="['turn', lit]">
+        <template v-if="answered"
+          ><b>{{ example.skill }}</b> {{ example.result }}</template
+        >
+      </span>
     </figcaption>
   </figure>
 </template>

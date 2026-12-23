@@ -5,10 +5,16 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import part from '../../parts/install-prompt.md?raw'
 
-const { ways, labels } = defineProps<{
+const {
+  ways,
+  labels,
+  button = '',
+} = defineProps<{
   /** Each way to install: its tab and its command. Without a command it is the prompt for an agent. */
   ways: readonly { name: string; command?: string }[]
   labels: Record<'copied' | 'copy' | 'ways', string>
+  /** Only a button with this text, which copies the first way. */
+  button?: string
 }>()
 
 const SHOWN_MS = 4000
@@ -41,7 +47,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="install">
+  <div v-if="button">
+    <button type="button" class="copy one" @click="copy">
+      <span :class="{ off: copied }">{{ button }}</span><span :class="{ off: !copied }">{{ labels.copied }}</span>
+    </button>
+    <span class="visually-hidden" role="status">{{ copied ? labels.copied : '' }}</span>
+  </div>
+  <div v-else class="install">
     <div class="ways" role="group" :aria-label="labels.ways">
       <button v-for="(w, i) in ways" :key="w.name" type="button" :aria-pressed="i === at" @click="show(i)">
         {{ w.name }}
@@ -100,7 +112,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   min-width: 0;
   margin: 0;
-  font-size: var(--cb-font-size-16);
+  font-size: var(--cb-font-size-14);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -124,13 +136,21 @@ onBeforeUnmount(() => {
   background: var(--cb-accent);
 }
 
-.copy:hover {
-  background: var(--cb-accent-hover);
+/* both words take the same place, so the button keeps its size */
+.one {
+  display: grid;
+  border-radius: var(--cb-radius-sm);
 }
 
-@media (width <= 768px) {
-  .vp-doc .line p {
-    font-size: var(--cb-font-size-14);
-  }
+.one span {
+  grid-area: 1 / 1;
+}
+
+.off {
+  visibility: hidden;
+}
+
+.copy:hover {
+  background: var(--cb-accent-hover);
 }
 </style>

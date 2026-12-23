@@ -48,9 +48,12 @@ class Helix {
     this.context = context
   }
 
-  /** Fits the grid of letters to the stage, and works out where the words are. */
-  public fit(): void {
+  /** Fits the grid of letters to the stage, and works out where the words are; false if it fitted already. */
+  public fit(): boolean {
     const box = this.stage.getBoundingClientRect()
+    if (box.width === this.width && box.height === this.height) {
+      return false
+    }
     const scale = Math.min(devicePixelRatio, 2)
     this.width = box.width
     this.height = box.height
@@ -73,6 +76,7 @@ class Helix {
       )
       return calmAt(Math.min(...gaps, 1e9))
     })
+    return true
   }
 
   public point(x: number, y: number): void {
@@ -245,8 +249,9 @@ export function startHelix(canvas: HTMLCanvasElement, stage: HTMLElement): (() =
     }
   }
   const resized = new ResizeObserver(() => {
-    helix.fit()
-    redraw()
+    if (helix.fit()) {
+      redraw()
+    }
   })
   const shown = new IntersectionObserver((entries) => {
     seen = entries.some((e) => e.isIntersecting)
