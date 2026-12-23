@@ -315,7 +315,8 @@
         ["With a UK site", 7]
       ]
     },
-    "result": "A de-duplicated trial list, CSV and a FHIR R4 bundle. Real counts, 20 Dec 2026."
+    "result": "A de-duplicated trial list, CSV and a FHIR R4 bundle. Real counts, 20 Dec 2026.",
+    "note": "Real ClinicalTrials.gov counts"
   },
   "clinical-variant-prioritizer": {
     "ask": "Do I carry anything clinically actionable?",

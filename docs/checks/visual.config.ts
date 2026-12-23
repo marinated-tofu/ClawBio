@@ -3,12 +3,10 @@
 // light and dark (the two slide decks dark only), against baselines committed under checks/visual/__screenshots__/<project>-linux/. Baselines are Linux-only: fonts differ on macOS.
 //   npm run build && npm run test:visual          (compare)
 //   npm run test:visual:update                     (write new baselines after an intended change)
-import { existsSync } from 'node:fs'
 import { defineConfig } from '@playwright/test'
+import { launchOptions } from './lib.ts'
 
 const port = Number(process.env['VISUAL_PORT'] ?? 4174)
-const chrome =
-  process.env['CHROME_PATH'] ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
 const viewports = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 800 } }
 
 export default defineConfig({
@@ -32,7 +30,7 @@ export default defineConfig({
     browserName: 'chromium',
     reducedMotion: 'reduce',
     deviceScaleFactor: 1,
-    ...(chrome ? { launchOptions: { executablePath: chrome } } : {}),
+    launchOptions: launchOptions(),
   },
   projects: (['phone', 'desktop'] as const).flatMap((size) =>
     (['light', 'dark'] as const).map((colorScheme) => ({

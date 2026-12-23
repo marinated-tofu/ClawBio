@@ -71,15 +71,10 @@ const vueOff: Record<string, string> = {
 }
 const vueStrict = Object.fromEntries(
   Object.entries(pluginVue.rules)
-    .filter(([name, rule]) => {
-      const { meta } = rule as { meta?: { type?: string; deprecated?: unknown } }
-      return (
-        !recommendedVue.has(`vue/${name}`) &&
-        meta?.type !== 'layout' &&
-        meta?.deprecated === undefined &&
-        !/^(no-)?restricted/u.test(name) &&
-        !(name in vueOff)
-      )
+    .filter(([name]) => !recommendedVue.has(`vue/${name}`) && !/^(no-)?restricted/u.test(name) && !(name in vueOff))
+    .filter(([, rule]) => {
+      const { type, deprecated } = (rule as { meta?: { type?: string; deprecated?: unknown } }).meta ?? {}
+      return type !== 'layout' && deprecated === undefined
     })
     .map(([name]) => [`vue/${name}`, 'error' as const]),
 )

@@ -81,18 +81,19 @@ const acceptsGzip = (req: IncomingMessage): boolean => String(req.headers['accep
 
 /** Send a file from dist, gzipped when the client and the type allow it. */
 function send(req: IncomingMessage, res: ServerResponse, status: number, file: string): void {
-  const headers: Record<string, string> = { 'content-type': typeOf(file), 'cache-control': cacheFor(file) }
+  const type = typeOf(file)
+  const headers = { 'content-type': type, 'cache-control': cacheFor(file) }
   const body = readFileSync(file)
-  if (!(GZIP && acceptsGzip(req) && compressible(headers['content-type'] ?? ''))) {
+  if (!(GZIP && acceptsGzip(req) && compressible(type))) {
     res.writeHead(status, headers).end(body)
     return
   }
   res.writeHead(status, { ...headers, 'content-encoding': 'gzip', vary: 'Accept-Encoding' }).end(gzipSync(body))
 }
 
-/** One request: BASE without its slash redirects; a page or file, else 404.html. */
 const pathOf = (req: IncomingMessage): string => new URL(req.url ?? '/', 'http://x').pathname
 
+/** One request: BASE without its slash redirects; a page or file, else 404.html. */
 function handle(req: IncomingMessage, res: ServerResponse): void {
   const pathname = pathOf(req)
   if (pathname === BASE.slice(0, -1)) {

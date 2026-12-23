@@ -10,6 +10,8 @@ import { readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { HtmlValidate } from 'html-validate'
 import type { ConfigData, Message } from 'html-validate'
+import { matches, startTag } from './html-findings.ts'
+import type { Finding, Waiver } from './html-findings.ts'
 import { BASE, DIST, HOME_DIST, fromPublic, walk, walkRoot, writeReport } from './lib.ts'
 
 const config: ConfigData = {
@@ -43,27 +45,6 @@ const config: ConfigData = {
   },
 }
 
-interface Waiver {
-  rule: string
-  /** Regular expression on the finding's CSS selector. */
-  selector?: string
-  /** Regular expression on the finding's message. */
-  message?: string
-  /** Regular expression on the page's file, relative to docs/. */
-  file?: string
-  /** Regular expression on the element's start tag as written in the page. */
-  element?: string
-  reason: string
-}
-interface Finding {
-  file: string
-  line: number
-  rule: string
-  message: string
-  selector: string
-  element: string
-}
-
 const SITE = join(import.meta.dirname, '..')
 const { waivers } = JSON.parse(readFileSync(join(import.meta.dirname, 'html-validate-waivers.json'), 'utf8')) as {
   waivers: Waiver[]
@@ -81,36 +62,6 @@ function pages(): string[] {
     .map((f) => join(HOME_DIST, f))
     .filter((f) => !readFileSync(f, 'utf8').includes('http-equiv="refresh"'))
   return [...docs, ...home]
-}
-
-const matches = (w: Waiver, f: Finding): boolean =>
-  w.rule === f.rule &&
-  (w.selector === undefined || new RegExp(w.selector, 'u').test(f.selector)) &&
-  (w.message === undefined || new RegExp(w.message, 'u').test(f.message)) &&
-  (w.file === undefined || new RegExp(w.file, 'u').test(f.file)) &&
-  (w.element === undefined || new RegExp(w.element, 'u').test(f.element))
-
-/**
- * The start tag of the element a finding is about. html-validate points inside the start tag (its
- * name or an attribute) or at the end tag; for an end tag, walk back to the start tag it closes.
- */
-function startTag(html: string, offset: number): string {
-  let start = html.lastIndexOf('<', offset)
-  const close = /^<\/([a-z][a-z0-9-]*)/iu.exec(html.slice(start))
-  if (close?.[1] !== undefined) {
-    const tag = new RegExp(`<(/?)${close[1]}[\\s>]`, 'giu')
-    const before = [...html.slice(0, start).matchAll(tag)].toReversed()
-    let depth = 1
-    for (const t of before) {
-      depth += t[1] === '/' ? 1 : -1
-      if (depth === 0) {
-        start = t.index
-        break
-      }
-    }
-  }
-  const text = html.slice(start)
-  return text.slice(0, text.indexOf('>') + 1).slice(0, 300)
 }
 
 const toFinding = (file: string, html: string, m: Message): Finding => ({

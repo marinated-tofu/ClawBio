@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "scripts": {
     "generate": "node .vitepress/scripts/generate.mts",
@@ -24,7 +24,7 @@
     "test": "vitest run --coverage",
     "test:web-guidance": "node checks/web-guidance-check.mts",
     "audit:deps": "node checks/npm-audit.mts",
-    "fallow": "fallow audit --base origin/main --health-baseline .fallow-health-baseline.json",
+    "fallow": "vitest run --coverage && fallow audit --base origin/main --coverage test-results/coverage/coverage-final.json",
     "verify": "node scripts/check-all.mts --static",
     "check:all": "node scripts/check-all.mts",
     "prepare": "node checks/install-hooks.mts",

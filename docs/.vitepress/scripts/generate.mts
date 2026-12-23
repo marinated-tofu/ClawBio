@@ -13,7 +13,7 @@ const data = (file: string): unknown => JSON.parse(read(`docs/.vitepress/data/${
 
 const catalog = JSON.parse(read('skills/catalog.json')) as Catalog
 const tags = data('skill-tags.json') as Record<string, string[]>
-const demos = data('skill-demos.json') as Record<string, { result: string }>
+const demos = data('skill-demos.json') as Record<string, { note?: string }>
 const graph = (data('skill-graph.json') as { skills: Record<string, { theme: string; links: string[] }> }).skills
 
 // ---------- Markdown ----------
@@ -41,7 +41,10 @@ export function titleOf(heading: string, name: string): string {
     : title
 }
 
-function skill(c: CatalogSkill): SkillIndexEntry & { body: string; evidence: CatalogSkill['maturity_evidence'] } {
+/** A skill of the catalogue, with what its SKILL.md adds. */
+export function skill(
+  c: CatalogSkill,
+): SkillIndexEntry & { body: string; evidence: CatalogSkill['maturity_evidence'] } {
   const file = matter(read(`skills/${c.name}/SKILL.md`))
   const [, heading = '', body = file.content] = /^\s*# (.+)\r?\n([\s\S]*)$/u.exec(file.content) ?? []
   return {
@@ -68,7 +71,8 @@ type Skill = ReturnType<typeof skill>
 const code = (text: string): string => (text === '' ? '' : `\`${text}\``)
 const yes = (v: boolean | undefined): string => (v === true ? 'yes' : 'no')
 
-function page(s: Skill, all: Map<string, Skill>): string {
+/** The table at the top of a skill's page: its facts from the catalogue, the empty ones left out. */
+function factRows(s: Skill, all: ReadonlyMap<string, Skill>): string {
   const rows = {
     Status: s.status === 'mvp' ? 'Core' : 'Extended',
     'Maturity tier': s.tier,
@@ -82,22 +86,39 @@ function page(s: Skill, all: Map<string, Skill>): string {
     'Has tests / demo': `${yes(s.evidence?.has_tests)} / ${yes(s.evidence?.has_demo)}`,
     'Chains with': s.chaining.map((n) => (all.has(n) ? `[${n}](/skills/${n})` : n)).join(', '),
   }
-  const demo = demos[s.name]
-  const planned = s.tier === 'spec-only' ? 'Not built yet: shows the planned output' : 'Example data'
-  const note = demo?.result.includes('Real counts') === true ? 'Real ClinicalTrials.gov counts' : planned
+  return Object.entries(rows)
+    .filter(([, v]) => v)
+    .map(([k, v]) => `| ${k} | ${v.replaceAll('|', String.raw`\|`)} |`)
+    .join('\n')
+}
+
+/** The "Works with" picture: the skill and up to ten that it links to, or that link to it. */
+function worksWith(s: Skill, all: ReadonlyMap<string, Skill>): object | undefined {
   const near = Object.keys(graph).filter((n) => graph[n]?.links.includes(s.name) === true)
   const node = (name: string): object => ({ name, title: all.get(name)?.title, theme: graph[name]?.theme })
   const neighbours = [...new Set([...(graph[s.name]?.links ?? []), ...near])].filter((n) => all.has(n)).slice(0, 10)
+  return neighbours.length > 0
+    ? { title: 'Works with', skill: node(s.name), neighbours: neighbours.map((n) => node(n)) }
+    : undefined
+}
+
+/** The skill's demo with a note on its data: the demo's own (real data says so), or what the skill's tier means. */
+function demoOf(s: Skill): object | undefined {
+  const demo = demos[s.name]
+  const note = s.tier === 'spec-only' ? 'Not built yet: shows the planned output' : 'Example data'
+  return demo && { ...demo, note: demo.note ?? note }
+}
+
+/** A skill's page: its demo, its facts, a hand-written guide if it has one, and its SKILL.md. */
+export function page(s: Skill, all: ReadonlyMap<string, Skill>): string {
+  const demo = demoOf(s)
   const front = {
     title: s.title,
     description: s.description,
     source: `skills/${s.name}/SKILL.md`,
     outline: [2, 3],
-    demo: demo && { ...demo, note },
-    graph:
-      neighbours.length > 0
-        ? { title: 'Works with', skill: node(s.name), neighbours: neighbours.map((n) => node(n)) }
-        : undefined,
+    demo,
+    graph: worksWith(s, all),
   }
   const guide = `.vitepress/parts/skills/${s.name}.md`
   return `---
@@ -112,10 +133,7 @@ ${demo ? `<SkillDemo :demo="$frontmatter.demo" :words="words" name="${s.alias ||
 
 | Field | Value |
 | --- | --- |
-${Object.entries(rows)
-  .filter(([, v]) => v)
-  .map(([k, v]) => `| ${k} | ${v.replaceAll('|', String.raw`\|`)} |`)
-  .join('\n')}
+${factRows(s, all)}
 
 ${existsSync(join(DOCS, guide)) ? `<!--@include: @/${guide}-->` : ''}
 
@@ -125,22 +143,31 @@ ${forVue(s.body)}`
 }
 
 // ---------- write ----------
-const all = new Map(catalog.skills.map((c) => [c.name, skill(c)]))
+/** Every skill of the catalogue, by name. */
+export const all: ReadonlyMap<string, Skill> = new Map(catalog.skills.map((c) => [c.name, skill(c)]))
 const facts: Facts = {
   skillCount: all.size,
   pythonMin: /requires-python\s*=\s*"\D*([\d.]+)/u.exec(read('pyproject.toml'))?.[1] ?? '',
 }
 
-if (import.meta.main) {
-  for (const file of readdirSync(join(DOCS, 'skills')).filter((f) => f !== 'index.md')) {
-    rmSync(join(DOCS, 'skills', file))
+/** Writes each skill's page and the two data files into the docs folder (in place of the last ones). */
+export function write(docs: string): void {
+  const skills = join(docs, 'skills')
+  const generated = join(docs, '.vitepress/generated')
+  mkdirSync(skills, { recursive: true })
+  mkdirSync(generated, { recursive: true })
+  for (const file of readdirSync(skills).filter((f) => f !== 'index.md')) {
+    rmSync(join(skills, file))
   }
   for (const s of all.values()) {
-    writeFileSync(join(DOCS, `skills/${s.name}.md`), page(s, all))
+    writeFileSync(join(skills, `${s.name}.md`), page(s, all))
   }
-  mkdirSync(join(DOCS, '.vitepress/generated'), { recursive: true })
   const index = [...all.values()].map(({ body: _body, evidence: _evidence, ...entry }) => entry)
-  writeFileSync(join(DOCS, '.vitepress/generated/skills.json'), JSON.stringify(index))
-  writeFileSync(join(DOCS, '.vitepress/generated/facts.json'), JSON.stringify(facts))
+  writeFileSync(join(generated, 'skills.json'), JSON.stringify(index))
+  writeFileSync(join(generated, 'facts.json'), JSON.stringify(facts))
+}
+
+if (import.meta.main) {
+  write(DOCS)
   console.log(`[generate] ${all.size} skill pages`)
 }

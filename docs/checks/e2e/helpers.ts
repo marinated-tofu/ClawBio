@@ -1,4 +1,5 @@
 // Shared helpers for the end-to-end accessibility specs.
+/* oxlint-disable unicorn/consistent-function-scoping -- page.evaluate ships only the source of the function it is given, so its helpers stay inside */
 import type { Page } from '@playwright/test'
 
 export const DOCS = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
@@ -37,37 +38,42 @@ export async function tab(page: Page, key: 'Tab' | 'Shift+Tab' = 'Tab'): Promise
       }
       requestAnimationFrame(frame)
     })
+    // VitePress code groups are radio inputs hidden under their labels; the label shows the focus.
+    const shownBy = (active: Element): Element => {
+      const isRadio = active.matches('input[type="radio"][id]')
+      return (isRadio ? document.querySelector(`label[for="${CSS.escape(active.id)}"]`) : null) ?? active
+    }
+    // Media elements with controls: focus goes to the browser's own controls, which draw their ring.
+    const hasRing = (el: Element): boolean => {
+      const s = getComputedStyle(el)
+      return [
+        el.matches('video[controls], audio[controls]'),
+        s.outlineStyle !== 'none' && s.outlineWidth !== '0px',
+        s.boxShadow !== 'none' && s.boxShadow !== '',
+        s.textDecorationLine.includes('underline'),
+      ].includes(true)
+    }
+    const isSame = (el: Element, top: Element | null): boolean => top !== null && (el.contains(top) || top.contains(el))
+    const nameOf = (el: Element): string => {
+      const text = (el.getAttribute('aria-label') ?? el.textContent).trim().replaceAll(/\s+/gu, ' ').slice(0, 40)
+      const name = el.id ? `#${el.id}` : `.${[...el.classList].slice(0, 2).join('.')}`
+      return `${el.tagName.toLowerCase()}${name} "${text}"`
+    }
     const active = document.activeElement
     if (!active || active === document.body) {
       return { label: 'body', indicator: false, unobscured: false, rendered: false, body: true }
     }
-    // VitePress code groups are radio inputs hidden under their labels; the label shows the focus.
-    const label = active.id ? document.querySelector(`label[for="${CSS.escape(active.id)}"]`) : null
-    const el = active instanceof HTMLInputElement && active.type === 'radio' && label ? label : active
-    const s = getComputedStyle(el)
-    // Media elements with controls: focus goes to the browser's own controls, which draw their ring.
-    const media = (el instanceof HTMLVideoElement || el instanceof HTMLAudioElement) && el.controls
-    const ring =
-      media ||
-      (s.outlineStyle !== 'none' && s.outlineWidth !== '0px') ||
-      (s.boxShadow !== 'none' && s.boxShadow !== '') ||
-      s.textDecorationLine.includes('underline')
+    const el = shownBy(active)
     const r = el.getBoundingClientRect()
     const points = [
       [r.left + r.width / 2, r.top + r.height / 2],
       [r.left + 1, r.top + 1],
       [r.right - 1, r.bottom - 1],
     ]
-    const unobscured = points.some(([x = 0, y = 0]) => {
-      const top = document.elementFromPoint(x, y)
-      return top !== null && (el === top || el.contains(top) || top.contains(el))
-    })
-    const text = (el.getAttribute('aria-label') ?? el.textContent).trim().replaceAll(/\s+/gu, ' ').slice(0, 40)
-    const name = el.id ? `#${el.id}` : `.${[...el.classList].slice(0, 2).join('.')}`
     return {
-      label: `${el.tagName.toLowerCase()}${name} "${text}"`,
-      indicator: ring,
-      unobscured,
+      label: nameOf(el),
+      indicator: hasRing(el),
+      unobscured: points.some(([x = 0, y = 0]) => isSame(el, document.elementFromPoint(x, y))),
       rendered: r.width > 0 && r.height > 0,
       body: false,
     }

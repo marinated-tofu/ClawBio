@@ -19,6 +19,7 @@ import {
   intoDocs,
   isDocsPage,
   nav,
+  onLinkOpen,
   repoLinksPlugin,
   rewrite,
   rewriteRepoHrefs,
@@ -136,8 +137,6 @@ export default defineConfig({
           token.info = 'text'
         }
       })
-      // `{{ facts.pythonMin }}` anywhere in a page, code blocks included, becomes the value from
-      // generated/facts.json (pyproject.toml, catalog.json), so pages never hand-type them.
       // The root pages' headings keep their ids but get no permalink (clawbio.ai never showed one).
       md.core.ruler.after('anchor', 'clawbio_root_anchors', (state) => {
         if (isDocsPage(state.env)) {
@@ -152,6 +151,8 @@ export default defineConfig({
           }
         }
       })
+      // `{{ facts.pythonMin }}` anywhere in a page, code blocks included, becomes the value from
+      // generated/facts.json (pyproject.toml, catalog.json), so pages never hand-type them.
       md.core.ruler.push('clawbio_facts', (state) => {
         for (const token of state.tokens) {
           for (const t of [token, ...(token.children ?? [])]) {
@@ -165,19 +166,14 @@ export default defineConfig({
       // and VitePress' .html -> clean-URL rewrite, so they get target="_self" (VitePress then
       // only prefixes the base). Raw HTML (cards, buttons) gets the base prefixed here too.
       // A docs page's root-relative links are written from the docs' root, so they move under docs/.
-      const linkOpen =
-        md.renderer.rules['link_open'] ?? ((tokens, idx, opts, _env, self) => self.renderToken(tokens, idx, opts))
-      md.renderer.rules['link_open'] = (tokens, idx, opts, env, self) => {
-        const token = tokens[idx]
-        const href = token?.attrGet('href')?.toString()
-        if (token && href !== undefined && isPublic(href) && token.attrGet('target') === null) {
-          token.attrSet('target', '_self')
+      onLinkOpen(md, (link, href, env) => {
+        if (isPublic(href) && link.attrGet('target') === null) {
+          link.attrSet('target', '_self')
         }
-        if (token && href !== undefined && isDocsPage(env)) {
-          token.attrSet('href', intoDocs(href))
+        if (isDocsPage(env)) {
+          link.attrSet('href', intoDocs(href))
         }
-        return linkOpen(tokens, idx, opts, env, self)
-      }
+      })
       const { image } = md.renderer.rules
       if (image) {
         md.renderer.rules['image'] = (tokens, idx, opts, env, self) => {
@@ -250,7 +246,7 @@ export default defineConfig({
     footer: {
       // Same links and credit line as the clawbio.ai footer, and the Benchmarks page, which the top bar leaves out.
       message: [
-        ['https://github.com/ClawBio/ClawBio', 'GitHub'],
+        [GITHUB, 'GitHub'],
         ['https://luma.com/clawbio', 'Events Calendar'],
         [slackInvite, 'Slack'],
         [`${base}docs/`, 'Docs'],

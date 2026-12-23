@@ -141,9 +141,10 @@ export function simulate(c: Rgba, deficiency: Deficiency): Rgba {
   return { r: row(0), g: row(1), b: row(2), a: c.a }
 }
 
-/** CIE L*a*b* (D65) of an opaque sRGB colour. */
+/** CIE L*a*b*'s lightness curve. */
 const labF = (t: number): number => (t > 216 / 24_389 ? Math.cbrt(t) : ((24_389 / 27) * t + 16) / 116)
 
+/** CIE L*a*b* (D65) of an opaque sRGB colour. */
 export function toLab(c: Rgba): [number, number, number] {
   const [r, g, b] = [toLinear(c.r), toLinear(c.g), toLinear(c.b)]
   const x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047

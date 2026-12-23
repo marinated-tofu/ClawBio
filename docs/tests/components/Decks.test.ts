@@ -36,6 +36,10 @@ const touch = (type: string, x: number): void => {
   document.dispatchEvent(event)
 }
 
+/** Presses a key; false when the deck took it (preventDefault). */
+const press = (from: EventTarget, init: KeyboardEventInit): boolean =>
+  from.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }))
+
 describe('workshop pages', () => {
   afterEach(() => {
     document.body.innerHTML = ''
@@ -89,6 +93,31 @@ describe('workshop pages', () => {
 
       w.unmount()
     })
+  })
+
+  it("leaves the browser's shortcuts and a focused button's Space alone", async () => {
+    expect.hasAssertions()
+
+    const w = mount(Deck, { attachTo: document.body })
+
+    press(document, { key: 'End' })
+
+    expect(press(document, { key: 'ArrowLeft', altKey: true })).toBe(true)
+    expect(press(document, { key: 'Home', ctrlKey: true })).toBe(true)
+    expect(press(document, { key: 'ArrowLeft', metaKey: true })).toBe(true)
+    expect(press(w.get('.controls button').element, { key: ' ' })).toBe(true)
+
+    await nextTick()
+
+    expect(w.get('.counter').text()).toBe('5 / 5')
+
+    expect(press(w.get('.controls button').element, { key: 'ArrowLeft' })).toBe(false)
+
+    await nextTick()
+
+    expect(w.get('.counter').text()).toBe('4 / 5')
+
+    w.unmount()
   })
 
   it('a deck has no axe-core violations', async () => {

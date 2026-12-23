@@ -20,4 +20,3 @@ coverage/
 # Browser-audit reports and screenshots (checks/*.ts).
 .cache
 # Written by `fallow health --save-baseline`.
-.fallow-health-baseline.json

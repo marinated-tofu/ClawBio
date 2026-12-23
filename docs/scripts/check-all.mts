@@ -7,7 +7,7 @@
 //                    ESLint and the unit tests, one at a time (they write files or need the memory).
 //   3. build         (check:all only) the whole site, as pages.yml builds it.
 //   4. output gates  (check:all only) in parallel: the browser and output checks on the build,
-//                    text parity with the old pages and the sidebar on every page but four.
+//                    text parity with the old pages and the sidebar on every page but the listed ones.
 //                    DevTools (Lighthouse) runs alone after them, as performance scores measured
 //                    on a busy CPU would be wrong.
 //

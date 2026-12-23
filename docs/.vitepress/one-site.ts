@@ -133,10 +133,10 @@ function benchmarksJsonLd(bench: Pick<BenchData, 'date'>): HeadConfig {
   return ['script', { type: 'application/ld+json' }, JSON.stringify(dataset, null, 2)]
 }
 
-/** The root pages' own head tags: the benchmarks' Dataset. */
 /** Root pages whose first screen sets italic text (the landing and release titles, the definition's citation). */
 const ITALIC_FIRST = new Set(['definitions/index.md', 'releases/v0.7.0/index.md'])
 
+/** The root pages' own head tags: their fonts, and the benchmarks' Dataset. */
 export function rootPageHead(assets: readonly string[], relativePath: string): HeadConfig[] {
   const head: HeadConfig[] = []
   // The headings' and the text's font, before the first paint: text drawn in a fallback font first
@@ -217,6 +217,22 @@ export function docsPublic(): Plugin {
         next()
       })
     },
+  }
+}
+
+type LinkToken = ReturnType<MarkdownRenderer['parse']>[number]
+
+/** Runs `change` on each Markdown link as it renders (its href is final by then), before the rules set so far. */
+export function onLinkOpen(md: MarkdownRenderer, change: (link: LinkToken, href: string, env: unknown) => void): void {
+  const linkOpen =
+    md.renderer.rules['link_open'] ?? ((tokens, idx, opts, _env, self) => self.renderToken(tokens, idx, opts))
+  md.renderer.rules['link_open'] = (tokens, idx, opts, env, self) => {
+    const link = tokens[idx]
+    const href = link?.attrGet('href')
+    if (link && typeof href === 'string') {
+      change(link, href, env)
+    }
+    return linkOpen(tokens, idx, opts, env, self)
   }
 }
 

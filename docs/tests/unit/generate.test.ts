@@ -1,10 +1,11 @@
 // The skill pages' script (.vitepress/scripts/generate.mts). Importing it reads the repository but
 // writes nothing: it only writes when it is run.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { pageOf } from '../../.vitepress/one-site.ts'
-import { forVue, titleOf } from '../../.vitepress/scripts/generate.mts'
+import { all, forVue, page, skill, titleOf, write } from '../../.vitepress/scripts/generate.mts'
 import type { LegacyUrl } from '../../.vitepress/types.ts'
 
 const SITE = join(import.meta.dirname, '../..')
@@ -40,6 +41,67 @@ describe('skill titles', () => {
     for (const heading of ['', 'Skill Name', 'Why This Exists', 'Overview']) {
       expect(titleOf(heading, 'ncbi-datasets')).toBe('Ncbi datasets')
     }
+  })
+})
+
+interface Front {
+  title: string
+  source: string
+  demo?: { note: string }
+  graph?: { neighbours: { name: string }[] }
+}
+
+describe('a skill page', () => {
+  const pages = [...all.values()].map((s) => page(s, all))
+  /** The front matter of each skill's page (written as JSON). */
+  const fronts = pages.map((text) => JSON.parse(text.split('\n---\n', 1)[0]?.slice('---\n'.length) ?? '') as Front)
+  const notes = new Map(fronts.flatMap((f) => (f.demo ? [[f.source, f.demo.note] as const] : [])))
+  const links = fronts.flatMap((f) => (f.graph ? [f.graph.neighbours.map((n) => n.name)] : []))
+
+  it('has its title, its source and its facts, for every skill of the catalogue', () => {
+    expect(fronts.map((f) => f.title)).toStrictEqual([...all.values()].map((s) => s.title))
+    expect(fronts.map((f) => f.source)).toStrictEqual([...all.keys()].map((name) => `skills/${name}/SKILL.md`))
+    expect(pages.filter((text) => !/\| Maturity tier \| .*\n[\s\S]*## Skill specification/u.test(text))).toStrictEqual(
+      [],
+    )
+  })
+
+  it("says what a demo's data is: real, an example, or not built yet", () => {
+    expect(notes.get('skills/clinical-trial-finder/SKILL.md')).toBe('Real ClinicalTrials.gov counts')
+    expect([...new Set(notes.values())].toSorted()).toStrictEqual([
+      'Example data',
+      'Not built yet: shows the planned output',
+      'Real ClinicalTrials.gov counts',
+    ])
+  })
+
+  it('links it to at most ten skills, all in the catalogue', () => {
+    expect(Math.max(...links.map((l) => l.length))).toBe(10)
+    expect(links.flat().filter((name) => !all.has(name))).toStrictEqual([])
+  })
+
+  it('takes the least a catalogue entry can say, and leaves out what it does not have', () => {
+    const bare = skill({ name: 'gwas-lookup' })
+    const text = page({ ...bare, name: 'no-demo' }, all)
+
+    expect(bare).toMatchObject({ status: 'planned', tier: 'spec-only', category: 'other', keywords: [], chaining: [] })
+    expect(text).toContain('| Status | Extended |')
+    expect(text).not.toMatch(/SkillDemo|\| Version \||\| Demo \|/u)
+  })
+
+  it('is written in place of the last ones, beside the data files the config reads', () => {
+    const docs = mkdtempSync(join(tmpdir(), 'clawbio-generate-'))
+    write(docs)
+    writeFileSync(join(docs, 'skills/removed-skill.md'), '')
+    writeFileSync(join(docs, 'skills/index.md'), 'The library')
+    write(docs)
+    const written = readdirSync(join(docs, 'skills'))
+    const facts = readFileSync(join(docs, '.vitepress/generated/facts.json'), 'utf8')
+    rmSync(docs, { recursive: true })
+
+    expect(written).toHaveLength(all.size + 1)
+    expect(written).not.toContain('removed-skill.md')
+    expect(JSON.parse(facts)).toMatchObject({ skillCount: all.size })
   })
 })
 

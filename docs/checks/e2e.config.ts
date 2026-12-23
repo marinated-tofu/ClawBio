@@ -5,13 +5,11 @@
 // width from 320 to 1440 px, link purpose, forced-colors screenshots, and what the site's own
 // interactions do (interactions.spec.ts). Every test runs in light and in dark.
 //   npm run build && npm run test:e2e
-import { existsSync } from 'node:fs'
 import { defineConfig } from '@playwright/test'
 import type { Project } from '@playwright/test'
+import { launchOptions } from './lib.ts'
 
 const port = Number(process.env['E2E_PORT'] ?? 4186)
-const chrome =
-  process.env['CHROME_PATH'] ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
 
 /** Every test runs in light and in dark. The site opens in dark unless a visitor chose, so the choice is stored. */
 const scheme = (name: 'dark' | 'light'): Project => ({
@@ -50,7 +48,7 @@ export default defineConfig({
     deviceScaleFactor: 1,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    ...(chrome ? { launchOptions: { executablePath: chrome } } : {}),
+    launchOptions: launchOptions(),
   },
   webServer: {
     command: `node checks/serve.ts`,

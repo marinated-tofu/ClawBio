@@ -33,10 +33,13 @@ async function audit(args: string[]): Promise<string> {
 
 await mkdir(dir, { recursive: true })
 const summary = (name: string, raw: string): Record<string, number> => {
-  const sev = (JSON.parse(raw) as AuditReport).metadata?.vulnerabilities ?? {}
-  console.log(
-    `${name}: ${sev['total'] ?? 0} vulnerabilities (critical=${sev['critical'] ?? 0} high=${sev['high'] ?? 0} moderate=${sev['moderate'] ?? 0} low=${sev['low'] ?? 0})`,
-  )
+  const sev = (JSON.parse(raw) as AuditReport).metadata?.vulnerabilities
+  // Without counts npm did not audit (the registry was unreachable): that is not "0 vulnerabilities".
+  if (sev === undefined) {
+    throw new Error(`${name}: npm audit gave no result: ${raw.slice(0, 300)}`)
+  }
+  const counts = ['critical', 'high', 'moderate', 'low'].map((level) => `${level}=${sev[level] ?? 0}`)
+  console.log(`${name}: ${sev['total'] ?? 0} vulnerabilities (${counts.join(' ')})`)
   return sev
 }
 

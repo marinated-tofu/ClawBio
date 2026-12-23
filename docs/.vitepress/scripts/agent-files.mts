@@ -20,11 +20,6 @@ const base = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
 const siteBase = base.replace(/docs\/$/u, '')
 const origin = 'https://clawbio.ai'
 
-writeFileSync(
-  join(DIST, 'robots.txt'),
-  `User-agent: *\nAllow: ${siteBase}\n\nSitemap: ${origin}${siteBase}sitemap.xml\n`,
-)
-
 /** The built page of a sitemap URL: /a -> a.html, /a/ -> a/index.html. */
 const builtPage = (loc: string): string => {
   const path = decodeURI(new URL(loc).pathname).replace(/^\//u, '')
@@ -45,43 +40,77 @@ export function pruneSitemap(xml: string, isNoindex: (loc: string) => boolean): 
   return { xml: out, dropped }
 }
 
-const sitemap = join(DIST, 'sitemap.xml')
-if (existsSync(sitemap)) {
-  const pruned = pruneSitemap(readFileSync(sitemap, 'utf8'), (loc) => {
-    const file = join(DIST, builtPage(loc))
-    return existsSync(file) && NOINDEX.test(readFileSync(file, 'utf8'))
-  })
-  writeFileSync(sitemap, pruned.xml)
-  console.log(`agent-files: sitemap.xml without ${String(pruned.dropped.length)} noindex page(s)`)
-}
-
 interface Skill {
   name: string
   description?: string
 }
-const catalog = JSON.parse(readFileSync(join(ROOT, 'skills/catalog.json'), 'utf8')) as { skills: Skill[] }
-const out = join(DIST, 'docs/.well-known/agent-skills')
-const skills = []
-for (const s of catalog.skills) {
-  const src = join(ROOT, 'skills', s.name, 'SKILL.md')
-  if (!/^[a-z0-9][a-z0-9-]*$/u.test(s.name) || !existsSync(src)) {
-    continue
+
+/** Copies each catalogued skill's SKILL.md into the build and writes their index; how many there are. */
+function writeSkills(): number {
+  const catalog = JSON.parse(readFileSync(join(ROOT, 'skills/catalog.json'), 'utf8')) as { skills: Skill[] }
+  const out = join(DIST, 'docs/.well-known/agent-skills')
+  const source = (name: string): string => join(ROOT, 'skills', name, 'SKILL.md')
+  const listed = catalog.skills.filter((s) => /^[a-z0-9][a-z0-9-]*$/u.test(s.name) && existsSync(source(s.name)))
+  const skills = listed.map((s) => {
+    mkdirSync(join(out, s.name), { recursive: true })
+    copyFileSync(source(s.name), join(out, s.name, 'SKILL.md'))
+    return {
+      name: s.name,
+      type: 'skill-md',
+      description: (s.description ?? '').trim(),
+      url: `${base}.well-known/agent-skills/${s.name}/SKILL.md`,
+      digest: `sha256:${createHash('sha256')
+        .update(readFileSync(source(s.name)))
+        .digest('hex')}`,
+    }
+  })
+  writeFileSync(
+    join(out, 'index.json'),
+    `${JSON.stringify({ $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json', skills }, null, 2)}\n`,
+  )
+  return skills.length
+}
+
+/** A list of lines under one heading path. */
+interface Group {
+  readonly path: readonly string[]
+  readonly body: string[]
+}
+
+/** The lines of a table of contents by heading path, in first-seen order; a link listed before is dropped. */
+function groupLines(lines: readonly string[]): Group[] {
+  const groups = new Map<string, Group>()
+  const seen = new Set<string>()
+  let heads: string[] = []
+  for (const line of lines.filter((l) => l.trim() !== '')) {
+    const depth = /^(#+) /u.exec(line)?.[1]?.length
+    const target = /^\s*- \[[^\]]*\]\(([^)]+)\)/u.exec(line)?.[1]
+    if (depth !== undefined) {
+      heads = [...heads.slice(0, depth - 2), line]
+    } else if (target === undefined || !seen.has(target)) {
+      seen.add(target ?? '')
+      const key = heads.join('\u0000')
+      const group = groups.get(key) ?? { path: heads, body: [] }
+      group.body.push(line)
+      groups.set(key, group)
+    }
   }
-  mkdirSync(join(out, s.name), { recursive: true })
-  copyFileSync(src, join(out, s.name, 'SKILL.md'))
-  skills.push({
-    name: s.name,
-    type: 'skill-md',
-    description: (s.description ?? '').trim(),
-    url: `${base}.well-known/agent-skills/${s.name}/SKILL.md`,
-    digest: `sha256:${createHash('sha256').update(readFileSync(src)).digest('hex')}`,
+  return [...groups.values()]
+}
+
+/** The groups as lines, each heading printed once, above the first group under it. */
+function printGroups(groups: readonly Group[]): string[] {
+  const printed = new Set<string>()
+  return groups.flatMap(({ path, body }) => {
+    const headings = path.filter((_, i) => {
+      const key = path.slice(0, i + 1).join('\u0000')
+      const isNew = !printed.has(key)
+      printed.add(key)
+      return isNew
+    })
+    return [...headings.flatMap((h) => [h, '']), ...body, '']
   })
 }
-writeFileSync(
-  join(out, 'index.json'),
-  `${JSON.stringify({ $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json', skills }, null, 2)}\n`,
-)
-console.log(`agent-files: robots.txt, agent-skills index with ${skills.length} skills`)
 
 /**
  * llms.txt with each link listed once. vitepress-plugin-llms writes the table of contents once per
@@ -95,49 +124,38 @@ export function dedupeLlmsTxt(text: string): string {
   if (first === -1) {
     return text
   }
-  const groups = new Map<string, { path: string[]; body: string[] }>()
-  const seen = new Set<string>()
-  let heads: string[] = []
-  for (const line of lines.slice(first)) {
-    const depth = /^(#+) /u.exec(line)?.[1]?.length
-    if (depth !== undefined) {
-      heads = [...heads.slice(0, depth - 2), line]
-      continue
-    }
-    if (line.trim() === '') {
-      continue
-    }
-    const target = /^\s*- \[[^\]]*\]\(([^)]+)\)/u.exec(line)?.[1]
-    if (target !== undefined) {
-      if (seen.has(target)) {
-        continue
-      }
-      seen.add(target)
-    }
-    const key = heads.join('\u0000')
-    const group = groups.get(key) ?? { path: heads, body: [] }
-    group.body.push(line)
-    groups.set(key, group)
-  }
-  const result = lines.slice(0, first)
-  const printed = new Set<string>()
-  for (const { path, body } of groups.values()) {
-    for (const [i, heading] of path.entries()) {
-      const key = path.slice(0, i + 1).join('\u0000')
-      if (!printed.has(key)) {
-        printed.add(key)
-        result.push(heading, '')
-      }
-    }
-    result.push(...body, '')
-  }
-  return `${result.join('\n').trimEnd()}\n`
+  const out = [...lines.slice(0, first), ...printGroups(groupLines(lines.slice(first)))]
+  return `${out.join('\n').trimEnd()}\n`
 }
 
-const llms = join(DIST, 'llms.txt')
-if (existsSync(llms)) {
-  const before = readFileSync(llms, 'utf8')
-  const after = dedupeLlmsTxt(before)
-  writeFileSync(llms, after)
-  console.log(`agent-files: llms.txt ${String(before.length)} -> ${String(after.length)} characters`)
+/** True for a page of the build that asks not to be indexed. */
+function asksNoindex(loc: string): boolean {
+  const file = join(DIST, builtPage(loc))
+  return existsSync(file) && NOINDEX.test(readFileSync(file, 'utf8'))
+}
+
+/** Rewrites a file of the build, if the build wrote it. */
+function rewrite(name: string, change: (text: string) => string): void {
+  const file = join(DIST, name)
+  if (existsSync(file)) {
+    writeFileSync(file, change(readFileSync(file, 'utf8')))
+  }
+}
+
+if (import.meta.main) {
+  writeFileSync(
+    join(DIST, 'robots.txt'),
+    `User-agent: *\nAllow: ${siteBase}\n\nSitemap: ${origin}${siteBase}sitemap.xml\n`,
+  )
+  rewrite('sitemap.xml', (xml) => {
+    const pruned = pruneSitemap(xml, asksNoindex)
+    console.log(`agent-files: sitemap.xml without ${String(pruned.dropped.length)} noindex page(s)`)
+    return pruned.xml
+  })
+  console.log(`agent-files: robots.txt, agent-skills index with ${String(writeSkills())} skills`)
+  rewrite('llms.txt', (before) => {
+    const after = dedupeLlmsTxt(before)
+    console.log(`agent-files: llms.txt ${String(before.length)} -> ${String(after.length)} characters`)
+    return after
+  })
 }

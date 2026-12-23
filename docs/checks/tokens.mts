@@ -79,6 +79,24 @@ function checkPalette(palette: readonly Declaration[], errors: string[]): void {
   }
 }
 
+/** A role's own errors: a raw colour, or a var() that names neither a palette entry nor a role. */
+function valueErrors(label: string, value: string, names: ReadonlySet<string>): string[] {
+  const raw = RAW_COLOUR.test(value.replaceAll(VAR_REF, 'var('))
+  return [
+    ...(raw ? [`${label}: raw colour "${value}"; read a --cb-palette-* entry`] : []),
+    ...[...value.matchAll(VAR_REF)]
+      .map(([, target = '']) => target)
+      .filter((target) => !target.startsWith(PALETTE_PREFIX) && !names.has(target))
+      .map((target) => `${label}: reads ${target}, which is neither a palette entry nor a role`),
+  ]
+}
+
+/** True for a role that is another role's alias (var(--cb-text)), not a palette entry's. */
+function isAlias(value: string): boolean {
+  const alias = ALIAS.exec(value)?.[1]
+  return alias !== undefined && !alias.startsWith(PALETTE_PREFIX)
+}
+
 function checkScheme(
   scheme: string,
   roles: readonly Declaration[],
@@ -87,17 +105,8 @@ function checkScheme(
 ): void {
   const byValue = new Map<string, string>()
   for (const { name, value } of roles) {
-    if (RAW_COLOUR.test(value.replaceAll(VAR_REF, 'var('))) {
-      errors.push(`${scheme} ${name}: raw colour "${value}"; read a --cb-palette-* entry`)
-    }
-    for (const ref of value.matchAll(VAR_REF)) {
-      const target = ref[1] ?? ''
-      if (!target.startsWith(PALETTE_PREFIX) && !names.has(target)) {
-        errors.push(`${scheme} ${name}: reads ${target}, which is neither a palette entry nor a role`)
-      }
-    }
-    const alias = ALIAS.exec(value)?.[1]
-    if (alias !== undefined && !alias.startsWith(PALETTE_PREFIX)) {
+    errors.push(...valueErrors(`${scheme} ${name}`, value, names))
+    if (isAlias(value)) {
       continue
     }
     const key = value.replaceAll(/\s+/gu, ' ')

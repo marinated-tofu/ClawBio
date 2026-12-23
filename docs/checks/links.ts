@@ -112,9 +112,9 @@ interface Found {
   warnings: Problem[]
 }
 
-/** Link-purpose problems: an empty or vague accessible name on a focusable link. */
 const focusable = (attrs: string): boolean => attr(attrs, 'href') !== undefined && attr(attrs, 'aria-hidden') !== 'true'
 
+/** Link-purpose problems: an empty or vague accessible name on a focusable link. */
 function namePurpose(page: Page, attrs: string, inner: string, href: string): Problem[] {
   if (!focusable(attrs)) {
     return []

@@ -112,7 +112,7 @@
     "import/no-relative-parent-imports": "off",
     // Off: `continue` keeps loop bodies flat (the alternative nests the whole body).
     "no-continue": "off",
-    // Off: size and complexity are gated by fallow health against .fallow-health-baseline.json.
+    // Off: size and complexity are gated by fallow (npm run fallow).
     "max-params": "off",
     "max-statements": "off",
     "max-lines-per-function": "off",

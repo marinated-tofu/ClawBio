@@ -445,7 +445,7 @@ const count = (engine: string, level: Level): number =>
 const summary = {
   pages: pages.length,
   runs: results.length,
-  'IBM violations (failing)': failing.filter((f) => f.engine === 'ibm').length,
+  'IBM violations (failing)': failing.length,
   'axe violations (gated by test:a11y)': count('axe', 'violation'),
   'waived IBM violations': all.filter((f) => f.engine === 'ibm' && f.level === 'violation' && f.waived !== undefined)
     .length,

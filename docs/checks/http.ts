@@ -37,7 +37,7 @@ async function get(path: string, expect = 200, type?: RegExp, body?: RegExp): Pr
   const res = await fetch(origin + path)
   const text = await res.text()
   const ct = res.headers.get('content-type') ?? ''
-  checks.push({ path, status: res.status, type: ct.split(';')[0] ?? '', ms: Math.round(performance.now() - start) })
+  checks.push({ path, status: res.status, type: ct.replace(/;.*$/u, ''), ms: Math.round(performance.now() - start) })
   try {
     assert.equal(res.status, expect, `${path}: HTTP ${res.status}`)
     checkBody(path, ct, text, { type, body, page: ct.includes('text/html') && expect === 200 })

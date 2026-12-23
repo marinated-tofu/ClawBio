@@ -218,7 +218,7 @@ async function renderInPage(args: {
       return
     }
     // No accTitle in the source: name the image so screen readers announce it (axe diagram-img-alt).
-    const title = document.createElementNS('http://www.w3.org/2000/diagram', 'title')
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title')
     title.id = `${args.id}-title`
     title.textContent = 'Diagram. Its Mermaid source text is in the details below.'
     diagram.prepend(title)
@@ -230,7 +230,7 @@ async function renderInPage(args: {
   strip(root)
   size(root)
   label(root)
-  // Two decimals of a pixel are invisible; dropping them halves the size of large diagrams.
+  // Hundredths of a pixel are invisible; keeping one decimal halves the size of large diagrams.
   const svgText = root.outerHTML.replaceAll(/(\d+\.\d)\d+/gu, '$1')
   return { svg: svgText, unmapped: [...unmapped] }
 }

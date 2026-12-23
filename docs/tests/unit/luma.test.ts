@@ -110,6 +110,34 @@ describe('luma events', () => {
   })
 })
 
+/** The events still to come, as the page gets them. */
+const upcoming = (...events: LumaEntry[]): ReturnType<typeof lumaData>['upcoming'] => lumaData(events, after).upcoming
+
+describe('coming events', () => {
+  it('come soonest first, one in a place before its online stream', () => {
+    const later = event({ name: 'Later', start_at: '2027-02-01T18:00:00Z', end_at: '2027-02-01T20:00:00Z' })
+    const stream = event({ name: 'Stream', location_type: 'zoom', geo_address_json: null })
+
+    expect(upcoming(later, stream, event()).map((e) => e.title)).toStrictEqual(['An evening', 'Stream', 'Later'])
+  })
+
+  it('name both months of one that runs over a month’s end', () => {
+    const [long] = upcoming(event({ start_at: '2027-01-29T09:00:00Z', end_at: '2027-02-02T17:00:00Z' }))
+
+    expect(long).toMatchObject({ days: '29', month: 'January 2027 to February 2027', weekdays: 'Friday to Tuesday' })
+  })
+
+  it('show the address of a place without a city, when it is public', () => {
+    const address = { address: 'A field in Kent' }
+    const places = upcoming(
+      event({ geo_address_json: address }),
+      event({ geo_address_json: address, location_visibility: 'guests-only' }),
+    ).map((e) => e.place)
+
+    expect(places).toStrictEqual(['A field in Kent', undefined])
+  })
+})
+
 describe('trouble at Luma', () => {
   it.each([
     ['an error', (): Promise<LumaEntry[]> => Promise.reject(new Error('Luma API answered 500'))],

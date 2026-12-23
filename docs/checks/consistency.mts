@@ -32,6 +32,7 @@ import process from 'node:process'
 import { Window } from 'happy-dom'
 import { isDeck } from '../.vitepress/md-links.ts'
 import { HOME_DIST, walk, writeReport } from './lib.ts'
+import { BRITISH, americanWords, capitalWords } from './prose.ts'
 
 const SITE = join(import.meta.dirname, '..')
 const PUBLIC = join(SITE, 'public')
@@ -68,105 +69,6 @@ const waivers = (
 )
 
 // ---------------------------------------------------------------- word lists
-
-/** American spellings and their British forms (prose only). */
-export const BRITISH: Readonly<Record<string, string>> = {
-  color: 'colour',
-  colors: 'colours',
-  colored: 'coloured',
-  coloring: 'colouring',
-  analyze: 'analyse',
-  analyzes: 'analyses',
-  analyzed: 'analysed',
-  analyzing: 'analysing',
-  analyzer: 'analyser',
-  organize: 'organise',
-  organized: 'organised',
-  organizes: 'organises',
-  organizing: 'organising',
-  organization: 'organisation',
-  organizations: 'organisations',
-  summarize: 'summarise',
-  summarizes: 'summarises',
-  summarized: 'summarised',
-  summarizing: 'summarising',
-  personalized: 'personalised',
-  optimize: 'optimise',
-  optimized: 'optimised',
-  optimizing: 'optimising',
-  optimization: 'optimisation',
-  standardize: 'standardise',
-  standardized: 'standardised',
-  normalize: 'normalise',
-  normalized: 'normalised',
-  normalization: 'normalisation',
-  visualize: 'visualise',
-  visualized: 'visualised',
-  visualization: 'visualisation',
-  visualizations: 'visualisations',
-  recognize: 'recognise',
-  recognized: 'recognised',
-  prioritize: 'prioritise',
-  prioritized: 'prioritised',
-  customize: 'customise',
-  customized: 'customised',
-  initialize: 'initialise',
-  initialized: 'initialised',
-  behavior: 'behaviour',
-  behaviors: 'behaviours',
-  favor: 'favour',
-  favorite: 'favourite',
-  center: 'centre',
-  centers: 'centres',
-  catalog: 'catalogue',
-  catalogs: 'catalogues',
-  modeling: 'modelling',
-  labeled: 'labelled',
-  labeling: 'labelling',
-  canceled: 'cancelled',
-  traveling: 'travelling',
-  license: 'licence',
-  defense: 'defence',
-  gray: 'grey',
-  tumor: 'tumour',
-  tumors: 'tumours',
-  pediatric: 'paediatric',
-  hematology: 'haematology',
-  leukemia: 'leukaemia',
-  anemia: 'anaemia',
-}
-
-/** Names that keep the American spelling: they are the names of things (GWAS Catalog, MIT License). */
-const NAMED = /^(?:GWAS|PGS|EBI|NHGRI-EBI|OpenClaw|MIT|Apache|BSD|GNU|Public|Commons)$/u
-
-/**
- * The American spellings in prose, each with the word before it. Identifiers are not prose: a token
- * with a hyphen, underscore, slash, dot or digit (analyze-fasta, catalog.json) is skipped, as is an
- * all-capitals word (LICENSE, the file).
- */
-const LICENCE_NOUN =
-  /^(?:a|an|the|this|that|its|their|your|our|any|each|same|data|model|software|code|permissive|open|cc0|cc-by)$/u
-
-export function americanWords(text: string): [string, string][] {
-  const tokens = text.split(/\s+/u)
-  const found: [string, string][] = []
-  for (const [i, token] of tokens.entries()) {
-    const w = token.replaceAll(/^[("'“‘]+|[)"'”’,;:.!?]+$/gu, '')
-    const before = (tokens[i - 1] ?? '').replaceAll(/[^\w-]/gu, '')
-    if (/[-_/.@#\d]/u.test(w) || w === w.toUpperCase() || BRITISH[w.toLowerCase()] === undefined) {
-      continue
-    }
-    if (/^[A-Z]/u.test(w) && NAMED.test(before)) {
-      continue
-    }
-    // "license" is the British verb too: only the noun (after a determiner) is "licence".
-    if (/^licen[sc]e$/iu.test(w) && !LICENCE_NOUN.test(before.toLowerCase())) {
-      continue
-    }
-    found.push([w, before])
-  }
-  return found
-}
 
 /** Product names and their one casing. */
 const NAMES: readonly [RegExp, string][] = [
@@ -411,21 +313,12 @@ for (const { page, html } of pages) {
         add('headings', page, `emoji in heading: "${text}"`)
       }
       if (!isSkillPage) {
-        // A word after a colon, a full stop or a dash starts a new phrase and may keep its capital.
         let plain = text.replaceAll(EMOJI, '')
         for (const ph of [...PHRASES].toSorted((a, b) => b.length - a.length)) {
           plain = plain.replaceAll(ph, 'X')
         }
-        const words = plain.split(/\s+/u)
-        const caps = words.filter(
-          (w, i) =>
-            i > 0 &&
-            !/[:.?!]$|^[—–·-]$/u.test(words[i - 1] ?? '') &&
-            /^\p{Lu}[\p{Ll}'’]+[,;)]*$/u.test(w) &&
-            !PROPER.has(w.replace(/[,;)]+$/u, '')),
-        )
         // Two or more capitalised common words after the first: title case.
-        if (caps.length >= 2) {
+        if (capitalWords(plain, PROPER).length >= 2) {
           add('headings', page, `title case: "${text}"`)
         }
       }

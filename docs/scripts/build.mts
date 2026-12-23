@@ -50,17 +50,27 @@ function symlinks(dir: string): string[] {
   )
 }
 
+/** Copies the repository's served files (tracked ones only, as a fresh checkout has them) into .output/. */
+function copyServed(served: ReadonlySet<string>): void {
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf8' }).split('\0')
+  for (const rel of tracked.filter((r) => r !== '' && isServed(r, served))) {
+    cpSync(path.join(REPO, rel), path.join(OUT, rel), { recursive: true, dereference: true })
+  }
+}
+
+/** The build's id, which checks/live.mts waits for on the live site after a deploy. */
+function writeBuildId(): void {
+  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim()
+  const id = process.env['SITE_BUILD_ID'] ?? `${commit}-${Date.now()}`
+  writeFileSync(path.join(OUT, 'build.json'), `${JSON.stringify({ id, commit }, null, 2)}\n`)
+}
+
 function stage(preview: boolean): void {
   process.stdout.write(`\n[build] stage ${path.relative(process.cwd(), OUT)}\n`)
   rmSync(OUT, { recursive: true, force: true })
   mkdirSync(OUT, { recursive: true })
-  // Tracked files only, as a fresh checkout (what pages.yml deploys) has them.
-  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf8' }).split('\0')
   // A preview is served from github.io, so it leaves out the custom domain.
-  const served = preview ? new Set([...SERVED].filter((f) => f !== 'CNAME')) : SERVED
-  for (const rel of tracked.filter((r) => r !== '' && isServed(r, served))) {
-    cpSync(path.join(REPO, rel), path.join(OUT, rel), { recursive: true, dereference: true })
-  }
+  copyServed(preview ? new Set([...SERVED].filter((f) => f !== 'CNAME')) : SERVED)
   cpSync(path.join(SITE, '.vitepress', 'dist'), OUT, { recursive: true, dereference: true })
   const links = symlinks(OUT)
   if (links.length > 0) {
@@ -69,10 +79,7 @@ function stage(preview: boolean): void {
   if (preview) {
     writeFileSync(path.join(OUT, '.nojekyll'), '')
   }
-  // The build's id, which checks/live.mts waits for on the live site after a deploy.
-  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim()
-  const id = process.env['SITE_BUILD_ID'] ?? `${commit}-${Date.now()}`
-  writeFileSync(path.join(OUT, 'build.json'), `${JSON.stringify({ id, commit }, null, 2)}\n`)
+  writeBuildId()
 }
 
 const node = process.execPath

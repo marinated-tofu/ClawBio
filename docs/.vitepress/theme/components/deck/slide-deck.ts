@@ -21,6 +21,13 @@ export const CURRENT_SLIDE: InjectionKey<Ref<number>> = Symbol('current slide')
 /** A swipe moves a slide when the finger travels further than this, in CSS pixels. */
 const SWIPE = 50
 
+/** A key the browser or a control acts on itself: a shortcut (Alt+Left goes back), or Space on a button. */
+const isTaken = (event: KeyboardEvent): boolean =>
+  event.altKey ||
+  event.ctrlKey ||
+  event.metaKey ||
+  (event.key === ' ' && event.target instanceof Element && event.target.closest('button') !== null)
+
 export function useSlideDeck(total: number): SlideDeck {
   const current = ref(0)
   const goTo = (slide: number): void => {
@@ -47,7 +54,7 @@ export function useSlideDeck(total: number): SlideDeck {
     },
   }
   const onKey = (event: KeyboardEvent): void => {
-    const action = KEYS[event.key]
+    const action = isTaken(event) ? undefined : KEYS[event.key]
     if (action) {
       event.preventDefault()
       action()

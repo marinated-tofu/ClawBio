@@ -10,7 +10,7 @@
 import { existsSync } from 'node:fs'
 import { join, posix, relative } from 'node:path'
 import type { MarkdownRenderer } from 'vitepress'
-import { PUBLIC, base, intoDocs, isDocsPage, repoLink } from './one-site.ts'
+import { PUBLIC, base, intoDocs, isDocsPage, onLinkOpen, repoLink } from './one-site.ts'
 
 type Token = ReturnType<MarkdownRenderer['parse']>[number]
 
@@ -124,51 +124,47 @@ const newTabLinks = (html: string, env: unknown): string =>
     return `<a${pre}href="${href}"${post} target="_blank" rel="noopener">`
   })
 
+/** The run of button-only paragraphs that starts at token `from`: its buttons, and the token after it. */
+function buttonRun(tokens: readonly Token[], from: number, env: unknown): { buttons: string[]; end: number } {
+  const buttons: string[] = []
+  let end = from
+  while (tokens[end]?.type === 'paragraph_open' && tokens[end + 2]?.type === 'paragraph_close') {
+    const inline = tokens[end + 1]
+    const opens = buttonsOnly(inline)
+    if (opens === null) {
+      break
+    }
+    buttons.push(...opens.map((o) => button(o, linkText(inline?.children ?? [], o), env)))
+    end += 3
+  }
+  return { buttons, end }
+}
+
 export function linkRules(md: MarkdownRenderer): void {
   // Markdown links to decks open in a new tab. A renderer rule, so it sees the final href: after
   // the repository-link rewrite (an old absolute deck address becomes the deck) and after
   // config.ts' rule, which gives links into public/ target="_self" and wraps this one.
-  const linkOpen =
-    md.renderer.rules['link_open'] ?? ((tokens, idx, opts, _env, self) => self.renderToken(tokens, idx, opts))
-  md.renderer.rules['link_open'] = (tokens, idx, opts, env, self) => {
-    const token = tokens[idx]
-    const href = String(token?.attrGet('href') ?? '')
-    if (token && !isExternal(href) && isDeck(siteUrl(href, env))) {
-      token.attrSet('target', '_blank')
-      token.attrSet('rel', 'noopener')
+  onLinkOpen(md, (link, href, env) => {
+    if (!isExternal(href) && isDeck(siteUrl(href, env))) {
+      link.attrSet('target', '_blank')
+      link.attrSet('rel', 'noopener')
     }
-    return linkOpen(tokens, idx, opts, env, self)
-  }
+  })
   md.core.ruler.push('clawbio_links', (state) => {
     const { tokens, env } = state
     // Buttons: runs of button-only paragraphs become one row of VPButtons.
     for (let i = 0; i < tokens.length; i += 1) {
-      const row: string[] = []
-      let j = i
-      while (tokens[j]?.type === 'paragraph_open' && tokens[j + 2]?.type === 'paragraph_close') {
-        const inline = tokens[j + 1]
-        const opens = buttonsOnly(inline)
-        if (opens === null || inline === undefined) {
-          break
-        }
-        row.push(...opens.map((o) => button(o, linkText(inline.children ?? [], o), env)))
-        j += 3
-      }
-      if (row.length > 0) {
+      const { buttons, end } = buttonRun(tokens, i, env)
+      if (buttons.length > 0) {
         const html = new state.Token('html_block', '', 0)
-        html.content = `<div class="cb-actions">\n${row.join('\n')}\n</div>\n`
-        tokens.splice(i, j - i, html)
+        html.content = `<div class="cb-actions">\n${buttons.join('\n')}\n</div>\n`
+        tokens.splice(i, end - i, html)
       }
     }
     // Raw HTML links to other websites and to decks open in a new tab.
-    for (const token of tokens) {
+    for (const token of [...tokens, ...tokens.flatMap((t) => t.children ?? [])]) {
       if (token.type === 'html_block' || token.type === 'html_inline') {
         token.content = newTabLinks(token.content, env)
-      }
-      for (const t of token.children ?? []) {
-        if (t.type === 'html_inline') {
-          t.content = newTabLinks(t.content, env)
-        }
       }
     }
   })
