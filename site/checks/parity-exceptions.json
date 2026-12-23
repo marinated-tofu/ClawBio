@@ -3,13 +3,6 @@
   "exceptions": [
     {
       "kind": "c",
-      "page": "index.html",
-      "sentence": "Public scientific-correctness leaderboard: 161/182 tests passing (88.5%) as of 26 Jul 2026, across 10 of 95 skills, every failure tagged.",
-      "now": "Public scientific-correctness leaderboard: 161/182 tests passing (88.5%) as of 26 Jul 2026, across 10 of # skills, every failure tagged.",
-      "reason": "The skill count is the live one from skills/catalog.json (95 when the old page was written)."
-    },
-    {
-      "kind": "c",
       "page": "benchmarks.html",
       "sentence": "10 of 95 skills audited across 3 dimensions: safety, correctness, honesty.",
       "now": "10 of # skills audited across 3 dimensions: safety, correctness, honesty.",
@@ -46,20 +39,6 @@
     {
       "kind": "e",
       "page": "index.html",
-      "sentence": "📅 Join the ClawBio community: follow the official calendar for hackathons, workshops, meetups and new events →",
-      "now": "Join the ClawBio community: follow the official calendar for hackathons, workshops, meetups and new events",
-      "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
-    },
-    {
-      "kind": "e",
-      "page": "index.html",
-      "sentence": "🚀 New in v0.7.0: the library installs as a Claude Code plugin or plain Agent Skills, and the headline skills write SHA-256 reproducibility bundles.",
-      "now": "New in v0.7.0: the library installs as a Claude Code plugin or plain Agent Skills, and the headline skills write SHA-256 reproducibility bundles.",
-      "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
-    },
-    {
-      "kind": "e",
-      "page": "index.html",
       "sentence": "📅 Follow ClawBio on Luma",
       "now": "Follow ClawBio on Luma",
       "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
@@ -81,22 +60,8 @@
     {
       "kind": "e",
       "page": "index.html",
-      "sentence": "📖 Read the contribution guide",
-      "now": "Read the contribution guide",
-      "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
-    },
-    {
-      "kind": "e",
-      "page": "index.html",
       "sentence": "View all merged pull requests on GitHub →",
       "now": "View all merged pull requests on GitHub",
-      "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
-    },
-    {
-      "kind": "e",
-      "page": "index.html",
-      "sentence": "more skills in the full skill directory · see which ones are publicly benchmarked →",
-      "now": "more skills in the full skill directory · see which ones are publicly benchmarked",
       "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
     },
     {
@@ -111,13 +76,6 @@
       "page": "index.html",
       "sentence": "with runnable demo data ·",
       "now": "with runnable demo data",
-      "reason": "The finished landing page has a shorter heading; the counts are in the line under it."
-    },
-    {
-      "kind": "e",
-      "page": "index.html",
-      "sentence": "tests · 161 / 182 publicly benchmarked passing",
-      "now": "tests, 161 / 182 publicly benchmarked passing",
       "reason": "The finished landing page has a shorter heading; the counts are in the line under it."
     },
     {

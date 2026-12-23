@@ -817,6 +817,10 @@
   --vp-button-brand-text: var(--cb-text);
   --vp-button-brand-hover-bg: var(--cb-on-accent);
   --vp-button-brand-hover-text: var(--cb-text);
+  --vp-button-alt-text: var(--cb-on-accent);
+  --vp-button-alt-border: var(--cb-on-accent);
+  --vp-button-alt-hover-text: var(--cb-on-accent);
+  --vp-button-alt-hover-border: var(--cb-on-accent);
 
   color: var(--cb-on-accent);
   background: var(--cb-accent);
@@ -824,6 +828,16 @@
 
 .vp-doc .cb-call > h2 {
   font-size: var(--cb-font-size-hero);
+  color: inherit;
+}
+
+/* the proof: the same ground, one column */
+.cb-section.cb-proof {
+  color: var(--cb-on-accent);
+  background: var(--cb-accent);
+}
+
+.vp-doc .cb-proof :is(h2, a, a:hover) {
   color: inherit;
 }
 
