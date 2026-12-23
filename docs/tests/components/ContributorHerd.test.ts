@@ -57,6 +57,33 @@ describe('contributor herd', () => {
     document.body.innerHTML = ''
   })
 
+  it('stands still while paused, on a page that gives it the button', async () => {
+    expect.hasAssertions()
+
+    const page = browser()
+    const w = mount(ContributorHerd, {
+      props: { people, labels: { ...labels, pause: 'Pause', play: 'Play' } },
+      attachTo: document.body,
+    })
+    page.show(true)
+    page.run(8000)
+    await w.get('[data-pause]').trigger('click')
+    page.run(100)
+    const places = (): (string | undefined)[] => w.findAll('.walker').map((r) => r.attributes('style'))
+    const before = places()
+    page.run(8000)
+
+    expect(places()).toStrictEqual(before)
+    expect(w.find('.running').exists()).toBe(false)
+
+    await w.get('[data-pause]').trigger('click')
+    page.run(8000)
+
+    expect(places()).not.toStrictEqual(before)
+
+    w.unmount()
+  })
+
   it('has one rex per contributor, bigger with more commits, that says who it is', async () => {
     expect.hasAssertions()
 

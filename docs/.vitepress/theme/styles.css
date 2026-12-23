@@ -752,6 +752,21 @@
   margin: 0;
 }
 
+/* stops a first screen's moving parts (components/home/motion.ts) */
+.cb-pause {
+  position: absolute;
+  inset: auto var(--cb-space-12) var(--cb-space-12) auto;
+  z-index: var(--cb-z-1);
+  padding: var(--cb-space-12);
+  color: var(--cb-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pause] {
+    display: none;
+  }
+}
+
 /* ---------- the community page (community/index.md): its numbers, photographs and Slack band ---------- */
 .vp-doc :is(.cb-numbers, .cb-photos, .cb-wins) {
   display: grid;

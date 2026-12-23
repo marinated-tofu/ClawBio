@@ -28,7 +28,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <div :class="['belts', { off: paused }]">
+  <div class="belts" :class="{ off: paused }">
     <div v-for="(row, n) in rows" :key="n" class="belt">
       <!-- The second list repeats the first, so the drift has no end; only the first is read out. -->
       <!-- eslint-disable-next-line vuejs-accessibility/no-aria-hidden-on-focusable -- the repeat's links are out of the tab order too (tabindex below) -->

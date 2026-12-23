@@ -67,6 +67,40 @@ test.describe('pause button (HelixHero)', () => {
   })
 })
 
+test.describe('pause button (EventHero, ContributorHerd)', () => {
+  test('stops the dinosaurs on the Events page', async ({ page }) => {
+    await page.goto(`${ROOT}events/`)
+    await settle(page)
+    const dino = page.locator('.event-hero .herd svg').first()
+
+    await expect(dino).toHaveCSS('animation-iteration-count', 'infinite')
+
+    await page.getByRole('button', { name: 'Pause animations' }).click()
+
+    await expect(dino).toHaveCSS('animation-name', 'none')
+  })
+
+  test('stops the herd on the community page', async ({ page }) => {
+    await page.goto(COMMUNITY)
+    await settle(page)
+    await page.waitForTimeout(3000)
+    await page.getByRole('button', { name: 'Pause animations' }).click()
+    await page.waitForTimeout(200)
+    const places = async (): Promise<string> => {
+      const all = await page.locator('.walker').evaluateAll((w) => w.map((e) => e.getAttribute('style')).join('|'))
+      return all
+    }
+    const before = await places()
+    await page.waitForTimeout(3000)
+
+    expect(await places()).toBe(before)
+
+    await page.getByRole('button', { name: 'Play animations' }).click()
+
+    await expect.poll(places, { timeout: 10_000 }).not.toBe(before)
+  })
+})
+
 test.describe('scroll animation (scroll-reveal.ts)', () => {
   test('parts below the window rise in as the page scrolls, and none on the screen stays hidden', async ({ page }) => {
     await page.goto(ROOT)

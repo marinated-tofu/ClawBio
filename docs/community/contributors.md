@@ -8,6 +8,8 @@ herd:
   eaten: 'Eaten by'
   meet: 'Meet a rex'
   feed: 'Drop a DNA snack'
+  pause: 'Pause animations'
+  play: 'Play animations'
   burst: 'Every rex ate a piece of a chromosome and grew. It wears off.'
 race:
   again: 'Race again'

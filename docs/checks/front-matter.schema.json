@@ -221,6 +221,14 @@
         "guest": {
           "type": "string",
           "minLength": 1
+        },
+        "pause": {
+          "type": "string",
+          "minLength": 1
+        },
+        "play": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -460,6 +468,22 @@
           "minLength": 1
         },
         "commits": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "motion": {
+      "description": "The pause button's two names (EventHero).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pause", "play"],
+      "properties": {
+        "pause": {
+          "type": "string",
+          "minLength": 1
+        },
+        "play": {
           "type": "string",
           "minLength": 1
         }
