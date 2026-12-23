@@ -17,7 +17,7 @@ const SCALE = 0.45
 </script>
 
 <template>
-  <div class="event-hero dark">
+  <div class="event-hero">
     <img
       class="photo"
       :src="withBase(photo.src)"
@@ -72,8 +72,6 @@ const SCALE = 0.45
   align-items: center;
   min-height: var(--cb-event-hero);
   padding: var(--cb-space-64) max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2)) var(--cb-space-96);
-  color: var(--cb-text-body);
-  background: var(--cb-bg);
 }
 
 .event-hero .photo {
@@ -133,7 +131,7 @@ svg {
   gap: var(--cb-space-24) var(--cb-space-48);
   align-items: center;
   padding: var(--cb-space-36) max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));
-  background: var(--cb-accent-soft);
+  background: var(--cb-note);
 }
 
 .next h2 {

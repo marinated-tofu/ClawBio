@@ -74,8 +74,9 @@ const TEXT_PAIRS: [fg: string, bg: string][] = [
   ['--cb-on-accent', '--cb-accent'],
   ['--cb-on-action', '--cb-action'],
   ['--cb-on-action', '--cb-action-hover'],
-  ['--cb-on-band', '--cb-band'],
   ['--cb-theme-lab', '--cb-bg'],
+  ['--cb-poster', '--cb-poster-soft'],
+  ['--cb-accent-soft', '--cb-action'],
 ]
 
 /** Shapes that carry a picture, a control or a line of the art: 3:1 (WCAG 2.2, non-text contrast). */

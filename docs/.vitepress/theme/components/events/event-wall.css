@@ -32,8 +32,8 @@
 }
 
 .event-wall .more {
-  border-color: var(--cb-accent);
-  background: var(--cb-accent);
+  border-color: var(--cb-action);
+  background: var(--cb-action);
 }
 
 .more a {

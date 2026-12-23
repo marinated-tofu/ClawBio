@@ -322,8 +322,6 @@
   --cb-action: var(--cb-text);
   --cb-action-hover: var(--cb-text-body);
   --cb-on-action: var(--cb-bg);
-  --cb-band: var(--cb-text);
-  --cb-on-band: var(--cb-bg);
   --cb-link: var(--cb-accent);
   --cb-link-hover: var(--cb-accent-hover);
   --cb-focus: var(--cb-accent);
@@ -356,6 +354,11 @@
   --cb-rex-deep: var(--cb-text);
   --cb-rex-pale: var(--cb-helix-2);
   --cb-crown: var(--cb-palette-amber-600);
+
+  /* the events: the strip under the first screen, and the posters' two inks */
+  --cb-note: var(--cb-bg-2);
+  --cb-poster: var(--cb-accent);
+  --cb-poster-soft: var(--cb-accent-soft);
   --cb-pupil: var(--cb-bg);
   --cb-eye: var(--cb-text);
 
@@ -406,8 +409,6 @@
   --cb-action: var(--cb-accent);
   --cb-action-hover: var(--cb-accent-hover);
   --cb-on-action: var(--cb-on-accent);
-  --cb-band: var(--cb-accent);
-  --cb-on-band: var(--cb-on-accent);
   --cb-link: var(--cb-accent);
   --cb-link-hover: var(--cb-accent-hover);
   --cb-focus: var(--cb-accent);
@@ -440,6 +441,11 @@
   --cb-rex-deep: var(--cb-helix-2);
   --cb-rex-pale: var(--cb-helix-4);
   --cb-crown: var(--cb-warn);
+
+  /* the events */
+  --cb-note: var(--cb-accent-soft);
+  --cb-poster: var(--cb-accent-line);
+  --cb-poster-soft: var(--cb-rex-pale);
   --cb-pupil: var(--cb-bg);
   --cb-eye: var(--cb-text);
 

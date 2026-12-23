@@ -243,6 +243,6 @@ Talks and hackathon sessions on YouTube.
 
   19 Mar 2026, Imperial College London.
 
-## Want to host a ClawBio hackathon at your institution? {#host .cb-host .dark}
+## Want to host a ClawBio hackathon at your institution? {#host .cb-host}
 
 [Open an issue](https://github.com/ClawBio/ClawBio/issues){.md-button}
