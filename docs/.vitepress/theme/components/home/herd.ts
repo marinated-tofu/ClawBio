@@ -64,8 +64,8 @@ interface Pen {
 /** Each drop from the sky adds 1 to the heat, which cools by this much a second. */
 const COOLING = 1.5
 /** The heat at which the helix begins to show, and at which it is whole. */
-const WARM = 28
-const HOT = 50
+const WARM = 21
+const HOT = 38
 /** The rain gets heavier: one more snack a drop for each of this much heat, up to `POUR` at once. */
 const HEAVIER = 6
 const POUR = 6

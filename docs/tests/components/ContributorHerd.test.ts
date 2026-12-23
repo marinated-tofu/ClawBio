@@ -163,7 +163,7 @@ describe('contributor herd', () => {
     // Not yet hot enough for the helix.
     expect(drawn).not.toHaveBeenCalled()
 
-    await drop(w, 30)
+    await drop(w, 20)
     page.run(1500)
 
     expect(drawn.mock.calls.length).toBeGreaterThan(0)
@@ -176,7 +176,7 @@ describe('contributor herd', () => {
     expect(drawn).not.toHaveBeenCalled()
     expect(snacks(w)).toHaveLength(0)
 
-    await drop(w, 50)
+    await drop(w, 40)
     page.run(1000)
     page.resize()
     // Nothing drops while it coils and beats; then there is a piece for every rex.
@@ -218,7 +218,7 @@ describe('contributor herd', () => {
     expect(snacks(w)).toHaveLength(0)
     expect(w.get('.bar p').text()).toContain('Eaten by')
 
-    await drop(w, 40)
+    await drop(w, 30)
 
     expect(drawn.mock.calls.length).toBeGreaterThan(0)
 
