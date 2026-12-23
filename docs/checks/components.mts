@@ -33,14 +33,14 @@ const text = new Map([...vue, ...pages].map((f) => [f, readFileSync(join(SITE, f
 const errors: string[] = []
 
 /** The most components the site may have, its Layout included: Layout, DataList, SlideDeck, Slide; the landing
- * page's HelixPrompt, InstallBar, SourceBelt, ScrollScene, NotebookField, SameAnswer, DrugRule, SkillSkyline, PixelRex, ContributorHerd and ContributorRace; the skill pages'
+ * page's HelixHero, InstallBar, SourceBelt, ScrollScene, NotebookField, SameAnswer, DrugRule, SkillSkyline, PixelRex, ContributorHerd and ContributorRace; the skill pages'
  * SkillDemo, SkillGraph and SkillNeighbours; the benchmarks page's BenchHero; the Events page's EventHero and
  * EventWall; the community page's EventTrail, HatchRex, PixelCards and RexCrowd; the setup
  * pages' StepVideo. */
 const MAX = 26
 /** Components with one place, each with its reason. */
 const ONE_PLACE: Readonly<Record<string, string>> = {
-  HelixPrompt: "the landing page's first screen",
+  HelixHero: "the landing page's first screen",
   InstallBar: "the landing page's install command, first and last on the page",
   SourceBelt: "the landing page's evidence sources",
   ScrollScene: 'the landing page, for its two scrolling scenes',

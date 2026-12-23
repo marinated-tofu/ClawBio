@@ -1,19 +1,46 @@
-// Component test for SkillSkyline: a tower for each theme, a square for each skill.
+// Component test for SkillSkyline: a tower for each theme, a square for each skill, and the typed
+// questions that light a tower.
+import { readFileSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import matter from 'gray-matter'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import graph from '../../.vitepress/data/skill-graph.json' with { type: 'json' }
 import SkillSkyline from '../../.vitepress/theme/components/SkillSkyline.vue'
-import { violations } from './browser.ts'
+import { browser, violations } from './browser.ts'
 
 const towers = [
-  { id: 'risk', name: 'Risk', skills: 2, demo: 2 },
-  { id: 'lab', name: 'Lab', skills: 5, demo: 4 },
-  { id: 'cancer', name: 'Cancer', skills: 3, demo: 3 },
+  { id: 'risk', name: 'Risk', skills: 2, demo: 2, names: ['a'] },
+  { id: 'lab', name: 'Lab', skills: 5, demo: 4, names: ['b'] },
+  { id: 'cancer', name: 'Cancer', skills: 3, demo: 3, names: ['c'] },
 ]
-const labels = { summary: '10 skills in 3 themes', demo: 'Has demo data', none: 'No demo data' }
+const labels = {
+  summary: '10 skills in 3 themes',
+  demo: 'Has demo data',
+  none: 'No demo data',
+  next: 'Next',
+  where: 'in {agent}',
+  ran: 'Ran',
+}
+const examples = [
+  { ask: 'Is it safe?', skill: 'a', result: 'Yes' },
+  { ask: 'What is it?', skill: 'c', result: 'A cell' },
+]
+const props = { towers, labels, examples, agents: ['Claude Code', 'Codex'] }
 
 describe('skill skyline', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    browser()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
   it('stands the tallest in the middle with the rex on it, and outlines the skills without demo data', () => {
-    const w = mount(SkillSkyline, { props: { towers, labels } })
+    const w = mount(SkillSkyline, { props })
 
     expect(w.findAll('.tower').map((t) => t.get('span').text())).toStrictEqual(['Cancer', 'Lab', 'Risk'])
     expect(w.findAll('.squares i')).toHaveLength(10)
@@ -21,11 +48,57 @@ describe('skill skyline', () => {
     expect(w.findAll('.rex-seat')).toHaveLength(1)
   })
 
+  it('types a question, then lights the tower of the skill that answers and seats the rex on it', async () => {
+    expect.hasAssertions()
+
+    const w = mount(SkillSkyline, { props })
+    vi.advanceTimersByTime(38 * 3)
+    await nextTick()
+
+    expect(w.get('.typed').text()).toBe('Is')
+    expect(w.findAll('.dim')).toHaveLength(0)
+    expect(w.get('.lab').find('.rex-seat').exists()).toBe(true)
+
+    vi.advanceTimersByTime(38 * 30)
+    await nextTick()
+
+    expect(w.get('.ran').text()).toContain('Ran a')
+    expect(w.findAll('.dim')).toHaveLength(2)
+    expect(w.get('.tower.risk').find('.rex-seat').exists()).toBe(true)
+
+    await w.get('button').trigger('click')
+
+    expect(w.get('.where').text()).toBe('in Codex')
+    expect(w.findAll('.dim')).toHaveLength(0)
+
+    w.unmount()
+  })
+
+  it('shows each question complete under reduced motion', async () => {
+    expect.hasAssertions()
+
+    browser({ still: true })
+    const w = mount(SkillSkyline, { props })
+    vi.advanceTimersByTime(40)
+    await nextTick()
+
+    expect(w.get('.typed').text()).toBe('Is it safe?')
+    expect(w.get('.ran').text()).toContain('Yes')
+
+    w.unmount()
+  })
+
+  it("asks the landing page's questions of skills that are in the library", () => {
+    const page = matter(readFileSync('home/index.md', 'utf8')).data as { examples: { skill: string }[] }
+
+    expect(page.examples.filter((e) => !(e.skill in graph.skills))).toStrictEqual([])
+  })
+
   it('has no accessibility violations', async () => {
     expect.hasAssertions()
 
-    await expect(
-      violations(mount(SkillSkyline, { props: { towers, labels }, attachTo: document.body })),
-    ).resolves.toStrictEqual([])
+    vi.useRealTimers()
+
+    await expect(violations(mount(SkillSkyline, { props, attachTo: document.body }))).resolves.toStrictEqual([])
   })
 })

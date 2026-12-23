@@ -193,7 +193,7 @@ class Helix {
     }
   }
 
-  /** The letters, in five inks from dim to bright (HelixPrompt.vue sets them from the tokens). */
+  /** The letters, in five inks from dim to bright (HelixHero.vue sets them from the tokens). */
   private paint(): void {
     const { context, cell, cols } = this
     const style = getComputedStyle(this.canvas)

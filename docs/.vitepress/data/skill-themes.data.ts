@@ -15,7 +15,13 @@ export default defineLoader({
     const themeOf = new Map(Object.entries(graph.skills).map(([name, s]) => [name, s.theme]))
     return graph.themes.map((t) => {
       const own = catalog.skills.filter((s) => themeOf.get(s.name) === t.id)
-      return { id: t.id, name: t.name, skills: own.length, demo: own.filter((s) => s.has_demo === true).length }
+      return {
+        id: t.id,
+        name: t.name,
+        skills: own.length,
+        demo: own.filter((s) => s.has_demo === true).length,
+        names: own.map((s) => s.name),
+      }
     })
   },
 })

@@ -734,7 +734,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* the first screen's words (HelixPrompt.vue) */
+/* the first screen's words (HelixHero.vue) */
 .vp-doc .hero h1 {
   max-width: var(--cb-measure-h1);
   margin: 0;
@@ -759,6 +759,10 @@
 
 .vp-doc .hero .cb-actions {
   justify-content: center;
+  margin-top: var(--cb-space-24);
+}
+
+.vp-doc .hero .install {
   margin-top: var(--cb-space-32);
 }
 

@@ -100,7 +100,7 @@
       "const": true
     },
     "agents": {
-      "description": "The landing page's prompt box: the agents and editors that run skills.",
+      "description": "Named beside each typed question: the agents and editors that run skills.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -109,7 +109,7 @@
       }
     },
     "prompt": {
-      "description": "The prompt box's labels (HelixPrompt).",
+      "description": "The typed question's labels (SkillSkyline).",
       "type": "object",
       "additionalProperties": false,
       "required": ["next", "where", "ran"],
@@ -129,7 +129,7 @@
       }
     },
     "examples": {
-      "description": "What the prompt box types: the question, the skill that answers and its result.",
+      "description": "What is typed above the skyline of skills: the question, the skill that answers and its result.",
       "type": "array",
       "minItems": 1,
       "items": {

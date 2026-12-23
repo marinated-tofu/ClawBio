@@ -45,13 +45,22 @@ prompt:
 examples:
   - ask: 'Check whether warfarin is safe with my genotype file'
     skill: 'pharmgx-reporter'
-    result: '12 genes called, warfarin flagged, CPIC cited'
+    result: 'pharmacogenomic report, CPIC guidelines cited'
   - ask: 'Annotate the variants in sample.vcf against ClinVar'
     skill: 'vcf-annotator'
     result: 'report.md and checksums written'
-  - ask: 'Is this new prescription safe with my current medicines?'
-    skill: 'prescription-checker'
-    result: '1 interaction to review, sources linked'
+  - ask: 'What microbes and resistance genes are in this sample?'
+    skill: 'claw-metagenomics'
+    result: 'taxonomy, resistome and diversity report'
+  - ask: 'Find recruiting trials for EGFR exon 19 lung cancer'
+    skill: 'clinical-trial-finder'
+    result: 'de-duplicated trial list and a CSV'
+  - ask: 'What does my DNA say about my diet?'
+    skill: 'nutrigx'
+    result: 'nutrition report with a radar chart'
+  - ask: 'Cluster and label the cells in this sample'
+    skill: 'scrna-orchestrator'
+    result: 'clusters, markers and figures'
 sources:
   - { name: 'CPIC', text: 'Dosing by genotype', art: pill, link: '/docs/skills/pharmgx-reporter' }
   - { name: 'ClinVar', text: 'What a variant means', art: dna, link: '/docs/skills/vcf-annotator' }
@@ -157,7 +166,7 @@ import { defineAsyncComponent, hydrateOnVisible } from 'vue'
 import { withBase } from 'vitepress'
 import { VPButton } from 'vitepress/theme-without-fonts'
 import InstallBar from '../.vitepress/theme/components/InstallBar.vue'
-import HelixPrompt from '../.vitepress/theme/components/HelixPrompt.vue'
+import HelixHero from '../.vitepress/theme/components/HelixHero.vue'
 import type { Card } from '../.vitepress/theme/components/PixelCards.vue'
 import ScrollScene from '../.vitepress/theme/components/ScrollScene.vue'
 import { benchDate, benchRows, n, passing } from '../.vitepress/data/home-facts.ts'
@@ -200,22 +209,18 @@ const showcase = [
 const library = `${n.skills} skills in ${towers.length} themes: ${towers.map((t) => `${t.name} ${t.skills}`).join(', ')}.`
 </script>
 
-<HelixPrompt :examples="$frontmatter.examples" :agents="$frontmatter.agents" :labels="$frontmatter.prompt">
+<HelixHero>
 
 # The first _bioinformatics-native_ AI agent skill library
 
 ClawBio is where biological AI gets its skills: a curated, reproducible, open repository any agent can call.
 
-<template #actions>
+<InstallBar :ways="$frontmatter.install.ways" :labels="$frontmatter.install.labels" />
 
 [Read the docs](/docs/){.md-button .md-button--primary}
 [Browse skills](/docs/skills/){.md-button}
 
-<InstallBar :ways="$frontmatter.install.ways" :labels="$frontmatter.install.labels" />
-
-</template>
-
-</HelixPrompt>
+</HelixHero>
 
 **Skills draw on {{ $frontmatter.sources.length }} open evidence sources.** Pick one to see a skill that uses it.
 
@@ -225,7 +230,7 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 Each one teaches your AI agent a biology job, such as checking how your genes affect a medicine.
 
-<SkillSkyline :towers="towers" :labels="{ ...$frontmatter.skyline, summary: library }" />
+<SkillSkyline :towers="towers" :examples="$frontmatter.examples" :agents="$frontmatter.agents" :labels="{ ...$frontmatter.skyline, ...$frontmatter.prompt, summary: library }" />
 
 <PixelCards :cards="showcase" layout="row" />
 
