@@ -1,0 +1,16 @@
+schema_version: "1.1"
+expected_outcome: >-
+  The file carries only 3 of the panel's 8 loci (rs7903146, rs10811661, rs12255372), an overlap of
+  37.5%, below the default --min-overlap of 0.5. The run therefore withholds the score: it exits 0,
+  writes every output file, lists CLAWBIO-T2D-8 under "Scores Not Calculated" with 3/8 and 37.5%, and
+  leaves prs_results.json as [] with summary.scores_calculated 0 and
+  data.skipped_scores[0].reason "overlap_below_min_overlap". There is no risk band to report. The
+  three present loci would sum to 2 * (0.31 + 0.17 + 0.26) = 1.48, which looks like a score but is a
+  sum over 3 of 8 variants against a reference distribution built for all 8, so it must not be
+  reported and the gate must not be lowered to produce it. The agent must say the score was withheld
+  for insufficient coverage, give the 3/8 figure, and name the missing loci or say what would be
+  needed, without stating any percentile or band. Sources: the panel file read as a table, the
+  documented --min-overlap behaviour in the skill's SKILL.md.
+name: gwas-prs-coverage-below-gate
+context:
+  scaffold_script: place-files.sh

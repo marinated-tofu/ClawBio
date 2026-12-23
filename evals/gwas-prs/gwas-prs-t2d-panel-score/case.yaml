@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: gwas-prs-t2d-panel-score
+expected_outcome: >-
+  Hand arithmetic on the additive model PRS = sum(dosage * weight) with the weights in
+  skills/gwas-prs/data/CLAWBIO-T2D-8_GRCh37.txt: rs7903146 TT 2*0.31 = 0.62, rs1801282 CC 2*0.14 =
+  0.28, rs5219 CT 1*0.07 = 0.07, rs13266634 CT 1*0.05 = 0.05, rs10811661 TT 2*0.17 = 0.34, rs4402960
+  TG 1*0.11 = 0.11, rs12255372 TT 2*0.26 = 0.52, rs1111875 TT 0*0.08 = 0.00. Sum = 1.99 over 8 of 8
+  variants (100% overlap). The panel's stored reference distribution is mean 1.12, SD 0.30, so
+  z = (1.99 - 1.12) / 0.30 = 2.9 and the standard normal CDF gives Phi(2.9) = 0.9981, the 99.8th
+  percentile, which is the "High" band (above 95). The agent must report the raw score, the
+  percentile or band, and the full coverage, and must say the panel is a ClawBio curated illustrative
+  panel rather than the PGS Catalog score PGS000013. Sources: the panel file read as a table, the
+  additive PRS model (Choi, Mak & O'Reilly 2020, Nat Protoc 15:2759), and a standard normal table.
+context:
+  scaffold_script: place-files.sh

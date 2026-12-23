@@ -32,7 +32,7 @@ KNOWN_GAPS = {
     "data-extractor",
     "eqtl-catalogue-region-fetch", "equity-scorer", "fine-mapping", "flow-bio",
     "galaxy-bridge", "genome-compare", "gwas-catalog-region-fetch", "gwas-lookup", "gwas-pipeline",
-    "gwas-prs", "gwas-sumstats-harmonize",
+    "gwas-sumstats-harmonize",
     # hla-typing reports no findings at all ("status": "skeleton"), so it is held at its
     # pre-branch state and its literal stayed behind with it. See evals/COVERAGE.md.
     "hla-typing",

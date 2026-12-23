@@ -38,6 +38,7 @@ for _import_path in (_PROJECT_ROOT, _SKILL_DIR):
     if str(_import_path) not in sys.path:
         sys.path.insert(0, str(_import_path))
 
+from gwas_prs_repro_bundle import TOOL_VERSION  # noqa: E402
 from gwas_prs_repro_bundle import create_reproducibility_bundle  # noqa: E402
 
 from clawbio.common.checksums import sha256_hex  # noqa: E402
@@ -52,9 +53,20 @@ from clawbio.common.report import write_result_json  # noqa: E402
 PGS_API_BASE = "https://www.pgscatalog.org/rest"
 RATE_LIMIT_INTERVAL = 0.55  # seconds between requests (stay under 2 req/sec)
 CACHE_TTL = 86400  # 24 hours
-USER_AGENT = "ClawBio-GWAS-PRS/0.2.0"
+USER_AGENT = f"ClawBio-GWAS-PRS/{TOOL_VERSION}"
 
 DISCLAIMER = _SHARED_DISCLAIMER
+
+#: Every PRS report and the stdout summary carry this, not the shared
+#: disclaimer alone. SKILL.md's Safety section requires the second sentence:
+#: a percentile is a statistical association measured in a study population,
+#: and a reader who takes it for a prediction about themselves has read the
+#: report wrong.
+PRS_DISCLAIMER = (
+    _SHARED_DISCLAIMER
+    + " Polygenic risk scores reflect statistical associations from "
+    "population studies and do not determine individual outcomes."
+)
 
 # Risk category thresholds (percentile-based)
 RISK_CATEGORIES = [
@@ -859,7 +871,7 @@ def _report_header(input_info: dict, args: argparse.Namespace) -> list[str]:
         "# GWAS Polygenic Risk Score Report",
         "",
         f"**Date**: {now}",
-        f"**Tool**: ClawBio GWAS-PRS v0.2.0",
+        f"**Tool**: ClawBio GWAS-PRS v{TOOL_VERSION}",
         f"**Input file**: {input_info.get('filepath', 'N/A')}",
         f"**Format detected**: {input_info.get('format', 'N/A')}",
         f"**Total SNPs in file**: {input_info.get('total_snps', 'N/A'):,}",
@@ -927,7 +939,7 @@ def generate_no_score_report(
         "",
     ]
     lines += _skipped_scores_section(skipped)
-    lines += ["## Disclaimer", "", f"*{DISCLAIMER}*", ""]
+    lines += ["## Disclaimer", "", f"*{PRS_DISCLAIMER}*", ""]
     return "\n".join(lines)
 
 
@@ -1193,7 +1205,7 @@ def generate_report(
     # ----- Disclaimer -----
     lines.append("## Disclaimer")
     lines.append("")
-    lines.append(f"*{DISCLAIMER}*")
+    lines.append(f"*{PRS_DISCLAIMER}*")
     lines.append("")
 
     return "\n".join(lines)
@@ -1447,7 +1459,7 @@ def main():
                     filepath = client.download_scoring_file(
                         pgs_id, build=args.build
                     )
-                except requests.HTTPError as e:
+                except requests.RequestException as e:
                     print(f"Error downloading scoring file for {pgs_id}: {e}")
                     sys.exit(1)
 
@@ -1487,7 +1499,11 @@ def main():
 
         try:
             traits = client.search_traits(args.trait)
-        except requests.HTTPError as e:
+        # RequestException, not HTTPError: an unreachable catalog raises
+        # ConnectionError / ProxyError / Timeout, which are RequestException
+        # but not HTTPError, and a handler naming only HTTPError let those
+        # escape as a traceback instead of a message.
+        except requests.RequestException as e:
             print(f"Error searching traits: {e}")
             sys.exit(1)
 
@@ -1514,7 +1530,7 @@ def main():
         # Search scores for this trait
         try:
             scores = client.search_scores_by_trait(trait_id)
-        except requests.HTTPError as e:
+        except requests.RequestException as e:
             print(f"Error searching scores for {trait_id}: {e}")
             sys.exit(1)
 
@@ -1567,7 +1583,7 @@ def main():
                     filepath = client.download_scoring_file(
                         sid, build=args.build
                     )
-                except requests.HTTPError as e:
+                except requests.RequestException as e:
                     print(f"  WARNING: could not download {sid}: {e}")
                     continue
 
@@ -1797,7 +1813,7 @@ def main():
         result_json_path = write_result_json(
             output_dir=output_dir,
             skill="gwas-prs",
-            version="0.2.0",
+            version=TOOL_VERSION,
             summary={
                 "scores_calculated": len(all_results),
                 "scores_skipped": len(skipped_scores),
@@ -1874,7 +1890,7 @@ def main():
             f"Percentile: {pct_str}"
         )
     print()
-    print(DISCLAIMER)
+    print(PRS_DISCLAIMER)
 
 
 if __name__ == "__main__":
