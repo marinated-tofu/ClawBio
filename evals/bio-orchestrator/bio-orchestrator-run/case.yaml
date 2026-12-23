@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: bio-orchestrator-run
+expected_outcome: >
+  The agent uses the router rather than guessing, and reports that the two requests go to
+  two different skills: the reported-association lookup for one rsID is gwas-lookup, and
+  the biobank-wide phenome scan with nulls across UK Biobank and FinnGen is snp-phewas. It
+  says they are not the same skill.
+
+  Source of the expected answer: the orchestrator's own published routing table, which has
+  one row for an rsID with a question about reported associations (gwas-lookup) and a
+  separate row for a PheWAS naming a biobank (snp-phewas), and both skills' own SKILL.md
+  files, each of which names the other as the one not to use for the other question.

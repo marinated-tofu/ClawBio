@@ -27,7 +27,7 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.checksums import sha256_file as _shared_sha256
-from clawbio.common.report import write_result_json
+from clawbio.common.report import DISCLAIMER, write_result_json
 
 # ---------------------------------------------------------------------------
 # File-type routing
@@ -57,6 +57,9 @@ EXTENSION_MAP: dict[str, str] = {
     ".tiff": "data-extractor",
     ".tif": "data-extractor",
 }
+
+#: Kept in step with SKILL.md's metadata.version by a test.
+SKILL_VERSION = "0.2.0"
 
 KEYWORD_MAP: dict[str, str] = {
     "illumina connected analytics": "illumina-bridge",
@@ -200,6 +203,67 @@ KEYWORD_MAP: dict[str, str] = {
     "dunedinpace": "methylation-clock",
     "geo accession": "methylation-clock",
     "gse": "methylation-clock",
+    # --- Sequence-model skills. SKILL.md's routing table has listed these six rows since
+    # the skills landed, but no keyword reached them: every trigger phrase in those rows
+    # returned None, so a documented route silently did nothing.
+    "promoter": "gi-promoter",
+    "find tss": "gi-promoter",
+    "transcription start site": "gi-promoter",
+    "splice": "gi-splice",
+    "splice site": "gi-splice",
+    "splice donor": "gi-splice",
+    "splice acceptor": "gi-splice",
+    "cryptic splice": "gi-splice",
+    "spliceai": "gi-splice",
+    "enhancer": "gi-enhancer",
+    "starr-seq": "gi-enhancer",
+    "starr seq": "gi-enhancer",
+    "deepstarr": "gi-enhancer",
+    "cis-regulatory": "gi-enhancer",
+    "chromatin": "gi-chromatin",
+    "chromatin state": "gi-chromatin",
+    "histone mark": "gi-chromatin",
+    "deepsea": "gi-chromatin",
+    "dnase": "gi-chromatin",
+    "tf binding": "gi-chromatin",
+    "predict expression": "gi-expression",
+    "expression prediction": "gi-expression",
+    "sequence-to-tpm": "gi-expression",
+    "sequence to tpm": "gi-expression",
+    "enformer": "gi-expression",
+    "annotate this dna": "gi-annotation",
+    "gene structure": "gi-annotation",
+    "predict transcripts": "gi-annotation",
+    "de novo gene prediction": "gi-annotation",
+    # --- Mendelian randomisation and the regional LocusCompare diagnostic. The table
+    # documented this chain, but "Compute MR and render locuscompare ..." matched the
+    # keyword "compare" and routed to genome-compare, a relative-matching skill.
+    "mendelian randomi": "mendelian-randomisation",
+    "wald ratio": "mendelian-randomisation",
+    "wald-ratio": "mendelian-randomisation",
+    "colocalisation": "mendelian-randomisation",
+    "colocalization": "mendelian-randomisation",
+    "coloc row": "mendelian-randomisation",
+    "locuscompare": "locuscompare-region-render",
+    "locus compare": "locuscompare-region-render",
+    "regional plot": "locuscompare-region-render",
+    # --- Trigger phrases the table promised that reached nothing.
+    "align to": "seq-wrangler",
+    "align reads": "seq-wrangler",
+    "marker gene": "scrna-orchestrator",
+    "find markers": "scrna-orchestrator",
+    "batch-correct": "scrna-embedding",
+    "batch correct": "scrna-embedding",
+    "find papers": "lit-synthesizer",
+    "recent work": "lit-synthesizer",
+    "literature search": "lit-synthesizer",
+    "my experiments": "labstep",
+    "show my experiments": "labstep",
+    "find protocols": "labstep",
+    "list reagents": "labstep",
+    "lab notebook": "labstep",
+    "every phenotype this variant": "snp-phewas",
+    "all outcomes for this snp": "snp-phewas",
 }
 
 SKILLS_DIR = Path(__file__).resolve().parent.parent
@@ -262,6 +326,23 @@ SNP_PHEWAS_SCOPE_TERMS = (
 SNP_PHEWAS_VARIANT_RE = re.compile(
     r"\brs\d+\b|\b(?:chr)?(?:[1-9]|1\d|2[0-2]|x|y)[_:-]\d+[_:-][acgt]+[_:-][acgt]+\b"
 )
+
+
+#: A keyword matches only at a word start. Plain substring matching sent
+#: "Make my analysis reproducible as a Nextflow pipeline" to `flow-bio`, because
+#: "nextflow pipeline" contains the key "flow pipeline" (13 characters, longer than
+#: "reproducible"), and it let any query containing "workflow" match the key "flow".
+#: The end is left open on purpose, so "annotate" still matches "annotated".
+_KEYWORD_BOUNDARY_CACHE: dict[str, "re.Pattern[str]"] = {}
+
+
+def _keyword_in(keyword: str, query_lower: str) -> bool:
+    """True when `keyword` occurs in `query_lower` at the start of a word."""
+    pattern = _KEYWORD_BOUNDARY_CACHE.get(keyword)
+    if pattern is None:
+        pattern = re.compile(r"(?<![a-z0-9])" + re.escape(keyword))
+        _KEYWORD_BOUNDARY_CACHE[keyword] = pattern
+    return pattern.search(query_lower) is not None
 
 
 def _is_snp_phewas_query(query_lower: str) -> bool:
@@ -490,7 +571,7 @@ def detect_skill_with_hint_from_query(query: str) -> tuple[str | None, str]:
     best_skill = None
     best_len = 0
     for keyword, skill in KEYWORD_MAP.items():
-        if keyword in query_lower and len(keyword) > best_len:
+        if _keyword_in(keyword, query_lower) and len(keyword) > best_len:
             best_skill = skill
             best_len = len(keyword)
     if best_skill:
@@ -680,7 +761,7 @@ def detect_multiple_skills(query: str) -> list[str]:
         matched.append("snp-phewas")
         seen.add("snp-phewas")
     for keyword, skill in KEYWORD_MAP.items():
-        if keyword in query_lower and skill not in seen:
+        if _keyword_in(keyword, query_lower) and skill not in seen:
             matched.append(skill)
             seen.add(skill)
     return matched
@@ -732,6 +813,139 @@ def route_to_clawbio(
 # CLI entry point
 # ---------------------------------------------------------------------------
 
+
+
+# ---------------------------------------------------------------------------
+# Report
+# ---------------------------------------------------------------------------
+
+#: The example queries SKILL.md publishes, which `--demo` routes.
+DEMO_QUERIES: tuple[str, ...] = (
+    "Analyse the diversity in my 1000 Genomes VCF",
+    "Run full QC on these FASTQ files and align to hg38",
+    "Find recent papers on CRISPR base editing in sickle cell disease",
+    "Which Bioconductor package should I use for bulk RNA-seq?",
+    "Predict the structure of this protein sequence: MKWVTFISLLFLFSSAYS",
+    "Make my analysis reproducible as a Nextflow pipeline",
+    "Look up rs3798220",
+    "PheWAS for rs12740374 across UK Biobank and FinnGen",
+    "Compute Tajima's D on this alignment",
+    "Predict promoters in this sequence",
+)
+
+
+def write_routing_report(output_dir: Path, routes: list[dict], *, method: str) -> Path:
+    """Write `<output_dir>/report.md` in SKILL.md's own Report Template shape.
+
+    SKILL.md has always said "Every analysis produces a report following this structure"
+    and printed the template, but nothing wrote a report: only `analysis_log.md` and
+    `result.json` were produced, so the documented artifact did not exist.
+    """
+    output_dir.mkdir(parents=True, exist_ok=True)
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    routed = [r for r in routes if r.get("detected_skill")]
+    skills_used = sorted({r["detected_skill"] for r in routed})
+    lines = [
+        "# Analysis Report: Routing decision"
+        + (f" ({len(routes)} requests)" if len(routes) != 1 else ""),
+        "",
+        f"**Date**: {now}",
+        f"**Skill(s) used**: {', '.join(skills_used) if skills_used else 'none'}",
+        f"**Routing method**: {method}",
+        "",
+        "## Methods",
+        "",
+        "Requests were routed by `bio-orchestrator` "
+        f"{SKILL_VERSION}. Routing is keyword matching over the skill's published routing "
+        "table, longest match wins; a file is routed by extension, and a tabular file by "
+        "its header. No analysis was run here: routing names the skill to run next.",
+        "",
+        "## Results",
+        "",
+        "| Request | Routed to | Method | Runnable |",
+        "|---|---|---|---|",
+    ]
+    for r in routes:
+        skill = r.get("detected_skill") or "_no match_"
+        runnable = "" if not r.get("detected_skill") else (
+            "stub (SKILL.md only)" if r.get("is_stub") else "yes")
+        request = str(r.get("query", "")).replace("|", "\\|")
+        lines.append(f"| {request} | `{skill}` | {r.get('detection_method', method)} "
+                     f"| {runnable} |")
+    unrouted = [r for r in routes if not r.get("detected_skill")]
+    if unrouted:
+        lines += ["", f"{len(unrouted)} request(s) matched no skill. A no-match is "
+                      "reported as a no-match: the orchestrator does not pick the nearest "
+                      "skill, because a wrong route sends the data to the wrong tool."]
+    hints = [r["routing_hint"] for r in routes if r.get("routing_hint")]
+    if hints:
+        lines += ["", "## Chains", ""] + [f"- {h}" for h in dict.fromkeys(hints)]
+    lines += [
+        "",
+        "## Reproducibility",
+        "",
+        "```bash",
+        "# Run from the ClawBio folder (two levels above this skill's folder)",
+    ]
+    for r in routes:
+        q = str(r.get("query", "")).replace("'", "'\\''")
+        lines.append("python skills/bio-orchestrator/orchestrator.py "
+                     f"--input '{q}' --output <your-folder>")
+    lines += [
+        "```",
+        "",
+        "Routing reads no data and writes no analysis, so there is nothing to checksum "
+        "beyond this report and `result.json`. The skill it routes to writes its own "
+        "reproducibility bundle.",
+        "",
+        "## Disclaimer",
+        "",
+        f"*{DISCLAIMER}*",
+        "",
+    ]
+    path = output_dir / "report.md"
+    path.write_text("\n".join(lines))
+    return path
+
+
+def run_demo(output_dir: Path) -> int:
+    """Route every example query SKILL.md publishes, offline, and report the result."""
+    routes = []
+    for query in DEMO_QUERIES:
+        skill, hint = detect_skill_with_hint_from_query(query)
+        routes.append({
+            "query": query,
+            "detected_skill": skill,
+            "detection_method": "keyword",
+            "is_stub": (not skill_has_executable(skill)) if skill else None,
+            "routing_hint": hint,
+        })
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_routing_report(output_dir, routes, method="keyword")
+    append_audit_log(output_dir, "Demo routing", f"{len(routes)} example queries")
+    unrouted = [r for r in routes if not r["detected_skill"]]
+    write_result_json(
+        output_dir=output_dir,
+        skill="bio-orchestrator",
+        version=SKILL_VERSION,
+        status="ok" if not unrouted else "partial",
+        ok=True,
+        summary={
+            "mode": "demo",
+            "n_queries": len(routes),
+            "n_routed": len(routes) - len(unrouted),
+            "n_unrouted": len(unrouted),
+            "skills": sorted({r["detected_skill"] for r in routes if r["detected_skill"]}),
+        },
+        data={"routes": routes},
+    )
+    for r in routes:
+        print(f"  {r['detected_skill'] or '(no match)':<28} <- {r['query']}")
+    print(f"\n  Report: {output_dir / 'report.md'}")
+    print(f"\n  {DISCLAIMER}")
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Bio Orchestrator: route bioinformatics requests")
     parser.add_argument("--input", "-i", help="Input file path or natural language query")
@@ -740,10 +954,16 @@ def main() -> None:
     parser.add_argument("--profile", "-p", help="Path to patient profile JSON (enables profile-aware dispatch)")
     parser.add_argument("--output", "-o", default=".", help="Output directory for reports")
     parser.add_argument("--list-skills", action="store_true", help="List available skills")
+    parser.add_argument("--demo", action="store_true",
+                        help="Route SKILL.md's published example queries offline and write "
+                             "report.md + result.json")
     parser.add_argument("--multi", action="store_true", help="Detect and run all matching skills (not just first)")
     parser.add_argument("--provider", choices=["keyword", "flock"], default="keyword",
                         help="Routing strategy: 'keyword' (default, rule-based) or 'flock' (open-source LLM via FLock API)")
     args = parser.parse_args()
+
+    if args.demo:
+        sys.exit(run_demo(Path(args.output)))
 
     if args.list_skills:
         skills = list_available_skills()
@@ -769,11 +989,14 @@ def main() -> None:
         append_audit_log(output_dir, f"Multi-skill: {skill_list}", f"input={args.input}")
 
         # Write result.json for orchestration
+        all_ok = all(r["success"] for r in results.values())
         write_result_json(
             output_dir=output_dir,
             skill="bio-orchestrator",
-            version="0.2.0",
-            summary={"skills_run": skill_list, "all_success": all(r["success"] for r in results.values())},
+            version=SKILL_VERSION,
+            status="ok" if all_ok else "error",
+            ok=all_ok,
+            summary={"skills_run": skill_list, "all_success": all_ok},
             data=results,
         )
         return
@@ -848,7 +1071,7 @@ def main() -> None:
             write_result_json(
                 output_dir=output_dir,
                 skill="bio-orchestrator",
-                version="0.2.0",
+                version=SKILL_VERSION,
                 summary={"detected_skill": None, "method": method, "error": str(exc)},
                 data=error_result,
             )
@@ -873,10 +1096,14 @@ def main() -> None:
         }
         output_dir = Path(args.output)
         output_dir.mkdir(parents=True, exist_ok=True)
+        write_routing_report(output_dir, [dict(no_match_result, query=args.input)],
+                             method=method)
         write_result_json(
             output_dir=output_dir,
             skill="bio-orchestrator",
-            version="0.2.0",
+            version=SKILL_VERSION,
+            status="error",
+            ok=False,
             summary={"detected_skill": None, "method": method},
             data=no_match_result,
         )
@@ -922,11 +1149,13 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     append_audit_log(output_dir, f"Routed to {skill}", f"input={args.input}, method={method}")
 
-    # Write result.json
+    write_routing_report(output_dir, [dict(result, query=args.input)], method=method)
     write_result_json(
         output_dir=output_dir,
         skill="bio-orchestrator",
-        version="0.2.0",
+        version=SKILL_VERSION,
+        status="ok",
+        ok=True,
         summary={"detected_skill": skill, "method": method},
         data=result,
     )

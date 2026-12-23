@@ -108,7 +108,7 @@ put them on one effect allele and one outcome key, and say which associations re
   `gwas-catalog-region-fetch` or `eqtl-catalogue-region-fetch`.
 - The user gives a gene, a disease or a trait rather than a variant: this skill takes one
   variant; resolve the variant first.
-- The user wants colocalization or Mendelian randomization: route to `mr-region-run` /
+- The user wants colocalization or Mendelian randomization: route to `mendelian-randomisation` /
   `locuscompare-region-render`.
 
 ## Why This Exists
@@ -460,7 +460,7 @@ The agent must also NOT:
 
 - `gwas-lookup`: run first for a fast federated overview (GWAS Catalog, Open Targets, GTEx,
   three PheWebs); then this skill for the full, null-complete read of three biobanks.
-- `mr-region-run` / `locuscompare-region-render`: the variant usually arrives as a
+- `mendelian-randomisation` / `locuscompare-region-render`: the variant usually arrives as a
   colocalization lead; this skill shows what else the lead is associated with.
 - `ld-1000g-region-compute`: check whether two associations share a signal before reading
   them as pleiotropy.
