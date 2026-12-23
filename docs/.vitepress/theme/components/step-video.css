@@ -1,0 +1,167 @@
+/* A walkthrough video and its steps (StepVideo.vue). */
+.step-video {
+  overflow: hidden;
+  margin: var(--cb-space-16) 0;
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-sm);
+  background: var(--cb-bg-2);
+}
+
+video {
+  display: block;
+  width: 100%;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-8);
+  align-items: center;
+  padding: var(--cb-space-12) var(--cb-space-16);
+  border-top: var(--cb-border-width) solid var(--cb-border);
+}
+
+.controls > button {
+  min-width: var(--cb-space-32);
+  min-height: var(--cb-space-32);
+  padding: 0 var(--cb-space-12);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-13);
+  color: var(--cb-text);
+}
+
+.bar {
+  display: flex;
+  flex: 1;
+  gap: var(--cb-space-4);
+  min-width: var(--cb-space-96);
+}
+
+.bar button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: var(--cb-space-32);
+}
+
+.controls > button:disabled {
+  cursor: default;
+  color: var(--cb-text-muted);
+}
+
+.controls > button:hover:enabled {
+  border-color: var(--cb-border-strong);
+}
+
+.bar svg {
+  width: 100%;
+  height: var(--cb-space-8);
+  fill: var(--cb-accent);
+  background: var(--cb-border);
+}
+
+.steps {
+  padding: var(--cb-space-16);
+}
+
+.vp-doc .count {
+  width: fit-content;
+  margin: 0 0 var(--cb-space-8);
+  padding: 0 var(--cb-space-8);
+  border: var(--cb-border-width) solid var(--cb-accent-line);
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-12);
+  color: var(--cb-accent);
+  background: var(--cb-accent-soft);
+}
+
+/* Every step has the same place, so the page under the video never moves; one is shown at a time. */
+.vp-doc .steps :deep(> ol) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps :deep(> ol > li) {
+  visibility: hidden;
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.steps :deep(> ol > li.on),
+.steps :deep(> ol:not(:has(> .on)) > li:first-child) {
+  visibility: visible;
+}
+
+.vp-doc .steps :deep(p) {
+  margin: 0 0 var(--cb-space-4);
+  font-size: var(--cb-font-size-14);
+  line-height: var(--cb-leading-normal);
+}
+
+.vp-doc .steps :deep(li > p:first-child) {
+  font-family: var(--cb-font-heading);
+  font-size: var(--cb-font-size-16);
+  color: var(--cb-text);
+}
+
+/* What to copy: its button always on show, and a long prompt scrolls in its box. */
+.vp-doc .steps :deep(div[class*='language-']) {
+  margin: var(--cb-space-12) 0 0;
+  border-radius: var(--cb-radius-sm);
+}
+
+.steps :deep(pre) {
+  overflow: auto;
+  max-height: var(--cb-steps-code);
+}
+
+.vp-doc .steps :deep(pre code) {
+  width: auto;
+  padding-inline: var(--cb-space-16) var(--cb-space-64);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.vp-doc .steps :deep(button.copy) {
+  opacity: 1;
+}
+
+.steps :deep(span.lang) {
+  display: none;
+}
+
+/* Why this step: beside the step, or under it on a phone. */
+.vp-doc .steps :deep(blockquote) {
+  margin: var(--cb-space-16) 0 0;
+  padding-inline-start: var(--cb-space-12);
+}
+
+.vp-doc .steps :deep(blockquote p) {
+  font-size: var(--cb-font-size-13);
+}
+
+@media (width > 768px) {
+  .steps :deep(li:has(> blockquote)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--cb-steps-why);
+    column-gap: var(--cb-space-24);
+    align-content: start;
+  }
+
+  .vp-doc .steps :deep(blockquote) {
+    grid-area: 1 / 2 / span 3;
+    margin: 0;
+  }
+}
+
+/* On a phone the bar of steps has a row of its own, over the buttons. */
+@media (width <= 680px) {
+  .bar {
+    flex-basis: 100%;
+    order: -1;
+  }
+}

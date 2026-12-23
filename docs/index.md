@@ -173,11 +173,96 @@ A short demo of what ClawBio does, with a note beside each step on why it matter
 :::tabs
 == Command line
 
-<video controls muted playsinline preload="none" width="1280" height="912" poster="/docs/assets/videos/start-command-line.webp" src="/docs/assets/videos/start-command-line.mp4" aria-label="Installing ClawBio and running a first skill on the command line, step by step"></video>
+<StepVideo name="start-command-line" title="Installing ClawBio and running a first skill on the command line" :starts="[0, 8.3, 19, 26.6]">
+
+1. **Install ClawBio**
+
+   Type this line into your terminal and press <kbd>Enter</kbd>. You only do this once.
+
+   ```bash
+   pip install clawbio
+   ```
+
+   > **Why this step**
+   >
+   > This puts ClawBio on your computer, the same way installing an app does. Everything it does from now on runs on your own machine, so your data stays with you.
+
+2. **Run your first skill**
+
+   Run the pharmacogenomics demo. It finishes in about two seconds.
+
+   ```bash
+   clawbio run pharmgx --demo
+   ```
+
+   > **Why this step**
+   >
+   > A skill is one ready-made analysis. The demo option runs it on a public sample genome that comes with ClawBio, so you can see a real result before you use your own data.
+
+3. **Look at what it made**
+
+   List the output folder. There is a report you can read and a bundle for checking the work.
+
+   ```bash
+   ls pharmgx_report
+   ```
+
+   > **Why this step**
+   >
+   > The report is written for people. The reproducibility folder keeps the exact inputs, versions and commands, so a colleague or reviewer can rerun it and get the same answer.
+
+4. **See the other skills**
+
+   List everything ClawBio can do. Each line is a skill you can run the same way.
+
+   ```bash
+   clawbio list
+   ```
+
+   > **Why this step**
+   >
+   > Each skill packs the method, the tools and the checks for one task. You pick the task by name; you do not need to know the software behind it.
+
+</StepVideo>
 
 == Claude Code
 
-<video controls muted playsinline preload="none" width="1280" height="912" poster="/docs/assets/videos/start-claude-code.webp" src="/docs/assets/videos/start-claude-code.mp4" aria-label="Installing ClawBio and running a first skill in Claude Code, step by step"></video>
+<StepVideo name="start-claude-code" title="Installing ClawBio and running a first skill in Claude Code" :starts="[0, 14.2, 28.8]">
+
+1. **Add ClawBio to Claude Code**
+
+   In Claude Code, type these two lines one at a time and press <kbd>Enter</kbd> after each.
+
+   ```text
+   /plugin marketplace add ClawBio/ClawBio
+   /plugin install clawbio
+   ```
+
+   > **Why this step**
+   >
+   > This plugs ClawBio straight into Claude Code, so its skills are there in every session. Each skill is a complete, tested prompt plus the scripts it runs, so you never have to write or repeat a long prompt yourself.
+
+2. **Ask in plain English**
+
+   Say what you want. Claude picks the right skill for you.
+
+   ```text
+   Run the pharmacogenomics demo and explain the results to me
+   ```
+
+   > **Why this step**
+   >
+   > Claude reads your request and matches it to a skill. The analysis is the skill's own tested script, not Claude making it up, so you get the same result each time.
+
+3. **Read the answer**
+
+   Claude explains the report in plain words. Ask follow-up questions the same way.
+
+   > **Why this step**
+   >
+   > Claude asked before it ran anything on your computer, and the report and its reproducibility bundle are saved in your folder for later.
+
+</StepVideo>
 
 :::
 

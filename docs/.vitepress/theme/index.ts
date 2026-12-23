@@ -30,6 +30,11 @@ export default {
       'SkillGraph',
       defineAsyncComponent(() => import('./components/SkillGraph.vue')),
     )
+    // A setup walkthrough: the video and its steps.
+    app.component(
+      'StepVideo',
+      defineAsyncComponent(() => import('./components/StepVideo.vue')),
+    )
     // Markdown `{.md-button}` links render as VitePress' own button (.vitepress/md-links.ts).
     app.component('VPButton', VPButton)
     // The search box as a WAI-ARIA modal dialog, with focus returned on close (browser only).
