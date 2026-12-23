@@ -32,7 +32,7 @@ import { VPFeatures } from 'vitepress/theme'
 
 # Start here
 
-This is for a biologist who has never opened a terminal. You will install one AI agent, then let the agent install ClawBio and run your first analysis for you. Budget ten minutes.
+This is for a biologist who has never opened a terminal. You will install one AI agent, then let the agent install ClawBio for you. Budget ten minutes.
 
 ::: tip What is an AI agent?
 A chatbot answers questions. An agent also does things on your computer: it can install software, run programs and read the files they produce. You will type plain English and the agent will do the terminal work. Two good agents are Claude Code (Anthropic) and Codex (OpenAI). Pick whichever company you already have a paid account with; the free tiers do not include these agents.
@@ -139,26 +139,15 @@ codex
 
 ## Step 4. Paste this prompt
 
-Copy the whole block into the agent and press <kbd>Enter</kbd>. The agent installs Python if you do not have it, installs ClawBio, runs a pharmacogenomics report on bundled demo data, and explains the result. Approve each action it proposes.
+Copy this line into the agent and press <kbd>Enter</kbd>. Say yes when it asks to install.
 
 ```text
-I am a biologist with no programming experience. Please set up ClawBio for me
-and run its first demo, explaining what you are doing in plain language.
-
-1. Check whether Python 3.11 or newer is installed. If it is not, install it
-   for my operating system and confirm it works.
-2. Install ClawBio with: pip install clawbio
-3. Run: clawbio run pharmgx --demo
-4. Open the report it produces and explain the findings to me as you would to
-   a colleague: which genes were tested, what each result means, and what the
-   reproducibility bundle is for.
-5. Then run: clawbio list
-   and tell me which three skills you think I should try next and why.
+Install ClawBio with: pip install clawbio
 ```
 
 ## Step 5. What you should see
 
-In under two seconds after install, the PharmGx demo writes a report with CYP2D6, CYP2C19 and other drug-metabolism gene calls, a Markdown summary, and a `reproducibility/` folder holding the exact commands, environment and SHA-256 checksums. The agent will walk you through it. From here you can ask it anything in English: "run the GWAS PRS demo", "explain what a polygenic score is before you run it", "which of these skills works on my own 23andMe file".
+The agent tells you ClawBio is installed. From here you can ask it anything in English, such as "run the PharmGx demo and explain the results" or "which of these skills works on my own 23andMe file".
 
 ::: info Where the skills live
 Once ClawBio is installed, both agents can already run every skill through the `clawbio` command. Claude Code users can also load the skills as a plugin so the agent knows when to use each one without being told: type `/plugin marketplace add ClawBio/ClawBio` and then `/plugin install clawbio` inside Claude Code. Codex, Cursor and other editors that read [Agent Skills](https://agentskills.io) folders can copy any skill from `skills/` in the repository into `~/.agents/skills/`.

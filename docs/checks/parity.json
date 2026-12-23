@@ -197,6 +197,13 @@
         "old": "docs/index.md",
         "built": "docs/index.html",
         "dropped": {
+          "You will install one AI agent, then let the agent install ClawBio and run your first analysis for you.": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
+          "Copy the whole block into the agent and press Enter.": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
+          "The agent installs Python if you do not have it, installs ClawBio, runs a pharmacogenomics report on bundled demo data, and explains the result.": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
+          "Approve each action it proposes.": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
+          "In under two seconds after install, the PharmGx demo writes a report with CYP2D6, CYP2C19 and other drug-metabolism gene calls, a Markdown summary, and a reproducibility/ folder holding the exact commands, environment and SHA-256 checksums.": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
+          "The agent will walk you through it.": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
+          "From here you can ask it anything in English: \"run the GWAS PRS demo\", \"explain what a polygenic score is before you run it\", \"which of these skills works on my own 23andMe file\".": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
           "Start here Try Conversational Genome ClawBio Home GitHub": "The old docs-home buttons are removed: the page itself now has the same links.",
           "Run real genomics with an AI agent in about ten minutes.": "The old docs-home title block and its buttons are removed.",
           "No coding experience needed.": "The old docs-home title block and its buttons are removed.",
@@ -354,7 +361,14 @@
       },
       {
         "old": "docs/tutorials/setup.md",
-        "built": "docs/tutorials/setup.html"
+        "built": "docs/tutorials/setup.html",
+        "dropped": {
+          "Now paste this into the agent.": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
+          "It installs Python if you do not have it, installs ClawBio, runs a pharmacogenomics report on bundled public data, and explains it.": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
+          "Approve each action the agent proposes; that approval step is the safety rail, so read what it says before you say yes.": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
+          "The PharmGx demo runs in under two seconds and writes a Markdown report plus a reproducibility/ folder holding the exact commands, environment and SHA-256 checksums.": "The prompt only installs ClawBio now; running a demo is left to the pages after it.",
+          "Every ClawBio skill produces that bundle; it is how you show a reviewer what was run.": "The prompt only installs ClawBio now; running a demo is left to the pages after it."
+        }
       },
       {
         "old": "docs/tutorials/single-cell-portal.md",
