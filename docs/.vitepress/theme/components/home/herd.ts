@@ -4,6 +4,7 @@
 // (ContributorHerd.vue) draws the rexes; this moves them.
 import { FINALE, startChromosome } from './chromosome.ts'
 import type { Stage } from './chromosome.ts'
+import { paused } from './motion.ts'
 import { GROWS, grow, shrink } from './power-up.ts'
 import { arc, fall, fly, serve } from './snacks.ts'
 import type { Point, Snack } from './snacks.ts'
@@ -376,6 +377,8 @@ export function startHerd({ pen, snack, gene, canvas, rexes, words, onChoose, on
       age(w, i, dt)
       if (w.snack?.flight) {
         // It watches its snack come down.
+      } else if (paused.value && !w.snack) {
+        w.element.classList.remove('running')
       } else if (w.wait > 0) {
         w.wait -= dt
         if (w.wait <= 0 && !w.snack) {

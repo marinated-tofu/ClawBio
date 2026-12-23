@@ -4,6 +4,7 @@
 // wrapped, while the keyboard's focus is in them and under reduced motion. The names and texts come from the page's Markdown.
 import { computed } from 'vue'
 import { withBase } from 'vitepress'
+import { paused } from './home/motion.ts'
 import { pixelPath } from './home/pixel-art.ts'
 import type { PixelArt } from './home/pixel-art.ts'
 
@@ -27,7 +28,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <div class="belts">
+  <div :class="['belts', { off: paused }]">
     <div v-for="(row, n) in rows" :key="n" class="belt">
       <!-- The second list repeats the first, so the drift has no end; only the first is read out. -->
       <!-- eslint-disable-next-line vuejs-accessibility/no-aria-hidden-on-focusable -- the repeat's links are out of the tab order too (tabindex below) -->
@@ -66,8 +67,7 @@ const rows = computed(() => {
   animation-direction: reverse;
 }
 
-.belts:hover .belt,
-.belts:focus-within .belt {
+.belts:is(:hover, .off) .belt {
   animation-play-state: paused;
 }
 

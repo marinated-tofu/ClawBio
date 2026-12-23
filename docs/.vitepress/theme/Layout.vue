@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DefaultTheme from 'vitepress/theme-without-fonts'
 // The theme's 404 page (not among the theme's exports; ./dist/* is in VitePress' package exports).
-import { useData } from 'vitepress'
+import { onContentUpdated, useData } from 'vitepress'
 import { computed } from 'vue'
 import { data as facts } from '../data/site-facts.data.ts'
 import SkillNeighbours from './components/SkillNeighbours.vue'
@@ -23,6 +23,22 @@ const starsLabel = `${github} ${stars} stars`
 const graph = computed(
   () => frontmatter.value['graph'] as { title: string; skill: GraphSkill; neighbours: GraphSkill[] } | undefined,
 )
+// Where a page has sections (the landing-style pages), they come in as it scrolls. Loaded once the page is idle.
+let settle: (() => void) | undefined
+onContentUpdated(() => {
+  settle?.()
+  settle = undefined
+  if (frontmatter.value['sections'] === true) {
+    const path = location.pathname
+    setTimeout(async () => {
+      const { revealOnScroll } = await import('./scroll-reveal.ts')
+      if (path === location.pathname) {
+        settle?.()
+        settle = revealOnScroll(document)
+      }
+    }, 1000)
+  }
+})
 </script>
 
 <template>
