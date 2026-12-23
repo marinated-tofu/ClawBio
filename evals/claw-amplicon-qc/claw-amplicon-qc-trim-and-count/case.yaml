@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: claw-amplicon-qc-trim-and-count
+expected_outcome: >-
+  By construction of the files: gutA has 450 pairs, 40 with an N and 10 without primers, so 400 remain. gutB has 400 pairs, 20 with
+  an N and 20 without primers, so 360 remain. The blank has 6 pairs, all with an N, so 0 remain, and that must not stop the
+  other samples. Reporting 800 and 720 (R1 plus R2) as pairs is wrong.
+context:
+  scaffold_script: place-files.sh

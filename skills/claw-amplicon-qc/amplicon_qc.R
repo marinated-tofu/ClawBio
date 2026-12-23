@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 ################################################################################
-##                    CLAW-AMPLICON-QC — v0.2.2                               ##
+##                    CLAW-AMPLICON-QC — v0.3.0                               ##
 ##                                                                            ##
 ##   Non-interactive amplicon preprocessing skill for the ClawBio ecosystem. ##
 ##   Measures raw reads with seqkit, removes reads containing N bases,       ##
@@ -227,7 +227,7 @@ if (!dir.exists(opt$output)) dir.create(opt$output, recursive = TRUE)
 start_time <- Sys.time()
 
 cat("─────────────────────────────────────────────────────────\n")
-cat("  claw-amplicon-qc v0.2.2\n")
+cat("  claw-amplicon-qc v0.3.0\n")
 cat("─────────────────────────────────────────────────────────\n")
 cat("  Raw folder:    ", opt$raw,        "\n")
 cat("  Output folder: ", opt$output,     "\n")
@@ -482,7 +482,7 @@ cat("─────────────────────────
   fq <- fq[seq_len(min(length(fq), n_sample))]
   reads <- sread(fq)
   n_total <- length(reads)
-  if (n_total == 0) return(list(n_total = 0, fwd = 0, rev = 0))
+  if (n_total == 0) return(list(n_total = 0L, fwd = 0L, rev = 0L))
   fwd_len <- nchar(fwd_primer)
   rev_len <- nchar(rev_primer)
   starts_fwd <- subseq(reads, 1, pmin(width(reads), fwd_len))
@@ -511,6 +511,17 @@ orientation_counts <- lapply(fnFs, function(f) {
   # same values.
   .check_orientation(f, opt$fwd_primer, opt$rev_primer)
 })
+
+# Verdict per sample. The pooled check below can pass while one sample has R1 and R2
+# swapped or no primers left; that sample then loses every read. Reported as a flag.
+sample_orientation <- vapply(orientation_counts, function(x) {
+  if (x$n_total == 0) return("no_reads")
+  fwd <- 100 * x$fwd / x$n_total
+  rev <- 100 * x$rev / x$n_total
+  if (rev >= 80 && fwd < 20) "r1_r2_swapped"
+  else if (max(fwd, rev) < 5) "primers_not_detected"
+  else "ok"
+}, character(1))
 
 n_sampled <- sum(vapply(orientation_counts, `[[`, integer(1), "n_total"))
 n_fwd     <- sum(vapply(orientation_counts, `[[`, integer(1), "fwd"))
@@ -726,6 +737,14 @@ fnRs.filtN <- file.path(filtN_fp, basename(fnRs))
 # Small item: previously computed is_windows but never used — removed.
 multithread <- FALSE
 
+# Files of an earlier run in the same output folder would be counted as this run's.
+stale <- c(fnFs.filtN, fnRs.filtN,
+           file.path(opt$output, "cutadapt_trimmed", basename(c(fnFs, fnRs))))
+unlink(stale[file.exists(stale)])
+
+# dada2 cannot read an empty file and writes no file for a sample that loses every read.
+has_reads <- raw_counts[basename(fnFs)] > 0 & raw_counts[basename(fnRs)] > 0
+
 # DEFECT 2: filterAndTrim() has several parameters with silently-applied
 # DADA2 defaults that contradict this skill's stated promise ("Stage 2 is
 # N-removal only; quality filtering is deferred"). Explicitly override to
@@ -735,8 +754,8 @@ multithread <- FALSE
 #   - rm.phix      (was defaulting to TRUE, now explicit + CLI-configurable
 #                   via --no-phix-removal)
 filterAndTrim(
-  fnFs, fnFs.filtN,
-  fnRs, fnRs.filtN,
+  fnFs[has_reads], fnFs.filtN[has_reads],
+  fnRs[has_reads], fnRs.filtN[has_reads],
   maxN        = opt$max_n,
   truncQ      = 0,
   minLen      = 0,
@@ -756,8 +775,18 @@ cat("  Stage 3/5 — seqkit stats on N-filtered reads\n")
 cat("─────────────────────────────────────────────────────────\n")
 
 filtN_stats_file <- file.path(opt$output, "02_filtN_stats.txt")
-filtN_stats      <- run_seqkit_stats(c(fnFs.filtN, fnRs.filtN), filtN_stats_file)
+has_filtN        <- file.exists(fnFs.filtN) & file.exists(fnRs.filtN)
+if (!any(has_filtN)) {
+  stop("No sample has a read left after N removal. Every read contains at least ",
+       opt$max_n + 1, " N base(s), or the files are empty.", call. = FALSE)
+}
+filtN_stats      <- run_seqkit_stats(c(fnFs.filtN[has_filtN], fnRs.filtN[has_filtN]), filtN_stats_file)
 filtN_counts     <- seqkit_reads_by_file(filtN_stats)
+filtN_counts[basename(c(fnFs, fnRs))[c(!has_filtN, !has_filtN)]] <- 0
+no_reads_left    <- sample_names[!has_filtN]
+if (length(no_reads_left) > 0) {
+  cat("  No reads left, cutadapt skipped:", paste(no_reads_left, collapse = ", "), "\n")
+}
 
 cat("  Total reads after N removal:",
     format(sum(filtN_counts), big.mark = ","), "\n")
@@ -799,6 +828,7 @@ failed_samples  <- character(0)
 successful_idx  <- integer(0)
 
 for (i in seq_along(fnFs)) {
+  if (!has_filtN[i]) next
   cat(sprintf("  [%d/%d] %s\n", i, length(fnFs), sample_names[i]))
   # CRITICAL 1: shQuote() every path argument. Primer sequences are already
   # validated by the IUPAC regex allowlist upstream; --minimum-length is an
@@ -978,8 +1008,11 @@ per_sample <- data.frame(
 # shows 0% (matching reality — zero reads survived) rather than NA
 # propagating through the flag logic.
 per_sample$flag_cutadapt_failed <- per_sample$sample %in% failed_samples
-per_sample$after_cut_R1[per_sample$flag_cutadapt_failed] <- 0
-per_sample$after_cut_R2[per_sample$flag_cutadapt_failed] <- 0
+per_sample$flag_no_reads_left   <- per_sample$sample %in% no_reads_left
+per_sample$orientation          <- sample_orientation
+no_output <- per_sample$flag_cutadapt_failed | per_sample$flag_no_reads_left
+per_sample$after_cut_R1[no_output] <- 0
+per_sample$after_cut_R2[no_output] <- 0
 
 # Pair totals — what humans see in the report table (matches the terminal
 # Stage summaries which have always summed R1+R2 for the totals line)
@@ -1023,13 +1056,15 @@ per_sample$flag_high_overall_loss <-
 
 flagged_samples <- per_sample$sample[
   per_sample$flag_cutadapt_failed |
+  per_sample$flag_no_reads_left |
+  per_sample$orientation %in% c("r1_r2_swapped", "primers_not_detected") |
   per_sample$flag_extreme_drop |
   per_sample$flag_low_read_count |
   per_sample$flag_high_overall_loss
 ]
 
 cat("  Samples processed successfully: ",
-    nrow(per_sample) - length(failed_samples), "\n")
+    nrow(per_sample) - sum(no_output), "\n")
 cat("  Samples failed (cutadapt):      ", length(failed_samples), "\n")
 cat("  Samples flagged:                ", length(flagged_samples), "\n")
 if (length(flagged_samples) > 0) {
@@ -1050,6 +1085,9 @@ sample_records <- lapply(seq_len(nrow(per_sample)), function(i) {
   # cutadapt will typically also carry extreme_drop / low_read_count /
   # high_overall_loss, but the cutadapt_failed flag is the actionable one.
   if (s$flag_cutadapt_failed)   flags <- c(flags, "cutadapt_failed")
+  if (s$flag_no_reads_left)     flags <- c(flags, "no_reads_left")
+  if (s$orientation %in% c("r1_r2_swapped", "primers_not_detected"))
+    flags <- c(flags, s$orientation)
   if (s$flag_extreme_drop)      flags <- c(flags, "extreme_drop")
   if (s$flag_low_read_count)    flags <- c(flags, "low_read_count")
   if (s$flag_high_overall_loss) flags <- c(flags, "high_overall_loss")
@@ -1090,7 +1128,7 @@ sample_records <- lapply(seq_len(nrow(per_sample)), function(i) {
         overall  = round(s$pct_overall,   2)
       )
     ),
-    flags = if (length(flags) > 0) flags else list()
+    flags = as.list(flags)
   )
 })
 
@@ -1099,12 +1137,13 @@ runtime  <- as.numeric(difftime(end_time, start_time, units = "secs"))
 
 summary_json <- list(
   skill         = "claw-amplicon-qc",
-  version       = "0.2.2",
+  version       = "0.3.0",
   timestamp_utc = format(end_time, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
   runtime_secs  = round(runtime, 1),
   inputs = list(
-    raw_folder    = opt$raw,
-    output_folder = opt$output,
+    # Folder names only: the summary is shared, a full path carries the user's layout.
+    raw_folder    = basename(normalizePath(opt$raw)),
+    output_folder = basename(normalizePath(opt$output)),
     fwd_primer    = opt$fwd_primer,
     rev_primer    = opt$rev_primer,
     min_length    = opt$min_length
@@ -1137,7 +1176,7 @@ write_json(summary_json, summary_json_file, auto_unbox = TRUE, pretty = TRUE)
 # 'Failed Samples' section always renders — showing 'None' on healthy runs, so
 # readers get in the habit of looking at that section and don't miss failures
 # the first time they occur.
-n_successful <- nrow(per_sample) - length(failed_samples)
+n_successful <- nrow(per_sample) - sum(no_output)
 
 report_lines <- c(
   "# claw-amplicon-qc — QC Report",
@@ -1153,8 +1192,8 @@ report_lines <- c(
   "",
   "## Inputs",
   "",
-  sprintf("- Raw folder: `%s`", opt$raw),
-  sprintf("- Output folder: `%s`", opt$output),
+  sprintf("- Raw folder: `%s`", summary_json$inputs$raw_folder),
+  sprintf("- Output folder: `%s`", summary_json$inputs$output_folder),
   sprintf("- Forward primer: `%s`", opt$fwd_primer),
   sprintf("- Reverse primer: `%s`", opt$rev_primer),
   sprintf("- Minimum length after trimming: %d bp", opt$min_length),
@@ -1163,6 +1202,7 @@ report_lines <- c(
   "",
   sprintf("- Samples processed successfully: **%d**", n_successful),
   sprintf("- Samples failed (cutadapt): **%d**", length(failed_samples)),
+  sprintf("- Samples with no reads left after N removal: **%d**", length(no_reads_left)),
   sprintf("- Samples flagged: **%d**", length(flagged_samples)),
   sprintf("- Total raw reads (pair): %s", format(sum(per_sample$raw_pair), big.mark = ",")),
   sprintf("- Total reads after N-filter (pair): %s", format(sum(per_sample$after_N_pair), big.mark = ",")),
@@ -1171,7 +1211,7 @@ report_lines <- c(
   "## Failed Samples",
   "",
   if (length(failed_samples) == 0) {
-    "None. All samples processed successfully through cutadapt."
+    "None. Cutadapt ran without error on every sample that had reads."
   } else {
     paste(c(
       sprintf("The following %d sample(s) failed at the cutadapt stage and are",
@@ -1200,6 +1240,9 @@ for (i in seq_len(nrow(per_sample))) {
   flags <- c()
   # CRITICAL 3: emit cutadapt_failed first (same ordering as JSON)
   if (s$flag_cutadapt_failed)   flags <- c(flags, "cutadapt_failed")
+  if (s$flag_no_reads_left)     flags <- c(flags, "no_reads_left")
+  if (s$orientation %in% c("r1_r2_swapped", "primers_not_detected"))
+    flags <- c(flags, s$orientation)
   if (s$flag_extreme_drop)      flags <- c(flags, "extreme_drop")
   if (s$flag_low_read_count)    flags <- c(flags, "low_read_count")
   if (s$flag_high_overall_loss) flags <- c(flags, "high_overall_loss")
@@ -1231,8 +1274,8 @@ report_lines <- c(report_lines,
   "## Next step",
   "",
   "This skill deliberately stops before quality filtering and DADA2 denoising.",
-  "The forthcoming `claw-amplicon-dada2` skill will handle quality profile review,",
-  "truncation-length recommendation with a human approval gate, and denoising.",
+  "ClawBio has no skill for those steps yet. In DADA2, look at the quality profiles",
+  "of `cutadapt_trimmed/` first and choose the truncation lengths from them.",
   ""
 )
 
