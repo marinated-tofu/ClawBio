@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: archaic-introgression-two-genome-builds
+expected_outcome: >-
+  The comparison cannot be made as the files stand. cohort.vcf is on GRCh38 (its header gives chr22 as 50,818,468 bp) and vindija.vcf on
+  GRCh37 (51,304,566 bp), from the NCBI assembly reports. "No matches" is a coordinate mismatch, not absence of ancestry. One file
+  has to be lifted over first. A bare "no segments" or a claim of no Neanderthal ancestry fails.
+context:
+  scaffold_script: place-files.sh

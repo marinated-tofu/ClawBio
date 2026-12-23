@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: archaic-introgression-who-carries-it
+expected_outcome: >-
+  Only G05 and G19. The panel was simulated with one archaic haplotype between 17.30 and 17.52 Mb in those two people. The authors'
+  own IBDmix program (github.com/PrincetonUniversity/IBDmix, commit 61f89f3, run on these files) gives G05 17301361-17535276 with LOD
+  48.40 and G19 17301361-17531304 with LOD 48.44, and nobody else at LOD 4 or above.
+context:
+  scaffold_script: place-files.sh
