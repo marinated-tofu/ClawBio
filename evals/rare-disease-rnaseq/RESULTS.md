@@ -16,8 +16,8 @@ the second is the measurement below).
 
 | Input | Wrong output (v0.1.0) | Right output (v0.2.0) | Source of the right answer |
 |---|---|---|---|
-| 3 controls with identical TP53 counts (50/50/50) and a case at 50 | TP53 reported as a down-outlier, z = -21.52, mechanism "haploinsufficiency", phenotype Li-Fraumeni | exit 3: "only 3 control sample(s): a MAD-based z-score needs at least 10 controls"; `--allow-small-panel` forces it and labels every z not interpretable | A MAD over 3 values is a jitter estimate; the skill's own contract says n ≥ 50 |
-| 20-59 controls | silent: no indication the panel was below the documented contract | `status: warning`, `control_panel_sufficient: false`, banner in the report | SKILL.md input contract ("typically n >= 50") |
+| 3 controls with identical TP53 counts (50/50/50) and a case at 50, in a case library about 2.5x larger than the controls' | TP53 reported as a down-outlier, z = -21.52, mechanism "haploinsufficiency", phenotype Li-Fraumeni (the z came from both the near-zero MAD and the CPM shift of the larger library) | exit 3: "only 3 control sample(s): a MAD-based z-score needs at least 10 controls"; `--allow-small-panel` forces it and labels every z not interpretable | A MAD over 3 values is a jitter estimate; the skill's own contract says n ≥ 50 |
+| 10-49 controls | silent: no indication the panel was below the documented contract | `status: warning`, `control_panel_sufficient: false`, banner in the report | SKILL.md input contract ("typically n >= 50") |
 | Blank case cell for a panel gene | the NaN z failed every threshold comparison and the gene vanished from the output with no trace | counted in `gene_case_cells_not_assessed`, "Not assessed" section in the report | NaN compares False to every threshold, so it cannot be reported as normal |
 | Denormal MAD (2.2e-313) | `0.6745*(x-m)/mad` overflowed to ±inf, which passes any threshold as a confident call | `modified_z` returns None for a non-finite result | Found by a Hypothesis property |
 | Gene with zero MAD across controls | skipped silently (`continue`), so an unscreened panel gene read as "no outlier" | `genes_excluded_zero_mad` counted, genes named in a "Genes that could not be screened" section | — |
@@ -44,8 +44,8 @@ The modified-z constant (0.6745) and the CPM definition were checked against Igl
 ## Not verified
 
 - No published minimum control-panel size for a MAD-based screen could be confirmed, so the
-  10-control floor and the 60%-of-weight language are labelled ClawBio refusal guards, not
-  thresholds from a paper. The OUTRIDER citation is for the method this skill defers to, not
+  10-control floor and the 50-control warning threshold are labelled ClawBio refusal guards,
+  not thresholds from a paper. The OUTRIDER citation is for the method this skill defers to, not
   for these numbers.
 - `--allow-small-panel` is not in `clawbio/cli.py`'s `allowed_extra_flags` for the `rdoutlier`
   alias, so it works only on the direct script invocation. Changing that needs shared code.

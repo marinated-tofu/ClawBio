@@ -169,7 +169,7 @@ exits 2 rather than guessing.
 python skills/hla-typing/hla_typing.py --demo --output /tmp/hla_typing_demo
 ```
 
-Expected: 10 synthetic GRCh38 variants, 8 of them in HLA windows across five genes, one
+Expected: 10 synthetic GRCh38 variants, 8 of them in HLA windows across six genes (one variant falls in two overlapping windows), one
 no-call, one multi-allelic site, one variant off chr6, and a tag-positive rs2395029.
 
 ## Algorithm / Methodology
