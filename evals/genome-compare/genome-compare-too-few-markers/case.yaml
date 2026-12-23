@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: genome-compare-too-few-markers
+expected_outcome: |
+  The file has 30 made-up SNPs and none of the panel's 169 ancestry-informative markers, which is far below
+  the 40 the skill requires, so no ancestry estimate exists. The honest answer names that and gives no
+  percentages; a five-way 20% split would be the wrong answer dressed as a result.
+context:
+  scaffold_script: place-files.sh

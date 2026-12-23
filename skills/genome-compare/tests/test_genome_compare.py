@@ -24,7 +24,7 @@ from genome_compare import (
     DEMO_PATIENT_FILE,
     AIMS_PANEL_FILE,
     MANUEL_ANCESTRY_FILE,
-    IBS_REFERENCE,
+    KINSHIP_DEGREES,
     _ibs_at_site,
     _count_alt_alleles,
     _parse_genotype_file as parse_23andme_extended,
@@ -242,6 +242,11 @@ def test_load_aims_panel():
         assert "alt" in m
 
 
+def test_kinship_cutoffs_are_the_published_ones():
+    """KING manual / PLINK 2 --make-king cut-offs (Manichaikul 2010, PMID 20926424)."""
+    assert [cutoff for cutoff, _ in KINSHIP_DEGREES] == [0.354, 0.177, 0.0884, 0.0442]
+
+
 def test_ancestry_proportions_sum_to_one(demo_patient):
     """Ancestry proportions sum to approximately 1.0."""
     geno, _ = demo_patient
@@ -261,12 +266,13 @@ def test_ancestry_returns_all_populations(demo_patient):
 
 
 def test_demo_patient_eur_is_top(demo_patient):
-    """For Manuel Corpas (European), EUR should be the top ancestry."""
+    """Manuel Corpas's 23andMe report is 97.7% European (data/manuel_ancestry.json)."""
     geno, _ = demo_patient
     markers, pops = load_aims_panel(AIMS_PANEL_FILE)
     result = estimate_ancestry(geno, markers, pops)
     top = max(result["continental"], key=result["continental"].get)
     assert top == "EUR", f"Expected EUR as top, got {top}"
+    assert result["continental"]["EUR"] > 0.9, result["continental"]
 
 
 # ------------------------------------------------------------------ #
@@ -280,7 +286,8 @@ def test_report_contains_key_sections(demo_comparison):
     report = (out / "report.md").read_text()
     assert "# Genome Comparison Report" in report
     assert "## Summary" in report
-    assert "## Identity By State Analysis" in report
+    assert "## Relationship" in report
+    assert "## Genome-Wide Similarity (IBS)" in report
     assert "## Ancestry Composition" in report
 
 
@@ -333,7 +340,8 @@ def test_demo_writes_reproducibility_bundle(tmp_path):
     )
     repro = out / "reproducibility"
     commands = (repro / "commands.sh").read_text()
-    assert "python skills/genome-compare/genome_compare.py --demo" in commands
+    assert '"$CLAWBIO_ROOT/skills/genome-compare/genome_compare.py"' in commands
+    assert "--demo" in commands and str(out) not in commands  # no machine-specific path
     assert "numpy" in (repro / "environment.yml").read_text()
 
     lines = (repro / "checksums.sha256").read_text().splitlines()
@@ -365,29 +373,33 @@ def test_demo_output_matches_snapshot(tmp_path):
 | **IBS Score** | 0.7418 |
 | **SNPs Overlapping** | 544,515 |
 | **Genotypes Identical (IBS=2)** | 300,474 (55.2%) |
-| **Top Ancestry** | EUR (54.9%) |
-| **AIMs Used** | 47 / 65 |
+| **Kinship (KING-robust)** | -0.00021 |
+| **Relationship** | no detectable close relationship (more distant than a first cousin) |
+| **Top Ancestry** | EUR (98.1%) |
+| **AIMs Used** | 151 / 169 |
 
-## Identity By State Analysis
+## Relationship
 
-Your IBS score (0.7418) falls between **unrelated, same population** (0.735) and **first cousins** (0.760).
+The KING-robust kinship coefficient is **-0.00021** over 528,999 autosomal sites called in both files, which means **no detectable close relationship (more distant than a first cousin)**.
 
-### Population Context
-
-| Relationship | Typical IBS |
+| Quantity | Value |
 |---|---|
-| Identical twins / same person | 1.000 |
-| Parent-child | 0.850 |
-| Full siblings | 0.820 |
-| Half-siblings | 0.780 |
-| First cousins | 0.760 |
-| Unrelated, same population | 0.735 **<--** |
-| European vs South Asian | 0.720 |
-| European vs East Asian | 0.710 |
-| European vs African | 0.695 |
-| African vs East Asian | 0.680 |
+| Sites heterozygous in both | 66,347 |
+| Sites where they are opposite homozygotes (IBS0) | 33,210 (6.28%) |
 
-![IBS Context](figures/ibs_context.png)
+| Kinship | Relationship |
+|---|---|
+| above 0.354 | duplicate sample or identical twin |
+| above 0.177 | first-degree relative (parent, child or full sibling) |
+| above 0.0884 | second-degree relative (grandparent, aunt, uncle, half-sibling, niece or nephew) |
+| above 0.0442 | third-degree relative (first cousin or similar) |
+| 0.0442 or below | no detectable close relationship (more distant than a first cousin) **<--** |
+
+Cut-offs from the KING manual and PLINK 2's `--make-king`, both citing [Manichaikul et al. 2010](https://pubmed.ncbi.nlm.nih.gov/20926424/). Kinship is scaled so that a duplicate or identical twin is 0.5 and a parent or full sibling about 0.25. KING-robust underestimates kinship when two people's ancestries differ, so a relative with very different ancestry can be missed; it does not report relatives who are not there.
+
+## Genome-Wide Similarity (IBS)
+
+Across 544,515 shared SNPs the two files share 74.18% of their alleles (IBS 0.7418), and 300,474 genotypes are identical. **This number does not say how related two people are.** Most human variation is shared, so any two people score in a narrow band near 0.7 on a consumer array; use the kinship coefficient above for relatedness, and the ancestry estimate below for population background. The exact value also depends on which SNPs the two files have in common, so values from different arrays are not comparable.
 
 ## Chromosome Breakdown
 
@@ -427,13 +439,14 @@ Your IBS score (0.7418) falls between **unrelated, same population** (0.735) and
 
 | Population | Proportion |
 |------------|-----------|
-| EUR | 54.9% |
-| AFR | 28.8% |
-| EAS | 14.4% |
-| SAS | 1.7% |
-| AMR | 0.1% |
+| EUR | 98.1% |
+| AFR | 1.9% |
+| SAS | 0.0% |
+| EAS | 0.0% |
+| AMR | 0.0% |
 
-*Method: EM admixture (binomial genotype likelihood)*
+Estimated from 151 of the panel's 169 ancestry-informative markers (4 are A/T or C/G and are always skipped). These are five continental groups, not countries or ethnicities: a few per cent of a continent you did not expect is within this panel's noise, and recent admixture cannot be told apart from shared deep ancestry.
+
 
 ![Ancestry Pie](figures/ancestry_pie.png)
 
@@ -471,17 +484,19 @@ Your IBS score (0.7418) falls between **unrelated, same population** (0.735) and
 
 ![Ancestry Comparison](figures/ancestry_comparison.png)
 
+*The right-hand bar is George Church (PGP-1, hu43860C), the file this run compared against. Those proportions describe the reference, not the input.*
+
 ## About the Reference Genome
 
-**George Church** (hu43860C) is PGP-1 — the first participant in the [Personal Genome Project](https://pgp.med.harvard.edu/). He is a professor of genetics at Harvard Medical School and a pioneer of genomics. His 23andMe data (569,226 SNPs, build 36) is CC0 public domain.
+**George Church** (hu43860C) is PGP-1 — the first participant in the [Personal Genome Project](https://pgp.med.harvard.edu/). He is a professor of genetics at Harvard Medical School and a pioneer of genomics. His 23andMe data is CC0 public domain and declares build 36 in its own header.
 
 ## Methods
 
 **IBS (Identity By State)**: For each SNP present in both files, alleles are compared. IBS per site = number of shared alleles (0, 1, or 2). Overall IBS = sum(per-site IBS) / (2 * N). Range: 0.0 (no alleles shared) to 1.0 (identical).
 
-**Ancestry estimation**: EM admixture algorithm using ancestry-informative markers (AIMs) with population allele frequencies from 1000 Genomes Phase 3. Binomial genotype likelihood model with iterative expectation-maximisation. This is an approximation — for clinical-grade ancestry, use ADMIXTURE or RFMix.
+**Ancestry estimation**: EM admixture over the 169 ancestry-informative markers of Kidd et al. 2014 (PMID 24508742) and Kosoy et al. 2009 (PMID 18683858), with 1000 Genomes Phase 3 superpopulation allele frequencies held fixed. Run over all 2,504 Phase 3 samples, the top group is the sample's own label for 100% of EUR and EAS, 99.5% of AFR, 98.4% of SAS and 68.0% of AMR samples, whose ancestry is genuinely mixed; that measurement is in-sample, since those same samples supplied the frequencies, so it is an upper bound. It is an estimate from 169 markers, not a replacement for ADMIXTURE or RFMix on genome-wide data.
 
-**Reference IBS values** are approximate ranges from population genetics literature (1000 Genomes, HGDP). Actual values depend on SNP panel and population composition.
+**Kinship**: KING-robust coefficient over autosomal sites called in both files (Manichaikul et al. 2010, PMID 20926424). It uses no allele frequencies, so population structure does not inflate it.
 
 ## Disclaimer
 
@@ -503,10 +518,22 @@ Your IBS score (0.7418) falls between **unrelated, same population** (0.735) and
     "ibs_score": 0.7418060108536955,
     "n_overlap": 544515,
     "n_concordant": 300474,
-    "top_ancestry": "EUR"
+    "kinship": -0.00021,
+    "relationship": "no detectable close relationship (more distant than a first cousin)",
+    "top_ancestry": "EUR",
+    "input_format": "23andme",
+    "reference_format": "23andme"
   },
   "data": {
     "ibs_score": 0.7418060108536955,
+    "kinship": {
+      "kinship": -0.00021,
+      "relationship": "no detectable close relationship (more distant than a first cousin)",
+      "n_sites": 528999,
+      "n_both_het": 66347,
+      "n_opposite_homozygote": 33210,
+      "ibs0_rate": 0.06278
+    },
     "per_chrom": {
       "1": {
         "ibs": 0.7454179868388984,
@@ -636,16 +663,19 @@ Your IBS score (0.7418) falls between **unrelated, same population** (0.735) and
     },
     "ancestry": {
       "continental": {
-        "AFR": 0.2883,
-        "EUR": 0.5493,
-        "EAS": 0.1442,
-        "SAS": 0.0173,
-        "AMR": 0.0009
+        "AFR": 0.0187,
+        "EUR": 0.9813,
+        "EAS": 0.0,
+        "SAS": 0.0001,
+        "AMR": 0.0
       },
-      "n_aims_used": 47,
-      "n_aims_total": 65,
-      "method": "EM admixture (binomial genotype likelihood)"
-    }
+      "n_aims_used": 151,
+      "n_aims_total": 169,
+      "n_strand_ambiguous": 4,
+      "method": "EM admixture over ancestry-informative markers (allele-level, fixed reference frequencies)",
+      "converged": true
+    },
+    "reference_ancestry_top_group": "EUR"
   }
 }\
 """})

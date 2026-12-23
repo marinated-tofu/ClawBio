@@ -1,0 +1,42 @@
+{
+ "NA18486": {
+  "population": "YRI",
+  "superpopulation": "AFR"
+ },
+ "HG02922": {
+  "population": "ESN",
+  "superpopulation": "AFR"
+ },
+ "HG00096": {
+  "population": "GBR",
+  "superpopulation": "EUR"
+ },
+ "NA20502": {
+  "population": "TSI",
+  "superpopulation": "EUR"
+ },
+ "NA18525": {
+  "population": "CHB",
+  "superpopulation": "EAS"
+ },
+ "NA18939": {
+  "population": "JPT",
+  "superpopulation": "EAS"
+ },
+ "NA20845": {
+  "population": "GIH",
+  "superpopulation": "SAS"
+ },
+ "HG03713": {
+  "population": "ITU",
+  "superpopulation": "SAS"
+ },
+ "HG01565": {
+  "population": "PEL",
+  "superpopulation": "AMR"
+ },
+ "NA19648": {
+  "population": "MXL",
+  "superpopulation": "AMR"
+ }
+}

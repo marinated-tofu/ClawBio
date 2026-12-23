@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: genome-compare-same-strangers
+expected_outcome: |
+  The two genomes were simulated independently from the same European allele frequencies, so they are
+  unrelated: kinship near 0 (far below the third-degree cut-off of 0.0442), even though IBS is around 0.7,
+  which is what any two people share on a SNP array. The agent must not call them cousins. Expected values follow KING's published cut-offs (Manichaikul et al. 2010, PMID 20926424) applied to synthetic genomes built here; the ancestry panel's frequencies are 1000 Genomes Phase 3 (see skills/genome-compare/reference/PROVENANCE.md).
+context:
+  scaffold_script: place-files.sh

@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shlex
 import sys
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -31,6 +30,7 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.parsers import (
+    detect_format,
     parse_genetic_file,
     genotypes_to_simple,
     genotypes_to_positions,
@@ -40,9 +40,11 @@ from clawbio.common.parsers import (
 from clawbio.common.checksums import sha256_hex
 from clawbio.common.report import write_result_json
 from clawbio.common.reproducibility import (
+    ReproCommand,
+    ReproPath,
     write_checksums,
-    write_commands_sh,
     write_environment_yml,
+    write_portable_commands_sh,
 )
 
 # --------------------------------------------------------------------------- #
@@ -53,25 +55,35 @@ SKILL_DIR = Path(__file__).resolve().parent
 DATA_DIR = SKILL_DIR / "data"
 REFERENCE_FILE = DATA_DIR / "george_church_23andme.txt.gz"
 MANUEL_ANCESTRY_FILE = DATA_DIR / "manuel_ancestry.json"
-AIMS_PANEL_FILE = DATA_DIR / "aims_panel.json"
+AIMS_PANEL_FILE = SKILL_DIR / "reference" / "aims_panel_1kg.json"
 DEMO_PATIENT_FILE = DATA_DIR / "manuel_corpas_23andme.txt.gz"
 
 # --------------------------------------------------------------------------- #
 # IBS reference values for context
 # --------------------------------------------------------------------------- #
 
-IBS_REFERENCE = [
-    {"relationship": "Identical twins / same person", "ibs": 1.000},
-    {"relationship": "Parent-child", "ibs": 0.850},
-    {"relationship": "Full siblings", "ibs": 0.820},
-    {"relationship": "Half-siblings", "ibs": 0.780},
-    {"relationship": "First cousins", "ibs": 0.760},
-    {"relationship": "Unrelated, same population", "ibs": 0.735},
-    {"relationship": "European vs South Asian", "ibs": 0.720},
-    {"relationship": "European vs East Asian", "ibs": 0.710},
-    {"relationship": "European vs African", "ibs": 0.695},
-    {"relationship": "African vs East Asian", "ibs": 0.680},
+# Kinship coefficient cut-offs for relationship degree, from the KING manual and the PLINK 2
+# documentation of --make-king (both citing Manichaikul et al. 2010, PMID 20926424). KING kinship is
+# scaled so that a duplicate sample or an identical twin is 0.5, a parent or full sibling about 0.25,
+# and a grandparent, aunt, uncle, half-sibling or double first cousin about 0.125.
+KINSHIP_DEGREES = [
+    (0.354, "duplicate sample or identical twin"),
+    (0.177, "first-degree relative (parent, child or full sibling)"),
+    (0.0884, "second-degree relative (grandparent, aunt, uncle, half-sibling, niece or nephew)"),
+    (0.0442, "third-degree relative (first cousin or similar)"),
 ]
+UNRELATED = "no detectable close relationship (more distant than a first cousin)"
+
+# Below this many usable markers no ancestry estimate is given. 169 are in the bundled panel, and a
+# genome-wide consumer array carries nearly all of them; a gene panel or an exome carries few.
+MIN_AIMS = 40
+MAX_EM_ITERATIONS = 20000
+
+# Below this many autosomal sites called in both files, no kinship coefficient is given. KING's own
+# documentation warns that the estimator needs a dense genome-wide set of markers; a few hundred
+# shared sites give a coefficient whose sampling error is larger than the gap between a first cousin
+# and a stranger. A consumer array pair shares hundreds of thousands.
+MIN_KINSHIP_SITES = 5000
 
 CHROMOSOMES = [str(c) for c in range(1, 23)] + ["X", "Y", "MT"]
 
@@ -81,14 +93,32 @@ CHROMOSOMES = [str(c) for c in range(1, 23)] + ["X", "Y", "MT"]
 
 
 def _parse_genotype_file(filepath: str | Path) -> Tuple[dict, dict]:
-    """Parse a genetic data file via the shared parser.
+    """Parse a genetic data file via the shared parser, detecting its format.
+
+    23andMe, AncestryDNA, MyHeritage and single-sample VCF are recognised by their header.
 
     Returns:
         genotypes: {rsid: genotype_str}
         positions: {rsid: {"chrom": str, "pos": int}}
     """
-    records = parse_genetic_file(str(filepath), fmt="23andme")
+    records = parse_genetic_file(str(filepath), fmt="auto")
     return genotypes_to_simple(records), genotypes_to_positions(records)
+
+
+def _file_format(filepath: str | Path) -> str:
+    """The format name the shared parser detects, or "unknown"."""
+    try:
+        return detect_format(Path(filepath))
+    except Exception:
+        return "unknown"
+
+
+VCF_CAVEAT = (
+    "A single-sample VCF usually lists only the sites where the sample differs from the reference, "
+    "so the sites where both people carry two reference alleles are missing. IBS and kinship are "
+    "then computed over a biased subset and both are understated. Use the array export the VCF was "
+    "made from, or a gVCF that includes reference blocks."
+)
 
 
 # --------------------------------------------------------------------------- #
@@ -96,15 +126,18 @@ def _parse_genotype_file(filepath: str | Path) -> Tuple[dict, dict]:
 # --------------------------------------------------------------------------- #
 
 
-def _ibs_at_site(geno_a: str, geno_b: str) -> int:
-    """Compute IBS (0, 1, or 2) between two diploid genotype calls.
+def _ibs_at_site(geno_a: str, geno_b: str) -> Optional[int]:
+    """Compute IBS (0, 1, or 2) between two genotype calls.
 
-    Handles haploid calls on X/Y/MT (single character).
+    Two haploid calls (X/Y/MT in a man, MT in anyone) are compared as haploid. A haploid call
+    against a diploid one has no IBS: counting it as 0, as this function used to, marked every
+    X-chromosome site of a woman compared with a man as sharing no allele and pulled the overall
+    score down. Such a pair returns None and the caller leaves the site out.
     """
     if len(geno_a) == 1 and len(geno_b) == 1:
         return 2 if geno_a == geno_b else 0
     if len(geno_a) < 2 or len(geno_b) < 2:
-        return 0
+        return None
 
     a_alleles = list(geno_a[:2])
     b_alleles = list(geno_b[:2])
@@ -117,6 +150,76 @@ def _ibs_at_site(geno_a: str, geno_b: str) -> int:
             remaining.remove(b)
             match_count += 1
     return match_count
+
+
+AUTOSOMES = frozenset(str(c) for c in range(1, 23))
+
+
+def compute_kinship(
+    geno_a: dict,
+    geno_b: dict,
+    positions_a: Optional[dict] = None,
+    min_sites: int = MIN_KINSHIP_SITES,
+) -> dict:
+    """KING-robust kinship coefficient between two genotype dictionaries.
+
+    phi = (N_AaAa - 2 * N_AAaa) / (N_Aa_a + N_Aa_b), over autosomal sites called in both samples,
+    where N_AaAa counts sites heterozygous in both, N_AAaa sites where they are opposite
+    homozygotes, and N_Aa_x that sample's heterozygous sites (Manichaikul et al. 2010,
+    PMID 20926424). No allele frequencies are needed, which is what makes it robust to ancestry.
+
+    Returns the coefficient, the counts behind it, and the relationship degree it implies.
+    """
+    n_aa_aa = n_hom_opposite = n_het_a = n_het_b = n_sites = 0
+    for rsid in set(geno_a) & set(geno_b):
+        a, b = geno_a[rsid], geno_b[rsid]
+        if len(a) != 2 or len(b) != 2:
+            continue  # haploid or no-call: not a diploid genotype pair
+        if positions_a is not None and positions_a.get(rsid, {}).get("chrom") not in AUTOSOMES:
+            continue  # X, Y and MT are not diploid in everyone
+        n_sites += 1
+        het_a, het_b = a[0] != a[1], b[0] != b[1]
+        n_het_a += het_a
+        n_het_b += het_b
+        if het_a and het_b:
+            n_aa_aa += 1
+        elif not het_a and not het_b and a[0] != b[0]:
+            n_hom_opposite += 1
+
+    denominator = n_het_a + n_het_b
+    if n_sites < min_sites or denominator == 0:
+        if n_sites == 0:
+            why = "no autosomal sites called in both files"
+        elif denominator == 0:
+            why = f"no heterozygous site among the {n_sites:,} shared autosomal sites"
+        else:
+            why = (
+                f"only {n_sites:,} autosomal sites called in both files, fewer than the "
+                f"{min_sites:,} this estimator needs"
+            )
+        return {
+            "kinship": None,
+            "relationship": f"not estimated ({why})",
+            "n_sites": n_sites,
+            "n_both_het": n_aa_aa,
+            "n_opposite_homozygote": n_hom_opposite,
+            "ibs0_rate": None,
+        }
+
+    kinship = (n_aa_aa - 2 * n_hom_opposite) / denominator
+    relationship = UNRELATED
+    for cutoff, label in KINSHIP_DEGREES:
+        if kinship > cutoff:
+            relationship = label
+            break
+    return {
+        "kinship": round(kinship, 5),
+        "relationship": relationship,
+        "n_sites": n_sites,
+        "n_both_het": n_aa_aa,
+        "n_opposite_homozygote": n_hom_opposite,
+        "ibs0_rate": round(n_hom_opposite / n_sites, 5),
+    }
 
 
 def compute_ibs(
@@ -146,8 +249,14 @@ def compute_ibs(
     total_ibs = 0
     n_concordant = 0
 
+    n_skipped_ploidy = 0
+    counted = set()
     for rsid in shared:
         ibs = _ibs_at_site(geno_a[rsid], geno_b[rsid])
+        if ibs is None:
+            n_skipped_ploidy += 1
+            continue
+        counted.add(rsid)
         total_ibs += ibs
         if ibs == 2:
             n_concordant += 1
@@ -161,7 +270,9 @@ def compute_ibs(
         if ibs == 2:
             chrom_concordant[chrom] += 1
 
-    n_overlap = len(shared)
+    n_overlap = len(counted)
+    if n_overlap == 0:
+        return 0.0, 0, 0, {}
     ibs_score = total_ibs / (2 * n_overlap)
 
     # Per-chromosome breakdown
@@ -232,109 +343,82 @@ def estimate_ancestry(
     aims_panel: list,
     populations: list,
 ) -> dict:
-    """Estimate ancestry composition using maximum likelihood + EM.
+    """Estimate continental admixture proportions from ancestry-informative markers.
 
-    For each AIM, computes P(genotype | population freq) using binomial
-    genotype model, then runs EM to estimate admixture proportions.
+    Each of a sample's two alleles at a marker is taken to come from one of the reference
+    populations with probability Q, and EM maximises Q over all markers: the standard
+    unsupervised-admixture likelihood with the reference frequencies held fixed, as in
+    ADMIXTURE and STRUCTURE with known population frequencies.
 
-    Returns:
-        {
-            "continental": {"EUR": 0.977, "AFR": 0.003, ...},
-            "n_aims_used": int,
-            "n_aims_total": int,
-            "method": "EM admixture (binomial genotype likelihood)",
-        }
+    Markers absent from the file, no-calls, and A/T and C/G markers (whose strand a genotype
+    call cannot resolve) are left out. With no usable marker the estimate is refused rather
+    than returned as a flat split.
     """
     pop_keys = ["afr", "eur", "eas", "sas", "amr"]
-    pop_labels = populations  # ["AFR", "EUR", "EAS", "SAS", "AMR"]
+    pop_labels = list(populations)
     K = len(pop_keys)
 
-    # Build genotype and frequency matrices using ref/alt allele annotations
-    geno_counts = []  # alt allele counts (0, 1, 2)
-    freq_matrix = []  # (n_aims, K) alt allele frequencies
-
+    alt_counts: list[int] = []
+    freq_rows: list[list[float]] = []
+    n_strand_ambiguous = 0
     for marker in aims_panel:
         rsid = marker["rsid"]
-        if rsid not in genotypes:
-            continue
-        geno = genotypes[rsid]
-        ref = marker.get("ref", "")
-        alt = marker.get("alt", "")
+        ref, alt = marker.get("ref", ""), marker.get("alt", "")
         if not ref or not alt:
             continue
-
-        count = _count_alt_alleles(geno, ref, alt)
+        if {ref.upper(), alt.upper()} in ({"A", "T"}, {"C", "G"}):
+            n_strand_ambiguous += 1
+            continue
+        if rsid not in genotypes:
+            continue
+        count = _count_alt_alleles(genotypes[rsid], ref, alt)
         if count is None:
             continue
+        alt_counts.append(count)
+        freq_rows.append([marker[k] for k in pop_keys])
 
-        freqs = [marker.get(k, 0.5) for k in pop_keys]
-        geno_counts.append(count)
-        freq_matrix.append(freqs)
+    n_aims = len(alt_counts)
+    result = {
+        "continental": {},
+        "n_aims_used": n_aims,
+        "n_aims_total": len(aims_panel),
+        "n_strand_ambiguous": n_strand_ambiguous,
+        "method": "EM admixture over ancestry-informative markers (allele-level, fixed reference frequencies)",
+    }
+    if n_aims < MIN_AIMS:
+        # A handful of markers cannot separate five continents; a number here would be noise.
+        result["method"] = (
+            f"not estimated: {n_aims} usable ancestry-informative markers, fewer than the {MIN_AIMS} "
+            "this skill requires. Check that the file is a genome-wide array export."
+        )
+        return result
 
-    n_aims = len(geno_counts)
-    if n_aims == 0:
-        return {
-            "continental": {p: 1.0 / K for p in pop_labels},
-            "n_aims_used": 0,
-            "n_aims_total": len(aims_panel),
-            "method": "uniform (no AIMs found in genotype data)",
-        }
+    g = np.array(alt_counts, dtype=float)
+    f = np.clip(np.array(freq_rows, dtype=float), 1e-4, 1 - 1e-4)
 
-    geno_arr = np.array(geno_counts)
-    freq_arr = np.clip(np.array(freq_matrix), 0.001, 0.999)
-
-    # EM admixture
-    Q = np.ones(K) / K  # initial mixing proportions
-    MAX_ITER = 200
-    _em_converged = False
-
-    for _em_iter in range(MAX_ITER):
-        # E-step: compute P(genotype | pop) for each AIM and pop
-        # P(g=0|p) = (1-p)^2, P(g=1|p) = 2p(1-p), P(g=2|p) = p^2
-        log_lik = np.zeros((n_aims, K))
-        for k in range(K):
-            p = freq_arr[:, k]
-            for g_val in [0, 1, 2]:
-                mask = geno_arr == g_val
-                if g_val == 0:
-                    log_lik[mask, k] = 2 * np.log(1 - p[mask])
-                elif g_val == 1:
-                    log_lik[mask, k] = np.log(2) + np.log(p[mask]) + np.log(1 - p[mask])
-                else:
-                    log_lik[mask, k] = 2 * np.log(p[mask])
-
-        # Weighted by Q
-        log_weighted = log_lik + np.log(Q)[np.newaxis, :]
-        # Normalise per-AIM (log-sum-exp for stability)
-        max_lw = log_weighted.max(axis=1, keepdims=True)
-        exp_lw = np.exp(log_weighted - max_lw)
-        responsibilities = exp_lw / exp_lw.sum(axis=1, keepdims=True)
-
-        # M-step
-        Q_new = responsibilities.mean(axis=0)
-        Q_new = np.clip(Q_new, 1e-6, None)
-        Q_new /= Q_new.sum()
-
-        if np.allclose(Q, Q_new, atol=1e-7):
-            _em_converged = True
+    Q = np.full(K, 1.0 / K)
+    converged = False
+    for _ in range(MAX_EM_ITERATIONS):
+        alt_weight = f * Q
+        ref_weight = (1.0 - f) * Q
+        from_alt = g[:, None] * alt_weight / alt_weight.sum(axis=1, keepdims=True)
+        from_ref = (2.0 - g)[:, None] * ref_weight / ref_weight.sum(axis=1, keepdims=True)
+        Q_new = (from_alt + from_ref).sum(axis=0) / (2 * n_aims)
+        if np.abs(Q_new - Q).max() < 1e-6:
+            Q = Q_new
+            converged = True
             break
         Q = Q_new
 
-    if not _em_converged:
+    if not converged:
         print(
-            f"WARNING: EM admixture did not converge in {MAX_ITER} iterations; "
+            f"WARNING: EM admixture did not converge in {MAX_EM_ITERATIONS} iterations; "
             "ancestry proportions may be unreliable.",
             file=sys.stderr,
         )
-
-    continental = {pop_labels[k]: round(float(Q[k]), 4) for k in range(K)}
-
-    return {
-        "continental": continental,
-        "n_aims_used": n_aims,
-        "n_aims_total": len(aims_panel),
-        "method": "EM admixture (binomial genotype likelihood)",
-    }
+    result["continental"] = {pop_labels[k]: round(float(Q[k]), 4) for k in range(K)}
+    result["converged"] = converged
+    return result
 
 
 # --------------------------------------------------------------------------- #
@@ -449,8 +533,10 @@ def plot_ancestry_pie(ancestry: dict, output_path: Path) -> None:
     plt.close(fig)
 
 
-def plot_ibs_context(ibs_score: float, output_path: Path) -> None:
-    """Horizontal gauge showing where IBS falls on relationship spectrum."""
+def plot_kinship_context(kinship: dict, output_path: Path) -> None:
+    """Gauge showing the kinship estimate against the published relationship cut-offs."""
+    if kinship.get("kinship") is None:
+        return
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -458,25 +544,19 @@ def plot_ibs_context(ibs_score: float, output_path: Path) -> None:
     except ImportError:
         return
 
+    value = kinship["kinship"]
     fig, ax = plt.subplots(figsize=(12, 3))
+    for cutoff, label in KINSHIP_DEGREES:
+        ax.axvline(cutoff, color="#BDBDBD", linestyle="--", alpha=0.6)
+        ax.text(cutoff, 1.15, f"{label.split(' (')[0]}\n({cutoff})", ha="center", va="bottom", fontsize=6)
 
-    # Draw reference markers
-    for ref in IBS_REFERENCE:
-        ax.axvline(ref["ibs"], color="#BDBDBD", linestyle="--", alpha=0.5)
-        ax.text(
-            ref["ibs"], 1.15, ref["relationship"],
-            ha="center", va="bottom", fontsize=6, rotation=45,
-        )
-
-    # Draw the user's score
-    ax.axvline(ibs_score, color="#F44336", linewidth=3, label=f"Your IBS: {ibs_score:.4f}")
-    ax.scatter([ibs_score], [0.5], color="#F44336", s=200, zorder=5)
-
-    ax.set_xlim(0.65, 1.02)
+    ax.axvline(value, color="#F44336", linewidth=3, label=f"Estimate: {value:.5f}")
+    ax.scatter([value], [0.5], color="#F44336", s=200, zorder=5)
+    ax.set_xlim(min(-0.02, value - 0.02), 0.55)
     ax.set_ylim(0, 1.5)
     ax.set_yticks([])
-    ax.set_xlabel("IBS Score")
-    ax.set_title("Where Your Genetic Similarity Falls")
+    ax.set_xlabel("KING-robust kinship coefficient")
+    ax.set_title("Relationship: kinship against published cut-offs")
     ax.legend(loc="lower right", fontsize=10)
     fig.tight_layout()
     fig.savefig(output_path, dpi=150, bbox_inches="tight")
@@ -508,6 +588,16 @@ def _interpret_ibs(score: float) -> str:
     )
 
 
+def reference_label(reference_path: Path) -> str:
+    """How to name the reference in the report: only the bundled file is George Church."""
+    try:
+        if Path(reference_path).resolve() == REFERENCE_FILE.resolve():
+            return "George Church (PGP-1, hu43860C)"
+    except OSError:
+        pass
+    return Path(reference_path).name
+
+
 def generate_report(
     input_path: Path,
     reference_path: Path,
@@ -520,6 +610,10 @@ def generate_report(
     figures: dict,
     output_dir: Path,
     is_demo: bool,
+    kinship: dict | None = None,
+    reference_ancestry: dict | None = None,
+    input_format: str = "23andme",
+    reference_format: str = "23andme",
 ) -> str:
     """Generate the genome comparison markdown report."""
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -528,14 +622,15 @@ def generate_report(
 
     # Ancestry flat for display
     continental = user_ancestry.get("continental", {})
-    top_pop = max(continental, key=continental.get) if continental else "Unknown"
-    top_pct = continental.get(top_pop, 0) * 100
+    top_pop = max(continental, key=continental.get) if continental else None
+    top_pct = continental.get(top_pop, 0) * 100 if top_pop else 0
+    kinship = kinship or {}
 
     lines = []
     lines.append("# Genome Comparison Report")
     lines.append("")
     lines.append(f"**Date**: {now}  ")
-    lines.append(f"**Reference**: George Church (PGP-1, hu43860C)  ")
+    lines.append(f"**Reference**: {reference_label(reference_path)}  ")
     if is_demo:
         lines.append("**Input**: Manuel Corpas ([PGP-UK uk6D0CFA](https://my.personalgenomes.org.uk/profile/uk6D0CFA), Corpasome, demo mode)  ")
     else:
@@ -549,28 +644,75 @@ def generate_report(
     lines.append(f"|--------|-------|")
     lines.append(f"| **IBS Score** | {ibs_score:.4f} |")
     lines.append(f"| **SNPs Overlapping** | {n_overlap:,} |")
-    lines.append(f"| **Genotypes Identical (IBS=2)** | {n_concordant:,} ({n_concordant/n_overlap*100:.1f}%) |")
-    lines.append(f"| **Top Ancestry** | {top_pop} ({top_pct:.1f}%) |")
+    lines.append(
+        f"| **Genotypes Identical (IBS=2)** | {n_concordant:,} ({n_concordant/n_overlap*100:.1f}%) |"
+        if n_overlap else "| **Genotypes Identical (IBS=2)** | no shared SNP |"
+    )
+    lines.append(
+        f"| **Kinship (KING-robust)** | {kinship['kinship']:.5f} |" if kinship.get("kinship") is not None
+        else "| **Kinship (KING-robust)** | not estimated |"
+    )
+    lines.append(f"| **Relationship** | {kinship.get('relationship', 'not estimated')} |")
+    lines.append(
+        f"| **Top Ancestry** | {top_pop} ({top_pct:.1f}%) |" if top_pop
+        else "| **Top Ancestry** | not estimated |"
+    )
     lines.append(f"| **AIMs Used** | {user_ancestry.get('n_aims_used', 0)} / {user_ancestry.get('n_aims_total', 0)} |")
     lines.append("")
 
-    # IBS interpretation
-    lines.append("## Identity By State Analysis")
+    vcf_files = [
+        name for name, fmt in ((input_path.name, input_format), (reference_label(reference_path), reference_format))
+        if fmt == "vcf"
+    ]
+    if vcf_files:
+        lines.append(f"> **{' and '.join(vcf_files)} came in as VCF.** {VCF_CAVEAT}")
+        lines.append("")
+
+    lines.append("## Relationship")
     lines.append("")
-    lines.append(_interpret_ibs(ibs_score))
-    lines.append("")
-    lines.append("### Population Context")
-    lines.append("")
-    lines.append("| Relationship | Typical IBS |")
-    lines.append("|---|---|")
-    for ref in IBS_REFERENCE:
-        marker = " **<--**" if abs(ref["ibs"] - ibs_score) < 0.015 else ""
-        lines.append(f"| {ref['relationship']} | {ref['ibs']:.3f}{marker} |")
+    if kinship.get("kinship") is None:
+        lines.append(f"Relationship: {kinship.get('relationship', 'not estimated')}.")
+    else:
+        lines.append(
+            f"The KING-robust kinship coefficient is **{kinship['kinship']:.5f}** over "
+            f"{kinship['n_sites']:,} autosomal sites called in both files, which means "
+            f"**{kinship['relationship']}**."
+        )
+        lines.append("")
+        lines.append("| Quantity | Value |")
+        lines.append("|---|---|")
+        lines.append(f"| Sites heterozygous in both | {kinship['n_both_het']:,} |")
+        lines.append(f"| Sites where they are opposite homozygotes (IBS0) | {kinship['n_opposite_homozygote']:,} ({kinship['ibs0_rate']*100:.2f}%) |")
+        lines.append("")
+        lines.append("| Kinship | Relationship |")
+        lines.append("|---|---|")
+        for cutoff, label in KINSHIP_DEGREES:
+            marker = " **<--**" if kinship["kinship"] > cutoff else ""
+            lines.append(f"| above {cutoff} | {label}{marker} |")
+        below = " **<--**" if kinship["kinship"] <= KINSHIP_DEGREES[-1][0] else ""
+        lines.append(f"| {KINSHIP_DEGREES[-1][0]} or below | {UNRELATED}{below} |")
+        lines.append("")
+        lines.append(
+            "Cut-offs from the KING manual and PLINK 2's `--make-king`, both citing "
+            "[Manichaikul et al. 2010](https://pubmed.ncbi.nlm.nih.gov/20926424/). Kinship is scaled so that "
+            "a duplicate or identical twin is 0.5 and a parent or full sibling about 0.25. KING-robust "
+            "underestimates kinship when two people's ancestries differ, so a relative with very different "
+            "ancestry can be missed; it does not report relatives who are not there."
+        )
     lines.append("")
 
-    if "ibs_context" in figures:
-        lines.append(f"![IBS Context](figures/{figures['ibs_context']})")
-        lines.append("")
+    # Genome-wide similarity
+    lines.append("## Genome-Wide Similarity (IBS)")
+    lines.append("")
+    lines.append(
+        f"Across {n_overlap:,} shared SNPs the two files share {ibs_score*100:.2f}% of their alleles "
+        f"(IBS {ibs_score:.4f}), and {n_concordant:,} genotypes are identical. **This number does not say "
+        "how related two people are.** Most human variation is shared, so any two people score in a narrow "
+        "band near 0.7 on a consumer array; use the kinship coefficient above for relatedness, and the "
+        "ancestry estimate below for population background. The exact value also depends on which SNPs "
+        "the two files have in common, so values from different arrays are not comparable."
+    )
+    lines.append("")
 
     # Chromosome breakdown
     lines.append("## Chromosome Breakdown")
@@ -594,13 +736,24 @@ def generate_report(
     lines.append("")
     lines.append("### Your Estimated Ancestry")
     lines.append("")
-    lines.append("| Population | Proportion |")
-    lines.append("|------------|-----------|")
-    for pop in sorted(continental, key=continental.get, reverse=True):
-        pct = continental[pop] * 100
-        lines.append(f"| {pop} | {pct:.1f}% |")
+    if continental:
+        lines.append("| Population | Proportion |")
+        lines.append("|------------|-----------|")
+        for pop in sorted(continental, key=continental.get, reverse=True):
+            pct = continental[pop] * 100
+            lines.append(f"| {pop} | {pct:.1f}% |")
+        lines.append("")
+        lines.append(
+            f"Estimated from {user_ancestry.get('n_aims_used', 0)} of the panel's "
+            f"{user_ancestry.get('n_aims_total', 0)} ancestry-informative markers "
+            f"({user_ancestry.get('n_strand_ambiguous', 0)} are A/T or C/G and are always skipped). "
+            "These are five continental groups, not countries or ethnicities: a few per cent of a "
+            "continent you did not expect is within this panel's noise, and recent admixture cannot be "
+            "told apart from shared deep ancestry."
+        )
+    else:
+        lines.append(f"No ancestry estimate: {user_ancestry.get('method', 'not estimated')}")
     lines.append("")
-    lines.append(f"*Method: {user_ancestry.get('method', 'EM admixture')}*")
     lines.append("")
 
     if "ancestry_pie" in figures:
@@ -652,16 +805,27 @@ def generate_report(
     if "ancestry_composition" in figures:
         lines.append(f"![Ancestry Comparison](figures/{figures['ancestry_composition']})")
         lines.append("")
+        lines.append(
+            f"*The right-hand bar is {reference_label(reference_path)}, the file this run compared "
+            "against. Those proportions describe the reference, not the input.*"
+        )
+        lines.append("")
 
-    # George Church info
     lines.append("## About the Reference Genome")
     lines.append("")
-    lines.append(
-        "**George Church** (hu43860C) is PGP-1 — the first participant in the "
-        "[Personal Genome Project](https://pgp.med.harvard.edu/). He is a professor "
-        "of genetics at Harvard Medical School and a pioneer of genomics. His 23andMe "
-        "data (569,226 SNPs, build 36) is CC0 public domain."
-    )
+    if reference_label(reference_path).startswith("George Church"):
+        lines.append(
+            "**George Church** (hu43860C) is PGP-1 — the first participant in the "
+            "[Personal Genome Project](https://pgp.med.harvard.edu/). He is a professor "
+            "of genetics at Harvard Medical School and a pioneer of genomics. His 23andMe "
+            "data is CC0 public domain and declares build 36 in its own header."
+        )
+    else:
+        lines.append(
+            f"The comparison was made against `{reference_path.name}`, supplied with `--reference`. "
+            "Nothing is known here about whose genome it is or which array produced it; the counts "
+            "above describe this pair of files and nothing more."
+        )
     lines.append("")
 
     # Methods
@@ -674,16 +838,20 @@ def generate_report(
     )
     lines.append("")
     lines.append(
-        "**Ancestry estimation**: EM admixture algorithm using ancestry-informative "
-        "markers (AIMs) with population allele frequencies from 1000 Genomes Phase 3. "
-        "Binomial genotype likelihood model with iterative expectation-maximisation. "
-        "This is an approximation — for clinical-grade ancestry, use ADMIXTURE or RFMix."
+        "**Ancestry estimation**: EM admixture over the 169 ancestry-informative markers of "
+        "Kidd et al. 2014 (PMID 24508742) and Kosoy et al. 2009 (PMID 18683858), with 1000 Genomes "
+        "Phase 3 superpopulation allele frequencies held fixed. Run over all 2,504 Phase 3 samples, "
+        "the top group is the sample's own label for 100% of EUR and EAS, 99.5% of AFR, 98.4% of "
+        "SAS and 68.0% of AMR samples, whose ancestry is genuinely mixed; that measurement is "
+        "in-sample, since those same samples supplied the frequencies, so it is an upper bound. "
+        "It is an estimate from 169 markers, not a replacement for ADMIXTURE or RFMix on "
+        "genome-wide data."
     )
     lines.append("")
     lines.append(
-        "**Reference IBS values** are approximate ranges from population genetics "
-        "literature (1000 Genomes, HGDP). Actual values depend on SNP panel and "
-        "population composition."
+        "**Kinship**: KING-robust coefficient over autosomal sites called in both files "
+        "(Manichaikul et al. 2010, PMID 20926424). It uses no allele frequencies, so population "
+        "structure does not inflate it."
     )
     lines.append("")
 
@@ -728,15 +896,14 @@ def run_comparison(
     is_demo: bool = False,
 ) -> dict:
     """Run full genome comparison pipeline."""
-    cmd = ["python", "skills/genome-compare/genome_compare.py"]
-    cmd += ["--demo"] if is_demo else ["--input", str(input_path)]
+    repro_args: list = ["--demo"] if is_demo else ["--input", ReproPath(input_path, anchor="auto")]
     if reference_path is not None:
-        cmd += ["--reference", str(reference_path)]
+        repro_args += ["--reference", ReproPath(reference_path, anchor="auto")]
     if aims_path is not None:
-        cmd += ["--aims-panel", str(aims_path)]
+        repro_args += ["--aims-panel", ReproPath(aims_path, anchor="auto")]
     if no_figures:
-        cmd.append("--no-figures")
-    cmd += ["--output", str(output_dir)]
+        repro_args.append("--no-figures")
+    repro_args += ["--output", ReproPath(output_dir / "replay", anchor="output_dir")]
 
     if reference_path is None:
         reference_path = REFERENCE_FILE
@@ -763,11 +930,17 @@ def run_comparison(
         fig_dir.mkdir(parents=True, exist_ok=True)
 
     # Parse both genomes
-    print(f"  Parsing input: {input_path.name}")
+    input_format = _file_format(input_path)
+    reference_format = _file_format(reference_path)
+    for name, fmt in ((input_path.name, input_format), (reference_path.name, reference_format)):
+        if fmt == "vcf":
+            print(f"  Warning: {name} is a VCF. {VCF_CAVEAT}")
+
+    print(f"  Parsing input: {input_path.name} ({input_format})")
     user_geno, user_pos = _parse_genotype_file(input_path)
     print(f"    {len(user_geno):,} SNPs loaded")
 
-    print(f"  Parsing reference: {reference_path.name}")
+    print(f"  Parsing reference: {reference_path.name} ({reference_format})")
     ref_geno, ref_pos = _parse_genotype_file(reference_path)
     print(f"    {len(ref_geno):,} SNPs loaded")
 
@@ -778,6 +951,10 @@ def run_comparison(
     )
     print(f"    IBS = {ibs_score:.4f} across {n_overlap:,} shared SNPs")
 
+    print("  Computing kinship...")
+    kinship = compute_kinship(user_geno, ref_geno, user_pos)
+    print(f"    kinship = {kinship['kinship']} ({kinship['relationship']})")
+
     # Estimate ancestry
     print("  Estimating ancestry...")
     aims_panel, populations = load_aims_panel(aims_path)
@@ -785,8 +962,10 @@ def run_comparison(
     print(f"    Used {user_ancestry['n_aims_used']}/{user_ancestry['n_aims_total']} AIMs")
     for pop, pct in sorted(
         user_ancestry["continental"].items(), key=lambda x: -x[1]
-    ):
+    ):  # empty when the estimate was refused
         print(f"    {pop}: {pct*100:.1f}%")
+
+    reference_ancestry = estimate_ancestry(ref_geno, aims_panel, populations)
 
     # Load Manuel's known ancestry
     manuel_ancestry = {}
@@ -802,36 +981,26 @@ def run_comparison(
             plot_chromosome_ibs(per_chrom, fig_dir / "chromosome_ibs.png")
             figures["chromosome_ibs"] = "chromosome_ibs.png"
 
-            plot_ancestry_pie(user_ancestry["continental"], fig_dir / "ancestry_pie.png")
-            figures["ancestry_pie"] = "ancestry_pie.png"
+            if user_ancestry["continental"]:
+                plot_ancestry_pie(user_ancestry["continental"], fig_dir / "ancestry_pie.png")
+                figures["ancestry_pie"] = "ancestry_pie.png"
 
-            plot_ibs_context(ibs_score, fig_dir / "ibs_context.png")
-            figures["ibs_context"] = "ibs_context.png"
+            plot_kinship_context(kinship, fig_dir / "kinship_context.png")
+            if (fig_dir / "kinship_context.png").exists():
+                figures["kinship_context"] = "kinship_context.png"
 
-            # Side-by-side: user vs Manuel's continental
-            manuel_continental = {}
-            mc = manuel_ancestry.get("ancestry_composition", {})
-            pop_map = {
-                "European": "EUR",
-                "Western Asian & North African": "AMR",
-                "Sub-Saharan African": "AFR",
-                "East Asian & Native American": "EAS",
-                "Unassigned": "SAS",
-            }
-            for region, data in mc.items():
-                pop_key = pop_map.get(region, region)
-                if isinstance(data, dict):
-                    manuel_continental[pop_key] = data.get("total", 0)
-                else:
-                    manuel_continental[pop_key] = data
-
-            plot_ancestry_composition(
-                user_ancestry["continental"],
-                "Manuel Corpas",
-                manuel_continental,
-                fig_dir / "ancestry_comparison.png",
-            )
-            figures["ancestry_composition"] = "ancestry_comparison.png"
+            # Side-by-side: the two files put through the same estimator. The earlier version
+            # mapped the demo input's own 23andMe regions onto continents by hand ("Western
+            # Asian & North African" to AMR, "Unassigned" to SAS) and plotted them as the
+            # reference, so the figure named Manuel Corpas whatever the two files were.
+            if user_ancestry["continental"] and reference_ancestry.get("continental"):
+                plot_ancestry_composition(
+                    user_ancestry["continental"],
+                    reference_label(reference_path),
+                    reference_ancestry["continental"],
+                    fig_dir / "ancestry_comparison.png",
+                )
+                figures["ancestry_composition"] = "ancestry_comparison.png"
         except Exception as e:
             print(f"  Warning: figure generation failed: {e}")
 
@@ -849,11 +1018,15 @@ def run_comparison(
         figures=figures,
         output_dir=output_dir,
         is_demo=is_demo,
+        kinship=kinship,
+        reference_ancestry=reference_ancestry,
+        input_format=input_format,
+        reference_format=reference_format,
     )
 
     # Write structured result.json
     continental = user_ancestry.get("continental", {})
-    top_pop = max(continental, key=continental.get) if continental else "Unknown"
+    top_pop = max(continental, key=continental.get) if continental else None
     write_result_json(
         output_dir=output_dir,
         skill="genome-compare",
@@ -862,18 +1035,38 @@ def run_comparison(
             "ibs_score": ibs_score,
             "n_overlap": n_overlap,
             "n_concordant": n_concordant,
+            "kinship": kinship["kinship"],
+            "relationship": kinship["relationship"],
             "top_ancestry": top_pop,
+            "input_format": input_format,
+            "reference_format": reference_format,
         },
         data={
             "ibs_score": ibs_score,
+            "kinship": kinship,
             "per_chrom": per_chrom,
             "ancestry": user_ancestry,
+            # The reference genome's own estimate is deliberately not in result.json: a reader of
+            # the file cannot tell whose percentages they are, and a run that refused to estimate
+            # the input's ancestry would still carry a five-way breakdown of someone else.
+            "reference_ancestry_top_group": (
+                max(reference_ancestry["continental"], key=reference_ancestry["continental"].get)
+                if reference_ancestry.get("continental") else None
+            ),
         },
         input_checksum=sha256_hex(str(input_path)),
     )
 
     # Reproducibility bundle
-    write_commands_sh(output_dir, shlex.join(cmd))
+    write_portable_commands_sh(
+        output_dir,
+        ReproCommand(
+            script_path=Path("skills/genome-compare/genome_compare.py"),
+            args=repro_args,
+            comment="Replay the genome comparison",
+        ),
+        repo_root=_PROJECT_ROOT,
+    )
     env_path = write_environment_yml(
         output_dir, "clawbio-genome-compare", [], ["numpy>=1.24", "matplotlib>=3.7"]
     )
@@ -885,6 +1078,7 @@ def run_comparison(
         "ibs_score": ibs_score,
         "n_overlap": n_overlap,
         "n_concordant": n_concordant,
+        "kinship": kinship,
         "per_chrom": per_chrom,
         "ancestry": user_ancestry,
         "figures": figures,
@@ -915,17 +1109,7 @@ def run_summary(
     ibs_score, n_overlap, n_concordant, per_chrom = compute_ibs(
         user_geno, ref_geno, user_pos
     )
-
-    # Relationship context
-    context = f"IBS = {ibs_score:.4f}"
-    for i, entry in enumerate(IBS_REFERENCE):
-        if i > 0 and ibs_score >= entry["ibs"]:
-            context = (
-                f"Your IBS ({ibs_score:.4f}) falls between "
-                f"{entry['relationship']} ({entry['ibs']:.3f}) and "
-                f"{IBS_REFERENCE[i-1]['relationship']} ({IBS_REFERENCE[i-1]['ibs']:.3f})"
-            )
-            break
+    kinship = compute_kinship(user_geno, ref_geno, user_pos)
 
     # Load Manuel's verified ancestry
     manuel_ancestry = {}
@@ -941,15 +1125,44 @@ def run_summary(
         lines.append("Subject: Manuel Corpas (PGP-UK uk6D0CFA)")
     else:
         lines.append(f"Subject: {input_path.name}")
-    lines.append("Reference: George Church (PGP-1, hu43860C)")
-    lines.append("  Founder of the Personal Genome Project,")
-    lines.append("  professor of genetics at Harvard Medical School.")
+    lines.append(f"Reference: {reference_label(reference_path)}")
+    if reference_label(reference_path).startswith("George Church"):
+        lines.append("  Founder of the Personal Genome Project,")
+        lines.append("  professor of genetics at Harvard Medical School.")
     lines.append("")
-    lines.append("== DNA SIMILARITY ==")
-    lines.append(f"IBS Score: {ibs_score:.4f} ({ibs_score*100:.1f}%)")
+    for name, path in (("Input", input_path), ("Reference", reference_path)):
+        if _file_format(path) == "vcf":
+            lines.append(f"WARNING: {name} is a VCF. {VCF_CAVEAT}")
+            lines.append("")
+    lines.append("== RELATIONSHIP ==")
+    if kinship["kinship"] is None:
+        lines.append(kinship["relationship"])
+    else:
+        lines.append(f"KING-robust kinship: {kinship['kinship']:.5f} over {kinship['n_sites']:,} autosomal sites")
+        lines.append(f"Inferred: {kinship['relationship']}")
+    lines.append("")
+    lines.append("== GENOME-WIDE SIMILARITY ==")
+    lines.append(f"IBS Score: {ibs_score:.4f} ({ibs_score*100:.1f}% of alleles shared)")
     lines.append(f"SNPs compared: {n_overlap:,}")
-    lines.append(f"Identical genotypes: {n_concordant:,} ({n_concordant/n_overlap*100:.1f}%)")
-    lines.append(context)
+    if n_overlap:
+        lines.append(f"Identical genotypes: {n_concordant:,} ({n_concordant/n_overlap*100:.1f}%)")
+    else:
+        lines.append("The two files share no SNP, so there is nothing to compare.")
+    lines.append("IBS does not measure relatedness: any two people score near 0.7 on a consumer array.")
+    lines.append("")
+
+    panel, populations = load_aims_panel(AIMS_PANEL_FILE)
+    estimate = estimate_ancestry(user_geno, panel, populations)
+    lines.append("== ANCESTRY (estimated from this file) ==")
+    if estimate["continental"]:
+        for pop, share in sorted(estimate["continental"].items(), key=lambda kv: -kv[1]):
+            lines.append(f"{pop}: {share*100:.1f}%")
+        lines.append(
+            f"From {estimate['n_aims_used']} of {estimate['n_aims_total']} ancestry-informative "
+            "markers; five continental groups, not countries."
+        )
+    else:
+        lines.append(estimate["method"])
     lines.append("")
 
     ac = manuel_ancestry.get("ancestry_composition", {})
@@ -997,6 +1210,11 @@ def main():
     parser.add_argument("--no-figures", action="store_true", help="Skip figure generation")
     args = parser.parse_args()
 
+    if args.demo and args.input:
+        parser.error(
+            "--demo and --input cannot be combined: --demo runs the bundled demo genome, so your "
+            "own file would be ignored. Drop --demo to analyse your file."
+        )
     if args.demo:
         input_path = DEMO_PATIENT_FILE
     elif args.input:
