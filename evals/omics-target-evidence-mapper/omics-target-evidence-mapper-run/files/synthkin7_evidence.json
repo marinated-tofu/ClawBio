@@ -1,0 +1,51 @@
+{
+  "_note": "Saved evidence bundle, captured by hand for this test. Every identifier is a synthetic placeholder.",
+  "query": {
+    "gene": "SYNTHKIN7",
+    "disease": "synthetic hepatic inflammation",
+    "synthetic": true
+  },
+  "target_summary": {
+    "status": "ok",
+    "gene": "SYNTHKIN7",
+    "primary_accession": "X00007",
+    "uniprot_id": "SKIN7_HUMAN",
+    "protein_name": "Synthetic demo kinase 7",
+    "organism": "Homo sapiens"
+  },
+  "disease_association": {
+    "status": "partial",
+    "gene_query": "SYNTHKIN7",
+    "disease_query": "synthetic hepatic inflammation",
+    "target_resolved": true,
+    "disease_resolved": false,
+    "matched_target": {
+      "id": "ENSG00000000007",
+      "approvedSymbol": "SYNTHKIN7",
+      "approvedName": "synthetic demo kinase 7",
+      "biotype": "protein_coding"
+    },
+    "matched_disease": null
+  },
+  "literature": {
+    "status": "ok",
+    "items": [
+      {
+        "pmid": "00000011",
+        "title": "Synthetic record 11: placeholder title, not a real publication",
+        "pubdate": "2026 Feb",
+        "source": "Synthetic Journal of Demonstrations"
+      },
+      {
+        "pmid": "00000012",
+        "title": "Synthetic record 12: placeholder title, not a real publication",
+        "pubdate": "2025 Aug",
+        "source": "Synthetic Journal of Demonstrations"
+      }
+    ]
+  },
+  "trials": {
+    "status": "no_result",
+    "items": []
+  }
+}

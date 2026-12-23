@@ -69,8 +69,14 @@ def test_report_wording_differs_for_unavailable_and_empty_sources() -> None:
             "trials": {"status": "no_result", "items": []},
         }
     )
-    assert "Literature unavailable; not assessed." in failed
-    assert "Trials unavailable; not assessed." in failed
+    # The wording changed from "Literature unavailable; not assessed." so that the
+    # line itself says what the status means. "Not assessed" next to a heading of
+    # Nones was read as "nothing found", which is the opposite conclusion about a
+    # target; the sentence now spells that out. The distinction these assertions
+    # exist to protect -- unreachable is not empty -- is unchanged.
+    assert "PubMed could not be reached" in failed
+    assert "not an absence of publications" in failed
+    assert "ClinicalTrials.gov could not be reached" in failed
     assert "No literature hits found." not in failed
     assert "No literature hits found." in empty
     assert "No trial hits found." in empty
@@ -108,18 +114,19 @@ def _fake_json_mixed_success(method, url, **kwargs):
 def test_mixed_success_still_renders_usable_sources(monkeypatch) -> None:
     monkeypatch.setattr(mapper, "safe_request_json", _fake_json_mixed_success)
     evidence = mapper.build_evidence(
-        argparse.Namespace(demo=False, gene="IL6R", disease="CAD", max_papers=5, max_trials=5)
+        argparse.Namespace(demo=False, cached=None, input=None, gene="IL6R", disease="CAD",
+                           max_papers=5, max_trials=5)
     )
     assert evidence["target_summary"]["status"] == "ok"
     assert evidence["literature"]["status"] == "unavailable"
     assert evidence["trials"]["status"] == "no_result"
-    assert "PubMed was unavailable; literature was not assessed." in evidence["limitations"]
-    assert "ClinicalTrials.gov was unavailable; trials were not assessed." not in evidence["limitations"]
+    assert "PubMed was unavailable; that evidence was not assessed." in evidence["limitations"]
+    assert "ClinicalTrials.gov was unavailable; that evidence was not assessed." not in evidence["limitations"]
     report = mapper.build_report(evidence)
     assert "P40189" in report
-    assert "Literature unavailable; not assessed." in report
+    assert "PubMed could not be reached" in report
     assert "No trial hits found." in report
-    assert "PubMed was unavailable; literature was not assessed." in report
+    assert "PubMed was unavailable; that evidence was not assessed." in report
 
 
 def test_main_writes_item_counts_and_source_status(tmp_path, monkeypatch) -> None:
@@ -127,13 +134,20 @@ def test_main_writes_item_counts_and_source_status(tmp_path, monkeypatch) -> Non
     monkeypatch.setattr(
         mapper,
         "parse_args",
-        lambda: argparse.Namespace(
-            demo=False,
-            gene="IL6R",
-            disease="CAD",
-            output=str(output_dir),
-            max_papers=5,
-            max_trials=5,
+        # parse_args now returns the parser as well, so main() can exit with a
+        # message instead of a traceback on a bad argument.
+        lambda: (
+            argparse.ArgumentParser(),
+            argparse.Namespace(
+                demo=False,
+                cached=None,
+                input=None,
+                gene="IL6R",
+                disease="CAD",
+                output=str(output_dir),
+                max_papers=5,
+                max_trials=5,
+            ),
         ),
     )
     monkeypatch.setattr(mapper, "safe_request_json", _fake_json_mixed_success)
@@ -163,6 +177,6 @@ def test_main_writes_item_counts_and_source_status(tmp_path, monkeypatch) -> Non
     manifest = output_dir / "reproducibility" / "checksums.sha256"
     entries = dict(line.split("  ", 1) for line in manifest.read_text().splitlines())
     report = (output_dir / "report.md").read_text(encoding="utf-8")
-    assert "Literature unavailable; not assessed." in report
-    assert "PubMed was unavailable; literature was not assessed." in report
+    assert "PubMed could not be reached" in report
+    assert "PubMed was unavailable; that evidence was not assessed." in report
     assert hashlib.sha256(report.encode("utf-8")).hexdigest() in entries
