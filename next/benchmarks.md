@@ -5,13 +5,15 @@ description: >-
   Independent third-party benchmark, full audit trail, every failure documented.
 ---
 
-# We benchmark our skills. *We publish the failures.* We fix them. {.cb-lines}
+# *We benchmark our skills.* *We publish the failures.* *We fix them.* {.cb-lines}
 
-Every ClawBio skill is tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty. The full scorecard, the bench commit, and every open remediation task are public. Numbers below are regenerated from [clawbio_bench](https://github.com/biostochastics/clawbio_bench) against the latest ClawBio commit, not from a static report.
+Skills are tested by an [independent benchmark suite](https://github.com/biostochastics/clawbio_bench) that checks scientific correctness, edge case behaviour, and reporting honesty.
 
 ## {{ lb.headline }}
 
 {{ summary }}.
+
+{{ bench.note }}
 
 Status legend:  at or above 75%,  active remediation,  medium priority fix,  harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench).
 

@@ -31,9 +31,7 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
 
 ***
 
-## Watch it first
-
-A short walkthrough of every step. Pick how you want to set up: the **desktop app** needs no terminal at all, or follow the **Mac** or **Windows** terminal steps. The screens are drawn, not recorded, and the command output is shortened.
+## Tutorial video
 
 :::tabs
 \== Desktop app
@@ -345,7 +343,7 @@ Once ClawBio is installed, any agent can run every skill through the `clawbio` c
 
 ## Use it day to day
 
-Two ways to use ClawBio day to day, with a note beside each step on why it helps: inside **Claude Code** with plain-English requests, or on the **command line** and in Python. The screens are drawn, not recorded, and the command output is shortened. [Using ClawBio](/usage) has every command.
+Work inside **Claude Code** with plain-English requests, or on the **command line** and in Python. [Using ClawBio](/usage) has every command.
 
 :::tabs
 \== In Claude Code
