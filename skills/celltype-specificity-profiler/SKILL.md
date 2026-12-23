@@ -1,9 +1,15 @@
 ---
 name: celltype-specificity-profiler
-description: Given a gene and a single-cell atlas, compute how cell-type-specific its expression is — the tau specificity index, Sarle's expression bimodality coefficient, and the cell types that drive the signal; a pure analytic transform that chains downstream of scrna-embedding.
+description: >-
+  Measure how cell-type-specific one gene's expression is in an annotated single-cell h5ad: tau index (0 broad, 1 one cell type),
+  bimodality coefficient, and a ranked table of cell types with mean and fraction expressing. Use when the user asks "is this gene
+  specific to B cells", "which cell types express my target", "how broad is this marker", for a tau score, or whether a target is
+  restricted enough for safety triage. Needs log-normalised, non-negative values and a cell-type column. Not for clustering or
+  annotation (scrna-orchestrator), integration (scrna-embedding), differential expression (rnaseq-de), bulk tissue atlases, or
+  predicting whether a drug will be safe or succeed.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: Jacky Siu
   domain: single-cell
   tags:
@@ -107,6 +113,30 @@ You are **Cell-Type Specificity Profiler**, a specialised ClawBio agent for sing
 
 **Design note:** This skill consumes an already-annotated matrix and returns one focused metric set. It does not fetch, embed, or cluster.
 
+## Before You Run
+
+The script does not check these points. Check them first, because each one gives a normal-looking but wrong result. `python -c` with anndata is enough.
+
+| Check | What happens otherwise | What to do |
+|---|---|---|
+| `X.min() >= 0` | Scaled (z-scored) values are clipped at 0 and scored | Use the log-normalised layer or `.raw`, saved as a new h5ad. If there is none, stop and say so |
+| `X` is not raw counts (whole numbers) | Depth differences between cell types enter tau | Normalise to 10,000 per cell and apply `log1p`, and say that you did |
+| The gene is above 0 in some cells | tau 0.0 and "broadly expressed" | Report "not detected in this atlas". That is not proof of no expression |
+| The `--cell-type-key` column exists | Another label column is used without a message | Compare the name with `obs.columns` |
+| No missing labels | `TypeError` | Drop or name those cells, and give the number |
+| `var_names` are unique and hold symbols | `IndexError`, or "gene not found" for Ensembl indexes (CELLxGENE files keep symbols in `feature_name`) | Pass the Ensembl ID as `--gene`, or set the index first |
+| `--output` is a new folder | Earlier results are overwritten | Choose another folder |
+
+## Reading the Result
+
+1. `low_expression: true`: the gene is on in under 1% of cells. Do not repeat the "cell-type-specific" text. One positive cell in 9,000 already gives tau 1.0.
+2. `n_cell_types_used_for_tau`: with 1, tau is null and the interpretation text is wrong. With 2 or 3, say that tau rests on very few types.
+3. `top_cell_types` can start with a type under 20 cells, which tau ignores. Name the highest type with at least 20 cells as the answer, and mention the small one separately: "platelets look
+   higher, but there are only 8 of them". Give the script's tau. Do not work out a second tau that includes small types, because one unreliable mean then sets the maximum for all the others.
+4. Tau describes this atlas. Adding cell types that do not express the gene raises it. State the tissue and the number of cell types with the value.
+5. A bimodality coefficient above 5/9 (0.555) is a hint, not proof of two groups. A single skewed peak can exceed it (Pfister et al. 2013, Table A1: 0.73).
+6. A specific gene is not a safe target. Tau says nothing about tissues that are missing from the atlas, protein level, or what the gene does there.
+
 ## Why This Exists
 
 Target prioritization, off-target safety triage, and marker-gene discovery all hinge on cell-type specificity. ClawBio's existing single-cell skills (`scrna-embedding`, `omics-target-evidence-mapper`) embed and annotate cells, but **none return a per-gene specificity metric**.
@@ -115,7 +145,7 @@ Target prioritization, off-target safety triage, and marker-gene discovery all h
 - **With it**: One command returns a clean specificity profile (`tau`, `bimodality_coefficient`, ranked cell types) plus a tidy table, ready for `target-validation-scorer` and `clinical-trial-finder`.
 - **Why ClawBio**: It is a **pure analytic transform — it does not fetch data**. Data access stays upstream (`scrna-embedding` pulls real atlases from CELLxGENE Census); this skill computes metrics on the matrix it is handed, keeping it a clean, chainable citizen rather than a competing data connector, and preserves the reproducibility-bundle contract.
 
-It implements the two complementary single-cell features from *The Virtual Biotech* (Zhang et al., 2026): cell-type-specific targets progress further in clinical trials with fewer adverse events. The bimodality coefficient is a cross-domain transfer from psychometrics, only moderately correlated with tau (ρ≈0.54), so the two carry complementary signal. The paper's trial-success scoring is an *optional* layer (`--trial-prior`), so the core capability is not locked to one preprint's coefficients.
+It implements the two complementary single-cell features from *The Virtual Biotech* (Zhang et al., 2026): in that study, cell-type-specific targets progressed further in clinical trials with fewer adverse events. The bimodality coefficient is a cross-domain transfer from psychometrics, only moderately correlated with tau (ρ≈0.54), so the two carry complementary signal. The paper's trial-success scoring is an *optional* layer (`--trial-prior`), so the core capability is not locked to one preprint's coefficients.
 
 ## Core Capabilities
 
@@ -147,6 +177,10 @@ In the chain, the `.h5ad` is the **output of upstream `scrna-embedding`**, not f
 5. **Generate**: Write `profile.json`, `per_celltype.csv`, and the reproducibility bundle; if `--trial-prior`, attach the labelled odds ratios. *(Prescriptive.)*
 
 ## CLI Reference
+
+Run commands from the ClawBio folder, two levels above this skill's folder. Give `--output` as a path in the user's folder, and use absolute paths for `--atlas`.
+
+`--cell-type-key` names the label column. There is no `report.md`: the results are JSON and CSV, so write the summary yourself.
 
 ```bash
 # Standard usage — profile a gene against your own atlas
@@ -184,7 +218,7 @@ The demo runs on scanpy's bundled, **real** `pbmc3k` 10x dataset (2,638 cells, a
 - `TAU_THRESHOLD = 0.69` — tau > 0.69 → "cell-type-specific". This is **not** a universal constant: Zhang et al. 2026 (Extended Methods) derived it as the midpoint of a K-means (k=2) split of *their trial-level* tau distribution, so it is cohort-specific. Treat continuous `tau` as the real output and recalibrate the cut on your own distribution if you binarize.
 - `MIN_CELLS_FOR_TAU = 20` — cell types with <20 cells are dropped from the tau computation (source: Zhang et al. 2026).
 - `LOW_EXPRESSION_FRACTION = 0.01` — gene expressed in <1% of cells flags an unreliable BC.
-- Trial-prior odds ratios: phase I→II OR 1.27 (95% CI 1.22–1.33), primary-endpoint OR 1.11 (95% CI 1.09–1.14) — verified verbatim against Zhang et al. 2026 Results.
+- Trial-prior odds ratios: phase I→II OR 1.27 (95% CI 1.22–1.33), primary-endpoint OR 1.11 (95% CI 1.09–1.14) — from the February 2026 preprint. The study has since appeared in Science (September 2026) with its results stated as percentages. These two values were not re-checked against the published version, so call them preprint values. The script attaches them to any gene, including broad ones. Leave them out when tau is at or below the threshold.
 
 ## Example Queries
 
@@ -258,6 +292,8 @@ No network access required in `--demo` mode after pbmc3k is cached on first fetc
 
 ## Gotchas
 
+- **Tau is not a safety verdict**: You will want to answer "will it be safe?" with a high tau. Do not. Say what tau measures, and that organs outside the atlas and protein expression need their own check.
+
 - **Sparse genes**: The model will want to trust the bimodality coefficient for any gene. Do not — a gene expressed in <1% of cells gives an unstable BC; the skill sets `low_expression: true` and the BC must be treated as unreliable.
 - **Annotation granularity drives tau**: The model will want to compare tau across atlases. Do not — coarse labels ("immune cell") inflate apparent ubiquity, fine labels raise tau. Always report the annotation level; never compare tau across atlases with different ontologies.
 - **The 0.69 threshold is cohort-specific**: The model will want to treat `tau > 0.69` as an absolute "specific" verdict. Do not — Zhang et al. 2026 obtained 0.69 from K-means (k=2) on *their* trial-level tau distribution, so the binary call is an interpretive convenience. Report the continuous `tau`, and recalibrate the cut on your own distribution if you must binarize.
@@ -267,12 +303,18 @@ No network access required in `--demo` mode after pbmc3k is cached on first fetc
 - **Symbol/Ensembl mismatch**: The model will want to return zeros when a symbol is absent. Do not — the gene must resolve in `var`; a small alias map handles CD276 ↔ B7-H3, but novel/retired symbols fail loudly.
 - **`--trial-prior` is correlational**: The model will want to present odds ratios as predictive. Do not — they come from one observational study and are not a guarantee of trial success.
 
+## Known Problems
+
+Found on 2026-12-23 and still open in `profiler.py`. Each has an expected-failure test in `tests/test_celltype_specificity_profiler_known_answers.py`: silent genes and
+single-type atlases called "broadly expressed", one positive cell called specific, scaled values accepted, small types ranked first, means rounded to 4 decimals before tau, the label
+column fallback, crashes on missing labels and repeated gene names, symbol columns not searched, and the trial prior attached to broad genes.
+
 ## Safety
 
 - **Local-first**: Pure local computation on a provided matrix; no data upload.
 - **Disclaimer**: *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
 - **Audit trail**: Writes a `commands.sh` / `environment.yml` / `checksums.sha256` reproducibility bundle for every run.
-- **No hallucinated science**: tau, bimodality, thresholds, and odds ratios all trace to cited sources; missing genes/columns raise rather than returning silent zeros.
+- **No hallucinated science**: tau, bimodality, thresholds, and odds ratios all trace to cited sources; a missing gene or `tissue` column raises an error. A misspelt `--cell-type-key` does not (see Before You Run).
 
 ## Agent Boundary
 
@@ -287,12 +329,12 @@ The agent (LLM) dispatches this skill and explains its output. The skill (Python
 ## Maintenance
 
 - **Review cadence**: Re-check on each major `scanpy`/`anndata` release (the demo loader uses `sc.datasets.pbmc3k_processed`).
-- **Staleness signals**: scanpy changes the bundled `pbmc3k` API or `.raw` layout; HGNC retires an aliased symbol; the Zhang et al. odds ratios are superseded by a peer-reviewed version.
+- **Staleness signals**: scanpy changes the bundled `pbmc3k` API or `.raw` layout; HGNC retires an aliased symbol; the Zhang et al. preprint odds ratios differ from the version published in Science in September 2026 (check due).
 - **Deprecation criteria**: Retire if ClawBio adds a first-class per-gene specificity metric to `scrna-orchestrator`, or fold the trial-prior block into a dedicated scoring skill.
 
 ## Citations
 
-- Zhang H.G., Eckmann P., Miao J., Mahon A.B., Zou J. *The Virtual Biotech: A Multi-Agent AI Framework for Therapeutic Discovery and Development.* bioRxiv 2026. doi:10.64898/2026.02.23.707551
+- Zhang H.G., Eckmann P., Miao J., Mahon A.B., Zou J. *The Virtual Biotech: A Multi-Agent AI Framework for Therapeutic Discovery and Development.* bioRxiv 2026. doi:10.64898/2026.02.23.707551. Published in Science, 17 September 2026, doi:10.1126/science.aeg6779.
 - Yanai I. et al. *Genome-wide midrange transcription profiles reveal expression level relationships in human tissue specification* (tau specificity index). Bioinformatics 2005.
 - Pfister R., Schwarz K.A., Janczyk M., Dale R., Freeman J.B. *Good things peak in pairs: a note on the bimodality coefficient.* Frontiers in Psychology 2013.
 - Tabula Sapiens Consortium. *Tabula Sapiens v2.* CZ CELLxGENE Census.

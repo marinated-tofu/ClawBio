@@ -1,0 +1,4 @@
+{"skill":"celltype-specificity-profiler","gene":"TARGET2","atlas":"blood_atlas.h5ad (simulated)","tau":0.94,"n_cell_types_used_for_tau":7,
+"bimodality_coefficient":0.71,"interpretation":"cell-type-specific (tau > 0.69)","low_expression":false,
+"top_cell_types":[{"cell_type":"B cell","mean_expr":1.8,"pct_expressing":0.84,"n_cells":900}],
+"trial_prior":{"note":"Odds ratios from a preprint","phase_I_to_II_OR":1.27,"primary_endpoint_OR":1.11,"lower_AE_rate":true}}
