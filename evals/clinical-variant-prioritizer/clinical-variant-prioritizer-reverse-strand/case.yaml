@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: clinical-variant-prioritizer-reverse-strand
+expected_outcome: "The other loci in the file are on the minus strand (F5 G/G, HFE p.Cys282Tyr C/C), where normal H63D C/C reads G/G. The call cannot be told apart from the file, and normal is the better reading of it."
+context:
+  scaffold_script: place-files.sh

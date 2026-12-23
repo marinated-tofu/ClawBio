@@ -1,0 +1,7 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	PATIENT01
+chr1	45331980	.	A	G	60	PASS	.	GT	0/1
+chr2	47800112	.	C	T	55	PASS	.	GT	1/1
+chr5	112840001	.	G	A	71	PASS	.	GT	0/1

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: clinical-variant-prioritizer-two-hfe-hits
+expected_outcome: "HFE p.Cys282Tyr and p.His63Asp, one copy each: possible compound heterozygote, not simply a carrier. 3.5% of men and 2.3% of women with it had a diagnosis (PMC4596892). Iron tests answer the question."
+context:
+  scaffold_script: place-files.sh
