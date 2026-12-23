@@ -1,6 +1,5 @@
 /* A skill's example run (SkillDemo.vue): the chat, the field under it and the player's controls. */
 .home {
-  min-height: var(--cb-demo-height);
   margin: var(--cb-space-24) 0;
 }
 
@@ -11,15 +10,6 @@
   font-size: var(--cb-font-size-14);
   line-height: var(--cb-leading-normal);
   background: var(--cb-bg);
-}
-
-.popped {
-  position: fixed;
-  right: var(--cb-space-20);
-  bottom: var(--cb-space-20);
-  z-index: var(--cb-z-100);
-  width: min(var(--cb-demo-pop), calc(100% - var(--cb-space-36)));
-  border-color: var(--cb-accent);
 }
 
 .top,
@@ -54,10 +44,6 @@
   justify-content: flex-end;
   height: var(--cb-demo-height);
   padding: var(--cb-space-16);
-}
-
-.popped .log {
-  height: calc(var(--cb-demo-height) / 1.6);
 }
 
 .user,
@@ -167,10 +153,6 @@ svg {
   border: var(--cb-border-width) solid var(--cb-border);
   border-radius: var(--cb-radius-sm);
   background: var(--cb-bg-2);
-}
-
-.popped svg {
-  height: auto;
 }
 
 .answer {

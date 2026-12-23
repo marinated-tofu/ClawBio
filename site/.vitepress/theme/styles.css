@@ -90,22 +90,18 @@
   image-rendering: pixelated;
 }
 
-.VPNavBarMenu .VPNavBarMenuLink,
-.VPNavBarMenuGroup .button > span {
+.VPNavBarMenu .VPNavBarMenuLink {
   font-size: var(--cb-font-size-14);
   font-weight: var(--cb-weight-title);
   color: var(--cb-text-body);
 }
 
 .VPNavBarMenu .VPNavBarMenuLink:hover,
-.VPNavBarMenu .VPNavBarMenuLink.active,
-.VPNavBarMenuGroup .button:hover > span,
-.VPNavBarMenuGroup.active .button > span {
+.VPNavBarMenu .VPNavBarMenuLink.active {
   color: var(--cb-text);
 }
 
-.VPNavBarMenu .VPNavBarMenuLink.active > span,
-.VPNavBarMenuGroup.active .button > :first-child {
+.VPNavBarMenu .VPNavBarMenuLink.active > span {
   text-decoration: underline;
   text-decoration-thickness: var(--cb-border-width-2);
   text-decoration-color: var(--cb-accent);

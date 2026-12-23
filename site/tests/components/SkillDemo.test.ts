@@ -54,14 +54,14 @@ describe('skill demo', () => {
     w.unmount()
   })
 
-  it('pauses, moves to any point, replays and pops out', async () => {
+  it('pauses, moves to any point and replays', async () => {
     expect.hasAssertions()
 
     const page = browser()
     const w = play()
     page.show(true)
     await nextTick()
-    const [toggle, replay, pop] = w.findAll('.controls button')
+    const [toggle, replay] = w.findAll('.controls button')
 
     expect(toggle?.text()).toBe(words.pause)
 
@@ -75,11 +75,6 @@ describe('skill demo', () => {
     await replay?.trigger('click')
 
     expect(w.find('.user.on').exists()).toBe(false)
-
-    await pop?.trigger('click')
-
-    expect(w.find('.demo.popped').exists()).toBe(true)
-    expect(pop?.text()).toBe(words.putBack)
   })
 
   it('shows the finished run under reduced motion', async () => {

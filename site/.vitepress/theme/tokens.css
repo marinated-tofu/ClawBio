@@ -269,10 +269,9 @@
   --cb-lane-height: 64px;
   --cb-lane-name: 10rem;
 
-  /* a skill's demo: the chat, its picture, and the size it pops out to; the skill graph's card */
+  /* a skill's demo: the chat and its picture; the skill graph's card */
   --cb-demo-height: 500px;
   --cb-demo-visual: 250px;
-  --cb-demo-pop: 22.5rem;
   --cb-graph-card: 20rem;
 
   /* the community page: the herd's first screen, the year's events and the egg */

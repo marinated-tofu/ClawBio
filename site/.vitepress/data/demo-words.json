@@ -13,7 +13,5 @@
   "pause": "Pause",
   "replay": "Replay",
   "scrub": "Position in the example run",
-  "popOut": "Pop out",
-  "putBack": "Put back",
   "result": "Result: {result}"
 }

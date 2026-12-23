@@ -1,5 +1,5 @@
 // The one navigation (.vitepress/nav.ts): every page of the site is in exactly one section, and the
-// top bar, its dropdown and the sidebar name the same sections and groups.
+// top bar and the sidebar name the same sections.
 import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -37,25 +37,17 @@ const pages = [
   .map((f) => `/${rewrite(f.split('\\').join('/'))}`.replace(/\.md$/u, ''))
 
 const titleOf = (items: unknown): string => String((items as DefaultTheme.SidebarItem[])[0]?.text)
-const labels = bar.map((i) => String(i.text))
+const labels = bar.map((i) => i.text)
 const byName = (a: string, b: string): number => a.localeCompare(b)
 const hasDocs = (s: NavSection): boolean =>
   s.folders.length > 0 || s.groups.some((g) => g.items.some((i) => i.link.startsWith('/docs/')))
-const dropdowns = tree
-  .filter((s) => s.dropdown === true)
-  .map((s) => ({
-    groups: s.groups.map((g) => g.text),
-    items: (bar.find((i) => i.text === s.text) as DefaultTheme.NavItemWithChildren).items.map(
-      (i) => (i as DefaultTheme.NavItemWithLink).text,
-    ),
-  }))
 /** The sidebar VitePress picks for a page (default-theme support/sidebar.ts: most path segments first). */
 const sidebarKeys = Object.keys(side).toSorted((a, b) => b.split('/').length - a.split('/').length)
 const sidebarOf = (path: string): string => titleOf(side[sidebarKeys.find((k) => path.startsWith(k)) ?? ''])
 const built = new Set(pages.map((p) => normal(p)))
 /** The top-bar entries whose activeMatch a page lights. */
 const lit = (p: string): string[] =>
-  bar.filter((i) => new RegExp(String(i.activeMatch), 'u').test(normal(p))).map((i) => String(i.text))
+  bar.filter((i) => new RegExp(String(i.activeMatch), 'u').test(normal(p))).map((i) => i.text)
 const sectionText = (p: string): string => sectionOf(tree, p)?.text ?? ''
 /** Every page the tree lists. */
 const listed = tree.flatMap((s) => s.groups.flatMap((g) => g.items)).map((i) => i.link)
@@ -78,9 +70,8 @@ describe('one navigation', () => {
     expect(labels).toStrictEqual(expect.arrayContaining(titles))
   })
 
-  it('lists the groups of a dropdown section, by the same names, in its dropdown', () => {
-    expect(dropdowns.length).toBeGreaterThan(0)
-    expect(dropdowns.map((d) => d.items)).toStrictEqual(dropdowns.map((d) => d.groups))
+  it("links each top-bar entry to its section's page", () => {
+    expect(bar.map((i) => i.link)).toStrictEqual(tree.map((s) => s.link))
   })
 
   it('lists each page once', () => {

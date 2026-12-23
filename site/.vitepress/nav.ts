@@ -1,7 +1,6 @@
 // The site's one navigation, as on vite.dev: a tree of sections. The top bar (and the phone menu,
-// which VitePress builds from the same items) shows one entry per section, and a section's
-// dropdown lists its groups; the sidebar of every page in a section shows that section, under the
-// same name, with the same groups. Every page of the site belongs to exactly one section
+// which VitePress builds from the same items) links to each section; the sidebar of every page in a
+// section shows that section, under the same name, with its groups. Every page of the site belongs to exactly one section
 // (sectionOf), which also lights its top-bar entry. tests/unit/nav.test.ts holds the tree to that.
 // Links are site paths without the base: the docs under /docs/, the root pages at the root.
 import { readFileSync, readdirSync } from 'node:fs'
@@ -23,8 +22,6 @@ export interface NavSection {
   /** URL folders whose every page is in this section (unless a page is listed in another section). */
   readonly folders: readonly string[]
   readonly groups: readonly NavGroup[]
-  /** Shown as a dropdown of its groups in the top bar (else a link to `link`). */
-  readonly dropdown?: boolean
 }
 
 interface Inputs {
@@ -151,7 +148,6 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
     {
       text: 'Events',
       link: '/events/',
-      dropdown: true,
       // The two workshop decks (root pages, no sidebar) are reached from their workshop pages.
       folders: ['/events/', '/docs/hackathon/', '/docs/presentations/', '/workshop-slides/', '/workshop-gwas-slides/'],
       groups: [
@@ -263,19 +259,9 @@ function activeMatch(tree: readonly NavSection[], section: NavSection): string {
   return `^(?:${branches.join('|')})`
 }
 
-/** The top bar (and phone menu): one entry per section; a dropdown section lists its groups. */
-export function topBar(
-  tree: readonly NavSection[],
-): (DefaultTheme.NavItemWithLink | DefaultTheme.NavItemWithChildren)[] {
-  return tree.map((s) =>
-    s.dropdown === true
-      ? {
-          text: s.text,
-          activeMatch: activeMatch(tree, s),
-          items: s.groups.map((g) => ({ text: g.text, link: g.items[0]?.link ?? s.link })),
-        }
-      : { text: s.text, link: s.link, activeMatch: activeMatch(tree, s) },
-  )
+/** The top bar (and phone menu): a link to each section. */
+export function topBar(tree: readonly NavSection[]): DefaultTheme.NavItemWithLink[] {
+  return tree.map((s) => ({ text: s.text, link: s.link, activeMatch: activeMatch(tree, s) }))
 }
 
 /**

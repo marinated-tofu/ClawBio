@@ -43,7 +43,7 @@ test.describe('disclosure: docs phone menu (VPNavBarHamburger)', () => {
           - listitem:
             - link "Benchmarks"
           - listitem:
-            - button "Events"
+            - link "Events"
           - listitem:
             - link "Community"
       - paragraph: Appearance

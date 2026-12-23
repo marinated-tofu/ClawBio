@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // A skill's example run as a chat with an agent: someone calls the skill, its steps run, and its
-// result draws itself (skills/visuals/). It plays, pauses, moves to any point and pops out to the
-// corner so it stays in view. The run comes from the page's front matter, its words from demo-words.json.
-import { computed, ref, useTemplateRef } from 'vue'
+// result draws itself (skills/visuals/). It plays, pauses and moves to any point. The run comes from
+// the page's front matter, its words from demo-words.json.
+import { computed, useTemplateRef } from 'vue'
 import type { VNode } from 'vue'
 import { fill } from './data-list.ts'
 import { HEIGHT, WIDTH } from './skills/draw.ts'
@@ -20,8 +20,6 @@ const { demo, name, words } = defineProps<{
     | 'load'
     | 'pause'
     | 'play'
-    | 'popOut'
-    | 'putBack'
     | 'ran'
     | 'read'
     | 'replay'
@@ -37,7 +35,6 @@ const { demo, name, words } = defineProps<{
 }>()
 
 const stage = useTemplateRef<HTMLElement>('stage')
-const popped = ref(false)
 const steps = computed(() => [`${words.load} ${name}`, `${words.read} ${demo.file}`, ...demo.steps])
 const total = computed(() => lengthOf(steps.value.length))
 const { time, playing, replay } = usePlayer(() => total.value, stage)
@@ -62,7 +59,7 @@ const picture = (): VNode[] => drawVisual(demo.visual, now.value.drawn, demo.set
 
 <template>
   <section class="home" :aria-label="words.title">
-    <div ref="stage" class="demo" :class="{ popped }">
+    <div ref="stage" class="demo">
       <div class="top">
         {{ words.title }}<span class="command">{{ `/${name}` }}</span>
       </div>
@@ -101,7 +98,6 @@ const picture = (): VNode[] => drawVisual(demo.visual, now.value.drawn, demo.set
         <button type="button" @click="playing = !playing">{{ playing ? words.pause : words.play }}</button>
         <input v-model.number="time" type="range" min="0" :max="total" step="0.1" :aria-label="words.scrub" />
         <button type="button" @click="replay">{{ words.replay }}</button>
-        <button type="button" @click="popped = !popped">{{ popped ? words.putBack : words.popOut }}</button>
         <span class="note">{{ demo.note }}</span>
       </div>
     </div>
