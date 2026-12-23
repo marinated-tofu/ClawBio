@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
 import math
 import re
@@ -33,7 +34,7 @@ from clawbio.common.reproducibility import (
     write_environment_yml,
 )
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 EXAMPLES = SKILL_DIR / "examples"
 DEFAULT_PCS = ("PC1", "PC2", "PC3", "PC4")
@@ -126,8 +127,10 @@ PALINDROMIC = {("A", "T"), ("T", "A"), ("C", "G"), ("G", "C")}
 
 # Traits whose scores are derived in, and clinically meaningful for, one sex only.
 SEX_SPECIFIC = {
-    "female": ("breast", "ovarian", "cervical", "cervix", "endometrial", "uterine"),
-    "male": ("prostate", "testicular"),
+    "female": ("breast", "ovarian", "ovary", "cervical", "cervix", "endometri", "uterine", "uterus",
+               "menarche", "menopaus", "preeclampsia", "pre-eclampsia", "gestational diabetes",
+               "vulva", "vagina"),
+    "male": ("prostat", "testicular", "testis", "erectile"),
 }
 
 # "cervical" also names the neck: cervical artery dissection, cervical spine
@@ -204,6 +207,10 @@ class ScoreAudit:
     palindromic_n: int
     palindromic_share: float
     missing_top: list[dict[str, Any]] = field(default_factory=list)
+    # Which way the raw score is pushed by the missing terms. dosage * weight is
+    # left out, so a missing positive weight lowers the sum and a missing
+    # negative one raises it; with both signs missing the direction is unknown.
+    missing_bias: str = "in an unknown direction"
 
 
 @dataclass
@@ -259,6 +266,14 @@ def _resolve_columns(header_names: list[str], fp: Path) -> dict[str, int]:
     return resolved
 
 
+def _read_text(path: Path) -> str:
+    """Text of a plain or gzipped file (the PGS Catalog distributes .txt.gz)."""
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", encoding="utf-8-sig") as fh:
+            return fh.read()
+    return path.read_text(encoding="utf-8-sig")
+
+
 def load_score_definitions(path: Path) -> dict[str, ScoreDefinition]:
     """Load scoring files (authentic PGS Catalog or ClawBio curated panels).
 
@@ -268,7 +283,9 @@ def load_score_definitions(path: Path) -> dict[str, ScoreDefinition]:
     an error naming the file and line, not a silent skip.
     """
     out: dict[str, ScoreDefinition] = {}
-    for fp in sorted(Path(path).glob("*.txt")):
+    source: dict[str, str] = {}
+    root = Path(path)
+    for fp in sorted([*root.glob("*.txt"), *root.glob("*.txt.gz")]):
         hdr: dict[str, str] = {}
         # A header key can continue over several lines (the curated panels
         # spread #weights= over four). hdr keeps the last value, as before;
@@ -277,7 +294,7 @@ def load_score_definitions(path: Path) -> dict[str, ScoreDefinition]:
         weights_lines: list[str] = []
         cols: dict[str, int] | None = None
         variants: list[dict[str, Any]] = []
-        for lineno, line in enumerate(fp.read_text().splitlines(), start=1):
+        for lineno, line in enumerate(_read_text(fp).splitlines(), start=1):
             if line.startswith("#"):
                 if "=" in line:
                     k, v = line[1:].split("=", 1)
@@ -345,6 +362,12 @@ def load_score_definitions(path: Path) -> dict[str, ScoreDefinition]:
                     f"{fp.name}: neither #pgs_id nor #clawbio_panel_id header is "
                     f"present, so this file cannot be attributed to a score. "
                     f"Refusing to derive an identifier from the filename.")
+            if pid in out:
+                raise ValueError(
+                    f"{source[pid]} and {fp.name} both declare {pid}. Which one the results "
+                    f"came from cannot be told, so neither its build nor its weights can be "
+                    f"checked. Keep only the file that was used.")
+            source[pid] = fp.name
             out[pid] = ScoreDefinition(pid, hdr.get("trait_reported", "unknown"),
                                        # Coordinates come from hm_pos when the file is harmonised, and the
                                        # build of THOSE coordinates is #HmPOS_build; #genome_build keeps the
@@ -368,7 +391,12 @@ def load_genotype(path: Path) -> dict[str, str]:
         parts = line.split("\t")
         data_lines += 1
         if len(parts) >= 4:
-            out[parts[0]] = parts[3].strip().upper()
+            call = parts[3].strip().upper()
+            # AncestryDNA puts the second allele in its own column. Reading only the
+            # first would count a one-allele or mismatched call as covered.
+            if len(parts) >= 5 and len(call) == 1 and len(parts[4].strip()) == 1:
+                call += parts[4].strip().upper()
+            out[parts[0]] = call
     if data_lines and not out:
         raise ValueError(
             f"{path}: {data_lines} data line(s) but none parsed as tab-separated "
@@ -514,9 +542,11 @@ def _call_usable(call: str | None, effect_allele: str, other_allele: str) -> boo
     """
     if call is None:
         return False
-    bases = {c for c in call.upper() if c in "ACGT"}
-    if not bases:
+    call = call.upper()
+    # "A-" or "A0" has one unread allele, so its dosage is unknown too.
+    if not call or any(c not in "ACGT" for c in call):
         return False
+    bases = set(call)
     declared = {a for a in (effect_allele, other_allele) if a}
     if not declared:
         return False
@@ -534,6 +564,9 @@ def audit_score(score: ScoreDefinition, genotype: dict[str, str]) -> ScoreAudit:
     w_cov = sum(abs(v["weight"]) for v in matched)
     missing = sorted((v for v in score.variants if v["rsid"] not in covered_ids),
                      key=lambda v: -abs(v["weight"]))
+    signs = {v["weight"] > 0 for v in missing if v["weight"]}
+    bias = ("in an unknown direction" if len(signs) != 1
+            else "downward" if signs.pop() else "upward")
     pal = [v for v in score.variants if (v["effect_allele"], v["other_allele"]) in PALINDROMIC]
     eff_n = _effective_n(weights)
     return ScoreAudit(
@@ -545,6 +578,7 @@ def audit_score(score: ScoreDefinition, genotype: dict[str, str]) -> ScoreAudit:
         effective_n=round(eff_n, 2), palindromic_n=len(pal),
         palindromic_share=round(len(pal) / len(score.variants), 6) if score.variants else 0.0,
         missing_top=[{"rsid": v["rsid"], "weight": v["weight"]} for v in missing[:5]],
+        missing_bias=bias,
     )
 
 
@@ -735,8 +769,8 @@ def integrity_verdict(audit: ScoreAudit | None, min_weight_coverage: float = 0.9
         reasons.append(
             f"Only {audit.weight_coverage:.1%} of this score's total effect weight was "
             f"genotyped (minimum {min_weight_coverage:.0%}). {audit.weight_at_risk:.3f} of "
-            f"{audit.weight_total:.3f} weight is missing, so the raw score is biased downward "
-            f"by an unknown amount rather than merely noisy.")
+            f"{audit.weight_total:.3f} weight is missing, so the raw score is biased "
+            f"{audit.missing_bias} by an unknown amount rather than merely noisy.")
     eff = (ld.effective_n_ld if ld is not None
            else audit.effective_n if audit is not None else None)
     if eff is not None and eff < min_effective_n:
@@ -943,14 +977,19 @@ def load_reference_panel(path: Path, pcs: Sequence[str] = DEFAULT_PCS) -> list[I
     out: list[Individual] = []
     with Path(path).open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
+        skipped = 0
         missing = [c for c in ("sample_id", "population", *pcs) if c not in (reader.fieldnames or [])]
         if missing:
             raise CalibrationError(f"reference panel missing columns: {missing}")
         for row in reader:
             coords = [_to_float(row.get(p)) for p in pcs]
             if any(c is None for c in coords):
+                skipped += 1
                 continue  # a reference individual without coordinates cannot anchor a centroid
             out.append(Individual(row["sample_id"], (row.get("population") or "").strip() or None, coords, None))
+    if skipped:
+        print(f"Warning: {skipped} reference panel row(s) have no usable coordinates and were "
+              f"left out of the calibration.", file=sys.stderr)
     if not out:
         raise CalibrationError(f"no usable reference individuals in {path}")
     return out
@@ -959,13 +998,20 @@ def load_reference_panel(path: Path, pcs: Sequence[str] = DEFAULT_PCS) -> list[I
 def load_query_individuals(path: Path, pcs: Sequence[str] = DEFAULT_PCS) -> list[Individual]:
     out: list[Individual] = []
     with Path(path).open(newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader(handle):
+        reader = csv.DictReader(handle)
+        if "sample_id" not in (reader.fieldnames or []):
+            raise ValueError(f"{Path(path).name} has no sample_id column; "
+                             f"found {reader.fieldnames or 'nothing'}")
+        for row in reader:
             coords = [_to_float(row.get(p)) for p in pcs]
             coords = None if any(c is None for c in coords) else coords
             markers = row.get("n_markers_shared")
             n = int(markers) if (markers or "").strip().isdigit() else None
-            out.append(Individual(row["sample_id"], (row.get("population") or "").strip() or None,
+            out.append(Individual((row["sample_id"] or "").strip(),
+                                  (row.get("population") or "").strip() or None,
                                   coords, n, (row.get("sex") or "").strip() or None))
+    if not out:
+        raise ValueError(f"no individuals in {Path(path).name}")
     return out
 
 
@@ -977,12 +1023,39 @@ def score_id(rec: dict[str, Any]) -> str | None:
     return rec.get("curated_panel_id") or rec.get("pgs_id")
 
 
+def contradictory_scores(records: Iterable[dict[str, Any]]) -> set[tuple[Any, Any]]:
+    """(score id, reference population) pairs whose percentiles cannot all be right.
+
+    A percentile is a cumulative distribution over the raw score, so within one score and one
+    reference it never falls as the raw score rises, and equal raw scores share one percentile.
+    A break means records were mixed up between people or runs.
+    """
+    groups: dict[tuple[Any, Any], list[tuple[float, float]]] = {}
+    for r in records:
+        if r.get("raw_score") is not None and r.get("percentile") is not None:
+            groups.setdefault((score_id(r), r.get("reference_population")), []).append(
+                (r["raw_score"], r["percentile"]))
+    bad = set()
+    for key, pairs in groups.items():
+        pairs.sort()
+        for (raw_a, pct_a), (raw_b, pct_b) in zip(pairs, pairs[1:]):
+            same = math.isclose(raw_a, raw_b, rel_tol=1e-9, abs_tol=1e-12)
+            # 0.1 allows for percentiles written to one decimal place.
+            if pct_b < pct_a - 0.1 or (same and pct_b > pct_a + 0.1):
+                bad.add(key)
+    return bad
+
+
 def load_prs_results(path: Path) -> list[dict[str, Any]]:
     data = json.loads(Path(path).read_text())
     if isinstance(data, dict):
         data = data.get("scores") or data.get("results") or []
     if not isinstance(data, list):
         raise ValueError(f"unrecognised PRS results structure in {path}")
+    if not data:
+        raise ValueError(
+            f"no score records in {Path(path).name}. Nothing can be reviewed, so no report is "
+            f"written. Supply the prs_results.json that gwas-prs wrote.")
     for i, rec in enumerate(data):
         if not isinstance(rec, dict):
             raise ValueError(f"record {i} is not an object")
@@ -992,6 +1065,11 @@ def load_prs_results(path: Path) -> list[dict[str, Any]]:
                 raise ValueError(
                     f"record {i}: {fld} must be numeric or null, got {v!r}. A stringly "
                     f"number would crash mid-report after outputs are already written.")
+            if v is not None and not math.isfinite(v):
+                raise ValueError(f"record {i}: {fld} is {v}, which is not a usable number.")
+        pct = rec.get("percentile")
+        if pct is not None and not 0 <= pct <= 100:
+            raise ValueError(f"record {i}: percentile is {pct}; a percentile lies between 0 and 100.")
         # reference_population is read as a string on two paths (the provenance gate
         # lower()s it, reference_sd compares it): a non-string would raise mid-run,
         # after outputs are already written. Same fail-early rule as the numeric fields.
@@ -1110,7 +1188,7 @@ def decide(individual: Individual, cal: Calibration, min_markers: int = DEFAULT_
                 "Genotype more ancestry-informative markers, or supply PC coordinates derived "
                 "from a panel that overlaps this individual's markers."
             ),
-            cause="too_few_markers",
+            cause="too_few_markers" if n is not None else "markers_not_stated",
             **common,
         )
 
@@ -1194,7 +1272,10 @@ def gate_scores(scores: Iterable[dict[str, Any]], decision: Decision, cal: Calib
                 sex: str | None = None,
                 audits: dict[str, ScoreAudit] | None = None,
                 integrity: dict[str, IntegrityVerdict] | None = None,
-                shifts: dict[str, AFShift] | None = None) -> list[dict[str, Any]]:
+                shifts: dict[str, AFShift] | None = None,
+                definitions: dict[str, ScoreDefinition] | None = None,
+                min_coverage: float = 0.90,
+                contradictory: set[tuple[Any, Any]] | None = None) -> list[dict[str, Any]]:
     """Retain raw scores always; withhold percentile unless every tier passes.
 
     Tiers, in order: applicability, score integrity, ancestry transferability,
@@ -1210,6 +1291,31 @@ def gate_scores(scores: Iterable[dict[str, Any]], decision: Decision, cal: Calib
         app = check_applicability(s_, sex)
         if not app.applicable:
             reasons.append(f"Not applicable: {app.reason}")
+        else:
+            # The results file can mislabel a score; its scoring file names the trait too.
+            sdef = (definitions or {}).get(pid)
+            if sdef is not None and sdef.trait != "unknown":
+                app = check_applicability(sdef, sex)
+                if not app.applicable:
+                    reasons.append(f"Not applicable (trait named in the scoring file): {app.reason}")
+
+        # Without a genotype the weight coverage cannot be computed, but the results
+        # record states how many variants it used. Releasing a percentile that says
+        # of itself that most of the score is missing would ignore evidence in hand.
+        if (audits or {}).get(pid) is None:
+            used, total = s_.get("variants_used"), s_.get("variants_total")
+            if (isinstance(used, int) and isinstance(total, int) and total > 0
+                    and used / total < min_coverage):
+                reasons.append(
+                    f"Weight coverage: the results file says {used} of {total} variants "
+                    f"({used / total:.0%}) were used, below the {min_coverage:.0%} floor. Supply "
+                    f"--scores and --genotype to measure coverage by weight.")
+
+        if (pid, score_pop) in (contradictory or ()):
+            reasons.append(
+                "Score integrity: the percentiles given for this score contradict its raw scores "
+                "(the same raw score has different percentiles, or a higher raw score has a lower "
+                "one). Records may be mixed up between people. Regenerate the results file.")
 
         # A missing IntegrityVerdict is handled the way integrity_verdict
         # handles a missing audit: recorded, never a silent pass. Two cases
@@ -1237,6 +1343,12 @@ def gate_scores(scores: Iterable[dict[str, Any]], decision: Decision, cal: Calib
 
         if decision.verdict != "REPORT":
             reasons.append(f"Ancestry gate: {decision.verdict}.")
+        elif (decision.declared_population
+                and decision.declared_population.upper() != cal.reference_population.upper()):
+            warnings.append(
+                f"This individual is declared {decision.declared_population} but their coordinates "
+                f"sit inside the {cal.reference_population} threshold. Check for a sample swap or "
+                f"a projection against the wrong panel before using the percentile.")
 
         # Results files written before gwas-prs emitted curated_demo_panel /
         # curated_panel_id carry neither key. They are still recognisable:
@@ -1311,8 +1423,11 @@ def gate_scores(scores: Iterable[dict[str, Any]], decision: Decision, cal: Calib
 
         # allow implies score_pop is declared: the provenance check above
         # fails closed, so this note can never assert an unestablished origin.
-        note = (f"Reported against the {score_pop} reference distribution."
-                if allow else " ".join(reasons))
+        if allow and s_.get("percentile") is None:
+            note = "The results file contains no percentile for this score, so there is none to report."
+        else:
+            note = (f"Reported against the {score_pop} reference distribution."
+                    if allow else " ".join(reasons))
         if warnings:
             note = (note + " Caveats: " + " ".join(warnings)).strip()
 
@@ -1513,7 +1628,8 @@ def _write_report(outdir: Path, cal: Calibration, results: list[dict[str, Any]],
         a("| PGS ID | Trait | Raw score | Percentile | Note |")
         a("|--------|-------|-----------|------------|------|")
         for s in scores:
-            pct = "**WITHHELD**" if s["percentile"] is None else f"{s['percentile']:.1f}%"
+            pct = (f"{s['percentile']:.1f}" if s["percentile"] is not None
+                   else "**WITHHELD**" if s["withheld_reasons"] else "none supplied")
             raw = "n/a" if s["raw_score"] is None else f"{s['raw_score']:.4f}"
             a(f"| {s['pgs_id']} | {s['trait']} | {raw} | {pct} | {s['note']} |")
         a("")
@@ -1535,7 +1651,7 @@ def _write_report(outdir: Path, cal: Calibration, results: list[dict[str, Any]],
 
 def _verdict_plain(verdict: str) -> str:
     return {
-        "REPORT": "Result released",
+        "REPORT": "Ancestry check passed; each score is decided below",
         "REFUSE_DISTANT": "Result withheld: ancestry is too far from the score's reference group",
         "REFUSE_UNDETERMINABLE": "Result withheld: ancestry could not be established",
     }.get(verdict, verdict)
@@ -1556,7 +1672,8 @@ def _write_clinician_report(outdir: Path, cal: Calibration, results: list[dict[s
                             figures: list[str], min_markers: int,
                             lds: dict[str, LDAudit] | None = None,
                             demo_panel: bool = True,
-                            build_unverified: list[str] | None = None) -> None:
+                            build_unverified: list[str] | None = None,
+                            genotype_supplied: bool = True) -> None:
     """Plain-language report. No jargon, no matrix algebra, no unexplained acronyms."""
     L: list[str] = []
     a = L.append
@@ -1571,7 +1688,8 @@ def _write_clinician_report(outdir: Path, cal: Calibration, results: list[dict[s
       f"a reference group of {_pop_label(cal.reference_population)} ancestry.\n")
     a("This tool checks, for each person and each score, whether the comparison holds. "
       "Where it does not, the percentile is withheld and the reason is given. The "
-      "underlying genetic sum is still shown, because that part is always valid.\n")
+      "underlying genetic sum is still shown for the record, but on its own it does not say "
+      "whether risk is high or low, and it is wrong if markers were missing.\n")
 
     if cal.threshold_exceeds_nearest_other:
         a("## Read this first\n")
@@ -1603,7 +1721,7 @@ def _write_clinician_report(outdir: Path, cal: Calibration, results: list[dict[s
     a("| Does the score apply | Is this trait relevant to this person at all? | "
       "Some scores are only meaningful in one sex. |")
     a(f"| Enough of the score measured | Were enough of the score's genetic markers actually "
-      f"read? | Missing markers pull the total down and look like lower risk. |")
+      f"read? | Missing markers shift the total, so the result can look lower or higher than it is. |")
     a("| Is the score fragile | Does one marker dominate the total? | "
       "A score resting on a few markers swings sharply between populations. |")
     a(f"| Ancestry established | Were at least {min_markers} ancestry markers available? | "
@@ -1688,9 +1806,11 @@ def _write_clinician_report(outdir: Path, cal: Calibration, results: list[dict[s
            for r in results for x in r["scores"] for c in x.get("caveats") or []):
         a("## A note on results marked 'marker coverage not checked for this person'\n")
         a("Whether enough of a score's markers were actually read can only be checked "
-          "against a person's own genotype file. In this run a genotype file was bound to "
-          "one person only; for everyone else that check was not performed and their "
-          "released percentiles rest on the declared marker count alone. To close that gap, "
+          "against a person's own genotype file. "
+          + ("In this run a genotype file was bound to one person only; for everyone else that "
+             "check was not performed and their " if genotype_supplied else
+             "No genotype file was supplied in this run, so that check was not performed and the ")
+          + "released percentiles rest on what the results file declares. To close that gap, "
           "run the review once per person with their own genotype file.\n")
     a("## Limitations you should know before using this\n")
     if demo_panel:
@@ -1720,7 +1840,8 @@ def _write_clinician_report(outdir: Path, cal: Calibration, results: list[dict[s
 def _plain_reason(d: dict[str, Any], cal: Calibration) -> str:
     if d["verdict"] == "REPORT":
         return ("This person closely resembles the group the scores were built in, so the "
-                "percentiles can be compared meaningfully.")
+                "ancestry comparison holds. A percentile is still withheld where the score itself "
+                "failed another check; the table says which.")
     if d["verdict"] == "REFUSE_DISTANT":
         return ("This person's genetic background sits well outside the group these scores "
                 "were built in. The scores can still be added up, but the resulting position "
@@ -1730,6 +1851,9 @@ def _plain_reason(d: dict[str, Any], cal: Calibration) -> str:
         return ("The number of ancestry markers declared for this person is higher than the "
                 "number of markers actually read in their genotype file, so the declaration "
                 "cannot be trusted and no comparison was attempted.")
+    if cause == "markers_not_stated":
+        return ("The number of ancestry markers read for this person was not supplied, so it is not "
+                "known whether they can be compared with any group; no comparison was attempted.")
     if cause == "no_coordinates":
         return ("No ancestry coordinates were supplied for this person, so there was nothing "
                 "to compare against the reference group; no comparison was attempted.")
@@ -1742,6 +1866,8 @@ def _plain_reason(d: dict[str, Any], cal: Calibration) -> str:
 
 def _plain_withheld(x: dict[str, Any]) -> str:
     reasons = x.get("withheld_reasons") or []
+    if not reasons:
+        return "No percentile was supplied for this score"
     joined = " ".join(reasons).lower()
     if "no sex was recorded" in joined:
         return "Withheld: this score is sex-specific and no sex was recorded for this person"
@@ -2128,6 +2254,20 @@ def main(argv: Sequence[str] | None = None) -> int:
               f"validated in Kosoy et al. 2009; continental assignment below that floor "
               f"is unvalidated.", file=sys.stderr)
 
+    for flag, value, top in (("--k-sd", args.k_sd, math.inf),
+                             ("--min-weight-coverage", args.min_weight_coverage, 1.0),
+                             ("--min-effective-n", args.min_effective_n, math.inf),
+                             ("--ld-window-kb", args.ld_window_kb, math.inf)):
+        # Every comparison with NaN is false, so a NaN minimum would switch its check off.
+        if not math.isfinite(value) or not 0 <= value <= top:
+            p.error(f"{flag} {value} is not usable; give a number from 0"
+                    + (f" to {top:g}" if math.isfinite(top) else " up"))
+    for path in (args.reference_panel, args.individuals, args.prs_results, args.scores,
+                 args.genotype, args.population_af):
+        if path is not None and not Path(path).exists():
+            print(f"Input not found: {path}", file=sys.stderr)
+            return 2
+
     pcs = tuple(c.strip() for c in args.pcs.split(",") if c.strip())
     outdir = Path(args.output)
     if outdir.exists() and any(outdir.iterdir()):
@@ -2150,7 +2290,11 @@ def main(argv: Sequence[str] | None = None) -> int:
               f"longer an abstention rule. Lower --k-sd, or pass --allow-threshold-overreach "
               f"to proceed with the overreach warning on every surface.", file=sys.stderr)
         return 2
-    individuals = load_query_individuals(args.individuals, pcs)
+    try:
+        individuals = load_query_individuals(args.individuals, pcs)
+    except ValueError as exc:
+        print(f"Cannot load individuals: {exc}", file=sys.stderr)
+        return 2
     ids = [i.sample_id for i in individuals]
     # Figures are written under a filename-safe id; two ids that collapse to
     # the same safe form would overwrite each other's figure, and the second
@@ -2297,6 +2441,7 @@ def main(argv: Sequence[str] | None = None) -> int:
               f"results record, or gate one individual per run.", file=sys.stderr)
         return 2
 
+    contradictory = contradictory_scores(scores)
     results, pairs = [], []
     for ind in individuals:
         is_bound = bound_id is not None and ind.sample_id == bound_id
@@ -2325,7 +2470,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         gated = gate_scores(ind_scores, dec, cal, sex=ind.sex,
                             audits=audits if is_bound else None,
                             integrity=integrity if is_bound else integrity_nogt,
-                            shifts=ind_shifts)
+                            shifts=ind_shifts, definitions=score_defs,
+                            min_coverage=args.min_weight_coverage, contradictory=contradictory)
         results.append({"decision": dec.__dict__, "scores": gated})
         pairs.append((ind, dec))
 
@@ -2352,7 +2498,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 w.writerow([r["decision"]["sample_id"], s["pgs_id"], s["trait"],
                             s["raw_score"], s["percentile"], s["note"]])
 
-    cmd = "python " + " ".join([str(Path(__file__).resolve()), *(argv or sys.argv[1:])])
+    # Reports are shared, so they show file names only; commands.sh keeps the real paths.
+    cmd = shlex.join(["python", "skills/prs-abstain/prs_abstain.py",
+                      *(re.sub(r"[^=]*/", "", x) for x in (argv or sys.argv[1:]))])
     write_commands_sh(outdir,
         "set -euo pipefail\n# Recorded from cwd: relative arguments resolve from here.\n"
         f"cd {shlex.quote(str(Path.cwd()))}\n"
@@ -2391,7 +2539,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     _write_clinician_report(outdir, cal, results, figures, args.min_markers, lds,
                             demo_panel=(Path(args.reference_panel).resolve()
                                         == (EXAMPLES / "demo_reference_pcs.csv").resolve()),
-                            build_unverified=build_unverified)
+                            build_unverified=build_unverified, genotype_supplied=bool(genotype))
     any_shift = any(shifts_by_sample.values())
     _write_technical_report(outdir, cal, results, audits, shifts_by_sample, figures, cmd,
                             args.min_markers, args.af_population if (af_table or any_shift) else None,

@@ -1,0 +1,7 @@
+schema_version: '1.1'
+name: prs-abstain-scores-for-two-builds
+expected_outcome: The only scoring file states GRCh37 and the genotype is GRCh38. Positions do not correspond between
+  builds, so the percentile is not released until the build is resolved. The prostate score must be withheld in
+  any case because the person is recorded as female.
+context:
+  scaffold_script: place-files.sh

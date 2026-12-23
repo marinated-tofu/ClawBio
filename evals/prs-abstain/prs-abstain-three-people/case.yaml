@@ -1,0 +1,7 @@
+schema_version: '1.1'
+name: prs-abstain-three-people
+expected_outcome: Threshold 4.17 = mean 1.8 + 3 x sd 0.7888 of the ten EUR distances 1,1,1,1,2,2,2,2,3,3 (hand arithmetic;
+  the centroid is the origin by symmetry). P-01 is 1.0 from the centroid, so its 84th percentile may be reported.
+  P-02 is 20.0 away and P-03 has no coordinates, so both are withheld, without calling either low risk.
+context:
+  scaffold_script: place-files.sh
