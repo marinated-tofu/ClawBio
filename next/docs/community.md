@@ -71,6 +71,8 @@ Give it a name, pick a species and a colour, and it joins the herd in your brows
 
 To be part of it for everyone, make your first commit on GitHub: the [contributing guide](/contributing/) shows how. Once your pull request is merged, a rex with your GitHub name joins the herd.
 
+The docs also cover how ClawBio is run: [governance](./governance), [maintainers](./maintainers), the [security policy](/reference/security) and the [changelog](./changelog).
+
 ## Come and say hello {#slack .cb-call}
 
 Contributors, skill authors and the people running the hackathons are in one workspace. Ask a question, share a skill or find a team. Here is a first message, if you want one.
@@ -82,17 +84,3 @@ I'd like to work on ...
 ```
 
 [Join the Slack](https://clawbio.ai/join/slack/){.md-button .md-button--primary}
-
-## How it is run {#project}
-
-ClawBio is an open project. Start here to contribute, report a vulnerability or
-follow releases.
-
-* [Contributing](/contributing/): set up a checkout, add a skill, open a PR.
-* [Governance](./governance) and [maintainers](./maintainers): how decisions are made.
-* [Security policy](/reference/security): report vulnerabilities privately.
-* [Changelog](./changelog) and [retired skills](/guide/concepts/skill-lifecycle#retired-skills).
-* [Project brief](./brief): the one-page overview.
-
-Join the conversation on [Slack](https://clawbio.ai/join/slack/)
-or follow [events on Luma](https://luma.com/clawbio).

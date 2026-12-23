@@ -4,35 +4,14 @@
 
 ## Table of Contents
 
-### Benchmarks
-
-#### Benchmarks
-
-- [We benchmark our skills. We publish the failures. We fix them. | ClawBio](https://clawbio.ai/benchmarks.md): Public scientific-correctness leaderboard for ClawBio bioinformatics skills. Independent third-party benchmark, full audit trail, every failure documented.
-- [Atlas benchmark preflight](https://clawbio.ai/docs/benchmarks/atlas-preflight.md): Offline check of whether two declared observation metadata exports support a donor-disjoint, cell-disjoint benchmark split.
-- [Validation and benchmarking](https://clawbio.ai/docs/guide/how-to/benchmarking.md): ClawBio v0.5.0 introduces the platform's first systematic validation infrastructure. Skills are scored against curated ground truth with objective metrics.
-- [ClawBio Remediation Plan](https://clawbio.ai/docs/benchmarks/remediation-plan.md): Response to the clawbiobench external audit by Sergey Kornilov (Biostochastics, LLC).
-
 ### Community
 
 #### Community
 
 - [Community](https://clawbio.ai/docs/community.md): ClawBio is an open project. Start here to contribute, report a vulnerability or follow releases.
-- [Governance](https://clawbio.ai/docs/community/governance.md): This document says how ClawBio is run today.
-- [Maintainers](https://clawbio.ai/docs/community/maintainers.md): Who holds which right on ClawBio, as of 11 September 2026.
 - [Contributors](https://clawbio.ai/docs/community/contributors.md): Everyone who has committed to ClawBio on GitHub, with their contribution counts.
-- [Changelog](https://clawbio.ai/docs/community/changelog.md): All notable changes to ClawBio are documented in this file.
 - [Genomics skills, in your editor. No bridge required. | ClawBio](https://clawbio.ai/releases/v0.7.0.md): ClawBio 0.7.0: every skill is a plain Agent Skills folder that Claude Code, Cursor, VS Code, Codex and Zed read directly. The MCP server is deprecated, and 41 pull requests of hardening ship with it.
-- [License](https://clawbio.ai/docs/community/license.md): ClawBio is released under the MIT License.
-- [ClawBio Brief](https://clawbio.ai/docs/community/brief.md): Use this brief to explain ClawBio to collaborators, researchers, workshop organisers, and funders.
 - [Related projects](https://clawbio.ai/docs/community/related-projects.md): Biology and biomedical AI agent skill projects across GitHub, beside ClawBio, with their readiness for OpenClaw.
-
-#### Contributing
-
-- [Contributing to ClawBio](https://clawbio.ai/docs/contributing.md): How to contribute skills to ClawBio
-- [Build a Skill](https://clawbio.ai/docs/tutorials/build-a-skill.md): Create a complete ClawBio skill from scratch in Google Colab — SKILL.md, Python, demo data, and validation.
-- [Author a Skill](https://clawbio.ai/docs/contributing/author-journey.md): Step-by-step guide to creating a new ClawBio skill from scratch
-- [Integrate a Framework](https://clawbio.ai/docs/contributing/framework-integration.md): Connect your agent framework to ClawBio's skill registry, as Agent Skills or through the CLI
 
 #### Research
 
@@ -41,6 +20,15 @@
 - [Authored skills in agentic pharmacogenomics](https://clawbio.ai/docs/research/agentic-pgx-benchmark.md): Trust is engineered, and then checked. Eight AI models, 110 pharmacogenomic cases, 13,200 evaluations of authored skills against retrieval and model memory.
 - [Genomebook](https://clawbio.ai/docs/research/genomebook.md): Simulating Mendelian inheritance of behavioural traits in large language model agents across 100 generations.
 - [Genomebook v0.2: Mendelian Skill Inheritance for LLM Agent Populations](https://clawbio.ai/docs/research/genomebook-report-v0.2.md): 2 introduces heritable executable skills to agent evolution.
+
+### Benchmarks
+
+#### Benchmarks
+
+- [We benchmark our skills. We publish the failures. We fix them. | ClawBio](https://clawbio.ai/benchmarks.md): Public scientific-correctness leaderboard for ClawBio bioinformatics skills. Independent third-party benchmark, full audit trail, every failure documented.
+- [Atlas benchmark preflight](https://clawbio.ai/docs/benchmarks/atlas-preflight.md): Offline check of whether two declared observation metadata exports support a donor-disjoint, cell-disjoint benchmark split.
+- [Validation and benchmarking](https://clawbio.ai/docs/guide/how-to/benchmarking.md): ClawBio v0.5.0 introduces the platform's first systematic validation infrastructure. Skills are scored against curated ground truth with objective metrics.
+- [ClawBio Remediation Plan](https://clawbio.ai/docs/benchmarks/remediation-plan.md): Response to the clawbiobench external audit by Sergey Kornilov (Biostochastics, LLC).
 
 ### Docs
 
@@ -60,6 +48,20 @@
 - [Data handling: what leaves your machine](https://clawbio.ai/docs/guide/concepts/data-handling.md): ClawBio is local-first.
 - [Reproducibility Guide](https://clawbio.ai/docs/guide/concepts/reproducibility.md): ClawBio's reproducibility support is designed to let someone replay a completed skill run without needing the original agent session.
 - [Reference Genome -- Corpas 30x WGS](https://clawbio.ai/docs/guide/concepts/reference-genome.md): ClawBio's reference genome is a real, fully open personal genome: the 30x whole-genome sequence of Manuel Corpas, published under CC0.
+
+#### Contributing and project
+
+- [Contributing to ClawBio](https://clawbio.ai/docs/contributing.md): How to contribute skills to ClawBio
+- [Build a Skill](https://clawbio.ai/docs/tutorials/build-a-skill.md): Create a complete ClawBio skill from scratch in Google Colab — SKILL.md, Python, demo data, and validation.
+- [Author a Skill](https://clawbio.ai/docs/contributing/author-journey.md): Step-by-step guide to creating a new ClawBio skill from scratch
+- [Integrate a Framework](https://clawbio.ai/docs/contributing/framework-integration.md): Connect your agent framework to ClawBio's skill registry, as Agent Skills or through the CLI
+- [Governance](https://clawbio.ai/docs/community/governance.md): This document says how ClawBio is run today.
+- [Maintainers](https://clawbio.ai/docs/community/maintainers.md): Who holds which right on ClawBio, as of 11 September 2026.
+- [Security policy](https://clawbio.ai/docs/reference/security.md): Security principles and best practices for ClawBio skills
+- [Changelog](https://clawbio.ai/docs/community/changelog.md): All notable changes to ClawBio are documented in this file.
+- [Retired skills](https://clawbio.ai/docs/community/retired.md): md: every skill removed from the catalogue, with the date, the evidence and who decided.
+- [ClawBio Brief](https://clawbio.ai/docs/community/brief.md): Use this brief to explain ClawBio to collaborators, researchers, workshop organisers, and funders.
+- [License](https://clawbio.ai/docs/community/license.md): ClawBio is released under the MIT License.
 
 #### Tutorials
 
@@ -90,7 +92,6 @@
 - [SKILL.md Specification](https://clawbio.ai/docs/reference/skillmd-spec.md): Formal specification of the SKILL.md declarative contract
 - [CLI Reference](https://clawbio.ai/docs/reference/cli.md): Complete command-line reference for all ClawBio skills
 - [MCP Server (deprecated)](https://clawbio.ai/docs/reference/mcp.md): The ClawBio MCP server is deprecated as of 0.7.0 and will be removed in 0.8.0. How to migrate, and the reference for configurations still using it.
-- [Security](https://clawbio.ai/docs/reference/security.md): Security principles and best practices for ClawBio skills
 
 #### Genomebook
 
@@ -331,8 +332,8 @@ TSV slice + manifest + human-readable report.
 - [Interval operations](https://clawbio.ai/ClawBio/next/docs/skills/polars-bio/references/interval_operations.md): polars-bio interval ops accept Polars DataFrames/LazyFrames (or file paths) with chrom, start, end columns by default (configurable via cols1/cols2). collect().
 - [Kitchen sink](https://clawbio.ai/ClawBio/next/docs/reference/kitchen-sink.md): A test page that uses every Markdown feature and docs component once, for the accessibility, overflow and component tests.
 - [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md): locuscompare report.
-- [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md): locuscompare report: locuscompare report. (expected_output)
 - [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md): locuscompare report: locuscompare report.
+- [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md): locuscompare report: locuscompare report. (expected_output)
 - [Maintenance and scaling up](https://clawbio.ai/ClawBio/next/docs/skills/snp-phewas/references/maintenance.md): When the skill goes stale, what to rebuild on a release, and how to serve many variants.
 - [NCBI Datasets CLI Skill](https://clawbio.ai/ClawBio/next/docs/skills/ncbi-datasets/references/ncbi-datasets.md): Use the following knowledge to help users work with the NCBI Datasets CLI tools (datasets and dataformat).
 - [nf-core/rnastructurome parameter reference](https://clawbio.ai/ClawBio/next/docs/skills/nfcore-rnastructurome-wrapper/references/parameters.md): 0. md ## Maintenance section.

@@ -3,17 +3,15 @@ url: https://clawbio.ai/ClawBio/next/docs/reference/security.md
 description: Security principles and best practices for ClawBio skills
 ---
 
-# Security
+# Security policy
 
 ClawBio skills run locally, process sensitive genetic data, and are invoked by AI agents. These are the security principles we follow.
-
-## Security Policy
 
 ClawBio runs bioinformatics skills on a user's own machine, often against that
 user's own genome. A vulnerability here can expose genetic data, so reports are
 handled privately until a fix or mitigation is available.
 
-### Reporting a vulnerability
+## Reporting a vulnerability
 
 Do not open a public issue for a security problem.
 
@@ -29,7 +27,7 @@ a minimal reproduction, and what an attacker gains. A proof of concept against
 the bundled demo data is welcome. Never send real patient or personal genomic
 data in a report.
 
-### What to expect
+## What to expect
 
 ClawBio has one maintainer at present, so these are commitments made in good
 faith, not contractual service levels.
@@ -43,7 +41,7 @@ faith, not contractual service levels.
 * Coordinated disclosure: a public advisory and a CHANGELOG entry are
   published with the fix. Reporters are credited unless they ask not to be.
 
-### Scope
+## Scope
 
 In scope:
 
@@ -68,7 +66,7 @@ Out of scope, please use a normal issue instead:
 * Rate-limit or denial-of-service effects on public APIs caused by running a
   skill in a loop.
 
-### Supported versions
+## Supported versions
 
 Security fixes go into the latest minor release only.
 
@@ -77,7 +75,7 @@ Security fixes go into the latest minor release only.
 | 0.7.x   | Yes       |
 | < 0.7   | No, upgrade to the current release |
 
-### Good-faith research
+## Good-faith research
 
 Research that follows this policy, avoids accessing or destroying other
 people's data, and gives the maintainers reasonable time to respond will be
