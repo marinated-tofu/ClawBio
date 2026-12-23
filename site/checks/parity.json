@@ -164,12 +164,12 @@
         "built": "docs/research/agentic-pgx-benchmark.html"
       },
       {
-        "old": "docs/research/genomebook.md",
-        "built": "docs/research/genomebook.html"
-      },
-      {
         "old": "docs/research/index.md",
-        "built": "docs/research/index.html"
+        "built": "docs/research/index.html",
+        "dropped": {
+          "Mendelian inheritance of behavioural traits in LLM agents.": "Genomebook is not on the site; its files stay in the repository (GENOMEBOOK/).",
+          "Simulated evolution across 100 generations with genetic drift, fitness selection, and social media behaviour.": "Genomebook is not on the site; its files stay in the repository (GENOMEBOOK/)."
+        }
       },
       {
         "old": "docs/skills/equity-scorer.md",

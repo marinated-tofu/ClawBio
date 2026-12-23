@@ -65,7 +65,7 @@ describe('slug and routes', () => {
     expect(routeFor('skills/Top Level.md')).toBe('skills/repo-top-level')
     expect(routeFor('docs/some-note.md')).toBe('guide/notes/some-note')
     expect(routeFor('.github/PULL_REQUEST_TEMPLATE.md')).toBe('contributing/')
-    expect(routeFor('GENOMEBOOK/DATA/SOULS/crick.soul.md')).toBe('guide/genomebook/data/souls/crick.soul')
+    expect(routeFor('GENOMEBOOK/DATA/SOULS/crick.soul.md')).toBe('research/')
     expect(routeFor('commands/analyse.md')).toBe('reference/commands/analyse')
     expect(routeFor('odd/place.md')).toBe('community/repo/odd/place')
   })
@@ -113,8 +113,8 @@ describe('link rewriting', () => {
     expect(sanitize('[a](https://clawbio.github.io/ClawBio/slides/)', 'x.md')).toBe(
       '[a](/presentations/top-1-percent-ai-user/index.html)',
     )
-    expect(sanitize('[a](https://clawbio.ai/slides/genomebook/demo.html)', 'x.md')).toBe(
-      '[a](/presentations/genomebook/demo.html)',
+    expect(sanitize('[a](https://clawbio.ai/slides/pitch/index.html)', 'x.md')).toBe(
+      '[a](/presentations/vc-pitch-2026/index.html)',
     )
   })
 

@@ -62,7 +62,7 @@ export const rewrite = (page: string): string =>
 
 /**
  * Markdown that stays in the repository but is not built: notes for the people working on the site, and the
- * pages of past events (hackathon guide, talk notes, workshops). The Events page is the one page about
+ * pages of past events (hackathon guide, talk notes, workshops) and Genomebook. The Events page is the one page about
  * events; redirects/docs.json sends the old addresses there. Paths are relative to site/.
  */
 export const UNBUILT = [
@@ -70,6 +70,7 @@ export const UNBUILT = [
   'SITE-RULES.md',
   'hackathon/**',
   'presentations/**',
+  'research/genomebook.md',
   'tutorials/*-workshop.md',
   'tutorials/*-workshop-es.md',
 ]
@@ -165,7 +166,11 @@ const deckBackLink = (href: string): string =>
 
 /** Copies the docs' public/ folder to docs/ in the build (home/public/ is already at the root). */
 export function copyDocsPublic(outDir: string): void {
-  cpSync(PUBLIC, join(outDir, 'docs'), { recursive: true })
+  // Genomebook's logo is for research/genomebook.md, which is not built (UNBUILT).
+  cpSync(PUBLIC, join(outDir, 'docs'), {
+    recursive: true,
+    filter: (file) => !file.endsWith('genomebook-logo.jpeg'),
+  })
   const decks = join(outDir, 'docs/presentations')
   const link = deckBackLink(`${base}events/`)
   for (const file of readdirSync(join(PUBLIC, 'presentations'), { recursive: true, encoding: 'utf8' })) {

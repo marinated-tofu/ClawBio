@@ -264,27 +264,6 @@
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
     },
     {
-      "rule": "headings",
-      "page": "^docs/research/genomebook-report-v0\\.2\\.html$",
-      "detail": "^(?:title case: \"Genomebook v0\\.2: Mendelian Skill Inheritance for LLM Agent Populations\"|title case: \"Per-Seed Final Fitness \\(gen 49\\)\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "spelling",
-      "page": "^docs/research/genomebook-report-v0\\.2\\.html$",
-      "detail": "^(?:optimized -> optimised \\(\"-- optimized\"\\))$",
-      "owner": "verbatim",
-      "reason": "Spelling restored word for word from the original page (upstream ClawBio or docs.clawbio.ai). checks/parity.mts holds it to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/research/genomebook\\.html$",
-      "detail": "^(?:title case: \"What We Found \\(8 generations, 626 agents, 792 posts\\)\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
       "rule": "dates",
       "page": "^docs/tutorials/agents-local-to-production\\.html$",
       "detail": "^(?:31 October 2026)$",
@@ -404,13 +383,6 @@
       "reason": "The page title is restored word for word from the original; the menu label in nav.ts (owner: main) keeps its own wording."
     },
     {
-      "rule": "headings",
-      "page": "^docs/guide/genomebook/data/souls/",
-      "detail": "^title case: \"[^\"]+ \\(\\d{4}-(?:\\d{4})?\\)\"",
-      "owner": "rule",
-      "reason": "A scientist's name and years."
-    },
-    {
       "rule": "headings|spelling",
       "page": "^docs/reference/commands/",
       "owner": "rule",
@@ -426,13 +398,6 @@
     {
       "rule": "headings",
       "page": "^docs/tutorials/telegram-bot\\.html$",
-      "detail": "^title case: ",
-      "owner": "rule",
-      "reason": "Generated from a repository file, shown as its author wrote it."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/guide/genomebook/python/plan\\.html$",
       "detail": "^title case: ",
       "owner": "rule",
       "reason": "Generated from a repository file, shown as its author wrote it."
@@ -485,13 +450,6 @@
       "detail": "^29 April 2026$",
       "owner": "verbatim",
       "reason": "docs/CLAWBIO-BRIEF.md's own date, in the format it was written."
-    },
-    {
-      "rule": "images",
-      "page": "^docs/research/genomebook\\.html$",
-      "detail": "genomenook-logo",
-      "owner": "verbatim",
-      "reason": "GENOMEBOOK/README.md's own image tag, which gives only a width; the repository file stays as it is."
     },
     {
       "rule": "python",
