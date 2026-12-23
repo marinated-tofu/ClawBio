@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import shlex
 import sys
-from datetime import datetime, timezone
+from importlib import metadata
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +28,7 @@ from clawbio.common.report import (
 from clawbio.common.reproducibility import (
     ReproCommand,
     ReproPath,
+    write_environment_yml,
     write_portable_commands_sh,
 )
 from clawbio.common.scrna_io import compute_input_checksum, load_count_adata
@@ -35,6 +36,115 @@ from clawbio.common.scrna_io import compute_input_checksum, load_count_adata
 EMBEDDING_ARTIFACT_KEY = "clawbio_scrna_embedding"
 DEFAULT_DOWNSTREAM_REP = "X_scvi"
 DEFAULT_COUNTS_LAYER = "counts"
+SKILL_VERSION = "0.2.0"
+
+
+# check_raw_counts and prepare_genes are the same as in scrna-orchestrator, so both skills accept and refuse the same matrices.
+def check_raw_counts(adata) -> list[str]:
+    """Refuse matrices that are normalised but were not caught by the shared check; return warnings."""
+    from scipy import sparse  # type: ignore
+
+    matrix = sparse.csr_matrix(adata.X).astype(np.float64)
+    matrix.eliminate_zeros()
+    if matrix.nnz == 0:
+        raise ValueError("The expression matrix has no counts.")
+    if not np.isfinite(matrix.data).all():
+        raise ValueError("The expression matrix contains missing or infinite values. Raw counts have none.")
+
+    if float(np.mean(np.abs(matrix.data - np.rint(matrix.data)) > 1e-6)) <= 0.01:
+        largest = matrix.data.max()
+        if largest <= 15 and matrix.shape[1] >= 1000:
+            return [
+                f"The largest value in the matrix is {largest:.0f}. That is low for raw counts: check that the values were not "
+                "log-transformed and rounded."
+            ]
+        return []
+
+    totals = np.asarray(matrix.sum(axis=1)).ravel()
+    totals = totals[totals > 0]
+    same_total = len(totals) >= 5 and totals.std() / totals.mean() < 0.001
+    # In CP10K or CPM data every value of a cell is a whole multiple of that cell's smallest value.
+    rows = np.unique(np.linspace(0, matrix.shape[0] - 1, 200).astype(int))
+    multiples = []
+    for row in rows:
+        values = matrix.data[matrix.indptr[row] : matrix.indptr[row + 1]]
+        if len(values) >= 5:
+            ratio = values / values.min()
+            multiples.append(np.mean(np.abs(ratio - np.rint(ratio)) < 0.01) > 0.99 and abs(values.min() - 1) > 1e-6)
+    if same_total or (multiples and np.mean(multiples) > 0.5):
+        raise ValueError(
+            "The values look normalised by library size (CPM, CP10K or TPM), not raw counts"
+            + (f": every cell sums to about {totals.mean():,.0f}" if same_total else "")
+            + ". Give the raw counts, in X or with --layer."
+        )
+    return [
+        "Many values are not whole numbers. That is expected after ambient-RNA correction or from some quantifiers, and wrong for "
+        "anything else: check where the matrix came from."
+    ]
+
+
+def prepare_genes(adata) -> tuple[Any, list[str]]:
+    """Keep RNA features only, and use gene symbols when the index holds Ensembl IDs."""
+    notes: list[str] = []
+    if "feature_types" in adata.var.columns:
+        kinds = adata.var["feature_types"].astype(str)
+        is_rna = (kinds == "Gene Expression").to_numpy()
+        if is_rna.any() and not is_rna.all():
+            others = ", ".join(sorted(set(kinds[~is_rna])))
+            notes.append(f"{int((~is_rna).sum())} features that are not genes were left out ({others}).")
+            adata = adata[:, is_rna].copy()
+
+    names = pd.Series(adata.var_names.astype(str))
+    if names.str.match(r"ENS[A-Z]*G\d{6,}").mean() > 0.5:
+        for column in ("feature_name", "gene_symbols", "gene_symbol", "gene_name", "gene_names", "symbol"):
+            if column in adata.var.columns:
+                adata = adata.copy()
+                adata.var["gene_ids"] = adata.var_names.astype(str)
+                symbols = adata.var[column].astype("string")
+                adata.var_names = pd.Index(symbols.fillna(pd.Series(names.to_numpy(), index=symbols.index)).astype(str).tolist())
+                adata.var_names_make_unique()
+                notes.append(f"Gene symbols were taken from the `{column}` column, because the index holds Ensembl IDs.")
+                break
+    if not adata.var_names.str.upper().str.startswith("MT-").any():
+        notes.append(
+            "No mitochondrial genes (names starting with MT-) were found, so the mitochondrial filter removed nothing. "
+            "Check the gene names, unless mitochondrial genes were removed on purpose or this is single-nucleus data."
+        )
+    return adata, notes
+
+
+def recommended_epochs(n_cells: int) -> int:
+    """scvi-tools' own default: 400 epochs up to 20,000 cells, then fewer in proportion."""
+    return max(1, min(round(20000 / max(1, n_cells) * 400), 400))
+
+
+def check_batches(adata, batch_key: str) -> list[str]:
+    """Refuse batch columns that cannot be corrected for, and warn when batch and biology coincide."""
+    column = adata.obs[batch_key]
+    missing = int(column.isna().sum())
+    if missing:
+        raise ValueError(f"{missing} cells have no value in `{batch_key}`. Fill them in or remove those cells first.")
+    batches = column.astype(str)
+    sizes = batches.value_counts()
+    if len(sizes) < 2:
+        raise ValueError(f"`{batch_key}` has one value only ({sizes.index[0]}), so there is nothing to integrate. Run without --batch-key.")
+    if len(sizes) > adata.n_obs / 10:
+        raise ValueError(f"`{batch_key}` has {len(sizes)} values for {adata.n_obs} cells. It looks like a cell name, not a batch.")
+    warnings = []
+    small = [f"{name} ({n})" for name, n in sizes.items() if n < 50]
+    if small:
+        warnings.append(f"Batches with fewer than 50 cells are hard to align: {', '.join(small[:10])}.")
+    for name in adata.obs.columns:
+        other = adata.obs[name]
+        if name == batch_key or not 2 <= other.nunique() <= 12:
+            continue
+        pairs = pd.DataFrame({"batch": batches.to_numpy(), "other": other.astype("string").to_numpy()}).dropna().drop_duplicates()
+        if len(pairs) == pairs["batch"].nunique() == pairs["other"].nunique():
+            warnings.append(
+                f"`{batch_key}` and `{name}` split the cells in exactly the same way. If `{name}` is a biological group, correcting for the batch "
+                "removes that biology too, and no method can tell them apart."
+            )
+    return warnings
 
 
 def model_display_name(method: str) -> str:
@@ -158,7 +268,6 @@ def ensure_output_dir(output_dir: Path) -> None:
             f"Output directory already exists and is not empty: {output_dir}. "
             "Choose a new directory."
         )
-    output_dir.mkdir(parents=True, exist_ok=True)
 
 
 def validate_args(args: argparse.Namespace) -> None:
@@ -177,7 +286,7 @@ def validate_args(args: argparse.Namespace) -> None:
             raise ValueError("--unlabeled-category is only supported when --method scanvi.")
     if args.latent_dim < 2:
         raise ValueError("--latent-dim must be >= 2.")
-    if args.max_epochs < 1:
+    if args.max_epochs is not None and args.max_epochs < 1:
         raise ValueError("--max-epochs must be >= 1.")
     if args.n_neighbors < 2:
         raise ValueError("--n-neighbors must be >= 2.")
@@ -223,14 +332,15 @@ def qc_filter(
     return adata, stats
 
 
-def prepare_training_data(adata_counts, n_top_hvg: int) -> tuple[Any, Any, int]:
+def prepare_training_data(adata_counts, n_top_hvg: int, batch_key: str = "") -> tuple[Any, Any, int]:
     """Build full-gene log-normalized data and an HVG raw-count training view."""
     sc = _import_scanpy()
 
     adata_norm_full = adata_counts.copy()
     sc.pp.normalize_total(adata_norm_full, target_sum=1e4)
     sc.pp.log1p(adata_norm_full)
-    sc.pp.highly_variable_genes(adata_norm_full, n_top_genes=n_top_hvg, flavor="seurat")
+    # Ranked within batches, so differences between batches do not crowd out cell-type markers.
+    sc.pp.highly_variable_genes(adata_norm_full, n_top_genes=n_top_hvg, flavor="seurat", batch_key=batch_key or None)
 
     hvg_mask = adata_norm_full.var["highly_variable"].astype(bool).to_numpy()
     n_hvg = int(hvg_mask.sum())
@@ -272,6 +382,7 @@ def prepare_label_obs(
         "n_unlabeled_cells": 0,
         "unlabeled_category_present": False,
         "observed_labels": [],
+        "warnings": [],
     }
     if method != "scanvi":
         return adata, empty_info
@@ -293,6 +404,19 @@ def prepare_label_obs(
 
     normalized_labels = raw_labels.astype(str)
     observed_labels = list(pd.Index(pd.unique(normalized_labels), dtype="object"))
+    known = [label for label in observed_labels if label != unlabeled_category]
+    if len(known) < 2:
+        raise ValueError(f"scANVI needs at least 2 known labels in `{labels_key}`. Found: {', '.join(known) or 'none'}.")
+    label_warnings = []
+    if unlabeled_category not in observed_labels:
+        text = f"No cell has the label `{unlabeled_category}`, so every cell was treated as labelled."
+        likely = [x for x in observed_labels if x.lower() in {unlabeled_category.lower(), "unknown", "unlabeled", "unlabelled", "unassigned", "nan", "na", ""}]
+        if likely:
+            raise ValueError(f"{text} `{likely[0]}` looks like the unlabelled value: pass it with --unlabeled-category.")
+        label_warnings.append(text)
+    rare = [label for label in known if int((normalized_labels == label).sum()) < 10]
+    if rare:
+        label_warnings.append(f"Labels with fewer than 10 cells are learned poorly: {', '.join(rare[:10])}.")
     categories = observed_labels.copy()
     if unlabeled_category not in categories:
         categories.append(unlabeled_category)
@@ -305,6 +429,7 @@ def prepare_label_obs(
         "n_unlabeled_cells": n_unlabeled_cells,
         "unlabeled_category_present": n_unlabeled_cells > 0,
         "observed_labels": observed_labels,
+        "warnings": label_warnings,
     }
 
 
@@ -356,7 +481,7 @@ def train_scanvi_model(
     adata_model,
     labels_key: str,
     unlabeled_category: str,
-    max_epochs: int,
+    max_epochs: int | None,
     accelerator: str,
 ):
     """Refine a trained SCVI model with scANVI supervision."""
@@ -387,6 +512,7 @@ def train_embedding_model(
     max_epochs: int,
     accelerator: str,
     random_state: int,
+    scanvi_epochs: int | None = None,
 ):
     """Train the requested latent model and return the fitted model/device."""
     scvi_model, accelerator_used = train_scvi_model(
@@ -407,7 +533,7 @@ def train_embedding_model(
         adata_model=adata_model,
         labels_key=labels_key,
         unlabeled_category=unlabeled_category,
-        max_epochs=max_epochs,
+        max_epochs=scanvi_epochs,  # None lets scvi-tools choose the short refinement it uses after scVI
         accelerator=accelerator,
     )
     return scanvi_model, accelerator_used
@@ -512,6 +638,12 @@ def compute_batch_mixing_metrics(adata, *, batch_key: str) -> pd.DataFrame:
         max_entropy = np.log2(max(2, int(batches.nunique())))
         entropies.append(entropy / max_entropy if max_entropy > 0 else 0.0)
 
+    # Chance level: what the fraction would be if every cell's neighbours were drawn at random from the whole data set.
+    share = batches.value_counts(normalize=True)
+    expected_cross = float(1 - (share**2).sum())
+    observed_cross = float(np.mean(diff_batch_fractions)) if diff_batch_fractions else 0.0
+    expected_entropy = float(-(share * np.log2(share)).sum() / np.log2(max(2, len(share))))
+
     silhouette_value = np.nan
     if int(batches.nunique()) > 1 and adata.n_obs > int(batches.nunique()):
         try:
@@ -527,18 +659,28 @@ def compute_batch_mixing_metrics(adata, *, batch_key: str) -> pd.DataFrame:
         },
         {
             "metric": "mean_cross_batch_neighbor_fraction",
-            "value": round(float(np.mean(diff_batch_fractions)) if diff_batch_fractions else 0.0, 4),
-            "interpretation": "Higher is better for integration; measures how often neighbors come from other batches.",
+            "value": round(observed_cross, 4),
+            "interpretation": f"Share of neighbors from other batches. Full mixing of these batch sizes gives {expected_cross:.4f}, not 1.",
+        },
+        {
+            "metric": "expected_cross_batch_neighbor_fraction",
+            "value": round(expected_cross, 4),
+            "interpretation": "The value above if batches were fully mixed.",
+        },
+        {
+            "metric": "mixing_relative_to_expected",
+            "value": round(observed_cross / expected_cross, 4) if expected_cross > 0 else "",
+            "interpretation": "0 is no mixing and 1 is full mixing. Batches with different cell types should stay below 1.",
         },
         {
             "metric": "mean_neighbor_batch_entropy",
             "value": round(float(np.mean(entropies)) if entropies else 0.0, 4),
-            "interpretation": "Higher is better for mixing; normalized entropy of batch labels across neighbors.",
+            "interpretation": f"Entropy of batch labels among neighbors, scaled to 0-1. Full mixing of these batch sizes gives {expected_entropy:.4f}.",
         },
         {
             "metric": "batch_silhouette",
             "value": "" if np.isnan(silhouette_value) else round(silhouette_value, 4),
-            "interpretation": "Lower is better for integration; silhouette of batch labels in `X_scvi`.",
+            "interpretation": "Near 0 means the batches overlap in `X_scvi`, near 1 means they are apart.",
         },
     ]
     return pd.DataFrame(metrics)
@@ -596,7 +738,7 @@ def plot_core_figures(
 
 def build_downstream_scrna_command(path: str = "integrated.h5ad") -> str:
     """Return the recommended downstream scRNA command."""
-    return f"clawbio.py run scrna --input {path} --use-rep {DEFAULT_DOWNSTREAM_REP}"
+    return f"python clawbio.py run scrna --input {path} --use-rep {DEFAULT_DOWNSTREAM_REP}"
 
 
 def write_integrated_h5ad(
@@ -615,7 +757,7 @@ def write_integrated_h5ad(
     )
     artifact.uns[EMBEDDING_ARTIFACT_KEY] = {
         "source_skill": "scrna-embedding",
-        "version": "0.1.0",
+        "version": SKILL_VERSION,
         "preferred_rep": DEFAULT_DOWNSTREAM_REP,
         "counts_layer": DEFAULT_COUNTS_LAYER,
         "x_matrix_kind": "log1p_normalized",
@@ -649,12 +791,15 @@ def render_report(
     latent_color_key: str,
     batch_metrics_path: Path | None,
     downstream_command: str,
+    warnings: list[str] | None = None,
+    batch_metrics: dict[str, Any] | None = None,
 ) -> Path:
     """Create markdown report.md."""
     method_name = model_display_name(params["method"])
     header = generate_report_header(
         title="scRNA Embedding Report",
         skill_name="scrna-embedding",
+        skill_version=SKILL_VERSION,
         input_files=[Path(path) for path in input_source["files"]] if input_source else [],
         extra_metadata={
             "Mode": "demo" if is_demo else "input",
@@ -698,7 +843,20 @@ def render_report(
             f"- {unlabeled_note}\n\n"
         )
 
-    body = f"""## Summary
+    warning_section = ""
+    if warnings:
+        warning_section = "## Check These First\n\n" + "\n".join(f"- {warning}" for warning in warnings) + "\n\n"
+    mixing_section = ""
+    if batch_metrics:
+        mixing_section = (
+            "## Batch Mixing\n\n"
+            f"- Neighbors from other batches: **{batch_metrics['mean_cross_batch_neighbor_fraction']}** "
+            f"(full mixing would give {batch_metrics['expected_cross_batch_neighbor_fraction']})\n"
+            f"- Batch silhouette: **{batch_metrics['batch_silhouette']}** (near 0: overlapping, near 1: apart)\n"
+            "- High mixing is not proof of a good result. Check that known cell types are still separate.\n\n"
+        )
+
+    body = f"""{warning_section}## Summary
 
 - Method: **{params["method"]}**
 - Cells before QC: **{qc_stats["n_cells_before"]}**
@@ -716,7 +874,7 @@ def render_report(
 - Colored by: `{latent_color_key}`
 
 {batch_section}
-{label_section}## Tables
+{mixing_section}{label_section}## Tables
 
 - `tables/latent_embeddings.csv`
 {f"- `tables/{batch_metrics_path.name}`" if batch_metrics_path is not None else ""}
@@ -771,7 +929,7 @@ def repro_command_for_bundle(
     max_mt_pct: float,
     n_top_hvg: int,
     latent_dim: int,
-    max_epochs: int,
+    max_epochs: int | None,
     n_neighbors: int,
     random_state: int,
     accelerator: str,
@@ -781,20 +939,21 @@ def repro_command_for_bundle(
         args.append("--demo")
     elif input_source is not None:
         args += ["--input", ReproPath(input_source["input_path"], anchor="auto")]
-    args += ["--output", ReproPath(output_dir, anchor="output_dir")]
+    # A used output folder is refused, so the replay goes to replay/ inside it.
+    args += ["--output", ReproPath(output_dir / "replay", anchor="output_dir")]
     if method != "scvi":
-        args += ["--method", method]
+        args += ["--method", shlex.quote(method)]
     if layer:
-        args += ["--layer", layer]
+        args += ["--layer", shlex.quote(layer)]
     if batch_key:
-        args += ["--batch-key", batch_key]
+        args += ["--batch-key", shlex.quote(batch_key)]
     if labels_key:
-        args += ["--labels-key", labels_key]
+        args += ["--labels-key", shlex.quote(labels_key)]
     if unlabeled_category:
-        args += ["--unlabeled-category", unlabeled_category]
+        args += ["--unlabeled-category", shlex.quote(unlabeled_category)]
     defaults = {
         "--min-genes": 200, "--min-cells": 3, "--max-mt-pct": 20.0,
-        "--n-top-hvg": 2000, "--latent-dim": 10, "--max-epochs": 20,
+        "--n-top-hvg": 2000, "--latent-dim": 10, "--max-epochs": None,
         "--n-neighbors": 15, "--random-state": 0, "--accelerator": "auto",
     }
     values = {
@@ -808,7 +967,7 @@ def repro_command_for_bundle(
     return ReproCommand(
         script_path=Path("skills/scrna-embedding/scrna_embedding.py"),
         args=args,
-        comment="Replay this ClawBio scrna-embedding run",
+        comment="Writes the replayed run to replay/ inside this report folder",
     )
 
 
@@ -826,27 +985,18 @@ def write_reproducibility(
     repro_dir = output_dir / "reproducibility"
     repro_dir.mkdir(parents=True, exist_ok=True)
 
-    env_yml = """name: clawbio-scrna-embedding
-channels:
-  - conda-forge
-  - bioconda
-  - defaults
-dependencies:
-  - python=3.12
-  - scanpy=1.10.2
-  - anndata=0.12.10
-  - numpy=1.26.4
-  - pandas=2.2.2
-  - matplotlib=3.8.4
-  - seaborn=0.13.2
-  - leidenalg=0.10.2
-  - python-igraph=0.11.6
-  - pytorch
-  - pip
-  - pip:
-      - scvi-tools
-"""
-    (repro_dir / "environment.yml").write_text(env_yml, encoding="utf-8")
+    pins = []
+    for package in ("scvi-tools", "torch", "scanpy", "anndata", "numpy", "pandas", "scikit-learn", "matplotlib", "leidenalg", "igraph"):
+        try:
+            pins.append(f"{package}=={metadata.version(package)}")
+        except metadata.PackageNotFoundError:
+            pins.append(package)
+    write_environment_yml(
+        output_dir,
+        env_name="clawbio-scrna-embedding",
+        pip_deps=pins,
+        python_version=f"{sys.version_info.major}.{sys.version_info.minor}",
+    )
 
     write_portable_commands_sh(
         output_dir,
@@ -898,8 +1048,6 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
     ensure_output_dir(output_dir)
     figures_dir = output_dir / "figures"
     tables_dir = output_dir / "tables"
-    figures_dir.mkdir(exist_ok=True)
-    tables_dir.mkdir(exist_ok=True)
 
     adata, input_path, is_demo, demo_source, input_source = load_data(
         args.input,
@@ -907,6 +1055,12 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         args.random_state,
         args.layer,
     )
+    warnings: list[str] = ["This demo used made-up data with made-up gene names."] if is_demo else []
+    warnings.extend(check_raw_counts(adata))
+    adata, gene_notes = prepare_genes(adata)
+    warnings.extend(gene_notes)
+    if args.batch_key and args.batch_key in adata.obs.columns:
+        check_batches(adata, args.batch_key)
     adata, batch_key = prepare_batch_obs(adata, args.batch_key)
     adata_qc, qc_stats = qc_filter(
         adata,
@@ -921,8 +1075,20 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         labels_key=args.labels_key,
         unlabeled_category=args.unlabeled_category,
     )
-    adata_norm_full, adata_model, n_hvg = prepare_training_data(adata_qc, args.n_top_hvg)
+    if batch_key:
+        warnings.extend(check_batches(adata_qc, batch_key))
+    warnings.extend(label_info["warnings"])
+    epochs = args.max_epochs or recommended_epochs(adata_qc.n_obs)
+    if epochs < recommended_epochs(adata_qc.n_obs):
+        warnings.append(
+            f"The model was trained for {epochs} epochs. scvi-tools would use {recommended_epochs(adata_qc.n_obs)} for {adata_qc.n_obs} cells. "
+            "With too few epochs batches can stay fully apart. Use this for a quick look only."
+        )
+    adata_norm_full, adata_model, n_hvg = prepare_training_data(adata_qc, args.n_top_hvg, batch_key)
     adata_model, _ = prepare_batch_obs(adata_model, batch_key)
+    # Shown before training, so they are seen even when training is slow or fails.
+    for warning in warnings:
+        print(f"WARNING: {warning}", file=sys.stderr)
 
     model, accelerator_used = train_embedding_model(
         adata_model,
@@ -931,7 +1097,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         labels_key=label_info["labels_key"] or None,
         unlabeled_category=label_info["unlabeled_category"] or None,
         latent_dim=args.latent_dim,
-        max_epochs=args.max_epochs,
+        max_epochs=epochs,
+        scanvi_epochs=args.max_epochs,
         accelerator=args.accelerator,
         random_state=args.random_state,
     )
@@ -965,9 +1132,17 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         batch_metrics_summary = {
             "n_batches": int(metric_map.get("n_batches", 0)),
             "mean_cross_batch_neighbor_fraction": metric_map.get("mean_cross_batch_neighbor_fraction", ""),
+            "expected_cross_batch_neighbor_fraction": metric_map.get("expected_cross_batch_neighbor_fraction", ""),
+            "mixing_relative_to_expected": metric_map.get("mixing_relative_to_expected", ""),
             "mean_neighbor_batch_entropy": metric_map.get("mean_neighbor_batch_entropy", ""),
             "batch_silhouette": metric_map.get("batch_silhouette", ""),
         }
+        relative = metric_map.get("mixing_relative_to_expected", "")
+        if relative != "" and relative < 0.3:
+            warnings.append(
+                f"The batches are still largely apart after integration ({relative:.0%} of full mixing). Either the model needs more training or the "
+                "batches hold different cell types."
+            )
     figure_paths = plot_core_figures(
         adata_latent,
         figures_dir,
@@ -987,7 +1162,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         "max_mt_pct": args.max_mt_pct,
         "n_top_hvg": args.n_top_hvg,
         "latent_dim": args.latent_dim,
-        "max_epochs": args.max_epochs,
+        "max_epochs": epochs,
         "n_neighbors": args.n_neighbors,
         "accelerator": args.accelerator,
         "random_state": args.random_state,
@@ -1013,6 +1188,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         latent_color_key=latent_color_key,
         batch_metrics_path=batch_metrics_path,
         downstream_command=downstream_command,
+        warnings=warnings,
+        batch_metrics=batch_metrics_summary,
     )
 
     tables_written = [path.name for path in table_paths.values()]
@@ -1020,7 +1197,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
     write_result_json(
         output_dir=output_dir,
         skill="scrna-embedding",
-        version="0.1.0",
+        version=SKILL_VERSION,
         summary={
             "method": args.method,
             "input_format": input_source["format"] if input_source else "demo",
@@ -1034,6 +1211,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
             "genes_after_qc": qc_stats["n_genes_after"],
             "n_hvg": n_hvg,
             "latent_dim": args.latent_dim,
+            "max_epochs": epochs,
             "accelerator_used": accelerator_used,
             "latent_plot_color_by": latent_color_key,
             "batch_mixing": batch_metrics_summary,
@@ -1054,6 +1232,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
             "genes_after_qc": qc_stats["n_genes_after"],
             "n_hvg": n_hvg,
             "latent_dim": args.latent_dim,
+            "max_epochs": epochs,
             "accelerator_used": accelerator_used,
             "latent_plot_color_by": latent_color_key,
             "batch_mixing": batch_metrics_summary,
@@ -1065,6 +1244,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
             "preferred_downstream_rep": DEFAULT_DOWNSTREAM_REP,
             "downstream_scrna_command": downstream_command,
             "demo_source": demo_source if is_demo else "not_demo",
+            "warnings": warnings,
             "disclaimer": DISCLAIMER,
         },
         input_checksum=compute_input_checksum(input_source),
@@ -1085,6 +1265,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         "output_dir": output_dir,
         "n_cells_after": qc_stats["n_cells_after"],
         "input_path": input_path,
+        "warnings": warnings,
     }
 
 
@@ -1115,7 +1296,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-mt-pct", type=float, default=20.0, help="Maximum mitochondrial percentage")
     parser.add_argument("--n-top-hvg", type=int, default=2000, help="Number of highly variable genes")
     parser.add_argument("--latent-dim", type=int, default=10, help="Latent dimensionality for scVI/scANVI")
-    parser.add_argument("--max-epochs", type=int, default=20, help="Maximum scVI/scANVI training epochs")
+    parser.add_argument(
+        "--max-epochs", type=int, default=None, help="Training epochs. Default: the scvi-tools rule, 400 up to 20,000 cells and fewer above that"
+    )
     parser.add_argument("--n-neighbors", type=int, default=15, help="Neighbors for graph construction")
     parser.add_argument("--random-state", type=int, default=0, help="Random seed")
     parser.add_argument(
@@ -1143,6 +1326,8 @@ def main() -> None:
     print(f"  Report: {result['report_path']}")
     print(f"  Output: {result['output_dir']}")
     print(f"  Cells after QC: {result['n_cells_after']}")
+    if result["warnings"]:
+        print(f"  {len(result['warnings'])} warnings: see 'Check These First' in the report")
 
 
 if __name__ == "__main__":

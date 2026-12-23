@@ -1,0 +1,4 @@
+metric,value,interpretation
+n_batches,2,Number of observed batch labels.
+mean_cross_batch_neighbor_fraction,0.171,Share of neighbors from other batches.
+batch_silhouette,0.012,"Near 0 means the batches overlap, near 1 means they are apart."
