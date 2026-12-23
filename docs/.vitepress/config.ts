@@ -55,10 +55,11 @@ const rebase = (html: string, docs: boolean): string =>
   })
 
 /**
- * A docs page's root-relative image sources point into the docs' public/ folder as /docs/<file>;
+ * A docs page's root-relative image and clip sources point into the docs' public/ folder as /docs/<file>;
  * the clawbio:docs-public plugin keeps that URL (under the base) rather than bundling a copy.
  */
-const rebaseImages = (html: string): string => html.replaceAll(/(<img\b[^>]*?\bsrc=")\/(?!\/|docs\/)/gu, '$1/docs/')
+const rebaseImages = (html: string): string =>
+  html.replaceAll(/(?<=<(?:img|video)\b[^>]*?\s(?:src|poster)=")\/(?!\/|docs\/)/gu, '/docs/')
 
 export default defineConfig({
   title: 'ClawBio',

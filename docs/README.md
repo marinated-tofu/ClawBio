@@ -69,6 +69,13 @@ in any page, code blocks included, and an unknown key fails the build.
 The theme is VitePress' own with ClawBio's colours, type and components. Dark is the default; light is
 black on white with one green.
 
+The design system's own pages are in `design-system/`: the colours, the spacing and the corners they
+show are read from `tokens.css` at build time (`.vitepress/data/design-tokens.ts`),
+and a page that names a token `tokens.css` does not have fails the build.
+
+A short silent clip is written as an image, `![What it shows](/assets/clip.mp4)`, with a `.webp` poster of the
+same name beside it (`.vitepress/md-clips.ts`).
+
 ### Design tokens
 
 `.vitepress/theme/tokens.css` holds every raw value, in three layers: a palette

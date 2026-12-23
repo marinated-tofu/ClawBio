@@ -165,6 +165,7 @@ haplotyping
 heim
 Heinner
 hemocromatosis
+heteroatoms
 heterocigoto
 heterocigotos
 HGNC
@@ -346,6 +347,8 @@ sobrescribirlo
 sooraj
 Sopathy
 SRPK
+sparkline
+sparklines
 stanford
 STMN
 suplementación

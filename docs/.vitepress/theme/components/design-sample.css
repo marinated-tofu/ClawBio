@@ -1,0 +1,203 @@
+/* DesignSample.vue: the design system's controls. */
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-12);
+  align-items: center;
+  margin: var(--cb-space-16) 0;
+  padding: var(--cb-space-24);
+  border: var(--cb-border-width) solid var(--cb-border);
+  font-size: var(--cb-font-size-14);
+}
+
+.button button {
+  height: var(--cb-space-36);
+  padding: 0 var(--cb-space-16);
+  border: var(--cb-border-width) solid transparent;
+  border-radius: var(--cb-radius-sm);
+  font-weight: var(--cb-weight-title);
+  color: var(--cb-text);
+}
+
+.button .small {
+  height: var(--cb-logo-height);
+  padding: 0 var(--cb-space-12);
+  font-size: var(--cb-font-size-13);
+}
+
+.button .primary {
+  color: var(--cb-on-accent);
+  background: var(--cb-accent);
+}
+
+.button .primary:hover {
+  background: var(--cb-accent-hover);
+}
+
+.button .secondary {
+  color: var(--cb-bg);
+  background: var(--cb-text);
+}
+
+.button .outline {
+  border-color: var(--cb-border);
+  background: var(--cb-raised);
+}
+
+.button .outline:hover {
+  border-color: var(--cb-border-strong);
+}
+
+.button .ghost:hover {
+  background: var(--cb-bg-3);
+}
+
+.button .danger {
+  color: var(--cb-danger);
+  background: var(--cb-danger-soft);
+}
+
+.button button:disabled {
+  color: var(--cb-text-muted);
+  background: var(--cb-bg-3);
+}
+
+.field,
+.choice {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.field {
+  gap: var(--cb-space-6);
+}
+
+.field label {
+  font-weight: var(--cb-weight-title);
+  color: var(--cb-text);
+}
+
+.field input {
+  width: 100%;
+  max-width: var(--cb-graph-card);
+  height: var(--cb-space-36);
+  padding: 0 var(--cb-space-12);
+  border: var(--cb-border-width) solid var(--cb-input-border);
+  border-radius: var(--cb-radius-md);
+  color: var(--cb-text);
+  background: var(--cb-bg-2);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--cb-danger);
+}
+
+.field small {
+  font-size: var(--cb-font-size-13);
+  color: var(--cb-text-muted);
+}
+
+.field .wrong {
+  color: var(--cb-danger);
+}
+
+.choice label {
+  display: flex;
+  gap: var(--cb-space-12);
+  align-items: center;
+  min-height: var(--cb-target-min);
+}
+
+.checkbox,
+.switch {
+  display: grid;
+  flex: none;
+  width: var(--cb-space-20);
+  height: var(--cb-space-20);
+  border: var(--cb-border-width) solid var(--cb-input-border);
+  border-radius: var(--cb-radius-sm);
+  background: var(--cb-bg-2);
+  appearance: none;
+}
+
+.switch {
+  width: var(--cb-space-36);
+}
+
+.checkbox:checked,
+.switch:checked {
+  border-color: var(--cb-accent);
+  background: var(--cb-accent);
+}
+
+/* the square that slides across a switch, and a checkbox's tick */
+.checkbox::before,
+.switch::before {
+  width: var(--cb-space-12);
+  height: var(--cb-space-12);
+  margin: auto var(--cb-space-2);
+  background: var(--cb-text-muted);
+  content: '';
+}
+
+.checkbox::before {
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+  margin: auto;
+  background: transparent;
+}
+
+.switch:checked::before {
+  margin-inline-start: auto;
+}
+
+.checkbox:checked::before,
+.switch:checked::before {
+  background: var(--cb-on-accent);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--cb-field-min)), 1fr));
+  align-items: stretch;
+}
+
+.tile {
+  display: grid;
+  gap: var(--cb-space-8);
+  align-content: start;
+  padding: var(--cb-space-16);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-sm);
+  background: var(--cb-raised);
+}
+
+.tile:hover {
+  border-color: var(--cb-border-strong);
+}
+
+.tile.chosen {
+  border-color: var(--cb-accent);
+  background: var(--cb-accent-soft);
+}
+
+.card .tile span,
+.card .tile small {
+  font-size: var(--cb-font-size-12);
+  color: var(--cb-text-body);
+}
+
+.card .tile span {
+  letter-spacing: var(--cb-tracking-meta);
+  text-transform: uppercase;
+}
+
+.tile b {
+  font-family: var(--cb-font-heading);
+  font-size: var(--cb-font-size-16);
+  color: var(--cb-text);
+}
+
+.vp-doc .tile p {
+  margin: 0;
+  line-height: var(--cb-leading-normal);
+}

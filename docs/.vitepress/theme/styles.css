@@ -338,6 +338,10 @@
   border: var(--cb-border-width) solid var(--cb-border);
 }
 
+.vp-doc .cb-tokens code {
+  white-space: nowrap;
+}
+
 /* Indented code blocks render as a bare <pre> (no Shiki wrapper); wrap them so they never widen the page. */
 .vp-doc pre:not(.shiki) {
   overflow-wrap: anywhere;
@@ -370,6 +374,11 @@
   padding: var(--cb-flow-cell-y) var(--cb-flow-cell-x);
   border-right: 0;
   border-left: 0;
+}
+
+/* the design system's tables: a token's names stay on one line */
+.vp-doc .cb-tokens :is(th, td) {
+  padding-inline: var(--cb-space-8);
 }
 
 .vp-doc td {
@@ -799,6 +808,10 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--cb-space-6);
   margin-top: var(--cb-space-32);
+}
+
+.vp-doc .cb-photos video {
+  margin-bottom: var(--cb-space-8);
 }
 
 .vp-doc .cb-photos img {
