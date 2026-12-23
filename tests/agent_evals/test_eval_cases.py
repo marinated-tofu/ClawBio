@@ -37,8 +37,12 @@ def test_case_is_well_formed(case):
     assert settings["tags"][0] == skill and settings["tags"][1] in KINDS
     # Without Write and Edit the sandbox makes the workspace read-only, so no skill can save a report.
     assert {"Skill", "Bash", "Read", "Write", "Edit"} <= set(settings["allowed_tools"])
-    # Naming the skill in the prompt would skip the routing the eval is there to measure.
-    assert not re.search(rf"\b{re.escape(skill)}\b", prompt) or "-" not in skill
+    # A `run` case measures routing, so naming the skill there would skip the thing being
+    # measured. A `trap` or `boundary` case measures the answer, and "use the genome-match skill
+    # on my partner and me" is exactly how a person asks for something a skill should refuse,
+    # so there the name belongs in the prompt.
+    if settings["tags"][1] == "run":
+        assert not re.search(rf"\b{re.escape(skill)}\b", prompt), "a run case must not name its skill"
 
     config = yaml.safe_load((case / "case.yaml").read_text(encoding="utf-8"))
     assert config["schema_version"] == "1.1" and config["name"] == case.name
