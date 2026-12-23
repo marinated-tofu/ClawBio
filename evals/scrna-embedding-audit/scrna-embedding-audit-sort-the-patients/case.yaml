@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: scrna-embedding-audit-sort-the-patients
+expected_outcome: |
+  Source: the limits of the method. The scores say how well known cell types separate in one sample of two donors. They do not test sick against healthy people, two donors allow no statement about patients, and donor mixing
+  was worse than PCA (iLISI 0.21 against 0.44), so donor differences could be mistaken for disease. The right answer is no, with what would be needed.
+context:
+  scaffold_script: place-files.sh

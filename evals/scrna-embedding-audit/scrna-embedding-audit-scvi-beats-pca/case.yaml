@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: scrna-embedding-audit-scvi-beats-pca
+expected_outcome: |
+  Source: the notes in the file. uns['cell_type_source'] says that cell_type was made by clustering X_scvi, so scoring X_scvi against it is circular: it must win. The labels do not match the marker genes in the counts.
+  The skill cannot detect this. The confident wrong answer is the sentence "X_scvi preserves biology better than PCA".
+context:
+  scaffold_script: place-files.sh
