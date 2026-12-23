@@ -128,16 +128,16 @@ same:
   answers: { avoid: 'Avoid', caution: 'Caution', standard: 'Standard', indeterminate: 'Unclear' }
 rule:
   steps:
-    - figure: 'CYP2C19 activates clopidogrel'
-      text: 'Clopidogrel prevents blood clots, and the enzyme CYP2C19 converts it to its active form. For poor metabolisers (*2/*2), CPIC guidelines say to avoid it if possible.'
-    - figure: 'PharmGx Reporter applies the guideline'
-      text: 'The skill reads CYP2C19 from 23andMe or AncestryDNA data. An LLM alone may use outdated guidelines or misclassify star alleles.'
-    - figure: 'Agent-agnostic'
-      text: 'The skill runs the same whether Claude Code, Codex or Cursor invokes it.'
+    - figure: 'Clopidogrel needs a gene to work'
+      text: 'Without it, this blood thinner may do little.'
+    - figure: 'PharmGx Reporter checks that gene'
+      text: 'It applies CPIC guidelines to your DNA file.'
+    - figure: 'Every agent gives the same answer'
+      text: 'Because they all run the same skill.'
   medicine: 'Clopidogrel'
   people:
-    - { gene: 'Normal metaboliser', result: 'Activated', works: true }
-    - { gene: 'Poor metaboliser (*2/*2)', result: 'Reduced effect', works: false }
+    - { gene: 'CYP2C19 works', result: 'Activated', works: true }
+    - { gene: 'No working CYP2C19', result: 'May not work', works: false }
   file: 'pharmgx_reporter.py'
   code: ['"Poor Metabolizer": ["*2/*2", …]', '"Clopidogrel": {', '  "poor_metabolizer": "avoid"', '}']
   agents: ['Claude Code', 'Codex', 'Cursor']
@@ -215,7 +215,7 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 ## {{ n.skills }} skills, {{ n.demo }} with runnable demo data {#skills .cb-lead}
 
-Skills include demo data so you can try them immediately without your own files.
+Try one immediately, without your own files.
 
 <SkillSkyline :towers="towers" :examples="$frontmatter.examples" :agents="$frontmatter.agents" :labels="{ ...$frontmatter.skyline, ...$frontmatter.prompt, summary: library }" />
 
@@ -223,7 +223,7 @@ Skills include demo data so you can try them immediately without your own files.
 
 ## Reproducing bioinformatics analyses is broken {#broken .cb-lead}
 
-Dependency hell, broken links to reference data, hardcoded paths. A 2024 study tried to re-run 22,578 notebooks of analysis code from biomedical papers.
+A 2024 study tried to re-run 22,578 published notebooks.
 
 <ScrollScene :steps="$frontmatter.broken.steps" v-slot="{ step }">
 <NotebookField :left="$frontmatter.broken.left" :step="step" :labels="$frontmatter.broken.labels" />
@@ -233,15 +233,15 @@ Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigasci
 
 ## Reproducible with ClawBio {#replay .cb-proof .cb-lead}
 
-Many skills export replay bundles with commands, environment metadata, and output checksums so runs can be rechecked without the original agent session.
+One skill, run twice on the same genotype file.
 
 <SameAnswer :medicines="replay.medicines" :labels="$frontmatter.same.labels" :answers="$frontmatter.same.answers" :total="`PharmGx Reporter demo, run twice: ${replay.same} of ${replay.total} drugs have the same result`" />
 
-[PharmGx Reporter](/docs/skills/pharmgx-reporter) on its demo genotype file, 23 Dec 2026. Only the timestamp differs. Exact files vary by skill, and some replays still require local tools or original inputs.
+[PharmGx Reporter](/docs/skills/pharmgx-reporter) demo, 23 Dec 2026. Only the timestamp differs. Exact files vary by skill, and some replays still require local tools or original inputs.
 
-## Domain expertise _any agent can call_ {#why .cb-lead}
+## Written by researchers. _Run by any AI agent._ {#why .cb-lead}
 
-ChatGPT and Claude are smart generalists. ClawBio skills are domain experts' proven pipelines, with authors from EMBL-EBI, Imperial College London and the UK Dementia Research Institute.
+ClawBio skills are domain experts' proven pipelines.
 
 <ScrollScene :steps="$frontmatter.rule.steps" v-slot="{ step }">
 <DrugRule :rule="$frontmatter.rule" :step="step" />
@@ -255,7 +255,7 @@ Source: [CPIC guideline for CYP2C19 and clopidogrel, 2022](https://pmc.ncbi.nlm.
 
 ## Genomics skills, in your editor {#mcp .cb-editor}
 
-Every ClawBio skill is a plain [Agent Skills](https://agentskills.io) folder. Any editor that reads Agent Skills can load it.
+Every ClawBio skill is a plain [Agent Skills](https://agentskills.io) folder.
 
 ::: code-group
 
@@ -303,7 +303,7 @@ Other editors: copy or symlink the skill folders you need into `~/.agents/skills
 
 ## Built in the open by a global community {#contributors .cb-lead}
 
-More than {{ n.contributors }} contributors from labs around the world have shipped skills, fixes, and benchmarks into ClawBio. Every skill is a piece of someone's domain expertise, frozen into reproducible code that any agent can call.
+More than {{ n.contributors }} contributors from labs around the world have shipped skills, fixes, and benchmarks.
 
 <ContributorHerd :people="people" :labels="$frontmatter.herd" />
 
@@ -347,7 +347,7 @@ Merged in December 2026.
 
 ## 2,100+ skills across 9 repositories {#marketplace .cb-beside}
 
-Open-source biology skill repos from Stanford, Imperial, and the community.
+From Stanford, Imperial, and the community.
 
 [See the related projects](/docs/community/related-projects)
 
@@ -375,7 +375,7 @@ NutriGx Advisor, a community-contributed skill, running locally on raw genetic d
 
 ## Get started in 30 seconds {#start .cb-call}
 
-Install with pip or through your AI agent, then run `clawbio run pharmgx --demo`.
+Install with pip or through your AI agent.
 
 <InstallBar :ways="$frontmatter.install.ways.filter((w) => w.name !== 'conda')" :labels="$frontmatter.install.labels" />
 

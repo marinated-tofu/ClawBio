@@ -81,7 +81,12 @@
         "Every skill includes demo data.": "The install tabs and the open skill folder in the editor section show it.",
         "# Option 3: Claude Code plugin": "The install tabs and the open skill folder in the editor section show it.",
         "# Option 4: Agent Skills (Cursor, VS Code, Codex, Zed)": "The install tabs and the open skill folder in the editor section show it.",
-        "Dead links to reference data": "The section's introduction says it in a list."
+        "Dead links to reference data": "The section's introduction says it in a list.",
+        "ChatGPT and Claude are smart generalists.": "Shortened to one line under the heading; the picture below shows the rest.",
+        "Many skills export replay bundles with commands, environment metadata, and output checksums so runs can be rechecked without the original agent session.": "Shortened to one line under the heading; the picture below shows the rest.",
+        "contributors from labs around the world have shipped skills, fixes, and benchmarks into ClawBio.": "Shortened to one line under the heading; the picture below shows the rest.",
+        "Every skill is a piece of someone's domain expertise, frozen into reproducible code that any agent can call.": "Shortened to one line under the heading; the picture below shows the rest.",
+        "Open-source biology skill repos from Stanford, Imperial, and the community.": "Shortened to one line under the heading."
       }
     },
     {
