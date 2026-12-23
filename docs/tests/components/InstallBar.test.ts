@@ -62,6 +62,21 @@ describe('install bar', () => {
     w.unmount()
   })
 
+  it('offers the ways as a menu when it is compact', async () => {
+    expect.hasAssertions()
+
+    write.mockResolvedValue()
+    const w = mount(InstallBar, { props: { ...props, compact: true } })
+    await w.get('select').setValue('1')
+    await w.get('.copy').trigger('click')
+    await flushPromises()
+
+    expect(w.find('.ways').exists()).toBe(false)
+    expect(write).toHaveBeenCalledWith(expect.stringMatching(/^Download ClawBio/u))
+
+    w.unmount()
+  })
+
   it('goes to the prompt on the page when the browser refuses the clipboard', async () => {
     expect.hasAssertions()
 

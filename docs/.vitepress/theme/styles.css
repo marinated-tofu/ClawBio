@@ -746,11 +746,7 @@
 }
 
 .vp-doc .hero .cb-actions {
-  justify-content: center;
-}
-
-.vp-doc .hero :is(.install, .cb-actions) {
-  margin-top: var(--cb-space-32);
+  margin: 0;
 }
 
 /* ---------- the community page (community/index.md): its numbers, photographs and Slack band ---------- */

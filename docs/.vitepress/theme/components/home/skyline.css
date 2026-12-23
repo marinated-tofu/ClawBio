@@ -1,98 +1,10 @@
 /* SkillSkyline.vue */
 
-/* the question and the skyline in one frame */
+/* the picture and its key in one frame */
 figure {
   margin: var(--cb-space-32) 0 var(--cb-space-48);
   border: var(--cb-border-width) solid var(--cb-border);
   background: var(--cb-bg);
-}
-
-.ask {
-  display: flex;
-  gap: var(--cb-space-16);
-  align-items: center;
-  padding: var(--cb-space-20) var(--cb-space-24);
-  border-bottom: var(--cb-border-width) solid var(--cb-border);
-  background: var(--cb-bg-2);
-}
-
-.words {
-  flex: 1;
-  min-width: 0;
-}
-
-.vp-doc .typed {
-  min-height: var(--cb-space-32);
-  margin: 0;
-  font-size: var(--cb-font-size-20-8);
-  line-height: var(--cb-leading-normal);
-  color: var(--cb-text);
-}
-
-.caret {
-  display: inline-block;
-  width: var(--cb-border-width-2);
-  height: var(--cb-space-20);
-  margin-inline-start: var(--cb-border-width);
-  vertical-align: text-bottom;
-  background: var(--cb-accent);
-  animation: caret var(--cb-duration-1000) steps(1) infinite;
-}
-
-.vp-doc .ran {
-  min-height: var(--cb-space-24);
-  margin: var(--cb-space-4) 0 0;
-  font-size: var(--cb-font-size-14);
-  line-height: var(--cb-leading-normal);
-}
-
-/* the skill's name in its tower's colour */
-.ran b {
-  font-weight: var(--cb-weight-title);
-  color: var(--theme, var(--cb-text));
-}
-
-.tick::before {
-  margin-inline-end: var(--cb-space-8);
-  color: var(--cb-accent);
-  content: '✓' / '';
-}
-
-.result::before {
-  content: ' · ';
-}
-
-.where {
-  font-size: var(--cb-font-size-13);
-}
-
-.where,
-.vp-doc .ran {
-  color: var(--cb-text-muted);
-}
-
-.next {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--cb-space-36);
-  height: var(--cb-space-36);
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
-}
-
-.next::before {
-  content: '↑' / '';
-}
-
-.next:hover {
-  background: var(--cb-accent-hover);
-}
-
-@keyframes caret {
-  50% {
-    opacity: 0;
-  }
 }
 
 @keyframes hop {
@@ -177,30 +89,29 @@ figcaption {
   color: var(--cb-text-muted);
 }
 
+/* the skill whose turn it is, its name in its tower's colour */
+.turn {
+  margin-inline-start: auto;
+}
+
+.turn b {
+  color: var(--theme);
+}
+
+.turn b::after {
+  content: ' · ';
+}
+
 /* On a phone the towers lie down: a row to a theme. */
 @media (width <= 768px) {
-  .ask {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    padding: var(--cb-space-16);
-  }
-
-  /* room for two lines each, so nothing below moves */
-  .words {
-    flex-basis: 100%;
-  }
-
-  .vp-doc .typed {
-    min-height: calc(2 * var(--cb-space-24));
-    font-size: var(--cb-font-size-16);
-  }
-
-  .vp-doc .ran {
-    min-height: calc(2 * var(--cb-space-24));
-  }
-
   figcaption {
     padding: var(--cb-space-16);
+  }
+
+  /* room for two lines, so nothing below moves */
+  .turn {
+    flex-basis: 100%;
+    min-height: var(--cb-space-48);
   }
 
   .skyline {
@@ -243,7 +154,6 @@ figcaption {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .caret,
   .rex-seat {
     animation: none;
   }

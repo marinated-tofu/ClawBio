@@ -197,16 +197,20 @@ const showcase = [
 const library = `${n.skills} skills in ${towers.length} themes: ${towers.map((t) => `${t.name} ${t.skills}`).join(', ')}.`
 </script>
 
-<HelixHero>
+<HelixHero :examples="$frontmatter.examples" :agents="$frontmatter.agents" :labels="$frontmatter.prompt">
 
 # The first _bioinformatics-native_ AI agent skill library
 
 ClawBio is where biological AI gets its skills: a curated, reproducible, open repository any agent can call.
 
-<InstallBar :ways="$frontmatter.install.ways" :labels="$frontmatter.install.labels" />
+<template #actions>
+
+<InstallBar compact :ways="$frontmatter.install.ways" :labels="$frontmatter.install.labels" />
 
 [Read the docs](/docs/){.md-button .md-button--primary}
 [Browse skills](/docs/skills/){.md-button}
+
+</template>
 
 </HelixHero>
 
@@ -218,7 +222,7 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 Try one immediately, without your own files.
 
-<SkillSkyline :towers="towers" :examples="$frontmatter.examples" :agents="$frontmatter.agents" :labels="{ ...$frontmatter.skyline, ...$frontmatter.prompt, summary: library }" />
+<SkillSkyline :towers="towers" :examples="$frontmatter.examples" :labels="{ ...$frontmatter.skyline, summary: library }" />
 
 <PixelCards :cards="showcase" layout="row" />
 

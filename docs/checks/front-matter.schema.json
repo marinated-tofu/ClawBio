@@ -109,7 +109,7 @@
       }
     },
     "prompt": {
-      "description": "The typed question's labels (SkillSkyline).",
+      "description": "The prompt box's labels (HelixHero).",
       "type": "object",
       "additionalProperties": false,
       "required": ["next", "where", "ran"],
@@ -129,7 +129,7 @@
       }
     },
     "examples": {
-      "description": "What is typed above the skyline of skills: the question, the skill that answers and its result.",
+      "description": "What the prompt box types and the skyline lights up: the question, the skill that answers and its result.",
       "type": "array",
       "minItems": 1,
       "items": {
