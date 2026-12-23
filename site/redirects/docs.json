@@ -36,7 +36,6 @@
   "/docs/hackathon/submit": "/docs/tutorials/build-a-skill#test-and-submit",
   "/docs/community/security-audit": "/docs/community/changelog",
   "/docs/community/remediation-plan": "/docs/benchmarks/remediation-plan",
-  "/docs/community/retired": "/docs/guide/concepts/skill-lifecycle#retired-skills",
   "/docs/deployment/docker": "/docs/deployment/#docker-deployment",
   "/docs/deployment/railway": "/docs/deployment/#railway-deployment",
   "/docs/deployment/private-cloud": "/docs/deployment/#private-cloud-deployment",

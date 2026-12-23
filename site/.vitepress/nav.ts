@@ -76,7 +76,14 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
     {
       text: 'Docs',
       link: '/docs/',
-      folders: ['/docs/guide/', '/docs/deployment/', '/docs/tutorials/', '/docs/reference/'],
+      folders: [
+        '/docs/guide/',
+        '/docs/deployment/',
+        '/docs/tutorials/',
+        '/docs/reference/',
+        '/docs/contributing/',
+        '/docs/community/',
+      ],
       groups: [
         group('Getting started', [
           ['Start here', '/docs/'],
@@ -91,6 +98,19 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['Data handling: what leaves your machine', '/docs/guide/concepts/data-handling'],
           ['Reproducibility guide', '/docs/guide/concepts/reproducibility'],
           ['Reference genome -- Corpas 30x WGS', '/docs/guide/concepts/reference-genome'],
+        ]),
+        group('Contributing and project', [
+          ['Contributing to ClawBio', '/docs/contributing/'],
+          ['Build a skill', '/docs/tutorials/build-a-skill'],
+          ['Author a skill', '/docs/contributing/author-journey'],
+          ['Integrate a framework', '/docs/contributing/framework-integration'],
+          ['Governance', '/docs/community/governance'],
+          ['Maintainers', '/docs/community/maintainers'],
+          ['Security policy', '/docs/reference/security'],
+          ['Changelog', '/docs/community/changelog'],
+          ['Retired skills', '/docs/community/retired'],
+          ['ClawBio brief', '/docs/community/brief'],
+          ['License', '/docs/community/license'],
         ]),
         group('Tutorials', [
           ['Tutorials', '/docs/tutorials/'],
@@ -119,10 +139,10 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
           ['SKILL.md specification', '/docs/reference/skillmd-spec'],
           ['CLI reference', '/docs/reference/cli'],
           ['MCP server (deprecated)', '/docs/reference/mcp'],
-          ['Security', '/docs/reference/security'],
         ]),
         ...generated(folders['/guide/']),
         ...generated(folders['/reference/']),
+        ...generated(folders['/community/']),
       ],
     },
     {
@@ -186,24 +206,13 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
     {
       text: 'Community',
       link: '/docs/community/',
-      folders: ['/docs/community/', '/docs/contributing/', '/docs/research/'],
+      folders: ['/docs/research/'],
       groups: [
         group('Community', [
           ['Community', '/docs/community/'],
-          ['Governance', '/docs/community/governance'],
-          ['Maintainers', '/docs/community/maintainers'],
           ['Contributors', '/docs/community/contributors'],
-          ['Changelog', '/docs/community/changelog'],
           ['Genomics skills, in your editor. No bridge required', '/releases/v0.7.0/'],
-          ['License', '/docs/community/license'],
-          ['ClawBio brief', '/docs/community/brief'],
           ['Related projects', '/docs/community/related-projects'],
-        ]),
-        group('Contributing', [
-          ['Contributing to ClawBio', '/docs/contributing/'],
-          ['Build a skill', '/docs/tutorials/build-a-skill'],
-          ['Author a skill', '/docs/contributing/author-journey'],
-          ['Integrate a framework', '/docs/contributing/framework-integration'],
         ]),
         group('Research', [
           ['Research projects', '/docs/research/'],
@@ -215,7 +224,6 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
             '/docs/research/genomebook-report-v0.2',
           ],
         ]),
-        ...generated(folders['/community/']),
       ],
     },
   ]
@@ -314,7 +322,11 @@ export function sideBar(tree: readonly NavSection[]): DefaultTheme.SidebarMulti 
   // VitePress writes the whole sidebar once per key into every page's site data.
   const pages = tree.flatMap((s) =>
     s.groups.flatMap((g) =>
-      g.items.filter((i) => i.link.startsWith('/docs/') && byFolder(i.link) !== s).map((i) => [i.link, s] as const),
+      g.items
+        .filter((i) => i.link.startsWith('/docs/') && byFolder(i.link) !== s)
+        // A folder's own page (/docs/community/) in another section than the folder: its file's name, so
+        // the key is not the folder's.
+        .map((i) => [folders.some(([f]) => f === i.link) ? `${i.link}index` : i.link, s] as const),
     ),
   )
   const out: DefaultTheme.SidebarMulti = {}

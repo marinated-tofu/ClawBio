@@ -74,6 +74,7 @@ const SYNCED: Record<string, string> = {
   'MAINTAINERS.md': 'community/maintainers',
   'REMEDIATION-PLAN.md': 'benchmarks/remediation-plan',
   'CHANGELOG.md': 'community/changelog',
+  'RETIRED.md': 'community/retired',
   'GENOMEBOOK/REPORT-v0.2.md': 'research/genomebook-report-v0.2',
   // A sample report of the equity-scorer skill: listed under that skill's "More files".
   'examples/demo_report/report.md': 'skills/equity-scorer/heim-demo-report',
@@ -92,14 +93,13 @@ export const MERGED: Record<string, { route: string; fragment?: string; demote?:
   'docs/genomebook.md': { route: 'research/genomebook' },
   'GENOMEBOOK/README.md': { route: 'research/genomebook', fragment: 'genomebook', demote: true },
   'CONTRIBUTING.md': { route: 'contributing/', fragment: 'contributing' },
-  'SECURITY.md': { route: 'reference/security', fragment: 'security', demote: true },
+  'SECURITY.md': { route: 'reference/security', fragment: 'security' },
   'docs/talks/london-bioinformatics-meetup-2026.md': {
     route: 'presentations/',
     fragment: 'london-bioinformatics-meetup-2026',
     demote: true,
   },
   // `append`: the file's text closes the generated page at `route`, its headings one level down.
-  'RETIRED.md': { route: 'guide/concepts/skill-lifecycle', append: true },
   'docs/conversational-interfaces.md': { route: 'guide/how-to/custom-domain-webchat', append: true },
 }
 
