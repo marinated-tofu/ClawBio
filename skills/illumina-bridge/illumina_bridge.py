@@ -247,9 +247,9 @@ def write_reproducibility_bundle(
     if metadata_provider and metadata_provider != "none":
         args += ["--metadata-provider", metadata_provider]
     if ica_project_id:
-        args += ["--ica-project-id", shlex.quote(ica_project_id)]
+        args += ["--ica-project-id", ica_project_id]
     if ica_run_id:
-        args += ["--ica-run-id", shlex.quote(ica_run_id)]
+        args += ["--ica-run-id", ica_run_id]
     preflight = []
     if metadata_status == "mocked-demo":
         # The empty key keeps the replay in mock mode even where a real key is exported.

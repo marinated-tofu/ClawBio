@@ -46,6 +46,7 @@ from clawbio.common.reproducibility import (
     write_checksums,
     write_environment_yml,
     write_portable_commands_sh,
+    ReproShell,
 )
 from clawbio.common.textio import write_text_lf_atomic
 
@@ -943,9 +944,9 @@ def _write_reproducibility_bundle(
     if not demo:
         if input_file.is_relative_to(repo_root):
             relative = input_file.relative_to(repo_root).as_posix()
-            args.append(f'"$CLAWBIO_ROOT"/{shlex.quote(relative)}')
+            args.append(ReproShell(f'"$CLAWBIO_ROOT"/{shlex.quote(relative)}'))
         else:
-            args.append(shlex.quote(str(input_file)))
+            args.append(str(input_file))
     if ancestry_override is not None:
         args.extend(["--ancestry", ancestry_override])
     args.extend(["--output", ReproPath(output_dir, "output_dir")])

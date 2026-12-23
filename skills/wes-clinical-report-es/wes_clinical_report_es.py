@@ -1744,7 +1744,7 @@ def main():
         if value:
             replay += [flag, ReproPath(Path(value).resolve())]
     if args.prepared_by:
-        replay += ["--prepared-by", shlex.quote(args.prepared_by)]
+        replay += ["--prepared-by", args.prepared_by]
     commands_path = write_portable_commands_sh(
         output_dir,
         ReproCommand(

@@ -20,6 +20,18 @@ from clawbio.common.checksums import sha256_file
 from clawbio.common.textio import write_text_lf, write_text_lf_atomic
 
 
+class ReproShell(str):
+    """A commands.sh argument that is already shell-ready and must be inserted verbatim.
+
+    Use it for the few arguments that carry a shell expansion the replay script is meant to
+    perform, such as ``"$CLAWBIO_ROOT"/skills/x/data.tsv`` or ``"$OUTPUT_DIR"``. Everything else
+    is quoted by the writer, so a plain string that happens to hold ``$``, a space or a quote
+    replays as the one argument the caller meant rather than as shell syntax.
+    """
+
+    __slots__ = ()
+
+
 @dataclass
 class ReproPath:
     """A path reference that renders portably in reproducibility scripts.
@@ -91,15 +103,6 @@ CLAWBIO_ROOT_LOCATOR = [
 ]
 
 
-def _already_quoted(arg: str) -> bool:
-    """True when the argument is one complete quoted word, as some skills hand it over.
-
-    `--country "'United States'"` comes in with its quotes already on; quoting it again would
-    replay the quotes as part of the value.
-    """
-    return len(arg) >= 2 and arg[0] == arg[-1] and arg[0] in "\"'" and arg[0] not in arg[1:-1]
-
-
 def write_portable_commands_sh(
     output_dir: Path | str,
     command: ReproCommand,
@@ -121,16 +124,15 @@ def write_portable_commands_sh(
     repo_root_resolved = Path(repo_root).resolve() if repo_root else None
 
     def render_arg(arg: str | ReproPath) -> str:
+        if isinstance(arg, ReproShell):
+            # The caller marked this one as shell text, so it goes in untouched.
+            return str(arg)
         if not isinstance(arg, ReproPath):
             # A plain argument went in verbatim, so a value with a space, a glob or a quote in it
-            # replayed as several arguments or not at all. It is quoted here unless it contains
-            # "$": a caller that writes "$CLAWBIO_ROOT/..." or "$OUTPUT_DIR" means that expansion,
-            # and quoting it would replay the dollar sign literally.
-            # Two spellings are already shell-ready and are left alone: a caller that writes
-            # "$CLAWBIO_ROOT/..." or "$OUTPUT_DIR" means that expansion, and some skills quote
-            # their own values before handing them over.
-            if "$" in arg or _already_quoted(arg):
-                return arg
+            # replayed as several arguments or not at all - and a file named "$(touch y).fq" ran
+            # its own contents on replay. Plain strings are therefore quoted. An argument that
+            # must carry a shell expansion is marked ReproShell by its caller rather than guessed
+            # at from a "$" in the text, which no file name can be ruled out from holding.
             return shlex.quote(arg)
         p = arg.path
         if arg.anchor in ("repo_root", "auto") and repo_root_resolved is not None:

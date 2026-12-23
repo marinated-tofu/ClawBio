@@ -548,7 +548,7 @@ def repro_command_for_bundle(
     elif input_path is not None:
         args += ["--input", ReproPath(input_path, anchor="auto")]
     else:
-        args += ["--geo-id", shlex.quote(geo_id)]
+        args += ["--geo-id", geo_id]
     args += [
         "--output", ReproPath(output_dir / "replay", anchor="output_dir"),
         "--clocks", shlex.quote(",".join(clocks)),

@@ -37,6 +37,7 @@ from clawbio.common.reproducibility import (  # noqa: E402
     write_checksums,
     write_commands_sh,
     write_environment_yml,
+    ReproShell,
 )
 from clawbio.common.textio import write_text_lf  # noqa: E402
 from mcp_client import JustPrsMcpClient, McpCallError  # noqa: E402
@@ -1025,7 +1026,7 @@ def _write_reproducibility(
             args.extend(["--genome-build", genome_build])
         if sex is not None:
             args.extend(["--sex", sex])
-    args.extend(["--output", '"$OUTPUT_DIR"'])
+    args.extend(["--output", ReproShell('"$OUTPUT_DIR"')])
     command = " \\\n  ".join(['"${RUNNER[@]}"', *args])
     # write_commands_sh adds the shebang, the trailing newline and the execute bit.
     body = "\n".join(

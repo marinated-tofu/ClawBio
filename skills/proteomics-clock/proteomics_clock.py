@@ -920,7 +920,7 @@ def _run(args: argparse.Namespace, input_path: Path) -> dict:
         "--organs", ",".join(organs),
         "--generation", args.generation,
         "--fold", str(args.fold),
-        "--age-column", shlex.quote(args.age_column),
+        "--age-column", args.age_column,
     ]
     if args.no_convert_mortality:
         command_args.append("--no-convert-mortality")

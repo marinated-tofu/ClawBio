@@ -599,7 +599,7 @@ def replay_args(args: argparse.Namespace, output_dir: Path) -> list[str | ReproP
     """CLI arguments that reproduce this run. The API key is never recorded;
     replay reads it from UCSCXENA_API_KEY like the original run can."""
     out: list[str | ReproPath] = [
-        "--base-url", shlex.quote(args.base_url),
+        "--base-url", args.base_url,
         "--output", ReproPath(output_dir, anchor="output_dir"),
     ]
     if args.demo:

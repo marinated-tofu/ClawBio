@@ -942,15 +942,15 @@ def repro_command_for_bundle(
     # A used output folder is refused, so the replay goes to replay/ inside it.
     args += ["--output", ReproPath(output_dir / "replay", anchor="output_dir")]
     if method != "scvi":
-        args += ["--method", shlex.quote(method)]
+        args += ["--method", method]
     if layer:
-        args += ["--layer", shlex.quote(layer)]
+        args += ["--layer", layer]
     if batch_key:
-        args += ["--batch-key", shlex.quote(batch_key)]
+        args += ["--batch-key", batch_key]
     if labels_key:
-        args += ["--labels-key", shlex.quote(labels_key)]
+        args += ["--labels-key", labels_key]
     if unlabeled_category:
-        args += ["--unlabeled-category", shlex.quote(unlabeled_category)]
+        args += ["--unlabeled-category", unlabeled_category]
     defaults = {
         "--min-genes": 200, "--min-cells": 3, "--max-mt-pct": 20.0,
         "--n-top-hvg": 2000, "--latent-dim": 10, "--max-epochs": None,

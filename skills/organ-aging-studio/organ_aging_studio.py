@@ -263,7 +263,7 @@ def run_studio(
         "--min-abs-coef", str(min_abs_coef),
     ]
     if sample_id is not None:
-        args += ["--sample-id", shlex.quote(str(sample_id))]
+        args += ["--sample-id", str(sample_id)]
     if top_n is not None:
         args += ["--top-n", str(top_n)]
     write_portable_commands_sh(

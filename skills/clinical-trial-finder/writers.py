@@ -743,11 +743,11 @@ def write_reproducibility(args: argparse.Namespace, output_dir: Path) -> Path:
     elif args.input:
         argv += ["--input", ReproPath(args.input)]
     elif args.query:
-        argv += ["--query", shlex.quote(args.query)]
+        argv += ["--query", args.query]
     elif args.gene:
-        argv += ["--gene", shlex.quote(args.gene)]
+        argv += ["--gene", args.gene]
     elif args.rsid:
-        argv += ["--rsid", shlex.quote(args.rsid)]
+        argv += ["--rsid", args.rsid]
 
     # Optional filters and flags -- only if non-default
     # The saved response is what the run actually read: without it a replay would
@@ -755,9 +755,9 @@ def write_reproducibility(args: argparse.Namespace, output_dir: Path) -> Path:
     if getattr(args, "from_json", None):
         argv += ["--from-json", ReproPath(args.from_json)]
     if args.status:
-        argv += ["--status", shlex.quote(args.status)]
+        argv += ["--status", args.status]
     if args.country:
-        argv += ["--country", shlex.quote(args.country)]
+        argv += ["--country", args.country]
     if args.max_results != DEFAULT_PAGE_SIZE:
         argv += ["--max-results", str(args.max_results)]
     if args.fhir:

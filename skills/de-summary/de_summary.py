@@ -273,9 +273,9 @@ def run(input_path: Path, output_dir: Path, comparison: str = "", genes: list[st
     )
     args: list = ["--demo"] if demo else ["--input", ReproPath(input_path.resolve())]
     if comparison:
-        args += ["--comparison", shlex.quote(comparison)]
+        args += ["--comparison", comparison]
     if genes:
-        args += ["--genes", shlex.quote(",".join(genes))]
+        args += ["--genes", ",".join(genes)]
     write_portable_commands_sh(
         output_dir,
         ReproCommand(

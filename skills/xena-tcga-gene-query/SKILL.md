@@ -7,7 +7,7 @@ description: >-
   Needs the network. Not for the user's own expression data (rnaseq-de), mutations (variant-annotation), drugs (clinpgx), papers
   (pubmed-summariser), or a prognosis for one patient.
 license: MIT
-compatibility: "Needs network access to biotree.top or ucscxenatoolspy.onrender.com"
+compatibility: "Needs network access to biotree.top, ucscxenatoolspy.onrender.com; the second is the fallback, tried when the first does not answer"
 metadata:
   version: "0.2.0"
   author: lishensuo

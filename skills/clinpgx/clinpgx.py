@@ -838,7 +838,7 @@ def main():
         replay = ["--no-cache"] if args.no_cache else []
         for flag, names in (("--genes", gene_symbols), ("--drugs", drug_names)):
             if names:
-                replay += [flag, shlex.quote(",".join(names))]
+                replay += [flag, ",".join(names)]
         write_portable_commands_sh(
             output_dir,
             ReproCommand(

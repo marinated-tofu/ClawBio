@@ -8,7 +8,7 @@ a space, a glob or a quote.
 
 from __future__ import annotations
 
-from clawbio.common.reproducibility import ReproCommand, ReproPath, write_portable_commands_sh
+from clawbio.common.reproducibility import ReproShell, ReproCommand, ReproPath, write_portable_commands_sh
 
 
 def commands_text(tmp_path, args, repo_root=None):
@@ -40,10 +40,24 @@ def test_a_value_with_a_glob_is_quoted(tmp_path):
     assert "'TP53,EGFR*'" in text
 
 
-def test_a_shell_expansion_written_by_the_caller_is_left_alone(tmp_path):
+def test_a_shell_expansion_the_caller_marked_is_left_alone(tmp_path):
     """Some skills build their own "$CLAWBIO_ROOT/..." argument; quoting would replay the dollar."""
-    text = commands_text(tmp_path, ['"$CLAWBIO_ROOT"/skills/x/panel.tsv'])
+    text = commands_text(tmp_path, [ReproShell('"$CLAWBIO_ROOT"/skills/x/panel.tsv')])
     assert '"$CLAWBIO_ROOT"/skills/x/panel.tsv' in text
+
+
+def test_an_unmarked_dollar_is_quoted(tmp_path):
+    """A file really named "$(touch y).fq" ran its own contents when the writer trusted the text.
+
+    Only ReproShell means "this is shell"; everything else is a value, and no file name can be
+    ruled out from holding a dollar sign.
+    """
+    import shlex as _shlex
+
+    text = commands_text(tmp_path, ["--input", "/data/$(touch y).fq"])
+    line = [one for one in text.splitlines() if "--input" in one][0]
+    assert "/data/$(touch y).fq" in _shlex.split(line)
+    assert "$(touch y)" not in line.replace("'/data/$(touch y).fq'", "")
 
 
 def test_repro_paths_still_become_expansions(tmp_path):
@@ -51,10 +65,18 @@ def test_repro_paths_still_become_expansions(tmp_path):
     assert '"$OUTPUT_DIR"' in text
 
 
-def test_a_value_the_caller_already_quoted_is_not_quoted_twice(tmp_path):
-    """clinical-trial-finder hands over `"'United States'"`, quotes included."""
+def test_a_value_that_looks_quoted_is_treated_as_a_value(tmp_path):
+    """A caller hands over values, not shell text, so quote characters in one are part of it.
+
+    Skills used to quote their own arguments and the writer tried to detect that, which it could
+    only do by guessing; a value whose own text held a quote was then quoted twice and replayed
+    with the quotes inside it. The callers now hand over raw values.
+    """
+    import shlex as _shlex
+
     text = commands_text(tmp_path, ["--country", "'United States'"])
-    assert "--country 'United States'" in text
+    line = [one for one in text.splitlines() if "--country" in one][0]
+    assert _shlex.split(line)[-1] == "'United States'"
 
 
 def test_a_value_holding_a_quote_is_still_quoted(tmp_path):

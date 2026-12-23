@@ -773,8 +773,8 @@ def write_repro_files(
             args=[
                 "--counts", ReproPath(counts_path.resolve()),
                 "--metadata", ReproPath(metadata_path.resolve()),
-                "--formula", shlex.quote(formula),
-                "--contrast", shlex.quote(contrast),
+                "--formula", formula,
+                "--contrast", contrast,
                 "--backend", backend,
                 "--min-count", str(min_count),
                 "--min-samples", str(min_samples),

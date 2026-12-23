@@ -626,11 +626,11 @@ def main() -> None:
     if args.demo:
         query_args = ["--demo"]
     elif args.cached:
-        query_args = ["--cached", shlex.quote(args.cached)]
+        query_args = ["--cached", args.cached]
     else:
-        query_args = ["--gene", shlex.quote(args.gene)]
+        query_args = ["--gene", args.gene]
     if not args.demo and not args.cached and args.disease:
-        query_args += ["--disease", shlex.quote(args.disease)]
+        query_args += ["--disease", args.disease]
     commands_path = write_portable_commands_sh(
         output_dir,
         ReproCommand(

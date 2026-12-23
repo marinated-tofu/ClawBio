@@ -34,6 +34,7 @@ from clawbio.common.reproducibility import (  # noqa: E402
     write_checksums,
     write_environment_yml,
     write_portable_commands_sh,
+    ReproShell,
 )
 from clawbio.common.textio import write_text_lf  # noqa: E402
 
@@ -182,39 +183,39 @@ def _repro_command(
         preflight.append(
             ': "${INPUT_VCF:?Set INPUT_VCF to the VCF used for this run}"'
         )
-        command_args.extend(["--input-vcf", '"${INPUT_VCF}"'])
+        command_args.extend(["--input-vcf", ReproShell('"${INPUT_VCF}"')])
     else:
         preflight.append(
             ': "${FASTQ_R1:?Set FASTQ_R1 to the forward reads used for this run}"'
         )
-        command_args.extend(["--fastq-r1", '"${FASTQ_R1}"'])
+        command_args.extend(["--fastq-r1", ReproShell('"${FASTQ_R1}"')])
         if fastq_r2 is not None:
             preflight.append(
                 ': "${FASTQ_R2:?Set FASTQ_R2 to the reverse reads used for this run}"'
             )
-            command_args.extend(["--fastq-r2", '"${FASTQ_R2}"'])
+            command_args.extend(["--fastq-r2", ReproShell('"${FASTQ_R2}"')])
         if samplesheet is not None:
             preflight.append(
                 ': "${SAMPLESHEET:?Set SAMPLESHEET to the sarek samplesheet used for this run}"'
             )
-            command_args.extend(["--samplesheet", '"${SAMPLESHEET}"'])
+            command_args.extend(["--samplesheet", ReproShell('"${SAMPLESHEET}"')])
 
     if mode == "pgs_id":
-        command_args.extend(["--pgs-id", shlex.quote(str(value))])
+        command_args.extend(["--pgs-id", str(value)])
     elif mode == "trait":
         preflight.append(
             ': "${TRAIT_QUERY:?Set TRAIT_QUERY to the trait used for this run}"'
         )
-        command_args.extend(["--trait", '"${TRAIT_QUERY}"'])
+        command_args.extend(["--trait", ReproShell('"${TRAIT_QUERY}"')])
     elif mode == "panel_id":
-        command_args.extend(["--panel-id", shlex.quote(str(value))])
+        command_args.extend(["--panel-id", str(value)])
 
     command_args.extend(
         [
             "--output-dir",
             ReproPath(output_dir, anchor="output_dir"),
             "--sample-id",
-            '"${SAMPLE_ID}"',
+            ReproShell('"${SAMPLE_ID}"'),
             "--sex",
             str(config.sex),
             "--genome",
@@ -240,7 +241,7 @@ def _repro_command(
         preflight.append(
             ': "${REFERENCE_FASTA:?Set REFERENCE_FASTA to the FASTA used for bcftools norm}"'
         )
-        command_args.extend(["--reference-fasta", '"${REFERENCE_FASTA}"'])
+        command_args.extend(["--reference-fasta", ReproShell('"${REFERENCE_FASTA}"')])
 
     preflight.append(
         ': "${SAMPLE_ID:?Set SAMPLE_ID to the sample identifier used for this run}"'

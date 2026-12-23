@@ -200,7 +200,7 @@
       "slug": "bigquery-public",
       "license": "MIT",
       "description": "Run read-only SQL against BigQuery public datasets with local result capture, cost safeguards, and reproducibility outputs.",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "trigger_keywords": [
         "bigquery",
         "public dataset sql",
@@ -372,7 +372,7 @@
       "slug": "celltype-specificity-profiler",
       "license": "MIT",
       "description": "Measure how cell-type-specific one gene's expression is in an annotated single-cell h5ad: tau index (0 broad, 1 one cell type), bimodality coefficient, and a ranked table of cell types with mean and fraction expressing. Use when the user asks \"is this gene specific to B cells\", \"which cell types express my target\", \"how broad is this marker\", for a tau score, or whether a target is restricted enough for safety triage. Needs log-normalised, non-negative values and a cell-type column. Not for clustering or annotation (scrna-orchestrator), integration (scrna-embedding), differential expression (rnaseq-de), bulk tissue atlases, or predicting whether a drug will be safe or succeed.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "trigger_keywords": [
         "cell-type specificity",
         "cell type specificity",
@@ -636,8 +636,8 @@
       "name": "cnv-acmg-classifier",
       "slug": "cnv-acmg-classifier",
       "license": "MIT",
-      "description": "Classify structural variants / copy-number variants (deletions and duplications) using the ClinGen / ACMG 2019 (Riggs et al. 2020) point framework and return a five-tier classification with a per-section evidence trail. Germline CNV interpretation, not SNV/indel.",
-      "version": "0.1.0",
+      "description": "Classify germline copy-number variants (CNVs) and structural variants - deletions and duplications from a microarray, CNV caller or SV VCF - with the ClinGen/ACMG 2019 point framework (Riggs et al. 2020), returning Pathogenic / Likely pathogenic / VUS / Likely benign / Benign with the per-section point trail (1A/1B, 2A-2F, 3A-3C, case evidence, inheritance). Use when the user says \"classify this CNV\", \"is this deletion pathogenic\", \"score my SV calls\", \"ACMG points for a duplication\", \"ClinGen dosage sensitivity\", \"interpret the CNVs from our array\", or hands over a DEL/DUP call table. Needs a dosage-sensitivity map and a gene model for real work; the bundled ones are a demonstration subset. Not for SNVs or small indels (ACMG/AMP sequence-variant classification belongs to clinical-variant-reporter), not for calling CNVs from reads (nfcore-sarek-wrapper), and it gives no diagnosis or prognosis.",
+      "version": "0.2.0",
       "trigger_keywords": [
         "CNV classification",
         "copy number variant ACMG",
@@ -657,8 +657,8 @@
       "name": "crispr-screen-triage",
       "slug": "crispr-screen-triage",
       "license": "MIT",
-      "description": "Deterministic CRISPR screen hit ranking from local guide-level count tables",
-      "version": "0.1.0",
+      "description": "Rank genes for follow-up from a local guide-level CRISPR dropout screen count table. Use when the user asks to triage or rank CRISPR screen hits, to find depleted genes or guides, or which knockout hits to follow up, and they have a CSV of control and treatment guide counts with their own essentiality and druggability annotations. Counts are depth-normalised by the median ratio, then genes are scored on median guide log2 fold change plus those annotations. It is not a statistical screen caller and produces no p-values, FDR, negative-binomial model or copy-number correction (use MAGeCK or BAGEL for those). No guide design, no enrichment or positive-selection hits, and it fetches nothing from DepMap, Open Targets or ChEMBL.",
+      "version": "0.2.1",
       "trigger_keywords": [
         "CRISPR screen triage",
         "guide count ranking",
@@ -899,14 +899,24 @@
       "name": "equity-scorer",
       "slug": "equity-scorer",
       "license": "MIT",
-      "description": "Compute HEIM diversity and equity metrics from VCF or ancestry data. Generates heterozygosity, FST, PCA plots, and a composite HEIM Equity Score with markdown reports.",
-      "version": "0.1.0",
-      "trigger_keywords": [],
+      "description": "Score how well a cohort, biobank or study represents global population diversity. Use when the user asks for a HEIM equity score, a diversity or representation audit of a dataset, how underrepresented a population is in their cohort, pairwise FST between population groups, per-population heterozygosity, or a PCA coloured by ancestry. Takes a multi-sample VCF (plus an optional sample-to-population map) or an ancestry CSV/TSV, and writes a report, figures, tables and a 0-100 composite score. Not for one person's ancestry proportions (use claw-ancestry-pca or ancestry-risk-profiler), not for deciding whether a polygenic score transfers to a person (use prs-applicability-gate), and it assigns nobody an ancestry it was not given.",
+      "version": "0.3.0",
+      "trigger_keywords": [
+        "HEIM",
+        "equity score",
+        "diversity audit",
+        "population representation",
+        "FST",
+        "heterozygosity",
+        "underrepresented population",
+        "cohort diversity"
+      ],
       "tags": [
         "genomics",
         "population-genetics",
         "ancestry",
-        "vcf"
+        "vcf",
+        "health-equity"
       ]
     },
     {
@@ -1355,8 +1365,8 @@
       "name": "gwas-prs",
       "slug": "gwas-prs",
       "license": "MIT",
-      "description": "Calculate polygenic risk scores from DTC genetic data using the PGS Catalog",
-      "version": "0.2.0",
+      "description": "Calculate polygenic risk scores (PRS) from a 23andMe or AncestryDNA genotype file and report each score's raw value, population percentile and risk band with its variant coverage. Use when the user asks for a polygenic risk score, polygenic score, genetic risk score, GWAS risk or genome-wide disease risk, asks \"what is my genetic risk for <disease>\", names a PGS Catalog accession (PGS000013) or a bundled ClawBio panel (CLAWBIO-T2D-8), or wants a PRS demo report. Scores either a bundled offline demo panel (--panel-id) or a published PGS Catalog score fetched over the network (--pgs-id, --trait). Not for single-gene drug response, which is pharmgx-reporter; not for variant pathogenicity classification, which is cnv-acmg-classifier; not for ancestry inference, which is claw-ancestry-pca.",
+      "version": "0.3.0",
       "trigger_keywords": [],
       "tags": [
         "gwas",
@@ -1579,8 +1589,8 @@
       "name": "marker-dominance-mapper",
       "slug": "marker-dominance-mapper",
       "license": "MIT",
-      "description": "Deterministic marker-dominance region mapping from local spot-count CSVs",
-      "version": "0.1.0",
+      "description": "Label each spot in a local spot-level count table by which of four markers dominates it - PTPRC to immune_edge, EPCAM to tumor_core, COL1A1 to stromal_zone, MKI67 to proliferative_core - then write a region summary, a mapped-spot table and a dependency-free SVG spot map. Use when the user says \"map these marker-count spots\", \"assign tissue regions from marker counts\", \"which spots are tumour core\", \"marker dominance mapping\", \"draw an SVG map of my spots\", or hands over a CSV with spot_id, x, y, total_counts and the four marker columns. Deterministic and local: one label per spot from one comparison, nothing else. Not a spatial-statistics tool (no neighbour analysis, Moran's I, Geary's C, AUCell, decoupler or label transfer), not single-cell clustering, not differential expression, not image segmentation, and the labels are computational, never a pathology call.",
+      "version": "0.2.0",
       "trigger_keywords": [
         "marker dominance mapping",
         "map marker spots",
@@ -1847,8 +1857,8 @@
       "name": "nutrigx",
       "slug": "nutrigx",
       "license": "MIT",
-      "description": "Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant SNPs and generates actionable dietary guidance, all computed locally.",
-      "version": "0.2.0",
+      "description": "Personalised nutrition report from a consumer genetic file (23andMe, AncestryDNA, MyHeritage or VCF). Use when the user asks \"what should I eat based on my DNA\", for a nutrigenomics or diet-genetics report, or about their MTHFR, APOE, FTO, VDR, FADS, CYP1A2 caffeine, ALDH2 alcohol or MCM6 lactose genotype and what to eat or supplement. Scores 27 curated nutrition SNPs into 12 nutrient domains plus explicit genotype-level calls, locally, with no network. Not for drug dosing or star alleles (use pharmgx-reporter), not for disease polygenic scores (use wgs-prs or gwas-prs), not for coeliac/HLA typing, and it cannot type APOE ε haplotypes.",
+      "version": "0.3.0",
       "trigger_keywords": [
         "personalised nutrition",
         "nutrigenomics",
@@ -1901,7 +1911,7 @@
       "slug": "organ-aging-studio",
       "license": "MIT",
       "description": "Explain a proteomic organ age protein by protein: shows how many years each Olink protein adds to or takes from a heart, brain, liver or other organ age under the Goeminne et al. 2025 clocks. Use when the user asks which proteins drive or push up a biological or organ age, why someone's heart age is high, for a contribution or coefficient breakdown, or to test the clock on its top N proteins. Takes Olink NPX tables. For organ ages of a cohort without the breakdown use proteomics-clock; for DNA methylation clocks use methylation-clock. Not a diagnosis of any organ.",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "trigger_keywords": [
         "organ aging studio",
         "proteomic clock breakdown",
@@ -1945,8 +1955,8 @@
       "name": "pharmgx-reporter",
       "slug": "pharmgx-reporter",
       "license": "MIT",
-      "description": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs",
-      "version": "0.1.0",
+      "description": "Pharmacogenomic (PGx) report from a 23andMe or AncestryDNA raw data file: parses 33 CPIC pharmacogenomic SNPs across 13 genes (CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, UGT1A1, CYP3A5, CYP2B6, NUDT15, CYP1A2, MTHFR), calls star-allele diplotypes and metaboliser phenotypes, and buckets 59 medications into avoid / caution / standard / insufficient data. Use when the user asks \"how do I respond to my medications\", \"check my DNA for drug interactions\", \"am I a poor metaboliser\", \"CYP2D6\", \"CYP2C19\", \"clopidogrel\", \"Plavix\", \"warfarin dose\", \"codeine\", \"statin myopathy\", \"CPIC report\", or uploads 23andMe/AncestryDNA data and asks about drugs. Also answers one drug at a time with --drug. Not for looking up a gene-drug pair with no genotype file (use clinpgx), not for identifying a pill from a photo (use drug-photo), not for diet or vitamin variants (use nutrigx), and not for HLA-B*57:01, HLA-A*31:01, G6PD or MT-RNR1, which a DTC SNP array cannot type.",
+      "version": "0.2.0",
       "trigger_keywords": [
         "pharmacogenomics",
         "drug interactions",
@@ -1954,7 +1964,9 @@
         "CYP2D6",
         "CYP2C19",
         "warfarin",
-        "CPIC"
+        "CPIC",
+        "poor metaboliser",
+        "clopidogrel"
       ],
       "tags": [
         "pharmacogenomics",
@@ -2308,8 +2320,8 @@
       "name": "sample-qc-triage",
       "slug": "sample-qc-triage",
       "license": "MIT",
-      "description": "Deterministic multi-sample QC triage for identity, sex, contamination, and batch-shift outliers",
-      "version": "0.1.0",
+      "description": "Triage a table of per-sample sequencing QC metrics against documented thresholds and say which samples to rerun. Use when the user has a multi-sample QC metrics CSV and asks which samples failed, which to resequence, whether a plate has a sex mismatch or an identity (fingerprint concordance) problem, or which samples are contaminated, low complexity, or read-depth outliers against their cohort. Writes a report, per-sample flags and a reproducibility bundle, all locally. It scores supplied summary columns only. It does not read BAM, CRAM, FASTQ or VCF files, does not realign or trim reads, does not compute contamination or fingerprints itself, and is not VerifyBamID, Conpair, Somalier or PLINK IBD. It makes no clinical claim about any sample.",
+      "version": "0.2.0",
       "trigger_keywords": [
         "sample QC triage",
         "sequencing QC outliers",
@@ -2357,7 +2369,7 @@
       "slug": "scrna-embedding-audit",
       "license": "MIT",
       "description": "Score cell embeddings that are already stored in an h5ad (obsm) for cell-type separation and batch mixing with scIB-style metrics, next to a PCA baseline computed from the same cells' raw counts, and say per metric whether each embedding is higher, lower or not separable from PCA. Use when the user asks \"is my scVI / Harmony / Geneformer embedding better than PCA\", \"did integration keep my cell types\", \"compare these embeddings\", or for iLISI, cLISI, silhouette or graph connectivity. Needs raw counts and a cell-type column. Not for making an embedding or integrating batches (scrna-embedding), clustering, markers or annotation (scrna-orchestrator), scoring a UMAP, or judging patients or diagnoses.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "trigger_keywords": [
         "audit cell embedding",
         "score embedding against PCA baseline",

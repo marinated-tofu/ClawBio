@@ -34,6 +34,7 @@ from clawbio.common.reproducibility import (
     write_checksums,
     write_environment_yml,
     write_portable_commands_sh,
+    ReproShell,
 )
 from clawbio.common.textio import write_text_lf_atomic
 
@@ -359,8 +360,8 @@ def _quoted_path(path: Path) -> str:
     """A path for commands.sh: under $CLAWBIO_ROOT when inside the checkout, else absolute."""
     path = Path(path).expanduser().resolve()
     if path.is_relative_to(PROJECT_ROOT):
-        return f'"$CLAWBIO_ROOT"/{shlex.quote(path.relative_to(PROJECT_ROOT).as_posix())}'
-    return shlex.quote(str(path))
+        return ReproShell(f'"$CLAWBIO_ROOT"/{shlex.quote(path.relative_to(PROJECT_ROOT).as_posix())}')
+    return str(path)  # write_portable_commands_sh quotes it; quoting twice replays the quotes
 
 
 def write_reproducibility(output_dir: Path, args: argparse.Namespace, demo: bool) -> None:

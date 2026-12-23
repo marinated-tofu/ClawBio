@@ -16,7 +16,7 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | arrayexpress-fetch | 48 | 0 | 0 | 0 | 0 | 0 | paused |
 | article-data-fetcher | 17 | 0 | 0 | 0 | 0 | 0 | paused |
 | bgpt-mcp | 17 | 0 | 0 | 0 | 0 | 0 | paused |
-| bigquery-public | 27 | 0 | 0 | 0 | 0 | 0 | — |
+| bigquery-public | 35 | 8 | 1 | 1 | 1 | 1 | 7/9 |
 | bio-orchestrator | 100 | 23 | 0 | 1 | 1 | 1 | 9/9 |
 | bioconductor-bridge | 27 | 0 | 0 | 0 | 0 | 0 | paused |
 | bioqc-mcp | 7 | 0 | 0 | 0 | 0 | 0 | paused |
@@ -34,8 +34,8 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | clinical-variant-prioritizer | 36 | 27 | 2 | 1 | 3 | 1 | 15/15 |
 | clinical-variant-reporter | 142 | 27 | 2 | 1 | 3 | 1 | 14/15 |
 | clinpgx | 48 | 15 | 1 | 1 | 2 | 1 | 27/32 |
-| cnv-acmg-classifier | 27 | 0 | 0 | 0 | 0 | 0 | — |
-| crispr-screen-triage | 15 | 0 | 1 | 0 | 0 | 0 | — |
+| cnv-acmg-classifier | 47 | 20 | 2 | 1 | 2 | 1 | 21/23 |
+| crispr-screen-triage | 23 | 8 | 2 | 1 | 1 | 1 | 11/18 |
 | data-extractor | 9 | 0 | 0 | 0 | 0 | 0 | paused |
 | de-summary | 16 | 16 | 1 | 1 | 1 | 1 | 2/2 |
 | deepspot-m | 67 | 0 | 0 | 0 | 0 | 0 | paused |
@@ -45,7 +45,7 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | drug-repurposing-screen | 84 | 53 | 4 | 1 | 1 | 1 | 9/9 |
 | ena-fetch | 42 | 0 | 0 | 0 | 0 | 0 | paused |
 | eqtl-catalogue-region-fetch | 74 | 23 | 2 | 1 | 1 | 1 | 2/2 |
-| equity-scorer | 49 | 0 | 0 | 0 | 0 | 0 | — |
+| equity-scorer | 62 | 13 | 1 | 1 | 1 | 1 | 5/7 |
 | fastreer | 31 | 12 | 0 | 1 | 1 | 1 | 2/2 |
 | fine-mapping | 143 | 23 | 2 | 1 | 2 | 1 | 11/12 |
 | flow-bio | 26 | 0 | 0 | 0 | 0 | 0 | paused |
@@ -62,7 +62,7 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | gwas-catalog-region-fetch | 44 | 22 | 1 | 1 | 1 | 1 | 3/3 |
 | gwas-lookup | 89 | 43 | 5 | 1 | 1 | 1 | 5/9 |
 | gwas-pipeline | 48 | 33 | 3 | 1 | 1 | 1 | 3/3 |
-| gwas-prs | 107 | 0 | 1 | 0 | 0 | 0 | — |
+| gwas-prs | 131 | 24 | 4 | 1 | 2 | 1 | 12/12 |
 | gwas-sumstats-harmonize | 94 | 22 | 2 | 1 | 1 | 1 | 9/9 |
 | hla-typing | 11 | 0 | 0 | 0 | 0 | 0 | paused |
 | igv-validator | 226 | 26 | 5 | 1 | 1 | 1 | 6/6 |
@@ -72,7 +72,7 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | ld-1000g-region-compute | 32 | 20 | 1 | 1 | 1 | 1 | 3/3 |
 | lit-synthesizer | 29 | 0 | 0 | 0 | 0 | 0 | paused |
 | locuscompare-region-render | 208 | 24 | 0 | 1 | 1 | 1 | 9/9 |
-| marker-dominance-mapper | 8 | 0 | 0 | 0 | 0 | 0 | — |
+| marker-dominance-mapper | 22 | 13 | 3 | 1 | 1 | 1 | 17/20 |
 | mendelian-randomisation | 78 | 24 | 2 | 1 | 2 | 2 | 14/15 |
 | methylation-clock | 54 | 20 | 2 | 1 | 1 | 1 | 3/3 |
 | multiqc-reporter | 9 | 0 | 0 | 0 | 0 | 0 | paused |
@@ -81,11 +81,11 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | nfcore-rnastructurome-wrapper | 0 | 0 | 0 | 0 | 0 | 0 | paused |
 | nfcore-sarek-wrapper | 332 | 0 | 0 | 0 | 0 | 0 | paused |
 | nfcore-scrnaseq-wrapper | 402 | 0 | 0 | 0 | 0 | 0 | paused |
-| nutrigx | 63 | 14 | 1 | 0 | 0 | 0 | — |
+| nutrigx | 65 | 16 | 1 | 1 | 2 | 1 | 12/12 |
 | omics-target-evidence-mapper | 48 | 38 | 2 | 1 | 1 | 1 | 8/9 |
 | organ-aging-studio | 20 | 11 | 1 | 1 | 1 | 1 | recorded |
 | pathway-enricher | 43 | 18 | 4 | 1 | 1 | 1 | 2/2 |
-| pharmgx-reporter | 127 | 28 | 2 | 1 | 2 | 1 | — |
+| pharmgx-reporter | 127 | 28 | 2 | 1 | 2 | 1 | 19/21 |
 | phylogenetics-builder | 94 | 15 | 1 | 1 | 1 | 1 | 3/3 |
 | polars-bio | 46 | 0 | 0 | 0 | 0 | 0 | paused |
 | pride-fetch | 32 | 0 | 0 | 0 | 0 | 0 | paused |
@@ -101,7 +101,7 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | recombinator | 30 | 30 | 1 | 1 | 1 | 1 | 9/9 |
 | repro-enforcer | 0 | 0 | 0 | 0 | 0 | 0 | paused |
 | rnaseq-de | 56 | 35 | 2 | 1 | 2 | 1 | 14/16 |
-| sample-qc-triage | 10 | 0 | 0 | 0 | 0 | 0 | — |
+| sample-qc-triage | 21 | 11 | 1 | 1 | 1 | 1 | 7/9 |
 | scrna-embedding | 36 | 18 | 1 | 1 | 1 | 1 | 3/3 |
 | scrna-embedding-audit | 119 | 17 | 10 | 1 | 1 | 1 | 6/6 |
 | scrna-orchestrator | 59 | 24 | 2 | 1 | 1 | 1 | 3/3 |
@@ -119,7 +119,7 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | vcf-annotator | 62 | 19 | 2 | 1 | 2 | 1 | 11/12 |
 | wes-clinical-report-en | 45 | 21 | 3 | 1 | 3 | 1 | 15/15 |
 | wes-clinical-report-es | 53 | 26 | 3 | 1 | 2 | 1 | 26/29 |
-| wgs-prs | 99 | 21 | 1 | 1 | 2 | 2 | 15/15 |
+| wgs-prs | 103 | 21 | 1 | 1 | 2 | 2 | 15/15 |
 | xena-tcga-gene-query | 47 | 17 | 1 | 1 | 1 | 1 | 2/2 |
 
 ## Known bugs nobody is fixing yet
@@ -134,6 +134,6 @@ Found while covering the library, recorded rather than fixed.
   reasons unrelated to its content, so nothing here is fixed and no eval case covers it.
 
 
-Skills with no agent eval case yet: **52**, of which **44** are paused (a safety check stopped that work; it is not to be restarted without the repository owner asking).
+Skills with no agent eval case yet: **44**, of which **44** are paused (a safety check stopped that work; it is not to be restarted without the repository owner asking).
 
-`analyze-fasta` (paused), `arrayexpress-fetch` (paused), `article-data-fetcher` (paused), `bgpt-mcp` (paused), `bigquery-public`, `bioconductor-bridge` (paused), `bioqc-mcp` (paused), `biostudies-fetch` (paused), `cell-detection` (paused), `claw-metagenomics` (paused), `claw-semantic-sim` (paused), `clawpathy-autoresearch` (paused), `cnv-acmg-classifier`, `crispr-screen-triage`, `data-extractor` (paused), `deepspot-m` (paused), `ena-fetch` (paused), `equity-scorer`, `flow-bio` (paused), `galaxy-bridge` (paused), `geo-fetch` (paused), `gi-annotation` (paused), `gi-chromatin` (paused), `gi-enhancer` (paused), `gi-expression` (paused), `gi-promoter` (paused), `gi-splice` (paused), `gwas-prs`, `hla-typing` (paused), `labstep` (paused), `lit-synthesizer` (paused), `marker-dominance-mapper`, `multiqc-reporter` (paused), `ncbi-datasets` (paused), `nfcore-rnaseq-wrapper` (paused), `nfcore-rnastructurome-wrapper` (paused), `nfcore-sarek-wrapper` (paused), `nfcore-scrnaseq-wrapper` (paused), `nutrigx`, `polars-bio` (paused), `pride-fetch` (paused), `protocols-io` (paused), `pubmed-summariser` (paused), `repro-enforcer` (paused), `sample-qc-triage`, `seq-wrangler` (paused), `seqtk-downsample` (paused), `skill-builder` (paused), `spatial-transcriptomics` (paused), `struct-predictor` (paused), `turingdb-graph` (paused), `ukb-navigator` (paused)
+`analyze-fasta` (paused), `arrayexpress-fetch` (paused), `article-data-fetcher` (paused), `bgpt-mcp` (paused), `bioconductor-bridge` (paused), `bioqc-mcp` (paused), `biostudies-fetch` (paused), `cell-detection` (paused), `claw-metagenomics` (paused), `claw-semantic-sim` (paused), `clawpathy-autoresearch` (paused), `data-extractor` (paused), `deepspot-m` (paused), `ena-fetch` (paused), `flow-bio` (paused), `galaxy-bridge` (paused), `geo-fetch` (paused), `gi-annotation` (paused), `gi-chromatin` (paused), `gi-enhancer` (paused), `gi-expression` (paused), `gi-promoter` (paused), `gi-splice` (paused), `hla-typing` (paused), `labstep` (paused), `lit-synthesizer` (paused), `multiqc-reporter` (paused), `ncbi-datasets` (paused), `nfcore-rnaseq-wrapper` (paused), `nfcore-rnastructurome-wrapper` (paused), `nfcore-sarek-wrapper` (paused), `nfcore-scrnaseq-wrapper` (paused), `polars-bio` (paused), `pride-fetch` (paused), `protocols-io` (paused), `pubmed-summariser` (paused), `repro-enforcer` (paused), `seq-wrangler` (paused), `seqtk-downsample` (paused), `skill-builder` (paused), `spatial-transcriptomics` (paused), `struct-predictor` (paused), `turingdb-graph` (paused), `ukb-navigator` (paused)

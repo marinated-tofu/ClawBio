@@ -36,6 +36,7 @@ from clawbio.common.reproducibility import (  # noqa: E402
     write_checksums,
     write_environment_yml,
     write_portable_commands_sh,
+    ReproShell,
 )
 from clawbio.common.textio import write_text_lf_atomic  # noqa: E402
 
@@ -914,11 +915,17 @@ TOOL_PREFLIGHT = [
 
 
 def _quoted_path(value: str) -> str:
-    """A path for commands.sh: under $CLAWBIO_ROOT when inside the checkout, else absolute."""
+    """A path for commands.sh: under $CLAWBIO_ROOT when inside the checkout, else absolute.
+
+    Only the $CLAWBIO_ROOT spelling is quoted here, because it carries a shell expansion that
+    write_portable_commands_sh must pass through verbatim; its relative part still needs quoting.
+    A plain absolute path is handed over raw, since that writer quotes it. Quoting it twice put
+    the quotes themselves into the replayed argument whenever the path held a quote character.
+    """
     path = Path(value).expanduser().resolve()
     if path.is_relative_to(_PROJECT_ROOT):
-        return f'"$CLAWBIO_ROOT"/{shlex.quote(path.relative_to(_PROJECT_ROOT).as_posix())}'
-    return shlex.quote(str(path))
+        return ReproShell(f'"$CLAWBIO_ROOT"/{shlex.quote(path.relative_to(_PROJECT_ROOT).as_posix())}')
+    return str(path)
 
 
 def _replay_args(args: argparse.Namespace, output_dir: Path, is_demo: bool) -> list[str | ReproPath]:
