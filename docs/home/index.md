@@ -41,6 +41,8 @@ agents: ['Claude Code', 'Codex', 'Cursor', 'VS Code', 'Zed']
 prompt:
   where: 'in {agent}'
   ran: 'Ran'
+  pause: 'Pause animations'
+  play: 'Play animations'
 examples:
   - ask: 'Check whether warfarin is safe with my genotype file'
     skill: 'pharmgx-reporter'

@@ -2,6 +2,7 @@
 // the skill answered, then the next example. Under reduced motion each question stands complete.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
+import { paused } from './motion.ts'
 
 export interface Example {
   /** What the person types. */
@@ -18,8 +19,6 @@ export interface Typing {
   /** True once the question is written and its skill has answered. */
   answered: ComputedRef<boolean>
   turn: Ref<number>
-  /** Shows example `i` from its first letter. */
-  play: (i: number) => void
 }
 
 const TICK_MS = 38
@@ -42,6 +41,8 @@ export function useTyping(examples: () => readonly Example[]): Typing {
       const { length } = example.value.ask
       if (still.matches) {
         tick.value = length + ANSWER + 1
+      } else if (paused.value) {
+        // The words stay as they are.
       } else if (tick.value > length + NEXT) {
         play(turn.value + 1)
       } else {
@@ -57,6 +58,5 @@ export function useTyping(examples: () => readonly Example[]): Typing {
     typed: computed(() => example.value.ask.slice(0, tick.value)),
     answered: computed(() => tick.value > example.value.ask.length + ANSWER),
     turn,
-    play,
   }
 }
