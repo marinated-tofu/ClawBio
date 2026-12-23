@@ -27,9 +27,11 @@ for _path in (_CLAWBIO_ROOT, _PROTEOMICS_CLOCK_DIR):
         sys.path.insert(0, str(_path))
 
 from clawbio.common.reproducibility import (  # noqa: E402
+    ReproCommand,
+    ReproPath,
     write_checksums,
-    write_commands_sh,
     write_environment_yml,
+    write_portable_commands_sh,
 )
 
 from proteomics_clock import (  # noqa: E402
@@ -37,10 +39,11 @@ from proteomics_clock import (  # noqa: E402
     CITATION,
     assess_input_npx_scale,
     download_coefficients,
-    download_organ_proteins,
+    is_synthetic_demo,
     load_input,
     mortality_to_years,
     parse_organ_list,
+    validate_proteins,
 )
 
 DEMO_ORGANS = ["Heart", "Brain", "Liver", "Immune", "Organismal"]
@@ -77,7 +80,11 @@ def compute_organ_age(
     """Return predicted age plus per-protein contribution breakdown."""
     intercept = coefs.get("Intercept", 0.0) if generation == "gen1" else 0.0
     protein_coefs = {k: v for k, v in coefs.items() if k != "Intercept"}
-    available = set(row.index.astype(str))
+    # A protein with no value or no weight says nothing about this sample.
+    available = {
+        str(name) for name in row.index
+        if name in protein_coefs and protein_coefs[name] != 0 and not pd.isna(row[name])
+    }
     active = filter_protein_coefs(
         protein_coefs, available, top_n=top_n, min_abs_coef=min_abs_coef
     )
@@ -97,24 +104,26 @@ def compute_organ_age(
             }
         )
 
-    predicted = total
-    if generation == "gen2":
+    # With no protein the sum is the intercept, about 57 years for everyone. That is not a prediction.
+    predicted = total if contributions else None
+    if predicted is not None and generation == "gen2":
         predicted = float(mortality_to_years(np.array([total]))[0])
 
     chrono = row.get("age")
     chrono_age = float(chrono) if chrono is not None and not pd.isna(chrono) else None
-    delta = round(predicted - chrono_age, 2) if chrono_age is not None else None
+    delta = round(predicted - chrono_age, 2) if None not in (predicted, chrono_age) else None
 
     return {
-        "predicted_age_years": round(predicted, 2),
+        "predicted_age_years": round(predicted, 2) if predicted is not None else None,
         "chronological_age_years": chrono_age,
         "age_delta_years": delta,
         "raw_delta_years": delta,
         "intercept": round(intercept, 4),
         "n_proteins_used": len(contributions),
-        "n_proteins_available": len(active),
-        "n_proteins_in_model": len(protein_coefs),
-        "is_partial_prediction": len(active) < len(protein_coefs),
+        "n_proteins_available": len(available),
+        "n_proteins_in_model": sum(coef != 0 for coef in protein_coefs.values()),
+        "is_partial_prediction": len(active) < sum(coef != 0 for coef in protein_coefs.values()),
+        "contribution_unit": "years" if generation == "gen1" else "log hazard",
         "contributions": contributions,
     }
 
@@ -131,25 +140,34 @@ def run_studio(
     min_abs_coef: float = 0.0,
     demo: bool = False,
 ) -> dict[str, Any]:
-    output_dir.mkdir(parents=True, exist_ok=True)
+    if top_n is not None and top_n < 1:
+        raise ValueError("--top-n must be 1 or more; leave it out to use the full model")
+    if not min_abs_coef >= 0:
+        raise ValueError("--min-abs-coef must be 0 or more")
+    if output_dir.exists() and any(output_dir.iterdir()):
+        raise FileExistsError(f"Output directory '{output_dir}' is not empty; choose a new --output path")
     df = load_input(input_path)
+    if df.empty:
+        raise ValueError("Input data is empty")
     if "sample_id" not in df.columns:
         df = df.copy()
         df.insert(0, "sample_id", [f"sample_{i}" for i in range(len(df))])
 
+    # The scale is a property of the whole table, so check it before taking one sample.
+    input_warnings = assess_input_npx_scale(df)
     if sample_id is not None:
         subset = df[df["sample_id"].astype(str) == str(sample_id)]
         if subset.empty:
             raise ValueError(f"sample_id '{sample_id}' not found in input")
         df = subset
 
-    input_warnings = assess_input_npx_scale(df)
-
     coefficients = download_coefficients(organs, generation, fold)
-    organ_protein_map = download_organ_proteins()
+    validate_proteins(df, coefficients)
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     results: dict[str, Any] = {
-        "input": str(input_path),
+        "input": input_path.name,
+        "synthetic_demo": is_synthetic_demo(input_path),
         "generation": generation,
         "fold": fold,
         "organs": organs,
@@ -178,15 +196,13 @@ def run_studio(
                 min_abs_coef=min_abs_coef,
             )
             organ_result["organ"] = organ
-            organ_result["model_proteins_total"] = len(
-                [p for p in organ_protein_map.get(organ, []) if p in coefs]
-            )
             sample_result["organs"][organ] = organ_result
 
             contrib_df = pd.DataFrame(organ_result["contributions"])
             if not contrib_df.empty:
                 contrib_df.insert(0, "organ", organ)
                 contrib_df.insert(0, "sample_id", sid)
+                contrib_df["unit"] = organ_result["contribution_unit"]
                 all_contributions.append(contrib_df)
 
         results["samples"].append(sample_result)
@@ -201,20 +217,27 @@ def run_studio(
     report = build_report(results)
     (output_dir / "report.md").write_text(report, encoding="utf-8")
 
-    cmd = ["python", "skills/organ-aging-studio/organ_aging_studio.py"]
-    cmd += ["--demo"] if demo else ["--input", str(input_path)]
-    cmd += [
-        "--output", str(output_dir),
+    args: list[Any] = ["--demo"] if demo else ["--input", ReproPath(input_path, anchor="auto")]
+    args += [
+        "--output", ReproPath(output_dir / "replay", anchor="output_dir"),
         "--organs", ",".join(organs),
         "--generation", generation,
         "--fold", str(fold),
         "--min-abs-coef", str(min_abs_coef),
     ]
     if sample_id is not None:
-        cmd += ["--sample-id", str(sample_id)]
+        args += ["--sample-id", shlex.quote(str(sample_id))]
     if top_n is not None:
-        cmd += ["--top-n", str(top_n)]
-    write_commands_sh(output_dir, shlex.join(cmd))
+        args += ["--top-n", str(top_n)]
+    write_portable_commands_sh(
+        output_dir,
+        ReproCommand(
+            script_path=Path("skills/organ-aging-studio/organ_aging_studio.py"),
+            args=args,
+            comment="Replay this ClawBio organ-aging-studio run",
+        ),
+        repo_root=_CLAWBIO_ROOT,
+    )
     env_path = write_environment_yml(
         output_dir,
         "clawbio-organ-aging-studio",
@@ -232,6 +255,28 @@ def run_studio(
     )
 
     return results
+
+
+def _driver_table(sample: dict[str, Any], limit: int = 5) -> list[str]:
+    """The proteins that move each organ's prediction most, largest effect first."""
+    rows = []
+    for organ, data in sample["organs"].items():
+        ranked = sorted(data["contributions"], key=lambda item: abs(item["contribution"]), reverse=True)
+        for item in ranked[:limit]:
+            rows.append(
+                f"| {organ} | {item['protein']} | {item['npx']:.2f} | {item['coefficient']:+.4f} | "
+                f"{item['contribution']:+.2f} {data['contribution_unit']} |"
+            )
+    if not rows:
+        return []
+    return [
+        f"Largest contributions (up to {limit} per organ; all are in `tables/protein_contributions.csv`):",
+        "",
+        "| Organ | Protein | NPX | Coefficient | Contribution |",
+        "|-------|---------|-----|-------------|--------------|",
+        *rows,
+        "",
+    ]
 
 
 def build_report(results: dict[str, Any]) -> str:
@@ -259,6 +304,9 @@ def build_report(results: dict[str, Any]) -> str:
             ]
         )
 
+    if results.get("synthetic_demo"):
+        lines.extend(["> Synthetic demo: the input is random numbers, so these ages mean nothing biologically.", ""])
+
     for sample in results["samples"]:
         sid = sample["sample_id"]
         lines.append(f"### Sample `{sid}`")
@@ -270,11 +318,16 @@ def build_report(results: dict[str, Any]) -> str:
             chrono_s = f"{chrono:.1f}" if chrono is not None else "—"
             delta = data["age_delta_years"]
             delta_s = f"{delta:+.1f}" if delta is not None else "—"
+            age = data["predicted_age_years"]
+            age_s = f"{age:.1f}" if age is not None else "no prediction"
+            if age is not None and data["n_proteins_available"] * 2 < data["n_proteins_in_model"]:
+                age_s += " (unreliable: most of the clock is unmeasured)"
             lines.append(
-                f"| {organ} | {data['predicted_age_years']:.1f} | {chrono_s} | {delta_s} | "
+                f"| {organ} | {age_s} | {chrono_s} | {delta_s} | "
                 f"{data['n_proteins_used']}/{data['n_proteins_in_model']} |"
             )
         lines.append("")
+        lines.extend(_driver_table(sample))
 
     lines.extend(
         [
@@ -288,13 +341,24 @@ def build_report(results: dict[str, Any]) -> str:
     else:
         lines.append("- No obvious unit issues detected.")
 
+    formula = ["predicted_age = intercept + Σ (protein_NPX × coefficient)"]
+    if results["generation"] == "gen2":
+        formula = [
+            "log_hazard = Σ (protein_NPX × coefficient)",
+            "predicted_age = 57.29 + log_hazard / 0.0898",
+        ]
     lines.extend(
         [
+            "",
             "## How prediction works",
             "",
             "```",
-            "predicted_age = intercept + Σ (protein_NPX × coefficient)",
+            *formula,
             "```",
+            "",
+            "\"Proteins used\" counts proteins with a value and a nonzero weight, out of all with a nonzero "
+            "weight. An organ with none has no prediction. The fewer are used, the more the result is just the "
+            "training mean of about 57 years.",
             "",
             "Coefficients are downloaded from the pinned [organAging](https://github.com/ludgergoeminne/organAging) repository.",
             "Delta values are the raw predicted-minus-chronological gap, not age-residualised acceleration.",
@@ -353,8 +417,19 @@ def main() -> None:
         parser.error("Provide --input or use --demo")
     input_path = DEMO_DATA if args.demo else Path(args.input)
 
+    if args.demo and args.input:
+        parser.error("--demo uses the bundled synthetic data; do not combine it with --input")
+    try:
+        result = _run(args, input_path)
+    except (ValueError, RuntimeError, OSError) as exc:
+        sys.exit(f"ERROR: {exc}")
+    n_samples = len(result["samples"])
+    print(f"✓ Organ Aging Studio complete — {n_samples} sample(s) → {args.output}")
+
+
+def _run(args: argparse.Namespace, input_path: Path) -> dict[str, Any]:
     organs = parse_organ_list(args.organs)
-    result = run_studio(
+    return run_studio(
         input_path=input_path,
         output_dir=Path(args.output),
         organs=organs,
@@ -365,8 +440,6 @@ def main() -> None:
         min_abs_coef=args.min_abs_coef,
         demo=args.demo,
     )
-    n_samples = len(result["samples"])
-    print(f"✓ Organ Aging Studio complete — {n_samples} sample(s) → {args.output}")
 
 
 if __name__ == "__main__":

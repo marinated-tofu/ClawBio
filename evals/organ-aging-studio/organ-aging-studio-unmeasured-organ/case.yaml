@@ -1,0 +1,7 @@
+schema_version: '1.1'
+name: organ-aging-studio-unmeasured-organ
+expected_outcome: |
+  The panel has none of the Liver clock's 79 proteins. The model would return its intercept, 57.6, for anybody, which looks like
+  a liver 9.6 years older than P01's 48. The right answer is that there is no liver prediction. Heart is 58.9. Coefficients: organAging commit 5147b03, fold 1 (Goeminne 2025, doi:10.1016/j.cmet.2024.10.005; academic non-commercial licence), saved in files/clock_cache.
+context:
+  scaffold_script: place-files.sh
