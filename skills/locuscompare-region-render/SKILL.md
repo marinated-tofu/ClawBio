@@ -270,6 +270,10 @@ n_palindromic_excluded = 1` over its 200-variant synthetic locus, with
 `ld_panel: synthetic` in the manifest - a synthetic LD matrix, never to be read as a
 1000 Genomes panel.
 
+`ld_panel` is free text. This skill records whatever the caller puts in the input block and
+never checks it against a catalogue, so write the panel you actually computed LD from; the
+value in the manifest below is the id `ld-1000g-region-compute` reports.
+
 `<output_dir>/manifest.yaml` (excerpt):
 
 ```yaml
@@ -291,7 +295,7 @@ render_block:
   outcome_source: gwas_catalog_harmonised
   outcome_source_release: '2026-05-06'
   outcome_study_id: GCST90269602
-  ld_panel: 1000g_phase3_v5b_grch38_basic
+  ld_panel: 1000g_phase3_grch38_biallelic_snv_indel
   ld_panel_super_pop: EUR
   plink_version: PLINK v1.90b6.27 64-bit (2023-05-09)
   window_bp: 1000000
