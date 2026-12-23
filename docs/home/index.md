@@ -116,7 +116,7 @@ broken:
   # In every 100: 70.1, 46.0, 5.3, 3.9.
   left: [100, 70, 46, 5, 4]
   steps:
-    - { figure: '100', text: 'published analyses.' }
+    - { figure: '100', text: 'code notebooks from published papers.' }
     - { figure: '70', text: 'listed the software they need.' }
     - { figure: '46', text: 'could still be installed.' }
     - { figure: '5', text: 'ran without errors.' }
@@ -228,7 +228,7 @@ Try one immediately, without your own files.
 
 ## Reproducing bioinformatics analyses is broken {#broken .cb-lead}
 
-Only 4 in 100 published analyses could be reproduced, a 2024 study found.
+Researchers re-ran the code behind published biomedical papers. Only 4 in 100 gave the same results.
 
 <ScrollScene :steps="$frontmatter.broken.steps" v-slot="{ step }">
 <NotebookField :left="$frontmatter.broken.left" :step="step" :labels="$frontmatter.broken.labels" />
@@ -238,11 +238,11 @@ Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigasci
 
 ## With ClawBio, results are reproducible {#replay .cb-proof .cb-lead}
 
-We ran the same analysis twice. All {{ replay.total }} results matched.
+A drug warning should be the same every time. We checked one person's DNA against {{ replay.total }} drugs, twice. All {{ replay.same }} matched.
 
-<SameAnswer :medicines="replay.medicines" :labels="$frontmatter.same.labels" :answers="$frontmatter.same.answers" :total="`${replay.same} of ${replay.total} drug results matched`" />
+<SameAnswer :medicines="replay.medicines" :labels="$frontmatter.same.labels" :answers="$frontmatter.same.answers" :total="`${replay.medicines.length} of the ${replay.total} drugs are shown. ${replay.same} of ${replay.total} matched.`" />
 
-[PharmGx Reporter](/docs/skills/pharmgx-reporter) demo, 23 Dec 2026. Only the timestamp differs. Exact files vary by skill, and some replays still require local tools or original inputs.
+Tested with [PharmGx Reporter](/docs/skills/pharmgx-reporter) on 23 Dec 2026, using its demo file: a real person's public 23andMe data. Only the timestamp differed. Exact files vary by skill, and some replays still require local tools or original inputs.
 
 ## Written by researchers. _Run by any AI agent._ {#why .cb-lead}
 
