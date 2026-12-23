@@ -11,7 +11,7 @@ pieces:
 |---|---|
 | `lean/ClawBio/<Skill>/<Model>.lean` | A Lean mirror of the decision function |
 | `lean/ClawBio/<Skill>/Rules.lean` | The claims the code must keep, proved |
-| `lean/ClawBio/<Skill>/Findings.lean` | A defect of the Python, as a theorem exhibiting the counterexample |
+| `lean/ClawBio/<Skill>/Findings.lean` | The inputs that used to be miscalled, as regression theorems |
 
 A mirror can drift from the code it mirrors, which is the usual way a
 verification effort quietly stops meaning anything. So each model's whole input
@@ -100,7 +100,7 @@ stale.
 Counts below are theorems, and "all inputs" marks a claim proved for every
 value of its type rather than over the enumerated space.
 
-### pharmgx-reporter — 18 theorems, 1,744 inputs
+### pharmgx-reporter — 26 theorems, 1,744 inputs
 
 Every gene, every combination of alt-allele copy counts for up to five SNPs,
 plus "not on the chip" for each.
@@ -112,10 +112,24 @@ plus "not on the chip" for each.
   presumed in trans, the rule
   [PR #499](https://github.com/ClawBio/ClawBio/pull/499) established
 - a reported diplotype names two alleles unless the report says it cannot tell
+- no detected variant allele is dropped in silence: either the pair names every
+  one, or the diplotype carries a `(+n more variant alleles)` count
+- a dropped copy never has less function than a kept one, and the pair printed
+  is that ranked pair — the second half matters, because the ranking could
+  otherwise be computed and then ignored
+- a confident call cannot be overturned by a SNP that was not genotyped, and
+  the rule is not blanket caution: a partial panel that settles the tier still
+  gets a definite phenotype
 - *(all inputs)* keeping the two lowest-function alleles can only over-call
   DPYD severity, never under-call it, for **any** number of variant alleles:
   the two smallest values of a list give the smallest sum of any two, and
   CPIC's score-to-phenotype map never improves as the score falls
+
+The last three were findings before they were rules. The coverage rule makes
+the kernel enumerate every genotype the ungenotyped SNPs could have had, per
+input, which is why `Pharmgx/Rules.lean` uses `decide +kernel`: that skips the
+elaborator's own duplicate evaluation, and the check that counts is still the
+kernel's.
 
 ### cnv-acmg-classifier — 14 theorems, 1,470 inputs
 
@@ -134,7 +148,7 @@ sample.
 - *(all inputs)* the tier is monotone in the total, so monotonicity still holds
   if a future section or point value makes new totals reachable
 
-### marker-dominance-mapper — 27 theorems, 1,296 inputs
+### marker-dominance-mapper — 35 theorems, 1,296 inputs
 
 Not genotypes: this is a spatial-transcriptomics tool that turns four marker
 counts per spot into a tissue region by `argmax`. Levels are modelled on `Int`,
@@ -147,12 +161,20 @@ one unit per UMI, with `none` for a NaN or infinite cell.
   claims; distinct regions never share a summary sort key, so the summary order
   needs no sort-stability assumption
 - the winning marker really is at least every other; exchanging two markers'
-  levels exchanges their labels, once ties and missing levels are excluded
+  levels exchanges their labels, with **no exclusions** now that ties are
+  reported and bad levels refused
+- *(all inputs)* a tied spot is unassigned, is never a hotspot, and carries a
+  reason; a refused spot is never a hotspot
+- *(all inputs)* the label names a marker strictly above every other, and at
+  most one marker can be: together those say the label is a function of the
+  levels and of nothing else, which is the general content of the swap
+  symmetry that the enumeration checks pair by pair
 
-### gwas-prs — 32 theorems, 459 inputs
+### gwas-prs — 50 theorems, 767 inputs
 
 Weights in millionths of a log-odds unit, percentiles in tenths of a percent.
-Three spaces: 231 genotype spellings, 216 orderings of a six-variant panel, 12
+Four spaces: 425 variants (five weights by 85 genotypes) in each of two allele
+spellings, 216 orderings of a six-variant panel, 112 coverage patterns, and 14
 percentiles either side of each cutoff.
 
 - *(all inputs)* a dosage is 0, 1 or 2; a hemizygous call never reports two
@@ -169,12 +191,26 @@ percentiles either side of each cutoff.
   percentile for every `Int` percentile, not only the boundary values
 - a percentile exactly on a cutoff lands in the lower band: 25.0 is Low, 95.0
   is Elevated
+- *(all inputs)* a genotype is scored only if it decodes as one or two whole
+  alleles from the variant's own pair; anything else is `unscorable`, which
+  contributes nothing **and does not count as coverage**. Every variant has
+  exactly one of the three statuses
+- *(all inputs)* a curated reference distribution is used only when every panel
+  variant was scored, and a frequency-based null covers exactly the scored
+  variants — the two rules that together stop a score over part of a panel
+  being placed against a reference built for all of it
+- *(all inputs)* nothing scored means no percentile, rather than a default
+  band
 
-`estimate_percentile`'s live tiers are **not** modelled: they need `erf` and
-`sqrt`, which have no exact integer counterpart. Findings 5 and 6 below rest on
-live Python evidence alone.
+`estimate_percentile`'s arithmetic is **not** modelled: it needs `erf` and
+`sqrt`, which have no exact integer counterpart. What the model states is which
+distribution the percentile is entitled to be computed against, which is where
+both findings were. The band-off-the-unrounded-value finding rests on live
+Python evidence alone, and its witness had to be constructed by inverting the
+CDF: random scores land within 0.05 of a cutoff too rarely for a property to
+find one.
 
-### nutrigx — 36 theorems, 1,256 inputs
+### nutrigx — 34 theorems, 1,256 inputs
 
 476 call inputs (28 panel SNPs × 17 genotypes) and 780 scoring inputs, with
 weights in hundredths and the score in hundredths of a point.
@@ -184,6 +220,13 @@ weights in hundredths and the score in hundredths of a point.
   SNP
 - a non-palindromic SNP reported on the minus strand gets the same counts as on
   the plus strand, and the strand conversion round-trips
+- a scored genotype's bases all belong to **one** strand reading of the site,
+  and every reading the site can produce is still scored — the second half is
+  the guard against over-correcting the first
+- a tier is named only when the untested SNPs of that domain cannot change it,
+  and full coverage is never indeterminate
+- the score lies inside the range the report prints beside it, and neither the
+  score nor the tier depends on panel row order
 - a failed call is distinguished from an untyped SNP and is never scored; a
   domain is `Unknown` exactly when nothing in it was scored; the coverage counts
   account for every SNP in the domain
@@ -194,7 +237,7 @@ weights in hundredths and the score in hundredths of a point.
 - *(all inputs)* rounding and the category map are monotone in the weighted
   numerator, so the monotonicity rule survives new SNPs and weights
 
-### crispr-screen-triage — 27 theorems, 801 inputs
+### crispr-screen-triage — 37 theorems, 1,340 inputs
 
 The skill has no statistics by design (`SKILL.md`: "not a canonical statistical
 screen caller"), so there is no p-value or FDR to check. What exists is a
@@ -210,6 +253,13 @@ averages exactly.
   ≤ −1.0; annotations alone top out at 0.45 and stay `watch`
 - both cutoffs are inclusive, as documented, and one half-thousandth under
   either is not `high`; `top_hits` is exactly the non-`watch` genes
+- *(all inputs)* a gene with fewer than two guides above the low-count
+  threshold is `watch` whatever its score, the gate is a step exactly at two
+  covered guides, and the score itself ignores coverage — so the gate withholds
+  the call without moving the number it withholds
+- *(all inputs)* every top hit has a negative median, which only became
+  provable once annotations were held to 0–1: before that, an annotation of
+  3.25 on an enriched gene reached a medium top hit
 
 `export_crispr.py` derives the three weights from the Python's own source and
 refuses to emit a file if a new weight stops being a whole number of
@@ -233,10 +283,10 @@ for each label, exactly half vs just over half UNKNOWN, and one matching
 - a cohort with no valid calls anywhere scores heterozygosity balance 0 — the
   AGENTS.md defect, genuinely fixed for that case
 
-Infinity cannot be modelled on `Int` at all, so finding 31 below is carried by
-Hypothesis alone.
+Infinity cannot be modelled on `Int` at all, so the findings about `inf` are
+carried by Hypothesis against the real Python alone.
 
-### sample-qc-triage — 17 theorems, 31,104 inputs
+### sample-qc-triage — 32 theorems, 31,104 inputs
 
 Every metric in hundredths of its natural unit, the read-depth score in tenths.
 The space is each of the eight thresholds' exact value plus one step either
@@ -245,6 +295,17 @@ so a metric enters only through a step function of itself and cannot change
 behaviour between neighbouring boundaries. That argument is written into
 `Triage.lean` rather than left implicit.
 
+- *(all inputs)* worsening one metric never removes an issue from the list:
+  `issues` is the fixed priority order filtered by the six rules, each rule is
+  monotone in its own metrics, and the two compose. This replaces an
+  enumeration-bound claim with one that holds for every `Int`
+- `mapping_drop` is reported whenever the mapping rate is below the limit, and
+  never displaces a higher-priority finding — it used to be appended only when
+  nothing else had fired, so any other issue hid it
+- three reads short of a 10-million-read cohort median is not a read-depth
+  outlier, while a collapse to half the cohort depth still is: the Poisson
+  floor, proved in integer arithmetic against a generated table of nine cohort
+  depths because the divisor needs a square root the kernel will not reduce
 - a sample worse on one metric and identical on the rest is never triaged as
   healthier, one theorem per metric (a single combined theorem was OOM-killed)
 - all eight tests are strict, so a metric exactly on its threshold raises
@@ -258,272 +319,97 @@ behaviour between neighbouring boundaries. That argument is written into
 - a missing fingerprint never raises `identity_mismatch`, so a pass there means
   "nothing found", not "identity confirmed"
 
-One rule was stated and **not** weakened: *worsening a metric never removes an
-issue from the list*. It is false, and `Findings.lean` proves its negation
-(finding 36). One statement was corrected rather than weakened: "one read short
-is already an outlier" was refuted by `decide` — one read is z = 1.0 — so it
-now reads "three reads short", with a comment saying why.
+*Worsening a metric never removes an issue from the list* was stated, found
+false, and left stated with its negation proved, because the rule was right and
+the code was wrong: `mapping_drop` was appended only when nothing else had
+fired. It is now proved, for every `Int`, which is stronger than the
+enumeration that refuted it. One statement was corrected rather than weakened:
+"one read short is already an outlier" was refuted by `decide` — one read is
+z = 1.0 — so it now reads "three reads short", with a comment saying why.
 
-## Findings
+## What was found, and what was fixed
 
-Thirty-seven in all, none patched: every one is recorded as a
-`@pytest.mark.xfail(strict=True)` against the real Python, so it fails loudly
-the day it is fixed, and most also as a theorem in the skill's `Findings.lean`
-exhibiting the counterexample. Severities are as reported and were reproduced
-by running the shipped code, not by reading it.
+Thirty-seven findings, every one reproduced by running the shipped code rather
+than by reading it. **All of them are now fixed**, along with fourteen more
+defects found while fixing them, in the second adversarial pass over each
+skill, or reported by the skill-evals work. What each `Findings.lean` holds is
+no longer a counterexample but the same input as a regression theorem about the
+corrected behaviour, so the historical bug has a named test rather than only a
+general rule to violate.
 
-### pharmgx-reporter
+The findings fell into six patterns, and every skill showed at least three:
 
-**1. A detected variant allele can be dropped from the diplotype silently.
-High.** `call_diplotype` fills two allele slots and discards the rest, and its
-ranking only separates `no_function` from everything else, so a
-normal-function allele takes a slot ahead of a decreased-function one. A CYP2D6
-patient homozygous for `*2` (normal), `*10` and `*41` (both decreased) is
-reported as `*2/*2`, Normal Metabolizer. 225 of 1,744 inputs. DPYD is
-unaffected: all its alleles are no- or decreased-function, so its ranking is
-total.
+| # | Pattern | A case of it |
+|---|---|---|
+| 1 | A confident result from input that cannot support one | `min(1.0, nan)` is `1.0`, so a population with no calls scored as perfect heterozygosity balance |
+| 2 | A confident result from partial data | One nutrigx SNP out of four reported 10.0/10 Elevated, with the advice that goes with it |
+| 3 | The published figure depends on an order nobody chose | A tied marker broken by whichever column came first in the CSV header |
+| 4 | Evidence for one thing read off another | A genotype matched base by base, so `AC` counted a copy of an allele the site does not carry |
+| 5 | A traceback where a named error belongs | A negative control count raised `ZeroDivisionError` out of crispr-screen-triage |
+| 6 | Output that is not valid JSON | `result.json` carrying bare `NaN`, which no strict reader will accept |
 
-**2. On partial coverage a star-allele gene can report a definite phenotype
-that full genotyping would overturn. High.** With no variant detected the
-report says `Indeterminate (incomplete coverage)`; with one detected, the
-star-allele branch returns a bare diplotype and the untested SNPs vanish.
-CYP2C19 with only rs12248560 on the chip, homozygous `*17`, reports Ultrarapid
-Metabolizer; the same patient could be Poor on `*2/*2`. 571 inputs. DPYD
-already handles this (PR #499, extended in
-[#603](https://github.com/ClawBio/ClawBio/pull/603)).
+Pattern 2 is the one worth dwelling on, because it is the one a test suite
+almost never catches: the code is correct on the data it has, and wrong about
+how much that data can tell you. Four of the eight skills published a tier, a
+band or a phenotype that the measurements they did not take could have
+reversed. The fix in each case is the same shape — try every value the missing
+data could have had, and publish an answer only if they all agree — and in each
+case it is not blanket caution. A pharmgx patient homozygous `*2` at rs4244285
+is still called a Poor Metabolizer on one CYP2C19 SNP of four, because nothing
+the other three could say lifts them out of that tier.
 
-**3. `call_diplotype` counts `alt.upper()` against a genotype it never
-upper-cases. Low.** CYP1A2 `aa` reports `*1/*1` Normal Metabolizer where `AA`
-reports `*1F/*1F` Ultrarapid. Unreachable from the CLI — `parse_file` and
-`api.run` both upper-case first — but `api.py` re-exports the function, and the
-MTHFR branch of the same function does upper-case, which marks it an oversight.
+### Where the record lives now
 
-Both 1 and 2 are the star-allele counterpart of the DPYD under-call PR #499
-fixed, and the fix for either is a pharmacogenomics decision.
+`formal/invariants/<skill>.json` is the ledger for each skill: one entry per
+invariant, with
 
-### marker-dominance-mapper
+| status | meaning |
+|---|---|
+| `proved` | a Lean theorem carries it |
+| `tested` | a pytest or a Hypothesis property carries it |
+| `broken` | a real defect, deliberately not patched, with the input named |
+| `unchecked` | nothing in this repository establishes it |
 
-All five come from `marker = max(values, key=values.get)`: CPython's `max`
-keeps the first element unless a later one is strictly greater, and every IEEE
-comparison with NaN is false. Nothing in the output distinguishes "EPCAM
-dominates" from "nothing dominates" or "EPCAM was not measured".
+`tests/formal/test_invariant_ledgers.py` checks every ledger against the
+repository: that each cited theorem exists, each cited test collects, each path
+resolves, and that a `broken` entry says enough to reproduce it. A ledger
+naming a test that has been renamed away is worse than no ledger, because it
+reads as evidence and is not.
 
-**4. A missing marker level becomes a confident tumour hotspot. High.**
-`load_spots` accepts `nan`, `inf` and `1e400`. `EPCAM=nan, PTPRC=7, COL1A1=1,
-MKI67=1` → `tumor_core`, `hotspot: true`: a spot that is unambiguously immune
-among the markers it has, with the dropout in the one column whose region is a
-hotspot. Verified end to end from a CSV.
+### What was deliberately left
 
-**5. A spot with no dominant marker is reported as a tumour hotspot.
-Medium-high.** All-zero → `tumor_core`, `hotspot: true`, with no field
-recording that the call was a tie.
+Seven entries are `broken`: a real defect, reproduced, not patched, because
+patching it needs a decision this work cannot make.
 
-**6. Negative marker counts are accepted and called. Medium.** `load_spots`
-checks only that a cell parses as a float.
+- **sample-qc-triage.** A cohort of exactly two samples can never produce a
+  read-depth outlier, however far apart the counts are: with two points the
+  median is halfway between them, both deviations equal half their distance,
+  and the score is always exactly ±1.0. Structural to the MAD, and deciding how
+  small a cohort is still a cohort is a judgement call.
+- **nutrigx.** A repeated rsID in an input file is resolved last-wins in
+  silence; multi-mapped probes do produce repeats. Refuse, keep-first, or treat
+  a disagreement as a no-call — three defensible answers, and the maintainer
+  picks. Separately, `vitamin_b6` has no dietary advice entry, which writing
+  would be a nutrition decision.
+- **gwas-prs.** A strand flip at a palindromic A/T or C/G site cannot be
+  detected from the genotype alone; nothing in the input distinguishes it.
+- **clawbio/common.** The genotype matrix counts non-reference alleles, so
+  `1/2` and `2/2` both come out 2 and a multi-allelic heterozygote cannot be
+  told from a homozygous alternate. That collapse is the standard one for
+  frequency and PCA work, but equity-scorer reads observed heterozygosity off
+  this matrix and so understates it at multi-allelic sites. Flipping the
+  convention would fix equity-scorer and break claw-ancestry-pca; the fix is
+  additive and belongs with whoever owns equity-scorer's statistics.
+- **pharmgx-reporter.** The bundled demo panel does not cover every SNP of
+  every gene it reports, so seven of the demo's genes now read
+  `Indeterminate (incomplete coverage)` rather than a definite phenotype. The
+  demo file is real public data from Manuel Corpas's 23andMe genome, and the
+  missing SNPs are missing because they are not on that chip — CYP2D6
+  rs5030655 is a single-base deletion, which a two-base genotype column cannot
+  carry at all. Completing the panel would mean attributing genotypes to a
+  named person that no source here supports.
 
-**7. The label depends on column order, not the data. Medium.** A consequence
-of 4 and 5, proved in Lean to be exactly that rather than a second defect.
-
-**8. `mean_total_counts` depends on row order. Low.** A running `float` sum:
-the same five values report 0.92 in one order and 0.91 in another, over all 120
-permutations. Whole counts are exact, so this only bites normalised input.
-
-### gwas-prs
-
-**9. Dosage of 3 from a real VCF. High.** `compute_allele_dosage` promises
-"0, 1, or 2" and bounds nothing; `parse_vcf` deliberately supports polyploid
-calls, so `GT=1/1/1` at `REF=A ALT=G` arrives as `"GGG"` and contributes
-`3 × weight`. Lean proves it is not off-by-one: for every *n* there is a
-spelling scoring *n*, so no widened range check fixes it.
-
-**10. An indel's reference copies counted as effect alleles. High — the worst
-of these scientifically.** At `REF=AT ALT=A`, `parse_vcf` spells a
-hom-reference call `"ATAT"`, and a scoring file whose effect allele is the
-deletion `"A"` matches the `A` of each reference copy: dosage 2 for a person
-carrying zero copies. A het `"AAT"` also scores 2. Conversely a
-multi-character effect allele always scores 0 and is still counted in
-`variants_used`.
-
-**11. Any genotype that is not a call in these alleles is silently scored.
-Medium-high.** `calculate_prs` decides a variant is usable with
-`rsid in genotype_dict` and nothing else; `other_allele` is parsed and never
-consulted anywhere in the file. No-calls, tri-allelic calls and opposite-strand
-calls all take the reference-homozygote branch, count in `variants_used` and
-count in `overlap_fraction`, so `--min-overlap` gates on a coverage figure that
-includes variants never really read. The detectable signature is that the two
-orientations sum to less than 2; the code never tests it.
-
-**12. A NaN weight produces a confident "High". High.**
-`float(cols[weight_col])` accepts `"NaN"` and `"inf"`, the percentile becomes
-`nan`, and `_assign_risk_category`'s `percentile <= threshold` chain is False
-for every band, falling through to `"High"`.
-
-**13. Percentile estimated from a fraction of the panel. High.**
-`estimate_percentile` tier 2 builds its null distribution from only the
-variants with a usable allele frequency — as few as 3 — and compares it with a
-`raw_score` summed over the whole panel. Live: 77 variants, 3 with
-frequencies → `z = 135.591`, percentile 100.0, "High".
-
-**14. The null distribution ignores which variants were genotyped. High.**
-Tier 2's expected score sums `2·freq·weight` over every variant with a
-frequency, including those the genotype file does not carry and which
-contributed 0. Live: 8 of 77 genotyped, every one homozygous for the effect
-allele — the highest-risk genotype available — comes out `percentile 0.0`,
-"Low". 13 and 14 pull in opposite directions and neither is disclosed in the
-method string.
-
-**15. The band is assigned from a percentile the report never shows. Low.**
-94.96 prints "95.0 / Elevated", 95.04 prints "95.0 / High".
-
-### nutrigx
-
-**16. A genotype the site cannot produce is scored as a confident heterozygous
-risk call. Medium.** `extract_snp_genotypes({"rs1801133": "AC"})` returns
-`found`, `risk_count 1` and a normalised `"TG"`, a genotype MTHFR 677 cannot
-make; `A` is neither allele and the function's own comment says that is what
-`allele_mismatch` is for. 162 of 476 (SNP, genotype) pairs, every one scoring
-one copy.
-
-**17. One SNP out of four is enough for a maximal, definite category. Medium.**
-`api.run({"rs174546": "CC"})` → omega3 10.0/10, Elevated, "1/4 SNPs tested",
-and the report prints "Several variants…" when one was looked at. The same
-patient fully typed and clear scores 3.08/10, Low: the score renormalises by
-the weight of what it scored, so missing coverage amplifies. 480 of 780 inputs
-report a definite category with SNPs missing. pharmgx-reporter has an
-`Indeterminate (incomplete coverage)` tier for exactly this; nutrigx has none.
-
-**18. The published score's last digit is decided by floating-point error.
-Low.** Eight of 780 inputs sit on an exact tie in the third decimal and two
-break the opposite way; reordering `--panel` rows moves vitamin_d from 8.13 to
-8.12. No category moves on the shipped panel, but `nutrigx_repro_bundle`
-checksums the report, so identical inputs can yield two hashes.
-
-**19. A genotype `clean_genotype` accepts can abort the whole report. Medium
-(availability).** `GT 1/1/1` parses to `TTT` and `snp_raw_score` raises an
-uncaught `ValueError`. Reproduced end to end from a real VCF: no report, no
-partial result, no row named.
-
-**20. A NaN weight produces a confident "Low". Low (needs a custom panel).**
-`max_possible > 0` is False for NaN and the `elif` requires `tested == 0`, so
-control reaches `score = 0.0`; `inf` lands on "Elevated" and serialises as the
-invalid JSON token `NaN`.
-
-### crispr-screen-triage
-
-**21. One guide is enough for a `high` call. High.** `_priority` never reads
-`guide_count`. A lone dropout is as likely a cutting-site artefact, off-target
-or cloning skew as a fitness effect.
-
-**22. The low-coverage flag is computed and then ignored. High.**
-`triage_genes` reports `low_count_guides` per gene and `_priority` does not
-look at it. Control 20 → treatment 0 on one guide gives median −4.392 and
-`high`: the classic low-coverage dropout artefact, and the only coverage check
-the skill makes.
-
-**23. An out-of-range annotation puts a wrong-direction gene at the top of the
-table. High.** `load_counts` coerces annotations with `float()` and checks
-nothing else, so a percentage or a raw DepMap/ChEMBL figure walks into the
-weighted sum. log2FC **+2.0** with druggability 3.25 scores 0.8125, `medium`,
-in `top_hits`, ranked above a gene depleted to the documented −1.0 median.
-
-**24. `inf` essentiality gives a confident `high`. Medium.** AGENTS.md's first
-property row fails; `inf` is what an upstream zero-denominator normalisation
-produces.
-
-**25. A NaN count makes the call depend on CSV row order. High.** `sorted()`
-makes every comparison against NaN false, so `_median` returns whichever
-element the input order leaves in the middle: three distinct scores over six
-permutations, `watch` or `high`.
-
-**26. A negative count raises an uncaught `ZeroDivisionError`. Medium.**
-`(control + 1.0)` is the denominator; other negatives raise a `ValueError`
-that `main()` catches but reports with no row or column.
-
-**27. `result.json` can contain bare `NaN` / `Infinity`. Medium.** RFC 8259
-forbids both; `JSON.parse`, `jq` and `serde_json` reject the file, while
-Python's own `json.load` accepts it, which is why the existing tests never see
-it.
-
-### equity-scorer
-
-**28. The unknown-ancestry guard is case-sensitive. High.**
-`compute_representation_index` tests `pop_counts.get("UNKNOWN", 0)` and nothing
-normalises a user-supplied label. Live, through `run_csv_pipeline`:
-`UNKNOWN` → index suppressed, warning, 12.5/100 "Critical"; `unknown` → index
-0.74, **no warning**, 38.4/100 "Poor". The guard exists precisely to stop an
-unreliable index being published.
-
-**29. The letter case of a population label changes the published score.
-High.** `compute_geographic_spread` upper-cases a label and
-`compute_representation_index` does not, so the two components disagree about
-whether `"afr"` is African. `{"AFR":10}` → 21.3 "Poor"; `{"afr":10}` → 41.3
-"Fair". The same file in a different case gets a different rating.
-
-**30. Unrecognised ancestry outscores real single-ancestry cohorts. High.**
-`max_deviation` ranges over the keys of `GLOBAL_PROPORTIONS` only, so samples
-from a population the table does not know never enter the deviation and merely
-dilute everyone else; with nothing recognised the index floors at
-`1 - max(GLOBAL_PROPORTIONS.values()) = 0.74`. `{"ZZZ": 10}` → 0.74;
-`{"AFR": 10}` → 0.17. A cohort of entirely unclassified ancestry reads as four
-times better represented than a real African cohort, which rewards not
-labelling ancestry.
-
-**31. The `min(1.0, nan)` swallow AGENTS.md records as fixed is still
-reachable. Medium (public helper only).**
-`compute_heterozygosity_balance` filters `np.isnan` but not `np.isinf`:
-`{"AFR": inf, "EUR": -inf}` averages to NaN and `min(1.0, nan)` returns 1.0 —
-perfect heterozygosity balance from a NaN, by a route the recorded fix did not
-cover.
-
-**32. A population with no calls is dropped, not flagged. Medium.** The NaN
-filter removes it and the rest are averaged as though it had never been
-sampled, while `n_populations` still counts it and inflates the FST-coverage
-denominator. With the `min(1.0, mean/0.5)` saturation, `{"AFR": nan,
-"EUR": 0.6}` reports 1.0. Behind the saturation is a unit mismatch:
-`run_vcf_pipeline` passes **observed** heterozygosity, whose maximum is 1.0,
-into a function dividing by 0.5, the maximum of **expected**.
-
-**33. A cohort with no samples still earns a score. Low (public helper only).**
-`compute_heim_score({"AFR": 0}, {"AFR": 1.0}, 0)` → 27.9/100 "Poor".
-
-### sample-qc-triage
-
-**34. A zero median absolute deviation turns the read-depth check into a raw
-read count. Moderate.** `_median_abs_deviation` ends in `or 1.0`, so when over
-half a cohort shares a read count — the ordinary case for a plate sequenced to
-one target — the divisor becomes the literal `1.0`. `total_reads` is in reads,
-so the z-like score becomes the raw read shortfall and the 2.5 threshold is
-**three reads wide at any depth**. `[9999997, 10000000, 10000000, 10000000]`,
-everything else clear, flags S1 with `batch_shift` on the same row where it
-reports a 0.00% depth deviation, and a user re-sequences a perfectly good
-sample.
-
-**35. A metric read as `nan` produces a confident pass. Moderate-to-high.**
-`float("nan")` succeeds, so `load_metrics` waves NaN past the schema check and
-every IEEE comparison against it is false. `A,1,nan,nan,nan,nan,nan,nan`
-through a real CSV returns `status=pass`, `issues=[]`,
-`dominant_issue=none` — "unreadable" and "perfect" are the same input as far as
-`analyze_records` is concerned, which is what the Lean theorem states. `+inf` is
-caught by the `>` tests and `-inf` by the `<` tests; NaN by neither. A NaN
-`total_reads` also perturbs `statistics.median`, so one bad row can move every
-other sample's depth score.
-
-**36. Worsening one metric deletes an issue from the report. Low-to-moderate.**
-`mapping_drop` is appended only `if not issues`, so a worse finding does not
-supersede it, it erases it. `mapped_pct=85.0` alone gives
-`['mapping_drop']`; add `complexity_score=0.5` and it gives
-`['low_complexity']`. The mapping rate has not changed and is still below 90%,
-but the report no longer mentions it and `summary.issue_counts["mapping_drop"]`
-undercounts.
-
-**37. A cohort with a median read count of zero crashes. Low.**
-`read_depth_delta_pct` divides by the cohort median unguarded and `main` only
-catches `ValueError`, so the CLI exits on a `ZeroDivisionError` traceback
-instead of the `ERROR: …`/exit-2 path every other bad input takes. Recorded as
-a plain test rather than an xfail, because whether the right answer is to
-reject the input or to report a delta of zero is the skill owner's call.
-
-### Not a finding, recorded here
+### Where the monotonicity rule had to be narrowed
 
 A gene-free CNV scores 1B (−0.60), a variant of uncertain significance, while
 the same CNV with 24 genes and −0.90 of curator evidence scores −0.90, likely
@@ -532,7 +418,9 @@ benign. Adding genes made the call more benign, because `score_cnv` returns at
 superseded. Both sides are on the benign side of the thresholds. The
 monotonicity rules are therefore stated for CNVs that have content, where
 comparing two scorings compares like with like; `Cnv/Rules.lean` records the
-old statement and why it was wrong.
+old statement and why it was wrong. This is the one place where a rule was
+weakened rather than the code fixed, and it is in the README so that the
+weakening is not quiet.
 
 ## What a passing run does not say
 
@@ -571,7 +459,14 @@ old statement and why it was wrong.
 6. Where a rule should hold beyond the enumeration, prove it for all inputs by
    induction or `omega` and mark it as such.
 7. Put each defect you find in `Findings.lean` as a theorem exhibiting the
-   counterexample, and as a `strict=True` xfail against the real Python.
+   counterexample, and as a `strict=True` xfail against the real Python. When
+   it is fixed, turn both into tests of the corrected behaviour on that same
+   input rather than deleting them: a historical bug deserves a named test, not
+   only a general rule it would violate.
+8. Write `formal/invariants/<skill>.json`, one entry per invariant, including
+   the ones nothing checks. An honest `unchecked` is worth more than a rule
+   quietly left unstated, and `tests/formal/test_invariant_ledgers.py` will
+   check that everything the ledger cites exists.
 
 Never narrow a type, weaken a rule or add a hypothesis to make a proof pass. If
 a rule turns out to be wrong, as the gene-count monotonicity rule above did,

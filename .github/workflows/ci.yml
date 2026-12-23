@@ -252,10 +252,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Cache the Lean build
-        # Pinned by tag, not SHA: the GitHub API was not reachable from the
-        # environment this job was written in, so a commit SHA could not be
-        # verified. Please replace with the pinned SHA for v4 before merging.
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: formal/lean/.lake
           key: lean-${{ hashFiles('formal/lean/lean-toolchain', 'formal/lean/ClawBio/**') }}
