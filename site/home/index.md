@@ -105,6 +105,7 @@ import { withBase } from 'vitepress'
 import { VPButton, VPFeatures } from 'vitepress/theme-without-fonts'
 import ContributorHerd from '../.vitepress/theme/components/ContributorHerd.vue'
 import ContributorRace from '../.vitepress/theme/components/ContributorRace.vue'
+import CopyPrompt from '../.vitepress/theme/components/CopyPrompt.vue'
 import HelixPrompt from '../.vitepress/theme/components/HelixPrompt.vue'
 import SourceBelt from '../.vitepress/theme/components/SourceBelt.vue'
 import { benchDate, benchRows, n, passing } from '../.vitepress/data/home-facts.ts'
@@ -144,6 +145,8 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 [Read the docs](/docs/){.md-button .md-button--primary}
 [Browse skills](/docs/skills/){.md-button}
+
+<CopyPrompt />
 
 </template>
 

@@ -3,7 +3,7 @@
 //   1. generate      once: the generated pages, sidebars and facts the static gates read.
 //   2. static gates  in parallel: formatting, oxlint, Stylelint, markdownlint, front matter, cspell,
 //                    the design lint, the token check, the no-HTML check, the component check (at
-//                    most 19 components, each reused or with its reason, no page stylesheets) and vue-tsc; then
+//                    most 20 components, each reused or with its reason, no page stylesheets) and vue-tsc; then
 //                    ESLint and the unit tests, one at a time (they write files or need the memory).
 //   3. build         (check:all only) the whole site, as pages.yml builds it.
 //   4. output gates  (check:all only) in parallel: the browser and output checks on the build,
