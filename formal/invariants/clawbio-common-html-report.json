@@ -17,11 +17,11 @@
   },
   {
     "id": "html-03",
-    "rule": "The percentage printed beside a progress bar is the same number as the bar's width, and reads 100% only when the count is complete.",
+    "rule": "The percentage printed beside a progress bar is the same string as the bar's CSS width, carries enough places not to land on an endpoint it has not reached, and never uses scientific notation.",
     "where": "clawbio/common/html_report.py:HtmlReportBuilder.add_progress_bar",
     "status": "tested",
-    "scope": "995/1000 printed '(100%)' from '{pct:.0f}' next to a bar drawn at 99.5% from '{pct:.1f}'; Hypothesis over value <= maximum <= 10000",
-    "evidence": "clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_label_percentage_never_reads_100_until_the_count_is_complete, clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_label_and_bar_agree_and_stay_in_range"
+    "scope": "995/1000 printed '(100%)' from '{pct:.0f}' next to a bar drawn at 99.5% from '{pct:.1f}'; 9999/10000 still read 100% once both were rounded to one place; 1/10000000 rendered 'width:1e-05%', which CSS drops, leaving the fill at the bar's full width. Hypothesis over value <= maximum <= 10,000,000",
+    "evidence": "clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_label_percentage_never_reads_100_until_the_count_is_complete, clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_a_rounded_label_never_swallows_the_last_missing_item, clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_a_tiny_fraction_is_not_written_in_scientific_notation, clawbio/common/tests/test_html_report.py::TestProgressBarIsSupportedByItsNumbers::test_label_and_bar_agree_and_stay_in_range"
   },
   {
     "id": "html-04",

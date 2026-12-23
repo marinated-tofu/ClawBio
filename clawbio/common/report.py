@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -142,6 +143,27 @@ def _written_datasets(datasets: list[Dataset] | dict[str, str] | None) -> list |
     return [asdict(d) for d in normalise_datasets(datasets or [])]
 
 
+def _json_safe(value: Any) -> Any:
+    """``value`` with every NaN/Infinity replaced by ``None``, containers walked.
+
+    RFC 8259 has no NaN or Infinity literal. ``json.dumps`` writes them anyway
+    (``"score": NaN``), and jq, ``JSON.parse``, Go and serde all refuse the
+    file, so a reader outside Python cannot open the result.json at all. ``None``
+    is the absence of a number rather than an invented one, and every key keeps
+    its place, so a reader still sees which field had no value.
+
+    A float that is finite is written unchanged, including -0.0; a string
+    spelling "NaN" is a string and is left alone.
+    """
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    return value
+
+
 def write_result_json(
     output_dir: str | Path,
     skill: str,
@@ -194,5 +216,8 @@ def write_result_json(
     )
 
     result_path = output_dir / "result.json"
-    result_path.write_text(json.dumps(envelope, indent=2, default=str))
+    # allow_nan=False would raise instead, which turns one skill's NaN into a
+    # crash after the report is already written; _json_safe keeps the envelope
+    # readable and strict.
+    result_path.write_text(json.dumps(_json_safe(envelope), indent=2, default=str))
     return result_path

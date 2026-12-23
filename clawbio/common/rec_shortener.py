@@ -98,6 +98,24 @@ _PHENO_KEYWORDS = {
 }
 
 
+# A hyphen is a word boundary, so a bare \b lets "expressor" match inside
+# "non-expressor" and hand a CYP3A5 expressor the non-expressor's row. A
+# negation prefix is part of the phenotype's name, not punctuation before it.
+_NOT_NEGATED = r'(?<!non-)(?<!non )(?<!not )'
+
+
+def _contains_phrase(text: str, phrase: str) -> bool:
+    """True when `text` names `phrase` as its own words, un-negated.
+
+    "cyp3a5 non-expressor" does not name "expressor": the row describes the
+    opposite phenotype. A phrase that carries its own negation ("non-expressor")
+    is matched literally, so it still finds its own row.
+    """
+    if not phrase:
+        return False
+    return bool(re.search(_NOT_NEGATED + r'\b' + re.escape(phrase) + r'\b', text))
+
+
 def _match_phenotype(row_pheno: str, patient_phenotype: str) -> bool:
     """Check if a table row phenotype matches the patient's phenotype."""
     row_lower = row_pheno.lower().strip()
@@ -108,15 +126,15 @@ def _match_phenotype(row_pheno: str, patient_phenotype: str) -> bool:
         return True
 
     # Word-boundary substring match (avoids "rapid" matching "ultrarapid")
-    if re.search(r'\b' + re.escape(patient_lower) + r'\b', row_lower):
+    if _contains_phrase(row_lower, patient_lower):
         return True
-    if re.search(r'\b' + re.escape(row_lower) + r'\b', patient_lower):
+    if _contains_phrase(patient_lower, row_lower):
         return True
 
     # Map patient phenotype to keyword and check (word-boundary match)
     for full, keyword in _PHENO_KEYWORDS.items():
         if full in patient_lower:
-            if re.search(r'\b' + re.escape(keyword) + r'\b', row_lower):
+            if _contains_phrase(row_lower, keyword):
                 return True
 
     return False
@@ -220,6 +238,21 @@ def extract_phenotype_rec(
     return ("", "")
 
 
+def _names_match(guideline_name: str, drug_lower: str, gene_lower: str) -> bool:
+    """True when the guideline's name carries this drug or this gene.
+
+    `gene` defaults to "", and `"" in name` is True, so the original
+    `drug not in name and gene not in name` filter fell open whenever a caller
+    omitted the gene: every guideline then matched every drug, and a
+    recommendation written for one drug was published for another. An empty
+    needle names nothing, so it matches nothing.
+    """
+    return bool(
+        (drug_lower and drug_lower in guideline_name)
+        or (gene_lower and gene_lower in guideline_name)
+    )
+
+
 def extract_all_recs_from_guidelines(
     guidelines: list[dict],
     drug_name: str,
@@ -240,7 +273,8 @@ def extract_all_recs_from_guidelines(
         (recommendation, strength, source) tuple.
         Returns ("", "", "") if no match found.
     """
-    drug_lower = drug_name.lower()
+    drug_lower = drug_name.lower().strip()
+    gene_lower = gene.lower().strip()
 
     # Priority: DPWG first (most concrete advice), then CPIC, then others
     source_order = ["DPWG", "CPIC", "CPNDS", "RNPGx"]
@@ -251,7 +285,7 @@ def extract_all_recs_from_guidelines(
         source = g.get("source", "")
         name = g.get("name", "").lower()
         # Match by drug name in guideline name
-        if drug_lower not in name and gene.lower() not in name:
+        if not _names_match(name, drug_lower, gene_lower):
             continue
         if source in guidelines_by_source:
             guidelines_by_source[source].append(g)
@@ -295,7 +329,8 @@ def extract_all_source_recs(
     Returns a list of {source, rec, strength} dicts — one per source that
     has a matching recommendation. Sources checked: DPWG, CPIC, CPNDS, RNPGx.
     """
-    drug_lower = drug_name.lower()
+    drug_lower = drug_name.lower().strip()
+    gene_lower = gene.lower().strip()
 
     source_order = ["DPWG", "CPIC", "CPNDS", "RNPGx"]
     guidelines_by_source: dict[str, list[dict]] = {s: [] for s in source_order}
@@ -304,7 +339,7 @@ def extract_all_source_recs(
     for g in guidelines:
         source = g.get("source", "")
         name = g.get("name", "").lower()
-        if drug_lower not in name and gene.lower() not in name:
+        if not _names_match(name, drug_lower, gene_lower):
             continue
         if source in guidelines_by_source:
             guidelines_by_source[source].append(g)

@@ -161,6 +161,23 @@ def write_portable_commands_sh(
     return path
 
 
+def _checksum_line(digest: str, label: str) -> str:
+    """One ``sha256sum``-compatible line for ``label``.
+
+    checksums.sha256 is line-oriented, so a label holding a newline or a
+    backslash has to be escaped the way GNU coreutils does it: ``\`` -> ``\\``,
+    a newline -> ``\n``, and the line marked with a leading ``\`` so
+    ``sha256sum -c`` unescapes it again. Written raw, one such name split the
+    file into two lines and ``sha256sum -c`` reported `improperly formatted` and
+    exited non-zero, so the bundle did not verify. A label that needs no
+    escaping is written exactly as before.
+    """
+    if "\\" in label or "\n" in label:
+        escaped = label.replace("\\", "\\\\").replace("\n", "\\n")
+        return f"\\{digest}  {escaped}"
+    return f"{digest}  {label}"
+
+
 def write_checksums(
     paths: list[Path | str],
     output_dir: Path | str,
@@ -172,7 +189,8 @@ def write_checksums(
     - If anchor is None, label is the bare filename.
     - If anchor is given, label is the path relative to anchor.
 
-    Files that do not exist are silently skipped.
+    Files that do not exist are silently skipped; a path that exists but is
+    not a file (a directory) is refused with a ValueError naming it.
     Creates reproducibility/ if it doesn't exist.
     Returns the path of the written checksums.sha256 file.
     """
@@ -186,6 +204,10 @@ def write_checksums(
         p = Path(p)
         if not p.exists():
             continue
+        if not p.is_file():
+            # A directory has no sha256: open(dir, "rb") raises IsADirectoryError
+            # from inside sha256_file, naming neither the bundle nor the caller.
+            raise ValueError(f"write_checksums: {p} is not a file, so it has no sha256")
         if anchor_path is not None:
             try:
                 label = p.relative_to(anchor_path).as_posix()
@@ -193,7 +215,7 @@ def write_checksums(
                 label = p.name
         else:
             label = p.name
-        lines.append(f"{sha256_file(p)}  {label}")
+        lines.append(_checksum_line(sha256_file(p), label))
 
     checksum_path = repro_dir / "checksums.sha256"
     write_text_lf(checksum_path, "\n".join(lines) + ("\n" if lines else ""))

@@ -156,3 +156,73 @@ def test_skill_version_delegates_to_the_skill_manifest(tmp_path):
     (tmp_path / "SKILL.md").write_text("---\nname: demo\nmetadata:\n  version: 1.4.2\n---\n")
     (tmp_path / "core").mkdir()
     assert skill_version(tmp_path / "core" / "my_skill.py") == "1.4.2"
+
+
+# ---------------------------------------------------------------------------
+# Defect sweep: result.json must be JSON a strict reader accepts
+# ---------------------------------------------------------------------------
+
+
+def _strict_loads(text: str):
+    """json.loads that refuses the bare NaN/Infinity/-Infinity extensions.
+
+    RFC 8259 has no such literals: jq, Go, Rust serde and JSON.parse all refuse
+    them, so a result.json carrying one is unreadable outside Python.
+    """
+    def _reject(constant: str):
+        raise ValueError(f"bare {constant} in result.json")
+
+    return json.loads(text, parse_constant=_reject)
+
+
+def test_result_json_is_strict_json_when_a_score_is_nan(tmp_path):
+    path = write_result_json(
+        tmp_path, "probe", "0.1",
+        summary={"score": float("nan")},
+        data={"af": float("inf"), "delta": float("-inf")},
+    )
+    payload = _strict_loads(path.read_text())
+    assert payload["summary"]["score"] is None
+    assert payload["data"]["af"] is None
+    assert payload["data"]["delta"] is None
+
+
+def test_result_json_keeps_finite_numbers_exactly(tmp_path):
+    path = write_result_json(
+        tmp_path, "probe", "0.1",
+        summary={"score": 0.1 + 0.2, "n": 7, "flag": True, "none": None},
+        data={"nested": [{"af": 1e-9}, 2.5, "NaN"]},
+    )
+    payload = _strict_loads(path.read_text())
+    assert payload["summary"] == {"score": 0.1 + 0.2, "n": 7, "flag": True, "none": None}
+    assert payload["data"] == {"nested": [{"af": 1e-9}, 2.5, "NaN"]}
+
+
+def test_result_json_sanitises_non_finite_inside_nested_containers(tmp_path):
+    path = write_result_json(
+        tmp_path, "probe", "0.1",
+        summary={"rows": [{"af": float("nan")}, (1.0, float("inf"))]},
+        data={"by_gene": {"CYP2D6": {"z": float("nan")}}},
+    )
+    payload = _strict_loads(path.read_text())
+    assert payload["summary"]["rows"][0]["af"] is None
+    assert payload["summary"]["rows"][1] == [1.0, None]
+    assert payload["data"]["by_gene"]["CYP2D6"]["z"] is None
+
+
+@given(
+    st.dictionaries(
+        st.text(min_size=1, max_size=8),
+        st.one_of(
+            st.floats(allow_nan=True, allow_infinity=True),
+            st.integers(),
+            st.text(max_size=8),
+            st.lists(st.floats(allow_nan=True, allow_infinity=True), max_size=4),
+        ),
+        max_size=5,
+    )
+)
+def test_result_json_is_always_strict_json(summary):
+    with tempfile.TemporaryDirectory() as out:
+        path = write_result_json(out, "probe", "0.1", summary=summary, data={})
+        _strict_loads(path.read_text())

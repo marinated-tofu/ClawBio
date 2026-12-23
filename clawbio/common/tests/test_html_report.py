@@ -1,9 +1,12 @@
 """Unit tests for clawbio.common.html_report."""
 
+import re
 import tempfile
 from pathlib import Path
 
 import pytest
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
 
 from clawbio.common.html_report import HtmlReportBuilder, write_html_report
 from clawbio.common.report import DISCLAIMER
@@ -274,3 +277,117 @@ class TestMethodChaining:
         assert "report-header" in out
         assert "<svg" in out
         assert "report-footer" in out
+
+
+# ---------------------------------------------------------------------------
+# Defect sweep: a published figure must be supported by the data behind it
+# ---------------------------------------------------------------------------
+
+
+def _bar_line(out: str) -> str:
+    return next(line for line in out.splitlines() if "progress-bar-container" in line
+                and "margin:8px 0" in line)
+
+
+def _label_pct(out: str) -> str:
+    return re.search(r"\(([^)]*)%\)", _bar_line(out)).group(1)
+
+
+def _fill_pct(out: str) -> float:
+    return float(re.search(r"width:([\d.]+)%", _bar_line(out)).group(1))
+
+
+class TestProgressBarIsSupportedByItsNumbers:
+    def test_non_finite_value_is_refused_by_name(self):
+        """A NaN call rate cannot support a bar. min(100, nan) is 100, so the
+        unguarded form drew a full green bar labelled `nan/100 (100%)`."""
+        with pytest.raises(ValueError, match="Call rate"):
+            _minimal_builder().add_progress_bar("Call rate", float("nan"), 100)
+
+    def test_non_finite_maximum_is_refused_by_name(self):
+        with pytest.raises(ValueError, match="Call rate"):
+            _minimal_builder().add_progress_bar("Call rate", 1, float("inf"))
+
+    def test_label_percentage_never_reads_100_until_the_count_is_complete(self):
+        """995/1000 is 99.5%: `{pct:.0f}` printed `(100%)` next to a 99.5%-wide
+        bar, so the label claimed a completeness the count does not have."""
+        out = _minimal_builder().add_progress_bar("Variants", 995, 1000).render()
+        assert "995/1000" in _bar_line(out)
+        assert _label_pct(out) != "100"
+        assert _fill_pct(out) < 100
+
+    def test_label_percentage_and_bar_width_agree(self):
+        out = _minimal_builder().add_progress_bar("Variants", 1, 3).render()
+        assert float(_label_pct(out)) == _fill_pct(out)
+
+    def test_a_rounded_label_never_swallows_the_last_missing_item(self):
+        """Rounding the same number for both still let 9999/10000 read 100%:
+        the figure has to carry enough places to stay off the endpoint."""
+        out = _minimal_builder().add_progress_bar("Variants", 9999, 10_000).render()
+        assert _label_pct(out) == "99.99"
+        assert _fill_pct(out) == 99.99
+
+    def test_a_rounded_label_never_swallows_the_only_item_found(self):
+        out = _minimal_builder().add_progress_bar("Variants", 1, 20_000).render()
+        assert float(_label_pct(out)) > 0
+        assert _fill_pct(out) > 0
+
+    def test_a_tiny_fraction_is_not_written_in_scientific_notation(self):
+        """`{pct:g}` renders 1/10_000_000 as `1e-05`; CSS has no exponent, so
+        `width:1e-05%` is dropped and the fill div stretches to the full bar."""
+        out = _minimal_builder().add_progress_bar("Variants", 1, 10_000_000).render()
+        assert "width:0.00001%" in _bar_line(out)
+        assert _label_pct(out) == "0.00001"
+        assert _fill_pct(out) > 0
+
+    @given(
+        maximum=st.integers(min_value=1, max_value=10_000_000),
+        value=st.integers(min_value=0, max_value=10_000_000),
+    )
+    @example(value=995, maximum=1000)
+    @example(value=4995, maximum=10000)
+    @example(value=9999, maximum=10000)
+    @example(value=1, maximum=20000)
+    @example(value=0, maximum=3)
+    def test_label_and_bar_agree_and_stay_in_range(self, value, maximum):
+        value = min(value, maximum)
+        out = _minimal_builder().add_progress_bar("P", value, maximum).render()
+        label, fill = float(_label_pct(out)), _fill_pct(out)
+        assert label == fill
+        assert 0.0 <= fill <= 100.0
+        assert (label == 100.0) == (value == maximum)
+        assert (label == 0.0) == (value == 0)
+
+
+class TestDonutTotal:
+    def test_centre_total_is_the_sum_of_the_segments(self):
+        """`sum(...) or 1` made an empty breakdown publish `1` in the middle
+        of the donut, under the word `drugs`."""
+        out = _minimal_builder().add_donut_chart(
+            [("Avoid", 0, "#c62828"), ("Standard", 0, "#2e7d32")]
+        ).render()
+        centre = re.search(r'font-weight="700" fill="currentColor">([^<]*)</text>', out)
+        assert centre.group(1) == "0"
+
+    def test_centre_total_still_counts_a_populated_chart(self):
+        out = _minimal_builder().add_donut_chart(
+            [("A", 3, "#ff0000"), ("B", 7, "#00ff00")]
+        ).render()
+        centre = re.search(r'font-weight="700" fill="currentColor">([^<]*)</text>', out)
+        assert centre.group(1) == "10"
+
+
+class TestExecutiveSummaryEscaping:
+    def test_icon_is_escaped(self):
+        """Every other field of the summary is escaped; the icon was not."""
+        out = _minimal_builder().add_executive_summary(
+            [("<script>alert(1)</script>", "T", "D", "ok")]
+        ).render()
+        assert "<script>" not in out
+        assert "&lt;script&gt;" in out
+
+    def test_emoji_icon_is_unchanged(self):
+        out = _minimal_builder().add_executive_summary(
+            [("\u26d4", "1 drug to avoid", "x", "avoid")]
+        ).render()
+        assert '<span class="stat-icon">\u26d4</span>' in out
