@@ -71,13 +71,37 @@ HEIM_Score = w1 * Representation_Index
            + w4 * Geographic_Spread
 
 where:
-  Representation_Index = 1 - max_deviation_from_global_proportions
-  Heterozygosity_Balance = mean_het / max_possible_het
+  Representation_Index = (1 - max_deviation_from_global_proportions)
+                         * fraction_of_samples_with_a_reference_ancestry
+  Heterozygosity_Balance = mean_expected_het / 0.5
   FST_Coverage = proportion_of_pairwise_FST_computed
   Geographic_Spread = n_continents_represented / 7
 
 Default weights: w1=0.35, w2=0.25, w3=0.20, w4=0.20
 ```
+
+Notes on each component:
+
+- **Representation index**: the deviations are taken over the samples whose
+  ancestry is one of the seven reference populations, and the result is scaled
+  by the fraction of the cohort those samples are. For a cohort whose ancestry
+  is entirely in the reference that factor is 1, and the index is exactly
+  `1 - max_deviation`. Any label the reference does not know, `UNKNOWN`
+  included, counts as unknown ancestry: above half the cohort the index is not
+  reported at all. Labels are trimmed and upper-cased first, so `afr` and
+  `AFR` are one population.
+- **Heterozygosity balance**: the numerator is *expected* heterozygosity
+  (2pq), whose maximum at a biallelic site is the 0.5 in the denominator.
+  Observed heterozygosity runs to 1.0 and is reported per population, but is
+  not what this component divides.
+- **FST coverage**: the denominator counts only the populations that have
+  genotype calls. With fewer than two there is no pair to compute and the
+  component is not reported.
+
+A component that could not be determined is `null` in `result.json`, with the
+reason under `indeterminate_components`, and contributes nothing to the score.
+That is a floor rather than a verdict: a reader can tell "no evidence" from
+"no diversity". A cohort with no samples is refused rather than scored.
 
 ### Score Interpretation
 

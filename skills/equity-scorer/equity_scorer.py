@@ -19,6 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 import argparse
 import json
+import math
 import sys
 from collections import Counter, OrderedDict
 from datetime import datetime, timezone
@@ -62,6 +63,39 @@ GLOBAL_PROPORTIONS = {
 }
 
 DEFAULT_WEIGHTS = (0.35, 0.25, 0.20, 0.20)
+
+# The continent each reference population belongs to. The geographic spread is
+# a fraction of this map's length, so the two cannot disagree.
+CONTINENT_MAP = {
+    "AFR": "Africa",
+    "AMR": "Americas",
+    "EAS": "East Asia",
+    "EUR": "Europe",
+    "SAS": "South Asia",
+    "OCE": "Oceania",
+    "MID": "Middle East",
+}
+
+# The largest value expected heterozygosity (2pq) can take at a biallelic
+# site, reached at p = q = 0.5. It is the denominator of the heterozygosity
+# balance, so the numerator has to be an expected heterozygosity too; see
+# compute_heterozygosity_balance.
+MAX_EXPECTED_HET = 0.5
+
+# The label used for a sample whose ancestry is not known, and for any label
+# that is not one of the reference populations.
+UNKNOWN_POP = "UNKNOWN"
+
+# Expected heterozygosity per superpopulation, for an ancestry CSV that
+# carries no genotypes. These are NOT computed from the input: they are
+# published population-level estimates (1000 Genomes Project Consortium,
+# 2015). They are expected heterozygosities, which is what the HEIM
+# heterozygosity balance divides by MAX_EXPECTED_HET.
+LITERATURE_HET = {
+    "AFR": 0.35, "AMR": 0.28, "EAS": 0.25,
+    "EUR": 0.27, "SAS": 0.26, "OCE": 0.30,
+    "MID": 0.28, UNKNOWN_POP: 0.25,
+}
 
 # Colours for population plots (colourblind-friendly palette)
 POP_COLOURS = {
@@ -183,6 +217,60 @@ def _write_repro_bundle(
 
 
 # ===================================================================
+# POPULATION LABELS
+# ===================================================================
+
+def normalise_population_label(label: object) -> str:
+    """Return the canonical form of a population label.
+
+    `AFR`, `afr` and `" Afr "` name one population, so a label is trimmed and
+    upper-cased before anything is counted. Every place that reads a label out
+    of a file passes it through here, and so does every public scoring helper:
+    the letter case of a column must not be able to change a score.
+
+    A blank label, or one of the spellings pandas and VCF writers use for a
+    missing value, becomes `UNKNOWN` rather than a population of its own.
+    """
+    if label is None:
+        return UNKNOWN_POP
+    text = str(label).strip()
+    if not text or text.lower() in ("nan", "na", "n/a", "none", "null", "."):
+        return UNKNOWN_POP
+    return text.upper()
+
+
+def normalise_pop_counts(pop_counts: Dict[str, int]) -> "OrderedDict[str, int]":
+    """Normalise the labels of a cohort's counts, merging labels that become
+    equal and dropping populations with no samples.
+
+    A population with a zero count is not in the cohort. Both the number of
+    populations and the continents represented are read off these keys, so a
+    label left behind with a count of zero would otherwise be counted as
+    present.
+
+    Raises:
+        ValueError: a count that is negative or not a finite number.
+    """
+    merged: "OrderedDict[str, int]" = OrderedDict()
+    for label, count in pop_counts.items():
+        if isinstance(count, float) and not math.isfinite(count):
+            raise ValueError(
+                "population %r has a sample count that is not a finite number: %r"
+                % (label, count)
+            )
+        count = int(count)
+        if count < 0:
+            raise ValueError(
+                "population %r has a negative sample count: %d" % (label, count)
+            )
+        if count == 0:
+            continue
+        key = normalise_population_label(label)
+        merged[key] = merged.get(key, 0) + count
+    return merged
+
+
+# ===================================================================
 # VCF PARSING (delegates to shared library)
 # ===================================================================
 
@@ -225,14 +313,18 @@ def load_population_map(
                 col_map[col] = "sample_id"
                 sid_found = True
         df = df.rename(columns=col_map)
-        return dict(zip(df["sample_id"], df["population"]))
+        # Labels are normalised on the way in, so a map written in lower case
+        # and one written in upper case describe the same cohort.
+        return {
+            str(sid): normalise_population_label(pop)
+            for sid, pop in zip(df["sample_id"], df["population"])
+        }
 
     # Infer from sample ID prefix
     pop_map = {}
-    known_pops = set(GLOBAL_PROPORTIONS.keys())
     for s in samples:
-        prefix = s.split("_")[0].upper()
-        pop_map[s] = prefix if prefix in known_pops else "UNKNOWN"
+        prefix = normalise_population_label(s.split("_")[0])
+        pop_map[s] = prefix if prefix in GLOBAL_PROPORTIONS else UNKNOWN_POP
     return pop_map
 
 
@@ -254,6 +346,7 @@ def parse_ancestry_csv(filepath: Path) -> pd.DataFrame:
         )
     if "sample_id" not in df.columns:
         df["sample_id"] = ["SAMPLE_%d" % i for i in range(len(df))]
+    df["population"] = [normalise_population_label(v) for v in df["population"]]
     return df
 
 
@@ -287,6 +380,18 @@ def compute_allele_frequencies(
     return afs
 
 
+def _nanmean(values: np.ndarray) -> float:
+    """Mean of the non-NaN entries, or NaN when there are none.
+
+    `np.nanmean` of an all-NaN slice is NaN with a RuntimeWarning; the warning
+    is noise on a population that simply has no calls, which the caller
+    reports as not measured.
+    """
+    if values.size == 0 or not bool(np.any(~np.isnan(values))):
+        return float("nan")
+    return float(np.nanmean(values))
+
+
 def compute_heterozygosity(
     geno_matrix: np.ndarray, pop_indices: Dict[str, List[int]]
 ) -> Tuple[Dict[str, float], Dict[str, float], Dict[str, np.ndarray], Dict[str, np.ndarray]]:
@@ -318,14 +423,14 @@ def compute_heterozygosity(
         with np.errstate(invalid="ignore"):
             site_obs_het = np.where(n_valid == 0, np.nan, het_count / n_valid)
         obs_per_site[pop] = site_obs_het
-        obs_het[pop] = float(np.nanmean(site_obs_het))
+        obs_het[pop] = _nanmean(site_obs_het)
 
         # Expected: 2pq (NaN propagates from allele frequencies with no data)
         p = afs[pop]
         q = 1 - p
         site_exp_het = 2 * p * q
         exp_per_site[pop] = site_exp_het
-        exp_het[pop] = float(np.nanmean(site_exp_het))
+        exp_het[pop] = _nanmean(site_exp_het)
 
     return obs_het, exp_het, obs_per_site, exp_per_site
 
@@ -426,85 +531,194 @@ def compute_pca(
 def compute_representation_index(pop_counts: Dict[str, int]) -> dict:
     """Measure how well sample proportions match global proportions (0-1).
 
+    A sample counts as having unknown ancestry when its label is not one of
+    the reference populations in ``GLOBAL_PROPORTIONS``. `UNKNOWN` is one such
+    label, but so is any cohort-specific or free-text label: a deviation from
+    a global proportion can only be measured against a population the
+    reference knows, so a label it does not know carries no information about
+    representation and must not be read as if it did.
+
+    The index is the documented ``1 - max_deviation_from_global_proportions``
+    over the samples whose ancestry is known, scaled by the fraction of the
+    cohort those samples are. The deviations are taken over the known samples
+    rather than over the whole cohort so that unlabelled samples cannot flatter
+    an over-represented population, and the scaling is what makes relabelling a
+    known sample as unknown unable to raise the index. For a cohort in which
+    every sample's ancestry is known the scaling is 1 and the index is exactly
+    the documented formula.
+
     Returns:
         dict with keys: representation_index (float or None),
                         unknown_fraction (float),
+                        unknown_labels (list of str),
                         warning (str or None)
     """
-    total = sum(pop_counts.values())
+    counts = normalise_pop_counts(pop_counts)
+    total = sum(counts.values())
     if total == 0:
         return {
             "representation_index": None,
             "unknown_fraction": 0.0,
+            "unknown_labels": [],
             "warning": "No samples provided.",
         }
 
-    unknown_count = pop_counts.get("UNKNOWN", 0)
+    unknown_labels = sorted(k for k in counts if k not in GLOBAL_PROPORTIONS)
+    unknown_count = sum(counts[k] for k in unknown_labels)
     unknown_fraction = unknown_count / total
+    labels_note = ", ".join(unknown_labels)
 
     if unknown_fraction > 0.5:
         return {
             "representation_index": None,
             "unknown_fraction": round(unknown_fraction, 3),
+            "unknown_labels": unknown_labels,
             "warning": (
-                "%.1f%% of samples have UNKNOWN population. "
-                "Representation index is unreliable and has been set to None. "
-                "Provide a population map to resolve." % (unknown_fraction * 100)
+                "%.1f%% of samples have an ancestry that is not one of the "
+                "reference populations (%s). Representation index is "
+                "unreliable and has been set to None. Provide a population "
+                "map using the reference labels (%s) to resolve."
+                % (unknown_fraction * 100, labels_note,
+                   ", ".join(GLOBAL_PROPORTIONS))
             ),
         }
 
-    sample_props = {k: v / total for k, v in pop_counts.items()}
+    # unknown_fraction <= 0.5 and total > 0, so at least one sample is known.
+    known_total = total - unknown_count
     max_deviation = 0.0
     for pop, global_prop in GLOBAL_PROPORTIONS.items():
-        sample_prop = sample_props.get(pop, 0.0)
+        sample_prop = counts.get(pop, 0) / known_total
         deviation = abs(sample_prop - global_prop)
         max_deviation = max(max_deviation, deviation)
-    ri = max(0.0, 1.0 - max_deviation)
+    ri = max(0.0, 1.0 - max_deviation) * (known_total / total)
 
     warning = None
     if unknown_fraction > 0:
         warning = (
-            "%.1f%% of samples have UNKNOWN population. "
-            "Representation index may be affected." % (unknown_fraction * 100)
+            "%.1f%% of samples have an ancestry that is not one of the "
+            "reference populations (%s). The representation index is scaled "
+            "down by that fraction." % (unknown_fraction * 100, labels_note)
         )
 
     return {
         "representation_index": ri,
         "unknown_fraction": round(unknown_fraction, 3),
+        "unknown_labels": unknown_labels,
         "warning": warning,
     }
 
 
-def compute_heterozygosity_balance(het_values: Dict[str, float]) -> float:
-    """Ratio of mean observed heterozygosity to theoretical max (0-1)."""
-    # A population with no valid calls has NaN het; min(1.0, nan) is 1.0.
-    vals = [v for v in het_values.values() if not np.isnan(v)]
-    if not vals:
-        return 0.0
-    return float(min(1.0, np.mean(vals) / 0.5))
+def compute_heterozygosity_balance(
+    het_values: Dict[str, float], max_het: float = MAX_EXPECTED_HET
+) -> Optional[float]:
+    """Mean heterozygosity as a fraction of its theoretical maximum (0-1).
+
+    `het_values` must hold **expected** heterozygosity (2pq) per population.
+    The denominator is ``MAX_EXPECTED_HET`` = 0.5, which is the largest value
+    2pq can take at a biallelic site; observed heterozygosity runs to 1.0, so
+    passing it here would let a cohort saturate the ratio at half the
+    diversity the component claims to measure.
+
+    NaN means a population with no valid genotype calls: it is excluded from
+    the mean, and the caller is expected to report it as not measured, which
+    `compute_heim_score` does. Any other non-finite value, and any value above
+    `max_het`, is a programming error rather than missing data and is refused.
+    Without those checks the `min` below would turn an infinity, or a mean of
+    `+inf` and `-inf`, back into a perfect 1.0, and an observed heterozygosity
+    passed by mistake would saturate the component instead of being noticed.
+
+    Returns:
+        The balance, or None when no population was measured. None is not
+        zero: zero is the worst possible diversity, and a cohort nothing is
+        known about has not earned that verdict either.
+
+    Raises:
+        ValueError: a heterozygosity that is infinite, negative, or above
+            `max_het`.
+    """
+    # Room for the last bit of 2*p*(1-p) at p = 0.5, and no more.
+    tolerance = 1e-9
+    measured = []
+    for pop, value in het_values.items():
+        v = float(value)
+        if math.isnan(v):
+            continue
+        if not math.isfinite(v):
+            raise ValueError(
+                "heterozygosity for population %r is not a finite number: %r"
+                % (pop, value)
+            )
+        if v < 0.0:
+            raise ValueError(
+                "heterozygosity for population %r is negative: %r" % (pop, value)
+            )
+        if v > max_het + tolerance:
+            raise ValueError(
+                "heterozygosity for population %r is %r, above the theoretical "
+                "maximum of %r for expected heterozygosity (2pq). This helper "
+                "takes expected heterozygosity, not observed."
+                % (pop, value, max_het)
+            )
+        measured.append(min(v, max_het))
+    if not measured:
+        return None
+    # Every value is now finite, so this min clamps and cannot swallow a NaN.
+    return float(min(1.0, (sum(measured) / len(measured)) / max_het))
 
 
-def compute_fst_coverage(n_populations: int, n_pairwise_computed: int) -> float:
-    """Fraction of possible pairwise FST values actually computed."""
+def unmeasured_populations(het_values: Dict[str, float]) -> List[str]:
+    """The populations whose heterozygosity is NaN: no valid genotype call."""
+    return sorted(
+        normalise_population_label(pop)
+        for pop, value in het_values.items()
+        if math.isnan(float(value))
+    )
+
+
+def compute_fst_coverage(
+    n_populations: int, n_pairwise_computed: int
+) -> Optional[float]:
+    """Fraction of possible pairwise FST values actually computed.
+
+    `n_populations` must be the number of populations that have genotype calls,
+    not the number of labels in the cohort: a pair involving a population with
+    no calls cannot be computed, so counting it in the denominator reports a
+    failure to compute where the real problem -- a population with no data --
+    is already reported on its own.
+
+    Returns:
+        The fraction, or None when fewer than two populations leave no pair to
+        compute. Coverage of nothing is not zero coverage, and a cohort with
+        one population must not be marked down for a comparison that does not
+        exist.
+
+    Raises:
+        ValueError: a negative count.
+    """
+    if n_populations < 0 or n_pairwise_computed < 0:
+        raise ValueError(
+            "FST coverage needs non-negative counts, got n_populations=%r, "
+            "n_pairwise_computed=%r" % (n_populations, n_pairwise_computed)
+        )
     n_possible = n_populations * (n_populations - 1) // 2
     if n_possible == 0:
-        return 0.0
+        return None
     return min(1.0, n_pairwise_computed / n_possible)
 
 
-def compute_geographic_spread(populations: set) -> float:
-    """Fraction of continental groups represented (out of 7)."""
-    continent_map = {
-        "AFR": "Africa", "AMR": "Americas", "EAS": "East Asia",
-        "EUR": "Europe", "SAS": "South Asia", "OCE": "Oceania",
-        "MID": "Middle East",
-    }
+def compute_geographic_spread(populations) -> float:
+    """Fraction of continental groups represented, out of ``CONTINENT_MAP``.
+
+    Pass only populations that have samples: a label with a count of zero is
+    not a continent represented. `compute_heim_score` drops those before it
+    gets here.
+    """
     continents = set()
     for pop in populations:
-        pop_upper = pop.upper()
-        if pop_upper in continent_map:
-            continents.add(continent_map[pop_upper])
-    return len(continents) / 7.0
+        label = normalise_population_label(pop)
+        if label in CONTINENT_MAP:
+            continents.add(CONTINENT_MAP[label])
+    return len(continents) / float(len(CONTINENT_MAP))
 
 
 def compute_heim_score(
@@ -512,10 +726,40 @@ def compute_heim_score(
     het_values: Dict[str, float],
     n_pairwise_fst: int,
     weights: Tuple[float, float, float, float] = DEFAULT_WEIGHTS,
+    n_populations_measured: Optional[int] = None,
 ) -> dict:
-    """Compute the composite HEIM Equity Score (0-100)."""
-    n_pops = len(pop_counts)
-    ri_result = compute_representation_index(pop_counts)
+    """Compute the composite HEIM Equity Score (0-100).
+
+    Args:
+        pop_counts: samples per population. Labels are normalised and merged,
+            and populations with no samples are dropped.
+        het_values: expected heterozygosity (2pq) per population; NaN for a
+            population with no valid genotype calls.
+        n_pairwise_fst: how many pairwise FST values came out defined.
+        weights: RI, HB, FC, GS, in any non-negative finite scale.
+        n_populations_measured: how many populations have genotype calls, for
+            the FST coverage denominator. Defaults to the number of
+            populations minus those whose heterozygosity is NaN.
+
+    A component that could not be determined is None in `components`, with
+    the reason under `indeterminate_components`, and contributes nothing to
+    the score. That is a floor, not a verdict: the reason is in `result.json`
+    and in the report so a reader can tell "no evidence" from "no diversity".
+
+    Raises:
+        ValueError: a cohort with no samples, a weight that is negative or not
+            finite, weights that are all zero or that sum to infinity, or a
+            heterozygosity outside 0 to 1.
+    """
+    counts = normalise_pop_counts(pop_counts)
+    n_samples = sum(counts.values())
+    if n_samples == 0:
+        raise ValueError(
+            "HEIM score needs at least one sample; pop_counts has none"
+        )
+    n_pops = len(counts)
+
+    ri_result = compute_representation_index(counts)
     ri = ri_result["representation_index"]
     ri_warning = ri_result.get("warning")
     unknown_fraction = ri_result["unknown_fraction"]
@@ -523,12 +767,40 @@ def compute_heim_score(
     if ri_warning:
         print("  WARNING: %s" % ri_warning, file=sys.stderr)
 
-    # If representation_index is None (unreliable), treat as 0 for scoring
-    ri_for_score = ri if ri is not None else 0.0
-
     hb = compute_heterozygosity_balance(het_values)
-    fc = compute_fst_coverage(n_pops, n_pairwise_fst)
-    gs = compute_geographic_spread(set(pop_counts.keys()))
+    unmeasured = unmeasured_populations(het_values)
+    measured_pops = (
+        n_populations_measured
+        if n_populations_measured is not None
+        else max(0, n_pops - len(unmeasured))
+    )
+    fc = compute_fst_coverage(measured_pops, n_pairwise_fst)
+    gs = compute_geographic_spread(counts.keys())
+
+    indeterminate = {}
+    if ri is None:
+        indeterminate["representation_index"] = ri_warning or "No samples provided."
+    if hb is None:
+        indeterminate["heterozygosity_balance"] = (
+            "No population had a valid genotype call, so heterozygosity could "
+            "not be measured."
+        )
+    if fc is None:
+        indeterminate["fst_coverage"] = (
+            "%d population(s) have genotype calls, so there is no pair to "
+            "compute an FST for." % measured_pops
+        )
+    if unmeasured:
+        indeterminate.setdefault("unmeasured_populations", None)
+        indeterminate["unmeasured_populations"] = (
+            "No valid genotype call in: %s." % ", ".join(unmeasured)
+        )
+
+    # A component that could not be determined scores as 0; the reason above
+    # says why, so the floor is never read as a measurement.
+    ri_for_score = ri if ri is not None else 0.0
+    hb_for_score = hb if hb is not None else 0.0
+    fc_for_score = fc if fc is not None else 0.0
 
     w1, w2, w3, w4 = weights
     if not all(np.isfinite(w) and w >= 0 for w in weights):
@@ -536,9 +808,15 @@ def compute_heim_score(
     w_sum = w1 + w2 + w3 + w4
     if w_sum == 0:
         raise ValueError("HEIM weights must not all be zero")
+    if not math.isfinite(w_sum):
+        # Four finite weights can still overflow to infinity, and every
+        # normalised weight would then be 0.0 and the score a silent 0.
+        raise ValueError(
+            "HEIM weights are each finite but sum to infinity, got: %s" % (weights,)
+        )
     # Normalize weights so score stays in [0, 100]
     w1, w2, w3, w4 = w1 / w_sum, w2 / w_sum, w3 / w_sum, w4 / w_sum
-    score = (w1 * ri_for_score + w2 * hb + w3 * fc + w4 * gs) * 100
+    score = (w1 * ri_for_score + w2 * hb_for_score + w3 * fc_for_score + w4 * gs) * 100
     score = max(0.0, min(100.0, score))
 
     rating = (
@@ -554,15 +832,19 @@ def compute_heim_score(
         "rating": rating,
         "components": {
             "representation_index": round(ri, 3) if ri is not None else None,
-            "heterozygosity_balance": round(hb, 3),
-            "fst_coverage": round(fc, 3),
+            "heterozygosity_balance": round(hb, 3) if hb is not None else None,
+            "fst_coverage": round(fc, 3) if fc is not None else None,
             "geographic_spread": round(gs, 3),
         },
         "weights": {"w1": w1, "w2": w2, "w3": w3, "w4": w4},
-        "n_samples": sum(pop_counts.values()),
+        "n_samples": n_samples,
         "n_populations": n_pops,
-        "population_counts": pop_counts,
+        "n_populations_measured": measured_pops,
+        "population_counts": dict(counts),
         "unknown_fraction": unknown_fraction,
+        "unknown_labels": ri_result.get("unknown_labels", []),
+        "unmeasured_populations": unmeasured,
+        "indeterminate_components": indeterminate,
         "representation_warning": ri_warning,
     }
 
@@ -782,6 +1064,14 @@ def generate_report(
     n_variants: int,
 ) -> str:
     """Generate the full HEIM markdown report."""
+
+    def fmt(value: Optional[float]) -> str:
+        """A component, or `not determined` when it could not be measured."""
+        return "not determined" if value is None else "%.3f" % value
+
+    def fmt_het(value: float) -> str:
+        return "not measured" if math.isnan(float(value)) else "%.4f" % value
+
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     checksum = sha256_file(input_path) if input_path.exists() else "N/A"
     pop_counts = heim_result["population_counts"]
@@ -799,13 +1089,13 @@ def generate_report(
     for pop in sorted(pop_counts.keys()):
         count = pop_counts[pop]
         pct = count / total * 100
-        global_pct = GLOBAL_PROPORTIONS.get(pop.upper(), 0) * 100
-        ratio = pct / global_pct if global_pct > 0 else float("inf")
-        o_het = obs_het.get(pop, 0)
-        e_het = exp_het.get(pop, 0)
+        global_pct = GLOBAL_PROPORTIONS.get(normalise_population_label(pop), 0) * 100
+        ratio = "%.2fx" % (pct / global_pct) if global_pct > 0 else "n/a"
+        o_het = obs_het.get(pop, float("nan"))
+        e_het = exp_het.get(pop, float("nan"))
         pop_rows.append(
-            "| %s | %d | %.1f%% | %.1f%% | %.2fx | %.4f | %.4f |"
-            % (pop, count, pct, global_pct, ratio, o_het, e_het)
+            "| %s | %d | %.1f%% | %.1f%% | %s | %s | %s |"
+            % (pop, count, pct, global_pct, ratio, fmt_het(o_het), fmt_het(e_het))
         )
     pop_table = "\n".join(pop_rows)
 
@@ -813,10 +1103,14 @@ def generate_report(
     fst_section = ""
     if fst_df is not None:
         fst_rows = []
-        pops = sorted(pop_counts.keys())
+        pops = [p for p in sorted(pop_counts.keys()) if p in fst_df.index]
         for i, j in combinations(range(len(pops)), 2):
-            val = fst_df.iloc[i, j]
-            fst_rows.append("| %s vs %s | %.4f |" % (pops[i], pops[j], val))
+            val = fst_df.loc[pops[i], pops[j]]
+            fst_rows.append(
+                "| %s vs %s | %s |"
+                % (pops[i], pops[j],
+                   "not determined" if math.isnan(float(val)) else "%.4f" % val)
+            )
         fst_table = "\n".join(fst_rows)
         fst_section = """## Pairwise FST
 
@@ -849,6 +1143,14 @@ def generate_report(
     if heim_result.get("representation_warning"):
         rep_warning_note = "\n> **WARNING**: %s\n" % heim_result["representation_warning"]
 
+    # Components that could not be determined, and populations with no calls
+    indeterminate_note = ""
+    reasons = heim_result.get("indeterminate_components") or {}
+    if reasons:
+        indeterminate_note = "\n> **Not determined**: %s\n" % " ".join(
+            reasons[k] for k in sorted(reasons)
+        )
+
     # Heterozygosity source note
     het_source_note = ""
     if heim_result.get("het_source") == "literature_estimate":
@@ -857,10 +1159,24 @@ def generate_report(
             "(not computed from data). Provide VCF genotype data for computed values.\n"
         )
 
+    measured_het = {
+        pop: value for pop, value in obs_het.items() if not math.isnan(float(value))
+    }
+
     # Most/least represented
     sorted_pops = sorted(pop_counts.items(), key=lambda x: x[1], reverse=True)
     most_rep = sorted_pops[0]
     least_rep = sorted_pops[-1]
+
+    def ratio_note(pop: str, count: int) -> str:
+        """`Nx global proportion`, or a note when there is no global
+        proportion to compare with. This used to fall back to 0.01, so an
+        UNKNOWN population was reported as a multiple of a 1% share nobody
+        published."""
+        global_prop = GLOBAL_PROPORTIONS.get(normalise_population_label(pop))
+        if not global_prop:
+            return "no global proportion for this label"
+        return "%.1fx global proportion" % ((count / total) / global_prop)
 
     report = """# HEIM Equity Report
 
@@ -881,16 +1197,16 @@ def generate_report(
 
 | Component | Value | Weight | Description |
 |-----------|-------|--------|-------------|
-| Representation Index | %(ri).3f | %(w1)s | Match to global population proportions |
-| Heterozygosity Balance | %(hb).3f | %(w2)s | Genetic diversity relative to theoretical max |
-| FST Coverage | %(fc).3f | %(w3)s | Fraction of pairwise comparisons computed |
-| Geographic Spread | %(gs).3f | %(w4)s | Continental groups represented (out of 7) |
+| Representation Index | %(ri)s | %(w1)s | Match to global population proportions, scaled by the fraction of samples with a reference ancestry |
+| Heterozygosity Balance | %(hb)s | %(w2)s | Mean expected heterozygosity (2pq) over its maximum of 0.5 |
+| FST Coverage | %(fc)s | %(w3)s | Fraction of pairwise comparisons computed, over the populations with genotype calls |
+| Geographic Spread | %(gs)s | %(w4)s | Continental groups represented (out of 7) |
 
-%(rep_warning_note)s%(het_source_note)s### Key Findings
+%(rep_warning_note)s%(indeterminate_note)s%(het_source_note)s### Key Findings
 
-- **Most represented**: %(most_pop)s (%(most_pct).1f%%, %(most_ratio).1fx global proportion)
-- **Least represented**: %(least_pop)s (%(least_pct).1f%%, %(least_ratio).1fx global proportion)
-- **Mean observed heterozygosity**: %(mean_het).4f (highest: %(max_het_pop)s at %(max_het).4f)
+- **Most represented**: %(most_pop)s (%(most_pct).1f%%, %(most_ratio)s)
+- **Least represented**: %(least_pop)s (%(least_pct).1f%%, %(least_ratio)s)
+- **Mean observed heterozygosity**: %(mean_het)s (highest: %(max_het_pop)s at %(max_het)s)
 
 ---
 
@@ -916,7 +1232,7 @@ def generate_report(
 
 - **Tool**: ClawBio Equity Scorer v0.1.0
 - **HEIM framework**: Health Equity Index for Minorities (Corpas, 2026)
-- **Heterozygosity**: Observed = proportion of heterozygous genotypes per site, averaged across %(n_variants)d variants. Expected = 2pq from population allele frequencies.
+- **Heterozygosity**: Observed = proportion of heterozygous genotypes per site, averaged across %(n_variants)d variants. Expected = 2pq from population allele frequencies. The HEIM heterozygosity balance uses the expected value, over its theoretical maximum of 0.5.
 - **FST**: Nei's GST (HT-HS)/HT, ratio of averages across sites. Values floored at 0.
 - **PCA**: scikit-learn PCA on mean-imputed genotype matrix (0/1/2 encoding).
 - **Global reference**: Approximate continental proportions from the 1000 Genomes Project.
@@ -952,23 +1268,23 @@ python equity_scorer.py --input %(input_name)s --output %(output_name)s
         "score": heim_result["heim_score"],
         "rating": heim_result["rating"],
         "gauge_fig": fig_refs.get("HEIM Gauge", ""),
-        "ri": components["representation_index"] if components["representation_index"] is not None else 0.0,
-        "hb": components["heterozygosity_balance"],
-        "fc": components["fst_coverage"],
-        "gs": components["geographic_spread"],
+        "ri": fmt(components["representation_index"]),
+        "hb": fmt(components["heterozygosity_balance"]),
+        "fc": fmt(components["fst_coverage"]),
+        "gs": fmt(components["geographic_spread"]),
         "w1": heim_result["weights"]["w1"],
         "w2": heim_result["weights"]["w2"],
         "w3": heim_result["weights"]["w3"],
         "w4": heim_result["weights"]["w4"],
         "most_pop": most_rep[0],
         "most_pct": most_rep[1] / total * 100,
-        "most_ratio": (most_rep[1] / total) / GLOBAL_PROPORTIONS.get(most_rep[0].upper(), 0.01),
+        "most_ratio": ratio_note(most_rep[0], most_rep[1]),
         "least_pop": least_rep[0],
         "least_pct": least_rep[1] / total * 100,
-        "least_ratio": (least_rep[1] / total) / GLOBAL_PROPORTIONS.get(least_rep[0].upper(), 0.01),
-        "mean_het": np.mean(list(obs_het.values())),
-        "max_het_pop": max(obs_het, key=obs_het.get),
-        "max_het": max(obs_het.values()),
+        "least_ratio": ratio_note(least_rep[0], least_rep[1]),
+        "mean_het": fmt_het(_nanmean(np.array(list(obs_het.values()), dtype=float))),
+        "max_het_pop": max(measured_het, key=measured_het.get) if measured_het else "none",
+        "max_het": fmt_het(max(measured_het.values()) if measured_het else float("nan")),
         "pop_table": pop_table,
         "ancestry_fig": fig_refs.get("Ancestry Distribution", ""),
         "het_fig": fig_refs.get("Heterozygosity", ""),
@@ -976,6 +1292,7 @@ python equity_scorer.py --input %(input_name)s --output %(output_name)s
         "pca_section": pca_section,
         "output_name": output_dir.name,
         "rep_warning_note": rep_warning_note,
+        "indeterminate_note": indeterminate_note,
         "het_source_note": het_source_note,
         "disclaimer": _DISCLAIMER,
     }
@@ -1017,7 +1334,12 @@ def run_vcf_pipeline(
             % (len(unmapped), len(samples), pct),
             file=sys.stderr,
         )
-    pop_counts = dict(Counter(sample_pops))
+    pop_counts = normalise_pop_counts(Counter(sample_pops))
+    if sum(pop_counts.values()) == 0:
+        raise ValueError(
+            "%s has no samples to score; it needs at least one genotype column"
+            % vcf_path.name
+        )
     pops = sorted(pop_counts.keys())
     print("  Populations: %s" % ", ".join("%s (n=%d)" % (p, pop_counts[p]) for p in pops))
 
@@ -1038,15 +1360,34 @@ def run_vcf_pipeline(
     for (p1, p2), val in sorted(fst_dict.items()):
         print("  %s vs %s: %.4f" % (p1, p2, val))
 
-    # PCA
+    # PCA. Two finite components are needed to plot PC1 against PC2: a cohort
+    # of one sample has only one component, and a cohort with no called
+    # genotype has no variance to explain, so the ratios come back NaN. Either
+    # way the PCA is dropped from the run rather than crashing it, the way a
+    # missing matplotlib is.
     print("Computing PCA...")
     pca_coords, pca_variance = compute_pca(geno_matrix)
-    print("  PC1: %.1f%%  PC2: %.1f%%" % (pca_variance[0] * 100, pca_variance[1] * 100))
+    if len(pca_variance) < 2 or not bool(np.all(np.isfinite(pca_variance))):
+        print(
+            "  WARNING: PCA needs at least two samples with called genotypes; "
+            "skipping the PCA plot and section.",
+            file=sys.stderr,
+        )
+        pca_coords, pca_variance = None, None
+    else:
+        print("  PC1: %.1f%%  PC2: %.1f%%" % (pca_variance[0] * 100, pca_variance[1] * 100))
 
-    # HEIM score
+    # HEIM score. The balance takes the expected heterozygosity (2pq), whose
+    # maximum is the 0.5 the component divides by; observed heterozygosity runs
+    # to 1.0 and would saturate the component at half the diversity it claims
+    # to measure. Observed values stay in the report and the tables.
     print("Computing HEIM Equity Score...")
     n_fst_defined = sum(not np.isnan(v) for v in fst_dict.values())
-    heim_result = compute_heim_score(pop_counts, obs_het, n_fst_defined, weights)
+    n_measured = sum(1 for p in pops if not math.isnan(float(exp_het[p])))
+    heim_result = compute_heim_score(
+        pop_counts, exp_het, n_fst_defined, weights,
+        n_populations_measured=n_measured,
+    )
     heim_result["het_source"] = "computed"
     heim_result["fst_estimator"] = "Nei_GST"
     print("  Score: %s/100 (%s)" % (heim_result["heim_score"], heim_result["rating"]))
@@ -1054,7 +1395,8 @@ def run_vcf_pipeline(
     # Save tables
     pd.DataFrame([
         {"population": k, "count": v, "proportion": v / sum(pop_counts.values()),
-         "obs_het": obs_het.get(k, 0), "exp_het": exp_het.get(k, 0)}
+         "obs_het": obs_het.get(k, float("nan")),
+         "exp_het": exp_het.get(k, float("nan"))}
         for k, v in sorted(pop_counts.items())
     ]).to_csv(tables_dir / "population_summary.csv", index=False)
 
@@ -1068,7 +1410,7 @@ def run_vcf_pipeline(
     het_df.to_csv(tables_dir / "heterozygosity.csv", index=False)
 
     with open(tables_dir / "heim_score.json", "w") as f:
-        json.dump(heim_result, f, indent=2)
+        json.dump(heim_result, f, indent=2, allow_nan=False)
 
     # Figures
     print("Generating figures...")
@@ -1082,17 +1424,30 @@ def run_vcf_pipeline(
         plot_ancestry_bar(pop_counts, ancestry_path)
         figures["Ancestry Distribution"] = ancestry_path
 
-        het_path = figures_dir / "heterozygosity.png"
-        plot_heterozygosity(obs_het, exp_het, het_path)
-        figures["Heterozygosity"] = het_path
+        # A population with no calls has a NaN heterozygosity and NaN FSTs.
+        # matplotlib refuses NaN axis limits, so a figure with nothing finite
+        # to draw is skipped rather than failing the run; the numbers are in
+        # the report and the tables either way.
+        if any(math.isfinite(float(v)) for v in exp_het.values()):
+            het_path = figures_dir / "heterozygosity.png"
+            plot_heterozygosity(obs_het, exp_het, het_path)
+            figures["Heterozygosity"] = het_path
+        else:
+            print("  WARNING: no population has a called genotype; skipping "
+                  "the heterozygosity plot.", file=sys.stderr)
 
-        fst_path = figures_dir / "fst_heatmap.png"
-        plot_fst_heatmap(fst_df, fst_path)
-        figures["FST Heatmap"] = fst_path
+        if bool(np.any(np.isfinite(fst_df.to_numpy(dtype=float)))):
+            fst_path = figures_dir / "fst_heatmap.png"
+            plot_fst_heatmap(fst_df, fst_path)
+            figures["FST Heatmap"] = fst_path
+        else:
+            print("  WARNING: no pairwise FST could be computed; skipping the "
+                  "FST heatmap.", file=sys.stderr)
 
-        pca_path = figures_dir / "pca_plot.png"
-        plot_pca(pca_coords, pca_variance, sample_pops, pca_path)
-        figures["PCA"] = pca_path
+        if pca_variance is not None:
+            pca_path = figures_dir / "pca_plot.png"
+            plot_pca(pca_coords, pca_variance, sample_pops, pca_path)
+            figures["PCA"] = pca_path
     except ImportError as e:
         print("Warning: %s. Some figures skipped." % e, file=sys.stderr)
 
@@ -1156,23 +1511,29 @@ def run_csv_pipeline(
     tables_dir.mkdir(exist_ok=True)
 
     df = parse_ancestry_csv(csv_path)
-    pop_counts = dict(Counter(df["population"]))
+    pop_counts = normalise_pop_counts(Counter(df["population"]))
+    if sum(pop_counts.values()) == 0:
+        raise ValueError(
+            "%s has no samples to score; it needs at least one row with a "
+            "sample_id and a population" % csv_path.name
+        )
 
-    # Literature-based heterozygosity estimates when no genotype data
-    # These are NOT computed from the input data — they are population-level
-    # estimates from published literature (e.g. 1000 Genomes).
-    het_estimates = {
-        "AFR": 0.35, "AMR": 0.28, "EAS": 0.25,
-        "EUR": 0.27, "SAS": 0.26, "OCE": 0.30,
-        "MID": 0.28, "UNKNOWN": 0.25,
+    # Literature-based heterozygosity estimates when there is no genotype
+    # data; see LITERATURE_HET. A label the table does not list falls back to
+    # the UNKNOWN estimate.
+    obs_het = {
+        pop: LITERATURE_HET.get(pop, LITERATURE_HET[UNKNOWN_POP])
+        for pop in pop_counts
     }
-    obs_het = {pop: het_estimates.get(pop.upper(), 0.25) for pop in pop_counts}
     exp_het = obs_het.copy()
 
     # No FST was computed from CSV data — set to 0
     n_pairwise = 0
 
-    heim_result = compute_heim_score(pop_counts, obs_het, n_pairwise, weights)
+    heim_result = compute_heim_score(
+        pop_counts, exp_het, n_pairwise, weights,
+        n_populations_measured=len(pop_counts),
+    )
     heim_result["het_source"] = "literature_estimate"
 
     pd.DataFrame([
@@ -1181,7 +1542,7 @@ def run_csv_pipeline(
     ]).to_csv(tables_dir / "population_summary.csv", index=False)
 
     with open(tables_dir / "heim_score.json", "w") as f:
-        json.dump(heim_result, f, indent=2)
+        json.dump(heim_result, f, indent=2, allow_nan=False)
 
     figures = OrderedDict()
     try:
@@ -1261,13 +1622,20 @@ def main() -> None:
     pop_map_path = Path(args.pop_map) if args.pop_map else None
 
     suffix = input_path.suffix.lower()
-    if suffix in (".vcf",):
-        run_vcf_pipeline(input_path, pop_map_path, output_dir, weights)
-    elif suffix in (".csv", ".tsv"):
-        run_csv_pipeline(input_path, output_dir, weights)
-    else:
+    if suffix not in (".vcf", ".csv", ".tsv"):
         print("Error: unsupported file type '%s'. Use .vcf or .csv" % suffix,
               file=sys.stderr)
+        sys.exit(1)
+
+    # Bad input is reported as an error, not as a traceback: every refusal
+    # raised by the parsers and the scoring helpers names the value it refused.
+    try:
+        if suffix == ".vcf":
+            run_vcf_pipeline(input_path, pop_map_path, output_dir, weights)
+        else:
+            run_csv_pipeline(input_path, output_dir, weights)
+    except (ValueError, KeyError) as exc:
+        print("Error: %s" % exc, file=sys.stderr)
         sys.exit(1)
 
 
