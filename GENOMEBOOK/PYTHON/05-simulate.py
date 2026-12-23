@@ -47,7 +47,7 @@ SIM_CONFIG = {
 def load_generation_0():
     genomes = {}
     for gf in sorted(GENOMES_DIR.glob("*-g0.genome.json")):
-        g = json.load(open(gf))
+        g = json.loads(gf.read_text())
         g["birth_generation"] = 0
         genomes[g["id"]] = g
     return genomes
@@ -238,7 +238,7 @@ def simulate():
         json.dump(disease_drift, f)
 
     print(f"\n{'='*60}")
-    print(f"SIMULATION COMPLETE")
+    print("SIMULATION COMPLETE")
     print(f"{'='*60}")
     print(f"Generations:  {final_gen}")
     print(f"Final pop:    {stats['population_size']}")

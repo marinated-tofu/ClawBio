@@ -232,7 +232,7 @@ async def extract_image_region(req: ImageRegionRequest):
             figures_store[req.image_id].extend(panel_figures)
         return [r.model_dump() for r in results]
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Extraction failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Extraction failed: {str(e)}") from e
 
 
 # --- Figure image serving (for panel crops) ---
@@ -297,11 +297,14 @@ async def edit_cell(req: EditCellRequest):
 
 
 def launch(port: int = 8765):
-    """Launch the server on the given port."""
+    """Launch the server on the given port, for this computer only.
+
+    It has no sign-in and spends the owner's API key, so it must not listen on the network.
+    """
     import uvicorn
     uvicorn.run(
         app,
-        host="0.0.0.0",
+        host="127.0.0.1",
         port=port,
     )
 

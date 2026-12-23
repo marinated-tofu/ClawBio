@@ -196,7 +196,7 @@ def _load_user_params_file(params_file: str | None) -> dict[str, object]:
             message="--params-file could not be read.",
             fix="Provide a readable YAML params file or remove --params-file.",
             details={"params_file": str(path), "error": str(exc)},
-        )
+        ) from exc
     if loaded is None:
         return {}
     if not isinstance(loaded, dict):

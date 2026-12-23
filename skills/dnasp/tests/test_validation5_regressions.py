@@ -365,7 +365,7 @@ def test_multi_chrom_directories_stay_inside_output_root(tmp_path, monkeypatch):
     root = json.loads((out / 'result.json').read_text(encoding='utf-8'))
     dirs = {r['chrom']: r['directory'] for r in root['summary']['runs']}
     assert set(dirs) == {'..', '.', 'Scaffold_234'}
-    for chrom, rel in dirs.items():
+    for rel in dirs.values():
         assert (out / rel).resolve().parent == out.resolve() and '/' not in rel and rel not in ('.', '..')
         assert (out / rel / 'result.json').is_file()
     assert dirs['..'].startswith('chrom_') and dirs['.'].startswith('chrom_') and dirs['..'] != dirs['.']

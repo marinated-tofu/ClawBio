@@ -170,7 +170,7 @@ def execute_nextflow(
                     "running — check for and remove any leftover containers (e.g. `docker ps`)."
                 ),
                 details={"timeout_seconds": timeout_seconds},
-            )
+            ) from None
 
     if exit_code != 0:
         raise SkillError(

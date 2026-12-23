@@ -320,7 +320,7 @@ def lookup_variant(
 
     with ThreadPoolExecutor(max_workers=max(1, len(ids))) as ex:
         per_dataset = list(ex.map(one_dataset, ids))
-    for dsid, (ds_rows, ds_uncat, prov, ds_notes) in zip(ids, per_dataset):
+    for dsid, (ds_rows, ds_uncat, prov, ds_notes) in zip(ids, per_dataset, strict=True):
         rows.extend(ds_rows)
         uncat_rows.extend(ds_uncat)
         provenance[dsid] = prov

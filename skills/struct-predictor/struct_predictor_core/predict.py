@@ -122,7 +122,7 @@ def run_openfold3(query_json_path: Path, output_dir: Path, name: str) -> dict:
         raise RuntimeError(
             "run_openfold not found. Install with: pip install openfold3 "
             "&& setup_openfold  (or omit --backend to use Boltz-2)"
-        )
+        ) from None
 
     if proc.returncode != 0:
         raise RuntimeError(f"OpenFold3 exited with code {proc.returncode}.")

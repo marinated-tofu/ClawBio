@@ -77,7 +77,7 @@ def parse_general_stats(output_dir: Path) -> dict[str, dict[str, object]]:
         return {}
     raw: dict = json.loads(stats_file.read_text())
     samples: dict[str, dict[str, object]] = {}
-    for _tool, tool_samples in raw.get("report_general_stats_data", {}).items():
+    for tool_samples in raw.get("report_general_stats_data", {}).values():
         if not isinstance(tool_samples, dict):
             continue
         for sample, metrics in tool_samples.items():

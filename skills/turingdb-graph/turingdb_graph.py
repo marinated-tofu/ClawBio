@@ -51,12 +51,12 @@ class Connection:
             self.client = TuringDB(host=self.host)
             self.client.list_loaded_graphs()  # probe
             return
-        except Exception:
+        except Exception as e:
             if not auto_start:
                 raise RuntimeError(
                     f"Could not reach TuringDB at {self.host}. Start it manually or re-run "
                     "without --no-auto-start."
-                )
+                ) from e
 
         # Start the daemon
         binary = _find_turingdb_binary()
@@ -715,22 +715,22 @@ def main(argv: list[str] | None = None) -> int:
     if args.build:
         if not args.input or not args.graph:
             parser.error("--build requires --input and --graph")
-        summary = build_graph(
+        build_graph(
             conn, args.input, args.graph,
             fmt=args.format, node_label=args.node_label, out_dir=args.out,
         )
     elif args.query:
         if not args.graph or not args.cypher:
             parser.error("--query requires --graph and --cypher")
-        summary = run_query(conn, args.graph, args.cypher,
-                            fmt=args.result_format, out_dir=args.out)
+        run_query(conn, args.graph, args.cypher,
+                  fmt=args.result_format, out_dir=args.out)
     elif args.analyse_cohort:
         if not args.graph:
             parser.error("--analyse-cohort requires --graph")
-        summary = analyse_cohort(conn, args.graph, top_n=args.top_n, out_dir=args.out)
+        analyse_cohort(conn, args.graph, top_n=args.top_n, out_dir=args.out)
     elif args.demo:
         skill_root = Path(__file__).resolve().parent
-        summary = run_demo(conn, args.demo, skill_root, out_dir=args.out)
+        run_demo(conn, args.demo, skill_root, out_dir=args.out)
     else:
         parser.error("No subcommand selected")
 

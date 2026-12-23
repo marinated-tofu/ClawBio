@@ -651,7 +651,7 @@ def analyse(target: str, gene: str | None = None, qtl: str | None = None, probe:
             a.matches = match_qtls(qtl, kept)
             if not a.matches:
                 raise SelectionError(
-                    f"no QTL here matches {qtl!r}; run options without --qtl to see every row")
+                    f"no QTL here matches {qtl!r}; run options without --qtl to see every row") from None
             if len(a.matches) == 1:
                 a.selected = a.matches[0]
             else:

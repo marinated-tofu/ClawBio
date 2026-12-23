@@ -1646,7 +1646,7 @@ def write_skill_builder_report(
     next_steps = [f"{i}. {s}" for i, s in enumerate(steps, start=1)]
 
     report_lines = [
-        f"# Skill Builder Report",
+        "# Skill Builder Report",
         "",
         f"**Skill scaffolded**: `{name}`",
         f"**Generated**: {manifest['generated_at']}",

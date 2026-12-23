@@ -142,8 +142,8 @@ def write_tool_profile(tool: dict, output_dir: Path):
         f"python galaxy_bridge.py --run {tool_id} --input <file> --output <dir>",
         "```",
         "",
-        f"---",
-        f"*Auto-generated from usegalaxy.org tool index*",
+        "---",
+        "*Auto-generated from usegalaxy.org tool index*",
     ])
 
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

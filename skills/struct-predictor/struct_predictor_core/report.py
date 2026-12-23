@@ -152,7 +152,7 @@ def _build_markdown(
         "# Struct Predictor Report",
         "",
         f"**Date**: {now}  ",
-        f"**Skill**: struct-predictor  ",
+        "**Skill**: struct-predictor  ",
         f"**Engine**: {ENGINES[backend]['label']}  ",
         f"**Input**: {input_label}  ",
         demo_banner,

@@ -16,7 +16,6 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.report import (  # noqa: E402
-    DISCLAIMER,
     generate_report_footer,
     generate_report_header,
 )
@@ -79,25 +78,25 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _mask_sql_literals(text: str) -> str:
-    patterns = [
-        r"'(?:''|[^'])*'",
-        r'"(?:\\"|[^"])*"',
-        r"`(?:``|[^`])*`",
-    ]
-    masked = text
-    for pattern in patterns:
-        masked = re.sub(pattern, lambda m: " " * len(m.group(0)), masked, flags=re.DOTALL)
-    return masked
+# Comments and quoted text, matched in one pass from left to right. In two passes, a "--" or "/*"
+# inside a string counted as a comment and hid the statement after it from the read-only check.
+_SQL_OPAQUE = re.compile(
+    r"""/\*.*?\*/              # block comment
+      | (?:--|\#)[^\n]*         # line comment
+      | \'{3}(?:\\.|[^\\])*?\'{3} | "{3}(?:\\.|[^\\])*?"{3}
+      | '(?:\\.|[^'\\])*' | "(?:\\.|[^"\\])*" | `(?:\\.|[^`\\])*`
+    """,
+    flags=re.DOTALL | re.VERBOSE,
+)
 
 
-def _strip_sql_comments(text: str) -> str:
-    no_block = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
-    return re.sub(r"--.*?$", " ", no_block, flags=re.MULTILINE)
+def _mask_sql(text: str) -> str:
+    """The SQL with its comments and quoted text blanked out; every other character keeps its place."""
+    return _SQL_OPAQUE.sub(lambda m: " " * len(m.group(0)), text)
 
 
 def _analysis_sql(query: str) -> str:
-    return re.sub(r"\s+", " ", _mask_sql_literals(_strip_sql_comments(query))).strip().upper()
+    return re.sub(r"\s+", " ", _mask_sql(query)).strip().upper()
 
 
 def validate_read_only_sql(query: str) -> str:
@@ -105,7 +104,7 @@ def validate_read_only_sql(query: str) -> str:
     if not cleaned:
         raise QueryValidationError("Query is empty.")
 
-    masked = _mask_sql_literals(_strip_sql_comments(cleaned))
+    masked = _mask_sql(cleaned)
     masked_stripped = masked.strip()
     leading = masked_stripped.upper()
     if not (leading.startswith("SELECT") or leading.startswith("WITH")):
@@ -114,8 +113,8 @@ def validate_read_only_sql(query: str) -> str:
     if ";" in masked_stripped[:-1]:
         raise QueryValidationError("Multiple SQL statements are not supported.")
     if masked_stripped.endswith(";"):
-        cleaned = cleaned.rstrip()
-        cleaned = cleaned[:-1].rstrip()
+        # Cut at the semicolon itself: a comment may follow it.
+        cleaned = cleaned[: masked.rindex(";")].rstrip()
 
     analysis = _analysis_sql(cleaned)
     if re.search(r"\bEXECUTE\s+IMMEDIATE\b", analysis, flags=re.IGNORECASE):

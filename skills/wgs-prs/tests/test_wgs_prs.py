@@ -7,9 +7,8 @@ and mocks subprocess for sarek calls.
 from __future__ import annotations
 
 import json
-import textwrap
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 import shutil
@@ -20,7 +19,6 @@ if str(SKILL_DIR) not in sys.path:
     sys.path.insert(0, str(SKILL_DIR))
 
 from wgs_prs import BridgeConfig, BridgeReport, WgsToPrsBridge, write_demo_vcf
-from clawbio.common.sarek import SarekConfig
 from clawbio.common.vcf_qc import QcConfig, VcfQC
 
 # ---------------------------------------------------------------------------
@@ -161,7 +159,7 @@ class TestBridgeDryRun:
              patch("clawbio.common.vcf_qc.shutil.which", return_value=None), \
              patch("clawbio.common.sarek.subprocess.run") as mock_run:
             bridge = WgsToPrsBridge(cfg)
-            report = bridge.run(
+            bridge.run(
                 fastq_r1=str(tmp_path / "R1.fastq.gz"),
                 fastq_r2=str(tmp_path / "R2.fastq.gz"),
             )

@@ -291,8 +291,8 @@ def run_demo(output_dir: Path | None = None):
     print()
     print("Galaxy Bridge — Demo Mode (offline)")
     print("=" * 40)
-    print(f"Tool: FastQC v0.74+galaxy1")
-    print(f"Input: demo/demo_reads.fq (bundled synthetic FASTQ, 1000 reads)")
+    print("Tool: FastQC v0.74+galaxy1")
+    print("Input: demo/demo_reads.fq (bundled synthetic FASTQ, 1000 reads)")
 
     # Write demo FASTQ if not present
     demo_fq = DEMO_DIR / "demo_reads.fq"
@@ -407,7 +407,7 @@ def write_report(output_dir: Path, tool_id: str, results: dict):
         f"# Galaxy Bridge Report: {tool_id}",
         "",
         f"**Date**: {ts}",
-        f"**Skill**: galaxy-bridge",
+        "**Skill**: galaxy-bridge",
         f"**Galaxy tool**: {tool_id}",
         "",
         "## Results",
@@ -415,7 +415,7 @@ def write_report(output_dir: Path, tool_id: str, results: dict):
     ]
 
     if results.get("status") == "success":
-        lines.append(f"Tool executed successfully on Galaxy.")
+        lines.append("Tool executed successfully on Galaxy.")
         lines.append("")
         lines.append("### Outputs")
         for o in results.get("outputs", []):
@@ -495,7 +495,7 @@ def main():
             return
 
         print(f"\n{'=' * 60}")
-        print(f"Galaxy Tool Recommendations")
+        print("Galaxy Tool Recommendations")
         print(f"Task: \"{args.recommend}\"")
         if args.format:
             print(f"Input format: {args.format}")
@@ -597,14 +597,14 @@ def main():
         if tool.get("edam_operations"):
             print(f"EDAM Operations: {', '.join(tool['edam_operations'])}")
         if tool.get("inputs"):
-            print(f"\nInputs:")
+            print("\nInputs:")
             for inp in tool["inputs"][:10]:
                 if isinstance(inp, dict):
                     print(f"  - {inp.get('name', '?')}: {inp.get('label', inp.get('type', '?'))}")
                 else:
                     print(f"  - {inp}")
         if tool.get("outputs"):
-            print(f"\nOutputs:")
+            print("\nOutputs:")
             for out in tool["outputs"][:10]:
                 if isinstance(out, dict):
                     print(f"  - {out.get('name', '?')}: {out.get('format', '?')}")

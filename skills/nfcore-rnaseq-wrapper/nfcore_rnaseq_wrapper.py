@@ -1356,7 +1356,7 @@ def _timeout_hours(value: str) -> float:
     except (TypeError, ValueError):
         raise argparse.ArgumentTypeError(
             f"--timeout-hours must be a number, got {value!r}"
-        )
+        ) from None
     if hours < 0:
         raise argparse.ArgumentTypeError(
             "--timeout-hours must be >= 0 (0 disables the timeout)"
@@ -1515,7 +1515,7 @@ def _run_downstream_handoff(
     if not _downstream_flags_complete(args):
         return _downstream_handoff_result(template_path=handoff_path, status="template_only")
     downstream_output = (
-        Path(getattr(args, "downstream_output")).expanduser().resolve()
+        Path(args.downstream_output).expanduser().resolve()
         if getattr(args, "downstream_output", None)
         else output_dir / "rnaseq_de"
     )
@@ -1534,11 +1534,11 @@ def _run_downstream_handoff(
         "--counts",
         counts,
         "--metadata",
-        str(getattr(args, "metadata")),
+        str(args.metadata),
         "--formula",
-        str(getattr(args, "formula")),
+        str(args.formula),
         "--contrast",
-        str(getattr(args, "contrast")),
+        str(args.contrast),
         "--output",
         str(downstream_output),
     ]

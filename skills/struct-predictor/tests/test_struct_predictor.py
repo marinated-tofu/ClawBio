@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import sys
-import tempfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -14,7 +13,7 @@ import pytest
 SKILL_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL_DIR))
 
-from struct_predictor_core.io import validate_and_prepare, VALID_AA
+from struct_predictor_core.io import validate_and_prepare
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -309,6 +308,16 @@ class TestReadAtomSiteColumns:
         cif = self._write(tmp_path, content)
         cols = _read_atom_site_columns(cif)
         assert cols["_atom_site.label_atom_id"] == []
+
+    def test_cut_off_row_does_not_shift_the_columns(self, tmp_path):
+        content = (
+            "data_CUT\nloop_\n_atom_site.label_atom_id\n_atom_site.label_asym_id\n"
+            "_atom_site.label_seq_id\n_atom_site.B_iso_or_equiv\n"
+            "CA A 1 50.0\nCA A 2\nCA A 3 90.0\n"
+        )
+        cols = _read_atom_site_columns(self._write(tmp_path, content))
+        assert cols["_atom_site.label_seq_id"] == ["1", "3"]
+        assert cols["_atom_site.B_iso_or_equiv"] == ["50.0", "90.0"]
 
     def test_comment_lines_skipped(self, tmp_path):
         content = (

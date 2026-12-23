@@ -23,10 +23,10 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from turingdb_graph import (
     Connection,
@@ -56,25 +56,30 @@ def _connect() -> Connection:
     try:
         conn.connect(auto_start=AUTO_START)
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"TuringDB unreachable: {e}")
+        raise HTTPException(status_code=503, detail=f"TuringDB unreachable: {e}") from e
     return conn
+
+
+# A graph's name becomes part of its output folder's path and of the LOAD statement, so it is
+# letters, digits, "_" and "-" only: no "/" or ".." that would write outside OUT_ROOT.
+GraphName = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]+$")]
 
 
 class BuildRequest(BaseModel):
     input_path: str
-    graph: str
+    graph: GraphName
     format: str = "auto"
     node_label: str | None = None
 
 
 class QueryRequest(BaseModel):
-    graph: str
+    graph: GraphName
     cypher: str
     result_format: str = "md"
 
 
 class CohortRequest(BaseModel):
-    graph: str
+    graph: GraphName
     top_n: int = 10
 
 
@@ -97,7 +102,7 @@ def http_build(req: BuildRequest) -> dict:
             out_dir=OUT_ROOT / f"build-{req.graph}",
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @app.post("/query")
@@ -109,7 +114,7 @@ def http_query(req: QueryRequest) -> dict:
             fmt=req.result_format, out_dir=OUT_ROOT / f"query-{req.graph}",
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @app.post("/analyse-cohort")
@@ -121,7 +126,7 @@ def http_cohort(req: CohortRequest) -> dict:
             out_dir=OUT_ROOT / f"cohort-{req.graph}",
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @app.post("/demo")
@@ -133,4 +138,4 @@ def http_demo(req: DemoRequest) -> dict:
             out_dir=OUT_ROOT / f"demo-{req.which}",
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e

@@ -339,7 +339,6 @@ def main():
             )
 
     # Write to GitHub step summary if available
-    summary_file = Path.home() / "GITHUB_STEP_SUMMARY"
     env_summary = __import__("os").environ.get("GITHUB_STEP_SUMMARY")
     if env_summary:
         with open(env_summary, "a") as f:

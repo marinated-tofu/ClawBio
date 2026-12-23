@@ -353,7 +353,7 @@ def _validate_percent_mapped(row: dict[str, str], *, line_number: int) -> None:
             message="percent_mapped must be a numeric value between 0 and 100.",
             fix="Provide a number between 0 and 100 for percent_mapped, or leave the field empty.",
             details={"line": line_number, "percent_mapped": raw},
-        )
+        ) from None
     if not (0.0 <= value <= 100.0):
         raise SkillError(
             stage="validation",

@@ -17,7 +17,6 @@ from finemapping_benchmark import (
     run_method_susie,
     score_method,
     run_benchmark,
-    CAUSAL_INDICES,
     METHODS,
 )
 
@@ -160,7 +159,7 @@ class TestBenchmarkRunner:
         assert result["winner_score"] > 0
 
     def test_benchmark_with_output(self, tmp_path):
-        result = run_benchmark(methods=["abf"], seed=42, output_dir=tmp_path)
+        run_benchmark(methods=["abf"], seed=42, output_dir=tmp_path)
         assert (tmp_path / "finemapping_benchmark.json").exists()
 
     @needs_jax

@@ -24,7 +24,7 @@ def parse_params(schema: dict[str, Any]) -> dict[str, dict[str, Any]]:
     params = {}
     defs = schema.get("$defs", schema.get("definitions", {}))
 
-    for section_name, section in defs.items():
+    for section in defs.values():
         properties = section.get("properties", {})
         for param_name, meta in properties.items():
             param_def = {}

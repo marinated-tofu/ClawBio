@@ -489,7 +489,7 @@ def test_preflight_messages_use_canonical_nextflow_version(monkeypatch):
     monkeypatch.setattr(preflight, "_command_output", lambda args: "no version here")
     try:
         preflight._check_nextflow()
-        assert False, "expected SkillError"
+        raise AssertionError("expected SkillError")
     except SkillError as exc:
         assert schemas.NEXTFLOW_MIN_VERSION_DISPLAY in exc.fix
         assert "25.4.0" not in exc.fix
@@ -500,7 +500,7 @@ def test_preflight_messages_use_canonical_nextflow_version(monkeypatch):
     )
     try:
         preflight._check_nextflow()
-        assert False, "expected SkillError"
+        raise AssertionError("expected SkillError")
     except SkillError as exc:
         assert schemas.NEXTFLOW_MIN_VERSION_DISPLAY in exc.fix
         assert "25.4.0" not in exc.fix

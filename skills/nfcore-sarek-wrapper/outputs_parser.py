@@ -1086,7 +1086,7 @@ def _detect_samples(
     if seen:
         return seen
     # Fallback: variant_calling parent dirs that are NOT pair dirs
-    for tool, by_key in variant_calling.items():
+    for by_key in variant_calling.values():
         for key in by_key:
             if key.startswith("_"):
                 continue
@@ -1120,7 +1120,7 @@ def _validate_outputs(
     if starts_before_or_at_variant_calling and requested_callers:
         any_found = False
         for tool in requested_callers:
-            if (tool in variant_calling and variant_calling[tool]) or variant_calling.get(f"joint_{tool}"):
+            if variant_calling.get(tool) or variant_calling.get(f"joint_{tool}"):
                 any_found = True
             else:
                 missing.append(tool)

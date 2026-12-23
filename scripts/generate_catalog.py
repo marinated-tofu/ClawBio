@@ -94,13 +94,13 @@ def _iter_static_skill_registry_entries() -> list[tuple[str, str | None]]:
         if not isinstance(node.value, ast.Dict):
             continue
 
-        for key_node, value_node in zip(node.value.keys, node.value.values):
+        for key_node, value_node in zip(node.value.keys, node.value.values, strict=True):
             if not isinstance(key_node, ast.Constant) or not isinstance(key_node.value, str):
                 continue
             alias = key_node.value
             folder: str | None = None
             if isinstance(value_node, ast.Dict):
-                for entry_key, entry_value in zip(value_node.keys, value_node.values):
+                for entry_key, entry_value in zip(value_node.keys, value_node.values, strict=True):
                     if isinstance(entry_key, ast.Constant) and entry_key.value == "script":
                         path_parts = _extract_path_parts(entry_value)
                         if path_parts:

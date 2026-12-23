@@ -245,7 +245,7 @@ def _distinct_short(labels: list[str], n: int = 44) -> list[str]:
         seen: dict[str, int] = {}
         for s in out:
             seen[s] = seen.get(s, 0) + 1
-        out = [_short(lab, width) if seen[s] > 1 else s for lab, s in zip(labels, out)]
+        out = [_short(lab, width) if seen[s] > 1 else s for lab, s in zip(labels, out, strict=True)]
     return out
 
 
@@ -433,7 +433,7 @@ def manhattan(result: Any, out_png: str, *, stats: dict | None = None) -> str:
             avoid.append(Bbox.from_extents(px - 4, py - 4, px + 4, py + 4))
         ordered = sorted(sig, key=lambda r: -r.neglog10_p)
         texts = _distinct_short([S.display_label(r.outcome_label) for r in ordered])
-        cands = [(x[id(r)], r.neglog10_p, t) for r, t in zip(ordered, texts)]
+        cands = [(x[id(r)], r.neglog10_p, t) for r, t in zip(ordered, texts, strict=True)]
         floor_px = disp.transform((0, line if n_bonf else 0))[1] - 6
         n_lab, n_drop = _place_labels(fig, ax, cands, avoid, renderer, floor_px)
         if stats is not None:
@@ -783,7 +783,7 @@ def paired_effects(table: ReplicationTable, out_png: str) -> str:
             ax.grid(False)
             continue
 
-        def xy(r):
+        def xy(r, a=a, b=b, kind=kind):
             if kind == "binary":
                 return (r.cells[a].beta, r.cells[b].beta, 1.96 * r.cells[a].se,
                         1.96 * r.cells[b].se)
@@ -849,7 +849,7 @@ def _corr(pts, a, b, kind) -> float:
     ys = [(r.cells[b].beta if kind == "binary" else r.cells[b].z) for r in pts]
     n = len(xs)
     mx, my = sum(xs) / n, sum(ys) / n
-    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True))
     sx = math.sqrt(sum((x - mx) ** 2 for x in xs))
     sy = math.sqrt(sum((y - my) ** 2 for y in ys))
     return sxy / (sx * sy) if sx and sy else float("nan")

@@ -130,7 +130,7 @@ def _timeout_hours(value: str) -> float:
     except (TypeError, ValueError):
         raise argparse.ArgumentTypeError(
             f"--timeout-hours must be a number, got {value!r}"
-        )
+        ) from None
     if hours < 0:
         raise argparse.ArgumentTypeError(
             "--timeout-hours must be >= 0 (0 disables the timeout)"
@@ -149,7 +149,7 @@ def _resolve_timeout_seconds(args: argparse.Namespace) -> int | None:
 class _PresetAction(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
         setattr(namespace, self.dest, values)
-        setattr(namespace, "preset_explicit", True)
+        namespace.preset_explicit = True
 
 
 def _demo_flag_supplied(args: argparse.Namespace, name: str) -> bool:

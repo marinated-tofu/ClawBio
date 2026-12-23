@@ -292,7 +292,7 @@ def format_search_results(data: dict, query: str) -> str:
         peer_reviewed = p.get("peer_reviewed")
         lines.append(f"## {i}. {title}\n")
         if peer_reviewed == 1:
-            lines.append(f"- ✅ Peer-reviewed method")
+            lines.append("- ✅ Peer-reviewed method")
         lines.append(f"- **Creator**: {creator}")
         lines.append(f"- **Published**: {pub_str}")
         lines.append(f"- **Steps**: {n_steps}")

@@ -162,7 +162,7 @@ class TestMockAPIServer:
         """The real v1 API answers 410; the mock must not keep it alive."""
         try:
             self._get("/gwas/rest/api/singleNucleotidePolymorphisms/rs6733839/associations")
-            assert False, "Should have raised"
+            raise AssertionError("Should have raised")
         except urllib.error.HTTPError as e:
             assert e.code == 410
 
@@ -173,7 +173,7 @@ class TestMockAPIServer:
     def test_404_for_unknown_path(self):
         try:
             self._get("/nonexistent/path")
-            assert False, "Should have raised"
+            raise AssertionError("Should have raised")
         except urllib.error.HTTPError as e:
             assert e.code == 404
 

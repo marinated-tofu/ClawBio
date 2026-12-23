@@ -5,8 +5,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import pytest
-
 # Add skill root to sys.path
 _SKILL_DIR = Path(__file__).resolve().parent.parent
 if str(_SKILL_DIR) not in sys.path:
@@ -15,7 +13,9 @@ if str(_SKILL_DIR) not in sys.path:
 
 def test_models_import():
     """Test that core models can be imported."""
-    from data_extractor_core.models import PlotType, Confidence, Figure, DataSeries, ExtractedData
+    from data_extractor_core.models import (  # noqa: F401  (importing them is the test)
+        PlotType, Confidence, Figure, DataSeries, ExtractedData,
+    )
 
     assert PlotType.BAR.value == "bar"
     assert Confidence.HIGH.value == "high"
@@ -67,7 +67,7 @@ def test_extracted_data_model():
 
 def test_cv_calibration_import():
     """Test that cv_calibration module can be imported."""
-    from data_extractor_core.cv_calibration import (
+    from data_extractor_core.cv_calibration import (  # noqa: F401  (importing them is the test)
         PlotRegion, DetectedMarker, DetectedBar, CalibrationResult,
         calibrate_image, format_calibration_prompt,
     )
@@ -80,7 +80,7 @@ def test_cv_calibration_import():
 
 def test_digitizer_prompts():
     """Test that digitizer prompts are defined."""
-    from data_extractor_core.digitizer import BASE_PROMPT, PLOT_GUIDANCE, DEFAULT_GUIDANCE
+    from data_extractor_core.digitizer import BASE_PROMPT, PLOT_GUIDANCE, DEFAULT_GUIDANCE  # noqa: F401
 
     assert "STEP 1" in BASE_PROMPT
     assert "STEP 4" in BASE_PROMPT
