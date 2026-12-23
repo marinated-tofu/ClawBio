@@ -283,7 +283,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 The curve is a per-test significance boundary drawn at alpha = 0.05 for a pooled t-test with
 df = 4, with the fudge factor s0 = 0.1. It is **not** a false discovery rate, and the count
-above is not a count of discoveries. Relabelling the samples 18 ways (every distinct relabelling of this design) and applying the same curve calls a median of 5 proteins when there is nothing to find, which puts the false discovery rate of this call set at about **2.3%**. The `padj` column holds the
+above is not a count of discoveries. Relabelling the samples 9 ways (every distinct relabelling of this design) and applying the same curve calls a median of 5 proteins when there is nothing to find, which puts the false discovery rate of this call set at about **2.3%**. The `padj` column holds the
 Benjamini-Hochberg value for each protein, and `significant_bh` says whether it clears 0.05 on
 its own.
 
@@ -374,7 +374,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "seed": 42
     },
     "permutation_fdr": {
-      "permutations": 18,
+      "permutations": 9,
       "exhaustive": true,
       "median_calls_under_permutation": 5.0,
       "mean_calls_under_permutation": 9.333333333333334,

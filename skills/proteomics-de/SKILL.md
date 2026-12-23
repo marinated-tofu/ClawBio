@@ -201,7 +201,7 @@ overwritten. `--demo` refuses `--input` and `--metadata` rather than ignoring th
 `--demo` runs `examples/test_proteinGroups.txt`, 2,383 yeast protein groups over three `treated`
 and three `control` samples, from Keilhauer et al. 2015 (PMID 25363814). With the defaults it
 tests 2,032 proteins, leaves 37 untested for want of measured values, calls 214 past the curve, and
-puts the false discovery rate of that set at about 2% from the 18 distinct relabellings a 3-vs-3
+puts the false discovery rate of that set at about 2% from the nine distinct relabellings a 3-vs-3
 design allows. 65 of the 214 rest on a group that was imputed.
 
 ## Algorithm / Methodology
@@ -282,8 +282,10 @@ Python 3.10+, `pandas`, `numpy`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn
   too. Decide it before looking at the result, not after.
 - **PCA is computed on the imputed matrix**, so a sample with many missing values is pulled toward
   the imputed distribution and can look like an outlier for that reason alone.
-- **`--min-valid` is a floor, not Perseus's filter.** Perseus's default is stricter (70% valid, or
-  3 of 4 replicates, in at least one group); raise it to match.
+- **`--min-valid 2` is a floor, not a recommendation.** It is the smallest number of measured values
+  at which a within-group variance exists at all. Published Perseus workflows usually filter harder,
+  on a minimum number of valid values in at least one group; the Perseus paper does not state a
+  default figure, so pick one for the experiment and raise `--min-valid` to it.
 
 ## Safety
 

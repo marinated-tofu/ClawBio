@@ -40,8 +40,9 @@ SKILL_VERSION = "0.2.0"
 # A protein needs this many non-missing values in at least one of the two groups before it is
 # tested. Below it, one side of the fold change is made entirely of imputed numbers drawn from a
 # distribution the skill invented, and the t-test's variance comes from that distribution too.
-# Perseus's own filter is stricter (70% valid, or 3 of 4 replicates); 2 is the floor at which a
-# within-group variance exists at all.
+# Published Perseus workflows usually filter harder on valid values per group; the Perseus paper
+# states no default figure, so none is quoted here. 2 is simply the floor at which a within-group
+# variance exists at all.
 DEFAULT_MIN_VALID = 2
 
 
@@ -412,11 +413,19 @@ def permutation_fdr(
     exhaustive = []
     from math import comb
     if comb(n_total, n_treat) <= max(permutations, 1) * 4 and comb(n_total, n_treat) <= 20_000:
+        seen: set[frozenset] = set()
         for chosen in combinations(range(n_total), n_treat):
             as_columns = frozenset(pool[list(chosen)])
             if as_columns == pool_set or as_columns == frozenset(ctrl_index):
                 continue
             rest = [i for i in range(n_total) if i not in chosen]
+            # A split and its mirror image give the same two-sample statistic, so counting both
+            # would report twice as many "distinct relabellings" as the design has. A 3-vs-3 design
+            # has 20 splits: the true one, its mirror, and nine further partitions.
+            mirror = frozenset(pool[rest])
+            if as_columns in seen or mirror in seen:
+                continue
+            seen.add(as_columns)
             exhaustive.append(np.concatenate([pool[list(chosen)], pool[rest]]))
         exhaustive = exhaustive[:permutations] if permutations else exhaustive
 

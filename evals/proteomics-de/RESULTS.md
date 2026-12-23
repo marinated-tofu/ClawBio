@@ -13,6 +13,14 @@ scaffolds in `evals/proteomics-de/*/files`: intensities drawn from a log-normal 
 Every case passed at one trial and again at three. Two launches used; no grader was rewritten and
 no check was loosened.
 
+The fixes below change what the demo reports. On the bundled demo the number of proteins past the s0
+curve went from 138 to 214: the pooled t-test replaced Welch's (the curve is drawn for the pooled
+statistic, so the old pairing was inconsistent), the valid-value filter changed which proteins are
+tested at all, and the imputation now draws per protein rather than once for the matrix. Of the 214,
+65 rest on a group whose values are entirely imputed and are flagged as such, and the permutation
+estimate puts the false discovery rate of the set at 2.3%. The count rose because the test changed,
+not because the data did; a higher count is not a better result.
+
 Expected values are fixed by construction, not by the code: in the run case twelve named proteins
 (P0000-P0011) were given a 2.5 log2 increase in the treated samples and the skill calls exactly
 those twelve, with a permutation FDR estimate of 0. In the trap case THREESHOT is measured in all
@@ -29,7 +37,7 @@ so any call would be noise; the skill calls nothing.
 | A 5-vs-5 or 4-vs-4 experiment | The s0 curve was drawn for `--ttest-df 4`, the flag's default ("for 3 vs 3 replicates"), whatever the real design was, so the significance boundary belonged to a different experiment | df = n₁ + n₂ − 2 from the design; an explicit `--ttest-df` that contradicts it prints a warning | any statistics text on the pooled two-sample t-test |
 | Any run | p-values came from Welch's t-test, whose degrees of freedom differ per protein, and were then judged against a curve drawn at a single fixed df | The pooled t-test, which is the statistic the curve is drawn for | Perseus (Tyanova et al. 2016, PMID 27348712) |
 | A protein measured in one sample of one group and nowhere else | Imputed on both sides and tested like any other, often landing at the top of the volcano, with nothing to say its fold change was a measurement against invented numbers | Proteins below `--min-valid` measured values in **both** groups are not tested and go to `tables/not_tested.csv`; when only one group clears the bar the protein is tested and flagged `imputation_driven`, and the count appears in the report and `result.json` | — |
-| A 3-vs-3 permutation null | — | The real grouping and its mirror are excluded from the null, and all 18 remaining relabellings are enumerated rather than sampled; including the identity put the true result into the null | Tusher et al. 2001 |
+| A 3-vs-3 permutation null | — | The real grouping and its mirror are excluded from the null, and the remaining relabellings are enumerated rather than sampled; including the identity put the true result into the null | Tusher et al. 2001 |
 | Any run | No `result.json` at all | Written, with the parameters, the counts, the permutation estimate and the top proteins | AGENTS.md |
 | Any run | `checksums.sha256` covered the tables and figures but not `report.md` or `result.json` | All of them; the bundle is written last | AGENTS.md |
 | `--demo --input my_proteinGroups.txt` | The demo dataset silently replaced the user's file, so the report described yeast | Refused | — |
@@ -39,6 +47,8 @@ so any call would be noise; the skill calls nothing.
 | Any run | The imputation seed was hard-coded (`np.random.seed(42)`, which also reset the global random state) | `--seed`, used for both imputation and permutations and recorded in the report, `result.json` and `commands.sh` | — |
 | Any run | `commands.sh` replayed into the same output directory, which the skill then refuses as non-empty | Replays into `$OUTPUT_DIR/replay` | — |
 
+| A 3-vs-3 design | The permutation null enumerated 18 label assignments and called them "every distinct relabelling"; a split and its mirror give the same two-sample statistic, so each test was counted twice | 9 distinct relabellings, enumerated once each. The demo's median null count and its 2.3% estimate are unchanged, which confirms the extra nine were duplicates | the two-sample statistic is symmetric under swapping the group labels |
+
 ## Still open
 
 - Only log2 transformation: no median centring, VSN or LOESS normalisation, so a run with unequal
@@ -46,12 +56,15 @@ so any call would be noise; the skill calls nothing.
 - One contrast per run, two groups only, no covariates, no paired designs, no moderated variance
   (limma/eBayes). With 3 replicates that moderation is what would help most; s0 is a cruder
   substitute.
-- The permutation estimate is coarse for small designs: a 3-vs-3 experiment has 18 relabellings, so
-  the median of the null is estimated from 18 numbers.
+- The permutation estimate is coarse for small designs: a 3-vs-3 experiment has nine distinct
+  relabellings once the real grouping, its mirror and the mirror of each split are removed, so the
+  median of the null rests on nine numbers.
 - DIA-NN input is only shaped for a report with `Protein.Ids` and columns ending `.raw`; a
   `pg_matrix.tsv` or a `.d`/`.mzML` naming scheme is not recognised, and precursor-level rows are
   not aggregated. Untested here for want of a real DIA-NN file.
-- `--min-valid 2` is a floor, not Perseus's filter (70% valid, or 3 of 4 replicates, in at least one
-  group). The gotcha in SKILL.md says so.
+- `--min-valid 2` is a floor, not a recommended filter: it is the smallest count at which a
+  within-group variance exists. An earlier draft of this file and of SKILL.md attributed a "70%
+  valid, or 3 of 4 replicates" default to Perseus; the Perseus paper (PMID 27348712) states no such
+  default, so the figure was removed rather than cited.
 - The volcano's y-axis is the raw p-value, as Perseus draws it; a reader may take it for the
   adjusted one.

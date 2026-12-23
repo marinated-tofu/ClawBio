@@ -163,12 +163,13 @@ def test_the_permutation_estimate_of_the_false_discovery_rate_is_high_for_pure_n
 
 
 def test_the_real_grouping_is_left_out_of_the_null():
-    """A 3-vs-3 design has 20 label assignments; the real one and its mirror are excluded, so 18
-    remain and they are enumerated rather than sampled."""
+    """A 3-vs-3 design has C(6,3) = 20 label assignments. The real one and its mirror are excluded,
+    and each remaining split gives the same two-sample statistic as its own mirror, so there are 9
+    distinct tests; they are enumerated rather than sampled."""
     matrix, metadata = matrix_and_metadata({f"P{i}": [25, 25, 25, 20, 20, 20] for i in range(5)})
     estimate = permutation_fdr(matrix, metadata, "treated", "control",
                                ta=2.776, s0=0.1, df=4, n_called=5, permutations=250)
-    assert estimate["permutations"] == 18 and estimate["exhaustive"] is True
+    assert estimate["permutations"] == 9 and estimate["exhaustive"] is True
     assert estimate["max_calls_under_permutation"] < 5
 
 
