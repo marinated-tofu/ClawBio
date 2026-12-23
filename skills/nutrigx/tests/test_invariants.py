@@ -11,6 +11,7 @@ here.
 from __future__ import annotations
 
 import json
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -18,7 +19,16 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-import api  # noqa: E402
+# Seventeen skills ship a module named `api`, and a bare `import api` returns
+# whichever one reached sys.modules first. That makes this file pass alone and
+# fail when it shares a pytest worker with another skill, so load nutrigx's own
+# by its path under a name no other skill uses.
+_spec = importlib.util.spec_from_file_location(
+    "nutrigx_api", Path(__file__).parent.parent / "api.py"
+)
+api = importlib.util.module_from_spec(_spec)
+sys.modules["nutrigx_api"] = api
+_spec.loader.exec_module(api)
 from generate_report import DOMAIN_LABELS, RECOMMENDATIONS  # noqa: E402
 from parse_input import clean_genotype_table, parse_23andme, parse_vcf  # noqa: E402
 from score_variants import (  # noqa: E402

@@ -148,7 +148,7 @@ sample.
 - *(all inputs)* the tier is monotone in the total, so monotonicity still holds
   if a future section or point value makes new totals reachable
 
-### marker-dominance-mapper — 35 theorems, 1,296 inputs
+### marker-dominance-mapper — 37 theorems, 1,296 inputs
 
 Not genotypes: this is a spatial-transcriptomics tool that turns four marker
 counts per spot into a tissue region by `argmax`. Levels are modelled on `Int`,
@@ -295,7 +295,7 @@ Infinity, an out-of-range heterozygosity and a negative count have no `Int`
 counterpart, so those rules are carried by Hypothesis against the real Python
 alone.
 
-### sample-qc-triage — 32 theorems, 31,104 inputs
+### sample-qc-triage — 31 theorems, 31,104 inputs
 
 Every metric in hundredths of its natural unit, the read-depth score in tenths.
 The space is each of the eight thresholds' exact value plus one step either
