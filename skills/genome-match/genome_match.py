@@ -42,7 +42,7 @@ DEMO_DISEASE_REGISTRY = REFERENCE_DIR / "disease_registry.json"
 GENOMEBOOK_GENOMES_DIR = _PROJECT_ROOT / "GENOMEBOOK" / "DATA" / "GENOMES"
 GENOMEBOOK_DISEASE_REGISTRY = _PROJECT_ROOT / "GENOMEBOOK" / "DATA" / "disease_registry.json"
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 DISCLAIMER = (
     "ClawBio is a research and educational tool. "
@@ -55,7 +55,7 @@ SIMULATION_NOTICE = (
     "conditions are invented, and the scores say nothing about any real person. Do not use this "
     "skill, or anything it prints, to judge a real couple, a real pregnancy or a real donor: real "
     "carrier screening is a clinical test interpreted by a genetic counsellor, and it looks at "
-    "validated variants in named genes, not at a 40/40/20 weighting of invented trait scores."
+    "validated variants in named genes, not at a 50/50 weighting of invented trait scores."
 )
 
 # Inheritance modes whose offspring probability this script computes. Anything else in a disease
@@ -67,8 +67,12 @@ SUPPORTED_INHERITANCE = ("autosomal_recessive", "autosomal_dominant")
 # The composite score's weights. They are a product decision, not a measurement: there is no
 # published weighting of heterozygosity against "trait complementarity", because the second is not
 # a biological quantity at all.
-WEIGHT_HETEROZYGOSITY = 0.40
-WEIGHT_COMPLEMENTARITY = 0.40
+# Heterozygosity and complementarity carry equal weight, and whichever of the two exists is
+# re-weighted to 1, so the printed percentages are what the arithmetic does. (Until 0.2.1 these read
+# 0.40 and 0.40 and were then divided by their sum, which is the same 50/50 split described by a
+# label that said 40/40.)
+WEIGHT_HETEROZYGOSITY = 0.50
+WEIGHT_COMPLEMENTARITY = 0.50
 WEIGHT_DISEASE_RISK = 0.20
 
 
@@ -225,13 +229,23 @@ def offspring_disease_risk(parent_a: dict, parent_b: dict, disease_registry: dic
             unscored.append({"disease": name, "inheritance": inheritance or "unspecified",
                              "why": "this skill computes only autosomal recessive and dominant risk"})
             continue
-        missing_locus = [
-            locus_id for locus_id in required
-            if locus_id not in parent_a["loci"] or locus_id not in parent_b["loci"]
-        ]
-        if missing_locus:
+        missing_both, missing_one = [], []
+        for locus_id in required:
+            in_a = locus_id in parent_a["loci"]
+            in_b = locus_id in parent_b["loci"]
+            if not in_a and not in_b:
+                missing_both.append(locus_id)
+            elif not in_a or not in_b:
+                has = parent_b if in_b else parent_a
+                missing_one.append(f"{locus_id} (only {has.get('name') or has.get('id', 'one')})")
+        if missing_both or missing_one:
+            parts = []
+            if missing_both:
+                parts.append(f"neither genome is genotyped at {', '.join(sorted(missing_both))}")
+            if missing_one:
+                parts.append(f"only one genome is genotyped at {', '.join(sorted(missing_one))}")
             unscored.append({"disease": name, "inheritance": inheritance,
-                             "why": f"neither genome is genotyped at {', '.join(sorted(missing_locus))}"})
+                             "why": "; ".join(parts)})
             continue
 
         for locus_id in required:

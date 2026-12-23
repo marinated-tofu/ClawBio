@@ -3,7 +3,8 @@
 Mendelian inheritance fixes every probability checked here, independently of this implementation:
 a cross of two heterozygous carriers of an autosomal recessive condition gives 1/4 affected
 offspring and 1/2 heterozygous offspring (Mendel 1866, and any genetics textbook; the ratios are
-also stated in NIH MedlinePlus Genetics, "Autosomal recessive inheritance pattern"). A carrier
+the 25/50/25 split per pregnancy is stated in MedlinePlus's "Autosomal recessive" article,
+medlineplus.gov/ency/article/002052.htm). A carrier
 crossed with an affected (homozygous) parent gives 1/2 affected, and two affected parents 1.
 For an autosomal dominant condition one affected heterozygous parent gives 1/2 affected offspring.
 
@@ -144,6 +145,18 @@ def test_a_condition_whose_locus_is_not_genotyped_is_reported_as_unscored():
     result = offspring_disease_risk(person({"L9": 1}), person({"L9": 1}), RECESSIVE)
     assert result["conditions"] == []
     assert "L1" in result["unscored"][0]["why"]
+    assert "neither genome" in result["unscored"][0]["why"]
+
+
+def test_one_genome_missing_the_locus_is_not_described_as_neither():
+    """The message said "neither genome is genotyped" whenever either one lacked the locus, which
+    sends the reader looking for the wrong missing file."""
+    a = person({"L1": 1}, pid="ALPHA")
+    b = person({"L9": 1}, pid="BETA")
+    result = offspring_disease_risk(a, b, RECESSIVE)
+    why = result["unscored"][0]["why"]
+    assert "only one genome is genotyped" in why and "ALPHA" in why
+    assert "neither" not in why
 
 
 def test_two_independent_carrier_pairs_combine_as_independent_loci():
@@ -160,13 +173,13 @@ def test_two_independent_carrier_pairs_combine_as_independent_loci():
 # --- composite score --------------------------------------------------------------------------
 
 def test_composite_score_is_hand_computable():
-    """0.40 x het + 0.40 x complementarity - 0.20 x risk, re-weighted over what exists."""
+    """0.50 x het + 0.50 x complementarity - 0.20 x risk, re-weighted over what exists."""
     a = person({"L1": 1}, {"t": 0.6}, sex="Male")
     b = person({"L1": 1}, {"t": 0.8}, sex="Female")
     complementarity = trait_complementarity(a, b)["score"]
     assert complementarity == pytest.approx(abs(0.6 - 0.8) * 0.3 + 0.7 * 0.7)
     result = compute_compatibility(a, b, RECESSIVE)
-    expected = (0.40 * 0.5 + 0.40 * complementarity) / 0.80 - 0.20 * 0.25
+    expected = (0.50 * 0.5 + 0.50 * complementarity) / 1.00 - 0.20 * 0.25
     assert result["score"] == pytest.approx(round(expected, 4), abs=0.0005)
     assert result["disease_risk"] == 0.25
 

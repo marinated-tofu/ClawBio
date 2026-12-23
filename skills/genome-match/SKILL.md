@@ -11,7 +11,7 @@ description: >-
   two DNA exports use genome-compare; for real variant interpretation use the variant skills.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.2.1
   author: Manuel Corpas
   domain: simulation
   tags:
@@ -201,8 +201,8 @@ pairing's risk combines its scored conditions as independent loci: `1 - Π (1 - 
 **Complementarity.** `0.3 · |difference| + 0.7 · mean` over the characters' trait sheets. This is a
 game score, not genetics, and it is labelled as one everywhere it appears.
 
-**Composite.** 40% heterozygosity + 40% complementarity − 20% risk, re-weighted over whichever of
-the first two exist, clamped to [0, 1]. The weights are a product decision: no study weighs these
+**Composite.** 50% heterozygosity + 50% complementarity − 20% of the offspring disease risk, clamped
+to [0, 1]. If only one of the first two can be computed, it carries the whole weight. The weights are a product decision: no study weighs these
 against each other, and two of the three quantities exist only inside the simulation.
 
 **Selection.** Greedy from the top of the ranking, each character used once. This is a reasonable
@@ -284,6 +284,7 @@ computed Punnett squares.
 
 - Mendel, G. (1866) *Versuche über Pflanzen-Hybriden* — the segregation ratios every probability
   here rests on.
-- [MedlinePlus Genetics, inheritance patterns](https://medlineplus.gov/genetics/understanding/inheritance/inheritancepatterns/)
-  — 25% affected offspring for two carriers of an autosomal recessive condition; 50% for one
-  affected parent with a dominant condition.
+- [MedlinePlus Medical Encyclopedia, "Autosomal recessive"](https://medlineplus.gov/ency/article/002052.htm) — 25% affected, 50% carrier, 25% unaffected per pregnancy for two carriers of an
+  autosomal recessive condition. (The MedlinePlus Genetics "inheritance patterns" page describes the
+  patterns but gives no percentages; the 50% for one affected parent with a dominant condition is
+  the Punnett square for Aa x aa, not a figure quoted from either page.)
