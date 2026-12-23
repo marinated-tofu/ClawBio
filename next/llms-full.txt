@@ -41008,6 +41008,22 @@ Skill status badges: &#x20;
 ---
 
 ---
+url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md
+description: locuscompare report.
+---
+
+# locuscompare report
+
+* **Lead variant:** `1_109274968_G_T` (chr1:109274968, ±500 kb)
+* **Exposure:** SORT1 transcript usage in GTEx liver (txrev)
+* **Outcome:** cholesterol in medium VLDL
+* **n\_pairs:** 2648
+* **n\_palindromic_excluded:** 349
+* **Plot:** 1_109274968_G_T_full_locuscompare.png
+
+---
+
+---
 url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md
 description: 'locuscompare report: locuscompare report.'
 ---
@@ -41035,22 +41051,6 @@ description: 'locuscompare report: locuscompare report. (expected_output)'
 * **Outcome:** cholesterol in medium VLDL
 * **n\_pairs:** 4606
 * **n\_palindromic_excluded:** 635
-* **Plot:** 1_109274968_G_T_full_locuscompare.png
-
----
-
----
-url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md
-description: locuscompare report.
----
-
-# locuscompare report
-
-* **Lead variant:** `1_109274968_G_T` (chr1:109274968, ±500 kb)
-* **Exposure:** SORT1 transcript usage in GTEx liver (txrev)
-* **Outcome:** cholesterol in medium VLDL
-* **n\_pairs:** 2648
-* **n\_palindromic_excluded:** 349
 * **Plot:** 1_109274968_G_T_full_locuscompare.png
 
 ---
