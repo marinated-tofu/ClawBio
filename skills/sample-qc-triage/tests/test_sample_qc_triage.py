@@ -237,6 +237,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
     "issue_counts": {
       "low_complexity": 1,
       "batch_shift": 2,
+      "mapping_drop": 2,
       "contamination": 1,
       "sex_mismatch": 1,
       "identity_mismatch": 1
@@ -292,7 +293,8 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "read_depth_delta_pct": -54.17,
       "issues": [
         "low_complexity",
-        "batch_shift"
+        "batch_shift",
+        "mapping_drop"
       ],
       "dominant_issue": "low_complexity",
       "status": "flagged"
@@ -332,7 +334,8 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "issues": [
         "sex_mismatch",
         "identity_mismatch",
-        "batch_shift"
+        "batch_shift",
+        "mapping_drop"
       ],
       "dominant_issue": "sex_mismatch",
       "status": "flagged"

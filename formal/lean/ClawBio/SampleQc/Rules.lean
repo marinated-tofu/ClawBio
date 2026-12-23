@@ -183,10 +183,11 @@ theorem thresholdsLandOnTheDocumentedSide :
     -- mapped_pct < 90, the fallback
     ∧ issues hSex hFp hCx hDup hCon mappedDropMin hMit hZ = []
     ∧ issues hSex hFp hCx hDup hCon (mappedDropMin - 1) hMit hZ = [Issue.mappingDrop]
-    -- mapped_pct < 80. At exactly 80.00% the batch-shift test is false and the
-    -- fallback takes over, so the issue changes rather than disappearing.
+    -- mapped_pct < 80. At exactly 80.00% the batch-shift test is false and only
+    -- the mapping drop is left; one step below, both are reported.
     ∧ issues hSex hFp hCx hDup hCon mappedBatchMin hMit hZ = [Issue.mappingDrop]
-    ∧ issues hSex hFp hCx hDup hCon (mappedBatchMin - 1) hMit hZ = [Issue.batchShift] := by
+    ∧ issues hSex hFp hCx hDup hCon (mappedBatchMin - 1) hMit hZ
+        = [Issue.batchShift, Issue.mappingDrop] := by
   decide
 
 /-! ## 3. The highest-priority issue decides
@@ -204,12 +205,23 @@ theorem dominantIsTheHighestPriorityIssue :
       | none => (issues s f cx d c mp mt z).isEmpty) = true := by
   decide
 
-/-- `mapping_drop` is the fallback, so it is never reported next to anything
-else. If it is present it is the only issue. -/
-theorem mappingDropIsNeverAccompanied :
+/-- `mapping_drop` is appended last, so it is the dominant issue only when it
+is the only one. It used to be appended only when nothing else fired, which
+made it "never reported next to anything else"; that is no longer true, and
+this is the claim that replaces it. The mapping rate is now always reported,
+and it never displaces a higher-priority finding. -/
+theorem mappingDropIsDominantOnlyWhenAlone :
     Inputs.all (fun s f cx d c mp mt z =>
-      !((issues s f cx d c mp mt z).contains Issue.mappingDrop)
+      dominant s f cx d c mp mt z != some Issue.mappingDrop
         || issues s f cx d c mp mt z == [Issue.mappingDrop]) = true := by
+  decide
+
+/-- And it is always reported when the mapping rate is below its limit,
+whatever else was found. This is the half of the fix a reader is most likely
+to doubt. -/
+theorem mappingDropIsAlwaysReported :
+    Inputs.all (fun s f cx d c mp mt z =>
+      (mp < mappedDropMin) == (issues s f cx d c mp mt z).contains Issue.mappingDrop) = true := by
   decide
 
 /-! ## 4. A pass means every documented threshold was met -/
@@ -243,14 +255,150 @@ absent, `identity_mismatch` is never raised, so a `pass` on such a sample is
 fingerprint column blank, which is what says so.
 
 The sharper version of this rule — *a required metric that could not be read
-never produces a confident pass* — is the one that fails on the real code,
-because `float("nan")` succeeds in `load_metrics` and every IEEE comparison
-against NaN is false. An `Int` cannot be NaN, so the model cannot state that
-case directly; `Findings.lean` models it by forcing the numeric comparisons
-false, and the live reproduction is in the skill's property tests. -/
+never produces a confident pass* — used to fail on the real code, because
+`float("nan")` succeeds in `load_metrics` and every IEEE comparison against
+NaN is false, so a NaN metric was scored as if it had cleared every threshold.
+`analyze_records` now refuses any metric that is not a finite number, together
+with negative read counts and percentages outside their range, naming the row
+and the column. An `Int` cannot be NaN, so the model cannot state that case;
+what it can state is that every value it does score is inside the range the
+code accepts, which is `everyEnumeratedValueIsInRange` below. The refusal
+itself is covered by `tests/formal/test_sample_qc_conformance.py` and by the
+skill's property tests, not by a proof. -/
 theorem absentFingerprintNeverClaimsIdentityWasChecked :
     Inputs.all (fun s f cx d c mp mt z =>
       f != none || !((issues s f cx d c mp mt z).contains Issue.identityMismatch)) = true := by
   decide
+
+/-- Every metric value the model scores is inside the range `analyze_records`
+now accepts: percentages in 0-100 and the complexity score in 0-1, both in
+hundredths. So the proofs above are about inputs the code will actually take,
+and widening the space past what the code accepts would break this first. -/
+theorem everyEnumeratedValueIsInRange :
+    mappedValues.all (fun v => 0 ≤ v && v ≤ 10000)
+      && duplicateValues.all (fun v => 0 ≤ v && v ≤ 10000)
+      && mitoValues.all (fun v => 0 ≤ v && v ≤ 10000)
+      && contaminationValues.all (fun v => 0 ≤ v && v ≤ 10000)
+      && complexityValues.all (fun v => 0 ≤ v && v ≤ 100)
+      && fingerprintValues.all (fun v =>
+           match v with
+           | none => true
+           | some x => 0 ≤ x && x ≤ 10000) = true := by
+  decide
+
+/-! ## 6. Worsening a metric never removes an issue
+
+This is the rule that was false before the fix, and it is the reason
+`mapping_drop` is no longer conditional on nothing else having fired. It is
+proved here for **all** inputs rather than the enumerated ones, because it
+needs no enumeration: `issues` is the fixed priority order filtered by the six
+rules, each rule reads only its own metrics, and each is monotone in them for
+every `Int`.
+
+"No better" is lower for `complexity_score`, `mapped_pct` and
+`fingerprint_match_pct`, higher for `duplicate_pct`, `contamination_pct`,
+`mitochondrial_pct` and the read-depth score, and a mismatch for the sex
+check. An absent fingerprint is not comparable with a present one. -/
+
+/-- `issues` is `issueOrder` filtered by `fires`. Proved by splitting on the
+six rules, so it holds for every input and not only the enumerated ones. -/
+theorem issuesIsTheFilteredOrder (sex : SexCheck) (f : Option Int) (cx d c mp mt z : Int) :
+    issues sex f cx d c mp mt z = issueOrder.filter (fires sex f cx d c mp mt z) := by
+  unfold issues scoredIssues issueOrder
+  cases h1 : sexMismatchFires sex <;> cases h2 : identityMismatchFires f <;>
+    cases h3 : lowComplexityFires cx d <;> cases h4 : contaminationFires c <;>
+    cases h5 : batchShiftFires z mp mt <;> cases h6 : mappingDropFires mp <;>
+    simp [List.filter, fires, h1, h2, h3, h4, h5, h6]
+
+theorem filterContainsMono {p q : Issue → Bool} (h : ∀ j, p j = true → q j = true)
+    {j : Issue} (hj : j ∈ issueOrder.filter p) : j ∈ issueOrder.filter q := by
+  simp only [List.mem_filter] at hj ⊢
+  exact ⟨hj.1, h j hj.2⟩
+
+theorem sexMismatchMono {s' s : SexCheck} (h : sexNoBetter s' s) :
+    sexMismatchFires s = true → sexMismatchFires s' = true := by
+  simp only [sexMismatchFires, beq_iff_eq]
+  rcases h with h | h <;> intro hs <;> simp [h, hs]
+
+theorem identityMismatchMono {f' f : Option Int} (h : fingerprintNoBetter f' f) :
+    identityMismatchFires f = true → identityMismatchFires f' = true := by
+  cases f' <;> cases f <;>
+    simp_all [fingerprintNoBetter, identityMismatchFires] <;> omega
+
+theorem lowComplexityMono {cx cx' d d' : Int} (hcx : cx' ≤ cx) (hd : d ≤ d') :
+    lowComplexityFires cx d = true → lowComplexityFires cx' d' = true := by
+  simp only [lowComplexityFires, Bool.or_eq_true, decide_eq_true_eq]
+  omega
+
+theorem contaminationMono {c c' : Int} (hc : c ≤ c') :
+    contaminationFires c = true → contaminationFires c' = true := by
+  simp only [contaminationFires, decide_eq_true_eq]
+  omega
+
+theorem batchShiftMono {z z' mp mp' mt mt' : Int} (hz : z ≤ z') (hmp : mp' ≤ mp) (hmt : mt ≤ mt') :
+    batchShiftFires z mp mt = true → batchShiftFires z' mp' mt' = true := by
+  simp only [batchShiftFires, Bool.or_eq_true, decide_eq_true_eq]
+  omega
+
+theorem mappingDropMono {mp mp' : Int} (hmp : mp' ≤ mp) :
+    mappingDropFires mp = true → mappingDropFires mp' = true := by
+  simp only [mappingDropFires, decide_eq_true_eq]
+  omega
+
+/-- **Worsening one metric never removes an issue**, for every input. A report
+never loses a finding because a different metric got worse. -/
+theorem worseningNeverRemovesAnIssue
+    {s s' : SexCheck} {f f' : Option Int} {cx cx' d d' c c' mp mp' mt mt' z z' : Int}
+    (hs : sexNoBetter s' s) (hf : fingerprintNoBetter f' f)
+    (hcx : cx' ≤ cx) (hd : d ≤ d') (hc : c ≤ c')
+    (hmp : mp' ≤ mp) (hmt : mt ≤ mt') (hz : z ≤ z')
+    {j : Issue} (hj : j ∈ issues s f cx d c mp mt z) :
+    j ∈ issues s' f' cx' d' c' mp' mt' z' := by
+  rw [issuesIsTheFilteredOrder] at hj ⊢
+  refine filterContainsMono (fun k hk => ?_) hj
+  cases k
+  · exact sexMismatchMono hs hk
+  · exact identityMismatchMono hf hk
+  · exact lowComplexityMono hcx hd hk
+  · exact contaminationMono hc hk
+  · exact batchShiftMono hz hmp hmt hk
+  · exact mappingDropMono hmp hk
+
+/-! ## 7. The read-depth divisor has a floor
+
+`analyze_records` scores read depth as `(median - total_reads) / scale`, where
+`scale` is the cohort's median absolute deviation **floored** at
+`0.6745 * sqrt(median)`, the median absolute deviation of a Poisson count at
+that depth. Without the floor the divisor was the literal 1.0 whenever more
+than half a cohort shared a read count, and the score became the raw read
+shortfall: three reads below a ten-million-read median scored 3.0 and was
+flagged as a batch shift.
+
+The division itself is not modelled -- a square root does not reduce in the
+kernel -- so these two theorems are stated in integer arithmetic against
+`readDepthFloors`, which `formal/scripts/export_sample_qc.py` computes with
+the skill's own `NORMAL_MAD_PER_SIGMA`. The truncation in that table
+understates the real floor, so the first theorem holds a fortiori for the
+float the code uses, and the second has four orders of magnitude of margin.
+`tests/formal/test_sample_qc_conformance.py` replays both claims through the
+real `analyze_records` at the same medians. -/
+
+/-- `shortfall / scale > 2.5`, without dividing. -/
+def isDepthOutlier (shortfall scale : Int) : Bool := 2 * shortfall > 5 * scale
+
+/-- **A three-read shortfall is never a depth outlier**, at any cohort depth
+in the table. This is the defect the floor fixes. -/
+theorem threeReadsIsNeverADepthOutlier :
+    readDepthFloors.all (fun p => !isDepthOutlier 3 p.2) = true := by decide
+
+/-- **A sample at half its cohort's depth always is**, so the floor hides
+nothing that matters. -/
+theorem halfDepthIsAlwaysADepthOutlier :
+    readDepthFloors.all (fun p => isDepthOutlier (p.1 / 2) p.2) = true := by decide
+
+/-- The floor is never below one read, so the divisor can never be zero and
+`analyze_records` cannot divide by it. -/
+theorem theFloorIsAtLeastOneRead :
+    readDepthFloors.all (fun p => p.2 ≥ 1) = true := by decide
 
 end ClawBio.SampleQc

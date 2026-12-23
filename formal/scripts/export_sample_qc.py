@@ -18,6 +18,8 @@ Usage: python formal/scripts/export_sample_qc.py [--check]
 from __future__ import annotations
 
 import ast
+import importlib.util
+import math
 import sys
 from pathlib import Path
 
@@ -36,7 +38,7 @@ EXPECTED: list[tuple[str, str, str, int, str]] = [
     ("z_like", "Gt", "zOutlierMax", 10, "batch_shift when the read-depth MAD z-like score > this"),
     ("mapped_pct", "Lt", "mappedBatchMin", 100, "batch_shift when mapped_pct < this"),
     ("mitochondrial_pct", "Gt", "mitoMax", 100, "batch_shift when mitochondrial_pct > this"),
-    ("mapped_pct", "Lt", "mappedDropMin", 100, "mapping_drop when mapped_pct < this and nothing else fired"),
+    ("mapped_pct", "Lt", "mappedDropMin", 100, "mapping_drop when mapped_pct < this, whatever else fired"),
 ]
 
 
@@ -85,6 +87,26 @@ def collect() -> list[tuple[str, str, float]]:
     return [positions[k] for k in sorted(positions)]
 
 
+# Cohort median read counts to tabulate the read-depth divisor's floor at,
+# spanning a targeted panel through a deep whole genome.
+FLOOR_MEDIANS = [10_000, 100_000, 1_000_000, 5_000_000, 10_000_000,
+                 50_000_000, 100_000_000, 500_000_000, 1_000_000_000]
+
+
+def read_depth_floors() -> list[tuple[int, int]]:
+    """`_read_depth_scale`'s floor at each tabulated median, in whole reads.
+
+    Computed with the skill's own `NORMAL_MAD_PER_SIGMA`, so the constant is
+    not retyped in Lean. Truncated towards zero, which understates the real
+    floor, so a Lean theorem saying a shortfall is *not* an outlier against
+    this value holds a fortiori against the float the code uses.
+    """
+    spec = importlib.util.spec_from_file_location("sample_qc_triage_export", SRC)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [(m, int(module.NORMAL_MAD_PER_SIGMA * math.sqrt(m))) for m in FLOOR_MEDIANS]
+
+
 def scaled(value: float, scale: int) -> int:
     exact = value * scale
     if abs(exact - round(exact)) > 1e-9:
@@ -120,7 +142,18 @@ def render() -> str:
         lines.append(f"/-- {note} (`{metric} {'<' if op == 'Lt' else '>'} {value:g}`). -/")
         lines.append(f"def {name} : Int := {scaled(value, scale)}")
         lines.append("")
-    lines.append("end ClawBio.SampleQc")
+    pairs = ", ".join(f"({median}, {floor})" for median, floor in read_depth_floors())
+    lines += [
+        "/-- `(cohort median read count, the floor on the read-depth divisor)`,",
+        "    in whole reads: `NORMAL_MAD_PER_SIGMA * sqrt(median)` truncated. The",
+        "    median absolute deviation of a Poisson count at that depth, which is",
+        "    what `_read_depth_scale` falls back to when a cohort's own deviation",
+        "    is smaller. Truncation understates the real floor. -/",
+        f"def readDepthFloors : List (Int × Int) :=",
+        f"  [{pairs}]",
+        "",
+        "end ClawBio.SampleQc",
+    ]
     return "\n".join(lines) + "\n"
 
 

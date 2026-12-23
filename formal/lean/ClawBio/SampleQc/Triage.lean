@@ -36,10 +36,25 @@ verdict. `inputCount` and `inputsComplete` in `Rules.lean` pin that space
 down.
 
 The read-depth score is the one quantity that is not read straight off the
-row. `zValues` reaches down only to -1.0 because the conformance cohort can
-only realise a z-like score that far from zero while keeping its median and
-MAD fixed; every value in (-1.0, 1.0) is strictly below the only threshold,
-2.5, and so is indistinguishable from the enumerated -1.0.
+row: `analyze_records` divides a sample's shortfall against the cohort median
+by `_read_depth_scale`, the cohort's median absolute deviation floored at the
+deviation of a Poisson count at that depth. The division is not modelled -- it
+needs a square root, which the kernel will not reduce -- so the score enters
+here as an input, in tenths. What the floor itself guarantees is proved
+separately in `Rules.lean` from the generated `readDepthFloors` table, in
+integer arithmetic.
+
+`zValues` reaches down only to -1.0 because the conformance cohort can only
+realise a z-like score that far from zero while keeping its median and
+deviation fixed; every value in (-1.0, 1.0) is strictly below the only
+threshold, 2.5, and so is indistinguishable from the enumerated -1.0.
+
+Also out of the model: `analyze_records` now refuses a metric that is not a
+finite number, a negative read count, or a percentage outside its range. An
+`Int` cannot be NaN and the enumerated values are all in range, so there is
+nothing here for the model to say about the refusal beyond
+`everyEnumeratedValueIsInRange`; the refusal itself is covered by
+`tests/formal/test_sample_qc_conformance.py` and the skill's property tests.
 
 ## Why the model is curried rather than taking a record
 
@@ -128,21 +143,53 @@ def scoredIssues (sex : SexCheck) (fingerprint : Option Int)
     ++ (if contaminationFires contamination then [Issue.contamination] else [])
     ++ (if batchShiftFires zTenths mapped mito then [Issue.batchShift] else [])
 
-/-- `mapping_drop` is appended only when no other issue fired:
-`if not issues and float(row["mapped_pct"]) < 90.0`. -/
-def mappingDropFires (sex : SexCheck) (fingerprint : Option Int)
-    (complexity duplicate contamination mapped mito zTenths : Int) : Bool :=
-  (scoredIssues sex fingerprint complexity duplicate contamination mapped mito zTenths).isEmpty
-    && mapped < mappedDropMin
+/-- `mapping_drop` says what the mapping rate is, so it is appended whenever
+the rate is below its limit, whatever else fired:
+`if float(row["mapped_pct"]) < 90.0`. It is appended last, so it is the
+dominant issue only when it is the only one.
 
-/-- The `issues` list `analyze_records` builds. `scoredIssues` is bound once
-rather than called again through `mappingDropFires`, which is the same value
-and the same code path, but spares the kernel evaluating it twice for every
-one of the 31,104 inputs in `Rules.lean`. -/
+It used to be guarded by `if not issues`, which meant worsening any other
+metric deleted it from the report and from `summary.issue_counts`. That was
+the counterexample to the issue-set form of the monotonicity rule;
+`worseningNeverRemovesAnIssue` in `Rules.lean` now proves the rule instead. -/
+def mappingDropFires (mapped : Int) : Bool := mapped < mappedDropMin
+
+/-- The `issues` list `analyze_records` builds. -/
 def issues (sex : SexCheck) (fingerprint : Option Int)
     (complexity duplicate contamination mapped mito zTenths : Int) : List Issue :=
-  let scored := scoredIssues sex fingerprint complexity duplicate contamination mapped mito zTenths
-  scored ++ (if scored.isEmpty && mapped < mappedDropMin then [Issue.mappingDrop] else [])
+  scoredIssues sex fingerprint complexity duplicate contamination mapped mito zTenths
+    ++ (if mappingDropFires mapped then [Issue.mappingDrop] else [])
+
+/-- The priority order of the issue tags, which is the order
+`analyze_records` appends them in. -/
+def issueOrder : List Issue :=
+  [Issue.sexMismatch, Issue.identityMismatch, Issue.lowComplexity,
+   Issue.contamination, Issue.batchShift, Issue.mappingDrop]
+
+/-- Whether a given issue's own rule fires. `issues` is exactly `issueOrder`
+filtered by this -- `issuesIsTheFilteredOrder` in `Rules.lean` proves it for
+all inputs -- which is what makes each issue a function of its own metrics
+alone, with no cross-dependence between rules. -/
+def fires (sex : SexCheck) (fingerprint : Option Int)
+    (complexity duplicate contamination mapped mito zTenths : Int) : Issue → Bool
+  | Issue.sexMismatch => sexMismatchFires sex
+  | Issue.identityMismatch => identityMismatchFires fingerprint
+  | Issue.lowComplexity => lowComplexityFires complexity duplicate
+  | Issue.contamination => contaminationFires contamination
+  | Issue.batchShift => batchShiftFires zTenths mapped mito
+  | Issue.mappingDrop => mappingDropFires mapped
+
+/-- `s'` is no better than `s` as a sex check: it is a mismatch, or it is the
+same reading. -/
+def sexNoBetter (s' s : SexCheck) : Prop := s' = SexCheck.mismatched ∨ s' = s
+
+/-- `f'` is no better than `f` as a fingerprint reading: both absent, or both
+present with `f'` no higher. An absent reading is not comparable with a present
+one, so neither direction is assumed. -/
+def fingerprintNoBetter : Option Int → Option Int → Prop
+  | none, none => True
+  | some a, some b => a ≤ b
+  | _, _ => False
 
 /-- `dominant_issue = issues[0] if issues else "none"`. -/
 def dominant (sex : SexCheck) (fingerprint : Option Int)

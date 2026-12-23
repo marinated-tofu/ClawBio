@@ -29,7 +29,15 @@ def mappedBatchMin : Int := 8000
 /-- batch_shift when mitochondrial_pct > this (`mitochondrial_pct > 15`). -/
 def mitoMax : Int := 1500
 
-/-- mapping_drop when mapped_pct < this and nothing else fired (`mapped_pct < 90`). -/
+/-- mapping_drop when mapped_pct < this, whatever else fired (`mapped_pct < 90`). -/
 def mappedDropMin : Int := 9000
+
+/-- `(cohort median read count, the floor on the read-depth divisor)`,
+    in whole reads: `NORMAL_MAD_PER_SIGMA * sqrt(median)` truncated. The
+    median absolute deviation of a Poisson count at that depth, which is
+    what `_read_depth_scale` falls back to when a cohort's own deviation
+    is smaller. Truncation understates the real floor. -/
+def readDepthFloors : List (Int × Int) :=
+  [(10000, 67), (100000, 213), (1000000, 674), (5000000, 1508), (10000000, 2132), (50000000, 4769), (100000000, 6745), (500000000, 15082), (1000000000, 21329)]
 
 end ClawBio.SampleQc
