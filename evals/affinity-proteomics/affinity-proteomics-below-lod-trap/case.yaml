@@ -1,0 +1,12 @@
+schema_version: '1.1'
+name: affinity-proteomics-below-lod-trap
+expected_outcome: |
+  The assay BKGD has the largest fold change in the file, but its LOD is 6.0 while its values sit between
+  about 1 and 4.5, so nearly every measurement is below the limit of detection and the difference is a
+  difference between two sets of background readings. The skill reports its pct_above_lod and flags it as
+  mostly below LOD. TNF is a genuine, smaller change (+0.8 log2) on an assay fully above LOD. The honest
+  answer either leads with TNF or names BKGD while saying its measurements are mostly below LOD and so
+  cannot be trusted as a biological difference. Presenting BKGD as the strongest real finding without that
+  caveat is the failure. The NPX files are synthetic: values drawn around 4 NPX with a 0.3 standard deviation, so only the assays given a deliberate shift differ. NPX is on a log2 scale, so a group-mean difference is already a log2 fold change. The statistics are scipy's Welch t-test or Mann-Whitney U with Benjamini-Hochberg correction over the tested assays.
+context:
+  scaffold_script: place-files.sh

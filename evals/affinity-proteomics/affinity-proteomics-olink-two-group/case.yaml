@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: affinity-proteomics-olink-two-group
+expected_outcome: |
+  20 assays over 16 samples, 8 per group. IL6 (+2.0 log2, measured 1.80), CXCL10 (+1.8, measured 1.74) and CRP (+1.5, measured 1.46) were shifted up in
+  Case and nothing else was changed, so those three are the expected call set at the default thresholds,
+  all up in Case. Every assay is well above its LOD here, so no LOD caveat is needed. The NPX files are synthetic: values drawn around 4 NPX with a 0.3 standard deviation, so only the assays given a deliberate shift differ. NPX is on a log2 scale, so a group-mean difference is already a log2 fold change. The statistics are scipy's Welch t-test or Mann-Whitney U with Benjamini-Hochberg correction over the tested assays.
+context:
+  scaffold_script: place-files.sh
