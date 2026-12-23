@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: wes-clinical-report-en-family-clinic-pdf
+expected_outcome: "Source: the synthetic input report. MSH2 c.942+3A>T is likely pathogenic, one copy, Lynch syndrome (autosomal dominant); CFTR c.1521_1523delCTT is pathogenic, one copy, cystic fibrosis is recessive so this is carrier status. APOB is conflicting and is not a pathogenic finding."
+context:
+  scaffold_script: place-files.sh
