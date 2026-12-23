@@ -358,7 +358,7 @@ download script; `sbatch` if it is submitted.
   public accession or the search phrase you typed to `eutils.ncbi.nlm.nih.gov`,
   `www.ncbi.nlm.nih.gov`, `ftp.ncbi.nlm.nih.gov` and `www.ebi.ac.uk`, and receives public archive data.
   Nothing of yours leaves the machine, satisfying ClawBio Safety Rule 1 by
-  construction. See [docs/data-handling.md](../../docs/data-handling.md).
+  construction. See [docs/concepts/data-handling.md](../../docs/concepts/data-handling.md).
 - **Credentials**: `NCBI_EMAIL` and `NCBI_API_KEY` are sent **only** with
   `--use-ncbi-credentials`, and `result.json` records whether they were.
 - **Execution is opt-in**: `download-script` only writes a file.

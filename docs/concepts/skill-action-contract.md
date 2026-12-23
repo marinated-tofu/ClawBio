@@ -20,7 +20,7 @@ read them without re-parsing `result.json`.
 This is not a workflow database and not hidden process memory. It is a
 serialized handoff between a skill, ClawBio, and a chat adapter.
 
-See also `docs/skill-intents.md` for declarative routing of free-form user
+See also `docs/concepts/skill-intents.md` for declarative routing of free-form user
 prose into a skill. Skill intents help decide what to run; this contract
 describes what a skill can offer after it has run.
 

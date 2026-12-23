@@ -367,7 +367,7 @@ output_directory/
   routinely allow the first and block the second. Both need allowlisting on
   **TCP/443** — this skill never speaks the FTP protocol despite the hostname, so
   asking an admin to "open FTP" achieves nothing. See
-  [docs/data-handling.md](../../docs/data-handling.md#allowlisting-for-the-public-archive-skills).
+  [docs/concepts/data-handling.md](../../docs/concepts/data-handling.md#allowlisting-for-the-public-archive-skills).
 - **Gotcha 6**: A sample-name collision is **fatal**, by design. If two source
   names normalise to the same id the skill exits rather than emitting a sheet, because
   the pipeline concatenates rows sharing a `sample` and would pool distinct
@@ -415,7 +415,7 @@ output_directory/
   receives public archive data. Nothing of yours leaves the machine, which
   satisfies ClawBio Safety Rule 1 by construction rather than by promise. File
   bytes are fetched from `ftp.ebi.ac.uk` over HTTPS. See
-  [docs/data-handling.md](../../docs/data-handling.md).
+  [docs/concepts/data-handling.md](../../docs/concepts/data-handling.md).
 - **Credentials**: none. ArrayExpress needs no key, and the skill reads no
   credential environment variables.
 - **Execution**: this skill runs nothing it writes; it emits no download script.

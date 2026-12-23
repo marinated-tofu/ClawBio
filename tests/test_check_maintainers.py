@@ -35,7 +35,8 @@ def test_empty_org_members_is_incomplete_not_a_pass(capsys, monkeypatch, tmp_pat
     """An org always has at least an owner. An empty read means the token cannot
     see members, which must not be reported as agreement."""
     monkeypatch.setattr(cm, "ROOT", tmp_path)
-    (tmp_path / "MAINTAINERS.md").write_text("[@someone](https://github.com/someone)\n")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "MAINTAINERS.md").write_text("[@someone](https://github.com/someone)\n")
     monkeypatch.setattr(cm, "_gh", lambda path: [[]] if "members" in path else [[{"login": "someone"}]])
 
     assert cm.main() == 2

@@ -7,13 +7,13 @@
 - [README](README.md): Project overview, quick start, current skill table, architecture, benchmark summary
 - [AGENTS.md](AGENTS.md): The single agent guide — routing method (via `skills/catalog.json`), non-obvious invocations, shared demo data, development rules, safety rules
 - [commands/](commands/): Reusable slash-command workflows for analysis, skill scaffolding, skill listing, and demos
-- [CHANGELOG.md](CHANGELOG.md): Release milestones through `v0.7.1`
-- [REMEDIATION-PLAN.md](REMEDIATION-PLAN.md): External audit findings and remediation roadmap
+- [docs/CHANGELOG.md](docs/CHANGELOG.md): Release milestones through `v0.7.1`
+- [docs/audits/REMEDIATION-PLAN.md](docs/audits/REMEDIATION-PLAN.md): External audit findings and remediation roadmap
 - [docs/CLAWBIO-BRIEF.md](docs/CLAWBIO-BRIEF.md): Evergreen project brief for collaborators, investors, and agents
-- [docs/reference-genome.md](docs/reference-genome.md): Corpas 30x WGS reference genome used across demos, tutorials, and benchmarking
-- [CONTRIBUTING.md](CONTRIBUTING.md): Contribution workflow, naming conventions, code standards
-- [SECURITY.md](SECURITY.md): How to report a vulnerability privately, response commitments, scope, supported versions
-- [docs/data-handling.md](docs/data-handling.md): Every skill that can send data off the machine, what it sends, to which host, and which credential it needs
+- [docs/concepts/reference-genome.md](docs/concepts/reference-genome.md): Corpas 30x WGS reference genome used across demos, tutorials, and benchmarking
+- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): Contribution workflow, naming conventions, code standards
+- [docs/SECURITY.md](docs/SECURITY.md): How to report a vulnerability privately, response commitments, scope, supported versions
+- [docs/concepts/data-handling.md](docs/concepts/data-handling.md): Every skill that can send data off the machine, what it sends, to which host, and which credential it needs
 
 ## Slash Commands
 
@@ -35,7 +35,7 @@
   - `skills/catalog.json` for all skill counts and status splits (authoritative)
   - `README.md` for active vs planned public skill framing
   - `clawbio.py` and `skills/catalog.json` for registered CLI aliases
-  - `CHANGELOG.md` for benchmark infrastructure and release milestones
+  - `docs/CHANGELOG.md` for benchmark infrastructure and release milestones
   - `commands/` for slash commands
 
 ## Validation & Benchmarking
@@ -122,5 +122,5 @@ These skills are referenced in `AGENTS.md`, `skills/catalog.json`, or executable
 ## Optional
 
 - [skills/catalog.json](skills/catalog.json): Machine-readable skill index (`skill_count` gives the current total)
-- [templates/SKILL-TEMPLATE.md](templates/SKILL-TEMPLATE.md): Template for new skills
+- [docs/templates/SKILL-TEMPLATE.md](docs/templates/SKILL-TEMPLATE.md): Template for new skills
 - [clawbio.py](clawbio.py): Main CLI runner and alias registry for `python clawbio.py run <alias>`

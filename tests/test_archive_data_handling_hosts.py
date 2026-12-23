@@ -1,6 +1,6 @@
 """Every host an archive skill contacts must be named in its data-handling row.
 
-docs/data-handling.md tells network administrators which hosts to allowlist
+docs/concepts/data-handling.md tells network administrators which hosts to allowlist
 for each skill. A host missing from a row is worse than no row: someone who
 allowlists exactly the listed hosts sees some commands fail, which is the
 confusion the page's allowlisting section exists to prevent. That happened to
@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-DOC = ROOT / "docs" / "data-handling.md"
+DOC = ROOT / "docs" / "concepts" / "data-handling.md"
 SKILLS = ["arrayexpress-fetch", "biostudies-fetch", "ena-fetch",
           "geo-fetch", "pride-fetch"]
 HOST = re.compile(r"https?://([a-z0-9.-]+)")
@@ -43,7 +43,7 @@ def test_every_contacted_host_is_in_the_skills_row(skill):
     assert hosts, f"found no hosts in {skill}; the scan is broken"
     row = doc_row(skill)
     missing = sorted(h for h in hosts if h not in row)
-    assert not missing, f"docs/data-handling.md row for {skill} omits {missing}"
+    assert not missing, f"docs/concepts/data-handling.md row for {skill} omits {missing}"
 
 
 def test_every_contacted_host_is_in_the_allowlisting_table():

@@ -1,4 +1,4 @@
-"""docs/data-handling.md must name every skill that can send data off the machine.
+"""docs/concepts/data-handling.md must name every skill that can send data off the machine.
 
 A prose promise that "networked skills are individually labelled" governs
 nothing. This test scans every skill for outbound-call code, or for a declared
@@ -17,7 +17,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
-DOC = ROOT / "docs" / "data-handling.md"
+DOC = ROOT / "docs" / "concepts" / "data-handling.md"
 
 CALL = re.compile(
     r"requests\.(get|post|put|delete|request|Session)\(|urllib\.request\.urlopen\(|urlopen\(|"
@@ -63,7 +63,7 @@ def documented_skills() -> set[str]:
 
 
 def test_data_handling_page_exists():
-    assert DOC.exists(), "docs/data-handling.md is missing"
+    assert DOC.exists(), "docs/concepts/data-handling.md is missing"
 
 
 def test_every_networked_skill_is_documented():
@@ -71,7 +71,7 @@ def test_every_networked_skill_is_documented():
     assert networked, "scanner found nothing, which means the scanner is broken"
     missing = sorted(networked - documented_skills())
     assert not missing, (
-        "skills that reach the network but are absent from docs/data-handling.md: "
+        "skills that reach the network but are absent from docs/concepts/data-handling.md: "
         + ", ".join(missing)
     )
 
@@ -90,7 +90,7 @@ def test_documented_skills_exist():
     """A row for a skill that no longer exists is a stale claim."""
     existing = {p.name for p in SKILLS.iterdir() if p.is_dir()}
     stale = sorted(documented_rows() - existing)
-    assert not stale, f"docs/data-handling.md has rows for skills that do not exist: {stale}"
+    assert not stale, f"docs/concepts/data-handling.md has rows for skills that do not exist: {stale}"
 
 
 def test_rows_cover_every_scanned_skill_or_the_checked_list():
@@ -121,7 +121,7 @@ def test_core_egress_paths_are_documented():
     assert "OTLPSpanExporter" in audit, "audit.py no longer exports spans; drop this test"
     assert "CLAWBIO_OTLP_ENDPOINT" in doc, (
         "clawbio/common/audit.py can export audit spans over the network, but "
-        "docs/data-handling.md does not name CLAWBIO_OTLP_ENDPOINT"
+        "docs/concepts/data-handling.md does not name CLAWBIO_OTLP_ENDPOINT"
     )
 
 

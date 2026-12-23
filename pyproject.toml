@@ -188,6 +188,6 @@ include = [
     "pyproject.toml",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md",
+    "docs/CHANGELOG.md",
     "CITATION.cff",
 ]

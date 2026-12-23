@@ -173,7 +173,7 @@ class TestGenerateSkillMd:
         assert "checksums.sha256" in md
 
     def test_frontmatter_nests_under_metadata(self, spec: dict) -> None:
-        """Match templates/SKILL-TEMPLATE.md: version/author/tags live under metadata."""
+        """Match docs/templates/SKILL-TEMPLATE.md: version/author/tags live under metadata."""
         md = generate_skill_md(spec)
         front = md.split("---", 2)[1]
         assert "\nversion:" not in front.split("metadata:", 1)[0]

@@ -38,7 +38,7 @@ All skills are then available as agent-routable commands. Alternatively, clone t
 
 ## Slash Commands
 
-The repository also ships reusable slash commands in [`commands/`](../commands/) for Claude Code and compatible agents:
+The repository also ships reusable slash commands in [`commands/`](../../commands/) for Claude Code and compatible agents:
 
 | Command | Purpose |
 |---------|---------|
@@ -90,7 +90,7 @@ uv run pytest skills/pharmgx-reporter/tests/ -v # one skill
 
 ## Dependencies
 
-Core dependencies are declared in [`pyproject.toml`](../pyproject.toml) and pinned in [`uv.lock`](../uv.lock): biopython, pandas, numpy, scikit-learn, matplotlib, openai, pydeseq2, google-cloud-bigquery, google-auth, conda-lock, rocrate. Most skills run with just these.
+Core dependencies are declared in [`pyproject.toml`](../../pyproject.toml) and pinned in [`uv.lock`](../../uv.lock): biopython, pandas, numpy, scikit-learn, matplotlib, openai, pydeseq2, google-cloud-bigquery, google-auth, conda-lock, rocrate. Most skills run with just these.
 
 `uv sync` installs everything in a reproducible virtual environment. To add or update a dependency, run `uv add <package>` (or edit `pyproject.toml` and re-run `uv sync`); commit the resulting `uv.lock` change.
 

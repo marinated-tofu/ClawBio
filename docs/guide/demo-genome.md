@@ -119,4 +119,4 @@ Full VCFs are available from Zenodo ([doi:10.5281/zenodo.19297389](https://doi.o
 python scripts/prepare_corpas_30x.py --all
 ```
 
-See [reference-genome.md](reference-genome.md) for full documentation, use cases, and citation details.
+See [reference-genome.md](../concepts/reference-genome.md) for full documentation, use cases, and citation details.

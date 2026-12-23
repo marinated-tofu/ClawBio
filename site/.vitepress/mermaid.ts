@@ -1,6 +1,6 @@
 // Mermaid diagrams, pre-rendered to static SVG so no Mermaid JavaScript ships to readers.
 //
-// A ```mermaid fence in any page (docs/architecture.md, for one) becomes an inline <svg> plus a
+// A ```mermaid fence in any page (docs/concepts/architecture.md, for one) becomes an inline <svg> plus a
 // <details> holding the diagram source. The SVG keeps Mermaid's accTitle/accDescr as <title>/<desc>,
 // and every colour is a var(--cb-*) design token, so it follows the light/dark toggle.
 //

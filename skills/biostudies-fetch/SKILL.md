@@ -320,7 +320,7 @@ output_directory/
   networks, VPNs and CI sandboxes routinely allow the first and block the
   second, which produces exactly this split. Both hosts must be allowlisted —
   see the allowlisting section of
-  [docs/data-handling.md](../../docs/data-handling.md#allowlisting-for-the-public-archive-skills)
+  [docs/concepts/data-handling.md](../../docs/concepts/data-handling.md#allowlisting-for-the-public-archive-skills)
   — it is TCP/443 to a different host, not an FTP port, so asking an admin to
   "open FTP" will not help.
   Confirm with
@@ -337,7 +337,7 @@ output_directory/
   public accession or the search phrase you typed to `www.ebi.ac.uk` and
   receives public archive data. Nothing of yours leaves the machine, which
   satisfies ClawBio Safety Rule 1 by construction rather than by promise. See
-  [docs/data-handling.md](../../docs/data-handling.md).
+  [docs/concepts/data-handling.md](../../docs/concepts/data-handling.md).
 - **Credentials**: none. BioStudies needs no key, and the skill reads no
   credential environment variables.
 - **Disclaimer**: every report carries the ClawBio medical disclaimer.

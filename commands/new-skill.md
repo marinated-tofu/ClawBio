@@ -39,7 +39,7 @@ mkdir -p skills/$SKILL_NAME/examples
 
 ## Step 4: Generate SKILL.md from Template
 
-Read the template at `templates/SKILL-TEMPLATE.md`.
+Read the template at `docs/templates/SKILL-TEMPLATE.md`.
 
 Fill in every section using the interview answers. Be specific and concrete:
 

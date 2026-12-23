@@ -11,6 +11,6 @@
 /scripts/           @manuelcorpas @camlloyd
 /pyproject.toml     @manuelcorpas @camlloyd
 /uv.lock            @manuelcorpas @camlloyd
-/GOVERNANCE.md      @manuelcorpas @camlloyd
-/MAINTAINERS.md     @manuelcorpas @camlloyd
-/SECURITY.md        @manuelcorpas @camlloyd
+/docs/GOVERNANCE.md  @manuelcorpas @camlloyd
+/docs/MAINTAINERS.md @manuelcorpas @camlloyd
+/docs/SECURITY.md    @manuelcorpas @camlloyd

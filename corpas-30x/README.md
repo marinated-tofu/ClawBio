@@ -82,5 +82,5 @@ python scripts/prepare_corpas_30x.py --all
 
 ## See also
 
-- [docs/reference-genome.md](../docs/reference-genome.md): Full documentation with use cases
-- [docs/demo-genome.md](../docs/demo-genome.md): The 23andMe Corpasome (SNP chip data)
+- [docs/concepts/reference-genome.md](../docs/concepts/reference-genome.md): Full documentation with use cases
+- [docs/guide/demo-genome.md](../docs/guide/demo-genome.md): The 23andMe Corpasome (SNP chip data)

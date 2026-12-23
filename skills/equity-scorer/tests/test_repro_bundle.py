@@ -5,7 +5,7 @@ Both pipelines (VCF and ancestry CSV) must write a reproducibility bundle
 via the shared clawbio.common layer into <output_dir>/reproducibility/:
 commands.sh, environment.yml, and checksums.sha256.
 
-The bundle must honour the contract in docs/reproducibility.md:
+The bundle must honour the contract in docs/concepts/reproducibility.md:
 `cd <output_dir> && sha256sum -c reproducibility/checksums.sha256` passes,
 and a byte-identical replay produces an identical checksums.sha256.
 """
@@ -78,7 +78,7 @@ def test_environment_yml_pins_skill_versions(tmp_path):
 
 def test_checksums_verify_from_output_dir(tmp_path):
     """Every entry must resolve relative to output_dir and match the file's
-    digest — the docs/reproducibility.md `sha256sum -c` contract."""
+    digest — the docs/concepts/reproducibility.md `sha256sum -c` contract."""
     out = run_vcf(tmp_path)
     entries = read_checksums(out)
     assert entries, "checksums.sha256 is empty"

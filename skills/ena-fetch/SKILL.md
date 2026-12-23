@@ -340,7 +340,7 @@ download script; `sbatch` if it is submitted rather than run.
   allow the first and block the second, which produces exactly this split.
   Both hosts must be allowlisted on TCP/443 — this skill never speaks the FTP
   protocol despite the hostname, so opening FTP ports achieves nothing. See
-  [docs/data-handling.md](../../docs/data-handling.md#allowlisting-for-the-public-archive-skills). Confirm with
+  [docs/concepts/data-handling.md](../../docs/concepts/data-handling.md#allowlisting-for-the-public-archive-skills). Confirm with
   `curl -sI https://ftp.sra.ebi.ac.uk/vol1/ -o /dev/null -w '%{http_code}\n'`:
   `200` means reachable, `000` means blocked. The same applies to a generated
   `download-script` run on a compute node, which often has stricter egress than
@@ -361,7 +361,7 @@ download script; `sbatch` if it is submitted rather than run.
   public accession or the query you typed to `www.ebi.ac.uk` and receives
   public archive data. Nothing of yours leaves the machine, which satisfies
   ClawBio Safety Rule 1 by construction rather than by promise. See
-  [docs/data-handling.md](../../docs/data-handling.md).
+  [docs/concepts/data-handling.md](../../docs/concepts/data-handling.md).
 - **Credentials**: none. ENA's public Portal needs no key.
 - **Execution is opt-in**: `download-script` only writes a file. `--run` and
   `--submit` are off by default and must be confirmed by the user each time.

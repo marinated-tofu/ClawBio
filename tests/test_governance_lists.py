@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-MAINTAINERS = ROOT / "MAINTAINERS.md"
+MAINTAINERS = ROOT / "docs" / "MAINTAINERS.md"
 CODEOWNERS = ROOT / ".github" / "CODEOWNERS"
 
 REQUIRED_SECTIONS = [

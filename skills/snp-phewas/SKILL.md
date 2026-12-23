@@ -410,7 +410,7 @@ and MVP deposited no license text.
 ## Safety
 
 - **Local-first**: no user data is uploaded. The variant you query (an rsID or a position)
-  is sent to Open Targets, Ensembl and FinnGen; see `docs/data-handling.md`.
+  is sent to Open Targets, Ensembl and FinnGen; see `docs/concepts/data-handling.md`.
 - **Disclaimer**: every report ends with the ClawBio medical disclaimer.
 - **Audit trail**: `reproducibility/` records the command, the environment and a checksum of
   every output; `result.json` records the dataset releases read.

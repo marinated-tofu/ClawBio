@@ -58,7 +58,7 @@
   ["/tutorials/run-your-first-skill/", "/tutorials/run-your-first-skill", "tutorials/run-your-first-skill.md"],
   ["/tutorials/setup/", "/tutorials/setup", "tutorials/setup.md"],
   ["/tutorials/single-cell-portal/", "/tutorials/single-cell-portal", "tutorials/single-cell-portal.md"],
-  ["/tutorials/telegram-bot/", "/tutorials/telegram-bot", "docs/tutorial-roboterri-install.md"],
+  ["/tutorials/telegram-bot/", "/tutorials/telegram-bot", "docs/how-to/tutorial-roboterri-install.md"],
   ["/tutorials/tmux-sessions/", "/tutorials/tmux-sessions", "tutorials/tmux-sessions.md"],
   [
     "/tutorials/variant-interpretation-workshop-es/",

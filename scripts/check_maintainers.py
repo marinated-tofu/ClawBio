@@ -66,7 +66,7 @@ def declared_handles(text: str) -> set[str]:
 
 
 def main() -> int:
-    text = (ROOT / "MAINTAINERS.md").read_text()
+    text = (ROOT / "docs" / "MAINTAINERS.md").read_text()
     declared = declared_handles(text)
 
     members = _gh(f"orgs/{ORG}/members")

@@ -1,6 +1,6 @@
 # Retired skills
 
-The record referenced by [docs/skill-lifecycle.md](docs/skill-lifecycle.md): every skill
+The record referenced by [docs/concepts/skill-lifecycle.md](concepts/skill-lifecycle.md): every skill
 removed from the catalogue, with the date, the evidence and who decided. Nothing is deleted —
 a retired skill's folder moves to `skills/RETIRED/<name>/` with its history intact.
 

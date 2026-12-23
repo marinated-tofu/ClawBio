@@ -57,9 +57,9 @@ describe('slug and routes', () => {
   })
 
   it('routes hand-picked docs, skill pages and other folders', () => {
-    expect(routeFor('docs/usage.md')).toBe('guide/usage')
+    expect(routeFor('docs/guide/usage.md')).toBe('guide/usage')
     expect(routeFor('README.md')).toBe('')
-    expect(routeFor('SECURITY.md')).toBe('reference/security')
+    expect(routeFor('docs/SECURITY.md')).toBe('reference/security')
     expect(routeFor('skills/pharmgx-reporter/SKILL.md')).toBe('skills/pharmgx-reporter')
     expect(routeFor('skills/pharmgx-reporter/Notes On Use.md')).toBe('skills/pharmgx-reporter/notes-on-use')
     expect(routeFor('skills/Top Level.md')).toBe('skills/repo-top-level')
@@ -82,7 +82,7 @@ describe('slug and routes', () => {
 
 describe('link rewriting', () => {
   it('maps Markdown files to site routes and keeps the hash', () => {
-    expect(mapLink('docs/usage.md', '#install')).toBe('/guide/usage#install')
+    expect(mapLink('docs/guide/usage.md', '#install')).toBe('/guide/usage#install')
     expect(mapLink('skills/pharmgx-reporter', '')).toBe('/skills/pharmgx-reporter')
     expect(mapLink('skills', '')).toBe('/skills/')
     expect(mapLink('.', '')).toBe(GH)
@@ -95,7 +95,7 @@ describe('link rewriting', () => {
 
   it('rewrites relative links and images, leaving absolute URLs and anchors alone', () => {
     const md = [
-      '[usage](usage.md#run) [site](https://example.org) [top](#top)',
+      '[usage](guide/usage.md#run) [site](https://example.org) [top](#top)',
       '![logo](img/logo.png)',
       '<a href="../README.md">readme</a>',
     ].join('\n')
@@ -107,8 +107,10 @@ describe('link rewriting', () => {
   })
 
   it('sends GitHub links to rendered files and old slides/ URLs to their site page', () => {
-    expect(sanitize(`[a](${GH}/blob/main/GOVERNANCE.md#tests)`, 'x.md')).toBe('[a](/community/governance#tests)')
-    expect(sanitize(`[a](${GH}/blob/main/GOVERNANCE.md#L10)`, 'x.md')).toBe(`[a](${GH}/blob/main/GOVERNANCE.md#L10)`)
+    expect(sanitize(`[a](${GH}/blob/main/docs/GOVERNANCE.md#tests)`, 'x.md')).toBe('[a](/community/governance#tests)')
+    expect(sanitize(`[a](${GH}/blob/main/docs/GOVERNANCE.md#L10)`, 'x.md')).toBe(
+      `[a](${GH}/blob/main/docs/GOVERNANCE.md#L10)`,
+    )
     expect(sanitize(`[a](${GH}/blob/main/pyproject.toml)`, 'x.md')).toBe(`[a](${GH}/blob/main/pyproject.toml)`)
     expect(sanitize('[a](https://clawbio.github.io/ClawBio/slides/)', 'x.md')).toBe(
       '[a](/presentations/top-1-percent-ai-user/index.html)',
@@ -156,10 +158,10 @@ describe('live numbers and versions', () => {
   })
 
   it('knows published from unpublished files', () => {
-    expect(unpublished('docs/usage.md')).toBeUndefined()
+    expect(unpublished('docs/guide/usage.md')).toBeUndefined()
     expect(unpublished('skills/polars-bio/references/file_io.md')).toBeUndefined()
     expect(unpublished('corpas-30x/README.md')).toBeUndefined()
-    expect(unpublished('SECURITY-AUDIT.md')).toBe('community/changelog')
+    expect(unpublished('docs/audits/SECURITY-AUDIT.md')).toBe('community/changelog')
   })
 })
 
@@ -180,10 +182,10 @@ describe('coverage check', () => {
 
   it('lists the files that have no page', () => {
     problems.length = 0
-    checkCoverage(new Set(sources.filter((s) => s !== 'docs/usage.md')))
+    checkCoverage(new Set(sources.filter((s) => s !== 'docs/guide/usage.md')))
 
     expect(problems).toHaveLength(1)
-    expect(problems[0]).toContain('docs/usage.md')
+    expect(problems[0]).toContain('docs/guide/usage.md')
 
     problems.length = 0
   })
@@ -212,7 +214,7 @@ describe('placeholder titles', () => {
   it('fails a page titled with template text, except a template', () => {
     problems.length = 0
     checkTitle('Lorem ipsum', 'docs/x.md')
-    checkTitle('Skill Name', 'templates/SKILL-TEMPLATE.md')
+    checkTitle('Skill Name', 'docs/templates/SKILL-TEMPLATE.md')
     checkTitle('Getting started', 'docs/y.md')
 
     expect(problems).toStrictEqual(['docs/x.md: placeholder title "Lorem ipsum"'])
@@ -264,7 +266,7 @@ describe('generated sidebar groups', () => {
   it('puts a repository page with no hand-picked route in its folder group, sorted', () => {
     addSidebar('docs/z-note.md', 'guide/notes/z-note', 'Z note')
     addSidebar('docs/a-note.md', 'guide/notes/a-note', 'A note')
-    addSidebar('docs/usage.md', 'guide/usage', 'Using ClawBio')
+    addSidebar('docs/guide/usage.md', 'guide/usage', 'Using ClawBio')
 
     expect(sidebarJson()['/guide/']?.filter((g) => g.text === 'More notes')).toStrictEqual([
       {

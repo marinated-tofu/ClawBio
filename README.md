@@ -58,7 +58,7 @@ uv run python clawbio.py run pharmgx --demo
 <a id="run-tests"></a>
 <a id="dependencies"></a>
 
-Library calls, slash commands, every demo, running on your own data, tests and per-skill dependencies: [docs/usage.md](docs/usage.md).
+Library calls, slash commands, every demo, running on your own data, tests and per-skill dependencies: [docs/guide/usage.md](docs/guide/usage.md).
 
 ---
 
@@ -66,7 +66,7 @@ Library calls, slash commands, every demo, running on your own data, tests and p
 
 ## What ClawBio does
 
-Snap a photo of a medication and send it to your agent. ClawBio identifies the drug from the packaging, queries your pharmacogenomic profile from [your own genome](docs/demo-genome.md), and returns a personalised dosage card, on your machine, in seconds:
+Snap a photo of a medication and send it to your agent. ClawBio identifies the drug from the packaging, queries your pharmacogenomic profile from [your own genome](docs/guide/demo-genome.md), and returns a personalised dosage card, on your machine, in seconds:
 
 <p align="center">
   <img src="skills/drug-photo/demo-images/00-00-warfarin.jpg" width="360" alt="Warfarin 2mg medication packaging — ClawBio identifies the drug from a photo and returns a personalised pharmacogenomic report">
@@ -83,7 +83,7 @@ Snap a photo of a medication and send it to your agent. ClawBio identifies the d
 <a id="ancestry-pca--population-scale"></a>
 <a id="semantic-similarity-index--systemic-scale"></a>
 
-Or look up a variant (such as [rs9923231](https://www.ncbi.nlm.nih.gov/snp/rs9923231)) across nine genomic databases at once, combine thousands of small-effect variants into a polygenic risk score, or ask the [UK Biobank](https://www.ukbiobank.ac.uk/) schema in plain English which fields measure blood pressure or grip strength. More examples: [docs/skill-highlights.md](docs/skill-highlights.md).
+Or look up a variant (such as [rs9923231](https://www.ncbi.nlm.nih.gov/snp/rs9923231)) across nine genomic databases at once, combine thousands of small-effect variants into a polygenic risk score, or ask the [UK Biobank](https://www.ukbiobank.ac.uk/) schema in plain English which fields measure blood pressure or grip strength. More examples: [docs/guide/skill-highlights.md](docs/guide/skill-highlights.md).
 
 <a id="the-problem"></a>
 <a id="what-is-clawbio"></a>
@@ -98,8 +98,8 @@ Agentic bioinformatics systems usually address the **reasoning layer** (knowledg
 
 - **Specification-first**: domain expertise lives in versioned, peer-reviewable `SKILL.md` files, not in model weights.
 - **Agent-agnostic**: skills run the same whether Claude, ChatGPT or a local model via Ollama invokes them.
-- **Local-first by default**: Your genome is analysed on your machine, and the `clawbio` package itself makes no network calls. Some skills do reach public annotation APIs or hosted models, and a few send your variants or sequences to do so. Every one of them is named, with what it sends and to whom, in [docs/data-handling.md](docs/data-handling.md), and a test fails if a networked skill is missing from that page.
-- **Reproducible**: many skills write a `reproducibility/` bundle next to their report. Contents vary by skill, and some replays still need the original inputs ([docs/reproducibility.md](docs/reproducibility.md)):
+- **Local-first by default**: Your genome is analysed on your machine, and the `clawbio` package itself makes no network calls. Some skills do reach public annotation APIs or hosted models, and a few send your variants or sequences to do so. Every one of them is named, with what it sends and to whom, in [docs/concepts/data-handling.md](docs/concepts/data-handling.md), and a test fails if a networked skill is missing from that page.
+- **Reproducible**: many skills write a `reproducibility/` bundle next to their report. Contents vary by skill, and some replays still need the original inputs ([docs/concepts/reproducibility.md](docs/concepts/reproducibility.md)):
 
 ```
 report/
@@ -114,15 +114,15 @@ report/
 
 ## Reference genome
 
-ClawBio's demo data is built on a real, fully open human genome: the **Corpasome**. The [23andMe SNP chip](docs/demo-genome.md) (~600K variants) has been available since launch. Now, the project also ships subsets from a **30x Illumina whole-genome sequence** (GRCh37), covering ~4M SNPs, ~600K indels, and structural variants (DEL, DUP, INV, BND, INS, CNVs). All data comes from a single individual (Manuel Corpas), licensed CC0, and published on Zenodo ([doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)). This dataset is provided for research and educational purposes only.
+ClawBio's demo data is built on a real, fully open human genome: the **Corpasome**. The [23andMe SNP chip](docs/guide/demo-genome.md) (~600K variants) has been available since launch. Now, the project also ships subsets from a **30x Illumina whole-genome sequence** (GRCh37), covering ~4M SNPs, ~600K indels, and structural variants (DEL, DUP, INV, BND, INS, CNVs). All data comes from a single individual (Manuel Corpas), licensed CC0, and published on Zenodo ([doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)). This dataset is provided for research and educational purposes only.
 
-See [docs/reference-genome.md](docs/reference-genome.md) for use cases, subsets, and citation details.
+See [docs/concepts/reference-genome.md](docs/concepts/reference-genome.md) for use cases, subsets, and citation details.
 
 <a id="validation--benchmarking"></a>
 
 ## Validation
 
-Skills are scored against curated ground truth with objective metrics. The public leaderboard tracks **161 / 182 tests passing (88.5%)** across 10 audited skills, up from 80 / 140 (57.1%) at the original audit: see [benchmarks.html](https://clawbio.ai/benchmarks.html). The suite, its ground truth and how to run it: [docs/benchmarking.md](docs/benchmarking.md).
+Skills are scored against curated ground truth with objective metrics. The public leaderboard tracks **161 / 182 tests passing (88.5%)** across 10 audited skills, up from 80 / 140 (57.1%) at the original audit: see [benchmarks.html](https://clawbio.ai/benchmarks.html). The suite, its ground truth and how to run it: [docs/benchmarks/benchmarking.md](docs/benchmarks/benchmarking.md).
 
 ## Skills
 
@@ -140,7 +140,7 @@ Browse every skill in the [skill directory](https://clawbio.ai/skills.html) or [
 <a id="quick-start"></a>
 <a id="what-it-models"></a>
 
-- **Genomebook:** a synthetic-genetics sandbox that turns character profiles into diploid genomes and breeds offspring: [docs/genomebook.md](docs/genomebook.md).
+- **Genomebook:** a synthetic-genetics sandbox that turns character profiles into diploid genomes and breeds offspring: [docs/research/genomebook.md](docs/research/genomebook.md).
 
 <a id="conversational-interfaces"></a>
 <a id="openclaw-gateway"></a>
@@ -148,7 +148,7 @@ Browse every skill in the [skill directory](https://clawbio.ai/skills.html) or [
 
 ## Chat interfaces
 
-A self-hosted **OpenClaw gateway** puts a browser webchat in front of skills running on your own machine. Setup: [docs/conversational-interfaces.md](docs/conversational-interfaces.md). How the pieces fit: [docs/architecture.md](docs/architecture.md).
+A self-hosted **OpenClaw gateway** puts a browser webchat in front of skills running on your own machine. Setup: [docs/how-to/conversational-interfaces.md](docs/how-to/conversational-interfaces.md). How the pieces fit: [docs/concepts/architecture.md](docs/concepts/architecture.md).
 
 <a id="contributing-a-skill"></a>
 <a id="wanted-skills"></a>
@@ -158,13 +158,13 @@ A self-hosted **OpenClaw gateway** puts a browser webchat in front of skills run
 Wrap your pipeline as a skill and open a PR:
 
 ```bash
-cp templates/SKILL-TEMPLATE.md skills/<your-skill-name>/SKILL.md
+cp docs/templates/SKILL-TEMPLATE.md skills/<your-skill-name>/SKILL.md
 # Edit SKILL.md, add Python implementation, demo data, and tests
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Hackathon work is coordinated on Slack in [`#all-clawbio`](https://clawbioworkspace.slack.com/channels/all-clawbio) ([invite](https://clawbio.ai/join/slack/)).
+See [CONTRIBUTING.md](docs/CONTRIBUTING.md). Hackathon work is coordinated on Slack in [`#all-clawbio`](https://clawbioworkspace.slack.com/channels/all-clawbio) ([invite](https://clawbio.ai/join/slack/)).
 
-**Security and data handling.** Report vulnerabilities privately through [SECURITY.md](SECURITY.md), never in a public issue. Before running ClawBio on data you are responsible for, read [docs/data-handling.md](docs/data-handling.md): it lists every skill that can send data off your machine, what it sends, to which host, and which environment variable holds its credential.
+**Security and data handling.** Report vulnerabilities privately through [SECURITY.md](docs/SECURITY.md), never in a public issue. Before running ClawBio on data you are responsible for, read [docs/concepts/data-handling.md](docs/concepts/data-handling.md): it lists every skill that can send data off your machine, what it sends, to which host, and which environment variable holds its credential.
 
 ## For AI agents
 
@@ -176,7 +176,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Hackathon work is coordinated on Slack i
 
 ## Versioning
 
-ClawBio follows [Semantic Versioning](https://semver.org/). The current release is **v0.7.1** (5 Sep 2026): tagged releases publish to PyPI on their own again. [Release notes](https://github.com/ClawBio/ClawBio/releases/tag/v0.7.1) · [CHANGELOG.md](CHANGELOG.md) · DOI [10.5281/zenodo.19420648](https://doi.org/10.5281/zenodo.19420648).
+ClawBio follows [Semantic Versioning](https://semver.org/). The current release is **v0.7.1** (5 Sep 2026): tagged releases publish to PyPI on their own again. [Release notes](https://github.com/ClawBio/ClawBio/releases/tag/v0.7.1) · [CHANGELOG.md](docs/CHANGELOG.md) · DOI [10.5281/zenodo.19420648](https://doi.org/10.5281/zenodo.19420648).
 
 <a id="presentations-and-demos"></a>
 

@@ -147,7 +147,7 @@ Security audit (32 fixes). Full README overhaul. Production deployment of RoboTe
 Core skills: variant annotation, pharmacogenomics, equity scoring, nutrigenomics. The Corpasome as demo genome.
 
 ::: info Join the community
-ClawBio is open to contributions. Wanted skills include GWAS automation (PLINK/REGENIE), clinical ACMG classification, pathway enrichment (GO/KEGG), phylogenetics, and spatial transcriptomics. See the [contributing guide](https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md) to get started.
+ClawBio is open to contributions. Wanted skills include GWAS automation (PLINK/REGENIE), clinical ACMG classification, pathway enrichment (GO/KEGG), phylogenetics, and spatial transcriptomics. See the [contributing guide](https://github.com/ClawBio/ClawBio/blob/main/docs/CONTRIBUTING.md) to get started.
 :::
 
 <Badge type="tip" text="Background" />

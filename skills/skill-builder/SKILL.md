@@ -203,5 +203,5 @@ Generated skill at skills/<name>/:
 
 ## Citations
 
-- [CONTRIBUTING.md](https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md) — skill submission guidelines and checklist
-- [templates/SKILL-TEMPLATE.md](https://github.com/ClawBio/ClawBio/blob/main/templates/SKILL-TEMPLATE.md) — canonical SKILL.md template
+- [CONTRIBUTING.md](https://github.com/ClawBio/ClawBio/blob/main/docs/CONTRIBUTING.md) — skill submission guidelines and checklist
+- [docs/templates/SKILL-TEMPLATE.md](https://github.com/ClawBio/ClawBio/blob/main/docs/templates/SKILL-TEMPLATE.md) — canonical SKILL.md template

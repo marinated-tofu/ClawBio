@@ -141,7 +141,7 @@ Requires `bcftools >= 1.17`.
 
 ## Relationship to the 23andMe Corpasome
 
-ClawBio has used the Corpasome 23andMe SNP chip (~600,000 variants) as demo data since launch. See [demo-genome.md](demo-genome.md) for that dataset.
+ClawBio has used the Corpasome 23andMe SNP chip (~600,000 variants) as demo data since launch. See [demo-genome.md](../guide/demo-genome.md) for that dataset.
 
 The 30x WGS extends this in several ways:
 

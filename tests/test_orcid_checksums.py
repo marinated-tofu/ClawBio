@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-METADATA_FILES = ["CITATION.cff", ".zenodo.json", "MAINTAINERS.md"]
+METADATA_FILES = ["CITATION.cff", ".zenodo.json", "docs/MAINTAINERS.md"]
 ORCID_RE = re.compile(r"\b(\d{4}-\d{4}-\d{4}-\d{3}[\dX])\b")
 
 

@@ -19,7 +19,7 @@ vi.mock('../../.vitepress/data/contributors.data.ts', () => ({
 
 describe('people', () => {
   it('names a role only for people MAINTAINERS.md lists', () => {
-    const maintainers = readFileSync(join(import.meta.dirname, '../../../MAINTAINERS.md'), 'utf8')
+    const maintainers = readFileSync(join(import.meta.dirname, '../../../docs/MAINTAINERS.md'), 'utf8')
 
     for (const login of Object.keys(ROLES)) {
       expect(maintainers).toContain(`[@${login}](https://github.com/${login})`)

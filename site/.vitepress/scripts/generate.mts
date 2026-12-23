@@ -54,28 +54,29 @@ const RAW = 'https://raw.githubusercontent.com/ClawBio/ClawBio/main/'
 
 /** Hand-picked routes for the repo's narrative docs; everything else is routed by folder. */
 const SYNCED: Record<string, string> = {
-  'docs/tutorial-roboterri-install.md': 'tutorials/telegram-bot',
-  'docs/usage.md': 'guide/usage',
-  'docs/demo-genome.md': 'guide/demo-genome',
-  'docs/architecture.md': 'guide/concepts/architecture',
-  'docs/skill-lifecycle.md': 'guide/concepts/skill-lifecycle',
-  'docs/skill-action-contract.md': 'guide/concepts/skill-action-contract',
-  'docs/skill-intents.md': 'guide/concepts/skill-intents',
-  'docs/data-handling.md': 'guide/concepts/data-handling',
-  'docs/reproducibility.md': 'guide/concepts/reproducibility',
-  'docs/reference-genome.md': 'guide/concepts/reference-genome',
-  'docs/custom-domain-webchat.md': 'guide/how-to/custom-domain-webchat',
-  'docs/benchmarking.md': 'guide/how-to/benchmarking',
-  'docs/releasing.md': 'guide/how-to/releasing',
-  'docs/skill-highlights.md': 'skills/highlights',
-  'docs/atlas-benchmark-preflight.md': 'benchmarks/atlas-preflight',
+  'docs/how-to/tutorial-roboterri-install.md': 'tutorials/telegram-bot',
+  'docs/guide/usage.md': 'guide/usage',
+  'docs/guide/demo-genome.md': 'guide/demo-genome',
+  'docs/concepts/architecture.md': 'guide/concepts/architecture',
+  'docs/concepts/skill-lifecycle.md': 'guide/concepts/skill-lifecycle',
+  'docs/concepts/skill-action-contract.md': 'guide/concepts/skill-action-contract',
+  'docs/concepts/skill-intents.md': 'guide/concepts/skill-intents',
+  'docs/concepts/data-handling.md': 'guide/concepts/data-handling',
+  'docs/concepts/reproducibility.md': 'guide/concepts/reproducibility',
+  'docs/concepts/reference-genome.md': 'guide/concepts/reference-genome',
+  'docs/how-to/custom-domain-webchat.md': 'guide/how-to/custom-domain-webchat',
+  'docs/benchmarks/benchmarking.md': 'guide/how-to/benchmarking',
+  'docs/how-to/releasing.md': 'guide/how-to/releasing',
+  'docs/guide/skill-highlights.md': 'skills/highlights',
+  'docs/benchmarks/atlas-benchmark-preflight.md': 'benchmarks/atlas-preflight',
   'docs/CLAWBIO-BRIEF.md': 'community/brief',
-  'GOVERNANCE.md': 'community/governance',
-  'MAINTAINERS.md': 'community/maintainers',
-  'REMEDIATION-PLAN.md': 'benchmarks/remediation-plan',
-  'CHANGELOG.md': 'community/changelog',
-  'RETIRED.md': 'community/retired',
-  'GENOMEBOOK/REPORT-v0.2.md': 'research/genomebook-report-v0.2',
+  'docs/GOVERNANCE.md': 'community/governance',
+  'docs/MAINTAINERS.md': 'community/maintainers',
+  'docs/audits/REMEDIATION-PLAN.md': 'benchmarks/remediation-plan',
+  'docs/CHANGELOG.md': 'community/changelog',
+  'docs/RETIRED.md': 'community/retired',
+  'docs/research/genomebook-report-v0.2.md': 'research/genomebook-report-v0.2',
+  'docs/research/genomebook-plan.md': 'guide/genomebook/python/plan',
   // A sample report of the equity-scorer skill: listed under that skill's "More files".
   'examples/demo_report/report.md': 'skills/equity-scorer/heim-demo-report',
 }
@@ -90,17 +91,17 @@ export const MERGED: Record<string, { route: string; fragment?: string; demote?:
   // The Docs start page covers the README.
   'README.md': { route: '' },
   // research/genomebook.md includes GENOMEBOOK/README.md, the fuller overview.
-  'docs/genomebook.md': { route: 'research/genomebook' },
+  'docs/research/genomebook.md': { route: 'research/genomebook' },
   'GENOMEBOOK/README.md': { route: 'research/genomebook', fragment: 'genomebook', demote: true },
-  'CONTRIBUTING.md': { route: 'contributing/', fragment: 'contributing' },
-  'SECURITY.md': { route: 'reference/security', fragment: 'security' },
+  'docs/CONTRIBUTING.md': { route: 'contributing/', fragment: 'contributing' },
+  'docs/SECURITY.md': { route: 'reference/security', fragment: 'security' },
   'docs/talks/london-bioinformatics-meetup-2026.md': {
     route: 'presentations/',
     fragment: 'london-bioinformatics-meetup-2026',
     demote: true,
   },
   // `append`: the file's text closes the generated page at `route`, its headings one level down.
-  'docs/conversational-interfaces.md': { route: 'guide/how-to/custom-domain-webchat', append: true },
+  'docs/how-to/conversational-interfaces.md': { route: 'guide/how-to/custom-domain-webchat', append: true },
 }
 
 /**
@@ -126,11 +127,11 @@ export const PARTS: Record<string, string> = {
 export const UNPUBLISHED: Record<string, string> = {
   'site/README.md': 'community/',
   'AGENTS.md': 'contributing/',
-  'SECURITY-AUDIT.md': 'community/changelog',
+  'docs/audits/SECURITY-AUDIT.md': 'community/changelog',
   '.github/ISSUE_TEMPLATE/bug_report.md': 'contributing/',
   '.github/ISSUE_TEMPLATE/new_skill.md': 'contributing/',
   '.github/PULL_REQUEST_TEMPLATE.md': 'contributing/',
-  'templates/SKILL-TEMPLATE.md': 'tutorials/build-a-skill',
+  'docs/templates/SKILL-TEMPLATE.md': 'tutorials/build-a-skill',
 }
 
 /**
@@ -1002,7 +1003,7 @@ function sidebarJson(): Record<string, SidebarGroup[]> {
 const DECK_ASSETS = new Set(['favicon.ico', 'favicon-32.png', 'favicon-96.png', 'clawbio-logo.jpeg'])
 /** Links that work in the repository's folder but not at the published address. */
 const DECK_LINKS: [string, string][] = [
-  ['../docs/tutorial-roboterri-install.md', '../../tutorials/telegram-bot'],
+  ['../docs/how-to/tutorial-roboterri-install.md', '../../tutorials/telegram-bot'],
   [
     '"https://github.com/ClawBio/ClawBio/tree/main/GENOMEBOOK" target="_blank">github.com/ClawBio/ClawBio/GENOMEBOOK<',
     '"../../guide/genomebook/readme">Genomebook docs<',

@@ -13,7 +13,7 @@ agent. Each layer has a narrow responsibility:
 |-------|-------------------------|----------------|
 | Interfaces | CLI, Python API, OpenClaw gateway, Claude Code | Accept a user request, collect files, and either name a skill directly or ask for routing. |
 | Skill self-description | `skills/<name>/SKILL.md`, optional `skills/<name>/INTENTS.json`, `skills/catalog.json` | Describe what the skill does, what inputs it accepts, how it is invoked, and when it should be considered. |
-| Routing and planning | `skills/bio-orchestrator/`, `clawbio/skill_intents.py`, `docs/skill-intents.md` | Detect file types, headers, keywords, and structured intent descriptors; select a suitable skill or plan a small chain. |
+| Routing and planning | `skills/bio-orchestrator/`, `clawbio/skill_intents.py`, `docs/concepts/skill-intents.md` | Detect file types, headers, keywords, and structured intent descriptors; select a suitable skill or plan a small chain. |
 | Runner and safety gate | `clawbio.py` / `clawbio.run_skill()` | Validate the selected skill, enforce allowed flags, prepare output directories, and launch the skill script. |
 | Specialist skill execution | `skills/<name>/<script>.py` plus skill-local helpers | Run the domain method and produce skill-owned outputs. |
 | Output contract | `report.md`, `result.json`, `tables/`, `figures/`, `reproducibility/` | Return human-readable reports, machine-readable results, preferred artifacts, suggested follow-ups, and replay metadata where supported. |
@@ -45,7 +45,7 @@ inputs, outputs, safety boundaries, demo commands, and gotchas. Python scripts
 are implementations of that contract, not replacements for it.
 
 Some skills also publish optional intent descriptors in `INTENTS.json` or
-`skill_intents.json`; see [docs/skill-intents.md](skill-intents.md) for the
+`skill_intents.json`; see [docs/concepts/skill-intents.md](skill-intents.md) for the
 descriptor schema. These files are data-only routing metadata for chat adapters
 and planners: aliases, trigger terms, slot extraction rules, safe execution
 plans, and confirmation gates. They do not grant new shell powers or new CLI
@@ -87,7 +87,7 @@ The same run may also expose UI-facing fields from `result.json`, including
 `suggested_actions`, and `contract_alerts`. These fields let chat or GUI
 frontends render compact summaries, offer deterministic next steps, and surface
 contract/path mismatches without inventing follow-up commands. See
-[docs/skill-action-contract.md](skill-action-contract.md) for the canonical
+[docs/concepts/skill-action-contract.md](skill-action-contract.md) for the canonical
 schema reference.
 
 ## Structured Next Steps
@@ -134,7 +134,7 @@ Important boundaries:
 - `analysis_log.md` is not a guaranteed output for every skill.
 - Portable replay scripts reduce path friction, but they are not a blanket promise that every run will reproduce unchanged on every machine.
 
-See `docs/reproducibility.md` for the user workflow and a concrete `multiqc-reporter` example.
+See `docs/concepts/reproducibility.md` for the user workflow and a concrete `multiqc-reporter` example.
 
 ## Skill Packaging
 
@@ -169,6 +169,6 @@ ClawBio skills can call OpenBio for database lookups while keeping all computati
 
 ## Extensibility
 
-New skills follow the template at `templates/SKILL-TEMPLATE.md`. The Bio Orchestrator routing table is designed to be extended: add a new entry mapping file types or keywords to your skill, and the orchestrator routes to it automatically.
+New skills follow the template at `docs/templates/SKILL-TEMPLATE.md`. The Bio Orchestrator routing table is designed to be extended: add a new entry mapping file types or keywords to your skill, and the orchestrator routes to it automatically.
 
 Community submissions go through ClawHub or direct PR to this repository. 🦖

@@ -204,8 +204,6 @@ ClawBio/
 │   └── catalog.json        # Machine-readable skill index (auto-generated)
 ├── commands/               # Slash commands for Claude Code and compatible agents
 ├── scripts/                # Repo automation (catalog generation, nightly sweep, helpers)
-├── templates/
-│   └── SKILL-TEMPLATE.md   # Template for new skills
 ├── tests/
 │   └── benchmark/          # AD ground truth, mock APIs, scoring, fine-mapping benchmark
 ├── examples/               # Shared demo data (VCFs, CSVs)
@@ -213,7 +211,10 @@ ClawBio/
 ├── output/                 # Generated reports (timestamped)
 ├── GENOMEBOOK/             # Synthetic-genetics sandbox data and reports
 ├── corpas-30x/             # Corpas 30x WGS reference genome and benchmark inputs
-├── docs/                   # Tutorials and reference docs
+├── docs/                   # Every document that is not a skill
+│   ├── guide/ concepts/ how-to/ benchmarks/ research/ audits/ talks/
+│   ├── templates/SKILL-TEMPLATE.md   # Template for new skills
+│   └── CONTRIBUTING.md, GOVERNANCE.md, MAINTAINERS.md, SECURITY.md, CHANGELOG.md, RETIRED.md
 ├── pyproject.toml          # Dependencies and optional extras (pinned by uv.lock)
 ├── pytest.ini              # Test configuration
 ├── Makefile                # Convenience targets
@@ -294,10 +295,10 @@ copy it from that code's current output.
 
 ## How to Add a New Skill
 
-**Every new skill MUST conform to `templates/SKILL-TEMPLATE.md`.** No exceptions.
+**Every new skill MUST conform to `docs/templates/SKILL-TEMPLATE.md`.** No exceptions.
 
 1. **Create the directories**: `mkdir -p skills/<your-skill-name>/tests skills/<your-skill-name>/examples`. Pick a name that is neither an existing folder nor any `cli_alias` in `skills/catalog.json`.
-2. **Copy the template**: `cp templates/SKILL-TEMPLATE.md skills/<your-skill-name>/SKILL.md`
+2. **Copy the template**: `cp docs/templates/SKILL-TEMPLATE.md skills/<your-skill-name>/SKILL.md`
 3. **Fill in every required section of SKILL.md** (do not delete template sections):
    - YAML frontmatter: name (must match folder), version, author (GitHub handle, e.g. `"@octocat"`), description, inputs, outputs, `trigger_keywords` (minimum 3)
    - `## Trigger`: "Fire when" list + "Do NOT fire when" list. Make triggers loud and explicit.
@@ -316,7 +317,7 @@ copy it from that code's current output.
 8. **Register in `clawbio/cli.py`**: add an entry to the `SKILLS` dict with script path, demo_args, description, and allowed_extra_flags
 9. **Tests are collected automatically**: `pytest.ini` globs `skills/*/tests`, so there is nothing to register
 10. **Regenerate the catalog**: `uv run python scripts/generate_catalog.py`. Do not hand-type skill, demo or CLI counts into README.md, llms.txt, CITATION.cff, .zenodo.json or `.claude-plugin/`; `skill_count` in `skills/catalog.json` is the only count and `tests/test_public_claims.py` rejects literals. On a `catalog.json` merge conflict, take `main`'s version and regenerate
-11. **Verify and self-audit**: `uv run pytest` passes, `uv run python clawbio.py list` shows the skill, and all 18 conformance checks below PASS. Read `CONTRIBUTING.md` for naming conventions, code standards, and the wanted-skills list.
+11. **Verify and self-audit**: `uv run pytest` passes, `uv run python clawbio.py list` shows the skill, and all 18 conformance checks below PASS. Read `docs/CONTRIBUTING.md` for naming conventions, code standards, and the wanted-skills list.
 
 ### SKILL.md Conformance Checklist (must all PASS)
 
@@ -369,7 +370,7 @@ uv run python tests/benchmark/mock_api_server.py &
 
 ## Git Workflow
 
-- **Claim an issue before you start work on it**: follow [Working on an Issue](CONTRIBUTING.md#working-on-an-issue).
+- **Claim an issue before you start work on it**: follow [Working on an Issue](docs/CONTRIBUTING.md#working-on-an-issue).
 - **Filing a bug**: use `.github/ISSUE_TEMPLATE/bug_report.md` as the body and fill in every section. Report only what you ran, never what you read in the code.
 - Branch from `main` in a new git worktree and run `uv sync` in it (each worktree needs its own `.venv`), so agents can work in parallel — name branches `feat/<skill-name>` or `fix/<skill-name>`
 - Open PRs against `ClawBio/ClawBio`: `gh pr create --repo ClawBio/ClawBio --head <your-user>:<branch>`

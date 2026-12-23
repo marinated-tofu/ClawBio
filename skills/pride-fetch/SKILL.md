@@ -316,7 +316,7 @@ depends on the accession, so it is not listed as a fixed path above.
   still block downloads. If `download` fails while `metadata` works, that is
   the cause, not a bad accession. Both hosts need allowlisting on TCP/443;
   the `ftp.` name is historical and no FTP port is used. See
-  [docs/data-handling.md](../../docs/data-handling.md#allowlisting-for-the-public-archive-skills).
+  [docs/concepts/data-handling.md](../../docs/concepts/data-handling.md#allowlisting-for-the-public-archive-skills).
 - **Gotcha 5**: `download-script` **writes a script and downloads nothing**.
   Proteomics RAW files are routinely tens of gigabytes; never run or submit it
   without telling the user the file count and total size first. It emits only
@@ -335,7 +335,7 @@ depends on the accession, so it is not listed as a fixed path above.
   accession or the keyword you typed to `www.ebi.ac.uk` and receives public
   archive data. Nothing of yours leaves the machine, satisfying ClawBio Safety
   Rule 1 by construction. See
-  [docs/data-handling.md](../../docs/data-handling.md).
+  [docs/concepts/data-handling.md](../../docs/concepts/data-handling.md).
 - **Credentials**: none. PRIDE's public API needs no key.
 - **Execution is opt-in**: `download-script` only writes a file.
 - **Disclaimer**: every report carries the ClawBio medical disclaimer.
