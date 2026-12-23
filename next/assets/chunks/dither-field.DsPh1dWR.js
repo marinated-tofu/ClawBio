@@ -1,0 +1,1 @@
+var e=`/ClawBio/next/docs/assets/design-system/dither-field.mp4`,t=`/ClawBio/next/docs/assets/design-system/dither-field.webp`;export{e as n,t};

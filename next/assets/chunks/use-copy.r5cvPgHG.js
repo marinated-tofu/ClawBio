@@ -1,0 +1,1 @@
+import{Gt as e,St as t}from"./framework.DquY53n-.js";function n(n){let r=e(!1),i;return t(()=>{clearTimeout(i)}),{copied:r,copy:async function(e){try{await navigator.clipboard.writeText(e)}catch{return!1}return r.value=!0,clearTimeout(i),i=setTimeout(()=>{r.value=!1},n),!0}}}export{n as t};

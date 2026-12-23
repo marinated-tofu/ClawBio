@@ -30,6 +30,7 @@
 - [Build a Skill](https://clawbio.ai/docs/tutorials/build-a-skill.md): Create a complete ClawBio skill from scratch in Google Colab — SKILL.md, Python, demo data, and validation.
 - [Author a Skill](https://clawbio.ai/docs/contributing/author-journey.md): Step-by-step guide to creating a new ClawBio skill from scratch
 - [Integrate a Framework](https://clawbio.ai/docs/contributing/framework-integration.md): Connect your agent framework to ClawBio's skill registry, as Agent Skills or through the CLI
+- [ClawBio design guidelines](https://clawbio.ai/docs/contributing/design-guidelines.md): How ClawBio skills, reports and docs should look, read and behave, and the checks that enforce each rule.
 - [Governance](https://clawbio.ai/docs/community/governance.md): How ClawBio is run, who decides, and how that changes.
 - [Maintainers](https://clawbio.ai/docs/community/maintainers.md): Who holds which right on ClawBio.
 - [Security policy](https://clawbio.ai/docs/reference/security.md): Security principles and best practices for ClawBio skills
@@ -65,6 +66,18 @@
 - [SKILL.md Specification](https://clawbio.ai/docs/reference/skillmd-spec.md): Formal specification of the SKILL.md declarative contract
 - [CLI Reference](https://clawbio.ai/docs/reference/cli.md): Complete command-line reference for all ClawBio skills
 - [MCP Server (deprecated)](https://clawbio.ai/docs/reference/mcp.md): The ClawBio MCP server is deprecated as of 0.7.0 and will be removed in 0.8.0. How to migrate, and the reference for configurations still using it.
+
+#### Design system
+
+- [ClawBio design system](https://clawbio.ai/docs/design-system.md): The colours, type, spacing, motion, imagery, tone, components and charts that every ClawBio page and design is built from.
+- [Colour](https://clawbio.ai/docs/design-system/colour.md): ClawBio's colour tokens in dark and light, what each one is for, and the palette behind them. Press a colour to copy its hex value.
+- [Typography](https://clawbio.ai/docs/design-system/typography.md): ClawBio's two type families, the 15 styles of the type scale shown at their real size, and the rules for using them.
+- [Spacing and corners](https://clawbio.ai/docs/design-system/spacing.md): ClawBio's spacing scale on a 4px grid, its almost square corners, and the layout and control sizes built from them.
+- [Motion](https://clawbio.ai/docs/design-system/motion.md): ClawBio's durations, easing curves you can play, transition recipes, and how the animated imagery moves.
+- [Imagery](https://clawbio.ai/docs/design-system/imagery.md): ClawBio's twelve animated genomics pieces as clips to play, the colour tokens they use, and where each kind goes on a page.
+- [Tone](https://clawbio.ai/docs/design-system/tone.md): How ClawBio sounds on the site, in the docs and in pull requests, with five rules, examples and the required disclaimer.
+- [Components](https://clawbio.ai/docs/design-system/components.md): ClawBio's button, tag, input, switch and checkbox, card and keyboard key, live on the page, with when and how to use each.
+- [Charts](https://clawbio.ai/docs/design-system/charts.md): ClawBio's chart style: four series colours, an area chart, columns, a headline number and sparklines, live on sample data.
 
 ### Community
 

@@ -1,0 +1,87 @@
+---
+url: https://clawbio.ai/ClawBio/next/docs/design-system/colour.md
+description: >-
+  ClawBio's colour tokens in dark and light, what each one is for, and the
+  palette behind them. Press a colour to copy its hex value.
+---
+
+# Colour
+
+Black first, green for meaning. Neutrals are pure grey, so the green reads clearly as live, passed and do this. Designs and code use the role tokens below, never the palette.
+
+Each token has a dark value, which is the default, and a light one. Press any colour to copy its hex value. In Figma every name here starts with `color/`.
+
+## Background
+
+| Figma        | On this site  | Dark                                        | Light                         | Use for                           |
+| ------------ | ------------- | ------------------------------------------- | ----------------------------- | --------------------------------- |
+| `bg/canvas`  | `--cb-bg`     |      |      | Page background                   |
+| `bg/surface` | `--cb-bg-alt` |  |  | Sidebars, panels, sections        |
+| `bg/raised`  | `--cb-raised` |  |  | Cards, popovers, menus            |
+| `bg/muted`   | `--cb-bg-2`   |    |    | Inputs, chips, wells              |
+| `bg/hover`   | `--cb-bg-3`   |    |    | Hover for rows and quiet controls |
+
+{.cb-tokens}
+
+## Text
+
+| Figma            | On this site      | Dark                                            | Light                             | Use for                          |
+| ---------------- | ----------------- | ----------------------------------------------- | --------------------------------- | -------------------------------- |
+| `text/primary`   | `--cb-text`       |        |        | Headings and strong text         |
+| `text/secondary` | `--cb-text-body`  |   |   | Body and supporting copy         |
+| `text/muted`     | `--cb-text-muted` |  |  | Captions, placeholders, metadata |
+| `text/on-accent` | `--cb-on-accent`  |   |   | Text on green fills              |
+
+{.cb-tokens}
+
+`bg/inverse` and `text/inverse` are `--cb-text` and `--cb-bg` the other way round.
+
+## Border
+
+| Figma            | On this site         | Dark                                               | Light                                | Use for                      |
+| ---------------- | -------------------- | -------------------------------------------------- | ------------------------------------ | ---------------------------- |
+| `border/default` | `--cb-border`        |         |         | Default 1px borders          |
+| `border/strong`  | `--cb-border-strong` |  |  | Hover and emphasised borders |
+
+{.cb-tokens}
+
+`border/subtle`, for dividers inside cards, is `--cb-bg-3`.
+
+## Accent
+
+| Figma            | On this site        | Dark                                              | Light                               | Use for                                    |
+| ---------------- | ------------------- | ------------------------------------------------- | ----------------------------------- | ------------------------------------------ |
+| `accent/default` | `--cb-accent`       |        |        | ClawBio green: live states, links, passes  |
+| `accent/hover`   | `--cb-accent-hover` |  |  | Hover on green                             |
+| `accent/subtle`  | `--cb-accent-soft`  |   |   | Tinted backgrounds for passed and selected |
+| `accent/border`  | `--cb-accent-line`  |   |   | Borders on tinted green surfaces           |
+
+{.cb-tokens}
+
+The site's main button has its own token, `--cb-action`: green in the dark and black in the light.
+
+## Status
+
+| Figma               | On this site       | Dark                                             | Light                              | Use for                     |
+| ------------------- | ------------------ | ------------------------------------------------ | ---------------------------------- | --------------------------- |
+| `status/warning/fg` | `--cb-warn`        |         |         | Warning text and icons      |
+| `status/warning/bg` | `--cb-warn-soft`   |    |    | Warning background          |
+| `status/danger/fg`  | `--cb-danger`      |       |       | Errors, destructive actions |
+| `status/danger/bg`  | `--cb-danger-soft` |  |  | Error background            |
+| `status/info/fg`    | `--cb-info`        |         |         | Information text and icons  |
+| `status/info/bg`    | `--cb-info-soft`   |    |    | Information background      |
+| `focus/ring`        | `--cb-focus`       |        |        | Focus outline, 2px          |
+
+{.cb-tokens}
+
+`status/success` is the accent: `--cb-accent` on `--cb-accent-soft`.
+
+## Palette
+
+Raw values. Only the role tokens read them, as `--cb-palette-*`.
+
+## Rules
+
+* **One green job at a time.** Green marks a live state, a pass or the thing to do. Never use it for decoration.
+* **Status colours carry words.** A coloured tag always says what it means ("Passed", "Review"), so the meaning survives colour blindness and print.
+* **Read tokens, never hex.** The copied hex values are for tools that cannot read a variable, such as a slide deck.
