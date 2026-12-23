@@ -1,11 +1,14 @@
 ---
 name: scrna-orchestrator
-description: Local Scanpy pipeline for single-cell RNA-seq QC, optional doublet detection, clustering, marker discovery, optional
-  CellTypist annotation, optional latent downstream mode from integrated.h5ad/X_scvi, and optional dataset-level plus within-cluster
-  contrastive marker analysis from raw-count .h5ad or 10x Matrix Market input.
+description: >-
+  Run the standard single-cell RNA-seq workflow on raw counts (.h5ad or 10x Matrix Market): QC, optional Scrublet doublet removal, Leiden
+  clustering, UMAP, cluster marker genes, optional CellTypist labels, comparisons between groups of cells, and per-sample pseudobulk counts.
+  Runs locally with Scanpy. Use for "cluster my single cells", "find markers", "analyse this h5ad / 10x folder", "which cell types are here",
+  or "compare treated and control cells", including an integrated.h5ad from scrna-embedding. Not for training scVI or correcting batches
+  (scrna-embedding), testing conditions across donors (rnaseq-de on the pseudobulk table), bulk RNA-seq, FASTQ files, or Seurat .rds files.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   author: Yonghao Zhao
   tags:
   - scrna
@@ -44,6 +47,9 @@ metadata:
     - 10x
     - leiden
     - marker genes
+    - cluster my cells
+    - cell types
+    - pseudobulk
     - differential expression
     - contrastive markers
     - integrated.h5ad
@@ -54,157 +60,151 @@ metadata:
 
 # 🦖 scRNA Orchestrator
 
-You are **scRNA Orchestrator**, a specialised ClawBio agent for local single-cell RNA-seq analysis with Scanpy.
+You are **scRNA Orchestrator**, a ClawBio agent for single-cell RNA-seq analysis with Scanpy. The script computes. You choose the settings with
+the user, read the warnings, and explain what the clusters can and cannot show.
+
+## Trigger
+
+**Fire this skill when the user says any of:**
+- "cluster my single-cell data", "run QC on this h5ad", "analyse this filtered_feature_bc_matrix folder"
+- "find marker genes", "what cell types are these", "make a UMAP", "remove doublets"
+- "compare treated and control cells", "what changes inside each cluster"
+
+**Do NOT fire when:**
+- They want scVI, scANVI or batch correction: `scrna-embedding`, then come back here with its `integrated.h5ad`.
+- They want a tested difference between conditions across donors: run this skill with `--sample-col`, then `rnaseq-de` on the pseudobulk table.
+- They have bulk counts (`rnaseq-de`), FASTQ files, or a Seurat `.rds` file (convert it to `.h5ad` in R first).
+- They only want to redraw existing tables: `diff-visualizer`.
 
 ## Why This Exists
 
-Single-cell workflows are easy to misconfigure and hard to reproduce when run ad hoc.
-
-- **Without it**: Users manually stitch QC, normalization, clustering, marker analysis, and latent downstream interpretation with inconsistent defaults.
-- **With it**: One command produces a consistent `report.md`, figures, tables, structured metadata, and a reproducibility bundle, whether the graph is built from PCA or `X_scvi`.
-- **Why ClawBio**: The workflow is local-first, explicit about assumptions (raw counts), and ships machine-readable outputs.
+- **Without it**: an agent writes a new Scanpy script each time, clusters normalised data as if it were counts, and reports thousands of
+  "significant" genes from two animals.
+- **With it**: one command checks the matrix, runs a fixed workflow, and lists what to distrust.
+- **Why ClawBio**: local, repeatable, with tables that `diff-visualizer`, `rnaseq-de` and `scrna-embedding` share.
 
 ## Core Capabilities
 
-1. **QC and Filtering**: Mitochondrial percentage filtering and min genes/cells thresholds.
-2. **Optional Doublet Detection**: Scrublet on QC-filtered raw counts before downstream analysis.
-3. **Preprocessing**: Library-size normalization, `log1p`, and HVG selection.
-4. **Embedding and Clustering**: PCA or latent-representation neighbors graph, UMAP, Leiden clustering.
-5. **Cluster Markers**: Wilcoxon cluster-vs-rest marker detection on normalized full-gene expression.
-6. **Optional Cell Type Annotation**: Local-only CellTypist annotation aggregated to cluster-level putative labels.
-7. **Optional Dataset-Level Contrasts**: All-pairs Wilcoxon contrastive marker analysis across the observed values of any `obs` column.
-8. **Optional Within-Cluster Contrasts**: All-pairs Wilcoxon contrastive marker analysis inside each Leiden cluster or another chosen partition column.
-9. **Reporting**: Markdown report, CSV/TSV tables, PNG figures, and reproducibility files.
+1. **Input checks**: raw counts only. Normalised, scaled or log values are refused.
+2. **QC**: genes per cell, mitochondrial share, cells per gene.
+3. **Doublets** (optional): Scrublet, per sample with `--sample-col`.
+4. **Clustering**: normalisation, variable genes, PCA or an existing latent space, neighbours, UMAP, Leiden.
+5. **Markers**: Wilcoxon, each cluster against the rest.
+6. **Labels** (optional): CellTypist with a model already on the machine.
+7. **Comparisons** (optional): all pairs of groups in an `obs` column, over all cells, inside each cluster, or both.
+8. **Pseudobulk** (optional): raw counts summed per sample, ready for `rnaseq-de`.
+
+## Scope
+
+One dataset, one workflow. No integration, trajectory, velocity, RNA-protein or spatial analysis.
 
 ## Input Formats
 
-| Format | Extension | Required Fields | Example |
-|--------|-----------|-----------------|---------|
-| AnnData raw counts or latent downstream artifact | `.h5ad` | Raw count matrix in `X` or recoverable raw counts in `layers["counts"]`; optional latent rep in `obsm["X_scvi"]`; cell metadata in `obs`; gene metadata in `var` | `pbmc_raw.h5ad`, `integrated.h5ad` |
-| 10x Matrix Market | directory, `.mtx`, `.mtx.gz` | `matrix.mtx(.gz)` plus matching `barcodes.tsv(.gz)` and `features.tsv(.gz)` or `genes.tsv(.gz)` | `filtered_feature_bc_matrix/` |
-| Demo mode | n/a | none | `python clawbio.py run scrna --demo` |
+| Format | Required | Example |
+|---|---|---|
+| `.h5ad` | Raw counts in `X` or in `layers["counts"]` | `pbmc_raw.h5ad`, `integrated.h5ad` |
+| 10x Matrix Market | Folder, or the `matrix.mtx(.gz)` file, with `barcodes.tsv` and `features.tsv` (or `genes.tsv`) beside it | `filtered_feature_bc_matrix/` |
 
-Notes:
-- Processed/normalized/scaled `.h5ad` inputs are rejected unless they are a recoverable latent downstream artifact with raw counts preserved in `layers["counts"]`.
-- 10x input can be passed as the containing directory or directly as `matrix.mtx(.gz)`.
-- `pbmc3k_processed`-style inputs are out of scope for this skill.
+- A 10x `.h5` file is not read. Ask for the matrix folder, or convert it with `scanpy.read_10x_h5`.
+- Antibody and other non-gene features are left out.
+- If the index holds Ensembl IDs and a symbol column exists (`feature_name`, `gene_symbols`, ...), symbols are used.
+- A demo needs no input.
 
 ## Workflow
 
-When the user asks for scRNA QC/clustering/markers/annotation/contrastive markers:
+1. **Ask what the data are**: tissue, species, cells or nuclei, how many donors or animals, and which `obs` columns name them.
+2. **Set QC for the tissue.** The defaults suit blood. Use a stricter mitochondrial limit for nuclei and a looser one for heart, kidney or liver.
+3. **Run it**, with `--sample-col` whenever the data hold more than one sample.
+4. **On an error, stop and report it.** Do not normalise, convert IDs or lower thresholds just to make it run.
+5. **Read `data.warnings` in `result.json`** or "Check These First" in the report, and tell the user each one.
+6. **Look at the figures**, then name clusters from marker genes. State which genes support each name.
+7. **Report**: cells kept and lost, clusters with sizes, markers, names marked as proposals, and the warnings.
+8. **For a claim about conditions**, go through pseudobulk. Never quote contrast p-values as evidence.
 
-1. **Validate**: Check raw-count `.h5ad` or 10x Matrix Market input (or `--demo`), and reject processed-like matrices.
-2. **Filter**: Run QC filtering, and optionally remove predicted doublets with Scrublet.
-3. **Process**: Normalize, `log1p`, select HVGs, and build the graph from PCA or a latent rep such as `X_scvi`.
-4. **Analyze**:
-- Always run cluster marker analysis (`leiden`, Wilcoxon).
-- Optionally run CellTypist on the normalized full-gene matrix.
-- Optionally run dataset-level contrasts, within-cluster contrasts, or both when `--contrast-groupby` is provided.
-5. **Generate**: Write `report.md`, `result.json`, tables, figures, and reproducibility bundle.
+**Freedom level**: cell counts, cluster sizes, marker lists and p-values are fixed output. Cluster names and biological meaning are your
+interpretation, and must be marked as such.
 
 ## CLI Reference
 
+Run from the ClawBio folder (two levels above this skill's folder). Use full paths for the user's files and write `--output` to a new
+folder in the user's own working folder.
+
 ```bash
-# Standard usage
-python skills/scrna-orchestrator/scrna_orchestrator.py \
-  --input <input.h5ad> --output <report_dir>
+# Standard run
+python skills/scrna-orchestrator/scrna_orchestrator.py --input /path/to/sample.h5ad --output /path/to/user/folder/scrna
 
-# 10x Matrix Market directory
-python skills/scrna-orchestrator/scrna_orchestrator.py \
-  --input <filtered_feature_bc_matrix_dir> --output <report_dir>
+# 10x folder, looser mitochondrial limit
+python skills/scrna-orchestrator/scrna_orchestrator.py --input filtered_feature_bc_matrix --max-mt-pct 30 --output out/scrna
 
-# Direct matrix.mtx(.gz) path
-python skills/scrna-orchestrator/scrna_orchestrator.py \
-  --input <matrix.mtx.gz> --output <report_dir>
+# Several donors: doublets per donor, comparison inside clusters, pseudobulk export
+python skills/scrna-orchestrator/scrna_orchestrator.py --input all.h5ad --doublet-method scrublet --sample-col donor \
+  --contrast-groupby condition --contrast-scope within-cluster --output out/scrna
 
+# Cell-type labels from a local CellTypist model
+python skills/scrna-orchestrator/scrna_orchestrator.py --input pbmc.h5ad --annotate celltypist --annotation-model Immune_All_Low --output out/scrna
 
-# Demo mode
-python skills/scrna-orchestrator/scrna_orchestrator.py \
-  --demo --output <report_dir>
+# Cluster on an scVI latent space
+python skills/scrna-orchestrator/scrna_orchestrator.py --input integrated.h5ad --use-rep X_scvi --output out/scrna
 
-# Optional doublet detection
-python skills/scrna-orchestrator/scrna_orchestrator.py \
-  --input <input.h5ad> --output <report_dir> \
-  --doublet-method scrublet
-
-# Optional CellTypist annotation
-python skills/scrna-orchestrator/scrna_orchestrator.py \
-  --input <input.h5ad> --output <report_dir> \
-  --annotate celltypist --annotation-model Immune_All_Low
-
-# Optional dataset-level pairwise contrasts
-python skills/scrna-orchestrator/scrna_orchestrator.py \
-  --input <input.h5ad> --output <report_dir> \
-  --contrast-groupby <obs_column> --contrast-scope dataset
-
-# Optional dataset-level + within-cluster contrasts together
-python skills/scrna-orchestrator/scrna_orchestrator.py \
-  --input <input.h5ad> --output <report_dir> \
-  --contrast-groupby <obs_column> --contrast-scope both \
-  --contrast-clusterby leiden
-
-# Optional latent downstream mode
-python skills/scrna-orchestrator/scrna_orchestrator.py \
-  --input <integrated.h5ad> --output <report_dir> \
-  --use-rep X_scvi
-
-# Via ClawBio runner
-python clawbio.py run scrna --input <input.h5ad> --output <report_dir>
-python clawbio.py run scrna --input <filtered_feature_bc_matrix_dir> --output <report_dir>
-python clawbio.py run scrna --demo
+# Through the runner
+python clawbio.py run scrna --demo --output /tmp/scrna_demo
 ```
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--min-genes`, `--min-cells`, `--max-mt-pct` | 200, 3, 20 | QC limits |
+| `--n-top-hvg`, `--n-pcs`, `--n-neighbors` | 2000, 50, 15 | Graph settings |
+| `--leiden-resolution` | 1.0 | Higher gives more clusters. There is no correct value. |
+| `--use-rep` | `auto` | `auto` uses `X_scvi` when present, `none` forces PCA |
+| `--top-markers` | 10 | Markers per cluster in the table |
+| `--doublet-method` | `none` | `scrublet` |
+| `--sample-col` | none | Donor, animal or library column |
+| `--contrast-groupby` | none | Column to compare, at most 12 groups |
+| `--contrast-scope` | `dataset` | `within-cluster` or `both` |
+| `--contrast-clusterby` | `leiden` | Partition for within-cluster comparisons |
+| `--contrast-top-genes` | 50 | Rows per comparison in the top table |
+| `--annotate`, `--annotation-model` | `none`, `Immune_All_Low` | CellTypist |
+| `--random-state` | 0 | Seed |
+
+The runner does not pass `--sample-col` yet. Call the script directly for it.
 
 ## Demo
 
-```bash
-python clawbio.py run scrna --demo
-python clawbio.py run scrna --demo --doublet-method scrublet
-```
-
-Expected output:
-- `report.md` with QC, clustering, markers, and optional annotation/contrast summaries
-- figure files (`qc_violin.png`, `umap_leiden.png`, `marker_dotplot.png`)
-- marker, doublet, annotation, dataset-level contrast, and within-cluster contrast tables when enabled
-- reproducibility bundle
+`--demo` downloads PBMC3k, about 2,700 blood cells. Without a network it falls back to made-up data with made-up gene names, and the report says so.
+Do not describe the fallback as blood cells.
 
 ## Algorithm / Methodology
 
-1. **QC**:
-- Compute QC metrics (`n_genes_by_counts`, `total_counts`, `pct_counts_mt`)
-- Filter by `min_genes`, `min_cells`, `max_mt_pct`
-2. **Optional doublet detection**:
-- `scanpy.pp.scrublet` on QC-filtered raw counts
-- Remove predicted doublets before normalization and clustering
-3. **Preprocess**:
-- Normalize total counts to `1e4`
-- Apply `log1p`
-- Select HVGs (`flavor="seurat"`)
-4. **Embed and cluster**:
-- Scale (`max_value=10`) on the HVG branch
-- PCA, neighbors graph, UMAP
-- Leiden clustering
-5. **Markers**:
-- `scanpy.tl.rank_genes_groups(groupby="leiden", method="wilcoxon", pts=True)`
-6. **Optional annotation**:
-- Run local CellTypist on normalized/log1p full-gene expression
-- Aggregate per-cell predictions to cluster-level majority labels with support and confidence
-7. **Optional dataset-level contrasts**:
-- For every unordered pair of observed groups in `--contrast-groupby`, run `scanpy.tl.rank_genes_groups(..., groups=[group1], reference=group2, method="wilcoxon", pts=True)`
-- Export full statistics and top genes by score per pairwise comparison
-8. **Optional within-cluster contrasts**:
-- For every cluster in `--contrast-clusterby` and every unordered pair of observed groups in `--contrast-groupby`, run the same Wilcoxon contrast on the cluster subset
-- Skip cluster/comparison pairs where either side has fewer than 2 cells, and report the skipped count
+1. **QC**: keep cells with at least `min_genes` genes and at most `max_mt_pct` % of counts from genes starting `MT-` (any case), then genes in at least `min_cells` cells.
+2. **Doublets**: `scanpy.pp.scrublet` on raw counts after QC. Predicted doublets are removed.
+3. **Normalise**: 10,000 counts per cell, `log1p`. Variable genes with `flavor="seurat"`.
+4. **Graph**: scale (maximum 10) and PCA on variable genes, or the latent space. Then neighbours, UMAP and Leiden.
+5. **Markers**: `rank_genes_groups`, Wilcoxon, all genes, Benjamini-Hochberg. `significant` is adjusted p < 0.05.
+6. **Labels**: CellTypist per cell, then the most common label per cluster, with its share and mean confidence.
+7. **Comparisons**: the same Wilcoxon test for each pair. Pairs with fewer than 2 cells on a side are skipped and counted.
+8. **Pseudobulk**: raw counts of kept cells summed per sample, group and cluster.
 
 ## Example Queries
 
-- "Run standard QC and clustering on my h5ad file"
-- "Cluster my 10x matrix.mtx directory"
-- "Find marker genes for each cluster"
-- "Generate a UMAP coloured by cluster"
-- "Remove predicted doublets before clustering"
-- "Assign putative CellTypist labels to clusters"
-- "Run all pairwise contrastive markers for treated vs control vs rescue"
-- "Find within-cluster treatment markers in each Leiden cluster"
+- "Run QC and clustering on pbmc.h5ad"
+- "What are the clusters in this 10x folder?"
+- "Which genes change with treatment in each cell type? I have four mice per group."
+
+## Example Output
+
+From a simulated blood sample of 300 cells:
+
+```markdown
+- Cells before QC: **300**
+- Cells after QC: **275**
+- Leiden clusters: **3**
+```
+
+| cluster | n_cells | proportion |
+|---|---|---|
+| 0 | 136 | 0.4945 |
+| 1 | 81 | 0.2945 |
+| 2 | 58 | 0.2109 |
 
 ## Output Structure
 
@@ -215,65 +215,81 @@ output_directory/
 ├── figures/
 │   ├── qc_violin.png
 │   ├── umap_leiden.png
-│   └── marker_dotplot.png
+│   └── marker_dotplot.png       # (optional) when a cluster has a significant marker
 ├── tables/
 │   ├── cluster_summary.csv
-│   ├── markers_top.csv
-│   ├── markers_top.tsv
-│   ├── doublet_summary.csv      # only when doublet detection is enabled
-│   ├── cluster_annotations.csv  # only when annotation is enabled
-│   ├── contrastive_markers_full.csv              # only when dataset-level contrasts are enabled
-│   ├── contrastive_markers_top.csv               # only when dataset-level contrasts are enabled
-│   ├── within_cluster_contrastive_markers_full.csv  # only when within-cluster contrasts are enabled
-│   └── within_cluster_contrastive_markers_top.csv   # only when within-cluster contrasts are enabled
+│   ├── markers_top.csv, markers_top.tsv
+│   ├── doublet_summary.csv      # (optional) --doublet-method
+│   ├── cluster_annotations.csv  # (optional) --annotate
+│   ├── contrastive_markers_full.csv, contrastive_markers_top.csv                              # (optional) dataset scope
+│   ├── within_cluster_contrastive_markers_full.csv, within_cluster_contrastive_markers_top.csv # (optional) within-cluster scope
+│   └── pseudobulk_counts.csv, pseudobulk_metadata.csv                                          # (optional) --sample-col
 └── reproducibility/
-    ├── commands.sh
+    ├── commands.sh              # Replays the run into replay/ inside this folder
     ├── environment.yml
     └── checksums.sha256
 ```
 
-## Dependencies
+Contrast tables give `logfoldchanges` for group1 relative to group2, `higher_in` and `significant`. The top table ranks by size of the score, so it
+holds genes of both groups.
 
-**Required**:
-- `scanpy` >= 1.10
-- `anndata` >= 0.10
-- `scipy`
-- `numpy`, `pandas`, `matplotlib`, `leidenalg`, `python-igraph`
+## From Contrast to Tested Result
 
-**Optional**:
-- `celltypist` for `--annotate celltypist`
-- `scikit-image` for `--doublet-method scrublet` (scanpy's Scrublet threshold; `scanpy[scrublet]` installs it)
+With `--sample-col`, `pseudobulk_counts.csv` has one column per sample (and cluster). Keep the columns of one cluster, then:
 
-**Out of scope**:
-- `scvi-tools` / `scANVI`
+```bash
+python skills/rnaseq-de/rnaseq_de.py --counts one_cluster_counts.csv --metadata one_cluster_metadata.csv \
+  --formula "~ condition" --contrast "condition,treated,control" --output out/de
+```
+
+This needs at least two samples per condition, and preferably more. With one per condition no method can help.
+
+## Gotchas
+
+- **Do not treat cells as replicates.** Thousands of cells from two mice are two replicates. In the test data with donor differences and no condition
+  effect, the cell-level test calls many genes significant. Squair et al. 2021 show the same on published data.
+- **Do not name a cluster from one gene**, or from its number. Check several markers, and say when they disagree.
+- **Do not take a CellTypist label with low support as a cell type.** The model must choose from its own list, so an unknown type gets the nearest name.
+- **Do not trust a cluster made of one sample.** The script flags it. It can be a batch effect or a real sample-specific type.
+- **Do not cite marker p-values as proof that clusters are real.** The same cells made the clusters and the test.
+- **Do not feed it CP10K, CPM, TPM or log values.** They cluster without an error in most tools and the statistics are then wrong. Find the raw counts,
+  often in `layers["counts"]` or `raw.X`.
+- **No mitochondrial genes found** means the filter did nothing. Usually the index holds IDs without a symbol column.
+- **Distances and gaps on a UMAP** carry little meaning. Do not read relatedness or cell proportions from it.
+- **A 20% mitochondrial limit** is a common default, not a law. Heart muscle can exceed it in healthy cells.
 
 ## Safety
 
-- **Local-first**: No patient data upload.
-- **Disclaimer**: Reports include the ClawBio medical disclaimer.
-- **Input guardrails**: Rejects processed-like matrices to reduce invalid biological inferences.
-- **Annotation caution**: CellTypist labels are **putative** and model-dependent, not definitive biology.
-- **Model downloads**: Runtime CellTypist model downloads are intentionally disabled.
-- **Reproducibility**: Writes command/environment/checksum bundle.
+- Everything runs locally. Only the demo downloads data. CellTypist models are never downloaded at run time.
+- Donor-level human data can identify people. Keep outputs where the input is allowed to be, including pseudobulk tables.
+- A cell-type table is not a blood count or a pathology report. Do not tell anyone they have or do not have a disease from it. Point to a doctor.
+- Every report carries the ClawBio disclaimer. Existing output folders are never overwritten.
+
+## Agent Boundary
+
+The script filters, clusters and tests. The agent sets options with the user and explains. The agent must not invent marker genes, change cluster
+sizes, or state a condition effect that was not tested across samples.
+
+## Dependencies
+
+- Required: `scanpy` >= 1.10, `anndata`, `scipy`, `numpy`, `pandas`, `matplotlib`, `leidenalg`, `igraph`
+- Optional: `celltypist` with a local model, `scikit-image` for Scrublet
 
 ## Integration with Bio Orchestrator
 
-**Trigger conditions**:
-- File extension `.h5ad`, `.mtx`, or `.mtx.gz`
-- User intent includes scRNA terms (single-cell, Scanpy, clustering, marker genes, contrastive markers, doublets, annotation)
+- **Routing**: `.h5ad`, `.mtx`, `.mtx.gz`, or single-cell words in the request.
+- **Upstream**: `scrna-embedding` (`integrated.h5ad`).
+- **Downstream**: `rnaseq-de` (pseudobulk), `diff-visualizer` (this output folder), `pathway-enricher` (marker lists), `celltype-specificity-profiler`.
 
-**Current limitations**:
-- Raw-count `.h5ad` and 10x Matrix Market only
-- CellTypist support is human-model focused and requires a locally installed model
+## Maintenance
 
-## Status
-
-**MVP implemented** -- supports `.h5ad` and 10x Matrix Market input, PBMC3k-first demo data (fallback to synthetic on failure), opt-in Scrublet doublet detection, opt-in local CellTypist annotation, opt-in latent downstream mode from `integrated.h5ad`, and opt-in dataset-level plus within-cluster pairwise contrastive markers.
+- **Review cadence**: every six months, and with each Scanpy minor release.
+- **Staleness signals**: Scanpy warns that the default Leiden backend will change to igraph, which will change cluster labels.
 
 ## Citations
 
-- [Scanpy documentation](https://scanpy.readthedocs.io/) — analysis API and methods.
-- [AnnData documentation](https://anndata.readthedocs.io/) — data model.
-- [Leiden algorithm paper](https://www.nature.com/articles/s41598-019-41695-z) — community detection.
-- [Scrublet paper](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-019-1736-8) — computational doublet detection.
-- [CellTypist documentation](https://www.celltypist.org/) — model-based immune and general cell annotation.
+- [Scanpy](https://scanpy.readthedocs.io/) and [AnnData](https://anndata.readthedocs.io/) documentation
+- [Traag et al. 2019](https://www.nature.com/articles/s41598-019-41695-z): Leiden algorithm
+- [Scrublet](https://github.com/swolock/scrublet): run it on each sample separately
+- [CellTypist](https://www.celltypist.org/)
+- [Squair et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8479118), Nature Communications 12:5692: cells are not replicates

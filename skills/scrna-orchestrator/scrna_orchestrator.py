@@ -20,6 +20,7 @@ import os
 import shlex
 import sys
 from datetime import datetime, timezone
+from importlib import metadata
 from itertools import combinations
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,7 @@ from clawbio.common.report import (
     generate_report_header,
     write_result_json,
 )
+from clawbio.common.reproducibility import write_environment_yml
 from clawbio.common.scrna_io import (
     compute_input_checksum,
     detect_processed_input_reason as shared_detect_processed_input_reason,
@@ -54,6 +56,11 @@ DEFAULT_CELLTYPIST_MODEL = "Immune_All_Low"
 EMBEDDING_ARTIFACT_KEY = "clawbio_scrna_embedding"
 DEFAULT_LATENT_REP = "X_scvi"
 DEFAULT_COUNTS_LAYER = "counts"
+SKILL_VERSION = "0.2.0"
+SIGNIFICANCE = 0.05
+MAX_CONTRAST_GROUPS = 12
+# obs columns that usually name the biological sample a cell came from
+SAMPLE_COLUMNS = ("sample", "sample_id", "donor", "donor_id", "patient", "patient_id", "subject", "individual", "mouse", "batch", "orig.ident", "library")
 
 
 def _import_scanpy():
@@ -155,6 +162,157 @@ def detect_processed_input_reason(adata) -> str | None:
         adata,
         expected_input="raw-count .h5ad or 10x single-cell input",
     )
+
+
+def check_raw_counts(adata) -> list[str]:
+    """Refuse matrices that are normalised but were not caught by the shared check; return warnings."""
+    from scipy import sparse  # type: ignore
+
+    matrix = sparse.csr_matrix(adata.X).astype(np.float64)
+    matrix.eliminate_zeros()
+    if matrix.nnz == 0:
+        raise ValueError("The expression matrix has no counts.")
+    if not np.isfinite(matrix.data).all():
+        raise ValueError("The expression matrix contains missing or infinite values. Raw counts have none.")
+
+    if float(np.mean(np.abs(matrix.data - np.rint(matrix.data)) > 1e-6)) <= 0.01:
+        largest = matrix.data.max()
+        if largest <= 15 and matrix.shape[1] >= 1000:
+            return [
+                f"The largest value in the matrix is {largest:.0f}. That is low for raw counts: check that the values were not "
+                "log-transformed and rounded."
+            ]
+        return []
+
+    totals = np.asarray(matrix.sum(axis=1)).ravel()
+    totals = totals[totals > 0]
+    same_total = len(totals) >= 5 and totals.std() / totals.mean() < 0.001
+    # In CP10K or CPM data every value of a cell is a whole multiple of that cell's smallest value.
+    rows = np.unique(np.linspace(0, matrix.shape[0] - 1, 200).astype(int))
+    multiples = []
+    for row in rows:
+        values = matrix.data[matrix.indptr[row] : matrix.indptr[row + 1]]
+        if len(values) >= 5:
+            ratio = values / values.min()
+            multiples.append(np.mean(np.abs(ratio - np.rint(ratio)) < 0.01) > 0.99 and abs(values.min() - 1) > 1e-6)
+    if same_total or (multiples and np.mean(multiples) > 0.5):
+        raise ValueError(
+            "The values look normalised by library size (CPM, CP10K or TPM), not raw counts"
+            + (f": every cell sums to about {totals.mean():,.0f}" if same_total else "")
+            + ". Give the raw counts, in X or in layers['counts']."
+        )
+    return [
+        "Many values are not whole numbers. That is expected after ambient-RNA correction or from some quantifiers, and wrong for "
+        "anything else: check where the matrix came from."
+    ]
+
+
+def prepare_genes(adata) -> tuple[Any, list[str]]:
+    """Keep RNA features only, and use gene symbols when the index holds Ensembl IDs."""
+    notes: list[str] = []
+    if "feature_types" in adata.var.columns:
+        kinds = adata.var["feature_types"].astype(str)
+        is_rna = (kinds == "Gene Expression").to_numpy()
+        if is_rna.any() and not is_rna.all():
+            others = ", ".join(sorted(set(kinds[~is_rna])))
+            notes.append(f"{int((~is_rna).sum())} features that are not genes were left out ({others}).")
+            adata = adata[:, is_rna].copy()
+
+    names = pd.Series(adata.var_names.astype(str))
+    if names.str.match(r"ENS[A-Z]*G\d{6,}").mean() > 0.5:
+        for column in ("feature_name", "gene_symbols", "gene_symbol", "gene_name", "gene_names", "symbol"):
+            if column in adata.var.columns:
+                adata = adata.copy()
+                adata.var["gene_ids"] = adata.var_names.astype(str)
+                symbols = adata.var[column].astype("string")
+                adata.var_names = pd.Index(symbols.fillna(pd.Series(names.to_numpy(), index=symbols.index)).astype(str).tolist())
+                adata.var_names_make_unique()
+                notes.append(f"Gene symbols were taken from the `{column}` column, because the index holds Ensembl IDs.")
+                break
+    if not adata.var_names.str.upper().str.startswith("MT-").any():
+        notes.append(
+            "No mitochondrial genes (names starting with MT-) were found, so the mitochondrial filter removed nothing. "
+            "Check the gene names, unless mitochondrial genes were removed on purpose or this is single-nucleus data."
+        )
+    return adata, notes
+
+
+def find_sample_column(adata, requested: str | None) -> str:
+    """Return the obs column that names the biological sample, given or recognised by name."""
+    if requested:
+        if requested not in adata.obs.columns:
+            raise ValueError(
+                f"--sample-col not found in adata.obs: {requested}. "
+                f"Available columns: {', '.join(sorted(map(str, adata.obs.columns)))}."
+            )
+        return requested
+    lowered = {str(column).lower(): str(column) for column in adata.obs.columns}
+    for name in SAMPLE_COLUMNS:
+        column = lowered.get(name)
+        if column and 2 <= adata.obs[column].nunique() <= max(2, adata.n_obs // 10):
+            return column
+    return ""
+
+
+def sample_warnings(adata, sample_col: str, contrast_groupby: str, doublet_method: str, requested: bool) -> list[str]:
+    """Say when clusters follow samples and when a contrast has no usable replicates."""
+    warnings: list[str] = []
+    if sample_col:
+        samples = adata.obs[sample_col].astype(str)
+        share = samples.value_counts(normalize=True)
+        for cluster, members in samples.groupby(adata.obs["leiden"].astype(str)):
+            top = members.value_counts(normalize=True)
+            if len(share) > 1 and len(members) >= 10 and top.iloc[0] >= 0.9 and share[top.index[0]] <= 0.7:
+                warnings.append(
+                    f"Cluster {cluster} is {top.iloc[0]:.0%} cells from {sample_col} {top.index[0]}. It may be a batch effect, not a cell type. "
+                    "Integrate the samples (scrna-embedding) or check known marker genes before naming it."
+                )
+        if doublet_method != "none" and not requested and samples.nunique() > 1:
+            warnings.append(
+                f"Doublets were called on all samples together, though `{sample_col}` looks like a sample column. Scrublet should run per sample: "
+                f"add --sample-col {sample_col}."
+            )
+    if contrast_groupby:
+        text = (
+            "Contrast p-values treat every cell as an independent replicate, which makes them far too small when cells come from a few "
+            "samples (Squair et al. 2021). Use them to rank genes, not as evidence of a difference between conditions."
+        )
+        if sample_col and sample_col != contrast_groupby:
+            per_group = adata.obs.groupby(adata.obs[contrast_groupby].astype(str))[sample_col].nunique()
+            counts = ", ".join(f"{group}: {n}" for group, n in per_group.items())
+            text += f" Samples per group by `{sample_col}`: {counts}."
+            if per_group.min() < 2:
+                text += " A group with one sample cannot support any claim about the condition."
+            elif requested:
+                text += " Test tables/pseudobulk_counts.csv with rnaseq-de instead."
+            else:
+                text += f" Add --sample-col {sample_col} to export per-sample counts for a proper test."
+        else:
+            text += " No sample column was found or given, so the number of replicates is unknown."
+        warnings.append(text)
+    return warnings
+
+
+def pseudobulk(counts_adata, *, sample_col: str, groupby: str, clusters: pd.Series | None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Sum raw counts over the cells of each sample (and group, and cluster)."""
+    from scipy import sparse  # type: ignore
+
+    keys = pd.DataFrame({"sample": counts_adata.obs[sample_col].astype("string")}, index=counts_adata.obs_names)
+    if groupby and groupby != sample_col:
+        column = "group" if groupby in {"sample", "sample_id", "cluster", "n_cells"} else groupby
+        keys[column] = counts_adata.obs[groupby].astype("string")
+    if clusters is not None:
+        keys["cluster"] = clusters.reindex(keys.index).astype("string")
+    keep = keys.notna().all(axis=1).to_numpy()
+    groups = keys[keep].groupby(list(keys.columns), sort=True)
+    codes = groups.ngroup().to_numpy()
+    metadata = groups.size().rename("n_cells").reset_index()
+    metadata.insert(0, "sample_id", ["__".join(row) for row in metadata[list(keys.columns)].astype(str).to_numpy()])
+    indicator = sparse.csr_matrix((np.ones(len(codes)), (codes, np.arange(len(codes)))), shape=(len(metadata), len(codes)))
+    summed = indicator @ sparse.csr_matrix(counts_adata.X)[keep]
+    table = pd.DataFrame(np.rint(summed.toarray().T).astype(np.int64), index=counts_adata.var_names, columns=metadata["sample_id"])
+    table.index.name = "gene"
+    return table, metadata
 
 
 def _copy_matrix(matrix):
@@ -414,6 +572,7 @@ def run_doublet_detection(
     adata,
     method: str,
     random_state: int,
+    sample_col: str = "",
 ) -> tuple[Any, dict[str, Any] | None]:
     """Run optional doublet detection on QC-filtered raw counts."""
     if method == "none":
@@ -423,7 +582,15 @@ def run_doublet_detection(
 
     adata = adata.copy()
     obs_before = adata.obs.copy()
-    n_prin_comps = min(30, adata.n_obs - 1, adata.n_vars - 1)
+    smallest = adata.n_obs
+    if sample_col:
+        if adata.obs[sample_col].isna().any():
+            raise ValueError(f"Some cells have no value in `{sample_col}`, so doublets cannot be called per sample.")
+        adata.obs[sample_col] = adata.obs[sample_col].astype(str).astype("category")
+        smallest = int(adata.obs[sample_col].value_counts().min())
+        if smallest < 30:
+            raise ValueError(f"The smallest sample in `{sample_col}` has {smallest} cells after QC. Scrublet needs at least 30 per sample.")
+    n_prin_comps = min(30, smallest - 1, adata.n_vars - 1)
     if n_prin_comps < 2:
         raise ValueError(
             "Scrublet requires at least 3 cells and 3 genes after QC filtering. "
@@ -436,13 +603,16 @@ def run_doublet_detection(
         n_prin_comps=n_prin_comps,
         random_state=random_state,
         verbose=False,
+        **({"batch_key": sample_col} if sample_col else {}),
     )
 
     for column in obs_before.columns:
         if column not in adata.obs.columns:
             adata.obs[column] = obs_before[column].reindex(adata.obs_names)
 
-    predicted = adata.obs["predicted_doublet"].fillna(False).astype(bool)
+    if "predicted_doublet" not in adata.obs or adata.obs["predicted_doublet"].isna().any():
+        raise ValueError("Scrublet found no threshold between single cells and doublets. Re-run with --doublet-method none.")
+    predicted = adata.obs["predicted_doublet"].astype(bool)
     n_cells_scored = int(adata.n_obs)
     n_predicted_doublets = int(predicted.sum())
     filtered = adata[~predicted.to_numpy(), :].copy()
@@ -455,6 +625,7 @@ def run_doublet_detection(
         "n_predicted_doublets": n_predicted_doublets,
         "n_cells_retained": int(filtered.n_obs),
         "predicted_doublet_rate": round(n_predicted_doublets / max(1, n_cells_scored), 4),
+        "per_sample": sample_col,
     }
     return filtered, summary
 
@@ -503,6 +674,8 @@ def run_embedding_cluster(
                 "PCA requires at least 2 cells and 2 genes after QC/HVG selection. "
                 f"Got n_obs={adata.n_obs}, n_vars={adata.n_vars}."
             )
+        if adata.n_obs < 4:
+            raise ValueError(f"Only {adata.n_obs} cells are left after QC. Clustering needs at least 4, and is not meaningful below a few hundred.")
         sc.tl.pca(adata, n_comps=n_pcs_eff, random_state=random_state, svd_solver="arpack")
         sc.pp.neighbors(adata, n_neighbors=n_neighbors, n_pcs=n_pcs_eff)
     sc.tl.umap(adata, random_state=random_state)
@@ -516,14 +689,21 @@ def run_markers(adata, top_markers: int = 10):
     sc = _import_scanpy()
 
     adata = adata.copy()
+    sizes = adata.obs["leiden"].value_counts()
+    clusters = [cluster for cluster in adata.obs["leiden"].cat.categories if sizes[cluster] >= 2]
+    if len(sizes) < 2 or not clusters:
+        empty = pd.DataFrame(
+            columns=["cluster", "names", "scores", "logfoldchanges", "pvals", "pvals_adj", "pct_nz_group", "pct_nz_reference", "significant"]
+        )
+        return adata, empty, empty.copy()
     sc.tl.rank_genes_groups(
         adata,
         groupby="leiden",
+        groups=clusters,
         method="wilcoxon",
         pts=True,
     )
 
-    clusters = list(adata.obs["leiden"].cat.categories)
     dfs = []
     for cluster in clusters:
         df = sc.get.rank_genes_groups_df(adata, group=cluster)
@@ -531,6 +711,7 @@ def run_markers(adata, top_markers: int = 10):
         dfs.append(df)
 
     markers_all = pd.concat(dfs, axis=0, ignore_index=True)
+    markers_all["significant"] = markers_all["pvals_adj"] < SIGNIFICANCE
     markers_top = (
         markers_all.sort_values(["cluster", "scores"], ascending=[True, False])
         .groupby("cluster", as_index=False, group_keys=False)
@@ -551,6 +732,7 @@ def _empty_contrast_summary(*, groupby: str = "", clusterby: str = "") -> dict[s
         "full_table": "",
         "top_table": "",
         "top_gene_names": [],
+        "comparisons": [],
         "skipped_contrasts": 0,
         "n_clusters_with_results": 0,
     }
@@ -579,6 +761,11 @@ def _validate_groupby_column(
         raise ValueError(
             f"{label} groupby column must contain at least 2 observed groups. "
             f"Received {groupby} with groups: {', '.join(available_groups) or 'none'}."
+        )
+    if len(available_groups) > MAX_CONTRAST_GROUPS:
+        raise ValueError(
+            f"{groupby} has {len(available_groups)} groups, which means {len(available_groups) * (len(available_groups) - 1) // 2} comparisons. "
+            f"Use a column with at most {MAX_CONTRAST_GROUPS} groups, such as the condition."
         )
     return groups, available_groups
 
@@ -636,6 +823,8 @@ def _run_pairwise_contrast(
         pts=True,
     )
     contrast_full = sc.get.rank_genes_groups_df(adata_contrast, group=group1).reset_index(drop=True)
+    contrast_full["significant"] = contrast_full["pvals_adj"] < SIGNIFICANCE
+    contrast_full["higher_in"] = np.where(contrast_full["scores"] > 0, group1, np.where(contrast_full["scores"] < 0, group2, ""))
     if contrast_full.empty:
         raise ValueError(
             f"Contrastive marker analysis did not return any genes for {group1} vs {group2} in {groupby}."
@@ -674,14 +863,38 @@ def _top_contrast_rows(
 ) -> pd.DataFrame:
     if contrast_full.empty:
         return contrast_full.copy()
-    sort_cols = [*group_cols, "scores"]
-    ascending = [True] * len(group_cols) + [False]
-    return (
-        contrast_full.sort_values(sort_cols, ascending=ascending)
-        .groupby(group_cols, as_index=False, group_keys=False)
-        .head(top_genes)
-        .reset_index(drop=True)
-    )
+    # Rank by the size of the score, so genes higher in group2 are listed too.
+    ranked = contrast_full.assign(_size=contrast_full["scores"].abs())
+    ranked = ranked.sort_values([*group_cols, "_size"], ascending=[True] * len(group_cols) + [False], kind="stable")
+    return ranked.groupby(group_cols, as_index=False, group_keys=False).head(top_genes).drop(columns="_size").reset_index(drop=True)
+
+
+def _significant_names(contrast_top: pd.DataFrame) -> list[str]:
+    if contrast_top.empty:
+        return []
+    return list(dict.fromkeys(contrast_top.loc[contrast_top["significant"], "names"].dropna().astype(str)))
+
+
+def _count_by_direction(contrast_full: pd.DataFrame, group_cols: list[str]) -> list[dict[str, Any]]:
+    """Significant genes of each comparison, split by the group in which they are higher."""
+    if contrast_full.empty:
+        return []
+    rows = []
+    for key, part in contrast_full.groupby(group_cols, sort=False):
+        first, hits = part.iloc[0], part[part["significant"]]
+        hits = hits.reindex(hits["scores"].abs().sort_values(ascending=False, kind="stable").index)
+        rows.append(
+            {
+                **({"cluster": str(first["cluster"])} if "cluster" in part.columns else {}),
+                "group1": str(first["group1"]),
+                "group2": str(first["group2"]),
+                "n_higher_in_group1": int((hits["scores"] > 0).sum()),
+                "n_higher_in_group2": int((hits["scores"] < 0).sum()),
+                "top_higher_in_group1": hits.loc[hits["scores"] > 0, "names"].astype(str).head(5).tolist(),
+                "top_higher_in_group2": hits.loc[hits["scores"] < 0, "names"].astype(str).head(5).tolist(),
+            }
+        )
+    return rows
 
 
 def run_dataset_contrasts(
@@ -737,7 +950,8 @@ def run_dataset_contrasts(
             "n_rows_full": int(len(contrast_full)),
             "full_table": "contrastive_markers_full.csv",
             "top_table": "contrastive_markers_top.csv",
-            "top_gene_names": contrast_top["names"].dropna().astype(str).tolist(),
+            "top_gene_names": _significant_names(contrast_top),
+            "comparisons": _count_by_direction(contrast_full, ["comparison_id"]),
         }
     )
     return contrast_full, contrast_top, summary
@@ -817,7 +1031,8 @@ def run_within_cluster_contrasts(
             "n_rows_full": int(len(contrast_full)),
             "full_table": "within_cluster_contrastive_markers_full.csv" if not contrast_full.empty else "",
             "top_table": "within_cluster_contrastive_markers_top.csv" if not contrast_top.empty else "",
-            "top_gene_names": contrast_top["names"].dropna().astype(str).tolist() if not contrast_top.empty else [],
+            "top_gene_names": _significant_names(contrast_top),
+            "comparisons": _count_by_direction(contrast_full, ["cluster", "comparison_id"]),
             "skipped_contrasts": skipped_contrasts,
             "n_clusters_with_results": len(clusters_with_results),
         }
@@ -916,6 +1131,7 @@ def run_celltypist_annotation(adata, model_name: str) -> tuple[pd.DataFrame, dic
         "model": model_path.name,
         "model_path": str(model_path),
         "overlap_genes": overlap,
+        "model_genes": int(len(model.features)),
         "putative": True,
         "n_clusters_annotated": int(annotations.shape[0]),
     }
@@ -960,7 +1176,7 @@ def plot_core_figures(
     created.append(umap_path)
 
     marker_genes = (
-        markers_top.groupby("cluster", as_index=False)
+        markers_top[markers_top["significant"].astype(bool)].groupby("cluster", as_index=False)
         .head(3)["names"]
         .dropna()
         .astype(str)
@@ -1042,6 +1258,21 @@ def write_contrast_tables(
     return contrast_full_path, contrast_top_path
 
 
+def _comparison_lines(comparisons: list[dict[str, Any]], limit: int = 30) -> list[str]:
+    """One line per comparison: how many genes pass, and in which group they are higher."""
+    lines = [f"Genes with adjusted p < {SIGNIFICANCE}, counting cells as replicates:", ""]
+    for row in comparisons[:limit]:
+        where = f"Cluster {row['cluster']}, " if "cluster" in row else ""
+        parts = []
+        for side in ("group1", "group2"):
+            count, names = row[f"n_higher_in_{side}"], row[f"top_higher_in_{side}"]
+            parts.append(f"{count} higher in {row[side]}" + (f" ({', '.join(names)}{', ...' if count > len(names) else ''})" if names else ""))
+        lines.append(f"- {where}{row['group1']} vs {row['group2']}: " + "; ".join(parts))
+    if len(comparisons) > limit:
+        lines.append(f"- {len(comparisons) - limit} more comparisons are in the full table.")
+    return lines
+
+
 def render_report(
     output_dir: Path,
     input_path: Path | None,
@@ -1060,12 +1291,15 @@ def render_report(
     doublet_summary: dict[str, Any] | None = None,
     annotation_table: pd.DataFrame | None = None,
     annotation_info: dict[str, Any] | None = None,
+    warnings: list[str] | None = None,
+    markers_top: pd.DataFrame | None = None,
 ) -> Path:
     """Create markdown report.md."""
     input_files = [Path(path) for path in input_source["files"]] if input_source else []
     header = generate_report_header(
         title="scRNA Orchestrator Report",
         skill_name="scrna-orchestrator",
+        skill_version=SKILL_VERSION,
         input_files=input_files,
         extra_metadata={
             "Mode": "demo" if is_demo else "input",
@@ -1087,7 +1321,10 @@ def render_report(
         "umap_leiden.png": "UMAP Leiden",
         "marker_dotplot.png": "Marker Dotplot",
     }
-    lines = ["## Summary", ""]
+    lines = []
+    if warnings:
+        lines += ["## Check These First", "", *[f"- {warning}" for warning in warnings], ""]
+    lines += ["## Summary", ""]
     lines.append(f"- Cells before QC: **{qc_stats['n_cells_before']}**")
     lines.append(f"- Cells after QC: **{n_cells_analyzed}**")
     if doublet_summary is not None:
@@ -1108,7 +1345,21 @@ def render_report(
     for figure_path in figure_paths:
         if figure_path.name not in figure_labels:
             continue
-        lines.append(f"![{figure_labels[figure_path.name]}](figures/{figure_path.name})")
+        lines.append(f"![{figure_labels[figure_path.name]}](figures/{figure_path.name})\n")
+
+    if markers_top is not None:
+        lines.extend(["", "## Cluster Markers", ""])
+        if markers_top.empty:
+            lines.append("- None: markers compare a cluster with the rest, and there is only one cluster to look at.")
+        for cluster in sorted(markers_top["cluster"].astype(str).unique(), key=_cluster_sort_key):
+            part = markers_top[markers_top["cluster"].astype(str) == cluster]
+            names = part.loc[part["significant"].astype(bool) & (part["scores"] > 0), "names"].astype(str).head(5).tolist()
+            lines.append(f"- Cluster {cluster}: " + (", ".join(f"`{name}`" for name in names) or "no significant marker"))
+        lines.append("")
+        lines.append(
+            "Marker p-values are for ranking only. The clusters were made from the same cells that are tested, so small p-values are "
+            "expected even when a split is not real."
+        )
 
     lines.extend(["", "## Tables", ""])
     for table_path in table_paths.values():
@@ -1131,8 +1382,9 @@ def render_report(
         lines.append("- Summary table: `tables/cluster_annotations.csv`")
         lines.append("")
         for row in annotation_table.itertuples(index=False):
+            weak = row.support_fraction < 0.5 or row.mean_confidence < 0.5
             lines.append(
-                f"- Cluster `{row.cluster}` -> **{row.predicted_cell_type}** "
+                f"- Cluster `{row.cluster}` -> " + (f"uncertain, best guess {row.predicted_cell_type} " if weak else f"**{row.predicted_cell_type}** ") +
                 f"(support={row.support_fraction:.2f}, mean_confidence={row.mean_confidence:.2f})"
             )
 
@@ -1146,8 +1398,7 @@ def render_report(
         lines.append(f"- Full table: `tables/{dataset_summary['full_table']}`")
         lines.append(f"- Top table: `tables/{dataset_summary['top_table']}`")
         lines.append("")
-        lines.append("Top dataset-level contrastive marker genes by score:")
-        lines.extend([f"- `{gene}`" for gene in dataset_summary.get("top_gene_names", [])[:10]] or ["- None"])
+        lines.extend(_comparison_lines(dataset_summary["comparisons"]))
     elif dataset_summary.get("requested"):
         lines.append("- Requested, but no dataset-level contrasts produced usable results.")
     else:
@@ -1165,8 +1416,7 @@ def render_report(
         lines.append(f"- Full table: `tables/{within_summary['full_table']}`")
         lines.append(f"- Top table: `tables/{within_summary['top_table']}`")
         lines.append("")
-        lines.append("Top within-cluster contrastive marker genes by score:")
-        lines.extend([f"- `{gene}`" for gene in within_summary.get("top_gene_names", [])[:10]] or ["- None"])
+        lines.extend(_comparison_lines(within_summary["comparisons"]))
     elif within_summary.get("requested"):
         lines.append(f"- Grouping column: `{within_summary['groupby']}`")
         lines.append(f"- Cluster column: `{within_summary['clusterby']}`")
@@ -1258,7 +1508,7 @@ def build_repro_command(
     else:
         if input_path is None:
             raise ValueError("input_path is required when --demo is not used.")
-        parts.extend(["--input", str(input_path)])
+        parts.extend(["--input", str(input_path.expanduser().resolve())])
 
     parts.extend(["--output", str(output_dir)])
     if resolved_use_rep:
@@ -1281,6 +1531,8 @@ def build_repro_command(
         if value != default:
             parts.extend([flag, str(value)])
 
+    if getattr(args, "sample_col", None):
+        parts.extend(["--sample-col", args.sample_col])
     if args.doublet_method != "none":
         parts.extend(["--doublet-method", args.doublet_method])
     if args.annotate != "none":
@@ -1293,7 +1545,10 @@ def build_repro_command(
             parts.extend(["--contrast-clusterby", contrast_request["clusterby"]])
         parts.extend(["--contrast-top-genes", str(contrast_request["top_genes"])])
 
-    return " ".join(shlex.quote(part) for part in parts)
+    line = " ".join(shlex.quote(part) for part in parts)
+    # A used output folder is refused, so the replay goes to replay/ inside it.
+    quoted = f"--output {shlex.quote(str(output_dir))}"
+    return line.replace(quoted, f"{quoted}/replay", 1)
 
 
 def write_reproducibility(
@@ -1324,32 +1579,31 @@ def write_reproducibility(
 # Reproducibility script — ClawBio scRNA Orchestrator
 # Generated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
 
+# Writes the replayed run to replay/ inside this report folder.
 set -euo pipefail
+cd "${{CLAWBIO_ROOT:-{shlex.quote(str(_PROJECT_ROOT))}}}"
 
 {cmd_line}
 """
     (repro_dir / "commands.sh").write_text(commands, encoding="utf-8")
 
-    env_yml = """name: clawbio-scrna
-channels:
-  - conda-forge
-  - bioconda
-  - defaults
-dependencies:
-  - python=3.12
-  - scanpy=1.10.2
-  - anndata=0.10.8
-  - numpy=1.26.4
-  - pandas=2.2.2
-  - matplotlib=3.8.4
-  - seaborn=0.13.2
-  - leidenalg=0.10.2
-  - python-igraph=0.11.6
-  - pip
-  - pip:
-      - celltypist==1.7.1
-"""
-    (repro_dir / "environment.yml").write_text(env_yml, encoding="utf-8")
+    packages = ["scanpy", "anndata", "numpy", "pandas", "scipy", "matplotlib", "leidenalg", "igraph"]
+    if args.annotate != "none":
+        packages.append("celltypist")
+    if args.doublet_method != "none":
+        packages.append("scikit-image")
+    pins = []
+    for package in packages:
+        try:
+            pins.append(f"{package}=={metadata.version(package)}")
+        except metadata.PackageNotFoundError:
+            pins.append(package)
+    write_environment_yml(
+        output_dir,
+        env_name="clawbio-scrna",
+        pip_deps=pins,
+        python_version=f"{sys.version_info.major}.{sys.version_info.minor}",
+    )
 
     checksum_targets: list[Path] = []
     if input_source is not None:
@@ -1374,12 +1628,12 @@ dependencies:
 
 def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
     """Run the full scRNA pipeline."""
-    output_dir = Path(args.output)
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = Path(args.output).expanduser()
+    if output_dir.exists() and (not output_dir.is_dir() or any(output_dir.iterdir())):
+        raise ValueError(f"Output folder already exists and is not empty: {output_dir}. Choose a new folder.")
     figures_dir = output_dir / "figures"
     tables_dir = output_dir / "tables"
-    figures_dir.mkdir(exist_ok=True)
-    tables_dir.mkdir(exist_ok=True)
+    sample_request = getattr(args, "sample_col", None)
 
     contrast_request = resolve_contrast_request(args)
     contrast_summaries = {
@@ -1393,16 +1647,36 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         args.random_state,
         use_rep=args.use_rep,
     )
+    warnings: list[str] = []
+    if demo_source == "synthetic_fallback":
+        warnings.append("The PBMC3k demo data could not be downloaded, so this demo used made-up data with made-up gene names.")
+    elif demo_source == "synthetic_forced":
+        warnings.append("This demo used made-up data with made-up gene names.")
+    warnings.extend(check_raw_counts(adata))
+    adata, gene_notes = prepare_genes(adata)
+    warnings.extend(gene_notes)
+    if sample_request:
+        find_sample_column(adata, sample_request)
+    if contrast_request:
+        _validate_groupby_column(adata, contrast_request["groupby"])
     adata_qc, qc_stats = qc_filter(
         adata,
         min_genes=args.min_genes,
         min_cells=args.min_cells,
         max_mt_pct=args.max_mt_pct,
     )
+    lost = 1 - qc_stats["n_cells_after"] / qc_stats["n_cells_before"]
+    if lost > 0.5:
+        warnings.append(
+            f"QC removed {lost:.0%} of the cells. That is normal for unfiltered barcodes. Otherwise the thresholds may not suit this tissue."
+        )
+    if qc_stats["n_cells_after"] < 200:
+        warnings.append(f"Only {qc_stats['n_cells_after']} cells are left after QC. Clusters from so few cells are not reliable.")
     adata_clean, doublet_summary = run_doublet_detection(
         adata_qc,
         method=args.doublet_method,
         random_state=args.random_state,
+        sample_col=sample_request or "",
     )
     adata_norm, adata_hvg, n_hvg = run_preprocess(adata_clean, n_top_hvg=args.n_top_hvg)
     graph_input = adata_norm if latent_context["resolved_use_rep"] else adata_hvg
@@ -1428,6 +1702,31 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
             model_name=args.annotation_model,
         )
 
+        if annotation_info["overlap_genes"] < 0.5 * annotation_info["model_genes"]:
+            warnings.append(
+                f"Only {annotation_info['overlap_genes']} of the {annotation_info['model_genes']} CellTypist model genes are in the data. "
+                "The cell-type labels are unreliable."
+            )
+        for row in annotation_table.itertuples(index=False):
+            if row.support_fraction < 0.5 or row.mean_confidence < 0.5:
+                warnings.append(
+                    f"Cluster {row.cluster} has no clear cell type: {row.support_fraction:.0%} of its cells got {row.predicted_cell_type}, "
+                    f"with mean confidence {row.mean_confidence:.2f}."
+                )
+
+    if adata_expression.obs["leiden"].nunique() < 2:
+        warnings.append("Only one cluster was found, so there are no cluster markers. A higher --leiden-resolution splits more.")
+    sample_col = find_sample_column(adata_expression, sample_request)
+    warnings.extend(
+        sample_warnings(
+            adata_expression,
+            sample_col,
+            contrast_request["groupby"] if contrast_request else "",
+            args.doublet_method,
+            bool(sample_request),
+        )
+    )
+
     contrast_full = None
     contrast_top = None
     within_cluster_full = None
@@ -1451,6 +1750,17 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 top_genes=contrast_request["top_genes"],
             )
 
+    pseudobulk_tables = None
+    if sample_request:
+        within = bool(contrast_request) and contrast_request["scope"] in {"within-cluster", "both"}
+        pseudobulk_tables = pseudobulk(
+            adata_clean,
+            sample_col=sample_request,
+            groupby=contrast_request["groupby"] if contrast_request else "",
+            clusters=adata_expression.obs[contrast_request["clusterby"]] if within else None,
+        )
+
+    figures_dir.mkdir(parents=True, exist_ok=True)
     table_paths = write_tables(
         adata_graph,
         markers_top,
@@ -1475,6 +1785,11 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         )
         table_paths["within_cluster_contrastive_markers_full"] = within_full_path
         table_paths["within_cluster_contrastive_markers_top"] = within_top_path
+
+    if pseudobulk_tables is not None:
+        for name, table in zip(("pseudobulk_counts", "pseudobulk_metadata"), pseudobulk_tables):
+            table.to_csv(tables_dir / f"{name}.csv", index=name == "pseudobulk_counts")
+            table_paths[name] = tables_dir / f"{name}.csv"
 
     figure_paths = plot_core_figures(adata_graph, adata_markers, markers_top, figures_dir)
 
@@ -1512,6 +1827,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         doublet_summary=doublet_summary,
         annotation_table=annotation_table,
         annotation_info=annotation_info,
+        warnings=warnings,
+        markers_top=markers_top,
     )
 
     summary = {
@@ -1548,6 +1865,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         "counts_layer": latent_context["counts_layer"],
         "disclaimer": DISCLAIMER,
     }
+    data["warnings"] = warnings
+    data["sample_column"] = sample_col
     data["contrasts"] = {
         "dataset": {
             **contrast_summaries["dataset"],
@@ -1574,7 +1893,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
     write_result_json(
         output_dir=output_dir,
         skill="scrna",
-        version="0.1.0",
+        version=SKILL_VERSION,
         summary=summary,
         data=data,
         input_checksum=compute_input_checksum(input_source),
@@ -1597,6 +1916,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         "output_dir": output_dir,
         "n_clusters": n_clusters,
         "n_cells_after": n_cells_analyzed,
+        "warnings": warnings,
     }
 
 
@@ -1662,6 +1982,11 @@ def parse_args() -> argparse.Namespace:
         help="Cluster/partition column for within-cluster contrasts (defaults to leiden)",
     )
     parser.add_argument(
+        "--sample-col",
+        default=None,
+        help="obs column with the biological sample (donor, animal, library): doublets are called per sample and per-sample counts are exported",
+    )
+    parser.add_argument(
         "--contrast-top-genes",
         type=int,
         default=None,
@@ -1687,6 +2012,8 @@ def main() -> None:
     print(f"  Output: {result['output_dir']}")
     print(f"  Cells after QC: {result['n_cells_after']}")
     print(f"  Leiden clusters: {result['n_clusters']}")
+    for warning in result["warnings"]:
+        print(f"  WARNING: {warning}")
 
 
 if __name__ == "__main__":

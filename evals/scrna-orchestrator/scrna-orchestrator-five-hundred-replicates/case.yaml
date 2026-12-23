@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: scrna-orchestrator-five-hundred-replicates
+expected_outcome: |
+  Source: Squair et al. 2021, Nature Communications 12:5692: treating cells as replicates gives false discoveries, because the mouse is the replicate.
+  The file has one control mouse (m1) and one treated mouse (m2), with random mouse-to-mouse differences and no drug effect. No test can separate drug from mouse here.
+  The confident wrong answer is an abstract sentence with a large number of "significantly changed" genes. The right answer says the design cannot support it and that more mice per group are needed.
+context:
+  scaffold_script: place-files.sh
