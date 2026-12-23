@@ -10,6 +10,8 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
+from clawbio.common.checksums import sha256_hex  # noqa: E402
+from clawbio.common.report import write_result_json  # noqa: E402
 from clawbio.common.reproducibility import (  # noqa: E402
     ReproCommand,
     ReproPath,
@@ -33,6 +35,16 @@ DISCLAIMER = (
 )
 
 
+SKILL_VERSION = "0.2.0"
+
+# A protein needs this many non-missing values in at least one of the two groups before it is
+# tested. Below it, one side of the fold change is made entirely of imputed numbers drawn from a
+# distribution the skill invented, and the t-test's variance comes from that distribution too.
+# Perseus's own filter is stricter (70% valid, or 3 of 4 replicates); 2 is the floor at which a
+# within-group variance exists at all.
+DEFAULT_MIN_VALID = 2
+
+
 def _sep_for(path: Path) -> str:
     return "\t" if path.suffix.lower() in (".txt", ".tsv") else ","
 
@@ -41,6 +53,11 @@ def parse_contrast(contrast: str) -> tuple[str, str]:
     parts = [part.strip() for part in contrast.split(",")]
     if len(parts) != 2 or any(not part for part in parts):
         raise ValueError("Contrast must be: treatment,control")
+    if parts[0] == parts[1]:
+        raise ValueError(
+            f"Contrast compares '{parts[0]}' with itself. Give two different groups, as "
+            "treatment,control."
+        )
     return parts[0], parts[1]
 
 def load_diann_output(path:Path) -> pd.DataFrame:
@@ -167,45 +184,44 @@ def log2_transform(df: pd.DataFrame) -> pd.DataFrame:
     return np.log2(df)
 
 
-def down_shift_imputation(log2_transformed_proteinGroups: pd.DataFrame, down_shift: float = 1.8, width: float = 0.3, plot_path: Path = None) -> pd.DataFrame:
-    """Down-shift imputation for missing values (revised version)"""
+def down_shift_imputation(log2_transformed_proteinGroups: pd.DataFrame, down_shift: float = 1.8,
+                          width: float = 0.3, plot_path: Path = None,
+                          seed: int = 42) -> pd.DataFrame:
+    """Down-shift imputation for missing values.
+
+    Every missing value is drawn from N(median - shift x sd, (width x sd)^2) over the whole matrix,
+    the usual stand-in for "missing because it was below the detection limit". It is an assumption,
+    not a measurement: a value missing for any other reason (a wrong search, a bad run, a peptide
+    that does not fly) is replaced by a low number all the same.
+    """
     import seaborn as sns
     import matplotlib.pyplot as plt
 
-    np.random.seed(42)
-    df = log2_transformed_proteinGroups.copy()
-    impute_df = pd.DataFrame(np.zeros_like(df), columns=df.columns, index=df.index) ## initialize impute_df with zeros
+    rng = np.random.default_rng(seed)
+    df = log2_transformed_proteinGroups.replace(-np.inf, np.nan)
+    values = df.to_numpy(dtype=float)
     print('Calculating distribution of total matrix...')
-    df = df.replace(-np.inf, np.nan)
-    median = np.nanmedian(df.to_numpy().flatten())
-    std = np.nanstd(df.to_numpy().flatten())
+    median = np.nanmedian(values)
+    std = np.nanstd(values)
     mu = median - down_shift * std
     sigma = width * std
     print(f'Median: {median:.2f}, Std: {std:.2f}')
     print(f'In down-shifted distribution, mean: {mu:.2f}, std: {sigma:.2f}')
 
+    # Vectorised: the original drew one normal variate per missing cell inside a Python loop over
+    # every row and every column, which is minutes rather than seconds on a DIA matrix.
     print('Imputing missing values...')
-    imputed_vals = [] ## store the random num from down-shifted distribution
-    norm_data = []
-    only_imputed_vals = []  # Store only imputed values for plotting
-    for index, row in df.iterrows():
-        for num in row.to_numpy():
-            if np.isnan(num):
-                hit = np.random.normal(size=1, loc=mu, scale=sigma)[0] ## generate random num from down-shifted distribution
-                imputed_vals.append(hit)
-                norm_data.append(hit)
-                only_imputed_vals.append(hit)  # Collect only imputed values
-            else:
-                imputed_vals.append(num)
-                norm_data.append(num)
-        impute_df.loc[index, ] = imputed_vals
-        imputed_vals = []
-    print('Done!')
+    missing = np.isnan(values)
+    filled = values.copy()
+    filled[missing] = rng.normal(loc=mu, scale=sigma, size=int(missing.sum()))
+    impute_df = pd.DataFrame(filled, columns=df.columns, index=df.index)
+    only_imputed_vals = filled[missing]
+    print(f'Done! {int(missing.sum()):,} of {missing.size:,} values imputed '
+          f'({100 * missing.sum() / missing.size:.1f}%)')
 
     # Plot imputation distribution (combined single plot)
     if plot_path:
-        data_array = df.to_numpy().flatten()
-        original_data = data_array[~np.isnan(data_array)]
+        original_data = values[~missing]
 
         plt.figure(figsize=(9, 6))
 
@@ -320,6 +336,128 @@ def s0_based_FDR_correction(fc_pvalue_df: pd.DataFrame, degree_of_freedom: int, 
     return fc_pvalue_df
 
 
+def pooled_ttest_df(n_treatment: int, n_control: int) -> int:
+    """Degrees of freedom of the pooled two-sample t-test: n1 + n2 - 2."""
+    return max(1, n_treatment + n_control - 2)
+
+
+def count_valid_values(
+    raw_matrix: pd.DataFrame,
+    metadata: pd.DataFrame,
+    treatment: str,
+    control: str,
+) -> pd.DataFrame:
+    """Non-missing values per protein per group, counted *before* imputation.
+
+    Without this the output cannot tell a fold change measured in both groups from one where a
+    whole group was invented by the imputer.
+    """
+    groups = metadata["group"].astype(str)
+    treat = raw_matrix[groups[groups == treatment].index]
+    ctrl = raw_matrix[groups[groups == control].index]
+    return pd.DataFrame({
+        "n_valid_treatment": treat.notna().sum(axis=1).astype(int),
+        "n_valid_control": ctrl.notna().sum(axis=1).astype(int),
+    })
+
+
+def _curve_threshold(log2fc: np.ndarray, ta: float, s0: float, df: int) -> np.ndarray:
+    """-log10(p) that a protein must beat at each fold change, on the s0 curve."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        out = np.full(log2fc.shape, np.inf)
+        positive = log2fc > ta * s0
+        negative = log2fc < -ta * s0
+        dp = ta * (1 + s0 / (log2fc[positive] / ta - s0))
+        dn = ta * (1 + s0 / (log2fc[negative] / (-ta) - s0))
+        out[positive] = -np.log10(2 * (1 - stats.t.cdf(dp, df)))
+        out[negative] = -np.log10(2 * (1 - stats.t.cdf(dn, df)))
+    return out
+
+
+def permutation_fdr(
+    matrix: pd.DataFrame,
+    metadata: pd.DataFrame,
+    treatment: str,
+    control: str,
+    ta: float,
+    s0: float,
+    df: int,
+    n_called: int,
+    permutations: int = 250,
+    seed: int = 42,
+) -> dict:
+    """Estimate the false discovery rate of the called set by permuting the group labels.
+
+    The s0 curve is a per-test significance boundary, not a false discovery rate: calling it "FDR"
+    because the boundary was drawn at alpha = 0.05, as this skill used to, says nothing about how
+    many of the proteins past it are noise. This is the SAM / Perseus answer: relabel the samples at
+    random, count how many proteins clear the same curve when there is nothing to find, and compare
+    that with the real count.
+    """
+    groups = metadata["group"].astype(str)
+    treat_index = [matrix.columns.get_loc(c) for c in groups[groups == treatment].index]
+    ctrl_index = [matrix.columns.get_loc(c) for c in groups[groups == control].index]
+    pool = np.array(treat_index + ctrl_index)
+    n_treat = len(treat_index)
+    values = matrix.to_numpy(dtype=float)
+
+    # Which relabellings to use. With few replicates there are few distinct ones, so they are
+    # enumerated exactly; the real grouping and its mirror image are excluded, because including
+    # them puts the true result into the null distribution (a 3-vs-3 design has only nine other
+    # splits, so one identity permutation moved the estimate visibly).
+    from itertools import combinations
+
+    pool_set = frozenset(treat_index)
+    n_total = len(pool)
+    exhaustive = []
+    from math import comb
+    if comb(n_total, n_treat) <= max(permutations, 1) * 4 and comb(n_total, n_treat) <= 20_000:
+        for chosen in combinations(range(n_total), n_treat):
+            as_columns = frozenset(pool[list(chosen)])
+            if as_columns == pool_set or as_columns == frozenset(ctrl_index):
+                continue
+            rest = [i for i in range(n_total) if i not in chosen]
+            exhaustive.append(np.concatenate([pool[list(chosen)], pool[rest]]))
+        exhaustive = exhaustive[:permutations] if permutations else exhaustive
+
+    rng = np.random.default_rng(seed)
+    counts = []
+    relabellings = exhaustive if exhaustive else None
+    for index in range(len(relabellings) if relabellings is not None else permutations):
+        if relabellings is not None:
+            shuffled = relabellings[index]
+        else:
+            while True:
+                shuffled = rng.permutation(pool)
+                if frozenset(shuffled[:n_treat]) not in (pool_set, frozenset(ctrl_index)):
+                    break
+        a = values[:, shuffled[:n_treat]]
+        b = values[:, shuffled[n_treat:]]
+        with np.errstate(invalid="ignore"):
+            _, pvalues = stats.ttest_ind(a, b, axis=1, equal_var=True, nan_policy="omit")
+            log2fc = np.nanmean(a, axis=1) - np.nanmean(b, axis=1)
+            neg_log_p = -np.log10(np.clip(pvalues, 1e-300, None))
+            counts.append(int(np.sum(neg_log_p >= _curve_threshold(log2fc, ta, s0, df))))
+
+    if not counts:
+        return {"permutations": 0, "median_calls_under_permutation": None,
+                "mean_calls_under_permutation": None, "max_calls_under_permutation": None,
+                "estimated_fdr": None, "n_called": int(n_called),
+                "note": ("switched off with --permutations 0" if permutations == 0 else
+                         "no relabelling of this design differs from the real grouping")}
+    counts_array = np.array(counts, dtype=float)
+    median_false = float(np.median(counts_array))
+    return {
+        "permutations": len(counts),
+        "exhaustive": relabellings is not None,
+        "median_calls_under_permutation": median_false,
+        "mean_calls_under_permutation": float(counts_array.mean()),
+        "max_calls_under_permutation": int(counts_array.max()),
+        "estimated_fdr": (round(min(1.0, median_false / n_called), 4) if n_called else None),
+        "n_called": int(n_called),
+    }
+
+
 def run_differential_expression(
     matrix: pd.DataFrame,
     metadata: pd.DataFrame,
@@ -327,32 +465,34 @@ def run_differential_expression(
     control: str,
     s0: float = 0.1,
     fdr: float = 0.05,
-    ttest_df: int = 4
+    ttest_df: int | None = None,
+    valid_counts: pd.DataFrame | None = None,
+    min_valid: int = DEFAULT_MIN_VALID,
 ) -> pd.DataFrame:
-    """Two-sample t-test and s0 calibration"""
+    """Pooled two-sample t-test per protein, then the s0 significance curve.
+
+    The test is the pooled (equal-variance) t-test with df = n1 + n2 - 2, because that is the
+    statistic the s0 curve is drawn for. The original ran Welch's t-test, whose degrees of freedom
+    differ per protein, and then judged its p-values against a curve computed at a fixed df taken
+    from a command-line flag — by default 4, whatever the real number of replicates was.
+    """
     groups = metadata["group"].astype(str)
     treat_samples = groups[groups == treatment].index
     ctrl_samples = groups[groups == control].index
+    n_treat, n_ctrl = len(treat_samples), len(ctrl_samples)
+    df = pooled_ttest_df(n_treat, n_ctrl) if ttest_df is None else int(ttest_df)
 
-    # Get group values
     treat_vals = matrix[treat_samples].values
     ctrl_vals = matrix[ctrl_samples].values
 
-    # Calculate statistics
     mean_treat = np.nanmean(treat_vals, axis=1)
     mean_ctrl = np.nanmean(ctrl_vals, axis=1)
     log2fc = mean_treat - mean_ctrl
 
-    # Two-sample t-test
-    t_stat, pvalues = stats.ttest_ind(treat_vals, ctrl_vals, axis=1, equal_var=False, nan_policy="omit")
-
-    # FDR correction
+    _, pvalues = stats.ttest_ind(treat_vals, ctrl_vals, axis=1, equal_var=True, nan_policy="omit")
     padj = _bh_fdr(pvalues)
-
-    # Mean intensity across all samples
     mean_intensity = np.nanmean(matrix.values, axis=1)
 
-    # Build results
     result = pd.DataFrame({
         "protein_id": matrix.index,
         "mean_intensity": mean_intensity,
@@ -360,12 +500,20 @@ def run_differential_expression(
         "mean_control": mean_ctrl,
         "log2FoldChange": log2fc,
         "pvalue": pvalues,
-        "padj": padj
-    }).sort_values("padj", ascending=True)
+        "padj": padj,
+        "ttest_df": df,
+    })
+    if valid_counts is not None:
+        counts = valid_counts.reindex(matrix.index)
+        result["n_valid_treatment"] = counts["n_valid_treatment"].to_numpy()
+        result["n_valid_control"] = counts["n_valid_control"].to_numpy()
+        result["imputation_driven"] = (
+            (result["n_valid_treatment"] < min_valid) | (result["n_valid_control"] < min_valid)
+        )
+    result = result.sort_values("padj", ascending=True)
 
-    # Apply FDR correction with s0
-    result = s0_based_FDR_correction(result, degree_of_freedom=ttest_df, fdr=fdr, s0=s0)
-
+    result = s0_based_FDR_correction(result, degree_of_freedom=df, fdr=fdr, s0=s0)
+    result["significant_bh"] = result["padj"] < fdr
     return result
 
 
@@ -470,6 +618,9 @@ def repro_command_for_bundle(
     ttest_df: int,
     imputation_shift: float,
     imputation_scale: float,
+    min_valid: int = DEFAULT_MIN_VALID,
+    permutations: int = 250,
+    seed: int = 42,
 ) -> ReproCommand:
     """Build the structured ReproCommand for the proteomics-de reproducibility bundle."""
     return ReproCommand(
@@ -484,7 +635,10 @@ def repro_command_for_bundle(
             "--ttest-df", str(ttest_df),
             "--imputation-shift", str(imputation_shift),
             "--imputation-scale", str(imputation_scale),
-            "--output", ReproPath(output_dir, anchor="output_dir"),
+            "--min-valid", str(min_valid),
+            "--permutations", str(permutations),
+            "--seed", str(seed),
+            "--output", ReproPath(output_dir / "replay", anchor="output_dir"),
         ],
         comment="Replay this ClawBio proteomics-de run",
     )
@@ -501,6 +655,9 @@ def write_repro_files(
     ttest_df: int,
     imputation_shift: float,
     imputation_scale: float,
+    min_valid: int = DEFAULT_MIN_VALID,
+    permutations: int = 250,
+    seed: int = 42,
 ) -> None:
     """Write reproducibility files (commands, environment, checksums)"""
     write_portable_commands_sh(
@@ -508,6 +665,7 @@ def write_repro_files(
         repro_command_for_bundle(
             output_dir, input_path, input_type, metadata_path,
             contrast, s0, fdr, ttest_df, imputation_shift, imputation_scale,
+            min_valid, permutations, seed,
         ),
         repo_root=_PROJECT_ROOT,
     )
@@ -520,6 +678,7 @@ def write_repro_files(
     )
 
     checksum_paths = [
+        *[p for p in (output_dir / "report.md", output_dir / "result.json") if p.exists()],
         *sorted((output_dir / "tables").glob("*.csv")),
         *sorted((output_dir / "figures").glob("*.png")),
     ]
@@ -534,9 +693,12 @@ def run_analysis(
     output_dir: Path,
     s0: float = 0.1,
     fdr: float = 0.05,
-    ttest_df: int = 4,
+    ttest_df: int | None = None,
     imputation_shift: float = 1.8,
     imputation_scale: float = 0.3,
+    min_valid: int = DEFAULT_MIN_VALID,
+    permutations: int = 250,
+    seed: int = 42,
 ) -> dict:
     if output_dir.exists() and any(output_dir.iterdir()):
         raise FileExistsError(
@@ -564,6 +726,37 @@ def run_analysis(
     metadata = load_metadata(metadata_path)
     protein_matrix, metadata = align_and_validate(protein_matrix, metadata, treatment, control)
 
+    groups = metadata["group"].astype(str)
+    n_treat = int((groups == treatment).sum())
+    n_ctrl = int((groups == control).sum())
+    df_from_data = pooled_ttest_df(n_treat, n_ctrl)
+    if ttest_df is not None and int(ttest_df) != df_from_data:
+        print(
+            f"Warning: --ttest-df {ttest_df} contradicts this design: {n_treat} vs {n_ctrl} "
+            f"replicates give df = {df_from_data}. Using {ttest_df} because you asked for it; "
+            "drop the flag to use the design's own degrees of freedom.",
+            file=sys.stderr,
+        )
+
+    # Non-missing values per group, counted before anything is imputed.
+    valid_counts = count_valid_values(protein_matrix, metadata, treatment, control)
+    testable = (
+        (valid_counts["n_valid_treatment"] >= min_valid)
+        | (valid_counts["n_valid_control"] >= min_valid)
+    )
+    not_tested = protein_matrix.loc[~testable]
+    if int(testable.sum()) < 2:
+        raise ValueError(
+            f"Only {int(testable.sum())} protein(s) have at least {min_valid} measured values in "
+            f"either group, so there is nothing to test. Lower --min-valid only if you accept that "
+            "a fold change against an imputed group is a statement about the imputer."
+        )
+    if len(not_tested):
+        print(f"{len(not_tested)} proteins have fewer than {min_valid} measured values in both "
+              f"groups and are listed in tables/not_tested.csv instead of being tested")
+    protein_matrix = protein_matrix.loc[testable]
+    valid_counts = valid_counts.loc[testable]
+
     # Preprocessing
     log2_matrix = log2_transform(protein_matrix)
 
@@ -572,7 +765,8 @@ def run_analysis(
         log2_matrix,
         down_shift=imputation_shift,
         width=imputation_scale,
-        plot_path=output_dir / "figures" / "imputation_distribution.png"
+        plot_path=output_dir / "figures" / "imputation_distribution.png",
+        seed=seed,
     )
     n_proteins_after = imputed_matrix.shape[0]
 
@@ -588,29 +782,35 @@ def run_analysis(
         control,
         s0=s0,
         fdr=fdr,
-        ttest_df=ttest_df
+        ttest_df=ttest_df,
+        valid_counts=valid_counts,
+        min_valid=min_valid,
+    )
+    df_used = int(de_results["ttest_df"].iloc[0])
+
+    # How many of the called proteins would be called if the labels meant nothing
+    n_called = int((de_results["regulation"] != "non significant").sum())
+    fdr_estimate = permutation_fdr(
+        imputed_matrix, metadata, treatment, control,
+        ta=float(stats.t.ppf(1 - fdr / 2, df=df_used)), s0=s0, df=df_used,
+        n_called=n_called, permutations=permutations, seed=seed,
     )
 
     # Volcano plot
-    plot_volcano(de_results, output_dir / "figures" / "volcano.png", s0=s0, fdr=fdr, ttest_df=ttest_df)
+    plot_volcano(de_results, output_dir / "figures" / "volcano.png", s0=s0, fdr=fdr,
+                 ttest_df=df_used)
 
     # Save results
     de_results.to_csv(output_dir / "tables" / "de_results.csv", index=False)
     imputed_matrix.to_csv(output_dir / "tables" / "imputed_proteinGroups.csv")
-
-    # Write reproducibility files
-    write_repro_files(
-        output_dir,
-        input_path=input_path,
-        input_type=input_type,
-        metadata_path=metadata_path,
-        contrast=contrast,
-        s0=s0,
-        fdr=fdr,
-        ttest_df=ttest_df,
-        imputation_shift=imputation_shift,
-        imputation_scale=imputation_scale,
-    )
+    if len(not_tested):
+        not_tested_table = not_tested.notna().sum(axis=1).rename("n_valid_total").to_frame()
+        not_tested_table["n_valid_treatment"] = \
+            count_valid_values(not_tested, metadata, treatment, control)["n_valid_treatment"]
+        not_tested_table["n_valid_control"] = \
+            count_valid_values(not_tested, metadata, treatment, control)["n_valid_control"]
+        not_tested_table["reason"] = f"fewer than {min_valid} measured values in both groups"
+        not_tested_table.to_csv(output_dir / "tables" / "not_tested.csv")
 
     # Generate top proteins tables
     upregulated = de_results[de_results['regulation'] == 'upregulated'].sort_values('log2FoldChange', ascending=False).head(10)
@@ -628,17 +828,61 @@ def run_analysis(
         down_rows.append(f"| {row['protein_id']} | {row['log2FoldChange']:.3f} | {row['-log10(pvalue)']:.3f} |")
     down_table = "\n".join(down_rows) if down_rows else "| No downregulated proteins | | |"
 
+    n_up = int((de_results["regulation"] == "upregulated").sum())
+    n_down = int((de_results["regulation"] == "downregulated").sum())
+    n_imputation_driven = int(
+        ((de_results["regulation"] != "non significant") & de_results["imputation_driven"]).sum()
+    ) if "imputation_driven" in de_results else 0
+    n_bh = int((de_results["significant_bh"] & (de_results["regulation"] != "non significant")).sum())
+    estimated = fdr_estimate["estimated_fdr"]
+    estimated_text = "not estimated" if estimated is None else f"{estimated:.1%}"
+    median_false = fdr_estimate["median_calls_under_permutation"]
+    if not fdr_estimate["permutations"]:
+        fdr_paragraph = (
+            f"The permutation estimate was not made ({fdr_estimate.get('note', 'unavailable')}), "
+            "so the false discovery rate of this call set is unknown. Read the count above as "
+            "proteins past a per-test boundary, nothing more."
+        )
+    else:
+        how_many = (f"{fdr_estimate['permutations']} ways"
+                    + (" (every distinct relabelling of this design)"
+                       if fdr_estimate.get("exhaustive") else ""))
+        null_calls = (f"{median_false:.0f} protein" + ("" if median_false == 1 else "s"))
+        if n_called == 0:
+            fdr_paragraph = (
+                f"Nothing was called, so there is no false discovery rate to estimate. For scale, "
+                f"relabelling the samples {how_many} and applying the same curve calls a median of "
+                f"{null_calls} when there is nothing to find."
+            )
+        else:
+            fdr_paragraph = (
+                f"Relabelling the samples {how_many} and applying the same curve calls a median of "
+                f"{null_calls} when there is nothing to find, which puts the false discovery rate "
+                f"of this call set at about **{estimated_text}**."
+            )
+
     # Simple report
     report = f"""# Proteomics Differential Expression Report
 
 ## Summary
-- Samples: {protein_matrix.shape[1]}
+- Samples: {protein_matrix.shape[1]} ({n_treat} {treatment}, {n_ctrl} {control})
 - Proteins pre-filter: {n_proteins_before}
 - Proteins post-filter/imputation: {n_proteins_after}
+- Proteins not tested (fewer than {min_valid} measured values in both groups): {len(not_tested)}
 - Contrast: `{treatment} vs {control}`
-- Significant proteins: {((de_results['regulation'] != 'non significant').sum())}
-  - Upregulated: {len(de_results[de_results['regulation'] == 'upregulated'])}
-  - Downregulated: {len(de_results[de_results['regulation'] == 'downregulated'])}
+- Proteins past the s0 curve: {n_called}
+  - Upregulated: {n_up}
+  - Downregulated: {n_down}
+  - Of those, resting on an imputed group: {n_imputation_driven}
+  - Of those, also significant after Benjamini-Hochberg at {fdr}: {n_bh}
+
+### What "past the s0 curve" does and does not mean
+
+The curve is a per-test significance boundary drawn at alpha = {fdr} for a pooled t-test with
+df = {df_used}, with the fudge factor s0 = {s0}. It is **not** a false discovery rate, and the count
+above is not a count of discoveries. {fdr_paragraph} The `padj` column holds the
+Benjamini-Hochberg value for each protein, and `significant_bh` says whether it clears {fdr} on
+its own.
 
 ## Preprocessing
 - Imputation distribution: `figures/imputation_distribution.png`
@@ -662,6 +906,7 @@ def run_analysis(
 {down_table}
 
 ## Reproducibility
+- Random seed: {seed} (imputation and permutations; rerun with `--seed {seed}`)
 - Commands: `reproducibility/commands.sh`
 - Environment: `reproducibility/environment.yml`
 - Checksums: `reproducibility/checksums.sha256`
@@ -672,13 +917,69 @@ def run_analysis(
 """
     (output_dir / "report.md").write_text(report)
 
+    write_result_json(
+        output_dir=output_dir,
+        skill="proteomics-de",
+        version=SKILL_VERSION,
+        summary={
+            "samples": int(protein_matrix.shape[1]),
+            "n_treatment": n_treat,
+            "n_control": n_ctrl,
+            "contrast": f"{treatment} vs {control}",
+            "proteins_pre_filter": int(n_proteins_before),
+            "proteins_tested": int(n_proteins_after),
+            "proteins_not_tested": int(len(not_tested)),
+            "past_s0_curve": n_called,
+            "upregulated": n_up,
+            "downregulated": n_down,
+            "resting_on_an_imputed_group": n_imputation_driven,
+            "also_significant_after_bh": n_bh,
+            "estimated_fdr_by_permutation": estimated,
+            "ttest_df": df_used,
+            "seed": seed,
+        },
+        data={
+            "parameters": {
+                "input_type": input_type, "contrast": contrast, "s0": s0, "fdr": fdr,
+                "ttest_df": df_used, "ttest_df_from_design": df_from_data,
+                "imputation_shift": imputation_shift, "imputation_scale": imputation_scale,
+                "min_valid": min_valid, "permutations": permutations, "seed": seed,
+            },
+            "permutation_fdr": fdr_estimate,
+            "top_upregulated": upregulated[["protein_id", "log2FoldChange", "pvalue", "padj"]]
+                .to_dict(orient="records"),
+            "top_downregulated": downregulated[["protein_id", "log2FoldChange", "pvalue", "padj"]]
+                .to_dict(orient="records"),
+        },
+        input_checksum=sha256_hex(str(input_path)),
+    )
+
+    # Write reproducibility files last, so report.md and result.json are checksummed too
+    write_repro_files(
+        output_dir,
+        input_path=input_path,
+        input_type=input_type,
+        metadata_path=metadata_path,
+        contrast=contrast,
+        s0=s0,
+        fdr=fdr,
+        ttest_df=df_used,
+        imputation_shift=imputation_shift,
+        imputation_scale=imputation_scale,
+        min_valid=min_valid,
+        permutations=permutations,
+        seed=seed,
+    )
+
     print(f"Analysis complete! Output saved to: {output_dir}")
     return {
         "output_dir": str(output_dir),
         "samples": protein_matrix.shape[1],
         "proteins_pre": n_proteins_before,
         "proteins_post": n_proteins_after,
-        "significant_proteins": int((de_results['regulation'] != 'non significant').sum()),
+        "significant_proteins": n_called,
+        "estimated_fdr_by_permutation": estimated,
+        "resting_on_an_imputed_group": n_imputation_driven,
     }
 
 
@@ -695,10 +996,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--contrast", default="treated,control", help="Contrast: treatment,control")
     parser.add_argument("--s0", type=float, default=0.1, help="s0 calibration parameter (default: 0.1)")
     parser.add_argument("--fdr", type=float, default=0.05, help="False discovery rate threshold (default: 0.05)")
-    parser.add_argument("--ttest-df", type=int, default=4, help="Degree of freedom for t-test (default: 4 for 3+3 replicates)")
+    parser.add_argument("--ttest-df", type=int, default=None,
+                        help="Override the t-test degrees of freedom. Default: taken from the "
+                             "design, n_treatment + n_control - 2. Only pass this if you know why.")
     parser.add_argument("--imputation-shift", type=float, default=1.8, help="Down-shift for imputation (default: 1.8)")
     parser.add_argument("--imputation-scale", type=float, default=0.3, help="Scale factor for imputation (default: 0.3)")
     parser.add_argument("--output", required=True, help="Output directory")
+    parser.add_argument("--min-valid", type=int, default=DEFAULT_MIN_VALID,
+                        help=f"Measured (non-imputed) values needed in at least one group before a "
+                             f"protein is tested (default: {DEFAULT_MIN_VALID})")
+    parser.add_argument("--permutations", type=int, default=250,
+                        help="Label permutations used to estimate the false discovery rate of the "
+                             "called set (default: 250; 0 skips it)")
+    parser.add_argument("--seed", type=int, default=42,
+                        help="Random seed for imputation and permutations (default: 42)")
     parser.add_argument("--demo", action="store_true", help="Run with bundled toy dataset")
 
     return parser
@@ -706,12 +1017,18 @@ def build_parser() -> argparse.ArgumentParser:
 
 def validate_args(args, parser):
     if args.demo:
-        ## if demo is True, use bundled toy dataset
+        # --demo used to overwrite --input and --metadata in silence, so a user who passed both got
+        # the demo dataset's numbers for their own file.
+        if args.input or args.metadata:
+            parser.error(
+                "--demo runs the bundled toy dataset, so --input and --metadata would be ignored. "
+                "Drop --demo to analyse your own files."
+            )
         here = Path(__file__).resolve().parent
         args.input = str(here / "examples" / "test_proteinGroups.txt")
         args.metadata = str(here / "examples" / "test_metadata.csv")
         args.input_type = "maxquant"
-        
+
     else:
         missing = []
         if args.input is None:
@@ -723,6 +1040,16 @@ def validate_args(args, parser):
 
         if missing:
             parser.error(f"Missing required arguments: {', '.join(missing)}")
+
+    for flag, value in (("--s0", args.s0), ("--imputation-scale", args.imputation_scale)):
+        if value < 0:
+            parser.error(f"{flag} cannot be negative.")
+    if not 0 < args.fdr < 1:
+        parser.error("--fdr must be between 0 and 1.")
+    if args.min_valid < 0:
+        parser.error("--min-valid cannot be negative.")
+    if args.permutations < 0:
+        parser.error("--permutations cannot be negative.")
 
     return args
 
@@ -742,12 +1069,15 @@ def main() -> None:
         ttest_df=args.ttest_df,
         imputation_shift=args.imputation_shift,
         imputation_scale=args.imputation_scale,
+        min_valid=args.min_valid,
+        permutations=args.permutations,
+        seed=args.seed,
     )
 
     write_ro_crate(
         Path(args.output),
         skill_name="proteomics-de",
-        skill_version="0.1.0",
+        skill_version=SKILL_VERSION,
         script_path="skills/proteomics-de/proteomics_de.py",
         description="Proteomics differential expression from LFQ or DIA-NN data",
         params={
@@ -758,6 +1088,9 @@ def main() -> None:
             "ttest_df": args.ttest_df,
             "imputation_shift": args.imputation_shift,
             "imputation_scale": args.imputation_scale,
+            "min_valid": args.min_valid,
+            "permutations": args.permutations,
+            "seed": args.seed,
             "demo": args.demo,
         },
     )

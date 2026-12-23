@@ -268,13 +268,24 @@ def test_demo_output_matches_snapshot(tmp_path):
 # Proteomics Differential Expression Report
 
 ## Summary
-- Samples: 6
+- Samples: 6 (3 treated, 3 control)
 - Proteins pre-filter: 2383
-- Proteins post-filter/imputation: 2069
+- Proteins post-filter/imputation: 2032
+- Proteins not tested (fewer than 2 measured values in both groups): 37
 - Contrast: `treated vs control`
-- Significant proteins: 138
-  - Upregulated: 45
-  - Downregulated: 93
+- Proteins past the s0 curve: 214
+  - Upregulated: 66
+  - Downregulated: 148
+  - Of those, resting on an imputed group: 65
+  - Of those, also significant after Benjamini-Hochberg at 0.05: 52
+
+### What "past the s0 curve" does and does not mean
+
+The curve is a per-test significance boundary drawn at alpha = 0.05 for a pooled t-test with
+df = 4, with the fudge factor s0 = 0.1. It is **not** a false discovery rate, and the count
+above is not a count of discoveries. Relabelling the samples 18 ways (every distinct relabelling of this design) and applying the same curve calls a median of 5 proteins when there is nothing to find, which puts the false discovery rate of this call set at about **2.3%**. The `padj` column holds the
+Benjamini-Hochberg value for each protein, and `significant_bh` says whether it clears 0.05 on
+its own.
 
 ## Preprocessing
 - Imputation distribution: `figures/imputation_distribution.png`
@@ -289,33 +300,34 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 | Protein ID | log2FoldChange | -log10(pvalue) |
 |---|---:|---:|
-| P16522 | 12.509 | 5.345 |
-| Q12379 | 8.234 | 2.729 |
-| P09798 | 8.031 | 3.217 |
-| P42935 | 6.054 | 2.336 |
-| P06633 | 5.861 | 1.452 |
-| P53886 | 5.663 | 2.165 |
-| Q3E747 | 5.629 | 1.775 |
-| P14724 | 5.530 | 1.440 |
-| P53912;P25608;P54007 | 5.492 | 2.144 |
-| P31111 | 5.474 | 1.993 |
+| P16522 | 12.509 | 5.696 |
+| Q12379 | 8.234 | 3.691 |
+| P09798 | 8.031 | 3.277 |
+| P38042 | 6.817 | 1.852 |
+| P53886 | 6.432 | 3.506 |
+| P42935 | 6.293 | 2.674 |
+| Q3E747 | 5.729 | 2.291 |
+| P06633 | 5.353 | 2.267 |
+| P31111 | 5.119 | 2.287 |
+| P53068 | 5.083 | 1.556 |
 
 ### Top 10 Downregulated Proteins (by log2 fold change)
 
 | Protein ID | log2FoldChange | -log10(pvalue) |
 |---|---:|---:|
-| Q12341 | -9.621 | 4.294 |
-| P38210 | -7.432 | 2.567 |
-| P39004;P39003 | -7.085 | 1.839 |
-| P38238 | -6.099 | 3.672 |
-| P53978 | -5.936 | 3.098 |
-| Q03774 | -5.816 | 2.230 |
-| P38314 | -5.668 | 2.365 |
-| P34163 | -5.450 | 1.919 |
-| P15992 | -5.427 | 1.694 |
-| Q08723 | -5.425 | 3.365 |
+| Q12341 | -9.909 | 4.166 |
+| P39004;P39003 | -7.700 | 2.048 |
+| Q08723 | -6.679 | 2.573 |
+| P38210 | -6.484 | 3.008 |
+| P46962 | -6.263 | 3.303 |
+| Q03774 | -6.051 | 3.262 |
+| P34163 | -5.750 | 4.450 |
+| P38328 | -5.677 | 3.633 |
+| P18963 | -5.417 | 3.429 |
+| P53978 | -5.308 | 5.649 |
 
 ## Reproducibility
+- Random seed: 42 (imputation and permutations; rerun with `--seed 42`)
 - Commands: `reproducibility/commands.sh`
 - Environment: `reproducibility/environment.yml`
 - Checksums: `reproducibility/checksums.sha256`
@@ -323,6 +335,179 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 ## Disclaimer
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
+""", 'result.json': """\
+{
+  "skill": "proteomics-de",
+  "version": "0.2.0",
+  "completed_at": "<TIMESTAMP>",
+  "input_checksum": "sha256:a4092fbc536cf0d9",
+  "datasets": [],
+  "summary": {
+    "samples": 6,
+    "n_treatment": 3,
+    "n_control": 3,
+    "contrast": "treated vs control",
+    "proteins_pre_filter": 2383,
+    "proteins_tested": 2032,
+    "proteins_not_tested": 37,
+    "past_s0_curve": 214,
+    "upregulated": 66,
+    "downregulated": 148,
+    "resting_on_an_imputed_group": 65,
+    "also_significant_after_bh": 52,
+    "estimated_fdr_by_permutation": 0.0234,
+    "ttest_df": 4,
+    "seed": 42
+  },
+  "data": {
+    "parameters": {
+      "input_type": "maxquant",
+      "contrast": "treated,control",
+      "s0": 0.1,
+      "fdr": 0.05,
+      "ttest_df": 4,
+      "ttest_df_from_design": 4,
+      "imputation_shift": 1.8,
+      "imputation_scale": 0.3,
+      "min_valid": 2,
+      "permutations": 250,
+      "seed": 42
+    },
+    "permutation_fdr": {
+      "permutations": 18,
+      "exhaustive": true,
+      "median_calls_under_permutation": 5.0,
+      "mean_calls_under_permutation": 9.333333333333334,
+      "max_calls_under_permutation": 22,
+      "estimated_fdr": 0.0234,
+      "n_called": 214
+    },
+    "top_upregulated": [
+      {
+        "protein_id": "P16522",
+        "log2FoldChange": 12.508979035920726,
+        "pvalue": 2.01165712681574e-06,
+        "padj": 0.0011402555990120832
+      },
+      {
+        "protein_id": "Q12379",
+        "log2FoldChange": 8.23382147675926,
+        "pvalue": 0.00020372320974153022,
+        "padj": 0.02570312087013483
+      },
+      {
+        "protein_id": "P09798",
+        "log2FoldChange": 8.030795967650587,
+        "pvalue": 0.0005278962120125042,
+        "padj": 0.03437388318501997
+      },
+      {
+        "protein_id": "P38042",
+        "log2FoldChange": 6.816522921717638,
+        "pvalue": 0.01405260869558033,
+        "padj": 0.14582985885709676
+      },
+      {
+        "protein_id": "P53886",
+        "log2FoldChange": 6.431887981091386,
+        "pvalue": 0.00031222270440565,
+        "padj": 0.027386994976598716
+      },
+      {
+        "protein_id": "P42935",
+        "log2FoldChange": 6.292829576222077,
+        "pvalue": 0.0021204517120238806,
+        "padj": 0.0643098190870526
+      },
+      {
+        "protein_id": "Q3E747",
+        "log2FoldChange": 5.728729681438939,
+        "pvalue": 0.005114358456496184,
+        "padj": 0.09116119634737058
+      },
+      {
+        "protein_id": "P06633",
+        "log2FoldChange": 5.353008147384983,
+        "pvalue": 0.005412696989760689,
+        "padj": 0.0925460599505695
+      },
+      {
+        "protein_id": "P31111",
+        "log2FoldChange": 5.1190229583860365,
+        "pvalue": 0.005165787991029006,
+        "padj": 0.09127722780670383
+      },
+      {
+        "protein_id": "P53068",
+        "log2FoldChange": 5.083181642859067,
+        "pvalue": 0.02782658721267557,
+        "padj": 0.2109836761796894
+      }
+    ],
+    "top_downregulated": [
+      {
+        "protein_id": "Q12341",
+        "log2FoldChange": -9.908802199906038,
+        "pvalue": 6.825557869420455e-05,
+        "padj": 0.017336916988327955
+      },
+      {
+        "protein_id": "P39004;P39003",
+        "log2FoldChange": -7.70013599631708,
+        "pvalue": 0.008963177603272632,
+        "padj": 0.12230669325247902
+      },
+      {
+        "protein_id": "Q08723",
+        "log2FoldChange": -6.679179076288076,
+        "pvalue": 0.0026741763467904704,
+        "padj": 0.06966572226510559
+      },
+      {
+        "protein_id": "P38210",
+        "log2FoldChange": -6.483879845175693,
+        "pvalue": 0.000982523016979662,
+        "padj": 0.04345716817662179
+      },
+      {
+        "protein_id": "P46962",
+        "log2FoldChange": -6.262965856493317,
+        "pvalue": 0.000498149152781483,
+        "padj": 0.033741302615065784
+      },
+      {
+        "protein_id": "Q03774",
+        "log2FoldChange": -6.051063001754105,
+        "pvalue": 0.0005466409921826676,
+        "padj": 0.03437388318501997
+      },
+      {
+        "protein_id": "P34163",
+        "log2FoldChange": -5.749955109380206,
+        "pvalue": 3.5519957965144436e-05,
+        "padj": 0.012029425764195583
+      },
+      {
+        "protein_id": "P38328",
+        "log2FoldChange": -5.677021609100535,
+        "pvalue": 0.00023290053227447338,
+        "padj": 0.02570312087013483
+      },
+      {
+        "protein_id": "P18963",
+        "log2FoldChange": -5.4171365366520945,
+        "pvalue": 0.0003723744960097544,
+        "padj": 0.027386994976598716
+      },
+      {
+        "protein_id": "P53978",
+        "log2FoldChange": -5.307976083365073,
+        "pvalue": 2.2445976358505575e-06,
+        "padj": 0.0011402555990120832
+      }
+    ]
+  }
+}\
 """, 'ro-crate-metadata.json': """\
 {
   "@context": "https://w3id.org/ro/crate/1.1/context",
@@ -333,7 +518,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "datePublished": "<TIMESTAMP>",
       "name": "proteomics-de run",
       "description": "Proteomics differential expression from LFQ or DIA-NN data",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "license": {
         "@id": "https://spdx.org/licenses/MIT.html"
       },
@@ -360,10 +545,16 @@ ClawBio is a research and educational tool. It is not a medical device and does 
           "@id": "reproducibility/environment.yml"
         },
         {
+          "@id": "result.json"
+        },
+        {
           "@id": "tables/de_results.csv"
         },
         {
           "@id": "tables/imputed_proteinGroups.csv"
+        },
+        {
+          "@id": "tables/not_tested.csv"
         }
       ],
       "mentions": {
@@ -409,6 +600,10 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "@type": "File"
     },
     {
+      "@id": "result.json",
+      "@type": "File"
+    },
+    {
       "@id": "tables/de_results.csv",
       "@type": "File"
     },
@@ -417,10 +612,14 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "@type": "File"
     },
     {
+      "@id": "tables/not_tested.csv",
+      "@type": "File"
+    },
+    {
       "@id": "skills/proteomics-de/proteomics_de.py",
       "@type": "SoftwareSourceCode",
       "name": "proteomics-de",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "programmingLanguage": {
         "@id": "https://www.python.org/"
       }
@@ -453,7 +652,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "@id": "#ttest_df",
       "@type": "PropertyValue",
       "name": "ttest_df",
-      "value": "4"
+      "value": "None"
     },
     {
       "@id": "#imputation_shift",
@@ -466,6 +665,24 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "@type": "PropertyValue",
       "name": "imputation_scale",
       "value": "0.3"
+    },
+    {
+      "@id": "#min_valid",
+      "@type": "PropertyValue",
+      "name": "min_valid",
+      "value": "2"
+    },
+    {
+      "@id": "#permutations",
+      "@type": "PropertyValue",
+      "name": "permutations",
+      "value": "250"
+    },
+    {
+      "@id": "#seed",
+      "@type": "PropertyValue",
+      "name": "seed",
+      "value": "42"
     },
     {
       "@id": "#demo",
@@ -504,10 +721,16 @@ ClawBio is a research and educational tool. It is not a medical device and does 
           "@id": "reproducibility/environment.yml"
         },
         {
+          "@id": "result.json"
+        },
+        {
           "@id": "tables/de_results.csv"
         },
         {
           "@id": "tables/imputed_proteinGroups.csv"
+        },
+        {
+          "@id": "tables/not_tested.csv"
         }
       ],
       "object": [
@@ -533,10 +756,58 @@ ClawBio is a research and educational tool. It is not a medical device and does 
           "@id": "#imputation_scale"
         },
         {
+          "@id": "#min_valid"
+        },
+        {
+          "@id": "#permutations"
+        },
+        {
+          "@id": "#seed"
+        },
+        {
           "@id": "#demo"
         }
       ]
     }
   ]
 }\
+""", 'tables/not_tested.csv': """\
+Majority protein IDs,n_valid_total,n_valid_treatment,n_valid_control,reason
+P17898,1,1,0,fewer than 2 measured values in both groups
+Q12144,1,0,1,fewer than 2 measured values in both groups
+Q12748,1,1,0,fewer than 2 measured values in both groups
+P35197,1,0,1,fewer than 2 measured values in both groups
+P38114,1,0,1,fewer than 2 measured values in both groups
+P38230,1,1,0,fewer than 2 measured values in both groups
+P39518,1,0,1,fewer than 2 measured values in both groups
+P40481,1,0,1,fewer than 2 measured values in both groups
+P47135,1,0,1,fewer than 2 measured values in both groups
+P53177,2,1,1,fewer than 2 measured values in both groups
+P53885,2,1,1,fewer than 2 measured values in both groups
+Q04922,1,0,1,fewer than 2 measured values in both groups
+Q08822,1,0,1,fewer than 2 measured values in both groups
+Q12122,2,1,1,fewer than 2 measured values in both groups
+P00729,1,1,0,fewer than 2 measured values in both groups
+P07266,1,1,0,fewer than 2 measured values in both groups
+P14747,1,0,1,fewer than 2 measured values in both groups
+P25044,1,1,0,fewer than 2 measured values in both groups
+P33203,1,0,1,fewer than 2 measured values in both groups
+P33895,1,1,0,fewer than 2 measured values in both groups
+P36123,1,1,0,fewer than 2 measured values in both groups
+P38697,2,1,1,fewer than 2 measured values in both groups
+P47019,1,0,1,fewer than 2 measured values in both groups
+P19146,1,1,0,fewer than 2 measured values in both groups
+P25378,1,0,1,fewer than 2 measured values in both groups
+P36152,2,1,1,fewer than 2 measured values in both groups
+P40017,2,1,1,fewer than 2 measured values in both groups
+P40531,1,1,0,fewer than 2 measured values in both groups
+P53111,1,0,1,fewer than 2 measured values in both groups
+P20485,2,1,1,fewer than 2 measured values in both groups
+P53207,1,1,0,fewer than 2 measured values in both groups
+P00890,1,0,1,fewer than 2 measured values in both groups
+P20795,1,1,0,fewer than 2 measured values in both groups
+P30902,1,1,0,fewer than 2 measured values in both groups
+P40989,1,1,0,fewer than 2 measured values in both groups
+P25087,1,1,0,fewer than 2 measured values in both groups
+P32639,2,1,1,fewer than 2 measured values in both groups
 """})
