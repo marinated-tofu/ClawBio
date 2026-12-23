@@ -51,7 +51,7 @@ examples:
     result: 'report.md and checksums written'
   - ask: 'What microbes and resistance genes are in this sample?'
     skill: 'claw-metagenomics'
-    result: 'taxonomy, resistome and diversity report'
+    result: 'taxonomy, resistance genes and diversity report'
   - ask: 'Find recruiting trials for EGFR exon 19 lung cancer'
     skill: 'clinical-trial-finder'
     result: 'de-duplicated trial list and a CSV'
@@ -116,41 +116,28 @@ broken:
   # In every 100: 70.1, 46.0, 5.3, 3.9.
   left: [100, 70, 46, 5, 4]
   steps:
-    - {
-        figure: '100',
-        text: 'notebooks here stand for the 22,578 that the study collected from published medical research.',
-      }
-    - {
-        figure: '70',
-        text: 'list the software they need. The other 30 do not, so nobody could set them up automatically.',
-      }
-    - { figure: '46', text: 'could be set up. For 24 more, the software no longer installed.' }
-    - { figure: '5', text: 'ran to the end. The other 41 stopped with an error.' }
-    - { figure: '4', text: 'gave the same result as the original.' }
-  labels: { going: 'Still going', lost: 'Failed at this step' }
+    - { figure: '100', text: 'notebooks from biomedical papers.' }
+    - { figure: '70', text: 'declare their dependencies, the software they need.' }
+    - { figure: '46', text: 'install without errors.' }
+    - { figure: '5', text: 'run without errors.' }
+    - { figure: '4', text: 'reproduce the original results.' }
+  labels: { going: 'Passed', lost: 'Failed at this step' }
 same:
   labels:
-    {
-      medicine: 'Medicine',
-      first: 'First run',
-      second: 'Second run',
-      match: 'Match',
-      same: 'Same',
-      differs: 'Different',
-    }
-  answers: { avoid: 'Avoid', caution: 'Take care', standard: 'Usual dose', indeterminate: 'Not enough data' }
+    { medicine: 'Drug', first: 'First run', second: 'Second run', match: 'Match', same: 'Same', differs: 'Different' }
+  answers: { avoid: 'Avoid', caution: 'Caution', standard: 'Standard', indeterminate: 'Unclear' }
 rule:
   steps:
-    - figure: 'Clopidogrel needs a gene to work'
-      text: 'It is a blood thinner given after a heart attack or stroke. The body switches it on with an enzyme made by the gene CYP2C19. People with two copies of a variant called *2 cannot switch it on well, so guidelines say to avoid it if possible.'
-    - figure: 'PharmGx Reporter checks that gene'
-      text: 'This ClawBio skill reads CYP2C19 from a DNA test file, such as one from 23andMe. The guideline is in its code, where anyone can read it and test it.'
-    - figure: 'Every agent gives the same answer'
-      text: 'Claude Code, Codex and Cursor run the skill instead of answering from memory. The same DNA gets the same advice: avoid clopidogrel.'
+    - figure: 'CYP2C19 activates clopidogrel'
+      text: 'Clopidogrel prevents blood clots, and the enzyme CYP2C19 converts it to its active form. For poor metabolisers (*2/*2), CPIC guidelines say to avoid it if possible.'
+    - figure: 'PharmGx Reporter applies the guideline'
+      text: 'The skill reads CYP2C19 from 23andMe or AncestryDNA data. An LLM alone may use outdated guidelines or misclassify star alleles.'
+    - figure: 'Agent-agnostic'
+      text: 'The skill runs the same whether Claude Code, Codex or Cursor invokes it.'
   medicine: 'Clopidogrel'
   people:
-    - { gene: 'CYP2C19 works', result: 'Switched on', works: true }
-    - { gene: 'Two copies of *2', result: 'May not work', works: false }
+    - { gene: 'Normal metaboliser', result: 'Activated', works: true }
+    - { gene: 'Poor metaboliser (*2/*2)', result: 'Reduced effect', works: false }
   file: 'pharmgx_reporter.py'
   code: ['"Poor Metabolizer": ["*2/*2", …]', '"Clopidogrel": {', '  "poor_metabolizer": "avoid"', '}']
   agents: ['Claude Code', 'Codex', 'Cursor']
@@ -190,20 +177,20 @@ const count = (v: number | undefined): string => (v === undefined ? '?' : v.toLo
 const stars = (repo: string): string => count(projects.numbers[repo]?.stars)
 const forks = (repo: string): string => count(projects.numbers[repo]?.forks)
 const open = [
-  { title: 'Runs on your machine', text: 'Your genome is analysed locally. Skills that send data to an outside service are labelled, and run only when you call them.', art: 'lock', size: 'big' },
-  { title: 'Free to use and change', text: '', word: 'MIT' },
-  { title: 'One folder per skill', text: 'Use one, or all of them.', art: 'folder' },
-  { title: `${passing.pass} of ${passing.total} public tests pass`, text: `${benchDate}, ${benchRows} of ${n.skills} skills. The suite reports an overall FAIL: nutrigx-advisor fell from 10/10 to 0/10.`, tests: passing, size: 'wide', links: [{ text: 'View leaderboard', href: '/benchmarks/' }] },
-  { title: 'Built on OpenClaw', text: 'Any OpenClaw-compatible agent can call it.', art: 'claw' },
+  { title: 'Local-first by default', text: 'Your genome is analysed on your machine. Skills that transmit data to external services are clearly labelled and run only when you invoke them.', art: 'lock', size: 'big' },
+  { title: 'Open-source, free, community-driven', text: '', word: 'MIT' },
+  { title: 'Modular', text: 'Each skill is a self-contained directory.', art: 'folder' },
+  { title: `${passing.pass} of ${passing.total} public tests pass`, text: `${benchDate}, ${benchRows} of ${n.skills} skills. The suite currently reports an overall FAIL: nutrigx-advisor regressed from 10/10 to 0/10.`, tests: passing, size: 'wide', links: [{ text: 'View leaderboard', href: '/benchmarks/' }] },
+  { title: 'Built on OpenClaw', text: 'The bioinformatics catalogue any OpenClaw-compatible agent can call.', art: 'claw' },
   { title: 'Equity-aware', text: 'Built-in support for underrepresented populations.', art: 'crowd' },
-  { title: 'A Claude Code plugin', text: 'Two commands install every skill.', code: ['/plugin marketplace add ClawBio/ClawBio', '/plugin install clawbio'], size: 'wide' },
+  { title: 'Claude Code plugin', text: 'Install with two commands.', code: ['/plugin marketplace add ClawBio/ClawBio', '/plugin install clawbio'], size: 'wide' },
 ] satisfies Card[]
 const showcase = [
-  { title: 'PharmGx Reporter', text: 'How your genes may affect common medicines.', art: 'pill', link: '/docs/skills/pharmgx-reporter' },
-  { title: 'NutriGx Advisor', text: 'Personalised nutrition from consumer genetic data.', art: 'flask', link: '/docs/skills/nutrigx' },
-  { title: 'GWAS Lookup', text: 'One variant, looked up in 9 genomic databases.', art: 'peaks', link: '/docs/skills/gwas-lookup' },
-  { title: 'GWAS polygenic risk', text: 'Polygenic risk scores for 6 traits.', art: 'dna', link: '/docs/skills/gwas-prs' },
-  { title: 'Equity Scorer', text: 'How diverse a dataset is, from a VCF or ancestry data.', art: 'crowd', link: '/docs/skills/equity-scorer' },
+  { title: 'PharmGx Reporter', text: 'Pharmacogenomic report from 23andMe or AncestryDNA data.', art: 'pill', link: '/docs/skills/pharmgx-reporter' },
+  { title: 'NutriGx Advisor', text: 'Personalised nutrition report from consumer genetic data.', art: 'flask', link: '/docs/skills/nutrigx' },
+  { title: 'GWAS Lookup', text: 'Federated variant lookup across 9 genomic databases.', art: 'peaks', link: '/docs/skills/gwas-lookup' },
+  { title: 'GWAS polygenic risk', text: 'Polygenic risk scores from the PGS Catalog across 6 traits.', art: 'dna', link: '/docs/skills/gwas-prs' },
+  { title: 'Equity Scorer', text: 'Diversity and equity metrics from VCF or ancestry data.', art: 'crowd', link: '/docs/skills/equity-scorer' },
   { title: `${n.moreSkills} more skills`, text: 'Search the full catalogue by name or theme.', art: 'grid', link: '/docs/skills/' },
 ] satisfies Card[]
 const library = `${n.skills} skills in ${towers.length} themes: ${towers.map((t) => `${t.name} ${t.skills}`).join(', ')}.`
@@ -226,35 +213,35 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 <SourceBelt :sources="$frontmatter.sources" label="Evidence sources" />
 
-## {{ n.skills }} skills, {{ n.demo }} with runnable demo data {#skills}
+## {{ n.skills }} skills, {{ n.demo }} with runnable demo data {#skills .cb-lead}
 
-Each one teaches your AI agent a biology job, such as checking how your genes affect a medicine.
+Skills include demo data so you can try them immediately without your own files.
 
 <SkillSkyline :towers="towers" :examples="$frontmatter.examples" :agents="$frontmatter.agents" :labels="{ ...$frontmatter.skyline, ...$frontmatter.prompt, summary: library }" />
 
 <PixelCards :cards="showcase" layout="row" />
 
-## Reproducing bioinformatics analyses is broken {#broken}
+## Reproducing bioinformatics analyses is broken {#broken .cb-lead}
 
-When scientists publish a discovery, they often share the code behind it in a file called a notebook. Anyone should be able to run it and get the same result. One study tried.
+Dependency hell, broken links to reference data, hardcoded paths. A 2024 study tried to re-run 22,578 notebooks of analysis code from biomedical papers.
 
 <ScrollScene :steps="$frontmatter.broken.steps" v-slot="{ step }">
 <NotebookField :left="$frontmatter.broken.left" :step="step" :labels="$frontmatter.broken.labels" />
 </ScrollScene>
 
-Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigascience/giad113). Numbers are rounded to every 100 notebooks.
+Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigascience/giad113). Per 100 notebooks, rounded.
 
-## With ClawBio, the same DNA gets the same answer {#replay .cb-proof}
+## Reproducible with ClawBio {#replay .cb-proof .cb-lead}
 
-[PharmGx Reporter](/docs/skills/pharmgx-reporter) is a skill that checks how your genes affect medicines. We ran it twice on one person's public DNA file. If the two reports disagreed, you could not trust either.
+Many skills export replay bundles with commands, environment metadata, and output checksums so runs can be rechecked without the original agent session.
 
-<SameAnswer :medicines="replay.medicines" :labels="$frontmatter.same.labels" :answers="$frontmatter.same.answers" :total="`${replay.same} of ${replay.total} medicines got the same answer`" />
+<SameAnswer :medicines="replay.medicines" :labels="$frontmatter.same.labels" :answers="$frontmatter.same.answers" :total="`PharmGx Reporter demo, run twice: ${replay.same} of ${replay.total} drugs have the same result`" />
 
-Each report is saved with the exact commands and a fingerprint of every file, so anyone can run it again and check. Run on 23 Dec 2026; only the time printed on the report changed. Some other skills need extra tools or your original files to repeat a run. ClawBio is a research tool, not medical advice.
+[PharmGx Reporter](/docs/skills/pharmgx-reporter) on its demo genotype file, 23 Dec 2026. Only the timestamp differs. Exact files vary by skill, and some replays still require local tools or original inputs.
 
-## Written by researchers. _Run by any AI agent._ {#why}
+## Domain expertise _any agent can call_ {#why .cb-lead}
 
-Skill authors include researchers at Imperial College London, the UK Dementia Research Institute and EMBL-EBI. Here is what one skill knows.
+ChatGPT and Claude are smart generalists. ClawBio skills are domain experts' proven pipelines, with authors from EMBL-EBI, Imperial College London and the UK Dementia Research Institute.
 
 <ScrollScene :steps="$frontmatter.rule.steps" v-slot="{ step }">
 <DrugRule :rule="$frontmatter.rule" :step="step" />
@@ -268,7 +255,7 @@ Source: [CPIC guideline for CYP2C19 and clopidogrel, 2022](https://pmc.ncbi.nlm.
 
 ## Genomics skills, in your editor {#mcp .cb-editor}
 
-Every skill is a plain [Agent Skills](https://agentskills.io) folder. Install the library once, then ask your agent in your own words.
+Every ClawBio skill is a plain [Agent Skills](https://agentskills.io) folder. Any editor that reads Agent Skills can load it.
 
 ::: code-group
 
@@ -306,17 +293,17 @@ Other editors: copy or symlink the skill folders you need into `~/.agents/skills
 
 <!--@include: ../.vitepress/parts/pharmgx-files.md-->
 
-- **{{ n.cli }} of {{ n.skills }} skills** also run from the command line
+- **{{ n.skills }} skills**, {{ n.cli }} with a deterministic CLI entry point
 - **Demo data included**, your files only when you pass them
-- **Local-first**. No server, no hosted endpoint
+- **Local-first**. No server, no hosted endpoint, by design
 - **New in [v0.7.0](/releases/v0.7.0/)**: installs as a Claude Code plugin
 
 [What is new in v0.7.0](/releases/v0.7.0/){.md-button .md-button--primary}
 [Release notes](https://github.com/ClawBio/ClawBio/releases/tag/v0.7.0){.md-button}
 
-## Built in the open by a global community {#contributors}
+## Built in the open by a global community {#contributors .cb-lead}
 
-More than {{ n.contributors }} contributors from labs around the world. Every rex is one of them.
+More than {{ n.contributors }} contributors from labs around the world have shipped skills, fixes, and benchmarks into ClawBio. Every skill is a piece of someone's domain expertise, frozen into reproducible code that any agent can call.
 
 <ContributorHerd :people="people" :labels="$frontmatter.herd" />
 
@@ -375,7 +362,7 @@ Open-source biology skill repos from Stanford, Imperial, and the community.
 
 ## Build agentic bioinformatics with us {#events .cb-centre}
 
-Join a hackathon, workshop or meetup.
+Follow the official calendar to join hackathons, workshops and meetups.
 
 [Follow ClawBio on Luma](https://luma.com/clawbio){.md-button .md-button--primary}
 
@@ -388,7 +375,7 @@ NutriGx Advisor, a community-contributed skill, running locally on raw genetic d
 
 ## Get started in 30 seconds {#start .cb-call}
 
-Install it, then run `clawbio run pharmgx --demo` to see your first report.
+Install with pip or through your AI agent, then run `clawbio run pharmgx --demo`.
 
 <InstallBar :ways="$frontmatter.install.ways.filter((w) => w.name !== 'conda')" :labels="$frontmatter.install.labels" />
 
