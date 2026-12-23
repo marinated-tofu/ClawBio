@@ -13,6 +13,8 @@ const RADIUS = 0.17
 const RUNGS = 18
 /** The seconds from a finished helix to the burst: it coils, beats, and shrinks from `SHRINK` on. */
 export const FINALE = 2.1
+/** The canvas has one pixel for this many of the page's, each way: a quarter of the painting. */
+const COARSE = 2
 const COILED = 0.8
 const SHRINK = 1.75
 /** Seconds the sparks fly. */
@@ -133,13 +135,14 @@ export function startChromosome(canvas: HTMLCanvasElement, stage: () => Stage): 
     brush.globalAlpha = 0.72 * strength
     brush.fillStyle = inks.ground
     brush.fillRect(0, 0, width, height)
-    const glow = brush.createRadialGradient(middle.x, middle.y, 0, middle.x, middle.y, tall * 0.75)
+    const reach = tall * 0.75
+    const glow = brush.createRadialGradient(middle.x, middle.y, 0, middle.x, middle.y, reach)
     glow.addColorStop(0, inks.accent)
     // The same colour without its strength: plain `transparent` is black, which greys a light page.
     glow.addColorStop(1, /^#[\da-f]{6}$/iu.test(inks.accent) ? `${inks.accent}00` : 'transparent')
     brush.globalAlpha = 0.34 * strength
     brush.fillStyle = glow
-    brush.fillRect(0, 0, width, height)
+    brush.fillRect(middle.x - reach, middle.y - reach, reach * 2, reach * 2)
   }
   const paintHelix = (at: Scene): void => {
     const { middle, tall, width, cell } = at
@@ -196,16 +199,23 @@ export function startChromosome(canvas: HTMLCanvasElement, stage: () => Stage): 
   }
   const paint = (): void => {
     const seen = stage()
-    const cell = Math.max(3, Math.round(seen.tall / ROWS))
+    const cell = COARSE * Math.max(2, Math.round(seen.tall / ROWS / COARSE))
     const { x, y } = seen.middle
     // On the grid, as every pixel is.
     const at = { ...seen, cell, middle: { x: Math.round(x / cell) * cell, y: Math.round(y / cell) * cell } }
     if (blank) {
       read()
     }
-    // Setting the size clears the canvas too.
-    canvas.width = at.width
-    canvas.height = at.height
+    const [wide, high] = [Math.ceil(at.width / COARSE), Math.ceil(at.height / COARSE)]
+    if (canvas.width !== wide || canvas.height !== high) {
+      // A new size gives the canvas new memory, so it is set only when it changes.
+      canvas.width = wide
+      canvas.height = high
+      canvas.style.width = `${String(wide * COARSE)}px`
+      canvas.style.height = `${String(high * COARSE)}px`
+    }
+    brush.setTransform(1 / COARSE, 0, 0, 1 / COARSE, 0, 0)
+    brush.clearRect(0, 0, wide * COARSE, high * COARSE)
     if (sparks !== undefined) {
       paintSparks(at, sparks)
     } else if (part > 0) {

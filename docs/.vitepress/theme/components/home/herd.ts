@@ -68,6 +68,10 @@ const HOT = 50
 /** The rain gets heavier: one more snack a drop for each of this much heat, up to `POUR` at once. */
 const HEAVIER = 6
 const POUR = 6
+/** The longest step in seconds. On a slow screen the herd skips ahead rather than slow down. */
+const LONGEST = 0.25
+/** How tall an evolved rex and its crown are, to its usual height. */
+const GROWN = 2.5
 /** Seconds a rex stays evolved. */
 const EVOLVED = 7
 /** Seconds a snack is there to see before it is eaten, for a visitor who prefers reduced motion. */
@@ -133,11 +137,12 @@ export function startHerd({ pen, snack, gene, canvas, rexes, words, onChoose, on
   let clear = edges()
   /** The highest a rex may stand at `toX`: on the grass, below the words or beside them. */
   const highest = (w: Walker): number => {
+    const tall = w.height * (w.evolved > 0 ? GROWN : 1)
     if (!clear) {
-      return Math.max(w.height + 34, height * HORIZON)
+      return Math.min(Math.max(tall + 34, height * HORIZON), height - 30)
     }
     const beside = w.toX - w.width / 2 > clear.right
-    return Math.min((beside ? height * 0.2 : clear.bottom + 16) + w.height + 22, height - 30)
+    return Math.min((beside ? height * 0.2 : clear.bottom + 16) + tall + 22, height - 30)
   }
   const spot = (w: Walker): void => {
     w.toX = w.width / 2 + rand() * (width - w.width)
@@ -180,7 +185,7 @@ export function startHerd({ pen, snack, gene, canvas, rexes, words, onChoose, on
   const aim = (w: Walker, target: Snack): void => {
     w.snack = target
     w.toX = target.spot.x + (w.x < target.spot.x ? -1 : 1) * w.width * 0.42
-    w.toY = Math.max(w.height, Math.min(height - 6, target.spot.y + 2))
+    w.toY = Math.max(w.height * (w.evolved > 0 ? GROWN : 1), Math.min(height - 6, target.spot.y + 2))
     w.element.classList.remove('running')
     place(w)
     w.body.classList.toggle('flip', target.spot.x < w.x)
@@ -294,7 +299,9 @@ export function startHerd({ pen, snack, gene, canvas, rexes, words, onChoose, on
     const from = stage().middle
     for (const w of walkers) {
       // On its far side, so that the herd spreads out.
-      const to = ahead(w, w.x < from.x ? -1 : 1)
+      const beside = ahead(w, w.x < from.x ? -1 : 1)
+      // Low enough for the rex to grow there and stay in the pen.
+      const to = { x: beside.x, y: Math.max(beside.y, Math.min(height - 8, w.height * GROWN)) }
       const flight = { at: arc(from, to, height * (0.2 + Math.random() * 0.4)), seconds: 0.8 + Math.random() * 0.9 }
       const piece = serve(pen, gene, to, { gene: true, flight })
       piece.element.style.zIndex = String(IN_FRONT + 2)
@@ -359,7 +366,7 @@ export function startHerd({ pen, snack, gene, canvas, rexes, words, onChoose, on
   }
   const tick = (now: number): void => {
     frame = requestAnimationFrame(tick)
-    const dt = Math.min(0.05, (now - last) / 1000)
+    const dt = Math.min(LONGEST, (now - last) / 1000)
     last = now
     rain(dt)
     for (const [i, w] of walkers.entries()) {

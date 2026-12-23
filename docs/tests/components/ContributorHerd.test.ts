@@ -37,7 +37,12 @@ const snacks = (w: VueWrapper): Element[] => [...(w.element as Element).querySel
 /** A stand-in for the canvas's brush, which happy-dom lacks: its fillRect. */
 const canvas = (): Mock => {
   const fillRect = vi.fn<() => void>()
-  const brush = { fillRect, createRadialGradient: () => ({ addColorStop: vi.fn<() => void>() }) }
+  const brush = {
+    fillRect,
+    setTransform: vi.fn<() => void>(),
+    clearRect: vi.fn<() => void>(),
+    createRadialGradient: () => ({ addColorStop: vi.fn<() => void>() }),
+  }
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(brush as unknown as RenderingContext)
   return fillRect
 }

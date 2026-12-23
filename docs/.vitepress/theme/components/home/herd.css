@@ -145,6 +145,7 @@
 }
 
 .chromosome {
+  image-rendering: pixelated;
   position: relative;
   display: block;
   pointer-events: none;
