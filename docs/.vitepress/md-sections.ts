@@ -1,6 +1,6 @@
 // Pages with `sections: true` in their front matter (the landing page) are laid out in full-width
 // bands: everything from one `##` heading to the next goes in a <section class="cb-section">. A
-// heading's own classes (`## Title {.cb-split}`) move to its section, so the Markdown says how a
+// heading's own classes (`## Title {.cb-lead}`) move to its section, so the Markdown says how a
 // band is laid out and the theme's styles.css has the layouts.
 import type { MarkdownRenderer } from 'vitepress'
 

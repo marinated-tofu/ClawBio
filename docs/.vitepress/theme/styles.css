@@ -648,6 +648,28 @@
   font-size: var(--cb-font-size-17-6);
 }
 
+/* the heading and its introduction side by side, across the whole band */
+@media (width >= 960px) {
+  .cb-lead {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--cb-space-48);
+  }
+
+  .cb-lead > * {
+    grid-column: 1 / -1;
+  }
+
+  .vp-doc .cb-lead > h2 {
+    grid-column: 1;
+  }
+
+  .vp-doc .cb-lead > h2 + p {
+    grid-column: 2;
+    align-self: end;
+  }
+}
+
 .vp-doc .cb-section > :last-child {
   margin-bottom: 0;
 }
@@ -688,23 +710,6 @@
 }
 
 @media (width >= 960px) {
-  /* two columns: lists, code and the paragraph after them take one each, all else the full width */
-  .cb-split {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--cb-space-24);
-    align-items: start;
-  }
-
-  .vp-doc .cb-split > * {
-    grid-column: 1 / -1;
-  }
-
-  .vp-doc.vp-doc .cb-split > :is(ul, div[class*='language-'], ul + p) {
-    grid-column: auto;
-    margin: var(--cb-space-16) 0 var(--cb-space-20);
-  }
-
   /* a table beside the words */
   .cb-beside {
     display: grid;
@@ -759,10 +764,9 @@
 
 .vp-doc .hero .cb-actions {
   justify-content: center;
-  margin-top: var(--cb-space-24);
 }
 
-.vp-doc .hero .install {
+.vp-doc .hero :is(.install, .cb-actions) {
   margin-top: var(--cb-space-32);
 }
 

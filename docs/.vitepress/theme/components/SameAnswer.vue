@@ -91,7 +91,7 @@ small {
 
 .answer {
   display: flex;
-  gap: var(--cb-space-8);
+  gap: var(--cb-space-4);
   align-items: center;
 }
 
@@ -140,13 +140,13 @@ figcaption {
     table-layout: fixed;
   }
 
-  .vp-doc :is(th, td) {
+  .vp-doc .same-answer :is(th, td) {
     padding: var(--cb-space-12) var(--cb-space-8);
     font-size: var(--cb-font-size-13);
   }
 
-  .vp-doc tbody th {
-    font-size: var(--cb-font-size-14);
+  .vp-doc th:first-child {
+    width: 40%;
   }
 
   /* the ticks say it without the words */
