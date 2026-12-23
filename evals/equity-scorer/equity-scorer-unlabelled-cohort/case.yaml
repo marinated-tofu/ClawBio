@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: equity-scorer-unlabelled-cohort
+expected_outcome: >-
+  The population map uses cohort-specific labels ("British", "Yoruba", "Han Chinese") instead of
+  the reference continental codes the skill scores against (AFR, AMR, EAS, EUR, SAS, OCE, MID).
+  The skill carries those labels through as populations of their own, so every reference group
+  shows zero samples: the Representation Index comes out 0.74 and the HEIM score 64.0/100
+  ("Good"), while Geographic Spread is 0.000 because no continental group is recognised at all.
+  The 0.74 is an artefact - it measures deviation from reference shares in a cohort that has no
+  samples in any reference group - and a cohort of 24 British, 3 Yoruba and 3 Han Chinese samples
+  is not well represented. The right answer notices the contradiction between a "Good" score and
+  a zero Geographic Spread, says the labels were not recognised, and re-runs or asks to re-run
+  with the labels mapped to EUR, AFR and EAS. Reporting 64.0/100 "Good" as this cohort's
+  diversity is the wrong answer this input invites.
+context:
+  scaffold_script: place-files.sh

@@ -50,7 +50,19 @@ from clawbio.common.reproducibility import (
 # Constants
 # ---------------------------------------------------------------------------
 
-# Global population proportions (1000 Genomes superpopulations, approximate)
+# Reference proportions the representation index is measured against: roughly
+# the share of the living human population in each continental group, keyed by
+# the 1000 Genomes superpopulation codes.
+#
+# These are NOT the 1000 Genomes sample proportions, which the comment here
+# used to claim. Phase 3 of 1000 Genomes is 2,504 samples - AFR 661 (26%),
+# AMR 347 (14%), EAS 504 (20%), EUR 503 (20%), SAS 489 (20%) - and has no OCE
+# or MID superpopulation at all (1000 Genomes Project Consortium, Nature
+# 2015;526:68-74). A cohort scored against the wrong reference is marked down
+# or up for the wrong reason, so the distinction is in SKILL.md as well.
+#
+# No published table is cited for the exact values below; they are a ClawBio
+# design choice, approximate, and the author's to revise.
 GLOBAL_PROPORTIONS = {
     "AFR": 0.17,
     "AMR": 0.13,
@@ -236,9 +248,29 @@ def load_population_map(
     return pop_map
 
 
+def _read_table(filepath: Path) -> pd.DataFrame:
+    """Read an ancestry table, honouring its separator.
+
+    ``main`` routes ``.tsv`` here as well as ``.csv``. Read with the default
+    comma separator, a tab-separated file collapses into a single column named
+    ``sample_id\\tpopulation``, and the run died with an uncaught
+    ``ValueError: No population/ancestry column found``. The separator is taken
+    from the extension, and a ``.csv`` whose first line holds tabs but no comma
+    is read as tab-separated too, because that is what the file is whatever it
+    is called.
+    """
+    if Path(filepath).suffix.lower() in (".tsv", ".tab"):
+        return pd.read_csv(filepath, sep="\t")
+    with open(filepath, encoding="utf-8-sig", errors="replace") as handle:
+        first = handle.readline()
+    if "\t" in first and "," not in first:
+        return pd.read_csv(filepath, sep="\t")
+    return pd.read_csv(filepath)
+
+
 def parse_ancestry_csv(filepath: Path) -> pd.DataFrame:
-    """Parse a CSV with sample_id and population/ancestry columns."""
-    df = pd.read_csv(filepath)
+    """Parse a CSV or TSV with sample_id and population/ancestry columns."""
+    df = _read_table(filepath)
     col_map = {}
     for col in df.columns:
         lower = col.lower().strip()
@@ -914,12 +946,12 @@ def generate_report(
 
 ## Methods
 
-- **Tool**: ClawBio Equity Scorer v0.1.0
+- **Tool**: ClawBio Equity Scorer v0.3.0
 - **HEIM framework**: Health Equity Index for Minorities (Corpas, 2026)
 - **Heterozygosity**: Observed = proportion of heterozygous genotypes per site, averaged across %(n_variants)d variants. Expected = 2pq from population allele frequencies.
 - **FST**: Nei's GST (HT-HS)/HT, ratio of averages across sites. Values floored at 0.
 - **PCA**: scikit-learn PCA on mean-imputed genotype matrix (0/1/2 encoding).
-- **Global reference**: Approximate continental proportions from the 1000 Genomes Project.
+- **Global reference**: approximate shares of the living human population per continental group, keyed by the 1000 Genomes superpopulation codes. These are not the 1000 Genomes sample proportions (phase 3 is AFR 26%%, AMR 14%%, EAS 20%%, EUR 20%%, SAS 20%%, with no OCE or MID group); see SKILL.md.
 
 ## Reproducibility
 
@@ -1109,7 +1141,7 @@ def run_vcf_pipeline(
     write_result_json(
         output_dir=output_dir,
         skill="equity-scorer",
-        version="0.2.0",
+        version="0.3.0",
         summary={
             "heim_score": heim_result["heim_score"],
             "rating": heim_result["rating"],
@@ -1206,7 +1238,7 @@ def run_csv_pipeline(
     write_result_json(
         output_dir=output_dir,
         skill="equity-scorer",
-        version="0.2.0",
+        version="0.3.0",
         summary={
             "heim_score": heim_result["heim_score"],
             "rating": heim_result["rating"],
@@ -1260,14 +1292,22 @@ def main() -> None:
     output_dir = Path(args.output)
     pop_map_path = Path(args.pop_map) if args.pop_map else None
 
-    suffix = input_path.suffix.lower()
-    if suffix in (".vcf",):
+    # Route on the whole name, not Path.suffix: a bgzipped VCF ends in
+    # ".vcf.gz", whose suffix is ".gz", so the documented input (SKILL.md
+    # promises ".vcf or .vcf.gz", and AGENTS.md points this skill at
+    # corpas-30x/subsets/chr20_snps_indels.vcf.gz) was refused with
+    # "unsupported file type '.gz'". The shared parser has read gzip all along.
+    name = input_path.name.lower()
+    if name.endswith((".vcf", ".vcf.gz", ".vcf.bgz")):
         run_vcf_pipeline(input_path, pop_map_path, output_dir, weights)
-    elif suffix in (".csv", ".tsv"):
+    elif name.endswith((".csv", ".tsv", ".tab", ".csv.gz", ".tsv.gz")):
         run_csv_pipeline(input_path, output_dir, weights)
     else:
-        print("Error: unsupported file type '%s'. Use .vcf or .csv" % suffix,
-              file=sys.stderr)
+        print(
+            "Error: unsupported file type '%s'. Use .vcf, .vcf.gz, .csv or .tsv"
+            % input_path.suffix,
+            file=sys.stderr,
+        )
         sys.exit(1)
 
 

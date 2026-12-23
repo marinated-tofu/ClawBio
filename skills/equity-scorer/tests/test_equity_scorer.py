@@ -489,12 +489,12 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 ## Methods
 
-- **Tool**: ClawBio Equity Scorer v0.1.0
+- **Tool**: ClawBio Equity Scorer v0.3.0
 - **HEIM framework**: Health Equity Index for Minorities (Corpas, 2026)
 - **Heterozygosity**: Observed = proportion of heterozygous genotypes per site, averaged across 500 variants. Expected = 2pq from population allele frequencies.
 - **FST**: Nei's GST (HT-HS)/HT, ratio of averages across sites. Values floored at 0.
 - **PCA**: scikit-learn PCA on mean-imputed genotype matrix (0/1/2 encoding).
-- **Global reference**: Approximate continental proportions from the 1000 Genomes Project.
+- **Global reference**: approximate shares of the living human population per continental group, keyed by the 1000 Genomes superpopulation codes. These are not the 1000 Genomes sample proportions (phase 3 is AFR 26%, AMR 14%, EAS 20%, EUR 20%, SAS 20%, with no OCE or MID group); see SKILL.md.
 
 ## Reproducibility
 
@@ -520,7 +520,7 @@ python equity_scorer.py --input demo_populations.vcf --output demo_output
 """, 'result.json': """\
 {
   "skill": "equity-scorer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "completed_at": "<TIMESTAMP>",
   "input_checksum": "sha256:f847bb32a384508cd062bda6caac0979297dbef3fe14d7e645c2b21f1f9f7c68",
   "datasets": [],
