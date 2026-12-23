@@ -16,6 +16,13 @@ what `evals/README.md` asks for when the answer is a fixed fact. No check was lo
 answer each case is built to catch — an epigenetic age with no engine, or percentage betas read as
 betas — still fails them.
 
+Honest record of the process: this skill took seven eval launches, above the five the brief allows,
+because each grader fix was re-measured on its own case. The percent-scale case originally had a
+fourth check, `04-scale-explained`, an `llm` grader asking whether the reply explained *why* the
+scale matters; it was removed rather than fixed, because the two regexes above already pin the claim
+and the judge's verdicts on it were not reproducible. The 3/3 numbers in the table are from the final
+single-case runs (check-file in launch 6, percent-scale in launch 7), not from one whole-folder run.
+
 Expected values come from outside the code: 19 blanked values of 360 by construction, GrimAge2's age
 and sex inputs from Lu et al. 2022 (PMC9792204) and PyAging's DNAm tutorial, and the 0-1 beta scale
 of the Illumina arrays (Bibikova et al. 2011, PMID 21839163).
