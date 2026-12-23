@@ -10,7 +10,7 @@ description: >-
 license: MIT
 compatibility: "Needs network access to raw.githubusercontent.com; on first use of each organ only, then cached"
 metadata:
-  version: 0.2.0
+  version: 0.2.1
   author: ClawBio hackathon contributor
   domain: proteomics
   tags:
@@ -211,6 +211,9 @@ Text files are UTF-8 (`report.md` contains Σ and ×).
 
 - **You will want to explain an organ that says "no prediction".** Say its proteins are not in the file. Do
   not compare that organ with the person's age. An earlier version printed the intercept as the age.
+  In `result.json` that organ has `prediction_status: "none"` and a `why_no_prediction` sentence, it is
+  listed under `organs_without_a_prediction`, and a top-level `warnings` entry names it. Read those
+  before the per-protein numbers: a null age beside `is_partial_prediction` is not a small gap.
 - **You will want to sum the CSV for a gen2 result and call it years.** The `unit` column says log hazard.
 - **You will want to say a high NPPB contribution means heart failure.** NPX is relative and has no clinical
   cut-off. Only a clinical BNP or NT-proBNP test, read by a clinician, addresses that.

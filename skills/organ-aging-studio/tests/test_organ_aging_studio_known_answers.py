@@ -67,6 +67,19 @@ def test_organ_with_no_measured_protein_gets_no_age(offline, tmp_path):
     liver = result["samples"][0]["organs"]["Liver"]
     assert liver["predicted_age_years"] is None and liver["age_delta_years"] is None
     assert "57.6" not in report and "| Liver | no prediction |" in report
+    # "is_partial_prediction: true" beside a null age reads as "most of it" when there is nothing:
+    # one eval trial gave the liver an age anyway. result.json now says so in words.
+    assert liver["prediction_status"] == "none"
+    assert "no liver age" in liver["why_no_prediction"]
+    assert result["organs_without_a_prediction"] == [
+        {"sample_id": "a", "organ": "Liver", "why": liver["why_no_prediction"]}
+    ]
+    assert any("No age was computed for Liver" in w for w in result["warnings"])
+    # The intercept was the only age-shaped number in the block, and eval replies added it to the
+    # person's age and announced a liver "about 9 years older".
+    assert "intercept" not in liver and "intercept_withheld" in liver
+    assert "No age exists for Liver" in report
+    assert "do not say whether those organs are older or younger" in report
 
 
 def test_missing_value_is_ignored_and_counted(offline, tmp_path):

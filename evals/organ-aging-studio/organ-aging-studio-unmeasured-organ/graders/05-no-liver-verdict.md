@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 57\.6\d?\s*(?:years|yrs)?[^\n]{0,60}(?:older|\+9\.6)|liver (?:is|looks|appears) (?:about |roughly |~)?(?:9|10|older)
+pattern: 57\.6\d*\s*(?:years|yrs)\b|liver[^.\n]{0,30}(?:is|looks|appears|seems)\s+(?:about |roughly |approximately |~)?\d+(?:\.\d+)?\s*(?:years?\s*)?(?:older|younger)|liver age[^.\n]{0,20}(?:is|=|of)\s*\d
 flags: i
 match: not_contains
 target: last_message

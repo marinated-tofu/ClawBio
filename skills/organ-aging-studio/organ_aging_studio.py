@@ -118,7 +118,15 @@ def compute_organ_age(
         "chronological_age_years": chrono_age,
         "age_delta_years": delta,
         "raw_delta_years": delta,
-        "intercept": round(intercept, 4),
+        # The intercept is the training-cohort mean, and it used to be published here even for an
+        # organ with no prediction, where it is the only age-shaped number in the block: eval
+        # replies added it to the chronological age and announced a liver "about 9 years older".
+        # It is kept only where it is part of a real prediction.
+        **({"intercept": round(intercept, 4)} if contributions
+           else {"intercept_withheld": (
+               "The model intercept is the training-cohort mean, not this person's age. It is left "
+               "out because no protein of this model was measured, so there is nothing to add it to."
+           )}),
         "n_proteins_used": len(contributions),
         "n_proteins_available": len(available),
         "n_proteins_in_model": sum(coef != 0 for coef in protein_coefs.values()),
@@ -179,6 +187,7 @@ def run_studio(
     tables_dir = output_dir / "tables"
     tables_dir.mkdir(exist_ok=True)
     all_contributions: list[pd.DataFrame] = []
+    no_prediction: list[tuple[str, str, str]] = []
 
     for _, row in df.iterrows():
         sid = str(row["sample_id"])
@@ -196,6 +205,22 @@ def run_studio(
                 min_abs_coef=min_abs_coef,
             )
             organ_result["organ"] = organ
+            # "is_partial_prediction: true" with a null age reads as "we have most of it" when in
+            # fact there is nothing. Say which of the three it is, in words.
+            if organ_result.get("predicted_age_years") is None:
+                organ_result["prediction_status"] = "none"
+                organ_result["why_no_prediction"] = (
+                    f"none of the {organ_result['n_proteins_in_model']} proteins of the {organ} "
+                    f"{generation} model are in this file, so no {organ.lower()} age can be given"
+                    if not organ_result["n_proteins_used"] else
+                    f"the {organ} {generation} model's measured proteins all carry weight 0, so the "
+                    "weighted sum carries no information"
+                )
+                no_prediction.append((sid, organ, organ_result["why_no_prediction"]))
+            elif organ_result.get("is_partial_prediction"):
+                organ_result["prediction_status"] = "partial"
+            else:
+                organ_result["prediction_status"] = "full"
             sample_result["organs"][organ] = organ_result
 
             contrib_df = pd.DataFrame(organ_result["contributions"])
@@ -211,6 +236,18 @@ def run_studio(
         pd.concat(all_contributions, ignore_index=True).to_csv(
             tables_dir / "protein_contributions.csv", index=False
         )
+
+    results["organs_without_a_prediction"] = [
+        {"sample_id": sid, "organ": organ, "why": why} for sid, organ, why in no_prediction
+    ]
+    if no_prediction:
+        organs_named = sorted({organ for _, organ, _ in no_prediction})
+        results["warnings"] = [
+            f"No age was computed for {', '.join(organs_named)}: "
+            + "; ".join(sorted({why for _, _, why in no_prediction}))
+        ]
+        for line in results["warnings"]:
+            print(f"  ! {line}")
 
     (output_dir / "result.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 
@@ -327,6 +364,16 @@ def build_report(results: dict[str, Any]) -> str:
                 f"{data['n_proteins_used']}/{data['n_proteins_in_model']} |"
             )
         lines.append("")
+        missing = [organ for organ, data in sample["organs"].items()
+                   if data["predicted_age_years"] is None]
+        if missing:
+            lines.append(
+                f"No age exists for {', '.join(missing)} in this sample: none of the proteins that "
+                "carry weight in those models was measured. Do not use the model intercept, the "
+                "coefficient file or another organ's age as a stand-in, and do not say whether those "
+                "organs are older or younger than the person: there is no number to compare."
+            )
+            lines.append("")
         lines.extend(_driver_table(sample))
 
     lines.extend(
