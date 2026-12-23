@@ -29,50 +29,6 @@
   position: relative;
 }
 
-.map > svg {
-  overflow: visible;
-  display: block;
-  width: 100%;
-}
-
-.dot {
-  fill: var(--cb-accent-line);
-}
-
-.road {
-  fill: none;
-  stroke: var(--cb-accent);
-  stroke-width: 2;
-  stroke-dasharray: 3 7;
-}
-
-.city path {
-  fill: var(--cb-bg);
-  stroke: var(--cb-accent);
-  stroke-width: 3;
-}
-
-.city text {
-  font-size: var(--cb-font-size-19-2);
-  font-weight: var(--cb-weight-title);
-  fill: var(--cb-text);
-  stroke: var(--cb-bg);
-  stroke-width: 6;
-  paint-order: stroke;
-}
-
-.city.on :is(path, text) {
-  fill: var(--cb-accent);
-}
-
-.trek {
-  color: var(--cb-text);
-}
-
-.trek svg {
-  overflow: visible;
-}
-
 .trail .online {
   position: absolute;
   inset: auto auto var(--cb-space-48) 38%; /* stylelint-disable-line scale-unlimited/declaration-strict-value -- a place on the map: the South Atlantic */
@@ -94,6 +50,8 @@
 
 .picture {
   display: grid;
+  overflow: hidden;
+  position: relative;
   place-items: center;
   aspect-ratio: 16 / 9;
   color: var(--cb-accent);
@@ -101,6 +59,7 @@
 }
 
 .picture img {
+  position: absolute;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -184,15 +143,93 @@
   color: inherit;
 }
 
+/* How far the year has come, a little with every bit of scrolling. */
+.passed {
+  display: block;
+  width: 100%;
+  height: var(--cb-space-4);
+  fill: var(--cb-accent);
+  background: var(--cb-border);
+}
+
+.share {
+  display: none;
+}
+
 @media (width < 960px) {
   .trip {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (width <= 680px) {
-  .city text {
-    font-size: var(--cb-font-size-40);
-    stroke-width: 12;
+/* The map stays put while the page scrolls through the year, where the whole of it fits. */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- the browsers named do know it; one that does not leaves the map where it is */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media (height >= 560px) and (width > 768px), (height >= 640px) {
+    .share {
+      display: block;
+      height: var(--cb-story-step-phone);
+    }
+
+    .stage,
+    .stop {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage {
+      position: sticky;
+      top: var(--cb-nav-height);
+      gap: var(--cb-space-12);
+      justify-content: center;
+      height: calc(var(--cb-viewport-min) - var(--cb-nav-height));
+      padding-block: var(--cb-space-12);
+    }
+
+    .stage > * {
+      flex: none;
+      margin: 0;
+    }
+
+    .play {
+      align-self: start;
+    }
+
+    .stage > .trip {
+      flex: 0 1 var(--cb-stop-height);
+      min-height: 0;
+    }
+
+    /* The picture gives way to the words. */
+    .stop {
+      height: 100%;
+      min-height: 0;
+    }
+
+    .picture {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+  }
+
+  @media (height >= 640px) and (width < 960px) {
+    .stage > .trip {
+      flex: 1 1 0;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: var(--cb-space-12);
+    }
+  }
+
+  /* On a phone the top bar scrolls away. */
+  @media (height >= 640px) and (width <= 768px) {
+    .stage {
+      top: 0;
+      height: var(--cb-viewport-min);
+    }
+
+    .words {
+      padding: var(--cb-space-12) var(--cb-space-16);
+      font-size: var(--cb-font-size-15);
+    }
   }
 }

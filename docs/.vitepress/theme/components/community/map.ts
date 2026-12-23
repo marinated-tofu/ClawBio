@@ -1,5 +1,5 @@
 // The map the community page's rex walks: the world's land as dots, the cities ClawBio has met in,
-// and the arcs between them (EventTrail.vue). Land: Natural Earth (public domain), 1:50m, on a
+// and the arcs between them (EventTrail.vue; walk.ts moves the rex, london.ts is London close up). Land: Natural Earth (public domain), 1:50m, on a
 // grid of 106 by 47 squares of 10; each row lists its runs of land as start+length.
 const LAND = [
   '4+5 26+4 65+9 77+29',
@@ -51,18 +51,24 @@ const LAND = [
   '49+42 93+6',
 ]
 
-/** The land as rectangles, to be filled with a pattern of dots. */
-export const landPath = LAND.flatMap((row, y) =>
-  row
-    .split(' ')
-    .filter(Boolean)
-    .map((run) => {
-      const [x = 0, length = 0] = run.split('+').map(Number)
-      return `M${String(x * 10)} ${String(y * 10)}h${String(length * 10)}v10h-${String(length * 10)}z`
-    }),
-).join('')
+/** Rows of land as rectangles, to be filled with a pattern of dots. */
+export const dotted = (rows: readonly string[]): string =>
+  rows
+    .flatMap((row, y) =>
+      row
+        .split(' ')
+        .filter(Boolean)
+        .map((run) => {
+          const [x = 0, length = 0] = run.split('+').map(Number)
+          return `M${String(x * 10)} ${String(y * 10)}h${String(length * 10)}v10h-${String(length * 10)}z`
+        }),
+    )
+    .join('')
 
-interface City {
+export const landPath = dotted(LAND)
+
+/** A square on a map, and its name beside it. */
+export interface City {
   readonly x: number
   readonly y: number
   /** Where its name goes, from the city's square. */
@@ -74,21 +80,21 @@ interface City {
 export type CityName = 'London' | 'Madrid' | 'Berlin' | 'Cambridge' | 'Doha'
 
 export const CITIES: Readonly<Record<CityName, City>> = {
-  London: { x: 606, y: 127, dx: -14, dy: -12, anchor: 'end' },
-  Madrid: { x: 580, y: 246, dx: -14, dy: 8, anchor: 'end' },
-  Berlin: { x: 707, y: 115, dx: 14, dy: -10, anchor: 'start' },
-  Cambridge: { x: 81, y: 227, dx: 16, dy: 8, anchor: 'start' },
+  London: { x: 606, y: 127, dx: -14, dy: 14, anchor: 'end' },
+  Madrid: { x: 580, y: 246, dx: -14, dy: 14, anchor: 'end' },
+  Berlin: { x: 707, y: 115, dx: 14, dy: 14, anchor: 'start' },
+  Cambridge: { x: 81, y: 227, dx: 14, dy: 14, anchor: 'start' },
   Doha: { x: 989, y: 380, dx: 4, dy: 40, anchor: 'middle' },
 }
 
-interface Point {
+export interface Point {
   readonly x: number
   readonly y: number
 }
 
 /** The top of the arc between two cities: higher the further apart they are. */
-function bend(from: Point, to: Point): Point {
-  const rise = Math.min(120, Math.hypot(to.x - from.x, to.y - from.y) * 0.3)
+function bend(from: Point, to: Point, high = 0.3): Point {
+  const rise = Math.min(120, Math.hypot(to.x - from.x, to.y - from.y) * high)
   return { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - rise }
 }
 
@@ -110,11 +116,13 @@ export function roads(route: readonly CityName[]): string[] {
   return [...pairs.values()]
 }
 
-/** The point `part` (0 to 1) of the way along the arc, slow at both ends. */
-export function along(a: CityName, b: CityName, part: number): Point {
-  const [from, to] = [CITIES[a], CITIES[b]]
-  const top = bend(from, to)
-  const t = part < 0.5 ? 2 * part * part : 1 - (2 - 2 * part) ** 2 / 2
+/** `part` (0 to 1), slow at both ends. */
+export const ease = (part: number): number => (part < 0.5 ? 2 * part * part : 1 - (2 - 2 * part) ** 2 / 2)
+
+/** The point `part` (0 to 1) of the way along the arc between two points, slow at both ends; `high` is how much it bends. */
+export function along(from: Point, to: Point, part: number, high?: number): Point {
+  const top = bend(from, to, high)
+  const t = ease(part)
   const mix = (p: number, q: number, r: number): number => (1 - t) ** 2 * p + 2 * (1 - t) * t * q + t * t * r
   return { x: mix(from.x, top.x, to.x), y: mix(from.y, top.y, to.y) }
 }

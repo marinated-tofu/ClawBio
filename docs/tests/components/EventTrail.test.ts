@@ -40,6 +40,25 @@ const labels = { play: 'Play', pause: 'Pause', online: 'Online', map: 'A map', l
 const trail = (): VueWrapper => mount(EventTrail, { props: { stops, labels }, attachTo: document.body })
 const at = (city: keyof typeof CITIES): string => `translate(${String(CITIES[city].x)} ${String(CITIES[city].y)})`
 
+/** Lays the page out so that it scrolls 1000 px past the map; the result scrolls to a point of the year. */
+function pinned(): (year: number) => void {
+  let y = 0
+  vi.stubGlobal('scrollTo', ({ top }: { top: number }) => {
+    y = top
+  })
+  vi.spyOn(globalThis, 'scrollY', 'get').mockImplementation(() => y)
+  vi.spyOn(globalThis, 'getComputedStyle').mockReturnValue({ top: '0px' } as CSSStyleDeclaration)
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function height(this: HTMLElement) {
+    return this.classList.contains('trail') ? 1500 : 500
+  })
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function box(this: HTMLElement) {
+    return new DOMRect(0, this.classList.contains('trail') ? -y : 0, 100, 100)
+  })
+  return (year) => {
+    y = (1000 * year) / stops.length
+  }
+}
+
 describe('event trail', () => {
   afterEach(() => {
     vi.useRealTimers()
@@ -82,8 +101,9 @@ describe('event trail', () => {
     await nextTick()
 
     expect(w.get('.trek').attributes('transform')).toContain('scale(-1 1)')
+    expect(w.get('.map').classes()).toContain('running')
 
-    page.run(1000)
+    page.run(1500)
     await nextTick()
 
     expect(w.get('.trek').attributes('transform')).toContain(at('Cambridge'))
@@ -101,18 +121,18 @@ describe('event trail', () => {
 
     expect(play.text()).toBe('Pause')
 
-    await vi.advanceTimersByTimeAsync(2800 * 2)
+    await vi.advanceTimersByTimeAsync(3200 * 2)
 
     expect(w.get('.stop h3').text()).toBe('The third')
     expect(w.get('.trek').attributes('transform')).toBe(at('Cambridge'))
 
-    await vi.advanceTimersByTimeAsync(2800)
+    await vi.advanceTimersByTimeAsync(3200)
 
     expect(play.text()).toBe('Play')
 
     await play.trigger('click')
     await play.trigger('click')
-    await vi.advanceTimersByTimeAsync(10_000)
+    await vi.advanceTimersByTimeAsync(20_000)
 
     expect(play.text()).toBe('Play')
     expect(w.get('.stop h3').text()).toBe('The first')
@@ -124,8 +144,52 @@ describe('event trail', () => {
     expect.hasAssertions()
 
     expect(roads(['London', 'London', 'Madrid', 'London', 'Doha'])).toHaveLength(2)
-    expect(along('London', 'Doha', 0)).toStrictEqual({ x: CITIES.London.x, y: CITIES.London.y })
-    expect(along('London', 'Doha', 1)).toStrictEqual({ x: CITIES.Doha.x, y: CITIES.Doha.y })
+    expect(along(CITIES.London, CITIES.Doha, 0)).toStrictEqual({ x: CITIES.London.x, y: CITIES.London.y })
+    expect(along(CITIES.London, CITIES.Doha, 1)).toStrictEqual({ x: CITIES.Doha.x, y: CITIES.Doha.y })
+  })
+
+  it('goes through the year with the page, and back', async () => {
+    expect.hasAssertions()
+
+    const page = browser()
+    const to = pinned()
+    const w = trail()
+    const read = async (year: number): Promise<string> => {
+      to(year)
+      dispatchEvent(new Event('scroll'))
+      page.run(50)
+      await nextTick()
+      return w.get('.stop h3').text()
+    }
+
+    await expect(read(0.9)).resolves.toBe('The first')
+    await expect(read(1.6)).resolves.toBe('The call')
+    expect(w.get('.map').classes()).toContain('running')
+    expect(w.get('.stop').attributes('aria-live')).toBe('off')
+
+    await expect(read(2.9)).resolves.toBe('The third')
+    expect(w.get('.trek').attributes('transform')).toBe(`${at('Cambridge')} scale(-1 1)`)
+
+    // Backwards, the rex turns round.
+    await expect(read(2.4)).resolves.toBe('The third')
+    expect(w.get('.trek').attributes('transform')).not.toContain('scale')
+    await expect(read(1.2)).resolves.toBe('The first')
+  })
+
+  it('brings the page along when an event is chosen, without taking that for scrolling', async () => {
+    expect.hasAssertions()
+
+    const page = browser()
+    pinned()
+    const w = trail()
+    await w.findAll('.stops button')[2]?.trigger('click')
+    dispatchEvent(new Event('scroll'))
+    page.run(2000)
+    await nextTick()
+
+    expect(scrollY).toBeCloseTo((1000 * 2.85) / 3)
+    expect(w.get('.stop h3').text()).toBe('The third')
+    expect(w.get('.stop').attributes('aria-live')).toBe('polite')
   })
 
   it('has no accessibility violations', async () => {

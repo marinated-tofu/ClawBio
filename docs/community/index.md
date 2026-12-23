@@ -50,12 +50,12 @@ const trail = {
   play: 'Play the year',
   pause: 'Pause',
   online: 'This one was online',
-  map: 'Map of the five cities: London, Madrid, Berlin, Cambridge in Massachusetts, and Doha',
+  map: 'Map of the five cities: London, Madrid, Berlin, Cambridge in Massachusetts, and Doha. In London it moves close to Imperial, Westminster, King\'s and UCL',
   list: 'Events in 2026',
 }
 const events = [
   {
-    date: '19 Mar 2026', short: 'Imperial', place: 'London', title: 'ClawBio Hackathon #1', venue: 'Imperial College London', image: photo('opening'),
+    date: '19 Mar 2026', short: 'Imperial', place: 'London', spot: 'Imperial', title: 'ClawBio Hackathon #1', venue: 'Imperial College London', image: photo('opening'),
     text: 'The first one. People from genomics, AI engineering, proteomics, diagnostics and epidemiology built skills in a single afternoon.',
     figure: '70+ people, 8 skills submitted',
     links: [{ text: 'Recording', href: 'https://www.youtube.com/watch?v=HofzUH7pmQM' }],
@@ -67,7 +67,7 @@ const events = [
     links: [{ text: 'Slides', href: deck('agentic-genomics-apr-2026') }, { text: 'Luma page', href: 'https://luma.com/vc98zeik' }],
   },
   {
-    date: '23 Apr 2026', short: 'Westminster', place: 'London', title: 'AI Agents for Health', venue: 'University of Westminster', image: photo('westminster'),
+    date: '23 Apr 2026', short: 'Westminster', place: 'London', spot: 'Westminster', title: 'AI Agents for Health', venue: 'University of Westminster', image: photo('westminster'),
     text: 'Hackathon #2. Three tracks and a TuringDB graph challenge on top.',
     figure: '85 attendees',
     links: [{ text: 'Slides', href: deck('hackathon-apr-2026') }, { text: 'Luma page', href: 'https://luma.com/8qtu0xaz' }],
@@ -78,7 +78,7 @@ const events = [
     links: [{ text: 'Slides', href: deck('hackathon-madrid-mayo-2026') }, { text: 'Luma page', href: 'https://luma.com/3nsrnnuk' }],
   },
   {
-    date: '18 Jun 2026', short: "King's", place: 'London', title: "ClawBio Hackathon at King's", venue: "SGDP Centre, King's College London", image: photo('kings'),
+    date: '18 Jun 2026', short: "King's", place: 'London', spot: "King's", title: "ClawBio Hackathon at King's", venue: "SGDP Centre, King's College London", image: photo('kings'),
     text: 'An afternoon from zero to an open pull request, with a live demo on an openly published genome.',
     links: [{ text: 'Slides', href: deck('kcl-hackathon-agentic-genomics-2026') }, { text: 'Luma page', href: 'https://luma.com/xevi225p' }],
   },
@@ -104,7 +104,7 @@ const events = [
     links: [{ text: 'Recording', href: 'https://www.youtube.com/watch?v=k-oJZjFLWuU' }, { text: 'Slides', href: '/docs/presentations/crick-science-after-pipelines-2026/Crick-Science-After-Pipelines-Slides.pdf' }],
   },
   {
-    date: '21 Sep 2026', short: 'UK DRI', place: 'London', title: 'AI Skills Hackathon, UK DRI', venue: 'UCL, London', image: photo('ucl'),
+    date: '21 Sep 2026', short: 'UK DRI', place: 'London', spot: 'UCL', title: 'AI Skills Hackathon, UK DRI', venue: 'UCL, London', image: photo('ucl'),
     text: 'Two practical exercises: a PubMed briefing, and reading a differential expression table without fooling yourself.',
     links: [{ text: 'Slides', href: deck('ucl-uk-dri-hackathon-2026') }],
   },
