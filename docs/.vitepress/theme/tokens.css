@@ -279,6 +279,10 @@
   --cb-editor-height: 22rem; /* the landing page's install box and file view, and its list of files */
   --cb-editor-files: 21rem;
 
+  /* a walkthrough video's steps (StepVideo.vue): a long prompt's box, and the note beside a step */
+  --cb-steps-code: 9rem;
+  --cb-steps-why: 16rem;
+
   /* the community page: the herd's first screen, the year's events and the egg */
   --cb-pen-tall: clamp(620px, calc(100svh - 128px), 820px);
   --cb-stop-height: 480px;

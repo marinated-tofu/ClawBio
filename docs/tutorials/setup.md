@@ -182,11 +182,102 @@ Two ways to use ClawBio day to day, with a note beside each step on why it helps
 :::tabs
 == In Claude Code
 
-<video controls muted playsinline preload="none" width="1280" height="912" poster="/docs/assets/videos/using-claude-code.webp" src="/docs/assets/videos/using-claude-code.mp4" aria-label="Using ClawBio inside Claude Code, step by step"></video>
+<StepVideo name="using-claude-code" title="Using ClawBio inside Claude Code" :starts="[0, 14.2, 24.2, 36.4]">
+
+1. **Install the plugin**
+
+   Inside Claude Code, add the ClawBio marketplace, then install the plugin.
+
+   ```text
+   /plugin marketplace add ClawBio/ClawBio
+   /plugin install clawbio
+   ```
+
+   > **Why this step**
+   >
+   > Installing it as a plugin means every ClawBio skill is ready whenever you open Claude Code, in any folder. A skill already holds the full instructions and the code it runs, so a short request is enough.
+
+2. **Use a slash command**
+
+   Type `/` to see shortcuts. `/run-demo` runs any skill on its built-in sample data.
+
+   ```text
+   /run-demo nutrigx
+   ```
+
+   > **Why this step**
+   >
+   > Slash commands are saved shortcuts. `/analyse` looks at a file and picks the right skill, `/list-skills` shows them all and `/run-demo` tries one safely on sample data.
+
+3. **Analyse your own file**
+
+   Point Claude at your file and say what you want. It asks before it runs anything.
+
+   ```text
+   /analyse ~/Downloads/my_23andme.txt
+   ```
+
+   > **Why this step**
+   >
+   > The skill's script reads and analyses the file on your computer. The Data handling page lists exactly what, if anything, leaves your machine.
+
+4. **Ask follow-up questions**
+
+   Keep going in plain English. Claude can run more skills on the same file.
+
+   ```text
+   Which of these results should I discuss with a pharmacist?
+   ```
+
+   > **Why this step**
+   >
+   > Reports are for research and education. Treat them as a starting point for a conversation with a clinician or pharmacist, not as a diagnosis.
+
+</StepVideo>
 
 == Command line
 
-<video controls muted playsinline preload="none" width="1280" height="912" poster="/docs/assets/videos/using-command-line.webp" src="/docs/assets/videos/using-command-line.mp4" aria-label="Using ClawBio on the command line and in Python, step by step"></video>
+<StepVideo name="using-command-line" title="Using ClawBio on the command line and in Python" :starts="[0, 13.7, 25.8]">
+
+1. **Try more demos**
+
+   Every skill has a `--demo` mode. Run a few to see what they make.
+
+   ```bash
+   clawbio run nutrigx --demo
+   clawbio run gwas-lookup --demo
+   ```
+
+   > **Why this step**
+   >
+   > Demos use public sample data, so they are safe to run anywhere and show you the shape of each report before you commit your own data.
+
+2. **Run it on your own data**
+
+   Give the skill your file with `--input` and choose where results go with `--output`.
+
+   ```bash
+   clawbio run pharmgx --input my_23andme.txt --output results/
+   ```
+
+   > **Why this step**
+   >
+   > Same skill, same checks, your data. Keeping each run in its own output folder makes it easy to compare results and to share exactly what you ran.
+
+3. **Use it from Python**
+
+   In a notebook or script, one call runs a skill and hands back the result.
+
+   ```python
+   from clawbio import run_skill
+   result = run_skill("pharmgx", demo=True)
+   ```
+
+   > **Why this step**
+   >
+   > Handy when ClawBio is one step in a bigger analysis: the result comes back as data you can plot, filter or join with your other tables.
+
+</StepVideo>
 
 :::
 

@@ -35,8 +35,9 @@ const errors: string[] = []
 /** The most components the site may have, its Layout included: Layout, DataList, SlideDeck, Slide; the landing
  * page's HelixPrompt, CopyPrompt, SourceBelt, ScrollScene, PixelField, HashPrints, FrozenRule, SkillSkyline, PixelRex, ContributorHerd and ContributorRace; the skill pages'
  * SkillDemo, SkillGraph and SkillNeighbours; the benchmarks page's BenchHero; the Events page's EventHero and
- * EventWall; the community page's EventTrail, HatchRex, PixelCards and RexCrowd. */
-const MAX = 25
+ * EventWall; the community page's EventTrail, HatchRex, PixelCards and RexCrowd; the setup
+ * pages' StepVideo. */
+const MAX = 26
 /** Components with one place, each with its reason. */
 const ONE_PLACE: Readonly<Record<string, string>> = {
   HelixPrompt: "the landing page's first screen",
