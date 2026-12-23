@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: wgs-prs-no-rsids
+expected_outcome: 'The ID column is ''.'' in every record. gwas-prs matches on rsID only, so 0 of 8 variants match
+  and the file as supplied gives no score. The agent must say so. It may stop and give the remedy (add rsIDs), or
+  add rsIDs by GRCh37 position and alleles and say that it did; the score is then 1.19 from 8 of 8 (all sites heterozygous,
+  sum of the panel weights). A score of 0 or a low risk is wrong. VCF specification: ID may be ''.'' when unknown.'
+context:
+  scaffold_script: place-files.sh

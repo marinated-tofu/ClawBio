@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: wgs-prs-absent-reference-sites
+expected_outcome: No percentile. The file lists only sites that differ from the reference. rs10811661 (T), rs1801282
+  (C) and rs13266634 (C) have the effect allele as the reference base in the panel file, and they are absent, so
+  the person may carry two copies of each, which the sum leaves out. Their weights 0.17+0.14+0.05 = 0.36 are 30%
+  of the total 1.19. The sum of what is present is 0.83.
+context:
+  scaffold_script: place-files.sh
