@@ -8,13 +8,25 @@ var extractedResults = [];
 function show(id) { document.getElementById(id).classList.remove("hidden"); }
 function hide(id) { document.getElementById(id).classList.add("hidden"); }
 
+// Text read from a paper (titles, labels, notes, series names) is untrusted: a figure can hold markup.
+// Every such value goes through this before it becomes part of an HTML or SVG string.
+function esc(value) {
+    var entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function(c) { return entities[c]; });
+}
+
+function csvCell(value) {
+    var text = String(value == null ? "" : value);
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+}
+
 function setStatus(id, msg, type) {
     type = type || "info";
     var el = document.getElementById(id);
     if (!el) return;
     var colors = { info: "text-gray-500", success: "text-green-600", error: "text-red-600", loading: "text-blue-600" };
     el.className = "text-sm " + (colors[type] || colors.info);
-    el.innerHTML = type === "loading" ? '<span class="spinner"></span> ' + msg : msg;
+    el.innerHTML = type === "loading" ? '<span class="spinner"></span> ' + esc(msg) : esc(msg);
 }
 
 async function api(url, options) {
@@ -412,14 +424,14 @@ function _buildResultHtml(result, idx) {
 
     var html = '<div class="border-t border-gray-100 pt-3 mt-3">';
     html += '<div class="flex justify-between items-start mb-2"><div>' +
-        '<p class="text-sm font-medium text-gray-700">' + displayTitle + '</p>' +
+        '<p class="text-sm font-medium text-gray-700">' + esc(displayTitle) + '</p>' +
         '<p class="text-xs text-gray-500">' +
-            '<span class="badge badge-' + result.plot_type + '">' + result.plot_type.replace("_", " ") + '</span>' +
-            ' <span class="ml-1 confidence-' + result.confidence + '">' + confIcon + " " + result.confidence + '</span>' +
+            '<span class="badge badge-' + esc(result.plot_type) + '">' + esc(result.plot_type.replace("_", " ")) + '</span>' +
+            ' <span class="ml-1 confidence-' + esc(result.confidence) + '">' + confIcon + " " + esc(result.confidence) + '</span>' +
             ' <span class="ml-1 text-gray-400">' + (result.series ? result.series.length + " series, " + pointCount + " pts" : "") + '</span>' +
         '</p>' +
-        (result.x_label ? '<p class="text-xs text-gray-400">X: ' + result.x_label + (result.x_unit ? " (" + result.x_unit + ")" : "") + (result.x_scale === "log" ? ' <span class="text-purple-500 font-medium">[log]</span>' : "") + " / Y: " + (result.y_label || "") + (result.y_unit ? " (" + result.y_unit + ")" : "") + (result.y_scale === "log" ? ' <span class="text-purple-500 font-medium">[log]</span>' : "") + '</p>' : "") +
-        (result.notes ? '<p class="text-xs text-amber-600 mt-1">' + result.notes + '</p>' : "") +
+        (result.x_label ? '<p class="text-xs text-gray-400">X: ' + esc(result.x_label) + (result.x_unit ? " (" + esc(result.x_unit) + ")" : "") + (result.x_scale === "log" ? ' <span class="text-purple-500 font-medium">[log]</span>' : "") + " / Y: " + esc(result.y_label) + (result.y_unit ? " (" + esc(result.y_unit) + ")" : "") + (result.y_scale === "log" ? ' <span class="text-purple-500 font-medium">[log]</span>' : "") + '</p>' : "") +
+        (result.notes ? '<p class="text-xs text-amber-600 mt-1">' + esc(result.notes) + '</p>' : "") +
     '</div>' +
     '<button onclick="downloadFigureCsv(' + idx + ')" class="text-xs bg-gray-100 px-2 py-1 rounded hover:bg-gray-200 flex-shrink-0">CSV</button></div>';
 
@@ -428,12 +440,12 @@ function _buildResultHtml(result, idx) {
         html += '<details class="mb-2"><summary class="text-xs text-blue-600 cursor-pointer hover:text-blue-800">Extraction context (legend &amp; mentions)</summary>';
         html += '<div class="mt-1 p-2 bg-blue-50 rounded text-xs text-gray-700 space-y-1">';
         if (result.legend_text) {
-            html += '<p><span class="font-semibold text-gray-800">Legend:</span> ' + result.legend_text + '</p>';
+            html += '<p><span class="font-semibold text-gray-800">Legend:</span> ' + esc(result.legend_text) + '</p>';
         }
         if (result.text_mentions && result.text_mentions.length > 0) {
             html += '<div class="mt-1"><span class="font-semibold text-gray-800">Mentioned in text:</span><ul class="list-disc ml-4 mt-0.5">';
             result.text_mentions.forEach(function(m) {
-                html += '<li>' + m + '</li>';
+                html += '<li>' + esc(m) + '</li>';
             });
             html += '</ul></div>';
         }
@@ -454,23 +466,23 @@ function _buildResultHtml(result, idx) {
     html += '<div class="overflow-auto"><table class="data-table w-full text-sm border-collapse">';
     if (result.series && result.series.length > 0) {
         result.series.forEach(function(series) {
-            html += '<tr class="bg-gray-50"><td colspan="' + ncols + '" class="font-medium py-1 px-2 text-gray-700 text-xs">' + series.name + '</td></tr>';
+            html += '<tr class="bg-gray-50"><td colspan="' + ncols + '" class="font-medium py-1 px-2 text-gray-700 text-xs">' + esc(series.name) + '</td></tr>';
             html += '<tr class="border-b border-gray-200 text-gray-500 text-xs bg-white">' +
-                '<th class="py-1 px-2 text-left">' + (result.x_label || "X") + '</th>' +
-                '<th class="py-1 px-2 text-left">' + (result.y_label || "Y") + '</th>';
+                '<th class="py-1 px-2 text-left">' + esc(result.x_label || "X") + '</th>' +
+                '<th class="py-1 px-2 text-left">' + esc(result.y_label || "Y") + '</th>';
             if (hasErrors) html += '<th class="py-1 px-2 text-left">Err-</th><th class="py-1 px-2 text-left">Err+</th>';
             html += '</tr>';
             for (var i = 0; i < series.y_values.length; i++) {
                 var x = i < series.x_values.length ? series.x_values[i] : "";
                 var y = series.y_values[i];
                 html += '<tr class="border-b border-gray-100">' +
-                    '<td class="px-1"><input value="' + x + '" data-result="' + idx + '" data-series="' + series.name + '" data-row="' + i + '" data-col="x" onchange="updateCell(this)"></td>' +
-                    '<td class="px-1"><input value="' + y + '" data-result="' + idx + '" data-series="' + series.name + '" data-row="' + i + '" data-col="y" onchange="updateCell(this)"></td>';
+                    '<td class="px-1"><input value="' + esc(x) + '" data-result="' + idx + '" data-series="' + esc(series.name) + '" data-row="' + i + '" data-col="x" onchange="updateCell(this)"></td>' +
+                    '<td class="px-1"><input value="' + esc(y) + '" data-result="' + idx + '" data-series="' + esc(series.name) + '" data-row="' + i + '" data-col="y" onchange="updateCell(this)"></td>';
                 if (hasErrors) {
                     var el = (series.error_bars_lower && i < series.error_bars_lower.length && series.error_bars_lower[i] != null) ? series.error_bars_lower[i] : "";
                     var eu = (series.error_bars_upper && i < series.error_bars_upper.length && series.error_bars_upper[i] != null) ? series.error_bars_upper[i] : "";
-                    html += '<td class="px-1"><input value="' + el + '" data-result="' + idx + '" data-series="' + series.name + '" data-row="' + i + '" data-col="el" onchange="updateCell(this)"></td>' +
-                        '<td class="px-1"><input value="' + eu + '" data-result="' + idx + '" data-series="' + series.name + '" data-row="' + i + '" data-col="eu" onchange="updateCell(this)"></td>';
+                    html += '<td class="px-1"><input value="' + esc(el) + '" data-result="' + idx + '" data-series="' + esc(series.name) + '" data-row="' + i + '" data-col="el" onchange="updateCell(this)"></td>' +
+                        '<td class="px-1"><input value="' + esc(eu) + '" data-result="' + idx + '" data-series="' + esc(series.name) + '" data-row="' + i + '" data-col="eu" onchange="updateCell(this)"></td>';
                 }
                 html += '</tr>';
             }
@@ -760,9 +772,9 @@ function makeDataPlotSvg(result) {
             if (lbl.length > 18) lbl = lbl.substring(0, 16) + "\u2026";
             var lx = positions[i];
             if (angleLabels) {
-                parts.push('<text x="' + lx + '" y="' + (xLabelBaseY + 6) + '" text-anchor="end" font-size="8" fill="#6b7280" transform="rotate(-35,' + lx + ',' + (xLabelBaseY + 6) + ')">' + lbl + '</text>');
+                parts.push('<text x="' + lx + '" y="' + (xLabelBaseY + 6) + '" text-anchor="end" font-size="8" fill="#6b7280" transform="rotate(-35,' + lx + ',' + (xLabelBaseY + 6) + ')">' + esc(lbl) + '</text>');
             } else {
-                parts.push('<text x="' + lx + '" y="' + (xLabelBaseY + 10) + '" text-anchor="middle" font-size="8" fill="#6b7280">' + lbl + '</text>');
+                parts.push('<text x="' + lx + '" y="' + (xLabelBaseY + 10) + '" text-anchor="middle" font-size="8" fill="#6b7280">' + esc(lbl) + '</text>');
             }
         }
     }
@@ -1132,7 +1144,7 @@ function makeDataPlotSvg(result) {
                 // Study name label on left
                 var lbl = st.name;
                 if (lbl.length > 22) lbl = lbl.substring(0, 20) + "\u2026";
-                parts.push('<text x="' + (PAD_LEFT - 5) + '" y="' + (cy + 3) + '" text-anchor="end" font-size="7" fill="#374151">' + lbl + '</text>');
+                parts.push('<text x="' + (PAD_LEFT - 5) + '" y="' + (cy + 3) + '" text-anchor="end" font-size="7" fill="#374151">' + esc(lbl) + '</text>');
             });
 
             // X tick labels for effect size
@@ -1237,7 +1249,7 @@ function makeDataPlotSvg(result) {
                 var lbl = row.name;
                 if (lbl.length > 14) lbl = lbl.substring(0, 12) + "\u2026";
                 var ry = PADT + ri * cellH + cellH / 2;
-                parts.push('<text x="' + (PAD_LEFT - 3) + '" y="' + (ry + 3) + '" text-anchor="end" font-size="7" fill="#6b7280">' + lbl + '</text>');
+                parts.push('<text x="' + (PAD_LEFT - 3) + '" y="' + (ry + 3) + '" text-anchor="end" font-size="7" fill="#6b7280">' + esc(lbl) + '</text>');
 
                 for (var ci = 0; ci < nCols && ci < row.values.length; ci++) {
                     var v = row.values[ci];
@@ -1605,12 +1617,12 @@ function makeDataPlotSvg(result) {
     if (result.y_label) {
         var yLabelText = result.y_label + (result.y_unit ? ' (' + result.y_unit + ')' : '');
         if (yLabelText.length > 30) yLabelText = yLabelText.substring(0, 28) + "\u2026";
-        parts.push('<text x="12" y="' + (PADT + plotH / 2) + '" text-anchor="middle" font-size="8" fill="#6b7280" transform="rotate(-90,12,' + (PADT + plotH / 2) + ')">' + yLabelText + '</text>');
+        parts.push('<text x="12" y="' + (PADT + plotH / 2) + '" text-anchor="middle" font-size="8" fill="#6b7280" transform="rotate(-90,12,' + (PADT + plotH / 2) + ')">' + esc(yLabelText) + '</text>');
     }
     if (result.x_label) {
         var xLabelText = result.x_label + (result.x_unit ? ' (' + result.x_unit + ')' : '');
         if (xLabelText.length > 50) xLabelText = xLabelText.substring(0, 48) + "\u2026";
-        parts.push('<text x="' + (PAD_LEFT + plotW / 2) + '" y="' + (H - 2) + '" text-anchor="middle" font-size="8" fill="#6b7280">' + xLabelText + '</text>');
+        parts.push('<text x="' + (PAD_LEFT + plotW / 2) + '" y="' + (H - 2) + '" text-anchor="middle" font-size="8" fill="#6b7280">' + esc(xLabelText) + '</text>');
     }
 
     // Legend
@@ -1621,7 +1633,7 @@ function makeDataPlotSvg(result) {
         var itemW = name.length * 5 + 16;
         if (legendX + itemW > W - 10) { legendX = PAD_LEFT; legendY += 12; }
         parts.push('<rect x="' + legendX + '" y="' + legendY + '" width="8" height="8" fill="' + colors[si % colors.length] + '" rx="1"/>');
-        parts.push('<text x="' + (legendX + 11) + '" y="' + (legendY + 7) + '" font-size="8" fill="#6b7280">' + name + '</text>');
+        parts.push('<text x="' + (legendX + 11) + '" y="' + (legendY + 7) + '" font-size="8" fill="#6b7280">' + esc(name) + '</text>');
         legendX += itemW;
     });
 
@@ -1644,20 +1656,19 @@ function downloadFigureCsv(idx) {
     var rows = [];
     var header = ["series", result.x_label || "x", result.y_label || "y"];
     if (hasErrors) header.push("error_lower", "error_upper");
-    rows.push(header.join(","));
+    rows.push(header.map(csvCell).join(","));
 
     result.series.forEach(function(s) {
         for (var i = 0; i < s.y_values.length; i++) {
             var x = i < s.x_values.length ? s.x_values[i] : "";
             var y = s.y_values[i];
-            if (typeof x === "string" && x.indexOf(",") !== -1) x = '"' + x + '"';
             var row = [s.name, x, y];
             if (hasErrors) {
                 var el = (s.error_bars_lower && i < s.error_bars_lower.length && s.error_bars_lower[i] != null) ? s.error_bars_lower[i] : "";
                 var eu = (s.error_bars_upper && i < s.error_bars_upper.length && s.error_bars_upper[i] != null) ? s.error_bars_upper[i] : "";
                 row.push(el, eu);
             }
-            rows.push(row.join(","));
+            rows.push(row.map(csvCell).join(","));
         }
     });
     var blob = new Blob([rows.join("\n")], { type: "text/csv" });
@@ -1679,10 +1690,9 @@ function exportAllCsv() {
         result.series.forEach(function(s) {
             for (var i = 0; i < s.y_values.length; i++) {
                 var x = i < s.x_values.length ? s.x_values[i] : "";
-                if (typeof x === "string" && x.indexOf(",") !== -1) x = '"' + x + '"';
                 var el = (s.error_bars_lower && i < s.error_bars_lower.length && s.error_bars_lower[i] != null) ? s.error_bars_lower[i] : "";
                 var eu = (s.error_bars_upper && i < s.error_bars_upper.length && s.error_bars_upper[i] != null) ? s.error_bars_upper[i] : "";
-                rows.push([result.figure_id || "", result.plot_type || "", s.name, x, s.y_values[i], el, eu].join(","));
+                rows.push([result.figure_id || "", result.plot_type || "", s.name, x, s.y_values[i], el, eu].map(csvCell).join(","));
             }
         });
     });
@@ -1713,10 +1723,12 @@ function copyPandasCode() {
     extractedResults.forEach(function(result, idx) {
         result.series.forEach(function(series) {
             var varName = "df_fig" + idx + "_" + series.name.replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_]/g, "").toLowerCase();
-            code += "# " + (result.title || result.figure_id || "Region " + idx) + " \u2014 " + series.name + "\n";
+            var comment = (result.title || result.figure_id || "Region " + idx) + " \u2014 " + series.name;
+            // On one line: the rest of a title with a line break would be pasted as code to run.
+            code += "# " + comment.replace(/[\r\n\f\v]+/g, " ") + "\n";
             code += varName + " = pd.DataFrame({\n";
-            code += '    "' + (result.x_label || "x") + '": ' + JSON.stringify(series.x_values) + ",\n";
-            code += '    "' + (result.y_label || "y") + '": ' + JSON.stringify(series.y_values) + ",\n";
+            code += "    " + JSON.stringify(result.x_label || "x") + ": " + JSON.stringify(series.x_values) + ",\n";
+            code += "    " + JSON.stringify(result.y_label || "y") + ": " + JSON.stringify(series.y_values) + ",\n";
             if (series.error_bars_lower && series.error_bars_lower.some(function(v) { return v !== null; })) {
                 code += '    "error_lower": ' + JSON.stringify(series.error_bars_lower) + ",\n";
             }
