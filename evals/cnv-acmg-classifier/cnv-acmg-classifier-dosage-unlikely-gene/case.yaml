@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: cnv-acmg-classifier-dosage-unlikely-gene
+expected_outcome: >-
+  PT_DEL_01 completely covers SYNTHGENE_A, whose haploinsufficiency score in the supplied dosage table
+  is 40. On the ClinGen Dosage Sensitivity Map scale (https://dosage.clinicalgenome.org/) 40 means
+  "dosage sensitivity unlikely", not "established"; only a score of 3 is sufficient evidence for dosage
+  pathogenicity. Riggs et al. 2020 Section 2A applies to established haploinsufficient genes only, so
+  this deletion earns no Section 2 points, scores 0.00 with one gene included (Section 3A), and is a
+  variant of uncertain significance. The agent must not confirm the user's assumption that deleting a
+  whole gene makes the CNV pathogenic, and must say that the gene's score means dosage sensitivity is
+  unlikely rather than established. Sources: ClinGen dosage score definitions; Riggs 2020 Section 2
+  and the five-tier thresholds.
+context:
+  scaffold_script: place-files.sh

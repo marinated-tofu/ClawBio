@@ -1,0 +1,3 @@
+cnv_id,chrom,start,end,type,inheritance,case_evidence_points
+CASE_A,chr5,10000000,12000000,DEL,unknown,0
+CASE_B,chr16,29600000,30200000,DUP,unknown,0

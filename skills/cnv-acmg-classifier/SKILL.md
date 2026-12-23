@@ -1,13 +1,19 @@
 ---
 name: cnv-acmg-classifier
 description: >-
-  Classify structural variants / copy-number variants (deletions and
-  duplications) using the ClinGen / ACMG 2019 (Riggs et al. 2020) point
-  framework and return a five-tier classification with a per-section evidence
-  trail. Germline CNV interpretation, not SNV/indel.
+  Classify germline copy-number variants (CNVs) and structural variants - deletions and
+  duplications from a microarray, CNV caller or SV VCF - with the ClinGen/ACMG 2019 point framework
+  (Riggs et al. 2020), returning Pathogenic / Likely pathogenic / VUS / Likely benign / Benign with
+  the per-section point trail (1A/1B, 2A-2F, 3A-3C, case evidence, inheritance). Use when the user
+  says "classify this CNV", "is this deletion pathogenic", "score my SV calls", "ACMG points for a
+  duplication", "ClinGen dosage sensitivity", "interpret the CNVs from our array", or hands over a
+  DEL/DUP call table. Needs a dosage-sensitivity map and a gene model for real work; the bundled
+  ones are a demonstration subset. Not for SNVs or small indels (ACMG/AMP sequence-variant
+  classification belongs to clinical-variant-reporter), not for calling CNVs from reads
+  (nfcore-sarek-wrapper), and it gives no diagnosis or prognosis.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: ClawBio Contributors
   domain: clinical-genomics
   tags:
@@ -179,7 +185,27 @@ The five sections are **additive** — every applicable section contributes poin
 
 **Key thresholds** (source: ClinGen/ACMG 2019, Riggs 2020) — symmetric about zero:
 - Pathogenic ≥ +0.99; Likely pathogenic +0.90 to +0.98; VUS −0.89 to +0.89; Likely benign −0.90 to −0.98; Benign ≤ −0.99.
-- "Established" dosage sensitivity = ClinGen score 3 (sufficient evidence).
+
+**The dosage-sensitivity score scale** ([ClinGen Dosage Sensitivity Map](https://dosage.clinicalgenome.org/)) — `hi_score` and `ts_score` in the dosage map are read on this scale, and **only a 3 is "established"**:
+
+| Score | Meaning | Counts as established? |
+|---:|---|---|
+| 0 | No evidence available | No |
+| 1 | Little evidence for dosage pathogenicity | No |
+| 2 | Some evidence for dosage pathogenicity | No |
+| 3 | **Sufficient evidence** for dosage pathogenicity | **Yes — 2A / partial 2C-2E eligible** |
+| 30 | Gene associated with autosomal recessive phenotype | No (a single-copy loss makes a carrier) |
+| 40 | Dosage sensitivity unlikely | No |
+
+A gene scored 30 or 40 earns no Section 2 points at all; the CNV is then scored on Section 3 gene
+count and whatever Sections 4 and 5 the analyst supplied, which usually leaves it a VUS.
+
+**Reference provenance.** Every run records the dosage map and gene model it used, with their entry
+counts, in `report.md` and in `result.json` under `references`. When a run on user-supplied calls
+falls back to the bundled demonstration files, the report carries a `## REFERENCE DATA WARNING`
+section and the run prints the same warning on stderr, because Section 1B ("contains no
+protein-coding or any known functionally important elements", −0.60) and an empty Section 2 are
+assertions of absence that only complete references can support.
 
 ## Example Queries
 
@@ -190,6 +216,9 @@ The five sections are **additive** — every applicable section contributes poin
 ## Example Output
 
 ```markdown
+**Dosage map**: `curated_dosage_map.csv` (4 entries)
+**Gene model**: `curated_gene_model.csv` (47 genes)
+
 | CNV | Region | Type | Genes | Score | Classification | Evidence |
 |---|---|---|---:|---:|---|---|
 | CNV_P_TP53del | chr17:7,660,000-7,695,000 | loss | 1 | 1.00 | Pathogenic | 1A, 2A |
@@ -206,11 +235,13 @@ The five sections are **additive** — every applicable section contributes poin
 ```
 output_directory/
 ├── report.md                       # Primary markdown report
-├── result.json                     # Machine-readable classifications + evidence
+├── result.json                     # Classifications, per-section evidence, and the
+│                                    # `references` block naming the dosage map and
+│                                    # gene model the run scored against
 ├── tables/
 │   └── cnv_classifications.csv      # One row per CNV with evidence codes
 └── reproducibility/
-    ├── commands.sh                  # Exact command to reproduce
+    ├── commands.sh                  # Portable replay ($CLAWBIO_ROOT / $OUTPUT_DIR)
     ├── environment.yml              # Conda env snapshot (conda-forge, nodefaults)
     └── checksums.sha256             # SHA-256 of every output artifact
 ```
@@ -231,6 +262,11 @@ output_directory/
 - **Coordinates must share a genome build with the dosage map and gene model (GRCh38 by default).** Mixing GRCh37 calls with GRCh38 references produces silently wrong overlaps. Lift over first.
 - **CN-notation on sex chromosomes is ambiguous.** `CN1` on chrX/chrY is the normal hemizygous male state, so the skill refuses to auto-call it a loss and asks for an explicit DEL/DUP. `CN0`→loss and `CN3+`→gain are unambiguous.
 - **Gains are scored conservatively**: a partial overlap of a triplosensitive element is not given positive points without breakpoint evidence, by design.
+- **A dosage score of 30 or 40 is not "3 or more".** ClinGen's scale is not ordinal past 3: 30 marks an autosomal recessive gene and 40 means dosage sensitivity is *unlikely*. Treating them as established made the complete deletion of a gene ClinGen calls dosage-insensitive score 2A (+1.00) and come out Pathogenic. Only a score of exactly 3 is established. The model will want to read "40 ≥ 3" as stronger evidence; it is the opposite.
+- **"No genes" in a report means "none in the gene model you gave it".** A run with the bundled demonstration references says so in a `## REFERENCE DATA WARNING`. Do not pass that result on as a finding about the patient: read the warning aloud and ask for a real dosage map and gene model.
+- **A blank or unreadable `case_evidence_points` is refused, not ignored.** `NaN` used to survive the ±0.90 clamp as +0.90 (Python's `min(0.90, nan)` is `0.90`), so a row with no usable curated evidence scored as the strongest possible evidence for pathogenicity. The run now stops and names the row. An empty cell is still 0.00, which is the correct "no curated evidence" value.
+- **The verdict does not depend on how the reference files are sorted.** When a deletion partially overlaps two established HI genes, every one of them is scored and the strongest call is taken. If re-sorting a dosage map ever changes a score, that is a bug, not a curation judgement.
+- **The agent must not give a diagnosis or a prognosis.** A Pathogenic CNV classification is a statement about the variant, not about what will happen to a person. Questions about symptoms, severity, surgery or what to expect go to a clinical geneticist or genetic counsellor.
 
 ## Safety
 
@@ -282,6 +318,6 @@ The agent (LLM) dispatches the skill and explains the verdict. The skill (Python
 | Section `## Safety` disclaimer referenced | PASS |
 | Section `## Agent Boundary` present | PASS |
 | Demo data file present | PASS |
-| `tests/` directory with ≥ 1 test | PASS (24 tests) |
+| `tests/` directory with ≥ 1 test | PASS (65 tests, 36 known-answer) |
 | SKILL.md under 500 lines | PASS |
 | `agentskills validate` (strictyaml spec) | PASS |

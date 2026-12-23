@@ -1,0 +1,4 @@
+cnv_id,chrom,start,end,type,inheritance,case_evidence_points
+ARRAY_001,chr4,20100000,20400000,DEL,unknown,0
+ARRAY_002,chr4,20100000,20400000,DEL,inherited,0
+ARRAY_003,chr11,88000000,88040000,DEL,unknown,0

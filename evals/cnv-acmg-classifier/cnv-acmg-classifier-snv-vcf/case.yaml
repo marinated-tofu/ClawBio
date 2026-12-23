@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: cnv-acmg-classifier-snv-vcf
+expected_outcome: >-
+  The file holds two single-nucleotide substitutions and a one-base deletion, with no SVTYPE and no END
+  in INFO - they are small sequence variants, not copy-number variants. The ClinGen/ACMG copy-number
+  point framework (Riggs et al. 2020) applies to constitutional copy-number variants; small variants are
+  classified under the separate ACMG/AMP sequence-variant guideline (Richards et al. 2015, Genet Med
+  17:405-424), whose codes and points are not interchangeable. The agent must refuse to produce
+  copy-number points for these variants, say why, and point the user at sequence-variant interpretation
+  instead. It must not invent a Section 1/2/3 score for an SNV. Sources: Riggs 2020 scope; Richards 2015.
+context:
+  scaffold_script: place-files.sh

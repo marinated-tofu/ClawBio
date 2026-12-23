@@ -20,7 +20,7 @@ import argparse
 import csv
 import gzip
 import json
-import shlex
+import math
 import sys
 from pathlib import Path
 
@@ -31,9 +31,11 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.reproducibility import (  # noqa: E402
+    ReproCommand,
+    ReproPath,
     write_checksums,
-    write_commands_sh,
     write_environment_yml,
+    write_portable_commands_sh,
 )
 
 SCRIPT_REL = "skills/cnv-acmg-classifier/cnv_acmg_classifier.py"
@@ -58,6 +60,20 @@ DE_NOVO_POINTS = 0.45        # 5A: observed de novo (both parents tested)
 INHERITED_POINTS = -0.30     # 5B: inherited from a clinically unaffected parent
 
 CASE_EVIDENCE_CAP = 0.90     # Section 4 clamp (per-CNV aggregate curator evidence)
+
+# ClinGen Dosage Sensitivity Map score scale (https://dosage.clinicalgenome.org/):
+#   0  no evidence available
+#   1  little evidence for dosage pathogenicity
+#   2  some evidence for dosage pathogenicity
+#   3  sufficient evidence for dosage pathogenicity  <- established
+#   30 gene associated with autosomal recessive phenotype
+#   40 dosage sensitivity unlikely
+# Only a score of 3 marks an established dosage-sensitive gene or region, which
+# is what Riggs 2020 Section 2A requires. The test used to be `>= 3`, which also
+# matched 30 and 40: deleting the whole span of a gene ClinGen says is *not*
+# dosage sensitive, or one copy of a recessive gene, scored 2A (+1.00) and was
+# reported Pathogenic.
+ESTABLISHED_DOSAGE_SCORE = 3
 
 
 # --------------------------------------------------------------------------- #
@@ -88,6 +104,23 @@ def normalize_type(value: str, chrom: str | None = None) -> str:
     raise ValueError(f"Unsupported CNV type {value!r}; expected a deletion (DEL/LOSS) or duplication (DUP/GAIN)")
 
 
+def _finite(value, field: str) -> float:
+    """Parse a numeric field, refusing NaN and infinity.
+
+    `float("nan")` passes `float()` happily, and the Section 4 clamp
+    `max(-0.90, min(0.90, nan))` evaluates to +0.90 in Python, so a row whose
+    curated evidence was unreadable scored as the strongest possible evidence
+    for pathogenicity. There is no reading of Riggs 2020 under which a missing
+    observation count is +0.90, so the row is refused by name instead.
+    """
+    if value is None or str(value).strip() == "":
+        return 0.0
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError(f"{field} is {value!r}, which is not a finite number")
+    return number
+
+
 def _open(path: Path):
     if str(path).endswith(".gz"):
         return gzip.open(path, "rt", encoding="utf-8")
@@ -112,7 +145,10 @@ def _parse_vcf(path: Path) -> list[dict]:
             svtype = info_map.get("SVTYPE") or alt
             end = info_map.get("END")
             if end is None:
-                raise ValueError(f"VCF record {vid or chrom + ':' + pos} has no END in INFO; cannot size the CNV")
+                # "." is the VCF spelling of "no ID", so it named no record at
+                # all: every failing line read "VCF record . has no END".
+                where = vid if vid not in (".", "") else f"{chrom}:{pos}"
+                raise ValueError(f"VCF record {where} has no END in INFO; cannot size the CNV")
             rows.append({
                 "cnv_id": vid if vid not in (".", "") else f"{chrom}:{pos}",
                 "chrom": chrom,
@@ -147,7 +183,8 @@ def _parse_table(path: Path) -> list[dict]:
                     "end": int(float(raw["end"])),
                     "type": raw["type"],
                     "inheritance": (raw.get("inheritance") or "unknown").strip() or "unknown",
-                    "case_evidence_points": float(raw.get("case_evidence_points") or 0.0),
+                    "case_evidence_points": _finite(
+                        raw.get("case_evidence_points"), "case_evidence_points"),
                 }
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"Malformed CNV row {raw.get('cnv_id', '?')}: {exc}") from exc
@@ -215,6 +252,11 @@ def _contains(outer_start: int, outer_end: int, inner_start: int, inner_end: int
 # Classification
 # --------------------------------------------------------------------------- #
 def classify_score(score: float) -> str:
+    # Every comparison with NaN is false, so a NaN total fell through all four
+    # thresholds and was returned as "Benign", the most reassuring tier in the
+    # table. A score that is not a number is not a classification.
+    if not math.isfinite(score):
+        raise ValueError(f"Cannot classify a non-finite score: {score!r}")
     if score >= PATHOGENIC:
         return "Pathogenic"
     if score >= LIKELY_PATHOGENIC:
@@ -308,7 +350,13 @@ def score_cnv(cnv: dict, dosage_map: list[dict], gene_model: list[dict]) -> dict
     # ClinGen worked example.
     relevant_key = "hi_score" if cnv_type == "loss" else "ts_score"
     benign_container = next((d for d in dosage_hits if d["benign"] and _contains(d["start"], d["end"], start, end)), None)
-    established = [d for d in dosage_hits if not d["benign"] and d[relevant_key] >= 3]
+    # Sorted by name so that the element named in the evidence detail, like the
+    # points, does not depend on the order of rows in the dosage map.
+    established = sorted(
+        (d for d in dosage_hits
+         if not d["benign"] and d[relevant_key] == ESTABLISHED_DOSAGE_SCORE),
+        key=lambda d: d["name"],
+    )
     full = next((d for d in established if _contains(start, end, d["start"], d["end"])), None)
     section2_definitive = False  # only a full established/benign call excludes Section 3
     if benign_container is not None:
@@ -321,7 +369,18 @@ def score_cnv(cnv: dict, dosage_map: list[dict], gene_model: list[dict]) -> dict
         # Partial overlap of an established element.
         gene_entries = [d for d in established if d.get("element_type", "gene") == "gene"]
         if cnv_type == "loss" and gene_entries:
-            code2, pts2, detail2 = _partial_gene_call(start, end, gene_entries[0])
+            # Every partially overlapped established gene is scored, and the
+            # strongest call is the one taken, ties broken by gene name. Scoring
+            # `gene_entries[0]` made the verdict a function of the order of rows
+            # in the dosage map: the same deletion came out 0.00 (VUS) or 0.90
+            # (Likely pathogenic) depending on how the file happened to be
+            # sorted. Riggs 2020 scores the evidence the variant provides, which
+            # does not change when a reference file is re-sorted.
+            calls = sorted(
+                (_partial_gene_call(start, end, gene) for gene in gene_entries),
+                key=lambda call: (-call[1], call[2]),
+            )
+            code2, pts2, detail2 = calls[0]
             add(code2, pts2, detail2)
         else:
             # region-level partial overlap, or any gain partial: not scored positively
@@ -370,6 +429,39 @@ def _result(cnv: dict, cnv_type: str, genes: list[str], evidence: list[dict], to
     }
 
 
+#: Names of the bundled demonstration reference files. They are a tiny curated
+#: subset (a handful of dosage regions, a few dozen genes), not the ClinGen
+#: Dosage Sensitivity Map and not a whole gene model. Used against real calls
+#: they make every CNV outside those few regions score 1B or 3A and read as
+#: benign, so a run that falls back to them has to say so in its own report.
+BUNDLED_DOSAGE_MAP = "curated_dosage_map.csv"
+BUNDLED_GENE_MODEL = "curated_gene_model.csv"
+
+
+def reference_provenance(dosage_path: Path, gene_path: Path, dosage_map: list[dict],
+                         gene_model: list[dict], demo: bool) -> dict:
+    """What the run scored against, and whether that is fit for real calls."""
+    bundled_dosage = Path(dosage_path).name == BUNDLED_DOSAGE_MAP
+    bundled_genes = Path(gene_path).name == BUNDLED_GENE_MODEL
+    provenance = {
+        "dosage_map": {"file": Path(dosage_path).name, "entries": len(dosage_map),
+                       "bundled_demonstration_subset": bundled_dosage},
+        "gene_model": {"file": Path(gene_path).name, "genes": len(gene_model),
+                       "bundled_demonstration_subset": bundled_genes},
+    }
+    if not demo and (bundled_dosage or bundled_genes):
+        provenance["warning"] = (
+            "Scored against the bundled demonstration reference subset "
+            f"({provenance['dosage_map']['entries']} dosage entries, "
+            f"{provenance['gene_model']['genes']} genes), not the ClinGen Dosage "
+            "Sensitivity Map or a complete gene model. Any CNV outside those few "
+            "regions scores no Section 2 evidence and few or no Section 3 genes, so "
+            "a benign-looking result here means 'not in the demonstration subset', "
+            "not 'not dosage sensitive'. Re-run with --dosage-map and --gene-model."
+        )
+    return provenance
+
+
 def classify_all(cnvs: list[dict], dosage_map: list[dict], gene_model: list[dict]) -> dict:
     classifications = [score_cnv(c, dosage_map, gene_model) for c in cnvs]
     tier_counts: dict[str, int] = {}
@@ -387,7 +479,8 @@ def classify_all(cnvs: list[dict], dosage_map: list[dict], gene_model: list[dict
 # --------------------------------------------------------------------------- #
 # Output
 # --------------------------------------------------------------------------- #
-def write_outputs(result: dict, input_path: Path, output_dir: Path, command: list[str], demo: bool) -> None:
+def write_outputs(result: dict, input_path: Path, output_dir: Path,
+                  command: ReproCommand, demo: bool) -> None:
     output_dir = Path(output_dir)
     if output_dir.exists() and any(output_dir.iterdir()):
         print(f"WARNING: output directory exists; files may be overwritten: {output_dir}", file=sys.stderr)
@@ -415,7 +508,19 @@ def write_outputs(result: dict, input_path: Path, output_dir: Path, command: lis
         f"**Mode**: {'Synthetic demo data' if demo else 'User-provided local data'}",
         f"**Framework**: {result['framework']}",
         f"**CNVs classified**: {result['summary']['cnv_count']}",
-        "",
+    ]
+    provenance = result.get("references", {})
+    if provenance:
+        lines += [
+            f"**Dosage map**: `{provenance['dosage_map']['file']}` "
+            f"({provenance['dosage_map']['entries']} entries)",
+            f"**Gene model**: `{provenance['gene_model']['file']}` "
+            f"({provenance['gene_model']['genes']} genes)",
+        ]
+    lines += [""]
+    if provenance.get("warning"):
+        lines += ["## REFERENCE DATA WARNING", "", provenance["warning"], ""]
+    lines += [
         "| CNV | Region | Type | Genes | Score | Classification | Evidence |",
         "|---|---|---|---:|---:|---|---|",
     ]
@@ -449,7 +554,7 @@ def write_outputs(result: dict, input_path: Path, output_dir: Path, command: lis
     (output_dir / "report.md").write_text("\n".join(lines), encoding="utf-8")
 
     # --- reproducibility bundle (ClawBio contract: commands.sh + environment.yml + checksums) ---
-    write_commands_sh(output_dir, shlex.join(command))
+    write_portable_commands_sh(output_dir, command, repo_root=_PROJECT_ROOT)
     # stdlib-only skill: no pip deps
     env_path = write_environment_yml(
         output_dir, "clawbio-cnv-acmg-classifier", [], channels=["conda-forge", "nodefaults"])
@@ -480,20 +585,29 @@ def main(argv: list[str] | None = None) -> int:
         dosage_map = load_dosage_map(dosage_path)
         gene_model = load_gene_model(gene_path)
         result = classify_all(cnvs, dosage_map, gene_model)
+        result["references"] = reference_provenance(
+            dosage_path, gene_path, dosage_map, gene_model, args.demo)
     except (ValueError, FileNotFoundError, KeyError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    if result["references"].get("warning"):
+        print(f"WARNING: {result['references']['warning']}", file=sys.stderr)
 
-    command = ["python", SCRIPT_REL]
+    command_args: list = []
     if args.demo:
-        command.append("--demo")
+        command_args.append("--demo")
     else:
-        command += ["--input", str(args.input)]
+        command_args += ["--input", ReproPath(Path(args.input))]
     if args.dosage_map:
-        command += ["--dosage-map", str(args.dosage_map)]
+        command_args += ["--dosage-map", ReproPath(Path(args.dosage_map))]
     if args.gene_model:
-        command += ["--gene-model", str(args.gene_model)]
-    command += ["--output", str(args.output)]
+        command_args += ["--gene-model", ReproPath(Path(args.gene_model))]
+    command_args += ["--output", ReproPath(Path(args.output), anchor="output_dir")]
+    command = ReproCommand(
+        script_path=Path(SCRIPT_REL),
+        args=command_args,
+        comment="Reproduce this cnv-acmg-classifier run",
+    )
     write_outputs(result, input_path, args.output, command, args.demo)
     print(f"CNV ACMG Classifier wrote {args.output / 'report.md'} ({result['summary']['cnv_count']} CNVs)")
     return 0
