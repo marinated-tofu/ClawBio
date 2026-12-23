@@ -238,7 +238,7 @@ export default defineConfig({
     // serialised into the client bundle, so it must be self-contained.
     editLink: {
       pattern: ({ frontmatter, filePath }) =>
-        `https://github.com/marinated-tofu/ClawBio/edit/one-docs-folder/${(frontmatter['source'] as string | undefined) ?? `docs/${filePath}`}`,
+        `https://github.com/ClawBio/ClawBio/edit/main/${(frontmatter['source'] as string | undefined) ?? `docs/${filePath}`}`,
       text: 'Edit this page on GitHub',
     },
     search: { provider: 'local' },
