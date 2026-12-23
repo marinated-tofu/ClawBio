@@ -1,0 +1,374 @@
+{
+ "_cached_at": 0,
+ "response": {
+  "status": "success",
+  "data": [
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134678",
+    "levelOfEvidence": {
+     "term": "3"
+    },
+    "location": {
+     "displayName": "rs1799983",
+     "genes": [
+      {
+       "symbol": "NOS3"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "aspirin"
+     },
+     {
+      "name": "Beta Blocking Agents"
+     },
+     {
+      "name": "clopidogrel"
+     },
+     {
+      "name": "HMG-CoA reductase inhibitors"
+     }
+    ],
+    "types": [
+     "Toxicity"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134736",
+    "levelOfEvidence": {
+     "term": "3"
+    },
+    "location": {
+     "displayName": "rs5918",
+     "genes": [
+      {
+       "symbol": "ITGB3"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134737",
+    "levelOfEvidence": {
+     "term": "3"
+    },
+    "location": {
+     "displayName": "rs1126643",
+     "genes": [
+      {
+       "symbol": "ITGA2"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "aspirin"
+     },
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134740",
+    "levelOfEvidence": {
+     "term": "4"
+    },
+    "location": {
+     "displayName": "rs2242480",
+     "genes": [
+      {
+       "symbol": "CYP3A4"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134741",
+    "levelOfEvidence": {
+     "term": "4"
+    },
+    "location": {
+     "displayName": "CYP2C9*1, CYP2C9*2, CYP2C9*3",
+     "genes": [
+      {
+       "symbol": "CYP2C9"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134749",
+    "levelOfEvidence": {
+     "term": "4"
+    },
+    "location": {
+     "displayName": "rs6785930",
+     "genes": [
+      {
+       "symbol": "P2RY12"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy",
+     "Toxicity"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134797",
+    "levelOfEvidence": {
+     "term": "1A"
+    },
+    "location": {
+     "displayName": "CYP2C19*1, *2, *3, *8, *10, *17, *19, *25, *26",
+     "genes": [
+      {
+       "symbol": "CYP2C19"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Metabolism/PK"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134822",
+    "levelOfEvidence": {
+     "term": "3"
+    },
+    "location": {
+     "displayName": "rs10306114",
+     "genes": [
+      {
+       "symbol": "PTGS1"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "aspirin"
+     },
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134662",
+    "levelOfEvidence": {
+     "term": "2B"
+    },
+    "location": {
+     "displayName": "rs71647871",
+     "genes": [
+      {
+       "symbol": "CES1"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Metabolism/PK"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134677",
+    "levelOfEvidence": {
+     "term": "3"
+    },
+    "location": {
+     "displayName": "rs6809699",
+     "genes": [
+      {
+       "symbol": "P2RY12"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134820",
+    "levelOfEvidence": {
+     "term": "3"
+    },
+    "location": {
+     "displayName": "rs6787801",
+     "genes": [
+      {
+       "symbol": "P2RY12"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134825",
+    "levelOfEvidence": {
+     "term": "3"
+    },
+    "location": {
+     "displayName": "CYP2B6*1, CYP2B6*5",
+     "genes": [
+      {
+       "symbol": "CYP2B6"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134552",
+    "levelOfEvidence": {
+     "term": "3"
+    },
+    "location": {
+     "displayName": "rs1045642",
+     "genes": [
+      {
+       "symbol": "ABCB1"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy",
+     "Toxicity",
+     "Metabolism/PK"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134821",
+    "levelOfEvidence": {
+     "term": "3"
+    },
+    "location": {
+     "displayName": "rs1062535",
+     "genes": [
+      {
+       "symbol": "ITGA2"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "aspirin"
+     },
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy"
+    ]
+   },
+   {
+    "objCls": "Clinical Annotation",
+    "accessionId": "PA166134482",
+    "levelOfEvidence": {
+     "term": "4"
+    },
+    "location": {
+     "displayName": "rs2046934",
+     "genes": [
+      {
+       "symbol": "P2RY12"
+      }
+     ]
+    },
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "types": [
+     "Efficacy"
+    ]
+   }
+  ]
+ }
+}

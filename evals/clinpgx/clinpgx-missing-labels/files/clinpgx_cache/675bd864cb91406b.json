@@ -1,0 +1,76 @@
+{
+ "_cached_at": 0,
+ "response": {
+  "status": "success",
+  "data": [
+   {
+    "id": "PA166104948",
+    "name": "Annotation of CPIC Clinical Guideline for clopidogrel and CYP2C19",
+    "source": "CPIC",
+    "dosingInformation": false,
+    "recommendation": true,
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "relatedGenes": [
+     {
+      "symbol": "CYP2C19"
+     }
+    ]
+   },
+   {
+    "id": "PA166104956",
+    "name": "Annotation of DPWG Clinical Guideline for clopidogrel and CYP2C19",
+    "source": "DPWG",
+    "dosingInformation": true,
+    "recommendation": true,
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "relatedGenes": [
+     {
+      "symbol": "CYP2C19"
+     }
+    ]
+   },
+   {
+    "id": "PA166202501",
+    "name": "Annotation of RNPGx Clinical Guideline for clopidogrel and CYP2C19",
+    "source": "RNPGx",
+    "dosingInformation": false,
+    "recommendation": true,
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "relatedGenes": [
+     {
+      "symbol": "CYP2C19"
+     }
+    ]
+   },
+   {
+    "id": "PA166342701",
+    "name": "Annotation of AHA Clinical Guideline for clopidogrel and CYP2C19",
+    "source": "AHA",
+    "dosingInformation": false,
+    "recommendation": true,
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "relatedGenes": [
+     {
+      "symbol": "CYP2C19"
+     }
+    ]
+   }
+  ]
+ }
+}

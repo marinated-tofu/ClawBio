@@ -26,7 +26,7 @@
           "slots": {
             "gene_symbol": {
               "required": true,
-              "pattern": "\\b([A-Z][A-Z0-9]{2,15})\\b",
+              "pattern": "\\b(?!(?:CPIC|DPWG|FDA|EMA|PMDA|PGX|DNA|RNA|SNP|VCF|API)\\b)([A-Z][A-Z0-9]{2,15})\\b",
               "ignore_case": false
             }
           },
@@ -54,7 +54,7 @@
           "slots": {
             "drug_name": {
               "required": true,
-              "pattern": "\\b(?:drug|for|about)\\s+([A-Za-z][A-Za-z0-9-]{2,40})\\b",
+              "pattern": "\\b(?:drug|for|about)\\s+(?!(?:drugs?|labels?|lookup|pairs?|names?|interactions?|information|info|data|the|say|does|for|about)\\b)([A-Za-z][A-Za-z0-9-]{2,40})\\b",
               "ignore_case": true
             }
           },

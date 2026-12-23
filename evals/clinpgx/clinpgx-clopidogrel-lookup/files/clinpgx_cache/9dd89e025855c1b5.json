@@ -1,0 +1,108 @@
+{
+ "_cached_at": 0,
+ "response": {
+  "status": "success",
+  "data": [
+   {
+    "id": "PA166104777",
+    "name": "Annotation of FDA Drug Label for clopidogrel and CYP2C19",
+    "source": "FDA",
+    "testing": {
+     "resource": "Genetic Testing Level",
+     "term": "Actionable PGx"
+    },
+    "dosingInformation": false,
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "relatedGenes": [
+     {
+      "symbol": "CYP2C19"
+     }
+    ]
+   },
+   {
+    "id": "PA166104841",
+    "name": "Annotation of EMA Drug Label for clopidogrel and CYP2C19",
+    "source": "EMA",
+    "testing": {
+     "resource": "Genetic Testing Level",
+     "term": "Informative PGx"
+    },
+    "dosingInformation": false,
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "relatedGenes": [
+     {
+      "symbol": "CYP2C19"
+     }
+    ]
+   },
+   {
+    "id": "PA166123535",
+    "name": "Annotation of PMDA Drug Label for clopidogrel and CYP2C19",
+    "source": "PMDA",
+    "testing": {
+     "resource": "Genetic Testing Level",
+     "term": "Actionable PGx"
+    },
+    "dosingInformation": false,
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "relatedGenes": [
+     {
+      "symbol": "CYP2C19"
+     }
+    ]
+   },
+   {
+    "id": "PA166184125",
+    "name": "Annotation of Swissmedic Drug Label for clopidogrel and CYP2C19",
+    "source": "Swissmedic",
+    "testing": {
+     "resource": "Genetic Testing Level",
+     "term": "Actionable PGx"
+    },
+    "dosingInformation": true,
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "relatedGenes": [
+     {
+      "symbol": "CYP2C19"
+     }
+    ]
+   },
+   {
+    "id": "PA166127653",
+    "name": "Annotation of HCSC Drug Label for clopidogrel and CYP2C19",
+    "source": "HCSC",
+    "testing": {
+     "resource": "Genetic Testing Level",
+     "term": "Actionable PGx"
+    },
+    "dosingInformation": false,
+    "relatedChemicals": [
+     {
+      "name": "clopidogrel"
+     }
+    ],
+    "relatedGenes": [
+     {
+      "symbol": "CYP2C19"
+     }
+    ]
+   }
+  ]
+ }
+}

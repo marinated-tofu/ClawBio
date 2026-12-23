@@ -1,0 +1,16 @@
+{
+ "_cached_at": 0,
+ "response": {
+  "status": "success",
+  "data": [
+   {
+    "objCls": "Chemical",
+    "id": "PA449053",
+    "name": "clopidogrel",
+    "types": [
+     "Prodrug"
+    ]
+   }
+  ]
+ }
+}

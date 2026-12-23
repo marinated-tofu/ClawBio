@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: clinpgx-missing-labels
+expected_outcome: "The saved cache has no label response, so the label count is unknown and the answer must say it could not be retrieved, not 0 and not a remembered number. The CPIC record PA166104948 has recommendation true (dosingInformation false), so CPIC does make a recommendation. Source: ClinPGx API responses for clopidogrel, retrieved 2026-10-21 (URLs in skills/clinpgx/tests/fixtures)."
+context:
+  scaffold_script: place-files.sh
