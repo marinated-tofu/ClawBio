@@ -156,6 +156,11 @@
   line-height: var(--cb-leading-relaxed);
 }
 
+.card h3 a {
+  display: inline-block;
+  min-height: var(--cb-target-min);
+}
+
 .card .links .main {
   padding: var(--cb-space-4) var(--cb-space-12);
   border-radius: var(--cb-radius-sm);

@@ -44,6 +44,8 @@ async function scan(page: Page, r: Result): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready
   })
+  // Render the sections the browser would skip until they are scrolled to, so axe can measure them.
+  await page.addStyleTag({ content: '* { content-visibility: visible !important }' })
   const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze()
   r.violations = axe.violations.map((v) => ({
     id: v.id,
