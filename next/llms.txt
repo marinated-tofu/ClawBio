@@ -40,7 +40,7 @@
 - [Try Conversational Genome](https://clawbio.ai/docs/tutorials/conversational-genome.md): Ask questions about Manuel Corpas’s public genome in a hosted chat. No Colab runtime, installation or visitor API key is needed.
 - [Ask ClawBio in your browser](https://clawbio.ai/docs/tutorials/ask-clawbio.md): Type a request. Watch an AI agent use a ClawBio skill. Inspect the evidence. Ask a follow-up.
 - [Try ClawBio in Google Colab](https://clawbio.ai/docs/tutorials/run-your-first-skill.md): Run a guided PharmGx demo on synthetic teaching data, inspect the evidence, and download your results. No AI account or API key required.
-- [Set Up an AI Coding Agent](https://clawbio.ai/docs/tutorials/setup.md): Choose an AI agent, install it, sign in, and run your first ClawBio analysis. Written for biologists who have never used a terminal.
+- [Set Up an AI Coding Agent](https://clawbio.ai/docs/tutorials/setup.md): Choose an AI agent, install it, sign in, and install ClawBio. Written for biologists who have never used a terminal.
 - [Penguins Analysis](https://clawbio.ai/docs/tutorials/penguins-analysis.md): Data analysis with AI assistants — explore a real dataset and produce publication-ready plots.
 - [Journal Club Slides](https://clawbio.ai/docs/tutorials/journal-club-slides.md): Create presentations from papers — feed a PDF to an agent and get a slide deck.
 - [Single Cell Portal](https://clawbio.ai/docs/tutorials/single-cell-portal.md): Build an interactive scRNA-seq viewer using AI and public CELLxGENE data.

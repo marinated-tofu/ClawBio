@@ -1,8 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/setup.md
 description: >-
-  Choose an AI agent, install it, sign in, and run your first ClawBio analysis.
-  Written for biologists who have never used a terminal.
+  Choose an AI agent, install it, sign in, and install ClawBio. Written for
+  biologists who have never used a terminal.
 ---
 
 # Set Up an AI Coding Agent
@@ -57,27 +57,12 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
    Copy the prompt below, paste it into the box and press Enter.
 
    ```text
-   I am a biologist with no programming experience. Please set up ClawBio for me
-   and run its first demo, explaining what you are doing in plain language.
-
-   1. Check whether Python 3.11 or newer is installed. If it is not, install it
-      for my operating system and confirm it works.
-   2. Install ClawBio with: pip install clawbio
-   3. Run: clawbio run pharmgx --demo
-   4. Open the report it produces and explain the findings to me as you would to
-      a colleague: which genes were tested, what each result means, and what the
-      reproducibility bundle is for.
-   5. Then run: clawbio list
-      and tell me which three skills you think I should try next and why.
+   Install ClawBio with: pip install clawbio
    ```
 
-6. **Approve each step**
+6. **Approve the install**
 
-   Claude says what it wants to do before it does it. Read it, then click Allow. Here it checks Python and installs ClawBio.
-
-7. **Read your first report**
-
-   Claude runs the demo and explains the report in plain words. From here, just ask in English.
+   Claude asks before it installs anything. Read it, then click Allow. When it finishes, ClawBio is ready to use.
 
 \== Mac terminal
 
@@ -116,27 +101,12 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
    Copy the prompt below, paste it and press Enter.
 
    ```text
-   I am a biologist with no programming experience. Please set up ClawBio for me
-   and run its first demo, explaining what you are doing in plain language.
-
-   1. Check whether Python 3.11 or newer is installed. If it is not, install it
-      for my operating system and confirm it works.
-   2. Install ClawBio with: pip install clawbio
-   3. Run: clawbio run pharmgx --demo
-   4. Open the report it produces and explain the findings to me as you would to
-      a colleague: which genes were tested, what each result means, and what the
-      reproducibility bundle is for.
-   5. Then run: clawbio list
-      and tell me which three skills you think I should try next and why.
+   Install ClawBio with: pip install clawbio
    ```
 
-6. **Approve each step**
+6. **Approve the install**
 
-   Claude says what it will run before it runs it. Press 1 (Yes) for each step.
-
-7. **Read your first report**
-
-   Claude runs the demo and explains the report. From here, just ask in plain English.
+   Claude asks before it installs anything. Press 1 (Yes). When it finishes, ClawBio is ready to use.
 
 \== Windows terminal
 
@@ -175,27 +145,12 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
    Copy the prompt below, paste it and press Enter.
 
    ```text
-   I am a biologist with no programming experience. Please set up ClawBio for me
-   and run its first demo, explaining what you are doing in plain language.
-
-   1. Check whether Python 3.11 or newer is installed. If it is not, install it
-      for my operating system and confirm it works.
-   2. Install ClawBio with: pip install clawbio
-   3. Run: clawbio run pharmgx --demo
-   4. Open the report it produces and explain the findings to me as you would to
-      a colleague: which genes were tested, what each result means, and what the
-      reproducibility bundle is for.
-   5. Then run: clawbio list
-      and tell me which three skills you think I should try next and why.
+   Install ClawBio with: pip install clawbio
    ```
 
-6. **Approve each step**
+6. **Approve the install**
 
-   Claude says what it will run before it runs it. Press 1 (Yes) for each step.
-
-7. **Read your first report**
-
-   Claude runs the demo and explains the report. From here, just ask in plain English.
+   Claude asks before it installs anything. Press 1 (Yes). When it finishes, ClawBio is ready to use.
 
 :::
 
@@ -313,24 +268,11 @@ In VS Code choose **File, Open Folder**, create a folder called `clawbio-lab`, o
 
 :::
 
-Now paste this into the agent. It installs Python if you do not have it, installs ClawBio, runs a pharmacogenomics report on bundled public data, and explains it. Approve each action the agent proposes; that approval step is the safety rail, so read what it says before you say yes.
+To install ClawBio, paste this into the agent. It asks before it installs anything, so read what it says before you say yes.
 
 ```text
-I am a biologist with no programming experience. Please set up ClawBio for me
-and run its first demo, explaining what you are doing in plain language.
-
-1. Check whether Python 3.11 or newer is installed. If it is not, install it
-   for my operating system and confirm it works.
-2. Install ClawBio with: pip install clawbio
-3. Run: clawbio run pharmgx --demo
-4. Open the report it produces and explain the findings to me as you would to
-   a colleague: which genes were tested, what each result means, and what the
-   reproducibility bundle is for.
-5. Then run: clawbio list
-   and tell me which three skills you think I should try next and why.
+Install ClawBio with: pip install clawbio
 ```
-
-The PharmGx demo runs in under two seconds and writes a Markdown report plus a `reproducibility/` folder holding the exact commands, environment and SHA-256 checksums. Every ClawBio skill produces that bundle; it is how you show a reviewer what was run.
 
 ### Let the agent know the skills exist
 
