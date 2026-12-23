@@ -39,18 +39,18 @@ python3 skills/equity-scorer/equity_scorer.py \
 ### CLI Reference
 
 ```bash
-## From a multi-sample VCF with population map
+# From a multi-sample VCF with population map
 python3 skills/equity-scorer/equity_scorer.py \
   --input <vcf_or_csv> \
   --pop-map <population_map.csv> \
   --output <report_dir>
 
-## From an ancestry CSV (no VCF needed)
+# From an ancestry CSV (no VCF needed)
 python3 skills/equity-scorer/equity_scorer.py \
   --input <ancestry.csv> \
   --output <report_dir>
 
-## Custom dimension weights
+# Custom dimension weights
 python3 skills/equity-scorer/equity_scorer.py \
   --input <vcf_or_csv> \
   --pop-map <csv> \
@@ -137,7 +137,7 @@ Tabular file with columns:
 
 The HEIM Equity Score (0-100) is a composite metric:
 
-```text
+```
 HEIM_Score = w1 * Representation_Index
            + w2 * Heterozygosity_Balance
            + w3 * FST_Coverage
@@ -189,7 +189,7 @@ When the user asks for diversity/equity analysis:
 
 ## Output Structure
 
-```text
+```
 equity_report/
 ├── report.md                 # Full analysis report
 ├── figures/
@@ -218,7 +218,7 @@ listed — input provenance is recorded as `input_checksum` in `result.json`.
 ## Example Report Output
 
 ```markdown
-## HEIM Equity Report: UK Biobank Subset
+# HEIM Equity Report: UK Biobank Subset
 
 **Date**: 2026-02-26
 **Samples**: 1,247
@@ -264,7 +264,3 @@ of GWAS findings from this cohort to non-European populations.
 * **No data upload**: All computation local. No external API calls for genomic data.
 * **Large file warning**: If VCF > 1GB, warn the user and suggest subsetting or using `cyvcf2`.
 * **Ancestry sensitivity**: Population labels are analytical categories, not identities. Include this disclaimer in reports.
-
-## More files
-
-* [HEIM Equity Report](/skills/equity-scorer/heim-demo-report) report.md

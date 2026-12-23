@@ -84,11 +84,11 @@ When the user asks to aggregate QC reports:
 ## CLI Reference
 
 ```bash
-## Standard — scan one or more directories
+# Standard — scan one or more directories
 python skills/multiqc-reporter/multiqc_reporter.py \
   --input <dir> [<dir2> ...] --output <report_dir>
 
-## Demo mode (no user data required)
+# Demo mode (no user data required)
 python skills/multiqc-reporter/multiqc_reporter.py --demo --output /tmp/multiqc_demo
 ```
 
@@ -109,7 +109,7 @@ python skills/multiqc-reporter/multiqc_reporter.py --demo --output /tmp/multiqc_
 ## Example Output
 
 ```markdown
-## MultiQC Report
+# MultiQC Report
 
 **Date**: 2026-04-13 10:32 UTC
 **Input directories**: /data/fastqc_out
@@ -140,7 +140,7 @@ python skills/multiqc-reporter/multiqc_reporter.py --demo --output /tmp/multiqc_
 
 ## Output Structure
 
-```text
+```
 output_dir/
 ├── report.md                        # ClawBio markdown summary
 ├── multiqc_report.html              # Standard MultiQC HTML

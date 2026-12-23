@@ -37,25 +37,25 @@ python3 skills/galaxy-bridge/galaxy_bridge.py --demo
 ### CLI Reference
 
 ```bash
-## Search for tools
+# Search for tools
 python3 skills/galaxy-bridge/galaxy_bridge.py \
   --search "metagenomics profiling"
 
-## List tool categories
+# List tool categories
 python3 skills/galaxy-bridge/galaxy_bridge.py \
   --list-categories
 
-## Get tool details
+# Get tool details
 python3 skills/galaxy-bridge/galaxy_bridge.py \
   --tool-details <tool_id>
 
-## Run a tool
+# Run a tool
 python3 skills/galaxy-bridge/galaxy_bridge.py \
   --run <tool_id> \
   --input <file> \
   --output <dir>
 
-## Demo mode (offline FastQC example)
+# Demo mode (offline FastQC example)
 python3 skills/galaxy-bridge/galaxy_bridge.py --demo
 ```
 
@@ -122,32 +122,32 @@ Galaxy Bridge makes these tools **agent-accessible**: search by natural language
 ## CLI Reference
 
 ```bash
-## Intelligent tool recommendation (new in v0.2.0)
+# Intelligent tool recommendation (new in v0.2.0)
 python galaxy_bridge.py --recommend "quality control on my sequencing reads"
 python galaxy_bridge.py --recommend "classify microbial species" --format .fastq
 python galaxy_bridge.py --recommend "call variants" --format .bam
 python galaxy_bridge.py --recommend "annotate variants from WES" --format .vcf
 
-## Workflow / pipeline suggestions (new in v0.2.0)
+# Workflow / pipeline suggestions (new in v0.2.0)
 python galaxy_bridge.py --workflow "RNA-seq differential expression"
 python galaxy_bridge.py --workflow "metagenomics"
 python galaxy_bridge.py --workflow "whole exome sequencing"
 
-## Search for tools by keyword
+# Search for tools by keyword
 python galaxy_bridge.py --search "metagenomics profiling"
 python galaxy_bridge.py --search "variant annotation"
 python galaxy_bridge.py --search "RNA-seq differential expression"
 
-## Browse Galaxy ToolShed categories
+# Browse Galaxy ToolShed categories
 python galaxy_bridge.py --list-categories
 
-## View tool details (inputs, outputs, parameters)
+# View tool details (inputs, outputs, parameters)
 python galaxy_bridge.py --tool-details toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1
 
-## Run a tool on Galaxy (requires GALAXY_API_KEY)
+# Run a tool on Galaxy (requires GALAXY_API_KEY)
 python galaxy_bridge.py --run fastqc --input reads.fq.gz --output /tmp/qc_results
 
-## Demo mode (works offline, no API key needed)
+# Demo mode (works offline, no API key needed)
 python galaxy_bridge.py --demo
 ```
 
@@ -173,7 +173,7 @@ The `--recommend` flag uses **multi-signal scoring** across 7 dimensions to rank
 
 Running `--demo` executes a simulated FastQC analysis using pre-cached results:
 
-```bash
+```
 $ python galaxy_bridge.py --demo
 
 Galaxy Bridge — Demo Mode (offline)
@@ -209,7 +209,7 @@ The bridge indexes tools across all 56 Galaxy ToolShed categories, including:
 
 ## Output Structure
 
-```text
+```
 output_dir/
 ├── report.md              # Analysis summary with methods and results
 ├── result.json            # Machine-readable: tool ID, version, parameters, output paths

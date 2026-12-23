@@ -61,31 +61,31 @@ When the user asks to query BigQuery public data:
 ## CLI Reference
 
 ```bash
-## Inline SQL
+# Inline SQL
 python skills/bigquery-public/bigquery_public.py \
   --query "SELECT corpus, word, word_count FROM \`bigquery-public-data.samples.shakespeare\` LIMIT 5" \
   --output /tmp/bigquery_public
 
-## SQL file
+# SQL file
 python skills/bigquery-public/bigquery_public.py \
   --input path/to/query.sql \
   --output /tmp/bigquery_public
 
-## Preview a larger query without editing the SQL file
+# Preview a larger query without editing the SQL file
 python skills/bigquery-public/bigquery_public.py \
   --input path/to/query.sql \
   --preview 20 \
   --output /tmp/bigquery_preview
 
-## Discover tables before writing SQL
+# Discover tables before writing SQL
 python skills/bigquery-public/bigquery_public.py \
   --list-tables isb-cgc.TCGA_bioclin_v0 \
   --output /tmp/bigquery_tables
 
-## Demo mode (offline fixture)
+# Demo mode (offline fixture)
 python skills/bigquery-public/bigquery_public.py --demo --output /tmp/bigquery_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run bigquery --demo
 python clawbio.py run bigquery --query "SELECT 1 AS example" --output /tmp/bigquery_public
 python clawbio.py run bigquery --describe isb-cgc.TCGA_bioclin_v0.Clinical --output /tmp/bigquery_schema

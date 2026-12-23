@@ -78,20 +78,20 @@ This skill does FASTQ random downsampling with `seqtk sample` and nothing else. 
 ## CLI Reference
 
 ```bash
-## Single file, 10,000 reads, seed 12345 (the defaults)
+# Single file, 10,000 reads, seed 12345 (the defaults)
 python skills/seqtk-downsample/seqtk_downsample.py \
   --input reads.fastq.gz --output out_dir
 
-## Paired-end, explicit amount and seed
+# Paired-end, explicit amount and seed
 python skills/seqtk-downsample/seqtk_downsample.py \
   --input R1.fastq.gz --input2 R2.fastq.gz --output out_dir \
   --n-reads 50000 --seed 12345
 
-## Keep 10% of reads
+# Keep 10% of reads
 python skills/seqtk-downsample/seqtk_downsample.py \
   --input reads.fastq.gz --output out_dir --fraction 0.1
 
-## Demo (synthetic paired reads, 100 kept)
+# Demo (synthetic paired reads, 100 kept)
 python skills/seqtk-downsample/seqtk_downsample.py --demo --output /tmp/demo
 ```
 
@@ -123,7 +123,7 @@ Expected output: 100 reads kept from each of two synthetic 500-read FASTQs, with
 ## Example Output
 
 ```markdown
-## seqtk-downsample Report
+# seqtk-downsample Report
 
 **Tool**: seqtk 1.5-r133 (`seqtk sample`)
 **Amount**: 100 reads
@@ -138,7 +138,7 @@ Expected output: 100 reads kept from each of two synthetic 500-read FASTQs, with
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md
 ├── result.json

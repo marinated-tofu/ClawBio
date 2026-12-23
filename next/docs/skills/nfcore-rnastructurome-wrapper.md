@@ -90,24 +90,24 @@ One skill, one task: run `nf-core/rnastructurome` from FASTQ to per-base reactiv
 
 ## CLI Reference
 
-Full parameter surface (185 parameters): [`references/parameters.md`](/skills/nfcore-rnastructurome-wrapper/references/parameters). Everyday flags:
+Full parameter surface (185 parameters): [`references/parameters.md`](references/parameters.md). Everyday flags:
 
 ```bash
-## Default: no reference supplied — auto-download from Ensembl/NCBI by organism, STAR genome route
+# Default: no reference supplied — auto-download from Ensembl/NCBI by organism, STAR genome route
 nextflow run nf-core/rnastructurome -r 1.0.0 \
   -profile docker \
   --input samplesheet.csv \
   --outdir ./results
 
-## User-supplied genome reference (genome route)
+# User-supplied genome reference (genome route)
 nextflow run nf-core/rnastructurome -r 1.0.0 \
   -profile docker \
   --input samplesheet.csv \
   --fasta genome.fa --gtf annotation.gtf.gz \
   --outdir ./results
 
-## Transcript-level reference, Bowtie/Bowtie2 route (GTF optional).
-## `transcriptome` is a boolean — set it in a params file, not as `--transcriptome true` on the CLI.
+# Transcript-level reference, Bowtie/Bowtie2 route (GTF optional).
+# `transcriptome` is a boolean — set it in a params file, not as `--transcriptome true` on the CLI.
 cat > params.yaml <<'YAML'
 fasta: transcripts.fa
 transcriptome: true
@@ -118,14 +118,14 @@ nextflow run nf-core/rnastructurome -r 1.0.0 \
   -params-file params.yaml \
   --outdir ./results
 
-## Force principle/method/organism globally instead of per samplesheet row
+# Force principle/method/organism globally instead of per samplesheet row
 nextflow run nf-core/rnastructurome -r 1.0.0 \
   -profile docker \
   --input samplesheet.csv \
   --method SHAPE --principle RT-stop --organism "Homo sapiens" \
   --outdir ./results
 
-## Enable optional downstream modules (`structextract` is boolean → params file)
+# Enable optional downstream modules (`structextract` is boolean → params file)
 cat > params.yaml <<'YAML'
 structextract: true
 rfeval_reference: known_structures.db
@@ -137,7 +137,7 @@ nextflow run nf-core/rnastructurome -r 1.0.0 \
   -params-file params.yaml \
   --outdir ./results
 
-## Resume after a failure or to add samples
+# Resume after a failure or to add samples
 nextflow run nf-core/rnastructurome -r 1.0.0 \
   -profile docker \
   --input samplesheet.csv \
@@ -178,7 +178,7 @@ Rendered examples of every output — `count/rfcount_summary_all_samples.tsv`, `
 
 All paths relative to `--outdir`. See the [1.0.0 output docs](https://nf-co.re/rnastructurome/1.0.0/docs/output/) for the full annotated layout; the parts an agent will point users to most:
 
-```text
+```
 <outdir>/
 ├── count/
 │   └── rfcount_summary_all_samples.tsv     # per-sample mapping/mutation-rate QC summary
@@ -219,7 +219,7 @@ All paths relative to `--outdir`. See the [1.0.0 output docs](https://nf-co.re/r
   structextract: true
   ```
 
-  Non-boolean params (`--fasta`, `--gtf`, `--method`, `--organism`, paths, numbers) are fine inline on the CLI; only booleans need the file. Every `boolean` row in [`references/parameters.md`](/skills/nfcore-rnastructurome-wrapper/references/parameters) is subject to this rule.
+  Non-boolean params (`--fasta`, `--gtf`, `--method`, `--organism`, paths, numbers) are fine inline on the CLI; only booleans need the file. Every `boolean` row in [`references/parameters.md`](references/parameters.md) is subject to this rule.
 * **`join` is 1:1 and consumes both channels.** Not an agent-facing flag, but relevant if you're asked to explain or modify pipeline behaviour: fanning one reference to N samples uses `combine(by: 0)`.
 * **A gzipped GTF works fine as `--gtf`** — the pipeline decompresses it once internally; do not pre-decompress before passing it in.
 * **Transcript IDs with parentheses** (e.g. `tK(UUU)K`) are sanitised by the pipeline on ingest because RNA Framework's XML parser hangs on them. Don't strip that behaviour or hand-edit sanitised IDs back to their original form mid-run.
@@ -231,7 +231,7 @@ All paths relative to `--outdir`. See the [1.0.0 output docs](https://nf-co.re/r
 * **R2DT diagrams need a container profile.** R2DT is container-only and produces no software-version entry under `-profile conda` — this is expected, not a bug, if you're checking `pipeline_info` version YAML.
 * **`rfeval_terminal_as_unpaired: true` on its own fails.** `rfeval_ignore_terminal` defaults to `true`, and rf-eval refuses both: "Parameters -tu and -it are mutually exclusive". If the user wants terminal pairs treated as unpaired, set `rfeval_ignore_terminal: false` in the same params file.
 * **`rfnorm_norm_method` accepts 2, 3, 4 only.** rf-norm itself numbers its methods 1=2-8%, 2=90% Winsorizing, 3=Box-plot, 4=Mitchell, so the model will want to offer `1`. Do not: 1.0.0 rejects it at launch ("Unsupported rf-norm normalization method"). The pipeline's default is Box-plot (3), or Winsorizing (2) when the scoring method is Rouskin.
-* **Six rf-fold flag letters in the 1.0.0 schema descriptions are stale** ([`references/parameters.md`](/skills/nfcore-rnastructurome-wrapper/references/parameters) is generated from that schema, but carries the corrected letters): `rffold_unconstrained` is passed as `-i` (not `-u`), `rffold_vienna_no_lonely_pairs` as `-nlp`, `rffold_vienna_constrained` as `-hc`, `rffold_vienna_max_bp_span` as `-md`, `rffold_fold_constraint_file` as `-c`, `rffold_dotplot` as `-dp` (in rf-fold, `-d` is the RNAstructure data path). The pipeline's behaviour is correct; only the descriptions are off, so don't "fix" a run by hand-passing the documented letter through `ext.args`. `rffold_vienna_bp_span` and `rffold_unpaired_constraint_file` are declared in the schema but not read by any module in 1.0.0 — setting them does nothing. Both are being corrected upstream.
+* **Six rf-fold flag letters in the 1.0.0 schema descriptions are stale** ([`references/parameters.md`](references/parameters.md) is generated from that schema, but carries the corrected letters): `rffold_unconstrained` is passed as `-i` (not `-u`), `rffold_vienna_no_lonely_pairs` as `-nlp`, `rffold_vienna_constrained` as `-hc`, `rffold_vienna_max_bp_span` as `-md`, `rffold_fold_constraint_file` as `-c`, `rffold_dotplot` as `-dp` (in rf-fold, `-d` is the RNAstructure data path). The pipeline's behaviour is correct; only the descriptions are off, so don't "fix" a run by hand-passing the documented letter through `ext.args`. `rffold_vienna_bp_span` and `rffold_unpaired_constraint_file` are declared in the schema but not read by any module in 1.0.0 — setting them does nothing. Both are being corrected upstream.
 * **Don't set `process.scratch = true` globally in a custom config.** With glob `path()` outputs at high transcript counts it overflows Nextflow's unstage step and surfaces as "Missing output file" on otherwise healthy tasks. The pipeline sets `scratch = false` on the heavy processes for this reason; leave it.
 * **`--outdir` should be outside any pipeline source checkout** you're iterating on, same reasoning as the other nf-core wrappers — keep multi-gigabyte run artifacts out of a git-tracked tree.
 * **Demo (`-profile test`) needs network access** — its FASTQs and reference come from `nf-core/test-datasets` over HTTPS. Not a local-first violation of user data (there is none in the demo), just a prerequisite for the demo itself.
@@ -240,7 +240,7 @@ All paths relative to `--outdir`. See the [1.0.0 output docs](https://nf-co.re/r
 
 * No patient data is bundled; demo mode uses public nf-core test data.
 * Local-first: reference and FASTQ paths passed to `--fasta`/`--gtf`/`--input` are used as given — this skill does not upload data anywhere itself. Remote URIs the user supplies (`s3://`, `https://`) are staged by Nextflow, not by this skill.
-* This skill does not pass arbitrary unaudited Nextflow parameters on the user's behalf — it constructs commands from the documented parameter surface in [`references/parameters.md`](/skills/nfcore-rnastructurome-wrapper/references/parameters).
+* This skill does not pass arbitrary unaudited Nextflow parameters on the user's behalf — it constructs commands from the documented parameter surface in [`references/parameters.md`](references/parameters.md).
 
 > ClawBio is a research and educational tool. It is not a medical device and does not provide
 > clinical diagnoses. Consult a healthcare professional before making any medical decisions.
@@ -269,7 +269,7 @@ Local hacks are non-reproducible and get lost on the next `nextflow pull`; the f
 
 **Owner: RNAcentral (EMBL-EBI)** — the same team that maintains the upstream `nf-core/rnastructurome` pipeline, so version bumps and Gotcha updates here should track pipeline releases. Route questions and PRs for this skill to the SKILL.md author.
 
-Pinned upstream: `nf-core/rnastructurome` v1.0.0. Before changing the default version, re-diff `nextflow.config`, `assets/schema_input.json`, `nextflow_schema.json`, and `docs/output.md`, then regenerate [`references/parameters.md`](/skills/nfcore-rnastructurome-wrapper/references/parameters) from the new `nextflow_schema.json` (re-applying the hand-corrected rf-fold flag letters if the schema descriptions are still wrong) and review this file's Gotchas/CLI Reference sections against the new release's notes, `docs/usage.md` and `conf/modules.config`. Bump `-r` in every command in this file and `demo/README.md` together.
+Pinned upstream: `nf-core/rnastructurome` v1.0.0. Before changing the default version, re-diff `nextflow.config`, `assets/schema_input.json`, `nextflow_schema.json`, and `docs/output.md`, then regenerate [`references/parameters.md`](references/parameters.md) from the new `nextflow_schema.json` (re-applying the hand-corrected rf-fold flag letters if the schema descriptions are still wrong) and review this file's Gotchas/CLI Reference sections against the new release's notes, `docs/usage.md` and `conf/modules.config`. Bump `-r` in every command in this file and `demo/README.md` together.
 
 ## Citations
 
@@ -282,8 +282,3 @@ Pinned upstream: `nf-core/rnastructurome` v1.0.0. Before changing the default ve
 * [R2DT](https://github.com/RNAcentral/R2DT)
 * [STAR](https://github.com/alexdobin/STAR)
 * [Bowtie2](https://bowtie-bio.sourceforge.net/bowtie2/index.shtml)
-
-## More files
-
-* [Demo](/skills/nfcore-rnastructurome-wrapper/demo/readme) demo/README.md
-* [nf-core/rnastructurome parameter reference](/skills/nfcore-rnastructurome-wrapper/references/parameters) references/parameters.md

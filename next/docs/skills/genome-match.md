@@ -56,22 +56,22 @@ and trait complementarity to rank optimal mating pairs for the next generation.
 ## CLI Usage
 
 ```bash
-## Score all pairings for generation 0
+# Score all pairings for generation 0
 python skills/genome-match/genome_match.py
 
-## Score a specific generation
+# Score a specific generation
 python skills/genome-match/genome_match.py --generation 1
 
-## Demo mode
+# Demo mode
 python skills/genome-match/genome_match.py --demo
 
-## Limit output to top N pairings
+# Limit output to top N pairings
 python skills/genome-match/genome_match.py --top 10
 ```
 
 ## Output Format
 
-```text
+```
 Rank          Male x Female              Score   Het   Comp   Risk  Flags
    1      einstein-g0 x curie-g0         0.8234  0.650  0.821  0.000  --
    2      darwin-g0   x franklin-g0      0.7891  0.600  0.790  0.000  --

@@ -75,22 +75,22 @@ Manual cell counting and segmentation are slow, inconsistent, and hard to reprod
 ## CLI Reference
 
 ```bash
-## Standard usage — greyscale or multi-channel (cpsam handles channels automatically)
+# Standard usage — greyscale or multi-channel (cpsam handles channels automatically)
 python skills/cell-detection/cell_detection.py \
   --input <image.tif> --output <report_dir>
 
-## Override diameter estimate (pixels)
+# Override diameter estimate (pixels)
 python skills/cell-detection/cell_detection.py \
   --input <image.tif> --diameter 30 --output <report_dir>
 
-## Demo (synthetic image, no user file needed)
+# Demo (synthetic image, no user file needed)
 python skills/cell-detection/cell_detection.py --demo --output /tmp/cell_detection_demo
 
-## Override 4D stack Z handling (default is max projection)
+# Override 4D stack Z handling (default is max projection)
 python skills/cell-detection/cell_detection.py \
   --input <image.nd2> --z_projection none --do_3D --output <report_dir>
 
-## Force CPU mode
+# Force CPU mode
 python skills/cell-detection/cell_detection.py \
   --input <image.tif> --use_cpu --output <report_dir>
 ```
@@ -144,7 +144,7 @@ Expected output: report.md with ~67 cells detected from a synthetic 512×512 blo
 
 ## Output Structure
 
-```text
+```
 output_dir/
 ├── report.md
 ├── {stem}_measurements.csv

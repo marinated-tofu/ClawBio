@@ -66,29 +66,29 @@ When the user asks for scVI/scANVI embedding, latent integration, or batch corre
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/scrna-embedding/scrna_embedding.py \
   --input <input.h5ad> --output <report_dir>
 
-## Batch-aware integration
+# Batch-aware integration
 python skills/scrna-embedding/scrna_embedding.py \
   --input <input.h5ad> --output <report_dir> \
   --batch-key sample_id
 
-## scANVI with explicit labels
+# scANVI with explicit labels
 python skills/scrna-embedding/scrna_embedding.py \
   --input <input.h5ad> --output <report_dir> \
   --method scanvi --labels-key cell_type --unlabeled-category Unknown
 
-## 10x Matrix Market directory
+# 10x Matrix Market directory
 python skills/scrna-embedding/scrna_embedding.py \
   --input <filtered_feature_bc_matrix_dir> --output <report_dir>
 
-## Demo mode
+# Demo mode
 python skills/scrna-embedding/scrna_embedding.py \
   --demo --output <report_dir>
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run scrna-embedding --input <input.h5ad> --output <report_dir>
 python clawbio.py run scrna-embedding --demo
 ```

@@ -62,29 +62,29 @@ When the user asks about scientific protocols or protocols.io:
 ## CLI Reference
 
 ```bash
-## Authenticate: export PROTOCOLS_IO_ACCESS_TOKEN first (see Authentication)
-## Search protocols by keyword
+# Authenticate: export PROTOCOLS_IO_ACCESS_TOKEN first (see Authentication)
+# Search protocols by keyword
 python skills/protocols-io/protocols_io.py --search "CRISPR gene editing"
 
-## Search with filters
+# Search with filters
 python skills/protocols-io/protocols_io.py --search "RNA extraction" --peer-reviewed
 python skills/protocols-io/protocols_io.py --search "RNA extraction" --published-on 2022-01-01
 python skills/protocols-io/protocols_io.py --search "RNA extraction" --page-size 20 --page 2
 python skills/protocols-io/protocols_io.py --search "RNA extraction" --filter user_private
 
-## Retrieve a protocol by ID, URI, or DOI
+# Retrieve a protocol by ID, URI, or DOI
 python skills/protocols-io/protocols_io.py --protocol 30756
 
-## Download protocol as PDF (saved to output dir)
+# Download protocol as PDF (saved to output dir)
 python skills/protocols-io/protocols_io.py --protocol 30756 --output /tmp/protocols_io
 
-## Get protocol steps only
+# Get protocol steps only
 python skills/protocols-io/protocols_io.py --steps 30756
 
-## Demo mode (offline, pre-cached)
+# Demo mode (offline, pre-cached)
 python skills/protocols-io/protocols_io.py --demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run protocols-io --demo
 python clawbio.py run protocols-io --search "RNA extraction"
 ```

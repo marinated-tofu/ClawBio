@@ -87,15 +87,15 @@ When the user asks to audit embeddings:
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/scrna-embedding-audit/scrna_embedding_audit.py \
   --input cells.h5ad --output audit/ \
   --embeddings X_scvi,X_geneformer --labels-key cell_type --batch-key donor
 
-## Demo mode (synthetic data, offline)
+# Demo mode (synthetic data, offline)
 python skills/scrna-embedding-audit/scrna_embedding_audit.py --demo --output /tmp/embedding_audit_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run scrna-embedding-audit --input cells.h5ad --output audit/ --labels-key cell_type --batch-key donor
 python clawbio.py run scrna-embedding-audit --demo
 ```
@@ -137,7 +137,7 @@ Metric definitions follow scib-metrics 0.6.1 (Luecken et al. 2022; LISI from Kor
 Excerpt of `report.md` from `python clawbio.py run scrna-embedding-audit --demo` (2026-10-05, values as produced; the baseline and metric-definition header lines and the other table rows are omitted here):
 
 ```markdown
-## scrna-embedding-audit report
+# scrna-embedding-audit report
 
 - **Generated**: 2026-10-05 23:25 UTC
 - **Skill**: scrna-embedding-audit v0.1.0
@@ -161,7 +161,7 @@ Excerpt of `report.md` from `python clawbio.py run scrna-embedding-audit --demo`
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                      # Verdicts, full-data values, definitions, warnings, disclaimer
 ├── result.json                    # Every number with provenance; NaN written as null
@@ -239,7 +239,3 @@ The agent (LLM) dispatches and explains. The skill (Python) executes. The agent 
 * [Korsunsky et al., Nat Methods 2019, 10.1038/s41592-019-0619-0](https://doi.org/10.1038/s41592-019-0619-0); LISI
 * [scib-metrics 0.6.1](https://pypi.org/project/scib-metrics/0.6.1/); reference implementation used for the fixture
 * [Kedzierska et al., Genome Biology 2025, 10.1186/s13059-025-03574-x](https://doi.org/10.1186/s13059-025-03574-x); zero-shot foundation-model embeddings versus baselines
-
-## More files
-
-* [Public-data validation: Wilk et al. 2020 PBMC (CELLxGENE)](/skills/scrna-embedding-audit/examples/public_validation) examples/public_validation.md

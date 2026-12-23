@@ -37,7 +37,7 @@ python3 skills/rnaseq-de/rnaseq_de.py \
 ### CLI Reference
 
 ```bash
-## Standard DE analysis
+# Standard DE analysis
 python3 skills/rnaseq-de/rnaseq_de.py \
   --counts <counts.csv> \
   --metadata <metadata.csv> \
@@ -45,7 +45,7 @@ python3 skills/rnaseq-de/rnaseq_de.py \
   --contrast "condition,treated,control" \
   --output <report_dir>
 
-## Demo mode
+# Demo mode
 python3 skills/rnaseq-de/rnaseq_de.py \
   --demo \
   --output /tmp/rnaseq_de_demo
@@ -92,7 +92,7 @@ This skill performs differential expression on bulk RNA-seq or pseudo-bulk count
 
 ## Output Structure
 
-```text
+```
 rnaseq_de_report/
 ├── report.md
 ├── result.json

@@ -81,20 +81,20 @@ vcf-annotator for that).
 ## CLI Reference
 
 ```bash
-## Run with IBDmix on VCF inputs
+# Run with IBDmix on VCF inputs
 python archaic_introgression.py \
   --input modern.vcf --archaic archaic.vcf \
   --method ibdmix --output /tmp/introgression
 
-## Run demo with synthetic data
+# Run demo with synthetic data
 python archaic_introgression.py --demo --output /tmp/introgression_demo
 
-## Filter to specific samples
+# Filter to specific samples
 python archaic_introgression.py \
   --input modern.vcf --archaic archaic.vcf \
   --samples SAMPLE01,SAMPLE02 --output /tmp/introgression
 
-## Adjust LOD threshold
+# Adjust LOD threshold
 python archaic_introgression.py \
   --input modern.vcf --archaic archaic.vcf \
   --lod 5.0 --output /tmp/introgression
@@ -119,7 +119,7 @@ Runs on bundled `examples/demo_modern.vcf` (3 samples, 10 SNPs on chr22) and
 
 ## Output Structure
 
-```text
+```
 output_dir/
   introgression_results.json   # Full results with segments and summary
   segments.bed                 # BED file of introgressed regions

@@ -71,7 +71,7 @@ description: >-
 
 ## Output Structure
 
-```text
+```
 <output_dir>/
 ├── report.md
 ├── report.html
@@ -107,8 +107,3 @@ The agent must NOT:
 * Summarise eligibility criteria unless they appear verbatim in the API response
 * Make clinical recommendations based on trial phase or status alone
 * Modify the safety disclaimer or omit it from any report
-
-## More files
-
-* [examples/](/skills/clinical-trial-finder/examples/readme) examples/README.md
-* [Clinical Trial Finder Report](/skills/clinical-trial-finder/examples/demo_output/report) examples/demo_output/report.md

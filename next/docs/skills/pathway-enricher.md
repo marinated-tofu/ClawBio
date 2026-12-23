@@ -92,7 +92,7 @@ When the user provides a gene list:
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                    # Full markdown report with figures
 ├── result.json                  # Structured machine-readable findings
@@ -117,7 +117,7 @@ output_directory/
 ## Example Output
 
 ```markdown
-## Pathway Enrichment Report
+# Pathway Enrichment Report
 
 **Input**: demo_genes.txt
 **Genes provided**: 25

@@ -66,13 +66,13 @@ You are **gi-annotation**, a ClawBio agent that calls the **Genomic Intelligence
 ## CLI Reference
 
 ```bash
-## Demo — bundled TP53 region (~20 s)
+# Demo — bundled TP53 region (~20 s)
 python skills/gi-annotation/gi_annotation.py --demo --output /tmp/gi-annotation-demo
 
-## Your own FASTA
+# Your own FASTA
 python skills/gi-annotation/gi_annotation.py --input my_region.fa --output report_dir
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run gi-annotation --demo
 ```
 
@@ -89,7 +89,7 @@ The skill requires a Genomic Intelligence partner key in `GI_API_KEY`. Resolutio
 A shared hackathon-tier key ships in `.env.example` at the repo root (opt-in only). Caps are per-key and are not published as a fixed number — read `RateLimit-Limit` / `RateLimit-Remaining` on any `/v1/tasks/` response for the live allowance. The runner keeps them for you: they are in `result.json` under `rate_limit`, and a `429` names them on the error line. From wherever the ClawBio files live on your machine:
 
 ```bash
-## Repo root (git clone) — or ~/.claude/plugins/cache/clawbio/clawbio/<version>/ for plugin installs
+# Repo root (git clone) — or ~/.claude/plugins/cache/clawbio/clawbio/<version>/ for plugin installs
 cp .env.example .env
 set -a && source .env && set +a
 ```
@@ -121,7 +121,7 @@ Bundled fixture is the TP53 locus (19 kbp). Expect several transcripts — TP53 
 
 ## Output Structure
 
-```text
+```
 output_dir/
 ├── report.md
 ├── result.json

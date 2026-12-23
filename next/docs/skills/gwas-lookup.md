@@ -37,18 +37,18 @@ python3 skills/gwas-lookup/gwas_lookup.py \
 ### CLI Reference
 
 ```bash
-## Look up a single variant
+# Look up a single variant
 python3 skills/gwas-lookup/gwas_lookup.py \
   --rsid rs3798220 \
   --output <report_dir>
 
-## Skip specific databases
+# Skip specific databases
 python3 skills/gwas-lookup/gwas_lookup.py \
   --rsid rs3798220 \
   --skip gtex,bbj \
   --output <report_dir>
 
-## Demo mode (pre-fetched rs3798220)
+# Demo mode (pre-fetched rs3798220)
 python3 skills/gwas-lookup/gwas_lookup.py \
   --demo \
   --output /tmp/gwas_lookup_demo
@@ -120,7 +120,7 @@ When the user asks to look up a variant:
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                    # Full markdown report
 ├── result.json                  # Standardised result envelope

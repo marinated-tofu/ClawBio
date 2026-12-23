@@ -70,15 +70,15 @@ When an agent asks for a regional GWAS slice from the GWAS Catalog:
 ## CLI Reference
 
 ```bash
-## Standard usage with a config file
+# Standard usage with a config file
 python skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py \
     --input <config.json> --output <output_dir>
 
-## Bundled demo (cholesterol-in-medium-VLDL GWAS at the SORT1 locus)
+# Bundled demo (cholesterol-in-medium-VLDL GWAS at the SORT1 locus)
 python skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py \
     --demo --output /tmp/sort1_vldl_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run gwas-region --input <config.json>
 python clawbio.py run gwas-region --demo
 ```
@@ -102,7 +102,7 @@ Bundled biology demos in `examples/`:
 
 ## Output Structure
 
-```text
+```
 <output_dir>/
 ├── report.md
 ├── variants.tsv
@@ -117,7 +117,7 @@ Bundled biology demos in `examples/`:
 
 Running `--demo` (SORT1 × cholesterol-VLDL):
 
-```text
+```
 info: using bundled demo sort1_cholesterol_vldl.json
 gwas-catalog-region-fetch: 2914 variants -> /tmp/sort1_vldl_demo/variants.tsv
   source: GCST90269602 (cholesterol in medium VLDL)
@@ -146,7 +146,7 @@ outputs:
 
 `<output_dir>/variants.tsv` (first three rows shown):
 
-```text
+```
 variant_id              chromosome  position_bp  allele_a  allele_b  beta        se        p          eaf       odds_ratio  ci_lower  ci_upper  study_id
 1_108774974_TCTAC_T     1           108774974    TCTAC     T          0.0123     0.0089     0.165     0.171                                     GCST90269602
 1_108775337_C_T         1           108775337    C         T         -0.0205     0.0095     0.031     0.314                                     GCST90269602
@@ -156,7 +156,7 @@ variant_id              chromosome  position_bp  allele_a  allele_b  beta       
 `<output_dir>/report.md`:
 
 ```markdown
-## gwas-catalog-region-fetch report
+# gwas-catalog-region-fetch report
 
 - **Accession:** `GCST90269602`
 - **Trait:** cholesterol in medium VLDL
@@ -203,7 +203,3 @@ The skill returns harmonised GWAS summary statistics (β, SE, p-value, EAF) for 
 
 * Sollis et al. (2023). *The NHGRI-EBI GWAS Catalog: knowledgebase and deposition resource.* Nucleic Acids Res 51, D977-D985. doi:10.1093/nar/gkac1010
 * Per-study original GWAS publication (cited from the GWAS Catalog metadata `pubmedId` field).
-
-## More files
-
-* [Expected output — cholesterol-VLDL GWAS slice at the SORT1 locus](/skills/gwas-catalog-region-fetch/examples/expected_output) examples/expected_output.md

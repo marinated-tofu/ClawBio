@@ -111,32 +111,32 @@ markers are fixed. Step 5's narrative framing is yours.
 ## CLI Reference
 
 ```bash
-## Demo — offline, from the bundled fixture
+# Demo — offline, from the bundled fixture
 python skills/biostudies-fetch/biostudies_fetch.py --demo --output /tmp/bs_demo
 
-## Study metadata
+# Study metadata
 python skills/biostudies-fetch/biostudies_fetch.py \
   --command metadata --accession S-BSST2074 --output /tmp/bs
 
-## File listing, then download only the files whose path matches
+# File listing, then download only the files whose path matches
 python skills/biostudies-fetch/biostudies_fetch.py \
   --command files --accession S-BSST2074 --output /tmp/bs
 python skills/biostudies-fetch/biostudies_fetch.py \
   --command download --accession S-BSST2074 --match .zip --output /tmp/bs
 
-## Harmonised sample table
+# Harmonised sample table
 python skills/biostudies-fetch/biostudies_fetch.py \
   --command metadata-table --accession S-BSST2074 --output /tmp/bs
 
-## Search, optionally within one collection
+# Search, optionally within one collection
 python skills/biostudies-fetch/biostudies_fetch.py \
   --command search --query "spatial transcriptomics" --limit 20 --output /tmp/bs
 
-## Via the ClawBio runner
+# Via the ClawBio runner
 python clawbio.py run biostudies-fetch --demo
 python clawbio.py run biostudies-fetch --command metadata --accession S-BSST2074
 
-## The upstream positional form also works when called directly
+# The upstream positional form also works when called directly
 python skills/biostudies-fetch/biostudies_fetch.py metadata S-BSST2074 --output /tmp/bs
 ```
 
@@ -184,7 +184,7 @@ S-BSST2074 fixture, entirely offline, and writes the full output tree.
 ## Example Output
 
 ```markdown
-## BioStudies report — S-BSST2074
+# BioStudies report — S-BSST2074
 
 Source: [EMBL-EBI BioStudies](https://www.ebi.ac.uk/biostudies/studies/S-BSST2074)
 
@@ -218,7 +218,7 @@ any medical decisions.*
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md              # Commands run and what each returned
 ├── result.json            # Machine-readable envelope
@@ -270,7 +270,7 @@ output_directory/
   networks, VPNs and CI sandboxes routinely allow the first and block the
   second, which produces exactly this split. Both hosts must be allowlisted —
   see the allowlisting section of
-  [docs/data-handling.md](/guide/concepts/data-handling#allowlisting-for-the-public-archive-skills)
+  [docs/data-handling.md](../../docs/data-handling.md#allowlisting-for-the-public-archive-skills)
   — it is TCP/443 to a different host, not an FTP port, so asking an admin to
   "open FTP" will not help.
   Confirm with
@@ -287,7 +287,7 @@ output_directory/
   public accession or the search phrase you typed to `www.ebi.ac.uk` and
   receives public archive data. Nothing of yours leaves the machine, which
   satisfies ClawBio Safety Rule 1 by construction rather than by promise. See
-  [docs/data-handling.md](/guide/concepts/data-handling).
+  [docs/data-handling.md](../../docs/data-handling.md).
 * **Credentials**: none. BioStudies needs no key, and the skill reads no
   credential environment variables.
 * **Disclaimer**: every report carries the ClawBio medical disclaimer.

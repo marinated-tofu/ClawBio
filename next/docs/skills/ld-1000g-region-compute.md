@@ -76,15 +76,15 @@ When an agent asks for r² between a lead and partners in a region:
 ## CLI Reference
 
 ```bash
-## Standard usage with a config file
+# Standard usage with a config file
 python skills/ld-1000g-region-compute/ld_1000g_region_compute.py \
     --input <config.json> --output <output_dir>
 
-## Bundled demo (SORT1 locus, EUR super-pop, 5 partner variants)
+# Bundled demo (SORT1 locus, EUR super-pop, 5 partner variants)
 python skills/ld-1000g-region-compute/ld_1000g_region_compute.py \
     --demo --output /tmp/sort1_ld_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run ld-region --input <config.json>
 python clawbio.py run ld-region --demo
 ```
@@ -113,7 +113,7 @@ Setting `partners: null` (or omitting the key in some implementations) computes 
 
 Running `--demo` (SORT1 locus, EUR, 5 partner variants):
 
-```text
+```
 info: using bundled demo sort1_locus_eur.json
 ld-1000g-region-compute: 5 partners -> /tmp/sort1_ld_demo/ld_pairs.tsv
   panel: 1000g_phase3_v5b_grch38_basic (EUR)
@@ -147,7 +147,7 @@ notes: []
 
 `<output_dir>/ld_pairs.tsv`:
 
-```text
+```
 partner_variant_id     r2
 1_109270398_G_A        0.892
 1_109272630_A_G        0.765
@@ -159,7 +159,7 @@ partner_variant_id     r2
 `<output_dir>/report.md`:
 
 ```markdown
-## ld-1000g-region-compute report
+# ld-1000g-region-compute report
 
 - **Lead:** `1_109274968_G_T` (rs646776)
 - **Panel:** 1000G Phase 3 GRCh38 v5b (EUR; n=503 samples)
@@ -208,7 +208,3 @@ The skill computes pairwise r² between a lead variant and partner variants in a
 * Clarke et al. (2017). *The international Genome Sample Resource (IGSR): A worldwide collection of genome variation incorporating the 1000 Genomes Project data.* Nucleic Acids Res 45, D854-D859. doi:10.1093/nar/gkw829
 * Chang et al. (2015). *Second-generation PLINK: rising to the challenge of larger and richer datasets.* GigaScience 4. doi:10.1186/s13742-015-0047-8
 * Locke et al. (2019). *Exome sequencing of Finnish isolates enhances rare-variant association power.* Nature 572, 323-328. doi:10.1038/s41586-019-1457-z (Finnish-EUR vs 1000G EUR LD divergence at common variants.)
-
-## More files
-
-* [Expected output: r² between SORT1 lead and three nearby variants](/skills/ld-1000g-region-compute/examples/expected_output) examples/expected_output.md

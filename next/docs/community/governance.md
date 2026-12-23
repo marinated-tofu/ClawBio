@@ -1,6 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/community/governance.md
-description: This document says how ClawBio is run today.
+description: How ClawBio is run, who decides, and how that changes.
 ---
 
 # Governance
@@ -11,7 +11,7 @@ rights, and community contributors. There is no steering committee, no
 foundation and no voting body. If the project grows to need one, this file
 changes first.
 
-The people holding each right are listed in [MAINTAINERS.md](/community/maintainers),
+The people holding each right are listed in [MAINTAINERS.md](MAINTAINERS.md),
 which is checked against the GitHub API rather than written from memory.
 
 ## Roles
@@ -27,7 +27,7 @@ maintainer.
 
 **Contributor.** Anyone who opens a pull request. Contributors keep copyright
 in their work and license it under MIT by contributing; see
-[CONTRIBUTING.md](/contributing/).
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 **The daily PR agent.** An unattended job, run from the lead maintainer's own
 machine, that audits community pull requests once a day. Its policy is fixed
@@ -94,8 +94,8 @@ There is no application form. Someone becomes a maintainer when:
 
 Maintainer status lapses after six months without activity on the repository.
 The person is told first; if they want to stay they say so and remain. It is
-withdrawn immediately for a breach of the [Code of Conduct](/contributing/)
-or of the security policy in [SECURITY.md](/reference/security).
+withdrawn immediately for a breach of the [Code of Conduct](CONTRIBUTING.md)
+or of the security policy in [SECURITY.md](SECURITY.md).
 
 ClawBio is looking for a second maintainer. If the description above fits you,
 open an issue.

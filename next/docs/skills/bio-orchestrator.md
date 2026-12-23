@@ -146,7 +146,7 @@ Bioconductor-specific keyword routes:
 Every analysis produces a report following this structure:
 
 ```markdown
-## Analysis Report: [Title]
+# Analysis Report: [Title]
 
 **Date**: [ISO date]
 **Skill(s) used**: [list]

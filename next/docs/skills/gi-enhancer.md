@@ -83,7 +83,7 @@ The skill requires a Genomic Intelligence partner key in `GI_API_KEY`. Resolutio
 A shared hackathon-tier key ships in `.env.example` at the repo root (opt-in only). Caps are per-key and are not published as a fixed number — read `RateLimit-Limit` / `RateLimit-Remaining` on any `/v1/tasks/` response for the live allowance. The runner keeps them for you: they are in `result.json` under `rate_limit`, and a `429` names them on the error line. From wherever the ClawBio files live on your machine:
 
 ```bash
-## Repo root (git clone) — or ~/.claude/plugins/cache/clawbio/clawbio/<version>/ for plugin installs
+# Repo root (git clone) — or ~/.claude/plugins/cache/clawbio/clawbio/<version>/ for plugin installs
 cp .env.example .env
 set -a && source .env && set +a
 ```
@@ -114,7 +114,7 @@ Bundled fixture is the Drosophila *eve* (even-skipped) locus (chr2R:9972000-9982
 
 ## Output Structure
 
-```text
+```
 output_dir/
 ├── report.md
 ├── result.json

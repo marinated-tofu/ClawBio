@@ -85,7 +85,7 @@ nothing else. Annotation, calling, QC, and phylogenetics live in other skills.
 polars-bio extends **Polars** (a Rust-backed, Apache Arrow-native DataFrame library)
 with genomics. The stack:
 
-```text
+```
 Polars (LazyFrame/DataFrame)  ->  Apache Arrow (columnar memory)
    ->  Apache DataFusion (query/SQL engine)  ->  datafusion-bio (BED/VCF/BAM/... readers)
 ```
@@ -127,7 +127,7 @@ detailed in `references/file_io.md`).
 ## CLI Reference
 
 ```bash
-## Interval operations (BED in, report/json/figure/table out)
+# Interval operations (BED in, report/json/figure/table out)
 python skills/polars-bio/polars_bio_runner.py overlap  --a a.bed --b b.bed --output <dir>
 python skills/polars-bio/polars_bio_runner.py nearest  --a a.bed --b b.bed --k 1 --output <dir>
 python skills/polars-bio/polars_bio_runner.py merge     --a a.bed --output <dir>
@@ -137,17 +137,17 @@ python skills/polars-bio/polars_bio_runner.py complement --a a.bed --output <dir
 python skills/polars-bio/polars_bio_runner.py subtract   --a a.bed --b b.bed --output <dir>
 python skills/polars-bio/polars_bio_runner.py count-overlaps --a a.bed --b b.bed --output <dir>
 
-## File I/O (schema + head); --describe for schema-only inspection
+# File I/O (schema + head); --describe for schema-only inspection
 python skills/polars-bio/polars_bio_runner.py io --input s.vcf --format vcf --output <dir>
 python skills/polars-bio/polars_bio_runner.py io --input s.vcf --format vcf --describe --output <dir>
 
-## DataFusion SQL (file registered as table `t`)
+# DataFusion SQL (file registered as table `t`)
 python skills/polars-bio/polars_bio_runner.py sql --input s.vcf --query "SELECT chrom,start FROM t" --output <dir>
 
-## Pileup (indexed BAM)
+# Pileup (indexed BAM)
 python skills/polars-bio/polars_bio_runner.py pileup --input aln.bam --min-mapping-quality 20 --output <dir>
 
-## Demo (synthetic BED overlap)
+# Demo (synthetic BED overlap)
 python skills/polars-bio/polars_bio_runner.py --demo --output /tmp/polars_bio_demo
 ```
 
@@ -204,7 +204,7 @@ uv run --no-project --isolated --python 3.12 --with polars-bio,matplotlib,pyyaml
 `report.md` (excerpt):
 
 ```markdown
-## polars-bio — overlap
+# polars-bio — overlap
 
 **polars-bio version:** <runtime-detected>
 **Output rows:** 5
@@ -278,12 +278,3 @@ and `references/`.
 Wiewiórka M, Khamutou P, Zbysiński M, Gambin T. **polars-bio — fast, scalable, and
 out-of-core operations on large genomic interval datasets.** *Bioinformatics*, 2025,
 41(12):btaf640. https://doi.org/10.1093/bioinformatics/btaf640
-
-## More files
-
-* [Configuration & runtime options](/skills/polars-bio/references/configuration) references/configuration.md
-* [File I/O](/skills/polars-bio/references/file_io) references/file_io.md
-* [Interval operations](/skills/polars-bio/references/interval_operations) references/interval_operations.md
-* [Pileup / per-base depth](/skills/polars-bio/references/pileup_operations) references/pileup_operations.md
-* [Polars & the Python ecosystem — a polars-bio primer](/skills/polars-bio/references/polars_primer) references/polars_primer.md
-* [SQL processing (Apache DataFusion)](/skills/polars-bio/references/sql_processing) references/sql_processing.md

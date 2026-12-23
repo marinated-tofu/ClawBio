@@ -71,7 +71,7 @@ Give it a name, pick a species and a colour, and it joins the herd in your brows
 
 To be part of it for everyone, make your first commit on GitHub: the [contributing guide](/contributing/) shows how. Once your pull request is merged, a rex with your GitHub name joins the herd.
 
-The docs also cover how ClawBio is run: [governance](./governance), [maintainers](./maintainers), the [security policy](/reference/security) and the [changelog](./changelog).
+The docs also cover how ClawBio is run: [governance](./governance), [maintainers](./maintainers), the [security policy](/reference/security) and the [changelog](https://github.com/ClawBio/ClawBio/blob/main/CHANGELOG.md).
 
 ## Come and say hello {#slack .cb-call}
 

@@ -122,14 +122,14 @@ When the user asks whether a PGS result may be interpreted:
 ## CLI Reference
 
 ```bash
-## One gate input
+# One gate input
 python skills/prs-applicability-gate/prs_applicability_gate.py \
   --input gate_input.json --output <report_dir>
 
-## Demo mode (three SYNTHETIC inputs bundled with the skill)
+# Demo mode (three SYNTHETIC inputs bundled with the skill)
 python skills/prs-applicability-gate/prs_applicability_gate.py --demo --output /tmp/prs_gate_demo
 
-## Via ClawBio runner (always the shipped calibration)
+# Via ClawBio runner (always the shipped calibration)
 python clawbio.py run prs-gate --input gate_input.json --output <dir>
 python clawbio.py run prs-gate --demo
 ```
@@ -201,7 +201,7 @@ or risk; the PGS Catalog has no structured direction field, so below-null effect
 Excerpt of `report.md` from `python clawbio.py run prs-gate --demo`:
 
 ```markdown
-## PRS Applicability Gate Report
+# PRS Applicability Gate Report
 
 **Mode**: demo, 3 SYNTHETIC gate inputs bundled with the skill (invented values; no person, no genotype, no real PGS Catalog record)
 **Calibration**: `2026.09.26-3` (canonical; config sha256:727942ca…) · **Gate**: 2.2.0
@@ -241,7 +241,7 @@ clinical diagnoses. Consult a healthcare professional before making any medical 
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md              # summary table, then status, allowed claims, rule trace and what would change, per input
 ├── result.json            # ClawBio envelope: summary plus the full decision per input

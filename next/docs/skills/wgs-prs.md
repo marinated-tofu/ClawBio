@@ -89,20 +89,20 @@ When the user provides WGS input (FASTQ or VCF):
 ## Usage
 
 ```bash
-## Full pipeline from paired FASTQ
+# Full pipeline from paired FASTQ
 python wgs_prs.py --fastq-r1 sample_R1.fastq.gz --fastq-r2 sample_R2.fastq.gz \
     --sample-id HG001 --output-dir results/
 
-## Start from an existing VCF
+# Start from an existing VCF
 python wgs_prs.py --input-vcf sample.vcf.gz --output-dir results/
 
-## Demo (synthetic VCF, no user files)
+# Demo (synthetic VCF, no user files)
 python wgs_prs.py --demo --output-dir /tmp/wgs_prs_demo
 
-## Dry run: generate samplesheet and preview commands only
+# Dry run: generate samplesheet and preview commands only
 python wgs_prs.py --fastq-r1 sample_R1.fastq.gz --dry-run
 
-## Score a specific trait
+# Score a specific trait
 python wgs_prs.py --input-vcf sample.vcf.gz --trait "type 2 diabetes"
 ```
 
@@ -117,7 +117,7 @@ python wgs_prs.py --input-vcf sample.vcf.gz --trait "type 2 diabetes"
 ## Example Output
 
 ```markdown
-## ClawBio WGS-PRS Bridge Report
+# ClawBio WGS-PRS Bridge Report
 
 **Sample:** HG001
 **Generated:** 2026-05-01T12:00:00+00:00
@@ -157,7 +157,7 @@ python wgs_prs.py --input-vcf sample.vcf.gz --trait "type 2 diabetes"
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── bridge_report.md
 ├── bridge_report.json

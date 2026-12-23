@@ -37,7 +37,7 @@ tests other than the coalescent P-values `--n-sim` gives for D, R2 and Fs.
 
 Analyse genetic variation in supplied alignments using 16 selected DnaSP methods.
 This is not a complete replacement for the DnaSP GUI or all its analysis modes.
-Read [the statistical reference](/skills/dnasp/docs/index) for definitions, exclusions,
+Read [the statistical reference](docs/index.md) for definitions, exclusions,
 source conventions, file formats, examples and release validation evidence.
 
 ## Core Capabilities
@@ -265,9 +265,3 @@ fixtures after changes to formulas, masks or parsers. Review GUI differences
 when the target DnaSP build or analysis mode changes. Keep this file, the method
 reference, CLI metadata, version and catalogue consistent. New Windows GUI
 observations must be reviewed before changing published concordance counts.
-
-## More files
-
-* [Contributors](/skills/dnasp/contributors) CONTRIBUTORS.md
-* [DnaSP ClawBio statistical reference](/skills/dnasp/docs/index) docs/index.md
-* [DnaSP ClawBio version history](/skills/dnasp/docs/version_history) docs/version_history.md

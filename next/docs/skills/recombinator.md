@@ -61,21 +61,21 @@ and clinical evaluation against a disease registry.
 ## CLI Usage
 
 ```bash
-## Demo: breed Einstein x Anning, produce 3 offspring
+# Demo: breed Einstein x Anning, produce 3 offspring
 python skills/recombinator/recombinator.py --demo
 
-## Breed specific parents
+# Breed specific parents
 python skills/recombinator/recombinator.py \
   --father einstein-g0 --mother anning-g0 --offspring 3
 
-## Custom generation number
+# Custom generation number
 python skills/recombinator/recombinator.py \
   --father einstein-g0 --mother curie-g0 --offspring 2 --generation 1
 ```
 
 ## Output Format
 
-```text
+```
 ID:     g1-001-a3f2c1
 Sex:    Female (XX)
 Health: 0.9500

@@ -29,7 +29,7 @@ by an LLM against a paper/task-specific rubric.
 
 ## Core idea
 
-```text
+```
   propose (sonnet)  →  execute (sonnet, shell)  →  judge (opus, rubric)
        ↑                                                       │
        └──────── feedback: verdict + recommended edits ────────┘
@@ -85,7 +85,7 @@ print(validate_workspace(Path("WORKSPACE")))  # [] means valid
 
 ```bash
 python -m skills.clawpathy_autoresearch WORKSPACE_DIR
-## or with custom models:
+# or with custom models:
 python -m skills.clawpathy_autoresearch WORKSPACE_DIR \
   --proposer-model sonnet --executor-model sonnet --judge-model opus
 ```
@@ -96,7 +96,7 @@ executor's full transcript to `WORKSPACE/executor_runs/iter-NNN.log`.
 
 ## Workspace layout
 
-```text
+```
 workspace/
   task.json                  # task metadata + loop knobs
   rubric.md                  # LLM-judge rubric (the heart of the system)
@@ -136,10 +136,3 @@ workspace/
   They rewarded API-fetching, not methodology. The judge is the scorer.
 * **Do not hand-pick the "best" snapshot yourself.** Trust the loop. If
   the judge is calibrated wrong, fix the rubric, not the history.
-
-## More files
-
-* [Champion SKILL.md artifacts](/skills/clawpathy-autoresearch/examples/champions/readme) examples/champions/README.md
-* [scripts/deriveneff.py  (run as: python scripts/deriveneff.py rawsumstats.tsv)](/skills/clawpathy-autoresearch/examples/champions/trubetskoy_scz_finemap_0.235) examples/champions/trubetskoy_scz_finemap_0.235.md
-* [1. Python version — must show 2.7.x](/skills/clawpathy-autoresearch/examples/champions/yengo_height_ldsc_h2) examples/champions/yengo_height_ldsc_h2.md
-* [clawpathy-autoresearch — eval-driven skill tuning](/skills/clawpathy-autoresearch/examples/presentation_intro) examples/presentation_intro.md

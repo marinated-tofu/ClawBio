@@ -60,7 +60,7 @@ When the user asks about a gene or drug in the ClinPGx database:
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                    # Full markdown report
 ├── result.json                  # Structured findings

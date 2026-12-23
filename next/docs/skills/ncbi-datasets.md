@@ -72,44 +72,44 @@ This skill focuses exclusively on interfacing with the NCBI Datasets CLI to retr
 
 ## CLI Reference
 
-> Full CLI reference (all flags, field names, report types): [`references/ncbi-datasets.md`](/skills/ncbi-datasets/references/ncbi-datasets)
+> Full CLI reference (all flags, field names, report types): [`references/ncbi-datasets.md`](references/ncbi-datasets.md)
 
 ```bash
-## ── Genome metadata as TSV ────────────────────────────────────────────────────
+# ── Genome metadata as TSV ────────────────────────────────────────────────────
 datasets summary genome taxon human --assembly-source refseq --as-json-lines \
   | dataformat tsv genome --fields accession,assminfo-name,organism-name,assminfo-level
 
-## ── Download reference genome (FASTA + GFF3) ─────────────────────────────────
+# ── Download reference genome (FASTA + GFF3) ─────────────────────────────────
 datasets download genome taxon human --reference --include genome,gff3 \
   --filename human_ref.zip
 
-## ── Download by accession ─────────────────────────────────────────────────────
+# ── Download by accession ─────────────────────────────────────────────────────
 datasets download genome accession GCF_000001405.40 --filename human_GRCh38.zip
 
-## ── Gene download by symbol ───────────────────────────────────────────────────
+# ── Gene download by symbol ───────────────────────────────────────────────────
 datasets download gene symbol BRCA1 --taxon human \
   --include gene,rna,protein --filename brca1.zip
 
-## ── Ortholog download ─────────────────────────────────────────────────────────
+# ── Ortholog download ─────────────────────────────────────────────────────────
 datasets download gene gene-id 59272 --ortholog mammals --filename ace2_mammals.zip
 
-## ── Virus download ────────────────────────────────────────────────────────────
+# ── Virus download ────────────────────────────────────────────────────────────
 datasets download virus genome taxon sars-cov-2 --host dog \
   --filename sarscov2_dog.zip
 
-## ── Taxonomy download ─────────────────────────────────────────────────────────
+# ── Taxonomy download ─────────────────────────────────────────────────────────
 datasets download taxonomy taxon 'bos taurus' --include names --parents --children
 
-## ── Large-scale dehydrated workflow ──────────────────────────────────────────
+# ── Large-scale dehydrated workflow ──────────────────────────────────────────
 datasets download genome accession --inputfile accessions.txt \
   --dehydrated --filename bacteria.zip
 unzip bacteria.zip -d bacteria
 datasets rehydrate --directory bacteria/ --max-workers 20
 
-## ── Preview without downloading ───────────────────────────────────────────────
+# ── Preview without downloading ───────────────────────────────────────────────
 datasets download genome taxon human --reference --preview
 
-## ── See ## Demo section for a runnable, zero-auth example ─────────────────────
+# ── See ## Demo section for a runnable, zero-auth example ─────────────────────
 ```
 
 ## Demo
@@ -126,7 +126,7 @@ datasets summary genome taxon 'saccharomyces cerevisiae' \
 **Expected output**: one header row followed by one TSV data row per reference assembly; columns match the `--fields` values in order.
 Look like this:
 
-```text
+```
 Assembly Accession	Organism Name	Assembly Level	Assembly Release Date
 GCF_000146045.2	Saccharomyces cerevisiae S288C	Complete Genome	2014-12-17
 ```
@@ -135,7 +135,7 @@ GCF_000146045.2	Saccharomyces cerevisiae S288C	Complete Genome	2014-12-17
 
 After `unzip ncbi_dataset.zip -d my_dataset/`, the extracted archive contains:
 
-```text
+```
 my_dataset/
 ├── ncbi_dataset/
 │   └── data/
@@ -168,7 +168,7 @@ conda install -c conda-forge ncbi-datasets-cli
 
 **Install via direct download (macOS / Linux / Windows):**
 
-> See [`references/ncbi-datasets.md § Installation`](/skills/ncbi-datasets/references/ncbi-datasets#installation) for curl commands, or visit the [official NCBI install guide](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/).
+> See [`references/ncbi-datasets.md § Installation`](references/ncbi-datasets.md#installation) for curl commands, or visit the [official NCBI install guide](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/).
 
 **Optional:**
 
@@ -197,7 +197,3 @@ conda install -c conda-forge ncbi-datasets-cli
 * **NCBI Gene** — https://www.ncbi.nlm.nih.gov/gene/
 * **NCBI Taxonomy** — Schoch et al. (2020) "NCBI Taxonomy: a comprehensive update on curation, resources and tools." *Database*, 2020: baaa062. https://doi.org/10.1093/database/baaa062
 * **NCBI Virus** — Hatcher et al. (2017) "Virus Variation Resource – improved response to emergent viral outbreaks." *Nucleic Acids Research*, 45(D1): D482–D490. https://doi.org/10.1093/nar/gkw1065
-
-## More files
-
-* [NCBI Datasets CLI Skill](/skills/ncbi-datasets/references/ncbi-datasets) references/ncbi-datasets.md

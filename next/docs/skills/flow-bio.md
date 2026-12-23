@@ -70,11 +70,11 @@ When the user asks to interact with Flow.bio:
 ## CLI Reference
 
 ```bash
-## Login (stores token for subsequent calls)
+# Login (stores token for subsequent calls)
 python skills/flow-bio/flow_bio.py --login --username USER --password PASS
 python skills/flow-bio/flow_bio.py --login --token TOKEN
 
-## Discovery
+# Discovery
 python skills/flow-bio/flow_bio.py --pipelines
 python skills/flow-bio/flow_bio.py --samples
 python skills/flow-bio/flow_bio.py --projects
@@ -83,49 +83,49 @@ python skills/flow-bio/flow_bio.py --sample-types
 python skills/flow-bio/flow_bio.py --executions
 python skills/flow-bio/flow_bio.py --data
 
-## Inspect details
+# Inspect details
 python skills/flow-bio/flow_bio.py --execution EXEC_ID
 python skills/flow-bio/flow_bio.py --sample SAMPLE_ID
 python skills/flow-bio/flow_bio.py --pipeline PIPELINE_ID
 
-## Inspect details via clawbio.py runner (uses --*-detail flags)
+# Inspect details via clawbio.py runner (uses --*-detail flags)
 python clawbio.py run flow --execution-detail EXEC_ID
 python clawbio.py run flow --sample-detail SAMPLE_ID
 python clawbio.py run flow --pipeline-detail PIPELINE_ID
 
-## Search
+# Search
 python skills/flow-bio/flow_bio.py --search "RNA-seq tumor"
 
-## Raw JSON output (for piping to jq, etc.)
+# Raw JSON output (for piping to jq, etc.)
 python skills/flow-bio/flow_bio.py --samples --json
 
-## Upload sample
+# Upload sample
 python skills/flow-bio/flow_bio.py --upload-sample \
   --name "Tumour_01" --sample-type "RNA-Seq" \
   --reads1 R1.fastq.gz --reads2 R2.fastq.gz \
   --organism "Homo sapiens" --project PROJECT_ID
 
-## Launch pipeline
+# Launch pipeline
 python skills/flow-bio/flow_bio.py --run-pipeline PIPELINE_VERSION_ID \
   --run-samples SAMPLE_ID1,SAMPLE_ID2 --output /tmp/flow_run
 
-## Check execution status
+# Check execution status
 python skills/flow-bio/flow_bio.py --execution EXEC_ID --output /tmp/flow_status
 
-## Overview (public endpoints, no credentials needed)
+# Overview (public endpoints, no credentials needed)
 python skills/flow-bio/flow_bio.py --demo --output /tmp/flow_demo
 
-## Overview with authentication (shows owned samples, projects, executions)
+# Overview with authentication (shows owned samples, projects, executions)
 python skills/flow-bio/flow_bio.py --demo --username USER --password PASS --output /tmp/flow_demo
 ```
 
 ## Demo
 
 ```bash
-## Public overview (no credentials)
+# Public overview (no credentials)
 python skills/flow-bio/flow_bio.py --demo --output /tmp/flow_demo
 
-## Full overview with account data
+# Full overview with account data
 python skills/flow-bio/flow_bio.py --demo --username USER --password PASS --output /tmp/flow_demo
 ```
 
@@ -158,7 +158,7 @@ and executions if authenticated.
 
 ## Output Structure
 
-```text
+```
 output_dir/
 ├── report.md              # Summary of Flow API interaction
 ├── result.json            # Machine-readable response data

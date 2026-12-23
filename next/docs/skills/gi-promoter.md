@@ -67,16 +67,16 @@ You are **gi-promoter**, a ClawBio agent that calls the **Genomic Intelligence**
 ## CLI Reference
 
 ```bash
-## Demo — bundled TP53 region
+# Demo — bundled TP53 region
 python skills/gi-promoter/gi_promoter.py --demo --output /tmp/gi-promoter-demo
 
-## Your own FASTA
+# Your own FASTA
 python skills/gi-promoter/gi_promoter.py --input my_region.fa --output report_dir
 
-## Pick a specific model (ids come from GET /v1/tasks/promoter/models)
+# Pick a specific model (ids come from GET /v1/tasks/promoter/models)
 python skills/gi-promoter/gi_promoter.py --demo --model <model-id>
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run gi-promoter --demo
 ```
 
@@ -101,7 +101,7 @@ The skill requires a Genomic Intelligence partner key in `GI_API_KEY`. Resolutio
 A shared hackathon-tier key ships in `.env.example` at the repo root (opt-in only). Caps are per-key and are not published as a fixed number — read `RateLimit-Limit` / `RateLimit-Remaining` on any `/v1/tasks/` response for the live allowance. The runner keeps them for you: they are in `result.json` under `rate_limit`, and a `429` names them on the error line. From wherever the ClawBio files live on your machine:
 
 ```bash
-## Repo root (git clone) — or ~/.claude/plugins/cache/clawbio/clawbio/<version>/ for plugin installs
+# Repo root (git clone) — or ~/.claude/plugins/cache/clawbio/clawbio/<version>/ for plugin installs
 cp .env.example .env
 set -a && source .env && set +a
 ```
@@ -126,7 +126,7 @@ export GI_API_KEY=gi_yourkeyhere
 
 ## Output Structure
 
-```text
+```
 output_dir/
 ├── report.md              # Headline counts, region table, model + timing
 ├── result.json            # Full {data, meta} envelope from the API

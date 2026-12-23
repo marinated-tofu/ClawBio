@@ -69,7 +69,7 @@ When an agent asks for a regional cis-QTL slice from eQTL Catalogue:
 
 ## Output Structure
 
-```text
+```
 <output_dir>/
 ├── variants.tsv            # one row per variant, GRCh38, ALT-effect β
 ├── collapsed_rows.tsv      # only when duplicate rsID rows were collapsed
@@ -85,18 +85,18 @@ When an agent asks for a regional cis-QTL slice from eQTL Catalogue:
 ## CLI Reference
 
 ```bash
-## Standard usage with a config file
+# Standard usage with a config file
 python skills/eqtl-catalogue-region-fetch/eqtl_catalogue_region_fetch.py \
     --input <config.json> --output <output_dir>
 
-## Bundled demo (SORT1 GTEx minor salivary gland; canonical 1p13.3 LDL/CHD locus)
+# Bundled demo (SORT1 GTEx minor salivary gland; canonical 1p13.3 LDL/CHD locus)
 python skills/eqtl-catalogue-region-fetch/eqtl_catalogue_region_fetch.py \
     --demo sort1_gtex_minor_salivary_gland --output /tmp/sort1_demo
 
-## List the bundled demos (3 biology cases shipped: SORT1, IL6R, IRF5)
+# List the bundled demos (3 biology cases shipped: SORT1, IL6R, IRF5)
 python skills/eqtl-catalogue-region-fetch/eqtl_catalogue_region_fetch.py --list-demos
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run eqtl-region --input <config.json>
 python clawbio.py run eqtl-region --demo
 ```
@@ -117,7 +117,7 @@ Config schema (JSON or YAML):
 
 Running `--demo sort1_gtex_minor_salivary_gland`:
 
-```text
+```
 info: using bundled demo sort1_gtex_minor_salivary_gland.json
 eqtl-catalogue-region-fetch: 2740 variants -> /tmp/sort1_demo/variants.tsv
   2833 rows read; 93 duplicate rsID rows collapsed (82 variants carry 2 to 4 rsIDs); 2740 variants returned
@@ -155,14 +155,14 @@ outputs:
 
 `<output_dir>/collapsed_rows.tsv` (one line per duplicate rsID copy that was dropped; first row shown):
 
-```text
+```
 variant_id           molecular_trait_id  rsid       kept_rsid   reason
 1_108778690_T_TTATA  ENSG00000134243     rs5776947  rs35423568  duplicate_rsid_row
 ```
 
 `<output_dir>/variants.tsv` (first three rows shown):
 
-```text
+```
 variant_id              chromosome  position_bp  allele_a  allele_b  beta        se        p          maf       molecular_trait_id  study_id
 1_108774974_TCTAC_T     1           108774974    TCTAC     T         -0.119495   0.138769  0.390778   0.170139  ENSG00000134243     QTD000276
 1_108775337_C_T         1           108775337    C         T          0.0777385  0.112256  0.489859   0.3125    ENSG00000134243     QTD000276
@@ -172,7 +172,7 @@ variant_id              chromosome  position_bp  allele_a  allele_b  beta       
 `<output_dir>/report.md`:
 
 ```markdown
-## eqtl-catalogue-region-fetch report
+# eqtl-catalogue-region-fetch report
 
 - **Dataset:** `QTD000276`
 - **Source:** GTEx | minor salivary gland | quantification = gene expression
@@ -230,7 +230,3 @@ The skill returns harmonised summary statistics (β, SE, p-value) for variants i
 
 * Kerimov et al. (2021). *A compendium of uniformly processed human gene expression and splicing quantitative trait loci.* Nat Genet 53, 1290-1299. doi:10.1038/s41588-021-00924-w
 * Per-dataset citation list at <https://www.ebi.ac.uk/eqtl/Studies/>.
-
-## More files
-
-* [Expected output — SORT1 minor salivary gland ge-eQTL slice](/skills/eqtl-catalogue-region-fetch/examples/expected_output) examples/expected_output.md

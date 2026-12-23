@@ -89,10 +89,10 @@ Without this skill, aligning FASTQ reads to a reference genome requires manually
 ## CLI Reference
 
 ```bash
-## Demo (no external tools needed)
+# Demo (no external tools needed)
 python skills/seq-wrangler/seq_wrangler.py --demo --output /tmp/demo
 
-## Single sample paired-end
+# Single sample paired-end
 python skills/seq-wrangler/seq_wrangler.py \
   --r1 sample_R1.fastq.gz \
   --r2 sample_R2.fastq.gz \
@@ -100,20 +100,20 @@ python skills/seq-wrangler/seq_wrangler.py \
   --aligner bowtie2 \
   --output results/
 
-## Single sample single-end
+# Single sample single-end
 python skills/seq-wrangler/seq_wrangler.py \
   --r1 sample.fastq.gz \
   --index ref/hg38 \
   --aligner bwa \
   --output results/
 
-## Batch mode via samplesheet
+# Batch mode via samplesheet
 python skills/seq-wrangler/seq_wrangler.py \
   --samplesheet samples.csv \
   --index ref/hg38 \
   --output results/
 
-## With trimming and duplicate removal
+# With trimming and duplicate removal
 python skills/seq-wrangler/seq_wrangler.py \
   --r1 sample_R1.fastq.gz --r2 sample_R2.fastq.gz \
   --index ref/hg38 --aligner bowtie2 \
@@ -260,7 +260,3 @@ insert size statistics.
 * Li H. (2018) Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics*
 * Chen S. et al. (2018) fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics*
 * Ewels P. et al. (2016) MultiQC: summarize analysis results for multiple tools. *Bioinformatics*
-
-## More files
-
-* [Seq Wrangler Report](/skills/seq-wrangler/examples/demo-results/report) examples/demo-results/report.md

@@ -82,14 +82,14 @@ When the user asks for HLA typing:
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/hla-typing/hla_typing.py \
   --input <input_file> --output <report_dir>
 
-## Demo mode (synthetic data, no user files needed)
+# Demo mode (synthetic data, no user files needed)
 python skills/hla-typing/hla_typing.py --demo --output /tmp/hla_typing_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run hla-typing --input <file> --output <dir>
 python clawbio.py run hla-typing --demo
 ```
@@ -124,7 +124,7 @@ Expected output: a report covering synthetic input data with structured results.
 ## Example Output
 
 ```markdown
-## Hla Typing Report
+# Hla Typing Report
 
 **Input**: demo_input.txt (5 variants)
 **Date**: 2026-04-06
@@ -142,7 +142,7 @@ Analysis completed on 5 variants. 2 findings reported.
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md              # Primary markdown report
 ├── result.json            # Machine-readable results

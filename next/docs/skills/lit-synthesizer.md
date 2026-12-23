@@ -95,22 +95,22 @@ clinical recommendations, annotate variants, or replace a systematic review.
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/lit-synthesizer/lit_synthesizer.py \
     --query "CRISPR off-target effects" \
     --output report/
 
-## Limit results
+# Limit results
 python skills/lit-synthesizer/lit_synthesizer.py \
     --query "single cell RNA sequencing" \
     --max 5 \
     --output report/
 
-## Demo mode (no network needed)
+# Demo mode (no network needed)
 python skills/lit-synthesizer/lit_synthesizer.py \
     --demo --output /tmp/demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run lit-synthesizer --query "BRCA1 variants" --output report/
 python clawbio.py run lit-synthesizer --demo
 ```
@@ -153,8 +153,8 @@ field against those sources.
 
 ## Example Output
 
-```text
-## 🦖 ClawBio Lit Synthesizer Report
+```
+# 🦖 ClawBio Lit Synthesizer Report
 
 **Query**: `CRISPR genome editing`
 **Sources**: PubMed (3 results) · bioRxiv (1 results)
@@ -182,7 +182,7 @@ Full demo report: `examples/demo_output/report.md`.
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                         # Full synthesis report
 ├── results.json                      # All papers as structured JSON
@@ -266,7 +266,3 @@ The agent must NOT invent paper titles, authors, or DOIs.
 * [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25499/); PubMed programmatic search API
 * [bioRxiv API](https://api.biorxiv.org/); preprint search and metadata
 * [Biopython Entrez module](https://biopython.org/docs/latest/api/Bio.Entrez.html); Python wrapper for E-utilities
-
-## More files
-
-* [ClawBio Lit Synthesizer Report](/skills/lit-synthesizer/examples/demo_output/report) examples/demo_output/report.md

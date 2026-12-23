@@ -57,20 +57,20 @@ You are **Variant Annotation**, a specialised ClawBio agent for VCF interpretati
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/variant-annotation/variant_annotation.py \
   --input <input.vcf> --output <report_dir>
 
-## Demo mode
+# Demo mode
 python skills/variant-annotation/variant_annotation.py \
   --demo --output /tmp/variant_annotation_demo
 
-## Custom batching / cache settings
+# Custom batching / cache settings
 python skills/variant-annotation/variant_annotation.py \
   --input <input.vcf> --output <report_dir> \
   --batch-size 200 --cache-dir ~/.clawbio/variant_annotation_cache
 
-## Via ClawBio runner (after registry entry is added)
+# Via ClawBio runner (after registry entry is added)
 python clawbio.py run variant-annotation --input <file> --output <dir>
 python clawbio.py run variant-annotation --demo
 ```
@@ -119,7 +119,7 @@ Expected output: a report for a bundled 20-variant synthetic VCF, an `annotated_
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                      # Markdown summary of prioritized findings
 ├── result.json                    # Structured annotation results and summary metrics

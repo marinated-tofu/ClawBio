@@ -92,54 +92,54 @@ Supported pipeline stages:
 ## CLI Reference
 
 ```bash
-## Full pipeline: unaligned → MSA → trim → ModelFinder → IQ-TREE2
+# Full pipeline: unaligned → MSA → trim → ModelFinder → IQ-TREE2
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input sequences.fasta --output /tmp/phylo
 
-## Pre-aligned input (skip MSA)
+# Pre-aligned input (skip MSA)
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input aligned.fasta --output /tmp/phylo --aligned
 
-## Choose MSA algorithm (mafft default)
+# Choose MSA algorithm (mafft default)
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input sequences.fasta --output /tmp/phylo \
   --aligner muscle
 
-## Standard bootstrap instead of UFBoot
+# Standard bootstrap instead of UFBoot
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input aligned.fasta --output /tmp/phylo --aligned \
   --bootstrap standard
 
-## Triple support: UFBoot + aLRT + aBayes
+# Triple support: UFBoot + aLRT + aBayes
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input aligned.fasta --output /tmp/phylo --aligned \
   --bootstrap all
 
-## Root by outgroup
+# Root by outgroup
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input aligned.fasta --output /tmp/phylo --aligned \
   --outgroup Mus_musculus,Rattus_norvegicus
 
-## Midpoint rooting (requires ETE3)
+# Midpoint rooting (requires ETE3)
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input aligned.fasta --output /tmp/phylo --aligned \
   --root midpoint
 
-## Use RAxML-NG engine
+# Use RAxML-NG engine
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input aligned.fasta --output /tmp/phylo --aligned \
   --engine raxml-ng
 
-## Skip trimming
+# Skip trimming
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input aligned.fasta --output /tmp/phylo --aligned --no-trim
 
-## Provide model explicitly (skip ModelFinder)
+# Provide model explicitly (skip ModelFinder)
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --input aligned.fasta --output /tmp/phylo --aligned \
   --model GTR+F+G4
 
-## Demo mode (works offline, no binaries needed)
+# Demo mode (works offline, no binaries needed)
 python skills/phylogenetics-builder/phylogenetics_builder.py \
   --demo --output /tmp/phylo_demo
 ```
@@ -188,7 +188,7 @@ Triple support labels format: `{alrt}/{abayes}/{ufb}` — thresholds: alrt > 70,
 ## Example Output
 
 ```markdown
-## Phylogenetics Builder Report
+# Phylogenetics Builder Report
 
 ### Pipeline Summary
 
@@ -219,7 +219,7 @@ Triple support labels format: `{alrt}/{abayes}/{ufb}` — thresholds: alrt > 70,
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                    # Primary markdown report with pipeline summary
 ├── result.json                  # Machine-readable ClawBio output contract

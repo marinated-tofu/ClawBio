@@ -92,7 +92,7 @@ When the user provides an article identifier:
 
 4. **List available files**: For each repository accession, enumerate all available files and their extensions. Present this list to the user clearly:
 
-   ```text
+   ```
    Found 14 files across 2 repositories:
 
    GEO (GSE123456):
@@ -155,22 +155,22 @@ The skill can filter for any of these extensions:
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/article-data-fetcher/article_data_fetcher.py \
   --id 10.1038/s41586-021-03819-2 \
   --types vcf,fasta \
   --output ./downloads
 
-## Download all file types without filtering
+# Download all file types without filtering
 python skills/article-data-fetcher/article_data_fetcher.py \
   --id 34613072 \
   --types all \
   --output ./downloads
 
-## Demo mode (uses a public GEO test accession)
+# Demo mode (uses a public GEO test accession)
 python skills/article-data-fetcher/article_data_fetcher.py --demo --output /tmp/demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run article-data-fetcher --id 10.xxxx/xxxxx --types h5ad,csv --output ./data
 ```
 
@@ -192,7 +192,7 @@ Expected output: Downloads 2 small public files from a Zenodo demo accession, wr
 
 ## Example Output
 
-```text
+```
 article-data-fetcher — Download Report
 Article: "Single-cell RNA sequencing reveals…"
 DOI: 10.1038/s41586-021-03819-2
@@ -217,7 +217,7 @@ Output directory: ./downloads/GSE123456/
 
 ## Output Structure
 
-```text
+```
 output_dir/
 ├── report.md
 ├── manifest.json
@@ -307,7 +307,3 @@ The agent (LLM) resolves the article, discovers accessions, presents options, an
 * [Figshare API](https://docs.figshare.com/); Scientific data and figure repository
 * [Dryad API](https://datadryad.org/api/v2/docs/); Curated data repository for research publications
 * [BioStudies API](https://www.ebi.ac.uk/biostudies/); ArrayExpress and EBI study data
-
-## More files
-
-* [article-data-fetcher — Workflow Diagram](/skills/article-data-fetcher/workflow) WORKFLOW.md

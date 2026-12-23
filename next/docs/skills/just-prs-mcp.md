@@ -158,7 +158,7 @@ demonstrates report mapping; it is not numerical validation evidence.
 ## Example Output
 
 ```markdown
-## just-prs Polygenic Risk Report
+# just-prs Polygenic Risk Report
 
 ## Model agreement
 - Reliable models: **2**

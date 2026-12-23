@@ -59,23 +59,23 @@ Use `--query` for text or `--input` for a UTF-8 file containing a public literat
 ### CLI
 
 ```bash
-## Default: copy the abstract opening, no AI
+# Default: copy the abstract opening, no AI
 python clawbio.py run pubmed-summariser --query "PARP inhibitor resistance in BRCA1-mutated ovarian cancer" --output output/pubmed
 
-## Explicit first-sentence mode, more papers
+# Explicit first-sentence mode, more papers
 python clawbio.py run pubmed-summariser --query "PARP inhibitor resistance in BRCA1-mutated ovarian cancer" --summary-method first-sentence --max-results 20 --output output/pubmed-openings
 
-## Local model; install the model and start Ollama beforehand
+# Local model; install the model and start Ollama beforehand
 python clawbio.py run pubmed-summariser --query "PARP inhibitor resistance in BRCA1-mutated ovarian cancer" --summary-method llm --provider ollama --model qwen3.5:4b --output output/pubmed-ollama
 
-## OpenAI: set OPENAI_API_KEY and choose a model available to your account
+# OpenAI: set OPENAI_API_KEY and choose a model available to your account
 python clawbio.py run pubmed-summariser --query "PARP inhibitor resistance in BRCA1-mutated ovarian cancer" --summary-method llm --provider openai --model YOUR_MODEL --output output/pubmed-openai
 
-## Runnable Python walkthrough (live PubMed; edit its settings to try LLM mode)
+# Runnable Python walkthrough (live PubMed; edit its settings to try LLM mode)
 python skills/pubmed-summariser/examples/run_briefing.py
 ```
 
-See [examples/README.md](/skills/pubmed-summariser/examples/readme) for environment activation, editable provider settings, and inspecting saved results. `--input` remains available for your own query text file.
+See [examples/README.md](examples/README.md) for environment activation, editable provider settings, and inspecting saved results. `--input` remains available for your own query text file.
 
 | Option | Behavior |
 |---|---|
@@ -192,7 +192,3 @@ Use saved paper records for downstream literature review or future ranking. Retr
 ## Maintenance
 
 Review on PubMed XML or provider API changes, and when summary quality regresses. Run `python -m pytest skills/pubmed-summariser/tests/ clawbio/tests/test_providers.py clawbio/tests/test_pubmed_runner.py`. Tests use fixed service responses and temporary outputs; real PubMed/Ollama smoke tests are separate. Revisit the prompt when medical qualifications are lost, and increment its version when its behavior changes.
-
-## More files
-
-* [Run a PubMed briefing](/skills/pubmed-summariser/examples/readme) examples/README.md

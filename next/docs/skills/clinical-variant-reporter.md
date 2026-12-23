@@ -75,19 +75,19 @@ When the user asks for ACMG classification of a VCF:
 ## CLI Reference
 
 ```bash
-## Standard usage — classify variants from a VCF
+# Standard usage — classify variants from a VCF
 python skills/clinical-variant-reporter/clinical_variant_reporter.py \
   --input <patient.vcf> --output <report_dir>
 
-## Demo mode (GIAB-derived panel with known pathogenic/benign variants)
+# Demo mode (GIAB-derived panel with known pathogenic/benign variants)
 python skills/clinical-variant-reporter/clinical_variant_reporter.py \
   --demo --output /tmp/acmg_demo
 
-## Restrict to a gene panel
+# Restrict to a gene panel
 python skills/clinical-variant-reporter/clinical_variant_reporter.py \
   --input <patient.vcf> --genes "BRCA1,BRCA2,TP53,MLH1" --output <report_dir>
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run acmg --input <file> --output <dir>
 python clawbio.py run acmg --demo
 ```
@@ -175,7 +175,7 @@ For live VEP REST extraction, the site-level `clin_sig` aggregate is not used as
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                          # Clinical interpretation report
 ├── result.json                        # Machine-readable classifications + summary

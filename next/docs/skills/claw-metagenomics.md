@@ -99,25 +99,25 @@ A key feature is the classification of detected resistance genes by WHO priority
 ## Usage
 
 ```bash
-## Full pipeline (taxonomy + resistome + functional)
+# Full pipeline (taxonomy + resistome + functional)
 python metagenomics_profiler.py \
     --r1 sample_R1.fastq.gz \
     --r2 sample_R2.fastq.gz \
     --output metagenomics_report
 
-## Skip HUMAnN3 (faster — taxonomy + resistome only)
+# Skip HUMAnN3 (faster — taxonomy + resistome only)
 python metagenomics_profiler.py \
     --r1 sample_R1.fastq.gz \
     --r2 sample_R2.fastq.gz \
     --output metagenomics_report \
     --skip-functional
 
-## Single concatenated FASTQ
+# Single concatenated FASTQ
 python metagenomics_profiler.py \
     --input combined.fastq.gz \
     --output metagenomics_report
 
-## Specify Kraken2 database path
+# Specify Kraken2 database path
 python metagenomics_profiler.py \
     --r1 sample_R1.fastq.gz \
     --r2 sample_R2.fastq.gz \
@@ -136,7 +136,7 @@ The demo uses pre-computed results from the Peru sewage metagenomics study (6 sa
 
 ## Example Output
 
-```text
+```
 Metagenomics Profiler — ClawBio
 ================================
 Mode: demo (pre-computed Peru sewage data)
@@ -175,7 +175,7 @@ Reproducibility:
 
 ## Pipeline Architecture
 
-```text
+```
 FASTQ R1 + R2
      |
      v

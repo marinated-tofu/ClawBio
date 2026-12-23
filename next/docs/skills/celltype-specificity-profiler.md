@@ -89,18 +89,18 @@ In the chain, the `.h5ad` is the **output of upstream `scrna-embedding`**, not f
 ## CLI Reference
 
 ```bash
-## Standard usage — profile a gene against your own atlas
+# Standard usage — profile a gene against your own atlas
 python skills/celltype-specificity-profiler/profiler.py \
   --gene CD276 --atlas lung_atlas.h5ad --output <report_dir>
 
-## Restrict to a tissue and attach the paper's trial-success prior
+# Restrict to a tissue and attach the paper's trial-success prior
 python skills/celltype-specificity-profiler/profiler.py \
   --gene CD276 --atlas lung_atlas.h5ad --tissue lung --trial-prior --output <report_dir>
 
-## Demo mode (real scanpy-bundled pbmc3k; default gene MS4A1)
+# Demo mode (real scanpy-bundled pbmc3k; default gene MS4A1)
 python skills/celltype-specificity-profiler/profiler.py --demo --output <report_dir>
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run celltype-specificity-profiler --demo
 ```
 

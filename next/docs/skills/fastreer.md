@@ -108,34 +108,34 @@ When the user provides a VCF or FASTA:
 ## CLI Reference
 
 ```bash
-## Newick tree from VCF (with bootstrap)
+# Newick tree from VCF (with bootstrap)
 python skills/fastreer/fastreer.py \
   --command VCF2TREE --input samples.vcf.gz --bootstrap 100 \
   --threads 4 --output <report_dir>
 
-## Distance matrix from VCF
+# Distance matrix from VCF
 python skills/fastreer/fastreer.py \
   --command VCF2DIST --input samples.vcf.gz --threads 4 \
   --output <report_dir>
 
-## Tree from pre-computed distance matrix
+# Tree from pre-computed distance matrix
 python skills/fastreer/fastreer.py \
   --command DIST2TREE --input distances.dist --output <report_dir>
 
-## K-mer distance from FASTA sequences
+# K-mer distance from FASTA sequences
 python skills/fastreer/fastreer.py \
   --command FASTA2DIST --input sequences.fasta --kmer 5 \
   --output <report_dir>
 
-## Windowed analysis (100 kb windows)
+# Windowed analysis (100 kb windows)
 python skills/fastreer/fastreer.py \
   --command VCF2DIST --input samples.vcf.gz --window-bp 100000 \
   --output <report_dir>
 
-## Demo (no data needed)
+# Demo (no data needed)
 python skills/fastreer/fastreer.py --demo --output /tmp/fastreer_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run fastreer --demo
 python clawbio.py run fastreer --input samples.vcf.gz
 ```
@@ -186,7 +186,7 @@ is generated to illustrate the expected format.
 ## Example Output
 
 ```markdown
-## fastreeR Report
+# fastreeR Report
 
 **Command**: `VCF2TREE`
 **Input**: `demo_samples.vcf` (5 samples, 20 variants)
@@ -214,7 +214,7 @@ second closest pair (distance 0.087).
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md              # Summary: samples, tree/matrix preview, interpretation
 ├── result.json            # Machine-readable: command, samples, paths, metadata

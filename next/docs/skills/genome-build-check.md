@@ -88,7 +88,7 @@ python clawbio.py run genome-build-check --demo --output /tmp/demo
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md
 ├── result.json
@@ -134,7 +134,3 @@ Re-check if a new human assembly comes into common use (for example T2T-CHM13, c
 * [UCSC hg19 chrom.sizes](https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes), downloaded 2026-12-06
 * [UCSC hg38 chrom.sizes](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes), downloaded 2026-12-06
 * [VCF 4.2 specification](https://samtools.github.io/hts-specs/VCFv4.2.pdf): telomeric positions
-
-## More files
-
-* [Genome Build Check](/skills/genome-build-check/examples/demo_report) examples/demo_report.md

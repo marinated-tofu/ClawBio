@@ -86,18 +86,18 @@ You are **GWAS Sumstats Harmonizer**, a specialised ClawBio agent for statistica
 ## CLI Reference
 
 ```bash
-## One file, auto-detected columns, aligned to a reference
+# One file, auto-detected columns, aligned to a reference
 python skills/gwas-sumstats-harmonize/gwas_sumstats_harmonize.py \
   --input cohort.regenie.gz --reference ref_grch37.tsv --build GRCh37 --output out/
 
-## Several cohorts at once
+# Several cohorts at once
 python skills/gwas-sumstats-harmonize/gwas_sumstats_harmonize.py --input manifest.yaml --output out/ --cores 4
 
-## Unusual headers: explicit map
+# Unusual headers: explicit map
 python skills/gwas-sumstats-harmonize/gwas_sumstats_harmonize.py \
   --input odd.txt --columns cols.yaml --output out/
 
-## Demo (5 synthetic cohorts, 5 formats)
+# Demo (5 synthetic cohorts, 5 formats)
 python clawbio.py run harmonize --demo
 ```
 
@@ -128,7 +128,7 @@ Expected output: five harmonized tables (194-196 variants each) whose aligned BE
 ## Example Output
 
 ```markdown
-## GWAS Summary Statistics Harmonization Report
+# GWAS Summary Statistics Harmonization Report
 
 **Datasets**: 5 · **Engine**: snakemake · **Reference**: reference.tsv
 
@@ -145,7 +145,7 @@ Expected output: five harmonized tables (194-196 variants each) whose aligned BE
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                  # Per-dataset mapping, derivations, drops, alignment, λGC
 ├── result.json                # Machine-readable results

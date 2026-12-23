@@ -53,7 +53,7 @@ This implements the **diagnostic principle** of OUTRIDER (per-gene outlier vs co
 
 ## Output Structure
 
-```text
+```
 rdoutlier_report/
 ├── report.md                     # per-case candidate diagnoses + clinical narrative
 ├── result.json                   # standard ClawBio envelope

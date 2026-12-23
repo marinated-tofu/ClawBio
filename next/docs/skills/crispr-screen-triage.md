@@ -109,7 +109,7 @@ Expected output: a synthetic twelve-guide, six-gene ranked report with BRCA1 as 
 ## Example Output
 
 ```markdown
-## CRISPR Screen Triage Report
+# CRISPR Screen Triage Report
 
 | Rank | Gene | Guides | Median log2FC | Priority |
 |---:|---|---:|---:|---|
@@ -118,7 +118,7 @@ Expected output: a synthetic twelve-guide, six-gene ranked report with BRCA1 as 
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md
 ├── result.json

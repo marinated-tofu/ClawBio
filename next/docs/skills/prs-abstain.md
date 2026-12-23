@@ -109,24 +109,24 @@ since an allele-frequency-estimated reference has no cohort distribution to gate
 ## CLI Reference
 
 ```bash
-## Standard usage. Supply --scores whenever the scoring files are available:
-## without it the score-integrity tier (duplicate positions, weight coverage,
-## LD structure) cannot run, and every released percentile carries a caveat
-## saying so. A score listed in prs_results.json whose id no supplied scoring
-## file declares is withheld outright, and a --scores directory that yields no
-## usable scoring files refuses to run at all.
+# Standard usage. Supply --scores whenever the scoring files are available:
+# without it the score-integrity tier (duplicate positions, weight coverage,
+# LD structure) cannot run, and every released percentile carries a caveat
+# saying so. A score listed in prs_results.json whose id no supplied scoring
+# file declares is withheld outright, and a --scores directory that yields no
+# usable scoring files refuses to run at all.
 python skills/prs-abstain/prs_abstain.py \
   --reference-panel panel.csv --individuals people.csv \
   --prs-results prs_results.json --scores scores_dir/ --output report_dir
 
-## Demo mode (synthetic data, no user files needed)
-## The bundled files in examples/scores/ are byte-for-byte copies of the
-## ClawBio curated demo panels from skills/gwas-prs/data/ (post-#357 headers:
-## CLAWBIO-* panel ids, explicitly NOT PGS Catalog scoring files). They are
-## duplicated here only until #356 settles a shared location for them.
+# Demo mode (synthetic data, no user files needed)
+# The bundled files in examples/scores/ are byte-for-byte copies of the
+# ClawBio curated demo panels from skills/gwas-prs/data/ (post-#357 headers:
+# CLAWBIO-* panel ids, explicitly NOT PGS Catalog scoring files). They are
+# duplicated here only until #356 settles a shared location for them.
 python skills/prs-abstain/prs_abstain.py --demo --output /tmp/prs-abstain-demo
 
-## Tuning
+# Tuning
 python skills/prs-abstain/prs_abstain.py --demo --output /tmp/d --ref-pop EUR --k-sd 3.0 --min-markers 30
 ```
 
@@ -212,7 +212,7 @@ SNP by SNP rather than stopping at a distance threshold.
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                    # Combined markdown report
 ├── report_clinician.md          # Plain-language report, no jargon

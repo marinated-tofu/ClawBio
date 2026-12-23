@@ -84,15 +84,15 @@ Optional reference files: `--dosage-map` columns `chrom,start,end,name,hi_score,
 ## CLI Reference
 
 ```bash
-## Standard usage (bring your own dosage map + gene model for real work)
+# Standard usage (bring your own dosage map + gene model for real work)
 python skills/cnv-acmg-classifier/cnv_acmg_classifier.py \
   --input cnvs.vcf --dosage-map clingen_dosage.csv --gene-model gencode_genes.csv \
   --output cnv_report
 
-## Demo mode (synthetic data, no user files needed)
+# Demo mode (synthetic data, no user files needed)
 python skills/cnv-acmg-classifier/cnv_acmg_classifier.py --demo --output /tmp/cnv_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run cnv-acmg --demo
 ```
 
@@ -143,7 +143,7 @@ The five sections are **additive** — every applicable section contributes poin
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                       # Primary markdown report
 ├── result.json                     # Machine-readable classifications + evidence
@@ -226,7 +226,3 @@ The agent (LLM) dispatches the skill and explains the verdict. The skill (Python
 | `tests/` directory with ≥ 1 test | PASS (24 tests) |
 | SKILL.md under 500 lines | PASS |
 | `agentskills validate` (strictyaml spec) | PASS |
-
-## More files
-
-* [CNV ACMG Classification Report](/skills/cnv-acmg-classifier/examples/expected_demo_report) examples/expected_demo_report.md

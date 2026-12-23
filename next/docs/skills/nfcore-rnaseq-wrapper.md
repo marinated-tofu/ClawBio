@@ -107,66 +107,66 @@ iGenomes `--genome` catalogue is supported here for legacy compatibility and con
 ## CLI Reference
 
 ```bash
-## Preflight only; no Nextflow execution
+# Preflight only; no Nextflow execution
 python clawbio.py run rnaseq-pipeline \
   --input samplesheet.csv --output ./rnaseq_check --check \
   --genome GRCh38
 
-## Demo mode using upstream test profile
+# Demo mode using upstream test profile
 python clawbio.py run rnaseq-pipeline --demo --output ./rnaseq_demo
 
-## STAR + Salmon default route
+# STAR + Salmon default route
 python clawbio.py run rnaseq-pipeline \
   --input samplesheet.csv --output ./rnaseq_run \
   --aligner star_salmon --genome GRCh38
 
-## Explicit FASTA/GTF reference
+# Explicit FASTA/GTF reference
 python clawbio.py run rnaseq-pipeline \
   --input samplesheet.csv --output ./rnaseq_run \
   --fasta /refs/genome.fa --gtf /refs/genes.gtf
 
-## RSEM route
+# RSEM route
 python clawbio.py run rnaseq-pipeline \
   --input samplesheet.csv --output ./rsem_run \
   --aligner star_rsem --genome GRCh38
 
-## Contaminant screening with Kraken2 + Bracken
+# Contaminant screening with Kraken2 + Bracken
 python clawbio.py run rnaseq-pipeline \
   --input samplesheet.csv --output ./rnaseq_run \
   --genome GRCh38 \
   --contaminant-screening kraken2_bracken \
   --kraken-db /refs/kraken2_db --bracken-precision G
 
-## Auto-handoff to rnaseq-de when all flags are provided
+# Auto-handoff to rnaseq-de when all flags are provided
 python clawbio.py run rnaseq-pipeline \
   --input samplesheet.csv --output ./rnaseq_run \
   --genome GRCh38 --run-downstream \
   --metadata metadata.csv --formula "~ batch + condition" \
   --contrast "condition,treated,control"
 
-## Prokaryotic transcriptomes via Bowtie2+Salmon
+# Prokaryotic transcriptomes via Bowtie2+Salmon
 python clawbio.py run rnaseq-pipeline \
   --input samplesheet.csv --output ./prok_run \
   --aligner bowtie2_salmon --fasta /refs/genome.fa --gtf /refs/genes.gtf \
   --profile docker --prokaryotic
 
-## ARM architecture (Apple M-series, AWS Graviton) — composes -profile docker,arm64
+# ARM architecture (Apple M-series, AWS Graviton) — composes -profile docker,arm64
 python clawbio.py run rnaseq-pipeline \
   --input samplesheet.csv --output ./rnaseq_arm \
   --genome GRCh38 --profile docker --arm
 
-## BAM reprocessing from nf-core samplesheet_with_bams.csv output
+# BAM reprocessing from nf-core samplesheet_with_bams.csv output
 python clawbio.py run rnaseq-pipeline \
   --input results/samplesheets/samplesheet_with_bams.csv \
   --output ./rnaseq_reprocess \
   --skip-alignment
 
-## Wrapper runtime controls (parity with scrnaseq/sarek):
-##   --timeout-hours N   wall-clock cap (default 12h; 0 disables for HPC/cloud)
-##   --work-dir PATH     Nextflow work dir (local path or object-store URI; default <output>/upstream/work)
-##   --nextflow-config / -c / --config   extra Nextflow config file(s), repeatable
-##   --allow-pipeline-version-override    run a non-3.26.0 --pipeline-version at your own risk
-##   --allow-remote-inputs               opt in to remote inputs/refs (default local-first)
+# Wrapper runtime controls (parity with scrnaseq/sarek):
+#   --timeout-hours N   wall-clock cap (default 12h; 0 disables for HPC/cloud)
+#   --work-dir PATH     Nextflow work dir (local path or object-store URI; default <output>/upstream/work)
+#   --nextflow-config / -c / --config   extra Nextflow config file(s), repeatable
+#   --allow-pipeline-version-override    run a non-3.26.0 --pipeline-version at your own risk
+#   --allow-remote-inputs               opt in to remote inputs/refs (default local-first)
 python clawbio.py run rnaseq-pipeline \
   --input samplesheet.csv --output ./rnaseq_run \
   --genome GRCh38 --aligner star_salmon \
@@ -205,7 +205,7 @@ Key methods:
 ## Example Output
 
 ```markdown
-## nf-core/rnaseq Wrapper Report
+# nf-core/rnaseq Wrapper Report
 
 ## Summary
 - Aligner: `star_salmon`
@@ -221,7 +221,7 @@ python clawbio.py run rnaseq --counts <preferred_counts_tsv> --metadata <your_me
 
 ## Output Structure
 
-```text
+```
 output/
 ├── report.md
 ├── result.json
@@ -340,8 +340,3 @@ Pinned upstream: `nf-core/rnaseq` v3.26.0. Before changing the default version, 
 * [RSEM](https://github.com/deweylab/RSEM)
 * [HISAT2](https://daehwankimlab.github.io/hisat2/)
 * [Bowtie2](https://bowtie-bio.sourceforge.net/bowtie2/index.shtml)
-
-## More files
-
-* [nfcore-rnaseq-wrapper — Changelog](/skills/nfcore-rnaseq-wrapper/changelog) CHANGELOG.md
-* [nfcore-rnaseq-wrapper — demo](/skills/nfcore-rnaseq-wrapper/demo/readme) demo/README.md

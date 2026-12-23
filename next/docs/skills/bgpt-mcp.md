@@ -92,7 +92,7 @@ When the user asks to search for scientific papers:
 
 BGPT is a remote MCP server. No local installation is required.
 
-```text
+```
 SSE endpoint:              https://bgpt.pro/mcp/sse
 Streamable HTTP endpoint:  https://bgpt.pro/mcp/stream
 ```
@@ -111,7 +111,7 @@ Streamable HTTP endpoint:  https://bgpt.pro/mcp/stream
 
 ### Tool call
 
-```text
+```
 Tool:   search_papers
 Params: query (string, required)
         num_results (integer, optional, default 10)
@@ -135,16 +135,16 @@ Params: query (string, required)
 ## CLI Reference
 
 ```bash
-## Search papers via the ClawBio runner (MCP — no local install needed)
+# Search papers via the ClawBio runner (MCP — no local install needed)
 python clawbio.py run bgpt-mcp --demo
 
-## Direct npx invocation (starts local MCP proxy, useful for testing)
+# Direct npx invocation (starts local MCP proxy, useful for testing)
 npx bgpt-mcp
 
-## Query via MCP client configuration (add to your mcp config)
-## See "MCP Connection Reference" above for full config examples
+# Query via MCP client configuration (add to your mcp config)
+# See "MCP Connection Reference" above for full config examples
 
-## Demo mode — verify the skill is reachable
+# Demo mode — verify the skill is reachable
 python clawbio.py run bgpt-mcp --demo --output /tmp/bgpt_demo
 ```
 
@@ -197,7 +197,7 @@ BGPT processes papers through a full-text extraction pipeline:
 ## Example Output
 
 ```markdown
-## BGPT Paper Search Results
+# BGPT Paper Search Results
 
 **Query**: CAR-T cell therapy response rates
 **Results**: 2 papers
@@ -228,7 +228,7 @@ rate 65% vs 32%. Median event-free survival 8.3 months vs 2.0 months.
 
 BGPT returns structured JSON via MCP. Each paper result contains:
 
-```text
+```
 {
   "title": "...",
   "doi": "...",

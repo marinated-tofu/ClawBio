@@ -1,1 +1,0 @@
-var e=`/ClawBio/next/assets/clawbio-release-v070.BPXjllU4.png`;export{e as t};

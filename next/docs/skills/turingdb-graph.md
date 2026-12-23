@@ -90,31 +90,31 @@ When the user asks to build and analyse a graph:
 > contract. `--out` serves the role of `--output`.
 
 ```bash
-## Build a graph from CSV
+# Build a graph from CSV
 python skills/turingdb-graph/turingdb_graph.py \
   --build --input data.csv --graph my_graph --node-label PatientRow \
   --out /tmp/build-output
 
-## Build from GML
+# Build from GML
 python skills/turingdb-graph/turingdb_graph.py \
   --build --input pathway.gml --graph my_pathway --out /tmp/build-output
 
-## Run a Cypher query
+# Run a Cypher query
 python skills/turingdb-graph/turingdb_graph.py \
   --query --graph my_graph \
   --cypher "MATCH (p:Patient)-[:HAS]->(c:MedicalCondition) RETURN p.displayName, c.displayName LIMIT 10" \
   --out /tmp/query-output
 
-## Analyse a patient cohort
+# Analyse a patient cohort
 python skills/turingdb-graph/turingdb_graph.py \
   --analyse-cohort --graph my_graph --top-n 10 --out /tmp/analysis-output
 
-## Run a demo (auto-starts TuringDB if needed)
+# Run a demo (auto-starts TuringDB if needed)
 python skills/turingdb-graph/turingdb_graph.py --demo cohort --out /tmp/demo
 python skills/turingdb-graph/turingdb_graph.py --demo pathway --out /tmp/demo
 python skills/turingdb-graph/turingdb_graph.py --demo antibody --out /tmp/demo
 
-## Stop the TuringDB daemon
+# Stop the TuringDB daemon
 python skills/turingdb-graph/turingdb_graph.py --stop-server
 ```
 
@@ -148,7 +148,7 @@ All three demos (`cohort`, `pathway`, `antibody`) use synthetic data with no PHI
 ## Example Output
 
 ```markdown
-## Cohort analysis: `demo_cohort`
+# Cohort analysis: `demo_cohort`
 
 - **Patients**: 20
 - **Ages** (n=20): min 14, max 73, mean 48.6, median 51.0
@@ -174,7 +174,7 @@ This output must not be used for clinical decision-making.*
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md              # Markdown report (build summary, cohort analysis, or query results)
 ├── summary.json           # Structured JSON (counts, stats, query metadata)
@@ -302,12 +302,3 @@ The agent (LLM) dispatches this skill and interprets its outputs. It must not re
 
 * [TuringDB](https://turingdb.ai); columnar graph database with git-like versioning
 * [openCypher](https://opencypher.org); query language specification that TuringDB implements a subset of
-
-## More files
-
-* [TuringDB: Algorithms](/skills/turingdb-graph/reference/algorithms) reference/algorithms.md
-* [TuringDB: Biomedical Reference](/skills/turingdb-graph/reference/biomedical) reference/biomedical.md
-* [TuringDB: Introspection & Versioning](/skills/turingdb-graph/reference/introspection) reference/introspection.md
-* [TuringDB: Querying](/skills/turingdb-graph/reference/querying) reference/querying.md
-* [TuringDB: Startup & Connection](/skills/turingdb-graph/reference/startup) reference/startup.md
-* [TuringDB: Writing Data](/skills/turingdb-graph/reference/writing) reference/writing.md

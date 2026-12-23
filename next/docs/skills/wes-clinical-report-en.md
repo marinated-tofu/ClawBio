@@ -79,7 +79,7 @@ English-language clinical PDFs with interpretation.
 
 ## Example Output
 
-```text
+```
 Page 1 (cover):
   [Logo Left]                    [Logo Right]
   +---------------------------------------------+
@@ -107,26 +107,26 @@ Pages 2+:
 ## Usage
 
 ```bash
-## Generate reports for all samples
+# Generate reports for all samples
 python skills/wes-clinical-report-en/wes_clinical_report_en.py \
   --report-dir /path/to/REPORTS/ \
   --output-dir /path/to/PDF-EN/ \
   --logo-left /path/to/logo_left.jpg \
   --logo-right /path/to/logo_right.jpg
 
-## Generate report for a single sample
+# Generate report for a single sample
 python skills/wes-clinical-report-en/wes_clinical_report_en.py \
   --report-dir /path/to/REPORTS/ \
   --output-dir /path/to/PDF-EN/ \
   --samples Sample3
 
-## Demo with the bundled synthetic report (examples/demo_WES_Report.md)
+# Demo with the bundled synthetic report (examples/demo_WES_Report.md)
 python skills/wes-clinical-report-en/wes_clinical_report_en.py --demo --output /tmp/wes-demo
 ```
 
 ## Output Structure
 
-```text
+```
 <output_dir>/
 ├── <Sample>_WES_Clinical_Report.pdf   # one per sample (demo: demo_WES_Clinical_Report.pdf)
 └── reproducibility/
@@ -144,7 +144,7 @@ analysis pipeline (scripts 02-12 in `ANALYSIS/SCRIPTS/`). Each markdown
 report must follow this structure:
 
 ```markdown
-## Whole Exome Sequencing Report: SampleN
+# Whole Exome Sequencing Report: SampleN
 > **Project** ... | **Platform** ... | ...
 ## 1. Exome Summary
 ## 2. Clinically Significant Variants
@@ -215,7 +215,3 @@ publicly.
   *Frontiers in Genetics* 12:535123
 * CPIC guidelines for pharmacogenomics
 * ClinVar / gnomAD / OMIM / COSMIC / KEGG for variant annotation
-
-## More files
-
-* [Whole Exome Sequencing Report: Sample1](/skills/wes-clinical-report-en/examples/demo_wes_report) examples/demo_WES_Report.md

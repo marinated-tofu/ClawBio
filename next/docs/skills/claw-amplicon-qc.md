@@ -96,7 +96,7 @@ When the user asks for 16S/18S amplicon preprocessing:
 ## CLI Reference
 
 ```bash
-## Standard invocation
+# Standard invocation
 Rscript skills/claw-amplicon-qc/amplicon_qc.R \
     --raw /path/to/raw_fastq_folder \
     --output /path/to/output_folder \
@@ -104,7 +104,7 @@ Rscript skills/claw-amplicon-qc/amplicon_qc.R \
     --rev-primer GGACTACNVGGGTWTCTAAT \
     --min-length 200
 
-## Demo mode (bundled fixture, no user files needed)
+# Demo mode (bundled fixture, no user files needed)
 Rscript skills/claw-amplicon-qc/amplicon_qc.R --demo --output /tmp/demo
 ```
 
@@ -206,7 +206,7 @@ Either-side logic means a flag fires if R1 or R2 crosses the threshold — R2-sp
 
 Captured from a real `--demo` invocation. Reproducible: `Rscript amplicon_qc.R --demo --output /tmp/demo`.
 
-```text
+```
   claw-amplicon-qc v0.2.2
   Raw folder:     /path/to/tests/fixtures
   Output folder:  /tmp/demo
@@ -260,7 +260,7 @@ Read in 500 paired-sequences, output 497 (99.4%) filtered paired-sequences.
 Excerpt from the resulting `report.md`:
 
 ```markdown
-## claw-amplicon-qc — QC Report
+# claw-amplicon-qc — QC Report
 
 > **Disclaimer:** ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 
@@ -272,7 +272,7 @@ Excerpt from the resulting `report.md`:
 
 ## Output Structure
 
-```text
+```
 output_folder/
 ├── report.md                       # Human-readable QC report (includes ClawBio disclaimer)
 ├── qc_summary.json                 # Machine-readable structured summary

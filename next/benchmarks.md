@@ -15,8 +15,7 @@ Every ClawBio skill is tested by an independent benchmark suite that checks scie
 
 Status legend:  at or above 75%,  active remediation,  medium priority fix,  harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench).
 
-* [How to benchmark a skill](/docs/guide/how-to/benchmarking)
-* [Atlas benchmark preflight](/docs/benchmarks/atlas-preflight)
+* [How to benchmark a skill](/docs/benchmarking)
 
 ## &#x20;Most bio-skill repositories never publish a number. {#why .cb-beside}
 
@@ -44,6 +43,6 @@ Skill authors get an independent third-party correctness audit, a public scorebo
 
 [Submit a Skill](/docs/contributing/){.md-button .md-button--primary}
 [Run the Bench Yourself](https://github.com/biostochastics/clawbio_bench){.md-button}
-[Full Remediation Plan](/docs/community/remediation-plan){.md-button}
+[Full Remediation Plan](https://github.com/ClawBio/ClawBio/blob/main/REMEDIATION-PLAN.md){.md-button}
 
 Last benchmark run: {{ bench.date }} against commit {{ bench.commit }}. Original audit baseline {{ baseline.date }} at commit {{ baseline.commit }}: {{ baseline.pass }} / {{ baseline.total }} ({{ percent(baseline.pass, baseline.total) }}%).

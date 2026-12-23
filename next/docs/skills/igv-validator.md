@@ -105,13 +105,13 @@ depth plots and interactive views are the evidence: judge each result there befo
 2. **Select** (prescriptive): apply `--variants` / `--regions` / `--genes` (combined with AND) and `--pass-only`; cap at `--max-variants` (default 50) and say how many were skipped.
 3. **Classify** (prescriptive): SNV, insertion, deletion, BND (bracket notation, or symbolic `<TRA>`/`<BND>` with `CHR2`/`END` as SURVIVOR and Delly write) or symbolic `<DEL>/<DUP>/<INV>` of at least 1 kb. Other records (MNVs, small symbolic SVs, CNV-only records) are listed as "not evaluable", never counted. Deletions and insertions written out as sequence (as Manta and SURVIVOR often do) are counted like indels, and from 50 bp they count as SVs in the summary and the curated comparison.
 4. **Count** (prescriptive): run the counters with MAPQ >= 20, base quality >= 20, no duplicate/secondary/supplementary/QC-fail reads.
-5. **Flag** (prescriptive): apply the rules in [`references/methodology.md`](/skills/igv-validator/references/methodology); derive the automatic status.
+5. **Flag** (prescriptive): apply the rules in [`references/methodology.md`](references/methodology.md); derive the automatic status.
 6. **Screenshot** (prescriptive): unless `--no-igv` or IGV is not found, start the isolated IGV, take one image per variant (two for SVs), check each image rendered, caption it, close IGV.
 7. **Report** (flexible): write the outputs. When presenting results, the agent may add its own reading of the screenshots, labelled as a reviewer judgement and kept separate from the automatic status.
 
 ## Modes
 
-Ten modes, each with a prompt and a command, are in **[GUIDE.md](/skills/igv-validator/guide#modes)**: variant checks (tumor + normal or
+Ten modes, each with a prompt and a command, are in **[GUIDE.md](GUIDE.md#modes)**: variant checks (tumor + normal or
 tumor-only), SVs, copy number, summaries over many samples, the curated-calls comparison, overview images and
 interactive views, sharing the report, counts without IGV, the demo, and a whole project in one command
 (`--samplesheet`). Agents: read GUIDE.md before running the skill for a user.
@@ -119,22 +119,22 @@ interactive views, sharing the report, counts without IGV, the demo, and a whole
 ## CLI Reference
 
 ```bash
-## One check: a VCF against a tumor BAM (add --normal for a pair)
+# One check: a VCF against a tumor BAM (add --normal for a pair)
 python skills/igv-validator/igv_validator.py --vcf calls.vcf --tumor tumor.bam --reference hg38.fa \
   --regions genes.bed --output reports/sampleA/snv
 
-## A whole project in one command (see GUIDE.md)
+# A whole project in one command (see GUIDE.md)
 python skills/igv-validator/igv_validator.py --samplesheet samples.csv --reference hg38.fa \
   --curated-calls curated.csv --annotation gencode.v44.basic.annotation.gtf.gz
 
-## Demo mode (synthetic data, no user files needed)
+# Demo mode (synthetic data, no user files needed)
 python skills/igv-validator/igv_validator.py --demo --output /tmp/igv_demo
 
-## Via the ClawBio runner
+# Via the ClawBio runner
 python clawbio.py run igv-validator --demo
 ```
 
-Every option, with what it does: [`references/cli-options.md`](/skills/igv-validator/references/cli-options).
+Every option, with what it does: [`references/cli-options.md`](references/cli-options.md).
 
 ## Demo
 
@@ -149,7 +149,7 @@ command runs the whole-project workflow on synthetic data and shows a planted wr
 
 ## Algorithm / Methodology
 
-SNVs are counted from the pileup, indels from CIGAR matches within ±5 bp plus soft-clip rescue, SV breakpoints from split reads and discordant pairs looked up from both ends; each molecule counts once. Flags (`normal_support`, `low_support`, `low_vaf`, `strand_bias`, `read_end`, `low_depth`, `germline_site`, `high_depth`, `caller_disagrees`) set the status: `supported`, `flagged`, `insufficient` or `no_coverage`. Copy-number mode compares gene depth with the sample-wide depth and with the gene's flanks. The exact rules for every step, flag, status and copy-number check are in [`references/methodology.md`](/skills/igv-validator/references/methodology); read it before explaining a flag or status to a user.
+SNVs are counted from the pileup, indels from CIGAR matches within ±5 bp plus soft-clip rescue, SV breakpoints from split reads and discordant pairs looked up from both ends; each molecule counts once. Flags (`normal_support`, `low_support`, `low_vaf`, `strand_bias`, `read_end`, `low_depth`, `germline_site`, `high_depth`, `caller_disagrees`) set the status: `supported`, `flagged`, `insufficient` or `no_coverage`. Copy-number mode compares gene depth with the sample-wide depth and with the gene's flanks. The exact rules for every step, flag, status and copy-number check are in [`references/methodology.md`](references/methodology.md); read it before explaining a flag or status to a user.
 
 **Key thresholds / parameters**:
 
@@ -170,7 +170,7 @@ SNVs are counted from the pileup, indels from CIGAR matches within ±5 bp plus s
 ## Example Output
 
 ```markdown
-## IGV Validator Report
+# IGV Validator Report
 
 **Input**: `demo_calls.vcf` (6 variant(s) checked) · tumor: demo_tumor · normal: demo_normal
 **Skill**: igv-validator 0.1.0
@@ -193,7 +193,7 @@ IGV screenshots: 7 image(s) in `figures/igv/`.
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md              # Primary markdown report
 ├── report.html            # Self-contained HTML report (images embedded)
@@ -212,7 +212,7 @@ output_directory/
 
 A summary (`--summarize`, or each `--samplesheet` run folder) adds:
 
-```text
+```
 summary_folder/
 ├── summary.html             # The one page: curated calls vs IGV, raw calls, links to everything
 ├── summary.tsv              # Every call and field
@@ -241,7 +241,7 @@ summary_folder/
 
 ## Step by step: validating a whole project
 
-The full walkthrough is in **[GUIDE.md](/skills/igv-validator/guide#step-by-step-validating-a-whole-project)**: install and demo,
+The full walkthrough is in **[GUIDE.md](GUIDE.md#step-by-step-validating-a-whole-project)**: install and demo,
 choosing genes (curated table, `--genes`, a BED), writing `samples.csv` (with the files the curated table was made
 from: `snv_list`, `sv_vcf`, `cnv`), checking the reference against the BAMs, the run script, reruns, and runs without a
 curated table. In short:
@@ -249,14 +249,14 @@ curated table. In short:
 ```bash
 python skills/igv-validator/igv_validator.py --samplesheet samples.csv --reference hg38.fa \
   --curated-calls curated.csv --annotation gencode.v44.basic.annotation.gtf.gz [--genes KRAS,BRAF]
-## -> igv_reports/<date_time>/summary.html (this run) and igv_reports/index.html (all runs)
+# -> igv_reports/<date_time>/summary.html (this run) and igv_reports/index.html (all runs)
 ```
 
 ## Reading the summary: what to trust
 
 The page gives no verdicts: *Look first* (the reads and the call differ) and *Consistent so far* (they fit) only
 order the review, and every row is checked on its image before it is reported. Details and the key to the images
-(IGV colours, depth-plot lines) are in **[GUIDE.md](/skills/igv-validator/guide#reading-the-summary-what-to-trust)**.
+(IGV colours, depth-plot lines) are in **[GUIDE.md](GUIDE.md#reading-the-summary-what-to-trust)**.
 
 ## Gotchas
 
@@ -323,11 +323,3 @@ The agent picks the variants with the user, runs the skill, and explains the cou
 * [pysam](https://github.com/pysam-developers/pysam): htslib bindings used for counting
 * Barnell et al., *Genet Med* 2019, "Standard operating procedure for somatic variant refinement": manual review criteria
 * [VCF 4.3 specification](https://samtools.github.io/hts-specs/VCFv4.3.pdf): BND and symbolic SV notation
-
-## More files
-
-* [IGV Validator: user guide](/skills/igv-validator/guide) GUIDE.md
-* [igv-validator examples (synthetic demo data only)](/skills/igv-validator/examples/readme) examples/README.md
-* [IGV Validator Report](/skills/igv-validator/examples/demo_report) examples/demo_report.md
-* [igv-validator CLI options](/skills/igv-validator/references/cli-options) references/cli-options.md
-* [igv-validator methodology](/skills/igv-validator/references/methodology) references/methodology.md

@@ -53,7 +53,7 @@ In scope:
 * Supply chain: dependency pins, `uv.lock`, GitHub Actions workflows, and the
   PyPI release path.
 * Any skill that sends data off the machine without saying so in its
-  `SKILL.md` and in [docs/data-handling.md](/guide/concepts/data-handling).
+  `SKILL.md` and in [docs/data-handling.md](docs/data-handling.md).
 
 Out of scope, please use a normal issue instead:
 

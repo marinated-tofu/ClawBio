@@ -86,18 +86,18 @@ When the user asks for FASTA analysis:
 ## CLI Reference
 
 ```bash
-## Standard usage (ClawBio convention)
+# Standard usage (ClawBio convention)
 python skills/analyze-fasta/analyze_fasta.py \
   --input <fasta_file> --output <report_dir>
 
-## Demo mode (uses bundled synthetic nucleotide FASTA)
+# Demo mode (uses bundled synthetic nucleotide FASTA)
 python skills/analyze-fasta/analyze_fasta.py --demo --output /tmp/analyze_fasta_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run analyze-fasta --input <fasta_file> --output <dir>
 python clawbio.py run analyze-fasta --demo
 
-## Legacy modes (backward compat with the original TP1 release)
+# Legacy modes (backward compat with the original TP1 release)
 python skills/analyze-fasta/analyze_fasta.py <file.fasta> --json
 python skills/analyze-fasta/analyze_fasta.py <file.fasta> --html out.html
 ```
@@ -138,7 +138,7 @@ So an LLM agent can apply the same logic without the script:
 ## Example Output
 
 ```markdown
-## analyze-fasta Report
+# analyze-fasta Report
 
 **Input file:** `demo_nucleotide.fasta`
 **Analysis date:** 2026-05-05 12:00:00
@@ -175,7 +175,7 @@ _ClawBio is a research and educational tool. It is not a medical device and does
 
 ## Output Structure
 
-```text
+```
 <output_dir>/
 ├── report.md              # Primary markdown report
 ├── report.html            # Standalone visual report

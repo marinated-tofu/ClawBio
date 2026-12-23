@@ -57,18 +57,18 @@ python -m pip install "pyaging>=0.5.7,<0.6"
 ```
 
 ```bash
-## Demo
+# Demo
 python skills/methylation-clock/methylation_clock.py \
   --demo --clocks Horvath2013 \
   --output /tmp/methylation_clock_demo
 
-## GEO input
+# GEO input
 python skills/methylation-clock/methylation_clock.py \
   --geo-id GSE139307 \
   --clocks Horvath2013 \
   --output /tmp/methylation_clock_geo
 
-## Local methylation file
+# Local methylation file
 python skills/methylation-clock/methylation_clock.py \
   --input my_methylation.csv.gz \
   --clocks Horvath2013,DunedinPACE \
@@ -97,7 +97,7 @@ The targets, tissues, and units come from the [PyAging clock catalogue](https://
 
 ### Output Structure
 
-```text
+```
 methylation_clock_report/
 ├── report.md
 ├── result.json
@@ -129,7 +129,3 @@ methylation_clock_report/
 2. Do not infer clinical diagnosis or treatment from clock estimates.
 3. Trigger terms include: epigenetic age, methylation clock, Horvath, GrimAge, DunedinPACE, GEO, GSE.
 4. Valid downstream chaining: `rnaseq-de` for transcriptomic-aging contrasts and `equity-scorer` for cohort context.
-
-## More files
-
-* [Synthetic Demo Fixture Provenance](/skills/methylation-clock/data/provenance) data/PROVENANCE.md

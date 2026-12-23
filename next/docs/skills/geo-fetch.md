@@ -118,43 +118,43 @@ Steps 2–4 are prescriptive. Step 6 is a hard rule.
 ## CLI Reference
 
 ```bash
-## Demo — offline, from the recorded fixture
+# Demo — offline, from the recorded fixture
 python skills/geo-fetch/geo_fetch.py --demo --output /tmp/geo_demo
 
-## Series metadata and samples
+# Series metadata and samples
 python skills/geo-fetch/geo_fetch.py \
   --command metadata --accession GSE30720 --output /tmp/geo
 python skills/geo-fetch/geo_fetch.py \
   --command samples --accession GSE30720 --output /tmp/geo
 
-## Standardised metadata table
+# Standardised metadata table
 python skills/geo-fetch/geo_fetch.py \
   --command metadata-table --accession GSE30720 --output /tmp/geo
 
-## Pipeline-ready samplesheet
+# Pipeline-ready samplesheet
 python skills/geo-fetch/geo_fetch.py \
   --command samplesheet --accession GSE30720 --assay bulk --output /tmp/geo
 
-## SRA Run Selector files, then a samplesheet built from them offline
+# SRA Run Selector files, then a samplesheet built from them offline
 python skills/geo-fetch/geo_fetch.py \
   --command runtable --accession GSE30720 --output /tmp/geo
 python skills/geo-fetch/geo_fetch.py \
   --command samplesheet --accession GSE30720 --assay scrna \
   --from-runtable /tmp/geo/runtable/SraRunTable.csv --fastq-dir /data/fastq --output /tmp/geo
 
-## Files and downloads
+# Files and downloads
 python skills/geo-fetch/geo_fetch.py --command files --accession GSE30720 --output /tmp/geo
 python skills/geo-fetch/geo_fetch.py --command download --accession GSE30720 --matrix --output /tmp/geo
 
-## Opt in to NCBI rate-limit credentials (never sent otherwise)
+# Opt in to NCBI rate-limit credentials (never sent otherwise)
 python skills/geo-fetch/geo_fetch.py \
   --command search --query "Arabidopsis" --use-ncbi-credentials --output /tmp/geo
 
-## Via the ClawBio runner
+# Via the ClawBio runner
 python clawbio.py run geo-fetch --demo
 python clawbio.py run geo-fetch --command metadata --accession GSE30720
 
-## The upstream positional form also works when called directly
+# The upstream positional form also works when called directly
 python skills/geo-fetch/geo_fetch.py metadata GSE30720 --output /tmp/geo
 ```
 
@@ -219,7 +219,7 @@ n_samples   : 42
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md              # Commands run and what each returned
 ├── result.json            # Machine-readable envelope
@@ -294,7 +294,7 @@ download script; `sbatch` if it is submitted.
   public accession or the search phrase you typed to `eutils.ncbi.nlm.nih.gov`,
   `www.ncbi.nlm.nih.gov`, `ftp.ncbi.nlm.nih.gov` and `www.ebi.ac.uk`, and receives public archive data.
   Nothing of yours leaves the machine, satisfying ClawBio Safety Rule 1 by
-  construction. See [docs/data-handling.md](/guide/concepts/data-handling).
+  construction. See [docs/data-handling.md](../../docs/data-handling.md).
 * **Credentials**: `NCBI_EMAIL` and `NCBI_API_KEY` are sent **only** with
   `--use-ncbi-credentials`, and `result.json` records whether they were.
 * **Execution is opt-in**: `download-script` only writes a file.

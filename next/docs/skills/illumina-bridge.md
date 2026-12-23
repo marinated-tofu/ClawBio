@@ -35,15 +35,15 @@ python3 skills/illumina-bridge/illumina_bridge.py --demo
 ### CLI Reference
 
 ```bash
-## List ICA projects
+# List ICA projects
 python3 skills/illumina-bridge/illumina_bridge.py \
   --list-projects
 
-## List pipeline runs in a project
+# List pipeline runs in a project
 python3 skills/illumina-bridge/illumina_bridge.py \
   --project <project_id> --list-runs
 
-## Pull output from a pipeline run
+# Pull output from a pipeline run
 python3 skills/illumina-bridge/illumina_bridge.py \
   --project <project_id> --run <run_id> --output /tmp/demo
 ```
@@ -97,11 +97,11 @@ Illumina platforms and DRAGEN generate strong secondary-analysis outputs, but te
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/illumina-bridge/illumina_bridge.py \
   --input <bundle_dir> --output <report_dir>
 
-## With optional ICA metadata enrichment
+# With optional ICA metadata enrichment
 python skills/illumina-bridge/illumina_bridge.py \
   --input <bundle_dir> \
   --metadata-provider ica \
@@ -109,10 +109,10 @@ python skills/illumina-bridge/illumina_bridge.py \
   --ica-run-id <analysis_id> \
   --output <report_dir>
 
-## Demo mode
+# Demo mode
 python skills/illumina-bridge/illumina_bridge.py --demo --output /tmp/illumina_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run illumina --input <bundle_dir> --output <dir>
 python clawbio.py run illumina --demo
 ```
@@ -209,7 +209,7 @@ The local import must finish whenever possible. ICA failures should be warnings,
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md
 ├── result.json

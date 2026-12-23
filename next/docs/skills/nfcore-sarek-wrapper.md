@@ -133,18 +133,18 @@ A failure raises a structured `SkillError` with `stage`, `error_code`, `message`
 ## CLI Reference
 
 ```bash
-## Every supported flag (177: 154 Sarek passthrough + 23 wrapper controls)
+# Every supported flag (177: 154 Sarek passthrough + 23 wrapper controls)
 python skills/nfcore-sarek-wrapper/nfcore_sarek_wrapper.py --help
 
-## Preflight only; no Nextflow execution
+# Preflight only; no Nextflow execution
 python clawbio.py run sarek-pipeline \
   --input samplesheet.csv --output ./sarek_check --check \
   --genome GATK.GRCh38 --tools haplotypecaller
 
-## Demo mode using upstream -profile test
+# Demo mode using upstream -profile test
 python clawbio.py run sarek-pipeline --demo --output /tmp/sarek_demo
 
-## Germline WES with custom targeted reference resources
+# Germline WES with custom targeted reference resources
 python clawbio.py run sarek-pipeline \
   --input samplesheet.csv --output ./sarek_run \
   --tools haplotypecaller,strelka \
@@ -152,13 +152,13 @@ python clawbio.py run sarek-pipeline \
   --known-indels /refs/known_indels.vcf.gz \
   --wes --intervals exome_targets.bed
 
-## Somatic paired (tumor + normal in same patient) with Mutect2 + Strelka + Manta
+# Somatic paired (tumor + normal in same patient) with Mutect2 + Strelka + Manta
 python clawbio.py run sarek-pipeline \
   --input samplesheet_paired.csv --output ./sarek_somatic \
   --tools mutect2,strelka,manta,vep \
   --genome GATK.GRCh38
 
-## Tumor-only with Mutect2 + PON
+# Tumor-only with Mutect2 + PON
 python clawbio.py run sarek-pipeline \
   --input samplesheet_tumor_only.csv --output ./sarek_to \
   --tools mutect2 \
@@ -167,31 +167,31 @@ python clawbio.py run sarek-pipeline \
   --pon /refs/pon.vcf.gz --pon-tbi /refs/pon.vcf.gz.tbi \
   --germline-resource /refs/af-only.vcf.gz --germline-resource-tbi /refs/af-only.vcf.gz.tbi
 
-## Explicit FASTA reference (non-default genome build)
+# Explicit FASTA reference (non-default genome build)
 python clawbio.py run sarek-pipeline \
   --input samplesheet.csv --output ./sarek_run \
   --genome null --igenomes-ignore \
   --fasta /refs/genome.fa --fasta-fai /refs/genome.fa.fai --dict /refs/genome.dict \
   --bwa /refs/bwa/
 
-## ARM (Apple M-series, AWS Graviton) — composes -profile docker,arm64
+# ARM (Apple M-series, AWS Graviton) — composes -profile docker,arm64
 python clawbio.py run sarek-pipeline \
   --input samplesheet.csv --output ./sarek_arm \
   --profile docker --arm --genome GATK.GRCh38
 
-## Opt-in downstream handoff to clinical-variant-reporter
+# Opt-in downstream handoff to clinical-variant-reporter
 python clawbio.py run sarek-pipeline \
   --input samplesheet.csv --output ./sarek_run \
   --tools haplotypecaller,vep \
   --genome GATK.GRCh38 \
   --run-downstream --downstream-skill clinical-variant-reporter
 
-## Wrapper runtime controls (parity with scrnaseq/rnaseq):
-##   --timeout-hours N   wall-clock cap (default 24h; 0 disables for HPC/cloud)
-##   --work-dir PATH     Nextflow work dir (local path or object-store URI; default <output>/upstream/work)
-##   --nextflow-config / -c / --config   extra Nextflow config file(s), repeatable
-##   --allow-pipeline-version-override    run a non-3.8.1 --pipeline-version at your own risk
-##   --allow-remote-inputs               opt in to remote inputs/refs (default local-first)
+# Wrapper runtime controls (parity with scrnaseq/rnaseq):
+#   --timeout-hours N   wall-clock cap (default 24h; 0 disables for HPC/cloud)
+#   --work-dir PATH     Nextflow work dir (local path or object-store URI; default <output>/upstream/work)
+#   --nextflow-config / -c / --config   extra Nextflow config file(s), repeatable
+#   --allow-pipeline-version-override    run a non-3.8.1 --pipeline-version at your own risk
+#   --allow-remote-inputs               opt in to remote inputs/refs (default local-first)
 python clawbio.py run sarek-pipeline \
   --input samplesheet.csv --output ./sarek_run \
   --genome GATK.GRCh38 --tools haplotypecaller \
@@ -234,7 +234,7 @@ Key methods:
 
 ## Example Output
 
-```text
+```
 output/                                       # the --output directory
 ├── .nextflow/                                # Nextflow cache/history (framework-created; excluded from checksums)
 ├── .nextflow.log                            # Nextflow launch log (framework-created; excluded from checksums)
@@ -371,8 +371,3 @@ The handoff is opt-in. Without `--run-downstream`, no template is written and no
 * nf-core/sarek 3.8.1: https://github.com/nf-core/sarek
 * GATK Best Practices: https://gatk.broadinstitute.org/hc/en-us/sections/360007226651-Best-Practices-Workflows
 * VEP: https://www.ensembl.org/info/docs/tools/vep/index.html
-
-## More files
-
-* [nfcore-sarek-wrapper — Changelog](/skills/nfcore-sarek-wrapper/changelog) CHANGELOG.md
-* [nfcore-sarek-wrapper — demo](/skills/nfcore-sarek-wrapper/demo/readme) demo/README.md

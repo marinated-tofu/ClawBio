@@ -68,25 +68,25 @@ When the user asks to visualise differential expression or marker results:
 ## CLI Reference
 
 ```bash
-## Bulk table
+# Bulk table
 python skills/diff-visualizer/diff_visualizer.py \
   --input de_results.csv --output diffviz_report
 
-## Bulk directory with extra heatmap inputs
+# Bulk directory with extra heatmap inputs
 python skills/diff-visualizer/diff_visualizer.py \
   --input output/rnaseq_run --counts counts.csv --metadata metadata.csv \
   --output diffviz_report
 
-## scRNA contrast table with AnnData enhancement
+# scRNA contrast table with AnnData enhancement
 python skills/diff-visualizer/diff_visualizer.py \
   --mode scrna --input contrastive_markers_full.csv --adata cells.h5ad \
   --output diffviz_report
 
-## Demo
+# Demo
 python skills/diff-visualizer/diff_visualizer.py --demo --output /tmp/diffviz_demo
 python skills/diff-visualizer/diff_visualizer.py --demo --mode scrna --output /tmp/diffviz_scrna_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run diffviz --input de_results.csv --output diffviz_report
 python clawbio.py run diffviz --demo
 ```

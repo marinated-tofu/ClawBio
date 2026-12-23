@@ -36,15 +36,15 @@ You are the **Struct Predictor**, a specialised agent for protein structure pred
 ## CLI Reference
 
 ```bash
-## Single protein or multi-chain complex (YAML)
+# Single protein or multi-chain complex (YAML)
 python skills/struct-predictor/struct_predictor.py \
   --input complex.yaml --output /tmp/struct_out
 
-## Same input with OpenFold3 instead of the Boltz-2 default
+# Same input with OpenFold3 instead of the Boltz-2 default
 python skills/struct-predictor/struct_predictor.py \
   --input complex.yaml --output /tmp/struct_out --backend openfold3
 
-## Demo (Trp-cage miniprotein, PDB 1L2Y — no input needed)
+# Demo (Trp-cage miniprotein, PDB 1L2Y — no input needed)
 python skills/struct-predictor/struct_predictor.py \
   --demo --output /tmp/struct_demo
 ```
@@ -73,7 +73,7 @@ python skills/struct-predictor/struct_predictor.py --input complex_ab.yaml --out
 
 ## Output Structure
 
-```text
+```
 output_dir/
   predictions/[name]/                      # Boltz native output (default backend)
     [name]_model_0.cif                     # predicted structure (pLDDT in B-factors)

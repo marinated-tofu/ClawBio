@@ -175,7 +175,7 @@ Supports:
 
 ## Output Structure
 
-```text
+```
 proteomics_de_report/
 ├── report.md
 ├── figures/

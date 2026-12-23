@@ -6,7 +6,7 @@ description: >-
   actionable dietary guidance, all computed locally.
 ---
 
-# NutriGx Advisor — Personalised Nutrition from Genetic Data&#x20;
+# Nutrigx&#x20;
 
 > Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant SNPs and generates actionable dietary guidance, all computed locally.
 
@@ -231,7 +231,7 @@ Delegates to the shared `clawbio.common.reproducibility` layer and exports to
 * `commands.sh` — full CLI to reproduce analysis
 * `environment.yml` — pinned conda environment
 * `checksums.sha256` — SHA-256 checksums of output files, labelled relative to
-  the output directory (verify with `cd &lt;output_dir&gt; && sha256sum -c
+  the output directory (verify with `cd &lt;output_dir> && sha256sum -c
   reproducibility/checksums.sha256`); files that fail to generate abort the
   bundle rather than being silently omitted
 * `provenance.json` — timestamp, ClawBio version tag, and SHA-256 checksums of
@@ -242,16 +242,16 @@ Delegates to the shared `clawbio.common.reproducibility` layer and exports to
 ## Usage
 
 ```bash
-## From 23andMe raw data
+# From 23andMe raw data
 openclaw "Generate my personalised nutrition report from genome.csv"
 
-## From VCF
+# From VCF
 openclaw "Run NutriGx analysis on variants.vcf and flag any folate pathway risks"
 
-## Targeted query
+# Targeted query
 openclaw "What does my APOE status mean for my saturated fat intake?"
 
-## Generate a random demo patient and run the report
+# Generate a random demo patient and run the report
 python examples/generate_patient.py --run
 ```
 
@@ -356,7 +356,3 @@ The SNP panel (`data/snp_panel.json`) is maintained by the skill author.
 To suggest additions or corrections, contact David de Lorenzo directly via
 GitHub ([@drdaviddelorenzo](https://github.com/drdaviddelorenzo)) or open
 an issue tagging him in the main ClawBio repository.
-
-## More files
-
-* [NutriGx Personalised Nutrition Report](/skills/nutrigx/examples/output/nutrigx_report) examples/output/nutrigx_report.md

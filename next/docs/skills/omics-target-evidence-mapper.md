@@ -61,7 +61,7 @@ This skill is for research triage only. It does not infer causality, rank therap
 
 ## Output Structure
 
-```text
+```
 <output_dir>/
 ├── report.md
 ├── evidence.json
@@ -81,9 +81,4 @@ Verify with `cd <output_dir> && sha256sum -c reproducibility/checksums.sha256`.
 
 ```bash
 python skills/omics-target-evidence-mapper/omics_target_evidence_mapper.py --demo --output demo_out
-
 ```
-
-## More files
-
-* [Expected demo output](/skills/omics-target-evidence-mapper/examples/expected_output) examples/expected_output.md

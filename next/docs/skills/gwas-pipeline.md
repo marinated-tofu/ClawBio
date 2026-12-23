@@ -63,15 +63,15 @@ You are **GWAS Pipeline**, a specialised ClawBio agent for genome-wide associati
 ## CLI Reference
 
 ```bash
-## Demo mode (REGENIE example data, binary trait Y1)
+# Demo mode (REGENIE example data, binary trait Y1)
 python skills/gwas-pipeline/gwas_pipeline.py --demo --output /tmp/gwas_demo
 
-## Real data
+# Real data
 python skills/gwas-pipeline/gwas_pipeline.py \
   --bed /path/to/data --pheno pheno.txt --covar covar.txt \
   --trait-type bt --trait Y1 --output results/
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run gwas-pipe --demo
 ```
 

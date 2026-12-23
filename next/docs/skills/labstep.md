@@ -146,25 +146,25 @@ loc.getInnerLocations()
 ## CLI Reference
 
 ```bash
-## Offline demo — no API key required
+# Offline demo — no API key required
 python skills/labstep/labstep.py --demo
 python skills/labstep/labstep.py --demo --output /tmp/labstep
 
-## List recent experiments (live API)
+# List recent experiments (live API)
 python skills/labstep/labstep.py --experiments
 python skills/labstep/labstep.py --experiments --search "CRISPR" --count 10 --output /tmp/labstep
 
-## Full detail for one experiment (data fields, comments, linked protocols)
+# Full detail for one experiment (data fields, comments, linked protocols)
 python skills/labstep/labstep.py --experiment-id 10241 --output /tmp/labstep
 
-## List protocols
+# List protocols
 python skills/labstep/labstep.py --protocols
 python skills/labstep/labstep.py --protocols --search "RNA extraction" --output /tmp/labstep
 
-## Full protocol detail with all steps
+# Full protocol detail with all steps
 python skills/labstep/labstep.py --protocol-id 3301 --output /tmp/labstep
 
-## Inventory / reagent list
+# Inventory / reagent list
 python skills/labstep/labstep.py --inventory
 python skills/labstep/labstep.py --inventory --search "TRIzol" --output /tmp/labstep
 ```
@@ -180,7 +180,7 @@ Running `--demo` prints three sections using synthetic offline data:
 
 ## Output Structure
 
-```text
+```
 stdout (markdown)
 ├── # 🔬 Labstep — <title>        ← experiments section
 │   ├── ## [ID] <experiment name>
@@ -206,7 +206,7 @@ stdout (markdown)
 
 With `--output DIR`, the same content is also written to disk:
 
-```text
+```
 DIR/
 ├── report.md
 ├── result.json

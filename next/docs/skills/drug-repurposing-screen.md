@@ -78,7 +78,7 @@ You are **Drug Repurposing Screen**, a specialised ClawBio agent for pooled viab
 
 Bundle layout (paths resolved through `schema.yaml`):
 
-```text
+```
 bundle/
 ├── readouts/primary.csv          # samples (rows) x wells (cols) raw readout
 ├── metadata/
@@ -106,20 +106,20 @@ When the user asks for a repurposing-screen analysis:
 ## CLI Reference
 
 ```bash
-## Demo (offline, ~5 s)
+# Demo (offline, ~5 s)
 python skills/drug-repurposing-screen/drug_repurposing_screen.py --demo --output /tmp/drs_demo
 
-## Custom bundle
+# Custom bundle
 python skills/drug-repurposing-screen/drug_repurposing_screen.py \
   --bundle ./my_screen --schema ./my_screen/schema.yaml \
   --objective ./my_screen/objective.yaml --output ./out
 
-## Resume (reuse cached parquet if present)
+# Resume (reuse cached parquet if present)
 python skills/drug-repurposing-screen/drug_repurposing_screen.py \
   --bundle ./my_screen --schema ./my_screen/schema.yaml \
   --objective ./my_screen/objective.yaml --output ./out --resume
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run repurposing --demo --output /tmp/drs_demo
 ```
 
@@ -163,7 +163,7 @@ The skill can be applied even without the Python script by following these steps
 ## Example Output
 
 ```markdown
-## Drug Repurposing Screen Report
+# Drug Repurposing Screen Report
 
 **Objective:** Approved compounds selective in IBD organoid context
 **Generated:** 2026-06-04 23:01 UTC
@@ -191,7 +191,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md
 ├── report.html

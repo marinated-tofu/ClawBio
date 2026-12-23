@@ -84,16 +84,16 @@ When the user requests QC analysis or chart generation:
 ## CLI Reference
 
 ```bash
-## Run full QC pipeline
+# Run full QC pipeline
 python skills/bioqc-mcp/bioqc_mcp.py --input <fastq_dir> --output <output_dir>
 
-## Run in MCP stdio server mode (add to claude_desktop_config.json or cursor mcp.json)
+# Run in MCP stdio server mode (add to claude_desktop_config.json or cursor mcp.json)
 python skills/bioqc-mcp/bioqc_mcp.py --mode mcp
 
-## Generate a custom chart from JSON data
+# Generate a custom chart from JSON data
 python skills/bioqc-mcp/bioqc_mcp.py --mode chart --chart-type violin --chart-data data.json --output <output_dir>
 
-## Run demo mode (runs complete pipeline on synthetic data)
+# Run demo mode (runs complete pipeline on synthetic data)
 python skills/bioqc-mcp/bioqc_mcp.py --demo --output /tmp/bioqc_demo
 ```
 
@@ -111,7 +111,7 @@ Expected output: A parsed quality control report in `/tmp/bioqc_demo/report.md` 
 
 Running `python clawbio.py run bioqc --demo` produces:
 
-```text
+```
 output/bioqc-demo-<timestamp>/
 ├── report.md                   # QC summary (per-sample pass/warn/fail table)
 ├── figures/

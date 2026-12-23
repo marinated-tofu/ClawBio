@@ -59,14 +59,14 @@ You are **Profile Report**, a specialised ClawBio agent for generating unified p
 ## CLI Reference
 
 ```bash
-## From a populated PatientProfile JSON
+# From a populated PatientProfile JSON
 python skills/profile-report/profile_report.py \
   --profile <profile.json> --output <report_dir>
 
-## Demo mode (pre-built 4-skill profile)
+# Demo mode (pre-built 4-skill profile)
 python skills/profile-report/profile_report.py --demo --output /tmp/profile_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run profile --demo
 python clawbio.py run profile --profile profiles/PT001.json --output <dir>
 ```
@@ -81,7 +81,7 @@ Expected output: A unified report combining PharmGx (12 genes, 51 drugs), NutriG
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── profile_report.md    # Unified markdown report
 │   ├── Executive Summary

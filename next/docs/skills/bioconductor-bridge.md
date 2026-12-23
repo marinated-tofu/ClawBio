@@ -68,39 +68,39 @@ When the user asks for a Bioconductor package, workflow, or setup recommendation
 ## CLI Reference
 
 ```bash
-## Search live Bioconductor metadata
+# Search live Bioconductor metadata
 python skills/bioconductor-bridge/bioconductor_bridge.py \
   --search "single-cell QC packages" --output /tmp/bioc_search
 
-## Recommend packages for a task
+# Recommend packages for a task
 python skills/bioconductor-bridge/bioconductor_bridge.py \
   --recommend "bulk RNA-seq differential expression" --output /tmp/bioc_recommend
 
-## Search package docs / vignette text
+# Search package docs / vignette text
 python skills/bioconductor-bridge/bioconductor_bridge.py \
   --docs-search "ATAC analysis" --output /tmp/bioc_docs_search
 
-## Fetch a package documentation snapshot
+# Fetch a package documentation snapshot
 python skills/bioconductor-bridge/bioconductor_bridge.py \
   --package-docs ATACseqQC --output /tmp/bioc_package_docs
 
-## Suggest a workflow
+# Suggest a workflow
 python skills/bioconductor-bridge/bioconductor_bridge.py \
   --workflow "annotate variants from a VCF" --output /tmp/bioc_workflow
 
-## Inspect local setup
+# Inspect local setup
 python skills/bioconductor-bridge/bioconductor_bridge.py \
   --setup --modality single-cell --output /tmp/bioc_setup
 
-## Explicitly install selected packages
+# Explicitly install selected packages
 python skills/bioconductor-bridge/bioconductor_bridge.py \
   --install DESeq2,ComplexHeatmap --output /tmp/bioc_install
 
-## Demo mode
+# Demo mode
 python skills/bioconductor-bridge/bioconductor_bridge.py \
   --demo --output /tmp/bioc_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run bioc --demo
 ```
 

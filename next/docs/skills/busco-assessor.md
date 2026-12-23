@@ -91,34 +91,34 @@ One skill, one task: **BUSCO completeness assessment**. This skill does NOT asse
 ## CLI Reference
 
 ```bash
-## Genome mode with explicit lineage
+# Genome mode with explicit lineage
 python skills/busco-assessor/busco_assessor.py \
   --input assembly.fna --mode genome --lineage bacteria_odb12 \
   --cpu 8 --output /tmp/busco_out
 
-## Genome mode with auto-lineage (prokaryote)
+# Genome mode with auto-lineage (prokaryote)
 python skills/busco-assessor/busco_assessor.py \
   --input assembly.fna --mode genome --auto-lineage-prok \
   --cpu 8 --output /tmp/busco_out
 
-## Agentic: infer lineage from organism hint
+# Agentic: infer lineage from organism hint
 python skills/busco-assessor/busco_assessor.py \
   --input assembly.fna --organism "fruit fly"--output /tmp/busco_out
 
-## Transcriptome mode
+# Transcriptome mode
 python skills/busco-assessor/busco_assessor.py \
   --input transcriptome.fna --mode transcriptome --lineage insecta_odb10 \
   --output /tmp/busco_transcriptome
 
-## Proteins mode
+# Proteins mode
 python skills/busco-assessor/busco_assessor.py \
   --input proteins.faa --mode proteins --lineage vertebrata_odb10 \
   --output /tmp/busco_proteins
 
-## Offline demo (no BUSCO binary needed)
+# Offline demo (no BUSCO binary needed)
 python skills/busco-assessor/busco_assessor.py --demo --output /tmp/busco_demo
 
-## Live demo: downloads real S. cerevisiae Mito FASTA + NCBI taxonomy lineage lookup
+# Live demo: downloads real S. cerevisiae Mito FASTA + NCBI taxonomy lineage lookup
 python skills/busco-assessor/busco_assessor.py --demo-live --output /tmp/busco_live_demo
 ```
 
@@ -159,7 +159,7 @@ C:2.1%[S:2.1%,D:0.0%],F:0.9%,M:97.0%,n:2137
 
 When `--demo-live` is used (or `--organism` is passed with the `--ncbi` flag), the skill queries the NCBI E-utilities API to resolve the organism's taxonomic lineage and select the most specific BUSCO dataset automatically:
 
-```text
+```
 esearch  → https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=taxonomy&term={name}&retmode=json
             returns: {"esearchresult": {"idlist": ["4932"]}}
 
@@ -212,7 +212,7 @@ The `--organism` flag is the primary agentic bridge. The LLM agent passes a free
 ## Example Output
 
 ```markdown
-## BUSCO Assessor Report
+# BUSCO Assessor Report
 
 **Date**: 2026-04-23 10:00 UTC
 **Mode**: genome (demo)
@@ -250,7 +250,7 @@ Duplication rate of 2.1% is within expected range.
 
 ## Output Structure
 
-```text
+```
 output_dir/
 ├── report.md                        # PRIMARY: completeness report
 ├── result.json                      # scores, lineage, mode, run parameters

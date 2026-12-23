@@ -82,15 +82,15 @@ You are **Mendelian Randomisation**, a specialised ClawBio agent for causal infe
 ## CLI Reference
 
 ```bash
-## Demo mode (cached BMI->T2D, completely offline)
+# Demo mode (cached BMI->T2D, completely offline)
 python skills/mendelian-randomisation/mendelian_randomisation.py \
   --demo --output /tmp/mr_demo
 
-## User-provided instruments
+# User-provided instruments
 python skills/mendelian-randomisation/mendelian_randomisation.py \
   --instruments instruments.json --output results/
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run mr --demo
 ```
 
@@ -121,7 +121,7 @@ Expected output: A full MR report for 30 synthetic BMI → T2D instruments showi
 ## Example Output
 
 ```markdown
-## Mendelian Randomisation Report
+# Mendelian Randomisation Report
 
 **Generated**: YYYY-MM-DD HH:MM:SS UTC
 **Exposure**: Body mass index (BMI)
@@ -163,7 +163,7 @@ Sensitivity analyses show consistent estimates across IVW, MR-Egger, Weighted Me
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                              # STROBE-MR aligned report
 ├── result.json                            # Machine-readable estimates + sensitivity

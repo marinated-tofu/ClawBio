@@ -1,6 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/community/maintainers.md
-description: Who holds which right on ClawBio, as of 11 September 2026.
+description: Who holds which right on ClawBio.
 ---
 
 # Maintainers
@@ -9,7 +9,7 @@ Who holds which right on ClawBio, as of 11 September 2026. Every list below
 was read from the GitHub API on that date (`gh api
 repos/ClawBio/ClawBio/collaborators`, `gh api orgs/ClawBio/members`) rather
 than written from memory. When you change a permission, change this file in
-the same pull request. The roles are defined in [GOVERNANCE.md](/community/governance).
+the same pull request. The roles are defined in [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Lead maintainer
 

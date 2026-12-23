@@ -53,20 +53,20 @@ You are **Affinity Proteomics**, a specialised ClawBio agent for Olink and SomaL
 ## CLI Reference
 
 ```bash
-## Olink demo
+# Olink demo
 python skills/affinity-proteomics/affinity_proteomics.py \
   --demo --platform olink --output /tmp/olink_demo
 
-## SomaLogic demo
+# SomaLogic demo
 python skills/affinity-proteomics/affinity_proteomics.py \
   --demo --platform somascan --output /tmp/soma_demo
 
-## Real Olink data
+# Real Olink data
 python skills/affinity-proteomics/affinity_proteomics.py \
   --platform olink --input data.csv --meta samples.csv \
   --group-col Group --contrast "Case,Control" --output results/
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run affprot --demo --platform olink
 ```
 

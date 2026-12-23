@@ -94,34 +94,34 @@ When the user asks a gene-cancer question:
 ## CLI Reference
 
 ```bash
-## Check health first (mandatory)
+# Check health first (mandatory)
 curl http://biotree.top:38123/ucscxena/health || \
   curl https://ucscxenatoolspy.onrender.com/health || \
   curl http://127.0.0.1:8765/health
 
-## List available cancers
+# List available cancers
 python skills/xena-tcga-gene-query/scripts/query_tcga_api.py cancers
 
-## Differential expression
+# Differential expression
 python skills/xena-tcga-gene-query/scripts/query_tcga_api.py diff-expr \
   --gene TP53 --cancer LUAD
 
-## Gene-gene correlation
+# Gene-gene correlation
 python skills/xena-tcga-gene-query/scripts/query_tcga_api.py corr \
   --gene TP53 --gene2 EGFR --cancer LUAD
 
-## Survival association
+# Survival association
 python skills/xena-tcga-gene-query/scripts/query_tcga_api.py survival \
   --gene TP53 --cancer LUAD
 
-## Demo mode (synthetic data, no API calls)
+# Demo mode (synthetic data, no API calls)
 python skills/xena-tcga-gene-query/scripts/query_tcga_api.py --demo --output /tmp/xena_demo
 
-## Override base URL
+# Override base URL
 python skills/xena-tcga-gene-query/scripts/query_tcga_api.py diff-expr \
   --gene TP53 --cancer LUAD --base-url http://biotree.top:38123/ucscxena/
 
-## Raw JSON output
+# Raw JSON output
 python skills/xena-tcga-gene-query/scripts/query_tcga_api.py diff-expr \
   --gene TP53 --cancer LUAD --json
 ```
@@ -168,7 +168,7 @@ So an LLM agent can apply the same logic without the script:
 > interpreted as real TCGA findings.
 
 ```markdown
-## Xena TCGA Gene Query Report
+# Xena TCGA Gene Query Report
 
 **Date**: 2026-07-06
 **API base URL**: http://biotree.top:38123/ucscxena/
@@ -243,7 +243,7 @@ medical decisions.*
 
 ## Output Structure
 
-```text
+```
 <output_dir>/
 ├── report.md              # Primary markdown report
 ├── result.json            # Machine-readable results (API responses)
@@ -333,9 +333,3 @@ For complete TCGA abbreviations, read `references/tcga_codes.md` when the cancer
 * [ucscxenatoolspy](https://github.com/lishensuo/UCSCXenaToolsPy) — Python toolkit and API for UCSC Xena data access.
 * [Toil recompute](https://toil.xenahubs.net/) — uniformly reprocessed TCGA/TARGET/GTEx expression compendium.
 * [TCGA](https://www.cancer.gov/tcga) — The Cancer Genome Atlas, source of the underlying data.
-
-## More files
-
-* [Xena TCGA Gene Query — Demo Output Example](/skills/xena-tcga-gene-query/examples/demo_output) examples/demo_output.md
-* [API Reference](/skills/xena-tcga-gene-query/references/api) references/api.md
-* [TCGA Cancer Codes](/skills/xena-tcga-gene-query/references/tcga_codes) references/tcga_codes.md

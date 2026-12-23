@@ -115,36 +115,36 @@ Steps 2–4 are prescriptive. Step 6 is a hard rule, not a preference.
 ## CLI Reference
 
 ```bash
-## Demo — offline, from the bundled fixture
+# Demo — offline, from the bundled fixture
 python skills/ena-fetch/ena_fetch.py --demo --output /tmp/ena_demo
 
-## Runs and FASTQ links
+# Runs and FASTQ links
 python skills/ena-fetch/ena_fetch.py \
   --command runs --accession PRJEB56029 --output /tmp/ena
 
-## Standardised metadata table
+# Standardised metadata table
 python skills/ena-fetch/ena_fetch.py \
   --command metadata-table --accession PRJEB56029 --output /tmp/ena
 
-## Pipeline-ready samplesheet
+# Pipeline-ready samplesheet
 python skills/ena-fetch/ena_fetch.py \
   --command samplesheet --accession PRJEB56029 --assay bulk --output /tmp/ena
 python skills/ena-fetch/ena_fetch.py \
   --command samplesheet --accession PRJEB56029 --assay scrna --read-map 3,4 --output /tmp/ena
 
-## Download script from that samplesheet (writes a script; runs nothing)
+# Download script from that samplesheet (writes a script; runs nothing)
 python skills/ena-fetch/ena_fetch.py \
   --command download-script --accession PRJEB56029 --tool curl --output /tmp/ena
 
-## Advanced search
+# Advanced search
 python skills/ena-fetch/ena_fetch.py \
   --command search --query 'tax_eq(3702) AND library_strategy="RNA-Seq"' --output /tmp/ena
 
-## Via the ClawBio runner
+# Via the ClawBio runner
 python clawbio.py run ena-fetch --demo
 python clawbio.py run ena-fetch --command runs --accession PRJEB56029
 
-## The upstream positional form also works when called directly
+# The upstream positional form also works when called directly
 python skills/ena-fetch/ena_fetch.py runs PRJEB56029 --output /tmp/ena
 ```
 
@@ -208,7 +208,7 @@ SAMEA111350649  ERR10181254  Arabidopsis thaliana  NA   mature non-fertilized ov
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md              # Commands run and what each returned
 ├── result.json            # Machine-readable envelope
@@ -280,7 +280,7 @@ download script; `sbatch` if it is submitted rather than run.
   allow the first and block the second, which produces exactly this split.
   Both hosts must be allowlisted on TCP/443 — this skill never speaks the FTP
   protocol despite the hostname, so opening FTP ports achieves nothing. See
-  [docs/data-handling.md](/guide/concepts/data-handling#allowlisting-for-the-public-archive-skills). Confirm with
+  [docs/data-handling.md](../../docs/data-handling.md#allowlisting-for-the-public-archive-skills). Confirm with
   `curl -sI https://ftp.sra.ebi.ac.uk/vol1/ -o /dev/null -w '%{http_code}\n'`:
   `200` means reachable, `000` means blocked. The same applies to a generated
   `download-script` run on a compute node, which often has stricter egress than
@@ -301,7 +301,7 @@ download script; `sbatch` if it is submitted rather than run.
   public accession or the query you typed to `www.ebi.ac.uk` and receives
   public archive data. Nothing of yours leaves the machine, which satisfies
   ClawBio Safety Rule 1 by construction rather than by promise. See
-  [docs/data-handling.md](/guide/concepts/data-handling).
+  [docs/data-handling.md](../../docs/data-handling.md).
 * **Credentials**: none. ENA's public Portal needs no key.
 * **Execution is opt-in**: `download-script` only writes a file. `--run` and
   `--submit` are off by default and must be confirmed by the user each time.

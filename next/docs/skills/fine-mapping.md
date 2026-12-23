@@ -66,29 +66,29 @@ When the user asks for fine-mapping:
 ## CLI Reference
 
 ```bash
-## ABF single-signal fine-mapping (no LD needed; no extra required)
+# ABF single-signal fine-mapping (no LD needed; no extra required)
 python skills/fine-mapping/fine_mapping.py \
   --sumstats locus.tsv --output /tmp/finemapping
 
-## SuSiE multi-signal with pre-computed LD matrix (sushie engine:
-## install once with `uv sync --extra fine-mapping`)
+# SuSiE multi-signal with pre-computed LD matrix (sushie engine:
+# install once with `uv sync --extra fine-mapping`)
 uv run --extra fine-mapping python skills/fine-mapping/fine_mapping.py \
   --sumstats locus.tsv --ld ld_matrix.npy --output /tmp/finemapping
 
-## Filter to a specific locus window
+# Filter to a specific locus window
 uv run --extra fine-mapping python skills/fine-mapping/fine_mapping.py \
   --sumstats gwas_full.tsv --chr 1 --start 109000000 --end 110000000 \
   --ld ld_matrix.npy --output /tmp/finemapping
 
-## Set maximum number of causal signals (SuSiE L parameter)
+# Set maximum number of causal signals (SuSiE L parameter)
 uv run --extra fine-mapping python skills/fine-mapping/fine_mapping.py \
   --sumstats locus.tsv --ld ld_matrix.npy --max-signals 5 --output /tmp/finemapping
 
-## Add a gene track below the regional association plot (requires internet)
+# Add a gene track below the regional association plot (requires internet)
 uv run --extra fine-mapping python skills/fine-mapping/fine_mapping.py \
   --sumstats locus.tsv --ld ld_matrix.npy --gene-track --output /tmp/finemapping
 
-## Demo mode (synthetic 200-variant locus, two causal signals)
+# Demo mode (synthetic 200-variant locus, two causal signals)
 uv run --extra fine-mapping python skills/fine-mapping/fine_mapping.py --demo --output /tmp/finemapping_demo
 ```
 
@@ -108,7 +108,7 @@ Used when no LD matrix is available (assumes variants are independent).
 
 For each variant *i* with z-score *z\_i* and prior variance *W*:
 
-```text
+```
 V_i  = 1 / n_eff    (if se available: V_i = se_i^2)
 ABF_i = sqrt(V_i / (V_i + W)) * exp(z_i^2 * W / (2 * (V_i + W)))
 PIP_i = ABF_i / sum(ABF_j)
@@ -155,7 +155,7 @@ implements the SuSiE model with effect variances estimated by EM:
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                    # Primary markdown report
 ├── fine_mapping.json            # Machine-readable PIPs + credible sets

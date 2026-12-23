@@ -83,14 +83,14 @@ When the user asks for rare high impact variants:
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/rare-high-impact-variants/rare_high_impact_variants.py \
   --input <input_file> --output <report_dir>
 
-## Demo mode (synthetic data, no user files needed)
+# Demo mode (synthetic data, no user files needed)
 python skills/rare-high-impact-variants/rare_high_impact_variants.py --demo --output /tmp/rare_high_impact_variants_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run rare-high-impact-variants --input <file> --output <dir>
 python clawbio.py run rare-high-impact-variants --demo
 ```
@@ -127,7 +127,7 @@ Expected output: a report covering synthetic input data with structured results.
 ## Example Output
 
 ```markdown
-## Rare High-Impact Variants Report
+# Rare High-Impact Variants Report
 
 **Input**: demo_input.txt
 **Rarity threshold**: population AF < 0.01
@@ -151,7 +151,7 @@ Of 6 carried, annotated variants, 5 are high-impact (loss-of-function). Of those
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md              # Primary markdown report
 ├── result.json            # Machine-readable results

@@ -152,26 +152,26 @@ biobanks and nothing else. It does not fine-map, colocalize, run MR, or search l
 ## CLI Reference
 
 ```bash
-## Default: the outcomes matched across the three biobanks (1,156 Pan-UKBB + 622 FinnGen + 727 MVP)
-## (first run downloads 4.53 GB of index files into the cache, summed from Content-Length)
+# Default: the outcomes matched across the three biobanks (1,156 Pan-UKBB + 622 FinnGen + 727 MVP)
+# (first run downloads 4.53 GB of index files into the cache, summed from Content-Length)
 python skills/snp-phewas/snp_phewas.py --variant rs12740374 --output /tmp/snp_phewas
 
-## Every outcome in every biobank (7,160 + 2,469 + the 1,221 readable MVP studies; 20.0 GB of indexes)
+# Every outcome in every biobank (7,160 + 2,469 + the 1,221 readable MVP studies; 20.0 GB of indexes)
 python skills/snp-phewas/snp_phewas.py --variant rs12740374 --all-outcomes --output /tmp/x
 
-## One ancestry group in every biobank that has it (AFR, AMR, CSA, EAS, EUR, MID, META)
+# One ancestry group in every biobank that has it (AFR, AMR, CSA, EAS, EUR, MID, META)
 python skills/snp-phewas/snp_phewas.py --variant rs12740374 --ancestry AFR --output /tmp/x
 
-## Quick look: FinnGen web API only (one request; values only where p < 0.05)
+# Quick look: FinnGen web API only (one request; values only where p < 0.05)
 python skills/snp-phewas/snp_phewas.py --variant rs12740374 --quick --output /tmp/x
 
-## Other options
-##   --dataset pan_ukbb_eur,finngen_r12,mvp_eur | all | pan_ukbb_afr,...   (see --list-datasets)
-##   --build GRCh37        --outcomes pan_ukbb_eur:icd10-E78-both_sexes,mvp_eur:GCST90475929
-##   --finngen-route hybrid|api|tabix   --workers 16   --index-cache DIR
+# Other options
+#   --dataset pan_ukbb_eur,finngen_r12,mvp_eur | all | pan_ukbb_afr,...   (see --list-datasets)
+#   --build GRCh37        --outcomes pan_ukbb_eur:icd10-E78-both_sexes,mvp_eur:GCST90475929
+#   --finngen-route hybrid|api|tabix   --workers 16   --index-cache DIR
 python skills/snp-phewas/snp_phewas.py --list-datasets
 
-## Via the ClawBio runner
+# Via the ClawBio runner
 python clawbio.py run snp-phewas --variant rs12740374 --output /tmp/x
 python clawbio.py run snp-phewas --demo
 ```
@@ -273,7 +273,7 @@ one after another instead of at once, the first cold run's legs took 308 s (104 
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                      # Scope, summary, strongest associations, replication, sources
 ├── result.json                    # Counts, status histograms, verdict counts, provenance
@@ -394,13 +394,3 @@ Pan-UK Biobank (Karczewski et al., Nat Genet 2025), FinnGen (Kurki et al., Natur
 and the Million Veteran Program (Verma et al., Science 2024). Full entries with DOI and
 PMID, the acknowledgments the data terms ask for, and the phecode, Open Targets, Ensembl
 and tabix references are in `references/citations.md`; read it when citing a result.
-
-## More files
-
-* [snp-phewas catalogs](/skills/snp-phewas/catalogs/readme) catalogs/README.md
-* [snp-phewas demo data](/skills/snp-phewas/demo/readme) demo/README.md
-* [Variant PheWAS across biobanks: rs12740374](/skills/snp-phewas/examples/expected_output) examples/expected_output.md
-* [Citations](/skills/snp-phewas/references/citations) references/citations.md
-* [Maintenance and scaling up](/skills/snp-phewas/references/maintenance) references/maintenance.md
-* [SNP PheWAS methodology](/skills/snp-phewas/references/methodology) references/methodology.md
-* [Replication across biobanks](/skills/snp-phewas/references/replication) references/replication.md

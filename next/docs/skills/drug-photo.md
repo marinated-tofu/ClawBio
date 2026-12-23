@@ -79,15 +79,15 @@ All drugs from the CPIC guideline set across 12 genes:
 ## CLI Reference
 
 ```bash
-## Single drug lookup against real 23andMe data
+# Single drug lookup against real 23andMe data
 python skills/pharmgx-reporter/pharmgx_reporter.py \
   --input patient.txt.gz --drug Plavix
 
-## With visible dose context
+# With visible dose context
 python skills/pharmgx-reporter/pharmgx_reporter.py \
   --input patient.txt.gz --drug codeine --dose 30mg
 
-## Via ClawBio runner (uses Manuel's real data in --demo mode)
+# Via ClawBio runner (uses Manuel's real data in --demo mode)
 python clawbio.py run drugphoto --demo --drug Plavix
 python clawbio.py run drugphoto --demo --drug sertraline --dose 50mg
 ```
@@ -104,7 +104,7 @@ Expected output: A single-drug dosage card showing CYP2C19 metaboliser phenotype
 
 The drug photo skill outputs directly to stdout (summary mode) when invoked via `clawbio.py`. The output is a structured dosage card:
 
-```text
+```
 Drug:       Clopidogrel (Plavix)
 Gene:       CYP2C19
 Phenotype:  Normal Metaboliser (*1/*1)
@@ -131,7 +131,7 @@ Source:     CPIC Guideline (2022)
 
 Send a drug photo to any agent host with a vision model. The model identifies the drug and dose from the packaging, then runs:
 
-```bash
+```
 python clawbio.py run drugphoto --demo --drug Plavix --dose 75mg
 ```
 
@@ -150,7 +150,3 @@ python clawbio.py run drugphoto --demo --drug Plavix --dose 75mg
 
 * [CPIC Guidelines](https://cpicpgx.org/) — Clinical Pharmacogenetics Implementation Consortium
 * [FDA Table of Pharmacogenomic Biomarkers](https://www.fda.gov/drugs/science-and-research-drugs/table-pharmacogenomic-biomarkers-drug-labeling) — FDA-approved PGx drug labels
-
-## More files
-
-* [Drug Photo Demo Images](/skills/drug-photo/demo-images/index) demo-images/INDEX.md

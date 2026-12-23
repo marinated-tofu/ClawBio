@@ -108,16 +108,16 @@ These checks validate structure, not full INFO or genotype semantics.
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/vcf-annotator/vcf_annotator.py \
     --input variants.vcf \
     --output report/
 
-## Demo mode (no network, no VCF file needed)
+# Demo mode (no network, no VCF file needed)
 python skills/vcf-annotator/vcf_annotator.py \
     --demo --output /tmp/demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run vcf-annotator --input variants.vcf --output report/
 python clawbio.py run vcf-annotator --demo
 ```
@@ -157,8 +157,8 @@ CFTR, APOE, MTHFR) with ClinVar classifications and gnomAD frequencies.
 
 ## Example Output
 
-```text
-## 🦖 ClawBio VCF Annotator Report
+```
+# 🦖 ClawBio VCF Annotator Report
 
 **Input**: demo_variants.vcf
 **Date**: 2026-04-19 10:00 UTC
@@ -177,7 +177,7 @@ CFTR, APOE, MTHFR) with ClinVar classifications and gnomAD frequencies.
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                      # Full annotation report
 ├── results.json                   # All variants as structured JSON
@@ -257,7 +257,3 @@ The agent must NOT invent ClinVar classifications or gnomAD frequencies.
 * [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/); clinical variant classification
 * [gnomAD](https://gnomad.broadinstitute.org/); population allele frequencies
 * [McLaren et al. 2016](https://doi.org/10.1186/s13059-016-0974-4); VEP paper
-
-## More files
-
-* [ClawBio VCF Annotator Report](/skills/vcf-annotator/examples/demo_output/report) examples/demo_output/report.md

@@ -123,19 +123,19 @@ deliberately, so the shipped demo exercises the GRCh37 path.
 ## CLI Reference
 
 ```bash
-## Full report from patient data
+# Full report from patient data
 python skills/pharmgx-reporter/pharmgx_reporter.py \
   --input <patient_file> --output <report_dir>
 
-## Demo mode (synthetic 31-SNP patient)
+# Demo mode (synthetic 31-SNP patient)
 python skills/pharmgx-reporter/pharmgx_reporter.py \
   --input skills/pharmgx-reporter/demo_patient.txt --output /tmp/pharmgx_demo
 
-## Single-drug lookup (used by Drug Photo skill)
+# Single-drug lookup (used by Drug Photo skill)
 python skills/pharmgx-reporter/pharmgx_reporter.py \
   --input <patient_file> --drug Plavix
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run pharmgx --demo
 python clawbio.py run pharmgx --input <file> --output <dir>
 ```
@@ -158,7 +158,7 @@ Antiplatelet, opioids, statins, anticoagulants, PPIs, antidepressants (TCAs, SSR
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md              # Full pharmacogenomic report
 ├── report.html            # HTML version of the report
@@ -200,7 +200,3 @@ output_directory/
 * [CPIC Guidelines](https://cpicpgx.org/) — Clinical Pharmacogenetics Implementation Consortium
 * [CPIC API](https://api.cpicpgx.org/) — diplotype-to-phenotype tables last checked 2026-10-05; DPYD against CPIC's `DPYD_Diplotype_Phenotype_Table.xlsx` (generated 2026-08-07) (`CPIC_TABLES_CHECKED`); CYP1A2 and MTHFR not covered (no CPIC guideline)
 * [FDA Table of Pharmacogenomic Biomarkers](https://www.fda.gov/drugs/science-and-research-drugs/table-pharmacogenomic-biomarkers-drug-labeling) — FDA-approved PGx drug labels
-
-## More files
-
-* [ClawBio PharmGx Report](/skills/pharmgx-reporter/demo_report/report) demo_report/report.md

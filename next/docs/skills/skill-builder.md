@@ -60,22 +60,22 @@ When the user asks to create a new skill:
 ## CLI Reference
 
 ```bash
-## Spec-driven (recommended for agents)
+# Spec-driven (recommended for agents)
 python skills/skill-builder/skill_builder.py --input spec.json --output skills/my-skill/
 
-## Interactive (human-friendly)
+# Interactive (human-friendly)
 python skills/skill-builder/skill_builder.py --interactive
 
-## Demo (scaffolds hello-bioinformatics skill)
+# Demo (scaffolds hello-bioinformatics skill)
 python skills/skill-builder/skill_builder.py --demo --output /tmp/skill_builder_demo
 
-## Validate an existing SKILL.md
+# Validate an existing SKILL.md
 python skills/skill-builder/skill_builder.py --validate-only --input skills/my-skill/SKILL.md
 
-## Dry run (print without writing)
+# Dry run (print without writing)
 python skills/skill-builder/skill_builder.py --input spec.json --dry-run
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run skill-builder --demo
 python clawbio.py run skill-builder --input spec.json
 ```
@@ -148,7 +148,7 @@ Full spec with all optional fields:
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                   # Summary of what was generated
 ├── result.json                 # Machine-readable scaffold manifest
@@ -196,5 +196,5 @@ Generated skill at skills/<name>/:
 
 ## Citations
 
-* [CONTRIBUTING.md](/contributing/) — skill submission guidelines and checklist
-* [templates/SKILL-TEMPLATE.md](/tutorials/build-a-skill) — canonical SKILL.md template
+* [CONTRIBUTING.md](https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md) — skill submission guidelines and checklist
+* [templates/SKILL-TEMPLATE.md](https://github.com/ClawBio/ClawBio/blob/main/templates/SKILL-TEMPLATE.md) — canonical SKILL.md template

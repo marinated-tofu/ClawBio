@@ -110,7 +110,7 @@ Expected output: a synthetic five-sample report with three flagged samples.
 ## Example Output
 
 ```markdown
-## Sample QC Triage Report
+# Sample QC Triage Report
 
 | Sample | Batch | Status | Dominant issue |
 |---|---|---|---|
@@ -119,7 +119,7 @@ Expected output: a synthetic five-sample report with three flagged samples.
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md
 ├── result.json

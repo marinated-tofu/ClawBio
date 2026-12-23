@@ -115,38 +115,38 @@ Steps 2–4 are prescriptive. Step 6 is a hard rule.
 ## CLI Reference
 
 ```bash
-## Demo — offline, from the bundled fixture
+# Demo — offline, from the bundled fixture
 python skills/pride-fetch/pride_fetch.py --demo --output /tmp/pride_demo
 
-## Project metadata and file listing
+# Project metadata and file listing
 python skills/pride-fetch/pride_fetch.py \
   --command metadata --accession PXD084218 --output /tmp/pride
 python skills/pride-fetch/pride_fetch.py \
   --command files --accession PXD084218 --ext raw --output /tmp/pride
 
-## Standardised metadata table
+# Standardised metadata table
 python skills/pride-fetch/pride_fetch.py \
   --command metadata-table --accession PXD084218 --output /tmp/pride
 
-## quantms-ready minimal SDRF
+# quantms-ready minimal SDRF
 python skills/pride-fetch/pride_fetch.py \
   --command samplesheet --accession PXD084218 --acquisition dia --output /tmp/pride
 python skills/pride-fetch/pride_fetch.py \
   --command samplesheet --accession PXD084218 --from generate --output /tmp/pride
 
-## Download script (writes a script; downloads nothing)
+# Download script (writes a script; downloads nothing)
 python skills/pride-fetch/pride_fetch.py \
   --command download-script --accession PXD084218 --ext raw --unzip --output /tmp/pride
 
-## Search
+# Search
 python skills/pride-fetch/pride_fetch.py \
   --command search --query "Arabidopsis" --limit 10 --output /tmp/pride
 
-## Via the ClawBio runner
+# Via the ClawBio runner
 python clawbio.py run pride-fetch --demo
 python clawbio.py run pride-fetch --command metadata --accession PXD084218
 
-## The upstream positional form also works when called directly
+# The upstream positional form also works when called directly
 python skills/pride-fetch/pride_fetch.py metadata PXD084218 --output /tmp/pride
 ```
 
@@ -201,7 +201,7 @@ PXD084218   1          Arabidopsis thaliana  NA   NA         NA      Orbitrap Ec
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                  # Commands run and what each returned
 ├── result.json                # Machine-readable envelope
@@ -249,7 +249,7 @@ depends on the accession, so it is not listed as a fixed path above.
   still block downloads. If `download` fails while `metadata` works, that is
   the cause, not a bad accession. Both hosts need allowlisting on TCP/443;
   the `ftp.` name is historical and no FTP port is used. See
-  [docs/data-handling.md](/guide/concepts/data-handling#allowlisting-for-the-public-archive-skills).
+  [docs/data-handling.md](../../docs/data-handling.md#allowlisting-for-the-public-archive-skills).
 * **Gotcha 5**: `download-script` **writes a script and downloads nothing**.
   Proteomics RAW files are routinely tens of gigabytes; never run or submit it
   without telling the user the file count and total size first. It emits only
@@ -268,7 +268,7 @@ depends on the accession, so it is not listed as a fixed path above.
   accession or the keyword you typed to `www.ebi.ac.uk` and receives public
   archive data. Nothing of yours leaves the machine, satisfying ClawBio Safety
   Rule 1 by construction. See
-  [docs/data-handling.md](/guide/concepts/data-handling).
+  [docs/data-handling.md](../../docs/data-handling.md).
 * **Credentials**: none. PRIDE's public API needs no key.
 * **Execution is opt-in**: `download-script` only writes a file.
 * **Disclaimer**: every report carries the ClawBio medical disclaimer.

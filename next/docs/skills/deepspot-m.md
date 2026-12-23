@@ -98,26 +98,26 @@ Steps 1, 5, 6 and 7 are prescriptive. Do not substitute another tile size, anoth
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/deepspot-m/deepspot_m.py \
   --input tile.png --output /tmp/deepspot_out
 
-## Named genes and a chosen embedding source
+# Named genes and a chosen embedding source
 python skills/deepspot-m/deepspot_m.py \
   --input tile.png --genes BRAF,CD37,COL1A1 --source evo2 --output /tmp/deepspot_out
 
-## Declare the tile's pixel size, and permit the one-time gated weight download
+# Declare the tile's pixel size, and permit the one-time gated weight download
 python skills/deepspot-m/deepspot_m.py \
   --input tile.tif --mpp 0.5 --allow-download --output /tmp/deepspot_out
 
-## Refuse to score a background tile rather than warning about it
+# Refuse to score a background tile rather than warning about it
 python skills/deepspot-m/deepspot_m.py \
   --input tile.png --skip-background --output /tmp/deepspot_out
 
-## Demo mode (offline fixture, no weights needed)
+# Demo mode (offline fixture, no weights needed)
 python skills/deepspot-m/deepspot_m.py --demo --output /tmp/deepspot_demo
 
-## Via the ClawBio runner
+# Via the ClawBio runner
 python clawbio.py run deepspot-m --input tile.png --genes BRAF,CD37
 python clawbio.py run deepspot-m --demo
 ```
@@ -171,7 +171,7 @@ Applied to TCGA, the model produced a virtual spatial transcriptomics atlas of 2
 Verbatim `report.md` from `python skills/deepspot-m/deepspot_m.py --demo --output /tmp/deepspot_demo`. These are fixture values, which is why the run is tagged "(demo)" and the table is headed "Fixture Expression". A run against real weights differs only in the tag, the heading and the numbers.
 
 ```markdown
-## DeepSpot-M Virtual Spatial Transcriptomics Report (demo)
+# DeepSpot-M Virtual Spatial Transcriptomics Report (demo)
 
 **Date**: 2026-08-09 19:21 UTC
 **Tile**: demo_tile.png
@@ -231,7 +231,7 @@ Upstream states the following limitations, quoted from the "Limitations and bias
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                      # Per-gene report with limitations attached
 ├── result.json                    # Per-gene values and run parameters

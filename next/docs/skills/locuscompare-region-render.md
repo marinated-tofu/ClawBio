@@ -87,15 +87,15 @@ When an agent asks for a regional LocusCompare for a (lead, exposure, outcome) t
 ## CLI Reference
 
 ```bash
-## Bundled offline demo (synthetic 200-variant locus)
+# Bundled offline demo (synthetic 200-variant locus)
 python skills/locuscompare-region-render/locuscompare_region_render.py \
     --demo --output /tmp/locuscompare_demo
 
-## Real data (config drives everything)
+# Real data (config drives everything)
 python skills/locuscompare-region-render/locuscompare_region_render.py \
     --input config.yaml --output runs/sort1_vldl/
 
-## Via the ClawBio runner
+# Via the ClawBio runner
 python clawbio.py run locuscompare-region --demo
 python clawbio.py run locuscompare-region --input config.yaml --output runs/
 ```
@@ -170,7 +170,7 @@ A real run on the SORT1 × cholesterol-VLDL canonical demo (`examples/02_eqtl_ca
 `<output_dir>/report.md`:
 
 ```markdown
-## locuscompare-region-render report
+# locuscompare-region-render report
 
 - **Lead variant:** `1_109274968_G_T` (rs12740374; chr1:109274968, ±500 kb)
 - **Exposure:** SORT1 expression - minor salivary gland (eQTL Catalogue QTD000276)
@@ -218,7 +218,7 @@ render_block:
 
 Output directory layout:
 
-```text
+```
 <output_dir>/
 ├── report.md                          # Markdown summary + caveats
 ├── <lead>_full_locuscompare.png       # 4-panel LocusCompare PNG
@@ -287,27 +287,3 @@ The skill renders a 4-panel LocusCompare visualisation for a colocalisation resu
 * 1000 Genomes Project Consortium (2015). *A global reference for human genetic variation.* Nature 526, 68-74. doi:10.1038/nature15393 - 1000G Phase 3 reference.
 * Frankish et al. (2021). *GENCODE 2021.* Nucleic Acids Res 49, D916-D923. doi:10.1093/nar/gkaa1087 - GENCODE.
 * Wang et al. (2020). *A simple new approach to variable selection in regression, with application to genetic fine mapping.* JRSS-B 82, 1273-1300. doi:10.1111/rssb.12388 - SuSiE (chained-skill: `fine-mapping`).
-
-## More files
-
-* [Canonical sumstats-slice TSV schema](/skills/locuscompare-region-render/input_schema) INPUT_SCHEMA.md
-* [Example 01 — Synthetic offline demo](/skills/locuscompare-region-render/examples/01_synthetic_demo/readme) examples/01_synthetic_demo/README.md
-* [Example 02 — eQTL Catalogue × GWAS Catalog (canonical chain)](/skills/locuscompare-region-render/examples/02_eqtl_catalogue_x_gwas_catalog/readme) examples/02_eqtl_catalogue_x_gwas_catalog/README.md
-* [Example 03 - Open Targets follow-up (LDLR × fatty-acid composition coloc)](/skills/locuscompare-region-render/examples/03_open_targets_followup/readme) examples/03_open_targets_followup/README.md
-* [Example 05 — gwas-lookup follow-up](/skills/locuscompare-region-render/examples/04_gwas_lookup_followup/readme) examples/04_gwas_lookup_followup/README.md
-* [06. sQTL × GWAS: SORT1 transcript usage in GTEx liver × cholesterol-VLDL](/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/readme) examples/05_sqtl_sort1_liver_txrev/README.md
-* [locuscompare report](/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report) examples/05_sqtl_sort1_liver_txrev/expected_output/report.md
-* [07: sceQTL × GWAS: SORT1 in OneK1K CD14+ monocytes × cholesterol-VLDL](/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/readme) examples/06_sceqtl_sort1_onek1k_cd14_mono/README.md
-* [locuscompare report](/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report) examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md
-* [08: pQTL × GWAS: SORT1 plasma sortilin in UKB-PPP EUR × cholesterol-VLDL](/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/readme) examples/07_pqtl_sort1_ukbppp_eur/README.md
-* [locuscompare report](/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report) examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md
-* [Example 08 - from an Open Targets credible-set page (IL23R plasma protein × inflammatory bowel disease)](/skills/locuscompare-region-render/examples/08_open_targets_credible_set/readme) examples/08_open_targets_credible_set/README.md
-* [Example 09 - from an Open Targets credible-set page that lists many QTLs (PCSK9 lung expression × hypercholesterolemia)](/skills/locuscompare-region-render/examples/09_open_targets_credible_set_many_qtls/readme) examples/09_open_targets_credible_set_many_qtls/README.md
-* [Examples](/skills/locuscompare-region-render/examples/readme) examples/README.md
-* [Example 04 — fine-mapping chain (ClawBio-internal)](/skills/locuscompare-region-render/examples/chains/finemapping_chain/readme) examples/chains/finemapping_chain/README.md
-* [Recipe — FinnGen direct download](/skills/locuscompare-region-render/examples/recipes/finngen_direct/readme) examples/recipes/finngen_direct/README.md
-* [Recipe — GTEx v10 cis-eQTL direct](/skills/locuscompare-region-render/examples/recipes/gtex_v10_direct/readme) examples/recipes/gtex_v10_direct/README.md
-* [Recipe — Pan-UKBB direct](/skills/locuscompare-region-render/examples/recipes/pan_ukbb_direct/readme) examples/recipes/pan_ukbb_direct/README.md
-* [Recipe — UKB-PPP plasma pQTL](/skills/locuscompare-region-render/examples/recipes/ukb_ppp_pqtl/readme) examples/recipes/ukb_ppp_pqtl/README.md
-* [Where a locuscompare run starts](/skills/locuscompare-region-render/references/entry_points) references/entry_points.md
-* [Starting from an Open Targets page](/skills/locuscompare-region-render/references/from_open_targets) references/from_open_targets.md

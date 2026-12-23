@@ -106,7 +106,7 @@ Expected output: a synthetic six-spot marker map with immune_edge, tumor_core, a
 ## Example Output
 
 ```markdown
-## Marker Dominance Mapper Report
+# Marker Dominance Mapper Report
 
 | Spot | Region | Hotspot |
 |---|---|---|
@@ -115,7 +115,7 @@ Expected output: a synthetic six-spot marker map with immune_edge, tumor_core, a
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md
 ├── result.json

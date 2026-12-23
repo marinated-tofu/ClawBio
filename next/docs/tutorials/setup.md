@@ -188,7 +188,7 @@ Once ClawBio is installed, any agent can run every skill through the `clawbio` c
 
 ## Use it day to day
 
-Two ways to use ClawBio day to day, with a note beside each step on why it helps: inside **Claude Code** with plain-English requests, or on the **command line** and in Python. The screens are drawn, not recorded, and the command output is shortened. [Using ClawBio](/guide/usage) has every command.
+Two ways to use ClawBio day to day, with a note beside each step on why it helps: inside **Claude Code** with plain-English requests, or on the **command line** and in Python. The screens are drawn, not recorded, and the command output is shortened. [Using ClawBio](/usage) has every command.
 
 :::tabs
 \== In Claude Code

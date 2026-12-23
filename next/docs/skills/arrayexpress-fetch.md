@@ -125,48 +125,48 @@ refer the user to `ena-fetch` (see Gotchas).
 ## CLI Reference
 
 ```bash
-## Demo — offline, from the bundled fixtures
+# Demo — offline, from the bundled fixtures
 python skills/arrayexpress-fetch/arrayexpress_fetch.py --demo --output /tmp/ae
 
-## Study metadata and the classified file listing
+# Study metadata and the classified file listing
 python skills/arrayexpress-fetch/arrayexpress_fetch.py \
   --command metadata --accession E-MTAB-10030 --output /tmp/ae
 python skills/arrayexpress-fetch/arrayexpress_fetch.py \
   --command files --accession E-MTAB-10030 --output /tmp/ae
 
-## The experimental design, as submitted
+# The experimental design, as submitted
 python skills/arrayexpress-fetch/arrayexpress_fetch.py \
   --command sdrf --accession E-MTAB-10030 --output /tmp/ae
 
-## Download by category
+# Download by category
 python skills/arrayexpress-fetch/arrayexpress_fetch.py \
   --command download --accession E-MTAB-10030 --magetab --output /tmp/ae
 
-## Harmonised sample table
+# Harmonised sample table
 python skills/arrayexpress-fetch/arrayexpress_fetch.py \
   --command metadata-table --accession E-MTAB-10030 --output /tmp/ae
 
-## Pipeline-ready samplesheets
+# Pipeline-ready samplesheets
 python skills/arrayexpress-fetch/arrayexpress_fetch.py \
   --command samplesheet --accession E-MTAB-10030 --assay scrna --output /tmp/ae
 python skills/arrayexpress-fetch/arrayexpress_fetch.py \
   --command samplesheet --accession E-MTAB-10030 --assay bulk \
   --strandedness reverse --output /tmp/ae
 
-## A 10x run whose technical reads are separate files — declare the cDNA pair
+# A 10x run whose technical reads are separate files — declare the cDNA pair
 python skills/arrayexpress-fetch/arrayexpress_fetch.py \
   --command samplesheet --accession E-MTAB-XXXXX --assay scrna \
   --read-map 3,4 --output /tmp/ae
 
-## Search
+# Search
 python skills/arrayexpress-fetch/arrayexpress_fetch.py \
   --command search --query "single cell heart" --limit 20 --output /tmp/ae
 
-## Via the ClawBio runner
+# Via the ClawBio runner
 python clawbio.py run arrayexpress-fetch --demo
 python clawbio.py run arrayexpress-fetch --command metadata --accession E-MTAB-10030
 
-## The upstream positional form also works when called directly
+# The upstream positional form also works when called directly
 python skills/arrayexpress-fetch/arrayexpress_fetch.py metadata E-MTAB-10030 --output /tmp/ae
 ```
 
@@ -219,7 +219,7 @@ filename heuristic runs — correct for ordinary paired-end data, wrong for 10x.
 
 ### metadata
 
-```text
+```
 E-MTAB-10030
 Title:        Single-cell RNA-seq of rat microglia in monoculture and in
               coculture with neurons and astrocytes
@@ -234,7 +234,7 @@ Files: 26 total
 
 ### files
 
-```text
+```
 26 file(s) for E-MTAB-10030:
 
 idf                   3.1 kB  E-MTAB-10030.idf.txt
@@ -253,7 +253,7 @@ Sample_2,https://ftp.ebi.ac.uk/pub/databases/microarray/data/experiment/MTAB/E-M
 
 ### tables/metadata.tsv
 
-```text
+```
 sample     replicate  species            sex    age      condition  tissue
 Sample 2   1          Rattus norvegicus  mixed  0 to 2   NA         neocortex
 Sample 4   1          Rattus norvegicus  mixed  0 to 2   NA         neocortex
@@ -261,7 +261,7 @@ Sample 4   1          Rattus norvegicus  mixed  0 to 2   NA         neocortex
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md
 ├── result.json
@@ -307,7 +307,7 @@ output_directory/
   routinely allow the first and block the second. Both need allowlisting on
   **TCP/443** — this skill never speaks the FTP protocol despite the hostname, so
   asking an admin to "open FTP" achieves nothing. See
-  [docs/data-handling.md](/guide/concepts/data-handling#allowlisting-for-the-public-archive-skills).
+  [docs/data-handling.md](../../docs/data-handling.md#allowlisting-for-the-public-archive-skills).
 * **Gotcha 6**: A sample-name collision is **fatal**, by design. If two source
   names normalise to the same id the skill exits rather than emitting a sheet, because
   the pipeline concatenates rows sharing a `sample` and would pool distinct
@@ -355,7 +355,7 @@ output_directory/
   receives public archive data. Nothing of yours leaves the machine, which
   satisfies ClawBio Safety Rule 1 by construction rather than by promise. File
   bytes are fetched from `ftp.ebi.ac.uk` over HTTPS. See
-  [docs/data-handling.md](/guide/concepts/data-handling).
+  [docs/data-handling.md](../../docs/data-handling.md).
 * **Credentials**: none. ArrayExpress needs no key, and the skill reads no
   credential environment variables.
 * **Execution**: this skill runs nothing it writes; it emits no download script.

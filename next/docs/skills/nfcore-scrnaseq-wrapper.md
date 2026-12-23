@@ -143,58 +143,58 @@ Readability is never pre-checked: Nextflow reads inputs in the true execution co
 ## CLI Reference
 
 ```bash
-## Standard real-data usage (explicit protocol and reference are required)
+# Standard real-data usage (explicit protocol and reference are required)
 python skills/nfcore-scrnaseq-wrapper/nfcore_scrnaseq_wrapper.py \
   --input samplesheet.csv --output ./scrnaseq_run \
   --preset star --protocol 10XV3 --genome GRCh38
 
-## Preflight check only (no Nextflow execution)
+# Preflight check only (no Nextflow execution)
 python skills/nfcore-scrnaseq-wrapper/nfcore_scrnaseq_wrapper.py \
   --input samplesheet.csv --output ./scrnaseq_run --check \
   --preset star --protocol 10XV3 --genome GRCh38
 
-## Demo mode (runs the upstream nf-core test profile; forces star preset; uses the
-## selected backend — default --profile docker, which must be running)
+# Demo mode (runs the upstream nf-core test profile; forces star preset; uses the
+# selected backend — default --profile docker, which must be running)
 python skills/nfcore-scrnaseq-wrapper/nfcore_scrnaseq_wrapper.py \
   --demo --output ./scrnaseq_demo
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run scrnaseq-pipeline --input samplesheet.csv --output ./scrnaseq_run \
   --preset star --protocol 10XV3 --genome GRCh38
 python clawbio.py run scrnaseq-pipeline --demo --output ./scrnaseq_demo
 
-## STARsolo with local FASTA+GTF (STAR index built by the pipeline)
+# STARsolo with local FASTA+GTF (STAR index built by the pipeline)
 python skills/nfcore-scrnaseq-wrapper/nfcore_scrnaseq_wrapper.py \
   --input samplesheet.csv --output ./run --preset star --protocol 10XV3 \
   --fasta /refs/hg38.fa --gtf /refs/hg38.gtf
 
-## STARsolo with prebuilt STAR index
+# STARsolo with prebuilt STAR index
 python skills/nfcore-scrnaseq-wrapper/nfcore_scrnaseq_wrapper.py \
   --input samplesheet.csv --output ./run --preset star --protocol 10XV3 \
   --star-index /refs/star_index
 
-## STARsolo RNA velocity (star requires an explicit --protocol like every star/standard/kallisto run)
+# STARsolo RNA velocity (star requires an explicit --protocol like every star/standard/kallisto run)
 python skills/nfcore-scrnaseq-wrapper/nfcore_scrnaseq_wrapper.py \
   --input samplesheet.csv --output ./run --preset star --protocol 10XV3 \
   --star-feature "Gene Velocyto" --star-ignore-sjdbgtf \
   --fasta /refs/hg38.fa --gtf /refs/hg38.gtf
 
-## Simpleaf (standard) with UMI resolution override
+# Simpleaf (standard) with UMI resolution override
 python skills/nfcore-scrnaseq-wrapper/nfcore_scrnaseq_wrapper.py \
   --input samplesheet.csv --output ./run --preset standard --protocol 10XV3 \
   --simpleaf-umi-resolution cr-like-em --genome GRCh38
 
-## Kallisto RNA velocity (NAC workflow)
+# Kallisto RNA velocity (NAC workflow)
 python skills/nfcore-scrnaseq-wrapper/nfcore_scrnaseq_wrapper.py \
   --input samplesheet.csv --output ./run --preset kallisto --protocol 10XV3 \
   --kb-workflow nac --fasta /refs/hg38.fa --gtf /refs/hg38.gtf
 
-## Air-gapped cluster: local iGenomes mirror
+# Air-gapped cluster: local iGenomes mirror
 python skills/nfcore-scrnaseq-wrapper/nfcore_scrnaseq_wrapper.py \
   --input samplesheet.csv --output ./run --preset star --protocol 10XV3 \
   --genome GRCh38 --igenomes-base /mnt/local_igenomes
 
-## CellRanger Multi (CMO multiplexing)
+# CellRanger Multi (CMO multiplexing)
 python skills/nfcore-scrnaseq-wrapper/nfcore_scrnaseq_wrapper.py \
   --input samplesheet.csv --output ./run --preset cellrangermulti \
   --cellranger-index /refs/refdata-gex-GRCh38 \
@@ -356,7 +356,7 @@ output_directory/
 
 `report.md` closes with:
 
-```text
+```
 ## Next Steps
 - python clawbio.py run scrna --input <preferred_h5ad> --output <dir>
 - python clawbio.py run scrna-embedding --input <preferred_h5ad> --output <dir>
@@ -458,8 +458,3 @@ The agent dispatches and explains; this skill executes.
 * [Alevin-fry / Simpleaf](https://simpleaf.readthedocs.io/)
 * [STARsolo](https://github.com/alexdobin/STAR/blob/master/docs/STARsolo.md)
 * [kb-python / BUStools](https://www.kallistobus.tools/)
-
-## More files
-
-* [nfcore-scrnaseq-wrapper — Changelog](/skills/nfcore-scrnaseq-wrapper/changelog) CHANGELOG.md
-* [nfcore-scrnaseq-wrapper — demo](/skills/nfcore-scrnaseq-wrapper/demo/readme) demo/README.md

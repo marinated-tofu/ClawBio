@@ -87,16 +87,16 @@ Optional: `age` (for delta = bio − chrono), `sex`.
 ## CLI Reference
 
 ```bash
-## Demo — synthetic Olink data (no download)
+# Demo — synthetic Olink data (no download)
 python skills/organ-aging-studio/organ_aging_studio.py \
   --demo --output /tmp/studio
 
-## One patient, Heart only, top 5 drivers
+# One patient, Heart only, top 5 drivers
 python skills/organ-aging-studio/organ_aging_studio.py \
   --input my_olink.csv.gz --output /tmp/studio \
   --organs Heart --sample-id PATIENT_001 --top-n 5
 
-## All demo samples, multiple organs
+# All demo samples, multiple organs
 python skills/organ-aging-studio/organ_aging_studio.py \
   --demo --output /tmp/studio \
   --organs Heart,Brain,Immune,Organismal --generation gen1
@@ -145,7 +145,7 @@ Example summary row (synthetic demo):
 
 ## Output Structure
 
-```text
+```
 output_dir/
 ├── report.md
 ├── result.json
@@ -168,7 +168,7 @@ output_dir/
 
 ## Real-world data (download separately)
 
-Large cohorts are **not** bundled. See [`data/PROVENANCE.md`](/skills/organ-aging-studio/data/provenance) for:
+Large cohorts are **not** bundled. See [`data/PROVENANCE.md`](data/PROVENANCE.md) for:
 
 * **Filbin COVID Olink** (real plasma) — Mendeley download + `proteomics-clock/examples/fetch_filbin.py`
 * **GEO GSE40279** (blood methylation validation) — for `methylation-clock`, not this skill's input
@@ -196,7 +196,3 @@ pytest skills/organ-aging-studio/tests/ -q
 ## Citation
 
 Goeminne LJE et al. (2025). *Cell Metabolism* 37(1):205-222.e6. DOI: [10.1016/j.cmet.2024.10.005](https://doi.org/10.1016/j.cmet.2024.10.005)
-
-## More files
-
-* [Data provenance — Organ Aging Studio](/skills/organ-aging-studio/data/provenance) data/PROVENANCE.md

@@ -93,16 +93,16 @@ You are **ancestry-risk-profiler**, a ClawBio agent for ancestry-stratified dise
 ## CLI Reference
 
 ```bash
-## Standard run
+# Standard run
 python skills/ancestry-risk-profiler/ancestry_risk_profiler.py \
   --input <23andme_file.txt> --output <report_dir>
 
-## Override ancestry inference
+# Override ancestry inference
 python skills/ancestry-risk-profiler/ancestry_risk_profiler.py \
   --input <23andme_file.txt> --ancestry SAS --output <report_dir>
 
-## Demo mode with user-supplied ancestry; the bundled demo has only five high-Fst AIMs,
-## so automatic ancestry inference abstains until the panel is expanded.
+# Demo mode with user-supplied ancestry; the bundled demo has only five high-Fst AIMs,
+# so automatic ancestry inference abstains until the panel is expanded.
 python skills/ancestry-risk-profiler/ancestry_risk_profiler.py \
   --demo --ancestry SAS --output /tmp/ancestry_risk_demo
 ```
@@ -117,7 +117,7 @@ not create a risk report or reproducibility bundle.
 ## Example Output
 
 ```markdown
-## Ancestry-Aware Disease Risk Profile
+# Ancestry-Aware Disease Risk Profile
 
 ## 1. Genetic Super-Population Ancestry
 > **Note**: Genetic super-population is an analytical category. It is **not**
@@ -163,7 +163,7 @@ the stored one-hot assignment is not an estimated probability.
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── ancestry_risk_report.md       # Primary report
 ├── ancestry_risk_result.json     # Machine-readable results
@@ -196,14 +196,14 @@ files without packaging patient data.
 
 **Ancestry-stratified OR** (log-additive model):
 
-```text
+```
 combined_or = exp( Σᵢ log(OR_ancestry_i) × dosage_i )
 or_eur_combined = exp( Σᵢ log(OR_EUR_i) × dosage_i )
 ```
 
 **Ancestry Elevation Score (AES)** — exploratory, not validated:
 
-```text
+```
 AES = exp( Σᵢ [ log(OR_ancestry_i) − log(OR_EUR_i) ] × dosage_i )
 ```
 
@@ -285,7 +285,3 @@ The agent (LLM) dispatches and explains results. The skill (Python) executes the
 **Removed citations**: Enattah et al. (2002) LCT lactase persistence — LCT rs4988235 entries removed in v1.3.0 (direction artifact + PMID 14507249 was wrong). PMID 22561518 (Wu 2012 ESCC) — resolves to Jin 2012 vitiligo GWAS.
 
 See `data/PROVENANCE.md` for the full citation table with correction history.
-
-## More files
-
-* [Data Provenance — ancestry-risk-profiler](/skills/ancestry-risk-profiler/data/provenance) data/PROVENANCE.md

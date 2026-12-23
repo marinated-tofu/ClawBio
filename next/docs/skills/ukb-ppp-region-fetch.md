@@ -102,7 +102,7 @@ When an agent asks for a regional pQTL slice from UKB-PPP:
 
 ## Output Structure
 
-```text
+```
 <output_dir>/
 ├── variants.tsv            # harmonised regional slice
 ├── manifest.yaml           # provenance (manifest.json if PyYAML is missing)
@@ -117,18 +117,18 @@ When an agent asks for a regional pQTL slice from UKB-PPP:
 ## CLI Reference
 
 ```bash
-## Standard usage with a config file (Synapse PAT in env)
+# Standard usage with a config file (Synapse PAT in env)
 SYNAPSE_AUTH_TOKEN=... python skills/ukb-ppp-region-fetch/ukb_ppp_region_fetch.py \
     --input <config.json> --output <output_dir>
 
-## Bundled demo (SORT1 plasma pQTL in EUR; the canonical 1p13.3 LDL/CHD locus)
+# Bundled demo (SORT1 plasma pQTL in EUR; the canonical 1p13.3 LDL/CHD locus)
 SYNAPSE_AUTH_TOKEN=... python skills/ukb-ppp-region-fetch/ukb_ppp_region_fetch.py \
     --demo sort1_ukb_ppp_eur --output /tmp/sort1_ukbppp_demo
 
-## List the bundled demos
+# List the bundled demos
 python skills/ukb-ppp-region-fetch/ukb_ppp_region_fetch.py --list-demos
 
-## Via ClawBio runner
+# Via ClawBio runner
 SYNAPSE_AUTH_TOKEN=... python clawbio.py run ukb-ppp-region-fetch --input <config.json>
 ```
 
@@ -148,7 +148,7 @@ Config schema (JSON or YAML):
 
 Running `--demo sort1_ukb_ppp_eur` (see `examples/expected_output.md` for the full reproduction):
 
-```text
+```
 info: using bundled demo
 ukb-ppp-region-fetch: ~120,000 variants -> /tmp/sort1_ukbppp_demo/variants.tsv
   source: UKB-PPP | SORT1 (Q99523, OID20213) | European (discovery) (EUR)
@@ -198,8 +198,3 @@ The skill returns harmonised summary statistics (β, SE, p-value, MAF, EAF) for 
 * REGENIE: Mbatchou, J. et al. (2021). *Computationally efficient whole-genome regression for quantitative and binary traits.* Nat Genet 53, 1097–1103.
 * Olink Explore 3072 panel content: <https://olink.com/products-services/explore/>.
 * `synapseclient` Python library: Sage Bionetworks (Apache-2.0). Used by the live-fetch path; not invoked when serving a bundled slice.
-
-## More files
-
-* [Bundled UKB-PPP regional slices](/skills/ukb-ppp-region-fetch/bundled_slices/readme) bundled_slices/README.md
-* [Expected output: SORT1 ge-pQTL in UKB-PPP European (discovery)](/skills/ukb-ppp-region-fetch/examples/expected_output) examples/expected_output.md

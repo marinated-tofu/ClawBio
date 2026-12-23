@@ -106,7 +106,7 @@ python skills/spatial-transcriptomics/spatial_transcriptomics.py \
 python clawbio.py run spatial --input sample/outs --output /tmp/visium_out
 python clawbio.py run spatial --demo
 
-## A processed h5ad with a preserved raw-count layer:
+# A processed h5ad with a preserved raw-count layer:
 python clawbio.py run spatial --input processed.h5ad --counts-layer counts \
   --n-pcs 30 --n-neighbors 15 --nhood-perms 1000 --output /tmp/visium_review
 ```
@@ -171,7 +171,7 @@ genes have undefined Moran's I, represented as `null`/blank/`NA`.
 ## Example Output
 
 ```markdown
-## Spatial Transcriptomics Report (demo)
+# Spatial Transcriptomics Report (demo)
 
 **Spots**: 64
 **Leiden clusters**: 2
@@ -185,7 +185,7 @@ genes have undefined Moran's I, represented as `null`/blank/`NA`.
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md
 ├── result.json
@@ -243,12 +243,12 @@ output_directory/
 ## Validation and Replay
 
 ```bash
-## Default tests and demo are offline. Live-test failures are failures when opted in.
+# Default tests and demo are offline. Live-test failures are failures when opted in.
 uv run --extra spatial --with pytest pytest skills/spatial-transcriptomics/tests/ -m 'not network'
 CLAWBIO_RUN_PUBLIC_VISIUM=1 uv run --extra spatial --with pytest \
   pytest skills/spatial-transcriptomics/tests/ -m network
 
-## On a compatible machine, install the recorded environment and use the same source.
+# On a compatible machine, install the recorded environment and use the same source.
 cd /path/to/output
 sha256sum -c reproducibility/checksums.sha256
 INPUT_PATH=/path/to/original/outs REPLAY_OUTPUT=/tmp/visium_replay \
@@ -260,8 +260,8 @@ version; the manifest records the platform and source hashes. Cross-platform
 bitwise numerical identity is not promised. The public integration test uses 400
 measured spots for runtime; full-slide validation is a separate explicit run.
 
-See [the full-slide validation record](/skills/spatial-transcriptomics/examples/public_visium_validation).
-The offline [Squidpy 1.6 fixture](https://github.com/ClawBio/ClawBio/blob/main/skills/spatial-transcriptomics/fixtures/squidpy_v1_6_co_occurrence.json) was
+See [the full-slide validation record](examples/public_visium_validation.md).
+The offline [Squidpy 1.6 fixture](fixtures/squidpy_v1_6_co_occurrence.json) was
 generated in a separate pinned environment using the adjacent regeneration
 script. It checks co-occurrence at explicit radii, Moran on an explicit graph,
 and observed neighbourhood counts. It does not assert identical permutation
@@ -295,7 +295,3 @@ The agent dispatches and explains. The Python skill loads data, runs Scanpy and 
 * Palla et al. (2022) Nat Methods 19:171–178. [PMID 35102346](https://pubmed.ncbi.nlm.nih.gov/35102346/). [DOI 10.1038/s41592-021-01358-2](https://doi.org/10.1038/s41592-021-01358-2). Squidpy.
 * [Squidpy 1.6.0 co-occurrence source](https://github.com/scverse/squidpy/blob/v1.6.0/src/squidpy/gr/_ppatterns.py): cumulative radii and eligible-pair marginals; explicit thresholds are required for numeric comparisons.
 * Traag, Waltman and van Eck (2019) Sci Rep 9:5233. Leiden.
-
-## More files
-
-* [Public Visium validation: Human Lymph Node](/skills/spatial-transcriptomics/examples/public_visium_validation) examples/public_visium_validation.md

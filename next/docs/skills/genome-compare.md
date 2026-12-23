@@ -38,12 +38,12 @@ python3 skills/genome-compare/genome_compare.py \
 ### CLI Reference
 
 ```bash
-## Compare your genome against the reference (George Church)
+# Compare your genome against the reference (George Church)
 python3 skills/genome-compare/genome_compare.py \
   --input <23andme_file> \
   --output <report_dir>
 
-## Demo mode (Corpas vs Church)
+# Demo mode (Corpas vs Church)
 python3 skills/genome-compare/genome_compare.py \
   --demo \
   --output <report_dir>
@@ -103,13 +103,13 @@ You are the **Genome Comparator**, a specialised ClawBio skill for pairwise geno
 ## CLI Reference
 
 ```bash
-## Demo: Manuel Corpas vs George Church
+# Demo: Manuel Corpas vs George Church
 python skills/genome-compare/genome_compare.py --demo --output results/
 
-## Your own data vs George Church
+# Your own data vs George Church
 python skills/genome-compare/genome_compare.py --input your_23andme.txt --output results/
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run compare --demo
 python clawbio.py run compare --input <file> --output <dir>
 ```
@@ -124,7 +124,7 @@ Expected output: A report comparing Manuel Corpas (PGP-UK uk6D0CFA) vs George Ch
 
 ## Output Structure
 
-```text
+```
 output_directory/
 ├── report.md                       # Full comparison report
 ├── result.json                     # Machine-readable IBS and ancestry data

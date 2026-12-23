@@ -42,7 +42,7 @@ python3 skills/scrna-orchestrator/scrna_orchestrator.py \
   --input <data.h5ad> \
   --output <report_dir>
 
-## With doublet detection
+# With doublet detection
 python3 skills/scrna-orchestrator/scrna_orchestrator.py \
   --demo --doublet-method scrublet --output /tmp/scrna_doublet_demo
 ```
@@ -129,50 +129,50 @@ When the user asks for scRNA QC/clustering/markers/annotation/contrastive marker
 ## CLI Reference
 
 ```bash
-## Standard usage
+# Standard usage
 python skills/scrna-orchestrator/scrna_orchestrator.py \
   --input <input.h5ad> --output <report_dir>
 
-## 10x Matrix Market directory
+# 10x Matrix Market directory
 python skills/scrna-orchestrator/scrna_orchestrator.py \
   --input <filtered_feature_bc_matrix_dir> --output <report_dir>
 
-## Direct matrix.mtx(.gz) path
+# Direct matrix.mtx(.gz) path
 python skills/scrna-orchestrator/scrna_orchestrator.py \
   --input <matrix.mtx.gz> --output <report_dir>
 
 
-## Demo mode
+# Demo mode
 python skills/scrna-orchestrator/scrna_orchestrator.py \
   --demo --output <report_dir>
 
-## Optional doublet detection
+# Optional doublet detection
 python skills/scrna-orchestrator/scrna_orchestrator.py \
   --input <input.h5ad> --output <report_dir> \
   --doublet-method scrublet
 
-## Optional CellTypist annotation
+# Optional CellTypist annotation
 python skills/scrna-orchestrator/scrna_orchestrator.py \
   --input <input.h5ad> --output <report_dir> \
   --annotate celltypist --annotation-model Immune_All_Low
 
-## Optional dataset-level pairwise contrasts
+# Optional dataset-level pairwise contrasts
 python skills/scrna-orchestrator/scrna_orchestrator.py \
   --input <input.h5ad> --output <report_dir> \
   --contrast-groupby <obs_column> --contrast-scope dataset
 
-## Optional dataset-level + within-cluster contrasts together
+# Optional dataset-level + within-cluster contrasts together
 python skills/scrna-orchestrator/scrna_orchestrator.py \
   --input <input.h5ad> --output <report_dir> \
   --contrast-groupby <obs_column> --contrast-scope both \
   --contrast-clusterby leiden
 
-## Optional latent downstream mode
+# Optional latent downstream mode
 python skills/scrna-orchestrator/scrna_orchestrator.py \
   --input <integrated.h5ad> --output <report_dir> \
   --use-rep X_scvi
 
-## Via ClawBio runner
+# Via ClawBio runner
 python clawbio.py run scrna --input <input.h5ad> --output <report_dir>
 python clawbio.py run scrna --input <filtered_feature_bc_matrix_dir> --output <report_dir>
 python clawbio.py run scrna --demo
