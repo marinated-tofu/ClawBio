@@ -33,7 +33,7 @@ const text = new Map([...vue, ...pages].map((f) => [f, readFileSync(join(SITE, f
 const errors: string[] = []
 
 /** The most components the site may have, its Layout included: Layout, DataList, SlideDeck, Slide; the landing
- * page's HelixPrompt, CopyPrompt, SourceBelt, ScrollScene, PixelField, HashPrints, FrozenRule, SkillSkyline, PixelRex, ContributorHerd and ContributorRace; the skill pages'
+ * page's HelixPrompt, InstallBar, SourceBelt, ScrollScene, NotebookField, SameAnswer, DrugRule, SkillSkyline, PixelRex, ContributorHerd and ContributorRace; the skill pages'
  * SkillDemo, SkillGraph and SkillNeighbours; the benchmarks page's BenchHero; the Events page's EventHero and
  * EventWall; the community page's EventTrail, HatchRex, PixelCards and RexCrowd; the setup
  * pages' StepVideo. */
@@ -41,12 +41,12 @@ const MAX = 26
 /** Components with one place, each with its reason. */
 const ONE_PLACE: Readonly<Record<string, string>> = {
   HelixPrompt: "the landing page's first screen",
-  CopyPrompt: "the landing page's button that copies the install prompt",
+  InstallBar: "the landing page's install command, first and last on the page",
   SourceBelt: "the landing page's evidence sources",
   ScrollScene: 'the landing page, for its two scrolling scenes',
-  PixelField: "the landing page's study of published notebooks",
-  HashPrints: "the landing page's two runs of one demo",
-  FrozenRule: "the landing page's picture of what a skill is",
+  NotebookField: "the landing page's study of published notebooks",
+  SameAnswer: "the landing page's two runs of one skill",
+  DrugRule: "the landing page's picture of what a skill is",
   SkillSkyline: "the landing page's picture of the library",
   EventHero: "the Events page's first screen and next event",
   EventWall: "the Events page's past events",

@@ -1,16 +1,17 @@
-// The squares of PixelField.vue: how many of each kind there are, and where each one stands.
+// The notebooks of NotebookField.vue: a hundred of them, and where each one stands.
 
-/** Squares in the field, and in a row of it. */
-export const SQUARES = 1000
-export const ROW = 40
+/** Notebooks in a row, and the grid each one stands on. */
+const ROW = 10
+export const WIDTH = 12
+export const HEIGHT = 14
+export const VIEW = `0 0 ${String(ROW * WIDTH)} ${String(ROW * HEIGHT)}`
 
-/**
- * Shares the squares out over `counts`, which fall from step to step (all, then those that got
- * further, then fewer still): one group for the squares each step loses, and the last for those that are left.
- */
-export function groupsOf(counts: readonly number[]): number[] {
-  const all = counts[0] ?? 1
-  const left = counts.map((c) => Math.round((c / all) * SQUARES))
+/** A page with a folded corner and three lines of writing, cut out of it. */
+const PAGE = 'h6v2h2v9h-8z'
+const LINES = 'm2 4v1h4v-1zm0 2v1h4v-1zm0 2v1h2v-1z'
+
+/** How many each step loses, and last how many are left: `left` falls from step to step. */
+export function groupsOf(left: readonly number[]): number[] {
   return left.map((n, i) => n - (left[i + 1] ?? 0))
 }
 
@@ -28,13 +29,15 @@ function mixed(n: number): number[] {
   return order
 }
 
-/** One SVG path to a group, a square of 8 on a grid of 10 for each of its squares. */
-export function pathsOf(counts: readonly number[]): string[] {
-  const order = mixed(SQUARES)
+/** One SVG path to a group, with a notebook for each of its own. */
+export function pathsOf(left: readonly number[]): string[] {
+  const order = mixed(left[0] ?? 0)
   let from = 0
-  return groupsOf(counts).map((n) => {
-    const own = order.slice(from, from + n).toSorted((a, b) => a - b)
+  return groupsOf(left).map((n) => {
+    const own = order.slice(from, from + n)
     from += n
-    return own.map((i) => `M${String((i % ROW) * 10 + 1)} ${String(Math.floor(i / ROW) * 10 + 1)}h8v8h-8z`).join('')
+    return own
+      .map((i) => `M${String((i % ROW) * WIDTH + 2)} ${String(Math.floor(i / ROW) * HEIGHT + 1)}${PAGE}${LINES}`)
+      .join('')
   })
 }

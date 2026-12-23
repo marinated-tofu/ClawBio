@@ -128,6 +128,13 @@ onBeforeUnmount(() => {
 
 /* On a phone, where the top bar scrolls away, the picture stays at the top and the words pass below it. */
 @media (width <= 768px) {
+  /* the picture stands on its band's own colour */
+  .scene,
+  .stage,
+  .stage::after {
+    background: inherit;
+  }
+
   .scene {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -138,7 +145,6 @@ onBeforeUnmount(() => {
     grid-column: 1;
     height: auto;
     padding-block: var(--cb-space-16);
-    background: var(--cb-bg-alt);
   }
 
   /* The words fade out under the picture instead of being cut off. */
@@ -147,7 +153,7 @@ onBeforeUnmount(() => {
     position: absolute;
     inset: 100% 0 auto;
     height: var(--cb-space-64);
-    background: linear-gradient(var(--cb-bg-alt), transparent);
+    mask-image: linear-gradient(var(--cb-bg), transparent);
     pointer-events: none;
   }
 

@@ -624,6 +624,7 @@
   margin-top: 0;
   padding: var(--cb-space-section) max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));
   border-top: var(--cb-border-width) solid var(--cb-bg-3);
+  background: var(--cb-bg);
 }
 
 .cb-home .vp-doc .belts {
@@ -866,6 +867,16 @@
   .vp-doc.vp-doc .cb-call > h2 + p + div {
     grid-row: 1 / span 2;
     margin-top: 0;
+  }
+
+  /* the install line stands alone: the buttons go under the words */
+  .vp-doc.vp-doc .cb-call > h2 + p + .install {
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+
+  .vp-doc .cb-call > .install ~ .cb-actions {
+    grid-column: 1;
   }
 }
 

@@ -216,18 +216,65 @@
         }
       }
     },
-    "broken": {
-      "description": "The landing page's notebook study: how many were left at each step (PixelField) and the text beside it (ScrollScene).",
+    "install": {
+      "description": "The install line (InstallBar): each way with its command; one without a command is the prompt for an AI agent.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["counts", "steps", "labels"],
+      "required": ["ways", "labels"],
       "properties": {
-        "counts": {
+        "ways": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "command": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ways", "copy", "copied"],
+          "properties": {
+            "ways": {
+              "type": "string",
+              "minLength": 1
+            },
+            "copy": {
+              "type": "string",
+              "minLength": 1
+            },
+            "copied": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "broken": {
+      "description": "The landing page's notebook study: how many of a hundred are left at each step (NotebookField) and the text beside it (ScrollScene).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["left", "steps", "labels"],
+      "properties": {
+        "left": {
           "type": "array",
           "minItems": 2,
           "items": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 100
           }
         },
         "steps": {
@@ -236,9 +283,9 @@
         "labels": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["scale", "lost"],
+          "required": ["going", "lost"],
           "properties": {
-            "scale": {
+            "going": {
               "type": "string",
               "minLength": 1
             },
@@ -250,42 +297,102 @@
         }
       }
     },
-    "prints": {
-      "description": "The words of the two runs compared (HashPrints).",
+    "same": {
+      "description": "The words of one skill's two runs (SameAnswer).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["first", "replay", "same", "differs"],
+      "required": ["labels", "answers"],
       "properties": {
-        "first": {
-          "type": "string",
-          "minLength": 1
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["medicine", "first", "second", "match", "same", "differs"],
+          "properties": {
+            "medicine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "first": {
+              "type": "string",
+              "minLength": 1
+            },
+            "second": {
+              "type": "string",
+              "minLength": 1
+            },
+            "match": {
+              "type": "string",
+              "minLength": 1
+            },
+            "same": {
+              "type": "string",
+              "minLength": 1
+            },
+            "differs": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         },
-        "replay": {
-          "type": "string",
-          "minLength": 1
-        },
-        "same": {
-          "type": "string",
-          "minLength": 1
-        },
-        "differs": {
-          "type": "string",
-          "minLength": 1
+        "answers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["avoid", "caution", "standard", "indeterminate"],
+          "properties": {
+            "avoid": {
+              "type": "string",
+              "minLength": 1
+            },
+            "caution": {
+              "type": "string",
+              "minLength": 1
+            },
+            "standard": {
+              "type": "string",
+              "minLength": 1
+            },
+            "indeterminate": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         }
       }
     },
     "rule": {
-      "description": "One expert rule, from a person to every agent (FrozenRule), and the text beside it (ScrollScene).",
+      "description": "One medicine's rule, from the gene to every agent's answer (DrugRule), and the text beside it (ScrollScene).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["steps", "says", "file", "code", "agents", "answer"],
+      "required": ["steps", "medicine", "people", "file", "code", "agents", "answer"],
       "properties": {
         "steps": {
           "$ref": "#/$defs/steps"
         },
-        "says": {
+        "medicine": {
           "type": "string",
           "minLength": 1
+        },
+        "people": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["gene", "result", "works"],
+            "properties": {
+              "gene": {
+                "type": "string",
+                "minLength": 1
+              },
+              "result": {
+                "type": "string",
+                "minLength": 1
+              },
+              "works": {
+                "type": "boolean"
+              }
+            }
+          }
         },
         "file": {
           "type": "string",
