@@ -38,7 +38,6 @@ const DEFAULT_PAGES = [
   'reference/skillmd-spec',
   'reference/mcp',
   'benchmarks/',
-  'hackathon/berlin/',
   'community/',
   'contributing/',
 ]

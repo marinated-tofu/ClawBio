@@ -3,15 +3,9 @@ title: Start here
 description: Technical documentation, tutorials, and skill reference for ClawBio, the bioinformatics-native AI agent skill library.
 
 explore:
-  - title: Build One Useful, Verifiable Skill
-    details: Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution. Includes slides and a team worksheet. (Hands-on workshop · 60 min)
-    link: /docs/tutorials/rnaseq-de-workshop
   - title: Try Conversational Genome
     details: Ask questions about a public genome in a hosted chat. No notebook setup. Includes live skill execution and precomputed findings, with limitations explained. (Beginner · 15 min)
     link: /docs/tutorials/conversational-genome
-  - title: ClawBio + Nebius Hackathon Berlin
-    details: One day building agents that do real genomics, at Impact Hub Berlin. Free, lunch provided, Nebius credits for the best builds. Setup, tracks and running order. (Past workshop · Tue 18 Aug 2026)
-    link: /docs/hackathon/berlin/
   - title: Setup
     details: Install an AI coding agent, connect it to a model provider, and run your first prompt. (Beginner · 10 min)
     link: /docs/tutorials/setup
@@ -21,18 +15,15 @@ explore:
   - title: Skill Library
     details: 'Browse all available skills: pharmacogenomics, GWAS, scRNA-seq, equity scoring, and more. (Reference)'
     link: /docs/skills/
-  - title: Presentations
-    details: All ClawBio talks, workshops, and pitch decks in one place, newest first. (Slides)
-    link: /docs/presentations/
   - title: Deployment
     details: Deploy ClawBio via Docker, Railway, or private cloud. (Intermediate)
     link: /docs/deployment/
   - title: Variant Interpretation Workshop
     details: Annotate a real human genome in Google Colab. No installation, no terminal, no prior experience required. (Beginner · 60 min)
-    link: /docs/tutorials/variant-interpretation-workshop
+    link: https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb
   - title: 30x WGS Workshop
     details: 'Explore a real 30x whole-genome sequence: structural variants, QC metrics, and pharmacogenomics beyond SNP arrays. (Intermediate · 40 min)'
-    link: /docs/tutorials/30x-wgs-workshop
+    link: https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb
 ---
 
 <script setup lang="ts">
@@ -217,4 +208,4 @@ uv run python clawbio.py run pharmgx --demo
 
 <VPFeatures :features="$frontmatter.explore" />
 
-[Skill Library](/skills/) · [SKILL.md Spec](/reference/skillmd-spec) · [Contributing](/contributing/) · [All Tutorials](/tutorials/) · [Presentations](/presentations/)
+[Skill Library](/skills/) · [SKILL.md Spec](/reference/skillmd-spec) · [Contributing](/contributing/) · [All Tutorials](/tutorials/) · [Events](/events/)

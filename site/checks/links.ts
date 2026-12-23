@@ -18,10 +18,6 @@ const VAGUE = /^(click here|here|click|read more|more|link|this|this page|this l
  */
 const WAIVED = new Map<string, string>([
   [
-    '/docs/hackathon/berlin/tracks.html -> /docs/hackathon/berlin/data/#challenge-1-end-the-diagnostic-odyssey',
-    'Verbatim. The original docs.clawbio.ai sentence, restored word for word: "Your data is here."',
-  ],
-  [
     '/docs/tutorials/penguins-analysis.html -> https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv',
     'Verbatim. The original docs.clawbio.ai sentence, restored word for word: "You can download the CSV directly from here."',
   ],

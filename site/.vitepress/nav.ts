@@ -3,8 +3,6 @@
 // section shows that section, under the same name, with its groups. Every page of the site belongs to exactly one section
 // (sectionOf), which also lights its top-bar entry. tests/unit/nav.test.ts holds the tree to that.
 // Links are site paths without the base: the docs under /docs/, the root pages at the root.
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
 import type { DefaultTheme } from 'vitepress'
 
 interface NavPage {
@@ -29,8 +27,6 @@ interface Inputs {
   readonly skillCount: number
   /** Generated folder groups (.vitepress/generated/sidebar.json), keyed by docs folder. */
   readonly folders: Record<string, DefaultTheme.SidebarItem[]>
-  /** The site/ folder. */
-  readonly site: string
 }
 
 const page = (text: string, link: string): NavPage => ({ text, link })
@@ -48,23 +44,8 @@ const generated = (items: DefaultTheme.SidebarItem[] | undefined): NavGroup[] =>
     items: (g.items ?? []).map((i) => page(i.text ?? '', `/docs${i.link ?? ''}`)),
   }))
 
-/** A Markdown page's title, as its sidebar label: its first heading, else its frontmatter title, else the fallback. */
-function titleOf(file: string, fallback: string): string {
-  const text = readFileSync(file, 'utf8')
-  const fm = /^---\n[\s\S]*?^title:\s*['"]?(.+?)['"]?\s*$/mu.exec(text)?.[1]
-  const h = /^#\s+(.+)$/mu.exec(text.replace(/^---\n[\s\S]*?\n---\n/u, ''))?.[1]
-  return (h ?? fm ?? fallback).trim()
-}
-
 /** The navigation tree. */
-export function navTree({ skills, skillCount, folders, site }: Inputs): NavSection[] {
-  const briefs = readdirSync(join(site, 'hackathon/projects'))
-    .filter((f) => f.endsWith('.md'))
-    .toSorted()
-    .map((f): [string, string] => [
-      titleOf(join(site, 'hackathon/projects', f), f.slice(0, -3)),
-      `/docs/hackathon/projects/${f.slice(0, -3)}`,
-    ])
+export function navTree({ skills, skillCount, folders }: Inputs): NavSection[] {
   // A skill's label is its page's title (the readable name), as on the page itself.
   const byStatus = (status: string): NavPage[] =>
     skills.filter((s) => s.status === status).map((s) => page(s.title, `/docs/skills/${s.name}`))
@@ -148,36 +129,9 @@ export function navTree({ skills, skillCount, folders, site }: Inputs): NavSecti
     {
       text: 'Events',
       link: '/events/',
-      // The two workshop decks (root pages, no sidebar) are reached from their workshop pages.
-      folders: ['/events/', '/docs/hackathon/', '/docs/presentations/', '/workshop-slides/', '/workshop-gwas-slides/'],
-      groups: [
-        group('All events', [['Build agentic bioinformatics with us', '/events/']]),
-        group('Workshops', [
-          ['RNA-seq skill workshop', '/docs/tutorials/rnaseq-de-workshop'],
-          ['Agentic variant interpretation', '/docs/tutorials/variant-interpretation-workshop'],
-          ['Taller de interpretación de variantes', '/docs/tutorials/variant-interpretation-workshop-es'],
-          ['GWAS workshop', '/docs/tutorials/gwas-workshop'],
-          ['Exploring a personal genome at 30x depth', '/docs/tutorials/30x-wgs-workshop'],
-        ]),
-        group('Hackathon guide', [
-          ['ClawBio hackathons: Agentic Genomics', '/docs/hackathon/'],
-          ['Agentic tools tutorial', '/docs/hackathon/agentic-tools'],
-        ]),
-        group('Project briefs', briefs, true),
-        group(
-          'Past events',
-          [
-            ['Berlin 2026: the event', '/docs/hackathon/berlin/'],
-            ['Berlin 2026: setup', '/docs/hackathon/berlin/setup'],
-            ['Berlin 2026: Nebius quickstart', '/docs/hackathon/berlin/nebius-quickstart'],
-            ['Berlin 2026: challenges', '/docs/hackathon/berlin/tracks'],
-            ['Berlin 2026: challenge data', '/docs/hackathon/berlin/data/'],
-          ],
-          true,
-        ),
-        // One link: the Presentations page lists every talk, and its decks open in a new tab.
-        group('Presentations', [['Presentations', '/docs/presentations/']]),
-      ],
+      // One page. The two workshop decks (full window, no sidebar) are reached from it.
+      folders: ['/events/', '/workshop-slides/', '/workshop-gwas-slides/'],
+      groups: [group('All events', [['Build agentic bioinformatics with us', '/events/']])],
     },
     {
       text: 'Community',

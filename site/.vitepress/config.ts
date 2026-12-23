@@ -9,6 +9,7 @@ import { prerenderDiagrams } from './mermaid.ts'
 import { docsPlugins } from './vite-plugins.ts'
 import {
   PUBLIC,
+  UNBUILT,
   base,
   copyDocsPublic,
   docsPublic,
@@ -68,8 +69,7 @@ export default defineConfig({
   lastUpdated: false,
   // Strict build: every internal page link must resolve (links into public/ are checked by the sweep).
   ignoreDeadLinks: false,
-  // Notes for the people working on the site, not pages of it.
-  srcExclude: ['README.md', 'SITE-RULES.md'],
+  srcExclude: UNBUILT,
   rewrites: rewrite,
   // sitemap.xml for crawlers; robots.txt and the agent-skills index are written by scripts/agent-files.mts.
   sitemap: { hostname: `https://clawbio.ai${base}` },

@@ -17,27 +17,6 @@
     },
     {
       "kind": "d",
-      "page": "docs/hackathon/index.md",
-      "sentence": "Primary channel: Discord for technical help, PR reviews, and community",
-      "now": "Primary channel: Slack for technical help, PR reviews, and community",
-      "reason": "The Discord invite no longer works; ClawBio's chat is the Slack workspace."
-    },
-    {
-      "kind": "d",
-      "page": "docs/tutorials/variant-interpretation-workshop-es.md",
-      "sentence": "Comunidad de ClawBio en Discord",
-      "now": "Comunidad de ClawBio en Slack",
-      "reason": "The Discord invite no longer works; ClawBio's chat is the Slack workspace."
-    },
-    {
-      "kind": "d",
-      "page": "docs/tutorials/variant-interpretation-workshop-es.md",
-      "sentence": "Si quieres seguir trabajando con ClawBio tras el hackathon, abre un issue o un pull request en el repositorio de GitHub o pasa por el grupo de WhatsApp y el Discord.",
-      "now": "Si quieres seguir trabajando con ClawBio tras el hackathon, abre un issue o un pull request en el repositorio de GitHub o pasa por el grupo de WhatsApp y el Slack.",
-      "reason": "The Discord invite no longer works; ClawBio's chat is the Slack workspace."
-    },
-    {
-      "kind": "d",
       "page": "docs/hackathon/submit.md",
       "sentence": "If you get stuck, ask in GitHub Discussions or Discord.",
       "now": "If you get stuck, ask in GitHub Discussions or Slack.",

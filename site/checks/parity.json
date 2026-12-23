@@ -31,24 +31,6 @@
       }
     },
     {
-      "old": "workshop-30x-wgs.html",
-      "built": "docs/tutorials/30x-wgs-workshop.html",
-      "dropped": {
-        "Browse Skills on GitHub": "The button opens the site's skill catalog, not GitHub (content the site has is linked on the site): \"Browse Skills\".",
-        "ClawBio is open-source under MIT licence.": "The old page footer; the site footer carries the licence and community line on every page.",
-        "Made by the ClawBio community.": "The old page footer; the site footer carries the licence and community line on every page."
-      }
-    },
-    {
-      "old": "workshop-variant-interpretation.html",
-      "built": "docs/tutorials/variant-interpretation-workshop.html",
-      "dropped": {
-        "Browse Skills on GitHub": "The button opens the site's skill catalog, not GitHub (content the site has is linked on the site): \"Browse Skills\".",
-        "ClawBio is open-source under MIT licence.": "The old page footer; the site footer carries the licence and community line on every page.",
-        "Made by the ClawBio community.": "The old page footer; the site footer carries the licence and community line on every page."
-      }
-    },
-    {
       "old": "skills.html",
       "built": "docs/skills/index.html"
     },
@@ -107,7 +89,7 @@
     }
   ],
   "docs": {
-    "$comment": "The old docs.clawbio.ai pages, by their Markdown in ClawBio/docs. Not compared here: docs/tutorials/30x-wgs-workshop.md and docs/tutorials/variant-interpretation-workshop.md (the site's workshop pages are the clawbio.ai workshop pages, compared above), docs/skills/index.md (the skill catalog is the clawbio.ai skills page, compared above), and the pages the site does not have (deployment/docker, private-cloud, railway, tutorials/telegram-bot, the Madrid talk script and a figures README).",
+    "$comment": "The old docs.clawbio.ai pages, by their Markdown in ClawBio/docs. Not compared here: the pages of past events that stay in the repository and are not built (UNBUILT in .vitepress/one-site.ts), docs/tutorials/30x-wgs-workshop.md and docs/tutorials/variant-interpretation-workshop.md (the site's workshop pages are the clawbio.ai workshop pages, compared above), docs/skills/index.md (the skill catalog is the clawbio.ai skills page, compared above), and the pages the site does not have (deployment/docker, private-cloud, railway, tutorials/telegram-bot, the Madrid talk script and a figures README).",
     "repo": "ClawBio/docs",
     "commit": "109a0e90af7462bf8836da0649dfe2d129fc38ed",
     "pages": [
@@ -128,122 +110,6 @@
         "built": "docs/deployment/index.html"
       },
       {
-        "old": "docs/hackathon/agentic-tools.md",
-        "built": "docs/hackathon/agentic-tools.html"
-      },
-      {
-        "old": "docs/hackathon/berlin/data/index.md",
-        "built": "docs/hackathon/berlin/data/index.html"
-      },
-      {
-        "old": "docs/hackathon/berlin/index.md",
-        "built": "docs/hackathon/berlin/index.html"
-      },
-      {
-        "old": "docs/hackathon/berlin/nebius-quickstart.md",
-        "built": "docs/hackathon/berlin/nebius-quickstart.html"
-      },
-      {
-        "old": "docs/hackathon/berlin/setup.md",
-        "built": "docs/hackathon/berlin/setup.html"
-      },
-      {
-        "old": "docs/hackathon/berlin/tracks.md",
-        "built": "docs/hackathon/berlin/tracks.html"
-      },
-      {
-        "old": "docs/hackathon/index.md",
-        "built": "docs/hackathon/index.html"
-      },
-      {
-        "old": "docs/hackathon/projects/acmg-classifier.md",
-        "built": "docs/hackathon/projects/acmg-classifier.html"
-      },
-      {
-        "old": "docs/hackathon/projects/amr-profiler.md",
-        "built": "docs/hackathon/projects/amr-profiler.html"
-      },
-      {
-        "old": "docs/hackathon/projects/cell-type-annotator.md",
-        "built": "docs/hackathon/projects/cell-type-annotator.html"
-      },
-      {
-        "old": "docs/hackathon/projects/clinical-trial-finder.md",
-        "built": "docs/hackathon/projects/clinical-trial-finder.html"
-      },
-      {
-        "old": "docs/hackathon/projects/de-wrapper.md",
-        "built": "docs/hackathon/projects/de-wrapper.html"
-      },
-      {
-        "old": "docs/hackathon/projects/diagnostic-yield.md",
-        "built": "docs/hackathon/projects/diagnostic-yield.html"
-      },
-      {
-        "old": "docs/hackathon/projects/drug-label-parser.md",
-        "built": "docs/hackathon/projects/drug-label-parser.html"
-      },
-      {
-        "old": "docs/hackathon/projects/gbd-visualiser.md",
-        "built": "docs/hackathon/projects/gbd-visualiser.html"
-      },
-      {
-        "old": "docs/hackathon/projects/gene-set-enrichment.md",
-        "built": "docs/hackathon/projects/gene-set-enrichment.html"
-      },
-      {
-        "old": "docs/hackathon/projects/mass-spec-qc.md",
-        "built": "docs/hackathon/projects/mass-spec-qc.html"
-      },
-      {
-        "old": "docs/hackathon/projects/multi-db-aggregator.md",
-        "built": "docs/hackathon/projects/multi-db-aggregator.html"
-      },
-      {
-        "old": "docs/hackathon/projects/outbreak-clusterer.md",
-        "built": "docs/hackathon/projects/outbreak-clusterer.html"
-      },
-      {
-        "old": "docs/hackathon/projects/pgx-interaction-checker.md",
-        "built": "docs/hackathon/projects/pgx-interaction-checker.html"
-      },
-      {
-        "old": "docs/hackathon/projects/phospho-enricher.md",
-        "built": "docs/hackathon/projects/phospho-enricher.html"
-      },
-      {
-        "old": "docs/hackathon/projects/protein-domain.md",
-        "built": "docs/hackathon/projects/protein-domain.html"
-      },
-      {
-        "old": "docs/hackathon/projects/protein-interaction.md",
-        "built": "docs/hackathon/projects/protein-interaction.html"
-      },
-      {
-        "old": "docs/hackathon/projects/pubmed-summariser.md",
-        "built": "docs/hackathon/projects/pubmed-summariser.html"
-      },
-      {
-        "old": "docs/hackathon/projects/qc-report.md",
-        "built": "docs/hackathon/projects/qc-report.html"
-      },
-      {
-        "old": "docs/hackathon/projects/tmb-calculator.md",
-        "built": "docs/hackathon/projects/tmb-calculator.html"
-      },
-      {
-        "old": "docs/hackathon/projects/vaccine-equity.md",
-        "built": "docs/hackathon/projects/vaccine-equity.html"
-      },
-      {
-        "old": "docs/hackathon/projects/variant-annotation.md",
-        "built": "docs/hackathon/projects/variant-annotation.html"
-      },
-      {
-        "old": "docs/hackathon/projects/variant-frequency.md",
-        "built": "docs/hackathon/projects/variant-frequency.html"
-      },
-      {
         "old": "docs/index.md",
         "built": "docs/index.html",
         "dropped": {
@@ -251,10 +117,6 @@
           "Run real genomics with an AI agent in about ten minutes.": "The old docs-home title block and its buttons are removed.",
           "No coding experience needed.": "The old docs-home title block and its buttons are removed."
         }
-      },
-      {
-        "old": "docs/presentations/crick-science-after-pipelines-2026/index.md",
-        "built": "docs/presentations/crick-science-after-pipelines-2026/index.html"
       },
       {
         "old": "docs/hackathon/setup.md",
@@ -271,26 +133,6 @@
       {
         "old": "docs/hackathon/submit.md",
         "built": "docs/tutorials/build-a-skill.html"
-      },
-      {
-        "old": "docs/presentations/index.md",
-        "built": "docs/presentations/index.html"
-      },
-      {
-        "old": "docs/presentations/latam-genomica-agentica-2026/index.md",
-        "built": "docs/presentations/latam-genomica-agentica-2026/index.html"
-      },
-      {
-        "old": "docs/presentations/salerno-agentic-genomics-2026/index.md",
-        "built": "docs/presentations/salerno-agentic-genomics-2026/index.html"
-      },
-      {
-        "old": "docs/presentations/ucl-uk-dri-hackathon-2026/downloads.md",
-        "built": "docs/presentations/ucl-uk-dri-hackathon-2026/downloads.html"
-      },
-      {
-        "old": "docs/presentations/wcpg-compounding-neglect-2026/index.md",
-        "built": "docs/presentations/wcpg-compounding-neglect-2026/index.html"
       },
       {
         "old": "docs/reference/cli.md",
@@ -389,12 +231,13 @@
         "built": "docs/tutorials/github-education.html"
       },
       {
-        "old": "docs/tutorials/gwas-workshop.md",
-        "built": "docs/tutorials/gwas-workshop.html"
-      },
-      {
         "old": "docs/tutorials/index.md",
-        "built": "docs/tutorials/index.html"
+        "built": "docs/tutorials/index.html",
+        "dropped": {
+          "Build One Useful, Verifiable Skill": "The workshop's page is not built any more; its slides are on the Events page.",
+          "Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution.": "The workshop's page is not built any more; its slides are on the Events page.",
+          "Includes slides and a team worksheet.": "The workshop's page is not built any more; its slides are on the Events page."
+        }
       },
       {
         "old": "docs/tutorials/journal-club-slides.md",
@@ -407,10 +250,6 @@
       {
         "old": "docs/tutorials/penguins-analysis.md",
         "built": "docs/tutorials/penguins-analysis.html"
-      },
-      {
-        "old": "docs/tutorials/rnaseq-de-workshop.md",
-        "built": "docs/tutorials/rnaseq-de-workshop.html"
       },
       {
         "old": "docs/tutorials/rules.md",
@@ -431,10 +270,6 @@
       {
         "old": "docs/tutorials/tmux-sessions.md",
         "built": "docs/tutorials/tmux-sessions.html"
-      },
-      {
-        "old": "docs/tutorials/variant-interpretation-workshop-es.md",
-        "built": "docs/tutorials/variant-interpretation-workshop-es.html"
       }
     ]
   }

@@ -359,16 +359,16 @@ Open Google Colab now {.big}
 
 ## Resources
 
-| Resource                        | Link                                                                                                  |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| ClawBio GitHub                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio){.u-c-accent2}                        |
-| Variant Interpretation Workshop | [Previous workshop](https://docs.clawbio.ai/tutorials/variant-interpretation-workshop/){.u-c-accent2} |
-| GWAS Catalog                    | [ebi.ac.uk/gwas](https://www.ebi.ac.uk/gwas/){.u-c-accent2}                                           |
-| PGS Catalog                     | [pgscatalog.org](https://www.pgscatalog.org){.u-c-accent2}                                            |
-| Open Targets                    | [genetics.opentargets.org](https://genetics.opentargets.org){.u-c-accent2}                            |
-| Corpasome (Zenodo)              | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389){.u-c-accent2}                  |
-| Ensembl VEP                     | [ensembl.org/vep](https://ensembl.org/vep){.u-c-accent2}                                              |
-| gnomAD                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org){.u-c-accent2}                          |
+| Resource                        | Link                                                                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ClawBio GitHub                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio){.u-c-accent2}                                                                   |
+| Variant Interpretation Workshop | [Previous workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.u-c-accent2} |
+| GWAS Catalog                    | [ebi.ac.uk/gwas](https://www.ebi.ac.uk/gwas/){.u-c-accent2}                                                                                      |
+| PGS Catalog                     | [pgscatalog.org](https://www.pgscatalog.org){.u-c-accent2}                                                                                       |
+| Open Targets                    | [genetics.opentargets.org](https://genetics.opentargets.org){.u-c-accent2}                                                                       |
+| Corpasome (Zenodo)              | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389){.u-c-accent2}                                                             |
+| Ensembl VEP                     | [ensembl.org/vep](https://ensembl.org/vep){.u-c-accent2}                                                                                         |
+| gnomAD                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org){.u-c-accent2}                                                                     |
 
 </Slide>
 

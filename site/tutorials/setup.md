@@ -205,5 +205,5 @@ Two ways to use ClawBio day to day, with a note beside each step on why it helps
 ## Next steps
 
 - [Run Your First Skill](/tutorials/run-your-first-skill): the ClawBio tutorial series starts here.
-- [Variant Interpretation Workshop](/tutorials/variant-interpretation-workshop): a real human genome in Google Colab, no install at all.
+- [Variant Interpretation Workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb): a real human genome in Google Colab, no install at all.
 - [Skill Library](/skills/): every skill with its demo command.

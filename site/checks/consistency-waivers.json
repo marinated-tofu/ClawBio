@@ -37,20 +37,6 @@
       "reason": "Part of \"2,100+ skills across 9 repositories\", the ecosystem's size, not ClawBio's skill count (the rule reads the number after the comma)."
     },
     {
-      "rule": "nav-labels",
-      "page": ".",
-      "detail": "^\"Berlin 2026: [^\"]+\" opens .*\\(/docs/hackathon/berlin/",
-      "owner": "main",
-      "reason": "The 'Past events' group names each page after its event ('Berlin 2026: setup'), as the coordinator's menu asks, so the event stays visible once more events are added."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/presentations/(?:index|latam-genomica-agentica-2026/index|wcpg-compounding-neglect-2026/index)\\.html$",
-      "detail": "^title case: ",
-      "owner": "rule",
-      "reason": "Talk titles are the names of the works, kept as they were given."
-    },
-    {
       "rule": "headings|dates|spelling",
       "page": "^docs/community/changelog\\.html$",
       "owner": "rule",
@@ -251,241 +237,10 @@
     },
     {
       "rule": "headings",
-      "page": "^docs/hackathon/agentic-tools\\.html$",
-      "detail": "^(?:title case: \"Agentic Tools Tutorial\"|title case: \"How AI Coding Agents Work\"|title case: \"Your First AI-Assisted Analysis\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/berlin/data/index\\.html$",
-      "detail": "^(?:<title> \"Berlin Challenge Data \\| ClawBio\" is not \"<H1> \\| ClawBio\" \\(H1 \"Challenge data\"\\))$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "dates",
-      "page": "^docs/hackathon/berlin/index\\.html$",
-      "detail": "^(?:18 August 2026)$",
-      "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/berlin/tracks\\.html$",
-      "detail": "^(?:<title> \"Berlin Challenges \\| ClawBio\" is not \"<H1> \\| ClawBio\" \\(H1 \"Challenges\"\\))$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/index\\.html$",
-      "detail": "^(?:title case: \"Agentic Tools Tutorial\"|title case: \"Choose Your Track\"|title case: \"Track A: AI Engineers New to Genomics\"|title case: \"Track B: Genomics Researchers New to Agentic AI\"|title case: \"Track D: Clinical and Diagnostic Applications\"|title case: \"Your First Skill\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "dates",
-      "page": "^docs/hackathon/index\\.html$",
-      "detail": "^(?:18 August 2026|19 March 2026)$",
-      "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/acmg-classifier\\.html$",
-      "detail": "^(?:title case: \"ACMG Variant Classifier\"|title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/amr-profiler\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/cell-type-annotator\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"Single-Cell Cluster Annotator\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/clinical-trial-finder\\.html$",
-      "detail": "^(?:title case: \"Clinical Trial Finder\"|title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/de-wrapper\\.html$",
-      "detail": "^(?:title case: \"Differential Expression Wrapper\"|title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/diagnostic-yield\\.html$",
-      "detail": "^(?:title case: \"Diagnostic Yield Calculator\"|title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/drug-label-parser\\.html$",
-      "detail": "^(?:title case: \"Drug Label Parser\"|title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/gbd-visualiser\\.html$",
-      "detail": "^(?:title case: \"GBD Disease Burden Visualiser\"|title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/gene-set-enrichment\\.html$",
-      "detail": "^(?:title case: \"Gene Set Enrichment\"|title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/mass-spec-qc\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"Mass Spec QC Skill\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/multi-db-aggregator\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/outbreak-clusterer\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"Outbreak Phylogenetic Clusterer\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/pgx-interaction-checker\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"Pharmacogenomics Interaction Checker\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/phospho-enricher\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/protein-domain\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"Protein Domain Annotator\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/protein-interaction\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"Protein Interaction Mapper\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/pubmed-summariser\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"PubMed Research Summariser\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/qc-report\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"QC Report Generator\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/tmb-calculator\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"Tumour Mutational Burden\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/vaccine-equity\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/variant-annotation\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/hackathon/projects/variant-frequency\\.html$",
-      "detail": "^(?:title case: \"Key APIs / Data Sources\"|title case: \"Variant Frequency Dashboard\"|title case: \"What You'll Build\"|title case: \"Why This Matters\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
       "page": "^docs/index\\.html$",
       "detail": "^(?:title case: \"Build One Useful, Verifiable Skill\"|title case: \"Try Conversational Genome\"|title case: \"Variant Interpretation Workshop\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "dates",
-      "page": "^docs/presentations/crick-science-after-pipelines-2026/index\\.html$",
-      "detail": "^(?:14 September 2026)$",
-      "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "dates",
-      "page": "^docs/presentations/index\\.html$",
-      "detail": "^(?:14 July 2026|14 September 2026|16 August 2026|18 August 2026|24 June 2026|4 December 2026|6 December 2026)$",
-      "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "dates",
-      "page": "^docs/presentations/salerno-agentic-genomics-2026/index\\.html$",
-      "detail": "^(?:7 September 2026)$",
-      "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "dates",
-      "page": "^docs/presentations/ucl-uk-dri-hackathon-2026/downloads\\.html$",
-      "detail": "^(?:21 September 2026)$",
-      "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "dates",
-      "page": "^docs/presentations/wcpg-compounding-neglect-2026/index\\.html$",
-      "detail": "^(?:1 October 2026)$",
-      "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "spelling",
@@ -526,13 +281,6 @@
       "rule": "headings",
       "page": "^docs/research/genomebook\\.html$",
       "detail": "^(?:title case: \"What We Found \\(8 generations, 626 agents, 792 posts\\)\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/tutorials/30x-wgs-workshop\\.html$",
-      "detail": "^(?:title case: \"Exploring a Personal Genome at 30x Depth\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
     },
@@ -587,13 +335,6 @@
     },
     {
       "rule": "headings",
-      "page": "^docs/tutorials/gwas-workshop\\.html$",
-      "detail": "^(?:title case: \"Skill 2: Polygenic Risk Scores \\(PRS\\)\"|title case: \"Step 4: Polygenic Risk Scores \\(5 minutes\\)\"|title case: \"What's new compared to the Variant Interpretation Workshop\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
       "page": "^docs/tutorials/journal-club-slides\\.html$",
       "detail": "^(?:title case: \"Journal Club Slides\"|title case: \"What You'll Learn\")$",
       "owner": "verbatim",
@@ -612,13 +353,6 @@
       "detail": "^(?:title case: \"What You'll Learn\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "dates",
-      "page": "^docs/tutorials/rnaseq-de-workshop\\.html$",
-      "detail": "^(?:26 September 2026)$",
-      "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "headings",
@@ -640,27 +374,6 @@
       "detail": "^(?:title case: \"Add Shell Aliases\"|title case: \"Switching Between Sessions\")$",
       "owner": "verbatim",
       "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/tutorials/variant-interpretation-workshop-es\\.html$",
-      "detail": "^(?:title case: \"Taller de Interpretación de Variantes\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "headings",
-      "page": "^docs/tutorials/variant-interpretation-workshop\\.html$",
-      "detail": "^(?:title case: \"Agentic Variant Interpretation\")$",
-      "owner": "verbatim",
-      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
-    },
-    {
-      "rule": "dates",
-      "page": "^docs/tutorials/variant-interpretation-workshop\\.html$",
-      "detail": "^(?:27 March 2026)$",
-      "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
     },
     {
       "rule": "dates",
@@ -687,13 +400,6 @@
       "rule": "nav-labels",
       "page": "^docs/deployment/index\\.html$",
       "detail": "^(?:\"Rules and memory\" opens \"Creating Rules and Memory\" \\(/docs/tutorials/rules\\))$",
-      "owner": "verbatim",
-      "reason": "The page title is restored word for word from the original; the menu label in nav.ts (owner: main) keeps its own wording."
-    },
-    {
-      "rule": "nav-labels",
-      "page": "^docs/hackathon/agentic-tools\\.html$",
-      "detail": "^(?:\"RNA-seq skill workshop\" opens \"Build one useful, verifiable skill\" \\(/docs/tutorials/rnaseq-de-workshop\\))$",
       "owner": "verbatim",
       "reason": "The page title is restored word for word from the original; the menu label in nav.ts (owner: main) keeps its own wording."
     },

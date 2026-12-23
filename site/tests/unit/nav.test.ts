@@ -1,12 +1,12 @@
 // The one navigation (.vitepress/nav.ts): every page of the site is in exactly one section, and the
 // top bar and the sidebar name the same sections.
 import { globSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, matchesGlob } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { DefaultTheme } from 'vitepress'
 import { navTree, normal, sectionOf, sideBar, topBar } from '../../.vitepress/nav.ts'
 import type { NavSection } from '../../.vitepress/nav.ts'
-import { rewrite } from '../../.vitepress/one-site.ts'
+import { UNBUILT, rewrite } from '../../.vitepress/one-site.ts'
 
 const SITE = join(import.meta.dirname, '../..')
 const read = (p: string): unknown => JSON.parse(readFileSync(join(SITE, '.vitepress/generated', p), 'utf8'))
@@ -15,13 +15,12 @@ const tree = navTree({
   skills,
   skillCount: skills.length,
   folders: read('sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>,
-  site: SITE,
 })
 const bar = topBar(tree)
 const side = sideBar(tree)
 
 /**
- * Every page VitePress builds (srcDir site/, srcExclude README.md and SITE-RULES.md), as its URL path: the Markdown
+ * Every page VitePress builds (srcDir site/, except UNBUILT), as its URL path: the Markdown
  * files on disk and the generated ones (their manifest, as generate.test.ts rewrites them meanwhile).
  */
 const pages = [
@@ -33,14 +32,15 @@ const pages = [
     ...(read('manifest.json') as string[]),
   ]),
 ]
-  .filter((f) => f !== 'README.md' && f !== 'SITE-RULES.md')
+  .filter((f) => !UNBUILT.some((g) => matchesGlob(f, g)))
   .map((f) => `/${rewrite(f.split('\\').join('/'))}`.replace(/\.md$/u, ''))
 
 const titleOf = (items: unknown): string => String((items as DefaultTheme.SidebarItem[])[0]?.text)
 const labels = bar.map((i) => i.text)
 const byName = (a: string, b: string): number => a.localeCompare(b)
 const hasDocs = (s: NavSection): boolean =>
-  s.folders.length > 0 || s.groups.some((g) => g.items.some((i) => i.link.startsWith('/docs/')))
+  s.folders.some((f) => f.startsWith('/docs/')) ||
+  s.groups.some((g) => g.items.some((i) => i.link.startsWith('/docs/')))
 /** The sidebar VitePress picks for a page (default-theme support/sidebar.ts: most path segments first). */
 const sidebarKeys = Object.keys(side).toSorted((a, b) => b.split('/').length - a.split('/').length)
 const sidebarOf = (path: string): string => titleOf(side[sidebarKeys.find((k) => path.startsWith(k)) ?? ''])
@@ -81,7 +81,7 @@ describe('one navigation', () => {
   })
 
   it('puts every page of the site in a section', () => {
-    expect(pages.length).toBeGreaterThan(300)
+    expect(pages.length).toBeGreaterThan(250)
     // The landing page is the logo's, in no section, as vite.dev's home is.
     expect(pages.filter((p) => sectionOf(tree, p) === undefined)).toStrictEqual(['/index'])
   })

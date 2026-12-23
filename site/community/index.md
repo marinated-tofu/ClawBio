@@ -57,7 +57,7 @@ const events = [
     date: '19 Mar 2026', short: 'Imperial', place: 'London', title: 'ClawBio Hackathon #1', venue: 'Imperial College London', image: photo('opening'),
     text: 'The first one. People from genomics, AI engineering, proteomics, diagnostics and epidemiology built skills in a single afternoon.',
     figure: '70+ people, 8 skills submitted',
-    links: [{ text: 'Recap', href: '/docs/hackathon/' }, { text: 'Recording', href: 'https://www.youtube.com/watch?v=HofzUH7pmQM' }],
+    links: [{ text: 'Recording', href: 'https://www.youtube.com/watch?v=HofzUH7pmQM' }],
   },
   {
     date: '22 Apr 2026', short: 'Workshop', title: 'Agentic Genomics workshop', venue: 'Online, with Prof Segun Fatumo (QMUL)', image: photo('online'),
@@ -95,12 +95,12 @@ const events = [
   {
     date: '18 Aug 2026', short: 'Berlin', place: 'Berlin', title: 'ClawBio + Nebius Hackathon', venue: 'Impact Hub Berlin', image: photo('berlin'),
     text: 'Three challenges on real data: a diagnostic odyssey, a cancer target you would defend, and whose genome a risk score fails.',
-    links: [{ text: 'Challenges', href: '/docs/hackathon/berlin/' }, { text: 'Slides', href: deck('agentic-genomics-berlin-2026') }],
+    links: [{ text: 'Slides', href: deck('agentic-genomics-berlin-2026') }],
   },
   {
     date: '14 Sep 2026', short: 'Crick talk', title: 'Crick AI Club talk', venue: 'Zoom, with the Francis Crick Institute', image: photo('crick'),
     text: 'Why validated skills are necessary but not sufficient.',
-    links: [{ text: 'Recording', href: 'https://www.youtube.com/watch?v=k-oJZjFLWuU' }, { text: 'Notes', href: '/docs/presentations/crick-science-after-pipelines-2026/' }],
+    links: [{ text: 'Recording', href: 'https://www.youtube.com/watch?v=k-oJZjFLWuU' }, { text: 'Slides', href: '/docs/presentations/crick-science-after-pipelines-2026/Crick-Science-After-Pipelines-Slides.pdf' }],
   },
   {
     date: '21 Sep 2026', short: 'UK DRI', place: 'London', title: 'AI Skills Hackathon, UK DRI', venue: 'UCL, London', image: photo('ucl'),
@@ -128,12 +128,12 @@ const crowd = [
   { label: 'Other or not stated', count: 14 },
 ]
 const workshops = [
-  { art: 'dna', title: 'Variant interpretation', note: '27 Mar 2026', text: 'Annotate a real human genome and read its pharmacogenomic findings.', links: [{ text: 'Workshop', href: '/docs/tutorials/variant-interpretation-workshop' }, { text: 'Open in Colab', href: colab('tutorial-variant-interpretation') }] },
-  { art: 'peaks', title: 'GWAS', note: '2 Apr 2026, about 30 min', text: 'Look up a variant across 9 databases, score polygenic risk and fine-map a region.', links: [{ text: 'Workshop', href: '/docs/tutorials/gwas-workshop' }, { text: 'Open in Colab', href: colab('tutorial-gwas-workshop') }] },
+  { art: 'dna', title: 'Variant interpretation', note: '27 Mar 2026', text: 'Annotate a real human genome and read its pharmacogenomic findings.', links: [{ text: 'Open in Colab', href: colab('tutorial-variant-interpretation') }] },
+  { art: 'peaks', title: 'GWAS', note: '2 Apr 2026, about 30 min', text: 'Look up a variant across 9 databases, score polygenic risk and fine-map a region.', links: [{ text: 'Open in Colab', href: colab('tutorial-gwas-workshop') }] },
   { art: 'crowd', title: 'Variant interpretation and GWAS, live', note: '22 Apr 2026, online', text: 'Both sessions back to back, with Prof Segun Fatumo. 743 people registered.', links: [{ text: 'Slides', href: deck('agentic-genomics-apr-2026') }] },
   { art: 'fold', title: 'Build your first skill', note: "18 Jun 2026, King's College London", text: 'From nothing to an open pull request in one afternoon, with Cameron Lloyd.', links: [{ text: 'Slides', href: deck('kcl-hackathon-build-your-first-skill-2026') }, { text: 'Tutorial', href: '/docs/tutorials/build-a-skill' }] },
-  { art: 'grid', title: 'RNA-seq: one useful, verifiable skill', note: '26 Sep 2026, about 60 min', text: 'Run a differential expression skill, check the evidence, then make it fail on purpose.', links: [{ text: 'Workshop', href: '/docs/tutorials/rnaseq-de-workshop' }, { text: 'Slides', href: deck('rnaseq-de-workshop') }] },
-  { art: 'flask', title: 'A personal genome at 30x', note: '2026', text: 'Explore 3.7 million SNPs and 8,925 structural variants from one real person.', links: [{ text: 'Workshop', href: '/docs/tutorials/30x-wgs-workshop' }, { text: 'Open in Colab', href: colab('workshop-30x-wgs') }] },
+  { art: 'grid', title: 'RNA-seq: one useful, verifiable skill', note: '26 Sep 2026, about 60 min', text: 'Run a differential expression skill, check the evidence, then make it fail on purpose.', links: [{ text: 'Slides', href: deck('rnaseq-de-workshop') }] },
+  { art: 'flask', title: 'A personal genome at 30x', note: '2026', text: 'Explore 3.7 million SNPs and 8,925 structural variants from one real person.', links: [{ text: 'Open in Colab', href: colab('workshop-30x-wgs') }] },
 ]
 const built = [
   { title: 'PRSGuard', link: '/docs/skills/prs-applicability-gate', text: 'Decides whether a polygenic score may be shown for one person, and says why. One of the winning projects.', note: 'Boston, Sep 2026, by Rinat Rizvanov' },
@@ -227,8 +227,6 @@ Doha hackathon registrations on Luma, 4 Dec 2026, from [the opening talk](/prese
 The slides and notebooks stay up. The Colab ones run in your browser, with nothing to install.
 
 <PixelCards :cards="workshops" layout="poster" />
-
-[See every talk and slide deck](/presentations/)
 
 ## What people built {#work}
 

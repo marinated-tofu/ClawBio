@@ -56,7 +56,6 @@ for (const p of [
   'skills/pharmgx-reporter',
   'reference/skillmd-spec',
   'benchmarks/',
-  'hackathon/berlin/',
   'community/',
 ]) {
   await get(BASE + p, 200, html)

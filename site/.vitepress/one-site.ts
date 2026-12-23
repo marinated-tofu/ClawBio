@@ -18,7 +18,7 @@ const skills = read('./generated/skills.json') as { name: string; title: string;
 const folders = read('./generated/sidebar.json') as Record<string, DefaultTheme.SidebarItem[]>
 
 /** The one navigation (nav.ts): the top bar, the phone menu and the sidebar. */
-const tree = navTree({ skills, skillCount: facts.skillCount, folders, site: join(import.meta.dirname, '..') })
+const tree = navTree({ skills, skillCount: facts.skillCount, folders })
 export const nav = topBar(tree)
 
 function isDeckPage(link: string): boolean {
@@ -59,6 +59,20 @@ const SITE_DIR = join(import.meta.dirname, '..')
 /** Source page -> URL path: home/<page>.md keeps its root URL, every other page moves under docs/. */
 export const rewrite = (page: string): string =>
   page.startsWith('home/') ? page.slice('home/'.length) : `docs/${page}`
+
+/**
+ * Markdown that stays in the repository but is not built: notes for the people working on the site, and the
+ * pages of past events (hackathon guide, talk notes, workshops). The Events page is the one page about
+ * events; redirects/docs.json sends the old addresses there. Paths are relative to site/.
+ */
+export const UNBUILT = [
+  'README.md',
+  'SITE-RULES.md',
+  'hackathon/**',
+  'presentations/**',
+  'tutorials/*-workshop.md',
+  'tutorials/*-workshop-es.md',
+]
 
 /** The root pages' source folder: every page outside it renders under docs/. */
 const HOME_SRC = join(import.meta.dirname, '../home/')
@@ -141,7 +155,7 @@ export function rootPageHead(assets: readonly string[], relativePath: string): H
 }
 
 /**
- * The link every static deck gets in its corner, back to the Presentations page, so a deck opened in
+ * The link every static deck gets in its corner, back to the Events page, so a deck opened in
  * its own tab is never a dead end. Added to the built copy only: the deck files stay as they are.
  */
 const deckBackLink = (href: string): string =>
@@ -153,7 +167,7 @@ const deckBackLink = (href: string): string =>
 export function copyDocsPublic(outDir: string): void {
   cpSync(PUBLIC, join(outDir, 'docs'), { recursive: true })
   const decks = join(outDir, 'docs/presentations')
-  const link = deckBackLink(`${base}docs/presentations/`)
+  const link = deckBackLink(`${base}events/`)
   for (const file of readdirSync(join(PUBLIC, 'presentations'), { recursive: true, encoding: 'utf8' })) {
     if (file.endsWith('.html')) {
       const out = join(decks, file)

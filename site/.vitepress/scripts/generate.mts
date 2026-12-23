@@ -93,11 +93,6 @@ export const MERGED: Record<string, { route: string; fragment?: string; demote?:
   'GENOMEBOOK/README.md': { route: 'research/genomebook', fragment: 'genomebook', demote: true },
   'CONTRIBUTING.md': { route: 'contributing/', fragment: 'contributing' },
   'SECURITY.md': { route: 'reference/security', fragment: 'security', demote: true },
-  'docs/talks/london-bioinformatics-meetup-2026.md': {
-    route: 'presentations/',
-    fragment: 'london-bioinformatics-meetup-2026',
-    demote: true,
-  },
   // `append`: the file's text closes the generated page at `route`, its headings one level down.
   'RETIRED.md': { route: 'guide/concepts/skill-lifecycle', append: true },
   'docs/conversational-interfaces.md': { route: 'guide/how-to/custom-domain-webchat', append: true },
@@ -131,6 +126,7 @@ export const UNPUBLISHED: Record<string, string> = {
   '.github/ISSUE_TEMPLATE/new_skill.md': 'contributing/',
   '.github/PULL_REQUEST_TEMPLATE.md': 'contributing/',
   'templates/SKILL-TEMPLATE.md': 'tutorials/build-a-skill',
+  'docs/talks/london-bioinformatics-meetup-2026.md': 'community/',
 }
 
 /**
@@ -208,10 +204,14 @@ const skillNames = readdirSync(skillsDir)
   .toSorted()
 
 /**
- * Repository paths a link opens on GitHub: their page here (if any) is the one that links to them,
- * so a link to it would go nowhere.
+ * Repository paths a link opens on GitHub: they have no page here, or their page is the one that
+ * links to them, so the link would go nowhere.
  */
-const ON_GITHUB: Record<string, string> = { 'AGENTS.md': `${GH_BLOB}AGENTS.md`, GENOMEBOOK: `${GH_TREE}GENOMEBOOK` }
+const ON_GITHUB: Record<string, string> = {
+  'AGENTS.md': `${GH_BLOB}AGENTS.md`,
+  GENOMEBOOK: `${GH_TREE}GENOMEBOOK`,
+  'docs/talks/london-bioinformatics-meetup-2026.md': `${GH_BLOB}docs/talks/london-bioinformatics-meetup-2026.md`,
+}
 
 /** Unpublished by folder: skills' tool cards, AI evals, prompts and test notes. */
 const UNPUBLISHED_FOLDERS: [RegExp, (m: RegExpExecArray) => string][] = [

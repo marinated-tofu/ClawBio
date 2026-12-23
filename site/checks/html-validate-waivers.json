@@ -34,14 +34,8 @@
     {
       "rule": "no-deprecated-attr",
       "message": "Attribute \"(align|frameborder)\" is deprecated",
-      "file": "(guide/(genomebook/)?readme|research/(agentic-pgx-benchmark|genomebook)|hackathon/index|presentations/latam-genomica-agentica-2026/index)\\.html$",
+      "file": "(guide/(genomebook/)?readme|research/(agentic-pgx-benchmark|genomebook))\\.html$",
       "reason": "Content: raw HTML in repository Markdown (README.md, GENOMEBOOK, hackathon and talk pages); presentational, ignored by assistive technology."
-    },
-    {
-      "rule": "attribute-allowed-values",
-      "message": "Attribute \"width\" has invalid value \"100%\"",
-      "file": "(hackathon/index|presentations/latam-genomica-agentica-2026/index)\\.html$",
-      "reason": "Content: raw HTML in the hackathon and talk Markdown; the browser ignores the invalid width and CSS sizes the element."
     },
     {
       "rule": "heading-level",

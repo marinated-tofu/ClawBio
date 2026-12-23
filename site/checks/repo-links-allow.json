@@ -7,6 +7,10 @@
     {
       "href": "^https://github\\.com/ClawBio/ClawBio/tree/main/GENOMEBOOK$",
       "reason": "The Genomebook page's GitHub button opens the code; its page here is the one with the button."
+    },
+    {
+      "href": "^https://github\\.com/ClawBio/ClawBio/blob/main/docs/talks/london-bioinformatics-meetup-2026\\.md$",
+      "reason": "Notes of a past talk, which the brief names: kept in the repository, not built as a page."
     }
   ]
 }
