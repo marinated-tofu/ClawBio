@@ -41008,17 +41008,17 @@ Skill status badges: &#x20;
 ---
 
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md
-description: locuscompare report.
+url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md
+description: 'locuscompare report: locuscompare report. (expected_output)'
 ---
 
 # locuscompare report
 
 * **Lead variant:** `1_109274968_G_T` (chr1:109274968, ±500 kb)
-* **Exposure:** SORT1 transcript usage in GTEx liver (txrev)
+* **Exposure:** SORT1 plasma sortilin from UKB-PPP European (discovery)
 * **Outcome:** cholesterol in medium VLDL
-* **n\_pairs:** 2648
-* **n\_palindromic_excluded:** 349
+* **n\_pairs:** 4606
+* **n\_palindromic_excluded:** 635
 * **Plot:** 1_109274968_G_T_full_locuscompare.png
 
 ---
@@ -41040,17 +41040,17 @@ description: 'locuscompare report: locuscompare report.'
 ---
 
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md
-description: 'locuscompare report: locuscompare report. (expected_output)'
+url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md
+description: locuscompare report.
 ---
 
 # locuscompare report
 
 * **Lead variant:** `1_109274968_G_T` (chr1:109274968, ±500 kb)
-* **Exposure:** SORT1 plasma sortilin from UKB-PPP European (discovery)
+* **Exposure:** SORT1 transcript usage in GTEx liver (txrev)
 * **Outcome:** cholesterol in medium VLDL
-* **n\_pairs:** 4606
-* **n\_palindromic_excluded:** 635
+* **n\_pairs:** 2648
+* **n\_palindromic_excluded:** 349
 * **Plot:** 1_109274968_G_T_full_locuscompare.png
 
 ---
