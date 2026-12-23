@@ -9,7 +9,6 @@ import pytest
 from inline_snapshot import snapshot
 
 from clawbio.common import demo_runner
-import seq_wrangler as sw
 
 
 def test_load_samplesheet_mixed_se_pe(tmp_path: Path):

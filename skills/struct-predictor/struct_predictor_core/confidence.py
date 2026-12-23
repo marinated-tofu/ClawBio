@@ -106,8 +106,10 @@ def _read_atom_site_columns(cif_path: Path) -> dict[str, list[str]]:
                 break
             continue
         tokens = s.split()
-        for lc_name, idx in wanted_idx.items():
-            if idx < len(tokens):
+        # A cut-off row is left out whole: taking only the columns it has would shift the
+        # others, and every later residue would get another atom's confidence.
+        if len(tokens) > max(wanted_idx.values(), default=0):
+            for lc_name, idx in wanted_idx.items():
                 result[WANTED_ORIG[lc_name]].append(tokens[idx])
 
     return result

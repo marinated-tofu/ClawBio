@@ -60,7 +60,7 @@ class TestDemoMode:
             yield
 
     def test_demo_creates_output_files(self, tmp_path):
-        result = flow_bio.run_demo(tmp_path, username="u", password="p")
+        flow_bio.run_demo(tmp_path, username="u", password="p")
         assert (tmp_path / "result.json").exists()
         assert (tmp_path / "report.md").exists()
         assert (tmp_path / "reproducibility" / "commands.sh").exists()

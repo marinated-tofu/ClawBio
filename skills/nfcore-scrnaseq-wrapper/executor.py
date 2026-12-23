@@ -172,7 +172,7 @@ def execute_nextflow(
                 message="Nextflow execution timed out.",
                 fix="Increase resources, inspect the pipeline, or retry with a smaller dataset.",
                 details={"timeout_seconds": timeout_seconds},
-            )
+            ) from None
 
     if exit_code != 0:
         raise SkillError(

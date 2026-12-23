@@ -392,7 +392,7 @@ def build_repro_command_args(output_dir: Path, *, args) -> dict[str, str | None]
     command_args["--profile"] = getattr(args, "profile", "")
     command_args["--pipeline-version"] = getattr(args, "pipeline_version", "")
     if getattr(args, "pipeline_local", None):
-        command_args["--pipeline-local"] = Path(getattr(args, "pipeline_local")).expanduser().resolve().as_posix()
+        command_args["--pipeline-local"] = Path(args.pipeline_local).expanduser().resolve().as_posix()
     if getattr(args, "demo", False):
         command_args["--demo"] = None
     elif not getattr(args, "_noinput", False):

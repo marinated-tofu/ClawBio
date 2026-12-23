@@ -54,6 +54,27 @@ def test_validate_read_only_sql_rejects_unsafe_queries(query: str, expected: str
         skill.validate_read_only_sql(query)
 
 
+@pytest.mark.parametrize(
+    "query",
+    [
+        "SELECT '--'; DROP TABLE d.t",
+        "SELECT '/*'; DROP TABLE d.t; SELECT '*/'",
+        'SELECT "a\\"--" ; DELETE FROM d.t WHERE TRUE',
+        "SELECT 1 # it's\n; DROP TABLE d.t -- '",
+        "SELECT '''it's --'''; DROP TABLE d.t",
+    ],
+)
+def test_a_comment_mark_inside_a_string_hides_no_second_statement(query: str):
+    with pytest.raises(skill.QueryValidationError, match="Multiple SQL statements"):
+        skill.validate_read_only_sql(query)
+
+
+def test_quoted_text_and_comments_may_hold_anything():
+    for query in ("SELECT 'DROP; -- it' AS x", "SELECT 1 /* DROP TABLE t; */", "SELECT 1 # DELETE;\n"):
+        assert skill.validate_read_only_sql(query) == query.strip()
+    assert skill.validate_read_only_sql("SELECT 1; -- done") == "SELECT 1"
+
+
 def test_parse_scalar_param_valid_types():
     string_param = skill.parse_scalar_param("gene=STRING:TP53")
     int_param = skill.parse_scalar_param("limit=INT64:5")

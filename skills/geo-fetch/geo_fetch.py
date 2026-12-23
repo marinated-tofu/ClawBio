@@ -173,7 +173,8 @@ def _install_demo_transport() -> None:
     one real run rather than a single payload. That keeps `--demo` on the real
     parsing path for all six commands.
     """
-    recorded = json.loads(gzip.open(DEMO_HTTP, "rt", encoding="utf-8").read())
+    with gzip.open(DEMO_HTTP, "rt", encoding="utf-8") as fixture:
+        recorded = json.load(fixture)
 
     def _offline_get(url: str, retries: int = 3) -> bytes:
         if url in recorded:

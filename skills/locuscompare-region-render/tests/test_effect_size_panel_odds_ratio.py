@@ -25,7 +25,7 @@ import pytest
 SKILL_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL_DIR))
 
-import locuscompare_region_render  # noqa: E402  (puts the sibling skills on sys.path)
+import locuscompare_region_render  # noqa: E402, F401  (puts the sibling skills on sys.path)
 import regional_plot  # noqa: E402
 from _prefetched import (  # noqa: E402
     PrefetchedEQTLClient,

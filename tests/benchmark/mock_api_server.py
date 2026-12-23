@@ -249,9 +249,9 @@ class MockAPIHandler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(body, indent=2).encode())
 
     def do_POST(self):
-        # Read body for potential GraphQL (Open Targets)
+        # The body (a GraphQL query, for Open Targets) is read off the socket but not used.
         content_length = int(self.headers.get("Content-Length", 0))
-        body = self.rfile.read(content_length) if content_length else b""
+        self.rfile.read(content_length)
 
         parsed = urlparse(self.path)
         path_parts = [p for p in parsed.path.split("/") if p]
@@ -268,7 +268,6 @@ class MockAPIHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format, *args):
         """Suppress request logging in CI."""
-        pass
 
 
 # ---------------------------------------------------------------------------

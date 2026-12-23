@@ -313,7 +313,7 @@ def read_outcome_file(data_path: str, index_path: str, cols: Columns | Callable[
         # that did not happen: one unreadable outcome, never a crashed lookup.
         return RawRecord(S.ST_UNREACHABLE, route=route,
                          detail=f"local read failed ({type(e).__name__}: {e.strerror or e})")
-    records = [dict(zip(header, f)) for f in hits if len(f) == len(header)]
+    records = [dict(zip(header, f, strict=True)) for f in hits if len(f) == len(header)]
     if hits and not records:
         return RawRecord(S.ST_RECORD_UNPARSABLE, route=route,
                          detail=f"{len(hits)} record(s) at the position with a field count "

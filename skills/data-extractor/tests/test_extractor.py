@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import csv
+import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,7 +19,9 @@ if str(_SKILL_DIR) not in sys.path:
 
 def test_models_import():
     """Test that core models can be imported."""
-    from data_extractor_core.models import PlotType, Confidence, Figure, DataSeries, ExtractedData
+    from data_extractor_core.models import (  # noqa: F401  (importing them is the test)
+        PlotType, Confidence, Figure, DataSeries, ExtractedData,
+    )
 
     assert PlotType.BAR.value == "bar"
     assert Confidence.HIGH.value == "high"
@@ -67,7 +73,7 @@ def test_extracted_data_model():
 
 def test_cv_calibration_import():
     """Test that cv_calibration module can be imported."""
-    from data_extractor_core.cv_calibration import (
+    from data_extractor_core.cv_calibration import (  # noqa: F401  (importing them is the test)
         PlotRegion, DetectedMarker, DetectedBar, CalibrationResult,
         calibrate_image, format_calibration_prompt,
     )
@@ -80,7 +86,7 @@ def test_cv_calibration_import():
 
 def test_digitizer_prompts():
     """Test that digitizer prompts are defined."""
-    from data_extractor_core.digitizer import BASE_PROMPT, PLOT_GUIDANCE, DEFAULT_GUIDANCE
+    from data_extractor_core.digitizer import BASE_PROMPT, PLOT_GUIDANCE, DEFAULT_GUIDANCE  # noqa: F401
 
     assert "STEP 1" in BASE_PROMPT
     assert "STEP 4" in BASE_PROMPT
@@ -179,3 +185,79 @@ def test_validate_extraction():
     )
     validated2 = validate_extraction(result2)
     assert "outside axis range" in (validated2.notes or "")
+
+
+# Text from a figure that would run as code if the page, or the copied pandas code, took it as it is.
+_HOSTILE = "<img src=x onerror=alert(1)>\"'\nimport os, \"b\""
+
+# Runs web/app.js without a browser and prints what it makes of a hostile result.
+_PAGE_SCRIPT = """
+const fs = require("fs"), vm = require("vm");
+const { file, text, types } = JSON.parse(fs.readFileSync(0, "utf8"));
+const made = { blobs: [], code: "" };
+const page = {
+    window: { addEventListener() {} },
+    document: { addEventListener() {}, createElement: () => ({ click() {} }), getElementById: () => page.status },
+    navigator: { clipboard: { writeText: (code) => { made.code = code; return { then() {} }; } } },
+    URL: { createObjectURL: () => "", revokeObjectURL() {} },
+    Blob: class { constructor(parts) { made.blobs.push(parts.join("")); } },
+    status: {},
+};
+vm.createContext(page);
+vm.runInContext(fs.readFileSync(file, "utf8"), page);
+const result = (plot_type) => ({
+    figure_id: text, title: text, plot_type, confidence: text, notes: text, legend_text: text,
+    text_mentions: [text], x_label: text, y_label: text, x_unit: text, y_unit: text,
+    series: [
+        { name: text, x_values: [text, "2"], y_values: [1, 2], error_bars_lower: [1, 1], error_bars_upper: [1, 1] },
+        { name: "b", x_values: [1, 2], y_values: [3, 4] },
+    ],
+});
+made.html = types.map((type) => page._buildResultHtml(result(type), 0)).concat(page._buildResultHtml(result(text), 0));
+page.setStatus("viewer-status", text, "error");
+made.html.push(page.status.innerHTML);
+page.extractedResults = [result("bar")];
+page.downloadFigureCsv(0);
+page.exportAllCsv();
+page.copyPandasCode();
+console.log(JSON.stringify(made));
+"""
+
+
+@pytest.fixture(scope="module")
+def page_output():
+    """What the web page makes of a figure whose every text field is hostile."""
+    from data_extractor_core.models import PlotType
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("needs Node.js to run web/app.js")
+    given = {"file": str(_SKILL_DIR / "web" / "app.js"), "text": _HOSTILE, "types": [t.value for t in PlotType]}
+    run = subprocess.run(
+        [node, "-e", _PAGE_SCRIPT], input=json.dumps(given), capture_output=True, text=True, timeout=60, check=True
+    )
+    return json.loads(run.stdout)
+
+
+def test_page_shows_paper_text_as_text(page_output):
+    """No text from a figure becomes markup, in the results, the previews or the status line."""
+    for html in page_output["html"]:
+        assert "&lt;img" in html
+        assert "<img" not in html
+        assert 'data-series="<' not in html
+
+
+def test_csv_export_keeps_its_columns(page_output):
+    """Commas, quotes and line breaks in a name stay in their own cell."""
+    figure, everything = (list(csv.reader(blob.splitlines(keepends=True))) for blob in page_output["blobs"])
+    assert {len(row) for row in figure} == {5}
+    assert {len(row) for row in everything} == {7}
+    assert figure[1][0] == _HOSTILE
+
+
+def test_copied_pandas_code_runs_nothing_from_the_paper(page_output):
+    """The copied code only defines tables: a title cannot add a statement."""
+    import ast
+
+    kinds = [type(node) for node in ast.parse(page_output["code"]).body]
+    assert kinds == [ast.Import, ast.Assign, ast.Assign]

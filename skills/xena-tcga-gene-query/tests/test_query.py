@@ -5,7 +5,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPT = SKILL_DIR / "scripts" / "query_tcga_api.py"
@@ -147,7 +146,7 @@ def test_reproducibility_run_json_is_valid(tmp_path):
 def test_demo_with_json_flag(tmp_path):
     """--demo --json prints only raw JSON (no summary) to stdout."""
     out = tmp_path / "demo_out"
-    result = run_cli(["--demo", "--json", "--output", str(out)])
+    run_cli(["--demo", "--json", "--output", str(out)])
     # Should still produce file outputs
     assert (out / "report.md").exists()
 

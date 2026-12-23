@@ -341,7 +341,7 @@ def md5_by_url(runs, urls):
         sums = r.get("fastq_md5", "").split(";")
         if len(links) != len(sums):
             continue
-        for link, md5 in zip(links, sums):
+        for link, md5 in zip(links, sums, strict=True):
             url = to_https(link)
             if url in wanted and md5:
                 out[url] = md5

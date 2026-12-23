@@ -79,7 +79,7 @@ def parse_23andme(filepath: str) -> dict:
             parts = line.split("\t")
             if len(parts) < 4:
                 continue
-            rsid, chrom, pos, genotype = parts[0], parts[1], parts[2], parts[3]
+            rsid, genotype = parts[0], parts[3]
             if rsid.startswith("rs"):
                 genotypes[rsid] = genotype.replace("-", "")
     return genotypes
@@ -131,7 +131,7 @@ def parse_myheritage(filepath: str) -> dict:
 def parse_vcf(filepath: str) -> dict:
     """Parse VCF file, extracting GT field. Returns {rsid: genotype_bases}."""
     genotypes = {}
-    chrom_col, pos_col, id_col, ref_col, alt_col, gt_col = 0, 1, 2, 3, 4, 9
+    id_col, ref_col, alt_col, gt_col = 2, 3, 4, 9
 
     with open(filepath, encoding="utf-8", errors="replace") as f:
         for line in f:

@@ -546,7 +546,7 @@ def _validate_status(row: dict[str, str], line_number: int) -> int:
             message=f"Invalid value for `status`: '{raw}'.",
             fix="Use 0 (normal) or 1 (tumor).",
             details={"line": line_number, "status": raw},
-        )
+        ) from None
     if value not in SUPPORTED_STATUS:
         raise SkillError(
             stage="validation",
@@ -571,7 +571,7 @@ def _validate_contamination(row: dict[str, str], line_number: int) -> float | No
             message=f"Invalid value for `contamination`: '{raw}'.",
             fix="Provide a float between 0 and 1 (e.g. 0.05).",
             details={"line": line_number, "contamination": raw},
-        )
+        ) from None
     if not (0.0 <= value <= 1.0):
         raise SkillError(
             stage="validation",

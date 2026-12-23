@@ -125,6 +125,15 @@ def test_http_server_importable() -> None:
     assert "/analyse-cohort" in routes
     assert "/demo" in routes
 
+    # A graph name is part of the output path, so one that leaves the folder is refused.
+    import pytest
+    from pydantic import ValidationError
+
+    assert mod.QueryRequest(graph="ppi_v2", cypher="RETURN 1").graph == "ppi_v2"
+    for graph in ("x/../../../etc", "..", "a b", ""):
+        with pytest.raises(ValidationError):
+            mod.QueryRequest(graph=graph, cypher="RETURN 1")
+
 
 def test_reference_docs_shipped() -> None:
     ref = SKILL_ROOT / "reference"

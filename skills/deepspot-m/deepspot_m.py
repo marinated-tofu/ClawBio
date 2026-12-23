@@ -15,6 +15,7 @@ import argparse
 import csv
 import datetime
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -241,7 +242,7 @@ def validate_mpp(value: float) -> float:
     """Reject a declared pixel size that cannot describe an image."""
     if value is None:
         return value
-    if not (value > 0) or value != value or value in (float("inf"), float("-inf")):
+    if not (value > 0) or not math.isfinite(value):
         raise ValueError(f"--mpp must be a positive number of microns per pixel, got {value}.")
     return value
 
@@ -479,7 +480,7 @@ def predict_expression(
             "either vanish or take another gene's value."
         )
 
-    scored = dict(zip(ordered, scores))
+    scored = dict(zip(ordered, scores, strict=True))
     # Back into the order the caller asked for; `ordered` was the panel's order.
     return {gene: scored[gene] for gene in canonical}
 

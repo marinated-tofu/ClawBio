@@ -20,7 +20,6 @@ import json
 import sys
 import time
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -220,7 +219,6 @@ def run_method_susieinf(
     credsets = cred_inf(result["alpha"], R=ld, coverage=0.95, purity=0.5)
     elapsed = time.time() - t0
 
-    rsid_to_idx = {r: i for i, r in enumerate(sumstats["rsid"])}
     cs_indices = sorted({
         i
         for cs in credsets

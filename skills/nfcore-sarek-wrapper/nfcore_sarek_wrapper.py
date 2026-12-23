@@ -342,7 +342,7 @@ def _timeout_hours(value: str) -> float:
     except (TypeError, ValueError):
         raise argparse.ArgumentTypeError(
             f"--timeout-hours must be a number, got {value!r}"
-        )
+        ) from None
     if hours < 0:
         raise argparse.ArgumentTypeError(
             "--timeout-hours must be >= 0 (0 disables the timeout)"

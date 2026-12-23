@@ -1743,7 +1743,7 @@ def _gtf(tmp_path, chrom="chr2", gz=False):
     lines = [f"{chrom}\tTEST\tgene\t1000\t5000\t.\t+\t.\tgene_id \"G1\"; gene_name \"GENEA\";",
              f"{chrom}\tTEST\texon\t1000\t1500\t.\t+\t.\tgene_id \"G1\"; transcript_id \"T1\"; gene_name \"GENEA\";",
              f"{chrom}\tTEST\tgene\t900000\t905000\t.\t+\t.\tgene_id \"G2\"; gene_name \"FARAWAY\";",
-             f"chr9\tTEST\tgene\t1000\t5000\t.\t+\t.\tgene_id \"G3\"; gene_name \"OTHERCHROM\";"]
+             "chr9\tTEST\tgene\t1000\t5000\t.\t+\t.\tgene_id \"G3\"; gene_name \"OTHERCHROM\";"]
     p = tmp_path / ("genes.gtf.gz" if gz else "genes.gtf")
     import gzip
     (gzip.open(p, "wt") if gz else open(p, "w")).write("#comment\n" + "\n".join(lines) + "\n")
