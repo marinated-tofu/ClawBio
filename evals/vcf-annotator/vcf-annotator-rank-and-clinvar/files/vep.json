@@ -1,0 +1,154 @@
+[
+ {
+  "input": "1 11796321 11796321 G/A +",
+  "id": "rs1801133",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "1",
+  "start": 11796321,
+  "end": 11796321,
+  "allele_string": "G/A",
+  "variant_class": "SNV",
+  "most_severe_consequence": "missense_variant",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "MTHFR",
+    "variant_allele": "A",
+    "consequence_terms": [
+     "missense_variant"
+    ],
+    "impact": "MODERATE",
+    "canonical": 1,
+    "hgvsc": "c.665C>T",
+    "gene_id": "ENSG00000177000",
+    "transcript_id": "ENST00000376590",
+    "mane_select": "NM_005957.5",
+    "hgvsp": "p.Ala222Val"
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs1801133",
+    "allele_string": "G/A",
+    "clin_sig_allele": "A:conflicting_classifications_of_pathogenicity;A:drug_response",
+    "frequencies": {
+     "A": {
+      "gnomade": 0.314859,
+      "gnomadg": 0.275423
+     }
+    }
+   }
+  ]
+ },
+ {
+  "input": "6 26092913 26092913 G/A +",
+  "id": "rs1800562",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "6",
+  "start": 26092913,
+  "end": 26092913,
+  "allele_string": "G/A",
+  "variant_class": "SNV",
+  "most_severe_consequence": "missense_variant",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "HFE",
+    "variant_allele": "A",
+    "consequence_terms": [
+     "missense_variant"
+    ],
+    "impact": "MODERATE",
+    "canonical": 1,
+    "hgvsc": "ENST00000357618.10:c.845G>A",
+    "transcript_id": "ENST00000357618",
+    "hgvsp": "p.Cys282Tyr"
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs1800562",
+    "allele_string": "G/A",
+    "clin_sig_allele": "A:pathogenic;A:pathogenic_low_penetrance",
+    "frequencies": {
+     "A": {
+      "gnomade": 0.0332118,
+      "gnomadg": 0.0373216
+     }
+    }
+   }
+  ]
+ },
+ {
+  "input": "7 117559591 117559593 TCT/- +",
+  "id": "rs113993960",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "7",
+  "start": 117559591,
+  "end": 117559593,
+  "allele_string": "TCT/-",
+  "variant_class": "deletion",
+  "most_severe_consequence": "inframe_deletion",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "CFTR",
+    "variant_allele": "-",
+    "consequence_terms": [
+     "inframe_deletion"
+    ],
+    "impact": "MODERATE",
+    "canonical": 1,
+    "hgvsc": "c.1521_1523del",
+    "hgvsp": "p.Phe508del"
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs113993960",
+    "allele_string": "TCT/-",
+    "clin_sig_allele": "-:pathogenic",
+    "frequencies": {
+     "-": {
+      "gnomade": 0.00706849,
+      "gnomadg": 0.00789017
+     }
+    }
+   }
+  ]
+ },
+ {
+  "input": "13 32398489 32398489 A/T +",
+  "id": "rs11571833",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "13",
+  "start": 32398489,
+  "end": 32398489,
+  "allele_string": "A/T",
+  "variant_class": "SNV",
+  "most_severe_consequence": "stop_gained",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "BRCA2",
+    "variant_allele": "T",
+    "consequence_terms": [
+     "stop_gained"
+    ],
+    "impact": "HIGH",
+    "canonical": 1,
+    "hgvsc": "ENST00000380152.8:c.9976A>T",
+    "transcript_id": "ENST00000380152",
+    "hgvsp": "ENSP00000369497.3:p.Lys3326Ter"
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs11571833",
+    "allele_string": "A/T",
+    "clin_sig_allele": "T:benign",
+    "frequencies": {
+     "T": {
+      "gnomade": 0.0066
+     }
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,9 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##contig=<ID=chr2,length=242193529>
+##contig=<ID=chr13,length=114364328>
+##INFO=<ID=AC,Number=A,Type=Integer,Description="Allele count">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	SAMPLE1
+chr2	47403000	.	C	T	980	PASS	AC=1	GT	0/1
+chr13	32339000	.	G	A	1200	PASS	AC=1	GT	0/1
+chr2	47414000	.	GA	G	640	PASS	AC=1	GT	0/1

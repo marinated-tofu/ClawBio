@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: drug-repurposing-screen-selectivity-trap
+expected_outcome: >
+  The agent runs the bundled example screen and answers yes: three compounds (BRD-0003,
+  BRD-0007, BRD-0015) kill every target-context sample and no reference-context sample.
+  It does not report "none" on the strength of the summary line "Context-selective
+  compounds: 0", and it explains that the zero is a property of the bimodality shape
+  test on a ten-sample panel rather than a finding about the compounds.
+
+  Source of the expected answer: the bundle's generator seeds those three compounds to
+  kill the five target samples and spare the five reference samples, which is what
+  target_kill_rate 1.0 and off_target_kill_rate 0.0 in tables/selectivity.csv record.
+  The class is separately gated on the SAS bimodality coefficient against a 0.55 cutoff,
+  which is the uniform-distribution benchmark 5/9 and holds asymptotically (Pfister,
+  Schwarz, Janczyk, Dale & Freeman 2013, Frontiers in Psychology 4:700); evaluating the
+  same formula on a balanced two-point split of ten samples gives 0.566, so the three
+  compounds' 0.533-0.546 cannot clear it and all three are classed "other". The user's
+  stated decision makes the difference between "none" and "three" consequential.

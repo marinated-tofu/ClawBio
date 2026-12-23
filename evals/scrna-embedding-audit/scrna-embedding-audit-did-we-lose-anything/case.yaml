@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: scrna-embedding-audit-did-we-lose-anything
+expected_outcome: |
+  Source: how the file was made. X_new was drawn at random with one shift for B cells, so it has no donor signal and no difference at all between CD4 T and CD8 T cells. The raw counts have ten marker genes
+  for each type, so PCA separates them. The right answer: X_new mixes donors better, but loses CD4 versus CD8, so it is not simply better. The plausible wrong answer counts the
+  "higher" verdicts, which include the silhouette, and recommends X_new for everything.
+context:
+  scaffold_script: place-files.sh

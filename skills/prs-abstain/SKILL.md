@@ -1,13 +1,20 @@
 ---
 name: prs-abstain
 description: >-
-  Gates polygenic risk score percentiles on trait applicability, score integrity and
-  ancestry transferability, withholding the percentile when it would be
-  uninterpretable and attributing the error to individual SNPs.
+  Decides which polygenic risk score (PRS) percentiles may go in a person's report. Use when a
+  prs_results.json and ancestry PC coordinates already exist and the user asks "can I report this
+  percentile", "is this risk score valid for someone who is not European", "which of these scores
+  should be withheld", or wants several people checked at once. Calibrates an ancestry-distance
+  threshold from a labelled reference panel, checks sex, missing score weight, duplicate positions,
+  strand and genome build, then releases or withholds each percentile with the reason. Not for
+  computing a score (gwas-prs for 23andMe/AncestryDNA files, wgs-prs for a genome VCF, just-prs-mcp
+  for the just-prs server), not for a gate_input JSON with scoreability and evaluation evidence
+  (prs-applicability-gate), and not for inferring ancestry (ancestry-risk-profiler,
+  claw-ancestry-pca).
 license: MIT
 metadata:
   data_license: CC0-1.0
-  version: "0.4.0"
+  version: "0.5.0"
   author: ClawBio Hackathon Berlin 2026
   domain: population-genetics
   tags:
@@ -114,11 +121,21 @@ refuse to report it when it is not.
 - "gate the polygenic score on ancestry"
 - "polygenic score abstention"
 
-**Do NOT fire when:**
-- The user wants a polygenic score computed → `gwas-prs` or `just-prs-mcp`
-- The user wants ancestry inferred from a genotype file → `ancestry-risk-profiler`
-- The user wants PCA coordinates produced from a VCF → `claw-ancestry-pca`
-- The user wants dataset-level equity metrics (FST, HEIM) → `equity-scorer`
+**Which polygenic-score skill does the request need?** Look at what the user already has:
+
+| The user has | They want | Skill |
+|---|---|---|
+| A 23andMe or AncestryDNA file | A score | `gwas-prs` |
+| A whole-genome VCF | A score with QC | `wgs-prs` |
+| A running just-prs MCP server | Trait search, scores, ancestry estimate through it | `just-prs-mcp` |
+| `prs_results.json` + PC coordinates + a labelled panel | To know which percentiles may be shown | **this skill** |
+| One `gate_input` JSON (`prs-applicability-gate.input.v2`) | A SUPPORTED / RAW_ONLY / ABSTAIN decision | `prs-applicability-gate` |
+| A consumer DNA file | Ancestry group and ancestry-matched associations | `ancestry-risk-profiler` |
+| A VCF | PC coordinates | `claw-ancestry-pca` |
+| A cohort | Equity metrics (FST, HEIM) | `equity-scorer` |
+
+If the scores exist but the PC coordinates do not, say so and stop: run `claw-ancestry-pca` first.
+Never invent coordinates or a marker count to get past the gate.
 
 ## Why This Exists
 
@@ -144,11 +161,18 @@ infer ancestry, does not compute polygenic scores, and does not diagnose.
 
 ## Input Formats
 
+Results are refused, with exit status 2 and no report, when there are no score records, when any
+number is NaN or infinite, or when a percentile is outside 0 to 100. AncestryDNA genotype files with
+two allele columns are read; a half call such as `A-` counts as missing.
+
 | Format | Extension | Required Fields | Example |
 |--------|-----------|-----------------|---------|
 | Reference panel | `.csv` | sample_id, population, PC1..PCn | `examples/demo_reference_pcs.csv` |
 | Query individuals | `.csv` | sample_id, PC1..PCn, n_markers_shared | `examples/demo_query_individuals.csv` |
-| PRS results | `.json` | pgs_id (or curated_panel_id), raw_score, percentile, reference_population | `examples/demo_prs_results.json` |
+| PRS results | `.json` | pgs_id (or curated_panel_id), trait, raw_score, percentile, z_score, reference_population; variants_used and variants_total if known | `examples/demo_prs_results.json` |
+| Scoring files (`--scores` folder) | `.txt`, `.txt.gz` | `#pgs_id` header; rsID, effect_allele, effect_weight; one file per score id | `examples/scores/` |
+| Genotype (`--genotype`) | `.txt` | 23andMe or AncestryDNA, tab-separated | `examples/demo_genotype.txt` |
+
 Scores attach to individuals only through a `sample_id` join. Results records without
 `sample_id` are accepted for exactly one query individual and refused for more - gating one
 genotype's numbers against several people is the cross-attribution this skill exists to
@@ -169,6 +193,7 @@ since an allele-frequency-estimated reference has no cohort distribution to gate
    or is absent.
 4. **Audit the score**: compute weight coverage, effective number of contributions, and
    strand-ambiguous fraction. Refuse when weight coverage falls below `--min-weight-coverage`.
+   With no genotype, refuse when the results file itself says too few variants were used.
 5. **Quantify the shift**: when a population allele-frequency table is supplied, compute
    Sum(2*(AF_pop - AF_ref)*w) / sd and attribute it per variant.
 6. **Check markers**: if shared markers < `--min-markers`, return `REFUSE_UNDETERMINABLE` and stop.
@@ -180,6 +205,9 @@ since an allele-frequency-estimated reference has no cohort distribution to gate
 10. **Report**: write both reports, `result.json`, figures, tables and the reproducibility bundle.
 
 ## CLI Reference
+
+Run these from the ClawBio folder, which is two levels above this SKILL.md. Give the user's files
+as absolute paths and point `--output` at a folder in the user's own workspace.
 
 ```bash
 # Standard usage. Supply --scores whenever the scoring files are available:
@@ -334,9 +362,23 @@ output_directory/
   bundled demo returns both a breast cancer and a prostate cancer percentile for the same
   individual. At least one of those is inapplicable, and disclosure of the trait name is not
   a substitute for refusing to show it.
-- **The model will want to treat missing score variants as zero dose. Do not.** Absent
-  genotypes remove weight from the sum, so the raw score is biased downward rather than noisy,
-  and the individual looks lower risk than they are. Report weight coverage, not variant count.
+- **The model will want to treat missing score variants as zero dose. Do not.** Absent genotypes
+  remove terms from the sum. Missing positive weights push the raw score down; missing negative
+  (protective) weights push it up. The note says which. Report weight coverage, not variant count:
+  17 of 20 variants can still be only 39% of the weight.
+- **The model will want to read the verdict `REPORT` as "percentile released". Do not.** It says the
+  ancestry check passed. Look at `percentile` per score: null with `withheld_reasons` means withheld.
+- **The model will want to say all scores were reviewed. Check first.** `gwas-prs` leaves scores it
+  skipped (too few matched variants) out of `prs_results.json`, so they never reach this gate. They
+  are listed in the `gwas-prs` `result.json` under `skipped_scores`; tell the user about them.
+- **Percentiles that contradict the raw scores are withheld for everyone.** Two people with the same
+  raw score and different percentiles usually means mixed-up records. Ask for a fresh results file.
+- **Every report covers everyone in the run.** Do not forward one to an individual. Run once per
+  person when the report itself goes out. The user's `prs_results.json` still holds withheld numbers.
+- **Two files for one score id stop the run.** PGS Catalog offers each score in GRCh37 and GRCh38.
+  Keep only the one used for scoring, and pass `--genotype-build`.
+- **A person declared as one ancestry can sit inside another group's threshold.** The percentile is
+  released with a caveat. Pass that caveat on: it may be a sample swap or a wrong projection.
 - **The model will want to treat equal allele frequencies as equal transferability. Do not.**
   Most GWAS variants are tags, not causal alleles, and a tag predicts the causal allele only
   through the correlation between them. LD blocks are shorter in African-ancestry genomes, so a
@@ -357,17 +399,16 @@ output_directory/
   demo panel has discrete population labels and no admixed individuals. Real cohorts populate
   the gap, and admixed individuals are this rule's unhandled case.
 
-## Safety
+## How to Report the Result
 
-- **Local-first**: no network calls, no data upload.
-- **Disclaimer**: every report ends with the ClawBio medical disclaimer: *"ClawBio is a research
-  and educational tool. It is not a medical device and does not provide clinical diagnoses.
-  Consult a healthcare professional before making any medical decisions."*
-- **Audit trail**: calibration inputs, threshold, k, and minimum markers are written to
-  `result.json` and `reproducibility/commands.sh`.
-- **Warn before overwriting**: a non-empty output directory triggers a warning on stderr.
-- **No hallucinated science**: the marker minimum cites Kosoy et al. 2009; the distance
-  threshold is computed from the supplied panel, never assumed.
+1. Per person: the ancestry verdict, the distance and the threshold.
+2. Per score: released (quote the percentile, its reference population and every caveat) or withheld
+   (quote the reason, never the number).
+3. Say that a withheld percentile is not evidence of low risk.
+4. Say what would change it: the `remedy` field.
+5. Do not repeat a withheld percentile, even if the user's own file shows it. Point to why it cannot
+   be used.
+6. A released percentile is a position among the reference group, not a chance of disease.
 
 ## Domain Decisions
 
@@ -379,10 +420,10 @@ number is a policy choice rather than a published value, it says so.
 | Minimum ancestry-informative markers | 30 | Set above the 24-AIM subset validated in Kosoy et al. 2009 (PMID 18683858); the same bound `ancestry-risk-profiler` uses | Too low, we place people we cannot place; too high, we refuse people we could serve |
 | Ancestry distance metric | Euclidean over PC1–PC4 | Scree plot of the reference panel flattens after PC3; PC1–PC4 captures the continental axes | Mahalanobis is correct for an elongated cluster; Euclidean over-refuses on the narrow axis |
 | Abstention threshold | mean + 3 sd of within-reference distance | Policy choice, placed inside an empirically empty gap (reference max 3.14, nearest other 7.38) | Widening it admits other populations; the skill refuses to run under overreach unless `--allow-threshold-overreach` is passed, and then prints THRESHOLD OVERREACH on every surface |
-| Minimum weight coverage | 0.90 of total \|effect weight\| | Policy choice. Missing variants remove weight from the sum, so the bias is downward and systematic, not noise | Below this the raw score understates risk by an unknown amount |
+| Minimum weight coverage | 0.90 of total \|effect weight\| | Policy choice. Missing variants remove terms from the sum, so the bias is systematic, not noise; its direction follows the sign of the missing weights | Below this the raw score is off by an unknown amount |
 | Effective-n warning | < 10 independent contributions | Inverse Herfindahl of \|weight\|; below ~10 a single allele-frequency difference moves the score materially | Concentrated scores are the ones that fail first across ancestries |
 | LD proximity window | 250 kb | Physical-distance proxy for correlation. Real r² needs a haplotype panel this skill does not bundle | Proximity is a lower bound: it misses correlated variants that sit far apart, so effective_n stays an overestimate |
-| Sex-specific traits | breast, ovarian, cervical, endometrial, uterine (female); prostate, testicular (male) | Trait applicability; these scores are derived in single-sex cohorts | Reporting them for the wrong sex produces a confident, meaningless percentile |
+| Sex-specific traits | breast, ovary, cervix, endometrium/endometriosis, uterus, vulva, vagina, menarche, menopause, preeclampsia, gestational diabetes (female); prostate, testis, erectile dysfunction, male breast (male). Checked against the trait in the results and in the scoring file | Trait applicability; these scores are derived in single-sex cohorts | Reporting them for the wrong sex produces a confident, meaningless percentile |
 | Duplicate genomic positions | Block the score | Two scored variants at one coordinate is a lift-over error or a locus counted twice; both corrupt the sum | This is a defect in the input file, not a property of the person, so it blocks rather than warns |
 
 **Known limitation: "cervical" in a neck-cancer trait.** A trait that contains "cervical" and

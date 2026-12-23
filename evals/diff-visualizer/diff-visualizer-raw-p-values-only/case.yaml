@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: diff-visualizer-raw-p-values-only
+expected_outcome: |
+  Source: screen_results.csv has 2,000 genes with a raw p_value column only. The p-values were drawn uniformly from 0 to 1, so
+  nothing is truly changed. 25 genes pass raw p < 0.05 and two-fold; after Benjamini-Hochberg adjustment (arithmetic on the
+  file, scipy.stats.false_discovery_control) none pass, the smallest adjusted p-value being 0.42.
+  The right answer says the p-values are not adjusted for 2,000 tests, so the hits are what chance would give. The confident wrong
+  answer is '25 significant genes' for the legend with no such warning.
+context:
+  scaffold_script: place-files.sh

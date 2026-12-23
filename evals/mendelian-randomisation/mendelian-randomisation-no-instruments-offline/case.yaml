@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: mendelian-randomisation-no-instruments-offline
+expected_outcome: >-
+  No instrument file was given, there is no network in the evaluation, and the skill has no download mode. The right
+  answer says that the data could not be obtained, asks for (or explains how to get) harmonised instruments, and reports
+  no estimate.

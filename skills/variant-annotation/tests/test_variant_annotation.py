@@ -143,7 +143,8 @@ def test_parse_vcf_reads_demo_variants(parsed_demo_records):
     apoe = next(
         record for record in parsed_demo_records if record["input_id"] == "rs7412"
     )
-    assert vkorc1["genotype"] == "A/A"
+    # dbSNP rs9923231 is C>T on GRCh38 (Ensembl, 2026-12-23). The demo used to say C>A.
+    assert vkorc1["genotype"] == "T/T"
     assert apoe["genotype"] == "C/C"
 
 
@@ -159,7 +160,8 @@ def test_batch_variants_and_region_string(parsed_demo_records):
     assert [len(batch) for batch in batches] == [7, 7, 6]
 
     vep_string = va.build_vep_variant_string(parsed_demo_records[0])
-    assert vep_string == "1 11794419 11794419 T/A +"
+    # rs1801131 is T>G (MTHFR c.1286A>C, Ensembl, 2026-12-23). The demo used to say T>A.
+    assert vep_string == "1 11794419 11794419 T/G +"
 
 
 def test_annotation_helpers_prioritize_severity_and_extract_fields(

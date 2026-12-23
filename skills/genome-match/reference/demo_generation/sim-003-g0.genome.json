@@ -1,0 +1,79 @@
+{
+  "id": "sim-003-g0",
+  "name": "Sim Charlie",
+  "sex": "Male",
+  "sex_chromosomes": "XY",
+  "generation": 0,
+  "source": "synthetic placeholder, skills/genome-match/reference",
+  "loci": {
+    "LOC_A1": {
+      "ref": "A",
+      "alt": "G",
+      "alleles": [
+        "A",
+        "G"
+      ],
+      "genotype": "ref/alt"
+    },
+    "LOC_A2": {
+      "ref": "C",
+      "alt": "T",
+      "alleles": [
+        "C",
+        "T"
+      ],
+      "genotype": "ref/alt"
+    },
+    "LOC_B1": {
+      "ref": "G",
+      "alt": "A",
+      "alleles": [
+        "G",
+        "A"
+      ],
+      "genotype": "ref/alt"
+    },
+    "LOC_B2": {
+      "ref": "T",
+      "alt": "C",
+      "alleles": [
+        "T",
+        "C"
+      ],
+      "genotype": "ref/alt"
+    },
+    "DIS_CF1": {
+      "ref": "A",
+      "alt": "T",
+      "alleles": [
+        "A",
+        "A"
+      ],
+      "genotype": "ref/ref"
+    },
+    "DIS_PKU1": {
+      "ref": "C",
+      "alt": "G",
+      "alleles": [
+        "C",
+        "C"
+      ],
+      "genotype": "ref/ref"
+    },
+    "DIS_HD1": {
+      "ref": "G",
+      "alt": "C",
+      "alleles": [
+        "G",
+        "C"
+      ],
+      "genotype": "ref/alt"
+    }
+  },
+  "trait_scores": {
+    "analytical_reasoning": 0.7,
+    "persistence": 0.7,
+    "empathy": 0.6,
+    "immune_robustness": 0.8
+  }
+}

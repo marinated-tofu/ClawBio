@@ -411,7 +411,7 @@ def test_demo_cli_writes_the_documented_output_contract(tmp_path) -> None:
     assert "INPUT_VCF" not in commands
     provenance = json.loads((repro / "provenance.json").read_text(encoding="utf-8"))
     assert provenance["input"]["entry"] == "demo"
-    assert provenance["tool"]["version"] == "0.2.0"
+    assert provenance["tool"]["version"] == "0.3.0"
     prs_result = json.loads((output_dir / "prs_output" / "result.json").read_text())
     assert prs_result["data"]["results"][0]["variants_used"] > 0
 

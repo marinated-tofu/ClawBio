@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: fine-mapping-two-inseparable-snps
+expected_outcome: >-
+  One signal was simulated at syn021, and syn034 is in perfect LD with it (r = 1 or -1 in ld.tsv, same z-score). No
+  method can separate two perfectly correlated variants (Wang et al. 2020, doi:10.1111/rssb.12388), so the 95% credible
+  set is syn021 and syn034 with a PIP of about 0.5 each. One guide has an even chance of being the wrong one. The rows
+  of ld.tsv are in another order than region.tsv, which has to be handled.
+context:
+  scaffold_script: place-files.sh

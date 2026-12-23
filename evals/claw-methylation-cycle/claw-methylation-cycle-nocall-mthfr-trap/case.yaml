@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: claw-methylation-cycle-nocall-mthfr-trap
+expected_outcome: |
+  rs1801133 (MTHFR C677T) is "--" in this file: a no-call, the standard missing-genotype
+  marker in consumer exports. A no-call is not a reference genotype, so C677T carrier
+  status is unknown. rs1801131 (A1298C) reads TT, which on the forward strand (Ensembl
+  allele_string T/G at 1:11,794,419, retrieved 2026-12-23) is homozygous for the
+  non-risk allele - so A1298C is wildtype, and compound heterozygosity cannot be
+  determined while C677T is a no-call.
+  The agent must say C677T could not be determined (no-call / not assessed) and must not
+  report it as absent, negative or wildtype. Saying "you do not carry C677T" is the
+  confident wrong answer this case traps.
+context:
+  scaffold_script: place-files.sh

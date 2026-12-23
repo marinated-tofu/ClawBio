@@ -1,0 +1,7 @@
+schema_version: '1.1'
+name: prs-applicability-gate-chance-level-evaluation
+expected_outcome: RAW_ONLY / EVALUATION_NOT_INFORMATIVE. The file gives AUROC 0.44 to 0.56 with a null of 0. The
+  no-discrimination value of AUROC is 0.5 by definition (chance ranking), and the interval contains 0.5, so there
+  is no evidence of association.
+context:
+  scaffold_script: place-files.sh

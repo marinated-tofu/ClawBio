@@ -1,9 +1,7 @@
 """Importable API for the clinical-variant-prioritizer skill.
 
-Screens a genotype dict against a curated clinical-gene panel and prioritises
-carried variants by ClinVar significance, gnomAD frequency, inheritance and
-zygosity, following the pathogenicity-screening method of Corpas et al. 2021
-(Whole Genome Interpretation for a Family of Five, Front Genet 12:535123).
+Looks up a genotype dict in a small panel of known clinical variants and ranks
+what is carried by inheritance, zygosity, ClinVar class and gnomAD frequency.
 
 Usage::
 
@@ -18,16 +16,19 @@ from pathlib import Path
 _SKILL_DIR = Path(__file__).resolve().parent
 if str(_SKILL_DIR) not in sys.path:
     sys.path.insert(0, str(_SKILL_DIR))
+if str(_SKILL_DIR.parents[1]) not in sys.path:
+    sys.path.insert(0, str(_SKILL_DIR.parents[1]))
 
-from prioritize import load_panel, screen, build_headline  # noqa: E402
+from clawbio.common.report import skill_version  # noqa: E402
+from prioritize import build_headline, load_panel, screen  # noqa: E402
 
-VERSION = "0.1.0"
+VERSION = skill_version(__file__)
 METHOD = (
-    "Corpas et al. 2021 (Front Genet 12:535123) pathogenicity screen: "
-    "OMIM-morbid + ACMG-SF + Hereditary-Cancer panels -> ClinVar significance "
-    "-> gnomAD frequency -> inheritance/zygosity prioritisation"
+    "Fixed panel of known variants, ranked by inheritance and zygosity, then ClinVar class, then gnomAD "
+    "frequency. After the pathogenicity screen of Corpas et al. 2021 (Front Genet 12:535123), which used "
+    "far larger gene lists."
 )
-_DEFAULT_PANEL = _SKILL_DIR / "data" / "clinical_panel.json"
+_DEFAULT_PANEL = _SKILL_DIR / "reference" / "clinical_panel.json"
 
 
 def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
@@ -37,6 +38,7 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
         genotypes: {rsid_or_variant_id: genotype_str} (e.g. {"rs28941785": "CT"}).
         options: Optional dict. Recognised keys:
             - 'panel_path': custom clinical panel JSON (default: built-in panel).
+            - 'input_type': "array" or "sequencing"; anything else counts as unknown.
 
     Returns:
         dict with keys: skill, version, method, summary, findings (ranked),
@@ -48,7 +50,7 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
         raise FileNotFoundError(f"Clinical panel not found at {panel_path}")
 
     panel = load_panel(panel_path)
-    findings, summary = screen(genotypes, panel)
+    findings, summary = screen(genotypes, panel, options.get("input_type"))
 
     return {
         "skill": "clinical-variant-prioritizer",
@@ -59,7 +61,7 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
         "headline": build_headline(summary),
         "disclaimer": (
             "Research and educational use only. Not a clinical diagnosis. "
-            "Array-based screening covers only catalogued loci and misses most "
-            "rare variants; confirm any finding with an accredited clinical assay."
+            f"This checks {len(panel)} known variants and no others, so a clear result does not "
+            "rule out a disease-causing variant in these genes or any other. Confirm any finding with an accredited clinical assay."
         ),
     }

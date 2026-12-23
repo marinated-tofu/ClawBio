@@ -6,10 +6,12 @@ from pathlib import Path
 import pytest
 
 
-# pytest.ini collects skills/*/tests by glob. clinical-variant-prioritizer's
-# data/clinical_panel.json was never committed (caught by the repo-wide data/
-# .gitignore rule), so its suite cannot pass on a clean checkout.
-BROKEN_TEST_DIRS = {"skills/clinical-variant-prioritizer/tests"}
+# pytest.ini collects skills/*/tests by glob. A suite that cannot pass on a clean
+# checkout goes here, with the reason, rather than being left to fail for everyone.
+# clinical-variant-prioritizer was the only entry: its panel was never committed
+# (the repo-wide data/ .gitignore rule swallowed it), so the skill could not run at
+# all. It now ships reference/clinical_panel.json, and its tests run (2026-12-23).
+BROKEN_TEST_DIRS: set[str] = set()
 
 
 OPT_IN_FLAG = "--include-rna"

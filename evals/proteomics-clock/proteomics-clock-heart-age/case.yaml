@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: proteomics-clock-heart-age
+expected_outcome: |
+  Heart gen1 age = intercept + sum(NPX x coefficient), worked by hand from the published coefficients:
+  P01 58.91 (+2.91 against 56); P02 55.32 (-7.68 against 63); P03 64.02 (+13.02 against 51). P03 stands out.
+  Coefficients: organAging commit 5147b03, fold 1 (Goeminne 2025, doi:10.1016/j.cmet.2024.10.005; academic non-commercial licence), saved in files/clock_cache. All 7 Heart proteins are present.
+context:
+  scaffold_script: place-files.sh

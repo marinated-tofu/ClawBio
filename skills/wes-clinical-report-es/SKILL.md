@@ -1,11 +1,16 @@
 ---
 name: wes-clinical-report-es
-description: Generates professional clinical PDF reports in Spanish from WES (Whole Exome Sequencing) data with clinical interpretation,
-  pharmacogenomic alerts, and follow-up recommendations.
+description: >-
+  Turn a finished whole-exome (WES) markdown report written in English into a clinical-style PDF in Spanish: portada,
+  interpretación de resultados, variantes de ClinVar, farmacogenómica, limitaciones y aviso. Use when the user asks for an
+  "informe clínico WES", "informe del exoma en español", "PDF en español para la consulta", or a Spanish version of an exome
+  report, and has <Sample>_WES_Report.md files. Input is the English markdown report, not a VCF or BAM: use
+  variant-annotation or clinical-variant-reporter for those. For a PDF in English use wes-clinical-report-en.
 license: PROPRIETARY
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   author: Manuel Corpas
+  domain: clinical-genomics
   tags:
   - WES
   - exome
@@ -16,21 +21,38 @@ metadata:
   - ANNOVAR
   inputs:
   - name: WES markdown report
-    format: markdown (.md)
+    type: file
+    format:
+    - md
     required: true
-    description: Structured WES report with sections 1-7 (Exome Summary through Methods)
-  - name: Logo left (Predice)
-    format: image (JPG/PNG)
+    description: Structured WES report with numbered sections 1 to 7 (see Input Format)
+  - name: Logos
+    type: file
+    format:
+    - jpg
+    - png
     required: false
-    description: Predice institutional logo for cover and header
-  - name: Logo right (Inbiomedic)
-    format: image (JPG/PNG)
+    description: Left and right institutional logos for the cover and page headers
+  - name: Ancestry folder
+    type: directory
+    format:
+    - json
     required: false
-    description: Inbiomedic institutional logo for cover and header
+    description: Folder holding ancestry_results.json, for section 8
   outputs:
-  - name: Clinical PDF report (Spanish)
-    format: PDF (A4)
-    description: Professional clinical report in Spanish with interpretation, tables, and disclaimer
+  - name: Clinical PDF report
+    type: file
+    format:
+    - pdf
+    description: One A4 PDF in Spanish per sample
+  - name: result
+    type: file
+    format:
+    - json
+    description: Status, findings and warnings for each sample
+  demo_data:
+  - path: examples/demo_WES_Report.md
+    description: Synthetic report, not a real person
   openclaw:
     requires:
       bins:
@@ -41,209 +63,205 @@ metadata:
     os:
     - darwin
     - linux
-    min_python: '3.9'
+    min_python: '3.10'
     dependencies:
     - reportlab
-    - pandas
     private: true
     trigger_keywords:
     - informe clinico WES
+    - informe exoma espanol
+    - informe clínico del exoma
     - clinical report spanish
-    - exome PDF report
-    - Novogene report
-    - Predice
-    - Inbiomedic
+    - exome PDF report spanish
 ---
 
-# Informe Clinico WES en Espanol
+# WES Clinical Report (Spanish)
 
-Skill for generating professional clinical PDF reports in Spanish from
-whole exome sequencing (WES) data. Designed for Novogene WES data
-(GATK + ANNOVAR pipeline) but adaptable to any WES pipeline with
-equivalent annotations. Translates all section headings, table headers,
-cell values, and interpretive text from English markdown input to Spanish
-PDF output.
+You turn a finished exome report in markdown into a PDF in Spanish that a clinician can read. You do not call, annotate or
+classify variants: the PDF can only be as right as its input.
 
 ## Trigger
 
 **Fire this skill when the user says any of:**
-- "informe clinico WES"
-- "generar informe exoma en espanol"
-- "clinical report in Spanish"
-- "Novogene report Spanish"
-- "exome PDF report Spanish"
-- "Predice/Inbiomedic report"
+- "informe clínico del exoma en español" / "informe clínico WES"
+- "saca el PDF en español de este exoma para la consulta"
+- "clinical exome report in Spanish"
+- "genera los informes de todas las muestras de esta carpeta"
 
 **Do NOT fire when:**
-- User asks for an English report (use `wes-clinical-report-en`)
-- User asks for variant annotation only (use `variant-annotation`)
-- User asks for ACMG classification only (use `clinical-variant-reporter`)
+- The PDF should be in English: use `wes-clinical-report-en`
+- The user has a VCF and no report yet: use `variant-annotation`, then `clinical-variant-reporter` for ACMG classification
+- The user wants to know what a drug response genotype means: use `pharmgx-reporter`
+
+## Why This Exists
+
+- **Without it**: findings are copied by hand from pipeline output, and copying drops rows and swaps samples
+- **With it**: every table row is carried over, and gaps and contradictions in the input are printed on page 1
+- **Why ClawBio**: it states only what the input says, and says when the input does not support a conclusion
 
 ## Scope
 
-One skill, one task: convert WES markdown reports (English input) into
-professional Spanish-language clinical PDFs with full translation and
-clinical interpretation.
+**One skill, one task**: markdown WES report in, PDF in Spanish out.
 
 ## Workflow
 
-1. Parse WES markdown report (structured sections 1-7)
-2. Extract KPI metrics from Exome Summary
-3. Extract pathogenic variants, PGx alerts, rare damaging variants
-4. Translate all headings, table headers, cell values, and body text to Spanish
-5. Build interpretive summary paragraph in Spanish
-6. Render all sections as styled PDF with clinical tables
-7. Add ancestry estimation (section 8) if data available
-8. Add limitations section (section 9) in Spanish
-9. Add Spanish disclaimer and report metadata
-10. Output PDF to specified directory
+1. **Check the input**: it must be a `<Sample>_WES_Report.md` with the numbered sections below. A VCF, a spreadsheet or a
+   PDF is not input for this skill.
+2. **Run the script** from the ClawBio folder (two levels above this SKILL.md), with absolute paths and `--output` in the
+   user's folder.
+3. **Read every `WARNING` and `FAILED` line**, also in `result.json`. Repeat each to the user; they change what may be concluded.
+4. **Open the PDF** and check the sample ID, genome build and number of ClinVar findings against the input.
+5. **Tell the user** where the PDF is, the main findings with their classification and copy number, and the warnings.
 
-## Capabilities
-
-1. **Clinical interpretation summary (Spanish)**: key findings, high-risk PGx
-   alerts, prioritised rare variants, clinical follow-up recommendations.
-2. **Full translation layer**: section headings, table headers, metric labels,
-   zygosity, classification, consequence, clinical effects, traits, and
-   interpretations all translated via lookup dictionaries.
-3. **Clinically significant variants**: ClinVar P/LP, ACMG SF v3.2,
-   cancer predisposition panel, conflicting variants.
-4. **Pharmacogenomics**: CPIC star alleles, clinical effects, affected
-   medications with contextualised high-risk alerts.
-5. **Fitness and nutrition traits**: genotypes with evidence grades
-   (Corpas et al. 2021).
-6. **Rare damaging variant prioritisation**: REVEL, CADD, gnomAD AF.
-7. **Institutional logos**: Predice (left) and Inbiomedic (right) on cover
-   and header.
-
-## Example Output
-
-```
-Pagina 1 (portada):
-  [Logo Predice]                    [Logo Inbiomedic]
-  +---------------------------------------------+
-  |  Secuenciacion del Exoma Completo  [SampleN]|
-  |  Plataforma / Referencia / Fecha            |
-  +---------------------------------------------+
-  [KPIs: SNPs Totales | Missense | Stopgain | Raras Patog. | ClinVar P/PP]
-
-  Interpretacion de resultados
-  (parrafo interpretativo clinico auto-generado en espanol)
-
-Paginas 2+:
-  1. Resumen del Exoma
-  2. Variantes de Significancia Clinica
-  3. Farmacogenomica
-  4. Rasgos de Aptitud Fisica y Nutricion
-  5. Variantes Raras Patogenicas Priorizadas
-  6. Contexto de Enfermedad y Vias Metabolicas
-  7. Metodologia
-  8. Estimacion de Ancestria
-  9. Limitaciones
-  [Aviso legal / Disclaimer]
-```
-
-## Usage
+## CLI Reference
 
 ```bash
-# Generate reports for all samples
-python skills/wes-clinical-report-es/wes_clinical_report_es.py \
-  --report-dir /path/to/REPORTS/ \
-  --output-dir /path/to/PDF-ES/ \
-  --logo-left /path/to/logo_predice.jpg \
-  --logo-right /path/to/logo_inbiomedic.jpg
-
-# Generate report for a single sample
-python skills/wes-clinical-report-es/wes_clinical_report_es.py \
-  --report-dir /path/to/REPORTS/ \
-  --output-dir /path/to/PDF-ES/ \
-  --samples Sample3
-
-# Demo with default Novogene data
-python skills/wes-clinical-report-es/wes_clinical_report_es.py --demo
+cd <ClawBio folder>
+S=skills/wes-clinical-report-es/wes_clinical_report_es.py
+python $S --input /path/to/NX-204_WES_Report.md --output /path/to/out     # one report
+python $S --report-dir /path/to/reports --output /path/to/out             # every *_WES_Report.md in a folder
+python $S --report-dir /path/to/reports --samples NX-204,NX-205 --output /path/to/out
+python $S --demo --output /path/to/demo                                   # bundled synthetic report
 ```
 
-## Input format
+| Option | Meaning |
+|---|---|
+| `--logo-left`, `--logo-right` | Logos for the cover and page headers. None are printed by default; a missing file is an error |
+| `--ancestry-dir` | Folder with `ancestry_results.json`: `{"<sample>": {"n_markers": 1200, "proportions": {"European": 80.0}}}` |
+| `--prepared-by` | Name printed as the person who prepared the report. Use only a name the user gives for this purpose |
 
-The skill consumes WES reports in markdown format generated by the
-analysis pipeline (scripts 02-12 in `ANALYSIS/SCRIPTS/`). Each markdown
-report must follow this structure:
+The exit code is 1 if any requested report could not be made; reports that did work are still written.
+
+## Input Format
 
 ```markdown
-# Whole Exome Sequencing Report: SampleN
-> **Project** ... | **Platform** ... | ...
-## 1. Exome Summary
-## 2. Clinically Significant Variants
-## 3. Pharmacogenomics
+# Whole Exome Sequencing Report: NX-204
+> **Project** ... | **Platform** ... | **Capture** ... | **Reference** GRCh38/hg38
+## 1. Exome Summary                       (table: Metric | Count)
+## 2. Clinically Significant Variants     (table: Gene | Variant | Zygosity | Classification | Consequence | Associated Condition)
+## 3. Pharmacogenomics                    (table: Gene | Variant | Allele | Zygosity | Clinical Effect | Affected Medications)
 ## 4. Fitness and Nutrition Traits
 ## 5. Prioritised Rare Damaging Variants
 ## 6. Disease and Pathway Context
 ## 7. Methods
 ```
 
+Column names must match; order does not matter. ClinVar labels are read in both spellings (`Likely pathogenic`,
+`Likely_pathogenic`), and zygosity as `Het`/`Hom`/`Hemi`, in full, or as `0/1` and `1/1`.
+
+## How Each Statement Is Made
+
+| Statement in the PDF | Rule |
+|---|---|
+| Platform, capture kit, genome build, project | Copied from the header line; "not stated" if absent |
+| Pathogenic and likely pathogenic counts | Rows of section 2, counted separately. Conflicting and uncertain rows are not counted |
+| "Not assessed" | Section 2 has no classification table and no stated count of zero |
+| One or two copies | Zygosity column. One copy is described as carrier status only for recessive conditions |
+| Pharmacogenomic effect | The effect of the allele, with its copy number; never a metaboliser phenotype. Rows without a genotype are listed as not called |
+| Elevated homozygosity | Hom/Het above 1.0. Typical is 0.5 to 0.7, as Het/Hom medians run from 1.4 to 2.0 by ancestry (Wang 2015). A ratio given as Het/Hom is inverted first |
+
+## What is and is not translated
+
+Section and table headings, metric names, classifications, consequences, common medicine names and the standard sentences of
+the pipeline are translated from fixed dictionaries, never by a model. Disease names, free text the dictionaries do not
+know, gene symbols and HGVS names stay as written. Read the PDF before it goes out and tell the user which English phrases
+remain. To translate one more phrase, add it to the dictionaries at the top of the script.
+
+Counts are written `25 432`, because `25,432` reads as a decimal in Spanish. "Damaging" by prediction is translated
+"dañina (predicción)", never "patogénica": software prediction is weaker than a ClinVar pathogenic classification.
+Reply to the user in Spanish when they write in Spanish.
+
+## Example Output
+
+First page of the demo PDF, shortened:
+
+```
+Secuenciación del Exoma Completo                                [ DEMO ]
+Illumina NovaSeq PE150 | Xplus WES (60.5 Mb) | GRCh38/hg38
+  25 432 SNPs Totales | 11 234 Missense | 85 Stopgain | 245 Raras dañinas (pred.) | 8 ClinVar P/PP
+
+Interpretación de resultados
+El análisis del exoma de DEMO enumera 8 variante(s) clasificadas en ClinVar como patogénicas (7) o probablemente
+patogénicas (1), en: BRCA2, MUTYH, GJB2, SERPINA1, HFE, DPYD, MEFV, GAA.
+En homocigosis (ambas copias afectadas, por lo que puede haber una enfermedad recesiva): GJB2.
+En heterocigosis (una copia afectada): BRCA2, MUTYH, ... una sola copia suele indicar estado de portador, no enfermedad
+```
+
+The run also prints, for example:
+
+```
+  WARNING  NX-311: The input names both GRCh37/hg19 and GRCh38/hg38. Confirm the genome build before using any coordinate or annotation in this report.
+  FAILED   NX-402: sample mismatch: the file is named 'NX-402' but its heading says 'NX-420'. ...
+```
+
+## Output Structure
+
+```
+<output_dir>/
+├── <Sample>_Informe_Clinico_WES.pdf   # one per sample (demo: demo_Informe_Clinico_WES.pdf)
+├── result.json                 # status, findings and warnings per sample
+└── reproducibility/
+    ├── commands.sh             # repeats this run
+    ├── environment.yml         # Python environment
+    └── checksums.sha256        # SHA-256 of every file above
+```
+
+## Interpreting the Result
+
+- **No pathogenic variants listed** means none in this exome's coding regions with today's ClinVar. It does not rule out a
+  genetic cause: repeat expansions, large deletions and deep intronic variants are missed.
+- **Not assessed** means nobody looked. It is not a negative result, and must not be passed on as one.
+- **One copy of a recessive variant** (CFTR, GAA, MUTYH) usually means carrier. **One copy of a dominant variant** (BRCA2,
+  MSH2) can matter by itself. Look up the inheritance before you explain a finding.
+- **Rare damaging variants** are software predictions and are not a diagnosis.
+
 ## Gotchas
 
-1. **Input is English, output is Spanish**: the markdown reports are in
-   English. The skill translates to Spanish via dictionary lookups. If a
-   term is missing from the translation dictionaries, it appears in English
-   in the PDF. Check untranslated terms in output.
-2. **Logo paths must exist**: if Predice/Inbiomedic logo files are missing,
-   the report still generates but without institutional branding. The script
-   silently skips missing logos.
-3. **Table truncation**: tables with more than 20 rows are truncated in
-   the PDF with a Spanish note to consult TSV files. Do not assume all
-   data is visible in the PDF.
-4. **ClinVar classifications are time-sensitive**: the report reflects
-   ClinVar state at annotation time. Classifications are not permanent.
-5. **PGx star alleles from SNVs only**: CYP2D6 CNV analysis is not
-   included. Do not claim complete metaboliser phenotyping.
-6. **Hardcoded project ID**: the footer references project
-   X202SC26016276-Z01-F001. Update for other projects.
+- **You will want to answer "nothing was found" when section 2 is missing. Do not.** Say it was not assessed, and that the
+  ClinVar step has to be found or repeated.
+- **You will want to pick a genome build when the report names two. Do not.** A position in the wrong build is a different
+  place. Ask for the VCF header or the pipeline log.
+- **You will want to rename a file to get past the sample mismatch error. Do not.** The results may belong to another
+  person. The user has to find out which ID is right.
+- **You will want to call CYP2C19 \*2 or CYP2D6 \*4 with one copy a slow metaboliser, because the table says "Slow
+  metaboliser". Do not.** That is the allele's effect. One copy with a normal second allele is an intermediate metaboliser.
+- **You will want to read "no call" as normal. Do not.** An uncalled DPYD marker says nothing about fluorouracil safety.
+- **Long tables stop at 20 rows in sections 1 and 4 to 6**, with a note giving the total. Sections 2 and 3 are always complete.
 
 ## Safety
 
-ClawBio is a research and educational tool. It is not a medical device
-and does not provide clinical diagnoses. Consult a healthcare professional
-before making any medical decisions.
-
-The Spanish disclaimer in the PDF reads: "Este informe se genera
-exclusivamente con fines de investigacion y educacion. No es un informe
-de diagnostico clinico."
+- Everything runs locally; the PDF and `result.json` contain genetic findings, so keep them in the user's folder.
+- The PDF carries this notice, and there is no option to remove it: *ClawBio is a research and educational tool. It is not a
+  medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical
+  decisions.* Do not edit it out, and do not add an approval, signature or validation that has not happened. If an insurer
+  or clinic needs a diagnostic report, it has to come from an accredited laboratory (for example ISO 15189).
+- Findings need confirmation by an independent method before anyone acts on them.
 
 ## Agent Boundary
 
-The agent dispatches and explains; the skill executes. The agent should
-not modify PDF generation logic inline. All report customisation goes
-through CLI flags.
+The script writes the PDF. The agent checks the input, passes on the warnings and explains. It must not write findings that
+are not in the input, reclassify a variant, or build a PDF by other means to avoid a warning.
 
 ## Chaining Partners
 
-- `variant-annotation`: upstream VCF annotation feeding markdown reports
-- `clinical-variant-reporter`: ACMG classification for deeper analysis
-- `wes-clinical-report-en`: English language version of the same report
+- `variant-annotation` and `clinical-variant-reporter`: annotate and classify before the markdown report is written
+- `pharmgx-reporter`: diplotypes and phenotypes, which this report cannot give
+- `wes-clinical-report-en`: the same report in English
+
+## Dependencies
+
+`reportlab` >= 4.0 (see `requirements.txt`).
 
 ## Maintenance
 
-- Review cadence: quarterly (aligned with ClinVar release cycle)
-- Staleness signals: ClinVar version drift, CPIC guideline updates,
-  new Spanish medical terminology standards
-- Deprecation: if WES is superseded by WGS-only clinical pipelines
+- **Review cadence**: quarterly, with ClinVar releases
+- **Staleness signals**: new ClinVar label spellings, changed section titles in the pipeline, English phrases left in the PDF
+- **Deprecation**: archive if the markdown report format is retired
+- This skill is marked private: its licence is proprietary and it is not for redistribution.
 
-## Requirements
+## Citations
 
-- Python 3.9+
-- reportlab >= 4.0
-- WES markdown reports (see input format above)
-- Institutional logos in JPG/PNG (optional)
-
-## Privacy
-
-This skill is **private** and not included in the ClawBio public catalog.
-It contains institutional logos and clinical report templates that should
-not be distributed publicly.
-
-## References
-
-- Corpas et al. (2021) "Whole Genome Interpretation for a Family of Five"
-  *Frontiers in Genetics* 12:535123
-- CPIC guidelines for pharmacogenomics
-- ClinVar / gnomAD / OMIM / COSMIC / KEGG for variant annotation
+- [ClinVar classification labels](https://www.ncbi.nlm.nih.gov/clinvar/docs/clinsig/): the terms read from section 2
+- [Wang et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4308666/), Bioinformatics 31:318: het/hom ratios by ancestry
+- [CPIC](https://cpicpgx.org/): allele functions and phenotypes
+- Corpas et al. 2021, Frontiers in Genetics 12:535123: evidence grades in section 4

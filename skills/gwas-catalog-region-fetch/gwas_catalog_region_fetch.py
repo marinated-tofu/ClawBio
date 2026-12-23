@@ -17,27 +17,31 @@ bioinformatics-standard tabix client.
 License: open access per Sollis 2023. Per-study attribution = the original GWAS
 publication. See allowlist key `gwas_catalog_summary_stats`.
 
-Variant id mapping: harmonised columns provide `hm_chrom`, `hm_pos`, `hm_other_allele`,
-`hm_effect_allele` (the effect allele after forward-strand alignment), `hm_beta`,
-`hm_odds_ratio`, `standard_error`, `p_value`, `hm_effect_allele_frequency`. We
-emit `variant_id` in OT's `chr_pos_ref_alt` form using `hm_other_allele` as ref
-and `hm_effect_allele` as alt; downstream renderer joins on this id.
+Two file layouts exist. Files harmonised before April 2023 carry `hm_*` columns next to
+the author's own columns; later files (GWAS-SSF) have `chromosome`, `base_pair_location`,
+`effect_allele`, `other_allele`, `beta`, ... already harmonised, plus `hm_code`. We emit
+`variant_id` in `chr_pos_ref_alt` form with the other allele as ref and the effect allele
+as alt; downstream renderers join on this id.
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
 import gzip
 import io
 import json
+import math
+import os
 import re
-import shlex
 import sys
+import tempfile
 import time
+import zlib
+from contextlib import contextmanager
+from decimal import Decimal, InvalidOperation
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import requests
 
@@ -46,10 +50,14 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.reproducibility import (  # noqa: E402
+    ReproCommand,
+    ReproPath,
     write_checksums,
-    write_commands_sh,
     write_environment_yml,
+    write_portable_commands_sh,
 )
+
+SKILL_VERSION = "0.3.0"
 
 DEFAULT_FTP_BASE = "https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics"
 DEFAULT_TIMEOUT_S = 120.0
@@ -84,6 +92,9 @@ class RegionVariant:
     # CI-based SE; the fetcher does not derive them itself.
     ci_lower: float | None = None
     ci_upper: float | None = None
+    # -log10(P). Kept beside p_value because a P below about 1e-308 is 0.0 as a float.
+    neg_log10_p: float | None = None
+    rsid: str | None = None
     raw: dict[str, Any] = field(default_factory=dict)
 
 
@@ -163,8 +174,13 @@ def harmonised_file_url(
     try:
         r = sess.get(f"{base}/", timeout=timeout_s)
         if r.status_code == 200:
-            import re
-            matches = re.findall(r'href="([^"]+\.h\.tsv\.gz)"', r.text)
+            names = {m.rsplit("/", 1)[-1] for m in re.findall(r'href="([^"]+\.h\.tsv\.gz)"', r.text)}
+            matches = sorted(n for n in names if re.search(rf"(?<![A-Z0-9]){accession}(?!\d)", n))
+            if len(matches) > 1:
+                raise GWASCatalogFetchError(
+                    f"{accession} has several harmonised files ({', '.join(matches)}); download the right one and "
+                    "give it as 'harmonised_file'"
+                )
             if matches:
                 return f"{base}/{matches[0]}"
     except requests.RequestException as e:
@@ -174,6 +190,19 @@ def harmonised_file_url(
     raise GWASCatalogFetchError(
         f"no harmonised .h.tsv.gz found in {base}/ for accession {accession}"
     )
+
+
+@contextmanager
+def _in_temp_dir() -> Iterator[None]:
+    """htslib saves a remote file's index in the working directory, and reuses one it finds there. Open remote files
+    from a throwaway directory, so that nothing is left in the user's folder and no stale index is read."""
+    before = os.getcwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        os.chdir(tmp)
+        try:
+            yield
+        finally:
+            os.chdir(before)
 
 
 class GWASCatalogClient:
@@ -205,9 +234,7 @@ class GWASCatalogClient:
                                   session=self.session, timeout_s=self.timeout_s)
         notes: list[str] = []
         rows = self._tabix_fetch_rows(url, chromosome, start_bp, end_bp, notes)
-        variants = [_normalise_row(r) for r in rows]
-        # Drop any whose normalisation failed.
-        variants = [v for v in variants if v is not None]
+        variants = _normalise_rows(rows, notes)
         release = GWASCatalogRelease(
             accession=accession,
             harmonised_url=url,
@@ -246,7 +273,8 @@ class GWASCatalogClient:
         from pysam import TabixFile  # local import keeps top-level cheap
 
         try:
-            tbx = TabixFile(url)
+            with _in_temp_dir():
+                tbx = TabixFile(url)
         except (OSError, ValueError) as e:
             raise GWASCatalogFetchError(
                 f"could not open tabix index for {url}: {e!s}"
@@ -256,17 +284,19 @@ class GWASCatalogClient:
             header_cols = _header_columns(list(tbx.header))
             if not header_cols:
                 header_cols = _fetch_header_via_http(url, self.session, self.timeout_s)
-            chrom_q = chromosome.lstrip("chr")
-            try:
-                rows = list(tbx.fetch(chrom_q, max(0, start_bp - 1), end_bp))
-            except ValueError as e:
-                # Tabix indexes can use 'chr' prefix or not. Retry the other form.
-                if not chrom_q.startswith("chr"):
-                    rows = list(tbx.fetch(f"chr{chrom_q}", max(0, start_bp - 1), end_bp))
-                else:
-                    raise GWASCatalogFetchError(
-                        f"tabix fetch failed for {chromosome}:{start_bp}-{end_bp} on {url}: {e!s}"
-                    ) from e
+            rows = None
+            for name in _contig_names(chromosome):
+                try:
+                    rows = list(tbx.fetch(name, max(0, start_bp - 1), end_bp))
+                    break
+                except ValueError:
+                    continue  # this index names the chromosome another way
+                except OSError as e:
+                    raise GWASCatalogFetchError(f"reading {url} failed: {e!s}") from e
+            if rows is None:
+                raise GWASCatalogFetchError(
+                    f"chromosome {chromosome} is not in {url}. The study may not have tested it."
+                )
             parsed = []
             for row_str in rows:
                 fields = row_str.split("\t")
@@ -279,6 +309,76 @@ class GWASCatalogClient:
             return parsed
         finally:
             tbx.close()
+
+
+_SEX_NAMES = {"X": "23", "Y": "24", "MT": "25"}
+
+
+def _bare_chrom(chromosome: str) -> str:
+    """`chr1` -> `1`, `chrX` or `23` -> `X`. GWAS-SSF numbers X, Y and MT as 23, 24 and 25."""
+    c = str(chromosome).strip().upper().removeprefix("CHR")
+    c = "MT" if c == "M" else c
+    return {v: k for k, v in _SEX_NAMES.items()}.get(c, c)
+
+
+def _contig_names(chromosome: str) -> list[str]:
+    bare = _bare_chrom(chromosome)
+    names = [bare] + ([_SEX_NAMES[bare]] if bare in _SEX_NAMES else [])
+    return names + [f"chr{n}" for n in names]
+
+
+def fetch_region_from_file(path: Path, accession: str, chromosome: str, start_bp: int, end_bp: int) -> "RegionResult":
+    """Read the region from a harmonised file already on disk (plain or gzipped; no index needed)."""
+    want = _bare_chrom(chromosome)
+    notes: list[str] = []
+    rows: list[dict[str, Any]] = []
+    try:
+        with (gzip.open(path, "rt") if path.suffix in {".gz", ".bgz"} else open(path)) as fh:
+            header = fh.readline().rstrip("\r\n").lstrip("#").split("\t")
+            if not ({"hm_chrom", "hm_pos", "hm_effect_allele"} <= set(header)
+                    or {"chromosome", "base_pair_location", "effect_allele", "other_allele"} <= set(header)):
+                raise GWASCatalogFetchError(f"{path.name} does not have the columns of a GWAS Catalog harmonised file")
+            if "hm_pos" not in header and "hm_code" not in header:
+                raise GWASCatalogFetchError(
+                    f"{path.name} has no hm_code or hm_* column, so it is not a harmonised file; its positions and "
+                    "alleles may be on another build or strand. Use the file from the study's harmonised/ folder."
+                )
+            chrom_col, pos_col = ("hm_chrom", "hm_pos") if "hm_pos" in header else ("chromosome", "base_pair_location")
+            for line in fh:
+                fields = line.rstrip("\r\n").split("\t")
+                if len(fields) != len(header):
+                    notes.append(f"row column count {len(fields)} != header {len(header)}; skipping")
+                    continue
+                row = dict(zip(header, fields))
+                pos = _maybe_int(row[pos_col])
+                if pos is not None and start_bp <= pos <= end_bp and _bare_chrom(row[chrom_col]) == want:
+                    rows.append(row)
+    except (OSError, EOFError, zlib.error, UnicodeDecodeError) as e:
+        raise GWASCatalogFetchError(f"cannot read {path}: {e!s}") from e
+    variants = _normalise_rows(rows, notes)
+    return RegionResult(
+        accession=accession, chromosome=chromosome, region_start_bp=start_bp, region_end_bp=end_bp,
+        n_variants=len(variants), variants=variants, notes=notes,
+        release=GWASCatalogRelease(accession=accession, harmonised_url=f"local file {path.name}", fetched_at_utc=_now_utc()),
+    )
+
+
+def _normalise_rows(rows: list[dict[str, Any]], notes: list[str]) -> list[RegionVariant]:
+    """Normalise rows and note what was left out or needs care."""
+    variants = [v for v in map(_normalise_row, rows) if v is not None]
+    if len(variants) < len(rows):
+        notes.append(f"{len(rows) - len(variants)} row(s) left out: no harmonised position or alleles.")
+    codes = [str(r.get("hm_code", "")).strip() for r in rows]
+    palindromic = sum(c in {"5", "6"} for c in codes)
+    if palindromic:
+        notes.append(f"{palindromic} palindromic variant(s) (A/T or C/G) were aligned by assuming the forward strand (hm_code 5 or 6).")
+    unaligned = sum(c in {"14", "15", "16", "17", "18"} for c in codes)
+    if unaligned:
+        notes.append(f"{unaligned} variant(s) could not be aligned to the reference by the GWAS Catalog (hm_code 14 or higher); "
+                     "they are left out because the effect direction is not certain.")
+        bad = {id(r) for r, c in zip(rows, codes) if c in {"14", "15", "16", "17", "18"}}
+        variants = [v for v in map(_normalise_row, (r for r in rows if id(r) not in bad)) if v is not None]
+    return variants
 
 
 def _fetch_header_via_http(url: str, session: requests.Session, timeout_s: float) -> list[str]:
@@ -297,8 +397,6 @@ def _fetch_header_via_http(url: str, session: requests.Session, timeout_s: float
     raw = resp.content
     # bgzip is gzip-format-compatible, so streaming gzip decompression of the
     # leading bytes works.
-    import gzip
-    import io
     try:
         with gzip.GzipFile(fileobj=io.BytesIO(raw)) as gz:
             first_line = gz.readline().decode("utf-8", errors="replace").rstrip("\r\n")
@@ -338,48 +436,85 @@ def _normalise_row(row: dict[str, Any]) -> RegionVariant | None:
     `beta` is synthesised that the source did not report. Deriving log(OR) is
     left to the consumer.
     """
-    chrom = (row.get("hm_chrom") or row.get("chromosome") or "").lstrip("chr")
-    pos = _maybe_int(row.get("hm_pos") or row.get("base_pair_location"))
-    ref = (row.get("hm_other_allele") or row.get("other_allele") or "").upper()
-    alt = (row.get("hm_effect_allele") or row.get("effect_allele") or "").upper()
+    # In the older layout the plain columns are the author's own (another build or the other
+    # effect allele), so a blank hm_ value must stay blank, never borrow the plain column.
+    old = "hm_effect_allele" in row
+
+    def pick(hm: str, plain: str) -> str:
+        value = row.get(hm) if old else (row.get(hm) or row.get(plain))
+        return "" if value is None or value in _MISSING else str(value)
+
+    chrom = _bare_chrom(pick("hm_chrom", "chromosome"))
+    pos = _maybe_int(pick("hm_pos", "base_pair_location"))
+    ref = pick("hm_other_allele", "other_allele").upper()
+    alt = pick("hm_effect_allele", "effect_allele").upper()
     if not (chrom and pos and ref and alt):
         return None
-    variant_id = row.get("hm_variant_id") or f"{chrom}_{pos}_{ref}_{alt}"
+    variant_id = pick("hm_variant_id", "") or f"{chrom}_{pos}_{ref}_{alt}"
+    p_value, neg_log10_p = _p_value(row)
     return RegionVariant(
         variant_id=str(variant_id),
         chromosome=chrom,
         position=int(pos),
         ref=ref,
         alt=alt,
-        beta=_maybe_float(row.get("hm_beta") or row.get("beta")),
+        beta=_maybe_float(pick("hm_beta", "beta")),
         se=_maybe_float(row.get("standard_error") or row.get("se")),
-        p_value=_maybe_float(row.get("p_value") or row.get("pvalue")),
-        odds_ratio=_maybe_float(row.get("hm_odds_ratio") or row.get("odds_ratio")),
-        ci_lower=_maybe_float(row.get("hm_ci_lower") or row.get("ci_lower")),
-        ci_upper=_maybe_float(row.get("hm_ci_upper") or row.get("ci_upper")),
-        effect_allele_frequency=_maybe_float(
-            row.get("hm_effect_allele_frequency") or row.get("effect_allele_frequency")
-        ),
+        p_value=p_value,
+        neg_log10_p=neg_log10_p,
+        rsid=pick("hm_rsid", "rsid") or None,
+        odds_ratio=_maybe_float(pick("hm_odds_ratio", "odds_ratio")),
+        ci_lower=_maybe_float(pick("hm_ci_lower", "ci_lower")),
+        ci_upper=_maybe_float(pick("hm_ci_upper", "ci_upper")),
+        effect_allele_frequency=_maybe_float(pick("hm_effect_allele_frequency", "effect_allele_frequency")),
         raw=dict(row),
     )
 
 
+_MISSING = {"", "NA", "#NA", "NaN", "nan", "None"}
+
+
+def _p_value(row: dict[str, Any]) -> tuple[float | None, float | None]:
+    """(P, -log10 P). GWAS-SSF allows a neg_log_10_p_value column in place of p_value."""
+    nlp = _maybe_float(row.get("neg_log_10_p_value"))
+    if nlp is not None and nlp >= 0:
+        return 10.0 ** -nlp, nlp
+    text = str(row.get("p_value") or row.get("pvalue") or "").strip()
+    try:
+        p = Decimal(text)
+    except InvalidOperation:
+        return None, None
+    if not p.is_finite() or not 0 <= p <= 1:
+        return None, None
+    return float(p), None if p == 0 else max(0.0, -float(p.log10()))
+
+
+def p_text(v: RegionVariant) -> str:
+    """P for the TSV: exact below the float range (4.2e-512), empty when missing."""
+    if v.p_value is None:
+        return ""
+    if v.p_value > 1e-300 or v.neg_log10_p is None:
+        return f"{v.p_value:.6g}"
+    exponent = math.floor(-v.neg_log10_p)
+    return f"{10 ** (-v.neg_log10_p - exponent):.4g}e{exponent}"
+
+
 def _maybe_float(v: Any) -> float | None:
-    if v is None or v == "" or v == "NA":
+    if v is None or v in _MISSING:
         return None
     try:
         f = float(v)
     except (TypeError, ValueError):
         return None
-    return f if (f == f) else None
+    return f if math.isfinite(f) else None
 
 
 def _maybe_int(v: Any) -> int | None:
-    if v is None or v == "" or v == "NA":
+    if v is None or v in _MISSING:
         return None
     try:
         return int(float(v))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -388,14 +523,47 @@ def _now_utc() -> str:
 
 
 # Local cache — mirrors ClawBio variant-annotation convention.
-import os as _os  # noqa: E402
-
 DEFAULT_CACHE_DIR = Path(
-    _os.environ.get(
+    os.environ.get(
         "GWAS_CATALOG_CACHE_DIR",
         Path.home() / ".clawbio" / "gwas_catalog_region_fetch_cache",
     )
 ).expanduser()
+
+
+_CONFIG_KEYS = {"accession", "chromosome", "start_bp", "end_bp", "harmonised_file", "_description"}
+
+
+def check_config(cfg: Any, base: Path) -> dict:
+    """Validate a config. A relative `harmonised_file` is looked up next to the config file."""
+    if not isinstance(cfg, dict):
+        raise ValueError("the config must be a JSON or YAML object")
+    missing = [k for k in ("accession", "chromosome", "start_bp", "end_bp") if cfg.get(k) in (None, "")]
+    if missing:
+        raise ValueError(f"the config needs {', '.join(missing)}")
+    unknown = sorted(set(cfg) - _CONFIG_KEYS)
+    if unknown:
+        raise ValueError(f"unknown config key(s): {', '.join(unknown)}")
+    if not _GCST_RE.fullmatch(str(cfg["accession"])):
+        raise ValueError(f"accession must look like GCST90269602, got {cfg['accession']!r}")
+    chrom = _bare_chrom(cfg["chromosome"])
+    if chrom not in {str(c) for c in range(1, 23)} | set(_SEX_NAMES):
+        raise ValueError(f"chromosome must be 1-22, X, Y or MT, got {cfg['chromosome']!r}")
+    try:
+        start, end = int(cfg["start_bp"]), int(cfg["end_bp"])
+    except (TypeError, ValueError):
+        raise ValueError("start_bp and end_bp must be whole numbers without commas or units") from None
+    if not 1 <= start <= end:
+        raise ValueError(f"start_bp must be at least 1 and not above end_bp, got {start}-{end}")
+    if end - start > 20_000_000:
+        raise ValueError("the region is wider than 20 Mb; download the whole harmonised file instead")
+    out = {"accession": cfg["accession"], "chromosome": chrom, "start_bp": start, "end_bp": end}
+    if cfg.get("harmonised_file"):
+        path = Path(cfg["harmonised_file"]).expanduser()
+        out["harmonised_file"] = path if path.is_absolute() else base / path
+        if not out["harmonised_file"].is_file():
+            raise ValueError(f"harmonised_file not found: {out['harmonised_file']}")
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -406,20 +574,21 @@ def main(argv: list[str] | None = None) -> int:
         chromosome: "1"
         start_bp: 108774968
         end_bp: 109774968
+        harmonised_file: GCST90269602.h.tsv.gz   # optional: a copy on disk, no network
 
-    Writes <output>/{variants.tsv, manifest.yaml, report.md}.
+    Writes <output>/{variants.tsv, manifest.yaml, report.md, reproducibility/}.
     """
     parser = argparse.ArgumentParser(
         prog="gwas-catalog-region-fetch",
-        description="Fetch a region of GWAS summary statistics from NHGRI-EBI GWAS Catalog harmonised via tabix-on-FTP.",
+        description="Fetch a region of harmonised GWAS summary statistics from the NHGRI-EBI GWAS Catalog, or from a downloaded file.",
     )
-    parser.add_argument("--input", type=Path, help="JSON or YAML config (see docstring).")
+    parser.add_argument("--input", type=Path, help="JSON or YAML config; see SKILL.md for the keys.")
     parser.add_argument("--output", type=Path,
                         help="Output directory; created if missing. Required unless --list-demos.")
     parser.add_argument("--demo", nargs="?", const="__default__", default=None,
                         metavar="NAME",
-                        help="Run a bundled demo. Bare --demo runs the default; "
-                             "pass a name to choose a specific one. See --list-demos.")
+                        help="Run a bundled demo. Bare --demo runs the SORT1 locus (needs network); "
+                             "--demo synthetic_offline reads a made-up file. See --list-demos.")
     parser.add_argument("--list-demos", action="store_true",
                         help="List bundled demo configs in this skill's examples/ directory.")
     parser.add_argument("--no-cache", action="store_true",
@@ -433,84 +602,130 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("either --input <config> or --demo [NAME] or --list-demos is required")
     if args.output is None:
         parser.error("--output is required")
-    args.output.mkdir(parents=True, exist_ok=True)
 
-    if args.demo is not None:
-        cfg_path = _resolve_demo_path(args.demo)
-        cfg = _load_config(cfg_path)
-        print(f"info: using bundled demo {cfg_path.name}", file=sys.stderr)
-    else:
-        cfg = _load_config(args.input)
+    try:
+        cfg_path = _resolve_demo_path(args.demo) if args.demo is not None else args.input
+        cfg = check_config(_load_config(cfg_path), cfg_path.resolve().parent)
+        if "harmonised_file" in cfg:
+            result = fetch_region_from_file(cfg["harmonised_file"], cfg["accession"], cfg["chromosome"], cfg["start_bp"], cfg["end_bp"])
+        else:
+            result = _fetch_with_cache(client=GWASCatalogClient(), cfg=cfg, cache_dir=None if args.no_cache else DEFAULT_CACHE_DIR)
+    except (GWASCatalogFetchError, ValueError, OSError) as e:
+        print(f"error: {e}\nNo summary statistics were retrieved and nothing was written.", file=sys.stderr)
+        return 2
 
-    cache_dir = None if args.no_cache else DEFAULT_CACHE_DIR
-    client = GWASCatalogClient()
-    result = _fetch_with_cache(client=client, cfg=cfg, cache_dir=cache_dir)
+    synthetic = args.demo is not None and "synthetic" in cfg_path.stem
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    _write_canonical_tsv(result, output / "variants.tsv")
+    manifest, report = _describe(result, cfg, synthetic)
+    try:
+        import yaml as _yaml
+        manifest_path = output / "manifest.yaml"
+        manifest_path.write_text(_yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True))
+    except ImportError:
+        manifest_path = output / "manifest.json"
+        manifest_path.write_text(json.dumps(manifest, indent=2, default=str))
+    (output / "report.md").write_text(report)
 
-    tsv_path = args.output / "variants.tsv"
-    _write_canonical_tsv(result, tsv_path)
+    source = ["--demo", cfg_path.stem] if args.demo is not None else ["--input", ReproPath(cfg_path.resolve())]
+    write_portable_commands_sh(output, ReproCommand(
+        script_path=Path("skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py"),
+        args=[*source, *(["--no-cache"] if args.no_cache else []), "--output", ReproPath(output, "output_dir")],
+    ), repo_root=_PROJECT_ROOT)
+    env_path = write_environment_yml(
+        output, "clawbio-gwas-catalog-region-fetch",
+        pip_deps=["pysam>=0.22", "requests>=2.28", "pyyaml"],
+    )
+    write_checksums([output / "report.md", output / "variants.tsv", manifest_path, env_path], output, anchor=output)
+
+    print(f"gwas-catalog-region-fetch: {result.n_variants} variants -> {args.output / 'variants.tsv'}")
+    print(f"  source: {result.release.harmonised_url}")
+    for n in manifest["notes"]:
+        print(f"  note: {n}", file=sys.stderr)
+    return 0
+
+
+def _describe(result: RegionResult, cfg: dict, synthetic: bool) -> tuple[dict, str]:
+    """The manifest and the text of report.md."""
+    vs = result.variants
+    n_beta, n_or, n_p = (sum(getattr(v, a) is not None for v in vs) for a in ("beta", "odds_ratio", "p_value"))
+    notes = _count_repeats(result.notes)
+    if not vs:
+        notes.insert(0, "The file has no variant in this region. That is not evidence of no association: check the positions (GRCh38) "
+                        "and whether the study covers the region.")
+    elif not n_beta and n_or:
+        notes.append("The study reports odds ratios and no beta. beta and se are left empty; ln(OR) is the log-odds effect.")
+    elif not n_beta:
+        notes.append("The study reports neither beta nor odds ratio in this region, only P-values.")
+    if vs and n_p < len(vs):
+        notes.append(f"{len(vs) - n_p} variant(s) have no usable P-value.")
+    zero = sum(v.p_value == 0 and v.neg_log10_p is None for v in vs)
+    if zero:
+        notes.append(f"{zero} variant(s) have P written as 0 in the source, which means below its printing limit.")
+    ranked = sorted((v for v in vs if v.p_value is not None),
+                    key=lambda v: (v.p_value == 0 and v.neg_log10_p is None, v.neg_log10_p or 0.0), reverse=True)
+    lead = ranked[0] if ranked else None
+
+    def effect(v: RegionVariant) -> str:
+        if v.beta is not None:
+            return f"{v.beta:.4g}" + ("" if v.se is None else f" ({v.se:.3g})")
+        return "-" if v.odds_ratio is None else f"OR {v.odds_ratio:.4g}"
 
     manifest = {
         "skill": "gwas-catalog-region-fetch",
-        "version": "0.2.1",
+        "version": SKILL_VERSION,
         "accession": cfg["accession"],
-        "region": {"chromosome": str(cfg["chromosome"]),
-                   "start_bp": int(cfg["start_bp"]),
-                   "end_bp": int(cfg["end_bp"])},
+        "synthetic": synthetic,
+        "genome_build": "GRCh38",
+        "region": {"chromosome": cfg["chromosome"], "start_bp": cfg["start_bp"], "end_bp": cfg["end_bp"]},
         "n_variants": result.n_variants,
-        "release": {
-            "accession": result.release.accession,
-            "harmonised_url": result.release.harmonised_url,
-            "harmoniser_version": result.release.harmoniser_version,
-            "fetched_at_utc": result.release.fetched_at_utc,
-        },
+        "effect_allele": "allele_b (alt)",
+        "effect_measure": "beta" if n_beta else "odds_ratio" if n_or else None,
+        "smallest_p": None if lead is None else {"variant_id": lead.variant_id, "rsid": lead.rsid, "p": p_text(lead)},
+        "release": asdict(result.release),
         "outputs": {"variants_tsv": "variants.tsv"},
+        "notes": notes,
     }
-    try:
-        import yaml as _yaml
-        (args.output / "manifest.yaml").write_text(_yaml.safe_dump(manifest, sort_keys=False))
-    except ImportError:
-        (args.output / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str))
-
-    report = [
-        "# gwas-catalog-region-fetch report",
-        "",
+    lines = ["# gwas-catalog-region-fetch report", ""]
+    if synthetic:
+        lines += ["**SYNTHETIC DATA: a made-up file that shows how the skill works. No number here is from a real study.**", ""]
+    lines += [
         f"- **Study accession:** `{cfg['accession']}`",
-        f"- **Region:** chr{cfg['chromosome']}:{int(cfg['start_bp']):,}-{int(cfg['end_bp']):,}",
+        f"- **Region:** chr{cfg['chromosome']}:{cfg['start_bp']:,}-{cfg['end_bp']:,} (GRCh38)",
         f"- **Variants returned:** {result.n_variants}",
-        f"- **Source URL:** {result.release.harmonised_url}",
-        f"- **Output TSV:** {tsv_path.name}",
+        f"- **Source:** {result.release.harmonised_url}",
+        f"- **Retrieved:** {result.release.fetched_at_utc}",
+        "- **Output TSV:** variants.tsv (effects are for allele_b)", "",
     ]
-    (args.output / "report.md").write_text("\n".join(report) + "\n")
+    if notes:
+        lines += ["## Read this first", "", *(f"- {n}" for n in notes), ""]
+    if ranked:
+        lines += ["## Smallest P-values in the region", "", "| Variant | rsID | Effect allele | EAF | Effect (SE) | P |", "|---|---|---|---|---|---|"]
+        lines += [f"| {v.variant_id} | {v.rsid or '-'} | {v.alt} | "
+                  f"{'-' if v.effect_allele_frequency is None else format(v.effect_allele_frequency, '.3f')} | {effect(v)} | {p_text(v)} |"
+                  for v in ranked[:10]] + [""]
+    lines += ["Trait, ancestry and sample size are not in this file. Look them up under the accession before describing the study.", "",
+              "---", "", "*ClawBio is a research and educational tool. It is not a medical device and does not provide clinical "
+              "diagnoses. Consult a healthcare professional before making any medical decisions.*"]
+    return manifest, "\n".join(lines) + "\n"
 
-    cmd = ["python", "skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py"]
-    if args.demo is not None:
-        cmd += ["--demo"] if args.demo == "__default__" else ["--demo", args.demo]
-    else:
-        cmd += ["--input", str(args.input)]
-    cmd += ["--output", str(args.output)]
-    if args.no_cache:
-        cmd.append("--no-cache")
-    write_commands_sh(args.output, shlex.join(cmd))
-    env_path = write_environment_yml(
-        args.output, "clawbio-gwas-catalog-region-fetch",
-        pip_deps=["pysam>=0.22", "requests>=2.28", "pyyaml"],
-    )
-    write_checksums(
-        [args.output / name for name in ("report.md", "variants.tsv", "manifest.yaml", "manifest.json")]
-        + [env_path],
-        args.output, anchor=args.output,
-    )
 
-    print(f"gwas-catalog-region-fetch: {result.n_variants} variants -> {tsv_path}")
-    print(f"  source: GWAS Catalog harmonised | accession {result.release.accession}")
-    return 0
+def _count_repeats(notes: list[str]) -> list[str]:
+    counts: dict[str, int] = {}
+    for n in notes:
+        counts[n] = counts.get(n, 0) + 1
+    return [n if c == 1 else f"{n} ({c} times)" for n, c in counts.items()]
 
 
 def _load_config(path: Path) -> dict:
     text = path.read_text()
     if path.suffix.lower() in (".yaml", ".yml"):
         import yaml as _yaml
-        return _yaml.safe_load(text) or {}
+        try:
+            return _yaml.safe_load(text) or {}
+        except _yaml.YAMLError as e:
+            raise ValueError(f"{path.name} is not valid YAML: {e}") from e
     if path.suffix.lower() == ".json":
         return json.loads(text)
     raise ValueError(f"unsupported config extension: {path.suffix}")
@@ -524,7 +739,7 @@ def _list_demos() -> list[Path]:
     out: list[Path] = []
     for ext in ("*.json", "*.yaml", "*.yml"):
         out.extend(sorted(_examples_dir().glob(ext)))
-    return [p for p in out if p.name not in {"expected_output.md", "README.md"}]
+    return out
 
 
 def _resolve_demo_path(name: str) -> Path:
@@ -565,11 +780,11 @@ def _print_available_demos() -> None:
 
 # Bumped when the cached row shape changes, so an entry written by an earlier
 # version (for example one without the odds-ratio CI bounds) is never served.
-_CACHE_SCHEMA = "v2"
+_CACHE_SCHEMA = "v3"
 
 
 def _cache_key(cfg: dict) -> str:
-    chrom = str(cfg["chromosome"]).lstrip("chr")
+    chrom = _bare_chrom(cfg["chromosome"])
     return (
         f"{cfg['accession']}__chr{chrom}_{int(cfg['start_bp'])}_{int(cfg['end_bp'])}"
         f"__{_CACHE_SCHEMA}.json"
@@ -581,7 +796,10 @@ def _fetch_with_cache(*, client, cfg: dict, cache_dir: Path | None) -> "RegionRe
         cache_dir.mkdir(parents=True, exist_ok=True)
         cache_path = cache_dir / _cache_key(cfg)
         if cache_path.is_file():
-            return _region_result_from_cache(json.loads(cache_path.read_text()))
+            try:
+                return _region_result_from_cache(json.loads(cache_path.read_text()))
+            except (ValueError, KeyError):
+                cache_path.unlink()  # damaged entry: fetch again
     result = client.fetch_region(
         accession=cfg["accession"],
         chromosome=str(cfg["chromosome"]),
@@ -590,7 +808,9 @@ def _fetch_with_cache(*, client, cfg: dict, cache_dir: Path | None) -> "RegionRe
     )
     if cache_dir is not None:
         cache_path = cache_dir / _cache_key(cfg)
-        cache_path.write_text(json.dumps(result.to_dict(), default=str))
+        tmp = cache_path.with_name(f"{cache_path.name}.{os.getpid()}.part")
+        tmp.write_text(json.dumps(result.to_dict(), default=str))
+        os.replace(tmp, cache_path)
     return result
 
 
@@ -610,6 +830,7 @@ def _region_result_from_cache(d: dict) -> "RegionResult":
             odds_ratio=v.get("odds_ratio"),
             ci_lower=v.get("ci_lower"), ci_upper=v.get("ci_upper"),
             effect_allele_frequency=v.get("effect_allele_frequency"),
+            neg_log10_p=v.get("neg_log10_p"), rsid=v.get("rsid"),
             raw=v.get("raw") or {},
         ) for v in d.get("variants", [])
     ]
@@ -641,7 +862,7 @@ def _write_canonical_tsv(result, tsv_path: Path) -> None:
                 v.ref, v.alt,
                 "" if v.beta is None else f"{v.beta:.6g}",
                 "" if v.se is None else f"{v.se:.6g}",
-                "" if v.p_value is None else f"{v.p_value:.6g}",
+                p_text(v),
                 "" if v.effect_allele_frequency is None else f"{v.effect_allele_frequency:.6g}",
                 # repr precision: ln(OR) of an OR near 1 is sensitive to rounding, and
                 # the file path should derive the same beta the live path does. The CI

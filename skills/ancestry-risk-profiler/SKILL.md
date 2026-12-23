@@ -1,14 +1,18 @@
 ---
 name: ancestry-risk-profiler
 description: >-
-  Infers genetic super-population ancestry from a 23andMe/AncestryDNA file and
-  computes ancestry-stratified odds ratios with an exploratory Ancestry Elevation
-  Score (AES) showing where ancestry-specific GWAS effect sizes diverge from
-  European reference estimates. The bundled demo panel requires user-supplied
-  ancestry because high-Fst AIM coverage is below the automatic-inference floor.
+  Compare, for one 23andMe or AncestryDNA file, the published effect of each risk variant the person
+  carries in their own ancestry group against the European figure for the same variant. Use it for
+  "does my background change my risk?", "South Asian diabetes risk", "APOL1 kidney risk", "which
+  diseases are amplified by my ancestry?", or an ancestry-stratified odds-ratio table. It reports
+  odds ratios for about ten diseases from a curated panel with PMIDs, never a percentage chance, and
+  the ancestry group must be given with `--ancestry` (the bundled marker panel is too small to
+  estimate it). Not for a polygenic score or lifetime risk (gwas-prs, wgs-prs), a finished PRS result
+  (prs-abstain), ancestry coordinates from a VCF (claw-ancestry-pca), drug response (pharmgx-reporter),
+  one variant (gwas-lookup), or ethnicity, nationality and family origin, which genetics does not answer.
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: ClawBio
   domain: population-genetics
   tags:
@@ -110,11 +114,17 @@ You are **ancestry-risk-profiler**, a ClawBio agent for ancestry-stratified dise
 - "which diseases are amplified by my genetic ancestry?"
 
 **Do NOT fire when:**
-- User asks for pharmacogenomics / drug interactions → use `pharmgx-reporter`
-- User asks for standard PRS / polygenic risk scores → use `gwas-prs`
-- User asks for general variant annotation → use `variant-annotation`
-- User asks to look up a specific rsID → use `gwas-lookup`
-- User asks about ethnicity, nationality, or cultural background (this skill infers genetic super-population, not those things)
+
+| The user wants | Use |
+|---|---|
+| A polygenic score or percentile from a consumer file | `gwas-prs` |
+| A score from a VCF or raw reads | `wgs-prs`, or `just-prs-mcp` for PGS Catalog models from a VCF |
+| A finished PRS result checked against their ancestry coordinates | `prs-abstain` |
+| Their ancestry coordinates or principal components from a VCF | `claw-ancestry-pca` |
+| Drug response or dosing | `pharmgx-reporter` |
+| One variant looked up | `gwas-lookup` |
+| Their ethnicity, nationality or where their family came from | None of these: genetics does not answer it |
+| A chance of getting a disease, in percent | Nothing here gives one; see "Scope" |
 
 ## Why This Exists
 
@@ -158,27 +168,42 @@ You are **ancestry-risk-profiler**, a ClawBio agent for ancestry-stratified dise
 
 ## CLI Reference
 
+Run these from the ClawBio folder, two levels above this file. Give `--output` as a path in the
+user's own folder.
+
 ```bash
-# Standard run
+# The usual run: the ancestry group has to be given
 python skills/ancestry-risk-profiler/ancestry_risk_profiler.py \
-  --input <23andme_file.txt> --output <report_dir>
+  --input /path/genome.txt --ancestry SAS --output /path/ancestry_risk
 
-# Override ancestry inference
+# The synthetic example
 python skills/ancestry-risk-profiler/ancestry_risk_profiler.py \
-  --input <23andme_file.txt> --ancestry SAS --output <report_dir>
-
-# Demo mode with user-supplied ancestry; the bundled demo has only five high-Fst AIMs,
-# so automatic ancestry inference abstains until the panel is expanded.
-python skills/ancestry-risk-profiler/ancestry_risk_profiler.py \
-  --demo --ancestry SAS --output /tmp/ancestry_risk_demo
+  --demo --ancestry SAS --output /path/ancestry_risk_demo
 ```
 
-Successful runs with `--demo --ancestry SAS` or `--input <file> --ancestry EUR|SAS|...`
-also write a reproducibility bundle. `commands.sh` preserves the actual invocation
-mode (`--demo` or `--input`), the selected `--ancestry`, and paths safely, including
-output directories with spaces. Running without `--ancestry` still abstains on the
-current bundled panel because only five high-Fst markers match; that error path does
-not create a risk report or reproducibility bundle.
+| Option | Meaning |
+|---|---|
+| `--input` | One 23andMe or AncestryDNA text file. Not together with `--demo` |
+| `--ancestry` | AFR, AMR, EAS, EUR or SAS, any case. Without it the run stops: the bundled panel has five markers above the Fst floor and thirty are required |
+| `--demo` | The synthetic example file; its report is labelled as synthetic |
+| `--output` | Report folder |
+
+Exit codes: 0 a report was written, 1 the file is missing or the ancestry could not be inferred,
+2 the options or the file cannot be used. Associations exist for AFR, EAS, EUR and SAS; a run with
+`--ancestry AMR` writes a report that scores nothing and says the panel holds no AMR entries.
+
+A successful run also writes `reproducibility/commands.sh`, `environment.yml`, `checksums.sha256`
+and `inputs.json`, which records SHA256 hashes of the genotype file and the two data files and
+never copies genotypes. An abstention writes no report and no bundle.
+
+## What the report will not tell you
+
+- **A chance of getting the disease.** The panel holds odds ratios for single variants. There is no
+  percentage anywhere in the output, and multiplying ORs by a prevalence would double-count.
+- **Whether a variant is absent.** A variant the file never genotyped is listed under "Panel
+  coverage", not scored as a zero. Say which ones were missing when there are many.
+- **Anything about a disease outside the panel.** About ten diseases are covered; silence is silence.
+- **The person's ethnicity or origins.** The group is an analytical label from a reference panel.
 
 ## Example Output
 
@@ -221,11 +246,18 @@ the stored one-hot assignment is not an estimated probability.
 | Type 2 Diabetes | 1.84 | 🔴 Elevated By Ancestry | 7 | rs7903146 1.40x, rs13266634 1.17x, rs2237892 1.14x, rs7756992 1.18x, rs1552224 1.34x, rs8042680 1.21x, rs5219 1.23x |
 | Coronary Artery Disease | 1.06 | 🟡 Neutral | 1 | rs1333049 1.34x |
 
+**Panel coverage for SAS**: 8 of 8 panel variants were read in this file.
+
 > **Note on per-allele ORs**: values above are individual published GWAS effect sizes,
 > not a combined disease risk estimate. Multiplying them across loci produces a naive
 > product that overstates risk — the per-variant detail section below is the intended
 > unit of interpretation.
 ```
+
+Say: "Of the eight South Asian panel variants read in your file, seven are diabetes variants you
+carry. For those variants the South Asian effect sizes are larger than the European ones (AES 1.84),
+most of all at ARAP1, 1.34 against 1.09. That is a statement about effect sizes in published studies,
+not a chance of developing diabetes." Never add the ORs up into a risk, and never say "1.84x risk".
 
 ## Output Structure
 
@@ -286,6 +318,15 @@ These thresholds are for display colouring only. AES has no published external v
 - **Dosage is additive per allele for most loci.** If a user is homozygous for a risk allele (dosage=2), the log-OR is doubled. This is the standard log-additive GWAS assumption.
 - **APOL1 (rs73885319 G1, rs60910145 G2) is an exception — it is recessive.** A single heterozygous APOL1 allele does NOT confer the full OR. Risk requires two high-risk alleles (G1+G2, G1/G1, or G2/G2). The code uses `model: "recessive_compound"` and counts total alleles across both loci before applying the validated compound OR (~7x). Do not change APOL1 to additive.
 - **Combined OR is a naive product.** `combined_or = exp(Σ log OR_i × dosage_i)` is the product of N independent per-SNP ORs. It is **not** a validated polygenic score. Always display the variant count (N=) alongside it so readers can interpret the magnitude appropriately.
+- **You will want to read a missing variant as "not carried". Do not. Here is why.** Consumer chips
+  genotype different sites, so a variant absent from the file was never measured. The report's
+  "Panel coverage" line says how many of that ancestry's panel variants were read.
+- **A half call (`A-`) or a no-call is not a genotype.** One copy is unknown, so the number of risk
+  alleles is unknown. Those sites are listed as not read and are left out of the likelihood and the
+  scoring alike.
+- **Genotype letters are compared as written; strands are not flipped.** A file that reports a
+  variant in the opposite orientation will not match. `rs1800497` is the known case; see
+  `data/PROVENANCE.md`.
 - **The curated panel covers ~10 diseases.** Diseases not in the panel are simply not reported — do not extrapolate or add unsupported associations.
 - **AES is exploratory.** Do not present it as a validated score, percentile, or clinical probability. Always use the word "exploratory" when explaining it to the user.
 - **"Genetic super-population" ≠ "ethnicity".** Use precise language. Never say "your ethnicity" when you mean "your inferred genetic super-population."
@@ -305,6 +346,9 @@ These thresholds are for display colouring only. AES has no published external v
 - **LCT entries removed in v1.3.0**: All `rs4988235` Lactose Intolerance entries were removed because (a) PMID 14507249 cited as Enattah 2002 resolves to an unrelated bladder-cancer paper, and (b) the EUR `or=0.45` and non-EUR `or=3.2–6.8` encoded opposite outcome framings for the same allele, manufacturing spurious AES of 7–15x.
 - **Soft posterior gating in v1.3.0**: When ancestry confidence is "low" and top posterior < 0.35, disease risk scoring is skipped entirely with an explanatory message. Between 0.35–0.6 a caveat note is shown alongside results. User-supplied `--ancestry` overrides the gate.
 - **No hallucinated ORs**: All effect sizes trace to the bundled `ancestry_risk_associations.json`
+- **Risk alleles corrected (v1.5.0)**: rs13266634 (SLC30A8) counted T, rs1552224 (ARAP1) and
+  rs8042680 (PRC1) counted C. The published risk alleles are C, A and A, so a person homozygous for
+  the real risk allele scored nothing at that locus. Sources in `data/PROVENANCE.md`.
 - **AIM Fst gate (v1.4.0)**: Coverage counts only panel SNPs with Wright Fst ≥ 0.3, with a minimum of 30 informative markers. A 23andMe extract of 30 T2D SNPs must still abstain. The current bundled panel has five high-Fst markers, so automatic inference abstains unless the user supplies `--ancestry`. See issue #313.
 - **APOL1 recessive model**: APOL1 G1/G2 use a compound-recessive model; per-allele log-additive OR is biologically wrong for this locus
 - **Combined OR is naive**: `combined_or` is the product of independent per-SNP ORs (log-additive); it is NOT a validated aggregate risk score. `N=` in the report shows how many variants contribute so readers can judge the calculation

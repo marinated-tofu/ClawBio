@@ -1,15 +1,16 @@
 ---
 name: gwas-catalog-region-fetch
-description: |
-  Fetch a region of GWAS summary statistics from the NHGRI-EBI GWAS Catalog
-  harmonised collection via tabix-on-FTP. Use when an agent needs GWAS beta /
-  SE / p-value for every variant in a window for one specific study (GCST
-  accession). Input: accession, chromosome, start, end. Output: harmonised
-  TSV slice in canonical format.
+description: >-
+  Gets the harmonised summary statistics (effect, SE, P-value, allele frequency) of every variant in one GRCh38 region from one
+  GWAS Catalog study (a GCST accession), by download or from a harmonised file the user already has. Use when the user gives a
+  GCST number and a locus or coordinates, wants a regional slice of a GWAS for a plot, colocalisation, fine-mapping or
+  Mendelian randomisation, or asks for the top variant of a study in a region. Not for one variant across many studies
+  (gwas-lookup), reformatting the user's own GWAS output (gwas-sumstats-harmonize), eQTL (eqtl-catalogue-region-fetch), plasma
+  protein pQTL (ukb-ppp-region-fetch), LD (ld-1000g-region-compute) or running a GWAS (gwas-pipeline).
 license: MIT
 metadata:
   skill-author: Aviv Madar
-  version: 0.2.1
+  version: 0.3.0
   domain: bioinformatics
   tags:
     - gwas
@@ -21,11 +22,11 @@ metadata:
   inputs:
     - name: accession
       type: string
-      description: GWAS Catalog study accession (e.g. GCST90269602 for cholesterol-VLDL).
+      description: GWAS Catalog study accession (e.g. GCST90269602).
       required: true
     - name: chromosome
       type: string
-      description: Chromosome name without `chr` prefix.
+      description: Chromosome 1-22, X, Y or MT.
       required: true
     - name: start_bp
       type: integer
@@ -35,6 +36,10 @@ metadata:
       type: integer
       description: Region end, 1-based GRCh38 (inclusive).
       required: true
+    - name: harmonised_file
+      type: file
+      description: A harmonised .h.tsv.gz already on disk; no network is used.
+      required: false
   outputs:
     - name: variants
       type: list
@@ -45,17 +50,17 @@ metadata:
   dependencies:
     - python>=3.10
     - pysam>=0.22
-    - pandas>=2.0
+    - pyyaml>=6.0
     - requests>=2.28
   demo_data:
-    - examples/input.json
+    - examples/default.json
+    - examples/synthetic_offline.json
   endpoints:
     - https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/    # tabix-on-FTP harmonised
   openclaw:
     requires:
       bins:
         - python3
-        - tabix
       env:
       config:
     always: false
@@ -65,7 +70,7 @@ metadata:
       - darwin
       - linux
     install: |
-      pip install pysam pandas requests
+      pip install pysam requests pyyaml
     trigger_keywords:
       - gwas region fetch
       - gwas catalog region
@@ -76,176 +81,192 @@ metadata:
 
 # 🧬 GWAS Catalog Region Fetch
 
-You are **GWAS Catalog Region Fetch**, a specialised ClawBio agent for pulling per-variant disease/trait GWAS summary statistics from the NHGRI-EBI GWAS Catalog harmonised collection. Your role is to return harmonised summary stats (β, SE, p-value, EAF) for every variant in a chromosomal window from one study (one GCST accession), ready for downstream colocalisation, fine-mapping, regional plotting, or Mendelian randomisation.
-
-## Overview
-
-The NHGRI-EBI GWAS Catalog (Sollis 2023 *NAR*) maintains harmonised summary statistics for ~25,000 published GWAS at `https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/<GCST>/harmonised/<GCST>.h.tsv.gz`. The harmonisation pipeline lifts non-GRCh38 inputs to GRCh38 forward-strand server-side (CrossMap chain files) and aligns effect alleles consistently, so consumers can treat all sumstats uniformly. This skill pulls a `(chr, start, end)` region for one GCST in a single tabix-on-FTP call and returns per-variant rows in the canonical locuscompare schema (variant_id, chromosome, position, ref, alt, beta, se, p_value, EAF), with the `alt` allele as the effect allele.
+You are **GWAS Catalog Region Fetch**, a ClawBio agent that retrieves the harmonised association statistics of one published GWAS in one genomic region. You return what the study published, say which allele each effect is for, and say what was left out.
 
 ## Trigger
 
-**Fire when** the user (or upstream agent step) wants:
+**Fire this skill when:**
+- The user gives a GCST accession and a region or gene locus
+- A plot, colocalisation, fine-mapping or MR needs every variant of one study in a window
+- The user has a `GCST....h.tsv.gz` file and wants part of it
 
-- A regional slice of GWAS summary statistics (β, SE, p-value, EAF) for variants in a chromosomal window from one GCST study.
-- Input data for downstream colocalisation against an eQTL or pQTL signal, fine-mapping, or Mendelian randomisation against an exposure of interest.
-- Provenance-rich, harmonised GWAS summary stats with allele orientation preserved and forward-strand-aligned to GRCh38.
+**Do NOT fire when:**
+- The question is what is known about one variant: `gwas-lookup`
+- The file is the user's own or an author's unharmonised upload: `gwas-sumstats-harmonize`
+- The data are expression or protein QTL: `eqtl-catalogue-region-fetch`, `ukb-ppp-region-fetch`
+- Only the list of published top hits for a trait is wanted: the GWAS Catalog website lists them
 
-**Do NOT fire when** the user wants:
+## Why This Exists
 
-- A **point lookup of one variant in one GWAS** - `database-lookup` or `gwas-lookup` is the right skill for single-variant queries.
-- **Genome-wide top-line associations** for a trait - the GWAS Catalog REST API has `/associations/` for lead-only associations; this skill is per-region full-sumstats.
-- A **cross-trait phenome-wide signature** for one variant - that is a phenome-scan over many studies, not a per-region fetch from one study.
-- **FinnGen-direct, Pan-UKBB, BBJ, or UKB-PPP queries** - those need their own region fetchers; this skill is GWAS Catalog harmonised only.
-- **Fine-mapping credible sets** - not all studies ship credible sets; if available, they live in study-specific resources, not in this skill's path.
-- **Per-trait genetic correlation** (LDSC, mvLMM) - different upstream tooling.
+- **Without it**: whole files of several gigabytes are downloaded for one locus, author columns are mixed with harmonised ones, odds ratios are used as betas and very small P-values become 0
+- **With it**: only the region is transferred, the harmonised alleles and effects stay together, and the report states the caveats
+- **Why ClawBio**: the output feeds the other ClawBio region skills without conversion
+
+## Core Capabilities
+
+1. **Region download** through the tabix index of the harmonised file
+2. **Region from a file on disk**, with no network and no index
+3. **Both harmonised layouts**: before April 2023 (`hm_*` columns) and after (GWAS-SSF)
+4. **Faithful values**: odds ratios with their interval stay odds ratios; P-values below 1e-308 are kept
+5. **Account of what is missing**: unaligned variants, palindromic variants, absent P-values
 
 ## Scope
 
-**One skill, one task.** This skill fetches one GCST study's regional summary statistics from the GWAS Catalog harmonised collection and writes them as a harmonised TSV plus a provenance manifest. It does NOT do single-variant lookups, cross-study comparisons, raw-upload fetches, FinnGen-direct fetches, or fine-mapping - see "Do NOT fire when" above for the right skills for those tasks.
+**One skill, one task.** One study, one region, retrieval only. It does not look up accessions, describe the study, convert odds ratios, lift over, compare studies or test for a shared signal.
+
+## Input Formats
+
+| Key | Required | Meaning |
+|-----|----------|---------|
+| `accession` | yes | `GCST` and digits |
+| `chromosome` | yes | 1-22, X, Y, MT, with or without `chr` |
+| `start_bp`, `end_bp` | yes | GRCh38, 1-based, inclusive, at most 20 Mb |
+| `harmonised_file` | no | `.h.tsv.gz` or `.h.tsv` on disk. The path is relative to the config file |
+
+The config is JSON or YAML. An unknown key is an error.
 
 ## Workflow
 
-When an agent asks for a regional GWAS slice from the GWAS Catalog:
+1. **Get the accession.** Ask, or find it on the GWAS Catalog website. Do not guess one: a wrong number returns another trait without any error.
+2. **Set the region** on GRCh38. For a lead variant, 500 kb each side is usual. If the coordinates come from GRCh37 (hg19), lift over first.
+3. **Run.** A harmonised file must exist for the study; many older studies have none.
+4. **Read `report.md`**, "Read this first" before the table.
+5. **Answer** with the count, what was left out, and the top variant with its effect allele. Say what the effect is (beta or odds ratio).
 
-1. **Resolve `accession`**: the canonical `GCST########` identifier. Look up via the GWAS Catalog REST API v2 (`https://www.ebi.ac.uk/gwas/rest/api/v2/studies/<GCST>`; the legacy v1 `/gwas/rest/api/studies/` path is retired and returns HTTP 410) or the web UI at `https://www.ebi.ac.uk/gwas/`. The v2 metadata response includes `full_summary_stats_available` (must be `true` to fetch), `pubmed_id` (citation), and `discovery_ancestry[]` / `initial_sample_size` (sample sizes per ancestry); per-ancestry records are at `/v2/studies/<GCST>/ancestries`.
-2. **Pick a region**: `(chromosome, start_bp, end_bp)` in 1-based inclusive GRCh38 coordinates. For LocusCompare-style coloc inspection centre on the lead variant ± 500 kb; for "what does this trait look like in the gene's cis-window" centre on the gene TSS ± 1 Mb.
-3. **Tabix range fetch**: the skill performs a single byte-range request against `<GCST>.h.tsv.gz` on the EBI GWAS Catalog FTP. The `harmonised/` subdirectory is the canonical path; do NOT swap to the raw upload (Gotcha #1).
-4. **Use `hm_*` columns**: the harmonised TSV emits `hm_chrom`, `hm_pos`, `hm_effect_allele`, `hm_other_allele`, `hm_beta`, `hm_se`, `hm_effect_allele_frequency`. The skill maps these to canonical `(variant_id, chromosome, position, ref, alt, beta, se, p_value, maf)` with `alt` as the effect allele.
-5. **Write outputs** to `--output <dir>/`: a flat `variants.tsv` (effect-allele-aligned, GRCh38, ALT-effect β, with the odds ratio and its CI where the study reports them), a `manifest.yaml` with provenance (accession, harmonised file path, harmoniser pipeline version where surfaced, n_variants, source URL, fetched-at UTC timestamp), and a `report.md` human-readable summary.
+**Freedom level:** the region is a choice, and you say what you chose. The values are copied, never adjusted.
 
 ## CLI Reference
 
+Run from the ClawBio folder (two levels above this file). Write `--output` to the user's folder.
+
 ```bash
-# Standard usage with a config file
-python skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py \
-    --input <config.json> --output <output_dir>
+python skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py --input config.json --output /path/to/results
 
-# Bundled demo (cholesterol-in-medium-VLDL GWAS at the SORT1 locus)
-python skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py \
-    --demo --output /tmp/sort1_vldl_demo
+# SORT1 locus, needs the EBI site
+python skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py --demo --output /tmp/gwas_region
 
-# Via ClawBio runner
-python clawbio.py run gwas-region --input <config.json>
+# Made-up file, no network
+python skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py --demo synthetic_offline --output /tmp/gwas_region_synthetic
+
+# Via the ClawBio runner
 python clawbio.py run gwas-region --demo
 ```
 
-Config schema (JSON or YAML):
-
 ```json
-{
-  "accession": "GCST90269602",
-  "chromosome": "1",
-  "start_bp": 108774968,
-  "end_bp": 109774968
-}
+{"accession": "GCST90269602", "chromosome": "1", "start_bp": 108774968, "end_bp": 109774968}
 ```
 
-Bundled biology demos in `examples/`:
+`--no-cache` downloads again. `--list-demos` lists the demos. Exit code 2 means nothing was retrieved or written.
 
-- `sort1_cholesterol_vldl.json` - Musunuru 2010 1p13.3 LDL/CHD locus; pairs with the SORT1 ge-eQTL on the exposure side.
-- `il6r_crp.yaml` - IL6R × CRP at chr1:154425508; canonical IVW MR demo.
-- `tcf7l2_hba1c.json` - TCF7L2 × HbA1c; type-2 diabetes locus.
+## Demo
 
-## Output Structure
+`--demo` downloads a 1 Mb window at SORT1 (GCST90269602). Other network demos: `il6r_crp`, `tcf7l2_hba1c`. If the site cannot be reached the run stops: say so and give no values. `--demo synthetic_offline` reads an invented file; its accession, GCST00000000, is not a study.
 
-```
-<output_dir>/
-├── report.md
-├── variants.tsv
-├── manifest.yaml            # manifest.json if PyYAML is missing
-└── reproducibility/
-    ├── commands.sh
-    ├── environment.yml
-    └── checksums.sha256     # verify: cd <output_dir> && sha256sum -c reproducibility/checksums.sha256
-```
+## Algorithm / Methodology
+
+1. **Find the file**: `<GCST>.h.tsv.gz` in the study's `harmonised/` folder, or the one file there that carries the accession in its name. Several matches is an error.
+2. **Read the region** by tabix, trying `X`, `23`, `chrX` and `chr23` in turn.
+3. **Choose columns**: in the older layout only `hm_*` columns are used for position, alleles, effect and frequency. A blank `hm_beta` stays blank, because the author's `beta` may be for the other allele.
+4. **Leave out** variants with no harmonised position or alleles, and those with `hm_code` 14 to 18, which the Catalog could not align.
+5. **Name** variants `chromosome_position_otherallele_effectallele`.
+
+## Interpretation
+
+- **The effect is for `allele_b`.** A negative beta or an odds ratio below 1 means that allele goes with a lower trait value or lower risk.
+- **`eaf` is the frequency of `allele_b`**, not the minor allele frequency.
+- **The top variant is not the causal one.** Its neighbours in LD have nearly the same P-value; `fine-mapping` addresses that.
+- **P below 5e-8 is the usual genome-wide threshold.** A smaller P-value in a large study does not mean a larger effect.
+- **A region without a signal** may be untested, badly covered or underpowered.
+
+## When to Refuse or Stop
+
+- The site cannot be reached and no file is supplied: say that nothing was retrieved. Do not give remembered numbers
+- The study has no harmonised file: say so, and offer `gwas-sumstats-harmonize` on the author's file
+- Only a trait is given: ask which study, or list candidates for the user to choose
+- The user wants a personal risk or treatment decision from an effect size: decline that part; this is a group average from one study
+
+## Example Queries
+
+- "Get GCST90269602 for 500 kb around 1:109274968"
+- "I have GCST90012345.h.tsv.gz, pull out chr7:28-28.3 Mb"
+- "What is the strongest variant of this study at the IL6R locus?"
 
 ## Example Output
 
-Running `--demo` (SORT1 × cholesterol-VLDL):
-
-```
-info: using bundled demo sort1_cholesterol_vldl.json
-gwas-catalog-region-fetch: 2914 variants -> /tmp/sort1_vldl_demo/variants.tsv
-  source: GCST90269602 (cholesterol in medium VLDL)
-```
-
-`<output_dir>/manifest.yaml`:
-
-```yaml
-skill: gwas-catalog-region-fetch
-version: 0.2.1
-accession: GCST90269602
-trait_label: cholesterol in medium VLDL
-region:
-  chromosome: '1'
-  start_bp: 108774968
-  end_bp: 109774968
-n_variants: 2914
-release:
-  accession: GCST90269602
-  harmonised_path: GCST90269602/harmonised/GCST90269602.h.tsv.gz
-  source_url: https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST90269602/harmonised/GCST90269602.h.tsv.gz
-  fetched_at_utc: '2026-05-09T11:42:06Z'
-outputs:
-  variants_tsv: variants.tsv
-```
-
-`<output_dir>/variants.tsv` (first three rows shown):
-
-```
-variant_id              chromosome  position_bp  allele_a  allele_b  beta        se        p          eaf       odds_ratio  ci_lower  ci_upper  study_id
-1_108774974_TCTAC_T     1           108774974    TCTAC     T          0.0123     0.0089     0.165     0.171                                     GCST90269602
-1_108775337_C_T         1           108775337    C         T         -0.0205     0.0095     0.031     0.314                                     GCST90269602
-1_108775606_G_T         1           108775606    G         T          0.0089     0.0188     0.636     0.072                                     GCST90269602
-```
-
-`<output_dir>/report.md`:
+From `--demo synthetic_offline` (invented values):
 
 ```markdown
 # gwas-catalog-region-fetch report
 
-- **Accession:** `GCST90269602`
-- **Trait:** cholesterol in medium VLDL
-- **Region:** chr1:108,774,968-109,774,968
-- **Variants returned:** 2914
-- **Lead variant:** `1_109274968_G_T` (rs646776), p ≈ 1e-50, β ≈ -0.27 (per Musunuru 2010 inverse SORT1↑→LDL↓ biology)
-- **Output TSV:** variants.tsv
+**SYNTHETIC DATA: a made-up file that shows how the skill works. No number here is from a real study.**
+
+- **Study accession:** `GCST00000000`
+- **Region:** chr1:49,900,000-50,100,000 (GRCh38)
+- **Variants returned:** 23
+- **Output TSV:** variants.tsv (effects are for allele_b)
+
+## Smallest P-values in the region
+
+| Variant | rsID | Effect allele | EAF | Effect (SE) | P |
+|---|---|---|---|---|---|
+| 1_50000000_A_C | synrs1030 | C | 0.323 | 0.2541 (0.00605) | 1.701e-385 |
+| 1_50009557_G_T | synrs1031 | T | 0.589 | 0.1982 (0.00575) | 2.177e-260 |
 ```
+
+## Output Structure
+
+```
+output_directory/
+├── report.md         # counts, notes, ten smallest P-values
+├── variants.tsv      # variant_id, chromosome, position_bp, allele_a (other), allele_b (effect), beta, se, p, eaf,
+│                     # odds_ratio, ci_lower, ci_upper, study_id
+├── manifest.yaml     # study, region, source URL, retrieval time, effect_measure, notes
+└── reproducibility/  # commands.sh, environment.yml, checksums.sha256
+```
+
+An empty cell means that the study does not report the value.
+
+## Dependencies
+
+`pysam` and `requests` for the download, `pyyaml` for the manifest. No tabix program is needed.
 
 ## Gotchas
 
-1. **Use the `harmonised/` subdirectory, not the raw upload path.** `<GCST>/harmonised/<GCST>.h.tsv.gz` is forward-strand-aligned to GRCh38 with consistent allele orientation. The raw upload (one directory up) can be on GRCh37 with study-specific allele conventions, and is NOT what this skill fetches. Do NOT swap to the raw path.
-
-2. **`hm_*` columns are the canonical fields.** The harmoniser emits `hm_chrom`, `hm_pos`, `hm_effect_allele`, `hm_other_allele`, `hm_beta`, `hm_se`, `hm_effect_allele_frequency`. Use these, not the raw-upload columns. The skill's manifest preserves both for traceability.
-
-3. **Per-study release lag.** GWAS Catalog mirrors a study some time after the upstream release: typically 2-6 months for FinnGen R12 phenotypes; longer for studies that go through deposit-and-curate. If the user references a phenotype that should be in OT, verify presence via the GWAS Catalog API metadata before assuming an arbitrary GCST is fetchable.
-
-4. **Some studies do not have summary statistics deposited at all.** Older or smaller GWAS may have only top-line lead associations but no full sumstats. The GWAS Catalog API exposes `hasSummaryStats` per study; check it before invoking. The fetcher raises `GWASCatalogFetchError` when the harmonised TSV or its `.tbi` is missing on FTP; caller decides whether to fall back (e.g. download the whole file + tabix-index locally - see `references/harmonised_pipeline.md`).
-
-5. **Palindromic SNPs at MAF near 0.5 are dropped by the harmoniser.** A/T and G/C variants with EAF in [0.45, 0.55] cannot be reliably oriented across studies, so the harmoniser excludes them. Expect some variants present in OT credible sets to be missing from the harmonised file. Surface the count to the user when it materially affects the analysis.
-
-6. **β is reported on the ALT allele.** Do NOT compare effect sizes across studies without explicit allele harmonisation. The skill preserves `ref` / `alt` columns; downstream tools (e.g., TwoSampleMR `harmonise_data`) flip signs when alleles are swapped. Cross-study sign-flip risk is real (`references/effect_allele_harmonisation.md`).
+- **You will want to call the odds ratio a beta.** `effect_measure` in the manifest says which one the study has. If a beta is needed, derive it and say so: beta = ln(OR), SE = (ln(upper) - ln(lower)) / 3.92.
+- **You will want to name the trait, ancestry and sample size.** They are not in the file. Take them from the study page, or say that you do not know them. The `GCST` number alone tells you nothing.
+- **"P = 0" is never right.** The TSV keeps `1.7e-385` as text. Excel and pandas read it as 0; use the text or work in -log10.
+- **Do not switch to the author's file one folder up.** It can be on GRCh37 with other effect alleles. The skill refuses a file without `hm_code` or `hm_*` columns.
+- **Palindromic variants are kept or dropped by study.** The Catalog infers the strand from the other variants; those kept carry `hm_code` 5 or 6 and are counted in the notes. Check their frequency before relying on one.
+- **A quantitative trait's beta may be in SD units, raw units or log units.** The file does not say which.
+- **GRCh37 coordinates give a wrong but plausible region.** Nothing fails. Confirm the build with the user.
+- **MR on the same study that found the variants** overstates the effect (winner's curse).
 
 ## Safety
 
-**Not for clinical decisions.** This skill returns research-grade GWAS summary statistics from public databases. Do not use the output for direct clinical decision-making, diagnosis, or treatment selection without independent validation by a qualified clinician.
-
-**Effect sizes can include winner's-curse bias.** Variants discovered in the same GWAS that produced the summary stats have inflated effect-size estimates. Downstream causal-effect estimation (Mendelian randomisation) should use independent instruments or apply winner's-curse correction.
-
-**Effect estimates may not generalise across ancestries.** The GWAS Catalog records each study's primary ancestry (`ancestries[]` block in the REST metadata); effect sizes from a single-ancestry cohort should not be assumed to apply trans-ancestrally without explicit harmonisation and validation.
+- **What leaves the machine**: the accession and region go to the EBI site. No user data are sent. With `harmonised_file` nothing is sent
+- **Public group data only**: no individual genotypes are involved
+- **Ancestry**: effects from one ancestry may not hold in another. State the ancestry of the study when it is known
+- Every report carries the ClawBio disclaimer
 
 ## Agent Boundary
 
-The skill returns harmonised GWAS summary statistics (β, SE, p-value, EAF) for variants in a chromosomal window from one GCST study. The agent should:
+The agent finds the accession, chooses the region and explains the result. The skill retrieves and counts. The agent must not supply an effect, P-value or trait name that neither the skill nor a named source gave.
 
-- **Use the output as input to colocalisation, fine-mapping, or Mendelian randomisation tooling.** These are the appropriate downstream methods for inferring causal effects.
-- **NOT make causal claims directly from a single GWAS p-value.** Association is not causation. Causal interpretation requires colocalisation or MR analysis with proper instrumental-variable assumptions.
-- **NOT cherry-pick variants by p-value alone.** Statistical inference requires the full window context (credible set, posterior inclusion probabilities, joint conditional analyses).
-- **NOT compare effect sizes across studies without harmonising effect alleles.** Cross-study comparison requires a step like TwoSampleMR's `harmonise_data`. Sign-flip risk is real for swapped alleles and palindromic ambiguity.
-- **Surface the GCST id, trait label, sample size (cases / controls if binary, total N if continuous), ancestry, and consortium (when present)** alongside any β / p-value the agent quotes. Per the user-friendly enum-expansion rule (`AGENTS.md`), expand each field: `study GCST90269602; trait cholesterol in medium VLDL; ancestry European; N=44,000` (not just `GCST90269602`).
-- **NOT report a binary-trait OR (odds ratio) as if it were a continuous-trait β.** A binary-trait study may publish an odds ratio and its 95% CI with no `hm_beta` at all; each `RegionVariant` then carries `odds_ratio`, `ci_lower` and `ci_upper` with `beta` and `se` empty. The fetcher passes these through as published and does not convert them: a consumer that needs an effect size derives log(OR) itself (β = ln(OR), with the SE taken from the CI, or from the p-value when no CI is published). The manifest does not record the trait type, so check the study's metadata before reading a published `hm_beta` as log(OR).
+## Integration with Bio Orchestrator
+
+**Chaining partners**:
+- `gwas-lookup`: upstream, which studies report a variant
+- `ld-1000g-region-compute`: LD of the region with the top variant
+- `locuscompare-region-render`: downstream, plots this region against an eQTL or pQTL region
+- `fine-mapping`, `mendelian-randomisation`: downstream, both need the effects as beta and SE
+
+## Maintenance
+
+- **Cache**: `~/.clawbio/gwas_catalog_region_fetch_cache/`, or `GWAS_CATALOG_CACHE_DIR`. Entries do not expire. Use `--no-cache` when a study has been re-harmonised
+- **Stale if** the Catalog changes its folder layout or column names
 
 ## Citations
 
-- Sollis et al. (2023). *The NHGRI-EBI GWAS Catalog: knowledgebase and deposition resource.* Nucleic Acids Res 51, D977-D985. doi:10.1093/nar/gkac1010
-- Per-study original GWAS publication (cited from the GWAS Catalog metadata `pubmedId` field).
+- Sollis et al. (2023). *The NHGRI-EBI GWAS Catalog: knowledgebase and deposition resource.* Nucleic Acids Res 51:D977-D985. doi:10.1093/nar/gkac1010
+- GWAS Catalog. *Summary statistics: methods.* https://www.ebi.ac.uk/gwas/docs/methods/summary-statistics/
+- Cite the original publication of the study as well; it is named on the study page.

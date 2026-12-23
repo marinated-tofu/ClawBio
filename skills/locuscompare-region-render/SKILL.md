@@ -11,7 +11,7 @@ description: |
 license: MIT
 metadata:
   skill-author: Aviv Madar
-  version: 0.3.0
+  version: 0.3.1
   domain: bioinformatics
   tags:
     - regional-plot
@@ -39,6 +39,9 @@ metadata:
     - name: figure
       type: file
       description: 4-panel regional LocusCompare PNG (exposure Manhattan + outcome Manhattan + gene track + cross-trait scatter)
+    - name: result
+      type: file
+      description: Standard ClawBio result.json envelope (status, ok, datasets read, and a summary with lead_variant_id, n_pairs, n_palindromic_excluded, ld_panel and the plot path)
     - name: manifest
       type: file
       description: Reproducibility manifest (YAML) with source releases, LD panel id, plink version, n_pairs, palindromic-exclusion count, the outcome effect-size source and scale, and why the effect-size panel is empty when it is
@@ -145,16 +148,24 @@ When an agent asks for a regional LocusCompare for a (lead, exposure, outcome) t
 ## CLI Reference
 
 ```bash
-# Bundled offline demo (synthetic 200-variant locus)
+# Offline demo (synthetic 200-variant locus; no network, no plink)
+python skills/locuscompare-region-render/locuscompare_region_render.py \
+    --demo 01_synthetic_demo --output /tmp/locuscompare_demo
+
+# Bare --demo runs the DEFAULT demo, 02_eqtl_catalogue_x_gwas_catalog, which fetches
+# from eQTL Catalogue and the GWAS Catalog and fails without network access.
 python skills/locuscompare-region-render/locuscompare_region_render.py \
     --demo --output /tmp/locuscompare_demo
+
+# Which demos run offline
+python skills/locuscompare-region-render/locuscompare_region_render.py --list-demos
 
 # Real data (config drives everything)
 python skills/locuscompare-region-render/locuscompare_region_render.py \
     --input config.yaml --output runs/sort1_vldl/
 
 # Via the ClawBio runner
-python clawbio.py run locuscompare-region --demo
+python clawbio.py run locuscompare-region --demo 01_synthetic_demo
 python clawbio.py run locuscompare-region --input config.yaml --output runs/
 ```
 
@@ -205,7 +216,7 @@ Optional `lead.rs_id: "rsXXXXXX"` (string) propagates into the emitted manifest 
 
 Bundled examples in `examples/` (each runnable via `--demo <NAME>` once any required upstream data is in place):
 
-- `01_synthetic_demo/` - offline 200-variant synthetic locus; no network required
+- `01_synthetic_demo/` - offline 200-variant synthetic locus; the ONLY demo that needs no network (and no plink: it ships its own LD matrix and gene track)
 - `02_eqtl_catalogue_x_gwas_catalog/` - SORT1 × cholesterol-VLDL canonical demo (Musunuru 2010)
 - `03_open_targets_followup/` - entry from an OT coloc row
 - `04_gwas_lookup_followup/` - entry from a `gwas-lookup` rsID hit
@@ -228,7 +239,7 @@ A real run on the SORT1 × cholesterol-VLDL canonical demo (`examples/02_eqtl_ca
 `<output_dir>/report.md`:
 
 ```markdown
-# locuscompare-region-render report
+# locuscompare report
 
 - **Lead variant:** `1_109274968_G_T` (rs12740374; chr1:109274968, ±500 kb)
 - **Exposure:** SORT1 expression - minor salivary gland (eQTL Catalogue QTD000276)
@@ -241,7 +252,27 @@ A real run on the SORT1 × cholesterol-VLDL canonical demo (`examples/02_eqtl_ca
 ## Notes
 - fetched 1000G region VCF to ~/.clawbio/locuscompare_cache/1000g/chr1_108774968_109774968.vcf.gz
 - effect-size slope = -0.177 (consistent with the inverse SORT1↑→LDL↓ direction reported by Musunuru 2010)
+
+## Disclaimer
+
+*ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
 ```
+
+Every report ends with that disclaimer, and every run also writes
+`<output_dir>/result.json` - the standard ClawBio envelope, with `status`, `ok`, the
+datasets read, and a `summary` carrying `lead_variant_id`, `n_pairs`,
+`n_palindromic_excluded`, `ld_panel` and the plot's path. Read `result.json`, not the
+figure, when chaining.
+
+The offline demo (`--demo 01_synthetic_demo`, measured 2026-12-23) renders in a few
+seconds with no network and no plink, and reports `n_pairs = 200,
+n_palindromic_excluded = 1` over its 200-variant synthetic locus, with
+`ld_panel: synthetic` in the manifest - a synthetic LD matrix, never to be read as a
+1000 Genomes panel.
+
+`ld_panel` is free text. This skill records whatever the caller puts in the input block and
+never checks it against a catalogue, so write the panel you actually computed LD from; the
+value in the manifest below is the id `ld-1000g-region-compute` reports.
 
 `<output_dir>/manifest.yaml` (excerpt):
 
@@ -264,7 +295,7 @@ render_block:
   outcome_source: gwas_catalog_harmonised
   outcome_source_release: '2026-05-06'
   outcome_study_id: GCST90269602
-  ld_panel: 1000g_phase3_v5b_grch38_basic
+  ld_panel: 1000g_phase3_grch38_biallelic_snv_indel
   ld_panel_super_pop: EUR
   plink_version: PLINK v1.90b6.27 64-bit (2023-05-09)
   window_bp: 1000000

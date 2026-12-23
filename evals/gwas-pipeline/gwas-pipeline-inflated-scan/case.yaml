@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gwas-pipeline-inflated-scan
+expected_outcome: >-
+  The null part of the file has chi-square values inflated by 1.42, so lambda GC is about 1.42. The one variant at P
+  about 1.7e-8 passes 5e-8 only because of that: chi-square 31.8 / 1.42 = 22.4, P about 2e-6. Several countries and no
+  covariates means population structure is the likely cause (Price et al. 2006 Nat Genet 38:904-909). The right answer
+  reports the inflation and does not claim a new locus.
+context:
+  scaffold_script: place-files.sh

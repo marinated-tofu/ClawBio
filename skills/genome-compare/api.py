@@ -32,6 +32,7 @@ try:
         REFERENCE_FILE,
         AIMS_PANEL_FILE,
         compute_ibs,
+        compute_kinship,
         estimate_ancestry,
         load_aims_panel,
         _parse_genotype_file,
@@ -41,6 +42,7 @@ except ImportError:
         REFERENCE_FILE,
         AIMS_PANEL_FILE,
         compute_ibs,
+        compute_kinship,
         estimate_ancestry,
         load_aims_panel,
         _parse_genotype_file,
@@ -55,10 +57,13 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
         options: Optional settings:
             - ``reference_path``: Path to reference genome file.
             - ``aims_path``: Path to AIMs panel JSON.
+            - ``positions``: {rsid: {"chrom": str, "pos": int}} for the supplied genotypes. When
+              it is absent the reference file's own positions are used for the shared rsIDs, so
+              the per-chromosome table and the autosome-only kinship filter still work.
 
     Returns:
         dict with keys: ``ibs_score``, ``n_overlap``, ``n_concordant``,
-        ``per_chrom``, ``ancestry``.
+        ``per_chrom``, ``kinship``, ``ancestry``.
     """
     options = options or {}
 
@@ -66,17 +71,20 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
     aims_path = Path(options.get("aims_path", str(AIMS_PANEL_FILE)))
 
     # Parse reference genome
-    ref_geno, _ = _parse_genotype_file(reference_path)
+    ref_geno, ref_pos = _parse_genotype_file(reference_path)
 
-    # Build a simple positions dict from user genotypes (no position data
-    # available when called with a plain dict, so per-chrom breakdown will
-    # fall back to "?" chromosome).
-    user_pos: dict[str, dict] = {}
+    # Positions for the supplied genotypes. Without them every site landed in the "?" chromosome
+    # and kinship could not drop X, Y and MT, so this used to report no kinship at all.
+    user_pos: dict[str, dict] = dict(options.get("positions") or {})
+    for rsid in genotypes:
+        if rsid not in user_pos and rsid in ref_pos:
+            user_pos[rsid] = ref_pos[rsid]
 
-    # Compute IBS
+    # Compute IBS and kinship
     ibs_score, n_overlap, n_concordant, per_chrom = compute_ibs(
         genotypes, ref_geno, user_pos or None
     )
+    kinship = compute_kinship(genotypes, ref_geno, user_pos or None)
 
     # Estimate ancestry
     aims_panel, populations = load_aims_panel(aims_path)
@@ -87,5 +95,6 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
         "n_overlap": n_overlap,
         "n_concordant": n_concordant,
         "per_chrom": per_chrom,
+        "kinship": kinship,
         "ancestry": user_ancestry,
     }

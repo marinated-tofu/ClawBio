@@ -1,13 +1,15 @@
 ---
 name: scrna-embedding-audit
 description: >-
-  Score one or more single-cell embeddings stored in an h5ad (obsm) against
-  cell-type labels and batch with scIB-style metrics, compute a PCA baseline
-  from the same cells' raw counts in the same run, and state per metric whether
-  each embedding scored higher, lower or not separably from that baseline.
+  Score cell embeddings that are already stored in an h5ad (obsm) for cell-type separation and batch mixing with scIB-style metrics,
+  next to a PCA baseline computed from the same cells' raw counts, and say per metric whether each embedding is higher, lower or not
+  separable from PCA. Use when the user asks "is my scVI / Harmony / Geneformer embedding better than PCA", "did integration keep my
+  cell types", "compare these embeddings", or for iLISI, cLISI, silhouette or graph connectivity. Needs raw counts and a cell-type
+  column. Not for making an embedding or integrating batches (scrna-embedding), clustering, markers or annotation
+  (scrna-orchestrator), scoring a UMAP, or judging patients or diagnoses.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.3.0"
   author: Zhihao Wan
   domain: single-cell-transcriptomics
   tags:
@@ -122,21 +124,39 @@ Independent benchmarks keep finding that zero-shot single-cell foundation models
 |--------|-----------|-----------------|---------|
 | AnnData | `.h5ad` | raw counts in `layers["counts"]` (preferred) or `X`; `obsm["X_<name>"]` embeddings (≥ 3 columns); `obs[<labels-key>]`; optional `obs[<batch-key>]` | `integrated.h5ad` from `scrna-embedding` with `--counts-layer counts` auto-detected |
 
-Normalised or log-transformed matrices are refused (exit 2): the baseline needs counts and would log-transform them a second time. Any non-integer value in the count source is refused for the same reason, because a transformed matrix stored dense is mostly zeros and passes the shared loader's screen. Estimated or corrected counts (EM quantification, ambient-RNA correction) need `--allow-non-integer-counts`; the run then records their fraction and a warning.
+Normalised or log-transformed matrices are refused (exit 2): the baseline needs counts and would log-transform them a second time. A CP10K or CPM matrix stored as whole numbers is refused by the same loader on its per-cell totals, which are all the same, since its values pass an integer check. Any non-integer value in the count source is refused for the same reason, because a transformed matrix stored dense is mostly zeros and passes the shared loader's screen. Estimated or corrected counts (EM quantification, ambient-RNA correction) need `--allow-non-integer-counts`; the run then records their fraction and a warning.
+
+## Before You Run
+
+Since 0.3.0 the script checks the points below itself, and each one ends in `warnings` in `result.json` and in the report, or in an exit-2 refusal. Read `warnings` before the verdict table.
+
+| Input | What the script does |
+|---|---|
+| An `--exclude-labels` value that matches no label (`doublet` against `Doublet`) | Warns, names the near miss, and scores every cell. Label matching stays exact, so fix the spelling and run again |
+| Labels or batches that are `nan`, `none`, `null`, `na`, `n/a`, `-` or empty text | Drops those cells and warns with the count and the text. `unknown` is **not** treated as missing: it is a label people write on purpose |
+| A `--batch-key` with (nearly) one value per cell | Warns that the column looks like a per-cell identifier and that iLISI and label transfer mean nothing on it |
+| A batch smaller than 3 cells | Leaves that batch out of the baseline's gene selection (scanpy cannot fit a mean-variance trend inside it, and used to raise `IndexError`) and warns; those cells are still embedded and scored |
+| Counts normalised to a fixed total per cell (CP10K, CPM), whole numbers included | Refuses (exit 2) and names the normalisation and the per-cell total. The baseline would otherwise normalise by a library size the matrix no longer has |
+
+Still unchecked: where the labels came from. Labels made from, or used to train, a scored embedding make the biology scores circular. Ask, or look in `uns`.
+
+`report.md` and `result.json` record the input's file name only, never its folder (AGENTS.md, "Paths in outputs"); `reproducibility/commands.sh` keeps the real path, through `$INPUT_PATH`.
 
 ## Workflow
 
 When the user asks to audit embeddings:
 
-1. **Validate** (prescriptive): `.h5ad` only; counts screened by `clawbio.common.scrna_io.load_count_adata`, then non-integer values refused unless `--allow-non-integer-counts`; labels column must exist; cells with missing label/batch, excluded labels or zero counts are dropped and counted; fewer than 50 scorable cells → exit 2.
+1. **Validate** (prescriptive): `.h5ad` only; counts screened by `clawbio.common.scrna_io.load_count_adata` (negatives, mostly non-integer values, and fixed per-cell totals such as CP10K or CPM are refused), then non-integer values refused unless `--allow-non-integer-counts`; labels column must exist; cells with missing label/batch, placeholder text for a label, excluded labels or zero counts are dropped and counted; fewer than 50 scorable cells → exit 2.
 2. **Select embeddings** (prescriptive): `--embeddings` or, by default, every `obsm["X_*"]` with ≥ 3 columns except `X_umap`, `X_tsne`, `X_draw_graph_*`, `X_spatial`, `X_pca` (listed in warnings). Above `--max-cells` (5000) one stratified subsample is scored.
-3. **Baseline** (prescriptive): fresh AnnData from the scored cells' counts → `normalize_total(1e4)` → `log1p` → Seurat HVG (batch-aware when `--batch-key`) if `n_genes > --n-top-hvg` → `scale(max_value=10)` → arpack PCA in float64. Plus a seeded N(0, 1) control of the same dimension.
+3. **Baseline** (prescriptive): fresh AnnData from the scored cells' counts → `normalize_total(1e4)` → `log1p` → Seurat HVG (batch-aware when `--batch-key`, skipping batches under 3 cells, or over all cells at once when fewer than 2 batches reach that size) if `n_genes > --n-top-hvg` → `scale(max_value=10)` → arpack PCA in float64. Plus a seeded N(0, 1) control of the same dimension.
 4. **Score** (prescriptive): the ten metrics below on the full scored data for every embedding, the baseline and the control, with one exact k-NN graph per embedding (self included, as scib-metrics expects).
 5. **Resample** (prescriptive): 50 stratified half-samples (label × batch strata, seeds `random_state + 1 + r`); baseline metrics computed once per half-sample and shared.
 6. **Verdict** (prescriptive): the rule in Algorithm / Methodology, per embedding and metric; counts per group.
 7. **Report** (flexible wording, fixed facts): `report.md`, `result.json`, three CSV tables, one figure, reproducibility bundle. The agent may paraphrase the summary but must keep every verdict, number and caveat.
 
 ## CLI Reference
+
+Run commands from the ClawBio folder, two levels above this skill's folder. Give `--input` and `--output` as absolute paths, with the output in the user's folder.
 
 ```bash
 # Standard usage
@@ -185,7 +205,7 @@ Metric definitions follow scib-metrics 0.6.1 (Luecken et al. 2022; LISI from Kor
 
 ## Example Output
 
-Excerpt of `report.md` from `python clawbio.py run scrna-embedding-audit --demo` (2026-10-05, values as produced; the baseline and metric-definition header lines and the other table rows are omitted here):
+Excerpt of `report.md` from `python clawbio.py run scrna-embedding-audit --demo` (2026-10-05, version 0.1.0, values as produced; the baseline and metric-definition header lines and the other table rows are omitted here):
 
 ```markdown
 # scrna-embedding-audit report
@@ -242,6 +262,10 @@ output_directory/
 
 ## Gotchas
 
+- **You will want to count verdicts and name a winner. Do not.** Read biology and batch mixing apart, and look at `clisi`, `nmi_kmeans`, `ari_kmeans` and `knn_transfer_accuracy` before `silhouette_label`. An embedding with few dimensions can score a higher silhouette than the 50-component baseline although it merges two cell types (tested in `tests/test_scrna_embedding_audit_known_answers.py`). When neighbours get worse and the silhouette gets better, say that cell types were lost, and check which ones are mixed.
+- **You will want to report `silhouette_label` and `isolated_labels` as two findings. Do not, when every cell type occurs in every batch.** They then measure the same thing, and are the same number for types of equal size.
+- **You will want to read `not separable` as "equal". Do not.** It means that the half-samples did not agree. A large difference in the full data can still be there (KMeans is unstable), so show both values.
+
 - **You will want to score `X_umap` or `X_tsne` because they are in `obsm`. Do not.** Two-column layouts optimise local neighbourhoods for display; scored against a 50-PC baseline they give confident, meaningless verdicts. They are skipped by default and only scored when named in `--embeddings`.
 - **You will want to read `higher on 3 of 5` as "this embedding is better". Do not.** The verdict describes this cell sample with these fixed embeddings. Half-sampling does not cover training seeds, donor-to-donor variation or the choice of k; the report says so in a fixed sentence.
 - **You will want to compare `silhouette_batch` here with `batch_silhouette` from `scrna-embedding`. Do not.** `scrna-embedding` reports the raw silhouette by batch, where *lower* means better mixing; this skill reports scIB's `1 − |s|` averaged per label, where *higher* means better mixing.
@@ -249,6 +273,7 @@ output_directory/
 - **You will want to expect `graph_connectivity = 1` for a single clean cluster. Do not.** scib-metrics uses strongly connected components on the *directed* k-NN graph, so a boundary cell that nobody lists as a neighbour is its own component; one Gaussian blob of 100 cells scores about 0.99.
 - **You will want to pass `--layer` or `--label-key` through `clawbio.py run`. Do not.** The runner forwards only the flags in its allowlist (`--counts-layer`, `--labels-key`, …) and refuses the run for a misspelt one. Use the spelling in the Flags list above.
 - **You will want to add `--allow-non-integer-counts` to get past the refusal on a normalised `X`. Do not.** The flag vouches that the values are counts. The baseline still runs `normalize_total` and `log1p` on them, so a log-normalised matrix is transformed twice and the baseline is no longer the recipe the report states. Point `--counts-layer` at the raw counts; keep the flag for estimated or corrected counts.
+- **You will want to skip `warnings` and go to the verdict table. Do not.** A misspelt `--exclude-labels` value, placeholder labels, a per-cell "batch" column and a batch left out of gene selection all appear there and nowhere else, and each one changes which cells the verdicts describe.
 - **You will want to read the random control as "another embedding". Do not.** `control:random` is seeded noise that mixes batches perfectly and carries no biology; it is shown for scale and never enters a verdict.
 - **You will want to read small `higher`/`lower` calls on a `--max-cells` run as method differences. Do not, when the embedding was fitted on more cells than are scored.** The baseline is fitted on the scored subsample; an embedding fitted on the full dataset differs from it by fit population alone (on 44,721 PBMCs scored at 5,000, an identical recipe fitted on all cells differed by up to 0.09 on graph connectivity and got directional verdicts on 6 of 10 metrics; `examples/public_validation.md`). Raise `--max-cells` or compare embeddings fitted on the same cells.
 - **You will want to run this on a 64-core host with default BLAS threading. Do not expect it to be fast.** The 660-cell demo takes about 11 s with `OMP_NUM_THREADS=1` and about 40 s with every core spin-waiting; pin the thread count for large runs.
@@ -259,6 +284,8 @@ output_directory/
 - **Disclaimer**: every report ends with the ClawBio medical disclaimer ("ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.").
 - **Audit trail**: parameters, input hash, environment pins and source-file hashes in `reproducibility/run_manifest.json`; checksums verify with `cd <output_dir> && sha256sum -c reproducibility/checksums.sha256`.
 - **No hallucinated science**: every metric definition names its source; the skill's own choices (2·SD, tolerance, ceiling, cell guards, transfer metric) are labelled as such in the report and `result.json`.
+
+- **People**: the scores describe an embedding, not donors. Good separation of cell types is no evidence that an embedding can tell sick from healthy people.
 
 ## Agent Boundary
 

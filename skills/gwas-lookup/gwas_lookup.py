@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shlex
 import sys
 import time
@@ -41,6 +42,7 @@ from clawbio.common.report import write_result_json, DISCLAIMER
 DEMO_RSID = "rs3798220"
 SKILL_DIR = Path(__file__).resolve().parent
 DEMO_DATA_PATH = SKILL_DIR / "data" / "demo_rs3798220.json"
+SKILL_VERSION = "0.3.0"
 
 DEFAULT_CACHE_DIR = Path.home() / ".clawbio" / "gwas_lookup_cache"
 MAX_WORKERS = 8
@@ -57,6 +59,69 @@ SKIP_ALIASES = {
     "ukb": "pheweb_ukb",
     "bbj": "pheweb_bbj",
 }
+
+# dbSNP reference SNP identifiers are "rs" followed by one or more digits.
+RSID_RE = re.compile(r"^rs[0-9]+$", re.IGNORECASE)
+
+
+class InputError(ValueError):
+    """A user-supplied argument the skill refuses to act on."""
+
+
+def validate_rsid(rsid: str) -> str:
+    """Return the canonical lower-case rsID, or raise InputError.
+
+    The rsID is interpolated into the Ensembl URL path and every downstream
+    query is built from whatever comes back, so anything that is not an rsID is
+    refused here rather than turned into a confident report about nothing.
+    """
+    value = (rsid or "").strip()
+    if not RSID_RE.match(value):
+        raise InputError(
+            f"{value!r} is not an rsID. Expected 'rs' followed by digits, e.g. rs3798220."
+        )
+    return value.lower()
+
+
+def resolve_skip_names(raw: str) -> list[str]:
+    """Expand --skip names and aliases, refusing anything unrecognised.
+
+    An unknown name used to be accepted silently and then listed in the report's
+    Data Sources table as a skipped source, so a typo ("gtexx") read as "GTEx
+    was skipped" while GTEx had in fact been queried.
+    """
+    names = [part.strip() for part in (raw or "").split(",") if part.strip()]
+    resolved: list[str] = []
+    unknown: list[str] = []
+    for name in names:
+        key = SKIP_ALIASES.get(name.lower(), name.lower())
+        if key in API_DISPATCHERS:
+            resolved.append(key)
+        else:
+            unknown.append(name)
+    if unknown:
+        known = sorted(set(ALL_API_NAMES) | set(SKIP_ALIASES))
+        raise InputError(
+            f"unknown --skip name(s): {', '.join(unknown)}. "
+            f"Known names: {', '.join(known)}."
+        )
+    return sorted(set(resolved))
+
+
+def load_bundle(path: Path) -> dict:
+    """Load a saved lookup bundle for --input / --demo replay."""
+    try:
+        payload = json.loads(path.read_text())
+    except FileNotFoundError:
+        raise InputError(f"input file not found: {path}")
+    except json.JSONDecodeError as exc:
+        raise InputError(f"input file is not valid JSON: {path} ({exc})")
+    if not isinstance(payload, dict) or "variant" not in payload or "api_results" not in payload:
+        raise InputError(
+            f"{path} is not a gwas-lookup bundle: expected top-level 'variant' and "
+            "'api_results' keys (see raw_results.json from a previous run)."
+        )
+    return payload
 
 
 # ---------------------------------------------------------------------------
@@ -139,10 +204,16 @@ API_DISPATCHERS = {
 # ---------------------------------------------------------------------------
 
 
-def _reproduce_command(rsid, output_dir, skip_apis, max_hits, make_figures, use_cache, demo):
+def _reproduce_command(rsid, output_dir, skip_apis, max_hits, make_figures, use_cache,
+                       demo, input_path=None):
     """The CLI call that reproduces this run, run from the ClawBio repo root."""
     args = ["python", "skills/gwas-lookup/gwas_lookup.py"]
-    args += ["--demo"] if demo else ["--rsid", rsid]
+    if input_path is not None:
+        args += ["--input", str(input_path)]
+    elif demo:
+        args += ["--demo"]
+    else:
+        args += ["--rsid", rsid]
     if skip_apis:
         args += ["--skip", ",".join(skip_apis)]
     if max_hits != 100:
@@ -164,6 +235,7 @@ def run_lookup(
     max_hits: int = 100,
     make_figures: bool = True,
     demo_data: dict | None = None,
+    input_path: Path | None = None,
 ) -> dict:
     """
     Run the full GWAS lookup pipeline for one rsID.
@@ -260,7 +332,10 @@ def run_lookup(
 
     # --- Step 4: Generate outputs ---
     print("  Writing report...")
-    report_md = generate_markdown(variant, merged)
+    replay_note = None
+    if demo_data is not None:
+        replay_note = input_path.name if input_path is not None else DEMO_DATA_PATH.name
+    report_md = generate_markdown(variant, merged, replay_note=replay_note)
     (output_dir / "report.md").write_text(report_md)
 
     print("  Writing CSV tables...")
@@ -280,12 +355,26 @@ def run_lookup(
 
     # Write standardised result.json envelope
     print("  Writing result.json...")
+    any_source_ok = bool(summary.get("any_source_ok", False))
+    # "ok" only when nothing failed: a run that lost a source is "partial", so a
+    # downstream script does not read a complete success from an incomplete run.
+    if not any_source_ok:
+        run_status = "error"
+    elif summary.get("sources_failed", 0):
+        run_status = "partial"
+    else:
+        run_status = "ok"
     write_result_json(
         output_dir=output_dir,
         skill="gwas-lookup",
-        version="0.2.0",
+        version=SKILL_VERSION,
+        status=run_status,
+        ok=any_source_ok,
         summary={
             "rsid": rsid,
+            "sources_ok": summary.get("sources_ok", 0),
+            "sources_queried": summary.get("sources_queried", 0),
+            "any_source_ok": any_source_ok,
             "chr": chr_val,
             "pos_grch38": pos_38,
             "total_gwas": summary.get("total_gwas", 0),
@@ -309,7 +398,9 @@ def run_lookup(
     write_reproducibility(
         output_dir,
         _reproduce_command(rsid, output_dir, sorted(skip_set), max_hits,
-                           make_figures, use_cache, demo=demo_data is not None),
+                           make_figures, use_cache,
+                           demo=demo_data is not None and input_path is None,
+                           input_path=input_path),
         sorted(skip_set),
     )
 
@@ -325,12 +416,14 @@ def run_lookup(
 # ---------------------------------------------------------------------------
 
 
-def main():
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="GWAS Lookup — federated variant query across 9 genomic databases"
+        description="GWAS Lookup — federated variant query across genomic databases"
     )
     parser.add_argument("--rsid", help="rsID to look up (e.g., rs3798220)")
-    parser.add_argument("--demo", action="store_true", help=f"Run with pre-fetched data for {DEMO_RSID}")
+    parser.add_argument("--demo", action="store_true",
+                        help=f"Run with the pre-fetched bundle for {DEMO_RSID} (no network)")
+    parser.add_argument("--input", help="Replay a saved bundle (raw_results.json from a previous run)")
     parser.add_argument("--output", "-o", required=True, help="Output directory")
     parser.add_argument("--skip", default="", help="Comma-separated API names to skip (e.g., gtex,bbj)")
     parser.add_argument("--no-figures", action="store_true", help="Skip matplotlib figures")
@@ -338,43 +431,74 @@ def main():
     parser.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR), help="Cache directory")
     parser.add_argument("--max-hits", type=int, default=100, help="Max GWAS associations (default: 100)")
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
-    if not args.rsid and not args.demo:
-        parser.print_help()
-        print("\nError: provide --rsid or --demo")
-        sys.exit(1)
+    try:
+        if not args.rsid and not args.demo and not args.input:
+            raise InputError("provide --rsid, --demo or --input.")
 
-    rsid = args.rsid or DEMO_RSID
-    skip_apis = [s.strip() for s in args.skip.split(",") if s.strip()]
+        skip_apis = resolve_skip_names(args.skip)
+
+        # --- Replay modes -------------------------------------------------
+        bundle = None
+        if args.input:
+            bundle = load_bundle(Path(args.input))
+            bundle_rsid = bundle.get("variant", {}).get("rsid", "")
+            if args.rsid and validate_rsid(args.rsid) != str(bundle_rsid).lower():
+                raise InputError(
+                    f"--input holds a bundle for {bundle_rsid}, but --rsid is "
+                    f"{args.rsid}. Re-run without --rsid, or supply the matching bundle."
+                )
+            rsid = str(bundle_rsid) or (validate_rsid(args.rsid) if args.rsid else "")
+            if not rsid:
+                raise InputError(f"{args.input} has no variant.rsid; cannot label the report.")
+        elif args.demo:
+            # The demo bundle holds one variant. Labelling its contents with a
+            # different rsID produced a complete, confident report about the
+            # wrong variant.
+            if args.rsid and validate_rsid(args.rsid) != DEMO_RSID:
+                raise InputError(
+                    f"--demo replays the pre-fetched bundle for {DEMO_RSID}; it holds no "
+                    f"data for {args.rsid}. Drop --rsid to see the demo, or drop --demo "
+                    f"to query {args.rsid} live."
+                )
+            rsid = DEMO_RSID
+            if not DEMO_DATA_PATH.exists():
+                raise InputError(f"demo bundle missing at {DEMO_DATA_PATH}")
+            bundle = load_bundle(DEMO_DATA_PATH)
+        else:
+            rsid = validate_rsid(args.rsid)
+    except InputError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
     output_dir = Path(args.output)
 
     print(f"GWAS Lookup: {rsid}")
     print("=" * 60)
     print()
-
-    # Demo mode: load pre-fetched data
-    demo_data = None
-    if args.demo:
-        if DEMO_DATA_PATH.exists():
-            demo_data = json.loads(DEMO_DATA_PATH.read_text())
-            print(f"  Demo mode: loading {DEMO_DATA_PATH.name}")
-        else:
-            print(f"  Demo data not found at {DEMO_DATA_PATH}")
-            print(f"  Running live query for {DEMO_RSID} instead")
+    if bundle is not None:
+        source = "demo bundle" if args.demo and not args.input else Path(args.input).name
+        print(f"  Replay mode: no network requests are made ({source})")
         print()
 
-    run_lookup(
-        rsid=rsid,
-        output_dir=output_dir,
-        cache_dir=Path(args.cache_dir),
-        use_cache=not args.no_cache,
-        skip_apis=skip_apis,
-        max_hits=args.max_hits,
-        make_figures=not args.no_figures,
-        demo_data=demo_data,
-    )
+    try:
+        run_lookup(
+            rsid=rsid,
+            output_dir=output_dir,
+            cache_dir=Path(args.cache_dir),
+            use_cache=not args.no_cache,
+            skip_apis=skip_apis,
+            max_hits=args.max_hits,
+            make_figures=not args.no_figures,
+            demo_data=bundle,
+            input_path=Path(args.input) if args.input else None,
+        )
+    except OSError as exc:
+        print(f"error: could not write to {output_dir}: {exc}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

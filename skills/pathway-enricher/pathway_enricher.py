@@ -22,8 +22,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import logging
+import math
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -31,6 +34,8 @@ from pathlib import Path
 from typing import Any
 
 import requests
+from requests.exceptions import RequestException
+from scipy.stats import false_discovery_control, hypergeom
 
 # ---------------------------------------------------------------------------
 # Optional visualisation stack
@@ -54,18 +59,13 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-try:
-    from clawbio.common.reproducibility import (  # noqa: E402
-        ReproCommand,
-        ReproPath,
-        write_checksums,
-        write_environment_yml,
-        write_portable_commands_sh,
-    )
-
-    HAS_REPRO = True
-except (ImportError, Exception):
-    HAS_REPRO = False
+from clawbio.common.reproducibility import (  # noqa: E402
+    ReproCommand,
+    ReproPath,
+    write_checksums,
+    write_environment_yml,
+    write_portable_commands_sh,
+)
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -103,6 +103,10 @@ DEMO_GENES: list[str] = [
     "INPP5D", "MEF2C", "NME8", "ZCWPW1", "CELF1", "HLA-DRB5",
     "PTK2B",
 ]
+
+SKILL_VERSION = "0.2.0"
+ENRICHR_KEYS = list(LIBRARIES)
+LOCAL_KEY = "local"         # results computed here from a user's own .gmt file
 
 ADJ_P_THRESHOLD = 0.05
 TOP_N_PER_LIB = 15          # rows shown per library in report
@@ -143,8 +147,8 @@ def _query_library(user_list_id: str, library: str) -> list[dict[str, Any]]:
         0  rank
         1  term name
         2  p-value
-        3  z-score
-        4  combined score
+        3  odds ratio (called z-score in Enrichr's old documentation)
+        4  combined score = -ln(p-value) * odds ratio
         5  overlapping genes (list)
         6  adjusted p-value
         7  old p-value
@@ -170,7 +174,7 @@ def _query_library(user_list_id: str, library: str) -> list[dict[str, Any]]:
                 "rank": row[0],
                 "term": row[1],
                 "pvalue": row[2],
-                "zscore": row[3],
+                "odds_ratio": row[3],
                 "combined_score": row[4],
                 "genes": row[5],
                 "adj_pvalue": row[6],
@@ -178,6 +182,56 @@ def _query_library(user_list_id: str, library: str) -> list[dict[str, Any]]:
             }
         )
     return results
+
+
+def read_gmt(path: Path) -> dict[str, set[str]]:
+    """Gene sets from a .gmt file: name, description, then genes, separated by tabs."""
+    sets: dict[str, set[str]] = {}
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        fields = line.split("\t")
+        # Enrichr library downloads append ",1.0" weights to each gene.
+        genes = {field.split(",")[0].strip().upper() for field in fields[2:]} - {""}
+        if len(fields) < 3 or not genes:
+            raise GeneListError(f"{path.name} line {number} is not a gene set (name, description, genes, tab-separated)")
+        if fields[0] in sets:
+            raise GeneListError(f"{path.name} has two gene sets named {fields[0]!r}")
+        sets[fields[0]] = genes
+    if not sets:
+        raise GeneListError(f"{path.name} has no gene sets")
+    return sets
+
+
+def run_local(genes: list[str], sets: dict[str, set[str]], background: set[str]) -> list[dict[str, Any]]:
+    """One-sided hypergeometric (Fisher) test of each gene set, in Enrichr's result format.
+
+    Only sets that share a gene with the list are tested, as Enrichr does. Benjamini-Hochberg
+    then covers those sets. The odds ratio uses the Haldane-Anscombe correction (add 0.5), so
+    it stays finite when every gene is in the set.
+    """
+    query = set(genes) & background
+    rows: list[dict[str, Any]] = []
+    for term, members in sets.items():
+        members = members & background
+        hits = query & members
+        if not hits:
+            continue
+        a = len(hits)
+        b, c = len(query) - a, len(members) - a
+        d = len(background) - a - b - c
+        pvalue = float(hypergeom.sf(a - 1, len(background), len(members), len(query)))
+        odds = ((a + 0.5) * (d + 0.5)) / ((b + 0.5) * (c + 0.5))
+        rows.append({
+            "term": term, "pvalue": pvalue, "odds_ratio": odds,
+            "combined_score": -math.log(max(pvalue, 1e-300)) * odds,
+            "genes": sorted(hits), "gene_count": a,
+        })
+    if rows:
+        for row, adjusted in zip(rows, false_discovery_control([row["pvalue"] for row in rows])):
+            row["adj_pvalue"] = float(adjusted)
+    rows.sort(key=lambda row: (row["pvalue"], row["term"]))
+    return [{"rank": rank, **row} for rank, row in enumerate(rows, 1)]
 
 
 def run_enrichr(
@@ -237,6 +291,7 @@ def _make_bubble_chart(
     )
     if plot_df.empty:
         plot_df = df.sort_values("combined_score", ascending=False).head(top_n)
+        title += " (none significant)"
 
     # Shorten long term names
     plot_df = plot_df.copy()
@@ -259,7 +314,7 @@ def _make_bubble_chart(
     )
     ax.set_yticks(range(len(plot_df)))
     ax.set_yticklabels(plot_df["term_short"], fontsize=9)
-    ax.set_xlabel("Combined Score (log p × z-score)", fontsize=11)
+    ax.set_xlabel("Combined score (−ln p × odds ratio)", fontsize=11)
     ax.set_title(title, fontsize=13, fontweight="bold", pad=14)
     ax.grid(axis="x", linestyle="--", alpha=0.4, zorder=0)
     ax.spines[["top", "right"]].set_visible(False)
@@ -337,7 +392,7 @@ def _make_bar_chart_summary(
         ax.spines[["top", "right"]].set_visible(False)
 
     fig.suptitle(
-        "Top Enriched Pathways per Database  (red dashed = adj. p = 0.05)",
+        "Top Pathways per Database  (only bars past the red line, adj. p = 0.05, are significant)",
         fontsize=13,
         fontweight="bold",
         y=1.01,
@@ -407,17 +462,19 @@ def _fmt_genes(genes: list[str]) -> str:
 
 
 def _table_md(rows: list[dict], top_n: int = TOP_N_PER_LIB) -> str:
+    """Best-ranked terms. A term past the threshold is marked, so it is not read as a finding."""
     if not rows:
         return "_No results returned._\n"
-    header = "| Rank | Term | adj. p | Combined Score | Genes (overlap) |"
-    sep = "|------|------|--------|----------------|-----------------|"
+    header = "| Rank | Term | adj. p | Significant | Combined Score | Genes (overlap) |"
+    sep = "|------|------|------|--------|----------------|-----------------|"
     lines = [header, sep]
     for r in rows[:top_n]:
         g_str = ", ".join(r["genes"][:6])
         if len(r["genes"]) > 6:
             g_str += f" +{len(r['genes'])-6}"
         lines.append(
-            f"| {r['rank']} | {r['term'][:60]} | {r['adj_pvalue']:.2e} | {r['combined_score']:.1f} | {g_str} |"
+            f"| {r['rank']} | {r['term'][:60]} | {r['adj_pvalue']:.2e} "
+            f"| {'yes' if r['adj_pvalue'] < ADJ_P_THRESHOLD else 'no'} | {r['combined_score']:.1f} | {g_str} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -435,6 +492,8 @@ def build_report(
     output_dir: Path,
     run_ts: str,
     failures: dict[str, str] | None = None,
+    top_n: int = TOP_N_PER_LIB,
+    notes: list[str] | None = None,
 ) -> str:
     failures = failures or {}
     _, lib_names = zip(*[LIBRARIES[k] for k in database_keys]) if database_keys else ([], [])
@@ -445,11 +504,16 @@ def build_report(
         if k not in failures
     }
     total_sig = sum(sig_counts.values())
+    source = (
+        "local hypergeometric test, nothing sent online"
+        if database_keys == [LOCAL_KEY]
+        else "Enrichr (Ma'ayan Laboratory, Icahn School of Medicine at Mount Sinai)"
+    )
     failed_names = [LIBRARIES[k][0] for k in database_keys if k in failures]
 
     sections = [
         f"# 🔬 Pathway Enrichment Report\n",
-        f"**Generated:** {run_ts}  \n**Tool:** ClawBio Pathway Enricher v0.1.0  \n**API:** Enrichr (MaayenLab, Icahn School of Medicine at Mount Sinai)\n",
+        f"**Generated:** {run_ts}  \n**Tool:** ClawBio Pathway Enricher v{SKILL_VERSION}  \n**Source:** {source}\n",
         f"> ⚠️ **Disclaimer:** {DISCLAIMER}\n",
         "---\n",
         "## Summary\n",
@@ -462,10 +526,13 @@ def build_report(
         "---\n",
     ]
 
+    if notes:
+        sections.append("## Warnings\n\n" + "\n".join(f"- {note}" for note in notes) + "\n")
+
     # Summary figure
     if "bar_summary" in figures:
         sections.append("## Overview — Top Pathways per Database\n")
-        sections.append(_figure_md(figures["bar_summary"], output_dir, "Top enriched pathways per database"))
+        sections.append(_figure_md(figures["bar_summary"], output_dir, "Top pathways per database. Bars short of the red line are not significant"))
         sections.append("\n")
 
     # Per-database sections
@@ -485,7 +552,7 @@ def build_report(
             sections.append(_figure_md(figures[f"bubble_{key}"], output_dir, f"Bubble chart — {lib_name}"))
             sections.append("\n")
         sections.append("### Top Results\n\n")
-        sections.append(_table_md(rows))
+        sections.append(_table_md(rows, top_n))
         sections.append("\n")
 
     # Heatmap
@@ -495,11 +562,19 @@ def build_report(
         sections.append("\n")
 
     sections.append("---\n\n## Methods\n")
+    if database_keys == [LOCAL_KEY]:
+        method = (
+            "One-sided hypergeometric test of each gene set against the stated background, "
+            "computed on this machine. "
+        )
+    else:
+        method = (
+            "Enrichment computed by the [Enrichr API](https://maayanlab.cloud/Enrichr), which compares the list "
+            "with the whole genome, not with the genes your experiment could detect. "
+        )
     sections.append(
-        "Enrichment analysis performed using the [Enrichr API](https://maayanlab.cloud/Enrichr). "
-        "Combined score = −log(p-value) × z-score (Enrichr's default ranking metric). "
-        "P-values adjusted using the Benjamini–Hochberg method (performed server-side by Enrichr). "
-        f"Significance threshold: adj. p < {ADJ_P_THRESHOLD}.\n"
+        method + "Combined score = −ln(p-value) × odds ratio. P-values are adjusted by Benjamini–Hochberg "
+        f"within each database, not across databases. Significance threshold: adj. p < {ADJ_P_THRESHOLD}.\n"
     )
     sections.append("\n---\n\n> " + DISCLAIMER + "\n")
 
@@ -522,12 +597,12 @@ def save_tables(
             rows = all_results.get(key, [])
             out = tables_dir / f"{key}_enrichment.csv"
             with out.open("w") as fh:
-                fh.write("rank,term,pvalue,adj_pvalue,zscore,combined_score,gene_count,genes\n")
+                fh.write("rank,term,pvalue,adj_pvalue,odds_ratio,combined_score,gene_count,genes\n")
                 for r in rows:
                     genes_str = "|".join(r["genes"])
                     fh.write(
                         f"{r['rank']},{r['term']!r},{r['pvalue']},{r['adj_pvalue']},"
-                        f"{r['zscore']},{r['combined_score']},{r['gene_count']},{genes_str!r}\n"
+                        f"{r['odds_ratio']},{r['combined_score']},{r['gene_count']},{genes_str!r}\n"
                     )
         return
 
@@ -535,7 +610,9 @@ def save_tables(
         rows = all_results.get(key, [])
         out = tables_dir / f"{key}_enrichment.csv"
         if not rows:
-            pd.DataFrame().to_csv(out, index=False)
+            pd.DataFrame(
+                columns=["rank", "term", "pvalue", "odds_ratio", "combined_score", "genes", "adj_pvalue", "gene_count"]
+            ).to_csv(out, index=False)
             continue
         df = pd.DataFrame(rows)
         df["genes"] = df["genes"].apply(lambda g: "|".join(g))
@@ -553,6 +630,7 @@ def build_result_json(
     database_keys: list[str],
     run_ts: str,
     failures: dict[str, str] | None = None,
+    notes: list[str] | None = None,
 ) -> dict[str, Any]:
     failures = failures or {}
     ok_keys = [k for k in database_keys if k not in failures]
@@ -561,20 +639,24 @@ def build_result_json(
         rows = all_results.get(key, [])
         sig = [r for r in rows if r["adj_pvalue"] < ADJ_P_THRESHOLD]
         top = (sig or rows)[:5]
-        top_per_db[key] = [{"term": r["term"], "adj_pvalue": r["adj_pvalue"], "combined_score": r["combined_score"]} for r in top]
+        top_per_db[key] = [{"term": r["term"], "adj_pvalue": r["adj_pvalue"], "significant": r["adj_pvalue"] < ADJ_P_THRESHOLD, "combined_score": r["combined_score"], "genes": r["genes"]} for r in top]
 
     return {
         "tool": "pathway-enricher",
-        "version": "0.1.0",
+        "version": SKILL_VERSION,
         "run_timestamp": run_ts,
         "input_genes": genes,
         "databases_queried": database_keys,
+        "libraries": {k: LIBRARIES[k][0] for k in database_keys},
         "failed_databases": failures,
+        "warnings": notes or [],
         "top_results": top_per_db,
         "significant_counts": {
             k: sum(1 for r in all_results.get(k, []) if r["adj_pvalue"] < ADJ_P_THRESHOLD)
             for k in ok_keys
         },
+        "significance_threshold": ADJ_P_THRESHOLD,
+        "disclaimer": DISCLAIMER,
     }
 
 
@@ -582,26 +664,117 @@ def build_result_json(
 # Main entry point
 # ===========================================================================
 
+class GeneListError(ValueError):
+    """The input cannot be read as a list of gene symbols."""
+
+
+_GENE_HEADERS = ("gene", "gene_symbol", "symbol", "gene_name", "genes", "hgnc_symbol", "names", "gene_id", "geneid")
+_PADJ_HEADERS = ("padj", "fdr", "adj.p.val", "p_val_adj", "pvals_adj", "qvalue")
+_DATABASE_ID = re.compile(r"^(ENS[A-Z]*[GTP]\d{6,}(\.\d+)?|\d+|RS\d+|[NX][MR]_\d+(\.\d+)?)$")
+# Spreadsheets turn SEPT2 and MARCH1 into dates (Ziemann et al. 2016, Genome Biology 17:177).
+_EXCEL_DATE = re.compile(r"^(\d{1,2}-(MAR|SEP|DEC|OCT|APR|FEB)|\d{4}-\d{2}-\d{2}.*)$")
+_SYMBOL = re.compile(r"^[A-Z0-9][A-Z0-9._@-]*$")
+
+
+def _table_genes(lines: list[str], separator: str) -> tuple[list[str], list[str]] | None:
+    """Genes from a results table, or None when the first line is not a table header."""
+    rows = list(csv.reader(lines, delimiter=separator))
+    header = [cell.strip().lower() for cell in rows[0]]
+    column = next((header.index(name) for name in _GENE_HEADERS if name in header), None)
+    if column is None:
+        if any(name in header for name in (*_PADJ_HEADERS, "log2foldchange", "logfc")):
+            raise GeneListError("This is a results table with no gene column. Name the gene column 'gene'.")
+        return None
+    padj = next((header.index(name) for name in _PADJ_HEADERS if name in header), None)
+    body = [row for row in rows[1:] if len(row) > column and row[column].strip()]
+    genes = [row[column].strip() for row in body]
+    if padj is None:
+        return genes, []
+
+    def passes(row: list[str]) -> bool:
+        try:
+            return float(row[padj]) < ADJ_P_THRESHOLD
+        except (ValueError, IndexError):
+            return False
+
+    kept = [row[column].strip() for row in body if passes(row)]
+    note = (
+        f"The input is a results table: {len(kept)} of {len(genes)} rows with {rows[0][padj].strip()} < {ADJ_P_THRESHOLD} "
+        "were used, up and down genes together, with no fold-change cut-off."
+    )
+    return kept, [note]
+
+
+def read_gene_list(path: Path) -> tuple[list[str], list[str]]:
+    """Unique upper-case gene symbols from a list or a results table, plus warnings about them."""
+    lines = [line for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip() and not line.startswith("#")]
+    if not lines:
+        return [], []
+    separator = "\t" if "\t" in lines[0] else ","
+    table = _table_genes(lines, separator)
+    raw, notes = table if table else ([part for line in lines for part in re.split(r"[,;\s]+", line)], [])
+    mouse_style = sum(bool(re.match(r"^[A-Z][a-z0-9]*[a-z][a-z0-9]*$", gene.strip())) for gene in raw)
+    genes = list(dict.fromkeys(gene.strip().strip('"').upper() for gene in raw if gene.strip().strip('"')))
+    if not genes:
+        return [], notes
+
+    ids = [gene for gene in genes if _DATABASE_ID.match(gene)]
+    if len(ids) > len(genes) / 2:
+        raise GeneListError(
+            f"The input holds database IDs or numbers, not gene symbols (e.g. {', '.join(ids[:3])}). Gene sets use symbols, "
+            "so these would match nothing. Convert them with an annotation file first."
+        )
+    bad = [gene for gene in genes if _DATABASE_ID.match(gene) or _EXCEL_DATE.match(gene) or not _SYMBOL.match(gene)]
+    if bad:
+        genes = [gene for gene in genes if gene not in set(bad)]
+        notes.append(f"{len(bad)} entry(ies) are not gene symbols and were left out: {', '.join(bad[:8])}.")
+    if any(_EXCEL_DATE.match(gene) for gene in bad):
+        notes.append("Some names were turned into dates by a spreadsheet. Take them from the original file.")
+    if mouse_style > len(raw) / 2:
+        notes.append(
+            "The symbols are written in mouse or rat style (Trem2). They were matched to human gene sets by name only, "
+            "which misses genes named differently in human."
+        )
+    return genes, notes
+
+
 def parse_gene_file(path: Path) -> list[str]:
     """Read a gene-list file (one per line, or comma-separated). Skip comments."""
-    genes: list[str] = []
-    with path.open() as fh:
-        for line in fh:
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            for part in line.split(","):
-                g = part.strip().upper()
-                if g:
-                    genes.append(g)
-    # Deduplicate while preserving order
-    seen: set[str] = set()
-    unique = []
-    for g in genes:
-        if g not in seen:
-            seen.add(g)
-            unique.append(g)
-    return unique
+    return read_gene_list(path)[0]
+
+
+def read_background(path: Path) -> list[str]:
+    """Every gene that was tested. A results table gives all its genes, whatever their p-value."""
+    lines = [line for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip() and not line.startswith("#")]
+    if not lines:
+        raise GeneListError(f"{path.name} is empty")
+    separator = "\t" if "\t" in lines[0] else ","
+    rows = list(csv.reader(lines, delimiter=separator))
+    header = [cell.strip().lower() for cell in rows[0]]
+    column = next((header.index(name) for name in _GENE_HEADERS if name in header), None)
+    if column is not None:
+        return [row[column].strip().upper() for row in rows[1:] if len(row) > column and row[column].strip()]
+    return [part.upper() for line in lines for part in re.split(r"[,;\s]+", line) if part]
+
+
+def result_warnings(genes: list[str], results: dict[str, list[dict]], background: int | None) -> list[str]:
+    notes: list[str] = []
+    if len(genes) < 10:
+        notes.append(f"Only {len(genes)} genes: one gene can make a term look enriched, and most real terms will be missed.")
+    if len(genes) > 2000:
+        notes.append(f"{len(genes)} genes is a large list. Broad terms will dominate. Use the strongest few hundred.")
+    significant = [row for rows in results.values() for row in rows if row["adj_pvalue"] < ADJ_P_THRESHOLD]
+    single = [row for row in significant if row["gene_count"] == 1]
+    if single:
+        notes.append(f"{len(single)} of {len(significant)} significant terms rest on one gene. Do not report those as pathways.")
+    if not significant:
+        notes.append("No term is significant. The tables show the best-ranked terms, which are not findings.")
+    if background is None:
+        notes.append(
+            "Enrichr compares with the whole genome. If the genes came from a targeted panel or one tissue, that tissue's or panel's "
+            "own biology will look enriched. Use --gmt with --background for a proper comparison."
+        )
+    return notes
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -615,16 +788,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--databases",
         nargs="+",
-        choices=list(LIBRARIES),
-        default=list(LIBRARIES),
+        choices=ENRICHR_KEYS,
+        default=ENRICHR_KEYS,
         help="Databases to query (default: all)",
+    )
+    parser.add_argument("--gmt", type=Path, help="Gene sets in .gmt format: test locally and send nothing online")
+    parser.add_argument(
+        "--background", type=Path, help="With --gmt: every gene that could have been in the list (e.g. all tested genes)"
     )
     parser.add_argument("--top-n", type=int, default=TOP_N_PER_LIB, help="Top terms per library in report")
     args = parser.parse_args(argv)
 
+    if bool(args.gmt) != bool(args.background):
+        parser.error("--gmt and --background go together: a local test needs both the gene sets and the genes tested")
+    notes: list[str] = []
+
     # ----- Resolve genes -------------------------------------------------------
     if args.demo:
-        genes = DEMO_GENES
+        genes = list(DEMO_GENES)
         logger.info("Demo mode — using %d Alzheimer's disease hallmark genes", len(genes))
         if args.output == Path("output/pathway-enricher"):
             ts_str = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -633,40 +814,66 @@ def main(argv: list[str] | None = None) -> int:
         if not args.input.exists():
             logger.error("Input file not found: %s", args.input)
             return 1
-        genes = parse_gene_file(args.input)
+        try:
+            genes, notes = read_gene_list(args.input)
+        except (GeneListError, UnicodeDecodeError) as exc:
+            logger.error("%s: %s", args.input.name, exc)
+            return 1
         logger.info("Parsed %d unique genes from %s", len(genes), args.input)
     else:
         parser.print_help()
         return 1
 
     if not genes:
-        logger.error("No genes found in input.")
+        logger.error("No usable genes found in input. %s", " ".join(notes))
         return 1
 
-    # ----- Output dirs ---------------------------------------------------------
     output_dir = args.output
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "tables").mkdir(exist_ok=True)
-    (output_dir / "figures").mkdir(exist_ok=True)
-    (output_dir / "reproducibility").mkdir(exist_ok=True)
-
+    if output_dir.exists() and any(output_dir.iterdir()):
+        logger.error("Output folder %s is not empty. Choose a new --output.", output_dir)
+        return 1
     run_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     database_keys = args.databases
+    background_size: int | None = None
 
-    # ----- Enrichr query -------------------------------------------------------
-    logger.info("Submitting %d genes to Enrichr …", len(genes))
-    try:
-        all_results, failures = run_enrichr(genes, database_keys)
-    except requests.exceptions.ConnectionError:
-        logger.error("Cannot reach Enrichr API. Check your internet connection.")
-        return 1
-    except requests.exceptions.HTTPError as exc:
-        logger.error("Enrichr API error: %s", exc)
-        return 1
+    if args.gmt:
+        # ----- Local test ------------------------------------------------------
+        try:
+            sets = read_gmt(args.gmt)
+            background = set(read_background(args.background))
+        except (GeneListError, OSError, UnicodeDecodeError) as exc:
+            logger.error("%s", exc)
+            return 1
+        outside = [gene for gene in genes if gene not in background]
+        if len(outside) == len(genes):
+            logger.error("None of the genes are in the background. Check that both files use the same symbols.")
+            return 1
+        if outside:
+            notes.append(f"{len(outside)} gene(s) are not in the background and were not tested: {', '.join(outside[:8])}.")
+        background_size = len(background)
+        notes.append(f"Background: {background_size} genes from {args.background.name}.")
+        LIBRARIES[LOCAL_KEY] = (args.gmt.name, args.gmt.stem)
+        database_keys = [LOCAL_KEY]
+        all_results, failures = {LOCAL_KEY: run_local(genes, sets, background)}, {}
+    else:
+        # ----- Enrichr query ---------------------------------------------------
+        logger.info("Submitting %d genes to Enrichr …", len(genes))
+        try:
+            all_results, failures = run_enrichr(genes, database_keys)
+        except (RequestException, KeyError, ValueError) as exc:
+            logger.error(
+                "Enrichr could not be used (%s: %s). No enrichment was computed and nothing was written. "
+                "Offline, use --gmt with --background.", type(exc).__name__, exc,
+            )
+            return 1
 
     if failures and len(failures) == len(database_keys):
         logger.error("Every Enrichr library query failed: %s", failures)
         return 1
+
+    notes += result_warnings(genes, all_results, background_size)
+    for folder in ("tables", "figures", "reproducibility"):
+        (output_dir / folder).mkdir(parents=True, exist_ok=True)
 
     # ----- Tables --------------------------------------------------------------
     save_tables(all_results, database_keys, output_dir / "tables")
@@ -683,72 +890,57 @@ def main(argv: list[str] | None = None) -> int:
                 df = pd.DataFrame(rows)
                 fig_path = output_dir / "figures" / f"bubble_chart_{key}.png"
                 _, lib_name = LIBRARIES[key]
-                _make_bubble_chart(df, f"Enriched Pathways — {lib_name}", fig_path, top_n=20)
+                _make_bubble_chart(df, f"Pathways — {lib_name}", fig_path, top_n=20)
                 figures[f"bubble_{key}"] = fig_path
 
         bar_path = output_dir / "figures" / "bar_chart_summary.png"
         _make_bar_chart_summary(all_results, database_keys, bar_path, top_n=8)
-        figures["bar_summary"] = bar_path
+        if bar_path.exists():
+            figures["bar_summary"] = bar_path
 
         heatmap_path = output_dir / "figures" / "heatmap_top_pathways.png"
         _make_heatmap(all_results, genes, database_keys, heatmap_path, top_n=6)
-        figures["heatmap"] = heatmap_path
+        if heatmap_path.exists():
+            figures["heatmap"] = heatmap_path
     else:
         logger.warning("matplotlib/numpy/pandas not installed — skipping figures. Install with: pip install matplotlib numpy pandas")
 
     # ----- Markdown report -----------------------------------------------------
     report_md = build_report(genes, all_results, database_keys, figures, output_dir, run_ts,
-                             failures=failures)
+                             failures=failures, top_n=args.top_n, notes=notes)
     (output_dir / "report.md").write_text(report_md)
     logger.info("Saved report → %s/report.md", output_dir)
 
     # ----- result.json ---------------------------------------------------------
-    result = build_result_json(genes, all_results, database_keys, run_ts, failures=failures)
+    result = build_result_json(genes, all_results, database_keys, run_ts, failures=failures, notes=notes)
     (output_dir / "result.json").write_text(json.dumps(result, indent=2))
 
     # ----- Reproducibility pack ------------------------------------------------
-    db_arg = " ".join(database_keys)
-    input_arg = "--demo" if args.demo else str(args.input)
-    if HAS_REPRO:
-        try:
-            skill_script = Path("skills/pathway-enricher/pathway_enricher.py")
-            repro_cmd = ReproCommand(
-                script_path=skill_script,
-                args=[
-                    "--input", input_arg,
-                    "--output", str(output_dir),
-                    "--databases", *database_keys,
-                ],
-                comment="Pathway Enricher reproducibility command",
-            )
-            write_portable_commands_sh(output_dir, repro_cmd, repo_root=_PROJECT_ROOT)
-            write_environment_yml(
-                output_dir,
-                env_name="clawbio-pathway-enricher",
-                pip_deps=["requests>=2.28", "matplotlib>=3.5", "numpy>=1.23", "pandas>=1.5"],
-            )
-            result_json_path = output_dir / "result.json"
-            write_checksums(
-                [result_json_path],
-                output_dir,
-                anchor=output_dir,
-            )
-        except Exception as _repro_exc:  # noqa: BLE001
-            logger.warning("Reproducibility pack skipped: %s", _repro_exc)
-            # Fallback minimal commands.sh
-            _cmd_sh = output_dir / "reproducibility" / "commands.sh"
-            _cmd_sh.write_text(
-                f"#!/usr/bin/env bash\n"
-                f"python skills/pathway-enricher/pathway_enricher.py "
-                f"{input_arg} --output {output_dir} --databases {db_arg}\n"
-            )
+    command: list[Any] = ["--demo"] if args.demo else ["--input", ReproPath(args.input.resolve())]
+    if args.gmt:
+        command += ["--gmt", ReproPath(args.gmt.resolve()), "--background", ReproPath(args.background.resolve())]
     else:
-        # Minimal commands.sh fallback
-        (output_dir / "reproducibility" / "commands.sh").write_text(
-            f"#!/usr/bin/env bash\n"
-            f"python skills/pathway-enricher/pathway_enricher.py "
-            f"{input_arg} --output {output_dir} --databases {db_arg}\n"
-        )
+        command += ["--databases", *database_keys]
+    write_portable_commands_sh(
+        output_dir,
+        ReproCommand(
+            script_path=Path("skills/pathway-enricher/pathway_enricher.py"),
+            args=[*command, "--top-n", str(args.top_n), "--output", ReproPath(output_dir / "replay", anchor="output_dir")],
+            comment="Writes the replayed run to replay/ inside this folder",
+        ),
+        repo_root=_PROJECT_ROOT,
+    )
+    environment = write_environment_yml(
+        output_dir,
+        env_name="clawbio-pathway-enricher",
+        pip_deps=["requests>=2.28", "matplotlib>=3.5", "numpy>=1.23", "pandas>=1.5", "scipy>=1.11"],
+    )
+    write_checksums(
+        [output_dir / "report.md", output_dir / "result.json", environment]
+        + sorted((output_dir / "tables").glob("*.csv")) + sorted((output_dir / "figures").glob("*.png")),
+        output_dir,
+        anchor=output_dir,
+    )
 
     # ----- Done ----------------------------------------------------------------
     logger.info("✅  Pathway enrichment complete → %s", output_dir)

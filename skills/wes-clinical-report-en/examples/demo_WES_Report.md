@@ -1,5 +1,5 @@
-# Whole Exome Sequencing Report: Sample1
-> **Project** X202SC26016276-Z01-F001 | **Platform** Illumina NovaSeq PE150 | **Capture** Xplus WES (60.5 Mb) | **Reference** GRCh38/hg38
+# Whole Exome Sequencing Report: DEMO
+> **Project** SYNTHETIC DEMO DATA, not a real person | **Platform** Illumina NovaSeq PE150 | **Capture** Xplus WES (60.5 Mb) | **Reference** GRCh38/hg38
 
 ---
 
@@ -18,11 +18,11 @@
 | Rare + computationally damaging | 245 |
 | ClinVar Pathogenic / Likely Pathogenic | 8 |
 
-The homozygosity to heterozygosity ratio is **2.35**, which is above the expected ~1.5 for outbred populations.
+The homozygosity to heterozygosity ratio is **2.35**, above the 0.5 to 0.7 usual in outbred populations.
 
 ## 2. Clinically Significant Variants
 
-Sample1 carries 8 variant(s) classified as Pathogenic or Likely Pathogenic in ClinVar:
+DEMO carries 8 variant(s) classified as Pathogenic or Likely Pathogenic in ClinVar:
 
 | Gene | Variant | Zygosity | Classification | Consequence | Associated Condition |
 |------|---------|----------|----------------|-------------|---------------------|

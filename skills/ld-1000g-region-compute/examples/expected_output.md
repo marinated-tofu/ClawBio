@@ -1,38 +1,9 @@
-# Expected output: r² between SORT1 lead and three nearby variants
+# Expected output: LD at the SORT1 locus
 
-Input: `examples/input.json` (computes pairwise r² between `1_109274968_G_T`
-(rs646776) and three nearby variants on the 1000G EUR Phase 3 reference).
+`examples/default.json` asks for r² between `1_109274968_G_T` (rs12740374) and five nearby variants in 1000 Genomes EUR.
 
-## What you get
+The run writes `ld_pairs.tsv`, `manifest.yaml`, `report.md` and `reproducibility/`. It needs the EBI 1000 Genomes site the first
+time. No expected r² values are given here, because none was recorded from a real run.
 
-`OnDemandLDResult` dataclass with:
-
-- `panel_id`: `1000g_phase3_v5b_grch38_basic`
-- `panel_version`: `5b_remote_2019_03_12`
-- `super_pop`: `EUR`
-- `plink_version`: `PLINK v1.90b6.27 ...`
-- `n_partners_returned`: 3 (the lead self-match is excluded; one partner may
-  drop out if absent from 1000G)
-- `pairs`: list of `OnDemandLDPair` (partner_variant_id, r2)
-
-Sample expected output (real values vary):
-
-```
-panel: 1000g_phase3_v5b_grch38_basic (EUR)
-plink: PLINK v1.90b6.27 64-bit (2023-05-09)
-pairs:
-  1_109274500_C_T    r² = 0.892
-  1_109275500_A_G    r² = 0.765
-  1_109280000_C_T    r² = 0.412
-```
-
-## Reproducing
-
-```bash
-bash run_example.sh
-```
-
-Network required on first call (~5-50 MB region VCF fetch from EBI 1000G FTP).
-Subsequent calls hit the local cache at `~/.clawbio/locuscompare_cache/1000g/`.
-
-Requires `plink` (1.9) on PATH (or `PLINK_BIN` env var pointing to it).
+`examples/synthetic_offline.json` needs no network. Its genotypes are invented; the expected r² values are in
+`tests/test_ld_1000g_region_compute_known_answers.py` and come from plink 1.9.

@@ -554,8 +554,10 @@ def test_demo_writes_reproducibility_bundle(tmp_path):
     assert not (out / "commands.sh").exists()
     assert not (out / "checksums.sha256").exists()
 
-    cmd = (repro / "commands.sh").read_text()
-    assert "python skills/clinical-trial-finder/clinical_trial_finder.py --demo" in cmd
+    cmd = _flatten((repro / "commands.sh").read_text())
+    # The portable writer calls the script through "$CLAWBIO_ROOT/..." with
+    # "${PYTHON:-python3}", so the replay works from any directory (AGENTS.md).
+    assert '"$CLAWBIO_ROOT/skills/clinical-trial-finder/clinical_trial_finder.py" --demo' in cmd
     assert "--fhir" in cmd
     assert str(SKILL_DIR) not in cmd
 
@@ -572,7 +574,7 @@ def test_commands_sh_records_non_default_args(tmp_path):
     out = tmp_path / "out"
     _run_main(["--query", "lung cancer", "--status", "RECRUITING",
                "--max-results", "50", "--output", str(out)])
-    cmd = (out / "reproducibility" / "commands.sh").read_text()
+    cmd = _flatten((out / "reproducibility" / "commands.sh").read_text())
     assert "--query 'lung cancer'" in cmd
     assert "--status RECRUITING" in cmd
     assert "--max-results 50" in cmd
@@ -922,12 +924,24 @@ def test_fhir_trial_without_summary_has_no_description(tmp_path):
 def _repro_cmd(tmp_path, *argv: str) -> str:
     args = ctf._build_parser().parse_args(list(argv))
     wr.write_reproducibility(args, tmp_path)
-    return (tmp_path / "reproducibility" / "commands.sh").read_text()
+    return _flatten((tmp_path / "reproducibility" / "commands.sh").read_text())
+
+
+def _flatten(script: str) -> str:
+    """One logical command per line.
+
+    `write_portable_commands_sh` (required by AGENTS.md "Reproducibility", and used here
+    since v0.2.0 in place of `write_commands_sh`) writes each argument on its own
+    continuation line, so `--query 'lung cancer'` is spelled `--query \\\n  'lung cancer'`.
+    Collapsing the continuations keeps these assertions about the command, not its layout.
+    """
+    return script.replace(" \\\n  ", " ").replace(" \\\n", " ")
 
 
 def test_write_commands_with_input_path(tmp_path):
     content = _repro_cmd(tmp_path, "--input", "/data/my queries.txt")
-    assert "--input '/data/my queries.txt'" in content
+    # ReproPath renders a path outside the checkout with double quotes.
+    assert '--input "/data/my queries.txt"' in content
     assert "--demo" not in content
 
 

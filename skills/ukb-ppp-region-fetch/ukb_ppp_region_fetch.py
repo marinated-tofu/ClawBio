@@ -62,14 +62,18 @@ import csv
 import gzip
 import io
 import json
+import math
 import os
 import re
 import sys
 import tarfile
 import time
+import zlib
 from dataclasses import dataclass, field, asdict, replace
 from pathlib import Path
 from typing import Any, Iterator
+
+SKILL_VERSION = "0.2.0"
 
 # Default cache directory for downloaded per-protein tars. Mirrors the eqtl
 # Catalogue cache convention; per-protein archives are reused across many
@@ -114,7 +118,10 @@ ANCESTRY_LABELS: dict[str, str] = {
 #   <HGNC>_<UniProt>_<OlinkID>_v1_<Panel>.tar
 # e.g. A1BG_P04217_OID30771_v1_Inflammation_II.tar
 PROTEIN_FILE_RE = re.compile(
-    r"^(?P<hgnc>[A-Z0-9][A-Z0-9\-\.]*)_(?P<uniprot>[A-Z0-9]+)_"
+    # Reagents for a complex or a gene family list several names ("A_B_P11111_P22222_OID..."), and some
+    # symbols have lower-case letters (C1orf56). The accession pattern is UniProt's own.
+    r"^(?P<hgnc>[A-Za-z0-9][A-Za-z0-9\-\._]*?)_"
+    r"(?P<uniprot>(?:(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-\d+)?_?)+?|[A-Za-z0-9\-]+)_"
     r"(?P<olink_id>OID\d+)_v(?P<version>\d+)_(?P<panel>.+)\.tar$"
 )
 
@@ -274,7 +281,6 @@ ClawBio + K-Dense users running the BUNDLED demos do NOT need a PAT;
 the PAT is only required for arbitrary protein x ancestry x region
 queries beyond the bundled inventory.
 
-See SKILL.md "Gotchas" #1 for the full context.
 """
 
 
@@ -284,11 +290,10 @@ class _ProteinIndex:
     def __init__(self, fetcher: "SynapseListFetcher", ancestry: str) -> None:
         self._fetcher = fetcher
         self.ancestry = ancestry
-        self._by_hgnc: dict[str, dict[str, Any]] | None = None
-        self._by_uniprot: dict[str, dict[str, Any]] | None = None
+        self._by_label: dict[str, list[dict[str, Any]]] | None = None
 
     def _ensure_loaded(self) -> None:
-        if self._by_hgnc is not None:
+        if self._by_label is not None:
             return
         folder_id = ANCESTRY_FOLDER_IDS.get(self.ancestry)
         if folder_id is None:
@@ -297,8 +302,7 @@ class _ProteinIndex:
                 f"expected one of {sorted(ANCESTRY_FOLDER_IDS)}"
             )
         entries = self._fetcher.list_folder(folder_id)
-        by_hgnc: dict[str, dict[str, Any]] = {}
-        by_uniprot: dict[str, dict[str, Any]] = {}
+        by_label: dict[str, list[dict[str, Any]]] = {}
         for ent in entries:
             name = ent.get("name") or ""
             m = PROTEIN_FILE_RE.match(name)
@@ -312,31 +316,31 @@ class _ProteinIndex:
                 "synapse_id": ent.get("id") or "",
                 "file_name": name,
             }
-            by_hgnc.setdefault(rec["hgnc"], rec)
-            by_uniprot.setdefault(rec["uniprot"], rec)
-        self._by_hgnc = by_hgnc
-        self._by_uniprot = by_uniprot
+            labels = {rec["hgnc"], rec["uniprot"], rec["olink_id"], *rec["hgnc"].split("_"), *rec["uniprot"].split("_")}
+            for label in {x.upper() for x in labels if x}:
+                by_label.setdefault(label, []).append(rec)
+        self._by_label = by_label
 
     def resolve(self, protein_label: str) -> dict[str, Any]:
-        """Find the protein entry by HGNC symbol or UniProt accession.
+        """Find the protein file by gene symbol, UniProt accession or Olink reagent id (OID...).
 
-        Some HGNC symbols map to multiple Olink reagents (isoform / panel
-        ambiguity); this returns the first one found. To force a specific
-        reagent, pass the OID directly via the alternate `resolve_by_olink_id`
-        path.
+        Some proteins were measured by several reagents. Those are different assays with different results, so an
+        ambiguous label is an error that lists them; ask again with the OID.
         """
         self._ensure_loaded()
-        assert self._by_hgnc is not None and self._by_uniprot is not None
-        key = protein_label.strip()
-        rec = self._by_hgnc.get(key.upper())
-        if rec is None:
-            rec = self._by_uniprot.get(key.upper())
-        if rec is None:
+        assert self._by_label is not None
+        found = self._by_label.get(protein_label.strip().upper(), [])
+        if not found:
             raise UKBPPPAccessError(
                 f"no UKB-PPP protein file for {protein_label!r} in ancestry "
-                f"{self.ancestry}; tried HGNC + UniProt indexes"
+                f"{self.ancestry}; tried gene symbol, UniProt and Olink id. The protein may not be on the panel."
             )
-        return rec
+        if len({r["olink_id"] for r in found}) > 1:
+            listed = "; ".join(f"{r['olink_id']} ({r['hgnc']}, {r['uniprot']}, {r['olink_panel']})" for r in sorted(found, key=lambda r: r["olink_id"]))
+            raise UKBPPPAccessError(
+                f"{protein_label!r} was measured by several Olink reagents: {listed}. Give one OID as protein_label."
+            )
+        return found[0]
 
 
 class SynapseListFetcher:
@@ -371,12 +375,15 @@ class SynapseListFetcher:
             payload = dict(body)
             if next_token:
                 payload["nextPageToken"] = next_token
-            resp = requests.post(
-                url, json=payload, timeout=self.timeout_s,
-                headers={"Accept": "application/json"},
-            )
-            resp.raise_for_status()
-            data = resp.json()
+            try:
+                resp = requests.post(
+                    url, json=payload, timeout=self.timeout_s,
+                    headers={"Accept": "application/json"},
+                )
+                resp.raise_for_status()
+                data = resp.json()
+            except (requests.RequestException, ValueError) as e:
+                raise UKBPPPAccessError(f"could not list Synapse folder {folder_id}: {e!s}") from e
             results.extend(data.get("page", []) or [])
             next_token = data.get("nextPageToken")
             if not next_token:
@@ -411,7 +418,10 @@ class SynapseFileFetcher:
         if not self.auth_token:
             raise UKBPPPAccessError(PAT_REQUIRED_MESSAGE)
         syn = synapseclient.Synapse(silent=True, cache_root_dir=str(self.cache_dir))
-        syn.login(authToken=self.auth_token)
+        try:
+            syn.login(authToken=self.auth_token)
+        except Exception as e:  # synapseclient raises several unrelated types here
+            raise UKBPPPAccessError(f"Synapse login failed ({type(e).__name__}); check SYNAPSE_AUTH_TOKEN") from e
         self._syn = syn
         return syn
 
@@ -419,7 +429,10 @@ class SynapseFileFetcher:
         """Download the per-protein `.tar` archive to the cache, returning
         the local path. Uses synapseclient's built-in caching."""
         syn = self._ensure_synapse()
-        entity = syn.get(synapse_id, downloadLocation=str(self.cache_dir))
+        try:
+            entity = syn.get(synapse_id, downloadLocation=str(self.cache_dir))
+        except Exception as e:  # synapseclient raises several unrelated types here
+            raise UKBPPPAccessError(f"Synapse download of {synapse_id} failed: {e!s}") from e
         path = Path(entity.path) if getattr(entity, "path", None) else None
         if path is None or not path.is_file():
             raise UKBPPPAccessError(
@@ -445,9 +458,41 @@ def _bundled_slice_key(
     return (
         f"{protein_label.strip().upper()}__"
         f"{ancestry.strip().upper()}__"
-        f"chr{str(chromosome).lstrip('chr')}__"
+        f"chr{_bare_chrom(chromosome)}__"
         f"{int(start_bp)}_{int(end_bp)}.json.gz"
     )
+
+
+def _covering_slice(directory: Path, protein_label: str, ancestry: str, chrom: str, start_bp: int, end_bp: int) -> Path | None:
+    """A bundled slice that contains the region, for a gene symbol, UniProt accession or Olink id."""
+    want = protein_label.strip().upper()
+    for path in sorted(directory.glob(f"*__{ancestry}__chr{chrom}__*.json.gz")):
+        m = re.fullmatch(r"(.+?)__[A-Z]+__chr\w+__(\d+)_(\d+)\.json\.gz", path.name)
+        if not m or not int(m[2]) <= start_bp <= end_bp <= int(m[3]):
+            continue
+        if want == m[1]:
+            return path
+        rel = _load_bundled_slice(path).release
+        if want in {rel.protein_uniprot.upper(), rel.olink_reagent_id.upper()}:
+            return path
+    return None
+
+
+def _cut(result: RegionResult, start_bp: int, end_bp: int) -> RegionResult:
+    """The part of a slice inside start_bp..end_bp."""
+    if (start_bp, end_bp) == (result.region_start_bp, result.region_end_bp):
+        return result
+    variants = [v for v in result.variants if start_bp <= v.position <= end_bp]
+    n_min, n_max = _n_samples_from_rows(variants)
+    return replace(result, variants=variants, n_variants=len(variants), region_start_bp=start_bp, region_end_bp=end_bp,
+                   release=replace(result.release, n_samples=n_max, n_samples_min=n_min),
+                   notes=[*result.notes, f"Cut from the bundled slice {result.region_start_bp}-{result.region_end_bp}."])
+
+
+def _bare_chrom(chromosome: Any) -> str:
+    """`chr1` -> `1`; `chrX` or `23` -> `X` (REGENIE and PLINK write X as 23)."""
+    c = str(chromosome).strip().upper().removeprefix("CHR")
+    return "X" if c == "23" else c
 
 
 def _load_bundled_slice(path: Path) -> RegionResult:
@@ -597,7 +642,7 @@ class UKBPPPClient:
         intent explicit.
         """
         ancestry_u = ancestry.strip().upper()
-        chrom_q = str(chromosome).lstrip("chr")
+        chrom_q = _bare_chrom(chromosome)
 
         # Step 1: bundled slice.
         slice_path = self._bundled_slice_path(
@@ -605,6 +650,9 @@ class UKBPPPClient:
         )
         if slice_path.is_file():
             return _load_bundled_slice(slice_path)
+        covering = _covering_slice(self.bundled_slices_dir, protein_label, ancestry_u, chrom_q, int(start_bp), int(end_bp))
+        if covering is not None:
+            return _cut(_load_bundled_slice(covering), int(start_bp), int(end_bp))
 
         # Step 2: live Synapse fetch (or refuse if disabled).
         if not self.allow_live_fetch:
@@ -725,7 +773,18 @@ def _extract_region_from_tar(
     if not tar_path.is_file():
         raise UKBPPPAccessError(f"tar archive not found: {tar_path}")
 
-    chr_token = f"chr{chromosome}"
+    chrom = _bare_chrom(chromosome)
+    chr_token = f"chr{chrom}"
+    names = "X|23" if chrom == "X" else re.escape(chrom)
+    try:
+        return _read_tar(tar_path, chrom, chr_token, names, start_bp, end_bp, notes), notes
+    except (tarfile.TarError, OSError, EOFError, zlib.error, UnicodeDecodeError) as e:
+        raise UKBPPPAccessError(
+            f"{tar_path.name} is damaged or incomplete ({e!s}). Delete it from {tar_path.parent} and run again."
+        ) from e
+
+
+def _read_tar(tar_path: Path, chrom: str, chr_token: str, names: str, start_bp: int, end_bp: int, notes: list[str]) -> list[RegionVariant]:
     target_member = None
     with tarfile.open(tar_path, mode="r:*") as tf:
         for m in tf.getmembers():
@@ -733,7 +792,7 @@ def _extract_region_from_tar(
             if not name.endswith((".gz", ".tsv", ".txt", ".regenie")):
                 continue
             # match strict word boundary so chr1 doesn't match chr10
-            if re.search(rf"(^|[^0-9a-zA-Z]){re.escape(chr_token)}([^0-9]|$)", name):
+            if re.search(rf"(^|[^0-9a-zA-Z])chr({names})([^0-9]|$)", name):
                 target_member = m
                 break
         if target_member is None:
@@ -747,11 +806,10 @@ def _extract_region_from_tar(
                 f"tar member {target_member.name} could not be opened"
             )
         text_stream = _maybe_gunzip(fobj, target_member.name)
-        variants = list(_parse_regenie_stream(
-            text_stream, chromosome=chromosome,
+        return list(_parse_regenie_stream(
+            text_stream, chromosome=chrom,
             start_bp=start_bp, end_bp=end_bp, notes=notes,
         ))
-    return variants, notes
 
 
 def _maybe_gunzip(fobj, name: str) -> io.TextIOBase:
@@ -787,6 +845,9 @@ def _parse_regenie_stream(
         fields = sep_re.split(line.strip())
         if header is None:
             header = [f.upper() for f in fields]
+            absent = {"CHROM", "GENPOS", "ALLELE0", "ALLELE1", "A1FREQ", "BETA", "SE", "LOG10P"} - set(header)
+            if absent:
+                raise UKBPPPAccessError(f"the archive's file has no column {', '.join(sorted(absent))}; its format has changed")
             continue
         if len(fields) != len(header):
             notes.append(
@@ -795,8 +856,7 @@ def _parse_regenie_stream(
             )
             continue
         row = dict(zip(header, fields))
-        row_chrom = str(row.get("CHROM", "")).lstrip("chr")
-        if row_chrom != chromosome:
+        if _bare_chrom(row.get("CHROM", "")) != chromosome or row.get("TEST", "ADD") != "ADD":
             continue
         try:
             pos = int(row.get("GENPOS") or 0)
@@ -818,7 +878,7 @@ def _normalise_row(row: dict[str, Any]) -> RegionVariant:
     `LOG10P` is converted to a linear `p_value` for cross-source
     comparability with eQTL Catalogue + GWAS Catalog rows.
     """
-    chrom = str(row.get("CHROM", "")).lstrip("chr")
+    chrom = _bare_chrom(row.get("CHROM", ""))
     pos = int(row.get("GENPOS") or 0)
     ref = str(row.get("ALLELE0", "")).upper()
     alt = str(row.get("ALLELE1", "")).upper()
@@ -828,11 +888,8 @@ def _normalise_row(row: dict[str, Any]) -> RegionVariant:
     log10p = _maybe_float(row.get("LOG10P"))
     p_value: float | None = None
     if log10p is not None:
-        # LOG10P is the absolute value of log10(p); REGENIE convention.
-        try:
-            p_value = 10 ** (-abs(log10p))
-        except OverflowError:
-            p_value = 0.0
+        # LOG10P is -log10(p). Below about 1e-308 the float is 0.0; `p_text` keeps the value.
+        p_value = 10 ** (-abs(log10p))
     a1freq = _maybe_float(row.get("A1FREQ"))
     maf = None
     if a1freq is not None:
@@ -852,6 +909,25 @@ def _normalise_row(row: dict[str, Any]) -> RegionVariant:
     )
 
 
+def _log10p(v: RegionVariant) -> float | None:
+    """-log10(P), from the source row when it is there."""
+    stated = _maybe_float(v.raw.get("LOG10P"))
+    if stated is not None:
+        return abs(stated)
+    return None if not v.p_value else -math.log10(v.p_value)
+
+
+def p_text(v: RegionVariant) -> str:
+    """P for the TSV and report; not 0 for a P below the float range."""
+    if v.p_value is None:
+        return ""
+    lp = _log10p(v)
+    if v.p_value > 1e-300 or lp is None:
+        return f"{v.p_value:.6g}"
+    exponent = math.floor(-lp)
+    return f"{10 ** (-lp - exponent):.4g}e{exponent}"
+
+
 def _build_variant_id(chrom: str, pos: int, ref: str, alt: str) -> str:
     return f"{chrom}_{pos}_{ref}_{alt}"
 
@@ -863,7 +939,7 @@ def _maybe_float(v: Any) -> float | None:
         f = float(v)
     except (TypeError, ValueError):
         return None
-    return f if (f == f) else None  # filter NaN
+    return f if math.isfinite(f) else None
 
 
 def _maybe_int(v: Any) -> int | None:
@@ -876,7 +952,7 @@ def _maybe_int(v: Any) -> int | None:
         f = float(v)
     except (TypeError, ValueError):
         return None
-    if f != f or f <= 0 or f != int(f):
+    if not math.isfinite(f) or f <= 0 or f != int(f):
         return None
     return int(f)
 
@@ -925,61 +1001,31 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("either --input <config> or --demo [NAME] or --list-demos is required")
     if args.output is None:
         parser.error("--output is required")
+    try:
+        cfg_path = _resolve_demo_path(args.demo) if args.demo is not None else args.input
+        cfg = check_config(_load_config(cfg_path))
+        client = UKBPPPClient()
+        try:
+            result = UKBPPPClient(allow_live_fetch=False).fetch_region(**cfg)
+            print("info: served from the bundled slices (no Synapse auth needed)", file=sys.stderr)
+        except UKBPPPAccessError:
+            if not os.environ.get("SYNAPSE_AUTH_TOKEN"):
+                raise UKBPPPAccessError(PAT_REQUIRED_MESSAGE) from None
+            print("info: not in the bundled slices; downloading from Synapse", file=sys.stderr)
+            result = client.fetch_region(**cfg)
+    except (UKBPPPAccessError, ValueError, OSError) as e:
+        print(f"error: {e}\nNo pQTL statistics were retrieved and nothing was written.", file=sys.stderr)
+        return 2
     args.output.mkdir(parents=True, exist_ok=True)
-
-    cfg = _load_config(_resolve_demo_path(args.demo) if args.demo is not None else args.input)
-    if args.demo is not None:
-        print(f"info: using bundled demo", file=sys.stderr)
-
-    # Probe the bundled-slice inventory upfront so we can print a clear
-    # "live fetch will be attempted; here's what that needs" message
-    # before failing. Better UX than letting synapseclient's auth call
-    # blow up deep in the stack.
-    client = UKBPPPClient()
-    slice_path = client._bundled_slice_path(
-        protein_label=cfg["protein_label"],
-        ancestry=cfg["ancestry"],
-        chromosome=str(cfg["chromosome"]),
-        start_bp=int(cfg["start_bp"]),
-        end_bp=int(cfg["end_bp"]),
-    )
-    if slice_path.is_file():
-        print(
-            f"info: using bundled slice {slice_path.name} (no Synapse auth needed)",
-            file=sys.stderr,
-        )
-    else:
-        if not os.environ.get("SYNAPSE_AUTH_TOKEN"):
-            print(
-                "\n" + "=" * 72 + "\n"
-                "ukb-ppp-region-fetch: this query is NOT in the bundled-slice\n"
-                "inventory; a live Synapse fetch will be attempted.\n"
-                + "=" * 72 + "\n"
-                + PAT_REQUIRED_MESSAGE
-                + "=" * 72,
-                file=sys.stderr,
-            )
-            return 2
-        print(
-            f"info: no bundled slice for {slice_path.name}; "
-            "falling through to live Synapse fetch (PAT detected).",
-            file=sys.stderr,
-        )
-
-    result = client.fetch_region(
-        protein_label=cfg["protein_label"],
-        ancestry=cfg["ancestry"],
-        chromosome=str(cfg["chromosome"]),
-        start_bp=int(cfg["start_bp"]),
-        end_bp=int(cfg["end_bp"]),
-    )
 
     tsv_path = args.output / "variants.tsv"
     _write_canonical_tsv(result, tsv_path)
 
+    ranked = sorted((v for v in result.variants if _log10p(v) is not None), key=_log10p, reverse=True)
+    notes = _run_notes(result)
     manifest = {
         "skill": "ukb-ppp-region-fetch",
-        "version": "0.1.2",
+        "version": SKILL_VERSION,
         "protein_label": cfg["protein_label"],
         "ancestry": result.ancestry,
         "region": {"chromosome": result.chromosome,
@@ -1012,7 +1058,11 @@ def main(argv: list[str] | None = None) -> int:
             "UK Biobank Pharma Proteomics Project (Sun et al. 2023 Nature; "
             "PMID 37794186); accessed via Synapse syn51364943."
         ),
+        "genome_build": "GRCh38",
+        "effect_allele": "allele_b (REGENIE ALLELE1)",
+        "smallest_p": None if not ranked else {"variant_id": ranked[0].variant_id, "p": p_text(ranked[0])},
         "outputs": {"variants_tsv": "variants.tsv"},
+        "notes": notes,
     }
     try:
         import yaml as _yaml
@@ -1042,8 +1092,19 @@ def main(argv: list[str] | None = None) -> int:
         f"- **Region:** chr{result.chromosome}:{result.region_start_bp:,}-{result.region_end_bp:,}",
         f"- **Variants returned:** {result.n_variants}",
         f"- **Source:** {result.release.source_url}",
-        f"- **Output TSV:** {tsv_path.name}",
+        f"- **Output TSV:** {tsv_path.name} (effects are for allele_b)", "",
     ]
+    if notes:
+        report += ["## Read this first", "", *(f"- {n}" for n in notes), ""]
+    if ranked:
+        report += ["## Smallest P-values in the region", "", "| Variant | Effect allele | EAF | Beta (SE) | P |", "|---|---|---|---|---|"]
+        for v in ranked[:10]:
+            eaf = "-" if v.effect_allele_frequency is None else f"{v.effect_allele_frequency:.3f}"
+            effect = "-" if v.beta is None else f"{v.beta:.4g}" + ("" if v.se is None else f" ({v.se:.3g})")
+            report.append(f"| {v.variant_id} | {v.alt} | {eaf} | {effect} | {p_text(v)} |")
+        report.append("")
+    report += ["---", "", "*ClawBio is a research and educational tool. It is not a medical device and does not provide clinical "
+               "diagnoses. Consult a healthcare professional before making any medical decisions.*"]
     (args.output / "report.md").write_text("\n".join(report) + "\n")
     _write_repro_bundle(args, [tsv_path, manifest_path, args.output / "report.md"])
 
@@ -1053,6 +1114,48 @@ def main(argv: list[str] | None = None) -> int:
           f"{result.release.ancestry_label} ({result.ancestry})"
           + (f" | N = {n_label}" if n_label else ""))
     return 0
+
+
+_CONFIG_KEYS = ("protein_label", "ancestry", "chromosome", "start_bp", "end_bp")
+
+
+def check_config(cfg: Any) -> dict[str, Any]:
+    """Validate a config and return the arguments of `fetch_region`."""
+    if not isinstance(cfg, dict):
+        raise ValueError("the config must be a JSON or YAML object")
+    missing = [k for k in _CONFIG_KEYS if cfg.get(k) in (None, "")]
+    if missing:
+        raise ValueError(f"the config needs {', '.join(missing)}")
+    unknown = sorted(set(cfg) - set(_CONFIG_KEYS) - {"_description"})
+    if unknown:
+        raise ValueError(f"unknown config key(s): {', '.join(unknown)}")
+    ancestry = str(cfg["ancestry"]).strip().upper()
+    if ancestry not in ANCESTRY_FOLDER_IDS:
+        raise ValueError(f"ancestry must be one of {', '.join(ANCESTRY_FOLDER_IDS)}, got {cfg['ancestry']!r}")
+    chrom = _bare_chrom(cfg["chromosome"])
+    if chrom not in {str(c) for c in range(1, 23)} | {"X"}:
+        raise ValueError(f"chromosome must be 1-22 or X, got {cfg['chromosome']!r}")
+    try:
+        start, end = int(cfg["start_bp"]), int(cfg["end_bp"])
+    except (TypeError, ValueError):
+        raise ValueError("start_bp and end_bp must be whole numbers without commas or units") from None
+    if not 1 <= start <= end:
+        raise ValueError(f"start_bp must be at least 1 and not above end_bp, got {start}-{end}")
+    return {"protein_label": str(cfg["protein_label"]).strip(), "ancestry": ancestry, "chromosome": chrom, "start_bp": start, "end_bp": end}
+
+
+def _run_notes(result: RegionResult) -> list[str]:
+    """Caveats that depend on this result."""
+    notes = list(dict.fromkeys(result.notes))
+    if not result.variants:
+        notes.append("The file has no variant in this region. That is not evidence of no pQTL: check that the positions are GRCh38.")
+    n = result.release.n_samples
+    if n is not None and n < 1000:
+        notes.append(f"Only {n} people: a region with no signal may only mean too little power.")
+    low = sum((_maybe_float(v.raw.get("INFO")) or 1) < 0.7 for v in result.variants)
+    if low:
+        notes.append(f"{low} variant(s) have imputation INFO below 0.7; see the info column.")
+    return notes
 
 
 def _write_repro_bundle(args: argparse.Namespace, outputs: list[Path]) -> None:
@@ -1072,7 +1175,12 @@ def _write_repro_bundle(args: argparse.Namespace, outputs: list[Path]) -> None:
     if args.demo is not None:
         run_args: list = ["--demo"] + ([] if args.demo == "__default__" else [args.demo])
     else:
-        run_args = ["--input", ReproPath(args.input.resolve(), anchor="repo_root")]
+        # The bundle carries its own copy of the query, so it replays on another machine.
+        config = out / "reproducibility" / "config.json"
+        config.parent.mkdir(parents=True, exist_ok=True)
+        config.write_text(json.dumps(check_config(_load_config(args.input)), indent=2) + "\n")
+        outputs = [*outputs, config]
+        run_args = ["--input", ReproPath(config, anchor="output_dir")]
     run_args += ["--output", ReproPath(out, anchor="output_dir")]
     write_portable_commands_sh(
         out,
@@ -1096,7 +1204,10 @@ def _load_config(path: Path) -> dict:
     text = path.read_text()
     if path.suffix.lower() in (".yaml", ".yml"):
         import yaml as _yaml
-        return _yaml.safe_load(text) or {}
+        try:
+            return _yaml.safe_load(text) or {}
+        except _yaml.YAMLError as e:
+            raise ValueError(f"{path.name} is not valid YAML: {e}") from e
     if path.suffix.lower() == ".json":
         return json.loads(text)
     raise ValueError(f"unsupported config extension: {path.suffix}")
@@ -1155,7 +1266,7 @@ def _write_canonical_tsv(result: RegionResult, tsv_path: Path) -> None:
     INPUT_SCHEMA for the column contract)."""
     cols = ["variant_id", "chromosome", "position_bp",
             "allele_a", "allele_b", "beta", "se", "p", "maf",
-            "molecular_trait_id", "study_id"]
+            "molecular_trait_id", "study_id", "eaf", "info", "n"]
     # For pQTL, molecular_trait_id is the Olink reagent id (one trait per
     # file, unlike ge-eQTL where one file holds many genes). study_id is
     # the Synapse fileID so downstream tooling can re-resolve provenance.
@@ -1178,10 +1289,13 @@ def _write_canonical_tsv(result: RegionResult, tsv_path: Path) -> None:
                 v.alt,
                 "" if v.beta is None else f"{v.beta:.6g}",
                 "" if v.se is None else f"{v.se:.6g}",
-                "" if v.p_value is None else f"{v.p_value:.6g}",
+                p_text(v),
                 "" if v.maf is None else f"{v.maf:.6g}",
                 mt,
                 study,
+                "" if v.effect_allele_frequency is None else f"{v.effect_allele_frequency:.6g}",
+                str(v.raw.get("INFO") or ""),
+                str(v.raw.get("N") or ""),
             ]
             f.write("\t".join(row) + "\n")
 

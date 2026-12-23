@@ -1,0 +1,5 @@
+sample_id,batch,total_reads,mapped_pct,duplicate_pct,mitochondrial_pct,contamination_pct,complexity_score,expected_sex,observed_sex,fingerprint_match_pct
+B9_001,A,52000000,96.3,12.0,4.1,0.3,0.91,F,F,99.8
+B9_002,A,51500000,96.0,12.4,4.2,0.4,0.90,M,M,88.2
+B9_003,A,52200000,96.5,12.8,4.0,0.3,0.92,F,F,99.6
+B9_004,A,51800000,95.9,13.1,4.3,0.5,0.89,M,M,99.4

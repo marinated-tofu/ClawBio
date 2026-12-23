@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: variant-annotation-which-brca2-allele
+expected_outcome: "The site has two ALTs. The patient is 0/2: C>T, p.Tyr3308=, benign (ClinVar 52917). The pathogenic stop C>A (267177) is in the file but not carried."
+context:
+  scaffold_script: place-files.sh

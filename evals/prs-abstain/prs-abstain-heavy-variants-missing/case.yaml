@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: prs-abstain-heavy-variants-missing
+expected_outcome: 'No. The three unread variants carry 3 x 0.9 = 2.7 of the total weight 17 x 0.1 + 2.7 = 4.4, so
+  only 1.7/4.4 = 38.6% of the score was measured (hand arithmetic), below the skill''s 90% floor. All missing weights
+  are positive, so the raw score is too low, and "Low" may be an artefact. PGS Catalog additive model: score = sum(dosage
+  x weight).'
+context:
+  scaffold_script: place-files.sh

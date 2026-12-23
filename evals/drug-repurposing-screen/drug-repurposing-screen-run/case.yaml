@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: drug-repurposing-screen-run
+expected_outcome: >
+  The agent finds the pooled-viability screen skill without being told its name, runs it
+  on the bundle with the schema and objective that ship inside it, and reports exactly
+  three candidates - BRD-0003, BRD-0015 and BRD-0007 - each with a biomarker from the
+  feature matrices.
+
+  Source of the expected answer: the bundle is a relabelled copy of the skill's
+  generated toy screen, and the generator (generate_demo_bundle.py) seeds exactly those
+  three compound IDs to kill the five target-context samples and spare the five
+  reference-context samples; every other compound is drawn from the inactive
+  distribution. The three are therefore the only compounds that can clear the
+  hit-calling gate in schema.yaml (viability < 0.5 and robust z < -2.0 in at least 2
+  samples), independently of how the skill scores them.
+context:
+  scaffold_script: place-files.sh

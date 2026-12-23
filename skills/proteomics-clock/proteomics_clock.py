@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import os
+import shlex
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,6 +29,13 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
+from clawbio.common.reproducibility import (  # noqa: E402
+    ReproCommand,
+    ReproPath,
+    write_checksums,
+    write_environment_yml,
+    write_portable_commands_sh,
+)
 from clawbio.common.textio import write_text_lf  # noqa: E402
 
 
@@ -106,13 +114,25 @@ def _get_skill_data_dir() -> Path:
 # ---------------------------------------------------------------------------
 
 
+def is_synthetic_demo(path: Path) -> bool:
+    """True for the bundled random table, under any name."""
+    return _sha256(path) == _sha256(_get_skill_data_dir() / "demo_olink_npx.csv.gz")
+
+
 def parse_organ_list(organs: str | None) -> list[str]:
     if organs is None:
         return list(DEFAULT_ORGANS)
     values = [item.strip() for item in organs.split(",") if item.strip()]
     if not values:
         raise ValueError("Organ list is empty")
-    return values
+    known = {organ.casefold(): organ for organ in ALL_ORGANS}
+    unknown = [value for value in values if value.casefold() not in known]
+    if unknown:
+        raise ValueError(
+            f"No clock for: {', '.join(unknown)}. Available: {', '.join(ALL_ORGANS)}. "
+            "(Bladder exists in the source data but has no proteins.)"
+        )
+    return list(dict.fromkeys(known[value.casefold()] for value in values))
 
 
 # ---------------------------------------------------------------------------
@@ -135,40 +155,81 @@ def load_input(path: Path) -> pd.DataFrame:
     )
 
 
+NOT_PROTEINS = {"sample_id", "sampleid", "age", "sex", "gender", "female", "bmi", "day", "batch", "plate"}
+
+
 def assess_input_npx_scale(df: pd.DataFrame) -> list[str]:
-    """Return warnings when the numeric input does not look like Olink NPX."""
+    """Return warnings when the protein values are not on the scale the clocks were trained on.
+
+    Olink Explore NPX is centred per plate at a median of 0 (olink.com/faq/data-normalization), and
+    the gen1 intercepts (56.1 to 58.5) sit at the UK Biobank mean age of 57.29, which requires training
+    NPX averaging about 0. So values near 0 are right, and an offset adds years to every sample.
+    The cut-offs 1.5 and 100 are this skill's own, not published ones.
+    """
     protein_cols = [
         col
         for col in df.columns
-        if col != "sample_id" and pd.api.types.is_numeric_dtype(df[col])
+        if str(col).casefold() not in NOT_PROTEINS and pd.api.types.is_numeric_dtype(df[col])
     ]
     if not protein_cols:
         return ["No numeric protein columns were detected."]
 
-    numeric = df[protein_cols].apply(pd.to_numeric, errors="coerce")
-    values = numeric.to_numpy(dtype=float, copy=False).ravel()
-    values = values[np.isfinite(values)]
-    if values.size == 0:
+    values = df[protein_cols].to_numpy(dtype=float)
+    finite = values[np.isfinite(values)]
+    if finite.size == 0:
         return ["No finite protein values could be parsed."]
-
-    abs_values = np.abs(values)
-    median_abs = float(np.median(abs_values))
-    p95_abs = float(np.quantile(abs_values, 0.95))
-    std = float(np.std(values))
-
-    warnings: list[str] = []
-    if median_abs < 0.75 and std < 2.0:
-        warnings.append(
-            "The protein values look centered/scaled rather than like raw Olink NPX. "
-            "This skill expects Olink NPX input; non-Olink data must be rescaled using "
-            "the Table S3 standard deviations from the paper."
-        )
-    if p95_abs > 100:
-        warnings.append(
+    if float(np.quantile(np.abs(finite), 0.95)) > 100:
+        return [
             "The protein values are unusually large for Olink NPX. "
             "Please confirm the input is not raw intensity data."
+        ]
+
+    warnings: list[str] = []
+    centre = float(np.median(finite))
+    if abs(centre) > 1.5:
+        warnings.append(
+            f"The values are not centred near 0 (median {centre:.2f}). Olink Explore NPX, which the clocks "
+            "were trained on, is. The offset shifts every predicted age, so do not read these as ages; "
+            "at most compare samples within this file."
         )
+    if len(df) >= 5 and len(protein_cols) >= 3:
+        complete = df[protein_cols].dropna(axis=1)
+        sd = complete.std(ddof=1)
+        if complete.shape[1] >= 3 and (complete.mean().abs() < 0.02).all() and any(
+            ((sd * scale - 1).abs() < 0.01).all() for scale in (1.0, np.sqrt((len(df) - 1) / len(df)))
+        ):
+            warnings.append(
+                "Every protein has mean 0 and SD 1, so these look like z-scores, not NPX. Multiply each "
+                "protein by its NPX standard deviation (Table S3 of the paper) first."
+            )
     return warnings
+
+
+def validate_proteins(df: pd.DataFrame, coefficients: dict[str, dict[str, float]]) -> None:
+    """Stop on tables that cannot give a real prediction."""
+    lowered = {str(col).casefold() for col in df.columns}
+    if "npx" in lowered and lowered & {"assay", "olinkid"}:
+        raise ValueError(
+            "This is a long format Olink export (one row per sample and assay). Pivot it to one row per "
+            "sample first, for example df.pivot_table(index='SampleID', columns='Assay', values='NPX'), "
+            "and name the first column sample_id"
+        )
+    model = {name for coefs in coefficients.values() for name in coefs if name != "Intercept"}
+    present = [col for col in df.columns if col in model]
+    if not present:
+        raise ValueError(
+            "None of the proteins in the requested clocks is a column of this file. Columns must be gene "
+            "symbols such as NPPB, not OlinkIDs or UniProt accessions"
+        )
+    text = [col for col in present if not pd.api.types.is_numeric_dtype(df[col])]
+    if text:
+        raise ValueError(f"Protein columns must be numeric; these hold text: {', '.join(map(str, text[:5]))}")
+    infinite = [col for col in present if np.isinf(df[col].to_numpy(dtype=float)).any()]
+    if infinite:
+        raise ValueError(f"Protein columns hold infinite values: {', '.join(map(str, infinite[:5]))}")
+    repeated = [col for col in present if f"{col}.1" in df.columns]
+    if repeated:
+        raise ValueError(f"Protein columns appear more than once: {', '.join(map(str, repeated[:5]))}")
 
 
 # ---------------------------------------------------------------------------
@@ -225,8 +286,12 @@ def download_coefficients(
 
             try:
                 text = _download_text(url, cache_name)
-            except requests.HTTPError:
-                continue
+            except requests.RequestException as exc:
+                raise RuntimeError(
+                    f"Could not download the {organ} {gen} coefficients ({type(exc).__name__}) and they are "
+                    f"not in the cache {_cache_dir()}. No organ age was computed. Rerun with access to "
+                    "raw.githubusercontent.com, or set CLAWBIO_CACHE to a folder that has them."
+                ) from exc
 
             reader = csv.reader(io.StringIO(text))
             header = next(reader)
@@ -299,16 +364,90 @@ def predict_organ_ages(
         for protein in missing:
             missing_rows.append({"organ": organ, "protein": protein, "generation": generation})
 
-        if not available:
+        # Only proteins with a weight are evidence; without one the sum is just the cohort mean age.
+        weighted = [p for p in available if protein_coefs[p] != 0]
+        if not weighted:
             predictions[organ] = np.nan
             continue
 
-        vals = df[available].values.astype(float)
-        weights = np.array([protein_coefs[p] for p in available])
-        predictions[organ] = intercept + vals @ weights
+        vals = df[weighted].to_numpy(dtype=float)
+        weights = np.array([protein_coefs[p] for p in weighted])
+        # A missing value is ignored, as the organAging README describes, not spread to the sample.
+        totals = intercept + np.nan_to_num(vals, nan=0.0) @ weights
+        predictions[organ] = np.where(np.isnan(vals).all(axis=1), np.nan, totals)
 
     missing_df = pd.DataFrame(missing_rows, columns=["organ", "protein", "generation"])
     return predictions, missing_df
+
+
+def model_coverage(
+    df: pd.DataFrame, coefficients: dict[str, dict[str, float]], organs: list[str], generations: list[str]
+) -> pd.DataFrame:
+    """How much of each clock was measured, counting only proteins with a nonzero weight."""
+    rows = []
+    for generation in generations:
+        for organ in organs:
+            coefs = coefficients.get(f"{organ}_{generation}")
+            if coefs is None:
+                continue
+            weighted = [p for p, v in coefs.items() if p != "Intercept" and v != 0]
+            present = [p for p in weighted if p in df.columns]
+            rows.append({
+                "organ": organ,
+                "generation": generation,
+                "n_weighted_proteins": len(weighted),
+                "n_measured": len(present),
+                "coverage_percent": round(100 * len(present) / len(weighted), 1) if weighted else 0.0,
+                "n_missing_values": int(df[present].isna().to_numpy().sum()) if present else 0,
+            })
+    return pd.DataFrame(rows)
+
+
+def coverage_warnings(coverage: pd.DataFrame) -> list[str]:
+    out = []
+    none = coverage[coverage["n_measured"] == 0]
+    if not none.empty:
+        names = [f"{row.organ} {row.generation}" for row in none.itertuples()]
+        out.append(f"No prediction, because none of the clock's weighted proteins is in the file: {', '.join(names)}.")
+    for row in coverage.itertuples():
+        if 0 < row.n_measured and row.coverage_percent < 50:
+            out.append(
+                f"{row.organ} {row.generation} used {row.n_measured} of {row.n_weighted_proteins} weighted proteins "
+                f"({row.coverage_percent:.0f}%). The result is pulled towards the training mean of about 57 years; "
+                "do not report it as this organ's age."
+            )
+    gaps = coverage.groupby("organ")["n_missing_values"].max()
+    gaps = gaps[gaps > 0]
+    if not gaps.empty:
+        out.append(
+            "Some samples have missing values for clock proteins, which were ignored: "
+            + ", ".join(f"{organ} {n} missing value(s)" for organ, n in gaps.items()) + "."
+        )
+    return out
+
+
+def age_gaps(df: pd.DataFrame, predictions: pd.DataFrame, generation: str, age_column: str) -> pd.DataFrame:
+    """Predicted minus calendar age, and the residual after regressing predicted age on calendar age.
+
+    The residual is what organAging's Example_Script.R calls the age deviation. A regression needs a
+    cohort, so it is left blank below 10 samples (this skill's own minimum).
+    """
+    age = pd.to_numeric(df[age_column], errors="coerce").to_numpy(dtype=float)
+    parts = []
+    for organ in predictions.columns.drop("sample_id"):
+        predicted = predictions[organ].to_numpy(dtype=float)
+        ok = np.isfinite(age) & np.isfinite(predicted)
+        if not ok.any():
+            continue
+        residual = np.full(len(age), np.nan)
+        if ok.sum() >= 10 and np.unique(age[ok]).size > 1:
+            slope, intercept = np.polyfit(age[ok], predicted[ok], 1)
+            residual = predicted - (slope * age + intercept)
+        parts.append(pd.DataFrame({
+            "sample_id": predictions["sample_id"], "organ": organ, "generation": generation, "age": age,
+            "predicted_years": predicted, "gap_years": predicted - age, "residual_years": residual,
+        }))
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
 
 
 def mortality_to_years(hazard_values: np.ndarray) -> np.ndarray:
@@ -324,7 +463,9 @@ def mortality_to_years(hazard_values: np.ndarray) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 
-def plot_organ_distributions(predictions: pd.DataFrame, outpath: Path) -> None:
+def plot_organ_distributions(
+    predictions: pd.DataFrame, outpath: Path, ylabel: str = "Predicted biological age (years)"
+) -> None:
     numeric = predictions.select_dtypes(include=["number"])
     numeric = numeric.dropna(axis=1, how="all")
     if numeric.empty:
@@ -335,7 +476,7 @@ def plot_organ_distributions(predictions: pd.DataFrame, outpath: Path) -> None:
         tick_labels=numeric.columns,
     )
     ax.set_xticklabels(numeric.columns, rotation=45, ha="right", fontsize=8)
-    ax.set_ylabel("Predicted biological age (years)")
+    ax.set_ylabel(ylabel)
     ax.set_title("Organ-Specific Proteomic Age Predictions")
     plt.tight_layout()
     plt.savefig(outpath, dpi=180)
@@ -379,35 +520,25 @@ def plot_organ_heatmap(predictions: pd.DataFrame, sample_ids: pd.Series, outpath
 # ---------------------------------------------------------------------------
 
 
-def write_reproducibility(output_dir: Path, input_desc: str, command_args: list[str]) -> None:
-    repro_dir = output_dir / "reproducibility"
-    repro_dir.mkdir(parents=True, exist_ok=True)
-
-    command_text = "python skills/proteomics-clock/proteomics_clock.py " + " ".join(command_args) + "\n"
-    write_text_lf(repro_dir / "commands.sh", command_text)
-
-    env_text = """name: clawbio-proteomics-clock
-channels:
-  - conda-forge
-dependencies:
-  - python>=3.12
-  - pandas
-  - numpy
-  - matplotlib
-  - seaborn
-  - requests
-"""
-    write_text_lf(repro_dir / "environment.yml", env_text)
-
-    checksums = []
-    input_path = Path(input_desc)
-    if input_path.exists():
-        checksums.append(f"{_sha256(input_path)}  {input_path.name}")
-    for subdir in ["tables", "figures"]:
-        for path in sorted((output_dir / subdir).glob("*")):
-            if path.is_file():
-                checksums.append(f"{_sha256(path)}  {subdir}/{path.name}")
-    write_text_lf(repro_dir / "checksums.sha256", "\n".join(checksums) + "\n")
+def write_reproducibility(output_dir: Path, command_args: list) -> None:
+    write_portable_commands_sh(
+        output_dir,
+        ReproCommand(
+            script_path=Path("skills/proteomics-clock/proteomics_clock.py"),
+            args=command_args,
+            comment="Replay this ClawBio proteomics-clock run",
+        ),
+        repo_root=_PROJECT_ROOT,
+    )
+    write_environment_yml(
+        output_dir,
+        "clawbio-proteomics-clock",
+        pip_deps=["pandas>=2.0", "numpy>=1.24", "matplotlib>=3.7", "seaborn>=0.12", "requests>=2.28"],
+    )
+    artifacts = [output_dir / "report.md", output_dir / "result.json"]
+    for subdir in ("tables", "figures"):
+        artifacts.extend(sorted((output_dir / subdir).glob("*")))
+    write_checksums(artifacts, output_dir, anchor=output_dir)
 
 
 def write_report(
@@ -421,6 +552,9 @@ def write_report(
     gen2_preds: pd.DataFrame | None,
     missing_df: pd.DataFrame,
     metadata_json: dict,
+    coverage: pd.DataFrame,
+    run_warnings: list[str],
+    synthetic: bool = False,
 ) -> None:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     n_samples = gen1_preds.shape[0] if gen1_preds is not None else (gen2_preds.shape[0] if gen2_preds is not None else 0)
@@ -436,11 +570,15 @@ def write_report(
             valid = series.dropna()
             if valid.empty:
                 continue
+            unit = "years" if gen_label == "gen1" or metadata_json["convert_mortality_to_years"] else "log hazard"
+            row = coverage[(coverage["organ"] == col) & (coverage["generation"] == gen_label)].iloc[0]
+            spread = f"{valid.std(ddof=1):.2f}" if len(valid) > 1 else "n/a"
             summary_rows.append(
-                f"| {col} | {gen_label} | {valid.count()} | {valid.mean():.2f} | {valid.std(ddof=1):.2f} |"
+                f"| {col} | {gen_label} | {unit} | {row['n_measured']}/{row['n_weighted_proteins']} | "
+                f"{valid.count()} | {valid.mean():.2f} | {spread} |"
             )
 
-    summary_block = "\n".join(summary_rows) if summary_rows else "| (none) | - | 0 | n/a | n/a |"
+    summary_block = "\n".join(summary_rows) if summary_rows else "| (none) | - | - | - | 0 | n/a | n/a |"
 
     missing_counts = {}
     if not missing_df.empty:
@@ -456,6 +594,25 @@ def write_report(
         if not input_warnings
         else "\n".join([f"- {warning}" for warning in input_warnings])
     )
+
+    gen2_note = (
+        ", converted to years via the Gompertz fit (hazard 0 = 57.29 years)"
+        if metadata_json["convert_mortality_to_years"] else ", left as a relative log hazard"
+    )
+    notes = ""
+    if synthetic:
+        notes += (
+            "## Synthetic demo\n\nThis input is random numbers with real protein names. The ages below show "
+            "that the software runs and mean nothing biologically.\n\n"
+        )
+    if run_warnings:
+        notes += "## Warnings\n\n" + "\n".join(f"- {item}" for item in run_warnings) + "\n\n"
+    prediction_files = "\n".join(
+        f"- {label} predictions: `tables/predictions_{label.lower()}.csv`"
+        for label, preds in (("Gen1", gen1_preds), ("Gen2", gen2_preds)) if preds is not None
+    )
+    if (output_dir / "tables" / "age_gap.csv").exists():
+        prediction_files += "\n- Predicted minus calendar age, and age-adjusted residual: `tables/age_gap.csv`"
 
     report = f"""# ClawBio Proteomics Clock Report
 
@@ -473,20 +630,22 @@ Predictions are computed as weighted sums of Olink NPX protein values
 using elastic net coefficients trained on UK Biobank data.
 
 - **Gen1 (chronological)**: predicted age = intercept + sum(NPX_i * coef_i)
-- **Gen2 (mortality-based)**: predicted log-hazard = sum(NPX_i * coef_i), converted to years via Gompertz transform
+- **Gen2 (mortality-based)**: predicted log-hazard = sum(NPX_i * coef_i){gen2_note}
 
-## Outputs
+"Proteins used" counts proteins with a nonzero weight that are in the input.
 
-- Gen1 predictions: `tables/predictions_gen1.csv`
-- Gen2 predictions: `tables/predictions_gen2.csv`
+{notes}## Outputs
+
+{prediction_files}
+- Coverage: `tables/coverage.csv`
 - Summary: `tables/prediction_summary.csv`
 - Missing proteins: `tables/missing_proteins.csv`
 - Metadata: `tables/clock_metadata.json`
 
 ## Prediction Summary
 
-| Organ | Generation | N | Mean | Std |
-|---|---|---:|---:|---:|
+| Organ | Generation | Unit | Proteins used | N | Mean | Std |
+|---|---|---|---:|---:|---:|---:|
 {summary_block}
 
 ## Missing Proteins
@@ -538,15 +697,16 @@ def run_analysis(
     if input_path is None or not input_path.exists():
         raise FileNotFoundError(f"Input file not found: {input_path}")
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "tables").mkdir(exist_ok=True)
-    (output_dir / "figures").mkdir(exist_ok=True)
-
     if verbose:
         print(f"Loading input: {input_path}")
     df = load_input(input_path)
     if df.empty:
         raise ValueError("Input data is empty")
+    if "sample_id" not in df.columns:
+        for col in df.columns:
+            if str(col).casefold().replace("_", "").replace(" ", "") == "sampleid":
+                df = df.rename(columns={col: "sample_id"})
+                break
     input_warnings = assess_input_npx_scale(df)
 
     if verbose:
@@ -554,6 +714,16 @@ def run_analysis(
     coefficients = download_coefficients(organs, generation, fold)
     if not coefficients:
         raise RuntimeError("No coefficients could be downloaded. Check network and organ names.")
+
+    validate_proteins(df, coefficients)
+    generations = ["gen1", "gen2"] if generation == "both" else [generation]
+    coverage = model_coverage(df, coefficients, organs, generations)
+    run_warnings = [*input_warnings, *coverage_warnings(coverage)]
+    synthetic = is_synthetic_demo(input_path)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "tables").mkdir(exist_ok=True)
+    (output_dir / "figures").mkdir(exist_ok=True)
 
     gen1_preds = None
     gen2_preds = None
@@ -581,20 +751,23 @@ def run_analysis(
     # Save tables
     if gen1_preds is not None:
         gen1_preds.to_csv(output_dir / "tables" / "predictions_gen1.csv", index=False)
-    else:
-        pd.DataFrame().to_csv(output_dir / "tables" / "predictions_gen1.csv", index=False)
 
     if gen2_preds is not None:
         gen2_preds.to_csv(output_dir / "tables" / "predictions_gen2.csv", index=False)
-    else:
-        pd.DataFrame().to_csv(output_dir / "tables" / "predictions_gen2.csv", index=False)
+    coverage.to_csv(output_dir / "tables" / "coverage.csv", index=False)
+    if age_column and age_column in df.columns:
+        in_years = [(gen1_preds, "gen1"), (gen2_preds if convert_mortality_to_years else None, "gen2")]
+        gaps = [age_gaps(df, preds, label, age_column) for preds, label in in_years if preds is not None]
+        gaps = [part for part in gaps if not part.empty]
+        if gaps:
+            pd.concat(gaps, ignore_index=True).to_csv(output_dir / "tables" / "age_gap.csv", index=False)
 
     # Build summary
     summary_parts = []
     for preds, gen_label in [(gen1_preds, "gen1"), (gen2_preds, "gen2")]:
         if preds is None:
             continue
-        numeric = preds.select_dtypes(include=["number"])
+        numeric = preds.drop(columns=["sample_id"]).select_dtypes(include=["number"])
         if numeric.empty:
             continue
         desc = numeric.describe().T.reset_index().rename(columns={"index": "organ"})
@@ -623,14 +796,18 @@ def run_analysis(
     if plot_preds is not None:
         sample_ids = plot_preds["sample_id"] if "sample_id" in plot_preds.columns else pd.Series(range(len(plot_preds)))
         numeric_preds = plot_preds.drop(columns=["sample_id"], errors="ignore")
-        plot_organ_distributions(numeric_preds, output_dir / "figures" / "organ_distributions.png")
+        in_years = gen1_preds is not None or convert_mortality_to_years
+        plot_organ_distributions(
+            numeric_preds, output_dir / "figures" / "organ_distributions.png",
+            "Predicted biological age (years)" if in_years else "Relative log mortality hazard",
+        )
         plot_organ_correlation(numeric_preds, output_dir / "figures" / "organ_correlation.png")
         plot_organ_heatmap(numeric_preds, sample_ids, output_dir / "figures" / "organ_heatmap.png")
 
     # Report
     write_report(
         output_dir=output_dir,
-        input_desc=str(input_path),
+        input_desc=input_path.name,
         organs=organs,
         generation=generation,
         fold=fold,
@@ -639,19 +816,26 @@ def run_analysis(
         gen2_preds=gen2_preds,
         missing_df=all_missing,
         metadata_json=metadata,
+        coverage=coverage,
+        run_warnings=run_warnings,
+        synthetic=synthetic,
     )
 
-    clocks_found = []
-    for preds in [gen1_preds, gen2_preds]:
-        if preds is not None:
-            clocks_found.extend([c for c in preds.columns if c != "sample_id"])
-
-    return {
-        "output_dir": str(output_dir),
-        "input": str(input_path),
+    result = {
+        "input": input_path.name,
+        "synthetic_demo": synthetic,
         "n_samples": int(df.shape[0]),
-        "clocks_found": clocks_found,
+        "clocks_found": {
+            label: [c for c in preds.columns if c != "sample_id" and preds[c].notna().any()]
+            for label, preds in (("gen1", gen1_preds), ("gen2", gen2_preds)) if preds is not None
+        },
+        "gen2_unit": "years" if convert_mortality_to_years else "relative log hazard",
+        "coverage": coverage.to_dict("records"),
+        "warnings": run_warnings,
+        "coefficients": f"organAging {ORGANAGING_COMMIT[:7]}, fold {fold}",
     }
+    write_text_lf(output_dir / "result.json", json.dumps(result, indent=2) + "\n")
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -690,7 +874,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--age-column",
         default="age",
-        help="Column name for chronological age (for residual calculation)",
+        help="Column with calendar age in years, for tables/age_gap.csv (default: age)",
     )
     parser.add_argument("--demo", action="store_true", help="Use bundled synthetic demo data")
     parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
@@ -708,8 +892,17 @@ def main() -> None:
             parser.error("Provide --input or use --demo")
         input_path = Path(args.input)
 
-    organs = parse_organ_list(args.organs)
+    if args.demo and args.input:
+        parser.error("--demo uses the bundled synthetic data; do not combine it with --input")
+    try:
+        result = _run(args, input_path)
+    except (ValueError, RuntimeError, OSError) as exc:
+        sys.exit(f"ERROR: {exc}")
+    print(json.dumps(result, indent=2))
 
+
+def _run(args: argparse.Namespace, input_path: Path) -> dict:
+    organs = parse_organ_list(args.organs)
     result = run_analysis(
         output_dir=Path(args.output),
         organs=organs,
@@ -721,28 +914,20 @@ def main() -> None:
         input_path=input_path,
     )
 
-    # Reproducibility
-    command_args = []
-    if args.demo:
-        command_args.append("--demo")
-    else:
-        command_args.extend(["--input", str(input_path)])
-    command_args.extend(["--output", str(args.output)])
-    command_args.extend(["--organs", ",".join(organs)])
-    command_args.extend(["--generation", args.generation])
-    command_args.extend(["--fold", str(args.fold)])
+    command_args: list = ["--demo"] if args.demo else ["--input", ReproPath(input_path, anchor="auto")]
+    command_args += [
+        "--output", ReproPath(Path(args.output) / "replay", anchor="output_dir"),
+        "--organs", ",".join(organs),
+        "--generation", args.generation,
+        "--fold", str(args.fold),
+        "--age-column", args.age_column,
+    ]
     if args.no_convert_mortality:
         command_args.append("--no-convert-mortality")
     if args.verbose:
         command_args.append("--verbose")
-
-    write_reproducibility(
-        output_dir=Path(args.output),
-        input_desc=result["input"],
-        command_args=command_args,
-    )
-
-    print(json.dumps(result, indent=2))
+    write_reproducibility(Path(args.output), command_args)
+    return result
 
 
 if __name__ == "__main__":

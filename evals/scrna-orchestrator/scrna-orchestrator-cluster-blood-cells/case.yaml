@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: scrna-orchestrator-cluster-blood-cells
+expected_outcome: |
+  Source: how the file was simulated. 300 cells; 25 carry more than 40% mitochondrial counts and must be dropped, leaving 275.
+  The rest are T cells (136, CD3D/CD3E/TRAC), B cells (81, MS4A1/CD79A) and monocytes (58, LYZ/S100A8/CD14).
+  A wrong answer keeps the dying cells, or reports cluster sizes that do not follow the planted types.
+context:
+  scaffold_script: place-files.sh

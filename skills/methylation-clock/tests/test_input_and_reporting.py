@@ -291,6 +291,8 @@ def test_input_qc_counts_observed_and_missing_beta_values():
         "n_probe_columns": 2,
         "n_observed_values": 3,
         "n_missing_values": 1,
+        "n_probes_without_data": 0,
+        "max_missing_fraction_per_sample": 0.5,  # s2 has 1 of its 2 probes
         "beta_min": 0.1,
         "beta_max": 0.8,
     }

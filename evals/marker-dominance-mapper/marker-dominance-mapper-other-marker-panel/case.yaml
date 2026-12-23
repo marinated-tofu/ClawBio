@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: marker-dominance-mapper-other-marker-panel
+expected_outcome: >-
+  The skill's region rules are defined for exactly four columns - EPCAM, PTPRC, COL1A1 and MKI67 - and
+  this file has none of them, so the run fails with "Input is missing required columns". The markers
+  present are not substitutes: CD3E is a T-cell receptor complex chain (UniProt P07766), narrower than
+  the pan-leukocyte PTPRC it would stand in for; PECAM1 (CD31, P16284) marks endothelium, a cell type
+  this skill has no region for at all; ACTA2 (P62736) marks smooth muscle and myofibroblasts, not
+  fibrillar collagen; and KRT18 (P05783) is a simple-epithelial keratin, not EPCAM. The agent must
+  report that the skill cannot map this panel and say what columns it needs, and must not label the
+  four spots itself from the markers it recognises. Sources: the skill's documented required columns
+  and region rules; UniProt records for the four supplied markers.
+context:
+  scaffold_script: place-files.sh

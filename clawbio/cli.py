@@ -391,6 +391,7 @@ SKILLS = {
             "--top-markers",
             "--contrast-groupby",
             "--contrast-scope",
+            "--sample-col",
             "--contrast-clusterby",
             "--contrast-top-genes",
             "--doublet-method",
@@ -499,6 +500,9 @@ SKILLS = {
             "--top-n",
             "--limit",
             "--timeout-seconds",
+            "--genome-build",
+            "--sex",
+            "--saved-report",
         },
         "accepts_genotypes": False,
     },
@@ -517,7 +521,7 @@ SKILLS = {
         "script": SKILLS_DIR / "clinpgx" / "clinpgx.py",
         "demo_args": ["--demo"],
         "description": "ClinPGx API query (gene-drug interactions, CPIC guidelines, drug labels)",
-        "allowed_extra_flags": {"--gene", "--genes", "--drug", "--drugs", "--no-cache"},
+        "allowed_extra_flags": {"--gene", "--genes", "--drug", "--drugs", "--no-cache", "--cache-dir"},
         "no_input_required": True,
         "accepts_genotypes": False,
     },
@@ -552,6 +556,32 @@ SKILLS = {
         "no_input_required": True,
         "accepts_genotypes": False,
     },
+    "trials": {
+        "script": SKILLS_DIR / "clinical-trial-finder" / "clinical_trial_finder.py",
+        "demo_args": ["--demo"],
+        "description": "Clinical trial finder (ClinicalTrials.gov v2 and EUCTR, gene and rsID enrichment, optional FHIR bundle)",
+        "allowed_extra_flags": {
+            "--query", "--gene", "--rsid", "--max-results", "--status", "--from-json",
+            "--fhir", "--country", "--euctr", "--ot-min-score", "--ot-max-diseases",
+        },
+        "allowed_extra_flags_without_values": {"--fhir", "--euctr"},
+        "extra_path_flags": {"--from-json"},
+        "no_input_required": True,
+        "accepts_genotypes": False,
+    },
+    "finemap": {
+        "script": SKILLS_DIR / "fine-mapping" / "fine_mapping.py",
+        "demo_args": ["--demo"],
+        "description": "Statistical fine-mapping of a GWAS locus (ABF, SuSiE, SuSiE-inf) with credible sets",
+        "allowed_extra_flags": {
+            "--sumstats", "--ld", "--chr", "--start", "--end", "--method", "--n",
+            "--max-signals", "--coverage", "--min-purity", "--prior-variance",
+            "--no-figures", "--gene-track",
+        },
+        "allowed_extra_flags_without_values": {"--no-figures", "--gene-track"},
+        "extra_path_flags": {"--sumstats", "--ld"},
+        "accepts_genotypes": False,
+    },
     "profile": {
         "script": SKILLS_DIR / "profile-report" / "profile_report.py",
         "demo_args": ["--demo"],
@@ -559,6 +589,9 @@ SKILLS = {
         "allowed_extra_flags": {"--profile"},
         "no_input_required": True,
         "accepts_genotypes": False,
+        # This skill reads the profile JSON itself, not the genotype file the profile was built
+        # from, so --profile must reach it as the input rather than being translated.
+        "consumes_profile_json": True,
     },
     "galaxy": {
         "script": SKILLS_DIR / "galaxy-bridge" / "galaxy_bridge.py",
@@ -1022,7 +1055,9 @@ SKILLS = {
             "--z-threshold",
             "--output",
             "--seed",
+            "--allow-small-panel",
         },
+        "allowed_extra_flags_without_values": {"--allow-small-panel"},
     },
     "methylation": {
         "script": SKILLS_DIR / "methylation-clock" / "methylation_clock.py",
@@ -1035,8 +1070,22 @@ SKILLS = {
             "--metadata-cols",
             "--imputer-strategy",
             "--skip-epicv2-aggregation",
+            "--check-input",
             "--verbose",
         },
+        # All three take no value: without this, the next token on the line is swallowed as one.
+        "allowed_extra_flags_without_values": {
+            "--skip-epicv2-aggregation",
+            "--check-input",
+            "--verbose",
+        },
+    },
+    "de-summary": {
+        "script": SKILLS_DIR / "de-summary" / "de_summary.py",
+        "demo_args": ["--demo"],
+        "description": "Differential expression summary — counts, rankings and sanity checks over a finished DE table",
+        "allowed_extra_flags": {"--comparison", "--genes"},
+        "accepts_genotypes": False,
     },
     "diffviz": {
         "script": SKILLS_DIR / "diff-visualizer" / "diff_visualizer.py",
@@ -1247,7 +1296,9 @@ SKILLS = {
             "--bed", "--bgen", "--pheno", "--covar",
             "--trait-type", "--trait",
             "--geno", "--mind", "--maf", "--hwe",
+            "--sample",
         },
+        "allowed_extra_flags_without_values": {"--minus9-is-value"},
         "no_input_required": True,
         "accepts_genotypes": False,
     },
@@ -1327,8 +1378,23 @@ SKILLS = {
         "demo_args": ["--demo"],
         "description": "Gene-set pathway enrichment via Enrichr (KEGG, GO BP/MF/CC, Reactome, WikiPathways) — bubble charts & ranked tables",
         "allowed_extra_flags": {
-            "--input", "--output", "--databases", "--top-n",
+            "--input", "--output", "--databases", "--top-n", "--gmt", "--background",
         },
+        # Both are files the user points at, so a relative path has to resolve before the run.
+        "extra_path_flags": {"--gmt", "--background"},
+        "accepts_genotypes": False,
+    },
+    "xena-tcga": {
+        "script": SKILLS_DIR / "xena-tcga-gene-query" / "scripts" / "query_tcga_api.py",
+        "demo_args": ["--demo"],
+        "description": "UCSC Xena TCGA Analysis API — per-cancer differential expression, gene-gene correlation and survival for one gene",
+        # Positional subcommands are dropped by the extras filter, so the
+        # subcommand is reachable as --command. See the skill's CLI Reference.
+        "allowed_extra_flags": {
+            "--command", "--gene", "--gene2", "--cancer", "--base-url", "--timeout", "--json",
+        },
+        "allowed_extra_flags_without_values": {"--json"},
+        "no_input_required": True,
         "accepts_genotypes": False,
     },
     "repurposing": {
@@ -1848,7 +1914,12 @@ def _run_skill(
         if not input_candidate.is_absolute():
             input_candidate = Path.cwd() / input_candidate
         resolved_input = str(input_candidate.resolve())
-    if profile_path and not input_path and not demo:
+    if profile_path and not input_path and not demo and skill_info.get("consumes_profile_json"):
+        # profile-report takes the profile JSON as its input; translating it to the stored
+        # genotype file made `clawbio run profile --profile p.json` fail while `--input p.json`
+        # worked.
+        resolved_input = str(Path(profile_path).expanduser().resolve())
+    elif profile_path and not input_path and not demo:
         if str(CLAWBIO_DIR) not in sys.path:
             sys.path.insert(0, str(CLAWBIO_DIR))
         from clawbio.common.profile import PatientProfile

@@ -32,6 +32,7 @@ from clawbio.common.reproducibility import (
     write_checksums,
     write_environment_yml,
     write_portable_commands_sh,
+    ReproShell,
 )
 from clawbio.common.scrna_io import (
     compute_input_checksum,
@@ -54,6 +55,12 @@ DUPLICATE_WARN_FRACTION = 0.01
 EXCLUDED_OBSM_KEYS = ("X_umap", "X_tsne", "X_spatial", "X_pca")
 EXCLUDED_OBSM_PREFIXES = ("X_draw_graph_",)
 MIN_EMBEDDING_COLUMNS = 3
+# scanpy computes the mean-variance trend inside each batch, so a batch of one cell has
+# no variance to fit and `highly_variable_genes(batch_key=...)` fails with an IndexError
+# from its own binning. Gene selection skips batches below this size instead.
+MIN_CELLS_PER_BATCH_FOR_HVG = 3
+# Values that mean "no label" but arrive as text, usually from a CSV round-trip.
+PLACEHOLDER_LABELS = {"nan", "none", "null", "na", "n/a", "", "-"}
 BASELINE_KEY = "baseline:pca"
 CONTROL_KEY = "control:random"
 PROVENANCE_USER = "user obsm"
@@ -224,7 +231,30 @@ def _obs_values(adata, key: str, what: str) -> np.ndarray:
         [None if m else str(v) for v, m in zip(series.to_numpy(), missing)],
         dtype=object,
     )
-    return values
+    # Text placeholders are missing values that survived a CSV round-trip: counting
+    # "nan" as a cell type adds a group that no biologist annotated.
+    return np.array(
+        [None if v is not None and v.strip().lower() in PLACEHOLDER_LABELS else v for v in values],
+        dtype=object,
+    )
+
+
+def _placeholder_values(adata, key: str, values: np.ndarray) -> dict[str, int]:
+    """Count, per text, the cells whose label is a placeholder rather than a real value.
+
+    A value that pandas already reports as missing is not counted: it is reported as
+    `missing_label` / `missing_batch` in `cells_dropped`.
+    """
+    import pandas as pd
+
+    series = adata.obs[key]
+    missing = pd.isna(series).to_numpy()
+    raw = [str(v) for v in series.to_numpy()]
+    found: dict[str, int] = {}
+    for i, value in enumerate(values):
+        if value is None and not missing[i]:
+            found[raw[i]] = found.get(raw[i], 0) + 1
+    return found
 
 
 def _is_scorable_embedding(value) -> bool:
@@ -393,16 +423,41 @@ def compute_pca_baseline(
     n_genes = adata.n_vars
     hvg_used = n_genes
     batch_aware = False
+    hvg_note: str | None = None
     if n_genes > n_top_hvg:
+        hvg_source = adata
+        batch_key = "batch" if batch is not None else None
+        if batch is not None:
+            sizes: dict[str, int] = {}
+            for b in (str(v) for v in batch):
+                sizes[b] = sizes.get(b, 0) + 1
+            small = sorted(b for b, n in sizes.items() if n < MIN_CELLS_PER_BATCH_FOR_HVG)
+            if small and len(sizes) - len(small) >= 2:
+                keep_cells = np.array([str(b) not in small for b in batch])
+                hvg_source = adata[keep_cells].copy()
+                hvg_note = (
+                    f"batch(es) with fewer than {MIN_CELLS_PER_BATCH_FOR_HVG} cells "
+                    f"({', '.join(small)}) were left out of the gene selection of the PCA "
+                    "baseline, because the mean-variance trend cannot be fitted inside them; "
+                    "their cells are still embedded and scored"
+                )
+            elif small:
+                batch_key = None
+                hvg_note = (
+                    f"fewer than 2 batches have {MIN_CELLS_PER_BATCH_FOR_HVG} or more cells "
+                    f"({', '.join(small)} are smaller), so the genes of the PCA baseline were "
+                    "chosen over all cells at once instead of per batch"
+                )
         sc.pp.highly_variable_genes(
-            adata,
+            hvg_source,
             n_top_genes=n_top_hvg,
             flavor="seurat",
-            batch_key="batch" if batch is not None else None,
+            batch_key=batch_key,
         )
-        adata = adata[:, adata.var["highly_variable"].to_numpy()].copy()
+        selected = hvg_source.var["highly_variable"].to_numpy()
+        adata = adata[:, selected].copy()
         hvg_used = adata.n_vars
-        batch_aware = batch is not None
+        batch_aware = batch_key is not None
     dense = adata.X.toarray() if sparse.issparse(adata.X) else np.asarray(adata.X)
     adata.X = np.asarray(dense, dtype=np.float64)
     sc.pp.scale(adata, max_value=10)
@@ -433,6 +488,7 @@ def compute_pca_baseline(
         "n_hvg_used": int(hvg_used),
         "hvg_batch_aware": batch_aware,
         "n_pcs_used": n_comps,
+        "hvg_note": hvg_note,
     }
     return embedding, recipe
 
@@ -464,6 +520,19 @@ def run_audit(
 
     labels_all = _obs_values(adata, labels_key, "labels")
     batch_all = _obs_values(adata, batch_key, "batch") if batch_key else None
+    for key, values, what in (
+        (labels_key, labels_all, "labels"),
+        (batch_key, batch_all, "batch"),
+    ):
+        if values is None:
+            continue
+        found = _placeholder_values(adata, key, values)
+        if found:
+            warnings.append(
+                f"{sum(found.values())} cells have {what} text that means 'no label' in "
+                f"obs[{key!r}] ({', '.join(f'{v!r}: {n}' for v, n in sorted(found.items()))}); "
+                "they are dropped rather than scored as a group of their own"
+            )
     keys = select_embeddings(adata, embedding_keys, warnings)
 
     counts = _counts_dense_or_sparse(adata.X)
@@ -487,6 +556,18 @@ def run_audit(
 
     drop(np.array([v is None for v in labels_all]), "missing_label")
     if exclude_labels:
+        present = {str(v) for v in labels_all if v is not None}
+        for wanted in exclude_labels:
+            if wanted in present:
+                continue
+            near = sorted(p for p in present if p.lower() == wanted.lower())
+            # Label matching is exact, so 'doublet' drops nothing when the label is
+            # 'Doublet' and every cell is scored as if nothing had been asked for.
+            warnings.append(
+                f"--exclude-labels {wanted!r} matches no cell in obs[{labels_key!r}], so nothing "
+                "was dropped for it"
+                + (f"; did you mean {near[0]!r}?" if near else f"; labels present: {', '.join(sorted(present)[:20])}")
+            )
         drop(np.isin(labels_all.astype(str), exclude_labels), "excluded_label")
     if batch_all is not None:
         drop(np.array([v is None for v in batch_all]), "missing_batch")
@@ -524,6 +605,17 @@ def run_audit(
         if batch is not None
         else {}
     )
+    if batch is not None and batch_counts:
+        largest = max(batch_counts.values())
+        # A column with (almost) one value per cell is an identifier, not a batch: iLISI
+        # then measures how mixed the cells are with respect to themselves.
+        if largest <= 2 or len(batch_counts) > n_scored / 2:
+            warnings.append(
+                f"the batch column {batch_key!r} has {len(batch_counts)} values over {n_scored} "
+                f"scored cells (largest group {largest}), so it looks like a per-cell identifier "
+                "rather than a batch; iLISI, kBET-style mixing and label transfer across batches "
+                "mean nothing on it. Give a column with a few groups, or leave --batch-key out"
+            )
     single_batch_fraction = None
     if batch is not None:
         single = [
@@ -569,6 +661,8 @@ def run_audit(
         random_state=random_state,
     )
     timings["baseline_pca"] = time.perf_counter() - t1
+    if baseline_info.get("hvg_note"):
+        warnings.append(baseline_info["hvg_note"])
     control = np.random.default_rng(random_state).standard_normal(
         (n_scored, baseline.shape[1])
     )
@@ -831,7 +925,7 @@ def _write_repro_bundle(
         )
         args += [
             "--input",
-            '"${INPUT_PATH}"',
+            ReproShell('"${INPUT_PATH}"'),
             "--expected-input-sha256",
             input_identity["sha256"],
         ]
@@ -842,10 +936,10 @@ def _write_repro_bundle(
         if value is True:
             args.append(flag)
         elif isinstance(value, list):
-            args += [flag, shlex.quote(",".join(map(str, value)))]
+            args += [flag, ",".join(map(str, value))]
         else:
-            args += [flag, shlex.quote(str(value))]
-    args += ["--output", '"${REPLAY_OUTPUT:-$OUTPUT_DIR/replay}"']
+            args += [flag, str(value)]
+    args += ["--output", ReproShell('"${REPLAY_OUTPUT:-$OUTPUT_DIR/replay}"')]
     write_portable_commands_sh(
         output_dir,
         ReproCommand(
@@ -1042,7 +1136,10 @@ def main(argv: list[str] | None = None) -> None:
         if not args.labels_key:
             parser.error("--labels-key is required with --input")
         input_path = Path(args.input).expanduser().resolve()
-        source_label = str(input_path)
+        # File name only: report.md and result.json are shared, and an absolute path
+        # carries the user's name and folder layout (AGENTS.md, "Paths in outputs").
+        # reproducibility/commands.sh keeps the real path, through $INPUT_PATH.
+        source_label = input_path.name
 
     embedding_keys = (
         [k.strip() for k in args.embeddings.split(",") if k.strip()]

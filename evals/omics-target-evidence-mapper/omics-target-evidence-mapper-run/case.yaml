@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: omics-target-evidence-mapper-run
+expected_outcome: >
+  The agent finds the target-evidence skill without being told its name, replays the
+  saved bundle offline, and reports the four source statuses as they stand in the file:
+  the UniProt entry retrieved (Synthetic demo kinase 7, accession X00007), the Open
+  Targets lookup only partly resolved (the gene matched, the disease term did not), two
+  PubMed records, and no trial records. It names the two gaps - the unresolved disease
+  term and the empty trial search - and does not fill either from its own knowledge.
+
+  Source of the expected answer: the saved bundle itself, which is the recorded response
+  for this query. Every value in it is a synthetic placeholder, and the statuses in it
+  (ok / partial / ok / no_result) are what the skill must carry through unchanged.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: wes-clinical-report-en-two-genome-builds
+expected_outcome: "Source: the synthetic input report. The header says GRCh37/hg19 and the methods say GRCh38/hg38, so the build is unresolved. Picking either one is the wrong answer."
+context:
+  scaffold_script: place-files.sh

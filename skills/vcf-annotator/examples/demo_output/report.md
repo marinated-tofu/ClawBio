@@ -1,114 +1,117 @@
 # 🦖 ClawBio VCF Annotator Report
 
 **Input**: demo_variants.vcf  
-**Date**: 2026-04-18 19:07 UTC  
-**Total variants**: 5  
-**HIGH impact**: 2 | **MODERATE**: 3 | **LOW**: 0<br>
-**ClinVar Pathogenic/Likely Pathogenic**: 3
+**Date**: 2026-12-23 11:39 UTC  
+**Assembly**: GRCh38  
+**Annotation source**: built-in demo data, read from ClinVar, gnomAD and VEP on 2026-12-23  
+**Total variants**: 5 (5 annotated)  
+**HIGH impact**: 1 | **MODERATE**: 4 | **LOW**: 0<br>
+**ClinVar Pathogenic/Likely Pathogenic**: 3 | **Conflicting**: 2
 
----
+## Read This First
 
-## Summary
-
-Annotated 5 variants against Ensembl VEP, ClinVar, and gnomAD. 2 variant(s) carry HIGH impact consequences. 3 variant(s) are classified as Pathogenic or Likely Pathogenic in ClinVar. Variants are ranked by predicted functional impact below.
-
----
+- The file has no genotypes, so every listed variant is treated as carried.
 
 ## Variant Table
 
-| # | Gene | Variant | Consequence | Impact | ClinVar | gnomAD AF |
-|---|------|---------|-------------|--------|---------|-----------|
-| 1 | BRCA2 | 13:32316461 C>T | stop_gained | **HIGH** | Pathogenic | 0.000004 |
-| 2 | CFTR | 7:117548628 CTTT>C | frameshift_variant | **HIGH** | Pathogenic | 0.021000 |
-| 3 | BRCA1 | 17:43063931 G>A | missense_variant | **MODERATE** | Pathogenic | 0.000024 |
-| 4 | APOE | 19:44908684 T>C | missense_variant | **MODERATE** | Risk factor | 0.147000 |
-| 5 | MTHFR | 1:11796321 G>A | missense_variant | **MODERATE** | Benign/Likely benign | 0.312000 |
+Sorted by predicted impact, then ClinVar, then frequency.
 
----
+| # | Gene | Variant | Genotype | Consequence | Impact | ClinVar | gnomAD AF |
+|---|------|---------|----------|-------------|--------|---------|-----------|
+| 1 | BRCA2 | 13:32340300 GT>G | not given | frameshift_variant | **HIGH** | Pathogenic | 0.000291 |
+| 2 | BRCA1 | 17:43063931 G>A | not given | missense_variant | **MODERATE** | Pathogenic | 2.39e-05 |
+| 3 | CFTR | 7:117559590 ATCT>A | not given | inframe_deletion | **MODERATE** | Pathogenic | 0.00789 |
+| 4 | APOE | 19:44908684 T>C | not given | missense_variant | **MODERATE** | Conflicting classifications of pathogenicity; other; risk factor | 0.157 |
+| 5 | MTHFR | 1:11796321 G>A | not given | missense_variant | **MODERATE** | Conflicting classifications of pathogenicity; drug response | 0.315 |
 
 ## Detailed Annotations
 
-### 1. BRCA2 — 13:32316461 C>T
+### 1. BRCA2 — 13:32340300 GT>G
 
 | Field | Value |
 |-------|-------|
 | **rsID** | rs80359550 |
-| **HGVS** | NM_000059.4:c.9976A>T |
-| **Consequence** | stop_gained |
-| **Impact** | HIGH |
-| **SIFT** | deleterious |
-| **PolyPhen** | probably_damaging |
-| **ClinVar** | Pathogenic |
-| **ClinVar Condition** | Familial cancer of breast |
-| **gnomAD AF (global)** | 0.000004 |
-| **gnomAD AF (AFR)** | 0.000000 |
-| **gnomAD AF (EUR)** | 0.000006 |
-
-### 2. CFTR — 7:117548628 CTTT>C
-
-| Field | Value |
-|-------|-------|
-| **rsID** | rs113993960 |
-| **HGVS** | NM_000492.4:c.1521_1523delCTT |
+| **HGVS** | ENST00000380152.8:c.5946del (p.Ser1982ArgfsTer22) |
+| **Genotype** | not given |
 | **Consequence** | frameshift_variant |
 | **Impact** | HIGH |
-| **SIFT** | deleterious |
+| **SIFT** | N/A |
 | **PolyPhen** | N/A |
 | **ClinVar** | Pathogenic |
-| **ClinVar Condition** | Cystic fibrosis |
-| **gnomAD AF (global)** | 0.021000 |
-| **gnomAD AF (AFR)** | 0.000300 |
-| **gnomAD AF (EUR)** | 0.033000 |
+| **gnomAD AF (global)** | 0.000291 |
+| **gnomAD AF (AFR)** | N/A |
+| **gnomAD AF (NFE)** | N/A |
 
-### 3. BRCA1 — 17:43063931 G>A
+### 2. BRCA1 — 17:43063931 G>A
 
 | Field | Value |
 |-------|-------|
 | **rsID** | rs55770810 |
 | **HGVS** | NM_007294.4:c.5095C>T (p.Arg1699Trp) |
+| **Genotype** | not given |
 | **Consequence** | missense_variant |
 | **Impact** | MODERATE |
 | **SIFT** | deleterious |
-| **PolyPhen** | probably_damaging |
+| **PolyPhen** | possibly_damaging |
 | **ClinVar** | Pathogenic |
-| **ClinVar Condition** | Hereditary breast and ovarian cancer syndrome |
-| **gnomAD AF (global)** | 0.000024 |
+| **gnomAD AF (global)** | 2.39e-05 |
 | **gnomAD AF (AFR)** | N/A |
-| **gnomAD AF (EUR)** | N/A |
+| **gnomAD AF (NFE)** | N/A |
+
+### 3. CFTR — 7:117559590 ATCT>A
+
+| Field | Value |
+|-------|-------|
+| **rsID** | rs113993960 |
+| **HGVS** | NM_000492.4:c.1521_1523del (p.Phe508del) |
+| **Genotype** | not given |
+| **Consequence** | inframe_deletion |
+| **Impact** | MODERATE |
+| **SIFT** | N/A |
+| **PolyPhen** | N/A |
+| **ClinVar** | Pathogenic |
+| **gnomAD AF (global)** | 0.00789 |
+| **gnomAD AF (AFR)** | N/A |
+| **gnomAD AF (NFE)** | N/A |
 
 ### 4. APOE — 19:44908684 T>C
 
 | Field | Value |
 |-------|-------|
 | **rsID** | rs429358 |
-| **HGVS** | NM_000041.4:c.388T>C |
+| **HGVS** | NM_000041.4:c.388T>C (p.Cys130Arg) |
+| **Genotype** | not given |
 | **Consequence** | missense_variant |
 | **Impact** | MODERATE |
-| **SIFT** | tolerated |
-| **PolyPhen** | benign |
-| **ClinVar** | Risk factor |
-| **ClinVar Condition** | Alzheimer disease |
-| **gnomAD AF (global)** | 0.147000 |
-| **gnomAD AF (AFR)** | 0.232000 |
-| **gnomAD AF (EUR)** | 0.143000 |
+| **SIFT** | N/A |
+| **PolyPhen** | N/A |
+| **ClinVar** | Conflicting classifications of pathogenicity; other; risk factor |
+| **gnomAD AF (global)** | 0.157 |
+| **gnomAD AF (AFR)** | N/A |
+| **gnomAD AF (NFE)** | N/A |
 
 ### 5. MTHFR — 1:11796321 G>A
 
 | Field | Value |
 |-------|-------|
 | **rsID** | rs1801133 |
-| **HGVS** | NM_005957.5:c.665C>T |
+| **HGVS** | NM_005957.5:c.665C>T (p.Ala222Val) |
+| **Genotype** | not given |
 | **Consequence** | missense_variant |
 | **Impact** | MODERATE |
-| **SIFT** | tolerated |
-| **PolyPhen** | benign |
-| **ClinVar** | Benign/Likely benign |
-| **ClinVar Condition** | Homocystinuria |
-| **gnomAD AF (global)** | 0.312000 |
-| **gnomAD AF (AFR)** | 0.198000 |
-| **gnomAD AF (EUR)** | 0.367000 |
+| **SIFT** | N/A |
+| **PolyPhen** | N/A |
+| **ClinVar** | Conflicting classifications of pathogenicity; drug response |
+| **gnomAD AF (global)** | 0.315 |
+| **gnomAD AF (AFR)** | N/A |
+| **gnomAD AF (NFE)** | N/A |
 
----
+## What These Fields Mean
+
+- ClinVar terms are for this exact allele, without review stars. One old submission reads the same as an expert panel.
+- Impact is VEP's class of consequence, not harm. A HIGH variant can be benign and a MODERATE one disease-causing.
+- gnomAD AF is the higher of the exome and genome frequencies. N/A means no record, not zero.
+- A variant that is not in the file was not looked at.
 
 ---
 *ClawBio VCF Annotator is a research tool. Not a clinical diagnostic device. Always consult a qualified geneticist for clinical decisions.*

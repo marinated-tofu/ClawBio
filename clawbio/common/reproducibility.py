@@ -9,6 +9,7 @@ write_conda_lock, write_ro_crate (RO-Crate 1.1), and portable-bundle helpers
 from __future__ import annotations
 
 import json
+import shlex
 import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -17,6 +18,18 @@ from typing import Union
 
 from clawbio.common.checksums import sha256_file
 from clawbio.common.textio import write_text_lf, write_text_lf_atomic
+
+
+class ReproShell(str):
+    """A commands.sh argument that is already shell-ready and must be inserted verbatim.
+
+    Use it for the few arguments that carry a shell expansion the replay script is meant to
+    perform, such as ``"$CLAWBIO_ROOT"/skills/x/data.tsv`` or ``"$OUTPUT_DIR"``. Everything else
+    is quoted by the writer, so a plain string that happens to hold ``$``, a space or a quote
+    replays as the one argument the caller meant rather than as shell syntax.
+    """
+
+    __slots__ = ()
 
 
 @dataclass
@@ -111,8 +124,16 @@ def write_portable_commands_sh(
     repo_root_resolved = Path(repo_root).resolve() if repo_root else None
 
     def render_arg(arg: str | ReproPath) -> str:
+        if isinstance(arg, ReproShell):
+            # The caller marked this one as shell text, so it goes in untouched.
+            return str(arg)
         if not isinstance(arg, ReproPath):
-            return arg
+            # A plain argument went in verbatim, so a value with a space, a glob or a quote in it
+            # replayed as several arguments or not at all - and a file named "$(touch y).fq" ran
+            # its own contents on replay. Plain strings are therefore quoted. An argument that
+            # must carry a shell expansion is marked ReproShell by its caller rather than guessed
+            # at from a "$" in the text, which no file name can be ruled out from holding.
+            return shlex.quote(arg)
         p = arg.path
         if arg.anchor in ("repo_root", "auto") and repo_root_resolved is not None:
             try:

@@ -177,7 +177,9 @@ class TestRenderPrs:
         assert "## Polygenic Risk Scores" in result
         assert "CLAWBIO-T2D-8" in result
         assert "Type 2 diabetes" in result
-        assert "Elevated risk" in result  # 98th percentile AF
+        # The same section says these panels are illustrative with approximate weights, so the 98th percentile AF row
+        # cannot also be an "Elevated risk" finding (PGS Reporting Standards, Wand 2021, Nature 591:211).
+        assert "Elevated risk" not in result and "98th" in result
         assert "curated demo panel" in result.lower()
         assert "not a pgs catalog score" in result.lower()
         assert "approximate weights" in result.lower()

@@ -8,10 +8,6 @@ EIGENSTRAT .geno files.
 
 from __future__ import annotations
 
-import os
-import shutil
-import struct
-import subprocess
 import sys
 from math import ceil
 from pathlib import Path
@@ -24,7 +20,15 @@ _parent = str(Path(__file__).resolve().parent)
 if _parent not in sys.path:
     sys.path.insert(0, _parent)
 
-from archaic_introgression import IntrogressionSegment
+from archaic_introgression import (  # noqa: E402
+    PUBLISHED_LOD,
+    ChromPanel,
+    IntrogressionSegment,
+    archaic_label,
+    normalise_chrom,
+    open_genetic_file,
+    score_panel,
+)
 
 # ---------------------------------------------------------------------------
 # EIGENSTRAT readers
@@ -113,14 +117,13 @@ def read_eigenstrat_geno(
     n_samples: int,
     n_snps: int,
 ) -> np.ndarray:
-    """Read an EIGENSTRAT .geno file (text or binary packed format).
+    """Read an EIGENSTRAT .geno file (text or packed) as counts of the variant allele.
 
-    Text format: each line is a string of digits (0, 1, 2, 9) with length n_samples.
-    Binary packed format: starts with 'GENO' magic header. Each row is
-    ceil(n_samples / 4) bytes. Each genotype is 2 bits:
-      0 = hom_ref, 1 = het, 2 = hom_alt, 3 = missing (mapped to -1).
+    The file stores copies of the *reference* allele, column 5 of the .snp file (EIGENSOFT
+    CONVERTF/README), so 2 means homozygous reference. This returns copies of the variant
+    allele, column 6, like a VCF: 0 = hom_ref, 1 = het, 2 = hom_alt, -1 = missing.
 
-    Returns array of shape (n_samples, n_snps) with values 0, 1, 2, -1.
+    Returns array of shape (n_samples, n_snps).
     """
     geno_path = Path(geno_path)
 
@@ -128,6 +131,8 @@ def read_eigenstrat_geno(
     with open(geno_path, "rb") as fh:
         magic = fh.read(4)
 
+    if magic == b"TGEN":
+        raise ValueError(f"{geno_path.name} is in transposed packed format (TGENO); convert it to EIGENSTRAT with convertf")
     if magic == b"GENO":
         return _read_binary_geno(geno_path, n_samples, n_snps)
     else:
@@ -152,47 +157,34 @@ def _read_text_geno(
                 if ch == "9":
                     result[sample_idx, snp_idx] = -1
                 elif ch in ("0", "1", "2"):
-                    result[sample_idx, snp_idx] = int(ch)
+                    result[sample_idx, snp_idx] = 2 - int(ch)
                 else:
                     result[sample_idx, snp_idx] = -1
             snp_idx += 1
+    if snp_idx != n_snps:
+        raise ValueError(f"{geno_path.name} has {snp_idx} rows but the .snp file has {n_snps}")
     return result
 
 
 def _read_binary_geno(
     geno_path: Path, n_samples: int, n_snps: int
 ) -> np.ndarray:
-    """Read binary packed EIGENSTRAT .geno file.
+    """Read a PACKEDANCESTRYMAP .geno file, as written by EIGENSOFT (mcio.c, outpack; admutils.c, wbuff).
 
-    Format after 'GENO' header:
-    - Each row (SNP) is ceil(n_samples / 4) bytes
-    - Each byte encodes 4 genotypes, 2 bits each (LSB first)
-    - 0=hom_ref, 1=het, 2=hom_alt, 3=missing
+    Every record is max(48, ceil(n_samples / 4)) bytes. The first is the header
+    "GENO <n_samples> <n_snps> <hashes>". In the rest each byte holds four genotypes, the
+    first in the two highest bits: copies of the reference allele, 3 = missing.
     """
-    bytes_per_row = ceil(n_samples / 4)
-    result = np.full((n_samples, n_snps), -1, dtype=np.int8)
-
-    with open(geno_path, "rb") as fh:
-        # Skip the 4-byte magic header
-        fh.seek(4)
-
-        for snp_idx in range(n_snps):
-            row_data = fh.read(bytes_per_row)
-            if len(row_data) < bytes_per_row:
-                break
-
-            sample_idx = 0
-            for byte_val in row_data:
-                for bit_pos in range(4):
-                    if sample_idx >= n_samples:
-                        break
-                    geno = (byte_val >> (bit_pos * 2)) & 0x03
-                    if geno == 3:
-                        result[sample_idx, snp_idx] = -1
-                    else:
-                        result[sample_idx, snp_idx] = geno
-                    sample_idx += 1
-    return result
+    record = max(48, ceil(n_samples / 4))
+    raw = geno_path.read_bytes()
+    header = raw[:record].split(b"\0")[0].split()
+    if len(header) < 3 or (int(header[1]), int(header[2])) != (n_samples, n_snps):
+        raise ValueError(f"{geno_path.name} header does not match {n_samples} samples and {n_snps} SNPs")
+    if len(raw) != record * (n_snps + 1):
+        raise ValueError(f"{geno_path.name} is truncated or not a packed .geno file")
+    rows = np.frombuffer(raw, dtype=np.uint8)[record:].reshape(n_snps, record)
+    codes = np.stack([(rows >> shift) & 3 for shift in (6, 4, 2, 0)], axis=2).reshape(n_snps, -1)[:, :n_samples]
+    return np.where(codes == 3, -1, 2 - codes.astype(np.int8)).astype(np.int8).T
 
 
 # ---------------------------------------------------------------------------
@@ -200,94 +192,33 @@ def _read_binary_geno(
 # ---------------------------------------------------------------------------
 
 
+def archaic_sites(archaic_vcf: str | Path, chrom: Optional[str] = None) -> Dict[int, Tuple[str, str, int]]:
+    """position -> (REF, ALT, ALT count) for the first sample of the archaic VCF (.vcf or .vcf.gz)."""
+    sites: Dict[int, Tuple[str, str, int]] = {}
+    with open_genetic_file(archaic_vcf) as fh:
+        for line in fh:
+            if line.startswith("#"):
+                continue
+            fields = line.strip().split("\t")
+            if len(fields) < 10 or (chrom and normalise_chrom(fields[0]) != normalise_chrom(chrom)):
+                continue
+            fmt = fields[8].split(":")
+            gt = fields[9].split(":")[fmt.index("GT")] if "GT" in fmt else "."
+            sites[int(fields[1])] = (fields[3].upper(), fields[4].upper(), _parse_gt_string(gt))
+    return sites
+
+
 def extract_archaic_genotypes(
     archaic_vcf: str | Path,
     chrom: Optional[str] = None,
     positions: Optional[List[int]] = None,
 ) -> Dict[int, int]:
-    """Extract archaic genotypes from a VCF file.
-
-    Uses bcftools for .vcf.gz with .tbi index, falls back to pure Python.
-    Returns dict mapping position -> genotype (0, 1, 2, or -1 for missing).
-    """
-    archaic_vcf = Path(archaic_vcf)
-    vcf_str = str(archaic_vcf)
-
-    # Try bcftools for indexed VCFs
-    if vcf_str.endswith(".vcf.gz"):
-        tbi_path = Path(vcf_str + ".tbi")
-        if tbi_path.exists() and shutil.which("bcftools"):
-            return _extract_with_bcftools(vcf_str, chrom, positions)
-
-    # Pure Python fallback
-    return _extract_pure_python(archaic_vcf, chrom, positions)
-
-
-def _extract_with_bcftools(
-    vcf_path: str,
-    chrom: Optional[str],
-    positions: Optional[List[int]],
-) -> Dict[int, int]:
-    """Extract genotypes using bcftools query."""
-    cmd = ["bcftools", "query", "-f", "%POS\t[%GT]\n"]
-    if chrom:
-        cmd.extend(["-r", chrom])
-    cmd.append(vcf_path)
-
-    try:
-        result = subprocess.run(cmd, capture_output=True, text=True, check=True)
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return _extract_pure_python(Path(vcf_path), chrom, positions)
-
-    genotypes: Dict[int, int] = {}
-    positions_set = set(positions) if positions else None
-
-    for line in result.stdout.strip().split("\n"):
-        if not line:
-            continue
-        parts = line.split("\t")
-        if len(parts) < 2:
-            continue
-        pos = int(parts[0])
-        if positions_set and pos not in positions_set:
-            continue
-        gt_str = parts[1]
-        genotypes[pos] = _parse_gt_string(gt_str)
-
-    return genotypes
-
-
-def _extract_pure_python(
-    vcf_path: Path,
-    chrom: Optional[str],
-    positions: Optional[List[int]],
-) -> Dict[int, int]:
-    """Extract genotypes using pure Python VCF parsing."""
-    genotypes: Dict[int, int] = {}
-    positions_set = set(positions) if positions else None
-
-    with open(vcf_path, "r") as fh:
-        for line in fh:
-            if line.startswith("#"):
-                continue
-            fields = line.strip().split("\t")
-            if len(fields) < 10:
-                continue
-
-            record_chrom = fields[0]
-            record_pos = int(fields[1])
-
-            if chrom and record_chrom != chrom:
-                continue
-            if positions_set and record_pos not in positions_set:
-                continue
-
-            fmt = fields[8].split(":")
-            gt_idx = fmt.index("GT") if "GT" in fmt else 0
-            gt_str = fields[9].split(":")[gt_idx]
-            genotypes[record_pos] = _parse_gt_string(gt_str)
-
-    return genotypes
+    """position -> ALT count (0, 1, 2, or -1 for missing), limited to `positions` when given."""
+    wanted = None if positions is None else set(positions)
+    return {
+        pos: count for pos, (_, _, count) in archaic_sites(archaic_vcf, chrom).items()
+        if wanted is None or pos in wanted
+    }
 
 
 def _parse_gt_string(gt_str: str) -> int:
@@ -296,7 +227,7 @@ def _parse_gt_string(gt_str: str) -> int:
     if "." in alleles:
         return -1
     try:
-        return min(sum(int(a) for a in alleles), 2)
+        return min(sum(int(a) > 0 for a in alleles), 2)
     except ValueError:
         return -1
 
@@ -318,11 +249,11 @@ def build_genotype_table(
     Returns:
         geno_table: array of shape (n_samples + 1, n_shared_snps)
                     Row 0 is archaic, rows 1..n are modern samples.
-        positions: list of shared positions
+        positions: list of shared positions. Values count the .snp variant allele (column 6)
+            in both, so sites whose alleles do not match are left out and swapped ones are flipped.
         sample_names: list of modern sample names
     """
     individuals = read_eigenstrat_ind(ind_path)
-    snps = read_eigenstrat_snp(snp_path, chrom=chrom)
     n_samples = len(individuals)
 
     # Read all SNPs to get total count for geno reading
@@ -331,38 +262,23 @@ def build_genotype_table(
 
     modern_genos = read_eigenstrat_geno(geno_path, n_samples, n_total_snps)
 
-    # Get positions for this chromosome
-    if chrom:
-        chrom_indices = [i for i, s in enumerate(all_snps) if s["chrom"] == chrom]
-        positions = [int(all_snps[i]["physical_pos"]) for i in chrom_indices]
-        modern_chrom = modern_genos[:, chrom_indices]
-    else:
-        positions = [int(s["physical_pos"]) for s in all_snps]
-        modern_chrom = modern_genos
-
-    # Extract archaic genotypes
-    archaic_genos = extract_archaic_genotypes(archaic_vcf, chrom, positions)
-
-    # Find shared positions
-    shared_positions = sorted(set(positions) & set(archaic_genos.keys()))
-    if not shared_positions:
-        empty = np.empty((n_samples + 1, 0), dtype=np.int8)
-        return empty, [], [ind["name"] for ind in individuals]
-
-    # Build position index maps
-    pos_to_modern_idx = {p: i for i, p in enumerate(positions)}
-
-    # Build result table
-    n_shared = len(shared_positions)
-    table = np.full((n_samples + 1, n_shared), -1, dtype=np.int8)
-
-    for j, pos in enumerate(shared_positions):
-        # Archaic (row 0)
-        table[0, j] = archaic_genos.get(pos, -1)
-        # Modern samples (rows 1..n)
-        m_idx = pos_to_modern_idx.get(pos)
-        if m_idx is not None:
-            table[1:, j] = modern_chrom[:, m_idx]
+    archaic = archaic_sites(archaic_vcf, chrom)
+    columns: Dict[int, np.ndarray] = {}
+    for i, snp in enumerate(all_snps):
+        pos = int(snp["physical_pos"])
+        if (chrom and snp["chrom"] != chrom) or pos not in archaic:
+            continue
+        (v_ref, v_alt, count), ref, alt = archaic[pos], snp["ref"].upper(), snp["alt"].upper()
+        if v_ref == ref and v_alt in (alt, "."):
+            a_count = count
+        elif v_ref == alt and v_alt in (ref, "."):
+            a_count = -1 if count < 0 else 2 - count
+        else:
+            continue
+        columns[pos] = np.concatenate([[a_count], modern_genos[:, i]])
+    shared_positions = sorted(columns)
+    table = (np.stack([columns[p] for p in shared_positions], axis=1).astype(np.int8)
+             if columns else np.empty((n_samples + 1, 0), dtype=np.int8))
 
     sample_names = [ind["name"] for ind in individuals]
     return table, shared_positions, sample_names
@@ -373,201 +289,17 @@ def build_genotype_table(
 # ---------------------------------------------------------------------------
 
 
-def _write_ibdmix_gt_file(
-    geno_table: np.ndarray,
-    positions: List[int],
-    sample_names: List[str],
-    archaic_name: str,
-    chrom: str,
-    output_path: Path,
-) -> Path:
-    """Write genotype table in IBDmix's expected format.
-
-    Format: chrom pos ref alt ARCHAIC SAMPLE1 SAMPLE2 ...
-    Values: 0=hom_ref, 1=het, 2=hom_alt, 9=missing
-    """
-    output_path = Path(output_path)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    with open(output_path, "w") as f:
-        header = ["chrom", "pos", "ref", "alt", archaic_name] + sample_names
-        f.write("\t".join(header) + "\n")
-
-        for j, pos in enumerate(positions):
-            row = [chrom, str(pos), "N", "N"]  # ref/alt unknown from EIGENSTRAT
-            # Archaic genotype (row 0)
-            gt = geno_table[0, j]
-            row.append(str(gt if gt >= 0 else 9))
-            # Modern genotypes (rows 1..n)
-            for i in range(1, geno_table.shape[0]):
-                gt = geno_table[i, j]
-                row.append(str(gt if gt >= 0 else 9))
-            f.write("\t".join(row) + "\n")
-
-    return output_path
-
-
-def _parse_ibdmix_output(
-    output_path: Path, chrom: str
-) -> List[IntrogressionSegment]:
-    """Parse IBDmix binary output.
-
-    Format: ID chrom start end slod
-    """
-    segments = []
-    with open(output_path) as f:
-        for line in f:
-            if line.startswith("ID") or line.startswith("#"):
-                continue
-            parts = line.strip().split("\t")
-            if len(parts) < 5:
-                continue
-            segments.append(
-                IntrogressionSegment(
-                    sample=parts[0],
-                    chrom=parts[1],
-                    start=int(parts[2]),
-                    end=int(parts[3]),
-                    archaic_source="Neandertal",
-                    method="IBDmix",
-                    score=float(parts[4]),
-                    num_variants=0,
-                )
-            )
-    return segments
-
-
 def run_ibdmix_on_table(
     geno_table: np.ndarray,
     positions: List[int],
     sample_names: List[str],
     chrom: str = "unknown",
-    lod_threshold: float = 3.0,
+    lod_threshold: float = PUBLISHED_LOD,
     archaic_name: str = "AltaiNeandertal",
-    work_dir: Optional[Path] = None,
 ) -> List[IntrogressionSegment]:
-    """Run IBDmix (binary or pure-Python fallback) on a pre-built genotype table.
-
-    geno_table: shape (n_samples + 1, n_snps), row 0 = archaic
-    """
-    import tempfile
-
-    ibdmix_bin = shutil.which("ibdmix") or shutil.which("IBDmix")
-
-    if ibdmix_bin is not None and len(positions) > 0:
-        # Write genotype table in IBDmix format
-        if work_dir is None:
-            work_dir = Path(tempfile.mkdtemp(prefix="ibdmix_"))
-        else:
-            work_dir = Path(work_dir)
-            work_dir.mkdir(parents=True, exist_ok=True)
-
-        gt_path = _write_ibdmix_gt_file(
-            geno_table, positions, sample_names,
-            archaic_name, chrom, work_dir / f"gt_chr{chrom}.txt",
-        )
-        out_path = work_dir / f"ibdmix_chr{chrom}.txt"
-
-        cmd = [
-            ibdmix_bin,
-            "--genotype", str(gt_path),
-            "--output", str(out_path),
-            "--LOD-threshold", str(lod_threshold),
-            "--archaic", archaic_name,
-        ]
-
-        try:
-            result = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=3600,
-            )
-            if result.returncode == 0 and out_path.exists():
-                segments = _parse_ibdmix_output(out_path, chrom)
-                if segments:
-                    return segments
-        except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
-            pass
-
-    # Pure-Python fallback
-    archaic_row = geno_table[0:1, :]
-    modern_rows = geno_table[1:, :]
-
-    segments: List[IntrogressionSegment] = []
-    for sample_idx in range(len(sample_names)):
-        raw_segs = _lod_score_table_segment(
-            modern_rows, archaic_row, positions, sample_idx, lod_threshold
-        )
-        for start, end, score, n_var in raw_segs:
-            segments.append(
-                IntrogressionSegment(
-                    sample=sample_names[sample_idx],
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    archaic_source="Neandertal",
-                    method="ibdmix_fallback",
-                    score=round(score, 4),
-                    num_variants=n_var,
-                )
-            )
-
-    return segments
-
-
-def _lod_score_table_segment(
-    modern_genos: np.ndarray,
-    archaic_genos: np.ndarray,
-    positions: List[int],
-    sample_idx: int,
-    lod_threshold: float = 3.0,
-) -> List[Tuple[int, int, float, int]]:
-    """LOD segment caller for genotype table format."""
-    n_variants = modern_genos.shape[1]
-    segments: List[Tuple[int, int, float, int]] = []
-
-    current_lod = 0.0
-    seg_start = None
-    seg_variants = 0
-    max_lod = 0.0
-
-    for j in range(n_variants):
-        m_gt = modern_genos[sample_idx, j]
-        a_gt = archaic_genos[0, j]
-
-        if m_gt < 0 or a_gt < 0:
-            continue
-
-        if m_gt > 0 and a_gt > 0:
-            delta = 0.8 + 0.2 * min(m_gt, a_gt)
-        elif m_gt == 0 and a_gt == 0:
-            delta = 0.1
-        else:
-            delta = -0.5
-
-        current_lod += delta
-        if current_lod > max_lod:
-            max_lod = current_lod
-
-        if seg_start is None and current_lod > 0:
-            seg_start = positions[j]
-            seg_variants = 1
-        elif seg_start is not None:
-            seg_variants += 1
-            if current_lod < 0:
-                if max_lod >= lod_threshold:
-                    segments.append(
-                        (seg_start, positions[j], max_lod, seg_variants)
-                    )
-                seg_start = None
-                seg_variants = 0
-                current_lod = 0.0
-                max_lod = 0.0
-
-    if seg_start is not None and max_lod >= lod_threshold:
-        segments.append(
-            (seg_start, positions[n_variants - 1], max_lod, seg_variants)
-        )
-
-    return segments
+    """Score a pre-built genotype table: shape (n_samples + 1, n_snps), row 0 = archaic."""
+    panel = ChromPanel(chrom, positions, geno_table[0], geno_table[1:])
+    return score_panel(panel, sample_names, archaic_label(archaic_name), lod_threshold)
 
 
 # ---------------------------------------------------------------------------
@@ -581,9 +313,8 @@ def run_chromosome(
     geno_path: str | Path,
     archaic_vcf: str | Path,
     chrom: str,
-    lod_threshold: float = 3.0,
+    lod_threshold: float = PUBLISHED_LOD,
     archaic_name: str = "AltaiNeandertal",
-    work_dir: Optional[Path] = None,
 ) -> List[IntrogressionSegment]:
     """Run the full introgression detection pipeline for one chromosome.
 
@@ -591,7 +322,7 @@ def run_chromosome(
     1. Read EIGENSTRAT files
     2. Extract archaic genotypes
     3. Build genotype table
-    4. Run IBDmix (binary or fallback)
+    4. Score with the IBDmix method
     5. Return segments
     """
     geno_table, positions, sample_names = build_genotype_table(
@@ -604,7 +335,7 @@ def run_chromosome(
     segments = run_ibdmix_on_table(
         geno_table, positions, sample_names,
         chrom=chrom, lod_threshold=lod_threshold,
-        archaic_name=archaic_name, work_dir=work_dir,
+        archaic_name=archaic_name,
     )
 
     return segments
@@ -617,20 +348,17 @@ def run_chromosome(
 
 def _run_chrom_worker(args: tuple) -> List[dict]:
     """Worker function for parallel execution. Returns dicts (picklable)."""
-    ind_path, snp_path, geno_path, archaic_vcf_pattern, chrom, lod, archaic_name, work_dir = args
+    ind_path, snp_path, geno_path, archaic_vcf_pattern, chrom, lod, archaic_name = args
 
     # Resolve archaic VCF path for this chromosome
     archaic_vcf = Path(str(archaic_vcf_pattern).replace("{chrom}", chrom))
     if not archaic_vcf.exists():
-        return []
-
-    chrom_work = Path(work_dir) / f"chr{chrom}"
-    chrom_work.mkdir(parents=True, exist_ok=True)
+        raise FileNotFoundError(f"no archaic VCF for chromosome {chrom}: {archaic_vcf.name}")
 
     segments = run_chromosome(
         ind_path, snp_path, geno_path, archaic_vcf,
         chrom=chrom, lod_threshold=lod,
-        archaic_name=archaic_name, work_dir=chrom_work,
+        archaic_name=archaic_name,
     )
     return [s.to_dict() for s in segments]
 
@@ -643,7 +371,7 @@ def run_full_genome(
     output_dir: str | Path,
     archaic_name: str = "AltaiNeandertal",
     chroms: Optional[List[str]] = None,
-    lod_threshold: float = 3.0,
+    lod_threshold: float = PUBLISHED_LOD,
     n_workers: int = 4,
 ) -> List[IntrogressionSegment]:
     """Run introgression detection across all chromosomes in parallel.
@@ -674,11 +402,12 @@ def run_full_genome(
     tasks = [
         (str(ind_path), str(snp_path), str(geno_path),
          archaic_vcf_pattern, chrom, lod_threshold,
-         archaic_name, str(output_dir))
+         archaic_name)
         for chrom in chroms
     ]
 
     all_segment_dicts = []
+    failed = []
 
     with ProcessPoolExecutor(max_workers=n_workers) as executor:
         futures = {
@@ -692,7 +421,10 @@ def run_full_genome(
                 all_segment_dicts.extend(seg_dicts)
                 print(f"  chr{chrom}: {len(seg_dicts)} segments")
             except Exception as exc:
-                print(f"  chr{chrom}: FAILED ({exc})")
+                failed.append(f"chr{chrom}: {exc}")
+    if failed:
+        # A total that silently leaves out chromosomes reads as less archaic ancestry.
+        raise RuntimeError("no output written, because some chromosomes failed: " + "; ".join(sorted(failed)))
 
     # Convert dicts back to IntrogressionSegment objects
     segments = []

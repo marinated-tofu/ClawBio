@@ -1,0 +1,138 @@
+[
+ {
+  "input": "10 87933147 87933147 C/T 1",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "10",
+  "start": 87933147,
+  "end": 87933147,
+  "strand": 1,
+  "allele_string": "C/T",
+  "most_severe_consequence": "stop_gained",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "PTEN",
+    "transcript_id": "ENST00000371953.8",
+    "mane_select": "NM_000314.8",
+    "canonical": 1,
+    "consequence_terms": [
+     "stop_gained"
+    ],
+    "impact": "HIGH",
+    "exon": "5/9",
+    "hgvsc": "ENST00000371953.8:c.388C>T",
+    "hgvsp": "ENSP00000361021.3:p.Arg130Ter",
+    "cadd_phred": 42,
+    "spliceai": {
+     "DS_AG": 0,
+     "DS_AL": 0,
+     "DS_DG": 0,
+     "DS_DL": 0
+    }
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs121909224",
+    "allele_string": "C/A/G/T",
+    "clin_sig_allele": "T:pathogenic",
+    "frequencies": {
+     "T": {
+      "gnomade": 1.19339e-05
+     }
+    }
+   }
+  ]
+ },
+ {
+  "input": "13 32398489 32398489 A/T 1",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "13",
+  "start": 32398489,
+  "end": 32398489,
+  "strand": 1,
+  "allele_string": "A/T",
+  "most_severe_consequence": "stop_gained",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "BRCA2",
+    "transcript_id": "ENST00000380152.8",
+    "mane_select": "NM_000059.4",
+    "canonical": 1,
+    "consequence_terms": [
+     "stop_gained"
+    ],
+    "impact": "HIGH",
+    "exon": "27/27",
+    "hgvsc": "ENST00000380152.8:c.9976A>T",
+    "hgvsp": "ENSP00000369497.3:p.Lys3326Ter",
+    "cadd_phred": 34,
+    "spliceai": {
+     "DS_AG": 0,
+     "DS_AL": 0,
+     "DS_DG": 0,
+     "DS_DL": 0
+    }
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs11571833",
+    "allele_string": "A/T",
+    "clin_sig_allele": "T:benign",
+    "frequencies": {
+     "T": {
+      "gnomade": 0.00659626,
+      "gnomadg": 0.00601009
+     }
+    }
+   }
+  ]
+ },
+ {
+  "input": "17 43071077 43071077 T/C 1",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "17",
+  "start": 43071077,
+  "end": 43071077,
+  "strand": 1,
+  "allele_string": "T/C",
+  "most_severe_consequence": "missense_variant",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "BRCA1",
+    "transcript_id": "ENST00000357654.9",
+    "mane_select": "NM_007294.4",
+    "canonical": 1,
+    "consequence_terms": [
+     "missense_variant"
+    ],
+    "impact": "MODERATE",
+    "exon": "15/23",
+    "hgvsc": "ENST00000357654.9:c.4837A>G",
+    "hgvsp": "ENSP00000350283.3:p.Ser1613Gly",
+    "cadd_phred": 6.903,
+    "sift_prediction": "tolerated",
+    "polyphen_prediction": "benign",
+    "spliceai": {
+     "DS_AG": 0,
+     "DS_AL": 0,
+     "DS_DG": 0,
+     "DS_DL": 0
+    }
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs1799966",
+    "allele_string": "T/A/C/G",
+    "clin_sig_allele": "C:benign",
+    "frequencies": {
+     "C": {
+      "gnomade": 0.353937,
+      "gnomadg": 0.317852
+     }
+    }
+   }
+  ]
+ }
+]

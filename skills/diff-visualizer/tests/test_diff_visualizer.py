@@ -434,14 +434,14 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 **Date**: <TIMESTAMP> UTC
 **Skill**: diffviz
-**Version**: \n\
+**Version**: 0.2.0
 **Mode**: bulk
 **Source kind**: demo-bulk
 **Input rows**: 10
 **Significant rows**: 6
 **Top genes requested**: 25
 **Label count**: 10
-**Adjusted p-value threshold**: 0.05
+**P-value threshold**: 0.05 on adjusted p-value
 **Absolute log fold-change threshold**: 1.0
 **Bulk display filter**: baseMean > 10
 **Bulk display rows**: 10
@@ -457,6 +457,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 - Source kind: **demo-bulk**
 - Input rows processed: **10**
 - Significant rows: **6**
+- Direction: **3 up, 3 down**. The table does not say which group is the reference, so 'up' means only a positive log2 fold change. Confirm the direction with whoever made it.
 - Figures generated: **7**
 - Bulk display filter: **baseMean > 10** (10 / 10 rows retained)
 - Enhanced inputs used: **counts, metadata**
@@ -509,8 +510,9 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 ## Notes
 
-- Using bundled bulk RNA differential expression demo table.
+- Synthetic demo data: bundled bulk RNA differential expression table with made-up genes.
 - Bulk display filter applied: baseMean > 10 retained 10 of 10 rows.
+- Heatmap samples are grouped by metadata column 'condition'.
 
 ## Reproducibility
 
@@ -525,7 +527,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 """, 'result.json': """\
 {
   "skill": "diffviz",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "completed_at": "<TIMESTAMP>",
   "input_checksum": "sha256:9c31204b4e054fa205fe5868d962cfbb8c3693317ad49897bd6a1aefb2755d45",
   "datasets": [],
@@ -534,6 +536,10 @@ def test_demo_output_matches_snapshot(tmp_path):
     "source_kind": "demo-bulk",
     "n_input_rows": 10,
     "n_significant": 6,
+    "n_up": 3,
+    "n_down": 3,
+    "p_value_column": "padj",
+    "direction": "The table does not say which group is the reference, so 'up' means only a positive log2 fold change. Confirm the direction with whoever made it.",
     "bulk_display_rows": 10,
     "bulk_display_filter": {
       "rows_before": 10,
@@ -586,8 +592,9 @@ def test_demo_output_matches_snapshot(tmp_path):
       "lfc_threshold": 1.0
     },
     "notes": [
-      "Using bundled bulk RNA differential expression demo table.",
-      "Bulk display filter applied: baseMean > 10 retained 10 of 10 rows."
+      "Synthetic demo data: bundled bulk RNA differential expression table with made-up genes.",
+      "Bulk display filter applied: baseMean > 10 retained 10 of 10 rows.",
+      "Heatmap samples are grouped by metadata column 'condition'."
     ],
     "enhanced_inputs_used": [
       "counts",

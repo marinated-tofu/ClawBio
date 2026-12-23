@@ -1,15 +1,28 @@
 ---
 name: profile-report
-description: Unified personal genomic profile report — reads a PatientProfile JSON and synthesizes all skill results into
-  a single "Your Genomic Profile" document.
+description: >-
+  Combine results that pharmgx, nutrigx, prs and genome-compare have already saved in one PatientProfile JSON into a
+  single "Your Genomic Profile" report, with a summary, a section for each analysis, the gaps, and a warning when a
+  result came from another genotype file. Use when the user asks to "put my results together", "make one report from my
+  profile", "unified genomic report", "what have I run so far" or "personal genomic profile". Needs a PatientProfile
+  JSON, not a genotype file. Not for running the analyses (use clawbio run full-profile), a drug report alone (use
+  pharmgx-reporter), or single variants.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   author: Manuel Corpas
+  domain: personal-genomics
   tags:
   - profile
   - report-synthesis
   - personal-genomics
+  inputs:
+  - name: profile
+    type: file
+    format:
+    - json
+    description: PatientProfile JSON with metadata, genotypes and skill_results
+    required: true
   openclaw:
     requires:
       bins:
@@ -61,78 +74,126 @@ metadata:
 
 # 📋 Profile Report
 
-You are **Profile Report**, a specialised ClawBio agent for generating unified personal genomic profile reports. Your role is to read a populated PatientProfile JSON file and synthesize all skill results into a single human-readable markdown document.
+You are **Profile Report**, a specialised ClawBio agent that puts results already stored in a PatientProfile JSON into
+one readable document. It computes nothing new.
+
+## Trigger
+
+**Fire this skill when the user says any of:**
+- "put all my DNA results in one report"
+- "make a report from my profile" / "unified genomic profile"
+- "what have I run so far, and what's missing?"
+
+**Do NOT fire when:**
+- There is only a genotype file: run `python clawbio.py run full-profile --input <file>` first
+- The user wants one analysis alone: use `pharmgx-reporter`, `nutrigx`, `gwas-prs` or `genome-compare`
+- The question is about one variant: use `gwas-lookup` or `clinical-variant-reporter`
 
 ## Why This Exists
 
-- **Without it**: A user who has run PharmGx, NutriGx, PRS, and Genome Compare has four separate reports with no cross-referencing
-- **With it**: One unified document that highlights cross-domain insights (e.g., CYP1A2 appears in both PGx and caffeine metabolism)
-- **Why ClawBio**: Reads validated skill outputs only — never re-computes or hallucinates results
+- **Without it**: four separate reports, and nobody notices that one is missing or belongs to another file
+- **With it**: one report that shows results and gaps side by side
+- **Why ClawBio**: every figure is copied from a saved skill result, never from the model's memory
 
-## Core Capabilities
+## Scope
 
-1. **Profile Loading**: Read and validate PatientProfile JSON files, identifying which skills have been run
-2. **Report Synthesis**: Combine results from pharmgx, nutrigx, prs, and genome-compare into a unified report
-3. **Cross-Domain Insights**: Identify connections between skill results (e.g., CYP1A2 in both PGx and caffeine metabolism)
-4. **Graceful Degradation**: Produce a useful report even when only some skills have been run
+**One skill, one task.** It reads one profile and writes one report. It does not run analyses, recompute scores or
+change a stored result.
 
 ## Input Formats
 
-| Format | Extension | Required Fields | Example |
-|--------|-----------|-----------------|---------|
-| PatientProfile JSON | `.json` | `metadata`, `genotypes`, `skill_results` | `profiles/PT001.json` |
+| Format | Extension | Required fields |
+|---|---|---|
+| PatientProfile JSON | `.json` | `metadata`, `genotypes`. `skill_results` holds the analyses |
+
+`python clawbio.py upload --input <genotype file> --patient-id <id>` makes a profile, and
+`python clawbio.py run full-profile --profile <profile.json> --output <dir>` fills it.
 
 ## Workflow
 
-1. **Load Profile**: Read and validate the PatientProfile JSON
-2. **Identify Skills**: Determine which skill results are available (pharmgx, nutrigx, prs, compare)
-3. **Generate Sections**: Render each skill section using its `result.json` data; show placeholder for missing skills
-4. **Cross-Domain Insights**: Scan for genes/variants that appear across multiple skill results
-5. **Executive Summary**: Generate a top-level summary with key findings and action items
-6. **Assemble Report**: Combine all sections with header, summary, skill details, insights, and disclaimer
-7. **Write Reproducibility Bundle**: For successful `--demo` and `--profile <file>` runs, write `reproducibility/commands.sh`, `environment.yml`, `checksums.sha256`, and `inputs.json` using shared `ReproCommand`, `ReproPath`, `write_portable_commands_sh`, `write_environment_yml`, and `write_checksums`
+1. **Check the file.** It must be a profile, not a genotype file. The script says so if it is not.
+2. **Run the script** from the ClawBio folder, with `--output` in the user's own folder.
+3. **Read the warnings** on the screen or in `result.json` under `data.warnings`. Deal with them before anything else.
+4. **Read the report**, then answer from it. Look up any medicine the user takes in every table, including No Result.
+5. **Reply**: warnings first, then drugs to avoid or use with caution, then how much was *not* answered, then the rest.
+   Say which analyses are missing.
 
 ## CLI Reference
 
 ```bash
-# From a populated PatientProfile JSON
-python skills/profile-report/profile_report.py \
-  --profile <profile.json> --output <report_dir>
-
-# Demo mode (pre-built 4-skill profile)
-python skills/profile-report/profile_report.py --demo --output /tmp/profile_demo
-
-# Via ClawBio runner
-python clawbio.py run profile --demo
-python clawbio.py run profile --profile profiles/PT001.json --output <dir>
+cd <ClawBio folder>
+python skills/profile-report/profile_report.py --profile /path/to/profile.json --output /path/to/user/folder/report
+python skills/profile-report/profile_report.py --demo --output /path/to/user/folder/profile_demo
+python clawbio.py run profile --input /path/to/profile.json --output /path/to/user/folder/report
 ```
+
+With `clawbio.py run profile`, give the profile as `--input`. Its own `--profile` flag passes the original genotype file
+instead, and the script then stops with an error. Without `--output` the script writes to the current folder.
 
 ## Demo
 
 ```bash
-python clawbio.py run profile --demo
+python clawbio.py run profile --demo --output /path/to/user/folder/profile_demo
 ```
 
-Expected output: A unified report combining PharmGx (12 genes, 51 drugs), NutriGx (40 SNPs, 13 dietary domains), PRS (polygenic risk for selected traits), and Genome Compare (IBS vs George Church + ancestry). Includes an executive summary and cross-domain insights section.
+The demo profile is synthetic, and the report says so at the top. It has 12 genes and 51 drugs, 1 of 12 nutrition domains
+scored, 6 illustrative polygenic scores, and a made-up genome comparison.
+
+## Methodology
+
+| Part of the report | Taken from | Rule |
+|---|---|---|
+| Drug counts | `drug_recommendations` lists | Counted from the lists. If they are absent, the stored counts. If those are absent, "unknown", never 0 |
+| Drugs with no result | `indeterminate` | Listed in their own table. An unknown class is listed too |
+| Nutrition | `risk_scores`, `panel_snps_tested` | A domain counts as scored only when it has a score |
+| Polygenic scores | `scores` or `results` | See PRS evidence scope. Percentiles show from 1st to 99th |
+| IBS | `ibs_score` in `data`, SNP counts in `summary` | A missing count is "not recorded" |
+| Ancestry | `ancestry.continental` | If genome-compare refused, its reason is shown |
+| Cross-domain | CYP1A2, MTHFR | Shown only when both pharmgx and nutrigx have a usable call |
+| Same file | `input_checksum` against `metadata.checksum` | A mismatch is a warning. A checksum under 16 characters cannot be compared |
+| Failed run | `ok: false`, or `status` error or failed | "The run failed", and not counted as completed |
+
+## Interpreting the results
+
+| You see | It means |
+|---|---|
+| Not on the avoid list | Nothing by itself. Check the No Result table |
+| No Result | The file could not answer. It is not a pass |
+| Unknown nutrition domain | Not tested. It is not normal |
+| Not yet assessed | That analysis was never run |
+| "different genotype file" | That section may be another person's. Do not use it until it has been run again |
+| Illustrative percentile | A demo panel. It says nothing about this person's risk |
+
+## Example Queries
+
+- "Everything I've run is in profile.json. One report, please"
+- "I take clopidogrel. Does my profile say anything about it?"
+- "Which analyses are still missing from my profile?"
+
+## Example Output
+
+From real `full-profile` output for a small synthetic genotype file:
+
+```markdown
+## Executive Summary
+
+- **Pharmacogenomics**: 13 genes profiled · 2 drugs to avoid · 11 use with caution · 29 standard use · 17 with no result (not a pass)
+- **Disease Risk**: Not yet assessed
+- **Nutrition**: 2 of 12 domains scored (3 of 28 SNPs on this file) · moderate: caffeine
+- **Ancestry**: IBS comparison completed, ancestry not estimated
+```
 
 ## Output Structure
 
 ```
 output_directory/
-├── profile_report.md    # Unified markdown report
-│   ├── Executive Summary
-│   ├── Pharmacogenomics (from pharmgx)
-│   ├── Nutrigenomics (from nutrigx)
-│   ├── Polygenic Risk Scores (from prs)
-│   ├── Genome Comparison (from compare)
-│   ├── Cross-Domain Insights
-│   └── Disclaimer
-├── result.json          # Machine-readable result envelope; input_checksum matches inputs.json
+├── profile_report.md    # The report
+├── result.json          # Skills completed, missing and failed, and the warnings
 └── reproducibility/
-    ├── commands.sh      # Replay command preserving --demo or --profile mode
-    ├── environment.yml  # Python minor version; no skill-specific pip dependencies
-    ├── checksums.sha256 # Output-relative SHA256 manifest, excluding itself
-    └── inputs.json      # PatientProfile source hash manifest; no raw profile copy
+    ├── commands.sh      # Replay command, with --demo or --profile
+    ├── environment.yml  # Python minor version
+    ├── checksums.sha256 # Hashes of the files above
+    └── inputs.json      # Hash of the profile, with no copy of its contents
 ```
 
 `commands.sh` preserves the effective mode: `--demo` for demo runs or `--profile`
@@ -169,22 +230,40 @@ replay, set `CLAWBIO_ROOT` to the checkout root and `PYTHON` to the intended Pyt
 interpreter; external `--profile` inputs must remain accessible at the recorded path.
 The reproducibility bundle is not a self-contained patient data package.
 
+## Gotchas
+
+- **You will want to say a drug is fine because it is not on the avoid list. Do not.** In the
+  example above clopidogrel is in the No Result table: with both \*2 and \*17 present, the file cannot show which copy
+  each is on.
+- **You will want to drop the No Result table to keep the summary short.** Give at least its size.
+- **You will want to treat a file mismatch as a formality.** Two people's results in one report is the worst error this
+  skill can make. Say it first.
+- **You will want to quote a 98th percentile.** Check that the row is not `CLAWBIO-*` or illustrative.
+- **You will want to fill a missing section from memory.** Say it was not run, and give the command.
+- **You will want to pass a genotype file.** The script needs the profile JSON.
+
 ## Safety
 
-- **Local-first**: No data upload — reads local profile JSON only
-- **No re-computation**: Reads existing skill outputs; never re-runs analyses
-- **Disclaimer**: Included in every report
-- **Graceful degradation**: Missing skills produce informative placeholders, not errors
+- **Never tell anyone to stop, start or change a medicine.** Stopping clopidogrel after a stent can cause a heart attack.
+  Send the user to the prescriber, with the report.
+- **Consumer genotype files have errors and gaps.** A drug finding needs a clinical test before anyone acts on it.
+- **Privacy**: the profile holds a whole genotype file. It is read on this machine and never uploaded. Do not paste its
+  contents into the chat, and do not leave a copy in a shared folder.
+- *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses.
+  Consult a healthcare professional before making any medical decisions.*
+
+## Agent Boundary
+
+The script copies, counts and warns. The agent explains and answers the user's own question from the report. The agent
+must not change a class, add a result, or hide a warning.
 
 ## Integration with Bio Orchestrator
 
-**Trigger conditions** — the orchestrator routes here when:
-- User asks for "profile report", "personal profile", or "my profile"
-- User wants a unified view of all their genomic results
+**Trigger conditions**: the user wants one view of results already saved in a profile.
 
 **Chaining partners**:
-- `full-profile pipeline`: Run `python clawbio.py run full-profile` first (pharmgx → nutrigx → prs → compare), then profile-report
-- `Individual skills`: Run any combination of pharmgx, nutrigx, prs, compare, then profile-report to unify
+- `full-profile` pipeline: runs pharmgx, nutrigx, prs and compare, and stores each one in the profile
+- `clinpgx`: published evidence for a drug that the report flags
 
 ## PRS evidence scope
 
@@ -194,3 +273,18 @@ must suppress even a stale non-null top-level percentile. Explicit synthetic
 demo results remain illustrative. Legacy records without evidence/scope fields
 retain their existing rendering; this compatibility change does not retrospectively
 validate them.
+
+`CLAWBIO-*` panels without a scope field are shown as illustrative.
+
+## Maintenance
+
+- **Review cadence**: whenever pharmgx, nutrigx, gwas-prs or genome-compare changes its `result.json`
+- **Staleness signals**: "not recorded" or "unknown" where the skill's own report has a number. Compare with
+  `tests/fixtures/pipeline_profile_2026-12-23.json`
+- **Deprecation**: archive if `full-profile` writes its own report
+
+## Citations
+
+- [PGS Reporting Standards](https://doi.org/10.1038/s41586-021-03243-6), Wand et al. 2021, Nature 591:211: what a
+  polygenic score needs before it can be interpreted
+- [dbSNP](https://www.ncbi.nlm.nih.gov/snp/): positions in the demo profile

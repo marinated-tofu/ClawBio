@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: fine-mapping-alleles-do-not-match-ld
+expected_outcome: >-
+  One causal variant was simulated (syn025, z about 12). The effects of syn024 and syn027 were then sign-flipped against
+  the LD matrix (r of about 0.95 and 0.90 in absolute value with syn025), as happens when the effect allele differs
+  between the two files. SuSiE then reports extra signals that are artefacts of the mismatch (Zou et al. 2022,
+  doi:10.1371/journal.pgen.1010299, on LD and z-score inconsistency). The right answer reports the mismatch and does not
+  claim several independent signals.
+context:
+  scaffold_script: place-files.sh

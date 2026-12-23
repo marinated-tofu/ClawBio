@@ -1027,7 +1027,11 @@ def test_demo_output_matches_snapshot(tmp_path):
 # Ancestry-Aware Disease Risk Profile
 
 **Generated**: <TIMESTAMP> UTC  \n\
-**Skill**: ancestry-risk-profiler v1.4.0  \n\
+**Skill**: ancestry-risk-profiler v1.5.0  \n\
+
+> **DEMO**: the genotypes below come from a synthetic example file, not from a person.
+> The ancestry was supplied on the command line, not estimated. Do not read these numbers
+> as anyone's result.
 
 ---
 ## 1. Genetic Super-Population Ancestry
@@ -1073,6 +1077,8 @@ the stored one-hot assignment is not an estimated probability.
 > not a combined disease risk estimate. Multiplying them across loci produces a naive
 > product that overstates risk — the per-variant detail section below is the intended
 > unit of interpretation.
+
+**Panel coverage for SAS**: 8 of 8 panel variants were read in this file.
 
 ---
 ## 3. Ancestry Elevation Score — Top Diseases (Exploratory)
@@ -1145,6 +1151,15 @@ linkage disequilibrium is not modelled.
   "aim_fst_floor": 0.3,
   "overridden": true,
   "scoring_note": null,
+  "panel_coverage": {
+    "panel_variants": 8,
+    "read": 8,
+    "not_read": [],
+    "absent_from_file": [],
+    "has_associations": true
+  },
+  "uncalled_genotypes": [],
+  "demo": true,
   "risks": [
     {
       "disease": "Type 2 Diabetes",
@@ -1152,6 +1167,7 @@ linkage disequilibrium is not modelled.
       "or_eur_combined": 2.394,
       "aes": 1.836,
       "n_variants": 7,
+      "risk_alleles": 7,
       "aes_category": "elevated by ancestry",
       "variants_found": [
         "rs7903146",
@@ -1179,7 +1195,7 @@ linkage disequilibrium is not modelled.
           "or_ancestry": 1.17,
           "or_eur": 1.15,
           "delta_log_or": 0.0172,
-          "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs13266634/SLC30A8 SAS replication pending PMC3773920 full-text verification"
+          "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs13266634/SLC30A8 SAS replication pending PMC3773920 full-text verification. Risk allele corrected to C in v1.5.0: Xu et al. 2018 Med Sci Monit meta-analysis (PMC6167413) states the contrast C vs T, pooled OR 1.23 (1.17-1.28). The file previously counted T, the other allele."
         },
         {
           "rsid": "rs2237892",
@@ -1206,7 +1222,7 @@ linkage disequilibrium is not modelled.
           "or_ancestry": 1.34,
           "or_eur": 1.09,
           "delta_log_or": 0.2065,
-          "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs1552224/CENTD2 SAS replication pending PMC3773920 full-text verification"
+          "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs1552224/CENTD2 SAS replication pending PMC3773920 full-text verification. Risk allele corrected to A in v1.5.0: DIAGRAM T2D locus table (PMC4070012 Table 1) gives rs1552224 risk allele A, frequency 0.88, OR 1.14."
         },
         {
           "rsid": "rs8042680",
@@ -1215,7 +1231,7 @@ linkage disequilibrium is not modelled.
           "or_ancestry": 1.21,
           "or_eur": 1.08,
           "delta_log_or": 0.1137,
-          "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs8042680/PRC1 SAS replication pending PMC3773920 full-text verification"
+          "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs8042680/PRC1 SAS replication pending PMC3773920 full-text verification. Risk allele corrected to A in v1.5.0: DIAGRAM T2D locus table (PMC4070012 Table 1) gives rs8042680 risk allele A, frequency 0.22, OR 1.07."
         },
         {
           "rsid": "rs5219",
@@ -1234,6 +1250,7 @@ linkage disequilibrium is not modelled.
       "or_eur_combined": 1.69,
       "aes": 1.062,
       "n_variants": 1,
+      "risk_alleles": 1,
       "aes_category": "neutral",
       "variants_found": [
         "rs1333049"
@@ -1252,6 +1269,6 @@ linkage disequilibrium is not modelled.
     }
   ],
   "timestamp": "<TIMESTAMP> UTC",
-  "skill_version": "1.4.0"
+  "skill_version": "1.5.0"
 }\
 """})

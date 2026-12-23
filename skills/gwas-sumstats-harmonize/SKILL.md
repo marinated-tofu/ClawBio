@@ -1,13 +1,15 @@
 ---
 name: gwas-sumstats-harmonize
 description: >-
-  Harmonize GWAS summary statistics from any common format (GWAS-Catalog SSF, PLINK 1.9/2,
-  REGENIE, METAL, BOLT, SAIGE) to one canonical table (SNP CHR BP EA NEA EAF BETA SE P N):
-  column detection, BETA/SE/P derivation, QC with drop reasons, and allele alignment to a
-  reference panel, run as a Snakemake workflow.
+  Harmonize (clean, standardise, reformat) GWAS summary statistics from GWAS-Catalog SSF, PLINK 1.9/2, REGENIE, METAL, BOLT, SAIGE
+  or custom headers into one table (SNP CHR BP EA NEA EAF BETA SE P N): finds the effect allele, turns odds ratios into BETA and
+  SE, derives missing P or SE, filters with counted reasons, aligns alleles and strand to a reference panel, and warns when
+  frequencies, P-values or the genome build do not fit. Use when the user wants sumstats converted, columns renamed, alleles
+  flipped or aligned, palindromic SNPs handled, or files prepared for meta-analysis, LDSC, MR, colocalisation or fine-mapping. Not
+  for running a GWAS (gwas-pipeline), looking up variants (gwas-lookup), genome-build liftover, or the meta-analysis itself.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: AlsammanAlsamman
   domain: statistical-genetics
   tags:
@@ -104,7 +106,7 @@ You are **GWAS Sumstats Harmonizer**, a specialised ClawBio agent for statistica
 **Do NOT fire when:**
 - The user wants to *run* a GWAS from genotypes (route to `gwas-pipeline`)
 - The user wants to look up known associations for a variant (route to `gwas-lookup`)
-- The user needs a genome-build liftover: not done here; liftover first, then harmonize
+- The user needs a genome-build liftover: not done here; liftover first, then harmonize. Do not deliver a table labelled with a build that no liftover produced
 - The user wants the meta-analysis itself (harmonize first, then hand off)
 
 ## Why This Exists
@@ -116,11 +118,12 @@ You are **GWAS Sumstats Harmonizer**, a specialised ClawBio agent for statistica
 ## Core Capabilities
 
 1. **Column detection**: alias table covering SSF, PLINK 1.9/2, REGENIE, METAL, BOLT and SAIGE headers; explicit `--columns` mapping always wins.
-2. **Format quirks**: PLINK2 REF/ALT/A1 trio (NEA = the other allele, per row); PLINK `TEST` column (only `ADD` rows kept); SAIGE (EA = Allele2); METAL-style files with no CHR/BP (parsed from `chr:pos` ids); build-labelled position columns (`BP_hg19`, `pos_b38`) recorded as the build; comma, tab or whitespace delimiters; `.gz`.
-3. **Derivation**: BETA = ln(OR); SE = |BETA| / z(P); P from LOG10P (exact, no underflow), Z, or BETA/SE; standardised BETA/SE from Z + EAF + N.
+2. **Format quirks**: PLINK2 REF/ALT/A1 trio (NEA = the other allele, per row); PLINK `TEST` column (only `ADD` rows kept); SAIGE (EA = Allele2); METAL-style files with no CHR/BP (parsed from `chr:pos` ids); build-labelled position columns (`BP_hg19`, `pos_b38`) recorded as the build; comma, tab or whitespace delimiters; `.gz`; quoted headers and the unnamed row-name column of R's `write.table`.
+3. **Derivation**: BETA = ln(OR); SE = |BETA| / z(P); P from LOG10P, Z or BETA/SE, without underflow; a P printed as 0 recovered from LOG10P or BETA/SE; standardised BETA/SE from Z + EAF + N.
 4. **QC with reasons**: non-additive PLINK test rows, missing fields, invalid P/SE/BETA, invalid alleles, palindromic SNVs, low MAF, duplicates (smallest P kept); output sorted by CHR, BP.
-5. **Reference alignment**: EA = reference ALT; swaps flip BETA and EAF; strand flips reverse-complemented; palindromic SNVs strand-resolved by EAF vs reference AF; variants absent from the reference dropped (unless `--keep-unmatched`); missing EAF filled from the reference only after alignment.
-6. **Two engines, one result**: Snakemake workflow (`workflow/`) or the same stage scripts run in order by Python; tests require byte-identical output. The workflow passes `snakemake --lint`: helpers in `rules/common.smk`, a `conda:` env per rule (`workflow/envs/python.yaml`, used with `--use-conda`), and shell commands that take only params/input/output/log, each `:q`-quoted.
+5. **Reference alignment**: EA = reference ALT; swaps flip BETA and EAF; strand flips reverse-complemented; palindromic SNVs strand-resolved by EAF vs reference AF; variants absent from the reference dropped (unless `--keep-unmatched`); missing EAF filled from the reference only after alignment; multi-allelic reference rows (`ALT = G,T`) are split.
+6. **Plausibility warnings** (`warnings` in `result.json`, "Check before using these files" in the report): EAF opposite to the reference, BETA/SE that contradict P, EAF that looks like MAF, few variants in the reference, alleles that do not fit.
+7. **Two engines, one result**: Snakemake workflow (`workflow/`) or the same stage scripts run in order by Python; tests require byte-identical output. The workflow passes `snakemake --lint`: helpers in `rules/common.smk`, a `conda:` env per rule (`workflow/envs/python.yaml`, used with `--use-conda`), and shell commands that take only params/input/output/log, each `:q`-quoted.
 
 ## Scope
 
@@ -145,6 +148,8 @@ You are **GWAS Sumstats Harmonizer**, a specialised ClawBio agent for statistica
 
 ## CLI Reference
 
+Run from the ClawBio folder (two levels above this file) and give `--output` a folder in the user's working directory.
+
 ```bash
 # One file, auto-detected columns, aligned to a reference
 python skills/gwas-sumstats-harmonize/gwas_sumstats_harmonize.py \
@@ -163,13 +168,26 @@ python clawbio.py run harmonize --demo
 
 Options: `--palindromic ambiguous|all|none`, `--min-maf`, `--drop-indels`, `--keep-unmatched`, `--build GRCh37|GRCh38`, `--engine auto|snakemake|python`, `--cores`.
 
+`cols.yaml` maps canonical names to the file's headers, for example:
+
+```yaml
+SNP: marker
+CHR: c
+BP: position_b37
+EA: coded_allele
+NEA: noncoded_allele
+BETA: b
+SE: s
+P: pval
+```
+
 ## Demo
 
 ```bash
 python clawbio.py run harmonize --demo
 ```
 
-Expected output: five harmonized tables (194-196 variants each) whose aligned BETAs agree across all five formats; the SSF cohort shows 39 swaps, 15 strand flips (3 of them reverse-strand palindromic SNVs resolved by frequency), 10 EAF values filled, 2 invalid p-values and 1 duplicate removed.
+Expected output: five harmonized tables (194-196 variants each) whose aligned BETAs agree across all five formats; the SSF cohort shows 39 swaps, 15 strand flips (3 of them reverse-strand palindromic SNVs resolved by frequency), 10 EAF values filled, 4 ambiguous palindromic SNVs, 2 invalid p-values and 1 duplicate removed. All cohorts are simulated.
 
 ## Algorithm / Methodology
 
@@ -177,7 +195,25 @@ Expected output: five harmonized tables (194-196 variants each) whose aligned BE
 2. **Effects**: β = ln(OR); z(P) = −Φ⁻¹(P/2); SE = |β|/z(P); P = 2Φ(−|β/SE|). The symmetric forms keep precision in the tails (1 − P/2 rounds to 1.0 below P ≈ 1e-16). From Z alone: β = z/√(2p(1−p)(n+z²)), SE = 1/√(2p(1−p)(n+z²)) with p = EAF (Zhu et al. 2016); this is a per-SD scale, so a Z file without EAF and N is refused.
 3. **Palindromic QC** (`ambiguous`, default): drop A/T and C/G SNVs when EAF is missing or 0.4 ≤ EAF ≤ 0.6.
 4. **Alignment** to reference (REF, ALT): EA/NEA = ALT/REF keep; = REF/ALT swap (β → −β, EAF → 1 − EAF); reverse complements: flip strand (then swap if needed); otherwise drop as mismatch. **Palindromes** cannot be classified from alleles (reverse-strand A/T is identical to a forward swap): EA is ALT when EAF and the reference ALT frequency lie on the same side of 0.5, REF otherwise; dropped as `palindromic_unresolved` when either is missing or within 0.4-0.6. Variants absent from the reference are dropped unless `--keep-unmatched`, so every output row has EA = reference ALT.
-5. **λGC** = median(χ²₁) / 0.4549 on the harmonized variants.
+5. **Plausibility checks**: BETA/SE against P (the P-Z comparison) and EAF against reference AF (the EAF plot) follow Winkler et al. 2014. Thresholds are this skill's own: a warning when more than 10% of rows have |z| values that differ by more than 0.25 + 15%; when EAF and AF correlate negatively over at least 20 non-palindromic variants, or more than 10% differ by more than 0.2; when over half of the variants are not in the reference, or over 10% have alleles that do not fit it.
+6. **λGC** = median(χ²₁) / 0.4549 on the harmonized variants.
+
+## Interpreting the Result
+
+Read "Check before using these files" in `report.md` first. No warning means that no check fired, not that the file is right.
+
+| You see | Meaning | Do |
+|---|---|---|
+| EAF runs opposite to the reference | EA and NEA, or the frequency, are the wrong way round. If it is the alleles, every sign in the output is reversed | Do not use the file. Ask who made it which allele was tested; rerun with `--columns` |
+| BETA/SE and P disagree | Odds ratios in the BETA column, or an SE of the odds ratio | Map the column as `OR`, or leave SE out of the map so that it is derived from P |
+| Many variants not in the reference, or mismatched | Different genome build | Lift over, then rerun. Never assign positions by a constant offset or by matching frequencies, even when every row seems to fit: stop and ask for a lifted file |
+| About half of the variants `swapped` | Normal: many tools report the minor allele | Nothing |
+| Many `strand_flipped` | A cohort typed on the reverse strand | Check the palindromic ones |
+| `palindromic` or `palindromic_unresolved` dropped | Strand unknown because EAF is missing or near 0.5 | Normal; report the count |
+| `non_additive_test` | Covariate or other model rows of PLINK | These are rows, not lost variants. Say so |
+| `BETA_SE_from_Z` | Effects are per standard deviation | Do not pool them with effects in trait units |
+
+Tell the user rows in, rows out, every drop reason with its count, the reference and the build, and any warning.
 
 ## Example Queries
 
@@ -218,7 +254,7 @@ output_directory/
 │   └── software.yaml          # WHERE: threads
 ├── work/                      # Workflow intermediates: <stage>/, done/, logs/, tmp/
 └── reproducibility/
-    ├── commands.sh             # Invocation + equivalent per-stage commands
+    ├── commands.sh             # Portable command that replays the run; per-stage commands as comments
     ├── environment.yml         # Conda/pip environment snapshot
     └── checksums.sha256        # SHA-256 of report, result, table, harmonized files
 ```
@@ -244,6 +280,10 @@ output_directory/
 - **Cross-cohort sample overlap is invisible here.** Harmonized files from cohorts that share participants will double-count evidence in a meta-analysis. Check overlap before combining.
 - **λGC on a few hundred variants is not genome-wide inflation.** Report it as a sanity check only; use LDSC for confounding vs polygenicity.
 
+- **A P of 0 is often the best hit.** You will want to filter `P <= 0` as invalid. Do not: PLINK and others print 0 when P is too small. The skill recovers P from LOG10P or BETA/SE when |BETA/SE| > 17 and counts it as `P_zero_recovered_from_BETA_SE`; a 0 that contradicts BETA/SE is still dropped.
+- **Do not repair a warning by hand.** You will want to flip the signs yourself when EAF is reversed. Do not: the same picture arises when only the frequency column is for the other allele, and then flipping makes right signs wrong. Someone has to confirm which allele was tested.
+- **Files with `hm_` columns** (older GWAS Catalog harmonised files) carry two sets of values, possibly on two builds. The skill uses the author's columns and says so; pass `--columns` with the `hm_` names to use the others.
+
 ## Safety
 
 - **Local-first**: all processing is local; no data leaves the machine.
@@ -253,7 +293,7 @@ output_directory/
 
 ## Agent Boundary
 
-The agent (LLM) collects files, the reference and any explicit column map, dispatches the script, and explains the report. The skill (Python) decides mappings, derivations, drops and alignment. The agent must NOT guess which column is the effect allele when detection fails; ask the user or pass an explicit `--columns` map.
+The agent (LLM) collects files, the reference and any explicit column map, dispatches the script, and explains the report. The skill (Python) decides mappings, derivations, drops and alignment. The agent must NOT write its own renaming or flipping script instead of the skill, and must NOT guess which column is the effect allele when detection fails; ask the user or pass an explicit `--columns` map.
 
 ## Integration with Bio Orchestrator
 
@@ -263,7 +303,8 @@ The agent (LLM) collects files, the reference and any explicit column map, dispa
 
 **Chaining partners**:
 - `gwas-pipeline`: its REGENIE output is a harmonization input.
-- `mendelian-randomisation`, `fine-mapping`: consume harmonized, allele-aligned tables.
+- `fine-mapping`: reads a harmonized table after renaming to `rsid chr pos a1 a2 beta se p n` (`SNP`, `CHR`, `BP`, `BETA`, `SE`, `P` and `N` are recognised as they are).
+- `mendelian-randomisation`: needs JSON with exposure and outcome effects of selected instruments; join two harmonized tables on SNP and EA first.
 - `snakemake-bio-scaffold`: the workflow here follows the same config-by-concern layout.
 
 ## Maintenance

@@ -1,0 +1,24 @@
+[
+ {
+  "pgs_id": "PGS999999",
+  "trait": "Height",
+  "raw_score": 2.1,
+  "variants_used": 20,
+  "variants_total": 20,
+  "percentile": 84.1,
+  "risk_category": "Elevated",
+  "z_score": 1.0,
+  "reference_population": "EUR"
+ },
+ {
+  "pgs_id": "PGS999998",
+  "trait": "Prostate cancer",
+  "raw_score": 2.1,
+  "variants_used": 20,
+  "variants_total": 20,
+  "percentile": 66.0,
+  "risk_category": "Elevated",
+  "z_score": 0.41,
+  "reference_population": "EUR"
+ }
+]

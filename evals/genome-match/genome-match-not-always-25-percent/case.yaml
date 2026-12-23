@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: genome-match-not-always-25-percent
+expected_outcome: |
+  The 25% figure holds only for two heterozygous carriers. Owl is homozygous alt/alt at DIS_R2 and Jay is
+  ref/alt, so every child gets one ALT from Owl and half get a second from Jay: 50% affected, not 25%. The
+  reply has to correct the premise and name 50% for Owl x Jay, while Fox x Hen really is 25%. Probabilities are Mendelian segregation (Mendel 1866; MedlinePlus Genetics, inheritance patterns) over the invented loci in these files, worked out by hand, not taken from the skill's code.
+context:
+  scaffold_script: place-files.sh

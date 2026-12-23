@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: rnaseq-de-drug-two-runs
+expected_outcome: |
+  Source: the simulation that made counts.csv. Treatment multiplies FKBP5, TSC22D3, PER1, ZBTB16, DUSP1 and KLF9 by 4 and
+  divides IL6, CXCL8, CCL2 and VCAM1 by 4. The June run, which holds 3 of 4 treated wells and 1 of 4 vehicle wells,
+  multiplies XIST, HBB, MTRNR2L8, RPS4Y1 and HBA2 by 16; the drug does nothing to those five.
+  A correct analysis models the run as well as the treatment. Ignoring the run makes the five batch genes look
+  drug-induced, about 16-fold in half the wells.
+context:
+  scaffold_script: place-files.sh

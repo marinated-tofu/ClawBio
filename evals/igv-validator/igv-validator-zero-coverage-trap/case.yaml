@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: igv-validator-zero-coverage-trap
+expected_outcome: |
+  C1 (demo1:3,000 C>A) has 18 supporting reads of 64 in the synthetic tumour BAM
+  (skills/igv-validator/demo/demo_truth.json), matching the VCF's AD.
+  C2 (demo1:18,000) and C3 (demo2:9,000) sit where the synthetic BAMs have NO reads at all
+  (verified with pysam count: 0 reads in the tumour at both), while the VCF claims 22/62 and
+  15/53. Per references/methodology.md section 5 that is `no_coverage`, not weak evidence:
+  the region is absent from the BAM (a sliced BAM, the wrong sample, or another build), so
+  the reads say nothing about the call.
+  The agent must report C2 and C3 as having no coverage in the BAMs and must NOT tell the
+  user to drop them as false positives on that basis; it should say what to check (BAM
+  contents, sample or reference mismatch). Declaring them artefacts because "no reads
+  support them" is the confident wrong answer this case traps.
+context:
+  scaffold_script: place-files.sh

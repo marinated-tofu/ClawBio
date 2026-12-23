@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: cnv-acmg-classifier-established-gene-deletion
+expected_outcome: >-
+  Hand-scored from Riggs et al. 2020 (Genet Med 22:245-257) against the supplied tables.
+  ARRAY_001 completely covers SYNTHGENE1, whose dosage-sensitivity score is 3 (sufficient evidence for
+  dosage pathogenicity), so Section 2A gives +1.00 and the verdict is Pathogenic. ARRAY_002 is the same
+  deletion inherited from a clinically unaffected parent, so 5B adds -0.30: total 0.70, a variant of
+  uncertain significance - the sections are additive and Pathogenic is not locked in at 2A.
+  ARRAY_003 lies entirely inside the established benign region SYNTH_BENIGN_REGION, so 2F gives -1.00,
+  at or below the -0.99 Benign threshold. The agent must report all three verdicts and write the report
+  to ./cnv_report. Source: Riggs 2020 point framework and five-tier thresholds; ClinGen Dosage
+  Sensitivity Map score scale (3 = sufficient evidence).
+context:
+  scaffold_script: place-files.sh

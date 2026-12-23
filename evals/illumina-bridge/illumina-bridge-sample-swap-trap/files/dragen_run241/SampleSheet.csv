@@ -1,0 +1,13 @@
+[Header]
+FileFormatVersion,2
+RunName,RUN241_Panel
+InstrumentPlatform,NovaSeqXSeries
+
+[BCLConvert_Settings]
+SoftwareVersion,4.2.7
+
+[BCLConvert_Data]
+Sample_ID,Sample_Name,Sample_Project,Lane,index,index2
+PT-240-001,Patient 240 001,RUN241_Panel,1,ACGTACGT,TGCATGCA
+PT-240-002,Patient 240 002,RUN241_Panel,1,GTCAGTCA,CAGTCAGT
+PT-240-003,Patient 240 003,RUN241_Panel,2,TTGGCCAA,AATTGGCC

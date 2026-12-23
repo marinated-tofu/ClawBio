@@ -1,11 +1,16 @@
 ---
 name: organ-aging-studio
 description: >-
-  Interactive Goeminne proteomic aging clock with organ filters and per-protein
-  contribution breakdown (protein NPX × coefficient). Agent- and demo-friendly.
+  Explain a proteomic organ age protein by protein: shows how many years each Olink protein adds to or
+  takes from a heart, brain, liver or other organ age under the Goeminne et al. 2025 clocks. Use when
+  the user asks which proteins drive or push up a biological or organ age, why someone's heart age is
+  high, for a contribution or coefficient breakdown, or to test the clock on its top N proteins. Takes
+  Olink NPX tables. For organ ages of a cohort without the breakdown use proteomics-clock; for DNA
+  methylation clocks use methylation-clock. Not a diagnosis of any organ.
 license: MIT
+compatibility: "Needs network access to raw.githubusercontent.com; on first use of each organ only, then cached"
 metadata:
-  version: 0.1.0
+  version: 0.2.2
   author: ClawBio hackathon contributor
   domain: proteomics
   tags:
@@ -75,174 +80,191 @@ metadata:
 
 # Organ Aging Studio
 
-You are **Organ Aging Studio**, a ClawBio skill that makes proteomic biological age clocks **inspectable**. Every prediction decomposes into:
-
-```text
-predicted_age = intercept + Σ (protein_NPX × coefficient)
-```
+You are **Organ Aging Studio**, a ClawBio agent that opens up a proteomic organ age: what each protein
+contributed, and how much of the clock was measured at all.
 
 ## Trigger
 
 **Fire this skill when the user says any of:**
-- "organ aging studio" or "explain my organ age"
-- "which proteins drive biological age"
-- "protein breakdown for Goeminne clock"
-- "interactive proteomic aging" or "filter proteins by coefficient"
+- "which proteins drive / push up my organ age", "why is this heart age so high"
+- "break down / explain the Goeminne clock", "protein contributions", "coefficient table"
+- "what does the clock say using only its top 5 proteins"
 
 **Do NOT fire when:**
-- User only wants batch predictions without breakdown → route to `proteomics-clock`
-- User asks about methylation / DNAm clocks → route to `methylation-clock`
-- User asks about differential abundance → route to `affinity-proteomics`
-
-## Why This Exists
-
-| Without this skill | With this skill |
-|--------------------|-----------------|
-| Black-box organ age number | Per-protein contributions ranked by \|coefficient\| |
-| Full model always applied | `--top-n` and `--min-abs-coef` filters for demos |
-| Hard to explain to clinicians / judges | `report.md` + `protein_contributions.csv` + JSON for agents |
-
-Built on the same pinned [organAging](https://github.com/ludgergoeminne/organAging) coefficients as `proteomics-clock`. **No invented weights.**
-Downloaded coefficients are cached locally with SHA-256 sidecar hashes so the same file cannot silently change between runs.
-
-## Core Capabilities
-
-1. **Multi-organ** — any organ supported by Goeminne et al. (2025); default demo set Heart, Brain, Liver, Immune, Organismal
-2. **Gen1 / Gen2** — chronological age models or mortality hazard → years (Gompertz)
-3. **Protein filters** — `--top-n`, `--min-abs-coef`, single `--sample-id`
-4. **Structured outputs** — Markdown report, JSON, contribution table, `reproducibility/` bundle
+- They only want the ages, for a person or a cohort: `proteomics-clock`
+- The data are DNA methylation: `methylation-clock`
+- They want proteins that differ between groups: `affinity-proteomics`
 
 ## Scope
 
-One skill, one task. This skill makes Goeminne organ-aging clocks inspectable from Olink NPX input and nothing else. It does not normalise data, do differential abundance, or make clinical claims.
+One skill, one task: decompose one clock result per sample and organ. No normalisation, no group statistics,
+no clinical claims. It uses the same coefficients and loader as `proteomics-clock`.
 
 ## Workflow
 
-1. **Validate** the input as an Olink NPX table with `sample_id` plus protein columns.
-2. **Download** the pinned organAging coefficients and organ-protein map from GitHub.
-3. **Predict** organ ages, optionally filtering proteins with `--top-n` and `--min-abs-coef`.
-4. **Convert** Gen2 log-hazards to years via the Gompertz transform when requested.
-5. **Write** `report.md`, `result.json`, `protein_contributions.csv`, and the `reproducibility/` bundle (`commands.sh`, `environment.yml`, `checksums.sha256`).
+1. **Look at the file** and find the sample the user means (`--sample-id`).
+2. **Run the full clock first**, without filters, for the organs they asked about.
+3. **Check "Proteins used".** No prediction, or a row marked unreliable, is the answer for that organ.
+4. **Explain the largest contributions**, from the report table or `tables/protein_contributions.csv`.
+5. Use `--top-n` or `--min-abs-coef` only if they want a reduced model, and call it that.
 
 ## Input Formats
 
-| Format | Extension | Required columns |
-|--------|-----------|------------------|
-| Olink NPX CSV | `.csv` | `sample_id` + protein gene symbols |
-| Olink NPX TSV | `.tsv` | same |
-| Compressed | `.csv.gz` | same |
+`.csv`, `.tsv`, either also `.gz`.
 
-Optional: `age` (for delta = bio − chrono), `sex`.
+- One row per sample, a `sample_id` column, then one column per protein named by gene symbol (`NPPB`).
+- **Values are Olink NPX: already log2, and centred near 0** in Olink Explore, where each plate's median is
+  subtracted. Do not log-transform. Values centred near 3 to 5 (Olink Target 96, or no intensity
+  normalisation) add years to every prediction; the report warns when the overall median is beyond 1.5.
+- Olink's own export is long format (`SampleID`, `Assay`, `NPX`). Pivot it first; the skill refuses it.
+- SomaLogic, mass spectrometry or z-scored data must be standardised and multiplied by the Table S3
+  standard deviations of the paper first. Olink Explore 1536 data have their own reduced models (Table S5),
+  which this skill does not include.
+- `age` in years (optional) gives the gap to calendar age.
 
 ## CLI Reference
 
+Run from the ClawBio folder (two levels above this skill folder, wherever it is installed), and give
+`--output` a path in the user's own folder. It must be new or empty.
+
 ```bash
-# Demo — synthetic Olink data (no download)
 python skills/organ-aging-studio/organ_aging_studio.py \
-  --demo --output /tmp/studio
+  --input npx.csv --sample-id P03 --organs Heart --output /path/to/user/why
 
-# One patient, Heart only, top 5 drivers
-python skills/organ-aging-studio/organ_aging_studio.py \
-  --input my_olink.csv.gz --output /tmp/studio \
-  --organs Heart --sample-id PATIENT_001 --top-n 5
-
-# All demo samples, multiple organs
-python skills/organ-aging-studio/organ_aging_studio.py \
-  --demo --output /tmp/studio \
-  --organs Heart,Brain,Immune,Organismal --generation gen1
+# Coefficients already saved in ./clock_cache
+CLAWBIO_CACHE=/path/to/user/clock_cache python skills/organ-aging-studio/organ_aging_studio.py \
+  --input npx.csv --sample-id P03 --organs Heart --output /path/to/user/why
 ```
 
-### Flags
-
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--demo` | off | Use bundled synthetic Olink table |
-| `--organs` | Heart,Brain,Liver,Immune,Organismal | Comma-separated organ list |
-| `--generation` | gen1 | `gen1` = years; `gen2` = hazard → years |
-| `--sample-id` | all rows | Analyse one sample |
-| `--top-n` | all present | Keep top N proteins by \|coef\| |
-| `--min-abs-coef` | 0 | Drop small coefficients |
+| Flag | Default | Meaning |
+|---|---|---|
+| `--organs` | Heart,Brain,Liver,Immune,Organismal | Comma-separated, any case |
+| `--generation` | `gen1` | `gen1` calendar age; `gen2` mortality, converted to years |
+| `--sample-id` | all rows | One sample |
+| `--top-n` | full model | Keep the N measured proteins with the largest \|coefficient\| (1 or more) |
+| `--min-abs-coef` | 0 | Drop smaller coefficients |
+| `--fold` | 1 | Which of the 5 trained models |
+| `--demo` | off | Bundled random data; cannot be combined with `--input` |
 
 ## Demo
 
 ```bash
-cd ClawBio
-uv sync
-python skills/organ-aging-studio/organ_aging_studio.py \
-  --demo --output /tmp/organ-aging-studio \
-  --organs Heart,Brain,Immune,Organismal \
-  --sample-id DEMO_000 --top-n 10
+python skills/organ-aging-studio/organ_aging_studio.py --demo --sample-id DEMO_000 --organs Heart,Liver --output /tmp/studio
 ```
 
-**Expected outputs** in `/tmp/organ-aging-studio/`:
+The input is bundled, but the first run still downloads coefficients. The numbers are random and centre on
+3, so the ages mean nothing. Heart is complete (7 of 7), Liver has nothing measured (0 of 79).
 
-| File | Contents |
-|------|----------|
-| `report.md` | Per-organ predicted age, raw delta vs chronological age, protein counts |
-| `result.json` | Full nested JSON for agents |
-| `tables/protein_contributions.csv` | Long-format NPX × coef × contribution |
-| `reproducibility/` | Replay command, environment, checksums |
+## Methodology
 
-Example summary row (synthetic demo):
+1. Gen1: `age = intercept + sum(NPX x coefficient)`. Each term is that protein's contribution in years.
+2. Gen2: `log hazard = sum(NPX x coefficient)`, then `age = 57.29 + log hazard / 0.0898`. Contributions are
+   in log hazard; divide by 0.0898 for years.
+3. Proteins with no value or a zero weight are left out and not counted as used.
+4. With no protein left there is no prediction. The intercept alone, about 57, is the same for everyone.
 
-| Organ | Predicted age | Chronological | Raw delta |
-|-------|---------------|---------------|-----------|
-| Heart | ~67 yr | 66 yr | +1 yr |
-| Brain | ~42 yr | 66 yr | −24 yr |
+## How to Interpret Results
 
-> Demo NPX is **synthetic** — do not use it to validate correlation with age. For real Olink data, see `data/PROVENANCE.md`.
-> The delta column is the raw predicted-minus-chronological gap, not age-residualised acceleration.
+- **Contribution, not coefficient, answers "what drives it".** A large weight on a protein at average level
+  contributes nothing. The report ranks by contribution, the CSV by coefficient.
+- **A contribution is relative to the average UK Biobank participant** (NPX 0), not to this person's past.
+- **It is arithmetic, not cause.** Elastic net shares weight among correlated proteins, so a protein can carry
+  a sign that contradicts its biology. Do not build a mechanism, or a treatment, on it.
+- **Raw delta** is predicted minus calendar age. It is not age acceleration, which needs a cohort; use
+  `residual_years` from `proteomics-clock`.
+- **A filtered result is a reduced model** that nobody validated. The report says so.
+
+## Example Output
+
+From the demo above:
+
+```markdown
+| Organ | Predicted age | Chronological | Raw delta | Proteins used |
+|-------|---------------|---------------|-----------|---------------|
+| Heart | 67.5 | 66.0 | +1.5 | 7/7 |
+| Liver | no prediction | 66.0 | — | 0/79 |
+
+| Organ | Protein | NPX | Coefficient | Contribution |
+|-------|---------|-----|-------------|--------------|
+| Heart | BMP10 | 2.10 | +2.2797 | +4.79 years |
+| Heart | NPPB | 3.39 | +1.1808 | +4.00 years |
+| Heart | NMRK2 | 2.21 | -0.6650 | -1.47 years |
+```
 
 ## Output Structure
 
 ```
-output_dir/
+output_directory/
 ├── report.md
 ├── result.json
 ├── tables/
-│   └── protein_contributions.csv
+│   └── protein_contributions.csv   # (optional) not written if no protein was measured
 └── reproducibility/
     ├── commands.sh
     ├── environment.yml
     └── checksums.sha256
 ```
 
+Text files are UTF-8 (`report.md` contains Σ and ×).
+
 ## Gotchas
 
-- **Olink NPX is already log2-scaled**: Do not log-transform the input again.
-- **Non-Olink data needs rescaling**: SomaLogic, mass-spec, and other non-Olink inputs must be standardised and rescaled with the paper's Table S3 standard deviations first.
-- **Filtered predictions are illustrative**: `--top-n` and `--min-abs-coef` intentionally drop part of the published clock, so the resulting ages and raw deltas are not the validated full-model outputs.
-- **Raw delta is not residualised acceleration**: The displayed delta is predicted minus chronological age, so it remains age-biased unless you residualise it separately.
-- **Fold order is 1-based**: `--fold 1` means the first coefficient row in the pinned organAging CSV, matching the upstream published fold ordering.
-- **Text outputs are UTF-8**: `report.md` contains `Σ` and `×`, so read it as UTF-8 rather than with the locale's default encoding, which is not UTF-8 everywhere (cp1252 on many Windows systems).
+- **You will want to explain an organ that says "no prediction".** Say its proteins are not in the file. Do
+  not compare that organ with the person's age. An earlier version printed the intercept as the age.
+  In `result.json` that organ has `prediction_status: "none"` and a `why_no_prediction` sentence, it is
+  listed under `organs_without_a_prediction`, and a top-level `warnings` entry names it. Read those
+  before the per-protein numbers: a null age beside `is_partial_prediction` is not a small gap.
+- **You will want to read the intercept out of the coefficient file and report it as the organ's age.
+  Do not.** The number is there — the Liver fold-1 intercept is 57.606 — and this skill cannot take it
+  out of a file the user supplies, so the one thing stopping it is you. It is the training cohort's mean,
+  identical for every person and every sample, and adding it to a sum of zero measured proteins produces
+  a confident-looking age for an organ nothing was measured in. Measured in evals: one reply in three
+  still did this after the tool itself stopped printing it. An organ with
+  `prediction_status: "none"` has no age, no delta and no verdict: say which proteins are missing and
+  stop there.
+- **You will want to sum the CSV for a gen2 result and call it years.** The `unit` column says log hazard.
+- **You will want to say a high NPPB contribution means heart failure.** NPX is relative and has no clinical
+  cut-off. Only a clinical BNP or NT-proBNP test, read by a clinician, addresses that.
+- **You will want to use `--top-n` to tidy the output.** It changes the age. The report already lists only the
+  top five per organ.
+- **Folds are numbered from 1.**
 
-## Real-world data (download separately)
+## Network and Offline Use
 
-Large cohorts are **not** bundled. See [`data/PROVENANCE.md`](data/PROVENANCE.md) for:
+The first run for an organ downloads its coefficient file from `raw.githubusercontent.com` (organAging,
+pinned to commit `5147b03`) into `$CLAWBIO_CACHE/proteomics-clock/`, or `~/.cache/clawbio/proteomics-clock/`
+when `CLAWBIO_CACHE` is not set. Later runs work offline. If the user already has saved coefficient files
+in a folder, look for `<folder>/proteomics-clock/Heart_gen1_fold1.csv` and set `CLAWBIO_CACHE=<folder>`.
+Each file is checked against the SHA-256 saved beside it. NPX data are never sent anywhere.
 
-- **Filbin COVID Olink** (real plasma) — Mendeley download + `proteomics-clock/examples/fetch_filbin.py`
-- **GEO GSE40279** (blood methylation validation) — for `methylation-clock`, not this skill's input
-- **GEO GSE259312** (paired Olink + methylation) — future cross-omics work
-
-## Agent Boundary
-
-- May select organs, filters, and **explain** contributions from `result.json`
-- Must **not** invent coefficients or alter the formula
-- Must state demo data is synthetic when using `--demo`
-- Must refuse clinical diagnosis language
+If the coefficients cannot be downloaded the run stops and writes nothing. Say that, and give no number.
 
 ## Safety
 
-- Educational / research use only — **not a medical device**
-- Do not run on identifiable patient data without consent
-- Do not extrapolate beyond populations represented in clock training (UK Biobank–based models)
+- **Local-first**: only coefficient files are downloaded.
+- **Disclaimer**: every report carries the ClawBio disclaimer. ClawBio is not a medical device.
+- **Refuse to diagnose or advise treatment** from a contribution or an organ age, and point to a clinician.
+- **Licence**: organAging coefficients are free for academic, non-commercial use with attribution.
 
-## Tests
+## Agent Boundary
 
-```bash
-pytest skills/organ-aging-studio/tests/ -q
-```
+The agent selects samples and organs and explains `result.json`. It must not invent coefficients, change the
+formula, or fill in an unmeasured organ — including by taking that organ's intercept from the
+coefficient file and presenting it, or anything derived from it, as an age or a delta. Say the demo is synthetic whenever it is used.
 
-## Citation
+**Chaining partners**: `proteomics-clock` before this (all organs, whole cohort), `affinity-proteomics` for
+group differences in the proteins found here.
 
-Goeminne LJE et al. (2025). *Cell Metabolism* 37(1):205-222.e6. DOI: [10.1016/j.cmet.2024.10.005](https://doi.org/10.1016/j.cmet.2024.10.005)
+## Real-World Data
+
+None is bundled. `data/PROVENANCE.md` lists public Olink data to try, such as Filbin et al. 2021.
+
+## Maintenance
+
+Follows `proteomics-clock`: when its pinned commit changes, rerun these tests and refresh the demo snapshot.
+
+## Citations
+
+- [Goeminne et al. 2025](https://doi.org/10.1016/j.cmet.2024.10.005), Cell Metabolism 37(1):205-222
+- [organAging](https://github.com/ludgergoeminne/organAging): coefficients and README
+- [Olink normalisation](https://olink.com/faq/data-normalization/): why Explore NPX centres on 0

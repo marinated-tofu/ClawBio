@@ -1,0 +1,2577 @@
+{
+ "meta": {
+  "description": "Ancestry-informative SNPs with 1000 Genomes Phase 3 superpopulation allele frequencies",
+  "populations": [
+   "AFR",
+   "EUR",
+   "EAS",
+   "SAS",
+   "AMR"
+  ],
+  "population_labels": {
+   "AFR": "African",
+   "EUR": "European",
+   "EAS": "East Asian",
+   "SAS": "South Asian",
+   "AMR": "Admixed American"
+  },
+  "marker_sets": {
+   "Kidd2014": "55 AISNPs, Kidd et al. 2014, PMID 24508742",
+   "Kosoy2009": "128 AISNPs, Kosoy et al. 2009 (Seldin lab), PMID 18683858"
+  },
+  "frequency_source": "1000 Genomes Project Phase 3 (release 20130502) *_AF INFO fields, as extracted per marker in arvkevi/ezancestry commit 02eb9fce (MIT), data/aisnps/{kidd,seldin}.aisnp.1kg.vcf",
+  "build": "GRCh37 (positions and ref/alt from the same VCF)",
+  "retrieved": "2026-12-23",
+  "note": "Frequencies are for the ALT allele on the plus strand. A/T and C/G markers are kept but skipped at run time because their strand cannot be resolved from a genotype call alone."
+ },
+ "markers": [
+  {
+   "rsid": "rs2986742",
+   "chrom": "1",
+   "pos_grch37": 6550376,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.792,
+   "eur": 0.1262,
+   "eas": 0.248,
+   "sas": 0.2321,
+   "amr": 0.1686,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs6541030",
+   "chrom": "1",
+   "pos_grch37": 12608178,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.7534,
+   "eur": 0.9274,
+   "eas": 0.6835,
+   "sas": 0.8875,
+   "amr": 0.7291,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs647325",
+   "chrom": "1",
+   "pos_grch37": 18170886,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.6271,
+   "eur": 0.2058,
+   "eas": 0.501,
+   "sas": 0.1718,
+   "amr": 0.5375,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4908343",
+   "chrom": "1",
+   "pos_grch37": 27931698,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0772,
+   "eur": 0.8042,
+   "eas": 0.5982,
+   "sas": 0.5603,
+   "amr": 0.7968,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1325502",
+   "chrom": "1",
+   "pos_grch37": 42360270,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.7504,
+   "eur": 0.164,
+   "eas": 0.4196,
+   "sas": 0.274,
+   "amr": 0.1383,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs12130799",
+   "chrom": "1",
+   "pos_grch37": 55663372,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.003,
+   "eur": 0.0676,
+   "eas": 0.002,
+   "sas": 0.0235,
+   "amr": 0.2406,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3118378",
+   "chrom": "1",
+   "pos_grch37": 68849687,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.441,
+   "eur": 0.3131,
+   "eas": 0.5298,
+   "sas": 0.2669,
+   "amr": 0.6052,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3737576",
+   "chrom": "1",
+   "pos_grch37": 101709563,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0166,
+   "eur": 0.0527,
+   "eas": 0.0804,
+   "sas": 0.0399,
+   "amr": 0.3256,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs7554936",
+   "chrom": "1",
+   "pos_grch37": 151122489,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.0303,
+   "eur": 0.666,
+   "eas": 0.8562,
+   "sas": 0.7812,
+   "amr": 0.6801,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2814778",
+   "chrom": "1",
+   "pos_grch37": 159174683,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9637,
+   "eur": 0.006,
+   "eas": 0.0,
+   "sas": 0.0,
+   "amr": 0.0778,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs1040404",
+   "chrom": "1",
+   "pos_grch37": 168159890,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.857,
+   "eur": 0.3151,
+   "eas": 0.4157,
+   "sas": 0.2239,
+   "amr": 0.6311,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1407434",
+   "chrom": "1",
+   "pos_grch37": 186149032,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.2421,
+   "eur": 0.0994,
+   "eas": 0.4812,
+   "sas": 0.229,
+   "amr": 0.3617,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4951629",
+   "chrom": "1",
+   "pos_grch37": 212786883,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.1619,
+   "eur": 0.0427,
+   "eas": 0.2421,
+   "sas": 0.0368,
+   "amr": 0.2709,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs316873",
+   "chrom": "1",
+   "pos_grch37": 242342504,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.1021,
+   "eur": 0.0934,
+   "eas": 0.4395,
+   "sas": 0.2065,
+   "amr": 0.2795,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs798443",
+   "chrom": "2",
+   "pos_grch37": 7968275,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0628,
+   "eur": 0.8191,
+   "eas": 0.6329,
+   "sas": 0.6687,
+   "amr": 0.6744,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs7421394",
+   "chrom": "2",
+   "pos_grch37": 14756349,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.9455,
+   "eur": 0.2903,
+   "eas": 0.4792,
+   "sas": 0.4693,
+   "amr": 0.4856,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1876482",
+   "chrom": "2",
+   "pos_grch37": 17362568,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0023,
+   "eur": 0.0775,
+   "eas": 0.7748,
+   "sas": 0.2249,
+   "amr": 0.2305,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs1834619",
+   "chrom": "2",
+   "pos_grch37": 17901485,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0061,
+   "eur": 0.0636,
+   "eas": 0.7063,
+   "sas": 0.3589,
+   "amr": 0.3991,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs4666200",
+   "chrom": "2",
+   "pos_grch37": 29538411,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.1195,
+   "eur": 0.7247,
+   "eas": 0.7946,
+   "sas": 0.7536,
+   "amr": 0.7392,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4670767",
+   "chrom": "2",
+   "pos_grch37": 37941396,
+   "ref": "G",
+   "alt": "T",
+   "afr": 0.034,
+   "eur": 0.1113,
+   "eas": 0.6002,
+   "sas": 0.2638,
+   "amr": 0.3285,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs13400937",
+   "chrom": "2",
+   "pos_grch37": 79864923,
+   "ref": "T",
+   "alt": "G",
+   "afr": 0.8911,
+   "eur": 0.2376,
+   "eas": 0.7421,
+   "sas": 0.6329,
+   "amr": 0.3112,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3827760",
+   "chrom": "2",
+   "pos_grch37": 109513601,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.003,
+   "eur": 0.0109,
+   "eas": 0.873,
+   "sas": 0.0133,
+   "amr": 0.3919,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs260690",
+   "chrom": "2",
+   "pos_grch37": 109579738,
+   "ref": "C",
+   "alt": "A",
+   "afr": 0.3707,
+   "eur": 0.9225,
+   "eas": 0.0635,
+   "sas": 0.8865,
+   "amr": 0.536,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs6754311",
+   "chrom": "2",
+   "pos_grch37": 136707982,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9743,
+   "eur": 0.4891,
+   "eas": 1.0,
+   "sas": 0.8783,
+   "amr": 0.7781,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs10496971",
+   "chrom": "2",
+   "pos_grch37": 145769943,
+   "ref": "T",
+   "alt": "G",
+   "afr": 0.0719,
+   "eur": 0.0656,
+   "eas": 0.7937,
+   "sas": 0.3374,
+   "amr": 0.2637,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs10497191",
+   "chrom": "2",
+   "pos_grch37": 158667217,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0779,
+   "eur": 0.8767,
+   "eas": 0.9038,
+   "sas": 0.9029,
+   "amr": 0.8141,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs2627037",
+   "chrom": "2",
+   "pos_grch37": 179606538,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.4531,
+   "eur": 0.0875,
+   "eas": 0.2133,
+   "sas": 0.2209,
+   "amr": 0.3602,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1569175",
+   "chrom": "2",
+   "pos_grch37": 201021954,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.7867,
+   "eur": 0.9384,
+   "eas": 0.8383,
+   "sas": 0.9632,
+   "amr": 0.6902,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs10510228",
+   "chrom": "3",
+   "pos_grch37": 2208832,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.1074,
+   "eur": 0.0755,
+   "eas": 0.3224,
+   "sas": 0.1564,
+   "amr": 0.3055,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4955316",
+   "chrom": "3",
+   "pos_grch37": 30415612,
+   "ref": "T",
+   "alt": "G",
+   "afr": 0.1929,
+   "eur": 0.0805,
+   "eas": 0.2371,
+   "sas": 0.1636,
+   "amr": 0.3012,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs9809104",
+   "chrom": "3",
+   "pos_grch37": 39146429,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.8858,
+   "eur": 0.2197,
+   "eas": 0.2996,
+   "sas": 0.1554,
+   "amr": 0.3026,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs6548616",
+   "chrom": "3",
+   "pos_grch37": 79399575,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9213,
+   "eur": 0.3032,
+   "eas": 0.1637,
+   "sas": 0.2025,
+   "amr": 0.2594,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs12629908",
+   "chrom": "3",
+   "pos_grch37": 120522716,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.1029,
+   "eur": 0.0547,
+   "eas": 0.3988,
+   "sas": 0.089,
+   "amr": 0.3718,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs12498138",
+   "chrom": "3",
+   "pos_grch37": 121459589,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0068,
+   "eur": 0.0696,
+   "eas": 0.0843,
+   "sas": 0.0368,
+   "amr": 0.3617,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs9845457",
+   "chrom": "3",
+   "pos_grch37": 135914476,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0514,
+   "eur": 0.6064,
+   "eas": 0.7887,
+   "sas": 0.5194,
+   "amr": 0.6816,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs734873",
+   "chrom": "3",
+   "pos_grch37": 147750355,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0113,
+   "eur": 0.1143,
+   "eas": 0.4296,
+   "sas": 0.2628,
+   "amr": 0.2853,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2030763",
+   "chrom": "3",
+   "pos_grch37": 179964727,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0227,
+   "eur": 0.1849,
+   "eas": 0.5238,
+   "sas": 0.3497,
+   "amr": 0.389,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1513181",
+   "chrom": "3",
+   "pos_grch37": 188574996,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.174,
+   "eur": 0.1521,
+   "eas": 0.8075,
+   "sas": 0.4049,
+   "amr": 0.4553,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs9291090",
+   "chrom": "4",
+   "pos_grch37": 5390637,
+   "ref": "A",
+   "alt": "C",
+   "afr": 0.0393,
+   "eur": 0.0338,
+   "eas": 0.1002,
+   "sas": 0.1176,
+   "amr": 0.232,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4833103",
+   "chrom": "4",
+   "pos_grch37": 38815502,
+   "ref": "A",
+   "alt": "C",
+   "afr": 0.9818,
+   "eur": 0.495,
+   "eas": 1.0,
+   "sas": 0.9857,
+   "amr": 0.7925,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs10007810",
+   "chrom": "4",
+   "pos_grch37": 41554364,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.9554,
+   "eur": 0.2058,
+   "eas": 0.1131,
+   "sas": 0.4499,
+   "amr": 0.2565,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1369093",
+   "chrom": "4",
+   "pos_grch37": 73245191,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.3797,
+   "eur": 0.0298,
+   "eas": 0.2371,
+   "sas": 0.1442,
+   "amr": 0.33,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs385194",
+   "chrom": "4",
+   "pos_grch37": 85309078,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.0386,
+   "eur": 0.6889,
+   "eas": 0.4315,
+   "sas": 0.3661,
+   "amr": 0.4035,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1229984",
+   "chrom": "4",
+   "pos_grch37": 100239319,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9985,
+   "eur": 0.9712,
+   "eas": 0.3026,
+   "sas": 0.9796,
+   "amr": 0.9424,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs3811801",
+   "chrom": "4",
+   "pos_grch37": 100244319,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0,
+   "eur": 0.0,
+   "eas": 0.5099,
+   "sas": 0.0,
+   "amr": 0.0,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs7657799",
+   "chrom": "4",
+   "pos_grch37": 105375423,
+   "ref": "T",
+   "alt": "G",
+   "afr": 0.7943,
+   "eur": 0.0219,
+   "eas": 0.1637,
+   "sas": 0.0695,
+   "amr": 0.0562,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2702414",
+   "chrom": "4",
+   "pos_grch37": 179399523,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0552,
+   "eur": 0.0845,
+   "eas": 0.3919,
+   "sas": 0.1524,
+   "amr": 0.3573,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs316598",
+   "chrom": "5",
+   "pos_grch37": 2364626,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9675,
+   "eur": 0.2734,
+   "eas": 0.5893,
+   "sas": 0.4785,
+   "amr": 0.415,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs870347",
+   "chrom": "5",
+   "pos_grch37": 6845035,
+   "ref": "A",
+   "alt": "C",
+   "afr": 0.0666,
+   "eur": 0.0726,
+   "eas": 0.4544,
+   "sas": 0.1462,
+   "amr": 0.3516,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs16891982",
+   "chrom": "5",
+   "pos_grch37": 33951693,
+   "ref": "C",
+   "alt": "G",
+   "afr": 0.0356,
+   "eur": 0.9384,
+   "eas": 0.006,
+   "sas": 0.0593,
+   "amr": 0.464,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs37369",
+   "chrom": "5",
+   "pos_grch37": 35037115,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.6309,
+   "eur": 0.0865,
+   "eas": 0.5744,
+   "sas": 0.2515,
+   "amr": 0.3242,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs6451722",
+   "chrom": "5",
+   "pos_grch37": 43711378,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.8767,
+   "eur": 0.2087,
+   "eas": 0.2183,
+   "sas": 0.2178,
+   "amr": 0.2104,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs12657828",
+   "chrom": "5",
+   "pos_grch37": 79085726,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.2859,
+   "eur": 0.1064,
+   "eas": 0.1994,
+   "sas": 0.1575,
+   "amr": 0.3718,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs6556352",
+   "chrom": "5",
+   "pos_grch37": 155471714,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.9675,
+   "eur": 0.325,
+   "eas": 0.5625,
+   "sas": 0.4233,
+   "amr": 0.4424,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1500127",
+   "chrom": "5",
+   "pos_grch37": 165739982,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.4977,
+   "eur": 0.0746,
+   "eas": 0.3234,
+   "sas": 0.1043,
+   "amr": 0.3199,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs7722456",
+   "chrom": "5",
+   "pos_grch37": 170202984,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.6679,
+   "eur": 0.7863,
+   "eas": 0.9712,
+   "sas": 0.9018,
+   "amr": 0.8559,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs6422347",
+   "chrom": "5",
+   "pos_grch37": 177863083,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.8525,
+   "eur": 0.0835,
+   "eas": 0.378,
+   "sas": 0.2393,
+   "amr": 0.1787,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1040045",
+   "chrom": "6",
+   "pos_grch37": 4747159,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.1445,
+   "eur": 0.7197,
+   "eas": 0.9286,
+   "sas": 0.8722,
+   "amr": 0.7968,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2504853",
+   "chrom": "6",
+   "pos_grch37": 12535111,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9402,
+   "eur": 0.2913,
+   "eas": 0.2837,
+   "sas": 0.3763,
+   "amr": 0.4597,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs7745461",
+   "chrom": "6",
+   "pos_grch37": 21911616,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.6543,
+   "eur": 0.8787,
+   "eas": 0.2589,
+   "sas": 0.6963,
+   "amr": 0.6499,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2397060",
+   "chrom": "6",
+   "pos_grch37": 51611470,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.7746,
+   "eur": 0.1461,
+   "eas": 0.1974,
+   "sas": 0.2239,
+   "amr": 0.1888,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs192655",
+   "chrom": "6",
+   "pos_grch37": 90518278,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.6014,
+   "eur": 0.9145,
+   "eas": 0.3294,
+   "sas": 0.7515,
+   "amr": 0.6124,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3823159",
+   "chrom": "6",
+   "pos_grch37": 136482727,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.8548,
+   "eur": 0.0199,
+   "eas": 0.1101,
+   "sas": 0.0665,
+   "amr": 0.2666,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs4463276",
+   "chrom": "6",
+   "pos_grch37": 145055331,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.9123,
+   "eur": 0.2286,
+   "eas": 0.8681,
+   "sas": 0.4857,
+   "amr": 0.6239,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4458655",
+   "chrom": "6",
+   "pos_grch37": 163221792,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.3956,
+   "eur": 0.1292,
+   "eas": 0.1429,
+   "sas": 0.1697,
+   "amr": 0.3833,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1871428",
+   "chrom": "6",
+   "pos_grch37": 168665760,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.9644,
+   "eur": 0.3559,
+   "eas": 0.8075,
+   "sas": 0.5961,
+   "amr": 0.6441,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs731257",
+   "chrom": "7",
+   "pos_grch37": 12669251,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0174,
+   "eur": 0.1541,
+   "eas": 0.3472,
+   "sas": 0.1462,
+   "amr": 0.3934,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs917115",
+   "chrom": "7",
+   "pos_grch37": 28172586,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.7693,
+   "eur": 0.2356,
+   "eas": 0.9673,
+   "sas": 0.545,
+   "amr": 0.5072,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs32314",
+   "chrom": "7",
+   "pos_grch37": 32179124,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.7186,
+   "eur": 0.7237,
+   "eas": 0.3978,
+   "sas": 0.6288,
+   "amr": 0.4928,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2330442",
+   "chrom": "7",
+   "pos_grch37": 42380071,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.966,
+   "eur": 0.4016,
+   "eas": 0.2798,
+   "sas": 0.4172,
+   "amr": 0.4885,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4717865",
+   "chrom": "7",
+   "pos_grch37": 73454199,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0053,
+   "eur": 0.0865,
+   "eas": 0.377,
+   "sas": 0.2843,
+   "amr": 0.2767,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs705308",
+   "chrom": "7",
+   "pos_grch37": 97695363,
+   "ref": "C",
+   "alt": "A",
+   "afr": 0.9675,
+   "eur": 0.4901,
+   "eas": 0.8373,
+   "sas": 0.8149,
+   "amr": 0.6888,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs7803075",
+   "chrom": "7",
+   "pos_grch37": 130742066,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.0401,
+   "eur": 0.6899,
+   "eas": 0.1101,
+   "sas": 0.3916,
+   "amr": 0.4251,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs10236187",
+   "chrom": "7",
+   "pos_grch37": 139447377,
+   "ref": "A",
+   "alt": "C",
+   "afr": 0.6233,
+   "eur": 0.0487,
+   "eas": 0.2411,
+   "sas": 0.0562,
+   "amr": 0.3991,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs6464211",
+   "chrom": "7",
+   "pos_grch37": 151873853,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.7549,
+   "eur": 0.17,
+   "eas": 0.3016,
+   "sas": 0.2843,
+   "amr": 0.2392,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs10108270",
+   "chrom": "8",
+   "pos_grch37": 4190793,
+   "ref": "C",
+   "alt": "A",
+   "afr": 0.9062,
+   "eur": 0.2982,
+   "eas": 0.3442,
+   "sas": 0.4796,
+   "amr": 0.245,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3943253",
+   "chrom": "8",
+   "pos_grch37": 13359500,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.3275,
+   "eur": 0.0706,
+   "eas": 0.5992,
+   "sas": 0.1953,
+   "amr": 0.3963,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1471939",
+   "chrom": "8",
+   "pos_grch37": 28941305,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.6906,
+   "eur": 0.7893,
+   "eas": 0.2649,
+   "sas": 0.6002,
+   "amr": 0.5317,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1462906",
+   "chrom": "8",
+   "pos_grch37": 31896592,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.2655,
+   "eur": 0.9742,
+   "eas": 0.994,
+   "sas": 0.9571,
+   "amr": 0.9395,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs12544346",
+   "chrom": "8",
+   "pos_grch37": 86424616,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0446,
+   "eur": 0.6551,
+   "eas": 0.4683,
+   "sas": 0.3067,
+   "amr": 0.4769,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs6990312",
+   "chrom": "8",
+   "pos_grch37": 110602317,
+   "ref": "G",
+   "alt": "T",
+   "afr": 0.6944,
+   "eur": 0.1441,
+   "eas": 0.0169,
+   "sas": 0.3282,
+   "amr": 0.2752,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs2196051",
+   "chrom": "8",
+   "pos_grch37": 122124302,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.9675,
+   "eur": 0.2952,
+   "eas": 0.999,
+   "sas": 0.8108,
+   "amr": 0.6326,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs7844723",
+   "chrom": "8",
+   "pos_grch37": 122908503,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.0204,
+   "eur": 0.5736,
+   "eas": 0.1002,
+   "sas": 0.3323,
+   "amr": 0.366,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2001907",
+   "chrom": "8",
+   "pos_grch37": 140241181,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.0408,
+   "eur": 0.0686,
+   "eas": 0.2004,
+   "sas": 0.0552,
+   "amr": 0.3069,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1871534",
+   "chrom": "8",
+   "pos_grch37": 145639681,
+   "ref": "G",
+   "alt": "C",
+   "afr": 0.9145,
+   "eur": 0.007,
+   "eas": 0.0,
+   "sas": 0.001,
+   "amr": 0.0735,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs1408801",
+   "chrom": "9",
+   "pos_grch37": 12672320,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.5582,
+   "eur": 0.1183,
+   "eas": 0.7708,
+   "sas": 0.409,
+   "amr": 0.4553,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs10511828",
+   "chrom": "9",
+   "pos_grch37": 28628500,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.1127,
+   "eur": 0.0666,
+   "eas": 0.1438,
+   "sas": 0.1104,
+   "amr": 0.281,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3793451",
+   "chrom": "9",
+   "pos_grch37": 71659280,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.0492,
+   "eur": 0.0507,
+   "eas": 0.249,
+   "sas": 0.093,
+   "amr": 0.2118,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2306040",
+   "chrom": "9",
+   "pos_grch37": 93641199,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0628,
+   "eur": 0.0636,
+   "eas": 0.2321,
+   "sas": 0.0613,
+   "amr": 0.3084,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs10513300",
+   "chrom": "9",
+   "pos_grch37": 120130206,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0023,
+   "eur": 0.0586,
+   "eas": 0.2619,
+   "sas": 0.1524,
+   "amr": 0.304,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3814134",
+   "chrom": "9",
+   "pos_grch37": 127267689,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.8328,
+   "eur": 0.0219,
+   "eas": 0.3125,
+   "sas": 0.1227,
+   "amr": 0.0893,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs2073821",
+   "chrom": "9",
+   "pos_grch37": 135933122,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.0053,
+   "eur": 0.0895,
+   "eas": 0.2986,
+   "sas": 0.2127,
+   "amr": 0.2305,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3793791",
+   "chrom": "10",
+   "pos_grch37": 50841704,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.7557,
+   "eur": 0.9264,
+   "eas": 0.7768,
+   "sas": 0.8211,
+   "amr": 0.6772,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4746136",
+   "chrom": "10",
+   "pos_grch37": 75300994,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0129,
+   "eur": 0.1531,
+   "eas": 0.5228,
+   "sas": 0.3691,
+   "amr": 0.3991,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4918664",
+   "chrom": "10",
+   "pos_grch37": 94921065,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.0189,
+   "eur": 0.1233,
+   "eas": 0.8651,
+   "sas": 0.3926,
+   "amr": 0.3963,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs4918842",
+   "chrom": "10",
+   "pos_grch37": 115316812,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0787,
+   "eur": 0.1203,
+   "eas": 0.4653,
+   "sas": 0.1391,
+   "amr": 0.4035,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4880436",
+   "chrom": "10",
+   "pos_grch37": 134650103,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.0038,
+   "eur": 0.0567,
+   "eas": 0.001,
+   "sas": 0.0072,
+   "amr": 0.1643,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs10839880",
+   "chrom": "11",
+   "pos_grch37": 7850316,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.0643,
+   "eur": 0.6292,
+   "eas": 0.4762,
+   "sas": 0.6155,
+   "amr": 0.5922,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1837606",
+   "chrom": "11",
+   "pos_grch37": 15838137,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.6732,
+   "eur": 0.2783,
+   "eas": 0.2649,
+   "sas": 0.4448,
+   "amr": 0.5504,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2946788",
+   "chrom": "11",
+   "pos_grch37": 24010530,
+   "ref": "G",
+   "alt": "T",
+   "afr": 0.1399,
+   "eur": 0.7247,
+   "eas": 0.3383,
+   "sas": 0.6524,
+   "amr": 0.7421,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs174570",
+   "chrom": "11",
+   "pos_grch37": 61597212,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.0091,
+   "eur": 0.16,
+   "eas": 0.5556,
+   "sas": 0.0736,
+   "amr": 0.487,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs11227699",
+   "chrom": "11",
+   "pos_grch37": 66898492,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.6301,
+   "eur": 0.0378,
+   "eas": 0.1409,
+   "sas": 0.0256,
+   "amr": 0.3487,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1079597",
+   "chrom": "11",
+   "pos_grch37": 113296286,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.1657,
+   "eur": 0.1491,
+   "eas": 0.4137,
+   "sas": 0.2883,
+   "amr": 0.2709,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs948028",
+   "chrom": "11",
+   "pos_grch37": 120644447,
+   "ref": "A",
+   "alt": "C",
+   "afr": 0.7451,
+   "eur": 0.173,
+   "eas": 0.1687,
+   "sas": 0.2249,
+   "amr": 0.3228,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2416791",
+   "chrom": "12",
+   "pos_grch37": 11701488,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.0703,
+   "eur": 0.9115,
+   "eas": 0.745,
+   "sas": 0.8446,
+   "amr": 0.67,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1513056",
+   "chrom": "12",
+   "pos_grch37": 17407792,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.3283,
+   "eur": 0.1521,
+   "eas": 0.5258,
+   "sas": 0.3078,
+   "amr": 0.4107,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs214678",
+   "chrom": "12",
+   "pos_grch37": 47676950,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0794,
+   "eur": 0.1014,
+   "eas": 0.1677,
+   "sas": 0.0378,
+   "amr": 0.3516,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs772262",
+   "chrom": "12",
+   "pos_grch37": 56163734,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.8003,
+   "eur": 0.0905,
+   "eas": 0.1597,
+   "sas": 0.1472,
+   "amr": 0.3055,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2070586",
+   "chrom": "12",
+   "pos_grch37": 109277720,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.3926,
+   "eur": 0.1809,
+   "eas": 0.3194,
+   "sas": 0.1892,
+   "amr": 0.451,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2238151",
+   "chrom": "12",
+   "pos_grch37": 112211833,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.966,
+   "eur": 0.3131,
+   "eas": 0.9315,
+   "sas": 0.6912,
+   "amr": 0.4207,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs671",
+   "chrom": "12",
+   "pos_grch37": 112241766,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0015,
+   "eur": 0.0,
+   "eas": 0.1736,
+   "sas": 0.0,
+   "amr": 0.0029,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs1503767",
+   "chrom": "12",
+   "pos_grch37": 118889488,
+   "ref": "T",
+   "alt": "G",
+   "afr": 0.7489,
+   "eur": 0.1431,
+   "eas": 0.5357,
+   "sas": 0.2873,
+   "amr": 0.3199,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs9319336",
+   "chrom": "13",
+   "pos_grch37": 27624356,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.1558,
+   "eur": 0.0656,
+   "eas": 0.6726,
+   "sas": 0.2168,
+   "amr": 0.3718,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs7997709",
+   "chrom": "13",
+   "pos_grch37": 34847737,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.7897,
+   "eur": 0.9443,
+   "eas": 0.3085,
+   "sas": 0.7812,
+   "amr": 0.5879,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1572018",
+   "chrom": "13",
+   "pos_grch37": 41715282,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0635,
+   "eur": 0.832,
+   "eas": 0.3512,
+   "sas": 0.6708,
+   "amr": 0.8098,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs2166624",
+   "chrom": "13",
+   "pos_grch37": 42579985,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0182,
+   "eur": 0.3738,
+   "eas": 0.3968,
+   "sas": 0.3446,
+   "amr": 0.5778,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs7326934",
+   "chrom": "13",
+   "pos_grch37": 49070512,
+   "ref": "G",
+   "alt": "C",
+   "afr": 0.7973,
+   "eur": 0.0298,
+   "eas": 0.0129,
+   "sas": 0.0348,
+   "amr": 0.098,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs9530435",
+   "chrom": "13",
+   "pos_grch37": 75993887,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.1445,
+   "eur": 0.83,
+   "eas": 0.9762,
+   "sas": 0.8865,
+   "amr": 0.7911,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs9522149",
+   "chrom": "13",
+   "pos_grch37": 111827167,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0567,
+   "eur": 0.7634,
+   "eas": 0.0119,
+   "sas": 0.2127,
+   "amr": 0.4294,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1760921",
+   "chrom": "14",
+   "pos_grch37": 20818131,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.6952,
+   "eur": 0.0447,
+   "eas": 0.1944,
+   "sas": 0.1534,
+   "amr": 0.1556,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2357442",
+   "chrom": "14",
+   "pos_grch37": 52607967,
+   "ref": "A",
+   "alt": "C",
+   "afr": 0.1619,
+   "eur": 0.1282,
+   "eas": 0.6766,
+   "sas": 0.3865,
+   "amr": 0.438,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1950993",
+   "chrom": "14",
+   "pos_grch37": 58238687,
+   "ref": "G",
+   "alt": "T",
+   "afr": 0.9334,
+   "eur": 0.3549,
+   "eas": 0.8472,
+   "sas": 0.4141,
+   "amr": 0.5994,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs8021730",
+   "chrom": "14",
+   "pos_grch37": 67886781,
+   "ref": "G",
+   "alt": "T",
+   "afr": 0.7844,
+   "eur": 0.16,
+   "eas": 0.4732,
+   "sas": 0.3783,
+   "amr": 0.4049,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs946918",
+   "chrom": "14",
+   "pos_grch37": 83472868,
+   "ref": "G",
+   "alt": "T",
+   "afr": 0.2073,
+   "eur": 0.1809,
+   "eas": 0.4008,
+   "sas": 0.2515,
+   "amr": 0.4092,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs200354",
+   "chrom": "14",
+   "pos_grch37": 99375321,
+   "ref": "G",
+   "alt": "T",
+   "afr": 0.6641,
+   "eur": 0.171,
+   "eas": 0.749,
+   "sas": 0.365,
+   "amr": 0.5245,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3784230",
+   "chrom": "14",
+   "pos_grch37": 105679055,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.9554,
+   "eur": 0.3936,
+   "eas": 0.0704,
+   "sas": 0.2423,
+   "amr": 0.4928,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1800414",
+   "chrom": "15",
+   "pos_grch37": 28197037,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0008,
+   "eur": 0.0,
+   "eas": 0.5962,
+   "sas": 0.0041,
+   "amr": 0.0,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs12913832",
+   "chrom": "15",
+   "pos_grch37": 28365618,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.028,
+   "eur": 0.6362,
+   "eas": 0.002,
+   "sas": 0.0706,
+   "amr": 0.2017,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs12439433",
+   "chrom": "15",
+   "pos_grch37": 36220035,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.0038,
+   "eur": 0.0437,
+   "eas": 0.005,
+   "sas": 0.0102,
+   "amr": 0.1988,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs735480",
+   "chrom": "15",
+   "pos_grch37": 45152371,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9486,
+   "eur": 0.1074,
+   "eas": 0.4137,
+   "sas": 0.229,
+   "amr": 0.3674,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs1426654",
+   "chrom": "15",
+   "pos_grch37": 48426484,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.9259,
+   "eur": 0.003,
+   "eas": 0.9881,
+   "sas": 0.3149,
+   "amr": 0.4107,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs2899826",
+   "chrom": "15",
+   "pos_grch37": 74734500,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.3676,
+   "eur": 0.0885,
+   "eas": 0.4792,
+   "sas": 0.3558,
+   "amr": 0.4179,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs8035124",
+   "chrom": "15",
+   "pos_grch37": 92105708,
+   "ref": "A",
+   "alt": "C",
+   "afr": 0.7269,
+   "eur": 0.1541,
+   "eas": 0.7837,
+   "sas": 0.4407,
+   "amr": 0.4827,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4984913",
+   "chrom": "16",
+   "pos_grch37": 740466,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.8737,
+   "eur": 0.2952,
+   "eas": 0.7312,
+   "sas": 0.4581,
+   "amr": 0.4597,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4781011",
+   "chrom": "16",
+   "pos_grch37": 10975311,
+   "ref": "T",
+   "alt": "G",
+   "afr": 0.4281,
+   "eur": 0.7634,
+   "eas": 0.12,
+   "sas": 0.6053,
+   "amr": 0.4741,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2269793",
+   "chrom": "16",
+   "pos_grch37": 19272908,
+   "ref": "T",
+   "alt": "G",
+   "afr": 0.593,
+   "eur": 0.0964,
+   "eas": 0.369,
+   "sas": 0.2955,
+   "amr": 0.3184,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs818386",
+   "chrom": "16",
+   "pos_grch37": 65406708,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9902,
+   "eur": 0.8141,
+   "eas": 0.6022,
+   "sas": 0.9039,
+   "amr": 0.6657,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2966849",
+   "chrom": "16",
+   "pos_grch37": 85183682,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.6672,
+   "eur": 0.8936,
+   "eas": 0.5556,
+   "sas": 0.7628,
+   "amr": 0.6859,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs459920",
+   "chrom": "16",
+   "pos_grch37": 89730827,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.171,
+   "eur": 0.4771,
+   "eas": 0.0159,
+   "sas": 0.1871,
+   "amr": 0.3329,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs1879488",
+   "chrom": "17",
+   "pos_grch37": 1401613,
+   "ref": "A",
+   "alt": "C",
+   "afr": 0.7829,
+   "eur": 0.9254,
+   "eas": 0.5,
+   "sas": 0.8978,
+   "amr": 0.6787,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4411548",
+   "chrom": "17",
+   "pos_grch37": 40658533,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.1899,
+   "eur": 0.2575,
+   "eas": 0.0179,
+   "sas": 0.1503,
+   "amr": 0.2767,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs2593595",
+   "chrom": "17",
+   "pos_grch37": 41056245,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.9478,
+   "eur": 0.2008,
+   "eas": 0.1587,
+   "sas": 0.3098,
+   "amr": 0.3069,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs17642714",
+   "chrom": "17",
+   "pos_grch37": 48726132,
+   "ref": "A",
+   "alt": "T",
+   "afr": 0.0098,
+   "eur": 0.2734,
+   "eas": 0.001,
+   "sas": 0.1299,
+   "amr": 0.196,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs4471745",
+   "chrom": "17",
+   "pos_grch37": 53568884,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.0552,
+   "eur": 0.0547,
+   "eas": 0.129,
+   "sas": 0.0951,
+   "amr": 0.0375,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs2033111",
+   "chrom": "17",
+   "pos_grch37": 53788280,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.5061,
+   "eur": 0.0815,
+   "eas": 0.381,
+   "sas": 0.1442,
+   "amr": 0.3458,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs11652805",
+   "chrom": "17",
+   "pos_grch37": 62987151,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.0582,
+   "eur": 0.8171,
+   "eas": 0.7371,
+   "sas": 0.7945,
+   "amr": 0.7579,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs10512572",
+   "chrom": "17",
+   "pos_grch37": 69512099,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.2088,
+   "eur": 0.1312,
+   "eas": 0.5764,
+   "sas": 0.1748,
+   "amr": 0.3761,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2125345",
+   "chrom": "17",
+   "pos_grch37": 73782191,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9539,
+   "eur": 0.3121,
+   "eas": 0.498,
+   "sas": 0.3497,
+   "amr": 0.3343,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4798812",
+   "chrom": "18",
+   "pos_grch37": 9420504,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.2352,
+   "eur": 0.2952,
+   "eas": 0.3839,
+   "sas": 0.3027,
+   "amr": 0.4712,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4800105",
+   "chrom": "18",
+   "pos_grch37": 19651982,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.2564,
+   "eur": 0.1014,
+   "eas": 0.244,
+   "sas": 0.229,
+   "amr": 0.317,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2042762",
+   "chrom": "18",
+   "pos_grch37": 35277622,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0015,
+   "eur": 0.0487,
+   "eas": 0.0,
+   "sas": 0.0204,
+   "amr": 0.2305,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs7226659",
+   "chrom": "18",
+   "pos_grch37": 40488279,
+   "ref": "G",
+   "alt": "T",
+   "afr": 0.0287,
+   "eur": 0.0308,
+   "eas": 0.6042,
+   "sas": 0.1411,
+   "amr": 0.1873,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs7238445",
+   "chrom": "18",
+   "pos_grch37": 49781544,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.8782,
+   "eur": 0.2266,
+   "eas": 0.379,
+   "sas": 0.2986,
+   "amr": 0.3156,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs881728",
+   "chrom": "18",
+   "pos_grch37": 59333108,
+   "ref": "C",
+   "alt": "A",
+   "afr": 0.1029,
+   "eur": 0.1064,
+   "eas": 0.2599,
+   "sas": 0.2249,
+   "amr": 0.2608,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3916235",
+   "chrom": "18",
+   "pos_grch37": 67578931,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.149,
+   "eur": 0.9602,
+   "eas": 0.996,
+   "sas": 0.9294,
+   "amr": 0.9092,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs4891825",
+   "chrom": "18",
+   "pos_grch37": 67867663,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.1157,
+   "eur": 0.9066,
+   "eas": 0.994,
+   "sas": 0.8814,
+   "amr": 0.8357,
+   "panels": [
+    "Kidd2014",
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs874299",
+   "chrom": "18",
+   "pos_grch37": 75056284,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.1029,
+   "eur": 0.7028,
+   "eas": 0.3621,
+   "sas": 0.409,
+   "amr": 0.4769,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs7251928",
+   "chrom": "19",
+   "pos_grch37": 4077096,
+   "ref": "A",
+   "alt": "C",
+   "afr": 0.8903,
+   "eur": 0.2326,
+   "eas": 0.0129,
+   "sas": 0.2076,
+   "amr": 0.1888,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs8113143",
+   "chrom": "19",
+   "pos_grch37": 33652247,
+   "ref": "C",
+   "alt": "A",
+   "afr": 0.9705,
+   "eur": 0.338,
+   "eas": 0.7192,
+   "sas": 0.7065,
+   "amr": 0.6023,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3745099",
+   "chrom": "19",
+   "pos_grch37": 52901905,
+   "ref": "G",
+   "alt": "A",
+   "afr": 0.1641,
+   "eur": 0.8489,
+   "eas": 0.6677,
+   "sas": 0.7168,
+   "amr": 0.6931,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2532060",
+   "chrom": "19",
+   "pos_grch37": 55614923,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9145,
+   "eur": 0.4056,
+   "eas": 0.754,
+   "sas": 0.6994,
+   "amr": 0.5072,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs6104567",
+   "chrom": "20",
+   "pos_grch37": 10195433,
+   "ref": "T",
+   "alt": "G",
+   "afr": 0.1188,
+   "eur": 0.2903,
+   "eas": 0.5198,
+   "sas": 0.3926,
+   "amr": 0.4971,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs3907047",
+   "chrom": "20",
+   "pos_grch37": 54000914,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.0061,
+   "eur": 0.0527,
+   "eas": 0.5536,
+   "sas": 0.227,
+   "amr": 0.268,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs310644",
+   "chrom": "20",
+   "pos_grch37": 62159504,
+   "ref": "T",
+   "alt": "C",
+   "afr": 0.9062,
+   "eur": 0.0716,
+   "eas": 0.0357,
+   "sas": 0.407,
+   "amr": 0.1254,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs2835370",
+   "chrom": "21",
+   "pos_grch37": 37885625,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.5272,
+   "eur": 0.9095,
+   "eas": 0.5873,
+   "sas": 0.7843,
+   "amr": 0.6527,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs1296819",
+   "chrom": "22",
+   "pos_grch37": 18076546,
+   "ref": "C",
+   "alt": "A",
+   "afr": 0.761,
+   "eur": 0.2187,
+   "eas": 0.1607,
+   "sas": 0.1227,
+   "amr": 0.2493,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs4821004",
+   "chrom": "22",
+   "pos_grch37": 32366359,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.8775,
+   "eur": 0.4135,
+   "eas": 0.1617,
+   "sas": 0.3804,
+   "amr": 0.428,
+   "panels": [
+    "Kosoy2009"
+   ]
+  },
+  {
+   "rsid": "rs2024566",
+   "chrom": "22",
+   "pos_grch37": 41697338,
+   "ref": "A",
+   "alt": "G",
+   "afr": 0.1142,
+   "eur": 0.327,
+   "eas": 0.0754,
+   "sas": 0.3753,
+   "amr": 0.5692,
+   "panels": [
+    "Kidd2014"
+   ]
+  },
+  {
+   "rsid": "rs5768007",
+   "chrom": "22",
+   "pos_grch37": 48207872,
+   "ref": "C",
+   "alt": "T",
+   "afr": 0.0076,
+   "eur": 0.1064,
+   "eas": 0.5109,
+   "sas": 0.3865,
+   "amr": 0.3876,
+   "panels": [
+    "Kosoy2009"
+   ]
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 """
 SuSiE Fine-Mapper — Statistical fine-mapping of GWAS loci.
 
-Implements Approximate Bayes Factors (ABF, Wakefield 2009) in pure
+Implements Approximate Bayes Factors (ABF, Wakefield 2008) in pure
 Python/numpy. SuSiE (Wang et al. 2020) is delegated to the sushie package
 (mancusolab/sushie); install it with `uv sync --extra fine-mapping`.
 
@@ -44,9 +44,10 @@ if str(_PROJECT_ROOT) not in sys.path:
 if str(_SKILL_DIR) not in sys.path:
     sys.path.insert(0, str(_SKILL_DIR))
 
-from fine_mapping_core.io import load_sumstats, load_ld
+from fine_mapping_core.io import ld_mismatch_warning, load_ld, load_sumstats
 from fine_mapping_core.abf import compute_abf
 from fine_mapping_core.susie import run_susie
+from fine_mapping_core.susie_inf import cred_inf, run_susie_inf
 from fine_mapping_core.credible_sets import build_credible_sets_susie, build_credible_set_abf
 from fine_mapping_core.report import (
     generate_markdown, write_tables, generate_figures, DISCLAIMER,
@@ -61,6 +62,11 @@ try:
     _HAS_COMMON = True
 except ImportError:
     _HAS_COMMON = False
+
+
+SKILL_VERSION = "0.4.0"
+METHODS = ("auto", "abf", "susie", "susie-inf")
+GENOME_WIDE_Z = 5.45  # two-sided P = 5e-8
 
 
 # ---------------------------------------------------------------------------
@@ -174,11 +180,14 @@ def run_finemapping(
     make_figures: bool = True,
     gene_track: bool = False,
     demo: bool = False,
+    method: str = "auto",
+    n: Optional[int] = None,
 ) -> dict:
     """Run the full fine-mapping pipeline.
 
     Returns a results dict with keys: method, pip, credible_sets, params.
     """
+    method_arg = method
     if coverage <= 0 or coverage > 1:
         raise ValueError("Coverage must be in (0, 1], got %s" % coverage)
     if min_purity < 0 or min_purity > 1:
@@ -186,7 +195,14 @@ def run_finemapping(
     # The SuSiE path is stricter than the ABF path: sushie needs both values in
     # the OPEN interval. Check here, before loading sumstats and LD, so the user
     # gets the message in a second rather than after the data is read.
-    susie_path = demo or ld_path is not None
+    if method not in METHODS:
+        raise ValueError(f"method must be one of {', '.join(METHODS)}; got {method!r}")
+    if method in ("susie", "susie-inf") and not demo and ld_path is None:
+        raise ValueError(f"--method {method} needs an LD matrix (--ld). Without one only ABF can be run.")
+    if n is not None and n <= 0:
+        raise ValueError(f"Sample size must be positive, got {n}")
+    has_ld = demo or ld_path is not None
+    susie_path = has_ld and method != "abf"
     # `coverage <= 0` already raised above, so only the upper endpoint is left
     # to reject here; spelling it `not 0 < coverage < 1` would be a comparison
     # that can never fire (CodeQL py/redundant-comparison).
@@ -201,8 +217,6 @@ def run_finemapping(
             "(sushie constraint); got %s." % min_purity
         )
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-
     # --- Step 1: Load data ---
     if demo:
         print("  Generating synthetic demo locus (200 variants, 2 causal signals)...")
@@ -211,22 +225,64 @@ def run_finemapping(
     else:
         print(f"  Loading sumstats: {sumstats_path}")
         df = load_sumstats(sumstats_path, chr_=chr_, start=start, end=end)
-        input_label = str(sumstats_path)
+        input_label = Path(sumstats_path).name
 
         R = None
         if ld_path:
             print(f"  Loading LD matrix: {ld_path}")
-            R = load_ld(ld_path, len(df))
+            R = load_ld(ld_path, len(df), rsids=df["rsid"].tolist(), notes=df.attrs["notes"])
 
     if len(df) == 0:
         raise ValueError("No variants remain after filtering. Check locus window parameters.")
 
+    output_dir.mkdir(parents=True, exist_ok=True)
+    notes: list[str] = list(df.attrs.get("notes", []))
+    df.attrs = {}
     print(f"  Variants: {len(df):,}")
 
+    has_n = "n" in df.columns and df["n"].notna().any()
+    if n is not None:
+        df["n"] = n
+    elif not has_n and (susie_path or not ("se" in df.columns and df["se"].notna().all())):
+        notes.append("No sample size was given, so 10,000 was assumed. PIPs depend on it: pass --n.")
+    if df["z"].abs().max() < GENOME_WIDE_Z:
+        notes.append(f"No variant reaches genome-wide significance (largest |z| = {df['z'].abs().max():.2f}; "
+                     "P < 5e-8 needs 5.45). "
+                     + ("ABF assumes that one variant here is causal and always returns a credible set, so this one "
+                        "is not evidence of a signal." if not susie_path else
+                        "Any credible set below rests on weak evidence."))
+    if R is not None and susie_path:
+        mismatch = ld_mismatch_warning(df["z"].values, R)
+        if mismatch:
+            notes.append(mismatch)
+
     # --- Step 2: Fine-mapping ---
-    if R is not None:
+    n_eff = int(df["n"].median()) if "n" in df.columns and df["n"].notna().any() else 10_000
+    if susie_path and method == "susie-inf":
+        print(f"  Method: SuSiE-inf (L={max_signals}, coverage={coverage:.0%})")
+        fit = run_susie_inf(z=df["z"].values, R=R, n=n_eff, L=min(max_signals, len(df)), est_tausq=True)
+        method_name = "SuSiE-inf"
+        params = {
+            "L": max_signals, "coverage": coverage, "min_purity": min_purity,
+            "converged": fit["converged"], "n_iter": fit["n_iter"], "max_iter": 100, "n_eff": n_eff,
+            "sigmasq": fit["sigmasq"], "tausq": fit["tausq"],
+            "engine": "clawbio susie_inf", "engine_version": SKILL_VERSION,
+        }
+        # An effect that found nothing keeps part of its weight on "no effect" and never
+        # reaches the coverage, so it has no credible set.
+        real = [l for l in range(fit["alpha"].shape[1]) if fit["alpha"][:, l].sum() >= coverage]
+        kept: dict[tuple, int] = {}  # one effect per distinct set
+        for l in real:
+            for cs in cred_inf(fit["alpha"][:, [l]], R, coverage, min_purity):
+                kept.setdefault(tuple(cs), l)
+        # PIPs over the kept effects only, as on the SuSiE path. Each empty effect otherwise
+        # adds about 1/p everywhere: 0.25 for every variant of a 30-variant null locus.
+        alpha = fit["alpha"][:, list(kept.values())].T
+        df["pip"] = 1.0 - np.prod(1.0 - alpha, axis=0)
+        credible_sets = build_credible_sets_susie(
+            alpha=alpha, df=df, R=R, coverage=coverage, min_purity=min_purity)
+    elif susie_path:
         print(f"  Method: SuSiE (L={max_signals}, coverage={coverage:.0%})")
-        n_eff = int(df["n"].median()) if "n" in df.columns and df["n"].notna().any() else 10_000
         result = run_susie(
             z=df["z"].values,
             R=R,
@@ -237,7 +293,7 @@ def run_finemapping(
             coverage=coverage,
         )
         pip = result["pip"]
-        method = "SuSiE"
+        method_name = "SuSiE"
         params = {
             "L": max_signals,
             "coverage": coverage,
@@ -263,23 +319,29 @@ def run_finemapping(
             coverage=coverage, min_purity=min_purity,
         )
     else:
-        print(f"  Method: ABF (no LD matrix; W={w})")
+        print(f"  Method: ABF (one causal variant assumed; W={w})")
         pip = compute_abf(df, w=w)
-        method = "ABF"
+        method_name = "ABF"
         params = {"coverage": coverage, "w": w}
         df["pip"] = pip
         credible_sets = build_credible_set_abf(pip=pip, df=df, coverage=coverage)
+
+    method = method_name
 
     # --- Step 3: Annotate CS membership ---
     df["cs_membership"] = ""
     for cs in credible_sets:
         for v in cs["variants"]:
             mask = df["rsid"] == v["rsid"]
-            df.loc[mask, "cs_membership"] = cs["cs_id"]
+            df.loc[mask, "cs_membership"] = df.loc[mask, "cs_membership"].map(
+                lambda have, cs_id=cs["cs_id"]: f"{have};{cs_id}" if have else cs_id)
 
     # Print summary
     print(f"\n  Results:")
-    print(f"    Lead variant: {df.loc[df['pip'].idxmax(), 'rsid']} (PIP = {df['pip'].max():.4f})")
+    # All PIPs are 0 when SuSiE keeps no signal; the first row is not a lead variant then.
+    has_lead = bool(df["pip"].max() > 0)
+    lead_rsid = str(df.loc[df["pip"].idxmax(), "rsid"]) if has_lead else None
+    print(f"    Lead variant: {lead_rsid} (PIP = {df['pip'].max():.4f})" if has_lead else "    Lead variant: none")
     print(f"    Credible sets: {len(credible_sets)}")
     for cs in credible_sets:
         purity_str = f", purity={cs['purity']:.3f}" if cs.get("purity") is not None else ""
@@ -288,11 +350,13 @@ def run_finemapping(
               f"coverage={cs['coverage']*100:.1f}%{purity_str}{flag}")
     print(f"    Variants with PIP ≥ 0.5: {(df['pip'] >= 0.5).sum()}")
     print(f"    Variants with PIP ≥ 0.1: {(df['pip'] >= 0.1).sum()}")
+    for note in notes:
+        print(f"    WARNING: {note}")
     print()
 
     # --- Step 4: Write outputs ---
     print("  Writing report...")
-    report_md = generate_markdown(df, credible_sets, method, params, input_path=input_label)
+    report_md = generate_markdown(df, credible_sets, method, params, input_path=input_label, warnings_=notes)
     (output_dir / "report.md").write_text(report_md)
 
     print("  Writing tables...")
@@ -308,11 +372,12 @@ def run_finemapping(
         "params": params,
         "n_variants": len(df),
         "n_credible_sets": len(credible_sets),
-        "lead_rsid": str(df.loc[df["pip"].idxmax(), "rsid"]),
+        "lead_rsid": lead_rsid,
         "lead_pip": float(df["pip"].max()),
         "credible_sets": credible_sets,
         "pip_above_0_1": int((df["pip"] >= 0.1).sum()),
         "pip_above_0_5": int((df["pip"] >= 0.5).sum()),
+        "warnings": notes,
     }
     (output_dir / "fine_mapping.json").write_text(json.dumps(results, indent=2, default=str))
 
@@ -320,7 +385,7 @@ def run_finemapping(
         write_result_json(
             output_dir=output_dir,
             skill="fine-mapping",
-            version="0.1.0",
+            version=SKILL_VERSION,
             summary={
                 "method": method,
                 "n_variants": len(df),
@@ -336,7 +401,7 @@ def run_finemapping(
     written.append(write_portable_commands_sh(
         output_dir,
         _build_cmd(sumstats_path, ld_path, output_dir, chr_, start, end, max_signals,
-                   coverage, min_purity, w, demo, make_figures, gene_track),
+                   coverage, min_purity, w, demo, make_figures, gene_track, method_arg, n),
         repo_root=_PROJECT_ROOT,
     ))
     pip_deps = ["numpy>=1.24", "scipy>=1.10", "pandas>=1.5", "matplotlib>=3.7"]
@@ -353,7 +418,7 @@ def run_finemapping(
 
 
 def _build_cmd(sumstats_path, ld_path, output_dir, chr_, start, end, max_signals,
-               coverage, min_purity, w, demo, make_figures, gene_track) -> ReproCommand:
+               coverage, min_purity, w, demo, make_figures, gene_track, method="auto", n=None) -> ReproCommand:
     args: list = []
     if demo:
         args.append("--demo")
@@ -361,7 +426,6 @@ def _build_cmd(sumstats_path, ld_path, output_dir, chr_, start, end, max_signals
         args += ["--sumstats", ReproPath(Path(sumstats_path).resolve(), "repo_root")]
         if ld_path:
             args += ["--ld", ReproPath(Path(ld_path).resolve(), "repo_root")]
-    # Record exactly what was passed; load_sumstats decides whether a partial window applies.
     for flag, value in (("--chr", chr_), ("--start", start), ("--end", end)):
         if value is not None:
             args += [flag, str(value)]
@@ -371,6 +435,10 @@ def _build_cmd(sumstats_path, ld_path, output_dir, chr_, start, end, max_signals
         "--min-purity", str(min_purity),
         "--prior-variance", str(w),
     ]
+    if method != "auto":
+        args += ["--method", method]
+    if n is not None:
+        args += ["--n", str(n)]
     if not make_figures:
         args.append("--no-figures")
     if gene_track:
@@ -392,7 +460,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="SuSiE Fine-Mapper — statistical fine-mapping of GWAS loci"
     )
-    parser.add_argument("--sumstats", help="GWAS summary statistics file (TSV/CSV/TXT)")
+    parser.add_argument("--input", "--sumstats", dest="sumstats", help="GWAS summary statistics file (TSV/CSV/TXT)")
     parser.add_argument("--ld", help="Pre-computed LD matrix (.npy or .tsv)")
     parser.add_argument("--output", "-o", required=True, help="Output directory")
     parser.add_argument("--demo", action="store_true",
@@ -400,14 +468,17 @@ def main():
     parser.add_argument("--chr", dest="chr_", help="Chromosome for locus filter (e.g. 1)")
     parser.add_argument("--start", type=int, help="Start position for locus filter")
     parser.add_argument("--end", type=int, help="End position for locus filter")
+    parser.add_argument("--method", choices=METHODS, default="auto",
+                        help="auto = SuSiE with an LD matrix, ABF without (default)")
+    parser.add_argument("--n", type=int, help="Sample size, if the file has no 'n' column")
     parser.add_argument("--max-signals", type=int, default=10,
                         help="Max causal signals L for SuSiE (default: 10)")
     parser.add_argument("--coverage", type=float, default=0.95,
                         help="Credible set coverage threshold (default: 0.95)")
     parser.add_argument("--min-purity", type=float, default=0.5,
-                        help="Min average pairwise |r| within CS (default: 0.5)")
+                        help="Min pairwise |r| within CS (default: 0.5)")
     parser.add_argument("--prior-variance", type=float, default=0.04,
-                        help="Prior variance W for ABF (default: 0.04, Wakefield 2009); "
+                        help="Prior variance W for ABF (default: 0.04); "
                              "the SuSiE engine estimates effect variances itself")
     parser.add_argument("--no-figures", action="store_true", help="Skip figure generation")
     parser.add_argument("--gene-track", action="store_true",
@@ -424,6 +495,14 @@ def main():
     print("=" * 60)
     print()
 
+    try:
+        _run_from_args(args)
+    except (ValueError, FileNotFoundError, ImportError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(2)
+
+
+def _run_from_args(args: argparse.Namespace) -> None:
     run_finemapping(
         sumstats_path=Path(args.sumstats) if args.sumstats else None,
         ld_path=Path(args.ld) if args.ld else None,
@@ -438,6 +517,8 @@ def main():
         make_figures=not args.no_figures,
         gene_track=args.gene_track,
         demo=args.demo,
+        method=args.method,
+        n=args.n,
     )
 
 

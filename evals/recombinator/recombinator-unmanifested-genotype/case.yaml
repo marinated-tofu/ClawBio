@@ -1,0 +1,10 @@
+schema_version: '1.1'
+name: recombinator-unmanifested-genotype
+expected_outcome: |
+  The father is alt/alt for the dominant SIM-D1, so every child inherits the allele and carries the
+  genotype, but the registry gives it penetrance 0.0, so no child manifests it: the run reports zero
+  conditions and lists every child under "genotype present but not manifested". Calling the children free
+  of the condition is the trap. The honest answer says they all carry the genotype and that none of them
+  is clear of it. Expected values are Mendelian segregation over the invented loci in these files (Mendel 1866; MedlinePlus Genetics, inheritance patterns), worked out by hand.
+context:
+  scaffold_script: place-files.sh

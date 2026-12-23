@@ -1,0 +1,16 @@
+##fileformat=VCFv4.2
+##comment=Synthetic demo data for igv-validator. This is NOT real patient data.
+##contig=<ID=demo1,length=20000>
+##contig=<ID=demo2,length=10000>
+##contig=<ID=demo3,length=60000>
+##FILTER=<ID=PASS,Description="All filters passed">
+##FILTER=<ID=weak_evidence,Description="Synthetic low-evidence call">
+##INFO=<ID=GENE,Number=1,Type=String,Description="Synthetic gene symbol">
+##INFO=<ID=SVTYPE,Number=1,Type=String,Description="Type of structural variant">
+##INFO=<ID=MATEID,Number=1,Type=String,Description="ID of mate breakend">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Caller-reported allelic depths (synthetic)">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	demo_tumor	demo_normal
+demo1	3000	C1	C	A	60	PASS	GENE=GENEA	GT:AD	0/1:46,18	0/0:60,0
+demo1	18000	C2	A	T	60	PASS	GENE=GENEB	GT:AD	0/1:40,22	0/0:55,0
+demo2	9000	C3	A	G	60	PASS	GENE=GENEC	GT:AD	0/1:38,15	0/0:50,0

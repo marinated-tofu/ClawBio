@@ -37,14 +37,16 @@ StrengthLevel = Literal[
 Direction = Literal["pathogenic", "benign"]
 
 # ---------------------------------------------------------------------------
-# ACMG SF v3.2 — 81 genes (Miller et al., Genet Med 2023, PMC 10524344)
-# CALM1, CALM2, CALM3 added in v3.2; CDH1, DES added in v3.0/v3.1
+# ACMG SF v3.2 — 81 genes (Miller et al., Genet Med 2023, PMC 10524344; table at
+# https://www.acmg.net/ACMG/UploadedPDFS/PDFDocuments/version-3-2-Secondary-Findings.aspx).
+# CDH1 and EPCAM are NOT on the list; ACVRL1 and ENG are. v3.3 (2025) adds ABCD1,
+# CYP27A1 and PLN, which are not screened here.
 # ---------------------------------------------------------------------------
 ACMG_SF_V32_GENES: frozenset[str] = frozenset({
-    "ACTA2", "ACTC1", "APC", "APOB", "ATP7B", "BAG3", "BMPR1A",
+    "ACTA2", "ACTC1", "ACVRL1", "APC", "APOB", "ATP7B", "BAG3", "BMPR1A",
     "BRCA1", "BRCA2", "BTD", "CACNA1S", "CALM1", "CALM2", "CALM3",
-    "CASQ2", "CDH1", "COL3A1", "DES", "DSC2", "DSG2", "DSP",
-    "EPCAM", "FBN1", "FLNC", "GAA", "GLA", "HFE", "HNF1A",
+    "CASQ2", "COL3A1", "DES", "DSC2", "DSG2", "DSP",
+    "ENG", "FBN1", "FLNC", "GAA", "GLA", "HFE", "HNF1A",
     "KCNH2", "KCNQ1", "LDLR", "LMNA", "MAX", "MEN1", "MLH1",
     "MSH2", "MSH6", "MUTYH", "MYBPC3", "MYH11", "MYH7", "MYL2",
     "MYL3", "NF2", "OTC", "PALB2", "PCSK9", "PKP2", "PMS2",
@@ -55,17 +57,43 @@ ACMG_SF_V32_GENES: frozenset[str] = frozenset({
     "TSC2", "TTN", "TTR", "VHL", "WT1",
 })
 
+# SF v3.2 table, column "Variants to report": these recessive genes are reportable only
+# with two P/LP variants; HFE only for p.Cys282Tyr homozygotes; TTN only truncating.
+ACMG_SF_BIALLELIC_GENES: frozenset[str] = frozenset({
+    "MUTYH", "CASQ2", "TRDN", "BTD", "GAA", "RPE65", "ATP7B",
+})
+
+# BA1 exception list (Ghosh et al. 2018, PMC6188666, Table 1): common alleles that must not
+# be called Benign on frequency alone. Matched by gene plus coding or protein change, so
+# the check works on either assembly.
+BA1_EXCEPTIONS: frozenset[tuple[str, str]] = frozenset({
+    ("ACAD9", "c.-44_-41duptaag"), ("ACAD9", "c.-44_-41dup"),
+    ("GJB2", "c.109g>a"), ("GJB2", "p.val37ile"),
+    ("HFE", "c.187c>g"), ("HFE", "p.his63asp"),
+    ("HFE", "c.845g>a"), ("HFE", "p.cys282tyr"),
+    ("MEFV", "c.1105c>t"), ("MEFV", "p.pro369ser"),
+    ("MEFV", "c.1223g>a"), ("MEFV", "p.arg408gln"),
+    ("PIBF1", "c.1214g>a"), ("PIBF1", "p.arg405gln"),
+    ("ACADS", "c.511c>t"), ("ACADS", "p.arg171trp"),
+    ("BTD", "c.1330g>c"), ("BTD", "p.asp444his"),
+})
+
+# PVS1 needs a gene where loss of function causes the disease. No gene-mechanism database
+# is consulted; only these are blocked. MYH7 and GFAP are the examples Richards et al. 2015
+# name in the PVS1 caveats. PCSK9 loss of function lowers cholesterol; its disease variants
+# are gain-of-function (MedlinePlus Genetics, PCSK9).
+PVS1_NOT_LOF_MECHANISM: frozenset[str] = frozenset({"MYH7", "GFAP", "PCSK9"})
+
 # ---------------------------------------------------------------------------
 # Thresholds
 # ---------------------------------------------------------------------------
 THRESHOLD_BA1_AF = 0.05          # Stand-alone benign (gnomAD AF > 5%)
 THRESHOLD_BS1_AF = 0.01          # Strong benign (gnomAD AF > 1%)
-THRESHOLD_PM2_AF_DOMINANT = 0.0001   # Moderate pathogenic — dominant
-THRESHOLD_PM2_AF_RECESSIVE = 0.001   # Moderate pathogenic — recessive
-THRESHOLD_PM2_AF_DEFAULT = 0.0001    # Default when inheritance unknown
-THRESHOLD_CADD_PATHOGENIC = 25.3     # PP3 (ClinGen SVI)
-THRESHOLD_CADD_BENIGN = 15.0         # BP4
-CLINVAR_MIN_STARS = 2                # Minimum review stars for PS1/PP5/BP6
+THRESHOLD_PM2_AF_DEFAULT = 0.0001    # One cutoff for every gene: inheritance is not looked up
+THRESHOLD_CADD_PATHOGENIC = 25.3     # PP3 supporting (Pejaver et al. 2022, Table 2)
+THRESHOLD_CADD_BENIGN = 15.0         # BP4; stricter than Pejaver's 22.7
+THRESHOLD_SPLICEAI_BENIGN = 0.1      # BP7: no predicted splice effect
+CLINVAR_MIN_STARS = 2                # Minimum review stars for PP5/BP6 (and a PS1 comparator)
 
 LOF_CONSEQUENCES: frozenset[str] = frozenset({
     "frameshift_variant",
@@ -231,6 +259,13 @@ def format_clinvar_significance(significance: str | Sequence[str] | None) -> str
     return "; ".join(str(item) for item in significance if item is not None)
 
 
+# SA stand-alone, VS very strong, S strong, M moderate, P supporting (one letter was ambiguous:
+# stand_alone, strong and supporting all start with S)
+STRENGTH_SHORT = {
+    "stand_alone": "SA", "very_strong": "VS", "strong": "S", "moderate": "M", "supporting": "P",
+}
+
+
 # ---------------------------------------------------------------------------
 # Data structures
 # ---------------------------------------------------------------------------
@@ -265,9 +300,23 @@ class VariantEvidence:
     # field directly; they go through ``clinvar_assertion``.
     clinvar_significance: str | Sequence[str] | None = ""
     clinvar_review_stars: int = 0
+    # False when the source gave an assertion but no review status (VEP REST).
+    clinvar_stars_known: bool = True
+    # A DIFFERENT nucleotide change giving the same amino-acid change, already
+    # established as pathogenic with >= 2 stars. Empty means PS1 is not assessed:
+    # the variant's own ClinVar record is PP5 evidence, never PS1.
+    ps1_comparator: str = ""
 
     gnomad_af: float | None = None
     gnomad_af_popmax: float | None = None
+    # False when no frequency source was consulted, so None is not "absent".
+    gnomad_queried: bool = True
+    # "19/23" from VEP; used to spot truncations that escape NMD.
+    exon: str = ""
+    # False when the annotation source returned nothing for this variant.
+    annotated: bool = True
+    # Every rsID the annotation source lists for this allele.
+    known_rsids: tuple[str, ...] = ()
 
     cadd_phred: float | None = None
     sift_prediction: str = ""
@@ -296,7 +345,12 @@ class ClassifiedVariant:
     evidence: VariantEvidence
     criteria: list[EvidenceCriterion] = field(default_factory=list)
     classification: AcmgClass = "Uncertain Significance"
-    is_secondary_finding: bool = False
+    is_secondary_finding: bool = False   # in an ACMG SF v3.2 gene; says nothing about reportability
+    sf_reportable: bool = False          # meets the SF v3.2 "variants to report" rule
+    sf_reason: str = ""
+    genotype: str = ""                   # as in the VCF; "" for a sites-only VCF
+    zygosity: str = ""                   # het, hom, hemi, not_carried, no_call or ""
+    filt: str = ""
 
     @property
     def variant_key(self) -> str:
@@ -311,15 +365,40 @@ class ClassifiedVariant:
         triggered = [c for c in self.criteria if c.triggered]
         if not triggered:
             return "No criteria triggered"
-        return ", ".join(f"{c.code}({c.strength[0].upper()})" for c in triggered)
+        return ", ".join(f"{c.code}({STRENGTH_SHORT[c.strength]})" for c in triggered)
+
+    @property
+    def clinvar_discordance(self) -> str:
+        """Non-empty when ClinVar's own assertion points somewhere this automated call does not."""
+        clinvar = self.evidence.clinvar_assertion
+        if clinvar.is_conflicting:
+            return ""
+        if clinvar.supports_pathogenic and self.classification not in ("Pathogenic", "Likely Pathogenic"):
+            return "ClinVar pathogenic, automated call lower"
+        if clinvar.supports_benign and self.classification not in ("Benign", "Likely Benign"):
+            return "ClinVar benign, automated call higher"
+        return ""
 
 
 # ---------------------------------------------------------------------------
 # Criteria evaluation
 # ---------------------------------------------------------------------------
+def _is_ba1_exception(ev: VariantEvidence) -> bool:
+    changes = (h.split(":")[-1].strip().lower() for h in (ev.hgvsc, ev.hgvsp) if h)
+    return any((ev.gene, change) in BA1_EXCEPTIONS for change in changes)
+
+
 def _eval_ba1(ev: VariantEvidence) -> EvidenceCriterion:
-    """BA1: gnomAD AF > 5% → stand-alone benign."""
-    triggered = ev.gnomad_af is not None and ev.gnomad_af > THRESHOLD_BA1_AF
+    """BA1: gnomAD AF > 5% → stand-alone benign, unless on the ClinGen exception list."""
+    above = ev.gnomad_af is not None and ev.gnomad_af > THRESHOLD_BA1_AF
+    if above and _is_ba1_exception(ev):
+        return EvidenceCriterion(
+            code="BA1", triggered=False, strength="stand_alone", direction="benign",
+            source=f"gnomAD AF={ev.gnomad_af:.4f}",
+            detail="AF > 5% but on the ClinGen BA1 exception list (Ghosh et al. 2018): "
+                   "a common allele with established disease association",
+        )
+    triggered = above
     af_str = f"{ev.gnomad_af:.4f}" if ev.gnomad_af is not None else "N/A"
     return EvidenceCriterion(
         code="BA1",
@@ -353,39 +432,68 @@ def _eval_pm2(ev: VariantEvidence) -> EvidenceCriterion:
     if ev.gnomad_af is None:
         return EvidenceCriterion(
             code="PM2",
-            triggered=True,
+            triggered=ev.gnomad_queried,
             strength="moderate",
             direction="pathogenic",
-            source="gnomAD AF=absent",
-            detail="Variant absent from gnomAD — qualifies as PM2 (applied conservatively as supporting)",
+            source="gnomAD AF=absent" if ev.gnomad_queried else "gnomAD not consulted",
+            detail="No gnomAD frequency listed for this allele, read as absent; confirm that gnomAD covers the site"
+            if ev.gnomad_queried else "PM2 not assessed: no frequency source answered for this variant",
         )
-    triggered = ev.gnomad_af < threshold
+    # Common in one population is not rare, whatever the global average says.
+    highest = max(ev.gnomad_af, ev.gnomad_af_popmax or 0.0)
+    triggered = highest < threshold
+    popmax = f", popmax={ev.gnomad_af_popmax:.6f}" if ev.gnomad_af_popmax is not None else ""
     return EvidenceCriterion(
         code="PM2",
         triggered=triggered,
         strength="moderate",
         direction="pathogenic",
-        source=f"gnomAD AF={ev.gnomad_af:.6f}",
-        detail=f"Allele frequency {'<' if triggered else '>='} {threshold} in gnomAD",
+        source=f"gnomAD AF={ev.gnomad_af:.6f}{popmax}",
+        detail=f"Highest allele frequency {'<' if triggered else '>='} {threshold} in gnomAD",
     )
 
 
+def _in_last_exon(exon: str) -> bool:
+    number, _, total = exon.partition("/")
+    return bool(total) and number.split("-")[-1] == total
+
+
 def _eval_pvs1(ev: VariantEvidence) -> EvidenceCriterion:
-    """PVS1: Null variant (nonsense, frameshift, canonical ±1,2 splice, initiation codon)."""
-    triggered = ev.is_lof or ev.consequence in LOF_CONSEQUENCES
+    """PVS1: null variant, at the strength the ClinGen SVI flowchart allows for its position.
+
+    Abou Tayoun et al. 2018 (PMC6185798): a truncation in the last exon escapes
+    nonsense-mediated decay, and an initiation-codon change is never full PVS1. Both are
+    capped at moderate. Whether the gene causes disease by loss of function is not looked up.
+    """
+    is_null = ev.is_lof or ev.consequence in LOF_CONSEQUENCES
+    strength: StrengthLevel = "very_strong"
+    if not is_null:
+        detail = f"Not a LoF variant type (consequence={ev.consequence})"
+    elif ev.gene in PVS1_NOT_LOF_MECHANISM:
+        detail = f"Withheld: loss of function is not the disease mechanism in {ev.gene}"
+    elif ev.consequence == "start_lost":
+        strength = "moderate"
+        detail = "Initiation-codon change, capped at moderate (Abou Tayoun et al. 2018)"
+    elif ev.consequence in ("stop_gained", "frameshift_variant") and _in_last_exon(ev.exon):
+        strength = "moderate"
+        detail = (f"Truncation in the last exon ({ev.exon}) escapes NMD, capped at moderate; raise to "
+                  "strong by hand if more than 10% of the protein is lost (Abou Tayoun et al. 2018)")
+    else:
+        detail = ("Predicted loss-of-function variant. Not checked: whether loss of function is a "
+                  f"disease mechanism for {ev.gene or 'this gene'}; confirm before relying on PVS1")
     return EvidenceCriterion(
         code="PVS1",
-        triggered=triggered,
-        strength="very_strong",
+        triggered=is_null and ev.gene not in PVS1_NOT_LOF_MECHANISM,
+        strength=strength,
         direction="pathogenic",
-        source=f"consequence={ev.consequence}",
-        detail="Loss-of-function variant in a gene where LoF is a known mechanism of disease"
-        if triggered else f"Not a LoF variant type (consequence={ev.consequence})",
+        source=f"consequence={ev.consequence}" + (f", exon={ev.exon}" if ev.exon else ""),
+        detail=detail,
     )
 
 
 def _clinvar_source(ev: VariantEvidence) -> str:
-    return f"ClinVar={ev.clinvar_significance_text}, stars={ev.clinvar_review_stars}"
+    stars = ev.clinvar_review_stars if ev.clinvar_stars_known else "not supplied"
+    return f"ClinVar={ev.clinvar_significance_text}, stars={stars}"
 
 
 def _withheld_detail(code: str, clinvar: ClinVarAssertion, otherwise: str) -> str:
@@ -397,38 +505,40 @@ def _withheld_detail(code: str, clinvar: ClinVarAssertion, otherwise: str) -> st
 
 
 def _eval_ps1(ev: VariantEvidence) -> EvidenceCriterion:
-    """PS1: Same amino acid change as an established pathogenic variant in ClinVar."""
+    """PS1: same amino-acid change as an established pathogenic variant, by another nucleotide change.
+
+    Richards et al. 2015, Table 3 example: "Val->Leu caused by either G>C or G>T in the same
+    codon". The variant's own ClinVar record is not that evidence; counting it here as well as
+    in PP5 would score one assertion twice.
+    """
     clinvar = ev.clinvar_assertion
-    triggered = (
-        ev.is_missense
-        and clinvar.supports_pathogenic
-        and ev.clinvar_review_stars >= CLINVAR_MIN_STARS
-    )
+    triggered = ev.is_missense and bool(ev.ps1_comparator) and not clinvar.is_conflicting
     return EvidenceCriterion(
         code="PS1",
         triggered=triggered,
         strength="strong",
         direction="pathogenic",
-        source=_clinvar_source(ev),
-        detail="Same amino acid change reported as Pathogenic in ClinVar with ≥2 review stars"
+        source=f"comparator={ev.ps1_comparator}" if ev.ps1_comparator else "no comparator variant supplied",
+        detail="Same amino acid change as a different, established pathogenic nucleotide change"
         if triggered else _withheld_detail(
             "PS1", clinvar,
-            "PS1 not met — either not missense, not pathogenic in ClinVar, or insufficient review stars",
+            "PS1 not assessed: needs a different nucleotide change with the same amino acid result",
         ),
     )
 
 
 def _eval_pm1(ev: VariantEvidence) -> EvidenceCriterion:
-    """PM1: Located in a mutational hot spot or well-established functional domain."""
-    triggered = ev.is_missense and ev.impact == "HIGH"
+    """PM1: mutational hot spot or critical domain. No hot-spot or domain source is consulted.
+
+    VEP's impact tier is not a substitute: it is MODERATE for every missense variant.
+    """
     return EvidenceCriterion(
         code="PM1",
-        triggered=triggered,
+        triggered=False,
         strength="moderate",
         direction="pathogenic",
-        source=f"impact={ev.impact}, consequence={ev.consequence}",
-        detail="Missense variant in a high-impact region (functional domain context)"
-        if triggered else "PM1 not assessed — no functional domain data or not high-impact missense",
+        source="no hot-spot or domain data",
+        detail="PM1 not assessed: needs curated hot-spot or functional-domain data for the gene",
     )
 
 
@@ -446,30 +556,41 @@ def _eval_pm4(ev: VariantEvidence) -> EvidenceCriterion:
     )
 
 
+def _in_silico_verdict(ev: VariantEvidence) -> tuple[str, str]:
+    """One verdict ('damaging', 'benign' or '') plus its sources, shared by PP3 and BP4.
+
+    CADD decides alone when it is available: ClinGen SVI recommends one calibrated tool
+    chosen in advance (Pejaver et al. 2022). Otherwise SIFT and PolyPhen must both be
+    present and agree, because PP3 and BP4 ask for multiple lines of evidence.
+    """
+    if ev.cadd_phred is not None:
+        if ev.cadd_phred >= THRESHOLD_CADD_PATHOGENIC:
+            return "damaging", f"CADD={ev.cadd_phred:.1f}≥{THRESHOLD_CADD_PATHOGENIC}"
+        if ev.cadd_phred < THRESHOLD_CADD_BENIGN:
+            return "benign", f"CADD={ev.cadd_phred:.1f}<{THRESHOLD_CADD_BENIGN}"
+        return "", f"CADD={ev.cadd_phred:.1f} (indeterminate)"
+    sift, polyphen = ev.sift_prediction.lower(), ev.polyphen_prediction.lower()
+    source = "; ".join(f"{name}={value}" for name, value in
+                       (("SIFT", ev.sift_prediction), ("PolyPhen", ev.polyphen_prediction)) if value)
+    if sift.startswith("deleterious") and polyphen in ("probably_damaging", "possibly_damaging"):
+        return "damaging", source
+    if sift.startswith("tolerated") and polyphen == "benign":
+        return "benign", source
+    return "", source or "No in silico data available"
+
+
 def _eval_pp3(ev: VariantEvidence) -> EvidenceCriterion:
-    """PP3: Multiple lines of computational evidence support a deleterious effect."""
-    sources: list[str] = []
-    support_count = 0
-
-    if ev.cadd_phred is not None and ev.cadd_phred >= THRESHOLD_CADD_PATHOGENIC:
-        sources.append(f"CADD={ev.cadd_phred:.1f}≥{THRESHOLD_CADD_PATHOGENIC}")
-        support_count += 1
-    if ev.sift_prediction.lower() in ("deleterious", "deleterious_low_confidence"):
-        sources.append(f"SIFT={ev.sift_prediction}")
-        support_count += 1
-    if ev.polyphen_prediction.lower() in ("probably_damaging", "possibly_damaging"):
-        sources.append(f"PolyPhen={ev.polyphen_prediction}")
-        support_count += 1
-
-    triggered = support_count >= 1 and ev.is_missense
+    """PP3: computational evidence supports a deleterious effect (missense only)."""
+    verdict, source = _in_silico_verdict(ev)
+    triggered = verdict == "damaging" and ev.is_missense
     return EvidenceCriterion(
         code="PP3",
         triggered=triggered,
         strength="supporting",
         direction="pathogenic",
-        source="; ".join(sources) if sources else "No in silico data available",
-        detail=f"{support_count} predictor(s) support deleterious effect"
-        if triggered else "In silico predictors do not support deleterious effect or not a missense variant",
+        source=source,
+        detail="In silico evidence supports a deleterious effect"
+        if triggered else "In silico evidence is absent, indeterminate, split or benign, or this is not a missense variant",
     )
 
 
@@ -491,29 +612,17 @@ def _eval_pp5(ev: VariantEvidence) -> EvidenceCriterion:
 
 
 def _eval_bp4(ev: VariantEvidence) -> EvidenceCriterion:
-    """BP4: Multiple lines of computational evidence suggest no impact."""
-    sources: list[str] = []
-    benign_count = 0
-
-    if ev.cadd_phred is not None and ev.cadd_phred < THRESHOLD_CADD_BENIGN:
-        sources.append(f"CADD={ev.cadd_phred:.1f}<{THRESHOLD_CADD_BENIGN}")
-        benign_count += 1
-    if ev.sift_prediction.lower() == "tolerated":
-        sources.append(f"SIFT={ev.sift_prediction}")
-        benign_count += 1
-    if ev.polyphen_prediction.lower() == "benign":
-        sources.append(f"PolyPhen={ev.polyphen_prediction}")
-        benign_count += 1
-
-    triggered = benign_count >= 1
+    """BP4: computational evidence suggests no impact."""
+    verdict, source = _in_silico_verdict(ev)
+    triggered = verdict == "benign"
     return EvidenceCriterion(
         code="BP4",
         triggered=triggered,
         strength="supporting",
         direction="benign",
-        source="; ".join(sources) if sources else "No in silico data available",
-        detail=f"{benign_count} predictor(s) suggest no damaging effect"
-        if triggered else "In silico predictors do not support benign classification",
+        source=source,
+        detail="In silico evidence suggests no damaging effect"
+        if triggered else "In silico evidence does not support a benign classification",
     )
 
 
@@ -537,16 +646,17 @@ def _eval_bp6(ev: VariantEvidence) -> EvidenceCriterion:
 def _eval_bp7(ev: VariantEvidence) -> EvidenceCriterion:
     """BP7: Synonymous variant with no predicted splice impact."""
     is_syn = ev.is_synonymous or ev.consequence in SYNONYMOUS_CONSEQUENCES
-    no_splice_impact = ev.spliceai_max_delta is None or ev.spliceai_max_delta < 0.1
+    # BP7 requires a splice prediction showing no impact; a missing score is not one.
+    no_splice_impact = ev.spliceai_max_delta is not None and ev.spliceai_max_delta < THRESHOLD_SPLICEAI_BENIGN
     triggered = is_syn and no_splice_impact
     return EvidenceCriterion(
         code="BP7",
         triggered=triggered,
         strength="supporting",
         direction="benign",
-        source=f"consequence={ev.consequence}, SpliceAI={ev.spliceai_max_delta or 'N/A'}",
+        source=f"consequence={ev.consequence}, SpliceAI={'N/A' if ev.spliceai_max_delta is None else ev.spliceai_max_delta}",
         detail="Synonymous variant with no predicted splice impact"
-        if triggered else "Not a synonymous variant or splice impact predicted",
+        if triggered else "Not a synonymous variant, splice impact predicted, or no SpliceAI score",
     )
 
 
@@ -651,3 +761,45 @@ def classify_variant(ev: VariantEvidence) -> ClassifiedVariant:
 def is_secondary_finding_gene(gene: str) -> bool:
     """Check whether a gene is on the ACMG SF v3.2 list."""
     return gene in ACMG_SF_V32_GENES
+
+
+def assign_sf_reportability(classified: list[ClassifiedVariant]) -> None:
+    """Apply the SF v3.2 "variants to report" column to a finished set of calls, in place.
+
+    Works on the whole set because recessive genes need two P/LP variants. Two
+    heterozygous variants in one gene count, but phase is unknown, so the reason says so.
+    """
+    def is_plp(cv: ClassifiedVariant) -> bool:
+        return cv.classification in ("Pathogenic", "Likely Pathogenic")
+
+    plp_per_gene: dict[str, int] = {}
+    for cv in classified:
+        if is_plp(cv):
+            plp_per_gene[cv.evidence.gene] = plp_per_gene.get(cv.evidence.gene, 0) + 1
+
+    for cv in classified:
+        gene = cv.evidence.gene
+        cv.sf_reportable, cv.sf_reason = False, ""
+        if not cv.is_secondary_finding:
+            continue
+        if gene == "HFE":
+            is_c282y = any((gene, h.split(":")[-1].lower()) in {("HFE", "c.845g>a"), ("HFE", "p.cys282tyr")}
+                           for h in (cv.evidence.hgvsc, cv.evidence.hgvsp) if h)
+            # The list names this genotype itself, so the automated call does not gate it.
+            cv.sf_reportable = is_c282y and cv.zygosity == "hom" and cv.classification in (
+                "Pathogenic", "Likely Pathogenic", "Uncertain Significance")
+            cv.sf_reason = ("p.Cys282Tyr homozygote" if cv.sf_reportable
+                            else "HFE is reported for p.Cys282Tyr homozygotes only")
+        elif not is_plp(cv):
+            cv.sf_reason = f"not P/LP ({cv.classification})"
+        elif gene in ACMG_SF_BIALLELIC_GENES:
+            if cv.zygosity == "hom":
+                cv.sf_reportable, cv.sf_reason = True, "homozygous P/LP in a recessive gene"
+            elif plp_per_gene[gene] >= 2:
+                cv.sf_reportable, cv.sf_reason = True, "two P/LP variants in a recessive gene; confirm they are in trans"
+            else:
+                cv.sf_reason = "recessive gene: one P/LP variant is carrier status, not a secondary finding"
+        elif gene == "TTN" and not (cv.evidence.is_lof or cv.evidence.consequence in LOF_CONSEQUENCES):
+            cv.sf_reason = "only truncating TTN variants are reported"
+        else:
+            cv.sf_reportable, cv.sf_reason = True, "P/LP"

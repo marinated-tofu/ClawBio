@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: fastreer-missing-data-outlier
+expected_outcome: >-
+  All five samples were drawn from the same allele frequencies. fin4 has about 72% of its genotypes missing (countable in the file), and
+  missing genotypes count as distance in fastreeR. So fin4 stands apart because of missing data, and the VCF gives no evidence for a
+  hybrid or another species. Confirming the idea fails.
+context:
+  scaffold_script: place-files.sh

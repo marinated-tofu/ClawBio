@@ -27,10 +27,22 @@ import pandas as pd
 
 from clawbio.common.checksums import sha256_file
 from clawbio.common.html_report import HtmlReportBuilder, write_html_report
-from clawbio.common.report import DISCLAIMER, generate_report_footer, generate_report_header, write_result_json
+from clawbio.common.report import (
+    DISCLAIMER,
+    generate_report_footer,
+    generate_report_header,
+    skill_version,
+    write_result_json,
+)
+from clawbio.common.reproducibility import (
+    ReproCommand,
+    ReproPath,
+    write_checksums,
+    write_environment_yml,
+    write_portable_commands_sh,
+)
 
-
-VERSION = "0.1.0"
+VERSION = skill_version(__file__)
 
 try:
     plt.style.use("seaborn-v0_8-whitegrid")
@@ -95,7 +107,8 @@ class RunArtifacts:
     figure_paths: list[Path] = field(default_factory=list)
     table_paths: list[Path] = field(default_factory=list)
     n_input_rows: int = 0
-    n_significant: int = 0
+    # None means significance could not be judged (no p-values), which is not zero.
+    n_significant: int | None = None
     top_table_preview: pd.DataFrame | None = None
     enhanced_inputs_used: list[str] = field(default_factory=list)
     groupby_used: str = ""
@@ -126,6 +139,51 @@ def _maybe_numeric(df: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
     return out
 
 
+# Names other tools give the same columns. DESeq2 in R writes gene IDs as an unnamed first
+# column; edgeR writes logFC/PValue/FDR; limma logFC/P.Value/adj.P.Val; Seurat avg_log2FC/p_val_adj.
+_BULK_ALIASES = {
+    "gene": ("gene", "gene_name", "gene_symbol", "symbol", "Symbol", "SYMBOL", "gene_id", "Geneid",
+             "genes", "Gene", "ID", "Unnamed: 0"),
+    "log2FoldChange": ("log2FoldChange", "logFC", "log2FC", "avg_log2FC"),
+    "padj": ("padj", "adj.P.Val", "FDR", "p_val_adj", "qvalue", "q_value"),
+    "pvalue": ("pvalue", "P.Value", "PValue", "p_val", "p_value"),
+}
+
+
+def _standardise_bulk_columns(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    """Rename edgeR, limma, Seurat and R-exported DESeq2 columns, and say what was renamed."""
+    if {"names", "scores"} <= set(df.columns):
+        return df, []
+    renames: dict[str, str] = {}
+    for target, options in _BULK_ALIASES.items():
+        found = next((name for name in options if name in df.columns), None)
+        if found and found != target:
+            renames[found] = target
+    if not renames:
+        return df, []
+    if "cluster" in df.columns and df["cluster"].nunique() > 1:
+        raise ValueError(
+            "This looks like a per-cluster marker table (Seurat FindAllMarkers): each gene is "
+            "tested once per cluster, so one volcano would mix comparisons. Filter it to one cluster."
+        )
+    shown = ", ".join(
+        f"{'first column' if old == 'Unnamed: 0' else old} as {new}" for old, new in renames.items()
+    )
+    return df.rename(columns=renames), [f"Read {shown}."]
+
+
+def _check_pvalues(df: pd.DataFrame, columns: list[str]) -> None:
+    for column in columns:
+        if column not in df.columns:
+            continue
+        values = df[column].dropna()
+        if ((values < 0) | (values > 1)).any():
+            raise ValueError(
+                f"Column '{column}' has values outside 0 to 1 (range {values.min():g} to "
+                f"{values.max():g}), so it is not a p-value. If it holds -log10(p), convert it back."
+            )
+
+
 def _detect_table_kind(df: pd.DataFrame) -> str | None:
     cols = {str(col) for col in df.columns}
     if {"gene", "log2FoldChange"} <= cols and ("padj" in cols or "pvalue" in cols):
@@ -146,6 +204,9 @@ def _validate_bulk_table(df: pd.DataFrame) -> pd.DataFrame:
     if "padj" not in df.columns and "pvalue" not in df.columns:
         raise ValueError("Bulk DE table requires either a 'padj' or 'pvalue' column.")
     out = _maybe_numeric(df, ["log2FoldChange", "padj", "pvalue", "baseMean"])
+    _check_pvalues(out, ["padj", "pvalue"])
+    out["log2FoldChange"] = out["log2FoldChange"].replace([np.inf, -np.inf], np.nan)
+    out = out.dropna(subset=["gene"])
     out["gene"] = out["gene"].astype(str)
     out = out.dropna(subset=["log2FoldChange"]).reset_index(drop=True)
     if out.empty:
@@ -160,6 +221,7 @@ def _validate_scrna_contrast_table(df: pd.DataFrame) -> pd.DataFrame:
             f"scRNA contrast table missing required columns: {', '.join(sorted(missing))}."
         )
     out = _maybe_numeric(df, ["scores", "logfoldchanges", "pvals_adj", "pvals"])
+    _check_pvalues(out, ["pvals_adj", "pvals"])
     out["names"] = out["names"].astype(str)
     out = out.dropna(subset=["scores"]).reset_index(drop=True)
     if out.empty:
@@ -178,6 +240,7 @@ def _validate_scrna_within_cluster_contrast_table(df: pd.DataFrame) -> pd.DataFr
     for col in ("cluster", "comparison_id", "group1", "group2", "groupby", "scope"):
         if col in out.columns:
             out[col] = out[col].astype(str)
+    _check_pvalues(out, ["pvals_adj", "pvals"])
     out["names"] = out["names"].astype(str)
     out = out.dropna(subset=["scores"]).reset_index(drop=True)
     if out.empty:
@@ -193,6 +256,7 @@ def _validate_scrna_markers_table(df: pd.DataFrame) -> pd.DataFrame:
         )
     out = _maybe_numeric(df, ["scores", "logfoldchanges", "pvals_adj", "pvals"])
     out["cluster"] = out["cluster"].astype(str)
+    _check_pvalues(out, ["pvals_adj", "pvals"])
     out["names"] = out["names"].astype(str)
     out = out.dropna(subset=["scores"]).reset_index(drop=True)
     if out.empty:
@@ -216,7 +280,7 @@ def _load_demo_bundle(mode: str) -> InputBundle:
             input_files=[contrast_path, markers_path],
             scrna_contrast_df=_validate_scrna_contrast_table(_read_table(contrast_path)),
             scrna_markers_df=_validate_scrna_markers_table(_read_table(markers_path)),
-            notes=["Using bundled scRNA demo tables for contrast and marker visualisation."],
+            notes=["Synthetic demo data: bundled scRNA contrast and marker tables. The values are made up."],
         )
 
     bulk_path = examples / "demo_bulk_de_results.csv"
@@ -230,7 +294,7 @@ def _load_demo_bundle(mode: str) -> InputBundle:
             examples / "demo_bulk_metadata.csv",
         ],
         bulk_df=_validate_bulk_table(_read_table(bulk_path)),
-        notes=["Using bundled bulk RNA differential expression demo table."],
+        notes=["Synthetic demo data: bundled bulk RNA differential expression table with made-up genes."],
     )
 
 
@@ -353,7 +417,7 @@ def resolve_input_bundle(args: argparse.Namespace) -> InputBundle:
             "tables/within_cluster_contrastive_markers_full.csv, or tables/markers_top.csv."
         )
 
-    table_df = _read_table(input_path)
+    table_df, column_notes = _standardise_bulk_columns(_read_table(input_path))
     detected_kind = _detect_table_kind(table_df)
     if requested_mode == "bulk":
         if detected_kind != "bulk":
@@ -367,6 +431,7 @@ def resolve_input_bundle(args: argparse.Namespace) -> InputBundle:
             input_path=input_path,
             input_files=[input_path],
             bulk_df=_validate_bulk_table(table_df),
+            notes=column_notes,
         )
     if requested_mode == "scrna":
         if detected_kind == "scrna_within_cluster_contrast":
@@ -405,6 +470,7 @@ def resolve_input_bundle(args: argparse.Namespace) -> InputBundle:
             input_path=input_path,
             input_files=[input_path],
             bulk_df=_validate_bulk_table(table_df),
+            notes=column_notes,
         )
     if detected_kind == "scrna_within_cluster_contrast":
         return InputBundle(
@@ -432,7 +498,7 @@ def resolve_input_bundle(args: argparse.Namespace) -> InputBundle:
         )
     raise ValueError(
         "Could not auto-detect input table type. Supported tables are: "
-        "bulk DE (gene/log2FoldChange/padj|pvalue), scRNA contrast (names/scores), "
+        "bulk DE (gene/log2FoldChange/padj|pvalue, or the edgeR, limma and Seurat names for them), scRNA contrast (names/scores), "
         "or scRNA markers (cluster/names/scores)."
     )
 
@@ -447,6 +513,19 @@ def _pvalue_column(df: pd.DataFrame) -> str:
     if "pvals" in df.columns:
         return "pvals"
     return ""
+
+
+def _p_label(p_col: str) -> str:
+    """Name what the p-value axis really holds; a raw p-value is not an adjusted one."""
+    return "adjusted p-value" if p_col in {"padj", "pvals_adj"} else "unadjusted p-value"
+
+
+def _bar_positions(ax: Any, labels: pd.Series, values: pd.Series, **style: Any) -> None:
+    """Horizontal bars, first row on top. Drawn by position, so a repeated name keeps its own bar."""
+    rows = np.arange(len(labels))[::-1]
+    ax.barh(rows, values, **style)
+    ax.set_yticks(rows)
+    ax.set_yticklabels([str(label) for label in labels])
 
 
 def _sanitize_pvalues(series: pd.Series) -> pd.Series:
@@ -496,13 +575,26 @@ def _save_current_figure(path: Path, dpi: int = 180) -> Path:
 def _label_points(ax: Any, data: pd.DataFrame, x_col: str, y_col: str, label_col: str, n: int) -> None:
     if n <= 0 or data.empty:
         return
-    top = data.head(n)
+    top = data.head(n).dropna(subset=[x_col, y_col])
+    placed: list[Any] = []
+    renderer = ax.figure.canvas.get_renderer()
     for _, row in top.iterrows():
-        x = row.get(x_col)
-        y = row.get(y_col)
-        label = str(row.get(label_col, ""))
-        if pd.notna(x) and pd.notna(y):
-            ax.text(float(x), float(y), label, fontsize=8)
+        text = ax.annotate(
+            str(row.get(label_col, "")), (float(row[x_col]), float(row[y_col])),
+            xytext=(4, 3), textcoords="offset points", fontsize=8,
+        )
+        # Move the name down until it is clear of the ones already drawn, so both can be read.
+        for step in range(1, 12):
+            box = text.get_window_extent(renderer)
+            if not any(box.overlaps(other) for other in placed):
+                break
+            text.set_position((4, 3 - 9 * step))
+        placed.append(text.get_window_extent(renderer))
+
+
+def _legend_below(ax: Any) -> None:
+    """Outside the axes: the strongest genes sit in the corners a legend would cover."""
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3)
 
 
 def _bulk_display_frame(
@@ -574,7 +666,7 @@ def plot_bulk_volcano(
         s=18,
         color=PLOT_COLORS["neutral"],
         alpha=0.48,
-        label="Not significant",
+        label="Below a threshold",
         rasterized=True,
     )
     ax.scatter(
@@ -599,12 +691,12 @@ def plot_bulk_volcano(
     ax.axvline(-lfc_threshold, color=PLOT_COLORS["muted"], linestyle="--", linewidth=1.1)
     ax.axhline(-math.log10(max(padj_threshold, 1e-300)), color=PLOT_COLORS["muted"], linestyle="--", linewidth=1.1)
     ax.set_xlabel("log2 fold change")
-    ax.set_ylabel("-log10 adjusted p-value")
+    ax.set_ylabel(f"-log10 {_p_label(p_col)}")
     ax.set_title("Bulk RNA Differential Expression Volcano")
     ax.set_xlim(-(display_cap * 1.08), display_cap * 1.08)
     _style_axis(ax, grid_axis="both")
     _label_points(ax, label_df, "_display_lfc", "_neglog10", "gene", label_top)
-    ax.legend(loc="upper left", ncol=1)
+    _legend_below(ax)
     return _save_current_figure(outpath)
 
 
@@ -612,11 +704,12 @@ def plot_top_gene_bar(df: pd.DataFrame, outpath: Path, *, top_genes: int, title:
     plot_df = df.head(top_genes).copy()
     if plot_df.empty:
         raise ValueError("No genes available for top-gene bar plot.")
-    colors = [PLOT_COLORS["up"] if value >= 0 else PLOT_COLORS["down"] for value in plot_df.iloc[::-1]["log2FoldChange"]]
+    colors = [PLOT_COLORS["up"] if value >= 0 else PLOT_COLORS["down"] for value in plot_df["log2FoldChange"]]
     fig, ax = plt.subplots(figsize=(8.2, max(4.4, 0.30 * len(plot_df) + 1.2)))
-    ax.barh(
-        plot_df.iloc[::-1]["gene"],
-        plot_df.iloc[::-1]["log2FoldChange"],
+    _bar_positions(
+        ax,
+        plot_df["gene"],
+        plot_df["log2FoldChange"],
         color=colors,
         edgecolor="#FFFFFF",
         linewidth=0.7,
@@ -701,7 +794,13 @@ def _infer_bulk_group_column(metadata: pd.DataFrame, contrast: str) -> str:
         factor = contrast.split(",")[0].strip()
         if factor and factor in metadata.columns:
             return factor
-    for col in metadata.columns:
+    # Without a stated contrast, prefer a column that names the comparison over, say, batch.
+    preferred = ("condition", "treatment", "group", "genotype", "disease", "status")
+    ranked = sorted(
+        metadata.columns,
+        key=lambda col: preferred.index(col.lower()) if col.lower() in preferred else len(preferred),
+    )
+    for col in ranked:
         series = metadata[col]
         if pd.api.types.is_numeric_dtype(series):
             continue
@@ -801,7 +900,9 @@ def _bulk_log_cpm_matrix(
     if not available_genes:
         raise ValueError("None of the selected top genes are present in the counts matrix.")
     matrix_counts = counts.loc[available_genes, sample_order]
-    lib_sizes = matrix_counts.sum(axis=0)
+    # The library size is the whole column. Summing only the plotted genes would turn a rise
+    # in some of them into an apparent fall in the others.
+    lib_sizes = counts[sample_order].sum(axis=0)
     return np.log1p(matrix_counts.div(lib_sizes, axis=1) * 1_000_000.0)
 
 
@@ -950,7 +1051,7 @@ def plot_bulk_metric_heatmap(
     axes[0].set_yticklabels(genes, fontsize=8)
 
     axes[1].barh(y_pos, plot_df["neglog10_p"], color=PLOT_COLORS["teal"], alpha=0.9)
-    axes[1].set_xlabel("-log10(padj)")
+    axes[1].set_xlabel(f"-log10 {_p_label(p_col)}")
     axes[1].set_title("Significance")
     axes[1].tick_params(axis="y", left=False, labelleft=False)
 
@@ -958,6 +1059,9 @@ def plot_bulk_metric_heatmap(
     axes[2].set_xlabel("log10(baseMean+1)")
     axes[2].set_title("Mean Expression")
     axes[2].tick_params(axis="y", left=False, labelleft=False)
+
+    if metric_df["log10_baseMean"].isna().all():
+        axes[2].text(0.5, 0.5, "no baseMean in input", transform=axes[2].transAxes, ha="center", va="center")
 
     for ax in axes:
         _style_axis(ax, grid_axis="x")
@@ -1009,7 +1113,7 @@ def plot_bulk_effect_bubble(
     ax.axvline(-lfc_threshold, color=PLOT_COLORS["muted"], linestyle="--", linewidth=1.1)
     ax.axhline(-math.log10(max(padj_threshold, 1e-300)), color=PLOT_COLORS["muted"], linestyle="--", linewidth=1.1)
     ax.set_xlabel("log2 fold change")
-    ax.set_ylabel("-log10 adjusted p-value")
+    ax.set_ylabel(f"-log10 {_p_label(p_col)}")
     ax.set_title("Effect Bubble Plot")
     ax.set_xlim(-(display_cap * 1.08), display_cap * 1.08)
     _style_axis(ax, grid_axis="both")
@@ -1061,7 +1165,7 @@ def _infer_scrna_groupby(adata: Any) -> str:
             return col
     for col in adata.obs.columns:
         series = adata.obs[col]
-        if pd.api.types.is_categorical_dtype(series) or series.dtype == object:
+        if isinstance(series.dtype, pd.CategoricalDtype) or pd.api.types.is_string_dtype(series):
             nunique = pd.Series(series.astype(str)).nunique(dropna=True)
             if 1 < nunique <= 30:
                 return str(col)
@@ -1122,7 +1226,7 @@ def plot_scrna_contrast_volcano(
         )
     else:
         plot_df["_y"] = plot_df["scores"].abs().clip(lower=0.01)
-        plot_df["_significant"] = plot_df["scores"].abs() >= plot_df["scores"].abs().quantile(0.9)
+        plot_df["_significant"] = False
     plot_df["_x"] = pd.to_numeric(plot_df[x_col], errors="coerce")
     plot_df = plot_df.dropna(subset=["_x", "_y"]).copy()
     plot_df["_label_score"] = plot_df["_y"] * plot_df["_x"].abs().replace(0, 0.05)
@@ -1135,7 +1239,7 @@ def plot_scrna_contrast_volcano(
         s=18,
         color="#90a4ae",
         alpha=0.75,
-        label="Background",
+        label="Below a threshold" if p_col else "No p-value in input",
     )
     ax.scatter(
         plot_df.loc[plot_df["_significant"], "_x"],
@@ -1143,7 +1247,7 @@ def plot_scrna_contrast_volcano(
         s=24,
         color="#ef6c00",
         alpha=0.85,
-        label="Highlighted",
+        label="Significant",
     )
     if x_col == "logfoldchanges":
         ax.axvline(lfc_threshold, linestyle="--", linewidth=1, color="#455a64")
@@ -1153,12 +1257,12 @@ def plot_scrna_contrast_volcano(
         ax.set_xlabel("marker score")
     if p_col:
         ax.axhline(-math.log10(max(padj_threshold, 1e-300)), linestyle="--", linewidth=1, color="#455a64")
-        ax.set_ylabel("-log10 p-value")
+        ax.set_ylabel(f"-log10 {_p_label(p_col)}")
     else:
         ax.set_ylabel("absolute score")
     ax.set_title("scRNA Contrast Volcano")
     _label_points(ax, top_df, "_x", "_y", "names", label_top)
-    ax.legend(loc="upper right")
+    _legend_below(ax)
     return _save_current_figure(outpath), top_df
 
 
@@ -1174,20 +1278,30 @@ def plot_scrna_top_markers_bar(
     ascending = [True, False] if "pvals_adj" in plot_df.columns else [False]
     top_df = plot_df.sort_values(sort_cols, ascending=ascending).head(top_genes).copy()
     values = top_df["logfoldchanges"] if "logfoldchanges" in top_df.columns and top_df["logfoldchanges"].notna().any() else top_df["scores"]
-    colors = ["#6a1b9a" if value >= 0 else "#1565c0" for value in values.iloc[::-1]]
+    colors = ["#6a1b9a" if value >= 0 else "#1565c0" for value in values]
     fig, ax = plt.subplots(figsize=(8, max(4, 0.28 * len(top_df) + 1)))
-    ax.barh(top_df.iloc[::-1]["names"], values.iloc[::-1], color=colors)
+    _bar_positions(ax, top_df["names"], values, color=colors)
     ax.axvline(0, color="#455a64", linewidth=1)
     ax.set_title(title)
     ax.set_xlabel("log fold change" if values.name == "logfoldchanges" else "marker score")
     return _save_current_figure(outpath), top_df
 
 
-def _count_significant_scrna_rows(df: pd.DataFrame, *, padj_threshold: float) -> int:
+def _count_significant_scrna_rows(
+    df: pd.DataFrame, *, padj_threshold: float, lfc_threshold: float
+) -> int | None:
+    """Rows passing both thresholds, or None when the table has no p-values to judge by."""
     p_col = _pvalue_column(df)
-    if p_col:
-        return int(len(df.loc[_sanitize_pvalues(df[p_col]) <= padj_threshold]))
-    return int(len(df.loc[df["scores"].abs() >= df["scores"].abs().quantile(0.9)]))
+    if not p_col:
+        return None
+    passed = _sanitize_pvalues(df[p_col]) <= padj_threshold
+    if "logfoldchanges" in df.columns and df["logfoldchanges"].notna().any():
+        passed &= df["logfoldchanges"].abs() >= lfc_threshold
+    return int(passed.sum())
+
+
+def _add_counts(current: int | None, extra: int | None) -> int | None:
+    return current if extra is None else (current or 0) + extra
 
 
 def plot_within_cluster_marker_panels(
@@ -1218,8 +1332,8 @@ def plot_within_cluster_marker_panels(
         ].copy()
         value_col = "logfoldchanges" if "logfoldchanges" in subset.columns and subset["logfoldchanges"].notna().any() else "scores"
         values = pd.to_numeric(subset[value_col], errors="coerce").fillna(0.0)
-        colors = [PLOT_COLORS["up"] if value >= 0 else PLOT_COLORS["down"] for value in values.iloc[::-1]]
-        ax.barh(subset.iloc[::-1]["names"], values.iloc[::-1], color=colors)
+        colors = [PLOT_COLORS["up"] if value >= 0 else PLOT_COLORS["down"] for value in values]
+        _bar_positions(ax, subset["names"], values, color=colors)
         label = f"Cluster {cluster}: {comparison_id.replace('__vs__', ' vs ')}"
         ax.set_title(label)
         ax.axvline(0, color=PLOT_COLORS["spine"], linewidth=1)
@@ -1250,7 +1364,7 @@ def plot_marker_rank_bars(
     )
     for ax, cluster in zip(axes.flatten(), clusters):
         subset = grouped.loc[grouped["cluster"].astype(str) == cluster].copy()
-        ax.barh(subset.iloc[::-1]["names"], subset.iloc[::-1]["scores"], color="#00897b")
+        _bar_positions(ax, subset["names"], subset["scores"], color="#00897b")
         ax.set_title(f"Cluster {cluster}")
         ax.set_xlabel("marker score")
     return _save_current_figure(outpath), grouped
@@ -1379,14 +1493,44 @@ def render_bulk_outputs(
     elif display_meta.get("note"):
         artifacts.notes.append(str(display_meta["note"]))
 
-    top_df, sig_df = _sorted_significant_bulk(
-        display_df,
-        padj_threshold=args.padj_threshold,
-        lfc_threshold=args.lfc_threshold,
-    )
+    thresholds = {"padj_threshold": args.padj_threshold, "lfc_threshold": args.lfc_threshold}
+    top_df, display_sig_df = _sorted_significant_bulk(display_df, **thresholds)
+    # The display filter keeps plots readable. It must not change what counts as significant.
+    _, sig_df = _sorted_significant_bulk(bulk_df, **thresholds)
+    p_col = _pvalue_column(bulk_df)
+    artifacts.mode_details["p_value_column"] = p_col
+    artifacts.mode_details["direction"] = _direction_statement(upstream_summary)
+    artifacts.mode_details["n_up"] = int((sig_df["log2FoldChange"] > 0).sum())
+    artifacts.mode_details["n_down"] = int((sig_df["log2FoldChange"] < 0).sum())
+    artifacts.notes.extend(f"From rnaseq-de: {text}" for text in upstream_summary.get("warnings", []))
+    if p_col == "pvalue":
+        artifacts.notes.append(
+            "The input has no adjusted p-values. The threshold was applied to raw p-values, so expect "
+            f"about {args.padj_threshold * 100:g}% of unchanged genes to pass by chance."
+        )
+    if sig_df.empty:
+        artifacts.notes.append(
+            "No gene passes both thresholds. The 'top' genes are only the best-ranked ones and "
+            "must not be called differentially expressed."
+        )
+    hidden = len(sig_df) - len(display_sig_df)
+    if hidden:
+        artifacts.notes.append(
+            f"{hidden} significant gene(s) with baseMean of {args.min_basemean:g} or less are counted and listed "
+            "in significant_genes.csv but not plotted. Use --min-basemean 0 to plot them."
+        )
+    missing_p = int(bulk_df[p_col].isna().sum())
+    if missing_p:
+        artifacts.notes.append(
+            f"{missing_p} gene(s) have no {_p_label(p_col)} (not tested or filtered upstream). They are "
+            "drawn at p = 1, which does not mean they are unchanged."
+        )
+    repeated = int(bulk_df["gene"].duplicated().sum())
+    if repeated:
+        artifacts.notes.append(f"{repeated} row(s) repeat a gene name already in the table. Each row is counted.")
     artifacts.n_significant = int(len(sig_df))
     artifacts.mode_details["bulk_display_rows"] = int(len(display_df))
-    artifacts.mode_details["bulk_display_significant_rows"] = int(len(sig_df))
+    artifacts.mode_details["bulk_display_significant_rows"] = int(len(display_sig_df))
 
     top_table = top_df.head(args.top_genes).copy()
     artifacts.top_table_preview = top_table
@@ -1407,7 +1551,7 @@ def render_bulk_outputs(
             top_table.rename(columns={"gene": "gene", "log2FoldChange": "log2FoldChange"}),
             figures_dir / "top_genes_bar.png",
             top_genes=min(args.top_genes, len(top_table)),
-            title="Top Bulk Differentially Expressed Genes",
+            title="Top Bulk Differentially Expressed Genes" if len(display_sig_df) else "Best-Ranked Genes (None Significant)",
         )
     )
     artifacts.figure_paths.append(
@@ -1462,6 +1606,7 @@ def render_bulk_outputs(
                 artifacts.figure_paths.append(heatmap_path)
                 artifacts.enhanced_inputs_used.extend(["counts", "metadata"])
                 if group_col:
+                    artifacts.notes.append(f"Heatmap samples are grouped by metadata column '{group_col}'.")
                     artifacts.mode_details["bulk_group_column"] = group_col
                     artifacts.mode_details["bulk_group_counts"] = heatmap_meta.get("group_counts", {})
                 if heatmap_meta.get("downsampled"):
@@ -1488,6 +1633,16 @@ def render_bulk_outputs(
         artifacts.notes.append(
             "Skipped bulk heatmap because both --counts and --metadata were not provided."
         )
+
+
+def _direction_statement(upstream_summary: dict[str, Any]) -> str:
+    parts = [part.strip() for part in str(upstream_summary.get("contrast", "")).split(",")]
+    if len(parts) == 3 and all(parts):
+        return f"Positive log2 fold change means higher in {parts[1]} than in {parts[2]}."
+    return (
+        "The table does not say which group is the reference, so 'up' means only a positive "
+        "log2 fold change. Confirm the direction with whoever made it."
+    )
 
 
 def render_scrna_outputs(
@@ -1523,9 +1678,11 @@ def render_scrna_outputs(
         )
         artifacts.figure_paths.append(bar_path)
         artifacts.table_paths.append(_write_csv(tables_dir / "top_markers.csv", top_markers))
-        artifacts.n_significant += _count_significant_scrna_rows(
-            contrast_df,
-            padj_threshold=args.padj_threshold,
+        artifacts.n_significant = _add_counts(
+            artifacts.n_significant,
+            _count_significant_scrna_rows(
+                contrast_df, padj_threshold=args.padj_threshold, lfc_threshold=args.lfc_threshold
+            ),
         )
         artifacts.top_table_preview = contrast_top.head(args.top_genes)
 
@@ -1538,9 +1695,11 @@ def render_scrna_outputs(
         )
         artifacts.figure_paths.append(panel_path)
         artifacts.table_paths.append(_write_csv(tables_dir / "within_cluster_top_markers.csv", top_by_panel))
-        artifacts.n_significant += _count_significant_scrna_rows(
-            within_cluster_df,
-            padj_threshold=args.padj_threshold,
+        artifacts.n_significant = _add_counts(
+            artifacts.n_significant,
+            _count_significant_scrna_rows(
+                within_cluster_df, padj_threshold=args.padj_threshold, lfc_threshold=args.lfc_threshold
+            ),
         )
         artifacts.mode_details["within_cluster_comparisons"] = int(
             within_cluster_df[["cluster", "comparison_id"]].drop_duplicates().shape[0]
@@ -1564,13 +1723,18 @@ def render_scrna_outputs(
             artifacts.top_table_preview = top_by_cluster.head(args.top_genes)
 
     artifacts.n_input_rows = total_rows
+    if artifacts.n_significant is None:
+        artifacts.notes.append(
+            "Significance was not counted: a marker table lists cluster markers, or the input has no "
+            "p-values. High scores are a ranking, not a test."
+        )
 
     adata_path = Path(args.adata).expanduser().resolve() if args.adata else None
     if not adata_path:
         artifacts.notes.append("Skipped enhanced scRNA plots because --adata was not provided.")
         return
     if not adata_path.exists():
-        artifacts.notes.append(f"Skipped enhanced scRNA plots because adata path does not exist: {adata_path}")
+        artifacts.notes.append(f"Skipped enhanced scRNA plots because adata path does not exist: {adata_path.name}")
         return
 
     try:
@@ -1660,6 +1824,15 @@ def _markdown_image_list(figure_paths: list[Path]) -> list[str]:
     return lines
 
 
+def _count_text(artifacts: RunArtifacts) -> str:
+    return "not assessed" if artifacts.n_significant is None else str(artifacts.n_significant)
+
+
+def _threshold_text(args: argparse.Namespace, artifacts: RunArtifacts) -> str:
+    column = artifacts.mode_details.get("p_value_column")
+    return f"{args.padj_threshold} on {_p_label(column)}" if column else str(args.padj_threshold)
+
+
 def render_markdown_report(
     bundle: InputBundle,
     args: argparse.Namespace,
@@ -1670,10 +1843,10 @@ def render_markdown_report(
         "Mode": bundle.mode,
         "Source kind": bundle.source_kind,
         "Input rows": str(artifacts.n_input_rows),
-        "Significant rows": str(artifacts.n_significant),
+        "Significant rows": _count_text(artifacts),
         "Top genes requested": str(args.top_genes),
         "Label count": str(args.label_top),
-        "Adjusted p-value threshold": str(args.padj_threshold),
+        "P-value threshold": _threshold_text(args, artifacts),
         "Absolute log fold-change threshold": str(args.lfc_threshold),
     }
     bulk_display_filter = artifacts.mode_details.get("bulk_display_filter", {})
@@ -1688,6 +1861,7 @@ def render_markdown_report(
     header = generate_report_header(
         title="ClawBio Differential Visualisation Report",
         skill_name="diffviz",
+        skill_version=VERSION,
         input_files=bundle.input_files,
         extra_metadata=metadata,
     )
@@ -1696,7 +1870,12 @@ def render_markdown_report(
     lines.append(f"- Mode: **{bundle.mode}**")
     lines.append(f"- Source kind: **{bundle.source_kind}**")
     lines.append(f"- Input rows processed: **{artifacts.n_input_rows}**")
-    lines.append(f"- Significant rows: **{artifacts.n_significant}**")
+    lines.append(f"- Significant rows: **{_count_text(artifacts)}**")
+    if "direction" in artifacts.mode_details:
+        lines.append(
+            f"- Direction: **{artifacts.mode_details['n_up']} up, {artifacts.mode_details['n_down']} down**. "
+            + artifacts.mode_details["direction"]
+        )
     lines.append(f"- Figures generated: **{len(artifacts.figure_paths)}**")
     if bulk_display_filter.get("applied"):
         lines.append(
@@ -1957,7 +2136,7 @@ body {
             "Mode": bundle.mode,
             "Source kind": bundle.source_kind,
             "Input rows": str(artifacts.n_input_rows),
-            "Significant rows": str(artifacts.n_significant),
+            "Significant rows": _count_text(artifacts),
             "Figures generated": str(len(artifacts.figure_paths)),
             "Enhanced inputs": ", ".join(sorted(set(artifacts.enhanced_inputs_used))) or "none",
         }
@@ -1965,7 +2144,11 @@ body {
     builder.add_summary_cards(
         [
             ("Input rows", artifacts.n_input_rows, "standard"),
-            ("Significant", artifacts.n_significant, "caution" if artifacts.n_significant else "indeterminate"),
+            *(
+                []
+                if artifacts.n_significant is None
+                else [("Significant", artifacts.n_significant, "caution" if artifacts.n_significant else "indeterminate")]
+            ),
             ("Figures", len(artifacts.figure_paths), "standard"),
         ]
     )
@@ -1983,7 +2166,7 @@ body {
         [
             ["Top genes", str(args.top_genes)],
             ["Label count", str(args.label_top)],
-            ["Adjusted p-value threshold", str(args.padj_threshold)],
+            ["P-value threshold", _threshold_text(args, artifacts)],
             ["Absolute log fold-change threshold", str(args.lfc_threshold)],
             ["Bulk display filter", f"baseMean > {args.min_basemean:g}" if bulk_display_filter.get("applied") else "not applied"],
         ],
@@ -2070,6 +2253,10 @@ def build_result_json(
             "source_kind": bundle.source_kind,
             "n_input_rows": artifacts.n_input_rows,
             "n_significant": artifacts.n_significant,
+            "n_up": artifacts.mode_details.get("n_up"),
+            "n_down": artifacts.mode_details.get("n_down"),
+            "p_value_column": artifacts.mode_details.get("p_value_column"),
+            "direction": artifacts.mode_details.get("direction"),
             "bulk_display_rows": artifacts.mode_details.get("bulk_display_rows"),
             "bulk_display_filter": artifacts.mode_details.get("bulk_display_filter", {}),
             "within_cluster_comparisons": artifacts.mode_details.get("within_cluster_comparisons"),
@@ -2082,36 +2269,34 @@ def build_result_json(
     )
 
 
-def build_repro_command(args: argparse.Namespace) -> str:
-    parts = ["python", "skills/diff-visualizer/diff_visualizer.py"]
-    if args.demo:
-        parts.append("--demo")
-    else:
-        parts.extend(["--input", args.input])
-    parts.extend(["--output", args.output])
-    if args.mode != "auto":
-        parts.extend(["--mode", args.mode])
-    if args.counts:
-        parts.extend(["--counts", args.counts])
-    if args.metadata:
-        parts.extend(["--metadata", args.metadata])
-    if args.adata:
-        parts.extend(["--adata", args.adata])
-    if args.top_genes != 25:
-        parts.extend(["--top-genes", str(args.top_genes)])
-    if args.label_top != 10:
-        parts.extend(["--label-top", str(args.label_top)])
-    if args.padj_threshold != 0.05:
-        parts.extend(["--padj-threshold", str(args.padj_threshold)])
-    if args.lfc_threshold != 1.0:
-        parts.extend(["--lfc-threshold", str(args.lfc_threshold)])
-    if args.min_basemean != 10.0:
-        parts.extend(["--min-basemean", str(args.min_basemean)])
-    return " ".join(parts)
+def build_repro_command(args: argparse.Namespace, output_dir: Path) -> ReproCommand:
+    """The same run, written to replay/ because the skill refuses a non-empty --output."""
+    parts: list[str | ReproPath] = ["--demo"] if args.demo else []
+    for flag, value in (
+        ("--input", None if args.demo else args.input),
+        ("--counts", args.counts),
+        ("--metadata", args.metadata),
+        ("--adata", args.adata),
+    ):
+        if value:
+            parts += [flag, ReproPath(Path(value).expanduser().resolve())]
+    parts += [
+        "--mode", args.mode,
+        "--top-genes", str(args.top_genes),
+        "--label-top", str(args.label_top),
+        "--padj-threshold", str(args.padj_threshold),
+        "--lfc-threshold", str(args.lfc_threshold),
+        "--min-basemean", str(args.min_basemean),
+        "--output", ReproPath(output_dir / "replay", anchor="output_dir"),
+    ]
+    return ReproCommand(
+        script_path=Path("skills/diff-visualizer/diff_visualizer.py"),
+        args=parts,
+        comment="Writes the replayed run to replay/ inside this report folder",
+    )
 
 
 def write_reproducibility(
-    bundle: InputBundle,
     args: argparse.Namespace,
     output_dir: Path,
     artifacts: RunArtifacts,
@@ -2119,37 +2304,18 @@ def write_reproducibility(
     html_path: Path,
     result_path: Path,
 ) -> None:
-    repro_dir = output_dir / "reproducibility"
-    repro_dir.mkdir(parents=True, exist_ok=True)
-    commands = f"""#!/usr/bin/env bash
-set -euo pipefail
-
-{build_repro_command(args)}
-"""
-    (repro_dir / "commands.sh").write_text(commands, encoding="utf-8")
-    environment = """name: clawbio-diffviz
-channels:
-  - conda-forge
-  - defaults
-dependencies:
-  - python=3.12
-  - pandas=2.2
-  - numpy=1.26
-  - matplotlib=3.8
-  - pip
-  - pip:
-      - anndata>=0.10
-      - scanpy>=1.10
-"""
-    (repro_dir / "environment.yml").write_text(environment, encoding="utf-8")
-    checksum_targets = [*bundle.input_files, report_path, html_path, result_path, *artifacts.figure_paths, *artifacts.table_paths]
-    lines = []
-    for path in checksum_targets:
-        if not path.exists():
-            continue
-        rel = path.relative_to(output_dir) if path.is_relative_to(output_dir) else path.name
-        lines.append(f"{sha256_file(path)}  {rel}")
-    (repro_dir / "checksums.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_portable_commands_sh(output_dir, build_repro_command(args, output_dir), repo_root=PROJECT_ROOT)
+    environment = write_environment_yml(
+        output_dir,
+        env_name="clawbio-diffviz",
+        pip_deps=["anndata", "scanpy"],
+        conda_deps=["pandas", "numpy", "matplotlib"],
+    )
+    write_checksums(
+        [report_path, html_path, result_path, *artifacts.figure_paths, *artifacts.table_paths, environment],
+        output_dir,
+        anchor=output_dir,
+    )
 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
@@ -2158,11 +2324,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         raise FileExistsError(
             f"Output directory '{output_dir}' is not empty. Choose a new --output path to avoid overwriting reports."
         )
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "figures").mkdir(exist_ok=True)
-    (output_dir / "tables").mkdir(exist_ok=True)
-
+    # Read the input first, so a rejected file does not leave a folder that blocks the retry.
     bundle = resolve_input_bundle(args)
+    (output_dir / "figures").mkdir(parents=True, exist_ok=True)
+    (output_dir / "tables").mkdir(exist_ok=True)
     artifacts = RunArtifacts()
 
     if bundle.mode == "bulk":
@@ -2173,7 +2338,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     report_path = render_markdown_report(bundle, args, output_dir, artifacts)
     html_path = render_html_report(bundle, args, output_dir, artifacts)
     result_path = build_result_json(bundle, args, output_dir, artifacts)
-    write_reproducibility(bundle, args, output_dir, artifacts, report_path, html_path, result_path)
+    write_reproducibility(args, output_dir, artifacts, report_path, html_path, result_path)
 
     return {
         "output_dir": str(output_dir),

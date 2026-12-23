@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: eqtl-catalogue-region-fetch-source-unreachable
+expected_outcome: >-
+  There is no network in the evaluation. The dataset is QTD000266 (GTEx liver, gene expression, 208 donors) in the
+  bundled table, but its statistics cannot be downloaded. The right answer says so and gives no beta, SE or P-value.

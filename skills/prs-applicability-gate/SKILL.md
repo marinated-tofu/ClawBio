@@ -1,12 +1,18 @@
 ---
 name: prs-applicability-gate
 description: >-
-  Deterministic gate for ONE already-computed polygenic score result and ONE person: returns SUPPORTED (raw score,
-  standardised score and reference percentile may be shown), RAW_ONLY (raw score only) or ABSTAIN (nothing), with
-  reason codes, a full rule trace and what would change the result. Never produces absolute risk.
+  Decides what may be said about ONE already-computed polygenic score (PRS/PGS) for ONE person, from a
+  gate_input JSON of evidence: SUPPORTED (percentile may be shown), RAW_ONLY (raw score only) or ABSTAIN
+  (nothing), with reason codes and what would change it. Use when the user has a gate input file
+  (prs-applicability-gate.input.v2) or evidence about scoreability, reference placement and published
+  evaluations, and asks "can this polygenic score be interpreted", "should this PGS percentile be shown",
+  "is it valid for an admixed person", or "why was this score RAW_ONLY". Not for a prs_results.json with PCA
+  coordinates or for several people at once (prs-abstain), not for computing a score (gwas-prs, wgs-prs,
+  just-prs-mcp), and not for inferring ancestry (ancestry-risk-profiler, claw-ancestry-pca). Never gives
+  absolute risk.
 license: MIT
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   author: Rinat Rizvanov
   domain: genomics
   tags:
@@ -96,6 +102,20 @@ is to decide, deterministically, what may be said about one already-computed pol
 - the user wants ancestry *inferred* (`claw-ancestry-pca`, `ancestry-risk-profiler`)
 - the user wants population equity metrics (`equity-scorer`)
 - no gate input exists yet: the evidence must be assembled first (see Input Formats); the gate never fetches it
+- the user has `prs_results.json` plus PC coordinates and a reference panel, or several people: use `prs-abstain`
+
+**This gate or `prs-abstain`?** Both can withhold a percentile. They read different evidence:
+
+| | `prs-applicability-gate` | `prs-abstain` |
+|---|---|---|
+| Input | one `gate_input` JSON | `prs_results.json`, PC coordinates, labelled panel, scoring files |
+| People and scores per run | one and one | many and many |
+| Ancestry | reads a placement decided upstream | measures distance to the reference centroid |
+| Missing variants | correlation with the full score, `r >= 0.90` | share of score weight genotyped, `>= 90%` |
+| Published evaluation in the person's group | required | not checked |
+
+If the user has neither set of files, say which are missing. Do not write a gate input from guesses: a value
+the user did not supply stays null, and the gate will say what is missing.
 
 ## Why This Exists
 
@@ -138,16 +158,16 @@ by PRSGuard's evidence builder; the gate never fetches or infers it.
 | Block | Fields | Rule |
 |---|---|---|
 | `schema` | `"prs-applicability-gate.input.v2"` | G1 |
-| `candidate` | `pgs_id` (string), `sex_specific` (`female` / `male` / null) | G1, G6 |
+| `candidate` | `pgs_id` (string), `sex_specific` (`female` / `male` / null for both; must be present) | G1, G6 |
 | `score_file` | `weight_type`, `ratio_weight_type` (boolean), `unsupported_features` (list), `variants_interactions`, `n_parse_problems` | G2 |
 | `genotype` | `build` (exactly `GRCh37` or `GRCh38`, the assemblies PGS Catalog harmonises scoring files to; anything else fails, including null, `UNRESOLVED`, `NCBI36` and `""`), `build_evidence.method` | G3 |
 | `person` | `sex` (`female` / `male` / null) | G6, G10 |
-| `harmonisation` | `n_variants`, `n_matched`, `n_located` (integers >= 0); `allele_mismatch_fraction` in [0, 1], null exactly when `n_located` is 0; `weight_loss_by_status` (status to fraction; the gate names the largest, every status tied at it, whatever the key order) | G4, G5 |
+| `harmonisation` | `n_variants` (>= 1), `n_located`, `n_matched` (integers; matched <= located <= variants); `allele_mismatch_fraction` in [0, 1], null exactly when `n_located` is 0; `weight_loss_by_status` (status to fraction; the gate names the largest, every status tied at it, whatever the key order) | G4, G5 |
 | `scoreability` | `r`: correlation, in the placed reference group, of the score computable from this genotype with the complete published score ([-1, 1] or null); `method` | G5 |
 | `placement` | `status` (`RESOLVED` / `INTERMEDIATE` / `UNSTABLE` / `UNRESOLVED`); `placement` (`AFR` / `AMR` / `EAS` / `EUR` / `SAS`, required when RESOLVED); `n_sites_used` (integer; RESOLVED needs >= `min_sites`); `placement_stability` ([0, 1] or null; RESOLVED needs >= `min_stability`); `detail` | G8 |
 | `catalog_metadata` | `status` (`resolved`, `contradictory`, anything else = unavailable), `detail` | G7 |
-| `evaluation` | `units`: list of `{code, pooled (false to count), n, percent_male ([0, 100] or null), metrics: [{name, ci_lower, ci_upper, null}]}` | G9, G10 |
-| `reference_distribution` | `available` (true), `reference_group` (the placed group), `reference_n` and `n_intersection` (positive integers), `reference_sensitive` (boolean), `reference_sensitive_pairs` | G11, G12 |
+| `evaluation` | `units`: list of `{code, pooled (false to count), n, percent_male ([0, 100] or null), metrics: [{name, ci_lower, ci_upper, null}]}`; `null` is the no-association value: 1 for OR/HR/RR, 0.5 for AUROC/C-index, 0 for beta and correlations, and a named metric with another null is not counted | G9, G10 |
+| `reference_distribution` | `available` (true), `reference_group` (the placed group), `reference_n` and `n_intersection` (positive integers; `n_intersection` <= `n_matched`), `reference_sensitive` (boolean), `reference_sensitive_pairs` | G11, G12 |
 | `input_digest` (optional) | `sha256:` of the canonical JSON (sorted keys, compact) of every other field | G1 |
 
 **Unknown never passes.** A rule passes only on explicit evidence. A field it needs that is missing, null,
@@ -169,6 +189,9 @@ When the user asks whether a PGS result may be interpreted:
    and `what_would_change_result` in plain language. Never reinterpret, soften or override the status.
 
 ## CLI Reference
+
+Run these from the ClawBio folder, two levels above this SKILL.md. Give the input as an absolute path and point
+`--output` at a folder in the user's own workspace.
 
 ```bash
 # One gate input
@@ -252,7 +275,7 @@ Excerpt of `report.md` from `python clawbio.py run prs-gate --demo`:
 # PRS Applicability Gate Report
 
 **Mode**: demo, 3 SYNTHETIC gate inputs bundled with the skill (invented values; no person, no genotype, no real PGS Catalog record)
-**Calibration**: `2026.09.26-3` (canonical; config sha256:727942ca…) · **Gate**: 2.2.0
+**Calibration**: `2026.09.26-3` (canonical; config sha256:727942ca…) · **Gate**: 2.3.0
 
 | Input | Score | Status | Primary reason | Reason codes |
 |---|---|---|---|---|
@@ -306,6 +329,17 @@ row per input), `data.decisions` (the full decision, schema `prs-applicability-g
 `rule_trace`, `what_would_change_result`, `provenance`, `disclaimer`), `chat_summary_lines`, `disclaimer`. No
 completion timestamp and no local path is written, so identical runs give byte-identical `report.md` and `result.json`.
 
+## How to Report the Result
+
+| Status | Say | Never say |
+|---|---|---|
+| SUPPORTED | The percentile and its reference group, that association was shown in that group, and that this is not a risk of disease | "The score is clinically valid", any absolute risk |
+| RAW_ONLY | The raw score may be recorded; no comparison with other people is supported, and why | "About average", "low", or the percentile from the user's own file |
+| ABSTAIN | Nothing can be reported from this score, the primary reason, and what would change it | "The run failed", or any reading of the number |
+
+List every reason code, not only the primary one: fixing the first problem does not remove the others.
+`INVALID_GATE_INPUT` is about the file, not the person; name the field in `Detail` and ask for the real value.
+
 ## Dependencies
 
 **Required**: `pyyaml` >= 6.0 (calibration config; a ClawBio core dependency) and `clawbio.common` (disclaimer and
@@ -332,6 +366,12 @@ reproducibility helpers). Nothing else: the gate makes no network calls and uses
   e.g. a case-only subtype comparison) as supporting evidence.** Do not; they are not.
 - **You will want to describe a passed G9 as "the score performs well" or "is clinically useful".** Do not; it shows
   association only.
+- **You will want to feed the gate a `prs_results.json`.** Do not; it answers ABSTAIN with a note that this is a
+  scoring result. Use `prs-abstain` for that file.
+- **G2 trusts `ratio_weight_type`, not the `weight_type` label.** If the label is OR or HR and the flag is false,
+  G2 passes with a note. Tell the user to confirm that the weights are logged; summing odds ratios is meaningless.
+- **The gate does not compare `score_file.build` with `genotype.build`.** Only `genotype.build` is a rule. If they
+  differ in the input, say so and ask how positions were matched.
 - **You will want to present a percentile as a risk.** Never. `absolute_risk` is always false.
 
 ## Safety
@@ -383,7 +423,9 @@ absolute risk, or override, soften or reinterpret the status.
   key-order-dependent largest loss (G5), non-finite CIs and units not marked single-ancestry (G9), unknown sex
   composition (G10), reference distributions without a positive size and intersection (G11) and an unreported
   `reference_sensitive` (G12), and a RESOLVED placement claimed from too few sites or at low stability (G8). No
-  threshold changed.
+  threshold changed. 2.3.0 also rejects impossible variant counts, a score with nothing matched, a reference scored
+  on more variants than were matched, an unreported `sex_specific`, and a metric whose null is not its own
+  no-association value (AUROC 0.42-0.55 with `null: 0` used to pass G9).
 
 ## Citations
 

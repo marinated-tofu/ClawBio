@@ -1,8 +1,7 @@
 {
+  "note": "Synthetic: effect sizes simulated with a causal effect of about 0.6. The SNP names, positions and effects are not real BMI or T2D GWAS results.",
   "exposure": "Body mass index (BMI)",
   "outcome": "Type 2 diabetes (T2D)",
-  "exposure_id": "ieu-b-40",
-  "outcome_id": "ieu-b-87",
   "n_instruments": 30,
   "instruments": [
     {
@@ -14,10 +13,10 @@
       "eaf": 0.807,
       "beta_exposure": -0.07369,
       "se_exposure": 0.0071,
-      "pval_exposure": 8.874583771733648e-21,
+      "pval_exposure": 3.094e-25,
       "beta_outcome": -0.04466,
       "se_outcome": 0.01545,
-      "pval_outcome": 0.00384489,
+      "pval_outcome": 0.003845,
       "f_statistic": 107.72
     },
     {
@@ -29,10 +28,10 @@
       "eaf": 0.591,
       "beta_exposure": 0.02664,
       "se_exposure": 0.00338,
-      "pval_exposure": 1.189106781918279e-26,
+      "pval_exposure": 3.231e-15,
       "beta_outcome": 0.01426,
       "se_outcome": 0.00707,
-      "pval_outcome": 0.04369832,
+      "pval_outcome": 0.0437,
       "f_statistic": 62.12
     },
     {
@@ -44,7 +43,7 @@
       "eaf": 0.301,
       "beta_exposure": -0.07879,
       "se_exposure": 0.00748,
-      "pval_exposure": 1.0175722894992722e-30,
+      "pval_exposure": 6.059e-26,
       "beta_outcome": -0.04816,
       "se_outcome": 0.01229,
       "pval_outcome": 8.905e-05,
@@ -59,10 +58,10 @@
       "eaf": 0.466,
       "beta_exposure": -0.07259,
       "se_exposure": 0.01549,
-      "pval_exposure": 2.2963001570160415e-24,
+      "pval_exposure": 2.783e-06,
       "beta_outcome": -0.04371,
       "se_outcome": 0.02591,
-      "pval_outcome": 0.09160461,
+      "pval_outcome": 0.0916,
       "f_statistic": 21.96
     },
     {
@@ -74,10 +73,10 @@
       "eaf": 0.794,
       "beta_exposure": -0.04553,
       "se_exposure": 0.00608,
-      "pval_exposure": 2.868403822421377e-20,
+      "pval_exposure": 6.967e-14,
       "beta_outcome": -0.026,
       "se_outcome": 0.01506,
-      "pval_outcome": 0.08427051,
+      "pval_outcome": 0.08427,
       "f_statistic": 56.08
     },
     {
@@ -89,7 +88,7 @@
       "eaf": 0.713,
       "beta_exposure": 0.06909,
       "se_exposure": 0.00699,
-      "pval_exposure": 3.5726489522059235e-18,
+      "pval_exposure": 4.878e-23,
       "beta_outcome": 0.03921,
       "se_outcome": 0.00968,
       "pval_outcome": 5.108e-05,
@@ -104,10 +103,10 @@
       "eaf": 0.639,
       "beta_exposure": -0.06287,
       "se_exposure": 0.00723,
-      "pval_exposure": 1.8425255043843133e-23,
+      "pval_exposure": 3.447e-18,
       "beta_outcome": -0.0391,
       "se_outcome": 0.01339,
-      "pval_outcome": 0.00349931,
+      "pval_outcome": 0.003499,
       "f_statistic": 75.62
     },
     {
@@ -119,10 +118,10 @@
       "eaf": 0.335,
       "beta_exposure": 0.03614,
       "se_exposure": 0.00643,
-      "pval_exposure": 3.9362513796960044e-28,
+      "pval_exposure": 1.904e-08,
       "beta_outcome": 0.02492,
       "se_outcome": 0.01575,
-      "pval_outcome": 0.11359885,
+      "pval_outcome": 0.1136,
       "f_statistic": 31.59
     },
     {
@@ -134,10 +133,10 @@
       "eaf": 0.308,
       "beta_exposure": -0.04913,
       "se_exposure": 0.00465,
-      "pval_exposure": 5.340278215718272e-21,
+      "pval_exposure": 4.302e-26,
       "beta_outcome": -0.02728,
       "se_outcome": 0.00749,
-      "pval_outcome": 0.00027033,
+      "pval_outcome": 0.0002703,
       "f_statistic": 111.63
     },
     {
@@ -149,10 +148,10 @@
       "eaf": 0.462,
       "beta_exposure": -0.07792,
       "se_exposure": 0.0072,
-      "pval_exposure": 2.8759578634969326e-19,
+      "pval_exposure": 2.701e-27,
       "beta_outcome": -0.04899,
       "se_outcome": 0.00924,
-      "pval_outcome": 1.1e-07,
+      "pval_outcome": 1.146e-07,
       "f_statistic": 117.12
     },
     {
@@ -164,10 +163,10 @@
       "eaf": 0.256,
       "beta_exposure": 0.0714,
       "se_exposure": 0.00907,
-      "pval_exposure": 4.9122905389023046e-09,
+      "pval_exposure": 3.487e-15,
       "beta_outcome": 0.04643,
       "se_outcome": 0.02188,
-      "pval_outcome": 0.03383528,
+      "pval_outcome": 0.03384,
       "f_statistic": 61.97
     },
     {
@@ -179,7 +178,7 @@
       "eaf": 0.197,
       "beta_exposure": -0.02268,
       "se_exposure": 0.00238,
-      "pval_exposure": 1.0495745843577373e-22,
+      "pval_exposure": 1.582e-21,
       "beta_outcome": -0.01361,
       "se_outcome": 0.00333,
       "pval_outcome": 4.368e-05,
@@ -194,10 +193,10 @@
       "eaf": 0.652,
       "beta_exposure": 0.07625,
       "se_exposure": 0.00948,
-      "pval_exposure": 1.297901825496781e-11,
+      "pval_exposure": 8.749e-16,
       "beta_outcome": 0.04219,
       "se_outcome": 0.01496,
-      "pval_outcome": 0.00479956,
+      "pval_outcome": 0.0048,
       "f_statistic": 64.69
     },
     {
@@ -209,10 +208,10 @@
       "eaf": 0.727,
       "beta_exposure": -0.0749,
       "se_exposure": 0.00902,
-      "pval_exposure": 2.5765539166050242e-17,
+      "pval_exposure": 1.009e-16,
       "beta_outcome": -0.04734,
       "se_outcome": 0.01257,
-      "pval_outcome": 0.00016581,
+      "pval_outcome": 0.0001658,
       "f_statistic": 68.95
     },
     {
@@ -224,10 +223,10 @@
       "eaf": 0.411,
       "beta_exposure": -0.02441,
       "se_exposure": 0.00261,
-      "pval_exposure": 2.7544749245566505e-29,
+      "pval_exposure": 8.561e-21,
       "beta_outcome": -0.01448,
       "se_outcome": 0.00475,
-      "pval_outcome": 0.00230047,
+      "pval_outcome": 0.0023,
       "f_statistic": 87.47
     },
     {
@@ -239,10 +238,10 @@
       "eaf": 0.831,
       "beta_exposure": -0.04985,
       "se_exposure": 0.00567,
-      "pval_exposure": 1.9559171553750315e-26,
+      "pval_exposure": 1.471e-18,
       "beta_outcome": -0.03004,
       "se_outcome": 0.00794,
-      "pval_outcome": 0.00015472,
+      "pval_outcome": 0.0001547,
       "f_statistic": 77.3
     },
     {
@@ -254,10 +253,10 @@
       "eaf": 0.467,
       "beta_exposure": 0.034,
       "se_exposure": 0.00395,
-      "pval_exposure": 1.772722932257315e-09,
+      "pval_exposure": 7.461e-18,
       "beta_outcome": 0.01996,
       "se_outcome": 0.00807,
-      "pval_outcome": 0.01338499,
+      "pval_outcome": 0.01338,
       "f_statistic": 74.09
     },
     {
@@ -269,10 +268,10 @@
       "eaf": 0.487,
       "beta_exposure": 0.06072,
       "se_exposure": 0.0111,
-      "pval_exposure": 2.1948043844767194e-20,
+      "pval_exposure": 4.493e-08,
       "beta_outcome": 0.03479,
       "se_outcome": 0.02465,
-      "pval_outcome": 0.15813878,
+      "pval_outcome": 0.1581,
       "f_statistic": 29.92
     },
     {
@@ -284,7 +283,7 @@
       "eaf": 0.412,
       "beta_exposure": -0.04552,
       "se_exposure": 0.00413,
-      "pval_exposure": 3.714688720073508e-17,
+      "pval_exposure": 3e-28,
       "beta_outcome": -0.02702,
       "se_outcome": 0.00745,
       "pval_outcome": 0.0002869,
@@ -299,10 +298,10 @@
       "eaf": 0.361,
       "beta_exposure": 0.04892,
       "se_exposure": 0.00579,
-      "pval_exposure": 2.861694636446537e-20,
+      "pval_exposure": 2.937e-17,
       "beta_outcome": 0.03035,
       "se_outcome": 0.00901,
-      "pval_outcome": 0.00075584,
+      "pval_outcome": 0.0007558,
       "f_statistic": 71.39
     },
     {
@@ -314,10 +313,10 @@
       "eaf": 0.863,
       "beta_exposure": -0.07272,
       "se_exposure": 0.00962,
-      "pval_exposure": 5.849187368803498e-26,
+      "pval_exposure": 4.054e-14,
       "beta_outcome": -0.04112,
       "se_outcome": 0.02356,
-      "pval_outcome": 0.08092726,
+      "pval_outcome": 0.08093,
       "f_statistic": 57.14
     },
     {
@@ -329,10 +328,10 @@
       "eaf": 0.188,
       "beta_exposure": 0.06296,
       "se_exposure": 0.00718,
-      "pval_exposure": 4.1467651855663115e-21,
+      "pval_exposure": 1.806e-18,
       "beta_outcome": 0.03517,
       "se_outcome": 0.01487,
-      "pval_outcome": 0.01802205,
+      "pval_outcome": 0.01802,
       "f_statistic": 76.89
     },
     {
@@ -344,10 +343,10 @@
       "eaf": 0.864,
       "beta_exposure": 0.03028,
       "se_exposure": 0.00297,
-      "pval_exposure": 1.2826763177733804e-24,
+      "pval_exposure": 2.081e-24,
       "beta_outcome": 0.01866,
       "se_outcome": 0.00552,
-      "pval_outcome": 0.00072371,
+      "pval_outcome": 0.0007237,
       "f_statistic": 103.94
     },
     {
@@ -359,10 +358,10 @@
       "eaf": 0.845,
       "beta_exposure": -0.02968,
       "se_exposure": 0.00597,
-      "pval_exposure": 8.787566894543862e-18,
+      "pval_exposure": 6.643e-07,
       "beta_outcome": -0.01549,
       "se_outcome": 0.01413,
-      "pval_outcome": 0.27296977,
+      "pval_outcome": 0.273,
       "f_statistic": 24.72
     },
     {
@@ -374,10 +373,10 @@
       "eaf": 0.177,
       "beta_exposure": 0.02138,
       "se_exposure": 0.00411,
-      "pval_exposure": 4.508980522534679e-21,
+      "pval_exposure": 1.972e-07,
       "beta_outcome": 0.01525,
       "se_outcome": 0.00661,
-      "pval_outcome": 0.02104866,
+      "pval_outcome": 0.02105,
       "f_statistic": 27.06
     },
     {
@@ -389,10 +388,10 @@
       "eaf": 0.84,
       "beta_exposure": 0.03896,
       "se_exposure": 0.00435,
-      "pval_exposure": 4.219613564664573e-18,
+      "pval_exposure": 3.357e-19,
       "beta_outcome": 0.02318,
       "se_outcome": 0.00904,
-      "pval_outcome": 0.01034261,
+      "pval_outcome": 0.01034,
       "f_statistic": 80.22
     },
     {
@@ -404,10 +403,10 @@
       "eaf": 0.411,
       "beta_exposure": -0.07682,
       "se_exposure": 0.01558,
-      "pval_exposure": 1.8458695571631784e-24,
+      "pval_exposure": 8.194e-07,
       "beta_outcome": -0.04335,
       "se_outcome": 0.02539,
-      "pval_outcome": 0.08775421,
+      "pval_outcome": 0.08775,
       "f_statistic": 24.31
     },
     {
@@ -419,10 +418,10 @@
       "eaf": 0.355,
       "beta_exposure": -0.07418,
       "se_exposure": 0.0124,
-      "pval_exposure": 5.81844132274213e-10,
+      "pval_exposure": 2.201e-09,
       "beta_outcome": -0.0466,
       "se_outcome": 0.03095,
-      "pval_outcome": 0.13215595,
+      "pval_outcome": 0.1322,
       "f_statistic": 35.79
     },
     {
@@ -434,10 +433,10 @@
       "eaf": 0.13,
       "beta_exposure": -0.05136,
       "se_exposure": 0.01089,
-      "pval_exposure": 1.910744457529542e-21,
+      "pval_exposure": 2.402e-06,
       "beta_outcome": -0.0328,
       "se_outcome": 0.01646,
-      "pval_outcome": 0.04629326,
+      "pval_outcome": 0.04629,
       "f_statistic": 22.24
     },
     {
@@ -449,12 +448,11 @@
       "eaf": 0.247,
       "beta_exposure": -0.02171,
       "se_exposure": 0.00194,
-      "pval_exposure": 4.9509699765268067e-26,
+      "pval_exposure": 4.527e-29,
       "beta_outcome": -0.01258,
       "se_outcome": 0.0029,
       "pval_outcome": 1.438e-05,
       "f_statistic": 125.23
     }
-  ],
-  "note": "Synthetic demo data inspired by Locke et al. 2015 (BMI) and Mahajan et al. 2018 (T2D)."
+  ]
 }

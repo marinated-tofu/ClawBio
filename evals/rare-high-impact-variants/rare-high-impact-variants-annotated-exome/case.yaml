@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: rare-high-impact-variants-annotated-exome
+expected_outcome: "3: DPYD splice donor (0.0056), BRCA2 p.Lys3326Ter (0.0066, benign in ClinVar) and BRCA1 c.5266dup (0.00007). BRCA2 13:32398437 C>A has no frequency and is reported apart. PTEN is not carried, GENEY is common, splice_donor_5th_base is LOW in Ensembl's table."
+context:
+  scaffold_script: place-files.sh

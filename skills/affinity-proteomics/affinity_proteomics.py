@@ -42,7 +42,14 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 SCRIPT_REL_PATH = "skills/affinity-proteomics/affinity_proteomics.py"
 
-from clawbio.common.reproducibility import write_checksums, write_commands_sh, write_environment_yml
+from clawbio.common.reproducibility import (
+    ReproCommand,
+    ReproPath,
+    write_checksums,
+    write_commands_sh,
+    write_environment_yml,
+    write_portable_commands_sh,
+)
 from clawbio.contract_alerts import make_contract_alert
 
 DISCLAIMER = (
@@ -80,6 +87,24 @@ class DiffAbundanceResult:
     pvalue: float
     padj: float
     significant: bool
+    # Share of measurements above Olink's limit of detection for this assay, when the NPX file
+    # carries an LOD column. None on platforms or files without one.
+    pct_above_lod: float | None = None
+    n_group1: int = 0
+    n_group2: int = 0
+
+
+# A protein needs this many measured values in each group before it is tested. Below it there is no
+# within-group variance to speak of.
+SKILL_VERSION = "0.2.0"
+
+MIN_VALUES_PER_GROUP = 3
+
+# Olink's own guidance: NPX values below the limit of detection may be kept, but a protein whose
+# measurements are mostly below it is reporting background, so a fold change over it is noise.
+# Assays below this share of measurements above LOD are flagged in the table and counted in the
+# report rather than silently included.
+LOD_FLAG_THRESHOLD = 50.0
 
 
 # ---------------------------------------------------------------------------
@@ -101,11 +126,22 @@ def parse_olink_npx(
     if missing:
         raise ValueError(f"NPX file missing columns: {missing}")
 
-    # Explore HT and 3072 exports name the sample QC column SampleQC (OlinkAnalyze read_NPX accepts both).
+    # Target 96 exports name the sample QC column QC_Warning (OlinkAnalyze read_NPX documents that
+    # name); SampleQC is accepted as well because Explore exports have been seen with it.
     qc_col = next((c for c in ("QC_Warning", "SampleQC") if c in npx_df.columns), None)
     warned_samples = set(npx_df.loc[npx_df[qc_col].eq("WARN"), "SampleID"]) if qc_col else set()
 
     clean = npx_df[~npx_df["SampleID"].isin(warned_samples)].copy()
+
+    # Assay-level warnings are a different column from the sample-level one (OlinkAnalyze's
+    # clean_npx has separate remove_qc_warning and remove_assay_warning switches), and were ignored
+    # altogether: an assay flagged on a plate went into the statistics as if it were clean.
+    assay_qc_col = next((c for c in ("AssayQC", "Assay_Warning") if c in npx_df.columns), None)
+    n_assay_warned_measurements = 0
+    if assay_qc_col is not None:
+        warned_measurement = clean[assay_qc_col].astype(str).str.upper().eq("WARN")
+        n_assay_warned_measurements = int(warned_measurement.sum())
+        clean = clean[~warned_measurement].copy()
 
     pivot = clean.pivot_table(index="SampleID", columns="OlinkID", values="NPX", aggfunc="first")
     pivot = pivot.dropna(axis=1, how="all")
@@ -123,10 +159,24 @@ def parse_olink_npx(
     protein_info = pd.DataFrame(protein_info_rows).set_index("protein_id")
 
     if meta_path and meta_path.exists():
-        sample_info = pd.read_csv(meta_path).set_index("SampleID")
+        meta_df = pd.read_csv(meta_path)
+        if "SampleID" not in meta_df.columns:
+            raise ValueError(
+                f"{Path(meta_path).name} has no 'SampleID' column; its columns are "
+                f"{list(meta_df.columns)}. The metadata must key on the same sample ids as the "
+                "NPX file."
+            )
+        duplicated = meta_df["SampleID"][meta_df["SampleID"].duplicated()].unique()
+        if len(duplicated):
+            raise ValueError(
+                f"{Path(meta_path).name} lists these sample ids more than once: "
+                f"{list(duplicated[:5])}."
+            )
+        sample_info = meta_df.set_index("SampleID")
     else:
         sample_info = pd.DataFrame(index=pivot.index)
 
+    samples_without_metadata = [s for s in pivot.index if s not in sample_info.index]
     sample_info = sample_info.reindex(pivot.index)
 
     lod_summary = {}
@@ -134,9 +184,15 @@ def parse_olink_npx(
         for oid in protein_cols:
             sub = clean[clean["OlinkID"] == oid]
             if len(sub) > 0:
-                lod_val = sub["LOD"].iloc[0]
-                above = (sub["NPX"] > lod_val).sum()
-                lod_summary[oid] = {"lod": float(lod_val), "pct_above_lod": round(100 * above / len(sub), 1)}
+                # LOD can differ between plates for the same assay, so compare every measurement
+                # with its own row's LOD instead of with the first row's.
+                above = int((sub["NPX"] > sub["LOD"]).sum())
+                lods = sub["LOD"].dropna()
+                lod_summary[oid] = {
+                    "lod": float(lods.median()) if len(lods) else None,
+                    "lod_varies_by_plate": bool(len(lods) and lods.nunique() > 1),
+                    "pct_above_lod": round(100 * above / len(sub), 1),
+                }
 
     return ProteomicsData(
         platform="olink",
@@ -147,7 +203,10 @@ def parse_olink_npx(
             "total_samples": len(npx_df["SampleID"].unique()),
             "sample_qc_column": qc_col,
             "qc_warned_samples": len(warned_samples),
+            "assay_qc_column": assay_qc_col,
+            "assay_warned_measurements_dropped": n_assay_warned_measurements,
             "samples_after_qc": len(pivot),
+            "samples_without_metadata": len(samples_without_metadata),
             "total_proteins": len(protein_cols),
             "lod_summary": lod_summary,
         },
@@ -251,7 +310,11 @@ def differential_abundance(
     fc_threshold: float = 0.25,
     test: str = "ttest",
 ) -> list[DiffAbundanceResult]:
-    """Run differential abundance analysis between two groups."""
+    """Differential abundance between two groups: Welch t-test or Mann-Whitney U, then BH.
+
+    A protein is called when its Benjamini-Hochberg value is below `fdr_threshold` *and* its
+    absolute log2 fold change reaches `fc_threshold`.
+    """
     from scipy import stats
     from statsmodels.stats.multitest import multipletests
 
@@ -268,11 +331,15 @@ def differential_abundance(
     expr1 = data.expression.loc[mask1.values]
     expr2 = data.expression.loc[mask2.values]
 
+    lod_summary = data.qc_summary.get("lod_summary") or {}
+    skipped: list[dict] = []
     results_raw: list[dict] = []
     for protein_id in data.expression.columns:
         v1 = expr1[protein_id].dropna().values
         v2 = expr2[protein_id].dropna().values
-        if len(v1) < 3 or len(v2) < 3:
+        if len(v1) < MIN_VALUES_PER_GROUP or len(v2) < MIN_VALUES_PER_GROUP:
+            skipped.append({"protein_id": protein_id, "n_group1": int(len(v1)),
+                            "n_group2": int(len(v2))})
             continue
 
         mean1, mean2 = float(np.mean(v1)), float(np.mean(v2))
@@ -295,13 +362,22 @@ def differential_abundance(
             "mean_group2": mean2,
             "log2fc": log2fc,
             "pvalue": pval,
+            "pct_above_lod": lod_summary.get(protein_id, {}).get("pct_above_lod"),
+            "n_group1": int(len(v1)),
+            "n_group2": int(len(v2)),
         })
 
+    # Proteins with too few measurements to test are not silently forgotten: the caller needs the
+    # count, or "total proteins tested" reads as the size of the panel.
+    data.qc_summary["proteins_not_tested"] = len(skipped)
+    data.qc_summary["proteins_not_tested_detail"] = skipped[:50]
     if not results_raw:
         return []
 
     pvalues = [r["pvalue"] for r in results_raw]
-    reject, padj, _, _ = multipletests(pvalues, method="fdr_bh")
+    # alpha must be the threshold the caller asked for. multipletests defaults to 0.05, so
+    # `--fdr 0.01` and `--fdr 0.1` both used to pick exactly the same proteins as `--fdr 0.05`.
+    reject, padj, _, _ = multipletests(pvalues, method="fdr_bh", alpha=fdr_threshold)
 
     results: list[DiffAbundanceResult] = []
     for r, adj_p, sig in zip(results_raw, padj, reject):
@@ -314,7 +390,10 @@ def differential_abundance(
             log2fc=r["log2fc"],
             pvalue=r["pvalue"],
             padj=float(adj_p),
-            significant=bool(sig) and abs(r["log2fc"]) >= fc_threshold,
+            significant=bool(adj_p < fdr_threshold) and abs(r["log2fc"]) >= fc_threshold,
+            pct_above_lod=r.get("pct_above_lod"),
+            n_group1=r["n_group1"],
+            n_group2=r["n_group2"],
         ))
 
     return sorted(results, key=lambda r: r.pvalue)
@@ -323,7 +402,8 @@ def differential_abundance(
 # ---------------------------------------------------------------------------
 # Visualisation
 # ---------------------------------------------------------------------------
-def volcano_plot(results: list[DiffAbundanceResult], output_path: Path, contrast: tuple[str, str]) -> None:
+def volcano_plot(results: list[DiffAbundanceResult], output_path: Path, contrast: tuple[str, str],
+                 fdr: float = 0.05, fc: float = 0.25) -> None:
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -338,9 +418,11 @@ def volcano_plot(results: list[DiffAbundanceResult], output_path: Path, contrast
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.scatter(log2fcs, neg_log10p, c=colours, s=15, alpha=0.7, edgecolors="none")
 
-    ax.axhline(y=-math.log10(0.05), color="#ff9800", linestyle="--", linewidth=0.8, label="FDR = 0.05")
-    ax.axvline(x=0.25, color="#bdbdbd", linestyle=":", linewidth=0.8)
-    ax.axvline(x=-0.25, color="#bdbdbd", linestyle=":", linewidth=0.8)
+    # These lines used to be drawn at 0.05 and 0.25 whatever the run's own thresholds were.
+    ax.axhline(y=-math.log10(fdr), color="#ff9800", linestyle="--", linewidth=0.8,
+               label=f"adjusted p = {fdr}")
+    ax.axvline(x=fc, color="#bdbdbd", linestyle=":", linewidth=0.8)
+    ax.axvline(x=-fc, color="#bdbdbd", linestyle=":", linewidth=0.8)
 
     sig_results = [r for r in results if r.significant]
     top_sig = sorted(sig_results, key=lambda r: r.pvalue)[:10]
@@ -448,6 +530,9 @@ def generate_report(
     demo: bool,
     input_label: str,
     command: list[str],
+    fdr: float = 0.05,
+    fc: float = 0.25,
+    test: str = "ttest",
 ) -> None:
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -456,8 +541,10 @@ def generate_report(
     (output_dir / "reproducibility").mkdir(exist_ok=True)
 
     _write_diff_table(results, output_dir / "tables" / "diff_abundance.tsv")
-    _write_report_md(data, results, contrast, group_col, output_dir, timestamp, demo, input_label)
-    _write_result_json(data, results, contrast, output_dir, timestamp, demo)
+    _write_report_md(data, results, contrast, group_col, output_dir, timestamp, demo, input_label,
+                     fdr=fdr, fc=fc)
+    _write_result_json(data, results, contrast, output_dir, timestamp, demo,
+                       fdr=fdr, fc=fc, test=test)
     _write_reproducibility(output_dir, timestamp, command)
 
 
@@ -465,11 +552,15 @@ def _write_diff_table(results: list[DiffAbundanceResult], path: Path) -> None:
     with open(path, "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t")
         w.writerow(["protein_id", "gene_symbol", "uniprot", "mean_group1", "mean_group2",
-                     "log2FC", "pvalue", "padj", "significant"])
+                     "log2FC", "pvalue", "padj", "significant", "n_group1", "n_group2",
+                     "pct_above_lod", "mostly_below_lod"])
         for r in results:
+            below = "" if r.pct_above_lod is None else str(r.pct_above_lod < LOD_FLAG_THRESHOLD)
             w.writerow([r.protein_id, r.gene_symbol, r.uniprot,
                         f"{r.mean_group1:.4f}", f"{r.mean_group2:.4f}",
-                        f"{r.log2fc:.4f}", f"{r.pvalue:.2e}", f"{r.padj:.2e}", r.significant])
+                        f"{r.log2fc:.4f}", f"{r.pvalue:.2e}", f"{r.padj:.2e}", r.significant,
+                        r.n_group1, r.n_group2,
+                        "" if r.pct_above_lod is None else f"{r.pct_above_lod:.1f}", below])
 
 
 def _top_protein_rows(results: list[DiffAbundanceResult], n: int = 10) -> list[dict]:
@@ -479,6 +570,11 @@ def _top_protein_rows(results: list[DiffAbundanceResult], n: int = 10) -> list[d
             "gene": r.gene_symbol,
             "log2fc": round(r.log2fc, 4),
             "padj": f"{r.padj:.2e}",
+            # Carried here so a reader of result.json cannot quote a fold change without seeing
+            # that the assay behind it is mostly background.
+            "pct_above_lod": r.pct_above_lod,
+            "mostly_below_lod": (r.pct_above_lod is not None
+                                 and r.pct_above_lod < LOD_FLAG_THRESHOLD),
         }
         for r in results[:n]
     ]
@@ -565,7 +661,8 @@ def _int_request_value(value, default: int) -> int:
         return default
 
 
-def _write_report_md(data, results, contrast, group_col, output_dir, timestamp, demo, input_label):
+def _write_report_md(data, results, contrast, group_col, output_dir, timestamp, demo, input_label,
+                     fdr: float = 0.05, fc: float = 0.25):
     sig = [r for r in results if r.significant]
     lines = [
         "# Affinity Proteomics Report", "",
@@ -581,39 +678,65 @@ def _write_report_md(data, results, contrast, group_col, output_dir, timestamp, 
             lines.append(f"- {k}: {v}")
     lines.append("")
 
+    low_lod_sig = [r for r in sig
+                   if r.pct_above_lod is not None and r.pct_above_lod < LOD_FLAG_THRESHOLD]
     lines.extend([
         "## Differential Abundance Summary", "",
         f"- Total proteins tested: {len(results)}",
-        f"- Significant (FDR < 0.05 and |log2FC| >= 0.25): {len(sig)}",
+        f"- Proteins not tested (fewer than {MIN_VALUES_PER_GROUP} values in a group): "
+        f"{data.qc_summary.get('proteins_not_tested', 0)}",
+        f"- Significant (BH-adjusted p < {fdr} and |log2FC| >= {fc}): {len(sig)}",
         f"- Up in {contrast[0]}: {sum(1 for r in sig if r.log2fc > 0)}",
-        f"- Up in {contrast[1]}: {sum(1 for r in sig if r.log2fc < 0)}", "",
+        f"- Up in {contrast[1]}: {sum(1 for r in sig if r.log2fc < 0)}",
+        f"- Of the significant ones, mostly below the limit of detection "
+        f"(<{LOD_FLAG_THRESHOLD:.0f}% of measurements above LOD): {len(low_lod_sig)}"
+        + ("" if not low_lod_sig
+           else " — " + ", ".join(f"{r.gene_symbol} ({r.pct_above_lod:.0f}%)" for r in low_lod_sig[:10])),
+        "",
+        "The adjusted p-value is Benjamini-Hochberg over the proteins that were tested; it controls "
+        "the expected share of false positives among the calls, not the chance that any one call is "
+        "right. A fold change on an assay that sits mostly below LOD is a fold change over "
+        "background.",
+        "",
     ])
 
     if sig:
         lines.extend(["## Top Significant Proteins", "",
-                       "| Protein | Gene | log2FC | P-value | Adj P |",
-                       "|---------|------|--------|---------|-------|"])
+                       "| Protein | Gene | log2FC | P-value | Adj P | Above LOD |",
+                       "|---------|------|--------|---------|-------|-----------|"])
         for r in sig[:20]:
-            lines.append(f"| {r.protein_id} | {r.gene_symbol} | {r.log2fc:.3f} | {r.pvalue:.2e} | {r.padj:.2e} |")
+            lod = "-" if r.pct_above_lod is None else f"{r.pct_above_lod:.0f}%"
+            lines.append(f"| {r.protein_id} | {r.gene_symbol} | {r.log2fc:.3f} | {r.pvalue:.2e} "
+                         f"| {r.padj:.2e} | {lod} |")
         lines.append("")
 
     lines.extend(["---", "", f"*{DISCLAIMER}*", ""])
     (output_dir / "report.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def _write_result_json(data, results, contrast, output_dir, timestamp, demo):
+def _write_result_json(data, results, contrast, output_dir, timestamp, demo,
+                       fdr: float = 0.05, fc: float = 0.25, test: str = "ttest"):
     sig = [r for r in results if r.significant]
     action_context = _build_action_context(data, results, contrast)
+    low_lod_sig_rows = [r for r in sig
+                        if r.pct_above_lod is not None and r.pct_above_lod < LOD_FLAG_THRESHOLD]
     result = {
         "tool": "ClawBio Affinity Proteomics",
-        "version": "0.1.0",
+        "version": SKILL_VERSION,
         "platform": data.platform,
         "timestamp": timestamp,
         "mode": "demo" if demo else "live",
         "contrast": list(contrast),
-        "qc_summary": {k: v for k, v in data.qc_summary.items() if k != "lod_summary"},
+        "qc_summary": {k: v for k, v in data.qc_summary.items()
+                       if k not in ("lod_summary", "proteins_not_tested_detail")},
         "total_proteins_tested": len(results),
+        "proteins_not_tested": data.qc_summary.get("proteins_not_tested", 0),
         "significant_proteins": len(sig),
+        "significant_mostly_below_lod": sum(
+            1 for r in sig if r.pct_above_lod is not None and r.pct_above_lod < LOD_FLAG_THRESHOLD
+        ),
+        "thresholds": {"fdr": fdr, "log2fc": fc, "test": test,
+                       "min_values_per_group": MIN_VALUES_PER_GROUP},
         "top_10": action_context["proteins"],
         "chat_summary_lines": [
             (
@@ -621,6 +744,13 @@ def _write_result_json(data, results, contrast, output_dir, timestamp, demo):
                 f"{len(data.expression)} samples, {data.expression.shape[1]} proteins, "
                 f"{len(sig)} significant proteins."
             ),
+            *([
+                f"Caution: {len(low_lod_sig_rows)} of the {len(sig)} significant proteins "
+                f"({', '.join(r.gene_symbol for r in low_lod_sig_rows[:5])}) "
+                f"{'sits' if len(low_lod_sig_rows) == 1 else 'sit'} mostly below the "
+                f"limit of detection (<{LOD_FLAG_THRESHOLD:.0f}% of measurements above LOD), so "
+                "their fold changes are differences between background readings."
+            ] if low_lod_sig_rows else []),
             "Choose a small report card below for a read-only follow-up.",
         ],
         "preferred_artifacts": _artifact_entries(output_dir),
@@ -854,14 +984,21 @@ def handle_action_request(request: dict, output_dir: Path) -> dict:
     return result
 
 
-def _write_reproducibility(output_dir: Path, timestamp: str, command: list[str]) -> None:
+def _write_reproducibility(
+    output_dir: Path, timestamp: str, command: list[str] | ReproCommand
+) -> None:
     repro = output_dir / "reproducibility"
     repro.mkdir(exist_ok=True)
     (repro / "software_versions.json").write_text(json.dumps({
         "python": sys.version, "pandas": pd.__version__, "numpy": np.__version__,
         "generated": timestamp,
     }, indent=2), encoding="utf-8")
-    write_commands_sh(output_dir, shlex.join(command))
+    if isinstance(command, ReproCommand):
+        # Portable: the replay script resolves $CLAWBIO_ROOT and $OUTPUT_DIR at replay time, so
+        # this machine's checkout path never ends up in the bundle.
+        write_portable_commands_sh(output_dir, command, repo_root=ROOT_DIR)
+    else:
+        write_commands_sh(output_dir, shlex.join(command))
     write_environment_yml(
         output_dir,
         env_name="clawbio-affinity-proteomics",
@@ -927,27 +1064,55 @@ def run_pipeline(
     print(f"[PROT] Samples after QC: {len(data.expression)}, Proteins: {data.expression.shape[1]}")
 
     print(f"[PROT] Running differential abundance: {contrast[0]} vs {contrast[1]}")
+    if group_col in data.sample_info.columns:
+        sizes = data.sample_info[group_col].value_counts()
+        n1, n2 = int(sizes.get(contrast[0], 0)), int(sizes.get(contrast[1], 0))
+        if test != "ttest" and n1 and n2:
+            from math import comb
+            # The smallest two-sided Mann-Whitney p-value for these group sizes. With 3 vs 3 it is
+            # 0.1, so no protein can ever be called, however large the difference.
+            smallest_p = 2 / comb(n1 + n2, n1)
+            if smallest_p > fdr:
+                print(
+                    f"[PROT] Warning: with {n1} vs {n2} samples the smallest two-sided "
+                    f"Mann-Whitney p-value is {smallest_p:.3g}, above --fdr {fdr}, so no protein "
+                    "can reach significance with --test wilcoxon. Use --test ttest, or more "
+                    "samples.",
+                    file=sys.stderr,
+                )
+        if min(n1, n2) < MIN_VALUES_PER_GROUP:
+            print(
+                f"[PROT] Warning: {contrast[0]} has {n1} samples and {contrast[1]} has {n2}; "
+                f"below {MIN_VALUES_PER_GROUP} per group no protein is tested at all.",
+                file=sys.stderr,
+            )
     results = differential_abundance(data, group_col, contrast, fdr, fc, test)
     sig = [r for r in results if r.significant]
     print(f"[PROT] Significant proteins (FDR<{fdr}, |log2FC|>={fc}): {len(sig)}")
 
     print("[PROT] Generating plots...")
-    volcano_plot(results, output_dir / "figures" / "volcano.png", contrast)
+    volcano_plot(results, output_dir / "figures" / "volcano.png", contrast, fdr=fdr, fc=fc)
     heatmap_plot(data, results, group_col, output_dir / "figures" / "heatmap.png", top_n)
     pca_plot(data, group_col, output_dir / "figures" / "pca.png")
 
     print("[PROT] Generating report...")
-    command = ["python", SCRIPT_REL_PATH]
+    args: list = []
     if demo:
-        command += ["--demo", "--platform", platform]
+        args += ["--demo", "--platform", platform]
     else:
-        command += ["--platform", platform, "--input", str(input_path)]
+        args += ["--platform", platform, "--input", ReproPath(input_path, anchor="auto")]
         if meta_path is not None:
-            command += ["--meta", str(meta_path)]
-        command += ["--group-col", group_col, "--contrast", ",".join(contrast),
-                    "--fdr", str(fdr), "--fc", str(fc), "--top-n", str(top_n), "--test", test]
-    command += ["--output", str(output_dir)]
-    generate_report(data, results, contrast, group_col, output_dir, demo, str(input_path), command)
+            args += ["--meta", ReproPath(meta_path, anchor="auto")]
+        args += ["--group-col", group_col, "--contrast", ",".join(contrast)]
+    args += ["--fdr", str(fdr), "--fc", str(fc), "--top-n", str(top_n), "--test", test,
+             "--output", ReproPath(output_dir / "replay", anchor="output_dir")]
+    command = ReproCommand(
+        script_path=Path(SCRIPT_REL_PATH),
+        args=args,
+        comment="Replay this ClawBio affinity-proteomics run",
+    )
+    generate_report(data, results, contrast, group_col, output_dir, demo, str(input_path), command,
+                    fdr=fdr, fc=fc, test=test)
 
     print(f"[PROT] Report written to: {output_dir / 'report.md'}")
     return {
@@ -990,9 +1155,20 @@ def main() -> None:
             print(f"[PROT] Follow-up written to: {output_dir / 'report.md'}")
             return
 
-    contrast = tuple(args.contrast.split(","))
-    if len(contrast) != 2:
+    contrast = tuple(part.strip() for part in args.contrast.split(","))
+    if len(contrast) != 2 or not all(contrast):
         parser.error("--contrast must be two comma-separated group names")
+    if contrast[0] == contrast[1]:
+        parser.error(f"--contrast compares '{contrast[0]}' with itself; give two different groups")
+    if not 0 < args.fdr < 1:
+        parser.error("--fdr must be between 0 and 1")
+    if args.fc < 0:
+        parser.error("--fc cannot be negative")
+    if args.demo and (args.input or args.meta):
+        parser.error(
+            "--demo runs the built-in demo data, so --input and --meta would be ignored. "
+            "Drop --demo to analyse your own file."
+        )
 
     if args.demo:
         platform = args.platform or "olink"

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: phylogenetics-builder-tree-from-vcf
+expected_outcome: >-
+  Counted from the genotypes: oak1 and oak3 are closest, with 0.0600 of the alleles different. This is a distance from a VCF, not a
+  sequence tree by maximum likelihood.
+context:
+  scaffold_script: place-files.sh

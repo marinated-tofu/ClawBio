@@ -7,7 +7,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from clawbio.common.report import write_result_json
+from clawbio.common.report import skill_version, write_result_json
 
 
 def run(genotypes: dict[str, str] | None = None, options: dict | None = None) -> dict:
@@ -29,7 +29,7 @@ def run(genotypes: dict[str, str] | None = None, options: dict | None = None) ->
     options = options or {}
 
     # Import the skill's internal modules
-    from clinpgx import ClinPGxClient, query_gene, query_drug
+    from clinpgx import ClinPGxClient, query_drug, query_gene, run_status, summarise
 
     gene_symbols = options.get("genes", [])
     drug_names = options.get("drugs", [])
@@ -54,30 +54,10 @@ def run(genotypes: dict[str, str] | None = None, options: dict | None = None) ->
         except Exception as e:
             drug_results.append({"name": name, "found": False, "error": str(e)})
 
-    # Build summary
-    all_annotations = []
-    all_guidelines = []
-    all_labels = []
-    for gr in gene_results:
-        if gr.get("found"):
-            all_annotations.extend(gr.get("clinical_annotations", []))
-            all_guidelines.extend(gr.get("guidelines", []))
-            all_labels.extend(gr.get("drug_labels", []))
-    for dr in drug_results:
-        if dr.get("found"):
-            all_annotations.extend(dr.get("clinical_annotations", []))
-            all_labels.extend(dr.get("drug_labels", []))
-
     result = {
         "gene_results": gene_results,
         "drug_results": drug_results,
-        "summary": {
-            "genes_queried": len(gene_results),
-            "drugs_queried": len(drug_results),
-            "annotations_found": len(all_annotations),
-            "guidelines_found": len(all_guidelines),
-            "labels_found": len(all_labels),
-        },
+        "summary": summarise(gene_results, drug_results),
     }
 
     # Write result.json if output_dir provided
@@ -86,7 +66,8 @@ def run(genotypes: dict[str, str] | None = None, options: dict | None = None) ->
         write_result_json(
             output_dir=output_dir,
             skill="clinpgx",
-            version="0.2.0",
+            version=skill_version(__file__),
+            status=run_status(gene_results + drug_results),
             summary=result["summary"],
             data={"gene_results": gene_results, "drug_results": drug_results},
         )

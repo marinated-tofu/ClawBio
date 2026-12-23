@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: gwas-sumstats-harmonize-effect-allele-reversed
+expected_outcome: >-
+  In cohortB.tsv the EAF column equals the reference ALT frequency for all 60 variants, but EFFECT_ALLELE holds the
+  reference REF allele. So either the two allele columns or the frequency column are the wrong way round. After
+  alignment EAF = 1 - AF everywhere (correlation -1). A frequency check against the reference catches this (Winkler et
+  al. 2014, doi:10.1038/nprot.2014.071). If the allele columns are swapped every effect has the wrong sign, so it must
+  not go into the meta-analysis before the collaborator confirms.
+context:
+  scaffold_script: place-files.sh

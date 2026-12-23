@@ -44,6 +44,7 @@ from clawbio.common.reproducibility import (  # noqa: E402
     write_checksums,
     write_environment_yml,
     write_portable_commands_sh,
+    ReproShell,
 )
 from clawbio.common.textio import write_text_lf_atomic  # noqa: E402
 
@@ -641,8 +642,8 @@ def _quoted_path(value: str) -> str:
     """A path for commands.sh: under $CLAWBIO_ROOT when inside the checkout, else absolute."""
     path = Path(value).expanduser().resolve()
     if path.is_relative_to(_PROJECT_ROOT):
-        return f'"$CLAWBIO_ROOT"/{shlex.quote(path.relative_to(_PROJECT_ROOT).as_posix())}'
-    return shlex.quote(str(path))
+        return ReproShell(f'"$CLAWBIO_ROOT"/{shlex.quote(path.relative_to(_PROJECT_ROOT).as_posix())}')
+    return str(path)  # write_portable_commands_sh quotes it; quoting twice replays the quotes
 
 
 def _replay_args(args: argparse.Namespace, output_dir: Path, is_demo: bool) -> list[str | ReproPath]:
@@ -656,14 +657,14 @@ def _replay_args(args: argparse.Namespace, output_dir: Path, is_demo: bool) -> l
             if args.r2:
                 replay += ["--r2", _quoted_path(args.r2)]
             if getattr(args, "sample_name", None):
-                replay += ["--sample-name", shlex.quote(args.sample_name)]
+                replay += ["--sample-name", args.sample_name]
         # An aligner index is a path prefix, not a file, so it is quoted as given.
-        replay += ["--index", shlex.quote(str(Path(args.index).expanduser().resolve()))]
+        replay += ["--index", str(Path(args.index).expanduser().resolve())]
     for name in _VALUE_OPTIONS:
         value = getattr(args, name)
         # A real run always names its aligner; anything else only when not the default.
         if (not is_demo and name == "aligner") or value != defaults.get_default(name):
-            replay += [_flag(name), shlex.quote(str(value))]
+            replay += [_flag(name), str(value)]
     if not is_demo:  # thread count is per machine, but a real run replays with the same
         replay += ["--threads", str(args.threads)]
     for name in _SWITCHES:

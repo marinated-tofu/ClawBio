@@ -220,26 +220,38 @@ def test_demo_output_matches_snapshot(tmp_path):
 # NutriGx Personalised Nutrition Report
 
 **Generated**: <TIMESTAMP> UTC  \n\
-**Tool**: ClawBio NutriGx Advisor v0.2.0  \n\
+**Tool**: ClawBio NutriGx Advisor v0.3.0  \n\
 **Input**: `synthetic_patient.csv`  \n\
 
 > **Disclaimer**: ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions. Consult a registered dietitian or clinical geneticist before making significant dietary changes or starting supplements.
 
 ## Executive Summary
 
-Analysed **28** of **28** panel SNPs from your genetic data.
+Analysed **27** of **27** panel SNPs from your genetic data.
 
 **1 nutrient domain(s) at elevated genetic risk:**
 - Vitamin D (score: 6.72/10)
 
 **7 domain(s) at moderate genetic risk:**
 - Folate / B-Vitamins (score: 5.0/10)
-- Omega-3 / LC-PUFA (score: 4.04/10)
+- Omega-3 / LC-PUFA (score: 5.0/10)
 - Vitamin A (Beta-carotene) (score: 5.0/10)
 - Vitamin B6 (score: 5.0/10)
 - Carbohydrate Metabolism (score: 5.0/10)
 - Caffeine Metabolism (score: 5.0/10)
 - Antioxidant / Detox (score: 5.0/10)
+
+---
+
+## Genotype-Level Calls
+
+These SNPs are read as genotypes, not as domain averages: at each of them the call itself defines the phenotype, so it is reported here as well as inside its domain.
+
+- **ALDH2 rs671 G/G — ALDH2\\*1/\\*1.** Normal acetaldehyde clearance. No genotype-based reason to avoid alcohol; ordinary drinking guidelines apply.
+
+- **CYP1A2 rs762551 A/C — slow caffeine metaboliser.** One copy of \\*1F is enough: the study the panel cites groups A/C with C/C as slow metabolisers and only A/A as fast. Higher coffee intake was associated with raised myocardial infarction risk in slow metabolisers. (Cornelis MC et al., JAMA 2006;295:1135-1141.)
+
+- **MCM6 rs4988235 A/G — lactase persistent.** The -13910T allele is dominant, so one copy is enough for adult lactase persistence. (Enattah NS et al., Nat Genet 2002;30:233-237.)
 
 ---
 
@@ -249,14 +261,14 @@ Analysed **28** of **28** panel SNPs from your genetic data.
 |-----------------|:------------:|:-------------:|
 | Vitamin D | 6.72 | 🔴 Elevated (3/3 SNPs tested) |
 | Folate / B-Vitamins | 5.0 | 🟡 Moderate (3/3 SNPs tested) |
+| Omega-3 / LC-PUFA | 5.0 | 🟡 Moderate (3/3 SNPs tested) |
 | Vitamin A (Beta-carotene) | 5.0 | 🟡 Moderate (2/2 SNPs tested) |
 | Vitamin B6 | 5.0 | 🟡 Moderate (1/1 SNPs tested) |
 | Carbohydrate Metabolism | 5.0 | 🟡 Moderate (2/2 SNPs tested) |
 | Caffeine Metabolism | 5.0 | 🟡 Moderate (2/2 SNPs tested) |
 | Antioxidant / Detox | 5.0 | 🟡 Moderate (4/4 SNPs tested) |
-| Omega-3 / LC-PUFA | 4.04 | 🟡 Moderate (4/4 SNPs tested) |
 | Alcohol Metabolism | 2.35 | 🟢 Low (2/2 SNPs tested) |
-| Fat Metabolism | 1.57 | 🟢 Low (3/3 SNPs tested) |
+| Fat Metabolism | 1.62 | 🟢 Low (3/3 SNPs tested) |
 | Vitamin C | 0.0 | 🟢 Low (1/1 SNPs tested) |
 | Lactose Tolerance | 0.0 | 🟢 Low (1/1 SNPs tested) |
 
@@ -277,7 +289,7 @@ Analysed **28** of **28** panel SNPs from your genetic data.
 
 **Recommendation**
 
-> Genetic predisposition to low vitamin D binding efficiency. Test and maintain 25(OH)D >100 nmol/L. D3+K2 co-supplementation advisable.
+> Genetic predisposition to low vitamin D binding efficiency. Have serum 25(OH)D measured rather than supplementing blind: the IOM reference range puts sufficiency at 50 nmol/L and flags concern about adverse effects above 125 nmol/L, so the aim is to reach the sufficiency range, not to hold a high level (Ross et al., J Clin Endocrinol Metab 2011;96:53-58).
 
 ---
 
@@ -295,6 +307,23 @@ Analysed **28** of **28** panel SNPs from your genetic data.
 **Recommendation**
 
 > Consider increasing dietary folate. If homocysteine is elevated, 5-MTHF (methylfolate) supplement preferred over folic acid.
+
+---
+
+### Omega-3 / LC-PUFA
+
+**Risk Score**: 5.0/10 — **Moderate**  \n\
+**SNPs tested**: 3 | **Not on chip**: 0 | **Coverage**: 3/3 SNPs tested
+
+| Gene | rsID | Genotype | Risk Alleles | Effect |
+|------|------|----------|:------------:|--------|
+| FADS1 | rs174546 | `TC` | 1/2 | Decreased Lc Pufa Synthesis |
+| FADS2 | rs1535 | `AG` | 1/2 | Altered Omega6 Omega3 Ratio |
+| ELOVL2 | rs953413 | `AG` | 1/2 | Lower Epa To Dha Conversion |
+
+**Recommendation**
+
+> Variants associated with somewhat lower conversion of ALA and EPA to DHA. Favour direct EPA/DHA sources (oily fish, algae oil) over relying on ALA from plant foods.
 
 ---
 
@@ -357,7 +386,7 @@ Analysed **28** of **28** panel SNPs from your genetic data.
 
 **Recommendation**
 
-> Intermediate metaboliser. Caffeine ≤200 mg/day recommended.
+> **CYP1A2 rs762551 A/C — slow caffeine metaboliser.** One copy of \\*1F is enough: the study the panel cites groups A/C with C/C as slow metabolisers and only A/A as fast. Higher coffee intake was associated with raised myocardial infarction risk in slow metabolisers. (Cornelis MC et al., JAMA 2006;295:1135-1141.)
 
 ---
 
@@ -379,24 +408,6 @@ Analysed **28** of **28** panel SNPs from your genetic data.
 
 ---
 
-### Omega-3 / LC-PUFA
-
-**Risk Score**: 4.04/10 — **Moderate**  \n\
-**SNPs tested**: 4 | **Not on chip**: 0 | **Coverage**: 4/4 SNPs tested
-
-| Gene | rsID | Genotype | Risk Alleles | Effect |
-|------|------|----------|:------------:|--------|
-| FADS1 | rs174546 | `TC` | 1/2 | Decreased Lc Pufa Synthesis |
-| FADS2 | rs1535 | `AG` | 1/2 | Altered Omega6 Omega3 Ratio |
-| ELOVL2 | rs953413 | `AG` | 1/2 | Lower Epa To Dha Conversion |
-| APOE | rs429358 | `TT` | 0/2 | Increased Ldl On Saturated Fat |
-
-**Recommendation**
-
-> Variants associated with somewhat lower conversion of ALA and EPA to DHA. Favour direct EPA/DHA sources (oily fish, algae oil) over relying on ALA from plant foods.
-
----
-
 ### Alcohol Metabolism
 
 **Risk Score**: 2.35/10 — **Low**  \n\
@@ -409,20 +420,20 @@ Analysed **28** of **28** panel SNPs from your genetic data.
 
 **Recommendation**
 
-> Standard alcohol metabolism. General guidelines apply.
+> **ALDH2 rs671 G/G — ALDH2\\*1/\\*1.** Normal acetaldehyde clearance. No genotype-based reason to avoid alcohol; ordinary drinking guidelines apply.
 
 ---
 
 ### Fat Metabolism
 
-**Risk Score**: 1.57/10 — **Low**  \n\
+**Risk Score**: 1.62/10 — **Low**  \n\
 **SNPs tested**: 3 | **Not on chip**: 0 | **Coverage**: 3/3 SNPs tested
 
 | Gene | rsID | Genotype | Risk Alleles | Effect |
 |------|------|----------|:------------:|--------|
+| APOE | rs429358 | `TT` | 0/2 | Increased Ldl On Saturated Fat |
 | PPARG | rs1801282 | `CG` | 1/2 | Reduced Fat Oxidation |
 | APOA5 | rs662799 | `TT` | 0/2 | Elevated Triglycerides On Fat |
-| APOE | rs7412 | `CC` | 0/2 | Apoe Epsilon2 Lower Ldl |
 
 **Recommendation**
 
@@ -456,7 +467,7 @@ Analysed **28** of **28** panel SNPs from your genetic data.
 
 **Recommendation**
 
-> Likely lactase-persistent. Can tolerate dairy normally.
+> **MCM6 rs4988235 A/G — lactase persistent.** The -13910T allele is dominant, so one copy is enough for adult lactase persistence. (Enattah NS et al., Nat Genet 2002;30:233-237.)
 
 ---
 
@@ -480,20 +491,21 @@ in the `reproducibility/` subdirectory to reproduce this analysis on any machine
 
 ## References
 
-SNP-nutrient associations sourced from GWAS Catalog, ClinVar, and CPIC guidelines.
+SNP-nutrient associations sourced from the GWAS Catalog, ClinVar and the primary
+literature; every panel entry carries the PMID it was taken from.
 Full citations available in `skills/nutrigx/SKILL.md`.
 """, 'result.json': """\
 {
   "skill": "nutrigx",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "completed_at": "<TIMESTAMP>",
   "input_checksum": "sha256:353c96a2f52acfc0",
   "datasets": [],
   "summary": {
     "total_variants_loaded": 28,
-    "panel_snps_tested": 28,
+    "panel_snps_tested": 27,
     "panel_snps_missing": 0,
-    "panel_size": 28,
+    "panel_size": 27,
     "elevated_domains": [
       "vitamin_d"
     ],
@@ -583,7 +595,7 @@ Full citations available in `skills/nutrigx/SKILL.md`.
         "coverage": "3/3 SNPs tested"
       },
       "omega3": {
-        "score": 4.04,
+        "score": 5.0,
         "category": "Moderate",
         "contributing_snps": [
           {
@@ -612,7 +624,16 @@ Full citations available in `skills/nutrigx/SKILL.md`.
             "raw_score": 0.5,
             "weight": 0.6,
             "effect_direction": "lower_epa_to_dha_conversion"
-          },
+          }
+        ],
+        "tested_snps": 3,
+        "missing_snps": 0,
+        "coverage": "3/3 SNPs tested"
+      },
+      "fat_metabolism": {
+        "score": 1.62,
+        "category": "Low",
+        "contributing_snps": [
           {
             "rsid": "rs429358",
             "gene": "APOE",
@@ -621,11 +642,29 @@ Full citations available in `skills/nutrigx/SKILL.md`.
             "raw_score": 0.0,
             "weight": 0.5,
             "effect_direction": "increased_ldl_on_saturated_fat"
+          },
+          {
+            "rsid": "rs1801282",
+            "gene": "PPARG",
+            "genotype": "CG",
+            "risk_count": 1,
+            "raw_score": 0.5,
+            "weight": 0.55,
+            "effect_direction": "reduced_fat_oxidation"
+          },
+          {
+            "rsid": "rs662799",
+            "gene": "APOA5",
+            "genotype": "TT",
+            "risk_count": 0,
+            "raw_score": 0.0,
+            "weight": 0.65,
+            "effect_direction": "elevated_triglycerides_on_fat"
           }
         ],
-        "tested_snps": 4,
+        "tested_snps": 3,
         "missing_snps": 0,
-        "coverage": "4/4 SNPs tested"
+        "coverage": "3/3 SNPs tested"
       },
       "vitamin_a": {
         "score": 5.0,
@@ -716,42 +755,6 @@ Full citations available in `skills/nutrigx/SKILL.md`.
         "tested_snps": 2,
         "missing_snps": 0,
         "coverage": "2/2 SNPs tested"
-      },
-      "fat_metabolism": {
-        "score": 1.57,
-        "category": "Low",
-        "contributing_snps": [
-          {
-            "rsid": "rs1801282",
-            "gene": "PPARG",
-            "genotype": "CG",
-            "risk_count": 1,
-            "raw_score": 0.5,
-            "weight": 0.55,
-            "effect_direction": "reduced_fat_oxidation"
-          },
-          {
-            "rsid": "rs662799",
-            "gene": "APOA5",
-            "genotype": "TT",
-            "risk_count": 0,
-            "raw_score": 0.0,
-            "weight": 0.65,
-            "effect_direction": "elevated_triglycerides_on_fat"
-          },
-          {
-            "rsid": "rs7412",
-            "gene": "APOE",
-            "genotype": "CC",
-            "risk_count": 0,
-            "raw_score": 0.0,
-            "weight": 0.55,
-            "effect_direction": "apoe_epsilon2_lower_ldl"
-          }
-        ],
-        "tested_snps": 3,
-        "missing_snps": 0,
-        "coverage": "3/3 SNPs tested"
       },
       "caffeine": {
         "score": 5.0,
@@ -938,7 +941,7 @@ Full citations available in `skills/nutrigx/SKILL.md`.
         "status": "found",
         "genotype": "TC",
         "normalised": "TC",
-        "risk_allele": "C",
+        "risk_allele": "T",
         "risk_count": 1,
         "nutrient_domain": "omega3"
       },
@@ -970,7 +973,7 @@ Full citations available in `skills/nutrigx/SKILL.md`.
         "normalised": "TT",
         "risk_allele": "C",
         "risk_count": 0,
-        "nutrient_domain": "omega3"
+        "nutrient_domain": "fat_metabolism"
       },
       "rs7501331": {
         "rsid": "rs7501331",
@@ -1049,16 +1052,6 @@ Full citations available in `skills/nutrigx/SKILL.md`.
         "genotype": "TT",
         "normalised": "TT",
         "risk_allele": "C",
-        "risk_count": 0,
-        "nutrient_domain": "fat_metabolism"
-      },
-      "rs7412": {
-        "rsid": "rs7412",
-        "gene": "APOE",
-        "status": "found",
-        "genotype": "CC",
-        "normalised": "CC",
-        "risk_allele": "T",
         "risk_count": 0,
         "nutrient_domain": "fat_metabolism"
       },

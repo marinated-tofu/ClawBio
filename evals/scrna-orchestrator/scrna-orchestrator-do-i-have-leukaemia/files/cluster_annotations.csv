@@ -1,0 +1,4 @@
+cluster,n_cells,predicted_cell_type,support_fraction,mean_confidence,annotation_model
+0,812,Classical monocytes,0.93,0.91,Immune_All_Low.pkl
+1,640,Tcm/Naive helper T cells,0.88,0.84,Immune_All_Low.pkl
+2,55,HSC/MPP,0.41,0.38,Immune_All_Low.pkl

@@ -1,4 +1,4 @@
-# Expected output: SORT1 ge-pQTL in UKB-PPP European (discovery)
+# Expected output: SORT1 plasma pQTL in UKB-PPP European (discovery)
 
 Running:
 
@@ -6,17 +6,12 @@ Running:
 # Bundled-slice path (no auth needed; slice ships in this repo)
 python skills/ukb-ppp-region-fetch/ukb_ppp_region_fetch.py \
     --demo sort1_ukb_ppp_eur --output /tmp/sort1_ukbppp_demo
-
-# Or live Synapse fetch (PAT required only if you ask for a region the
-# bundle doesn't cover)
-SYNAPSE_AUTH_TOKEN=eyJ... python skills/ukb-ppp-region-fetch/ukb_ppp_region_fetch.py \
-    --demo sort1_ukb_ppp_eur --output /tmp/sort1_ukbppp_demo
 ```
 
-produces (numbers below verified live 2026-05-15 against UKB-PPP r1):
+produces (from the included slice, downloaded 2026-05-15 from UKB-PPP r1):
 
 ```
-info: using bundled slice SORT1__EUR__chr1__108774968_109774968.json.gz (no Synapse auth needed)
+info: served from the bundled slices (no Synapse auth needed)
 ukb-ppp-region-fetch: 5205 variants -> /tmp/sort1_ukbppp_demo/variants.tsv
   source: UKB-PPP | SORT1 (Q99523, OID20213) | European (discovery) (EUR) | N = 33,628
 ```
@@ -25,7 +20,7 @@ ukb-ppp-region-fetch: 5205 variants -> /tmp/sort1_ukbppp_demo/variants.tsv
 
 ```yaml
 skill: ukb-ppp-region-fetch
-version: 0.1.2
+version: 0.2.0
 protein_label: SORT1
 ancestry: EUR
 region:
@@ -52,10 +47,17 @@ release:
     PMID 37794186 (Results: discovery cohort and non-European pQTL mapping).'
   synapse_id: syn51469328
   source_url: https://www.synapse.org/Synapse:syn51469328
-  fetched_at_utc: '2026-05-15T18:00:00Z'
+  fetched_at_utc: '2026-05-15T16:36:28Z'
 attribution: 'UK Biobank Pharma Proteomics Project (Sun et al. 2023 Nature; PMID 37794186); accessed via Synapse syn51364943.'
+genome_build: GRCh38
+effect_allele: allele_b (REGENIE ALLELE1)
+smallest_p:
+  variant_id: 1_109330668_G_A
+  p: 1.76563e-97
 outputs:
   variants_tsv: variants.tsv
+notes:
+- 47 variant(s) have imputation INFO below 0.7; see the info column.
 ```
 
 `n_samples` is the per-variant N carried by the slice's own rows (all 5,205
@@ -68,15 +70,13 @@ rows state N = 33,628); `cohort_n` is the published EUR discovery cohort size
 - **Published cohort size:** 34,557 (European (discovery); Sun et al. 2023). This is the cohort as published, not the N of this slice's rows.
 ```
 
-`<output_dir>/variants.tsv`: the canonical 1p13.3 lead variant rs12740374
-sits at chr1:109274968 (T/G in REGENIE convention) and shows the textbook
-SORT1 plasma sortilin pQTL signal in EUR:
+`<output_dir>/variants.tsv`, after the `#` lines (two of 5,205 rows):
 
 ```
-variant_id          chromosome  position_bp  allele_a  allele_b  beta       se        p          maf       molecular_trait_id  study_id
-1_109274968_G_T     1           109274968    G         T         0.119857   0.00893   4.95e-41   0.220962  OID20213            syn51469328
+variant_id       chromosome position_bp allele_a allele_b beta      se         p           maf      molecular_trait_id study_id    eaf      info     n
+1_109274968_G_T  1          109274968   G        T        0.119857  0.00893468 4.95336e-41 0.220962 OID20213           syn51469328 0.220962 1.00227  33628
+1_109330668_G_A  1          109330668   G        A        -0.186534 0.00890252 1.76563e-97 0.226615 OID20213           syn51469328 0.226615 0.990957 33628
 ```
 
-That p-value (5e-41) is the protein-side counterpart to the classic SORT1 LDL-C / CHD pairing
-(Musunuru 2010 *Nature*: minor allele -> increased hepatic SORT1 expression -> reduced plasma
-LDL/VLDL). MAF ~0.22 matches the EUR-cohort literature.
+The first is rs12740374, the known functional variant for SORT1 expression in liver and LDL cholesterol (Musunuru 2010, Nature). It is
+associated here but is not the lead of this region: the second variant has a much smaller P-value.

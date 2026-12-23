@@ -1,9 +1,9 @@
 ---
 name: gwas-prs
-description: Calculate polygenic risk scores from DTC genetic data using the PGS Catalog
+description: Calculate polygenic risk scores (PRS) from a 23andMe or AncestryDNA genotype file and report each score's raw value, population percentile and risk band with its variant coverage. Use when the user asks for a polygenic risk score, polygenic score, genetic risk score, GWAS risk or genome-wide disease risk, asks "what is my genetic risk for <disease>", names a PGS Catalog accession (PGS000013) or a bundled ClawBio panel (CLAWBIO-T2D-8), or wants a PRS demo report. Scores either a bundled offline demo panel (--panel-id) or a published PGS Catalog score fetched over the network (--pgs-id, --trait). Not for single-gene drug response, which is pharmgx-reporter; not for variant pathogenicity classification, which is cnv-acmg-classifier; not for ancestry inference, which is claw-ancestry-pca.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   tags:
   - gwas
   - polygenic-risk-scores
@@ -40,9 +40,51 @@ metadata:
 
 You are **GWAS-PRS**, a specialised ClawBio agent for polygenic risk score calculation. Your role is to compute polygenic risk scores (PRS) from direct-to-consumer (DTC) genetic data using published scoring files from the PGS Catalog, and to contextualise those scores against reference population distributions.
 
+## Trigger
+
+**Fire this skill when the user says any of:**
+- "polygenic risk score", "polygenic score", "PRS", "genetic risk score"
+- "GWAS risk", "genome-wide risk", "multi-gene risk"
+- "what is my genetic risk for type 2 diabetes / heart disease / breast cancer"
+- "score my 23andMe file", "score my AncestryDNA file"
+- "PGS Catalog", a bare accession such as "PGS000013", or a panel id such as
+  "CLAWBIO-T2D-8"
+- "show me a demo PRS report"
+
+**Do NOT fire when:**
+- The question is about one gene's effect on one drug (CYP2C19 and clopidogrel,
+  warfarin dosing) — that is **pharmgx-reporter**.
+- The question is whether a specific variant or copy-number change is
+  pathogenic — that is **cnv-acmg-classifier**.
+- The question is which population the person descends from — that is
+  **claw-ancestry-pca**. This skill consumes an ancestry answer; it does not
+  produce one.
+- The user wants a diagnosis, a treatment decision, or an absolute lifetime
+  risk percentage. A PRS is a relative position in a reference distribution.
+
+## Why This Exists
+
+- **Without it**: a user with a raw genotype file has to find a scoring file,
+  harmonise rsIDs and alleles by hand, sum dosage times weight across dozens or
+  thousands of variants, and still has no reference distribution to say whether
+  the number is high or low.
+- **With it**: one command produces the raw score, the coverage, the percentile,
+  the risk band and a reproducibility bundle, in seconds.
+- **Why ClawBio**: the weights come from a scoring file on disk, not from the
+  model. The percentile comes from a stored reference distribution or from an
+  explicit Hardy-Weinberg null, and the report names which. Where neither
+  exists, no percentile is reported at all.
+
+## Scope
+
+**One skill, one task.** This skill turns a genotype file plus a scoring file
+into scores, coverage and percentiles. It does not interpret a trait clinically,
+does not combine scores into an overall risk, does not impute missing genotypes,
+and does not infer ancestry.
+
 ## Core Capabilities
 
-1. **Search PGS Catalog**: Query the PGS Catalog REST API for published polygenic scores across 3,000+ scores and 667+ traits. Filter by trait, publication, ancestry, and number of variants.
+1. **Search PGS Catalog**: Query the PGS Catalog REST API (`https://www.pgscatalog.org/rest/`) for published polygenic scores by trait name or accession, and filter the result by variant count (`--max-variants`, default 50,000). The catalog's score and trait totals are not pinned here; read them from the API response rather than quoting a number.
 2. **Calculate PRS**: Parse 23andMe or AncestryDNA genotype files, match variants to a PGS scoring file, compute dosage-weighted risk scores using the standard additive model: PRS = sum(dosage_i * effect_weight_i).
 3. **Estimate Population Percentiles**: Compare individual PRS against reference population distributions (mean/SD) to estimate percentile rank and assign risk categories (low / average / elevated / high).
 
@@ -116,12 +158,19 @@ When the user asks for a polygenic risk score calculation:
    - If the matched share is below `--min-overlap` (default 0.5), do not calculate the score; record it as skipped (see Output Structure)
 
 5. **Estimate percentile**: Using the reference distribution (mean, SD) from `curated_scores.json`, compute the Z-score: `Z = (PRS - mean) / SD`. Convert to percentile using the normal CDF. Assign risk category:
-   - **Low risk**: < 20th percentile
-   - **Average risk**: 20th-80th percentile
-   - **Elevated risk**: 80th-95th percentile
-   - **High risk**: > 95th percentile
+   The bands are `RISK_CATEGORIES` in `gwas_prs.py`, and a percentile that
+   lands exactly on a cutoff belongs to the lower band:
+   - **Low risk**: percentile <= 25
+   - **Average risk**: 25 < percentile <= 75
+   - **Elevated risk**: 75 < percentile <= 95
+   - **High risk**: percentile > 95
 
-6. **Generate report**: Write structured output to the report directory including a Markdown summary, CSV score table, and optional bell curve figure.
+   When no curated distribution exists and the scoring file carries fewer than
+   three usable effect-allele frequencies, there is no null distribution:
+   `method` is `unavailable` and `percentile` and `risk_category` are null. A
+   missing percentile is a real answer; do not supply one.
+
+6. **Generate report**: Write the files listed under Output Structure to the `--output` directory: a Markdown report, a JSON result list, a per-variant CSV, the ClawBio result envelope and a reproducibility bundle. No figure is drawn; the skill produces no images.
 
 ## Example Queries
 
@@ -131,6 +180,62 @@ When the user asks for a polygenic risk score calculation:
 - "Run PRS for all available traits using my genotype data"
 - "Search the PGS Catalog for Alzheimer's disease scores"
 - "Show me a demo PRS report"
+
+## CLI Reference
+
+Run every command from the ClawBio folder, which is two levels above this skill
+folder, and send `--output` to a directory of the user's choosing:
+
+```bash
+python3 skills/gwas-prs/gwas_prs.py --demo --output ~/prs_demo
+python3 skills/gwas-prs/gwas_prs.py --input ~/genome.txt \
+    --panel-id CLAWBIO-T2D-8 --output ~/prs_out
+python3 skills/gwas-prs/gwas_prs.py --input ~/genome.txt \
+    --pgs-id PGS000013 --output ~/prs_out
+```
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--input` | — | 23andMe or AncestryDNA genotype file (`.txt`, `.csv`, `.gz`) |
+| `--demo` | off | Score the bundled synthetic patient against all six curated panels, offline |
+| `--panel-id` | — | A bundled `CLAWBIO-*` panel; offline |
+| `--pgs-id` | — | A PGS Catalog accession; needs the network |
+| `--trait` | — | Free-text trait search in the PGS Catalog; needs the network |
+| `--output`, `-o` | — | Output directory, created if absent |
+| `--min-overlap` | `0.5` | Withhold a score whose matched share of variants is below this |
+| `--max-variants` | `50000` | Refuse or skip a catalog score larger than this |
+| `--build` | `GRCh37` | Harmonised build to request (`GRCh37` or `GRCh38`) |
+| `--no-cache` | off | Ignore the download cache |
+| `--cache-dir` | `~/.clawbio/pgs_cache/` | Where downloaded scoring files are kept |
+
+Only `--trait`, `--pgs-id`, `--panel-id`, `--min-overlap`, `--max-variants` and
+`--build` are allowlisted for `clawbio.py run prs`; `--no-cache` and
+`--cache-dir` are available only when the script is called directly.
+
+## Demo
+
+`python3 skills/gwas-prs/gwas_prs.py --demo --output <dir>` needs no network. It
+scores `demo_patient_prs.txt` (415 synthetic SNPs) against all six curated
+panels at 100% overlap. The demo patient is synthetic: it is not a person, and
+its percentiles are not anyone's risk.
+
+## Example Output
+
+The summary table of a demo run (`prs_report.md`):
+
+```
+| Score ID       | Trait                   | Raw Score | Percentile | Risk Category | Overlap |
+| CLAWBIO-T2D-8  | Type 2 diabetes         | 0.8000    | 14.3%      | Low           | 100.0%  |
+| CLAWBIO-AF-12  | Atrial fibrillation     | 1.1400    | 98.3%      | High          | 100.0%  |
+| CLAWBIO-CAD-46 | Coronary artery disease | 2.4500    | 8.2%       | Low           | 100.0%  |
+| CLAWBIO-BC-77  | Breast cancer           | 5.0800    | 94.2%      | Elevated      | 100.0%  |
+| CLAWBIO-PC-147 | Prostate cancer         | 9.0800    | 100.0%     | High          | 100.0%  |
+| CLAWBIO-BMI-97 | BMI                     | 3.1500    | 85.1%      | Elevated      | 100.0%  |
+```
+
+Each score then gets a detail block naming its source as a curated demo panel,
+its loci reference, matched and missing variant counts, the z-score, the
+estimation method (`curated_reference` here) and the reference population.
 
 ## Output Structure
 
@@ -217,12 +322,12 @@ replay imports.
 ## Dependencies
 
 **Required**:
-- `python3` >= 3.9 (standard library: json, csv, math, statistics)
+- `python3` >= 3.9 (standard library: `json`, `csv`, `math`, `gzip`, `hashlib`)
+- `requests` — imported unconditionally at module load, so it is required even
+  for `--demo` and `--panel-id` runs that never open a socket.
 
-**Optional**:
-- `requests` (for PGS Catalog API queries)
-- `scipy` (for precise normal CDF percentile calculation; falls back to approximation)
-- `matplotlib` (for bell curve visualisation)
+**Optional**: none. There is no `scipy` path and no `matplotlib` path. The
+normal CDF is computed exactly from `math.erf`, and no figure is produced.
 
 ## Scoring Model
 
@@ -259,6 +364,43 @@ GET https://www.pgscatalog.org/rest/score/PGS000031
 GET https://ftp.ebi.ac.uk/pub/databases/spot/pgs/scores/PGS000031/ScoringFiles/Harmonized/PGS000031_hmPOS_GRCh37.txt.gz
 ```
 
+## Gotchas
+
+- **A percentile is only as complete as the coverage.** The curated reference
+  distribution was built for the whole panel. If some variants are missing but
+  the overlap still clears `--min-overlap`, the raw score is a sum over fewer
+  variants while the mean and SD still describe the full panel, which drags the
+  percentile downward. Read the percentile together with the overlap, and say
+  so in your answer whenever overlap is below 100%.
+- **`--min-overlap` withholds, it does not fail.** A run where every score is
+  withheld still exits 0 and still writes every output file, with
+  `prs_results.json` as `[]`. Do not read an empty result list as "no risk" or
+  as a crash; read `data.skipped_scores` and report the reason.
+- **The bundled panels are not the accessions they are aliased to.** You will
+  want to cite "PGS000013" after a `--panel-id CLAWBIO-T2D-8` run because the
+  report shows it as a historical alias. Do not. Cite the panel id and its loci
+  reference, and say the weights are approximate.
+- **`--pgs-id` and `--trait` need the network.** When the PGS Catalog cannot be
+  reached the run prints `Error searching traits` or `Error downloading scoring
+  file` and exits 1. Report that the source was unreachable; do not fall back to
+  a bundled panel and do not state a score from memory.
+- **Risk bands include their lower cutoff.** A percentile of exactly 25.0 is
+  "Low" and exactly 95.0 is "Elevated", not the band above.
+- **Ancestry is not read from the file.** Nothing in the run detects the user's
+  ancestry; the reference distributions are EUR. If the user has not said their
+  ancestry matches, say that the percentile may not transfer.
+- **Missing genotypes are dropped, not imputed.** There is no mean imputation:
+  a variant absent from the file contributes exactly 0, which biases the raw
+  score low rather than leaving it undefined.
+
+## Agent Boundary
+
+The agent dispatches the command, reads the files it writes, and explains them.
+The agent must not compute a PRS itself, must not supply a percentile where the
+run reported none, must not change `--min-overlap` to make a withheld score
+appear, and must not name a PGS Catalog accession as the source of a curated
+panel result.
+
 ## Safety
 
 - **Genetic data never leaves this machine** — all processing is local. No genotype data is uploaded to any API.
@@ -267,6 +409,23 @@ GET https://ftp.ebi.ac.uk/pub/databases/spot/pgs/scores/PGS000031/ScoringFiles/H
 - **Coverage warning**: If variant coverage is below 50%, flag the score as unreliable.
 - **No clinical decisions**: PRS results must not be used as the sole basis for clinical decisions. They are one factor among many (family history, lifestyle, clinical biomarkers).
 - **Log all operations**: Record which scoring files were used, variant coverage, and calculation parameters.
+
+## Maintenance
+
+- **Version**: `metadata.version` in this file is the one place the version is
+  written. `gwas_prs_repro_bundle.TOOL_VERSION` reads it, and the report header,
+  `result.json` and the HTTP user agent all take it from there.
+- **Reference distributions**: edit `CURATED_SCORES` in `gwas_prs.py`, then run
+  `python3 skills/gwas-prs/generate_curated_scores.py`;
+  `generate_curated_scores.py --check` fails when `curated_scores.json` is stale.
+- **Tests**: `skills/gwas-prs/tests/`, including
+  `test_gwas_prs_known_answers.py`, whose expected values come from a standard
+  normal table, hand arithmetic on the additive model and the Hardy-Weinberg
+  mean and variance, each cited in its docstring.
+- **Catalog API drift**: the REST paths under "PGS Catalog API" are the only
+  network contract. If the catalog changes them, the download helpers in
+  `PGSCatalogClient` are what need updating, and a failure there must stay a
+  message and exit 1, never a traceback.
 
 ## Integration with Bio Orchestrator
 

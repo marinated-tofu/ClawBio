@@ -29,18 +29,20 @@ LITERAL = re.compile(
 # the skill's own; classify each one when migrating it.
 KNOWN_GAPS = {
     "affinity-proteomics", "analyze-fasta", "bigquery-public", "bio-orchestrator",
-    "claw-ancestry-pca", "clinical-variant-reporter", "clinpgx", "data-extractor",
+    "data-extractor",
     "eqtl-catalogue-region-fetch", "equity-scorer", "fine-mapping", "flow-bio",
     "galaxy-bridge", "genome-compare", "gwas-catalog-region-fetch", "gwas-lookup", "gwas-pipeline",
-    "gwas-prs", "gwas-sumstats-harmonize", "hla-typing", "illumina-bridge",
+    "gwas-sumstats-harmonize",
+    # hla-typing reports no findings at all ("status": "skeleton"), so it is held at its
+    # pre-branch state and its literal stayed behind with it. See evals/COVERAGE.md.
+    "hla-typing",
     "just-prs-mcp", "labstep", "ld-1000g-region-compute", "locuscompare-region-render",
-    "mendelian-randomisation", "nfcore-rnaseq-wrapper", "nfcore-sarek-wrapper",
+    "nfcore-rnaseq-wrapper", "nfcore-sarek-wrapper",
     "nfcore-scrnaseq-wrapper", "nutrigx", "omics-target-evidence-mapper",
     "pathway-enricher", "pharmgx-reporter", "profile-report", "proteomics-de",
     "pubmed-summariser", "rnaseq-de", "scrna-embedding", "scrna-orchestrator",
     "spatial-transcriptomics", "turingdb-graph", "ukb-ppp-region-fetch",
-    "variant-annotation",
-}
+    }
 
 
 def skills_with_version_literals() -> dict[str, list[str]]:

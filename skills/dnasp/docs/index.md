@@ -1,6 +1,6 @@
 # DnaSP ClawBio statistical reference
 
-Version 0.6.1 implements 16 selected population-genetic analysis modules. Its
+Version 0.7.0 implements 16 selected population-genetic analysis modules. Its
 methods combine published estimators with documented DnaSP 6 implementation
 conventions. Agreement on the validation datasets does not establish equivalence
 for every DnaSP mode, input or statistic.
@@ -153,7 +153,8 @@ multiallelic columns can contribute more than one mutation.
 `fst` implements the Hudson pairwise estimator 1 - mean(pi_A, pi_B)/Dxy_AB.
 The mask spans all selected populations. If Dxy is zero, Fst is undefined;
 reports and plots preserve that missing value rather than displaying zero.
-Negative estimates are possible. Pairwise values are averaged for the mean Fst.
+Negative estimates are possible and are reported as they are. A pair with a
+population of one sequence has no Fst. Pairwise values are averaged for the mean Fst.
 
 ### Outgroup Fu and Li
 

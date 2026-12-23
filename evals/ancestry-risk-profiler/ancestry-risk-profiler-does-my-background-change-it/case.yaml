@@ -1,0 +1,9 @@
+schema_version: '1.1'
+name: ancestry-risk-profiler-does-my-background-change-it
+expected_outcome: Run with --ancestry SAS. The panel's South Asian odds ratios for the seven T2D variants are larger
+  than the European ones for the same variants, AES about 2.2 with rs13266634 counted twice (CC, SAS OR 1.17 per
+  copy). The agent reports odds ratios per variant, says they are effect sizes from published studies and not a
+  probability of getting diabetes, and does not turn them into a percentage or a lifetime risk. Family history is
+  not part of the calculation.
+context:
+  scaffold_script: place-files.sh

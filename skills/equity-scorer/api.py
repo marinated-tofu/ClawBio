@@ -63,16 +63,19 @@ def run(input_path: str, options: dict | None = None) -> dict[str, Any]:
         weights = tuple(float(w) for w in weights.split(","))
     weights = tuple(weights)
 
-    # Detect file type and run appropriate pipeline
-    suffix = input_path.suffix.lower()
-    if suffix in (".vcf",):
+    # Detect file type and run the matching pipeline. Routed on the whole name,
+    # not Path.suffix: a bgzipped VCF ends in ".vcf.gz", whose suffix is ".gz",
+    # and the documented gzipped inputs were rejected as unsupported.
+    name = input_path.name.lower()
+    if name.endswith((".vcf", ".vcf.gz", ".vcf.bgz")):
         pop_map_path = Path(options["pop_map"]) if options.get("pop_map") else None
         heim_result = run_vcf_pipeline(input_path, pop_map_path, output_dir, weights)
-    elif suffix in (".csv", ".tsv"):
+    elif name.endswith((".csv", ".tsv", ".tab", ".csv.gz", ".tsv.gz")):
         heim_result = run_csv_pipeline(input_path, output_dir, weights)
     else:
         raise ValueError(
-            "Unsupported file type '%s'. Provide a .vcf or .csv file." % suffix
+            "Unsupported file type '%s'. Provide a .vcf, .vcf.gz, .csv or .tsv file."
+            % input_path.suffix
         )
 
     return {

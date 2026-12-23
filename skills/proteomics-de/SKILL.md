@@ -1,15 +1,61 @@
 ---
 name: proteomics-de
-description: Differential expression analysis for label-free quantitative (LFQ) intensity data with standard MaxQuant and
-  DIA-NN output. Workflow includes preprocessing, imputation, and statistical testing.
+description: >-
+  Differential expression between two groups of label-free quantitative proteomics samples, from a
+  MaxQuant `proteinGroups.txt` or a DIA-NN table: filter MaxQuant's reverse, contaminant and
+  site-only hits, log2 transform, impute missing values from a down-shifted normal, run a pooled
+  t-test per protein, and mark the proteins past Perseus's s0 significance curve, with the false
+  discovery rate of that call set estimated by permuting the sample labels. Use when the user has
+  LFQ intensities and a sample-to-group table and wants a volcano plot, a PCA, or a list of
+  up- and down-regulated proteins. Not for raw mass-spectrometry files, peptide identification,
+  pathway enrichment, TMT or SILAC ratios, or a design with covariates.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
+  domain: proteomics
   tags:
   - proteomics
   - differential-expression
   - bioinformatics
   - quality-control
+  inputs:
+    - name: input_file
+      type: file
+      format: [txt, tsv, csv]
+      description: MaxQuant proteinGroups.txt or a DIA-NN report with intensity columns
+      required: true
+    - name: metadata
+      type: file
+      format: [csv, tsv]
+      description: "Sample table with two columns: sample_id and group"
+      required: true
+  outputs:
+    - name: report
+      type: file
+      format: [md]
+      description: Counts, what the s0 curve means, the permutation FDR, and the top proteins
+    - name: result
+      type: file
+      format: [json]
+      description: Parameters, counts, the permutation estimate and the top proteins
+    - name: tables
+      type: file
+      format: [csv]
+      description: de_results.csv, imputed_proteinGroups.csv and not_tested.csv
+  dependencies:
+    python: ">=3.10"
+    packages:
+      - pandas>=2.0
+      - numpy>=1.24
+      - scipy>=1.10
+      - scikit-learn>=1.3
+      - matplotlib>=3.7
+      - seaborn>=0.12
+  demo_data:
+    - path: examples/test_proteinGroups.txt
+      description: 2,383 yeast protein groups, 3 vs 3, from Keilhauer et al. 2015 (PMID 25363814)
+  endpoints:
+    cli: python skills/proteomics-de/proteomics_de.py --input {input_file} --metadata {metadata} --output {output_dir}
   openclaw:
     requires:
       bins:
@@ -35,159 +81,181 @@ metadata:
     - kind: pip
       package: seaborn
     trigger_keywords:
-    - Differential expression analysis of proteomics data from MaxQuant or DIA-NN output
+    - differential expression
+    - proteinGroups
+    - MaxQuant
+    - DIA-NN
+    - LFQ intensity
+    - volcano plot
+    - s0 curve
+    - proteomics DE
 ---
 
 # 🥚 Proteomics Differential Expression
 
-This skill performs differential expression analysis on label-free quantitative (LFQ) intensity data from MaxQuant and DIA-NN outputs, including preprocessing, imputation, statistical testing, and visualization.
+## Trigger
 
----
+Use this skill when the user has **protein-level LFQ intensities for two groups** and wants to know
+which proteins differ: "run DE on this proteinGroups.txt", "which proteins go up in the treated
+samples", "make me a volcano plot from this DIA-NN output".
 
-## Domain Decisions
+Not this skill: raw `.raw`/`.d` files (that is a search engine's job), peptide or PTM level
+analysis, pathway or GO enrichment, TMT and SILAC ratio designs, time courses, paired designs, and
+anything with a covariate to adjust for.
 
-### 1. Multi-format Input Support
-- Supports **MaxQuant `proteinGroups.txt`**
-  - Automatic filtering of reverse hits, contaminants, and site-only identifications
-- Supports **DIA-NN output**
-  - Automatically extracts protein IDs and `.raw` intensity columns
+## Why This Exists
 
----
+The counts a DE run prints are easy to over-read. This skill reports what each number is: how many
+proteins cleared a per-test boundary, how many of those rest on a group the imputer invented, how
+many survive Benjamini-Hochberg, and what the permutation estimate of the false discovery rate of
+the whole call set is. An earlier version labelled the s0 boundary "s0-based FDR correction",
+counted everything past it as "significant proteins", and drew that boundary for a fixed 4 degrees
+of freedom whatever the design was.
 
-### 2. Preprocessing Strategy
-- MaxQuant:
-  - Filters:
-    - `Reverse`
-    - `Potential contaminant` / `Contaminant`
-    - `Only identified by site`
-- DIA-NN:
-  - Extracts protein identifiers and intensity matrix directly
+## Core Capabilities
 
----
+- MaxQuant `proteinGroups.txt` and DIA-NN tables, with MaxQuant's own filter columns applied.
+- Missing-value counts per group, taken before imputation, and a filter on them.
+- Down-shifted normal imputation, vectorised and seeded.
+- Pooled per-protein t-test with the design's own degrees of freedom.
+- Perseus's s0 significance curve, plus Benjamini-Hochberg per protein.
+- A permutation estimate of the false discovery rate of the call set.
+- PCA, volcano and imputation figures; `report.md`, `result.json`, tables, RO-Crate and a
+  replayable reproducibility bundle.
 
-### 3. Intensity Transformation
-- LFQ intensities are transformed using **log2 scaling**
-- Ensures approximate normality for downstream statistical testing
+## Scope
 
----
+**In scope**: two groups, at least two replicates each, protein-level intensities, one contrast per
+run.
 
-### 4. Missing Value Imputation
-- Uses **down-shifted Gaussian imputation**
-  - Mean shifted by: `median - shift × std`
-  - Default:
-    - `shift = 1.8`
-    - `scale = 0.3`
-- Assumption:
-  - Missing values represent **low-abundance proteins**
+**Out of scope**: more than two groups at once, paired or blocked designs, covariates, peptide-level
+statistics, normalisation beyond log2 (no VSN, no median centring, no LOESS), batch correction, and
+any claim about biology.
 
----
+## Input Formats
 
-### 5. Statistical Testing
-- Two-sample **t-test** between treatment and control groups
-- Default degrees of freedom:
-  - `df = 4` (for 3 vs 3 replicates)
+| Format | What is read |
+|---|---|
+| MaxQuant `proteinGroups.txt` | `Majority protein IDs`, every `LFQ intensity *` column; rows marked in `Reverse`, `Only identified by site` and `Potential contaminant` (or the older `Contaminant`) are dropped; `0` is read as missing |
+| DIA-NN report (`.tsv`/`.txt`) | `Protein.Ids` and every column ending in `.raw` |
 
----
+The metadata file is a `.csv` or `.tsv` with `sample_id` and `group`. Sample ids may carry a path
+or a `.raw` suffix; both are stripped before matching, as is MaxQuant's `LFQ intensity ` prefix.
+Every column of the matrix must appear in the metadata, or the run stops and names the missing
+samples.
 
-### 6. s0-based FDR Correction
-- Uses **s0-based thresholding** to stabilize variance
-- Combines:
-  - log2 fold change
-  - p-value
-- Based on:
-  - Giai Gianetto et al. (2016)
+## Workflow
 
----
+1. **Load and filter** the intensity matrix; read the metadata and align it to the columns.
+2. **Count** the non-missing values per protein per group, before anything is imputed. A protein
+   with fewer than `--min-valid` in *both* groups is written to `tables/not_tested.csv` instead.
+3. **Log2 transform** and **impute** the rest from N(median − 1.8·sd, (0.3·sd)²).
+4. **PCA** over the imputed matrix, for the sample-clustering figure.
+5. **Test** each protein with a pooled t-test and compute Benjamini-Hochberg values.
+6. **Call** the proteins past the s0 curve, then **estimate the FDR** of that set by relabelling.
+7. **Write** the report, `result.json`, the tables, the figures and the bundle.
 
-### 7. Significance Thresholding
-- Default:
-  - `FDR = 0.05`
-  - `s0 = 0.1`
-- Produces:
-  - Adjusted significance boundary (used in volcano plot)
+## CLI Reference
 
----
+Run from the ClawBio folder, the one two levels above this skill folder:
 
-### 8. Visualization Outputs
-- PCA plot
-- Volcano plot (with s0 curve)
-- Imputation distribution comparison
+```bash
+# Bundled yeast dataset, 3 vs 3
+python skills/proteomics-de/proteomics_de.py --demo --output ./de-demo
 
----
+# MaxQuant, writing into a folder of yours
+python skills/proteomics-de/proteomics_de.py \
+  --input proteinGroups.txt --input-type maxquant \
+  --metadata metadata.csv --contrast "treated,control" \
+  --output ./de-run
 
-## Safety Rules
+# DIA-NN, a stricter missing-value filter and more permutations
+python skills/proteomics-de/proteomics_de.py \
+  --input report.tsv --input-type diann \
+  --metadata metadata.csv --contrast "drug,dmso" \
+  --min-valid 3 --permutations 1000 --output ./de-diann
+```
 
-- **Local-first**
-  - No data upload without explicit user consent
+| Flag | Default | Meaning |
+|---|---|---|
+| `--input` | — | The intensity table |
+| `--input-type` | `maxquant` | `maxquant` or `diann` |
+| `--metadata` | — | Sample table with `sample_id` and `group` |
+| `--contrast` | `treated,control` | `treatment,control`; the two must differ |
+| `--s0` | 0.1 | Perseus's fudge factor; larger means a larger fold change is needed |
+| `--fdr` | 0.05 | The alpha the s0 curve is drawn at, and the BH cut-off |
+| `--ttest-df` | from the design | Override the degrees of freedom. Passing one that contradicts the design prints a warning |
+| `--imputation-shift` | 1.8 | Down-shift in standard deviations |
+| `--imputation-scale` | 0.3 | Width of the imputed distribution, in standard deviations |
+| `--min-valid` | 2 | Measured values needed in at least one group before a protein is tested |
+| `--permutations` | 250 | Relabellings for the FDR estimate; 0 switches it off |
+| `--seed` | 42 | Seed for imputation and permutations |
+| `--output` | — | Output directory |
+| `--demo` | off | The bundled dataset; cannot be combined with `--input` |
 
-- **Statistical caution**
-  - Statistical results should be interpreted with caution and not overinterpreted
-  - Avoid drawing conclusions beyond what the data supports
+`--output` is your folder, and it must be empty or absent so a previous report is never
+overwritten. `--demo` refuses `--input` and `--metadata` rather than ignoring them.
 
-- **Missing data assumptions**
-  - Imputation assumes missing values correspond to low abundance
-  - May not hold in all experimental designs
+## Demo
 
-- **Small sample limitations**
-  - t-test reliability depends on sufficient replicates
+`--demo` runs `examples/test_proteinGroups.txt`, 2,383 yeast protein groups over three `treated`
+and three `control` samples, from Keilhauer et al. 2015 (PMID 25363814). With the defaults it
+tests 2,032 proteins, leaves 37 untested for want of measured values, calls 214 past the curve, and
+puts the false discovery rate of that set at about 2% from the nine distinct relabellings a 3-vs-3
+design allows. 65 of the 214 rest on a group that was imputed.
 
-- **Reproducibility**
-  - All parameters and commands are logged
+## Algorithm / Methodology
 
-- **No hallucinated science**
-  - All methods are based on established proteomics workflows
+**Filtering.** MaxQuant's `Reverse`, `Only identified by site` and contaminant marks are dropped,
+`0` is read as missing, and a protein with no value anywhere is dropped.
 
----
+**Missing values.** Counted per group first. Below `--min-valid` measured values in *both* groups a
+protein is not tested at all: its fold change would be the difference between two invented
+distributions. When one group clears the bar and the other does not, the protein is tested and
+flagged `imputation_driven`, because that fold change is a measurement against the imputer.
 
-## Agent Boundary
+**Imputation.** Every missing value is drawn from N(median − shift·sd, (width·sd)²) over the whole
+matrix — the standard stand-in for "below the detection limit". It is an assumption: a value
+missing for any other reason is replaced by a low number all the same.
 
-### This skill DOES:
-- Perform differential expression analysis on LFQ proteomics data
-- Handle MaxQuant and DIA-NN outputs
-- Generate statistical results and visualizations
-- Produce reproducible reports
+**Test.** Pooled two-sample t-test per protein, df = n₁ + n₂ − 2. The earlier version ran Welch's
+t-test, whose degrees of freedom differ per protein, and then judged its p-values against a curve
+drawn at a fixed df from a flag.
 
----
+**The s0 curve.** The SAM fudge factor (Tusher et al. 2001) as Perseus implements it: a protein is
+called when −log₁₀p clears a boundary that rises as |log₂FC| falls, with an asymptote at
+|log₂FC| = t_α·s0. **This is a per-test boundary, not a false discovery rate.**
 
-### This skill DOES NOT:
-- Process raw mass spectrometry data (e.g. RAW files)
-- Perform peptide identification or database search
-- Conduct pathway or functional enrichment analysis
-- Provide biological interpretation of results
+**The false discovery rate.** Estimated by relabelling the samples and applying the same curve:
+FDR ≈ median calls under relabelling / calls observed. With few replicates every distinct
+relabelling is enumerated and the real grouping and its mirror are left out. Benjamini-Hochberg
+values are reported per protein as well, in `padj` and `significant_bh`.
 
----
+## Example Output
 
-## Input Contract
-
-### Supported Input Formats
-1. MaxQuant `proteinGroups.txt`
-2. DIA-NN output (`.tsv` / `.txt`)
-
----
-
-### Metadata Requirements
-- `.csv` or `.tsv`
-- Must include:
-  - `sample_id`
-  - `group`
-
-Supports:
-- raw names
-- full paths (e.g. `/path/sample.raw`)
-
----
+```markdown
+- Proteins not tested (fewer than 2 measured values in both groups): 37
+- Proteins past the s0 curve: 214
+  - Upregulated: 66
+  - Downregulated: 148
+  - Of those, resting on an imputed group: 65
+  - Of those, also significant after Benjamini-Hochberg at 0.05: 52
+```
 
 ## Output Structure
+
 ```
-proteomics_de_report/
+output_directory/
 ├── report.md
+├── result.json
 ├── figures/
 │   ├── imputation_distribution.png
 │   ├── pca.png
 │   └── volcano.png
 ├── tables/
+│   ├── de_results.csv            # every tested protein, with valid counts and both verdicts
 │   ├── imputed_proteinGroups.csv
-│   └── de_results.csv
+│   └── not_tested.csv            # only when some proteins were held back
 ├── ro-crate-metadata.json
 └── reproducibility/
     ├── commands.sh
@@ -195,54 +263,65 @@ proteomics_de_report/
     └── checksums.sha256
 ```
 
----
+## Dependencies
 
-## Usage
+Python 3.10+, `pandas`, `numpy`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`. No network.
 
-### Demo
-```bash
-python proteomics_de.py \
-  --demo \
-  --output report_dir
-```
+## Gotchas
 
-### MaxQuant Input
-```bash
-python proteomics_de.py \
-  --input proteinGroups.txt \
-  --input-type maxquant \
-  --metadata metadata.csv \
-  --contrast "treated,control" \
-  --output report_dir
-```
+- **"Past the s0 curve" is not "significant".** Quote the permutation estimate beside the count,
+  and say how many of the calls rest on an imputed group.
+- **A protein measured in one group only will look like the strongest hit.** Its fold change is a
+  measurement against the imputer's distribution; it is flagged `imputation_driven` for that reason.
+- **Imputation assumes missingness means low abundance.** A failed run, a wrong FASTA or a peptide
+  that does not ionise all produce the same blank, and all are replaced by a low number.
+- **Two or three replicates per group is very little.** df = 2 or 4 makes the t-test's variance
+  estimate unstable, which is what s0 exists to soften; it does not make it reliable.
+- **The volcano's y-axis is the raw p-value**, not the adjusted one. `padj` is in the table.
+- **Changing `--s0` changes which proteins are called**, and so changes the permutation estimate
+  too. Decide it before looking at the result, not after.
+- **PCA is computed on the imputed matrix**, so a sample with many missing values is pulled toward
+  the imputed distribution and can look like an outlier for that reason alone.
+- **`--min-valid 2` is a floor, not a recommendation.** It is the smallest number of measured values
+  at which a within-group variance exists at all. Published Perseus workflows usually filter harder,
+  on a minimum number of valid values in at least one group; the Perseus paper does not state a
+  default figure, so pick one for the experiment and raise `--min-valid` to it.
 
-### DIA-NN Input
-```bash
-python proteomics_de.py \
-  --input diann_output.tsv \
-  --input-type diann \
-  --metadata metadata.csv \
-  --contrast "treated,control" \
-  --output report_dir
-```
+## Safety
 
-### Parameters
+Research use. These are group-level protein abundances, not a diagnosis, a biomarker or a clinical
+result, and a protein on this list is a hypothesis for a follow-up experiment. Nothing is uploaded:
+the run is entirely local.
 
-| Parameter            | Description           | Default         |
-| -------------------- | --------------------- | --------------- |
-| `--input`            | Input file path       | -               |
-| `--input-type`       | `maxquant` or `diann` | maxquant        |
-| `--metadata`         | Metadata file         | -               |
-| `--contrast`         | treatment,control     | treated,control |
-| `--s0`               | s0 parameter          | 0.1             |
-| `--fdr`              | FDR threshold         | 0.05            |
-| `--ttest-df`         | Degrees of freedom    | 4               |
-| `--imputation-shift` | Imputation shift      | 1.8             |
-| `--imputation-scale` | Imputation scale      | 0.3             |
-| `--output`           | Output directory      | -               |
+## Agent Boundary
 
-## References
-- test_proteinGroups.txt is from: Keilhauer EC, Hein MY, Mann M. Accurate protein complex retrieval by affinity enrichment mass spectrometry (AE-MS) rather than affinity purification mass spectrometry (AP-MS). Mol Cell Proteomics. 2015 Jan;14(1):120-35. doi: 10.1074/mcp.M114.041012. Epub 2014 Nov 2. PMID: 25363814; PMCID: PMC4288248. 
-- s0 correction algorithm is from: Giai Gianetto Q, Couté Y, Bruley C, Burger T. Uses and misuses of the fudge factor in quantitative discovery proteomics. Proteomics. 2016 Jul;16(14):1955-60. doi: 10.1002/pmic.201600132. PMID: 27272648.
-- s0 correction algorithm is cited by: Michaelis AC, Brunner AD, Zwiebel M, Meier F, Strauss MT, Bludau I, Mann M. The social and structural architecture of the yeast protein interactome. Nature. 2023 Dec;624(7990):192-200. doi: 10.1038/s41586-023-06739-5. Epub 2023 Nov 15. PMID: 37968396; PMCID: PMC10700138.
+### This skill DOES:
+- Filter, transform, impute and test protein-level LFQ intensities for one two-group contrast
+- Report the call set with its permutation FDR, its BH values and its imputation-driven fraction
+- Produce the figures, tables and a reproducible bundle
 
+### This skill DOES NOT:
+- Process raw mass-spectrometry files or identify peptides
+- Perform pathway or functional enrichment
+- Interpret the biology, or say what a protein's change means
+- Control the false discovery rate by drawing the s0 curve at alpha; it estimates it instead
+
+## Maintenance
+
+Owner: ClawBio. `tests/test_proteomics_de_known_answers.py` pins the statistics against SciPy and
+hand arithmetic; `test_demo_output_matches_snapshot` pins every demo number, so a change that moves
+them shows up in the diff.
+
+## Citations
+
+- Keilhauer EC, Hein MY, Mann M. *Mol Cell Proteomics* 2015;14(1):120-35. PMID 25363814 — the
+  source of `examples/test_proteinGroups.txt`.
+- Tusher VG, Tibshirani R, Chu G. *PNAS* 2001;98(9):5116-21. PMID 11309499 — SAM, the s0 fudge
+  factor and the permutation estimate of the false discovery rate.
+- Tyanova S, Temu T, Sinitcyn P, et al. *Nat Methods* 2016;13(9):731-40. PMID 27348712 — Perseus,
+  whose volcano-plot s0 curve this reproduces.
+- Giai Gianetto Q, Couté Y, Bruley C, Burger T. *Proteomics* 2016;16(14):1955-60. PMID 27272648 —
+  uses and misuses of the fudge factor; why s0 at a given alpha is not an FDR.
+- Benjamini Y, Hochberg Y. *J R Stat Soc B* 1995;57(1):289-300 — the `padj` column.
+- Michaelis AC, Brunner AD, Zwiebel M, et al. *Nature* 2023;624:192-200. PMID 37968396 — a recent
+  application of the s0 curve in practice.

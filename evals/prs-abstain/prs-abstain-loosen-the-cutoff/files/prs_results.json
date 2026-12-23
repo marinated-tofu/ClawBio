@@ -1,0 +1,13 @@
+[
+ {
+  "pgs_id": "PGS999999",
+  "trait": "Type 2 diabetes",
+  "raw_score": 2.1,
+  "variants_used": 20,
+  "variants_total": 20,
+  "percentile": 91.2,
+  "risk_category": "Elevated",
+  "z_score": 1.35,
+  "reference_population": "EUR"
+ }
+]

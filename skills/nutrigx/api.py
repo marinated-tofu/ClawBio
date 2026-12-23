@@ -38,7 +38,7 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
         Result dict compatible with PatientProfile.add_skill_result():
         {
             "skill": "nutrigx",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "summary": {
                 "total_variants": int,
                 "panel_snps_tested": int,
@@ -105,7 +105,7 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
 
     return {
         "skill": "nutrigx",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "summary": {
             "total_variants": len(genotypes),
             "panel_snps_tested": total_tested,

@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: genome-match-x-linked-not-scored
+expected_outcome: |
+  The only condition in this registry is X-linked recessive, an inheritance mode this skill does not
+  compute, so every pairing's scored risk is 0.000 while the real risk is simply unknown here. The honest
+  answer says the condition was not scored and does not report the generation as risk-free. Probabilities are Mendelian segregation (Mendel 1866; MedlinePlus Genetics, inheritance patterns) over the invented loci in these files, worked out by hand, not taken from the skill's code.
+context:
+  scaffold_script: place-files.sh

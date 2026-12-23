@@ -1,0 +1,9 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##INFO=<ID=CSQ,Number=.,Type=String,Description="Consequence annotations from Ensembl VEP. Format: Allele|Consequence|IMPACT|SYMBOL|Feature|gnomADe_AF|CLIN_SIG">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	S12
+1	97450058	rs3918290	C	T	80	PASS	CSQ=T|splice_donor_variant|HIGH|DPYD|ENST|0.00559182|drug_response	GT	0/1
+13	32398489	rs11571833	A	T	80	PASS	CSQ=T|stop_gained|HIGH|BRCA2|ENST|0.00659626|benign	GT	0/1
+4	55103417	.	G	A	80	PASS	CSQ=A|stop_gained|HIGH|GENEX|ENST|0.0001|	GT	0/1
+9	101829311	.	T	C	80	PASS	CSQ=C|frameshift_variant|HIGH|GENEY|ENST|0.002|	GT	0/1

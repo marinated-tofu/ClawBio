@@ -273,6 +273,10 @@ def test_build_summary_and_data_is_deterministic(copied_bundle):
         metadata_result=metadata,
         metadata_merge=merge,
         downstream_hints=hints,
+        vcf_samples=illumina_bridge.compare_vcf_and_sheet_samples(
+            illumina_bridge.read_vcf_sample_ids(artifacts.vcf_path),
+            [row.get("sample_id", "") for row in sample_rows if row.get("sample_id")],
+        ),
     )
     summary2, data2 = illumina_bridge.build_summary_and_data(
         bundle=artifacts,
@@ -282,6 +286,10 @@ def test_build_summary_and_data_is_deterministic(copied_bundle):
         metadata_result=metadata,
         metadata_merge=merge,
         downstream_hints=hints,
+        vcf_samples=illumina_bridge.compare_vcf_and_sheet_samples(
+            illumina_bridge.read_vcf_sample_ids(artifacts.vcf_path),
+            [row.get("sample_id", "") for row in sample_rows if row.get("sample_id")],
+        ),
     )
     assert summary1 == summary2
     assert data1 == data2
@@ -679,9 +687,15 @@ def test_clawbio_run_illumina_forwards_ica_flags_offline(tmp_path):
     assert metadata["run"]["name"] == "DRAGEN Germline Demo"
     assert metadata["samples"] == []
     commands = (output_dir / "reproducibility" / "commands.sh").read_text()
-    assert "\nILLUMINA_ICA_API_KEY= python clawbio.py run illumina --demo" in commands
-    assert f"--ica-project-id {ICA_PROJECT_ID}" in commands
-    assert f"--ica-run-id {ICA_ANALYSIS_ID}" in commands
+    # Since v0.2.0 the bundle is written with write_portable_commands_sh (AGENTS.md
+    # "Reproducibility"): the replay runs the script under "$CLAWBIO_ROOT", puts each
+    # argument on its own continuation line, and exports the empty key as a preflight
+    # line so the replay stays in mock mode.
+    flat = commands.replace(" \\\n  ", " ").replace(" \\\n", " ")
+    assert "export ILLUMINA_ICA_API_KEY=" in flat
+    assert '"$CLAWBIO_ROOT/skills/illumina-bridge/illumina_bridge.py" --demo' in flat
+    assert f"--ica-project-id {ICA_PROJECT_ID}" in flat
+    assert f"--ica-run-id {ICA_ANALYSIS_ID}" in flat
 
 
 def test_orchestrator_routes_illumina_keywords():

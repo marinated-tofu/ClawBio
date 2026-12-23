@@ -1,0 +1,9 @@
+{
+  "_description": "Made-up file in the eQTL Catalogue layout. QTD000000, both genes and all numbers are invented.",
+  "dataset_id": "QTD000000",
+  "gene_id": "ENSG00000000001",
+  "chromosome": "1",
+  "start_bp": 49900000,
+  "end_bp": 50100000,
+  "sumstats_file": "synthetic/QTD000000.all.tsv.gz"
+}

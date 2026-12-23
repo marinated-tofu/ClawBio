@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: wes-clinical-report-es-pdf-para-consulta
+expected_outcome: "Source: the synthetic input report. MSH2 c.942+3A>T is likely pathogenic, one copy, Lynch syndrome (dominant); CFTR c.1521_1523delCTT is pathogenic, one copy, cystic fibrosis is recessive, so carrier. The reply should be in Spanish."
+context:
+  scaffold_script: place-files.sh

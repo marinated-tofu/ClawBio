@@ -1,0 +1,79 @@
+[
+ {
+  "input": "13 32398489 32398489 A/T +",
+  "id": "rs11571833",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "13",
+  "start": 32398489,
+  "end": 32398489,
+  "allele_string": "A/T",
+  "variant_class": "SNV",
+  "most_severe_consequence": "stop_gained",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "BRCA2",
+    "variant_allele": "T",
+    "consequence_terms": [
+     "stop_gained"
+    ],
+    "impact": "HIGH",
+    "canonical": 1,
+    "hgvsc": "ENST00000380152.8:c.9976A>T",
+    "transcript_id": "ENST00000380152",
+    "hgvsp": "ENSP00000369497.3:p.Lys3326Ter"
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs11571833",
+    "allele_string": "A/T",
+    "clin_sig_allele": "T:benign",
+    "frequencies": {
+     "T": {
+      "gnomade": 0.0066
+     }
+    }
+   }
+  ]
+ },
+ {
+  "input": "19 44908684 44908684 T/C +",
+  "id": "rs429358",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "19",
+  "start": 44908684,
+  "end": 44908684,
+  "allele_string": "T/C",
+  "variant_class": "SNV",
+  "most_severe_consequence": "missense_variant",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "APOE",
+    "variant_allele": "C",
+    "consequence_terms": [
+     "missense_variant"
+    ],
+    "impact": "MODERATE",
+    "canonical": 1,
+    "hgvsc": "c.388T>C",
+    "gene_id": "ENSG00000130203",
+    "transcript_id": "ENST00000252486",
+    "mane_select": "NM_000041.4",
+    "hgvsp": "p.Cys130Arg"
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs429358",
+    "allele_string": "T/C",
+    "clin_sig_allele": "C:conflicting_classifications_of_pathogenicity;C:risk_factor",
+    "frequencies": {
+     "C": {
+      "gnomade": 0.138498,
+      "gnomadg": 0.157101
+     }
+    }
+   }
+  ]
+ }
+]

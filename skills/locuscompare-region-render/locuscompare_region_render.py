@@ -1635,3 +1635,14 @@ __all__ = [
     "render_locuscompare_for_lead",
     "render_tier2_for_lead",
 ]
+
+
+if __name__ == "__main__":  # pragma: no cover
+    # SKILL.md's CLI Reference runs this module directly. Without this block the
+    # documented command imported the module, wrote nothing and exited 0 - a silent
+    # no-op that reads as a successful render. The CLI itself lives in cli.py.
+    import sys as _sys
+
+    from cli import main as _main
+
+    _sys.exit(_main())

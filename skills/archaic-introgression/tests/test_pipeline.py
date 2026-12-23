@@ -163,32 +163,26 @@ class TestReadEigenstratGeno:
         assert unique.issubset({-1, 0, 1, 2})
 
     def test_binary_geno_roundtrip(self, tmp_path):
-        """Binary packed .geno reads back correctly."""
-        n_samples = 7
-        n_snps = 5
-        # Create known genotype data
+        """A packed file laid out as EIGENSOFT writes it (mcio.c outpack, admutils.c wbuff) reads back.
+
+        Records are at least 48 bytes, the header is one record, the first sample is in the two
+        highest bits, and values count the reference allele. An earlier version of this test
+        packed low bits first after a 4-byte header, which no EIGENSOFT file does.
+        """
+        n_samples, n_snps = 7, 5
         np.random.seed(99)
-        expected = np.random.choice([0, 1, 2], size=(n_samples, n_snps)).astype(np.int8)
-
-        # Write binary format
-        bytes_per_row = ceil(n_samples / 4)
+        expected = np.random.choice([0, 1, 2, -1], size=(n_samples, n_snps)).astype(np.int8)
+        rec = max(48, ceil(n_samples / 4))
+        out = bytearray(f"GENO {n_samples:7d} {n_snps:7d} 0 0".encode().ljust(rec, b"\0"))
+        for snp in range(n_snps):
+            row = bytearray(rec)
+            for s in range(n_samples):
+                alt = int(expected[s, snp])
+                row[s // 4] |= (3 if alt < 0 else 2 - alt) << (6 - 2 * (s % 4))
+            out += row
         bin_path = tmp_path / "test_binary.geno"
-        with open(bin_path, "wb") as fh:
-            # Magic header
-            fh.write(b"GENO")
-
-            # Write each SNP row
-            for snp_idx in range(n_snps):
-                row_bytes = bytearray(bytes_per_row)
-                for s_idx in range(n_samples):
-                    byte_idx = s_idx // 4
-                    bit_pos = s_idx % 4
-                    geno = int(expected[s_idx, snp_idx])
-                    row_bytes[byte_idx] |= (geno & 0x03) << (bit_pos * 2)
-                fh.write(bytes(row_bytes))
-
-        result = pl.read_eigenstrat_geno(bin_path, n_samples, n_snps)
-        np.testing.assert_array_equal(result, expected)
+        bin_path.write_bytes(bytes(out))
+        np.testing.assert_array_equal(pl.read_eigenstrat_geno(bin_path, n_samples, n_snps), expected)
 
 
 # -----------------------------------------------------------------------

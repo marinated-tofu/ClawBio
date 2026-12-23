@@ -240,12 +240,12 @@ List of models sorted by BIC scores:
         m = get_module()
         assert m.parse_iqtree_model(f) == "TVMe+I+R2"
 
-    def test_fallback_when_no_model_line(self, tmp_path):
+    def test_no_model_line_is_an_error(self, tmp_path):
+        """Was: returns GTR+G. That reported a model nobody had selected, also for proteins."""
         f = tmp_path / "run.iqtree"
         f.write_text("No model info here.\n")
-        m = get_module()
-        model = m.parse_iqtree_model(f)
-        assert "GTR" in model  # fallback is GTR-based
+        with pytest.raises(ValueError):
+            get_module().parse_iqtree_model(f)
 
     def test_handles_legacy_format(self, tmp_path):
         iqtree_content = "Best-fit model: HKY+G\n"
@@ -406,17 +406,13 @@ class TestRAxMLCommands:
 
 
 class TestModelAdaptation:
-    def test_strips_plus_f_for_raxml(self):
-        m = get_module()
-        adapted = m.adapt_model_for_engine("TIM3+F+G4", "raxml-ng")
-        assert "+F" not in adapted
-        assert "TIM3" in adapted
-        assert "G4" in adapted
+    def test_keeps_plus_f_for_raxml(self):
+        """Was: +F removed. RAxML-NG knows +F (empirical frequencies), and its TIM3 without "uf" has equal
+        frequencies, so the old result was another model than the selected one."""
+        assert get_module().adapt_model_for_engine("TIM3+F+G4", "raxml-ng") == "TIM3uf+F+G4"
 
-    def test_gtr_f_g4_stripped(self):
-        m = get_module()
-        adapted = m.adapt_model_for_engine("GTR+F+G4", "raxml-ng")
-        assert "+F" not in adapted
+    def test_gtr_f_g4_kept(self):
+        assert get_module().adapt_model_for_engine("GTR+F+G4", "raxml-ng") == "GTR+F+G4"
 
     def test_iqtree2_model_unchanged(self):
         m = get_module()
@@ -464,14 +460,6 @@ class TestMidpointRooting:
         result = m.root_midpoint(newick)
         assert isinstance(result, str)
         assert len(result) > 5
-
-    def test_graceful_fallback_without_ete3(self):
-        newick = "(A:0.02,B:0.03,C:0.05);"
-        m = get_module()
-        with patch.dict("sys.modules", {"ete3": None}):
-            result = m.root_midpoint(newick)
-        assert isinstance(result, str)
-        assert len(result) > 0
 
 
 # ── CLI argument validation ────────────────────────────────────────────────────

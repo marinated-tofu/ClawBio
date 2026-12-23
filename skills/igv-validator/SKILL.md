@@ -7,7 +7,7 @@ description: >-
   per variant and writes a report.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.3.0"
   author: mgdouq-sudo
   domain: genomics
   tags:
@@ -235,11 +235,11 @@ command runs the whole-project workflow on synthetic data and shows a planted wr
 
 ## Algorithm / Methodology
 
-SNVs are counted from the pileup, indels from CIGAR matches within ±5 bp plus soft-clip rescue, SV breakpoints from split reads and discordant pairs looked up from both ends; each molecule counts once. Flags (`normal_support`, `low_support`, `low_vaf`, `strand_bias`, `read_end`, `low_depth`, `germline_site`, `high_depth`, `caller_disagrees`) set the status: `supported`, `flagged`, `insufficient` or `no_coverage`. Copy-number mode compares gene depth with the sample-wide depth and with the gene's flanks. The exact rules for every step, flag, status and copy-number check are in [`references/methodology.md`](references/methodology.md); read it before explaining a flag or status to a user.
+SNVs are counted from the pileup, indels from CIGAR matches within ±5 bp plus soft-clip rescue, SV breakpoints from split reads and discordant pairs looked up from both ends; each molecule counts once. Flags (`normal_support`, `low_support`, `low_vaf`, `strand_bias`, `read_end`, `low_depth`, `germline_site`, `high_depth`, `caller_disagrees`, `ref_mismatch`) set the status: `supported`, `flagged`, `insufficient` or `no_coverage`. Copy-number mode compares gene depth with the sample-wide depth and with the gene's flanks. The exact rules for every step, flag, status and copy-number check are in [`references/methodology.md`](references/methodology.md); read it before explaining a flag or status to a user.
 
 **Key thresholds / parameters**:
 - MAPQ >= 20 and base quality >= 20: common somatic-caller defaults (GATK Mutect2 uses MQ 20 / BQ 10-20)
-- Minimum 3 supporting reads, 5% VAF: conventional manual-review floors (Barnell et al. 2019 SOP)
+- 5% VAF floor: the minimum VAF "often adopted" for manual somatic review in Barnell et al. 2019 (with a 20-read coverage floor for both tracks; this skill flags below 10 reads as `low_depth`). The 3-supporting-read floor is a ClawBio default: that paper states no minimum supporting-read count, and no source for one was found.
 - Indel window ±5 bp; SV windows 500 bp (split) / 1 kb (pairs): validated on the osteosarcoma test set (see Maintenance)
 
 ## Example Queries
@@ -258,7 +258,7 @@ SNVs are counted from the pileup, indels from CIGAR matches within ±5 bp plus s
 # IGV Validator Report
 
 **Input**: `demo_calls.vcf` (6 variant(s) checked) · tumor: demo_tumor · normal: demo_normal
-**Skill**: igv-validator 0.1.0
+**Skill**: igv-validator 0.3.0
 
 **3 supported, 2 flagged, 1 insufficient**.
 
@@ -364,6 +364,7 @@ order the review, and every row is checked on its image before it is reported. D
 - **Deep deletions in PDX tumors**: reads left inside a homozygous deletion are often mouse or mismapped reads; `low_mapq_remaining` points at that. Do not count them as evidence against the deletion.
 - **Whole-VCF runs**: the model will want to run on an entire VCF. With no `--genes`/`--variants`, only the first `--max-variants` (50) records in file order are checked, which are rarely the interesting ones. Ask the user which genes or variants they care about first.
 - **No reads is not weak evidence**: `no_coverage` means the BAM has no reads there (a sliced BAM, another sample, another build). Do not report it as "not supported".
+- **A REF that is not the reference's base means the wrong genome**: with `--reference`, a record whose REF allele differs from the FASTA at POS gets `ref_mismatch` and never the `supported` status. The VCF was called against another build or carries wrong coordinates, so the counts at that locus are not evidence about the call - re-run with the genome the caller used instead of judging the variant. The check is skipped for symbolic and SV alleles and for contigs the FASTA does not hold (those are reported separately).
 - **Swapped samples**: if the report warns that the normal carries most of the support, stop and check the `--tumor`/`--normal` order before interpreting anything.
 - **Known gap, clustered mismatches**: alt reads that also carry several other mismatches (misaligned reads; the osteosarcoma ODF1 artifact) are not flagged yet. Look for this in the screenshot and say so.
 - **Hallucinated context**: do not add gene-disease claims or VAF interpretations (clonality, purity) that the counts do not show.
@@ -402,5 +403,5 @@ The agent picks the variants with the user, runs the skill, and explains the cou
 
 - [IGV desktop](https://igv.org/doc/desktop/); Robinson et al., *Nat Biotechnol* 2011: viewer and batch commands
 - [pysam](https://github.com/pysam-developers/pysam): htslib bindings used for counting
-- Barnell et al., *Genet Med* 2019, "Standard operating procedure for somatic variant refinement": manual review criteria
+- Barnell EK, Ronning P, Campbell KM, et al., "Standard operating procedure for somatic variant refinement of sequencing data with paired tumor and normal samples", *Genet Med* 2019;21(4):972-981, doi:10.1038/s41436-018-0278-z: manual review criteria and the 5% VAF practice
 - [VCF 4.3 specification](https://samtools.github.io/hts-specs/VCFv4.3.pdf): BND and symbolic SV notation

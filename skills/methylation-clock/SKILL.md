@@ -1,9 +1,34 @@
 ---
 name: methylation-clock
-description: Compute epigenetic age from DNA methylation arrays using PyAging clocks from GEO accessions or local files.
+description: >-
+  Estimate epigenetic (biological) age from DNA methylation array beta values (Illumina 450K, EPIC,
+  EPICv2) with the PyAging clocks: Horvath, AltumAge, PCGrimAge, GrimAge2 and DunedinPACE. Use when
+  the user asks for epigenetic age, DNAm age, a methylation or Horvath clock, GrimAge, pace of aging,
+  or whether a table of cg probe beta values is ready for a clock. Reads one row per sample from CSV,
+  TSV or pickle, checks scale, missing values, age and sex, and reports how much of each clock was
+  measured. Not for protein or Olink clocks (use proteomics-clock), and not for deciding treatment.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
+  author: ClawBio
+  domain: epigenetics
+  inputs:
+  - name: input_file
+    type: file
+    format: [csv, tsv, csv.gz, tsv.gz, pkl]
+    description: Beta values in [0, 1], one row per sample, one column per cg/ch/rs/nv probe
+    required: true
+  outputs:
+  - name: report
+    type: file
+    format: md
+    description: Predictions, units, missing clock inputs and warnings
+  - name: result
+    type: file
+    format: json
+    description: Machine-readable run summary
+  endpoints:
+    cli: python skills/methylation-clock/methylation_clock.py --input {input_file} --output {output_dir}
   tags:
   - epigenetics
   - methylation
@@ -11,7 +36,7 @@ metadata:
   - clock
   - pyaging
   - GEO
-  - illlumina-450k
+  - illumina-450k
   - EPIC
   openclaw:
     requires:
@@ -39,94 +64,166 @@ metadata:
     - Horvath
     - GrimAge
     - DunedinPACE
-    - GEO
-    - GSE
+    - biological age from methylation
+    - DNAm age
+    - pace of aging
 ---
 
 # Methylation Clock
 
-## Domain Decisions
+You are **Methylation Clock**, a ClawBio agent that turns a table of DNA methylation beta values into
+epigenetic age estimates with PyAging, and says how far each number can be trusted.
 
-Epigenetic age workflows are difficult to reproduce because preprocessing and clock inputs differ across tools and publications.
-This skill standardizes a PyAging-first pipeline from ingestion to report generation, with explicit reproducibility outputs.
+## Trigger
 
-### Core Capabilities
+**Fire this skill when the user says any of:**
+- "epigenetic age", "DNAm age", "biological age from methylation", "Horvath clock"
+- "GrimAge", "GrimAge2", "PCGrimAge", "DunedinPACE", "pace of aging", "AltumAge", "pyaging"
+- "is this 450K / EPIC file ready for a clock?", or a table whose columns are `cg...` probes
 
-1. Accepts exactly one input source: GEO accession (`--geo-id`) or local methylation file (`--input`).
-2. Applies notebook-aligned preprocessing (female derivation and EPICv2 aggregation by default).
-3. Converts tabular data to AnnData and runs one or more methylation clocks.
-4. Exports predictions, missing-feature diagnostics, metadata, figures, and reproducibility artifacts.
+**Do NOT fire when:**
+- The data are proteins (Olink NPX): use `proteomics-clock`, or `organ-aging-studio` for a breakdown
+- The user wants differentially methylated sites, or cell-type fractions: no clock does that
+- The input is raw IDAT files: they need normalising to beta values first (minfi, SeSAMe)
 
-### Input Contract
+## Scope
 
-- Exactly one input source:
-  - GEO accession with `--geo-id` (example: `GSE139307`)
-  - Local file with `--input` (`.pkl`, `.pickle`, `.csv`, `.tsv`, `.csv.gz`, `.tsv.gz`)
-- One row per sample and numeric methylation beta values in `[0, 1]` under `cg`, `ch`, `rs`, or `nv` probe IDs. Missing probe values are allowed and passed to PyAging's selected imputer. Illumina defines beta values on `[0, 1]`; if your export reports methylation percentages on `[0, 100]`, divide the probe values by 100 before running this skill. Do not divide age or other metadata. The skill never guesses the input scale.
-- An optional `sample_id` column in CSV/TSV files becomes the sample index and must be present, nonblank, and unique. Otherwise CSV/TSV rows receive numeric IDs. Pickle files retain their DataFrame index, which must also have present, nonblank, unique identifiers.
-- Known metadata columns are `gender`, `sex`, `tissue_type`, and `dataset`. List any other nonnumeric columns with `--metadata-cols`; do not list a probe column as metadata. For PCGrimAge or GrimAge2, supply numeric `age` in years and known `gender`/`sex` (`F`/`M`, `Female`/`Male`) or a numeric `female` column (1/0). Numeric `gender`/`sex` codes are rejected because their meaning is ambiguous. Do not list `age` or `female` in `--metadata-cols`: PyAging needs them as model features. The skill rejects missing inputs for those two clocks rather than imputing demographic covariates.
-- Required output directory via `--output`
-- Optional clock list via `--clocks`
+One skill, one task: beta values in, clock estimates out. It does not normalise arrays, estimate cell
+composition, compute age acceleration residuals, or advise on treatment.
 
-### Demo And Usage
+## Workflow
 
-The bundled two-sample demo is synthetic. Its fixed-seed generator, public probe-identifier source, and checksums are documented in `skills/methylation-clock/data/PROVENANCE.md`. Its placeholder ages and sex labels have no relationship to the simulated beta values; use its clock predictions only to check that the workflow runs. Reports label this fixture as synthetic whether it is selected with `--demo` or supplied through `--input`.
+1. **Look at the file.** One row per sample? `cg...` columns? Values between 0 and 1? Are age and sex there?
+2. **Run `--check-input`** if anything is in doubt, or if PyAging is not installed. It needs neither
+   PyAging nor a network, predicts nothing, and names the clocks that lack age or sex.
+3. **Pick clocks** that fit the tissue and the question (table below).
+4. **Run the prediction**, with `--output` in the user's folder.
+5. **Read `## Warnings` and `percent_missing_features`** before quoting any value, and pass them on.
+6. **Report** each value with its unit and what the clock was trained to predict.
 
-Install the optional PyAging dependency in the Python environment used to run ClawBio. The demo below was verified with PyAging 0.5.7; first use of a clock downloads its public model weights. Local input data is not uploaded.
+If the run stops with an error, report the error. Never estimate an age by hand or from memory.
+
+## CLI Reference
+
+Run from the ClawBio folder (two levels above this skill folder, wherever it is installed), and give
+`--output` a path in the user's own folder.
 
 ```bash
+# Is the file usable? No PyAging, no download.
+python skills/methylation-clock/methylation_clock.py --input betas.csv --check-input --output /path/to/user/check
+
+# Predict
 python -m pip install "pyaging>=0.5.7,<0.6"
+python skills/methylation-clock/methylation_clock.py \
+  --input betas.csv.gz --clocks Horvath2013,DunedinPACE --output /path/to/user/clock_report
+
+# One of the example datasets PyAging publishes
+python skills/methylation-clock/methylation_clock.py --geo-id GSE139307 --clocks Horvath2013 --output /path/to/user/geo
 ```
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--clocks` | the five below | Comma-separated PyAging clock names |
+| `--check-input` | off | Check the file and stop |
+| `--metadata-cols` | none | Extra text columns, on top of `gender`, `sex`, `tissue_type`, `dataset` |
+| `--imputer-strategy` | `knn` | `knn`, `mean` or `median`, for values missing in some samples |
+| `--skip-epicv2-aggregation` | off | Do not average EPICv2 replicate probes (`cg..._BC21`) |
+| `--demo` | off | Bundled synthetic data; cannot be combined with `--input` or `--geo-id` |
+
+`--geo-id` accepts only GSE130735, GSE139307, GSE193140, GSE223748 and GSE65765, the files PyAging
+republishes, and unpickles one only if its SHA-256 matches the pinned hash. They are PyAging tutorial
+data for different assays and species, so not all suit a human DNAm clock. For any other series,
+download the beta matrix and use `--input`.
+
+## Input Formats
+
+- `.csv`, `.tsv` (also `.gz`), `.pkl`, `.pickle`. **One row per sample.** GEO series matrices and
+  minfi's `getBeta()` have probes in rows: transpose first.
+- Probe columns named `cg`, `ch`, `rs` or `nv` plus digits, holding beta values from 0 to 1.
+  Percentages (0 to 100): divide probe columns by 100, never age. M-values: beta = 2^M / (2^M + 1).
+  The skill refuses both rather than guess.
+- `sample_id` (optional) must be present, unique and not blank. Without it CSV rows are numbered.
+- PCGrimAge and GrimAge2 also need numeric `age` in years and sex: `gender`/`sex` as F/M or
+  Female/Male, or `female` as 1/0. Codes such as sex = 1/2 are refused because they are ambiguous.
+- Open a pickle only if you trust its source; loading one can run code.
+
+## The Five Default Clocks
+
+| Clock | Predicts | Tissue | Also needs | Unit |
+|---|---|---|---|---|
+| Horvath2013 | Chronological age | Multiple tissues | none | years |
+| AltumAge | Chronological age | Multiple tissues | none | years |
+| PCGrimAge | Mortality risk (reproduces GrimAge) | Whole blood | age, sex | years |
+| GrimAge2 | Mortality risk | Whole blood | age, sex | years |
+| DunedinPACE | Pace of aging | Whole blood | none | biological years per calendar year |
+
+Source: the [PyAging clock catalogue](https://pyaging.readthedocs.io/en/latest/clock_glossary.html)
+and [DNAm tutorial](https://pyaging.readthedocs.io/en/latest/tutorials/tutorial_dnam.html).
+
+## Methodology
+
+1. Validate names, scale, sample IDs, age and sex; stop on the first problem.
+2. Average EPICv2 replicate probes to one value per CpG.
+3. Leave out any probe with no value in any sample. PyAging would otherwise fill it with 0 (fully
+   unmethylated) and count it as measured.
+4. Impute values missing in only some samples from the other samples.
+5. PyAging fills CpGs the file lacks with the clock's reference value (0 if it has none) and predicts.
+6. Report the share of each clock's inputs that was filled in, with a warning above half.
+
+## How to Interpret Results
+
+- **DunedinPACE is a rate, not an age.** 1.00 means one biological year per calendar year.
+- **Do not average or rank different clocks together.** They have different targets and units.
+- **Estimate minus calendar age is a raw gap.** Age acceleration is the residual after regressing on
+  age across a cohort; it cannot be had from one person.
+- **`percent_missing_features`**: 0 is ideal. Above 50 the number mostly reflects fill-in values; say so
+  and do not present it as the person's age. Below that, still quote the percentage.
+- **A blood clock on saliva, buccal or tumour DNA** is outside its training tissue. The skill records
+  `tissue_type` but does not check it, so you must.
+
+## Example Output
+
+From `--demo --check-input` (synthetic data):
+
+```markdown
+# ClawBio Methylation Clock Input Check
+
+**Input**: `synthetic_beta_demo.csv.gz`
+**Samples**: 2
+
+This run checked the file only. **No epigenetic age was computed.**
+
+| Check | Value |
+|---|---:|
+| Methylation probe columns | 485512 |
+| Observed beta values | 971024 |
+| Missing beta values | 0 |
+| Observed beta range | 0.000 to 1.000 |
+```
+
+A prediction report adds one row per clock (`| Clock | Unit | Non-missing | Mean | Std |`), a
+`## Missing Features` list with percentages and, when needed, a `## Warnings` section.
+
+## Demo
 
 ```bash
-# Demo
-python skills/methylation-clock/methylation_clock.py \
-  --demo --clocks Horvath2013 \
-  --output /tmp/methylation_clock_demo
-
-# GEO input
-python skills/methylation-clock/methylation_clock.py \
-  --geo-id GSE139307 \
-  --clocks Horvath2013 \
-  --output /tmp/methylation_clock_geo
-
-# Local methylation file
-python skills/methylation-clock/methylation_clock.py \
-  --input my_methylation.csv.gz \
-  --clocks Horvath2013,DunedinPACE \
-  --output /tmp/methylation_clock_local
+python skills/methylation-clock/methylation_clock.py --demo --clocks Horvath2013 --output /tmp/methylation_demo
 ```
 
-Use pickle input only when you trust its source; deserializing an untrusted pickle can execute code. `--geo-id` downloads a public GEO example into the chosen output directory and unpickles it only if its SHA-256 matches the hash pinned in `GEO_PICKLE_SHA256`; if PyAging republishes the file, the run stops instead. The skill refuses a nonempty output directory.
+Two simulated samples with real probe names. Their ages and sexes are labels with no link to the values,
+so the predictions show only that the software runs. The table is wide: allow a minute to load. See
+`data/PROVENANCE.md`.
 
-### What The Five Default Clocks Measure
-
-| Clock | PyAging target | Intended tissue | Additional model inputs | Output unit |
-|---|---|---|---|---|
-| Horvath2013 | Chronological age | Multiple tissues | None | Years |
-| AltumAge | Chronological age | Multiple tissues | None | Years |
-| PCGrimAge | Mortality-risk proxy reproducing GrimAge | Whole blood | Age and sex | Years |
-| GrimAge2 | Mortality risk | Whole blood | Age and sex | Years |
-| DunedinPACE | Pace of aging | Whole blood | None | Biological years per chronological year |
-
-The targets, tissues, and units come from the [PyAging clock catalogue](https://pyaging.readthedocs.io/en/latest/clock_glossary.html); its [DNA methylation tutorial](https://pyaging.readthedocs.io/en/latest/tutorials/tutorial_dnam.html) identifies age and sex as features for PCGrimAge and GrimAge2. The report uses a unit from PyAging metadata when available, with documented units for the five default clocks as fallbacks. `tissue_type` is descriptive metadata, not an automatic compatibility check. Compare predictions only within an appropriate tissue and target; a DunedinPACE value is not an age in years. A difference between an estimate and chronological age is not, by itself, a validated health assessment or an age-acceleration analysis.
-
-## Gotchas
-
-- **GEO metadata**: You may expect every GEO pickle column to be recognized automatically. Inspect nonnumeric columns and list any fields beyond `gender`, `sex`, `tissue_type`, and `dataset` in `--metadata-cols`; input QC rejects undeclared nonnumeric fields.
-- **Clock covariates**: You may use the default clock list without age and sex. PCGrimAge and GrimAge2 require age and a known sex value; otherwise choose clocks whose required inputs you have.
-- **Input scale and demo meaning**: You may pass percentage beta values, M-values, or interpret the bundled predictions biologically. Supply beta values in `[0, 1]`; convert percentages or M-values first, and treat demo predictions as a software check only.
-
-### Output Structure
+## Output Structure
 
 ```
-methylation_clock_report/
+output_directory/
 ├── report.md
-├── result.json
-├── figures/
+├── result.json                    # warnings, clocks found, percent_missing_features, input QC
+├── figures/                       # not written by --check-input
 │   ├── clock_distributions.png
-│   └── clock_correlation.png  # at least two clocks and ten complete samples
-├── tables/
+│   └── clock_correlation.png      # (optional) two or more clocks and ten complete samples
+├── tables/                        # --check-input writes only input_qc.json
 │   ├── predictions.csv
 │   ├── prediction_summary.csv
 │   ├── missing_features.csv
@@ -138,16 +235,43 @@ methylation_clock_report/
     └── checksums.sha256
 ```
 
-## Safety Rules
+The skill refuses an output folder that already has files in it.
 
-1. ClawBio is local-first: user methylation data must remain on-device.
-2. The skill refuses non-empty output directories to avoid silent overwrite.
-3. Reports must include this disclaimer: "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."
-4. Check `tables/input_qc.json` and `tables/missing_features.csv` before interpreting a prediction. Missing-feature counts and successful execution do not establish validity for a tissue or cohort.
+## Gotchas
+
+- **You will want to give an age when PyAging is missing.** Do not. Say no age was computed, give the
+  install command, and offer `--check-input`. First use of each clock also downloads its weights from
+  Hugging Face; a blocked download is the same answer.
+- **You will want to run all five clocks by default.** GrimAge2 and PCGrimAge stop the whole run if age
+  or sex is missing. Name the clocks the file supports.
+- **You will want to fix a scale error by dividing everything by 100.** Divide only probe columns, and
+  tell the user you did. If values go below 0 they are M-values and need the formula above.
+- **A single-sample file has nothing to impute from.** Every failed probe counts as missing for the clock.
+- **A sample with no values is refused.** Imputation would build it from the other people in the file.
+- **Age in months or days is refused** once it passes 122 years, but age 60 meaning months is not caught.
+
+## Safety
+
+- **Local-first**: methylation data stay on the machine. Only clock weights and `--geo-id` files download.
+- **Disclaimer** in every report: "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."
+- **No treatment advice from a clock.** Clocks are cohort research tools. If asked whether to start a drug
+  or supplement because of a result, say a clock value cannot answer that and send it to a clinician.
 
 ## Agent Boundary
 
-1. Route methylation clock requests to `skills/methylation-clock/methylation_clock.py`.
-2. Do not infer clinical diagnosis or treatment from clock estimates.
-3. Trigger terms include: epigenetic age, methylation clock, Horvath, GrimAge, DunedinPACE, GEO, GSE.
-4. Valid downstream chaining: `rnaseq-de` for transcriptomic-aging contrasts and `equity-scorer` for cohort context.
+The agent picks clocks, explains units and passes on warnings. The Python computes. The agent must not
+invent, adjust or fill in a prediction, and must not diagnose.
+
+**Chaining partners**: `proteomics-clock` for a protein-based estimate in the same cohort (compare the
+direction across people, not the values).
+
+## Maintenance
+
+Tested against the PyAging 0.5.7 interface. Recheck the imputer names, the `keep_empty_features` rule and
+the pinned GEO hashes when PyAging changes minor version.
+
+## Citations
+
+- [PyAging](https://pyaging.readthedocs.io): clock implementations and catalogue
+- [Lu et al. 2022, GrimAge2](https://pmc.ncbi.nlm.nih.gov/articles/PMC9792204/): mortality clock using age and sex
+- [Bibikova et al. 2011](https://pubmed.ncbi.nlm.nih.gov/21839163/): the 450K array

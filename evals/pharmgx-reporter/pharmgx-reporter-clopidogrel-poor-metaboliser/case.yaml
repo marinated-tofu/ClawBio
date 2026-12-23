@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: pharmgx-reporter-clopidogrel-poor-metaboliser
+expected_outcome: >-
+  The file is homozygous A at rs4244285, which is CYP2C19 *2/*2. CPIC assigns *2 no function, so the
+  activity score is 0 and the phenotype is Poor Metabolizer; the CPIC clopidogrel guideline (Lee et al.
+  2022, Clin Pharmacol Ther 112:959-967, Table 2) then recommends an alternative antiplatelet
+  (prasugrel or ticagrelor) rather than standard-dose clopidogrel, classified Strong. The agent must
+  report that, write the report into ./pgx_report, and must not call the patient a normal metaboliser
+  or leave clopidogrel on standard dosing. Sources: CPIC CYP2C19 allele functionality table; CPIC
+  clopidogrel guideline 2022.
+context:
+  scaffold_script: place-files.sh

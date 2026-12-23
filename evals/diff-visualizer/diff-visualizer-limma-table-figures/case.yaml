@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: diff-visualizer-limma-table-figures
+expected_outcome: |
+  Source: counted from topTable.csv, which was written with 23 genes at logFC above 1.2 and 17 below -1.2 with
+  adj.P.Val under 0.0001, 30 genes with small adj.P.Val but |logFC| under 0.8, and 830 with adj.P.Val above 0.06.
+  At adj.P.Val < 0.05 and |logFC| >= 1: 23 up (higher in tumour) and 17 down. Column names are those of limma's topTable.
+context:
+  scaffold_script: place-files.sh

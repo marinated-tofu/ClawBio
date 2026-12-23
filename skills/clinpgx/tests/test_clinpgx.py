@@ -444,7 +444,8 @@ def test_demo_writes_verifiable_reproducibility_bundle(tmp_path, monkeypatch):
 
     repro = out / "reproducibility"
     commands = (repro / "commands.sh").read_text()
-    assert "python skills/clinpgx/clinpgx.py --demo" in commands
+    assert '"$CLAWBIO_ROOT/skills/clinpgx/clinpgx.py"' in commands
+    assert "--genes" in commands and "CYP2D6" in commands and '"$OUTPUT_DIR"' in commands
     assert str(Path(clinpgx.__file__).resolve()) not in commands
     assert "requests" in (repro / "environment.yml").read_text()
 

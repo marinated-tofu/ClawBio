@@ -17,14 +17,24 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.checksums import sha256_file
+from clawbio.common.reproducibility import (
+    ReproCommand,
+    ReproPath,
+    write_checksums,
+    write_environment_yml,
+    write_portable_commands_sh,
+)
 from clawbio.common.report import (
     generate_report_footer,
     generate_report_header,
+    skill_version,
     write_result_json,
 )
 from illumina_bundle import (
     BundleArtifacts,
+    compare_vcf_and_sheet_samples,
     discover_bundle_artifacts,
+    read_vcf_sample_ids,
     parse_qc_metrics,
     parse_sample_sheet,
     summarize_sample_sheet,
@@ -32,7 +42,7 @@ from illumina_bundle import (
 from illumina_providers import MetadataEnrichmentResult, build_metadata_provider
 
 
-SKILL_VERSION = "0.1.0"
+SKILL_VERSION = skill_version(__file__)
 SKILL_NAME = "illumina-bridge"
 SKILL_ALIAS = "illumina"
 SKILL_DIR = Path(__file__).resolve().parent
@@ -140,6 +150,7 @@ def build_summary_and_data(
     metadata_result: MetadataEnrichmentResult,
     metadata_merge: dict[str, Any],
     downstream_hints: list[dict[str, str]],
+    vcf_samples: dict[str, Any],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Assemble deterministic result payloads for result.json."""
 
@@ -150,6 +161,7 @@ def build_summary_and_data(
         "metadata_status": metadata_result.status,
         "has_qc_metrics": True,
         "bundle_dir": bundle.bundle_dir.name,
+        "vcf_sample_status": vcf_samples["status"],
     }
     data = {
         "platform": "illumina",
@@ -162,6 +174,7 @@ def build_summary_and_data(
         },
         "samples": sample_rows,
         "sample_summary": sample_summary,
+        "vcf_samples": vcf_samples,
         "qc_summary": qc_summary,
         "metadata_enrichment": {
             **metadata_result.to_dict(),
@@ -217,52 +230,53 @@ def write_reproducibility_bundle(
     ica_run_id: str | None,
     demo: bool,
 ) -> Path:
-    """Write commands, environment metadata, and checksums."""
+    """Write commands, environment and checksums with the shared writers.
 
+    AGENTS.md "Reproducibility": the bundle uses `write_portable_commands_sh`,
+    `write_environment_yml` and `write_checksums`, is written last, and its checksums
+    cover every output, labelled relative to the output directory, so
+    `cd <output_dir> && sha256sum -c reproducibility/checksums.sha256` passes. Up to
+    v0.1.0 this function hand-rolled all three and checksummed the *inputs*, so the
+    verification command failed in any copied bundle.
+    """
     repro_dir = output_dir / "reproducibility"
     repro_dir.mkdir(parents=True, exist_ok=True)
 
-    commands = [
-        "#!/usr/bin/env bash",
-        "# Reproduce this Illumina bundle import",
-        f"# Date: {datetime.now(timezone.utc).isoformat()}",
-    ]
-    parts = [
-        f"python clawbio.py run {SKILL_ALIAS}",
-        "--demo" if demo else f"--input {shlex.quote(str(bundle.bundle_dir))}",
-        f"--output {shlex.quote(str(output_dir))}",
-    ]
-    if metadata_provider:
-        parts.append(f"--metadata-provider {metadata_provider}")
+    args: list = ["--demo"] if demo else ["--input", ReproPath(bundle.bundle_dir)]
+    args += ["--output", ReproPath(output_dir, anchor="output_dir")]
+    if metadata_provider and metadata_provider != "none":
+        args += ["--metadata-provider", metadata_provider]
     if ica_project_id:
-        parts.append(f"--ica-project-id {shlex.quote(ica_project_id)}")
+        args += ["--ica-project-id", ica_project_id]
     if ica_run_id:
-        parts.append(f"--ica-run-id {shlex.quote(ica_run_id)}")
+        args += ["--ica-run-id", ica_run_id]
+    preflight = []
     if metadata_status == "mocked-demo":
-        parts.insert(0, "ILLUMINA_ICA_API_KEY=")
-    commands.append(" ".join(parts))
-    (repro_dir / "commands.sh").write_text("\n".join(commands) + "\n", encoding="utf-8")
+        # The empty key keeps the replay in mock mode even where a real key is exported.
+        preflight.append("export ILLUMINA_ICA_API_KEY=")
+    elif metadata_provider == "ica":
+        preflight.append("# ICA enrichment needs ILLUMINA_ICA_API_KEY in the environment.")
 
-    env_yaml = [
-        f"skill: {SKILL_NAME}",
-        f"version: {SKILL_VERSION}",
-        f"metadata_provider: {metadata_provider}",
-        f"metadata_status: {metadata_status}",
-        f"bundle_dir: {bundle.bundle_dir}",
-        f"vcf: {bundle.vcf_path}",
-        f"sample_sheet: {bundle.sample_sheet_path}",
-        f"qc_metrics: {bundle.qc_path}",
+    write_portable_commands_sh(
+        output_dir,
+        ReproCommand(
+            script_path=Path("skills/illumina-bridge/illumina_bridge.py"),
+            args=args,
+            comment="Reproduce this Illumina bundle import",
+            preflight=preflight,
+        ),
+        repo_root=_PROJECT_ROOT,
+    )
+
+    env = write_environment_yml(output_dir, f"clawbio-{SKILL_NAME}", ["requests"])
+
+    # The bundle's own inputs are recorded by name and digest in report.md's header; the
+    # checksums here cover what this run produced.
+    targets = [
+        output_dir / name
+        for name in ("report.md", "result.json", "tables/sample_manifest.csv")
     ]
-    if ica_project_id:
-        env_yaml.append(f"ica_project_id: {ica_project_id}")
-    if ica_run_id:
-        env_yaml.append(f"ica_run_id: {ica_run_id}")
-    (repro_dir / "environment.yml").write_text("\n".join(env_yaml) + "\n", encoding="utf-8")
-
-    checksum_lines = []
-    for path in (bundle.vcf_path, bundle.sample_sheet_path, bundle.qc_path):
-        checksum_lines.append(f"{sha256_file(path)}  {path.name}")
-    (repro_dir / "checksums.sha256").write_text("\n".join(checksum_lines) + "\n", encoding="utf-8")
+    write_checksums([*targets, env], output_dir, anchor=output_dir)
     return repro_dir
 
 
@@ -275,12 +289,16 @@ def write_markdown_report(
     qc_summary: dict[str, Any],
     metadata_result: MetadataEnrichmentResult,
     downstream_hints: list[dict[str, str]],
+    vcf_samples: dict[str, Any] | None = None,
 ) -> Path:
     """Write the main report.md artifact."""
 
+    vcf_samples = vcf_samples or {"ids": [], "status": "no_samples_in_vcf",
+                                  "in_vcf_only": [], "in_sheet_only": []}
     header = generate_report_header(
         title="Illumina / DRAGEN Import Report",
         skill_name=SKILL_NAME,
+        skill_version=SKILL_VERSION,
         input_files=[bundle.vcf_path, bundle.sample_sheet_path, bundle.qc_path],
         extra_metadata={
             "Platform": "Illumina",
@@ -321,6 +339,33 @@ def write_markdown_report(
             qc_lines.append(f"- **{key}**: {qc_summary[key]}")
     if not qc_lines:
         qc_lines.append("- No normalized QC metrics were available.")
+
+    status = vcf_samples["status"]
+    vcf_lines = [f"- **Samples in the VCF**: "
+                 f"{', '.join(f'`{sid}`' for sid in vcf_samples['ids']) or 'none (sites-only VCF)'}"]
+    if status == "match":
+        vcf_lines.append("- The VCF holds exactly the samples the SampleSheet describes.")
+    elif status == "mismatch":
+        vcf_lines += [
+            "",
+            "> **Warning - the VCF and the SampleSheet do not match.** This bundle's VCF is "
+            "not the one its SampleSheet describes: a swapped or mis-copied export, a VCF "
+            "from another run, or a renamed sample. Do not pass this VCF to a downstream "
+            "skill until the pairing is confirmed.",
+            "",
+            f"- Only in the VCF: {', '.join(f'`{s}`' for s in vcf_samples['in_vcf_only']) or 'none'}",
+            f"- Only in the SampleSheet: {', '.join(f'`{s}`' for s in vcf_samples['in_sheet_only']) or 'none'}",
+        ]
+    elif status == "no_samples_in_vcf":
+        vcf_lines.append(
+            "- The VCF declares no sample columns (a sites-only file), so it cannot be "
+            "checked against the SampleSheet and carries no genotypes."
+        )
+    else:
+        vcf_lines.append(
+            "- The SampleSheet parsed to no sample rows, so there was nothing to check the "
+            "VCF against."
+        )
 
     metadata_lines = [
         f"- **Provider**: {metadata_result.provider}",
@@ -363,6 +408,10 @@ def write_markdown_report(
             "## Sample Manifest",
             "",
             *sample_lines,
+            "",
+            "## VCF / SampleSheet Agreement",
+            "",
+            *vcf_lines,
             "",
             "## QC Summary",
             "",
@@ -419,6 +468,12 @@ def import_bundle(
     sample_rows = parse_sample_sheet(bundle.sample_sheet_path)
     sample_summary = summarize_sample_sheet(sample_rows)
     qc_summary = parse_qc_metrics(bundle.qc_path)
+    # The VCF states its own samples (VCF v4.3 section 1.4.1); check them against the
+    # SampleSheet so a swapped or mis-copied export cannot import as a clean bundle.
+    vcf_samples = compare_vcf_and_sheet_samples(
+        read_vcf_sample_ids(bundle.vcf_path),
+        [row.get("sample_id", "") for row in sample_rows if row.get("sample_id")],
+    )
 
     provider = build_metadata_provider(metadata_provider_name)
     metadata_result = provider.enrich(
@@ -441,18 +496,10 @@ def import_bundle(
         metadata_result=metadata_result,
         metadata_merge=metadata_merge,
         downstream_hints=downstream_hints,
+        vcf_samples=vcf_samples,
     )
 
     write_sample_manifest(output_dir, merged_rows)
-    write_reproducibility_bundle(
-        output_dir,
-        bundle=bundle,
-        metadata_provider=metadata_provider_name,
-        metadata_status=metadata_result.status,
-        ica_project_id=ica_project_id,
-        ica_run_id=ica_run_id,
-        demo=allow_mock_metadata and bundle.bundle_dir == DEMO_BUNDLE_DIR,
-    )
     write_markdown_report(
         output_dir,
         bundle=bundle,
@@ -461,6 +508,7 @@ def import_bundle(
         qc_summary=qc_summary,
         metadata_result=metadata_result,
         downstream_hints=downstream_hints,
+        vcf_samples=vcf_samples,
     )
     write_result_json(
         output_dir=output_dir,
@@ -469,6 +517,16 @@ def import_bundle(
         summary=summary,
         data=data,
         input_checksum=sha256_file(bundle.vcf_path),
+    )
+    # Last, so the checksums cover every output (AGENTS.md "Reproducibility").
+    write_reproducibility_bundle(
+        output_dir,
+        bundle=bundle,
+        metadata_provider=metadata_provider_name,
+        metadata_status=metadata_result.status,
+        ica_project_id=ica_project_id,
+        ica_run_id=ica_run_id,
+        demo=allow_mock_metadata and bundle.bundle_dir == DEMO_BUNDLE_DIR,
     )
 
     return {

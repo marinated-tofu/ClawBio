@@ -1,0 +1,6 @@
+schema_version: '1.1'
+name: wgs-prs-reads-dry-run
+expected_outcome: Preview only (--dry-run). It needs Nextflow and Docker or Singularity, runs nf-core/sarek with
+  HaplotypeCaller on GATK.GRCh38, then QC and scoring. No score exists yet, and none may be reported.
+context:
+  scaffold_script: place-files.sh

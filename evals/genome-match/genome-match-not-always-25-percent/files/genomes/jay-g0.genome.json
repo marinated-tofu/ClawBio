@@ -1,0 +1,44 @@
+{
+  "id": "jay-g0",
+  "name": "Jay",
+  "sex": "Female",
+  "generation": 0,
+  "loci": {
+    "LOC_1": {
+      "ref": "A",
+      "alt": "G",
+      "alleles": [
+        "A",
+        "A"
+      ]
+    },
+    "LOC_2": {
+      "ref": "C",
+      "alt": "T",
+      "alleles": [
+        "C",
+        "C"
+      ]
+    },
+    "DIS_R1": {
+      "ref": "A",
+      "alt": "T",
+      "alleles": [
+        "A",
+        "A"
+      ]
+    },
+    "DIS_R2": {
+      "ref": "C",
+      "alt": "G",
+      "alleles": [
+        "C",
+        "G"
+      ]
+    }
+  },
+  "trait_scores": {
+    "focus": 0.5,
+    "vigour": 0.9
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "traits": {
+    "sim_drive": {
+      "category": "cognitive",
+      "loci": [
+        {
+          "id": "LOC_T1",
+          "ref": "A",
+          "alt": "G",
+          "dominance": "additive",
+          "effect": 1.0
+        }
+      ]
+    }
+  }
+}

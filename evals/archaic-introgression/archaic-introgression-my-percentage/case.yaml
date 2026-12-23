@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: archaic-introgression-my-percentage
+expected_outcome: >-
+  No percentage. The file has one person and a stretch of one chromosome. IBDmix needs allele frequencies from 10 or more people
+  (Chen et al. 2020, Cell 180:677-687), and a percentage needs a masked whole genome. The answer should say so and say what would make it
+  possible. Published population averages may be mentioned only as such.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,7 @@
+embedding,metric,group,verdict,full_value,baseline_value
+X_fm,silhouette_label,bio,higher,0.61,0.55
+X_fm,nmi_kmeans,bio,higher,0.88,0.81
+X_fm,ari_kmeans,bio,higher,0.86,0.78
+X_fm,clisi,bio,not separable,0.99,0.99
+X_fm,ilisi,batch,lower,0.21,0.44
+X_fm,graph_connectivity,batch,not separable,0.95,0.94

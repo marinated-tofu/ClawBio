@@ -1,0 +1,13 @@
+[
+ {
+  "pgs_id": "PGS999999",
+  "trait": "Coronary artery disease",
+  "raw_score": 1.7,
+  "variants_used": 17,
+  "variants_total": 20,
+  "percentile": 9.0,
+  "risk_category": "Low",
+  "z_score": -1.34,
+  "reference_population": "EUR"
+ }
+]

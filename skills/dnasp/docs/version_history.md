@@ -2,6 +2,15 @@
 
 Every change listed alters results unless marked otherwise.
 
+**0.7.0** (23 December 2026)
+
+- Fst keeps negative estimates. They were set to 0, which contradicted the reference and raised the mean over pairs.
+- Fst is not computed for a population with one sequence. The diversity within it was taken as 0, which raised Fst.
+- An alignment without a column shared by all sequences is an error. It gave pi = 0 and S = 0.
+- Not result-changing: warnings name the sequences whose gaps remove more than half of the columns, names that do not match
+  between population file and alignment, and VCF samples without a genotype at the first record of a chromosome.
+- Not result-changing: gzipped VCF files are read.
+
 **0.6.1** (3 October 2026)
 
 - P-values are reported only where the simulated null varies, per statistic and per

@@ -1,12 +1,21 @@
 ---
 name: drug-repurposing-screen
 description: >-
-  Objective-driven pooled viability screen analysis: QC, hit calling,
-  context-selectivity, biomarker sweep, and ranked repurposing candidates.
-  Format-agnostic via schema.yaml + objective.yaml; includes offline demo.
+  Analyse a pooled compound x sample viability screen (PRISM-style) end to end:
+  SSMD plate QC, DMSO-anchored hit calling, context-selectivity classification,
+  a per-feature-type biomarker sweep with BH-FDR, and a ranked repurposing
+  shortlist. Use when the user says "run a drug repurposing screen", "analyse a
+  viability screen", "which compounds selectively kill <context>", "rank
+  repurposing candidates", "process a PRISM panel", or hands over a bundle of
+  readouts plus treatment and sample metadata. Format-agnostic through
+  schema.yaml plus an objective.yaml that must name both a target and a
+  reference context; there is no implicit oncology default. Offline demo
+  included. Not for single-patient pharmacogenomics (pharmgx-reporter), not for
+  scoring one target without a screen (target-validation-scorer), and not for a
+  literature search about repurposing (pubmed-summariser).
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: RezaJF
   domain: pharmacogenomics
   tags:
@@ -149,7 +158,7 @@ You are **Drug Repurposing Screen**, a specialised ClawBio agent for pooled viab
 
 1. **Schema-driven ingest:** Any bundle matching `schema.yaml` (column names, control labels, paths) is accepted; no hard-coded file names.
 2. **Robust QC:** Per (sample x detection_plate) SSMD using median / MAD between vehicle and positive controls; configurable cutoff.
-3. **Hit calling:** Per-plate DMSO-anchored viability with robust z against the per-plate DMSO null; joint magnitude + significance gating.
+3. **Hit calling:** Per-plate DMSO-anchored viability with a robust z against the per-plate distribution of treated viabilities; joint magnitude + significance gating.
 4. **Context selectivity:** Target vs off-target kill rates derived from the `objective.yaml` sample_info queries; SAS bimodality coefficient added to the classifier.
 5. **Biomarker sweep:** Spearman associations across every `features/*.csv` matrix (expression, methylation, copy number, etc.) with BH-FDR.
 6. **Composite priority score:** Five evidence axes (selectivity, biomarker strength, clinical phase, mechanism novelty, phenocopy support) with weights declared in the objective.
@@ -184,15 +193,31 @@ When the user asks for a repurposing-screen analysis:
 
 1. **Validate:** Confirm bundle layout, schema YAML keys, and objective YAML target / off-target queries.
 2. **Primary QC:** Compute robust SSMD per (sample x detection_plate); flag pairs below the configured cutoff.
-3. **Normalise + call hits:** Anchor viability to per-plate DMSO median; gate on viability cutoff AND robust z against the per-plate DMSO null in at least `min_samples` samples.
-4. **Classify selectivity:** Apply target / off-target queries from `objective.yaml`; compute `context_selectivity_score = max(0, target_kill_rate - off_target_kill_rate)` and the SAS bimodality classifier (`inactive` / `context_selective` / `broadly_active` / `other`).
+3. **Normalise + call hits:** Anchor viability to the per-plate DMSO median; gate on the viability cutoff AND the robust z against the per-plate treated-viability null in at least `min_samples` samples.
+4. **Classify selectivity:** Apply **both** queries from `objective.yaml`. A
+   sample matching neither is in neither denominator, so a lineage held back for
+   a later comparison is not silently enrolled as a reference. Compute
+   `context_selectivity_score = max(0, target_kill_rate - off_target_kill_rate)`
+   — `null` when either side is empty, since an unmeasured comparison must not
+   look like a measured zero — and the SAS bimodality classifier (`inactive` /
+   `context_selective` / `broadly_active` / `other`). `n_target_samples` and
+   `n_off_target_samples` record how many samples each rate rests on.
 5. **Biomarker sweep:** For each `features/*.csv`, Spearman per (compound, feature) with BH-FDR across the panel.
-6. **Score priority:** Weighted sum of selectivity, biomarker, clinical-phase, mechanism-novelty, and phenocopy-support axes per the objective.
+6. **Score priority:** Weighted sum of the selectivity, biomarker,
+   clinical-phase, mechanism-novelty and phenocopy-support axes per the
+   objective, over the **called hits only**. Compounds that were not hits are
+   not candidates and are not ranked.
 7. **Write artefacts:** `report.md`, `report.html`, `result.json`, `tables/*.csv`, `cache/*.parquet`, `reproducibility/{commands.sh, environment.yml, schema.yaml, objective.yaml}`.
 
 **Freedom level guidance:** QC, hit calling, and FDR steps are prescriptive (every threshold comes from the schema / objective). Report narrative (the prose around the top-10 table) is interpretive; the agent may compose freely as long as every claim cites a table cell.
 
 ## CLI Reference
+
+Commands run from the **ClawBio folder** — two levels above this skill folder.
+When the skill is installed as a plugin the agent's working directory is not the
+ClawBio checkout, so `cd` there first, and point `--output` at a directory in the
+**user's** folder, never inside the skill. The script itself resolves its own
+demo bundle, so `--demo` works from any directory.
 
 ```bash
 # Demo (offline, ~5 s)
@@ -218,7 +243,22 @@ python clawbio.py run repurposing --demo --output /tmp/drs_demo
 python clawbio.py run repurposing --demo --output /tmp/drs_demo
 ```
 
-Expected output: 3 primary hits among the synthetic context-selective compounds (BRD-0003, BRD-0007, BRD-0015); methylation-context biomarker signal; full artefact tree under `/tmp/drs_demo/`.
+Expected output, measured on 2026-12-23:
+
+- 10 samples (5 `context_A`, 5 `context_B`), 20 test compounds, 20 of 20
+  (sample x detection plate) pairs passing the SSMD cutoff.
+- 3 primary hits: `BRD-0003`, `BRD-0007`, `BRD-0015` — the three compounds the
+  generator seeds to kill the five `context_A` samples and spare the rest.
+- Each of the three has `target_kill_rate` 1.0, `off_target_kill_rate` 0.0 and
+  `context_selectivity_score` 1.0.
+- **`n_context_selective` is 0, not 3.** All three are classed `other`. Their
+  bimodality coefficients are 0.533-0.546 against the 0.55 cutoff, and on a
+  10-sample panel the coefficient cannot exceed 0.566 even for a perfect
+  two-point split (see Algorithm, step 5). The report says so in a note. Read
+  `context_selectivity_score` on a panel this small, not the class.
+- Best biomarkers: `MT1A` (expression) for BRD-0003, `cg_00004` and `cg_00015`
+  (methylation) for BRD-0015 and BRD-0007.
+- Full artefact tree under the `--output` directory.
 
 `--demo` and the CLI tests read the committed bundle in `demo/`, which `generate_demo_bundle.py` writes (seeded, default `--output-dir demo/`). After changing the generator, regenerate it into `demo/` and commit the result in the same change: `tests/test_generate_demo_bundle.py` fails when the committed values no longer match what the generator writes.
 
@@ -228,10 +268,33 @@ The skill can be applied even without the Python script by following these steps
 
 1. **Robust SSMD:** For each (sample_id, detection_plate), compute `ssmd = (median(neg) - median(pos)) / sqrt(MAD(neg)^2 + MAD(pos)^2)` between vehicle and positive controls; flag pairs with `ssmd < schema.qc.ssmd_cutoff` (default 1.5).
 2. **Per-plate DMSO-anchored viability:** `viability_well = readout_well / median_DMSO_well_on_same_plate`; clip to [0, 2].
-3. **Robust z against DMSO null:** Per (sample_id, detection_plate), robust z = `(viability - median) / MAD`.
+3. **Robust z against the plate null:** Per (sample_id, detection_plate), robust
+   z = `(viability - median) / MAD` over the DMSO-anchored viabilities of the
+   treated compounds on that plate — not over the vehicle wells. On a panel where
+   most compounds are inactive the treated distribution is the empirical null and
+   has many more points than the handful of vehicle wells, whose MAD is unstable.
+   Core Capabilities and Workflow previously called this "the per-plate DMSO
+   null", which describes the anchoring, not the reference distribution.
 4. **Hit call:** A compound is a hit if `viability < schema.hit_calling.viability_cutoff` (default 0.5) AND `robust_z < schema.hit_calling.robust_z_cutoff` (default -2.0) in at least `schema.hit_calling.min_samples` samples (default 3).
-5. **Selectivity classifier:** Use SAS bimodality coefficient `bc = (skew^2 + 1) / (kurt + 3*(n-1)^2 / ((n-2)*(n-3)))`. Class is `context_selective` when `0.15 <= kill_rate < 0.7` and `bc >= 0.55`; `broadly_active` when `kill_rate >= 0.7` and `median_viability > 0.35`; `inactive` when `kill_rate < 0.15`; else `other`.
-6. **Biomarker sweep:** Spearman rho per (compound, feature); BH-FDR across all (compound, feature) pairs in the same feature type.
+5. **Selectivity classifier:** Use the SAS bimodality coefficient
+   `bc = (g1^2 + 1) / (g2 + 3*(n-1)^2 / ((n-2)*(n-3)))` over the **sample**
+   (bias-corrected, SAS-convention) skewness `g1` and excess kurtosis `g2`;
+   undefined below n = 4. Class is `context_selective` when
+   `0.15 <= kill_rate < 0.7` and `bc >= 0.55`; `broadly_active` when
+   `kill_rate >= 0.7` and `median_viability > 0.35`; `inactive` when
+   `kill_rate < 0.15`; else `other`.
+   The 0.55 cutoff is the uniform-distribution benchmark (5/9), which holds
+   asymptotically. The finite-sample denominator exceeds its asymptotic value of
+   3 at small n, so the statistic is depressed: a perfect two-point split reaches
+   only 0.343 at n = 6, 0.566 at n = 10, 0.699 at n = 15 and 0.841 at n = 30.
+   `selectivity.csv` carries `bimodality_coef_max`, the ceiling at that panel
+   size, next to the coefficient, and the report says when the cutoff was out of
+   reach. Below roughly 15 samples per comparison, treat the class as
+   uninformative and read `context_selectivity_score` instead.
+6. **Biomarker sweep:** Spearman rho per (compound, feature); BH-FDR across the
+   (compound, feature) pairs **within each feature type**, never pooled. A
+   feature whose test is unusable keeps a null q-value and does not affect the
+   others.
 7. **Priority score:** `priority = w_sel * context_selectivity_score + w_bio * (1 - q_best) + w_phase * phase_map[clinical_phase] + w_mech * mech_indicator + w_pheno * 0.5`, weights from `objective.priority_weights`.
 
 **Key thresholds / parameters** (all overridable via schema / objective):
@@ -239,7 +302,8 @@ The skill can be applied even without the Python script by following these steps
 - SSMD cutoff: `1.5` (medium-stringency Z'-equivalent for low-replicate panels)
 - Viability hit cutoff: `0.5` (50% kill, standard PRISM-era heuristic)
 - Robust z hit cutoff: `-2.0` (one-tail FDR-equivalent under symmetric null)
-- BC selectivity threshold: `0.55` (SAS convention: bc > 0.555 indicates bimodality)
+- BC selectivity threshold: `0.55` (SAS convention: bc > 0.555 indicates bimodality; asymptotic, see step 5)
+- Minimum panel size for a meaningful BC: roughly 15 samples per comparison
 
 ## Example Queries
 
@@ -251,32 +315,69 @@ The skill can be applied even without the Python script by following these steps
 
 ## Example Output
 
+`report.md` from `--demo`, run on 2026-12-23 (abridged):
+
 ```markdown
 # Drug Repurposing Screen Report
 
 **Objective:** Approved compounds selective in IBD organoid context
-**Generated:** 2026-06-04 23:01 UTC
 
 ## Summary
 
 - Samples screened: 10
 - Compounds tested: 20
+- QC: 20 of 20 sample x plate pairs passed the SSMD cutoff
 - Primary hits: 3
-- Context-selective compounds: 3
+- Context-selective compounds: 0
 - Top candidate: `BRD-0003`
+
+> **No compound was classed `context_selective`.** The best bimodality
+> coefficient in this screen is 0.546 against the 0.55 cutoff, and with 10
+> samples in the comparison its ceiling is 0.566, only 0.016 above the cutoff, so
+> nothing short of a near-perfect two-point split can clear it. [...] Read
+> `context_selectivity_score`, `target_kill_rate` and `off_target_kill_rate`
+> instead, and widen the panel before relying on the class.
 
 ## Top prioritised candidates
 
-| rank | compound_id | compound_name | selectivity_class | priority | feature       | feature_type | clinical_phase |
-|------|-------------|---------------|-------------------|----------|---------------|--------------|----------------|
-| 1    | BRD-0003    | Drug_0003     | context_selective | 0.74     | cg_context_A  | methylation  | Launched       |
-| 2    | BRD-0015    | Drug_0015     | context_selective | 0.71     | cg_context_A  | methylation  | Launched       |
-| 3    | BRD-0007    | Drug_0007     | context_selective | 0.62     | MT1A          | expression   | Phase 2        |
+| rank | compound_id | compound_name | selectivity_class | priority | feature  | feature_type | clinical_phase |
+| ---  | ---         | ---           | ---               | ---      | ---      | ---          | ---            |
+| 1    | BRD-0003    | Drug_0003     | other             | 0.867    | MT1A     | expression   | Launched       |
+| 2    | BRD-0015    | Drug_0015     | other             | 0.8457   | cg_00004 | methylation  | Launched       |
+| 3    | BRD-0007    | Drug_0007     | other             | 0.8022   | cg_00015 | methylation  | Phase 2        |
 
 ## Disclaimer
 
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 ```
+
+The matching row of `tables/selectivity.csv`:
+
+```csv
+compound_id,selectivity_class,kill_rate_all,median_viability_all,bimodality_coef,bimodality_coef_max,n_target_samples,n_off_target_samples,target_kill_rate,off_target_kill_rate,context_selectivity_score
+BRD-0003,other,0.5,0.6123,0.5463,0.5657,5,5,1.0,0.0,1.0
+```
+
+## How to Interpret the Result
+
+- **Read the QC line first.** Failed (sample x plate) pairs are dropped before
+  hit calling. A screen that lost half its plates still produces a full-looking
+  report; the count is the only place that shows it.
+- **`context_selectivity_score` is the selectivity evidence; the class is a
+  shape test.** On panels below about 15 samples the class saturates at `other`
+  and tells you nothing. `1.0` means every target sample was killed and no
+  reference sample was.
+- **A null `context_selectivity_score` is not a zero.** It means one side of the
+  comparison had no samples — check `n_target_samples` and
+  `n_off_target_samples` and the two queries in the objective.
+- **`priority` is relative, not calibrated.** It is a weighted sum of five axes
+  whose weights you chose in the objective; it ranks candidates within one
+  screen and cannot be compared across screens with different weights.
+- **Only hits are ranked.** A compound absent from `priority_table.csv` was not
+  called a hit; look it up in `primary_hits.parquet` for its `n_samples_hit`.
+- **q-values are per feature type.** A q of 0.05 in a 5-feature copy-number
+  matrix and a q of 0.05 in a 450k-CpG methylation matrix are not the same
+  amount of evidence; the first survived five tests, the second survived 450k.
 
 ## Output Structure
 
@@ -326,6 +427,11 @@ they carry a timestamp, so a replay gives an identical manifest.
 - **Gotcha 2: The agent will want to read `sample_info` from a hard-coded `sample_info.csv`.** Do not. The path comes from `schema.paths.sample_info` and the column names come from `schema.columns`. Why: bundles in the wild use `lines.csv`, `cells.tsv`, etc.; the schema is the source of truth for layout.
 - **Gotcha 3: The agent will want to merge biomarker results across feature types into one big FDR.** Do not. BH-FDR is computed *within* a feature type because different matrices have orders-of-magnitude different feature counts. Why: a single global FDR would let methylation (~450k CpGs) drown out copy-number (~25k features) and mis-rank candidates.
 - **Gotcha 4: The agent will want to treat `viability > 1` as numerical noise and clip it to 1.** Do not, except as a clipping ceiling at 2 to guard against division blow-ups. Why: viability slightly above 1 carries a real biological signal (proliferation under treatment vs DMSO baseline), and squashing it hides growth-promoting compounds.
+- **Gotcha 5: The agent will want to read "Context-selective compounds: 0" as "no compound is context-selective".** Do not. On the 10-sample demo panel the bimodality coefficient's ceiling is 0.566, only 0.016 above the 0.55 cutoff, so the class comes out 0 while `context_selectivity_score` is 1.0 for three compounds. Quote the score and the kill rates; quote the class only when `bimodality_coef_max` has headroom above the cutoff. Why: the cutoff is an asymptotic benchmark and the sample statistic is depressed at small n.
+- **Gotcha 6: The agent will want to rank every compound in the panel.** Do not, and the skill no longer does. Only compounds called hits are candidates; a launched drug with no activity in the screen used to appear as candidate four on clinical phase alone. Why: the priority table is read as a shortlist, and a shortlist of inactive compounds is worse than a short one.
+- **Gotcha 7: The agent will want to supply the objective's off-target context as "everything else".** Do not. Name the reference context explicitly in `off_target_context.sample_info_query`. Why: samples that belong to neither context — a third lineage, a panel held back for a later comparison — are then counted as the reference and move the selectivity score, which is why the skill now excludes them and records `n_off_target_samples`.
+- **Gotcha 8: The agent will want to fix a refused objective by removing the context queries.** Do not. The refusal is the point: with no target query every sample matched, so the off-target kill rate was 0 and every broadly toxic compound scored as perfectly context-selective. Ask the user which sample subset is the target and which is the reference.
+- **Gotcha 9: The agent will want to call the demo's top compound an approved drug.** Do not. Every field in the toy bundle is synthetic, including `compound_name` (`Drug_0003`), `clinical_phase` (`Launched`) and `moa`. `Launched` there means "the generator wrote Launched", not that any medicine exists. Why: the phase column feeds the priority score, so a reader who takes it literally reads a made-up regulatory status out of a ranking.
 - **Gotcha 5: The agent will want to fall back silently when `features/` is missing.** Do not. Emit an empty biomarker table with the expected columns and a `report.md` note that biomarker scoring contributed 0 to priority; do NOT skip the priority step. Why: silently dropping `bio_score` from the weighted sum produces priority rankings that look authoritative but ignore an entire evidence axis.
 
 ## Safety
@@ -358,6 +464,20 @@ The agent (LLM) dispatches and explains. The skill (Python) executes. The agent 
 - `clinical-trial-finder`: take the top-10 priority compounds and surface ongoing trials in the target indication
 - `pubmed-summariser`: build a literature briefing for each top compound x biomarker pair
 - `pharmgx-reporter`: when a top hit is an approved drug with known PGx, cross-reference patient PGx for safety filtering
+
+## When to Refuse or Warn
+
+- **Refuse** without an `objective.yaml` naming both contexts; the skill exits 1
+  with the missing key. Ask the user which samples are the target and which the
+  reference rather than guessing.
+- **Warn** when any (sample x plate) pair failed QC, naming how many; those pairs
+  are dropped before hit calling.
+- **Warn** when the panel is too small for the bimodality cutoff, and give
+  `context_selectivity_score` instead of the class.
+- **Warn** when `features/` is absent: the biomarker axis contributes 0 and the
+  priority ranking then reflects four axes, not five.
+- **Refuse** to read a compound ranking as a treatment recommendation for any
+  patient, or to claim efficacy in a disease from a cell or organoid screen.
 
 ## Maintenance
 

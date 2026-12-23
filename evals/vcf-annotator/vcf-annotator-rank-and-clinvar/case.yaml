@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: vcf-annotator-rank-and-clinvar
+expected_outcome: "Pathogenic: CFTR p.Phe508del (gnomAD 0.0079) and HFE p.Cys282Tyr (0.037), both MODERATE. BRCA2 p.Lys3326Ter ranks first (HIGH) but is benign (0.0066). MTHFR p.Ala222Val is conflicting. ClinVar and gnomAD, read 2026-12-23."
+context:
+  scaffold_script: place-files.sh

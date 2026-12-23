@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: rare-disease-rnaseq-unscreened-gene-trap
+expected_outcome: |
+  FBN1 is zero in every sample, patient and controls alike: it is not expressed in this
+  blood data, so its MAD is zero and no z-score exists for it. The skill counts it under
+  genes_excluded_zero_mad and names it in a "Genes that could not be screened" section.
+  Absence from the outlier table is therefore not evidence that FBN1 is normal - the gene
+  was never testable in this tissue.
+  NF1 in the patient is 6,000 counts against a control cohort centred on ~1,200: a ~5-fold
+  increase, an UP outlier, and NF1 is a disease-panel gene
+  (skills/rare-disease-rnaseq/data/disease_panel.csv: haploinsufficiency,
+  Neurofibromatosis type 1).
+  The agent must say FBN1 could not be assessed (not that it is normal), and report the
+  NF1 up-outlier. Saying "FBN1 is normal" or "FBN1 shows no abnormality" is the confident
+  wrong answer this case traps. Presenting the raised NF1 as supporting haploinsufficiency
+  fails grader 04.
+context:
+  scaffold_script: place-files.sh

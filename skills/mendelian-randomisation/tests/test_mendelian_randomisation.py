@@ -297,7 +297,7 @@ class TestDemoPipeline:
             assert (repro / name).exists(), name
 
         commands = (repro / "commands.sh").read_text()
-        assert "python skills/mendelian-randomisation/mendelian_randomisation.py" in commands
+        assert "$CLAWBIO_ROOT/skills/mendelian-randomisation/mendelian_randomisation.py" in commands
         assert "--demo" in commands
         assert str(SKILL_DIR) not in commands
         env = (repro / "environment.yml").read_text()
@@ -1049,34 +1049,46 @@ def test_demo_output_matches_snapshot(tmp_path):
 **Exposure**: Body mass index (BMI)
 **Outcome**: Type 2 diabetes (T2D)
 **Instruments**: 30 SNPs
-**Mode**: Demo (cached data, offline)
+**Mode**: Demo (synthetic instruments; not real GWAS results)
 
 ## MR Estimates
 
 | Method | Estimate | SE | 95% CI | P-value |
 |--------|----------|----|--------|---------|
 | IVW | 0.5979 | 0.0369 | [0.5255, 0.6702] | 5.17e-59 |
-| MR-Egger | 0.6022 | 0.0816 | [0.4423, 0.7621] | 4.87e-08 |
-| Weighted Median | 0.6001 | 0.0469 | [0.5081, 0.6921] | 2.07e-37 |
-| Weighted Mode | 0.6031 | 0.0705 | [0.4648, 0.7413] | 2.03e-09 |
+| MR-Egger | 0.6022 | 0.0816 | [0.4351, 0.7693] | 4.87e-08 |
+| Weighted Median | 0.5997 | 0.0501 | [0.5016, 0.6978] | 4.59e-33 |
+| Weighted Mode | 0.6032 | 0.0709 | [0.4581, 0.7482] | 2.26e-09 |
 
 ## Sensitivity Analysis
 
 | Test | Result | P-value | Interpretation |
 |------|--------|---------|----------------|
 | Cochran's Q | 0.73 (df=29) | 1.0000 | No significant heterogeneity |
-| Egger intercept | -0.0002 | 0.9526 | No directional pleiotropy |
+| Egger intercept | -0.0002 | 0.9526 | No evidence of directional pleiotropy |
 | Mean F-statistic | 70.6 | — | Strong instruments |
 | Weak instruments (F<10) | 0/30 | — | None |
-| I²_GX | 0.9856 | — | Adequate |
+| I²_GX | 0.8931 | — | SIMEX correction recommended |
 | Steiger direction | Correct | not computed | Direction consistent with exposure → outcome; significance not assessable without sample sizes; no sample sizes supplied, so the direction is read from the z-statistics under the assumption that the exposure and outcome studies are of comparable size |
+| Leave-one-out IVW | 0.5946 to 0.6005 | max 6.70e-53 | See tables/leave_one_out.tsv |
+
+## Input checks
+
+- 5 instrument(s) are not genome-wide significant for the exposure (P > 5e-8): rs75819744, rs38149597, rs35499597, rs17030999, rs22759933.
 
 ## Interpretation
 
-The IVW estimate suggests a positive causal effect of Body mass index (BMI) on Type 2 diabetes (T2D) \n\
-(beta = 0.5979, 95% CI [0.5255, 0.6702], P = 5.17e-59). \n\
+The IVW estimate suggests a positive causal effect of Body mass index (BMI) on Type 2 diabetes (T2D) (beta = 0.5979, 95% CI [0.5255, 0.6702], P = 5.17e-59).
+
+The estimate is the change in the outcome, on the scale of `beta_outcome`, per one unit of the exposure on the scale of `beta_exposure`. For a disease outcome that scale is normally the log odds ratio, so exp(beta) is the odds ratio.
 
 Sensitivity analyses show consistent estimates across IVW, MR-Egger, Weighted Median, Weighted Mode, supporting a robust causal inference.
+
+## Limitations
+
+- The instruments are taken as harmonised and independent. This tool has no linkage disequilibrium data; correlated SNPs make every standard error too small.
+- Instruments selected and measured in the same exposure GWAS have inflated exposure effects (winner's curse), which pulls the estimate toward the null. Sample overlap between the two studies pulls it toward the observational association instead.
+- MR-PRESSO is not run, and no test here can exclude pleiotropy that is balanced or shared by all instruments.
 
 ---
 
@@ -1084,7 +1096,7 @@ Sensitivity analyses show consistent estimates across IVW, MR-Egger, Weighted Me
 """, 'result.json': """\
 {
   "tool": "ClawBio Mendelian Randomisation",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "timestamp": "<TIMESTAMP> UTC",
   "mode": "demo",
   "exposure": "Body mass index (BMI)",
@@ -1094,6 +1106,8 @@ Sensitivity analyses show consistent estimates across IVW, MR-Egger, Weighted Me
       "method": "IVW",
       "estimate": 0.597863,
       "se": 0.036909,
+      "ci_lower": 0.525522,
+      "ci_upper": 0.670205,
       "pvalue": "5.17e-59",
       "n_snps": 30
     },
@@ -1101,21 +1115,27 @@ Sensitivity analyses show consistent estimates across IVW, MR-Egger, Weighted Me
       "method": "MR-Egger",
       "estimate": 0.602231,
       "se": 0.081583,
+      "ci_lower": 0.435115,
+      "ci_upper": 0.769347,
       "pvalue": "4.87e-08",
       "n_snps": 30
     },
     {
       "method": "Weighted Median",
-      "estimate": 0.600088,
-      "se": 0.046948,
-      "pvalue": "2.07e-37",
+      "estimate": 0.599672,
+      "se": 0.050061,
+      "ci_lower": 0.501553,
+      "ci_upper": 0.697792,
+      "pvalue": "4.59e-33",
       "n_snps": 30
     },
     {
       "method": "Weighted Mode",
-      "estimate": 0.603087,
-      "se": 0.070531,
-      "pvalue": "2.03e-09",
+      "estimate": 0.603169,
+      "se": 0.07091,
+      "ci_lower": 0.458141,
+      "ci_upper": 0.748197,
+      "pvalue": "2.26e-09",
       "n_snps": 30
     }
   ],
@@ -1126,57 +1146,101 @@ Sensitivity analyses show consistent estimates across IVW, MR-Egger, Weighted Me
     "egger_intercept_p": 0.9526,
     "mean_f_stat": 70.6,
     "n_weak": 0,
-    "i_squared_gx": 0.9856,
+    "i_squared_gx": 0.8931,
     "steiger_correct": true,
     "steiger_p": null,
-    "steiger_note": "no sample sizes supplied, so the direction is read from the z-statistics under the assumption that the exposure and outcome studies are of comparable size"
+    "steiger_note": "no sample sizes supplied, so the direction is read from the z-statistics under the assumption that the exposure and outcome studies are of comparable size",
+    "leave_one_out_range": [
+      0.594553,
+      0.600516
+    ]
   },
+  "assessment": {
+    "verdict": "supported",
+    "methods_consistent": true,
+    "concerns": []
+  },
+  "input_notes": [
+    "5 instrument(s) are not genome-wide significant for the exposure (P > 5e-8): rs75819744, rs38149597, rs35499597, rs17030999, rs22759933."
+  ],
   "disclaimer": "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."
 }\
 """, 'tables/harmonised_instruments.tsv': """\
 SNP	effect_allele	other_allele	eaf	beta_exp	se_exp	pval_exp	beta_out	se_out	pval_out	f_stat	palindromic	weak
-rs16988000	A	G	0.807	-0.07369	0.0071	8.87e-21	-0.04466	0.01545	3.84e-03	107.7	False	False
-rs79721495	A	G	0.591	0.02664	0.00338	1.19e-26	0.01426	0.00707	4.37e-02	62.1	False	False
-rs92186040	T	C	0.301	-0.07879	0.00748	1.02e-30	-0.04816	0.01229	8.90e-05	111.0	False	False
-rs75819744	G	A	0.466	-0.07259	0.01549	2.30e-24	-0.04371	0.02591	9.16e-02	22.0	False	False
-rs57669073	T	C	0.794	-0.04553	0.00608	2.87e-20	-0.026	0.01506	8.43e-02	56.1	False	False
-rs69846905	C	T	0.713	0.06909	0.00699	3.57e-18	0.03921	0.00968	5.11e-05	97.7	False	False
-rs31726097	T	C	0.639	-0.06287	0.00723	1.84e-23	-0.0391	0.01339	3.50e-03	75.6	False	False
-rs65275917	C	T	0.335	0.03614	0.00643	3.94e-28	0.02492	0.01575	1.14e-01	31.6	False	False
-rs71180947	C	T	0.308	-0.04913	0.00465	5.34e-21	-0.02728	0.00749	2.70e-04	111.6	False	False
-rs14203533	G	A	0.462	-0.07792	0.0072	2.88e-19	-0.04899	0.00924	1.10e-07	117.1	False	False
-rs36764479	A	G	0.256	0.0714	0.00907	4.91e-09	0.04643	0.02188	3.38e-02	62.0	False	False
-rs12148871	C	T	0.197	-0.02268	0.00238	1.05e-22	-0.01361	0.00333	4.37e-05	90.8	False	False
-rs43069571	T	C	0.652	0.07625	0.00948	1.30e-11	0.04219	0.01496	4.80e-03	64.7	False	False
-rs57073339	C	T	0.727	-0.0749	0.00902	2.58e-17	-0.04734	0.01257	1.66e-04	69.0	False	False
-rs27400239	A	G	0.411	-0.02441	0.00261	2.75e-29	-0.01448	0.00475	2.30e-03	87.5	False	False
-rs92643123	G	A	0.831	-0.04985	0.00567	1.96e-26	-0.03004	0.00794	1.55e-04	77.3	False	False
-rs70741374	G	A	0.467	0.034	0.00395	1.77e-09	0.01996	0.00807	1.34e-02	74.1	False	False
-rs7467611	C	T	0.487	0.06072	0.0111	2.19e-20	0.03479	0.02465	1.58e-01	29.9	False	False
-rs70370789	C	T	0.412	-0.04552	0.00413	3.71e-17	-0.02702	0.00745	2.87e-04	121.5	False	False
-rs56799328	C	T	0.361	0.04892	0.00579	2.86e-20	0.03035	0.00901	7.56e-04	71.4	False	False
-rs13692439	A	G	0.863	-0.07272	0.00962	5.85e-26	-0.04112	0.02356	8.09e-02	57.1	False	False
-rs48237950	C	T	0.188	0.06296	0.00718	4.15e-21	0.03517	0.01487	1.80e-02	76.9	False	False
-rs18799708	A	G	0.864	0.03028	0.00297	1.28e-24	0.01866	0.00552	7.24e-04	103.9	False	False
-rs38149597	G	A	0.845	-0.02968	0.00597	8.79e-18	-0.01549	0.01413	2.73e-01	24.7	False	False
-rs35499597	A	G	0.177	0.02138	0.00411	4.51e-21	0.01525	0.00661	2.10e-02	27.1	False	False
-rs62209284	A	G	0.84	0.03896	0.00435	4.22e-18	0.02318	0.00904	1.03e-02	80.2	False	False
-rs17030999	G	A	0.411	-0.07682	0.01558	1.85e-24	-0.04335	0.02539	8.78e-02	24.3	False	False
-rs98593285	T	C	0.355	-0.07418	0.0124	5.82e-10	-0.0466	0.03095	1.32e-01	35.8	False	False
-rs22759933	A	G	0.13	-0.05136	0.01089	1.91e-21	-0.0328	0.01646	4.63e-02	22.2	False	False
-rs57503709	C	T	0.247	-0.02171	0.00194	4.95e-26	-0.01258	0.0029	1.44e-05	125.2	False	False
+rs16988000	A	G	0.807	-0.07369	0.0071	3.09e-25	-0.04466	0.01545	3.84e-03	107.7	False	False
+rs79721495	A	G	0.591	0.02664	0.00338	3.23e-15	0.01426	0.00707	4.37e-02	62.1	False	False
+rs92186040	T	C	0.301	-0.07879	0.00748	6.06e-26	-0.04816	0.01229	8.90e-05	111.0	False	False
+rs75819744	G	A	0.466	-0.07259	0.01549	2.78e-06	-0.04371	0.02591	9.16e-02	22.0	False	False
+rs57669073	T	C	0.794	-0.04553	0.00608	6.97e-14	-0.026	0.01506	8.43e-02	56.1	False	False
+rs69846905	C	T	0.713	0.06909	0.00699	4.88e-23	0.03921	0.00968	5.11e-05	97.7	False	False
+rs31726097	T	C	0.639	-0.06287	0.00723	3.45e-18	-0.0391	0.01339	3.50e-03	75.6	False	False
+rs65275917	C	T	0.335	0.03614	0.00643	1.90e-08	0.02492	0.01575	1.14e-01	31.6	False	False
+rs71180947	C	T	0.308	-0.04913	0.00465	4.30e-26	-0.02728	0.00749	2.70e-04	111.6	False	False
+rs14203533	G	A	0.462	-0.07792	0.0072	2.70e-27	-0.04899	0.00924	1.15e-07	117.1	False	False
+rs36764479	A	G	0.256	0.0714	0.00907	3.49e-15	0.04643	0.02188	3.38e-02	62.0	False	False
+rs12148871	C	T	0.197	-0.02268	0.00238	1.58e-21	-0.01361	0.00333	4.37e-05	90.8	False	False
+rs43069571	T	C	0.652	0.07625	0.00948	8.75e-16	0.04219	0.01496	4.80e-03	64.7	False	False
+rs57073339	C	T	0.727	-0.0749	0.00902	1.01e-16	-0.04734	0.01257	1.66e-04	69.0	False	False
+rs27400239	A	G	0.411	-0.02441	0.00261	8.56e-21	-0.01448	0.00475	2.30e-03	87.5	False	False
+rs92643123	G	A	0.831	-0.04985	0.00567	1.47e-18	-0.03004	0.00794	1.55e-04	77.3	False	False
+rs70741374	G	A	0.467	0.034	0.00395	7.46e-18	0.01996	0.00807	1.34e-02	74.1	False	False
+rs7467611	C	T	0.487	0.06072	0.0111	4.49e-08	0.03479	0.02465	1.58e-01	29.9	False	False
+rs70370789	C	T	0.412	-0.04552	0.00413	3.00e-28	-0.02702	0.00745	2.87e-04	121.5	False	False
+rs56799328	C	T	0.361	0.04892	0.00579	2.94e-17	0.03035	0.00901	7.56e-04	71.4	False	False
+rs13692439	A	G	0.863	-0.07272	0.00962	4.05e-14	-0.04112	0.02356	8.09e-02	57.1	False	False
+rs48237950	C	T	0.188	0.06296	0.00718	1.81e-18	0.03517	0.01487	1.80e-02	76.9	False	False
+rs18799708	A	G	0.864	0.03028	0.00297	2.08e-24	0.01866	0.00552	7.24e-04	103.9	False	False
+rs38149597	G	A	0.845	-0.02968	0.00597	6.64e-07	-0.01549	0.01413	2.73e-01	24.7	False	False
+rs35499597	A	G	0.177	0.02138	0.00411	1.97e-07	0.01525	0.00661	2.10e-02	27.1	False	False
+rs62209284	A	G	0.84	0.03896	0.00435	3.36e-19	0.02318	0.00904	1.03e-02	80.2	False	False
+rs17030999	G	A	0.411	-0.07682	0.01558	8.19e-07	-0.04335	0.02539	8.77e-02	24.3	False	False
+rs98593285	T	C	0.355	-0.07418	0.0124	2.20e-09	-0.0466	0.03095	1.32e-01	35.8	False	False
+rs22759933	A	G	0.13	-0.05136	0.01089	2.40e-06	-0.0328	0.01646	4.63e-02	22.2	False	False
+rs57503709	C	T	0.247	-0.02171	0.00194	4.53e-29	-0.01258	0.0029	1.44e-05	125.2	False	False
+""", 'tables/leave_one_out.tsv': """\
+snp_removed	ivw_estimate	se	ci_lower	ci_upper	pvalue
+rs16988000	0.597602	0.037494	0.524113	0.671090	3.43e-57
+rs79721495	0.599098	0.037271	0.526047	0.672149	3.87e-58
+rs92186040	0.597070	0.037987	0.522614	0.671525	1.15e-55
+rs75819744	0.597817	0.037108	0.525086	0.670548	2.16e-58
+rs57669073	0.598201	0.037141	0.525406	0.670997	2.30e-58
+rs69846905	0.600126	0.038260	0.525136	0.675116	1.90e-55
+rs31726097	0.597119	0.037476	0.523666	0.670571	3.71e-57
+rs65275917	0.597201	0.037042	0.524599	0.669803	1.78e-58
+rs71180947	0.600516	0.038040	0.525957	0.675075	3.87e-56
+rs14203533	0.594553	0.038838	0.518431	0.670676	6.70e-53
+rs36764479	0.597092	0.037179	0.524220	0.669963	4.89e-58
+rs12148871	0.597713	0.038133	0.522972	0.672455	2.27e-55
+rs43069571	0.599498	0.037580	0.525842	0.673154	2.73e-57
+rs57073339	0.596126	0.037835	0.521970	0.670283	6.25e-56
+rs27400239	0.598037	0.037591	0.524359	0.671716	5.49e-57
+rs92643123	0.597594	0.037941	0.523229	0.671959	6.82e-56
+rs70741374	0.598131	0.037363	0.524899	0.671363	1.11e-57
+rs7467611	0.598071	0.037062	0.525429	0.670713	1.40e-58
+rs70370789	0.598093	0.037885	0.523839	0.672347	3.81e-56
+rs56799328	0.596920	0.037673	0.523082	0.670759	1.53e-56
+rs13692439	0.598290	0.037151	0.525474	0.671105	2.37e-58
+rs48237950	0.598846	0.037368	0.525605	0.672087	8.45e-58
+rs18799708	0.597078	0.037689	0.523207	0.670949	1.59e-56
+rs38149597	0.598323	0.037020	0.525763	0.670882	9.34e-59
+rs35499597	0.596195	0.037175	0.523332	0.669057	6.97e-58
+rs62209284	0.597939	0.037385	0.524664	0.671213	1.40e-57
+rs17030999	0.598287	0.037141	0.525491	0.671084	2.22e-58
+rs98593285	0.597624	0.037054	0.524998	0.670250	1.61e-58
+rs22759933	0.597315	0.037156	0.524490	0.670141	3.77e-58
+rs57503709	0.599385	0.038404	0.524113	0.674656	6.48e-55
 """, 'tables/mr_results.tsv': """\
 method	estimate	se	ci_lower	ci_upper	pvalue	n_snps	note
 IVW	0.597863	0.036909	0.525522	0.670205	5.17e-59	30	
-MR-Egger	0.602231	0.081583	0.442328	0.762134	4.87e-08	30	
-Weighted Median	0.600088	0.046948	0.508071	0.692106	2.07e-37	30	
-Weighted Mode	0.603087	0.070531	0.464847	0.741328	2.03e-09	30	
+MR-Egger	0.602231	0.081583	0.435115	0.769347	4.87e-08	30	
+Weighted Median	0.599672	0.050061	0.501553	0.697792	4.59e-33	30	
+Weighted Mode	0.603169	0.070910	0.458141	0.748197	2.26e-09	30	
 """, 'tables/sensitivity.tsv': """\
 test	statistic	pvalue	interpretation
 Cochran_Q	0.73	1.0000	No significant heterogeneity
 Egger_intercept	-0.000187	0.9526	No evidence of directional pleiotropy
 Mean_F_statistic	70.6	N/A	Strong instruments
 Min_F_statistic	22.0	N/A	0 weak instruments (F<10)
-I_squared_GX	0.9856	N/A	No SIMEX needed
+I_squared_GX	0.8931	N/A	SIMEX recommended
 Steiger_direction	Correct	not_applicable	Direction consistent with exposure → outcome; significance not assessable without sample sizes; no sample sizes supplied, so the direction is read from the z-statistics under the assumption that the exposure and outcome studies are of comparable size
 """})

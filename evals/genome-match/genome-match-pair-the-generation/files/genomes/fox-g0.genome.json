@@ -1,0 +1,44 @@
+{
+  "id": "fox-g0",
+  "name": "Fox",
+  "sex": "Male",
+  "generation": 0,
+  "loci": {
+    "LOC_1": {
+      "ref": "A",
+      "alt": "G",
+      "alleles": [
+        "A",
+        "A"
+      ]
+    },
+    "LOC_2": {
+      "ref": "C",
+      "alt": "T",
+      "alleles": [
+        "C",
+        "T"
+      ]
+    },
+    "DIS_R1": {
+      "ref": "A",
+      "alt": "T",
+      "alleles": [
+        "A",
+        "T"
+      ]
+    },
+    "DIS_R2": {
+      "ref": "C",
+      "alt": "G",
+      "alleles": [
+        "C",
+        "C"
+      ]
+    }
+  },
+  "trait_scores": {
+    "focus": 0.8,
+    "vigour": 0.6
+  }
+}

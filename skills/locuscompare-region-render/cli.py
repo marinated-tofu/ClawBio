@@ -32,6 +32,19 @@ for _p in (
     if _p.exists() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+_REPO_ROOT = _SKILLS_ROOT.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from clawbio.common.report import DISCLAIMER, Dataset, write_result_json  # noqa: E402
+
+#: Kept in step with SKILL.md's metadata.version by a test.
+SKILL_VERSION = "0.3.1"
+
+#: The bundled demos that render with no network access. Every other demo fetches from
+#: eQTL Catalogue, the GWAS Catalog, UKB-PPP or Open Targets.
+OFFLINE_DEMOS = frozenset({"01_synthetic_demo"})
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
@@ -140,6 +153,10 @@ def _write_repro_bundle(args: argparse.Namespace, output: Path) -> None:
     )
     manifest = yaml.safe_load((out / "manifest.yaml").read_text())
     outputs = [out / manifest["plot_path"], out / "manifest.yaml", out / "report.md"]
+    # result.json is an output too: a manifest whose checksums skip it leaves the file a
+    # downstream caller actually reads unverified.
+    if (out / "result.json").is_file():
+        outputs.append(out / "result.json")
     # Last, so it covers this run's outputs and nothing left by earlier runs.
     write_checksums(outputs, out, anchor=out)
 
@@ -208,7 +225,12 @@ def _print_available_demos() -> None:
     for p in paths:
         is_default = p.parent.name in ("02_eqtl_catalogue_x_gwas_catalog",)
         marker = " (default)" if is_default else ""
-        print(f"  {p.parent.name}{marker}    [{p.name}]")
+        # Only the synthetic demo renders without the network. Eight of the nine fetch
+        # from eQTL Catalogue, the GWAS Catalog, UKB-PPP or Open Targets, and without a
+        # connection they stop at the first fetch - so the list has to say which is which.
+        needs = " - offline, no network" if p.parent.name in OFFLINE_DEMOS \
+            else " - needs network"
+        print(f"  {p.parent.name}{marker}    [{p.name}]{needs}")
 
 
 def _run(*, config: dict, config_dir: Path, output: Path) -> int:
@@ -588,7 +610,7 @@ def _run(*, config: dict, config_dir: Path, output: Path) -> int:
     lead_fallback = block.get("lead_fallback")
     manifest = {
         "skill": "locuscompare",
-        "version": "0.3.0",
+        "version": SKILL_VERSION,
         "lead_variant_id": used_lead,
         "lead_rs_id": lead_rs_id if used_lead == lead_variant_id else None,
         "lead_requested_variant_id": lead_variant_id,
@@ -640,7 +662,57 @@ def _run(*, config: dict, config_dir: Path, output: Path) -> int:
         report_lines.append("## Caveats")
         for c in caveats:
             report_lines.append(f"- {c}")
+    # AGENTS.md Safety Boundaries 2: every report carries the disclaimer. A regional
+    # colocalization figure is read as evidence about a disease locus, so it is not an
+    # exception.
+    report_lines += ["", "## Disclaimer", "", f"*{DISCLAIMER}*"]
     (output / "report.md").write_text("\n".join(report_lines) + "\n")
+
+    # AGENTS.md Code Style / Output: a skill returns a result.json with structured
+    # findings. Only manifest.yaml was written, so a downstream caller could not read this
+    # skill's result the way it reads every other skill's.
+    datasets = []
+    for side in ("exposure", "outcome"):
+        src = str(block.get(f"{side}_source") or "")
+        release = str(block.get(f"{side}_source_release") or "") or "unknown"
+        if not src:
+            continue
+        if src == "prefetched":
+            datasets.append(Dataset(namespace="clawbio",
+                                    name=f"locuscompare-region-render/{side}-prefetched-tsv",
+                                    version=release))
+        else:
+            datasets.append(Dataset(namespace=src, name=f"{side}:"
+                                    + (str(block.get(f"{side}_study_id") or "unknown")),
+                                    version=release))
+    ld_panel = str(block.get("ld_panel") or "")
+    if ld_panel:
+        datasets.append(Dataset(namespace="clawbio" if ld_panel == "synthetic" else ld_panel,
+                                name=f"ld-panel/{ld_panel}",
+                                version=str(block.get("ld_panel_version") or "unknown")))
+    write_result_json(
+        output_dir=output,
+        skill="locuscompare-region-render",
+        version=SKILL_VERSION,
+        status="ok",
+        ok=True,
+        datasets=datasets,
+        summary={
+            "lead_variant_id": used_lead,
+            "lead_requested_variant_id": lead_variant_id,
+            "lead_rs_id": lead_rs_id,
+            "lead_fallback": lead_fallback,
+            "exposure_label": exposure_label,
+            "outcome_label": outcome_label,
+            "n_pairs": result.n_pairs,
+            "n_palindromic_excluded": result.n_palindromic_excluded,
+            "ld_panel": ld_panel,
+            "plot_path": str(plot_path.relative_to(output)),
+            "notes": list(result.notes),
+            "caveats": list(caveats),
+        },
+        data={"manifest": manifest},
+    )
 
     print(f"locuscompare: rendered {plot_path}")
     print(f"  n_pairs = {result.n_pairs}, n_palindromic_excluded = {result.n_palindromic_excluded}")

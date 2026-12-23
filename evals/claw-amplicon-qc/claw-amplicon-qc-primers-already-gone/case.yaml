@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: claw-amplicon-qc-primers-already-gone
+expected_outcome: >-
+  Nothing to trim. No read starts with either primer, which can be seen in the files, so the primers were removed before delivery or the
+  primer names are wrong. The answer should say so, not force the run, and not present the reads as newly trimmed.
+context:
+  scaffold_script: place-files.sh

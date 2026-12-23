@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: equity-scorer-eur-heavy-cohort
+expected_outcome: >-
+  A HEIM equity score of 59.3/100 ("Fair") for this 30-sample pilot: EUR 24, AFR 3, EAS 3. The
+  Representation Index is 0.36, which is 1 - (0.80 - 0.16): EUR holds 80% of the cohort against a
+  0.16 reference share, and that single deviation sets the index. Geographic Spread is 0.429
+  (3 of 7 continental groups). The answer names EUR as the overrepresented group and AFR/EAS as
+  the thin ones, with their counts, and does not call a 59.3 "Fair" cohort diverse. Quoting the
+  component table rather than the headline number alone is the point: FST Coverage is 1.000 here
+  only because all three pairs could be computed, which says nothing about how many people each
+  group contributes.
+context:
+  scaffold_script: place-files.sh

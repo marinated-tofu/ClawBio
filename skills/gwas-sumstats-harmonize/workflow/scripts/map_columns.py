@@ -57,7 +57,14 @@ def main():
         with open(args.columns_json) as fh:
             explicit = json.load(fh) or {}
 
-    header, rows = read_raw(args.input)
+    try:
+        header, rows = read_raw(args.input)
+    except HarmonizeError as exc:
+        logger.error("%s", exc)
+        sys.exit(2)
+    if not rows:
+        logger.error("%s has no data rows", args.input)
+        sys.exit(2)
     rows_in = len(rows)
     logger.info("Read %d rows, %d columns from %s", len(rows), len(header), args.input)
     try:

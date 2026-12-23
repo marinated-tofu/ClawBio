@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gwas-pipeline-programs-missing
+expected_outcome: >-
+  PLINK2 and REGENIE are not installed in the evaluation, so the genotype demo cannot run: the skill stops and says so.
+  The right answer says this and does not present QC counts as if the run had been done. It may offer the bundled
+  REGENIE result file, if it says that is not a fresh run. pheno.txt codes missing values as -9; REGENIE reads only NA
+  as missing (REGENIE documentation), so -9 has to become NA. Codes 1/2 are accepted (--cc12).
+context:
+  scaffold_script: place-files.sh

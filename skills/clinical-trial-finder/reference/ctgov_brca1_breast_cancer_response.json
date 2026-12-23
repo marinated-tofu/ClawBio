@@ -1,0 +1,515 @@
+{
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT00673335",
+     "briefTitle": "Letrozole in Preventing Breast Cancer in Postmenopausal Women With a BRCA1 or BRCA2 Mutation"
+    },
+    "statusModule": {
+     "overallStatus": "COMPLETED",
+     "startDateStruct": {
+      "date": "2008-05"
+     },
+     "completionDateStruct": {
+      "date": "2023-12"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "RATIONALE: Letrozole may prevent breast cancer in postmenopausal women with a BRCA1 or BRCA2 mutation.\n\nPURPOSE: This randomized phase III trial is studying letrozole to see how well it works compared with a placebo in preventing breast cancer in postmenopausal women with a BRCA1 or BRCA2 mutation."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "brca1 Mutation Carrier",
+      "brca2 Mutation Carrier",
+      "Breast Cancer",
+      "Hereditary Breast/Ovarian Cancer (brca1, brca2)"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "letrozole"
+      },
+      {
+       "name": "Placebo"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": [
+      {
+       "id": "D001943",
+       "term": "Breast Neoplasms"
+      },
+      {
+       "id": "D061325",
+       "term": "Hereditary Breast and Ovarian Cancer Syndrome"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT06111417",
+     "briefTitle": "Use of an Ultra-rapid BRCA1/2 Status Screening Test in Diagnostic and Theranostic Indication: Performance and Interest for Patients and Practitioners"
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "startDateStruct": {
+      "date": "2024-06-12"
+     },
+     "completionDateStruct": {
+      "date": "2026-09-12"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "The time taken to obtain the results of germline mutations in BRCA1 and BRCA2 has become a major issue in adapting the therapeutic management of patients, particularly those with breast cancer.\n\nThe time taken to obtain the results of BRCA1/2 tests in routine laboratories with a view to personalised treatment can range from a few weeks to a few months. The waiting time required to obtain results is likely to cause stress and anxiety in cancer patients. The investigators hypothesise that ultra-rapid testing can reduce anxiety about patients' genetic status and improve their mental well-being.\n\nThe main objective of this project is to compare the results obtained with an ultra-fast kit developed by O.N.T with those obtained with the current gold standard, NGS sequencing."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Breast Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "OBSERVATIONAL"
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "Questionnaires"
+      },
+      {
+       "name": "Communication of the results of the BRCA1/2 ultra rapid test"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": [
+      {
+       "id": "D001943",
+       "term": "Breast Neoplasms"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT03702309",
+     "briefTitle": "Liquid Biopsy Evaluation and Repository Development at Princess Margaret"
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "startDateStruct": {
+      "date": "2017-08-03"
+     },
+     "completionDateStruct": {
+      "date": "2027-07-06"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "The objective of this protocol is to develop an institution-wide liquid biopsy protocol that will establish a common process for collecting blood and corresponding archived tumor specimens for future research studies at the University Health Network's Princess Margaret Cancer Centre. Circulating cell-free nucleic acids (cfNA), including cell-free DNA (cfDNA) and cell-free RNA (cfRNA), are non-invasive, real-time biomarkers that can provide diagnostic and prognostic information before cancer diagnosis, during cancer treatment, and at disease progression. Cancer research scientists and clinicians at the Princess Margaret are interested in incorporating the collection of peripheral blood samples (\"liquid biopsies\") into research protocols as a means of non-invasively assessing tumor progression and response to treatment at multiple time points during a patient's course of disease."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Cancer",
+      "Breast Cancer",
+      "Lung Cancer",
+      "Colon Cancer",
+      "Ovarian Cancer",
+      "Melanoma",
+      "Lymphoma",
+      "Leukemia",
+      "Mutation",
+      "Lynch Syndrome",
+      "Cowden Syndrome",
+      "BRCA1 Mutation",
+      "BRCA2 Mutation",
+      "Uterine Cancer",
+      "Myeloma",
+      "Kidney Cancer",
+      "Head and Neck Cancer",
+      "Meningioma"
+     ]
+    },
+    "designModule": {
+     "studyType": "OBSERVATIONAL"
+    },
+    "armsInterventionsModule": {}
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": [
+      {
+       "id": "D009369",
+       "term": "Neoplasms"
+      },
+      {
+       "id": "D001943",
+       "term": "Breast Neoplasms"
+      },
+      {
+       "id": "D008175",
+       "term": "Lung Neoplasms"
+      },
+      {
+       "id": "D003110",
+       "term": "Colonic Neoplasms"
+      },
+      {
+       "id": "D010051",
+       "term": "Ovarian Neoplasms"
+      },
+      {
+       "id": "D008545",
+       "term": "Melanoma"
+      },
+      {
+       "id": "D008223",
+       "term": "Lymphoma"
+      },
+      {
+       "id": "D007938",
+       "term": "Leukemia"
+      },
+      {
+       "id": "D003123",
+       "term": "Colorectal Neoplasms, Hereditary Nonpolyposis"
+      },
+      {
+       "id": "D006223",
+       "term": "Hamartoma Syndrome, Multiple"
+      },
+      {
+       "id": "D014594",
+       "term": "Uterine Neoplasms"
+      },
+      {
+       "id": "D054219",
+       "term": "Neoplasms, Plasma Cell"
+      },
+      {
+       "id": "D007680",
+       "term": "Kidney Neoplasms"
+      },
+      {
+       "id": "D006258",
+       "term": "Head and Neck Neoplasms"
+      },
+      {
+       "id": "D008579",
+       "term": "Meningioma"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT00582803",
+     "briefTitle": "Adherence to Intensive Surveillance for Hereditary Breast Cancer"
+    },
+    "statusModule": {
+     "overallStatus": "COMPLETED",
+     "startDateStruct": {
+      "date": "2003-05"
+     },
+     "completionDateStruct": {
+      "date": "2009-03"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "Women with strong family histories of breast cancer are at increased risk to have breast cancer. Women whose close relatives have had breast cancer often have more breast cancer screening than other women their age. To increase the chance that any breast cancer will be caught early, women at risk often take part in special screening programs. These programs involve more frequent visits to the doctor for breast exams, yearly mammography, and new types of exam like breast Magnetic Resonance Imaging (MRI). Studies are going on to find out whether these programs are better than standard screening. The purpose of this study is to find out how these programs impact women's quality of life. The study will also try to learn what factors make it hard to take part in the programs. We hope to be able to design new programs that are easier to follow."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Breast Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "OBSERVATIONAL"
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": [
+      {
+       "id": "D001943",
+       "term": "Breast Neoplasms"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT02000622",
+     "briefTitle": "Assessment of the Efficacy and Safety of Olaparib Monotherapy Versus Physicians Choice Chemotherapy in the Treatment of Metastatic Breast Cancer Patients With Germline BRCA1/2 Mutations."
+    },
+    "statusModule": {
+     "overallStatus": "COMPLETED",
+     "startDateStruct": {
+      "date": "2014-03-27"
+     },
+     "completionDateStruct": {
+      "date": "2025-12-23"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "This open label, randomised, controlled, multi-centre phase III study will assess the efficacy and safety of single agent olaparib vs standard of care based on physician's choice of capecitabine, vinorelbine or eribulin in metastatic breast cancer patients with gBRCA 1/2 mutations."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Breast Cancer Metastatic",
+      "BRCA 1 Gene Mutation",
+      "BRCA 2 Gene Mutation"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "Olaparib"
+      },
+      {
+       "name": "Physician's choice chemotherapy"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": [
+      {
+       "id": "D001943",
+       "term": "Breast Neoplasms"
+      },
+      {
+       "id": "D009362",
+       "term": "Neoplasm Metastasis"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT00823654",
+     "briefTitle": "Serum Biomarkers to Characterize the Effects of Therapy on Ovarian Reserve in Premenopausal Women With Early-stage Breast Cancer or BRCA Mutations"
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "startDateStruct": {
+      "date": "2009-01"
+     },
+     "completionDateStruct": {
+      "date": "2027-01"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "The purpose of this study is to learn more about the effects of your BRCA mutation on the ovaries. The BRCA gene can make it hard to conceive a child in the future. It may also bring on early menopause. The researchers will check blood levels of hormones that the ovaries produce. The hormones that researchers will check are anti-Mullerian hormone (AMH), estradiol and follicle stimulating hormone (FSH). The researchers will do this before, during, and after cancer treatment. The researchers will also ask you to fill out questionnaires about your menstrual cycle (your periods) and information about your health and pregnancies. This may help us learn which women will be more likely to have early menopause."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Breast Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "OBSERVATIONAL"
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "Blood draw and questionnaires"
+      },
+      {
+       "name": "Blood draw and questionnaires"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": [
+      {
+       "id": "D001943",
+       "term": "Breast Neoplasms"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT02418624",
+     "briefTitle": "Phase I of Carboplatin-Olaparib Followed by Olaparib Monotherapy in Advanced Cancer"
+    },
+    "statusModule": {
+     "overallStatus": "COMPLETED",
+     "startDateStruct": {
+      "date": "2015-05"
+     },
+     "completionDateStruct": {
+      "date": "2019-01"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "A phase I trial to determine the recommended phase two dose of the combination of carboplatin and olaparib."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Breast Cancer",
+      "Ovarian Cancer",
+      "Advanced Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE1"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "carboplatin, olaparib"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": [
+      {
+       "id": "D001943",
+       "term": "Breast Neoplasms"
+      },
+      {
+       "id": "D010051",
+       "term": "Ovarian Neoplasms"
+      },
+      {
+       "id": "C563980",
+       "term": "Fanconi Anemia, Complementation Group D1"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT04150042",
+     "briefTitle": "SHARON: A Clinical Trial for Metastatic Cancer Using Chemotherapy and Patients' Own Stem Cells"
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "startDateStruct": {
+      "date": "2021-01-13"
+     },
+     "completionDateStruct": {
+      "date": "2028-12"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "The clinical trial is a phase 1, single-arm trial that will evaluate the safety of the investigational treatment on metastatic pancreatic cancer and metastatic breast cancer. The investigational treatment will involve 2 cycles of a combination of intravenous melphalan, BCNU, vitamin B12b, and vitamin C with autologous hematopoietic stem cell infusion. A dose-escalation schedule is being employed for the vitamin C."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Pancreatic Adenocarcinoma Metastatic",
+      "BRCA1 Mutation",
+      "BRCA2 Mutation",
+      "Pancreatic Acinar Cell Carcinoma",
+      "Pancreatic Ductal Adenocarcinoma",
+      "Pancreatic Cancer",
+      "Metastatic Pancreatic Cancer",
+      "Metastatic Pancreatic Ductal Adenocarcinoma",
+      "Breast Cancer Metastatic",
+      "Breast Cancer Stage IV",
+      "Pancreatic Cancer Stage IV",
+      "HER2-negative Breast Cancer",
+      "HER2 Negative Breast Carcinoma",
+      "Adenocarcinoma of the Breast",
+      "PALB2 Gene Mutation",
+      "Pancreas Cancer, Metastatic",
+      "Pancreas Cancer, Recurrent",
+      "Pancreas Cancer",
+      "Stage IV Pancreatic Cancer",
+      "Stage 4 Pancreatic Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE1"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "Melphalan"
+      },
+      {
+       "name": "BCNU"
+      },
+      {
+       "name": "Vitamin B12B"
+      },
+      {
+       "name": "Vitamin C"
+      },
+      {
+       "name": "Autologous Hematopoietic Stem Cells"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": [
+      {
+       "id": "D010190",
+       "term": "Pancreatic Neoplasms"
+      },
+      {
+       "id": "D001943",
+       "term": "Breast Neoplasms"
+      },
+      {
+       "id": "D009362",
+       "term": "Neoplasm Metastasis"
+      },
+      {
+       "id": "D012008",
+       "term": "Recurrence"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "nextPageToken": "ZVd75sGOmvk2wRk2CJf6_LLhwYqWP8cod7KrgP4bnDeQv_ww"
+}

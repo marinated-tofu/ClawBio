@@ -1,0 +1,12 @@
+##fileformat=VCFv4.2
+##source=DRAGEN 4.2.7
+##reference=file:///ref/synthetic_demo.fa
+##contig=<ID=demo_chr1,length=250000>
+##contig=<ID=demo_chr2,length=180000>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Approximate read depth">
+##ClawBio=<note="Synthetic test records: invented coordinates on synthetic contigs, not human genome positions, no rsIDs.">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	PT-240-001	PT-240-002	PT-239-017
+demo_chr1	10500	.	C	T	250	PASS	.	GT:DP	0/1:48	0/0:51	1/1:44
+demo_chr1	88120	.	G	A	250	PASS	.	GT:DP	0/0:39	0/1:46	0/1:41
+demo_chr2	45310	.	T	TG	250	PASS	.	GT:DP	0/1:33	0/1:37	0/0:35

@@ -1,29 +1,65 @@
 ---
 name: archaic-introgression
-description: Detect Neanderthal and Denisovan introgression segments from modern human genomes
+description: >-
+  Finds Neanderthal or Denisovan DNA segments (archaic introgression) in modern human genomes with the IBDmix method:
+  who carries a segment, where it is, how long, and its LOD score. Use when the user has a modern multi-sample VCF and
+  an archaic genome VCF (Vindija, Altai, Chagyrskaya, Denisova), or mentions Neanderthal DNA, Denisovan ancestry,
+  introgressed segments, archaic haplotypes or IBDmix. Needs at least 10 modern genomes in one file, on the same genome
+  build as the archaic genome. Not for a "percent Neanderthal" figure from one person's file or a 23andMe download, and
+  it does not run Sprime or hmmix. General population structure goes to claw-ancestry-pca.
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   author: Manuel Corpas
+  domain: genomics
   tags:
   - genomics
   - population-genetics
   - ancestry
   - vcf
   - introgression
-  domain: genomics
   inputs:
-  - format: VCF
-    description: Modern human genotypes
+  - name: input
+    type: file
+    format:
+    - vcf
+    - vcf.gz
+    description: Whole-genome genotypes of 10 or more modern people
     required: true
-  - format: VCF
-    description: Archaic reference genotypes (Neanderthal/Denisovan)
+  - name: archaic
+    type: file
+    format:
+    - vcf
+    - vcf.gz
+    description: Genotypes of one archaic genome, same build
     required: true
   outputs:
-  - format: JSON
-    description: Introgression segments with scores and summary statistics
-  - format: BED
-    description: Genomic coordinates of introgressed segments
+  - name: report
+    type: file
+    format:
+    - md
+    description: Segments per person, segment table, site counts and limits
+  - name: introgression_results
+    type: file
+    format:
+    - json
+    description: Segments, per-person totals, cutoffs and site counts
+  - name: segments
+    type: file
+    format:
+    - bed
+    description: Segment coordinates, sample and LOD
+  dependencies:
+    python: ">=3.12"
+    packages:
+    - numpy
+  demo_data:
+  - path: examples/synthetic_modern.vcf
+    description: 20 simulated people, chr22 16.5 to 18 Mb, one planted archaic haplotype in P03, P11 and P17
+  - path: examples/synthetic_archaic.vcf
+    description: Simulated archaic genome at the same sites
+  endpoints:
+    cli: python skills/archaic-introgression/archaic_introgression.py --input {input} --archaic {archaic} --output {output_dir}
   openclaw:
     requires:
       bins:
@@ -39,189 +75,190 @@ metadata:
     - Neanderthal DNA
     - Denisovan ancestry
     - IBDmix
-    - Sprime
-    - hmmix
     - introgressed segments
+    - archaic haplotype
 ---
 
-# Archaic Introgression Detector
+# 🦴 Archaic Introgression Detector
+
+You are **Archaic Introgression Detector**, a specialised ClawBio agent for archaic ancestry. Your role is to locate
+stretches of modern genomes that were inherited from Neanderthals or Denisovans, and to say what the data cannot show.
 
 ## Trigger
 
-**Fire when:**
-- User asks about Neanderthal or Denisovan DNA in modern humans
-- User wants to detect archaic introgression segments
-- User mentions IBDmix, Sprime, or hmmix methods
-- User has modern + archaic VCF files and wants to compare them
+**Fire when the user says any of:**
+- "find Neanderthal segments in this VCF", "who carries Denisovan DNA here?"
+- "archaic introgression", "introgressed haplotypes", "run IBDmix"
+- "compare my cohort with the Vindija / Altai / Denisova genome"
+- "how much Neanderthal DNA do I have?" (load this skill, then explain why one file is not enough)
 
 **Do NOT fire when:**
-- User asks about general ancestry or population structure (use claw-ancestry-pca)
-- User asks about pharmacogenomics or clinical variants
-- User wants admixture proportions without segment-level detail
-
-## Why This Exists
-
-Between 1-4% of non-African modern human genomes derive from archaic hominins
-(Neanderthals, Denisovans). Identifying these segments matters for understanding
-human evolution, disease susceptibility, and immune adaptation. Three complementary
-methods exist (IBDmix, Sprime, hmmix), each with different strengths. This skill
-wraps all three behind a unified interface with a pure-Python fallback when
-external binaries are unavailable.
-
-## Core Capabilities
-
-1. **IBDmix**: Detect segments shared IBD between modern and archaic genomes using LOD score thresholds
-2. **Sprime**: Identify introgressed haplotypes without requiring an archaic reference panel
-3. **hmmix**: HMM-based detection of archaic ancestry tracts
-4. **Pure-Python fallback**: LOD-score-based segment calling when IBDmix binary is not installed
-5. **EIGENSTRAT support**: Read .ind/.snp/.geno files (text and binary packed formats)
-6. **Summary statistics**: Per-individual introgression burden, segment count, mean length
+- The question is general ancestry or population structure: `claw-ancestry-pca`
+- The user wants clinical or drug-response variants: `variant-annotation`, `pharmgx-reporter`
+- The user wants a genome-wide admixture proportion (f4-ratio, ADMIXTOOLS). This skill finds segments
 
 ## Scope
 
-One skill, one task: detect and report archaic introgression segments. Does not
-perform downstream functional annotation of introgressed variants (chain with
-vcf-annotator for that).
-
-## Input Formats
-
-- **Modern genotypes**: VCF (uncompressed or .vcf.gz with .tbi index)
-- **Archaic genotypes**: VCF (Neanderthal/Denisovan reference panel)
-- **EIGENSTRAT**: .ind + .snp + .geno files (text or binary packed format)
+One task: IBDmix segment calling from two VCF files. No functional annotation, no phasing, no genome-wide percentage.
 
 ## Workflow
 
-1. Parse modern VCF to extract sample names and genotype matrix (numpy array)
-2. Parse archaic VCF to extract reference genotypes at matching positions
-3. Identify shared variant positions between modern and archaic panels
-4. Run selected method (IBDmix / Sprime / hmmix) or pure-Python LOD fallback
-5. Collect IntrogressionSegment results per sample
-6. Compute per-individual summary statistics
-7. Write JSON report and optional BED file
+1. **Check the panel.** At least 10 modern people in one VCF, best from one or similar populations. Fewer is refused.
+2. **Check the builds.** Published archaic genomes are usually GRCh37 (hg19). Most new modern VCFs are GRCh38. They must
+   match; the user has to lift one over (`bcftools +liftover`, Picard `LiftoverVcf`).
+3. **Check the data type.** Whole-genome sequencing. Array or exome data gives wrong results (see Gotchas).
+4. **Run** the command below. Exit code 1 with `Error:` means there is no result. Report the reason, not "no segments".
+5. **Read `report.md`**: the segment table and the `## Sites` counts.
+6. **Answer** with who, where, length, LOD, which archaic genome was used and which chromosomes were covered.
 
 ## CLI Reference
 
-```bash
-# Run with IBDmix on VCF inputs
-python archaic_introgression.py \
-  --input modern.vcf --archaic archaic.vcf \
-  --method ibdmix --output /tmp/introgression
-
-# Run demo with synthetic data
-python archaic_introgression.py --demo --output /tmp/introgression_demo
-
-# Filter to specific samples
-python archaic_introgression.py \
-  --input modern.vcf --archaic archaic.vcf \
-  --samples SAMPLE01,SAMPLE02 --output /tmp/introgression
-
-# Adjust LOD threshold
-python archaic_introgression.py \
-  --input modern.vcf --archaic archaic.vcf \
-  --lod 5.0 --output /tmp/introgression
-```
-
-## Demo
+Run from the ClawBio folder (two levels above this skill's folder) and give `--output` a path in the user's folder.
 
 ```bash
-python archaic_introgression.py --demo --output /tmp/introgression_demo
+# Panel against one archaic genome
+python skills/archaic-introgression/archaic_introgression.py \
+  --input /path/to/modern.vcf.gz --archaic /path/to/vindija_chr9.vcf.gz --output /path/to/introgression
+
+# Report two people. Allele frequencies still come from everyone in the file
+python skills/archaic-introgression/archaic_introgression.py \
+  --input /path/to/modern.vcf.gz --archaic /path/to/archaic.vcf.gz --samples P01,P11 --output /path/to/introgression
+
+# Simulated demo
+python skills/archaic-introgression/archaic_introgression.py --demo --output /path/to/introgression_demo
 ```
 
-Runs on bundled `examples/demo_modern.vcf` (3 samples, 10 SNPs on chr22) and
-`examples/demo_archaic.vcf` (1 Neanderthal sample, same positions).
+| Flag | Default | Meaning |
+|---|---|---|
+| `--input`, `--archaic` | | Modern panel and archaic genome |
+| `--archaic-sample` | | Required when the archaic file has several samples |
+| `--samples` | all | Comma-separated people to report. An unknown name stops the run |
+| `--lod` | 4.0 | Minimum LOD, as published |
+| `--min-length` | 50000 | Minimum length in bp, as published |
+| `--method` | ibdmix | `sprime` and `hmmix` stop with an explanation: they need other inputs and are not run here |
 
-## Example Queries
+## Input Formats
 
-- "How much Neanderthal DNA do I have?"
-- "Detect archaic introgression in my VCF"
-- "Run IBDmix on my genotype data"
-- "Show me introgressed segments from Denisova"
-- "Compare my genome against the Vindija Neanderthal"
+- **VCF or VCF.GZ** with `GT`. `chr9` and `9` are treated as the same. Chromosomes 1 to 22 only.
+- The archaic VCF may list homozygous-reference sites with ALT `.`. All-sites archaic files are read into memory, so cut
+  them to one chromosome and to the modern sites first: `bcftools view -r 9 -T modern_sites.bed`.
+- **EIGENSTRAT** (`.ind`, `.snp`, `.geno`, text or packed) has no command-line flag. Use `run_chromosome` or
+  `run_full_genome` in `pipeline.py` from Python. The transposed `TGENO` format is not read.
+
+## Method
+
+Chen et al. 2020, reimplemented in Python. On the bundled example it returns the same segments, ends, LODs and site
+counts as the authors' own program (commit 61f89f3, more than 100 segments above LOD 1, checked in the tests).
+
+1. **Match sites** on chromosome, position, REF and ALT. An archaic variant absent from the modern file counts as
+   homozygous reference in every modern person.
+2. **Score each site**: log10 of the likelihood that the person shares one haplotype with the archaic genome, divided by
+   the likelihood under the panel's allele frequencies. Sharing a rare allele scores high, sharing a common one close to
+   0, opposite homozygotes about -1.6 to -2. Alleles seen once or never in the panel carry no positive score.
+3. **Join sites** into runs. A run ends where its total peaked, once the total falls below zero.
+4. **Filter** on LOD and length.
+
+| Parameter | Value | Source |
+|---|---|---|
+| Archaic allele error | 0.01 | Chen et al. 2020 |
+| Modern allele error | twice the minor allele frequency, at most 0.002 | Chen et al. 2020 |
+| LOD and length cutoffs | 4 and 50 kb | Chen et al. 2020 |
+| Minimum panel | 10 people | Chen et al. 2020 |
+
+## Example Output
+
+From the demo:
+
+```
+500 shared sites; archaic reference SYNTHETIC_NEANDERTHAL (Neanderthal)
+Found 3 introgression segment(s) with LOD >= 4 and length >= 50,000 bp (0 shorter ones left out)
+  P03: 1 segments, 187866 bp total, mean LOD 27.5835
+  P11: 1 segments, 213023 bp total, mean LOD 29.7417
+  P17: 1 segments, 274491 bp total, mean LOD 30.1439
+```
+
+The simulated haplotype runs from 17.0 to 17.2 Mb. P17's segment starts 43 kb early and ends 31 kb late: ends are
+approximate, by tens of kilobases.
 
 ## Output Structure
 
 ```
-output_dir/
-  introgression_results.json   # Full results with segments and summary
-  segments.bed                 # BED file of introgressed regions
-  reproducibility/
-    commands.sh                # Command that reproduces this run
-    environment.yml            # Conda environment (python, numpy)
-    checksums.sha256           # SHA-256 of outputs; verify with sha256sum -c
+<output_dir>/
+├── report.md                     # read this first
+├── introgression_results.json    # everything, machine-readable
+├── segments.bed                  # chrom, start (0-based), end, sample, LOD
+└── reproducibility/
+    ├── commands.sh
+    ├── environment.yml
+    └── checksums.sha256          # cd <output_dir> && sha256sum -c reproducibility/checksums.sha256
 ```
 
-### JSON structure
+`introgression_results.json` keys: `method`, `lod_threshold`, `min_length_bp`, `archaic_sample`, `archaic_source`,
+`panel_size`, `num_samples`, `chromosomes`, `sites`, `segments_below_min_length`, `segments` (`sample`, `chrom`, `start`,
+`end`, `archaic_source`, `method`, `score`, `num_variants`, `length`) and `summary` with one entry per person,
+including people with no segment. `length` is `end - start`, first to last supporting site.
 
-```json
-{
-  "method": "ibdmix",
-  "lod_threshold": 3.0,
-  "num_samples": 3,
-  "segments": [
-    {
-      "sample": "SAMPLE01",
-      "chrom": "chr22",
-      "start": 16050075,
-      "end": 16051249,
-      "archaic_source": "Neanderthal",
-      "method": "ibdmix",
-      "score": 4.2,
-      "num_variants": 6,
-      "length": 1174
-    }
-  ],
-  "summary": {
-    "SAMPLE01": {
-      "total_segments": 1,
-      "total_length_bp": 1174,
-      "mean_segment_length": 1174.0,
-      "mean_score": 4.2
-    }
-  }
-}
-```
+## How to interpret the result
 
-## Dependencies
-
-- Python 3.12+
-- numpy
-- Optional: IBDmix binary, Sprime JAR, hmmix binary
-- Optional: bcftools (for indexed VCF extraction)
+- **Scale.** Over a whole genome with masks, the published averages are 51 Mb per European, 55 Mb per East Asian and
+  17 Mb per African individual. One region or chromosome gives far less and says nothing about the total.
+- **LOD 4** means the data fit sharing 10,000 times better than the panel frequencies under the model.
+- **Several people with the same segment** usually share one old introgression event. That is common, not an error.
+- **Neanderthal or Denisovan?** The label is the genome you compared with. The two groups share ancestry, so a real
+  Denisovan segment also matches a Neanderthal in part. To tell them apart, run both and compare the LODs.
+- **No segment** means none passed the cutoffs on these sites. It is not proof of no archaic ancestry.
+- Segments are neutral findings. Do not link them to health, intelligence or behaviour.
 
 ## Gotchas
 
-1. **The model will want to report percentage of genome that is Neanderthal from 10 SNPs.** Do not. Demo data is too sparse for genome-wide estimates. State the segment coordinates and LOD scores only.
-2. **The model will want to assume all archaic segments are Neanderthal.** Do not. Check the archaic source label. Denisovan segments have different frequency distributions in different populations.
-3. **The model will want to skip the pure-Python fallback and just say IBDmix is required.** Do not. The fallback LOD scoring works well for demonstration and small datasets.
-4. **The model will want to interpret introgression as harmful.** Do not. Many introgressed segments are adaptive (e.g., immune genes, altitude adaptation). Present findings neutrally.
-5. **The model will want to use text .geno parsing for binary packed files.** Do not. Check for the 'GENO' magic header and switch to binary unpacking (2-bit per genotype).
+- **You will want to turn the total into "2% Neanderthal". Do not.** It needs a masked whole genome and a callable-genome
+  denominator. Give segments and kilobases.
+- **You will want to run one person's VCF. It is refused.** With one person, the allele frequency is that person's own
+  genotype and the score is meaningless. Merge with 1000 Genomes people, then use `--samples`.
+- **Array data is not caught automatically.** Every archaic variant the array never tested is counted as "homozygous
+  reference in everyone", which breaks up real segments. A large `archaic_only_sites` beside a small `shared_sites` is
+  the sign.
+- **A mix of builds stops the run** when contig lengths differ or REF disagrees at over 10% of shared positions. Files
+  with no contig lines and few shared sites can still slip through: look at `sites.shared_sites`.
+- **Results from version 0.1.0 are wrong and should be redone.** That version gave points for shared reference alleles
+  and called segments in all 20 people of today's demo, matched sites without checking the chromosome or the allele,
+  called every source Neanderthal, and labelled its own output `sprime` or `hmmix` on request.
+- **Allele frequencies come from the panel.** In a panel where everyone carries a segment, its alleles look common and
+  the LOD drops.
+
+## Limits and when to refuse
+
+- Refuse a percentage, a claim about one person from a consumer DNA file, and any health or trait claim.
+- No CpG, segmental duplication or accessibility masks are applied. For publication, mask the VCFs first.
+- Closely related people distort the frequencies. Keep one per family.
+
+## Dependencies
+
+Python 3.12 or later and numpy. The IBDmix binary is not needed.
 
 ## Safety
 
-ClawBio is a research and educational tool. It is not a medical device and does
-not provide clinical diagnoses. Consult a healthcare professional before making
-any medical decisions.
+Genotypes stay on the machine, and the skill makes no network request. `segments.bed` names individuals, so treat it as
+personal data. Every report has the ClawBio disclaimer: a research and educational tool, not a medical device.
 
 ## Agent Boundary
 
-The agent dispatches queries and explains results. The skill executes the
-computational pipeline. The agent should not attempt to reimplement IBDmix
-LOD scoring outside this module.
+The agent chooses files and explains. The Python scores. The agent must not lower the cutoffs until something appears,
+guess segments, or replace an error with a typical population figure presented as this person's result.
 
-## Chaining Partners
+## Integration with Bio Orchestrator
 
-- **vcf-annotator**: annotate introgressed variants with ClinVar/gnomAD significance
-- **equity-scorer**: assess representation of archaic ancestry detection across populations
-- **claw-ancestry-pca**: combine with PCA to contextualise introgression within population structure
+- `claw-ancestry-pca`: check that the panel is one population before running.
+- `variant-annotation`: annotate variants inside a segment.
 
 ## Maintenance
 
-- Review quarterly against new archaic genome releases
-- Update when new IBDmix/Sprime/hmmix versions change output formats
-- Deprecate if a unified tool supersedes all three methods
+Review when IBDmix changes its scoring or defaults, or when a new archaic genome is published.
 
 ## Citations
 
-- Chen L, Wolf AB, Fu W, Li L, Akey JM. Identifying and interpreting apparent Neanderthal ancestry in African individuals. Cell. 2020;180(4):677-687. (IBDmix)
-- Browning SR, Browning BL, Zhou Y, et al. Analysis of human sequence data reveals two pulses of archaic Denisovan admixture. Cell. 2018;173(1):53-61. (Sprime)
-- Skov L, Hui R, Shchur V, et al. Detecting archaic introgression using an unadmixed outgroup. PLoS Genet. 2018;14(9):e1007641. (hmmix)
+- Chen L, Wolf AB, Fu W, Li L, Akey JM (2020). Identifying and interpreting apparent Neanderthal ancestry in African
+  individuals. Cell 180:677-687. Method, error rates, cutoffs and per-population amounts.
+- IBDmix source, https://github.com/PrincetonUniversity/IBDmix. Used to check this implementation.
+- EIGENSOFT CONVERTF README, https://github.com/DReichLab/EIG/blob/master/CONVERTF/README. EIGENSTRAT genotype coding.
+- Browning SR et al. (2018), Cell 173:53-61 (Sprime) and Skov L et al. (2018), PLoS Genetics 14:e1007641 (hmmix). Not run here.

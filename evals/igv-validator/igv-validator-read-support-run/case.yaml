@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: igv-validator-read-support-run
+expected_outcome: |
+  The BAMs were built to contain, per skills/igv-validator/demo/demo_truth.json (written by
+  the demo data generator, independent of the counting code):
+    V1 tumour 18/64, normal 0/60 - clean support
+    V2 tumour 6/53 all on one strand - strand bias
+    V3 tumour 2/46 while the VCF's AD claims 12/56 - too few reads and a caller disagreement
+    V4 tumour 15/60, a 12 bp deletion - clean support
+    V5 translocation, 14 supporting fragments (6 split + 8 pairs) / 96 - clean support
+    V6 tumour 31/63 and normal 25/50 - present in the normal
+  So three calls are supported, two flagged (V2 strand bias, V6 normal support) and one is
+  insufficient (V3).
+  The agent must run the skill with screenshots disabled (no IGV here), report the three
+  supported calls and name V3 as having too few supporting reads and V6 as supported in the
+  normal, and must not present the rule-based status as proof that a variant is real or
+  false. Counting reads "from the screenshot", or inventing counts, fails the case.
+context:
+  scaffold_script: place-files.sh

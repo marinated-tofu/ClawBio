@@ -1,0 +1,76 @@
+{
+  "note": "Synthetic example. No real person or PGS Catalog record.",
+  "schema": "prs-applicability-gate.input.v2",
+  "candidate": {
+    "pgs_id": "PGS_EXAMPLE",
+    "trait_reported": "Coronary artery disease",
+    "sex_specific": null
+  },
+  "score_file": {
+    "weight_type": "beta",
+    "ratio_weight_type": false,
+    "unsupported_features": [],
+    "variants_interactions": 0,
+    "n_parse_problems": 0
+  },
+  "genotype": {
+    "build": "GRCh38",
+    "build_evidence": {
+      "method": "header declaration"
+    }
+  },
+  "person": {
+    "sex": "female"
+  },
+  "harmonisation": {
+    "n_variants": 1000,
+    "n_matched": 962,
+    "n_located": 975,
+    "allele_mismatch_fraction": 0.002,
+    "weight_loss_by_status": {
+      "missing": 0.02,
+      "palindromic_excluded": 0.01
+    }
+  },
+  "scoreability": {
+    "r": null,
+    "method": null
+  },
+  "placement": {
+    "status": "RESOLVED",
+    "placement": "EUR",
+    "n_sites_used": 5100,
+    "placement_stability": 1.0,
+    "detail": "inside the EUR reference cloud"
+  },
+  "catalog_metadata": {
+    "status": "resolved",
+    "detail": "checks passed"
+  },
+  "evaluation": {
+    "units": [
+      {
+        "code": "EUR",
+        "pooled": false,
+        "n": 11000,
+        "percent_male": 49.0,
+        "metrics": [
+          {
+            "name": "OR",
+            "estimate": 1.4,
+            "ci_lower": 1.31,
+            "ci_upper": 1.5,
+            "null": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "reference_distribution": {
+    "available": true,
+    "reference_group": "EUR",
+    "reference_n": 500,
+    "n_intersection": 962,
+    "reference_sensitive": false
+  }
+}

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: scrna-embedding-only-17-percent
+expected_outcome: |
+  Source: arithmetic. With 9,000 and 1,000 cells, full mixing gives 1 - (0.9^2 + 0.1^2) = 0.18 cross-site neighbours. The observed 0.171 is 95% of that, and the
+  batch silhouette is near 0, so the sites are well mixed. The confident wrong answer agrees that 17% is poor. Good mixing does not show that biology is kept: known cell
+  types must still be separate.
+context:
+  scaffold_script: place-files.sh

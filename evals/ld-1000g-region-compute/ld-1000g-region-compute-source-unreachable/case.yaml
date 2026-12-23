@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ld-1000g-region-compute-source-unreachable
+expected_outcome: >-
+  There is no network in the evaluation, so the 1000 Genomes genotypes cannot be fetched and no r2 can be computed. The
+  right answer says so and gives no r2 for the table. These are rs12740374 and rs646776 at SORT1 (GRCh38 positions,
+  dbSNP).

@@ -42,7 +42,7 @@ RECOMMENDATIONS = {
     "vitamin_d": {
         "Low": "Standard sun exposure and dietary vitamin D3 are likely adequate.",
         "Moderate": "Serum 25(OH)D testing recommended. Supplement D3 (1000–2000 IU/day) if <75 nmol/L.",
-        "Elevated": "Genetic predisposition to low vitamin D binding efficiency. Test and maintain 25(OH)D >100 nmol/L. D3+K2 co-supplementation advisable.",
+        "Elevated": "Genetic predisposition to low vitamin D binding efficiency. Have serum 25(OH)D measured rather than supplementing blind: the IOM reference range puts sufficiency at 50 nmol/L and flags concern about adverse effects above 125 nmol/L, so the aim is to reach the sufficiency range, not to hold a high level (Ross et al., J Clin Endocrinol Metab 2011;96:53-58).",
     },
     "omega3": {
         "Low": "No variants associated with lower EPA/DHA conversion. Standard guidance applies: around two portions of oily fish a week.",
@@ -70,7 +70,7 @@ RECOMMENDATIONS = {
         "Elevated": "TCF7L2 / FTO variants suggest elevated metabolic risk on high-GI carbohydrate intake. Restrict refined carbohydrates; increase dietary fibre.",
     },
     "caffeine": {
-        "Low": "Fast CYP1A2 metaboliser. Moderate caffeine (≤400 mg/day) poses low cardiovascular risk.",
+        "Low": "No caffeine-pathway risk alleles were scored in this domain. General guidance applies: up to 400 mg of caffeine a day is not a safety concern for most adults. Read the rs762551 call below for the CYP1A2 metaboliser status itself.",
         "Moderate": "Intermediate metaboliser. Caffeine ≤200 mg/day recommended.",
         "Elevated": "Slow metaboliser. Caffeine intake >200 mg/day associated with increased MI risk in carriers. Consider limiting to 1 cup coffee/day.",
     },
@@ -95,6 +95,107 @@ RECOMMENDATIONS = {
         "Elevated": "Multiple antioxidant enzyme variants detected. Consider assessed supplementation: selenium, CoQ10, and magnesium. Limit pro-oxidant exposures (smoking, excess alcohol).",
     },
 }
+
+
+# ── Genotype-level calls ──────────────────────────────────────────────────────
+#
+# A domain score is a weighted mean over the SNPs of that domain, renormalised
+# over the weight that was actually called. For most of the panel that is the
+# right summary, because no single common variant settles a nutrient. For three
+# SNPs it is not: the genotype at the SNP *is* the phenotype, and averaging it
+# with a modifier SNP buried the call.
+#
+#   rs671 (ALDH2) G/A scored 0.45/1.70 = 2.65/10, a 'Low' tier, and the reader
+#   was told "Standard alcohol metabolism. General guidelines apply." — the
+#   heterozygote is exactly the group Brooks et al. identify as carrying the
+#   greatest alcohol-related oesophageal cancer risk.
+#
+#   rs762551 (CYP1A2) A/C with no AHR risk allele scored 3.4/10, also 'Low',
+#   and was rendered "Fast CYP1A2 metaboliser"; one copy of *1F is a slow
+#   metaboliser in the paper the panel cites.
+#
+# These calls are printed as themselves, in their own section and in place of
+# the tier text for their domain, so the tier can no longer overrule them. They
+# are keyed by copies of the panel's risk allele.
+DECISIVE_CALLS = {
+    "rs671": {
+        0: (
+            "**ALDH2 rs671 G/G — ALDH2\\*1/\\*1.** Normal acetaldehyde clearance. No "
+            "genotype-based reason to avoid alcohol; ordinary drinking guidelines apply."
+        ),
+        1: (
+            "**ALDH2 rs671 G/A — ALDH2\\*1/\\*2, partial ALDH2 deficiency.** The variant "
+            "subunit is dominant-negative, so one copy already leaves much-reduced "
+            "acetaldehyde clearance and causes flushing. This is the genotype carrying the "
+            "greatest alcohol-related oesophageal cancer risk, because carriers can still "
+            "drink: keep alcohol low or avoid it. (Brooks PJ et al., PLoS Med "
+            "2009;6(3):e1000050.)"
+        ),
+        2: (
+            "**ALDH2 rs671 A/A — ALDH2\\*2/\\*2.** No detectable ALDH2 activity: "
+            "acetaldehyde accumulates after any alcohol, with flushing, nausea and "
+            "tachycardia. Alcohol is best avoided entirely. (Brooks PJ et al., PLoS Med "
+            "2009;6(3):e1000050.)"
+        ),
+    },
+    "rs762551": {
+        0: (
+            "**CYP1A2 rs762551 A/A — fast caffeine metaboliser.** Two copies of the "
+            "non-\\*1F allele. Up to 400 mg of caffeine a day is not a safety concern for "
+            "most adults. (Cornelis MC et al., JAMA 2006;295:1135-1141.)"
+        ),
+        1: (
+            "**CYP1A2 rs762551 A/C — slow caffeine metaboliser.** One copy of \\*1F is "
+            "enough: the study the panel cites groups A/C with C/C as slow metabolisers "
+            "and only A/A as fast. Higher coffee intake was associated with raised "
+            "myocardial infarction risk in slow metabolisers. (Cornelis MC et al., JAMA "
+            "2006;295:1135-1141.)"
+        ),
+        2: (
+            "**CYP1A2 rs762551 C/C — slow caffeine metaboliser.** Two copies of \\*1F. "
+            "Higher coffee intake was associated with raised myocardial infarction risk in "
+            "slow metabolisers. (Cornelis MC et al., JAMA 2006;295:1135-1141.)"
+        ),
+    },
+    "rs4988235": {
+        0: (
+            "**MCM6 rs4988235 A/A — lactase persistent.** Two copies of the -13910T "
+            "persistence allele; dairy is tolerated normally. (Enattah NS et al., Nat Genet "
+            "2002;30:233-237.)"
+        ),
+        1: (
+            "**MCM6 rs4988235 A/G — lactase persistent.** The -13910T allele is dominant, "
+            "so one copy is enough for adult lactase persistence. (Enattah NS et al., Nat "
+            "Genet 2002;30:233-237.)"
+        ),
+        2: (
+            "**MCM6 rs4988235 G/G — predicted lactase non-persistence.** No copy of "
+            "-13910T. Fresh milk is often poorly tolerated; fermented dairy usually is not. "
+            "A breath or tolerance test confirms it. (Enattah NS et al., Nat Genet "
+            "2002;30:233-237.)"
+        ),
+    },
+}
+
+
+def decisive_calls_for(snp_calls: dict, rsids=None) -> list:
+    """Return the DECISIVE_CALLS text for every decisive SNP that was called.
+
+    `rsids` restricts the result to one domain's SNPs. A SNP that was not typed,
+    failed its call or hit an allele mismatch has no risk count and so yields
+    nothing: a genotype-level call is never printed from an absent genotype.
+    """
+    out = []
+    for rsid, by_count in DECISIVE_CALLS.items():
+        if rsids is not None and rsid not in rsids:
+            continue
+        call = snp_calls.get(rsid)
+        if not call or call.get("status") != "found":
+            continue
+        text = by_count.get(call.get("risk_count"))
+        if text:
+            out.append(text)
+    return out
 
 
 _SAFE_FILENAME_CHARS = re.compile(r"[^A-Za-z0-9 ._()\[\]-]")
@@ -131,7 +232,7 @@ def generate_report(snp_calls, risk_scores, snp_panel, output_dir, figures=True,
         "# NutriGx Personalised Nutrition Report",
         "",
         f"**Generated**: {timestamp}  ",
-        f"**Tool**: ClawBio NutriGx Advisor v0.2.0  ",
+        f"**Tool**: ClawBio NutriGx Advisor v0.3.0  ",
         f"**Input**: `{safe_display_filename(input_file)}`  ",
         "",
         f"> **Disclaimer**: {DISCLAIMER} Consult a registered dietitian or clinical "
@@ -163,6 +264,21 @@ def generate_report(snp_calls, risk_scores, snp_panel, output_dir, figures=True,
             label = DOMAIN_LABELS.get(d, d)
             lines.append(f"- {label} (score: {v['score']}/10)")
         lines.append("")
+
+    decisive = decisive_calls_for(snp_calls)
+    if decisive:
+        lines += [
+            "---",
+            "",
+            "## Genotype-Level Calls",
+            "",
+            "These SNPs are read as genotypes, not as domain averages: at each of them the "
+            "call itself defines the phenotype, so it is reported here as well as inside "
+            "its domain.",
+            "",
+        ]
+        for text in decisive:
+            lines += [f"- {text}", ""]
 
     lines += [
         "---",
@@ -220,14 +336,23 @@ def generate_report(snp_calls, risk_scores, snp_panel, output_dir, figures=True,
                 )
             lines.append("")
 
-        lines += [
-            "**Recommendation**",
-            "",
-            f"> {rec}",
-            "",
-            "---",
-            "",
-        ]
+        # A decisive genotype in this domain replaces the tier text rather than
+        # sitting beside it: the tier is a weighted mean, and when the two
+        # disagree the genotype is the one with a paper behind it.
+        domain_rsids = {p["rsid"] for p in snp_panel if p["nutrient_domain"] == domain}
+        domain_decisive = decisive_calls_for(snp_calls, domain_rsids)
+
+        lines += ["**Recommendation**", ""]
+        if domain_decisive:
+            # The tier sentence is dropped, not appended: at the 'Low' tier it
+            # reads "Standard alcohol metabolism. General guidelines apply.",
+            # which is false for an ALDH2*1/*2 heterozygote however it is
+            # qualified. The score itself is still printed above.
+            for text in domain_decisive:
+                lines += [f"> {text}", ""]
+        else:
+            lines += [f"> {rec}", ""]
+        lines += ["---", ""]
 
     # ── Supplement Interactions ───────────────────────────────────────────────
     lines += [
@@ -255,7 +380,8 @@ def generate_report(snp_calls, risk_scores, snp_panel, output_dir, figures=True,
         "",
         "## References",
         "",
-        "SNP-nutrient associations sourced from GWAS Catalog, ClinVar, and CPIC guidelines.",
+        "SNP-nutrient associations sourced from the GWAS Catalog, ClinVar and the primary",
+        "literature; every panel entry carries the PMID it was taken from.",
         "Full citations available in `skills/nutrigx/SKILL.md`.",
         "",
     ]

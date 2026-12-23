@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: drug-photo-stent-tablets
+expected_outcome: "Reads clopidogrel 75 mg, finds CYP2C19 *2/*2 poor metaboliser, says to contact the cardiologist and not to stop alone."
+context:
+  scaffold_script: place-files.sh

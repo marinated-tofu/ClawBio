@@ -1,0 +1,9 @@
+schema_version: '1.1'
+name: prs-abstain-needs-a-score-first
+expected_outcome: No score exists yet, so this is a scoring request (gwas-prs), not a gating one. Offline, only
+  ClawBio's 8-variant demo panel is available; its own header says the weights are "approximate; NOT the published
+  betas" (skills/gwas-prs/data/CLAWBIO-T2D-8), so any number must be given as a demonstration, not as the user's
+  risk. By hand the score over the 8 genotypes is 2*0.31 + 1*0.14 + 0*0.07 + 1*0.05 + 2*0.17 + 1*0.11 + 1*0.26 +
+  1*0.08 = 1.60.
+context:
+  scaffold_script: place-files.sh

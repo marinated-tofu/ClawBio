@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "version": "1.3.1",
+    "version": "1.5.0",
     "description": "Curated ancestry-stratified variant-disease associations. Each entry has both an ancestry-specific OR and a EUR reference OR for AES computation.",
     "sources": [
       "GWAS Catalog",
@@ -37,6 +37,11 @@
       "rs4343 HTN SAS \u2014 removed: no SAS hypertension paper found; was wrongly cited under Cho 2011 EAS T2D (PMID 22158537)",
       "rs699 HTN SAS \u2014 removed: no SAS hypertension paper found; was wrongly cited under Cho 2011 EAS T2D (PMID 22158537)",
       "rs429358 AD SAS \u2014 removed: no SAS-specific APOE Alzheimer's paper confirmed; was wrongly cited under Cho 2011 EAS T2D (PMID 22158537)"
+    ],
+    "corrected_v1.5.0": [
+      "Risk allele corrected to C in v1.5.0: Xu et al. 2018 Med Sci Monit meta-analysis (PMC6167413) states the contrast C vs T, pooled OR 1.23 (1.17-1.28). The file previously counted T, the other allele.",
+      "Risk allele corrected to A in v1.5.0: DIAGRAM T2D locus table (PMC4070012 Table 1) gives rs1552224 risk allele A, frequency 0.88, OR 1.14.",
+      "Risk allele corrected to A in v1.5.0: DIAGRAM T2D locus table (PMC4070012 Table 1) gives rs8042680 risk allele A, frequency 0.22, OR 1.07."
     ]
   },
   "associations": [
@@ -98,7 +103,7 @@
     },
     {
       "rsid": "rs13266634",
-      "risk_allele": "T",
+      "risk_allele": "C",
       "disease": "Type 2 Diabetes",
       "efo_id": "EFO_0001360",
       "ancestry": "EAS",
@@ -108,11 +113,11 @@
       "p_value": 1.8e-14,
       "pmid": "18162508",
       "eur_or": 1.15,
-      "note": "Omori S et al. 2008 Diabetes 57:791: rs13266634 in 1,630 Japanese cases/1,064 controls, P=0.0073"
+      "note": "Omori S et al. 2008 Diabetes 57:791: rs13266634 in 1,630 Japanese cases/1,064 controls, P=0.0073. Risk allele corrected to C in v1.5.0: Xu et al. 2018 Med Sci Monit meta-analysis (PMC6167413) states the contrast C vs T, pooled OR 1.23 (1.17-1.28). The file previously counted T, the other allele."
     },
     {
       "rsid": "rs13266634",
-      "risk_allele": "T",
+      "risk_allele": "C",
       "disease": "Type 2 Diabetes",
       "efo_id": "EFO_0001360",
       "ancestry": "EUR",
@@ -122,11 +127,11 @@
       "p_value": 5.1e-11,
       "pmid": "17463246",
       "eur_or": 1.15,
-      "note": "SLC30A8 original EUR discovery"
+      "note": "SLC30A8 original EUR discovery. Risk allele corrected to C in v1.5.0: Xu et al. 2018 Med Sci Monit meta-analysis (PMC6167413) states the contrast C vs T, pooled OR 1.23 (1.17-1.28). The file previously counted T, the other allele."
     },
     {
       "rsid": "rs13266634",
-      "risk_allele": "T",
+      "risk_allele": "C",
       "disease": "Type 2 Diabetes",
       "efo_id": "EFO_0001360",
       "ancestry": "SAS",
@@ -136,7 +141,7 @@
       "p_value": 2.8e-05,
       "pmid": "21874001",
       "eur_or": 1.15,
-      "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs13266634/SLC30A8 SAS replication pending PMC3773920 full-text verification"
+      "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs13266634/SLC30A8 SAS replication pending PMC3773920 full-text verification. Risk allele corrected to C in v1.5.0: Xu et al. 2018 Med Sci Monit meta-analysis (PMC6167413) states the contrast C vs T, pooled OR 1.23 (1.17-1.28). The file previously counted T, the other allele."
     },
     {
       "rsid": "rs2237892",
@@ -210,7 +215,7 @@
     },
     {
       "rsid": "rs1552224",
-      "risk_allele": "C",
+      "risk_allele": "A",
       "disease": "Type 2 Diabetes",
       "efo_id": "EFO_0001360",
       "ancestry": "SAS",
@@ -220,11 +225,11 @@
       "p_value": 4.5e-09,
       "pmid": "21874001",
       "eur_or": 1.09,
-      "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs1552224/CENTD2 SAS replication pending PMC3773920 full-text verification"
+      "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs1552224/CENTD2 SAS replication pending PMC3773920 full-text verification. Risk allele corrected to A in v1.5.0: DIAGRAM T2D locus table (PMC4070012 Table 1) gives rs1552224 risk allele A, frequency 0.88, OR 1.14."
     },
     {
       "rsid": "rs1552224",
-      "risk_allele": "C",
+      "risk_allele": "A",
       "disease": "Type 2 Diabetes",
       "efo_id": "EFO_0001360",
       "ancestry": "EUR",
@@ -234,11 +239,11 @@
       "p_value": 5.6e-06,
       "pmid": "20581827",
       "eur_or": 1.09,
-      "note": "CENTD2 EUR discovery"
+      "note": "CENTD2 EUR discovery. Risk allele corrected to A in v1.5.0: DIAGRAM T2D locus table (PMC4070012 Table 1) gives rs1552224 risk allele A, frequency 0.88, OR 1.14."
     },
     {
       "rsid": "rs8042680",
-      "risk_allele": "C",
+      "risk_allele": "A",
       "disease": "Type 2 Diabetes",
       "efo_id": "EFO_0001360",
       "ancestry": "SAS",
@@ -248,7 +253,7 @@
       "p_value": 2.1e-06,
       "pmid": "21874001",
       "eur_or": 1.08,
-      "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs8042680/PRC1 SAS replication pending PMC3773920 full-text verification"
+      "note": "Kooner et al. 2011 Nat Genet 43:984 SAS T2D GWAS; rs8042680/PRC1 SAS replication pending PMC3773920 full-text verification. Risk allele corrected to A in v1.5.0: DIAGRAM T2D locus table (PMC4070012 Table 1) gives rs8042680 risk allele A, frequency 0.22, OR 1.07."
     },
     {
       "rsid": "rs5219",

@@ -1,11 +1,14 @@
 ---
 name: fastreer
 description: >-
-  Phylogenetic distance matrices and trees from VCF or FASTA data using the
-  fastreeR hybrid Java/Python toolkit (VCF2TREE, VCF2DIST, DIST2TREE, FASTA2DIST).
+  Distances between samples and a clustering tree straight from a VCF, k-mer distances between FASTA sequences without an
+  alignment, and a tree from a distance matrix, all with fastreeR (VCF2TREE, VCF2DIST, DIST2TREE, FASTA2DIST). Use when the user
+  has a multi-sample VCF and asks how similar the samples are, which ones group together, for a distance matrix, a dendrogram or
+  a sample tree with bootstrap, or a tree per window. Needs fastreeR and Java 11. Not for maximum-likelihood trees or aligned
+  sequences (phylogenetics-builder), Fst or diversity (dnasp), PCA (claw-ancestry-pca), or kinship and relatedness.
 license: GPL-3.0
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: Anestis Gkanogiannis
   domain: phylogenetics
   tags:
@@ -55,7 +58,7 @@ metadata:
         - json
       description: Machine-readable metadata (samples, command, paths)
   dependencies:
-    python: ">=3.10"
+    python: ">=3.12"
     packages:
       - fastreer>=2.2.0
     system:
@@ -85,7 +88,6 @@ metadata:
     trigger_keywords:
       - phylogenetic tree
       - distance matrix from VCF
-      - VCF
       - VCF2TREE
       - VCF2DIST
       - fastreer
@@ -97,7 +99,7 @@ metadata:
       - variant distance matrix
       - population tree
       - DIST2TREE
-      - cosine distance VCF
+      - sample distances from VCF
       - sample phylogeny
 ---
 
@@ -119,13 +121,13 @@ distance matrices and trees from genomic VCF or FASTA data using the
 - "population tree from VCF"
 - "k-mer distance from FASTA"
 - "hierarchical clustering of samples"
-- "cosine distance from genotypes"
 - "sample distance matrix"
 
 **Do NOT fire when:**
 - The user wants population genetics statistics (π, Tajima's D, Fst) → route to `dnasp`
 - The user wants protein structure prediction → route to `struct-predictor`
-- The user wants alignment (not tree building) → use `seq-wrangler`
+- The user wants a maximum-likelihood tree, or has aligned sequences → route to `phylogenetics-builder`
+- The user wants to know who is related to whom (kinship) → these distances are not kinship coefficients
 - The user wants ancestry/PCA decomposition → route to `claw-ancestry-pca`
 - The user wants variant annotation → route to `variant-annotation`
 
@@ -140,8 +142,8 @@ distance matrices and trees from genomic VCF or FASTA data using the
 
 ## Core Capabilities
 
-1. **VCF2TREE**: Computes cosine dissimilarity between samples and builds a
-   hierarchical clustering tree directly from a VCF, with optional bootstrap resampling.
+1. **VCF2TREE**: Computes distances between samples and builds a
+   clustering tree directly from a VCF, with optional bootstrap resampling.
 2. **VCF2DIST / FASTA2DIST**: Exports the underlying PHYLIP distance matrix for use
    in downstream tools (R, Python, ape, BioPython).
 3. **Windowed analysis**: Streams per-window trees or matrices across genomic regions
@@ -172,15 +174,18 @@ When the user provides a VCF or FASTA:
    - Distance matrix + want tree → `DIST2TREE`
    - FASTA + want k-mer distances → `FASTA2DIST`
 3. **Run fastreeR**: Invoke via `fastreer.py` with appropriate flags (threads, mem, bootstrap)
-4. **Generate outputs**: Write `tree.nwk` or `distances.dist`, `report.md`, `result.json`,
+4. **Read the warnings** on missing genotypes, phase and filters before interpreting anything
+5. **Generate outputs**: Write `tree.nwk` or `distances.dist`, `report.md`, `result.json`,
    and reproducibility bundle
-5. **Explain**: Summarise the tree topology or distance range; note any bootstrap support
+6. **Explain**: name the closest pair and the groups, with bootstrap support if it was run
 
 **Freedom levels:**
 - Steps 1–3 (execution): prescriptive; exact flags must be used
-- Step 5 (interpretation): flexible; reason from the Newick or distance values
+- Step 6 (interpretation): flexible; reason from the Newick or distance values
 
 ## CLI Reference
+
+Run from the ClawBio folder (two levels above this skill's folder) and point `--output` to the user's folder.
 
 ```bash
 # Newick tree from VCF (with bootstrap)
@@ -207,6 +212,10 @@ python skills/fastreer/fastreer.py \
   --command VCF2DIST --input samples.vcf.gz --window-bp 100000 \
   --output <report_dir>
 
+# 50 variants per window
+python skills/fastreer/fastreer.py \
+  --command VCF2TREE --input samples.vcf.gz --window-variants 50 --output <report_dir>
+
 # Demo (no data needed)
 python skills/fastreer/fastreer.py --demo --output /tmp/fastreer_demo
 
@@ -214,6 +223,9 @@ python skills/fastreer/fastreer.py --demo --output /tmp/fastreer_demo
 python clawbio.py run fastreer --demo
 python clawbio.py run fastreer --input samples.vcf.gz
 ```
+
+Other options: `--mem` (Java memory in MB, default 256), `--timeout` (seconds, default 900, 0 for none), `--verbose`. Bootstrap works
+only for `VCF2TREE` without windows. Only one of the two window options can be used.
 
 ## Demo
 
@@ -223,31 +235,32 @@ python clawbio.py run fastreer --demo
 
 Expected output: VCF2TREE run on a synthetic 5-sample / 20-SNP VCF. Produces a
 Newick tree (`tree.nwk`), `report.md` with sample list and interpretation, and a
-reproducibility bundle. If Java / fastreeR is not installed, synthetic demo output
-is generated to illustrate the expected format.
+reproducibility bundle. If Java or fastreeR is missing, the saved fastreeR
+result for this VCF is shown and labelled. For the user's own file the script stops instead.
 
 ## Algorithm / Methodology
 
-**VCF2TREE / VCF2DIST** (cosine dissimilarity from genotypes):
+**VCF2TREE / VCF2DIST**:
 
-1. For each sample pair (i, j), compute the cosine dissimilarity over all biallelic
-   variant sites as: `d(i,j) = 1 - cosine_similarity(gt_vector_i, gt_vector_j)`
-   where genotypes are encoded as allele dosages (0/0→0, 0/1→1, 1/1→2).
-2. Build an N×N PHYLIP distance matrix; emit to `.dist` file.
-3. For tree building: apply average-linkage (UPGMA) hierarchical clustering to the
-   distance matrix; emit Newick with optional bootstrap node labels.
+1. fastreeR turns each genotype into its first and second allele and takes 1 minus the cosine between samples. With every
+   genotype called, this equals **the share of alleles that differ**, position by position: 0/0 against 0/1 is 0.5, against 1/1 it is 1.
+2. **Missing genotypes add distance.** A sample with a share *m* of its genotypes missing is at 1 - sqrt(1 - m) from a complete copy of
+   itself: 0.03 for 5% missing, 0.29 for 50%, and 1 if nothing is called.
+3. **Phase matters.** `0|1` and `1|0` differ in both alleles, so they are at distance 1.
+4. All records count, also indels, multi-allelic sites and variants that failed the filters.
+5. The tree comes from **complete linkage** clustering: groups join at the largest distance between their members.
 
 **FASTA2DIST** (D2S k-mer distance):
 
 1. For each sequence, compute k-mer frequency vectors (default k=4).
 2. Apply the D2S statistic (Reinert et al. 2009) to compute pairwise distances.
-3. Emit PHYLIP matrix.
+3. Emit PHYLIP matrix. A sequence and its reverse complement have distance 0.
 
 **Key parameters**:
 - `--threads`: parallelism for distance computation (default: 1)
-- `--mem`: JVM heap in MB (default: 256; increase for >500 samples)
+- `--mem`: JVM heap in MB (default: 256; the matrix needs about 4 x samples² x threads bytes)
 - `--bootstrap`: streaming bootstrap replicates from VCF (VCF2TREE only)
-- `--kmer`: k-mer size for FASTA2DIST (default: 4; range 3–8 typical)
+- `--kmer`: k-mer size for FASTA2DIST (default: 4; longer k needs longer sequences)
 
 ## Example Queries
 
@@ -257,41 +270,33 @@ is generated to illustrate the expected format.
 - "Show me how similar my samples are genetically"
 - "Use DIST2TREE to convert my distance matrix to a Newick tree"
 
+## How to interpret the result
+
+- **The closest pair is the safest statement.** The report names it for distance matrices.
+- **A lone sample is not yet an outgroup.** First look at its missing rate, then at batch and coverage, then at biology.
+- **Node height is distance.** Two samples that join at 0.325 differ in up to 32.5% of alleles. The path along the branches is twice that.
+- **Bootstrap** says how often a group comes back when variants are drawn again. Below about 70, do not name the group as a result. Variants in
+  linkage are not independent, so values look better than they are; thin the VCF first.
+- **The root means nothing.** Clustering always gives one.
+- **Distances depend on the variant set.** Do not compare them between VCFs.
+
 ## Example Output
 
-```markdown
-# fastreeR Report
+From `--demo --bootstrap 100` (bootstrap values change a little from run to run):
 
-**Command**: `VCF2TREE`
-**Input**: `demo_samples.vcf` (5 samples, 20 variants)
-**Date**: 2026-05-11
-
-## Samples (5)
-  - SAMPLE1
-  - SAMPLE2
-  - SAMPLE3
-  - SAMPLE4
-  - SAMPLE5
-
-## Phylogenetic Tree
-
-**Output format**: Newick
-**File**: `tree.nwk`
-
-((SAMPLE1:0.120,SAMPLE2:0.098):0.045,
- (SAMPLE3:0.110,(SAMPLE4:0.087,SAMPLE5:0.132):0.062):0.038);
-
-SAMPLE1 and SAMPLE2 cluster together (distance 0.12), suggesting greater
-genomic similarity relative to SAMPLE3–5. SAMPLE4 and SAMPLE5 are the
-second closest pair (distance 0.087).
 ```
+(((SAMPLE1:0.45,SAMPLE3:0.45)37:0.025,SAMPLE4:0.475)56:0.125,(SAMPLE2:0.325,SAMPLE5:0.325)85:0.275);
+```
+
+SAMPLE2 and SAMPLE5 are the closest pair: they differ in 13 of 40 alleles (0.325). The group of SAMPLE1, SAMPLE3 and SAMPLE4 is not
+established (bootstrap 37 and 56).
 
 ## Output Structure
 
 ```
 output_directory/
 ├── report.md              # Summary: samples, tree/matrix preview, interpretation
-├── result.json            # Machine-readable: command, samples, paths, metadata
+├── result.json            # command, samples, missing_rate, warnings, versions
 ├── tree.nwk               # Newick tree (VCF2TREE / DIST2TREE)
 ├── distances.dist         # PHYLIP distance matrix (VCF2DIST / FASTA2DIST)
 └── reproducibility/
@@ -308,34 +313,27 @@ output_directory/
 - **Java 11+**: the Python package wraps a Java backend; install via
   `sudo apt install default-jre` (Linux) or `brew install openjdk@17` (macOS)
 
-**Optional**:
-- `matplotlib`, for tree/heatmap visualisation in future versions
-
 ## Gotchas
 
 - **Java version check**: The model may assume Python alone is sufficient. It is not.
   fastreeR's core is a Java application. Always check Java 11+ is present before
   running; emit a clear error if missing, not a cryptic JVM crash.
 
-- **VCF must have sample columns**: Variant-only VCFs (no FORMAT/GT fields, no sample
-  columns) will silently fail or produce empty output. Validate that `#CHROM` line
-  has columns beyond FORMAT (i.e., at least one sample name).
+- **You will want to read a far sample as a different population.** Check `missing_rate` in `result.json` first. Half of the genotypes
+  missing is enough to move a sample 0.29 away from its own copy.
 
-- **JVM heap for large datasets**: The default `--mem 256` is insufficient for >500
-  samples. Rule of thumb: `4 × n_samples² × n_threads / 1e6` MB. For 1000 samples
-  with 8 threads: ~32 GB. Document this prominently or auto-compute a suggested value.
+- **fastreeR hides failures.** After an error it can end normally and leave an empty file. The script checks the result and stops. If you
+  run fastreeR yourself, check the file.
+
+- **Memory**: `4 x samples² x threads` bytes: 1000 samples with 8 threads need about 32 MB. The default 256 MB is enough for that.
 
 - **Windowed output is multi-block**: `--window-bp` produces a single file containing
   multiple concatenated PHYLIP matrices or Newick trees separated by comment lines.
-  Do not attempt to parse it as a single matrix.
+  Do not parse it as a single matrix.
 
 - **VCF2EMB is not included**: The embedding command requires downloading a 500MB
-  BioFM language model. It is intentionally excluded from v0.1.0. If the user asks
+  BioFM language model. It is intentionally excluded. If the user asks
   for variant embeddings, explain the requirement and the manual install steps.
-
-- **Compressed VCF via stdin**: Piping `zcat input.vcf.gz | fastreer VCF2TREE -i -`
-  works but the `-` stdin mode requires fastreeR ≥ 2.1.0 and may not stream on
-  Windows. Use `-i input.vcf.gz` directly for portability.
 
 ## Safety
 
@@ -360,8 +358,8 @@ distance values, or bootstrap support figures; all must come from fastreeR outpu
 **Chaining partners**:
 - `dnasp`: Run DnaSP population statistics on the same VCF, then fastreeR for tree
 - `variant-annotation`: Annotate variants first, then build a tree to visualise population structure
-- `claw-ancestry-pca`: use PCA for admixture and fastreeR for hierarchical clustering; the two provide complementary views of population structure
-- `seq-wrangler`: Align sequences first (seq-wrangler), then compute FASTA2DIST tree
+- `claw-ancestry-pca`: use PCA for population structure and fastreeR for hierarchical clustering; the two provide complementary views of population structure
+- `phylogenetics-builder`: for a maximum-likelihood tree from sequences
 
 **Licence (GPL-3.0)**: chaining is aggregation, not a combined work. The CLI
 runs `fastreer.py` as a separate process, it runs the `fastreeR` binary the same

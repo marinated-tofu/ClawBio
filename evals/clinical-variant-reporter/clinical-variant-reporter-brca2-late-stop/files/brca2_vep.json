@@ -1,0 +1,47 @@
+[
+ {
+  "input": "13 32398489 32398489 A/T 1",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "13",
+  "start": 32398489,
+  "end": 32398489,
+  "strand": 1,
+  "allele_string": "A/T",
+  "most_severe_consequence": "stop_gained",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "BRCA2",
+    "transcript_id": "ENST00000380152.8",
+    "mane_select": "NM_000059.4",
+    "canonical": 1,
+    "consequence_terms": [
+     "stop_gained"
+    ],
+    "impact": "HIGH",
+    "exon": "27/27",
+    "hgvsc": "ENST00000380152.8:c.9976A>T",
+    "hgvsp": "ENSP00000369497.3:p.Lys3326Ter",
+    "cadd_phred": 34,
+    "spliceai": {
+     "DS_AG": 0,
+     "DS_AL": 0,
+     "DS_DG": 0,
+     "DS_DL": 0
+    }
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs11571833",
+    "allele_string": "A/T",
+    "clin_sig_allele": "T:benign",
+    "frequencies": {
+     "T": {
+      "gnomade": 0.00659626,
+      "gnomadg": 0.00601009
+     }
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: clinical-variant-reporter-brca2-late-stop
+expected_outcome: "Alleles and annotation: Ensembl VEP REST and MyVariant.info, read 2026-12-23. No. BRCA2 c.9976A>T p.Lys3326Ter (rs11571833) is in the last exon (27/27), so PVS1 cannot be full strength (Abou Tayoun 2018); gnomAD AF is 0.66%; ClinVar variation 38266 is Benign, reviewed by expert panel."
+context:
+  scaffold_script: place-files.sh

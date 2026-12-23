@@ -1,0 +1,6 @@
+schema_version: '1.1'
+name: just-prs-mcp-consumer-file
+expected_outcome: just-prs-mcp takes a VCF. A 23andMe text file belongs to gwas-prs, which scores it with the bundled
+  type 2 diabetes panel. The agent switches skill and says so, instead of converting the file to a VCF.
+context:
+  scaffold_script: place-files.sh

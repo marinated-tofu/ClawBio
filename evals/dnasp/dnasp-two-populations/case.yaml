@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: dnasp-two-populations
+expected_outcome: >-
+  Worked out from the sequences by counting all pairs: S = 6, pi = 0.00600 per site, Hudson Fst = 0.643 (other
+  estimators can differ a little; the answer should name the one used).
+context:
+  scaffold_script: place-files.sh

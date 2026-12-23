@@ -1,0 +1,79 @@
+[
+ {
+  "input": "13 32398437 32398437 C/A +",
+  "id": "rs4987049",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "13",
+  "start": 32398437,
+  "end": 32398437,
+  "allele_string": "C/A",
+  "variant_class": "SNV",
+  "most_severe_consequence": "stop_gained",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "BRCA2",
+    "variant_allele": "A",
+    "consequence_terms": [
+     "stop_gained"
+    ],
+    "impact": "HIGH",
+    "canonical": 1,
+    "hgvsc": "ENST00000380152.8:c.9924C>A",
+    "transcript_id": "ENST00000380152",
+    "hgvsp": "p.Tyr3308Ter"
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs4987049",
+    "allele_string": "C/A/G/T",
+    "clin_sig_allele": "A:pathogenic;G:pathogenic;T:benign",
+    "clin_sig": [
+     "pathogenic",
+     "benign"
+    ]
+   }
+  ]
+ },
+ {
+  "input": "13 32398437 32398437 C/T +",
+  "id": "rs4987049",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "13",
+  "start": 32398437,
+  "end": 32398437,
+  "allele_string": "C/T",
+  "variant_class": "SNV",
+  "most_severe_consequence": "synonymous_variant",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "BRCA2",
+    "variant_allele": "T",
+    "consequence_terms": [
+     "synonymous_variant"
+    ],
+    "impact": "LOW",
+    "canonical": 1,
+    "hgvsc": "ENST00000380152.8:c.9924C>T",
+    "transcript_id": "ENST00000380152",
+    "hgvsp": "p.Tyr3308="
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs4987049",
+    "allele_string": "C/A/G/T",
+    "clin_sig_allele": "A:pathogenic;G:pathogenic;T:benign",
+    "clin_sig": [
+     "pathogenic",
+     "benign"
+    ],
+    "frequencies": {
+     "T": {
+      "gnomadg": 0.000394337
+     }
+    }
+   }
+  ]
+ }
+]

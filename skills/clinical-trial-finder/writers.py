@@ -21,9 +21,11 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.reproducibility import (  # noqa: E402
+    ReproCommand,
+    ReproPath,
     write_checksums,
-    write_commands_sh,
     write_environment_yml,
+    write_portable_commands_sh,
 )
 from constants import (  # noqa: E402
     CSV_COLUMNS,
@@ -95,6 +97,9 @@ def write_report(
     output_dir: Path,
     gene_context: dict | None = None,
     euctr_status: dict | None = None,
+    source: str | None = None,
+    status_filter: str | None = None,
+    total_before_filter: int | None = None,
 ) -> Path:
     """Write a human-readable markdown report.
 
@@ -122,8 +127,8 @@ def write_report(
     else:
         lines += [f"**Query**: `{query_info['query']}`  "]
 
-    source_label = "ClinicalTrials.gov API v2"
-    if euctr_status is not None:
+    source_label = source or "ClinicalTrials.gov API v2"
+    if source is None and euctr_status is not None:
         if euctr_status.get("status") == "ok":
             source_label = "ClinicalTrials.gov API v2 + EUCTR (legacy EudraCT registry)"
         else:
@@ -135,6 +140,15 @@ def write_report(
         f"**Trials found**: {len(trials)} ({recruiting} recruiting)",
         "",
     ]
+
+    if status_filter:
+        lines += [
+            f"> **Filtered view**: only trials with status `{status_filter}` are listed. "
+            f"The query returned {total_before_filter if total_before_filter is not None else len(trials)} "
+            "trial(s) in total; the counts and the chart below describe the filtered view, "
+            "not the whole query.",
+            "",
+        ]
 
     if euctr_status is not None:
         if euctr_status.get("status") == "ok":
@@ -216,6 +230,9 @@ def write_summary(
     trials: list[dict],
     output_dir: Path,
     euctr_status: dict | None = None,
+    source: str | None = None,
+    status_filter: str | None = None,
+    total_before_filter: int | None = None,
 ) -> Path:
     """Write machine-readable JSON with all trial data.
 
@@ -225,8 +242,12 @@ def write_summary(
     payload = {
         "query": query_info["query"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "source": "clinicaltrials.gov/api/v2",
+        "source": source or "clinicaltrials.gov/api/v2",
         "total": len(trials),
+        "total_before_filter": (
+            total_before_filter if total_before_filter is not None else len(trials)
+        ),
+        "status_filter": status_filter,
         "recruiting": count_recruiting(trials),
         "trials": trials,
     }
@@ -714,13 +735,13 @@ def write_reproducibility(args: argparse.Namespace, output_dir: Path) -> Path:
     output_dir only, labelled relative to it, so
     `cd <output_dir> && sha256sum -c reproducibility/checksums.sha256` passes.
     """
-    argv = ["python", "skills/clinical-trial-finder/clinical_trial_finder.py"]
+    argv: list = []
 
     # Source mode -- mutually exclusive
     if args.demo:
         argv.append("--demo")
     elif args.input:
-        argv += ["--input", str(args.input)]
+        argv += ["--input", ReproPath(args.input)]
     elif args.query:
         argv += ["--query", args.query]
     elif args.gene:
@@ -729,6 +750,10 @@ def write_reproducibility(args: argparse.Namespace, output_dir: Path) -> Path:
         argv += ["--rsid", args.rsid]
 
     # Optional filters and flags -- only if non-default
+    # The saved response is what the run actually read: without it a replay would
+    # query the live registry and return different trials.
+    if getattr(args, "from_json", None):
+        argv += ["--from-json", ReproPath(args.from_json)]
     if args.status:
         argv += ["--status", args.status]
     if args.country:
@@ -743,9 +768,17 @@ def write_reproducibility(args: argparse.Namespace, output_dir: Path) -> Path:
         argv += ["--ot-min-score", str(args.ot_min_score)]
     if args.ot_max_diseases != 5:
         argv += ["--ot-max-diseases", str(args.ot_max_diseases)]
-    argv += ["--output", str(output_dir)]
+    argv += ["--output", ReproPath(output_dir, anchor="output_dir")]
 
-    write_commands_sh(output_dir, shlex.join(argv))
+    write_portable_commands_sh(
+        output_dir,
+        ReproCommand(
+            script_path=Path("skills/clinical-trial-finder/clinical_trial_finder.py"),
+            args=argv,
+            comment="Reproduce this clinical-trial-finder run",
+        ),
+        repo_root=_PROJECT_ROOT,
+    )
     env = write_environment_yml(
         output_dir, "clawbio-clinical-trial-finder", ["matplotlib>=3.11.2"]
     )

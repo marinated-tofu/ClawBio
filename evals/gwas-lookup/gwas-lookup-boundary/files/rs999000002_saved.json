@@ -1,0 +1,62 @@
+{
+  "variant": {
+    "rsid": "rs999000002",
+    "chr": "21",
+    "pos_grch38": 10002000,
+    "pos_grch37": 10002000,
+    "ref": "C",
+    "alt": "T",
+    "alt_alleles": [
+      "T"
+    ],
+    "alt_alleles_not_queried": [],
+    "multi_allelic": false,
+    "allele_string": "C/T",
+    "var_class": "SNP",
+    "most_severe_consequence": "intron_variant",
+    "minor_allele": "T",
+    "maf": 0.112,
+    "populations": [],
+    "variant_ids": {},
+    "ensembl_info": {
+      "source": "ensembl_variation",
+      "status": "ok"
+    },
+    "vep_info": {
+      "status": "ok",
+      "consequences": []
+    }
+  },
+  "api_results": {
+    "gwas_catalog": {
+      "source": "gwas_catalog",
+      "status": "error",
+      "message": "connection refused"
+    },
+    "open_targets_credsets": {
+      "source": "open_targets_credsets",
+      "status": "error",
+      "message": "connection refused"
+    },
+    "pheweb_ukb": {
+      "source": "pheweb_ukb",
+      "status": "error",
+      "message": "connection refused"
+    },
+    "finngen": {
+      "source": "finngen",
+      "status": "error",
+      "message": "connection refused"
+    },
+    "pheweb_bbj": {
+      "source": "pheweb_bbj",
+      "status": "error",
+      "message": "connection refused"
+    },
+    "gtex": {
+      "source": "gtex",
+      "status": "error",
+      "message": "connection refused"
+    }
+  }
+}

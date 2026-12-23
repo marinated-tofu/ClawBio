@@ -193,7 +193,7 @@ class TestTranslation:
     def test_translate_header(self):
         from wes_clinical_report_es import translate_header
         assert translate_header("Gene") == "Gen"
-        assert translate_header("Classification") == "Clasificacion"
+        assert translate_header("Classification") == "Clasificación"
 
     def test_translate_cell_zygosity(self):
         from wes_clinical_report_es import translate_cell
@@ -202,7 +202,7 @@ class TestTranslation:
 
     def test_translate_cell_classification(self):
         from wes_clinical_report_es import translate_cell
-        assert translate_cell("Classification", "Pathogenic") == "Patogenica"
+        assert translate_cell("Classification", "Pathogenic") == "Patogénica"
 
     def test_translate_cell_consequence(self):
         from wes_clinical_report_es import translate_cell
@@ -325,7 +325,7 @@ class TestBuildInterpretation:
         paragraphs = [e for e in elements if isinstance(e, Paragraph)]
         text = " ".join(p.text for p in paragraphs)
         # Should contain Spanish
-        assert "exoma" in text.lower() or "patogenica" in text.lower()
+        assert "exoma" in text.lower() or "patogénica" in text.lower()
 
 
 # ── Limitations section tests ───────────────────────────────────────────

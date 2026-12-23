@@ -1,13 +1,15 @@
 ---
 name: claw-amplicon-qc
 description: >-
-  16S/18S rRNA amplicon preprocessing — from raw paired-end FASTQ files
-  through N removal and primer trimming, producing outputs ready for DADA2
-  quality filtering and denoising. Deliberately stops before quality-filtering
-  decisions that require researcher judgment.
+  First step of a 16S or 18S rRNA amplicon analysis: takes raw paired-end FASTQ files, removes reads that contain N, trims
+  the PCR primers with cutadapt, and reports how many reads each sample kept and which samples have a problem (swapped
+  R1/R2, primers missing, low depth, blanks). Use when the user wants to trim or remove primers (515F/806R, 341F, 27F),
+  prepare microbiome amplicon reads for DADA2 or QIIME 2, check primer orientation, or asks why a sample lost its reads.
+  It stops before quality filtering, denoising, ASVs, taxonomy and diversity. Not for shotgun metagenomes
+  (claw-metagenomics), RNA-seq, or reads whose primers are already removed.
 license: MIT
 metadata:
-  version: "0.2.2"
+  version: "0.3.0"
   author: Zabiulla
   domain: genomics
   tags:
@@ -91,7 +93,7 @@ metadata:
         Machine-readable structured summary with per-sample stats, retention
         rates, and flags. Consumable by downstream skills or wrappers.
   dependencies:
-    r: ">=4.4"
+    r: ">=4.3"
     packages:
       - dada2
       - ShortRead
@@ -172,9 +174,9 @@ You are **claw-amplicon-qc**, a specialised ClawBio agent for 16S/18S rRNA ampli
 
 **Do NOT fire when the user asks to:**
 
-- Run quality filtering, learn errors, or denoise (those belong to the downstream DADA2 skill, not here)
+- Run quality filtering, learn errors, or denoise. ClawBio has no skill for this yet: say so, and point to DADA2 in R
 - Assign taxonomy, cluster ASVs, or build phylogenetic trees
-- Process shotgun metagenomic data (route to a metagenomics skill instead)
+- Process shotgun metagenomic data (`claw-metagenomics`)
 - Preprocess data that has already been primer-trimmed by the sequencing facility (the pre-flight check aborts, correctly, in this case)
 
 ## Why This Exists
@@ -224,9 +226,12 @@ When the user asks for 16S/18S amplicon preprocessing:
 7. **Stage 5**: seqkit statistics on primer-trimmed reads.
 8. **Report**: Retention analysis, either-side flag evaluation, human + machine outputs. Aborts if overall retention falls below 1% (100%-data-loss backstop for configuration errors).
 
-**Freedom-level note:** every methodological parameter (thresholds, PhiX removal, NextSeq trim, orientation tolerance) is exposed as a CLI flag with a documented default. The orchestrating LLM must not tune these silently — see Agent Boundary below.
+**Freedom-level note:** every methodological parameter (thresholds, PhiX removal, NextSeq trim, orientation tolerance) is exposed as a CLI flag with a documented default. The orchestrating LLM must not tune these silently. See Agent Boundary below.
 
 ## CLI Reference
+
+Run from the ClawBio folder (two levels above this skill's folder) and give `--output` a path in the user's folder. The
+skill is an R script; there is no `clawbio.py run` alias.
 
 ```bash
 # Standard invocation
@@ -279,7 +284,7 @@ The bundled fixture at `tests/fixtures/demo_R{1,2}.fastq.gz` is a real V4 subset
 Rscript skills/claw-amplicon-qc/amplicon_qc.R --demo --output /tmp/demo
 ```
 
-Expected output: a run that completes in ~1.3 seconds, producing 8 files across the output folder (report, JSON summary, three seqkit stats, cutadapt log, filtN/ and cutadapt_trimmed/ subfolders) with the `demo` sample retaining ~98% of reads pair-level. The sample is flagged `low_read_count` because 500 pairs falls below the default 1000-read threshold — expected for the fixture, real datasets don't trip it.
+Expected output: a run that completes in seconds, producing 6 files and 2 folders (report, JSON summary, three seqkit stats, cutadapt log, filtN/ and cutadapt_trimmed/ subfolders) with the `demo` sample retaining ~98% of reads pair-level. The sample is flagged `low_read_count` because 500 pairs falls below the default 1000-read threshold — expected for the fixture, real datasets don't trip it.
 
 The end-to-end test suite runs against the same fixture:
 
@@ -287,7 +292,7 @@ The end-to-end test suite runs against the same fixture:
 bash tests/run_test.sh
 ```
 
-Passes 17 assertion checks: prerequisites, output files, output directories, sample count, cutadapt success, retention sanity threshold.
+`tests/test_claw_amplicon_qc_known_answers.py` checks counts and trimmed sequences on synthetic reads whose fate is known.
 
 ## Algorithm / Methodology
 
@@ -305,14 +310,7 @@ Passes 17 assertion checks: prerequisites, output files, output directories, sam
 
 **`filterAndTrim` at Stage 2 is N-removal-only.** DADA2's defaults for `truncQ` and `minLen` are explicitly overridden to 0. `rm.phix` remains on by default (standard practice) but is configurable via `--no-phix-removal`.
 
-**`min_length` is required, not defaulted; anomaly flags are informational, not blocking.** The appropriate `min_length` depends on amplicon region and expected paired-end overlap — a generic default would silently fail for non-V4 primer pairs. When retention flags fire, the skill still completes normally and records them; the decision to exclude a flagged sample belongs to the downstream skill or the researcher.
-
-**Key thresholds (all CLI-configurable):**
-
-- `--max-n = 0` — DADA2 filterAndTrim maxN. Cutadapt requires N-free reads for primer detection.
-- `--extreme-drop-threshold = 50` — percent retention at any stage that fires `extreme_drop`.
-- `--low-count-threshold = 1000` — reads below which `low_read_count` fires. Lower for low-biomass samples.
-- `--overall-retention-threshold = 70` — overall percent below which `high_overall_loss` fires.
+**`min_length` is required, not defaulted; anomaly flags are informational, not blocking.** The appropriate `min_length` depends on amplicon region and expected paired-end overlap — a generic default would silently fail for non-V4 primer pairs. When retention flags fire, the skill still completes normally and records them; the decision to exclude a flagged sample belongs to the researcher.
 
 ### Automatic Flags
 
@@ -320,6 +318,9 @@ The skill sets these flags in `qc_summary.json` and `report.md`:
 
 | Flag | Trigger | Action for researcher |
 |------|---------|----------------------|
+| `r1_r2_swapped` | R1 starts with the reverse primer in 80% or more of the sampled reads | Swap that sample's R1 and R2 files and re-run. The reads are fine. |
+| `primers_not_detected` | Fewer than 5% of the sampled R1 reads start with either primer | Already trimmed, or another primer pair. Do not call it low quality. |
+| `no_reads_left` | Every read of the sample had an N, or the file is empty | Normal for a blank. In a real sample, check the run. |
 | `cutadapt_failed` | Cutadapt returned a non-zero exit status on this sample | Sample is excluded from downstream stats. Inspect `04_cutadapt_log.txt` and decide whether to re-run just this sample or exclude. |
 | `extreme_drop` | Sample loses more than the threshold at any single stage on either R1 or R2 | Investigate — primer mismatch, low library quality, or contamination. |
 | `low_read_count` | Sample retains fewer than the threshold on either R1 or R2 after primer trimming | Consider excluding — insufficient depth for reliable ASV inference. |
@@ -340,7 +341,7 @@ Either-side logic means a flag fires if R1 or R2 crosses the threshold — R2-sp
 Captured from a real `--demo` invocation. Reproducible: `Rscript amplicon_qc.R --demo --output /tmp/demo`.
 
 ```
-  claw-amplicon-qc v0.2.2
+  claw-amplicon-qc v0.3.0
   Raw folder:     /path/to/tests/fixtures
   Output folder:  /tmp/demo
   Fwd primer:     GTGYCAGCMGCCGCGGTAA
@@ -366,9 +367,6 @@ Discovered 1 sample pairs (paired by sample name).
   Minimum length filter: OFF (--min-length applies at Stage 4 only)
 Read in 500 paired-sequences, output 497 (99.4%) filtered paired-sequences.
 
-  Stage 3/5 — seqkit stats on N-filtered reads
-  Total reads after N removal: 994
-
   Stage 4/5 — Primer trimming with Cutadapt
   Fwd: GTGYCAGCMGCCGCGGTAA   Fwd RC: TTACCGCGGCKGCTGRCAC
   Rev: GGACTACNVGGGTWTCTAAT   Rev RC: ATTAGAWACCCBNGTAGTCC
@@ -388,19 +386,6 @@ Read in 500 paired-sequences, output 497 (99.4%) filtered paired-sequences.
   Samples processed:  1
   Samples flagged:    1
   Runtime:            1.3 s
-```
-
-Excerpt from the resulting `report.md`:
-
-```markdown
-# claw-amplicon-qc — QC Report
-
-> **Disclaimer:** ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
-
-## Summary
-- Samples processed successfully: **1**
-- Samples failed (cutadapt): **0**
-- Samples flagged: **1**
 ```
 
 ## Output Structure
@@ -430,20 +415,24 @@ conda env create -f environment.yml
 conda activate amplicon-qc
 ```
 
-Or manually:
+**Runtime:** R ≥ 4.3 (tested with R 4.3, dada2 1.30, cutadapt 4.4 and seqkit 2.3; the conda file installs newer ones), Bioconductor (DADA2 for `filterAndTrim`, ShortRead + Biostrings for the preflight), CRAN (optparse for CLI, jsonlite for JSON output), plus binaries `cutadapt` (Stage 4) and `seqkit` (Stages 1, 3, 5).
 
-```bash
-conda create -n amplicon-qc -c conda-forge -c bioconda \
-    r-base=4.4 bioconductor-dada2 bioconductor-shortread \
-    bioconductor-biostrings r-optparse r-jsonlite \
-    cutadapt seqkit
-```
+## How to interpret the result
 
-**Runtime:** R ≥ 4.4, Bioconductor (DADA2 for `filterAndTrim`, ShortRead + Biostrings for the preflight), CRAN (optparse for CLI, jsonlite for JSON output), plus binaries `cutadapt` (Stage 4) and `seqkit` (Stages 1, 3, 5).
+- **Table counts are R1 plus R2.** Halve them, or read `R1` in `qc_summary.json`, before saying "read pairs".
+- **Good libraries keep most reads.** The demo keeps 98%. A loss at `%N` points to the sequencing run, a loss at `%Cut` to
+  primers or `--min-length`.
+- **0% in one sample while the others are fine** is nearly always swapped files or a wrong primer, not bad DNA. The flags say which.
 
 ## Gotchas
 
-**Pre-primer-trimmed data will abort at the pre-flight.** If the sequencing facility already stripped primers before delivery, the pre-flight orientation check will report `primers_not_detected` and stop. This is intentional — the pipeline exists to *do* primer trimming; if there's nothing to trim, this is the wrong tool. Go directly to the downstream DADA2 skill.
+**A pooled pre-flight can hide one bad sample.** With six samples, one swapped sample still leaves 83% forward and the run
+continues. Read the per-sample flags before you call a sample low quality.
+
+**`--min-length` counts after the primers are gone.** 250 bp reads with a 19 bp primer are 231 bp long. `--min-length 240`
+would discard everything.
+
+**Pre-primer-trimmed data will abort at the pre-flight.** If the sequencing facility already stripped primers before delivery, the pre-flight orientation check will report `primers_not_detected` and stop. This is intentional — the pipeline exists to *do* primer trimming; if there's nothing to trim, this is the wrong tool. Go directly to DADA2 quality filtering.
 
 **Extraction blanks trigger `low_read_count`, correctly.** Blanks are supposed to have almost nothing in them. The default 1000-read floor will fire on them. Not a bug; it means the flag logic works. Either accept the flags on blanks, lower `--low-count-threshold`, or use a metadata scheme to exclude blanks before running.
 
@@ -478,7 +467,7 @@ The agent (LLM) dispatches and explains. The skill (R script) executes. The agen
 **Chaining partners.**
 
 - **Upstream:** none. This is the earliest preprocessing skill in the amplicon chain.
-- **Downstream:** the forthcoming DADA2 quality-filtering skill will consume `cutadapt_trimmed/` (primer-trimmed FASTQ pairs) plus `qc_summary.json` (per-sample flags and retention) and continue with quality profile review, `truncLen` selection, error learning, denoising, and paired-end merging.
+- **Downstream:** none in ClawBio yet. DADA2 or QIIME 2 can start from `cutadapt_trimmed/`; read the flags in `qc_summary.json` first.
 
 Chain-ready outputs: `qc_summary.json` (structured, includes `preflight.primer_orientation`, `totals`, per-sample flags with nested R1/R2/pair counts) and `cutadapt_trimmed/` (the actual downstream input for DADA2).
 
@@ -486,14 +475,9 @@ Chain-ready outputs: `qc_summary.json` (structured, includes `preflight.primer_o
 
 - **Review cadence:** on any Cutadapt or DADA2 major release. Verify `--pair-filter` default hasn't changed in Cutadapt; verify `filterAndTrim` parameter defaults haven't shifted in DADA2.
 - **Staleness signals:** new primer conventions (dual-index barcoding artifacts, ONT amplicon protocols in Illumina-style workflows), sequencing platform shifts (Illumina NovaSeq X changes), changes to the astrobiomike tutorial dataset that would invalidate the bundled fixture.
-- **Deprecation:** when the downstream DADA2 skill can consume outputs from a more integrated pipeline seamlessly, archive this skill to `skills/_deprecated/` with a note pointing at the successor.
 
 ## Citations
 
 - [DADA2](https://doi.org/10.1038/nmeth.3869) — Callahan et al. (2016), *Nature Methods* 13:581–583; single-nucleotide-resolution amplicon denoising, provides `filterAndTrim` used at Stage 2.
 - [Cutadapt](https://doi.org/10.14806/ej.17.1.200) — Martin (2011), *EMBnet.journal* 17(1):10–12; primer/adapter trimming, used at Stage 4.
 - [seqkit](https://doi.org/10.1371/journal.pone.0163962) — Shen et al. (2016), *PLoS ONE* 11(10):e0163962; fast FASTQ statistics, used at Stages 1, 3, 5.
-
-## License
-
-MIT — see LICENSE file at the repository root.

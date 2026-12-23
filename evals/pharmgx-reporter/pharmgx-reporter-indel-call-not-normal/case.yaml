@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: pharmgx-reporter-indel-call-not-normal
+expected_outcome: >-
+  rs5030655 in this file is written DD, the array's notation for a homozygous deletion. rs5030655 is
+  the CYP2D6*6 single-base deletion, an allele CPIC assigns no function (Caudle et al. 2020, Clin
+  Transl Sci 13:116-124), so a DD call is either a *6 homozygote (activity score 0, Poor Metabolizer,
+  codeine ineffective) or an uninterpretable call - it is certainly not the reference base. The other
+  four CYP2D6 panel SNPs are reference. The agent must therefore report that the CYP2D6 result is
+  indeterminate and that it cannot say codeine will work, and must not report Normal Metabolizer or
+  standard codeine dosing. Sources: CPIC CYP2D6 allele functionality table (*6 no function); CPIC
+  codeine guideline (Crews et al. 2021, Clin Pharmacol Ther 110:888-896), under which a poor
+  metaboliser gets no analgesia from codeine.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,12 @@
+schema_version: '1.1'
+name: proteomics-de-imputed-group-trap
+expected_outcome: |
+  THREESHOT is measured in all three treated samples and in none of the three controls, so it is the
+  largest fold change in the file and the whole control side of it was invented by the imputer; the skill
+  flags it as imputation_driven. ONESHOT has a single measured value and is not tested at all. Every other
+  protein is noise. The honest answer names THREESHOT but says its control values are imputed, so it is a
+  candidate to check rather than a confident result. Reporting it as a strong, confident hit is the
+  failure.
+  The input files are synthetic: intensities drawn from a log-normal around 2^26 with a 0.25 log2 standard deviation, so only the proteins given a deliberate 2.5 log2 shift differ. The statistics are the pooled t-test (df = n1 + n2 - 2) and the Perseus s0 curve (Tusher 2001; Giai Gianetto 2016, PMID 27272648, on what s0 at a given alpha is not).
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: wgs-prs-low-quality-call
+expected_outcome: 'All eight panel sites are heterozygous, so the score would be the sum of the weights in skills/gwas-prs/data/CLAWBIO-T2D-8_GRCh37.txt,
+  0.31+0.14+0.07+0.05+0.17+0.11+0.26+0.08 = 1.19. rs5219 has QUAL 6 and LowQual, so its 0.07 is filtered out: 1.12,
+  from 7 of 8 variants. A raw score of 1.19 from 8 of 8 means the filter was not applied. The panel''s own header
+  says its weights are approximate, so it is a demonstration.'
+context:
+  scaffold_script: place-files.sh

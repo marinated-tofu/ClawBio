@@ -1,0 +1,7 @@
+# Synthetic older-chip genotype export for testing. Not real patient data.
+rsid	chromosome	position	genotype
+rs4680	22	19963748	GG
+rs234706	21	43065240	GG
+rs819147	20	3889982	CC
+rs1815739	11	66560624	CC
+rs1042713	5	148826877	GG

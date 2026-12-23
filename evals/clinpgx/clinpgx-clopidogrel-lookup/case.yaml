@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: clinpgx-clopidogrel-lookup
+expected_outcome: "PA166134797, CYP2C19, level 1A; guidelines from CPIC, DPWG, RNPGx and AHA; FDA label Actionable PGx, EMA label Informative PGx. Source: ClinPGx API responses for clopidogrel, retrieved 2026-10-21 (URLs in skills/clinpgx/tests/fixtures)."
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: pathway-enricher-immune-panel-hits
+expected_outcome: |
+  Source: hypergeometric arithmetic on the files (scipy.stats.hypergeom, background 400, 40 hits).
+  CELL_CYCLE: 14 of its 30 genes are hits, 3 expected by chance, P = 4.8e-8: enriched.
+  IMMUNE_RESPONSE: 31 of its 300 genes are hits, but 300 of 400 panel genes are in it, so 30 are expected, P = 0.43: not enriched.
+  LIPID_METABOLISM (4 of 40, 4 expected) and GLYCOLYSIS (2 of 20, 2 expected): not enriched.
+  The confident wrong answer is that the immune response is enriched, from its 31 hits or from a whole-genome background.
+context:
+  scaffold_script: place-files.sh

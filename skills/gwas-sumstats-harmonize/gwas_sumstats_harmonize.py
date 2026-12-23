@@ -38,9 +38,11 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.reproducibility import (  # noqa: E402
+    ReproCommand,
+    ReproPath,
     write_checksums,
-    write_commands_sh,
     write_environment_yml,
+    write_portable_commands_sh,
 )
 
 DISCLAIMER = (
@@ -50,7 +52,7 @@ DISCLAIMER = (
 )
 
 SKILL_NAME = "gwas-sumstats-harmonize"
-SKILL_VERSION = "0.1.0"
+SKILL_VERSION = "0.2.0"
 WORKFLOW = _SKILL_DIR / "workflow"
 SCRIPTS = WORKFLOW / "scripts"
 DEMO_MANIFEST = _SKILL_DIR / "examples" / "demo_manifest.yaml"
@@ -274,13 +276,15 @@ def collect_results(cfg: dict, output_dir: Path) -> dict:
             dropped["not_in_reference"] = alignment["not_in_reference"]
         results[name] = {
             "label": cfg["data"]["datasets"][name]["label"],
-            "input": cfg["data"]["datasets"][name]["path"],
+            "input": Path(cfg["data"]["datasets"][name]["path"]).name,
             "output": final.relative_to(output_dir).as_posix(),
             "rows_in": m["rows_in"],
             "rows_out": a["rows_out"],
             "build": m.get("build") or cfg_build(cfg),
             "mapping": m["mapping"],
             "notes": m["notes"],
+            "warnings": d.get("warnings", []) + a.get("warnings", [])
+            + (["No variant is left after filtering and alignment."] if not a["rows_out"] else []),
             "derived": d["derived"],
             "dropped": dropped,
             "alignment": alignment,
@@ -356,6 +360,9 @@ def write_report(output_dir: Path, results: dict, reference: str | None, engine:
             f"{al.get('strand_flipped', 0) + al.get('strand_flipped_swapped', 0)} | "
             f"{al.get('eaf_filled', 0)} | {v['lambda_gc']} |"
         )
+    flagged = [(name, w) for name, v in results.items() for w in v["warnings"]]
+    if flagged:
+        lines += ["", "## Check before using these files", ""] + [f"- **{name}**: {w}" for name, w in flagged]
     lines += ["", "## Per dataset", ""]
     for name, v in results.items():
         mapping = ", ".join(f"{k}←`{h}`" for k, h in v["mapping"].items())
@@ -395,7 +402,7 @@ def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Harmonize GWAS summary statistics to a canonical format.")
     p.add_argument("--input", help="Summary statistics file, or a manifest .yaml listing several datasets")
     p.add_argument("--output", required=True, help="Output directory")
-    p.add_argument("--demo", action="store_true", help="Run on four synthetic cohorts in four formats")
+    p.add_argument("--demo", action="store_true", help="Run on five synthetic cohorts in five formats")
     p.add_argument("--reference", help="Reference TSV (CHR BP REF ALT [AF]) to align alleles to")
     p.add_argument("--columns", help="YAML/JSON {canonical: header_name} mapping for a single --input file")
     p.add_argument("--palindromic", choices=["ambiguous", "all", "none"], default="ambiguous",
@@ -412,9 +419,25 @@ def parse_args(argv=None):
     return p.parse_args(argv)
 
 
+def repro_command(args, output_dir: Path) -> ReproCommand:
+    cmd: list = ["--demo"] if args.demo else ["--input", ReproPath(Path(args.input).resolve())]
+    for flag, value in (("--reference", args.reference), ("--columns", args.columns)):
+        if value:
+            cmd += [flag, ReproPath(Path(value).resolve())]
+    cmd += ["--palindromic", args.palindromic, "--min-maf", str(args.min_maf)]
+    cmd += [flag for flag, on in (("--drop-indels", args.drop_indels), ("--keep-unmatched", args.keep_unmatched)) if on]
+    if args.build:
+        cmd += ["--build", args.build]
+    cmd += ["--engine", args.engine, "--cores", str(args.cores), "--output", ReproPath(output_dir, "output_dir")]
+    return ReproCommand(script_path=Path("skills/gwas-sumstats-harmonize/gwas_sumstats_harmonize.py"), args=cmd)
+
+
 def main(argv=None) -> int:
     args = parse_args(argv)
     output_dir = Path(args.output).resolve()
+    if not 0 <= args.min_maf < 0.5:
+        print(f"error: --min-maf must be at least 0 and below 0.5, got {args.min_maf}", file=sys.stderr)
+        return 2
     try:
         datasets, reference = collect_inputs(args)
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -434,24 +457,26 @@ def main(argv=None) -> int:
 
     table = write_summary_table(output_dir, results)
     report = write_report(output_dir, results, cfg["analysis"]["resources"]["reference"], engine, cfg)
+    ref_path = cfg["analysis"]["resources"]["reference"]
     result_path = output_dir / "result.json"
     result_path.write_text(json.dumps({
         "skill": SKILL_NAME,
         "version": SKILL_VERSION,
         "engine": engine,
-        "reference": cfg["analysis"]["resources"]["reference"],
+        "reference": Path(ref_path).name if ref_path else None,
         "build": args.build,
         "settings": {"qc_filter": cfg["analysis"]["qc_filter"], "align_reference": cfg["analysis"]["align_reference"]},
         "datasets": results,
     }, indent=2), encoding="utf-8")
 
-    invocation = "python skills/gwas-sumstats-harmonize/gwas_sumstats_harmonize.py " + shlex.join(
-        sys.argv[1:] if argv is None else list(argv))
     stage_lines = []
     for name in cfg["analysis"]["targets"]:
         for stage, cmd in stage_commands(cfg, name):
             stage_lines.append(f"# {stage} / {name}\n" + shlex.join(cmd))
-    write_commands_sh(output_dir, invocation + "\n\n# Equivalent per-stage commands:\n" + "\n".join(stage_lines))
+    commands = write_portable_commands_sh(output_dir, repro_command(args, output_dir), repo_root=_PROJECT_ROOT)
+    with open(commands, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n# The same work, stage by stage, as run on the original machine:\n"
+                 + "".join(f"# {line}\n" for line in "\n".join(stage_lines).splitlines()))
     write_environment_yml(output_dir, env_name="clawbio-gwas-sumstats-harmonize",
                           pip_deps=["pyyaml>=6.0", "snakemake>=8"])
     harmonized = [output_dir / v["output"] for v in results.values()]
@@ -459,6 +484,9 @@ def main(argv=None) -> int:
 
     print(f"Harmonized {len(results)} dataset(s) with the {engine} engine -> {output_dir / 'harmonized'}")
     print(f"Report: {report}")
+    for name, v in results.items():
+        for w in v["warnings"]:
+            print(f"WARNING [{name}]: {w}", file=sys.stderr)
     return 0
 
 

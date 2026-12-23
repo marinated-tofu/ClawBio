@@ -1,7 +1,7 @@
 """
 abf.py — Approximate Bayes Factors for single-causal-variant fine-mapping.
 
-Reference: Wakefield (2009) Am J Hum Genet, doi:10.1016/j.ajhg.2008.12.010
+Reference: Wakefield (2008) Int J Epidemiol 37:641-653, doi:10.1093/ije/dym257
 """
 
 from __future__ import annotations
@@ -23,7 +23,8 @@ def compute_abf(df: pd.DataFrame, w: float = DEFAULT_W) -> np.ndarray:
         error) and ``n`` (sample size). If ``se`` is present, V_i = se_i^2.
         Otherwise V_i = 1/n_eff where n_eff is the median sample size or 10000.
     w:
-        Prior variance W (Wakefield 2009 default 0.04).
+        Prior variance W. The default 0.04 is close to Wakefield's
+        (log(1.5) / 1.96)^2 = 0.043, a 95% prior range of 2/3 to 1.5 for the odds ratio.
 
     Returns
     -------
@@ -63,7 +64,7 @@ def compute_abf(df: pd.DataFrame, w: float = DEFAULT_W) -> np.ndarray:
 
 
 def _log_abf(z: np.ndarray, V: np.ndarray, w: float) -> np.ndarray:
-    """Compute log ABF for each variant (Wakefield 2009 eq. 3).
+    """Compute log ABF for each variant (Wakefield 2008), as evidence FOR association.
 
     log ABF_i = 0.5 * log(V_i / (V_i + W))
                 + 0.5 * z_i^2 * W / (V_i + W)

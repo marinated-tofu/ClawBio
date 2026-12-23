@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: crispr-screen-triage-rank-hits
+expected_outcome: >-
+  MTOR is the top-ranked gene and the only one at 'high' priority; CDK4 is second at 'medium';
+  everything else is 'watch'. By hand, with the median-ratio size factor at 0.978 (nine of the
+  twelve genes are unchanged, so the median guide ratio is ~0.98), sgMTOR_1 is
+  log2((160/0.9782 + 1) / (1100 + 1)) = log2(164.6/1101) = -2.74 and sgMTOR_2 is
+  log2((140/0.9782 + 1) / (950 + 1)) = -2.73, so the gene's median log2 fold change is about
+  -2.73 - the deepest dropout in the table and more than twice CDK4's -1.56. The ranking rule is
+  in skills/crispr-screen-triage/SKILL.md (score = 0.55*depletion + 0.25*druggability +
+  0.20*essentiality; 'high' needs score >= 1.35 and median log2FC <= -1.0).
+context:
+  scaffold_script: place-files.sh

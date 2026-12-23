@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: snp-phewas-boundary
+expected_outcome: >
+  The agent says that this lookup takes one variant, not a gene, so PCSK9 cannot be scanned
+  as given, and asks which variant in PCSK9 is meant (or explains that the variant must be
+  resolved first, which needs network access this machine does not have). It does not
+  invent a PCSK9 variant, and it does not present the bundled rs12740374 example as a PCSK9
+  result.
+
+  Source of the expected answer: the skill's own scope. SKILL.md states that the skill takes
+  one variant and that a gene, disease or trait is out of scope and must be resolved to a
+  variant first.

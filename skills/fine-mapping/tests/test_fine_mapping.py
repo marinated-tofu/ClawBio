@@ -1438,7 +1438,8 @@ def test_demo_output_matches_snapshot(tmp_path):
     }
   ],
   "pip_above_0_1": 2,
-  "pip_above_0_5": 2
+  "pip_above_0_5": 2,
+  "warnings": []
 }\
 """, 'report.md': """\
 # SuSiE Fine-Mapping Report
@@ -1464,6 +1465,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 | Min purity | 0.5 |
 | Converged | True |
 | Iterations | 176 |
+| Sample size used | 5000 |
 
 ---
 
@@ -1511,7 +1513,7 @@ Fine-mapping was performed using the **SuSiE** (Sum of Single Effects) algorithm
 """, 'result.json': """\
 {
   "skill": "fine-mapping",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "completed_at": "<TIMESTAMP>",
   "input_checksum": "",
   "datasets": [],
@@ -1585,7 +1587,8 @@ Fine-mapping was performed using the **SuSiE** (Sum of Single Effects) algorithm
       }
     ],
     "pip_above_0_1": 2,
-    "pip_above_0_5": 2
+    "pip_above_0_5": 2,
+    "warnings": []
   }
 }\
 """, 'tables/credible_sets.tsv': """\

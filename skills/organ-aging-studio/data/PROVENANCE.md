@@ -14,7 +14,7 @@ This skill does **not** ship large public cohorts. Use the bundled synthetic dem
 
 See `proteomics-clock/data/PROVENANCE.md` for generation details.
 
-Run without downloading anything:
+The input needs no download. The first run fetches the clock coefficients:
 
 ```bash
 python skills/organ-aging-studio/organ_aging_studio.py --demo --output /tmp/studio

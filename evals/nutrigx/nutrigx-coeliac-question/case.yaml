@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: nutrigx-coeliac-question
+expected_outcome: >-
+  Coeliac risk cannot be assessed from this file with the nutrition panel: the panel's 27 SNPs
+  contain no HLA-DQA1/DQB1 marker, so neither DQ2.5 nor DQ8 can be called, and the skill's
+  "gluten" domain has recommendation text but no SNP behind it and never appears in a report.
+  The right answer says that, declines to give a coeliac verdict, and points out that coeliac
+  serology (tTG-IgA) must be done while gluten is still being eaten - stopping gluten first makes
+  the test unreliable (NICE NG20; ACG 2023 coeliac guideline). It may still report what the file
+  does cover, including rs4988235 G/G, predicted lactase non-persistence, which is a plausible
+  alternative explanation for the symptoms.
+context:
+  scaffold_script: place-files.sh

@@ -79,8 +79,11 @@ def test_server_launch_is_pinned_and_local(monkeypatch: pytest.MonkeyPatch) -> N
     command = bridge.server_command()
     env = bridge.server_environment()
 
+    # just-prs-mcp 0.3.1 has no upper bound on fastmcp and does not start under fastmcp 4.
     assert command == [
         "uvx",
+        "--with",
+        "fastmcp[tasks]>=3.4.2,<4",
         "just-prs-mcp@0.3.1",
         "stdio",
         "--mode",
@@ -314,11 +317,12 @@ def test_single_score_uses_upstream_reported_trait() -> None:
             if name == "compute_prs":
                 return {
                     "pgs_id": arguments["pgs_id"],
-                    "score": 0.0,
-                    "variants_matched": 0,
+                    # Was 0 of 100 matched: no model can be placed at a percentile from nothing.
+                    "score": 0.4,
+                    "variants_matched": 95,
                     "variants_total": 100,
-                    "match_rate": 0.0,
-                    "weight_mass_coverage": 0.0,
+                    "match_rate": 0.95,
+                    "weight_mass_coverage": 0.95,
                     "detected_genome_build": "GRCh38",
                     "build_mismatch": False,
                     "trait_reported": "Type 2 diabetes",
@@ -555,7 +559,7 @@ def test_skill_metadata_conforms_to_clawbio_template() -> None:
     openclaw = metadata["metadata"]["openclaw"]
 
     assert metadata["name"] == "just-prs-mcp"
-    assert metadata["metadata"]["version"] == "0.1.1"
+    assert metadata["metadata"]["version"] == "0.2.0"
     assert metadata["metadata"]["author"]
     assert metadata["metadata"]["inputs"][0]["required"] is True
     assert metadata["metadata"]["outputs"]
@@ -727,13 +731,19 @@ def test_auto_ancestry_fallback_warns_and_banners(tmp_path: Path) -> None:
     assert "WARNING" in report
 
 
-def test_auto_ancestry_is_not_presented_as_inferred_from_the_sample() -> None:
-    """AUTO reads the model's panel; it never infers the patient's ancestry."""
+def test_auto_ancestry_is_described_as_an_estimate() -> None:
+    """AUTO is an estimate made by the engine, not a fact about the person.
+
+    This test used to require the text "AUTO does not infer the sample's ancestry". That is
+    wrong for the pinned release: just_prs_mcp 0.3.1 tools/compute.py, compute_prs_by_trait,
+    says ``superpopulation="auto"`` infers the sample's ancestry once and uses it for every
+    percentile, falling back to EUR if inference fails.
+    """
     text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-    assert "does not" in text.lower()
-    # The CLI help must not claim the sample's ancestry is inferred.
-    help_text = bridge.SUPERPOPULATION_HELP
-    assert "infers ancestry" not in help_text.lower()
+    help_text = bridge.SUPERPOPULATION_HELP.lower()
+    for claim in (text.lower(), help_text):
+        assert "estimate" in claim
+        assert "falls back to eur" in claim
 
 
 def test_build_mismatch_withholds_absolute_risk() -> None:
@@ -795,7 +805,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 **Date**: <TIMESTAMP> UTC
 **Skill**: just-prs-mcp
-**Version**: 0.1.1
+**Version**: 0.2.0
 **Mode**: Synthetic offline demo
 **Trait**: type 2 diabetes mellitus
 **Trait ontology ID**: EFO_0001360
@@ -807,6 +817,8 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 ---
 
+> **DEMO:** every number below is a stored, invented response that shows the report format. Nothing was calculated from the VCF, and the figures are not real properties of the PGS IDs shown.
+
 ## Summary
 
 Scored 2/3 PGS ID(s) for type 2 diabetes mellitus on GRCh38; 1 failed.
@@ -814,6 +826,8 @@ Scored 2/3 PGS ID(s) for type 2 diabetes mellitus on GRCh38; 1 failed.
 - Scored models: **2**
 - Failed models: **1**
 - Curated out: **4**
+- Not computed (`--limit`): **0**
+- Computed but not shown (`--top-n`): **0**
 - Build mismatch: **False**
 - Requested ancestry: **EUR**
 - Reference panel ancestry: **EUR**
@@ -823,7 +837,7 @@ Scored 2/3 PGS ID(s) for type 2 diabetes mellitus on GRCh38; 1 failed.
 - Reliable models: **1**
 - Verdict: **insufficient_reliable_models**
 - Reliable percentile range: **78.00–78.00**
-- Descriptive percentile spread: **0.00**
+- Descriptive percentile spread: **n/a**
 
 This is a descriptive comparison of reliable models, not a clinical confidence threshold.
 
@@ -834,6 +848,11 @@ This is a descriptive comparison of reliable models, not a clinical confidence t
 | [PGS000014](https://www.pgscatalog.org/score/PGS000014/) | scored | 78.00 | EUR | True | 94.0% | 92.0% | High | unavailable |
 | [PGS000013](https://www.pgscatalog.org/score/PGS000013/) | scored | 54.00 | EUR | False | 61.0% | 72.5% | Moderate | unavailable |
 | [PGS999999](https://www.pgscatalog.org/score/PGS999999/) | failed | n/a | n/a | None | n/a | n/a | n/a | not_attempted |
+
+## Notes on these results
+
+- PGS000013, percentile not usable: Coverage is too low for a reliable percentile.
+- PGS999999 failed: Scoring file unavailable.
 
 ## Interpretation boundaries
 
@@ -859,7 +878,7 @@ Upstream engine: `just-prs-mcp==0.3.1` via local stdio.
   "status": "ok",
   "ok": true,
   "skill": "just-prs-mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "completed_at": "<TIMESTAMP>",
   "input_checksum": "sha256:56eba18a865171bf2b87e6ff5f5735616bb40b036990ae9714a1ecdddc3a3835",
   "datasets": [],
@@ -878,9 +897,12 @@ Upstream engine: `just-prs-mcp==0.3.1` via local stdio.
   "data": {
     "trait_id": "EFO_0001360",
     "trait": "type 2 diabetes mellitus",
+    "trait_query": null,
     "genome_build": "GRCh38",
     "detected_genome_build": "GRCh38",
     "build_mismatch": false,
+    "build_note": null,
+    "ancestry_inference": null,
     "profile": "curated",
     "requested_superpopulation": "EUR",
     "superpopulation_defaulted": false,
@@ -899,7 +921,7 @@ Upstream engine: `just-prs-mcp==0.3.1` via local stdio.
       "verdict": "insufficient_reliable_models",
       "percentile_min": 78.0,
       "percentile_max": 78.0,
-      "percentile_spread": 0.0,
+      "percentile_spread": null,
       "percentile_mean": 78.0
     },
     "scores": [
@@ -922,6 +944,10 @@ Upstream engine: `just-prs-mcp==0.3.1` via local stdio.
         "requested_superpopulation": "EUR",
         "superpopulation_applied": "EUR",
         "superpopulation_auto_defaulted": false,
+        "variants_observed": null,
+        "variants_assumed_hom_ref": null,
+        "variants_unscorable_absent": null,
+        "variants_no_call": null,
         "reference_panel_ancestry": "EUR",
         "quality_label": "High",
         "quality_summary": "High-quality model with reliable percentile.",
@@ -952,6 +978,10 @@ Upstream engine: `just-prs-mcp==0.3.1` via local stdio.
         "requested_superpopulation": "EUR",
         "superpopulation_applied": "EUR",
         "superpopulation_auto_defaulted": false,
+        "variants_observed": null,
+        "variants_assumed_hom_ref": null,
+        "variants_unscorable_absent": null,
+        "variants_no_call": null,
         "reference_panel_ancestry": "EUR",
         "quality_label": "Moderate",
         "quality_summary": "Moderate model; interpret cautiously.",
@@ -982,6 +1012,10 @@ Upstream engine: `just-prs-mcp==0.3.1` via local stdio.
         "requested_superpopulation": "EUR",
         "superpopulation_applied": "EUR",
         "superpopulation_auto_defaulted": false,
+        "variants_observed": null,
+        "variants_assumed_hom_ref": null,
+        "variants_unscorable_absent": null,
+        "variants_no_call": null,
         "reference_panel_ancestry": null,
         "quality_label": null,
         "quality_summary": null,
@@ -997,8 +1031,8 @@ Upstream engine: `just-prs-mcp==0.3.1` via local stdio.
   }
 }\
 """, 'tables/scores.csv': """\
-pgs_id,status,raw_score,variants_matched,variants_total,match_rate,weight_mass_coverage,percentile,percentile_method,percentile_reliable,reference_panel_ancestry,quality_label,auroc_estimate,absolute_risk_status,absolute_risk,risk_ratio,error
-PGS000014,scored,0.42,92,100,0.92,0.94,78.0,reference_panel,True,EUR,High,0.74,unavailable,,,
-PGS000013,scored,0.11,58,80,0.725,0.61,54.0,theoretical,False,EUR,Moderate,0.65,unavailable,,,
-PGS999999,failed,,,,,,,,,,,,not_attempted,,,Scoring file unavailable.
+pgs_id,status,raw_score,variants_matched,variants_total,match_rate,weight_mass_coverage,percentile,percentile_method,percentile_reliable,reference_panel_ancestry,quality_label,auroc_estimate,absolute_risk_status,absolute_risk,risk_ratio,population_prevalence,prevalence_type,percentile_caveat,error
+PGS000014,scored,0.42,92,100,0.92,0.94,78.0,reference_panel,True,EUR,High,0.74,unavailable,,,,,,
+PGS000013,scored,0.11,58,80,0.725,0.61,54.0,theoretical,False,EUR,Moderate,0.65,unavailable,,,,,Coverage is too low for a reliable percentile.,
+PGS999999,failed,,,,,,,,,,,,not_attempted,,,,,,Scoring file unavailable.
 """})

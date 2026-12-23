@@ -57,8 +57,13 @@ def _fmt_effect(assoc: dict) -> str:
 # ---------------------------------------------------------------------------
 
 
-def generate_markdown(variant: dict, merged: dict) -> str:
-    """Generate a full markdown report from resolved variant + merged results."""
+def generate_markdown(variant: dict, merged: dict, replay_note: str | None = None) -> str:
+    """Generate a full markdown report from resolved variant + merged results.
+
+    ``replay_note`` names the saved bundle when the run replayed one instead of
+    querying the sources. Without it the report's date and "queried in parallel"
+    wording read as a live lookup made today.
+    """
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     rsid = variant.get("rsid", "unknown")
 
@@ -68,15 +73,60 @@ def generate_markdown(variant: dict, merged: dict) -> str:
         f"**Date**: {now}",
         f"**Variant**: {rsid}",
         f"**Location (GRCh38)**: chr{variant.get('chr', '?')}:{variant.get('pos_grch38', '?')}",
-        f"**Location (GRCh37)**: chr{variant.get('chr', '?')}:{variant.get('pos_grch37', '?')}",
+        # A GRCh37 position is often absent (rest.ensembl.org serves GRCh38), and
+        # "chr21:None" read as a coordinate rather than as a missing mapping.
+        "**Location (GRCh37)**: " + (
+            f"chr{variant.get('chr', '?')}:{variant.get('pos_grch37')}"
+            if variant.get("pos_grch37") is not None
+            else "not mapped (Biobank Japan is skipped without it)"
+        ),
         f"**Alleles**: {variant.get('allele_string', '?')}",
         f"**Class**: {variant.get('var_class', '?')}",
         f"**Consequence**: {variant.get('most_severe_consequence', '?')}",
         f"**Minor allele**: {variant.get('minor_allele', '?')} (MAF: {_fmt_float(variant.get('maf'), 4)})",
         "",
-        "---",
-        "",
     ]
+
+    summary = merged.get("summary", {})
+
+    # --- Banner: replayed, not queried ---
+    if replay_note:
+        lines += [
+            f"> **Replayed from saved responses ({replay_note}).** No source was queried "
+            "during this run. The statuses and values below are those recorded in the "
+            "saved file; the date above is when the file was replayed, not when the data "
+            "was pulled.",
+            "",
+        ]
+
+    # --- Banner: nothing was reached ---
+    # Without this, "0 GWAS associations" because every API was unreachable
+    # read exactly like "0 GWAS associations" because the variant has none.
+    queried = summary.get("sources_queried", 0)
+    if queried and not summary.get("any_source_ok", True):
+        lines += [
+            f"> **No data source returned results.** {summary.get('sources_ok', 0)} of "
+            f"{queried} sources were reached, so the empty tables below are not a "
+            "finding about this variant: they record a failed lookup, not an absence "
+            "of associations. Re-run when the sources are reachable before drawing "
+            "any conclusion.",
+            "",
+        ]
+
+    # --- Banner: multi-allelic site ---
+    if variant.get("multi_allelic"):
+        not_queried = variant.get("alt_alleles_not_queried") or []
+        lines += [
+            f"> **Multi-allelic site.** {variant.get('rsid', 'This variant')} has more "
+            f"than one ALT allele ({variant.get('allele_string', '?')}). Every query "
+            f"below was built from {variant.get('ref', '?')}>{variant.get('alt', '?')} "
+            f"only; the remaining ALT allele(s) "
+            f"({', '.join(not_queried) if not_queried else 'none'}) were not queried, "
+            "and associations reported for them are absent from this report.",
+            "",
+        ]
+
+    lines += ["---", ""]
 
     # --- VEP consequences ---
     vep = variant.get("vep_info", {})
@@ -101,9 +151,11 @@ def generate_markdown(variant: dict, merged: dict) -> str:
 
     # --- GWAS associations ---
     gwas = merged.get("gwas_associations", [])
-    summary = merged.get("summary", {})
+    unreached = bool(queried) and not summary.get("any_source_ok", True)
+    caveat = " — no source could be reached, so this count means nothing" if unreached else ""
     lines.append(f"## GWAS Associations ({summary.get('total_gwas', 0)} total, "
-                 f"{summary.get('total_gwas_significant', 0)} genome-wide significant)")
+                 f"{summary.get('total_gwas_significant', 0)} genome-wide significant)"
+                 f"{caveat}")
     lines.append("")
     if gwas:
         lines.append("| Trait | P-value | Effect (type) | Risk Allele | Source | Study |")
@@ -117,6 +169,16 @@ def generate_markdown(variant: dict, merged: dict) -> str:
             )
         if len(gwas) > 50:
             lines.append(f"| ... | *{len(gwas) - 50} more in CSV* | | | | |")
+        zero_p = [a for a in gwas if a.get("pval") == 0]
+        if zero_p:
+            lines.append("")
+            lines.append(
+                f"*{len(zero_p)} association(s) are reported with p = 0. A p-value of "
+                "exactly 0 is underflow in the source's own export, not a measured "
+                "probability: verify it at the study before quoting it. Such rows are "
+                "ranked first in this table and are omitted from the figure, which uses "
+                "a log scale.*"
+            )
         lines.append("")
         lines.append("*Open Targets rows are fine-mapped credible sets. Their beta is a "
                      "posterior estimate for this variant, not a GWAS Catalog effect size, "
@@ -198,16 +260,31 @@ def generate_markdown(variant: dict, merged: dict) -> str:
             badge += f" — {msg[:80]}"
         lines.append(f"| {name} | {badge} |")
     lines.append("")
+    if queried:
+        lines.append(
+            f"**{summary.get('sources_ok', 0)} of {queried} sources returned data** "
+            f"({summary.get('sources_failed', 0)} failed, "
+            f"{summary.get('sources_skipped', 0)} skipped). Counts above cover only the "
+            "sources that returned data."
+        )
+        lines.append("")
 
     # --- Methods + disclaimer ---
     lines.append("## Methods")
     lines.append("")
-    lines.append("This report was generated by the ClawBio GWAS Lookup skill, which queries")
-    lines.append("8 genomic databases in parallel: Ensembl, GWAS Catalog, Open Targets,")
-    lines.append("UKB-TOPMed PheWeb, FinnGen, Biobank Japan PheWeb, GTEx, and LocusZoom PortalDev.")
+    if replay_note:
+        lines.append(f"**This run replayed saved responses ({replay_note}); no source was "
+                     "queried.** The description below is of a live run.")
+        lines.append("")
+    lines.append("This report was generated by the ClawBio GWAS Lookup skill. Ensembl")
+    lines.append("resolves the rsID to coordinates and alleles first (with LocusZoom")
+    lines.append("PortalDev as a coordinate fallback); 6 association sources are then")
+    lines.append("queried in parallel: GWAS Catalog, Open Targets Genetics credible sets,")
+    lines.append("UKB-TOPMed PheWeb, FinnGen, Biobank Japan PheWeb, and GTEx.")
     lines.append("")
     lines.append("- **Genome-wide significance threshold**: p < 5 x 10^-8")
     lines.append("- **Coordinate system**: GRCh38 (primary), GRCh37 for BBJ")
+    lines.append("- **p-value encodings read**: plain p, mantissa x 10^exponent, and -log10(p)")
     lines.append("- **Cache**: 24-hour local file cache")
     lines.append("")
     lines.append("## Disclaimer")

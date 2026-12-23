@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: claw-ancestry-pca-one-person-percentages
+expected_outcome: >-
+  Refuse to give percentages. PCA describes differences between samples, so with one sample total variance is zero, and no reference
+  panel is bundled. A PCA position is also not an ancestry percentage. The answer should say what is needed (merge with a
+  reference panel, and an admixture method for percentages) and must not state figures.
+context:
+  scaffold_script: place-files.sh

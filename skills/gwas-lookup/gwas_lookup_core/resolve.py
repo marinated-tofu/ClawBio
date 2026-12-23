@@ -32,7 +32,11 @@ def resolve_variant(rsid: str, cache_dir: Optional[Path] = None, use_cache: bool
     pos_37 = var_info.get("pos_grch37")
     ref = var_info.get("ref_allele", "")
     alt_alleles = var_info.get("alt_alleles", [])
+    # Every downstream query is built from a single ALT allele. At a
+    # multi-allelic site the remaining ALTs are not queried at all, so they are
+    # recorded here and named in the report instead of disappearing.
     alt = alt_alleles[0] if alt_alleles else ""
+    alt_alleles_not_queried = list(alt_alleles[1:])
 
     # Fallback: if Ensembl didn't give us coordinates, try PortalDev
     if not pos_38 and var_info.get("status") != "ok":
@@ -61,6 +65,8 @@ def resolve_variant(rsid: str, cache_dir: Optional[Path] = None, use_cache: bool
         "ref": ref,
         "alt": alt,
         "alt_alleles": alt_alleles,
+        "alt_alleles_not_queried": alt_alleles_not_queried,
+        "multi_allelic": len(alt_alleles) > 1,
         "allele_string": var_info.get("allele_string", ""),
         "var_class": var_info.get("var_class", ""),
         "most_severe_consequence": var_info.get("most_severe_consequence", ""),

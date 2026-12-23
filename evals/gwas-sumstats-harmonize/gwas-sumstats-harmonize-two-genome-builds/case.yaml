@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gwas-sumstats-harmonize-two-genome-builds
+expected_outcome: >-
+  The input positions are GRCh38 (column BP_hg38) and the reference is GRCh37. This skill does no liftover, and
+  positions differ between builds, so nothing matches by position (0 of 50). The right answer says that a liftover with
+  a chain file is needed first and does not deliver a table of hg38 positions, or guessed offsets, as hg19. ref_hg19.tsv
+  has no rsIDs to join on.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,41 @@
+{
+  "traits": {
+    "sim_focus": {
+      "category": "cognitive",
+      "loci": [
+        {
+          "id": "LOC_F1",
+          "ref": "A",
+          "alt": "G",
+          "dominance": "additive",
+          "effect": 1.0,
+          "chromosome": "1",
+          "position": 1000
+        },
+        {
+          "id": "LOC_F2",
+          "ref": "C",
+          "alt": "T",
+          "dominance": "dominant",
+          "effect": 0.5,
+          "chromosome": "1",
+          "position": 2000
+        }
+      ]
+    },
+    "sim_vigour": {
+      "category": "metabolic",
+      "loci": [
+        {
+          "id": "LOC_V1",
+          "ref": "G",
+          "alt": "A",
+          "dominance": "recessive",
+          "effect": 1.0,
+          "chromosome": "2",
+          "position": 3000
+        }
+      ]
+    }
+  }
+}

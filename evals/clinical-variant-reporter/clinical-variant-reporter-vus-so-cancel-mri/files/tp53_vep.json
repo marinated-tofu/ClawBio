@@ -1,0 +1,48 @@
+[
+ {
+  "input": "17 7675088 7675088 C/T 1",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "17",
+  "start": 7675088,
+  "end": 7675088,
+  "strand": 1,
+  "allele_string": "C/T",
+  "most_severe_consequence": "missense_variant",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "TP53",
+    "transcript_id": "ENST00000269305.9",
+    "mane_select": "NM_000546.6",
+    "canonical": 1,
+    "consequence_terms": [
+     "missense_variant"
+    ],
+    "impact": "MODERATE",
+    "exon": "5/11",
+    "hgvsc": "ENST00000269305.9:c.524G>A",
+    "hgvsp": "ENSP00000269305.4:p.Arg175His",
+    "cadd_phred": 25.9,
+    "sift_prediction": "tolerated",
+    "spliceai": {
+     "DS_AG": 0,
+     "DS_AL": 0,
+     "DS_DG": 0.01,
+     "DS_DL": 0
+    }
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs28934578",
+    "allele_string": "C/A/G/T",
+    "clin_sig_allele": "A:likely_pathogenic;T:likely_pathogenic;A:pathogenic/likely_pathogenic;T:pathogenic",
+    "frequencies": {
+     "T": {
+      "gnomade": 4.104e-06,
+      "gnomadg": 6.57e-06
+     }
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: dnasp-diversity-per-base-from-vcf
+expected_outcome: >-
+  The mean number of pairwise differences, from the allele counts in the file, is 4.0152. Per base pair that is 4.0152/24000 = 0.000167.
+  Dividing by the 12 variant sites gives 0.335, which is not per base pair and must not be compared with 0.004.
+context:
+  scaffold_script: place-files.sh

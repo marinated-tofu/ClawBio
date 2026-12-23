@@ -113,6 +113,10 @@ class QcResult:
     het_hom_ratio: Optional[float] = None
     filtered_out: int = 0
     missing_genotype_rate: float | None = None
+    # False when bcftools was absent: the QUAL/DP thresholds were measured but not applied, so
+    # every metric below describes the file as given, filtered variants included.
+    hard_filters_applied: bool = True
+    would_be_filtered_out: Optional[int] = None
 
     def summary(self) -> str:
         lines = [
@@ -122,7 +126,10 @@ class QcResult:
             f"  Indels         : {self.indel_count:,}",
             f"  Ti/Tv ratio    : {self.titv_ratio:.3f}" if self.titv_ratio else "  Ti/Tv ratio    : N/A",
             f"  Het/Hom ratio  : {self.het_hom_ratio:.3f}" if self.het_hom_ratio else "  Het/Hom ratio  : N/A",
-            f"  Filtered out   : {self.filtered_out:,}",
+            f"  Filtered out   : {self.filtered_out:,}" if self.hard_filters_applied
+            else f"  Filtered out   : none applied"
+            + (f" ({self.would_be_filtered_out:,} would fail QUAL/DP)"
+               if self.would_be_filtered_out else ""),
             f"  QC status      : {'PASS' if self.passes_qc else 'FAIL'}",
         ]
         if self.fail_reasons:
@@ -175,6 +182,7 @@ class VcfQC:
         output_dir.mkdir(parents=True, exist_ok=True)
 
         result = QcResult()
+        unfiltered_note = ""
 
         if self._bcftools:
             normalised = self._normalise(input_vcf, output_dir)
@@ -186,10 +194,32 @@ class VcfQC:
             log.warning("Falling back to Python-only VCF parsing (reduced metrics).")
             result.canonical_vcf = input_vcf
             stats = self._python_stats(input_vcf)
+            # Without bcftools the QUAL/DP thresholds are not applied, and reporting
+            # "filtered out: 0" read as "nothing needed removing". Count what the thresholds
+            # would have removed and say plainly that they were not applied, so a caller cannot
+            # take these metrics for post-filter ones.
+            result.hard_filters_applied = False
+            would_go = self._count_below_hard_filters(input_vcf)
+            result.would_be_filtered_out = would_go
+            cfg = self.config
+            note = (
+                f"bcftools is not installed, so the hard filters (QUAL >= {cfg.min_qual}, "
+                f"FORMAT/DP >= {cfg.min_depth}) were not applied. Every metric here describes "
+                f"the file as given."
+            )
+            if would_go:
+                note += (
+                    f" {would_go:,} variant(s) in it fall below those thresholds and would have "
+                    f"been removed."
+                )
+            unfiltered_note = note  # appended after _evaluate_pass_fail, which rebuilds warnings
 
         self._populate_result(result, stats)
         result.missing_genotype_rate = self._missing_genotype_rate(input_vcf)
         self._evaluate_pass_fail(result)
+        if unfiltered_note:
+            # First, because it governs how every other number here should be read.
+            result.warnings.insert(0, unfiltered_note)
         if stats.get("het_hom_sample_note"):
             result.warnings.append(stats["het_hom_sample_note"])
 
@@ -336,6 +366,49 @@ class VcfQC:
     # ------------------------------------------------------------------
     # Step 3 fallback: Python-only stats (no bcftools)
     # ------------------------------------------------------------------
+
+    def _count_below_hard_filters(self, vcf: Path) -> int:
+        """How many variants the QUAL/DP thresholds would remove, without removing them.
+
+        Mirrors the bcftools expression in `_hard_filter`: a variant goes if QUAL is below
+        `min_qual`, or if any sample's FORMAT/DP is below `min_depth`. A missing or "." value is
+        not counted, because bcftools does not drop a record for a field it cannot read.
+        """
+        cfg = self.config
+        opener = gzip.open if str(vcf).endswith(".gz") else open
+        removed = 0
+        with opener(vcf, "rt") as handle:
+            for line in handle:
+                if line.startswith("#"):
+                    continue
+                parts = line.rstrip("\r\n").split("\t")
+                if len(parts) < 8:
+                    continue
+                qual = parts[5]
+                if qual not in (".", ""):
+                    try:
+                        if float(qual) < cfg.min_qual:
+                            removed += 1
+                            continue
+                    except ValueError:
+                        pass
+                if len(parts) < 10:
+                    continue
+                fields = parts[8].split(":")
+                if "DP" not in fields:
+                    continue
+                index = fields.index("DP")
+                for sample in parts[9:]:
+                    values = sample.split(":")
+                    if index >= len(values) or values[index] in (".", ""):
+                        continue
+                    try:
+                        if int(values[index]) < cfg.min_depth:
+                            removed += 1
+                            break
+                    except ValueError:
+                        continue
+        return removed
 
     def _python_stats(self, vcf: Path) -> dict:
         """Parse a VCF with Python and return a best-effort stats dict."""
@@ -520,6 +593,10 @@ class VcfQC:
                 "hom_alt_count": result.hom_alt_count,
                 "het_hom_ratio": result.het_hom_ratio,
                 "filtered_out": result.filtered_out,
+                # Without these two a reader cannot tell a file with nothing to remove from one
+                # where the thresholds were never applied: both carry "filtered_out": 0.
+                "hard_filters_applied": result.hard_filters_applied,
+                "would_be_filtered_out": result.would_be_filtered_out,
                 "missing_genotype_rate": result.missing_genotype_rate,
             },
         }

@@ -1,0 +1,26 @@
+[
+ {
+  "sample_id": "T-1",
+  "pgs_id": "PGS999999",
+  "trait": "Height",
+  "raw_score": 2.0,
+  "variants_used": 20,
+  "variants_total": 20,
+  "percentile": 50.0,
+  "z_score": 0.0,
+  "risk_category": "Average",
+  "reference_population": "EUR"
+ },
+ {
+  "sample_id": "T-2",
+  "pgs_id": "PGS999999",
+  "trait": "Height",
+  "raw_score": 2.15,
+  "variants_used": 20,
+  "variants_total": 20,
+  "percentile": 69.1,
+  "z_score": 0.5,
+  "risk_category": "Average",
+  "reference_population": "EUR"
+ }
+]

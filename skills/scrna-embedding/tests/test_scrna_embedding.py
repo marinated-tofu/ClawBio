@@ -6,7 +6,6 @@ import gzip
 import importlib.util
 import json
 import os
-import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -499,7 +498,9 @@ def test_commands_sh_quotes_output_path(tmp_path: Path):
     assert result.returncode == 0, result.stderr
 
     commands_sh = (output_dir / "reproducibility" / "commands.sh").read_text()
-    assert f"--output {shlex.quote(str(output_dir))}" in commands_sh
+    # The script finds its own folder, so a path with spaces is quoted through $OUTPUT_DIR and no absolute path is stored.
+    assert '"$OUTPUT_DIR/replay"' in commands_sh
+    assert str(output_dir) not in commands_sh
 
 
 def test_clawbio_runner_accepts_whitelisted_embedding_flags(tmp_path: Path):

@@ -51,11 +51,11 @@ CC-BY 4.0 explicitly permits redistribution with attribution; no separate UK Bio
 
 ## When the slice you need is not here
 
-The bundled inventory covers the **canonical demo cohort only**. For arbitrary protein x ancestry x region queries, the skill falls through to the live Synapse fetcher, which requires a free Synapse Personal Access Token in `SYNAPSE_AUTH_TOKEN`. See the top-level `SKILL.md` "First-time setup" section for the PAT walkthrough.
+The bundled inventory covers the **canonical demo cohort only**. For arbitrary protein x ancestry x region queries, the skill falls through to the live Synapse fetcher, which requires a free Synapse Personal Access Token in `SYNAPSE_AUTH_TOKEN`. See "Synapse token" in `SKILL.md`. A window inside an included slice is cut from it and needs no token.
 
 ## Inventory (current)
 
-v0.1.0 ships the SORT1 / EUR slice (chr1:108774968-109774968, the canonical 1p13.3 LDL/CHD locus). Additional slices land as the bundled-demo cohort grows; the slice convention scales by dropping further files into this directory.
+The skill ships the SORT1 / EUR slice (chr1:108774968-109774968, the canonical 1p13.3 LDL/CHD locus). Additional slices land as the bundled-demo cohort grows; the slice convention scales by dropping further files into this directory.
 
 - `SORT1__EUR__chr1__108774968_109774968.json.gz`: 5,205 variants; every row carries REGENIE `N` = 33,628.
 

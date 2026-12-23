@@ -38,6 +38,21 @@ class _Captured(BaseException):  # BaseException: some scripts wrap main() in `e
     pass
 
 
+def _option_strings(parser: argparse.ArgumentParser) -> set[str]:
+    """Every flag the parser accepts, including those defined inside its subcommands.
+
+    A skill with subcommands (``--command diff-expr --gene TP53``) defines most of its flags on
+    the subparser, not the top-level parser, so reading only the top level would call those flags
+    missing and push the skill towards declaring them twice.
+    """
+    flags = {s for a in parser._actions for s in a.option_strings}
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for child in action.choices.values():
+                flags |= _option_strings(child)
+    return flags
+
+
 def _probe(script: str) -> None:
     """Subprocess mode: print the JSON list of option strings the script's parser defines."""
 
@@ -51,7 +66,7 @@ def _probe(script: str) -> None:
     try:
         runpy.run_path(script, run_name="__main__")
     except _Captured as captured:
-        print(json.dumps({"flags": sorted(s for a in captured.args[0]._actions for s in a.option_strings)}))
+        print(json.dumps({"flags": sorted(_option_strings(captured.args[0]))}))
     except ModuleNotFoundError as exc:
         print(json.dumps({"missing_module": exc.name}))
     except SystemExit as exc:  # a Click/Typer CLI exiting on its own validation

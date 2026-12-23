@@ -1,0 +1,9 @@
+{
+  "lead": "1_50000000_G_T",
+  "partners": ["1_49980000_G_A", "1_49995000_C_T", "1_50001000_T_C", "1_50009000_A_G", "1_50012000_C_G", "1_50015000_T_A", "1_50018000_A_C"],
+  "chromosome": "1",
+  "window_bp": 100000,
+  "super_pop": "EUR",
+  "region_vcf": "synthetic/region.vcf.gz",
+  "panel_tsv": "synthetic/panel.tsv"
+}

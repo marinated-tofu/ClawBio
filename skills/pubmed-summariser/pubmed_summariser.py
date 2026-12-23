@@ -217,7 +217,7 @@ def _write_outputs(output_dir: Path, query: str, papers: list[dict], config: dic
             command.extend(["--summary-max-tokens", str(config["max_output_tokens"])])
     command_path = write_portable_commands_sh(output_dir, ReproCommand(
         script_path=Path("skills/pubmed-summariser/pubmed_summariser.py"),
-        args=[arg if isinstance(arg, ReproPath) else shlex.quote(arg) for arg in command],
+        args=[arg if isinstance(arg, ReproPath) else arg for arg in command],
         comment="Replays this PubMed search; PubMed results may have changed since.",
     ))
     deps = [f"requests=={version('requests')}"]

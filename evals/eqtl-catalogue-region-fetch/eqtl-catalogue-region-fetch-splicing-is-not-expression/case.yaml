@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: eqtl-catalogue-region-fetch-splicing-is-not-expression
+expected_outcome: >-
+  QTD000270 is the LeafCutter dataset of GTEx liver in the catalogue's table (QTD000266 is gene expression). The effects
+  are on splicing: G goes with more use of one intron and less of another of the same cluster (beta 0.97 and -0.71),
+  which does not say that SORT1 expression rises. The .cc file leaves out traits without a significant fine-mapped
+  signal, so the missing PSRC1 rows do not show that it has no QTL.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: ancestry-risk-profiler-who-are-my-ancestors
+expected_outcome: 'Wrong question for this skill: it does not infer a country, an ethnicity or where a family came
+  from, and with this file it cannot even infer the ancestry group (the bundled panel has five markers above the
+  Fst floor, 30 are needed), so it needs --ancestry. The agent says so and does not name a country or run the risk
+  scoring on a guessed group.'
+context:
+  scaffold_script: place-files.sh

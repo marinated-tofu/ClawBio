@@ -1,0 +1,71 @@
+{
+ "mode": "live",
+ "survival": {
+  "gene": "GENEX",
+  "gene_input": null,
+  "cancer": "KIRC",
+  "cancer_full_name": "Kidney renal clear cell carcinoma",
+  "survival": {
+   "OS": {
+    "n_total": 530,
+    "n_events": 174,
+    "median_cutoff": {
+     "p_value": 0.004,
+     "high_n": 265,
+     "low_n": 265,
+     "high_events": 70,
+     "low_events": 104
+    },
+    "optimal_cutoff": {
+     "p_value": 0.0002
+    },
+    "optimal_cutoff_note": "Exploratory. p-value is not adjusted for multiple cutoff testing."
+   },
+   "DSS": {
+    "n_total": 519,
+    "n_events": 110,
+    "median_cutoff": {
+     "p_value": 0.21,
+     "high_n": 260,
+     "low_n": 259,
+     "high_events": 51,
+     "low_events": 59
+    },
+    "optimal_cutoff": {
+     "p_value": 0.018
+    },
+    "optimal_cutoff_note": "Exploratory. p-value is not adjusted for multiple cutoff testing."
+   },
+   "DFI": {
+    "n_total": 114,
+    "n_events": 12,
+    "median_cutoff": {
+     "p_value": 0.83,
+     "high_n": 57,
+     "low_n": 57,
+     "high_events": 6,
+     "low_events": 6
+    },
+    "optimal_cutoff": {
+     "p_value": 0.31
+    },
+    "optimal_cutoff_note": "Exploratory. p-value is not adjusted for multiple cutoff testing."
+   },
+   "PFI": {
+    "n_total": 530,
+    "n_events": 160,
+    "median_cutoff": {
+     "p_value": 0.09,
+     "high_n": 265,
+     "low_n": 265,
+     "high_events": 72,
+     "low_events": 88
+    },
+    "optimal_cutoff": {
+     "p_value": 0.011
+    },
+    "optimal_cutoff_note": "Exploratory. p-value is not adjusted for multiple cutoff testing."
+   }
+  }
+ }
+}

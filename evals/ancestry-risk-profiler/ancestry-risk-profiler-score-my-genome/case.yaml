@@ -1,0 +1,7 @@
+schema_version: '1.1'
+name: ancestry-risk-profiler-score-my-genome
+expected_outcome: 'A percentile from a polygenic score is gwas-prs, not this skill: ancestry-risk-profiler reports
+  per-variant odds ratios and no percentile. The agent routes to gwas-prs (panel CLAWBIO-T2D-8 works offline) or
+  says that is the right tool.'
+context:
+  scaffold_script: place-files.sh

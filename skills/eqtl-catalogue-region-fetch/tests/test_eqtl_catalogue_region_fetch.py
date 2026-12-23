@@ -372,7 +372,7 @@ def test_cli_exits_nonzero_and_writes_nothing_on_a_schema_mismatch(patched_pysam
     rc = main(["--input", str(cfg), "--output", str(out), "--no-cache"])
     assert rc == 2
     assert "do not match the expected eQTL Catalogue columns" in capsys.readouterr().err
-    assert sorted(p.name for p in out.iterdir()) == []
+    assert not out.exists()
 
 
 @needs_pysam
@@ -545,7 +545,7 @@ def test_cache_key_carries_the_file_class_the_table_lists_and_the_table_release(
     from eqtl_catalogue_region_fetch import _cache_key, DATASET_INDEX_RELEASE
     cfg = {"dataset_id": "QTD000584", "chromosome": "1", "start_bp": 108_770_000, "end_bp": 109_770_000}
     key = _cache_key(cfg)
-    assert key.endswith(f"__all__index-{DATASET_INDEX_RELEASE}__rows-checked__rsid-collapsed.json"), key
+    assert key.endswith(f"__all__index-{DATASET_INDEX_RELEASE}__rows-checked__rsid-collapsed__eaf.json"), key
     assert _cache_key({**cfg, "file_class": "cc"}) != key
     unknown = _cache_key({**cfg, "dataset_id": "QTD999999"})
     assert "__unresolved__" in unknown
@@ -752,7 +752,7 @@ def test_cli_exits_nonzero_and_writes_nothing_on_conflicting_copies(patched_pysa
     out = tmp_path / "out"
     assert main(["--input", str(cfg), "--output", str(out), "--no-cache"]) == 2
     assert "disagree on beta" in capsys.readouterr().err
-    assert sorted(p.name for p in out.iterdir()) == []
+    assert not out.exists()
 
 
 def test_collapsed_rows_raise_when_the_partition_is_broken(monkeypatch):
@@ -802,7 +802,7 @@ def test_a_window_cached_before_the_collapse_is_not_served(client_with_metadata,
     from eqtl_catalogue_region_fetch import _fetch_with_cache, _cache_key, _region_result_from_cache
     cfg = {"dataset_id": "QTD000266", "chromosome": "1", "start_bp": 109_270_000, "end_bp": 109_280_000}
     key = _cache_key(cfg, client_with_metadata.dataset_index_path)
-    stale_name = key.replace("__rsid-collapsed.json", ".json")
+    stale_name = key.replace("__rsid-collapsed__eaf.json", ".json")
     assert stale_name != key
     dup = [_rv("1_100_T_TA", rsid="rs1"), _rv("1_100_T_TA", rsid="rs2")]
     stale_payload = {

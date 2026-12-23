@@ -32,7 +32,11 @@ MARKERS = ["EPCAM", "PTPRC", "COL1A1", "MKI67"]
 
 
 def load_spots(path: Path) -> list[dict[str, str | float]]:
-    with path.open(newline="", encoding="utf-8") as handle:
+    # utf-8-sig, because a spreadsheet saving "CSV UTF-8" writes a byte-order
+    # mark: the first header cell then arrives as "\ufeffspot_id" and the file
+    # was rejected with "missing required columns: ['spot_id']" while that
+    # column was plainly there. The mark is a signature, not part of the name.
+    with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         missing = REQUIRED_COLUMNS - set(reader.fieldnames or [])
         if missing:
@@ -109,16 +113,29 @@ def _write_svg(path: Path, spots: list[dict]) -> None:
         "stromal_zone": "#2f855a",
         "proliferative_core": "#b7791f",
     }
-    max_x = max(float(spot["x"]) for spot in spots) or 1.0
-    max_y = max(float(spot["y"]) for spot in spots) or 1.0
+    # Spots are placed by their position within the range of the coordinates,
+    # not by their size relative to the largest one. Array platforms number
+    # their spots in the thousands, where dividing by the maximum alone maps
+    # every coordinate to between 0.9 and 1.0: a whole tissue collapsed into the
+    # right-hand ninth of the canvas, on top of the legend, while the demo
+    # (whose coordinates start at zero) looked correct. With no range on an axis
+    # — one spot, or a single row or column — the spots go in the middle of it,
+    # because there is no spread to show.
+    xs = [float(spot["x"]) for spot in spots]
+    ys = [float(spot["y"]) for spot in spots]
+    min_x, span_x = min(xs), max(xs) - min(xs)
+    min_y, span_y = min(ys), max(ys) - min(ys)
+
+    def _place(value: float, minimum: float, span: float) -> float:
+        return 0.5 if span == 0 else (value - minimum) / span
     elements = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="320" viewBox="0 0 420 320">',
         '<rect width="420" height="320" fill="#ffffff"/>',
         '<text x="16" y="24" font-family="Arial" font-size="16" font-weight="bold">Marker dominance map</text>',
     ]
     for spot in spots:
-        x = 40 + (float(spot["x"]) / max_x) * 300
-        y = 60 + (float(spot["y"]) / max_y) * 210
+        x = 40 + _place(float(spot["x"]), min_x, span_x) * 300
+        y = 60 + _place(float(spot["y"]), min_y, span_y) * 210
         region = str(spot["region"])
         radius = 13 if spot["hotspot"] else 10
         elements.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius}" fill="{colors.get(region, "#718096")}" opacity="0.85"/>')

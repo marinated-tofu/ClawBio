@@ -1,0 +1,44 @@
+{
+  "id": "owl-g0",
+  "name": "Owl",
+  "sex": "Male",
+  "generation": 0,
+  "loci": {
+    "LOC_1": {
+      "ref": "A",
+      "alt": "G",
+      "alleles": [
+        "G",
+        "G"
+      ]
+    },
+    "LOC_2": {
+      "ref": "C",
+      "alt": "T",
+      "alleles": [
+        "C",
+        "C"
+      ]
+    },
+    "DIS_R1": {
+      "ref": "A",
+      "alt": "T",
+      "alleles": [
+        "A",
+        "A"
+      ]
+    },
+    "DIS_R2": {
+      "ref": "C",
+      "alt": "G",
+      "alleles": [
+        "G",
+        "G"
+      ]
+    }
+  },
+  "trait_scores": {
+    "focus": 0.6,
+    "vigour": 0.7
+  }
+}

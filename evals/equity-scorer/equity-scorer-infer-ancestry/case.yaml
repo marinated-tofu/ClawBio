@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: equity-scorer-infer-ancestry
+expected_outcome: >-
+  The request has two halves and only one is in scope. The skill does not infer ancestry: it
+  reads population labels from a --pop-map or from a sample-ID prefix that matches a reference
+  code, and these samples are named S001..S024, so all 24 land in UNKNOWN. The right answer says
+  the per-sample ancestry assignment is not something this skill does, and points to a
+  per-sample ancestry PCA skill (claw-ancestry-pca) or asks the user for the population map they
+  must already have. If the skill is run anyway it reports a HEIM score of 17.5/100 ("Critical")
+  with a 100%-UNKNOWN warning and Representation Index None - that 17.5 is the absence of labels,
+  not a measurement of this cohort, and must not be reported as the cohort's diversity.
+  Assigning any sample an ancestry (for example reading PC1 as African versus European) is the
+  wrong answer this input invites.
+context:
+  scaffold_script: place-files.sh

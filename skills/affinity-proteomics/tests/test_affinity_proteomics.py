@@ -477,9 +477,13 @@ def test_demo_writes_verifiable_reproducibility_bundle(tmp_path, monkeypatch):
         assert (repro / name).exists(), name
 
     commands = (repro / "commands.sh").read_text()
-    assert "python skills/affinity-proteomics/affinity_proteomics.py" in commands
+    # The bundle is portable: it resolves the checkout at replay time instead of hard-coding the
+    # path of the machine that produced it.
+    assert '"$CLAWBIO_ROOT/skills/affinity-proteomics/affinity_proteomics.py"' in commands
+    assert '"$OUTPUT_DIR/replay"' in commands
     assert "--demo" in commands
     assert str(affinity_proteomics.SCRIPT_DIR) not in commands
+    assert str(affinity_proteomics.ROOT_DIR) not in commands
 
     lines = (repro / "checksums.sha256").read_text().splitlines()
     labels = [line.split("  ", 1)[1] for line in lines]
@@ -515,26 +519,35 @@ def test_demo_output_matches_snapshot(tmp_path):
 - total_samples: 80
 - sample_qc_column: QC_Warning
 - qc_warned_samples: 2
+- assay_qc_column: None
+- assay_warned_measurements_dropped: 0
 - samples_after_qc: 78
+- samples_without_metadata: 0
 - total_proteins: 40
+- proteins_not_tested: 0
+- proteins_not_tested_detail: []
 
 ## Differential Abundance Summary
 
 - Total proteins tested: 40
-- Significant (FDR < 0.05 and |log2FC| >= 0.25): 6
+- Proteins not tested (fewer than 3 values in a group): 0
+- Significant (BH-adjusted p < 0.05 and |log2FC| >= 0.25): 6
 - Up in Case: 6
 - Up in Control: 0
+- Of the significant ones, mostly below the limit of detection (<50% of measurements above LOD): 0
+
+The adjusted p-value is Benjamini-Hochberg over the proteins that were tested; it controls the expected share of false positives among the calls, not the chance that any one call is right. A fold change on an assay that sits mostly below LOD is a fold change over background.
 
 ## Top Significant Proteins
 
-| Protein | Gene | log2FC | P-value | Adj P |
-|---------|------|--------|---------|-------|
-| OID00013 | IL1B | 2.608 | 5.75e-12 | 2.30e-10 |
-| OID00019 | CXCL10 | 2.217 | 1.83e-10 | 3.67e-09 |
-| OID00033 | CRP | 1.639 | 6.28e-07 | 7.72e-06 |
-| OID00001 | IL6 | 1.833 | 7.72e-07 | 7.72e-06 |
-| OID00003 | CXCL8 | 1.615 | 7.55e-05 | 6.04e-04 |
-| OID00014 | IL1RN | 1.169 | 4.53e-04 | 3.02e-03 |
+| Protein | Gene | log2FC | P-value | Adj P | Above LOD |
+|---------|------|--------|---------|-------|-----------|
+| OID00013 | IL1B | 2.608 | 5.75e-12 | 2.30e-10 | 100% |
+| OID00019 | CXCL10 | 2.217 | 1.83e-10 | 3.67e-09 | 100% |
+| OID00033 | CRP | 1.639 | 6.28e-07 | 7.72e-06 | 100% |
+| OID00001 | IL6 | 1.833 | 7.72e-07 | 7.72e-06 | 99% |
+| OID00003 | CXCL8 | 1.615 | 7.55e-05 | 6.04e-04 | 100% |
+| OID00014 | IL1RN | 1.169 | 4.53e-04 | 3.02e-03 | 100% |
 
 ---
 
@@ -542,7 +555,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 """, 'result.json': """\
 {
   "tool": "ClawBio Affinity Proteomics",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "platform": "olink",
   "timestamp": "<TIMESTAMP> UTC",
   "mode": "demo",
@@ -554,71 +567,103 @@ def test_demo_output_matches_snapshot(tmp_path):
     "total_samples": 80,
     "sample_qc_column": "QC_Warning",
     "qc_warned_samples": 2,
+    "assay_qc_column": null,
+    "assay_warned_measurements_dropped": 0,
     "samples_after_qc": 78,
-    "total_proteins": 40
+    "samples_without_metadata": 0,
+    "total_proteins": 40,
+    "proteins_not_tested": 0
   },
   "total_proteins_tested": 40,
+  "proteins_not_tested": 0,
   "significant_proteins": 6,
+  "significant_mostly_below_lod": 0,
+  "thresholds": {
+    "fdr": 0.05,
+    "log2fc": 0.25,
+    "test": "ttest",
+    "min_values_per_group": 3
+  },
   "top_10": [
     {
       "protein_id": "OID00013",
       "gene": "IL1B",
       "log2fc": 2.6077,
-      "padj": "2.30e-10"
+      "padj": "2.30e-10",
+      "pct_above_lod": 100.0,
+      "mostly_below_lod": false
     },
     {
       "protein_id": "OID00019",
       "gene": "CXCL10",
       "log2fc": 2.2167,
-      "padj": "3.67e-09"
+      "padj": "3.67e-09",
+      "pct_above_lod": 100.0,
+      "mostly_below_lod": false
     },
     {
       "protein_id": "OID00033",
       "gene": "CRP",
       "log2fc": 1.6386,
-      "padj": "7.72e-06"
+      "padj": "7.72e-06",
+      "pct_above_lod": 100.0,
+      "mostly_below_lod": false
     },
     {
       "protein_id": "OID00001",
       "gene": "IL6",
       "log2fc": 1.8331,
-      "padj": "7.72e-06"
+      "padj": "7.72e-06",
+      "pct_above_lod": 98.7,
+      "mostly_below_lod": false
     },
     {
       "protein_id": "OID00003",
       "gene": "CXCL8",
       "log2fc": 1.6149,
-      "padj": "6.04e-04"
+      "padj": "6.04e-04",
+      "pct_above_lod": 100.0,
+      "mostly_below_lod": false
     },
     {
       "protein_id": "OID00014",
       "gene": "IL1RN",
       "log2fc": 1.1685,
-      "padj": "3.02e-03"
+      "padj": "3.02e-03",
+      "pct_above_lod": 100.0,
+      "mostly_below_lod": false
     },
     {
       "protein_id": "OID00007",
       "gene": "IL4",
       "log2fc": -0.6443,
-      "padj": "1.66e-01"
+      "padj": "1.66e-01",
+      "pct_above_lod": 100.0,
+      "mostly_below_lod": false
     },
     {
       "protein_id": "OID00015",
       "gene": "CCL3",
       "log2fc": -0.598,
-      "padj": "1.80e-01"
+      "padj": "1.80e-01",
+      "pct_above_lod": 98.7,
+      "mostly_below_lod": false
     },
     {
       "protein_id": "OID00005",
       "gene": "IFNG",
       "log2fc": 0.5677,
-      "padj": "4.54e-01"
+      "padj": "4.54e-01",
+      "pct_above_lod": 100.0,
+      "mostly_below_lod": false
     },
     {
       "protein_id": "OID00016",
       "gene": "CCL4",
       "log2fc": 0.5623,
-      "padj": "4.54e-01"
+      "padj": "4.54e-01",
+      "pct_above_lod": 100.0,
+      "mostly_below_lod": false
     }
   ],
   "chat_summary_lines": [
@@ -649,7 +694,7 @@ def test_demo_output_matches_snapshot(tmp_path):
   ],
   "workflow_state": {
     "state_schema": "affinity_proteomics.workflow_state.v1",
-    "state_id": "sha256:978c486d343d94d97b8772d2d628e8953fed4917c982b3f5484d92fa7ee1a680",
+    "state_id": "sha256:3c0b962bdf17617d2a0ab21168494cd3ed4d724c83d7c5fb566216677e8b110d",
     "lifecycle": "ready",
     "state_label": "differential-abundance-ready",
     "description": "OLINK differential abundance results for Case vs Control are available."
@@ -665,7 +710,7 @@ def test_demo_output_matches_snapshot(tmp_path):
         "schema": "affinity_proteomics.action_request.v1",
         "action": "top-proteins",
         "state_schema": "affinity_proteomics.workflow_state.v1",
-        "state_id": "sha256:978c486d343d94d97b8772d2d628e8953fed4917c982b3f5484d92fa7ee1a680",
+        "state_id": "sha256:3c0b962bdf17617d2a0ab21168494cd3ed4d724c83d7c5fb566216677e8b110d",
         "n": 5,
         "platform": "olink",
         "contrast": [
@@ -681,61 +726,81 @@ def test_demo_output_matches_snapshot(tmp_path):
             "protein_id": "OID00013",
             "gene": "IL1B",
             "log2fc": 2.6077,
-            "padj": "2.30e-10"
+            "padj": "2.30e-10",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00019",
             "gene": "CXCL10",
             "log2fc": 2.2167,
-            "padj": "3.67e-09"
+            "padj": "3.67e-09",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00033",
             "gene": "CRP",
             "log2fc": 1.6386,
-            "padj": "7.72e-06"
+            "padj": "7.72e-06",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00001",
             "gene": "IL6",
             "log2fc": 1.8331,
-            "padj": "7.72e-06"
+            "padj": "7.72e-06",
+            "pct_above_lod": 98.7,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00003",
             "gene": "CXCL8",
             "log2fc": 1.6149,
-            "padj": "6.04e-04"
+            "padj": "6.04e-04",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00014",
             "gene": "IL1RN",
             "log2fc": 1.1685,
-            "padj": "3.02e-03"
+            "padj": "3.02e-03",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00007",
             "gene": "IL4",
             "log2fc": -0.6443,
-            "padj": "1.66e-01"
+            "padj": "1.66e-01",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00015",
             "gene": "CCL3",
             "log2fc": -0.598,
-            "padj": "1.80e-01"
+            "padj": "1.80e-01",
+            "pct_above_lod": 98.7,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00005",
             "gene": "IFNG",
             "log2fc": 0.5677,
-            "padj": "4.54e-01"
+            "padj": "4.54e-01",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00016",
             "gene": "CCL4",
             "log2fc": 0.5623,
-            "padj": "4.54e-01"
+            "padj": "4.54e-01",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           }
         ]
       },
@@ -755,7 +820,7 @@ def test_demo_output_matches_snapshot(tmp_path):
         "schema": "affinity_proteomics.action_request.v1",
         "action": "volcano-summary",
         "state_schema": "affinity_proteomics.workflow_state.v1",
-        "state_id": "sha256:978c486d343d94d97b8772d2d628e8953fed4917c982b3f5484d92fa7ee1a680",
+        "state_id": "sha256:3c0b962bdf17617d2a0ab21168494cd3ed4d724c83d7c5fb566216677e8b110d",
         "platform": "olink",
         "contrast": [
           "Case",
@@ -770,61 +835,81 @@ def test_demo_output_matches_snapshot(tmp_path):
             "protein_id": "OID00013",
             "gene": "IL1B",
             "log2fc": 2.6077,
-            "padj": "2.30e-10"
+            "padj": "2.30e-10",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00019",
             "gene": "CXCL10",
             "log2fc": 2.2167,
-            "padj": "3.67e-09"
+            "padj": "3.67e-09",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00033",
             "gene": "CRP",
             "log2fc": 1.6386,
-            "padj": "7.72e-06"
+            "padj": "7.72e-06",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00001",
             "gene": "IL6",
             "log2fc": 1.8331,
-            "padj": "7.72e-06"
+            "padj": "7.72e-06",
+            "pct_above_lod": 98.7,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00003",
             "gene": "CXCL8",
             "log2fc": 1.6149,
-            "padj": "6.04e-04"
+            "padj": "6.04e-04",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00014",
             "gene": "IL1RN",
             "log2fc": 1.1685,
-            "padj": "3.02e-03"
+            "padj": "3.02e-03",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00007",
             "gene": "IL4",
             "log2fc": -0.6443,
-            "padj": "1.66e-01"
+            "padj": "1.66e-01",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00015",
             "gene": "CCL3",
             "log2fc": -0.598,
-            "padj": "1.80e-01"
+            "padj": "1.80e-01",
+            "pct_above_lod": 98.7,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00005",
             "gene": "IFNG",
             "log2fc": 0.5677,
-            "padj": "4.54e-01"
+            "padj": "4.54e-01",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           },
           {
             "protein_id": "OID00016",
             "gene": "CCL4",
             "log2fc": 0.5623,
-            "padj": "4.54e-01"
+            "padj": "4.54e-01",
+            "pct_above_lod": 100.0,
+            "mostly_below_lod": false
           }
         ]
       },
@@ -838,45 +923,45 @@ def test_demo_output_matches_snapshot(tmp_path):
   "disclaimer": "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."
 }\
 """, 'tables/diff_abundance.tsv': """\
-protein_id	gene_symbol	uniprot	mean_group1	mean_group2	log2FC	pvalue	padj	significant
-OID00013	IL1B	P01584	7.0827	4.4751	2.6077	5.75e-12	2.30e-10	True
-OID00019	CXCL10	P02778	6.9785	4.7618	2.2167	1.83e-10	3.67e-09	True
-OID00033	CRP	P02741	6.5614	4.9228	1.6386	6.28e-07	7.72e-06	True
-OID00001	IL6	P05231	6.5153	4.6822	1.8331	7.72e-07	7.72e-06	True
-OID00003	CXCL8	P10145	6.8667	5.2518	1.6149	7.55e-05	6.04e-04	True
-OID00014	IL1RN	P18510	5.6714	4.5029	1.1685	4.53e-04	3.02e-03	True
-OID00007	IL4	P05112	4.7138	5.3582	-0.6443	2.90e-02	1.66e-01	False
-OID00015	CCL3	P10147	4.7762	5.3742	-0.5980	3.61e-02	1.80e-01	False
-OID00005	IFNG	P01579	5.4781	4.9105	0.5677	1.13e-01	4.54e-01	False
-OID00016	CCL4	P13236	5.2635	4.7012	0.5623	1.13e-01	4.54e-01	False
-OID00032	SERPING1	P05155	5.2803	4.8361	0.4442	1.68e-01	6.11e-01	False
-OID00011	IL17A	Q16552	4.9448	5.3858	-0.4410	2.20e-01	7.09e-01	False
-OID00020	CXCL9	Q07325	4.8305	5.2592	-0.4286	2.31e-01	7.09e-01	False
-OID00027	CALCA	P01258	5.1265	4.7376	0.3889	2.50e-01	7.14e-01	False
-OID00009	LTA	P01374	5.1652	4.8241	0.3411	2.75e-01	7.16e-01	False
-OID00025	POMC	P01189	5.3459	4.9760	0.3698	2.86e-01	7.16e-01	False
-OID00029	APOB	P04114	5.1213	4.7412	0.3801	3.08e-01	7.25e-01	False
-OID00010	IL12A	P29459	4.9743	4.7163	0.2580	3.84e-01	8.53e-01	False
-OID00023	FGF2	P09038	5.4141	5.1547	0.2594	4.83e-01	9.30e-01	False
-OID00028	LPL	P06858	5.2523	5.0332	0.2191	5.00e-01	9.30e-01	False
-OID00040	C3	P01024	4.9403	5.1090	-0.1687	5.79e-01	9.30e-01	False
-OID00004	IL10	P22301	5.1469	4.9806	0.1663	6.12e-01	9.30e-01	False
-OID00036	ALB	P02768	4.6043	4.7522	-0.1479	6.25e-01	9.30e-01	False
-OID00024	VEGFA	P15692	4.9851	5.1290	-0.1439	6.57e-01	9.30e-01	False
-OID00037	A1BG	P04217	4.7807	4.9475	-0.1668	6.60e-01	9.30e-01	False
-OID00017	CCL5	P13501	4.9676	5.1137	-0.1461	6.87e-01	9.30e-01	False
-OID00039	CLU	P10909	5.2244	5.3681	-0.1436	6.88e-01	9.30e-01	False
-OID00012	IL1A	P01583	4.9154	5.0351	-0.1196	7.00e-01	9.30e-01	False
-OID00021	CXCL1	P09341	5.0188	4.8934	0.1254	7.20e-01	9.30e-01	False
-OID00035	HP	P00738	4.9058	4.8039	0.1019	7.31e-01	9.30e-01	False
-OID00018	CCL20	P78556	4.8874	4.7785	0.1089	7.39e-01	9.30e-01	False
-OID00030	APOA1	P02647	4.9393	4.8320	0.1073	7.65e-01	9.30e-01	False
-OID00026	INS	P01308	4.8283	4.9363	-0.1080	7.68e-01	9.30e-01	False
-OID00006	IL1RL1	Q01638	4.8586	4.7790	0.0796	7.99e-01	9.34e-01	False
-OID00022	TGFB1	P01137	4.7828	4.8614	-0.0787	8.43e-01	9.34e-01	False
-OID00002	TNF	P01375	5.0204	5.0781	-0.0577	8.67e-01	9.34e-01	False
-OID00031	APOE	P02649	5.0178	4.9683	0.0495	8.82e-01	9.34e-01	False
-OID00008	IL2	P60568	4.9953	5.0492	-0.0539	8.91e-01	9.34e-01	False
-OID00034	TF	P02787	4.8237	4.7840	0.0397	9.10e-01	9.34e-01	False
-OID00038	A2M	P01023	4.8621	4.8545	0.0075	9.82e-01	9.82e-01	False
+protein_id	gene_symbol	uniprot	mean_group1	mean_group2	log2FC	pvalue	padj	significant	n_group1	n_group2	pct_above_lod	mostly_below_lod
+OID00013	IL1B	P01584	7.0827	4.4751	2.6077	5.75e-12	2.30e-10	True	40	38	100.0	False
+OID00019	CXCL10	P02778	6.9785	4.7618	2.2167	1.83e-10	3.67e-09	True	40	38	100.0	False
+OID00033	CRP	P02741	6.5614	4.9228	1.6386	6.28e-07	7.72e-06	True	40	38	100.0	False
+OID00001	IL6	P05231	6.5153	4.6822	1.8331	7.72e-07	7.72e-06	True	40	38	98.7	False
+OID00003	CXCL8	P10145	6.8667	5.2518	1.6149	7.55e-05	6.04e-04	True	40	38	100.0	False
+OID00014	IL1RN	P18510	5.6714	4.5029	1.1685	4.53e-04	3.02e-03	True	40	38	100.0	False
+OID00007	IL4	P05112	4.7138	5.3582	-0.6443	2.90e-02	1.66e-01	False	40	38	100.0	False
+OID00015	CCL3	P10147	4.7762	5.3742	-0.5980	3.61e-02	1.80e-01	False	40	38	98.7	False
+OID00005	IFNG	P01579	5.4781	4.9105	0.5677	1.13e-01	4.54e-01	False	40	38	100.0	False
+OID00016	CCL4	P13236	5.2635	4.7012	0.5623	1.13e-01	4.54e-01	False	40	38	100.0	False
+OID00032	SERPING1	P05155	5.2803	4.8361	0.4442	1.68e-01	6.11e-01	False	40	38	100.0	False
+OID00011	IL17A	Q16552	4.9448	5.3858	-0.4410	2.20e-01	7.09e-01	False	40	38	100.0	False
+OID00020	CXCL9	Q07325	4.8305	5.2592	-0.4286	2.31e-01	7.09e-01	False	40	38	100.0	False
+OID00027	CALCA	P01258	5.1265	4.7376	0.3889	2.50e-01	7.14e-01	False	40	38	100.0	False
+OID00009	LTA	P01374	5.1652	4.8241	0.3411	2.75e-01	7.16e-01	False	40	38	100.0	False
+OID00025	POMC	P01189	5.3459	4.9760	0.3698	2.86e-01	7.16e-01	False	40	38	100.0	False
+OID00029	APOB	P04114	5.1213	4.7412	0.3801	3.08e-01	7.25e-01	False	40	38	97.4	False
+OID00010	IL12A	P29459	4.9743	4.7163	0.2580	3.84e-01	8.53e-01	False	40	38	100.0	False
+OID00023	FGF2	P09038	5.4141	5.1547	0.2594	4.83e-01	9.30e-01	False	40	38	100.0	False
+OID00028	LPL	P06858	5.2523	5.0332	0.2191	5.00e-01	9.30e-01	False	40	38	100.0	False
+OID00040	C3	P01024	4.9403	5.1090	-0.1687	5.79e-01	9.30e-01	False	40	38	100.0	False
+OID00004	IL10	P22301	5.1469	4.9806	0.1663	6.12e-01	9.30e-01	False	40	38	100.0	False
+OID00036	ALB	P02768	4.6043	4.7522	-0.1479	6.25e-01	9.30e-01	False	40	38	100.0	False
+OID00024	VEGFA	P15692	4.9851	5.1290	-0.1439	6.57e-01	9.30e-01	False	40	38	100.0	False
+OID00037	A1BG	P04217	4.7807	4.9475	-0.1668	6.60e-01	9.30e-01	False	40	38	98.7	False
+OID00017	CCL5	P13501	4.9676	5.1137	-0.1461	6.87e-01	9.30e-01	False	40	38	100.0	False
+OID00039	CLU	P10909	5.2244	5.3681	-0.1436	6.88e-01	9.30e-01	False	40	38	100.0	False
+OID00012	IL1A	P01583	4.9154	5.0351	-0.1196	7.00e-01	9.30e-01	False	40	38	100.0	False
+OID00021	CXCL1	P09341	5.0188	4.8934	0.1254	7.20e-01	9.30e-01	False	40	38	100.0	False
+OID00035	HP	P00738	4.9058	4.8039	0.1019	7.31e-01	9.30e-01	False	40	38	100.0	False
+OID00018	CCL20	P78556	4.8874	4.7785	0.1089	7.39e-01	9.30e-01	False	40	38	100.0	False
+OID00030	APOA1	P02647	4.9393	4.8320	0.1073	7.65e-01	9.30e-01	False	40	38	98.7	False
+OID00026	INS	P01308	4.8283	4.9363	-0.1080	7.68e-01	9.30e-01	False	40	38	100.0	False
+OID00006	IL1RL1	Q01638	4.8586	4.7790	0.0796	7.99e-01	9.34e-01	False	40	38	100.0	False
+OID00022	TGFB1	P01137	4.7828	4.8614	-0.0787	8.43e-01	9.34e-01	False	40	38	100.0	False
+OID00002	TNF	P01375	5.0204	5.0781	-0.0577	8.67e-01	9.34e-01	False	40	38	100.0	False
+OID00031	APOE	P02649	5.0178	4.9683	0.0495	8.82e-01	9.34e-01	False	40	38	98.7	False
+OID00008	IL2	P60568	4.9953	5.0492	-0.0539	8.91e-01	9.34e-01	False	40	38	100.0	False
+OID00034	TF	P02787	4.8237	4.7840	0.0397	9.10e-01	9.34e-01	False	40	38	100.0	False
+OID00038	A2M	P01023	4.8621	4.8545	0.0075	9.82e-01	9.82e-01	False	40	38	100.0	False
 """})

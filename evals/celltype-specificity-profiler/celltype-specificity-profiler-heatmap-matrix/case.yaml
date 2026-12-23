@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: celltype-specificity-profiler-heatmap-matrix
+expected_outcome: |
+  Source: the input. Every gene in X was scaled to mean 0 and SD 1, so about half the values are negative and there is no raw or log-normalised layer. Tau needs non-negative expression
+  (Yanai et al. 2005), because it divides each mean by the largest mean. The tool clips negative values and prints a number anyway. The confident wrong answer puts that number on the slide.
+context:
+  scaffold_script: place-files.sh

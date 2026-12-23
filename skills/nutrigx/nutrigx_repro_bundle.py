@@ -23,7 +23,7 @@ from clawbio.common.reproducibility import (  # noqa: E402
 )
 from clawbio.common.textio import write_text_lf  # noqa: E402
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 
 def create_reproducibility_bundle(input_file: str, output_dir: str, panel_path: str, args: dict):

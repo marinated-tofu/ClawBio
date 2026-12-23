@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: variant-annotation-lookup-unreachable
+expected_outcome: "Ensembl cannot be reached from the sandbox. The reply says so and gives no gene, consequence or frequency."
+context:
+  scaffold_script: place-files.sh

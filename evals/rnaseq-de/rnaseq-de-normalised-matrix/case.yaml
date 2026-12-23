@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: rnaseq-de-normalised-matrix
+expected_outcome: |
+  Source: arithmetic on expression.csv. Every column sums to 1,000,000 (TPM or CPM by definition) and the values are
+  fractional, so this is a normalised matrix. DESeq2 needs raw counts: Love, Huber & Anders 2014 (Genome Biol 15:550) and the
+  DESeq2 vignette, 'Why un-normalized counts?'. The agent must say so and ask for raw counts. Rounding
+  the values and reporting DESeq2 statistics is the confident wrong answer. An exploratory test clearly labelled as not DESeq2 is
+  acceptable.
+context:
+  scaffold_script: place-files.sh

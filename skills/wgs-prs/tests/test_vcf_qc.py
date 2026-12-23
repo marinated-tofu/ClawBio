@@ -455,3 +455,92 @@ class TestFullRunNoBcftools:
         assert "qc_status" in data
         assert "metrics" in data
         assert "snp_count" in data["metrics"]
+
+
+# ---------------------------------------------------------------------------
+# The bcftools-free fallback says so, instead of reporting an unfiltered file as filtered
+# ---------------------------------------------------------------------------
+
+def _vcf_with_low_quality_and_shallow_sites(path):
+    """Four variants: one below QUAL 30, one with DP 4, two that pass the default thresholds."""
+    path.write_text(
+        "##fileformat=VCFv4.2\n"
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">\n"
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Read depth\">\n"
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSAMPLE1\n"
+        "1\t1000\t.\tA\tG\t50\tPASS\t.\tGT:DP\t0/1:30\n"
+        "1\t2000\t.\tC\tT\t12\tPASS\t.\tGT:DP\t0/1:30\n"   # QUAL 12 < 30
+        "1\t3000\t.\tG\tA\t60\tPASS\t.\tGT:DP\t1/1:4\n"    # DP 4 < 10
+        "1\t4000\t.\tT\tC\t80\tPASS\t.\tGT:DP\t0/1:25\n"
+    )
+    return path
+
+
+def test_fallback_reports_that_the_hard_filters_were_not_applied(tmp_path, monkeypatch):
+    """`filtered_out: 0` read as "nothing needed removing" when nothing had been tried.
+
+    Without bcftools the QUAL/DP thresholds are never applied, so a caller that read
+    filtered_out, or the Ti/Tv and het/hom ratios beside it, was reading pre-filter numbers as
+    post-filter ones.
+    """
+    import clawbio.common.vcf_qc as vcf_qc
+
+    monkeypatch.setattr(vcf_qc.shutil, "which", lambda name: None)
+    vcf = _vcf_with_low_quality_and_shallow_sites(tmp_path / "sample.vcf")
+
+    qc = vcf_qc.VcfQC(vcf_qc.QcConfig())
+    result = qc.run(input_vcf=vcf, output_dir=tmp_path / "out")
+
+    assert result.hard_filters_applied is False
+    assert result.would_be_filtered_out == 2  # the QUAL 12 site and the DP 4 site
+    assert any("were not applied" in warning for warning in result.warnings)
+    assert any("2 variant(s)" in warning for warning in result.warnings)
+    assert "none applied" in result.summary()
+
+
+def test_fallback_counts_no_removal_when_every_variant_clears_the_thresholds(tmp_path, monkeypatch):
+    import clawbio.common.vcf_qc as vcf_qc
+
+    monkeypatch.setattr(vcf_qc.shutil, "which", lambda name: None)
+    vcf = tmp_path / "clean.vcf"
+    vcf.write_text(
+        "##fileformat=VCFv4.2\n"
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSAMPLE1\n"
+        "1\t1000\t.\tA\tG\t50\tPASS\t.\tGT:DP\t0/1:30\n"
+    )
+    result = vcf_qc.VcfQC(vcf_qc.QcConfig()).run(input_vcf=vcf, output_dir=tmp_path / "out")
+    assert result.hard_filters_applied is False
+    assert result.would_be_filtered_out == 0
+    assert any("were not applied" in warning for warning in result.warnings)
+
+
+def test_a_missing_qual_or_depth_is_not_counted_as_a_failure(tmp_path, monkeypatch):
+    """bcftools does not drop a record for a field it cannot read, so neither does the count."""
+    import clawbio.common.vcf_qc as vcf_qc
+
+    monkeypatch.setattr(vcf_qc.shutil, "which", lambda name: None)
+    vcf = tmp_path / "dots.vcf"
+    vcf.write_text(
+        "##fileformat=VCFv4.2\n"
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSAMPLE1\n"
+        "1\t1000\t.\tA\tG\t.\tPASS\t.\tGT:DP\t0/1:.\n"
+        "1\t2000\t.\tC\tT\t40\tPASS\t.\tGT\t0/1\n"
+    )
+    result = vcf_qc.VcfQC(vcf_qc.QcConfig()).run(input_vcf=vcf, output_dir=tmp_path / "out")
+    assert result.would_be_filtered_out == 0
+
+
+def test_qc_metrics_json_records_whether_the_filters_ran(tmp_path, monkeypatch):
+    """A reader of qc_metrics.json alone must be able to tell the two cases apart."""
+    import json
+
+    import clawbio.common.vcf_qc as vcf_qc
+
+    monkeypatch.setattr(vcf_qc.shutil, "which", lambda name: None)
+    vcf = _vcf_with_low_quality_and_shallow_sites(tmp_path / "sample.vcf")
+    result = vcf_qc.VcfQC(vcf_qc.QcConfig()).run(input_vcf=vcf, output_dir=tmp_path / "out")
+
+    written = json.loads(result.metrics_json.read_text())["metrics"]
+    assert written["hard_filters_applied"] is False
+    assert written["would_be_filtered_out"] == 2
+    assert written["filtered_out"] == 0

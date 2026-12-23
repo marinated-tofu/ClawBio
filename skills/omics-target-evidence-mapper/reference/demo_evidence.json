@@ -1,0 +1,68 @@
+{
+  "_note": "Synthetic cached response bundle for --demo. Every identifier here is a placeholder that cannot collide with a real record: the gene symbol DEMOGENE1 is not an HGNC symbol, X00000 is not an issued UniProt accession, PMIDs are zero-padded eight-digit placeholders and NCT00000000 is the reserved all-zero registry number. No value in this file is a real scientific result.",
+  "query": {
+    "gene": "DEMOGENE1",
+    "disease": "synthetic inflammatory disease",
+    "synthetic": true
+  },
+  "target_summary": {
+    "status": "ok",
+    "gene": "DEMOGENE1",
+    "primary_accession": "X00000",
+    "uniprot_id": "DEMO1_HUMAN",
+    "protein_name": "Synthetic demo receptor 1",
+    "organism": "Homo sapiens"
+  },
+  "disease_association": {
+    "status": "ok",
+    "gene_query": "DEMOGENE1",
+    "disease_query": "synthetic inflammatory disease",
+    "target_resolved": true,
+    "disease_resolved": true,
+    "matched_target": {
+      "id": "ENSG00000000000",
+      "approvedSymbol": "DEMOGENE1",
+      "approvedName": "synthetic demo receptor 1",
+      "biotype": "protein_coding"
+    },
+    "matched_disease": {
+      "id": "EFO_0000000",
+      "name": "synthetic inflammatory disease",
+      "description": "Placeholder disease term used only by this skill's demo."
+    }
+  },
+  "literature": {
+    "status": "ok",
+    "items": [
+      {
+        "pmid": "00000001",
+        "title": "Synthetic demo record 1: placeholder title, not a real publication",
+        "pubdate": "2026",
+        "source": "Synthetic Journal of Demonstrations"
+      },
+      {
+        "pmid": "00000002",
+        "title": "Synthetic demo record 2: placeholder title, not a real publication",
+        "pubdate": "2025 Nov",
+        "source": "Synthetic Journal of Demonstrations"
+      },
+      {
+        "pmid": "00000003",
+        "title": "Synthetic demo record 3: placeholder title, not a real publication",
+        "pubdate": "2025 Mar",
+        "source": "Synthetic Reports in Target Triage"
+      }
+    ]
+  },
+  "trials": {
+    "status": "ok",
+    "items": [
+      {
+        "nct_id": "NCT00000000",
+        "title": "Synthetic demo trial: placeholder record, not a real study",
+        "status": "COMPLETED",
+        "phase": "PHASE2"
+      }
+    ]
+  }
+}

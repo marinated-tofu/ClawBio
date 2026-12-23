@@ -25,11 +25,11 @@ ALIASES = {
            "bp_hg19", "bp_grch37", "pos_b37", "bp_hg38", "bp_grch38", "pos_b38"],
     "EA": ["ea", "effect_allele", "a1", "allele1", "tested_allele", "alt", "eff_allele"],
     "NEA": ["nea", "other_allele", "non_effect_allele", "a2", "allele2", "allele0", "oa", "ref"],
-    "EAF": ["eaf", "effect_allele_frequency", "a1_freq", "a1freq", "freq1", "frq", "freq", "af_alt", "alt_freq"],
+    "EAF": ["eaf", "effect_allele_frequency", "a1_freq", "a1freq", "freq1", "af1", "frq", "freq", "af_alt", "alt_freq"],
     "BETA": ["beta", "b", "effect", "log_or", "logor"],
     "OR": ["or", "odds_ratio"],
     "SE": ["se", "stderr", "standard_error", "log(or)_se", "se_beta", "sebeta"],
-    "P": ["p", "pval", "p_value", "pvalue", "p-value", "p.value", "p_bolt_lmm"],
+    "P": ["p", "pval", "p_value", "pvalue", "p-value", "p.value", "p_bolt_lmm", "p_bolt_lmm_inf"],
     "LOG10P": ["log10p", "mlog10p", "neg_log10_p_value", "-log10p"],
     "Z": ["z", "zscore", "z_score", "z_stat"],
     "N": ["n", "n_total", "obs_ct", "nobs", "n_samples", "totaln"],
@@ -73,17 +73,29 @@ def sniff_delimiter(first_line):
 
 
 def read_raw(path):
-    """Read a delimited summary-statistics file of unknown delimiter -> (header, rows)."""
+    """Read a delimited summary-statistics file of unknown delimiter -> (header, rows).
+
+    Raises HarmonizeError when rows have more fields than the header, except for the one
+    known cause (row names written by R's write.table, one extra leading field in every
+    row), which is undone. Reading on would shift every value into the wrong column.
+    """
     with _open(path, "r") as fh:
-        first = fh.readline().rstrip("\r\n")
+        first = fh.readline().lstrip("\ufeff").rstrip("\r\n")
+        while first.startswith("##"):
+            first = fh.readline().rstrip("\r\n")
         delim = sniff_delimiter(first)
-        header = first.split(delim) if delim else first.split()
+        header = next(csv.reader([first], delimiter=delim)) if delim else first.split()
         if delim:
             rows = [r for r in csv.reader(fh, delimiter=delim)]
         else:
-            rows = [line.split() for line in fh if line.strip()]
+            rows = [[c.strip('"') for c in line.split()] for line in fh if line.strip()]
     rows = [[c.strip() for c in r] for r in rows if any(c.strip() for c in r)]
-    return [h.strip() for h in header], rows
+    header = [h.strip().strip('"') for h in header]
+    if any(len(r) > len(header) and any(r[len(header):]) for r in rows):
+        if not all(len(r) == len(header) + 1 for r in rows):
+            raise HarmonizeError("some rows have more fields than the header; check the delimiter and quoting")
+        rows = [r[1:] for r in rows]
+    return header, rows
 
 
 def read_table(path):
@@ -152,6 +164,10 @@ def detect_columns(header, explicit=None):
                 mapping[canon] = name
                 used.add(name)
                 break
+
+    if any(h.lower().startswith("hm_") for h in header):
+        notes.append("GWAS Catalog hm_ columns are present but were not used: values come from the author's original "
+                     "columns, whose genome build can differ from that of the hm_ columns. Pass --columns to use hm_")
 
     for h in header:
         if h.lower() in NOT_EAF and "EAF" not in mapping:
@@ -319,8 +335,61 @@ def se_from_beta_p(beta, p):
     return abs(beta) / z if z > 0 else None
 
 
+def p_string(z):
+    """Two-sided P of a z-score as a string, also where it is below the float64 minimum.
+
+    Beyond |z| = 37 the normal tail is phi(z)/z * (1 - 1/z^2 + 3/z^4) (Abramowitz and
+    Stegun 26.2.12), taken in logs.
+    """
+    z = abs(z)
+    if z < 37:
+        return fmt(math.erfc(z / math.sqrt(2)))
+    log10p = (-z * z / 2 - math.log(z * math.sqrt(2 * math.pi)) + math.log(2 * (1 - z ** -2 + 3 * z ** -4))) / math.log(10)
+    return p_from_log10p(-log10p)
+
+
 def p_from_beta_se(beta, se):
-    return 2 * _NORMAL.cdf(-abs(beta / se))
+    # erfc, not NormalDist.cdf: that is 0.5 * (1 + erf), which is exactly 0 beyond |z| = 8.3.
+    return math.erfc(abs(beta / se) / math.sqrt(2))
+
+
+def abs_z_from_p(value):
+    """|z| of a P given as text, including P below the float64 minimum; None if unusable."""
+    if not valid_p(value):
+        return None
+    p = float(value)
+    if p >= 1e-300:
+        return abs(z_from_p(p))
+    log10p = -float(Decimal(str(value).strip()).log10())
+    z = math.sqrt(2 * log10p * math.log(10))
+    for _ in range(20):  # solve log(phi(z)/z) = log(p/2)
+        z = math.sqrt(2 * (log10p * math.log(10) + math.log(2) - math.log(z * math.sqrt(2 * math.pi))))
+    return z
+
+
+def pz_disagreement(rows):
+    """(discordant, compared): rows whose BETA/SE gives a different |z| from their P.
+
+    The P-Z comparison of Winkler et al. 2014 (doi:10.1038/nprot.2014.071). It exposes odds
+    ratios in a BETA column, an SE on another scale, and a one-sided P.
+    """
+    bad = compared = 0
+    for r in rows:
+        beta, se, zp = to_float(r["BETA"]), to_float(r["SE"]), abs_z_from_p(r["P"])
+        if beta is None or not se or se < 0 or zp is None:
+            continue
+        compared += 1
+        z = abs(beta / se)
+        bad += abs(z - zp) > 0.25 + 0.15 * max(z, zp)
+    return bad, compared
+
+
+def correlation(xs, ys):
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sx = math.sqrt(sum((x - mx) ** 2 for x in xs))
+    sy = math.sqrt(sum((y - my) ** 2 for y in ys))
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (sx * sy) if sx and sy else 0.0
 
 
 def beta_se_from_z(z, eaf, n):
@@ -330,7 +399,7 @@ def beta_se_from_z(z, eaf, n):
 
 
 def p_from_z(z):
-    return 2 * _NORMAL.cdf(-abs(z))
+    return math.erfc(abs(z) / math.sqrt(2))
 
 
 def lambda_gc(pvalues):

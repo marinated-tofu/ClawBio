@@ -1,0 +1,14 @@
+# BUSCO version is: 6.0.0 
+# The lineage dataset is: insecta_odb10 (Creation date: 2024-01-08, number of genomes: 75, number of BUSCOs: 1367)
+# Summarized benchmarking in BUSCO notation for file input.fa
+# BUSCO was run in mode: transcriptome
+
+	***** Results: *****
+
+	C:89.8%[S:44.8%,D:45.0%],F:3.0%,M:7.2%,n:1367	   
+	1227	Complete BUSCOs (C)			   
+	612	Complete and single-copy BUSCOs (S)	   
+	615	Complete and duplicated BUSCOs (D)	   
+	41	Fragmented BUSCOs (F)			   
+	99	Missing BUSCOs (M)			   
+	1367	Total BUSCO groups searched		   

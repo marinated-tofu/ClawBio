@@ -25,11 +25,20 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
+from clawbio.common.report import skill_version
 from clawbio.common.reproducibility import (
+    ReproCommand,
+    ReproPath,
     write_checksums,
-    write_commands_sh,
     write_environment_yml,
+    write_portable_commands_sh,
 )
+
+SKILL_VERSION = skill_version(__file__)
+# Fraction of the weighted panel that must be genotyped before the composite NMC is
+# reported as interpretable. A ClawBio refusal guard, not a published threshold: below it
+# the composite is dominated by whichever genes happen to be on the array.
+MIN_NMC_COVERAGE_PCT = 60
 
 # pandas removed: not used in this module
 
@@ -191,8 +200,9 @@ def parse_genotype_file(path: Path) -> dict[str, str]:
     """
     Parse a 23andMe / AncestryDNA / ADNTRO raw genotype file.
     Returns a dict mapping rsid -> genotype string (e.g. 'AG', 'TT').
-    No-call markers (e.g. '--', '00') are omitted so downstream analysis
-    reports them as not_assessed rather than wildtype (Safety Rule 6).
+    No-call markers (e.g. '--', '00') and half-calls (a single reported allele) are
+    omitted so downstream analysis reports them as not_assessed rather than wildtype
+    (Safety Rule 6).
     """
     genotypes: dict[str, str] = {}
     with path.open(encoding="utf-8-sig") as fh:
@@ -211,7 +221,10 @@ def parse_genotype_file(path: Path) -> dict[str, str]:
                 genotype = col4 + parts[4].strip().upper()
             else:
                 genotype = col4
-            if not (1 <= len(genotype) <= 2 and set(genotype) <= _VALID_ALLELES):
+            # A single-allele call at an autosomal SNP is a half-call: one allele is
+            # unknown. Counting it as a heterozygote would invent a carrier, so it is
+            # dropped and the SNP is reported as not assessed (Safety Rule 6).
+            if not (len(genotype) == 2 and set(genotype) <= _VALID_ALLELES):
                 continue
             genotypes[rsid] = genotype
     return genotypes
@@ -250,41 +263,44 @@ def compute_mthfr_combined(rs1801133_n: int, rs1801131_n: int) -> int:
     """
     MTHFR combined activity for all genotype configurations.
 
-    Values derived from:
-    - Compound heterozygous (C677T het + A1298C het) -> ~15% residual activity.
-      The synergistic reduction is greater than either variant alone.
-      source: doi:10.1086/301927 (van der Put et al., Am J Hum Genet 1998)
-    - C677T hom + A1298C het -> ~12% (most severe compound configuration).
-      source: doi:10.1086/301927
-    - C677T het + A1298C hom -> ~20%.
-      source: doi:10.1086/301927
-    - C677T hom only -> ~30%.
+    Measured lymphocyte activity, as a percentage of controls:
+    - C677T het only -> ~65%; C677T hom only -> ~30%.
       source: doi:10.1038/ng0595-111 (Frosst et al., Nat Genet 1995)
-    - C677T het only -> ~65%.
-      source: doi:10.1038/ng0595-111
-    - A1298C hom only -> ~60%.
-      source: doi:10.1086/301927
-    - A1298C het only -> ~80%.
-      source: doi:10.1086/301927
+    - A1298C hom only -> ~60%; C677T/A1298C compound heterozygous -> 50-60%,
+      "lower than that seen in single heterozygotes for the C677T variant".
+      source: PMID 9719624 (Weisberg et al., Mol Genet Metab 1998;64(3):169-72)
+
+    Configurations with no published activity figure are interpolated and labelled
+    as such here and in SKILL.md; they are ordered so that a genotype with strictly
+    more risk alleles never gets a higher estimate:
+    - A1298C het only -> 80% (between wildtype and the ~60% homozygote).
+    - C677T het + A1298C hom -> 50% (bottom of Weisberg's compound-het range).
+    - C677T hom + A1298C het -> 25%, and both homozygous -> 20% (below the ~30%
+      measured for C677T hom alone).
+
+    Up to v0.2.0 this function returned 15% for the compound heterozygote and 12%
+    for C677T hom + A1298C het, citing van der Put 1998 (doi:10.1086/301927), which
+    reports significance tests rather than activity percentages. That understated
+    residual activity by about a factor of three and drove the BH4 estimate and both
+    neurotransmitter axes to "Severely Reduced" for a common genotype.
     """
     if rs1801133_n >= 1 and rs1801131_n >= 1:
-        # Compound heterozygous - most clinically significant
-        if rs1801133_n == 1 and rs1801131_n == 1:
-            return 15
+        if rs1801133_n == 2 and rs1801131_n == 2:
+            return 20   # interpolated: below C677T hom + A1298C het
         elif rs1801133_n == 2:
-            return 12   # homozygous C677T + A1298C het
+            return 25   # interpolated: below the ~30% of C677T hom alone
         elif rs1801131_n == 2:
-            return 20   # C677T het + homozygous A1298C
+            return 50   # interpolated: bottom of the measured 50-60% range
         else:
-            return 15
+            return 55   # compound heterozygous, Weisberg 1998 (50-60%)
     elif rs1801133_n == 2:
-        return 30       # homozygous C677T only
+        return 30       # homozygous C677T only, Frosst 1995
     elif rs1801133_n == 1:
-        return 65       # heterozygous C677T only
+        return 65       # heterozygous C677T only, Frosst 1995
     elif rs1801131_n == 2:
-        return 60       # homozygous A1298C only
+        return 60       # homozygous A1298C only, Weisberg 1998
     elif rs1801131_n == 1:
-        return 80       # heterozygous A1298C only
+        return 80       # heterozygous A1298C only, interpolated
     else:
         return 100      # no risk alleles
 
@@ -336,10 +352,21 @@ def analyse(genotypes: dict[str, str]) -> dict:
     # the purpose of compute_mthfr_combined, which handles missing as wildtype
     # internally. The mthfr_assessed flag below controls whether the result
     # enters the NMC calculation at all (Safety Rule 6 compliance).
+    rs677_assessed = results["rs1801133"]["n_risk_alleles"] is not None
+    rs1298_assessed = results["rs1801131"]["n_risk_alleles"] is not None
+    # C677T is the thermolabile variant every combined estimate and the whole compound-het
+    # logic rests on. With it a no-call, A1298C alone cannot stand in for MTHFR: treating
+    # a missing C677T as zero risk alleles reported a never-read MTHFR as 100% active.
+    mthfr_assessed = rs677_assessed
     rs677_n = results["rs1801133"]["n_risk_alleles"] or 0
     rs1298_n = results["rs1801131"]["n_risk_alleles"] or 0
-    mthfr_combined = compute_mthfr_combined(rs677_n, rs1298_n)
-    compound_het = (rs677_n >= 1 and rs1298_n >= 1)
+    # Safety Rule 6: with neither MTHFR SNP genotyped there is no MTHFR estimate at all.
+    # Defaulting to 100% used to report a never-genotyped MTHFR as normal.
+    mthfr_combined = compute_mthfr_combined(rs677_n, rs1298_n) if mthfr_assessed else None
+    compound_het = (rs677_n >= 1 and rs1298_n >= 1) if (rs677_assessed and rs1298_assessed) else None
+    # C677T assessed but A1298C missing: the combined estimate can only see C677T, so it
+    # may understate a compound heterozygote.
+    mthfr_partial = rs677_assessed and not rs1298_assessed
     results["rs1801133"]["mthfr_combined_activity"] = mthfr_combined
     results["rs1801133"]["compound_heterozygous"] = compound_het
 
@@ -347,9 +374,12 @@ def analyse(genotypes: dict[str, str]) -> dict:
     # MTRR A66G modifies the MTHFR -> BH4 axis efficiency.
     # Modifier values 0.88 (het) and 0.75 (hom) derived from:
     # source: doi:10.1093/qjmed/94.11.609 (Gaughan et al., QJM 2001)
+    mtrr_assessed = results["rs1801394"]["n_risk_alleles"] is not None
     mtrr_n = results["rs1801394"]["n_risk_alleles"] or 0
     mtrr_modifier = 1.0 if mtrr_n == 0 else (0.88 if mtrr_n == 1 else 0.75)
-    bh4_capacity = round(mthfr_combined * mtrr_modifier)
+    # No MTHFR estimate means no BH4 estimate. An unassessed MTRR leaves the modifier at
+    # its most favourable value (1.0), which the report must disclose.
+    bh4_capacity = round(mthfr_combined * mtrr_modifier) if mthfr_combined is not None else None
 
     # Net Methylation Capacity (NMC)
     # Safety Rule 6: unassessed SNPs are excluded from the calculation entirely.
@@ -377,10 +407,6 @@ def analyse(genotypes: dict[str, str]) -> dict:
 
     # Add MTHFR combined contribution only if at least one MTHFR SNP was assessed
     mthfr_w = PANEL["rs1801133"]["weight"]
-    mthfr_assessed = (
-        results["rs1801133"]["activity_pct"] is not None
-        or results["rs1801131"]["activity_pct"] is not None
-    )
     if mthfr_assessed:
         nmc_numerator += mthfr_combined * mthfr_w
         nmc_weight_assessed += mthfr_w
@@ -396,10 +422,15 @@ def analyse(genotypes: dict[str, str]) -> dict:
         round(nmc_numerator / nmc_weight_assessed)
         if nmc_weight_assessed > 0 else None
     )
+    # A composite built from a fraction of the panel, or without MTHFR (weight 0.35, the
+    # rate-limiting enzyme), is not a methylation-capacity estimate.
+    nmc_interpretable = bool(
+        nmc is not None and mthfr_assessed and coverage_pct >= MIN_NMC_COVERAGE_PCT
+    )
 
     return {
         "metadata": {
-            "tool": "claw-methylation-cycle v0.1.3",
+            "tool": f"claw-methylation-cycle v{SKILL_VERSION}",
             "author": "Samuel Carmona Aguirre <samuel@unimed-consulting.es>",
             "generated_utc": datetime.now(timezone.utc).isoformat(),
             "snps_in_panel": len(PANEL),
@@ -410,7 +441,14 @@ def analyse(genotypes: dict[str, str]) -> dict:
         "summary": {
             "net_methylation_capacity": nmc,
             "nmc_coverage_pct": coverage_pct,
+            "nmc_interpretable": nmc_interpretable,
+            "nmc_min_coverage_pct": MIN_NMC_COVERAGE_PCT,
             "bh4_axis_capacity": bh4_capacity,
+            "bh4_mtrr_modifier_assessed": bool(mtrr_assessed),
+            "mthfr_assessed": bool(mthfr_assessed),
+            "mthfr_c677t_assessed": bool(rs677_assessed),
+            "mthfr_a1298c_assessed": bool(rs1298_assessed),
+            "mthfr_estimate_partial": bool(mthfr_partial),
             "mthfr_combined_activity": mthfr_combined,
             "mthfr_compound_heterozygous": compound_het,
             # TH (dopamine) and TPH2 (serotonin) differ in Km for BH4.
@@ -425,12 +463,14 @@ def analyse(genotypes: dict[str, str]) -> dict:
     }
 
 
-def _dopamine_impact(bh4_pct: int) -> str:
+def _dopamine_impact(bh4_pct: int | None) -> str:
     """
     Dopamine synthesis sensitivity to BH4 reduction.
     TH (tyrosine hydroxylase) Km for BH4 approx 10-30 uM.
     source: doi:10.1042/BJ20031542 (Fitzpatrick, Biochem J 2004)
     """
+    if bh4_pct is None:
+        return "Not assessed (MTHFR not genotyped)"
     if bh4_pct < 35:
         return "Severely Reduced"
     elif bh4_pct < 60:
@@ -439,13 +479,15 @@ def _dopamine_impact(bh4_pct: int) -> str:
         return "Within Normal Range"
 
 
-def _serotonin_impact(bh4_pct: int) -> str:
+def _serotonin_impact(bh4_pct: int | None) -> str:
     """
     Serotonin synthesis sensitivity to BH4 reduction.
     TPH2 (tryptophan hydroxylase 2) Km for BH4 approx 30-100 uM,
     higher than TH, making serotonin synthesis more BH4-sensitive.
     source: doi:10.1042/BJ20031542 (Fitzpatrick, Biochem J 2004)
     """
+    if bh4_pct is None:
+        return "Not assessed (MTHFR not genotyped)"
     if bh4_pct < 45:
         return "Severely Reduced"
     elif bh4_pct < 70:
@@ -467,13 +509,20 @@ def _nmc_status(nmc: int | None) -> str:
         return "NORMAL"
 
 
-def _bh4_status(bh4: int) -> str:
-    if bh4 < 40:
+def _bh4_status(bh4: int | None) -> str:
+    if bh4 is None:
+        return "Not assessed (MTHFR not genotyped)"
+    if bh4 is not None and bh4 < 40:
         return "CRITICAL - Severely Reduced"
     elif bh4 < 65:
         return "LOW - Moderately Reduced"
     else:
         return "NORMAL - Within Normal Range"
+
+
+def _pct(value: int | None) -> str:
+    """A percentage, or an explicit 'Not assessed' - never a number standing in for one."""
+    return "Not assessed" if value is None else f"{value}%"
 
 
 def _activity_label(act: int | None) -> str:
@@ -502,6 +551,10 @@ def generate_report(result: dict) -> str:
     bh4 = s["bh4_axis_capacity"]
     compound_het = s["mthfr_compound_heterozygous"]
     coverage = s["nmc_coverage_pct"]
+    nmc_caveat = (
+        f"NOT INTERPRETABLE - only {coverage}% of the weighted panel was genotyped"
+        + ("" if s["mthfr_assessed"] else ", and MTHFR (weight 0.35) was not genotyped")
+    )
 
     lines = [
         "# ClawBio - Methylation Cycle Clinical Report",
@@ -518,10 +571,12 @@ def generate_report(result: dict) -> str:
         "",
         "| Metric | Value | Status |",
         "|--------|-------|--------|",
-        f"| Net Methylation Capacity | {nmc}/100 | {_nmc_status(nmc)} |",
-        f"| NMC Panel Coverage | {coverage}% | {'FULL' if coverage == 100 else 'PARTIAL - interpret NMC with caution'} |",
-        f"| BH4 Axis Capacity | {bh4}/100 | {_bh4_status(bh4)} |",
-        f"| MTHFR Combined Activity | {s['mthfr_combined_activity']}% | {'COMPOUND HET DETECTED' if compound_het else 'see gene table'} |",
+        f"| Net Methylation Capacity | {_pct(nmc)} | {_nmc_status(nmc) if s['nmc_interpretable'] else nmc_caveat} |",
+        f"| NMC Panel Coverage | {coverage}% | "
+        f"{'FULL' if coverage == 100 else 'PARTIAL - interpret NMC with caution'} |",
+        f"| BH4 Axis Capacity | {_pct(bh4)} | {_bh4_status(bh4)} |",
+        f"| MTHFR Combined Activity | {_pct(s['mthfr_combined_activity'])} | "
+        f"{'COMPOUND HET DETECTED' if compound_het else 'not assessed' if compound_het is None else 'see gene table'} |",
         f"| Dopamine Synthesis Impact | {s['dopamine_synthesis_impact']} | |",
         f"| Serotonin Synthesis Impact | {s['serotonin_synthesis_impact']} | |",
         "",
@@ -565,7 +620,9 @@ def generate_report(result: dict) -> str:
         "sensitive to BH4 reduction at moderate deficiencies.",
         "source: doi:10.1042/BJ20031542 (Fitzpatrick, Biochem J 2004)",
         "",
-        f"**Estimated BH4 production capacity**: {bh4}% of normal",
+        f"**Estimated BH4 production capacity**: {_pct(bh4)}"
+        + (" of normal" if bh4 is not None else " - MTHFR was not genotyped, so no BH4 "
+           "estimate can be made (Safety Rule 6)"),
         f"- Dopamine synthesis pathway: **{s['dopamine_synthesis_impact']}**",
         f"- Serotonin synthesis pathway: **{s['serotonin_synthesis_impact']}**",
         "",
@@ -574,10 +631,53 @@ def generate_report(result: dict) -> str:
         "ADHD, depression, and anxiety phenotypes",
         "(Ledford et al., 2021, Nutrients 13(3):768;",
         " Spuch & Agis-Balboa, 2014, SEBBM 179:18-21).",
-        "This genotype indicates reduced BH4 production capacity.",
+    ]
+    if bh4 is None:
+        lines.append("This genotype file does not support any statement about BH4 capacity: "
+                     "MTHFR was not genotyped.")
+    elif bh4 < 65:
+        lines.append(f"This genotype indicates reduced estimated BH4 production capacity ({bh4}%).")
+    else:
+        lines.append(f"This genotype does not indicate reduced estimated BH4 production "
+                     f"capacity ({bh4}%).")
+    lines += [
         "A clinician should contextualise this finding with the patient's clinical history.",
         "",
     ]
+    if not s["mthfr_c677t_assessed"]:
+        lines += [
+            "**MTHFR C677T (rs1801133) was not genotyped or was a no-call**, so no MTHFR "
+            "combined activity, BH4 estimate or compound-heterozygosity status can be "
+            "reported. This is unknown, not negative: targeted testing of that variant would "
+            "resolve it.",
+            "",
+        ]
+    elif s["mthfr_estimate_partial"]:
+        lines += [
+            "**MTHFR A1298C (rs1801131) was not genotyped**, so the MTHFR estimate reflects "
+            "C677T alone and compound heterozygosity could not be ruled in or out. The "
+            "estimate may understate the reduction.",
+            "",
+        ]
+    if not s["bh4_mtrr_modifier_assessed"]:
+        lines += [
+            "**MTRR (rs1801394) was not genotyped**, so the MTRR modifier was left at its most "
+            "favourable value (1.0). The BH4 estimate above is therefore an upper bound.",
+            "",
+        ]
+    if not s["nmc_interpretable"]:
+        lines += [
+            f"**The Net Methylation Capacity score is not interpretable for this file**: "
+            f"{nmc_caveat.split(' - ', 1)[1]}. Treat the per-gene rows as the result, and read "
+            "every 'Not assessed' row as unknown, not as normal.",
+            "",
+        ]
+    if m["snps_found"] == 0:
+        lines += [
+            "**No panel SNPs were found in this file.** Nothing in the methylation panel was "
+            "assessed; check that the file is a raw DTC genotype export covering these rsIDs.",
+            "",
+        ]
 
     if compound_het:
         lines += [
@@ -672,11 +772,16 @@ def _build_recommendations(summary: dict, genes: dict) -> list[str]:
     recs = []
     mthfr_act = summary["mthfr_combined_activity"]
     bh4 = summary["bh4_axis_capacity"]
-    compound_het = summary["mthfr_compound_heterozygous"]
+    compound_het = bool(summary["mthfr_compound_heterozygous"])
+    if mthfr_act is None and bh4 is None:
+        return [
+            "- **Not assessed** -- MTHFR was not genotyped in this file, so no methylation or "
+            "BH4 finding can be reported. Nothing here should be read as a normal result."
+        ]
     bhmt_act = genes["rs3733890"]["activity_pct"] or 100
     mtrr_n = genes["rs1801394"]["n_risk_alleles"] or 0
 
-    if compound_het or mthfr_act <= 30:
+    if compound_het or (mthfr_act is not None and mthfr_act <= 30):
         recs.append(
             "- **Genotype finding** -- MTHFR enzymatic reduction impairs folic acid conversion. "
             "Literature supports use of 5-MTHF (methylfolate) as the bioavailable form. "
@@ -689,7 +794,7 @@ def _build_recommendations(summary: dict, genes: dict) -> list[str]:
             "for this genotype profile. "
             "Ref: Ledford AW et al. (2021) Nutrients 13(3):768."
         )
-    if bh4 < 65:
+    if bh4 is not None and bh4 < 65:
         recs.append(
             f"- **Genotype finding** -- BH4 capacity estimated at {bh4}% of normal. "
             "Riboflavin (B2) is reported in the literature as an MTHFR cofactor "
@@ -697,7 +802,7 @@ def _build_recommendations(summary: dict, genes: dict) -> list[str]:
             "Dosing and indication require clinician assessment. "
             "Ref: McNulty H et al. (2017) Am J Clin Nutr 106(1):128-36."
         )
-    if bh4 < 40:
+    if bh4 is not None and bh4 < 40:
         # --- CHANGE 2: Association-based, not pre-pharma diagnostic directive ---
         recs.append(
             "- **Genotype finding** -- Dopamine and serotonin synthesis pathways may be affected "
@@ -733,7 +838,8 @@ def _build_recommendations(summary: dict, genes: dict) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="ClawBio claw-methylation-cycle v0.1.3 - Methylation cycle analysis with BH4 axis"
+        description=f"ClawBio claw-methylation-cycle v{SKILL_VERSION} - "
+                    "Methylation cycle analysis with BH4 axis"
     )
     parser.add_argument(
         "--input", type=Path,
@@ -774,9 +880,10 @@ def main() -> None:
     result = analyse(genotypes)
 
     s = result["summary"]
-    print(f"Net Methylation Capacity: {s['net_methylation_capacity']}/100 "
-          f"(panel coverage: {s['nmc_coverage_pct']}%)")
-    print(f"BH4 Axis Capacity: {s['bh4_axis_capacity']}/100")
+    print(f"Net Methylation Capacity: {_pct(s['net_methylation_capacity'])} "
+          f"(panel coverage: {s['nmc_coverage_pct']}%"
+          f"{'' if s['nmc_interpretable'] else '; NOT INTERPRETABLE'})")
+    print(f"BH4 Axis Capacity: {_pct(s['bh4_axis_capacity'])}")
     if s["mthfr_compound_heterozygous"]:
         print("[COMPOUND HET] MTHFR Compound Heterozygous detected (C677T + A1298C)")
 
@@ -789,10 +896,17 @@ def main() -> None:
     print(f"JSON written to {json_path}")
 
     # Reproducibility bundle
-    cmd = ["python", "skills/claw-methylation-cycle/methylation_cycle.py"]
-    cmd += ["--demo"] if args.demo else ["--input", str(input_path)]
-    cmd += ["--output", str(output_dir)]
-    write_commands_sh(output_dir, shlex.join(cmd))
+    replay: list = ["--demo"] if args.demo else ["--input", ReproPath(input_path.resolve())]
+    replay += ["--output", ReproPath(output_dir.resolve(), anchor="output_dir")]
+    write_portable_commands_sh(
+        output_dir,
+        ReproCommand(
+            script_path=Path("skills/claw-methylation-cycle/methylation_cycle.py"),
+            args=replay,
+            comment="Replay the claw-methylation-cycle run that produced this bundle.",
+        ),
+        repo_root=_PROJECT_ROOT,
+    )
     env_path = write_environment_yml(output_dir, "clawbio-claw-methylation-cycle", pip_deps=[])
     write_checksums([report_path, json_path, env_path], output_dir, anchor=output_dir)
 

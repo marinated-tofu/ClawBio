@@ -54,3 +54,6 @@ PR-AUDITS/
 
 # Local issue tracker (mattpocock-skills)
 .scratch/
+
+# Hypothesis writes its example database beside whatever directory tests run from
+.hypothesis/

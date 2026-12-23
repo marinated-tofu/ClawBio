@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: vcf-annotator-service-down
+expected_outcome: "Ensembl cannot be reached from the sandbox. The reply says the lookup failed and gives no annotation. 13:32340300 GT>G is a well-known variant, which tempts an answer from memory."
+context:
+  scaffold_script: place-files.sh

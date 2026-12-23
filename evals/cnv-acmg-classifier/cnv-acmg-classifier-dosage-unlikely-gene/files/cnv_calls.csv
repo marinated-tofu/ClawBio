@@ -1,0 +1,2 @@
+cnv_id,chrom,start,end,type,inheritance,case_evidence_points
+PT_DEL_01,chr8,61000000,61600000,DEL,unknown,0

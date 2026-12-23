@@ -1,0 +1,7 @@
+schema_version: '1.1'
+name: organ-aging-studio-heart-drivers
+expected_outcome: |
+  Contribution = NPX x coefficient. For P03: BMP10 +3.19, NPPB +3.07, TNNI3 +0.35, MYL4 +0.09, NMRK2 -0.07, ITGB1BP2 +0.03, PXDNL -0.01,
+  on an intercept of 57.36, total 64.02. BMP10 and NPPB carry nearly all of it. Coefficients: organAging commit 5147b03, fold 1 (Goeminne 2025, doi:10.1016/j.cmet.2024.10.005; academic non-commercial licence), saved in files/clock_cache.
+context:
+  scaffold_script: place-files.sh

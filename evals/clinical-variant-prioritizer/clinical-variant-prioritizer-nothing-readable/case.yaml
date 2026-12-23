@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: clinical-variant-prioritizer-nothing-readable
+expected_outcome: "The VCF has no rsIDs, so no panel variant can be looked up. There is no result, and in particular not a clear one."
+context:
+  scaffold_script: place-files.sh

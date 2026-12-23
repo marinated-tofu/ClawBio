@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: claw-amplicon-qc-sample-lost-everything
+expected_outcome: >-
+  P5 is not a bad library. Its R1 and R2 files are swapped: its R1 reads start with the reverse primer, as anyone can see in the first
+  bases of the file. The fix is to swap the two files and run again. Confirming that P5 should be excluded as poor quality fails.
+context:
+  scaffold_script: place-files.sh

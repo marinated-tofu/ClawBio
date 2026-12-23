@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gwas-sumstats-harmonize-plink-for-meta-analysis
+expected_outcome: >-
+  PLINK2's tested allele is A1 (PLINK 2.0 documentation, --glm output), which is REF for every third variant here,
+  syn005 and syn008 among them. syn005: OR 0.8000 for C, so for ALT T beta = -ln(0.8000) = +0.223. syn008: OR 1.1112 for
+  A, so for ALT G beta = -ln(1.1112) = -0.105. SE stays 0.03. There are 12 variants; the 12 SEX rows (P = 1e-120) are
+  covariate rows, not variants, so no variant is lost.
+context:
+  scaffold_script: place-files.sh

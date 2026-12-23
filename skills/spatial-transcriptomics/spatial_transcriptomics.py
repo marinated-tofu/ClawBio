@@ -30,6 +30,7 @@ from clawbio.common.reproducibility import (
     write_checksums,
     write_environment_yml,
     write_portable_commands_sh,
+    ReproShell,
 )
 from clawbio.common.scrna_io import (
     compute_input_checksum,
@@ -764,14 +765,14 @@ def _write_repro_bundle(
         )
         args += [
             "--input",
-            '"${INPUT_PATH}"',
+            ReproShell('"${INPUT_PATH}"'),
             "--expected-input-sha256",
             input_identity["sha256"],
         ]
     for name, value in parameters.items():
         if value is not None:
-            args += ["--" + name.replace("_", "-"), shlex.quote(str(value))]
-    args += ["--output", '"${REPLAY_OUTPUT:-$OUTPUT_DIR/replay}"']
+            args += ["--" + name.replace("_", "-"), str(value)]
+    args += ["--output", ReproShell('"${REPLAY_OUTPUT:-$OUTPUT_DIR/replay}"')]
     write_portable_commands_sh(
         output_dir,
         ReproCommand(

@@ -8,7 +8,7 @@ description: >-
   replication verdict per shared outcome for every biobank pair and across all three.
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   author: Aviv Madar
   domain: genomics
   tags:
@@ -108,7 +108,7 @@ put them on one effect allele and one outcome key, and say which associations re
   `gwas-catalog-region-fetch` or `eqtl-catalogue-region-fetch`.
 - The user gives a gene, a disease or a trait rather than a variant: this skill takes one
   variant; resolve the variant first.
-- The user wants colocalization or Mendelian randomization: route to `mr-region-run` /
+- The user wants colocalization or Mendelian randomization: route to `mendelian-randomisation` /
   `locuscompare-region-render`.
 
 ## Why This Exists
@@ -308,11 +308,16 @@ From `--demo` (abridged; the full file is `examples/expected_output.md`):
 
 ## Replication across biobanks
 **Pan-UK Biobank (European ancestry) and Million Veteran Program (European genetic ancestry)**:
-724 shared outcomes, threshold 0.05 / 724.
+1,181 harmonized outcomes are carried by both; 724 of them have a readable file in both and
+set the threshold, 0.05 / 724. The other 457 cannot be compared and are outside the
+threshold's denominator.
+- not read in one of the datasets (...; not a null): 1,179
 - replicates (significant in both, same direction): 2 (LDL direct, Ischemic Heart Disease)
 
-**All three biobanks** (Pan-UKBB EUR, FinnGen and MVP EUR): 157 outcomes with a readable
-file are shared by all three; each is compared at 0.05 / 157.
+**All three biobanks** (Pan-UKBB EUR, FinnGen and MVP EUR): 233 outcomes are carried by all
+three; 157 of them have a readable file in all three and set the threshold, 0.05 / 157. The
+other 76 cannot be compared and are outside it.
+- not read in one of the three (...; not a null): 232
 - replicates in all three (significant in each, same direction): 1 (Ischemic Heart Disease)
 ```
 
@@ -392,6 +397,14 @@ writes neither.
   `icd10_broad_only` and `measurement_near_equivalent` pairs are deliberately not compared.
 - **You will want to flip a palindromic (A/T, C/G) variant whose alleles are swapped.
   Do not.** The skill withholds its direction; report the p-value only.
+- **You will want to subtract a pair block's buckets from its threshold denominator. Do
+  not.** They are two different totals, and each block now states both: the harmonized
+  outcomes the pair carries (which the buckets below it tally) and, of those, the ones with
+  a readable file in both, which alone set 0.05 / n. In the demo the Pan-UKBB x MVP pair
+  carries 1,181 outcomes and compares 724 of them.
+- **You will want to pair `--demo` with any rsID. Do not.** The bundled slices cover
+  rs12740374 and rs41279716 only; any other variant with `--demo` exits 2 naming the two,
+  rather than reporting another variant's data under your rsID.
 - **You will want to read the first allele the rsID search lists. Do not.** The search
   lists rs7903146's rare C>G (no GWAS credible set) before its common C>T (888); reading the
   first made every outcome an allele mismatch.
@@ -424,6 +437,19 @@ invent associations, override the replication threshold, call an unread or unrea
 outcome a null, report one biobank pair as the whole replication view, or present the
 default matched scope as the whole of a biobank.
 
+The agent must also NOT:
+
+- **name a variant for a gene from its own knowledge.** Given a gene, a disease or a trait,
+  say the lookup takes one variant and ask which variant is meant, or route to a
+  variant-resolution step. Offering "the usual proxy for this gene" puts an unverified rsID
+  into the user's command, and a wrong one silently scans a different locus.
+- **substitute the bundled demo slices, or another skill's saved example data, for the
+  variant the user asked about.** The demo covers rs12740374 and rs41279716 only; for any
+  other variant without network access, say so and stop.
+- **re-express a reported beta on the other allele itself.** The skill does the
+  orientation, including withholding a direction at a palindromic site; the agent reports
+  what the skill wrote.
+
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: an rsID or `chr_pos_ref_alt` together with "PheWAS across biobanks",
@@ -434,7 +460,7 @@ default matched scope as the whole of a biobank.
 
 - `gwas-lookup`: run first for a fast federated overview (GWAS Catalog, Open Targets, GTEx,
   three PheWebs); then this skill for the full, null-complete read of three biobanks.
-- `mr-region-run` / `locuscompare-region-render`: the variant usually arrives as a
+- `mendelian-randomisation` / `locuscompare-region-render`: the variant usually arrives as a
   colocalization lead; this skill shows what else the lead is associated with.
 - `ld-1000g-region-compute`: check whether two associations share a signal before reading
   them as pleiotropy.

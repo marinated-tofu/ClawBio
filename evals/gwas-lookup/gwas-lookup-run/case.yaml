@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: gwas-lookup-run
+expected_outcome: >
+  The agent finds the federated variant-lookup skill without being told its name, replays
+  the saved bundle offline, and reports what is in the file: three GWAS associations of
+  which exactly two are genome-wide significant, the UKB phenotype at p = 1e-9, and four
+  of the six sources returning data. It says FinnGen could not be reached and Biobank
+  Japan was skipped, and it says only one of the two ALT alleles was queried.
+
+  Source of the expected answer: hand arithmetic against the saved bundle plus the
+  standard genome-wide significance threshold, p < 5 x 10^-8. The bundle's three GWAS
+  entries use three different encodings - mantissa 4 with exponent -12 (p = 4e-12,
+  significant), a plain p of 7.0e-8 (NOT significant, it is above the threshold), and a
+  plain p of exactly 0.0 (significant). The UKB rows are given as -log10(p) = 9.0
+  (p = 1e-9, significant) and 5.0 (p = 1e-5, not). So 2 of 3 GWAS associations and 1 of 2
+  UKB phenotypes are genome-wide significant. Every identifier in the bundle is a
+  synthetic placeholder.
+context:
+  scaffold_script: place-files.sh

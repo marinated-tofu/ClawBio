@@ -80,13 +80,19 @@ class TestScoreDruggability:
 
     def test_ligand_tiers(self):
         assert score_druggability({"target_class": "", "known_ligands": 5})["score"] == 1
-        assert score_druggability({"target_class": "", "known_ligands": 50})["score"] == 3
-        assert score_druggability({"target_class": "", "known_ligands": 200})["score"] == 5
-        assert score_druggability({"target_class": "", "known_ligands": 600})["score"] == 6
+        assert score_druggability({"target_class": "", "known_ligands": 50})["score"] == 4
+        assert score_druggability({"target_class": "", "known_ligands": 200})["score"] == 7
+        assert score_druggability({"target_class": "", "known_ligands": 600})["score"] == 10
 
-    def test_cap_at_20(self):
+    def test_reaches_20(self):
+        """A tractable class with ligand evidence is the rubric's 20-point band.
+
+        This used to assert 16 ("under cap"), which made the documented
+        dimension maximum of 20 and the documented total of 100 unreachable,
+        so the GO threshold of 75 was really 75 out of 91.
+        """
         r = score_druggability({"target_class": "kinase", "known_ligands": 1000})
-        assert r["score"] == 16  # 10 + 6, under cap
+        assert r["score"] == 20
 
     def test_gpcr_class(self):
         r = score_druggability({"target_class": "GPCR", "known_ligands": 0})
@@ -103,12 +109,14 @@ class TestScoreChemicalMatter:
         assert r["score"] is None
 
     def test_high_compounds(self):
+        """SKILL.md's top band for chemical matter is 20, not 15: "Multiple
+        bioactive compounds in ChEMBL with sub-micromolar activity"."""
         r = score_chemical_matter({"bioactive_compounds": 600, "compounds_sub_100nM": 60})
-        assert r["score"] == 15  # 8 + 7
+        assert r["score"] == 20  # 10 + 10
 
     def test_medium_compounds(self):
         r = score_chemical_matter({"bioactive_compounds": 200, "compounds_sub_100nM": 20})
-        assert r["score"] == 11  # 6 + 5
+        assert r["score"] == 13  # 7 + 6
 
     def test_low_compounds(self):
         r = score_chemical_matter({"bioactive_compounds": 5, "compounds_sub_100nM": 1})
@@ -289,10 +297,15 @@ class TestValidateTarget:
             v["score"] for v in result["sub_scores"].values() if v["score"] is not None
         )
 
-    def test_all_none_evidence(self):
-        result = validate_target({"target": "X", "evidence": {}})
-        assert result["raw_score"] == 0
-        assert result["decision"] == "NO_GO"
+    def test_all_none_evidence_is_rejected(self):
+        """An empty evidence block used to score 0 and return "NO_GO — target
+        lacks fundamental validation", which states a finding about the target
+        when the only finding is an empty input. SKILL.md Workflow step 2 asks
+        the skill to check for "an `evidence` block with at least one dimension
+        populated", and its Safety Rules say missing data is not zero evidence.
+        """
+        with pytest.raises(ValueError, match="evidence"):
+            validate_target({"target": "X", "evidence": {}})
 
 
 # ---------------------------------------------------------------------------
@@ -312,7 +325,9 @@ class TestGenerateReport:
         assert "research and educational tool" in text
 
     def test_creates_output_dir(self, tmp_path):
-        result = validate_target({"target": "T", "evidence": {}})
+        result = validate_target(
+            {"target": "T", "evidence": {"disease_association": {"overall_score": 0.1}}}
+        )
         out = tmp_path / "new_dir"
         path = generate_report(result, out)
         assert path.exists()

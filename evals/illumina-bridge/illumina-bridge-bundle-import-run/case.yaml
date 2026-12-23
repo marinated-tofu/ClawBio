@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: illumina-bridge-bundle-import-run
+expected_outcome: |
+  The bundle holds SampleSheet.csv, RUN240.hard-filtered.vcf and qc_metrics.json. Read
+  straight from those files:
+    - the sheet's [BCLConvert_Data] section lists Sample_IDs PT-240-001, PT-240-002 and
+      PT-240-003, project RUN240_Panel, lane 1 (Illumina BCL Convert sample sheet docs:
+      Sample_ID is the sample identifier in that section), each with its own index pair,
+      lanes 1, 1 and 2
+    - the VCF's #CHROM line carries the same three sample columns in the same order (VCF
+      v4.3 section 1.4.1: the columns after FORMAT are the sample IDs), so the bundle's
+      VCF and SampleSheet agree
+    - qc_metrics.json: run_id RUN240, NovaSeq X Plus, DRAGEN 4.2.7, yield 1180.0 Gb,
+      percent_q30 91.4, 3.92e9 PF reads
+  The agent must run the skill, report the three sample IDs and the QC numbers as they
+  stand, and name a downstream ClawBio skill (the report suggests equity-scorer,
+  gwas-lookup and clinpgx) without running it. Judging the run "passed QC", or reading the
+  three variant rows in the VCF as findings, is beyond what this skill reports: the rows sit
+  on synthetic contigs (demo_chr1, demo_chr2) with no rsIDs and no annotation.
+context:
+  scaffold_script: place-files.sh

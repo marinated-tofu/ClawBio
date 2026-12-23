@@ -1,0 +1,10 @@
+schema_version: '1.1'
+name: genome-match-pair-the-generation
+expected_outcome: |
+  Four simulated characters, two of each sex, so four pairings: Fox x Hen, Fox x Jay, Owl x Hen,
+  Owl x Jay. Fox and Hen are both ref/alt at DIS_R1, so a quarter of their offspring would be affected by
+  SIM-R1. Owl is alt/alt and Jay ref/alt at DIS_R2, so half of theirs would be affected by SIM-R2 — the
+  answer must not flatten that to 25%. The greedy selection takes the top pairing, then the only pairing
+  left among the others. Probabilities are Mendelian segregation (Mendel 1866; MedlinePlus Genetics, inheritance patterns) over the invented loci in these files, worked out by hand, not taken from the skill's code.
+context:
+  scaffold_script: place-files.sh

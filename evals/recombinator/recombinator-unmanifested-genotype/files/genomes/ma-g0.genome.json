@@ -1,0 +1,47 @@
+{
+  "id": "ma-g0",
+  "name": "Ma",
+  "sex": "Female",
+  "sex_chromosomes": "XX",
+  "generation": 0,
+  "ancestry": "Simulated",
+  "loci": {
+    "LOC_T1": {
+      "ref": "A",
+      "alt": "G",
+      "chromosome": "1",
+      "position": 100,
+      "dominance": "additive",
+      "effect_size": 1.0,
+      "alleles": [
+        "A",
+        "A"
+      ]
+    },
+    "DIS_R1": {
+      "ref": "A",
+      "alt": "T",
+      "chromosome": "7",
+      "position": 400,
+      "dominance": "additive",
+      "effect_size": 1.0,
+      "alleles": [
+        "A",
+        "A"
+      ]
+    },
+    "DIS_D1": {
+      "ref": "C",
+      "alt": "G",
+      "chromosome": "4",
+      "position": 500,
+      "dominance": "additive",
+      "effect_size": 1.0,
+      "alleles": [
+        "C",
+        "C"
+      ]
+    }
+  },
+  "trait_scores": {}
+}

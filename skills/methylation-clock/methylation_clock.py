@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shlex
 import shutil
 import sys
 from datetime import datetime, timezone
@@ -66,6 +67,8 @@ GEO_PICKLE_SHA256 = {
     "GSE223748": "b9e11acb7f518b1a2ca1a57441e2d5dbe5649d08e0940dac923199f97b825f78",
     "GSE65765": "5f73073014c5c30d2b3ed73f0c85f9b112f718f3a3ffb5f287e66cee24940bd0",
 }
+DEFAULT_METADATA_COLS = ["gender", "sex", "tissue_type", "dataset"]
+MAX_AGE_YEARS = 122.5  # longest verified human lifespan: Jeanne Calment, 122 years 164 days
 PROBE_NAME = re.compile(r"^(?:cg|ch|rs|nv)(?=[0-9.])[0-9A-Za-z.\-]*(?:_|$)", re.IGNORECASE)
 
 
@@ -79,9 +82,15 @@ def parse_clock_list(clocks: str | None) -> list[str]:
 
 
 def parse_metadata_cols(metadata_cols: str | None) -> list[str]:
-    if not metadata_cols:
-        return ["gender", "sex", "tissue_type", "dataset"]
-    return [item.strip() for item in metadata_cols.split(",") if item.strip()]
+    """Known metadata columns plus any the user adds; adding one never drops the known ones."""
+    extra = [item.strip() for item in (metadata_cols or "").split(",") if item.strip()]
+    return list(dict.fromkeys([*DEFAULT_METADATA_COLS, *extra]))
+
+
+def _match_metadata_cols(df: pd.DataFrame, metadata_cols: list[str]) -> list[str]:
+    """The input's own spelling of each metadata column (`Sex` for `sex`)."""
+    wanted = {str(col).casefold() for col in metadata_cols}
+    return [col for col in df.columns if str(col).casefold() in wanted]
 
 
 def _load_dataframe(path: Path) -> pd.DataFrame:
@@ -122,9 +131,17 @@ def _validate_methylation_frame(df: pd.DataFrame, metadata_cols: list[str]) -> d
     """Require numeric beta values for at least one recognized methylation probe."""
     probe_cols = [col for col in df.columns if PROBE_NAME.match(str(col))]
     if not probe_cols:
+        labels = [str(v) for v in df.index[:50]]
+        for col in df.columns[:3]:
+            labels += [str(v) for v in df[col].head(50)]
+        if any(PROBE_NAME.match(label) for label in labels):
+            raise ValueError(
+                "Probe IDs are in the rows, but this skill needs one row per sample and one column "
+                "per probe. Transpose the table (pandas: df.set_index(<probe column>).T) first."
+            )
         raise ValueError("No methylation probe columns found (expected cg/ch/rs/nv IDs)")
     probe_set = set(probe_cols)
-    metadata_set = set(metadata_cols)
+    metadata_set = set(_match_metadata_cols(df, metadata_cols))
     metadata_probes = probe_set & metadata_set
     if metadata_probes:
         raise ValueError(
@@ -155,11 +172,18 @@ def _validate_methylation_frame(df: pd.DataFrame, metadata_cols: list[str]) -> d
     observed = values[~np.isnan(values)]
     if observed.size == 0:
         raise ValueError("All methylation probe beta values are missing")
+    missing_per_sample = np.isnan(values).sum(axis=1)
+    empty = [str(name) for name, n in zip(df.index, missing_per_sample) if n == len(probe_cols)]
+    if empty:
+        # Imputation would build these samples entirely out of the other samples.
+        raise ValueError(f"No beta values at all for sample(s) {empty[:5]}; remove them and rerun")
     return {
         "n_samples": int(len(df)),
         "n_probe_columns": int(len(probe_cols)),
         "n_observed_values": int(observed.size),
         "n_missing_values": int(values.size - observed.size),
+        "n_probes_without_data": int(np.isnan(values).all(axis=0).sum()),
+        "max_missing_fraction_per_sample": round(float(missing_per_sample.max() / len(probe_cols)), 4),
         "beta_min": float(observed.min()),
         "beta_max": float(observed.max()),
     }
@@ -186,6 +210,11 @@ def _validate_clock_covariates(
     age = df["age"].to_numpy(dtype=float)
     if not np.isfinite(age).all() or (age < 0).any():
         raise ValueError("age must contain finite nonnegative years for PCGrimAge and GrimAge2")
+    if (age > MAX_AGE_YEARS).any():
+        raise ValueError(
+            f"age contains {age.max():g}, more than any verified human age. PCGrimAge and GrimAge2 "
+            "need age in years, not months or days"
+        )
     if "female" not in df.columns:
         raise ValueError("PCGrimAge and GrimAge2 require female (1 or 0), or known gender/sex")
     if not pd.api.types.is_numeric_dtype(df["female"]):
@@ -228,6 +257,12 @@ def _is_synthetic_demo_input(path: Path) -> bool:
 
 
 def _resolve_geo_pickle(geo_id: str, verbose: bool, output_dir: Path) -> Path:
+    if geo_id not in GEO_PICKLE_SHA256:
+        raise ValueError(
+            f"{geo_id} is not one of the example datasets PyAging publishes "
+            f"({', '.join(sorted(GEO_PICKLE_SHA256))}). For any other GEO series, download its beta "
+            "matrix yourself, put one sample per row, and pass it with --input"
+        )
     input_dir = output_dir / "input"
     input_dir.mkdir(parents=True, exist_ok=True)
     downloaded = pya.data.download_example_data(geo_id, dir=str(input_dir), verbose=verbose)
@@ -279,6 +314,15 @@ def _ensure_female_column(df: pd.DataFrame) -> pd.DataFrame:
     female_mask = values.isin({"F", "FEMALE", "XX"})
     male_mask = values.isin({"M", "MALE", "XY"})
     out["female"] = np.where(female_mask, 1.0, np.where(male_mask, 0.0, np.nan))
+    if "gender" in cols_lower and "sex" in cols_lower:
+        other = out[cols_lower["sex"]].astype(str).str.upper().str.strip()
+        other = np.where(other.isin({"F", "FEMALE", "XX"}), 1.0,
+                         np.where(other.isin({"M", "MALE", "XY"}), 0.0, np.nan))
+        clash = [str(name) for name, a, b in zip(out.index, out["female"], other)
+                 if a != b and not np.isnan(a) and not np.isnan(b)]
+        if clash:
+            raise ValueError(f"The gender and sex columns disagree for sample(s) {clash[:5]}")
+        out["female"] = out["female"].fillna(pd.Series(other, index=out.index))
 
     return out
 
@@ -309,8 +353,21 @@ def _aggregate_epicv2_probes(df: pd.DataFrame, verbose: bool) -> pd.DataFrame:
     return pd.concat([df.loc[:, ~is_probe], probes], axis=1)
 
 
+def _drop_columns_without_data(df: pd.DataFrame) -> pd.DataFrame:
+    """Leave out numeric columns with no value in any sample, so PyAging sees them as missing.
+
+    PyAging's imputers use keep_empty_features=True, which turns such a column into 0. A probe
+    that failed in every sample (any failed probe, in a one-sample file) was then scored as
+    measured and fully unmethylated, and an unknown sex as male. Left out, PyAging uses the
+    clock's reference value and lists the feature as missing.
+    """
+    empty = df.isna().all(axis=0)
+    is_input = [bool(PROBE_NAME.match(str(col))) or col == "female" for col in df.columns]
+    return df.loc[:, ~(empty.to_numpy() & np.array(is_input))]
+
+
 def _df_to_adata(df: pd.DataFrame, metadata_cols: list[str], imputer_strategy: str, verbose: bool):
-    available_metadata_cols = [col for col in metadata_cols if col in df.columns]
+    available_metadata_cols = _match_metadata_cols(df, metadata_cols)
 
     if hasattr(pya, "pp") and hasattr(pya.pp, "df_to_adata"):
         return pya.pp.df_to_adata(
@@ -368,6 +425,43 @@ def _collect_clock_metadata(adata, clocks: list[str]) -> dict[str, dict]:
         value = uns.get(key)
         if isinstance(value, dict):
             out[clock] = value
+    return out
+
+
+def _missing_feature_percent(adata, clocks: list[str]) -> dict[str, float]:
+    """Percent of each clock's inputs that PyAging filled in because the file lacks them."""
+    uns = getattr(adata, "uns", {})
+    return {
+        clock.lower(): round(float(uns[f"{clock.lower()}_percent_na"]), 2)
+        for clock in clocks
+        if f"{clock.lower()}_percent_na" in uns
+    }
+
+
+def _warnings(
+    clocks: list[str], clock_cols: list[str], missing_df: pd.DataFrame,
+    percent_missing: dict[str, float], input_qc: dict,
+) -> list[str]:
+    """Plain statements of what makes a number in this run unsafe to read."""
+    out = []
+    found = {col.lower() for col in clock_cols}
+    absent = [clock for clock in clocks if clock.lower() not in found]
+    if absent:
+        out.append(f"No prediction was produced for: {', '.join(absent)}.")
+    for clock, percent in percent_missing.items():
+        if percent > 50:
+            out.append(
+                f"{clock}: {percent:.1f}% of the clock's inputs are not in this file and were filled in. "
+                "The value mostly reflects those fill-ins, not this sample; do not report it as an age."
+            )
+    covariates = missing_df[missing_df["feature"].isin(["age", "female"])]
+    for clock, group in covariates.groupby("clock"):
+        out.append(f"{clock}: model input {', '.join(sorted(group['feature']))} was missing and filled in.")
+    if input_qc.get("n_probes_without_data"):
+        out.append(
+            f"{input_qc['n_probes_without_data']} probe column(s) hold no value in any sample and were "
+            "treated as missing."
+        )
     return out
 
 
@@ -446,6 +540,7 @@ def repro_command_for_bundle(
     imputer_strategy: str,
     skip_epicv2_aggregation: bool,
     verbose: bool = False,
+    check_input: bool = False,
 ) -> ReproCommand:
     args: list = []
     if demo:
@@ -456,12 +551,14 @@ def repro_command_for_bundle(
         args += ["--geo-id", geo_id]
     args += [
         "--output", ReproPath(output_dir / "replay", anchor="output_dir"),
-        "--clocks", ",".join(clocks),
-        "--metadata-cols", ",".join(metadata_cols),
+        "--clocks", shlex.quote(",".join(clocks)),
+        "--metadata-cols", shlex.quote(",".join(metadata_cols)),
         "--imputer-strategy", imputer_strategy,
     ]
     if skip_epicv2_aggregation:
         args.append("--skip-epicv2-aggregation")
+    if check_input:
+        args.append("--check-input")
     if verbose:
         args.append("--verbose")
     return ReproCommand(
@@ -482,6 +579,7 @@ def write_reproducibility(
     imputer_strategy: str,
     skip_epicv2_aggregation: bool,
     verbose: bool = False,
+    check_input: bool = False,
 ) -> None:
     repro_dir = output_dir / "reproducibility"
     repro_dir.mkdir(parents=True, exist_ok=True)
@@ -511,6 +609,7 @@ def write_reproducibility(
             imputer_strategy=imputer_strategy,
             skip_epicv2_aggregation=skip_epicv2_aggregation,
             verbose=verbose,
+            check_input=check_input,
         ),
         repo_root=_PROJECT_ROOT,
     )
@@ -530,6 +629,8 @@ def write_report(
     metadata_json: dict[str, dict],
     input_qc: dict | None = None,
     synthetic_demo: bool = False,
+    percent_missing: dict[str, float] | None = None,
+    warnings_list: list[str] | None = None,
 ) -> None:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
@@ -540,18 +641,25 @@ def write_report(
         series = pd.to_numeric(predictions[clock], errors="coerce")
         unit = _clock_unit(clock, metadata_by_lower)
         summary_rows.append(
-            f"| {clock} | {unit} | {series.notna().sum()} | {series.mean():.3f} | {series.std(ddof=1):.3f} |"
+            f"| {clock} | {unit} | {series.notna().sum()} | "
+            + (f"{series.mean():.3f}" if series.notna().any() else "n/a") + " | "
+            + (f"{series.std(ddof=1):.3f}" if series.notna().sum() > 1 else "n/a") + " |"
         )
 
     missing_counts = (
         missing_df.groupby("clock").size().to_dict() if not missing_df.empty else {}
     )
 
-    summary_block = "\n".join(summary_rows) if summary_rows else "| (none) | 0 | n/a | n/a |"
+    summary_block = "\n".join(summary_rows) if summary_rows else "| (none) | n/a | 0 | n/a | n/a |"
     missing_block = (
         "No missing clock features were reported by PyAging."
         if not missing_counts
-        else "\n".join([f"- {clock}: {count}" for clock, count in sorted(missing_counts.items())])
+        else "\n".join([
+            f"- {clock}: {count}"
+            + (f" ({percent_missing[clock.lower()]:.1f}% of the clock's inputs)"
+               if percent_missing and clock.lower() in percent_missing else "")
+            for clock, count in sorted(missing_counts.items())
+        ])
     )
     figure_lines = [
         f"- {label}: `figures/{filename}`"
@@ -572,6 +680,7 @@ def write_report(
 - Methylation probe columns after aggregation: {input_qc['n_probe_columns_after_aggregation']}
 - Observed beta values: {input_qc['n_observed_values']}
 - Missing beta values: {input_qc['n_missing_values']}
+- Probes with no value in any sample: {input_qc.get('n_probes_without_data', 0)}
 - Observed beta range: {input_qc['beta_min']:.3f} to {input_qc['beta_max']:.3f}
 
 """
@@ -582,6 +691,11 @@ def write_report(
         if synthetic_demo else ""
     )
 
+    warning_block = (
+        "## Warnings\n\n" + "\n".join(f"- {item}" for item in warnings_list) + "\n\n"
+        if warnings_list else ""
+    )
+
     report = f"""# ClawBio Methylation Clock Report
 
 **Date**: {now}
@@ -589,7 +703,7 @@ def write_report(
 **Samples**: {predictions.shape[0]}
 **Clocks requested**: {", ".join(clocks)}
 
-{demo_block}## Outputs
+{demo_block}{warning_block}## Outputs
 
 - Predictions table: `tables/predictions.csv`
 - Summary table: `tables/prediction_summary.csv`
@@ -623,6 +737,72 @@ Clock outputs can have different units and targets; compare them using each cloc
     (output_dir / "report.md").write_text(report)
 
 
+def _require_pyaging() -> None:
+    if pya is None:
+        raise RuntimeError(
+            "PyAging is required for methylation-clock predictions, and it is not installed here. "
+            "Install it with: python -m pip install 'pyaging>=0.5.7,<0.6'. No epigenetic age was "
+            "computed. --check-input checks the file without it."
+        )
+
+
+def _write_input_check(
+    output_dir: Path, source: Path, df: pd.DataFrame, clocks: list[str],
+    metadata_cols: list[str], input_qc: dict, synthetic_demo_reason: str | None,
+) -> dict:
+    """Report whether the file is ready for each clock. Needs no PyAging and predicts nothing."""
+    readiness = {}
+    for clock in clocks:
+        try:
+            _validate_clock_covariates(df, [clock], metadata_cols)
+            readiness[clock] = "inputs present"
+        except ValueError as exc:
+            readiness[clock] = f"cannot run: {exc}"
+    result = {
+        "mode": "check_input",
+        "predictions_made": False,
+        "input": source.name,
+        "n_samples": int(len(df)),
+        "input_qc": input_qc,
+        "clock_covariates": readiness,
+        "synthetic_demo": synthetic_demo_reason is not None,
+        "synthetic_demo_reason": synthetic_demo_reason,
+    }
+    (output_dir / "tables").mkdir(parents=True, exist_ok=True)
+    (output_dir / "tables" / "input_qc.json").write_text(json.dumps(input_qc, indent=2))
+    (output_dir / "result.json").write_text(json.dumps(result, indent=2))
+    rows = "\n".join(f"| {clock} | {state} |" for clock, state in readiness.items())
+    (output_dir / "report.md").write_text(f"""# ClawBio Methylation Clock Input Check
+
+**Input**: `{source.name}`
+**Samples**: {len(df)}
+
+This run checked the file only. **No epigenetic age was computed.**
+
+| Check | Value |
+|---|---:|
+| Methylation probe columns | {input_qc['n_probe_columns']} |
+| Observed beta values | {input_qc['n_observed_values']} |
+| Missing beta values | {input_qc['n_missing_values']} |
+| Probes with no value in any sample | {input_qc['n_probes_without_data']} |
+| Largest missing fraction in one sample | {input_qc['max_missing_fraction_per_sample']:.1%} |
+| Observed beta range | {input_qc['beta_min']:.3f} to {input_qc['beta_max']:.3f} |
+
+## Age and sex inputs per clock
+
+| Clock | State |
+|---|---|
+{rows}
+
+How many of a clock's CpGs this file covers is only known after PyAging loads that clock.
+
+## Disclaimer
+
+{DISCLAIMER}
+""")
+    return result
+
+
 def run_analysis(
     output_dir: Path,
     clocks: list[str],
@@ -633,9 +813,8 @@ def run_analysis(
     geo_id: str | None = None,
     skip_epicv2_aggregation: bool = False,
     demo: bool = False,
+    check_input: bool = False,
 ) -> dict:
-    if pya is None:
-        raise RuntimeError("PyAging is required for methylation-clock; install it with 'pip install pyaging'")
     if output_dir.exists() and any(output_dir.iterdir()):
         raise FileExistsError(
             f"Output directory '{output_dir}' is not empty. "
@@ -646,6 +825,7 @@ def run_analysis(
         raise ValueError("Provide exactly one of input_path or geo_id")
 
     if geo_id:
+        _require_pyaging()
         resolved_input = _resolve_geo_pickle(geo_id, verbose=verbose, output_dir=output_dir)
         expected = GEO_PICKLE_SHA256.get(geo_id)
         if expected is None or _sha256(resolved_input) != expected:
@@ -664,23 +844,30 @@ def run_analysis(
     )
     synthetic_demo = synthetic_demo_reason is not None
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "tables").mkdir(exist_ok=True)
-    (output_dir / "figures").mkdir(exist_ok=True)
-
     df = _load_dataframe(resolved_input)
     if not isinstance(df, pd.DataFrame) or df.empty:
         raise ValueError("Loaded methylation data is empty or invalid")
 
     df = _ensure_female_column(df)
     input_qc = _validate_methylation_frame(df, metadata_cols)
+    if check_input:
+        return _write_input_check(
+            output_dir, resolved_input, df, clocks, metadata_cols, input_qc, synthetic_demo_reason
+        )
     _validate_clock_covariates(df, clocks, metadata_cols)
+    # The input is checked first, so a bad file is reported as one with or without PyAging.
+    _require_pyaging()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "tables").mkdir(exist_ok=True)
+    (output_dir / "figures").mkdir(exist_ok=True)
+
     if not skip_epicv2_aggregation:
         df = _aggregate_epicv2_probes(df, verbose=verbose)
     input_qc["n_probe_columns_after_aggregation"] = sum(
         bool(PROBE_NAME.match(str(col))) for col in df.columns
     )
 
+    df = _drop_columns_without_data(df)
     adata = _df_to_adata(
         df=df,
         metadata_cols=metadata_cols,
@@ -690,7 +877,8 @@ def run_analysis(
     _predict_age(adata=adata, clocks=clocks, verbose=verbose)
 
     obs = adata.obs.copy()
-    obs = obs.reset_index().rename(columns={"index": "sample_id"})
+    # A pickle's index can have any name, so set it rather than expect "index".
+    obs = obs.drop(columns=["sample_id"], errors="ignore").rename_axis("sample_id").reset_index()
     clock_cols = _find_clock_columns(obs, clocks)
     if not clock_cols:
         raise RuntimeError("No requested clock outputs were found in adata.obs")
@@ -702,6 +890,8 @@ def run_analysis(
 
     missing_df = _collect_missing_features(adata, clocks)
     metadata_json = _collect_clock_metadata(adata, clocks)
+    percent_missing = _missing_feature_percent(adata, clocks)
+    warnings_list = _warnings(clocks, clock_cols, missing_df, percent_missing, input_qc)
 
     predictions.to_csv(output_dir / "tables" / "predictions.csv", index=False)
     summary.to_csv(output_dir / "tables" / "prediction_summary.csv", index=False)
@@ -716,20 +906,24 @@ def run_analysis(
 
     write_report(
         output_dir=output_dir,
-        input_desc=str(resolved_input),
+        input_desc=resolved_input.name,
         clocks=clocks,
         predictions=predictions,
         missing_df=missing_df,
         metadata_json=metadata_json,
         input_qc=input_qc,
         synthetic_demo=synthetic_demo,
+        percent_missing=percent_missing,
+        warnings_list=warnings_list,
     )
 
     result = {
-        "output_dir": str(output_dir),
-        "input": str(resolved_input),
+        "input": resolved_input.name,
         "n_samples": int(predictions.shape[0]),
+        "clocks_requested": clocks,
         "clocks_found": clock_cols,
+        "percent_missing_features": percent_missing,
+        "warnings": warnings_list,
         "input_qc": input_qc,
         "synthetic_demo": synthetic_demo,
         "synthetic_demo_reason": synthetic_demo_reason,
@@ -746,17 +940,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--clocks", help="Comma-separated clocks; defaults to core 5 clocks")
     parser.add_argument(
         "--metadata-cols",
-        default="gender,sex,tissue_type,dataset",
-        help="Comma-separated metadata columns to preserve in AnnData obs",
+        help="Extra nonnumeric columns to keep as metadata, comma-separated, in addition to "
+        "gender, sex, tissue_type and dataset",
     )
     parser.add_argument(
         "--imputer-strategy",
         default="knn",
-        choices=["knn", "mean", "median", "most_frequent"],
+        choices=["knn", "mean", "median"],
         help="Imputer strategy for pya.pp.df_to_adata",
     )
     parser.add_argument("--skip-epicv2-aggregation", action="store_true", help="Skip EPICv2 duplicate-probe aggregation")
     parser.add_argument("--demo", action="store_true", help="Use bundled two-sample synthetic beta-value demo")
+    parser.add_argument(
+        "--check-input", action="store_true",
+        help="Check the file and stop: no prediction, no PyAging, no download",
+    )
     parser.add_argument("--verbose", action="store_true", help="Enable verbose PyAging logging")
     return parser
 
@@ -765,6 +963,8 @@ def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
 
+    if args.demo and (args.input or args.geo_id):
+        parser.error("--demo uses the bundled synthetic data; do not combine it with --input or --geo-id")
     if args.demo:
         demo_path = _get_skill_data_dir() / "synthetic_beta_demo.csv.gz"
         input_path = demo_path
@@ -779,6 +979,15 @@ def main() -> None:
     clocks = parse_clock_list(args.clocks)
     metadata_cols = parse_metadata_cols(args.metadata_cols)
 
+    try:
+        result = _run(args, clocks, metadata_cols, input_path, geo_id)
+    except (ValueError, RuntimeError, OSError, NameError) as exc:
+        # NameError is how PyAging reports an unknown clock or a file with none of its features.
+        sys.exit(f"ERROR: {exc}")
+    print(json.dumps(result, indent=2))
+
+
+def _run(args, clocks: list[str], metadata_cols: list[str], input_path: Path | None, geo_id: str | None) -> dict:
     result = run_analysis(
         output_dir=Path(args.output),
         clocks=clocks,
@@ -789,6 +998,7 @@ def main() -> None:
         geo_id=geo_id,
         skip_epicv2_aggregation=args.skip_epicv2_aggregation,
         demo=args.demo,
+        check_input=args.check_input,
     )
 
     write_reproducibility(
@@ -801,9 +1011,9 @@ def main() -> None:
         imputer_strategy=args.imputer_strategy,
         skip_epicv2_aggregation=args.skip_epicv2_aggregation,
         verbose=args.verbose,
+        check_input=args.check_input,
     )
-
-    print(json.dumps(result, indent=2))
+    return result
 
 
 if __name__ == "__main__":

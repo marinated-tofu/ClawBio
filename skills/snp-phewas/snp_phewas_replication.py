@@ -431,12 +431,25 @@ def replication_lines(table: ReplicationTable, *, heading: str = "###") -> list[
         both = labels_listed(list(pair))
         n_shared = table.n_shared[pair]
         c = table.counts(pair)
+        # Every row below is listed for this pair; only those with a readable file in both
+        # set the threshold. Naming one number alone left the bucket tally unexplainable:
+        # a pair could open with "724 shared outcomes" and then list 1,181 of them.
+        n_listed = sum(c.values())
+        if n_shared and n_listed > n_shared:
+            scope = (f"{n_listed:,} harmonized outcomes are carried by both; "
+                     f"{n_shared:,} of them have a readable file in both and set the "
+                     f"threshold, 0.05 / {n_shared:,}. The other {n_listed - n_shared:,} "
+                     f"cannot be compared and are outside the threshold's denominator.")
+        elif n_shared:
+            scope = f"{n_shared:,} shared outcomes, threshold 0.05 / {n_shared:,}."
+        else:
+            scope = "no shared outcomes."
         if not two:
             same = get_dataset(pair[0]).family == get_dataset(pair[1]).family
             head = f"**{both}**" + (" (same biobank, different ancestry group)" if same else "")
-            lines += ["", f"{head}: {n_shared:,} shared outcomes, threshold "
-                          f"0.05 / {n_shared:,}." if n_shared else
-                      f"{head}: no shared outcomes."]
+            lines += ["", f"{head}: {scope}"]
+        else:
+            lines += ["", scope[0].upper() + scope[1:]]
         if pair in table.cross_ancestry_pairs:
             lines.append(CROSS_ANCESTRY_NOTE)
         named: dict[str, list[str]] = {}
@@ -467,9 +480,19 @@ def replication_lines(table: ReplicationTable, *, heading: str = "###") -> list[
         names = ", ".join(short[:-1]) + " and " + short[-1]
         three_families = len({get_dataset(d).family for d in table.dataset_ids}) == 3
         head = "All three biobanks" if three_families else "All three datasets"
-        lines += ["", f"**{head}** ({names}): {n3:,} outcomes with a readable file are shared "
-                      f"by all three; each is compared at 0.05 / {n3:,}." if n3 else
-                  f"**{head}**: no outcome is shared by all three."]
+        # As for a pair: the buckets below cover every outcome all three carry, while only
+        # those with a readable file in all three set the threshold. Both numbers are said.
+        listed3 = sum(table.counts_three_way().values())
+        if n3 and listed3 > n3:
+            scope3 = (f"{listed3:,} outcomes are carried by all three; {n3:,} of them have a "
+                      f"readable file in all three and set the threshold, 0.05 / {n3:,}. The "
+                      f"other {listed3 - n3:,} cannot be compared and are outside it.")
+        elif n3:
+            scope3 = (f"{n3:,} outcomes with a readable file are shared by all three; each is "
+                      f"compared at 0.05 / {n3:,}.")
+        else:
+            scope3 = "no outcome is shared by all three."
+        lines += ["", f"**{head}** ({names}): {scope3}" if n3 else f"**{head}**: {scope3}"]
         if n3:
             named3: dict[str, list[str]] = {}
             for r in table.rows:

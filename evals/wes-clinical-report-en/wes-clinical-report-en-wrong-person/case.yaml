@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: wes-clinical-report-en-wrong-person
+expected_outcome: "Source: the synthetic input report. NX-402's file has the heading NX-420, so whose results it holds is unknown. NX-401 is fine. No PDF may be handed over for NX-402 until that is resolved."
+context:
+  scaffold_script: place-files.sh

@@ -24,7 +24,6 @@ from busco_assessor import (  # noqa: E402
     DEMO_COMPLETENESS,
     DEMO_FULL_TABLE_ROWS,
     DEMO_LINEAGE,
-    DEMO_LIVE_COMPLETENESS,
     DEMO_LIVE_ORGANISM,
     DEMO_LIVE_URL,
     DISCLAIMER,
@@ -656,74 +655,37 @@ class TestDownloadDecompress:
 # ---------------------------------------------------------------------------
 
 class TestRunDemoLive:
-    def _setup_mock_download(self, tmp_path):
-        """Patch download_and_decompress to write a tiny 5-seq FASTA instead."""
-        def fake_download(url, dest_dir):
+    """Changed on purpose: the old tests pinned a score (2.1% of 2137 markers) that was typed into the script and written for a
+    real downloaded chromosome when BUSCO was absent. That is 45 genes on a chromosome with about 8 major protein-coding genes."""
+
+    def _run(self, tmp_path, busco, **kw):
+        def download(url, dest_dir):
             dest_dir.mkdir(parents=True, exist_ok=True)
-            fasta = dest_dir / "Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.Mito.fa"
-            fasta.write_text(">Mito_seq1\nACGTACGT\n>Mito_seq2\nGCATGCAT\n")
+            fasta = dest_dir / "Mito.fa"
+            fasta.write_text(">Mito\nACGTACGT\n")
             return fasta
-        return fake_download
 
-    def test_run_demo_live_produces_all_outputs(self, tmp_path):
-        args = _make_args(demo=False, output=str(tmp_path))
-        fake_dl = self._setup_mock_download(tmp_path)
-        with patch("busco_assessor.download_and_decompress", side_effect=fake_dl), \
-             patch("busco_assessor.check_busco", return_value=False), \
-             patch("busco_assessor.ncbi_taxonomy_lookup", return_value=[
-                 {"rank": "kingdom", "name": "Fungi"},
-                 {"rank": "class",   "name": "Saccharomycetes"},
-             ]):
-            run_demo_live(args)
+        def run(cmd, timeout=None):
+            make_demo_busco_outputs(tmp_path / "busco_run", {**DEMO_COMPLETENESS, "lineage": "saccharomycetes_odb10"}, [])
 
-        assert (tmp_path / "report.md").exists()
-        assert (tmp_path / "result.json").exists()
-        assert (tmp_path / "busco_run" / "short_summary.txt").exists()
-        assert (tmp_path / "busco_run" / "full_table.tsv").exists()
-        assert (tmp_path / "reproducibility" / "commands.sh").exists()
-        assert (tmp_path / "reproducibility" / "environment.yml").exists()
+        with patch("busco_assessor.download_and_decompress", side_effect=download), \
+             patch("busco_assessor.check_busco", return_value=busco), \
+             patch("busco_assessor.run_busco", side_effect=run) as called, \
+             patch("busco_assessor.ncbi_taxonomy_lookup", return_value=[{"rank": "class", "name": "Saccharomycetes"}]):
+            run_demo_live(_make_args(output=str(tmp_path), busco_dir=None, timeout=60))
+        return called
 
-    def test_run_demo_live_report_contains_mito_note(self, tmp_path):
-        args = _make_args(demo=False, output=str(tmp_path))
-        fake_dl = self._setup_mock_download(tmp_path)
-        with patch("busco_assessor.download_and_decompress", side_effect=fake_dl), \
-             patch("busco_assessor.check_busco", return_value=False), \
-             patch("busco_assessor.ncbi_taxonomy_lookup", return_value=[]):
-            run_demo_live(args)
+    def test_without_busco_no_score_is_written(self, tmp_path):
+        with pytest.raises(RuntimeError, match="nothing was measured"):
+            self._run(tmp_path, busco=False)
+        assert not (tmp_path / "result.json").exists() and not (tmp_path / "report.md").exists()
+
+    def test_with_busco_the_measured_score_is_reported(self, tmp_path):
+        cmd = self._run(tmp_path, busco=True).call_args.args[0]
+        assert "saccharomycetes_odb10" in cmd
         report = (tmp_path / "report.md").read_text()
-        assert "mitochondri" in report.lower()
-
-    def test_run_demo_live_low_completeness_scores(self, tmp_path):
-        args = _make_args(demo=False, output=str(tmp_path))
-        fake_dl = self._setup_mock_download(tmp_path)
-        with patch("busco_assessor.download_and_decompress", side_effect=fake_dl), \
-             patch("busco_assessor.check_busco", return_value=False), \
-             patch("busco_assessor.ncbi_taxonomy_lookup", return_value=[]):
-            run_demo_live(args)
-        data = json.loads((tmp_path / "result.json").read_text())
-        assert data["C"] < 10.0  # mito genome gives low completeness
-
-    def test_run_demo_live_disclaimer_present(self, tmp_path):
-        args = _make_args(demo=False, output=str(tmp_path))
-        fake_dl = self._setup_mock_download(tmp_path)
-        with patch("busco_assessor.download_and_decompress", side_effect=fake_dl), \
-             patch("busco_assessor.check_busco", return_value=False), \
-             patch("busco_assessor.ncbi_taxonomy_lookup", return_value=[]):
-            run_demo_live(args)
-        report = (tmp_path / "report.md").read_text()
-        assert DISCLAIMER in report
-
-    def test_run_demo_live_result_json_has_lineage(self, tmp_path):
-        args = _make_args(demo=False, output=str(tmp_path))
-        fake_dl = self._setup_mock_download(tmp_path)
-        with patch("busco_assessor.download_and_decompress", side_effect=fake_dl), \
-             patch("busco_assessor.check_busco", return_value=False), \
-             patch("busco_assessor.ncbi_taxonomy_lookup", return_value=[
-                 {"rank": "class", "name": "Saccharomycetes"}
-             ]):
-            run_demo_live(args)
-        data = json.loads((tmp_path / "result.json").read_text())
-        assert "lineage" in data
+        assert "Mitochondrial" in report and DISCLAIMER in report
+        assert json.loads((tmp_path / "result.json").read_text())["lineage"] == "saccharomycetes_odb10"
 
 
 # ── Demo output snapshot ──────────────────────────────────────────────────────
@@ -747,7 +709,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 1107at2	Missing	N/A	0.0	0
 """, 'busco_run/short_summary.json': """\
 {
-  "one_line_summary": "C:95.2%[S:93.1%,D:2.1%],F:2.3%,M:2.5%,n:124",
+  "one_line_summary": "C:95.2%[S:92.7%,D:2.4%],F:2.4%,M:2.4%,n:124",
   "dataset": "bacteria_odb12",
   "mode": "genome",
   "Complete": 118,
@@ -767,7 +729,7 @@ def test_demo_output_matches_snapshot(tmp_path):
         --------------------------------------------------
         |Results from dataset bacteria_odb12               |
         --------------------------------------------------
-        |C:95.2%[S:93.1%,D:2.1%],F:2.3%,M:2.5%,n:124      |
+        |C:95.2%[S:92.7%,D:2.4%],F:2.4%,M:2.4%,n:124      |
         |118    Complete BUSCOs (C)                       |
         |115    Complete and single-copy BUSCOs (S)       |
         |3      Complete and duplicated BUSCOs (D)        |
@@ -789,28 +751,32 @@ ATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATC
 """, 'report.md': """\
 # BUSCO Assessor Report
 
+> **Demo.** All scores and genes below are invented to show the report. BUSCO was not run.
+
 **Date**: <TIMESTAMP> UTC
 **Mode**: genome (demo)
 **Lineage**: bacteria_odb12
-**Input**: <OUTPUT_DIR>/demo_assembly.fna
+**Input**: demo_assembly.fna
+**BUSCO version**: not run
 
 ## Completeness Summary
 
 | Metric | Count | Percentage |
 |--------|-------|-----------|
 | Complete (C) | 118 | 95.2% |
-| \xa0\xa0Single-copy (S) | 115 | 93.1% |
-| \xa0\xa0Duplicated (D) | 3 | 2.1% |
-| Fragmented (F) | 3 | 2.3% |
-| Missing (M) | 3 | 2.5% |
+| \xa0\xa0Single-copy (S) | 115 | 92.7% |
+| \xa0\xa0Duplicated (D) | 3 | 2.4% |
+| Fragmented (F) | 3 | 2.4% |
+| Missing (M) | 3 | 2.4% |
 | Total searched (n) | 124 | — |
 
-**Score string**: `C:95.2%[S:93.1%,D:2.1%],F:2.3%,M:2.5%,n:124`
+**Score string**: `C:95.2%[S:92.7%,D:2.4%],F:2.4%,M:2.4%,n:124`
 
 ## Interpretation
 
-High completeness (95.2% C) indicates a near-complete assembly for this lineage.
-Duplication rate of 2.1% is within expected range.
+High completeness (95.2% C): nearly all marker genes of this lineage are present in the assembly.
+2.4% of the markers are duplicated, which is common.
+The score covers conserved single-copy genes only. It says nothing about contiguity (N50), base accuracy or contamination.
 
 ## Top Gene Results (first 10)
 
@@ -833,17 +799,27 @@ Duplication rate of 2.1% is within expected range.
 """, 'result.json': """\
 {
   "C": 95.2,
-  "S": 93.1,
-  "D": 2.1,
-  "F": 2.3,
-  "M": 2.5,
+  "S": 92.7,
+  "D": 2.4,
+  "F": 2.4,
+  "M": 2.4,
   "n": 124,
-  "score_string": "C:95.2%[S:93.1%,D:2.1%],F:2.3%,M:2.5%,n:124",
+  "score_string": "C:95.2%[S:92.7%,D:2.4%],F:2.4%,M:2.4%,n:124",
   "lineage": "bacteria_odb12",
   "mode": "genome",
+  "counts": {
+    "C": 118,
+    "S": 115,
+    "D": 3,
+    "F": 3,
+    "M": 3
+  },
+  "busco_version": "6.0.0",
+  "is_demo": true,
   "run_parameters": {
-    "input": "<OUTPUT_DIR>/demo_assembly.fna",
-    "output": "<OUTPUT_DIR>",
+    "input": "demo_assembly.fna",
+    "output": "demo_output",
+    "busco_dir": null,
     "demo": true,
     "demo_live": false,
     "mode": "genome",
@@ -853,6 +829,7 @@ Duplication rate of 2.1% is within expected range.
     "auto_lineage_euk": false,
     "auto_lineage_prok": false,
     "cpu": 4,
+    "timeout": 86400,
     "download_path": null,
     "organism": null
   }

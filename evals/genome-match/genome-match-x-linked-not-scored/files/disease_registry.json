@@ -1,0 +1,11 @@
+{
+  "diseases": {
+    "SIM-X1": {
+      "inheritance": "x_linked_recessive",
+      "required_genotype": {
+        "DIS_X1": "alt/alt"
+      },
+      "severity": "severe"
+    }
+  }
+}

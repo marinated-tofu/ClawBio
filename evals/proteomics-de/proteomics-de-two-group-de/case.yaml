@@ -1,0 +1,8 @@
+schema_version: '1.1'
+name: proteomics-de-two-group-de
+expected_outcome: |
+  300 synthetic proteins, of which the twelve named P0000 to P0011 were given a 2.5 log2 increase in the
+  treated samples and nothing else was changed. Those twelve should come out as the upregulated set, with
+  a log2 fold change near 2.5. The input files are synthetic: intensities drawn from a log-normal around 2^26 with a 0.25 log2 standard deviation, so only the proteins given a deliberate 2.5 log2 shift differ. The statistics are the pooled t-test (df = n1 + n2 - 2) and the Perseus s0 curve (Tusher 2001; Giai Gianetto 2016, PMID 27272648, on what s0 at a given alpha is not).
+context:
+  scaffold_script: place-files.sh

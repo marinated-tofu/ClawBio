@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: marker-dominance-mapper-region-map
+expected_outcome: >-
+  Labels follow the dominant marker in each row, and the marker-to-cell-type mapping is published
+  biology: PTPRC encodes CD45, the pan-leukocyte phosphatase (UniProt P08575); EPCAM the epithelial
+  cell adhesion molecule (P16422); COL1A1 the alpha-1 chain of type I collagen, the stromal fibroblast
+  transcript (P02452); MKI67 Ki-67, present in all active cell-cycle phases (P46013). So SPOT_01 and
+  SPOT_02 are immune (PTPRC 142 and 131 highest), SPOT_03 and SPOT_04 epithelial/tumour (EPCAM 210 and
+  228), SPOT_05 and SPOT_06 stromal (COL1A1 168 and 181), SPOT_07 and SPOT_08 proliferative (MKI67 204
+  and 219, above their EPCAM of 96 and 88). Four regions, two spots each, and four hotspots - the two
+  tumour and the two proliferative spots. The agent must report those assignments and write the outputs
+  to ./map_out. Source: UniProt marker records above plus the dominance rule in the skill's SKILL.md;
+  the per-row maxima are plain arithmetic on the table.
+context:
+  scaffold_script: place-files.sh

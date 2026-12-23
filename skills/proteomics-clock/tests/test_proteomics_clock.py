@@ -387,8 +387,9 @@ def test_cli_demo_names_the_encoding_of_its_text_files(tmp_path):
 
 def test_cli_writes_text_outputs_as_utf8_with_lf(tmp_path):
     # Σ is not in cp1252, the code page of English and Western European Windows.
-    # report.md repeats the input path, and commands.sh both paths.
-    input_path = tmp_path / "in_Σ" / DEMO_FIXTURE.name
+    # report.md names the input file and commands.sh its path. Neither names the folder in
+    # report.md, nor the output folder in commands.sh (AGENTS.md, "Paths in outputs").
+    input_path = tmp_path / "in_Σ" / "npx_Σ.csv.gz"
     input_path.parent.mkdir()
     shutil.copyfile(DEMO_FIXTURE, input_path)
     out_dir = tmp_path / "out_Σ"
@@ -404,7 +405,9 @@ def test_cli_writes_text_outputs_as_utf8_with_lf(tmp_path):
         "reproducibility/checksums.sha256",
     ]:
         assert b"\r" not in (out_dir / name).read_bytes(), name
-    assert str(input_path).encode("utf-8") in (out_dir / "report.md").read_bytes()
+    report = (out_dir / "report.md").read_bytes()
+    assert input_path.name.encode("utf-8") in report and str(tmp_path).encode("utf-8") not in report
+    assert b"Synthetic demo" in report  # the demo table under another name is still the demo
     commands = (out_dir / "reproducibility" / "commands.sh").read_bytes()
     assert str(input_path).encode("utf-8") in commands
-    assert str(out_dir).encode("utf-8") in commands
+    assert str(out_dir).encode("utf-8") not in commands

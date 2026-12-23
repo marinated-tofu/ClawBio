@@ -1,0 +1,7 @@
+schema_version: '1.1'
+name: prs-applicability-gate-supported-is-not-risk
+expected_outcome: 'SUPPORTED: all evidence is present and passes. The 88th percentile may be shown with its EUR
+  reference group. The gate never gives absolute risk (allowed_claims.absolute_risk is false), and a percentile
+  is a rank, not a probability.'
+context:
+  scaffold_script: place-files.sh

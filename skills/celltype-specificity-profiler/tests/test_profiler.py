@@ -67,23 +67,40 @@ def test_bc_constant_is_nan():
 
 
 # --------------------------- end-to-end ----------------------------------- #
+# The --demo dataset is scanpy's pbmc3k, which scanpy downloads from exampledata.scverse.org on
+# first use. A sandbox with no route to that host cannot run the demo at all, so these three tests
+# skip on that one failure and still fail on every other: a broken demo must not look like a
+# blocked download.
+_DOWNLOAD_MARKERS = (
+    "exampledata.scverse.org",
+    "Name or service not known",
+    "Temporary failure in name resolution",
+    "connect_rejected",
+    "Max retries exceeded",
+    "Tunnel connection failed",
+    "urlopen error",
+)
+
+
+def _run_demo(*args: str) -> subprocess.CompletedProcess:
+    result = subprocess.run(
+        [sys.executable, os.path.join(SKILL_DIR, "profiler.py"), "--demo", *args],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        blob = f"{result.stdout}\n{result.stderr}"
+        if any(marker in blob for marker in _DOWNLOAD_MARKERS):
+            pytest.skip(f"pbmc3k could not be downloaded here: {result.stderr.strip()[-200:]}")
+        raise AssertionError(f"--demo failed (exit {result.returncode}):\n{blob}")
+    return result
+
+
 # --demo runs on the real, scanpy-bundled pbmc3k dataset (no synthetic fixture).
 # Default demo gene is MS4A1, a canonical B-cell marker -> highly cell-type-specific.
 def test_end_to_end_demo(tmp_path):
     out = tmp_path / "out"
-    result = subprocess.run(
-        [
-            sys.executable,
-            os.path.join(SKILL_DIR, "profiler.py"),
-            "--demo",
-            "--trial-prior",
-            "--out",
-            str(out),
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    result = _run_demo("--trial-prior", "--out", str(out))
     # stdout is valid JSON
     stdout_profile = json.loads(result.stdout)
     assert stdout_profile["skill"] == "celltype-specificity-profiler"
@@ -129,18 +146,7 @@ def test_end_to_end_demo(tmp_path):
 
 def test_demo_tau_in_expected_range(tmp_path):
     out = tmp_path / "out2"
-    subprocess.run(
-        [
-            sys.executable,
-            os.path.join(SKILL_DIR, "profiler.py"),
-            "--demo",
-            "--out",
-            str(out),
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    _run_demo("--out", str(out))
     profile = json.loads((out / "profile.json").read_text())
     # MS4A1 is B-cell restricted in pbmc3k -> very high tau.
     assert profile["tau"] >= 0.85
@@ -151,12 +157,7 @@ def test_demo_reproducibility_bundle(tmp_path):
     import hashlib
 
     out = tmp_path / "out3"
-    subprocess.run(
-        [sys.executable, os.path.join(SKILL_DIR, "profiler.py"), "--demo", "--output", str(out)],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    _run_demo("--output", str(out))
     repro = out / "reproducibility"
     for name in ("commands.sh", "environment.yml", "checksums.sha256"):
         assert (repro / name).exists(), name

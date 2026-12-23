@@ -41,6 +41,34 @@ NUMERIC_COLUMNS = REQUIRED_COLUMNS - {"sample_id", "batch"}
 OPTIONAL_NUMERIC_COLUMNS = {"fingerprint_match_pct"}
 OPTIONAL_TEXT_COLUMNS = {"expected_sex", "observed_sex"}
 
+# How a sex label is read before the two columns are compared. A sample sheet and a
+# sex-check tool rarely spell sex the same way -- one writes "F", the other "female",
+# a PLINK .fam writes 2 -- and comparing the raw strings reports a sample swap that is
+# only a spelling difference. The numeric codes are PLINK's PED/FAM coding,
+# "Sex (1=male; 2=female; other=unknown)"
+# (https://zzz.bwh.harvard.edu/plink/data.shtml); the letter, word and karyotype
+# spellings are the ones sequencing sample sheets use.
+SEX_ALIASES = {
+    "f": "female", "female": "female", "2": "female", "xx": "female",
+    "m": "male", "male": "male", "1": "male", "xy": "male",
+}
+# Anything that denotes "we do not know", rather than a sex that could disagree.
+# 0 and -9 are PLINK's unknown and missing codes.
+SEX_UNKNOWN = {"", "0", "-9", "u", "unknown", "unk", "na", "n/a", "none", "null", "."}
+
+
+def normalise_sex(value: object) -> str:
+    """Return "female", "male" or "unknown" for a sex label.
+
+    An unrecognised label is "unknown" rather than a sex of its own: a label this
+    function cannot read is absence of information, and must not be compared with a
+    label it can read, because that comparison would report a sample swap.
+    """
+    text = str(value if value is not None else "").strip().lower()
+    if text in SEX_UNKNOWN:
+        return "unknown"
+    return SEX_ALIASES.get(text, "unknown")
+
 
 def load_metrics(path: Path) -> list[dict[str, str | float]]:
     with path.open(newline="", encoding="utf-8") as handle:
@@ -85,9 +113,19 @@ def analyze_records(rows: list[dict[str, str | float]]) -> dict:
     issue_counts: dict[str, int] = {}
     for row in rows:
         issues: list[str] = []
-        expected_sex = str(row.get("expected_sex", "")).strip().lower()
-        observed_sex = str(row.get("observed_sex", "")).strip().lower()
-        if expected_sex and observed_sex and expected_sex not in {"unknown", "na"} and observed_sex not in {"unknown", "na"} and expected_sex != observed_sex:
+        expected_sex = normalise_sex(row.get("expected_sex", ""))
+        observed_sex = normalise_sex(row.get("observed_sex", ""))
+        for column, normalised in (("expected_sex", expected_sex), ("observed_sex", observed_sex)):
+            raw = str(row.get(column, "")).strip()
+            # A label that is present but unreadable would otherwise skip the sex check
+            # in silence, and the sample would read as having passed it.
+            if raw and normalised == "unknown" and raw.lower() not in SEX_UNKNOWN:
+                print(
+                    f"WARNING: sample {row['sample_id']}: {column} {raw!r} is not a recognised "
+                    "sex label; the sex check was not applied to this sample",
+                    file=sys.stderr,
+                )
+        if expected_sex != "unknown" and observed_sex != "unknown" and expected_sex != observed_sex:
             issues.append("sex_mismatch")
         if "fingerprint_match_pct" in row and float(row["fingerprint_match_pct"]) < 95.0:
             issues.append("identity_mismatch")

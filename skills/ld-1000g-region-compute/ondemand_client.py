@@ -26,14 +26,16 @@ import shutil
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Iterator
 
 import requests
 
-# 1000G GRCh38 phased genotypes (NYGC re-imputed, 2019-03-12 release).
-# These are the canonical liftover-free GRCh38 panel for LD reference work.
+# 1000G phase 3 samples called directly on GRCh38 from low-coverage and exome data by EMBL-EBI:
+# biallelic SNVs and indels, phased with SHAPEIT2 (Lowy-Gallego et al. 2019,
+# doi:10.12688/wellcomeopenres.15126.2). Not the NYGC 30x call set, and not the GRCh37 "v5b" release.
 ONEKG_VCF_URL_TEMPLATE = (
     "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/"
     "1000_genomes_project/release/20190312_biallelic_SNV_and_INDEL/"
@@ -63,8 +65,8 @@ PLINK_NOT_FOUND_HINT = (
     "Then either ensure it is on PATH or set PLINK_BIN to its absolute path."
 )
 
-PANEL_ID_DEFAULT = "1000g_phase3_v5b_grch38_basic"
-PANEL_VERSION_DEFAULT = "5b_remote_2019_03_12"
+PANEL_ID_DEFAULT = "1000g_phase3_grch38_biallelic_snv_indel"
+PANEL_VERSION_DEFAULT = "20190312"
 
 
 @dataclass
@@ -102,6 +104,7 @@ def _alpha_plink_id(variant_id: str) -> str:
     if len(parts) < 4:
         return variant_id.replace("_", ":", 3)
     chrom, pos, a, b = parts
+    chrom = chrom.removeprefix("chr")  # plink writes 1, not chr1
     a_sorted, b_sorted = sorted([a, b])
     return f"{chrom}:{pos}:{a_sorted}:{b_sorted}"
 
@@ -125,6 +128,13 @@ def _detect_plink_version(plink_bin: str) -> str:
     return line[0] if line else "unknown"
 
 
+def _write_atomic(path: Path, content: bytes) -> None:
+    """Write through a temporary file, so an interrupted run leaves no half file in the cache."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.part")
+    tmp.write_bytes(content)
+    os.replace(tmp, path)
+
+
 def _resolve_super_pop_samples(super_pop: str, cache_dir: Path) -> list[str]:
     """Fetch (or read from cache) the 1000G sample to super_pop mapping;
     return the list of sample IDs in the requested super-pop.
@@ -132,9 +142,12 @@ def _resolve_super_pop_samples(super_pop: str, cache_dir: Path) -> list[str]:
     panel_path = cache_dir / "integrated_call_samples_v3.20130502.ALL.panel"
     if not panel_path.is_file():
         cache_dir.mkdir(parents=True, exist_ok=True)
-        resp = requests.get(ONEKG_PANEL_URL, timeout=60)
-        resp.raise_for_status()
-        panel_path.write_bytes(resp.content)
+        try:
+            resp = requests.get(ONEKG_PANEL_URL, timeout=60)
+            resp.raise_for_status()
+        except requests.RequestException as e:
+            raise OnDemandLDError(f"could not download the 1000G sample list from {ONEKG_PANEL_URL}: {e!s}") from e
+        _write_atomic(panel_path, resp.content)
     samples: list[str] = []
     with panel_path.open() as f:
         reader = csv.DictReader(f, delimiter="\t")
@@ -147,6 +160,19 @@ def _resolve_super_pop_samples(super_pop: str, cache_dir: Path) -> list[str]:
             f"Valid super-pop codes: EUR, AFR, AMR, EAS, SAS."
         )
     return samples
+
+
+@contextmanager
+def _in_temp_dir() -> Iterator[None]:
+    """htslib saves a remote file's index in the working directory, and reuses one it finds there. Open remote files
+    from a throwaway directory, so that nothing is left in the user's folder and no stale index is read."""
+    before = os.getcwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        os.chdir(tmp)
+        try:
+            yield
+        finally:
+            os.chdir(before)
 
 
 def _fetch_region_vcf(
@@ -165,16 +191,18 @@ def _fetch_region_vcf(
     import pysam  # lazy import; pysam is optional for non-LD-colouring runs
 
     url = ONEKG_VCF_URL_TEMPLATE.format(chrom=chrom_bare)
-    tmp_vcf = region_vcf.with_suffix(".tmp.vcf")
+    tmp_vcf = region_vcf.with_name(f"{region_vcf.name}.{os.getpid()}.part")
     try:
         # pysam.VariantFile supports remote tabix-indexed VCFs; the .tbi at
         # the source URL is loaded transparently.
-        with pysam.VariantFile(url) as src:
+        with _in_temp_dir():
+            opened = pysam.VariantFile(url)
+        with opened as src:
             # 1000G files use bare contig names (`1`, `2`, ...), no `chr`.
             chrom_used = chrom_bare
             with tmp_vcf.open("w") as out:
                 out.write(str(src.header))
-                for rec in src.fetch(chrom_used, start_bp, end_bp):
+                for rec in src.fetch(chrom_used, max(start_bp - 1, 0), end_bp):  # pysam is 0-based, half-open
                     out.write(str(rec))
     except Exception as e:
         if tmp_vcf.exists():
@@ -184,9 +212,11 @@ def _fetch_region_vcf(
         ) from e
 
     import gzip
-    with tmp_vcf.open("rb") as f_in, gzip.open(region_vcf, "wb") as f_out:
+    tmp_gz = tmp_vcf.with_name(tmp_vcf.name + ".gz")
+    with tmp_vcf.open("rb") as f_in, gzip.open(tmp_gz, "wb") as f_out:
         shutil.copyfileobj(f_in, f_out)
     tmp_vcf.unlink()
+    os.replace(tmp_gz, region_vcf)
     return region_vcf
 
 
@@ -268,7 +298,7 @@ class OnDemand1000GLDClient:
                 for s in samples:
                     f.write(f"{s}\t{s}\n")
             out_prefix = td_path / "ld_out"
-            # 1000G GRCh38 VCFs hold rsids in the ID column, not chr:pos:ref:alt.
+            # 1000G GRCh38 VCFs have `.` in the ID column.
             # plink 1.9 `--set-missing-var-ids '@:#:$1:$2'` rewrites IDs into
             # the canonical chr:pos:ref:alt form (@=chr, #=bp, $1/$2=alleles).
             # `--set-all-var-ids` (plink2's spelling) is NOT available in 1.9;
@@ -293,6 +323,8 @@ class OnDemand1000GLDClient:
                 "--vcf", str(region_vcf),
                 "--keep", str(keep_path),
                 "--set-missing-var-ids", "@:#:$1:$2",
+                # plink cuts allele names in new ids at 23 letters, so a longer indel would never match.
+                "--new-id-max-allele-len", "10000",
                 "--extract", str(extract_path),
                 "--r2",
                 "--ld-snp", lead_panel,
@@ -341,6 +373,12 @@ class OnDemand1000GLDClient:
                     f"stdout (truncated): {(proc.stdout or '')[:1000]}"
                 )
             pairs = _parse_ld(ld_path, lead_panel, notes)
+            if lead_panel not in ot_form_by_plink:  # plink also reports the lead with itself
+                pairs = [p for p in pairs if p.partner_variant_id != lead_panel]
+            absent = [p for pf, p in ot_form_by_plink.items() if pf not in {x.partner_variant_id for x in pairs}]
+            if absent:
+                notes.append(f"{len(absent)} partner(s) without r²: outside the window, not in the panel, or not varying "
+                             f"in {self.super_pop}: {', '.join(absent[:20])}{' ...' if len(absent) > 20 else ''}")
             for p in pairs:
                 p.partner_variant_id = ot_form_by_plink.get(
                     p.partner_variant_id, p.partner_variant_id.replace(":", "_", 3)
@@ -388,6 +426,9 @@ def _parse_ld(path: Path, lead: str, notes: list[str]) -> list[OnDemandLDPair]:
             try:
                 r2 = float(r2_str)
             except ValueError:
+                continue
+            if r2 != r2:  # nan: a variant that does not vary in these samples
+                notes.append(f"missing r² for partner {partner}")
                 continue
             out.append(OnDemandLDPair(partner_variant_id=partner, r2=r2))
     return out

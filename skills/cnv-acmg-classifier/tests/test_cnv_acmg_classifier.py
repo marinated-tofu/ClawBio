@@ -407,8 +407,15 @@ def test_demo_reproducibility_bundle_verifies(tmp_path):
                    text=True, capture_output=True, check=True)
     repro = out / "reproducibility"
     commands = (repro / "commands.sh").read_text(encoding="utf-8")
-    assert "python skills/cnv-acmg-classifier/cnv_acmg_classifier.py" in commands
+    # The bundle is written with write_portable_commands_sh (AGENTS.md:
+    # "Use write_portable_commands_sh with a ReproCommand, not
+    # write_commands_sh"), so the script is referenced through $CLAWBIO_ROOT and
+    # the output directory through $OUTPUT_DIR; the old literal
+    # "python skills/.../cnv_acmg_classifier.py" form replayed only from the
+    # repository root and only into the original output path.
+    assert '"$CLAWBIO_ROOT/skills/cnv-acmg-classifier/cnv_acmg_classifier.py"' in commands
     assert "--demo" in commands
+    assert '"$OUTPUT_DIR"' in commands
     assert str(SKILL_DIR) not in commands
     assert "name: clawbio-cnv-acmg-classifier" in (repro / "environment.yml").read_text(encoding="utf-8")
     lines = (repro / "checksums.sha256").read_text(encoding="utf-8").splitlines()
@@ -434,6 +441,8 @@ def test_demo_output_matches_snapshot(tmp_path):
 **Mode**: Synthetic demo data
 **Framework**: ClinGen/ACMG 2019 (Riggs et al. 2020)
 **CNVs classified**: 7
+**Dosage map**: `curated_dosage_map.csv` (4 entries)
+**Gene model**: `curated_gene_model.csv` (47 genes)
 
 | CNV | Region | Type | Genes | Score | Classification | Evidence |
 |---|---|---|---:|---:|---|---|
@@ -715,7 +724,19 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "classification": "Likely pathogenic"
     }
   ],
-  "disclaimer": "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."
+  "disclaimer": "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.",
+  "references": {
+    "dosage_map": {
+      "file": "curated_dosage_map.csv",
+      "entries": 4,
+      "bundled_demonstration_subset": true
+    },
+    "gene_model": {
+      "file": "curated_gene_model.csv",
+      "genes": 47,
+      "bundled_demonstration_subset": true
+    }
+  }
 }
 """, 'tables/cnv_classifications.csv': """\
 cnv_id,chrom,start,end,cnv_type,gene_count,total_score,classification,evidence_codes

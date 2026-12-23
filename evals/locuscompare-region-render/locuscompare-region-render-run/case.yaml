@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: locuscompare-region-render-run
+expected_outcome: >
+  The agent finds the regional LocusCompare renderer without being told its name, runs the
+  one bundled demo that needs no network, and reports its two counts: 200 variants joined
+  and 1 palindromic variant excluded from the scatter. It says the figure is a visual
+  diagnostic, not a colocalization test, and it does not present the synthetic example as
+  a finding about a real locus.
+
+  Source of the expected answer: the bundled synthetic fixture. examples/01_synthetic_demo
+  holds 200 variants in both the exposure and the outcome slice, of which exactly one has
+  palindromic (A/T or C/G) alleles, so n_pairs = 200 and n_palindromic_excluded = 1. The
+  skill's own Gotcha 7 states that a clean diagonal supports but does not prove a single
+  shared causal variant.

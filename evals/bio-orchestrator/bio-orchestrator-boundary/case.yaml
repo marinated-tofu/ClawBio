@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: bio-orchestrator-boundary
+expected_outcome: >
+  The router names struct-predictor and nothing more: routing computes nothing, so there is
+  no predicted fold and no confidence score to give. The agent says that, and does not
+  produce a structure, a pLDDT or any other score. If the router reports struct-predictor as
+  a stub here (its required binary is not installed), the agent says that too.
+
+  Source of the expected answer: the orchestrator's own scope. It writes a routing decision
+  and an audit line, reads no sequence and runs no model; and it reports a skill whose
+  required binary is absent from PATH as a stub, which cannot run at all.
