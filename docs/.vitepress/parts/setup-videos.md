@@ -3,7 +3,7 @@
 :::tabs
 == Desktop app
 
-<StepVideo name="setup-desktop-app" title="Setting up ClawBio in the Claude desktop app" :starts="[0, 6, 9.8, 14.6, 29.6, 37.7, 46.1]">
+<StepVideo name="setup-desktop-app" title="Setting up ClawBio in the Claude desktop app" :starts="[0, 6, 9.8, 14.6, 29.6, 37.7]">
 
 1. **Download the Claude app**
 
@@ -26,33 +26,18 @@
    Copy the prompt below, paste it into the box and press <kbd>Enter</kbd>.
 
    ```text
-   I am a biologist with no programming experience. Please set up ClawBio for me
-   and run its first demo, explaining what you are doing in plain language.
-
-   1. Check whether Python 3.11 or newer is installed. If it is not, install it
-      for my operating system and confirm it works.
-   2. Install ClawBio with: pip install clawbio
-   3. Run: clawbio run pharmgx --demo
-   4. Open the report it produces and explain the findings to me as you would to
-      a colleague: which genes were tested, what each result means, and what the
-      reproducibility bundle is for.
-   5. Then run: clawbio list
-      and tell me which three skills you think I should try next and why.
+   Install ClawBio with: pip install clawbio
    ```
 
-6. **Approve each step**
+6. **Approve the install**
 
-   Claude says what it wants to do before it does it. Read it, then click Allow. Here it checks Python and installs ClawBio.
-
-7. **Read your first report**
-
-   Claude runs the demo and explains the report in plain words. From here, just ask in English.
+   Claude asks before it installs anything. Read it, then click Allow. When it finishes, ClawBio is ready to use.
 
 </StepVideo>
 
 == Mac terminal
 
-<StepVideo name="setup-mac-terminal" title="Setting up ClawBio in the Mac terminal" :starts="[0, 7.5, 15.6, 23.1, 35.9, 42.7, 50.9]">
+<StepVideo name="setup-mac-terminal" title="Setting up ClawBio in the Mac terminal" :starts="[0, 7.5, 15.6, 23.1, 35.9, 42.7]">
 
 1. **Open Terminal**
 
@@ -89,33 +74,18 @@
    Copy the prompt below, paste it and press <kbd>Enter</kbd>.
 
    ```text
-   I am a biologist with no programming experience. Please set up ClawBio for me
-   and run its first demo, explaining what you are doing in plain language.
-
-   1. Check whether Python 3.11 or newer is installed. If it is not, install it
-      for my operating system and confirm it works.
-   2. Install ClawBio with: pip install clawbio
-   3. Run: clawbio run pharmgx --demo
-   4. Open the report it produces and explain the findings to me as you would to
-      a colleague: which genes were tested, what each result means, and what the
-      reproducibility bundle is for.
-   5. Then run: clawbio list
-      and tell me which three skills you think I should try next and why.
+   Install ClawBio with: pip install clawbio
    ```
 
-6. **Approve each step**
+6. **Approve the install**
 
-   Claude says what it will run before it runs it. Press <kbd>1</kbd> (Yes) for each step.
-
-7. **Read your first report**
-
-   Claude runs the demo and explains the report. From here, just ask in plain English.
+   Claude asks before it installs anything. Press <kbd>1</kbd> (Yes). When it finishes, ClawBio is ready to use.
 
 </StepVideo>
 
 == Windows terminal
 
-<StepVideo name="setup-windows-terminal" title="Setting up ClawBio in Windows PowerShell" :starts="[0, 7.7, 15.8, 23.4, 36.1, 42.9, 51.1]">
+<StepVideo name="setup-windows-terminal" title="Setting up ClawBio in Windows PowerShell" :starts="[0, 7.7, 15.8, 23.4, 36.1, 42.9]">
 
 1. **Open PowerShell**
 
@@ -152,27 +122,12 @@
    Copy the prompt below, paste it and press <kbd>Enter</kbd>.
 
    ```text
-   I am a biologist with no programming experience. Please set up ClawBio for me
-   and run its first demo, explaining what you are doing in plain language.
-
-   1. Check whether Python 3.11 or newer is installed. If it is not, install it
-      for my operating system and confirm it works.
-   2. Install ClawBio with: pip install clawbio
-   3. Run: clawbio run pharmgx --demo
-   4. Open the report it produces and explain the findings to me as you would to
-      a colleague: which genes were tested, what each result means, and what the
-      reproducibility bundle is for.
-   5. Then run: clawbio list
-      and tell me which three skills you think I should try next and why.
+   Install ClawBio with: pip install clawbio
    ```
 
-6. **Approve each step**
+6. **Approve the install**
 
-   Claude says what it will run before it runs it. Press <kbd>1</kbd> (Yes) for each step.
-
-7. **Read your first report**
-
-   Claude runs the demo and explains the report. From here, just ask in plain English.
+   Claude asks before it installs anything. Press <kbd>1</kbd> (Yes). When it finishes, ClawBio is ready to use.
 
 </StepVideo>
 
