@@ -112,8 +112,8 @@ def test_expected_from_record_reads_info_and_id():
 def test_run_classification_hard_abstains_on_identity_mismatch():
     """A demo record asserting a protein change that does not match the resolved
     evidence must come back abstained, not classified."""
-    cache_key = "chr17:43045684:AG:A"  # BRCA1 demo variant (frameshift)
-    chrom, pos, ref, alt = "chr17", 43045684, "AG", "A"
+    cache_key = "chr17:43057062:T:TG"  # BRCA1 c.5266dup, the demo's frameshift
+    chrom, pos, ref, alt = "chr17", 43057062, "T", "TG"
     rec = VcfRecord(chrom=chrom, pos=pos, id=".", ref=ref, alt=alt,
                     qual=".", filt="PASS",
                     info={"GENE": "BRCA1", "EXPECTED_HGVSP": "p.Thr67Ile"})

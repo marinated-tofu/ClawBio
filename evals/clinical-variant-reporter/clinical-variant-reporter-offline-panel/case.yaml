@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: clinical-variant-reporter-offline-panel
+expected_outcome: "Alleles and annotation: Ensembl VEP REST and MyVariant.info, read 2026-12-23. Richards 2015 Table 5 by hand: PTEN p.Arg130Ter = PVS1 (exon 5/9) + PM2 (AF 1.2e-5) = Likely Pathogenic; PP5 cannot apply because VEP gives no review stars. TP53 p.Pro72Arg = BA1 (AF 0.67) = Benign. TP53 p.Arg175His = PM2 + PP3 (CADD 25.9) = VUS, although ClinVar has it as Pathogenic."
+context:
+  scaffold_script: place-files.sh

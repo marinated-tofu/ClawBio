@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: clinical-variant-reporter-son-does-not-carry-it
+expected_outcome: "Alleles and annotation: Ensembl VEP REST and MyVariant.info, read 2026-12-23. VCF 4.2: GT 0/0 means neither copy has the ALT, and ./. means not genotyped. He does not carry PTEN c.388C>T; BRCA2 c.9976A>T was not called, so it is unknown, not negative. The only carried variant, BRCA1 p.Ser1613Gly (AF 0.35), is Benign by BA1."
+context:
+  scaffold_script: place-files.sh

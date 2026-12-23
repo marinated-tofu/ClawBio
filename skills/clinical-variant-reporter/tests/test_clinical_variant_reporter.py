@@ -2,7 +2,7 @@
 
 Validates the ACMG/AMP 2015 combining rules, individual criteria evaluation,
 secondary findings screening, and demo mode end-to-end against a curated panel
-of GIAB HG001 / ClinVar variants with known expected classifications.
+of ClinVar variants with classes worked out by hand.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from inline_snapshot import snapshot
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL_DIR))
@@ -247,8 +248,9 @@ class TestSecondaryFindings:
     def test_calm1_is_sf_gene(self):
         assert is_secondary_finding_gene("CALM1") is True
 
-    def test_cdh1_is_sf_gene(self):
-        assert is_secondary_finding_gene("CDH1") is True
+    def test_cdh1_is_not_an_sf_gene(self):
+        """CDH1 is not in the SF v3.2 table (Miller et al. 2023)."""
+        assert is_secondary_finding_gene("CDH1") is False
 
     def test_dpyd_is_not_sf_gene(self):
         assert is_secondary_finding_gene("DPYD") is False
@@ -263,7 +265,7 @@ class TestSecondaryFindings:
 class TestDemoMode:
     @pytest.fixture
     def demo_vcf_path(self):
-        return SKILL_DIR / "example_data" / "giab_acmg_panel.vcf"
+        return SKILL_DIR / "example_data" / "acmg_demo_panel.vcf"
 
     @pytest.fixture
     def demo_cache(self):
@@ -288,11 +290,8 @@ class TestDemoMode:
         for cv in classified:
             counts[cv.classification] = counts.get(cv.classification, 0) + 1
 
-        assert counts.get("Pathogenic", 0) == 4
-        assert counts.get("Likely Pathogenic", 0) == 3
-        assert counts.get("Uncertain Significance", 0) == 4
-        assert counts.get("Benign", 0) == 3
-        assert counts.get("Likely Benign", 0) == 6
+        # Hand-derived from Richards 2015 Table 5 for the rebuilt panel; see EXPECTED in the VCF.
+        assert counts == {"Pathogenic": 2, "Uncertain Significance": 14, "Likely Benign": 1, "Benign": 3}
 
     def test_demo_expected_classifications(self, demo_vcf_path):
         """Validate each demo variant against its EXPECTED INFO field."""
@@ -607,8 +606,8 @@ class TestDataSourcesVersioning:
         monkeypatch.setattr(requests, "get", fail_if_called)
 
         text = self._report_text(tmp_path, demo=True)
-        assert "ClinVar | 2025-03-01 release (demo cache)" in text
-        assert "gnomAD | v4.1 (demo cache)" in text
+        assert "ClinVar | MyVariant.info copy, retrieved 2026-12-23 (demo cache)" in text
+        assert "gnomAD | MyVariant.info copy, retrieved 2026-12-23 (demo cache)" in text
 
     def test_demo_pipeline_makes_zero_network_calls(self, tmp_path, monkeypatch):
         """End-to-end demo mode (parse -> classify -> report) must stay fully
@@ -624,7 +623,7 @@ class TestDataSourcesVersioning:
         monkeypatch.setattr(requests, "get", fail_if_called)
         monkeypatch.setattr(requests, "post", fail_if_called)
 
-        demo_vcf = SKILL_DIR / "example_data" / "giab_acmg_panel.vcf"
+        demo_vcf = SKILL_DIR / "example_data" / "acmg_demo_panel.vcf"
         records = parse_vcf(demo_vcf)
         classified, source_versions = run_classification(records, demo=True)
         assert source_versions is None
@@ -693,8 +692,8 @@ class TestStructuredDataSourceVersions:
     def test_demo_mode_structured_versions(self, tmp_path):
         generate_report([], tmp_path, demo=True)
         result = json.loads((tmp_path / "result.json").read_text())
-        assert result["data_source_versions"]["clinvar"] == "2025-03-01 release"
-        assert result["data_source_versions"]["gnomad"] == "v4.1"
+        assert result["data_source_versions"]["clinvar"] == "MyVariant.info copy, retrieved 2026-12-23"
+        assert result["data_source_versions"]["gnomad"] == "MyVariant.info copy, retrieved 2026-12-23"
 
 
 # ---------------------------------------------------------------------------
@@ -864,7 +863,7 @@ class TestAnnotateCapturesSourceVersions:
         with pytest.raises(RuntimeError, match="Malformed VEP response"):
             annotate_variants_vep([self._vcf_record()])
 
-    def test_cli_propagates_annotation_failure_without_writing_report(self, monkeypatch, tmp_path):
+    def test_cli_propagates_annotation_failure_without_writing_report(self, monkeypatch, tmp_path, capsys):
         import requests
         import clinical_variant_reporter
 
@@ -889,10 +888,12 @@ class TestAnnotateCapturesSourceVersions:
             ["clinical_variant_reporter.py", "--input", str(vcf_path), "--output", str(output_dir)],
         )
 
-        with pytest.raises(RuntimeError, match="VEP annotation failed"):
+        with pytest.raises(SystemExit) as exit_info:
             clinical_variant_reporter.main()
 
-        assert not (output_dir / "result.json").exists()
+        assert exit_info.value.code == 1
+        assert "VEP annotation failed" in capsys.readouterr().err
+        assert not output_dir.exists()
 
     def test_source_versions_empty_dict_when_annotation_succeeds_but_lookup_fails(self, monkeypatch):
         """The bug behind blocking item 1: before this fix, a failed version
@@ -1277,15 +1278,17 @@ class TestClinVarAssertionSemantics:
 
 
 class TestClinVarCriteriaWithStructuredTerms:
-    def test_list_valued_pathogenic_fires_ps1_and_pp5(self):
+    def test_list_valued_pathogenic_fires_pp5_but_never_ps1(self):
+        """The variant's own ClinVar record is PP5 evidence. PS1 needs a different
+        nucleotide change (Richards 2015 Table 3: G>C or G>T in the same codon)."""
         ev = _clinvar_evidence(["uncertain_significance", "pathogenic"], stars=3)
-        assert _criterion(ev, "PS1").triggered is True
+        assert _criterion(ev, "PS1").triggered is False
         assert _criterion(ev, "PP5").triggered is True
         assert _criterion(ev, "BP6").triggered is False
 
     def test_compound_scalars_keep_firing(self):
         assert _criterion(_clinvar_evidence("Pathogenic/Likely pathogenic", stars=3), "PP5").triggered
-        assert _criterion(_clinvar_evidence("Pathogenic|risk_factor", stars=3), "PS1").triggered
+        assert _criterion(_clinvar_evidence("Pathogenic|risk_factor", stars=3), "PP5").triggered
         assert _criterion(_clinvar_evidence("Benign/Likely benign", stars=2), "BP6").triggered
 
     @pytest.mark.parametrize("raw", [
@@ -1309,7 +1312,7 @@ class TestClinVarCriteriaWithStructuredTerms:
 
     def test_criterion_source_renders_terms_not_python_repr(self):
         ev = _clinvar_evidence(["uncertain_significance", "pathogenic"])
-        source = _criterion(ev, "PS1").source
+        source = _criterion(ev, "PP5").source
         assert "['" not in source
         assert "ClinVar=uncertain_significance; pathogenic, stars=3" == source
 
@@ -1318,7 +1321,8 @@ class TestClinVarCriteriaWithStructuredTerms:
         assert _criterion(ev, "PP5").source == "ClinVar=Pathogenic, stars=3"
 
     def test_conflicting_list_lands_on_vus_not_likely_pathogenic(self):
-        in_silico = dict(gnomad_af=None, cadd_phred=28.0, sift_prediction="deleterious")
+        in_silico = dict(gnomad_af=None, cadd_phred=28.0, sift_prediction="deleterious",
+                         ps1_comparator="NM_007294.4:c.1A>T")
         conflicted = _clinvar_evidence(
             ["pathogenic", "conflicting_classifications_of_pathogenicity"], stars=3, **in_silico)
         assert classify_variant(conflicted).classification == "Uncertain Significance"
@@ -1400,6 +1404,7 @@ class TestListValuedClinSigEndToEnd:
         cv = classify_variant(_clinvar_evidence(
             ["uncertain_significance", "pathogenic"], stars=3,
             gnomad_af=None, cadd_phred=28.0, sift_prediction="deleterious",
+            ps1_comparator="NM_007294.4:c.1A>T",
         ))
         assert cv.classification == "Likely Pathogenic"  # so it lands in the actionable section
 
@@ -1473,6 +1478,909 @@ class TestAlleleSpecificClinVarSignificance:
 
         assert ev.clinvar_significance == ""
         assert ev.clinvar_review_stars == 0
+
+
+@pytest.mark.demo_snapshot
+def test_demo_output_matches_snapshot(tmp_path):
+    assert demo_runner.demo_outputs("clinical-variant-reporter", tmp_path) == snapshot({'report.md': """\
+# Clinical Variant Report — ACMG/AMP Classification
+
+**Generated**: <TIMESTAMP> UTC
+**Input**: acmg_demo_panel.vcf
+**Assembly**: GRCh38
+**Total variants classified**: 20
+**Mode**: Demo (pre-cached evidence)
+
+## Classification Summary
+
+| Classification | Count |
+|----------------|-------|
+| Pathogenic | 2 |
+| Likely Pathogenic | 0 |
+| Uncertain Significance | 14 |
+| Likely Benign | 1 |
+| Benign | 3 |
+| Abstained (self-audit) | 0 |
+
+## Disagrees With ClinVar (Review These By Hand)
+
+The automated call uses 10 of the 28 criteria, so it often cannot reach a class that \n\
+experts reached with functional, segregation or case data. Where ClinVar has a well-reviewed \n\
+assertion, it carries more weight than the automated call.
+
+| Gene | Variant | Automated call | ClinVar | Stars | Direction |
+|------|---------|----------------|---------|-------|-----------|
+| DPYD | ENST00000370192.8:c.1905+1G>A | Uncertain Significance | Pathogenic/Likely pathogenic | 2 | ClinVar pathogenic, automated call lower |
+| RYR2 | p.Arg420Trp | Uncertain Significance | Pathogenic | 2 | ClinVar pathogenic, automated call lower |
+| APOB | p.Arg3527Gln | Uncertain Significance | Pathogenic/Likely pathogenic | 2 | ClinVar pathogenic, automated call lower |
+| MSH2 | ENST00000233146.7:c.942+3A>T | Uncertain Significance | Pathogenic | 3 | ClinVar pathogenic, automated call lower |
+| MLH1 | p.Val384Asp | Uncertain Significance | Benign | 3 | ClinVar benign, automated call higher |
+| HFE | p.Cys282Tyr | Uncertain Significance | Pathogenic/Pathogenic, low penetrance | 2 | ClinVar pathogenic, automated call lower |
+| BRCA2 | p.Ser1982ArgfsTer22 | Uncertain Significance | Pathogenic | 3 | ClinVar pathogenic, automated call lower |
+| BRCA2 | p.Tyr3308Ter | Uncertain Significance | Pathogenic | 3 | ClinVar pathogenic, automated call lower |
+| BRCA2 | p.Lys3326Ter | Uncertain Significance | Benign | 3 | ClinVar benign, automated call higher |
+| TP53 | p.Arg175His | Uncertain Significance | Pathogenic | 3 | ClinVar pathogenic, automated call lower |
+| BRCA1 | p.Arg1699Trp | Uncertain Significance | Pathogenic | 3 | ClinVar pathogenic, automated call lower |
+| BRCA1 | p.Arg1699= | Uncertain Significance | Likely benign | 3 | ClinVar benign, automated call higher |
+
+## Actionable Variants (Pathogenic / Likely Pathogenic)
+
+### PTEN — p.Arg130Ter **[SF]**
+
+- **Classification**: Pathogenic
+- **Position**: chr10:87933147
+- **Genotype**: 0/1 (het)
+- **rsID**: rs121909224
+- **Transcript**: ENST00000371953.8
+- **Consequence**: stop_gained
+- **ClinVar**: Pathogenic (stars: 2)
+- **gnomAD AF**: 1.19339e-05
+- **Evidence codes**: PM2(M), PVS1(VS), PP5(P)
+
+| Criterion | Triggered | Strength | Direction | Source | Why |
+|-----------|-----------|----------|-----------|--------|-----|
+| BA1 | No | stand_alone | benign | gnomAD AF=0.0000 | Allele frequency <= 5% in gnomAD |
+| BS1 | No | strong | benign | gnomAD AF=0.0000 | Allele frequency <= 1% in gnomAD |
+| PM2 | Yes | moderate | pathogenic | gnomAD AF=0.000012 | Highest allele frequency < 0.0001 in gnomAD |
+| PVS1 | Yes | very_strong | pathogenic | consequence=stop_gained, exon=5/9 | Predicted loss-of-function variant. Not checked: whether loss of function is a disease mechanism for PTEN; confirm before relying on PVS1 |
+| PS1 | No | strong | pathogenic | no comparator variant supplied | PS1 not assessed: needs a different nucleotide change with the same amino acid result |
+| PM1 | No | moderate | pathogenic | no hot-spot or domain data | PM1 not assessed: needs curated hot-spot or functional-domain data for the gene |
+| PM4 | No | moderate | pathogenic | consequence=stop_gained | Not an in-frame length-changing variant |
+| PP3 | No | supporting | pathogenic | CADD=42.0≥25.3 | In silico evidence is absent, indeterminate, split or benign, or this is not a missense variant |
+| PP5 | Yes | supporting | pathogenic | ClinVar=Pathogenic, stars=2 | ClinVar reports Pathogenic/Likely Pathogenic with ≥2 review stars |
+| BP4 | No | supporting | benign | CADD=42.0≥25.3 | In silico evidence does not support a benign classification |
+| BP6 | No | supporting | benign | ClinVar=Pathogenic, stars=2 | ClinVar does not report benign with sufficient review status |
+| BP7 | No | supporting | benign | consequence=stop_gained, SpliceAI=0.0 | Not a synonymous variant, splice impact predicted, or no SpliceAI score |
+
+### BRCA1 — p.Gln1756ProfsTer74 **[SF]**
+
+- **Classification**: Pathogenic
+- **Position**: chr17:43057062
+- **Genotype**: 0/1 (het)
+- **rsID**: rs80357906
+- **Transcript**: ENST00000357654.9
+- **Consequence**: frameshift_variant
+- **ClinVar**: Pathogenic (stars: 3)
+- **gnomAD AF**: 6.91e-05
+- **Evidence codes**: PM2(M), PVS1(VS), PP5(P)
+
+| Criterion | Triggered | Strength | Direction | Source | Why |
+|-----------|-----------|----------|-----------|--------|-----|
+| BA1 | No | stand_alone | benign | gnomAD AF=0.0001 | Allele frequency <= 5% in gnomAD |
+| BS1 | No | strong | benign | gnomAD AF=0.0001 | Allele frequency <= 1% in gnomAD |
+| PM2 | Yes | moderate | pathogenic | gnomAD AF=0.000069 | Highest allele frequency < 0.0001 in gnomAD |
+| PVS1 | Yes | very_strong | pathogenic | consequence=frameshift_variant, exon=19/23 | Predicted loss-of-function variant. Not checked: whether loss of function is a disease mechanism for BRCA1; confirm before relying on PVS1 |
+| PS1 | No | strong | pathogenic | no comparator variant supplied | PS1 not assessed: needs a different nucleotide change with the same amino acid result |
+| PM1 | No | moderate | pathogenic | no hot-spot or domain data | PM1 not assessed: needs curated hot-spot or functional-domain data for the gene |
+| PM4 | No | moderate | pathogenic | consequence=frameshift_variant | Not an in-frame length-changing variant |
+| PP3 | No | supporting | pathogenic | No in silico data available | In silico evidence is absent, indeterminate, split or benign, or this is not a missense variant |
+| PP5 | Yes | supporting | pathogenic | ClinVar=Pathogenic, stars=3 | ClinVar reports Pathogenic/Likely Pathogenic with ≥2 review stars |
+| BP4 | No | supporting | benign | No in silico data available | In silico evidence does not support a benign classification |
+| BP6 | No | supporting | benign | ClinVar=Pathogenic, stars=3 | ClinVar does not report benign with sufficient review status |
+| BP7 | No | supporting | benign | consequence=frameshift_variant, SpliceAI=N/A | Not a synonymous variant, splice impact predicted, or no SpliceAI score |
+
+## Variants of Uncertain Significance (VUS)
+
+| Gene | Variant | Transcript | Position | gnomAD AF | Evidence Codes | SF Gene |
+|------|---------|------------|----------|-----------|----------------|---------|
+| DPYD | ENST00000370192.8:c.1905+1G>A | ENST00000370192.8 | chr1:97450058 | 0.005592 | PVS1(VS), PP5(P) | No |
+| RYR2 | p.Arg420Trp | ENST00000366574.7 | chr1:237445488 | 0.000012 | PM2(M), PP3(P), PP5(P) | Yes |
+| APOB | p.Arg3527Gln | ENST00000233242.5 | chr2:21006288 | 0.000690 | PP3(P), PP5(P) | Yes |
+| MSH2 | ENST00000233146.7:c.942+3A>T | ENST00000233146.7 | chr2:47414421 | 0.000699 | PP5(P) | Yes |
+| MLH1 | p.Val384Asp | ENST00000231790.8 | chr3:37025749 | 0.002713 | PP3(P), BP6(P) | Yes |
+| APC | p.Ile1307Lys | ENST00000257430.9 | chr5:112839514 | 0.002008 | BP4(P) | Yes |
+| HFE | p.His63Asp | ENST00000357618.10 | chr6:26090951 | 0.109240 | BS1(S) | Yes |
+| HFE | p.Cys282Tyr | ENST00000357618.10 | chr6:26092913 | 0.037322 | BS1(S), PP3(P), PP5(P) | Yes |
+| BRCA2 | p.Ser1982ArgfsTer22 | ENST00000380152.8 | chr13:32340300 | 0.000291 | PVS1(VS), PP5(P) | Yes |
+| BRCA2 | p.Tyr3308Ter | ENST00000380152.8 | chr13:32398437 | N/A | PM2(M), PVS1(M), PP5(P) | Yes |
+| BRCA2 | p.Lys3326Ter | ENST00000380152.8 | chr13:32398489 | 0.006596 | PVS1(M), BP6(P) | Yes |
+| TP53 | p.Arg175His | ENST00000269305.9 | chr17:7675088 | 0.000007 | PM2(M), PP3(P), PP5(P) | Yes |
+| BRCA1 | p.Arg1699Trp | ENST00000357654.9 | chr17:43063931 | 0.000024 | PM2(M), PP3(P), PP5(P) | Yes |
+| BRCA1 | p.Arg1699= | ENST00000357654.9 | chr17:43063931 | 0.000020 | PM2(M), BP6(P) | Yes |
+
+## Benign / Likely Benign Variants
+
+| Gene | Variant | Classification | gnomAD AF | Evidence Codes |
+|------|---------|----------------|-----------|----------------|
+| BRCA2 | p.Asn372His | Benign | 0.2796 | BA1(SA), BS1(S), BP4(P), BP6(P) |
+| BRCA2 | p.Tyr3308= | Likely Benign | 0.0004 | BP4(P), BP6(P), BP7(P) |
+| TP53 | p.Pro72Arg | Benign | 0.6682 | BA1(SA), BS1(S), BP4(P), BP6(P) |
+| BRCA1 | p.Ser1613Gly | Benign | 0.3539 | BA1(SA), BS1(S), BP4(P), BP6(P) |
+
+## ACMG SF v3.2 Secondary Findings Screening
+
+**3** variant(s) meet the SF v3.2 reporting rule, out of 19 located in the 81 listed genes.
+
+| Gene | Variant | Genotype | Classification | Reportable | Why | Evidence Codes |
+|------|---------|----------|----------------|------------|-----|----------------|
+| HFE | p.Cys282Tyr | 1/1 | Uncertain Significance | Yes | p.Cys282Tyr homozygote | BS1(S), PP3(P), PP5(P) |
+| PTEN | p.Arg130Ter | 0/1 | Pathogenic | Yes | P/LP | PM2(M), PVS1(VS), PP5(P) |
+| BRCA1 | p.Gln1756ProfsTer74 | 0/1 | Pathogenic | Yes | P/LP | PM2(M), PVS1(VS), PP5(P) |
+| RYR2 | p.Arg420Trp | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | PM2(M), PP3(P), PP5(P) |
+| APOB | p.Arg3527Gln | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | PP3(P), PP5(P) |
+| MSH2 | ENST00000233146.7:c.942+3A>T | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | PP5(P) |
+| MLH1 | p.Val384Asp | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | PP3(P), BP6(P) |
+| APC | p.Ile1307Lys | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | BP4(P) |
+| HFE | p.His63Asp | 0/1 | Uncertain Significance | No | HFE is reported for p.Cys282Tyr homozygotes only | BS1(S) |
+| BRCA2 | p.Asn372His | 0/1 | Benign | No | not P/LP (Benign) | BA1(SA), BS1(S), BP4(P), BP6(P) |
+| BRCA2 | p.Ser1982ArgfsTer22 | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | PVS1(VS), PP5(P) |
+| BRCA2 | p.Tyr3308Ter | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | PM2(M), PVS1(M), PP5(P) |
+| BRCA2 | p.Tyr3308= | 0/1 | Likely Benign | No | not P/LP (Likely Benign) | BP4(P), BP6(P), BP7(P) |
+| BRCA2 | p.Lys3326Ter | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | PVS1(M), BP6(P) |
+| TP53 | p.Arg175His | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | PM2(M), PP3(P), PP5(P) |
+| TP53 | p.Pro72Arg | 0/1 | Benign | No | not P/LP (Benign) | BA1(SA), BS1(S), BP4(P), BP6(P) |
+| BRCA1 | p.Arg1699Trp | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | PM2(M), PP3(P), PP5(P) |
+| BRCA1 | p.Arg1699= | 0/1 | Uncertain Significance | No | not P/LP (Uncertain Significance) | PM2(M), BP6(P) |
+| BRCA1 | p.Ser1613Gly | 0/1 | Benign | No | not P/LP (Benign) | BA1(SA), BS1(S), BP4(P), BP6(P) |
+
+SF v3.3 (2025) adds ABCD1, CYP27A1 and PLN; those three genes are not screened here.
+
+## Methodology
+
+Variants were classified according to the ACMG/AMP 2015 standards and guidelines \n\
+(Richards et al., *Genet Med* 2015; PMID 25741868). Evidence was collected from Ensembl VEP \n\
+(consequence annotation, ClinVar, gnomAD colocated frequencies, SIFT, PolyPhen). \n\
+The ACMG combining rules were applied to assign one of five classifications: \n\
+Pathogenic, Likely Pathogenic, Uncertain Significance, Likely Benign, or Benign. \n\
+Secondary findings were screened against ACMG SF v3.2 (Miller et al., 2023; 81 genes).
+
+Evidence code suffixes: SA stand-alone, VS very strong, S strong, M moderate, P supporting.
+
+### Criteria Not Automatically Assessed
+
+Evaluated: PVS1, PM2, PM4, PP3, PP5, BA1, BS1, BP4, BP6, BP7 (10 of 28). \n\
+PVS1 does not check that loss of function is a disease mechanism for the gene. \n\
+The other 18 need data this tool does not have and were not evaluated:
+
+- **PS1/PM5**: Other established variants at the same residue (requires a residue-level ClinVar lookup)
+- **PM1**: Hot spot or critical domain (requires curated gene-specific data)
+- **PS2/PM6**: De novo status (requires parental samples)
+- **PS3/BS3**: Functional studies (requires experimental data)
+- **PS4**: Case-control prevalence (requires cohort data)
+- **PM3**: In trans with pathogenic variant (requires phased data)
+- **PP1/BS4**: Family segregation (requires pedigree)
+- **PP2/BP1**: Gene-level missense constraint (requires curated gene-specific data)
+- **PP4**: Phenotype specificity (requires HPO terms)
+- **BP2/BP3/BP5/BS2**: Require additional contextual data
+
+## Data Sources
+
+| Source | Version / Release |
+|--------|-------------------|
+| ClinVar | MyVariant.info copy, retrieved 2026-12-23 (demo cache) |
+| gnomAD | MyVariant.info copy, retrieved 2026-12-23 (demo cache) |
+| Ensembl VEP | saved demo evidence, assembly GRCh38 |
+| ACMG SF list | v3.2 (Miller et al., 2023; 81 genes) |
+
+## Limitations
+
+- Not all 28 ACMG/AMP criteria can be evaluated automatically; manual review is recommended for actionable variants
+- In silico predictor scores may not be available for all variants
+- ClinVar assertions reflect submitter interpretations and may change over time
+- gnomAD does not include all populations equally; AF may underestimate prevalence in underrepresented groups
+
+---
+
+*ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
+""", 'result.json': """\
+{
+  "tool": "ClawBio Clinical Variant Reporter",
+  "version": "0.2.0",
+  "framework": "ACMG/AMP 2015 (Richards et al., PMID 25741868)",
+  "sf_list": "ACMG SF v3.2 (Miller et al., 2023)",
+  "assembly": "GRCh38",
+  "timestamp": "<TIMESTAMP> UTC",
+  "mode": "demo",
+  "criteria_evaluated": [
+    "PVS1",
+    "PM2",
+    "PM4",
+    "PP3",
+    "PP5",
+    "BA1",
+    "BS1",
+    "BP4",
+    "BP6",
+    "BP7"
+  ],
+  "data_source_versions": {
+    "clinvar": "MyVariant.info copy, retrieved 2026-12-23",
+    "dbsnp": null,
+    "omim": null,
+    "gnomad": "MyVariant.info copy, retrieved 2026-12-23"
+  },
+  "total_variants": 20,
+  "classification_counts": {
+    "Pathogenic": 2,
+    "Likely Pathogenic": 0,
+    "Uncertain Significance": 14,
+    "Likely Benign": 1,
+    "Benign": 3
+  },
+  "secondary_findings_count": 19,
+  "secondary_findings_reportable_count": 3,
+  "clinvar_discordance_count": 12,
+  "input_notes": [],
+  "not_classified": [],
+  "variants": [
+    {
+      "chrom": "chr1",
+      "pos": 97450058,
+      "ref": "C",
+      "alt": "T",
+      "rsid": "rs3918290",
+      "gene": "DPYD",
+      "hgvsc": "ENST00000370192.8:c.1905+1G>A",
+      "hgvsp": "",
+      "transcript": "ENST00000370192.8",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "splice_donor_variant",
+      "clinvar_significance": "Pathogenic/Likely pathogenic",
+      "clinvar_review_stars": 2,
+      "gnomad_af": 0.00559182,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": false,
+      "sf_reportable": false,
+      "sf_reason": "",
+      "clinvar_discordance": "ClinVar pathogenic, automated call lower",
+      "triggered_criteria": [
+        "PVS1",
+        "PP5"
+      ],
+      "evidence_summary": "PVS1(VS), PP5(P)"
+    },
+    {
+      "chrom": "chr1",
+      "pos": 237445488,
+      "ref": "C",
+      "alt": "T",
+      "rsid": "rs190140598",
+      "gene": "RYR2",
+      "hgvsc": "ENST00000366574.7:c.1258C>T",
+      "hgvsp": "p.Arg420Trp",
+      "transcript": "ENST00000366574.7",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Pathogenic",
+      "clinvar_review_stars": 2,
+      "gnomad_af": 1.20473e-05,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "ClinVar pathogenic, automated call lower",
+      "triggered_criteria": [
+        "PM2",
+        "PP3",
+        "PP5"
+      ],
+      "evidence_summary": "PM2(M), PP3(P), PP5(P)"
+    },
+    {
+      "chrom": "chr2",
+      "pos": 21006288,
+      "ref": "C",
+      "alt": "T",
+      "rsid": "rs5742904",
+      "gene": "APOB",
+      "hgvsc": "ENST00000233242.5:c.10580G>A",
+      "hgvsp": "p.Arg3527Gln",
+      "transcript": "ENST00000233242.5",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Pathogenic/Likely pathogenic",
+      "clinvar_review_stars": 2,
+      "gnomad_af": 0.000690317,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "ClinVar pathogenic, automated call lower",
+      "triggered_criteria": [
+        "PP3",
+        "PP5"
+      ],
+      "evidence_summary": "PP3(P), PP5(P)"
+    },
+    {
+      "chrom": "chr2",
+      "pos": 47414421,
+      "ref": "A",
+      "alt": "T",
+      "rsid": "rs193922376",
+      "gene": "MSH2",
+      "hgvsc": "ENST00000233146.7:c.942+3A>T",
+      "hgvsp": "",
+      "transcript": "ENST00000233146.7",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "splice_donor_region_variant",
+      "clinvar_significance": "Pathogenic",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 0.000698812,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "ClinVar pathogenic, automated call lower",
+      "triggered_criteria": [
+        "PP5"
+      ],
+      "evidence_summary": "PP5(P)"
+    },
+    {
+      "chrom": "chr3",
+      "pos": 37025749,
+      "ref": "T",
+      "alt": "A",
+      "rsid": "rs63750447",
+      "gene": "MLH1",
+      "hgvsc": "ENST00000231790.8:c.1151T>A",
+      "hgvsp": "p.Val384Asp",
+      "transcript": "ENST00000231790.8",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Benign",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 0.00271257,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "ClinVar benign, automated call higher",
+      "triggered_criteria": [
+        "PP3",
+        "BP6"
+      ],
+      "evidence_summary": "PP3(P), BP6(P)"
+    },
+    {
+      "chrom": "chr5",
+      "pos": 112839514,
+      "ref": "T",
+      "alt": "A",
+      "rsid": "rs1801155",
+      "gene": "APC",
+      "hgvsc": "ENST00000257430.9:c.3920T>A",
+      "hgvsp": "p.Ile1307Lys",
+      "transcript": "ENST00000257430.9",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Conflicting classifications of pathogenicity",
+      "clinvar_review_stars": 1,
+      "gnomad_af": 0.00200765,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "",
+      "triggered_criteria": [
+        "BP4"
+      ],
+      "evidence_summary": "BP4(P)"
+    },
+    {
+      "chrom": "chr6",
+      "pos": 26090951,
+      "ref": "C",
+      "alt": "G",
+      "rsid": "rs1799945",
+      "gene": "HFE",
+      "hgvsc": "ENST00000357618.10:c.187C>G",
+      "hgvsp": "p.His63Asp",
+      "transcript": "ENST00000357618.10",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Conflicting classifications of pathogenicity",
+      "clinvar_review_stars": 1,
+      "gnomad_af": 0.10924,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "HFE is reported for p.Cys282Tyr homozygotes only",
+      "clinvar_discordance": "",
+      "triggered_criteria": [
+        "BS1"
+      ],
+      "evidence_summary": "BS1(S)"
+    },
+    {
+      "chrom": "chr6",
+      "pos": 26092913,
+      "ref": "G",
+      "alt": "A",
+      "rsid": "rs1800562",
+      "gene": "HFE",
+      "hgvsc": "ENST00000357618.10:c.845G>A",
+      "hgvsp": "p.Cys282Tyr",
+      "transcript": "ENST00000357618.10",
+      "genotype": "1/1",
+      "zygosity": "hom",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Pathogenic/Pathogenic, low penetrance",
+      "clinvar_review_stars": 2,
+      "gnomad_af": 0.0373216,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": true,
+      "sf_reason": "p.Cys282Tyr homozygote",
+      "clinvar_discordance": "ClinVar pathogenic, automated call lower",
+      "triggered_criteria": [
+        "BS1",
+        "PP3",
+        "PP5"
+      ],
+      "evidence_summary": "BS1(S), PP3(P), PP5(P)"
+    },
+    {
+      "chrom": "chr10",
+      "pos": 87933147,
+      "ref": "C",
+      "alt": "T",
+      "rsid": "rs121909224",
+      "gene": "PTEN",
+      "hgvsc": "ENST00000371953.8:c.388C>T",
+      "hgvsp": "p.Arg130Ter",
+      "transcript": "ENST00000371953.8",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "stop_gained",
+      "clinvar_significance": "Pathogenic",
+      "clinvar_review_stars": 2,
+      "gnomad_af": 1.19339e-05,
+      "classification": "Pathogenic",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": true,
+      "sf_reason": "P/LP",
+      "clinvar_discordance": "",
+      "triggered_criteria": [
+        "PM2",
+        "PVS1",
+        "PP5"
+      ],
+      "evidence_summary": "PM2(M), PVS1(VS), PP5(P)"
+    },
+    {
+      "chrom": "chr13",
+      "pos": 32332592,
+      "ref": "A",
+      "alt": "C",
+      "rsid": "rs144848",
+      "gene": "BRCA2",
+      "hgvsc": "ENST00000380152.8:c.1114A>C",
+      "hgvsp": "p.Asn372His",
+      "transcript": "ENST00000380152.8",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Benign",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 0.279642,
+      "classification": "Benign",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Benign)",
+      "clinvar_discordance": "",
+      "triggered_criteria": [
+        "BA1",
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "evidence_summary": "BA1(SA), BS1(S), BP4(P), BP6(P)"
+    },
+    {
+      "chrom": "chr13",
+      "pos": 32340300,
+      "ref": "GT",
+      "alt": "G",
+      "rsid": "rs80359550",
+      "gene": "BRCA2",
+      "hgvsc": "ENST00000380152.8:c.5946del",
+      "hgvsp": "p.Ser1982ArgfsTer22",
+      "transcript": "ENST00000380152.8",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "frameshift_variant",
+      "clinvar_significance": "Pathogenic",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 0.000291185,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "ClinVar pathogenic, automated call lower",
+      "triggered_criteria": [
+        "PVS1",
+        "PP5"
+      ],
+      "evidence_summary": "PVS1(VS), PP5(P)"
+    },
+    {
+      "chrom": "chr13",
+      "pos": 32398437,
+      "ref": "C",
+      "alt": "A",
+      "rsid": "rs4987049",
+      "gene": "BRCA2",
+      "hgvsc": "ENST00000380152.8:c.9924C>A",
+      "hgvsp": "p.Tyr3308Ter",
+      "transcript": "ENST00000380152.8",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "stop_gained",
+      "clinvar_significance": "Pathogenic",
+      "clinvar_review_stars": 3,
+      "gnomad_af": null,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "ClinVar pathogenic, automated call lower",
+      "triggered_criteria": [
+        "PM2",
+        "PVS1",
+        "PP5"
+      ],
+      "evidence_summary": "PM2(M), PVS1(M), PP5(P)"
+    },
+    {
+      "chrom": "chr13",
+      "pos": 32398437,
+      "ref": "C",
+      "alt": "T",
+      "rsid": "rs4987049",
+      "gene": "BRCA2",
+      "hgvsc": "ENST00000380152.8:c.9924C>T",
+      "hgvsp": "p.Tyr3308=",
+      "transcript": "ENST00000380152.8",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "synonymous_variant",
+      "clinvar_significance": "Benign",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 0.000394337,
+      "classification": "Likely Benign",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Likely Benign)",
+      "clinvar_discordance": "",
+      "triggered_criteria": [
+        "BP4",
+        "BP6",
+        "BP7"
+      ],
+      "evidence_summary": "BP4(P), BP6(P), BP7(P)"
+    },
+    {
+      "chrom": "chr13",
+      "pos": 32398489,
+      "ref": "A",
+      "alt": "T",
+      "rsid": "rs11571833",
+      "gene": "BRCA2",
+      "hgvsc": "ENST00000380152.8:c.9976A>T",
+      "hgvsp": "p.Lys3326Ter",
+      "transcript": "ENST00000380152.8",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "stop_gained",
+      "clinvar_significance": "Benign",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 0.00659626,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "ClinVar benign, automated call higher",
+      "triggered_criteria": [
+        "PVS1",
+        "BP6"
+      ],
+      "evidence_summary": "PVS1(M), BP6(P)"
+    },
+    {
+      "chrom": "chr17",
+      "pos": 7675088,
+      "ref": "C",
+      "alt": "T",
+      "rsid": "rs28934578",
+      "gene": "TP53",
+      "hgvsc": "ENST00000269305.9:c.524G>A",
+      "hgvsp": "p.Arg175His",
+      "transcript": "ENST00000269305.9",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Pathogenic",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 6.57013e-06,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "ClinVar pathogenic, automated call lower",
+      "triggered_criteria": [
+        "PM2",
+        "PP3",
+        "PP5"
+      ],
+      "evidence_summary": "PM2(M), PP3(P), PP5(P)"
+    },
+    {
+      "chrom": "chr17",
+      "pos": 7676154,
+      "ref": "G",
+      "alt": "C",
+      "rsid": "rs1042522",
+      "gene": "TP53",
+      "hgvsc": "ENST00000269305.9:c.215C>G",
+      "hgvsp": "p.Pro72Arg",
+      "transcript": "ENST00000269305.9",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Benign",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 0.668165,
+      "classification": "Benign",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Benign)",
+      "clinvar_discordance": "",
+      "triggered_criteria": [
+        "BA1",
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "evidence_summary": "BA1(SA), BS1(S), BP4(P), BP6(P)"
+    },
+    {
+      "chrom": "chr17",
+      "pos": 43057062,
+      "ref": "T",
+      "alt": "TG",
+      "rsid": "rs80357906",
+      "gene": "BRCA1",
+      "hgvsc": "ENST00000357654.9:c.5266dup",
+      "hgvsp": "p.Gln1756ProfsTer74",
+      "transcript": "ENST00000357654.9",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "frameshift_variant",
+      "clinvar_significance": "Pathogenic",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 6.91e-05,
+      "classification": "Pathogenic",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": true,
+      "sf_reason": "P/LP",
+      "clinvar_discordance": "",
+      "triggered_criteria": [
+        "PM2",
+        "PVS1",
+        "PP5"
+      ],
+      "evidence_summary": "PM2(M), PVS1(VS), PP5(P)"
+    },
+    {
+      "chrom": "chr17",
+      "pos": 43063931,
+      "ref": "G",
+      "alt": "A",
+      "rsid": "rs55770810",
+      "gene": "BRCA1",
+      "hgvsc": "ENST00000357654.9:c.5095C>T",
+      "hgvsp": "p.Arg1699Trp",
+      "transcript": "ENST00000357654.9",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Pathogenic",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 2.38814e-05,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "ClinVar pathogenic, automated call lower",
+      "triggered_criteria": [
+        "PM2",
+        "PP3",
+        "PP5"
+      ],
+      "evidence_summary": "PM2(M), PP3(P), PP5(P)"
+    },
+    {
+      "chrom": "chr17",
+      "pos": 43063931,
+      "ref": "G",
+      "alt": "T",
+      "rsid": "rs55770810",
+      "gene": "BRCA1",
+      "hgvsc": "ENST00000357654.9:c.5095C>A",
+      "hgvsp": "p.Arg1699=",
+      "transcript": "ENST00000357654.9",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "synonymous_variant",
+      "clinvar_significance": "Likely benign",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 1.9728e-05,
+      "classification": "Uncertain Significance",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Uncertain Significance)",
+      "clinvar_discordance": "ClinVar benign, automated call higher",
+      "triggered_criteria": [
+        "PM2",
+        "BP6"
+      ],
+      "evidence_summary": "PM2(M), BP6(P)"
+    },
+    {
+      "chrom": "chr17",
+      "pos": 43071077,
+      "ref": "T",
+      "alt": "C",
+      "rsid": "rs1799966",
+      "gene": "BRCA1",
+      "hgvsc": "ENST00000357654.9:c.4837A>G",
+      "hgvsp": "p.Ser1613Gly",
+      "transcript": "ENST00000357654.9",
+      "genotype": "0/1",
+      "zygosity": "het",
+      "filter": "PASS",
+      "consequence": "missense_variant",
+      "clinvar_significance": "Benign",
+      "clinvar_review_stars": 3,
+      "gnomad_af": 0.353937,
+      "classification": "Benign",
+      "abstained": false,
+      "audit_violations": [],
+      "is_secondary_finding": true,
+      "sf_reportable": false,
+      "sf_reason": "not P/LP (Benign)",
+      "clinvar_discordance": "",
+      "triggered_criteria": [
+        "BA1",
+        "BS1",
+        "BP4",
+        "BP6"
+      ],
+      "evidence_summary": "BA1(SA), BS1(S), BP4(P), BP6(P)"
+    }
+  ],
+  "disclaimer": "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."
+}\
+""", 'tables/acmg_classifications.tsv': """\
+chrom	pos	ref	alt	rsid	gene	consequence	clinvar_significance	clinvar_stars	gnomad_af	cadd_phred	acmg_classification	acmg_short	evidence_codes	is_secondary_finding	genotype	zygosity	filter	sf_reportable	clinvar_discordance	audit_codes
+chr1	97450058	C	T	rs3918290	DPYD	splice_donor_variant	Pathogenic/Likely pathogenic	2	0.00559182	32	Uncertain Significance	VUS	PVS1(VS), PP5(P)	False	0/1	het	PASS	False	ClinVar pathogenic, automated call lower	
+chr1	237445488	C	T	rs190140598	RYR2	missense_variant	Pathogenic	2	1.20473e-05	25.5	Uncertain Significance	VUS	PM2(M), PP3(P), PP5(P)	True	0/1	het	PASS	False	ClinVar pathogenic, automated call lower	
+chr2	21006288	C	T	rs5742904	APOB	missense_variant	Pathogenic/Likely pathogenic	2	0.000690317	26.8	Uncertain Significance	VUS	PP3(P), PP5(P)	True	0/1	het	PASS	False	ClinVar pathogenic, automated call lower	
+chr2	47414421	A	T	rs193922376	MSH2	splice_donor_region_variant	Pathogenic	3	0.000698812	16.16	Uncertain Significance	VUS	PP5(P)	True	0/1	het	PASS	False	ClinVar pathogenic, automated call lower	
+chr3	37025749	T	A	rs63750447	MLH1	missense_variant	Benign	3	0.00271257	26.6	Uncertain Significance	VUS	PP3(P), BP6(P)	True	0/1	het	PASS	False	ClinVar benign, automated call higher	
+chr5	112839514	T	A	rs1801155	APC	missense_variant	Conflicting classifications of pathogenicity	1	0.00200765	12.05	Uncertain Significance	VUS	BP4(P)	True	0/1	het	PASS	False		
+chr6	26090951	C	G	rs1799945	HFE	missense_variant	Conflicting classifications of pathogenicity	1	0.10924	21.4	Uncertain Significance	VUS	BS1(S)	True	0/1	het	PASS	False		
+chr6	26092913	G	A	rs1800562	HFE	missense_variant	Pathogenic/Pathogenic, low penetrance	2	0.0373216	27	Uncertain Significance	VUS	BS1(S), PP3(P), PP5(P)	True	1/1	hom	PASS	True	ClinVar pathogenic, automated call lower	
+chr10	87933147	C	T	rs121909224	PTEN	stop_gained	Pathogenic	2	1.19339e-05	42	Pathogenic	P	PM2(M), PVS1(VS), PP5(P)	True	0/1	het	PASS	True		
+chr13	32332592	A	C	rs144848	BRCA2	missense_variant	Benign	3	0.279642	14.68	Benign	B	BA1(SA), BS1(S), BP4(P), BP6(P)	True	0/1	het	PASS	False		
+chr13	32340300	GT	G	rs80359550	BRCA2	frameshift_variant	Pathogenic	3	0.000291185		Uncertain Significance	VUS	PVS1(VS), PP5(P)	True	0/1	het	PASS	False	ClinVar pathogenic, automated call lower	
+chr13	32398437	C	A	rs4987049	BRCA2	stop_gained	Pathogenic	3		33	Uncertain Significance	VUS	PM2(M), PVS1(M), PP5(P)	True	0/1	het	PASS	False	ClinVar pathogenic, automated call lower	
+chr13	32398437	C	T	rs4987049	BRCA2	synonymous_variant	Benign	3	0.000394337	4.549	Likely Benign	LB	BP4(P), BP6(P), BP7(P)	True	0/1	het	PASS	False		
+chr13	32398489	A	T	rs11571833	BRCA2	stop_gained	Benign	3	0.00659626	34	Uncertain Significance	VUS	PVS1(M), BP6(P)	True	0/1	het	PASS	False	ClinVar benign, automated call higher	
+chr17	7675088	C	T	rs28934578	TP53	missense_variant	Pathogenic	3	6.57013e-06	25.9	Uncertain Significance	VUS	PM2(M), PP3(P), PP5(P)	True	0/1	het	PASS	False	ClinVar pathogenic, automated call lower	
+chr17	7676154	G	C	rs1042522	TP53	missense_variant	Benign	3	0.668165	12.91	Benign	B	BA1(SA), BS1(S), BP4(P), BP6(P)	True	0/1	het	PASS	False		
+chr17	43057062	T	TG	rs80357906	BRCA1	frameshift_variant	Pathogenic	3	6.91e-05		Pathogenic	P	PM2(M), PVS1(VS), PP5(P)	True	0/1	het	PASS	True		
+chr17	43063931	G	A	rs55770810	BRCA1	missense_variant	Pathogenic	3	2.38814e-05	33	Uncertain Significance	VUS	PM2(M), PP3(P), PP5(P)	True	0/1	het	PASS	False	ClinVar pathogenic, automated call lower	
+chr17	43063931	G	T	rs55770810	BRCA1	synonymous_variant	Likely benign	3	1.9728e-05		Uncertain Significance	VUS	PM2(M), BP6(P)	True	0/1	het	PASS	False	ClinVar benign, automated call higher	
+chr17	43071077	T	C	rs1799966	BRCA1	missense_variant	Benign	3	0.353937	6.903	Benign	B	BA1(SA), BS1(S), BP4(P), BP6(P)	True	0/1	het	PASS	False		
+""", 'tables/secondary_findings.tsv': """\
+gene	chrom	pos	ref	alt	consequence	acmg_classification	evidence_codes	genotype	reportable	reason
+RYR2	chr1	237445488	C	T	missense_variant	Uncertain Significance	PM2(M), PP3(P), PP5(P)	0/1	False	not P/LP (Uncertain Significance)
+APOB	chr2	21006288	C	T	missense_variant	Uncertain Significance	PP3(P), PP5(P)	0/1	False	not P/LP (Uncertain Significance)
+MSH2	chr2	47414421	A	T	splice_donor_region_variant	Uncertain Significance	PP5(P)	0/1	False	not P/LP (Uncertain Significance)
+MLH1	chr3	37025749	T	A	missense_variant	Uncertain Significance	PP3(P), BP6(P)	0/1	False	not P/LP (Uncertain Significance)
+APC	chr5	112839514	T	A	missense_variant	Uncertain Significance	BP4(P)	0/1	False	not P/LP (Uncertain Significance)
+HFE	chr6	26090951	C	G	missense_variant	Uncertain Significance	BS1(S)	0/1	False	HFE is reported for p.Cys282Tyr homozygotes only
+HFE	chr6	26092913	G	A	missense_variant	Uncertain Significance	BS1(S), PP3(P), PP5(P)	1/1	True	p.Cys282Tyr homozygote
+PTEN	chr10	87933147	C	T	stop_gained	Pathogenic	PM2(M), PVS1(VS), PP5(P)	0/1	True	P/LP
+BRCA2	chr13	32332592	A	C	missense_variant	Benign	BA1(SA), BS1(S), BP4(P), BP6(P)	0/1	False	not P/LP (Benign)
+BRCA2	chr13	32340300	GT	G	frameshift_variant	Uncertain Significance	PVS1(VS), PP5(P)	0/1	False	not P/LP (Uncertain Significance)
+BRCA2	chr13	32398437	C	A	stop_gained	Uncertain Significance	PM2(M), PVS1(M), PP5(P)	0/1	False	not P/LP (Uncertain Significance)
+BRCA2	chr13	32398437	C	T	synonymous_variant	Likely Benign	BP4(P), BP6(P), BP7(P)	0/1	False	not P/LP (Likely Benign)
+BRCA2	chr13	32398489	A	T	stop_gained	Uncertain Significance	PVS1(M), BP6(P)	0/1	False	not P/LP (Uncertain Significance)
+TP53	chr17	7675088	C	T	missense_variant	Uncertain Significance	PM2(M), PP3(P), PP5(P)	0/1	False	not P/LP (Uncertain Significance)
+TP53	chr17	7676154	G	C	missense_variant	Benign	BA1(SA), BS1(S), BP4(P), BP6(P)	0/1	False	not P/LP (Benign)
+BRCA1	chr17	43057062	T	TG	frameshift_variant	Pathogenic	PM2(M), PVS1(VS), PP5(P)	0/1	True	P/LP
+BRCA1	chr17	43063931	G	A	missense_variant	Uncertain Significance	PM2(M), PP3(P), PP5(P)	0/1	False	not P/LP (Uncertain Significance)
+BRCA1	chr17	43063931	G	T	synonymous_variant	Uncertain Significance	PM2(M), BP6(P)	0/1	False	not P/LP (Uncertain Significance)
+BRCA1	chr17	43071077	T	C	missense_variant	Benign	BA1(SA), BS1(S), BP4(P), BP6(P)	0/1	False	not P/LP (Benign)
+"""})
 
 
 def test_demo_outputs_do_not_record_the_checkout_path(tmp_path):

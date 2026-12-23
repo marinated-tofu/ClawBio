@@ -26,6 +26,11 @@ The invariants encode failure classes observed in practice:
                         window are a classic misalignment artefact; classifying them
                         as loss-of-function (PVS1) produces confident false positives.
                         Only applied when the VCF carries AD.
+  NO_ANNOTATION       — the annotation source returned nothing for this variant, so there is
+                        no evidence to classify on.
+  NOT_CARRIED         — the sample's genotype does not include this ALT allele (0/0, or the
+                        other ALT of a multi-allelic site). A pathogenic call here would
+                        report a variant the person does not have.
   NO_GENOTYPE_CALL    — the sample's GT is a no-call (`./.`, `.`, `0/.`) or cannot be
                         parsed. A variant the sample was not genotyped for cannot be
                         reported as carried, whatever its classification. Judged
@@ -70,6 +75,10 @@ def _allele_balance(record) -> AuditViolation | None:
         return AuditViolation("NO_GENOTYPE_CALL",
                               f"genotype {gt!r} is a no-call or cannot be parsed; the variant "
                               f"cannot be reported as carried")
+    if getattr(record, "alt_index", 1) not in alleles:
+        return AuditViolation("NOT_CARRIED",
+                              f"genotype {gt} does not include this alternate allele "
+                              f"({record.ref}>{record.alt}); the sample does not carry it")
     ad = sample.get("AD", "")
     if not ad or "." in ad:
         return None                      # without AD, read support is not judged (see SKILL.md)
@@ -160,12 +169,22 @@ def audit_classified(classified, expected: dict | None = None, record=None) -> A
     expected = expected or {}
     violations: list[AuditViolation] = []
 
+    if not ev.annotated:
+        violations.append(AuditViolation(
+            "NO_ANNOTATION", "the annotation source returned nothing for this variant"))
+
     # 1. IDENTITY_MISMATCH — asserted identity vs VEP-resolved identity
     exp_gene = (expected.get("gene") or "").strip()
     if exp_gene and ev.gene and exp_gene.upper() != ev.gene.upper():
         violations.append(AuditViolation(
             "IDENTITY_MISMATCH",
             f"asserted gene {exp_gene} but coordinate resolves to {ev.gene}"))
+    asserted_ids = [i for i in (expected.get("rsid") or "").replace(",", ";").split(";") if i.startswith("rs")]
+    if asserted_ids and ev.known_rsids and not set(asserted_ids) & set(ev.known_rsids):
+        violations.append(AuditViolation(
+            "IDENTITY_MISMATCH",
+            f"the VCF ID is {';'.join(asserted_ids)} but this allele is {', '.join(ev.known_rsids)} "
+            f"(or the VCF ID is a retired alias; blank the ID to override)"))
     exp_p = _norm_protein(expected.get("hgvsp", ""))
     got_p = _norm_protein(ev.hgvsp)
     if exp_p and got_p and exp_p != got_p:
