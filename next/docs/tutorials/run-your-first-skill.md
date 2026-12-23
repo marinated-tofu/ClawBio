@@ -62,4 +62,4 @@ The notebook uses a fixed source revision and a locked environment. Its automate
 
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 
-**Next:** [Build a Skill](/tutorials/build-a-skill), or continue to the [Variant Interpretation Workshop](/tutorials/variant-interpretation-workshop).
+**Next:** [Build a Skill](/tutorials/build-a-skill), or continue to the [Variant Interpretation Workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb).

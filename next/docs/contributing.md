@@ -19,7 +19,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
 (`curl -LsSf https://astral.sh/uv/install.sh | sh` or `brew install uv`). It provides Python 3.12+
 and every dependency, so you do not need a system Python. Then run `uv sync`.
 
-Run every command in this guide and in [`AGENTS.md`](/contributing/) through `uv run`
+Run every command in this guide and in [`AGENTS.md`](https://github.com/ClawBio/ClawBio/blob/main/AGENTS.md) through `uv run`
 (`uv run python clawbio.py list`, `uv run pytest ...`): a bare `python` may be missing or older than 3.12.
 
 ## Working on an Issue
@@ -47,7 +47,7 @@ Edit `SKILL.md` with:
 * **Top-level YAML fields**: `name`, `description`, and `license`
 * **`metadata` fields**: `version`, `author`, `domain`, `tags`, `inputs`, `outputs`, `dependencies`, `demo_data`, and `endpoints`
 * **`metadata.openclaw` fields**: runtime and routing metadata such as `requires`, `always`, `emoji`, `homepage`, `os`, `install`, and `trigger_keywords`
-* **Markdown body**: follow the template sections and keep them aligned with the PR audit expectations in [`AGENTS.md`](/contributing/)
+* **Markdown body**: follow the template sections and keep them aligned with the PR audit expectations in [`AGENTS.md`](https://github.com/ClawBio/ClawBio/blob/main/AGENTS.md)
 
 If there is any discrepancy between documents, follow the template for structure and `AGENTS.md` for audit requirements.
 
@@ -97,15 +97,15 @@ uv run pytest skills/your-skill-name/tests/ -v
 
 Use pytest's built-in fixtures where needed: `tmp_path` for temporary files and
 `monkeypatch` for environment/cwd changes. See
-[Pytest conventions](/contributing/) for the full fixture guidance.
+[Pytest conventions](https://github.com/ClawBio/ClawBio/blob/main/AGENTS.md#pytest-conventions) for the full fixture guidance.
 
 If the skill computes scores, applies thresholds, parses files or converts
 coordinates, include at least one Hypothesis property test. See
-[Property-based tests for maths and parsing](/contributing/)
+[Property-based tests for maths and parsing](https://github.com/ClawBio/ClawBio/blob/main/AGENTS.md#property-based-tests-for-maths-and-parsing)
 in `AGENTS.md`.
 
 If the skill has a `--demo`, add a demo snapshot test that pins the demo's
-outputs inline. See [Demo snapshot tests](/contributing/).
+outputs inline. See [Demo snapshot tests](https://github.com/ClawBio/ClawBio/blob/main/AGENTS.md#demo-snapshot-tests).
 
 If you changed `SKILL.md` YAML frontmatter, regenerate the catalog:
 
@@ -219,7 +219,7 @@ The most restrictive of the three fields governs any given use; see `LICENSE`.
 
 AI coding agents (Codex, Devin, Claude Code, Cursor, etc.) should follow the same workflow as human contributors, plus:
 
-1. Read [`AGENTS.md`](/contributing/) for setup, commands, code style, and project structure
+1. Read [`AGENTS.md`](https://github.com/ClawBio/ClawBio/blob/main/AGENTS.md) for setup, commands, code style, and project structure
 2. Read the target skill's `SKILL.md` before modifying any code
 3. Use `uv run python clawbio.py list` to verify skills still load after changes
 4. Run `uv run pytest skills/your-skill-name/tests/ -v` to confirm your skill's tests pass
@@ -232,7 +232,7 @@ AI coding agents (Codex, Devin, Claude Code, Cursor, etc.) should follow the sam
 Treat this as a contributor summary, not as a second source of truth.
 
 * [`templates/SKILL-TEMPLATE.md`](/tutorials/build-a-skill) defines the canonical `SKILL.md` structure.
-* [`AGENTS.md`](/contributing/) defines the formal PR audit and conformance checklist.
+* [`AGENTS.md`](https://github.com/ClawBio/ClawBio/blob/main/AGENTS.md) defines the formal PR audit and conformance checklist.
 * Every skill should cover `Trigger`, `Scope`, `Workflow`, `Example Output`, `Gotchas`, `Safety`, and `Agent Boundary`.
 * Include synthetic demo data and support `--demo` whenever the skill has executable automation.
 * Add tests for demo mode and the main expected path when the skill includes code.

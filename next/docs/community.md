@@ -46,8 +46,6 @@ Doha hackathon registrations on Luma, 4 Dec 2026, from [the opening talk](/prese
 
 The slides and notebooks stay up. The Colab ones run in your browser, with nothing to install.
 
-[See every talk and slide deck](/presentations/)
-
 ## What people built {#work}
 
 A hackathon project can end up in the library, where any agent can call it. These did.

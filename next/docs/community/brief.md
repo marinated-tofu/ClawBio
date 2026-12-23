@@ -182,7 +182,7 @@ ClawBio differs from ad hoc LLM-assisted bioinformatics workflows in a few pract
 
 ## Historical Notes
 
-The original February 2026 meetup context that launched this brief has been archived separately in [docs/talks/london-bioinformatics-meetup-2026.md](/presentations/). That material remains useful as project history, but it is no longer the framing for the main ClawBio brief.
+The original February 2026 meetup context that launched this brief has been archived separately in [docs/talks/london-bioinformatics-meetup-2026.md](https://github.com/ClawBio/ClawBio/blob/main/docs/talks/london-bioinformatics-meetup-2026.md). That material remains useful as project history, but it is no longer the framing for the main ClawBio brief.
 
 ## Links
 

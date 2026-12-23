@@ -184,13 +184,13 @@ Consumer genotyping arrays test ~600,000 positions out of 3 billion in the genom
 
 ## Resources
 
-| Resource            | Link                                                                                                                                          |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| ClawBio GitHub      | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio){.u-c-accent2}                                                                |
-| Tutorial page       | [docs.clawbio.ai/tutorials/variant-interpretation-workshop](https://docs.clawbio.ai/tutorials/variant-interpretation-workshop/){.u-c-accent2} |
-| Ensembl VEP         | [ensembl.org/vep](https://ensembl.org/vep){.u-c-accent2}                                                                                      |
-| ClinVar             | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/){.u-c-accent2}                                                               |
-| gnomAD              | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org){.u-c-accent2}                                                                  |
-| CPIC guidelines     | [cpicpgx.org](https://cpicpgx.org){.u-c-accent2}                                                                                              |
-| Corpasome (Zenodo)  | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389){.u-c-accent2}                                                          |
-| GWAS session (next) | [docs.clawbio.ai/tutorials/gwas-workshop](https://docs.clawbio.ai/tutorials/gwas-workshop/){.u-c-accent2}                                     |
+| Resource            | Link                                                                                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ClawBio GitHub      | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio){.u-c-accent2}                                                                                                           |
+| Tutorial page       | [docs.clawbio.ai/tutorials/variant-interpretation-workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.u-c-accent2} |
+| Ensembl VEP         | [ensembl.org/vep](https://ensembl.org/vep){.u-c-accent2}                                                                                                                                 |
+| ClinVar             | [ncbi.nlm.nih.gov/clinvar](https://www.ncbi.nlm.nih.gov/clinvar/){.u-c-accent2}                                                                                                          |
+| gnomAD              | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org){.u-c-accent2}                                                                                                             |
+| CPIC guidelines     | [cpicpgx.org](https://cpicpgx.org){.u-c-accent2}                                                                                                                                         |
+| Corpasome (Zenodo)  | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389){.u-c-accent2}                                                                                                     |
+| GWAS session (next) | [docs.clawbio.ai/tutorials/gwas-workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb){.u-c-accent2}                            |

@@ -53,31 +53,23 @@ Our first hackathon brought together 70+ participants from across genomics, AI e
 
 Most participants submit their first skill in 90 to 120 minutes. First-time Git or GitHub users should allow extra time; helpers will be available throughout.
 
-[Read the full guide](/docs/hackathon/){.md-button .md-button--primary}
-[Agentic tools tutorial](/docs/hackathon/agentic-tools){.md-button}
-[Project briefs by track](/docs/hackathon/#choose-your-track){.md-button}
-
 ## Workshops {#workshops .cb-beside}
 
 Run them in your own time.
 
-* [Build one useful, verifiable skill](/docs/tutorials/rnaseq-de-workshop)
+* [Build one useful, verifiable skill](/docs/presentations/rnaseq-de-workshop/index.html)
 
-  Intermediate, about 60 minutes. [Slides](/docs/presentations/rnaseq-de-workshop/index.html)
+  Slides. Intermediate, about 60 minutes.
 
-* [Agentic variant interpretation](/docs/tutorials/variant-interpretation-workshop)
+* [Agentic variant interpretation](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb)
 
   In Google Colab, no prior experience required.
 
-* [Taller de interpretación de variantes](/docs/tutorials/variant-interpretation-workshop-es)
-
-  Beginner, about 60 minutes, in Spanish.
-
-* [GWAS workshop](/docs/tutorials/gwas-workshop)
+* [GWAS workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb)
 
   Intermediate, about 30 minutes, in Google Colab.
 
-* [Exploring a personal genome at 30x depth](/docs/tutorials/30x-wgs-workshop)
+* [Exploring a personal genome at 30x depth](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb)
 
   In Google Colab, no installation required.
 
@@ -85,23 +77,21 @@ Run them in your own time.
 
 Talks and hackathon sessions on YouTube.
 
-[See all presentations](/docs/presentations/){.md-button}
-
 * [El Laboratorio de Genómica Agéntica en Sidra](https://www.youtube.com/watch?v=tAQv1UeLslQ)
 
-  14 Nov 2026, DNA Institute webinar, in Spanish. [Notes and slides](/docs/presentations/latam-genomica-agentica-2026/)
+  14 Nov 2026, DNA Institute webinar, in Spanish. [Slides](/docs/presentations/latam-genomica-agentica-2026/Genomica-Agentica-Sidra-LatAm-2026.pdf)
 
 * [Compounding Neglect: How AI Widens the Equity Gap in Psychiatric Genomics, and How We Close It](https://www.youtube.com/watch?v=Ua1cfKElPp8)
 
-  1 Oct 2026, World Congress of Psychiatric Genetics, Glasgow. [Notes and slides](/docs/presentations/wcpg-compounding-neglect-2026/)
+  1 Oct 2026, World Congress of Psychiatric Genetics, Glasgow. [Slides](/docs/presentations/wcpg-compounding-neglect-2026/WCPG-2026-Compounding-Neglect-Slides.pdf)
 
 * [Validated skills are necessary but not sufficient for trustworthy agentic genomics](https://www.youtube.com/watch?v=k-oJZjFLWuU)
 
-  14 Sep 2026, Crick AI Club. [Notes and slides](/docs/presentations/crick-science-after-pipelines-2026/)
+  14 Sep 2026, Crick AI Club. [Slides](/docs/presentations/crick-science-after-pipelines-2026/Crick-Science-After-Pipelines-Slides.pdf)
 
 * [Agentic genomics: Your science, made executable](https://www.youtube.com/watch?v=ZFKgqE7Ku8Y)
 
-  7 Sep 2026, University of Salerno. [Notes and slides](/docs/presentations/salerno-agentic-genomics-2026/)
+  7 Sep 2026, University of Salerno. [Slides](/docs/presentations/salerno-agentic-genomics-2026/Salerno-Agentic-Genomics-Slides.pdf)
 
 * [ClawBio Hackathon #1: Agentic Genomics](https://www.youtube.com/watch?v=HofzUH7pmQM)
 

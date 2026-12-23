@@ -4,60 +4,6 @@
 
 ## Table of Contents
 
-### Events
-
-- [Presentations](https://clawbio.ai/ClawBio/next/docs/presentations.md): ClawBio presentations, ordered newest first. Open a presentation for its slides and available downloads. For HTML decks, use arrow keys or space to advance.
-
-#### All events
-
-- [Build agentic bioinformatics with us | ClawBio](https://clawbio.ai/events.md): Join ClawBio hackathons, workshops and meetups. Follow the Luma calendar to register, and see past events, photos and recordings.
-
-#### Workshops
-
-- [Build one useful, verifiable skill](https://clawbio.ai/docs/tutorials/rnaseq-de-workshop.md): A hands-on hackathon opening using rnaseq-de. Inspect a real skill folder, run its bundled toy example, check the evidence and scope your own contribution.
-- [Agentic Variant Interpretation](https://clawbio.ai/docs/tutorials/variant-interpretation-workshop.md): Annotate a real human genome with ClawBio in Google Colab. No installation, no terminal, no prior experience required.
-- [Taller de Interpretación de Variantes](https://clawbio.ai/docs/tutorials/variant-interpretation-workshop-es.md): Anota un genoma humano real con ClawBio en Google Colab. Sin instalación, sin terminal, sin experiencia previa.
-- [GWAS Workshop](https://clawbio.ai/docs/tutorials/gwas-workshop.md): Run a complete GWAS analysis with ClawBio in Google Colab. Variant lookup across 9 databases, polygenic risk scores, and SuSiE fine-mapping. No installation required.
-- [Exploring a Personal Genome at 30x Depth](https://clawbio.ai/docs/tutorials/30x-wgs-workshop.md): Explore a real 30x whole-genome sequence with ClawBio in Google Colab. Structural variants, QC metrics, pharmacogenomics. No installation required.
-
-#### Hackathon guide
-
-- [ClawBio Hackathons: Agentic Genomics](https://clawbio.ai/docs/hackathon.md): Build bioinformatics AI agent skills with ClawBio. Recap from our first hackathon at Imperial College London and guide for future events.
-- [Agentic Tools Tutorial](https://clawbio.ai/docs/hackathon/agentic-tools.md): Get started with AI coding agents for bioinformatics
-
-#### Project briefs
-
-- [ACMG Variant Classifier](https://clawbio.ai/docs/hackathon/projects/acmg-classifier.md): Implement the ACMG/AMP 28-criteria framework to classify variants as Pathogenic through to Benign.
-- [AMR Profiler](https://clawbio.ai/docs/hackathon/projects/amr-profiler.md): Detect antimicrobial resistance genes in metagenomic data using the CARD database.
-- [Single-Cell Cluster Annotator](https://clawbio.ai/docs/hackathon/projects/cell-type-annotator.md): Annotate single-cell RNA-seq clusters with predicted cell types using marker gene databases.
-- [Clinical Trial Finder](https://clawbio.ai/docs/hackathon/projects/clinical-trial-finder.md): Search ClinicalTrials.gov for active trials matching a gene or condition and return a structured table.
-- [Differential Expression Wrapper](https://clawbio.ai/docs/hackathon/projects/de-wrapper.md): Run differential expression analysis on a counts matrix using PyDESeq2 and produce results with volcano and MA plots.
-- [Diagnostic Yield Calculator](https://clawbio.ai/docs/hackathon/projects/diagnostic-yield.md): Rank candidate genes for a set of HPO phenotype terms and calculate a diagnostic yield score.
-- [Drug Label Parser](https://clawbio.ai/docs/hackathon/projects/drug-label-parser.md): Extract pharmacogenomic warnings, boxed warnings, and dosing information from FDA drug labels via DailyMed.
-- [GBD Disease Burden Visualiser](https://clawbio.ai/docs/hackathon/projects/gbd-visualiser.md): Visualise Global Burden of Disease data showing DALYs, prevalence, and mortality trends for any disease.
-- [Gene Set Enrichment](https://clawbio.ai/docs/hackathon/projects/gene-set-enrichment.md): Submit a gene list to Enrichr and return ranked pathway enrichment results from KEGG, Reactome, and GO.
-- [Mass Spec QC Skill](https://clawbio.ai/docs/hackathon/projects/mass-spec-qc.md): Generate a quality control report from MaxQuant or DIA-NN proteomics output with key metrics and distributions.
-- [Multi-Database Aggregator](https://clawbio.ai/docs/hackathon/projects/multi-db-aggregator.md): Federate queries across ClinVar, gnomAD, and Open Targets to produce a unified variant or gene report.
-- [Outbreak Phylogenetic Clusterer](https://clawbio.ai/docs/hackathon/projects/outbreak-clusterer.md): Build a neighbour-joining tree from consensus sequences and identify transmission clusters.
-- [Pharmacogenomics Interaction Checker](https://clawbio.ai/docs/hackathon/projects/pgx-interaction-checker.md): Check a patient's genotypes against their medication list for drug-gene interactions using CPIC guidelines.
-- [Phosphoproteomics Enricher](https://clawbio.ai/docs/hackathon/projects/phospho-enricher.md): Perform kinase-substrate enrichment analysis on a list of phosphosites to identify active kinases.
-- [Protein Domain Annotator](https://clawbio.ai/docs/hackathon/projects/protein-domain.md): Fetch domain architecture, known variants, and AlphaFold structure links for any protein from UniProt.
-- [Protein Interaction Mapper](https://clawbio.ai/docs/hackathon/projects/protein-interaction.md): Query STRING for protein-protein interactions and produce a network table with hub scores and a network figure.
-- [PubMed Research Summariser](https://clawbio.ai/docs/hackathon/projects/pubmed-summariser.md): Query PubMed for recent papers on a gene or disease and produce a structured markdown summary.
-- [QC Report Generator](https://clawbio.ai/docs/hackathon/projects/qc-report.md): Parse FastQC output and produce a structured pass/fail quality report with configurable thresholds.
-- [Tumour Mutational Burden](https://clawbio.ai/docs/hackathon/projects/tmb-calculator.md): Calculate TMB and estimate MSI status from a somatic VCF to assess immunotherapy relevance.
-- [Vaccine Equity Scorer](https://clawbio.ai/docs/hackathon/projects/vaccine-equity.md): Calculate equity scores for vaccination coverage data across demographic groups using the HEIM framework.
-- [Variant Annotation Pipeline](https://clawbio.ai/docs/hackathon/projects/variant-annotation.md): Annotate a VCF file with ClinVar classifications, gnomAD frequencies, and gene impact using Ensembl VEP.
-- [Variant Frequency Dashboard](https://clawbio.ai/docs/hackathon/projects/variant-frequency.md): Look up a variant by rsID and display allele frequencies across global populations with a bar chart.
-
-#### Past events
-
-- [ClawBio + Nebius Hackathon Berlin](https://clawbio.ai/docs/hackathon/berlin.md): One day building AI agents that do real genomics work. Tuesday 18 August 2026, Impact Hub Berlin, hosted with Nebius.
-- [Berlin Setup](https://clawbio.ai/docs/hackathon/berlin/setup.md): How to connect to the Nebius BioNeMo Research Agent at the ClawBio + Nebius hackathon in Berlin. A URL and a token, nothing to install.
-- [Nebius Quickstart](https://clawbio.ai/docs/hackathon/berlin/nebius-quickstart.md): Put a Nebius Token Factory model in charge of ClawBio skills in about fifteen minutes. The starting point for every Berlin challenge.
-- [Berlin Challenges](https://clawbio.ai/docs/hackathon/berlin/tracks.md): Three genomics challenges for the ClawBio + Nebius hackathon in Berlin. Paste a prompt into the BioNeMo Research Agent and build on real public data.
-- [Berlin Challenge Data](https://clawbio.ai/docs/hackathon/berlin/data.md): Every dataset used by the Berlin hackathon challenges, with direct download links, checksums and attribution.
-
 ### Benchmarks
 
 #### Benchmarks
@@ -337,22 +283,20 @@ TSV slice + manifest + human-readable report.
 - [07: sceQTL × GWAS: SORT1 in OneK1K CD14+ monocytes × cholesterol-VLDL](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/readme.md): 3 multi-modality demo, family 3 of 4: shows that the same locuscompare orchestrator that handles bulk-tissue eQTL renders also handles single-cell eQTL studies.
 - [08: pQTL × GWAS: SORT1 plasma sortilin in UKB-PPP EUR × cholesterol-VLDL](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/readme.md): 3 work was built around. 3), everything else stays on eQTL Catalogue.
 - [1. Python version — must show 2.7.x](https://clawbio.ai/ClawBio/next/docs/skills/clawpathy-autoresearch/examples/champions/yengo_height_ldsc_h2.md): Fire when: user asks to reproduce the LDSC SNP-heritability from Yengo et al. 2022 height GWAS.
-- [Agentic genomics: Your science, made executable](https://clawbio.ai/ClawBio/next/docs/presentations/salerno-agentic-genomics-2026.md): Manuel Corpas, INFLAMomx Training School, University of Salerno, 7 September 2026.
 - [Agentic GWAS | ClawBio](https://clawbio.ai/ClawBio/next/workshop-gwas-slides.md): Slides for the ClawBio agentic GWAS workshop.
 - [API Reference](https://clawbio.ai/ClawBio/next/docs/skills/xena-tcga-gene-query/references/api.md): Base URL defaults to http://biotree.top:38123/ucscxena/ (primary, fast). Fallback: https://ucscxenatoolspy.onrender.com.
 - [article-data-fetcher — Workflow Diagram](https://clawbio.ai/ClawBio/next/docs/skills/article-data-fetcher/workflow.md): article-data-fetcher — Workflow Diagram.
+- [Build agentic bioinformatics with us | ClawBio](https://clawbio.ai/ClawBio/next/events.md): Join ClawBio hackathons, workshops and meetups. Follow the Luma calendar to register, and see past events, photos and recordings.
 - [Bundled UKB-PPP regional slices](https://clawbio.ai/ClawBio/next/docs/skills/ukb-ppp-region-fetch/bundled_slices/readme.md): Pre-computed, harmonised regional pQTL summary statistics for the canonical demo cohort.
 - [Canonical sumstats-slice TSV schema](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/input_schema.md): The canonical input format for locuscompare — and the contract any data-fetcher skill must emit if it wants to plug into locuscompare (or fine-mapping, or any…
 - [Champion SKILL.md artifacts](https://clawbio.ai/ClawBio/next/docs/skills/clawpathy-autoresearch/examples/champions/readme.md): These are frozen outputs from clawpathy-autoresearch runs. md the loop found for its task.
 - [Citations](https://clawbio.ai/ClawBio/next/docs/skills/snp-phewas/references/citations.md): Full references, with DOI and PMID, for the three biobanks and the methods the skill uses.
-- [ClawBio AI Skills Hackathon: UK DRI at UCL](https://clawbio.ai/ClawBio/next/docs/presentations/ucl-uk-dri-hackathon-2026/downloads.md): Manuel Corpas, UK DRI Core Informatics at UCL, 21 September 2026.
 - [ClawBio Lit Synthesizer Report](https://clawbio.ai/ClawBio/next/docs/skills/lit-synthesizer/examples/demo_output/report.md): Query: CRISPR genome editing Date: 2026-10-16 14:57 UTC Sources: PubMed (3 results) · bioRxiv (1 results) Total papers: 4
 - [ClawBio PharmGx Report](https://clawbio.ai/ClawBio/next/docs/skills/pharmgx-reporter/demo_report/report.md): Date: 2026-10-05 12:26 UTC Input: demopatient.txt Format detected: 23andme Checksum (SHA-256):…
 - [ClawBio VCF Annotator Report](https://clawbio.ai/ClawBio/next/docs/skills/vcf-annotator/examples/demo_output/report.md): Input: demovariants.vcf Date: 2026-04-18 19:07 UTC Total variants: 5 HIGH impact: 2 | MODERATE: 3 | LOW: 0<br> ClinVar Pathogenic/Likely Pathogenic: 3
 - [clawpathy-autoresearch — eval-driven skill tuning](https://clawbio.ai/ClawBio/next/docs/skills/clawpathy-autoresearch/examples/presentation_intro.md): Jay Moore · UK DRI · ClawBio 2026
 - [Clinical Trial Finder Report](https://clawbio.ai/ClawBio/next/docs/skills/clinical-trial-finder/examples/demo_output/report.md): Query: BRCA1 breast cancer Generated: 2026-03-19T16:48:46+00:00 Source: ClinicalTrials.gov API v2 Trials found: 20 (5 recruiting)
 - [CNV ACMG Classification Report](https://clawbio.ai/ClawBio/next/docs/skills/cnv-acmg-classifier/examples/expected_demo_report.md): csv Mode: Synthetic demo data Framework: ClinGen/ACMG 2019 (Riggs et al.
-- [Compounding Neglect: How AI Widens the Equity Gap in Psychiatric Genomics, and How We Close It](https://clawbio.ai/ClawBio/next/docs/presentations/wcpg-compounding-neglect-2026.md): Manuel Corpas's plenary keynote for the 2026 World Congress of Psychiatric Genetics, Glasgow, 1 October 2026, with slides, video and podcast audio.
 - [Configuration & runtime options](https://clawbio.ai/ClawBio/next/docs/skills/polars-bio/references/configuration.md): polars-bio is configured via pb.setoption(key, value) / pb.getoption(key), plus logging and metadata helpers.
 - [Contributors](https://clawbio.ai/ClawBio/next/docs/skills/dnasp/contributors.md): David De Lorenzo (@drdaviddelorenzo) Python reimplementation, ClawBio adaptation, test suite, documentation.
 - [Data Provenance — ancestry-risk-profiler](https://clawbio.ai/ClawBio/next/docs/skills/ancestry-risk-profiler/data/provenance.md): Purpose: Panel of SNPs with per-allele frequencies across five 1000 Genomes super-populations (AFR, AMR, EAS, EUR, SAS). 3.
@@ -362,7 +306,6 @@ TSV slice + manifest + human-readable report.
 - [DnaSP ClawBio statistical reference](https://clawbio.ai/ClawBio/next/docs/skills/dnasp/docs.md): 1 implements 16 selected population-genetic analysis modules. Its methods combine published estimators with documented DnaSP 6 implementation conventions.
 - [DnaSP ClawBio version history](https://clawbio.ai/ClawBio/next/docs/skills/dnasp/docs/version_history.md): Every change listed alters results unless marked otherwise.
 - [Drug Photo Demo Images](https://clawbio.ai/ClawBio/next/docs/skills/drug-photo/demo-images.md): Drag these images into an agent chat with a vision model for live demos. Results are checked against Manuel's real 23andMe genotype data.
-- [El Laboratorio de Genómica Agéntica en Sidra](https://clawbio.ai/ClawBio/next/docs/presentations/latam-genomica-agentica-2026.md): Charla en español de Manuel Corpas en el III Webinar Latinoamericano en Análisis Bioinformático (DNA Institute, 14 de noviembre de 2026), con diapositivas y vídeo.
 - [Example 01 — Synthetic offline demo](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/01_synthetic_demo/readme.md): A 200-variant synthetic locus where exposure and outcome share a known co-localizing causal variant at chr1:500000:A>T.
 - [Example 02 — eQTL Catalogue × GWAS Catalog (canonical chain)](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/02_eqtl_catalogue_x_gwas_catalog/readme.md): The headline real-data path. Bundled fetchers handle all data retrieval; you supply only the dataset ids and the lead variant.
 - [Example 03 - Open Targets follow-up (LDLR × fatty-acid composition coloc)](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/03_open_targets_followup/readme.md): You found this in an Open Targets target.colocalisation query:
@@ -387,9 +330,9 @@ TSV slice + manifest + human-readable report.
 - [igv-validator methodology](https://clawbio.ai/ClawBio/next/docs/skills/igv-validator/references/methodology.md): How each call type is counted, flagged and given a status. Thresholds and their sources are in the skill's SKILL.md ## Algorithm / Methodology.
 - [Interval operations](https://clawbio.ai/ClawBio/next/docs/skills/polars-bio/references/interval_operations.md): polars-bio interval ops accept Polars DataFrames/LazyFrames (or file paths) with chrom, start, end columns by default (configurable via cols1/cols2). collect().
 - [Kitchen sink](https://clawbio.ai/ClawBio/next/docs/reference/kitchen-sink.md): A test page that uses every Markdown feature and docs component once, for the accessibility, overflow and component tests.
-- [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md): locuscompare report: locuscompare report.
-- [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md): locuscompare report: locuscompare report. (expected_output)
 - [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/05_sqtl_sort1_liver_txrev/expected_output/report.md): locuscompare report.
+- [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/07_pqtl_sort1_ukbppp_eur/expected_output/report.md): locuscompare report: locuscompare report. (expected_output)
+- [locuscompare report](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/examples/06_sceqtl_sort1_onek1k_cd14_mono/expected_output/report.md): locuscompare report: locuscompare report.
 - [Maintenance and scaling up](https://clawbio.ai/ClawBio/next/docs/skills/snp-phewas/references/maintenance.md): When the skill goes stale, what to rebuild on a release, and how to serve many variants.
 - [NCBI Datasets CLI Skill](https://clawbio.ai/ClawBio/next/docs/skills/ncbi-datasets/references/ncbi-datasets.md): Use the following knowledge to help users work with the NCBI Datasets CLI tools (datasets and dataformat).
 - [nf-core/rnastructurome parameter reference](https://clawbio.ai/ClawBio/next/docs/skills/nfcore-rnastructurome-wrapper/references/parameters.md): 0. md ## Maintenance section.
@@ -426,7 +369,6 @@ TSV slice + manifest + human-readable report.
 - [TuringDB: Querying](https://clawbio.ai/ClawBio/next/docs/skills/turingdb-graph/reference/querying.md): Read queries run directly against the current graph state — no change workflow needed:
 - [TuringDB: Startup & Connection](https://clawbio.ai/ClawBio/next/docs/skills/turingdb-graph/reference/startup.md): Check whether the package is available, and install it if not:
 - [TuringDB: Writing Data](https://clawbio.ai/ClawBio/next/docs/skills/turingdb-graph/reference/writing.md): All writes (CREATE, SET) require the change workflow. TuringDB uses git-like branching — writes happen inside an isolated change that is then submitted to main.
-- [Validated skills are necessary but not sufficient for trustworthy agentic genomics](https://clawbio.ai/ClawBio/next/docs/presentations/crick-science-after-pipelines-2026.md): Science after pipelines: Manuel Corpas's Crick AI Club talk, recorded 14 September 2026, with slides, video and podcast audio.
 - [Variant Interpretation | ClawBio](https://clawbio.ai/ClawBio/next/workshop-slides.md): Slides for the ClawBio agentic variant interpretation workshop.
 - [Variant PheWAS across biobanks: rs12740374](https://clawbio.ai/ClawBio/next/docs/skills/snp-phewas/examples/expected_output.md): Date: 2026-10-30 17:37 UTC Skill: snp-phewas Version: 0.3.0 Variant (GRCh38): 1109274968GT Effect allele: T (other allele G) Datasets: Pan-UK Biobank…
 - [Where a locuscompare run starts](https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render/references/entry_points.md): locuscompare renders one pair: one molecular QTL (the exposure) and one GWAS (the outcome) around one lead variant.
