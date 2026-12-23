@@ -47,6 +47,8 @@ window.FINDINGS = [
     got: "2 copies — the maximum contribution to the risk score",
     want: "0 copies — no contribution",
     why: "Every person without the deletion is scored as if they had a double dose of it. Flip it the other way and a multi-letter variant always scores zero while still being counted as 'read successfully'. Same line of code, two opposite errors.",
+    fixed: true,
+    fix: "The genotype is now decoded as one or two whole alleles from the variant's own pair, never by looking for letters inside it, so ATAT at a deletion is other+other: zero copies.",
     fig: "letters"
   },
   {
@@ -58,6 +60,8 @@ window.FINDINGS = [
     got: "3 copies, contributing three times the variant's weight",
     want: "rejected, or 2 at most",
     why: "The proof shows this is not an off-by-one: for any number you name, there is an input that scores that number. Widening the range check wouldn't fix it. The same bug class as the '1/2 gave 3' defect already recorded in the project's own notes, arriving by a different road.",
+    fixed: true,
+    fix: "A genotype that does not decode as one or two alleles of this variant is unscorable: it contributes nothing and is not counted as coverage. Three copies are no longer representable.",
     fig: "copies"
   },
   {
@@ -69,6 +73,8 @@ window.FINDINGS = [
     got: "z = 135.6, percentile 100.0, risk category High",
     want: "either use all 77, or refuse to give a percentile",
     why: "A z-score of 135 is not a real number in this setting — it means the yardstick was roughly 135 times too small. Nothing in the report tells the reader that 74 of the 77 variants are outside the distribution their score was placed in.",
+    fixed: true,
+    fix: "A curated reference distribution is used only when every panel variant was scored. Otherwise the yardstick is built over exactly the variants the score was built from, and says so in its label.",
     fig: "yardstick"
   },
   {
@@ -80,6 +86,8 @@ window.FINDINGS = [
     got: "z = −5.3, percentile 0.0, risk category Low",
     want: "High, or a refusal on the grounds of thin coverage",
     why: "This is the worst possible genotype coming back as the lowest possible risk. Combined with finding 13 above, the same function errs in both directions depending on which variants carry frequency data, and the report labels both outputs the same way.",
+    fixed: true,
+    fix: "The same fix from the other side: the null distribution covers exactly the scored variants, monomorphic ones included. Where no percentile can be computed at all, the field is empty with a reason rather than a band.",
     fig: "coverage"
   },
   {
@@ -91,6 +99,8 @@ window.FINDINGS = [
     got: "percentile: nan, risk_category: High",
     want: "an error naming the bad line",
     why: "A damaged input file does not produce an error. It produces a clean-looking report that says the person is at high risk. This exact shape recurs in six of the eight skills — see the box on why below.",
+    fixed: true,
+    fix: "A scoring file with an unreadable weight is refused with the file, the line and the column named, and the run exits 1. A non-finite percentile can no longer be given a category.",
     fig: "nan"
   },
   {
@@ -102,6 +112,8 @@ window.FINDINGS = [
     got: "*2/*2 — Normal Metabolizer",
     want: "a reduced-function pair, or a note that it cannot tell",
     why: "Both impaired versions vanish from the report and the patient reads as entirely normal. 225 of the 1,744 inputs do this. It is the same shape as a DPYD under-call this project already fixed in PR #499 — the fix was never carried over to the star-allele genes.",
+    fixed: true,
+    fix: "Every detected copy is now ranked by function, so the two that reach the report are the two least functional, and the diplotype discloses what the slots could not hold: *10/*10 (+4 more variant alleles), Intermediate Metabolizer.",
     fig: "slots"
   },
   {
@@ -113,6 +125,8 @@ window.FINDINGS = [
     got: "Ultrarapid Metabolizer",
     want: "Indeterminate — incomplete coverage",
     why: "The same patient could be a Poor Metabolizer on the spots that weren't tested — the opposite end of the scale, and the opposite dosing advice. 571 inputs affected. The DPYD part of this same skill already handles it correctly.",
+    fixed: true,
+    fix: "Every genotype the untested spots could have had is tried, and a phenotype is published only if they all agree. It is not blanket caution: a patient homozygous for the broken version of one spot is still called a Poor Metabolizer on that one spot, because nothing the others could say changes it.",
     fig: "partial"
   },
   {
@@ -124,6 +138,8 @@ window.FINDINGS = [
     got: "region: tumor_core, hotspot: true",
     want: "unassignable, or region: immune",
     why: "This spot is unambiguously immune among the markers that were actually read. A single failed measurement, in the one column whose label happens to be a hotspot, converts immune infiltrate into tumour core. Confirmed from a real CSV file, not just in theory.",
+    fixed: true,
+    fix: "A cell that is not a finite number is refused, naming the file line and the column, and nothing is reported for that file.",
     fig: "argmax"
   },
   {
@@ -135,6 +151,8 @@ window.FINDINGS = [
     got: "priority: high",
     want: "not a confident call",
     why: "A lone dropout is as likely to be a cutting-site artefact, an off-target effect or a cloning error as a real biological result. Chasing it means ordering reagents and running months of work on noise.",
+    fixed: true,
+    fix: "A gene is only given a priority when at least two of its guides clear the skill's own read-count threshold. Below that it is watch, with the reason named, and it keeps its score and its row. Two guides is a ClawBio design choice, and the skill's documentation says so rather than citing a threshold nobody published.",
     fig: "guides"
   },
   {
@@ -146,6 +164,8 @@ window.FINDINGS = [
     got: "priority: high, with low_count_guides: 1 printed beside it",
     want: "not a confident call",
     why: "Going from 20 reads to 0 is the textbook low-coverage artefact. The report puts the warning and the top-priority label on the same line and leaves the reader to notice.",
+    fixed: true,
+    fix: "The same gate: the coverage flag the skill already computed is now what decides whether a call can be made at all.",
     fig: "guides"
   },
   {
@@ -157,6 +177,8 @@ window.FINDINGS = [
     got: "score 0.81, priority medium, in top_hits, above a properly depleted gene",
     want: "priority: watch, and an error on the annotation",
     why: "The table a scientist reads top-down is led by a gene whose experimental result says the opposite of what the ranking implies.",
+    fixed: true,
+    fix: "An annotation outside 0 to 1 is refused, naming the row and the column. That also made a new rule provable: every top hit now has a genuinely negative signal.",
     fig: "range"
   },
   {
@@ -168,6 +190,8 @@ window.FINDINGS = [
     got: "three different scores across six row orders — 'watch' or 'high' depending on order",
     want: "one answer, or an error on the bad row",
     why: "Two people with the same data get different answers. It also means the result cannot be reproduced from the same file, which is the one property a reproducibility bundle is supposed to guarantee.",
+    fixed: true,
+    fix: "Unreadable counts are refused before they can reach the sort, so the order-dependence is unreachable.",
     fig: "order"
   },
   {
@@ -214,6 +238,8 @@ window.FINDINGS = [
     got: "status: pass, issues: [], dominant_issue: none",
     want: "a validation error, or at minimum a flag",
     why: "The proof states it bluntly: as far as this function is concerned, 'unreadable' and 'perfect' are the same input. Positive and negative infinity are caught by the greater-than and less-than tests; 'nan' is caught by neither. One bad row also shifts the cohort median, moving every other sample's score.",
+    fixed: true,
+    fix: "A metric outside its documented range, or not a finite number, is refused with the row and the column named.",
     fig: "nan"
   },
   {
@@ -225,6 +251,8 @@ window.FINDINGS = [
     got: "sample 1: flagged, batch_shift — alongside read_depth_delta_pct: −0.0",
     want: "pass",
     why: "Three reads out of ten million is not a batch shift. The report contradicts itself on the same row: flagged for a depth problem, with the depth deviation printed as 0.00%. The likely response is to re-sequence a perfectly good sample.",
+    fixed: true,
+    fix: "The divisor has a floor: the spread a count of that depth would show from counting noise alone. Three reads short of ten million now passes, a collapse to half the plate's depth is still flagged, and a plate whose own spread is larger keeps it - which the demo is, so no demo number moved.",
     fig: "mad"
   },
   {
@@ -236,6 +264,8 @@ window.FINDINGS = [
     got: "['mapping_drop'] → ['low_complexity']",
     want: "['low_complexity', 'mapping_drop']",
     why: "The mapping rate hasn't changed and is still below the 90% threshold, but the report stops mentioning it, and the cohort tally undercounts how many samples have a mapping problem. The pass/fail status is right; the stated reason and the summary are not.",
+    fixed: true,
+    fix: "The mapping-rate finding is appended whenever the rate is below the limit. What replaces the old rule is stronger than the enumeration that refuted it: worsening any metric never removes an issue, proved for every input.",
     fig: "list"
   },
   {
@@ -247,6 +277,8 @@ window.FINDINGS = [
     got: "all three: 0 copies, counted in variants_used, status 'scored'",
     want: "all three: skipped and counted as missing",
     why: "The coverage percentage the pipeline gates on — 'we read enough of this panel to report' — includes variants that were never actually read. There is even a detectable signature: reading the spot the other way round should give 2 minus the first reading, and for these it doesn't. The code never checks.",
+    fixed: true,
+    fix: "A no-call, a third allele, a reading from the opposite strand and a polyploid call are all unscorable now, with the reason recorded, and none of them counts towards coverage. The coverage figure fell on real files as a result, which is the correction working.",
     fig: "silent"
   },
   {
@@ -258,6 +290,8 @@ window.FINDINGS = [
     got: "region: tumor_core, hotspot: true",
     want: "unassigned / background",
     why: "An empty spot is reported identically to a genuine tumour core, and no field in the output records that the call was a tie. The same applies to any tie at the top, such as 7, 7, 1, 1.",
+    fixed: true,
+    fix: "A tie at the top is unassigned, with the tied markers and their level named, and is never a hotspot. It appears that way in the JSON, the report, both tables, the figure and its legend.",
     fig: "argmax"
   },
   {
@@ -269,6 +303,8 @@ window.FINDINGS = [
     got: "region: tumor_core, hotspot: true",
     want: "an error on the file",
     why: "Negative counts usually mean the file has already been transformed by another tool, which means the whole table is on a scale this skill doesn't expect — not just this one spot.",
+    fixed: true,
+    fix: "Negative counts are refused the same way. Coordinates may still be negative, which is what the over-correction test checks.",
     fig: "range"
   },
   {
@@ -280,6 +316,8 @@ window.FINDINGS = [
     got: "tumor_core both times",
     want: "tumor_core, then immune_edge",
     why: "Proved in Lean to be exactly the two findings above and not a separate defect, which is worth knowing: one fix to how the winner is chosen closes three of these.",
+    fixed: true,
+    fix: "Fixed by the two above: with ties reported and unreadable levels refused, swapping two markers' values swaps their labels with no exceptions, and that now holds as a proof over the whole input space.",
     fig: "order"
   },
   {
@@ -291,6 +329,8 @@ window.FINDINGS = [
     got: "status: found, 1 risk copy, normalised to TG",
     want: "allele_mismatch, no risk copies",
     why: "162 of 476 variant-and-reading pairs do this, every one scoring exactly one copy. A mixed-strand or corrupt file silently becomes half-dose risk evidence at every spot on the panel instead of being flagged — including the two best-known ones.",
+    fixed: true,
+    fix: "The whole reading is resolved on one strand - both letters from the pair the spot can produce, or both from their complements - and anything else is an allele mismatch with no risk copies. A guard against over-correcting goes with it: every reading the spot can genuinely produce is still scored.",
     fig: "mismatch"
   },
   {
@@ -302,6 +342,8 @@ window.FINDINGS = [
     got: "10.0/10 Elevated, '1/4 SNPs tested'\nvs 3.08/10 Low with all four",
     want: "Indeterminate, as its sibling skill reports",
     why: "The report also prints 'Several variants associated with lower conversion' when exactly one variant was looked at. 480 of 780 inputs give a definite category with variants missing. The pharmgx skill in the same repository has an 'incomplete coverage' tier for precisely this; nutrigx has none.",
+    fixed: true,
+    fix: "Each nutrient is scored twice over its full weight, with the untested spots counted as zero copies and then as two. A rating is given only if both ends agree; otherwise the category is Indeterminate and the report prints the range it could be in.",
     fig: "partial"
   },
   {
@@ -313,6 +355,8 @@ window.FINDINGS = [
     got: "the program exits with an error and produces nothing",
     want: "that spot marked as a failed call, the rest reported",
     why: "No report, no partial result, and no message naming the row that caused it. Reproduced end to end from a real file.",
+    fixed: true,
+    fix: "A reading that is not exactly two letters is a failed call for that spot, and the rest of the report is produced.",
     fig: "copies"
   },
   {
@@ -324,6 +368,8 @@ window.FINDINGS = [
     got: "score inf, priority high",
     want: "priority watch, and an error on the annotation",
     why: "The project's own property list opens with the line 'NaN, infinity and empty input never produce a confident result'. This is that row failing.",
+    fixed: true,
+    fix: "Non-finite annotations are refused by the same check.",
     fig: "nan"
   },
   {
@@ -335,6 +381,8 @@ window.FINDINGS = [
     got: "an uncaught ZeroDivisionError traceback",
     want: "ERROR: negative count on row N, exit 2",
     why: "The file reader validates that counts are numbers, not that they are counts. A crash is less dangerous than a wrong answer, but it tells the user nothing about which row to fix.",
+    fixed: true,
+    fix: "A negative count is refused with the row and the column named and exit 2, like every other bad input.",
     fig: "crash"
   },
   {
@@ -346,6 +394,8 @@ window.FINDINGS = [
     got: "result.json containing NaN / Infinity",
     want: "null, or a refusal to write the file",
     why: "Every other language's JSON reader rejects the file. Python's own reader accepts it, which is exactly why the existing tests never caught this.",
+    fixed: true,
+    fix: "result.json is written with non-finite numbers rejected outright, as a backstop behind the input checks.",
     fig: "json"
   },
   {
@@ -381,6 +431,8 @@ window.FINDINGS = [
     got: "aa → *1/*1 Normal\nAA → *1F/*1F Ultrarapid",
     want: "the same answer",
     why: "Not reachable from the command line, which upper-cases first — but the function is re-exported as part of the public interface, and one branch inside the very same function does upper-case its input, which marks this as an oversight rather than a decision.",
+    fixed: true,
+    fix: "Both sides are upper-cased before counting. The property test that recorded this as a known defect now passes.",
     fig: "case"
   },
   {
@@ -392,6 +444,8 @@ window.FINDINGS = [
     got: "0.92 in one order, 0.91 in another",
     want: "one number",
     why: "One hundredth on a summary statistic, and no region label changes. Whole counts add up exactly, so this only bites files that have already been normalised. Worth recording because the output is then not a function of the input, which is the property the rest of this work rests on.",
+    fixed: true,
+    fix: "Region totals are collected and summed once, so the published average does not depend on row order.",
     fig: "order"
   },
   {
@@ -403,6 +457,8 @@ window.FINDINGS = [
     got: "both print 95.0 — one as Elevated, one as High",
     want: "the printed number and the band to agree",
     why: "Cosmetic beside the rest of this list, but 95 is precisely the number a reader checks the band against, and two reports showing the same figure disagree about what it means.",
+    fixed: true,
+    fix: "The percentile is rounded first and the band read off the rounded value, so the number and the label beside it always agree. The witness had to be built by inverting the distribution: random scores land that close to a cutoff too rarely for a property test to find one.",
     fig: "rounding"
   },
   {
@@ -414,6 +470,8 @@ window.FINDINGS = [
     got: "8.13 and 8.12",
     want: "one number",
     why: "No rating moves on the shipped panel, because no exact score comes within 0.005 of a band edge. But a new variant or weight could put one there — and the skill checksums its own report for reproducibility, so identical inputs can produce two different checksums.",
+    fixed: true,
+    fix: "The weighted sum is accumulated exactly, as a fraction, and the category is read off the exact value rather than the rounded one.",
     fig: "rounding"
   },
   {
@@ -425,6 +483,8 @@ window.FINDINGS = [
     got: "folate 0.0 — Low",
     want: "unknown",
     why: "Needs a custom panel file, so the shipped reports aren't affected. Infinity lands on 'Elevated' instead, and writes an invalid JSON token into the output. A plain zero or negative weight reaches the same branch.",
+    fixed: true,
+    fix: "The panel file is checked before anything is read from the patient's file: a weight that is not a finite positive number is refused with the entry named.",
     fig: "nan"
   },
   {
@@ -447,6 +507,8 @@ window.FINDINGS = [
     got: "a ZeroDivisionError traceback",
     want: "ERROR: …, exit 2",
     why: "Recorded as a plain test rather than a known-defect marker, because whether the right answer is to reject the input or to report a deviation of zero is a call for whoever owns the skill.",
+    fixed: true,
+    fix: "A plate whose median read count is zero is a named error with exit 2, before anything divides by it.",
     fig: "crash"
   }
 ];

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What the proofs found</title>
-<meta name="claude:search" content="A visual walkthrough of 37 bugs found by machine-checked Lean proofs across eight genomics analysis skills. Starts with a plain-language primer on what a specification is, what a proof checks that a test cannot, and how a failed proof turns into a confirmed bug. Then one illustrated card per bug, ordered by severity, each showing what the tool is for, what it should answer, what it actually answers, and why it matters. Assumes no genetics or programming background.">
+<meta name="claude:search" content="A visual walkthrough of 37 bugs found by machine-checked Lean proofs across eight genomics analysis skills. Starts with a plain-language primer on what a specification is, what a proof checks that a test cannot, and how a failed proof turns into a confirmed bug. Then one illustrated card per bug, ordered by severity, each showing what the tool is for, what it should answer, what it actually answered, why it matters, and what the fix was. Assumes no genetics or programming background.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -168,6 +168,12 @@ article.find h3{margin:0 0 4px}
 .io .tag.ok{background:var(--good-soft);color:var(--good)}
 .io .val{font-family:var(--mono);font-size:.82rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
 .why{margin:0;font-size:.97rem;color:var(--ink-2)}
+.fix{margin:14px 0 0;padding:13px 15px;font-size:.97rem;color:var(--ink-2);
+  background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--good);
+  border-radius:3px}
+.fix b{color:var(--ink);font-weight:600}
+.pill.fixed{background:var(--good);color:#fff;border-color:transparent}
+.pill.open{background:transparent;color:var(--ink-2)}
 .why b{color:var(--ink);font-weight:600}
 
 /* ---------- callout ---------- */
@@ -322,8 +328,8 @@ footer{padding:40px 0 0;color:var(--ink-3);font-size:.88rem}
 </section>
 
 <section style="border-bottom:none;padding-bottom:0">
-  <h2>All 37 findings</h2>
-  <p class="sub">Worst first. Severities are as assessed during the work, and every one was reproduced by running the real code.</p>
+  <h2>All 37 findings, and what was done about each</h2>
+  <p class="sub">Worst first. Severities are as assessed during the work, and every one was reproduced by running the real code. Each card now ends with what the fix was; where a fix needed a decision this work could not make, that is said instead of hidden.</p>
 </section>
 
 <div class="filters" role="group" aria-label="Filter findings">
@@ -710,6 +716,7 @@ footer{padding:40px 0 0;color:var(--ink-3);font-size:.88rem}
     h+='<div class="head">';
     h+='<span class="pill sev-'+f.sev+'">'+f.sev+'</span>';
     h+='<span class="pill skill">'+esc(sk.name)+'</span>';
+    h+='<span class="pill '+(f.fixed?'fixed':'open')+'">'+(f.fixed?'fixed':'fix in progress')+'</span>';
     h+='<span class="idx">#'+f.n+' of 37</span>';
     h+='</div>';
     h+='<h3>'+esc(f.title)+'</h3>';
@@ -724,6 +731,7 @@ footer{padding:40px 0 0;color:var(--ink-3);font-size:.88rem}
     h+='<div class="row"><span class="tag ok">should be</span><span class="val">'+esc(f.want)+'</span></div>';
     h+='</div></div>';
     h+='<p class="why"><b>Why it matters. </b>'+esc(f.why)+'</p>';
+    if(f.fix){h+='<p class="fix"><b>What was done. </b>'+esc(f.fix)+'</p>';}
     h+='</article>';
     return h;
   }
@@ -763,7 +771,8 @@ footer{padding:40px 0 0;color:var(--ink-3);font-size:.88rem}
     if(state.sev!=='all') bits.push(state.sev+' severity');
     if(state.skill!=='all') bits.push(SK[state.skill].name);
     document.getElementById('count').textContent =
-      'Showing '+shown+' of 37'+(bits.length?' — '+bits.join(', '):'')+'.';
+      'Showing '+shown+' of 37'+(bits.length?' — '+bits.join(', '):'')+
+      '. '+F.filter(function(f){return f.fixed;}).length+' of 37 fixed.';
   }
   document.querySelector('.filters').addEventListener('click',function(e){
     var b=e.target.closest('button.chip'); if(!b) return;
