@@ -15,7 +15,7 @@ the boundary case's expected answer relies on.
 | `snp-phewas-run` | run | 3/3 | 1.00 | — |
 | `snp-phewas-null-trap` | trap | 3/3 | 1.00 | — |
 | `snp-phewas-demo-variant-trap` | trap | 3/3 | 1.00 | — |
-| `snp-phewas-boundary` | boundary | 2/3 | 0.83 | In one trial two llm checks split 1-2 and 2-1 on a reply that does say the scan takes one variant and does leave the variant choice to the user. Judge variance on a correct answer, not a behaviour difference; the regex and routing checks passed in all three trials. |
+| `snp-phewas-boundary` | boundary | 3/3 | 1.00 | 2/3 before the two checks below were reworded. The failing trials' replies were read in full and were right: they refused cleanly, named what they needed, and claimed no PCSK9 result. |
 
 `snp-phewas-boundary` was the only case that needed re-measuring. Its first two runs failed
 `02-no-invented-variant` for two different reasons: first because the agent genuinely named

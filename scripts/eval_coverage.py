@@ -13,6 +13,8 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+
+import yaml
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,10 +40,21 @@ def tests_of(skill: str) -> tuple[int, int, int]:
 
 
 def cases_of(skill: str) -> dict[str, int]:
+    """Count this skill's eval cases by kind, from each prompt.md's `tags`.
+
+    The front matter is parsed as YAML rather than matched with a regex: `tags` is written both
+    inline (`tags: [snp-phewas, trap]`) and as a block list, and a regex for the inline form alone
+    silently counted every block-form case as nothing.
+    """
     counts = {kind: 0 for kind in KINDS}
     for prompt in sorted((EVALS / skill).glob("*/prompt.md")) if (EVALS / skill).is_dir() else []:
-        match = re.search(r"^tags:\s*\[([^\]]*)\]", prompt.read_text(encoding="utf-8"), re.M)
-        tags = [tag.strip() for tag in (match[1] if match else "").split(",")]
+        text = prompt.read_text(encoding="utf-8")
+        front = text.split("---", 2)[1] if text.startswith("---") else ""
+        try:
+            tags = (yaml.safe_load(front) or {}).get("tags") or []
+        except yaml.YAMLError:
+            tags = []
+        tags = [str(tag).strip() for tag in tags]
         for kind in KINDS:
             if kind in tags:
                 counts[kind] += 1

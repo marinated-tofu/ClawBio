@@ -556,6 +556,32 @@ SKILLS = {
         "no_input_required": True,
         "accepts_genotypes": False,
     },
+    "trials": {
+        "script": SKILLS_DIR / "clinical-trial-finder" / "clinical_trial_finder.py",
+        "demo_args": ["--demo"],
+        "description": "Clinical trial finder (ClinicalTrials.gov v2 and EUCTR, gene and rsID enrichment, optional FHIR bundle)",
+        "allowed_extra_flags": {
+            "--query", "--gene", "--rsid", "--max-results", "--status", "--from-json",
+            "--fhir", "--country", "--euctr", "--ot-min-score", "--ot-max-diseases",
+        },
+        "allowed_extra_flags_without_values": {"--fhir", "--euctr"},
+        "extra_path_flags": {"--from-json"},
+        "no_input_required": True,
+        "accepts_genotypes": False,
+    },
+    "finemap": {
+        "script": SKILLS_DIR / "fine-mapping" / "fine_mapping.py",
+        "demo_args": ["--demo"],
+        "description": "Statistical fine-mapping of a GWAS locus (ABF, SuSiE, SuSiE-inf) with credible sets",
+        "allowed_extra_flags": {
+            "--sumstats", "--ld", "--chr", "--start", "--end", "--method", "--n",
+            "--max-signals", "--coverage", "--min-purity", "--prior-variance",
+            "--no-figures", "--gene-track",
+        },
+        "allowed_extra_flags_without_values": {"--no-figures", "--gene-track"},
+        "extra_path_flags": {"--sumstats", "--ld"},
+        "accepts_genotypes": False,
+    },
     "profile": {
         "script": SKILLS_DIR / "profile-report" / "profile_report.py",
         "demo_args": ["--demo"],
@@ -563,6 +589,9 @@ SKILLS = {
         "allowed_extra_flags": {"--profile"},
         "no_input_required": True,
         "accepts_genotypes": False,
+        # This skill reads the profile JSON itself, not the genotype file the profile was built
+        # from, so --profile must reach it as the input rather than being translated.
+        "consumes_profile_json": True,
     },
     "galaxy": {
         "script": SKILLS_DIR / "galaxy-bridge" / "galaxy_bridge.py",
@@ -1026,7 +1055,9 @@ SKILLS = {
             "--z-threshold",
             "--output",
             "--seed",
+            "--allow-small-panel",
         },
+        "allowed_extra_flags_without_values": {"--allow-small-panel"},
     },
     "methylation": {
         "script": SKILLS_DIR / "methylation-clock" / "methylation_clock.py",
@@ -1883,7 +1914,12 @@ def _run_skill(
         if not input_candidate.is_absolute():
             input_candidate = Path.cwd() / input_candidate
         resolved_input = str(input_candidate.resolve())
-    if profile_path and not input_path and not demo:
+    if profile_path and not input_path and not demo and skill_info.get("consumes_profile_json"):
+        # profile-report takes the profile JSON as its input; translating it to the stored
+        # genotype file made `clawbio run profile --profile p.json` fail while `--input p.json`
+        # worked.
+        resolved_input = str(Path(profile_path).expanduser().resolve())
+    elif profile_path and not input_path and not demo:
         if str(CLAWBIO_DIR) not in sys.path:
             sys.path.insert(0, str(CLAWBIO_DIR))
         from clawbio.common.profile import PatientProfile
