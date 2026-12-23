@@ -4,6 +4,7 @@
 // illustration, not a form: its one button, from the page, copies the prompt that sets ClawBio up.
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { startHelix } from './home/helix.ts'
+import { paused } from './home/motion.ts'
 import { useTyping } from './home/use-typing.ts'
 import type { Example } from './home/use-typing.ts'
 
@@ -11,8 +12,8 @@ const { examples, agents, labels } = defineProps<{
   examples: readonly Example[]
   /** The agents and editors that run skills: the box names a different one each time. */
   agents: readonly string[]
-  /** "in {agent}", "Ran". */
-  labels: { where: string; ran: string }
+  /** "in {agent}", "Ran", and the pause button's two names. */
+  labels: { where: string; ran: string; pause: string; play: string }
 }>()
 defineSlots<{ default: () => unknown; copy: () => unknown; actions: () => unknown }>()
 
@@ -32,6 +33,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   clearTimeout(timer)
+  paused.value = false
   stop?.()
 })
 </script>
@@ -42,7 +44,7 @@ onBeforeUnmount(() => {
     <div class="words">
       <slot />
       <div class="ask">
-        <p class="typed">{{ typed }}<span class="caret"></span></p>
+        <p class="typed">{{ typed }}<span v-if="!paused" class="caret"></span></p>
         <p class="ran">
           <template v-if="answered">
             <span class="tick"></span>{{ labels.ran }} <b>{{ example.skill }}</b><span class="result">{{
@@ -57,6 +59,17 @@ onBeforeUnmount(() => {
       </div>
       <div class="actions"><slot name="actions" /></div>
     </div>
+    <button
+      type="button"
+      class="pause"
+      :aria-label="paused ? labels.play : labels.pause"
+      :title="paused ? labels.play : labels.pause"
+      @click="paused = !paused"
+    >
+      <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true">
+        <path :d="paused ? 'M2 0l9 6-9 6z' : 'M1 0h3v12H1zM8 0h3v12H8z'" />
+      </svg>
+    </button>
   </div>
 </template>
 
@@ -99,7 +112,6 @@ canvas {
   flex-wrap: wrap;
   gap: var(--cb-space-12);
   justify-content: center;
-  width: 100%;
   margin-top: var(--cb-space-24);
 }
 
@@ -160,12 +172,20 @@ canvas {
   gap: var(--cb-space-8);
   align-items: center;
   justify-content: space-between;
-  padding: var(--cb-space-9-6) var(--cb-space-12) var(--cb-space-9-6) var(--cb-space-20);
+  padding: var(--cb-space-12) var(--cb-space-12) var(--cb-space-12) var(--cb-space-20);
   border-top: var(--cb-border-width) solid var(--cb-border);
 }
 
 .where {
   font-size: var(--cb-font-size-13);
+  color: var(--cb-text-muted);
+}
+
+/* stops the page's moving parts */
+.pause {
+  position: absolute;
+  inset: auto var(--cb-space-12) var(--cb-space-12) auto;
+  padding: var(--cb-space-12);
   color: var(--cb-text-muted);
 }
 
@@ -189,6 +209,10 @@ canvas {
 @media (prefers-reduced-motion: reduce) {
   .caret {
     animation: none;
+  }
+
+  .pause {
+    display: none;
   }
 }
 </style>

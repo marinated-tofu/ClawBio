@@ -2,6 +2,8 @@
 // and far on the left, large and near on the right. It leaves the page by the sides only, steps back
 // from the words, and opens up around the pointer. Under reduced motion it is one still picture.
 
+import { paused } from './motion.ts'
+
 const TAU = Math.PI * 2
 /** Light to dense: a cell's letter when it is not part of a base pair. */
 const RAMP = ['.', ':', '-', '=', '+', '*', '#', '%', '@']
@@ -67,7 +69,9 @@ class Helix {
     this.light = new Float32Array(size)
     this.near = new Float32Array(size)
     this.letters = Array.from({ length: size }, () => '')
-    const words = [...this.stage.querySelectorAll('h1, p, .ask, .VPButton')].map((e) => e.getBoundingClientRect())
+    const words = [...this.stage.querySelectorAll('h1, p, .ask, .VPButton, .pause')].map((e) =>
+      e.getBoundingClientRect(),
+    )
     this.calm = Float32Array.from({ length: size }, (_, i) => {
       const x = ((i % this.cols) + 0.5) * this.cell + box.left
       const y = (Math.floor(i / this.cols) + 0.5) * this.cell + box.top
@@ -230,16 +234,19 @@ export function startHelix(canvas: HTMLCanvasElement, stage: HTMLElement): (() =
   const { signal } = stop
   let frame = 0
   let last = 0
+  /** How far the strand has turned, in seconds: it stops while paused. */
+  let clock = 0
   let seen = true
   const loop = (now: number): void => {
     frame = requestAnimationFrame(loop)
-    if (seen && now - last >= FRAME_MS) {
+    if (seen && !paused.value && now - last >= FRAME_MS) {
+      clock += Math.min(now - last, 2 * FRAME_MS) / 1000
       last = now
-      helix.draw(now / 1000)
+      helix.draw(clock)
     }
   }
   const redraw = (): void => {
-    helix.draw(still.matches ? STILL : performance.now() / 1000)
+    helix.draw(still.matches ? STILL : clock)
   }
   const start = (): void => {
     cancelAnimationFrame(frame)

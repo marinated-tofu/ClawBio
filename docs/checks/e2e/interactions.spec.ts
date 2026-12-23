@@ -41,6 +41,64 @@ test.describe('install line (InstallBar)', () => {
   })
 })
 
+test.describe('pause button (HelixHero)', () => {
+  test('stops everything that moves by itself, and starts it again', async ({ page }) => {
+    await page.goto(ROOT)
+    await settle(page)
+    await page.waitForTimeout(500)
+    const picture = async (): Promise<string> => {
+      const { typed, helix } = await page.evaluate(() => ({
+        typed: document.querySelector('.hero .typed')?.textContent ?? '',
+        helix: document.querySelector<HTMLCanvasElement>('.hero canvas')?.toDataURL() ?? '',
+      }))
+      return typed + helix
+    }
+    await page.getByRole('button', { name: 'Pause animations' }).click()
+    const before = await picture()
+    await page.waitForTimeout(500)
+
+    expect(await picture()).toBe(before)
+    await expect(page.locator('.belt').first()).toHaveCSS('animation-play-state', 'paused')
+
+    await page.getByRole('button', { name: 'Play animations' }).click()
+
+    await expect.poll(picture).not.toBe(before)
+    await expect(page.locator('.belt').first()).toHaveCSS('animation-play-state', 'running')
+  })
+})
+
+test.describe('scroll animation (scroll-reveal.ts)', () => {
+  test('parts below the window rise in as the page scrolls, and none on the screen stays hidden', async ({ page }) => {
+    await page.goto(ROOT)
+    await settle(page)
+    await page.waitForTimeout(1500)
+    const waiting = async (): Promise<number> => {
+      const n = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'paused').length)
+      return n
+    }
+    await page.evaluate(() => {
+      scrollTo({ top: innerHeight, behavior: 'instant' })
+    })
+
+    await expect.poll(waiting).toBeGreaterThan(0)
+
+    await page.locator('.same-answer').scrollIntoViewIfNeeded()
+
+    await expect
+      .poll(async () => {
+        const hidden = await page.evaluate(
+          () =>
+            [...document.querySelectorAll('.cb-section > *, .same-answer tr')].filter((e) => {
+              const { top, bottom } = e.getBoundingClientRect()
+              return bottom > 0 && top < innerHeight - 60 && getComputedStyle(e).opacity !== '1'
+            }).length,
+        )
+        return hidden
+      })
+      .toBe(0)
+  })
+})
+
 test.describe('events map (EventTrail)', () => {
   test('stays on the screen while the page scrolls through every event, in order', async ({ page }) => {
     await page.goto(COMMUNITY)

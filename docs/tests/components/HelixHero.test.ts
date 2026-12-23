@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import HelixHero from '../../.vitepress/theme/components/HelixHero.vue'
+import { paused } from '../../.vitepress/theme/components/home/motion.ts'
 import { browser, violations } from './browser.ts'
 
 const examples = [
@@ -12,7 +13,7 @@ const examples = [
 const props = {
   examples,
   agents: ['Claude Code', 'Codex'],
-  labels: { where: 'in {agent}', ran: 'Ran' },
+  labels: { where: 'in {agent}', ran: 'Ran', pause: 'Pause', play: 'Play' },
 }
 const slots = { default: '<h1>Title</h1>', copy: '<button>Copy</button>', actions: '<a href="/">Start</a>' }
 
@@ -57,6 +58,32 @@ describe('helix hero', () => {
     expect(w.get('.ask button').text()).toBe('Copy')
 
     w.unmount()
+  })
+
+  it('pauses the typing and the page, and goes on from there', async () => {
+    expect.hasAssertions()
+
+    browser()
+    const w = mount(HelixHero, { props, slots })
+    vi.advanceTimersByTime(38 * 3)
+    await w.get('.pause').trigger('click')
+    vi.advanceTimersByTime(38 * 30)
+    await nextTick()
+
+    expect(w.get('.typed').text()).toBe('Is')
+    expect(w.get('.pause').attributes('aria-label')).toBe('Play')
+    expect(paused.value).toBe(true)
+
+    await w.get('.pause').trigger('click')
+    vi.advanceTimersByTime(38 * 30)
+    await nextTick()
+
+    expect(w.get('.typed').text()).toBe('Is it safe?')
+
+    await w.get('.pause').trigger('click')
+    w.unmount()
+
+    expect(paused.value).toBe(false)
   })
 
   it('shows each question complete under reduced motion', async () => {
