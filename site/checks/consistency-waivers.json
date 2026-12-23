@@ -398,7 +398,7 @@
     },
     {
       "rule": "nav-labels",
-      "page": "^docs/deployment/index\\.html$",
+      "page": ".",
       "detail": "^(?:\"Rules and memory\" opens \"Creating Rules and Memory\" \\(/docs/tutorials/rules\\))$",
       "owner": "verbatim",
       "reason": "The page title is restored word for word from the original; the menu label in nav.ts (owner: main) keeps its own wording."

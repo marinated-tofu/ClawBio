@@ -1,9 +1,9 @@
 ---
-title: Security
+title: Security policy
 description: Security principles and best practices for ClawBio skills
 ---
 
-# Security
+# Security policy
 
 ClawBio skills run locally, process sensitive genetic data, and are invoked by AI agents. These are the security principles we follow.
 
