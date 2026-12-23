@@ -36,6 +36,7 @@
         "ClawBio skills are domain experts' proven pipelines — executed correctly every time.": "The scrolling scene shows how an expert's rule becomes code that every agent runs.",
         "Each skill is a self-contained directory (SKILL.md + Python scripts) that plugs into the orchestrator — or runs standalone.": "A tile with a picture and a few words says it.",
         "Clone it, run it, build a skill, submit a PR.": "A tile with a picture and a few words says it.",
+        "The suite currently reports an overall FAIL: nutrigx-advisor regressed from 10/10 to 0/10.": "Read as every skill having failed; the tile keeps the regression and links to the leaderboard.",
         "HEIM diversity metrics baked into the roadmap.": "A tile with a picture and a few words says it.",
         "Public scientific-correctness leaderboard: 161/182 tests passing (88.5%) as of 26 Jul 2026, across 10 of 95 skills, every failure tagged.": "A tile with a picture and a few words says it.",
         "AD ground truth (34 genes, 3 evidence tiers), mock API server for offline CI, swappable fine-mapping (ABF vs SuSiE), benchmark scorer with precision/recall/F1.": "A tile with a picture and a few words says it.",

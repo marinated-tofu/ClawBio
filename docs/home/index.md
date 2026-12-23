@@ -180,7 +180,7 @@ const open = [
   { title: 'Local-first by default', text: 'Your genome is analysed on your machine. Skills that transmit data to external services are clearly labelled and run only when you invoke them.', art: 'lock', size: 'big' },
   { title: 'Open-source, free, community-driven', text: '', word: 'MIT' },
   { title: 'Modular', text: 'Each skill is a self-contained directory.', art: 'folder' },
-  { title: `${passing.pass} of ${passing.total} public tests pass`, text: `${benchDate}, ${benchRows} of ${n.skills} skills. The suite currently reports an overall FAIL: nutrigx-advisor regressed from 10/10 to 0/10.`, tests: passing, size: 'wide', links: [{ text: 'View leaderboard', href: '/benchmarks/' }] },
+  { title: `${passing.pass} of ${passing.total} public tests pass`, text: `${benchDate}, ${benchRows} of ${n.skills} skills. nutrigx-advisor regressed from 10/10 to 0/10.`, tests: passing, size: 'wide', links: [{ text: 'View leaderboard', href: '/benchmarks/' }] },
   { title: 'Built on OpenClaw', text: 'The bioinformatics catalogue any OpenClaw-compatible agent can call.', art: 'claw' },
   { title: 'Equity-aware', text: 'Built-in support for underrepresented populations.', art: 'crowd' },
   { title: 'Claude Code plugin', text: 'Install with two commands.', code: ['/plugin marketplace add ClawBio/ClawBio', '/plugin install clawbio'], size: 'wide' },
