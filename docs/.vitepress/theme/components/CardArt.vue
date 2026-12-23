@@ -43,8 +43,8 @@ pre code {
 .tests i {
   width: var(--cb-space-12);
   height: var(--cb-space-12);
-  border: var(--cb-border-width-2) solid var(--cb-accent);
-  background: var(--cb-accent);
+  border: var(--cb-border-width-2) solid var(--cb-art);
+  background: var(--cb-art);
 }
 
 .tests .failed {

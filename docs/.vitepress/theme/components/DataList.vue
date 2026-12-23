@@ -148,7 +148,7 @@ select,
   font: inherit;
   font-size: var(--cb-font-size-16);
   color: var(--cb-text);
-  background: var(--cb-raised);
+  background: var(--cb-bg-2);
 }
 
 .reset {

@@ -26,12 +26,12 @@
 }
 
 .button .primary {
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
+  color: var(--cb-on-action);
+  background: var(--cb-action);
 }
 
 .button .primary:hover {
-  background: var(--cb-accent-hover);
+  background: var(--cb-action-hover);
 }
 
 .button .secondary {
@@ -41,7 +41,7 @@
 
 .button .outline {
   border-color: var(--cb-border);
-  background: var(--cb-raised);
+  background: var(--cb-bg-2);
 }
 
 .button .outline:hover {
@@ -168,7 +168,7 @@
   padding: var(--cb-space-16);
   border: var(--cb-border-width) solid var(--cb-border);
   border-radius: var(--cb-radius-sm);
-  background: var(--cb-raised);
+  background: var(--cb-bg-2);
 }
 
 .tile:hover {

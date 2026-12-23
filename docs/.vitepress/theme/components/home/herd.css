@@ -71,7 +71,7 @@
   position: absolute;
   inset: 0 auto auto 0;
   width: var(--cb-rex-1);
-  color: var(--cb-accent);
+  color: var(--cb-art);
 }
 
 .pen .size-0 {
@@ -160,7 +160,7 @@
 }
 
 .pen .two {
-  fill: var(--cb-accent);
+  fill: var(--cb-art);
 }
 
 .bar {
