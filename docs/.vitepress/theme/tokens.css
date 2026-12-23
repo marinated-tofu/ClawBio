@@ -26,17 +26,18 @@
 :root {
   /* ---------- 1. palette ---------- */
 
-  /* neutrals, light to dark */
+  /* neutrals, light to dark; the light grounds and lines (75 to 350) lean to the green */
   --cb-palette-white: #fff;
-  --cb-palette-gray-25: #fcfcfc;
   --cb-palette-gray-50: #f8f8f8;
-  --cb-palette-gray-100: #f1f1f1;
-  --cb-palette-gray-200: #dcdcdc;
+  --cb-palette-gray-75: #f4f8f5;
+  --cb-palette-gray-100: #ebf1ec;
+  --cb-palette-gray-200: #dbe4dd;
+  --cb-palette-gray-350: #b3beb6;
   --cb-palette-gray-300: #cacaca;
   --cb-palette-gray-400: #a3a3a3;
   --cb-palette-gray-500: #7f7f7f;
   --cb-palette-gray-600: #585858;
-  --cb-palette-gray-700: #3a3a3a;
+  --cb-palette-gray-650: #464646;
   --cb-palette-gray-800: #2b2b2b;
   --cb-palette-gray-850: #1f1f1f;
   --cb-palette-gray-900: #141414;
@@ -44,28 +45,34 @@
   --cb-palette-gray-950: #0a0a0a;
   --cb-palette-gray-975: #060606;
 
-  /* the green of the rex: accent on dark (400), on light (700), and their soft grounds */
+  /* the green of the rex: accent on dark (400), on light (750), and their soft grounds */
   --cb-palette-green-50: #e8fbeb;
+  --cb-palette-green-100: #c8efd1;
   --cb-palette-green-200: #abeeb8;
   --cb-palette-green-300: #78e292;
   --cb-palette-green-400: #48d373;
+  --cb-palette-green-500: #6dbd86;
+  --cb-palette-green-550: #43a565;
+  --cb-palette-green-600: #1c974a;
   --cb-palette-green-700: #137738;
-  --cb-palette-green-800: #0f5f2c;
+  --cb-palette-green-750: #0a6b2e;
   --cb-palette-green-900: #115629;
+  --cb-palette-green-925: #0b3d1c;
   --cb-palette-green-950: #06210d;
 
   /* status hues: amber (warning, intermediate), rose (danger, advanced), blue (info) */
-  --cb-palette-amber-50: #fdf4e3;
+  --cb-palette-amber-100: #fbe2b0;
   --cb-palette-amber-400: #f2bd68;
-  --cb-palette-amber-700: #8a5502;
+  --cb-palette-amber-600: #c47c00;
+  --cb-palette-amber-700: #7d4d00;
   --cb-palette-amber-950: #2a1d05;
-  --cb-palette-rose-50: #fdecf0;
+  --cb-palette-rose-100: #fad1db;
   --cb-palette-rose-400: #f0738f;
-  --cb-palette-rose-700: #bb2c54;
+  --cb-palette-rose-700: #a81f47;
   --cb-palette-rose-950: #2c0b14;
-  --cb-palette-blue-50: #e8f5fd;
+  --cb-palette-blue-100: #cbe5f7;
   --cb-palette-blue-400: #7cc4f0;
-  --cb-palette-blue-700: #136d9e;
+  --cb-palette-blue-700: #0b5a86;
   --cb-palette-blue-950: #06202f;
 
   /* the skill themes' other hues (400 on dark, 700 on light), and a tissue stain's two pinks */
@@ -295,47 +302,53 @@
 /* ---------- 3. roles: light ---------- */
 :root:not(.dark) {
   --cb-bg: var(--cb-palette-white);
-  --cb-bg-alt: var(--cb-palette-gray-50);
-  --cb-bg-2: var(--cb-palette-gray-25);
-  --cb-bg-3: var(--cb-palette-gray-100);
-  --cb-bg-code: var(--cb-bg-alt);
-  --cb-border: var(--cb-palette-gray-200);
-  --cb-border-strong: var(--cb-palette-gray-400);
+  --cb-bg-alt: var(--cb-palette-gray-100);
+  --cb-bg-2: var(--cb-palette-gray-75);
+  --cb-bg-3: var(--cb-palette-gray-200);
+  --cb-raised: var(--cb-bg);
+  --cb-bg-code: var(--cb-bg-2);
+  --cb-border: var(--cb-palette-gray-350);
+  --cb-border-strong: var(--cb-palette-gray-500);
   --cb-svg-bg: var(--cb-bg);
   --cb-text: var(--cb-palette-gray-950);
-  --cb-text-body: var(--cb-palette-gray-700);
-  --cb-text-muted: var(--cb-palette-gray-600);
-  --cb-accent: var(--cb-palette-green-700);
-  --cb-accent-hover: var(--cb-palette-green-800);
-  --cb-accent-soft: var(--cb-palette-green-50);
-  --cb-accent-line: var(--cb-palette-green-200);
+  --cb-text-body: var(--cb-palette-gray-800);
+  --cb-text-muted: var(--cb-palette-gray-650);
+  --cb-accent: var(--cb-palette-green-750);
+  --cb-accent-hover: var(--cb-palette-green-900);
+  --cb-accent-soft: var(--cb-palette-green-100);
+  --cb-accent-line: var(--cb-palette-green-500);
   --cb-on-accent: var(--cb-bg);
   --cb-link: var(--cb-accent);
   --cb-link-hover: var(--cb-accent-hover);
   --cb-focus: var(--cb-accent);
   --cb-nav-bg: var(--cb-bg);
-  --cb-input-border: var(--cb-palette-gray-500);
+  --cb-input-border: var(--cb-palette-gray-600);
+
+  /* what is switched off or not chosen: a shape's fill, and how much of its colour a dimmed one keeps */
+  --cb-idle: var(--cb-palette-gray-400);
+  --cb-dim: 0.5;
 
   /* status (alerts, benchmark pills) */
   --cb-warn: var(--cb-palette-amber-700);
-  --cb-warn-soft: var(--cb-palette-amber-50);
+  --cb-warn-soft: var(--cb-palette-amber-100);
   --cb-danger: var(--cb-palette-rose-700);
-  --cb-danger-soft: var(--cb-palette-rose-50);
+  --cb-danger-soft: var(--cb-palette-rose-100);
   --cb-info: var(--cb-palette-blue-700);
-  --cb-info-soft: var(--cb-palette-blue-50);
+  --cb-info-soft: var(--cb-palette-blue-100);
 
   /* badges: text / background */
   --cb-intermediate-bg: var(--cb-warn-soft);
   --cb-advanced-bg: var(--cb-danger-soft);
 
   /* the landing page: the helix's five inks, faint to strong, and the rexes */
-  --cb-helix-1: var(--cb-accent-line);
-  --cb-helix-2: var(--cb-palette-green-300);
-  --cb-helix-3: var(--cb-palette-green-400);
+  --cb-helix-1: var(--cb-palette-green-550);
+  --cb-helix-2: var(--cb-palette-green-600);
+  --cb-helix-3: var(--cb-palette-green-700);
   --cb-helix-4: var(--cb-accent);
   --cb-helix-5: var(--cb-accent-hover);
-  --cb-rex-deep: var(--cb-palette-green-900);
-  --cb-rex-pale: var(--cb-helix-3);
+  --cb-rex-deep: var(--cb-palette-green-925);
+  --cb-rex-pale: var(--cb-helix-2);
+  --cb-crown: var(--cb-palette-amber-600);
   --cb-pupil: var(--cb-bg);
   --cb-eye: var(--cb-text);
 
@@ -351,7 +364,7 @@
   --cb-theme-activity: var(--cb-palette-pink-700);
   --cb-theme-microbes: var(--cb-palette-lime-700);
   --cb-theme-sequence: var(--cb-palette-indigo-700);
-  --cb-theme-lab: var(--cb-input-border);
+  --cb-theme-lab: var(--cb-border-strong);
 
   /* the demos' pictures (SkillDemo.vue): a dimmer green, a sheet of paper, a stained tissue */
   --cb-accent-dim: var(--cb-helix-2);
@@ -368,6 +381,7 @@
   --cb-bg-alt: var(--cb-palette-gray-925);
   --cb-bg-2: var(--cb-palette-gray-900);
   --cb-bg-3: var(--cb-palette-gray-850);
+  --cb-raised: var(--cb-bg-2);
   --cb-bg-code: var(--cb-palette-gray-975);
   --cb-border: var(--cb-palette-gray-800);
   --cb-border-strong: var(--cb-palette-gray-600);
@@ -385,6 +399,10 @@
   --cb-focus: var(--cb-accent);
   --cb-nav-bg: var(--cb-bg);
   --cb-input-border: var(--cb-palette-gray-500);
+
+  /* what is switched off or not chosen */
+  --cb-idle: var(--cb-bg-3);
+  --cb-dim: 0.2;
 
   /* status */
   --cb-warn: var(--cb-palette-amber-400);
@@ -406,6 +424,7 @@
   --cb-helix-5: var(--cb-palette-green-50);
   --cb-rex-deep: var(--cb-helix-2);
   --cb-rex-pale: var(--cb-helix-4);
+  --cb-crown: var(--cb-warn);
   --cb-pupil: var(--cb-bg);
   --cb-eye: var(--cb-text);
 

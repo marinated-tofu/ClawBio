@@ -55,7 +55,7 @@ path {
 }
 
 .gone {
-  fill: var(--cb-bg-3);
+  fill: var(--cb-idle);
 }
 
 .vp-doc p {
