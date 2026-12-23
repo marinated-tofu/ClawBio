@@ -39,7 +39,6 @@ head:
 sections: true
 agents: ['Claude Code', 'Codex', 'Cursor', 'VS Code', 'Zed']
 prompt:
-  next: 'Show the next example'
   where: 'in {agent}'
   ran: 'Ran'
 examples:
@@ -110,7 +109,7 @@ install:
     - { name: 'pip', command: 'pip install clawbio' }
     - { name: 'conda', command: 'conda install -c bioconda clawbio' }
     - { name: 'AI agent' }
-  labels: { ways: 'Ways to install', copy: 'Copy', copied: 'Copied' }
+  labels: { ways: 'Ways to install', copy: 'Copy', copied: 'Copied', prompt: 'Copy setup prompt' }
 broken:
   # Samuel and Mietchen, GigaScience 2024, giad113 (abstract): 22,578 Python notebooks; 15,817 with their
   # dependencies declared; 10,388 with them installed; 1,203 run without errors; 879 with identical results.
@@ -197,16 +196,21 @@ const showcase = [
 const library = `${n.skills} skills in ${towers.length} themes: ${towers.map((t) => `${t.name} ${t.skills}`).join(', ')}.`
 </script>
 
-<HelixHero>
+<HelixHero :examples="$frontmatter.examples" :agents="$frontmatter.agents" :labels="$frontmatter.prompt">
 
 # The first _bioinformatics-native_ AI agent skill library
 
 ClawBio is where biological AI gets its skills: a curated, reproducible, open repository any agent can call.
 
-<InstallBar :ways="$frontmatter.install.ways" :labels="$frontmatter.install.labels" />
+<template #copy>
+<InstallBar :button="$frontmatter.install.labels.prompt" :ways="$frontmatter.install.ways.slice(-1)" :labels="$frontmatter.install.labels" />
+</template>
+<template #actions>
 
-[Read the docs](/docs/){.md-button .md-button--primary}
+[Read the docs](/docs/){.md-button}
 [Browse skills](/docs/skills/){.md-button}
+
+</template>
 
 </HelixHero>
 
@@ -218,7 +222,7 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 Try one immediately, without your own files.
 
-<SkillSkyline :towers="towers" :examples="$frontmatter.examples" :agents="$frontmatter.agents" :labels="{ ...$frontmatter.skyline, ...$frontmatter.prompt, summary: library }" />
+<SkillSkyline :towers="towers" :examples="$frontmatter.examples" :labels="{ ...$frontmatter.skyline, summary: library }" />
 
 <PixelCards :cards="showcase" layout="row" />
 

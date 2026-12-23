@@ -62,6 +62,24 @@ describe('install bar', () => {
     w.unmount()
   })
 
+  it('is only a button that copies the prompt when it has the button text', async () => {
+    expect.hasAssertions()
+
+    write.mockResolvedValue()
+    const w = mount(InstallBar, { props: { ...props, ways: [{ name: 'AI agent' }], button: 'Copy setup prompt' } })
+
+    expect(w.find('.ways').exists()).toBe(false)
+    expect(w.get('button span:not(.off)').text()).toBe('Copy setup prompt')
+
+    await w.get('button').trigger('click')
+    await flushPromises()
+
+    expect(write).toHaveBeenCalledWith(expect.stringMatching(/^Download ClawBio/u))
+    expect(w.get('button span:not(.off)').text()).toBe('Copied')
+
+    w.unmount()
+  })
+
   it('goes to the prompt on the page when the browser refuses the clipboard', async () => {
     expect.hasAssertions()
 
