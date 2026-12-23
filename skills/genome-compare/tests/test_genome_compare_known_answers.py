@@ -276,3 +276,44 @@ def test_api_reports_kinship_and_real_chromosomes():
     assert result["kinship"]["kinship"] == pytest.approx(0.0, abs=0.01)
     assert result["kinship"]["n_sites"] > 100_000
     assert result["ancestry"]["continental"]["EUR"] > 0.9
+
+
+def test_autosomal_ibs_leaves_out_the_sex_chromosomes_and_mitochondria():
+    """The headline IBS counts X, Y and MT, which are not inherited the way an autosome is; the
+    report and result.json now carry the autosome-only figure beside it.
+
+    Hand check: chromosome 1 has two sites sharing 3 of 4 alleles (IBS 0.75), chromosome 2 one
+    identical site (1.0), and the X and MT sites below would pull the figure to 0.5 if counted.
+    """
+    from genome_compare import autosomal_ibs
+
+    per_chrom = {
+        "1": {"ibs": 0.75, "n_overlap": 2, "n_concordant": 1},
+        "2": {"ibs": 1.0, "n_overlap": 1, "n_concordant": 1},
+        "X": {"ibs": 0.0, "n_overlap": 4, "n_concordant": 0},
+        "MT": {"ibs": 0.0, "n_overlap": 1, "n_concordant": 0},
+    }
+    auto = autosomal_ibs(per_chrom)
+    assert auto == {"ibs": pytest.approx((0.75 * 2 + 1.0) / 3), "n_overlap": 3, "n_concordant": 2}
+    assert autosomal_ibs({"X": per_chrom["X"]}) is None
+
+
+@pytest.mark.parametrize("name,content,expected", [
+    ("notes.txt", b"not a genome\n", "Cannot auto-detect"),
+    ("fake.txt.gz", b"xx", "not gzip-compressed"),
+])
+def test_an_unreadable_input_is_a_message_not_a_traceback(tmp_path, name, content, expected):
+    """A ValueError from the format detector and a BadGzipFile from gzip both reached the user as a
+    Python traceback, which says nothing they can act on."""
+    import subprocess
+
+    path = tmp_path / name
+    path.write_bytes(content)
+    proc = subprocess.run(
+        [sys.executable, str(SKILL_DIR / "genome_compare.py"),
+         "--input", str(path), "--output", str(tmp_path / "out")],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 1
+    assert "Traceback" not in proc.stderr, proc.stderr
+    assert expected in proc.stderr

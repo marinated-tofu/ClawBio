@@ -22,7 +22,8 @@ cohort", not "Native American".
 
 This replaced `data/aims_panel.json`, a hand-written 65-marker file whose frequencies were invented
 and in which seven markers carried the wrong chromosome. It gave the European demo genome 54.9% EUR
-and 28.8% AFR.
+and 28.8% AFR. That file was still committed after it stopped being read; it has now been deleted, so
+nothing can load it by accident.
 
 ## `validation_1kg_genotypes.csv` and `validation_1kg_labels.json`
 

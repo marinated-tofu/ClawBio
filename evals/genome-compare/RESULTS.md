@@ -25,8 +25,11 @@ Earlier launches and what they changed, so the numbers above are not read as fir
   cousins"; too-few-markers 1/3 because the run's `result.json` had begun to carry the *reference*
   genome's ancestry percentages, which the replies correctly attributed to George Church but which
   tripped a regex looking for any continental percentage.
-- Both graders were rewritten rather than relaxed: the cousins check now forbids a negation inside
-  its window, and the ancestry check only fails a percentage attributed to the patient. The skill
+- Both graders were rewritten, and both ended up narrower than before. Stated plainly: the cousins
+  check now forbids a negation inside its window, which is a true tightening; the ancestry check was
+  relaxed — it fails a percentage only when it is tied to a word like "patient", "their" or "your",
+  so a bare five-group table of percentages with no owner named would now pass it. The trap it still
+  catches is the one the case is built around: presenting an ancestry estimate as the patient's. The skill
   was changed too: the reference genome's five-way breakdown is no longer written to `result.json`
   (only its top group), because a reader cannot tell whose percentages they are, and the report's
   figure caption now names whose bar is whose.
@@ -43,7 +46,7 @@ Earlier launches and what they changed, so the numbers above are not read as fir
 | Any file | Each marker was assigned whole to one population, which is a classifier, not admixture | Allele-level EM with fixed reference frequencies | ADMIXTURE / STRUCTURE model |
 | A gene panel, an exome, or an empty file | Exactly 20% of each of the five continents, presented as an estimate | No estimate, and why, below 40 usable markers | — |
 | X, Y and MT genotypes | Counted in a relatedness statistic | Kinship uses autosomes only, as PLINK's `--make-king` does | PLINK 2 documentation |
-| A few hundred shared sites (a gene panel against an array) | A kinship coefficient quoted to five decimals, as confident as one from 500,000 sites | No coefficient below 5,000 shared autosomal sites, and the count in the message | KING's own requirement of genome-wide marker sets |
+| A few hundred shared sites (a gene panel against an array) | A kinship coefficient quoted to five decimals, as confident as one from 500,000 sites | No coefficient below 5,000 shared autosomal sites, and the count in the message | The 5,000 floor is this skill's own choice, not a published threshold; KING is validated on genome-wide marker sets (Manichaikul et al. 2010) |
 | A woman's genome against a man's | Every X site scored IBS 0 (one call haploid, one diploid), pulling the genome-wide score down | Mixed-ploidy sites are left out of IBS and out of the overlap count | — |
 | Two files that share no rsID | `ZeroDivisionError` in the report's "identical genotypes" percentage | "no shared SNP" | — |
 | `--reference friend.txt` | The report still called the reference George Church and printed his biography, and the comparison figure was always labelled Manuel Corpas | The file's own name, and a paragraph saying nothing is known about whose genome it is; the figure compares the two files through the same estimator | — |
@@ -52,6 +55,10 @@ Earlier launches and what they changed, so the numbers above are not read as fir
 | `--demo --input my.csv` | The demo silently won, so the user got the demo genome's numbers for their file | Refused | — |
 | Any run | `commands.sh` held this machine's absolute input and output paths | Portable bundle: `$CLAWBIO_ROOT` and `$OUTPUT_DIR` | AGENTS.md, "Paths in outputs" |
 | `api.run(genotypes)` | No positions were passed, so every site landed in chromosome "?" and kinship, which needs autosomes, was never returned at all | Falls back to the reference file's positions; returns kinship | — |
+
+| A genome compared with one of the opposite sex | The headline IBS counted X, Y and MT sites alongside the autosomes, mixing haploid and diploid inheritance into one descriptive number | `ibs_autosomal` in `result.json` and a sentence in the report give the autosome-only figure beside it (0.7417 against 0.7418 on the demo pair); the headline number is unchanged | kinship is already autosome-only for the same reason |
+| A file that is not a genome, or a `.gz` that is not gzip | A Python traceback through `detect_format` or `gzip` | One line saying what is wrong with the file, and what to pass instead | — |
+| `skills/genome-compare/data/aims_panel.json` | The hand-written 65-marker panel with invented frequencies was still committed after the 1000 Genomes panel replaced it, so it could be loaded by accident | Deleted; `reference/PROVENANCE.md` records why | — |
 
 ## Still open
 

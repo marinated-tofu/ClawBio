@@ -401,6 +401,8 @@ Cut-offs from the KING manual and PLINK 2's `--make-king`, both citing [Manichai
 
 Across 544,515 shared SNPs the two files share 74.18% of their alleles (IBS 0.7418), and 300,474 genotypes are identical. **This number does not say how related two people are.** Most human variation is shared, so any two people score in a narrow band near 0.7 on a consumer array; use the kinship coefficient above for relatedness, and the ancestry estimate below for population background. The exact value also depends on which SNPs the two files have in common, so values from different arrays are not comparable.
 
+That figure counts every shared site, X, Y and MT included. Over the autosomes alone (528,999 sites) it is 0.7417. The kinship coefficient above uses autosomes only, because the sex chromosomes and mitochondrial DNA are not inherited the way the estimator assumes.
+
 ## Chromosome Breakdown
 
 | Chr | SNPs | IBS Score | Identical (IBS=2) |
@@ -526,6 +528,11 @@ Estimated from 151 of the panel's 169 ancestry-informative markers (4 are A/T or
   },
   "data": {
     "ibs_score": 0.7418060108536955,
+    "ibs_autosomal": {
+      "ibs": 0.741668698806614,
+      "n_overlap": 528999,
+      "n_concordant": 288895
+    },
     "kinship": {
       "kinship": -0.00021,
       "relationship": "no detectable close relationship (more distant than a first cousin)",

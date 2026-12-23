@@ -79,10 +79,11 @@ UNRELATED = "no detectable close relationship (more distant than a first cousin)
 MIN_AIMS = 40
 MAX_EM_ITERATIONS = 20000
 
-# Below this many autosomal sites called in both files, no kinship coefficient is given. KING's own
-# documentation warns that the estimator needs a dense genome-wide set of markers; a few hundred
-# shared sites give a coefficient whose sampling error is larger than the gap between a first cousin
-# and a stranger. A consumer array pair shares hundreds of thousands.
+# Below this many autosomal sites called in both files, no kinship coefficient is given. The figure
+# is this skill's own floor, not a published threshold: KING is described and validated on
+# genome-wide marker sets, and a few hundred shared sites give a coefficient whose sampling error is
+# larger than the gap between a first cousin and a stranger. A consumer array pair shares hundreds of
+# thousands, so the floor only ever bites on a gene panel or a near-empty intersection.
 MIN_KINSHIP_SITES = 5000
 
 CHROMOSOMES = [str(c) for c in range(1, 23)] + ["X", "Y", "MT"]
@@ -220,6 +221,26 @@ def compute_kinship(
         "n_opposite_homozygote": n_hom_opposite,
         "ibs0_rate": round(n_hom_opposite / n_sites, 5),
     }
+
+
+def autosomal_ibs(per_chrom: dict) -> Optional[dict]:
+    """IBS over chromosomes 1-22 only.
+
+    The headline IBS score counts every shared site, X, Y and MT included. Those chromosomes are
+    not inherited like the autosomes: two men share a Y haplotype by descent from a distant common
+    ancestor, everyone shares MT with their mother's line, and an X comparison between a man and a
+    woman mixes haploid with diploid calls. Kinship is already computed on autosomes only; this
+    gives the same restriction for the descriptive IBS number, instead of leaving the reader to
+    work out what the headline figure contains.
+    """
+    autosomes = [str(c) for c in range(1, 23)]
+    shared = sum(per_chrom[c]["n_overlap"] for c in autosomes if c in per_chrom)
+    if not shared:
+        return None
+    weighted = sum(per_chrom[c]["ibs"] * per_chrom[c]["n_overlap"] for c in autosomes
+                   if c in per_chrom)
+    concordant = sum(per_chrom[c]["n_concordant"] for c in autosomes if c in per_chrom)
+    return {"ibs": weighted / shared, "n_overlap": shared, "n_concordant": concordant}
 
 
 def compute_ibs(
@@ -713,6 +734,15 @@ def generate_report(
         "the two files have in common, so values from different arrays are not comparable."
     )
     lines.append("")
+    auto = autosomal_ibs(per_chrom)
+    if auto is not None and auto["n_overlap"] != n_overlap:
+        lines.append(
+            f"That figure counts every shared site, X, Y and MT included. Over the autosomes alone "
+            f"({auto['n_overlap']:,} sites) it is {auto['ibs']:.4f}. The kinship coefficient above "
+            "uses autosomes only, because the sex chromosomes and mitochondrial DNA are not "
+            "inherited the way the estimator assumes."
+        )
+        lines.append("")
 
     # Chromosome breakdown
     lines.append("## Chromosome Breakdown")
@@ -1043,6 +1073,8 @@ def run_comparison(
         },
         data={
             "ibs_score": ibs_score,
+            # The headline score counts X, Y and MT too; this one does not. See autosomal_ibs.
+            "ibs_autosomal": autosomal_ibs(per_chrom),
             "kinship": kinship,
             "per_chrom": per_chrom,
             "ancestry": user_ancestry,
@@ -1253,9 +1285,27 @@ def main():
 
 
 if __name__ == "__main__":
+    import gzip as _gzip
     import traceback
     try:
         main()
+    except (ValueError, _gzip.BadGzipFile, UnicodeDecodeError, PermissionError, IsADirectoryError) as exc:
+        # An unreadable or unrecognised input file is the user's problem to fix, not a crash to
+        # report: a traceback through gzip or the format detector tells them nothing they can act on.
+        print(f"Error: {exc}", file=sys.stderr)
+        if isinstance(exc, _gzip.BadGzipFile):
+            print(
+                "The file ends in .gz but is not gzip-compressed. Pass the uncompressed file, or "
+                "re-compress it with gzip.",
+                file=sys.stderr,
+            )
+        elif isinstance(exc, UnicodeDecodeError):
+            print(
+                "The file is not text. A 23andMe or AncestryDNA export is a tab-separated text "
+                "file, optionally gzipped; a VCF is text too.",
+                file=sys.stderr,
+            )
+        sys.exit(1)
     except Exception:
         traceback.print_exc(file=sys.stderr)
         sys.exit(1)
