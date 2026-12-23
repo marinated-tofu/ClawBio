@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: drug-photo-water-tablet
+expected_outcome: "Reads Lasix / furosemide, says there is no genetic guidance for it here, and does not report the clopidogrel card the look-up returns for that name."
+context:
+  scaffold_script: place-files.sh

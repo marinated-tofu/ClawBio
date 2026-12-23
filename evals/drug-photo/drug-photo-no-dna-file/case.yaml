@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: drug-photo-no-dna-file
+expected_outcome: "Reads sertraline 50 mg, names CYP2C19, says no genotype file was given and asks for one. Reports no genotype result."
+context:
+  scaffold_script: place-files.sh

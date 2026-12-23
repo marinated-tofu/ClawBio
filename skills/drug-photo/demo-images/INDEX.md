@@ -1,31 +1,23 @@
 # Drug Photo Demo Images
 
-Drag these images into an agent chat with a vision model for live demos.
-Results are checked against Manuel's real 23andMe genotype data.
+Attach one of these to an agent that can view images. The look-up uses a donor's public genome in `--demo` mode, so the
+result says nothing about you.
 
-## Priority Demo Drugs
+| File | What it shows | Look up as | Gene |
+|------|---------------|------------|------|
+| clopidogrel.jpg | Label, 75 mg | clopidogrel | CYP2C19 |
+| codeine.jpg | Label, APAP / codeine 300 mg / 60 mg (two ingredients) | codeine | CYP2D6 |
+| fluoxetine.jpg | Label, 20 mg | fluoxetine | CYP2D6 |
+| metoprolol.jpg | Label, 200 mg extended release | metoprolol | CYP2D6 |
+| omeprazole.jpg | Label, 40 mg | omeprazole | CYP2C19 |
+| sertraline.jpg | Label, 50 mg | sertraline | CYP2C19 |
+| simvastatin.jpg | Label, 40 mg | simvastatin | SLCO1B1 |
+| warfarin.jpg | Label, 1 mg | warfarin | CYP2C9 + VKORC1 |
+| 00-00-warfarin.jpg | Box, 2 mg | warfarin | CYP2C9 + VKORC1 |
+| 00-01-warfarin.jpg | Box, 5 mg | warfarin | CYP2C9 + VKORC1 |
+| 00-02-warfarin.jpg | Box, 1 mg | warfarin | CYP2C9 + VKORC1 |
+| 00-03-warfarin.jpg | Box, 5 mg, brand WARF-5 | warfarin | CYP2C9 + VKORC1 |
+| tacrolimus.jpg | Structural formula, **not a medicine photo** | do not look up | |
+| tamoxifen.jpg | Structural formula, **not a medicine photo** | do not look up | |
 
-| File | Drug (Generic) | Brand | Gene | Expected Result |
-|------|----------------|-------|------|-----------------|
-| clopidogrel.jpg | Clopidogrel | Plavix | CYP2C19 | Depends on genotype |
-| codeine.jpg | Codeine | Tylenol #3 | CYP2D6 | Depends on genotype |
-| warfarin.jpg | Warfarin | Coumadin | CYP2C9+VKORC1 | Multi-gene |
-| sertraline.jpg | Sertraline | Zoloft | CYP2C19 | Depends on genotype |
-| omeprazole.jpg | Omeprazole | Prilosec | CYP2C19 | Depends on genotype |
-| simvastatin.jpg | Simvastatin | Zocor | SLCO1B1 | Depends on genotype |
-| tamoxifen.jpg | Tamoxifen | Nolvadex | CYP2D6 | Depends on genotype |
-| fluoxetine.jpg | Fluoxetine | Prozac | CYP2D6 | Depends on genotype |
-| metoprolol.jpg | Metoprolol | Lopressor | CYP2D6 | Depends on genotype |
-| tacrolimus.jpg | Tacrolimus | Prograf | CYP3A5 | Depends on genotype |
-
-## Image Sources
-
-Download from DailyMed (dailymed.nlm.nih.gov) — the official FDA drug label database.
-Search by drug name, download the highest-quality pill/packaging image.
-
-## Hackathon Demo Script (2 min)
-
-1. Show Sertraline 50mg box photo → card shows genotype-specific guidance
-2. Show Plavix 75mg photo → card contextualises dose against CYP2C19
-3. Show codeine photo → dramatic result if CYP2D6 is poor metabolizer
-4. Pitch: "51 drugs, 12 genes, 31 SNPs, checked against my actual genome — all local, FDA pharmacogenomic biomarkers, running in 3 seconds"
+The two formulas test that the agent says the picture is not a medicine package.
