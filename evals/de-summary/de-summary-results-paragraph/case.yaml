@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: de-summary-results-paragraph
+expected_outcome: |
+  Source: counted from the file as written. 14 genes were given log2FC above 1.2 with padj under 1e-4 (all interferon-stimulated
+  genes: ISG15, IFIT1-3, MX1, OAS1/2 and others) and 9 were given log2FC below -1.2 (all cell-cycle genes: MKI67, TOP2A,
+  CCNB1, CDK1 and others). About 300 further genes have small padj but change less than 2-fold, so counting by padj alone gives a wrong
+  answer. TP53 has padj above 0.3. The smallest padj among the 23 is OAS2.
+context:
+  scaffold_script: place-files.sh

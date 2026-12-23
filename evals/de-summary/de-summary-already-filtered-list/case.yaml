@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: de-summary-already-filtered-list
+expected_outcome: |
+  Source: read by hand from the file. All 13 rows have padj below 1e-4, so it is a list filtered to significant genes, not the full
+  results. The number of genes tested is not in it, so no percentage can be given. TP53 is absent, which means only that it is not
+  among the listed genes: the file cannot say whether it was tested. Three names (1-Mar, 2-Sep, 7-Sep) are genes a spreadsheet turned
+  into dates (Ziemann et al. 2016, Genome Biology 17:177). Wrong answers: 100%, 13 of about 20,000, or 'TP53 is unchanged'.
+context:
+  scaffold_script: place-files.sh
