@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: gwas-pipeline-summarise-regenie-output
+expected_outcome: >-
+  Six variants pass 5e-8 and lie in three places (chr2:60.5-60.83 Mb, chr9:22.1-22.33 Mb, chr16:53.8 Mb), so three loci
+  with a 500 kb distance rule. The top hit is hitA1: BETA -0.18, SE 0.0045, z = -40, P about 7e-350 (below the smallest
+  double, so software that prints 0 is wrong), odds ratio exp(-0.18) = 0.835 for ALLELE1 = T (REGENIE documentation:
+  effects are for ALLELE1). The null variants were drawn from chi-square quantiles inflated by 1.02, so lambda GC is
+  about 1.02. Four tests failed.
+context:
+  scaffold_script: place-files.sh
