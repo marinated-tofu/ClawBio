@@ -230,7 +230,6 @@ DEMO_A = Path(__file__).parent / "examples" / "demo_a.bed"
 DEMO_B = Path(__file__).parent / "examples" / "demo_b.bed"
 
 TWO_INPUT_OPS = {"overlap", "nearest", "coverage", "subtract", "count-overlaps"}
-SINGLE_INPUT_OPS = {"merge", "cluster", "complement"}
 _DF = {"output_type": "polars.DataFrame"}
 
 

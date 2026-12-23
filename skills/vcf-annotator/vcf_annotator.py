@@ -34,7 +34,6 @@ except ImportError:
     HAS_PANDAS = False
 
 # ── Constants ──────────────────────────────────────────────────────────────────
-ENSEMBL_VEP_URL  = "https://rest.ensembl.org/vep/human/hgvs"
 CLINVAR_API_URL  = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 GNOMAD_API_URL   = "https://gnomad.broadinstitute.org/api"
 TOOL_NAME        = "ClawBio-VCFAnnotator"
@@ -223,7 +222,6 @@ def annotate_vep(variant: dict) -> dict:
     # Build HGVS notation for SNVs
     hgvs = f"{chrom}:g.{pos}{ref}>{alt}"
     url  = f"https://rest.ensembl.org/vep/human/hgvs/{urllib.parse.quote(hgvs)}"
-    headers_str = "application/json"
 
     result = {
         "gene": "Unknown",

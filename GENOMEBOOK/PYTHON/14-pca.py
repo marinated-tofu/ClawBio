@@ -13,7 +13,6 @@ import argparse
 import json
 import math
 from pathlib import Path
-from collections import defaultdict
 
 BASE = Path(__file__).resolve().parent.parent
 DATA = BASE / "DATA"
@@ -170,8 +169,6 @@ def main():
     genome_map = {g["id"]: g for g in genomes}
 
     # Build point data
-    gen_colors = ['#3fb950', '#58a6ff', '#bc8cff', '#e3b341', '#f85149',
-                  '#f778ba', '#8b949e', '#39d353', '#d2a8ff', '#ffa657']
 
     points = []
     for i, g in enumerate(genomes):

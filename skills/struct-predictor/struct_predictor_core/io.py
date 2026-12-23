@@ -170,16 +170,6 @@ def _parse_sequences_from_data(data: dict, input_path: Path | None = None) -> li
     return sequences
 
 
-# Keep _parse_yaml as an alias for callers outside this module
-def _parse_yaml(path: Path) -> list[dict]:
-    try:
-        import yaml
-    except ImportError:
-        raise ImportError("PyYAML is required. Install with: uv pip install pyyaml")
-    data = yaml.safe_load(path.read_text())
-    return _parse_sequences_from_data(data, path)
-
-
 def _inject_msa_empty(data: dict) -> None:
     """Mutate parsed YAML data to add ``msa: empty`` to protein/rna/dna entries lacking it.
 

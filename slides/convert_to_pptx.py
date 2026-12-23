@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from pptx import Presentation
-from pptx.util import Inches, Pt, Emu
+from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
@@ -56,20 +56,6 @@ def add_text(slide, text, left, top, width, height,
     p.font.name = font_name
     p.alignment = alignment
     return tf
-
-
-def add_para(tf, text, font_size=28, color=WHITE, bold=False,
-             alignment=PP_ALIGN.CENTER, font_name="Segoe UI",
-             space_before=Pt(6)):
-    p = tf.add_paragraph()
-    p.text = text
-    p.font.size = Pt(font_size)
-    p.font.color.rgb = color
-    p.font.bold = bold
-    p.font.name = font_name
-    p.alignment = alignment
-    p.space_before = space_before
-    return p
 
 
 def add_bullet_list(slide, items, left, top, width, height,

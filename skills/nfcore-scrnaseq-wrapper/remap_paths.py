@@ -707,8 +707,6 @@ examples:
     if args.verify:
         _record(cmd_verify(bundle_dir=bundle_dir))
     return exit_code
-    parser.print_help()
-    return 1
 
 
 if __name__ == "__main__":

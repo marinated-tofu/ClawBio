@@ -49,7 +49,6 @@ def compute_observatory(log_entries, genomes_by_gen):
     generations = sorted(genomes_by_gen.keys())
 
     # Build lookup from log entries
-    log_by_gen = {e["generation"]: e for e in log_entries}
 
     # Trait drift
     all_traits = set()

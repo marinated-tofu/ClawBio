@@ -22,7 +22,6 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Optional
 
 # ---------------------------------------------------------------------------
 # Shared library imports
@@ -44,12 +43,6 @@ DEMO_DATA_PATH = SKILL_DIR / "data" / "demo_rs3798220.json"
 
 DEFAULT_CACHE_DIR = Path.home() / ".clawbio" / "gwas_lookup_cache"
 MAX_WORKERS = 8
-
-ALL_API_NAMES = [
-    "gwas_catalog", "open_targets_credsets",
-    "pheweb_ukb", "finngen", "pheweb_bbj",
-    "gtex",
-]
 
 SKIP_ALIASES = {
     "gwas": "gwas_catalog",

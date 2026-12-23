@@ -278,10 +278,6 @@ def run_multitask_loop(
 
         aggregate = statistics.mean(scores)
         kept = aggregate < best_aggregate
-        verdicts_for_log = {
-            k: (v[1] if isinstance(v[1], dict) else f"ERR:{type(v[1]).__name__}")
-            for k, v in train_results.items()
-        }
         _log(history_path, {
             "outer": outer,
             "phase": "train",

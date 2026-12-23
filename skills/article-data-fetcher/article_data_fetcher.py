@@ -14,11 +14,9 @@ import hashlib
 import json
 import re
 import shutil
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
-from urllib.parse import urlparse
 
 import requests
 
@@ -26,26 +24,11 @@ import requests
 # Constants
 # ---------------------------------------------------------------------------
 
-SUPPORTED_EXTENSIONS = {
-    "vcf", "vcf.gz", "bcf",
-    "fasta", "fa", "fna", "fastq", "fastq.gz",
-    "bam", "bai", "cram",
-    "h5ad", "h5", "loom",
-    "csv", "tsv", "txt", "xlsx",
-    "json", "yaml",
-    "bed", "gff", "gtf",
-    "gz", "zip", "tar.gz",
-    "mtx", "mtx.gz",
-}
-
 DEMO_ACCESSION = "GSE100866"  # CITE-seq CBMC dataset — has csv.gz supplementary files
 
-ENTREZ_BASE = "https://edata.ncbi.nlm.nih.gov/geo/query/acc.cgi"
 CROSSREF_BASE = "https://api.crossref.org/works"
 ENA_PORTAL = "https://www.ebi.ac.uk/ena/portal/api/filereport"
 ZENODO_BASE = "https://zenodo.org/api/records"
-FIGSHARE_BASE = "https://api.figshare.com/v2/articles"
-
 ACCESSION_PATTERNS = {
     "geo": re.compile(r"\bGSE\d+\b", re.IGNORECASE),
     "sra": re.compile(r"\b(PRJNA|SRP|ERP|DRP)\d+\b", re.IGNORECASE),

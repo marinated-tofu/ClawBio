@@ -685,7 +685,6 @@ def build_interpretation_paragraph(report, styles):
     if pathogenic:
         gene_list = ", ".join(v["gene"] for v in pathogenic)
         hom_genes = [v["gene"] for v in pathogenic if v["zygosity"] == "Hom"]
-        het_genes = [v["gene"] for v in pathogenic if v["zygosity"] == "Het"]
         sentences.append(
             f"The exome analysis of {sample_id} identified "
             f"{len(pathogenic)} variant(s) classified as pathogenic "

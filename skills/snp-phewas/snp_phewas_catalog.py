@@ -31,17 +31,6 @@ DATASETS_YAML = os.path.join(_SKILL_DIR, "datasets.yaml")
 
 PAN_UKBB_POPS: tuple[str, ...] = ("AFR", "AMR", "CSA", "EAS", "EUR", "MID")
 
-# Plain-language labels for the Pan-UKBB trait_type server enum (user-friendly output rule).
-TRAIT_TYPE_LABELS: dict[str, str] = {
-    "phecode": "disease (phecode)",
-    "icd10": "disease (ICD-10 code)",
-    "categorical": "questionnaire answer",
-    "continuous": "continuous measurement",
-    "prescriptions": "medication use",
-    "biomarkers": "blood biomarker",
-}
-
-
 class UnknownDatasetError(ValueError):
     """A dataset id that the curated catalog does not list."""
 
