@@ -43,7 +43,7 @@ export function titleOf(heading: string, name: string): string {
 
 function skill(c: CatalogSkill): SkillIndexEntry & { body: string; evidence: CatalogSkill['maturity_evidence'] } {
   const file = matter(read(`skills/${c.name}/SKILL.md`))
-  const [, heading = '', body = file.content] = /^\s*# (.+)\n([\s\S]*)$/u.exec(file.content) ?? []
+  const [, heading = '', body = file.content] = /^\s*# (.+)\r?\n([\s\S]*)$/u.exec(file.content) ?? []
   return {
     name: c.name,
     title: titleOf(heading, c.name),
