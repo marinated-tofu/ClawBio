@@ -172,6 +172,17 @@ For each SNP in the panel:
 2. Return genotype string (e.g. `"AT"`, `"TT"`, `"AA"`)
 3. Flag as `"NOT_TESTED"` if absent (common for chip-to-chip variation)
 
+**Strand resolution.** A call is scored only when every one of its bases
+belongs to one strand reading of the site: both from `{ref, risk}`, or both
+from their complements. `AC` at `rs1801133` (ref C, risk T) carries an `A`,
+which the site has on neither strand beside a `C`, so it is an
+`allele_mismatch` with no risk count rather than evidence.
+
+**Calls that are not two bases.** The panel is single-nucleotide throughout, so
+a field that is not exactly two bases — a truncated row, an indel, a VCF
+multi-allelic or polyploid join such as `TTT` from `GT 1/1/1` — is a `no_call`
+for that SNP, with a warning naming the rsID. It is not scored.
+
 **Palindromic SNPs.** Three panel SNPs are palindromic, so strand cannot be told from the genotype: `rs9939609` (FTO, T/A), `rs12934922` (BCMO1, A/T) and `rs1801282` (PPARG, C/G). Their calls are read as reported on the plus strand, which is how 23andMe and AncestryDNA export them. A file on the minus strand would score these three the wrong way round without warning.
 
 ### 3. Risk Scoring (`score_variants.py`)
@@ -189,10 +200,29 @@ Composite **Nutrient Risk Scores** (0–10) are computed per nutrient domain by
 summing weighted SNP scores. Weights are derived from reported effect sizes
 (beta coefficients or OR) in the primary literature.
 
-Risk categories:
-- **0–3**: Low risk — standard dietary advice applies
-- **3–6**: Moderate risk — dietary optimisation recommended
-- **6–10**: Elevated risk — consider testing and targeted supplementation
+Risk categories, from the exact score (the weighted sum is accumulated as a
+`Fraction` and rounded half up for display only, so the panel's row order
+cannot move the published number):
+- **0–3.5**: Low risk — standard dietary advice applies
+- **3.5–6.5**: Moderate risk — dietary optimisation recommended
+- **6.5–10**: Elevated risk — consider testing and targeted supplementation
+- **Indeterminate**: some SNPs of the domain were not genotyped, and they could
+  still move it across a threshold
+- **Unknown**: no SNP of the domain was genotyped
+
+`score` covers only the SNPs that were called, renormalised over their weight,
+so for a partly covered domain it is not a rating of the domain. `score_range`
+is where the domain could land once the rest are typed: the same weighted sum
+over the domain's full weight, with every untested SNP first at 0 copies and
+then at 2. A tier is named only when both ends of that range agree on one;
+otherwise the domain is `Indeterminate` and gets no tier advice. A patient typed
+at one of the four omega-3 SNPs is `Indeterminate (1/4 SNPs tested, 3.08-10.0)`,
+not `10.0/10 Elevated`.
+
+**Panel validation.** A panel entry with a missing field, an allele that is not
+a single base, or a weight that is not a finite positive number is refused by
+name before any data is read. A `NaN` weight used to reach a branch that
+reported the domain `Low`.
 
 > **Important caveat**: These are polygenic risk indicators based on common
 > variants. They are not diagnostic. Rare pathogenic variants (e.g. MTHFR

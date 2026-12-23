@@ -506,6 +506,7 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "caffeine",
       "antioxidant"
     ],
+    "indeterminate_domains": [],
     "domains_assessed": 12
   },
   "data": {
@@ -513,6 +514,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "folate": {
         "score": 5.0,
         "category": "Moderate",
+        "score_range": [
+          5.0,
+          5.0
+        ],
         "contributing_snps": [
           {
             "rsid": "rs1801133",
@@ -549,6 +554,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "vitamin_d": {
         "score": 6.72,
         "category": "Elevated",
+        "score_range": [
+          6.72,
+          6.72
+        ],
         "contributing_snps": [
           {
             "rsid": "rs2228570",
@@ -585,6 +594,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "omega3": {
         "score": 4.04,
         "category": "Moderate",
+        "score_range": [
+          4.04,
+          4.04
+        ],
         "contributing_snps": [
           {
             "rsid": "rs174546",
@@ -630,6 +643,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "vitamin_a": {
         "score": 5.0,
         "category": "Moderate",
+        "score_range": [
+          5.0,
+          5.0
+        ],
         "contributing_snps": [
           {
             "rsid": "rs7501331",
@@ -657,6 +674,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "vitamin_c": {
         "score": 0.0,
         "category": "Low",
+        "score_range": [
+          0.0,
+          0.0
+        ],
         "contributing_snps": [
           {
             "rsid": "rs33972313",
@@ -675,6 +696,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "vitamin_b6": {
         "score": 5.0,
         "category": "Moderate",
+        "score_range": [
+          5.0,
+          5.0
+        ],
         "contributing_snps": [
           {
             "rsid": "rs1256335",
@@ -693,6 +718,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "carbohydrate": {
         "score": 5.0,
         "category": "Moderate",
+        "score_range": [
+          5.0,
+          5.0
+        ],
         "contributing_snps": [
           {
             "rsid": "rs9939609",
@@ -720,6 +749,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "fat_metabolism": {
         "score": 1.57,
         "category": "Low",
+        "score_range": [
+          1.57,
+          1.57
+        ],
         "contributing_snps": [
           {
             "rsid": "rs1801282",
@@ -756,6 +789,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "caffeine": {
         "score": 5.0,
         "category": "Moderate",
+        "score_range": [
+          5.0,
+          5.0
+        ],
         "contributing_snps": [
           {
             "rsid": "rs762551",
@@ -783,6 +820,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "alcohol": {
         "score": 2.35,
         "category": "Low",
+        "score_range": [
+          2.35,
+          2.35
+        ],
         "contributing_snps": [
           {
             "rsid": "rs1229984",
@@ -810,6 +851,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "lactose": {
         "score": 0.0,
         "category": "Low",
+        "score_range": [
+          0.0,
+          0.0
+        ],
         "contributing_snps": [
           {
             "rsid": "rs4988235",
@@ -828,6 +873,10 @@ Full citations available in `skills/nutrigx/SKILL.md`.
       "antioxidant": {
         "score": 5.0,
         "category": "Moderate",
+        "score_range": [
+          5.0,
+          5.0
+        ],
         "contributing_snps": [
           {
             "rsid": "rs4880",

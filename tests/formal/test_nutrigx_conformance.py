@@ -18,12 +18,10 @@ Two input spaces:
 * `scores` — every nutrient domain against every risk-count vector over its
   SNPs, 780 rows.
 
-The score rows carry the exact score as a fraction (`scoreNum / scoreDen` on
-the 0-10 scale) as well as the model's rounding of it. The skill divides and
-rounds in binary floating point, so the model cannot claim the last published
-digit; `test_published_score_is_the_exact_rounding` is the strict xfail that
-records where the two part company, and the main test requires the Python's
-score to be *some* correct rounding of the exact value.
+Both the skill and the model do the score arithmetic exactly — the skill
+accumulates the weighted sum as a `Fraction` and rounds half up, the model
+works in hundredths on `Nat` — so the published score is compared digit for
+digit, not within a tolerance.
 """
 
 from __future__ import annotations
@@ -91,7 +89,7 @@ def test_python_call_matches_model(rsid, capsys):
         want = (row["status"], row["risk_count"], row["normalised"])
         if got != want:
             mismatches.append(f"{rsid} {row['genotype']!r}: model {want} != code {got}")
-    capsys.readouterr()  # the skill prints a warning line for each mismatch
+    capsys.readouterr()  # the skill prints a warning line for each refused call
     assert mismatches == [], "\n".join(mismatches[:10])
 
 
@@ -119,20 +117,22 @@ def build_calls(snps: list[dict], counts: list[int]) -> dict:
     return calls
 
 
-def exact_score(row) -> Fraction | None:
-    """The score the metric defines, with no rounding: `scoreNum / scoreDen`."""
-    if row["scoreDen"] == 0:
+def hundredths(value) -> int | None:
+    """A published score as a whole number of hundredths, exactly."""
+    if value is None:
         return None
-    return Fraction(row["scoreNum"], row["scoreDen"])
+    exact = Fraction(str(value)) * 100
+    assert exact.denominator == 1, f"{value} is not a whole number of hundredths"
+    return exact.numerator
 
 
 @pytest.mark.parametrize("domain", sorted({row["domain"] for row in SCORE_ROWS}))
 def test_python_score_matches_model(domain):
     """The real `compute_nutrient_risk_scores` agrees with the model.
 
-    Category, coverage counts and the coverage line must match exactly. The
-    published score must be a correct rounding of the exact value to two
-    decimals, i.e. within half of the last digit.
+    Score, both ends of the range, category and coverage must all match
+    exactly. Both sides compute the score as an exact rational and round half
+    up, so there is no tolerance to allow for.
     """
     snps = domain_snps(domain)
     mismatches = []
@@ -140,56 +140,56 @@ def test_python_score_matches_model(domain):
         if row["domain"] != domain:
             continue
         got = compute_nutrient_risk_scores(build_calls(snps, row["calls"]), snps)[domain]
-        want = (row["category"], row["tested"], row["missing"], row["coverage"])
-        mine = (got["category"], got["tested_snps"], got["missing_snps"], got["coverage"])
+        want = (
+            row["scoreHundredths"],
+            tuple(row["scoreRange"]) if row["scoreRange"] is not None else None,
+            row["category"],
+            row["tested"],
+            row["missing"],
+            row["coverage"],
+        )
+        mine = (
+            hundredths(got["score"]),
+            tuple(hundredths(v) for v in got["score_range"])
+            if got["score_range"] is not None
+            else None,
+            got["category"],
+            got["tested_snps"],
+            got["missing_snps"],
+            got["coverage"],
+        )
         if mine != want:
             mismatches.append(f"{domain} {row['calls']}: model {want} != code {mine}")
-            continue
-        exact = exact_score(row)
-        if (got["score"] is None) != (row["scoreHundredths"] is None):
-            mismatches.append(
-                f"{domain} {row['calls']}: model score {row['scoreHundredths']} "
-                f"!= code {got['score']}"
-            )
-        elif got["score"] is not None:
-            if exact is None:
-                # No weight behind the domain: the skill reports a flat 0.0.
-                if got["score"] != 0.0:
-                    mismatches.append(f"{domain} {row['calls']}: expected 0.0, got {got['score']}")
-            elif abs(Fraction(str(got["score"])) - exact) > Fraction(1, 200):
-                mismatches.append(
-                    f"{domain} {row['calls']}: code {got['score']} is not a rounding "
-                    f"of the exact {float(exact)}"
-                )
     assert mismatches == [], "\n".join(mismatches[:10])
 
 
-@pytest.mark.xfail(
-    reason=(
-        "Found by the Lean model: the published score is "
-        "round((weighted_sum / max_possible) * 10, 2) in binary floating point, so at "
-        "an exact tie in the third decimal the last digit is decided by accumulated "
-        "float error rather than by the metric. Eight of the 780 inputs are exact "
-        "ties and two of them round the opposite way from the other six: vitamin_d "
-        "(0, 1, 1) is exactly 3.125 and is published as 3.12, while vitamin_d "
-        "(1, 2, 2) is exactly 8.125 and is published as 8.13. Reordering the rows of "
-        "a --panel JSON changes the published score of the same genotypes by 0.01. "
-        "No category moves on the shipped panel, because no exact score comes within "
-        "0.005 of 3.5 or 6.5; a new SNP or weight could put one there. Recorded, not "
-        "patched: see formal/lean/ClawBio/Nutrigx/Findings.lean."
-    ),
-    strict=True,
-)
-def test_published_score_is_the_exact_rounding():
-    """The published score is the exact score rounded to two decimals."""
-    offenders = []
+def test_the_exact_score_decides_the_category():
+    """The category comes from the exact score, not from the rounded one.
+
+    The skill compares the exact weighted ratio against 3.5 and 6.5, so no
+    domain's tier can be decided by the last published digit. The rows where
+    the exact score is a tie in the third decimal are the ones that used to be
+    settled by accumulated floating-point error.
+    """
     for row in SCORE_ROWS:
-        if row["scoreHundredths"] is None or row["scoreDen"] == 0:
+        if row["scoreHundredths"] is None or row["category"] == "Indeterminate":
             continue
+        if row["scoreDen"] == 0:
+            continue
+        exact = Fraction(row["scoreNum"], row["scoreDen"])
+        expected = "Low" if exact < Fraction(7, 2) else (
+            "Moderate" if exact < Fraction(13, 2) else "Elevated"
+        )
+        assert row["category"] == expected, (row["domain"], row["calls"], float(exact))
+
+
+def test_every_published_score_is_valid_json():
+    """No score reaches result.json as NaN or Infinity.
+
+    `json.dumps(..., allow_nan=False)` raises on either, so this is the check
+    that the house rule on valid JSON holds for every input in the space.
+    """
+    for row in SCORE_ROWS:
         snps = domain_snps(row["domain"])
-        got = compute_nutrient_risk_scores(build_calls(snps, row["calls"]), snps)[row["domain"]]
-        if Fraction(str(got["score"])) != Fraction(row["scoreHundredths"], 100):
-            offenders.append(
-                (row["domain"], row["calls"], got["score"], row["scoreHundredths"] / 100)
-            )
-    assert offenders == [], offenders[:5]
+        got = compute_nutrient_risk_scores(build_calls(snps, row["calls"]), snps)
+        json.dumps(got, allow_nan=False)

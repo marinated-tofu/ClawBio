@@ -14,8 +14,10 @@ because Lean's String functions are defined by well-founded recursion and so do
 not reduce in the kernel, which is what `Rules.lean` needs. The genotypes the
 model covers are therefore exactly the two-base calls: a diploid call at a
 single-nucleotide site, which is what every supported consumer export produces.
-Longer calls (indels, VCF multi-allelic joins) are out of the model, and
-`Findings.lean` records what the Python does with one.
+`Genotype.noCall` stands for every field that is not two bases — empty, one
+base, or a longer string from an indel or a VCF multi-allelic join — because
+`extract_snp_genotypes` treats all of them the same way, as a failed call for
+that SNP.
 
 `render` turns a decision back into the exact fields the Python returns;
 nothing in `Rules.lean` depends on it.
@@ -36,9 +38,9 @@ def Base.name : Base → String
   | Base.g => "G"
   | Base.t => "T"
 
-/-- A reported diploid call: two bases in the order they appear in the file,
-or no call at all (an empty or one-character field, which `clean_genotype` and
-`extract_snp_genotypes` turn into `no_call`). -/
+/-- A reported diploid call: two bases in the order they appear in the file, or
+no call at all — every field that is not exactly two bases, which
+`extract_snp_genotypes` reports as `no_call`. -/
 inductive Genotype where
   | noCall
   | pair (first second : Base)
@@ -75,33 +77,39 @@ genotype is carried along because the report prints it. -/
 inductive Call where
   /-- The rsID is absent from the input table. -/
   | notTested
-  /-- The field is present but is not a diploid call. -/
+  /-- The field is present but is not a two-base call. -/
   | noCall
   /-- A risk-allele count, with the genotype the count was read off. -/
   | found (copies : Nat) (normalised : Genotype)
-  /-- The genotype contains an allele that is neither the reference nor the
-      risk allele on either strand. -/
+  /-- The genotype is not a plus- or minus-strand call for this site: it
+      carries a base the site does not have, or mixes the two readings. -/
   | mismatch (reported : Genotype)
   deriving DecidableEq, Repr
 
+/-- `set(raw_geno) <= plus`: every base of the call is one the site carries on
+the plus strand. -/
+def onPlusStrand (s : Snp) : Genotype → Bool
+  | Genotype.noCall => false
+  | Genotype.pair x y =>
+    (x == s.refAllele || x == s.riskAllele) && (y == s.refAllele || y == s.riskAllele)
+
+/-- `set(raw_geno) <= minus`: the same, on the complement strand. -/
+def onMinusStrand (s : Snp) (g : Genotype) : Bool := onPlusStrand s g.flip
+
 /-- The body of `extract_snp_genotypes`'s per-SNP loop, for a genotype that is
-present in the input table. -/
+present in the input table.
+
+The strand is resolved by reading the whole call on one strand or the other,
+never base by base: a call that mixes the two readings carries a base the site
+does not have beside one it does, and is a data error. A palindromic SNP has
+the same two bases on both strands, so only the plus reading is available. -/
 def callSnp (s : Snp) : Genotype → Call
   | Genotype.noCall => Call.noCall
   | g =>
-    let direct := g.has s.riskAllele
-    -- A palindromic SNP is never flipped: the flip would always "succeed" and
-    -- turn homozygous reference into homozygous risk.
-    let flipped := g.flip
-    let viaFlip := !direct && !ambiguous s && flipped.has s.riskAllele
-    if direct then
+    if onPlusStrand s g then
       Call.found (g.count s.riskAllele) g
-    else if viaFlip then
-      Call.found (flipped.count s.riskAllele) flipped
-    else if g.homFor s.refAllele then
-      Call.found 0 g
-    else if g.homFor s.refAllele.comp then
-      Call.found 0 flipped
+    else if onMinusStrand s g && !ambiguous s then
+      Call.found (g.flip.count s.riskAllele) g.flip
     else
       Call.mismatch g
 

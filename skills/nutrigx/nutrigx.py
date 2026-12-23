@@ -24,7 +24,7 @@ from clawbio.common.checksums import sha256_hex
 
 from extract_genotypes import extract_snp_genotypes
 from parse_input import clean_genotype_table
-from score_variants import compute_nutrient_risk_scores
+from score_variants import compute_nutrient_risk_scores, validate_panel
 from generate_report import generate_report
 from nutrigx_repro_bundle import VERSION, create_reproducibility_bundle
 
@@ -69,6 +69,15 @@ def main():
 
     with open(panel_path) as f:
         snp_panel = json.load(f)
+
+    # Refuse a panel that cannot be scored before reading the genetic data, so
+    # the failure names the entry at fault instead of surfacing as a traceback
+    # or, worse, as a confident score computed from a NaN weight.
+    try:
+        validate_panel(snp_panel)
+    except ValueError as e:
+        print(f"[ERROR] {e}", file=sys.stderr)
+        sys.exit(1)
 
     input_path = Path(args.input)
     if not input_path.exists():
@@ -146,6 +155,9 @@ def main():
     print("[NutriGx] Writing result.json ...")
     elevated_domains = [d for d, v in risk_scores.items() if v["category"] == "Elevated"]
     moderate_domains = [d for d, v in risk_scores.items() if v["category"] == "Moderate"]
+    indeterminate_domains = [
+        d for d, v in risk_scores.items() if v["category"] == "Indeterminate"
+    ]
     total_tested = sum(v["tested_snps"] for v in risk_scores.values())
     total_missing = sum(v["missing_snps"] for v in risk_scores.values())
 
@@ -160,6 +172,7 @@ def main():
             "panel_size": len(snp_panel),
             "elevated_domains": elevated_domains,
             "moderate_domains": moderate_domains,
+            "indeterminate_domains": indeterminate_domains,
             "domains_assessed": len(risk_scores),
         },
         data={

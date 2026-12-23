@@ -19,21 +19,23 @@ proofs is the shipped behaviour. `inputsComplete` and `callInputsComplete` pin
 the two spaces down, so narrowing what "every input" means would have to break
 a theorem first.
 
-`monoRounding` and `monoRoundedCategory` hold for every weight and every
-numerator, past anything an enumeration can reach.
+Rules 16 to 20 are the five defects this model found, each now stated as a rule
+that holds for the whole space rather than as a counterexample. `monoRounding`
+and `monoRoundedCategory` hold for every weight and every numerator, past
+anything an enumeration can reach.
 
-Out of scope: genotype calls that are not two bases (indels, VCF multi-allelic
-joins — see `Findings.lean`), file parsing, report rendering, and the figures.
+Out of scope: file parsing, report rendering, and the figures.
 -/
 
 namespace ClawBio.Nutrigx
 
 set_option maxRecDepth 1000000
+set_option maxHeartbeats 1000000
 
 /-! ## The input spaces -/
 
 /-- Every panel SNP against every genotype the model covers: 16 two-base calls
-plus the no-call. -/
+plus the no-call, which stands for every field that is not two bases. -/
 theorem callInputsComplete : allCallInputs.length = 17 * panel.length := by decide
 
 theorem callInputCount : allCallInputs.length = 476 := by decide
@@ -131,9 +133,7 @@ theorem noRiskAlleleNoCopies :
   decide
 
 /-- **6. A scored call reports 0, 1 or 2 copies**, which is the contract
-`snp_raw_score` enforces with a `ValueError`. Inside the two-base model it
-holds; `Findings.lean` records that the real code accepts calls that are not
-two bases, and what happens then. -/
+`snp_raw_score` enforces with a `ValueError`. -/
 theorem copiesAreDiploid :
     allCallInputs.all (fun (s, g) =>
       match (callSnp s g).copies with
@@ -143,7 +143,8 @@ theorem copiesAreDiploid :
 
 /-- **7. Every call the SNP could actually produce is scored, with the count
 it carries.** Nothing a real chip can report for these SNPs falls through to
-`allele_mismatch`. -/
+`allele_mismatch`: the strand check of rule 16 refuses bad calls without
+refusing good ones. -/
 theorem strandConsistentCallsAreScored :
     allCallInputs.all (fun (s, g) =>
       !strandConsistent s g || (callSnp s g).copies == some (trueCopies s g)) = true := by
@@ -153,43 +154,49 @@ theorem strandConsistentCallsAreScored :
 is reported as a failed call and not as an untyped SNP. -/
 theorem noCallIsNotFound :
     panel.all (fun s =>
-      callSnp s Genotype.noCall == Call.noCall
-        && !(callSnp s Genotype.noCall).scored) = true := by
+      (callSnp s Genotype.noCall == Call.noCall
+        && !(callSnp s Genotype.noCall).scored) = true) = true := by
   decide
 
 /-! ## The score: `compute_nutrient_risk_scores` -/
 
-/-- The category the exact rational score falls in, with no rounding step:
-`1000 * num / den` hundredths against the 3.5 and 6.5 thresholds. -/
-def exactCategory (num den : Nat) : Category :=
-  if 1000 * num < 350 * den then Category.low
-  else if 1000 * num < 650 * den then Category.moderate
-  else Category.elevated
-
 /-- **9. Rounding the score to two decimals never changes the category.** The
-skill compares the *published* score against 3.5 and 6.5, so a score nudged
-over a threshold by rounding would change the advice; none is. -/
+category is read off the exact value, so this says the published score and the
+tier beside it cannot disagree about which side of a threshold the domain is
+on. -/
 theorem roundingNeverChangesCategory :
     allInputs.all (fun (d, calls) =>
       let num := numerator d calls
       let den := denominator d calls
-      den == 0 || (scoreDomain d calls).category == exactCategory num den) = true := by
+      let r := scoreDomain d calls
+      r.category == Category.unknown || r.category == Category.indeterminate
+        || (match r.score with
+            | some h => categoryAt num den == categoryOf h
+            | none => false)) = true := by
   decide
 
-/-- **10. The published score stays on the 0–10 scale** the skill documents. -/
+/-- **10. The published score and both ends of its range stay on the 0–10
+scale** the skill documents. -/
 theorem scoreInRange :
     allInputs.all (fun (d, calls) =>
-      match (scoreDomain d calls).score with
-      | some h => h ≤ 1000
-      | none => true) = true := by
+      let r := scoreDomain d calls
+      (match r.score with
+       | some h => h ≤ 1000
+       | none => true)
+        && (match r.scoreRange with
+            | some (lo, hi) => lo ≤ 1000 && hi ≤ 1000
+            | none => true)) = true := by
   decide
 
 /-- **11. A domain is `Unknown` exactly when nothing in it was scored**, and
-otherwise gets a numeric score. No domain reports a category with no data
-behind it, and none withholds a score it has the data for. -/
+otherwise gets a numeric score and a range. No domain reports a category with
+no data behind it, and none withholds a score it has the data for. -/
 theorem unknownIffNothingTested :
     allInputs.all (fun (d, calls) =>
-      ((scoreDomain d calls).score == none) == ((scoreDomain d calls).tested == 0)) = true := by
+      let r := scoreDomain d calls
+      ((r.score == none) == (r.tested == 0))
+        && ((r.scoreRange == none) == (r.tested == 0))
+        && ((r.category == Category.unknown) == (r.tested == 0))) = true := by
   decide
 
 /-- **12. The coverage counts account for every SNP in the domain**, so the
@@ -225,26 +232,34 @@ def moreRiskPairs : List (Domain × DomainCalls × DomainCalls) :=
 
 theorem moreRiskPairCount : moreRiskPairs.length = 2073 := by decide
 
-/-- **14. More copies of a risk allele never lower the score, and never make
-the category less severe.** AGENTS.md asks this of anything that combines
+/-- **14. More copies of a risk allele never lower the score, and never lower
+either end of its range.** AGENTS.md asks this of anything that combines
 evidence; here it is the claim that the panel cannot be gamed by carrying
 *more* of a risk variant. -/
 theorem moreRiskNeverLowersScore :
     moreRiskPairs.all (fun (d, lo, hi) =>
-      match (scoreDomain d lo).score, (scoreDomain d hi).score with
-      | some a, some b => a ≤ b
-      | _, _ => false) = true := by
+      match (scoreDomain d lo).score, (scoreDomain d hi).score,
+            (scoreDomain d lo).scoreRange, (scoreDomain d hi).scoreRange with
+      | some a, some b, some (la, ha), some (lb, hb) => a ≤ b && la ≤ lb && ha ≤ hb
+      | _, _, _, _ => false) = true := by
   decide
 
-def severity : Category → Nat
-  | Category.unknown => 0
-  | Category.low => 1
-  | Category.moderate => 2
-  | Category.elevated => 3
+/-- The tiers in order. `indeterminate` is not among them: it is the report
+declining to name a tier, not a rung between two of them, and more evidence can
+move a domain onto or off it in either direction. -/
+def severity : Category → Option Nat
+  | Category.unknown => some 0
+  | Category.low => some 1
+  | Category.moderate => some 2
+  | Category.elevated => some 3
+  | Category.indeterminate => none
 
+/-- More risk never softens the tier, wherever both scorings named one. -/
 theorem moreRiskNeverSoftensCategory :
     moreRiskPairs.all (fun (d, lo, hi) =>
-      severity (scoreDomain d lo).category ≤ severity (scoreDomain d hi).category) = true := by
+      match severity (scoreDomain d lo).category, severity (scoreDomain d hi).category with
+      | some a, some b => a ≤ b
+      | _, _ => true) = true := by
   decide
 
 /-- **15. A protective copy is never counted as risk.** At rs4988235 the
@@ -257,11 +272,102 @@ theorem dominantProtectiveIgnoresHeterozygotes :
             && rawScore2 s.inheritance 2 == 2)) = true := by
   decide
 
+/-! ## The five defects, as rules
+
+Each of these was a theorem in `Findings.lean` exhibiting a counterexample.
+They are now statements about the whole input space.
+-/
+
+/-- **16. A genotype that the site cannot produce on either strand is never
+scored.** It is an `allele_mismatch` with no count. `AC` at rs1801133 (MTHFR,
+ref C, risk T) used to come back as one copy of 677T, normalised to `TG`,
+because the risk allele was looked for base by base rather than in one strand
+reading of the whole call. The converse — that every call the site *can*
+produce is still scored — is rule 7, so this is not bought by refusing valid
+input. -/
+theorem inconsistentGenotypesAreRefused :
+    allCallInputs.all (fun (s, g) =>
+      g == Genotype.noCall || strandConsistent s g
+        || (callSnp s g == Call.mismatch g && (callSnp s g).copies == none)) = true := by
+  decide
+
+/-- **17. A tier is named only when the untested SNPs cannot change it.**
+Otherwise the domain is `Indeterminate`. A patient typed at one of the four
+omega-3 SNPs, two copies, used to be reported 10.0/10 Elevated — the same
+number as a patient homozygous for the risk allele at all four. -/
+theorem aTierMeansTheUntestedSnpsCannotChangeIt :
+    allInputs.all (fun (d, calls) =>
+      let r := scoreDomain d calls
+      let num := numerator d calls
+      let full := fullDenominator d
+      let untested := untestedDenominator d calls
+      r.tested == 0
+        || (match severity r.category with
+            | some _ => categoryAt num full == categoryAt (num + untested) full
+            | none => categoryAt num full != categoryAt (num + untested) full)) = true := by
+  decide
+
+/-- The score always lies inside its own range, so the number the report prints
+is never outside the window the report gives for it. -/
+theorem scoreLiesInsideItsRange :
+    allInputs.all (fun (d, calls) =>
+      let r := scoreDomain d calls
+      match r.score, r.scoreRange with
+      | some h, some (lo, hi) => lo ≤ h && h ≤ hi
+      | none, none => true
+      | _, _ => false) = true := by
+  decide
+
+/-- With full coverage the range collapses onto the score, so nothing is
+reported `Indeterminate` that was fully genotyped. -/
+theorem fullCoverageIsNeverIndeterminate :
+    allInputs.all (fun (d, calls) =>
+      let r := scoreDomain d calls
+      r.missing > 0 || r.tested == 0
+        || (r.category != Category.indeterminate
+            && r.scoreRange == some (r.score.getD 0, r.score.getD 0))) = true := by
+  decide
+
+/-- **18. The score is a function of the genotypes and the weights, and
+nothing else.** Permuting a domain's SNPs permutes its risk-count vector and
+leaves the result alone. The skill accumulated the weighted sum in binary
+floating point, so the same genotypes published 8.13 or 8.12 for vitamin D
+depending on where rs4588 sat in the panel file. -/
+def rotations (d : Domain) (calls : DomainCalls) : List (Domain × DomainCalls) :=
+  (List.range d.snps.length).map fun i =>
+    ({ d with snps := d.snps.rotateLeft i }, calls.rotateLeft i)
+
+theorem scoreIsIndependentOfPanelOrder :
+    allInputs.all (fun (d, calls) =>
+      (rotations d calls).all fun (d', calls') =>
+        scoreDomain d' calls' == scoreDomain d calls) = true := by
+  decide
+
+/-- **19. Every scored domain has positive weight behind it**, so the branch
+that reported a flat zero for a domain whose weights did not add up is
+unreachable. The skill now refuses a panel with a NaN, infinite or
+non-positive weight, which is what used to reach that branch and report a
+patient homozygous for MTHFR 677T as `Low`. The model's weights are `Nat`, so
+`validate_panel`'s own check is tested rather than proved; this is the
+consequence it buys. -/
+theorem scoredDomainsHaveWeight :
+    allInputs.all (fun (d, calls) =>
+      (scoreDomain d calls).tested == 0 || denominator d calls > 0) = true := by
+  decide
+
+/-- **20. A call that is not two bases is a failed call, never a count.** It
+reaches `snp_raw_score` as `None`, which that function accepts, rather than as
+a third copy of the risk allele, which it rejects with an uncaught
+`ValueError`. In the model every such field is `Genotype.noCall`. -/
+theorem nonDiploidCallsAreFailedCalls :
+    panel.all (fun s => (callSnp s Genotype.noCall).copies == none) = true := by
+  decide
+
 /-! ## Beyond the enumeration
 
-The two lemmas below are about every weight and every numerator, not only the
-ones the panel can reach, so they still hold if a SNP or a weight is added to
-the panel.
+The lemmas below are about every weight and every numerator, not only the ones
+the panel can reach, so they still hold if a SNP or a weight is added to the
+panel.
 -/
 
 /-- Rounding to hundredths is monotone: a larger exact numerator never
@@ -271,19 +377,31 @@ theorem monoRounding (den num num' : Nat) (h : num ≤ num') :
   unfold roundedHundredths
   exact Nat.div_le_div_right (Nat.add_le_add_right (Nat.mul_le_mul_left 2000 h) den)
 
-/-- …and so the category is monotone in the numerator too: more weighted risk
-never produces a less severe category. This is `moreRiskNeverSoftensCategory`
-without the bound on the panel. -/
-theorem monoCategoryOf (a b : Nat) (h : a ≤ b) :
-    severity (categoryOf (some a)) ≤ severity (categoryOf (some b)) := by
-  unfold categoryOf severity
+def tier : Category → Nat
+  | Category.unknown => 0
+  | Category.low => 1
+  | Category.moderate => 2
+  | Category.elevated => 3
+  | Category.indeterminate => 0
+
+theorem monoCategoryOf (a b : Nat) (h : a ≤ b) : tier (categoryOf a) ≤ tier (categoryOf b) := by
+  unfold categoryOf tier
   by_cases ha : a < 350 <;> by_cases hb : b < 350 <;>
     by_cases ha' : a < 650 <;> by_cases hb' : b < 650 <;>
       simp [ha, hb, ha', hb'] <;> omega
 
+/-- …and so the tier is monotone in the numerator too: more weighted risk never
+produces a less severe tier. This is `moreRiskNeverSoftensCategory` without the
+bound on the panel. -/
 theorem monoRoundedCategory (den num num' : Nat) (h : num ≤ num') :
-    severity (categoryOf (some (roundedHundredths num den)))
-      ≤ severity (categoryOf (some (roundedHundredths num' den))) :=
+    tier (categoryOf (roundedHundredths num den))
+      ≤ tier (categoryOf (roundedHundredths num' den)) :=
   monoCategoryOf _ _ (monoRounding den num num' h)
+
+/-- The range cannot be empty: the low end is never above the high end,
+whatever is untested. -/
+theorem rangeIsOrdered (num untested full : Nat) :
+    roundedHundredths num full ≤ roundedHundredths (num + untested) full :=
+  monoRounding full num (num + untested) (Nat.le_add_right num untested)
 
 end ClawBio.Nutrigx

@@ -68,6 +68,9 @@ def scoreRows : List String :=
       "\"scoreNum\":" ++ toString (10 * numerator d calls),
       "\"scoreDen\":" ++ toString (denominator d calls),
       "\"scoreHundredths\":" ++ jnat r.score,
+      "\"scoreRange\":" ++ (match r.scoreRange with
+                           | none => "null"
+                           | some (lo, hi) => s!"[{lo},{hi}]"),
       "\"category\":" ++ jstr r.category.name,
       "\"tested\":" ++ toString r.tested,
       "\"missing\":" ++ toString r.missing,
