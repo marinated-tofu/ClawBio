@@ -8,6 +8,7 @@ import 'virtual:group-icons.css'
 import './styles.css'
 import Layout from './Layout.vue'
 import { searchDialog } from './a11y/search-dialog.ts'
+import { completeWidgets } from './a11y/widgets.ts'
 import { instantToggle, markAppearance } from './appearance.ts'
 
 export default {
@@ -38,11 +39,12 @@ export default {
     )
     // Markdown `{.md-button}` links render as VitePress' own button (.vitepress/md-links.ts).
     app.component('VPButton', VPButton)
-    // In the browser only: the theme switch's state, and the search box as a WAI-ARIA modal dialog,
-    // with focus returned on close.
+    // In the browser only: the theme switch's state, the search box as a WAI-ARIA modal dialog with
+    // focus returned on close, and what the menu button and the tabs leave out.
     if (typeof document !== 'undefined') {
       markAppearance(isDark.value)
       searchDialog()
+      completeWidgets()
     }
   },
 } satisfies Theme

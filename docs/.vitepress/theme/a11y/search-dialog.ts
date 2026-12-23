@@ -3,10 +3,22 @@
 // WAI-ARIA dialog pattern without changing how it looks or forking the component: when the box
 // mounts it becomes role="dialog" aria-modal="true", named "Search"; when it closes, focus goes back
 // to the element that opened it (the Search button, or whatever had focus for Ctrl+K and "/").
-// The component sets these attributes only once, at creation, so Vue never puts them back.
+// Its input already names the list and the chosen result, but is not a combobox, so a screen reader
+// ignores them: it gets that role, and says whether there is a list.
+// The component sets the box's attributes only once, at creation, so Vue never puts them back.
 // Checked by checks/e2e/apg.spec.ts.
 
 const BOX = '.VPLocalSearchBox'
+
+/** Make the search box's input a combobox: VitePress sets its aria-controls while there are results. */
+function asCombobox(input: Element): void {
+  const sync = (): void => {
+    input.setAttribute('aria-expanded', String(input.hasAttribute('aria-controls')))
+  }
+  input.setAttribute('role', 'combobox')
+  sync()
+  new MutationObserver(sync).observe(input, { attributeFilter: ['aria-controls'] })
+}
 
 /** Make a just-mounted search box a named modal dialog. */
 export function asDialog(box: Element): void {
@@ -15,6 +27,10 @@ export function asDialog(box: Element): void {
   box.setAttribute('aria-label', 'Search')
   for (const name of ['aria-expanded', 'aria-haspopup', 'aria-labelledby']) {
     box.removeAttribute(name)
+  }
+  const input = box.querySelector('input')
+  if (input) {
+    asCombobox(input)
   }
 }
 

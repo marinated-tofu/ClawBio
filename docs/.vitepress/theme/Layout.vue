@@ -7,6 +7,7 @@ import { data as facts } from '../data/site-facts.data.ts'
 import SkillNeighbours from './components/SkillNeighbours.vue'
 import type { GraphSkill } from './components/skills/graph-data.ts'
 import NotFound from 'vitepress/dist/client/theme-default/NotFound.vue'
+import { nameCodeGroups } from './a11y/widgets.ts'
 
 /**
  * The site's one layout, as vite.dev and vitest.dev do it: VitePress' own layout,
@@ -23,9 +24,11 @@ const starsLabel = `${github} ${stars} stars`
 const graph = computed(
   () => frontmatter.value['graph'] as { title: string; skill: GraphSkill; neighbours: GraphSkill[] } | undefined,
 )
-// Where a page has sections (the landing-style pages), they come in as it scrolls. Loaded once the page is idle.
+// A page's code groups get their name. Where a page has sections (the landing-style pages), they come
+// in as it scrolls; that is loaded once the page is idle.
 let settle: (() => void) | undefined
 onContentUpdated(() => {
+  nameCodeGroups()
   settle?.()
   settle = undefined
   if (frontmatter.value['sections'] === true) {

@@ -1,9 +1,7 @@
 // Each interactive component against the WAI-ARIA Authoring Practices Guide (APG) pattern it
 // implements: roles, states, keyboard and focus, with its accessibility tree locked by
-// toMatchAriaSnapshot. Where VitePress or a plugin does not follow the pattern and the site cannot
-// change it without forking the component, the test states the APG requirement and is marked as an
-// expected failure (Playwright's test.fail) with the gap: if the framework ever fixes it, the test passes unexpectedly and fails
-// the run, so the list of gaps cannot go stale.
+// toMatchAriaSnapshot. Where VitePress or a plugin leaves something out of the pattern, the site adds it
+// (theme/a11y/, md-code-groups.ts) and a test named "APG ..." holds it.
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { DOCS, ROOT, settle } from './helpers.ts'
@@ -59,9 +57,9 @@ test.describe('disclosure: docs phone menu (VPNavBarHamburger)', () => {
   })
 
   test('APG disclosure: the button names the panel it controls (aria-controls)', async ({ page }) => {
-    test.fail(true, 'Gap (VitePress): VPNavBarHamburger has aria-expanded but no aria-controls.')
-
     await page.goto(SINK)
+    await settle(page)
+    await page.locator('.VPNavBarHamburger').click()
 
     await expect(page.locator('.VPNavBarHamburger')).toHaveAttribute('aria-controls', 'VPNavScreen')
   })
@@ -196,16 +194,13 @@ test.describe('dialog: local search (VPLocalSearchBox)', () => {
   })
 
   test('APG combobox: the input is a combobox that points at the listbox and the active option', async ({ page }) => {
-    test.fail(
-      true,
-      'Gap (VitePress): the search input is a plain searchbox; it has no role=combobox, aria-controls, aria-expanded or aria-activedescendant, so screen readers are not told which result is selected.',
-    )
-
     await page.goto(SINK)
+    await settle(page)
     await page.locator('.VPNavBarSearchButton').click()
-    await page.keyboard.type('vcf')
+    await page.locator('#localsearch-input').fill('vcf')
 
-    await expect(page.locator('#localsearch-input')).toHaveAttribute('role', 'combobox')
+    await expect(page.locator('#localsearch-input')).toHaveRole('combobox')
+    await expect(page.locator('#localsearch-input')).toHaveAttribute('aria-expanded', 'true')
     await expect(page.locator('#localsearch-input')).toHaveAttribute('aria-activedescendant', /.+/u)
   })
 })
@@ -241,14 +236,18 @@ test.describe('tabs: vitepress-plugin-tabs (:::tabs)', () => {
   })
 
   test('APG tabs: Home and End move to the first and last tab', async ({ page }) => {
-    test.fail(true, 'Gap (vitepress-plugin-tabs): Home and End do nothing; APG lists them as optional but recommended.')
-
     await page.goto(SINK)
+    await settle(page)
     const tabs = page.locator('.plugin-tabs').first()
     await tabs.getByRole('tab', { name: 'macOS' }).focus()
     await page.keyboard.press('End')
 
-    await expect(tabs.getByRole('tab', { name: 'Windows' })).toBeFocused({ timeout: 2000 })
+    await expect(tabs.getByRole('tab', { name: 'Windows' })).toBeFocused()
+    await expect(tabs.getByRole('tabpanel', { name: 'Windows' })).toBeVisible()
+
+    await page.keyboard.press('Home')
+
+    await expect(tabs.getByRole('tab', { name: 'macOS' })).toBeFocused()
   })
 })
 
@@ -259,12 +258,13 @@ test.describe('code group (VitePress ::: code-group)', () => {
     const group = page.locator('.vp-code-group').first()
 
     await expect(group.locator('.tabs')).toMatchAriaSnapshot(`
-      - radio "npm" [checked]
-      - text: npm
-      - radio "pnpm"
-      - text: pnpm
-      - radio "yarn"
-      - text: yarn
+      - radiogroup "Versions of this code":
+        - radio "npm" [checked]
+        - text: npm
+        - radio "pnpm"
+        - text: pnpm
+        - radio "yarn"
+        - text: yarn
     `)
 
     await group.getByRole('radio', { name: 'npm', exact: true }).focus()
@@ -275,11 +275,6 @@ test.describe('code group (VitePress ::: code-group)', () => {
   })
 
   test('APG tabs or radio group: the choices are grouped and named', async ({ page }) => {
-    test.fail(
-      true,
-      'Gap (VitePress): code-group choices are bare radio inputs with no radiogroup or tablist around them and no group name; the visible block is not a labelled panel.',
-    )
-
     await page.goto(SINK)
 
     await expect(page.locator('.vp-code-group .tabs').first()).toHaveAttribute('role', /^(radiogroup|tablist)$/u)

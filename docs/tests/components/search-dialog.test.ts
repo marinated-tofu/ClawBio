@@ -44,6 +44,24 @@ describe('searchDialog', () => {
     expect(box.hasAttribute('aria-labelledby')).toBe(false)
   })
 
+  it('makes the input a combobox that says whether there are results', async () => {
+    expect.assertions(3)
+
+    stop = searchDialog()
+    const box = searchBox()
+    document.body.append(box)
+    await tick()
+    const input = box.querySelector('input')
+
+    expect(input?.getAttribute('role')).toBe('combobox')
+    expect(input?.getAttribute('aria-expanded')).toBe('false')
+
+    input?.setAttribute('aria-controls', 'localsearch-list')
+    await tick()
+
+    expect(input?.getAttribute('aria-expanded')).toBe('true')
+  })
+
   it('returns focus to the element that opened it', async () => {
     expect.assertions(1)
 

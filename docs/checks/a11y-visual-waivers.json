@@ -39,12 +39,6 @@
     },
     {
       "engine": "ibm",
-      "rule": "input_checkboxes_grouped",
-      "snippet": "<input [^>]*name=\"group-\\d+\" type=\"radio\"",
-      "reason": "Framework: VitePress code groups are radio inputs with labels styled as tabs, without a fieldset."
-    },
-    {
-      "engine": "ibm",
       "rule": "aria_content_in_landmark",
       "page": "^/(?:docs/|benchmarks/|definitions/|releases/)",
       "snippet": "(class=\"menu\" type=\"button\"|aria-controls=\"v-\\d+\" aria-expanded=\"false\" type=\"button\"|<button data-v-[0-9a-f]+=\"\" type=\"button\">)",
