@@ -95,36 +95,57 @@ herd:
   eaten: 'Eaten by'
   meet: 'Meet a rex'
   feed: 'Drop a DNA snack'
+install:
+  ways:
+    - { name: 'pip', command: 'pip install clawbio' }
+    - { name: 'conda', command: 'conda install -c bioconda clawbio' }
+    - { name: 'AI agent' }
+  labels: { ways: 'Ways to install', copy: 'Copy', copied: 'Copied' }
 broken:
-  # Samuel and Mietchen, GigaScience 2024, giad113 (abstract): Python notebooks found, with their dependencies
-  # declared, with them installed, run without errors, and with the published results.
-  counts: [22578, 15817, 10388, 1203, 879]
+  # Samuel and Mietchen, GigaScience 2024, giad113 (abstract): 22,578 Python notebooks; 15,817 with their
+  # dependencies declared; 10,388 with them installed; 1,203 run without errors; 879 with identical results.
+  # In every 100: 70.1, 46.0, 5.3, 3.9.
+  left: [100, 70, 46, 5, 4]
   steps:
     - {
-        figure: '22,578',
-        text: 'Python notebooks, published with biomedical papers. Researchers tried to run them again.',
+        figure: '100',
+        text: 'notebooks here stand for the 22,578 that the study collected from published medical research.',
       }
-    - { figure: '15,817', text: 'said which software they need.' }
-    - { figure: '10,388', text: 'could still install it.' }
-    - { figure: '1,203', text: 'ran to the end without an error.' }
-    - { figure: '879', text: 'gave the published result. That is about 4 in every 100.' }
-  labels: { scale: 'About 23 notebooks', lost: 'Lost at this step' }
-prints: { first: 'First run', replay: 'Replay', same: 'identical', differs: 'different' }
+    - {
+        figure: '70',
+        text: 'list the software they need. The other 30 do not, so nobody could set them up automatically.',
+      }
+    - { figure: '46', text: 'could be set up. For 24 more, the software no longer installed.' }
+    - { figure: '5', text: 'ran to the end. The other 41 stopped with an error.' }
+    - { figure: '4', text: 'gave the same result as the original.' }
+  labels: { going: 'Still going', lost: 'Failed at this step' }
+same:
+  labels:
+    {
+      medicine: 'Medicine',
+      first: 'First run',
+      second: 'Second run',
+      match: 'Match',
+      same: 'Same',
+      differs: 'Different',
+    }
+  answers: { avoid: 'Avoid', caution: 'Take care', standard: 'Usual dose', indeterminate: 'Not enough data' }
 rule:
   steps:
-    - figure: 'An expert knows a rule'
-      text: 'Clopidogrel may not work in people who carry two copies of CYP2C19*2.'
-      note: 'A CPIC guideline, and one of the rules in PharmGx Reporter.'
-    - { figure: 'It is frozen into code', text: 'The rule goes into a skill, where anyone can read it and test it.' }
-    - {
-        figure: 'Every agent runs it',
-        text: 'The agent calls the skill instead of guessing, so each one gets the same answer.',
-      }
-  says: 'Two copies of *2? Avoid clopidogrel.'
+    - figure: 'Clopidogrel needs a gene to work'
+      text: 'It is a blood thinner given after a heart attack or stroke. The body switches it on with an enzyme made by the gene CYP2C19. People with two copies of a variant called *2 cannot switch it on well, so guidelines say to avoid it if possible.'
+    - figure: 'PharmGx Reporter checks that gene'
+      text: 'This ClawBio skill reads CYP2C19 from a DNA test file, such as one from 23andMe. The guideline is in its code, where anyone can read it and test it.'
+    - figure: 'Every agent gives the same answer'
+      text: 'Claude Code, Codex and Cursor run the skill instead of answering from memory. The same DNA gets the same advice: avoid clopidogrel.'
+  medicine: 'Clopidogrel'
+  people:
+    - { gene: 'CYP2C19 works', result: 'Switched on', works: true }
+    - { gene: 'Two copies of *2', result: 'May not work', works: false }
   file: 'pharmgx_reporter.py'
   code: ['"Poor Metabolizer": ["*2/*2", …]', '"Clopidogrel": {', '  "poor_metabolizer": "avoid"', '}']
   agents: ['Claude Code', 'Codex', 'Cursor']
-  answer: 'avoid'
+  answer: 'Avoid'
 skyline: { demo: 'Has demo data', none: 'No demo data yet' }
 race:
   again: 'Race again'
@@ -135,7 +156,7 @@ race:
 import { defineAsyncComponent, hydrateOnVisible } from 'vue'
 import { withBase } from 'vitepress'
 import { VPButton } from 'vitepress/theme-without-fonts'
-import CopyPrompt from '../.vitepress/theme/components/CopyPrompt.vue'
+import InstallBar from '../.vitepress/theme/components/InstallBar.vue'
 import HelixPrompt from '../.vitepress/theme/components/HelixPrompt.vue'
 import type { Card } from '../.vitepress/theme/components/PixelCards.vue'
 import ScrollScene from '../.vitepress/theme/components/ScrollScene.vue'
@@ -149,11 +170,11 @@ import { data as towers } from '../.vitepress/data/skill-themes.data.ts'
 const hydrate = hydrateOnVisible({ rootMargin: '600px' })
 const ContributorHerd = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/ContributorHerd.vue') })
 const ContributorRace = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/ContributorRace.vue') })
-const HashPrints = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/HashPrints.vue') })
+const SameAnswer = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/SameAnswer.vue') })
 const SkillSkyline = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/SkillSkyline.vue') })
 const PixelCards = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/PixelCards.vue') })
-const PixelField = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/PixelField.vue') })
-const FrozenRule = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/FrozenRule.vue') })
+const NotebookField = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/NotebookField.vue') })
+const DrugRule = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/DrugRule.vue') })
 const SourceBelt = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/SourceBelt.vue') })
 
 const count = (v: number | undefined): string => (v === undefined ? '?' : v.toLocaleString('en-GB'))
@@ -169,7 +190,7 @@ const open = [
   { title: 'A Claude Code plugin', text: 'Two commands install every skill.', code: ['/plugin marketplace add ClawBio/ClawBio', '/plugin install clawbio'], size: 'wide' },
 ] satisfies Card[]
 const showcase = [
-  { title: 'PharmGx Reporter', text: 'How 12 genes may affect your response to 51 drugs.', art: 'pill', link: '/docs/skills/pharmgx-reporter' },
+  { title: 'PharmGx Reporter', text: 'How your genes may affect common medicines.', art: 'pill', link: '/docs/skills/pharmgx-reporter' },
   { title: 'NutriGx Advisor', text: 'Personalised nutrition from consumer genetic data.', art: 'flask', link: '/docs/skills/nutrigx' },
   { title: 'GWAS Lookup', text: 'One variant, looked up in 9 genomic databases.', art: 'peaks', link: '/docs/skills/gwas-lookup' },
   { title: 'GWAS polygenic risk', text: 'Polygenic risk scores for 6 traits.', art: 'dna', link: '/docs/skills/gwas-prs' },
@@ -190,7 +211,7 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 [Read the docs](/docs/){.md-button .md-button--primary}
 [Browse skills](/docs/skills/){.md-button}
 
-<CopyPrompt />
+<InstallBar :ways="$frontmatter.install.ways" :labels="$frontmatter.install.labels" />
 
 </template>
 
@@ -200,43 +221,45 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 <SourceBelt :sources="$frontmatter.sources" label="Evidence sources" />
 
-## Reproducing bioinformatics analyses is broken {#broken}
-
-One study tried to run published notebooks again. Watch how many are left.
-
-<ScrollScene :steps="$frontmatter.broken.steps" v-slot="{ step }">
-<PixelField :counts="$frontmatter.broken.counts" :step="step" :labels="$frontmatter.broken.labels" />
-</ScrollScene>
-
-Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigascience/giad113).
-
-## With ClawBio, run it again and compare {#replay .cb-proof}
-
-We ran the [Equity Scorer](/docs/skills/equity-scorer) demo, then replayed it from the commands it saved. All nine results came out identical, down to the last bit.
-
-<HashPrints :files="replay.files" :labels="$frontmatter.prints" />
-
-Each print is a file's SHA-256 checksum, drawn as pixels. Run on 23 Dec 2026. What a skill saves varies: some reports carry the date they ran, and some replays need local tools or your original files.
-
-## An expert writes it once. _Every agent runs it._ {#why}
-
-ChatGPT and Claude are smart generalists. A ClawBio skill is an expert's own pipeline.
-
-<ScrollScene :steps="$frontmatter.rule.steps" v-slot="{ step }">
-<FrozenRule :rule="$frontmatter.rule" :step="step" />
-</ScrollScene>
-
-## Open, local and tested {#open}
-
-<PixelCards :cards="open" layout="mosaic" />
-
 ## {{ n.skills }} skills, {{ n.demo }} with runnable demo data {#skills}
 
-Try any of those {{ n.demo }} without a file of your own.
+Each one teaches your AI agent a biology job, such as checking how your genes affect a medicine.
 
 <SkillSkyline :towers="towers" :labels="{ ...$frontmatter.skyline, summary: library }" />
 
 <PixelCards :cards="showcase" layout="row" />
+
+## Reproducing bioinformatics analyses is broken {#broken}
+
+When scientists publish a discovery, they often share the code behind it in a file called a notebook. Anyone should be able to run it and get the same result. One study tried.
+
+<ScrollScene :steps="$frontmatter.broken.steps" v-slot="{ step }">
+<NotebookField :left="$frontmatter.broken.left" :step="step" :labels="$frontmatter.broken.labels" />
+</ScrollScene>
+
+Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigascience/giad113). Numbers are rounded to every 100 notebooks.
+
+## With ClawBio, the same DNA gets the same answer {#replay .cb-proof}
+
+[PharmGx Reporter](/docs/skills/pharmgx-reporter) is a skill that checks how your genes affect medicines. We ran it twice on one person's public DNA file. If the two reports disagreed, you could not trust either.
+
+<SameAnswer :medicines="replay.medicines" :labels="$frontmatter.same.labels" :answers="$frontmatter.same.answers" :total="`${replay.same} of ${replay.total} medicines got the same answer`" />
+
+Each report is saved with the exact commands and a fingerprint of every file, so anyone can run it again and check. Run on 23 Dec 2026; only the time printed on the report changed. Some other skills need extra tools or your original files to repeat a run. ClawBio is a research tool, not medical advice.
+
+## Written by researchers. _Run by any AI agent._ {#why}
+
+Skill authors include researchers at Imperial College London, the UK Dementia Research Institute and EMBL-EBI. Here is what one skill knows.
+
+<ScrollScene :steps="$frontmatter.rule.steps" v-slot="{ step }">
+<DrugRule :rule="$frontmatter.rule" :step="step" />
+</ScrollScene>
+
+Source: [CPIC guideline for CYP2C19 and clopidogrel, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9287492/).
+
+## Open, local and tested {#open}
+
+<PixelCards :cards="open" layout="mosaic" />
 
 ## Genomics skills, in your editor {#mcp .cb-editor}
 
@@ -360,24 +383,9 @@ NutriGx Advisor, a community-contributed skill, running locally on raw genetic d
 
 ## Get started in 30 seconds {#start .cb-call}
 
-Paste one prompt into your agent, or install it yourself.
+Install it, then run `clawbio run pharmgx --demo` to see your first report.
 
-::: code-group
+<InstallBar :ways="$frontmatter.install.ways.filter((w) => w.name !== 'conda')" :labels="$frontmatter.install.labels" />
 
-```text [pip]
-# Option 1: pip (recommended)
-pip install clawbio
-clawbio run pharmgx --demo
-```
-
-```text [conda]
-# Option 2: conda
-conda install -c bioconda clawbio
-```
-
-:::
-
-<CopyPrompt />
-
-[Documentation](/docs/){.md-button}
+[Read the docs](/docs/){.md-button .md-button--primary}
 [Star on GitHub](https://github.com/ClawBio/ClawBio){.md-button}

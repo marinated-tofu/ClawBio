@@ -90,7 +90,8 @@
         "Install with pip, conda, as a Claude Code plugin, or as Agent Skills in any editor that reads them.": "The install tabs and the open skill folder in the editor section show it.",
         "Every skill includes demo data.": "The install tabs and the open skill folder in the editor section show it.",
         "# Option 3: Claude Code plugin": "The install tabs and the open skill folder in the editor section show it.",
-        "# Option 4: Agent Skills (Cursor, VS Code, Codex, Zed)": "The install tabs and the open skill folder in the editor section show it."
+        "# Option 4: Agent Skills (Cursor, VS Code, Codex, Zed)": "The install tabs and the open skill folder in the editor section show it.",
+        "ChatGPT and Claude are smart generalists.": "The section now opens with who writes the skills (asked for on 23 Dec 2026)."
       }
     },
     {

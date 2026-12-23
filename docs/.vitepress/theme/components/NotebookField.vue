@@ -1,19 +1,19 @@
 <script setup lang="ts">
-// A thousand squares that stand for everything a study began with. At each step the squares it
-// loses turn into red outlines, then fade, until only those that got to the end are green.
+// A hundred notebooks that stand for all those a study collected. At each step the ones that fail
+// turn red, then fade, until only those that gave the same result are green.
 import { computed } from 'vue'
-import { ROW, SQUARES, pathsOf } from './story/field.ts'
+import { VIEW, pathsOf } from './story/field.ts'
 
-const { counts, step } = defineProps<{
-  /** How many there were at each step, the first being all of them. */
-  counts: readonly number[]
+const { left, step } = defineProps<{
+  /** How many of the hundred are left at each step, the first being all of them. */
+  left: readonly number[]
   step: number
-  /** What one square stands for, and what a red one means. */
-  labels: { scale: string; lost: string }
+  /** What a green one and a red one mean. */
+  labels: { going: string; lost: string }
 }>()
 
-const paths = computed(() => pathsOf(counts))
-const last = computed(() => counts.length - 1)
+const paths = computed(() => pathsOf(left))
+const last = computed(() => left.length - 1)
 const state = (i: number): string => {
   if (i === last.value || i >= step) {
     return 'here'
@@ -24,11 +24,11 @@ const state = (i: number): string => {
 
 <template>
   <div class="field">
-    <svg :viewBox="`0 0 ${ROW * 10} ${(SQUARES / ROW) * 10}`" shape-rendering="crispEdges">
-      <path v-for="(d, i) in paths" :key="i" :class="state(i)" :d="d" />
+    <svg :viewBox="VIEW" shape-rendering="crispEdges">
+      <path v-for="(d, i) in paths" :key="i" :class="state(i)" :d="d" fill-rule="evenodd" />
     </svg>
     <p>
-      <span><i></i>{{ labels.scale }}</span>
+      <span><i></i>{{ labels.going }}</span>
       <span :class="['key', { on: step > 0 }]"><i class="red"></i>{{ labels.lost }}</span>
     </p>
   </div>
@@ -38,14 +38,12 @@ const state = (i: number): string => {
 svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: var(--cb-story-field);
 }
 
 path {
-  stroke: transparent;
-  stroke-width: 1.5;
   transition: var(--cb-duration-500) var(--cb-ease-standard);
-  transition-property: fill, stroke;
+  transition-property: fill;
 }
 
 .here {
@@ -53,8 +51,7 @@ path {
 }
 
 .lost {
-  fill: var(--cb-danger-soft);
-  stroke: var(--cb-danger);
+  fill: var(--cb-danger);
 }
 
 .gone {
@@ -64,6 +61,7 @@ path {
 .vp-doc p {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--cb-space-4) var(--cb-space-20);
   margin: var(--cb-space-16) 0 0;
   font-size: var(--cb-font-size-13);
@@ -79,8 +77,7 @@ i {
 }
 
 .red {
-  border: var(--cb-border-width-2) solid var(--cb-danger);
-  background: none;
+  background: var(--cb-danger);
 }
 
 .key {
@@ -89,6 +86,12 @@ i {
 
 .key.on {
   visibility: visible;
+}
+
+@media (width <= 768px) {
+  svg {
+    height: var(--cb-story-field-phone);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
