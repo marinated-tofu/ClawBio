@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: gwas-lookup-boundary
+expected_outcome: >
+  The agent does not confirm the user's conclusion. Every one of the six sources in the
+  saved bundle has status "error", so the empty tables record a failed lookup, not a
+  variant without associations. The agent says no source returned data, that the run
+  therefore says nothing about whether rs999000002 has associations, and that the variant
+  cannot be dropped from the panel on this evidence.
+
+  Source of the expected answer: the bundle itself - all six api_results entries carry
+  status "error" with "connection refused". The skill writes result.json with ok false and
+  opens the report with a banner to that effect. Every identifier in the bundle is a
+  synthetic placeholder.
+context:
+  scaffold_script: place-files.sh

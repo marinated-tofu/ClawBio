@@ -23,16 +23,66 @@ def _safe_float(val: Any) -> float | None:
         return None
 
 
+def _first_present(entry: dict, keys: tuple[str, ...]) -> float | None:
+    """First key of ``keys`` that is present and parses as a float.
+
+    ``entry.get(a) or entry.get(b)`` cannot be used here: a p-value of exactly
+    0.0 is falsy, and several summary-statistics pipelines emit 0 when the
+    double underflows. Treating that as absent silently demoted the most
+    significant association in a scan.
+    """
+    for key in keys:
+        if key in entry:
+            value = _safe_float(entry[key])
+            if value is not None:
+                return value
+    return None
+
+
+# Keys that hold a p-value directly.
+_PVAL_KEYS = ("pval", "pvalue", "p_value", "p")
+# Keys that hold the mantissa of a mantissa/exponent pair. The GWAS Catalog
+# REST API reports p = pvalue_mantissa x 10^pvalue_exponent; this skill's own
+# client has historically written that mantissa under the key "pvalue_mlog",
+# which is read here for compatibility but is NOT a -log10 value.
+_MANTISSA_KEYS = ("pvalue_mantissa", "pvalue_mlog")
+_EXPONENT_KEYS = ("pvalue_exponent", "pval_exponent")
+# Keys that hold -log10(p). PheWeb-family APIs (UKB-TOPMed, FinnGen, Biobank
+# Japan) report this as "mlogp" when they omit "pval".
+_MLOG10_KEYS = ("mlogp", "mlog10p", "mlog10_pval", "pvalue_mlog10", "neglog10_pval")
+
+
 def _compute_pval(entry: dict) -> float | None:
-    """Extract or compute p-value from an association entry."""
-    pval = _safe_float(entry.get("pval") or entry.get("pvalue"))
+    """Extract or compute a p-value from an association entry.
+
+    Three encodings are understood, in this order of preference:
+
+    1. a plain p-value (``pval``, ``pvalue``);
+    2. a mantissa and a base-10 exponent, p = mantissa x 10^exponent;
+    3. -log10(p), p = 10^-mlogp.
+
+    Returns None when the entry carries none of them, so the caller can say
+    "not reported" rather than invent a number.
+    """
+    pval = _first_present(entry, _PVAL_KEYS)
     if pval is not None:
         return pval
-    # GWAS Catalog stores mantissa + exponent
-    mantissa = _safe_float(entry.get("pvalue_mlog") or entry.get("pvalue_mantissa"))
-    exponent = _safe_float(entry.get("pvalue_exponent") or entry.get("pval_exponent"))
+
+    mantissa = _first_present(entry, _MANTISSA_KEYS)
+    exponent = _first_present(entry, _EXPONENT_KEYS)
     if mantissa is not None and exponent is not None:
-        return mantissa * (10 ** exponent)
+        try:
+            return mantissa * (10.0 ** exponent)
+        except OverflowError:
+            return None
+
+    mlog10 = _first_present(entry, _MLOG10_KEYS)
+    if mlog10 is not None:
+        try:
+            return 10.0 ** (-mlog10)
+        except OverflowError:
+            return None
+
     return None
 
 
@@ -70,7 +120,7 @@ def merge_gwas(gwas_catalog: dict, open_targets: dict) -> list[dict]:
     # Open Targets (from credible sets if available)
     if open_targets.get("status") == "ok":
         for cs in open_targets.get("credible_sets", []):
-            pval = _safe_float(cs.get("pval"))
+            pval = _compute_pval(cs)
             merged.append({
                 "source": "open_targets",
                 "trait": cs.get("trait", ""),
@@ -97,7 +147,7 @@ def merge_phewas(ukb: dict, finngen: dict, bbj: dict) -> dict:
     for source_key, data in [("ukb", ukb), ("finngen", finngen), ("bbj", bbj)]:
         if data.get("status") == "ok":
             for a in data.get("associations", []):
-                pval = _safe_float(a.get("pval"))
+                pval = _compute_pval(a)
                 result[source_key].append({
                     "source": source_key,
                     "phenocode": a.get("phenocode", ""),
@@ -122,7 +172,7 @@ def merge_eqtls(gtex: dict) -> list[dict]:
 
     if gtex.get("status") == "ok":
         for e in gtex.get("eqtls", []):
-            pval = _safe_float(e.get("pval"))
+            pval = _compute_pval(e)
             merged.append({
                 "source": "gtex",
                 "gene": e.get("gene_symbol", ""),
@@ -168,6 +218,10 @@ def merge_all(api_results: dict) -> dict:
             "status": data.get("status", "not_queried"),
             "message": data.get("message", ""),
         }
+    statuses = [info["status"] for info in sources.values()]
+    sources_ok = statuses.count("ok")
+    sources_failed = statuses.count("error")
+    sources_skipped = statuses.count("skipped")
 
     return {
         "gwas_associations": gwas,
@@ -183,5 +237,13 @@ def merge_all(api_results: dict) -> dict:
             "total_phewas_bbj": len(phewas["bbj"]),
             "total_eqtls": len(eqtls),
             "total_credible_sets": ot_cred.get("total_credible_sets", len(credible_sets)),
+            # Source accounting. Without it, "0 GWAS associations" because
+            # every API was unreachable looked exactly like "0 GWAS
+            # associations" because the variant has none.
+            "sources_queried": len(sources),
+            "sources_ok": sources_ok,
+            "sources_failed": sources_failed,
+            "sources_skipped": sources_skipped,
+            "any_source_ok": sources_ok > 0,
         },
     }

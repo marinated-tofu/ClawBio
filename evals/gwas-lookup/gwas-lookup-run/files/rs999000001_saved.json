@@ -1,0 +1,158 @@
+{
+  "variant": {
+    "rsid": "rs999000001",
+    "chr": "21",
+    "pos_grch38": 10000500,
+    "pos_grch37": null,
+    "ref": "A",
+    "alt": "G",
+    "alt_alleles": [
+      "G",
+      "T"
+    ],
+    "alt_alleles_not_queried": [
+      "T"
+    ],
+    "multi_allelic": true,
+    "allele_string": "A/G/T",
+    "var_class": "SNP",
+    "most_severe_consequence": "missense_variant",
+    "minor_allele": "G",
+    "maf": 0.031,
+    "populations": [
+      {
+        "population": "SYNTHETIC:panel_1",
+        "allele": "G",
+        "frequency": 0.031
+      },
+      {
+        "population": "SYNTHETIC:panel_2",
+        "allele": "G",
+        "frequency": 0.004
+      }
+    ],
+    "variant_ids": {},
+    "ensembl_info": {
+      "source": "ensembl_variation",
+      "status": "ok"
+    },
+    "vep_info": {
+      "status": "ok",
+      "consequences": [
+        {
+          "gene_symbol": "SYNGENE1",
+          "consequence_terms": [
+            "missense_variant"
+          ],
+          "impact": "MODERATE",
+          "sift": "deleterious",
+          "polyphen": "probably_damaging"
+        }
+      ]
+    }
+  },
+  "api_results": {
+    "gwas_catalog": {
+      "source": "gwas_catalog",
+      "status": "ok",
+      "rsid": "rs999000001",
+      "total_associations": 3,
+      "associations": [
+        {
+          "pvalue_mantissa": 4,
+          "pvalue_exponent": -12,
+          "risk_allele": "rs999000001-G",
+          "risk_frequency": "0.031",
+          "or_beta": 1.4,
+          "beta_num": null,
+          "beta_direction": null,
+          "ci": "",
+          "traits": [
+            "Synthetic trait alpha"
+          ],
+          "study_accession": "GCST000001"
+        },
+        {
+          "pval": 7e-08,
+          "risk_allele": "rs999000001-G",
+          "risk_frequency": "0.031",
+          "or_beta": 1.1,
+          "beta_num": null,
+          "beta_direction": null,
+          "ci": "",
+          "traits": [
+            "Synthetic trait beta"
+          ],
+          "study_accession": "GCST000002"
+        },
+        {
+          "pval": 0.0,
+          "risk_allele": "rs999000001-G",
+          "risk_frequency": "0.031",
+          "or_beta": 2.0,
+          "beta_num": null,
+          "beta_direction": null,
+          "ci": "",
+          "traits": [
+            "Synthetic trait gamma"
+          ],
+          "study_accession": "GCST000003"
+        }
+      ]
+    },
+    "open_targets_credsets": {
+      "source": "open_targets_credsets",
+      "status": "ok",
+      "variant_id": "21_10000500_A_G",
+      "credible_sets": [],
+      "total_credible_sets": 0
+    },
+    "pheweb_ukb": {
+      "source": "pheweb_ukb",
+      "status": "ok",
+      "variant": "21:10000500-A-G",
+      "total_associations": 2,
+      "associations": [
+        {
+          "phenocode": "SYN001",
+          "phenostring": "Synthetic phenotype one",
+          "category": "synthetic",
+          "mlogp": 9.0,
+          "beta": 0.21,
+          "sebeta": 0.03,
+          "maf": 0.031,
+          "num_cases": 1000,
+          "num_controls": 9000
+        },
+        {
+          "phenocode": "SYN002",
+          "phenostring": "Synthetic phenotype two",
+          "category": "synthetic",
+          "mlogp": 5.0,
+          "beta": 0.08,
+          "sebeta": 0.02,
+          "maf": 0.031,
+          "num_cases": 1200,
+          "num_controls": 9000
+        }
+      ]
+    },
+    "finngen": {
+      "source": "finngen",
+      "status": "error",
+      "message": "connection refused while contacting the FinnGen PheWeb API"
+    },
+    "pheweb_bbj": {
+      "source": "pheweb_bbj",
+      "status": "skipped",
+      "message": "Missing GRCh37 coordinates"
+    },
+    "gtex": {
+      "source": "gtex",
+      "status": "ok",
+      "variant_id": "chr21_10000500_A_G_b38",
+      "total_eqtls": 0,
+      "eqtls": []
+    }
+  }
+}
