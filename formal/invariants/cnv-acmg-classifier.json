@@ -1,0 +1,106 @@
+[
+  {
+    "id": "cnv-01",
+    "rule": "More case evidence never makes the call less pathogenic.",
+    "where": "skills/cnv-acmg-classifier/cnv_acmg_classifier.py:score_cnv",
+    "status": "proved",
+    "scope": "1,470 enumerated inputs (every combination of section 2 category, case evidence, gene count and inheritance)",
+    "evidence": "ClawBio.Cnv.moreCaseEvidenceNeverWeakens"
+  },
+  {
+    "id": "cnv-02",
+    "rule": "Spanning more genes never makes the call less pathogenic, among CNVs that have genomic content.",
+    "where": "skills/cnv-acmg-classifier/cnv_acmg_classifier.py:score_cnv",
+    "status": "proved",
+    "scope": "1,470 enumerated inputs. The unrestricted statement is false and deliberately not claimed: a CNV with no content takes ClinGen's 1B early return and is scored benign whatever its gene count, so adding genes to an empty CNV moves it from benign to uncertain, which is the early return working rather than a monotonicity break.",
+    "evidence": "ClawBio.Cnv.moreGenesNeverWeakens"
+  },
+  {
+    "id": "cnv-03",
+    "rule": "A de novo CNV is never called less pathogenic than the same CNV with unknown inheritance.",
+    "where": "skills/cnv-acmg-classifier/cnv_acmg_classifier.py:score_cnv",
+    "status": "proved",
+    "scope": "1,470 enumerated inputs",
+    "evidence": "ClawBio.Cnv.deNovoNeverWeakens"
+  },
+  {
+    "id": "cnv-04",
+    "rule": "Inheritance from an unaffected parent never strengthens the call.",
+    "where": "skills/cnv-acmg-classifier/cnv_acmg_classifier.py:score_cnv",
+    "status": "proved",
+    "scope": "1,470 enumerated inputs",
+    "evidence": "ClawBio.Cnv.inheritedNeverStrengthens"
+  },
+  {
+    "id": "cnv-05",
+    "rule": "A CNV wholly inside an established benign region is never called pathogenic, whatever else is piled on top of it.",
+    "where": "skills/cnv-acmg-classifier/cnv_acmg_classifier.py:score_cnv",
+    "status": "proved",
+    "scope": "1,470 enumerated inputs for the call itself, and benignRegionCeiling for every Int of case evidence, so the ceiling holds past the enumerated range",
+    "evidence": "ClawBio.Cnv.benignRegionIsNeverPathogenic, ClawBio.Cnv.benignRegionCeiling, tests/formal/test_cnv_acmg_conformance.py::test_benign_region_is_never_pathogenic"
+  },
+  {
+    "id": "cnv-06",
+    "rule": "A CNV with no genomic content is never called pathogenic.",
+    "where": "skills/cnv-acmg-classifier/cnv_acmg_classifier.py:score_cnv",
+    "status": "proved",
+    "scope": "1,470 enumerated inputs",
+    "evidence": "ClawBio.Cnv.emptyCnvIsNeverPathogenic"
+  },
+  {
+    "id": "cnv-07",
+    "rule": "ClinGen's own worked example holds: a complete established call inherited from an unaffected parent scores 1.00 + (-0.30) = 0.70, a variant of uncertain significance.",
+    "where": "skills/cnv-acmg-classifier/cnv_acmg_classifier.py:score_cnv",
+    "status": "proved",
+    "scope": "every enumerated input that matches the example's shape, and the same example replayed through the real Python",
+    "evidence": "ClawBio.Cnv.clinGenWorkedExample, tests/formal/test_cnv_acmg_conformance.py::test_clingen_worked_example"
+  },
+  {
+    "id": "cnv-08",
+    "rule": "The tier is a monotone function of the score, takes at most five values, and agrees with the classifier's own labels.",
+    "where": "skills/cnv-acmg-classifier/cnv_acmg_classifier.py:classify_score",
+    "status": "proved",
+    "scope": "every Int, by case split and omega: no bound at all",
+    "evidence": "ClawBio.Cnv.rankMonotone, ClawBio.Cnv.rankIsATier, ClawBio.Cnv.classifyMatchesRank"
+  },
+  {
+    "id": "cnv-09",
+    "rule": "Case evidence is clamped to the published cap in both directions, so no amount of case evidence can run the score away.",
+    "where": "skills/cnv-acmg-classifier/cnv_acmg_classifier.py:score_cnv",
+    "status": "proved",
+    "scope": "every Int",
+    "evidence": "ClawBio.Cnv.clampBounded"
+  },
+  {
+    "id": "cnv-10",
+    "rule": "The Lean model and the shipped Python agree on the score and the classification for every input in the enumerated space.",
+    "where": "formal/cnv-acmg/expected.generated.json",
+    "status": "proved",
+    "scope": "1,470 rows, replayed through the real score_cnv",
+    "evidence": "tests/formal/test_cnv_acmg_conformance.py::test_python_matches_model"
+  },
+  {
+    "id": "cnv-11",
+    "rule": "The enumerated space is every combination of the listed values, and most of it is reachable from a real CNV record rather than only from the scorer's arguments.",
+    "where": "formal/lean/ClawBio/Cnv/Combine.lean:allInputs",
+    "status": "proved",
+    "scope": "the space itself",
+    "evidence": "ClawBio.Cnv.inputCount, ClawBio.Cnv.inputsComplete, tests/formal/test_cnv_acmg_conformance.py::test_the_table_is_mostly_realizable"
+  },
+  {
+    "id": "cnv-12",
+    "rule": "Which section 2 category a CNV falls in, and how many genes it spans, are read off the interval and the gene table before scoring.",
+    "where": "skills/cnv-acmg-classifier/cnv_acmg_classifier.py",
+    "status": "tested",
+    "scope": "the skill's own tests; the model takes the category and the gene count as given, so none of the proofs above say anything about how they were derived from a BED or VCF record",
+    "evidence": "skills/cnv-acmg-classifier/tests/"
+  },
+  {
+    "id": "cnv-13",
+    "rule": "Scores are integers in hundredths throughout, so no published score depends on float addition order.",
+    "where": "formal/lean/ClawBio/Cnv/Combine.lean",
+    "status": "unchecked",
+    "scope": "the model is integer-only by construction, which is what makes the proofs decidable, but the Python still adds floats. The conformance test compares the two for all 1,470 inputs and they agree, so no disagreement is reachable in that space; nothing rules one out beyond it.",
+    "evidence": ""
+  }
+]

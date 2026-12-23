@@ -1,0 +1,66 @@
+[
+  {
+    "id": "common-01",
+    "rule": "Every row of the genotype matrix has one entry per sample in the VCF header.",
+    "where": "clawbio/common/parsers.py:parse_vcf_matrix",
+    "status": "tested",
+    "scope": "both directions, short and long lines",
+    "evidence": "tests/test_vcf_matrix_parser.py::test_a_variant_short_of_sample_columns_is_refused, tests/test_vcf_matrix_parser.py::test_a_variant_with_extra_sample_columns_is_refused"
+  },
+  {
+    "id": "common-02",
+    "rule": "A data line that stops short of the genotype columns is refused by variant, not by IndexError.",
+    "where": "clawbio/common/parsers.py:parse_vcf_matrix",
+    "status": "tested",
+    "scope": "a line with five columns",
+    "evidence": "tests/test_vcf_matrix_parser.py::test_a_truncated_data_line_is_refused_by_name"
+  },
+  {
+    "id": "common-03",
+    "rule": "GT holds allele indices into [REF] + ALT; a genotype spelled with bases, or with a negative index, is refused naming the variant and the sample.",
+    "where": "clawbio/common/parsers.py:parse_vcf_matrix",
+    "status": "tested",
+    "scope": "'A/G' at a site whose alleles are A and G",
+    "evidence": "tests/test_vcf_matrix_parser.py::test_a_genotype_that_is_not_an_allele_index_is_refused"
+  },
+  {
+    "id": "common-04",
+    "rule": "Sample names in the VCF header are distinct, so every per-sample result has one column behind it.",
+    "where": "clawbio/common/parsers.py:parse_vcf_matrix",
+    "status": "tested",
+    "scope": "a header repeating one name",
+    "evidence": "tests/test_vcf_matrix_parser.py::test_a_repeated_sample_id_is_refused"
+  },
+  {
+    "id": "common-05",
+    "rule": "Every entry of the matrix is -1 (missing), 0, 1 or 2, so an allele frequency read off it cannot exceed 1.",
+    "where": "clawbio/common/parsers.py:parse_vcf_matrix",
+    "status": "tested",
+    "scope": "bi-allelic, multi-allelic, phased, haploid and missing calls",
+    "evidence": "tests/test_vcf_matrix_parser.py::test_parse_vcf_matrix_multi_allelic_dosages"
+  },
+  {
+    "id": "common-06",
+    "rule": "The matrix cannot distinguish a multi-allelic heterozygote from a homozygous alternate: 1/2 and 2/2 both come out 2.",
+    "where": "clawbio/common/parsers.py:parse_vcf_matrix",
+    "status": "broken",
+    "scope": "A two-sample VCF at REF=A ALT=G,T where S1 is 1/2 gives dosage 2. The convention is deliberate - the matrix is a count of non-reference alleles, which is the standard collapse to bi-allelic for frequency and PCA work, and it is pinned by a test citing issue #963 - but equity-scorer reads observed heterozygosity off this matrix, and a genuinely heterozygous genotype counted as homozygous understates it at every multi-allelic site. Not patched: flipping the convention would be right for equity-scorer and wrong for claw-ancestry-pca, which wants the dosage. The fix is additive, a het mask alongside the matrix, and belongs with whoever owns equity-scorer's statistics.",
+    "evidence": "tests/test_vcf_matrix_parser.py::test_parse_vcf_matrix_multi_allelic_dosages"
+  },
+  {
+    "id": "common-07",
+    "rule": "A haploid call of a non-reference allele is reported as two copies.",
+    "where": "clawbio/common/parsers.py:parse_vcf_matrix",
+    "status": "unchecked",
+    "scope": "The convention suits chrX in males, where one copy is the whole genotype, and is documented in the code. Nothing checks that a haploid call really is hemizygous rather than a caller's shorthand on an autosome, where it would double the count.",
+    "evidence": ""
+  },
+  {
+    "id": "common-08",
+    "rule": "A separated GT containing a missing allele (0/. or ./1) is a partial no-call, not a haploid genotype; its called allele is not promoted to a complete call.",
+    "where": "clawbio/common/parsers.py:parse_vcf",
+    "status": "tested",
+    "scope": "the single-sample parser",
+    "evidence": "clawbio/tests/test_parsers.py"
+  }
+]
