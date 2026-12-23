@@ -76,7 +76,7 @@ describe('slug and routes', () => {
     expect(routeFor('skills/pharmgx-reporter/evals/x/scenario-0/task.md')).toBe('skills/pharmgx-reporter')
     expect(routeFor('skills/clawpathy-autoresearch/prompts/judge.md')).toBe('skills/clawpathy-autoresearch')
     expect(routeFor('skills/wes-clinical-report-es/SKILL.md')).toBe('skills/')
-    expect(mapLink('AGENTS.md', '#tests')).toBe('/contributing/')
+    expect(mapLink('AGENTS.md', '#tests')).toBe('https://github.com/ClawBio/ClawBio/blob/main/AGENTS.md#tests')
   })
 })
 

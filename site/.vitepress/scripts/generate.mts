@@ -207,6 +207,12 @@ const skillNames = readdirSync(skillsDir)
   .filter((d) => existsSync(join(skillsDir, d, 'SKILL.md')) && !excludedSkills.has(d))
   .toSorted()
 
+/**
+ * Repository paths a link opens on GitHub: their page here (if any) is the one that links to them,
+ * so a link to it would go nowhere.
+ */
+const ON_GITHUB: Record<string, string> = { 'AGENTS.md': `${GH_BLOB}AGENTS.md`, GENOMEBOOK: `${GH_TREE}GENOMEBOOK` }
+
 /** Unpublished by folder: skills' tool cards, AI evals, prompts and test notes. */
 const UNPUBLISHED_FOLDERS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^skills\/([^/]+)\/(?:.+\/)?(?:galaxy_skills|evals|prompts|tests)\//u, (m) => `skills/${m[1] ?? ''}`],
@@ -412,6 +418,9 @@ function out(route: string, page: string): void {
 /** Map a repo-relative path (+ optional #hash) to a site link or a GitHub URL. */
 function mapLink(repoPath: string, hash: string): string {
   const norm = posix.normalize(repoPath).replace(/\/$/u, '')
+  if (ON_GITHUB[norm] !== undefined) {
+    return ON_GITHUB[norm] + hash
+  }
   // An unpublished file's anchors are not on the page its links go to.
   const hidden = unpublished(norm)
   if (hidden !== undefined) {
@@ -980,6 +989,7 @@ function repoLinks(): Record<string, string> {
       }
     }
   }
+  Object.assign(map, ON_GITHUB)
   return Object.fromEntries(Object.entries(map).toSorted(([a], [b]) => a.localeCompare(b)))
 }
 

@@ -82,11 +82,11 @@ Hands-on guides to get productive with AI coding tools and ClawBio. Each tutoria
 
 ## Notebooks
 
-- [Your first skill](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-first-skill.ipynb)
-- [Build a skill](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-build-a-skill.ipynb)
-- [GWAS Workshop](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb)
-- [Variant interpretation](https://github.com/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb)
-- [30x WGS Workshop](https://github.com/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb)
+- [Your first skill](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-first-skill.ipynb)
+- [Build a skill](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-build-a-skill.ipynb)
+- [GWAS Workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb)
+- [Variant interpretation](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb)
+- [30x WGS Workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb)
 
 ## Prerequisites
 

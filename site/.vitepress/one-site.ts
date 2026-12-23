@@ -209,7 +209,6 @@ export function docsPublic(): Plugin {
 // The repository itself, its issues, discussions, pull requests and commits stay links to GitHub.
 const repoLinks = read('./generated/repo-links.json') as Record<string, string>
 const REPO_FILE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/(?:blob|tree|edit|raw)\/[^/]+\/([^?#]*)[^#]*(#.*)?$/u
-const RELEASE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/releases\/tag\/(v0\.7\.0)\/?$/u
 
 // This site is clawbio.ai (and docs.clawbio.ai's docs): an absolute link to either is a link
 // within the site. Old root addresses go where their redirects (redirects/content.json) send them.
@@ -271,10 +270,6 @@ export function repoLink(url: string): string | null {
   const own = ownSite(url)
   if (own !== null) {
     return own
-  }
-  const release = RELEASE.exec(url)
-  if (release?.[1] !== undefined) {
-    return `/releases/${release[1]}/`
   }
   const m = REPO_FILE.exec(url)
   if (m === null) {

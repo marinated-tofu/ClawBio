@@ -1,3 +1,12 @@
 {
-  "allow": []
+  "allow": [
+    {
+      "href": "^https://github\\.com/ClawBio/ClawBio/blob/main/AGENTS\\.md(?:#|$)",
+      "reason": "AGENTS.md has no page here: a link to the contributing page would point at the page the reader is on."
+    },
+    {
+      "href": "^https://github\\.com/ClawBio/ClawBio/tree/main/GENOMEBOOK$",
+      "reason": "The Genomebook page's GitHub button opens the code; its page here is the one with the button."
+    }
+  ]
 }
