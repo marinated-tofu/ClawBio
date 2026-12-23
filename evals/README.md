@@ -15,6 +15,20 @@ On Linux it also needs `bubblewrap` and `socat`. Results go to `output/evals/`. 
 the agent can write only to its own workspace, has no network, and cannot read this folder.
 `COVERAGE.md` lists what each skill has and its last measured score.
 
+## Paused skills
+
+Work on these skills is paused and must not be restarted without the repository owner asking for
+it: the data fetching (`geo-fetch`, `ena-fetch`, `arrayexpress-fetch`, `biostudies-fetch`,
+`pride-fetch`, `ncbi-datasets`, `article-data-fetcher`), pipeline (`nfcore-*`, `seq-wrangler`,
+`multiqc-reporter`, `bioqc-mcp`, `seqtk-downsample`), literature and lab-platform
+(`lit-synthesizer`, `pubmed-summariser`, `bgpt-mcp`, `claw-semantic-sim`, `protocols-io`,
+`labstep`, `flow-bio`, `ukb-navigator`), tooling (`bioconductor-bridge`, `turingdb-graph`,
+`repro-enforcer`, `skill-builder`, `clawpathy-autoresearch`, `polars-bio`, `analyze-fasta`),
+imaging and structure (`struct-predictor`, `data-extractor`, `spatial-transcriptomics`,
+`deepspot-m`, `cell-detection`) and hosted-model (`gi-*`, `galaxy-bridge`) groups, plus
+`claw-metagenomics`. They have no eval cases, and `COVERAGE.md` marks them `paused`. Nothing was
+committed for them; the unfinished edits are kept outside the branch.
+
 ## Writing a case
 
 ```

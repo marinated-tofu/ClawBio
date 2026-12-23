@@ -48,11 +48,17 @@ def cases_of(skill: str) -> dict[str, int]:
     return counts
 
 
+# Work on these skills stopped part-way when a safety check halted it, so their row says so
+# rather than reading as a skill nobody has got to yet. Taking one off this list means the
+# repository owner asked for that work to resume.
+PAUSED = frozenset(['analyze-fasta', 'arrayexpress-fetch', 'article-data-fetcher', 'bgpt-mcp', 'bioconductor-bridge', 'bioqc-mcp', 'biostudies-fetch', 'cell-detection', 'claw-metagenomics', 'claw-semantic-sim', 'clawpathy-autoresearch', 'data-extractor', 'deepspot-m', 'ena-fetch', 'flow-bio', 'galaxy-bridge', 'geo-fetch', 'gi-annotation', 'gi-chromatin', 'gi-enhancer', 'gi-expression', 'gi-promoter', 'gi-splice', 'labstep', 'lit-synthesizer', 'multiqc-reporter', 'ncbi-datasets', 'nfcore-rnaseq-wrapper', 'nfcore-rnastructurome-wrapper', 'nfcore-sarek-wrapper', 'nfcore-scrnaseq-wrapper', 'polars-bio', 'pride-fetch', 'protocols-io', 'pubmed-summariser', 'repro-enforcer', 'seq-wrangler', 'seqtk-downsample', 'skill-builder', 'spatial-transcriptomics', 'struct-predictor', 'turingdb-graph', 'ukb-navigator'])
+
+
 def measured(skill: str) -> str:
     """Pass rate from the skill's RESULTS.md, as `passed/total trials`."""
     results = EVALS / skill / "RESULTS.md"
     if not results.is_file():
-        return "—"
+        return "paused" if skill in PAUSED else "—"
     rows = TRIALS.findall(results.read_text(encoding="utf-8"))
     if not rows:
         return "recorded"
@@ -83,11 +89,16 @@ def table() -> str:
             + " | ".join(str(cases[kind]) for kind in KINDS)
             + f" | {measured(skill)} |"
         )
+    paused_here = [skill for skill in sorted(path.name for path in SKILLS.iterdir()
+                   if path.is_dir() and not path.name.startswith(".")) if skill in PAUSED]
     without = [skill for skill in sorted(path.name for path in SKILLS.iterdir() if path.is_dir() and not path.name.startswith("."))
                if not any(cases_of(skill).values())]
-    lines += ["", f"Skills with no agent eval case yet: **{len(without)}**."]
+    lines += ["", f"Skills with no agent eval case yet: **{len(without)}**, of which "
+                  f"**{len(paused_here)}** are paused (a safety check stopped that work; it is not to "
+                  f"be restarted without the repository owner asking)."]
     if without:
-        lines += ["", ", ".join(f"`{skill}`" for skill in without)]
+        lines += ["", ", ".join(f"`{skill}`" + (" (paused)" if skill in PAUSED else "")
+                                for skill in without)]
     return "\n".join(lines) + "\n"
 
 
