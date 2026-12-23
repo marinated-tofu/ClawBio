@@ -273,6 +273,8 @@
   --cb-demo-height: 500px;
   --cb-demo-visual: 250px;
   --cb-graph-card: 20rem;
+  --cb-editor-height: 22rem; /* the landing page's install box and file view, and its list of files */
+  --cb-editor-files: 21rem;
 
   /* the community page: the herd's first screen, the year's events and the egg */
   --cb-pen-tall: clamp(620px, calc(100svh - 128px), 820px);

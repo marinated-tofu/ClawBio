@@ -171,30 +171,50 @@ NutriGx Advisor — community-contributed skill running locally on raw genetic d
 
 [Join the ClawBio community: follow the official calendar for hackathons, workshops, meetups and new events](https://luma.com/clawbio)
 
-## Genomics skills, in your editor {#mcp .cb-split}
+## Genomics skills, in your editor {#mcp .cb-editor}
 
 Every ClawBio skill is a plain [Agent Skills](https://agentskills.io) folder: a `SKILL.md` contract, the script that executes it, demo data and tests. Claude Code installs the whole library as a plugin. Cursor, VS Code, Codex, Zed and any other editor that reads Agent Skills load the folders from `~/.agents/skills/`. The runnable skills execute on your machine and hand back the report, the structured result, and a `commands.sh` with SHA-256 checksums, so the analysis can be replayed without the agent that produced it.
+
+::: code-group
+
+```text [Any AI agent]
+<!--@include: @/.vitepress/parts/install-prompt.md{4,11}-->
+```
+
+```text [Terminal (Mac, Linux)]
+git clone --depth 1 https://github.com/ClawBio/ClawBio.git
+cd ClawBio
+curl -LsSf https://astral.sh/uv/install.sh | sh
+~/.local/bin/uv run python clawbio.py run pharmgx --demo
+```
+
+```text [Claude Code]
+/plugin marketplace add ClawBio/ClawBio
+/plugin install clawbio
+```
+
+```text [Agent Skills]
+# Cursor, VS Code, Codex, Zed: Agent Skills
+git clone https://github.com/ClawBio/ClawBio
+cp -r ClawBio/skills/pharmgx-reporter ~/.agents/skills/
+```
+
+```text [Python]
+# Python, any language
+pip install clawbio
+clawbio run pharmgx --demo
+```
+
+:::
+
+Other editors: copy or symlink the skill folders you need into `~/.agents/skills/`.
+
+<!--@include: ../.vitepress/parts/pharmgx-files.md-->
 
 - **{{ n.skills }} skills**, {{ n.cli }} with a deterministic CLI entry point
 - **Demo data included**, your files only when you pass them
 - **Local-first**. No server, no hosted endpoint, by design
 - **New in [v0.7.0](/releases/v0.7.0/)**: the library installs as a Claude Code plugin or plain Agent Skills, and the headline skills write SHA-256 reproducibility bundles.
-
-Other editors: copy or symlink the skill folders you need into `~/.agents/skills/`.
-
-```text
-# Claude Code
-/plugin marketplace add ClawBio/ClawBio
-/plugin install clawbio
-
-# Cursor, VS Code, Codex, Zed: Agent Skills
-git clone https://github.com/ClawBio/ClawBio
-cp -r ClawBio/skills/pharmgx-reporter ~/.agents/skills/
-
-# Python, any language
-pip install clawbio
-clawbio run pharmgx --demo
-```
 
 ::: warning MCP server deprecated
 The MCP server introduced in v0.6.0 is **deprecated as of v0.7.0 and will be removed in v0.8.0**. Existing `clawbio mcp` configurations keep working until then and print a notice on start. [Why, and how to migrate.](/docs/reference/mcp)
