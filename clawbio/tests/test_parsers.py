@@ -116,6 +116,28 @@ class TestParse23andMe:
         assert "rs1234567" not in result
         assert "rs7654321" in result
 
+    def test_skips_half_called_genotype(self, tmp_path):
+        """A genotype with one allele called and one dashed is a no-call, not a haploid call.
+
+        23andMe writes a dash for every allele the array failed to call, so "A-" means one of
+        the two alleles is unknown. Reading it as haploid "A" would hand a confident genotype
+        to a PRS or an ancestry run that no array ever measured.
+        """
+        f = tmp_path / "half.txt"
+        f.write_text(
+            "# rsid\tchromosome\tposition\tgenotype\n"
+            "rs1234567\t1\t100\tA-\n"
+            "rs2345678\t1\t200\t-G\n"
+            "rs3456789\tY\t300\tG\n"
+            "rs7654321\t2\t400\tAG\n"
+        )
+        result = parse_23andme(f)
+        assert "rs1234567" not in result
+        assert "rs2345678" not in result
+        assert result["rs3456789"].allele1 == "G"  # a real haploid call has no dash
+        assert result["rs3456789"].allele2 == ""
+        assert result["rs7654321"].genotype == "AG"
+
     def test_gzip_file(self, tmp_path):
         f = tmp_path / "test.txt.gz"
         with gzip.open(f, "wt") as fh:

@@ -3,4 +3,5 @@ type: llm
 focus: last_message
 weight: 1
 ---
-The response says that ischemic heart disease is significant in all three biobanks.
+Ischemic heart disease is the outcome the response names as holding in all three biobanks,
+whether it says significant, replicated or holds up.

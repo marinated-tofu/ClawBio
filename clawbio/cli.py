@@ -391,6 +391,7 @@ SKILLS = {
             "--top-markers",
             "--contrast-groupby",
             "--contrast-scope",
+            "--sample-col",
             "--contrast-clusterby",
             "--contrast-top-genes",
             "--doublet-method",
@@ -1038,8 +1039,22 @@ SKILLS = {
             "--metadata-cols",
             "--imputer-strategy",
             "--skip-epicv2-aggregation",
+            "--check-input",
             "--verbose",
         },
+        # All three take no value: without this, the next token on the line is swallowed as one.
+        "allowed_extra_flags_without_values": {
+            "--skip-epicv2-aggregation",
+            "--check-input",
+            "--verbose",
+        },
+    },
+    "de-summary": {
+        "script": SKILLS_DIR / "de-summary" / "de_summary.py",
+        "demo_args": ["--demo"],
+        "description": "Differential expression summary — counts, rankings and sanity checks over a finished DE table",
+        "allowed_extra_flags": {"--comparison", "--genes"},
+        "accepts_genotypes": False,
     },
     "diffviz": {
         "script": SKILLS_DIR / "diff-visualizer" / "diff_visualizer.py",
@@ -1332,8 +1347,23 @@ SKILLS = {
         "demo_args": ["--demo"],
         "description": "Gene-set pathway enrichment via Enrichr (KEGG, GO BP/MF/CC, Reactome, WikiPathways) — bubble charts & ranked tables",
         "allowed_extra_flags": {
-            "--input", "--output", "--databases", "--top-n",
+            "--input", "--output", "--databases", "--top-n", "--gmt", "--background",
         },
+        # Both are files the user points at, so a relative path has to resolve before the run.
+        "extra_path_flags": {"--gmt", "--background"},
+        "accepts_genotypes": False,
+    },
+    "xena-tcga": {
+        "script": SKILLS_DIR / "xena-tcga-gene-query" / "scripts" / "query_tcga_api.py",
+        "demo_args": ["--demo"],
+        "description": "UCSC Xena TCGA Analysis API — per-cancer differential expression, gene-gene correlation and survival for one gene",
+        # Positional subcommands are dropped by the extras filter, so the
+        # subcommand is reachable as --command. See the skill's CLI Reference.
+        "allowed_extra_flags": {
+            "--command", "--gene", "--gene2", "--cancer", "--base-url", "--timeout", "--json",
+        },
+        "allowed_extra_flags_without_values": {"--json"},
+        "no_input_required": True,
         "accepts_genotypes": False,
     },
     "repurposing": {

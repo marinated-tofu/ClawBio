@@ -7,8 +7,8 @@
     {
       "name": "affinity-proteomics",
       "cli_alias": "affprot",
-      "description": "Unified analysis pipeline for affinity-based proteomics platforms — Olink (PEA, NPX) and SomaLogic SomaScan (SOMAmer, RFU). Platform-aware QC, normalisation, differential abundance, volcano plots, heatmaps, and PCA.",
-      "version": "0.1.0",
+      "description": "Differential protein abundance for affinity proteomics panels — Olink NPX (PEA) and SomaLogic SomaScan ADAT (SOMAmer). Reads the vendor export, drops QC-flagged samples and QC-flagged assays, tests one group against another with a t-test or Mann-Whitney U and Benjamini-Hochberg FDR, flags calls that sit mostly below the limit of detection, and writes a report, a per-protein table, volcano/heatmap/PCA figures and a replayable reproducibility bundle. Use it when the user has an Olink NPX CSV, a SomaScan ADAT, or asks which proteins differ between two groups on a targeted affinity panel. Not for mass-spectrometry LFQ data (MaxQuant, DIA-NN, Spectronaut) — that is proteomics-de.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -110,8 +110,8 @@
     {
       "name": "ancestry-risk-profiler",
       "cli_alias": null,
-      "description": "Infers genetic super-population ancestry from a 23andMe/AncestryDNA file and computes ancestry-stratified odds ratios with an exploratory Ancestry Elevation Score (AES) showing where ancestry-specific GWAS effect sizes diverge from European reference estimates. The bundled demo panel requires user-supplied ancestry because high-Fst AIM coverage is below the automatic-inference floor.",
-      "version": "1.4.0",
+      "description": "Compare, for one 23andMe or AncestryDNA file, the published effect of each risk variant the person carries in their own ancestry group against the European figure for the same variant. Use it for \"does my background change my risk?\", \"South Asian diabetes risk\", \"APOL1 kidney risk\", \"which diseases are amplified by my ancestry?\", or an ancestry-stratified odds-ratio table. It reports odds ratios for about ten diseases from a curated panel with PMIDs, never a percentage chance, and the ancestry group must be given with `--ancestry` (the bundled marker panel is too small to estimate it). Not for a polygenic score or lifetime risk (gwas-prs, wgs-prs), a finished PRS result (prs-abstain), ancestry coordinates from a VCF (claw-ancestry-pca), drug response (pharmgx-reporter), one variant (gwas-lookup), or ethnicity, nationality and family origin, which genetics does not answer.",
+      "version": "1.5.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -156,8 +156,8 @@
     {
       "name": "archaic-introgression",
       "cli_alias": null,
-      "description": "Detect Neanderthal and Denisovan introgression segments from modern human genomes",
-      "version": "0.1.0",
+      "description": "Finds Neanderthal or Denisovan DNA segments (archaic introgression) in modern human genomes with the IBDmix method: who carries a segment, where it is, how long, and its LOD score. Use when the user has a modern multi-sample VCF and an archaic genome VCF (Vindija, Altai, Chagyrskaya, Denisova), or mentions Neanderthal DNA, Denisovan ancestry, introgressed segments, archaic haplotypes or IBDmix. Needs at least 10 modern genomes in one file, on the same genome build as the archaic genome. Not for a \"percent Neanderthal\" figure from one person's file or a 23andMe download, and it does not run Sprime or hmmix. General population structure goes to claw-ancestry-pca.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -172,7 +172,10 @@
       "has_tests": true,
       "has_demo": true,
       "demo_command": "python skills/archaic-introgression/archaic_introgression.py --demo",
-      "dependencies": [],
+      "dependencies": [
+        "python>=3.12",
+        "numpy"
+      ],
       "tags": [
         "genomics",
         "population-genetics",
@@ -185,9 +188,8 @@
         "Neanderthal DNA",
         "Denisovan ancestry",
         "IBDmix",
-        "Sprime",
-        "hmmix",
-        "introgressed segments"
+        "introgressed segments",
+        "archaic haplotype"
       ],
       "chaining_partners": [],
       "license": "MIT",
@@ -387,8 +389,8 @@
     {
       "name": "bio-orchestrator",
       "cli_alias": null,
-      "description": "Meta-agent that routes bioinformatics requests to specialised sub-skills. Handles file type detection, analysis planning, report generation, and reproducibility export.",
-      "version": "0.1.0",
+      "description": "Routes a bioinformatics request to the ClawBio skill that can answer it, and says so rather than guessing: it reads a file's extension (or a tabular file's header) or matches the request's words against a published routing table, names the skill, says whether that skill is runnable here or a methodology-only stub, explains the chain when two skills are needed, and writes report.md plus result.json. Use when the user asks \"what should I run on this?\", \"what kind of file is this?\", \"which skill handles X\", \"route this\", or gives a file or a biological question with no skill named. Not for running the analysis itself (it routes, it does not compute), and not when the user already named the skill - invoke that skill directly.",
+      "version": "0.2.0",
       "status": "mvp",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -408,6 +410,7 @@
         "bioinformatics",
         "genomics",
         "workflows",
+        "routing",
         "reproducibility"
       ],
       "trigger_keywords": [
@@ -564,8 +567,8 @@
     {
       "name": "busco-assessor",
       "cli_alias": null,
-      "description": "Genome, transcriptome, and protein completeness assessment via BUSCO v6. Agentic lineage routing from organism description, all three BUSCO modes, auto-lineage support, and full demo mode without the BUSCO binary.",
-      "version": "0.1.0",
+      "description": "Measures how complete a genome assembly, transcriptome or protein set is with BUSCO: picks the lineage dataset from the organism, runs BUSCO, and explains the C/S/D/F/M scores, or reports a BUSCO folder that already exists (for example from a cluster). Use when the user asks how complete an assembly is, wants or has BUSCO scores, asks which BUSCO lineage to use, or why many BUSCOs are duplicated, fragmented or missing. Needs the BUSCO program for a new measurement. Not for assembling reads, N50 or other contiguity statistics, contamination checks, gene annotation, read alignment (seq-wrangler) or collecting QC logs of many samples (multiqc-reporter).",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -581,7 +584,7 @@
       "has_demo": true,
       "demo_command": "python skills/busco-assessor/busco_assessor.py --demo",
       "dependencies": [
-        "python>=3.10"
+        "python>=3.12"
       ],
       "tags": [
         "busco",
@@ -589,10 +592,7 @@
         "assembly-qc",
         "transcriptome",
         "lineage",
-        "orthodb",
-        "hmmer",
-        "prokaryote",
-        "eukaryote"
+        "orthodb"
       ],
       "trigger_keywords": [
         "genome completeness",
@@ -663,8 +663,8 @@
     {
       "name": "celltype-specificity-profiler",
       "cli_alias": "celltype-specificity-profiler",
-      "description": "Given a gene and a single-cell atlas, compute how cell-type-specific its expression is — the tau specificity index, Sarle's expression bimodality coefficient, and the cell types that drive the signal; a pure analytic transform that chains downstream of scrna-embedding.",
-      "version": "0.1.0",
+      "description": "Measure how cell-type-specific one gene's expression is in an annotated single-cell h5ad: tau index (0 broad, 1 one cell type), bimodality coefficient, and a ranked table of cell types with mean and fraction expressing. Use when the user asks \"is this gene specific to B cells\", \"which cell types express my target\", \"how broad is this marker\", for a tau score, or whether a target is restricted enough for safety triage. Needs log-normalised, non-negative values and a cell-type column. Not for clustering or annotation (scrna-orchestrator), integration (scrna-embedding), differential expression (rnaseq-de), bulk tissue atlases, or predicting whether a drug will be safe or succeed.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -717,8 +717,8 @@
     {
       "name": "claw-amplicon-qc",
       "cli_alias": null,
-      "description": "16S/18S rRNA amplicon preprocessing — from raw paired-end FASTQ files through N removal and primer trimming, producing outputs ready for DADA2 quality filtering and denoising. Deliberately stops before quality-filtering decisions that require researcher judgment.",
-      "version": "0.2.2",
+      "description": "First step of a 16S or 18S rRNA amplicon analysis: takes raw paired-end FASTQ files, removes reads that contain N, trims the PCR primers with cutadapt, and reports how many reads each sample kept and which samples have a problem (swapped R1/R2, primers missing, low depth, blanks). Use when the user wants to trim or remove primers (515F/806R, 341F, 27F), prepare microbiome amplicon reads for DADA2 or QIIME 2, check primer orientation, or asks why a sample lost its reads. It stops before quality filtering, denoising, ASVs, taxonomy and diversity. Not for shotgun metagenomes (claw-metagenomics), RNA-seq, or reads whose primers are already removed.",
+      "version": "0.3.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -770,8 +770,8 @@
     {
       "name": "claw-ancestry-pca",
       "cli_alias": null,
-      "description": "Ancestry decomposition PCA against the Simons Genome Diversity Project",
-      "version": "0.1.0",
+      "description": "Principal component analysis (PCA) of a multi-sample VCF, to show population structure within a cohort: do the groups separate, which samples are outliers, how much variance does each PC explain. Writes a coloured four-panel figure, PC coordinates, variance table and report. Use when the user asks for an ancestry PCA, a PCA plot from a VCF, population structure, population stratification or genetic outliers in a cohort of three or more people. It compares the samples with each other only: no reference panel (SGDP, 1000 Genomes, HGDP) is bundled. Not for ancestry percentages or admixture proportions, not for one person's file (23andMe or AncestryDNA goes to ancestry-risk-profiler), and not for Neanderthal segments (archaic-introgression) or phylogenetic trees (phylogenetics-builder, fastreer).",
+      "version": "0.2.0",
       "status": "mvp",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -786,20 +786,25 @@
       "has_tests": true,
       "has_demo": true,
       "demo_command": "python skills/claw-ancestry-pca/ancestry_pca.py --demo",
-      "dependencies": [],
+      "dependencies": [
+        "python>=3.12",
+        "numpy",
+        "pandas",
+        "scikit-learn",
+        "matplotlib"
+      ],
       "tags": [
         "population-genetics",
         "PCA",
         "ancestry",
-        "SGDP",
-        "global-diversity"
+        "population-structure"
       ],
       "trigger_keywords": [
-        "ancestry",
-        "PCA",
-        "admixture",
-        "SGDP",
-        "population structure"
+        "ancestry PCA",
+        "PCA from VCF",
+        "population structure",
+        "population stratification",
+        "genetic outliers"
       ],
       "chaining_partners": [
         "genome-compare"
@@ -852,8 +857,8 @@
     {
       "name": "claw-methylation-cycle",
       "cli_alias": null,
-      "description": "Methylation cycle analysis — enzymatic activity profiles, Net Methylation Capacity, BH4 axis estimates, compound heterozygosity detection from SNP genotype data.",
-      "version": "0.1.3",
+      "description": "Methylation-cycle genotype report from a raw DTC SNP file (23andMe / AncestryDNA / ADNTRO): estimated enzymatic activity for nine folate/methylation genes, Net Methylation Capacity, an estimated BH4 axis capacity, and MTHFR C677T/A1298C compound-heterozygosity detection, for clinician review. Use it when a user asks about methylation, MTHFR, folate cycle, homocysteine, BH4, metilación or neurotransmitter-synthesis capacity from a genotype file. It reports every ungenotyped SNP as \"Not assessed\", never as normal, and withholds the composite score when the panel is under-covered. It is NOT pharmacogenomics (use pharmgx-reporter for CYP/warfarin/statins), NOT an epigenetic methylation measurement (use methylation-clock for array methylation data), and NOT a diagnosis.",
+      "version": "0.3.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -979,7 +984,7 @@
       "name": "clinical-trial-finder",
       "cli_alias": null,
       "description": "Find clinical trials for a gene, variant, or condition from ClinicalTrials.gov + EUCTR, with FHIR R4 output",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -1023,23 +1028,23 @@
     },
     {
       "name": "clinical-variant-prioritizer",
-      "cli_alias": null,
-      "description": "Screen a genotype set (array or WGS-derived) against OMIM-morbid, ACMG-SF and Hereditary-Cancer gene panels and prioritise carried variants by ClinVar significance, gnomAD frequency, inheritance model and zygosity, following the pathogenicity-screening method of Corpas et al. 2021 (Whole Genome Interpretation for a Family of Five).",
-      "version": "0.1.0",
+      "cli_alias": "variant-prioritizer",
+      "description": "Check a personal genotype file (23andMe, AncestryDNA, MyHeritage or a VCF with rsIDs) against 22 well-known clinical variants, among them BRCA1/2 founder variants, factor V Leiden, HFE haemochromatosis, CFTR p.Phe508del, sickle cell and MUTYH, and rank what the person carries by what it means for them: affected, actionable, carrier, uncertain, benign or not carried. Lists every variant that could not be tested. Use when someone has raw DNA data and asks whether they carry anything serious, whether they are a carrier, or which of their known variants matter most. Not for classifying a new variant or a whole VCF (clinical-variant-reporter), drug response (pharmgx-reporter), polygenic risk (gwas-prs), or looking one rsID up (clinpgx, gwas-lookup). It cannot rule a disease out.",
+      "version": "0.2.0",
       "status": "planned",
-      "maturity_tier": "tested",
+      "maturity_tier": "cli-registered",
       "maturity_evidence": {
         "has_skill_md": true,
         "has_script": true,
         "has_tests": true,
-        "has_demo": false,
-        "cli_registered": false,
+        "has_demo": true,
+        "cli_registered": true,
         "benchmark_validated": false
       },
       "has_script": true,
       "has_tests": true,
-      "has_demo": false,
-      "demo_command": null,
+      "has_demo": true,
+      "demo_command": "python clawbio.py run variant-prioritizer --demo",
       "dependencies": [],
       "tags": [
         "clinical-genomics",
@@ -1050,12 +1055,13 @@
         "carrier-screening"
       ],
       "trigger_keywords": [
-        "variant prioritisation",
-        "clinical variants",
-        "pathogenic variant",
-        "ClinVar",
+        "clinical variants in my raw data",
+        "do I carry anything serious",
         "carrier status",
-        "disease risk variants"
+        "carrier screening",
+        "disease risk variants",
+        "prioritise my variants",
+        "factor V Leiden or BRCA in 23andMe"
       ],
       "chaining_partners": [],
       "license": "MIT",
@@ -1065,8 +1071,8 @@
     {
       "name": "clinical-variant-reporter",
       "cli_alias": "acmg",
-      "description": "Classify germline variants from VCF/BCF files according to the ACMG/AMP 2015 28-criteria evidence framework and generate clinical-grade interpretation reports with per-variant evidence audit trails and ACMG SF v3.2 secondary findings screening.",
-      "version": "0.1.0",
+      "description": "Classify germline SNVs and indels in a VCF with the ACMG/AMP 2015 rules (Pathogenic, Likely Pathogenic, VUS, Likely Benign, Benign) and screen them against the ACMG SF v3.2 secondary findings genes. Gives per-variant evidence codes (PVS1, PM2, PP3, BA1 ...), flags every call that disagrees with ClinVar, and withholds calls the genotype or annotation cannot support. Use when someone asks to classify variants, asks whether a variant is pathogenic or a VUS, wants ACMG criteria, an ACMG report, or secondary or incidental findings from an exome, genome or panel VCF. Works live through Ensembl VEP or offline from a saved VEP result. Not for plain annotation tables (variant-annotation), copy-number variants (cnv-acmg-classifier), tumour or somatic variants, or drug response (pharmgx-reporter).",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -1113,8 +1119,8 @@
     {
       "name": "clinpgx",
       "cli_alias": "clinpgx",
-      "description": "Query the ClinPGx API for pharmacogenomic gene-drug data, clinical annotations, CPIC guidelines, and FDA drug labels",
-      "version": "0.1.0",
+      "description": "Look up a gene or drug in the ClinPGx database (formerly PharmGKB, with CPIC): clinical annotations with evidence levels 1A to 4, CPIC / DPWG / other published guidelines, and FDA / EMA / other drug labels with their pharmacogenomic testing level. Use when the user asks \"what does ClinPGx / PharmGKB say about\", \"is there a CPIC guideline for\", \"which drugs interact with this gene\", \"gene-drug pair\", \"evidence level\", \"accession ID\" or \"drug label pharmacogenomics\". Needs only gene or drug names and internet access. Not for interpreting a person's genotype file (use pharmgx-reporter) or a photo of a medicine (use drug-photo).",
+      "version": "0.3.0",
       "status": "mvp",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -1130,13 +1136,19 @@
       "has_demo": true,
       "demo_command": "python clawbio.py run clinpgx --demo",
       "dependencies": [],
-      "tags": [],
-      "trigger_keywords": [
+      "tags": [
+        "pharmacogenomics",
         "ClinPGx",
-        "gene-drug",
         "PharmGKB",
-        "CPIC guideline database",
-        "FDA drug label"
+        "CPIC"
+      ],
+      "trigger_keywords": [
+        "clinpgx",
+        "pharmgkb",
+        "cpic guideline",
+        "gene-drug pair",
+        "pharmacogenomic drug label",
+        "clinical annotation evidence level"
       ],
       "chaining_partners": [
         "pharmgx-reporter",
@@ -1262,23 +1274,23 @@
     },
     {
       "name": "de-summary",
-      "cli_alias": null,
-      "description": "Summarise pre-computed differential expression results with ranked gene lists, biological themes, and publication-ready interpretation.",
-      "version": "0.1.0",
+      "cli_alias": "de-summary",
+      "description": "Explain a finished differential expression table in words: how many genes go up and down, the top 10 genes, biological themes, data-quality warnings and a results paragraph. Reads DESeq2, edgeR, limma, Seurat and PyDESeq2 tables. Use when the user has fold changes and adjusted p-values and says \"summarise my DE results\", \"what are the top genes\", \"interpret this DESeq2 table\", \"how many genes are significant\", \"is gene X changed\" or \"write the results section\". Not for raw counts (rnaseq-de), figures (diff-visualizer) or GO/KEGG enrichment statistics (pathway-enricher), and never for choosing a patient's treatment.",
+      "version": "0.2.0",
       "status": "planned",
-      "maturity_tier": "spec-only",
+      "maturity_tier": "cli-registered",
       "maturity_evidence": {
         "has_skill_md": true,
-        "has_script": false,
-        "has_tests": false,
-        "has_demo": false,
-        "cli_registered": false,
+        "has_script": true,
+        "has_tests": true,
+        "has_demo": true,
+        "cli_registered": true,
         "benchmark_validated": false
       },
-      "has_script": false,
-      "has_tests": false,
-      "has_demo": false,
-      "demo_command": null,
+      "has_script": true,
+      "has_tests": true,
+      "has_demo": true,
+      "demo_command": "python clawbio.py run de-summary --demo",
       "dependencies": [],
       "tags": [
         "transcriptomics",
@@ -1351,8 +1363,8 @@
     {
       "name": "diff-visualizer",
       "cli_alias": "diffviz",
-      "description": "Rich downstream visualisation and reporting for bulk RNA-seq differential expression and scRNA marker/contrast outputs.",
-      "version": "0.1.0",
+      "description": "Draw figures from finished differential expression results: volcano plot, MA plot, top-gene bars, expression heatmap, single-cell marker dotplot and UMAP panels, packed into a Markdown report and one self-contained HTML page. Reads tables from DESeq2, edgeR, limma, Seurat or Scanpy and the output folders of rnaseq-de and scrna-orchestrator. Use when the user has a results table with fold changes and p-values and asks for a \"volcano plot\", \"heatmap of top genes\", \"MA plot\", \"marker dotplot\", \"plot my DE results\" or \"figures for my paper\". It also counts genes up and down at a cut-off. Not for raw counts (use rnaseq-de to test first), cell clustering (scrna-orchestrator), a written interpretation (de-summary) or pathway enrichment (pathway-enricher).",
+      "version": "0.2.0",
       "status": "mvp",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -1395,8 +1407,8 @@
     {
       "name": "dnasp",
       "cli_alias": "dnasp",
-      "description": "Population genetics of pre-aligned DNA sequences or multi-sample VCFs using selected DnaSP 6 methods. Use for diversity, neutrality statistics, linkage disequilibrium, InDel polymorphism, divergence, MK, Ka/Ks and codon usage; not alignment, phasing or clinical interpretation.",
-      "version": "0.6.1",
+      "description": "Population genetics of aligned DNA sequences or multi-sample VCFs with DnaSP 6 methods. Computes pi, haplotype diversity, theta, Tajima's D, Fu and Li, Fu's Fs, R2, LD, recombination (Rm), mismatch distribution, InDels, Dxy, Fst, HKA, McDonald-Kreitman, Ka/Ks and codon usage. Use when the user asks for any of these on an aligned FASTA, NEXUS or VCF file, asks whether a gene shows selection or a population has expanded, or names DnaSP. Not for aligning sequences or trees (phylogenetics-builder), phasing, ancestry PCA (claw-ancestry-pca), or clinical interpretation.",
+      "version": "0.7.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -1446,37 +1458,19 @@
         "InDel polymorphism",
         "divergence between populations",
         "Dxy Da net divergence",
-        "fixed differences populations",
         "Ramos-Onsins Rozas R2",
-        "Fu Li D F outgroup",
-        "outgroup polarised mutations",
         "HKA test neutrality",
-        "Hudson Kreitman Aguade",
-        "two-locus neutrality",
-        "polymorphism divergence ratio",
         "McDonald-Kreitman test",
         "MK test",
         "adaptive evolution test",
-        "alpha McDonald-Kreitman",
-        "neutrality index NI",
-        "direction of selection DoS",
         "Ka/Ks",
         "dN/dS",
-        "omega synonymous nonsynonymous",
         "synonymous substitution rate",
         "nonsynonymous substitution rate",
-        "coding sequence neutrality",
         "Nei-Gojobori method",
         "Fu's Fs test",
-        "Fu 1997 Fs",
         "site frequency spectrum",
-        "SFS folded unfolded",
-        "allele frequency spectrum",
-        "singleton excess",
-        "minor allele frequency distribution",
         "VCF population genetics",
-        "multi-sample VCF nucleotide diversity",
-        "VCF to haplotypes",
         "population genomics from VCF"
       ],
       "chaining_partners": [],
@@ -1487,20 +1481,20 @@
     {
       "name": "drug-photo",
       "cli_alias": "drugphoto",
-      "description": "Medication photo to personalised PGx dosage card via Claude vision — snap a pill, get genotype-informed guidance",
-      "version": "0.1.0",
+      "description": "Identify a medicine from a photo of its box, bottle, blister pack or tablet, then look up what the person's own genotype file (23andMe or AncestryDNA) says about that medicine under CPIC and FDA pharmacogenomic guidance. Use when the user sends a picture of a medication and asks \"what is this\", \"does this suit my DNA\", \"is this safe with my genes\" or \"check this pill against my 23andMe\". Covers what to do when the picture is blurred, the name is easy to confuse, the medicine is not covered, or no genotype file was given. Not for a full drug report from a genotype file (use pharmgx-reporter), database look-ups by name (use clinpgx), overdose or poisoning, or choosing a dose.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
         "has_skill_md": true,
         "has_script": false,
-        "has_tests": false,
+        "has_tests": true,
         "has_demo": true,
         "cli_registered": true,
         "benchmark_validated": false
       },
       "has_script": false,
-      "has_tests": false,
+      "has_tests": true,
       "has_demo": true,
       "demo_command": "python clawbio.py run drugphoto --demo",
       "dependencies": [],
@@ -1514,7 +1508,8 @@
         "drug photo",
         "medication photo",
         "pill photo",
-        "drug image"
+        "drug image",
+        "what is this pill"
       ],
       "chaining_partners": [
         "pharmgx-reporter"
@@ -1526,8 +1521,8 @@
     {
       "name": "drug-repurposing-screen",
       "cli_alias": "repurposing",
-      "description": "Objective-driven pooled viability screen analysis: QC, hit calling, context-selectivity, biomarker sweep, and ranked repurposing candidates. Format-agnostic via schema.yaml + objective.yaml; includes offline demo.",
-      "version": "0.1.0",
+      "description": "Analyse a pooled compound x sample viability screen (PRISM-style) end to end: SSMD plate QC, DMSO-anchored hit calling, context-selectivity classification, a per-feature-type biomarker sweep with BH-FDR, and a ranked repurposing shortlist. Use when the user says \"run a drug repurposing screen\", \"analyse a viability screen\", \"which compounds selectively kill <context>\", \"rank repurposing candidates\", \"process a PRISM panel\", or hands over a bundle of readouts plus treatment and sample metadata. Format-agnostic through schema.yaml plus an objective.yaml that must name both a target and a reference context; there is no implicit oncology default. Offline demo included. Not for single-patient pharmacogenomics (pharmgx-reporter), not for scoring one target without a screen (target-validation-scorer), and not for a literature search about repurposing (pubmed-summariser).",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -1621,8 +1616,8 @@
     {
       "name": "eqtl-catalogue-region-fetch",
       "cli_alias": "eqtl-region",
-      "description": "Fetch a region of cis-eQTL summary statistics from EBI eQTL Catalogue v7+\nvia tabix-on-FTP. Use when an agent needs eQTL beta / SE / p-value for\nevery variant in a window around a gene's TSS for one specific dataset\n(study × tissue × quantification method). Input: dataset_id, chromosome,\nstart, end, optional molecular_trait_id. Output: harmonised TSV slice.\n",
-      "version": "0.2.0",
+      "description": "Gets the QTL statistics (effect, SE, P-value, allele frequency) of every variant in one GRCh38 region from one eQTL Catalogue dataset: gene expression, exon, transcript or splicing QTL in one tissue or cell type (GTEx, BLUEPRINT, OneK1K and others), by download or from a file the user already has. Use when the user wants to know which variants change the expression or splicing of a gene in a tissue, needs eQTL summary statistics around a gene for a plot, colocalisation, fine-mapping or Mendelian randomisation, or gives a QTD dataset id. Not for plasma protein QTL from UK Biobank (ukb-ppp-region-fetch), trait or disease GWAS regions (gwas-catalog-region-fetch), one variant across studies (gwas-lookup), LD (ld-1000g-region-compute), or finding differentially expressed genes (rnaseq-de).",
+      "version": "0.3.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -1640,7 +1635,7 @@
       "dependencies": [
         "python>=3.10",
         "pysam>=0.22",
-        "pandas>=2.0"
+        "pyyaml>=6.0"
       ],
       "tags": [
         "eqtl",
@@ -1705,8 +1700,8 @@
     {
       "name": "fastreer",
       "cli_alias": "fastreer",
-      "description": "Phylogenetic distance matrices and trees from VCF or FASTA data using the fastreeR hybrid Java/Python toolkit (VCF2TREE, VCF2DIST, DIST2TREE, FASTA2DIST).",
-      "version": "0.1.0",
+      "description": "Distances between samples and a clustering tree straight from a VCF, k-mer distances between FASTA sequences without an alignment, and a tree from a distance matrix, all with fastreeR (VCF2TREE, VCF2DIST, DIST2TREE, FASTA2DIST). Use when the user has a multi-sample VCF and asks how similar the samples are, which ones group together, for a distance matrix, a dendrogram or a sample tree with bootstrap, or a tree per window. Needs fastreeR and Java 11. Not for maximum-likelihood trees or aligned sequences (phylogenetics-builder), Fst or diversity (dnasp), PCA (claw-ancestry-pca), or kinship and relatedness.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -1722,7 +1717,7 @@
       "has_demo": true,
       "demo_command": "python clawbio.py run fastreer --demo",
       "dependencies": [
-        "python>=3.10",
+        "python>=3.12",
         "fastreer>=2.2.0"
       ],
       "tags": [
@@ -1736,7 +1731,6 @@
       "trigger_keywords": [
         "phylogenetic tree",
         "distance matrix from VCF",
-        "VCF",
         "VCF2TREE",
         "VCF2DIST",
         "fastreer",
@@ -1748,7 +1742,7 @@
         "variant distance matrix",
         "population tree",
         "DIST2TREE",
-        "cosine distance VCF",
+        "sample distances from VCF",
         "sample phylogeny"
       ],
       "chaining_partners": [],
@@ -1759,8 +1753,8 @@
     {
       "name": "fine-mapping",
       "cli_alias": null,
-      "description": "Statistical fine-mapping of GWAS loci using SuSiE, SuSiE-inf, and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery. SuSiE-inf adds an infinitesimal polygenic component for improved calibration at well-powered loci.",
-      "version": "0.3.0",
+      "description": "Statistical fine-mapping of one GWAS locus from summary statistics: posterior inclusion probabilities (PIPs) and credible sets with SuSiE or SuSiE-inf when an LD matrix is given, or a single-causal-variant Bayes factor (ABF) without one. Use when the user has a GWAS region and asks which variant is likely causal, how many independent signals there are, for a credible set, PIPs, SuSiE, FINEMAP, ABF, or which SNP to follow up. Needs effects and standard errors (or z-scores) for every variant in the region; runs offline and does not download data. Checks the LD matrix against the z-scores. Not for looking up one variant (gwas-lookup), making an LD matrix (ld-1000g-region-compute), causal effects between traits (mendelian-randomisation) or colocalisation of two traits.",
+      "version": "0.4.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -1911,8 +1905,8 @@
     {
       "name": "genome-compare",
       "cli_alias": "compare",
-      "description": "Compare your genome to George Church (PGP-1) and estimate ancestry composition via IBS and EM admixture",
-      "version": "0.1.0",
+      "description": "Compare two personal genome files (23andMe, AncestryDNA, MyHeritage or VCF): estimate how closely the two people are related with the KING-robust kinship coefficient, and estimate each one's continental ancestry from 169 ancestry-informative markers. Use when the user asks \"how similar am I to X\", whether two raw DNA files are related or the same person, for an IBS or kinship comparison, or for an ancestry breakdown of a consumer DNA export. Ships George Church's public PGP-1 genome as the default reference. Not for population-scale PCA (claw-ancestry-pca), not for disease or trait variants, and it does not identify unknown relatives in a database.",
+      "version": "0.4.0",
       "status": "mvp",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -1941,7 +1935,11 @@
         "identity by state",
         "George Church",
         "Corpasome",
-        "pairwise"
+        "pairwise",
+        "kinship",
+        "relatedness",
+        "ancestry composition",
+        "23andMe raw data"
       ],
       "chaining_partners": [
         "claw-ancestry-pca",
@@ -1954,37 +1952,40 @@
     {
       "name": "genome-match",
       "cli_alias": null,
-      "description": "Score genetic compatibility across all male-female pairings in a Genomebook generation",
-      "version": "0.1.0",
+      "description": "Score every male-female pairing in one generation of the Genomebook simulation: the Mendelian chance that a pairing's offspring are heterozygous, the chance they are affected by a condition in the simulation's disease registry, and a composite game score that ranks the pairings and picks a non-overlapping set for the next generation. Use when the user asks to match, rank or breed Genomebook characters, or to score a generation of `.genome.json` files. Everything it reads is an invented character: it is not carrier screening, not reproductive advice, and it must not be pointed at a real couple, a real pregnancy or a real donor. For real relatedness between two DNA exports use genome-compare; for real variant interpretation use the variant skills.",
+      "version": "0.2.1",
       "status": "planned",
-      "maturity_tier": "scripted",
+      "maturity_tier": "tested",
       "maturity_evidence": {
         "has_skill_md": true,
         "has_script": true,
-        "has_tests": false,
+        "has_tests": true,
         "has_demo": true,
         "cli_registered": false,
         "benchmark_validated": false
       },
       "has_script": true,
-      "has_tests": false,
+      "has_tests": true,
       "has_demo": true,
       "demo_command": "python skills/genome-match/genome_match.py --demo",
-      "dependencies": [],
+      "dependencies": [
+        "python>=3.10"
+      ],
       "tags": [
         "genomebook",
-        "compatibility",
+        "simulation",
+        "mendelian",
         "heterozygosity",
-        "disease-risk",
         "mating-selection"
       ],
       "trigger_keywords": [
         "genome match",
-        "compatibility",
-        "mating pairs",
         "genomebook match",
+        "mating pairs",
+        "breeding pairs",
         "heterozygosity score",
-        "breeding pairs"
+        "pairing compatibility",
+        "next generation"
       ],
       "chaining_partners": [],
       "license": "MIT",
@@ -2346,8 +2347,8 @@
     {
       "name": "gwas-catalog-region-fetch",
       "cli_alias": "gwas-region",
-      "description": "Fetch a region of GWAS summary statistics from the NHGRI-EBI GWAS Catalog\nharmonised collection via tabix-on-FTP. Use when an agent needs GWAS beta /\nSE / p-value for every variant in a window for one specific study (GCST\naccession). Input: accession, chromosome, start, end. Output: harmonised\nTSV slice in canonical format.\n",
-      "version": "0.2.1",
+      "description": "Gets the harmonised summary statistics (effect, SE, P-value, allele frequency) of every variant in one GRCh38 region from one GWAS Catalog study (a GCST accession), by download or from a harmonised file the user already has. Use when the user gives a GCST number and a locus or coordinates, wants a regional slice of a GWAS for a plot, colocalisation, fine-mapping or Mendelian randomisation, or asks for the top variant of a study in a region. Not for one variant across many studies (gwas-lookup), reformatting the user's own GWAS output (gwas-sumstats-harmonize), eQTL (eqtl-catalogue-region-fetch), plasma protein pQTL (ukb-ppp-region-fetch), LD (ld-1000g-region-compute) or running a GWAS (gwas-pipeline).",
+      "version": "0.3.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -2365,7 +2366,7 @@
       "dependencies": [
         "python>=3.10",
         "pysam>=0.22",
-        "pandas>=2.0",
+        "pyyaml>=6.0",
         "requests>=2.28"
       ],
       "tags": [
@@ -2391,8 +2392,8 @@
     {
       "name": "gwas-lookup",
       "cli_alias": "gwas",
-      "description": "Federated variant lookup across 8 genomic databases — GWAS Catalog, Open Targets, PheWeb (UKB, FinnGen, BBJ), GTEx, and more.",
-      "version": "0.1.0",
+      "description": "One rsID in, a federated snapshot out: resolves the variant on GRCh38 and GRCh37 via Ensembl, then queries six association sources in parallel - GWAS Catalog, Open Targets credible sets, UKB-TOPMed PheWeb, FinnGen, Biobank Japan PheWeb and GTEx - and merges them into one report with GWAS traits, PheWAS hits, eQTLs, fine-mapping and a per-source status table. Use when the user says \"look up rs...\", \"what is rs429358 associated with\", \"GWAS lookup\", \"variant lookup\", \"rsID search\", or wants a first orientation on a SNP across databases. Not for a complete, harmonized PheWAS with nulls, effect-allele alignment and cross-biobank replication (use snp-phewas); not for a region of summary statistics or a colocalisation plot (use eqtl-catalogue-region-fetch or locuscompare-region-render); not for genotype files, PRS or clinical interpretation.",
+      "version": "0.3.0",
       "status": "mvp",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -2413,6 +2414,7 @@
         "gwas",
         "gwas-catalog",
         "phewas",
+        "eqtl",
         "summary-statistics"
       ],
       "trigger_keywords": [
@@ -2434,8 +2436,8 @@
     {
       "name": "gwas-pipeline",
       "cli_alias": "gwas-pipe",
-      "description": "End-to-end GWAS automation wrapping PLINK2 for genotype QC and REGENIE for two-step whole-genome regression association testing. Produces Manhattan plots, QQ plots, clumped lead variants, and structured summary statistics.",
-      "version": "0.1.0",
+      "description": "Runs a genome-wide association study from PLINK or BGEN genotypes (PLINK2 quality control, then REGENIE step 1 and step 2), or summarises a finished REGENIE step 2 file, giving Manhattan and QQ plots, lambda GC, lead variants per locus and a report. Use when the user has genotypes and a phenotype and wants an association test, says GWAS, case-control analysis, REGENIE or PLINK2, or has a .regenie file and wants plots, loci, inflation or the top hits. Not for looking up one variant (gwas-lookup), reformatting or merging summary statistics from other tools (gwas-sumstats-harmonize), credible sets (fine-mapping), polygenic scores (gwas-prs), ancestry PCs (claw-ancestry-pca) or testing causality (mendelian-randomisation).",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -2520,8 +2522,8 @@
     {
       "name": "gwas-sumstats-harmonize",
       "cli_alias": "harmonize",
-      "description": "Harmonize GWAS summary statistics from any common format (GWAS-Catalog SSF, PLINK 1.9/2, REGENIE, METAL, BOLT, SAIGE) to one canonical table (SNP CHR BP EA NEA EAF BETA SE P N): column detection, BETA/SE/P derivation, QC with drop reasons, and allele alignment to a reference panel, run as a Snakemake workflow.",
-      "version": "0.1.0",
+      "description": "Harmonize (clean, standardise, reformat) GWAS summary statistics from GWAS-Catalog SSF, PLINK 1.9/2, REGENIE, METAL, BOLT, SAIGE or custom headers into one table (SNP CHR BP EA NEA EAF BETA SE P N): finds the effect allele, turns odds ratios into BETA and SE, derives missing P or SE, filters with counted reasons, aligns alleles and strand to a reference panel, and warns when frequencies, P-values or the genome build do not fit. Use when the user wants sumstats converted, columns renamed, alleles flipped or aligned, palindromic SNPs handled, or files prepared for meta-analysis, LDSC, MR, colocalisation or fine-mapping. Not for running a GWAS (gwas-pipeline), looking up variants (gwas-lookup), genome-build liftover, or the meta-analysis itself.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -2604,7 +2606,7 @@
       "name": "igv-validator",
       "cli_alias": "igv-validator",
       "description": "Read-level validation of variant calls from any VCF, tumor/normal or tumor-only: counts read support in the BAMs (SNVs, indels, SV breakpoints), compares it with the caller's reported counts, flags artifact patterns, takes one IGV screenshot per variant and writes a report.",
-      "version": "0.1.0",
+      "version": "0.3.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -2653,7 +2655,7 @@
       "name": "illumina-bridge",
       "cli_alias": "illumina",
       "description": "Import DRAGEN-exported Illumina result bundles into ClawBio for local tertiary analysis and downstream routing.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -2693,8 +2695,8 @@
     {
       "name": "just-prs-mcp",
       "cli_alias": "just-prs",
-      "description": "Compute evidence-aware polygenic risk scores from a local VCF or WGS file through the validated just-prs engine and a pinned local just-prs MCP server.",
-      "version": "0.1.1",
+      "description": "Score one person's finished VCF against published PGS Catalog models and compare those models: which percentiles can be used, the spread between them, how much of each model was matched, and absolute risk where the evidence allows it. Use it for \"polygenic score from my VCF\", \"score my genome with PGS000014\", \"do the diabetes scores agree?\", ancestry-matched percentiles from a VCF, or a saved just-prs-mcp report. Live runs need the internet; the genome stays on the machine. Not for 23andMe or AncestryDNA text files (gwas-prs), FASTQ or offline scoring with a bundled panel (wgs-prs), deciding whether a finished score fits someone's ancestry coordinates (prs-abstain), or looking up one variant (gwas-lookup).",
+      "version": "0.2.0",
       "status": "mvp",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -2711,8 +2713,8 @@
       "demo_command": "python clawbio.py run just-prs --demo",
       "dependencies": [
         "python>=3.12",
-        "fastmcp>=3.4.4,<4",
-        "typer>=0.27.0,<1"
+        "fastmcp>=4.1.5,<5",
+        "typer>=0.27.3,<1"
       ],
       "tags": [
         "polygenic-risk-score",
@@ -2781,8 +2783,8 @@
     {
       "name": "ld-1000g-region-compute",
       "cli_alias": "ld-region",
-      "description": "Compute pairwise r² between a lead variant and every variant in a window\nusing the 1000 Genomes Phase 3 GRCh38 reference panel, ancestry-stratified.\nUse when an agent needs LD coloring for a regional plot or LD pruning\naround a candidate causal variant. Single client (on-demand region fetch\nfrom EBI 1000G FTP); no multi-GB cold-start.\n",
-      "version": "0.1.1",
+      "description": "Computes linkage disequilibrium (r² and D') between one lead variant and other variants, or every variant in a window, from the 1000 Genomes phase 3 GRCh38 panel for one super-population (EUR, AFR, AMR, EAS or SAS), or from the user's own region VCF. Use when the user asks how strongly two or more variants are linked, whether two GWAS hits are the same signal, for LD to colour a regional plot, or for proxies of a variant near a locus. Not for a full LD matrix or credible sets (fine-mapping), drawing the regional plot (locuscompare-region-render), downloading GWAS statistics (gwas-catalog-region-fetch), rsID lookup (gwas-lookup) or ancestry inference (claw-ancestry-pca).",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -2800,7 +2802,8 @@
       "dependencies": [
         "python>=3.10",
         "pysam>=0.22",
-        "pandas>=2.0",
+        "numpy>=1.24",
+        "pyyaml>=6.0",
         "requests>=2.28"
       ],
       "tags": [
@@ -2875,7 +2878,7 @@
       "name": "locuscompare-region-render",
       "cli_alias": "locuscompare-region",
       "description": "Render a 4-panel regional LocusCompare diagnostic for one (lead variant,\nexposure study, outcome study) tuple - overlays GWAS Manhattan, QTL Manhattan,\nGENCODE gene track, and cross-trait scatter colored by LD r². Use when an\nagent needs visual confirmation that two GWAS / QTL signals share the same\ncausal variant (the Liu 2019 LocusCompare convention). Inputs: lead variant +\ntwo pre-fetched harmonised sumstats slices (or eQTL Catalogue / GWAS Catalog\nidentifiers for bundled fetch). Output: PNG + JSON manifest.\n",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -2968,8 +2971,8 @@
     {
       "name": "mendelian-randomisation",
       "cli_alias": "mr",
-      "description": "Two-sample Mendelian Randomisation from GWAS summary statistics with IVW, MR-Egger, weighted median/mode, and full sensitivity analysis (Cochran Q, Egger intercept, Steiger, F-statistic, leave-one-out).",
-      "version": "0.1.0",
+      "description": "Two-sample Mendelian randomisation (MR) from a table of harmonised SNP effects on an exposure and an outcome: IVW, MR-Egger, weighted median and weighted mode, with Cochran's Q, Egger intercept, I2_GX, Steiger direction, F-statistics and leave-one-out, plots and a report that says whether the checks support a causal reading. Use when the user asks \"does X cause Y\" from GWAS results, or mentions MR, TwoSampleMR, instrumental variables, genetic instruments, pleiotropy, or drug-target validation with genetics, and has (or can export) per-SNP betas and standard errors for both traits. Works offline on supplied data; it does not download GWAS data, pick or clump instruments, or test colocalisation. Not for running a GWAS (gwas-pipeline), fine-mapping one locus (fine-mapping), reformatting summary statistics (gwas-sumstats-harmonize) or one person's risk (gwas-prs).",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -3020,8 +3023,8 @@
     {
       "name": "methylation-clock",
       "cli_alias": "methylation",
-      "description": "Compute epigenetic age from DNA methylation arrays using PyAging clocks from GEO accessions or local files.",
-      "version": "0.1.0",
+      "description": "Estimate epigenetic (biological) age from DNA methylation array beta values (Illumina 450K, EPIC, EPICv2) with the PyAging clocks: Horvath, AltumAge, PCGrimAge, GrimAge2 and DunedinPACE. Use when the user asks for epigenetic age, DNAm age, a methylation or Horvath clock, GrimAge, pace of aging, or whether a table of cg probe beta values is ready for a clock. Reads one row per sample from CSV, TSV or pickle, checks scale, missing values, age and sex, and reports how much of each clock was measured. Not for protein or Olink clocks (use proteomics-clock), and not for deciding treatment.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -3044,7 +3047,7 @@
         "clock",
         "pyaging",
         "GEO",
-        "illlumina-450k",
+        "illumina-450k",
         "EPIC"
       ],
       "trigger_keywords": [
@@ -3054,8 +3057,9 @@
         "Horvath",
         "GrimAge",
         "DunedinPACE",
-        "GEO",
-        "GSE"
+        "biological age from methylation",
+        "DNAm age",
+        "pace of aging"
       ],
       "chaining_partners": [],
       "license": "MIT",
@@ -3441,8 +3445,8 @@
     {
       "name": "omics-target-evidence-mapper",
       "cli_alias": null,
-      "description": "Aggregate public target-level evidence across omics and translational sources for research triage.",
-      "version": "0.1.0",
+      "description": "Pull together the public evidence on one gene or protein target — the reviewed UniProt entry, Open Targets identifier resolution for a disease term, recent PubMed hits and ClinicalTrials.gov records — into one report with a per-source status table. Use when the user says \"what evidence is there for <gene> in <disease>\", \"give me a first-pass on this target\", \"target triage\", \"what do we know about <gene>\", or hands over a gene symbol and wants the public picture in one place. It reports what each source returned and says plainly when a source could not be reached. Not a scorer or a ranker: for a GO/NO-GO score over evidence you already have, use target-validation-scorer; for a compound screen, use drug-repurposing-screen; for a literature review rather than a hit list, use pubmed- summariser.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -3457,7 +3461,10 @@
       "has_tests": true,
       "has_demo": true,
       "demo_command": "python skills/omics-target-evidence-mapper/omics_target_evidence_mapper.py --demo",
-      "dependencies": [],
+      "dependencies": [
+        "python>=3.12",
+        "requests>=2.31"
+      ],
       "tags": [
         "omics",
         "targets",
@@ -3480,8 +3487,8 @@
     {
       "name": "organ-aging-studio",
       "cli_alias": null,
-      "description": "Interactive Goeminne proteomic aging clock with organ filters and per-protein contribution breakdown (protein NPX × coefficient). Agent- and demo-friendly.",
-      "version": "0.1.0",
+      "description": "Explain a proteomic organ age protein by protein: shows how many years each Olink protein adds to or takes from a heart, brain, liver or other organ age under the Goeminne et al. 2025 clocks. Use when the user asks which proteins drive or push up a biological or organ age, why someone's heart age is high, for a contribution or coefficient breakdown, or to test the clock on its top N proteins. Takes Olink NPX tables. For organ ages of a cohort without the breakdown use proteomics-clock; for DNA methylation clocks use methylation-clock. Not a diagnosis of any organ.",
+      "version": "0.2.1",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -3526,8 +3533,8 @@
     {
       "name": "pathway-enricher",
       "cli_alias": "pathway-enricher",
-      "description": "Gene-set pathway enrichment analysis using Enrichr — queries KEGG, GO (BP/MF/CC), Reactome and WikiPathways. Produces ranked pathway tables, bubble charts, and a reproducible Markdown report.",
-      "version": "0.1.0",
+      "description": "Find which pathways or gene sets are over-represented in a gene list: KEGG, Gene Ontology, Reactome and WikiPathways through Enrichr, or the user's own .gmt gene sets tested locally against a chosen background with nothing sent online. Writes ranked tables, bubble and bar charts and a report. Use for \"pathway enrichment\", \"GO analysis\", \"KEGG\", \"Reactome\", \"over-representation\", \"what do these genes have in common\" or \"which pathways are my DE genes or GWAS hits in\". Not for ranked GSEA with an enrichment score, finding the DE genes (rnaseq-de), a written DE summary (de-summary), variants (variant-annotation), or one person's disease risk.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -3549,7 +3556,15 @@
         "transcriptomics",
         "genomics"
       ],
-      "trigger_keywords": [],
+      "trigger_keywords": [
+        "pathway enrichment",
+        "pathway analysis",
+        "gene set enrichment",
+        "GO terms",
+        "KEGG",
+        "Reactome",
+        "over-representation"
+      ],
       "chaining_partners": [],
       "license": "MIT",
       "model_license": "",
@@ -3602,8 +3617,8 @@
     {
       "name": "phylogenetics-builder",
       "cli_alias": "phylo",
-      "description": "End-to-end ML phylogenetic tree inference — MSA, trimming, ModelFinder, IQ-TREE2/RAxML-NG.",
-      "version": "0.3.0",
+      "description": "Builds a maximum-likelihood phylogenetic tree from DNA or protein sequences: aligns them (MAFFT and others), trims, selects a model with ModelFinder, runs IQ-TREE 2 or RAxML-NG with branch support, and roots by outgroup or midpoint. Use when the user wants a tree from a FASTA file or an alignment, asks which substitution model fits, how well a clade is supported, or wants a tree rooted. Needs IQ-TREE 2 (and an aligner for unaligned input). Not for trees or distances from a VCF or k-mers (fastreer), population statistics on an alignment (dnasp), an alignment alone, or dating a tree.",
+      "version": "0.4.0",
       "status": "mvp",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -3619,7 +3634,7 @@
       "has_demo": true,
       "demo_command": "python clawbio.py run phylo --demo",
       "dependencies": [
-        "python>=3.10",
+        "python>=3.12",
         "pandas>=2.0",
         "biopython>=1.80",
         "matplotlib>=3.5"
@@ -3755,8 +3770,8 @@
     {
       "name": "profile-report",
       "cli_alias": "profile",
-      "description": "Unified personal genomic profile report — reads a PatientProfile JSON and synthesizes all skill results into a single \"Your Genomic Profile\" document.",
-      "version": "0.1.0",
+      "description": "Combine results that pharmgx, nutrigx, prs and genome-compare have already saved in one PatientProfile JSON into a single \"Your Genomic Profile\" report, with a summary, a section for each analysis, the gaps, and a warning when a result came from another genotype file. Use when the user asks to \"put my results together\", \"make one report from my profile\", \"unified genomic report\", \"what have I run so far\" or \"personal genomic profile\". Needs a PatientProfile JSON, not a genotype file. Not for running the analyses (use clawbio run full-profile), a drug report alone (use pharmgx-reporter), or single variants.",
+      "version": "0.2.0",
       "status": "mvp",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -3797,8 +3812,8 @@
     {
       "name": "proteomics-clock",
       "cli_alias": null,
-      "description": "Compute organ-specific biological age from Olink proteomic data using Goeminne et al. (2025) elastic net aging clocks.",
-      "version": "0.1.0",
+      "description": "Predict biological age per organ (heart, brain, kidney, liver, immune and 18 more) from plasma Olink NPX data with the Goeminne et al. 2025 elastic net clocks, for one person or a cohort. Use when the user asks for organ age, organ-specific or proteomic aging clocks, Olink biological age, heart age or brain age from blood proteins, or the gap between predicted and real age. Reports how much of each clock was measured and warns when a number is not usable. For a protein-by-protein explanation of one result use organ-aging-studio; for DNA methylation clocks use methylation-clock; for case-control protein differences use affinity-proteomics.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -3847,8 +3862,8 @@
     {
       "name": "proteomics-de",
       "cli_alias": null,
-      "description": "Differential expression analysis for label-free quantitative (LFQ) intensity data with standard MaxQuant and DIA-NN output. Workflow includes preprocessing, imputation, and statistical testing.",
-      "version": "0.1.0",
+      "description": "Differential expression between two groups of label-free quantitative proteomics samples, from a MaxQuant `proteinGroups.txt` or a DIA-NN table: filter MaxQuant's reverse, contaminant and site-only hits, log2 transform, impute missing values from a down-shifted normal, run a pooled t-test per protein, and mark the proteins past Perseus's s0 significance curve, with the false discovery rate of that call set estimated by permuting the sample labels. Use when the user has LFQ intensities and a sample-to-group table and wants a volcano plot, a PCA, or a list of up- and down-regulated proteins. Not for raw mass-spectrometry files, peptide identification, pathway enrichment, TMT or SILAC ratios, or a design with covariates.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -3863,7 +3878,15 @@
       "has_tests": true,
       "has_demo": true,
       "demo_command": "python skills/proteomics-de/proteomics_de.py --demo",
-      "dependencies": [],
+      "dependencies": [
+        "python>=3.10",
+        "pandas>=2.0",
+        "numpy>=1.24",
+        "scipy>=1.10",
+        "scikit-learn>=1.3",
+        "matplotlib>=3.7",
+        "seaborn>=0.12"
+      ],
       "tags": [
         "proteomics",
         "differential-expression",
@@ -3871,7 +3894,14 @@
         "quality-control"
       ],
       "trigger_keywords": [
-        "Differential expression analysis of proteomics data from MaxQuant or DIA-NN output"
+        "differential expression",
+        "proteinGroups",
+        "MaxQuant",
+        "DIA-NN",
+        "LFQ intensity",
+        "volcano plot",
+        "s0 curve",
+        "proteomics DE"
       ],
       "chaining_partners": [],
       "license": "MIT",
@@ -3923,8 +3953,8 @@
     {
       "name": "prs-abstain",
       "cli_alias": "prs-abstain",
-      "description": "Gates polygenic risk score percentiles on trait applicability, score integrity and ancestry transferability, withholding the percentile when it would be uninterpretable and attributing the error to individual SNPs.",
-      "version": "0.4.0",
+      "description": "Decides which polygenic risk score (PRS) percentiles may go in a person's report. Use when a prs_results.json and ancestry PC coordinates already exist and the user asks \"can I report this percentile\", \"is this risk score valid for someone who is not European\", \"which of these scores should be withheld\", or wants several people checked at once. Calibrates an ancestry-distance threshold from a labelled reference panel, checks sex, missing score weight, duplicate positions, strand and genome build, then releases or withholds each percentile with the reason. Not for computing a score (gwas-prs for 23andMe/AncestryDNA files, wgs-prs for a genome VCF, just-prs-mcp for the just-prs server), not for a gate_input JSON with scoreability and evaluation evidence (prs-applicability-gate), and not for inferring ancestry (ancestry-risk-profiler, claw-ancestry-pca).",
+      "version": "0.5.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -3968,8 +3998,8 @@
     {
       "name": "prs-applicability-gate",
       "cli_alias": "prs-gate",
-      "description": "Deterministic gate for ONE already-computed polygenic score result and ONE person: returns SUPPORTED (raw score, standardised score and reference percentile may be shown), RAW_ONLY (raw score only) or ABSTAIN (nothing), with reason codes, a full rule trace and what would change the result. Never produces absolute risk.",
-      "version": "2.2.0",
+      "description": "Decides what may be said about ONE already-computed polygenic score (PRS/PGS) for ONE person, from a gate_input JSON of evidence: SUPPORTED (percentile may be shown), RAW_ONLY (raw score only) or ABSTAIN (nothing), with reason codes and what would change it. Use when the user has a gate input file (prs-applicability-gate.input.v2) or evidence about scoreability, reference placement and published evaluations, and asks \"can this polygenic score be interpreted\", \"should this PGS percentile be shown\", \"is it valid for an admixed person\", or \"why was this score RAW_ONLY\". Not for a prs_results.json with PCA coordinates or for several people at once (prs-abstain), not for computing a score (gwas-prs, wgs-prs, just-prs-mcp), and not for inferring ancestry (ancestry-risk-profiler, claw-ancestry-pca). Never gives absolute risk.",
+      "version": "2.3.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -4047,8 +4077,8 @@
     {
       "name": "rare-disease-rnaseq",
       "cli_alias": "rdoutlier",
-      "description": "Blood RNA-seq expression-outlier detection for rare-disease diagnostics. Cases scored against a control reference panel; outliers ranked and filtered by a haploinsufficient disease-gene panel.",
-      "version": "0.1.0",
+      "description": "Find expression outliers in blood RNA-seq for rare-disease diagnostics: score each case sample's genes against a control reference panel with a robust (median/MAD) z-score and rank the outliers that fall in a dosage-sensitive disease-gene panel. Use it when a user asks to find expression outliers, screen a WGS-negative or VUS patient's RNA-seq for a candidate diagnosis, run an OUTRIDER/DROP-style aberrant-expression screen, or build a control reference for outlier calling. It is NOT differential expression between groups (use rnaseq-de) and NOT splicing-outlier or FRASER-style analysis; it refuses to call outliers from a control panel too small to support a MAD.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -4084,8 +4114,8 @@
     {
       "name": "rare-high-impact-variants",
       "cli_alias": null,
-      "description": "Count rare, high-impact loss-of-function variants carried in a VCF, annotated with molecular consequence and population allele frequency",
-      "version": "0.1.0",
+      "description": "Count and list the rare, high-impact variants (stop-gained, frameshift, splice donor or acceptor, start or stop lost) one person carries, from a VCF that already has consequences (VEP CSQ, SnpEff ANN, ClinVar MC) and population frequencies. Keeps variants without a frequency, common ones and filter failures apart from the count. Use when someone asks how many rare loss-of-function, knockout, truncating or high-impact variants a sample has, or wants its rare LoF burden or list. Not for a VCF without annotations (run vcf-annotator or variant-annotation first), ACMG classes (clinical-variant-reporter), consumer DNA files (clinical-variant-prioritizer), copy-number variants (cnv-acmg-classifier), or testing burden across a cohort.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -4104,7 +4134,6 @@
         "python>=3.12"
       ],
       "tags": [
-        "count",
         "rare",
         "high-impact",
         "loss-of-function",
@@ -4112,9 +4141,12 @@
         "lof"
       ],
       "trigger_keywords": [
-        "count",
-        "rare,",
-        "high-impact"
+        "rare high-impact variants",
+        "rare loss-of-function",
+        "count lof variants",
+        "lof burden",
+        "truncating variants",
+        "gene knockouts in my genome"
       ],
       "chaining_partners": [],
       "license": "MIT",
@@ -4124,30 +4156,32 @@
     {
       "name": "recombinator",
       "cli_alias": null,
-      "description": "Produce offspring genomes from parent pairs via meiotic recombination, mutation, and clinical evaluation",
-      "version": "0.1.0",
+      "description": "Produce offspring genomes for the Genomebook simulation from one pair of its invented characters: draw one allele from each parent at every shared locus, apply a mutation rate, roll a sex, infer the offspring's trait scores from its genotype, and evaluate it against the simulation's disease registry with penetrance. Use when the user asks to breed, cross or recombine Genomebook characters, to produce a next generation, or to write offspring `.genome.json` files. Everything it reads and writes is fictional: it is not embryo screening, not a prediction about any real pregnancy, and it must not be pointed at real people. Pair selection is genome-match; relatedness between two real DNA exports is genome-compare.",
+      "version": "0.2.1",
       "status": "planned",
-      "maturity_tier": "scripted",
+      "maturity_tier": "tested",
       "maturity_evidence": {
         "has_skill_md": true,
         "has_script": true,
-        "has_tests": false,
+        "has_tests": true,
         "has_demo": true,
         "cli_registered": false,
         "benchmark_validated": false
       },
       "has_script": true,
-      "has_tests": false,
+      "has_tests": true,
       "has_demo": true,
       "demo_command": "python skills/recombinator/recombinator.py --demo",
-      "dependencies": [],
+      "dependencies": [
+        "python>=3.10"
+      ],
       "tags": [
         "genomebook",
+        "simulation",
         "recombination",
         "meiosis",
         "mutation",
-        "offspring",
-        "clinical-genetics"
+        "offspring"
       ],
       "trigger_keywords": [
         "recombinator",
@@ -4193,8 +4227,8 @@
     {
       "name": "rnaseq-de",
       "cli_alias": "rnaseq",
-      "description": "Differential expression analysis for bulk RNA-seq and pseudo-bulk count matrices with QC, PCA, and contrast testing.",
-      "version": "0.1.0",
+      "description": "Run differential expression (DESeq2 via PyDESeq2) on a raw count matrix from bulk RNA-seq or pseudo-bulk single-cell data: QC, PCA, batch or paired-donor adjustment, fold changes with adjusted p-values, volcano and MA plots. Use when the user has gene counts plus a sample sheet and asks which genes are up or down, \"treated vs control\", \"run DESeq2\", \"differentially expressed genes\", \"correct for batch\", or \"volcano plot from counts\". Refuses TPM/FPKM-like or log values, confounded batches and groups without replicates. Not for a finished results table (use de-summary or diff-visualizer), FASTQ files (nfcore-rnaseq-wrapper), cell-level single-cell data (scrna-orchestrator), proteomics (proteomics-de) or one patient against a control panel (rare-disease-rnaseq).",
+      "version": "0.2.0",
       "status": "mvp",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -4284,8 +4318,8 @@
     {
       "name": "scrna-embedding",
       "cli_alias": "scrna-embedding",
-      "description": "Local scVI/scANVI-based single-cell latent embedding and batch-aware integration from raw-count .h5ad or 10x Matrix Market input, with stable integrated AnnData export for downstream latent analysis.",
-      "version": "0.1.0",
+      "description": "Train scVI or scANVI on raw single-cell counts (.h5ad or 10x Matrix Market) to get a latent embedding and to integrate batches, donors or runs, with mixing diagnostics and an integrated.h5ad for scrna-orchestrator. Runs locally with scvi-tools. Use for \"integrate my samples\", \"batch correction\", \"run scVI\", \"scANVI with my labels\", \"latent embedding\", or \"my clusters split by donor\". Not for ordinary clustering or markers of one sample (scrna-orchestrator), checking an existing embedding for leakage (scrna-embedding-audit), testing genes between conditions (rnaseq-de), protein or ATAC data, or correcting bulk RNA-seq.",
+      "version": "0.2.0",
       "status": "mvp",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -4333,8 +4367,8 @@
     {
       "name": "scrna-embedding-audit",
       "cli_alias": "scrna-embedding-audit",
-      "description": "Score one or more single-cell embeddings stored in an h5ad (obsm) against cell-type labels and batch with scIB-style metrics, compute a PCA baseline from the same cells' raw counts in the same run, and state per metric whether each embedding scored higher, lower or not separably from that baseline.",
-      "version": "0.1.0",
+      "description": "Score cell embeddings that are already stored in an h5ad (obsm) for cell-type separation and batch mixing with scIB-style metrics, next to a PCA baseline computed from the same cells' raw counts, and say per metric whether each embedding is higher, lower or not separable from PCA. Use when the user asks \"is my scVI / Harmony / Geneformer embedding better than PCA\", \"did integration keep my cell types\", \"compare these embeddings\", or for iLISI, cLISI, silhouette or graph connectivity. Needs raw counts and a cell-type column. Not for making an embedding or integrating batches (scrna-embedding), clustering, markers or annotation (scrna-orchestrator), scoring a UMAP, or judging patients or diagnoses.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -4384,8 +4418,8 @@
     {
       "name": "scrna-orchestrator",
       "cli_alias": "scrna",
-      "description": "Local Scanpy pipeline for single-cell RNA-seq QC, optional doublet detection, clustering, marker discovery, optional CellTypist annotation, optional latent downstream mode from integrated.h5ad/X_scvi, and optional dataset-level plus within-cluster contrastive marker analysis from raw-count .h5ad or 10x Matrix Market input.",
-      "version": "0.1.0",
+      "description": "Run the standard single-cell RNA-seq workflow on raw counts (.h5ad or 10x Matrix Market): QC, optional Scrublet doublet removal, Leiden clustering, UMAP, cluster marker genes, optional CellTypist labels, comparisons between groups of cells, and per-sample pseudobulk counts. Runs locally with Scanpy. Use for \"cluster my single cells\", \"find markers\", \"analyse this h5ad / 10x folder\", \"which cell types are here\", or \"compare treated and control cells\", including an integrated.h5ad from scrna-embedding. Not for training scVI or correcting batches (scrna-embedding), testing conditions across donors (rnaseq-de on the pseudobulk table), bulk RNA-seq, FASTQ files, or Seurat .rds files.",
+      "version": "0.2.0",
       "status": "mvp",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -4420,6 +4454,9 @@
         "10x",
         "leiden",
         "marker genes",
+        "cluster my cells",
+        "cell types",
+        "pseudobulk",
         "differential expression",
         "contrastive markers",
         "integrated.h5ad",
@@ -4573,7 +4610,7 @@
       "name": "snp-phewas",
       "cli_alias": "snp-phewas",
       "description": "Variant PheWAS across three curated biobanks, Pan-UK Biobank, FinnGen R12 and the Million Veteran Program: one variant in, beta / SE / p / allele frequency for every outcome each biobank tested (nulls included), on one effect allele, every untested or unreadable outcome kept as a row with a reason, outcomes harmonized across the biobanks, and a replication verdict per shared outcome for every biobank pair and across all three.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -4703,8 +4740,8 @@
     {
       "name": "target-validation-scorer",
       "cli_alias": null,
-      "description": "Evidence-grounded target validation scoring with GO/NO-GO decisions for drug discovery campaigns",
-      "version": "1.0.0",
+      "description": "Score a therapeutic target across five evidence dimensions (disease association, druggability, chemical matter, clinical precedent, structural data), apply safety penalties and return a GO / CONDITIONAL_GO / REVIEW / NO_GO decision with a cited evidence trail. Use when the user asks \"is <gene> a good drug target\", \"validate <gene> for <disease>\", \"GO/NO-GO on this target\", \"how druggable is <gene>\", or wants targets ranked before committing a discovery campaign. The agent gathers the evidence (Open Targets, ChEMBL, PDB, ClinicalTrials.gov) into a JSON file; this skill only scores what it is given. Not for finding new indications for an approved drug (drug-repurposing-screen), and not for assembling the multi-omics evidence itself (omics-target-evidence-mapper).",
+      "version": "1.1.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -4839,8 +4876,8 @@
     {
       "name": "ukb-ppp-region-fetch",
       "cli_alias": "ukb-ppp-region",
-      "description": "Fetch a regional slice of plasma pQTL summary statistics from the UK\nBiobank Pharma Proteomics Project (UKB-PPP; Sun 2023 Nature) for a\nspecific (protein, ancestry) measurement. Use when an agent needs\nper-variant beta / SE / p-value around a coloc-lead variant for\ndownstream colocalisation, Mendelian randomisation, or regional\nplotting against a pQTL exposure. The canonical use case is the\ncis-window around the protein's coding gene TSS, but UKB-PPP releases\nfull-genome summary stats per protein so any GRCh38 window (including\ntrans loci) is supported when the user supplies an explicit\n(chromosome, start_bp, end_bp). Input: protein_label (HGNC or\nUniProt), ancestry, chromosome, start_bp, end_bp. Output: harmonised\nTSV slice + manifest + human-readable report.\n",
-      "version": "0.1.2",
+      "description": "Gets the plasma protein QTL (pQTL) statistics of every variant in one GRCh38 region for one protein from the UK Biobank Pharma Proteomics Project (UKB-PPP, Olink, Sun 2023): effect, SE, P-value, allele frequency and N. Use when the user wants to know which variants change the blood level of a protein at a locus, needs pQTL summary statistics for a plot, colocalisation, fine-mapping or Mendelian randomisation, or names UKB-PPP or an Olink protein with coordinates. The SORT1 region in Europeans is included; other proteins need a free Synapse token. Not for gene expression or splicing QTL (eqtl-catalogue-region-fetch), disease or trait GWAS regions (gwas-catalog-region-fetch), one variant across studies (gwas-lookup), or analysing the user's own Olink measurements (affinity-proteomics).",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "cli-registered",
       "maturity_evidence": {
@@ -4883,23 +4920,23 @@
     },
     {
       "name": "variant-annotation",
-      "cli_alias": null,
-      "description": "Annotate VCF variants with Ensembl VEP REST, ClinVar significance, gnomAD/population frequency context, and prioritized variant ranking.",
-      "version": "0.1.0",
+      "cli_alias": "annotate",
+      "description": "Annotate the SNVs and indels in a VCF with Ensembl VEP: gene, consequence, HGVS, ClinVar terms for the exact allele, gnomAD frequency, and a priority tier, as a table (TSV), a report and JSON. Shows which findings are carried, which are pathogenic but common, and which variants got no annotation. Use when someone has a VCF and asks to annotate it, run VEP, add ClinVar or gnomAD, find rare pathogenic variants, or see which genes are hit. Works live or from a saved VEP result. Not for ACMG classes (clinical-variant-reporter), a consumer DNA file such as 23andMe (clinical-variant-prioritizer, pharmgx-reporter), counting rare variants in a VCF that already carries annotations (rare-high-impact-variants), copy-number variants (cnv-acmg-classifier), or one rsID (gwas-lookup, clinpgx).",
+      "version": "0.2.0",
       "status": "planned",
-      "maturity_tier": "tested",
+      "maturity_tier": "cli-registered",
       "maturity_evidence": {
         "has_skill_md": true,
         "has_script": true,
         "has_tests": true,
         "has_demo": true,
-        "cli_registered": false,
+        "cli_registered": true,
         "benchmark_validated": false
       },
       "has_script": true,
       "has_tests": true,
       "has_demo": true,
-      "demo_command": "python skills/variant-annotation/variant_annotation.py --demo",
+      "demo_command": "python clawbio.py run annotate --demo",
       "dependencies": [],
       "tags": [
         "genomics",
@@ -4910,13 +4947,12 @@
         "gnomad"
       ],
       "trigger_keywords": [
-        "vcf",
+        "annotate this vcf",
         "variant annotation",
-        "vep",
-        "clinvar",
-        "gnomad",
-        "annotate variants",
-        "pathogenic variants"
+        "run vep",
+        "add clinvar to my vcf",
+        "gnomad frequency for my variants",
+        "rare pathogenic variants in a vcf"
       ],
       "chaining_partners": [],
       "license": "MIT",
@@ -4926,8 +4962,8 @@
     {
       "name": "vcf-annotator",
       "cli_alias": null,
-      "description": "Annotate VCF variants with Ensembl VEP, ClinVar, and gnomAD. Ranks variants by impact (HIGH/MODERATE/LOW/MODIFIER) and generates a reproducible report.",
-      "version": "0.1.0",
+      "description": "Annotate a small VCF (up to a few thousand variants) with Ensembl VEP and rank it by predicted impact: gene, HGVS, consequence, SIFT and PolyPhen, ClinVar terms for the exact allele and gnomAD frequency, with a detail section per variant. Needs only Python, nothing to install. Use when someone asks to annotate a VCF, rank variants as HIGH, MODERATE or LOW, look up ClinVar or gnomAD for the variants in a file, or ask which ones are pathogenic. Not for priority tiers, BCF or compressed files (variant-annotation), ACMG classes (clinical-variant-reporter), consumer DNA files (clinical-variant-prioritizer, pharmgx-reporter), counting rare variants in an already annotated VCF (rare-high-impact-variants), or calling variants from reads.",
+      "version": "0.2.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -4974,8 +5010,8 @@
     {
       "name": "wes-clinical-report-en",
       "cli_alias": null,
-      "description": "Generates professional clinical PDF reports in English from WES (Whole Exome Sequencing) data with clinical interpretation summary, pharmacogenomic alerts, and follow-up recommendations.",
-      "version": "1.0.0",
+      "description": "Turn a finished whole-exome (WES) markdown report into a clinical-style PDF in English: cover with key numbers, a plain summary of ClinVar pathogenic and likely pathogenic variants, pharmacogenomic alleles, rare damaging variants, limitations and disclaimer. Use when the user has <Sample>_WES_Report.md files (for example from a Novogene / ANNOVAR exome pipeline) and asks for an \"exome PDF\", \"WES clinical report\", \"report for the genetics clinic\" or a \"PDF for each sample\". Input is the markdown report, not a VCF or BAM: use variant-annotation or clinical-variant-reporter for those. For a PDF in Spanish use wes-clinical-report-es.",
+      "version": "1.1.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -5015,8 +5051,8 @@
     {
       "name": "wgs-prs",
       "cli_alias": null,
-      "description": "End-to-end WGS to polygenic risk score pipeline. Takes paired-end FASTQ files (or a pre-existing VCF) through nf-core/sarek for variant calling, applies VCF QC (normalisation, hard filtering, Ti/Tv and Het/Hom checks), then computes polygenic risk scores via the PGS Catalog. Fills the FASTQ to VCF gap upstream of the gwas-prs skill.",
-      "version": "0.2.0",
+      "description": "Goes from whole-genome sequencing data to a polygenic risk score (PRS) in one run: FASTQ reads through nf-core/sarek variant calling, or a VCF that already exists, then VCF quality control (QUAL, depth, Ti/Tv, Het/Hom) and scoring with gwas-prs. Use when the user has FASTQ files or a WGS/30x genome VCF and asks \"run my genome to a risk score\", \"FASTQ to PRS\", \"run sarek\", \"call variants then score\", or wants a genome VCF quality-checked and scored offline. Withholds the percentile when the VCF leaves out too much of the score. Not for 23andMe/AncestryDNA files (gwas-prs), not for comparing many PGS Catalog models on a finished VCF with ancestry-matched percentiles (just-prs-mcp, needs network), and not for deciding whether an existing percentile fits a person's ancestry (prs-abstain, prs-applicability-gate).",
+      "version": "0.3.0",
       "status": "planned",
       "maturity_tier": "tested",
       "maturity_evidence": {
@@ -5065,23 +5101,23 @@
     },
     {
       "name": "xena-tcga-gene-query",
-      "cli_alias": null,
-      "description": "Query TCGA tumor biology through the ucscxenatoolspy API. Supports tumor-vs-normal differential expression, gene-gene correlation, survival association, and cancer catalogue browsing across 30+ TCGA cancer types.",
-      "version": "0.1.0",
+      "cli_alias": "xena-tcga",
+      "description": "Query one gene in TCGA tumours through a public web service: tumour versus normal expression, correlation of two genes, survival association (OS, DSS, DFI, PFI), and the list of cancer types with sample counts. Use for \"is EGFR higher in lung cancer\", \"are X and Y co-expressed in breast cancer\", \"does high HER2 mean worse survival in TCGA\", \"which TCGA cancers have normal samples\", also in Chinese. Needs the network. Not for the user's own expression data (rnaseq-de), mutations (variant-annotation), drugs (clinpgx), papers (pubmed-summariser), or a prognosis for one patient.",
+      "version": "0.2.0",
       "status": "planned",
-      "maturity_tier": "tested",
+      "maturity_tier": "cli-registered",
       "maturity_evidence": {
         "has_skill_md": true,
         "has_script": true,
         "has_tests": true,
         "has_demo": true,
-        "cli_registered": false,
+        "cli_registered": true,
         "benchmark_validated": false
       },
       "has_script": true,
       "has_tests": true,
       "has_demo": true,
-      "demo_command": "python skills/xena-tcga-gene-query/scripts/query_tcga_api.py --demo",
+      "demo_command": "python clawbio.py run xena-tcga --demo",
       "dependencies": [
         "python>=3.10"
       ],
@@ -5107,6 +5143,7 @@
         "肺癌",
         "乳腺癌",
         "差异表达",
+        "TCGA survival",
         "生存分析",
         "预后"
       ],

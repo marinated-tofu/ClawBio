@@ -177,7 +177,13 @@ def parse_23andme(filepath: str | Path) -> dict[str, GenotypeRecord]:
             rsid, chrom, pos_str, geno = parts[0], parts[1], parts[2], parts[3]
             if not (rsid.startswith("rs") or rsid.startswith("i")):
                 continue
-            geno = geno.replace("-", "").replace("--", "")
+            # A dash is a no-call. "--" is a fully failed diploid call and "A-" a half-failed one;
+            # stripping the dash turned the half call into a confident haploid "A", which every
+            # skill downstream then counted as a genotype. A missing genotype is handled
+            # everywhere; a wrong one is not, so a call with any dash in it is dropped. Genuinely
+            # haploid chromosomes (Y, MT, male X) carry a bare single letter and are kept.
+            if "-" in geno:
+                continue
             if len(geno) < 1:
                 continue
 

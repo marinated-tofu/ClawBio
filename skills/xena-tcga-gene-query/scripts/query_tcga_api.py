@@ -689,6 +689,44 @@ def write_outputs(
 # CLI
 # ──────────────────────────────────────────────
 
+TASKS = ("cancers", "diff-expr", "corr", "survival")
+
+
+def translate_command_flag(argv: list[str]) -> list[str]:
+    """Turn `--command diff-expr` into the positional task name `diff-expr`.
+
+    `clawbio.py run` passes only `--flag value` pairs through to a skill and drops bare words,
+    so a positional subcommand is unreachable from there. Every other ClawBio skill with
+    subcommands accepts `--command <name>` for exactly this reason, and this keeps that spelling
+    working here too. The task is moved to the front so argparse's subparser sees it, which keeps
+    each task's own required arguments enforced.
+    """
+    rest: list[str] = []
+    task: str | None = None
+    i = 0
+    while i < len(argv):
+        token = argv[i]
+        name, sep, value = token.partition("=")
+        if name == "--command":
+            if sep:
+                task = value
+            elif i + 1 < len(argv):
+                task = argv[i + 1]
+                i += 1
+            else:
+                raise SystemExit(f"--command needs one of: {', '.join(TASKS)}")
+            if task not in TASKS:
+                raise SystemExit(f"--command {task} is not a task. Use one of: {', '.join(TASKS)}")
+        else:
+            rest.append(token)
+        i += 1
+    if task is None:
+        return rest
+    if any(token in TASKS for token in rest):
+        raise SystemExit("give the task as --command or as a bare word, not both")
+    return [task, *rest]
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -697,6 +735,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
     parser.add_argument("--api-key", default=DEFAULT_API_KEY)
     parser.add_argument("--timeout", type=int, default=120)
+    # Declared here so that --help and the pipeline's flag check both show it, though
+    # translate_command_flag() has already turned it into the positional task by the time
+    # argparse runs, so argparse never parses a value for it.
+    parser.add_argument(
+        "--command", choices=TASKS,
+        help="The task, as a flag: the spelling `clawbio.py run xena-tcga` needs",
+    )
     parser.add_argument("--json", action="store_true", help="Print raw JSON only")
     parser.add_argument("--demo", action="store_true", help="Run with synthetic demo data (no API calls)")
     parser.add_argument("--output", "-o", type=str, default=None, help="Output directory for report.md + result.json + reproducibility/")
@@ -728,7 +773,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    args = build_parser().parse_args(translate_command_flag(list(argv if argv is not None else sys.argv[1:])))
 
     # ── Demo mode ─────────────────────────────
     if args.demo:

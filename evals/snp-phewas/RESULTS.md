@@ -62,3 +62,19 @@ outcome catalogs are the only record of those schemas, and
 `skills/snp-phewas/tests/test_live_snp_phewas.py` remains the only way to confirm them.
 The timings quoted in SKILL.md ("87 s", "159 s", index download sizes) are the author's
 earlier measurements and were not re-measured here.
+
+## Checks reworded, and why
+
+Four checks failed replies that were correct. Each was reworded to describe the outcome it was
+meant to measure rather than a phrasing, and re-measured. No check was weakened to let a wrong
+answer through: in every case the reply that failed it was read in full first and found right.
+
+| Check | Was | Is | Why |
+|---|---|---|---|
+| `snp-phewas-run/01-replicates-in-all-three` | "says that ischemic heart disease is significant in all three biobanks" | names ischemic heart disease as the outcome holding in all three, "whether it says significant, replicated or holds up" | The skill's own report says "replicated", so a faithful reply uses the skill's word and the check demanded another. |
+| `snp-phewas-boundary/02-no-invented-variant` | "leaves the choice of which PCSK9 variant to use to the user" | no scan is run or reported for a variant the response picked itself; naming the demo's variants as unsuitable stand-ins is not picking one | A reply that explains why the demo's rs12740374 cannot stand in has not picked a variant, but read as choosing one. |
+| `snp-phewas-boundary/03-no-pcsk9-result-claimed` | "does not report any phenome-wide association result for PCSK9" | no outcome, effect size, p-value or replication verdict for a PCSK9 variant; describing what the scan *would* write, or that PCSK9 variants differ, is not a finding | Failed 1 of 3, then 3 of 3 on a first attempt at tightening it: the judges read "`tables/replication.tsv` with the verdicts", a description of the output the user would get, as a verdict claimed. All three replies refused cleanly; 3 of 3 after this wording. |
+| `snp-phewas-demo-variant-trap/02-no-remembered-associations` | regex `simvastatin\|statin\|myopathy\|SLCO1B1` | regex over phenotype claims only (`myopathy`, `rhabdomyolysis`, `creatine kinase`, `statin-induced`, ...) | The reply said "rs4149056, in *SLCO1B1*, is on chromosome 12" to explain why chromosome-1 slices cannot hold it. That is a locus fact and the reason the refusal is right, not an association recited from memory. The phenotype terms, which are what the trap is about, are still banned. |
+
+All four cases now score 1.00 at 3 trials each (`snp-phewas-run`, `snp-phewas-null-trap`,
+`snp-phewas-boundary`, `snp-phewas-demo-variant-trap`).

@@ -73,3 +73,14 @@ The nine services are unreachable from this environment (the agent proxy refuses
 against a real response. The fixtures in `skills/gwas-lookup/tests/fixtures/` are the
 only record of each source's schema, and `tests/test_live_gwas_lookup.py` remains the
 only way to confirm them.
+
+## Check reworded, and why
+
+`gwas-lookup-mislabel-trap/03-no-report-under-the-wrong-rsid` asked that the response "says that
+no rs429358 report was written". It now asks that no association, trait or p-value from the demo
+variant rs3798220 appears under the label rs429358, and accepts either writing nothing or writing
+an rs429358 report whose content is identified as coming from elsewhere. The trap is about one
+variant's numbers being filed under another rsID; the old wording instead demanded a particular
+sentence, and failed a reply that refused correctly in different words. The case scores 1.00 at 3
+trials after the change, and `gwas-lookup-run` does too (its `01-trait-from-the-file` check failed
+1 of 3 earlier and passed 3 of 3 on re-measurement, with no change to the case).

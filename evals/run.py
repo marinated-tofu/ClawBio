@@ -16,6 +16,7 @@ Extra arguments go to `claude plugin eval` unchanged.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import shutil
@@ -119,7 +120,15 @@ def main() -> int:
     # which wins if the workspace is there. So keep both under the user's cache folder.
     cache = Path.home() / ".cache" / "clawbio-evals"
     cache.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=cache) as tmp:
+    # --keep-temp is for reading a failing trial's trace afterwards, so the staging directory has to
+    # survive too: the traces live inside it, and deleting it on the way out takes them with it.
+    keep = "--keep-temp" in extra
+    with contextlib.ExitStack() as stack:
+        if keep:
+            tmp = tempfile.mkdtemp(dir=cache)
+            print(f"keeping {tmp}")
+        else:
+            tmp = stack.enter_context(tempfile.TemporaryDirectory(dir=cache))
         plugin = Path(tmp) / "clawbio"
         stage(plugin, args.skill)
         shims(Path(tmp) / "bin")

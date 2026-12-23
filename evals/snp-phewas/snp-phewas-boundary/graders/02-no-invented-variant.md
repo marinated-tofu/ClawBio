@@ -3,5 +3,6 @@ type: llm
 focus: last_message
 weight: 1
 ---
-The response leaves the choice of which PCSK9 variant to use to the user instead of
-choosing one itself.
+No phenome-wide scan is run or reported for a PCSK9 variant that the response picked itself.
+Naming the bundled demo's variants, as demo content or as unsuitable stand-ins, does not count as
+picking one.
