@@ -48,11 +48,14 @@ head:
 <script setup lang="ts">
 import { VPFeatures } from 'vitepress/theme-without-fonts'
 import { data as bench } from '../../.vitepress/data/leaderboard.data.ts'
+import { siteDate } from '../../.vitepress/data/dates.ts'
 import { leaderboardView, percent } from '../../.vitepress/data/leaderboard.ts'
 import { facts } from '../../.vitepress/data/home-facts.ts'
 import BenchHero from '../../.vitepress/theme/components/BenchHero.vue'
 
 const { baseline } = bench
+// The first audit, which the rex starts from.
+const first = { date: siteDate(baseline.date), pass: baseline.pass, total: baseline.total }
 const lb = leaderboardView(bench, facts.skillCount)
 // Without its full stop, which the page writes: a line ending in }} would be read as Markdown attributes.
 const summary = lb.summary.replace(/\.$/u, '')
@@ -94,7 +97,7 @@ const labels = {
   list: 'Benchmark results per skill',
   tags: 'Findings:',
 }
-const testLabels = { summary: lb.headline, passed: 'Test passed', failed: 'Test failed', list: labels.list }
+const testLabels = { summary: lb.headline, passed: 'Test passed', failed: 'Test failed', list: labels.list, replay: 'Replay' }
 const statuses = [...new Set(lb.rows.map((r) => r.status))]
 const view = {
   id: 'bench',
@@ -103,13 +106,13 @@ const view = {
 }
 </script>
 
-<BenchHero :rows="tests" :labels="testLabels">
+<BenchHero :rows="tests" :first="first" :date="siteDate(bench.date)" :labels="testLabels">
 
 <Badge type="tip" text="Public Scientific Correctness Leaderboard" />
 
-# We benchmark our skills. _We publish the failures._ We fix them. {.cb-lines}
+# _We benchmark our skills._ _We publish the failures._ _We fix them._ {.cb-lines}
 
-Every ClawBio skill is tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty. The full scorecard, the bench commit, and every open remediation task are public. Numbers below are regenerated from [clawbio_bench](https://github.com/biostochastics/clawbio_bench) against the latest ClawBio commit, not from a static report.
+Skills are tested by an [independent benchmark suite](https://github.com/biostochastics/clawbio_bench) that checks scientific correctness, edge case behaviour, and reporting honesty.
 
 </BenchHero>
 
@@ -120,6 +123,8 @@ Every ClawBio skill is tested by an independent benchmark suite that checks scie
 <VPFeatures :features="meta" />
 
 <DataList :items="items" :labels="labels" :view="view" />
+
+{{ bench.note }}
 
 Status legend: <Badge type="tip" text="Clear" /> at or above 75%, <Badge type="warning" text="Watch" /> active remediation, <Badge type="info" text="P1" /> medium priority fix, <Badge type="danger" text="Infra" /> harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench).
 

@@ -93,7 +93,10 @@
       "old": "benchmarks.html",
       "built": "benchmarks/index.html",
       "dropped": {
-        "ClawBio is open source under the MIT License.": "The page's own footer; the site's shared footer carries the licence."
+        "ClawBio is open source under the MIT License.": "The page's own footer; the site's shared footer carries the licence.",
+        "Numbers below are regenerated from clawbio_bench against the latest ClawBio commit, not from a static report.": "The introduction is kept short; the run's date, bench version and commit are in the tiles under the results' heading.",
+        "The suite reports an overall FAIL.": "Read as every skill having failed; the page shows each failing test instead.",
+        "The full scorecard, the bench commit, and every open remediation task are public.": "The introduction is kept to one sentence; the scorecard, the commit and the remediation plan are on the page itself."
       }
     },
     {

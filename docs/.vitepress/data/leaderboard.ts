@@ -27,7 +27,7 @@ export interface BenchData {
   author: string
   commit: string
   baseline: { date: string; commit: string; pass: number; total: number }
-  /** Hand-written context after the baseline sentence; empty when the run speaks for itself. */
+  /** What changed since the run before, in plain words, under the results; empty when nothing needs saying. */
   note: string
   rows: BenchRow[]
 }
@@ -86,11 +86,10 @@ export function totals(data: Pick<BenchData, 'rows'>): { pass: number; total: nu
   return { pass, total, rate: percent(pass, total) }
 }
 
-/** "10 of 111 skills audited across 3 dimensions ... audit" plus the note. */
+/** The run in two short sentences: how much is audited, and how it compares with the first audit. */
 export function summaryText(data: BenchData, skillCount: number): string {
   const b = data.baseline
-  const lead = `${String(data.rows.length)} of ${String(skillCount)} skills audited across 3 dimensions: safety, correctness, honesty. Up from ${String(b.pass)} / ${String(b.total)} (${percent(b.pass, b.total)}%) at the original ${b.date} audit`
-  return data.note ? `${lead}, ${data.note}` : `${lead}.`
+  return `${String(data.rows.length)} of our ${String(skillCount)} skills have been audited so far. They pass ${totals(data).rate}% of their tests, up from ${percent(b.pass, b.total)}% at the first audit on ${siteDate(b.date)}.`
 }
 
 // ---------- from a clawbio_bench aggregate_report.json ----------

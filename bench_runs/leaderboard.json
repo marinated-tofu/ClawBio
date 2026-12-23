@@ -10,7 +10,7 @@
     "pass": 80,
     "total": 140
   },
-  "note": "but down from 168 / 182 (92.3%) on 2026-05-03: nutrigx-advisor regressed from 10 / 10 to 0 / 10 and cvr-variant-identity improved from 3 / 6 to 6 / 6. The suite reports an overall FAIL.",
+  "note": "Since May, nutrigx-advisor went from passing all 10 of its tests to failing all 10, and cvr-variant-identity went from 3 / 6 to 6 / 6. Overall, passing tests fell from 168 / 182 (92.3%) to 161 / 182 (88.5%).",
   "rows": [
     {
       "skill": "claw-metagenomics",

@@ -38,3 +38,21 @@ export function rexCells(total: number): { cells: Cell[]; width: number; height:
     .toSorted((a, b) => a.x - b.x || a.y - b.y)
   return { cells, width, height }
 }
+
+export type State = 'failed' | 'passed' | 'untested'
+
+/**
+ * The first audit on the squares of today's run. Its counts are the real ones; which square is which
+ * is not recorded, so today's failures start as failures and the rest are spread over the rex.
+ */
+export function firstStates(failedNow: readonly boolean[], first: { pass: number; total: number }): State[] {
+  const passing = failedNow.flatMap((failed, i) => (failed ? [] : [i]))
+  const fixed = Math.max(0, first.total - first.pass - (failedNow.length - passing.length))
+  const added = Math.max(0, failedNow.length - first.total)
+  const states = failedNow.map((failed): State => (failed ? 'failed' : 'passed'))
+  const spread = passing.toSorted((a, b) => ((a * 0.618) % 1) - ((b * 0.618) % 1))
+  for (const [n, i] of spread.slice(0, fixed + added).entries()) {
+    states[i] = n < fixed ? 'failed' : 'untested'
+  }
+  return states
+}

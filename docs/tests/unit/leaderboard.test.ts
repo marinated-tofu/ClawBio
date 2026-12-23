@@ -66,9 +66,8 @@ describe('leaderboard figures', () => {
   it('sums the rows and writes the summary sentence with the live skill count', () => {
     expect(totals(data)).toStrictEqual({ pass: 10, total: 14, rate: '71.4' })
     expect(summaryText(data, 111)).toBe(
-      '2 of 111 skills audited across 3 dimensions: safety, correctness, honesty. Up from 80 / 140 (57.1%) at the original 2026-04-05 audit.',
+      '2 of our 111 skills have been audited so far. They pass 71.4% of their tests, up from 57.1% at the first audit on 5 Apr 2026.',
     )
-    expect(summaryText({ ...data, note: 'but down since.' }, 9)).toMatch(/audit, but down since\.$/u)
   })
 
   it('labels every status', () => {

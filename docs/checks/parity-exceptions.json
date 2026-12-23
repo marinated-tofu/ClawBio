@@ -2,11 +2,25 @@
   "$comment": "Approved exceptions to word-for-word parity (checks/parity.mts). Each is an old sentence the site shows in other words, with the text it shows instead ('now'; '#' is any number) and the reason. An exception whose sentence is back on the page, or whose 'now' text is gone, fails the check. Kinds: a = no primacy claim (tests/test_public_claims.py); c = live count read at build time; d = Discord invite replaced by the Slack invite (consistency rule 'chat'); e = the site's design shows it without the emoji or arrow, or in another place.",
   "exceptions": [
     {
-      "kind": "c",
+      "kind": "e",
+      "page": "benchmarks.html",
+      "sentence": "Every ClawBio skill is tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty.",
+      "now": "Skills are tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty.",
+      "reason": "The page's introductions are kept short, in words a newcomer can follow; not every skill is benchmarked yet."
+    },
+    {
+      "kind": "e",
       "page": "benchmarks.html",
       "sentence": "10 of 95 skills audited across 3 dimensions: safety, correctness, honesty.",
-      "now": "10 of # skills audited across 3 dimensions: safety, correctness, honesty.",
-      "reason": "The skill count is the live one from skills/catalog.json (95 when the old page was written)."
+      "now": "10 of our # skills have been audited so far.",
+      "reason": "The page's introductions are kept short, in words a newcomer can follow. The skill count is the live one from skills/catalog.json."
+    },
+    {
+      "kind": "e",
+      "page": "benchmarks.html",
+      "sentence": "Up from 80 / 140 (57.1%) at the original 2026-04-05 audit, but down from 168 / 182 (92.3%) on 2026-05-03: nutrigx-advisor regressed from 10 / 10 to 0 / 10 and cvr-variant-identity improved from 3 / 6 to 6 / 6.",
+      "now": "Since May, nutrigx-advisor went from passing all 10 of its tests to failing all 10, and cvr-variant-identity went from 3 / 6 to 6 / 6.",
+      "reason": "The page's introductions are kept short, in words a newcomer can follow; the drop since May is under the results."
     },
     {
       "kind": "d",

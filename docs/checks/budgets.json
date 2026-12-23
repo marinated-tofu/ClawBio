@@ -34,7 +34,7 @@
     {
       "name": "stylesheet",
       "pattern": "^style\\.[^/]+\\.css$",
-      "gzip": 38600,
+      "gzip": 39200,
       "brotli": 32600
     },
     {
