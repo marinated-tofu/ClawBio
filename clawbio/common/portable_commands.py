@@ -110,20 +110,6 @@ def _format_value(val: Any) -> str:
     return shlex.quote(s)
 
 
-def _make_output_portable(output_path: str) -> str:
-    """
-    Convert an output path to a portable form.
-    - Absolute paths -> warn and use as-is (user chose absolute)
-    - Relative paths -> keep relative (portable)
-    - Paths that look like /tmp/... -> keep as-is (temp runs)
-    """
-    p = Path(output_path)
-    if p.is_absolute():
-        # Suggest keeping relative; we store as-is but add a comment
-        return str(output_path)
-    return str(output_path)
-
-
 def build_portable_commands_sh(
     skill_name: str,
     script_name: str,

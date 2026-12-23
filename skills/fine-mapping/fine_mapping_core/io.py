@@ -15,11 +15,6 @@ from pathlib import Path
 # Sumstats
 # ---------------------------------------------------------------------------
 
-REQUIRED_COLS_Z = {"rsid", "z"}
-REQUIRED_COLS_BETA = {"rsid", "beta", "se"}
-OPTIONAL_COLS = {"chr", "pos", "p", "maf", "n", "a1", "a2"}
-
-
 def load_sumstats(path: Path, chr_: str | None = None, start: int | None = None, end: int | None = None) -> pd.DataFrame:
     """Load GWAS summary statistics from a delimited file.
 

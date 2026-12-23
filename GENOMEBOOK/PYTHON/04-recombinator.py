@@ -15,7 +15,6 @@ Biology model:
 
 import json
 import random
-import copy
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
@@ -261,7 +260,6 @@ def evaluate_clinical(loci, trait_scores, disease_reg, generation):
 
     for dname, ddef in disease_reg.get("diseases", {}).items():
         req = ddef.get("required_genotype", {})
-        threshold_expr = ddef.get("threshold", None)
 
         # Check genotype requirements
         genotype_met = True

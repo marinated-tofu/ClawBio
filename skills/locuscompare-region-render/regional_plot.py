@@ -366,35 +366,6 @@ def _render_manhattan_panel(
         ax.tick_params(axis="x", labelbottom=False)
 
 
-def _shade_not_tested(
-    ax,
-    data_min_bp: int | None,
-    data_max_bp: int | None,
-    xlim_bp: tuple[int, int] | None,
-) -> None:
-    """Shade the regions of the x-axis where the source did not test variants
-    (because of cis-window boundaries or sparse GWAS coverage). Done with a
-    light grey fill + a small top-edge label so the reader understands why the
-    bottom of the plot is empty there.
-    """
-    if xlim_bp is None or data_min_bp is None or data_max_bp is None:
-        return
-    lo, hi = xlim_bp
-    annotated = False
-    if data_min_bp > lo:
-        ax.axvspan(lo, data_min_bp, color="0.93", alpha=0.7, zorder=0)
-        annotated = True
-    if data_max_bp < hi:
-        ax.axvspan(data_max_bp, hi, color="0.93", alpha=0.7, zorder=0)
-        annotated = True
-    if annotated:
-        ax.text(
-            0.99, 0.97, "shaded = no source data tested",
-            transform=ax.transAxes, ha="right", va="top",
-            fontsize=6, color="0.45",
-        )
-
-
 def _render_manhattan_panel_from_locus(
     ax,
     locus: list[LocusVariant],

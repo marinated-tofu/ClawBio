@@ -195,10 +195,6 @@ def _validate_clock_covariates(
         raise ValueError("female must contain 1 or 0 for every sample in PCGrimAge and GrimAge2")
 
 
-def _get_repo_root() -> Path:
-    return Path(__file__).resolve().parents[2]
-
-
 def _get_skill_data_dir() -> Path:
     return Path(__file__).resolve().parent / "data"
 

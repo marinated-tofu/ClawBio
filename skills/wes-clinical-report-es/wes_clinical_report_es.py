@@ -8,7 +8,6 @@ Proyecto: X202SC26016276-Z01-F001 (Novogene WES, 7 muestras, hg38)
 """
 
 import re
-import textwrap
 from pathlib import Path
 from datetime import datetime
 
@@ -598,7 +597,6 @@ def header_footer_es(canvas, doc):
 
 def _draw_logos(canvas, y_center):
     """Draw Predice (left) and Inbiomedic (right) logos centred on y_center."""
-    from reportlab.lib.utils import ImageReader
 
     # Predice logo - left side
     # Original: 166x100 px. Render at 20mm height.
@@ -914,14 +912,6 @@ def render_section_es(section, styles):
 
 # ── Extract KPI metrics ──────────────────────────────────────────────────
 
-KPI_LABELS_ES = {
-    "Total SNPs": "SNPs Totales",
-    "Missense": "Missense",
-    "Stopgain": "Stopgain",
-    "Rare Damaging": "Raras Patog.",
-    "ClinVar P/LP": "ClinVar P/PP",
-}
-
 def extract_exome_kpis_es(section_body):
     kpis = {}
     parts = extract_tables_and_text(section_body)
@@ -1095,7 +1085,6 @@ def build_interpretation_paragraph(report, styles):
     if pathogenic:
         gene_list = ", ".join(v["gene"] for v in pathogenic)
         hom_genes = [v["gene"] for v in pathogenic if v["zygosity"] == "Hom"]
-        het_genes = [v["gene"] for v in pathogenic if v["zygosity"] == "Het"]
         sentences.append(
             f"El analisis del exoma de {sample_id} identifico "
             f"{len(pathogenic)} variante(s) clasificadas como patogenicas "

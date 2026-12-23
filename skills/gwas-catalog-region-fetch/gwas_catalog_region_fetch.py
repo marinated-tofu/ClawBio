@@ -27,7 +27,6 @@ and `hm_effect_allele` as alt; downstream renderer joins on this id.
 from __future__ import annotations
 
 import argparse
-import csv
 import gzip
 import io
 import json
@@ -297,8 +296,6 @@ def _fetch_header_via_http(url: str, session: requests.Session, timeout_s: float
     raw = resp.content
     # bgzip is gzip-format-compatible, so streaming gzip decompression of the
     # leading bytes works.
-    import gzip
-    import io
     try:
         with gzip.GzipFile(fileobj=io.BytesIO(raw)) as gz:
             first_line = gz.readline().decode("utf-8", errors="replace").rstrip("\r\n")

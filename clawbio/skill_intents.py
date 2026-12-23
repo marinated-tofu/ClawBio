@@ -1303,12 +1303,6 @@ def _prompt_label(value: Any, max_len: int = PROMPT_LABEL_MAX_CHARS) -> str:
     return text[: max_len - 3].rstrip() + "..."
 
 
-def _cap_prompt_summary(summary: str) -> str:
-    if len(summary) <= PROMPT_SUMMARY_MAX_CHARS:
-        return summary
-    return summary[: PROMPT_SUMMARY_MAX_CHARS - 3].rstrip() + "..."
-
-
 def _cap_prompt_summary_items(summaries: list[dict[str, Any]]) -> str:
     """Serialize descriptor summaries without truncating JSON mid-token."""
     kept: list[dict[str, Any]] = []

@@ -178,15 +178,6 @@ class ClinPGxClient:
         result = self._request("data/label", params)
         return result.get("data", [])
 
-    def get_variant_annotations(self, gene_symbol: str) -> list[dict]:
-        """Get variant annotations for a gene."""
-        result = self._request(
-            "data/variantAnnotation",
-            {"location.genes.symbol": gene_symbol},
-        )
-        return result.get("data", [])
-
-
 # ---------------------------------------------------------------------------
 # Data extraction helpers
 # ---------------------------------------------------------------------------

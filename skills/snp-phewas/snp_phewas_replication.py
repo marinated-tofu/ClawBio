@@ -192,10 +192,6 @@ class ReplicationRow:
     three_way: str | None = None  # set only with exactly three datasets, all sharing the id
     three_way_pair: tuple[str, str] | None = None
 
-    @property
-    def n_present(self) -> int:
-        return sum(1 for c in self.cells.values() if c is not None)
-
     def significant_anywhere(self, alpha: dict[tuple[str, str], float]) -> bool:
         """Significant in at least one dataset at the threshold of any pair it is in."""
         for (a, b), v in self.verdicts.items():

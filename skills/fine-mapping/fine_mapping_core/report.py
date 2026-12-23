@@ -4,7 +4,6 @@ report.py — Markdown report, TSV tables, and matplotlib figures for fine-mappi
 
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -111,7 +110,6 @@ def generate_markdown(
             ]
             for v in cs["variants"]:
                 pos_str = f"{v['pos']:,}" if v.get("pos") else "?"
-                p_str = f"{v.get('p', ''):.2e}" if v.get("p") else ""
                 lines.append(
                     f"| {v['rsid']} | {v['chr']} | {pos_str} | "
                     f"{v['z']:.3f} | {v['pip']:.4f} | {v['alpha']:.4f} |"

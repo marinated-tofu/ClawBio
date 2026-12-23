@@ -15,7 +15,6 @@ Dependencies: chromadb, voyageai (optional)
 
 import argparse
 import csv
-import json
 import os
 import sys
 import shlex
@@ -35,7 +34,6 @@ from clawbio.common.reproducibility import (  # noqa: E402
 )
 
 SKILL_DIR = Path(__file__).resolve().parent
-DEMO_DATA_DIR = SKILL_DIR / "demo_data"
 DEFAULT_DB_PATH = SKILL_DIR / "embeddings"
 DEFAULT_COLLECTION = "ukb_schema"
 DEFAULT_N_RESULTS = 10

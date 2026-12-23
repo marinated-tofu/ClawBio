@@ -242,13 +242,6 @@ def _as_dict(obj: Any) -> dict[str, Any]:
     return out
 
 
-def _attr(obj: Any, key: str, default: Any = None) -> Any:
-    """Read either dict-key or attribute access."""
-    if isinstance(obj, dict):
-        return obj.get(key, default)
-    return getattr(obj, key, default)
-
-
 def _to_rel(path: Path | str | None, output_dir: Path) -> str | None:
     """POSIX-relative path under output_dir, or None if not under."""
     if path is None or path == "":

@@ -20,7 +20,6 @@ DEMO_DIR = SCRIPT_DIR / "demo"
 RNG = np.random.default_rng(42)
 SAMPLES = [f"SAMPLE_{i:02d}" for i in range(1, 11)]
 CONTEXT_A = SAMPLES[:5]
-CONTEXT_B = SAMPLES[5:]
 COMPOUNDS = [f"BRD-{i:04d}" for i in range(1, 21)]
 SELECTIVE = {"BRD-0003", "BRD-0007", "BRD-0015"}
 PLATES = ["PLATE_01", "PLATE_02"]

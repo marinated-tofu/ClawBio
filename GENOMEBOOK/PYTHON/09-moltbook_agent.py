@@ -31,12 +31,11 @@ import argparse
 import json
 import os
 import random
-import sys
 import time
 import urllib.request
 import urllib.error
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime
 
 BASE = Path(__file__).resolve().parent.parent
 DATA = BASE / "DATA"
@@ -93,9 +92,6 @@ class MoltbookClient:
 
     def get_feed(self, limit=20):
         return self._request("GET", f"/api/feed?limit={limit}")
-
-    def get_submolt_posts(self, submolt, limit=20):
-        return self._request("GET", f"/api/submolts/{submolt}/posts?limit={limit}")
 
     def get_post(self, post_id):
         return self._request("GET", f"/api/posts/{post_id}")
@@ -375,7 +371,6 @@ class GenomebookAgent:
 
         # Process response
         content = result.get("content", [])
-        stop_reason = result.get("stop_reason", "")
 
         # Extract text and tool uses
         text_parts = []

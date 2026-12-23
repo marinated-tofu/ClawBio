@@ -14,11 +14,7 @@ Usage:
 
 import argparse
 import json
-import math
-import os
 import random
-import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 from importlib.util import spec_from_file_location, module_from_spec
@@ -31,8 +27,6 @@ SOULS_DIR = DATA / "SOULS"
 DNA_DIR = DATA / "DNA"
 PYTHON_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE / "OUTPUT"
-EVOLUTION_LOG_V2 = DATA / "evolution_log_v2.jsonl"
-
 for d in [GENOMES_DIR, SOULS_DIR, DNA_DIR, OUTPUT_DIR]:
     d.mkdir(parents=True, exist_ok=True)
 
@@ -157,20 +151,6 @@ def select_mating_pairs_v2(pairings, fitness_map, max_pairs=10):
 
 
 # -- Random skill assignment (control condition) -----------------------------
-
-def randomize_skill_gates(agents, skill_registry, seed=None):
-    """Randomly assign skill availability, ignoring trait gates.
-    Used for Control Condition C (random assignment baseline).
-    """
-    rng = random.Random(seed)
-    skill_names = sorted(skill_registry["skills"].keys())
-
-    for agent in agents:
-        # Give each agent a random subset of skills (same distribution as Mendelian)
-        n_skills = rng.randint(1, len(skill_names))
-        assigned = rng.sample(skill_names, n_skills)
-        agent["_random_skills"] = set(assigned)
-
 
 # -- Main evolution loop -----------------------------------------------------
 

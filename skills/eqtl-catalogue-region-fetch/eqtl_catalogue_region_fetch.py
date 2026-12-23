@@ -52,15 +52,13 @@ from __future__ import annotations
 
 import argparse
 import csv
-import gzip
-import io
 import json
 import sys
 import time
 from collections import Counter
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
-from typing import Any, Iterator, Sequence
+from typing import Any, Sequence
 
 
 DEFAULT_FTP_BASE = "https://ftp.ebi.ac.uk/pub/databases/spot/eQTL/sumstats"
@@ -519,12 +517,6 @@ class EQTLCatalogueClient:
         meta: dict[str, Any] = dict(row)
         meta["dataset_release"] = DATASET_INDEX_RELEASE
         return meta
-
-    def _resolve_study_id(self, dataset_id: str, study_id: str | None) -> str:
-        """QTS study_id for a QTD dataset_id: the caller's value, else the bundled index."""
-        if study_id:
-            return study_id
-        return self.fetch_dataset_metadata(dataset_id)["study_id"]
 
     def _respect_rate_limit(self) -> None:
         """Enforce inter-request delay if configured (cohort-build hygiene)."""

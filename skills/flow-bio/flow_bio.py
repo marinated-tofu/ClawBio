@@ -152,10 +152,6 @@ class FlowClient:
         """List samples owned by the authenticated user."""
         return self._get_paginated("/samples/owned", "samples")
 
-    def get_samples_shared(self) -> list[dict]:
-        """List samples shared with the authenticated user."""
-        return self._get_paginated("/samples/shared", "samples")
-
     def get_sample(self, sample_id: str) -> dict:
         """Get details for a specific sample."""
         return self._get(f"/samples/{sample_id}")
@@ -163,10 +159,6 @@ class FlowClient:
     def get_projects_owned(self) -> list[dict]:
         """List projects owned by the authenticated user."""
         return self._get_paginated("/projects/owned", "projects")
-
-    def get_project(self, project_id: str) -> dict:
-        """Get details for a specific project."""
-        return self._get(f"/projects/{project_id}")
 
     def get_organisms(self) -> list[dict]:
         """List available organisms."""
@@ -191,10 +183,6 @@ class FlowClient:
     def get_data_owned(self) -> list[dict]:
         """List data owned by the authenticated user."""
         return self._get_paginated("/data/owned", "data")
-
-    def get_data(self, data_id: str) -> dict:
-        """Get details for a specific data item."""
-        return self._get(f"/data/{data_id}")
 
     # -- search -------------------------------------------------------------
 

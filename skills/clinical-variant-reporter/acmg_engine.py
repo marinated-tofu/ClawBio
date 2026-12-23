@@ -299,10 +299,6 @@ class ClassifiedVariant:
     is_secondary_finding: bool = False
 
     @property
-    def variant_key(self) -> str:
-        return f"{self.evidence.chrom}:{self.evidence.pos}:{self.evidence.ref}:{self.evidence.alt}"
-
-    @property
     def triggered_codes(self) -> list[str]:
         return [c.code for c in self.criteria if c.triggered]
 

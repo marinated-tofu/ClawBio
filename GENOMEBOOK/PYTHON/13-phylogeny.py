@@ -77,7 +77,6 @@ def build_html(nodes, edges, founders):
     nodes_json = json.dumps(nodes, default=str)
     edges_json = json.dumps(edges, default=str)
     founders_json = json.dumps(founders, default=str)
-    max_gen = max((n["gen"] for n in nodes), default=0)
 
     founder_options = "\n".join(
         f'<option value="{f["id"]}">{f["name"]} ({f["sex"][0]})</option>' for f in founders

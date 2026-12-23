@@ -229,10 +229,6 @@ def compute_reference_checksums(params: dict[str, Any]) -> dict[str, str]:
 # ---------------------------------------------------------------------------
 
 
-def _to_posix(path: Path | str) -> str:
-    return Path(str(path)).as_posix()
-
-
 def _relativise(path: Path, anchor: Path, *, warnings: list[str]) -> str:
     """Return ``path`` as a POSIX string relative to ``anchor`` when possible.
 
@@ -379,14 +375,6 @@ def _build_environment_yml(
 # ---------------------------------------------------------------------------
 # Manifest
 # ---------------------------------------------------------------------------
-
-
-def _attr(obj: Any, name: str, default: Any = None) -> Any:
-    if obj is None:
-        return default
-    if isinstance(obj, dict):
-        return obj.get(name, default)
-    return getattr(obj, name, default)
 
 
 def _intervals_hash(params: dict[str, Any]) -> str | None:

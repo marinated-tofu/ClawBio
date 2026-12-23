@@ -459,7 +459,6 @@ def render_nutrigx_section(profile: dict) -> str:
         lines.append("")
 
         # Highlight domains with data
-        assessed = [d for d, info in risk_scores.items() if info.get("score") is not None]
         unknown = [d for d, info in risk_scores.items() if info.get("category") == "Unknown"]
         if unknown:
             lines.append(

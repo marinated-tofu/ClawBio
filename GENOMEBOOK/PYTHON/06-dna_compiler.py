@@ -72,7 +72,6 @@ def evaluate_disease_status(genome, disease_reg):
     """Check which diseases this genome is affected by or carries."""
     results = []
     loci = genome["loci"]
-    traits = genome.get("trait_scores", {})
 
     for dname, ddef in disease_reg.get("diseases", {}).items():
         req = ddef.get("required_genotype", {})

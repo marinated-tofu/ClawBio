@@ -675,7 +675,6 @@ def main(argv: list[str] | None = None) -> int:
     figures: dict[str, Path] = {}
     if HAS_VIZ:
         import pandas as pd  # noqa: F811 (may not have been imported at top level)
-        import numpy as np  # noqa: F811
 
         for key in database_keys:
             rows = all_results.get(key, [])

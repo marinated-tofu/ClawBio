@@ -17,10 +17,8 @@ Key features:
 
 from __future__ import annotations
 
-import json
 import math
 import re
-import sys
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent
@@ -873,17 +871,3 @@ def suggest_workflow(
 
     results.sort(key=lambda x: -x["match_score"])
     return results
-
-
-def get_task_categories() -> list[dict]:
-    """Return all task categories for display."""
-    return [
-        {
-            "id": tid,
-            "name": task["display_name"],
-            "description": task["description"],
-            "sections": task["sections"],
-            "input_formats": task["input_formats"],
-        }
-        for tid, task in TASK_TAXONOMY.items()
-    ]

@@ -72,13 +72,6 @@ def _parse_float_or_none(s: str) -> float | None:
     return float(s)
 
 
-def _parse_int_or_none(s: str) -> int | None:
-    s = s.strip()
-    if s == "" or s.upper() in _MISSING_TOKENS:
-        return None
-    return int(s)
-
-
 def load_sumstats_tsv(path: Path) -> list[EQTLRegionVariant]:
     """Load a pre-fetched sumstats slice into the canonical RegionVariant list.
 

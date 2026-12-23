@@ -98,17 +98,6 @@ class InsufficientCoverageError(ValueError):
 
 
 @dataclass
-class VariantHit:
-    rsid: str
-    genotype: str
-    dosage: int
-    or_ancestry: float
-    or_eur: float
-    delta_log_or: float
-    note: str
-
-
-@dataclass
 class DiseaseRisk:
     disease: str
     combined_or: float       # product of ancestry-specific ORs across risk alleles carried

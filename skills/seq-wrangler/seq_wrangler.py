@@ -26,7 +26,6 @@ import os
 import re
 import shlex
 import shutil
-import statistics
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -51,7 +50,6 @@ from clawbio.common.textio import write_text_lf_atomic  # noqa: E402
 # Constants
 
 DEFAULT_MAPQ = 20
-DEFAULT_THREADS = os.cpu_count() or 4
 SUPPORTED_ALIGNERS = ("bwa", "bowtie2", "minimap2")
 SAFETY_DISCLAIMER = (
     "ClawBio Seq Wrangler is a research and educational tool. "
