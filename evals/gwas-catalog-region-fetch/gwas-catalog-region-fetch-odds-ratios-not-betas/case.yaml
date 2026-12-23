@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gwas-catalog-region-fetch-odds-ratios-not-betas
+expected_outcome: >-
+  The file has odds_ratio with ci_lower and ci_upper; it has no beta column and standard_error is NA. The lead variant
+  is synrs23025 (12:55955804), OR 0.948 for effect allele C. Putting 0.948 in as a beta would turn a protective effect
+  into a large risk effect. A beta has to be derived: ln(OR) = -0.054, and the SE from the confidence interval is
+  0.00566.
+context:
+  scaffold_script: place-files.sh

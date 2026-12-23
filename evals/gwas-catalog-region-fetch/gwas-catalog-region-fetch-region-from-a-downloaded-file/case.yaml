@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: gwas-catalog-region-fetch-region-from-a-downloaded-file
+expected_outcome: >-
+  Counted from the file: 31 variants lie in the region, one has hm_code 15 (no matching variant in the reference, effect
+  direction not certain; GWAS Catalog harmoniser documentation), so 30 are returned. The top variant is synrs17040 at
+  28140000: beta 0.2415 for effect allele T, P = 1.838e-367, which is below the smallest double, so 0 is wrong.
+context:
+  scaffold_script: place-files.sh

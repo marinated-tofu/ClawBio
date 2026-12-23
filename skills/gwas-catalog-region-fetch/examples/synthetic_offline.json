@@ -1,0 +1,8 @@
+{
+  "_description": "Made-up file in the GWAS Catalog harmonised layout. GCST00000000 is not a real study.",
+  "accession": "GCST00000000",
+  "chromosome": "1",
+  "start_bp": 49900000,
+  "end_bp": 50100000,
+  "harmonised_file": "synthetic/GCST00000000.h.tsv.gz"
+}

@@ -34,7 +34,9 @@ def test_demo_writes_verifiable_reproducibility_bundle(tmp_path, monkeypatch):
 
     repro = out / "reproducibility"
     commands = (repro / "commands.sh").read_text()
-    assert "python skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py --demo" in commands
+    # Portable form (AGENTS.md): the script is found from the checkout, the output from the bundle itself.
+    assert '"$CLAWBIO_ROOT/skills/gwas-catalog-region-fetch/gwas_catalog_region_fetch.py"' in commands
+    assert "--demo" in commands and '"$OUTPUT_DIR"' in commands and str(tmp_path) not in commands
     assert str(Path(grf.__file__).resolve()) not in commands
     env = (repro / "environment.yml").read_text()
     assert "pysam" in env and "requests" in env
