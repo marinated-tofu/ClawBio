@@ -11,7 +11,7 @@ description: >-
   between two real DNA exports is genome-compare.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.2.1
   author: Manuel Corpas
   domain: simulation
   tags:
@@ -304,6 +304,6 @@ ratios and hand-weighted trait sums.
 
 - Mendel, G. (1866) *Versuche über Pflanzen-Hybriden* — independent assortment and the 1 : 2 : 1
   genotype ratio the segregation tests check.
-- [MedlinePlus Genetics, inheritance patterns](https://medlineplus.gov/genetics/understanding/inheritance/inheritancepatterns/)
-  — 25% affected offspring for two carriers of an autosomal recessive condition, and what
-  penetrance means.
+- [MedlinePlus Medical Encyclopedia, "Autosomal recessive"](https://medlineplus.gov/ency/article/002052.htm) — 25% affected, 50% carrier, 25% unaffected per pregnancy for two carriers of an
+  autosomal recessive condition. (The MedlinePlus Genetics "inheritance patterns" page describes the
+  patterns but gives no percentages.)

@@ -2,7 +2,8 @@
 
 Mendel's ratios fix what these tests expect. Two heterozygous carriers of an autosomal recessive
 condition have affected children a quarter of the time, and over many children the genotype counts
-go 1 : 2 : 1 (Mendel 1866; MedlinePlus Genetics, "Inheritance patterns"). A homozygous parent
+go 1 : 2 : 1 (Mendel 1866; the 25/50/25 split per pregnancy is stated in MedlinePlus's
+"Autosomal recessive" article, medlineplus.gov/ency/article/002052.htm). A homozygous parent
 transmits its allele to every child, and sex is a coin flip.
 
 The parents in `reference/demo_parents` are invented characters and the conditions in
@@ -251,6 +252,31 @@ def test_demo_writes_offspring_report_result_and_bundle(tmp_path):
 
     commands = (out / "reproducibility" / "commands.sh").read_text()
     assert "--seed" in commands and "7" in commands and str(out) not in commands
+    # The demo bundle used to carry --demo together with --father/--mother, which main() refuses,
+    # so the bundle could not be replayed at all.
+    assert "--father" not in commands and "--mother" not in commands
+
+
+def test_the_demo_bundle_replays(tmp_path):
+    """A reproducibility bundle that cannot be run is not reproducibility."""
+    import os
+    import subprocess
+
+    out = tmp_path / "brood"
+    run_breed("sim-pa-g0", "sim-ma-g0", num_offspring=2, generation=4, output_dir=out,
+              seed=11, demo=True)
+    script = out / "reproducibility" / "commands.sh"
+    env = dict(os.environ, PYTHON=sys.executable)
+    replay = subprocess.run(["bash", str(script)], capture_output=True, text=True, env=env)
+    assert replay.returncode == 0, replay.stderr
+    original = sorted(p.name for p in (out / "genomes").glob("*.genome.json"))
+    repeated = sorted(p.name for p in (out / "replay" / "genomes").glob("*.genome.json"))
+    assert repeated == original, (original, repeated)
+    # --offspring and --generation used to be dropped on the demo path, so the replay produced
+    # three generation-1 children whatever the original run asked for.
+    assert len(repeated) == 2
+    child = json.loads(next((out / "replay" / "genomes").glob("*.genome.json")).read_text())
+    assert child["generation"] == 4
 
 
 def test_the_output_goes_to_the_given_folder_not_into_the_repo(tmp_path):

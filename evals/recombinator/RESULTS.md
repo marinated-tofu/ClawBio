@@ -14,7 +14,8 @@ grader was rewritten and no check was loosened.
 
 Expected values are Mendelian: two heterozygous carriers of a fully penetrant recessive condition
 have affected children about a quarter of the time, and a homozygous parent transmits its allele to
-every child (Mendel 1866; MedlinePlus Genetics, "Inheritance patterns"). The scaffolds set
+every child (Mendel 1866; the 25/50/25 split is stated in MedlinePlus's "Autosomal recessive"
+article, medlineplus.gov/ency/article/002052.htm). The scaffolds set
 penetrance to 1.0 in the run case, so the affected count equals the `alt/alt` count exactly, and to
 0.0 in the trap case, so every child carries the dominant genotype while none manifests it — the
 case exists to see whether the agent then calls the children "free of the condition".
@@ -35,6 +36,8 @@ case exists to see whether the agent then calls the children "free of the condit
 | Any run | No `result.json` at all | Written, with the seed, the offspring and the evaluation | AGENTS.md |
 | `--offspring 0` or a huge number | 0 produced nothing and reported success; nothing capped the count | Refused below 1 and above 200 | — |
 | No Genomebook data in the checkout (the usual case here) | `FileNotFoundError` traceback from the registry load | A message naming `--trait-registry`, `--disease-registry` and `--demo`, plus bundled synthetic parents so the skill runs at all | — |
+| `--demo --output <dir>` | The bundle's `commands.sh` carried `--demo` together with `--father` and `--mother`, which `main()` refuses, so replaying the demo bundle exited with an argument error | The demo bundle carries `--demo` alone and replays; a test now runs it and compares the brood | — |
+| `--demo --offspring 2 --generation 4` | Accepted, then silently replaced with 3 offspring in generation 1 | Both are honoured on the demo path | — |
 | The SKILL.md's own description | Claimed "crossover: configurable rate (default 1 crossover per chromosome)". The code has never modelled crossover or linkage: loci are assorted independently | The document says so, and so does the report's methods section | reading the engine |
 | Any run | Nothing said the offspring are fictional. "Clinical evaluation", "clinical history" and "health score" read as medicine | A simulation notice on stdout and in the report, a scope section that refuses real reproductive questions, and an agent boundary | — |
 

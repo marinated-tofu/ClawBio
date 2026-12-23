@@ -51,7 +51,7 @@ GENOMEBOOK_GENOMES_DIR = GENOMEBOOK_DATA / "GENOMES"
 GENOMEBOOK_TRAIT_REGISTRY = GENOMEBOOK_DATA / "trait_registry.json"
 GENOMEBOOK_DISEASE_REGISTRY = GENOMEBOOK_DATA / "disease_registry.json"
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 MAX_OFFSPRING = 200
 
 DISCLAIMER = (
@@ -547,12 +547,12 @@ def run_breed(
             data=result,
             input_checksum=sha256_hex(str(resolved_genomes / f"{father_id}.genome.json")),
         )
-        repro_args: list = ["--father", father_id, "--mother", mother_id,
-                            "--offspring", str(num_offspring), "--generation", str(generation),
-                            "--seed", str(seed)]
-        if demo:
-            repro_args.insert(0, "--demo")
-        else:
+        # --demo and --father/--mother cannot both appear: main() refuses that combination, so a
+        # demo bundle carrying both would fail the moment anyone replayed it.
+        repro_args: list = ["--demo"] if demo else ["--father", father_id, "--mother", mother_id]
+        repro_args += ["--offspring", str(num_offspring), "--generation", str(generation),
+                       "--seed", str(seed)]
+        if not demo:
             repro_args += [
                 "--genomes-dir", ReproPath(resolved_genomes, anchor="auto"),
                 "--trait-registry", ReproPath(Path(trait_registry) if trait_registry
@@ -579,9 +579,14 @@ def run_breed(
     return result
 
 
-def run_demo(output_dir: Path | None = None, seed: int | None = 1):
-    """Breed the two bundled synthetic parents."""
-    return run_breed("sim-pa-g0", "sim-ma-g0", num_offspring=3, generation=1,
+def run_demo(output_dir: Path | None = None, seed: int | None = 1,
+             num_offspring: int = 3, generation: int = 1):
+    """Breed the two bundled synthetic parents.
+
+    --offspring and --generation are honoured here too; they used to be accepted on the command line
+    and then silently replaced with 3 and 1.
+    """
+    return run_breed("sim-pa-g0", "sim-ma-g0", num_offspring=num_offspring, generation=generation,
                      output_dir=output_dir, seed=seed, demo=True)
 
 
@@ -619,7 +624,8 @@ def main():
     try:
         if args.demo:
             run_demo(output_dir=Path(args.output) if args.output else None,
-                     seed=args.seed if args.seed is not None else 1)
+                     seed=args.seed if args.seed is not None else 1,
+                     num_offspring=args.offspring, generation=args.generation)
         else:
             run_breed(
                 args.father, args.mother,
