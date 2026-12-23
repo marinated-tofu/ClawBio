@@ -44,9 +44,10 @@ export const line = (x1: number, y1: number, x2: number, y2: number, tone = 'lin
 export const path = (d: string, tone: string, width = 2.5): VNode =>
   h('path', { d, class: tone, 'stroke-width': width, fill: 'none' })
 
-/** Shapes that fade in together, coming from `shift` px to the side. */
-export const fade = (opacity: number, shapes: VNode[], shift = 0): VNode =>
-  h('g', { opacity, transform: `translate(${String((1 - opacity) * shift)},0)` }, shapes)
+/** Shapes that appear together, coming from `shift` px to the side. They never fade: text halfway
+ * through a fade is too faint to read. */
+export const appear = (shown: number, shapes: VNode[], shift = 0): VNode =>
+  h('g', { opacity: shown > 0 ? 1 : 0, transform: `translate(${String((1 - shown) * shift)},0)` }, shapes)
 
 /** A label along the vertical axis. */
 export const upright = (words: string): VNode =>

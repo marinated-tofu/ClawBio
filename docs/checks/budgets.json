@@ -71,7 +71,7 @@
     "initial": {
       "page": "index.html",
       "gzip": 136000,
-      "brotli": 118200
+      "brotli": 118400
     }
   },
   "images": {

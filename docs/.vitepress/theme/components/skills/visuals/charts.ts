@@ -1,6 +1,6 @@
 // The demos' charts: bars, scores, scatter plots and tracks.
 import type { VNode } from 'vue'
-import { axes, box, clamp, dot, ease, fade, group, line, path, stagger, text, times, upright } from '../draw.ts'
+import { appear, axes, box, clamp, dot, ease, group, line, path, stagger, text, times, upright } from '../draw.ts'
 import type { Visual } from '../draw.ts'
 
 /** A label under the horizontal axis. */
@@ -51,7 +51,7 @@ const pca: Visual<{ groups: string[]; hl: string; far?: boolean }> = (p, { group
         text(cx, cy - 48, words, 'ink-muted', 'middle', 12),
       ]
     }),
-    fade(ease((p - 0.75) / 0.25), [
+    appear(ease((p - 0.75) / 0.25), [
       dot(x, y, 7, 'accent'),
       dot(x, y, 13, 'ring-accent'),
       text(x - 18, y - 18, hl, 'ink-accent', 'end'),
@@ -60,7 +60,7 @@ const pca: Visual<{ groups: string[]; hl: string; far?: boolean }> = (p, { group
 }
 
 const umap: Visual<{ clusters: string[]; mix?: boolean }> = (p, { clusters, mix = false }, random) => {
-  const labels = fade(
+  const labels = appear(
     ease((p - 0.6) / 0.4),
     clusters.map((words, i) => {
       const angle = (i / clusters.length) * 2 * Math.PI
@@ -95,7 +95,7 @@ const forest: Visual<{ items: [string, number, number, number][] }> = (p, { item
   ...items.map(([words, value, low, high], i) => {
     const k = stagger(p, i, items.length)
     const y = 40 + i * 64
-    return fade(k, [
+    return appear(k, [
       text(10, y - 14, words),
       line(oddsAt(low), y, oddsAt(low) + (oddsAt(high) - oddsAt(low)) * k, y, 'line-accent', 2),
       box(oddsAt(value) - 6, y - 6, 12, 12, 'accent'),
@@ -109,7 +109,7 @@ const funnel: Visual<{ steps: [string, number][] }> = (p, { steps }) =>
     const k = stagger(p, i, steps.length)
     const y = 20 + i * 72
     const width = Math.max(14, Math.sqrt(count / (steps[0]?.[1] ?? 1)) * 560) * k
-    return fade(k, [
+    return appear(k, [
       box(300 - width / 2, y, width, 46, i === steps.length - 1 ? 'accent' : 'accent-dim'),
       text(300, y + 28, Math.round(count * k).toLocaleString('en-GB'), 'ink', 'middle', 16),
       text(300, y + 64, words, 'ink-muted', 'middle', 12),
@@ -146,7 +146,7 @@ const volcano: Visual<{ up: string; down: string }> = (p, { up, down }, random) 
     const notable = y < 200 && Math.abs(change) > 0.45
     return dot(315 + change * 230, y, 2.6, notable ? tone : 'faint', stagger(p, j, 260, 0.5))
   }),
-  fade(ease((p - 0.7) / 0.3), [
+  appear(ease((p - 0.7) / 0.3), [
     dot(540, 46, 5, 'danger'),
     text(530, 40, up, 'ink', 'end'),
     dot(90, 58, 5, 'info'),
@@ -172,7 +172,7 @@ const bubble: Visual<{ items: [string, number][] }> = (p, { items }) => [
   ...items.map(([words, value], i) => {
     const k = stagger(p, i, items.length)
     const y = 36 + i * 58
-    return fade(k, [
+    return appear(k, [
       text(10, y + 5, words),
       line(210, y, 580, y),
       dot(220 + value * 36, y, value * 2.6 * k, 'accent', 0.75),
@@ -237,7 +237,7 @@ const qc: Visual<{ n: number; flags: [number, string, string][] }> = (p, { n, fl
         text(20 + i * width + width / 2 - 3, 300, `S${String(i + 1)}`, 'ink-muted', 'middle', 9),
       ]
     }),
-    fade(
+    appear(
       ease((p - 0.6) / 0.4),
       flags.map(([sample, kind, words], j) =>
         text(

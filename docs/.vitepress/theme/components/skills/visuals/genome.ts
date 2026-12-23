@@ -1,7 +1,7 @@
 // The demos' pictures of genomes, tissues, cells and proteins.
 import type { VNode } from 'vue'
 import { h } from 'vue'
-import { axes, box, clamp, dot, ease, fade, group, line, stagger, text, times, upright } from '../draw.ts'
+import { appear, axes, box, clamp, dot, ease, group, line, stagger, text, times, upright } from '../draw.ts'
 import type { Visual } from '../draw.ts'
 
 const under = (words: string, x = 300): VNode => text(x, 330, words, 'ink-muted', 'middle', 11)
@@ -25,7 +25,7 @@ const pileup: Visual<object> = (p, _settings, random) => [
     return reads
   }),
   line(300, 48, 300, 330, 'line-accent'),
-  fade(ease((p - 0.7) / 0.3), [
+  appear(ease((p - 0.7) / 0.3), [
     box(380, 300, 210, 32, 'accent', 0.18),
     text(485, 321, 'Supported: 7 of 14 reads', 'ink-accent', 'middle'),
   ]),
@@ -35,7 +35,7 @@ const outlier: Visual<{ gene: string; z: number }> = (p, { gene, z }, random) =>
   ...axes(),
   under('Genes (blood RNA)'),
   ...times(160, (j) => dot(45 + j * 3.4, 170 + (random() - 0.5) * 90, 2.5, 'faint', stagger(p, j, 160, 0.5))),
-  fade(ease((p - 0.6) / 0.4), [
+  appear(ease((p - 0.6) / 0.4), [
     dot(400, 290, 7, 'danger'),
     text(410, 272, `${gene}  z = ${String(z)}`, 'ink-danger', 'start', 14),
   ]),
@@ -80,7 +80,7 @@ const pip: Visual<object> = (p) => [
       text(x + 23, 290 - height, lead ? value.toFixed(2) : '', 'ink', 'middle'),
     ]
   }),
-  fade(ease((p - 0.7) / 0.3), [
+  appear(ease((p - 0.7) / 0.3), [
     box(300, 30, 280, 30, 'accent', 0.15),
     text(440, 50, '95% credible set: 3 variants', 'ink-accent', 'middle', 12),
   ]),
@@ -97,7 +97,7 @@ const mr: Visual<object> = (p, _settings, random) => {
       return dot(x, 300 - (x - 40) * 0.45 + (random() - 0.5) * 40, 4, 'accent', stagger(p, j, 30, 0.5))
     }),
     line(40, 300, 40 + 520 * k, 300 - 234 * k, 'line-accent', 2.5),
-    fade(k, [
+    appear(k, [
       text(560, 40, 'IVW OR 1.62 per mmol/L', 'ink-accent', 'end'),
       text(560, 60, 'Egger, median, mode agree', 'ink-muted', 'end', 12),
     ]),
@@ -125,7 +125,7 @@ const ld: Visual<object> = (p, _settings, random) => [
     const k = stagger(p, j, 120, 0.5)
     return dot(x, 300 - r2 * 260 * k, 3, linkage(r2), k)
   }),
-  fade(ease((p - 0.6) / 0.4), [
+  appear(ease((p - 0.6) / 0.4), [
     dot(320, 40, 7, 'lead'),
     box(338, 26, 74, 22, 'surface'),
     text(375, 42, 'lead SNP', 'ink', 'middle', 12),
@@ -154,7 +154,7 @@ const locus: Visual<object> = (p, _settings, random) => [
   }),
   ...locusPanel(p, random, 20, 'GWAS', 1),
   ...locusPanel(p, random, 170, 'eQTL', 0.9),
-  fade(ease((p - 0.7) / 0.3), [text(185, 40, 'Shared signal', 'ink-accent', 'middle', 14)]),
+  appear(ease((p - 0.7) / 0.3), [text(185, 40, 'Shared signal', 'ink-accent', 'middle', 14)]),
 ]
 
 const stretchTone = (kind: string): string => (kind === 'd' || kind === 'b' ? 'warn' : 'accent')
@@ -218,7 +218,7 @@ const he: Visual<{ genes: string[] }> = (p, { genes }, random) => [
     const k = stagger(p, i, genes.length)
     const value = EXPRESSION[i % EXPRESSION.length] ?? 0
     const y = 40 + i * 62
-    return fade(k, [
+    return appear(k, [
       text(320, y, words, 'ink', 'start', 14),
       box(320, y + 10, 260, 12, 'surface'),
       box(320, y + 10, 260 * value * k, 12, 'accent'),

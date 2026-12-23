@@ -2,11 +2,11 @@
 import type { VNode } from 'vue'
 import {
   HEIGHT,
+  appear,
   box,
   clamp,
   dot,
   ease,
-  fade,
   group,
   line,
   path,
@@ -32,7 +32,7 @@ const cards: Visual<{ items: [string, string, string][] }> = (p, { items }) => {
       box(470, middle - 12, 108, 24, tone, 0.16),
       text(524, middle + 5, answer, `ink-${tone}`, 'middle', 12),
     ]
-    return fade(stagger(p, i, items.length), shapes, 30)
+    return appear(stagger(p, i, items.length), shapes, 30)
   })
 }
 
@@ -45,7 +45,7 @@ const table: Visual<{ cols: string[]; rows: string[][]; hl?: number[] }> = (p, {
     ...cols.map((c, i) => text(at(i), 30, c, 'ink-muted', 'start', 12)),
     ...rows.map((row, j) => {
       const y = 48 + j * 40
-      return fade(stagger(p, j, rows.length), [
+      return appear(stagger(p, j, rows.length), [
         ...(hl.includes(j) ? [box(10, y, 580, 34, 'accent', 0.12)] : []),
         line(10, y + 38, 590, y + 38),
         ...row.map((c, i) => text(at(i), y + 22, c, i === 0 ? 'ink-strong' : 'ink')),
@@ -60,13 +60,13 @@ const gate: Visual<{ rules: [string, string][]; out: string; words: { title: str
 ) => [
   ...rules.map(([rule, answer], i) => {
     const y = 16 + i * 52
-    return fade(stagger(p, i, rules.length + 1), [
+    return appear(stagger(p, i, rules.length + 1), [
       box(10, y, 400, 42, 'surface'),
       text(26, y + 26, rule, 'ink', 'start', 14),
       text(398, y + 26, `${answer === 'met' ? '✓' : '✕'} ${answer}`, `ink-${verdict(answer)}`, 'end'),
     ])
   }),
-  fade(stagger(p, rules.length, rules.length + 1), [
+  appear(stagger(p, rules.length, rules.length + 1), [
     box(430, 60, 160, 150, 'warn', 0.14),
     text(510, 120, words.title, 'ink-muted', 'middle', 12),
     text(510, 155, out, 'ink-warn', 'middle', 20),
@@ -81,7 +81,7 @@ const doc: Visual<{ title: string; secs: string[] }> = (p, { title, secs }) => [
   ...secs.map((words, i) => {
     const k = stagger(p, i, secs.length)
     const y = 84 + i * 50
-    return fade(k, [
+    return appear(k, [
       text(176, y, words, 'on-paper', 'start', 12.5),
       box(176, y + 10, 220 * k, 5, 'paper-mark'),
       box(176, y + 20, 170 * k, 5, 'paper-mark'),
@@ -112,7 +112,7 @@ const acmg: Visual<{ gene: string; codes: [string, string][]; cls: number; class
   text(10, 26, gene, 'ink', 'start', 16),
   ...codes.map(([code, weight], i) => {
     const y = 48 + i * 44
-    return fade(stagger(p, i, codes.length + 1), [
+    return appear(stagger(p, i, codes.length + 1), [
       box(10, y, 70, 32, 'accent', 0.18),
       text(45, y + 21, code, 'ink-accent', 'middle'),
       text(92, y + 21, weight, 'ink-muted'),
@@ -132,7 +132,7 @@ const points: Visual<{ secs: [string, number][]; words: { total: string; answer:
   return [
     ...secs.map(([section, value], i) => {
       const y = 14 + i * 44
-      return fade(stagger(p, i, secs.length + 1), [
+      return appear(stagger(p, i, secs.length + 1), [
         text(10, y + 22, section),
         box(330, y + 6, Math.max(2, (grown[i] ?? 0) * 200), 24, 'accent'),
         text(540, y + 24, value.toFixed(2), 'ink', 'end'),
@@ -141,7 +141,7 @@ const points: Visual<{ secs: [string, number][]; words: { total: string; answer:
     line(10, 240, 590, 240),
     text(10, 272, words.total, 'ink-muted'),
     text(540, 276, grown.reduce((a, b) => a + b, 0).toFixed(2), 'ink', 'end', 22),
-    fade(ease((p - 0.7) / 0.3), [
+    appear(ease((p - 0.7) / 0.3), [
       box(330, 290, 210, 34, 'danger', 0.2),
       text(435, 312, words.answer, 'ink-danger', 'middle'),
     ]),
@@ -158,7 +158,7 @@ const rank: Visual<{ items: string[]; hl?: number }> = (p, { items, hl }) =>
       text(60, y + 26, words, 'ink', 'start', 15),
       box(380, y + 15, (200 - i * 28) * k, 10, 'accent-dim'),
     ]
-    return fade(k, shapes, 40)
+    return appear(k, shapes, 40)
   })
 
 const network: Visual<{ centre: string; nodes: string[] }> = (p, { centre, nodes }) => [
@@ -167,7 +167,7 @@ const network: Visual<{ centre: string; nodes: string[] }> = (p, { centre, nodes
     const x = 300 + Math.cos(angle) * 200
     const y = 170 + Math.sin(angle) * 120
     const k = stagger(p, i, nodes.length)
-    return fade(k, [
+    return appear(k, [
       line(300, 170, 300 + (x - 300) * k, 170 + (y - 170) * k, 'line-accent', 1.5),
       box(x - 58, y - 15, 116, 30, 'surface'),
       text(x, y + 5, words, 'ink', 'middle', 12),
@@ -181,7 +181,7 @@ const files: Visual<{ items: [string, string][] }> = (p, { items }) =>
   items.map(([name, size], i) => {
     const k = stagger(p, i, items.length)
     const y = 20 + i * 72
-    return fade(k > 0 ? 1 : 0, [
+    return appear(k, [
       box(10, y, 580, 56, 'surface'),
       text(28, y + 24, name, 'ink', 'start', 14),
       text(572, y + 24, size, 'ink-muted', 'end', 12),
@@ -193,7 +193,7 @@ const files: Visual<{ items: [string, string][] }> = (p, { items }) =>
 const steps: Visual<{ items: string[] }> = (p, { items }) =>
   items.map((words, i) => {
     const y = 18 + i * 52
-    return fade(stagger(p, i, items.length), [
+    return appear(stagger(p, i, items.length), [
       dot(30, y + 16, 14, 'accent', 0.2),
       text(30, y + 21, String(i + 1), 'ink-accent', 'middle'),
       text(56, y + 21, words, 'ink', 'start', 14),
@@ -225,7 +225,7 @@ const extract: Visual<{ words: { x: string; y: string; row: string } }> = (p, { 
     text(320, 40, words.x, 'ink-muted', 'start', 12),
     text(420, 40, words.y, 'ink-muted', 'start', 12),
     ...tops.map((y, j) =>
-      fade(stagger(p, j, 6), [
+      appear(stagger(p, j, 6), [
         text(320, 74 + j * 36, `${words.row} ${String(j + 1)}`),
         text(420, 74 + j * 36, (((280 - y) / 220) * 10).toFixed(2)),
       ]),
@@ -273,7 +273,7 @@ const tree: Visual<{ leaves: string[] }> = (p, { leaves }) => {
       ]
     }),
     ...tips.map(({ y }, i) =>
-      fade(ease((p - 0.8) / 0.2), [dot(400, y, 4, 'accent'), text(412, y + 5, leaves[i] ?? '', 'ink', 'start', 14)]),
+      appear(ease((p - 0.8) / 0.2), [dot(400, y, 4, 'accent'), text(412, y + 5, leaves[i] ?? '', 'ink', 'start', 14)]),
     ),
   ]
 }
@@ -312,7 +312,7 @@ const curve: Visual<{
         curveOf((t) => 0.96 * Math.exp(-((t - 0.5) ** 2) / 0.03), 1),
         'line-accent',
       ),
-      fade(ease((p - 0.5) / 0.5), [line(x, 40, x, 300, 'line-warn', 2), text(x + 8, 56, label, 'ink-warn')]),
+      appear(ease((p - 0.5) / 0.5), [line(x, 40, x, 300, 'line-warn', 2), text(x + 8, 56, label, 'ink-warn')]),
     ]
   }
   if (kind === 'learn') {
@@ -374,16 +374,16 @@ const seq: Visual<{ seq: string; marks: [number, number, string][]; note: string
     ...times(bases.length, (i) => {
       const marked = marks.some(([a, b]) => i >= a && i < b)
       const x = 20 + i * width
-      return fade(p * 1.3 > i / bases.length ? 1 : 0, [
+      return appear(p * 1.3 > i / bases.length ? 1 : 0, [
         ...(marked ? [box(x, 140, width - 1, 34, 'accent', 0.25)] : []),
         text(x + width / 2, 163, bases.charAt(i), marked ? 'ink-accent' : 'ink', 'middle', 15),
       ])
     }),
-    fade(
+    appear(
       ease((p - 0.6) / 0.4),
       marks.map(([a, , words]) => text(20 + a * width, 206, words, 'ink-accent', 'start', 12)),
     ),
-    fade(ease((p - 0.7) / 0.3), [text(20, 270, note, 'ink-muted')]),
+    appear(ease((p - 0.7) / 0.3), [text(20, 270, note, 'ink-muted')]),
   ]
 }
 
