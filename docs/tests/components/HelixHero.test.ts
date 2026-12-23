@@ -12,9 +12,9 @@ const examples = [
 const props = {
   examples,
   agents: ['Claude Code', 'Codex'],
-  labels: { next: 'Next example', where: 'in {agent}', ran: 'Ran' },
+  labels: { where: 'in {agent}', ran: 'Ran' },
 }
-const slots = { default: '<h1>Title</h1>', actions: '<a href="/">Start</a>' }
+const slots = { default: '<h1>Title</h1>', copy: '<button>Copy</button>', actions: '<a href="/">Start</a>' }
 
 describe('helix hero', () => {
   beforeEach(() => {
@@ -54,9 +54,7 @@ describe('helix hero', () => {
 
     expect(w.get('.where').text()).toBe('in Codex')
 
-    await w.get('button').trigger('click')
-
-    expect(w.get('.where').text()).toBe('in Claude Code')
+    expect(w.get('.ask button').text()).toBe('Copy')
 
     w.unmount()
   })

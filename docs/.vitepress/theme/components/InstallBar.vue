@@ -3,7 +3,6 @@
 // asks an AI agent to do it (the code block in .vitepress/parts/install-prompt.md, which the landing
 // page's #mcp section shows whole). If the browser refuses the clipboard, it goes to that section.
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { VPButton } from 'vitepress/theme-without-fonts'
 import part from '../../parts/install-prompt.md?raw'
 
 const { ways, labels, button } = defineProps<{
@@ -44,8 +43,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="button" class="cb-actions">
-    <VPButton tag="button" type="button" theme="alt" :text="copied ? labels.copied : button" @click="copy" />
+  <div v-if="button">
+    <button type="button" class="copy one" @click="copy">
+      <span :class="{ off: copied }">{{ button }}</span><span :class="{ off: !copied }">{{ labels.copied }}</span>
+    </button>
     <span class="visually-hidden" role="status">{{ copied ? labels.copied : '' }}</span>
   </div>
   <div v-else class="install">
@@ -129,6 +130,20 @@ onBeforeUnmount(() => {
   font-weight: var(--cb-weight-title);
   color: var(--cb-on-accent);
   background: var(--cb-accent);
+}
+
+/* both words take the same place, so the button keeps its size */
+.one {
+  display: grid;
+  border-radius: var(--cb-radius-sm);
+}
+
+.one span {
+  grid-area: 1 / 1;
+}
+
+.off {
+  visibility: hidden;
 }
 
 .copy:hover {

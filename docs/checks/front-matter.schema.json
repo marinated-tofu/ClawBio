@@ -112,12 +112,8 @@
       "description": "The prompt box's labels (HelixHero).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["next", "where", "ran"],
+      "required": ["where", "ran"],
       "properties": {
-        "next": {
-          "type": "string",
-          "minLength": 1
-        },
         "where": {
           "type": "string",
           "minLength": 1
@@ -263,7 +259,7 @@
               "minLength": 1
             },
             "prompt": {
-              "description": "The first screen's button, which copies the prompt.",
+              "description": "The button in the first screen's box, which copies the prompt.",
               "type": "string",
               "minLength": 1
             }

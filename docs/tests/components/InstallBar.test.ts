@@ -3,10 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import InstallBar from '../../.vitepress/theme/components/InstallBar.vue'
 
-vi.mock('vitepress/theme-without-fonts', () => ({
-  VPButton: { props: ['text'], template: '<button>{{ text }}</button>' },
-}))
-
 const props = {
   ways: [{ name: 'pip', command: 'pip install clawbio' }, { name: 'AI agent' }],
   labels: { ways: 'Ways', copy: 'Copy', copied: 'Copied' },
@@ -73,13 +69,13 @@ describe('install bar', () => {
     const w = mount(InstallBar, { props: { ...props, ways: [{ name: 'AI agent' }], button: 'Copy setup prompt' } })
 
     expect(w.find('.ways').exists()).toBe(false)
-    expect(w.get('button').text()).toBe('Copy setup prompt')
+    expect(w.get('button span:not(.off)').text()).toBe('Copy setup prompt')
 
     await w.get('button').trigger('click')
     await flushPromises()
 
     expect(write).toHaveBeenCalledWith(expect.stringMatching(/^Download ClawBio/u))
-    expect(w.get('button').text()).toBe('Copied')
+    expect(w.get('button span:not(.off)').text()).toBe('Copied')
 
     w.unmount()
   })

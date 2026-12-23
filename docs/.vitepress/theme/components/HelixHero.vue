@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// The landing page's first screen: its Markdown (the headline, how to install and the buttons) over the helix, with a
-// prompt box that types out what someone might ask and names the skill that answers. It is an
-// illustration, not a form: its buttons step through the examples and the agents that run skills.
+// The landing page's first screen: its Markdown (the headline and the links) over the helix, with a
+// box that types out what someone might ask and names the skill that answers. The box is an
+// illustration, not a form: its one button, from the page, copies the prompt that sets ClawBio up.
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { startHelix } from './home/helix.ts'
 import { useTyping } from './home/use-typing.ts'
@@ -11,14 +11,14 @@ const { examples, agents, labels } = defineProps<{
   examples: readonly Example[]
   /** The agents and editors that run skills: the box names a different one each time. */
   agents: readonly string[]
-  /** "Show the next example", "in {agent}", "Ran". */
-  labels: { next: string; where: string; ran: string }
+  /** "in {agent}", "Ran". */
+  labels: { where: string; ran: string }
 }>()
-defineSlots<{ default: () => unknown; actions: () => unknown }>()
+defineSlots<{ default: () => unknown; copy: () => unknown; actions: () => unknown }>()
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const stage = useTemplateRef<HTMLElement>('stage')
-const { example, typed, answered, turn, play } = useTyping(() => examples)
+const { example, typed, answered, turn } = useTyping(() => examples)
 const where = computed(() => labels.where.replace('{agent}', agents[turn.value % agents.length] ?? ''))
 let stop: (() => void) | null = null
 onMounted(() => {
@@ -47,7 +47,7 @@ onBeforeUnmount(() => {
         </p>
         <div class="row">
           <span class="where">{{ where }}</span>
-          <button type="button" class="next" :aria-label="labels.next" @click="play(turn + 1)"></button>
+          <slot name="copy" />
         </div>
       </div>
       <div class="actions"><slot name="actions" /></div>
@@ -88,7 +88,7 @@ canvas {
   text-align: center;
 }
 
-/* how to install and the buttons: one row */
+/* the links: one row */
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -154,32 +154,14 @@ canvas {
   display: flex;
   gap: var(--cb-space-8);
   align-items: center;
-  justify-content: flex-end;
-  padding: var(--cb-space-9-6) var(--cb-space-12);
+  justify-content: space-between;
+  padding: var(--cb-space-9-6) var(--cb-space-12) var(--cb-space-9-6) var(--cb-space-20);
   border-top: var(--cb-border-width) solid var(--cb-border);
 }
 
 .where {
   font-size: var(--cb-font-size-13);
   color: var(--cb-text-muted);
-}
-
-.next {
-  display: grid;
-  place-items: center;
-  width: var(--cb-space-32);
-  height: var(--cb-space-32);
-  border-radius: var(--cb-radius-sm);
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
-}
-
-.next::before {
-  content: '↑' / '';
-}
-
-.next:hover {
-  background: var(--cb-accent-hover);
 }
 
 @keyframes caret {

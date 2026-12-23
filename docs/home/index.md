@@ -39,7 +39,6 @@ head:
 sections: true
 agents: ['Claude Code', 'Codex', 'Cursor', 'VS Code', 'Zed']
 prompt:
-  next: 'Show the next example'
   where: 'in {agent}'
   ran: 'Ran'
 examples:
@@ -203,12 +202,13 @@ const library = `${n.skills} skills in ${towers.length} themes: ${towers.map((t)
 
 ClawBio is where biological AI gets its skills: a curated, reproducible, open repository any agent can call.
 
+<template #copy>
+<InstallBar :button="$frontmatter.install.labels.prompt" :ways="$frontmatter.install.ways.slice(-1)" :labels="$frontmatter.install.labels" />
+</template>
 <template #actions>
 
-[Read the docs](/docs/){.md-button .md-button--primary}
+[Read the docs](/docs/){.md-button}
 [Browse skills](/docs/skills/){.md-button}
-
-<InstallBar :button="$frontmatter.install.labels.prompt" :ways="$frontmatter.install.ways.slice(-1)" :labels="$frontmatter.install.labels" />
 
 </template>
 
