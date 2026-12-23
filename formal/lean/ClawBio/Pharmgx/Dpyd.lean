@@ -1,4 +1,4 @@
-import ClawBio.Pharmgx.Rules
+import ClawBio.Pharmgx.Cpic
 
 /-!
 # Why the DPYD call never under-calls

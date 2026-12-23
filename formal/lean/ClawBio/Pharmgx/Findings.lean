@@ -1,4 +1,5 @@
-import ClawBio.Pharmgx.Rules
+import ClawBio.Pharmgx.Disclosure
+import ClawBio.Pharmgx.Coverage
 
 /-!
 # The defects these proofs found, and the witnesses that they are fixed
@@ -77,7 +78,10 @@ counted 225 before the fix. -/
 theorem fixed_droppedAlleles_count :
     (allInputs.filter (fun (g, calls) =>
       !(undisclosedAlleles g calls).isEmpty)).length = 0 := by
-  decide +kernel
+  rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
+  intro ⟨g, calls⟩ h
+  have := List.all_eq_true.mp noAlleleIsDroppedInSilence ⟨g, calls⟩ h
+  simpa using this
 
 /-- Only rs12248560 on the chip, homozygous `*17`. Table order: rs4244285
 `*2`, rs4986893 `*3`, rs12248560 `*17`, rs28399504 `*4`. -/
@@ -117,7 +121,15 @@ theorem fixed_partialCoverage_count :
       confidentOnPartialCoverage g calls
         && (completions calls).any (fun full =>
              (call g full).phenotype != (call g calls).phenotype))).length = 0 := by
-  decide +kernel
+  rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
+  intro ⟨g, calls⟩ h
+  have := List.all_eq_true.mp confidentCallsSurviveFullGenotyping ⟨g, calls⟩ h
+  simp only [Bool.or_eq_true, Bool.not_eq_true', List.all_eq_true] at this
+  simp only [Bool.and_eq_true, List.any_eq_true, not_and, not_exists]
+  intro hc full hfull
+  rcases this with hn | hall
+  · rw [hn] at hc; cases hc
+  · simp [bne, hall full hfull]
 
 /-- **Defect 3, found while fixing the first two: the phase-ambiguity flag
 fired on a patient whose phenotype was not in doubt.**

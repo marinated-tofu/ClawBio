@@ -1,6 +1,12 @@
+import ClawBio.Chunks
+
 -- pharmgx-reporter
 import ClawBio.Pharmgx.Call
 import ClawBio.Pharmgx.Rules
+import ClawBio.Pharmgx.Cpic
+import ClawBio.Pharmgx.Agreement
+import ClawBio.Pharmgx.Disclosure
+import ClawBio.Pharmgx.Coverage
 import ClawBio.Pharmgx.Dpyd
 import ClawBio.Pharmgx.Findings
 
