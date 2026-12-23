@@ -32,12 +32,6 @@
       "reason": "Framework: VitePress' \"On this page\" title is a div with role=heading aria-level=2."
     },
     {
-      "rule": "no-deprecated-attr",
-      "message": "Attribute \"(align|frameborder)\" is deprecated",
-      "file": "(guide/(genomebook/)?readme|research/(agentic-pgx-benchmark|genomebook))\\.html$",
-      "reason": "Content: raw HTML in repository Markdown (README.md, GENOMEBOOK, hackathon and talk pages); presentational, ignored by assistive technology."
-    },
-    {
       "rule": "heading-level",
       "message": "Multiple <h1> are not allowed",
       "file": "\\.vitepress/dist/workshop-(gwas-)?slides/index\\.html$",

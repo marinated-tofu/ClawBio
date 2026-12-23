@@ -75,7 +75,6 @@ const SYNCED: Record<string, string> = {
   'REMEDIATION-PLAN.md': 'benchmarks/remediation-plan',
   'CHANGELOG.md': 'community/changelog',
   'RETIRED.md': 'community/retired',
-  'GENOMEBOOK/REPORT-v0.2.md': 'research/genomebook-report-v0.2',
   // A sample report of the equity-scorer skill: listed under that skill's "More files".
   'examples/demo_report/report.md': 'skills/equity-scorer/heim-demo-report',
 }
@@ -89,9 +88,6 @@ const SYNCED: Record<string, string> = {
 export const MERGED: Record<string, { route: string; fragment?: string; demote?: boolean; append?: boolean }> = {
   // The Docs start page covers the README.
   'README.md': { route: '' },
-  // research/genomebook.md includes GENOMEBOOK/README.md, the fuller overview.
-  'docs/genomebook.md': { route: 'research/genomebook' },
-  'GENOMEBOOK/README.md': { route: 'research/genomebook', fragment: 'genomebook', demote: true },
   'CONTRIBUTING.md': { route: 'contributing/', fragment: 'contributing' },
   'SECURITY.md': { route: 'reference/security', fragment: 'security' },
   // `append`: the file's text closes the generated page at `route`, its headings one level down.
@@ -127,6 +123,7 @@ export const UNPUBLISHED: Record<string, string> = {
   '.github/PULL_REQUEST_TEMPLATE.md': 'contributing/',
   'templates/SKILL-TEMPLATE.md': 'tutorials/build-a-skill',
   'docs/talks/london-bioinformatics-meetup-2026.md': 'community/',
+  'docs/genomebook.md': 'research/',
 }
 
 /**
@@ -135,13 +132,11 @@ export const UNPUBLISHED: Record<string, string> = {
  */
 export const SLIDES: [string, string][] = [
   ['slides/pitch/', 'presentations/vc-pitch-2026/'],
-  ['slides/genomebook/', 'presentations/genomebook/'],
   ['slides/', 'presentations/top-1-percent-ai-user/'],
 ]
 
 /** Folder -> section prefix, and the sidebar group each lands in. First match wins. */
 const SECTIONS = [
-  { from: 'GENOMEBOOK/', to: 'guide/genomebook/', group: 'Genomebook', sidebar: '/guide/' },
   { from: 'examples/', to: 'guide/examples/', group: 'Examples', sidebar: '/guide/' },
   { from: 'corpas-30x/', to: 'guide/examples/corpas-30x/', group: 'Examples', sidebar: '/guide/' },
   { from: 'commands/', to: 'reference/commands/', group: 'Agent commands', sidebar: '/reference/' },
@@ -209,12 +204,12 @@ const skillNames = readdirSync(skillsDir)
  */
 const ON_GITHUB: Record<string, string> = {
   'AGENTS.md': `${GH_BLOB}AGENTS.md`,
-  GENOMEBOOK: `${GH_TREE}GENOMEBOOK`,
   'docs/talks/london-bioinformatics-meetup-2026.md': `${GH_BLOB}docs/talks/london-bioinformatics-meetup-2026.md`,
 }
 
-/** Unpublished by folder: skills' tool cards, AI evals, prompts and test notes. */
+/** Unpublished by folder: Genomebook, and skills' tool cards, AI evals, prompts and test notes. */
 const UNPUBLISHED_FOLDERS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^GENOMEBOOK(?:\/|$)/u, () => 'research/'],
   [/^skills\/([^/]+)\/(?:.+\/)?(?:galaxy_skills|evals|prompts|tests)\//u, (m) => `skills/${m[1] ?? ''}`],
   [/^skills\/([^/]+)\//u, (m) => (excludedSkills.has(m[1] ?? '') ? 'skills/' : '')],
 ]
@@ -452,7 +447,8 @@ const ATTR_RE = /\b(href|src)="([^"]+)"/gu
 function slidesLink(url: string): string | null {
   const m = /^https:\/\/(?:clawbio\.ai|clawbio\.github\.io\/ClawBio)\/(slides\/[^#?]*)(#.*)?$/u.exec(url)
   const [, path, hash = ''] = m ?? []
-  if (path === undefined) {
+  // The Genomebook deck is not published: its old address redirects (redirects/docs.json).
+  if (path === undefined || `${path}/`.startsWith('slides/genomebook/')) {
     return null
   }
   const [from, to] = SLIDES.find(([f]) => `${path}/`.startsWith(f)) ?? []
@@ -1012,17 +1008,7 @@ function sidebarJson(): Record<string, SidebarGroup[]> {
 /** Icons and the logo that the docs already serve; a deck's other pictures go in its media/ folder. */
 const DECK_ASSETS = new Set(['favicon.ico', 'favicon-32.png', 'favicon-96.png', 'clawbio-logo.jpeg'])
 /** Links that work in the repository's folder but not at the published address. */
-const DECK_LINKS: [string, string][] = [
-  ['../docs/tutorial-roboterri-install.md', '../../tutorials/telegram-bot'],
-  [
-    '"https://github.com/ClawBio/ClawBio/tree/main/GENOMEBOOK" target="_blank">github.com/ClawBio/ClawBio/GENOMEBOOK<',
-    '"../../guide/genomebook/readme">Genomebook docs<',
-  ],
-  ['"https://github.com/ClawBio/ClawBio/tree/main/GENOMEBOOK">Code<', '"../../guide/genomebook/readme">Docs<'],
-  // 13-phylogeny.py writes these handlers with their quotes unescaped, which stops the page's script.
-  ["showTip(event,'' + n.id + '')", String.raw`showTip(event,\'' + n.id + '\')`],
-  ["focusLineage('' + n.id + '')", String.raw`focusLineage(\'' + n.id + '\')`],
-]
+const DECK_LINKS: [string, string][] = [['../docs/tutorial-roboterri-install.md', '../../tutorials/telegram-bot']]
 
 /** Writes the decks of the repository's slides/ folder to public/presentations/ (gitignored). */
 function publishDecks(): void {
@@ -1031,7 +1017,8 @@ function publishDecks(): void {
   }
   const files = readdirSync(join(REPO, 'slides'), { recursive: true, encoding: 'utf8' })
     .map((f) => `slides/${f.split('\\').join('/')}`)
-    .filter((f) => /\.(?:html|jpg|pptx)$/u.test(f))
+    // The Genomebook deck stays in the repository.
+    .filter((f) => /\.(?:html|jpg|pptx)$/u.test(f) && !f.startsWith('slides/genomebook/'))
   for (const file of files) {
     const [from, to] = SLIDES.find(([f]) => file.startsWith(f)) as [string, string]
     const target = join(SITE, 'public', to, file.slice(from.length))

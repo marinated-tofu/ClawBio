@@ -50,15 +50,15 @@ GitHub Pages, and `docs.yml` runs every check on the same build.
 Nothing in a page is copied by hand from another file. `.vitepress/scripts/generate.mts`
 runs before `dev` and `build`:
 
-| Page                                                                                                                    | Source                                                                                                  | Committed?    |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------- |
-| `index.md`, `tutorials/`, `hackathon/`, `deployment/`, `reference/*.md`, `contributing/`, `research/`, `presentations/` | hand-written, ported from docs.clawbio.ai                                                               | yes           |
-| `guide/index.md`, `skills/index.md`, `benchmarks/index.md`, `community/index.md`                                        | hand-written                                                                                            | yes           |
-| `skills/<name>.md`                                                                                                      | `skills/<name>/SKILL.md` + `skills/catalog.json` + optional `.vitepress/parts/skills/<name>.md`         | no, generated |
-| `skills/<name>/**`                                                                                                      | every other `.md` in the skill folder (references, demos, evals, Galaxy tools)                          | no, generated |
-| `guide/**`, `community/**`, `reference/commands`, `reference/package`                                                   | `docs/*.md`, root `*.md`, `GENOMEBOOK/`, `examples/`, `commands/`, `clawbio/`, `templates/`, `.github/` | no, generated |
-| `.vitepress/generated/*.json`                                                                                           | facts (pyproject.toml, catalog.json), skill index, sidebars, leaderboard (bench_runs/leaderboard.json)  | no, generated |
-| `public/`                                                                                                               | decks, slides, images and data from docs.clawbio.ai, served as files                                    | yes           |
+| Page                                                                                                                    | Source                                                                                                 | Committed?    |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------- |
+| `index.md`, `tutorials/`, `hackathon/`, `deployment/`, `reference/*.md`, `contributing/`, `research/`, `presentations/` | hand-written, ported from docs.clawbio.ai                                                              | yes           |
+| `guide/index.md`, `skills/index.md`, `benchmarks/index.md`, `community/index.md`                                        | hand-written                                                                                           | yes           |
+| `skills/<name>.md`                                                                                                      | `skills/<name>/SKILL.md` + `skills/catalog.json` + optional `.vitepress/parts/skills/<name>.md`        | no, generated |
+| `skills/<name>/**`                                                                                                      | every other `.md` in the skill folder (references, demos, evals, Galaxy tools)                         | no, generated |
+| `guide/**`, `community/**`, `reference/commands`, `reference/package`                                                   | `docs/*.md`, root `*.md`, `examples/`, `commands/`, `clawbio/`, `templates/`, `.github/`               | no, generated |
+| `.vitepress/generated/*.json`                                                                                           | facts (pyproject.toml, catalog.json), skill index, sidebars, leaderboard (bench_runs/leaderboard.json) | no, generated |
+| `public/`                                                                                                               | decks, slides, images and data from docs.clawbio.ai, served as files                                   | yes           |
 
 `{{ facts.pythonMin }}`, `{{ facts.skillCount }}` and the other keys of
 `generated/facts.json` can be used in any page, code blocks included; they are filled at

@@ -5,9 +5,6 @@ cards1:
   - title: Authored skills in agentic pharmacogenomics
     details: 'Trust is engineered, and then checked. 8 AI models, 110 cases, 13,200 evaluations: authored skills 97.1% against 63.0% from memory and 55.5% with retrieved guidelines. (Published · Cell Genomics 2027)'
     link: /docs/research/agentic-pgx-benchmark
-  - title: Genomebook
-    details: Mendelian inheritance of behavioural traits in LLM agents. Simulated evolution across 100 generations with genetic drift, fitness selection, and social media behaviour. (Active · NMI submission)
-    link: /docs/research/genomebook
 ---
 
 <script setup lang="ts">
@@ -26,9 +23,8 @@ ClawBio is not just a skill library. It is the foundation for active research in
 
 ## Publications
 
-| Project                                         | Status         | Venue                       | Links                                                                                            |
-| ----------------------------------------------- | -------------- | --------------------------- | ------------------------------------------------------------------------------------------------ |
-| **Authored skills in agentic pharmacogenomics** | Published      | Cell Genomics               | [Paper](https://doi.org/10.1016/j.xgen.2026.101449) · [Summary](/research/agentic-pgx-benchmark) |
-| **Genomebook**                                  | Under revision | Nature Machine Intelligence | [Paper](/research/genomebook) · [Demo](/presentations/genomebook/demo.html)                      |
-| **HEIM**                                        | Under review   | Nature Health               | [Preprint](https://doi.org/10.1101/2024.11.25.24317897) · [Skill](/skills/equity-scorer)         |
-| **Bias Amplification Cascade**                  | Under revision | Communications Biology      | [GitHub](https://github.com/manuelcorpas/bias-amplification-cascade)                             |
+| Project                                         | Status         | Venue                  | Links                                                                                            |
+| ----------------------------------------------- | -------------- | ---------------------- | ------------------------------------------------------------------------------------------------ |
+| **Authored skills in agentic pharmacogenomics** | Published      | Cell Genomics          | [Paper](https://doi.org/10.1016/j.xgen.2026.101449) · [Summary](/research/agentic-pgx-benchmark) |
+| **HEIM**                                        | Under review   | Nature Health          | [Preprint](https://doi.org/10.1101/2024.11.25.24317897) · [Skill](/skills/equity-scorer)         |
+| **Bias Amplification Cascade**                  | Under revision | Communications Biology | [GitHub](https://github.com/manuelcorpas/bias-amplification-cascade)                             |

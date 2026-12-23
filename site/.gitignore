@@ -23,15 +23,12 @@ guide/concepts/
 guide/how-to/
 guide/notes/
 guide/examples/
-guide/genomebook/
 tutorials/telegram-bot.md
 benchmarks/atlas-preflight.md
 benchmarks/remediation-plan.md
-research/genomebook-report-v0.2.md
 reference/commands/
 reference/package/
 # Decks from the repository's slides/ folder (publishDecks() in generate.mts).
-public/presentations/genomebook/
 public/presentations/top-1-percent-ai-user/
 public/presentations/vc-pitch-2026/
 # The repository ignores every data/ folder; these are committed.

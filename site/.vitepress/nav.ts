@@ -168,11 +168,6 @@ export function navTree({ skills, skillCount, folders }: Inputs): NavSection[] {
           ['Research projects', '/docs/research/'],
           ['Agentic genomics', '/definitions/'],
           ['Authored skills in agentic pharmacogenomics', '/docs/research/agentic-pgx-benchmark'],
-          ['Genomebook', '/docs/research/genomebook'],
-          [
-            'Genomebook v0.2: Mendelian skill inheritance for LLM agent populations',
-            '/docs/research/genomebook-report-v0.2',
-          ],
         ]),
       ],
     },

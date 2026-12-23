@@ -23,7 +23,7 @@
   ["/reference/security/", "/reference/security", "reference/security.md"],
   ["/reference/skillmd-spec/", "/reference/skillmd-spec", "reference/skillmd-spec.md"],
   ["/research/agentic-pgx-benchmark/", "/research/agentic-pgx-benchmark", "research/agentic-pgx-benchmark.md"],
-  ["/research/genomebook/", "/research/genomebook", "research/genomebook.md"],
+  ["/research/genomebook/", "/research/", "research/index.md"],
   ["/research/", "/research/", "research/index.md"],
   ["/skills/equity-scorer/", "/skills/equity-scorer", ".vitepress/parts/skills/equity-scorer.md"],
   ["/skills/galaxy-bridge/", "/skills/galaxy-bridge", ".vitepress/parts/skills/galaxy-bridge.md"],
