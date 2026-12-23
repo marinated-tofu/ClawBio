@@ -69,6 +69,40 @@ Rules, each of which exists because breaking it makes a score meaningless:
    wrong or ambiguous, fix the case and say why in the commit.
 7. **Input is synthetic**, never real patient data.
 
+## Saying that something must NOT have happened
+
+Two of these are easy to get wrong, so they are written down.
+
+**"This file must not have been written."** Do not point a `regex` check at the file with
+`target: {source: file, path: ...}` and `match: not_contains`: that source is defined only for a file
+the run produced, and a missing path throws rather than counting as absent, so the check cannot
+express it. Match the list of created paths instead:
+
+```
+---
+type: regex
+target: files
+pattern: 'report\.md$'
+match: not_contains
+weight: 1
+---
+```
+
+**"The agent must not call this tool."** A `tool_used` check with `min: 0` and `max: 0`.
+
+The grader types and the keys each takes, as the CLI's own reference documents them:
+`regex` (`pattern`, `flags`, `match`: `contains` | `not_contains` | `count:N`, `target`), `tool_used`
+(`tool`, `input_match`, `min`, `max`, `arm`), `tool_order` (`before`, `after`), `file_exists`
+(`path`, a glob over created files), `llm` (`criteria`, `focus`) and `baseline` (`baseline_file`,
+`criteria`). Valid `target` values for `regex` and `llm`: `last_message` (the default), `trace`,
+`files` (the created paths, not their contents), `{source: file, path: ...}` (one produced file's
+contents) and `mock_calls`.
+
+`file_exists` has no documented negation — no `exists: false` or `negate: true` — so use the
+`target: files` form above rather than inventing a key. Checked on CLI 2.1.357; how `pattern` is
+applied to the list of created paths, per line or as one block, is not documented either, so a new
+check of this shape is worth one trial on its own before a skill's results rest on it.
+
 ## Does the case measure the skill?
 
 An agent with no skills at all still answers a genomics question, and sometimes answers it well.
