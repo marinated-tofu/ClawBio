@@ -14,6 +14,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+import re
 import shlex
 import sys
 from datetime import datetime, timezone
@@ -30,7 +32,7 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.checksums import sha256_file
-from clawbio.common.report import DISCLAIMER, write_result_json
+from clawbio.common.report import DISCLAIMER, skill_version, write_result_json
 from clawbio.common.reproducibility import (
     ReproCommand,
     ReproPath,
@@ -44,32 +46,22 @@ from clawbio.common.textio import write_text_lf_atomic
 # Constants
 # ---------------------------------------------------------------------------
 
-VERSION = "0.1.0"
+VERSION = skill_version(__file__)
 ALL_SKILLS = ["pharmgx", "nutrigx", "prs", "compare"]
+SKILL_TITLES = {"pharmgx": "Pharmacogenomics", "nutrigx": "Nutrition", "prs": "Disease Risk", "compare": "Ancestry"}
 
-# Cross-domain gene mapping: genes that appear in multiple skill contexts
+# Genes that both pharmgx and nutrigx genotype. PRS results name no genes, so no PRS overlap can be shown.
 CROSS_DOMAIN_GENES = {
-    "CYP1A2": {
-        "pharmgx": "Metabolizes clozapine, fluvoxamine, caffeine-containing drugs",
-        "nutrigx": "Caffeine metabolism — determines slow vs fast metabolizer status",
-    },
-    "CYP2D6": {
-        "pharmgx": "Major drug metabolizer — codeine, tramadol, TCAs, SSRIs",
-        "nutrigx": "May influence metabolism of dietary amines",
-    },
-    "APOE": {
-        "nutrigx": "Omega-3 and fat metabolism (APOE e2/e3/e4 status)",
-        "prs": "Risk factor for Alzheimer's disease and cardiovascular traits",
-    },
-    "FTO": {
-        "nutrigx": "Carbohydrate metabolism and satiety signalling",
-        "prs": "BMI and obesity polygenic risk",
-    },
-    "TCF7L2": {
-        "nutrigx": "Carbohydrate metabolism and insulin signalling",
-        "prs": "Type 2 diabetes polygenic risk",
-    },
+    "CYP1A2": {"pharmgx": "clozapine metabolism", "nutrigx": "caffeine metabolism"},
+    "MTHFR": {"pharmgx": "methotrexate", "nutrigx": "folate metabolism"},
 }
+
+DRUG_GROUPS = [
+    ("avoid", "🔴 Drugs to Avoid"),
+    ("caution", "🟡 Drugs Requiring Caution"),
+    ("standard", "🟢 Standard Use Drugs"),
+    ("indeterminate", "⚪ No Result: Genotype Data Insufficient"),
+]
 
 
 # ---------------------------------------------------------------------------
@@ -84,28 +76,71 @@ def load_profile(profile_path: str | Path) -> dict:
     Raises ValueError if the file is missing or invalid.
     """
     path = Path(profile_path)
-    if not path.exists():
+    if not path.is_file():
         raise ValueError(f"Profile not found: {path}")
-
-    data = json.loads(path.read_text())
-
-    # Validate minimum structure
-    if "metadata" not in data:
-        raise ValueError("Profile missing 'metadata' section")
-    if "genotypes" not in data:
-        raise ValueError("Profile missing 'genotypes' section")
-
-    # Ensure skill_results exists
-    if "skill_results" not in data:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError(
+            f"{path} is not a PatientProfile JSON file ({exc}). If it is a genotype file, run "
+            "`python clawbio.py run full-profile --input <file>` first and pass the profile that makes."
+        ) from exc
+    if not isinstance(data, dict):
+        raise ValueError("Profile must be a JSON object with 'metadata' and 'genotypes'. A genotype file is not a profile.")
+    for section in ("metadata", "genotypes"):
+        if section not in data:
+            raise ValueError(f"Profile missing '{section}' section")
+    if data.get("skill_results") is None:
         data["skill_results"] = {}
-
+    for section in ("metadata", "genotypes", "skill_results"):
+        if not isinstance(data[section], dict):
+            raise ValueError(f"Profile section '{section}' must be a JSON object")
     return data
+
+
+def failed_skills(profile: dict) -> list[str]:
+    """Skills whose stored result says that the run did not succeed."""
+    results = _dict(profile.get("skill_results"))
+    failed = []
+    for skill in ALL_SKILLS:
+        envelope = _dict(_dict(results.get(skill)).get("data"))
+        if envelope.get("ok") is False or str(envelope.get("status", "")).lower() in ("error", "failed"):
+            failed.append(skill)
+    return failed
 
 
 def get_completed_skills(profile: dict) -> list[str]:
     """Return list of skill names that have results in the profile."""
-    results = profile.get("skill_results", {})
-    return [s for s in ALL_SKILLS if s in results and results[s]]
+    results = _dict(profile.get("skill_results"))
+    failed = failed_skills(profile)
+    return [s for s in ALL_SKILLS if results.get(s) and s not in failed]
+
+
+def input_mismatches(profile: dict) -> list[str]:
+    """Skills whose result was computed from another file than this profile's genotypes.
+
+    Skills store a truncated SHA-256, so the shorter value is compared as a prefix.
+    """
+    own = _digest(_dict(profile.get("metadata")).get("checksum"))
+    if not own:
+        return []
+    mismatched = []
+    for skill in get_completed_skills(profile):
+        theirs = _digest(_get_nested(profile, "skill_results", skill, "data", "input_checksum"))
+        if theirs and not (own.startswith(theirs) or theirs.startswith(own)):
+            mismatched.append(skill)
+    return mismatched
+
+
+def profile_warnings(profile: dict) -> list[str]:
+    """Problems a reader must know before using the report."""
+    warnings = [
+        f"The {skill} result was computed from a different genotype file than this profile. It may belong to another "
+        f"person. Do not use it until {skill} has been run again on this profile."
+        for skill in input_mismatches(profile)
+    ]
+    warnings += [f"The {skill} run failed, so it has no result here." for skill in failed_skills(profile)]
+    return warnings
 
 
 def _get_prs_scores(results: dict) -> list[dict]:
@@ -120,10 +155,16 @@ def _get_prs_scores(results: dict) -> list[dict]:
         return []
     normalised = []
     for score in scores:
+        if not isinstance(score, dict):
+            continue
         row = dict(score)
+        row["raw_score"] = _number(row.get("raw_score"))
+        row["percentile"] = _number(row.get("percentile"), 0, 100)
+        if row["percentile"] is None:
+            row["risk_category"] = None
         scope = row.get("interpretation_scope")
         assessment = row.get("evidence_assessment")
-        if scope == "synthetic_demo_only":
+        if scope == "synthetic_demo_only" or (scope is None and assessment is None and _is_curated_panel(row)):
             row["_evidence_scope"] = "illustrative"
             row["risk_category"] = "Illustrative only"
         elif scope is not None or assessment is not None:
@@ -132,14 +173,26 @@ def _get_prs_scores(results: dict) -> list[dict]:
             row["percentile"] = None
             row["risk_category"] = "Withheld"
             if isinstance(assessment, dict) and scope == "research_percentile":
-                pct = assessment.get("percentile")
-                if (assessment.get("status") == "supported"
-                        and type(pct) in (int, float) and 0 <= pct <= 100):
+                pct = _number(assessment.get("percentile"), 0, 100)
+                if assessment.get("status") == "supported" and pct is not None:
                     row["_evidence_scope"] = "research"
                     row["percentile"] = pct
                     row["risk_category"] = "Research only"
         normalised.append(row)
     return normalised
+
+
+def _is_curated_panel(score: dict) -> bool:
+    return bool(score.get("curated_demo_panel") or score.get("curated_panel_id")
+                or str(score.get("score_id", "")).startswith("CLAWBIO-"))
+
+
+def _drug_groups(pgx: dict) -> list[tuple[str, str, list[dict]]]:
+    """(key, title, drugs) for every classification, including any this report does not know."""
+    recs = _dict(pgx.get("drug_recommendations"))
+    titles = DRUG_GROUPS + [(key, f"⚪ Other Classification: {_cell(key)}") for key in recs
+                            if key not in dict(DRUG_GROUPS)]
+    return [(key, title, [d for d in _list(recs.get(key)) if isinstance(d, dict)]) for key, title in titles]
 
 
 # ---------------------------------------------------------------------------
@@ -150,403 +203,279 @@ def _get_prs_scores(results: dict) -> list[dict]:
 def render_executive_summary(profile: dict) -> str:
     """Generate bullet-point executive summary of all available results."""
     lines = ["## Executive Summary", ""]
-    results = profile.get("skill_results", {})
-    completed = get_completed_skills(profile)
-
-    # Pharmacogenomics summary
-    pharmgx = _get_nested(results, "pharmgx", "data", "summary")
-    if pharmgx:
-        genes = pharmgx.get("genes_profiled", 0)
-        avoid = pharmgx.get("drugs_avoid", 0)
-        caution = pharmgx.get("drugs_caution", 0)
-        standard = pharmgx.get("drugs_standard", 0)
-        lines.append(
-            f"- **Pharmacogenomics**: {genes} genes profiled "
-            f"· {avoid} drugs to avoid · {caution} use with caution · {standard} standard use"
-        )
-    else:
-        lines.append("- **Pharmacogenomics**: Not yet assessed")
-
-    # PRS summary
-    scores = _get_prs_scores(results)
-    if scores:
-        trait_summaries = []
-        for score in scores:
-            trait = score.get("trait", "Unknown")
-            percentile = score.get("percentile")
-            category = score.get("risk_category", "")
-            scope = score.get("_evidence_scope")
-            if scope == "withheld":
-                trait_summaries.append(f"{trait}: interpretation withheld")
-            elif percentile is not None:
-                if scope in ("research", "illustrative"):
-                    trait_summaries.append(f"{trait}: {scope} percentile ({percentile:.0f}th)")
-                else:
-                    trait_summaries.append(f"{category} {trait} risk ({percentile:.0f}th percentile)")
-        if trait_summaries:
-            label = "Polygenic Scores" if any(s.get("_evidence_scope") for s in scores) else "Disease Risk"
-            lines.append(f"- **{label}**: {' · '.join(trait_summaries[:3])}")
-            if len(trait_summaries) > 3:
-                lines.append(f"  _(+{len(trait_summaries) - 3} more traits assessed)_")
+    results = _dict(profile.get("skill_results"))
+    renderers = {"pharmgx": _summarise_pharmgx, "prs": _summarise_prs, "nutrigx": _summarise_nutrigx,
+                 "compare": _summarise_compare}
+    completed, failed, mismatched = get_completed_skills(profile), failed_skills(profile), input_mismatches(profile)
+    for skill, summarise in renderers.items():
+        if skill in failed:
+            lines.append(f"- **{SKILL_TITLES[skill]}**: Not available, the run failed")
+            continue
+        text = summarise(results) if skill in completed else None
+        if text is None:
+            lines.append(f"- **{SKILL_TITLES[skill]}**: Not yet assessed")
         else:
-            lines.append("- **Disease Risk**: Scores computed but no summary available")
-    else:
-        lines.append("- **Disease Risk**: Not yet assessed")
-
-    # NutriGx summary
-    nutrigx = _get_nested(results, "nutrigx", "data", "summary")
-    if nutrigx:
-        domains = nutrigx.get("domains_assessed", 0)
-        elevated = nutrigx.get("elevated_domains", [])
-        moderate = nutrigx.get("moderate_domains", [])
-        highlights = []
-        if elevated:
-            highlights.append(f"elevated: {', '.join(elevated)}")
-        if moderate:
-            highlights.append(f"moderate: {', '.join(moderate)}")
-        detail = " · ".join(highlights) if highlights else "no elevated domains"
-        lines.append(f"- **Nutrition**: {domains} domains assessed · {detail}")
-    else:
-        lines.append("- **Nutrition**: Not yet assessed")
-
-    # Ancestry summary — handle both data formats
-    compare_data = _get_nested(results, "compare", "data", "data")
-    if compare_data:
-        ancestry = compare_data.get("ancestry_estimation", {})
-        if not ancestry:
-            ancestry_block = compare_data.get("ancestry", {})
-            if isinstance(ancestry_block, dict):
-                ancestry = ancestry_block.get("continental", {})
-        if ancestry:
-            numeric_pops = {k: v for k, v in ancestry.items() if isinstance(v, (int, float))}
-            if numeric_pops:
-                top_pop = max(numeric_pops.items(), key=lambda x: x[1])
-                lines.append(
-                    f"- **Ancestry**: Top component: {top_pop[0]} ({top_pop[1]:.1%})"
-                )
-            else:
-                lines.append("- **Ancestry**: Estimation available")
-        else:
-            ibs = compare_data.get("ibs_summary", {})
-            ibs_score = compare_data.get("ibs_score")
-            if ibs or ibs_score is not None:
-                lines.append("- **Ancestry**: IBS comparison completed")
-            else:
-                lines.append("- **Ancestry**: Results available")
-    else:
-        lines.append("- **Ancestry**: Not yet assessed")
-
+            lines.append(text + (" · ⚠️ from a different genotype file" if skill in mismatched else ""))
     lines.append("")
     return "\n".join(lines)
 
 
+def _summarise_pharmgx(results: dict) -> str | None:
+    summary = _dict(_get_nested(results, "pharmgx", "data", "summary"))
+    pgx = _dict(_get_nested(results, "pharmgx", "data", "data"))
+    if not summary and not pgx:
+        return None
+    counts = {key: len(drugs) for key, _, drugs in _drug_groups(pgx)}
+    if not any(counts.values()):  # older records keep only the counts
+        counts = {key: summary.get(f"drugs_{key}") for key, _ in DRUG_GROUPS}
+
+    def count(key: str) -> str:
+        value = _number(counts.get(key))
+        return "unknown number of" if value is None else str(int(value))
+
+    genes = _number(summary.get("genes_profiled"))
+    genes = len(_dict(pgx.get("gene_profiles"))) if genes is None else int(genes)
+    return (f"- **Pharmacogenomics**: {genes} genes profiled · {count('avoid')} drugs to avoid · "
+            f"{count('caution')} use with caution · {count('standard')} standard use · "
+            f"{count('indeterminate')} with no result (not a pass)")
+
+
+def _summarise_prs(results: dict) -> str | None:
+    scores = _get_prs_scores(results)
+    if not scores:
+        return None
+    parts = []
+    for score in scores:
+        trait, scope, percentile = _cell(score.get("trait") or "Unknown"), score.get("_evidence_scope"), score["percentile"]
+        if scope == "withheld":
+            parts.append(f"{trait}: interpretation withheld")
+        elif percentile is None:
+            parts.append(f"{trait}: no usable percentile")
+        elif scope:
+            parts.append(f"{trait}: {scope} percentile ({_percentile(percentile)})")
+        else:
+            parts.append(f"{_cell(score.get('risk_category'))} {trait} risk ({_percentile(percentile)} percentile)")
+    label = "Polygenic Scores" if any(s.get("_evidence_scope") for s in scores) else "Disease Risk"
+    return f"- **{label}**: {' · '.join(parts)}"
+
+
+def _summarise_nutrigx(results: dict) -> str | None:
+    summary = _dict(_get_nested(results, "nutrigx", "data", "summary"))
+    domains = _nutrition_domains(results)
+    if not summary and not domains:
+        return None
+    tested, panel = _number(summary.get("panel_snps_tested")), _number(summary.get("panel_size"))
+    snps = f" ({int(tested)} of {int(panel)} SNPs on this file)" if tested is not None and panel is not None else ""
+    if not domains:
+        return f"- **Nutrition**: domain scores not recorded{snps}"
+    scored = {name: info for name, info in domains.items() if _number(info.get("score")) is not None}
+    text = f"- **Nutrition**: {len(scored)} of {len(domains)} domains scored{snps}"
+    if not scored:
+        return text + " · no domain could be scored, which is not a normal result"
+    found = []
+    for category in ("Elevated", "Moderate"):
+        names = [_cell(n) for n, info in scored.items() if info.get("category") == category]
+        if names:
+            found.append(f"{category.lower()}: {', '.join(names)}")
+    return text + " · " + (" · ".join(found) if found else "none elevated among those scored")
+
+
+def _summarise_compare(results: dict) -> str | None:
+    compare = _dict(_get_nested(results, "compare", "data", "data"))
+    if not compare:
+        return None
+    ancestry, refusal = _ancestry(compare)
+    if ancestry:
+        name, share = max(ancestry.items(), key=lambda item: item[1])
+        return f"- **Ancestry**: Top component: {_cell(name)} ({share:.1%}), an estimate"
+    compared = "IBS comparison completed" if compare.get("ibs_summary") or "ibs_score" in compare else "Results available"
+    return f"- **Ancestry**: {compared}" + (", ancestry not estimated" if refusal else "")
+
+
 def find_cross_domain_insights(profile: dict) -> str:
-    """Identify genes/variants that appear across multiple skill results."""
+    """Genes with a usable call in both the medicine and the nutrition results."""
     lines = ["### Cross-Domain Insights", ""]
-    results = profile.get("skill_results", {})
-    completed = set(get_completed_skills(profile))
+    results = _dict(profile.get("skill_results"))
+    completed = get_completed_skills(profile)
     insights = []
-
-    # Check PGx gene profiles
-    pgx_genes = set()
-    gene_profiles = _get_nested(results, "pharmgx", "data", "data", "gene_profiles")
-    if gene_profiles:
-        pgx_genes = set(gene_profiles.keys())
-
-    # Check NutriGx SNP genes
-    nutrigx_genes = set()
-    snp_calls = _get_nested(results, "nutrigx", "data", "data", "snp_calls")
-    if snp_calls:
-        for rsid, call in snp_calls.items():
-            gene = call.get("gene", "")
-            if gene and call.get("status") == "found":
-                nutrigx_genes.add(gene)
-
-    # Find cross-domain genes actually present in results
-    for gene, domains in CROSS_DOMAIN_GENES.items():
-        present_in = []
-        details = []
-        if gene in pgx_genes and "pharmgx" in completed:
-            present_in.append("pharmgx")
-            gp = gene_profiles.get(gene, {})
-            phenotype = gp.get("phenotype", "")
-            details.append(f"PGx: {phenotype}" if phenotype else f"PGx: {domains.get('pharmgx', '')}")
-        if gene in nutrigx_genes and "nutrigx" in completed:
-            present_in.append("nutrigx")
-            details.append(f"Nutrition: {domains.get('nutrigx', '')}")
-        if len(present_in) >= 2:
-            insights.append(f"- **{gene}** appears in {' and '.join(present_in)}: {' | '.join(details)}")
-
-    if insights:
-        lines.extend(insights)
-    else:
-        lines.append("_No cross-domain gene overlaps detected in current results._")
-
+    genes = _dict(_get_nested(results, "pharmgx", "data", "data", "gene_profiles"))
+    calls = _dict(_get_nested(results, "nutrigx", "data", "data", "snp_calls"))
+    found = {c.get("gene") for c in calls.values()
+             if isinstance(c, dict) and c.get("status") == "found" and isinstance(c.get("gene"), str)}
+    if "pharmgx" in completed and "nutrigx" in completed:
+        for gene, use in CROSS_DOMAIN_GENES.items():
+            info = _dict(genes.get(gene))
+            phenotype = str(info.get("phenotype") or "")
+            uncalled = not phenotype or info.get("diplotype") == "NOT_TESTED" or "indeterminate" in phenotype.lower()
+            if gene in found and not uncalled:
+                insights.append(f"- **{gene}** appears in pharmgx and nutrigx: {_cell(phenotype)}. "
+                                f"Medicines: {use['pharmgx']}. Nutrition: {use['nutrigx']}.")
+    lines.extend(insights or ["_No cross-domain gene overlaps detected in current results._"])
     lines.append("")
     return "\n".join(lines)
 
 
 def render_pharmgx_section(profile: dict) -> str:
     """Render the pharmacogenomics section from profile data."""
-    results = profile.get("skill_results", {})
-    pgx = _get_nested(results, "pharmgx", "data", "data")
-
+    pgx = _section_data(profile, "pharmgx")
     if not pgx:
         return _missing_section(
             "Pharmacogenomics",
             "Run `clawbio.py run pharmgx --profile <your_profile.json>` to generate pharmacogenomic results.",
+            "pharmgx" in failed_skills(profile),
         )
 
     lines = ["## Pharmacogenomics", ""]
-
-    # Gene profile table
-    gene_profiles = pgx.get("gene_profiles", {})
+    gene_profiles = _dict(pgx.get("gene_profiles"))
     if gene_profiles:
-        lines.append("### Gene Profiles")
-        lines.append("")
-        lines.append("| Gene | Diplotype | Phenotype |")
-        lines.append("|------|-----------|-----------|")
+        lines += ["### Gene Profiles", "", "| Gene | Diplotype | Phenotype |", "|------|-----------|-----------|"]
         for gene, info in sorted(gene_profiles.items()):
-            diplotype = info.get("diplotype", "—")
-            phenotype = info.get("phenotype", "—")
-            lines.append(f"| {gene} | {diplotype} | {phenotype} |")
+            info = _dict(info)
+            lines.append(f"| {_cell(gene)} | {_cell(info.get('diplotype'))} | {_cell(info.get('phenotype'))} |")
         lines.append("")
 
-    # Drug recommendations by classification
-    drug_recs = pgx.get("drug_recommendations", {})
-    for classification in ["avoid", "caution", "standard"]:
-        drugs = drug_recs.get(classification, [])
+    groups = _drug_groups(pgx)
+    if not any(drugs for _, _, drugs in groups):
+        lines += ["_No drug results are recorded. This does not mean that every medicine is suitable._", ""]
+    for key, title, drugs in groups:
         if not drugs:
             continue
-
-        header_map = {
-            "avoid": "Drugs to Avoid",
-            "caution": "Drugs Requiring Caution",
-            "standard": "Standard Use Drugs",
-        }
-        emoji_map = {
-            "avoid": "🔴",
-            "caution": "🟡",
-            "standard": "🟢",
-        }
-
-        lines.append(f"### {emoji_map[classification]} {header_map[classification]} ({len(drugs)})")
-        lines.append("")
-        lines.append("| Drug | Brand | Class | Gene | Recommendation |")
-        lines.append("|------|-------|-------|------|----------------|")
+        lines += [f"### {title} ({len(drugs)})", ""]
+        if key not in ("avoid", "caution", "standard"):
+            lines += ["This is not a pass. The file could not answer for these drugs. A clinical test can.", ""]
+        lines += ["| Drug | Brand | Class | Gene | Recommendation |", "|------|-------|-------|------|----------------|"]
+        fallback = "No result" if key == "indeterminate" else None
         for drug in drugs:
-            lines.append(
-                f"| {drug.get('drug', '—')} "
-                f"| {drug.get('brand', '—')} "
-                f"| {drug.get('class', '—')} "
-                f"| {drug.get('gene', '—')} "
-                f"| {drug.get('recommendation', '—')} |"
-            )
+            cells = [drug.get("drug"), drug.get("brand"), drug.get("class"), drug.get("gene"),
+                     drug.get("recommendation") or fallback]
+            lines.append("| " + " | ".join(_cell(c) for c in cells) + " |")
         lines.append("")
-
+    if any(drugs for key, _, drugs in groups if key in ("avoid", "caution")):
+        lines += ["> Do not stop or change a medicine because of this table. Ask the prescriber, and confirm the "
+                  "genotype with a clinical test first.", ""]
     return "\n".join(lines)
 
 
 def render_prs_section(profile: dict) -> str:
     """Render the polygenic risk scores section from profile data."""
-    results = profile.get("skill_results", {})
-    prs = _get_nested(results, "prs", "data", "data")
-
-    if not prs:
+    if not _section_data(profile, "prs"):
         return _missing_section(
             "Polygenic Risk Scores",
             "Run `clawbio.py run prs --profile <your_profile.json>` to calculate polygenic risk scores.",
+            "prs" in failed_skills(profile),
         )
 
     lines = ["## Polygenic Risk Scores", ""]
+    scores = _get_prs_scores(_dict(profile.get("skill_results")))
+    if not scores:
+        lines += ["_PRS results present but no individual scores found._", ""]
+        return "\n".join(lines)
 
-    scores = _get_prs_scores(results)
-    if scores:
-        has_curated_panels = any(
-            score.get("curated_demo_panel")
-            or score.get("curated_panel_id")
-            or str(score.get("score_id", "")).startswith("CLAWBIO-")
-            for score in scores
-        )
-        if has_curated_panels:
-            lines.append(
-                "> **Curated demo panel**: `CLAWBIO-*` rows are illustrative "
-                "ClawBio panels, not a PGS Catalog score. They use approximate "
-                "weights and must not be presented as a published PRS result."
-            )
+    if any(_is_curated_panel(score) for score in scores):
+        lines += ["> **Curated demo panel**: `CLAWBIO-*` rows are illustrative "
+                  "ClawBio panels, not a PGS Catalog score. They use approximate "
+                  "weights and must not be presented as a published PRS result.", ""]
+    lines += ["| Score ID | Trait | Raw Score | Percentile | Risk Category |",
+              "|----------|-------|-----------|------------|---------------|"]
+    for score in scores:
+        raw, percentile = score["raw_score"], score["percentile"]
+        lines.append(f"| {_score_id(score)} | {_cell(score.get('trait'))} | {'—' if raw is None else f'{raw:.4f}'} "
+                     f"| {'—' if percentile is None else _percentile(percentile)} | {_cell(score.get('risk_category'))} |")
+    lines.append("")
+
+    for score in scores:
+        scope, trait = score.get("_evidence_scope"), _cell(score.get("trait") or "Unknown")
+        if scope:
+            label = {"withheld": "Interpretation withheld", "research": "Research percentile only",
+                     "illustrative": "Illustrative synthetic result"}[scope]
+            lines.append(f"> **{label}**: {trait}. No individual disease-risk conclusion.")
+            reasons = _list(_dict(score.get("evidence_assessment")).get("reasons"))
+            codes = [_cell(r.get("code")) for r in reasons if isinstance(r, dict) and r.get("code")]
+            if scope == "withheld" and codes:
+                lines.append("> Evidence reasons: " + ", ".join(codes))
             lines.append("")
-
-        lines.append("| Score ID | Trait | Raw Score | Percentile | Risk Category |")
-        lines.append("|----------|-------|-----------|------------|---------------|")
-        for score in scores:
-            score_id = (
-                score.get("score_id")
-                or score.get("curated_panel_id")
-                or score.get("pgs_id")
-                or "—"
-            )
-            trait = score.get("trait", "—")
-            raw = score.get("raw_score")
-            raw_str = f"{raw:.4f}" if raw is not None else "—"
-            percentile = score.get("percentile")
-            pct_str = f"{percentile:.0f}th" if percentile is not None else "—"
-            category = score.get("risk_category", "—")
-            lines.append(f"| {score_id} | {trait} | {raw_str} | {pct_str} | {category} |")
-        lines.append("")
-
-        # Per-trait detail
-        for score in scores:
-            scope = score.get("_evidence_scope")
-            if scope:
-                label = {"withheld": "Interpretation withheld", "research": "Research percentile only",
-                         "illustrative": "Illustrative synthetic result"}[scope]
-                lines.append(f"> **{label}**: {score.get('trait', 'Unknown')}. No individual disease-risk conclusion.")
-                assessment = score.get("evidence_assessment")
-                if scope == "withheld" and isinstance(assessment, dict):
-                    codes = [str(reason.get("code", "")) for reason in assessment.get("reasons", [])
-                             if isinstance(reason, dict)]
-                    if codes:
-                        lines.append("> Evidence reasons: " + ", ".join(codes))
-                lines.append("")
-                continue
-            percentile = score.get("percentile")
-            if percentile is not None and percentile >= 90:
-                trait = score.get("trait", "Unknown")
-                score_id = (
-                    score.get("score_id")
-                    or score.get("curated_panel_id")
-                    or score.get("pgs_id")
-                    or ""
-                )
-                lines.append(
-                    f"> **Elevated risk**: {trait} at {percentile:.0f}th percentile ({score_id}). "
-                    f"This is a statistical association, not a diagnosis."
-                )
-                lines.append("")
-    else:
-        lines.append("_PRS results present but no individual scores found._")
-        lines.append("")
-
+        elif score["percentile"] is not None and score["percentile"] >= 90:
+            lines += [f"> **Elevated risk**: {trait} at {_percentile(score['percentile'])} percentile "
+                      f"({_score_id(score)}). This is a statistical association, not a diagnosis.", ""]
     return "\n".join(lines)
 
 
 def render_nutrigx_section(profile: dict) -> str:
     """Render the nutrigenomics section from profile data."""
-    results = profile.get("skill_results", {})
-    nutrigx = _get_nested(results, "nutrigx", "data", "data")
-
-    if not nutrigx:
+    if not _section_data(profile, "nutrigx"):
         return _missing_section(
             "Nutrigenomics",
             "Run `clawbio.py run nutrigx --profile <your_profile.json>` to generate nutrigenomic results.",
+            "nutrigx" in failed_skills(profile),
         )
 
     lines = ["## Nutrigenomics", ""]
-
-    risk_scores = nutrigx.get("risk_scores", {})
-    if risk_scores:
-        lines.append("### Domain Risk Assessment")
-        lines.append("")
-        lines.append("| Domain | Score | Category | Coverage |")
-        lines.append("|--------|-------|----------|----------|")
-        for domain, info in sorted(risk_scores.items()):
-            score = info.get("score")
-            score_str = f"{score:.1f}" if score is not None else "—"
-            category = info.get("category", "Unknown")
-            coverage = info.get("coverage", "—")
-            display_domain = domain.replace("_", " ").title()
-            lines.append(f"| {display_domain} | {score_str} | {category} | {coverage} |")
-        lines.append("")
-
-        # Highlight domains with data
-        assessed = [d for d, info in risk_scores.items() if info.get("score") is not None]
-        unknown = [d for d, info in risk_scores.items() if info.get("category") == "Unknown"]
-        if unknown:
-            lines.append(
-                f"_Note: {len(unknown)} of {len(risk_scores)} domains lack sufficient SNP coverage. "
-                f"A broader genotyping panel would improve coverage._"
-            )
-            lines.append("")
-
+    domains = _nutrition_domains(_dict(profile.get("skill_results")))
+    if not domains:
+        lines += ["_No domain scores are recorded._", ""]
+        return "\n".join(lines)
+    lines += ["### Domain Risk Assessment", "", "| Domain | Score | Category | Coverage |",
+              "|--------|-------|----------|----------|"]
+    unscored = 0
+    for domain, info in sorted(domains.items()):
+        score = _number(info.get("score"))
+        unscored += score is None
+        lines.append(f"| {_cell(domain).replace('_', ' ').title()} | {'—' if score is None else f'{score:.1f}'} "
+                     f"| {'Unknown' if score is None else _cell(info.get('category'))} | {_cell(info.get('coverage'))} |")
+    lines.append("")
+    if unscored:
+        lines += [f"_Note: {unscored} of {len(domains)} domains lack sufficient SNP coverage. Unknown is not normal. "
+                  f"A broader genotyping panel would improve coverage._", ""]
     return "\n".join(lines)
 
 
 def render_ancestry_section(profile: dict) -> str:
     """Render the ancestry & relatedness section from profile data."""
-    results = profile.get("skill_results", {})
-    compare = _get_nested(results, "compare", "data", "data")
-
+    compare = _section_data(profile, "compare")
     if not compare:
         return _missing_section(
             "Ancestry & Relatedness",
             "Run `clawbio.py run compare --profile <your_profile.json>` to generate ancestry results.",
+            "compare" in failed_skills(profile),
         )
 
     lines = ["## Ancestry & Relatedness", ""]
-
-    # IBS summary — handle both formats:
-    # Format A (genome-compare v2): ibs_summary.{total_snps_compared, ibs2_count, ...}
-    # Format B (genome-compare v1): {ibs_score, n_overlap, n_concordant}
-    ibs = compare.get("ibs_summary", {})
+    summary = _dict(_get_nested(profile, "skill_results", "compare", "data", "summary"))
+    ibs = _dict(compare.get("ibs_summary"))
+    score = _number(compare.get("ibs_score"), 0, 1)
     if ibs:
-        lines.append("### Identity-by-State (IBS) Comparison")
+        lines += ["### Identity-by-State (IBS) Comparison", "", f"- **SNPs compared**: {_count(ibs.get('total_snps_compared'))}"]
+        for key, title in (("ibs2", "IBS2 (identical genotypes)"), ("ibs1", "IBS1 (one allele shared)"),
+                           ("ibs0", "IBS0 (no alleles shared)")):
+            share = _number(ibs.get(f"{key}_proportion"), 0, 1)
+            if ibs.get(f"{key}_count") is not None:
+                lines.append(f"- **{title}**: {_count(ibs[f'{key}_count'])}" + ("" if share is None else f" ({share:.1%})"))
         lines.append("")
-        total = ibs.get("total_snps_compared", 0)
-        shared = ibs.get("ibs2_count", 0)
-        ibs2_pct = ibs.get("ibs2_proportion", 0)
-        lines.append(f"- **SNPs compared**: {total:,}")
-        lines.append(f"- **IBS2 (identical genotypes)**: {shared:,} ({ibs2_pct:.1%})")
-        ibs1 = ibs.get("ibs1_count", 0)
-        ibs1_pct = ibs.get("ibs1_proportion", 0)
-        if ibs1:
-            lines.append(f"- **IBS1 (one allele shared)**: {ibs1:,} ({ibs1_pct:.1%})")
-        ibs0 = ibs.get("ibs0_count", 0)
-        ibs0_pct = ibs.get("ibs0_proportion", 0)
-        if ibs0:
-            lines.append(f"- **IBS0 (no alleles shared)**: {ibs0:,} ({ibs0_pct:.1%})")
-        lines.append("")
-    elif "ibs_score" in compare:
-        # Format B: simple IBS score
-        lines.append("### Identity-by-State (IBS) Comparison")
-        lines.append("")
-        ibs_score = compare.get("ibs_score", 0)
-        n_overlap = compare.get("n_overlap", 0)
-        n_concordant = compare.get("n_concordant", 0)
-        lines.append(f"- **IBS score**: {ibs_score:.4f}")
-        lines.append(f"- **Overlapping SNPs**: {n_overlap:,}")
-        lines.append(f"- **Concordant genotypes**: {n_concordant:,}")
-        lines.append("")
+    elif score is not None:
+        # genome-compare writes the score to `data` and the SNP counts to `summary`.
+        def snps(key: str) -> str:
+            return _count(compare.get(key) if compare.get(key) is not None else summary.get(key))
 
-    # Ancestry estimation — handle both formats:
-    # Format A: ancestry_estimation.{population: proportion}
-    # Format B: ancestry.continental.{AFR, EUR, EAS, SAS, AMR}
-    ancestry = compare.get("ancestry_estimation", {})
-    if not ancestry:
-        # Try format B
-        ancestry_block = compare.get("ancestry", {})
-        if isinstance(ancestry_block, dict):
-            ancestry = ancestry_block.get("continental", {})
+        lines += ["### Identity-by-State (IBS) Comparison", "", f"- **IBS score**: {score:.4f}",
+                  f"- **Overlapping SNPs**: {snps('n_overlap')}", f"- **Concordant genotypes**: {snps('n_concordant')}", ""]
+    kinship = _dict(compare.get("kinship"))
+    if kinship.get("relationship"):
+        lines += [f"- **Relationship to the reference genome**: {_cell(kinship['relationship'])} "
+                  f"(based on {_count(kinship.get('n_sites'))} SNPs)", ""]
+
+    ancestry, refusal = _ancestry(compare)
     if ancestry:
-        lines.append("### Ancestry Estimation")
+        lines += ["### Ancestry Estimation", "", "| Population | Proportion |", "|------------|------------|"]
+        lines += [f"| {_cell(pop)} | {share:.1%} |" for pop, share in sorted(ancestry.items(), key=lambda x: -x[1])]
         lines.append("")
-        lines.append("| Population | Proportion |")
-        lines.append("|------------|------------|")
-        for pop, proportion in sorted(ancestry.items(), key=lambda x: -x[1]):
-            if isinstance(proportion, (int, float)):
-                lines.append(f"| {pop} | {proportion:.1%} |")
-        lines.append("")
+    elif refusal:
+        lines += ["### Ancestry Estimation", "", f"_Not estimated._ {refusal}", ""]
 
-    # Reference comparison
-    ref = compare.get("reference_comparison", {})
+    ref = _dict(compare.get("reference_comparison"))
     if ref:
-        ref_name = ref.get("reference_name", "Reference")
-        lines.append(f"### Comparison to {ref_name}")
+        lines += [f"### Comparison to {_cell(ref.get('reference_name') or 'Reference')}", ""]
+        lines += [f"- **{_cell(k).replace('_', ' ').title()}**: {_cell(v)}" for k, v in ref.items() if k != "reference_name"]
         lines.append("")
-        for key, val in ref.items():
-            if key != "reference_name":
-                lines.append(f"- **{key.replace('_', ' ').title()}**: {val}")
-        lines.append("")
-
     return "\n".join(lines)
 
 
@@ -557,64 +486,44 @@ def render_ancestry_section(profile: dict) -> str:
 
 def generate_profile_report(profile: dict) -> str:
     """Combine all sections into a unified profile report."""
-    meta = profile.get("metadata", {})
-    patient_id = meta.get("patient_id", "Unknown")
-    genotype_count = len(profile.get("genotypes", {}))
-    completed = get_completed_skills(profile)
+    meta = _dict(profile.get("metadata"))
+    completed, failed = get_completed_skills(profile), failed_skills(profile)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    # Header
-    lines = [
-        "# Your Genomic Profile",
-        "",
-        f"**Patient ID**: {patient_id}  |  **Date**: {now}  |  **SNPs**: {genotype_count}",
+    lines = ["# Your Genomic Profile", ""]
+    if meta.get("synthetic") is True:
+        lines += ["> **SYNTHETIC DEMO DATA.** This is not a real person, and nothing below applies to you.", ""]
+    lines += [
+        f"**Patient ID**: {_cell(meta.get('patient_id') or 'Unknown')}  |  **Date**: {now}  |  "
+        f"**SNPs**: {len(_dict(profile.get('genotypes')))}",
         f"**Skills completed**: {', '.join(completed) if completed else 'none'} ({len(completed)} of {len(ALL_SKILLS)})",
         "",
-        "---",
-        "",
     ]
-
-    # Executive summary
-    lines.append(render_executive_summary(profile))
+    for warning in profile_warnings(profile):
+        lines += [f"> ⚠️ **Warning**: {warning}", ""]
+    lines += ["---", "", render_executive_summary(profile)]
 
     # Cross-domain insights (only if 2+ skills completed)
     if len(completed) >= 2:
         lines.append(find_cross_domain_insights(profile))
+    lines += ["---", "", render_pharmgx_section(profile), render_prs_section(profile), render_nutrigx_section(profile),
+              render_ancestry_section(profile)]
 
-    lines.append("---")
-    lines.append("")
-
-    # Skill sections
-    lines.append(render_pharmgx_section(profile))
-    lines.append(render_prs_section(profile))
-    lines.append(render_nutrigx_section(profile))
-    lines.append(render_ancestry_section(profile))
-
-    # Methods and disclaimer
-    lines.extend([
-        "---",
-        "",
-        "## Methods",
-        "",
-        "This report was generated by the ClawBio Profile Report skill (v{version}). "
+    lines += [
+        "---", "", "## Methods", "",
+        f"This report was generated by the ClawBio Profile Report skill (v{VERSION}). "
         "Results are synthesized from previously computed skill outputs stored in the "
-        "PatientProfile JSON. No re-computation was performed.".format(version=VERSION),
-        "",
-        "**Skills used**:",
-    ])
+        "PatientProfile JSON. No re-computation was performed.",
+        "", "**Skills used**:",
+    ]
     for skill in ALL_SKILLS:
-        status = "completed" if skill in completed else "not run"
+        entry = _dict(_dict(profile.get("skill_results")).get(skill))
+        version = _dict(entry.get("data")).get("version")
+        status = "run failed" if skill in failed else "not run"
+        if skill in completed:
+            status = f"completed (v{_cell(version)}, run {_cell(str(entry.get('run_at') or '')[:10])})"
         lines.append(f"- `{skill}`: {status}")
-    lines.extend([
-        "",
-        "---",
-        "",
-        "## Disclaimer",
-        "",
-        f"*{DISCLAIMER}*",
-        "",
-    ])
-
+    lines += ["", "---", "", "## Disclaimer", "", f"*{DISCLAIMER}*", ""]
     return "\n".join(lines)
 
 
@@ -634,11 +543,80 @@ def _get_nested(d: dict, *keys: str) -> Any:
     return d
 
 
-def _missing_section(title: str, instruction: str) -> str:
+def _dict(value: Any) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _list(value: Any) -> list:
+    return value if isinstance(value, list) else []
+
+
+def _number(value: Any, low: float = -math.inf, high: float = math.inf) -> float | None:
+    """The value if it is a finite number in range, else None. JSON from Python can hold NaN."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return value if math.isfinite(value) and low <= value <= high else None
+
+
+def _count(value: Any) -> str:
+    number = _number(value, 0)
+    return "not recorded" if number is None else f"{int(number):,}"
+
+
+def _cell(value: Any) -> str:
+    """One line of markdown-table-safe text."""
+    text = " ".join(str(value).split()).replace("|", "\\|") if value is not None else ""
+    return text or "—"
+
+
+def _digest(value: Any) -> str:
+    """Hex digest without its 'sha256:' prefix, or '' when it is too short to identify a file."""
+    text = str(value or "").lower().removeprefix("sha256:")
+    return text if re.fullmatch(r"[0-9a-f]{16,64}", text) else ""
+
+
+def ordinal(n: int) -> str:
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def _percentile(value: float) -> str:
+    """1st to 99th: a percentile rank never puts a person above everyone or below everyone."""
+    return ordinal(max(1, min(99, round(value))))
+
+
+def _score_id(score: dict) -> str:
+    return _cell(score.get("score_id") or score.get("curated_panel_id") or score.get("pgs_id"))
+
+
+def _section_data(profile: dict, skill: str) -> dict:
+    if skill not in get_completed_skills(profile):
+        return {}
+    return _dict(_get_nested(profile, "skill_results", skill, "data", "data"))
+
+
+def _nutrition_domains(results: dict) -> dict[str, dict]:
+    scores = _dict(_get_nested(results, "nutrigx", "data", "data", "risk_scores"))
+    return {name: info for name, info in scores.items() if isinstance(info, dict)}
+
+
+def _ancestry(compare: dict) -> tuple[dict[str, float], str]:
+    """(population shares, reason they are missing). genome-compare can refuse to estimate."""
+    block = _dict(compare.get("ancestry"))
+    shares = _dict(compare.get("ancestry_estimation")) or _dict(block.get("continental"))
+    shares = {pop: s for pop, s in shares.items() if _number(s, 0, 1) is not None}
+    if shares or not block:
+        return shares, ""
+    reason = str(block.get("method") or "genome-compare gave no estimate.").removeprefix("not estimated: ")
+    return {}, _cell(reason)
+
+
+def _missing_section(title: str, instruction: str, failed: bool = False) -> str:
     """Generate a placeholder section for a skill that hasn't been run."""
+    state = "_Not available: the run failed._" if failed else "_Not yet assessed._"
     return f"""## {title}
 
-_Not yet assessed._ {instruction}
+{state} {instruction}
 
 """
 
@@ -656,12 +634,13 @@ def build_demo_profile() -> dict:
     """
     demo_path = _SCRIPT_DIR / "demo_full_profile.json"
     if demo_path.exists():
-        return json.loads(demo_path.read_text())
+        return json.loads(demo_path.read_text(encoding="utf-8"))
 
     # Fallback: try DEMO001.json
     demo001 = _PROJECT_ROOT / "profiles" / "DEMO001.json"
     if demo001.exists():
-        profile = json.loads(demo001.read_text())
+        profile = json.loads(demo001.read_text(encoding="utf-8"))
+        profile["metadata"]["synthetic"] = True
         # Add synthetic PRS if missing
         if "prs" not in profile.get("skill_results", {}):
             profile["skill_results"]["prs"] = _synthetic_prs()
@@ -837,6 +816,7 @@ def _minimal_demo_profile() -> dict:
             "patient_id": "DEMO001",
             "input_file": "demo_patient.txt",
             "checksum": "demo",
+            "synthetic": True,
             "upload_date": datetime.now(timezone.utc).isoformat(),
         },
         "genotypes": {f"rs{i}": {"chrom": "1", "pos": i * 1000, "genotype": "AG"} for i in range(1, 31)},
@@ -896,8 +876,8 @@ def main() -> None:
         description="Profile Report — unified personal genomic profile report",
     )
     parser.add_argument(
-        "--profile", "-p",
-        help="Path to PatientProfile JSON file",
+        "--profile", "-p", "--input", dest="profile",
+        help="Path to PatientProfile JSON file (not a genotype file)",
     )
     parser.add_argument(
         "--output", "-o",
@@ -922,7 +902,11 @@ def main() -> None:
         profile_path = demo_file if demo_file.exists() else None
     else:
         print(f"Loading profile: {args.profile}")
-        profile = load_profile(args.profile)
+        try:
+            profile = load_profile(args.profile)
+        except (ValueError, OSError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
         profile_path = Path(args.profile).resolve()
 
     if profile_path is not None:
@@ -945,13 +929,16 @@ def main() -> None:
     print(f"Patient: {patient_id} | Skills completed: {completed}")
 
     report_md = generate_profile_report(profile)
+    warnings = profile_warnings(profile)
+    for warning in warnings:
+        print(f"WARNING: {warning}", file=sys.stderr)
 
     # Write output
     out_dir = Path(args.output)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     report_path = out_dir / "profile_report.md"
-    report_path.write_text(report_md)
+    report_path.write_text(report_md, encoding="utf-8")
     print(f"Report written: {report_path}")
 
     # Write result.json
@@ -969,6 +956,8 @@ def main() -> None:
             "report_file": "profile_report.md",
             "skills_completed": completed,
             "skills_missing": [s for s in ALL_SKILLS if s not in completed],
+            "skills_failed": failed_skills(profile),
+            "warnings": warnings,
         },
         input_checksum=inputs["input_sha256"],
     )

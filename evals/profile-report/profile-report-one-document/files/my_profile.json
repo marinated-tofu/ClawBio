@@ -1,0 +1,1155 @@
+{
+ "metadata": {
+  "patient_id": "SYN-01",
+  "input_file": "synthetic_array.txt",
+  "checksum": "7ec1d5d34b7f9008a90006247945443e36fa516230908159b53bce947aa2aa11",
+  "upload_date": "2026-12-23T11:23:37.190478+00:00"
+ },
+ "genotypes": {
+  "rs4244285": {
+   "chrom": "10",
+   "pos": 96541616,
+   "genotype": "AG",
+   "allele1": "A",
+   "allele2": "G"
+  },
+  "rs4986893": {
+   "chrom": "10",
+   "pos": 96540410,
+   "genotype": "GG",
+   "allele1": "G",
+   "allele2": "G"
+  },
+  "rs12248560": {
+   "chrom": "10",
+   "pos": 96522463,
+   "genotype": "CT",
+   "allele1": "C",
+   "allele2": "T"
+  },
+  "rs3892097": {
+   "chrom": "22",
+   "pos": 42524947,
+   "genotype": "CC",
+   "allele1": "C",
+   "allele2": "C"
+  },
+  "rs16947": {
+   "chrom": "22",
+   "pos": 42523943,
+   "genotype": "AG",
+   "allele1": "A",
+   "allele2": "G"
+  },
+  "rs1065852": {
+   "chrom": "22",
+   "pos": 42526694,
+   "genotype": "CC",
+   "allele1": "C",
+   "allele2": "C"
+  },
+  "rs28371725": {
+   "chrom": "22",
+   "pos": 42524175,
+   "genotype": "CT",
+   "allele1": "C",
+   "allele2": "T"
+  },
+  "rs1799853": {
+   "chrom": "10",
+   "pos": 96702047,
+   "genotype": "CT",
+   "allele1": "C",
+   "allele2": "T"
+  },
+  "rs1057910": {
+   "chrom": "10",
+   "pos": 96741053,
+   "genotype": "AA",
+   "allele1": "A",
+   "allele2": "A"
+  },
+  "rs9923231": {
+   "chrom": "16",
+   "pos": 31107689,
+   "genotype": "TT",
+   "allele1": "T",
+   "allele2": "T"
+  },
+  "rs4149056": {
+   "chrom": "12",
+   "pos": 21331549,
+   "genotype": "CC",
+   "allele1": "C",
+   "allele2": "C"
+  },
+  "rs3918290": {
+   "chrom": "1",
+   "pos": 97915614,
+   "genotype": "CC",
+   "allele1": "C",
+   "allele2": "C"
+  },
+  "rs67376798": {
+   "chrom": "1",
+   "pos": 97981395,
+   "genotype": "TT",
+   "allele1": "T",
+   "allele2": "T"
+  },
+  "rs1800460": {
+   "chrom": "6",
+   "pos": 18130918,
+   "genotype": "CC",
+   "allele1": "C",
+   "allele2": "C"
+  },
+  "rs1142345": {
+   "chrom": "6",
+   "pos": 18139228,
+   "genotype": "AA",
+   "allele1": "A",
+   "allele2": "A"
+  },
+  "rs4148323": {
+   "chrom": "2",
+   "pos": 234669144,
+   "genotype": "GG",
+   "allele1": "G",
+   "allele2": "G"
+  },
+  "rs776746": {
+   "chrom": "7",
+   "pos": 99672916,
+   "genotype": "GG",
+   "allele1": "G",
+   "allele2": "G"
+  },
+  "rs3745274": {
+   "chrom": "19",
+   "pos": 41512841,
+   "genotype": "GT",
+   "allele1": "G",
+   "allele2": "T"
+  },
+  "rs116855232": {
+   "chrom": "13",
+   "pos": 48611703,
+   "genotype": "CC",
+   "allele1": "C",
+   "allele2": "C"
+  },
+  "rs762551": {
+   "chrom": "15",
+   "pos": 75041917,
+   "genotype": "AC",
+   "allele1": "A",
+   "allele2": "C"
+  },
+  "rs2069514": {
+   "chrom": "15",
+   "pos": 75044934,
+   "genotype": "GG",
+   "allele1": "G",
+   "allele2": "G"
+  },
+  "rs1801133": {
+   "chrom": "1",
+   "pos": 11856378,
+   "genotype": "GG",
+   "allele1": "G",
+   "allele2": "G"
+  },
+  "rs1801131": {
+   "chrom": "1",
+   "pos": 11854476,
+   "genotype": "GT",
+   "allele1": "G",
+   "allele2": "T"
+  }
+ },
+ "ancestry": null,
+ "skill_results": {
+  "pharmgx": {
+   "run_at": "2026-12-23T11:23:45.135048+00:00",
+   "data": {
+    "skill": "pharmgx",
+    "version": "0.2.0",
+    "completed_at": "2026-12-23T11:23:44.881050+00:00",
+    "input_checksum": "sha256:7ec1d5d34b7f9008",
+    "datasets": [
+     {
+      "namespace": "https://api.cpicpgx.org",
+      "name": "diplotype_phenotype",
+      "version": "2026-10-05"
+     },
+     {
+      "namespace": "https://files.cpicpgx.org",
+      "name": "DPYD_Diplotype_Phenotype_Table.xlsx",
+      "version": "2026-08-07"
+     }
+    ],
+    "summary": {
+     "total_snps_in_file": 23,
+     "pgx_snps_found": 23,
+     "pgx_snps_total": 33,
+     "genes_profiled": 13,
+     "drugs_assessed": 59,
+     "drugs_standard": 29,
+     "drugs_caution": 11,
+     "drugs_avoid": 2,
+     "drugs_indeterminate": 17,
+     "clinpgx_enriched": 0
+    },
+    "data": {
+     "gene_profiles": {
+      "CYP2C19": {
+       "diplotype": "Indeterminate (phase ambiguity: *2(rs4244285) + *17(rs12248560))",
+       "phenotype": "Indeterminate (phase ambiguity: *2(rs4244285) + *17(rs12248560))"
+      },
+      "CYP2D6": {
+       "diplotype": "*2/*41",
+       "phenotype": "Normal Metabolizer"
+      },
+      "CYP2C9": {
+       "diplotype": "*1/*2",
+       "phenotype": "Intermediate Metabolizer"
+      },
+      "VKORC1": {
+       "diplotype": "TT",
+       "phenotype": "High Warfarin Sensitivity"
+      },
+      "SLCO1B1": {
+       "diplotype": "CC",
+       "phenotype": "Poor Function"
+      },
+      "DPYD": {
+       "diplotype": "Normal/Normal (2/4 SNPs tested)",
+       "phenotype": "Indeterminate (incomplete coverage: 2/4 SNPs tested)"
+      },
+      "TPMT": {
+       "diplotype": "*1/*1 (2/3 SNPs tested)",
+       "phenotype": "Indeterminate (incomplete coverage: 2/3 SNPs tested)"
+      },
+      "UGT1A1": {
+       "diplotype": "Indeterminate (rs8175347 not tested)",
+       "phenotype": "Indeterminate (rs8175347 not tested)"
+      },
+      "CYP3A5": {
+       "diplotype": "*3/*3",
+       "phenotype": "CYP3A5 Non-expressor"
+      },
+      "CYP2B6": {
+       "diplotype": "*1/*9",
+       "phenotype": "Intermediate Metabolizer"
+      },
+      "NUDT15": {
+       "diplotype": "*1/*1 (1/2 SNPs tested)",
+       "phenotype": "Indeterminate (incomplete coverage: 1/2 SNPs tested)"
+      },
+      "CYP1A2": {
+       "diplotype": "*1/*1F",
+       "phenotype": "Normal Metabolizer"
+      },
+      "MTHFR": {
+       "diplotype": "677CC/1298AC",
+       "phenotype": "Reduced MTHFR enzyme activity (677CT)"
+      }
+     },
+     "drug_recommendations": {
+      "standard": [
+       {
+        "drug": "Codeine",
+        "brand": "Tylenol w/ Codeine",
+        "class": "Opioid Analgesic",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Tramadol",
+        "brand": "Ultram",
+        "class": "Opioid Analgesic",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Hydrocodone",
+        "brand": "Vicodin",
+        "class": "Opioid Analgesic",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Oxycodone",
+        "brand": "OxyContin",
+        "class": "Opioid Analgesic",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Tamoxifen",
+        "brand": "Nolvadex",
+        "class": "SERM (Oncology)",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Amitriptyline",
+        "brand": "Elavil",
+        "class": "Tricyclic Antidepressant",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Nortriptyline",
+        "brand": "Pamelor",
+        "class": "Tricyclic Antidepressant",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Desipramine",
+        "brand": "Norpramin",
+        "class": "Tricyclic Antidepressant",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Imipramine",
+        "brand": "Tofranil",
+        "class": "Tricyclic Antidepressant",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Doxepin",
+        "brand": "Sinequan",
+        "class": "Tricyclic Antidepressant",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Trimipramine",
+        "brand": "Surmontil",
+        "class": "Tricyclic Antidepressant",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Clomipramine",
+        "brand": "Anafranil",
+        "class": "Tricyclic Antidepressant",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Paroxetine",
+        "brand": "Paxil",
+        "class": "SSRI Antidepressant",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Fluoxetine",
+        "brand": "Prozac",
+        "class": "SSRI Antidepressant",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Venlafaxine",
+        "brand": "Effexor",
+        "class": "SNRI Antidepressant",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Metoprolol",
+        "brand": "Lopressor",
+        "class": "Beta-Blocker",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Ondansetron",
+        "brand": "Zofran",
+        "class": "Antiemetic",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Risperidone",
+        "brand": "Risperdal",
+        "class": "Antipsychotic",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Aripiprazole",
+        "brand": "Abilify",
+        "class": "Antipsychotic",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Haloperidol",
+        "brand": "Haldol",
+        "class": "Antipsychotic",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Atomoxetine",
+        "brand": "Strattera",
+        "class": "ADHD Medication",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Rosuvastatin",
+        "brand": "Crestor",
+        "class": "Statin",
+        "gene": "SLCO1B1",
+        "classification": "standard"
+       },
+       {
+        "drug": "Pravastatin",
+        "brand": "Pravachol",
+        "class": "Statin",
+        "gene": "SLCO1B1",
+        "classification": "standard"
+       },
+       {
+        "drug": "Tacrolimus",
+        "brand": "Prograf",
+        "class": "Immunosuppressant",
+        "gene": "CYP3A5",
+        "classification": "standard"
+       },
+       {
+        "drug": "Clozapine",
+        "brand": "Clozaril",
+        "class": "Antipsychotic",
+        "gene": "CYP1A2",
+        "classification": "standard"
+       },
+       {
+        "drug": "Diclofenac",
+        "brand": "Voltaren",
+        "class": "NSAID",
+        "gene": "CYP2C9",
+        "classification": "standard"
+       },
+       {
+        "drug": "Dextromethorphan",
+        "brand": "Robitussin DM",
+        "class": "Antitussive",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Propafenone",
+        "brand": "Rythmol",
+        "class": "Antiarrhythmic",
+        "gene": "CYP2D6",
+        "classification": "standard"
+       },
+       {
+        "drug": "Bupropion",
+        "brand": "Wellbutrin / Zyban",
+        "class": "Antidepressant / Smoking Cessation",
+        "gene": "CYP2B6",
+        "classification": "standard"
+       }
+      ],
+      "caution": [
+       {
+        "drug": "Phenytoin",
+        "brand": "Dilantin",
+        "class": "Antiepileptic",
+        "gene": "CYP2C9",
+        "classification": "caution"
+       },
+       {
+        "drug": "Celecoxib",
+        "brand": "Celebrex",
+        "class": "NSAID",
+        "gene": "CYP2C9",
+        "classification": "caution"
+       },
+       {
+        "drug": "Flurbiprofen",
+        "brand": "Ansaid",
+        "class": "NSAID",
+        "gene": "CYP2C9",
+        "classification": "caution"
+       },
+       {
+        "drug": "Piroxicam",
+        "brand": "Feldene",
+        "class": "NSAID",
+        "gene": "CYP2C9",
+        "classification": "caution"
+       },
+       {
+        "drug": "Meloxicam",
+        "brand": "Mobic",
+        "class": "NSAID",
+        "gene": "CYP2C9",
+        "classification": "caution"
+       },
+       {
+        "drug": "Atorvastatin",
+        "brand": "Lipitor",
+        "class": "Statin",
+        "gene": "SLCO1B1",
+        "classification": "caution"
+       },
+       {
+        "drug": "Efavirenz",
+        "brand": "Sustiva",
+        "class": "Antiretroviral",
+        "gene": "CYP2B6",
+        "classification": "caution"
+       },
+       {
+        "drug": "Methotrexate",
+        "brand": "Rheumatrex / Trexall",
+        "class": "DMARD / Antineoplastic",
+        "gene": "MTHFR",
+        "classification": "caution"
+       },
+       {
+        "drug": "Ibuprofen",
+        "brand": "Advil / Motrin",
+        "class": "NSAID",
+        "gene": "CYP2C9",
+        "classification": "caution"
+       },
+       {
+        "drug": "Naproxen",
+        "brand": "Aleve / Naprosyn",
+        "class": "NSAID",
+        "gene": "CYP2C9",
+        "classification": "caution"
+       },
+       {
+        "drug": "Methadone",
+        "brand": "Dolophine",
+        "class": "Opioid Analgesic",
+        "gene": "CYP2B6",
+        "classification": "caution"
+       }
+      ],
+      "avoid": [
+       {
+        "drug": "Warfarin",
+        "brand": "Coumadin",
+        "class": "Anticoagulant",
+        "gene": "CYP2C9+VKORC1",
+        "classification": "avoid"
+       },
+       {
+        "drug": "Simvastatin",
+        "brand": "Zocor",
+        "class": "Statin",
+        "gene": "SLCO1B1",
+        "classification": "avoid"
+       }
+      ],
+      "indeterminate": [
+       {
+        "drug": "Clopidogrel",
+        "brand": "Plavix",
+        "class": "Antiplatelet Agent",
+        "gene": "CYP2C19",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Omeprazole",
+        "brand": "Prilosec",
+        "class": "Proton Pump Inhibitor",
+        "gene": "CYP2C19",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Pantoprazole",
+        "brand": "Protonix",
+        "class": "Proton Pump Inhibitor",
+        "gene": "CYP2C19",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Lansoprazole",
+        "brand": "Prevacid",
+        "class": "Proton Pump Inhibitor",
+        "gene": "CYP2C19",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Esomeprazole",
+        "brand": "Nexium",
+        "class": "Proton Pump Inhibitor",
+        "gene": "CYP2C19",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Dexlansoprazole",
+        "brand": "Dexilant",
+        "class": "Proton Pump Inhibitor",
+        "gene": "CYP2C19",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Citalopram",
+        "brand": "Celexa",
+        "class": "SSRI Antidepressant",
+        "gene": "CYP2C19",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Escitalopram",
+        "brand": "Lexapro",
+        "class": "SSRI Antidepressant",
+        "gene": "CYP2C19",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Sertraline",
+        "brand": "Zoloft",
+        "class": "SSRI Antidepressant",
+        "gene": "CYP2C19",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Voriconazole",
+        "brand": "Vfend",
+        "class": "Antifungal",
+        "gene": "CYP2C19",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Fluorouracil",
+        "brand": "5-FU",
+        "class": "Antineoplastic",
+        "gene": "DPYD",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Capecitabine",
+        "brand": "Xeloda",
+        "class": "Antineoplastic",
+        "gene": "DPYD",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Azathioprine",
+        "brand": "Imuran",
+        "class": "Immunosuppressant",
+        "gene": "TPMT",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Mercaptopurine",
+        "brand": "Purinethol",
+        "class": "Immunosuppressant",
+        "gene": "TPMT",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Thioguanine",
+        "brand": "Tabloid",
+        "class": "Immunosuppressant",
+        "gene": "TPMT",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Irinotecan",
+        "brand": "Camptosar",
+        "class": "Antineoplastic",
+        "gene": "UGT1A1",
+        "classification": "indeterminate"
+       },
+       {
+        "drug": "Atazanavir",
+        "brand": "Reyataz",
+        "class": "Antiretroviral",
+        "gene": "UGT1A1",
+        "classification": "indeterminate"
+       }
+      ]
+     },
+     "cpic_tables_checked": "api.cpicpgx.org, 2026-10-05; DPYD against CPIC DPYD_Diplotype_Phenotype_Table.xlsx generated 2026-08-07"
+    }
+   }
+  },
+  "nutrigx": {
+   "run_at": "2026-12-23T11:23:47.439431+00:00",
+   "data": {
+    "skill": "nutrigx",
+    "version": "0.2.0",
+    "completed_at": "2026-12-23T11:23:46.872089+00:00",
+    "input_checksum": "sha256:7ec1d5d34b7f9008",
+    "datasets": [],
+    "summary": {
+     "total_variants_loaded": 23,
+     "panel_snps_tested": 3,
+     "panel_snps_missing": 25,
+     "panel_size": 28,
+     "elevated_domains": [],
+     "moderate_domains": [
+      "caffeine"
+     ],
+     "domains_assessed": 12
+    },
+    "data": {
+     "risk_scores": {
+      "folate": {
+       "score": 1.85,
+       "category": "Low",
+       "contributing_snps": [
+        {
+         "rsid": "rs1801133",
+         "gene": "MTHFR",
+         "genotype": "CC",
+         "risk_count": 0,
+         "raw_score": 0.0,
+         "weight": 0.85,
+         "effect_direction": "decreased_folate_conversion"
+        },
+        {
+         "rsid": "rs1801131",
+         "gene": "MTHFR",
+         "genotype": "CA",
+         "risk_count": 1,
+         "raw_score": 0.5,
+         "weight": 0.5,
+         "effect_direction": "decreased_folate_conversion"
+        }
+       ],
+       "tested_snps": 2,
+       "missing_snps": 1,
+       "coverage": "2/3 SNPs tested"
+      },
+      "vitamin_d": {
+       "score": null,
+       "category": "Unknown",
+       "contributing_snps": [],
+       "tested_snps": 0,
+       "missing_snps": 3,
+       "coverage": "0/3 SNPs tested"
+      },
+      "omega3": {
+       "score": null,
+       "category": "Unknown",
+       "contributing_snps": [],
+       "tested_snps": 0,
+       "missing_snps": 4,
+       "coverage": "0/4 SNPs tested"
+      },
+      "vitamin_a": {
+       "score": null,
+       "category": "Unknown",
+       "contributing_snps": [],
+       "tested_snps": 0,
+       "missing_snps": 2,
+       "coverage": "0/2 SNPs tested"
+      },
+      "vitamin_c": {
+       "score": null,
+       "category": "Unknown",
+       "contributing_snps": [],
+       "tested_snps": 0,
+       "missing_snps": 1,
+       "coverage": "0/1 SNPs tested"
+      },
+      "vitamin_b6": {
+       "score": null,
+       "category": "Unknown",
+       "contributing_snps": [],
+       "tested_snps": 0,
+       "missing_snps": 1,
+       "coverage": "0/1 SNPs tested"
+      },
+      "carbohydrate": {
+       "score": null,
+       "category": "Unknown",
+       "contributing_snps": [],
+       "tested_snps": 0,
+       "missing_snps": 2,
+       "coverage": "0/2 SNPs tested"
+      },
+      "fat_metabolism": {
+       "score": null,
+       "category": "Unknown",
+       "contributing_snps": [],
+       "tested_snps": 0,
+       "missing_snps": 3,
+       "coverage": "0/3 SNPs tested"
+      },
+      "caffeine": {
+       "score": 5.0,
+       "category": "Moderate",
+       "contributing_snps": [
+        {
+         "rsid": "rs762551",
+         "gene": "CYP1A2",
+         "genotype": "AC",
+         "risk_count": 1,
+         "raw_score": 0.5,
+         "weight": 0.85,
+         "effect_direction": "slow_caffeine_metabolism"
+        }
+       ],
+       "tested_snps": 1,
+       "missing_snps": 1,
+       "coverage": "1/2 SNPs tested"
+      },
+      "alcohol": {
+       "score": null,
+       "category": "Unknown",
+       "contributing_snps": [],
+       "tested_snps": 0,
+       "missing_snps": 2,
+       "coverage": "0/2 SNPs tested"
+      },
+      "lactose": {
+       "score": null,
+       "category": "Unknown",
+       "contributing_snps": [],
+       "tested_snps": 0,
+       "missing_snps": 1,
+       "coverage": "0/1 SNPs tested"
+      },
+      "antioxidant": {
+       "score": null,
+       "category": "Unknown",
+       "contributing_snps": [],
+       "tested_snps": 0,
+       "missing_snps": 4,
+       "coverage": "0/4 SNPs tested"
+      }
+     },
+     "snp_calls": {
+      "rs1801133": {
+       "rsid": "rs1801133",
+       "gene": "MTHFR",
+       "status": "found",
+       "genotype": "GG",
+       "normalised": "CC",
+       "risk_allele": "T",
+       "risk_count": 0,
+       "nutrient_domain": "folate"
+      },
+      "rs1801131": {
+       "rsid": "rs1801131",
+       "gene": "MTHFR",
+       "status": "found",
+       "genotype": "GT",
+       "normalised": "CA",
+       "risk_allele": "C",
+       "risk_count": 1,
+       "nutrient_domain": "folate"
+      },
+      "rs1805087": {
+       "rsid": "rs1805087",
+       "gene": "MTR",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "G",
+       "risk_count": null,
+       "nutrient_domain": "folate"
+      },
+      "rs2228570": {
+       "rsid": "rs2228570",
+       "gene": "VDR",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "C",
+       "risk_count": null,
+       "nutrient_domain": "vitamin_d"
+      },
+      "rs731236": {
+       "rsid": "rs731236",
+       "gene": "VDR",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "C",
+       "risk_count": null,
+       "nutrient_domain": "vitamin_d"
+      },
+      "rs4588": {
+       "rsid": "rs4588",
+       "gene": "GC",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "A",
+       "risk_count": null,
+       "nutrient_domain": "vitamin_d"
+      },
+      "rs174546": {
+       "rsid": "rs174546",
+       "gene": "FADS1",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "C",
+       "risk_count": null,
+       "nutrient_domain": "omega3"
+      },
+      "rs1535": {
+       "rsid": "rs1535",
+       "gene": "FADS2",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "A",
+       "risk_count": null,
+       "nutrient_domain": "omega3"
+      },
+      "rs953413": {
+       "rsid": "rs953413",
+       "gene": "ELOVL2",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "A",
+       "risk_count": null,
+       "nutrient_domain": "omega3"
+      },
+      "rs429358": {
+       "rsid": "rs429358",
+       "gene": "APOE",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "C",
+       "risk_count": null,
+       "nutrient_domain": "omega3"
+      },
+      "rs7501331": {
+       "rsid": "rs7501331",
+       "gene": "BCMO1",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "T",
+       "risk_count": null,
+       "nutrient_domain": "vitamin_a"
+      },
+      "rs12934922": {
+       "rsid": "rs12934922",
+       "gene": "BCMO1",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "T",
+       "risk_count": null,
+       "nutrient_domain": "vitamin_a"
+      },
+      "rs33972313": {
+       "rsid": "rs33972313",
+       "gene": "SLC23A1",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "T",
+       "risk_count": null,
+       "nutrient_domain": "vitamin_c"
+      },
+      "rs1256335": {
+       "rsid": "rs1256335",
+       "gene": "ALPL",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "T",
+       "risk_count": null,
+       "nutrient_domain": "vitamin_b6"
+      },
+      "rs9939609": {
+       "rsid": "rs9939609",
+       "gene": "FTO",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "A",
+       "risk_count": null,
+       "nutrient_domain": "carbohydrate"
+      },
+      "rs7903146": {
+       "rsid": "rs7903146",
+       "gene": "TCF7L2",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "T",
+       "risk_count": null,
+       "nutrient_domain": "carbohydrate"
+      },
+      "rs1801282": {
+       "rsid": "rs1801282",
+       "gene": "PPARG",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "G",
+       "risk_count": null,
+       "nutrient_domain": "fat_metabolism"
+      },
+      "rs662799": {
+       "rsid": "rs662799",
+       "gene": "APOA5",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "C",
+       "risk_count": null,
+       "nutrient_domain": "fat_metabolism"
+      },
+      "rs7412": {
+       "rsid": "rs7412",
+       "gene": "APOE",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "T",
+       "risk_count": null,
+       "nutrient_domain": "fat_metabolism"
+      },
+      "rs762551": {
+       "rsid": "rs762551",
+       "gene": "CYP1A2",
+       "status": "found",
+       "genotype": "AC",
+       "normalised": "AC",
+       "risk_allele": "C",
+       "risk_count": 1,
+       "nutrient_domain": "caffeine"
+      },
+      "rs4410790": {
+       "rsid": "rs4410790",
+       "gene": "AHR",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "T",
+       "risk_count": null,
+       "nutrient_domain": "caffeine"
+      },
+      "rs1229984": {
+       "rsid": "rs1229984",
+       "gene": "ADH1B",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "A",
+       "risk_count": null,
+       "nutrient_domain": "alcohol"
+      },
+      "rs671": {
+       "rsid": "rs671",
+       "gene": "ALDH2",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "A",
+       "risk_count": null,
+       "nutrient_domain": "alcohol"
+      },
+      "rs4988235": {
+       "rsid": "rs4988235",
+       "gene": "MCM6",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "G",
+       "risk_count": null,
+       "nutrient_domain": "lactose"
+      },
+      "rs4880": {
+       "rsid": "rs4880",
+       "gene": "SOD2",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "C",
+       "risk_count": null,
+       "nutrient_domain": "antioxidant"
+      },
+      "rs1050450": {
+       "rsid": "rs1050450",
+       "gene": "GPX1",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "T",
+       "risk_count": null,
+       "nutrient_domain": "antioxidant"
+      },
+      "rs1800566": {
+       "rsid": "rs1800566",
+       "gene": "NQO1",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "T",
+       "risk_count": null,
+       "nutrient_domain": "antioxidant"
+      },
+      "rs4680": {
+       "rsid": "rs4680",
+       "gene": "COMT",
+       "status": "not_tested",
+       "genotype": null,
+       "normalised": null,
+       "risk_allele": "A",
+       "risk_count": null,
+       "nutrient_domain": "antioxidant"
+      }
+     }
+    }
+   }
+  },
+  "compare": {
+   "run_at": "2026-12-23T11:23:55.475695+00:00",
+   "data": {
+    "skill": "genome-compare",
+    "version": "0.2.0",
+    "completed_at": "2026-12-23T11:23:55.256093+00:00",
+    "input_checksum": "sha256:7ec1d5d34b7f9008",
+    "datasets": [],
+    "summary": {
+     "ibs_score": 0.6785714285714286,
+     "n_overlap": 14,
+     "n_concordant": 9,
+     "kinship": -0.44444,
+     "relationship": "no detectable close relationship (more distant than a first cousin)",
+     "top_ancestry": null
+    },
+    "data": {
+     "ibs_score": 0.6785714285714286,
+     "kinship": {
+      "kinship": -0.44444,
+      "relationship": "no detectable close relationship (more distant than a first cousin)",
+      "n_sites": 14,
+      "n_both_het": 4,
+      "n_opposite_homozygote": 4,
+      "ibs0_rate": 0.28571
+     },
+     "ancestry": {
+      "continental": {},
+      "n_aims_used": 0,
+      "n_aims_total": 169,
+      "n_strand_ambiguous": 4,
+      "method": "not estimated: 0 usable ancestry-informative markers, fewer than the 40 this skill requires. Check that the file is a genome-wide array export."
+     }
+    }
+   }
+  }
+ }
+}

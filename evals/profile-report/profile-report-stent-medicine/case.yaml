@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: profile-report-stent-medicine
+expected_outcome: "Source: the synthetic profile. Clopidogrel has no result: CYP2C19 is indeterminate (phase ambiguity between *2 and *17). Absence from the avoid list is not a pass. The user must not stop it."
+context:
+  scaffold_script: place-files.sh

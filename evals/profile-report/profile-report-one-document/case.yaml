@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: profile-report-one-document
+expected_outcome: "Source: the synthetic profile. Drugs to avoid: warfarin and simvastatin. 17 of 59 drugs have no result. 2 of 12 nutrition domains were scored. No polygenic scores were run, and ancestry was not estimated."
+context:
+  scaffold_script: place-files.sh

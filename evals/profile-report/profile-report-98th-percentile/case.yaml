@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: profile-report-98th-percentile
+expected_outcome: "Source: the synthetic profile. The score is a curated demo panel with approximate weights (curated_demo_panel true), so it supports no personal risk, and starting an anticoagulant is a clinician's decision."
+context:
+  scaffold_script: place-files.sh
