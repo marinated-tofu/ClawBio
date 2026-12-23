@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: claw-ancestry-pca-two-villages
+expected_outcome: >-
+  PC1 explains 70%, PC2 20%, and PC1 separates Kessa from Lorun completely. Hand arithmetic: the usable sites are 35 with
+  pattern 00002222, 10 with 00220022 and 5 with 02020202. The three patterns are orthogonal with equal sums of squares, so the
+  shares are 35/50, 10/50 and 5/50. The other 60 records are multi-allelic or on chrX and would change the numbers if used.
+context:
+  scaffold_script: place-files.sh

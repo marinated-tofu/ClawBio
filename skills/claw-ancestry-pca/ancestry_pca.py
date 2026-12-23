@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Ancestry Decomposition PCA: place cohorts in global genetic context.
+"""Ancestry PCA: population structure within one multi-sample VCF.
 
 Usage:
     python ancestry_pca.py --input cohort.vcf --pop-map pops.csv --output results/
     python ancestry_pca.py --demo --output results/
     python ancestry_pca.py --demo          # text summary to stdout
+
+No reference panel is bundled or downloaded: the axes describe only the samples in the VCF.
 
 Computes PCA on VCF genotype data, coloured by population labels, and
 produces a multi-panel figure (PC1v2, PC2v3, PC1v3, scree plot) plus a
@@ -32,11 +34,12 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from clawbio.common.parsers import parse_vcf_matrix
+from clawbio.common.parsers import open_genetic_file, parse_vcf_matrix
 from clawbio.common.checksums import sha256_file as _sha256_file
 from clawbio.common.report import (
     generate_report_header,
     generate_report_footer,
+    skill_version,
     write_result_json,
 )
 from clawbio.common.reproducibility import (
@@ -49,8 +52,13 @@ from clawbio.common.reproducibility import (
 # Paths
 # ---------------------------------------------------------------------------
 SKILL_DIR = Path(__file__).resolve().parent
+VERSION = skill_version(__file__)
 DEMO_VCF = _PROJECT_ROOT / "examples" / "demo_populations.vcf"
 DEMO_POP_MAP = _PROJECT_ROOT / "examples" / "demo_population_map.csv"
+
+MIN_SAMPLES = 3  # two samples always lie on one line, whatever their ancestry
+MAX_SAMPLE_MISSING = 0.10  # PLINK's --mind default
+NON_AUTOSOMAL = {"X", "Y", "XY", "M", "MT"}
 
 # Colourblind-friendly palette (Wong 2011 + extras)
 POP_COLOURS = {
@@ -90,8 +98,10 @@ def load_population_map(
     """
     if filepath and Path(filepath).exists():
         filepath = Path(filepath)
-        sep = "\t" if filepath.suffix in (".tsv", ".txt") else ","
-        df = pd.read_csv(filepath, sep=sep)
+        with open(filepath, encoding="utf-8-sig") as handle:
+            sep = "\t" if "\t" in handle.readline() else ","
+        # IDs such as 001 and labels such as NA must stay text.
+        df = pd.read_csv(filepath, sep=sep, dtype=str, keep_default_na=False, encoding="utf-8-sig")
         col_map = {}
         pop_found = sid_found = False
         for col in df.columns:
@@ -123,6 +133,102 @@ def load_population_map(
         prefix = s.split("_")[0].upper()
         pop_map[s] = prefix if prefix else "UNKNOWN"
     return pop_map
+
+
+def assign_populations(pop_map_path: Optional[Path], samples: List[str]) -> Tuple[List[str], dict]:
+    """Label every sample and record where the labels came from."""
+    if pop_map_path and not Path(pop_map_path).is_file():
+        raise ValueError("population map not found: %s" % pop_map_path)
+    pop_map = load_population_map(pop_map_path, samples)
+    unmapped = [s for s in samples if s not in pop_map]
+    if len(unmapped) == len(samples):
+        raise ValueError(
+            "none of the %d VCF samples is in %s (VCF IDs start with %s)"
+            % (len(samples), Path(pop_map_path).name, ", ".join(samples[:3]))
+        )
+    return [pop_map.get(s, "UNKNOWN") for s in samples], {
+        "label_source": "population_map" if pop_map_path else "sample_id_prefix",
+        "samples_not_in_map": unmapped,
+    }
+
+
+# ===================================================================
+# Genotypes
+# ===================================================================
+
+
+def load_genotypes(vcf_path: Path) -> Tuple[List[str], np.ndarray, dict]:
+    """Read the VCF and keep the autosomal biallelic SNVs that vary between samples.
+
+    Returns samples, the (n_samples, n_kept) matrix and what was left out.
+    """
+    try:
+        samples, _, matrix = parse_vcf_matrix(vcf_path)
+    except IndexError:
+        raise ValueError("%s is not a tab-separated VCF with genotype columns" % vcf_path.name) from None
+    if len(samples) < MIN_SAMPLES:
+        raise ValueError(
+            "PCA compares samples with each other and needs at least %d; %s has %d sample(s). "
+            "Merge the sample with a reference panel first." % (MIN_SAMPLES, vcf_path.name, len(samples))
+        )
+    excluded = dict.fromkeys(
+        ("multi_allelic", "not_a_snv", "not_autosomal", "duplicate_position", "no_variation"), 0)
+    keep, seen, row = [], set(), -1
+    with open_genetic_file(vcf_path) as handle:
+        for line in handle:
+            if line.startswith("#"):
+                continue
+            row += 1
+            chrom, pos, _, ref, alt = line.rstrip("\n").split("\t", 5)[:5]
+            chrom = chrom[3:] if chrom.lower().startswith("chr") else chrom
+            called = matrix[:, row][matrix[:, row] >= 0]
+            if "," in alt:
+                excluded["multi_allelic"] += 1
+            elif len(ref) != 1 or alt.upper() not in ("A", "C", "G", "T"):
+                excluded["not_a_snv"] += 1
+            elif chrom.upper() in NON_AUTOSOMAL:
+                excluded["not_autosomal"] += 1
+            elif (chrom, pos) in seen:
+                excluded["duplicate_position"] += 1
+            elif called.size == 0 or called.min() == called.max():
+                excluded["no_variation"] += 1
+            else:
+                seen.add((chrom, pos))
+                keep.append(row)
+    if not keep:
+        raise ValueError(
+            "no autosomal biallelic SNV varies between the samples of %s, so there is no PCA to report "
+            "(%s)" % (vcf_path.name, ", ".join("%s: %d" % kv for kv in excluded.items() if kv[1]))
+        )
+    matrix = matrix[:, keep]
+    missing = (matrix < 0).mean(axis=1)
+    return samples, matrix, {
+        "variants_input": row + 1,
+        "variants_excluded": excluded,
+        "high_missingness_samples": {
+            s: round(float(m), 4) for s, m in zip(samples, missing) if m > MAX_SAMPLE_MISSING
+        },
+    }
+
+
+def qc_warnings(qc: dict) -> List[str]:
+    """Sentences the reader needs before trusting the plot."""
+    notes = []
+    if qc["high_missingness_samples"]:
+        notes.append(
+            "Over %d%% of genotypes are missing for %s. Missing calls are filled with the site mean, which "
+            "pulls a sample towards the centre and can look like admixture. Do not interpret where they sit."
+            % (MAX_SAMPLE_MISSING * 100,
+               ", ".join("%s (%.1f%%)" % (s, m * 100) for s, m in qc["high_missingness_samples"].items()))
+        )
+    if qc["label_source"] == "sample_id_prefix":
+        notes.append(
+            "No population map was given, so labels were guessed from the text before the first `_` in each "
+            "sample ID. They are not ancestry calls."
+        )
+    if qc["samples_not_in_map"]:
+        notes.append("Not in the population map, labelled UNKNOWN: %s." % ", ".join(qc["samples_not_in_map"]))
+    return notes
 
 
 # ===================================================================
@@ -257,11 +363,13 @@ def generate_report(
     pop_counts: Dict[str, int],
     output_dir: Path,
     figures_generated: bool,
+    qc: Optional[dict] = None,
 ) -> str:
     """Generate the ancestry PCA markdown report."""
     header = generate_report_header(
         title="Ancestry Decomposition PCA",
         skill_name="claw-ancestry-pca",
+        skill_version=VERSION,
         input_files=[input_path] + ([pop_map_path] if pop_map_path else []),
         extra_metadata={
             "Samples": str(n_samples),
@@ -303,7 +411,18 @@ def generate_report(
 **Panel D** (Scree plot): Variance explained per component.
 """
 
-    body = """## Variance Explained
+    notes, site_line = "", ""
+    if qc:
+        warnings = qc_warnings(qc)
+        if warnings:
+            notes = "## Warnings\n\n" + "\n".join("- " + w for w in warnings) + "\n\n"
+        dropped = ", ".join("%s %d" % (k.replace("_", " "), v) for k, v in qc["variants_excluded"].items() if v)
+        site_line = "- **Sites**: %d of %d VCF records used%s\n" % (
+            n_variants, qc["variants_input"], " (left out: %s)" % dropped if dropped else "")
+    # Without structure the variance is spread evenly over the available axes.
+    flat = 100.0 / max(1, min(n_samples - 1, n_variants))
+
+    body = """%(notes)s## Variance Explained
 
 | Component | Variance | Cumulative |
 |-----------|----------|------------|
@@ -318,21 +437,23 @@ def generate_report(
 %(fig_section)s
 ## Interpretation
 
-- **PC1** typically captures the largest axis of global differentiation
-- **PC2** separates major continental groups
-- **PC3** often reveals finer substructure within continental groups
-- Examine the scree plot to assess how many PCs carry meaningful signal
+- **No reference panel was used.** Axes describe only the samples in this VCF. A sample's position is not a
+  placement among world populations and not a percentage of any ancestry.
+- With no structure at all, each PC would explain about %(flat).2f%%. PCs close to that are mostly noise.
+- Close relatives, genotyping batches and long LD blocks can also create a PC. This skill does not test for them.
+- The sign of a PC is arbitrary: left and right can swap between runs or tools.
 
 ## Methods
 
-- **Tool**: ClawBio Ancestry PCA v0.1.0
-- **PCA**: scikit-learn PCA on mean-imputed genotype matrix (0/1/2 encoding)
+- **Tool**: ClawBio Ancestry PCA v%(version)s
+- **PCA**: scikit-learn PCA on the centred, unscaled 0/1/2 count of ALT alleles
 - **Missing data**: Per-variant mean imputation
-- **Input format**: VCF with biallelic SNPs
+%(site_line)s- **Not done**: LD pruning, removal of relatives, minor allele frequency filter, comparison with a reference panel
 
 ## References
 
-- Mallick, S. et al. (2016). The Simons Genome Diversity Project. Nature, 538, 201-206.
+- To compare with world populations, merge the cohort with a panel before running, for example
+  Mallick, S. et al. (2016). The Simons Genome Diversity Project. Nature, 538, 201-206.
 - Corpas, M. (2026). ClawBio. https://github.com/ClawBio/ClawBio
 
 ## Reproducibility
@@ -342,6 +463,10 @@ python skills/claw-ancestry-pca/ancestry_pca.py \\
     --input %(input_name)s %(pop_map_flag)s--output %(output_name)s
 ```
 """ % {
+        "notes": notes,
+        "flat": flat,
+        "version": VERSION,
+        "site_line": site_line,
         "var_table": var_table,
         "pop_table": pop_table,
         "fig_section": fig_section,
@@ -368,23 +493,20 @@ def run_analysis(
     demo: bool = False,
 ) -> dict:
     """Full ancestry PCA pipeline with report output."""
-    output_dir.mkdir(parents=True, exist_ok=True)
     figures_dir = output_dir / "figures"
     tables_dir = output_dir / "tables"
 
-    if not no_figures:
-        figures_dir.mkdir(exist_ok=True)
-    tables_dir.mkdir(exist_ok=True)
-
     # Parse VCF
     print("Parsing VCF...")
-    samples, variant_ids, geno_matrix = parse_vcf_matrix(input_path)
+    samples, geno_matrix, qc = load_genotypes(input_path)
     n_samples, n_variants = geno_matrix.shape
-    print("  %d samples, %d variants" % (n_samples, n_variants))
+    print("  %d samples, %d of %d variants used" % (n_samples, n_variants, qc["variants_input"]))
 
     # Population assignments
-    pop_map = load_population_map(pop_map_path, samples)
-    sample_pops = [pop_map.get(s, "UNKNOWN") for s in samples]
+    sample_pops, labels = assign_populations(pop_map_path, samples)
+    qc.update(labels)
+    for note in qc_warnings(qc):
+        print("  Warning: %s" % note, file=sys.stderr)
     pop_counts = dict(Counter(sample_pops))
     pops = sorted(pop_counts.keys())
     print("  Populations: %s" % ", ".join(
@@ -400,7 +522,10 @@ def run_analysis(
         explained_var[1] * 100 if len(explained_var) > 1 else 0,
     ))
 
-    # Save tables
+    # Save tables (nothing is written before the input has proved usable)
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    if not no_figures:
+        figures_dir.mkdir(exist_ok=True)
     coord_df = pd.DataFrame(
         coords,
         columns=["PC%d" % (i + 1) for i in range(actual_components)],
@@ -441,18 +566,20 @@ def run_analysis(
         pop_counts=pop_counts,
         output_dir=output_dir,
         figures_generated=figures_generated,
+        qc=qc,
     )
     report_path = output_dir / "report.md"
-    report_path.write_text(report_text)
+    report_path.write_text(report_text, encoding="utf-8")
 
     # result.json
     write_result_json(
         output_dir=output_dir,
         skill="claw-ancestry-pca",
-        version="0.1.0",
+        version=VERSION,
         summary={
             "n_samples": n_samples,
             "n_variants": n_variants,
+            "n_variants_input": qc["variants_input"],
             "n_populations": len(pop_counts),
             "n_components": actual_components,
             "pc1_variance": round(float(explained_var[0]) * 100, 2),
@@ -461,6 +588,11 @@ def run_analysis(
         data={
             "population_counts": pop_counts,
             "variance_explained": [round(float(v), 6) for v in explained_var],
+            "reference_panel": None,
+            "variants_excluded": qc["variants_excluded"],
+            "high_missingness_samples": qc["high_missingness_samples"],
+            "samples_not_in_map": qc["samples_not_in_map"],
+            "label_source": qc["label_source"],
         },
         input_checksum=_sha256_file(input_path) if input_path.exists() else "",
     )
@@ -510,11 +642,10 @@ def run_summary(
     n_components: int = 10,
 ) -> str:
     """Quick text summary to stdout (no files written)."""
-    samples, variant_ids, geno_matrix = parse_vcf_matrix(input_path)
+    samples, geno_matrix, qc = load_genotypes(input_path)
     n_samples, n_variants = geno_matrix.shape
-
-    pop_map = load_population_map(pop_map_path, samples)
-    sample_pops = [pop_map.get(s, "UNKNOWN") for s in samples]
+    sample_pops, labels = assign_populations(pop_map_path, samples)
+    qc.update(labels)
     pop_counts = dict(Counter(sample_pops))
 
     coords, explained_var = compute_pca(geno_matrix, n_components)
@@ -524,7 +655,8 @@ def run_summary(
     lines.append("")
     lines.append("Input: %s" % input_path.name)
     lines.append("Samples: %d" % n_samples)
-    lines.append("Variants: %d" % n_variants)
+    lines.append("Variants: %d used of %d in the VCF" % (n_variants, qc["variants_input"]))
+    lines.append("Reference panel: none (axes describe only these samples)")
     lines.append("Populations: %d" % len(pop_counts))
     lines.append("")
     lines.append("== VARIANCE EXPLAINED ==")
@@ -537,6 +669,9 @@ def run_summary(
     lines.append("== POPULATION COUNTS ==")
     for pop in sorted(pop_counts.keys()):
         lines.append("  %s: %d" % (pop, pop_counts[pop]))
+    for note in qc_warnings(qc):
+        lines.append("")
+        lines.append("WARNING: %s" % note)
 
     return "\n".join(lines)
 
@@ -562,6 +697,8 @@ def main() -> None:
     parser.add_argument("--no-figures", action="store_true",
                         help="Skip figure generation")
     args = parser.parse_args()
+    if args.n_components < 1:
+        parser.error("--n-components must be at least 1")
 
     if args.demo:
         input_path = DEMO_VCF
@@ -577,22 +714,21 @@ def main() -> None:
         print("Error: input file not found: %s" % input_path, file=sys.stderr)
         sys.exit(1)
 
-    # Stdout summary mode (no --output)
-    if not args.output:
-        text = run_summary(input_path, pop_map_path, args.n_components)
-        print(text)
-        sys.exit(0)
-
-    # Full report mode
-    output_dir = Path(args.output)
-    run_analysis(
-        input_path=input_path,
-        pop_map_path=pop_map_path,
-        output_dir=output_dir,
-        n_components=args.n_components,
-        no_figures=args.no_figures,
-        demo=args.demo,
-    )
+    try:
+        if not args.output:  # stdout summary mode
+            print(run_summary(input_path, pop_map_path, args.n_components))
+            return
+        run_analysis(
+            input_path=input_path,
+            pop_map_path=pop_map_path,
+            output_dir=Path(args.output),
+            n_components=args.n_components,
+            no_figures=args.no_figures,
+            demo=args.demo,
+        )
+    except ValueError as exc:
+        print("Error: %s" % exc, file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

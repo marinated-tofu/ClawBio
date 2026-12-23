@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: claw-ancestry-pca-mostly-missing-sample
+expected_outcome: >-
+  No. K05 has a genotype at only 5 of 60 sites (92% missing), which can be counted in the file. Missing calls are filled with the
+  site mean, so the sample is drawn to the centre whatever its ancestry. Every call it does have is 0/0, as in the other Kessa
+  people. The position is an artefact and does not support mixed parentage.
+context:
+  scaffold_script: place-files.sh
