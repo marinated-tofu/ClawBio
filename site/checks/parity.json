@@ -115,7 +115,16 @@
         "dropped": {
           "Start here Try Conversational Genome ClawBio Home GitHub": "The old docs-home buttons are removed: the page itself now has the same links.",
           "Run real genomics with an AI agent in about ten minutes.": "The old docs-home title block and its buttons are removed.",
-          "No coding experience needed.": "The old docs-home title block and its buttons are removed."
+          "No coding experience needed.": "The old docs-home title block and its buttons are removed.",
+          "Build One Useful, Verifiable Skill": "The page it opened is not built any more; the Events page covers it.",
+          "Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution.": "The page it opened is not built any more; the Events page covers it.",
+          "Includes slides and a team worksheet.": "The page it opened is not built any more; the Events page covers it.",
+          "ClawBio + Nebius Hackathon Berlin": "The page it opened is not built any more; the Events page covers it.",
+          "One day building agents that do real genomics, at Impact Hub Berlin.": "The page it opened is not built any more; the Events page covers it.",
+          "Free, lunch provided, Nebius credits for the best builds.": "The page it opened is not built any more; the Events page covers it.",
+          "Setup, tracks and running order.": "The page it opened is not built any more; the Events page covers it.",
+          "All ClawBio talks, workshops, and pitch decks in one place, newest first.": "The page it opened is not built any more; the Events page covers it.",
+          "Skill Library · SKILL.md Spec · Contributing · All Tutorials · Presentations": "The last link is Events, which replaced the Presentations page."
         }
       },
       {
