@@ -1,9 +1,10 @@
 // The herd's motion: every rex wanders its pen and goes to eat the snacks in it. A snack dropped
 // from the sky lands in front of one of them. Dropping them fast builds a chromosome, which bursts
-// into a piece for every rex, and a rex that eats one evolves for a few seconds. The component
+// into a piece for every rex, and a rex that eats one is big for a few seconds (power-up.ts). The component
 // (ContributorHerd.vue) draws the rexes; this moves them.
 import { FINALE, startChromosome } from './chromosome.ts'
 import type { Stage } from './chromosome.ts'
+import { GROWS, grow, shrink } from './power-up.ts'
 import { arc, fall, fly, serve } from './snacks.ts'
 import type { Point, Snack } from './snacks.ts'
 
@@ -198,7 +199,8 @@ export function startHerd({ pen, snack, gene, canvas, rexes, words, onChoose, on
     w.toY = w.y
     if (eaten.gene) {
       w.evolved = EVOLVED + rand() * 2
-      w.body.animate([{ scale: 1 }, { scale: 2.7 }, { scale: 2 }], { duration: 420, easing: 'ease-out' })
+      w.wait += GROWS
+      grow(w.body)
       onEvolve(index, true)
     } else {
       onEat(index)
@@ -360,6 +362,7 @@ export function startHerd({ pen, snack, gene, canvas, rexes, words, onChoose, on
     if (w.evolved > 0) {
       w.evolved -= dt
       if (w.evolved <= 0) {
+        shrink(w.body)
         onEvolve(index, false)
       }
     }

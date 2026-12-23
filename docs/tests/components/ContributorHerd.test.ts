@@ -181,7 +181,7 @@ describe('contributor herd', () => {
     page.resize()
     // Nothing drops while it coils and beats; then there is a piece for every rex.
     await drop(w)
-    page.run(1150)
+    page.run(1450)
     await nextTick()
 
     expect(w.get('.bar p').text()).toBe('Every rex evolved')

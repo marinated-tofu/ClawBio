@@ -8,7 +8,7 @@ herd:
   eaten: 'Eaten by'
   meet: 'Meet a rex'
   feed: 'Drop a DNA snack'
-  burst: 'Every rex ate a piece of a chromosome and evolved. It wears off.'
+  burst: 'Every rex ate a piece of a chromosome and grew. It wears off.'
 race:
   again: 'Race again'
   commits: 'commits: {count}'

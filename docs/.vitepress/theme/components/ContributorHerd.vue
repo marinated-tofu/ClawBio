@@ -2,12 +2,11 @@
 // One pixel rex per contributor, wandering a pen: the more commits, the bigger the rex. Pointing at
 // one shows who it is, choosing it (or the first button) shows their commits and profile, and a
 // click on the ground lays a DNA snack there for the nearest one to eat. The second button drops one
-// from the sky; pressed fast, it builds a chromosome that bursts and evolves the whole herd for a
-// few seconds. Words put inside it lie over a taller pen, and a visitor's own rex (HatchRex.vue)
+// from the sky; pressed fast, it builds a chromosome that bursts and makes the whole herd big for
+// a few seconds. Words put inside it lie over a taller pen, and a visitor's own rex (HatchRex.vue)
 // can join as the `guest`. All words come from the page's Markdown.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import PixelRex from './PixelRex.vue'
-import { useEvolution } from './home/evolution.ts'
 import { startHerd } from './home/herd.ts'
 import type { Herd } from './home/herd.ts'
 import type { Person } from './home/people.ts'
@@ -19,7 +18,7 @@ const {
   guest = null,
 } = defineProps<{
   people: Person[]
-  /** `rex`: "{name}, {count} commits"; `profile`: "View on GitHub"; `eaten`: "Eaten by"; `meet`, `feed`: the buttons; `burst`: said when the herd evolves; `guest`: "{name} the {kind}, hatched by you". */
+  /** `rex`: "{name}, {count} commits"; `profile`: "View on GitHub"; `eaten`: "Eaten by"; `meet`, `feed`: the buttons; `burst`: said when the herd grows; `guest`: "{name} the {kind}, hatched by you". */
   labels: {
     hint: string
     rex: string
@@ -52,7 +51,8 @@ const words = useTemplateRef<HTMLElement>('words')
 const chosen = ref(-1)
 const ate = ref(false)
 const feast = ref(false)
-const { evolve, evolved, look } = useEvolution()
+/** The rexes that ate a piece of the chromosome and are big for a while. */
+const evolved = ref(new Set<number>())
 const met = computed(() => people[chosen.value])
 const greeting = computed(() =>
   guest && chosen.value === people.length
@@ -99,7 +99,9 @@ onMounted(() => {
         chosen.value = -1
         feast.value = labels.burst !== undefined
       },
-      onEvolve: evolve,
+      onEvolve: (i, on) => {
+        evolved.value[on ? 'add' : 'delete'](i)
+      },
     })
     join()
   }
@@ -119,7 +121,7 @@ onBeforeUnmount(() => {
         v-for="(p, i) in people"
         :key="p.login"
         ref="rexes"
-        :class="['walker', sizeOf(p.commits), ...look(i), { met: i === chosen }]"
+        :class="['walker', sizeOf(p.commits), `shade-${i % 4}`, { met: i === chosen, evolved: evolved.has(i) }]"
         :data-name="p.login"
         :data-index="i"
       >
@@ -132,7 +134,7 @@ onBeforeUnmount(() => {
           'walker',
           'size-5',
           `ink-${guest.ink}`,
-          { met: chosen === people.length, evolved: evolved(people.length) },
+          { met: chosen === people.length, evolved: evolved.has(people.length) },
         ]"
         :data-name="guest.name"
         :data-index="people.length"
@@ -147,9 +149,16 @@ onBeforeUnmount(() => {
       </svg>
       <svg ref="gene" class="snack" viewBox="0 0 18 24" shape-rendering="crispEdges" aria-hidden="true" hidden>
         <path
-          d="M2 0h4v2h2v4h2v-4h2v-2h4v2h2v6h-2v2h-2v4h2v2h2v6h-2v2h-4v-2h-2v-6h-2v6h-2v2h-4v-2h-2v-6h2v-2h2v-4h-2v-2h-2v-6h2z"
+          d="M2 2h2v2h-2zM14 2h2v2h-2zM4 4h2v2h-2zM12 4h2v2h-2zM6 6h2v2h-2zM10 6h2v2h-2zM8 8h2v2h-2zM8 10h2v2h-2zM6 12h2v2h-2zM10 12h2v2h-2zM4 16h2v2h-2zM12 16h2v2h-2zM2 20h2v2h-2zM14 20h2v2h-2z"
         />
-        <path class="one" d="M0 4h8v2h-8zM10 4h8v2h-8zM0 18h8v2h-8zM10 18h8v2h-8z" />
+        <path
+          class="one"
+          d="M0 2h2v2h-2zM16 2h2v2h-2zM2 4h2v2h-2zM14 4h2v2h-2zM4 6h2v2h-2zM12 6h2v2h-2zM10 8h2v2h-2zM6 10h2v2h-2zM8 12h2v2h-2zM4 14h2v2h-2zM12 14h2v2h-2zM6 16h2v2h-2zM10 16h2v2h-2zM2 18h2v2h-2zM14 18h2v2h-2zM4 20h2v2h-2zM12 20h2v2h-2zM0 22h4v2h-4zM14 22h4v2h-4z"
+        />
+        <path
+          class="two"
+          d="M0 0h4v2h-4zM14 0h4v2h-4zM4 2h2v2h-2zM12 2h2v2h-2zM6 4h2v2h-2zM10 4h2v2h-2zM8 6h2v2h-2zM6 8h2v2h-2zM10 10h2v2h-2zM4 12h2v2h-2zM12 12h2v2h-2zM6 14h2v2h-2zM10 14h2v2h-2zM2 16h2v2h-2zM14 16h2v2h-2zM4 18h2v2h-2zM12 18h2v2h-2zM0 20h2v2h-2zM16 20h2v2h-2z"
+        />
       </svg>
       <canvas ref="canvas" class="chromosome"></canvas>
     </div>

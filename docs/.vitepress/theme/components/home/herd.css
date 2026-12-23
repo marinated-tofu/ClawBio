@@ -108,6 +108,7 @@
 
 .body {
   display: block;
+  transform-origin: bottom;
 }
 
 .body.flip {
@@ -117,7 +118,6 @@
 /* A rex that ate a piece of the chromosome is larger for a while. */
 .evolved .body {
   scale: 2;
-  transform-origin: bottom;
 }
 
 /* the name over the rex that is pointed at */
@@ -157,6 +157,10 @@
 
 .pen .one {
   fill: var(--cb-warn);
+}
+
+.pen .two {
+  fill: var(--cb-accent);
 }
 
 .bar {

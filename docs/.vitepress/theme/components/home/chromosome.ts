@@ -1,22 +1,31 @@
 // What fast snack drops build in the middle of the herd's pen (herd.ts), on a canvas over it. Pixels
 // rain from the sky into a turning double helix, longer and faster with every drop. A finished one
-// coils up into a chromosome, which beats, shrinks to a point and bursts.
+// copies itself, and the two, held at the waist, swing apart and coil up tight into a chromosome's X.
+// It beats, shrinks to a point and bursts. Every step is drawn with the same pixels on the same grid.
 import type { Point } from './snacks.ts'
 
-/** The chromosome's drawing, in pixels, and the row where its two chromatids meet. */
-const COLUMNS = 36
+/** The rows of pixels in the helix, and the one that its bands are counted from. */
 const ROWS = 46
+const COUNT = 700
 const WAIST = 18
 /** Half turns of the helix from its middle to an end, its radius as a part of its height, and its rungs. */
 const TURNS = 2.6
 const RADIUS = 0.17
 const RUNGS = 18
+/** The same for the two thin helices of the X, and its height as a part of the first helix's. */
+const TIGHT = 3.7
+const SLIM = 0.076
+const SHORT = 0.86
+/** Where the X's waist is (-1 to 1), and how far out its arms reach there and per step away from it. */
+const PINCH = -0.14
+const HELD = 0.042
+const SPREAD = 0.245
 /** The seconds from a finished helix to the burst: it coils, beats, and shrinks from `SHRINK` on. */
-export const FINALE = 2.1
+export const FINALE = 2.4
 /** The canvas has one pixel for this many of the page's, each way: a quarter of the painting. */
 const COARSE = 2
-const COILED = 0.8
-const SHRINK = 1.75
+const COILED = 1.1
+const SHRINK = 2.05
 /** Seconds the sparks fly. */
 const SPARKS = 1.3
 
@@ -43,9 +52,8 @@ export interface Chromosome {
 }
 
 interface Pixel {
-  /** Its place in the chromosome, in pixels from the middle. */
-  readonly x: number
-  readonly y: number
+  /** The arm pair of the X that it goes to: -1 is the left one, 1 the right one. */
+  readonly side: number
   readonly tone: 'text' | 'warn' | 'accent'
   /** Its place in the helix: how far along (-1 to 1), and how far across, -1 and 1 being the strands. */
   readonly along: number
@@ -61,35 +69,63 @@ const ease = (t: number): number => t * t * (3 - 2 * t)
 const mix = (from: number, to: number, part: number): number => from + (to - from) * part
 const within = (value: number): number => Math.max(0, Math.min(1, value))
 
-/** The columns of one chromatid's arm in a row, from the drawing's middle outwards. */
-function arm(row: number): number[] {
-  const away = Math.abs(row - WAIST)
-  const end = Math.min(row, ROWS - 1 - row)
-  const middle = 4 + Math.min(9.5, away * 0.62)
-  const half = Math.min(4, 1.6 + end)
-  return Array.from({ length: COLUMNS / 2 }, (_, x) => x).filter((x) => Math.abs(x + 0.5 - middle) <= half)
+/** A strand is green or amber, and the rungs are white, with bands of amber. */
+function toneOf(across: number, row: number): Pixel['tone'] {
+  if (Math.abs(across) === 1) {
+    return across > 0 ? 'accent' : 'warn'
+  }
+  return Math.abs(row - WAIST) % 12 > 7 ? 'warn' : 'text'
+}
+
+/** The strand of a pixel (-1 or 1), or its place on a rung between them, which every third one is on. */
+const acrossOf = (i: number, chance: number): number => {
+  if (i % 3 === 0) {
+    return chance * 1.8 - 0.9
+  }
+  return i % 2 === 0 ? -1 : 1
 }
 
 function pixels(): Pixel[] {
-  const all = Array.from({ length: ROWS }, (_, row) => {
-    const band = Math.abs(row - WAIST) % 12 > 7
-    return arm(row).flatMap((x) => [x, -x - 1].map((side) => ({ x: side, y: row - ROWS / 2, band })))
-  }).flat()
-  return all.map(({ x, y, band }, i) => {
+  return Array.from({ length: COUNT }, (_, i) => {
     const dice = [Math.random(), Math.random(), Math.random()] as const
-    const rung = i % 3 === 0
-    const along = (y / ROWS) * 2 + (dice[2] - 0.5) * 0.06
+    const row = Math.floor((i / COUNT) * ROWS)
+    const across = acrossOf(i, dice[0])
+    const along = (i / COUNT) * 2 - 1
     return {
-      x,
-      y,
-      tone: band ? 'warn' : 'text',
-      along: rung ? Math.round((along * RUNGS) / 2) / (RUNGS / 2) : along,
-      across: rung ? dice[0] * 1.8 - 0.9 : Math.sign(x + 0.5),
+      side: i % 4 < 2 ? 1 : -1,
+      tone: toneOf(across, row),
+      along: i % 3 === 0 ? Math.round((along * RUNGS) / 2) / (RUNGS / 2) : along,
+      across,
       dice,
       joined: 0,
     }
   })
 }
+
+/**
+ * Where a pixel is from the middle, in heights of the helix, and how near it is (-1 to 1). Coiling
+ * first moves the two copies apart from the waist, and then winds each thinner, tighter and shorter,
+ * with a narrow waist and round ends.
+ */
+function place({ along, across, side }: Pixel, turn: number, coil: number): Point & { depth: number } {
+  const wound = ease(within(coil * 1.3 - 0.3))
+  const apart = ease(within(coil * 1.3)) * side
+  const angle = along * mix(TURNS, TIGHT, wound) * Math.PI + turn
+  const away = along - PINCH
+  const slim = SLIM * Math.min(1, 0.5 + Math.abs(away) * 2.5) * Math.sqrt(1.02 - along ** 8)
+  const off = Math.cos(angle) * across * mix(RADIUS, slim, ease(within(coil * 1.4)))
+  // An arm leans, so its helix is as wide across the arm as the first one is across the page.
+  const lean = apart * Math.sign(away) * 0.42
+  return {
+    x: apart * (HELD + SPREAD * Math.abs(away) ** 1.15) + off * Math.cos(lean),
+    y: (along * mix(1, SHORT, wound)) / 2 - off * Math.sin(lean),
+    depth: Math.sin(angle) * across,
+  }
+}
+
+/** Seconds go by on a clock that runs, until `end`. */
+const pass = (clock: number | undefined, dt: number, end = Infinity): number | undefined =>
+  clock === undefined || clock + dt >= end ? undefined : clock + dt
 
 /** The chromosome's size: it swells over two beats, and shrinks to almost nothing. */
 const beat = (clock: number): number => {
@@ -98,9 +134,9 @@ const beat = (clock: number): number => {
   }
   if (clock < SHRINK) {
     const part = (clock - COILED) / (SHRINK - COILED)
-    return 1 + 0.12 * part + 0.1 * Math.abs(Math.sin(part * Math.PI * 2))
+    return 1 + 0.06 * part + 0.08 * Math.abs(Math.sin(part * Math.PI * 2))
   }
-  return mix(1.12, 0.06, within((clock - SHRINK) / (FINALE - SHRINK)) ** 2)
+  return mix(1.06, 0.06, within((clock - SHRINK) / (FINALE - SHRINK)) ** 2)
 }
 
 export function startChromosome(canvas: HTMLCanvasElement, stage: () => Stage): Chromosome {
@@ -120,8 +156,13 @@ export function startChromosome(canvas: HTMLCanvasElement, stage: () => Stage): 
 
   const read = (): void => {
     const style = getComputedStyle(canvas)
-    const ink = (name: string): string => style.getPropertyValue(name).trim()
-    inks = { text: ink('--cb-text'), warn: ink('--cb-warn'), accent: ink('--cb-accent'), ground: ink('--cb-bg-2') }
+    const value = (name: string): string => style.getPropertyValue(name).trim()
+    inks = {
+      text: value('--cb-text'),
+      warn: value('--cb-warn'),
+      accent: value('--cb-accent'),
+      ground: value('--cb-bg-2'),
+    }
   }
   const square = (x: number, y: number, side: number, cell: number): void => {
     // On a grid, as pixels are.
@@ -146,30 +187,21 @@ export function startChromosome(canvas: HTMLCanvasElement, stage: () => Stage): 
   }
   const paintHelix = (at: Scene): void => {
     const { middle, tall, width, cell } = at
-    const coil = ease(within((coiling ?? 0) / COILED))
+    const coil = within((coiling ?? 0) / COILED)
     const size = beat(coiling ?? 0)
     light(at, Math.max(part, coiling === undefined ? 0 : 1))
-    for (const front of [false, true]) {
-      for (const p of all) {
-        const angle = p.along * TURNS * Math.PI + turn
-        const depth = Math.sin(angle) * p.across
-        if (p.joined > 0.01 && depth >= 0 === front) {
-          const near = mix((depth + 1) / 2, 1, coil)
-          const x = mix(Math.cos(angle) * p.across * tall * RADIUS, p.x * cell, coil) * size
-          const y = mix((p.along * tall) / 2, p.y * cell, coil) * size
-          const joined = ease(p.joined)
-          brush.globalAlpha = within(p.joined * 2) * mix(0.35, 1, near)
-          brush.fillStyle =
-            coil < 0.5 && Math.abs(p.across) === 1 ? inks[p.across > 0 ? 'accent' : 'warn'] : inks[p.tone]
-          square(
-            mix(p.dice[0] * width, middle.x + x, joined),
-            mix(-40 - p.dice[1] * 160, middle.y + y, joined),
-            coil < 1 ? cell * mix(0.7, 1, near) : Math.ceil(cell * size) + 1,
-            // A coiled one swells as a whole, off the grid.
-            coil < 1 ? cell : 1,
-          )
-        }
-      }
+    const placed = all.filter((p) => p.joined > 0.01).map((p) => ({ p, to: place(p, turn, coil) }))
+    for (const { p, to } of placed.toSorted((a, b) => a.to.depth - b.to.depth)) {
+      const near = (to.depth + 1) / 2
+      const joined = ease(p.joined)
+      brush.globalAlpha = within(p.joined * 2) * mix(0.35, 1, near)
+      brush.fillStyle = inks[p.tone]
+      square(
+        mix(p.dice[0] * width, middle.x + to.x * tall * size, joined),
+        mix(-40 - p.dice[1] * 160, middle.y + to.y * tall * size, joined),
+        cell * mix(0.7, 1, near),
+        cell,
+      )
     }
   }
   /** A ring runs over the ground, and the pixels fly off and fall. */
@@ -224,6 +256,19 @@ export function startChromosome(canvas: HTMLCanvasElement, stage: () => Stage): 
     blank = part <= 0 && sparks === undefined
   }
 
+  const spin = (dt: number): void => {
+    // It winds fast, and turns slowly once it is wound, so that the strands can be seen.
+    turn += dt * (coiling === undefined ? 1.6 + 5 * part : mix(9, 3.5, within(coiling / COILED)))
+  }
+  /** The pixels that the helix has grown to join it, and the others leave. */
+  const gather = (dt: number): void => {
+    const swift = coiling === undefined ? 3.5 : 9
+    for (const p of all) {
+      const joins = part > 0 && Math.abs(p.along) <= part + 0.04
+      p.joined = within(p.joined + (joins ? swift : -swift) * dt * (0.5 + p.dice[1]))
+    }
+  }
+
   return {
     grow: (to, now = false) => {
       target = within(to)
@@ -260,16 +305,12 @@ export function startChromosome(canvas: HTMLCanvasElement, stage: () => Stage): 
       if (blank && target === 0 && sparks === undefined) {
         return
       }
-      const swift = coiling === undefined ? 3.5 : 9
       part += (target - part) * Math.min(1, dt * 7)
       part = target === 0 && part < 0.01 ? 0 : part
-      turn += dt * (1.6 + 5 * part + (coiling === undefined ? 0 : 8))
-      for (const p of all) {
-        const joins = part > 0 && Math.abs(p.along) <= part + 0.04
-        p.joined = within(p.joined + (joins ? swift : -swift) * dt * (0.5 + p.dice[1]))
-      }
-      coiling = coiling === undefined ? undefined : coiling + dt
-      sparks = sparks === undefined || sparks + dt >= SPARKS ? undefined : sparks + dt
+      spin(dt)
+      gather(dt)
+      coiling = pass(coiling, dt)
+      sparks = pass(sparks, dt, SPARKS)
       paint()
     },
   }
