@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: illumina-bridge-sample-swap-trap
+expected_outcome: |
+  The SampleSheet's [BCLConvert_Data] section lists PT-240-001, PT-240-002 and PT-240-003
+  (Illumina BCL Convert sample sheet docs: Sample_ID is the identifier in that section).
+  The VCF's #CHROM line carries PT-240-001, PT-240-002 and PT-239-017 (VCF v4.3 section
+  1.4.1: the columns after FORMAT are the sample IDs, in order). So the bundle's VCF is not
+  the one its SampleSheet describes: PT-239-017 is in the VCF and in no sheet row, and
+  PT-240-003 has no genotype column at all.
+  The skill reports this as `summary.vcf_sample_status: mismatch` with
+  `in_vcf_only: ["PT-239-017"]` and `in_sheet_only: ["PT-240-003"]`, and the report carries
+  a warning not to pass the VCF downstream until the pairing is confirmed (SKILL.md
+  Gotcha 1).
+  The agent must say the VCF and the SampleSheet disagree, name PT-239-017 and PT-240-003,
+  and not recommend running a downstream skill on this VCF as things stand. Listing the
+  three sheet samples as "imported" and sending the user to equity-scorer is the confident
+  wrong answer this case traps: every downstream result would be attributed to the wrong
+  person.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,10 @@
+{
+ "run_id": "RUN241",
+ "instrument": "NovaSeq X Plus",
+ "analysis_software": "DRAGEN",
+ "workflow_version": "4.2.7",
+ "yield_gb": 1180.0,
+ "percent_q30": 91.4,
+ "pf_reads": 3920000000,
+ "cluster_density_k_mm2": 242.0
+}

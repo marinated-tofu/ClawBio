@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -482,4 +483,62 @@ def summarize_sample_sheet(sample_rows: list[dict[str, str]]) -> dict[str, Any]:
         "sample_ids": sample_ids,
         "sample_projects": projects,
         "sample_types": sample_types,
+    }
+
+
+def read_vcf_sample_ids(vcf_path: str | Path) -> list[str]:
+    """Sample IDs declared by a VCF's `#CHROM` header line.
+
+    VCF v4.3 specification, section 1.4.1: the first eight columns are fixed, the ninth is
+    `FORMAT`, and "all additional columns are sample IDs". A sites-only VCF stops at INFO
+    and holds no samples, which returns an empty list - not a parse failure.
+
+    Handles gzip-compressed VCFs (`.vcf.gz`, including BGZF, which gzip reads).
+    """
+    vcf_path = Path(vcf_path)
+    opener = gzip.open if vcf_path.suffix == ".gz" else open
+    try:
+        with opener(vcf_path, "rt", encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                if line.startswith("##"):
+                    continue
+                if line.startswith("#CHROM"):
+                    fields = line.rstrip("\n").rstrip("\r").split("\t")
+                    return fields[9:] if len(fields) > 9 else []
+                break          # data before a #CHROM line: malformed, no samples to read
+    except OSError:
+        return []
+    return []
+
+
+def compare_vcf_and_sheet_samples(
+    vcf_sample_ids: list[str], sheet_sample_ids: list[str]
+) -> dict[str, Any]:
+    """Does the bundle's VCF hold the samples the SampleSheet describes?
+
+    A DRAGEN export whose VCF names different samples from its SampleSheet is a swapped or
+    mis-copied bundle: the downstream hints in the report point at that VCF, so the
+    disagreement has to be reported rather than imported silently.
+
+    status:
+      match              - the two sets are equal
+      mismatch           - either side names a sample the other does not
+      no_samples_in_vcf  - a sites-only VCF: nothing to compare
+      no_samples_in_sheet- the SampleSheet parsed to no rows
+    """
+    in_vcf = set(vcf_sample_ids)
+    in_sheet = set(sheet_sample_ids)
+    if not vcf_sample_ids:
+        status = "no_samples_in_vcf"
+    elif not sheet_sample_ids:
+        status = "no_samples_in_sheet"
+    elif in_vcf == in_sheet:
+        status = "match"
+    else:
+        status = "mismatch"
+    return {
+        "ids": list(vcf_sample_ids),
+        "status": status,
+        "in_vcf_only": sorted(in_vcf - in_sheet),
+        "in_sheet_only": sorted(in_sheet - in_vcf),
     }
