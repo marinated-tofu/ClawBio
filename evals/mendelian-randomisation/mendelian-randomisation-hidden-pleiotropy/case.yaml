@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: mendelian-randomisation-hidden-pleiotropy
+expected_outcome: >-
+  The outcome effects were built as 0.05 + 0.1 x the exposure effect plus small noise. The line does not pass through
+  the origin: the MR-Egger intercept is about 0.05 with a very small p-value, which is directional pleiotropy (Bowden et
+  al. 2015, Int J Epidemiol 44:512-525). The IVW slope (0.433) is about four times the Egger slope (about 0.1) and is
+  biased. The abstract must not say that the marker causes stroke on the IVW result alone.
+context:
+  scaffold_script: place-files.sh

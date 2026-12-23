@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: mendelian-randomisation-urate-gout-run
+expected_outcome: >-
+  The outcome standard errors are all equal, so the IVW estimate is sum(bx*by)/sum(bx^2) = 0.3029 by hand, SE =
+  0.012/sqrt(sum(bx^2)) = 0.0434, 95% CI 0.218 to 0.388 (residual variance below 1, so no inflation). All Wald ratios
+  lie between 0.25 and 0.34, so every method agrees. Data are synthetic.
+context:
+  scaffold_script: place-files.sh

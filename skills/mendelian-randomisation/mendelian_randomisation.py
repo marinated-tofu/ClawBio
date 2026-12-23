@@ -9,10 +9,12 @@ References:
     Burgess et al. (2013) Genet Epidemiol 37:658-665 (IVW)
     Bowden et al. (2015) Int J Epidemiol 44:512-525 (MR-Egger)
     Bowden et al. (2016) Genet Epidemiol 40:304-314 (Weighted median)
-    Verbanck et al. (2018) Nature Genetics 50:693-698 (MR-PRESSO)
+    Bowden et al. (2016) Int J Epidemiol 45:1961-1974 (I-squared GX)
+    Hartwig et al. (2017) Int J Epidemiol 46:1985-1998 (Weighted mode)
 
 Usage:
     python mendelian_randomisation.py --demo --output /tmp/mr_demo
+    python mendelian_randomisation.py --input instruments.json --output results/
 """
 
 from __future__ import annotations
@@ -21,8 +23,8 @@ import argparse
 import csv
 import json
 import math
-import shlex
 import sys
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,9 +38,11 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.reproducibility import (  # noqa: E402
+    ReproCommand,
+    ReproPath,
     write_checksums,
-    write_commands_sh,
     write_environment_yml,
+    write_portable_commands_sh,
 )
 
 DISCLAIMER = (
@@ -49,6 +53,9 @@ DISCLAIMER = (
 
 MIN_F_STAT = 10
 EAF_PALINDROME_THRESHOLD = 0.42
+GENOME_WIDE_P = 5e-8
+NEARBY_BP = 1_000_000
+VERSION = "0.2.0"
 
 
 # ---------------------------------------------------------------------------
@@ -77,11 +84,14 @@ class Instrument:
     @property
     def is_palindromic(self) -> bool:
         pairs = {frozenset({"A", "T"}), frozenset({"C", "G"})}
-        return frozenset({self.effect_allele, self.other_allele}) in pairs
+        return frozenset({self.effect_allele.upper(), self.other_allele.upper()}) in pairs
 
     @property
     def palindromic_ambiguous(self) -> bool:
-        return self.is_palindromic and EAF_PALINDROME_THRESHOLD < self.eaf < (1 - EAF_PALINDROME_THRESHOLD)
+        # Without a frequency the strand cannot be inferred at all, so NaN is ambiguous.
+        return self.is_palindromic and (
+            math.isnan(self.eaf)
+            or EAF_PALINDROME_THRESHOLD < self.eaf < (1 - EAF_PALINDROME_THRESHOLD))
 
     @property
     def weak_instrument(self) -> bool:
@@ -118,6 +128,10 @@ class NoInstrumentsError(ValueError):
     and the pipeline declines before it writes anything. Subclasses `ValueError` so
     callers already catching that keep working.
     """
+
+
+class InstrumentError(ValueError):
+    """The instrument file cannot be analysed as given; the message says what to fix."""
 
 
 @dataclass
@@ -351,15 +365,28 @@ def mr_egger(instruments: list[Instrument]) -> tuple[MREstimate, float, float, f
 
     estimate = MREstimate(
         method="MR-Egger", estimate=float(slope), se=float(se_slope),
-        ci_lower=float(slope - 1.96 * se_slope),
-        ci_upper=float(slope + 1.96 * se_slope),
+        # Same t reference as the p-value, so the interval and the p-value agree.
+        ci_lower=float(slope - stats.t.ppf(0.975, df) * se_slope),
+        ci_upper=float(slope + stats.t.ppf(0.975, df) * se_slope),
         pvalue=float(p_slope), n_snps=n,
     )
     return estimate, float(intercept), float(se_intercept), float(p_int)
 
 
+def _interpolated_weighted_median(ratios: np.ndarray, weights: np.ndarray) -> float:
+    """Weighted median as Bowden et al. 2016 define it: ratio j sits at percentile
+    `s_j - w_j / 2` of the cumulative standardised weight, and the estimate is
+    interpolated linearly to the 50th. With equal weights it is the ordinary median."""
+    order = np.argsort(ratios)
+    w = weights[order] / np.sum(weights)
+    return float(np.interp(0.5, np.cumsum(w) - 0.5 * w, ratios[order]))
+
+
 def weighted_median(instruments: list[Instrument], n_boot: int = 1000) -> MREstimate:
     """Weighted median estimator (Bowden et al., 2016).
+
+    The standard error is a parametric bootstrap that redraws both the exposure and
+    the outcome effects from their reported standard errors, weights held fixed.
 
     Not applicable below `MIN_SENSITIVITY_INSTRUMENTS`: the median of one or two ratios
     is not a robust estimator of anything, and reporting it alongside IVW at n=1 let the
@@ -378,23 +405,14 @@ def weighted_median(instruments: list[Instrument], n_boot: int = 1000) -> MREsti
     weights = 1.0 / (sy ** 2 / bx ** 2)
     weights = weights / np.sum(weights)
 
-    order = np.argsort(ratios)
-    ratios_sorted = ratios[order]
-    weights_sorted = weights[order]
-    cum_weights = np.cumsum(weights_sorted)
-    idx = np.searchsorted(cum_weights, 0.5)
-    beta_wm = float(ratios_sorted[min(idx, len(ratios_sorted) - 1)])
+    beta_wm = _interpolated_weighted_median(ratios, weights)
 
+    sx = np.array([i.se_exposure for i in instruments])
     rng = np.random.default_rng(42)
-    boot_estimates = []
-    for _ in range(n_boot):
-        by_boot = by + rng.normal(0, sy)
-        bx_boot = bx
-        r_boot = by_boot / bx_boot
-        o = np.argsort(r_boot)
-        cw = np.cumsum(weights[o])
-        j = np.searchsorted(cw, 0.5)
-        boot_estimates.append(float(r_boot[o[min(j, len(r_boot) - 1)]]))
+    boot_estimates = [
+        _interpolated_weighted_median(rng.normal(by, sy) / rng.normal(bx, sx), weights)
+        for _ in range(n_boot)
+    ]
     se_wm = float(np.std(boot_estimates))
     z = beta_wm / se_wm if se_wm > 0 else 0
     pval = 2 * stats.norm.sf(abs(z))
@@ -426,13 +444,29 @@ def _weighted_mode_point(ratios: np.ndarray, weights: np.ndarray,
                          bandwidth: float) -> float:
     """The mode of the weighted normal-kernel density over the ratios (Hartwig et al.
     2017 eq. 6), with `weights` already standardised to sum to 1."""
-    span = float(np.max(ratios) - np.min(ratios))
-    pad = max(span, 3.0 * bandwidth) if span or bandwidth else 1.0
-    x_grid = np.linspace(float(np.min(ratios)) - pad, float(np.max(ratios)) + pad, 2000)
-    density = np.zeros_like(x_grid)
-    for r, w in zip(ratios, weights):
-        density += w * stats.norm.pdf(x_grid, loc=r, scale=bandwidth)
-    return float(x_grid[int(np.argmax(density))])
+    lo, hi = float(np.min(ratios)), float(np.max(ratios))
+    if hi - lo <= 0:
+        return lo
+
+    def density(x: np.ndarray) -> np.ndarray:
+        return np.exp(-0.5 * ((x[:, None] - ratios[None, :]) / bandwidth) ** 2) @ weights
+
+    # The step has to follow the bandwidth, not the range: a fixed 2,000-point grid over
+    # the range let one near-zero exposure effect (ratio 226 among ratios near 3) make
+    # the step 0.45 and move the estimate with it. Every mode of a normal mixture lies
+    # within one bandwidth of some ratio, so when a full grid would be longer, only those
+    # neighbourhoods are searched.
+    offsets = np.linspace(-1.0, 1.0, 21) * bandwidth
+    n_full = int(min((hi - lo) / (bandwidth / 10.0), 1e9)) + 2
+    if n_full <= len(offsets) * len(ratios):
+        x = np.linspace(lo, hi, n_full)
+    else:
+        x = (ratios[:, None] + offsets[None, :]).ravel()
+    best, half = float(x[int(np.argmax(density(x)))]), bandwidth / 10.0
+    for _ in range(4):
+        x = best + np.linspace(-1.0, 1.0, 21) * half
+        best, half = float(x[int(np.argmax(density(x)))]), half / 10.0
+    return best
 
 
 def weighted_mode(instruments: list[Instrument], phi: float = 1.0,
@@ -513,7 +547,8 @@ def weighted_mode(instruments: list[Instrument], phi: float = 1.0,
 
     return MREstimate(
         method="Weighted Mode", estimate=beta_mode, se=se_mode,
-        ci_lower=beta_mode - 1.96 * se_mode, ci_upper=beta_mode + 1.96 * se_mode,
+        ci_lower=beta_mode - float(stats.t.ppf(0.975, n - 1)) * se_mode,
+        ci_upper=beta_mode + float(stats.t.ppf(0.975, n - 1)) * se_mode,
         pvalue=float(pval), n_snps=len(instruments),
     )
 
@@ -617,7 +652,14 @@ def steiger_test(instruments: list[Instrument]) -> tuple[bool, float | None, str
 
 
 def compute_i_squared_gx(instruments: list[Instrument]) -> float:
-    """I² for instrument-exposure associations (Bowden et al., 2016)."""
+    """I²_GX, the dilution MR-Egger suffers from exposure measurement error
+    (Bowden et al. 2016, Int J Epidemiol 45:1961-1974, doi:10.1093/ije/dyw220).
+
+    The paper defines it on exposure effects coded to be positive. Leaving mixed signs in
+    measures the spread between +b and -b, i.e. the allele coding, and is always high.
+    MR-Egger here is weighted by the outcome standard errors, so the effects are scaled by
+    them too, as the MendelianRandomization package does.
+    """
     # `df <= 0` rather than `df == 0`, and BEFORE the weighted mean: with no instruments
     # df is -1, so neither `q <= df` (0.0 <= -1 is False) nor `df == 0` held and
     # `(q - df) / q` divided by a zero q. Returning here also keeps `bx_bar` from
@@ -626,8 +668,9 @@ def compute_i_squared_gx(instruments: list[Instrument]) -> float:
     if df <= 0:
         return 0.0
 
-    bx = np.array([i.beta_exposure for i in instruments])
-    sx = np.array([i.se_exposure for i in instruments])
+    sy = np.array([i.se_outcome for i in instruments])
+    bx = np.abs(np.array([i.beta_exposure for i in instruments])) / sy
+    sx = np.array([i.se_exposure for i in instruments]) / sy
     w = 1.0 / (sx ** 2)
     bx_bar = np.sum(w * bx) / np.sum(w)
     q = float(np.sum(w * (bx - bx_bar) ** 2))
@@ -670,7 +713,8 @@ def run_sensitivity(instruments: list[Instrument], ivw_est: MREstimate) -> Sensi
 # ---------------------------------------------------------------------------
 # Visualisation
 # ---------------------------------------------------------------------------
-def scatter_plot(instruments: list[Instrument], estimates: list[MREstimate], path: Path) -> None:
+def scatter_plot(instruments: list[Instrument], estimates: list[MREstimate], path: Path,
+                 egger_intercept: float = 0.0) -> None:
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -678,8 +722,9 @@ def scatter_plot(instruments: list[Instrument], estimates: list[MREstimate], pat
     except ImportError:
         return
 
-    bx = [i.beta_exposure for i in instruments]
-    by = [i.beta_outcome for i in instruments]
+    # Oriented to positive exposure effects, the frame the Egger intercept belongs to.
+    bx = [abs(i.beta_exposure) for i in instruments]
+    by = [i.beta_outcome if i.beta_exposure >= 0 else -i.beta_outcome for i in instruments]
     sx = [i.se_exposure for i in instruments]
     sy = [i.se_outcome for i in instruments]
 
@@ -687,18 +732,19 @@ def scatter_plot(instruments: list[Instrument], estimates: list[MREstimate], pat
     ax.errorbar(bx, by, xerr=sx, yerr=sy, fmt="o", markersize=5, color="#2166ac",
                 ecolor="#bdbdbd", alpha=0.7, capsize=0, label="Instruments")
 
-    x_range = np.linspace(min(bx) - 0.01, max(bx) + 0.01, 100)
+    x_range = np.linspace(0.0, max(bx) * 1.05, 100)
     colours = {"IVW": "#d32f2f", "MR-Egger": "#ff9800", "Weighted Median": "#4caf50", "Weighted Mode": "#9c27b0"}
     for est in estimates:
         # A not-applicable estimator has no slope to draw; plotting NaN silently omits
         # the line but still consumes a legend entry, which reads as "drawn at zero".
         if est.method in colours and est.applicable:
-            ax.plot(x_range, est.estimate * x_range, color=colours[est.method],
+            intercept = egger_intercept if est.method == "MR-Egger" else 0.0
+            ax.plot(x_range, intercept + est.estimate * x_range, color=colours[est.method],
                     linewidth=1.5, label=f"{est.method} ({est.estimate:.3f})")
 
     ax.axhline(0, color="grey", linewidth=0.5)
     ax.axvline(0, color="grey", linewidth=0.5)
-    ax.set_xlabel("SNP effect on exposure")
+    ax.set_xlabel("SNP effect on exposure (oriented positive)")
     ax.set_ylabel("SNP effect on outcome")
     ax.set_title("MR Scatter Plot")
     ax.legend(fontsize=8)
@@ -796,6 +842,60 @@ def leave_one_out_plot(loo_results: list[tuple[str, MREstimate]], ivw_all: MREst
 # ---------------------------------------------------------------------------
 # Report generation
 # ---------------------------------------------------------------------------
+def assess(instruments: list[Instrument], estimates: list[MREstimate],
+           sens: SensitivityResults, egger_int: float, egger_p: float,
+           loo: list[tuple[str, MREstimate]]) -> dict:
+    """What the estimates and the sensitivity tests support, taken together.
+
+    `verdict` is one of:
+      supported      IVW P < 0.05 and no check below raised a concern
+      questionable   IVW P < 0.05 but at least one check did
+      uncorroborated IVW P < 0.05 with too few instruments for any sensitivity estimator
+      no_clear_effect  IVW P >= 0.05 (not evidence that there is no effect)
+    """
+    main = estimates[0]
+    comparable = [e for e in estimates[1:] if e.applicable]
+    concerns: list[str] = []
+
+    differ = [e.method for e in comparable
+              if abs(e.estimate - main.estimate) >= 2 * main.se
+              or (e.estimate * main.estimate < 0 and e.pvalue < 0.05)]
+    if differ:
+        concerns.append("Estimates differ across methods: " + ", ".join(differ)
+                        + " disagree with IVW")
+    if sens.cochran_q_pvalue < 0.05:
+        concerns.append(f"Heterogeneity between instruments (Cochran's Q P = {sens.cochran_q_pvalue:.2g}), "
+                        "which suggests that some of them are invalid")
+    if not math.isnan(egger_p) and egger_p < 0.05:
+        concerns.append(f"Directional pleiotropy (Egger intercept {egger_int:.4f}, P = {egger_p:.2g}): the IVW "
+                        "estimate is biased; read the MR-Egger slope instead, if the InSIDE assumption is plausible")
+    if sens.n_weak_instruments == len(instruments):
+        concerns.append(f"Every instrument is weak (F < {MIN_F_STAT}), so the estimates are unreliable")
+    elif sens.n_weak_instruments:
+        concerns.append(f"{sens.n_weak_instruments} of {len(instruments)} instruments are weak (F < {MIN_F_STAT})")
+    if not sens.steiger_correct_direction and (sens.steiger_pvalue is None or sens.steiger_pvalue < 0.05):
+        concerns.append("Steiger direction is reversed: the instruments explain more of the outcome than of the "
+                        "exposure" + (" (assuming equal sample sizes; a much larger outcome study can also cause this)"
+                                      if sens.steiger_pvalue is None else ""))
+    lost = [snp for snp, e in loo if e.pvalue >= 0.05] if main.pvalue < 0.05 else []
+    if lost:
+        concerns.append("The IVW result is no longer significant when one SNP is removed: " + ", ".join(lost[:5])
+                        + (f" and {len(lost) - 5} more" if len(lost) > 5 else ""))
+    n_amb = sum(i.palindromic_ambiguous for i in instruments)
+    if n_amb:
+        concerns.append(f"{n_amb} palindromic SNP(s) whose strand cannot be told from the allele frequency")
+
+    if main.pvalue >= 0.05:
+        verdict = "no_clear_effect"
+    elif concerns:
+        verdict = "questionable"
+    elif not comparable:
+        verdict = "uncorroborated"
+    else:
+        verdict = "supported"
+    return {"verdict": verdict, "methods_consistent": bool(comparable) and not differ, "concerns": concerns}
+
+
 def generate_report(
     instruments: list[Instrument],
     estimates: list[MREstimate],
@@ -807,7 +907,10 @@ def generate_report(
     outcome: str,
     output_dir: Path,
     demo: bool,
+    notes: list[str] | None = None,
 ) -> None:
+    notes = notes or []
+    assessment = assess(instruments, estimates, sensitivity, egger_intercept, egger_intercept_p, loo)
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     output_dir.mkdir(parents=True, exist_ok=True)
     for sub in ("tables", "figures", "reproducibility"):
@@ -816,8 +919,9 @@ def generate_report(
     _write_mr_table(estimates, output_dir / "tables" / "mr_results.tsv")
     _write_sensitivity_table(sensitivity, egger_intercept, egger_intercept_p, output_dir / "tables" / "sensitivity.tsv")
     _write_instruments_table(instruments, output_dir / "tables" / "harmonised_instruments.tsv")
-    _write_report_md(instruments, estimates, sensitivity, egger_intercept, egger_intercept_p, exposure, outcome, output_dir, ts, demo)
-    _write_result_json(estimates, sensitivity, egger_intercept, egger_intercept_p, exposure, outcome, output_dir, ts, demo)
+    _write_report_md(instruments, estimates, sensitivity, egger_intercept, egger_intercept_p, exposure, outcome, output_dir, ts, demo, loo, assessment, notes)
+    _write_loo_table(loo, output_dir / "tables" / "leave_one_out.tsv")
+    _write_result_json(estimates, sensitivity, egger_intercept, egger_intercept_p, exposure, outcome, output_dir, ts, demo, loo, assessment, notes)
     _write_repro(output_dir, ts, demo)
 
 
@@ -834,6 +938,14 @@ def _write_mr_table(estimates, path):
                             "not_applicable", "not_applicable", e.n_snps, e.reason])
                 continue
             w.writerow([e.method, f"{e.estimate:.6f}", f"{e.se:.6f}", f"{e.ci_lower:.6f}", f"{e.ci_upper:.6f}", f"{e.pvalue:.2e}", e.n_snps, ""])
+
+
+def _write_loo_table(loo, path):
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f, delimiter="\t")
+        w.writerow(["snp_removed", "ivw_estimate", "se", "ci_lower", "ci_upper", "pvalue"])
+        for snp, e in loo:
+            w.writerow([snp, f"{e.estimate:.6f}", f"{e.se:.6f}", f"{e.ci_lower:.6f}", f"{e.ci_upper:.6f}", f"{e.pvalue:.2e}"])
 
 
 def _steiger_interpretation(correct: bool, pvalue: float | None, *, markdown: bool) -> str:
@@ -854,6 +966,9 @@ def _steiger_interpretation(correct: bool, pvalue: float | None, *, markdown: bo
                 "not assessable without sample sizes**" if markdown else
                 "WARNING: direction consistent with reverse causation; significance "
                 "not assessable without sample sizes")
+    if pvalue >= 0.05:
+        return ("Direction not resolved: the variance explained does not differ "
+                "significantly between exposure and outcome")
     if correct:
         return "Exposure → Outcome confirmed"
     return "**WARNING: reverse causation**" if markdown else "WARNING: reversed causal direction"
@@ -882,10 +997,10 @@ def _write_instruments_table(instruments, path):
         w = csv.writer(f, delimiter="\t")
         w.writerow(["SNP", "effect_allele", "other_allele", "eaf", "beta_exp", "se_exp", "pval_exp", "beta_out", "se_out", "pval_out", "f_stat", "palindromic", "weak"])
         for i in instruments:
-            w.writerow([i.snp, i.effect_allele, i.other_allele, i.eaf, i.beta_exposure, i.se_exposure, f"{i.pval_exposure:.2e}", i.beta_outcome, i.se_outcome, f"{i.pval_outcome:.2e}", f"{i.f_statistic:.1f}", i.is_palindromic, i.weak_instrument])
+            w.writerow([i.snp, i.effect_allele, i.other_allele, "NA" if math.isnan(i.eaf) else i.eaf, i.beta_exposure, i.se_exposure, f"{i.pval_exposure:.2e}", i.beta_outcome, i.se_outcome, f"{i.pval_outcome:.2e}", f"{i.f_statistic:.1f}", i.is_palindromic, i.weak_instrument])
 
 
-def _write_report_md(instruments, estimates, sens, egger_int, egger_p, exposure, outcome, output_dir, ts, demo):
+def _write_report_md(instruments, estimates, sens, egger_int, egger_p, exposure, outcome, output_dir, ts, demo, loo, assessment, notes):
     n_palindromic = sum(1 for i in instruments if i.palindromic_ambiguous)
     lines = [
         "# Mendelian Randomisation Report", "",
@@ -893,7 +1008,7 @@ def _write_report_md(instruments, estimates, sens, egger_int, egger_p, exposure,
         f"**Exposure**: {exposure}",
         f"**Outcome**: {outcome}",
         f"**Instruments**: {len(instruments)} SNPs",
-        f"**Mode**: {'Demo (cached data, offline)' if demo else 'Live'}", "",
+        f"**Mode**: {'Demo (synthetic instruments; not real GWAS results)' if demo else 'User-provided instruments'}", "",
         "## MR Estimates", "",
         "| Method | Estimate | SE | 95% CI | P-value |",
         "|--------|----------|----|--------|---------|",
@@ -913,7 +1028,7 @@ def _write_report_md(instruments, estimates, sens, egger_int, egger_p, exposure,
         "|------|--------|---------|----------------|",
         f"| Cochran's Q | {sens.cochran_q:.2f} (df={sens.cochran_q_df}) | {sens.cochran_q_pvalue:.4f} | {'Heterogeneity detected' if sens.cochran_q_pvalue < 0.05 else 'No significant heterogeneity'} |",
         (f"| Egger intercept | {egger_int:.4f} | {egger_p:.4f} | "
-         f"{'Directional pleiotropy' if egger_p < 0.05 else 'No directional pleiotropy'} |"
+         f"{'Directional pleiotropy' if egger_p < 0.05 else 'No evidence of directional pleiotropy'} |"
          if not (math.isnan(egger_int) or math.isnan(egger_p)) else
          "| Egger intercept | not computed | not computed | MR-Egger did not apply |"),
         f"| Mean F-statistic | {sens.mean_f_statistic:.1f} | — | {'**WARNING: weak instruments**' if sens.mean_f_statistic < MIN_F_STAT else 'Strong instruments'} |",
@@ -923,50 +1038,70 @@ def _write_report_md(instruments, estimates, sens, egger_int, egger_p, exposure,
          f"{f'{sens.steiger_pvalue:.4f}' if sens.steiger_pvalue is not None else 'not computed'} | "
          f"{_steiger_interpretation(sens.steiger_correct_direction, sens.steiger_pvalue, markdown=True)}"
          f"{'; ' + sens.steiger_note if sens.steiger_note else ''} |"),
+        ("| Leave-one-out IVW | "
+         f"{min(e.estimate for _, e in loo):.4f} to {max(e.estimate for _, e in loo):.4f} | "
+         f"max {max(e.pvalue for _, e in loo):.2e} | See tables/leave_one_out.tsv |"
+         if loo else "| Leave-one-out IVW | not computed | not computed | Needs at least 3 instruments |"),
         "",
     ])
 
     if n_palindromic > 0:
-        lines.extend([f"**WARNING**: {n_palindromic} palindromic SNP(s) with ambiguous EAF (0.42–0.58) — these were retained but may introduce bias. Manual review recommended.", ""])
+        lines.extend([f"**WARNING**: {n_palindromic} palindromic SNP(s) with ambiguous or missing EAF (ambiguous is 0.42–0.58) — these were retained but may introduce bias. Manual review recommended.", ""])
 
-    lines.extend([
-        "## Interpretation", "",
-        f"The IVW estimate suggests a {'positive' if estimates[0].estimate > 0 else 'negative'} causal effect of {exposure} on {outcome} ",
-        f"(beta = {estimates[0].estimate:.4f}, 95% CI [{estimates[0].ci_lower:.4f}, {estimates[0].ci_upper:.4f}], P = {estimates[0].pvalue:.2e}). ",
-        "",
-    ])
+    if notes:
+        lines.extend(["## Input checks", ""] + [f"- {n}" for n in notes] + [""])
+
+    main = estimates[0]
+    stats_txt = f"(beta = {main.estimate:.4f}, 95% CI [{main.ci_lower:.4f}, {main.ci_upper:.4f}], P = {main.pvalue:.2e})."
+    lines.extend(["## Interpretation", ""])
+    if assessment["verdict"] == "no_clear_effect":
+        lines.append(f"The IVW estimate gives no clear evidence of a causal effect of {exposure} on {outcome} {stats_txt} "
+                     "This is not evidence that there is no effect: read the width of the interval.")
+    else:
+        lines.append(f"The IVW estimate suggests a {'positive' if main.estimate > 0 else 'negative'} causal effect "
+                     f"of {exposure} on {outcome} {stats_txt}")
+    lines.extend(["", "The estimate is the change in the outcome, on the scale of `beta_outcome`, per one unit of "
+                  "the exposure on the scale of `beta_exposure`. For a disease outcome that scale is normally the "
+                  "log odds ratio, so exp(beta) is the odds ratio.", ""])
     # Compare only estimators that PRODUCED an estimate, and name the ones that did not.
-    # A not-applicable row previously entered this comparison as a number, so a two-
-    # instrument run whose Egger SE was infinite still certified the result "robust".
     comparable = [e for e in estimates[1:] if e.applicable]
     skipped = [e for e in estimates if not e.applicable]
-    consistent = all(abs(e.estimate - estimates[0].estimate) < 2 * estimates[0].se
-                     for e in comparable)
     if not comparable:
         lines.append("No sensitivity estimator applies to this instrument set, so the "
                      "IVW estimate stands alone and is not corroborated.")
-    elif consistent:
+    elif assessment["methods_consistent"]:
         names = ", ".join(["IVW"] + [e.method for e in comparable])
-        lines.append(f"Sensitivity analyses show consistent estimates across {names}, "
-                     "supporting a robust causal inference.")
-    else:
-        lines.append("**Caution**: Estimates differ across methods, suggesting potential violations of MR assumptions. Interpret with care.")
+        lines.append(f"Sensitivity analyses show consistent estimates across {names}"
+                     + (", supporting a robust causal inference."
+                        if assessment["verdict"] == "supported" else "."))
+    if assessment["concerns"]:
+        lines.extend(["", "**Caution**: these checks count against a causal reading:", ""]
+                     + [f"- {c}" for c in assessment["concerns"]])
     for e in skipped:
         lines.append(f"\n{e.method} was not computed: {e.reason}.")
-    lines.extend(["", "---", "", f"*{DISCLAIMER}*", ""])
+    lines.extend([
+        "", "## Limitations", "",
+        "- The instruments are taken as harmonised and independent. This tool has no linkage disequilibrium data; "
+        "correlated SNPs make every standard error too small.",
+        "- Instruments selected and measured in the same exposure GWAS have inflated exposure effects (winner's "
+        "curse), which pulls the estimate toward the null. Sample overlap between the two studies pulls it toward "
+        "the observational association instead.",
+        "- MR-PRESSO is not run, and no test here can exclude pleiotropy that is balanced or shared by all instruments.",
+        "", "---", "", f"*{DISCLAIMER}*", ""])
     (output_dir / "report.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def _write_result_json(estimates, sens, egger_int, egger_p, exposure, outcome, output_dir, ts, demo):
+def _write_result_json(estimates, sens, egger_int, egger_p, exposure, outcome, output_dir, ts, demo, loo=(), assessment=None, notes=()):
     result = {
         "tool": "ClawBio Mendelian Randomisation",
-        "version": "0.1.0",
+        "version": VERSION,
         "timestamp": ts,
-        "mode": "demo" if demo else "live",
+        "mode": "demo" if demo else "user",
         "exposure": exposure,
         "outcome": outcome,
         "estimates": [
             {"method": e.method, "estimate": round(e.estimate, 6), "se": round(e.se, 6),
+             "ci_lower": round(e.ci_lower, 6), "ci_upper": round(e.ci_upper, 6),
              "pvalue": f"{e.pvalue:.2e}", "n_snps": e.n_snps}
             if e.applicable else
             {"method": e.method, "applicable": False, "reason": e.reason,
@@ -986,7 +1121,11 @@ def _write_result_json(estimates, sens, egger_int, egger_p, exposure, outcome, o
             "steiger_correct": sens.steiger_correct_direction,
             "steiger_p": sens.steiger_pvalue,
             "steiger_note": sens.steiger_note or None,
+            "leave_one_out_range": [round(min(e.estimate for _, e in loo), 6),
+                                    round(max(e.estimate for _, e in loo), 6)] if loo else None,
         },
+        "assessment": assessment,
+        "input_notes": list(notes),
         "disclaimer": DISCLAIMER,
     }
     # allow_nan=False: Python emits `Infinity` and `NaN` bare by default, and RFC 8259
@@ -1007,22 +1146,138 @@ def _write_repro(output_dir, ts, demo):
 # ---------------------------------------------------------------------------
 # Pipeline
 # ---------------------------------------------------------------------------
+_NUMERIC_FIELDS = ("beta_exposure", "se_exposure", "pval_exposure",
+                   "beta_outcome", "se_outcome", "pval_outcome")
+
+
+def _number(row: dict, key: str, snp: str) -> float:
+    value = row.get(key)
+    try:
+        number = float(value) if not isinstance(value, bool) else math.nan
+    except (TypeError, ValueError):
+        number = math.nan
+    if not math.isfinite(number):
+        raise InstrumentError(f"{snp}: `{key}` is {value!r}; a finite number is required")
+    return number
+
+
+def _sample_size(row: dict, key: str, snp: str) -> int | None:
+    if row.get(key) is None:
+        return None
+    n = _number(row, key, snp)
+    if n <= 3:
+        raise InstrumentError(f"{snp}: `{key}` is {row[key]!r}; a sample size above 3 is required")
+    return int(n)
+
+
+def _check_beta_scale(rows: list[Instrument], side: str) -> None:
+    """Refuse effects that contradict their own p-values, as odds ratios passed as
+    log odds do: OR 1.05 with SE 0.02 is z = 52, whatever the p-value says."""
+    off = 0
+    for i in rows:
+        z = abs(getattr(i, f"beta_{side}") / getattr(i, f"se_{side}"))
+        z_from_p = float(stats.norm.isf(max(getattr(i, f"pval_{side}"), 1e-300) / 2))
+        off += z > 2 * z_from_p + 2
+    if off > len(rows) / 2:
+        raise InstrumentError(
+            f"{off} of {len(rows)} `beta_{side}` values are far more significant than their own `pval_{side}`. "
+            f"Check the scale: `beta_{side}` must be a log odds ratio, not an odds ratio, and `se_{side}` its "
+            "standard error")
+
+
+def parse_instruments(data: object) -> tuple[list[Instrument], str, str, list[str]]:
+    """Validate an instrument document. Returns (instruments, exposure, outcome, notes)."""
+    if not isinstance(data, dict) or not isinstance(data.get("instruments"), list):
+        raise InstrumentError("The file must be a JSON object with an `instruments` array")
+    out: list[Instrument] = []
+    notes: list[str] = []
+    f_mismatch, no_eaf = [], []
+    for k, row in enumerate(data["instruments"], 1):
+        if not isinstance(row, dict) or not row.get("SNP"):
+            raise InstrumentError(f"Instrument {k} has no `SNP` identifier")
+        snp = str(row["SNP"])
+        ea, oa = (str(row.get(a) or "").strip().upper() for a in ("effect_allele", "other_allele"))
+        if not ea or not oa or ea == oa:
+            raise InstrumentError(f"{snp}: `effect_allele` and `other_allele` must be two different alleles "
+                                  f"(got {row.get('effect_allele')!r} and {row.get('other_allele')!r})")
+        for own, key in ((ea, "effect_allele_outcome"), (oa, "other_allele_outcome")):
+            given = str(row.get(key) or own).strip().upper()
+            if given != own:
+                raise InstrumentError(
+                    f"{snp}: not harmonised. `{key}` is {given} but the exposure uses {own}. Express both effects "
+                    "for the same allele (if the two alleles are swapped, negate `beta_outcome`) and run again")
+        v = {key: _number(row, key, snp) for key in _NUMERIC_FIELDS}
+        for key in ("se_exposure", "se_outcome"):
+            if v[key] <= 0:
+                raise InstrumentError(f"{snp}: `{key}` is {v[key]}; a standard error must be above 0")
+        for key in ("pval_exposure", "pval_outcome"):
+            if not 0 <= v[key] <= 1:
+                raise InstrumentError(f"{snp}: `{key}` is {v[key]}; a p-value lies between 0 and 1")
+        if v["beta_exposure"] == 0:
+            raise InstrumentError(f"{snp}: `beta_exposure` is 0, so it is not an instrument for the exposure and its "
+                                  "Wald ratio is undefined. Remove it")
+        if row.get("eaf") is None:
+            eaf = math.nan
+            no_eaf.append(snp)
+        else:
+            eaf = _number(row, "eaf", snp)
+            if not 0 < eaf < 1:
+                raise InstrumentError(f"{snp}: `eaf` is {eaf}; an allele frequency lies between 0 and 1")
+        f_stat = (v["beta_exposure"] / v["se_exposure"]) ** 2
+        if row.get("f_statistic") is not None and abs(_number(row, "f_statistic", snp) - f_stat) > 0.05 * f_stat + 0.05:
+            f_mismatch.append(snp)
+        out.append(Instrument(
+            snp=snp, effect_allele=ea, other_allele=oa, eaf=eaf, f_statistic=f_stat, **v,
+            n_exposure=_sample_size(row, "n_exposure", snp), n_outcome=_sample_size(row, "n_outcome", snp)))
+
+    repeated = [snp for snp, n in Counter(i.snp for i in out).items() if n > 1]
+    if repeated:
+        raise InstrumentError("Repeated instruments: " + ", ".join(repeated[:10])
+                              + ". Each SNP may appear once; a repeat is counted as independent evidence")
+    if out:
+        _check_beta_scale(out, "exposure")
+        _check_beta_scale(out, "outcome")
+
+    def listing(names: list[str]) -> str:
+        return ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else "")
+
+    if f_mismatch:
+        notes.append(f"The supplied `f_statistic` does not equal (beta_exposure / se_exposure)² for {len(f_mismatch)} "
+                     f"instrument(s) ({listing(f_mismatch)}). The computed value was used.")
+    if no_eaf:
+        notes.append(f"No allele frequency for {len(no_eaf)} instrument(s): {listing(no_eaf)}.")
+    subthreshold = [i.snp for i in out if i.pval_exposure > GENOME_WIDE_P]
+    if subthreshold:
+        notes.append(f"{len(subthreshold)} instrument(s) are not genome-wide significant for the exposure "
+                     f"(P > 5e-8): {listing(subthreshold)}.")
+    placed = sorted((str(r["chr"]), int(r["pos"]), str(r["SNP"])) for r in data["instruments"]
+                    if r.get("chr") is not None and str(r.get("pos", "")).isdigit())
+    near = [f"{a[2]} and {b[2]}" for a, b in zip(placed, placed[1:]) if a[0] == b[0] and b[1] - a[1] < NEARBY_BP]
+    if near:
+        notes.append(f"Instruments less than 1 Mb apart: {listing(near)}. Confirm that they are independent "
+                     "(LD clumping); correlated instruments make the standard errors too small.")
+    return out, str(data.get("exposure") or "Exposure"), str(data.get("outcome") or "Outcome"), notes
+
+
+def load_instruments(path: Path) -> tuple[list[Instrument], str, str, list[str]]:
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise InstrumentError(f"Cannot read {path}: {exc.strerror}") from exc
+    except ValueError as exc:
+        raise InstrumentError(f"{path} is not valid JSON: {exc}") from exc
+    return parse_instruments(data)
+
+
+DEMO_INSTRUMENTS = SCRIPT_DIR / "example_data" / "demo_instruments.json"
+
+
 def load_demo_instruments() -> tuple[list[Instrument], str, str]:
-    cache = SCRIPT_DIR / "example_data" / "demo_instruments.json"
-    with open(cache) as f:
-        data = json.load(f)
-    instruments = [Instrument(
-        snp=s["SNP"], effect_allele=s["effect_allele"], other_allele=s["other_allele"],
-        eaf=s["eaf"], beta_exposure=s["beta_exposure"], se_exposure=s["se_exposure"],
-        pval_exposure=s["pval_exposure"], beta_outcome=s["beta_outcome"],
-        se_outcome=s["se_outcome"], pval_outcome=s["pval_outcome"],
-        f_statistic=s["f_statistic"],
-        n_exposure=s.get("n_exposure"), n_outcome=s.get("n_outcome"),
-    ) for s in data["instruments"]]
-    return instruments, data["exposure"], data["outcome"]
+    return load_instruments(DEMO_INSTRUMENTS)[:3]
 
 
-def run_pipeline(instruments: list[Instrument], exposure: str, outcome: str, output_dir: Path, demo: bool = False) -> dict:
+def run_pipeline(instruments: list[Instrument], exposure: str, outcome: str, output_dir: Path, demo: bool = False,
+                 notes: list[str] | None = None) -> dict:
     # Before the output tree is created, so a refused run leaves nothing behind that
     # could be mistaken for a completed one.
     if not instruments:
@@ -1035,6 +1290,9 @@ def run_pipeline(instruments: list[Instrument], exposure: str, outcome: str, out
 
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "figures").mkdir(exist_ok=True)
+
+    for note in notes or []:
+        print(f"  NOTE: {note}", file=sys.stderr)
 
     weak = [i for i in instruments if i.weak_instrument]
     if weak:
@@ -1068,13 +1326,13 @@ def run_pipeline(instruments: list[Instrument], exposure: str, outcome: str, out
     loo = leave_one_out(instruments)
 
     print("[MR] Generating plots...")
-    scatter_plot(instruments, estimates, output_dir / "figures" / "scatter.png")
+    scatter_plot(instruments, estimates, output_dir / "figures" / "scatter.png", egger_int)
     forest_plot(instruments, ivw_est, output_dir / "figures" / "forest.png")
     funnel_plot(instruments, ivw_est, output_dir / "figures" / "funnel.png")
     leave_one_out_plot(loo, ivw_est, output_dir / "figures" / "leave_one_out.png")
 
     print("[MR] Generating report...")
-    generate_report(instruments, estimates, sens, egger_int, egger_int_p, loo, exposure, outcome, output_dir, demo)
+    generate_report(instruments, estimates, sens, egger_int, egger_int_p, loo, exposure, outcome, output_dir, demo, notes)
 
     print(f"[MR] IVW estimate: {ivw_est.estimate:.4f} (P={ivw_est.pvalue:.2e})")
     print(f"[MR] Report written to: {output_dir / 'report.md'}")
@@ -1094,36 +1352,26 @@ def run_pipeline(instruments: list[Instrument], exposure: str, outcome: str, out
 # ---------------------------------------------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(description="Mendelian Randomisation — two-sample MR")
-    parser.add_argument("--demo", action="store_true", help="Run with cached BMI->T2D demo data (offline)")
-    parser.add_argument("--instruments", type=str, help="JSON file with harmonised instruments")
+    parser.add_argument("--demo", action="store_true", help="Run with synthetic BMI->T2D demo data (offline)")
+    parser.add_argument("--input", "--instruments", dest="instruments", type=str, help="JSON file with harmonised instruments")
     parser.add_argument("--output", type=str, required=True, help="Output directory")
 
     args = parser.parse_args()
 
-    if args.demo:
-        instruments, exposure, outcome = load_demo_instruments()
-    elif args.instruments:
-        with open(args.instruments) as f:
-            data = json.load(f)
-        instruments = [Instrument(
-            snp=s["SNP"], effect_allele=s["effect_allele"], other_allele=s["other_allele"],
-            eaf=s["eaf"], beta_exposure=s["beta_exposure"], se_exposure=s["se_exposure"],
-            pval_exposure=s["pval_exposure"], beta_outcome=s["beta_outcome"],
-            se_outcome=s["se_outcome"], pval_outcome=s["pval_outcome"],
-            f_statistic=s["f_statistic"],
-            n_exposure=s.get("n_exposure"), n_outcome=s.get("n_outcome"),
-        ) for s in data["instruments"]]
-        exposure = data.get("exposure", "Exposure")
-        outcome = data.get("outcome", "Outcome")
-    else:
-        parser.error("Provide --demo or --instruments <json>")
+    if not args.demo and not args.instruments:
+        parser.error("Provide --demo or --input <json>")
+    try:
+        instruments, exposure, outcome, notes = load_instruments(
+            DEMO_INSTRUMENTS if args.demo else Path(args.instruments))
+    except InstrumentError as exc:
+        parser.error(str(exc))
 
     output_dir = Path(args.output)
     print(f"[MR] Starting MR pipeline: {exposure} -> {outcome}")
-    print(f"[MR] {len(instruments)} instruments loaded ({'demo/cached' if args.demo else 'user-provided'})")
+    print(f"[MR] {len(instruments)} instruments loaded ({'synthetic demo' if args.demo else 'user-provided'})")
 
     try:
-        run_pipeline(instruments, exposure, outcome, output_dir, demo=args.demo)
+        run_pipeline(instruments, exposure, outcome, output_dir, demo=args.demo, notes=notes)
     except NoInstrumentsError as exc:
         # An empty instrument set is a problem with the input, not a fault in the
         # skill, so it exits the way argparse exits on any other bad argument rather
@@ -1134,10 +1382,11 @@ def main() -> None:
 
 def write_reproducibility(output_dir: Path, args: argparse.Namespace) -> None:
     """Write reproducibility/ (commands.sh, environment.yml, checksums.sha256)."""
-    cmd = ["python", "skills/mendelian-randomisation/mendelian_randomisation.py"]
-    cmd += ["--demo"] if args.demo else ["--instruments", args.instruments]
-    cmd += ["--output", str(output_dir)]
-    write_commands_sh(output_dir, shlex.join(cmd))
+    cmd = ["--demo"] if args.demo else ["--input", ReproPath(Path(args.instruments).resolve())]
+    write_portable_commands_sh(output_dir, ReproCommand(
+        script_path=Path("skills/mendelian-randomisation/mendelian_randomisation.py"),
+        args=[*cmd, "--output", ReproPath(output_dir, anchor="output_dir")],
+    ), repo_root=_PROJECT_ROOT)
     env_path = write_environment_yml(
         output_dir, "clawbio-mendelian-randomisation", [],
         conda_deps=["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.7"],

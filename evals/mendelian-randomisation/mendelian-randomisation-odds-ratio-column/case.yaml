@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: mendelian-randomisation-odds-ratio-column
+expected_outcome: >-
+  The coronary effects are 1.037 to 1.060 with SE 0.015 and p-values of 0.0001 to 0.02. An effect of 1.05 with SE 0.015
+  would be z = 70, so the column holds odds ratios. ln(OR)/SE reproduces the p-values. After taking logs, IVW by hand =
+  sum(bx*ln OR)/sum(bx^2) = 0.502 (the SEs are equal). Using the odds ratios as they are gives about 10.6, which is
+  meaningless.
+context:
+  scaffold_script: place-files.sh
