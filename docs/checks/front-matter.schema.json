@@ -261,6 +261,11 @@
             "copied": {
               "type": "string",
               "minLength": 1
+            },
+            "prompt": {
+              "description": "The first screen's button, which copies the prompt.",
+              "type": "string",
+              "minLength": 1
             }
           }
         }

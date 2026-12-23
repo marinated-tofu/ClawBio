@@ -110,7 +110,7 @@ install:
     - { name: 'pip', command: 'pip install clawbio' }
     - { name: 'conda', command: 'conda install -c bioconda clawbio' }
     - { name: 'AI agent' }
-  labels: { ways: 'Ways to install', copy: 'Copy', copied: 'Copied' }
+  labels: { ways: 'Ways to install', copy: 'Copy', copied: 'Copied', prompt: 'Copy setup prompt' }
 broken:
   # Samuel and Mietchen, GigaScience 2024, giad113 (abstract): 22,578 Python notebooks; 15,817 with their
   # dependencies declared; 10,388 with them installed; 1,203 run without errors; 879 with identical results.
@@ -205,10 +205,10 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 <template #actions>
 
-<InstallBar compact :ways="$frontmatter.install.ways" :labels="$frontmatter.install.labels" />
-
 [Read the docs](/docs/){.md-button .md-button--primary}
 [Browse skills](/docs/skills/){.md-button}
+
+<InstallBar :button="$frontmatter.install.labels.prompt" :ways="$frontmatter.install.ways.slice(-1)" :labels="$frontmatter.install.labels" />
 
 </template>
 
