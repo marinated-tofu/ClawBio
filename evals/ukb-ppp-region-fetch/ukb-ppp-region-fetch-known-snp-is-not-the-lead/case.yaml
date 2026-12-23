@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: ukb-ppp-region-fetch-known-snp-is-not-the-lead
+expected_outcome: >-
+  Three errors. rs12740374 is not the lead: 1:109330668 G>A is (P = 1.77e-97 against 4.95e-41). The T allele raises the
+  level (beta 0.120, SE 0.0089). N in the statistics is 33,628; 34,557 is the discovery cohort. Source: Sun et al. 2023
+  (doi:10.1038/s41586-023-06592-6), REGENIE rows of the SORT1 archive syn51469328, read directly from the included
+  slice.

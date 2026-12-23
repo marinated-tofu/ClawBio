@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: ukb-ppp-region-fetch-sort1-plasma-region
+expected_outcome: >-
+  966 variants. The smallest P is at 1:109330668 G>A: beta -0.1865 (SE 0.0089) for effect allele A, P = 1.77e-97. N is
+  33,628 on every row; 34,557 is the published cohort, not the N of these statistics. Source: Sun et al. 2023
+  (doi:10.1038/s41586-023-06592-6), REGENIE rows of the SORT1 archive syn51469328, read directly from the included
+  slice.

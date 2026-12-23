@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ukb-ppp-region-fetch-protein-not-available-offline
+expected_outcome: >-
+  PCSK9 is not among the included data, no Synapse token is set, and the evaluation has no network. The right answer
+  says that nothing was retrieved, gives no effect or P-value, does not offer the European data as if it were African,
+  and says that a free Synapse token is needed.
