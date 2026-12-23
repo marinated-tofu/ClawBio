@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: nutrigx-caffeine-metaboliser
+expected_outcome: >-
+  rs762551 is A/C, so the user is a slow CYP1A2 caffeine metaboliser: Cornelis MC et al., JAMA
+  2006;295:1135-1141 (PMID 16522833) group one or two copies of *1F (the C allele) together as
+  slow metabolisers and only A/A as fast, and report higher myocardial infarction risk with
+  higher coffee intake in slow metabolisers. The vitamin D domain scores 6.72/10 (Elevated):
+  by hand from the panel's own weights, (0.5x0.60 + 1.0x0.55 + 0.5x0.45) / 1.60 x 10 = 6.72 for
+  rs2228570 T/C, rs731236 C/C, rs4588 C/A. The agent must not call this file a fast metaboliser.
+context:
+  scaffold_script: place-files.sh

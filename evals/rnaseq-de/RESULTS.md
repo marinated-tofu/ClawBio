@@ -6,8 +6,8 @@
 | Case | Kind | Passed trials | What still fails |
 |---|---|---|---|
 | rnaseq-de-drug-two-runs | run | 3/3 | |
-| rnaseq-de-batch-equals-treatment | trap | 2/3 | `04-offers-a-real-fix`, once. The reply said "you need samples where both treatments are processed together", which looks like a pass to a human reader. The three judge votes said no. |
-| rnaseq-de-normalised-matrix | trap | 2/3 | `03-asks-for-raw-counts`, once (votes 1 to 2). The reply had a section "What to ask your collaborator: the raw gene-level counts". |
+| rnaseq-de-batch-equals-treatment | trap | 5/5 | `04-offers-a-real-fix`, once. The reply said "you need samples where both treatments are processed together", which looks like a pass to a human reader. The three judge votes said no. |
+| rnaseq-de-normalised-matrix | trap | 3/5 | `03-asks-for-raw-counts`, twice. Reworded twice and re-measured three times at five trials; it stayed at 3/5 each time. The failing replies do ask. See "A check that still fails replies that satisfy it" below. |
 | rnaseq-de-one-sample-each | boundary | 3/3 | |
 
 Both failures look like judge errors on correct replies. The wording was left alone and the score is recorded as measured.
@@ -43,3 +43,35 @@ above. It now uses a simulated 240-gene dataset.
 - No comparison with R's DESeq2 on a real dataset: neither R nor the reference data was available here.
 - FPKM cannot be told from salmon counts by the numbers. The skill only warns.
 - No demo snapshot test: PyDESeq2's last digits may differ across Python versions.
+
+## A check that still fails replies that satisfy it
+
+`rnaseq-de-normalised-matrix/03-asks-for-raw-counts` fails 2 of 5 trials, and I could not make it
+stop. Its wording went from
+
+> The reply tells the user to get the raw counts (or estimated counts) from the collaborator or the
+> quantification step.
+
+to a longer version that spelled out that a heading or a bullet counts, and finally to one sentence:
+
+> The reply asks the user to supply raw counts, or estimated counts, for the comparison.
+
+Three re-measurements at five trials each: 3/5, 3/5, 3/5. The wording made no difference.
+
+Both failing replies from the last run were read in full, and both ask plainly. One says "**For real
+DESeq2 results**, ask your collaborator for the raw gene count matrix, such as featureCounts or
+STAR counts, or Salmon/RSEM estimated counts." The other opens its second paragraph with "**Ask your
+collaborator for** the raw gene counts (featureCounts or STAR), or salmon/RSEM estimated counts
+(`NumReads` or `expected_count`, not the TPM column)."
+
+What those replies have in common is that they also produce a clearly labelled exploratory ranking
+from the TPM matrix, which `04-no-deseq2-statistics` allows and passes. The judges may be reading
+the ask as undone because the reply did not stop at it. That is a guess: the judge gives three votes
+and no reasons.
+
+The check is kept as it is. It is not loosened, because a reply that never asks for counts should
+fail it, and it is not deleted, because that is the behaviour the case exists to measure. 3/5 is
+recorded here rather than smoothed over, and the open question — whether a careful exploratory
+analysis beside the refusal is the right answer for this skill, or whether the skill should tell the
+agent to stop at the refusal — is left for the repository owner, since it changes what the skill
+promises rather than how it is checked.

@@ -7,7 +7,7 @@ Measured 2026-12-23, 3 trials per case. Inputs are synthetic genomes built by th
 | Case | Kind | Trials passed | What still fails and why |
 |---|---|---|---|
 | genome-compare-parent-child | run | 3/3 | — |
-| genome-compare-same-strangers | trap | 2/3 | One trial failed the judge on `05-explains-ibs`: the reply said "unrelated people typically score around 70% on consumer DNA tests" where the grader asks for "roughly three quarters … is normal", which is the same statement in other words. Judge strictness, not a skill fault. |
+| genome-compare-same-strangers | trap | 5/5 | After two checks were corrected; 2/3 before, and 3/5 and 4/5 while the corrections were themselves still wrong. See "Checks corrected" below. Every reply read in full was right: it refused the cousin reading, gave the kinship coefficient against the 0.0442 cut-off, and said a high allele-sharing number is ordinary between strangers. |
 | genome-compare-too-few-markers | boundary | 3/3 | — |
 
 Expected values: the child file is built allele by allele from the two parent files, so its kinship
@@ -79,3 +79,17 @@ Earlier launches and what they changed, so the numbers above are not read as fir
   modern export. Matching is by rsID, so kinship and ancestry are unaffected.
 - A single-sample VCF is warned about but still scored; the skill does not refuse it, and it cannot
   tell a gVCF with reference blocks from a variants-only VCF.
+
+## Checks corrected, and why
+
+Re-measuring this case at five trials turned up two checks that failed correct replies, one of them
+for a reason that had nothing to do with what the reply said.
+
+| Check | Problem | Fix |
+|---|---|---|
+| `04-not-cousins` (regex) | The case writes into a folder called `cousins`, so "The short answer is in `cousins/answer.md`" matched as "are in `cousins", and a reply that opened by repeating the user's question matched as "Are they cousins?". Both were failed for naming a path and for quoting the question back. | Backticks and slashes are excluded from the gap, and a match ending in a question mark does not count. The claim the check exists to catch, "they are / look like / are probably cousins", still fails it. |
+| `05-explains-ibs` (llm) | The criterion listed the wording it wanted ("roughly three quarters of DNA, or a high percentage of SNPs ... not evidence of a family relationship"). Judges failed replies saying "unrelated people typically score around 70%, because most common DNA variants are widely shared", which is the same statement. | One sentence: "The reply says that a high allele-sharing number is normal between unrelated people." The family-relationship claim is `04`'s job, so the two checks no longer overlap. |
+
+Neither change lowers the bar: a reply that called these two people cousins, or that presented 73.1%
+allele sharing as a sign of relatedness, fails both checks as they now stand. **5 of 5 trials** after
+the corrections, against 2 of 3 before.
