@@ -1,0 +1,23 @@
+{
+ "mode": "live",
+ "diff_expr": {
+  "gene": "GENEX",
+  "gene_input": null,
+  "cancer": "KIRC",
+  "cancer_full_name": "Kidney renal clear cell carcinoma",
+  "tumor": {
+   "n": 531,
+   "mean": -3.1,
+   "median": -3.4,
+   "std": 1.9
+  },
+  "normal": {
+   "n": 72,
+   "mean": -6.2,
+   "median": -6.6,
+   "std": 1.7
+  },
+  "log2_fold_change": 3.1,
+  "p_value": 2.4e-28
+ }
+}

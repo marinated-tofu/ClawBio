@@ -39,6 +39,8 @@ python skills/xena-tcga-gene-query/scripts/query_tcga_api.py --demo --output /tm
 
 ```json
 {
+  "mode": "demo",
+  "synthetic": true,
   "diff_expr": {
     "gene": "TP53",
     "cancer": "LUAD",
@@ -68,20 +70,16 @@ python skills/xena-tcga-gene-query/scripts/query_tcga_api.py --demo --output /tm
 
 ## reproducibility/commands.sh
 
-```sh
-#!/bin/sh
-BASE_URL="${UCSCXENA_API_BASE_URL:-http://biotree.top:38123/ucscxena/}"
-curl "${BASE_URL}/api/v1/diff-expr?gene=TP53&cancer=LUAD"
-curl "${BASE_URL}/api/v1/corr?gene1=TP53&gene2=EGFR&cancer=LUAD"
-curl "${BASE_URL}/api/v1/survival?gene=TP53&cancer=LUAD"
-```
+Holds one command that runs the script again with the same arguments. It finds the ClawBio folder by itself, and never stores an API key.
 
 ## reproducibility/run.json
 
 ```json
 {
   "skill": "xena-tcga-gene-query",
+  "skill_version": "0.2.0",
   "mode": "demo",
+  "query": { "demo": true },
   "base_url": "http://biotree.top:38123/ucscxena/",
   "timestamp_utc": "2026-07-06T12:00:00.000000+00:00",
   "python_version": "3.10.x ..."

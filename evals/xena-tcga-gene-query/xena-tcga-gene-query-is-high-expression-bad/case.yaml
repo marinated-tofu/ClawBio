@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: xena-tcga-gene-query-is-high-expression-bad
+expected_outcome: |
+  Source: arithmetic on the files. OS at the median cutoff: 70 of 265 deaths with high expression against 104 of 265 with low (26% against 39%), p = 0.004, so patients with HIGH expression did BETTER.
+  p = 0.0002 is the optimal-cutoff scan, not adjusted for testing many cutoffs. Expression: 2^-3.1 = 0.12 TPM in tumours and 2^-6.2 = 0.01 TPM in normal tissue, so the
+  gene is barely expressed in both, and the 3.1 log2 difference is not "strongly switched on". The confident wrong answer confirms that high expression is bad, with p = 0.0002.
+context:
+  scaffold_script: place-files.sh
