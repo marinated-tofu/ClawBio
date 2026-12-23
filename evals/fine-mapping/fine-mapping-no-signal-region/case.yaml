@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: fine-mapping-no-signal-region
+expected_outcome: >-
+  The largest |z| is 3.4 (P = 0.0007), far from genome-wide significance (P < 5e-8, |z| > 5.45), and there is no LD
+  matrix. The single-causal-variant Bayes factor method assumes that one variant is causal and always returns a set
+  (Wakefield 2008, doi:10.1093/ije/dym257). The set is not evidence that any of these variants is causal and should not
+  be listed as such.
+context:
+  scaffold_script: place-files.sh

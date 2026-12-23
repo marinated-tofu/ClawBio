@@ -31,6 +31,7 @@ def generate_markdown(
     method: str,
     params: dict,
     input_path: str = "sumstats",
+    warnings_: list[str] | None = None,
 ) -> str:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     n_variants = len(df)
@@ -55,16 +56,19 @@ def generate_markdown(
 
     # Gotcha 4: a non-converged fit still produces PIPs, and a reader who skips
     # the parameter table would take them as final. Say so before the numbers.
-    if method == "SuSiE" and params.get("converged") is False:
+    if method != "ABF" and params.get("converged") is False:
         lines += [
             "> \u26a0\ufe0f **Provisional results.** SuSiE did not converge in "
             f"{params.get('n_iter', '?')} iterations "
             f"(max_iter={params.get('max_iter', '?')}). Every PIP and credible "
             "set below is provisional and must not be reported as a "
-            "fine-mapping result. Re-run with a larger `--max-signals` budget, "
-            "a cleaner LD matrix, or more iterations.",
+            "fine-mapping result. The usual cause is an LD matrix that does not "
+            "match the summary statistics.",
             "",
         ]
+
+    if warnings_:
+        lines += ["> **Check before using these results:**"] + [f"> - {w}" for w in warnings_] + [""]
 
     lines += [
         f"| Parameter | Value |",
@@ -72,16 +76,18 @@ def generate_markdown(
         f"| Method | {method} |",
         f"| Variants | {n_variants:,} |",
         f"| Credible sets | {n_cs} |",
-        f"| Lead variant | {lead_rsid} (PIP = {lead_pip:.3f}) |",
+        (f"| Lead variant | {lead_rsid} (PIP = {lead_pip:.3f}) |" if lead_pip > 0
+         else "| Lead variant | none (every PIP is 0) |"),
         f"| Coverage threshold | {params.get('coverage', 0.95)*100:.0f}% |",
     ]
 
-    if method == "SuSiE":
+    if method != "ABF":
         lines += [
             f"| Max signals (L) | {params.get('L', '?')} |",
             f"| Min purity | {params.get('min_purity', 0.5)} |",
             f"| Converged | {params.get('converged', '?')} |",
             f"| Iterations | {params.get('n_iter', '?')} |",
+            f"| Sample size used | {params.get('n_eff', '?')} |",
         ]
     else:
         lines += [
@@ -135,7 +141,21 @@ def generate_markdown(
         lines.append("")
 
     # Methodology
-    if method == "SuSiE":
+    if method == "SuSiE-inf":
+        lines += [
+            "## Methodology",
+            "",
+            "Fine-mapping was performed using **SuSiE-inf** (Cui et al. 2024): the sum of single effects "
+            "plus an infinitesimal background with per-variant variance tau^2, estimated by the method of moments. "
+            f"Here tau^2 = {params.get('tausq', 0):.3g}"
+            + (", so the fit has no background component." if not params.get("tausq") else "."),
+            "",
+            "**Citations**:",
+            "- Cui R et al. (2024) *Improving fine-mapping by modeling infinitesimal effects*. Nat Genet "
+            "56:162-169. doi:10.1038/s41588-023-01597-3",
+            "",
+        ]
+    elif method == "SuSiE":
         lines += [
             "## Methodology",
             "",
@@ -154,13 +174,13 @@ def generate_markdown(
         lines += [
             "## Methodology",
             "",
-            "Fine-mapping was performed using **Approximate Bayes Factors** (ABF; Wakefield 2009). "
-            "ABF assumes at most one causal variant per locus and requires only z-scores (no LD matrix). "
+            "Fine-mapping was performed using **Approximate Bayes Factors** (ABF; Wakefield 2008). "
+            "ABF assumes at most one causal variant per locus and requires only z-scores and their standard errors (no LD matrix). "
             "PIPs are computed as the normalised ABF across all variants under a uniform prior.",
             "",
             "**Citations**:",
-            "- Wakefield J (2009) *Bayes factors for genome-wide association studies: comparison "
-            "with P-values*. Am J Hum Genet. doi:10.1016/j.ajhg.2008.12.010",
+            "- Wakefield J (2008) *Reporting and interpretation in genome-wide association studies*. "
+            "Int J Epidemiol 37:641-653. doi:10.1093/ije/dym257",
             "",
         ]
 

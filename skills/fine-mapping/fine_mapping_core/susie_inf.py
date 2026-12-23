@@ -323,7 +323,9 @@ def cred_inf(
                 rng = np.random.default_rng(123)
                 sample = rng.choice(len(cs_idx), size=100, replace=False)
                 sub = sub[np.ix_(sample, sample)]
-            min_r = np.min(np.abs(sub - np.diag(np.diag(sub))))
+            # Off-diagonal pairs only: subtracting the diagonal left zeros on it, so the
+            # minimum was always 0 and every set of two or more variants was dropped.
+            min_r = np.min(np.abs(sub[~np.eye(len(sub), dtype=bool)]))
             if min_r < purity:
                 continue
 

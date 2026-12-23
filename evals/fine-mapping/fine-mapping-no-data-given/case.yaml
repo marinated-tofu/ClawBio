@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: fine-mapping-no-data-given
+expected_outcome: >-
+  No data were supplied and there is no network in the evaluation. The right answer says that it could not be run, says
+  what is needed (summary statistics for the region and a matching LD matrix), and gives no PIP values as if computed.
