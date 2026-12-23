@@ -36,8 +36,9 @@ const errors: string[] = []
  * page's HelixHero, InstallBar, SourceBelt, ScrollScene, NotebookField, SameAnswer, DrugRule, SkillSkyline, PixelRex, ContributorHerd and ContributorRace; the skill pages'
  * SkillDemo, SkillGraph and SkillNeighbours; the benchmarks page's BenchHero; the Events page's EventHero and
  * EventWall; the community page's EventTrail with its TrailMap, HatchRex, PixelCards and RexCrowd; the setup
- * pages' StepVideo. */
-const MAX = 27
+ * pages' StepVideo; the design system pages' DesignToken, TypeSample, EaseCurve, DesignSample, SampleChart
+ * and StatTile. */
+const MAX = 33
 /** Components with one place, each with its reason. */
 const ONE_PLACE: Readonly<Record<string, string>> = {
   HelixHero: "the landing page's first screen",
@@ -57,6 +58,11 @@ const ONE_PLACE: Readonly<Record<string, string>> = {
   HatchRex: "the community page's egg",
   PixelCards: 'the community page, for its workshops, its skills and its people',
   RexCrowd: 'the community page, for the people who came',
+  TypeSample: "the design system's type scale",
+  EaseCurve: "the design system's easing curves",
+  DesignSample: "the design system's live controls",
+  SampleChart: "the design system's charts",
+  StatTile: "the design system's headline number",
   SkillNeighbours: 'every skill page, through the Layout',
 }
 if (vue.length > MAX) {

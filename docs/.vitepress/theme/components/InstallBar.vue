@@ -2,8 +2,9 @@
 // One line to install ClawBio, with a button that copies it: a terminal command, or the prompt that
 // asks an AI agent to do it (the code block in .vitepress/parts/install-prompt.md, which the landing
 // page's #mcp section shows whole). If the browser refuses the clipboard, it goes to that section.
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, ref } from 'vue'
 import part from '../../parts/install-prompt.md?raw'
+import { useCopy } from './use-copy.ts'
 
 const {
   ways,
@@ -17,33 +18,20 @@ const {
   button?: string
 }>()
 
-const SHOWN_MS = 4000
 const prompt = /```text\n(?<text>[\s\S]*?)\n```/u.exec(part)?.groups?.['text'] ?? ''
 const at = ref(0)
-const copied = ref(false)
+const { copied, copy: copyText } = useCopy(4000)
 const command = computed(() => ways[at.value]?.command)
-let timer: ReturnType<typeof setTimeout> | undefined
 
 function show(i: number): void {
   at.value = i
   copied.value = false
 }
 async function copy(): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(command.value ?? prompt)
-  } catch {
+  if (!(await copyText(command.value ?? prompt))) {
     location.hash = 'mcp'
-    return
   }
-  copied.value = true
-  clearTimeout(timer)
-  timer = setTimeout(() => {
-    copied.value = false
-  }, SHOWN_MS)
 }
-onBeforeUnmount(() => {
-  clearTimeout(timer)
-})
 </script>
 
 <template>
