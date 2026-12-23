@@ -1,0 +1,79 @@
+{
+  "id": "sim-005-g0",
+  "name": "Sim Echo",
+  "sex": "Female",
+  "sex_chromosomes": "XX",
+  "generation": 0,
+  "source": "synthetic placeholder, skills/genome-match/reference",
+  "loci": {
+    "LOC_A1": {
+      "ref": "A",
+      "alt": "G",
+      "alleles": [
+        "A",
+        "A"
+      ],
+      "genotype": "ref/ref"
+    },
+    "LOC_A2": {
+      "ref": "C",
+      "alt": "T",
+      "alleles": [
+        "C",
+        "C"
+      ],
+      "genotype": "ref/ref"
+    },
+    "LOC_B1": {
+      "ref": "G",
+      "alt": "A",
+      "alleles": [
+        "G",
+        "G"
+      ],
+      "genotype": "ref/ref"
+    },
+    "LOC_B2": {
+      "ref": "T",
+      "alt": "C",
+      "alleles": [
+        "T",
+        "T"
+      ],
+      "genotype": "ref/ref"
+    },
+    "DIS_CF1": {
+      "ref": "A",
+      "alt": "T",
+      "alleles": [
+        "A",
+        "A"
+      ],
+      "genotype": "ref/ref"
+    },
+    "DIS_PKU1": {
+      "ref": "C",
+      "alt": "G",
+      "alleles": [
+        "C",
+        "G"
+      ],
+      "genotype": "ref/alt"
+    },
+    "DIS_HD1": {
+      "ref": "G",
+      "alt": "C",
+      "alleles": [
+        "G",
+        "G"
+      ],
+      "genotype": "ref/ref"
+    }
+  },
+  "trait_scores": {
+    "analytical_reasoning": 0.4,
+    "persistence": 0.5,
+    "empathy": 0.8,
+    "immune_robustness": 0.7
+  }
+}
