@@ -1032,6 +1032,12 @@ _POS_TOLERANCE = 0
 
 _BUILDS = ("GRCh38", "GRCh37")
 
+#: Every allele in PGX_SNPS is one of these bases, so a genotype containing
+#: anything else (D or I for an indel, N for an ambiguous call) cannot be
+#: scored against the panel and is dropped in parse_file rather than read as a
+#: reference call.
+_CALLABLE_BASES = frozenset("ACGT")
+
 
 def _normalise_chrom(value) -> str | None:
     """Normalise 'chr10', '10', 10 -> '10'. Returns None if unusable."""
@@ -1114,8 +1120,19 @@ def parse_file(path):
     records = parse_genetic_file(str(path), fmt=fmt if fmt != "unknown" else "auto")
     snps = genotypes_to_simple(records)
     positions = genotypes_to_positions(records)
-    # Normalize genotypes to uppercase for PGx matching
-    snps = {rsid: gt.upper() for rsid, gt in snps.items() if gt and gt not in ("--", "00")}
+    # Normalize genotypes to uppercase for PGx matching, and drop any call that
+    # is not written in bases. Array files spell indels with D and I
+    # (rs5030655 is the CYP2D6*6 deletion, rs41303343 the CYP3A5*7 insertion),
+    # and every allele in PGX_SNPS is a single base, so a "DD" call matched no
+    # alt allele and was counted as a homozygous reference: a CYP2D6 *6/*6
+    # patient, a poor metaboliser, was reported *1/*1 Normal Metabolizer. There
+    # is no D/I-to-base mapping here, so such a call is withheld and the gene
+    # reports incomplete coverage instead.
+    snps = {
+        rsid: gt.upper()
+        for rsid, gt in snps.items()
+        if gt and gt not in ("--", "00") and set(gt.upper()) <= _CALLABLE_BASES
+    }
 
     # Detect reference genome
     ref_genome = detect_reference_genome(positions)
@@ -1887,10 +1904,21 @@ def generate_report(input_path, fmt, total_snps, pgx_snps, profiles, drug_result
     lines.append("## Methods")
     lines.append("")
     lines.append("- **Tool**: ClawBio PharmGx Reporter v0.2.0")
-    lines.append("- **SNP panel**: 31 pharmacogenomic variants across 12 genes")
+    # Counted from the tables that actually ran. These were written out as
+    # "31 variants across 12 genes" and "51 drugs" and stayed behind when the
+    # tables grew, so the same report said 33/33 SNPs and 59 drugs in its
+    # header and 31 and 51 in its methods.
+    _panel_genes = sorted({info["gene"] for info in PGX_SNPS.values()})
+    lines.append(
+        f"- **SNP panel**: {len(PGX_SNPS)} pharmacogenomic variants across "
+        f"{len(_panel_genes)} genes"
+    )
     lines.append("- **Star allele calling**: Simplified DTC-compatible algorithm (single-SNP per allele)")
     lines.append("- **Phenotype assignment**: CPIC-based diplotype-to-phenotype mapping")
-    lines.append("- **Drug guidelines**: 51 drugs from CPIC (cpicpgx.org), simplified for DTC context")
+    lines.append(
+        f"- **Drug guidelines**: {len(GUIDELINES)} drugs from CPIC (cpicpgx.org), "
+        "simplified for DTC context"
+    )
     lines.append("")
 
     # Reproducibility
