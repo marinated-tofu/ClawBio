@@ -26,13 +26,14 @@ Usage:
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __author__ = "Anestis Gkanogiannis"
 __licence__ = "GPL-3.0"
 
 import argparse
+import gzip
 import json
-import os
+import re
 import shutil
 import subprocess
 import sys
@@ -103,28 +104,27 @@ ATGCGATCGATCGATCGTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCAAGCTAG
 ATGCGATCGATCGATCGTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAA
 """
 
-# Synthetic demo outputs when fastreer is not installed
+# What fastreeR 2.4.0 computes for the demo inputs above, shown by --demo when fastreeR or Java is missing
 DEMO_NEWICK = (
-    "((SAMPLE1:0.120,SAMPLE2:0.098):0.045,"
-    "(SAMPLE3:0.110,(SAMPLE4:0.087,SAMPLE5:0.132):0.062):0.038);"
+    "(((SAMPLE1:0.45,SAMPLE3:0.45):0.025,SAMPLE4:0.475):0.125,(SAMPLE2:0.325,SAMPLE5:0.325):0.275);"
 )
 
 DEMO_DIST_VCF = """\
-5 20
-SAMPLE1\t0.000\t0.120\t0.230\t0.180\t0.210
-SAMPLE2\t0.120\t0.000\t0.200\t0.190\t0.220
-SAMPLE3\t0.230\t0.200\t0.000\t0.150\t0.170
-SAMPLE4\t0.180\t0.190\t0.150\t0.000\t0.130
-SAMPLE5\t0.210\t0.220\t0.170\t0.130\t0.000
+5\t20
+SAMPLE1\t0\t0.525\t0.45\t0.475\t0.45
+SAMPLE2\t0.525\t0\t0.525\t0.55\t0.325
+SAMPLE3\t0.45\t0.525\t0\t0.475\t0.6
+SAMPLE4\t0.475\t0.55\t0.475\t0\t0.525
+SAMPLE5\t0.45\t0.325\t0.6\t0.525\t0
 """
 
 DEMO_DIST_FASTA = """\
-5 60
-SAMPLE1\t0.000\t0.016\t0.033\t0.016\t0.016
-SAMPLE2\t0.016\t0.000\t0.033\t0.016\t0.016
-SAMPLE3\t0.033\t0.033\t0.000\t0.033\t0.033
-SAMPLE4\t0.016\t0.016\t0.033\t0.000\t0.016
-SAMPLE5\t0.016\t0.016\t0.033\t0.016\t0.000
+5
+SAMPLE1\t0\t0.0045781\t0.0242968\t0.0165934\t0.004276
+SAMPLE2\t0.0045781\t0\t0.0288427\t0.0201906\t0.007843
+SAMPLE3\t0.0242968\t0.0288427\t0\t0.041796\t0.0288356
+SAMPLE4\t0.0165934\t0.0201906\t0.041796\t0\t0.0201584
+SAMPLE5\t0.004276\t0.007843\t0.0288356\t0.0201584\t0
 """
 
 
@@ -140,7 +140,6 @@ def check_java() -> str | None:
             ["java", "-version"], stderr=subprocess.STDOUT, text=True
         )
         # version string: 'openjdk version "17.0.x" ...' or 'java version "1.8.x" ...'
-        import re
         m = re.search(r'"(\d+)[\.\d]*"', out)
         if m:
             major = int(m.group(1))
@@ -176,6 +175,99 @@ def find_fastreer_bin() -> str | None:
     return None
 
 
+def fastreer_version(bin_path: str | None) -> str:
+    """What `fastreeR --version` says. The program's number can lag behind the PyPI release."""
+    if not bin_path:
+        return "not installed"
+    try:
+        out = subprocess.run([bin_path, "--version"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+    found = re.search(r"version:\s*(\d[\d.]*(?: \(backend: [\d.]+\))?)", out.stdout + out.stderr)
+    return found.group(1) if found else "unknown"
+
+
+# ── Input checks ──────────────────────────────────────────────────────────────
+
+MAX_CHECKED = 20_000  # variants read for the missing-genotype rates
+
+
+def _open(path: Path):
+    return gzip.open(path, "rt") if path.suffix in (".gz", ".bgz") else open(path, encoding="utf-8")
+
+
+def inspect_vcf(path: Path) -> dict:
+    """Samples, number of variants, missing rates, and notes on what changes the distances. ValueError if unusable."""
+    samples, n, checked, missing, filtered, phased = None, 0, 0, [], {}, False
+    with _open(path) as fh:
+        for line in fh:
+            if line.startswith("##") or not line.strip():
+                continue
+            cols = line.rstrip("\n").split("\t")
+            if line.startswith("#CHROM"):
+                samples = cols[9:]
+                if len(samples) < 2:
+                    raise ValueError(f"{path.name} has {len(samples)} sample column(s); at least 2 are needed.")
+                missing = [0] * len(samples)
+                continue
+            if samples is None:
+                raise ValueError(f"{path.name} is not a VCF: no #CHROM line.")
+            n += 1
+            if cols[6] not in ("PASS", "."):
+                filtered[cols[6]] = filtered.get(cols[6], 0) + 1
+            if checked == MAX_CHECKED:
+                continue
+            checked += 1
+            keys = cols[8].split(":") if len(cols) > 8 else []
+            if "GT" not in keys:
+                raise ValueError(f"{path.name} has no GT field at {cols[0]}:{cols[1]}.")
+            at = keys.index("GT")
+            for k, cell in enumerate(cols[9:]):
+                parts = cell.split(":")
+                gt = parts[at] if len(parts) > at else "."
+                missing[k] += "." in gt
+                phased = phased or ("|" in gt and len(set(gt.split("|"))) > 1)
+    if samples is None:
+        raise ValueError(f"{path.name} is not a VCF: no #CHROM line.")
+    if not n:
+        raise ValueError(f"{path.name} holds no variants.")
+    rates = {s: m / checked for s, m in zip(samples, missing)}
+    notes = []
+    high = sorted((s for s in samples if rates[s] > 0.05), key=lambda s: -rates[s])
+    if high:
+        worst = rates[high[0]]
+        notes.append(
+            "Missing genotypes count as distance. Samples with more than 5% missing: "
+            + ", ".join(f"{s} ({rates[s]:.0%})" for s in high[:10]) + (f" and {len(high) - 10} more" if len(high) > 10 else "")
+            + f". {high[0]} would be at distance {1 - (1 - worst) ** 0.5:.2f} from a complete copy of itself. Leave such samples out, or "
+            "keep only variants called in everyone, before reading anything into their place in the tree.")
+    if phased:
+        notes.append("The genotypes are phased, and fastreeR compares first allele with first allele: 0|1 and 1|0 count as different. "
+                     "For distances between genotypes, remove the phase first.")
+    if filtered:
+        notes.append(f"{sum(filtered.values())} of {n} variants did not pass the filters ({', '.join(sorted(filtered)[:5])}). "
+                     "fastreeR uses them all.")
+    if n < 1000:
+        notes.append(f"Only {n} variants: small differences between distances mean little.")
+    return {"samples": samples, "n_variants": n, "missing_rate": {s: round(v, 4) for s, v in rates.items()}, "notes": notes}
+
+
+def inspect_input(path: Path, command: str) -> dict:
+    if command.startswith("VCF"):
+        return inspect_vcf(path)
+    with _open(path) as fh:
+        lines = [line.rstrip("\n") for line in fh if line.strip()]
+    if command == "FASTA2DIST":
+        samples = [line[1:].split()[0] for line in lines if line.startswith(">") and line[1:].strip()]
+        if len(samples) < 2:
+            raise ValueError(f"{path.name} has {len(samples)} sequence(s); at least 2 are needed.")
+    else:
+        samples = [line.split()[0] for line in lines[1:]]
+        if not lines or not re.match(r"\d+(\s|$)", lines[0]) or int(lines[0].split()[0]) != len(samples):
+            raise ValueError(f"{path.name} is not a PHYLIP distance matrix: the first line must give the number of samples.")
+    return {"samples": samples, "n_variants": 0, "missing_rate": {}, "notes": []}
+
+
 # ── Core runner ───────────────────────────────────────────────────────────────
 
 def run_fastreer(
@@ -193,14 +285,13 @@ def run_fastreer(
     only permitted during --demo mode (allow_synthetic=True) so that simulated
     data is never silently presented as computed results.
     """
-    samples = _extract_sample_names(input_file, command)
-    n_variants = _count_variants(input_file, command)
+    info = inspect_input(input_file, command)
 
     bin_path = find_fastreer_bin()
     java = check_java()
 
     if bin_path and java:
-        return _run_real_fastreer(command, input_file, output_dir, args, samples, bin_path)
+        return _run_real_fastreer(command, input_file, output_dir, args, info, bin_path)
 
     missing = []
     if not bin_path:
@@ -215,25 +306,27 @@ def run_fastreer(
             "  pip install fastreer          # Python wrapper\n"
             "  sudo apt install default-jre  # Java (Debian/Ubuntu)\n"
             "  brew install openjdk@17       # Java (macOS)\n"
-            "Run with --demo to see expected output without real data."
+            "Nothing was computed. --demo shows an example report."
         )
 
     print(
         f"[fastreer] WARNING: {' and '.join(missing)} not found; "
-        "generating synthetic demo output (--demo mode).",
+        "showing the saved fastreeR result for the demo data.",
         file=sys.stderr,
     )
-    return _generate_synthetic_output(command, input_file, output_dir, samples, n_variants)
+    return _generate_synthetic_output(command, input_file, output_dir, info)
 
 
 def _run_real_fastreer(
-    command: str, input_file: Path, output_dir: Path, args, samples: list, bin_path: str
+    command: str, input_file: Path, output_dir: Path, args, info: dict, bin_path: str
 ) -> dict:
     """Call the real fastreeR CLI: fastreeR [--mem N] COMMAND -i input -o output [flags]"""
     if command in ("VCF2TREE", "DIST2TREE"):
         out_file = output_dir / "tree.nwk"
     else:
         out_file = output_dir / "distances.dist"
+
+    out_file.unlink(missing_ok=True)  # never report the file of an earlier run
 
     # Top-level flags come before the subcommand
     cmd = [bin_path, "--mem", str(args.mem)]
@@ -272,22 +365,32 @@ def _run_real_fastreer(
         sys.exit(f"[fastreer] fastreeR exited with code {result.returncode}")
 
     output_text = out_file.read_text() if out_file.exists() else ""
+    lost = [s for s in info["samples"] if s not in output_text]
+    if not output_text.strip() or lost:
+        # fastreeR ends with exit code 0 after many errors
+        out_file.unlink(missing_ok=True)
+        print(result.stdout + result.stderr, file=sys.stderr)
+        sys.exit("ERROR: fastreeR gave no usable result" + (f"; missing: {', '.join(lost[:5])}" if output_text.strip() else "")
+                 + ". Its messages are above.")
     return {
         "command": command,
         "input_file": str(input_file),
         "output_dir": str(output_dir),
-        "samples": samples,
-        "n_variants": _count_variants(input_file, command),
+        **info,
+        "windowed": bool(getattr(args, "window_bp", None) or getattr(args, "window_variants", None)),
+        "bootstrap": args.bootstrap,
+        "kmer": args.kmer,
+        "version": fastreer_version(bin_path),
         "output_file": str(out_file),
-        "output_content": output_text[:2000],
+        "output_content": output_text,
         "synthetic": False,
     }
 
 
 def _generate_synthetic_output(
-    command: str, input_file: Path, output_dir: Path, samples: list, n_variants: int
+    command: str, input_file: Path, output_dir: Path, info: dict
 ) -> dict:
-    """Generate plausible synthetic output for demo/offline use."""
+    """Write the saved fastreeR result for the demo input."""
     if command in ("VCF2TREE", "DIST2TREE"):
         out_file = output_dir / "tree.nwk"
         content = DEMO_NEWICK
@@ -300,59 +403,23 @@ def _generate_synthetic_output(
         "command": command,
         "input_file": str(input_file),
         "output_dir": str(output_dir),
-        "samples": samples,
-        "n_variants": n_variants,
+        **info,
+        "windowed": False,
+        "bootstrap": 0,
+        "version": "PyPI release 2.4.0 (saved result)",
         "output_file": str(out_file),
-        "output_content": content[:2000],
+        "output_content": content,
         "synthetic": True,
     }
 
 
-def _extract_sample_names(input_file: Path, command: str) -> list[str]:
-    """Parse sample names from VCF header or FASTA sequence IDs."""
-    if command == "DIST2TREE":
-        try:
-            lines = input_file.read_text().splitlines()
-            return [ln.split()[0] for ln in lines[1:] if ln.strip()]
-        except Exception:
-            return []
-
-    if command == "FASTA2DIST":
-        try:
-            text = input_file.read_text()
-            return [ln[1:].split()[0] for ln in text.splitlines() if ln.startswith(">")]
-        except Exception:
-            return []
-
-    # VCF commands
-    try:
-        import gzip
-        opener = gzip.open if str(input_file).endswith((".gz", ".bgz")) else open
-        with opener(str(input_file), "rt") as fh:
-            for line in fh:
-                if line.startswith("#CHROM"):
-                    cols = line.strip().split("\t")
-                    return cols[9:] if len(cols) > 9 else []
-    except Exception:
-        pass
-    return []
-
-
-def _count_variants(input_file: Path, command: str) -> int:
-    """Count non-header, non-empty lines as a proxy for variant count."""
-    if command in ("DIST2TREE", "FASTA2DIST"):
-        return 0
-    try:
-        import gzip
-        opener = gzip.open if str(input_file).endswith((".gz", ".bgz")) else open
-        count = 0
-        with opener(str(input_file), "rt") as fh:
-            for line in fh:
-                if not line.startswith("#") and line.strip():
-                    count += 1
-        return count
-    except Exception:
-        return 0
+def _closest_and_farthest(matrix: str) -> str:
+    rows = [line.split("\t") for line in matrix.splitlines()[1:]]
+    pairs = [(float(row[k + 1]), rows[k][0], row[0]) for i, row in enumerate(rows) for k in range(i)]
+    if not pairs:
+        return ""
+    (low, a, b), (high, c, d) = min(pairs), max(pairs)
+    return f"Closest pair: {a} and {b} ({low:g}). Farthest pair: {c} and {d} ({high:g})."
 
 
 # ── Report generation ─────────────────────────────────────────────────────────
@@ -363,11 +430,17 @@ def write_report(result: dict, output_dir: Path) -> None:
     n_samples = len(samples)
     n_variants = result.get("n_variants", 0)
     synthetic_note = (
-        "\n> **Note**: fastreer or Java 11+ was not found. "
-        "Output shown is synthetic demo data representing the expected format.\n"
+        "\n> **Note**: fastreeR or Java 11+ was not found. The result below was saved from fastreeR (PyPI release 2.4.0) for this synthetic demo "
+        "data. Nothing was computed in this run.\n"
         if result.get("synthetic")
         else ""
     )
+
+    synthetic_note += "".join(f"\n> **Warning**: {note}\n" for note in result.get("notes", []))
+    content = result.get("output_content", "").strip()
+    windowed = result.get("windowed")
+    window_text = (f"The file holds {content.count('# window')} results, one per window, each after a `# window` line.\n"
+                   if windowed else "")
 
     sample_list = "\n".join(f"  - {s}" for s in samples[:20])
     if len(samples) > 20:
@@ -380,17 +453,22 @@ def write_report(result: dict, output_dir: Path) -> None:
 **File**: `tree.nwk`
 
 ```newick
-{result.get("output_content", "").strip()[:500]}
+{content[:500]}{" ... (shortened, see the file)" if len(content) > 500 else ""}
 ```
 
-The tree was built using hierarchical clustering on a cosine distance matrix
-computed from genotype data. Internal branch lengths represent evolutionary
-distance; higher values indicate greater genomic divergence between samples.
+{window_text}The tree was built by hierarchical clustering with complete linkage: two groups join at the largest distance between their
+members. All samples end at the same height. The height of a node is that distance, so the path between two samples in the tree is twice
+the height of the node that joins them. This is a clustering, not a model of evolution, and its root carries no evidence.
+{"Numbers at the nodes are bootstrap percentages." if result.get("bootstrap") else "No bootstrap was run, so nothing here says how stable the groups are."}
 """
     else:
-        dist_lines = result.get("output_content", "").strip().splitlines()
+        dist_lines = content.splitlines()
         header = dist_lines[0] if dist_lines else ""
-        preview = "\n".join(dist_lines[:6]) if dist_lines else ""
+        preview = "\n".join(dist_lines[:7])
+        extremes = "" if windowed else _closest_and_farthest(content)
+        meaning = (f"D2S distances of {result.get('kmer', 4)}-mer counts: 0 means the same k-mer content. They are not substitutions per site."
+                   if command == "FASTA2DIST" else
+                   "With all genotypes called, a distance is the share of alleles that differ between two samples: 0 identical, 1 all different.")
         output_section = f"""## Distance Matrix
 
 **Output format**: PHYLIP
@@ -401,8 +479,8 @@ distance; higher values indicate greater genomic divergence between samples.
 {preview}
 ```
 
-Distances represent {"D2S k-mer" if command == "FASTA2DIST" else "cosine"} dissimilarity between samples.
-Values range from 0 (identical) to 1 (maximally different).
+{window_text}{meaning}
+{extremes}
 """
 
     report = f"""# fastreer Report
@@ -412,7 +490,7 @@ Values range from 0 (identical) to 1 (maximally different).
 **Samples**: {n_samples}
 **Variants**: {n_variants if n_variants else "N/A"}
 **Date**: {datetime.now().strftime("%Y-%m-%d %H:%M")}
-**fastreer version**: 2.2.0
+**fastreeR version**: {result.get('version', 'unknown')}
 {synthetic_note}
 ## Samples ({n_samples})
 
@@ -421,7 +499,7 @@ Values range from 0 (identical) to 1 (maximally different).
 {output_section}
 ## Interpretation
 
-{"The Newick tree can be visualised in tools such as FigTree, iTOL, or Dendroscope. Bootstrap values (if computed) appear at internal nodes." if command in ("VCF2TREE", "DIST2TREE") else "The distance matrix can be used as input for DIST2TREE to generate a phylogenetic tree, or imported into R/Python for hierarchical clustering and visualisation."}
+{"The Newick tree can be visualised in tools such as FigTree, iTOL, or Dendroscope." if command in ("VCF2TREE", "DIST2TREE") else "The distance matrix can be used as input for DIST2TREE to generate a phylogenetic tree, or imported into R/Python for hierarchical clustering and visualisation."}
 
 ## Install / Requirements
 
@@ -449,14 +527,16 @@ https://doi.org/10.1186/s12859-016-1186-3
 def write_result_json(result: dict, output_dir: Path) -> None:
     payload = {
         "command": result["command"],
-        "input_file": result["input_file"],
-        "output_dir": result["output_dir"],
+        "input_file": Path(result["input_file"]).name,
+        "output_dir": Path(result["output_dir"]).name,
         "samples": result["samples"],
         "n_samples": len(result["samples"]),
         "n_variants": result.get("n_variants", 0),
-        "output_file": result.get("output_file", ""),
+        "missing_rate": result.get("missing_rate", {}),
+        "warnings": result.get("notes", []),
+        "output_file": Path(result.get("output_file", "")).name,
         "synthetic_demo": result.get("synthetic", False),
-        "fastreer_version": "2.2.0",
+        "fastreer_version": result.get("version", "unknown"),
         "timestamp": datetime.now().isoformat(),
     }
     (output_dir / "result.json").write_text(json.dumps(payload, indent=2))
@@ -625,6 +705,13 @@ def main() -> None:
     parser.add_argument("--verbose", action="store_true", help="Verbose output")
 
     args = parser.parse_args()
+    windowed = args.window_bp or args.window_variants
+    if args.window_bp and args.window_variants:
+        parser.error("--window-bp and --window-variants cannot be used together")
+    if windowed and not args.command.startswith("VCF"):
+        parser.error(f"windows and {args.command} cannot be used together")
+    if args.bootstrap and (args.command != "VCF2TREE" or windowed):
+        parser.error("--bootstrap works for VCF2TREE without windows; these options cannot be used together")
 
     if args.demo:
         run_demo(args)
@@ -644,7 +731,10 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"[fastreer] Running {args.command} on {input_file.name}")
-    result = run_fastreer(args.command, input_file, output_dir, args, allow_synthetic=False)
+    try:
+        result = run_fastreer(args.command, input_file, output_dir, args, allow_synthetic=False)
+    except (ValueError, OSError, IndexError) as exc:
+        sys.exit(f"ERROR: {exc}")
     write_report(result, output_dir)
     write_result_json(result, output_dir)
     write_reproducibility(args, input_file, output_dir)
