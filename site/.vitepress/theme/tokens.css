@@ -269,6 +269,7 @@
   --cb-lane-height: 64px;
   --cb-lane-name: 10rem;
   --cb-story-step: 70svh; /* a step of a scrolling scene (ScrollScene.vue) */
+  --cb-story-step-phone: 36svh; /* the same on a phone, where the next step shows below the one being read */
   --cb-tile-height: 220px; /* a mosaic tile (PixelCards.vue) */
 
   /* a skill's demo: the chat and its picture; the skill graph's card */
