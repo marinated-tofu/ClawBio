@@ -318,11 +318,14 @@ GENE_DEFS = {
             "rs1801131": {"allele": "1298C", "alt": "C", "effect": "decreased_function"},
         },
         "phenotypes": {
-            # Activity labels follow DPWG MTHFR nomenclature with genotype detail
-            "Normal MTHFR enzyme activity (677CC)":          ["677CC/1298AA", "677CC/1298NOT_TESTED",
+            # Activity labels follow DPWG MTHFR nomenclature. The label names
+            # the activity tier only: each tier covers several genotypes, so a
+            # genotype in the label told a 677CC/1298AC patient they were
+            # 677CT. Their own genotype is the diplotype beside it.
+            "Normal MTHFR enzyme activity":          ["677CC/1298AA", "677CC/1298NOT_TESTED",
                                                               "677NOT_TESTED/1298AA"],
-            "Reduced MTHFR enzyme activity (677CT)":         ["677CT/1298AA", "677CC/1298AC"],
-            "Strongly reduced MTHFR enzyme activity (677TT)": ["677TT/1298AA", "677CT/1298AC"],
+            "Reduced MTHFR enzyme activity":         ["677CT/1298AA", "677CC/1298AC"],
+            "Strongly reduced MTHFR enzyme activity": ["677TT/1298AA", "677CT/1298AC"],
         },
     },
 }
@@ -792,58 +795,109 @@ GUIDELINES = {
 # 3b. Single-drug lookup helpers (drug photo skill)
 # ---------------------------------------------------------------------------
 
-def _levenshtein(s1, s2):
-    """Minimal Levenshtein distance (no external deps)."""
-    if len(s1) < len(s2):
-        return _levenshtein(s2, s1)
-    if len(s2) == 0:
-        return len(s1)
-    prev = range(len(s2) + 1)
-    for i, c1 in enumerate(s1):
-        curr = [i + 1]
-        for j, c2 in enumerate(s2):
-            curr.append(min(prev[j + 1] + 1, curr[j] + 1,
-                            prev[j] + (0 if c1 == c2 else 1)))
-        prev = curr
-    return prev[-1]
+def _normalise_drug_name(text):
+    """Lower-case and drop everything that is not a letter or digit.
+
+    So "Tylenol w/ Codeine", "tylenol w/codeine" and "TYLENOL W/ CODEINE" are
+    one name, while two different medicines stay two different names.
+    """
+    return "".join(ch for ch in str(text).lower() if ch.isalnum())
+
+
+def _brand_aliases(brand):
+    """The brand names in a `brand` field.
+
+    A field written as alternatives ("Wellbutrin / Zyban") carries two names
+    for one medicine, and either should resolve. "Tylenol w/ Codeine" is a
+    single combination product, not two names, so only " / " splits: "Tylenol"
+    alone is acetaminophen and must not resolve to codeine.
+    """
+    return [part.strip() for part in brand.split(" / ") if part.strip()]
 
 
 def resolve_drug_name(query):
-    """Resolve a drug query (brand or generic, fuzzy) to a GUIDELINES key.
+    """Resolve a generic name or brand to a GUIDELINES key, or None.
 
-    Tiers: 1) exact generic, 2) exact brand, 3) substring, 4) Levenshtein ≤ 2.
-    Returns the canonical generic name or None.
+    The match is exact once case, spacing and punctuation are set aside. It
+    used to fall back to substrings and then to a Levenshtein distance of 2,
+    which answered with a different medicine: "Lasix" (furosemide, not in the
+    table at all) came back as Clopidogrel, and "Tylenol" (acetaminophen) as
+    Codeine, whose brand is "Tylenol w/ Codeine". The card that follows shows
+    that other drug's gene, diplotype and dosing advice under the name the user
+    asked about, which is the most dangerous answer this skill can give.
+
+    A near miss is not guessed at. `suggest_drug_names` offers candidates for
+    the caller to put to the user.
     """
-    q = query.strip().lower()
+    q = _normalise_drug_name(query)
+    if not q:
+        return None
 
-    # Tier 1: exact generic match
     for name in GUIDELINES:
-        if name.lower() == q:
+        if _normalise_drug_name(name) == q:
             return name
 
-    # Tier 2: exact brand match
     for name, info in GUIDELINES.items():
-        if info.get("brand", "").lower() == q:
-            return name
+        for brand in _brand_aliases(info.get("brand", "")):
+            if _normalise_drug_name(brand) == q:
+                return name
 
-    # Tier 3: substring match on generic or brand
-    for name, info in GUIDELINES.items():
-        if q in name.lower() or q in info.get("brand", "").lower():
-            return name
-    for name, info in GUIDELINES.items():
-        if name.lower() in q or info.get("brand", "").lower() in q:
-            return name
+    return None
 
-    # Tier 4: Levenshtein ≤ 2
-    best, best_dist = None, 3
+
+def _damerau_levenshtein(s1, s2):
+    """Edit distance counting a swap of two adjacent letters as one edit.
+
+    Optimal string alignment. Plain Levenshtein charges two for a transposition,
+    which is the commonest typing and OCR slip, so correcting typos under it
+    needs a budget of two, and a budget of two reaches different medicines:
+    "Lasix" (furosemide) is two edits from "Plavix" (clopidogrel). Counting the
+    swap as one lets the budget drop to one, which separates "codiene" for
+    codeine from "Lasix" for Plavix.
+    """
+    prev2, prev = None, list(range(len(s2) + 1))
+    for i, c1 in enumerate(s1):
+        curr = [i + 1]
+        for j, c2 in enumerate(s2):
+            cost = 0 if c1 == c2 else 1
+            best = min(prev[j + 1] + 1, curr[j] + 1, prev[j] + cost)
+            if i and j and c1 == s2[j - 1] and s1[i - 1] == c2:
+                best = min(best, prev2[j - 1] + 1)
+            curr.append(best)
+        prev2, prev = prev, curr
+    return prev[-1]
+
+
+#: A query shorter than this is not corrected: at four characters or fewer one
+#: edit is most of the word, and the nearest entry means nothing.
+_MIN_SUGGEST_LENGTH = 5
+
+
+def suggest_drug_names(query, max_distance=1):
+    """Generic names close enough to the query to be a misspelling of it.
+
+    For a caller to show as "did you mean", never to substitute. Returns the
+    closest candidates first, and an empty list for a name that is simply not
+    in the table. One edit, transpositions counted as one, is deliberately
+    tight: at two edits the nearest entry to a real medicine ClawBio does not
+    carry is usually a different medicine that it does.
+    """
+    q = _normalise_drug_name(query)
+    if len(q) < _MIN_SUGGEST_LENGTH:
+        return []
+
+    scored = []
     for name, info in GUIDELINES.items():
-        d = _levenshtein(q, name.lower())
-        if d < best_dist:
-            best, best_dist = name, d
-        d2 = _levenshtein(q, info.get("brand", "").lower())
-        if d2 < best_dist:
-            best, best_dist = name, d2
-    return best
+        candidates = [name] + _brand_aliases(info.get("brand", ""))
+        best = min(_damerau_levenshtein(q, _normalise_drug_name(c)) for c in candidates)
+        if best <= max_distance:
+            scored.append((best, name))
+    scored.sort()
+    out = []
+    for _, name in scored:
+        if name not in out:
+            out.append(name)
+    return out
 
 
 # CPIC fluorouracil/capecitabine recommendation at DPYD activity score 1.0,
@@ -937,15 +991,16 @@ def format_dosage_card(result, visible_dose=None):
     }
     rec_text = result.get("note") or _CLS_TEXT.get(cl, "")
     if visible_dose:
-        if cl == "standard":
-            rec_text = f"Your genotype supports {result['drug']} {visible_dose} as prescribed."
-        elif cl == "caution":
-            rec_text = f"{visible_dose} may need adjustment."
-        elif cl == "avoid":
-            rec_text = f"Your genotype contraindicates {result['drug']} {visible_dose}."
-        # Keep guideline caveats (DPYD c.2846A>T, warfarin) beside the dose line.
-        if result.get("note") and cl in ("standard", "caution", "avoid"):
-            rec_text = f"{rec_text} {result['note']}"
+        # The genotype says which medicine suits this patient, not how much of
+        # it. ClawBio carries no dosing table, so the amount on the packaging
+        # is recorded and marked unchecked. Writing "Your genotype supports
+        # Clopidogrel 9000mg as prescribed", as this did, reads as a check on
+        # the amount that nothing here performed.
+        rec_text = (
+            f"{rec_text} Packaging reads {visible_dose}: not checked. "
+            "ClawBio holds no dosing table, and this advice is about the "
+            "medicine rather than the amount."
+        ).strip()
 
     # Wrap recommendation text at ~42 chars
     words = rec_text.split()
@@ -1132,6 +1187,148 @@ def parse_file(path):
 # 5. Star allele caller
 # ---------------------------------------------------------------------------
 
+# Function severity, lowest function first. CPIC assigns a diplotype from the
+# two lowest-function alleles when phase is unknown (Caudle 2020, PMID
+# 31647186), which over-calls severity if the variants are in cis and never
+# under-calls. The same ordering is used for every star-allele gene, not only
+# DPYD, so a normal-function allele can no longer take a slot ahead of a
+# decreased-function one (the under-call PR #499 fixed for DPYD).
+_EFFECT_RANK = {
+    "no_function": 0,
+    "decreased_function": 1,
+    "decreased_expression": 1,
+    "normal_function": 2,
+    "increased_function": 3,
+}
+
+
+def _variant_counts(gdef, pgx_snps):
+    """{rsid: alt copies} for every variant of this gene that was genotyped.
+
+    The genotype is upper-cased before counting. The alt base is upper-cased
+    too, so a lower-case genotype no longer silently loses every variant.
+    """
+    counts = {}
+    for rsid, vdef in gdef["variants"].items():
+        if rsid in pgx_snps:
+            genotype = str(pgx_snps[rsid]["genotype"]).upper()
+            counts[rsid] = genotype.count(vdef["alt"].upper())
+    return counts
+
+
+def _detected_from_counts(gdef, counts):
+    return [
+        {"rsid": rsid, "allele": gdef["variants"][rsid]["allele"],
+         "copies": counts[rsid], "effect": gdef["variants"][rsid]["effect"]}
+        for rsid in gdef["variants"]
+        if counts.get(rsid, 0) > 0
+    ]
+
+
+def _pair_from_counts(gdef, counts):
+    """The two lowest-function alleles, as a sorted diplotype string.
+
+    Every detected copy competes for the two slots, ranked by function, with
+    reference alleles filling what is left. With more than two variant copies
+    the rest are dropped, which is CPIC's unphased rule and is recorded in the
+    returned drop count so the caller can disclose it.
+    """
+    ref = gdef["ref"]
+    copies = [
+        (v["allele"], v["effect"])
+        for v in _detected_from_counts(gdef, counts)
+        for _ in range(v["copies"])
+    ]
+    # Pad to two slots with reference alleles, which are normal function.
+    padded = copies + [(ref, "normal_function")] * max(0, 2 - len(copies))
+    ranked = sorted(padded, key=lambda a: _EFFECT_RANK.get(a[1], 2))[:2]
+    dropped = max(0, len(copies) - 2)
+    a1, a2 = ranked[0][0], ranked[1][0]
+    # Put the reference allele first, as the phenotype tables are written
+    # ("Normal/*2A", "*1/*2"); otherwise order the pair alphabetically.
+    if a2 == ref and a1 != ref:
+        a1, a2 = a2, a1
+    elif a1 != ref and a2 != ref and gdef.get("type") != "dpyd":
+        # Star-allele genes print the pair alphabetically ("*1/*2"); DPYD keeps
+        # the ranked order its table is written in ("*2A/*13").
+        a1, a2 = sorted([a1, a2])
+    return a1, a2, dropped
+
+
+def _core_diplotype(gdef, counts):
+    """The diplotype for a fully specified set of alt counts, with no coverage
+    note. Returns the string the report shows, minus any `(n/m SNPs tested)`."""
+    detected = _detected_from_counts(gdef, counts)
+    if not detected:
+        ref = gdef["ref"]
+        return f"{ref}/{ref}"
+
+    no_function_copies = sum(
+        v["copies"] for v in detected if v["effect"] == "no_function"
+    )
+
+    if gdef.get("type") != "dpyd" and no_function_copies < 2:
+        # Phase ambiguity: two or more heterozygous variants with at least one
+        # no-function allele. Unphased data cannot say which copy carries what,
+        # and the two arrangements give different phenotypes.
+        #
+        # Two no-function copies are the exception: the patient then has no
+        # functional copy however the alleles are arranged, so the lowest tier
+        # is certain and the flag would withhold an answer that is not in doubt.
+        het = [v for v in detected if v["copies"] == 1]
+        if len(het) >= 2 and any(v["effect"] == "no_function" for v in het):
+            desc = " + ".join(f"{v['allele']}({v['rsid']})" for v in het)
+            return f"Indeterminate (phase ambiguity: {desc})"
+
+    a1, a2, dropped = _pair_from_counts(gdef, counts)
+    diplotype = f"{a1}/{a2}"
+    if dropped:
+        # Say so rather than let the extra alleles vanish from the report.
+        diplotype += f" (+{dropped} more variant allele{'s' if dropped > 1 else ''})"
+    return diplotype
+
+
+def _lookup_phenotype(gene, diplotype):
+    """Phenotype for a diplotype that carries no coverage annotation."""
+    if diplotype.startswith("Indeterminate"):
+        return diplotype
+    gdef = GENE_DEFS[gene]
+    match_str = diplotype.upper().split("(")[0].strip()
+    for desc, conditions in gdef["phenotypes"].items():
+        for cond in conditions:
+            if match_str == cond.upper():
+                return desc
+            parts = cond.split("/")
+            if len(parts) == 2 and match_str == f"{parts[1]}/{parts[0]}".upper():
+                return desc
+    return f"Unknown (unmapped diplotype: {diplotype})"
+
+
+def _coverage_is_settled(gene, gdef, counts, untested):
+    """True when no genotype of the untested SNPs could change the phenotype.
+
+    Every untested SNP is tried at 0, 1 and 2 copies. If they all give the same
+    phenotype, the missing SNPs cannot matter and the call stands. Otherwise
+    the report must say the coverage is incomplete rather than publish one of
+    several possible answers (the partial-coverage under-call: a CYP2C19
+    patient typed only at rs12248560 and homozygous *17 read as Ultrarapid
+    Metabolizer, while the untested SNPs could have made them a Poor
+    Metabolizer).
+    """
+    from itertools import product
+
+    baseline = None
+    for combo in product((0, 1, 2), repeat=len(untested)):
+        trial = dict(counts)
+        trial.update(dict(zip(untested, combo)))
+        pheno = _lookup_phenotype(gene, _core_diplotype(gdef, trial))
+        if baseline is None:
+            baseline = pheno
+        elif pheno != baseline:
+            return False
+    return True
+
+
 def call_diplotype(gene, pgx_snps):
     gdef = GENE_DEFS[gene]
 
@@ -1156,7 +1353,7 @@ def call_diplotype(gene, pgx_snps):
             alleles_677 = set(gt_677.upper())
             on_plus_strand = alleles_677 <= {"G", "A"}
             if on_plus_strand:
-                gt_677 = "".join(sorted(flip_genotype(gt_677)))
+                gt_677 = "".join(sorted(flip_genotype(gt_677.upper())))
             else:
                 gt_677 = "".join(sorted(gt_677.upper()))
         if gt_1298 != "NOT_TESTED":
@@ -1165,7 +1362,7 @@ def call_diplotype(gene, pgx_snps):
             alleles_1298 = set(gt_1298.upper())
             on_plus_strand = alleles_1298 <= {"T", "G"}
             if on_plus_strand:
-                gt_1298 = "".join(sorted(flip_genotype(gt_1298)))
+                gt_1298 = "".join(sorted(flip_genotype(gt_1298.upper())))
             else:
                 gt_1298 = "".join(sorted(gt_1298.upper()))
         return f"677{gt_677}/1298{gt_1298}"
@@ -1173,78 +1370,21 @@ def call_diplotype(gene, pgx_snps):
     if gdef.get("type") == "genotype":
         rsid = gdef["rsid"]
         if rsid in pgx_snps:
-            return pgx_snps[rsid]["genotype"]
+            return str(pgx_snps[rsid]["genotype"]).upper()
         return "NOT_TESTED"
 
-    # Structural variants (UGT1A1*28, CYP2D6*6) are called from single-base proxy SNPs.
     gene_rsids = list(gdef["variants"])
-    tested = [r for r in gene_rsids if r in pgx_snps]
-
-    if not tested:
+    counts = _variant_counts(gdef, pgx_snps)
+    if not counts:
         return "NOT_TESTED"
 
-    detected = []
-    for rsid, vdef in gdef["variants"].items():
-        if rsid in pgx_snps:
-            alt_count = pgx_snps[rsid]["genotype"].count(vdef["alt"].upper())
-            if alt_count > 0:
-                detected.append({"rsid": rsid, "allele": vdef["allele"],
-                                 "copies": alt_count, "effect": vdef["effect"]})
+    diplotype = _core_diplotype(gdef, counts)
 
-    if gdef.get("type") == "dpyd":
-        if not detected:
-            if len(tested) == len(gene_rsids):
-                return "Normal/Normal"
-            return f"Normal/Normal ({len(tested)}/{len(gene_rsids)} SNPs tested)"
-        # CPIC: "If two different decreased/no function variants are present,
-        # they are presumed to be on different gene copies."
-        # With >2 variant alleles keep the two lowest-function ones (no_function first).
-        # Phase is unknown for unphased data, so this can over-call if the
-        # variants are in cis; it never under-calls.
-        ranked = sorted(((v["allele"], v["effect"]) for v in detected for _ in range(v["copies"])),
-                        key=lambda a: a[1] != "no_function")[:2]
-        diplotype = "/".join(a for a, _ in ranked)
-        if len(ranked) == 1:
-            diplotype = f"Normal/{diplotype}"
-        # An untested SNP can only change the call unless it is already two alleles
-        # with at least one no-function (activity score <= 0.5, Poor).
-        if len(tested) < len(gene_rsids) and not (len(ranked) == 2 and ranked[0][1] == "no_function"):
-            diplotype += f" ({len(tested)}/{len(gene_rsids)} SNPs tested)"
-        return diplotype
-
-    if not detected:
-        if len(tested) == len(gene_rsids):
-            return f"{gdef['ref']}/{gdef['ref']}"
-        return f"{gdef['ref']}/{gdef['ref']} ({len(tested)}/{len(gene_rsids)} SNPs tested)"
-
-    detected.sort(key=lambda v: (0 if v["effect"] == "no_function" else 1))
-
-    # Phase ambiguity detection: if 2+ heterozygous (copies==1) variants are
-    # detected and at least one has no_function effect, the cis/trans phase
-    # assignment from unphased DTC data can change the clinical phenotype.
-    # Flag as Indeterminate only in this clinically significant scenario.
-    het_variants = [v for v in detected if v["copies"] == 1]
-    if len(het_variants) >= 2:
-        has_no_function = any(v["effect"] == "no_function" for v in het_variants)
-        if has_no_function:
-            allele_desc = " + ".join(f"{v['allele']}({v['rsid']})" for v in het_variants)
-            return f"Indeterminate (phase ambiguity: {allele_desc})"
-
-    a1_parts, a2_parts = [], []
-    for v in detected:
-        if v["copies"] == 2:
-            a1_parts.append(v["allele"])
-            a2_parts.append(v["allele"])
-        elif v["copies"] == 1:
-            if not a1_parts:
-                a1_parts.append(v["allele"])
-            elif not a2_parts:
-                a2_parts.append(v["allele"])
-
-    a1 = a1_parts[0] if a1_parts else gdef["ref"]
-    a2 = a2_parts[0] if a2_parts else gdef["ref"]
-    alleles = sorted([a1, a2])
-    return "/".join(alleles)
+    untested = [r for r in gene_rsids if r not in counts]
+    if untested and not diplotype.startswith("Indeterminate"):
+        if not _coverage_is_settled(gene, gdef, counts, untested):
+            diplotype += f" ({len(counts)}/{len(gene_rsids)} SNPs tested)"
+    return diplotype
 
 
 def call_phenotype(gene, diplotype):
@@ -1304,9 +1444,9 @@ def phenotype_to_key(phenotype_desc):
         "Intermediate Expressor": "intermediate_metabolizer",
         "CYP3A5 Non-expressor": "poor_metabolizer",
         # MTHFR activity labels (DPWG nomenclature with genotype detail)
-        "Normal MTHFR enzyme activity (677CC)": "normal_activity",
-        "Reduced MTHFR enzyme activity (677CT)": "intermediate_activity",
-        "Strongly reduced MTHFR enzyme activity (677TT)": "reduced_activity",
+        "Normal MTHFR enzyme activity": "normal_activity",
+        "Reduced MTHFR enzyme activity": "intermediate_activity",
+        "Strongly reduced MTHFR enzyme activity": "reduced_activity",
     }
     # Try exact match first, then strip qualifiers like "(inferred)"
     key = mapping.get(phenotype_desc)
@@ -2277,7 +2417,16 @@ def main():
     if args.drug:
         resolved = resolve_drug_name(args.drug)
         if not resolved:
-            print(f"Drug not found: '{args.drug}'. Available drugs: {len(GUIDELINES)}", file=sys.stderr)
+            print(
+                f"Drug not found: '{args.drug}'. Available drugs: {len(GUIDELINES)}",
+                file=sys.stderr,
+            )
+            near = suggest_drug_names(args.drug)
+            if near:
+                # Offered, never substituted: a close name can be a different
+                # medicine, and this skill must not answer about one drug under
+                # another drug's name.
+                print(f"Did you mean: {', '.join(near)}?", file=sys.stderr)
             sys.exit(1)
         result = lookup_single_drug(resolved, profiles)
         print(format_dosage_card(result, visible_dose=args.dose))

@@ -42,16 +42,26 @@ inductive Diplotype where
   /-- Two or more heterozygous variants with at least one no-function allele:
       unphased data cannot say which copy carries what. -/
   | phaseAmbiguity (hets : List Hit)
-  /-- Two allele names, with the `(n/m SNPs tested)` note when the Python
-      appends one. -/
-  | alleles (a1 a2 : String) (coverage : Option (Nat × Nat))
+  /-- Two allele names; `dropped` is how many further variant copies the two
+      slots could not hold, and `coverage` carries the `(n/m SNPs tested)`
+      note when the Python appends one. -/
+  | alleles (a1 a2 : String) (dropped : Nat) (coverage : Option (Nat × Nat))
   deriving Repr, DecidableEq
 
-/-- Python's `sorted(..., key=lambda v: v["effect"] != "no_function")`, which is
-a stable partition rather than a full sort. -/
-def noFunctionFirst (hits : List Hit) : List Hit :=
-  hits.filter (fun h => h.effect == Effect.noFunction) ++
-    hits.filter (fun h => h.effect != Effect.noFunction)
+/-- `_EFFECT_RANK` in pharmgx_reporter: the order the two allele slots are
+filled in. Lower is less function, and less function wins a slot. -/
+def effectRank : Effect → Nat
+  | Effect.noFunction => 0
+  | Effect.decreasedFunction => 1
+  | Effect.normalFunction => 2
+  | Effect.increasedFunction => 3
+
+/-- Python's `sorted(padded, key=rank)`, which is stable. A four-way partition
+is the same function on a four-valued key, and unlike `List.mergeSort` it
+reduces in the kernel, so the rules in `Rules.lean` can be `decide`d. -/
+def byFunction (copies : List (String × Effect)) : List (String × Effect) :=
+  let tier (r : Nat) := copies.filter (fun c => effectRank c.2 == r)
+  tier 0 ++ tier 1 ++ tier 2 ++ tier 3
 
 def tested (calls : Calls) : Nat := (calls.filter Option.isSome).length
 
@@ -66,63 +76,56 @@ Mirrors the `for _ in range(v["copies"])` comprehension. -/
 def copiesOf (hits : List Hit) : List (String × Effect) :=
   hits.flatMap fun h => List.replicate h.copies (h.allele, h.effect)
 
-def dpydDiplotype (g : Gene) (calls : Calls) : Diplotype :=
-  let hits := detected g calls
-  let n := g.variants.length
-  let t := tested calls
-  let note := if t < n then some (t, n) else none
-  if hits.isEmpty then
-    Diplotype.alleles "Normal" "Normal" note
-  else
-    -- CPIC: two different decreased or no-function variants are presumed to be
-    -- on different gene copies. With more than two, keep the two
-    -- lowest-function ones, no-function first.
-    let ranked := (noFunctionFirst hits |> copiesOf).take 2
-    match ranked with
-    | [(a, _)] => Diplotype.alleles "Normal" a note
-    | [(a, ea), (b, _)] =>
-      -- An untested SNP can no longer change the call once two alleles are
-      -- ranked and the first is a no-function one.
-      let settled := ea == Effect.noFunction
-      Diplotype.alleles a b (if settled then none else note)
-    | _ => Diplotype.alleles "Normal" "Normal" note
+/-- `_pair_from_counts`: every detected copy competes for two slots, ranked by
+function, with reference alleles filling what is left. Returns the pair in the
+order the report prints it, and how many copies had nowhere to go. -/
+def pairFromCounts (g : Gene) (calls : Calls) : String × String × Nat :=
+  let copies := copiesOf (detected g calls)
+  let padded := copies ++ List.replicate (2 - copies.length) (g.ref, Effect.normalFunction)
+  let ranked := (byFunction padded).take 2
+  let dropped := copies.length - 2
+  let a1 := (ranked[0]?).map Prod.fst |>.getD g.ref
+  let a2 := (ranked[1]?).map Prod.fst |>.getD g.ref
+  if a2 == g.ref && a1 != g.ref then (a2, a1, dropped)
+  else if a1 != g.ref && a2 != g.ref && g.kind != Kind.dpyd then
+    -- Star-allele genes print the pair alphabetically ("*1/*2"); DPYD keeps the
+    -- ranked order its table is written in ("*2A/*13").
+    if a1 ≤ a2 then (a1, a2, dropped) else (a2, a1, dropped)
+  else (a1, a2, dropped)
 
-def starDiplotype (g : Gene) (calls : Calls) : Diplotype :=
+/-- `_core_diplotype`: the call for a fully specified set of counts, with no
+coverage note. -/
+def coreDiplotype (g : Gene) (calls : Calls) : Diplotype :=
   let hits := detected g calls
-  if hits.isEmpty then
-    let n := g.variants.length
-    let t := tested calls
-    Diplotype.alleles g.ref g.ref (if t < n then some (t, n) else none)
+  if hits.isEmpty then Diplotype.alleles g.ref g.ref 0 none
   else
-    let sorted := noFunctionFirst hits
-    let het := sorted.filter (fun h => h.copies == 1)
-    if het.length ≥ 2 && het.any (fun h => h.effect == Effect.noFunction) then
+    let noFunctionCopies :=
+      (hits.filter (fun h => h.effect == Effect.noFunction)).foldl (fun n h => n + h.copies) 0
+    let het := hits.filter (fun h => h.copies == 1)
+    -- Phase ambiguity: two or more heterozygous variants with at least one
+    -- no-function allele cannot be assigned to copies from unphased data.
+    -- Two no-function copies are the exception: the patient then has no
+    -- functional copy however the alleles are arranged, so the lowest tier is
+    -- certain and the flag would withhold an answer that is not in doubt.
+    if g.kind != Kind.dpyd && noFunctionCopies < 2 && het.length ≥ 2 &&
+        het.any (fun h => h.effect == Effect.noFunction) then
       Diplotype.phaseAmbiguity het
     else
-      -- Fill two allele slots in table order; a homozygous hit fills both.
-      -- Note what this does not do: a third detected allele has nowhere to go
-      -- and is dropped. See Findings.lean.
-      let fill := sorted.foldl
-        (fun (slots : List String × List String) h =>
-          if h.copies == 2 then (slots.1 ++ [h.allele], slots.2 ++ [h.allele])
-          else if h.copies == 1 then
-            if slots.1.isEmpty then (slots.1 ++ [h.allele], slots.2)
-            else if slots.2.isEmpty then (slots.1, slots.2 ++ [h.allele])
-            else slots
-          else slots)
-        ([], [])
-      let a1 := fill.1.head?.getD g.ref
-      let a2 := fill.2.head?.getD g.ref
-      -- Python sorts the pair; the star-allele branch adds no coverage note.
-      if a1 ≤ a2 then Diplotype.alleles a1 a2 none else Diplotype.alleles a2 a1 none
+      let (a1, a2, dropped) := pairFromCounts g calls
+      Diplotype.alleles a1 a2 dropped none
 
-def callDiplotype (g : Gene) (calls : Calls) : Diplotype :=
-  if tested calls == 0 then Diplotype.notTested
-  else match g.kind with
-    | Kind.dpyd => dpydDiplotype g calls
-    | Kind.star => starDiplotype g calls
+/-- Every way the ungenotyped SNPs could have come out: 0, 1 or 2 copies each.
+Mirrors `itertools.product((0, 1, 2), repeat=len(untested))`. -/
+def completions (calls : Calls) : List Calls :=
+  calls.foldl
+    (fun acc c => acc.flatMap fun pre =>
+      match c with
+      | some k => [pre ++ [some k]]
+      | none => ([0, 1, 2] : List Nat).map fun k => pre ++ [some k])
+    [[]]
 
 /-- What `call_phenotype` decided. -/
+
 inductive Phenotype where
   | notGenotyped
   | phaseAmbiguity (hets : List Hit)
@@ -140,13 +143,40 @@ def lookupPhenotype (g : Gene) (a1 a2 : String) : Phenotype :=
   | some (desc, _) => Phenotype.called desc
   | none => Phenotype.unmapped
 
+/-- `_lookup_phenotype`, for a diplotype that carries no coverage note. The
+dropped-allele count is not part of the lookup: Python splits the string on
+`"("` before matching, so `*10/*10 (+4 more variant alleles)` looks up
+`*10/*10`. -/
+def corePhenotype (g : Gene) : Diplotype → Phenotype
+  | Diplotype.notTested => Phenotype.notGenotyped
+  | Diplotype.phaseAmbiguity hets => Phenotype.phaseAmbiguity hets
+  | Diplotype.alleles a1 a2 _ _ => lookupPhenotype g a1 a2
+
+/-- `_coverage_is_settled`: true when no genotype of the ungenotyped SNPs could
+change the phenotype. -/
+def coverageSettled (g : Gene) (calls : Calls) : Bool :=
+  match (completions calls).map (fun c => corePhenotype g (coreDiplotype g c)) with
+  | [] => true
+  | p :: ps => ps.all (fun q => q == p)
+
+def callDiplotype (g : Gene) (calls : Calls) : Diplotype :=
+  if tested calls == 0 then Diplotype.notTested
+  else
+    match coreDiplotype g calls with
+    | Diplotype.alleles a1 a2 dropped _ =>
+      if calls.any Option.isNone && !coverageSettled g calls then
+        Diplotype.alleles a1 a2 dropped (some (tested calls, g.variants.length))
+      else Diplotype.alleles a1 a2 dropped none
+    | d => d
+
 def callPhenotype (g : Gene) : Diplotype → Phenotype
   | Diplotype.notTested => Phenotype.notGenotyped
   | Diplotype.phaseAmbiguity hets => Phenotype.phaseAmbiguity hets
-  | Diplotype.alleles a1 a2 coverage =>
+  | Diplotype.alleles a1 a2 dropped coverage =>
     match coverage with
-    | some (t, n) => if t < n then Phenotype.incompleteCoverage t n else lookupPhenotype g a1 a2
-    | none => lookupPhenotype g a1 a2
+    | some (t, n) => if t < n then Phenotype.incompleteCoverage t n
+                     else lookupPhenotype g a1 a2
+    | none => corePhenotype g (Diplotype.alleles a1 a2 dropped none)
 
 structure Result where
   diplotype : Diplotype
@@ -168,8 +198,12 @@ def renderHets (hets : List Hit) : String :=
 def renderDiplotype : Diplotype → String
   | Diplotype.notTested => "NOT_TESTED"
   | Diplotype.phaseAmbiguity hets => s!"Indeterminate (phase ambiguity: {renderHets hets})"
-  | Diplotype.alleles a1 a2 coverage =>
-    let base := s!"{a1}/{a2}"
+  | Diplotype.alleles a1 a2 dropped coverage =>
+    let named := s!"{a1}/{a2}"
+    let base :=
+      if dropped == 0 then named
+      else if dropped == 1 then s!"{named} (+1 more variant allele)"
+      else s!"{named} (+{dropped} more variant alleles)"
     match coverage with
     | some (t, n) => s!"{base} ({t}/{n} SNPs tested)"
     | none => base

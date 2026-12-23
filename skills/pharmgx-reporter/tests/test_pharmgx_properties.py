@@ -103,20 +103,6 @@ def test_no_call_is_not_read_as_a_variant(gene, data):
     assert named == [], f"{no_call} at {rsid} was read as {diplotype}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "call_diplotype counts vdef['alt'].upper() in the genotype string without "
-        "upper-casing the genotype, so a lowercase genotype loses every variant "
-        "call: CYP1A2 'aa' is read as *1/*1 Normal Metabolizer where 'AA' is "
-        "*1F/*1F Ultrarapid Metabolizer. Both entry points normalise first "
-        "(parse_file and api.run both call .upper()), so a CLI run cannot reach "
-        "this; api.py re-exports call_diplotype itself, so a caller of that can. "
-        "The MTHFR branch of the same function does upper-case its input, which "
-        "is what makes this look like an oversight rather than a decision. "
-        "Recorded, not patched: see formal/README.md."
-    ),
-)
 @given(gene=st.sampled_from(STAR_GENES), data=st.data())
 @slow
 def test_lowercase_genotypes_match_uppercase(gene, data):
@@ -124,7 +110,8 @@ def test_lowercase_genotypes_match_uppercase(gene, data):
 
     Some exports use lowercase bases. Reading `a` as no variant where `A` is an
     alt allele silently turns a variant carrier into a wild type, which is the
-    dangerous direction: it reports false reassurance.
+    dangerous direction: it reports false reassurance. `call_diplotype` now
+    upper-cases the genotype before counting, in every branch.
     """
     snps = genotypes_for(gene, data.draw)
     lowered = {rsid: {"genotype": v["genotype"].lower()} for rsid, v in snps.items()}

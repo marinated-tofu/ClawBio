@@ -14,6 +14,7 @@ whichever is wrong, the pair can no longer be trusted. See formal/README.md.
 
 from __future__ import annotations
 
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -154,34 +155,63 @@ def test_dpyd_follows_cpic_activity_score():
         assert row["phenotype"] == expected, (row["calls"], row["diplotype"])
 
 
-@pytest.mark.xfail(
-    reason=(
-        "Found by the tla-ts model: with three or more variant alleles detected, "
-        "call_diplotype keeps only the first two and drops the rest silently. "
-        "Its ranking separates no_function from everything else, so a "
-        "normal-function allele such as CYP2D6 *2 takes a slot ahead of a "
-        "decreased-function allele such as *10 or *41. CYP2D6 homozygous for "
-        "*2, *10 and *41 reports *2/*2, Normal Metabolizer. DPYD is unaffected: "
-        "its alleles are all no-function or decreased-function. Needs a "
-        "pharmacogenomics decision on the fix, so it is recorded, not patched. "
-        "See formal/README.md."
-    ),
-    strict=True,
-)
-def test_detected_alleles_are_never_dropped_silently():
-    """A reported diplotype accounts for every detected variant allele, or says it can't."""
+def test_every_detected_allele_is_named_or_its_absence_disclosed():
+    """A diplotype accounts for every detected variant allele.
+
+    Two slots cannot hold three alleles, so some patients carry more than the
+    pair names. The rule is that the report says so: either every detected
+    variant allele appears in the pair, or the diplotype carries a
+    `(+n more variant allele...)` count. This was a finding, recorded as a
+    strict xfail: `call_diplotype` kept the first two alleles and dropped the
+    rest in silence, and its ranking separated no-function from everything
+    else, so CYP2D6 `*2` (normal function) took a slot ahead of `*10` and
+    `*41`. A patient homozygous for all three was reported `*2/*2`, Normal
+    Metabolizer. `_pair_from_counts` now ranks every copy by function and
+    discloses what it could not hold.
+    """
     offenders = []
     for row in ROWS:
-        if not fully_tested(row) or row["phenotype"].startswith("Indeterminate"):
+        if row["phenotype"].startswith("Indeterminate"):
             continue
         variants = list(pgx.GENE_DEFS[row["gene"]]["variants"].values())
         detected = [
             vdef["allele"]
             for count, vdef in zip(row["calls"], variants, strict=True)
-            if count > 0 and vdef["effect"] in ("no_function", "decreased_function")
+            if count > 0
         ]
-        reported = set(row["diplotype"].split("/"))
-        dropped = [a for a in detected if a not in reported]
-        if dropped:
+        named = row["diplotype"].split("(")[0].strip().split("/")
+        dropped = [a for a in detected if a not in named]
+        if dropped and "more variant allele" not in row["diplotype"]:
             offenders.append((row["gene"], row["calls"], row["diplotype"], dropped))
+    assert offenders == [], offenders[:5]
+
+
+def test_a_confident_call_is_never_overturned_by_an_untested_snp():
+    """On partial coverage the report either settles the call or says it can't.
+
+    The second finding: with a variant detected, the star-allele branch
+    returned a bare diplotype and the untested SNPs vanished from the report. A
+    CYP2C19 patient typed at one SNP of four and homozygous `*17` was reported
+    an Ultrarapid Metabolizer, while the untested SNPs could have made them a
+    Poor Metabolizer. `call_diplotype` now tries every genotype of the missing
+    SNPs and only publishes a phenotype they all agree on.
+
+    Checked here against the real Python over every partially genotyped row in
+    the table, so it does not rest on the Lean model.
+    """
+    offenders = []
+    for row in ROWS:
+        if fully_tested(row) or row["phenotype"].startswith("Indeterminate"):
+            continue
+        gene = row["gene"]
+        untested = [i for i, c in enumerate(row["calls"]) if c < 0]
+        for combo in itertools.product((0, 1, 2), repeat=len(untested)):
+            calls = list(row["calls"])
+            for i, k in zip(untested, combo, strict=True):
+                calls[i] = k
+            diplotype = pgx.call_diplotype(gene, snps_for(gene, calls))
+            phenotype = pgx.call_phenotype(gene, diplotype)
+            if phenotype != row["phenotype"]:
+                offenders.append((gene, row["calls"], row["phenotype"], calls, phenotype))
+                break
     assert offenders == [], offenders[:5]
