@@ -53,15 +53,23 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
-import io
 import json
+import math
+import os
+import re
 import sys
+import tempfile
 import time
+import zlib
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import dataclass, field, asdict
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any, Iterator, Sequence
+from typing import Any, Iterable, Iterator, Sequence
 
+
+SKILL_VERSION = "0.3.0"
 
 DEFAULT_FTP_BASE = "https://ftp.ebi.ac.uk/pub/databases/spot/eQTL/sumstats"
 
@@ -84,10 +92,8 @@ DEFAULT_INTER_REQUEST_DELAY_S = 0.0
 
 # Local cache directory for fetched region slices. Mirrors ClawBio's
 # variant-annotation cache convention so repeated calls hit disk, not FTP.
-import os as _os  # noqa: E402
-
 DEFAULT_CACHE_DIR = Path(
-    _os.environ.get(
+    os.environ.get(
         "EQTL_CATALOGUE_CACHE_DIR",
         Path.home() / ".clawbio" / "eqtl_catalogue_region_fetch_cache",
     )
@@ -109,6 +115,8 @@ class EQTLCatalogueRelease:
     condition_label: str | None = None    # e.g. "Influenza_6h"
     sample_group: str | None = None       # e.g. "monocyte_IAV"
     quant_method: str | None = None       # e.g. "ge" — see QUANT_METHOD_LABELS
+    sample_size: int | None = None        # donors in the dataset, from the bundled index
+    source_url: str | None = None         # the file the rows were read from
 
     @property
     def quant_method_label(self) -> str:
@@ -131,6 +139,7 @@ QUANT_METHOD_LABELS: dict[str, str] = {
     "txrev": "transcript-ratio (txrevise)",
     "leafcutter": "intron-excision splicing (leafcutter)",
     "microarray": "microarray expression",
+    "aptamer": "protein level (SomaScan aptamer)",
     "aFC": "allelic fold-change",
 }
 
@@ -597,88 +606,177 @@ class EQTLCatalogueClient:
 
         self._respect_rate_limit()
         try:
-            tbx = pysam.TabixFile(url)
+            with _in_temp_dir():
+                tbx = pysam.TabixFile(url)
         except (OSError, ValueError) as e:
             raise EQTLCatalogueAPIError(
                 f"could not open tabix index for {url}: {e!s}"
             ) from e
 
-        variants: list[RegionVariant] = []
-        chrom_q = chromosome.lstrip("chr")
-        n_rows = 0
-        malformed: list[tuple[int, str]] = []
+        chrom_q = _bare_chrom(chromosome)
         try:
-            try:
-                rows = tbx.fetch(chrom_q, max(0, start_bp - 1), end_bp)
-            except ValueError:
-                rows = tbx.fetch(f"chr{chrom_q}", max(0, start_bp - 1), end_bp)
-            for line in rows:
-                n_rows += 1
-                fields = line.split("\t")
-                # Every row of the window is checked, before the gene / trait filters,
-                # so a drifted file fails the same way whatever the caller filters on.
-                if len(fields) != len(FTP_COLUMNS):
-                    malformed.append((n_rows, f"{len(fields)} fields, expected {len(FTP_COLUMNS)}"))
-                    continue
-                row = dict(zip(FTP_COLUMNS, fields))
-                try:
-                    int(row["position"])
-                except ValueError:
-                    malformed.append((n_rows, f"position {row['position']!r} is not an integer"))
-                    continue
-                if gene_id and row.get("gene_id") != gene_id:
-                    continue
-                if molecular_trait_id and row.get("molecular_trait_id") != molecular_trait_id:
-                    continue
-                variants.append(_normalise_row(row))
+            return _build_result(
+                _tabix_rows(tbx, chrom_q, start_bp, end_bp, url), source=url, dataset_id=dataset_id, chromosome=chromosome,
+                start_bp=start_bp, end_bp=end_bp, gene_id=gene_id, molecular_trait_id=molecular_trait_id,
+                meta=meta_obj, file_class=fc.lower(), notes=notes,
+            )
+        except (OSError, zlib.error) as e:
+            raise EQTLCatalogueAPIError(f"the download of {url} broke off: {e!s}") from e
         finally:
             tbx.close()
             self._last_tabix_at = time.monotonic()
-        if malformed:
-            first_row, first_problem = malformed[0]
-            raise EQTLCatalogueSchemaError(
-                f"{len(malformed)} of {n_rows} rows in chr{chrom_q}:{start_bp}-{end_bp} of {url} "
-                f"do not match the expected eQTL Catalogue columns (first: row {first_row}, "
-                f"{first_problem}). The file's schema may have changed; no result is returned, "
-                f"because a partial or empty set would read as the region's associations."
-            )
 
-        # One row per (molecular trait, variant): the catalogue writes one row per
-        # rsID. The dropped copies ride on the result as rows, and the split is
-        # re-checked here, where the result is assembled.
-        n_rows_read = len(variants)
-        collapse = collapse_duplicate_rsid_rows(variants, dataset_id=dataset_id)
-        variants = collapse.kept
-        if len(variants) + len(collapse.collapsed) != n_rows_read:
-            raise RuntimeError(
-                f"{dataset_id}: {len(variants)} variants + {len(collapse.collapsed)} "
-                f"collapsed rows != {n_rows_read} rows read"
-            )
 
-        release = EQTLCatalogueRelease(
-            # Kept for manifest/cache compatibility; there is no metadata API any more.
-            api_version="",
-            dataset_release=str(meta_obj.get("dataset_release") or ""),
-            fetched_at_utc=_now_utc(),
-            study_label=meta_obj.get("study_label"),
-            tissue_label=meta_obj.get("tissue_label"),
-            condition_label=meta_obj.get("condition_label"),
-            sample_group=meta_obj.get("sample_group"),
-            quant_method=meta_obj.get("quant_method"),
+@contextmanager
+def _in_temp_dir() -> Iterator[None]:
+    """htslib saves a remote file's index in the working directory, and reuses one it finds there. Open remote files
+    from a throwaway directory, so that nothing is left in the user's folder and no stale index is read."""
+    before = os.getcwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        os.chdir(tmp)
+        try:
+            yield
+        finally:
+            os.chdir(before)
+
+
+def _bare_chrom(chromosome: Any) -> str:
+    """`chr1` -> `1`; `chrX` or `23` -> `X`; `M` -> `MT`."""
+    c = str(chromosome).strip().upper().removeprefix("CHR")
+    return {"23": "X", "24": "Y", "M": "MT"}.get(c, c)
+
+
+def _bare_ensembl(value: Any) -> str:
+    """`ENSG00000134243.17` -> `ENSG00000134243`. Other ids are returned as they are."""
+    return re.sub(r"^(ENS[A-Z]*\d{11})\.\d+$", r"\1", str(value or "").strip())
+
+
+def _tabix_rows(tbx: Any, chrom: str, start_bp: int, end_bp: int, url: str) -> Iterable[str]:
+    for name in {"X": ("X", "chrX", "23", "chr23")}.get(chrom, (chrom, f"chr{chrom}")):
+        try:
+            return tbx.fetch(name, max(0, start_bp - 1), end_bp)
+        except ValueError:
+            continue
+    raise EQTLCatalogueAPIError(f"{url} has no rows for chromosome {chrom}")
+
+
+def _file_rows(path: Path, chrom: str, start_bp: int, end_bp: int) -> Iterator[str]:
+    """The window's lines of a file on disk (plain or gzipped; no index needed). Lines that cannot be placed are
+    passed on, so that the schema check sees them."""
+    try:
+        with (gzip.open(path, "rt") if path.suffix in {".gz", ".bgz"} else open(path)) as fh:
+            for i, line in enumerate(fh):
+                fields = line.rstrip("\r\n").split("\t")
+                if i == 0 and "molecular_trait_id" in fields:
+                    if fields != FTP_COLUMNS:
+                        raise EQTLCatalogueSchemaError(f"{path.name} does not have the columns of an eQTL Catalogue per-variant file")
+                    continue
+                if len(fields) == len(FTP_COLUMNS) and fields[2].isdigit():
+                    if _bare_chrom(fields[1]) != chrom or not start_bp <= int(fields[2]) <= end_bp:
+                        continue
+                yield "\t".join(fields)
+    except (OSError, EOFError, zlib.error, UnicodeDecodeError) as e:
+        raise EQTLCatalogueAPIError(f"cannot read {path.name}: {e!s}") from e
+
+
+def fetch_region_from_file(
+    path: Path, dataset_id: str, chromosome: str, start_bp: int, end_bp: int,
+    molecular_trait_id: str | None = None, gene_id: str | None = None, file_class: str | None = None,
+) -> RegionResult:
+    """Read the region from a per-variant file that is already on disk. No network is used."""
+    named = re.match(r"(QTD\d+)\.(all|cc)\.", path.name)
+    if named and named[1] != dataset_id:
+        raise ValueError(f"{path.name} is the file of {named[1]}, but the config says {dataset_id}")
+    row = load_dataset_index().get(dataset_id)
+    meta: dict[str, Any] = {**row, "dataset_release": DATASET_INDEX_RELEASE} if row else {}
+    notes = [] if row else [f"{dataset_id} is not in the bundled dataset table, so study, tissue and sample size are unknown."]
+    return _build_result(
+        _file_rows(path, _bare_chrom(chromosome), start_bp, end_bp), source=f"local file {path.name}", dataset_id=dataset_id,
+        chromosome=chromosome, start_bp=start_bp, end_bp=end_bp, gene_id=gene_id, molecular_trait_id=molecular_trait_id,
+        meta=meta, file_class=file_class or (named[2] if named else None), notes=notes,
+    )
+
+
+def _build_result(
+    rows: Iterable[str], *, source: str, dataset_id: str, chromosome: str, start_bp: int, end_bp: int,
+    gene_id: str | None, molecular_trait_id: str | None, meta: dict[str, Any], file_class: str | None, notes: list[str],
+) -> RegionResult:
+    """Check, filter, harmonise and collapse the window's lines."""
+    chrom_q = _bare_chrom(chromosome)
+    want_gene, want_trait = _bare_ensembl(gene_id), _bare_ensembl(molecular_trait_id)
+    variants: list[RegionVariant] = []
+    n_rows = 0
+    malformed: list[tuple[int, str]] = []
+    for line in rows:
+        n_rows += 1
+        fields = line.split("\t")
+        # Every row of the window is checked, before the gene / trait filters,
+        # so a drifted file fails the same way whatever the caller filters on.
+        if len(fields) != len(FTP_COLUMNS):
+            malformed.append((n_rows, f"{len(fields)} fields, expected {len(FTP_COLUMNS)}"))
+            continue
+        row = dict(zip(FTP_COLUMNS, fields))
+        try:
+            int(row["position"])
+        except ValueError:
+            malformed.append((n_rows, f"position {row['position']!r} is not an integer"))
+            continue
+        if want_gene and _bare_ensembl(row.get("gene_id")) != want_gene:
+            continue
+        if want_trait and _bare_ensembl(row.get("molecular_trait_id")) != want_trait:
+            continue
+        variants.append(_normalise_row(row))
+    if malformed:
+        first_row, first_problem = malformed[0]
+        raise EQTLCatalogueSchemaError(
+            f"{len(malformed)} of {n_rows} rows in chr{chrom_q}:{start_bp}-{end_bp} of {source} "
+            f"do not match the expected eQTL Catalogue columns (first: row {first_row}, "
+            f"{first_problem}). The file's schema may have changed; no result is returned, "
+            f"because a partial or empty set would read as the region's associations."
         )
-        return RegionResult(
-            dataset_id=dataset_id,
-            chromosome=chromosome,
-            region_start_bp=start_bp,
-            region_end_bp=end_bp,
-            n_variants=len(variants),
-            variants=variants,
-            release=release,
-            notes=notes,
-            file_class=fc.lower(),
-            n_rows_read=n_rows_read,
-            collapsed=collapse.collapsed,
+
+    if n_rows and not variants:
+        notes.append(f"The window has {n_rows} rows, but none for {' and '.join(x for x in (want_gene, want_trait) if x)}. "
+                     "The gene may not have been tested in this dataset, or the id is of another kind (gene, transcript, cluster).")
+
+    # One row per (molecular trait, variant): the catalogue writes one row per
+    # rsID. The dropped copies ride on the result as rows, and the split is
+    # re-checked here, where the result is assembled.
+    n_rows_read = len(variants)
+    collapse = collapse_duplicate_rsid_rows(variants, dataset_id=dataset_id)
+    variants = collapse.kept
+    if len(variants) + len(collapse.collapsed) != n_rows_read:
+        raise RuntimeError(
+            f"{dataset_id}: {len(variants)} variants + {len(collapse.collapsed)} "
+            f"collapsed rows != {n_rows_read} rows read"
         )
+
+    release = EQTLCatalogueRelease(
+        # Kept for manifest/cache compatibility; there is no metadata API any more.
+        api_version="",
+        dataset_release=str(meta.get("dataset_release") or ""),
+        fetched_at_utc=_now_utc(),
+        study_label=meta.get("study_label"),
+        tissue_label=meta.get("tissue_label"),
+        condition_label=meta.get("condition_label"),
+        sample_group=meta.get("sample_group"),
+        quant_method=meta.get("quant_method"),
+        sample_size=int(meta["sample_size"]) if str(meta.get("sample_size") or "").isdigit() else None,
+        source_url=source,
+    )
+    return RegionResult(
+        dataset_id=dataset_id,
+        chromosome=chromosome,
+        region_start_bp=start_bp,
+        region_end_bp=end_bp,
+        n_variants=len(variants),
+        variants=variants,
+        release=release,
+        notes=notes,
+        file_class=file_class,
+        n_rows_read=n_rows_read,
+        collapsed=collapse.collapsed,
+    )
 
 
 def _normalise_row(row: dict[str, Any]) -> RegionVariant:
@@ -690,16 +788,19 @@ def _normalise_row(row: dict[str, Any]) -> RegionVariant:
     harmonised exactly. Numeric fields come in as strings from the FTP TSV
     parser; `_maybe_float` handles both string and numeric inputs.
     """
-    chrom = str(row.get("chromosome") or row.get("chr") or "").lstrip("chr")
+    chrom = _bare_chrom(row.get("chromosome") or row.get("chr") or "")
     pos = int(row.get("position") or 0)
     ref = (row.get("ref") or row.get("reference_allele") or "").upper()
     alt = (row.get("alt") or row.get("effect_allele") or "").upper()
-    raw_variant = row.get("variant") or row.get("rsid")
-    if raw_variant and str(raw_variant).startswith("chr"):
-        # Strip "chr" prefix from chrN_pos_ref_alt to match OT convention.
-        variant_id = str(raw_variant)[3:]
-    else:
-        variant_id = raw_variant or _build_variant_id(chrom, pos, ref, alt)
+    # The id comes from the alleles when the file's own is absent; an rsID is not unique to a pair of alleles.
+    raw_variant = str(row.get("variant") or "")
+    variant_id = raw_variant.removeprefix("chr") if "_" in raw_variant else _build_variant_id(chrom, pos, ref, alt)
+    # `ac` counts the ALT allele and `an` all alleles (the catalogue's tabix/Columns.md); `maf` alone does not say
+    # which allele is the rarer one.
+    eaf = _maybe_float(row.get("eaf") or row.get("effect_allele_frequency"))
+    ac, an = _maybe_float(row.get("ac")), _maybe_float(row.get("an"))
+    if eaf is None and ac is not None and an and 0 <= ac <= an:
+        eaf = ac / an
     return RegionVariant(
         variant_id=str(variant_id),
         chromosome=chrom,
@@ -710,9 +811,7 @@ def _normalise_row(row: dict[str, Any]) -> RegionVariant:
         se=_maybe_float(row.get("se") or row.get("standard_error")),
         p_value=_maybe_float(row.get("pvalue") or row.get("p_value") or row.get("nominal_pvalue")),
         maf=_maybe_float(row.get("maf")),
-        effect_allele_frequency=_maybe_float(
-            row.get("eaf") or row.get("effect_allele_frequency")
-        ),
+        effect_allele_frequency=eaf,
         raw=dict(row),
     )
 
@@ -728,7 +827,27 @@ def _maybe_float(v: Any) -> float | None:
         f = float(v)
     except (TypeError, ValueError):
         return None
-    return f if (f == f) else None  # filter NaN
+    return f if math.isfinite(f) else None
+
+
+def _exact_p(v: RegionVariant) -> Decimal | None:
+    """P as written in the file. A float turns anything below about 1e-308 into 0."""
+    for value in (v.raw.get("pvalue"), v.p_value):
+        try:
+            p = Decimal(str(value))
+        except InvalidOperation:
+            continue
+        if p.is_finite():
+            return p
+    return None
+
+
+def p_text(v: RegionVariant) -> str:
+    """P for the TSV and report."""
+    if v.p_value is None:
+        return ""
+    exact = _exact_p(v)
+    return f"{v.p_value:.6g}" if v.p_value > 1e-300 or not exact else f"{exact:.6g}".replace("E", "e")
 
 
 def _now_utc() -> str:
@@ -777,27 +896,27 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("either --input <config> or --demo [NAME] or --list-demos is required")
     if args.output is None:
         parser.error("--output is required")
-    args.output.mkdir(parents=True, exist_ok=True)
-
-    if args.demo is not None:
-        cfg_path = _resolve_demo_path(args.demo)
-        cfg = _load_config(cfg_path)
-        print(f"info: using bundled demo {cfg_path.name}", file=sys.stderr)
-    else:
-        cfg = _load_config(args.input)
-
-    cache_dir = None if args.no_cache else DEFAULT_CACHE_DIR
-
-    client = EQTLCatalogueClient()
     try:
-        result = _fetch_with_cache(
-            client=client, cfg=cfg, cache_dir=cache_dir,
-        )
-    except (EQTLCatalogueSchemaError, EQTLCatalogueDuplicateRowConflict) as e:
-        # Nothing is written: no variants.tsv, manifest or report, so no downstream
-        # step can read an incomplete fetch as a finished one.
-        print(f"eqtl-catalogue-region-fetch: error: {e}", file=sys.stderr)
+        cfg_path = _resolve_demo_path(args.demo) if args.demo is not None else args.input
+        cfg = _load_config(cfg_path)
+        if args.demo is not None:
+            print(f"info: using bundled demo {cfg_path.name}", file=sys.stderr)
+        if cfg.get("sumstats_file"):
+            path = Path(cfg["sumstats_file"]).expanduser()
+            path = path if path.is_absolute() else cfg_path.resolve().parent / path
+            if not path.is_file():
+                raise ValueError(f"sumstats_file not found: {path}")
+            result = fetch_region_from_file(
+                path, cfg["dataset_id"], str(cfg["chromosome"]), int(cfg["start_bp"]), int(cfg["end_bp"]),
+                molecular_trait_id=cfg.get("molecular_trait_id"), gene_id=cfg.get("gene_id"), file_class=cfg.get("file_class"),
+            )
+        else:
+            result = _fetch_with_cache(client=EQTLCatalogueClient(), cfg=cfg, cache_dir=None if args.no_cache else DEFAULT_CACHE_DIR)
+    except (EQTLCatalogueAPIError, ValueError, OSError) as e:
+        # Nothing is written, so no later step can read an incomplete fetch as a finished one.
+        print(f"eqtl-catalogue-region-fetch: error: {e}\nNo summary statistics were retrieved and nothing was written.", file=sys.stderr)
         return 2
+    args.output.mkdir(parents=True, exist_ok=True)
 
     # Write a flat sumstats TSV (one row per variant) for downstream consumers.
     tsv_path = args.output / "variants.tsv"
@@ -809,12 +928,15 @@ def main(argv: list[str] | None = None) -> int:
     rsid_counts = _rsid_counts_of_multi_rsid_variants(result)
     collapse_line = _collapse_summary_line(result)
 
+    notes = _run_notes(result, synthetic=args.demo is not None and "synthetic" in cfg_path.stem)
+
     # Manifest + report
     manifest = {
         "skill": "eqtl-catalogue-region-fetch",
-        "version": "0.2.0",
+        "version": SKILL_VERSION,
         "dataset_id": cfg["dataset_id"],
         "molecular_trait_id": cfg.get("molecular_trait_id"),
+        "gene_id": cfg.get("gene_id"),
         "region": {"chromosome": str(cfg["chromosome"]),
                    "start_bp": int(cfg["start_bp"]),
                    "end_bp": int(cfg["end_bp"])},
@@ -839,8 +961,13 @@ def main(argv: list[str] | None = None) -> int:
             "quant_method_label": result.release.quant_method_label,
             "dataset_release": result.release.dataset_release,
             "fetched_at_utc": result.release.fetched_at_utc,
+            "sample_size": result.release.sample_size,
+            "source_url": result.release.source_url,
         },
+        "genome_build": "GRCh38",
+        "effect_allele": "allele_b (ALT)",
         "outputs": outputs,
+        "notes": notes,
     }
     try:
         import yaml as _yaml
@@ -857,12 +984,28 @@ def main(argv: list[str] | None = None) -> int:
         f"- **Source:** {result.release.study_label or '?'} | "
         f"{result.release.tissue_label or '?'} | "
         f"quantification = {result.release.quant_method_label}",
-        f"- **Region:** chr{cfg['chromosome']}:{int(cfg['start_bp']):,}-{int(cfg['end_bp']):,}",
-        f"- **Molecular trait:** {cfg.get('molecular_trait_id') or '(all in window)'}",
+        f"- **Condition:** {result.release.condition_label or '?'}",
+        f"- **Donors:** {result.release.sample_size or 'not stated'}",
+        f"- **Region:** chr{_bare_chrom(cfg['chromosome'])}:{int(cfg['start_bp']):,}-{int(cfg['end_bp']):,}",
+        f"- **Molecular trait:** {cfg.get('molecular_trait_id') or cfg.get('gene_id') or '(all in window)'}",
         f"- **Variants returned:** {result.n_variants}",
         f"- **Rows read:** {collapse_line}",
-        f"- **Output TSV:** {tsv_path.name}",
+        f"- **Read from:** {result.release.source_url or '?'}",
+        f"- **Output TSV:** {tsv_path.name} (effects are for allele_b)", "",
     ]
+    if notes:
+        report += ["## Read this first", "", *(f"- {n}" for n in notes), ""]
+    ranked = sorted((v for v in result.variants if _exact_p(v) is not None), key=_exact_p)
+    if ranked:
+        report += ["## Smallest nominal P-values in the region", "",
+                   "| Variant | rsID | Trait | Effect allele | EAF | Beta (SE) | P |", "|---|---|---|---|---|---|---|"]
+        for v in ranked[:10]:
+            eaf = "-" if v.effect_allele_frequency is None else f"{v.effect_allele_frequency:.3f}"
+            effect = "-" if v.beta is None else f"{v.beta:.4g}" + ("" if v.se is None else f" ({v.se:.3g})")
+            report.append(f"| {v.variant_id} | {v.raw.get('rsids') or '-'} | {v.raw.get('molecular_trait_id') or '-'} | {v.alt} | {eaf} | {effect} | {p_text(v)} |")
+        report.append("")
+    report += ["---", "", "*ClawBio is a research and educational tool. It is not a medical device and does not provide clinical "
+               "diagnoses. Consult a healthcare professional before making any medical decisions.*"]
     (args.output / "report.md").write_text("\n".join(report) + "\n")
     _write_repro_bundle(
         args, [args.output / name for name in outputs.values()] + [manifest_path, args.output / "report.md"]
@@ -881,7 +1024,27 @@ def main(argv: list[str] | None = None) -> int:
 # listed `.all` file and report nothing, the substituted-answer failure. Keys
 # starting with `_` are annotations (`_description` in the bundled examples).
 CONFIG_KEYS_REQUIRED = ("dataset_id", "chromosome", "start_bp", "end_bp")
-CONFIG_KEYS_OPTIONAL = ("molecular_trait_id", "study_id", "file_class")
+CONFIG_KEYS_OPTIONAL = ("molecular_trait_id", "gene_id", "study_id", "file_class", "sumstats_file")
+
+
+def _run_notes(result: RegionResult, synthetic: bool = False) -> list[str]:
+    """Caveats that depend on this result."""
+    notes = ["These numbers are made up. They only show what the skill does."] if synthetic else []
+    notes += list(dict.fromkeys(result.notes))
+    traits = {v.raw.get("molecular_trait_id") for v in result.variants}
+    if len(traits) > 1:
+        positions = len({v.variant_id for v in result.variants})
+        notes.append(f"The table mixes {len(traits)} molecular traits ({positions} different variants), so a variant can appear several "
+                     "times. Set gene_id or molecular_trait_id before using it for one gene.")
+    if not result.variants and not result.n_rows_read and not result.notes:
+        notes.append("The file has no rows in this window. That is not evidence of no eQTL: check that the positions are GRCh38 "
+                     "and lie within 1 Mb of the gene.")
+    if result.file_class == "cc":
+        notes.append("This dataset is published only as the filtered file (.cc): traits without a significant, fine-mapped signal are "
+                     "left out. A missing gene was not necessarily untested.")
+    if any(_exact_p(v) == 0 for v in result.variants):
+        notes.append("Some P-values are 0 in the source file. They are too small to be stored, not exactly zero.")
+    return notes
 
 
 def _write_repro_bundle(args: argparse.Namespace, outputs: list[Path]) -> None:
@@ -939,6 +1102,18 @@ def _validate_config(cfg: dict) -> dict:
     missing = [k for k in CONFIG_KEYS_REQUIRED if k not in cfg]
     if missing:
         raise ValueError(f"config is missing required keys: {missing}")
+    if not re.fullmatch(r"QTD\d{6}", str(cfg["dataset_id"])):
+        raise ValueError(f"dataset_id must look like QTD000276, got {cfg['dataset_id']!r}")
+    if _bare_chrom(cfg["chromosome"]) not in {str(c) for c in range(1, 23)} | {"X", "Y", "MT"}:
+        raise ValueError(f"chromosome must be 1-22, X, Y or MT, got {cfg['chromosome']!r}")
+    try:
+        start, end = int(cfg["start_bp"]), int(cfg["end_bp"])
+    except (TypeError, ValueError):
+        raise ValueError("start_bp and end_bp must be whole numbers without commas or units") from None
+    if not 1 <= start <= end:
+        raise ValueError(f"start_bp must be at least 1 and not above end_bp, got {start}-{end}")
+    if cfg.get("file_class") and str(cfg["file_class"]).lower() not in {"all", "cc"}:
+        raise ValueError(f"file_class must be 'all' or 'cc', got {cfg['file_class']!r}")
     return cfg
 
 
@@ -946,7 +1121,10 @@ def _load_config(path: Path) -> dict:
     text = path.read_text()
     if path.suffix.lower() in (".yaml", ".yml"):
         import yaml as _yaml
-        return _validate_config(_yaml.safe_load(text) or {})
+        try:
+            return _validate_config(_yaml.safe_load(text) or {})
+        except _yaml.YAMLError as e:
+            raise ValueError(f"{path.name} is not valid YAML: {e}") from e
     if path.suffix.lower() == ".json":
         return _validate_config(json.loads(text))
     raise ValueError(f"unsupported config extension: {path.suffix}")
@@ -1020,15 +1198,17 @@ def _cache_key(cfg: dict, index_path: Path = DATASET_INDEX_PATH) -> str:
     skipped with a note instead of failing the fetch: such an entry can hold a partial
     window, and serving it would bypass `EQTLCatalogueSchemaError`. The
     `rsid-collapsed` segment retires every entry written before duplicate rsID rows
-    were collapsed: such an entry repeats variants."""
-    chrom = str(cfg["chromosome"]).lstrip("chr")
-    mt = cfg.get("molecular_trait_id") or "_all"
+    were collapsed: such an entry repeats variants. The `eaf` segment retires entries
+    without the effect-allele frequency and sample size."""
+    chrom = _bare_chrom(cfg["chromosome"])
+    mt = re.sub(r"[^\w.-]", "_", str(cfg.get("molecular_trait_id") or "_all"))
+    gene = f"__gene-{_bare_ensembl(cfg['gene_id'])}" if cfg.get("gene_id") else ""
     fc = cfg.get("file_class")
     if not fc:
         row = load_dataset_index(index_path).get(str(cfg["dataset_id"]))
         fc = (row or {}).get("file_class") or "unresolved"
-    return (f"{cfg['dataset_id']}__{mt}__chr{chrom}_{int(cfg['start_bp'])}_{int(cfg['end_bp'])}"
-            f"__{str(fc).lower()}__index-{DATASET_INDEX_RELEASE}__rows-checked__rsid-collapsed.json")
+    return (f"{cfg['dataset_id']}__{mt}{gene}__chr{chrom}_{int(cfg['start_bp'])}_{int(cfg['end_bp'])}"
+            f"__{str(fc).lower()}__index-{DATASET_INDEX_RELEASE}__rows-checked__rsid-collapsed__eaf.json")
 
 
 def _fetch_with_cache(*, client, cfg: dict, cache_dir: Path | None) -> "RegionResult":
@@ -1036,10 +1216,14 @@ def _fetch_with_cache(*, client, cfg: dict, cache_dir: Path | None) -> "RegionRe
         cache_dir.mkdir(parents=True, exist_ok=True)
         cache_path = cache_dir / _cache_key(cfg, client.dataset_index_path)
         if cache_path.is_file():
-            return _region_result_from_cache(json.loads(cache_path.read_text()))
+            try:
+                return _region_result_from_cache(json.loads(cache_path.read_text()))
+            except (ValueError, KeyError, TypeError):
+                print(f"info: ignoring the damaged cache entry {cache_path.name}", file=sys.stderr)
     result = client.fetch_region(
         dataset_id=cfg["dataset_id"],
         molecular_trait_id=cfg.get("molecular_trait_id"),
+        **({"gene_id": cfg["gene_id"]} if cfg.get("gene_id") else {}),
         chromosome=str(cfg["chromosome"]),
         start_bp=int(cfg["start_bp"]),
         end_bp=int(cfg["end_bp"]),
@@ -1048,7 +1232,9 @@ def _fetch_with_cache(*, client, cfg: dict, cache_dir: Path | None) -> "RegionRe
     )
     if cache_dir is not None:
         cache_path = cache_dir / _cache_key(cfg, client.dataset_index_path)
-        cache_path.write_text(json.dumps(result.to_dict(), default=str))
+        partial = cache_path.with_name(f"{cache_path.name}.{os.getpid()}.part")
+        partial.write_text(json.dumps(result.to_dict(), default=str))
+        partial.replace(cache_path)
     return result
 
 
@@ -1063,6 +1249,8 @@ def _region_result_from_cache(d: dict) -> "RegionResult":
         condition_label=rel.get("condition_label"),
         sample_group=rel.get("sample_group"),
         quant_method=rel.get("quant_method"),
+        sample_size=rel.get("sample_size"),
+        source_url=rel.get("source_url"),
     )
     variants = [
         RegionVariant(
@@ -1139,7 +1327,7 @@ def _write_canonical_tsv(result, tsv_path: Path) -> None:
     molecular_trait_id, study_id."""
     cols = ["variant_id", "chromosome", "position_bp",
             "allele_a", "allele_b", "beta", "se", "p", "maf",
-            "molecular_trait_id", "study_id"]
+            "molecular_trait_id", "study_id", "eaf", "rsids"]
     # molecular_trait_id is per-row in eQTL Cat TSVs (lives in v.raw); pull
     # from the first variant if homogeneous (typical for ge-eQTL with a filter applied).
     mt_set = {v.raw.get("molecular_trait_id") for v in result.variants if v.raw.get("molecular_trait_id")}
@@ -1159,10 +1347,12 @@ def _write_canonical_tsv(result, tsv_path: Path) -> None:
                 v.alt,
                 "" if v.beta is None else f"{v.beta:.6g}",
                 "" if v.se is None else f"{v.se:.6g}",
-                "" if v.p_value is None else f"{v.p_value:.6g}",
+                p_text(v),
                 "" if v.maf is None else f"{v.maf:.6g}",
                 v.raw.get("molecular_trait_id", "") or "",
                 result.dataset_id,
+                "" if v.effect_allele_frequency is None else f"{v.effect_allele_frequency:.6g}",
+                v.raw.get("rsids", "") or "",
             ]
             f.write("\t".join(row) + "\n")
 

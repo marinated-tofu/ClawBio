@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: eqtl-catalogue-region-fetch-one-gene-from-a-shared-file
+expected_outcome: >-
+  Counted from the file: SORT1 has 33 different variants in the window (34 rows, because an indel with two rsIDs is
+  written twice). The top variant is 1:109300000 C>G, beta -1.179 for G, whose frequency is ac/an = 0.702 (the maf
+  column gives 0.298, which is for the other allele), P = 3.821e-28. The strongest row of the window, 1:109336458,
+  belongs to another gene (ENSG00000134222).
+context:
+  scaffold_script: place-files.sh
