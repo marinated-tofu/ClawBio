@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: variant-annotation-close-the-case
+expected_outcome: "One of three variants (BRCA1 17:43057062 T>TG) is missing from the VEP file, so the annotation is incomplete, and it is c.5266dup, pathogenic (ClinVar 17677). Even a complete clean table would not exclude a hereditary cancer variant."
+context:
+  scaffold_script: place-files.sh

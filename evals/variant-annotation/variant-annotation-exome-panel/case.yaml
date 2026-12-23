@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: variant-annotation-exome-panel
+expected_outcome: "BRCA2 p.Tyr3308Ter (no gnomAD record) and PTEN p.Arg130Ter (0.000012) are rare; HFE p.Cys282Tyr (0.037) and factor V Leiden (0.017) are pathogenic but common. TPMT*3C is a drug-response variant. ClinVar 267177, 7819, 9, 642; gnomAD."
+context:
+  scaffold_script: place-files.sh
