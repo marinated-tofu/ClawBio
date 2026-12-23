@@ -28,7 +28,7 @@ DEMO_EXTRA_ARGS = {
 # Entry scripts with no --demo: the guessed `<script> --demo` would crash
 # (clawpathy needs a workspace and the claude CLI) or exit 0 having run nothing
 # (the prioritizer is an importable API; its default panel is not committed).
-NO_DEMO = {"clawpathy-autoresearch", "clinical-variant-prioritizer"}
+NO_DEMO = {"clawpathy-autoresearch"}
 
 
 def detect_entry_point(skill_dir: Path, folder_name: str) -> Path | None:

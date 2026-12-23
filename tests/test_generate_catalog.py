@@ -48,14 +48,16 @@ def test_ancestry_demo_command_supplies_the_synthetic_patients_ancestry():
 
 
 def test_skills_whose_script_has_no_demo_get_no_demo_command():
-    # Their entry script takes no --demo, so the guessed command either crashes
-    # (clawpathy) or exits 0 having run nothing (prioritizer), a false PASS.
+    # clawpathy's entry script takes no --demo, so a guessed demo command crashes:
+    # a false PASS. clinical-variant-prioritizer was in this list until it gained a
+    # real --demo (2026-12-23); the check below keeps the two cases apart.
     generate_catalog = _load_generate_catalog_module()
     catalog = {entry["name"]: entry for entry in generate_catalog.build_catalog()}
 
-    for name in ("clawpathy-autoresearch", "clinical-variant-prioritizer"):
-        assert catalog[name]["demo_command"] is None
-        assert catalog[name]["has_demo"] is False
+    assert catalog["clawpathy-autoresearch"]["demo_command"] is None
+    assert catalog["clawpathy-autoresearch"]["has_demo"] is False
+    assert catalog["clinical-variant-prioritizer"]["has_demo"] is True
+    assert "--demo" in catalog["clinical-variant-prioritizer"]["demo_command"]
 
 
 def test_ancestry_catalog_demo_runs_with_user_supplied_ancestry(tmp_path, monkeypatch):

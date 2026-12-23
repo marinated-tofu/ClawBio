@@ -58,8 +58,8 @@ so the list cannot silently fall behind the code.
 | Skill | Host(s) | What is sent | When | Offline |
 |-------|---------|--------------|------|---------|
 | `clinical-variant-reporter` | rest.ensembl.org, grch37.rest.ensembl.org (VEP) | Each variant as a region or HGVS string. No sample ID, no genotype for other loci. | Every non-demo run | `--demo` uses the bundled evidence cache and makes no call |
-| `vcf-annotator` | rest.ensembl.org (VEP), gnomad.broadinstitute.org (GraphQL), eutils.ncbi.nlm.nih.gov (ClinVar) | Per variant: `chrom:g.posref>alt` to VEP, `chrom-pos-ref-alt` to gnomAD, the rsID to ClinVar. NCBI requests carry `NCBI_TOOL_EMAIL` if set. | Every non-demo run | `--demo` uses bundled fixtures |
-| `variant-annotation` | rest.ensembl.org (VEP region endpoint) | A batch of variant strings in one POST body. | On a cache miss. Results are cached under `~/.clawbio/variant_annotation_cache` with a TTL. | Runs from the cache only for variants already seen |
+| `vcf-annotator` | rest.ensembl.org, grch37.rest.ensembl.org (VEP; the host follows the genome build) | Per variant: `chrom:g.posref>alt` to VEP. ClinVar significance and gnomAD frequency come from VEP's own reply, so neither gnomAD nor NCBI is contacted. | Every non-demo run | `--demo` uses bundled fixtures |
+| `variant-annotation` | rest.ensembl.org, grch37.rest.ensembl.org (VEP region endpoint; the host follows the genome build) | A batch of variant strings in one POST body. | On a cache miss. Results are cached under `~/.clawbio/variant_annotation_cache` with a TTL. | Runs from the cache only for variants already seen |
 
 There is currently no local Ensembl VEP backend for these three skills. An
 air-gapped deployment must exclude them or supply its own annotation source.

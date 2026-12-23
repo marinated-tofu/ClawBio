@@ -38,7 +38,7 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from clawbio.common.parsers import parse_genetic_file, genotypes_to_simple
-from clawbio.common.report import DISCLAIMER
+from clawbio.common.report import DISCLAIMER, skill_version
 from clawbio.common.checksums import sha256_file
 from clawbio.common.reproducibility import (
     ReproCommand,
@@ -82,7 +82,7 @@ _AES_DISPLAY_REDUCED = 0.77
 # signal) to reliably gate disease ORs on a single population label.
 LOW_POSTERIOR_ABSTAIN = 0.35
 
-SKILL_VERSION = "1.5.0"
+SKILL_VERSION = skill_version(__file__)
 
 # A genotype is usable only when both copies were read. A half call ("A-") or a no-call
 # leaves one copy unknown, so the number of risk alleles carried is unknown too; such a
