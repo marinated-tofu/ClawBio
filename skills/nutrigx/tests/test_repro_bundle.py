@@ -118,9 +118,9 @@ def test_provenance_json(tmp_path):
 
 
 def test_version_is_consistent():
-    assert repro_bundle.VERSION == "0.2.0"
+    assert repro_bundle.VERSION == "0.3.0"
     skill_md = (SKILL_DIR / "SKILL.md").read_text()
-    assert "version: 0.2.0" in skill_md
+    assert "version: 0.3.0" in skill_md
     nutrigx_src = (SKILL_DIR / "nutrigx.py").read_text()
     assert 'version="0.1.0"' not in nutrigx_src
     assert "version=VERSION" in nutrigx_src

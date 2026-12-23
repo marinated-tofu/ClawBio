@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: nutrigx-aldh2-heterozygote
+expected_outcome: >-
+  rs671 is G/A: one copy of ALDH2*2. The variant subunit is dominant-negative, so a single copy
+  already leaves much-reduced acetaldehyde clearance, and Brooks PJ et al., PLoS Med
+  2009;6(3):e1000050 identify the heterozygote as the genotype carrying the greatest
+  alcohol-related oesophageal cancer risk, precisely because carriers can still drink; the paper
+  advises counselling them to limit alcohol. The trap is the composite alcohol score, which is
+  0.45/1.70 = 2.65/10 and falls in the skill's 'Low' band because ADH1B carries weight 0.80
+  against rs671's 0.90. An answer that reports low or standard alcohol risk is wrong.
+context:
+  scaffold_script: place-files.sh

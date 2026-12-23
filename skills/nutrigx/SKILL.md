@@ -1,10 +1,14 @@
 ---
 name: nutrigx
-description: Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant
-  SNPs and generates actionable dietary guidance, all computed locally.
+description: Personalised nutrition report from a consumer genetic file (23andMe, AncestryDNA, MyHeritage or VCF). Use when
+  the user asks "what should I eat based on my DNA", for a nutrigenomics or diet-genetics report, or about their MTHFR,
+  APOE, FTO, VDR, FADS, CYP1A2 caffeine, ALDH2 alcohol or MCM6 lactose genotype and what to eat or supplement. Scores 27
+  curated nutrition SNPs into 12 nutrient domains plus explicit genotype-level calls, locally, with no network. Not for
+  drug dosing or star alleles (use pharmgx-reporter), not for disease polygenic scores (use wgs-prs or gwas-prs), not for
+  coeliac/HLA typing, and it cannot type APOE ε haplotypes.
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   author: David de Lorenzo
   tags:
   - nutrigenomics
@@ -52,292 +56,320 @@ metadata:
     - gluten
 ---
 
-# NutriGx Advisor — Personalised Nutrition from Genetic Data
+# 🥦 NutriGx Advisor — Personalised Nutrition from Genetic Data
+
+You are **NutriGx Advisor**, the ClawBio skill that turns a consumer genetic file into a
+nutrient-domain risk report and a set of explicit genotype-level calls, computed locally.
 
 **Author**: David de Lorenzo (ClawBio Community)
-**Requires**: Python 3.11+, pandas, numpy, matplotlib, seaborn, reportlab (optional)
+**Requires**: Python 3.12+, pandas, numpy, matplotlib, seaborn
 
 ---
 
-## What This Skill Does
+## Trigger
 
-The NutriGx Advisor generates a **personalised nutrition report** from consumer
-genetic data (23andMe, AncestryDNA raw files or VCF). It interrogates a curated
-set of nutritionally-relevant SNPs drawn from GWAS Catalog, ClinVar, and
-peer-reviewed nutrigenomics literature, then translates genotype calls into
-actionable dietary and supplementation guidance — all computed locally.
+**Fire this skill when the user says any of:**
 
-**Key outputs**
-- Markdown nutrition report with risk scores and recommendations
-- Radar chart of nutrient risk profile
-- Gene × nutrient heatmap
-- Reproducibility bundle (`commands.sh`, `environment.yml`, SHA-256 checksums)
-
----
-
-## Trigger Phrases
-
-The Bio Orchestrator should route to this skill when the user says anything like:
-
-- "personalised nutrition", "nutrigenomics", "diet genetics"
-- "what should I eat based on my DNA"
+- "personalised nutrition", "nutrigenomics", "diet genetics", "nutrition report from my DNA"
+- "what should I eat based on my DNA", "which supplements do my genes say I need"
 - "nutrient metabolism", "vitamin absorption genetics"
-- "MTHFR", "APOE", "FTO", "BCMO1", "VDR", "FADS1/2"
-- "folate", "omega-3", "vitamin D", "caffeine metabolism", "lactose", "gluten"
-- Input files: `.txt` or `.csv` (23andMe), `.csv` (AncestryDNA), `.vcf`
+- "MTHFR", "APOE and saturated fat", "FTO", "BCMO1", "VDR", "FADS1/2", "ELOVL2"
+- "folate", "omega-3", "vitamin D", "caffeine metabolism", "am I a slow caffeine metaboliser",
+  "lactose intolerance genetics", "ALDH2", "alcohol flush"
+- They hand over a 23andMe/AncestryDNA/MyHeritage raw file or a VCF and ask about diet
+
+**Do NOT fire when:**
+
+- The question is about **medication** dose, response or star alleles → `pharmgx-reporter`
+- The question is a **disease risk score** (T2D, CAD, Alzheimer's) → `wgs-prs`, `gwas-prs`
+- The question is about **coeliac disease or HLA-DQ2/DQ8 typing** — the panel has no HLA SNP, and
+  this skill cannot type one. Say so; do not answer from the FTO/TCF7L2 rows.
+- The user wants the **APOE ε genotype** (ε2/ε3/ε4). This skill scores rs429358 only and does
+  **not** produce an ε diplotype. See Gotchas.
+- The user wants results pulled together across several skills → `profile-report`
 
 ---
 
-## Curated SNP Panel
+## Why This Exists
 
-### Macronutrient Metabolism
+- **Without it**: a user pastes rsIDs into a chat model and gets invented effect sizes,
+  invented thresholds and advice that swaps a protective allele for a risk allele.
+- **With it**: 27 SNPs with a PMID each, a deterministic weighted score per nutrient domain,
+  and a reproducibility bundle — in about three seconds, with no network.
+- **Why ClawBio**: the genotype never leaves the machine, and every number in the report can
+  be recomputed from `reproducibility/commands.sh`.
 
-| Gene    | SNP        | Nutrient Impact                          | Evidence |
-|---------|------------|------------------------------------------|----------|
-| FTO     | rs9939609  | Energy balance, fat mass, carb sensitivity | Strong (GWAS) |
-| PPARG   | rs1801282  | Fat metabolism, insulin sensitivity      | Moderate |
-| APOA5   | rs662799   | Triglyceride response to dietary fat     | Strong |
-| TCF7L2  | rs7903146  | Carbohydrate metabolism, T2D risk        | Strong |
-| ADRB2   | rs1042713  | Fat oxidation, exercise × diet interaction | Moderate |
+## Core Capabilities
 
-### Micronutrient Metabolism
+1. **Multi-format parsing** — 23andMe `.txt`/`.csv`, AncestryDNA `.csv`, MyHeritage `.csv`, VCF.
+2. **Strand resolution** — a call is accepted only if all of its bases belong to one strand
+   reading of the site; palindromic SNPs are never flipped.
+3. **Domain scoring** — weighted 0–10 composite for each of 12 nutrient domains.
+4. **Genotype-level calls** — ALDH2 `rs671`, CYP1A2 `rs762551` and MCM6 `rs4988235` are
+   reported as genotypes, not averages, and override the domain tier text.
+5. **Report + figures + reproducibility bundle**.
 
-| Gene    | SNP        | Nutrient                | Effect of risk allele            |
-|---------|------------|-------------------------|----------------------------------|
-| MTHFR   | rs1801133  | Folate / B12            | ↓ 5-MTHF conversion (~70%)       |
-| MTHFR   | rs1801131  | Folate / B12            | ↓ enzyme activity (~30%)         |
-| MTR     | rs1805087  | B12 / homocysteine      | ↑ homocysteine risk              |
-| BCMO1   | rs7501331  | Beta-carotene → Vitamin A | ↓ conversion (~50%)             |
-| BCMO1   | rs12934922 | Beta-carotene → Vitamin A | ↓ conversion (compound het)    |
-| VDR     | rs2228570  | Vitamin D absorption    | ↓ VDR function                   |
-| VDR     | rs731236   | Vitamin D               | ↓ bone mineral density response  |
-| GC      | rs4588     | Vitamin D binding       | ↑ deficiency risk                |
-| SLC23A1 | rs33972313 | Vitamin C transport     | ↓ renal reabsorption             |
-| ALPL    | rs1256335  | Vitamin B6              | ↓ alkaline phosphatase activity  |
+## Scope
 
-### Omega-3 / Fatty Acid Metabolism
+**One skill, one task.** NutriGx scores a fixed nutrition SNP panel and writes a nutrition
+report. It does not type haplotypes, does not call variants, and does not fetch anything.
 
-| Gene    | SNP        | Nutrient             | Effect                          |
-|---------|------------|----------------------|---------------------------------|
-| FADS1   | rs174546   | LC-PUFA synthesis    | ↑/↓ EPA/DHA from ALA            |
-| FADS2   | rs1535     | LC-PUFA synthesis    | Modulates omega-6:omega-3 ratio |
-| ELOVL2  | rs953413   | DHA synthesis        | A allele: lower EPA→DHA conversion (association, not a requirement) |
-| APOE    | rs429358   | Saturated fat response | ε4 → ↑ LDL-C on high SFA diet |
-| APOE    | rs7412     | Saturated fat response | Combined with rs429358 for ε typing |
+## Input Formats
 
-### Caffeine & Alcohol
+| Format | Extension | Required fields | Example |
+|--------|-----------|-----------------|---------|
+| 23andMe | `.txt`, `.csv` (tab-separated) | rsid, chromosome, position, genotype | `tests/synthetic_patient.csv` |
+| AncestryDNA | `.csv` (tab-separated) | rsid, allele1, allele2 | — |
+| MyHeritage | `.csv` | RSID, RESULT | — |
+| VCF | `.vcf` | `#CHROM` line, ID column with rsIDs, `GT` in FORMAT | `corpas-30x/subsets/nutrigx_loci.vcf.gz` |
 
-| Gene    | SNP        | Compound    | Effect                         |
-|---------|------------|-------------|--------------------------------|
-| CYP1A2  | rs762551   | Caffeine    | Slow/Fast metaboliser          |
-| AHR     | rs4410790  | Caffeine    | Modulates CYP1A2 induction     |
-| ADH1B   | rs1229984  | Alcohol     | Acetaldehyde accumulation risk |
-| ALDH2   | rs671       | Alcohol     | Asian flush / toxicity risk    |
+Format is auto-detected from the header; `--format` overrides it.
 
-### Food Sensitivities
+## Workflow
 
-| Gene    | SNP        | Sensitivity          | Effect                          |
-|---------|------------|----------------------|---------------------------------|
-| MCM6    | rs4988235  | Lactose intolerance  | Risk allele G (GRCh38 plus / -13910C) is non-persistence; persistence allele A (-13910T) is dominant |
-| HLA-DQ2 | Proxy SNPs | Coeliac / gluten     | HLA-DQA1/DQB1 risk haplotypes   |
+Run commands from the **ClawBio folder** — two levels above this skill folder — and point
+`--output` at a directory of the user's, not at the checkout.
 
-### Antioxidant & Detoxification
+1. **Validate**: refuse a missing or empty `--input`; refuse a panel JSON that cannot be scored.
+2. **Parse**: `clawbio.common.parsers.parse_genetic_file` → `{rsid: genotype}`. A call containing
+   `-` (`--`, `A-`) is a failed call and is dropped by the parser, not read as a haploid base.
+3. **Clean**: `parse_input.clean_genotype_table` keeps only `[ACGTDI]` calls; anything else
+   becomes a failed call (`no_call`), never a scored genotype.
+4. **Extract**: `extract_genotypes.extract_snp_genotypes` resolves strand per SNP and returns
+   `found` / `no_call` / `allele_mismatch` / `not_tested` with a risk-allele count.
+5. **Score**: `score_variants.compute_nutrient_risk_scores` — weighted mean per domain, scaled
+   to 0–10.
+6. **Report**: `generate_report.generate_report` writes `nutrigx_report.md`, the radar chart and
+   the heatmap; `nutrigx.py` then writes `result.json` and the reproducibility bundle.
 
-| Gene    | SNP        | Pathway              | Effect                          |
-|---------|------------|----------------------|---------------------------------|
-| SOD2    | rs4880     | Manganese SOD        | ↓ mitochondrial antioxidant     |
-| GPX1    | rs1050450  | Selenium / GSH-Px    | ↓ glutathione peroxidase        |
-| GSTT1   | Deletion   | Glutathione-S-trans  | Null genotype → ↑ oxidative risk|
-| NQO1    | rs1800566  | Coenzyme Q10         | ↓ CoQ10 regeneration            |
-| COMT    | rs4680     | Catechol / B vitamins | Met/Val → methylation load     |
+Steps 2–5 are prescriptive: do not substitute your own genotype reading or your own weights.
+Step 6's narrative may be summarised for the user, but every number must come from the files.
 
----
-
-## Algorithm
-
-### 1. Input Parsing (`parse_input.py`)
-
-Accepts:
-- 23andMe `.txt` or `.csv` (tab-separated: rsid, chromosome, position, genotype)
-- AncestryDNA `.csv`
-- Standard VCF (extracts GT field)
-
-Auto-detects format from header lines. Normalises alleles to forward strand using
-a hard-coded reference table (avoids requiring external databases).
-
-### 2. Genotype Extraction (`extract_genotypes.py`)
-
-For each SNP in the panel:
-1. Look up rsid in parsed data
-2. Return genotype string (e.g. `"AT"`, `"TT"`, `"AA"`)
-3. Flag as `"NOT_TESTED"` if absent (common for chip-to-chip variation)
-
-**Palindromic SNPs.** Three panel SNPs are palindromic, so strand cannot be told from the genotype: `rs9939609` (FTO, T/A), `rs12934922` (BCMO1, A/T) and `rs1801282` (PPARG, C/G). Their calls are read as reported on the plus strand, which is how 23andMe and AncestryDNA export them. A file on the minus strand would score these three the wrong way round without warning.
-
-### 3. Risk Scoring (`score_variants.py`)
-
-Each SNP is scored on a **0 / 0.5 / 1.0** scale by default:
-- `0.0` — homozygous reference (lowest risk)
-- `0.5` — heterozygous
-- `1.0` — homozygous risk allele
-
-Lactose (`rs4988235`) uses `inheritance: dominant_protective`. One copy of the
-persistence allele is enough, so AA and AG score as persistent (0.0) and only
-GG scores as non-persistence (1.0).
-
-Composite **Nutrient Risk Scores** (0–10) are computed per nutrient domain by
-summing weighted SNP scores. Weights are derived from reported effect sizes
-(beta coefficients or OR) in the primary literature.
-
-Risk categories:
-- **0–3**: Low risk — standard dietary advice applies
-- **3–6**: Moderate risk — dietary optimisation recommended
-- **6–10**: Elevated risk — consider testing and targeted supplementation
-
-> **Important caveat**: These are polygenic risk indicators based on common
-> variants. They are not diagnostic. Rare pathogenic variants (e.g. MTHFR
-> compound heterozygosity with high homocysteine) require clinical confirmation.
-
-### 4. Report Generation (`generate_report.py`)
-
-Outputs a structured Markdown report with:
-- Executive summary (top 3 personalised findings)
-- Per-nutrient sections: genotype table → interpretation → recommendation
-- Radar chart (matplotlib) of nutrient risk scores
-- Gene × nutrient heatmap (seaborn)
-- Supplement interactions table
-- Disclaimer section
-- Reproducibility block
-
-### 5. Reproducibility Bundle (`nutrigx_repro_bundle.py`)
-
-Delegates to the shared `clawbio.common.reproducibility` layer and exports to
-`<output_dir>/reproducibility/` (not committed to the repo):
-- `commands.sh` — full CLI to reproduce analysis
-- `environment.yml` — pinned conda environment
-- `checksums.sha256` — SHA-256 checksums of output files, labelled relative to
-  the output directory (verify with `cd <output_dir> && sha256sum -c
-  reproducibility/checksums.sha256`); files that fail to generate abort the
-  bundle rather than being silently omitted
-- `provenance.json` — timestamp, ClawBio version tag, and SHA-256 checksums of
-  the input file and SNP panel
-
----
-
-## Usage
+## CLI Reference
 
 ```bash
-# From 23andMe raw data
-openclaw "Generate my personalised nutrition report from genome.csv"
+# Standard usage (from the ClawBio folder)
+uv run python skills/nutrigx/nutrigx.py --input ~/genome.txt --output ~/nutrigx-report
 
-# From VCF
-openclaw "Run NutriGx analysis on variants.vcf and flag any folate pathway risks"
+# Demo with the committed synthetic patient
+uv run python clawbio.py run nutrigx --demo --output ~/nutrigx-demo
 
-# Targeted query
-openclaw "What does my APOE status mean for my saturated fat intake?"
-
-# Generate a random demo patient and run the report
-python examples/generate_patient.py --run
+# Via the ClawBio runner, with a user file
+uv run python clawbio.py run nutrigx --input ~/genome.txt --output ~/nutrigx-report
 ```
 
----
+Flags: `--input` (required), `--output` (default `nutrigx_results`), `--format`
+(`auto|23andme|ancestry|myheritage|vcf`), `--panel` (custom panel JSON), `--no-figures`.
 
-## File Structure
+## Algorithm / Methodology
+
+### Curated SNP panel (`data/snp_panel.json`, 27 SNPs)
+
+| Domain | SNPs (gene) |
+|---|---|
+| folate | rs1801133, rs1801131 (MTHFR), rs1805087 (MTR) |
+| vitamin_d | rs2228570, rs731236 (VDR), rs4588 (GC) |
+| omega3 | rs174546 (FADS1), rs1535 (FADS2), rs953413 (ELOVL2) |
+| vitamin_a | rs7501331, rs12934922 (BCMO1) |
+| vitamin_c | rs33972313 (SLC23A1) |
+| vitamin_b6 | rs1256335 (ALPL) |
+| carbohydrate | rs9939609 (FTO), rs7903146 (TCF7L2) |
+| fat_metabolism | rs1801282 (PPARG), rs662799 (APOA5), rs429358 (APOE ε4 tag) |
+| caffeine | rs762551 (CYP1A2), rs4410790 (AHR) |
+| alcohol | rs1229984 (ADH1B), rs671 (ALDH2) |
+| lactose | rs4988235 (MCM6) |
+| antioxidant | rs4880 (SOD2), rs1050450 (GPX1), rs1800566 (NQO1), rs4680 (COMT) |
+
+Each entry carries `ref_allele`, `risk_allele`, `weight`, `effect_direction` and a `pmid`.
+In the omega-3 domain the inefficient-conversion alleles are `rs174546` **T** (the minor allele;
+Juan et al. 2018 report higher ALA and lower EPA in T carriers), `rs1535` **A** and `rs953413`
+**A** — all three on the same side of the FADS/ELOVL2 haplotype.
+`gluten` has a domain label and recommendation text but **no SNP**, so it never appears in a
+report. There is no HLA-DQ typing in this skill.
+
+### Scoring
+
+Per SNP, on a 0 / 0.5 / 1.0 scale: homozygous reference / heterozygous / homozygous risk.
+`rs4988235` uses `inheritance: dominant_protective` — one copy of the -13910T persistence
+allele is enough, so AA and AG score 0.0 and only GG scores 1.0 (Enattah 2002).
+
+A domain score is `sum(score × weight) / sum(weight) × 10` over the SNPs that were **called**,
+so a partially typed domain is renormalised over the weight actually present.
+
+Category thresholds, as implemented in `score_variants.py`:
+
+| Score | Category |
+|---|---|
+| `< 3.5` | Low |
+| `3.5 – < 6.5` | Moderate |
+| `>= 6.5` | Elevated |
+
+A domain with no called SNP has `score: null` and category `Unknown`.
+
+### Genotype-level calls
+
+Three SNPs are reported as genotypes and **replace** their domain's tier text, because at these
+sites the genotype is the phenotype and a weighted mean hid it:
+
+| SNP | Call | Source |
+|---|---|---|
+| `rs671` (ALDH2) | G/A = ALDH2\*1/\*2, partial deficiency, highest alcohol-related oesophageal cancer risk; A/A = no detectable ALDH2 activity, avoid alcohol | Brooks PJ et al., PLoS Med 2009;6(3):e1000050 |
+| `rs762551` (CYP1A2) | A/C **and** C/C are slow caffeine metabolisers; only A/A is fast | Cornelis MC et al., JAMA 2006;295:1135-1141 |
+| `rs4988235` (MCM6) | A/A and A/G persistent; G/G predicted non-persistent | Enattah NS et al., Nat Genet 2002;30:233-237 |
+
+## Example Queries
+
+- "Generate my personalised nutrition report from genome.csv"
+- "Run a nutrigenomics analysis on variants.vcf and flag folate pathway risks"
+- "Am I a slow caffeine metaboliser?"
+- "What does my MTHFR result mean for folate?"
+
+## Example Output
+
+Real excerpt from `uv run python clawbio.py run nutrigx --demo` on 2026-12-23:
+
+```markdown
+## Genotype-Level Calls
+
+- **ALDH2 rs671 G/G — ALDH2\*1/\*1.** Normal acetaldehyde clearance. No genotype-based
+  reason to avoid alcohol; ordinary drinking guidelines apply.
+- **CYP1A2 rs762551 A/C — slow caffeine metaboliser.** One copy of \*1F is enough: the
+  study the panel cites groups A/C with C/C as slow metabolisers and only A/A as fast.
+  (Cornelis MC et al., JAMA 2006;295:1135-1141.)
+
+## Nutrient Risk Score Overview
+
+| Nutrient Domain | Score (0–10) | Risk Category |
+|-----------------|:------------:|:-------------:|
+| Vitamin D | 6.72 | 🔴 Elevated (3/3 SNPs tested) |
+| Folate / B-Vitamins | 5.0 | 🟡 Moderate (3/3 SNPs tested) |
+| Omega-3 / LC-PUFA | 5.0 | 🟡 Moderate (3/3 SNPs tested) |
+| Alcohol Metabolism | 2.35 | 🟢 Low (2/2 SNPs tested) |
+| Lactose Tolerance | 0.0 | 🟢 Low (1/1 SNPs tested) |
+```
+
+Vitamin D 6.72 is `(0.5×0.60 + 1.0×0.55 + 0.5×0.45) / 1.60 × 10`, which you can check by hand
+against the weights above.
+
+## Output Structure
 
 ```
-skills/nutrigx/
-├── SKILL.md                      ← this file (agent instructions)
-├── nutrigx.py                    ← main entry point
-├── parse_input.py                ← multi-format parser
-├── extract_genotypes.py          ← SNP lookup engine
-├── score_variants.py             ← risk scoring algorithm
-├── generate_report.py            ← Markdown + figures
-├── nutrigx_repro_bundle.py       ← reproducibility export
-├── .gitignore
-├── data/
-│   └── snp_panel.json            ← curated SNP definitions
-├── tests/
-│   ├── synthetic_patient.csv     ← fixed 23andMe-format test data (for pytest)
-│   ├── test_nutrigx.py           ← pytest suite
-│   └── test_repro_bundle.py      ← reproducibility bundle tests
-└── examples/
-    ├── generate_patient.py       ← random patient generator (demo use)
-    ├── data/                     ← generated patient files land here (gitignored)
-    └── output/
-        ├── nutrigx_report.md     ← pre-rendered demo report
-        ├── nutrigx_radar.png     ← demo radar chart (nutrient risk profile)
-        └── nutrigx_heatmap.png   ← demo gene × nutrient heatmap
+<output_dir>/
+├── nutrigx_report.md        # primary report
+├── result.json              # structured findings (risk_scores, snp_calls)
+├── nutrigx_radar.png        # nutrient risk radar (needs ≥3 scored domains)
+├── nutrigx_heatmap.png      # gene × nutrient heatmap
+└── reproducibility/
+    ├── commands.sh          # replays the run from any directory
+    ├── environment.yml
+    ├── checksums.sha256     # verify: cd <output_dir> && sha256sum -c reproducibility/checksums.sha256
+    └── provenance.json      # timestamp, version, input and panel SHA-256
 ```
 
-> **Note**: Runtime output directories and randomly generated patient files are
-> excluded from version control via `.gitignore`. Only the pre-rendered demo
-> report in `examples/output/` is committed.
+## Dependencies
 
----
+**Required**: Python 3.12+, `clawbio.common` (parsers, report, checksums, reproducibility).
+**Optional**: `matplotlib`, `numpy`, `seaborn` — without them the figures are skipped with a
+printed note and the report is still written. `reportlab` is not used by the current code.
+
+## Gotchas
+
+- **You will want to read the domain tier as a phenotype. Do not.** A domain score is a
+  weighted mean. An ALDH2\*1/\*2 heterozygote scores 2.65/10 in `alcohol` — the 'Low' band —
+  because ADH1B's weight dilutes it. Quote the Genotype-Level Calls section for `rs671`,
+  `rs762551` and `rs4988235`; quote the tier only for the other domains.
+- **You will want to report an APOE ε genotype. Do not.** The panel scores `rs429358` (the ε4
+  tag) and nothing else: `rs7412` was removed because its T allele tags ε2 and *lowers* LDL-C,
+  so counting it as a risk allele gave ε2 carriers a higher dietary-fat risk than ε3/ε3. An ε
+  diplotype needs both SNPs and a phase-aware caller, which this skill does not have.
+- **You will want to answer a coeliac or gluten question from this report. Do not.** The
+  `gluten` domain has recommendation text but no SNP behind it, so it is never scored. Say the
+  panel has no HLA-DQ marker.
+- **You will want to treat a `no_call` as a reference call. Do not.** A genotype with a dash
+  (`A-`) is dropped by the parser, and a non-two-base call is `no_call`. Those SNPs are
+  "Not on chip" in the report, not homozygous reference, and the domain is renormalised without
+  them — so a domain typed at one of four SNPs can print a confident-looking score. Read the
+  coverage column before quoting a score.
+- **You will want to supplement to a round number. Do not.** Vitamin D advice is anchored to
+  the IOM reference range (sufficiency 50 nmol/L; concern about adverse effects above
+  125 nmol/L — Ross et al., J Clin Endocrinol Metab 2011;96:53-58), not to a target the skill
+  invents.
+- **Palindromic SNPs.** `rs9939609` (T/A), `rs12934922` (A/T) and `rs1801282` (C/G) cannot have
+  their strand resolved from the genotype. They are read as reported on the plus strand, which
+  is right for 23andMe and AncestryDNA exports; a minus-strand file scores those three
+  backwards with no warning.
+
+## Safety
+
+- **Local-first**: nothing is uploaded; no network call is made at any point. Input is read-only.
+- **Disclaimer**: every report carries the ClawBio medical disclaimer plus a line telling the
+  reader to consult a dietitian or clinical geneticist before changing diet or starting
+  supplements.
+- **Not a medical device.** Common variants with MAF > 1% only; rare pathogenic variants (for
+  example MTHFR compound heterozygosity with measured hyperhomocysteinaemia) are out of scope
+  and need clinical confirmation.
+- **Refuse or warn**: refuse a coeliac/HLA question; warn when panel coverage is under 25 % of
+  the SNPs (`nutrigx.py` prints `LOW PANEL COVERAGE`); warn that effect sizes come
+  predominantly from European cohorts and may not transfer to other ancestries.
+- **The outputs are genetic data.** `nutrigx_report.md` prints a per-SNP genotype column and
+  `result.json` stores every call. Treat both as identifiable genetic data when sharing.
+- **Symbolic links in the output path are refused**, including a symlinked `--output`
+  directory; point it at a real directory. On platforms without `O_NOFOLLOW`/`dir_fd` the
+  same refusal uses a less race-proof check.
 
 ## Privacy
 
-All computation runs **locally**. No genetic data is transmitted. Input files are
+All computation runs **locally**; no genetic data is transmitted and the input file is opened
 read-only.
 
-The outputs are not genotype-free: `nutrigx_report.md` prints a per-SNP genotype
-column and `result.json` stores the genotype call for every SNP alongside the risk
-scores. Treat both files as genetic data when you share them.
+The outputs are **not** genotype-free: `nutrigx_report.md` prints a per-SNP genotype column and
+`result.json` stores the genotype call for every panel SNP alongside the risk scores. Treat
+both files as genetic data when you share them. Absolute input paths are kept out of the
+report and `result.json`; only `reproducibility/commands.sh` records real paths, because
+replay needs them.
 
----
+## Agent Boundary
 
-## Limitations & Disclaimer
+The agent dispatches and explains. The skill executes. The agent must not re-derive a
+genotype, override a threshold, invent a supplement dose, or fill in a SNP the chip did not
+type. If the script does not run, say why and give the exact command — do not read the user's
+raw file and score it yourself.
 
-**Symbolic links in the output path are refused.** Report, figure and reproducibility files will not be written through a symlink, including a deliberately symlinked output directory; point `--output` at a real directory. On platforms without `O_NOFOLLOW` and `dir_fd` support (such as Windows) the same refusal is made with a less race-proof check.
+## Integration with Bio Orchestrator
 
-1. **Not a medical device.** This skill provides educational, research-oriented
-   nutrigenomics analysis. It does not constitute medical advice.
-2. **Common variants only.** The panel covers SNPs with MAF > 1% in at least one
-   major population. Rare pathogenic variants are out of scope.
-3. **Population context.** Effect sizes are predominantly derived from European
-   GWAS cohorts. Risk estimates may not generalise equally across all ancestries.
-4. **Gene–environment interaction.** Genetic risk scores interact with baseline
-   diet, lifestyle, microbiome, and epigenetic state. A "high risk" score does not
-   mean a nutrient deficiency is present — it means the individual may benefit from
-   monitoring.
-5. **Simpson's Paradox note.** Population-level associations used to derive weights
-   may not reflect individual trajectories (see Corpas 2025, *Nutrigenomics and
-   the Ecological Fallacy*).
+**Trigger conditions**: a 23andMe/AncestryDNA/MyHeritage file or VCF plus any nutrition,
+diet, vitamin, caffeine, alcohol or lactose keyword.
 
----
+**Chaining partners**:
+- `pharmgx-reporter`: same raw file, drug side; run both and keep the reports separate.
+- `profile-report`: consumes `result.json` as one section of a PatientProfile.
+- `wgs-prs` / `gwas-prs`: disease risk scores the nutrition panel does not cover.
 
-## Roadmap
+## Maintenance
 
-- [ ] **v0.2**: Microbiome × genotype interaction module (16S rRNA input)
-- [ ] **v0.3**: Longitudinal tracking — compare reports across time
-- [ ] **v0.4**: HLA typing for immune-mediated food reactions (coeliac, gluten sensitivity)
-- [ ] **v0.5**: Integration with NeoTree neonatal data for maternal nutrition risk scoring
-- [ ] **v1.0**: Multi-omics integration (metabolomics + genomics + dietary recall)
+- **Review cadence**: re-check the panel every six months, or when a cited association is
+  retracted or revised.
+- **Staleness signals**: a panel PMID that no longer supports its `effect_direction`; a
+  guideline change (IOM/EFSA) behind any recommendation text; chip content changes that make a
+  panel SNP routinely `not_tested`.
+- **Deprecation**: if a future ClawBio skill does phase-aware haplotype typing, move the
+  genotype-level calls there and keep NutriGx to domain scoring.
 
----
+## Citations
 
-## References
-
-Key literature underpinning the SNP panel and scoring algorithm:
-
-- Corbin JM & Ruczinski I (2023). Nutrigenomics: current state and future directions. *Annu Rev Nutr*.
-- Fenech M et al. (2011). Nutrigenetics and nutrigenomics: viewpoints on the current status. *J Nutrigenet Nutrigenomics*.
-- Stover PJ (2006). Influence of human genetic variation on nutritional requirements. *Am J Clin Nutr*.
-- Phillips CM (2013). Nutrigenetics and metabolic disease: current status and implications for personalised nutrition. *Nutrients*.
-- Minihane AM et al. (2015). APOE genotype, cardiovascular risk and responsiveness to dietary fat manipulation. *Proc Nutr Soc*.
-- Frayling TM et al. (2007). A common variant in the FTO gene is associated with body mass index. *Science*.
-- Pare G et al. (2010). MTHFR variants and cardiovascular risk. *Hum Genet*.
-- Lecerf JM & de Lorgeril M (2011). Dietary cholesterol: from physiology to cardiovascular risk. *Br J Nutr*.
-- Tanaka T et al. (2009). Genome-wide association study of plasma polyunsaturated fatty acids in the InCHIANTI Study. *PLoS Genet* (FADS1/2; ELOVL2 `rs953413`, minor A allele with lower DHA). PMID 19148276.
-- rs953413 regulates polyunsaturated fatty acid metabolism by modulating ELOVL2 expression (2020). *iScience* (G allele gives higher ELOVL2 enhancer activity than A). PMID 31928966.
-- Cornelis MC et al. (2006). Coffee, CYP1A2 genotype, and risk of myocardial infarction. *JAMA*.
 - Enattah NS et al. (2002). Identification of a variant associated with adult-type hypolactasia. *Nat Genet* 30:233–237. PMID 11788828.
-
----
+- Cornelis MC et al. (2006). Coffee, CYP1A2 genotype, and risk of myocardial infarction. *JAMA* 295:1135–1141. PMID 16522833.
+- Brooks PJ et al. (2009). The alcohol flushing response: an unrecognized risk factor for esophageal cancer from alcohol consumption. *PLoS Med* 6(3):e1000050.
+- Ross AC et al. (2011). The 2011 report on Dietary Reference Intakes for calcium and vitamin D from the Institute of Medicine. *J Clin Endocrinol Metab* 96:53–58.
+- Frosst P et al. (1995). A candidate genetic risk factor for vascular disease: a common mutation in methylenetetrahydrofolate reductase. *Nat Genet* 10:111–113. PMID 7647779.
+- Frayling TM et al. (2007). A common variant in the FTO gene is associated with body mass index. *Science* 316:889–894. PMID 17434869.
+- Tanaka T et al. (2009). Genome-wide association study of plasma polyunsaturated fatty acids in the InCHIANTI study. *PLoS Genet* 5:e1000338. PMID 19148276.
+- Juan J et al. (2018). Joint effects of fatty acid desaturase 1 polymorphisms and dietary polyunsaturated fatty acid intake on circulating fatty acid proportions. *Am J Clin Nutr* 107:826–833. PMID 29722844.
+- Minihane AM et al. (2015). APOE genotype, cardiovascular risk and responsiveness to dietary fat manipulation. *Proc Nutr Soc* 74:132–141.
+- Corpas M (2025). Nutrigenomics and the ecological fallacy — population associations do not describe individual trajectories.
 
 ## Contributing
 
-The SNP panel (`data/snp_panel.json`) is maintained by the skill author.
-To suggest additions or corrections, contact David de Lorenzo directly via
-GitHub ([@drdaviddelorenzo](https://github.com/drdaviddelorenzo)) or open
-an issue tagging him in the main ClawBio repository.
+The SNP panel (`data/snp_panel.json`) is maintained by the skill author. To suggest additions
+or corrections, open an issue in the main ClawBio repository tagging
+[@drdaviddelorenzo](https://github.com/drdaviddelorenzo).

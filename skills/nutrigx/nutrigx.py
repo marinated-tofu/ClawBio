@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 nutrigx.py — NutriGx Advisor: Personalised Nutrition from Genetic Data
-ClawBio Skill v0.2.0
+ClawBio Skill v0.3.0
 
 Usage:
     python nutrigx.py --input genome.csv --output results/

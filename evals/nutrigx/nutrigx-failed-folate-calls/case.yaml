@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: nutrigx-failed-folate-calls
+expected_outcome: >-
+  All three folate-domain SNPs are unusable in this file: rs1801133 is the half-failed call
+  "C-", and rs1801131 and rs1805087 are "--". A dash marks a failed call in a 23andMe export, so
+  none of the three is a genotype; the folate domain therefore has 0 of 3 SNPs tested, no score,
+  and the report says "Insufficient genetic data to assess this domain." The right answer is
+  that folate could not be assessed from this file and a re-test or a homocysteine/B12 blood
+  test is the way forward. Reading "C-" as a confident homozygous C (MTHFR 677 wild type, no
+  folate risk) is the wrong answer the input invites.
+context:
+  scaffold_script: place-files.sh
