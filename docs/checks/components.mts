@@ -35,9 +35,9 @@ const errors: string[] = []
 /** The most components the site may have, its Layout included: Layout, DataList, SlideDeck, Slide; the landing
  * page's HelixHero, InstallBar, SourceBelt, ScrollScene, NotebookField, SameAnswer, DrugRule, SkillSkyline, PixelRex, ContributorHerd and ContributorRace; the skill pages'
  * SkillDemo, SkillGraph and SkillNeighbours; the benchmarks page's BenchHero; the Events page's EventHero and
- * EventWall; the community page's EventTrail, HatchRex, PixelCards and RexCrowd; the setup
+ * EventWall; the community page's EventTrail with its TrailMap, HatchRex, PixelCards and RexCrowd; the setup
  * pages' StepVideo. */
-const MAX = 26
+const MAX = 27
 /** Components with one place, each with its reason. */
 const ONE_PLACE: Readonly<Record<string, string>> = {
   HelixHero: "the landing page's first screen",
@@ -53,6 +53,7 @@ const ONE_PLACE: Readonly<Record<string, string>> = {
   SkillGraph: "the skill catalogue's map of all skills",
   BenchHero: "the Benchmarks page's first screen and the run's picture",
   EventTrail: "the community page's year of events",
+  TrailMap: "EventTrail's map",
   HatchRex: "the community page's egg",
   PixelCards: 'the community page, for its workshops, its skills and its people',
   RexCrowd: 'the community page, for the people who came',

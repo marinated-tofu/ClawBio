@@ -113,7 +113,7 @@ const config: Config = {
         'in',
         'q',
       ],
-      { ignoreMediaFeatureNames: { px: ['min-width', 'max-width', 'width'] } },
+      { ignoreMediaFeatureNames: { px: ['min-width', 'max-width', 'width', 'height'] } },
     ],
     // Durations in the `transition` shorthand come from --cb-duration-*.
     'declaration-property-value-disallowed-list': { '/^(transition|animation)$/': [String.raw`/\b\d*\.?\d+m?s\b/`] },
