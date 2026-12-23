@@ -188,7 +188,8 @@ the scale warning.
 - **Female and Male** are protein sets named by the authors, not models for women and for men.
 - **Treatment or time effects**: run each timepoint separately on data normalised together, then compare
   changes between groups. `examples/treatment_effect_covid.py` shows this on Filbin et al. 2021.
-- The clocks were trained on UK Biobank adults, aged about 40 to 70. Outside that range, say so.
+- The clocks were trained on UK Biobank plasma proteomes. UK Biobank recruited adults aged 40-69
+  (Sudlow et al. 2015, PMC4380465), so ages outside that band are extrapolation; say so.
 
 ## Example Output
 
