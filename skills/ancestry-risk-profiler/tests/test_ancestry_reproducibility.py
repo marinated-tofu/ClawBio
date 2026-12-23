@@ -91,7 +91,7 @@ def test_input_replay_preserves_override_and_quotes_the_genotype_path(tmp_path):
     commands_text = commands.read_text()
     assert "--input" in commands_text
     assert "--demo" not in commands_text
-    assert "--ancestry" in commands_text and "eur" in commands_text
+    assert "--ancestry" in commands_text and "EUR" in commands_text
     assert json.loads((output_dir / "reproducibility" / "inputs.json").read_text())[
         "input_sha256"
     ] == _sha256(input_file)

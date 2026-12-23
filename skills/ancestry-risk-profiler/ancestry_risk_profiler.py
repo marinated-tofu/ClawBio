@@ -82,6 +82,13 @@ _AES_DISPLAY_REDUCED = 0.77
 # signal) to reliably gate disease ORs on a single population label.
 LOW_POSTERIOR_ABSTAIN = 0.35
 
+SKILL_VERSION = "1.5.0"
+
+# A genotype is usable only when both copies were read. A half call ("A-") or a no-call
+# leaves one copy unknown, so the number of risk alleles carried is unknown too; such a
+# site is reported as not read rather than counted as a single copy.
+_BASES = frozenset("ACGT")
+
 
 # ---------------------------------------------------------------------------
 # Custom exceptions
@@ -115,6 +122,7 @@ class DiseaseRisk:
     or_eur_combined: float   # same calculation using EUR reference ORs — for direct comparison
     aes: float               # exploratory directional indicator; not a validated clinical score
     n_variants: int = 0      # number of variants contributing to combined_or
+    risk_alleles: int = 0    # copies of the risk allele counted (compound-recessive loci)
     variants_found: list = field(default_factory=list)
     aes_category: str = "neutral"
     variants_detail: list = field(default_factory=list)
@@ -177,9 +185,24 @@ def load_aisnp_panel(path: Path) -> dict[str, dict]:
     return panel
 
 
+def is_called(genotype: str) -> bool:
+    """True when both copies of a two-base genotype were read."""
+    text = (genotype or "").strip().upper()
+    return len(text) == 2 and set(text) <= _BASES
+
+
+def usable_genotypes(genotypes: dict[str, str]) -> tuple[dict[str, str], list[str]]:
+    """Split a genotype map into fully called sites and the rsIDs that are not called."""
+    called = {rsid: g.strip().upper() for rsid, g in genotypes.items() if is_called(g)}
+    uncalled = sorted(rsid for rsid in genotypes if rsid not in called)
+    return called, uncalled
+
+
 def _genotype_dosage(genotype: str, allele: str) -> int:
-    """Count copies of `allele` in a two-character genotype."""
-    return genotype.count(allele)
+    """Count copies of `allele` in a two-character genotype; 0 when it was not fully read."""
+    if not is_called(genotype):
+        return 0
+    return genotype.strip().upper().count(allele.strip().upper())
 
 
 def infer_ancestry(
@@ -224,6 +247,14 @@ def infer_ancestry(
         else:
             low_fst_hits += 1
         genotype = genotypes[rsid]
+        if not is_called(genotype):
+            # Half calls and no-calls say nothing about the second copy; counting them as
+            # homozygous reference would push every population's likelihood the same way.
+            if is_aim(info):
+                hits -= 1
+            else:
+                low_fst_hits -= 1
+            continue
         alt = info["alt"]
         dosage = _genotype_dosage(genotype, alt)
 
@@ -332,7 +363,7 @@ def _handle_compound_recessive_groups(
         total_risk_alleles = 0
         carrier_details: list[dict] = []
         for rsid, risk_allele in risk_alleles_by_rsid.items():
-            if rsid not in genotypes:
+            if rsid not in genotypes or not is_called(genotypes[rsid]):
                 continue
             dosage = _genotype_dosage(genotypes[rsid], risk_allele)
             if dosage > 0:
@@ -376,13 +407,36 @@ def _handle_compound_recessive_groups(
             combined_or=round(compound_or, 3),
             or_eur_combined=round(eur_or, 3),
             aes=round(aes, 3),
-            n_variants=total_risk_alleles,
+            n_variants=len(carrier_details),
+            risk_alleles=total_risk_alleles,
             variants_found=[d["rsid"] for d in carrier_details],
             aes_category=_aes_category(aes),
             variants_detail=variant_details,
         ))
 
     return results
+
+
+def panel_coverage(genotypes: dict[str, str], ancestry: str, associations_data: dict) -> dict:
+    """Say which of this ancestry's panel variants were read, so a gap is not read as no risk."""
+    ancestry = ancestry.upper()
+    wanted = sorted({a["rsid"] for a in associations_data["associations"] if a["ancestry"] == ancestry})
+    for group in associations_data.get("compound_recessive_groups", {}).values():
+        if group.get("ancestry") == ancestry:
+            wanted = sorted(set(wanted) | {
+                a["rsid"] for a in associations_data["associations"]
+                if a.get("compound_group") and a["ancestry"] == ancestry
+            })
+    called = [r for r in wanted if is_called(genotypes.get(r, ""))]
+    not_called = [r for r in wanted if r in genotypes and r not in called]
+    absent = [r for r in wanted if r not in genotypes]
+    return {
+        "panel_variants": len(wanted),
+        "read": len(called),
+        "not_read": not_called,
+        "absent_from_file": absent,
+        "has_associations": bool(wanted),
+    }
 
 
 def compute_disease_risks(
@@ -431,6 +485,8 @@ def compute_disease_risks(
             if rsid not in genotypes:
                 continue
             genotype = genotypes[rsid]
+            if not is_called(genotype):
+                continue
             dosage = _genotype_dosage(genotype, risk_allele)
             if dosage == 0:
                 continue
@@ -493,6 +549,13 @@ def _get_risks_with_confidence_gating(
     confidence = ancestry_result["confidence"]
     overridden = ancestry_result.get("overridden", False)
 
+    coverage = panel_coverage(genotypes, ancestry, associations)
+    if not coverage["has_associations"]:
+        return [], (
+            f"The bundled association panel holds no entries for {ancestry}, so no disease was scored. "
+            f"This is a gap in the panel, not a finding about this person. Panels exist for: "
+            f"{', '.join(sorted({a['ancestry'] for a in associations['associations']}))}."
+        )
     if overridden or confidence != "low":
         return compute_disease_risks(genotypes, ancestry, associations), None
 
@@ -541,6 +604,9 @@ def generate_report(
     ancestry_result: dict,
     output_dir: Path,
     scoring_note: Optional[str] = None,
+    coverage_summary: Optional[dict] = None,
+    uncalled: Optional[list[str]] = None,
+    demo: bool = False,
 ) -> Path | None:
     """Write report artifacts and return the chart path if generated this run."""
     output_dir = Path(output_dir)
@@ -563,9 +629,16 @@ def generate_report(
         "# Ancestry-Aware Disease Risk Profile",
         "",
         f"**Generated**: {timestamp}  ",
-        f"**Skill**: ancestry-risk-profiler v1.4.0  ",
+        f"**Skill**: ancestry-risk-profiler v{SKILL_VERSION}  ",
         "",
     ]
+    if demo:
+        lines += [
+            "> **DEMO**: the genotypes below come from a synthetic example file, not from a person.",
+            "> The ancestry was supplied on the command line, not estimated. Do not read these numbers",
+            "> as anyone's result.",
+            "",
+        ]
 
     # Section 1: Genetic super-population ancestry and its source
     override_note = " *(user-supplied)*" if overridden else (
@@ -673,6 +746,27 @@ def generate_report(
             "",
         ]
 
+    if coverage_summary and coverage_summary.get("has_associations"):
+        missing = coverage_summary["absent_from_file"]
+        unread = coverage_summary["not_read"]
+        lines += [
+            f"**Panel coverage for {ancestry}**: {coverage_summary['read']} of "
+            f"{coverage_summary['panel_variants']} panel variants were read in this file.",
+            "",
+        ]
+        if missing:
+            lines += [
+                f"- Not in the file ({len(missing)}): {', '.join(missing)}. A variant that was never"
+                " genotyped is not evidence that the person does not carry it.",
+            ]
+        if unread:
+            lines += [
+                f"- In the file but not fully read ({len(unread)}): {', '.join(unread)}."
+                " A half call or no-call leaves one copy unknown, so these were not counted.",
+            ]
+        if missing or unread:
+            lines.append("")
+
     # Section 3: AES visual
     lines += [
         "---",
@@ -757,6 +851,9 @@ def generate_report(
         "aim_fst_floor": fst_floor,
         "overridden": overridden,
         "scoring_note": scoring_note,
+        "panel_coverage": coverage_summary,
+        "uncalled_genotypes": uncalled or [],
+        "demo": demo,
         "risks": [
             {
                 "disease": r.disease,
@@ -764,6 +861,7 @@ def generate_report(
                 "or_eur_combined": r.or_eur_combined,
                 "aes": r.aes,
                 "n_variants": r.n_variants,
+                "risk_alleles": r.risk_alleles or r.n_variants,
                 "aes_category": r.aes_category,
                 "variants_found": r.variants_found,
                 "variants_detail": r.variants_detail,
@@ -771,7 +869,7 @@ def generate_report(
             for r in risks
         ],
         "timestamp": timestamp,
-        "skill_version": "1.4.0",
+        "skill_version": SKILL_VERSION,
     }
     json_path = output_dir / "ancestry_risk_result.json"
     json_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
@@ -893,10 +991,14 @@ def run_demo(output_dir: Path, ancestry_override: Optional[str] = None) -> None:
     panel = load_aisnp_panel(DATA_DIR / "aisnp_panel.csv")
     associations = load_associations(DATA_DIR / "ancestry_risk_associations.json")
 
-    genotypes = genotypes_to_simple(parse_genetic_file(demo_file))
+    genotypes, uncalled = usable_genotypes(genotypes_to_simple(parse_genetic_file(demo_file)))
     ancestry_result = infer_ancestry(genotypes, panel, ancestry_override=ancestry_override)
     risks, scoring_note = _get_risks_with_confidence_gating(genotypes, ancestry_result, associations)
-    chart_path = generate_report(risks, ancestry_result, output_dir, scoring_note=scoring_note)
+    chart_path = generate_report(
+        risks, ancestry_result, output_dir, scoring_note=scoring_note,
+        coverage_summary=panel_coverage(genotypes, ancestry_result["inferred_ancestry"], associations),
+        uncalled=uncalled, demo=True,
+    )
     _write_reproducibility_bundle(
         output_dir, demo_file, ancestry_override, demo=True, chart_path=chart_path,
     )
@@ -922,7 +1024,10 @@ def _build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     p.add_argument("--input", help="23andMe or AncestryDNA raw file")
-    p.add_argument("--ancestry", help="Override ancestry inference (AFR/AMR/EAS/EUR/SAS)")
+    p.add_argument(
+        "--ancestry", type=str.upper, choices=list(SUPERPOPULATIONS),
+        help="Use this genetic ancestry group instead of inferring one (AFR/AMR/EAS/EUR/SAS)",
+    )
     p.add_argument("--output", default="./ancestry_risk_output", help="Output directory")
     p.add_argument(
         "--demo", action="store_true",
@@ -932,8 +1037,15 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
-    args = _build_parser().parse_args(argv)
+    parser = _build_parser()
+    args = parser.parse_args(argv)
     output_dir = Path(args.output)
+
+    if args.demo and args.input:
+        parser.error(
+            "--demo runs the synthetic example and ignores --input. Drop one of them: use --input "
+            "for this person's file."
+        )
 
     if args.demo:
         try:
@@ -956,8 +1068,19 @@ def main(argv: list[str] | None = None) -> None:
     associations = load_associations(DATA_DIR / "ancestry_risk_associations.json")
 
     print(f"[ancestry-risk-profiler] Parsing {input_path.name} …")
-    genotypes = genotypes_to_simple(parse_genetic_file(input_path))
-    print(f"  {len(genotypes):,} SNPs loaded")
+    try:
+        parsed = genotypes_to_simple(parse_genetic_file(input_path))
+    except (ValueError, OSError, UnicodeDecodeError) as exc:
+        print(f"\nERROR: {input_path.name} could not be read as a 23andMe or AncestryDNA file: {exc}", file=sys.stderr)
+        sys.exit(2)
+    genotypes, uncalled = usable_genotypes(parsed)
+    if not genotypes:
+        print(
+            f"\nERROR: {input_path.name} holds no fully called genotype, so nothing can be scored.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+    print(f"  {len(genotypes):,} SNPs loaded ({len(uncalled):,} not fully called)")
 
     try:
         ancestry_result = infer_ancestry(genotypes, panel, ancestry_override=args.ancestry)
@@ -974,7 +1097,10 @@ def main(argv: list[str] | None = None) -> None:
     if scoring_note:
         print(f"\n  NOTE: {scoring_note}")
 
-    chart_path = generate_report(risks, ancestry_result, output_dir, scoring_note=scoring_note)
+    chart_path = generate_report(
+        risks, ancestry_result, output_dir, scoring_note=scoring_note,
+        coverage_summary=panel_coverage(genotypes, ancestry, associations), uncalled=uncalled,
+    )
     _write_reproducibility_bundle(
         output_dir, input_path, args.ancestry, demo=False, chart_path=chart_path,
     )

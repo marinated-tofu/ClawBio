@@ -79,6 +79,27 @@ Elevation Score.
 **Coverage**: 5 super-populations × ~11 diseases = ~51 disease-ancestry combinations.
 Full panel: ~51 additive association entries + 1 compound recessive group (APOL1 CKD/AFR).
 
+### Changes in v1.5.0 (risk-allele audit)
+
+Three entries counted the *other* allele, not the risk allele, so a person homozygous for the
+published risk allele scored dosage 0 and the locus silently vanished from their report.
+
+| rsID | Was | Now | Source |
+|---|---|---|---|
+| rs13266634 (SLC30A8) | T | C | Xu et al. 2018 Med Sci Monit meta-analysis, [PMC6167413](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6167413/): contrast "C vs T", pooled OR 1.23 (1.17-1.28) |
+| rs1552224 (ARAP1/CENTD2) | C | A | DIAGRAM T2D locus table, [PMC4070012 Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4070012/table/T1): risk allele A, RAF 0.88, OR 1.14 |
+| rs8042680 (PRC1) | C | A | Same table: risk allele A, RAF 0.22, OR 1.07 |
+
+The stored ORs were not changed; only the counted letter was. The bundled demo patient is
+heterozygous at all three, so its numbers are unchanged.
+
+Not corrected, because the direction could not be settled from a source: `rs1800497`
+(Parkinson's, EUR) carries `risk_allele: "A"`, while dbSNP and SNPedia give the alleles as C/T
+with T as the Taq1A A1 allele. Consumer files have historically reported this SNP in both
+orientations (A/G and C/T), so A may be the A1 allele on the reported strand. Genotype letters
+are compared as written: this skill does not flip strands, and an rsID reported in the opposite
+orientation to the panel will not match.
+
 ### Changes in v1.3.1 (PR-audit follow-up: dead-data removal + doc reconciliation)
 
 **Removed inert `baseline_prevalences` block from `ancestry_risk_associations.json`**
