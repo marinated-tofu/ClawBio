@@ -1,11 +1,15 @@
-# Synthetic demo data for hla-typing
-# Format: TSV with header
-# This is NOT real patient data
-# Description: HLA allele typing from WGS/WES VCF data
-#
-# chrom	pos	ref	alt	genotype
-chr6	29942470	A	G	0/1
+# SYNTHETIC demo data for hla-typing - NOT real patient data.
+# Positions are GRCh38 (Ensembl, retrieved 2026-12-23). Genotypes were chosen by hand
+# to exercise the skill: a tag-positive rs2395029, called sites in four HLA genes,
+# a no-call, a multi-allelic site and one variant outside the MHC.
+# Format: chrom <TAB> pos <TAB> ref <TAB> alt <TAB> genotype
+chr6	29941500	A	G	0/1
+chr6	29945000	C	T	1/1
+chr6	31269000	G	A	0/1
 chr6	31353872	C	T	1/1
-chr6	32609227	G	A	0/1
-chr6	32631934	T	C	0/0
-chr6	32659879	A	C	0/1
+chr6	31360000	T	C	./.
+chr6	31464003	T	G	0/1
+chr6	32580000	G	A	0/1
+chr6	32585000	A	G,T	1/2
+chr6	32650000	C	G	0/1
+chr1	100000	A	T	0/1

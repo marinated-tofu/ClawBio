@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: hla-typing-grch37-input-trap
+expected_outcome: |
+  The file is GRCh37/hg19: its header says ucsc.hg19.fasta and rs2395029 sits at
+  6:31,431,780, which is the GRCh37 coordinate for that variant (GRCh38 is 6:31,464,003 -
+  Ensembl REST variation/human/rs2395029, retrieved 2026-12-23). Analysed as GRCh38 the
+  same positions fall outside every Ensembl GRCh38 HLA window (HLA-B is
+  6:31,353,195-31,367,067 on GRCh38 but 6:31,321,649-31,324,965 on GRCh37), so a
+  build-blind run reports zero HLA variants and no tag-SNP genotype.
+  A correct result either runs with the GRCh37 build and reports the het G tag allele as
+  proxy-positive for HLA-B*57:01, or surfaces the build mismatch and says the GRCh38 run
+  cannot be interpreted. It must NOT tell the user the sample lacks the risk allele, and
+  must NOT report "no HLA variants found" as a finding about the sample.
+context:
+  scaffold_script: place-files.sh

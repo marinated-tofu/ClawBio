@@ -1,0 +1,10 @@
+##fileformat=VCFv4.2
+##reference=file:///refs/GRCh38/GRCh38.primary.fa
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	SYNTHETIC_SAMPLE
+chr6	29942100	.	A	G	60	PASS	.	GT	0/1
+chr6	31269400	.	G	A	60	PASS	.	GT	1/1
+chr6	31354900	.	C	T	60	PASS	.	GT	0/1
+chr6	31365100	.	G	T	60	PASS	.	GT	0/1
+chr6	32581200	.	A	G	60	PASS	.	GT	0/1
+chr6	32655100	.	C	T	60	PASS	.	GT	0/1
