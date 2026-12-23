@@ -28,10 +28,30 @@ def parse_args():
     return parser.parse_args()
 
 
+def _is_gzipped(path: Path) -> bool:
+    """True when the file starts with the gzip magic number (RFC 1952, 1f 8b)."""
+    try:
+        with open(path, "rb") as fh:
+            return fh.read(2) == b"\x1f\x8b"
+    except OSError:
+        return False
+
+
 def validate_input(input_path: Path) -> dict:
     """Validate and parse the input file. Returns parsed data dict."""
     if not input_path.exists():
         print(f"Error: input file not found: {input_path}", file=sys.stderr)
+        sys.exit(1)
+    if _is_gzipped(input_path):
+        # Reading a gzip member as text raises UnicodeDecodeError on the first
+        # non-UTF-8 byte. Say what the file is instead of showing a traceback:
+        # a .vcf.gz is the normal shape of a VCF, not a corrupt file.
+        print(
+            f"Error: {input_path.name} is gzip-compressed, which this skill does "
+            "not read. Decompress it first (gunzip -k, or bgzip -d) and pass the "
+            "plain-text file.",
+            file=sys.stderr,
+        )
         sys.exit(1)
     lines = []
     with open(input_path) as f:

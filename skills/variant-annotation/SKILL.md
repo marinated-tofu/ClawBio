@@ -141,6 +141,9 @@ Expected output: a report for a bundled 20-variant synthetic VCF, an `annotated_
 - Batch size: `200` variants per request
 - Ensembl rate limit: `15 requests/second`
 - Clinically relevant rule: ClinVar pathogenic / likely pathogenic plus `gnomAD AF < 0.001`
+- `gnomad_af` is gnomAD's whole-dataset frequency (`gnomade`, else `gnomadg`, else `gnomad`),
+  not the lowest ancestry-group frequency; the per-population spread stays in `min_af`,
+  `max_af`, `highest_frequency_population` and `population_frequency_spread`
 - Priority output: numeric `priority_score` plus human-readable `Tier 1`-`Tier 4`
 
 ## Domain Decisions

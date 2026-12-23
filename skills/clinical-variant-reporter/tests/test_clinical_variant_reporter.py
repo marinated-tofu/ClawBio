@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from hypothesis import example, given
+from hypothesis import strategies as st
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL_DIR))
@@ -542,6 +544,96 @@ class TestClinSigAlleleTypeGuard:
             self._vep({"review_status_stars": 3}), self._record())
         assert ev.clinvar_significance == ""
         assert ev.clinvar_review_stars == 0
+
+
+# ---------------------------------------------------------------------------
+# Regression — VEP frequencies are keyed by ALT allele
+# ---------------------------------------------------------------------------
+class TestGnomadFrequencyIsReadForTheQueriedAlt:
+    """``colocated_variants[].frequencies`` is keyed by alternate allele, so the
+    frequency of one ALT is not evidence about another. Taking the maximum over
+    every key lets an ultra-rare nonsense variant inherit a common neighbouring
+    ALT's frequency and come out Benign through BA1 (gnomAD AF > 5%, ACMG/AMP
+    Richards 2015 / acmg_engine.THRESHOLD_BA1_AF).
+    """
+
+    def _record(self, ref="G", alt="A"):
+        from clinical_variant_reporter import VcfRecord
+        # BRCA1 NM_007294.4:c.1687C>T p.Gln563Ter, ClinVar VCV000055633,
+        # GRCh38 chr17:43093220 G>A — a pathogenic nonsense allele.
+        return VcfRecord(chrom="17", pos=43093220, id="rs80357508",
+                         ref=ref, alt=alt, qual=".", filt="PASS",
+                         info={"GENE": "BRCA1"})
+
+    def _vep(self, frequencies):
+        return {
+            "most_severe_consequence": "stop_gained",
+            "transcript_consequences": [
+                {"gene_symbol": "BRCA1", "impact": "HIGH",
+                 "consequence_terms": ["stop_gained"],
+                 "transcript_id": "ENST00000357654.9"}
+            ],
+            "colocated_variants": [
+                {"id": "rs80357508", "frequencies": frequencies}
+            ],
+        }
+
+    def test_a_rare_alt_does_not_inherit_a_common_alts_frequency(self):
+        from clinical_variant_reporter import _extract_evidence_from_vep
+        ev = _extract_evidence_from_vep(
+            self._vep({"A": {"gnomade": 4e-06, "gnomadg": 3e-06},
+                       "T": {"gnomade": 0.12, "gnomadg": 0.118}}),
+            self._record(alt="A"))
+        assert ev.gnomad_af == 4e-06
+
+    def test_the_rare_alt_is_not_classified_benign_by_a_neighbours_frequency(self):
+        from clinical_variant_reporter import _extract_evidence_from_vep
+        ev = _extract_evidence_from_vep(
+            self._vep({"A": {"gnomade": 4e-06},
+                       "T": {"gnomade": 0.12}}),
+            self._record(alt="A"))
+        cv = classify_variant(ev)
+        assert "BA1" not in cv.triggered_codes
+        assert "BS1" not in cv.triggered_codes
+        assert cv.classification == "Likely Pathogenic"
+
+    def test_a_frequency_for_another_alt_only_is_not_read_at_all(self):
+        from clinical_variant_reporter import _extract_evidence_from_vep
+        ev = _extract_evidence_from_vep(
+            self._vep({"T": {"gnomade": 0.12}}), self._record(alt="A"))
+        assert ev.gnomad_af is None
+
+    def test_a_deletions_frequency_is_read_from_veps_minimal_allele_key(self):
+        """VEP keys a deletion's frequencies by ``-``, not by the VCF ALT."""
+        from clinical_variant_reporter import _extract_evidence_from_vep
+        ev = _extract_evidence_from_vep(
+            self._vep({"-": {"gnomade": 2e-05}}),
+            self._record(ref="GA", alt="G"))
+        assert ev.gnomad_af == 2e-05
+
+    def test_an_insertions_frequency_is_read_from_the_inserted_bases_key(self):
+        from clinical_variant_reporter import _extract_evidence_from_vep
+        ev = _extract_evidence_from_vep(
+            self._vep({"TT": {"gnomade": 5e-05}}),
+            self._record(ref="A", alt="ATT"))
+        assert ev.gnomad_af == 5e-05
+
+    @given(
+        queried=st.sampled_from(["A", "C", "G", "T"]),
+        queried_af=st.floats(0.0, 1.0),
+        other_af=st.floats(0.0, 1.0),
+    )
+    @example(queried="A", queried_af=4e-06, other_af=0.12)
+    def test_evidence_for_one_allele_is_never_read_from_another(
+        self, queried, queried_af, other_af
+    ):
+        from clinical_variant_reporter import _extract_evidence_from_vep
+        other = next(b for b in "ACGT" if b != queried)
+        ev = _extract_evidence_from_vep(
+            self._vep({queried: {"gnomade": queried_af},
+                       other: {"gnomade": other_af}}),
+            self._record(alt=queried))
+        assert ev.gnomad_af == queried_af
 
 
 # ---------------------------------------------------------------------------

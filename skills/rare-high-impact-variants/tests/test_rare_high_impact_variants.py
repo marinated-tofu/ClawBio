@@ -224,7 +224,7 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 ## 3 rare high-impact variants carried
 
-Of 6 carried, annotated variants, 5 are high-impact (loss-of-function). Of those:
+Of 6 carried variants, 6 carry a molecular consequence annotation and 5 of those are high-impact (loss-of-function). Of the high-impact variants:
 
 - **3 rare** with documented population frequency below 0.01 (ultra-rare AF < 0.001: 1; rare: 2)
 - 1 common (documented AF at or above the threshold)
@@ -235,7 +235,7 @@ Of 6 carried, annotated variants, 5 are high-impact (loss-of-function). Of those
 | Gene | Locus | Consequence | Zygosity | Population AF | ClinVar |
 |------|-------|-------------|----------|---------------|---------|
 | GENE1 | 1:100000 C>T | nonsense | het | 0.0002 | Pathogenic |
-| GENE7 | 7:700000 C>T | splice_acceptor | het | 0.002 | - |
+| GENE7 | 7:700000 C>T | splice_acceptor_variant | het | 0.002 | - |
 | GENE5 | 5:500000 C>G | nonsense | het | 0.004 | - |
 
 ## Scope
@@ -251,6 +251,7 @@ Counts high-impact (loss-of-function) variants annotated with molecular conseque
   "rarity_threshold": 0.01,
   "variants_processed": 7,
   "carried_variants": 6,
+  "consequence_annotated_carried": 6,
   "high_impact_carried": 5,
   "rare_high_impact_count": 3,
   "high_impact_common": 1,
@@ -261,7 +262,7 @@ Counts high-impact (loss-of-function) variants annotated with molecular conseque
   },
   "by_consequence": {
     "nonsense": 2,
-    "splice_acceptor": 1
+    "splice_acceptor_variant": 1
   },
   "findings": [
     {
@@ -278,7 +279,7 @@ Counts high-impact (loss-of-function) variants annotated with molecular conseque
       "gene": "GENE7",
       "rsid": "rs7",
       "locus": "7:700000 C>T",
-      "consequence": "splice_acceptor",
+      "consequence": "splice_acceptor_variant",
       "zygosity": "het",
       "population_af": 0.002,
       "clnsig": "",
@@ -304,6 +305,6 @@ Counts high-impact (loss-of-function) variants annotated with molecular conseque
 """, 'tables/results.csv': """\
 gene,locus,consequence,zygosity,population_af,rarity,clnsig
 GENE1,1:100000 C>T,nonsense,het,0.0002,ultra_rare,Pathogenic
-GENE7,7:700000 C>T,splice_acceptor,het,0.002,rare,
+GENE7,7:700000 C>T,splice_acceptor_variant,het,0.002,rare,
 GENE5,5:500000 C>G,nonsense,het,0.004,rare,
 """})

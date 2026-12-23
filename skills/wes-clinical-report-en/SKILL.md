@@ -201,6 +201,11 @@ report must follow this structure:
    permanent.
 5. **PGx star alleles from SNVs only**: CYP2D6 CNV analysis is not
    included. Do not claim complete metaboliser phenotyping.
+6. **Blank cells are data, not noise**: a markdown row writes an empty cell
+   as two adjacent pipes, and the parser keeps it. Columns are read by header
+   position, so a dropped blank would shift every later cell one column left
+   and read Classification out of the Consequence column. Do not "tidy"
+   blanks out of the input report.
 
 ## Safety
 

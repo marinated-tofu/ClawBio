@@ -19,6 +19,8 @@ import argparse
 import csv
 import gzip
 import json
+import math
+import re
 import shlex
 import sys
 from pathlib import Path
@@ -38,12 +40,22 @@ DISCLAIMER = ("ClawBio is a research and educational tool. It is not a medical d
              "and does not provide clinical diagnoses. Consult a healthcare professional "
              "before making any medical decisions.")
 
-# Loss-of-function / high-impact consequence substrings (matched case-insensitively
-# against the consequence string, covering ClinVar MC and VEP/SnpEff naming).
+# Loss-of-function / high-impact consequence terms, covering ClinVar MC and
+# VEP/SnpEff naming. These are WHOLE Sequence Ontology terms, matched against the
+# terms of the annotation rather than as substrings: splice_donor_region_variant
+# (SO:0002170), splice_donor_5th_base_variant (SO:0001787) and
+# splice_polypyrimidine_tract_variant (SO:0002169) contain "splice_donor" but are
+# LOW/MODIFIER impact in Ensembl's predicted-consequence table, not loss of
+# function.
 HIGH_IMPACT_TERMS = (
-    "nonsense", "stop_gained", "frameshift", "splice_donor", "splice_acceptor",
-    "start_lost", "initiator_codon", "stop_lost",
+    "nonsense", "stop_gained", "frameshift_variant", "frameshift",
+    "splice_donor_variant", "splice_acceptor_variant",
+    "start_lost", "initiator_codon_variant", "stop_lost",
 )
+HIGH_IMPACT_TERM_SET = frozenset(HIGH_IMPACT_TERMS)
+# ClinVar MC ("SO:0001587|nonsense"), VEP Consequence ("stop_gained&splice_region_variant")
+# and SnpEff ANN ("T|stop_gained|HIGH|GENE|...") all delimit with these.
+_TERM_SEPARATORS = re.compile(r"[,;&|]+")
 AF_KEYS = ("AF_TGP", "AF_EXAC", "AF_ESP", "gnomAD_AF", "AF_grpmax", "gnomad_af")
 DEFAULT_MAX_AF = 0.01
 ULTRA_RARE_AF = 0.001
@@ -91,21 +103,42 @@ def _zygosity(gt: str) -> str:
     return "het"
 
 
-def _pop_af(info: dict):
+def _pop_af(info: dict, locus: str = "unknown locus"):
+    """Highest documented population AF, or None when none is annotated.
+
+    A non-finite value (NaN, inf) is refused rather than compared: it is False
+    against both the rarity and the commonness threshold, so it would fall
+    through into the headline "rare" band, be written to result.json as a bare
+    ``NaN`` token that no JSON parser accepts, and make the findings sort
+    order undefined.
+    """
     afs = []
     for k in AF_KEYS:
         v = info.get(k)
         if v not in (None, ".", "", True):
             try:
-                afs.append(float(v))
+                af = float(v)
             except ValueError:
-                pass
+                continue
+            if not math.isfinite(af):
+                raise ValueError(
+                    f"non-finite population frequency {v!r} in INFO key {k} at "
+                    f"{locus}: rarity cannot be decided for this variant. Remove "
+                    f"the key or set it to '.' if the frequency is unknown."
+                )
+            afs.append(af)
     return max(afs) if afs else None
 
 
+def _consequence_terms(consequence: str) -> set[str]:
+    """Split a consequence annotation into its whole, lowercased SO terms."""
+    return {part.strip().lower()
+            for part in _TERM_SEPARATORS.split(consequence or "")
+            if part.strip()}
+
+
 def _is_high_impact(consequence: str) -> bool:
-    c = consequence.lower()
-    return any(term in c for term in HIGH_IMPACT_TERMS)
+    return bool(_consequence_terms(consequence) & HIGH_IMPACT_TERM_SET)
 
 
 def validate_input(input_path: Path) -> dict:
@@ -130,16 +163,24 @@ def validate_input(input_path: Path) -> dict:
             if len(cols) < 8:
                 continue  # not a valid VCF data line
             info = _parse_info(cols[7])
-            gt = "1/1"  # default: assume carried if no genotype column present
-            if len(cols) > sample_idx:
-                gt = cols[sample_idx].split(":")[0]
+            if len(cols) <= sample_idx:
+                # Sites-only VCF (ClinVar's own release VCF is one): there is no
+                # genotype, so nothing can be said about carriage or zygosity.
+                # Assuming the ALT is carried turns a catalogue into a patient.
+                raise ValueError(
+                    f"no FORMAT/sample column at {cols[0]}:{cols[1]} "
+                    f"{cols[3]}>{cols[4]}: this is a sites-only VCF, so carriage "
+                    "and zygosity are undeterminable. Supply a VCF with genotypes "
+                    "for the sample being reported on."
+                )
+            gt = cols[sample_idx].split(":")[0]
             consequence = info.get("MC", "") or info.get("Consequence", "") or info.get("ANN", "")
             variants.append({
                 "chrom": cols[0], "pos": cols[1], "ref": cols[3], "alt": cols[4],
                 "gt": gt, "consequence": consequence,
                 "gene": (info.get("GENEINFO", "") or info.get("SYMBOL", "")).split(":")[0].split("|")[0],
                 "clnsig": info.get("CLNSIG", ""),
-                "pop_af": _pop_af(info),
+                "pop_af": _pop_af(info, f"{cols[0]}:{cols[1]} {cols[3]}>{cols[4]}"),
                 "rsid": cols[2] if cols[2] not in (".", "") else "",
             })
     return {"variants": variants, "source": input_path.name, "saw_header": saw_header}
@@ -153,9 +194,23 @@ def run_analysis(data: dict, max_af: float = DEFAULT_MAX_AF) -> dict:
     a separate "frequency unknown" bucket: absence of a frequency annotation is
     not evidence of rarity (many are common loss-of-function polymorphisms, often
     ClinVar-benign), so they are not counted toward the headline number.
+
+    Raises ValueError when no record in the input carries a molecular consequence
+    annotation at all: the count is defined over annotated records, so with none
+    there is no count to report, and "0 rare high-impact variants" would read as
+    a negative finding rather than as an unannotated input.
     """
     variants = data.get("variants", [])
+    annotated = sum(1 for v in variants if _consequence_terms(v["consequence"]))
+    if variants and not annotated:
+        raise ValueError(
+            f"none of the {len(variants)} records carries a molecular consequence "
+            f"annotation (looked for the INFO keys MC, Consequence and ANN), so no "
+            f"high-impact count can be produced. Annotate the VCF first (VEP, "
+            f"SnpEff or bcftools csq), or supply ClinVar-annotated calls."
+        )
     carried = 0
+    annotated_carried = 0
     high_impact_carried = 0
     findings = []            # documented-rare, the headline set
     by_consequence = {}
@@ -167,11 +222,14 @@ def run_analysis(data: dict, max_af: float = DEFAULT_MAX_AF) -> dict:
         if not _carries_alt(v["gt"]):
             continue
         carried += 1
-        if not _is_high_impact(v["consequence"]):
+        terms = _consequence_terms(v["consequence"])
+        if terms:
+            annotated_carried += 1
+        if not terms & HIGH_IMPACT_TERM_SET:
             continue
         high_impact_carried += 1
         af = v["pop_af"]
-        cons = next((t for t in HIGH_IMPACT_TERMS if t in v["consequence"].lower()), "high_impact")
+        cons = next((t for t in HIGH_IMPACT_TERMS if t in terms), "high_impact")
         rec = {
             "gene": v["gene"], "rsid": v["rsid"],
             "locus": f"{v['chrom']}:{v['pos']} {v['ref']}>{v['alt']}",
@@ -198,6 +256,7 @@ def run_analysis(data: dict, max_af: float = DEFAULT_MAX_AF) -> dict:
         "rarity_threshold": max_af,
         "variants_processed": len(variants),
         "carried_variants": carried,
+        "consequence_annotated_carried": annotated_carried,
         "high_impact_carried": high_impact_carried,
         "rare_high_impact_count": len(findings),
         "high_impact_common": common,
@@ -233,8 +292,10 @@ def write_report(result: dict, output_dir: Path) -> None:
         "",
         f"## {n} rare high-impact variant{'s' if n != 1 else ''} carried",
         "",
-        f"Of {result['carried_variants']} carried, annotated variants, "
-        f"{result['high_impact_carried']} are high-impact (loss-of-function). Of those:",
+        f"Of {result['carried_variants']} carried variants, "
+        f"{result['consequence_annotated_carried']} carry a molecular consequence "
+        f"annotation and {result['high_impact_carried']} of those are high-impact "
+        f"(loss-of-function). Of the high-impact variants:",
         "",
         f"- **{n} rare** with documented population frequency below {result['rarity_threshold']} "
         f"(ultra-rare AF < {ULTRA_RARE_AF}: {r['ultra_rare']}; rare: {r['rare']})",
@@ -301,8 +362,12 @@ def main():
         output = args.output or Path("/tmp") / "rare_high_impact_variants" / "demo"
         run_demo(output, args.max_af)
     elif args.input_file:
-        data = validate_input(args.input_file)
-        result = run_analysis(data, args.max_af)
+        try:
+            data = validate_input(args.input_file)
+            result = run_analysis(data, args.max_af)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
         output = args.output or args.input_file.parent / "output"
         write_report(result, output)
     else:

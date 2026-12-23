@@ -460,9 +460,18 @@ def extract_clinvar_fields(entry: dict[str, Any]) -> dict[str, str]:
     }
 
 
+# VEP labels gnomAD's whole-dataset frequencies "gnomade" (exomes) and
+# "gnomadg" (genomes); older releases and the colocated_variants top level use
+# "gnomad" / "gnomad_af". Every other gnomAD label ("gnomade_nfe",
+# "gnomad_afr", ...) is a single ancestry group. The rarity rule in SKILL.md is
+# stated on the variant's gnomAD allele frequency, so only these labels can
+# answer it: the lowest ancestry-group frequency is not the variant's gnomAD AF.
+GNOMAD_GLOBAL_LABELS = ("gnomade", "gnomadg", "gnomad", "gnomad_af")
+
+
 def extract_frequency_fields(entry: dict[str, Any], alt: str) -> dict[str, Any]:
     alt_key = alt.upper()
-    gnomad_values: list[float] = []
+    gnomad_global: dict[str, float] = {}
     all_values: list[float] = []
     population_freqs: dict[str, float] = {}
 
@@ -475,8 +484,8 @@ def extract_frequency_fields(entry: dict[str, Any], alt: str) -> dict[str, Any]:
                     continue
                 all_values.append(numeric)
                 population_freqs[label] = numeric
-                if "gnomad" in label.lower():
-                    gnomad_values.append(numeric)
+                if label.lower() in GNOMAD_GLOBAL_LABELS:
+                    gnomad_global.setdefault(label.lower(), numeric)
 
         for label, value in colocated.items():
             if not isinstance(value, (int, float, str)):
@@ -489,8 +498,13 @@ def extract_frequency_fields(entry: dict[str, Any], alt: str) -> dict[str, Any]:
                 continue
             all_values.append(numeric)
             population_freqs[label] = numeric
-            if "gnomad" in label_lower:
-                gnomad_values.append(numeric)
+            if label_lower in GNOMAD_GLOBAL_LABELS:
+                gnomad_global.setdefault(label_lower, numeric)
+
+    gnomad_af = next(
+        (gnomad_global[label] for label in GNOMAD_GLOBAL_LABELS if label in gnomad_global),
+        None,
+    )
 
     highest_population = ""
     min_af = None
@@ -501,7 +515,7 @@ def extract_frequency_fields(entry: dict[str, Any], alt: str) -> dict[str, Any]:
         spread = max(population_freqs.values()) - min_af
 
     return {
-        "gnomad_af": min(gnomad_values) if gnomad_values else None,
+        "gnomad_af": gnomad_af,
         "global_af": population_freqs.get("gnomad")
         or population_freqs.get("af")
         or population_freqs.get("gnomad_af"),

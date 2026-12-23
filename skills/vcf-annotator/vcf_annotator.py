@@ -232,6 +232,7 @@ def annotate_vep(variant: dict) -> dict:
         "hgvs": hgvs,
         "sift": "N/A",
         "polyphen": "N/A",
+        "vep_status": "failed: no response",
     }
 
     try:
@@ -251,8 +252,12 @@ def annotate_vep(variant: dict) -> dict:
             result["hgvs"]        = hit.get("id", hgvs)
             result["sift"]        = tc.get("sift_prediction", "N/A")
             result["polyphen"]    = tc.get("polyphen_prediction", "N/A")
+            result["vep_status"]  = "ok"
+        else:
+            result["vep_status"] = "failed: empty annotation"
         time.sleep(0.1)  # Ensembl rate limit
     except Exception as exc:
+        result["vep_status"] = f"failed: {type(exc).__name__}"
         print(f"  [warn] VEP failed for {hgvs}: {type(exc).__name__}: {exc}", file=sys.stderr)
 
     return result
@@ -262,8 +267,12 @@ def annotate_vep(variant: dict) -> dict:
 
 def lookup_clinvar(rsid: str) -> dict:
     """Look up ClinVar significance for an rsID."""
-    result = {"clinvar_significance": "Not found", "clinvar_condition": ""}
+    result = {"clinvar_significance": "Not found", "clinvar_condition": "",
+              "clinvar_status": "failed: no response"}
     if not rsid:
+        # No rsID to search with: no query is made. "Not found" here is the
+        # absence of a question, not a ClinVar answer.
+        result["clinvar_status"] = "not_attempted: no rsID"
         return result
 
     params = urllib.parse.urlencode({
@@ -281,8 +290,10 @@ def lookup_clinvar(rsid: str) -> dict:
         ids = data.get("esearchresult", {}).get("idlist", [])
         if ids:
             result["clinvar_significance"] = "Found in ClinVar"
+        result["clinvar_status"] = "ok"
         time.sleep(0.34)
     except Exception as exc:
+        result["clinvar_status"] = f"failed: {type(exc).__name__}"
         print(f"  [warn] ClinVar lookup failed for {rsid}: {type(exc).__name__}: {exc}", file=sys.stderr)
 
     return result
@@ -292,7 +303,8 @@ def lookup_clinvar(rsid: str) -> dict:
 
 def lookup_gnomad(chrom: str, pos: str, ref: str, alt: str) -> dict:
     """Query gnomAD GraphQL API for allele frequency."""
-    result = {"gnomad_af": None, "gnomad_af_afr": None, "gnomad_af_eur": None}
+    result = {"gnomad_af": None, "gnomad_af_afr": None, "gnomad_af_eur": None,
+              "gnomad_status": "failed: no response"}
     query = """
     query($variantId: String!) {
       variant(variantId: $variantId, dataset: gnomad_r4) {
@@ -324,11 +336,41 @@ def lookup_gnomad(chrom: str, pos: str, ref: str, alt: str) -> dict:
                 result["gnomad_af_afr"] = pop["af"]
             elif pop["id"] == "nfe":
                 result["gnomad_af_eur"] = pop["af"]
+        result["gnomad_status"] = "ok"
         time.sleep(0.2)
     except Exception as exc:
+        result["gnomad_status"] = f"failed: {type(exc).__name__}"
         print(f"  [warn] gnomAD lookup failed for {variant_id}: {type(exc).__name__}: {exc}", file=sys.stderr)
 
     return result
+
+
+# ── Lookup completeness ────────────────────────────────────────────────────────
+
+LOOKUP_SOURCES = ("vep", "clinvar", "gnomad")
+LOOKUP_LABELS = {"vep": "VEP", "clinvar": "ClinVar", "gnomad": "gnomAD"}
+
+
+def summarize_lookups(variants: list[dict]) -> dict[str, dict[str, int]]:
+    """Per source, how many lookups succeeded, failed, or were never attempted.
+
+    A variant carrying no ``<source>_status`` key was not fetched by this run
+    (the curated demo set), so it counts as complete: there is nothing to
+    withhold. Live annotation always records a status for every variant.
+    """
+    summary: dict[str, dict[str, int]] = {}
+    for source in LOOKUP_SOURCES:
+        counts = {"ok": 0, "failed": 0, "not_attempted": 0}
+        for variant in variants:
+            kind = str(variant.get(f"{source}_status", "ok")).split(":", 1)[0]
+            counts[kind if kind in counts else "failed"] += 1
+        summary[source] = counts
+    return summary
+
+
+def lookups_are_complete(counts: dict[str, int], total: int) -> bool:
+    """True when every variant got an answer from this source."""
+    return counts["ok"] == total
 
 
 # ── Full annotation pipeline ───────────────────────────────────────────────────
@@ -377,6 +419,55 @@ def generate_report(
         if "pathogenic" in v.get("clinvar_significance", "").lower()
     )
 
+    # A count of HIGH-impact variants is a count over successful VEP lookups; a
+    # count of ClinVar Pathogenic calls is a count over successful ClinVar
+    # queries. Where a lookup failed or was never made, the variant is neither
+    # in nor out of the count, so the count is withheld rather than reported as
+    # a negative finding.
+    lookups = summarize_lookups(variants)
+    vep_complete = lookups_are_complete(lookups["vep"], total)
+    clinvar_complete = lookups_are_complete(lookups["clinvar"], total)
+
+    def _count(value, complete):
+        return str(value) if complete else "withheld"
+
+    def _shortfall(source, noun):
+        counts = lookups[source]
+        parts = []
+        if counts["failed"]:
+            parts.append(f"{counts['failed']}/{total} {noun} lookups failed")
+        if counts["not_attempted"]:
+            parts.append(
+                f"{counts['not_attempted']}/{total} {noun} lookups were not attempted")
+        return parts
+
+    shortfalls = [
+        part for source in LOOKUP_SOURCES
+        for part in _shortfall(source, LOOKUP_LABELS[source])
+    ]
+
+    if vep_complete and clinvar_complete:
+        summary_text = (
+            f"Annotated {total} variants against Ensembl VEP, ClinVar, and gnomAD. "
+            f"{high} variant(s) carry HIGH impact consequences. "
+            f"{path_count} variant(s) are classified as Pathogenic or Likely Pathogenic "
+            f"in ClinVar. Variants are ranked by predicted functional impact below."
+        )
+    else:
+        withheld = [
+            name for name, complete in
+            (("impact", vep_complete), ("ClinVar significance", clinvar_complete))
+            if not complete
+        ]
+        summary_text = (
+            f"Annotation of {total} variants was incomplete: "
+            + "; ".join(shortfalls)
+            + f". The {' and '.join(withheld)} count(s) are therefore withheld: a "
+            "variant whose lookup did not return is neither inside nor outside "
+            "such a count. Each variant is listed below with whatever its lookups "
+            "did return."
+        )
+
     # ── report.md ──
     lines = [
         "# 🦖 ClawBio VCF Annotator Report",
@@ -384,17 +475,28 @@ def generate_report(
         f"**Input**: {input_label}  ",
         f"**Date**: {now}  ",
         f"**Total variants**: {total}  ",
-        f"**HIGH impact**: {high} | **MODERATE**: {mod} | **LOW**: {low}<br>",
-        f"**ClinVar Pathogenic/Likely Pathogenic**: {path_count}",
+        f"**HIGH impact**: {_count(high, vep_complete)} | "
+        f"**MODERATE**: {_count(mod, vep_complete)} | "
+        f"**LOW**: {_count(low, vep_complete)}<br>",
+        f"**ClinVar Pathogenic/Likely Pathogenic**: "
+        f"{_count(path_count, clinvar_complete)}",
         "",
         "---",
         "",
         "## Summary",
         "",
-        f"Annotated {total} variants against Ensembl VEP, ClinVar, and gnomAD. "
-        f"{high} variant(s) carry HIGH impact consequences. "
-        f"{path_count} variant(s) are classified as Pathogenic or Likely Pathogenic "
-        f"in ClinVar. Variants are ranked by predicted functional impact below.",
+        summary_text,
+        "",
+        "---",
+        "",
+        "## Lookup Status",
+        "",
+        "| Source | Answered | Failed | Not attempted |",
+        "|--------|----------|--------|---------------|",
+        *[f"| {LOOKUP_LABELS[source]} | "
+          f"{lookups[source]['ok']} | {lookups[source]['failed']} | "
+          f"{lookups[source]['not_attempted']} |"
+          for source in LOOKUP_SOURCES],
         "",
         "---",
         "",
@@ -579,6 +681,24 @@ def main() -> None:
 
     print("\n📝 Generating report …")
     generate_report(variants, output_dir, input_label)
+
+    # An incomplete annotation is a failed run, whatever the report says: exit
+    # non-zero so a caller or pipeline cannot read the withheld counts as zero.
+    lookups = summarize_lookups(variants)
+    incomplete = [
+        source for source in LOOKUP_SOURCES
+        if not lookups_are_complete(lookups[source], len(variants))
+    ]
+    if incomplete:
+        for source in incomplete:
+            counts = lookups[source]
+            print(
+                f"ERROR: {source} annotation incomplete: {counts['ok']} answered, "
+                f"{counts['failed']} failed, {counts['not_attempted']} not attempted "
+                f"of {len(variants)} variants",
+                file=sys.stderr,
+            )
+        sys.exit(1)
 
 
 if __name__ == "__main__":

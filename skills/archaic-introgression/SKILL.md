@@ -73,7 +73,7 @@ external binaries are unavailable.
 1. **IBDmix**: Detect segments shared IBD between modern and archaic genomes using LOD score thresholds
 2. **Sprime**: Identify introgressed haplotypes without requiring an archaic reference panel
 3. **hmmix**: HMM-based detection of archaic ancestry tracts
-4. **Pure-Python fallback**: LOD-score-based segment calling when IBDmix binary is not installed
+4. **Pure-Python fallback**: LOD-score-based segment calling when IBDmix binary is not installed. It scores shared *derived* alleles only — a site where sample and archaic genome are both homozygous reference contributes 0, since that is also what two unrelated genomes look like — and it runs one contig at a time, so a segment never spans two chromosomes
 5. **EIGENSTRAT support**: Read .ind/.snp/.geno files (text and binary packed formats)
 6. **Summary statistics**: Per-individual introgression burden, segment count, mean length
 
@@ -194,7 +194,8 @@ output_dir/
 2. **The model will want to assume all archaic segments are Neanderthal.** Do not. Check the archaic source label. Denisovan segments have different frequency distributions in different populations.
 3. **The model will want to skip the pure-Python fallback and just say IBDmix is required.** Do not. The fallback LOD scoring works well for demonstration and small datasets.
 4. **The model will want to interpret introgression as harmful.** Do not. Many introgressed segments are adaptive (e.g., immune genes, altitude adaptation). Present findings neutrally.
-5. **The model will want to use text .geno parsing for binary packed files.** Do not. Check for the 'GENO' magic header and switch to binary unpacking (2-bit per genotype).
+5. **The model will want to read one segment per sample out of a multi-contig run.** Do not. The fallback scores each contig separately and resets the LOD at every contig boundary, so a sample can have one segment per chromosome. Read `chrom` on every segment; coordinates from different contigs are not comparable.
+6. **The model will want to use text .geno parsing for binary packed files.** Do not. Check for the 'GENO' magic header and switch to binary unpacking (2-bit per genotype).
 
 ## Safety
 

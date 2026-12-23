@@ -200,6 +200,48 @@ def _vcf_to_vep_region(record: VcfRecord) -> str:
     return f"{chrom} {record.pos} {record.pos + len(ref) - 1} {ref}/{alt} 1"
 
 
+def _vep_alt_allele_keys(record: VcfRecord) -> tuple[str, ...]:
+    """Return the keys under which VEP files this record's ALT frequencies.
+
+    ``colocated_variants[].frequencies`` is a mapping from alternate allele to
+    that allele's per-population frequencies.  VEP spells the allele the same
+    way it spells the queried region (see ``_vcf_to_vep_region``): a substituted
+    base for an SNV, ``-`` for a deletion, and the inserted bases alone for an
+    insertion.  The raw VCF ALT is kept as a second candidate for callers that
+    hand VEP an already-minimal representation.
+    """
+    ref, alt = record.ref.upper(), record.alt.upper()
+    keys = [alt]
+    if len(ref) > len(alt):
+        keys.append("-")
+    elif len(alt) > len(ref):
+        keys.append(alt[1:])
+    # Preserve order, drop duplicates and empties.
+    return tuple(dict.fromkeys(k for k in keys if k))
+
+
+def _gnomad_af_for_alt(frequencies: object, record: VcfRecord) -> float | None:
+    """Return the gnomAD AF VEP reports for exactly this record's ALT.
+
+    A frequency filed under another alternate allele is evidence about that
+    allele, not this one: reading it (for example as the maximum over every key)
+    lets an ultra-rare variant inherit a common neighbour's frequency and be
+    called Benign by BA1.  When VEP reports no frequency for the queried ALT the
+    frequency is withheld rather than borrowed.
+    """
+    if not isinstance(frequencies, dict):
+        return None
+    by_upper = {str(k).upper(): v for k, v in frequencies.items()}
+    for key in _vep_alt_allele_keys(record):
+        allele_freq = by_upper.get(key)
+        if not isinstance(allele_freq, dict):
+            continue
+        af_val = allele_freq.get("gnomade", allele_freq.get("gnomad"))
+        if af_val is not None:
+            return af_val
+    return None
+
+
 def _clinvar_significance_for_alt(clin_sig_allele: object, alt: str) -> str:
     """Return the VEP ClinVar terms asserted for exactly ``alt``.
 
@@ -271,12 +313,8 @@ def _extract_evidence_from_vep(vep_result: dict, record: VcfRecord) -> VariantEv
             clinvar_sig = _clinvar_significance_for_alt(
                 cv.get("clin_sig_allele"), record.alt)
 
-        freq_data = cv.get("frequencies", {})
-        if freq_data:
-            for allele_freq in freq_data.values():
-                af_val = allele_freq.get("gnomade", allele_freq.get("gnomad", None))
-                if af_val is not None and (gnomad_af is None or af_val > gnomad_af):
-                    gnomad_af = af_val
+        if gnomad_af is None:
+            gnomad_af = _gnomad_af_for_alt(cv.get("frequencies"), record)
 
     sift = ""
     polyphen = ""

@@ -356,3 +356,76 @@ class TestCLI:
         assert args.report_dir == "/tmp/reports"
         assert args.output_dir == "/tmp/output"
         assert args.samples == "Sample1,Sample2"
+
+
+# ── Regression: a blank cell must not shift the row ─────────────────────
+# A markdown row writes an empty cell as two adjacent pipes. Dropping empty
+# cells instead of keeping them shifts every later cell one column left, so the
+# Classification column is read from Consequence and a Pathogenic variant falls
+# out of the pathogenic set entirely. Blanking two Zygosity cells in the demo
+# report dropped it from 8 pathogenic variants to 6 and lost the only
+# homozygous finding; blanking every row made the PDF assert that no confirmed
+# pathogenic variants were identified.
+
+class TestBlankCellsKeepColumnsAligned:
+    def test_a_blank_middle_cell_is_kept_so_later_cells_stay_in_their_column(self):
+        from wes_clinical_report_en import parse_table
+        table_text = textwrap.dedent("""\
+        | Gene | Variant | Zygosity | Classification | Consequence |
+        |------|---------|----------|----------------|-------------|
+        | BRCA2 | c.5946delT |  | Pathogenic | frameshift deletion |
+        """)
+        headers, rows = parse_table(table_text)
+        assert headers == ["Gene", "Variant", "Zygosity", "Classification",
+                           "Consequence"]
+        assert len(rows[0]) == len(headers)
+        assert rows[0][2] == ""
+        assert rows[0][headers.index("Classification")] == "Pathogenic"
+
+    def test_a_leading_blank_cell_is_kept(self):
+        from wes_clinical_report_en import parse_table
+        table_text = textwrap.dedent("""\
+        | Gene | Variant |
+        |------|---------|
+        |  | c.35delG |
+        """)
+        _, rows = parse_table(table_text)
+        assert rows[0] == ["", "c.35delG"]
+
+
+class TestBlankZygosityCellsDoNotDropVariants:
+    """The demo report lists 8 ClinVar P/LP variants, one of them (GJB2
+    c.35delG) homozygous. Blanking a Zygosity cell removes a genotype, not a
+    variant."""
+
+    DEMO = Path(__file__).resolve().parents[1] / "examples" / "demo_WES_Report.md"
+
+    def _blanked(self, tmp_path):
+        """The demo report with BRCA2's and GJB2's Zygosity cells left blank."""
+        lines = self.DEMO.read_text(encoding="utf-8").splitlines(keepends=True)
+        for gene, zyg in (("BRCA2", "Het"), ("GJB2", "Hom")):
+            for i, line in enumerate(lines):
+                if line.startswith(f"| {gene} |") and f"| {zyg} |" in line:
+                    lines[i] = line.replace(f"| {zyg} |", "|  |", 1)
+                    break
+            else:
+                raise AssertionError(f"demo report has no {gene} {zyg} row")
+        path = tmp_path / "Sample1_WES_Report.md"
+        path.write_text("".join(lines), encoding="utf-8")
+        return path
+
+    def test_a_blank_zygosity_cell_keeps_the_variant_pathogenic(self, tmp_path):
+        from wes_clinical_report_en import (parse_markdown_report,
+                              _extract_pathogenic_variants)
+        report = parse_markdown_report(self._blanked(tmp_path))
+        variants = _extract_pathogenic_variants(report)
+        assert len(variants) == 8
+        assert "GJB2" in [v["gene"] for v in variants]
+
+    def test_the_unmodified_demo_report_is_unchanged_by_the_fix(self):
+        from wes_clinical_report_en import (parse_markdown_report,
+                              _extract_pathogenic_variants)
+        report = parse_markdown_report(self.DEMO)
+        variants = _extract_pathogenic_variants(report)
+        assert len(variants) == 8
+        assert [v["gene"] for v in variants if v["zygosity"] in ("Hom", "Homocigoto")] == ["GJB2"]
