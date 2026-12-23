@@ -6,7 +6,10 @@
       "old": "index.html",
       "built": "index.html",
       "dropped": {
-        "View all 9 repos in the full marketplace →": "The ecosystem table left the landing page; it links to Related projects instead (there is no Marketplace page)."
+        "View all 9 repos in the full marketplace →": "The ecosystem table left the landing page; it links to Related projects instead (there is no Marketplace page).",
+        "The MCP server introduced in v0.6.0 is deprecated as of v0.7.0 and will be removed in v0.8.0.": "The deprecation notice left the landing page; it is on the MCP reference page (docs/reference/mcp) and the v0.7.0 release page.",
+        "Existing clawbio mcp configurations keep working until then and print a notice on start.": "The deprecation notice left the landing page; it is on the MCP reference page (docs/reference/mcp) and the v0.7.0 release page.",
+        "Why, and how to migrate.": "The deprecation notice left the landing page; it is on the MCP reference page (docs/reference/mcp) and the v0.7.0 release page."
       }
     },
     {
