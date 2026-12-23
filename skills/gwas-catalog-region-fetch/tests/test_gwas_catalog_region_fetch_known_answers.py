@@ -237,3 +237,19 @@ def test_offline_demo_is_labelled_and_replays(tmp_path):
                        env={**os.environ, "CLAWBIO_ROOT": str(SKILL_DIR.parent.parent), "PYTHON": sys.executable})
     assert r.returncode == 0, r.stderr
     assert (out / "variants.tsv").read_bytes() == before
+
+
+def test_remote_index_is_not_saved_in_the_working_folder(tmp_path, monkeypatch):
+    """htslib writes the .tbi of a remote file to the working directory and trusts one it finds there."""
+    pysam = pytest.importorskip("pysam")
+    seen = []
+
+    def refuse(url):
+        seen.append(Path.cwd())
+        raise OSError("no route")
+
+    monkeypatch.setattr(pysam, "TabixFile", refuse)
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(grf.GWASCatalogFetchError):
+        grf.GWASCatalogClient()._tabix_fetch_rows("https://example.invalid/x.h.tsv.gz", "1", 1, 2, [])
+    assert seen and seen[0] != tmp_path and Path.cwd() == tmp_path

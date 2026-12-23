@@ -34,12 +34,14 @@ import math
 import os
 import re
 import sys
+import tempfile
 import time
 import zlib
+from contextlib import contextmanager
 from decimal import Decimal, InvalidOperation
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import requests
 
@@ -190,6 +192,19 @@ def harmonised_file_url(
     )
 
 
+@contextmanager
+def _in_temp_dir() -> Iterator[None]:
+    """htslib saves a remote file's index in the working directory, and reuses one it finds there. Open remote files
+    from a throwaway directory, so that nothing is left in the user's folder and no stale index is read."""
+    before = os.getcwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        os.chdir(tmp)
+        try:
+            yield
+        finally:
+            os.chdir(before)
+
+
 class GWASCatalogClient:
     """Range-fetcher for GWAS Catalog harmonised summary stats.
 
@@ -258,7 +273,8 @@ class GWASCatalogClient:
         from pysam import TabixFile  # local import keeps top-level cheap
 
         try:
-            tbx = TabixFile(url)
+            with _in_temp_dir():
+                tbx = TabixFile(url)
         except (OSError, ValueError) as e:
             raise GWASCatalogFetchError(
                 f"could not open tabix index for {url}: {e!s}"

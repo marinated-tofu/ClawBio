@@ -242,3 +242,19 @@ def test_panel_is_not_described_as_nygc_or_v5b():
     assert "v5b" not in oc.PANEL_ID_DEFAULT and "imputed" not in text
     header = gzip.open(SYN / "region.vcf.gz", "rt").read(200)
     assert "synthetic" in header
+
+
+def test_remote_index_is_not_saved_in_the_working_folder(tmp_path, monkeypatch):
+    """htslib writes the .tbi of a remote file to the working directory and trusts one it finds there."""
+    pysam = pytest.importorskip("pysam")
+    seen = []
+
+    def refuse(url):
+        seen.append(Path.cwd())
+        raise OSError("no route")
+
+    monkeypatch.setattr(pysam, "VariantFile", refuse)
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(oc.OnDemandLDError):
+        oc._fetch_region_vcf("1", 1, 2, tmp_path / "cache")
+    assert seen and seen[0] != tmp_path and Path.cwd() == tmp_path

@@ -21,6 +21,7 @@ After this run the odds-ratio pattern in the second case was widened by hand: th
 | Chromosome X written as 23, or the reverse | No variants | Matched | |
 | Config with missing keys, a bad region, or no network | Traceback, after creating the output folder | Message, exit 2, nothing written | |
 | Interrupted download | Half file kept in the cache and reused | Written through a temporary file | |
+| Any download | The index file was left in the user's current folder, and an old one found there was used | Opened from a temporary folder | Reproduced with a local web server |
 | `commands.sh` | Absolute paths of the author's machine | Portable | AGENTS.md |
 
 A file that is already downloaded can now be used with `harmonised_file`, without network access.

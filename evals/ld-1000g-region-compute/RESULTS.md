@@ -20,6 +20,7 @@ Date: 2026-12-23. One trial per case.
 | `chromosome` that disagrees with the lead; unknown population; rsID | Traceback, or an empty result | Refused with the reason | |
 | Download fails | Traceback, after creating the output folder | Message, exit 2, nothing written | |
 | Interrupted download | Half file kept in the cache and reused | Written through a temporary file | |
+| Any download | The index file was left in the user's current folder, and an old one found there was used | Opened from a temporary folder | Reproduced with a local web server |
 | Panel name | "v5b", "NYGC re-imputed" | EMBL-EBI GRCh38 call set of 2019 | Lowy-Gallego 2019, doi:10.12688/wellcomeopenres.15126.2 |
 | Lead of the demo | Called rs646776 | rs12740374 | rs646776 is at chr1:109275908 on GRCh38 |
 

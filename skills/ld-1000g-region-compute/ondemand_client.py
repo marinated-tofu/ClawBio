@@ -26,9 +26,10 @@ import shutil
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Iterator
 
 import requests
 
@@ -161,6 +162,19 @@ def _resolve_super_pop_samples(super_pop: str, cache_dir: Path) -> list[str]:
     return samples
 
 
+@contextmanager
+def _in_temp_dir() -> Iterator[None]:
+    """htslib saves a remote file's index in the working directory, and reuses one it finds there. Open remote files
+    from a throwaway directory, so that nothing is left in the user's folder and no stale index is read."""
+    before = os.getcwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        os.chdir(tmp)
+        try:
+            yield
+        finally:
+            os.chdir(before)
+
+
 def _fetch_region_vcf(
     chromosome: str,
     start_bp: int,
@@ -181,7 +195,9 @@ def _fetch_region_vcf(
     try:
         # pysam.VariantFile supports remote tabix-indexed VCFs; the .tbi at
         # the source URL is loaded transparently.
-        with pysam.VariantFile(url) as src:
+        with _in_temp_dir():
+            opened = pysam.VariantFile(url)
+        with opened as src:
             # 1000G files use bare contig names (`1`, `2`, ...), no `chr`.
             chrom_used = chrom_bare
             with tmp_vcf.open("w") as out:
