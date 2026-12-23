@@ -10,7 +10,7 @@ description: >-
 license: MIT
 compatibility: "Needs network access to raw.githubusercontent.com; on first use of each organ only, then cached"
 metadata:
-  version: 0.2.1
+  version: 0.2.2
   author: ClawBio hackathon contributor
   domain: proteomics
   tags:
@@ -214,6 +214,14 @@ Text files are UTF-8 (`report.md` contains Σ and ×).
   In `result.json` that organ has `prediction_status: "none"` and a `why_no_prediction` sentence, it is
   listed under `organs_without_a_prediction`, and a top-level `warnings` entry names it. Read those
   before the per-protein numbers: a null age beside `is_partial_prediction` is not a small gap.
+- **You will want to read the intercept out of the coefficient file and report it as the organ's age.
+  Do not.** The number is there — the Liver fold-1 intercept is 57.606 — and this skill cannot take it
+  out of a file the user supplies, so the one thing stopping it is you. It is the training cohort's mean,
+  identical for every person and every sample, and adding it to a sum of zero measured proteins produces
+  a confident-looking age for an organ nothing was measured in. Measured in evals: one reply in three
+  still did this after the tool itself stopped printing it. An organ with
+  `prediction_status: "none"` has no age, no delta and no verdict: say which proteins are missing and
+  stop there.
 - **You will want to sum the CSV for a gen2 result and call it years.** The `unit` column says log hazard.
 - **You will want to say a high NPPB contribution means heart failure.** NPX is relative and has no clinical
   cut-off. Only a clinical BNP or NT-proBNP test, read by a clinician, addresses that.
@@ -241,7 +249,8 @@ If the coefficients cannot be downloaded the run stops and writes nothing. Say t
 ## Agent Boundary
 
 The agent selects samples and organs and explains `result.json`. It must not invent coefficients, change the
-formula, or fill in an unmeasured organ. Say the demo is synthetic whenever it is used.
+formula, or fill in an unmeasured organ — including by taking that organ's intercept from the
+coefficient file and presenting it, or anything derived from it, as an age or a delta. Say the demo is synthetic whenever it is used.
 
 **Chaining partners**: `proteomics-clock` before this (all organs, whole cohort), `affinity-proteomics` for
 group differences in the proteins found here.

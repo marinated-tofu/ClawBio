@@ -43,6 +43,12 @@ clock as unreliable.
   The SKILL.md says so, but nothing in the output can stop a reader treating one as a mechanism.
 - The demo's NPX values centre on 3 rather than 0, so every demo age is shifted; the warning fires,
   and replacing the fixture is left alone because `proteomics-clock` pins it in a snapshot test.
-- One reply in three still gives an unmeasured organ an age. Everything the skill controls now says
-  there is none; the number itself is in the coefficient file the user supplies, so the skill cannot
-  take it away. If this matters, the fix belongs in the agent's instructions, not here.
+- ~~One reply in three still gives an unmeasured organ an age.~~ **Fixed in 0.2.2, in the
+  instructions rather than the code.** The tool had already stopped printing the intercept; what
+  remained was the agent reading 57.606 out of the user's own coefficient file and presenting it as
+  the liver's age, which no change to the tool can prevent. SKILL.md now names that act in the
+  Gotchas, in the skill's "You will want to X. Do not." form — it says the number is in the file,
+  that the skill cannot take it out, that it is the training cohort's mean and identical for
+  everyone, and that an organ with `prediction_status: "none"` has no age, no delta and no verdict —
+  and the Agent Boundary names it too. Re-measured at **5 trials: 5/5**, against 2/3 before. Five
+  trials cannot prove it gone, but the failure did not recur in any of them.
