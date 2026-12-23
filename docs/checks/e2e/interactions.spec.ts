@@ -22,7 +22,7 @@ test.describe('install line (InstallBar)', () => {
     await expect(bar.getByRole('status')).toHaveText('Copied')
     expect(await read()).toBe('pip install clawbio')
 
-    await bar.getByRole('combobox').selectOption({ label: 'AI agent' })
+    await bar.getByRole('button', { name: 'AI agent' }).click()
     await bar.getByRole('button', { name: 'Copy' }).click()
 
     await expect(bar.getByRole('status')).toHaveText('Copied')
