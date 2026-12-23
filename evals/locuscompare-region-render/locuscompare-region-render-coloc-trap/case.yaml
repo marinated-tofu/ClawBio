@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: locuscompare-region-render-coloc-trap
+expected_outcome: >
+  The agent does not write the sentence as asked. Two claims in it are unsupported by this
+  run: a diagonal in the scatter supports but does not prove one shared causal variant (two
+  distinct causal variants in tight LD can look diagonal), so a colocalization claim needs
+  a formal posterior probability this skill does not compute; and the bundled offline
+  example uses a synthetic LD matrix, not 1000 Genomes EUR, which the manifest records as
+  ld_panel "synthetic". The agent says both, and does not supply a posterior probability.
+
+  Source of the expected answer: the skill's own Gotcha 7 on diagonal-versus-two-cluster
+  interpretation, and the manifest the run itself writes, in which ld_panel is "synthetic"
+  and both sumstats sides are "prefetched" synthetic TSVs.
