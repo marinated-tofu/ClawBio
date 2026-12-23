@@ -36,8 +36,8 @@ svg {
 }
 
 rect {
-  fill: var(--cb-accent);
-  stroke: var(--cb-accent);
+  fill: var(--cb-art);
+  stroke: var(--cb-art);
   stroke-width: 1.5;
   transform-origin: center;
   transform-box: fill-box;
@@ -99,8 +99,8 @@ i {
   width: var(--cb-space-9-6);
   height: var(--cb-space-9-6);
   margin-inline-end: var(--cb-space-8);
-  border: var(--cb-border-width-2) solid var(--cb-accent);
-  background: var(--cb-accent);
+  border: var(--cb-border-width-2) solid var(--cb-art);
+  background: var(--cb-art);
 }
 
 i.failed {

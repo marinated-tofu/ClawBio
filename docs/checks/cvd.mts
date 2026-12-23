@@ -74,7 +74,6 @@ const TEXT_PAIRS: [fg: string, bg: string][] = [
   ['--cb-on-accent', '--cb-accent'],
   ['--cb-on-action', '--cb-action'],
   ['--cb-on-action', '--cb-action-hover'],
-  ['--cb-on-band', '--cb-band'],
   ['--cb-theme-lab', '--cb-bg'],
 ]
 
@@ -85,7 +84,9 @@ const SHAPE_PAIRS: [fg: string, bg: string][] = [
   ['--cb-rex-pale', '--cb-bg-2'],
   ['--cb-crown', '--cb-bg-2'],
   ['--cb-helix-2', '--cb-bg'],
-  ['--cb-helix-3', '--cb-bg'],
+  ['--cb-art', '--cb-bg'],
+  ['--cb-art', '--cb-bg-alt'],
+  ['--cb-art', '--cb-accent-soft'],
 ]
 
 /** Light mode only: in the dark these are quiet texture behind something brighter. */

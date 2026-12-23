@@ -652,9 +652,6 @@
 }
 
 .cb-section {
-  /* a card is white in light mode, told from the ground by its line */
-  --cb-bg-2: var(--cb-raised);
-
   margin-top: 0;
   padding: var(--cb-space-section) max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));
   border-top: var(--cb-border-width) solid var(--cb-bg-3);
@@ -866,19 +863,19 @@
   color: var(--cb-warn);
 }
 
-/* a band to act on: green in dark mode, black in light */
+/* a band to act on: the action's green */
 .cb-section.cb-call {
-  --vp-button-brand-bg: var(--cb-on-band);
-  --vp-button-brand-text: var(--cb-text);
-  --vp-button-brand-hover-bg: var(--cb-on-band);
-  --vp-button-brand-hover-text: var(--cb-text);
-  --vp-button-alt-text: var(--cb-on-band);
-  --vp-button-alt-border: var(--cb-on-band);
-  --vp-button-alt-hover-text: var(--cb-on-band);
-  --vp-button-alt-hover-border: var(--cb-on-band);
+  --vp-button-brand-bg: var(--cb-on-action);
+  --vp-button-brand-text: var(--cb-svg-bg);
+  --vp-button-brand-hover-bg: var(--cb-on-action);
+  --vp-button-brand-hover-text: var(--cb-svg-bg);
+  --vp-button-alt-text: var(--cb-on-action);
+  --vp-button-alt-border: var(--cb-on-action);
+  --vp-button-alt-hover-text: var(--cb-on-action);
+  --vp-button-alt-hover-border: var(--cb-on-action);
 
-  color: var(--cb-on-band);
-  background: var(--cb-band);
+  color: var(--cb-on-action);
+  background: var(--cb-action);
 }
 
 .vp-doc .cb-call > h2 {
@@ -888,8 +885,8 @@
 
 /* the proof: the same ground, one column */
 .cb-section.cb-proof {
-  color: var(--cb-on-band);
-  background: var(--cb-band);
+  color: var(--cb-on-action);
+  background: var(--cb-action);
 }
 
 .vp-doc .cb-proof :is(h2, a, a:hover) {

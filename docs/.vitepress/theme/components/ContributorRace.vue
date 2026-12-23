@@ -116,7 +116,7 @@ onBeforeUnmount(() => {
 }
 
 .race a:hover {
-  color: var(--cb-accent);
+  color: var(--cb-art);
 }
 
 small {

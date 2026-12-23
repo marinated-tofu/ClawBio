@@ -37,7 +37,7 @@
 }
 
 .art {
-  color: var(--cb-accent);
+  color: var(--cb-art);
 }
 
 .art svg {
@@ -108,8 +108,8 @@
 }
 
 .poster .card:nth-child(3n + 2) .art {
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
+  color: var(--cb-on-action);
+  background: var(--cb-action);
 }
 
 .poster .card:nth-child(3n) .art {
@@ -200,8 +200,8 @@
 }
 
 .mosaic .card:has(.word) {
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
+  color: var(--cb-on-action);
+  background: var(--cb-action);
 }
 
 .mosaic .card:has(.word) :is(h3, .art, .word) {

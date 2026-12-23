@@ -97,7 +97,7 @@ const rows = computed(() => {
   text-decoration: none;
   white-space: nowrap;
   color: var(--cb-text-muted);
-  background: var(--cb-raised);
+  background: var(--cb-bg-2);
 }
 
 .vp-doc .belt a:is(:hover, :focus-visible) {
@@ -108,7 +108,7 @@ svg {
   flex: none;
   width: var(--cb-icon-pixel);
   height: var(--cb-icon-pixel);
-  fill: var(--cb-accent);
+  fill: var(--cb-art);
 }
 
 b {

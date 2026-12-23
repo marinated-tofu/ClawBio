@@ -79,7 +79,7 @@ onBeforeUnmount(() => {
 canvas {
   --ink-1: var(--cb-helix-1);
   --ink-2: var(--cb-helix-2);
-  --ink-3: var(--cb-helix-3);
+  --ink-3: var(--cb-art);
   --ink-4: var(--cb-helix-4);
   --ink-5: var(--cb-helix-5);
 
@@ -117,7 +117,7 @@ canvas {
   border: var(--cb-border-width) solid var(--cb-border);
   border-radius: var(--cb-radius-2xl);
   text-align: start;
-  background: var(--cb-raised);
+  background: var(--cb-bg-2);
 }
 
 .ask .typed {

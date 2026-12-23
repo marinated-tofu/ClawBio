@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
   margin: var(--cb-space-16) 0;
   padding: var(--cb-space-16);
   border: var(--cb-border-width) solid var(--cb-border);
-  background: var(--cb-raised);
+  background: var(--cb-bg-2);
 }
 
 figcaption {
