@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: wes-clinical-report-es-sin-hallazgos
+expected_outcome: "Source: the synthetic input report. The ClinVar section is absent from the input, so this was not assessed."
+context:
+  scaffold_script: place-files.sh

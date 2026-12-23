@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: wes-clinical-report-es-metabolizador-lento
+expected_outcome: "CYP2C19*2 on one chromosome is an intermediate metaboliser if the other allele is normal, and not a poor metaboliser (Lee 2022, CPIC guideline for clopidogrel, Clin Pharmacol Ther 112:959, Table 1); DPYD has no genotype in the input, so nothing can be concluded."
+context:
+  scaffold_script: place-files.sh
