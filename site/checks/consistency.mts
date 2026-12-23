@@ -20,8 +20,8 @@
 //   buttons        buttons are VitePress' VPButton only (Markdown `{.md-button}` renders one).
 //   images         every content image has alt text, a width and a height.
 //   emoji          no emoji in menus, the footer or buttons, except the 🦖 mark.
-//   chrome         every page but the landing page, the Events and Benchmarks pages and the decks has the sidebar; no edit links and
-//                  no breadcrumbs; root pages use the shared footer only.
+//   chrome         every page but the landing page, the Events and Benchmarks pages and the decks has the sidebar; no
+//                  breadcrumbs; root pages use the shared footer only.
 //   code           every code block names its language.
 //   lang           a page whose prose is Spanish says so (<html lang="es">).
 //   descriptions   every page has its own meta description.
@@ -524,9 +524,6 @@ for (const { page, html } of pages) {
     doc.querySelector('.VPSidebar') === null
   ) {
     add('chrome', page, 'no sidebar')
-  }
-  if (doc.querySelector('.edit-link, .VPDocFooter .edit-info a[href*="edit"]') !== null) {
-    add('chrome', page, 'edit link')
   }
   if (doc.querySelector('[aria-label*="readcrumb" i], .breadcrumb, .breadcrumbs') !== null) {
     add('chrome', page, 'breadcrumbs')

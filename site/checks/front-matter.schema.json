@@ -15,6 +15,11 @@
       "minLength": 20,
       "maxLength": 200
     },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "The repository file the page shows, which its edit link opens."
+    },
     "layout": {
       "enum": ["doc", "page", "home", false]
     },

@@ -805,6 +805,7 @@ function skillPage(s: SkillRecord, extras: [string, string, string][]): string {
   return `---
 title: ${yamlStr(s.title)}
 description: ${yamlStr(s.description)}
+source: ${yamlStr(s.src)}
 outline: [2, 3]
 ${skillExtras(s)}---
 
@@ -959,7 +960,7 @@ function licensePage(): string {
   const text = readFileSync(join(REPO, 'LICENSE'), 'utf8').trim()
   const [heading = 'License', ...rest] = text.split(/\n\s*\n/u)
   const paras = rest.map((p) => sanitize(p.replaceAll(/\s*\n\s*/gu, ' ').trim(), 'LICENSE', false))
-  return `---\ntitle: License\ndescription: ${yamlStr(`ClawBio is released under the ${heading.trim()}.`)}\n---\n\n# License\n\nClawBio is released under the **${heading.trim()}**.\n\n${paras.join('\n\n')}\n`
+  return `---\ntitle: License\ndescription: ${yamlStr(`ClawBio is released under the ${heading.trim()}.`)}\nsource: LICENSE\n---\n\n# License\n\nClawBio is released under the **${heading.trim()}**.\n\n${paras.join('\n\n')}\n`
 }
 
 /**

@@ -8,6 +8,7 @@ cards1:
   - title: Integrate a Framework
     details: Connect your agent framework to ClawBio's registry, as Agent Skills or through the CLI. (Advanced · 20 min)
     link: /docs/contributing/framework-integration
+source: CONTRIBUTING.md
 ---
 
 <script setup lang="ts">

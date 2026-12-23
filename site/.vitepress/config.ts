@@ -228,6 +228,14 @@ export default defineConfig({
     nav,
     sidebar,
     socialLinks: [{ icon: 'github', link: facts.repo }],
+    // "Edit this page on GitHub", at the foot of a docs page: a page built from a repository file
+    // (front matter `source`) opens that file, any other its own Markdown. The function is
+    // serialised into the client bundle, so it must be self-contained.
+    editLink: {
+      pattern: ({ frontmatter, filePath }) =>
+        `https://github.com/marinated-tofu/ClawBio/edit/site-redesign/${(frontmatter['source'] as string | undefined) ?? `site/${filePath}`}`,
+      text: 'Edit this page on GitHub',
+    },
     search: { provider: 'local' },
     outline: { level: [2, 3] },
     footer: {

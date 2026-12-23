@@ -1,6 +1,7 @@
 ---
 title: Security policy
 description: Security principles and best practices for ClawBio skills
+source: SECURITY.md
 ---
 
 # Security policy
