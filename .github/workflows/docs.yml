@@ -49,7 +49,8 @@ jobs:
       - run: npm ci
       # The committed GitHub numbers (.vitepress/data/github-stats.json), so the root pages, and their
       # screenshots, do not change with every new star; pages.yml builds the deploy with live ones.
-      - run: npm run build
+      # Without its accessibility step: the browser and a11y-e2e jobs below run those checks.
+      - run: npm run build:quick
         env:
           SITE_LIVE_NUMBERS: "0"
       # The one build: the root pages and the docs (at docs/) in .vitepress/dist.
@@ -61,12 +62,12 @@ jobs:
           include-hidden-files: true # .well-known/agent-skills
           retention-days: 7
 
-  # axe-core (WCAG 2.2 A/AA) on every hand-written page, every root page + 12 skill pages at 390/1440 light/dark,
+  # axe-core (WCAG 2.2 A/AA) on every page of the site at 390/1440 light/dark,
   # every built page for console errors and failed requests, and the screenshot comparison.
   browser:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: docs
@@ -87,6 +88,8 @@ jobs:
           name: docs-dist
           path: docs/.vitepress/dist
       - name: Accessibility (axe-core)
+        env:
+          A11Y_SKILLS: "999" # every skill page, not a sample
         run: npm run test:a11y
       - name: Console, page errors and 4xx/5xx sweep
         if: success() || failure()

@@ -3,9 +3,9 @@
 //   1. generate      once: the generated pages, sidebars and facts the static gates read.
 //   2. static gates  in parallel: formatting, oxlint, Stylelint, markdownlint, front matter, cspell,
 //                    the design lint, the token check, the no-HTML check, the component check (at
-//                    most 26 components, each reused or with its reason, no page stylesheets) and vue-tsc; then
+//                    most 27 components, each reused or with its reason, no page stylesheets) and vue-tsc; then
 //                    ESLint and the unit tests, one at a time (they write files or need the memory).
-//   3. build         (check:all only) the whole site, as pages.yml builds it.
+//   3. build         (check:all only) the whole site; its accessibility step is among the gates below.
 //   4. output gates  (check:all only) in parallel: the browser and output checks on the build,
 //                    text parity with the old pages and the sidebar on every page but the listed ones.
 //                    DevTools (Lighthouse) runs alone after them, as performance scores measured
@@ -72,7 +72,9 @@ const cpus = os.availableParallelism()
 const staticJobs = Number(process.env['CHECK_JOBS'] ?? Math.max(2, cpus))
 // Each browser gate starts its own Chromium: half the CPUs keeps them from starving each other.
 const browserJobs = Number(process.env['CHECK_JOBS'] ?? Math.max(2, Math.floor(cpus / 2)))
-const width = Math.max(...[...STATIC, ...STATIC_SERIAL, ...OUTPUT, ...SERIAL, 'generate', 'build'].map((n) => n.length))
+const width = Math.max(
+  ...[...STATIC, ...STATIC_SERIAL, ...OUTPUT, ...SERIAL, 'generate', 'build:quick'].map((n) => n.length),
+)
 
 /** Writes `chunk` line by line, each line prefixed with the check's name. */
 function prefixer(name: string, out: NodeJS.WriteStream): (chunk: Buffer) => void {
@@ -130,7 +132,7 @@ if (generate.code === 0) {
   results.push(...(await pool(STATIC, staticJobs)), ...(await pool(STATIC_SERIAL, 1)))
 }
 if (!onlyStatic) {
-  const build = await run('build')
+  const build = await run('build:quick')
   results.push(build)
   if (build.code === 0) {
     results.push(...(await pool(OUTPUT, browserJobs)), ...(await pool(SERIAL, 1)))
@@ -139,7 +141,7 @@ if (!onlyStatic) {
 
 const failed = results.filter((r) => r.code !== 0)
 const ran = new Set(results.map((r) => r.name))
-const skipped = [...STATIC, ...STATIC_SERIAL, ...(onlyStatic ? [] : ['build', ...OUTPUT, ...SERIAL])].filter(
+const skipped = [...STATIC, ...STATIC_SERIAL, ...(onlyStatic ? [] : ['build:quick', ...OUTPUT, ...SERIAL])].filter(
   (n) => !ran.has(n),
 )
 process.stdout.write(`\n${'check'.padEnd(width)}  result   time\n${'-'.repeat(width + 16)}\n`)

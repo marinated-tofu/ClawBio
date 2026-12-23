@@ -10,6 +10,7 @@
     "predev": "npm run generate",
     "dev": "vitepress dev",
     "build": "node scripts/build.mts",
+    "build:quick": "node scripts/build.mts --quick",
     "preview": "vitepress preview --port 4173",
     "lint": "npm run generate && npm run lint:oxlint && npm run lint:eslint && npm run lint:style && npm run lint:md && npm run lint:frontmatter && npm run lint:spell",
     "lint:oxlint": "oxlint --deny-warnings --type-aware .",

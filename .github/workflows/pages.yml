@@ -7,7 +7,8 @@ name: Deploy site
 # docs at docs/ (base /docs/). The daily schedule keeps stars, forks, contributors and the Events page
 # (from Luma, with the LUMA_API_KEY secret) current. The repo's own docs/*.md sources are not served: the docs site renders them.
 
-# Every push to main deploys at once; docs.yml runs the site's checks on pull requests before that.
+# The build ends with the accessibility and end-to-end tests: if one fails, nothing is deployed and the site
+# stays as it was. docs.yml runs these and the site's other checks on pull requests before that.
 on:
   push:
     branches: [main]
@@ -25,7 +26,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: read
       pull-requests: read # merged-PR authors count as contributors
@@ -41,6 +42,10 @@ jobs:
           cache-dependency-path: docs/package-lock.json
 
       - run: npm ci
+        working-directory: docs
+
+      # The build checks its own pages in this browser.
+      - run: npx playwright install --with-deps chromium
         working-directory: docs
 
       # The one build (docs/scripts/build.mts): docs pages, VitePress at /docs/, the root pages

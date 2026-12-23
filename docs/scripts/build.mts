@@ -11,14 +11,19 @@
 //                    bench_runs/leaderboard.json and the GitHub API (.vitepress/data/).
 //   3. agent files   robots.txt and the agent-skills index in dist.
 //   4. redirects     the docs.clawbio.ai -> clawbio.ai/docs/ bundle in redirects-dist/.
-//   5. stage         the build, with the repository's img/ (and CNAME on clawbio.ai), into
+//   5. accessibility every hand-written page and a sample of skill pages against WCAG 2.2 AA (axe),
+//                    then the end-to-end tests (keyboard, screen reader names, zoom, what each
+//                    control does), in light and in dark. A failure stops the build, so nothing is
+//                    staged or deployed. Needs Playwright's Chromium (npx playwright install chromium).
+//   6. stage         the build, with the repository's img/ (and CNAME on clawbio.ai), into
 //                    .output/, symbolic links resolved (it fails if one is left).
 //
 // Environment: DOCS_BASE (docs base path; the site's base is it without docs/), SITE_PREVIEW=1 (no
 // CNAME, adds .nojekyll: a fork's gh-pages preview must not claim clawbio.ai), SITE_LIVE_NUMBERS=0
 // (the root pages use the committed GitHub numbers in .vitepress/data/github-stats.json instead of
-// the API). `--only <step>[,<step>]` runs just those steps (the ClawBio/docs cutover workflow runs
-// `--only redirects`, which needs nothing else).
+// the API). `--quick` (`npm run build:quick`) leaves out the accessibility step: for local work, and
+// for docs.yml, which runs those checks side by side. `--only <step>[,<step>]` runs just those steps
+// (the ClawBio/docs cutover workflow runs `--only redirects`, which needs nothing else).
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -97,12 +102,22 @@ const STEPS: Record<string, () => void> = {
   redirects: () => {
     step('redirects', node, ['.vitepress/scripts/redirects.mts'])
   },
+  accessibility: () => {
+    step('accessibility: WCAG 2.2 AA', node, ['checks/a11y.ts'])
+    step('accessibility: end-to-end tests', node, [
+      path.join(SITE, 'node_modules', '@playwright', 'test', 'cli.js'),
+      'test',
+      '-c',
+      'checks/e2e.config.ts',
+    ])
+  },
   stage: () => {
     stage(process.env['SITE_PREVIEW'] === '1')
   },
 }
 const onlyAt = process.argv.indexOf('--only')
-const selected = onlyAt === -1 ? Object.keys(STEPS) : (process.argv[onlyAt + 1] ?? '').split(',')
+const all = Object.keys(STEPS).filter((name) => name !== 'accessibility' || !process.argv.includes('--quick'))
+const selected = onlyAt === -1 ? all : (process.argv[onlyAt + 1] ?? '').split(',')
 for (const name of selected) {
   const run = STEPS[name]
   if (run === undefined) {

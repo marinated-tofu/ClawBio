@@ -9,7 +9,8 @@ MkDocs Material). The site is this folder: a Markdown file's path is its address
 ```sh
 npm ci
 npm run dev              # generate pages + dev server (http://localhost:5173/docs/)
-npm run build            # the whole site: see "One build" below (also `make site` at the root)
+npm run build            # the whole site, accessibility tests included: see "One build" below
+npm run build:quick      # the same without the accessibility tests (about a minute)
 npm run verify           # the static gates in parallel: format, lint, design tokens, typecheck, tests
 npm run check:all        # every gate: the static ones, the build, then the browser and output gates
 DOCS_BASE=/ npm run build  # docs at the root instead of /docs/
@@ -25,6 +26,7 @@ generate      .vitepress/scripts/generate.mts   one page per skill, from skills/
 vitepress     every page: the root pages (home/) and the docs, then the redirects  -> .vitepress/dist
 agent-files   robots.txt, agent-skills index    -> .vitepress/dist
 redirects     docs.clawbio.ai redirect bundle   -> redirects-dist/
+accessibility WCAG 2.2 AA and the end-to-end tests, light and dark; a failure stops the build
 stage         the build, with the repository's img/ and CNAME  -> .output/
 ```
 
@@ -64,7 +66,8 @@ in any page, code blocks included, and an unknown key fails the build.
 
 ## Look
 
-The theme reproduces clawbio.ai and docs.clawbio.ai; it adds no design of its own.
+The theme is VitePress' own with ClawBio's colours, type and components. Dark is the default; light is
+black on white with one green.
 
 ### Design tokens
 
@@ -80,29 +83,14 @@ aliases of other roles. Three checks keep it that way:
   palette or other roles, no two roles of a scheme share a value unless one aliases the other,
   every token is used, every `var(--cb-*)` is defined, and `@media` widths are the listed breakpoints.
 - `npm run lint:design` (ESLint): no raw colours or inline styles in components and scripts.
-  `.vitepress/theme/tokens.css` is the only file with raw colours: the clawbio.ai palette
-  (GitHub dark: `#0d1117`, `#161b22`, `#21262d`, `#30363d`, `#e6edf3`, `#8b949e`, green
-  `#3fb950`, blue `#58a6ff`) from the inline CSS of the former hand-written `index.html`,
-  `skills.html` and `benchmarks.html`, and docs.clawbio.ai's `stylesheets/clawbio.css`. `styles.css` maps it onto
-  VitePress: system font stack, 60px blurred nav, footer links and credit line, `.btn`-style
-  buttons, hero, tutorial and section cards, difficulty badges, admonitions and tables. The
-  catalogue follows `skills.html`; the benchmarks page follows `benchmarks.html`. Dark is the
-  default, as on both sites; the toggle gives docs.clawbio.ai's light scheme.
+  `.vitepress/theme/tokens.css` is the only file with raw colours.
 
-### Accessibility adjustments
+### Accessibility
 
-Only where the original fails WCAG 2.2 AA (text 4.5:1):
-
-| Where                                    | Before                         | After             |
-| ---------------------------------------- | ------------------------------ | ----------------- |
-| Light: links and accent (Material green) | `#4caf50` on `#fff` (2.8:1)    | `#1b5e20` (7.9:1) |
-| Dark: `.time-estimate`                   | `#6e7681` on `#161b22` (3.8:1) | `#8b949e` (5.6:1) |
-| Dark: advanced badge                     | `#f85149` on its tint (4.35:1) | `#ff7b72` (5.8:1) |
-| Dark: `.tutorial-card__step`             | `#484f58` on `#161b22` (2.1:1) | `#8b949e` (5.6:1) |
-| Light: beginner badge                    | `#16a34a` on `#dcfce7` (3.0:1) | `#166534` (6.5:1) |
-| Light: intermediate badge                | `#d97706` on `#fef3c7` (2.9:1) | `#92400e` (6.4:1) |
-| Light: advanced badge                    | `#dc2626` on `#fee2e2` (4.0:1) | `#b91c1c` (5.3:1) |
-| Light: event badge                       | `#2563eb` on `#dbeafe` (4.2:1) | `#1d4ed8` (5.5:1) |
+The site is held to WCAG 2.2 AA in light and in dark. `npm run build` stops when a page or an end-to-end
+test fails; `npm run test:cvd` checks the contrast of the colour roles, also as seen with colour
+blindness, and `npm run test:a11y-visual` adds IBM's checker with annotated pictures. On a pull request
+`docs.yml` scans every page.
 
 ## Deployment
 
@@ -110,7 +98,7 @@ Only where the original fails WCAG 2.2 AA (text 4.5:1):
   `npm run build` with `DOCS_BASE=/docs/` and live GitHub numbers, and deploys `docs/.output` with
   GitHub Pages ("GitHub Actions" source). `docs.yml` runs the site's checks on pull requests. The
   redirect bundle is uploaded as the `docs-clawbio-ai-redirects` artifact.
-- **Previews on a fork**: `DOCS_BASE=/<repo>/docs/ SITE_PREVIEW=1 npm run build`, then push
+- **Previews on a fork**: `DOCS_BASE=/<repo>/docs/ SITE_PREVIEW=1 npm run build:quick`, then push
   `.output/` to the fork's gh-pages.
 
 ### Cutover
