@@ -166,12 +166,12 @@
   border-radius: var(--cb-radius-sm);
   font-weight: var(--cb-weight-title);
   text-decoration: none;
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
+  color: var(--cb-on-action);
+  background: var(--cb-action);
 }
 
 .card .links .main:hover {
-  background: var(--cb-accent-hover);
+  background: var(--cb-action-hover);
 }
 
 /* tiles of three sizes that fill four columns, the drawing over the words */

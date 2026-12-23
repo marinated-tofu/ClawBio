@@ -39,8 +39,9 @@ figure {
 }
 
 i {
-  border: var(--cb-border-width-2) solid var(--theme, var(--cb-accent));
-  background: var(--theme, var(--cb-accent));
+  border: var(--cb-border-width-2) solid;
+  color: var(--theme, var(--cb-accent));
+  background: currentcolor;
 }
 
 figcaption i {
@@ -57,6 +58,7 @@ figcaption i {
 }
 
 .dim .squares i {
+  color: color-mix(in srgb, var(--theme) var(--cb-dim-hue), var(--cb-idle));
   opacity: var(--cb-dim);
 }
 

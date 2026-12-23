@@ -69,6 +69,13 @@ const TEXT_PAIRS: [fg: string, bg: string][] = [
   ['--cb-text-muted', '--cb-bg-alt'],
   ['--cb-link', '--cb-bg-alt'],
   ['--cb-link', '--cb-bg-3'],
+  ['--cb-link', '--cb-bg-2'],
+  ['--cb-accent', '--cb-accent-soft'],
+  ['--cb-on-accent', '--cb-accent'],
+  ['--cb-on-action', '--cb-action'],
+  ['--cb-on-action', '--cb-action-hover'],
+  ['--cb-on-band', '--cb-band'],
+  ['--cb-theme-lab', '--cb-bg'],
 ]
 
 /** Shapes that carry a picture, a control or a line of the art: 3:1 (WCAG 2.2, non-text contrast). */
@@ -79,6 +86,13 @@ const SHAPE_PAIRS: [fg: string, bg: string][] = [
   ['--cb-crown', '--cb-bg-2'],
   ['--cb-helix-2', '--cb-bg'],
   ['--cb-helix-3', '--cb-bg'],
+]
+
+/** Light mode only: in the dark these are quiet texture behind something brighter. */
+const LIGHT_SHAPE_PAIRS: [fg: string, bg: string][] = [
+  ['--cb-helix-1', '--cb-bg'],
+  ['--cb-accent-line', '--cb-bg-alt'],
+  ['--cb-idle', '--cb-bg-alt'],
 ]
 
 interface CvdResult {
@@ -126,7 +140,7 @@ function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   for (const [fg, bg] of TEXT_PAIRS) {
     pair(fg, bg)
   }
-  for (const [fg, bg] of SHAPE_PAIRS) {
+  for (const [fg, bg] of [...SHAPE_PAIRS, ...(scheme === 'light' ? LIGHT_SHAPE_PAIRS : [])]) {
     pair(fg, bg, MIN_SHAPE_CONTRAST)
   }
   return { scheme, distances, contrasts }

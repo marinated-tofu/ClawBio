@@ -55,12 +55,12 @@
   --vp-code-bg: var(--cb-bg-2);
   --vp-code-color: var(--cb-text);
   --vp-code-copy-code-bg: var(--cb-bg-3);
-  --vp-button-brand-bg: var(--cb-accent);
-  --vp-button-brand-text: var(--cb-on-accent);
-  --vp-button-brand-hover-bg: var(--cb-accent-hover);
-  --vp-button-brand-hover-text: var(--cb-on-accent);
-  --vp-button-brand-active-bg: var(--cb-accent-hover);
-  --vp-button-brand-active-text: var(--cb-on-accent);
+  --vp-button-brand-bg: var(--cb-action);
+  --vp-button-brand-text: var(--cb-on-action);
+  --vp-button-brand-hover-bg: var(--cb-action-hover);
+  --vp-button-brand-hover-text: var(--cb-on-action);
+  --vp-button-brand-active-bg: var(--cb-action-hover);
+  --vp-button-brand-active-text: var(--cb-on-action);
   --vp-button-alt-bg: transparent;
   --vp-button-alt-text: var(--cb-text);
   --vp-button-alt-border: var(--cb-border);
@@ -621,6 +621,9 @@
 }
 
 .cb-section {
+  /* a card is white in light mode, told from the ground by its line */
+  --cb-bg-2: var(--cb-raised);
+
   margin-top: 0;
   padding: var(--cb-space-section) max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));
   border-top: var(--cb-border-width) solid var(--cb-bg-3);
@@ -632,9 +635,6 @@
 }
 
 .cb-section:nth-of-type(odd) {
-  /* on this ground a card is white in light mode, so it stands out */
-  --cb-bg-2: var(--cb-raised);
-
   background: var(--cb-bg-alt);
 }
 
@@ -810,19 +810,19 @@
   color: var(--cb-warn);
 }
 
-/* a band to act on: the accent as its ground */
+/* a band to act on: green in dark mode, black in light */
 .cb-section.cb-call {
-  --vp-button-brand-bg: var(--cb-on-accent);
+  --vp-button-brand-bg: var(--cb-on-band);
   --vp-button-brand-text: var(--cb-text);
-  --vp-button-brand-hover-bg: var(--cb-on-accent);
+  --vp-button-brand-hover-bg: var(--cb-on-band);
   --vp-button-brand-hover-text: var(--cb-text);
-  --vp-button-alt-text: var(--cb-on-accent);
-  --vp-button-alt-border: var(--cb-on-accent);
-  --vp-button-alt-hover-text: var(--cb-on-accent);
-  --vp-button-alt-hover-border: var(--cb-on-accent);
+  --vp-button-alt-text: var(--cb-on-band);
+  --vp-button-alt-border: var(--cb-on-band);
+  --vp-button-alt-hover-text: var(--cb-on-band);
+  --vp-button-alt-hover-border: var(--cb-on-band);
 
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
+  color: var(--cb-on-band);
+  background: var(--cb-band);
 }
 
 .vp-doc .cb-call > h2 {
@@ -832,8 +832,8 @@
 
 /* the proof: the same ground, one column */
 .cb-section.cb-proof {
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
+  color: var(--cb-on-band);
+  background: var(--cb-band);
 }
 
 .vp-doc .cb-proof :is(h2, a, a:hover) {
@@ -934,13 +934,13 @@
   border-radius: var(--cb-radius-sm);
   font-size: var(--cb-font-size-14);
   font-weight: var(--cb-weight-title);
-  color: var(--cb-on-accent);
+  color: var(--cb-on-action);
   opacity: 1;
-  background: var(--cb-accent);
+  background: var(--cb-action);
 }
 
 .vp-doc .cb-editor .vp-code-group:has(+ p) button.copy:hover {
-  background: var(--cb-accent-hover);
+  background: var(--cb-action-hover);
 }
 
 .vp-doc .cb-editor .vp-code-group:has(+ p) button.copy::before {

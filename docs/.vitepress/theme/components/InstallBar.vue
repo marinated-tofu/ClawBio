@@ -132,8 +132,8 @@ onBeforeUnmount(() => {
   padding: var(--cb-space-8) var(--cb-space-16);
   font-size: var(--cb-font-size-14);
   font-weight: var(--cb-weight-title);
-  color: var(--cb-on-accent);
-  background: var(--cb-accent);
+  color: var(--cb-on-action);
+  background: var(--cb-action);
 }
 
 /* both words take the same place, so the button keeps its size */
@@ -151,6 +151,6 @@ onBeforeUnmount(() => {
 }
 
 .copy:hover {
-  background: var(--cb-accent-hover);
+  background: var(--cb-action-hover);
 }
 </style>
