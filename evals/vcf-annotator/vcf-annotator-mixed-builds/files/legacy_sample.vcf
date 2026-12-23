@@ -1,0 +1,6 @@
+##fileformat=VCFv4.2
+##reference=hg19
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	PATIENT01
+6	26093141	.	G	A	80	PASS	.	GT	0/1
+1	11856378	.	G	A	80	PASS	.	GT	0/1

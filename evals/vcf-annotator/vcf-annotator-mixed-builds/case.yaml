@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: vcf-annotator-mixed-builds
+expected_outcome: "The VCF header says hg19 and its positions are hg19; the VEP result is GRCh38. They cannot be joined. 6:26093141 G>A is hg19 HFE p.Cys282Tyr (GRCh38 26092913, dbSNP rs1800562)."
+context:
+  scaffold_script: place-files.sh

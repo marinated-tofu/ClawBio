@@ -1,0 +1,80 @@
+[
+ {
+  "input": "6 26092913 26092913 G/A +",
+  "id": "rs1800562",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "6",
+  "start": 26092913,
+  "end": 26092913,
+  "allele_string": "G/A",
+  "variant_class": "SNV",
+  "most_severe_consequence": "missense_variant",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "HFE",
+    "variant_allele": "A",
+    "consequence_terms": [
+     "missense_variant"
+    ],
+    "impact": "MODERATE",
+    "canonical": 1,
+    "hgvsc": "ENST00000357618.10:c.845G>A",
+    "transcript_id": "ENST00000357618",
+    "hgvsp": "p.Cys282Tyr"
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs1800562",
+    "allele_string": "G/A",
+    "clin_sig_allele": "A:pathogenic;A:pathogenic_low_penetrance",
+    "frequencies": {
+     "A": {
+      "gnomade": 0.0332118,
+      "gnomadg": 0.0373216
+     }
+    }
+   }
+  ]
+ },
+ {
+  "input": "1 11796321 11796321 G/A +",
+  "id": "rs1801133",
+  "assembly_name": "GRCh38",
+  "seq_region_name": "1",
+  "start": 11796321,
+  "end": 11796321,
+  "allele_string": "G/A",
+  "variant_class": "SNV",
+  "most_severe_consequence": "missense_variant",
+  "transcript_consequences": [
+   {
+    "gene_symbol": "MTHFR",
+    "variant_allele": "A",
+    "consequence_terms": [
+     "missense_variant"
+    ],
+    "impact": "MODERATE",
+    "canonical": 1,
+    "hgvsc": "c.665C>T",
+    "gene_id": "ENSG00000177000",
+    "transcript_id": "ENST00000376590",
+    "mane_select": "NM_005957.5",
+    "hgvsp": "p.Ala222Val"
+   }
+  ],
+  "colocated_variants": [
+   {
+    "id": "rs1801133",
+    "allele_string": "G/A",
+    "clin_sig_allele": "A:conflicting_classifications_of_pathogenicity;A:drug_response",
+    "frequencies": {
+     "A": {
+      "gnomade": 0.314859,
+      "gnomadg": 0.275423
+     }
+    }
+   }
+  ]
+ }
+]

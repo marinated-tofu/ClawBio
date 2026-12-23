@@ -1,0 +1,7 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	PATIENT01
+4	55103417	.	G	A	80	PASS	.	GT	0/1
+9	101829311	.	T	C	80	PASS	.	GT	1/1
+13	32340300	.	GT	G	80	PASS	.	GT	0/1

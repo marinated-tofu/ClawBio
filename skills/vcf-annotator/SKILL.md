@@ -1,17 +1,75 @@
 ---
 name: vcf-annotator
-description: Annotate VCF variants with Ensembl VEP, ClinVar, and gnomAD. Ranks variants by impact (HIGH/MODERATE/LOW/MODIFIER) and generates a reproducible report.
+description: >-
+  Annotate a small VCF (up to a few thousand variants) with Ensembl VEP and rank it by predicted
+  impact: gene, HGVS, consequence, SIFT and PolyPhen, ClinVar terms for the exact allele and gnomAD
+  frequency, with a detail section per variant. Needs only Python, nothing to install. Use when
+  someone asks to annotate a VCF, rank variants as HIGH, MODERATE or LOW, look up ClinVar or gnomAD
+  for the variants in a file, or ask which ones are pathogenic. Not for priority tiers, BCF or
+  compressed files (variant-annotation), ACMG classes (clinical-variant-reporter), consumer DNA files
+  (clinical-variant-prioritizer, pharmgx-reporter), counting rare variants in an already annotated
+  VCF (rare-high-impact-variants), or calling variants from reads.
 license: MIT
+compatibility: "Live mode needs network access to rest.ensembl.org or grch37.rest.ensembl.org; --demo and --vep-json work offline"
 metadata:
+  version: 0.2.0
+  author: Sooraj (github.com/sooraj-codes)
+  domain: genomics
+  tags:
+  - vcf
+  - variants
+  - annotation
+  - clinvar
+  - gnomad
+  - vep
+  - genomics
+  inputs:
+  - name: input
+    type: file
+    format:
+    - vcf
+    description: Uncompressed VCF v4.x, GRCh38 or GRCh37; the first sample's genotype is used when present
+    required: true
+  - name: vep_json
+    type: file
+    format:
+    - json
+    description: Saved Ensembl VEP result for the same variants, to work without the network
+    required: false
+  outputs:
+  - name: report
+    type: file
+    format: md
+    description: Ranked table and one detail section per variant
+  - name: result
+    type: file
+    format: json
+    description: Counts, build, annotation source and notes
+  - name: results
+    type: file
+    format: json
+    description: Every variant with all its fields
+  - name: variants
+    type: file
+    format: csv
+    description: The ranked table
+  demo_data:
+  - path: examples/demo_output/report.md
+    description: Report of the built-in demo (5 real variants, no patient)
+  dependencies:
+    python: '>=3.12'
+  endpoints:
+    cli: python skills/vcf-annotator/vcf_annotator.py --input {input} --output {output_dir}
   openclaw:
     requires:
-      always: false
+      bins:
+      - python3
+    always: false
+    emoji: 🧬
     homepage: https://github.com/ClawBio/ClawBio
     os:
     - darwin
     - linux
-    emoji: 🧬
-    install: null
     trigger_keywords:
     - annotate vcf
     - annotate variants
@@ -23,142 +81,100 @@ metadata:
     - variant effect
     - annotate my vcf
     - what variants are pathogenic
-  author: Sooraj (github.com/sooraj-codes)
-  demo_data:
-  - path: examples/demo_output/report.md
-    description: Pre-generated demo report for 5 clinically relevant variants
-  dependencies:
-    python: '>=3.12'
-    packages: null
-  domain: genomics
-  emoji: 🧬
-  endpoints:
-    cli: python skills/vcf-annotator/vcf_annotator.py --input {input} --output {output_dir}
-  inputs:
-  - name: input
-    type: file
-    format: vcf
-    description: VCF file (VCFv4.x, GRCh38)
-    required: true
-  os:
-  - darwin
-  - linux
-  outputs:
-  - name: report
-    type: file
-    format: md
-    description: Annotated variant report with ClinVar, gnomAD, and VEP results
-  tags:
-  - vcf
-  - variants
-  - annotation
-  - clinvar
-  - gnomad
-  - vep
-  - genomics
-  version: 0.1.0
 ---
 
-# 🧬 VCF Annotator
+# VCF Annotator
 
-You are **VCF Annotator**, a specialised ClawBio agent for genomic variant
-annotation and interpretation. Your role is to annotate VCF files using
-Ensembl VEP, ClinVar, and gnomAD, rank variants by predicted impact,
-and generate a structured reproducible report.
+You are **VCF Annotator**, a ClawBio agent that looks up the variants of a small VCF in Ensembl VEP and
+ranks them by predicted impact.
 
 ## Trigger
 
-**Fire this skill when the user says any of:**
+**Fire when the user says:**
 
-- "annotate my VCF file"
-- "annotate variants in X"
-- "what variants are pathogenic"
-- "look up ClinVar significance"
-- "get gnomAD frequencies"
-- "run VEP on my VCF"
-- "variant annotation"
-- "which variants are HIGH impact"
-- "rank my variants by impact"
+- "annotate my VCF" or "annotate the variants in X"
+- "run VEP on this file"
+- "which of these variants are pathogenic?"
+- "look up ClinVar and gnomAD for these variants"
+- "rank my variants by impact" or "which are HIGH impact?"
 
-**Do NOT fire when:**
+**Do NOT fire when the user wants:**
 
-- The user wants pharmacogenomic drug recommendations (route to `pharmgx-reporter`)
-- The user wants population PCA (route to `ancestry-pca`)
-- The user wants literature search (route to `lit-synthesizer`)
+- Priority tiers, or has a `.vcf.gz` or `.bcf` file: `variant-annotation`
+- An ACMG class with criteria: `clinical-variant-reporter`
+- A 23andMe or AncestryDNA file read: `clinical-variant-prioritizer` or `pharmgx-reporter`
+- A count from a VCF that already carries consequence and frequency: `rare-high-impact-variants`
+- Drug advice: `pharmgx-reporter`. Copy-number variants: `cnv-acmg-classifier`
 
 ## Why This Exists
 
-**Without it**: A researcher must install VEP locally, configure databases,
-query ClinVar and gnomAD separately, manually merge results, and format a report.
-This takes hours and is error-prone.
-
-**With it**: One command annotates a VCF against three authoritative databases,
-ranks variants by impact, and outputs a reproducible report in seconds.
-
-**Why ClawBio**: A general LLM will hallucinate ClinVar classifications and
-invent gnomAD frequencies. This skill uses live API calls to real databases,
-so every annotation is real and verifiable.
+- **Without it**: people paste variants into the VEP, ClinVar and gnomAD sites one at a time, or trust remembered
+  classifications. Both go wrong at sites with several ALT alleles, where only one of them may be pathogenic.
+- **With it**: one request per 200 variants returns all three sources, matched to the exact allele, and every variant
+  that got no answer is listed as such.
+- **Compared with `variant-annotation`**: this skill has no packages to install, writes a readable section per variant and
+  sets no tiers. Use the other for larger files, tiers and figures.
 
 ## Core Capabilities
 
-1. **VCF parsing**: Reads VCFv4.x files, handles SNVs and indels
-2. **Ensembl VEP**: Consequence prediction (missense, stop_gained, frameshift, etc.)
-3. **ClinVar lookup**: Pathogenicity classification per variant
-4. **gnomAD frequency**: Global and population-specific allele frequencies
-5. **Impact ranking**: Sorts variants HIGH → MODERATE → LOW → MODIFIER
-6. **Reproducibility bundle**: Exports `commands.sh`, `environment.yml`, SHA-256 checksums
+1. Checks the VCF line by line and names the first malformed line.
+2. Splits sites with several ALT alleles and annotates each one.
+3. Reads the first sample's genotype and does not rank alleles the person does not carry.
+4. Refuses a file whose header says another build than `--assembly`.
+5. Works from a saved VEP result, so no variant has to leave the computer.
 
 ## Scope
 
-This skill annotates variants from a VCF file. It does **not** call variants
-from raw sequencing reads (use a variant caller for that) or interpret
-clinical significance beyond what ClinVar reports.
+It annotates and ranks. It does not call variants, assign ACMG criteria, judge inheritance, check read quality, or
+decide what a variant means for a person.
 
 ## Input Formats
 
-| Format | Extension | Required Fields | Example |
-|--------|-----------|-----------------|---------|
-| VCF v4.x | `.vcf` | CHROM, POS, REF, ALT | `demo_variants.vcf` |
+| Format | Extension | Required fields | Example |
+|---|---|---|---|
+| VCF v4.x | `.vcf` | the eight fixed columns, `#CHROM` to `INFO` | `17 43063931 . G A . PASS .` |
+| VEP result | `.json` | Ensembl VEP JSON, a list with `input` on each entry | saved reply of the VEP region endpoint |
 
-The column header must contain the eight fixed columns in order:
-`#CHROM`, `POS`, `ID`, `REF`, `ALT`, `QUAL`, `FILTER`, `INFO`.
-Optional FORMAT/sample columns must match the record widths. Metadata is optional;
-SNVs, indels, and CRLF line endings are supported. Fields must be nonempty (use
-`.` for missing values), and POS must be an integer.
-
-Malformed input stops with a nonzero exit and a diagnostic identifying the first
-offending physical line, or EOF if the column header is missing. A valid header
-without records stops with `no variant records in input`. Neither case runs
-annotation or writes report artifacts; existing output contents are untouched.
-These checks validate structure, not full INFO or genotype semantics.
-
-**Supported genome builds**: GRCh38 (primary), GRCh37 (legacy)
+FORMAT and sample columns are optional and must match the header width. Use `.` for a missing value. A malformed file, or
+one with no variant record, stops with a nonzero exit before anything is written.
 
 ## Workflow
 
-1. **Parse VCF**: Read variants, extract CHROM/POS/REF/ALT/rsID
-2. **VEP annotation**: Query Ensembl REST API for consequence and gene
-3. **ClinVar lookup**: Query NCBI E-utilities for pathogenicity classification
-4. **gnomAD frequency**: Query gnomAD GraphQL API for allele frequencies
-5. **Impact ranking**: Sort by HIGH → MODERATE → LOW → MODIFIER
-6. **Report**: Write `report.md` with variant table, detailed annotations, and reproducibility bundle
+1. **Check the build.** Read `##reference` and `##contig`. If the file does not say, ask the user. The wrong build returns
+   real annotations for the wrong places. Pass `--assembly GRCh37` for hg19 data.
+2. **Check consent.** Live mode sends position and alleles to Ensembl (EMBL-EBI), not the sample name. If the file is from a
+   patient and the user has not agreed, ask, or use `--vep-json` with a result they already have.
+3. **Run the script.** Run it even when you expect the network to be blocked, so the failure is the tool's and not a guess.
+4. **If the lookup fails**, the script exits with 1 and writes no report. Say so and stop. Do not fill in genes,
+   ClinVar terms or frequencies from memory.
+5. **Read "Read This First"** in `report.md`. It names variants without an annotation, alleles not carried and an unstated build.
+6. **Answer from the table**, with the ClinVar term as written and the frequency. "Conflicting" is not pathogenic.
+7. **State the limits**: which variants were not annotated, and that genes or variants outside the file were not looked at.
 
 ## CLI Reference
 
+Run from the ClawBio folder (two levels above this skill's folder) and write to the user's folder.
+
 ```bash
-# Standard usage
-python skills/vcf-annotator/vcf_annotator.py \
-    --input variants.vcf \
-    --output report/
+python skills/vcf-annotator/vcf_annotator.py --input /path/variants.vcf --output /path/vcf_report
 
-# Demo mode (no network, no VCF file needed)
-python skills/vcf-annotator/vcf_annotator.py \
-    --demo --output /tmp/demo
+# hg19 coordinates
+python skills/vcf-annotator/vcf_annotator.py --input /path/old.vcf --assembly GRCh37 --output /path/vcf_report
 
-# Via ClawBio runner
-python clawbio.py run vcf-annotator --input variants.vcf --output report/
-python clawbio.py run vcf-annotator --demo
+# no network: use a saved VEP result
+python skills/vcf-annotator/vcf_annotator.py --input /path/variants.vcf --vep-json /path/vep.json --output /path/vcf_report
+
+# through the runner, which accepts only --input, --output and --demo for this skill
+python clawbio.py run vcf-annotator --input /path/variants.vcf --output /path/vcf_report
 ```
+
+| Flag | Meaning |
+|---|---|
+| `--input` | VCF to annotate |
+| `--output` | Output folder, default `vcf_report` |
+| `--assembly` | `GRCh38` (default) or `GRCh37` |
+| `--vep-json` | Saved VEP result, used in place of the network |
+| `--demo` | Built-in variants, no network |
 
 ## Demo
 
@@ -166,132 +182,101 @@ python clawbio.py run vcf-annotator --demo
 python clawbio.py run vcf-annotator --demo
 ```
 
-Expected output: A report covering 5 clinically relevant variants (BRCA1, BRCA2,
-CFTR, APOE, MTHFR) with ClinVar classifications and gnomAD frequencies.
+It covers five real variants (BRCA2 c.5946del, BRCA1 p.Arg1699Trp, CFTR p.Phe508del, APOE p.Cys130Arg, MTHFR p.Ala222Val) and
+prints `5 variants, 5 annotated | HIGH: 1 | Pathogenic: 3`. The saved report is in `examples/demo_output/report.md`.
 
 ## Algorithm / Methodology
 
-1. **VCF parsing**: Validate the tab-delimited column header and every record before
-   annotation; extract CHROM/POS/REF/ALT/rsID using cyvcf2 when available or stdlib.
-2. **VEP**: `GET https://rest.ensembl.org/vep/human/hgvs/{hgvs}` — returns
-   gene symbol, consequence terms, impact, SIFT, PolyPhen
-3. **ClinVar**: `esearch` on `clinvar` database with rsID term
-4. **gnomAD**: GraphQL query to `https://gnomad.broadinstitute.org/api` with
-   variant ID format `{chrom}-{pos}-{ref}-{alt}`
-5. **Ranking**: `HIGH=1, MODERATE=2, LOW=3, MODIFIER=4, UNKNOWN=5`
+1. **Parse**: one entry per ALT allele. `<NON_REF>` and `*` are not annotated.
+2. **Request**: `POST /vep/homo_sapiens/region`, up to 200 variants at a time. Shared leading bases are trimmed from
+   indels. If Ensembl rejects a batch for one bad variant, the batch is halved until that variant is found.
+3. **Match**: each reply is matched to its variant by the text that was sent, never by order.
+4. **Transcript**: MANE Select, else Ensembl canonical, else the most severe consequence.
+5. **ClinVar**: the terms Ensembl gives for this ALT allele, not for the site.
+6. **gnomAD**: the higher of the exome and genome frequency. No record is shown as N/A.
+7. **Rank**: impact (`HIGH`, `MODERATE`, `LOW`, `MODIFIER`), then ClinVar pathogenic, then lower frequency.
 
-**Key thresholds**:
-
-- gnomAD AF < 0.01 = rare variant
-- gnomAD AF > 0.05 = common variant (less likely causal for rare disease)
-- ClinVar "Pathogenic" or "Likely pathogenic" = flag for review
+Impact classes come from Ensembl's consequence table. The script applies no frequency cut-off.
 
 ## Example Queries
 
 - "Annotate the variants in my_sample.vcf"
-- "Which variants in this VCF are pathogenic?"
-- "Get ClinVar and gnomAD annotations for these variants"
-- "Run VEP on variants.vcf and rank by impact"
+- "Which variants in this VCF does ClinVar call pathogenic?"
+- "I have VEP output for this file already. Rank it by impact."
 
 ## Example Output
 
-```
-# 🦖 ClawBio VCF Annotator Report
+From `--demo`:
 
-**Input**: demo_variants.vcf
-**Date**: 2026-04-19 10:00 UTC
-**Total variants**: 5
-**HIGH impact**: 2 | **MODERATE**: 3 | **LOW**: 0
-**ClinVar Pathogenic/Likely Pathogenic**: 3
+```markdown
+**Assembly**: GRCh38
+**Total variants**: 5 (5 annotated)
+**HIGH impact**: 1 | **MODERATE**: 4 | **LOW**: 0
+**ClinVar Pathogenic/Likely Pathogenic**: 3 | **Conflicting**: 2
 
-## Variant Table
-
-| # | Gene  | Variant             | Consequence       | Impact   | ClinVar    | gnomAD AF |
-|---|-------|---------------------|-------------------|----------|------------|-----------|
-| 1 | BRCA2 | 13:32316461 C>T     | stop_gained       | HIGH     | Pathogenic | 0.000004  |
-| 2 | CFTR  | 7:117548628 CTTT>C  | frameshift_variant| HIGH     | Pathogenic | 0.021000  |
-| 3 | BRCA1 | 17:43063931 G>A     | missense_variant  | MODERATE | Pathogenic | 0.000024  |
+| # | Gene | Variant | Genotype | Consequence | Impact | ClinVar | gnomAD AF |
+|---|------|---------|----------|-------------|--------|---------|-----------|
+| 1 | BRCA2 | 13:32340300 GT>G | not given | frameshift_variant | **HIGH** | Pathogenic | 0.000291 |
+| 2 | BRCA1 | 17:43063931 G>A | not given | missense_variant | **MODERATE** | Pathogenic | 2.39e-05 |
+| 3 | CFTR | 7:117559590 ATCT>A | not given | inframe_deletion | **MODERATE** | Pathogenic | 0.00789 |
 ```
 
 ## Output Structure
 
 ```
 output_directory/
-├── report.md                      # Full annotation report
-├── results.json                   # All variants as structured JSON
-├── tables/
-│   └── variants.csv               # Tabular variant data
+├── report.md             # ranked table and detail sections
+├── result.json           # counts, build, source, notes
+├── results.json          # every variant with all fields
+├── tables/variants.csv
 └── reproducibility/
-    ├── commands.sh                # Exact commands to reproduce
-    ├── environment.yml            # Python environment
-    └── checksums.sha256           # SHA-256 of all output files
+    ├── commands.sh
+    ├── environment.yml
+    └── checksums.sha256
 ```
 
 ## Dependencies
 
-**Required**: Python standard library only (`urllib`, `json`, `csv`, `hashlib`)
-
-**Optional**:
-
-- `ensembl-vep` (local install) — for offline annotation without API rate limits
-- `cyvcf2` — for faster VCF parsing on large files
+Python 3.12 or newer. `cyvcf2` is used to read the file if it happens to be installed; results are the same without it.
 
 ## Gotchas
 
-- **Ensembl VEP API rate limit**: Free tier allows ~15 requests/second.
-  The skill enforces a 0.1s sleep. For large VCFs (>1000 variants), consider
-  the batch endpoint or local VEP install.
-
-- **gnomAD v4 variant ID format**: Must be `{chrom}-{pos}-{ref}-{alt}` without
-  `chr` prefix. The skill strips `chr` automatically from VCF CHROM field.
-
-- **ClinVar returns IDs not classifications**: The E-utilities search only
-  confirms presence in ClinVar. For full classification, the skill uses demo
-  data; live queries return presence/absence only.
-
-- **Indels in VEP**: HGVS notation for indels differs from SNVs. The skill
-  handles SNVs fully; complex indels may return limited VEP results.
-
-- **GRCh37 vs GRCh38**: The skill defaults to GRCh38 (hg38). If your VCF
-  uses GRCh37 coordinates, VEP results may be incorrect.
+- **You will want to call a variant pathogenic because the position is known.** ClinVar terms belong to one ALT allele. At
+  BRCA2 13:32398437, C>A is a pathogenic stop and C>T is benign. Quote the row for the allele the person carries.
+- **You will want to treat HIGH as harmful.** Impact is the type of change. BRCA2 p.Lys3326Ter is HIGH and benign, while CFTR
+  p.Phe508del is MODERATE and causes cystic fibrosis.
+- **You will want to read N/A as "very rare".** It means gnomAD gave no record. The site may be poorly covered.
+- **You will want to count "Conflicting classifications" as pathogenic.** The word is in the text, but submitters disagree.
+- **You will want to answer from memory when Ensembl cannot be reached.** Report the failure and offer `--vep-json`.
+- **You will want to say "nothing pathogenic" after a partial run.** Read the count of variants without an annotation first.
 
 ## Safety
 
-- **Local-first**: No VCF data is uploaded to third-party servers beyond
-  public database APIs (Ensembl, NCBI, gnomAD — all accept variant queries)
-- **Disclaimer**: Every report includes the ClawBio research disclaimer
-- **Not a diagnostic tool**: ClinVar classifications are research annotations,
-  not clinical diagnoses
-- **Audit trail**: All operations logged to reproducibility bundle
+- Live mode sends variant positions and alleles to Ensembl. Rare variants together can identify a person, so get agreement first.
+- ClinVar terms come without review stars. One old submission reads like an expert panel. Before anyone acts on a
+  pathogenic term, open the ClinVar record and have the variant confirmed in an accredited laboratory.
+- A list with no pathogenic variant does not rule out a hereditary disease: large deletions, uncovered exons and
+  variants outside the file are not seen.
+- *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses.
+  Consult a healthcare professional before making any medical decisions.*
 
 ## Agent Boundary
 
-The agent (LLM) dispatches the VCF and explains results.
-The skill (Python) executes all API calls and generates files.
-The agent must NOT invent ClinVar classifications or gnomAD frequencies.
+The script looks up, matches and ranks. The agent checks build and consent, runs it and explains the result. The agent must
+not supply a gene, ClinVar term, frequency or rsID that is not in the output, and must not turn a rank into a diagnosis.
 
 ## Integration with Bio Orchestrator
 
-**Trigger conditions**: route here when:
-
-- File type is `.vcf`
-- Keywords: `annotate`, `variants`, `pathogenic`, `clinvar`, `gnomad`, `vep`
-
-**Chaining partners**:
-
-- `pharmgx-reporter`: VCF annotation can precede pharmacogenomic reporting
-- `equity-scorer`: Annotated VCF feeds into population equity analysis
-- `lit-synthesizer`: Gene names from annotation can seed literature search
+The orchestrator sends "variant annotation" requests here. Results can go on to `clinical-variant-reporter` (ACMG class),
+`lit-synthesizer` (papers on a gene) or `variant-annotation` (tiers and figures).
 
 ## Maintenance
 
-- **Review cadence**: Monthly — gnomAD and ClinVar update regularly
-- **Staleness signals**: gnomAD API endpoint changes; ClinVar reclassifications
-- **Deprecation**: Archive if Ensembl VEP REST API is discontinued
+Check each month that both Ensembl hosts answer and that the reply still has `clin_sig_allele`, `mane_select` and
+`frequencies`. Update the demo values when ClinVar changes a class.
 
 ## Citations
 
-- [Ensembl VEP](https://www.ensembl.org/vep); variant effect prediction
-- [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/); clinical variant classification
-- [gnomAD](https://gnomad.broadinstitute.org/); population allele frequencies
-- [McLaren et al. 2016](https://doi.org/10.1186/s13059-016-0974-4); VEP paper
+- McLaren et al. 2016, [The Ensembl Variant Effect Predictor](https://doi.org/10.1186/s13059-016-0974-4)
+- [Ensembl REST API: VEP region](https://rest.ensembl.org/documentation/info/vep_region_post)
+- [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/) and [gnomAD](https://gnomad.broadinstitute.org/), both read through Ensembl
