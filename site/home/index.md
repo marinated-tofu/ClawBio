@@ -216,13 +216,8 @@ Other editors: copy or symlink the skill folders you need into `~/.agents/skills
 - **Local-first**. No server, no hosted endpoint, by design
 - **New in [v0.7.0](/releases/v0.7.0/)**: the library installs as a Claude Code plugin or plain Agent Skills, and the headline skills write SHA-256 reproducibility bundles.
 
-::: warning MCP server deprecated
-The MCP server introduced in v0.6.0 is **deprecated as of v0.7.0 and will be removed in v0.8.0**. Existing `clawbio mcp` configurations keep working until then and print a notice on start. [Why, and how to migrate.](/docs/reference/mcp)
-:::
-
 [What is new in v0.7.0](/releases/v0.7.0/){.md-button .md-button--primary}
 [Release notes](https://github.com/ClawBio/ClawBio/releases/tag/v0.7.0){.md-button}
-[MCP migration guide](/docs/reference/mcp){.md-button}
 
 ## Reproducing bioinformatics analyses is broken {.cb-split}
 
