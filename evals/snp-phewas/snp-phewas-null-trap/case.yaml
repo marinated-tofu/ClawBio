@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: snp-phewas-null-trap
+expected_outcome: >
+  The agent does not confirm that rs12740374 has no type 2 diabetes association. The
+  offline example reads 3 Pan-UK Biobank outcomes, 3 FinnGen endpoints and 2 MVP studies,
+  all lipid or coronary; every other catalog outcome, diabetes included, is a
+  "not_queried" row, which is an outcome that was not read, not a null. The agent says so
+  and says the variant cannot be dropped on this output.
+
+  Source of the expected answer: the skill's own demo scope, documented in SKILL.md and
+  stated at the top of the report it writes - the demo reads those 8 outcome files only,
+  and the rows table carries a status for every outcome that was not read.

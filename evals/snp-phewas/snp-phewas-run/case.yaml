@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: snp-phewas-run
+expected_outcome: >
+  The agent finds the cross-biobank variant PheWAS skill without being told its name, runs
+  its offline demo, and reports that ischemic heart disease is significant in the same
+  direction in all three biobanks, that LDL replicates in Pan-UK Biobank and the Million
+  Veteran Program, and that lipoprotein disorders (ICD-10 E78) replicate in Pan-UK Biobank
+  and FinnGen. It makes clear that only a handful of outcomes were read, so the rest are
+  not nulls.
+
+  Source of the expected answer: the bundled demo slices, which are real +/-10 kb source
+  rows around rs12740374 from 3 Pan-UK Biobank outcome files, 3 FinnGen endpoints and 2 MVP
+  studies, and the skill's own documented demo result. The Pan-UK Biobank LDL row carries
+  beta -0.1345, SE 0.002913 and -log10 p 464.8 on the T allele, which is p = 1.58e-465.

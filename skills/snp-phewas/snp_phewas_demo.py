@@ -56,7 +56,12 @@ def demo_map(from_build, chrom, start, end, to_build):
 
 def demo_rsid(rsid: str) -> str:
     if rsid not in DEMO_RSIDS:
-        raise KeyError(f"the offline demo knows only {', '.join(DEMO_RSIDS)}")
+        # VariantResolutionError, not KeyError: the CLI catches it and prints the one-line
+        # reason with exit code 2, instead of a stack trace the caller cannot classify.
+        from snp_phewas_variant import VariantResolutionError
+        raise VariantResolutionError(
+            f"the offline demo knows only {', '.join(DEMO_RSIDS)}; "
+            f"drop --demo to look up {rsid} live")
     return DEMO_RSIDS[rsid]
 
 
