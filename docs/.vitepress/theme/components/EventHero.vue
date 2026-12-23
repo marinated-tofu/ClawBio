@@ -2,18 +2,29 @@
 // The Events page's first screen: its Markdown (the headline and buttons) beside a photo, a herd of
 // dinosaurs along the ground, and under it the next event: its ticket when one is open for
 // registration, else what to do meanwhile. All words come from the page.
+import { onBeforeUnmount } from 'vue'
 import { withBase } from 'vitepress'
 import { VPButton } from 'vitepress/theme-without-fonts'
 import { DINOS } from './events/dinos.ts'
+import { icon, pauseButton, paused } from './home/motion.ts'
 import { linkTo } from './links.ts'
 import type { NextEvent, Photo } from './events/types.ts'
 
-const { photo, next } = defineProps<{ photo: Photo; next: NextEvent }>()
+const { photo, next, labels } = defineProps<{
+  photo: Photo
+  next: NextEvent
+  /** The pause button's two names. */
+  labels: { pause: string; play: string }
+}>()
 defineSlots<{ default: () => unknown }>()
 
 /** The herd, left to right, at one scale. */
 const HERD = ['brachio34', 'trike29', 'raptor22', 'spino26', 'para36', 'rex'] as const
 const SCALE = 0.45
+
+onBeforeUnmount(() => {
+  paused.value = false
+})
 </script>
 
 <template>
@@ -27,7 +38,7 @@ const SCALE = 0.45
       fetchpriority="high"
     />
     <div class="words"><slot /></div>
-    <div class="herd" aria-hidden="true">
+    <div class="herd" :class="{ hopping: !paused }" aria-hidden="true">
       <svg
         v-for="id in HERD"
         :key="id"
@@ -38,6 +49,9 @@ const SCALE = 0.45
         <path :d="DINOS[id].path" fill-rule="evenodd" />
       </svg>
     </div>
+    <button type="button" class="cb-pause" v-bind="pauseButton(labels)">
+      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path :d="icon" /></svg>
+    </button>
   </div>
   <section class="next" :class="{ ticket: next.date }" aria-labelledby="next">
     <p v-if="next.date" class="date">
@@ -186,11 +200,11 @@ small {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .herd svg {
+  .hopping svg {
     animation: hop var(--cb-duration-1000) steps(1) infinite;
   }
 
-  .herd svg:nth-child(2n) {
+  .hopping svg:nth-child(2n) {
     animation-direction: reverse;
   }
 }

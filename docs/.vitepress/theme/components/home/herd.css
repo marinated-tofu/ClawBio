@@ -192,6 +192,7 @@
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   flex: none;
   gap: var(--cb-space-8);
 }

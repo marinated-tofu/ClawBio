@@ -8,6 +8,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import PixelRex from './PixelRex.vue'
 import { startHerd } from './home/herd.ts'
+import { icon, pauseButton, paused } from './home/motion.ts'
 import type { Herd } from './home/herd.ts'
 import type { Person } from './home/people.ts'
 import type { Guest } from './community/guest.ts'
@@ -28,6 +29,9 @@ const {
     meet: string
     burst?: string
     guest?: string
+    /** The pause button's two names, on a page whose first screen has no such button. */
+    pause?: string
+    play?: string
   }
   /** The rex the visitor hatched, last in the herd. */
   guest?: Guest | null | undefined
@@ -108,6 +112,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   herd?.stop()
+  paused.value = false
 })
 </script>
 
@@ -175,6 +180,11 @@ onBeforeUnmount(() => {
       <div class="buttons">
         <button type="button" @click="meet((chosen + 1) % (people.length + (guest ? 1 : 0)))">{{ labels.meet }}</button>
         <button type="button" @click="herd?.drop()">{{ labels.feed }}</button>
+        <button v-if="labels.pause" type="button" v-bind="pauseButton(labels)">
+          <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true">
+            <path :d="icon" />
+          </svg>
+        </button>
       </div>
     </div>
   </div>

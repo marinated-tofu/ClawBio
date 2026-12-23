@@ -2,6 +2,7 @@
 title: Build agentic bioinformatics with us | ClawBio
 description: Join ClawBio hackathons, workshops and meetups. Follow the Luma calendar to register, and see past events, photos and recordings.
 sections: true
+motion: { pause: Pause animations, play: Play animations }
 photo:
   src: /events/hall.webp
   alt: A full room listening to the opening talk at a ClawBio hackathon
@@ -143,7 +144,7 @@ import { nextEvent, wallEvents } from '../../.vitepress/theme/components/events/
 import { data as luma } from '../../.vitepress/data/luma-events.data.ts'
 </script>
 
-<EventHero :photo="$frontmatter.photo" :next="nextEvent(luma, $frontmatter.next, $frontmatter.ticket)">
+<EventHero :photo="$frontmatter.photo" :next="nextEvent(luma, $frontmatter.next, $frontmatter.ticket)" :labels="$frontmatter.motion">
 
 # Build agentic bioinformatics with us
 

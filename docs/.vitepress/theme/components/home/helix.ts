@@ -69,7 +69,7 @@ class Helix {
     this.light = new Float32Array(size)
     this.near = new Float32Array(size)
     this.letters = Array.from({ length: size }, () => '')
-    const words = [...this.stage.querySelectorAll('h1, p, .ask, .VPButton, .pause')].map((e) =>
+    const words = [...this.stage.querySelectorAll('h1, p, .ask, .VPButton, .cb-pause')].map((e) =>
       e.getBoundingClientRect(),
     )
     this.calm = Float32Array.from({ length: size }, (_, i) => {

@@ -4,7 +4,7 @@
 // illustration, not a form: its one button, from the page, copies the prompt that sets ClawBio up.
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { startHelix } from './home/helix.ts'
-import { paused } from './home/motion.ts'
+import { icon, pauseButton, paused } from './home/motion.ts'
 import { useTyping } from './home/use-typing.ts'
 import type { Example } from './home/use-typing.ts'
 
@@ -59,15 +59,9 @@ onBeforeUnmount(() => {
       </div>
       <div class="actions"><slot name="actions" /></div>
     </div>
-    <button
-      type="button"
-      class="pause"
-      :aria-label="paused ? labels.play : labels.pause"
-      :title="paused ? labels.play : labels.pause"
-      @click="paused = !paused"
-    >
+    <button type="button" class="cb-pause" v-bind="pauseButton(labels)">
       <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true">
-        <path :d="paused ? 'M2 0l9 6-9 6z' : 'M1 0h3v12H1zM8 0h3v12H8z'" />
+        <path :d="icon" />
       </svg>
     </button>
   </div>
@@ -137,7 +131,6 @@ canvas {
   display: inline-block;
   width: var(--cb-border-width-2);
   height: var(--cb-space-20);
-  margin-inline-start: var(--cb-border-width);
   vertical-align: text-bottom;
   background: var(--cb-accent);
   animation: caret var(--cb-duration-1000) steps(1) infinite;
@@ -181,14 +174,6 @@ canvas {
   color: var(--cb-text-muted);
 }
 
-/* stops the page's moving parts */
-.pause {
-  position: absolute;
-  inset: auto var(--cb-space-12) var(--cb-space-12) auto;
-  padding: var(--cb-space-12);
-  color: var(--cb-text-muted);
-}
-
 @keyframes caret {
   50% {
     opacity: 0;
@@ -209,10 +194,6 @@ canvas {
 @media (prefers-reduced-motion: reduce) {
   .caret {
     animation: none;
-  }
-
-  .pause {
-    display: none;
   }
 }
 </style>

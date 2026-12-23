@@ -81,7 +81,7 @@ export function revealOnScroll(root: ParentNode): (() => void) | undefined {
     'focusin',
     ({ target }) => {
       for (const [part, run] of waiting) {
-        if (part.contains(target as Node)) {
+        if (target instanceof Node && part.contains(target)) {
           run.cancel()
           waiting.delete(part)
         }

@@ -66,21 +66,21 @@ describe('helix hero', () => {
     browser()
     const w = mount(HelixHero, { props, slots })
     vi.advanceTimersByTime(38 * 3)
-    await w.get('.pause').trigger('click')
+    await w.get('.cb-pause').trigger('click')
     vi.advanceTimersByTime(38 * 30)
     await nextTick()
 
     expect(w.get('.typed').text()).toBe('Is')
-    expect(w.get('.pause').attributes('aria-label')).toBe('Play')
+    expect(w.get('.cb-pause').attributes('aria-label')).toBe('Play')
     expect(paused.value).toBe(true)
 
-    await w.get('.pause').trigger('click')
+    await w.get('.cb-pause').trigger('click')
     vi.advanceTimersByTime(38 * 30)
     await nextTick()
 
     expect(w.get('.typed').text()).toBe('Is it safe?')
 
-    await w.get('.pause').trigger('click')
+    await w.get('.cb-pause').trigger('click')
     w.unmount()
 
     expect(paused.value).toBe(false)
