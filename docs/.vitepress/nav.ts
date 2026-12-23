@@ -90,6 +90,11 @@ export function navTree({ skills, skillCount }: Inputs): NavSection[] {
           ['Agents: local to production', '/docs/tutorials/agents-local-to-production'],
           ['tmux sessions', '/docs/tutorials/tmux-sessions'],
           ['Minimal Telegram adapter tutorial', '/docs/tutorial-roboterri-install'],
+          ['Build one useful, verifiable skill', '/docs/tutorials/rnaseq-de-workshop'],
+          ['Agentic variant interpretation', '/docs/tutorials/variant-interpretation-workshop'],
+          ['Taller de interpretación de variantes', '/docs/tutorials/variant-interpretation-workshop-es'],
+          ['GWAS workshop', '/docs/tutorials/gwas-workshop'],
+          ['Exploring a personal genome at 30x depth', '/docs/tutorials/30x-wgs-workshop'],
         ]),
         group('How-to guides', [
           ['Pointing a custom domain at an OpenClaw webchat', '/docs/custom-domain-webchat'],

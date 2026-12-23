@@ -40,6 +40,9 @@ cards2:
     details: Deploy RoboTerri, a Telegram bot that runs ClawBio skills via any LLM provider. (Intermediate · 20 min)
     link: /docs/tutorial-roboterri-install
 cards3:
+  - title: Build One Useful, Verifiable Skill
+    details: Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution. Includes slides and a team worksheet. (Hands-on workshop · 60 min)
+    link: /docs/tutorials/rnaseq-de-workshop
   - title: Run Your First Skill
     details: Clone the repo, install dependencies, run the PharmGx demo, and understand ClawBio's input-output flow. (STEP 1 · Beginner · 15 min)
     link: /docs/tutorials/run-your-first-skill
@@ -48,13 +51,13 @@ cards3:
     link: /docs/tutorials/build-a-skill
   - title: Variant Interpretation Workshop
     details: Annotate a real human genome in Google Colab. Variant annotation, pharmacogenomics, and clinical interpretation. No prior experience required. (STEP 3 · Beginner · 60 min)
-    link: https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb
+    link: /docs/tutorials/variant-interpretation-workshop
   - title: GWAS Workshop
     details: Scale from one genome to population-level analysis. GWAS variant lookup across 9 databases, polygenic risk scores, and SuSiE fine-mapping. (STEP 4 · Intermediate · 30 min)
-    link: https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb
+    link: /docs/tutorials/gwas-workshop
   - title: 30x WGS Workshop
     details: Explore a real 30x whole-genome sequence. Structural variants, QC metrics, and pharmacogenomics comparison. Goes beyond what SNP arrays can see. (STEP 5 · Intermediate · 40 min)
-    link: https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb
+    link: /docs/tutorials/30x-wgs-workshop
 ---
 
 <script setup lang="ts">

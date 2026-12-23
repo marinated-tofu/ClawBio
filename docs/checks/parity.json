@@ -115,6 +115,24 @@
       }
     },
     {
+      "old": "workshop-30x-wgs.html",
+      "built": "docs/tutorials/30x-wgs-workshop.html",
+      "dropped": {
+        "Browse Skills on GitHub": "The button opens the site's skill catalog, not GitHub (content the site has is linked on the site): \"Browse Skills\".",
+        "ClawBio is open-source under MIT licence.": "The old page footer; the site footer carries the licence and community line on every page.",
+        "Made by the ClawBio community.": "The old page footer; the site footer carries the licence and community line on every page."
+      }
+    },
+    {
+      "old": "workshop-variant-interpretation.html",
+      "built": "docs/tutorials/variant-interpretation-workshop.html",
+      "dropped": {
+        "Browse Skills on GitHub": "The button opens the site's skill catalog, not GitHub (content the site has is linked on the site): \"Browse Skills\".",
+        "ClawBio is open-source under MIT licence.": "The old page footer; the site footer carries the licence and community line on every page.",
+        "Made by the ClawBio community.": "The old page footer; the site footer carries the licence and community line on every page."
+      }
+    },
+    {
       "old": "skills.html",
       "built": "docs/skills/index.html"
     },
@@ -207,9 +225,6 @@
           "Start here Try Conversational Genome ClawBio Home GitHub": "The old docs-home buttons are removed: the page itself now has the same links.",
           "Run real genomics with an AI agent in about ten minutes.": "The old docs-home title block and its buttons are removed.",
           "No coding experience needed.": "The old docs-home title block and its buttons are removed.",
-          "Build One Useful, Verifiable Skill": "The page it opened is not built any more; the Events page covers it.",
-          "Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution.": "The page it opened is not built any more; the Events page covers it.",
-          "Includes slides and a team worksheet.": "The page it opened is not built any more; the Events page covers it.",
           "ClawBio + Nebius Hackathon Berlin": "The page it opened is not built any more; the Events page covers it.",
           "One day building agents that do real genomics, at Impact Hub Berlin.": "The page it opened is not built any more; the Events page covers it.",
           "Free, lunch provided, Nebius credits for the best builds.": "The page it opened is not built any more; the Events page covers it.",
@@ -331,13 +346,12 @@
         "built": "docs/tutorials/github-education.html"
       },
       {
+        "old": "docs/tutorials/gwas-workshop.md",
+        "built": "docs/tutorials/gwas-workshop.html"
+      },
+      {
         "old": "docs/tutorials/index.md",
-        "built": "docs/tutorials/index.html",
-        "dropped": {
-          "Build One Useful, Verifiable Skill": "The workshop's page is not built any more; its slides are on the Events page.",
-          "Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution.": "The workshop's page is not built any more; its slides are on the Events page.",
-          "Includes slides and a team worksheet.": "The workshop's page is not built any more; its slides are on the Events page."
-        }
+        "built": "docs/tutorials/index.html"
       },
       {
         "old": "docs/tutorials/journal-club-slides.md",
@@ -350,6 +364,10 @@
       {
         "old": "docs/tutorials/penguins-analysis.md",
         "built": "docs/tutorials/penguins-analysis.html"
+      },
+      {
+        "old": "docs/tutorials/rnaseq-de-workshop.md",
+        "built": "docs/tutorials/rnaseq-de-workshop.html"
       },
       {
         "old": "docs/tutorials/rules.md",
@@ -377,6 +395,10 @@
       {
         "old": "docs/tutorials/tmux-sessions.md",
         "built": "docs/tutorials/tmux-sessions.html"
+      },
+      {
+        "old": "docs/tutorials/variant-interpretation-workshop-es.md",
+        "built": "docs/tutorials/variant-interpretation-workshop-es.html"
       }
     ]
   }

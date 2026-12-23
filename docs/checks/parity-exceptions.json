@@ -84,6 +84,20 @@
       "sentence": "Names, descriptions, versions, licences and tags come from each skill’s frontmatter.",
       "now": "Names, descriptions, versions and licences come from each skill’s frontmatter.",
       "reason": "Plainer tags: the site's own (.vitepress/data/skill-tags.json)."
+    },
+    {
+      "kind": "d",
+      "page": "docs/tutorials/variant-interpretation-workshop-es.md",
+      "sentence": "Comunidad de ClawBio en Discord",
+      "now": "Comunidad de ClawBio en Slack",
+      "reason": "The Discord invite no longer works; ClawBio's chat is the Slack workspace."
+    },
+    {
+      "kind": "d",
+      "page": "docs/tutorials/variant-interpretation-workshop-es.md",
+      "sentence": "Si quieres seguir trabajando con ClawBio tras el hackathon, abre un issue o un pull request en el repositorio de GitHub o pasa por el grupo de WhatsApp y el Discord.",
+      "now": "Si quieres seguir trabajando con ClawBio tras el hackathon, abre un issue o un pull request en el repositorio de GitHub o pasa por el grupo de WhatsApp y el Slack.",
+      "reason": "The Discord invite no longer works; ClawBio's chat is the Slack workspace."
     }
   ]
 }

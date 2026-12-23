@@ -399,6 +399,48 @@
       "reason": "The original sentence of docs.clawbio.ai; pyproject.toml now requires a newer Python."
     },
     {
+      "rule": "headings",
+      "page": "^docs/tutorials/30x-wgs-workshop\\.html$",
+      "detail": "^(?:title case: \"Exploring a Personal Genome at 30x Depth\")$",
+      "owner": "verbatim",
+      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
+    },
+    {
+      "rule": "headings",
+      "page": "^docs/tutorials/gwas-workshop\\.html$",
+      "detail": "^(?:title case: \"Skill 2: Polygenic Risk Scores \\(PRS\\)\"|title case: \"Step 4: Polygenic Risk Scores \\(5 minutes\\)\"|title case: \"What's new compared to the Variant Interpretation Workshop\")$",
+      "owner": "verbatim",
+      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
+    },
+    {
+      "rule": "dates",
+      "page": "^docs/tutorials/rnaseq-de-workshop\\.html$",
+      "detail": "^(?:26 September 2026)$",
+      "owner": "verbatim",
+      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
+    },
+    {
+      "rule": "headings",
+      "page": "^docs/tutorials/variant-interpretation-workshop-es\\.html$",
+      "detail": "^(?:title case: \"Taller de Interpretación de Variantes\")$",
+      "owner": "verbatim",
+      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
+    },
+    {
+      "rule": "headings",
+      "page": "^docs/tutorials/variant-interpretation-workshop\\.html$",
+      "detail": "^(?:title case: \"Agentic Variant Interpretation\")$",
+      "owner": "verbatim",
+      "reason": "Headings restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the case the original wrote them. checks/parity.mts holds them to the original."
+    },
+    {
+      "rule": "dates",
+      "page": "^docs/tutorials/variant-interpretation-workshop\\.html$",
+      "detail": "^(?:27 March 2026)$",
+      "owner": "verbatim",
+      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
+    },
+    {
       "rule": "python",
       "page": "^docs/reference/mcp\\.html$",
       "detail": "3.11",

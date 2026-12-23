@@ -3,6 +3,9 @@ title: Start here
 description: Technical documentation, tutorials, and skill reference for ClawBio, the bioinformatics-native AI agent skill library.
 
 explore:
+  - title: Build One Useful, Verifiable Skill
+    details: Inspect and run rnaseq-de, check its evidence, test a failure and scope your own contribution. Includes slides and a team worksheet. (Hands-on workshop · 60 min)
+    link: /docs/tutorials/rnaseq-de-workshop
   - title: Try Conversational Genome
     details: Ask questions about a public genome in a hosted chat. No notebook setup. Includes live skill execution and precomputed findings, with limitations explained. (Beginner · 15 min)
     link: /docs/tutorials/conversational-genome
@@ -20,10 +23,10 @@ explore:
     link: /docs/deployment/
   - title: Variant Interpretation Workshop
     details: Annotate a real human genome in Google Colab. No installation, no terminal, no prior experience required. (Beginner · 60 min)
-    link: https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb
+    link: /docs/tutorials/variant-interpretation-workshop
   - title: 30x WGS Workshop
     details: 'Explore a real 30x whole-genome sequence: structural variants, QC metrics, and pharmacogenomics beyond SNP arrays. (Intermediate · 40 min)'
-    link: https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb
+    link: /docs/tutorials/30x-wgs-workshop
 ---
 
 <script setup lang="ts">

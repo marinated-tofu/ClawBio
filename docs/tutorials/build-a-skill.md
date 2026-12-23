@@ -220,6 +220,6 @@ See [Contributing](/contributing/) for PR guidelines.
 
 ---
 
-**Previous:** [Run Your First Skill](/tutorials/run-your-first-skill) | **Next step:** [Variant Interpretation Workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) — analyse a real genome hands-on.
+**Previous:** [Run Your First Skill](/tutorials/run-your-first-skill) | **Next step:** [Variant Interpretation Workshop](/tutorials/variant-interpretation-workshop) — analyse a real genome hands-on.
 
-**Full workshop sequence:** [Run Your First Skill](/tutorials/run-your-first-skill) Build a Skill [Variant Interpretation](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) [GWAS](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb) [30x WGS](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb)
+**Full workshop sequence:** [Run Your First Skill](/tutorials/run-your-first-skill) Build a Skill [Variant Interpretation](/tutorials/variant-interpretation-workshop) [GWAS](/tutorials/gwas-workshop) [30x WGS](/tutorials/30x-wgs-workshop)
