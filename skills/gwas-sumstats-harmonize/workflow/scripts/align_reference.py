@@ -39,7 +39,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "lib"))
 from harmonize_lib import (  # noqa: E402
-    CANONICAL, classify_alignment, complement, fmt, normalize_chr, read_table, resolve_palindromic,
+    CANONICAL, classify_alignment, complement, correlation, fmt, is_palindromic, normalize_chr, read_table, resolve_palindromic,
     to_float, write_table,
 )
 
@@ -68,12 +68,27 @@ def parse_args():
 
 
 def load_reference(path):
+    rows = read_table(path)
+    missing = [c for c in ("CHR", "BP", "REF", "ALT") if not rows or c not in rows[0]]
+    if missing:
+        logger.error("reference %s must be a tab-separated file with the header CHR BP REF ALT [AF]; missing: %s",
+                     path, ", ".join(missing))
+        sys.exit(2)
     ref = defaultdict(list)
-    for r in read_table(path):
-        ref[(normalize_chr(r["CHR"]), str(int(float(r["BP"]))))].append(
-            (r["REF"].upper(), r["ALT"].upper(), r.get("AF", ""))
-        )
+    for r in rows:
+        alts = r["ALT"].upper().split(",")
+        afs = (r.get("AF") or "").split(",")
+        for i, alt in enumerate(alts):  # one entry per allele at a multi-allelic site
+            ref[(normalize_chr(r["CHR"]), str(int(float(r["BP"]))))].append(
+                (r["REF"].upper(), alt, afs[i] if len(afs) == len(alts) else ""))
     return ref
+
+
+def reference_af(row, candidates):
+    """Reference frequency of an aligned row's effect allele, for non-palindromic variants."""
+    if is_palindromic(row["EA"], row["NEA"]):
+        return None
+    return next((to_float(af) for ref, alt, af in candidates if (row["EA"], row["NEA"]) == (alt, ref)), None)
 
 
 def align(row, candidates, counts):
@@ -111,6 +126,7 @@ def main():
     rows = read_table(args.input)
     logger.info("Read %d rows from %s", len(rows), args.input)
     counts = Counter()
+    warnings = []
 
     if not args.reference:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
@@ -120,7 +136,7 @@ def main():
     else:
         reference = load_reference(args.reference)
         logger.info("Loaded %d reference positions from %s", len(reference), args.reference)
-        kept = []
+        kept, freq = [], []
         for row in rows:
             candidates = reference.get((row["CHR"], row["BP"]))
             if not candidates:
@@ -128,17 +144,35 @@ def main():
                 if not args.drop_unmatched:
                     kept.append(row)
                 continue
+            had_eaf = to_float(row["EAF"]) is not None
             aligned = align(row, candidates, counts)
             if aligned is not None:
                 kept.append(aligned)
+                af = reference_af(aligned, candidates) if had_eaf else None
+                if af is not None:
+                    freq.append((to_float(aligned["EAF"]), af))
         write_table(args.out, CANONICAL, kept)
         for k, v in sorted(counts.items()):
             logger.info("%s: %d", k, v)
         if rows and counts["not_in_reference"] > 0.5 * len(rows):
-            logger.warning(
-                "%d of %d variants are not in the reference: check that both use the same genome build",
-                counts["not_in_reference"], len(rows),
-            )
+            warnings.append(f"{counts['not_in_reference']} of {len(rows)} variants are not in the reference. The usual "
+                            "cause is a different genome build: check it before using this output.")
+        if rows and counts["mismatch"] > 0.1 * len(rows):
+            warnings.append(f"{counts['mismatch']} of {len(rows)} variants have alleles that do not fit the reference at "
+                            "their position. The usual cause is a different genome build.")
+        if len(freq) >= 20:
+            r = correlation([a for a, _ in freq], [b for _, b in freq])
+            far = sum(abs(a - b) > 0.2 for a, b in freq)
+            if r < 0:
+                warnings.append(
+                    f"Effect-allele frequencies run opposite to the reference (correlation {r:.2f} over {len(freq)} "
+                    "variants). The effect and other allele columns, or the frequency column, are probably the wrong way "
+                    "round, which reverses the sign of every BETA. Do not use this output until that is settled.")
+            elif far > 0.1 * len(freq):
+                warnings.append(f"{far} of {len(freq)} effect-allele frequencies differ from the reference by more than "
+                                "0.2. The reference may be from another ancestry, or some alleles are miscoded.")
+        for w in warnings:
+            logger.warning("%s", w)
 
     logger.info("%d in, %d dropped, %d kept", len(rows), len(rows) - len(kept), len(kept))
     summary = {
@@ -148,6 +182,7 @@ def main():
         "rows_in": len(rows),
         "rows_out": len(kept),
         "alignment": dict(sorted(counts.items())),
+        "warnings": warnings,
         "params": {"drop_unmatched": args.drop_unmatched},
     }
     os.makedirs(os.path.dirname(os.path.abspath(args.summary_json)), exist_ok=True)
