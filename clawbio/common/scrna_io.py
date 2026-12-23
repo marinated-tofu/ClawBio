@@ -32,6 +32,52 @@ def _sample_expression_values(x, max_values: int = 200_000) -> np.ndarray:
     return values.astype(np.float64, copy=False)
 
 
+#: Per-cell totals this close to each other (relative standard deviation) count as a
+#: fixed total. Rounding CP10K to whole numbers moves a cell's total by a few counts in
+#: 10,000, so the bar cannot be tighter than that.
+FIXED_TOTAL_RELATIVE_SD = 0.01
+#: Named library-size normalisations, by the per-cell total they leave behind.
+FIXED_TOTALS = {10_000.0: "CP10K (counts per 10,000)", 1_000_000.0: "CPM (counts per million)"}
+
+
+def detect_fixed_total_normalisation(adata) -> str | None:
+    """Name the normalisation when every cell's values sum to the same total.
+
+    CP10K and CPM matrices are often stored as whole numbers (``round(x / total *
+    1e4)``), so a check on "are the values integers?" passes them as raw counts and the
+    caller normalises them a second time — once by the library size they no longer
+    have, and once more by the fixed total. The giveaway is the per-cell total itself:
+    library sizes of real cells differ by an order of magnitude, normalised ones do not.
+    """
+    try:
+        from scipy import sparse  # type: ignore
+    except Exception:  # pragma: no cover - scipy is a hard dependency in practice
+        sparse = None
+
+    x = adata.X
+    if sparse is not None and sparse.issparse(x):
+        totals = np.asarray(x.sum(axis=1)).ravel()
+    else:
+        totals = np.asarray(np.asarray(x).sum(axis=1)).ravel()
+    totals = totals[np.isfinite(totals) & (totals > 0)]
+    if totals.size < 5:
+        return None
+    mean = float(totals.mean())
+    if mean <= 0 or float(totals.std()) / mean >= FIXED_TOTAL_RELATIVE_SD:
+        return None
+    named = next(
+        (name for total, name in FIXED_TOTALS.items() if abs(mean - total) <= 0.02 * total),
+        None,
+    )
+    what = f"{named}" if named else f"a fixed total of about {mean:,.0f}"
+    return (
+        f"Detected values already normalised to {what}: every cell's values sum to about "
+        f"{mean:,.0f}, while raw library sizes differ widely between cells. Normalising them "
+        "again would scale each cell by a library size it no longer has. Give the raw counts "
+        "(in X or in a counts layer), not the normalised matrix."
+    )
+
+
 def detect_processed_input_reason(
     adata,
     *,
@@ -39,6 +85,11 @@ def detect_processed_input_reason(
     layer: str | None = None,
 ) -> str | None:
     """Detect whether input looks preprocessed rather than raw counts."""
+    fixed_total = detect_fixed_total_normalisation(adata)
+    if fixed_total:
+        if layer:
+            fixed_total += f" Checked layer `{layer}` as the requested raw-count source."
+        return fixed_total
     values = _sample_expression_values(adata.X)
     if values.size == 0:
         return None

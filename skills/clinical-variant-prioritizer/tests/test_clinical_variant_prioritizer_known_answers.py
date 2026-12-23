@@ -5,6 +5,7 @@ Alleles, ClinVar classes and frequencies were read from MyVariant.info and Ensem
 Genetics and NCBI MedGen, as named in each panel entry.
 """
 import csv
+import importlib.util
 import json
 import re
 import subprocess
@@ -19,7 +20,15 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 if str(SKILL_DIR) not in sys.path:
     sys.path.insert(0, str(SKILL_DIR))
 
-from api import run  # noqa: E402
+# `api.py` is loaded by path under a unique name: the bare `from api import run` picked up
+# whichever skill's own `api.py` reached sys.modules first, so collecting this skill beside
+# clinical-trial-finder in one pytest process failed at import.
+_spec = importlib.util.spec_from_file_location("clinical_variant_prioritizer_api", SKILL_DIR / "api.py")
+_api = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = _api
+_spec.loader.exec_module(_api)
+run = _api.run
+
 from prioritize import COMPLEMENT, call_zygosity, is_palindromic, load_panel  # noqa: E402
 
 SCRIPT = SKILL_DIR / "clinical_variant_prioritizer.py"

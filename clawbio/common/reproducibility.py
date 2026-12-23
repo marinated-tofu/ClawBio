@@ -9,6 +9,7 @@ write_conda_lock, write_ro_crate (RO-Crate 1.1), and portable-bundle helpers
 from __future__ import annotations
 
 import json
+import shlex
 import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -90,6 +91,15 @@ CLAWBIO_ROOT_LOCATOR = [
 ]
 
 
+def _already_quoted(arg: str) -> bool:
+    """True when the argument is one complete quoted word, as some skills hand it over.
+
+    `--country "'United States'"` comes in with its quotes already on; quoting it again would
+    replay the quotes as part of the value.
+    """
+    return len(arg) >= 2 and arg[0] == arg[-1] and arg[0] in "\"'" and arg[0] not in arg[1:-1]
+
+
 def write_portable_commands_sh(
     output_dir: Path | str,
     command: ReproCommand,
@@ -112,7 +122,16 @@ def write_portable_commands_sh(
 
     def render_arg(arg: str | ReproPath) -> str:
         if not isinstance(arg, ReproPath):
-            return arg
+            # A plain argument went in verbatim, so a value with a space, a glob or a quote in it
+            # replayed as several arguments or not at all. It is quoted here unless it contains
+            # "$": a caller that writes "$CLAWBIO_ROOT/..." or "$OUTPUT_DIR" means that expansion,
+            # and quoting it would replay the dollar sign literally.
+            # Two spellings are already shell-ready and are left alone: a caller that writes
+            # "$CLAWBIO_ROOT/..." or "$OUTPUT_DIR" means that expansion, and some skills quote
+            # their own values before handing them over.
+            if "$" in arg or _already_quoted(arg):
+                return arg
+            return shlex.quote(arg)
         p = arg.path
         if arg.anchor in ("repo_root", "auto") and repo_root_resolved is not None:
             try:

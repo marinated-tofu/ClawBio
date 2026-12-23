@@ -5,6 +5,7 @@ ACMG-SF, Hereditary-Cancer loci) and prioritises carried variants by ClinVar
 significance, gnomAD frequency, inheritance and zygosity, following the
 pathogenicity-screening method of Corpas et al. 2021 (Front Genet 12:535123).
 """
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -12,7 +13,14 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 if str(SKILL_DIR) not in sys.path:
     sys.path.insert(0, str(SKILL_DIR))
 
-from api import run  # noqa: E402
+# Loaded by path under a unique name: `from api import run` picked up whichever skill's bare
+# `api.py` reached sys.modules first, so collecting this skill beside clinical-trial-finder in one
+# pytest process failed at import.
+_spec = importlib.util.spec_from_file_location("clinical_variant_prioritizer_api", SKILL_DIR / "api.py")
+_api = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = _api
+_spec.loader.exec_module(_api)
+run = _api.run
 
 
 # Manuel Corpas (the son, PT00002A) real array calls at panel loci.
