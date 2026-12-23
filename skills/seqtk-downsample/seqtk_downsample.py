@@ -92,15 +92,73 @@ def _open_text(path: Path):
 
 
 def read_keys(path: Path):
-    """Yield the normalised read name of every record (header is line 1 of 4)."""
+    """Yield the normalised read name of every 4-line FASTQ record.
+
+    The record shape is checked as it goes: a header must start with '@' and
+    the separator with '+', and the file must end on a record boundary. Taking
+    every fourth line on faith turns a FASTA (or any other shape) into a
+    confident, wrong read count.
+    """
     with _open_text(path) as fh:
+        i = -1
+        pending = 0  # lines seen in the record being read
         for i, line in enumerate(fh):
-            if i % 4 == 0:
+            phase = i % 4
+            if phase == 0 and line.strip() == "":
+                break  # tolerate trailing blank line(s) after the last record
+            pending = phase + 1
+            if phase == 0:
+                if not line.startswith("@"):
+                    raise DownsampleError(
+                        f"{path.name}: line {i + 1} is not a FASTQ header "
+                        f"(expected '@', got {line[:20]!r}). This skill needs "
+                        "4-line FASTQ records; see SKILL.md 'Input Formats'."
+                    )
                 yield normalise_read_name(line.rstrip("\n"))
+            elif phase == 2 and not line.startswith("+"):
+                raise DownsampleError(
+                    f"{path.name}: line {i + 1} is not a FASTQ separator "
+                    f"(expected '+', got {line[:20]!r}). This skill needs "
+                    "4-line FASTQ records; see SKILL.md 'Input Formats'."
+                )
+        if pending % 4:
+            raise DownsampleError(
+                f"{path.name}: truncated FASTQ record — the file ends "
+                f"mid-record at line {i + 1} ({pending} of 4 lines)."
+            )
 
 
 def count_reads(path: Path) -> int:
     return sum(1 for _ in read_keys(path))
+
+
+def check_fastq_shape(path: Path, records: int = 1) -> None:
+    """Refuse a non-FASTQ input before seqtk reads the whole file.
+
+    Only the first ``records`` records are inspected, so this stays O(1) on a
+    multi-gigabyte input; the full shape of the (small) downsampled output is
+    checked afterwards by :func:`count_reads`.
+    """
+    try:
+        with _open_text(path) as fh:
+            for i, line in enumerate(fh):
+                if i >= 4 * records:
+                    return
+                phase = i % 4
+                if phase == 0 and not line.startswith("@"):
+                    raise DownsampleError(
+                        f"{path.name}: line {i + 1} is not a FASTQ header "
+                        f"(expected '@', got {line[:20]!r}). This skill takes "
+                        "4-line FASTQ records only; see SKILL.md 'Input Formats'."
+                    )
+                if phase == 2 and not line.startswith("+"):
+                    raise DownsampleError(
+                        f"{path.name}: line {i + 1} is not a FASTQ separator "
+                        f"(expected '+', got {line[:20]!r}). This skill takes "
+                        "4-line FASTQ records only; see SKILL.md 'Input Formats'."
+                    )
+    except (OSError, EOFError, UnicodeDecodeError) as exc:
+        raise DownsampleError(f"{path.name}: cannot be read as text: {exc}") from exc
 
 
 def sha256_file(path: Path) -> str:
@@ -172,6 +230,7 @@ def downsample(
     for src in inputs:
         if not src.is_file():
             raise DownsampleError(f"input not found: {src}")
+        check_fastq_shape(src)
     names = [output_name(src) for src in inputs]
     if len(set(names)) != len(names):
         raise DownsampleError("both inputs have the same file name; rename one")
@@ -358,7 +417,10 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         result = downsample(inputs, args.output, args.n_reads, args.fraction, args.seed)
-        (args.output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+        # allow_nan=False: result.json must parse under a strict JSON reader.
+        (args.output / "result.json").write_text(
+            json.dumps(result, indent=2, allow_nan=False) + "\n"
+        )
         write_report(args.output, result)
         write_bundle(args.output, result, inputs)
     except DownsampleError as exc:

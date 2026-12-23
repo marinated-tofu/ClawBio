@@ -75,16 +75,32 @@ def compute_tau(means: Sequence[float]) -> float:
     over n cell types, where x_i is the (non-negative) mean expression in cell
     type i. Returns a value in [0, 1]: 0 = ubiquitous, 1 = restricted to one
     cell type.
+
+    Raises ValueError if any mean is NaN, infinite or negative: dropping a NaN
+    would silently compute tau over fewer cell types than were reported, and
+    clipping a negative (z-scored) mean to zero would turn a matrix tau cannot
+    describe into a confident score.
+
+    Returns NaN when tau is undefined: fewer than two cell types, or every
+    mean zero (x_max == 0 makes 1 - x_i/x_max a 0/0).
     """
     x = np.asarray(means, dtype=float)
-    x = x[~np.isnan(x)]
+    if x.size and not np.all(np.isfinite(x)):
+        raise ValueError(
+            "tau is undefined over non-finite pseudobulk means; got "
+            f"{[m for m in x.tolist() if not np.isfinite(m)]}"
+        )
+    if x.size and np.any(x < 0.0):
+        raise ValueError(
+            "tau requires non-negative (log-normalized) pseudobulk means; got "
+            f"{[m for m in x.tolist() if m < 0.0]}"
+        )
     n = x.size
     if n < 2:
         return float("nan")
-    x = np.clip(x, 0.0, None)
     x_max = x.max()
     if x_max <= 0:
-        return 0.0
+        return float("nan")
     return float(np.sum(1.0 - x / x_max) / (n - 1))
 
 
@@ -171,6 +187,47 @@ def _resolve_gene(var_names, gene: str) -> str:
     )
 
 
+def _describe_cell(cell_names, i: int) -> str:
+    """Name one row of the matrix: its position and, if any, its obs name."""
+    try:
+        name = str(cell_names[i])
+    except (IndexError, TypeError):
+        name = ""
+    return f"row {i} (cell {name!r})" if name else f"row {i}"
+
+
+def _validate_expression(col, gene: str, cell_names) -> None:
+    """Refuse an expression column tau and the BC cannot describe.
+
+    SKILL.md requires log-normalized, non-negative expression in ``X``. A NaN
+    reached ``profile.json`` as a bare ``NaN`` token, an infinity as
+    ``Infinity`` — neither is JSON — and a negative (z-scored) value was
+    silently clipped to zero, producing a confident tau. Each is reported by
+    the row (cell) and the column (gene) that carries it, with a non-zero exit.
+    """
+    import numpy as _np
+
+    arr = _np.asarray(col, dtype=float)
+    bad = _np.flatnonzero(~_np.isfinite(arr))
+    if bad.size:
+        first = int(bad[0])
+        raise SystemExit(
+            f"column {gene!r}: non-finite expression value {float(arr[first])!r} at "
+            f"{_describe_cell(cell_names, first)} ({bad.size} of {arr.size} cells). "
+            "Expression must be finite, log-normalized values; fix or drop these "
+            "cells upstream."
+        )
+    neg = _np.flatnonzero(arr < 0.0)
+    if neg.size:
+        first = int(neg[0])
+        raise SystemExit(
+            f"column {gene!r}: negative expression value {float(arr[first])!r} at "
+            f"{_describe_cell(cell_names, first)} ({neg.size} of {arr.size} cells). "
+            "tau requires non-negative, log-normalized expression; a z-scored "
+            "matrix cannot be profiled (see SKILL.md 'Log-normalized input required')."
+        )
+
+
 def _per_celltype_stats(adata, gene: str, cell_type_key: str = "cell_type"):
     """Return per-cell-type stats list, sorted by mean_expr descending."""
     import numpy as _np
@@ -179,6 +236,7 @@ def _per_celltype_stats(adata, gene: str, cell_type_key: str = "cell_type"):
     if hasattr(col, "toarray"):
         col = col.toarray()
     col = _np.asarray(col).ravel().astype(float)
+    _validate_expression(col, gene, list(adata.obs_names))
 
     cell_types = adata.obs[cell_type_key].astype(str).values
     stats = []
@@ -219,11 +277,23 @@ def profile_gene(adata, gene: str, atlas_name: str, cell_type_key: str = "cell_t
     frac_expressing = float((col > 0).mean()) if col.size else 0.0
     low_expression = frac_expressing < LOW_EXPRESSION_FRACTION
 
-    interpretation = (
-        f"cell-type-specific (tau > {TAU_THRESHOLD})"
-        if (not np.isnan(tau) and tau > TAU_THRESHOLD)
-        else "broadly expressed"
-    )
+    # tau is NaN when it is undefined, never when the gene is broadly
+    # expressed, so an undefined tau must not fall through to a verdict.
+    if np.isnan(tau):
+        if len(tau_stats) < 2:
+            interpretation = (
+                "insufficient data: tau needs at least 2 cell types with "
+                f">= {MIN_CELLS_FOR_TAU} cells, {len(tau_stats)} available"
+            )
+        else:
+            interpretation = (
+                "insufficient data: tau undefined — the gene is detected in no "
+                "cell of any cell type scored"
+            )
+    elif tau > TAU_THRESHOLD:
+        interpretation = f"cell-type-specific (tau > {TAU_THRESHOLD})"
+    else:
+        interpretation = "broadly expressed"
 
     top = [
         {
@@ -356,9 +426,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.trial_prior:
         tau = profile["tau"]
-        specific = tau is not None and tau > TAU_THRESHOLD
         block = dict(TRIAL_PRIOR)
-        block["lower_AE_rate"] = bool(specific)
+        # An undefined tau carries no claim either way: null, not False.
+        block["lower_AE_rate"] = None if tau is None else bool(tau > TAU_THRESHOLD)
         profile["trial_prior"] = block
 
     out_dir = os.path.abspath(args.out)
@@ -367,7 +437,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     csv_path = os.path.join(out_dir, "per_celltype.csv")
 
     with open(profile_path, "w") as fh:
-        json.dump(profile, fh, indent=2)
+        # allow_nan=False: profile.json must parse under a strict JSON reader.
+        json.dump(profile, fh, indent=2, allow_nan=False)
     _write_csv(csv_path, profile["per_celltype_stats"])
     _write_reproducibility(
         out_dir,
@@ -375,7 +446,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         [profile_path, csv_path],
     )
 
-    print(json.dumps(profile, indent=2))
+    print(json.dumps(profile, indent=2, allow_nan=False))
     return 0
 
 

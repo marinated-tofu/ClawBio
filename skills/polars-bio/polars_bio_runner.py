@@ -61,6 +61,66 @@ INTERVAL_OPS = {
 ALL_SUBCOMMANDS = INTERVAL_OPS | {"io", "sql", "pileup"}
 
 
+class PolarsBioInputError(ValueError):
+    """A user-facing input problem: reported by name, never as a traceback."""
+
+
+# SAM/BAM MAPQ is an unsigned 8-bit field (SAM spec v1, section 1.4), so the
+# library converts it to a u8 and anything outside 0-255 overflowed.
+MAPQ_MIN, MAPQ_MAX = 0, 255
+
+
+def validate_args(args) -> str | None:
+    """Return a user-facing error message, or None if the arguments are usable.
+
+    Runs before polars-bio is imported or asked to read anything: every check
+    here previously surfaced as an OverflowError, a ValueError traceback or a
+    polars ComputeError.
+    """
+    op = "overlap" if args.demo else args.subcommand
+
+    if op == "nearest" and args.k < 1:
+        return (
+            f"--k must be a positive integer (got {args.k}); "
+            "k = 0 returns one row per interval with every mate column null, "
+            "which reads as 'no nearest interval exists'."
+        )
+    if op == "pileup" and not (MAPQ_MIN <= args.min_mapping_quality <= MAPQ_MAX):
+        return (
+            f"--min-mapping-quality must be between {MAPQ_MIN} and {MAPQ_MAX} "
+            f"(got {args.min_mapping_quality}): MAPQ is an unsigned 8-bit field "
+            "in the SAM specification."
+        )
+
+    if op == "io":
+        fmt = (args.format or "").lower()
+        if args.describe:
+            if fmt and fmt not in _DESCRIBE:
+                return (
+                    f"--describe is not supported for format {fmt!r}; "
+                    f"supported: {', '.join(sorted(_DESCRIBE))}"
+                )
+        elif fmt and fmt not in _SCAN:
+            return (
+                f"unsupported io format {fmt!r}; "
+                f"supported: {', '.join(sorted(_SCAN))}"
+            )
+
+    paths = []
+    if op in INTERVAL_OPS:
+        paths = [("--a", args.a), ("--b", args.b)]
+    elif op in {"io", "sql", "pileup"}:
+        paths = [("--input", args.input)]
+    if op == "complement":
+        paths.append(("--genome", args.genome))
+    if op in {"io", "sql"} and args.reference:
+        paths.append(("--reference", args.reference))
+    for flag, value in paths:
+        if value and not Path(value).exists():
+            return f"{flag}: input not found: {value}"
+    return None
+
+
 def _import_pb():
     """Lazily import polars-bio; emit install hint and exit(2) if unavailable."""
     if os.environ.get("POLARS_BIO_FORCE_IMPORT_ERROR") == "1":
@@ -142,7 +202,8 @@ def build_result(subcommand, params, inputs, output_rows, output_schema, figure,
 
 def write_result_json(result: dict, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "result.json").write_text(json.dumps(result, indent=2))
+    # allow_nan=False: result.json must parse under a strict JSON reader.
+    (out_dir / "result.json").write_text(json.dumps(result, indent=2, allow_nan=False))
 
 
 def write_report(result: dict, out_dir: Path) -> None:
@@ -223,7 +284,15 @@ def main() -> None:
     if not args.demo and not args.subcommand:
         sys.stderr.write("ERROR: a subcommand is required (or use --demo).\n")
         sys.exit(1)
-    raise SystemExit(_dispatch(args))
+    problem = validate_args(args)
+    if problem:
+        sys.stderr.write(f"ERROR: {problem}\n")
+        sys.exit(1)
+    try:
+        raise SystemExit(_dispatch(args))
+    except PolarsBioInputError as exc:
+        sys.stderr.write(f"ERROR: {exc}\n")
+        sys.exit(1)
 
 
 DEMO_A = Path(__file__).parent / "examples" / "demo_a.bed"
@@ -250,15 +319,32 @@ def _load_genome_view(path):
     file (chrom<TAB>size per line; '#' comments and blank lines ignored)."""
     import polars as pl
     chroms, ends = [], []
-    for line in Path(path).read_text().splitlines():
-        line = line.strip()
+    for lineno, raw in enumerate(Path(path).read_text().splitlines(), 1):
+        line = raw.strip()
         if not line or line.startswith("#"):
             continue
         parts = line.split("\t") if "\t" in line else line.split()
+        where = f"{Path(path).name}: line {lineno}"
         if len(parts) < 2:
-            raise ValueError(f"Bad chrom-sizes line (need chrom<TAB>size): {line!r}")
+            raise PolarsBioInputError(
+                f"{where}: need chrom<TAB>size, got {line!r}"
+            )
+        try:
+            size = int(parts[1])
+        except ValueError:
+            raise PolarsBioInputError(
+                f"{where}, column 2 (size): {parts[1]!r} is not an integer"
+            ) from None
+        if size < 0:
+            raise PolarsBioInputError(
+                f"{where}, column 2 (size): contig size {size} is negative"
+            )
         chroms.append(parts[0])
-        ends.append(int(parts[1]))
+        ends.append(size)
+    if not chroms:
+        raise PolarsBioInputError(
+            f"{Path(path).name}: no chrom<TAB>size lines found"
+        )
     return pl.DataFrame({"chrom": chroms, "start": [0] * len(chroms), "end": ends})
 
 
@@ -308,12 +394,48 @@ _COMPLEMENT_UNBOUNDED = (
 )
 
 
+I64_MAX = 9223372036854775807
+
+_COMPLEMENT_PARTIAL = (
+    "complement returned gaps spanning to i64::MAX on contig(s) {contigs}: the "
+    "--genome file does not give a size for them, so those gaps are unbounded "
+    "and not genomically meaningful. Add the missing contig(s) to the "
+    "chrom-sizes file."
+)
+
+
+def _unbounded_contigs(df) -> list[str]:
+    """Contigs whose complement gaps still run to i64::MAX."""
+    if df is None or df.height == 0:
+        return []
+    cols = df.columns
+    end_col = next((c for c in cols if c.startswith("end")), None)
+    chrom_col = next((c for c in cols if c.startswith("chrom")), None)
+    if end_col is None:
+        return []
+    rows = df.filter(df[end_col] >= I64_MAX)
+    if rows.height == 0:
+        return []
+    if chrom_col is None:
+        return ["(unknown contig)"]
+    return sorted({str(v) for v in rows[chrom_col]})
+
+
 def _run_interval_and_write(pb, op, args, out_dir, inputs, params):
     df = run_interval_op(pb, op, args)
     caveats = []
-    if op == "complement" and not args.genome:
-        caveats.append(_COMPLEMENT_UNBOUNDED)
-        sys.stderr.write("WARNING: " + _COMPLEMENT_UNBOUNDED + "\n")
+    if op == "complement":
+        if not args.genome:
+            caveats.append(_COMPLEMENT_UNBOUNDED)
+            sys.stderr.write("WARNING: " + _COMPLEMENT_UNBOUNDED + "\n")
+        else:
+            # --genome being present is not the same as --genome covering every
+            # contig: an uncovered contig still comes back spanning to i64::MAX.
+            unbounded = _unbounded_contigs(df)
+            if unbounded:
+                caveat = _COMPLEMENT_PARTIAL.format(contigs=", ".join(unbounded))
+                caveats.append(caveat)
+                sys.stderr.write("WARNING: " + caveat + "\n")
     figure = write_figure(op, df, out_dir)
     result = build_result(op, params, inputs, df.height, _schema_of(df), figure,
                           caveats=caveats)
@@ -342,16 +464,21 @@ def run_io(pb, args):
     fmt = (args.format or "").lower()
     if args.describe:
         if fmt not in _DESCRIBE:
-            raise ValueError(f"--describe not supported for format {fmt!r}")
+            raise PolarsBioInputError(
+                f"--describe not supported for format {fmt!r}; "
+                f"supported: {', '.join(sorted(_DESCRIBE))}"
+            )
         desc = getattr(pb, _DESCRIBE[fmt])(args.input)
         ddf = desc.collect() if hasattr(desc, "collect") else desc
         return None, _schema_of(ddf)
     if fmt not in _SCAN:
-        raise ValueError(f"Unsupported io format: {fmt!r}")
+        raise PolarsBioInputError(
+            f"unsupported io format {fmt!r}; supported: {', '.join(sorted(_SCAN))}"
+        )
     scan = getattr(pb, _SCAN[fmt])
     if fmt == "cram":
         if not args.reference:
-            raise ValueError("CRAM requires --reference (path to the reference FASTA).")
+            raise PolarsBioInputError("CRAM requires --reference (path to the reference FASTA).")
         lf = scan(args.input, reference_path=args.reference)
     elif fmt == "bed":
         # Honor the same coordinate default as the interval-op path.
@@ -377,7 +504,7 @@ def _register_fn(pb, path):
     for ext, fn in _REGISTER.items():
         if name.endswith(ext):
             return getattr(pb, fn)
-    raise ValueError(f"Cannot infer register function for {path!r}")
+    raise PolarsBioInputError(f"Cannot infer register function for {path!r}")
 
 
 def run_sql(pb, args):

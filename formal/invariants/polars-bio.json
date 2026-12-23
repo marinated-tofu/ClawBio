@@ -1,0 +1,82 @@
+[
+  {
+    "id": "polars-bio-01",
+    "rule": "Every input path named on the command line exists before polars-bio is asked to read it; a missing one is refused by flag and path with a non-zero exit, never a polars ComputeError traceback.",
+    "where": "skills/polars-bio/polars_bio_runner.py:validate_args",
+    "status": "tested",
+    "scope": "sampled; a missing --a for an interval op and a missing --input for io (including a .zarr directory)",
+    "evidence": "skills/polars-bio/tests/test_polars_bio.py::TestArgumentValidation::test_missing_interval_input_is_named, skills/polars-bio/tests/test_polars_bio.py::TestArgumentValidation::test_missing_io_input_is_named"
+  },
+  {
+    "id": "polars-bio-02",
+    "rule": "nearest runs only with --k >= 1: k = 0 returned one row per interval with every mate column and the distance null, which reads as 'this interval has no neighbour', and k < 0 overflowed inside the library.",
+    "where": "skills/polars-bio/polars_bio_runner.py:validate_args",
+    "status": "tested",
+    "scope": "sampled; k = 0 and k = -3 refused, k = 1 and k = 5 still run",
+    "evidence": "skills/polars-bio/tests/test_polars_bio.py::TestArgumentValidation::test_nearest_k_zero_is_refused, skills/polars-bio/tests/test_polars_bio.py::TestArgumentValidation::test_nearest_k_negative_is_refused, skills/polars-bio/tests/test_polars_bio.py::TestArgumentValidation::test_valid_k_still_runs"
+  },
+  {
+    "id": "polars-bio-03",
+    "rule": "--min-mapping-quality lies in 0-255, the SAM specification's unsigned 8-bit MAPQ range; outside it the library raised OverflowError.",
+    "where": "skills/polars-bio/polars_bio_runner.py:validate_args",
+    "status": "tested",
+    "scope": "sampled; -10 and 256 refused, 0 and 255 still run",
+    "evidence": "skills/polars-bio/tests/test_polars_bio.py::TestArgumentValidation::test_min_mapping_quality_outside_the_sam_range_is_refused, skills/polars-bio/tests/test_polars_bio.py::TestArgumentValidation::test_mapq_inside_the_sam_range_still_runs"
+  },
+  {
+    "id": "polars-bio-04",
+    "rule": "An unsupported --format, or --describe on a format that has no describe_* reader, is refused with the list of supported values and a non-zero exit, not a ValueError traceback.",
+    "where": "skills/polars-bio/polars_bio_runner.py:validate_args, run_io",
+    "status": "tested",
+    "scope": "sampled; an unknown format and --describe on bed",
+    "evidence": "skills/polars-bio/tests/test_polars_bio.py::TestArgumentValidation::test_unknown_io_format_lists_the_supported_ones, skills/polars-bio/tests/test_polars_bio.py::TestArgumentValidation::test_describe_on_an_unsupported_format_is_refused_cleanly"
+  },
+  {
+    "id": "polars-bio-05",
+    "rule": "Every chrom-sizes line parses as chrom + a non-negative integer size; a bad line is reported by file, line number and column, never as a bare int() ValueError, and comments, blank lines and space separators still parse.",
+    "where": "skills/polars-bio/polars_bio_runner.py:_load_genome_view",
+    "status": "tested",
+    "scope": "sampled; non-numeric size, negative size, comment and blank lines, space-separated lines, and the same bad file through the CLI",
+    "evidence": "skills/polars-bio/tests/test_polars_bio.py::TestChromSizes::test_non_numeric_size_names_the_line_and_the_field, skills/polars-bio/tests/test_polars_bio.py::TestChromSizes::test_negative_size_is_refused, skills/polars-bio/tests/test_polars_bio.py::TestChromSizes::test_bad_chrom_sizes_through_the_cli_is_not_a_traceback, skills/polars-bio/tests/test_polars_bio.py::TestChromSizes::test_comments_blank_lines_and_spaces_still_parse"
+  },
+  {
+    "id": "polars-bio-06",
+    "rule": "Unbounded complement gaps are always flagged: the caveat is keyed to the output carrying an i64::MAX end, not to --genome being absent, and it names the contigs the chrom-sizes file does not cover.",
+    "where": "skills/polars-bio/polars_bio_runner.py:_run_interval_and_write, _unbounded_contigs",
+    "status": "tested",
+    "scope": "sampled; a chrom-sizes file covering chr1 only against a BED holding chr1 and chr2, plus a fully covering file that must raise no caveat",
+    "evidence": "skills/polars-bio/tests/test_polars_bio.py::TestComplementPartialGenome::test_a_contig_missing_from_the_genome_file_is_flagged, skills/polars-bio/tests/test_polars_bio.py::TestComplementBounds::test_complement_with_genome_is_bounded, skills/polars-bio/tests/test_polars_bio.py::TestComplementBounds::test_complement_without_genome_warns"
+  },
+  {
+    "id": "polars-bio-07",
+    "rule": "result.json parses under a strict JSON reader: written with allow_nan=False.",
+    "where": "skills/polars-bio/polars_bio_runner.py:write_result_json",
+    "status": "tested",
+    "scope": "sampled; the demo run, read back with json.loads(parse_constant=...) rejecting every JSON constant",
+    "evidence": "skills/polars-bio/tests/test_polars_bio.py::TestResultJsonValidity::test_result_json_is_strict_json"
+  },
+  {
+    "id": "polars-bio-08",
+    "rule": "Interval pairings do not depend on the coordinate flag: --one-based changes the printed representation only.",
+    "where": "skills/polars-bio/polars_bio_runner.py:_zero_based, read_bed_lf",
+    "status": "tested",
+    "scope": "sampled; pre-existing tests, not changed by this sweep",
+    "evidence": "skills/polars-bio/tests/test_polars_bio.py::TestCoordinateSystem::test_overlap_default_is_zero_based, skills/polars-bio/tests/test_polars_bio.py::TestCoordinateSystem::test_overlap_one_based_override"
+  },
+  {
+    "id": "polars-bio-09",
+    "rule": "A BED with fewer than 4 columns is not read as 0 rows, as SKILL.md gotcha 1 warns.",
+    "where": "skills/polars-bio/polars_bio_runner.py:read_bed_lf (polars-bio scan_bed)",
+    "status": "unchecked",
+    "scope": "Could not reproduce the documented failure on polars-bio 0.38.0: a 3-column copy of examples/demo_a.bed and demo_b.bed gave the same 5 overlap rows as the BED6 originals, so no validation was added and no test pins a behaviour that may be version-dependent. The gotcha has been rewritten to say this.",
+    "evidence": ""
+  },
+  {
+    "id": "polars-bio-10",
+    "rule": "Every run writes the reproducibility bundle through clawbio.common.reproducibility, and commands.sh replays from any directory.",
+    "where": "skills/polars-bio/polars_bio_runner.py:write_reproducibility",
+    "status": "broken",
+    "scope": "the function hand-rolls commands.sh and writes no environment.yml or checksums.sha256, contrary to AGENTS.md 'Reproducibility' under Code Style",
+    "evidence": "Reproduced: after `--demo --output <dir>`, <dir>/reproducibility holds only commands.sh, whose body is `python polars_bio_runner.py --demo --output <dir>` — not runnable from any directory, since the script is at skills/polars-bio/polars_bio_runner.py. Left unpatched: it is not one of the six sweep patterns, and switching to write_portable_commands_sh/write_environment_yml/write_checksums changes the bundle's shape, which belongs in its own change."
+  }
+]

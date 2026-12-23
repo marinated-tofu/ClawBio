@@ -234,3 +234,35 @@ def test_one_fractional_count_is_refused_unless_the_caller_allows_it(
         gate(counts, allowed=False)
     non_integer, warning = gate(counts, allowed=True)
     assert non_integer > 0 and "not integers" in warning
+
+
+@SETTINGS
+@given(
+    hnp.arrays(
+        np.int64,
+        st.tuples(st.integers(2, 12), st.integers(2, 12)),
+        elements=st.integers(0, 4),
+    ),
+    st.integers(0, 10_000),
+    st.floats(0.001, 0.999),
+)
+def test_non_integer_fraction_does_not_depend_on_storage(
+    integer_counts, position, fraction
+):
+    """`non_integer_fraction` is published in result.json and in the warning text.
+
+    Counted over a sparse matrix's `.data`, it is the share of the *stored*
+    values; counted over a dense array, the share of *all* values. The same
+    matrix then reports two different numbers — on a 100x50 matrix with one
+    fractional entry, 50.0% stored sparse against 0.0% stored dense. The
+    documented meaning is "of the values in layers['counts']", so the
+    denominator is every value either way.
+    """
+    from scipy import sparse
+
+    counts = integer_counts.astype(np.float64)
+    counts.reshape(-1)[position % counts.size] += fraction
+    dense, _ = sea._check_counts(counts)
+    sparse_value, _ = sea._check_counts(sparse.csr_matrix(counts))
+    assert dense == pytest.approx(sparse_value)
+    assert dense == pytest.approx(1.0 / counts.size)

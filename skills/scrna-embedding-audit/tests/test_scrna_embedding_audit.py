@@ -1077,3 +1077,47 @@ def test_skill_md_under_500_lines_and_has_required_sections():
         assert heading in text, heading
     assert text.count("**You will want to") >= 3
     assert DISCLAIMER_START.split(".")[0] in text
+
+
+def test_non_finite_counts_name_the_cell_and_the_gene(tmp_path):
+    """"counts contain non-finite values" named neither the cell nor the gene.
+
+    House rule: a value that cannot be scored is refused with the row and the
+    column that carries it.
+    """
+    import anndata as ad
+    import pandas as pd
+
+    n, g = 60, 20
+    counts = np.full((n, g), 3.0)
+    counts[9, 4] = np.nan
+    adata = ad.AnnData(X=counts.astype(np.float32))
+    adata.layers["counts"] = counts.astype(np.float32)
+    adata.obs_names = [f"CELL{i}" for i in range(n)]
+    adata.var_names = [f"G{j}" for j in range(g)]
+    adata.obs["cell_type"] = pd.Categorical(["T cell"] * 30 + ["B cell"] * 30)
+    adata.obsm["X_good"] = np.asarray(counts[:, :5], dtype=np.float64)
+    path = tmp_path / "nan_counts.h5ad"
+    adata.write_h5ad(path)
+
+    result = run_cli(
+        ["--input", str(path), "--labels-key", "cell_type",
+         "--output", str(tmp_path / "out"), *FAST]
+    )
+    assert result.returncode == 2
+    assert "Traceback" not in result.stderr
+    assert "CELL9" in result.stderr
+    assert "G4" in result.stderr
+
+
+def test_check_counts_names_a_negative_value_by_cell_and_gene():
+    counts = np.full((5, 4), 2.0)
+    counts[3, 1] = -1.0
+    with pytest.raises(sea.InputError) as exc:
+        sea._check_counts(
+            counts,
+            obs_names=[f"CELL{i}" for i in range(5)],
+            var_names=[f"G{j}" for j in range(4)],
+        )
+    message = str(exc.value)
+    assert "CELL3" in message and "G1" in message

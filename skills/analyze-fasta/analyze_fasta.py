@@ -34,6 +34,11 @@ from Bio.SeqUtils import gc_fraction, molecular_weight
 from Bio.SeqUtils.ProtParam import ProteinAnalysis
 
 
+# Documented validation thresholds (SKILL.md "Key thresholds").
+MIN_SEQUENCE_LENGTH = 10
+MAX_N_RATIO = 0.5
+
+
 # ──────────────────────────────────────────────
 # Deteccion de tipo
 # ──────────────────────────────────────────────
@@ -147,14 +152,21 @@ def analyze_nucleotide(record):
 # ──────────────────────────────────────────────
 
 def analyze_protein(record):
-    seq_str = str(record.seq).upper().replace("X", "").replace("*", "")
-    length = len(seq_str)
-    comp = Counter(seq_str)
+    full_str = str(record.seq).upper()
+    # X and * are stripped only so ProtParam can be instantiated (SKILL.md
+    # "Algorithm" step 5). The reported length and composition are those of the
+    # sequence as given: reporting the stripped count as `length_aa` disagreed
+    # with the summary's own total_residues for the same record.
+    seq_str = full_str.replace("X", "").replace("*", "")
+    length = len(full_str)
+    analysed_length = len(seq_str)
+    comp = Counter(full_str)
 
     result = {
         "id": record.id,
         "description": record.description,
         "length_aa": length,
+        "length_aa_analyzed": analysed_length,
         "composition": {aa: comp.get(aa, 0) for aa in sorted(comp.keys())},
         "composition_pct": {
             aa: round(count / max(length, 1) * 100, 2)
@@ -205,15 +217,38 @@ def analyze_fasta(filepath):
     if not records:
         return {"error": "No se encontraron secuencias en el archivo FASTA"}
 
-    # Loud-failure validations (no silent degradation)
+    # Loud-failure validations (no silent degradation). Every record is checked,
+    # not just the first: a clean first record used to let a later record of
+    # 95% Ns, of one base, or of amino acids be published as a real result.
     first_seq = str(records[0].seq)
-    if len(first_seq) < 10:
-        return {"error": f"Secuencia demasiado corta ({len(first_seq)} caracteres). Minimo 10."}
-    n_ratio = first_seq.upper().count("N") / max(len(first_seq), 1)
-    if n_ratio > 0.5:
-        return {"error": f"Secuencia con {round(n_ratio*100,1)}% de Ns - datos insuficientes para analisis confiable."}
-
     seq_type = detect_sequence_type(first_seq)
+
+    for index, record in enumerate(records, 1):
+        where = f"registro {index} ({record.id!r})"
+        seq_str = str(record.seq)
+        if len(seq_str) < MIN_SEQUENCE_LENGTH:
+            return {
+                "error": f"{where}: secuencia demasiado corta "
+                f"({len(seq_str)} caracteres). Minimo {MIN_SEQUENCE_LENGTH}."
+            }
+        n_ratio = seq_str.upper().count("N") / len(seq_str)
+        if n_ratio > MAX_N_RATIO:
+            return {
+                "error": f"{where}: secuencia con {round(n_ratio * 100, 1)}% de Ns "
+                "- datos insuficientes para analisis confiable."
+            }
+        record_type = detect_sequence_type(seq_str)
+        if record_type != seq_type:
+            return {
+                "error": f"{where}: parece {record_type} pero el archivo se detecto "
+                f"como {seq_type} (a partir del primer registro). Un FASTA que "
+                "mezcla nucleotidos y proteinas daria metricas hibridas (el GC de "
+                "una proteina solo cuenta glicina y cisteina): separe el archivo "
+                "por tipo y vuelva a correr. La deteccion usa el umbral documentado "
+                "del 85% de letras ACGTUN, asi que un tramo de proteina rico en "
+                "A/C/G/T puede dar un falso positivo; en ese caso separe igualmente "
+                "el registro para que las metricas no se mezclen."
+            }
 
     report = {
         "file": path.name,
@@ -240,6 +275,9 @@ def analyze_fasta(filepath):
         "max_length": max(lengths),
         "avg_length": round(sum(lengths) / len(lengths), 1),
         "n50": calculate_n50(lengths),
+        "records_with_analysis_errors": sum(
+            1 for seq in report["sequences"] if "analysis_error" in seq
+        ),
     }
 
     if seq_type == "nucleotide":
@@ -779,6 +817,12 @@ CLAWBIO_DISCLAIMER = (
 )
 
 
+def _not_computed(seq):
+    """What to print in place of a metric ProtParam could not compute."""
+    reason = seq.get("analysis_error")
+    return f"not computed ({reason})" if reason else "not computed"
+
+
 def format_markdown_report(report):
     """Generate a clean Markdown report with ClawBio disclaimer."""
     lines = []
@@ -810,16 +854,29 @@ def format_markdown_report(report):
             lines.append(f"- **Length:** {seq.get('length_bp', 0)} bp")
             lines.append(f"- **GC content:** {seq.get('gc_content', 0)}%")
             lines.append(f"- **AT content:** {seq.get('at_content', 0)}%")
-            orfs = seq.get("orfs", [])
-            lines.append(f"- **ORFs (>=100 aa):** {len(orfs)}")
+            # orfs_found is the real count; seq["orfs"] holds only the ten
+            # longest, so len() under-reported any record with more than ten.
+            lines.append(f"- **ORFs (>=100 aa):** {seq.get('orfs_found', 0)}")
             if seq.get("molecular_weight_da"):
                 lines.append(f"- **Molecular weight:** {seq['molecular_weight_da']} Da")
         else:
             lines.append(f"- **Length:** {seq.get('length_aa', 0)} aa")
-            lines.append(f"- **Molecular weight:** {seq.get('molecular_weight_da', 0)} Da")
-            lines.append(f"- **Isoelectric point (pI):** {seq.get('isoelectric_point', 0)}")
-            lines.append(f"- **GRAVY:** {seq.get('gravy', 0)}")
-            lines.append(f"- **Instability index:** {seq.get('instability_index', 0)}")
+            # A missing metric means ProtParam refused the sequence. Printing 0
+            # would be a confident value: a pI or a molecular weight of 0 is not
+            # a possible result.
+            if "molecular_weight_da" in seq:
+                lines.append(f"- **Molecular weight:** {seq['molecular_weight_da']} Da")
+            else:
+                lines.append(f"- **Molecular weight:** {_not_computed(seq)}")
+            for label, key in (
+                ("Isoelectric point (pI)", "isoelectric_point"),
+                ("GRAVY", "gravy"),
+                ("Instability index", "instability_index"),
+            ):
+                value = seq[key] if key in seq else _not_computed(seq)
+                lines.append(f"- **{label}:** {value}")
+            if "analysis_error" in seq:
+                lines.append(f"- **Analysis error:** {seq['analysis_error']}")
         lines.append("")
 
     if len(report.get("sequences", [])) > 20:
@@ -852,7 +909,8 @@ def write_clawbio_output(report, output_dir, input_file, demo=False):
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    json_str = json.dumps(report, indent=2, ensure_ascii=False)
+    # allow_nan=False: result.json must parse under a strict JSON reader.
+    json_str = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
     (out / "result.json").write_text(json_str, encoding="utf-8")
     (out / "report.md").write_text(format_markdown_report(report), encoding="utf-8")
 
