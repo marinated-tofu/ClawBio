@@ -4,10 +4,10 @@ import ClawBio.Equity.Constants
 # The HEIM Equity Score, in Lean
 
 A mirror of the scoring and threshold layer of
-`skills/equity-scorer/equity_scorer.py`: `compute_representation_index`,
-`compute_heterozygosity_balance`, `compute_fst_coverage`,
-`compute_geographic_spread` and the composite in `compute_heim_score`,
-including the clamp and the rating bands.
+`skills/equity-scorer/equity_scorer.py`: `normalise_pop_counts`,
+`compute_representation_index`, `compute_heterozygosity_balance`,
+`compute_fst_coverage`, `compute_geographic_spread` and the composite in
+`compute_heim_score`, including the clamp and the rating bands.
 
 Nothing upstream of those is modelled. VCF parsing, the population map, the
 genotype matrix, `compute_allele_frequencies`, `compute_heterozygosity`,
@@ -36,26 +36,49 @@ So:
 through the real `compute_heim_score` and requires the Python float to agree
 with the integer here to within half a unit of these scales.
 
-Two things cannot be modelled on `Int` at all: NaN and infinity. A
-heterozygosity of NaN is modelled as a missing value (`none`), which is what
-the Python's `np.isnan` filter treats it as, but a heterozygosity of `inf`,
-and a mean of `[inf, -inf]`, have no integer counterpart. Those live in
-`skills/equity-scorer/tests/test_equity_properties.py` as Hypothesis
-properties against the real Python instead, and finding 4 in
-`Findings.lean` records what they turned up.
+## What cannot be modelled here
+
+Three of the refusals the Python makes have no counterpart in `Int`: an
+infinite heterozygosity, a heterozygosity above `hetDenominator`, and a
+negative sample count. `Int` has no infinity, and a refusal is an exception
+rather than a value. They are covered by
+`skills/equity-scorer/tests/test_equity_properties.py`
+(`test_infinite_het_is_refused`, `test_observed_het_passed_by_mistake_is_
+refused`, `test_negative_het_is_refused`, `test_negative_sample_counts_are_
+rejected`), and the enumerated heterozygosity values here stay inside the
+range the Python accepts. A cohort with no samples *is* modelled, as
+`heimScore` returning `none`.
 -/
 
 namespace ClawBio.Equity
 
-/-- A cohort as `pop_counts`: a label and how many samples carry it. Python's
-`pop_counts` is a dict, so a label appears at most once; `allInputs` only
-builds cohorts with distinct labels. -/
+/-- A cohort as `pop_counts`: a label and how many samples carry it. The real
+dict can hold two labels that normalise to one population, and labels with no
+samples, so neither is assumed here. -/
 abbrev Cohort := List (Pop × Nat)
 
-def cohortTotal (c : Cohort) : Nat := (c.map Prod.snd).sum
+/-- `normalise_pop_counts`: normalise each label, merge the labels that become
+equal, and drop a population with no samples. A label left behind with a count
+of zero would otherwise be counted as a population and as a continent. -/
+def normalised (c : Cohort) : List (Pop × Nat) :=
+  (globalPops ++ [Pop.unknownUpper, Pop.other]).filterMap fun p =>
+    let n := ((c.filter fun x => normalisePop x.1 == p).map Prod.snd).sum
+    if n = 0 then none else some (p, n)
 
-def countOf (c : Cohort) (p : Pop) : Nat :=
-  ((c.filter fun x => x.1 == p).map Prod.snd).sum
+/-- Everything below works on an already-normalised cohort: `normalised` is
+applied once per input in `components` and `heimScore` rather than inside each
+helper. That is not cosmetic. Recomputing it per helper made the `decide`
+proofs in `Rules.lean` run the kernel out of memory. -/
+abbrev Counts := List (Pop × Nat)
+
+def totalIn (ns : Counts) : Nat := (ns.map Prod.snd).sum
+
+def countIn (ns : Counts) (p : Pop) : Nat :=
+  ((ns.filter fun x => x.1 == p).map Prod.snd).sum
+
+def cohortTotal (c : Cohort) : Nat := totalIn (normalised c)
+
+def countOf (c : Cohort) (p : Pop) : Nat := countIn (normalised c) p
 
 /-- `v / total` in ten-thousandths, rounded to nearest rather than truncated,
 so the model never drifts more than half a unit from Python's float. -/
@@ -64,31 +87,46 @@ def frac (v t : Nat) : Int :=
 
 /-! ### `compute_representation_index`
 
-`None` is the function's own "unreliable, do not use" answer, and
+`none` is the function's own "unreliable, do not use" answer, and
 `compute_heim_score` scores it as 0. -/
 
-/-- The fraction of samples whose label is exactly the string `"UNKNOWN"`.
-Python reads `pop_counts.get("UNKNOWN", 0)`, so only that one spelling is
-counted; `Findings.lean` records what follows from that. -/
-def unknownCount (c : Cohort) : Nat := countOf c Pop.unknownUpper
+/-- Samples whose ancestry is not one of the reference populations. `UNKNOWN`
+is one such label and so is any label the reference does not know: a deviation
+from a global proportion can only be measured against a population the
+reference knows. -/
+def unknownIn (ns : Counts) : Nat :=
+  ((ns.filter fun x => !isReference x.1).map Prod.snd).sum
+
+def unknownCount (c : Cohort) : Nat := unknownIn (normalised c)
 
 /-- `unknown_fraction > 0.5`, compared exactly rather than through `frac`, so
 the guard's boundary is not decided by a rounding. -/
 def unknownUnreliable (c : Cohort) : Bool :=
   2 * unknownCount c > cohortTotal c
 
-/-- `max_deviation`: the largest gap between this cohort's share of a global
-population and that population's global share. Only the seven keys of
-`GLOBAL_PROPORTIONS` are looked at. -/
-def maxDeviation (c : Cohort) : Int :=
-  let t := cohortTotal c
+/-- `max_deviation`, taken over the samples whose ancestry is known, so that
+unlabelled samples cannot flatter an over-represented population. -/
+def maxDevIn (ns : Counts) : Int :=
+  let known := totalIn ns - unknownIn ns
   globalPops.foldl
-    (fun acc p => max acc ((frac (countOf c p) t - globalProportion p).natAbs : Int)) 0
+    (fun acc p => max acc ((frac (countIn ns p) known - globalProportion p).natAbs : Int)) 0
 
-def representationIndex (c : Cohort) : Option Int :=
-  if cohortTotal c = 0 then none
-  else if unknownUnreliable c then none
-  else some (max 0 (unit - maxDeviation c))
+def maxDeviation (c : Cohort) : Int := maxDevIn (normalised c)
+
+/-- `(1 - max_deviation) * known_fraction`. For a cohort whose ancestry is
+entirely in the reference the second factor is 1 and this is exactly the
+formula SKILL.md documents; the factor is what stops relabelling a known
+sample as unknown from raising the index. -/
+def riIn (ns : Counts) : Option Int :=
+  let t := totalIn ns
+  let u := unknownIn ns
+  if t = 0 then none
+  else if 2 * u > t then none
+  else
+    let known := t - u
+    some ((2 * max 0 (unit - maxDevIn ns) * (known : Int) + (t : Int)) / (2 * (t : Int)))
+
+def representationIndex (c : Cohort) : Option Int := riIn (normalised c)
 
 /-! ### `compute_heterozygosity_balance` -/
 
@@ -97,35 +135,40 @@ NaN that `compute_heterozygosity` produces for a population with no valid
 calls. -/
 abbrev Het := Option Int
 
-/-- `min(1.0, mean(non-NaN values) / 0.5)`, with `0.0` when every value is
-NaN. Note what is *not* here: no lower clamp, and no upper clamp before the
-mean, both faithful to the Python. -/
-def hetBalance (hs : List Het) : Int :=
+/-- `mean(measured) / hetDenominator`, and `none` when nothing was measured.
+`none` is not zero: zero is the worst possible diversity, which a cohort
+nothing is known about has not earned. The Python's `min` is not mirrored
+because the Python now refuses any value above `hetDenominator`, so it can
+never clamp; the enumerated values here respect that bound. -/
+def hetBalance (hs : List Het) : Option Int :=
   let vals := hs.filterMap id
-  if vals.isEmpty then 0
+  if vals.isEmpty then none
   else
     let n : Int := vals.length
-    -- mean, rounded to nearest; the values in `allInputs` are non-negative, so
-    -- `Int`'s truncation towards zero never bites.
     let mean := (2 * vals.sum + n) / (2 * n)
-    min unit (unit * mean / hetDenominator)
+    some (unit * mean / hetDenominator)
+
+def unmeasured (hs : List Het) : Nat := (hs.filter Option.isNone).length
 
 /-! ### `compute_fst_coverage` -/
 
-/-- `min(1.0, n_computed / n_possible)`, with `0.0` when no pair is possible.
-`n_populations` is `len(pop_counts)`, so a population listed with zero samples
-still enlarges the denominator. -/
-def fstCoverage (nPops nComputed : Nat) : Int :=
+/-- `min(1.0, n_computed / n_possible)`, and `none` when fewer than two
+populations leave no pair to compute: coverage of nothing is not zero
+coverage. `nPops` is the number of populations that have genotype calls, not
+the number of labels, so a pair that could never be computed is not counted
+against the run. -/
+def fstCoverage (nPops nComputed : Nat) : Option Int :=
   let nPossible := nPops * (nPops - 1) / 2
-  if nPossible = 0 then 0 else min unit (frac nComputed nPossible)
+  if nPossible = 0 then none else some (min unit (frac nComputed nPossible))
 
 /-! ### `compute_geographic_spread` -/
 
-/-- `len(continents) / 7`. Python is handed `set(pop_counts.keys())`, so a
-label counts whatever its sample count is, zero included. -/
-def geographicSpread (c : Cohort) : Int :=
-  let reached := continents.filter fun k => c.any fun x => continentOf x.1 == some k
+/-- `len(continents) / 7`, over the populations that have samples. -/
+def gsIn (ns : Counts) : Int :=
+  let reached := continents.filter fun k => ns.any fun x => continentOf x.1 == some k
   (2 * unit * (reached.length : Int) + continentCount) / (2 * continentCount)
+
+def geographicSpread (c : Cohort) : Int := gsIn (normalised c)
 
 /-! ### `compute_heim_score` -/
 
@@ -159,49 +202,75 @@ structure Input where
   weights : Weights
   deriving DecidableEq, Repr
 
-def hetValues (i : Input) : List Het :=
-  match i.pattern with
-  | HetPattern.uniform => i.cohort.map fun _ => some i.het
-  | HetPattern.allNoCall => i.cohort.map fun _ => none
+/-- The heterozygosity per population, in the order `normalised` lists them,
+which is the order the Python's dict is built in. -/
+def hetIn (ns : Counts) (pattern : HetPattern) (het : Int) : List Het :=
+  match pattern with
+  | HetPattern.uniform => ns.map fun _ => some het
+  | HetPattern.allNoCall => ns.map fun _ => none
   | HetPattern.firstNoCall =>
-    i.cohort.zipIdx.map fun (_, k) => if k == 0 then none else some i.het
+    ns.zipIdx.map fun (_, k) => if k == 0 then none else some het
+
+def hetValues (i : Input) : List Het := hetIn (normalised i.cohort) i.pattern i.het
+
+/-- `n_populations_measured`: the populations with at least one valid call. -/
+def measuredIn (ns : Counts) (pattern : HetPattern) (het : Int) : Nat :=
+  ns.length - unmeasured (hetIn ns pattern het)
+
+def measuredPops (i : Input) : Nat := measuredIn (normalised i.cohort) i.pattern i.het
 
 structure Components where
   representation : Option Int
-  heterozygosity : Int
-  fst : Int
+  heterozygosity : Option Int
+  fst : Option Int
   geographic : Int
   deriving DecidableEq, Repr
 
+def componentsIn (ns : Counts) (pattern : HetPattern) (het : Int)
+    (fstComputed : Nat) : Components :=
+  { representation := riIn ns
+    heterozygosity := hetBalance (hetIn ns pattern het)
+    fst := fstCoverage (measuredIn ns pattern het) fstComputed
+    geographic := gsIn ns }
+
 def components (i : Input) : Components :=
-  { representation := representationIndex i.cohort
-    heterozygosity := hetBalance (hetValues i)
-    fst := fstCoverage i.cohort.length i.fstComputed
-    geographic := geographicSpread i.cohort }
+  componentsIn (normalised i.cohort) i.pattern i.het i.fstComputed
 
 /-- `(w1*ri + w2*hb + w3*fc + w4*gs) * 100`, clamped to 0-100, in hundredths
-of a point. Python normalises the weights before the sum and this divides
-after it; the two differ only by float error, which the conformance test
-bounds. An `ri` of `None` scores as 0, as `ri_for_score` does. -/
-def heimScore (i : Input) : Int :=
-  let c := components i
-  let W : Int := i.weights.sum
-  let num :=
-    (i.weights.w1 : Int) * c.representation.getD 0
-      + (i.weights.w2 : Int) * c.heterozygosity
-      + (i.weights.w3 : Int) * c.fst
-      + (i.weights.w4 : Int) * c.geographic
-  max 0 (min scoreUnit (num / W))
+of a point, and `none` for a cohort with no samples, which
+`compute_heim_score` refuses. A component that could not be determined scores
+as 0; the Python records the reason beside it. Python normalises the weights
+before the sum and this divides after it; the two differ only by float error,
+which the conformance test bounds.
 
-def rating (i : Input) : Rating := ratingOf (heimScore i)
+This takes an already-normalised cohort. The rules that compare two
+scorings of one cohort go through this, so the cohort is normalised once
+rather than once per comparison: with `decide` holding every proof term it
+builds, the difference is the difference between a proof that finishes and
+one that runs a 15 GB machine out of memory. -/
+def scoreIn (ns : Counts) (pattern : HetPattern) (het : Int) (fstComputed : Nat)
+    (w : Weights) : Option Int :=
+  if totalIn ns = 0 then none
+  else
+    let c := componentsIn ns pattern het fstComputed
+    let W : Int := w.sum
+    let num :=
+      (w.w1 : Int) * c.representation.getD 0
+        + (w.w2 : Int) * c.heterozygosity.getD 0
+        + (w.w3 : Int) * c.fst.getD 0
+        + (w.w4 : Int) * c.geographic
+    some (max 0 (min scoreUnit (num / W)))
+
+def heimScore (i : Input) : Option Int :=
+  scoreIn (normalised i.cohort) i.pattern i.het i.fstComputed i.weights
+
+def rating (i : Input) : Option Rating := (heimScore i).map ratingOf
 
 /-! ## The input space
 
-`compute_heim_score` takes a cohort, a heterozygosity per population, a count
-of defined FST pairs and four weights. The cohorts below are chosen the way
-`Cnv/Combine.lean` chooses gene counts: at the boundaries of the step
-functions and at the corners the rules need to be able to reach. They are not
-chosen to make anything pass. -/
+The cohorts below are chosen the way `Cnv/Combine.lean` chooses gene counts:
+at the boundaries of the step functions and at the corners the rules need to
+be able to reach. They are not chosen to make anything pass. -/
 
 /-- A cohort whose shares are as close to `GLOBAL_PROPORTIONS` as integers
 allow: OCE is 0.5%, so the total has to be large. -/
@@ -212,10 +281,12 @@ def globalMatch : Cohort :=
 def cohorts : List Cohort :=
   [ []                                              -- no populations at all
   , [(Pop.afr, 0)]                                  -- a label with no samples
+  , [(Pop.afr, 0), (Pop.eur, 10)]                   -- one of each
   , [(Pop.afr, 1)]                                  -- one sample
   , [(Pop.afr, 10)]
   , [(Pop.oce, 10)]
   , [(Pop.afrLower, 10)]                            -- the same cohort, lower case
+  , [(Pop.afr, 6), (Pop.afrLower, 4)]               -- two spellings, one population
   , [(Pop.other, 10)]                               -- ancestry in no table
   , [(Pop.unknownUpper, 10)]
   , [(Pop.unknownLower, 10)]
@@ -224,18 +295,18 @@ def cohorts : List Cohort :=
   , [(Pop.afr, 10), (Pop.eur, 10), (Pop.eas, 10)]
   , [(Pop.afr, 10), (Pop.other, 90)]
   , [(Pop.other, 10), (Pop.unknownLower, 10)]
-  , [(Pop.afr, 5), (Pop.unknownUpper, 5)]           -- exactly half UNKNOWN
+  , [(Pop.afr, 5), (Pop.unknownUpper, 5)]           -- exactly half unknown
   , [(Pop.afr, 4), (Pop.unknownUpper, 5)]           -- just over half
-  , [(Pop.afr, 5), (Pop.unknownLower, 5)]
+  , [(Pop.afr, 6), (Pop.unknownLower, 4)]
   , [(Pop.afr, 4), (Pop.unknownLower, 5)]
   , [(Pop.afr, 10), (Pop.amr, 10), (Pop.eas, 10), (Pop.eur, 10),
      (Pop.sas, 10), (Pop.oce, 10), (Pop.mid, 10)]   -- all seven, equally
   , globalMatch
   ]
 
-/-- Heterozygosity values in ten-thousandths: the ends of the range, the
-saturation point of `min(1.0, mean/0.5)`, and one value below it. -/
-def hetValuesSpace : List Int := [0, 2500, 5000, 10000]
+/-- Heterozygosity values in ten-thousandths: the ends of the range the Python
+accepts, which runs to `hetDenominator`, and two values inside it. -/
+def hetValuesSpace : List Int := [0, 1250, 2500, 5000]
 
 /-- No pair computed, and more pairs than the largest cohort here has, so the
 `min(1.0, ...)` clamp is reached. -/

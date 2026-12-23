@@ -31,21 +31,24 @@ import ClawBio.Crispr.Table
 
 -- equity-scorer
 import ClawBio.Equity.Rules
-import ClawBio.Equity.Findings
+import ClawBio.Equity.Monotone
+import ClawBio.Equity.Order
+import ClawBio.Equity.Fixed
 import ClawBio.Equity.Rows
 
 -- sample-qc-triage
 import ClawBio.SampleQc.Rules
-import ClawBio.SampleQc.Findings
 import ClawBio.SampleQc.Table
 
 /-!
 Every proof module in this directory, so that `lake build` with no target
 checks all of them and `formal/scripts/audit_axioms.lean` sees every theorem.
 
-One `Rules` module per skill holds the claims; one `Findings` module, where
-there is one, holds a defect of the Python as a theorem exhibiting the
-counterexample, so the proof fails the day the defect is fixed. The `Table`,
-`Json` and `Rows` modules only render the input space for the conformance
-tests in `tests/formal/`.
+One `Rules` module per skill holds the claims. A `Findings` module held each
+defect of the Python as a theorem exhibiting its counterexample, so the proof
+would fail the day the defect was fixed. They are all fixed now: where a
+`Findings` module survives it holds the same inputs as regression theorems
+about the corrected behaviour, and where every counterexample became trivial
+the module was deleted. The `Table`, `Json` and `Rows` modules only render the
+input space for the conformance tests in `tests/formal/`.
 -/

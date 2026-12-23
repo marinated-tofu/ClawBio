@@ -1,0 +1,82 @@
+[
+  {
+    "id": "celltype-01",
+    "rule": "Every expression value scored is finite; a NaN or an infinity is refused by cell (row) and gene (column) with a non-zero exit, never carried into a score or into profile.json.",
+    "where": "skills/celltype-specificity-profiler/profiler.py:_validate_expression",
+    "status": "tested",
+    "scope": "sampled; dense and CSR .h5ad matrices, float32 and float64",
+    "evidence": "skills/celltype-specificity-profiler/tests/test_profiler.py::test_nan_expression_is_refused_by_cell_and_gene, skills/celltype-specificity-profiler/tests/test_profiler.py::test_infinite_expression_is_refused_by_cell_and_gene"
+  },
+  {
+    "id": "celltype-02",
+    "rule": "Every expression value scored is non-negative, as SKILL.md requires log-normalized X; a negative (z-scored) value is refused by cell and gene rather than clipped to zero.",
+    "where": "skills/celltype-specificity-profiler/profiler.py:_validate_expression",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/celltype-specificity-profiler/tests/test_profiler.py::test_negative_expression_is_refused_not_clipped"
+  },
+  {
+    "id": "celltype-03",
+    "rule": "compute_tau returns a number in [0, 1] only from finite, non-negative means; anything else raises ValueError and an all-zero vector is NaN (undefined), never 0.0.",
+    "where": "skills/celltype-specificity-profiler/profiler.py:compute_tau",
+    "status": "tested",
+    "scope": "Hypothesis property, 300 examples per run, 2-12 means, plus four pinned @example inputs",
+    "evidence": "skills/celltype-specificity-profiler/tests/test_profiler.py::test_tau_never_returns_a_confident_value_from_unusable_means, skills/celltype-specificity-profiler/tests/test_profiler.py::test_compute_tau_refuses_non_finite_or_negative_means, skills/celltype-specificity-profiler/tests/test_profiler.py::test_compute_tau_all_zero_is_undefined"
+  },
+  {
+    "id": "celltype-04",
+    "rule": "An undefined tau (fewer than two cell types with >= MIN_CELLS_FOR_TAU cells, or the gene detected in no cell) yields interpretation 'insufficient data', never the verdict 'broadly expressed'.",
+    "where": "skills/celltype-specificity-profiler/profiler.py:profile_gene",
+    "status": "tested",
+    "scope": "sampled; both undefined branches exercised end to end",
+    "evidence": "skills/celltype-specificity-profiler/tests/test_profiler.py::test_too_few_cell_types_for_tau_is_not_called_broadly_expressed, skills/celltype-specificity-profiler/tests/test_profiler.py::test_gene_detected_in_no_cell_is_not_called_broadly_expressed"
+  },
+  {
+    "id": "celltype-05",
+    "rule": "trial_prior.lower_AE_rate asserts nothing when tau is undefined: it is null, not false.",
+    "where": "skills/celltype-specificity-profiler/profiler.py:main",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/celltype-specificity-profiler/tests/test_profiler.py::test_trial_prior_does_not_claim_a_lower_ae_rate_without_tau"
+  },
+  {
+    "id": "celltype-06",
+    "rule": "profile.json and the stdout profile parse under a strict JSON reader: written with allow_nan=False, so no bare NaN or Infinity token can appear.",
+    "where": "skills/celltype-specificity-profiler/profiler.py:main",
+    "status": "tested",
+    "scope": "sampled; json.loads with parse_constant rejecting every JSON constant",
+    "evidence": "skills/celltype-specificity-profiler/tests/test_profiler.py::test_profile_json_is_strict_json"
+  },
+  {
+    "id": "celltype-07",
+    "rule": "The bimodality coefficient agrees with the published reference values of Sarle's BC: 1/3 for a normal sample, 5/9 for a uniform sample, 1 for a balanced two-point sample (Pfister et al. 2013).",
+    "where": "skills/celltype-specificity-profiler/profiler.py:bimodality_coefficient",
+    "status": "tested",
+    "scope": "three known answers from outside the repository",
+    "evidence": "skills/celltype-specificity-profiler/tests/test_profiler.py::test_bc_reference_values_from_pfister_2013"
+  },
+  {
+    "id": "celltype-08",
+    "rule": "The per-cell-type ordering does not depend on input row order: cell types are collected via sorted(set(...)) and sorted by mean expression with a stable sort, so ties fall back to the alphabetical label.",
+    "where": "skills/celltype-specificity-profiler/profiler.py:_per_celltype_stats",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": ""
+  },
+  {
+    "id": "celltype-09",
+    "rule": "The --demo path reads pbmc3k .raw (log-normalized), not the z-scored .X, so the demo profile is computed over non-negative expression.",
+    "where": "skills/celltype-specificity-profiler/profiler.py:_load_demo",
+    "status": "unchecked",
+    "scope": "demo could not be run here: scanpy's dataset host exampledata.scverse.org is refused by this sandbox's network policy (HTTP 403 at the proxy), so the three demo tests in test_profiler.py could not be executed",
+    "evidence": ""
+  },
+  {
+    "id": "celltype-10",
+    "rule": "The reproducibility bundle is written with clawbio.common.reproducibility's portable writer so that `bash reproducibility/commands.sh` replays from any directory.",
+    "where": "skills/celltype-specificity-profiler/profiler.py:_write_reproducibility",
+    "status": "broken",
+    "scope": "the skill calls write_commands_sh, not write_portable_commands_sh, contrary to AGENTS.md 'Reproducibility' under Code Style",
+    "evidence": "Reproduced: ran the skill on a 60-cell CSR .h5ad, then `cd /tmp && bash <output_dir>/reproducibility/commands.sh` printed \"python: can't open file '/tmp/skills/celltype-specificity-profiler/profiler.py'\" — the recorded command is relative to the repo root, so a replay from any other directory fails. Left unpatched: it is not one of the six sweep patterns, and switching writers moves the commands.sh contents that skills/celltype-specificity-profiler/tests/test_profiler.py::test_demo_reproducibility_bundle pins, which cannot be re-run here while the demo's dataset host is blocked."
+  }
+]

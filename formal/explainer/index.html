@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What the proofs found</title>
-<meta name="claude:search" content="A visual walkthrough of 37 bugs found by machine-checked Lean proofs across eight genomics analysis skills. Starts with a plain-language primer on what a specification is, what a proof checks that a test cannot, and how a failed proof turns into a confirmed bug. Then one illustrated card per bug, ordered by severity, each showing what the tool is for, what it should answer, what it actually answered, why it matters, and what the fix was. Assumes no genetics or programming background.">
+<meta name="claude:search" content="A visual walkthrough of 37 bugs found, and fixed, by machine-checked Lean proofs across eight genomics analysis skills. Starts with a plain-language primer on what a specification is, what a proof checks that a test cannot, and how a failed proof turns into a confirmed bug. Then one illustrated card per bug, ordered by severity, each showing what the tool is for, what it should answer, what it actually answered, why it matters, and what the fix was. Assumes no genetics or programming background.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -213,12 +213,12 @@ footer{padding:40px 0 0;color:var(--ink-3);font-size:.88rem}
 <header class="top">
   <p class="eyebrow">ClawBio · formal verification</p>
   <h1>What the proofs found</h1>
-  <p class="lede">Eight of the skills in this repository now have machine-checked proofs about the decisions they make. Writing those proofs turned up 37 places where the code does something other than what it is supposed to do. This page explains how that works and walks through all 37, one at a time, assuming no background in genetics or programming.</p>
+  <p class="lede">Eight of the skills in this repository now have machine-checked proofs about the decisions they make. Writing those proofs turned up 37 places where the code did something other than what it was supposed to do. All 37 have since been fixed, and each fix is held in place by a proof and by a test. This page explains how that works and walks through all 37, one at a time, assuming no background in genetics or programming.</p>
   <div class="tally">
     <div><b>8</b><span>skills</span></div>
-    <div><b>442</b><span>theorems</span></div>
-    <div><b>39,570</b><span>inputs checked</span></div>
-    <div><b>37</b><span>bugs found</span></div>
+    <div><b>244</b><span>theorems</span></div>
+    <div><b>40,561</b><span>inputs checked</span></div>
+    <div><b>37</b><span>found, 37 fixed</span></div>
   </div>
 </header>
 
@@ -300,8 +300,8 @@ footer{padding:40px 0 0;color:var(--ink-3);font-size:.88rem}
   <div class="step">
     <div class="num">4</div>
     <div>
-      <h3>A fixed bug breaks the build on purpose</h3>
-      <p>None of these 37 are patched here. Each one is recorded twice: as a proof that the bad behaviour happens, and as a test marked “this is expected to fail”. Both are strict. The day someone fixes the code, the proof stops being true and the test stops failing, and the build goes red to say so. A finding cannot be quietly forgotten, and it cannot linger after it has been fixed.</p>
+      <h3>A fix has to be held in place</h3>
+      <p>A finding was first recorded twice: as a proof that the bad behaviour happens, and as a test marked “this is expected to fail”. Both were strict, so neither could be quietly forgotten. All 37 have now been fixed, and those two records were turned around: the proof now says the behaviour is correct, and the test now passes. Each fix was also checked by undoing it by hand and confirming the suite goes red — a fix no test notices is not a fix.</p>
     </div>
   </div>
 

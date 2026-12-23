@@ -195,7 +195,7 @@ window.FINDINGS = [
     fig: "order"
   },
   {
-    n: 28, skill: "equity", sev: "high",
+    n: 28, fixed: true, fix: "Every ancestry label is now trimmed and upper-cased before anything looks at it, so the unknown-ancestry warning fires on 'unknown', 'Unknown' and a blank cell alike, and labels that differ only in capitalisation are counted as one population.", skill: "equity", sev: "high",
     title: "The safety guard only fires on capital letters",
     should: "When a cohort's ancestry is largely unknown, the representation index is unreliable and the code deliberately suppresses it and warns. That guard should fire whatever way the word is typed.",
     actual: "The check compares against the exact text 'UNKNOWN'. Nothing anywhere normalises a user-typed label, so a lower-case 'unknown' is treated as the name of a real population.",
@@ -206,7 +206,7 @@ window.FINDINGS = [
     fig: "case"
   },
   {
-    n: 29, skill: "equity", sev: "high",
+    n: 29, fixed: true, fix: "The same normalisation runs before both halves of the score, so capitalisation can no longer change the number. A proof over all 1,584 modelled cohorts says the score is unchanged by it.", skill: "equity", sev: "high",
     title: "The same file in different capitalisation gets a different score",
     should: "'afr' and 'AFR' are the same population.",
     actual: "One half of the score upper-cases the label before looking it up; the other half does not. The two halves of the same score disagree about whether 'afr' is a known population.",
@@ -217,7 +217,7 @@ window.FINDINGS = [
     fig: "case"
   },
   {
-    n: 30, skill: "equity", sev: "high",
+    n: 30, fixed: true, fix: "A label that matches no reference population is now treated as unlabelled rather than scored. The index is computed over the labelled samples and scaled by how many of them there are, so dropping a label can never raise it, and a cohort with nothing recognisable gets no index and a warning naming what it did not recognise.", skill: "equity", sev: "high",
     title: "Unlabelled ancestry scores better than real single-ancestry cohorts",
     should: "A score measuring how well a cohort represents the world should reward diversity and penalise a cohort drawn from one group — or from no identified group at all.",
     actual: "The calculation only ever asks about the seven populations it knows. Samples from anything else never enter the comparison; they only dilute everyone else's share. With nothing recognised, every share is zero and the index floors at a high value.",
@@ -399,7 +399,7 @@ window.FINDINGS = [
     fig: "json"
   },
   {
-    n: 31, skill: "equity", sev: "medium",
+    n: 31, fixed: true, fix: "Infinite and negative heterozygosity are refused outright, along with anything above the theoretical maximum, so the clamp that used to hide them has nothing left to hide. A value that was never measured still reads as not measured rather than as zero.", skill: "equity", sev: "medium",
     title: "A bug recorded as fixed is still reachable by another route",
     should: "The project's notes record a defect where an unreadable average was capped to a perfect score. The fix filters out 'nan'.",
     actual: "It filters 'nan' but not infinity. Two infinite values of opposite sign average to 'nan' after the filter has already run, and the cap then turns that into a perfect score.",
@@ -410,7 +410,7 @@ window.FINDINGS = [
     fig: "nan"
   },
   {
-    n: 32, skill: "equity", sev: "medium",
+    n: 32, fixed: true, fix: "A population whose genotypes could not be read is now named in the output and left out of the denominator. When nothing could be measured anywhere, the balance is reported as not determined instead of as zero.", skill: "equity", sev: "medium",
     title: "A population with no readable data is dropped, not flagged",
     should: "If one population in the cohort produced no usable measurements, the score should say so.",
     actual: "The filter removes it and averages the rest as though it had never been sampled — while a different counter still includes it, inflating another part of the score.",
@@ -488,7 +488,7 @@ window.FINDINGS = [
     fig: "nan"
   },
   {
-    n: 33, skill: "equity", sev: "low",
+    n: 33, fixed: true, fix: "A cohort with no samples is refused with a named error and a non-zero exit, and a population with a count of zero is dropped rather than counted as present.", skill: "equity", sev: "low",
     title: "A cohort with no samples still earns a score",
     should: "Zero samples is not a cohort.",
     actual: "The representation index correctly declines to answer, but the geographic-spread part counts a label whatever its sample count.",

@@ -196,7 +196,37 @@ def render() -> str:
         lines.append('  | Pop.%s => "%s"' % (lean_name(p), p))
     for name, literal, _ in EXTRA_POPS:
         lines.append('  | Pop.%s => "%s"' % (name, literal))
+
+    # normalise_population_label, as a map between the model's labels. Lean's
+    # String.toUpper is well-founded recursive and does not reduce in the
+    # kernel, so the mapping is generated from the labels here rather than
+    # computed in Lean.
+    by_label = {pop: lean_name(pop) for pop in continents}
+    by_label.update({literal: name for name, literal, _ in EXTRA_POPS})
     lines += [
+        "",
+        "/-- `normalise_population_label`: a label is trimmed and upper-cased",
+        "before anything is counted, so two spellings name one population. -/",
+        "def normalisePop : Pop \u2192 Pop",
+    ]
+    for pop in continents:
+        lines.append("  | Pop.%s => Pop.%s" % (lean_name(pop), lean_name(pop)))
+    for name, literal, _ in EXTRA_POPS:
+        target = by_label.get(literal.strip().upper())
+        if target is None:
+            raise SystemExit(
+                "normalise_population_label(%r) is %r, which no Pop of the "
+                "model names; add it to EXTRA_POPS"
+                % (literal, literal.strip().upper())
+            )
+        lines.append("  | Pop.%s => Pop.%s" % (name, target))
+    lines += [
+        "",
+        "/-- A label is a reference population when it is a key of",
+        "`GLOBAL_PROPORTIONS` once normalised. Every other label, `UNKNOWN`",
+        "included, is ancestry the reference does not know, and",
+        "`compute_representation_index` counts it as unknown. -/",
+        "def isReference (p : Pop) : Bool := globalPops.contains (normalisePop p)",
         "",
         "end ClawBio.Equity",
         "",

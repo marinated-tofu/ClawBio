@@ -130,4 +130,25 @@ def popName : Pop → String
   | Pop.unknownLower => "unknown"
   | Pop.other => "ZZZ"
 
+/-- `normalise_population_label`: a label is trimmed and upper-cased
+before anything is counted, so two spellings name one population. -/
+def normalisePop : Pop → Pop
+  | Pop.afr => Pop.afr
+  | Pop.amr => Pop.amr
+  | Pop.eas => Pop.eas
+  | Pop.eur => Pop.eur
+  | Pop.mid => Pop.mid
+  | Pop.oce => Pop.oce
+  | Pop.sas => Pop.sas
+  | Pop.afrLower => Pop.afr
+  | Pop.unknownUpper => Pop.unknownUpper
+  | Pop.unknownLower => Pop.unknownUpper
+  | Pop.other => Pop.other
+
+/-- A label is a reference population when it is a key of
+`GLOBAL_PROPORTIONS` once normalised. Every other label, `UNKNOWN`
+included, is ancestry the reference does not know, and
+`compute_representation_index` counts it as unknown. -/
+def isReference (p : Pop) : Bool := globalPops.contains (normalisePop p)
+
 end ClawBio.Equity

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "report-01",
+    "rule": "result.json is JSON a strict reader accepts: no bare NaN, Infinity or -Infinity token, at any depth.",
+    "where": "clawbio/common/report.py:write_result_json",
+    "status": "tested",
+    "scope": "a summary holding float('nan') and data holding float('inf') wrote '\"score\": NaN', which jq, JSON.parse, Go and serde all refuse; nested dicts, lists and tuples covered, plus Hypothesis over mixed dicts",
+    "evidence": "clawbio/common/tests/test_report.py::test_result_json_is_strict_json_when_a_score_is_nan, clawbio/common/tests/test_report.py::test_result_json_sanitises_non_finite_inside_nested_containers, clawbio/common/tests/test_report.py::test_result_json_is_always_strict_json"
+  },
+  {
+    "id": "report-02",
+    "rule": "Sanitising non-finite floats changes nothing else: finite numbers, booleans, None and strings keep their exact values and keys.",
+    "where": "clawbio/common/report.py:_json_safe",
+    "status": "tested",
+    "scope": "0.1 + 0.2, 1e-9, a literal string 'NaN', ints, booleans and None through a nested envelope",
+    "evidence": "clawbio/common/tests/test_report.py::test_result_json_keeps_finite_numbers_exactly"
+  },
+  {
+    "id": "report-03",
+    "rule": "The datasets block of result.json does not depend on the order a skill appended its datasets.",
+    "where": "clawbio/common/report.py:normalise_datasets",
+    "status": "tested",
+    "scope": "duplicate and reordered Dataset entries",
+    "evidence": "clawbio/common/tests/test_report.py::test_written_datasets_do_not_depend_on_order_or_repeats"
+  }
+]

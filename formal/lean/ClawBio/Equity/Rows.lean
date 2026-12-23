@@ -37,6 +37,10 @@ def cohortJson (c : Cohort) : String :=
   "[" ++ String.intercalate ","
     (c.map fun x => "[" ++ str (popName x.1) ++ "," ++ toString x.2 ++ "]") ++ "]"
 
+def optJson : Option Int → String
+  | none => "null"
+  | some v => toString v
+
 def hetJson (hs : List Het) : String :=
   "[" ++ String.intercalate ","
     (hs.map fun h => match h with | none => "null" | some v => toString v) ++ "]"
@@ -51,13 +55,15 @@ def rowJson (i : Input) : String :=
     "\"weights\":[" ++ String.intercalate ","
       [toString i.weights.w1, toString i.weights.w2,
        toString i.weights.w3, toString i.weights.w4] ++ "]",
-    "\"representationIndex\":" ++
-      (match c.representation with | none => "null" | some r => toString r),
-    "\"heterozygosityBalance\":" ++ toString c.heterozygosity,
-    "\"fstCoverage\":" ++ toString c.fst,
+    "\"representationIndex\":" ++ optJson c.representation,
+    "\"heterozygosityBalance\":" ++ optJson c.heterozygosity,
+    "\"fstCoverage\":" ++ optJson c.fst,
     "\"geographicSpread\":" ++ toString c.geographic,
-    "\"score\":" ++ toString (heimScore i),
-    "\"rating\":" ++ str (ratingName (rating i))
+    "\"populations\":" ++ toString (normalised i.cohort).length,
+    "\"populationsMeasured\":" ++ toString (measuredPops i),
+    "\"score\":" ++ optJson (heimScore i),
+    "\"rating\":" ++
+      (match rating i with | none => "null" | some r => str (ratingName r))
   ] ++ "}"
 
 def rows : List String := allInputs.map rowJson

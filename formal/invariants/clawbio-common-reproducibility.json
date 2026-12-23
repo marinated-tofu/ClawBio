@@ -1,0 +1,26 @@
+[
+  {
+    "id": "repro-01",
+    "rule": "A bundle verifies with the command AGENTS.md documents: cd <output_dir> && sha256sum -c reproducibility/checksums.sha256, whatever the output file names contain.",
+    "where": "clawbio/common/reproducibility.py:_checksum_line",
+    "status": "tested",
+    "scope": "names holding a space, a tab, non-ASCII characters, a backslash and a newline; the newline split the file into two lines and sha256sum -c reported 'improperly formatted' and exited 1",
+    "evidence": "clawbio/common/tests/test_reproducibility.py::test_checksums_verify_for_a_whole_bundle_of_odd_names, clawbio/common/tests/test_reproducibility.py::test_checksums_label_for_an_ordinary_name_is_unescaped"
+  },
+  {
+    "id": "repro-02",
+    "rule": "write_checksums refuses a path it cannot checksum by name, rather than dying inside the digest.",
+    "where": "clawbio/common/reproducibility.py:write_checksums",
+    "status": "tested",
+    "scope": "a directory in the paths list, as (output_dir / 'figures').glob('*') can yield; it reached open(dir, 'rb') and raised IsADirectoryError naming neither the writer nor the bundle",
+    "evidence": "clawbio/common/tests/test_reproducibility.py::test_a_directory_in_the_paths_is_refused_by_name, clawbio/common/tests/test_reproducibility.py::test_a_missing_path_is_still_skipped"
+  },
+  {
+    "id": "repro-03",
+    "rule": "A bundle's checksums cover every output file the run wrote.",
+    "where": "clawbio/common/reproducibility.py:write_checksums",
+    "status": "unchecked",
+    "scope": "the writer checksums the paths it is handed and silently skips the ones that do not exist yet, so a caller that writes the bundle before its last output still gets a file that looks complete. Only the caller knows the full output list, and 78 skills pass optional outputs deliberately, so this is left to AGENTS.md's 'write the bundle last' rule rather than enforced here.",
+    "evidence": "read every write_checksums call site under skills/; none passes an expected-output manifest"
+  }
+]

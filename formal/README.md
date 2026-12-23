@@ -265,12 +265,14 @@ averages exactly.
 refuses to emit a file if a new weight stops being a whole number of
 millionths, rather than silently rounding a proof.
 
-### equity-scorer — 10 theorems, 1,440 inputs
+### equity-scorer — 16 theorems, 1,584 inputs
 
 Components in ten-thousandths of their 0–1 range, the composite in hundredths
 of a point. Cohorts are boundary-chosen: empty, one sample, single-population
 for each label, exactly half vs just over half UNKNOWN, and one matching
-`GLOBAL_PROPORTIONS` to the integer.
+`GLOBAL_PROPORTIONS` to the integer. The rules are spread over `Rules.lean`,
+`Monotone.lean`, `Order.lean` and `Fixed.lean`, because one module holding all
+sixteen was killed for memory three times on this machine; each builds alone.
 
 - the score never leaves 0–100 and each component stays within 0–1
 - a cohort measured as more heterozygous never scores lower; computing another
@@ -280,11 +282,18 @@ for each label, exactly half vs just over half UNKNOWN, and one matching
   scores
 - a component with weight 0 cannot move the score, and all the weight on one
   component makes the score that component
-- a cohort with no valid calls anywhere scores heterozygosity balance 0 — the
-  AGENTS.md defect, genuinely fixed for that case
+- a cohort with no valid calls anywhere has no heterozygosity balance at all,
+  rather than a balance of 0 — the AGENTS.md defect, and the six findings of
+  this skill, are now rules 9–14 rather than counterexamples
+- the letter case of an ancestry label never changes the score, over all 1,584
+  inputs; the unknown-ancestry guard fires whatever the case
+- a label in no reference table never outscores a reference label, and losing a
+  label never raises the representation index
+- a cohort with no samples is not scored
 
-Infinity cannot be modelled on `Int` at all, so the findings about `inf` are
-carried by Hypothesis against the real Python alone.
+Infinity, an out-of-range heterozygosity and a negative count have no `Int`
+counterpart, so those rules are carried by Hypothesis against the real Python
+alone.
 
 ### sample-qc-triage — 32 theorems, 31,104 inputs
 
@@ -357,6 +366,24 @@ data could have had, and publish an answer only if they all agree — and in eac
 case it is not blanket caution. A pharmgx patient homozygous `*2` at rs4244285
 is still called a Poor Metabolizer on one CYP2C19 SNP of four, because nothing
 the other three could say lifts them out of that tier.
+
+### Beyond the eight modelled skills
+
+The eight skills above are modelled in Lean. The rest of the library is not,
+and a read-only audit was run over it instead: run the real code on real data
+where there is any, on hand-built input where there is not, and look for the
+same six patterns. Two sweeps are recorded, finding for finding, in
+
+- `formal/audits/clinical-variant-skills.md` — fourteen skills that call a
+  variant or report one to a patient; twelve findings, three of them reproduced
+  on the real Corpas genome bundled with this repository.
+- `formal/audits/scoring-and-statistics-skills.md` — skills that compute a
+  number and then band, rank or judge it; twelve findings, five reproduced on
+  shipped demos.
+
+Those files are the record of what was found. They also record what was
+checked and found clean, which is worth as much, and what could only be read
+rather than run, which is worth less and is marked as such.
 
 ### Where the record lives now
 

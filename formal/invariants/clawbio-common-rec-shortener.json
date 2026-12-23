@@ -1,0 +1,34 @@
+[
+  {
+    "id": "rec-01",
+    "rule": "A recommendation is published only from a guideline whose name carries the drug or the gene asked for; an empty name matches nothing.",
+    "where": "clawbio/common/rec_shortener.py:_names_match",
+    "status": "tested",
+    "scope": "extract_all_recs_from_guidelines([clopidogrel/CYP2C19 guideline], 'furosemide', 'Poor Metabolizer') with the default gene='' returned 'Avoid clopidogrel; use prasugrel.' because '' in name is always True",
+    "evidence": "clawbio/common/tests/test_rec_shortener.py::TestGuidelineMustMatchTheDrug::test_unrelated_drug_without_a_gene_gets_no_recommendation, clawbio/common/tests/test_rec_shortener.py::TestGuidelineMustMatchTheDrug::test_unrelated_drug_without_a_gene_gets_no_source_recs, clawbio/common/tests/test_rec_shortener.py::TestGuidelineMustMatchTheDrug::test_empty_drug_name_matches_nothing"
+  },
+  {
+    "id": "rec-02",
+    "rule": "A negated phenotype is a different phenotype: a row for 'non-expressor' never answers for 'expressor'.",
+    "where": "clawbio/common/rec_shortener.py:_contains_phrase",
+    "status": "tested",
+    "scope": "a CYP3A5 table holding only a 'CYP3A5 Non-expressor' row answered 'CYP3A5 Expressor' with that row's tacrolimus dose, because \\b matches at the hyphen inside 'non-expressor'",
+    "evidence": "clawbio/common/tests/test_rec_shortener.py::TestNegatedPhenotypeIsNotTheSamePhenotype::test_expressor_does_not_match_a_non_expressor_row, clawbio/common/tests/test_rec_shortener.py::TestNegatedPhenotypeIsNotTheSamePhenotype::test_bare_expressor_does_not_match_a_non_expressor_row, clawbio/common/tests/test_rec_shortener.py::TestNegatedPhenotypeIsNotTheSamePhenotype::test_non_expressor_still_matches_its_own_row"
+  },
+  {
+    "id": "rec-03",
+    "rule": "shorten_rec never returns more than its documented 120-character cap.",
+    "where": "clawbio/common/rec_shortener.py:shorten_rec",
+    "status": "tested",
+    "scope": "Hypothesis over arbitrary text up to 400 characters, with CPIC footnote markers pinned as examples",
+    "evidence": "clawbio/common/tests/test_rec_shortener.py::TestShortenRec::test_never_longer_than_the_cap"
+  },
+  {
+    "id": "rec-04",
+    "rule": "A drug is not matched by substring: 'citalopram' must not take 'escitalopram and CYP2C19' as its own guideline.",
+    "where": "clawbio/common/rec_shortener.py:_names_match",
+    "status": "unchecked",
+    "scope": "the filter is a substring test in both directions. For citalopram/escitalopram CPIC publishes one joint guideline, so narrowing it needs a drug vocabulary this repository does not have; left as it was rather than guessed at.",
+    "evidence": "looked for a drug-name list in skills/pharmgx-reporter and clawbio/common; there is none"
+  }
+]
