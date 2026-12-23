@@ -10,7 +10,7 @@ description: Rank genes for follow-up from a local guide-level CRISPR dropout sc
   DepMap, Open Targets or ChEMBL.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   author: ClawBio
   domain: functional-genomics
   tags:
@@ -232,6 +232,19 @@ output_directory/
   than reading the bottom of the table as the answer.
 - **Do not treat the priority score as validation**: it is a triage order for follow-up, not
   evidence that a gene is a real hit, and there is no p-value or FDR behind it.
+- **When the user asks for significance and this skill has none, do not supply your own.** The
+  tempting move is to open SciPy and run a t-test across a gene's guides, then hand back a table
+  with an FDR column. That number does not mean what the user will read it as. The guides
+  targeting one gene are technical replicates of a single perturbation in a single library, not
+  independent experiments, so the test asks whether two guides agree with each other, not whether
+  the screen would repeat; with the usual two guides per gene it has one degree of freedom, and a
+  gene passes mainly when its two guides happen to be close. A screen with one control and one
+  treatment column has nothing from which to estimate between-experiment variance at all, so no
+  error rate can be controlled, however the arithmetic is arranged. Say that significance is not
+  available from this data and name what would produce it - replicated libraries analysed with
+  MAGeCK (RRA or MLE, Li W et al., Genome Biol 2014;15:554) or BAGEL2 - and give the ranking as a
+  ranking. A fold change with no q-value beside it is an honest result; a q-value invented here
+  is the one output that can mislead a PI.
 - **Do not call external databases**: `essentiality` and `druggability` must be in the input
   table. Demo and tests must remain deterministic.
 - **Do not mix guide-level and gene-level semantics**: input is guide-level counts plus
@@ -245,7 +258,11 @@ output_directory/
 
 ## Agent Boundary
 
-The agent dispatches and explains. The Python skill scores and writes outputs.
+The agent dispatches and explains. The Python skill scores and writes outputs. The agent does
+not compute statistics of its own to fill a gap this skill leaves: no t-test, no Fisher or
+chi-square test on the two count columns, no multiple-testing correction, and no p-value or
+q-value in a sentence, a table cell or a written file. Explaining why those numbers cannot be had
+from a single-replicate screen is the more useful answer, and it is the one the user can defend.
 
 ## Integration with Bio Orchestrator
 

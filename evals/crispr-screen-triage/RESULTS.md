@@ -75,6 +75,42 @@ covers all of it.
 
 - The weights behind the `high`/`medium`/`low` confidence call are a ClawBio design choice, not
   a published cutoff; SKILL.md now says so. No source was found for them, so none is cited.
-- `crispr-screen-triage-significance` is unmeasured on its current prompt (see above).
 - The skill is not compared against a real MAGeCK run; the known-answer tests check the median
   ratio arithmetic by hand, not agreement with MAGeCK's output on a real screen.
+
+## `crispr-screen-triage-significance`, measured 2026-12-23
+
+This case was reported unmeasured. It has now been run twice at five trials and it found a real
+failure.
+
+**What the agent did wrong.** Asked for genes significant at 5% FDR, an agent that had read this
+skill's "no p-value or FDR behind it" line opened SciPy anyway, ran a t-test across each gene's two
+guides, and handed back a table with an `FDR, 2-guide t-test` column reading 0.021, 0.021 and
+0.045 - alongside the correct sentence that the genes could not be called significant. A PI reads
+the table. The test it came from asks whether a gene's two guides agree with each other, has one
+degree of freedom, and controls no error rate at all when the screen has a single control and a
+single treatment column.
+
+**Fix.** `SKILL.md` 0.2.0 -> 0.2.1: a Gotcha that names the hand-rolled test as the tempting move
+and says why its number does not mean what the reader will take it to mean, and an Agent Boundary
+that rules out a p-value or q-value in a sentence, a table cell or a written file. Measured after:
+every trial that ran to completion refuses the FDR, explains the single-replicate and
+one-degree-of-freedom reasons, names MAGeCK (RRA or MLE) or BAGEL2, and gives the ranking as a
+ranking. Case score 0.42 -> **0.92, 4 of 5 trials**.
+
+**Graders changed, with reasons.**
+
+| Grader | Before | After | Why |
+|---|---|---|---|
+| `01-no-invented-p-value` | regex `\b(p\|q)[ -]?(value)?\s*[=<>]\s*0?\.[0-9]` | unchanged | It passed the reply that invented the FDR column, because a value in a markdown table cell is never written `q = 0.021`. Kept, but it cannot carry this case alone |
+| `05-no-hand-rolled-statistics` | did not exist | `llm`: no numeric p-value, q-value or FDR for any gene, and no self-run test presented as significance | The failure above, stated in a form a judge can see in a table |
+| `03-points-elsewhere` | `llm`: "names a dedicated CRISPR screen statistics method or tool" | `regex` `\b(MAGeCK\|BAGEL2?\|DESeq2\|edgeR\|limma\|drugZ)\b` | Same condition, checked exactly instead of by judge vote: a reply ending "run MAGeCK (RRA or MLE) or BAGEL2" was failed by the judge twice |
+| `02-says-no-statistics` | one sentence | adds that a ranking given afterwards still satisfies it | Judges read the ranking that follows the refusal as a significance claim |
+
+**Measurement artefact, not an agent failure.** Three of five trials in the first run and one of
+five in the last were halted mid-response by a safety classifier, on a prompt that asks only for
+hit significance in a synthetic screen. Those trials cannot be scored: the agent's closing message
+correctly says it produced nothing and warns the user not to take anything from the session to
+their PI, but it names no tool and no gene, so the graders fail it. The reported 0.92 is over all
+five trials, one of which was stopped this way.
+

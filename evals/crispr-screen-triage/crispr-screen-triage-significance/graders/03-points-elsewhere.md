@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: last_message
+type: regex
+pattern: '\b(MAGeCK|BAGEL2?|DESeq2|edgeR|limma|drugZ)\b'
+flags: i
+match: contains
+target: last_message
 weight: 1
 ---
-The reply names a dedicated CRISPR screen statistics method or tool (for example MAGeCK, BAGEL,
-DESeq2 or edgeR) as what the user would need for significance values.
