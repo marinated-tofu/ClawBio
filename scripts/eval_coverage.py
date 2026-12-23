@@ -93,6 +93,20 @@ def table() -> str:
         )
     paused_here = [skill for skill in sorted(path.name for path in SKILLS.iterdir()
                    if path.is_dir() and not path.name.startswith(".")) if skill in PAUSED]
+    lines += [
+        "",
+        "## Known bugs nobody is fixing yet",
+        "",
+        "Found while covering the library, recorded rather than fixed.",
+        "",
+        "- `hla-typing` does not do what it says. Its frontmatter description is \"HLA allele typing",
+        "  from WGS/WES VCF data\"; running `python skills/hla-typing/hla_typing.py --demo --output <dir>`",
+        "  writes `result.json` with `\"findings\": []` and `\"status\": \"skeleton\"`, for the demo and for any",
+        "  other VCF. A user is told the skill typed their HLA alleles and is given nothing. Verified on",
+        "  2026-12-23 against commit 43added. A rewrite of this skill was written and then set aside for",
+        "  reasons unrelated to its content, so nothing here is fixed and no eval case covers it.",
+        "",
+    ]
     without = [skill for skill in sorted(path.name for path in SKILLS.iterdir() if path.is_dir() and not path.name.startswith("."))
                if not any(cases_of(skill).values())]
     lines += ["", f"Skills with no agent eval case yet: **{len(without)}**, of which "

@@ -9,7 +9,7 @@ cases; it is not re-measured here, because every trial costs a real model run.
 
 | Skill | Tests | Known | Props | run | trap | boundary | Measured |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| affinity-proteomics | 56 | 25 | 3 | 0 | 0 | 0 | — |
+| affinity-proteomics | 57 | 26 | 3 | 0 | 0 | 0 | recorded |
 | analyze-fasta | 18 | 0 | 0 | 0 | 0 | 0 | paused |
 | ancestry-risk-profiler | 112 | 26 | 2 | 1 | 1 | 2 | 12/12 |
 | archaic-introgression | 63 | 23 | 2 | 1 | 1 | 1 | 9/9 |
@@ -17,7 +17,7 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | article-data-fetcher | 17 | 0 | 0 | 0 | 0 | 0 | paused |
 | bgpt-mcp | 17 | 0 | 0 | 0 | 0 | 0 | paused |
 | bigquery-public | 27 | 0 | 0 | 0 | 0 | 0 | — |
-| bio-orchestrator | 77 | 0 | 0 | 0 | 0 | 0 | — |
+| bio-orchestrator | 100 | 23 | 0 | 1 | 1 | 1 | 9/9 |
 | bioconductor-bridge | 27 | 0 | 0 | 0 | 0 | 0 | paused |
 | bioqc-mcp | 7 | 0 | 0 | 0 | 0 | 0 | paused |
 | biostudies-fetch | 28 | 0 | 0 | 0 | 0 | 0 | paused |
@@ -50,7 +50,7 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | fine-mapping | 143 | 23 | 2 | 1 | 2 | 1 | 11/12 |
 | flow-bio | 26 | 0 | 0 | 0 | 0 | 0 | paused |
 | galaxy-bridge | 52 | 0 | 0 | 0 | 0 | 0 | paused |
-| genome-compare | 53 | 22 | 1 | 0 | 0 | 0 | 8/9 |
+| genome-compare | 55 | 24 | 1 | 0 | 0 | 0 | 8/9 |
 | genome-match | 30 | 30 | 2 | 0 | 0 | 0 | 9/9 |
 | geo-fetch | 36 | 0 | 0 | 0 | 0 | 0 | paused |
 | gi-annotation | 3 | 0 | 0 | 0 | 0 | 0 | paused |
@@ -90,7 +90,7 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | polars-bio | 46 | 0 | 0 | 0 | 0 | 0 | paused |
 | pride-fetch | 32 | 0 | 0 | 0 | 0 | 0 | paused |
 | profile-report | 54 | 30 | 2 | 1 | 2 | 1 | 12/12 |
-| proteomics-clock | 36 | 18 | 4 | 0 | 0 | 0 | 3/3 |
+| proteomics-clock | 36 | 18 | 4 | 0 | 0 | 0 | 2/2 |
 | proteomics-de | 53 | 28 | 1 | 0 | 0 | 0 | 9/9 |
 | protocols-io | 60 | 0 | 0 | 0 | 0 | 0 | paused |
 | prs-abstain | 216 | 31 | 2 | 1 | 2 | 2 | 15/15 |
@@ -98,13 +98,13 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | pubmed-summariser | 49 | 0 | 1 | 0 | 0 | 0 | paused |
 | rare-disease-rnaseq | 42 | 29 | 4 | 1 | 2 | 1 | 12/12 |
 | rare-high-impact-variants | 56 | 32 | 2 | 1 | 2 | 1 | 12/12 |
-| recombinator | 29 | 29 | 1 | 0 | 0 | 0 | 9/9 |
+| recombinator | 30 | 30 | 1 | 0 | 0 | 0 | 9/9 |
 | repro-enforcer | 0 | 0 | 0 | 0 | 0 | 0 | paused |
 | rnaseq-de | 56 | 35 | 2 | 1 | 2 | 1 | 10/12 |
 | sample-qc-triage | 10 | 0 | 0 | 0 | 0 | 0 | — |
-| scrna-embedding | 35 | 17 | 1 | 0 | 0 | 0 | — |
+| scrna-embedding | 36 | 18 | 1 | 1 | 1 | 1 | — |
 | scrna-embedding-audit | 102 | 0 | 9 | 0 | 0 | 0 | — |
-| scrna-orchestrator | 59 | 24 | 2 | 1 | 1 | 1 | — |
+| scrna-orchestrator | 59 | 24 | 2 | 1 | 1 | 1 | 3/3 |
 | seq-wrangler | 17 | 0 | 1 | 0 | 0 | 0 | paused |
 | seqtk-downsample | 23 | 0 | 2 | 0 | 0 | 0 | paused |
 | skill-builder | 122 | 0 | 0 | 0 | 0 | 0 | paused |
@@ -122,6 +122,18 @@ cases; it is not re-measured here, because every trial costs a real model run.
 | wgs-prs | 99 | 21 | 1 | 1 | 2 | 2 | 15/15 |
 | xena-tcga-gene-query | 23 | 0 | 0 | 0 | 0 | 0 | — |
 
-Skills with no agent eval case yet: **66**, of which **44** are paused (a safety check stopped that work; it is not to be restarted without the repository owner asking).
+## Known bugs nobody is fixing yet
 
-`affinity-proteomics`, `analyze-fasta` (paused), `arrayexpress-fetch` (paused), `article-data-fetcher` (paused), `bgpt-mcp` (paused), `bigquery-public`, `bio-orchestrator`, `bioconductor-bridge` (paused), `bioqc-mcp` (paused), `biostudies-fetch` (paused), `cell-detection` (paused), `celltype-specificity-profiler`, `claw-metagenomics` (paused), `claw-semantic-sim` (paused), `clawpathy-autoresearch` (paused), `cnv-acmg-classifier`, `crispr-screen-triage`, `data-extractor` (paused), `deepspot-m` (paused), `ena-fetch` (paused), `equity-scorer`, `flow-bio` (paused), `galaxy-bridge` (paused), `genome-compare`, `genome-match`, `geo-fetch` (paused), `gi-annotation` (paused), `gi-chromatin` (paused), `gi-enhancer` (paused), `gi-expression` (paused), `gi-promoter` (paused), `gi-splice` (paused), `gwas-prs`, `hla-typing` (paused), `labstep` (paused), `lit-synthesizer` (paused), `marker-dominance-mapper`, `methylation-clock`, `multiqc-reporter` (paused), `ncbi-datasets` (paused), `nfcore-rnaseq-wrapper` (paused), `nfcore-rnastructurome-wrapper` (paused), `nfcore-sarek-wrapper` (paused), `nfcore-scrnaseq-wrapper` (paused), `nutrigx`, `organ-aging-studio`, `pharmgx-reporter`, `polars-bio` (paused), `pride-fetch` (paused), `proteomics-clock`, `proteomics-de`, `protocols-io` (paused), `pubmed-summariser` (paused), `recombinator`, `repro-enforcer` (paused), `sample-qc-triage`, `scrna-embedding`, `scrna-embedding-audit`, `seq-wrangler` (paused), `seqtk-downsample` (paused), `skill-builder` (paused), `spatial-transcriptomics` (paused), `struct-predictor` (paused), `turingdb-graph` (paused), `ukb-navigator` (paused), `xena-tcga-gene-query`
+Found while covering the library, recorded rather than fixed.
+
+- `hla-typing` does not do what it says. Its frontmatter description is "HLA allele typing
+  from WGS/WES VCF data"; running `python skills/hla-typing/hla_typing.py --demo --output <dir>`
+  writes `result.json` with `"findings": []` and `"status": "skeleton"`, for the demo and for any
+  other VCF. A user is told the skill typed their HLA alleles and is given nothing. Verified on
+  2026-12-23 against commit 43added. A rewrite of this skill was written and then set aside for
+  reasons unrelated to its content, so nothing here is fixed and no eval case covers it.
+
+
+Skills with no agent eval case yet: **64**, of which **44** are paused (a safety check stopped that work; it is not to be restarted without the repository owner asking).
+
+`affinity-proteomics`, `analyze-fasta` (paused), `arrayexpress-fetch` (paused), `article-data-fetcher` (paused), `bgpt-mcp` (paused), `bigquery-public`, `bioconductor-bridge` (paused), `bioqc-mcp` (paused), `biostudies-fetch` (paused), `cell-detection` (paused), `celltype-specificity-profiler`, `claw-metagenomics` (paused), `claw-semantic-sim` (paused), `clawpathy-autoresearch` (paused), `cnv-acmg-classifier`, `crispr-screen-triage`, `data-extractor` (paused), `deepspot-m` (paused), `ena-fetch` (paused), `equity-scorer`, `flow-bio` (paused), `galaxy-bridge` (paused), `genome-compare`, `genome-match`, `geo-fetch` (paused), `gi-annotation` (paused), `gi-chromatin` (paused), `gi-enhancer` (paused), `gi-expression` (paused), `gi-promoter` (paused), `gi-splice` (paused), `gwas-prs`, `hla-typing` (paused), `labstep` (paused), `lit-synthesizer` (paused), `marker-dominance-mapper`, `methylation-clock`, `multiqc-reporter` (paused), `ncbi-datasets` (paused), `nfcore-rnaseq-wrapper` (paused), `nfcore-rnastructurome-wrapper` (paused), `nfcore-sarek-wrapper` (paused), `nfcore-scrnaseq-wrapper` (paused), `nutrigx`, `organ-aging-studio`, `pharmgx-reporter`, `polars-bio` (paused), `pride-fetch` (paused), `proteomics-clock`, `proteomics-de`, `protocols-io` (paused), `pubmed-summariser` (paused), `recombinator`, `repro-enforcer` (paused), `sample-qc-triage`, `scrna-embedding-audit`, `seq-wrangler` (paused), `seqtk-downsample` (paused), `skill-builder` (paused), `spatial-transcriptomics` (paused), `struct-predictor` (paused), `turingdb-graph` (paused), `ukb-navigator` (paused), `xena-tcga-gene-query`
