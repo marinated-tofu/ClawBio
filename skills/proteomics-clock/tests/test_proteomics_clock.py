@@ -408,3 +408,145 @@ def test_cli_writes_text_outputs_as_utf8_with_lf(tmp_path):
     commands = (out_dir / "reproducibility" / "commands.sh").read_bytes()
     assert str(input_path).encode("utf-8") in commands
     assert str(out_dir).encode("utf-8") in commands
+
+
+# ---------------------------------------------------------------------------
+# Coverage, unmeasured samples and non-finite NPX
+# ---------------------------------------------------------------------------
+
+
+def _two_protein_coefficients() -> dict:
+    return {"TestOrgan_gen1": {"Intercept": 5.0, "ProteinA": 1.0, "ProteinB": 2.0,
+                               "ProteinC": 3.0, "ProteinD": 4.0}}
+
+
+def test_coverage_is_reported_as_present_of_total_per_organ():
+    """SKILL.md Core Capabilities: "Tracks which proteins are absent per organ,
+    reports coverage percentage." A count of what is missing is not a coverage
+    figure without the denominator it is missing from."""
+    from proteomics_clock import organ_coverage
+
+    df = pd.DataFrame({"sample_id": ["S1"], "ProteinA": [1.0], "ProteinB": [2.0]})
+    cov = organ_coverage(df, _two_protein_coefficients(), ["TestOrgan"], "gen1")
+    row = cov.iloc[0]
+    assert row["proteins_in_model"] == 4
+    assert row["proteins_present"] == 2
+    assert row["coverage_percent"] == 50.0
+
+
+def test_a_clock_with_no_measured_protein_gets_no_prediction():
+    """Zero coverage cannot support an age: the only number such a clock can
+    return is its own intercept."""
+    from proteomics_clock import organ_coverage, predict_organ_ages
+
+    df = pd.DataFrame({"sample_id": ["S1"], "Unrelated": [1.0]})
+    coefficients = _two_protein_coefficients()
+    cov = organ_coverage(df, coefficients, ["TestOrgan"], "gen1")
+    assert cov.iloc[0]["proteins_present"] == 0
+    preds, _ = predict_organ_ages(df, coefficients, ["TestOrgan"], "gen1")
+    assert pd.isna(preds.loc[0, "TestOrgan"])
+
+
+@settings(deadline=None)
+@given(
+    n_model=st.integers(min_value=1, max_value=50),
+    n_present=st.integers(min_value=0, max_value=50),
+)
+def test_coverage_never_exceeds_the_model_and_zero_present_is_zero_percent(n_model, n_present):
+    """Coverage is present-of-total: within [0, n_model] and [0, 100]%, and a
+    clock with nothing measured never reads as partially covered."""
+    from proteomics_clock import organ_coverage
+
+    n_present = min(n_present, n_model)
+    proteins = [f"P{i}" for i in range(n_model)]
+    coefs = {"TestOrgan_gen1": {"Intercept": 1.0, **{p: 1.0 for p in proteins}}}
+    df = pd.DataFrame({"sample_id": ["S1"], **{p: [1.0] for p in proteins[:n_present]}})
+    row = organ_coverage(df, coefs, ["TestOrgan"], "gen1").iloc[0]
+    assert row["proteins_in_model"] == n_model
+    assert 0 <= row["proteins_present"] <= n_model
+    assert 0.0 <= row["coverage_percent"] <= 100.0
+    assert (row["proteins_present"] == 0) == (row["coverage_percent"] == 0.0)
+    assert bool(row["prediction_published"]) == (n_present > 0)
+
+
+def test_samples_whose_inputs_are_blank_are_named_per_organ():
+    """A blank NPX cell drops the whole sample from that organ's prediction, so
+    the report must say which sample and which protein, not just show a smaller N."""
+    from proteomics_clock import samples_missing_inputs
+
+    df = pd.DataFrame({
+        "sample_id": ["S1", "S2"],
+        "ProteinA": [1.0, np.nan],
+        "ProteinB": [2.0, 2.0],
+    })
+    unmeasured = samples_missing_inputs(df, _two_protein_coefficients(), ["TestOrgan"], "gen1")
+    assert unmeasured["sample_id"].tolist() == ["S2"]
+    assert unmeasured.iloc[0]["proteins_not_measured"] == "ProteinA"
+
+
+def test_a_non_finite_npx_value_is_refused_naming_the_sample_and_the_protein():
+    """An inf NPX value otherwise publishes a biological age of inf."""
+    from proteomics_clock import assert_finite_npx
+
+    df = pd.DataFrame({
+        "sample_id": ["S1", "S2"],
+        "ProteinA": [1.0, float("inf")],
+    })
+    with pytest.raises(ValueError) as excinfo:
+        assert_finite_npx(df)
+    assert "S2" in str(excinfo.value)
+    assert "ProteinA" in str(excinfo.value)
+
+
+def _patch_coefficients(monkeypatch):
+    import proteomics_clock as pc
+
+    monkeypatch.setattr(pc, "download_coefficients",
+                        lambda organs, generation, fold=1: _two_protein_coefficients())
+
+
+def test_report_states_coverage_beside_every_prediction(tmp_path, monkeypatch):
+    from proteomics_clock import run_analysis
+
+    _patch_coefficients(monkeypatch)
+    source = tmp_path / "npx.csv"
+    source.write_text("sample_id,ProteinA,ProteinB\nS1,1.0,2.0\nS2,1.5,2.5\n", encoding="utf-8")
+    run_analysis(output_dir=tmp_path / "out", organs=["TestOrgan"], generation="gen1", fold=1,
+                 convert_mortality_to_years=False, age_column="age", verbose=False,
+                 input_path=source)
+
+    report = (tmp_path / "out" / "report.md").read_text(encoding="utf-8")
+    assert "## Coverage" in report
+    assert "| TestOrgan | gen1 | 2 | 4 | 50.0% |" in report
+    coverage_csv = pd.read_csv(tmp_path / "out" / "tables" / "coverage.csv")
+    assert coverage_csv.iloc[0]["proteins_present"] == 2
+
+
+def test_report_names_the_samples_a_blank_cell_removed(tmp_path, monkeypatch):
+    from proteomics_clock import run_analysis
+
+    _patch_coefficients(monkeypatch)
+    source = tmp_path / "npx.csv"
+    source.write_text("sample_id,ProteinA,ProteinB\nS1,1.0,2.0\nS2,,2.5\n", encoding="utf-8")
+    run_analysis(output_dir=tmp_path / "out", organs=["TestOrgan"], generation="gen1", fold=1,
+                 convert_mortality_to_years=False, age_column="age", verbose=False,
+                 input_path=source)
+
+    report = (tmp_path / "out" / "report.md").read_text(encoding="utf-8")
+    assert "S2" in report
+    assert "ProteinA" in report
+    named = pd.read_csv(tmp_path / "out" / "tables" / "samples_missing_inputs.csv")
+    assert named["sample_id"].tolist() == ["S2"]
+
+
+def test_run_analysis_refuses_a_non_finite_npx_value(tmp_path, monkeypatch):
+    from proteomics_clock import run_analysis
+
+    _patch_coefficients(monkeypatch)
+    source = tmp_path / "npx.csv"
+    source.write_text("sample_id,ProteinA,ProteinB\nS1,1.0,2.0\nS2,inf,2.5\n", encoding="utf-8")
+    with pytest.raises(ValueError) as excinfo:
+        run_analysis(output_dir=tmp_path / "out", organs=["TestOrgan"], generation="gen1", fold=1,
+                     convert_mortality_to_years=False, age_column="age", verbose=False,
+                     input_path=source)
+    assert "S2" in str(excinfo.value) and "ProteinA" in str(excinfo.value)

@@ -232,7 +232,7 @@ The skill can be applied even without the Python script by following these steps
 4. **Hit call:** A compound is a hit if `viability < schema.hit_calling.viability_cutoff` (default 0.5) AND `robust_z < schema.hit_calling.robust_z_cutoff` (default -2.0) in at least `schema.hit_calling.min_samples` samples (default 3).
 5. **Selectivity classifier:** Use SAS bimodality coefficient `bc = (skew^2 + 1) / (kurt + 3*(n-1)^2 / ((n-2)*(n-3)))`. Class is `context_selective` when `0.15 <= kill_rate < 0.7` and `bc >= 0.55`; `broadly_active` when `kill_rate >= 0.7` and `median_viability > 0.35`; `inactive` when `kill_rate < 0.15`; else `other`.
 6. **Biomarker sweep:** Spearman rho per (compound, feature); BH-FDR across all (compound, feature) pairs in the same feature type.
-7. **Priority score:** `priority = w_sel * context_selectivity_score + w_bio * (1 - q_best) + w_phase * phase_map[clinical_phase] + w_mech * mech_indicator + w_pheno * 0.5`, weights from `objective.priority_weights`.
+7. **Priority score:** `priority = w_sel * context_selectivity_score + w_bio * (1 - q_best) + w_phase * phase_map[clinical_phase] + w_mech * mech_indicator + w_pheno * 0.5`, weights from `objective.priority_weights`. An axis that was never measured for a compound enters at its worst value, so every ranked row also carries `axes_measured` of `axes_total` (5) and `axes_unmeasured` naming the axes behind it. A compound with no selectivity measurement is classed `not_measured`, never `nan`.
 
 **Key thresholds / parameters** (all overridable via schema / objective):
 
@@ -267,11 +267,12 @@ The skill can be applied even without the Python script by following these steps
 
 ## Top prioritised candidates
 
-| rank | compound_id | compound_name | selectivity_class | priority | feature       | feature_type | clinical_phase |
-|------|-------------|---------------|-------------------|----------|---------------|--------------|----------------|
-| 1    | BRD-0003    | Drug_0003     | context_selective | 0.74     | cg_context_A  | methylation  | Launched       |
-| 2    | BRD-0015    | Drug_0015     | context_selective | 0.71     | cg_context_A  | methylation  | Launched       |
-| 3    | BRD-0007    | Drug_0007     | context_selective | 0.62     | MT1A          | expression   | Phase 2        |
+| rank | compound_id | compound_name | selectivity_class | priority | axes_measured | feature       | feature_type | clinical_phase |
+|------|-------------|---------------|-------------------|----------|---------------|---------------|--------------|----------------|
+| 1    | BRD-0003    | Drug_0003     | context_selective | 0.74     | 4/5           | cg_context_A  | methylation  | Launched       |
+| 2    | BRD-0015    | Drug_0015     | context_selective | 0.71     | 4/5           | cg_context_A  | methylation  | Launched       |
+| 3    | BRD-0007    | Drug_0007     | context_selective | 0.62     | 4/5           | MT1A          | expression   | Phase 2        |
+| 4    | BRD-0012    | Drug_0012     | not_measured      | 0.33     | 1/5           | not measured  | not measured | Launched       |
 
 ## Disclaimer
 
@@ -326,6 +327,8 @@ they carry a timestamp, so a replay gives an identical manifest.
 - **Gotcha 2: The agent will want to read `sample_info` from a hard-coded `sample_info.csv`.** Do not. The path comes from `schema.paths.sample_info` and the column names come from `schema.columns`. Why: bundles in the wild use `lines.csv`, `cells.tsv`, etc.; the schema is the source of truth for layout.
 - **Gotcha 3: The agent will want to merge biomarker results across feature types into one big FDR.** Do not. BH-FDR is computed *within* a feature type because different matrices have orders-of-magnitude different feature counts. Why: a single global FDR would let methylation (~450k CpGs) drown out copy-number (~25k features) and mis-rank candidates.
 - **Gotcha 4: The agent will want to treat `viability > 1` as numerical noise and clip it to 1.** Do not, except as a clipping ceiling at 2 to guard against division blow-ups. Why: viability slightly above 1 carries a real biological signal (proliferation under treatment vs DMSO baseline), and squashing it hides growth-promoting compounds.
+- **Gotcha 6: The agent will want to compare two priority scores as if they rested on the same evidence.** Do not. Read `axes_measured` first: a compound screened for selectivity and a biomarker sits at 4/5, while one with only a clinical phase sits at 1/5 with four axes filled in at their worst value. Rank order across different `axes_measured` is not a comparison of evidence.
+
 - **Gotcha 5: The agent will want to fall back silently when `features/` is missing.** Do not. Emit an empty biomarker table with the expected columns and a `report.md` note that biomarker scoring contributed 0 to priority; do NOT skip the priority step. Why: silently dropping `bio_score` from the weighted sum produces priority rankings that look authoritative but ignore an entire evidence axis.
 
 ## Safety

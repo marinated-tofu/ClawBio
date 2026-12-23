@@ -411,6 +411,17 @@ def test_g5_tied_largest_losses_are_all_named_independently_of_key_order():
     assert rule(a, "G5")["detail"] == rule(b, "G5")["detail"]
 
 
+def test_g5_detail_prints_the_r_the_comparison_used():
+    """r = 0.8996 against r_min 0.90 must not be printed as "0.900".
+
+    Three decimals round the failing value to the threshold itself, so the
+    trace's own figures imply the rule passed.
+    """
+    res = run(mutate(scoreability__r=0.8996))
+    assert rule(res, "G5")["outcome"] == "fail"
+    assert rule(res, "G5")["detail"].startswith("r = 0.8996 (reference_panel_correlation); r_min 0.9;")
+
+
 def test_g5_zero_loss_names_no_loss():
     res = run(mutate(scoreability__r=0.8, harmonisation__weight_loss_by_status={"missing": 0.0}))
     assert res["reason_codes"] == ["LOW_SCOREABILITY"]
@@ -1123,7 +1134,7 @@ Calibration 2026.09.26-3; gate 2.2.0; input sha256:1688974ec54de2a16444c90abb7ac
 
 The score computable from this genotype correlates too weakly with the published score.
 
-Detail: r = 0.410 (reference_panel_correlation); r_min 0.9; 41/1200 variants matched; largest loss: missing
+Detail: r = 0.41 (reference_panel_correlation); r_min 0.9; 41/1200 variants matched; largest loss: missing
 
 ### What may be reported
 
@@ -1139,7 +1150,7 @@ Detail: r = 0.410 (reference_panel_correlation); r_min 0.9; 41/1200 variants mat
 | G2 SCORE_FORMAT | Is the scoring file a plain additive score on a log scale? | pass | additive; weight_type 'beta' |
 | G3 BUILD | Is the genotype file's genome build established (never assumed)? | pass | build GRCh38; method empirical (rsID anchor positions) + declaration |
 | G4 ALLELES | Are located variants' alleles consistent with the scoring file? | pass | 0.0% of 42 located variants unreconcilable (max 5%) |
-| G5 SCOREABILITY | Does the computable score represent the published score (r >= r_min)? | fail -> ABSTAIN | r = 0.410 (reference_panel_correlation); r_min 0.9; 41/1200 variants matched; largest loss: missing |
+| G5 SCOREABILITY | Does the computable score represent the published score (r >= r_min)? | fail -> ABSTAIN | r = 0.41 (reference_panel_correlation); r_min 0.9; 41/1200 variants matched; largest loss: missing |
 | G6 SEX_SCORE | Is a sex-specific score applied to a person of that sex? | not_applicable | score specificity none |
 | G7 METADATA | Is the PGS Catalog record resolved and internally consistent? | pass | all blocking consistency checks passed |
 | G8 PLACEMENT | Is the person placed stably inside one reference group? | fail -> RAW_ONLY | UNRESOLVED: only 150 usable sites; placement needs at least 200 |
@@ -1596,7 +1607,7 @@ Calibration 2026.09.26-3; gate 2.2.0; input sha256:cb603c65e279854a506085e8bb64b
         "primary_reason": {
           "code": "LOW_SCOREABILITY",
           "rule": "G5",
-          "detail": "r = 0.410 (reference_panel_correlation); r_min 0.9; 41/1200 variants matched; largest loss: missing",
+          "detail": "r = 0.41 (reference_panel_correlation); r_min 0.9; 41/1200 variants matched; largest loss: missing",
           "meaning": "The score computable from this genotype correlates too weakly with the published score."
         },
         "reason_codes": [
@@ -1687,7 +1698,7 @@ Calibration 2026.09.26-3; gate 2.2.0; input sha256:cb603c65e279854a506085e8bb64b
               "LOW_SCOREABILITY",
               "VARIANTS_MISSING"
             ],
-            "detail": "r = 0.410 (reference_panel_correlation); r_min 0.9; 41/1200 variants matched; largest loss: missing",
+            "detail": "r = 0.41 (reference_panel_correlation); r_min 0.9; 41/1200 variants matched; largest loss: missing",
             "what_would_change": "genotype data covering the score's heavily weighted variants so that r >= 0.9 (e.g. sequencing or imputation instead of a sparse array)"
           },
           {

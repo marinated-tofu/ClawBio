@@ -573,9 +573,38 @@ def score_priority(
     )
     df = df.merge(bio_best, on=compound_col, how="left")
 
-    phase_score = df["clinical_phase"].map({
-        "Launched": 1.0, "Phase 3": 0.85, "Phase 2": 0.7, "Phase 1": 0.55, "Preclinical": 0.3,
-    }).fillna(0.2)
+    phase_map = {"Launched": 1.0, "Phase 3": 0.85, "Phase 2": 0.7, "Phase 1": 0.55, "Preclinical": 0.3}
+    phase_raw = df["clinical_phase"].map(phase_map)
+    phase_score = phase_raw.fillna(0.2)
+
+    # Which axes this compound actually has evidence on. An axis that was never
+    # measured is filled to its worst value below so the weighted sum stays
+    # defined; recording the count keeps that fill from reading as a measurement.
+    measured = {
+        "selectivity": df["context_selectivity_score"].notna() if "context_selectivity_score" in df
+                       else pd.Series(False, index=df.index),
+        "biomarker_strength": df["qvalue"].notna() if "qvalue" in df
+                              else pd.Series(False, index=df.index),
+        "clinical_phase": phase_raw.notna(),
+        "mechanism_novelty": df["selectivity_class"].notna() if "selectivity_class" in df
+                             else pd.Series(False, index=df.index),
+        # Nothing in this pipeline measures phenocopy support yet; it enters the
+        # score as a constant, so it is evidence for no compound.
+        "phenocopy_support": pd.Series(False, index=df.index),
+    }
+    df["axes_total"] = len(measured)
+    df["axes_measured"] = sum(flags.astype(int) for flags in measured.values())
+    df["axes_unmeasured"] = [
+        "; ".join(name for name, flags in measured.items() if not bool(flags.iloc[i])) or "none"
+        for i in range(len(df))
+    ]
+
+    # Never print `nan` as a class label: no selectivity measurement is a state,
+    # not a class of selectivity.
+    if "selectivity_class" in df:
+        df["selectivity_class"] = df["selectivity_class"].where(
+            df["selectivity_class"].notna(), "not_measured"
+        )
 
     sel_score = df["context_selectivity_score"].fillna(0).clip(0, 1)
     bio_score = (1 - df["qvalue"].fillna(1)).clip(0, 1) if "qvalue" in df else 0.0

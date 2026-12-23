@@ -54,13 +54,21 @@ def load_sumstats(path: Path, chr_: str | None = None, start: int | None = None,
             f"Found columns: {list(raw.columns)}"
         )
 
+    n_submitted = len(raw)
+    drop_reasons: dict[str, str] = {}
+
     if not has_z:
         # Validate SE before computing z = beta / se
+        raw["se"] = pd.to_numeric(raw["se"], errors="coerce")
         invalid_se = (raw["se"] <= 0) | raw["se"].isna()
         if invalid_se.any():
             n_bad = int(invalid_se.sum())
             print(f"  [io] WARNING: {n_bad} rows have zero, negative, or missing SE. "
                   "These will produce invalid z-scores and be dropped.")
+            for idx in raw.index[invalid_se]:
+                drop_reasons[str(raw.loc[idx, "rsid"]) if "rsid" in raw.columns else str(idx)] = (
+                    "zero, negative or missing SE"
+                )
         raw["z"] = raw["beta"] / raw["se"]
 
     if "rsid" not in raw.columns:
@@ -71,9 +79,15 @@ def load_sumstats(path: Path, chr_: str | None = None, start: int | None = None,
         if col in raw.columns:
             raw[col] = pd.to_numeric(raw[col], errors="coerce")
 
-    # Drop rows with missing or non-finite z
+    # Drop rows with missing or non-finite z, recording which ids left the
+    # analysis: a warning on stderr is not a record, and a report that counts
+    # only the survivors reads as coverage of the whole submitted locus.
     n_before = len(raw)
-    raw = raw[raw["z"].notna() & np.isfinite(raw["z"])]
+    keep = raw["z"].notna() & np.isfinite(raw["z"])
+    for idx in raw.index[~keep]:
+        rsid = str(raw.loc[idx, "rsid"]) if "rsid" in raw.columns else str(idx)
+        drop_reasons.setdefault(rsid, "missing or non-finite z-score")
+    raw = raw[keep]
     if len(raw) < n_before:
         print(f"  [io] Dropped {n_before - len(raw)} rows with missing/infinite z-scores")
 
@@ -88,6 +102,12 @@ def load_sumstats(path: Path, chr_: str | None = None, start: int | None = None,
         print(f"  [io] Locus filter chr{chr_clean}:{start:,}-{end:,} → {len(raw)} variants")
 
     raw = raw.reset_index(drop=True)
+    raw.attrs["input_audit"] = {
+        "n_submitted": int(n_submitted),
+        "n_analysed": int(len(raw)),
+        "n_dropped": len(drop_reasons),
+        "dropped": [{"rsid": rsid, "reason": reason} for rsid, reason in drop_reasons.items()],
+    }
     return raw
 
 

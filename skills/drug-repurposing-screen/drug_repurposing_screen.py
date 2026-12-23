@@ -37,6 +37,17 @@ from clawbio.common.reproducibility import (
 from screen_engine import DISCLAIMER, PipelineResult, load_yaml, run_pipeline
 
 
+def _cell(row: pd.Series, column: str) -> str:
+    """Render one table cell: a missing value is "not measured", never `nan`."""
+    value = row[column]
+    if pd.isna(value):
+        return "not measured"
+    if column == "axes_measured":
+        total = row["axes_total"] if "axes_total" in row and not pd.isna(row["axes_total"]) else 5
+        return f"{int(value)}/{int(total)}"
+    return str(value)
+
+
 def write_report(result: PipelineResult, output_dir: Path, objective: dict) -> None:
     lines = [
         "# Drug Repurposing Screen Report",
@@ -59,14 +70,23 @@ def write_report(result: PipelineResult, output_dir: Path, objective: dict) -> N
     if len(top):
         show_cols = [
             c for c in ("rank", "compound_id", "compound_name", "selectivity_class",
-                        "priority", "feature", "feature_type", "clinical_phase")
+                        "priority", "axes_measured", "feature", "feature_type", "clinical_phase")
             if c in top.columns
         ]
         sub = top[show_cols]
         lines.append("| " + " | ".join(show_cols) + " |")
         lines.append("| " + " | ".join(["---"] * len(show_cols)) + " |")
         for _, row in sub.iterrows():
-            lines.append("| " + " | ".join(str(row[c]) for c in show_cols) + " |")
+            lines.append("| " + " | ".join(_cell(row, c) for c in show_cols) + " |")
+        lines += [
+            "",
+            "`axes_measured` is how many of the five priority axes (selectivity, biomarker "
+            "strength, clinical phase, mechanism novelty, phenocopy support) this compound has "
+            "evidence on. An unmeasured axis enters the weighted score at its worst value, so a "
+            "rank resting on fewer axes is not comparable with one resting on all of them; "
+            "`tables/priority_table.csv` names the unmeasured axes per compound "
+            "(`axes_unmeasured`).",
+        ]
     else:
         lines.append("_No candidates ranked._")
     lines.extend(["", "## Disclaimer", "", DISCLAIMER])

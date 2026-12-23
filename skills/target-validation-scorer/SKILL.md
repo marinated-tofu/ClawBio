@@ -191,6 +191,21 @@ that strong biological evidence is not masked by safety concerns, but explicitly
 Thresholds are calibrated to reflect typical target progression stages in early drug
 discovery, where strong multi-dimensional evidence (>=75) is required for full commitment.
 
+These bands are bands of the full 100-point scale, so they apply only when all five
+dimensions were measured. Coverage is always reported as scored-of-total
+(`coverage.dimensions_scored` of `coverage.dimensions_total`, with
+`coverage.score_denominator` the points actually assessable), and the raw score is
+printed over that denominator, never over 100.
+
+| Coverage | Decision |
+|----------|----------|
+| All five dimensions scored | A tier from the table above |
+| Any dimension unmeasured (including no evidence at all) | `INSUFFICIENT_EVIDENCE`, naming the unmeasured dimensions; no tier |
+
+`INSUFFICIENT_EVIDENCE` is not a tier and not a negative verdict: it says the evidence
+cannot carry a GO/NO-GO call. Scoring the measured dimensions against a denominator of
+100 would make an unqueried dimension act as a zero, which the Safety Rules below forbid.
+
 ### Evidence grading
 
 Every piece of evidence is tagged with a confidence tier:
@@ -208,7 +223,9 @@ weaker or indirect evidence, enabling domain experts to focus review effort.
 ## Safety Rules
 
 - **This skill does not make clinical recommendations.** Output is for research planning only.
-- **Missing data is not zero evidence.** If a query returns nothing, the sub-score is `null` with `confidence: low`, not scored as 0.
+- **Missing data is not zero evidence.** If a query returns nothing, the sub-score is `null` with `confidence: low`, not scored as 0. A non-finite value (NaN, infinity) is a measurement that did not arrive: the dimension is unscored, never scored 0/20.
+- **Unmeasured dimensions withhold the verdict.** With any of the five dimensions unscored the skill reports coverage and sub-scores but no decision tier (`INSUFFICIENT_EVIDENCE`).
+- **Malformed input is named, not guessed.** A numeric evidence field given as a string (or any other non-number) fails with an error naming `evidence.<dimension>.<field>` and the value, and exit code 2 — the skill does not coerce it.
 - **Evidence conflicts must be surfaced.** If disease association is strong but safety signals are also strong, both must be reported — not averaged away.
 - **No hallucinated evidence.** Every evidence object cites a specific database and retrieval date. If an API fails, the skill reports the failure, not a guess.
 - **Human override is expected.** The GO/NO-GO decision is a recommendation. Domain experts should review the evidence trail and may override.

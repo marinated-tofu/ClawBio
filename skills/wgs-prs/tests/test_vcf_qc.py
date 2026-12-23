@@ -336,6 +336,19 @@ class TestPassFail:
         qc._evaluate_pass_fail(result)
         assert not result.passes_qc
 
+    def test_low_titv_message_prints_the_value_the_comparison_used(self):
+        """A ratio just under the floor must not be printed as the floor itself.
+
+        1.7996 rounded to three decimals is "1.800", which reads as equal to the
+        1.8 minimum and makes the failure message contradict its own figures.
+        """
+        cfg = QcConfig(min_titv_ratio=1.8)
+        qc = VcfQC(cfg)
+        result = self._make_result(titv_ratio=1.7996)
+        qc._evaluate_pass_fail(result)
+        assert not result.passes_qc
+        assert result.fail_reasons == ["Ti/Tv ratio too low: 1.7996 < 1.8"]
+
     def test_missing_titv_adds_warning_not_failure(self):
         cfg = QcConfig(min_snp_count=100)
         qc = VcfQC(cfg)

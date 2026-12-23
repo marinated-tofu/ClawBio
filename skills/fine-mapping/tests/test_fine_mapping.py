@@ -747,6 +747,24 @@ class TestIO:
         df = load_sumstats(f)
         assert len(df) == 2
 
+    def test_load_sumstats_records_the_rows_it_dropped(self, tmp_path):
+        """A blank SE row leaves the analysis entirely; stderr is not a record.
+
+        The dropped count and ids have to travel with the data so the report can
+        say how many of the submitted variants were analysed.
+        """
+        f = tmp_path / "stats.tsv"
+        f.write_text("rsid\tchr\tpos\tbeta\tse\n"
+                     "rs1\t1\t1000\t0.05\t0.01\n"
+                     "rs2\t1\t2000\t0.20\t\n"
+                     "rs3\t1\t3000\t0.02\t0.01\n")
+        df = load_sumstats(f)
+        audit = df.attrs["input_audit"]
+        assert audit["n_submitted"] == 3
+        assert audit["n_dropped"] == 1
+        assert [d["rsid"] for d in audit["dropped"]] == ["rs2"]
+        assert "se" in audit["dropped"][0]["reason"].lower()
+
     def test_load_ld_npy(self, tmp_path):
         """load_ld loads a square .npy LD matrix correctly."""
         R = np.eye(5)
@@ -891,6 +909,34 @@ class TestRunFinemapping:
             make_figures=False,
         )
         assert results["method"] == "ABF"
+
+    def test_dropped_variants_are_named_in_the_report_and_the_json(self, tmp_path):
+        """"Variants analysed: 198" of a 200-variant file, with the strongest
+        signal among the two silently dropped, reads as the whole locus. Report
+        the submitted count, the dropped count and the dropped ids."""
+        df, _ = fine_mapping.make_demo_data(seed=42)
+        df["se"] = 1.0 / np.sqrt(5000)
+        df["beta"] = df["z"] * df["se"]
+        df = df.drop(columns=["z"])
+        df.loc[0, "se"] = np.nan
+        ss_path = tmp_path / "sumstats.tsv"
+        df.to_csv(ss_path, sep="\t", index=False)
+
+        results = fine_mapping.run_finemapping(
+            sumstats_path=ss_path,
+            ld_path=None,
+            output_dir=tmp_path / "out",
+            make_figures=False,
+        )
+        dropped_rsid = str(df.loc[0, "rsid"])
+        assert results["n_variants_submitted"] == len(df)
+        assert results["n_variants_dropped"] == 1
+        assert [d["rsid"] for d in results["dropped_variants"]] == [dropped_rsid]
+
+        report = (tmp_path / "out" / "report.md").read_text()
+        assert f"**Variants submitted**: {len(df):,}" in report
+        assert "**Variants dropped before analysis**: 1" in report
+        assert dropped_rsid in report
 
     @needs_jax
     def test_lead_pip_in_range(self, demo_run):
@@ -1390,6 +1436,9 @@ def test_demo_output_matches_snapshot(tmp_path):
     "engine_version": "0.20"
   },
   "n_variants": 200,
+  "n_variants_submitted": 200,
+  "n_variants_dropped": 0,
+  "dropped_variants": [],
   "n_credible_sets": 2,
   "lead_rsid": "rs_demo_0061",
   "lead_pip": 0.999998766349,
@@ -1448,6 +1497,8 @@ def test_demo_output_matches_snapshot(tmp_path):
 **Method**: SuSiE
 **Input**: synthetic_demo
 **Variants analysed**: 200
+**Variants submitted**: 200
+**Variants dropped before analysis**: 0
 
 ---
 
@@ -1518,6 +1569,8 @@ Fine-mapping was performed using the **SuSiE** (Sum of Single Effects) algorithm
   "summary": {
     "method": "SuSiE",
     "n_variants": 200,
+    "n_variants_submitted": 200,
+    "n_variants_dropped": 0,
     "n_credible_sets": 2,
     "lead_rsid": "rs_demo_0061",
     "lead_pip": 0.999998766349
@@ -1537,6 +1590,9 @@ Fine-mapping was performed using the **SuSiE** (Sum of Single Effects) algorithm
       "engine_version": "0.20"
     },
     "n_variants": 200,
+    "n_variants_submitted": 200,
+    "n_variants_dropped": 0,
+    "dropped_variants": [],
     "n_credible_sets": 2,
     "lead_rsid": "rs_demo_0061",
     "lead_pip": 0.999998766349,

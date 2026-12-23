@@ -185,10 +185,17 @@ python skills/organ-aging-studio/organ_aging_studio.py \
 
 Example summary row (synthetic demo):
 
-| Organ | Predicted age | Chronological | Raw delta |
-|-------|---------------|---------------|-----------|
-| Heart | ~67 yr | 66 yr | +1 yr |
-| Brain | ~42 yr | 66 yr | −24 yr |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | ~67 yr | 66 yr | +1 yr | 7/7 | full model |
+| Brain | ~42 yr | 66 yr | −24 yr | 10/118 | partial model |
+| Immune | — | 66 yr | — | 0/124 | no protein of this clock measured |
+
+> An organ clock with **no** measured protein publishes no age and no delta: the
+> only number such a clock can return is the model intercept, which is not this
+> person's age. `partial model` marks a prediction resting on some of the clock's
+> proteins; the `Proteins used` fraction beside it is the coverage it rests on.
+> No coverage floor is applied above zero.
 
 > Demo NPX is **synthetic** — do not use it to validate correlation with age. For real Olink data, see `data/PROVENANCE.md`.
 > The delta column is the raw predicted-minus-chronological gap, not age-residualised acceleration.

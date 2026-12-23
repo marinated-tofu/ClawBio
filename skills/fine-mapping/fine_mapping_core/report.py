@@ -31,6 +31,7 @@ def generate_markdown(
     method: str,
     params: dict,
     input_path: str = "sumstats",
+    input_audit: dict | None = None,
 ) -> str:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     n_variants = len(df)
@@ -46,6 +47,27 @@ def generate_markdown(
         f"**Method**: {method}",
         f"**Input**: {input_path}",
         f"**Variants analysed**: {n_variants:,}",
+    ]
+
+    # A credible set's coverage is coverage of the variants analysed. Where rows
+    # left the analysis before fine-mapping, say which, so that coverage cannot
+    # be read as coverage of the submitted locus.
+    audit = input_audit or (df.attrs.get("input_audit") if hasattr(df, "attrs") else None)
+    if audit:
+        lines.append(f"**Variants submitted**: {audit.get('n_submitted', n_variants):,}")
+        n_dropped = audit.get("n_dropped", 0)
+        lines.append(f"**Variants dropped before analysis**: {n_dropped:,}")
+        if n_dropped:
+            lines.append("")
+            lines.append(
+                "> ⚠️ These variants were dropped before fine-mapping and are "
+                "represented in no credible set; a set's coverage is coverage of the "
+                "variants analysed, not of the locus as submitted:"
+            )
+            for item in audit.get("dropped", []):
+                lines.append(f"> - `{item['rsid']}` — {item['reason']}")
+
+    lines += [
         "",
         "---",
         "",

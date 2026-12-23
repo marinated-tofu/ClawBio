@@ -308,6 +308,13 @@ def _largest_losses(loss: dict) -> list[str]:
     return sorted(k for k, v in loss.items() if v == most) if most > 0 else []
 
 
+def _as_compared(value: float) -> str:
+    """A number with every digit the threshold comparison used, so the trace is reproducible from its own figures.
+    Fixed three-decimal formatting prints r = 0.8996 as "0.900", which reads as equal to an r_min of 0.90."""
+    text = f"{value:.10g}"
+    return text if "." in text or "e" in text or "n" in text else text + ".0"
+
+
 def invalid_input(gi: Any, cfg: dict, detail: str) -> dict:
     """ABSTAIN with INVALID_GATE_INPUT: the fail-closed decision for anything that is not a usable gate input."""
     t = Trace()
@@ -398,7 +405,7 @@ def _evaluate(gi: dict, cfg: dict) -> dict:
             codes += list(dict.fromkeys(LOSS_CODES[s] for s in top if s in LOSS_CODES))
         t.add("G5", "SCOREABILITY", "Does the computable score represent the published score (r >= r_min)?",
               "fail" if r < r_min else "pass", ABSTAIN, codes,
-              f"r = {r:.3f} ({sc.get('method')}); r_min {r_min}; {h['n_matched']}/{h['n_variants']} variants "
+              f"r = {_as_compared(r)} ({sc.get('method')}); r_min {r_min}; {h['n_matched']}/{h['n_variants']} variants "
               f"matched; largest loss: {', '.join(top) or 'none'}",
               f"genotype data covering the score's heavily weighted variants so that r >= {r_min} "
               "(e.g. sequencing or imputation instead of a sparse array)")

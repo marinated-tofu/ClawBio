@@ -104,7 +104,7 @@ You are **Proteomics Clock**, a specialised ClawBio agent for computing organ-sp
 
 1. **Multi-organ prediction**: 23 organ-specific clocks (Adipose through Thyroid, plus Organismal, Multi-organ, Conventional)
 2. **Two generations**: Gen1 (chronological age) and Gen2 (mortality-based with Gompertz conversion to years)
-3. **Missing protein reporting**: Tracks which proteins are absent per organ, reports coverage percentage
+3. **Missing protein reporting**: Tracks which proteins are absent per organ, and reports coverage as present-of-total with its percentage (`## Coverage` in `report.md`, `tables/coverage.csv`), beside every prediction
 4. **Runtime coefficient download**: Fetches latest coefficients from GitHub, caches locally
 
 ## Scope
@@ -128,7 +128,7 @@ Optional: `age` column for residual calculation, `sex` column.
 2. **Download** elastic net coefficients from organAging GitHub (cached after first run)
 3. **Predict** for each organ: gen1 age = intercept + sum(NPX * coef); gen2 hazard = sum(NPX * coef)
 4. **Convert** gen2 log-hazards to years via Gompertz transform (optional)
-5. **Report** missing proteins per organ, prediction summary, figures, reproducibility bundle
+5. **Report** coverage per organ (present of total), samples left unpredicted by blank cells, missing proteins per organ, prediction summary, figures, reproducibility bundle
 
 ## CLI Reference
 
@@ -163,7 +163,7 @@ Expected output: Predictions for 20 synthetic samples across heart, brain, kidne
 2. **Gen1 (chronological)**: Regularised linear regression trained to predict chronological age. Output = intercept + weighted sum of NPX values
 3. **Gen2 (mortality-based)**: Cox elastic net trained on time-to-death. Output = relative log(mortality hazard)
 4. **Gompertz conversion**: Assumes `age = (-avg_hazard + hazard) / slope - intercept` with population constants from UK Biobank
-5. **Missing proteins**: Ignored (coefficients for absent proteins set to 0). Coverage reported per organ.
+5. **Missing proteins**: Ignored (coefficients for absent proteins set to 0). Coverage is reported per organ as `proteins_present` of `proteins_in_model` with the percentage. An organ with zero coverage gets no prediction at all — its only output would be the model intercept. No coverage floor is applied above zero: the figure is published so the reader can judge it.
 
 **Key constants (from organAging repo):**
 - Gompertz intercept: -9.946
@@ -183,11 +183,22 @@ Expected output: Predictions for 20 synthetic samples across heart, brain, kidne
 
 ## Prediction Summary
 
-| Organ | Generation | N | Mean | Std |
-|---|---|---:|---:|---:|
-| Heart | gen1 | 20 | 62.45 | 8.32 |
-| Brain | gen1 | 20 | 58.91 | 12.10 |
-| Heart | gen2 | 20 | 65.12 | 9.87 |
+| Organ | Generation | N | Mean | Std | Coverage |
+|---|---|---:|---:|---:|---:|
+| Heart | gen1 | 20 | 62.45 | 8.32 | 7/7 (100.0%) |
+| Brain | gen1 | 20 | 58.91 | 12.10 | 10/118 (8.5%) |
+| Heart | gen2 | 20 | 65.12 | 9.87 | 7/7 (100.0%) |
+
+## Coverage
+
+| Organ | Generation | Proteins present | Proteins in model | Coverage | Prediction published |
+|---|---|---:|---:|---:|---|
+| Heart | gen1 | 7 | 7 | 100.0% | yes |
+| Immune | gen1 | 0 | 124 | 0.0% | no — no protein of this clock was measured |
+
+## Samples Without a Prediction
+
+- Heart (gen1): sample `DEMO_000` is not predicted — 1 protein(s) blank: NPPB
 
 *ClawBio is a research tool. Not a medical device.*
 ```
@@ -205,6 +216,8 @@ proteomics_clock_report/
 │   ├── predictions_gen1.csv
 │   ├── predictions_gen2.csv
 │   ├── prediction_summary.csv
+│   ├── coverage.csv
+│   ├── samples_missing_inputs.csv
 │   ├── missing_proteins.csv
 │   └── clock_metadata.json
 └── reproducibility/
@@ -218,7 +231,9 @@ proteomics_clock_report/
 - **Bladder has 0 proteins**: The Bladder organ clock exists in the data but has no assigned proteins. It is excluded by default. Do not attempt to predict for it.
 - **Olink NPX is already log2-scale**: Do NOT log-transform the input data. The models expect raw NPX values.
 - **Gen2 is NOT age in years by default**: The raw output is a relative log-mortality hazard. The Gompertz conversion to years is applied by default but uses population-level UK Biobank constants that may not generalise to all cohorts.
-- **Missing proteins silently degrade accuracy**: With many missing proteins, predictions become unreliable. Always check `missing_proteins.csv` and the coverage report.
+- **Missing proteins silently degrade accuracy**: With many missing proteins, predictions become unreliable. Always read the `## Coverage` table (and `tables/coverage.csv`): a Conventional age resting on 26 of 2,916 proteins is printed with that denominator for a reason.
+- **A blank NPX cell drops that sample from that organ**: one empty cell makes the whole weighted sum NaN, so the sample leaves the organ's N. It is named in `## Samples Without a Prediction` and `tables/samples_missing_inputs.csv`; the skill does not impute it.
+- **A non-finite NPX value stops the run**: `inf` or `-inf` in a protein column is refused with an error naming each sample and protein, rather than published as a biological age of `inf`.
 - **Non-Olink data needs rescaling**: If using SomaLogic or mass-spec data, you must standardise and rescale using the standard deviations from Table S3 of the paper. This skill currently assumes Olink NPX input.
 - **An empty coefficient fold is an error, not a missing organ**: If the selected fold of a coefficient file has no numeric protein coefficients, the run stops with an error naming the file instead of reporting NaN for that organ. Do not switch `--fold` or drop the organ to get past it; that reports a different model or none. Delete the named file from the cache (see Network Calls) and rerun to download it again.
 - **Read the text outputs as UTF-8**: `report.md`, `tables/clock_metadata.json` and the `reproducibility/` files are written as UTF-8 with LF line endings on every OS. `report.md` and `commands.sh` repeat the input and output paths, which can hold any character, so do not read them with the locale's default encoding (cp1252 on many Windows systems).

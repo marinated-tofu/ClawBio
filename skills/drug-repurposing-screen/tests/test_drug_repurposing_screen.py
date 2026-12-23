@@ -203,6 +203,42 @@ class TestCLIBehaviour:
         assert priority_mtime_after == priority_mtime_before
 
 
+class TestUnmeasuredAxes:
+    """A rank must say how much evidence it rests on, and never print `nan` as a class."""
+
+    def test_a_compound_without_selectivity_data_is_not_classed_nan(self, demo_bundle):
+        result = run_pipeline(
+            demo_bundle,
+            demo_bundle / "schema.yaml",
+            demo_bundle / "objective.yaml",
+        )
+        classes = result.priority["selectivity_class"].tolist()
+        assert not any(pd.isna(c) for c in classes)
+        assert "not_measured" in classes
+
+    def test_the_rank_records_how_many_evidence_axes_were_measured(self, demo_bundle):
+        result = run_pipeline(
+            demo_bundle,
+            demo_bundle / "schema.yaml",
+            demo_bundle / "objective.yaml",
+        )
+        unmeasured = result.priority[result.priority["selectivity_class"] == "not_measured"].iloc[0]
+        assert unmeasured["axes_total"] == 5
+        assert unmeasured["axes_measured"] < 5
+        assert "selectivity" in unmeasured["axes_unmeasured"]
+        assert "biomarker_strength" in unmeasured["axes_unmeasured"]
+
+    @needs_pyarrow
+    def test_the_report_prints_no_nan_and_names_the_axes_behind_each_rank(self, tmp_path):
+        out = tmp_path / "axes"
+        assert cli_main(["--demo", "--output", str(out)]) == 0
+        report = (out / "report.md").read_text()
+        table = [line for line in report.splitlines() if line.startswith("| ")]
+        assert not any(" nan " in line for line in table)
+        assert "axes_measured" in table[0]
+        assert "1/5" in report
+
+
 class TestEngineFallbacks:
     def test_biomarker_sweep_handles_missing_features_dir(self, demo_bundle, tmp_path):
         from screen_engine import biomarker_sweep
@@ -247,18 +283,20 @@ def test_demo_output_matches_snapshot(tmp_path):
 
 ## Top prioritised candidates
 
-| rank | compound_id | compound_name | selectivity_class | priority | feature | feature_type | clinical_phase |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | BRD-0003 | Drug_0003 | other | 0.861599124287 | MT1A | expression | Launched |
-| 2 | BRD-0015 | Drug_0015 | other | 0.831540557481 | MT1A | expression | Launched |
-| 3 | BRD-0007 | Drug_0007 | other | 0.799129688821 | cg_00015 | methylation | Phase 2 |
-| 4 | BRD-0012 | Drug_0012 | nan | 0.325 | nan | nan | Launched |
-| 5 | BRD-0018 | Drug_0018 | nan | 0.325 | nan | nan | Launched |
-| 6 | BRD-0009 | Drug_0009 | nan | 0.325 | nan | nan | Launched |
-| 7 | BRD-0006 | Drug_0006 | nan | 0.325 | nan | nan | Launched |
-| 8 | BRD-0001 | Drug_0001 | nan | 0.265 | nan | nan | Phase 2 |
-| 9 | BRD-0004 | Drug_0004 | nan | 0.265 | nan | nan | Phase 2 |
-| 10 | BRD-0002 | Drug_0002 | nan | 0.265 | nan | nan | Phase 2 |
+| rank | compound_id | compound_name | selectivity_class | priority | axes_measured | feature | feature_type | clinical_phase |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | BRD-0003 | Drug_0003 | other | 0.861599124287 | 4/5 | MT1A | expression | Launched |
+| 2 | BRD-0015 | Drug_0015 | other | 0.831540557481 | 4/5 | MT1A | expression | Launched |
+| 3 | BRD-0007 | Drug_0007 | other | 0.799129688821 | 4/5 | cg_00015 | methylation | Phase 2 |
+| 4 | BRD-0012 | Drug_0012 | not_measured | 0.325 | 1/5 | not measured | not measured | Launched |
+| 5 | BRD-0018 | Drug_0018 | not_measured | 0.325 | 1/5 | not measured | not measured | Launched |
+| 6 | BRD-0009 | Drug_0009 | not_measured | 0.325 | 1/5 | not measured | not measured | Launched |
+| 7 | BRD-0006 | Drug_0006 | not_measured | 0.325 | 1/5 | not measured | not measured | Launched |
+| 8 | BRD-0001 | Drug_0001 | not_measured | 0.265 | 1/5 | not measured | not measured | Phase 2 |
+| 9 | BRD-0004 | Drug_0004 | not_measured | 0.265 | 1/5 | not measured | not measured | Phase 2 |
+| 10 | BRD-0002 | Drug_0002 | not_measured | 0.265 | 1/5 | not measured | not measured | Phase 2 |
+
+`axes_measured` is how many of the five priority axes (selectivity, biomarker strength, clinical phase, mechanism novelty, phenocopy support) this compound has evidence on. An unmeasured axis enters the weighted score at its worst value, so a rank resting on fewer axes is not comparable with one resting on all of them; `tables/priority_table.csv` names the unmeasured axes per compound (`axes_unmeasured`).
 
 ## Disclaimer
 
@@ -279,18 +317,20 @@ ClawBio is a research and educational tool. It is not a medical device and does 
 
 ## Top prioritised candidates
 
-| rank | compound_id | compound_name | selectivity_class | priority | feature | feature_type | clinical_phase |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | BRD-0003 | Drug_0003 | other | 0.861599124287 | MT1A | expression | Launched |
-| 2 | BRD-0015 | Drug_0015 | other | 0.831540557481 | MT1A | expression | Launched |
-| 3 | BRD-0007 | Drug_0007 | other | 0.799129688821 | cg_00015 | methylation | Phase 2 |
-| 4 | BRD-0012 | Drug_0012 | nan | 0.325 | nan | nan | Launched |
-| 5 | BRD-0018 | Drug_0018 | nan | 0.325 | nan | nan | Launched |
-| 6 | BRD-0009 | Drug_0009 | nan | 0.325 | nan | nan | Launched |
-| 7 | BRD-0006 | Drug_0006 | nan | 0.325 | nan | nan | Launched |
-| 8 | BRD-0001 | Drug_0001 | nan | 0.265 | nan | nan | Phase 2 |
-| 9 | BRD-0004 | Drug_0004 | nan | 0.265 | nan | nan | Phase 2 |
-| 10 | BRD-0002 | Drug_0002 | nan | 0.265 | nan | nan | Phase 2 |
+| rank | compound_id | compound_name | selectivity_class | priority | axes_measured | feature | feature_type | clinical_phase |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | BRD-0003 | Drug_0003 | other | 0.861599124287 | 4/5 | MT1A | expression | Launched |
+| 2 | BRD-0015 | Drug_0015 | other | 0.831540557481 | 4/5 | MT1A | expression | Launched |
+| 3 | BRD-0007 | Drug_0007 | other | 0.799129688821 | 4/5 | cg_00015 | methylation | Phase 2 |
+| 4 | BRD-0012 | Drug_0012 | not_measured | 0.325 | 1/5 | not measured | not measured | Launched |
+| 5 | BRD-0018 | Drug_0018 | not_measured | 0.325 | 1/5 | not measured | not measured | Launched |
+| 6 | BRD-0009 | Drug_0009 | not_measured | 0.325 | 1/5 | not measured | not measured | Launched |
+| 7 | BRD-0006 | Drug_0006 | not_measured | 0.325 | 1/5 | not measured | not measured | Launched |
+| 8 | BRD-0001 | Drug_0001 | not_measured | 0.265 | 1/5 | not measured | not measured | Phase 2 |
+| 9 | BRD-0004 | Drug_0004 | not_measured | 0.265 | 1/5 | not measured | not measured | Phase 2 |
+| 10 | BRD-0002 | Drug_0002 | not_measured | 0.265 | 1/5 | not measured | not measured | Phase 2 |
+
+`axes_measured` is how many of the five priority axes (selectivity, biomarker strength, clinical phase, mechanism novelty, phenocopy support) this compound has evidence on. An unmeasured axis enters the weighted score at its worst value, so a rank resting on fewer axes is not comparable with one resting on all of them; `tables/priority_table.csv` names the unmeasured axes per compound (`axes_unmeasured`).
 
 ## Disclaimer
 
@@ -325,6 +365,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": "expression",
       "rho": -0.90303030303,
       "qvalue": 0.0536035028511,
+      "axes_total": 5,
+      "axes_measured": 4,
+      "axes_unmeasured": "phenocopy_support",
       "priority": 0.861599124287,
       "rank": 1
     },
@@ -347,6 +390,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": "expression",
       "rho": -0.757575757576,
       "qvalue": 0.173837770075,
+      "axes_total": 5,
+      "axes_measured": 4,
+      "axes_unmeasured": "phenocopy_support",
       "priority": 0.831540557481,
       "rank": 2
     },
@@ -369,6 +415,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": "methylation",
       "rho": 0.878787878788,
       "qvalue": 0.0634812447151,
+      "axes_total": 5,
+      "axes_measured": 4,
+      "axes_unmeasured": "phenocopy_support",
       "priority": 0.799129688821,
       "rank": 3
     },
@@ -377,7 +426,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.989409640822,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -391,6 +440,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.325,
       "rank": 4
     },
@@ -399,7 +451,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.964979267554,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -413,6 +465,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.325,
       "rank": 5
     },
@@ -421,7 +476,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.94689128605,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -435,6 +490,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.325,
       "rank": 6
     },
@@ -443,7 +501,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.960719667256,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -457,6 +515,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.325,
       "rank": 7
     },
@@ -465,7 +526,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.980469371504,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -479,6 +540,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 8
     },
@@ -487,7 +551,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.992297841254,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -501,6 +565,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 9
     },
@@ -509,7 +576,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.970782116929,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -523,6 +590,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 10
     },
@@ -531,7 +601,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.960709756296,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -545,6 +615,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 11
     },
@@ -553,7 +626,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.989642127546,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -567,6 +640,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 12
     },
@@ -575,7 +651,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.966581211326,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -589,6 +665,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 13
     },
@@ -597,7 +676,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.941977305512,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -611,6 +690,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 14
     },
@@ -619,7 +701,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.978400024325,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -633,6 +715,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 15
     },
@@ -641,7 +726,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 1.00013728274,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -655,6 +740,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 16
     },
@@ -663,7 +751,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.952907475381,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -677,6 +765,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 17
     },
@@ -685,7 +776,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.935989344054,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -699,6 +790,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 18
     },
@@ -707,7 +801,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.949237435242,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -721,6 +815,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 19
     },
@@ -729,7 +826,7 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "median_viability": 0.950019487809,
       "n_samples_hit": 0,
       "is_hit": false,
-      "selectivity_class": NaN,
+      "selectivity_class": "not_measured",
       "kill_rate_all": NaN,
       "median_viability_all": NaN,
       "bimodality_coef": NaN,
@@ -743,6 +840,9 @@ ClawBio is a research and educational tool. It is not a medical device and does 
       "feature_type": NaN,
       "rho": NaN,
       "qvalue": NaN,
+      "axes_total": 5,
+      "axes_measured": 1,
+      "axes_unmeasured": "selectivity; biomarker_strength; mechanism_novelty; phenocopy_support",
       "priority": 0.265,
       "rank": 20
     }
@@ -908,27 +1008,27 @@ BRD-0015,cg_00013,methylation,-0.0666666666667,0.854813088249,0.986742911195
 BRD-0015,cg_00019,methylation,-0.0909090909091,0.802771731207,0.986742911195
 BRD-0015,cg_00018,methylation,0.0181818181818,0.960240418129,0.986742911195
 """, 'tables/priority_table.csv': """\
-compound_id,median_viability,n_samples_hit,is_hit,selectivity_class,kill_rate_all,median_viability_all,bimodality_coef,target_kill_rate,off_target_kill_rate,context_selectivity_score,compound_name,clinical_phase,moa,feature,feature_type,rho,qvalue,priority,rank
-BRD-0003,0.597968578575,10,True,other,0.5,0.612311388908,0.421163535019,1.0,0.0,1.0,Drug_0003,Launched,kinase inhibitor,MT1A,expression,-0.90303030303,0.0536035028511,0.861599124287,1
-BRD-0015,0.627582464004,10,True,other,0.5,0.635056282656,0.416911917892,1.0,0.0,1.0,Drug_0015,Launched,kinase inhibitor,MT1A,expression,-0.757575757576,0.173837770075,0.831540557481,2
-BRD-0007,0.605601528096,10,True,other,0.5,0.610963015305,0.416791028671,1.0,0.0,1.0,Drug_0007,Phase 2,kinase inhibitor,cg_00015,methylation,0.878787878788,0.0634812447151,0.799129688821,3
-BRD-0012,0.989409640822,0,False,,,,,,,,Drug_0012,Launched,unknown,,,,,0.325,4
-BRD-0018,0.964979267554,0,False,,,,,,,,Drug_0018,Launched,unknown,,,,,0.325,5
-BRD-0009,0.94689128605,0,False,,,,,,,,Drug_0009,Launched,unknown,,,,,0.325,6
-BRD-0006,0.960719667256,0,False,,,,,,,,Drug_0006,Launched,unknown,,,,,0.325,7
-BRD-0001,0.980469371504,0,False,,,,,,,,Drug_0001,Phase 2,unknown,,,,,0.265,8
-BRD-0004,0.992297841254,0,False,,,,,,,,Drug_0004,Phase 2,unknown,,,,,0.265,9
-BRD-0002,0.970782116929,0,False,,,,,,,,Drug_0002,Phase 2,unknown,,,,,0.265,10
-BRD-0008,0.960709756296,0,False,,,,,,,,Drug_0008,Phase 2,unknown,,,,,0.265,11
-BRD-0005,0.989642127546,0,False,,,,,,,,Drug_0005,Phase 2,unknown,,,,,0.265,12
-BRD-0011,0.966581211326,0,False,,,,,,,,Drug_0011,Phase 2,unknown,,,,,0.265,13
-BRD-0010,0.941977305512,0,False,,,,,,,,Drug_0010,Phase 2,unknown,,,,,0.265,14
-BRD-0014,0.978400024325,0,False,,,,,,,,Drug_0014,Phase 2,unknown,,,,,0.265,15
-BRD-0013,1.00013728274,0,False,,,,,,,,Drug_0013,Phase 2,unknown,,,,,0.265,16
-BRD-0016,0.952907475381,0,False,,,,,,,,Drug_0016,Phase 2,unknown,,,,,0.265,17
-BRD-0017,0.935989344054,0,False,,,,,,,,Drug_0017,Phase 2,unknown,,,,,0.265,18
-BRD-0019,0.949237435242,0,False,,,,,,,,Drug_0019,Phase 2,unknown,,,,,0.265,19
-BRD-0020,0.950019487809,0,False,,,,,,,,Drug_0020,Phase 2,unknown,,,,,0.265,20
+compound_id,median_viability,n_samples_hit,is_hit,selectivity_class,kill_rate_all,median_viability_all,bimodality_coef,target_kill_rate,off_target_kill_rate,context_selectivity_score,compound_name,clinical_phase,moa,feature,feature_type,rho,qvalue,axes_total,axes_measured,axes_unmeasured,priority,rank
+BRD-0003,0.597968578575,10,True,other,0.5,0.612311388908,0.421163535019,1.0,0.0,1.0,Drug_0003,Launched,kinase inhibitor,MT1A,expression,-0.90303030303,0.0536035028511,5,4,phenocopy_support,0.861599124287,1
+BRD-0015,0.627582464004,10,True,other,0.5,0.635056282656,0.416911917892,1.0,0.0,1.0,Drug_0015,Launched,kinase inhibitor,MT1A,expression,-0.757575757576,0.173837770075,5,4,phenocopy_support,0.831540557481,2
+BRD-0007,0.605601528096,10,True,other,0.5,0.610963015305,0.416791028671,1.0,0.0,1.0,Drug_0007,Phase 2,kinase inhibitor,cg_00015,methylation,0.878787878788,0.0634812447151,5,4,phenocopy_support,0.799129688821,3
+BRD-0012,0.989409640822,0,False,not_measured,,,,,,,Drug_0012,Launched,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.325,4
+BRD-0018,0.964979267554,0,False,not_measured,,,,,,,Drug_0018,Launched,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.325,5
+BRD-0009,0.94689128605,0,False,not_measured,,,,,,,Drug_0009,Launched,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.325,6
+BRD-0006,0.960719667256,0,False,not_measured,,,,,,,Drug_0006,Launched,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.325,7
+BRD-0001,0.980469371504,0,False,not_measured,,,,,,,Drug_0001,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,8
+BRD-0004,0.992297841254,0,False,not_measured,,,,,,,Drug_0004,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,9
+BRD-0002,0.970782116929,0,False,not_measured,,,,,,,Drug_0002,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,10
+BRD-0008,0.960709756296,0,False,not_measured,,,,,,,Drug_0008,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,11
+BRD-0005,0.989642127546,0,False,not_measured,,,,,,,Drug_0005,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,12
+BRD-0011,0.966581211326,0,False,not_measured,,,,,,,Drug_0011,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,13
+BRD-0010,0.941977305512,0,False,not_measured,,,,,,,Drug_0010,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,14
+BRD-0014,0.978400024325,0,False,not_measured,,,,,,,Drug_0014,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,15
+BRD-0013,1.00013728274,0,False,not_measured,,,,,,,Drug_0013,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,16
+BRD-0016,0.952907475381,0,False,not_measured,,,,,,,Drug_0016,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,17
+BRD-0017,0.935989344054,0,False,not_measured,,,,,,,Drug_0017,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,18
+BRD-0019,0.949237435242,0,False,not_measured,,,,,,,Drug_0019,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,19
+BRD-0020,0.950019487809,0,False,not_measured,,,,,,,Drug_0020,Phase 2,unknown,,,,,5,1,selectivity; biomarker_strength; mechanism_novelty; phenocopy_support,0.265,20
 """, 'tables/selectivity.csv': """\
 compound_id,selectivity_class,kill_rate_all,median_viability_all,bimodality_coef,target_kill_rate,off_target_kill_rate,context_selectivity_score
 BRD-0003,other,0.5,0.612311388908,0.421163535019,1.0,0.0,1.0

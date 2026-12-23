@@ -69,6 +69,50 @@ def test_compute_organ_age_gen1():
     assert len(result["contributions"]) == 2
 
 
+def test_an_organ_with_no_measured_protein_gets_no_age_and_no_delta():
+    """Zero of the clock's proteins present leaves only the intercept, which the
+    report otherwise prints as this organ's biological age."""
+    from organ_aging_studio import compute_organ_age
+
+    row = pd.Series({"Unrelated": 2.0, "age": 66.0})
+    coefs = {"Intercept": 57.7, "ProteinA": 2.0, "ProteinB": 0.5}
+    result = compute_organ_age(row, coefs, generation="gen1")
+    assert result["n_proteins_used"] == 0
+    assert result["predicted_age_years"] is None
+    assert result["age_delta_years"] is None
+    assert result["raw_delta_years"] is None
+
+
+def test_report_withholds_the_age_of_an_unmeasured_organ_and_marks_partial_ones(tmp_path):
+    """`is_partial_prediction` is computed per organ and must reach the report:
+    a reader cannot tell 7/7 from 10/118 by the age alone."""
+    from organ_aging_studio import build_report
+
+    results = {
+        "generation": "gen1",
+        "filters": {"top_n": None, "min_abs_coef": 0.0},
+        "input_sanity_warnings": [],
+        "samples": [{"sample_id": "S1", "organs": {
+            "Heart": {"organ": "Heart", "predicted_age_years": 67.5,
+                      "chronological_age_years": 66.0, "age_delta_years": 1.5,
+                      "raw_delta_years": 1.5, "n_proteins_used": 7,
+                      "n_proteins_in_model": 7, "is_partial_prediction": False},
+            "Immune": {"organ": "Immune", "predicted_age_years": None,
+                       "chronological_age_years": 66.0, "age_delta_years": None,
+                       "raw_delta_years": None, "n_proteins_used": 0,
+                       "n_proteins_in_model": 124, "is_partial_prediction": True},
+            "Brain": {"organ": "Brain", "predicted_age_years": 41.8,
+                      "chronological_age_years": 66.0, "age_delta_years": -24.2,
+                      "raw_delta_years": -24.2, "n_proteins_used": 10,
+                      "n_proteins_in_model": 118, "is_partial_prediction": True},
+        }}],
+    }
+    report = build_report(results)
+    assert "| Immune | — | 66.0 | — | 0/124 | no protein of this clock measured |" in report
+    assert "| Brain | 41.8 | 66.0 | -24.2 | 10/118 | partial model |" in report
+    assert "| Heart | 67.5 | 66.0 | +1.5 | 7/7 | full model |" in report
+
+
 def test_run_studio_demo(tmp_path):
     from organ_aging_studio import run_studio
 
@@ -229,203 +273,203 @@ Goeminne LJE, Vladimirova A, Eames A, Tyshkovskiy A, Argentieri MA, Ying K, Moqr
 
 ### Sample `DEMO_000`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 67.5 | 66.0 | +1.5 | 7/7 |
-| Brain | 41.8 | 66.0 | -24.2 | 10/118 |
-| Liver | 57.6 | 66.0 | -8.4 | 0/79 |
-| Immune | 57.7 | 66.0 | -8.3 | 0/124 |
-| Organismal | 57.1 | 66.0 | -8.9 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 67.5 | 66.0 | +1.5 | 7/7 | full model |
+| Brain | 41.8 | 66.0 | -24.2 | 10/118 | partial model |
+| Liver | — | 66.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 66.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 66.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_001`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 66.3 | 58.0 | +8.3 | 7/7 |
-| Brain | 49.3 | 58.0 | -8.7 | 10/118 |
-| Liver | 57.6 | 58.0 | -0.4 | 0/79 |
-| Immune | 57.7 | 58.0 | -0.3 | 0/124 |
-| Organismal | 57.1 | 58.0 | -0.9 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 66.3 | 58.0 | +8.3 | 7/7 | full model |
+| Brain | 49.3 | 58.0 | -8.7 | 10/118 | partial model |
+| Liver | — | 58.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 58.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 58.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_002`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 62.6 | 68.0 | -5.4 | 7/7 |
-| Brain | 39.9 | 68.0 | -28.1 | 10/118 |
-| Liver | 57.6 | 68.0 | -10.4 | 0/79 |
-| Immune | 57.7 | 68.0 | -10.3 | 0/124 |
-| Organismal | 57.1 | 68.0 | -10.9 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 62.6 | 68.0 | -5.4 | 7/7 | full model |
+| Brain | 39.9 | 68.0 | -28.1 | 10/118 | partial model |
+| Liver | — | 68.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 68.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 68.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_003`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 74.7 | 78.0 | -3.3 | 7/7 |
-| Brain | 58.2 | 78.0 | -19.8 | 10/118 |
-| Liver | 57.6 | 78.0 | -20.4 | 0/79 |
-| Immune | 57.7 | 78.0 | -20.3 | 0/124 |
-| Organismal | 57.1 | 78.0 | -20.9 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 74.7 | 78.0 | -3.3 | 7/7 | full model |
+| Brain | 58.2 | 78.0 | -19.8 | 10/118 | partial model |
+| Liver | — | 78.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 78.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 78.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_004`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 68.4 | 57.0 | +11.4 | 7/7 |
-| Brain | 50.5 | 57.0 | -6.5 | 10/118 |
-| Liver | 57.6 | 57.0 | +0.6 | 0/79 |
-| Immune | 57.7 | 57.0 | +0.7 | 0/124 |
-| Organismal | 57.1 | 57.0 | +0.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 68.4 | 57.0 | +11.4 | 7/7 | full model |
+| Brain | 50.5 | 57.0 | -6.5 | 10/118 | partial model |
+| Liver | — | 57.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 57.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 57.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_005`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 70.3 | 57.0 | +13.3 | 7/7 |
-| Brain | 55.1 | 57.0 | -1.9 | 10/118 |
-| Liver | 57.6 | 57.0 | +0.6 | 0/79 |
-| Immune | 57.7 | 57.0 | +0.7 | 0/124 |
-| Organismal | 57.1 | 57.0 | +0.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 70.3 | 57.0 | +13.3 | 7/7 | full model |
+| Brain | 55.1 | 57.0 | -1.9 | 10/118 | partial model |
+| Liver | — | 57.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 57.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 57.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_006`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 69.0 | 79.0 | -10.0 | 7/7 |
-| Brain | 54.1 | 79.0 | -24.9 | 10/118 |
-| Liver | 57.6 | 79.0 | -21.4 | 0/79 |
-| Immune | 57.7 | 79.0 | -21.3 | 0/124 |
-| Organismal | 57.1 | 79.0 | -21.9 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 69.0 | 79.0 | -10.0 | 7/7 | full model |
+| Brain | 54.1 | 79.0 | -24.9 | 10/118 | partial model |
+| Liver | — | 79.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 79.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 79.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_007`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 66.2 | 69.0 | -2.8 | 7/7 |
-| Brain | 43.0 | 69.0 | -26.0 | 10/118 |
-| Liver | 57.6 | 69.0 | -11.4 | 0/79 |
-| Immune | 57.7 | 69.0 | -11.3 | 0/124 |
-| Organismal | 57.1 | 69.0 | -11.9 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 66.2 | 69.0 | -2.8 | 7/7 | full model |
+| Brain | 43.0 | 69.0 | -26.0 | 10/118 | partial model |
+| Liver | — | 69.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 69.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 69.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_008`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 69.4 | 54.0 | +15.4 | 7/7 |
-| Brain | 54.6 | 54.0 | +0.6 | 10/118 |
-| Liver | 57.6 | 54.0 | +3.6 | 0/79 |
-| Immune | 57.7 | 54.0 | +3.7 | 0/124 |
-| Organismal | 57.1 | 54.0 | +3.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 69.4 | 54.0 | +15.4 | 7/7 | full model |
+| Brain | 54.6 | 54.0 | +0.6 | 10/118 | partial model |
+| Liver | — | 54.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 54.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 54.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_009`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 59.1 | 67.0 | -7.9 | 7/7 |
-| Brain | 46.9 | 67.0 | -20.1 | 10/118 |
-| Liver | 57.6 | 67.0 | -9.4 | 0/79 |
-| Immune | 57.7 | 67.0 | -9.3 | 0/124 |
-| Organismal | 57.1 | 67.0 | -9.9 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 59.1 | 67.0 | -7.9 | 7/7 | full model |
+| Brain | 46.9 | 67.0 | -20.1 | 10/118 | partial model |
+| Liver | — | 67.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 67.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 67.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_010`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 65.1 | 54.0 | +11.1 | 7/7 |
-| Brain | 41.6 | 54.0 | -12.4 | 10/118 |
-| Liver | 57.6 | 54.0 | +3.6 | 0/79 |
-| Immune | 57.7 | 54.0 | +3.7 | 0/124 |
-| Organismal | 57.1 | 54.0 | +3.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 65.1 | 54.0 | +11.1 | 7/7 | full model |
+| Brain | 41.6 | 54.0 | -12.4 | 10/118 | partial model |
+| Liver | — | 54.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 54.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 54.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_011`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 69.0 | 54.0 | +15.0 | 7/7 |
-| Brain | 47.4 | 54.0 | -6.6 | 10/118 |
-| Liver | 57.6 | 54.0 | +3.6 | 0/79 |
-| Immune | 57.7 | 54.0 | +3.7 | 0/124 |
-| Organismal | 57.1 | 54.0 | +3.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 69.0 | 54.0 | +15.0 | 7/7 | full model |
+| Brain | 47.4 | 54.0 | -6.6 | 10/118 | partial model |
+| Liver | — | 54.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 54.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 54.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_012`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 72.9 | 63.0 | +9.9 | 7/7 |
-| Brain | 36.6 | 63.0 | -26.4 | 10/118 |
-| Liver | 57.6 | 63.0 | -5.4 | 0/79 |
-| Immune | 57.7 | 63.0 | -5.3 | 0/124 |
-| Organismal | 57.1 | 63.0 | -5.9 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 72.9 | 63.0 | +9.9 | 7/7 | full model |
+| Brain | 36.6 | 63.0 | -26.4 | 10/118 | partial model |
+| Liver | — | 63.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 63.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 63.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_013`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 68.3 | 37.0 | +31.3 | 7/7 |
-| Brain | 52.2 | 37.0 | +15.2 | 10/118 |
-| Liver | 57.6 | 37.0 | +20.6 | 0/79 |
-| Immune | 57.7 | 37.0 | +20.7 | 0/124 |
-| Organismal | 57.1 | 37.0 | +20.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 68.3 | 37.0 | +31.3 | 7/7 | full model |
+| Brain | 52.2 | 37.0 | +15.2 | 10/118 | partial model |
+| Liver | — | 37.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 37.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 37.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_014`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 72.0 | 39.0 | +33.0 | 7/7 |
-| Brain | 36.1 | 39.0 | -2.9 | 10/118 |
-| Liver | 57.6 | 39.0 | +18.6 | 0/79 |
-| Immune | 57.7 | 39.0 | +18.7 | 0/124 |
-| Organismal | 57.1 | 39.0 | +18.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 72.0 | 39.0 | +33.0 | 7/7 | full model |
+| Brain | 36.1 | 39.0 | -2.9 | 10/118 | partial model |
+| Liver | — | 39.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 39.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 39.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_015`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 64.8 | 53.0 | +11.8 | 7/7 |
-| Brain | 32.4 | 53.0 | -20.6 | 10/118 |
-| Liver | 57.6 | 53.0 | +4.6 | 0/79 |
-| Immune | 57.7 | 53.0 | +4.7 | 0/124 |
-| Organismal | 57.1 | 53.0 | +4.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 64.8 | 53.0 | +11.8 | 7/7 | full model |
+| Brain | 32.4 | 53.0 | -20.6 | 10/118 | partial model |
+| Liver | — | 53.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 53.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 53.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_016`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 64.0 | 48.0 | +16.1 | 7/7 |
-| Brain | 62.6 | 48.0 | +14.6 | 10/118 |
-| Liver | 57.6 | 48.0 | +9.6 | 0/79 |
-| Immune | 57.7 | 48.0 | +9.7 | 0/124 |
-| Organismal | 57.1 | 48.0 | +9.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 64.0 | 48.0 | +16.1 | 7/7 | full model |
+| Brain | 62.6 | 48.0 | +14.6 | 10/118 | partial model |
+| Liver | — | 48.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 48.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 48.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_017`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 68.9 | 64.0 | +4.9 | 7/7 |
-| Brain | 49.9 | 64.0 | -14.1 | 10/118 |
-| Liver | 57.6 | 64.0 | -6.4 | 0/79 |
-| Immune | 57.7 | 64.0 | -6.3 | 0/124 |
-| Organismal | 57.1 | 64.0 | -6.9 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 68.9 | 64.0 | +4.9 | 7/7 | full model |
+| Brain | 49.9 | 64.0 | -14.1 | 10/118 | partial model |
+| Liver | — | 64.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 64.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 64.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_018`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 63.7 | 49.0 | +14.7 | 7/7 |
-| Brain | 42.9 | 49.0 | -6.2 | 10/118 |
-| Liver | 57.6 | 49.0 | +8.6 | 0/79 |
-| Immune | 57.7 | 49.0 | +8.7 | 0/124 |
-| Organismal | 57.1 | 49.0 | +8.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 63.7 | 49.0 | +14.7 | 7/7 | full model |
+| Brain | 42.9 | 49.0 | -6.2 | 10/118 | partial model |
+| Liver | — | 49.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 49.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 49.0 | — | 0/2347 | no protein of this clock measured |
 
 ### Sample `DEMO_019`
 
-| Organ | Predicted age | Chronological | Raw delta | Proteins used |
-|-------|---------------|---------------|-----------|---------------|
-| Heart | 71.3 | 43.0 | +28.3 | 7/7 |
-| Brain | 49.1 | 43.0 | +6.1 | 10/118 |
-| Liver | 57.6 | 43.0 | +14.6 | 0/79 |
-| Immune | 57.7 | 43.0 | +14.7 | 0/124 |
-| Organismal | 57.1 | 43.0 | +14.1 | 0/2347 |
+| Organ | Predicted age | Chronological | Raw delta | Proteins used | Coverage |
+|-------|---------------|---------------|-----------|---------------|----------|
+| Heart | 71.3 | 43.0 | +28.3 | 7/7 | full model |
+| Brain | 49.1 | 43.0 | +6.1 | 10/118 | partial model |
+| Liver | — | 43.0 | — | 0/79 | no protein of this clock measured |
+| Immune | — | 43.0 | — | 0/124 | no protein of this clock measured |
+| Organismal | — | 43.0 | — | 0/2347 | no protein of this clock measured |
 
 ## Input Sanity
 
@@ -435,6 +479,8 @@ Goeminne LJE, Vladimirova A, Eames A, Tyshkovskiy A, Argentieri MA, Ying K, Moqr
 ```
 predicted_age = intercept + Σ (protein_NPX × coefficient)
 ```
+
+A clock with no measured protein publishes no age and no delta: its only output would be the model intercept. `partial model` means some of the clock's proteins were measured and the rest were treated as absent, so the age rests on the `Proteins used` fraction beside it.
 
 Coefficients are downloaded from the pinned [organAging](https://github.com/ludgergoeminne/organAging) repository.
 Delta values are the raw predicted-minus-chronological gap, not age-residualised acceleration.
