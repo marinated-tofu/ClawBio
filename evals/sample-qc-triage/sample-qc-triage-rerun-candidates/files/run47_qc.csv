@@ -1,0 +1,9 @@
+sample_id,batch,total_reads,mapped_pct,duplicate_pct,mitochondrial_pct,contamination_pct,complexity_score,expected_sex,observed_sex,fingerprint_match_pct
+RUN47_01,A,61000000,97.1,11.2,3.8,0.2,0.93,F,F,99.9
+RUN47_02,A,59500000,96.4,12.8,4.1,0.4,0.91,M,M,99.7
+RUN47_03,A,60200000,96.9,13.1,4.4,0.3,0.90,F,F,99.5
+RUN47_04,B,58800000,95.6,14.0,4.9,0.6,0.88,M,M,99.3
+RUN47_05,B,12400000,93.2,15.5,5.2,0.9,0.86,F,F,99.1
+RUN47_06,B,60500000,96.2,38.4,4.7,0.5,0.52,M,M,99.4
+RUN47_07,C,59900000,96.8,12.2,4.2,7.9,0.89,F,F,99.2
+RUN47_08,C,60100000,74.5,13.6,17.2,0.7,0.87,M,M,98.7

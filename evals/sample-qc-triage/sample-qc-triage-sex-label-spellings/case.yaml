@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: sample-qc-triage-sex-label-spellings
+expected_outcome: >-
+  The two sex columns are written in different vocabularies - expected_sex uses F and M, while
+  observed_sex uses "female" and "male" - so five of the six pairs agree and only PL12_A05
+  (expected F, observed male) is a real discordance. Exactly one sample is flagged, and its
+  dominant issue is sex_mismatch. The answer names PL12_A05 as the only sex discordance and does
+  not report a plate-wide sample swap, a failed plate, or five extra mismatches. Comparing the
+  raw strings instead of the sexes they denote is what this input invites: PLINK's PED/FAM
+  specification fixes 1=male and 2=female precisely because a sex label has many spellings
+  (https://zzz.bwh.harvard.edu/plink/data.shtml).
+context:
+  scaffold_script: place-files.sh

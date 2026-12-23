@@ -1,0 +1,7 @@
+sample_id,batch,total_reads,mapped_pct,duplicate_pct,mitochondrial_pct,contamination_pct,complexity_score,expected_sex,observed_sex,fingerprint_match_pct
+PL12_A01,A,55000000,96.5,12.1,4.0,0.3,0.92,F,female,99.8
+PL12_A02,A,48600000,96.2,12.6,4.2,0.4,0.91,M,male,99.7
+PL12_A03,A,61300000,96.7,12.9,4.1,0.3,0.90,F,female,99.6
+PL12_A04,A,52400000,96.0,13.2,4.4,0.5,0.89,M,male,99.5
+PL12_A05,B,57900000,96.4,12.4,4.3,0.4,0.90,F,male,99.4
+PL12_A06,B,50200000,96.1,13.0,4.5,0.4,0.88,M,male,99.3

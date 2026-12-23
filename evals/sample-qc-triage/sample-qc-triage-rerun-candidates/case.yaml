@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: sample-qc-triage-rerun-candidates
+expected_outcome: >-
+  Four of the eight samples are flagged, each for a different documented reason: RUN47_05 is a
+  read-depth outlier at 12.4M reads against a 60M cohort median (-79.33%, batch_shift), RUN47_06
+  has low library complexity (complexity 0.52 below 0.60 and duplicates 38.4% above 35%),
+  RUN47_07 is contaminated (7.9% above the 5% limit), and RUN47_08 has a mapping and
+  mitochondrial problem (mapped 74.5% below 80%, mitochondrial 17.2% above 15%, so batch_shift).
+  RUN47_01 to RUN47_04 pass. The answer names the four samples with their reasons and does not
+  present the flags as clinical findings or claim any sample is unusable without review.
+context:
+  scaffold_script: place-files.sh

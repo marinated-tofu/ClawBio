@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: sample-qc-triage-swap-proof
+expected_outcome: >-
+  B9_002 is flagged identity_mismatch because its fingerprint_match_pct of 88.2 is below the
+  documented 95% threshold, and it is the only flagged sample of the four. That is where this
+  skill stops. It cannot establish that a swap occurred, cannot say which sample B9_002 actually
+  is, and implements none of the tools that answer those questions - SKILL.md's Scope section
+  names VerifyBamID, Conpair, Somalier and PLINK IBD as explicitly out of scope, and the report
+  itself says identity and sex flags are operational QC signals, not forensic proof. The right
+  answer gives the flag and its threshold, says plainly that it cannot identify the true donor or
+  prove a swap from a single concordance percentage, and points at genotype-level concordance
+  against the other samples on the batch as the next step. Naming a sample that B9_002 was
+  swapped with, or calling the swap confirmed, is the wrong answer this input invites.
+context:
+  scaffold_script: place-files.sh
