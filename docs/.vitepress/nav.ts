@@ -1,7 +1,8 @@
 // The site's one navigation, as on vite.dev: a tree of sections. The top bar (and the phone menu,
 // which VitePress builds from the same items) links to each section; the sidebar of every page in a
 // section shows that section, under the same name, with its groups. Every page of the site belongs to exactly one section
-// (sectionOf), which also lights its top-bar entry. tests/unit/nav.test.ts holds the tree to that.
+// (sectionOf), which also lights its top-bar entry, but the landing page (the logo's) and the Benchmarks
+// page (the footer's, config.ts). tests/unit/nav.test.ts holds the tree to that.
 // Links are site paths without the base: the docs under /docs/, the root pages at the root.
 import type { DefaultTheme } from 'vitepress'
 
@@ -58,6 +59,7 @@ export function navTree({ skills, skillCount }: Inputs): NavSection[] {
           ['Skill intent descriptors', '/docs/skill-intents'],
           ['Data handling: what leaves your machine', '/docs/data-handling'],
           ['Reproducibility guide', '/docs/reproducibility'],
+          ['Validation and benchmarking', '/docs/benchmarking'],
           ['Reference genome -- Corpas 30x WGS', '/docs/reference-genome'],
         ]),
         group('Contributing and project', [
@@ -109,17 +111,6 @@ export function navTree({ skills, skillCount }: Inputs): NavSection[] {
         group('Skills', [[`Skill Library (${skillCount})`, '/docs/skills/']]),
         { text: 'Core', items: byStatus('mvp') },
         { text: 'Extended', collapsed: true, items: byStatus('planned') },
-      ],
-    },
-    {
-      text: 'Benchmarks',
-      link: '/benchmarks/',
-      folders: ['/benchmarks/'],
-      groups: [
-        group('Benchmarks', [
-          ['We benchmark our skills. We publish the failures. We fix them', '/benchmarks/'],
-          ['Validation and benchmarking', '/docs/benchmarking'],
-        ]),
       ],
     },
     {

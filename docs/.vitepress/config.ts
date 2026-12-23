@@ -248,12 +248,13 @@ export default defineConfig({
     search: { provider: 'local' },
     outline: { level: [2, 3] },
     footer: {
-      // Same links and credit line as the clawbio.ai footer.
+      // Same links and credit line as the clawbio.ai footer, and the Benchmarks page, which the top bar leaves out.
       message: [
         ['https://github.com/ClawBio/ClawBio', 'GitHub'],
         ['https://luma.com/clawbio', 'Events Calendar'],
         [slackInvite, 'Slack'],
         [`${base}docs/`, 'Docs'],
+        [`${base}benchmarks/`, 'Benchmarks'],
         [`${base}docs/research/`, 'Research'],
         [`${base}docs/contributing/`, 'Contributing'],
         [`${GITHUB}/blob/main/LICENSE`, 'MIT License'],

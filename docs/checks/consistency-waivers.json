@@ -411,13 +411,6 @@
       "detail": "^\"ClawBio architecture\" opens",
       "owner": "verbatim",
       "reason": "The page's title is the author's own (an emoji, a full stop); the menu leaves that out."
-    },
-    {
-      "rule": "nav-labels",
-      "page": ".",
-      "detail": "^\"We benchmark our skills\\. We publish the failures\\. We fix them\" opens",
-      "owner": "verbatim",
-      "reason": "The page's title is the author's own (an emoji, a full stop); the menu leaves that out."
     }
   ]
 }

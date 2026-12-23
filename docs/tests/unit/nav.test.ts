@@ -42,8 +42,8 @@ const listed = tree.flatMap((s) => s.groups.flatMap((g) => g.items)).map((i) => 
 const docsPages = pages.filter((p) => p.startsWith('/docs/'))
 
 describe('one navigation', () => {
-  it('has the five top-bar sections, in order', () => {
-    expect(labels).toStrictEqual(['Docs', 'Skills', 'Benchmarks', 'Events', 'Community'])
+  it('has the four top-bar sections, in order', () => {
+    expect(labels).toStrictEqual(['Docs', 'Skills', 'Events', 'Community'])
   })
 
   it('names each sidebar after its top-bar section (every section with docs pages has one)', () => {
@@ -70,15 +70,15 @@ describe('one navigation', () => {
 
   it('puts every page of the site in a section', () => {
     expect(pages.length).toBeGreaterThan(skills.length)
-    // The landing page is the logo's, in no section, as vite.dev's home is.
-    expect(pages.filter((p) => sectionOf(tree, p) === undefined)).toStrictEqual(['/index'])
+    // The landing page is the logo's, in no section, as vite.dev's home is; the Benchmarks page is the footer's.
+    expect(pages.filter((p) => sectionOf(tree, p) === undefined)).toStrictEqual(['/index', '/benchmarks/index'])
   })
 
   it('lists only pages the build has', () => {
     expect(listed.filter((link) => !built.has(normal(link)))).toStrictEqual([])
   })
 
-  it("lights only a page's own section in the top bar (the landing page lights none)", () => {
+  it("lights only a page's own section in the top bar (the landing and Benchmarks pages light none)", () => {
     const wrong = pages.filter((p) => lit(p).join(',') !== sectionText(p))
 
     expect(wrong.map((p) => `${p}: ${lit(p).join(',')}`)).toStrictEqual([])

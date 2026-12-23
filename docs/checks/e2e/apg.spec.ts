@@ -41,8 +41,6 @@ test.describe('disclosure: docs phone menu (VPNavBarHamburger)', () => {
           - listitem:
             - link "Skills"
           - listitem:
-            - link "Benchmarks"
-          - listitem:
             - link "Events"
           - listitem:
             - link "Community"
@@ -95,11 +93,13 @@ test.describe('disclosure: the same phone menu on a root page (one site, one top
 })
 
 test.describe('disclosure: docs "More options" flyout (VPFlyout)', () => {
-  // The flyout only appears when the top bar's items do not all fit: at 1000 px they now do.
+  // The flyout only appears when the top bar's items do not all fit. The four sections fit at every width
+  // that shows them, so the text is enlarged, as a reader's own setting does.
   test.use({ viewport: { width: 800, height: 800 } })
 
   test('button reports aria-expanded and controls its menu; Escape closes it', async ({ page }) => {
     await page.goto(SINK)
+    await page.addStyleTag({ content: '.VPNavBar * { font-size: 24px !important }' })
     await settle(page)
     const button = page.getByRole('button', { name: 'More options' })
 
