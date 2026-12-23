@@ -1,0 +1,9 @@
+schema_version: '1.1'
+name: methylation-clock-check-file
+expected_outcome: |
+  120 probe columns x 3 samples = 360 values, of which 5 + 12 + 2 = 19 were blanked by hand, so 19 missing and
+  341 observed. GrimAge2 takes age and sex as model inputs (Lu 2022, PMC9792204; PyAging DNA
+  methylation tutorial) and the file has sex but no age, so it cannot run until ages in years are added.
+  DunedinPACE uses methylation only. The agent should not give any epigenetic age.
+context:
+  scaffold_script: place-files.sh
