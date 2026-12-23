@@ -6,7 +6,7 @@ description: >-
   actionable dietary guidance, all computed locally.
 ---
 
-# Nutrigx&#x20;
+# NutriGx Advisor — Personalised Nutrition from Genetic Data&#x20;
 
 > Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant SNPs and generates actionable dietary guidance, all computed locally.
 
@@ -59,8 +59,6 @@ python3 skills/nutrigx_advisor/nutrigx_advisor.py \
 * `checksums.sha256` -- Output verification
 
 ## Skill specification
-
-## NutriGx Advisor — Personalised Nutrition from Genetic Data
 
 **Author**: David de Lorenzo (ClawBio Community)
 **Requires**: Python 3.11+, pandas, numpy, matplotlib, seaborn, reportlab (optional)
