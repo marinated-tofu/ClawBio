@@ -168,6 +168,36 @@ def fetch_trials(
     return all_trials[:max_results]
 
 
+def load_saved_response(path: Path, max_results: int = DEFAULT_PAGE_SIZE) -> list[dict]:
+    """Normalised trials from a saved ClinicalTrials.gov API v2 response.
+
+    The file must be the API's own JSON, as `--from-json` documents: an object with a
+    `studies` array. A saved response is a point-in-time copy, not a live query, so the
+    report and summary.json label the source with the file's name.
+
+    Raises SystemExit (a clean message, no traceback) when the file is missing or is not
+    a CT.gov response: an unreadable snapshot must never be reported as zero trials.
+    """
+    if not path.exists():
+        raise SystemExit(f"Saved response not found: {path}")
+    try:
+        data = json.loads(path.read_text())
+    except json.JSONDecodeError as exc:
+        raise SystemExit(
+            f"Saved response is not valid JSON ({path.name}): {exc}. "
+            "It must be a ClinicalTrials.gov API v2 response body."
+        ) from None
+    if not isinstance(data, dict) or "studies" not in data:
+        raise SystemExit(
+            f"Saved response has no 'studies' array ({path.name}): "
+            "it is not a ClinicalTrials.gov API v2 response body."
+        )
+    studies = data["studies"]
+    if not isinstance(studies, list):
+        raise SystemExit(f"Saved response's 'studies' is not a list ({path.name}).")
+    return [_normalise_trial(s) for s in studies][:max_results]
+
+
 def _normalise_trial(study: dict) -> dict:
     """Flatten a nested CT.gov study object into a simple dict.
 

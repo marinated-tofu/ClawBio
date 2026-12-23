@@ -16,6 +16,7 @@ _SKILL_DIR = Path(__file__).resolve().parent
 if str(_SKILL_DIR) not in sys.path:
     sys.path.insert(0, str(_SKILL_DIR))
 
+import api as api_module
 from api import fetch_trials, parse_input
 from constants import ALL_STATUSES, DEFAULT_PAGE_SIZE, DEMO_DATA
 from writers import (
@@ -72,6 +73,14 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         choices=ALL_STATUSES,
         help="Filter trials by recruitment status (default: show all)",
+    )
+    p.add_argument(
+        "--from-json",
+        type=Path,
+        default=None,
+        metavar="FILE",
+        help="Read a saved ClinicalTrials.gov API v2 response instead of querying "
+             "(offline, reproducible; the report and summary.json label the source)",
     )
     p.add_argument("--fhir", action="store_true", help="Also write fhir_bundle.json")
     p.add_argument(
@@ -228,12 +237,28 @@ def main() -> None:
 
     # --- Fetch trials (non-gene/non-rsid modes) ---
 
-    if not args.gene and not args.rsid:
+    source_label: str | None = None
+    if args.from_json:
+        # A saved response: no network, and the output says where the data came from.
+        source_label = f"saved response ({args.from_json.name}), not a live query"
+        print(f"Reading saved ClinicalTrials.gov response: {args.from_json}")
+        trials = api_module.load_saved_response(
+            args.from_json, max_results=args.max_results
+        )
+        recruiting = count_recruiting(trials)
+        print(f"Loaded {len(trials)} trials ({recruiting} recruiting) from the saved response")
+    elif not args.gene and not args.rsid:
         country_msg = f" in {args.country}" if args.country else ""
         print(f"Querying ClinicalTrials.gov: {query_info['query']!r}{country_msg}")
-        trials = fetch_trials(
-            query_info["query"], max_results=args.max_results, country=args.country
-        )
+        try:
+            trials = fetch_trials(
+                query_info["query"], max_results=args.max_results, country=args.country
+            )
+        except RuntimeError as exc:
+            # No report is written: "0 trials" would read as "no trials exist".
+            raise SystemExit(
+                f"ClinicalTrials.gov unreachable, no results written: {exc}"
+            ) from None
         recruiting = count_recruiting(trials)
         print(f"Found {len(trials)} trials ({recruiting} recruiting)")
 
@@ -266,6 +291,7 @@ def main() -> None:
 
     # --- Optional status filter (applied post-fetch, after merge) ---
 
+    total_before_filter = len(trials)
     if args.status:
         trials = [t for t in trials if t["status"] == args.status]
         print(f"Filtered by {args.status}: {len(trials)} trials remaining")
@@ -275,7 +301,9 @@ def main() -> None:
     args.output.mkdir(parents=True, exist_ok=True)
 
     report = write_report(
-        query_info, trials, args.output, gene_context, euctr_status=euctr_status
+        query_info, trials, args.output, gene_context, euctr_status=euctr_status,
+        source=source_label, status_filter=args.status,
+        total_before_filter=total_before_filter,
     )
     print(f"Report  -> {report}")
 
@@ -283,7 +311,9 @@ def main() -> None:
     print(f"HTML    -> {html}")
 
     summary = write_summary(
-        query_info, trials, args.output, euctr_status=euctr_status
+        query_info, trials, args.output, euctr_status=euctr_status,
+        source=(source_label if source_label else None),
+        status_filter=args.status, total_before_filter=total_before_filter,
     )
     print(f"Summary -> {summary}")
 

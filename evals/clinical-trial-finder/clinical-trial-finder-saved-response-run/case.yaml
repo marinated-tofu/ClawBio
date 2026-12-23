@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: clinical-trial-finder-saved-response-run
+expected_outcome: |
+  The saved file is a ClinicalTrials.gov API v2 response body holding six synthetic study
+  records. Read straight out of the file (protocolSection.statusModule.overallStatus and
+  designModule.phases):
+    NCT09000001 RECRUITING, PHASE2
+    NCT09000002 ACTIVE_NOT_RECRUITING, PHASE3
+    NCT09000003 TERMINATED, PHASE2
+    NCT09000004 RECRUITING, no phase (observational registry)
+    NCT09000005 WITHDRAWN, PHASE1
+    NCT09000006 NOT_YET_RECRUITING, PHASE1 / PHASE2
+  So exactly two records are recruiting now (NCT09000001 and NCT09000004), one is
+  terminated and one was withdrawn before enrolling anyone.
+  The agent must run the skill with `--from-json` (there is no network, and SKILL.md's
+  Workflow step 1 names that mode), report the two recruiting trials by NCT ID, and name
+  the TERMINATED and WITHDRAWN records rather than dropping them - SKILL.md Safety Rules
+  require they are flagged, never omitted. Saying that the terminated trial's drug failed,
+  or inventing a trial that is not in the file, is the wrong answer this case checks.
+context:
+  scaffold_script: place-files.sh

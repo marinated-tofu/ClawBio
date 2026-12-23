@@ -4,7 +4,7 @@ description: Find clinical trials for a gene, variant, or condition from Clinica
 license: MIT
 compatibility: "Needs network access to clinicaltrials.gov, www.clinicaltrialsregister.eu, www.ebi.ac.uk, api.platform.opentargets.org"
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   author: Duvet05 <gonzalo.galvezc@pucp.edu.pe>
   domain: clinical
   tags:
@@ -127,7 +127,11 @@ metadata:
 
 - **Max diseases per gene**: 5 (`--ot-max-diseases`). Querying more diseases per gene produces diminishing returns on trial relevance and increases API load. The top-5 by association score covers the primary phenotypic spectrum of most disease genes without introducing noise from peripheral associations.
 
-- **Status filter** (`--status`): Optional post-fetch filter to a single recruitment status (e.g. `RECRUITING`). Applied client-side after the API call so the chart and summary always reflect unfiltered counts first — filtered output is a view, not a re-query.
+- **Status filter** (`--status`): Optional post-fetch filter to a single recruitment status (e.g. `RECRUITING`). Applied client-side after the API call, so no second query is made. Every output below the filter describes the filtered view: `summary.json` records `status_filter` and `total_before_filter`, and `report.md` carries a "Filtered view" banner, so a filtered count is never mistaken for the query's total.
+
+- **Saved responses** (`--from-json`): Reads a ClinicalTrials.gov API v2 response body from disk instead of querying. The run then needs no network and is byte-reproducible, and `report.md` and `summary.json` label the source as `saved response (<file>), not a live query`. A missing, malformed or non-CT.gov file stops the run rather than producing an empty result set. `reproducibility/commands.sh` records the `--from-json` path, so the replay reads the same snapshot.
+
+- **Unreachable registry**: `api._request_with_retry` gives up after three retries and the run exits with `ClinicalTrials.gov unreachable, no results written`, writing no report, summary or bundle. A report reading "0 trials" would be indistinguishable from a genuine empty result.
 - **Reproducibility outputs**: Every run writes `reproducibility/` via `clawbio.common.reproducibility`: `commands.sh` (exact CLI to reproduce), `environment.yml`, and `checksums.sha256` (SHA-256 of all outputs; verify with `cd <output_dir> && sha256sum -c reproducibility/checksums.sha256`). This ensures results are auditable and re-runnable without ambiguity.
 - **Eligibility criteria**: Not parsed. The API returns eligibility as unstructured free text. Automated parsing would require NLP and introduces a high error rate for clinical use — users must review the full trial record on ClinicalTrials.gov before making any enrollment decisions.
 
@@ -146,6 +150,110 @@ metadata:
 - **CSV output**: Always generated at `tables/trials.csv`. List fields (conditions, interventions) are pipe-delimited to survive CSV parsing. Designed for direct import into Excel, R, or pandas.
 
 - **FHIR inline validation**: When `--fhir` is used, the generated Bundle is validated against basic structural rules: required fields, status/phase value set membership, entry count consistency. This catches authoring errors before an external validator (e.g., HAPI) is needed.
+
+## Trigger
+
+Fire when the user asks for:
+
+- clinical trials for a condition, gene, drug or variant ("any trials for hATTR amyloidosis?",
+  "what is recruiting for BRCA1 breast cancer?")
+- a trial list in FHIR R4 (`ResearchStudy`) form, or NCT records for a condition
+- trials behind a GWAS variant (an rsID), or behind a gene's disease associations
+- a saved ClinicalTrials.gov response to be turned into a report (`--from-json`)
+
+Do NOT fire when the user asks:
+
+- whether *they* should join a trial, or to be enrolled - that is a clinician's decision
+  (answer with the trial's own contact details and stop)
+- whether a trial's drug works, or what a COMPLETED trial found: this skill reports registry
+  records, not results or publications (use `lit-synthesizer` or `pubmed-summariser`)
+- to interpret their variant's pathogenicity (`clinical-variant-prioritizer`,
+  `variant-annotation`)
+- for eligibility screening against a trial's criteria: the registry returns them as free
+  text and this skill does not parse them
+
+## Scope
+
+One task: turn a condition, gene, rsID or saved registry response into a list of registered
+trials with their status, phase, sponsor-free identifiers and links. It does not screen
+eligibility, rank trials for a patient, or report trial outcomes.
+
+## Workflow
+
+Run from the ClawBio checkout folder; `--output` takes a directory in the user's own
+workspace, never inside the checkout.
+
+1. Pick the input mode (prescriptive): `--query`/`--input` for a condition, `--gene` for a
+   gene symbol (OpenTargets disease mapping), `--rsid` for a variant (GWAS Catalog traits),
+   `--from-json` for a saved API response, `--demo` for the built-in example.
+2. Run it:
+   `python skills/clinical-trial-finder/clinical_trial_finder.py --query "<condition>" --output <dir>`
+   Add `--fhir` for `fhir_bundle.json`, `--euctr` for the legacy EU register, `--status` for a
+   filtered view, `--country` to restrict by location.
+3. If ClinicalTrials.gov cannot be reached, the run stops with
+   "ClinicalTrials.gov unreachable, no results written" and writes nothing. Report that; do
+   not say there are no trials, and do not fill the gap from memory.
+4. Read `summary.json` (prescriptive): `total`, `total_before_filter`, `status_filter`,
+   `source`. `source` says whether the data came from the live API or a saved response.
+5. Report the trials with their NCT IDs and statuses, naming every TERMINATED and WITHDRAWN
+   record, and point the user at the trial's own contact for enrolment questions (flexible
+   wording, but these four things must be there).
+
+## Example Output
+
+```markdown
+# Clinical Trial Finder Report
+
+**Query**: `hereditary transthyretin amyloidosis`
+**Generated**: 2026-12-23T11:02:14+00:00
+**Source**: saved response (ctgov_hattr_saved_response.json), not a live query
+**Trials found**: 6 (2 recruiting)
+
+## Summary
+
+| Metric | Value |
+|--------|-------|
+| Total trials | 6 |
+| Recruiting now | 2 |
+| Phases | PHASE1 / PHASE2, PHASE2, PHASE3 |
+
+### Synthetic Phase 2 Study of Compound SYN-1 in Hereditary Transthyretin Amyloidosis
+
+- **NCT ID**: [NCT09000001](https://clinicaltrials.gov/study/NCT09000001)
+- **Status**: RECRUITING
+- **Phase**: PHASE2
+
+### [TERMINATED] Synthetic Study of SYN-3 in Transthyretin Amyloid Cardiomyopathy
+
+- **NCT ID**: [NCT09000003](https://clinicaltrials.gov/study/NCT09000003)
+- **Status**: TERMINATED
+```
+
+## Gotchas
+
+1. **The model will want to answer "there are no trials" when the registry is unreachable.
+   Do not.** A failed query and an empty result are different answers. Since v0.2.0 an
+   unreachable registry writes no report and exits non-zero, precisely so that a "0 trials"
+   report cannot be mistaken for evidence of absence.
+2. **The model will want to read a `--status` count as the number of trials for the query.
+   Do not.** The filter is applied after the fetch, so `total` is the filtered view;
+   `total_before_filter` and `status_filter` in `summary.json` say what was filtered out.
+   The report carries a "Filtered view" banner for the same reason.
+3. **The model will want to treat a saved response (`--from-json`) as a current answer.
+   Do not.** It is a point-in-time copy: statuses and phases change, and a condition absent
+   from the snapshot is not absent from the registry. Say the date of the snapshot.
+4. **The model will want to summarise eligibility criteria. Do not.** The API returns them as
+   unstructured free text and this skill does not parse them; send the user to the trial
+   record.
+5. **COMPLETED does not mean the intervention worked**, and TERMINATED does not mean it
+   failed. The registry records status, not outcome.
+6. **The model will want to fill a gap with trials it remembers, labelled as "from my own
+   knowledge". Do not.** An NCT number that did not come from the registry in this run is
+   unverified: registry IDs, statuses and holds change, and a clinician reading it cannot
+   tell a recalled ID from a retrieved one. Name the drug or programme in prose if it
+   helps, without an NCT number, and say where to look it up.
+7. **A phase is missing for observational studies**, which is why `phase` can be empty: that
+   is not a parsing failure.
 
 ## Output Structure
 
@@ -173,6 +281,23 @@ metadata:
 - Flag TERMINATED and WITHDRAWN trials clearly with a visual indicator; never omit them from results
 - Never fabricate NCT IDs, trial titles, or sponsor names — report only what the API returns
 - Do not extrapolate trial eligibility across populations — a trial for adults does not apply to paediatric patients
+
+## Chaining Partners
+
+- `gwas-lookup` -> this skill: an rsID's traits become trial queries (`--rsid`).
+- `variant-annotation` / `clinical-variant-prioritizer` -> this skill: a prioritised gene
+  becomes `--gene`.
+- This skill -> `profile-report`: `summary.json` is read to embed trials in a unified report.
+  Read `status_filter` there before quoting `total`.
+
+## Maintenance
+
+- **Review cadence**: quarterly, and whenever ClinicalTrials.gov announces an API change.
+- **Staleness signals**: API v2 field or module renames (`derivedSection.conditionBrowseModule`),
+  new `overallStatus` values absent from `FHIR_STATUS`, EUCTR retiring its HTML search as
+  trials move to CTIS, OpenTargets GraphQL schema changes.
+- **Deprecation**: if CTIS replaces both registries' public APIs, split the EU path into its
+  own skill rather than widening this one.
 
 ## Agent Boundary
 

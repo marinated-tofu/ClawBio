@@ -1,0 +1,261 @@
+{
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT09000001",
+     "briefTitle": "Synthetic Phase 2 Study of Compound SYN-1 in Hereditary Transthyretin Amyloidosis"
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "startDateStruct": {
+      "date": "2025-03-01"
+     },
+     "completionDateStruct": {
+      "date": "2027-09-01"
+     }
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    "descriptionModule": {
+     "briefSummary": "Synthetic record for ClawBio eval data. Open-label study of SYN-1 in adults with hereditary transthyretin amyloidosis with polyneuropathy."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Hereditary Transthyretin Amyloidosis"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "SYN-1"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": []
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT09000002",
+     "briefTitle": "Synthetic Phase 3 Trial of SYN-2 Versus Placebo in Hereditary Transthyretin Amyloidosis"
+    },
+    "statusModule": {
+     "overallStatus": "ACTIVE_NOT_RECRUITING",
+     "startDateStruct": {
+      "date": "2023-01-15"
+     },
+     "completionDateStruct": {
+      "date": "2026-06-30"
+     }
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    "descriptionModule": {
+     "briefSummary": "Synthetic record for ClawBio eval data. Randomised double-blind study comparing SYN-2 with placebo."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Hereditary Transthyretin Amyloidosis",
+      "Cardiomyopathy"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "SYN-2"
+      },
+      {
+       "name": "Placebo"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": []
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT09000003",
+     "briefTitle": "Synthetic Study of SYN-3 in Transthyretin Amyloid Cardiomyopathy"
+    },
+    "statusModule": {
+     "overallStatus": "TERMINATED",
+     "startDateStruct": {
+      "date": "2022-05-01"
+     },
+     "completionDateStruct": {
+      "date": "2023-11-30"
+     }
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    "descriptionModule": {
+     "briefSummary": "Synthetic record for ClawBio eval data. Study stopped early by the sponsor; no efficacy conclusion was reached."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Transthyretin Amyloid Cardiomyopathy"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "SYN-3"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": []
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT09000004",
+     "briefTitle": "Synthetic Observational Registry of Hereditary Transthyretin Amyloidosis"
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "startDateStruct": {
+      "date": "2024-02-01"
+     },
+     "completionDateStruct": {
+      "date": "2029-12-31"
+     }
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": []
+    },
+    "descriptionModule": {
+     "briefSummary": "Synthetic record for ClawBio eval data. Observational registry collecting natural history data."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Hereditary Transthyretin Amyloidosis"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": []
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": []
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT09000005",
+     "briefTitle": "Synthetic Phase 1 Study of SYN-5 in Amyloidosis"
+    },
+    "statusModule": {
+     "overallStatus": "WITHDRAWN",
+     "startDateStruct": {
+      "date": "2024-08-01"
+     },
+     "completionDateStruct": {
+      "date": "2025-01-01"
+     }
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE1"
+     ]
+    },
+    "descriptionModule": {
+     "briefSummary": "Synthetic record for ClawBio eval data. Withdrawn before enrolling any participants."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Amyloidosis"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "SYN-5"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": []
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT09000006",
+     "briefTitle": "Synthetic Phase 1/Phase 2 Study of SYN-6 in Hereditary Transthyretin Amyloidosis"
+    },
+    "statusModule": {
+     "overallStatus": "NOT_YET_RECRUITING",
+     "startDateStruct": {
+      "date": "2027-01-01"
+     },
+     "completionDateStruct": {
+      "date": "2029-06-30"
+     }
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ]
+    },
+    "descriptionModule": {
+     "briefSummary": "Synthetic record for ClawBio eval data. Dose-escalation study not yet open to enrolment."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Hereditary Transthyretin Amyloidosis"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "name": "SYN-6"
+      }
+     ]
+    }
+   },
+   "derivedSection": {
+    "conditionBrowseModule": {
+     "meshes": []
+    }
+   }
+  }
+ ]
+}
