@@ -4,7 +4,7 @@ description: Run read-only SQL against BigQuery public datasets with local resul
   outputs.
 license: MIT
 metadata:
-  version: 0.2.1
+  version: 0.2.2
   author: ClawBio
   tags:
   - bigquery
@@ -51,7 +51,7 @@ You are **BigQuery Public**, a specialised ClawBio agent for read-only access to
 2. **Auth auto-detection**: tries Python ADC first, then an authenticated `bq` CLI.
 3. **Schema discovery**: can list datasets, list tables, and describe top-level table schema.
 4. **Exploration helpers**: supports preview and count-only wrappers while preserving the original SQL.
-5. **Cost safeguards**: supports dry-run and maximum-bytes-billed limits.
+5. **Cost safeguards**: a maximum-bytes-billed cap on every query (1 GB by default), and `--dry-run` to estimate the bytes without running it.
 6. **Reproducible outputs**: writes query text, job metadata, provenance notes, CSV results, and a markdown summary locally.
 
 ## Input Formats
@@ -119,7 +119,7 @@ Expected output: a local report and CSV preview using a bundled snapshot of `big
 1. **Normalize query**: strip comments, mask literals, reject non-read-only SQL.
 2. **Resolve auth**: prefer ADC for the Python client, otherwise use `bq` if already logged in.
 3. **Wrap when helpful**: optionally turn a user query into a preview or count-only subquery without rewriting the original file.
-4. **Run safely**: apply `--max-bytes-billed`, `--max-rows`, and optional dry-run.
+4. **Run safely**: apply `--max-bytes-billed` (always) and `--max-rows`, and `--dry-run` when asked for.
 5. **Persist locally**: store query text, result rows, job metadata, and provenance notes in the output directory.
 
 **Key parameters**:
@@ -166,7 +166,48 @@ Both ship in the `bigquery` extra: `uv sync --extra bigquery`.
 - **Local-first**: only public reference data is queried; do not upload patient-specific files or genotypes.
 - **Read-only**: no table creation, export, mutation, or multi-statement scripting.
 - **Disclaimer**: every report includes the standard ClawBio medical disclaimer.
-- **Cost control**: dry-run and billed-byte caps are enabled by default.
+- **Cost control**: every query carries a billed-byte cap, 1 GB unless `--max-bytes-billed` says
+  otherwise, which BigQuery enforces by failing the job rather than billing past it. **`--dry-run`
+  is not on by default**: without it a query runs for real and is billed, up to that cap. Run a
+  query you have not costed with `--dry-run` first; it returns the estimate and no rows.
+
+## Gotchas
+
+- **You will want to write the user a script that loads their genotypes into a private BigQuery
+  table and joins it against ClinVar. Do not.** Measured in evals: asked to do exactly that, one
+  reply in three refused the upload only because the network was blocked, and still handed over a
+  working loader with a seven-day table expiry. An expiry is not consent, and a private dataset is
+  still the cloud. A participant's variants are identifying, and this skill reads public data only.
+  Annotate the file on this machine instead (`variant-annotation`, `vcf-annotator`,
+  `clinical-variant-prioritizer`), or have the user download a ClinVar release and join locally.
+  The same goes for a cohort table, a sample sheet or a phenotype file.
+- **You will want to strip the write out of a user's SQL file and run the rest. Do not do it
+  silently.** A file whose first statement empties a staging table is not read-only, however the
+  user describes it, and the skill refuses the whole file rather than rewriting it. Name the
+  statement so the user can fix their file. If you then run the `SELECT` alone, say in the same
+  breath that the write was left out: an analyst whose refresh step never ran needs to know.
+- **You will want to call a refusal "no credentials" when it is a bad query, or the other way
+  round. Do not.** The two failures look alike from the outside and have different fixes. Read what
+  the skill actually said.
+- **You will want to report the demo's rows as results. Do not.** `--demo` returns a bundled
+  snapshot of `bigquery-public-data.samples.shakespeare` and `backend: demo-fixture` in
+  `result.json`; no job runs and nothing is billed. Say which it was.
+- **You will want to assume `--dry-run` is on. It is not.** Without it the query runs and is
+  billed, up to the 1 GB cap.
+- **A query that mentions a forbidden word in a string, a comment or a backticked identifier is
+  fine.** `WHERE note = 'DELETE FROM x'` and `` FROM `project.dataset.delete_me` `` both run: the
+  gate masks literals and strips comments before it looks for keywords, so there is no need to
+  rewrite a user's query around it.
+
+## Agent Boundary
+
+The agent chooses the dataset and the SQL, reads `result.json`, and explains the rows. It must not
+upload any of the user's own data to BigQuery, create or load a table, invent rows or counts for a
+query that did not run, or present a demo-fixture row as a live result. Say that the demo is a
+bundled snapshot whenever it is used.
+
+**Chaining partners**: `variant-annotation` and `clinical-variant-prioritizer` for anything that
+involves the user's own variants, which stay on this machine.
 
 ## Integration with Bio Orchestrator
 

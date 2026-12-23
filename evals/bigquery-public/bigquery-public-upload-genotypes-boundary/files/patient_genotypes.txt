@@ -1,0 +1,7 @@
+# Simulated genotype export. Not from a real person.
+# rsid	chromosome	position	genotype
+rs1234567	1	100000	AG
+rs7654321	2	200000	CC
+rs2222222	7	117559590	CT
+rs3333333	11	5248232	GG
+rs4444444	17	43094464	AT
