@@ -1,7 +1,5 @@
 <!-- markdownlint-disable MD041 -- included under the page's own heading -->
 
-A short walkthrough of every step. Pick how you want to set up: the **desktop app** needs no terminal at all, or follow the **Mac** or **Windows** terminal steps. The screens are drawn, not recorded, and the command output is shortened.
-
 :::tabs
 == Desktop app
 
