@@ -1,6 +1,6 @@
 // Repository-link check (`npm run test:repo-links`). Fails on a link in the built site
 // (.vitepress/dist) to a file on GitHub that has a page here, or to clawbio.ai or docs.clawbio.ai
-// by its full address. Reports every remaining github.com link by kind.
+// by its full address. "Edit this page on GitHub" is meant to leave the site. Reports every remaining github.com link by kind.
 //   npm run test:repo-links          (after `npm run build`)
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -8,7 +8,7 @@ import process from 'node:process'
 import { pageOf } from '../.vitepress/one-site.ts'
 import { HOME_DIST, walk, writeReport } from './lib.ts'
 
-const REPO_FILE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/(?:blob|tree|edit|raw)\/[^/]+\/([^?#]*)/u
+const REPO_FILE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/(?:blob|tree|raw)\/[^/]+\/([^?#]*)/u
 const OWN_SITE = /^https:\/\/(?:www\.|docs\.)?clawbio\.ai(?:[/?#]|$)/u
 /** A link that leaves the site for something the site has. */
 const hasPage = (url: string): boolean => {
