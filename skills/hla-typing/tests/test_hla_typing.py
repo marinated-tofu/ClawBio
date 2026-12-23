@@ -80,10 +80,8 @@ class TestOutputFormat:
             capture_output=True, text=True
         )
         result = json.loads((tmp_path / "result.json").read_text())
-        # v0.2.0 moved the count into the standard clawbio result.json envelope
-        # (clawbio.common.report.write_result_json); it is the same number.
-        assert "variants_parsed" in result["summary"]
-        assert result["summary"]["variants_parsed"] > 0
+        assert "variants_processed" in result
+        assert result["variants_processed"] > 0
 
 
 class TestReproducibility:

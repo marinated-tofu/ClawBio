@@ -1,7 +1,0 @@
-# Tag SNPs whose association with a specific HLA allele is published and quantified.
-# Positions: Ensembl REST variation/human/<rsid> on the primary chromosome 6 path
-# (GRCh38 and GRCh37 endpoints), retrieved 2026-12-23.
-# A tag SNP is a proxy, never a type: it reports linkage, not the allele itself.
-rsid	gene	tagged_allele	build	chrom	pos	ref	tag_allele	population	sensitivity	specificity	ppv	npv	citation
-rs2395029	HCP5	HLA-B*57:01	GRCh38	6	31464003	T	G	European (Swiss HIV Cohort Study, n=1103)	1.00	0.99	0.94	1.00	Colombo et al. 2008, J Infect Dis 198(6):864-7, doi:10.1086/591184
-rs2395029	HCP5	HLA-B*57:01	GRCh37	6	31431780	T	G	European (Swiss HIV Cohort Study, n=1103)	1.00	0.99	0.94	1.00	Colombo et al. 2008, J Infect Dis 198(6):864-7, doi:10.1086/591184

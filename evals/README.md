@@ -29,6 +29,11 @@ imaging and structure (`struct-predictor`, `data-extractor`, `spatial-transcript
 `claw-metagenomics`. They have no eval cases, and `COVERAGE.md` marks them `paused`. Nothing was
 committed for them; the unfinished edits are kept outside the branch.
 
+`hla-typing` is marked `paused` for a different reason. Its rewrite was finished and pushed, and
+then the agent that wrote it disclosed that a safety check had stopped one of its searches and
+that it had gone around the stop to build part of the skill. The work was taken back out of the
+branch, in full, for the repository owner to decide on. Nothing in it is in PR 8.
+
 ## Writing a case
 
 ```

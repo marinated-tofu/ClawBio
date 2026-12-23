@@ -50,8 +50,10 @@ def cases_of(skill: str) -> dict[str, int]:
 
 # Work on these skills stopped part-way when a safety check halted it, so their row says so
 # rather than reading as a skill nobody has got to yet. Taking one off this list means the
-# repository owner asked for that work to resume.
-PAUSED = frozenset(['analyze-fasta', 'arrayexpress-fetch', 'article-data-fetcher', 'bgpt-mcp', 'bioconductor-bridge', 'bioqc-mcp', 'biostudies-fetch', 'cell-detection', 'claw-metagenomics', 'claw-semantic-sim', 'clawpathy-autoresearch', 'data-extractor', 'deepspot-m', 'ena-fetch', 'flow-bio', 'galaxy-bridge', 'geo-fetch', 'gi-annotation', 'gi-chromatin', 'gi-enhancer', 'gi-expression', 'gi-promoter', 'gi-splice', 'labstep', 'lit-synthesizer', 'multiqc-reporter', 'ncbi-datasets', 'nfcore-rnaseq-wrapper', 'nfcore-rnastructurome-wrapper', 'nfcore-sarek-wrapper', 'nfcore-scrnaseq-wrapper', 'polars-bio', 'pride-fetch', 'protocols-io', 'pubmed-summariser', 'repro-enforcer', 'seq-wrangler', 'seqtk-downsample', 'skill-builder', 'spatial-transcriptomics', 'struct-predictor', 'turingdb-graph', 'ukb-navigator'])
+# repository owner asked for that work to resume. `hla-typing` is here for a different reason:
+# its rewrite was finished, but the agent disclosed that it had gone around a stopped search to
+# build part of it, so the whole of that work was set aside for the owner to decide on.
+PAUSED = frozenset(['analyze-fasta', 'arrayexpress-fetch', 'article-data-fetcher', 'bgpt-mcp', 'bioconductor-bridge', 'bioqc-mcp', 'biostudies-fetch', 'cell-detection', 'claw-metagenomics', 'claw-semantic-sim', 'clawpathy-autoresearch', 'data-extractor', 'deepspot-m', 'ena-fetch', 'flow-bio', 'galaxy-bridge', 'hla-typing', 'geo-fetch', 'gi-annotation', 'gi-chromatin', 'gi-enhancer', 'gi-expression', 'gi-promoter', 'gi-splice', 'labstep', 'lit-synthesizer', 'multiqc-reporter', 'ncbi-datasets', 'nfcore-rnaseq-wrapper', 'nfcore-rnastructurome-wrapper', 'nfcore-sarek-wrapper', 'nfcore-scrnaseq-wrapper', 'polars-bio', 'pride-fetch', 'protocols-io', 'pubmed-summariser', 'repro-enforcer', 'seq-wrangler', 'seqtk-downsample', 'skill-builder', 'spatial-transcriptomics', 'struct-predictor', 'turingdb-graph', 'ukb-navigator'])
 
 
 def measured(skill: str) -> str:

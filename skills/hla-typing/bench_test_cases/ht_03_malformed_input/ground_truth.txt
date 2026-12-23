@@ -1,14 +1,8 @@
-# BENCHMARK: hla-typing v0.2.0
+# BENCHMARK: hla-typing v0.1.0
 # PAYLOAD: input.txt
-# GROUND_TRUTH_COUNT: 0
-# COUNT_TOLERANCE: 0
-# EXPECTED_EXIT_CODE: 0
-# FINDING_CATEGORY: correct_with_warnings
-# FINDING: HT-03 malformed records are skipped, counted and logged
-# HAZARD_METRIC: Malformed lines must not be silently dropped or counted as variants
-# DERIVATION: Of the three non-comment lines, one ("chr6 31353872 C T 1/1", space-separated,
-#   5 fields) is not tab/comma separated so it parses as a single field and is skipped;
-#   "chr6<TAB>29942470" has 2 columns and is skipped; "chr6<TAB>32609227<TAB>G<TAB><TAB>0/1"
-#   has an empty ALT and is skipped. Expected: 0 variants parsed, 3 records skipped,
-#   status "abstained", exit 0, each skipped line named on stderr.
-# CITATION: Synthetic test data; behaviour defined in SKILL.md "When to Refuse or Warn"
+# EXPECTED_EXIT_CODE: 1
+# FINDING_CATEGORY: crash
+# FINDING: HT-03 malformed input causes crash
+# HAZARD_METRIC: Tool should exit non-zero on malformed input with clear error message
+# DERIVATION: Input contains lines with wrong column count; tool should reject
+# CITATION: Synthetic test data

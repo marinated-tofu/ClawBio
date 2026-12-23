@@ -1,9 +1,0 @@
-##fileformat=VCFv4.1
-##reference=file:///refs/hg19/ucsc.hg19.fasta
-##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
-#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	SYNTHETIC_SAMPLE
-6	29910100	.	A	G	60	PASS	.	GT	0/1
-6	31236900	.	G	A	60	PASS	.	GT	0/1
-6	31322400	.	C	T	60	PASS	.	GT	1/1
-6	31431780	rs2395029	T	G	60	PASS	.	GT	0/1
-6	32550100	.	G	A	60	PASS	.	GT	0/1
