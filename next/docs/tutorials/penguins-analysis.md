@@ -25,7 +25,7 @@ This tutorial walks you through using an AI coding agent to analyse the Palmer P
 
 ## Steps
 
-1. Download the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) to your folder. You can download the CSV directly from [here](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv).
+1. Download the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) to your folder. You can [download the CSV directly from here](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv).
 
 2. Switch to `Plan` mode. This is a mode that won't start to make things. It will ask you questions to help guide your progress.
 

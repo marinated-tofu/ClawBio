@@ -335,7 +335,7 @@ Key literature underpinning the SNP panel and scoring algorithm:
 
 ---
 
-## Contributing
+## Contributing to the SNP panel
 
 The SNP panel (`data/snp_panel.json`) is maintained by the skill author.
 To suggest additions or corrections, contact David de Lorenzo directly via

@@ -19,7 +19,7 @@ Plain text with **bold**, *italic*, `inline code`, Ctrl + K, a
 Pneumonoultramicroscopicsilicovolcanoconiosis_and_a_very_long_identifier_without_spaces_0123456789.
 A long URL: <https://github.com/ClawBio/ClawBio/blob/main/skills/pharmgx-reporter/references/very/deep/path/to/a/file.md>.
 
-> A blockquote, with a second sentence so that it wraps on a phone.
+> A note, with a second sentence so that it wraps on a phone.
 
 1. An ordered list
 2. With a nested list:
@@ -96,7 +96,7 @@ A danger container.
 Hidden content.
 :::
 
-## Components
+## Site components
 
 Skill status badges: &#x20;
 

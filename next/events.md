@@ -79,24 +79,26 @@ Talks and hackathon sessions on YouTube.
 
 * [El Laboratorio de Genómica Agéntica en Sidra](https://www.youtube.com/watch?v=tAQv1UeLslQ)
 
-  14 Nov 2026, DNA Institute webinar, in Spanish. [Slides](/docs/presentations/latam-genomica-agentica-2026/Genomica-Agentica-Sidra-LatAm-2026.pdf)
+  14 Nov 2026, DNA Institute webinar, in Spanish. [Slides from Sidra](/docs/presentations/latam-genomica-agentica-2026/Genomica-Agentica-Sidra-LatAm-2026.pdf)
 
 * [Compounding Neglect: How AI Widens the Equity Gap in Psychiatric Genomics, and How We Close It](https://www.youtube.com/watch?v=Ua1cfKElPp8)
 
-  1 Oct 2026, World Congress of Psychiatric Genetics, Glasgow. [Slides](/docs/presentations/wcpg-compounding-neglect-2026/WCPG-2026-Compounding-Neglect-Slides.pdf)
+  1 Oct 2026, World Congress of Psychiatric Genetics, Glasgow. [Slides from Glasgow](/docs/presentations/wcpg-compounding-neglect-2026/WCPG-2026-Compounding-Neglect-Slides.pdf)
 
 * [Validated skills are necessary but not sufficient for trustworthy agentic genomics](https://www.youtube.com/watch?v=k-oJZjFLWuU)
 
-  14 Sep 2026, Crick AI Club. [Slides](/docs/presentations/crick-science-after-pipelines-2026/Crick-Science-After-Pipelines-Slides.pdf)
+  14 Sep 2026, Crick AI Club. [Slides from the Crick AI Club](/docs/presentations/crick-science-after-pipelines-2026/Crick-Science-After-Pipelines-Slides.pdf)
 
 * [Agentic genomics: Your science, made executable](https://www.youtube.com/watch?v=ZFKgqE7Ku8Y)
 
-  7 Sep 2026, University of Salerno. [Slides](/docs/presentations/salerno-agentic-genomics-2026/Salerno-Agentic-Genomics-Slides.pdf)
+  7 Sep 2026, University of Salerno. [Slides from Salerno](/docs/presentations/salerno-agentic-genomics-2026/Salerno-Agentic-Genomics-Slides.pdf)
 
 * [ClawBio Hackathon #1: Agentic Genomics](https://www.youtube.com/watch?v=HofzUH7pmQM)
 
   19 Mar 2026, Imperial College London.
 
 ## Want to host a ClawBio hackathon at your institution? {#host .cb-host .dark}
+
+![A long-necked dinosaur looks in from the right](/events/brachio-ink.svg){.peek}
 
 [Open an issue](https://github.com/ClawBio/ClawBio/issues){.md-button}

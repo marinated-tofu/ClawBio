@@ -150,7 +150,7 @@ Google Colab is free. ClawBio is MIT-licensed. PGS Catalog is open. All database
 
 **Implication for the Global South:** A researcher in Lima, Kampala, or Dhaka can run the same GWAS analyses as one at the Broad Institute. Today.
 
-Open Google Colab now {.big}
+Open Google Colab now. {.big}
 
 ## What you will do
 

@@ -111,7 +111,7 @@
       "type": "skill-md",
       "description": "16S/18S rRNA amplicon preprocessing — from raw paired-end FASTQ files through N removal and primer trimming, producing outputs ready for DADA2 quality filtering and denoising. Deliberately stops before quality-filtering decisions that require researcher judgment.",
       "url": "/ClawBio/next/docs/.well-known/agent-skills/claw-amplicon-qc/SKILL.md",
-      "digest": "sha256:688e88a45497a614bb54264d9ad5bca1b427ca8d586746d7ddce9b0c885ea513"
+      "digest": "sha256:afe0eeb688601c3e2fba084186ebc08cc299d0d57648c72df11eff6684518728"
     },
     {
       "name": "claw-ancestry-pca",
@@ -307,7 +307,7 @@
       "type": "skill-md",
       "description": "Score genetic compatibility across all male-female pairings in a Genomebook generation",
       "url": "/ClawBio/next/docs/.well-known/agent-skills/genome-match/SKILL.md",
-      "digest": "sha256:df41cbb7f20b671549b84800f95239ad8c0aa291678c6d76a3e865a178f87373"
+      "digest": "sha256:aafc944d0d9b2987acd2c1bcd7caf6c435a70bcb812db4e355fb1b9737c2b19e"
     },
     {
       "name": "geo-fetch",
@@ -517,7 +517,7 @@
       "type": "skill-md",
       "description": "Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant SNPs and generates actionable dietary guidance, all computed locally.",
       "url": "/ClawBio/next/docs/.well-known/agent-skills/nutrigx/SKILL.md",
-      "digest": "sha256:585a5ea657a7aafbeec0e0dc0f835b4b978a2cb30f3e25838c677e6dd1f0ca1f"
+      "digest": "sha256:b6cd5b3b05f4abde15650a32ee594ef2541a66b4bb7d9e7928a99e03c947291b"
     },
     {
       "name": "omics-target-evidence-mapper",

@@ -1,1 +1,0 @@
-import{qt as e,tt as t}from"./framework.BRJokBdC.js";var n=e(!1),r=t(()=>n.value?`M2 0l9 6-9 6z`:`M1 0h3v12H1zM8 0h3v12H8z`);function i(e){let t=n.value?e.play:e.pause;return{"data-pause":``,"aria-label":t,title:t,onClick:()=>{n.value=!n.value}}}export{i as n,n as r,r as t};

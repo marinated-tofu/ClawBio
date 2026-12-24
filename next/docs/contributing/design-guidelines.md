@@ -28,10 +28,11 @@ Readers are clinicians, biologists and students, often in a hurry.
 
 ## Accessibility
 
-Meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA everywhere, in light and dark.
+Meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA everywhere, and every AAA rule the
+checkers have, in light and dark.
 
-* **Contrast**: text at least 4.5:1 against its background (3:1 for large text, icons and
-  chart marks). Pick colours from the design tokens in `docs/.vitepress/theme/tokens.css`,
+* **Contrast**: level AAA. Text is at least 7:1 against its background (4.5:1 for large text), and
+  icons, chart marks, the edges of fields and the focus ring at least 3:1. Pick colours from the design tokens in `docs/.vitepress/theme/tokens.css`,
   never raw values: the tokens are measured in both schemes.
 * **Keyboard**: everything that works with a mouse works with the keyboard, in a sensible order,
   with a visible focus ring (`--cb-focus`). Targets are at least 24 by 24 px.
@@ -79,7 +80,7 @@ ClawBio handles genomes, so the docs, tests, demos and screenshots use **synthet
 
 * A result is only useful if someone else can get it again. Skills that use the shared helpers
   write `reproducibility/commands.sh`, an environment file and checksums
-  (see [Reproducibility](/reproducibility)).
+  (see the [reproducibility guide](/reproducibility)).
 * Pin reference data and tool versions, record them in the report, and keep random seeds fixed
   in demos.
 * Docs numbers (skill counts, Python version) come from the repository at build time, never typed
@@ -87,14 +88,14 @@ ClawBio handles genomes, so the docs, tests, demos and screenshots use **synthet
 
 ## How each rule is enforced
 
-| Rule                                                                                         | Check                                                                                                                                                                                                                                                                          | Runs in               |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
-| WCAG 2.2 AA on every hand-written page, light and dark, phone and desktop width              | [axe-core](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/a11y.ts) (`npm run test:a11y`)                                                                                                                                                                             | ClawBio docs workflow |
-| Lighthouse accessibility and best practices at 100, performance budgets                      | [Chrome DevTools audit](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/devtools.ts) (`npm run test:devtools`)                                                                                                                                                        | ClawBio docs workflow |
-| Colours only from design tokens, no inline styles                                            | [stylelint config](https://github.com/ClawBio/ClawBio/blob/main/docs/stylelint.config.mts), [design-token lint](https://github.com/ClawBio/ClawBio/blob/main/docs/eslint.design.config.ts), [token check](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/tokens.mts) | ClawBio docs workflow |
-| Status colours distinct under colour-vision deficiency, text at 4.5:1, no colour-only badges | [CVD check](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/cvd.mts) (`npm run test:cvd`)                                                                                                                                                                             | ClawBio docs workflow |
-| No secrets, local paths or real patient identifiers in the built site                        | [output guard](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/guard.ts) (`npm run guard`)                                                                                                                                                                            | ClawBio docs workflow |
-| Keyboard and ARIA rules in components                                                        | [ESLint with vuejs-accessibility](https://github.com/ClawBio/ClawBio/blob/main/docs/eslint.config.ts) (`npm run lint`)                                                                                                                                                         | ClawBio docs workflow |
-| Networked skills listed with what they send                                                  | `tests/test_data_handling_doc.py`                                                                                                                                                                                                                                              | CI, test job          |
+| Rule                                                                                           | Check                                                                                                                                                                                                                                                                          | Runs in               |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
+| WCAG 2.2, with the checkers' AAA rules, on every page, light and dark, phone and desktop width | [axe-core](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/a11y.ts) (`npm run test:a11y`), [IBM Equal Access](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/a11y-visual.ts) (`npm run test:a11y-visual`)                                                   | ClawBio docs workflow |
+| Lighthouse accessibility and best practices at 100, performance budgets                        | [Chrome DevTools audit](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/devtools.ts) (`npm run test:devtools`)                                                                                                                                                        | ClawBio docs workflow |
+| Colours only from design tokens, no inline styles                                              | [stylelint config](https://github.com/ClawBio/ClawBio/blob/main/docs/stylelint.config.mts), [design-token lint](https://github.com/ClawBio/ClawBio/blob/main/docs/eslint.design.config.ts), [token check](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/tokens.mts) | ClawBio docs workflow |
+| Status colours distinct under colour-vision deficiency, text at 7:1, no colour-only badges     | [CVD check](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/cvd.mts) (`npm run test:cvd`)                                                                                                                                                                             | ClawBio docs workflow |
+| No secrets, local paths or real patient identifiers in the built site                          | [output guard](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/guard.ts) (`npm run guard`)                                                                                                                                                                            | ClawBio docs workflow |
+| Keyboard and ARIA rules in components                                                          | [ESLint with vuejs-accessibility](https://github.com/ClawBio/ClawBio/blob/main/docs/eslint.config.ts) (`npm run lint`)                                                                                                                                                         | ClawBio docs workflow |
+| Networked skills listed with what they send                                                    | `tests/test_data_handling_doc.py`                                                                                                                                                                                                                                              | CI, test job          |
 
 Plain language and clarity have no automatic check: reviewers look for them in every pull request.

@@ -176,13 +176,13 @@ You need a terminal for one or two commands. On a Mac press Cmd+Space, type **Te
 :::tabs
 \== Claude Code
 
-**Mac, Linux, WSL**
+On **Mac, Linux or WSL**:
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-**Windows PowerShell**
+In **Windows PowerShell**:
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
@@ -202,13 +202,13 @@ Requirements: macOS 13+, Windows 10 or later, or Ubuntu 20.04+; 4 GB RAM; an int
 
 \== Codex
 
-**Mac, Linux, WSL**
+On **Mac, Linux or WSL**:
 
 ```bash
 curl -fsSL https://chatgpt.com/codex/install.sh | sh
 ```
 
-**Windows, or any machine with Node.js already installed**
+On **Windows, or any machine with Node.js already installed**:
 
 ```powershell
 npm install -g @openai/codex

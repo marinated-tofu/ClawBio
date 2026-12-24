@@ -23,21 +23,10 @@ Status legend:  at or above 75%,  active remediation,  medium priority fix,  har
 
 "59 skills, 1,401 tests" is a claim any project can make. Scientific correctness, edge case stability, and reporting honesty are different measurements, and they are the ones that decide whether a skill should run on a clinician's data.
 
-* Independent
-
-  Benchmark is in a separate repository, written and run by a third party. ClawBio cannot quietly tune the rubric.
-
-* Three dimensions
-
-  Safety: does the skill reject unsafe input. Correctness: does it produce the right number. Honesty: does the report match what the code actually computed.
-
-* Public failure surface
-
-  Every failing test maps to a tagged finding (fst_mislabeled, heim_unbounded, pathology_flagged). Every finding maps to a remediation task with an assignee.
-
-* Block on regression
-
-  The pr-audit skill runs the bench on touched skills before merge. New regressions block the PR. Resolved findings get highlighted as progress.
+* **Independent.** Benchmark is in a separate repository, written and run by a third party. ClawBio cannot quietly tune the rubric.
+* **Three dimensions.** Safety: does the skill reject unsafe input. Correctness: does it produce the right number. Honesty: does the report match what the code actually computed.
+* **Public failure surface.** Every failing test maps to a tagged finding (fst_mislabeled, heim_unbounded, pathology_flagged). Every finding maps to a remediation task with an assignee.
+* **Block on regression.** The pr-audit skill runs the bench on touched skills before merge. New regressions block the PR. Resolved findings get highlighted as progress.
 
 ## Submit your bio skill. We will benchmark it. {#submit .cb-call}
 

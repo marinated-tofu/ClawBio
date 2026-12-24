@@ -137,7 +137,7 @@ Heterozygous. ~65% enzyme activity. **30-40% of Europeans carry this.**
 
 One of the most over-interpreted variants in consumer genomics. Heterozygotes typically need no intervention. Homozygotes may benefit from methylfolate in pregnancy. {.u-mt-0p5rem}
 
-Open Google Colab now {.big}
+Open Google Colab now. {.big}
 
 ## What you will do
 

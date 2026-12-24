@@ -32,7 +32,7 @@ and trait complementarity to rank optimal mating pairs for the next generation.
 ## How It Works
 
 1. **Load genomes** for a target generation from `GENOMEBOOK/DATA/GENOMES/`.
-2. **Compute pairwise compatibility** for every M x F combination:
+2. **Compute pairwise compatibility** for every M × F combination:
    * **Heterozygosity score (40%)**: fraction of loci where offspring would be
      heterozygous (genetic diversity advantage).
    * **Trait complementarity (40%)**: reward balanced trait combinations and high
@@ -50,7 +50,7 @@ and trait complementarity to rank optimal mating pairs for the next generation.
 
 ## Output
 
-* Ranked compatibility table (all M x F pairings)
+* Ranked compatibility table (all M × F pairings)
 * Selected mating pairs for the next generation
 
 ## CLI Usage

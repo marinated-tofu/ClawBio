@@ -3219,10 +3219,11 @@ Readers are clinicians, biologists and students, often in a hurry.
 
 ## Accessibility
 
-Meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA everywhere, in light and dark.
+Meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA everywhere, and every AAA rule the
+checkers have, in light and dark.
 
-* **Contrast**: text at least 4.5:1 against its background (3:1 for large text, icons and
-  chart marks). Pick colours from the design tokens in `docs/.vitepress/theme/tokens.css`,
+* **Contrast**: level AAA. Text is at least 7:1 against its background (4.5:1 for large text), and
+  icons, chart marks, the edges of fields and the focus ring at least 3:1. Pick colours from the design tokens in `docs/.vitepress/theme/tokens.css`,
   never raw values: the tokens are measured in both schemes.
 * **Keyboard**: everything that works with a mouse works with the keyboard, in a sensible order,
   with a visible focus ring (`--cb-focus`). Targets are at least 24 by 24 px.
@@ -3270,7 +3271,7 @@ ClawBio handles genomes, so the docs, tests, demos and screenshots use **synthet
 
 * A result is only useful if someone else can get it again. Skills that use the shared helpers
   write `reproducibility/commands.sh`, an environment file and checksums
-  (see [Reproducibility](/reproducibility)).
+  (see the [reproducibility guide](/reproducibility)).
 * Pin reference data and tool versions, record them in the report, and keep random seeds fixed
   in demos.
 * Docs numbers (skill counts, Python version) come from the repository at build time, never typed
@@ -3278,15 +3279,15 @@ ClawBio handles genomes, so the docs, tests, demos and screenshots use **synthet
 
 ## How each rule is enforced
 
-| Rule                                                                                         | Check                                                                                                                                                                                                                                                                          | Runs in               |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
-| WCAG 2.2 AA on every hand-written page, light and dark, phone and desktop width              | [axe-core](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/a11y.ts) (`npm run test:a11y`)                                                                                                                                                                             | ClawBio docs workflow |
-| Lighthouse accessibility and best practices at 100, performance budgets                      | [Chrome DevTools audit](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/devtools.ts) (`npm run test:devtools`)                                                                                                                                                        | ClawBio docs workflow |
-| Colours only from design tokens, no inline styles                                            | [stylelint config](https://github.com/ClawBio/ClawBio/blob/main/docs/stylelint.config.mts), [design-token lint](https://github.com/ClawBio/ClawBio/blob/main/docs/eslint.design.config.ts), [token check](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/tokens.mts) | ClawBio docs workflow |
-| Status colours distinct under colour-vision deficiency, text at 4.5:1, no colour-only badges | [CVD check](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/cvd.mts) (`npm run test:cvd`)                                                                                                                                                                             | ClawBio docs workflow |
-| No secrets, local paths or real patient identifiers in the built site                        | [output guard](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/guard.ts) (`npm run guard`)                                                                                                                                                                            | ClawBio docs workflow |
-| Keyboard and ARIA rules in components                                                        | [ESLint with vuejs-accessibility](https://github.com/ClawBio/ClawBio/blob/main/docs/eslint.config.ts) (`npm run lint`)                                                                                                                                                         | ClawBio docs workflow |
-| Networked skills listed with what they send                                                  | `tests/test_data_handling_doc.py`                                                                                                                                                                                                                                              | CI, test job          |
+| Rule                                                                                           | Check                                                                                                                                                                                                                                                                          | Runs in               |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
+| WCAG 2.2, with the checkers' AAA rules, on every page, light and dark, phone and desktop width | [axe-core](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/a11y.ts) (`npm run test:a11y`), [IBM Equal Access](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/a11y-visual.ts) (`npm run test:a11y-visual`)                                                   | ClawBio docs workflow |
+| Lighthouse accessibility and best practices at 100, performance budgets                        | [Chrome DevTools audit](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/devtools.ts) (`npm run test:devtools`)                                                                                                                                                        | ClawBio docs workflow |
+| Colours only from design tokens, no inline styles                                              | [stylelint config](https://github.com/ClawBio/ClawBio/blob/main/docs/stylelint.config.mts), [design-token lint](https://github.com/ClawBio/ClawBio/blob/main/docs/eslint.design.config.ts), [token check](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/tokens.mts) | ClawBio docs workflow |
+| Status colours distinct under colour-vision deficiency, text at 7:1, no colour-only badges     | [CVD check](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/cvd.mts) (`npm run test:cvd`)                                                                                                                                                                             | ClawBio docs workflow |
+| No secrets, local paths or real patient identifiers in the built site                          | [output guard](https://github.com/ClawBio/ClawBio/blob/main/docs/checks/guard.ts) (`npm run guard`)                                                                                                                                                                            | ClawBio docs workflow |
+| Keyboard and ARIA rules in components                                                          | [ESLint with vuejs-accessibility](https://github.com/ClawBio/ClawBio/blob/main/docs/eslint.config.ts) (`npm run lint`)                                                                                                                                                         | ClawBio docs workflow |
+| Networked skills listed with what they send                                                    | `tests/test_data_handling_doc.py`                                                                                                                                                                                                                                              | CI, test job          |
 
 Plain language and clarity have no automatic check: reviewers look for them in every pull request.
 
@@ -4207,13 +4208,13 @@ You need a terminal for one or two commands. On a Mac press Cmd+Space, type **Te
 :::tabs
 \== Claude Code
 
-**Mac, Linux, WSL**
+On **Mac, Linux or WSL**:
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-**Windows PowerShell**
+In **Windows PowerShell**:
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
@@ -4233,13 +4234,13 @@ Requirements: macOS 13+, Windows 10 or later, or Ubuntu 20.04+; 4 GB RAM; an int
 
 \== Codex
 
-**Mac, Linux, WSL**
+On **Mac, Linux or WSL**:
 
 ```bash
 curl -fsSL https://chatgpt.com/codex/install.sh | sh
 ```
 
-**Windows, or any machine with Node.js already installed**
+On **Windows, or any machine with Node.js already installed**:
 
 ```powershell
 npm install -g @openai/codex
@@ -4459,7 +4460,7 @@ This tutorial walks you through using an AI coding agent to analyse the Palmer P
 
 ## Steps
 
-1. Download the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) to your folder. You can download the CSV directly from [here](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv).
+1. Download the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) to your folder. You can [download the CSV directly from here](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv).
 
 2. Switch to `Plan` mode. This is a mode that won't start to make things. It will ask you questions to help guide your progress.
 
@@ -6041,11 +6042,11 @@ follow-up fields are described in the [Skill Action Contract](skill-action-contr
 
 ## 12. Troubleshooting
 
-### "Error: TELEGRAM_BOT_TOKEN not set"
+### `Error: TELEGRAM_BOT_TOKEN not set`
 
 Create `.env` in the ClawBio root and add `TELEGRAM_BOT_TOKEN=...`.
 
-### "ModuleNotFoundError: No module named 'telegram'"
+### `ModuleNotFoundError: No module named 'telegram'`
 
 ```bash
 pip3 install "python-telegram-bot[job-queue]"
@@ -7576,7 +7577,9 @@ The site's main button and its green bands have their own token, `--cb-action`, 
 
 {.cb-tokens}
 
-`status/success` is the accent: `--cb-accent` on `--cb-accent-soft`.
+`status/success` is `--cb-tip` on `--cb-accent-soft`: the accent in the dark, and a deeper green in the light, so it stays apart from the warning for people who see red and green alike.
+
+Large text may use `--cb-accent-large`, which is brighter than the accent in the light.
 
 ## Palette
 
@@ -7586,6 +7589,7 @@ Raw values. Only the role tokens read them, as `--cb-palette-*`.
 
 * **One green job at a time.** Green marks a live state, a pass or the thing to do. Never use it for decoration.
 * **Status colours carry words.** A coloured tag always says what it means ("Passed", "Review"), so the meaning survives colour blindness and print.
+* **Contrast is WCAG 2.2 AAA.** Text is at least 7:1 on its ground, and 4.5:1 from 24px up. Icons, the edges of fields, chart marks and the focus ring are at least 3:1. `npm run test:cvd` checks the tokens and `npm run test:contrast` checks the pages.
 * **Read tokens, never hex.** The copied hex values are for tools that cannot read a variable, such as a slide deck.
 
 ---
@@ -7918,7 +7922,7 @@ description: >-
 
 # Components
 
-Each component is live and follows the site's theme: use the switch at the top of the page to see it in dark and in light. Names and numbers in the samples are made up.
+Each component is live and follows the site's theme: use the page's "Dark mode" switch to see it in dark and in light. Names and numbers in the samples are made up.
 
 ## Button
 
@@ -8271,7 +8275,7 @@ Six external contributors landed code between 0.6.1 and 0.7.0. Reproducibility b
 [Star on GitHub](https://github.com/ClawBio/ClawBio){.md-button .md-button--primary}
 [Read the docs](/docs/){.md-button}
 
-ClawBio is MIT licensed and local-first. Nothing here sends genomic data anywhere. Written by [Manuel Corpas](https://manuelcorpas.com), 3 September 2026.
+ClawBio is MIT licensed and local-first. Nothing here sends genomic data anywhere. Written by Manuel Corpas ([manuelcorpas.com](https://manuelcorpas.com)), 3 September 2026.
 
 ---
 
@@ -8381,7 +8385,7 @@ ClawBio is not just a skill library. It is the foundation for active research in
 | ----------------------------------------------- | -------------- | ---------------------- | ------------------------------------------------------------------------------------------------ |
 | **Authored skills in agentic pharmacogenomics** | Published      | Cell Genomics          | [Paper](https://doi.org/10.1016/j.xgen.2026.101449) · [Summary](/research/agentic-pgx-benchmark) |
 | **HEIM**                                        | Under review   | Nature Health          | [Preprint](https://doi.org/10.1101/2024.11.25.24317897) · [Skill](/skills/equity-scorer)         |
-| **Bias Amplification Cascade**                  | Under revision | Communications Biology | [GitHub](https://github.com/manuelcorpas/bias-amplification-cascade)                             |
+| **Bias Amplification Cascade**                  | Under revision | Communications Biology | [Code on GitHub](https://github.com/manuelcorpas/bias-amplification-cascade)                     |
 
 ---
 
@@ -8402,6 +8406,8 @@ The definition below is quoted from Corpas, Guio and Fatumo, *Agentic genomics: 
 ## The definition {#definition}
 
 > Agentic genomics is the use of autonomous AI agents, powered by large language models (LLMs) and operating within domain-constrained skill libraries, to discover, plan, execute, and iteratively refine multi-step genomic analyses, where the agent exercises runtime decision-making over tool selection, parameterization, error handling, and output evaluation.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 ## The four necessary conditions {#conditions}
 
@@ -8410,18 +8416,26 @@ The article states that these four conditions are *jointly* necessary. A system 
 ### Condition 1: Autonomy {#c1-autonomy}
 
 > The agent must make decisions during execution, not merely follow a static workflow specification.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 ### Condition 2: Domain constraint {#c2-domain-constraint}
 
 > The agent must operate within a structured library of validated operations (skills), not generate code *ad hoc* from a general-purpose model.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 ### Condition 3: Iterative refinement {#c3-iterative-refinement}
 
 > The agent must be capable of evaluating intermediate results and modifying its approach accordingly, including error diagnosis and self-repair.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 ### Condition 4: Natural-language mediation {#c4-natural-language}
 
 > The interface between the researcher and the analysis must be natural language, enabling researchers without programming expertise to direct complex analyses.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 ::: info On the word "skill".
 The article is explicit that this is not a claim to own a term. It notes that different ecosystems use convergent but non-identical vocabulary, "tools" in the Anthropic and OpenAI function-calling literatures, "actions" in some autonomous-agent frameworks, and "skills" in ClawBio and several adjacent projects, and states that "skill" is used throughout "for definiteness, not to assert a universal standard; the structural argument applies equally to any unit that encapsulates a validated, semantically discoverable, agent-invokable operation." Condition 2 is a requirement for validated, discoverable, invokable units. It is not a requirement to use any particular library, including this one.
@@ -8432,6 +8446,8 @@ The article is explicit that this is not a claim to own a term. It notes that di
 The conditions are meant to be checkable rather than argued about. The article gives one empirical test:
 
 > A system fails to qualify if, when presented with identical input under perturbed intermediate outputs (e.g., a tool returning an unexpected error or an anomalous result), it does not alter its execution strategy.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 Two points about applying it honestly. The perturbation must be to an *intermediate* output during a running analysis, not to the input, because perturbing the input tests a different property. And the published criterion is binary: a system that halts safely without changing strategy fails it, exactly as a system that continues silently does. Those are different failures in practice, and separating them requires an extension to the published criterion rather than a reinterpretation of it. Any such extension should be declared as a change.
 
@@ -8512,7 +8528,7 @@ Corpas M, Iacoangeli A, Bourdenx M, Aldraimli M, Jabalameli MR, Skene N, Guio H,
 [ClawBio on GitHub](https://github.com/ClawBio/ClawBio){.md-button}
 [Write-up](https://manuelcorpas.com/2026/12/10/cell-genomics-trust-is-engineered-agentic-genomics/){.md-button}
 
-![Graphical abstract: generation with and without authored rules, and execution of authored rules as deterministic code that returns a recommendation or abstains](/assets/images/cell-genomics-101449-graphical-abstract.png){width="600" height="600"}
+![Graphical abstract: text generated with and without rules, next to rules run as code that recommends or abstains](/assets/images/cell-genomics-101449-graphical-abstract.png){width="600" height="600"}
 
 ***
 
@@ -13794,7 +13810,7 @@ Key literature underpinning the SNP panel and scoring algorithm:
 
 ***
 
-## Contributing
+## Contributing to the SNP panel
 
 The SNP panel (`data/snp_panel.json`) is maintained by the skill author.
 To suggest additions or corrections, contact David de Lorenzo directly via
@@ -18578,7 +18594,7 @@ If you ask a general-purpose AI to "run 16S QC," it will typically:
 
 * Apply DADA2 quality parameters (`maxEE`, `truncQ`) before the researcher has reviewed quality profiles, and combine N removal with quality filtering into a single step that hides which reads were lost to which criterion
 * Skip primer sanity checks and produce silent failures downstream if primers were missed
-* Fail to distinguish between the forward primer and its reverse-complement, breaking 3' trimming
+* Fail to distinguish between the forward primer and its reverse-complement, breaking 3′ trimming
 * Not track per-sample read survival across stages, hiding problematic samples
 * Not produce a machine-readable summary a downstream tool or AI wrapper can consume
 
@@ -18587,7 +18603,7 @@ This skill does the boring, mechanical preprocessing correctly, keeps every meth
 ## Core Capabilities
 
 1. **N-first preprocessing**: Remove reads with ambiguous (N) bases before primer detection. Cutadapt cannot detect primers in reads with Ns, so this is a prerequisite, not an optimisation.
-2. **Anchored, four-position primer trimming**: Trim primers from all four positions — 5' and 3' on both R1 and R2 — with anchored 5' primers via Cutadapt. Prevents mid-read primer motifs from truncating real biology.
+2. **Anchored, four-position primer trimming**: Trim primers from all four positions — 5′ and 3′ on both R1 and R2 — with anchored 5′ primers via Cutadapt. Prevents mid-read primer motifs from truncating real biology.
 3. **Per-sample retention analysis with R1/R2 accounting**: Track read survival across stages independently for R1 and R2. Flag samples with anomalous drops, low read counts, or high overall loss using either-side threshold logic.
 4. **Structured + human-readable outputs**: Emit `qc_summary.json` (nested per-sample R1/R2/pair counts, flags, orientation preflight) for downstream skills, plus `report.md` with the ClawBio disclaimer for humans.
 
@@ -18615,7 +18631,7 @@ When the user asks for 16S/18S amplicon preprocessing:
 3. **Stage 1**: Baseline seqkit statistics on raw reads.
 4. **Stage 2**: DADA2 `filterAndTrim` with `maxN=0`, `truncQ=0`, `minLen=0`, `rm.phix=TRUE` — removes any read containing an N, plus PhiX contamination.
 5. **Stage 3**: seqkit statistics on N-filtered reads.
-6. **Stage 4**: Cutadapt per-sample primer trimming with all four positions (5' and 3' on both R1 and R2), anchored 5' primers, `--discard-untrimmed`, `--pair-filter=any`.
+6. **Stage 4**: Cutadapt per-sample primer trimming with all four positions (5′ and 3′ on both R1 and R2), anchored 5′ primers, `--discard-untrimmed`, `--pair-filter=any`.
 7. **Stage 5**: seqkit statistics on primer-trimmed reads.
 8. **Report**: Retention analysis, either-side flag evaluation, human + machine outputs. Aborts if overall retention falls below 1% (100%-data-loss backstop for configuration errors).
 
@@ -18690,13 +18706,13 @@ Passes 17 assertion checks: prerequisites, output files, output directories, sam
 
 **Quality filtering is deferred to a later skill.** `truncQ`, `maxEE`, `truncLen` depend on quality profiles the researcher has not yet reviewed. Defaults would be either too lenient or too aggressive; deferring keeps the human in the loop.
 
-**All four primer positions are trimmed explicitly.** Each paired-end read may contain primer sequence at both ends — the primer at 5', and the reverse-complement of the opposite primer at 3' if the read reads through the amplicon. Trimming only 5' leaves artificial 3' sequence that corrupts DADA2 error learning and paired-end merging.
+**All four primer positions are trimmed explicitly.** Each paired-end read may contain primer sequence at both ends — the primer at 5′, and the reverse-complement of the opposite primer at 3′ if the read reads through the amplicon. Trimming only 5′ leaves artificial 3′ sequence that corrupts DADA2 error learning and paired-end merging.
 
-**5' primers are anchored (`-g ^FWD`, `-G ^REV`).** Without anchoring, cutadapt can match a partial primer motif mid-read and truncate real biology, especially for degenerate primers.
+**5′ primers are anchored (`-g ^FWD`, `-G ^REV`).** Without anchoring, cutadapt can match a partial primer motif mid-read and truncate real biology, especially for degenerate primers.
 
 **Cutadapt runs in strict mode: `--discard-untrimmed` + `--pair-filter=any`.** Reads where cutadapt couldn't find a primer are dropped rather than passed through untouched (they would poison DADA2's error learning). A pair is discarded if either mate failed primer detection. `--pair-filter=any` matches cutadapt's current default but is explicit here to guard against future upstream changes.
 
-**`--nextseq-trim` is opt-in, not default.** A two-colour chemistry setting (NextSeq/NovaSeq) that aggressively trims 3' Gs assuming they are dark-cycle artifacts. Scientifically wrong for MiSeq four-colour chemistry, where Gs are real. Default: flag omitted entirely.
+**`--nextseq-trim` is opt-in, not default.** A two-colour chemistry setting (NextSeq/NovaSeq) that aggressively trims 3′ Gs assuming they are dark-cycle artifacts. Scientifically wrong for MiSeq four-colour chemistry, where Gs are real. Default: flag omitted entirely.
 
 **`filterAndTrim` at Stage 2 is N-removal-only.** DADA2's defaults for `truncQ` and `minLen` are explicitly overridden to 0. `rm.phix` remains on by default (standard practice) but is configurable via `--no-phix-removal`.
 
@@ -18720,7 +18736,7 @@ The skill sets these flags in `qc_summary.json` and `report.md`:
 | `low_read_count` | Sample retains fewer than the threshold on either R1 or R2 after primer trimming | Consider excluding — insufficient depth for reliable ASV inference. |
 | `high_overall_loss` | Sample retains less than the threshold overall on either R1 or R2 | Investigate — cumulative quality issues. |
 
-Either-side logic means a flag fires if R1 or R2 crosses the threshold — R2-specific problems (common at the 3' end on MiSeq 2×300) are visible even when the pair total looks fine. Individual-sample flags are informational; the 100%-data-loss backstop is separate and aborts only on run-level configuration errors.
+Either-side logic means a flag fires if R1 or R2 crosses the threshold — R2-specific problems (common at the 3′ end on MiSeq 2×300) are visible even when the pair total looks fine. Individual-sample flags are informational; the 100%-data-loss backstop is separate and aborts only on run-level configuration errors.
 
 ## Example Queries
 
@@ -22690,7 +22706,7 @@ and trait complementarity to rank optimal mating pairs for the next generation.
 ## How It Works
 
 1. **Load genomes** for a target generation from `GENOMEBOOK/DATA/GENOMES/`.
-2. **Compute pairwise compatibility** for every M x F combination:
+2. **Compute pairwise compatibility** for every M × F combination:
    * **Heterozygosity score (40%)**: fraction of loci where offspring would be
      heterozygous (genetic diversity advantage).
    * **Trait complementarity (40%)**: reward balanced trait combinations and high
@@ -22708,7 +22724,7 @@ and trait complementarity to rank optimal mating pairs for the next generation.
 
 ## Output
 
-* Ranked compatibility table (all M x F pairings)
+* Ranked compatibility table (all M × F pairings)
 * Selected mating pairs for the next generation
 
 ## CLI Usage
@@ -34717,7 +34733,7 @@ Google Colab is free. ClawBio is MIT-licensed. PGS Catalog is open. All database
 
 **Implication for the Global South:** A researcher in Lima, Kampala, or Dhaka can run the same GWAS analyses as one at the Broad Institute. Today.
 
-Open Google Colab now {.big}
+Open Google Colab now. {.big}
 
 ## What you will do
 
@@ -34844,25 +34860,27 @@ Talks and hackathon sessions on YouTube.
 
 * [El Laboratorio de Genómica Agéntica en Sidra](https://www.youtube.com/watch?v=tAQv1UeLslQ)
 
-  14 Nov 2026, DNA Institute webinar, in Spanish. [Slides](/docs/presentations/latam-genomica-agentica-2026/Genomica-Agentica-Sidra-LatAm-2026.pdf)
+  14 Nov 2026, DNA Institute webinar, in Spanish. [Slides from Sidra](/docs/presentations/latam-genomica-agentica-2026/Genomica-Agentica-Sidra-LatAm-2026.pdf)
 
 * [Compounding Neglect: How AI Widens the Equity Gap in Psychiatric Genomics, and How We Close It](https://www.youtube.com/watch?v=Ua1cfKElPp8)
 
-  1 Oct 2026, World Congress of Psychiatric Genetics, Glasgow. [Slides](/docs/presentations/wcpg-compounding-neglect-2026/WCPG-2026-Compounding-Neglect-Slides.pdf)
+  1 Oct 2026, World Congress of Psychiatric Genetics, Glasgow. [Slides from Glasgow](/docs/presentations/wcpg-compounding-neglect-2026/WCPG-2026-Compounding-Neglect-Slides.pdf)
 
 * [Validated skills are necessary but not sufficient for trustworthy agentic genomics](https://www.youtube.com/watch?v=k-oJZjFLWuU)
 
-  14 Sep 2026, Crick AI Club. [Slides](/docs/presentations/crick-science-after-pipelines-2026/Crick-Science-After-Pipelines-Slides.pdf)
+  14 Sep 2026, Crick AI Club. [Slides from the Crick AI Club](/docs/presentations/crick-science-after-pipelines-2026/Crick-Science-After-Pipelines-Slides.pdf)
 
 * [Agentic genomics: Your science, made executable](https://www.youtube.com/watch?v=ZFKgqE7Ku8Y)
 
-  7 Sep 2026, University of Salerno. [Slides](/docs/presentations/salerno-agentic-genomics-2026/Salerno-Agentic-Genomics-Slides.pdf)
+  7 Sep 2026, University of Salerno. [Slides from Salerno](/docs/presentations/salerno-agentic-genomics-2026/Salerno-Agentic-Genomics-Slides.pdf)
 
 * [ClawBio Hackathon #1: Agentic Genomics](https://www.youtube.com/watch?v=HofzUH7pmQM)
 
   19 Mar 2026, Imperial College London.
 
 ## Want to host a ClawBio hackathon at your institution? {#host .cb-host .dark}
+
+![A long-necked dinosaur looks in from the right](/events/brachio-ink.svg){.peek}
 
 [Open an issue](https://github.com/ClawBio/ClawBio/issues){.md-button}
 
@@ -34889,7 +34907,7 @@ Plain text with **bold**, *italic*, `inline code`, Ctrl + K, a
 Pneumonoultramicroscopicsilicovolcanoconiosis_and_a_very_long_identifier_without_spaces_0123456789.
 A long URL: <https://github.com/ClawBio/ClawBio/blob/main/skills/pharmgx-reporter/references/very/deep/path/to/a/file.md>.
 
-> A blockquote, with a second sentence so that it wraps on a phone.
+> A note, with a second sentence so that it wraps on a phone.
 
 1. An ordered list
 2. With a nested list:
@@ -34966,7 +34984,7 @@ A danger container.
 Hidden content.
 :::
 
-## Components
+## Site components
 
 Skill status badges: &#x20;
 
@@ -35117,7 +35135,7 @@ Heterozygous. ~65% enzyme activity. **30-40% of Europeans carry this.**
 
 One of the most over-interpreted variants in consumer genomics. Heterozygotes typically need no intervention. Homozygotes may benefit from methylfolate in pregnancy. {.u-mt-0p5rem}
 
-Open Google Colab now {.big}
+Open Google Colab now. {.big}
 
 ## What you will do
 
@@ -35202,21 +35220,10 @@ Status legend:  at or above 75%,  active remediation,  medium priority fix,  har
 
 "59 skills, 1,401 tests" is a claim any project can make. Scientific correctness, edge case stability, and reporting honesty are different measurements, and they are the ones that decide whether a skill should run on a clinician's data.
 
-* Independent
-
-  Benchmark is in a separate repository, written and run by a third party. ClawBio cannot quietly tune the rubric.
-
-* Three dimensions
-
-  Safety: does the skill reject unsafe input. Correctness: does it produce the right number. Honesty: does the report match what the code actually computed.
-
-* Public failure surface
-
-  Every failing test maps to a tagged finding (fst_mislabeled, heim_unbounded, pathology_flagged). Every finding maps to a remediation task with an assignee.
-
-* Block on regression
-
-  The pr-audit skill runs the bench on touched skills before merge. New regressions block the PR. Resolved findings get highlighted as progress.
+* **Independent.** Benchmark is in a separate repository, written and run by a third party. ClawBio cannot quietly tune the rubric.
+* **Three dimensions.** Safety: does the skill reject unsafe input. Correctness: does it produce the right number. Honesty: does the report match what the code actually computed.
+* **Public failure surface.** Every failing test maps to a tagged finding (fst_mislabeled, heim_unbounded, pathology_flagged). Every finding maps to a remediation task with an assignee.
+* **Block on regression.** The pr-audit skill runs the bench on touched skills before merge. New regressions block the PR. Resolved findings get highlighted as progress.
 
 ## Submit your bio skill. We will benchmark it. {#submit .cb-call}
 

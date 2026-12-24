@@ -440,11 +440,11 @@ follow-up fields are described in the [Skill Action Contract](skill-action-contr
 
 ## 12. Troubleshooting
 
-### "Error: TELEGRAM_BOT_TOKEN not set"
+### `Error: TELEGRAM_BOT_TOKEN not set`
 
 Create `.env` in the ClawBio root and add `TELEGRAM_BOT_TOKEN=...`.
 
-### "ModuleNotFoundError: No module named 'telegram'"
+### `ModuleNotFoundError: No module named 'telegram'`
 
 ```bash
 pip3 install "python-telegram-bot[job-queue]"
