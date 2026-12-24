@@ -75,7 +75,6 @@ export const ignores = [
   '.vitepress/cache/**',
   '.vitepress/generated/**',
   // Astro pages written from the Markdown by the build (scripts/site/), and Astro's own type files.
-  'site/generated/**',
   'site/pages/**',
   '.astro/**',
   'node_modules/**',

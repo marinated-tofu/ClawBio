@@ -2,6 +2,7 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { listState } from '../../.vitepress/theme/components/data-list.ts'
 import DataList from '../../.vitepress/theme/components/DataList.vue'
 import type { ListItem } from '../../.vitepress/theme/components/data-list.ts'
 
@@ -154,25 +155,24 @@ describe('dataList', () => {
 
     const w = mount(DataList, {
       props: { items, labels, view: { id: 'skill', filters } },
-      slots: { above: `<template #above="s"><i>{{ s.shown.join() }}:{{ s.reading }}</i></template>` },
     })
     await w.get('#skill-status').setValue('planned')
 
-    expect(w.get('i').text()).toBe('proteomics-qc:')
+    expect(listState.value).toStrictEqual({ shown: ['proteomics-qc'], reading: '' })
 
     const card = w.get('#proteomics-qc')
     await card.trigger('pointerenter')
 
-    expect(w.get('i').text()).toBe('proteomics-qc:proteomics-qc')
+    expect(listState.value).toStrictEqual({ shown: ['proteomics-qc'], reading: 'proteomics-qc' })
 
     await card.trigger('pointerleave')
     await card.trigger('focusin')
 
-    expect(w.get('i').text()).toBe('proteomics-qc:proteomics-qc')
+    expect(listState.value).toStrictEqual({ shown: ['proteomics-qc'], reading: 'proteomics-qc' })
 
     await card.trigger('focusout')
 
-    expect(w.get('i').text()).toBe('proteomics-qc:')
+    expect(listState.value).toStrictEqual({ shown: ['proteomics-qc'], reading: '' })
   })
 
   it('renders a table with row headers when given columns, and sorts by a column both ways', async () => {

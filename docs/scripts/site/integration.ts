@@ -1,48 +1,39 @@
-// The site's own step in the Astro build: turns the Markdown into pages before the build, and
-// finishes the output after it.
-import { watch } from 'node:fs'
+// The site's own steps: turns the Markdown into pages before the Astro build, and finishes the output after it.
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
-import { copyDocsPublic } from '../../.vitepress/one-site.ts'
-import { start } from '../../site/client/dom.ts'
-import { finish, pruneStylesheets } from './finish.ts'
-import { ROOT } from './pages.ts'
-import type { Page } from './pages.ts'
+import { siteMarkdown } from '../../.vitepress/markdown-config.ts'
+import { prerenderDiagrams } from '../../.vitepress/mermaid.ts'
+import { astroPage } from './compile.ts'
+import { finish } from './finish.ts'
+import { ROOT, pageFiles, renderPage } from './pages.ts'
 import { sitePlugins } from './vite.ts'
-import { writePages } from './write-pages.ts'
+
+const PAGES = join(ROOT, 'site/pages')
 
 export function clawbio(): AstroIntegration {
-  let pages: Page[] = []
+  let pages: Awaited<ReturnType<typeof renderPage>>[] = []
   return {
     name: 'clawbio',
     hooks: {
-      'astro:config:setup': async ({ injectScript, updateConfig }) => {
+      'astro:config:setup': async ({ addWatchFile, injectScript, updateConfig }) => {
+        await prerenderDiagrams(ROOT)
+        const md = await siteMarkdown()
+        pages = await Promise.all(pageFiles().map((file) => renderPage(md, file)))
+        rmSync(PAGES, { recursive: true, force: true })
+        for (const page of pages) {
+          const file = join(PAGES, `${page.path}.astro`)
+          mkdirSync(dirname(file), { recursive: true })
+          writeFileSync(file, astroPage(page))
+          // The development server starts again when its Markdown changes.
+          addWatchFile(join(ROOT, page.file))
+        }
         injectScript('page', `import '/site/client/main.ts'`)
-        pages = await writePages()
-        updateConfig({ vite: { plugins: await sitePlugins(() => pages.map(({ html }) => html).join('\n')) } })
+        updateConfig({ vite: { plugins: sitePlugins(pages.map(({ html }) => html).join('\n')) } })
       },
-      'astro:server:setup': ({ server }) => {
-        let timer: NodeJS.Timeout | undefined
-        const watcher = watch(ROOT, { recursive: true }, (_event, file) => {
-          if (file?.endsWith('.md') === true && !file.startsWith('node_modules')) {
-            clearTimeout(timer)
-            timer = setTimeout(() => {
-              start(async () => {
-                await writePages()
-                server.ws.send({ type: 'full-reload' })
-              })
-            }, 100)
-          }
-        })
-        server.httpServer?.once('close', () => {
-          watcher.close()
-        })
-      },
-      'astro:build:done': async ({ dir, logger }) => {
-        const dist = fileURLToPath(dir)
-        copyDocsPublic(dist)
-        pruneStylesheets(dist)
-        logger.info(`search index of ${String(await finish(dist, ROOT, pages))} pages`)
+      'astro:build:done': ({ dir }) => {
+        finish(fileURLToPath(dir), pages)
       },
     },
   }

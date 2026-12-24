@@ -13,6 +13,5 @@ test-results/
 # The repository ignores every data/ folder; these are committed.
 !.vitepress/data/
 # The Astro pages made from the Markdown (scripts/site/integration.ts).
-site/generated/
 site/pages/
 .astro/

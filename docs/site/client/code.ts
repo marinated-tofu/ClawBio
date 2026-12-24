@@ -5,10 +5,8 @@ const COPIED_MS = 2000
 
 /** The lines a reader wants: no removed lines of a diff, and no prompts of a shell session. */
 export function codeText(block: Element): string {
-  const code = block.querySelector('pre')?.cloneNode(true)
-  if (!(code instanceof Element)) {
-    return ''
-  }
+  const code = document.createElement('div')
+  code.innerHTML = block.querySelector('pre')?.innerHTML ?? ''
   for (const line of code.querySelectorAll('.vp-copy-ignore, .diff.remove')) {
     line.remove()
   }
@@ -17,41 +15,32 @@ export function codeText(block: Element): string {
   return isShell ? text.replaceAll(/^ *[$>] /gmu, '').trim() : text
 }
 
-async function copy(button: HTMLElement, block: Element): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(codeText(block))
-  } catch {
-    announce('The browser did not allow the copy')
-    return
-  }
-  button.classList.add('copied')
-  announce('Copied')
-  setTimeout(() => {
-    button.classList.remove('copied')
-    announce('')
-  }, COPIED_MS)
-}
-
-export function copyButtons(): void {
-  document.addEventListener('click', ({ target }) => {
-    const button =
-      target instanceof Element ? target.closest<HTMLElement>('div[class*="language-"] > button.copy') : null
-    const block = button?.parentElement
-    if (button && block) {
-      start(() => copy(button, block))
+export function codeBlocks(): void {
+  for (const button of document.querySelectorAll('div[class*="language-"] > button.copy')) {
+    const show = (isCopied: boolean, text: string): void => {
+      button.classList.toggle('copied', isCopied)
+      announce(text)
     }
-  })
-}
-
-export function codeGroups(): void {
-  document.addEventListener('change', ({ target }) => {
-    const input = target instanceof HTMLInputElement ? target : null
-    const group = input?.closest('.vp-code-group')
-    if (input && group) {
-      const chosen = [...group.querySelectorAll<HTMLInputElement>('.tabs input')].indexOf(input)
-      for (const [i, block] of [...group.querySelectorAll('.blocks > *')].entries()) {
-        block.classList.toggle('active', i === chosen)
+    const copy = async (): Promise<void> => {
+      try {
+        await navigator.clipboard.writeText(codeText(button.parentElement ?? button))
+        show(true, 'Copied')
+      } catch {
+        show(false, 'The browser did not allow the copy')
       }
+      setTimeout(show, COPIED_MS, false, '')
     }
-  })
+    button.addEventListener('click', () => {
+      start(copy)
+    })
+  }
+  for (const group of document.querySelectorAll('.vp-code-group')) {
+    const blocks = [...group.querySelectorAll('.blocks > *')]
+    const inputs = [...group.querySelectorAll('.tabs input')]
+    group.addEventListener('change', ({ target }) => {
+      for (const [i, block] of blocks.entries()) {
+        block.classList.toggle('active', inputs[i] === target)
+      }
+    })
+  }
 }

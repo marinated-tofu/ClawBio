@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { contents, finish, plainMarkdown, pruneStylesheets, sitemap, tidy } from '../../scripts/site/finish.ts'
-import type { PageData } from '../../scripts/site/pages.ts'
+import type { Page, PageData } from '../../scripts/site/pages.ts'
 
 const page = (path: string, more: Partial<PageData> = {}): PageData => ({
   path,
-  file: `${path}.md`,
+  address: path.replace(/(?:^|(?<=\/))index$/u, ''),
   source: '',
   title: path,
   heading: path,
@@ -16,7 +16,7 @@ const page = (path: string, more: Partial<PageData> = {}): PageData => ({
   lang: 'en-GB',
   frontmatter: {},
   searched: true,
-  italic: false,
+  headers: [],
   markdown: `${path}.md`,
   ...more,
 })
@@ -28,7 +28,7 @@ describe('sitemap.xml', () => {
       page('docs/index'),
       page('docs/a'),
       page('b', { searched: false }),
-      page('404'),
+      page('404', { searched: false }),
     ])
 
     expect(xml.match(/<loc>[^<]*/gu)).toStrictEqual([
@@ -120,27 +120,22 @@ describe('the finished folder', () => {
     rmSync(root, { recursive: true })
   })
 
-  it('has the search index, the sitemap and the Markdown copies', async () => {
-    expect.hasAssertions()
+  it('has the sitemap, the Markdown copies and valid HTML', () => {
+    write('usage.html', '<br />')
+    write('index.html', '')
+    const full = { file: 'usage.md', html: '', script: '', head: [] }
+    const index: Page = { ...page('index'), ...full }
+    delete (index as Partial<Record<'markdown', string>>).markdown
+    finish(root, [{ ...page('usage', { description: 'About "A"' }), ...full }, index])
 
-    write('a.md', '# A\n\nWords')
-    write('dist/a.html', '<html lang="en"><body data-pagefind-body><h1>A</h1><p>Words</p></body></html>')
-    write('dist/index.html', '')
-    write('dist/404.html', '')
-    const pages = [
-      page('a', { description: 'About "A"' }),
-      page('index', { file: 'a.md', markdown: undefined }),
-      page('404', { file: '' }),
-    ]
-
-    await expect(finish(join(root, 'dist'), root, pages)).resolves.toBe(3)
-    expect(read('dist/a.md')).toBe(
-      '---\nurl: https://clawbio.ai/a.md\ndescription: "About \\"A\\""\n---\n# A\n\nWords\n',
+    expect(read('usage.html')).toBe('<br>')
+    expect(read('usage.md')).toMatch(
+      /^---\nurl: https:\/\/clawbio\.ai\/usage\.md\ndescription: "About \\"A\\""\n---\n# /u,
     )
-    expect(read('dist/llms.txt')).toMatch(/^# ClawBio\n\n> .+\n\n## Table of Contents\n\n### Other\n\n- \[a\]/u)
-    expect(read('dist/llms-full.txt')).toBe(read('dist/a.md'))
-    expect(read('dist/sitemap.xml')).toContain('<loc>https://clawbio.ai/a</loc>')
-    expect(existsSync(join(root, 'dist/pagefind/pagefind.js'))).toBe(true)
+    expect(read('llms.txt')).toMatch(/^# ClawBio\n\n> .+\n\n## Table of Contents\n\n### Other\n\n- \[usage\]/u)
+    expect(read('llms-full.txt')).toBe(read('usage.md'))
+    expect(read('sitemap.xml')).toContain('<loc>https://clawbio.ai/usage</loc>')
+    expect(existsSync(join(root, 'docs/assets'))).toBe(true)
   })
 
   it('drops the design tokens that no page, script or stylesheet reads', () => {

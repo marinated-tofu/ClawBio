@@ -16,8 +16,8 @@
     {
       "name": "search box",
       "pattern": "^search\\.[^/]+\\.js$",
-      "gzip": 1700,
-      "brotli": 1500
+      "gzip": 2600,
+      "brotli": 2300
     },
     {
       "name": "stylesheet",

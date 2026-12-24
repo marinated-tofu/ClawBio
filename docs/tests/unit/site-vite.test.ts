@@ -5,18 +5,20 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { builtTheme, siteModule } from '../../scripts/site/theme.ts'
-import { dataModules, iconNames, oneStylesheet, readData, sitePlugins } from '../../scripts/site/vite.ts'
+import { dataModules, oneStylesheet, sitePlugins } from '../../scripts/site/vite.ts'
 
 const THEME = join(import.meta.dirname, '../../node_modules/vitepress/dist/client/theme-default')
 
 type Hook = (...args: unknown[]) => unknown
-const hook = (plugin: Plugin, name: 'load' | 'resolveId' | 'transform'): Hook => plugin[name] as unknown as Hook
+const hook = (plugin: Plugin, name: 'config' | 'load' | 'resolveId' | 'transform'): Hook =>
+  plugin[name] as unknown as Hook
 
 const change = (file: string): unknown =>
   hook(builtTheme(), 'transform')(readFileSync(join(THEME, file), 'utf8'), join(THEME, file))
 
 describe("the theme's parts that only the browser would draw", () => {
   it.each([
+    ['components/VPNavBarHamburger.vue', 'aria-controls="VPNavScreen"'],
     ['components/VPNavScreen.vue', ':hidden="!open"'],
     ['components/VPBackdrop.vue', ':hidden="!show"'],
     ['components/VPLocalNavOutlineDropdown.vue', ':hidden="!open" ref="items"'],
@@ -26,7 +28,7 @@ describe("the theme's parts that only the browser would draw", () => {
     ['components/VPFooter.vue', 'aria-label="Site"'],
     ['components/VPDocFooter.vue', 'aria-label="Edit and browse"'],
     ['components/VPLocalNav.vue', '<nav\n    aria-label="Page menus"'],
-    ['composables/layout.js', 'headers.value = inject(HEADERS, [])'],
+    ['composables/layout.js', 'page.value.headers'],
     ['composables/sidebar.js', '!hasActiveLink$1.value'],
   ])('%s', (file, text) => {
     expect(change(file)).toContain(text)
@@ -56,6 +58,7 @@ describe('the modules of the build', () => {
     const plugin = siteModule()
     const id = hook(plugin, 'resolveId')('@siteData')
 
+    expect(hook(plugin, 'config')()).toMatchObject({ define: { __ALGOLIA__: 'false' } })
     expect(hook(plugin, 'load')(id)).toContain('"title":"ClawBio"')
     expect(hook(plugin, 'resolveId')('vitepress', '/docs/.vitepress/theme/Layout.vue')).toMatch(/client\/index\.js$/u)
     expect(hook(plugin, 'resolveId')('vitepress', '/docs/scripts/site/pages.ts')).toBeNull()
@@ -79,29 +82,20 @@ describe('the modules of the build', () => {
     expect.hasAssertions()
 
     vi.stubEnv('SITE_LIVE_NUMBERS', '0')
-    const data = await readData()
-    const facts = [...data.keys()].find((file) => file.endsWith('site-facts.data.ts'))
-    const load = hook(dataModules(data), 'load')
+    const load = hook(dataModules(), 'load')
+    const facts = await load(join(import.meta.dirname, '../../.vitepress/data/site-facts.data.ts'))
 
-    expect(load(facts)).toMatch(/^export const data = \{.*"stars":\d+/u)
-    expect(load('/other.ts')).toBeNull()
+    expect(facts).toMatch(/^export const data = \{.*"stars":\d+/u)
+    await expect(load('/other.ts')).resolves.toBeNull()
   })
 
-  it('has the icons of the names of its code blocks', async () => {
+  it('has every plugin, the last with the icons of the names in the pages', async () => {
     expect.hasAssertions()
 
-    const [, names] = iconNames(() => '<label data-title="npm">npm</label>')
+    const plugins = sitePlugins('<label data-title="npm">npm</label>')
+    const icons = plugins.at(-1) as unknown as Record<string, Hook>
 
-    await expect((names as unknown as Record<string, Hook>)['buildStart']?.({})).resolves.toBeUndefined()
-  })
-
-  it('has every plugin', async () => {
-    expect.hasAssertions()
-
-    vi.stubEnv('SITE_LIVE_NUMBERS', '0')
-    const plugins = await sitePlugins(() => '')
-
-    expect(plugins.map(({ name }) => name)).toContain('clawbio:built-theme')
-    expect(plugins).toHaveLength(8)
+    expect(plugins).toHaveLength(7)
+    await expect(icons['load']?.('\0virtual:group-icons.css')).resolves.toContain('npm')
   })
 })

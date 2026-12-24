@@ -49,6 +49,7 @@ head:
   - - meta
     - name: 'twitter:image'
       content: 'https://clawbio.ai/img/clawbio-release-v070.png'
+italic: true
 ---
 
 <script setup lang="ts">

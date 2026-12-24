@@ -190,7 +190,7 @@ test.describe('dialog: local search (VPLocalSearchBox)', () => {
     await page.keyboard.press('ArrowDown')
 
     await expect(listbox.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true')
-    await expect(listbox.getByRole('option').first()).toHaveAttribute('aria-selected', 'false')
+    await expect(listbox.getByRole('option').first()).not.toHaveAttribute('aria-selected', 'true')
   })
 
   test('APG combobox: the input is a combobox that points at the listbox and the active option', async ({ page }) => {

@@ -5,20 +5,18 @@
 // list holds the same skills for keyboard and screen reader.
 import { computed, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { withBase } from './with-base.ts'
-import type { ListState } from './data-list.ts'
+import { listState } from './data-list.ts'
 import { layoutOf } from './skills/graph-data.ts'
 import type { GraphSkill, GraphTheme } from './skills/graph-data.ts'
 import { useGraph } from './skills/use-graph.ts'
 
-const { skills, themes, labels, list } = defineProps<{
+const { skills, themes, labels } = defineProps<{
   /** The dots. */
   skills: GraphSkill[]
   /** The groups that colour them. */
   themes: GraphTheme[]
   /** `graph`: its accessible name; `full`, `replay`, `close`: buttons; `works`: "Works with"; `open`: the link. */
   labels: Record<'close' | 'full' | 'graph' | 'open' | 'replay' | 'works', string>
-  /** What the list shows (DataList's `above` slot). */
-  list: ListState
 }>()
 
 const WIDE = { width: 1000, height: 400 }
@@ -30,7 +28,8 @@ const chosen = ref(-1)
 const card = computed(() => skills[chosen.value])
 const neighbours = computed(() => [...(near[chosen.value] ?? [])])
 const themeName = computed(() => themes.find((t) => t.id === card.value?.theme)?.name)
-const shown = computed(() => new Set(list.shown))
+const shown = computed(() => new Set(listState.value?.shown ?? skills.map((s) => s.name)))
+const reading = computed(() => listState.value?.reading)
 const off = (...dots: number[]): boolean => dots.some((i) => !shown.value.has(skills[i]?.name ?? ''))
 const round = (v: number | undefined): number => Math.round((v ?? 0) * 10) / 10
 const names = computed(() =>
@@ -106,7 +105,7 @@ onMounted(fit)
               s.theme,
               {
                 lit: i === chosen || neighbours.includes(i),
-                ring: i === chosen || s.name === list.reading,
+                ring: i === chosen || s.name === reading,
                 off: off(i),
               },
             ]"

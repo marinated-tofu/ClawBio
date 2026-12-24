@@ -1,7 +1,7 @@
 // The workshop slide decks (workshop-slides.html, workshop-gwas-slides.html): one slide at a time,
 // moved by the Prev and Next buttons, the arrow keys and Space, Home and End, or a swipe.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import type { ComputedRef, InjectionKey, Ref } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
 
 export interface SlideDeck {
   /** The shown slide, from 0. */
@@ -14,9 +14,6 @@ export interface SlideDeck {
   /** The progress bar's share, in percent. */
   progress: ComputedRef<number>
 }
-
-/** The shown slide, for the deck's slides (SlideDeck provides it, DeckSlide reads it). */
-export const CURRENT_SLIDE: InjectionKey<Ref<number>> = Symbol('current slide')
 
 /** A swipe moves a slide when the finger travels further than this, in CSS pixels. */
 const SWIPE = 50

@@ -70,8 +70,9 @@ describe('one navigation', () => {
 
   it('puts every page of the site in a section', () => {
     expect(pages.length).toBeGreaterThan(skills.length)
-    // The landing page is the logo's, in no section, as vite.dev's home is; the Benchmarks page is the footer's.
-    expect(pages.filter((p) => sectionOf(tree, p) === undefined)).toStrictEqual(['/index', '/benchmarks/index'])
+    // The landing page is the logo's, in no section, as vite.dev's home is; the Benchmarks page is the footer's
+    // and nothing leads to the 404 page.
+    expect(pages.filter((p) => sectionOf(tree, p) === undefined)).toStrictEqual(['/404', '/index', '/benchmarks/index'])
   })
 
   it('lists only pages the build has', () => {

@@ -94,6 +94,7 @@ const STEPS: Record<string, () => void> = {
   },
   astro: () => {
     step('astro', node, [path.join(SITE, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build'])
+    step('search index', 'npm', ['run', '-s', 'build:search'])
     step('site redirects', node, ['.vitepress/scripts/root-redirects.mts'])
   },
   'agent-files': () => {

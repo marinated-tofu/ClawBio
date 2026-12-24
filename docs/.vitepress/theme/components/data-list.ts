@@ -1,6 +1,7 @@
 // DataList.vue's types and pure helpers: what an item, a column and a filter are, and how the list
 // fills its labels, reads an item's filter values, builds filter options and sorts.
 
+import { shallowRef } from 'vue'
 import { withBase } from './with-base.ts'
 
 type BadgeType = 'tip' | 'info' | 'warning' | 'danger'
@@ -32,6 +33,8 @@ export interface ListState {
   /** The card under the pointer or holding the focus, by id; '' for none. */
   reading: string
 }
+/** The list's state, for a picture of the same items (SkillGraph): nothing until the list has started. */
+export const listState = shallowRef<ListState>()
 
 export interface ListColumn {
   /** `title`, `badge`, `tags`, or a key of the items' cells. */

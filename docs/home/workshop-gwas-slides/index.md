@@ -10,7 +10,7 @@ import Slide from '../../.vitepress/theme/components/deck/Slide.vue'
 import SlideDeck from '../../.vitepress/theme/components/deck/SlideDeck.vue'
 </script>
 
-<SlideDeck :title="$frontmatter.title" :total="18" class="cb-deck--gwas">
+<SlideDeck client:load :title="$frontmatter.title" :total="18" class="cb-deck--gwas">
 
 <Slide :n="0" kind="title" subtitle="From summary statistics to causal variants">Agentic <em>GWAS</em></Slide>
 

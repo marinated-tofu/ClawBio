@@ -2,8 +2,8 @@
 // A workshop slide deck (home/workshop-*.md, `layout: page`): progress bar, slide counter, the
 // slides (default slot, a Slide each) and the Prev and Next buttons, all in the page's <main>
 // (named by the page's title), so the deck's controls sit in a landmark.
-import { provide } from 'vue'
-import { CURRENT_SLIDE, useSlideDeck } from './slide-deck.ts'
+import { useTemplateRef, watch } from 'vue'
+import { useSlideDeck } from './slide-deck.ts'
 import './deck.css'
 
 const { title, total } = defineProps<{
@@ -14,7 +14,12 @@ const { title, total } = defineProps<{
 }>()
 defineSlots<{ default: () => unknown }>()
 const deck = useSlideDeck(total)
-provide(CURRENT_SLIDE, deck.current)
+const slides = useTemplateRef<HTMLElement>('slides')
+watch(deck.current, (shown) => {
+  for (const [i, slide] of (slides.value?.querySelectorAll('.slide') ?? []).entries()) {
+    slide.classList.toggle('active', i === shown)
+  }
+})
 </script>
 
 <template>
@@ -24,7 +29,7 @@ provide(CURRENT_SLIDE, deck.current)
         <svg class="progress" aria-hidden="true"><rect :width="`${deck.progress.value}%`" height="100%" /></svg>
         <div class="counter">{{ deck.counter.value }}</div>
 
-        <div class="deck">
+        <div ref="slides" class="deck">
           <slot />
         </div>
 

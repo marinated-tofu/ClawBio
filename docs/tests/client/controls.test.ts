@@ -1,11 +1,10 @@
 // The theme switch, the code blocks' controls, the tabs, the outline and the small helpers.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { appearance } from '../../site/client/appearance.ts'
-import { codeGroups, codeText, copyButtons } from '../../site/client/code.ts'
-import { announce, lockScroll } from '../../site/client/dom.ts'
-import { current, outline } from '../../site/client/outline.ts'
-import { placeOf, tabs } from '../../site/client/tabs.ts'
-import { forget, frames, get, media, onDocument, press } from './page.ts'
+import { codeBlocks, codeText } from '../../site/client/code.ts'
+import { outline } from '../../site/client/outline.ts'
+import { tabs } from '../../site/client/tabs.ts'
+import { forget, get, press } from './page.ts'
 
 const block = (lines: string, language = 'bash'): string =>
   `<div class="language-${language}"><button class="copy"></button><pre><code>${lines}</code></pre></div>`
@@ -58,6 +57,10 @@ describe('a browser that stores nothing', () => {
 })
 
 describe('code blocks', () => {
+  beforeEach(() => {
+    document.body.innerHTML = ''
+  })
+
   afterEach(forget)
 
   it('copy the lines that a reader wants', () => {
@@ -74,9 +77,8 @@ describe('code blocks', () => {
     vi.useFakeTimers()
     const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue()
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    document.body.innerHTML = `${block('ls')}<p>x</p>`
-    await onDocument(copyButtons)
-    get('p').click()
+    document.body.innerHTML = `${block('ls')}<output id="cb-status"></output>`
+    codeBlocks()
     get('.copy').click()
     await vi.advanceTimersByTimeAsync(10)
 
@@ -96,13 +98,10 @@ describe('code blocks', () => {
     expect(get('#cb-status').textContent).toBe('The browser did not allow the copy')
   })
 
-  it('show the chosen version of a group', async () => {
-    expect.hasAssertions()
-
-    document.body.innerHTML = `<input id="other"><div class="vp-code-group"><div class="tabs"><input type="radio"><input type="radio" id="two"></div>
+  it('show the chosen version of a group', () => {
+    document.body.innerHTML = `<div class="vp-code-group"><div class="tabs"><input type="radio"><input type="radio" id="two"></div>
       <div class="blocks"><div class="active">1</div><div id="b">2</div></div></div>`
-    await onDocument(codeGroups)
-    get('#other').dispatchEvent(new Event('change', { bubbles: true }))
+    codeBlocks()
     get('#two').dispatchEvent(new Event('change', { bubbles: true }))
 
     expect([...document.querySelectorAll('.blocks > .active')].map((el) => el.id)).toStrictEqual(['b'])
@@ -143,88 +142,66 @@ describe('tabs', () => {
 
     press('Home', {}, get('#zC'))
     press('x', {}, get('#zA'))
-    get('.plugin-tabs [role=tablist]').click()
 
     expect(open()).toStrictEqual(['xA', 'yA', 'zA'])
-    expect([placeOf('End', 0, 3), placeOf('ArrowRight', 2, 3), placeOf('Tab', 0, 3)]).toStrictEqual([2, 0, undefined])
+
+    press('End', {}, get('#zA'))
+
+    expect(open()).toContain('zC')
+
+    press('ArrowRight', {}, get('#zC'))
+
+    expect(open()).toContain('zA')
   })
 
   it('open the first one when what the browser remembers is of no use', () => {
-    localStorage.setItem('vitepress:tabsSharedState', 'not JSON')
-    tabs()
-    localStorage.setItem('vitepress:tabsSharedState', '{"agent":"Gone","other":1}')
+    localStorage.setItem('clawbio:tabs:agent', 'Gone')
     tabs()
 
     expect(open()).toStrictEqual(['xA', 'yA', 'zA'])
   })
 })
+
+/** The marked entry of the list; scrolls so far, with the second heading that far under the window's edge. */
+const active = (): Element | null => document.querySelector('.outline-link.active')
+const at = (y: number, below: number): void => {
+  vi.stubGlobal('scrollY', y)
+  get('#c').getBoundingClientRect = () => new DOMRect(0, below)
+  dispatchEvent(new Event('scroll'))
+}
 
 describe('the list of headings', () => {
   afterEach(forget)
 
-  it('names the heading that the reader is at', () => {
-    const places = [
-      { id: 'a', top: 100 },
-      { id: 'b', top: 500 },
-    ]
-
-    expect([current(places, 0, false), current(places, 50, false)]).toStrictEqual([undefined, undefined])
-    expect([current(places, 120, false), current(places, 120, true)]).toStrictEqual(['a', 'b'])
-  })
-
-  it('marks it, and follows it', () => {
-    frames()
-    const query = media(true)
-    document.body.innerHTML = `<div class="VPDocAsideOutline"><div class="outline-marker"></div><div class="outline-title"></div>
-      <a class="outline-link" href="#a">A</a><a class="outline-link" href="#gone">B</a></div><h2 id="a">A</h2>`
+  it('marks the heading that the reader is at, and follows it', () => {
+    document.body.innerHTML = `<div class="aside-container"><div class="VPDocAsideOutline"><div class="outline-marker"></div>
+      <a class="outline-link" href="#a">A</a><a class="outline-link" href="#gone">B</a><a class="outline-link" href="#c">C</a></div></div>
+      <h2 id="a">A</h2><h2 id="c">C</h2>`
+    const [first, , last] = document.querySelectorAll('.outline-link')
+    vi.stubGlobal('scrollY', 0)
+    vi.stubGlobal('innerHeight', 100)
+    Object.defineProperty(document.documentElement, 'scrollHeight', { value: 1000, configurable: true })
+    HTMLElement.prototype.checkVisibility = () => true
     const seen = vi.spyOn(Element.prototype, 'scrollIntoView')
     outline()
-    vi.stubGlobal('scrollY', 5)
-    dispatchEvent(new Event('scroll'))
+    at(5, 500)
 
-    expect(get('.outline-link').classList.contains('active')).toBe(true)
+    expect(active()).toBe(first)
     expect(get('.outline-marker').style.opacity).toBe('1')
-    expect(seen).toHaveBeenCalledExactlyOnceWith({ block: 'nearest', behavior: 'auto' })
+    expect(seen).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' })
 
-    vi.stubGlobal('scrollY', 0)
-    dispatchEvent(new Event('scroll'))
+    at(50, 4)
 
-    expect(document.querySelector('.outline-link.active')).toBeNull()
+    expect(active()).toBe(last)
 
-    query.change(false)
-    dispatchEvent(new Event('scroll'))
+    at(5, 500)
+    at(900, 500)
 
+    expect(active()).toBe(last)
+
+    at(0, 500)
+
+    expect(active()).toBeNull()
     expect(get('.outline-marker').style.opacity).toBe('0')
-  })
-
-  it('is not on every page', () => {
-    document.body.innerHTML = '<div class="VPDocAsideOutline"><div class="outline-marker"></div></div>'
-
-    expect(() => {
-      outline()
-    }).not.toThrow()
-  })
-})
-
-describe('helpers', () => {
-  afterEach(forget)
-
-  it('keep the room of the scrollbar while the page is locked', () => {
-    vi.stubGlobal('innerWidth', 5000)
-    lockScroll(true)
-
-    expect(document.documentElement.style.scrollbarGutter).toBe('stable')
-
-    lockScroll(false)
-
-    expect(document.documentElement.style.scrollbarGutter).toBe('')
-  })
-
-  it('say things in one status region', () => {
-    document.body.innerHTML = ''
-    announce('One')
-    announce('Two')
-
-    expect([...document.querySelectorAll('[role=status]')].map((el) => el.textContent)).toStrictEqual(['Two'])
   })
 })

@@ -7,7 +7,7 @@
   // tests, and the linters', formatter's and test runner's config files.
   "entry": [
     // Named by path: Astro's Vue integration loads app.ts, scripts/site/theme.ts imports keys.ts into the
-    // theme, and every page that scripts/site/template.ts writes uses the layout.
+    // theme, and every page that scripts/site/compile.ts writes uses the layout.
     "site/theme/app.ts",
     "site/layouts/Page.astro",
     ".vitepress/scripts/*.{mts,mjs}",

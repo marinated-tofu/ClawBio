@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // A picture that stays put while its story scrolls past: each step has its words and, if it wants,
-// a number, and the picture (the slot) is told which step is being read. The steps say everything
+// a number, and the picture is told which step is being read. The steps say everything
 // the picture shows, so a screen reader hears only them. All words come from the page's Markdown.
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import DrugRule from './DrugRule.vue'
+import NotebookField from './NotebookField.vue'
+import type { Rule } from './DrugRule.vue'
 
 export interface Step {
   /** A large number or a few words. */
@@ -12,11 +15,12 @@ export interface Step {
   note?: string
 }
 
-const { steps } = defineProps<{
+const { steps, picture } = defineProps<{
   /** The story, a step at a time. */
   steps: readonly Step[]
+  /** What it is told with: a medicine's rule, or a study's notebooks. */
+  picture: Rule | { left: readonly number[]; labels: { going: string; lost: string } }
 }>()
-defineSlots<{ default: (props: { step: number }) => unknown }>()
 
 const items = useTemplateRef<HTMLElement[]>('items')
 const step = ref(0)
@@ -45,7 +49,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="scene">
-    <div class="stage" aria-hidden="true"><slot :step="step" /></div>
+    <div class="stage" aria-hidden="true">
+      <NotebookField v-if="'left' in picture" v-bind="picture" :step="step" />
+      <DrugRule v-else :rule="picture" :step="step" />
+    </div>
     <ol>
       <li v-for="(s, i) in steps" :key="s.figure" ref="items" :class="{ on: i === step }">
         <!-- A number begins its sentence; words are a heading over theirs. -->

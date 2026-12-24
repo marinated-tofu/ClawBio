@@ -22,28 +22,15 @@ herd:
 ---
 
 <script setup lang="ts">
-import { defineAsyncComponent, hydrateOnIdle, hydrateOnVisible, ref } from 'vue'
 import ContributorHerd from '../.vitepress/theme/components/ContributorHerd.vue'
+import EventTrail from '../.vitepress/theme/components/EventTrail.vue'
+import HatchRex from '../.vitepress/theme/components/HatchRex.vue'
+import PixelCards from '../.vitepress/theme/components/PixelCards.vue'
+import RexCrowd from '../.vitepress/theme/components/RexCrowd.vue'
 import { DINOS } from '../.vitepress/theme/components/community/dinos.ts'
 import { n } from '../.vitepress/data/home-facts.ts'
 import { people, source } from '../.vitepress/data/people.ts'
 
-// The parts below the first screen take over their HTML as they come near it, so the herd starts sooner.
-// The egg does so at once when it remembers a rex, which joins the herd.
-const remembers = (): boolean => {
-  try {
-    return localStorage.getItem('cb-rex') !== null
-  } catch {
-    return false
-  }
-}
-const hydrate = hydrateOnVisible({ rootMargin: '300px' })
-const EventTrail = defineAsyncComponent({ loader: () => import('../.vitepress/theme/components/EventTrail.vue'), hydrate })
-const PixelCards = defineAsyncComponent({ loader: () => import('../.vitepress/theme/components/PixelCards.vue'), hydrate })
-const RexCrowd = defineAsyncComponent({ loader: () => import('../.vitepress/theme/components/RexCrowd.vue'), hydrate })
-const HatchRex = defineAsyncComponent({ loader: () => import('../.vitepress/theme/components/HatchRex.vue'), hydrate: (start, each) => (remembers() ? hydrateOnIdle() : hydrate)(start, each) })
-
-const guest = ref()
 const deck = (name: string): string => `/docs/presentations/${name}/index.html`
 const colab = (name: string): string => `https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/${name}.ipynb`
 const photo = (name: string): string => `/docs/assets/images/community/${name}.webp`
@@ -177,10 +164,12 @@ const hatchery = {
   someone: 'Your rex',
   egg: 'An egg',
   shell: 'A {kind} standing in its broken shell',
+  hello: 'Hi all, I\'m {name}.',
+  hatched: 'I just hatched a {kind} on the community page.',
 }
 </script>
 
-<ContributorHerd :people="people" :labels="$frontmatter.herd" :guest="guest">
+<ContributorHerd :people="people" :labels="$frontmatter.herd" client:load>
 
 # Every rex here is a person
 
@@ -202,7 +191,7 @@ Together they built ClawBio. Say hello on Slack, meet us at a hackathon, or hatc
 
 Follow the rex from the first hackathon in London to the latest in Doha.
 
-<EventTrail :stops="events" :labels="trail" />
+<EventTrail client:visible="{ rootMargin: '600px' }" :stops="events" :labels="trail" />
 
 No event is listed right now. New ones appear on the Luma calendar first.
 
@@ -213,7 +202,7 @@ No event is listed right now. New ones appear on the Luma calendar first.
 
 232 people registered to be in the room in Doha. Here they are, one small rex each, grouped by job title. You don't have to be a programmer.
 
-<RexCrowd :groups="crowd" />
+<RexCrowd client:visible="{ rootMargin: '600px' }" :groups="crowd" />
 
 Doha hackathon registrations on Luma, 4 Dec 2026, from [the opening talk](/presentations/doha-hackathon-2026/index.html). Another 95 registered online.
 
@@ -254,7 +243,7 @@ The herd at the top is GitHub's list of contributors ({{ source }}), with the AI
 
 Give it a name, pick a species and a colour, and it joins the herd in your browser.
 
-<HatchRex :labels="hatchery" @hatched="guest = $event">
+<HatchRex client:idle :labels="hatchery">
 
 [Commit on GitHub to join for real](https://github.com/ClawBio/ClawBio){.md-button .md-button--primary}
 
@@ -268,9 +257,9 @@ The docs also cover how ClawBio is run: [governance](./governance), [maintainers
 
 Contributors, skill authors and the people running the hackathons are in one workspace. Ask a question, share a skill or find a team. Here is a first message, if you want one.
 
-```text-vue
-Hi all, I'm {{ guest ? guest.name : '...' }}.
-{{ guest ? `I just hatched a ${guest.dino.name} on the community page.` : 'I found you on the community page.' }}
+```text
+Hi all, I'm ....
+I found you on the community page.
 I'd like to work on ...
 ```
 

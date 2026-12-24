@@ -63,10 +63,10 @@ describe('root URLs', () => {
     expect(lost).toStrictEqual([])
   })
 
-  it('lists every page of home/', () => {
+  it('lists every page of home/ but the 404 page, which has no address', () => {
     const listed = new Set(urls.map((entry) => entry[2]))
 
-    expect(globSync('home/**/*.md', { cwd: SITE }).filter((page) => !listed.has(page))).toStrictEqual([])
+    expect(globSync('home/**/*.md', { cwd: SITE }).filter((page) => !listed.has(page))).toStrictEqual(['home/404.md'])
   })
 
   it('writes a redirect stub only for the redirect entries', () => {

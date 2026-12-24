@@ -1,38 +1,14 @@
 // The parts of a built page that site/client/ works, as the theme draws them, and what happy-dom lacks.
 import { vi } from 'vitest'
 
-/** Media queries by their text; `change` tells who listens. */
-export interface Media {
-  matches: boolean
-  change: (matches: boolean) => void
-}
-
 /** Stands in for matchMedia; every query answers the same. */
-export function media(matches: boolean): Media {
-  const listeners: ((event: { matches: boolean }) => void)[] = []
-  const query = {
-    matches,
-    addEventListener: (_: string, run: (event: { matches: boolean }) => void) => listeners.push(run),
-  }
-  vi.stubGlobal('matchMedia', () => query)
-  return {
-    matches,
-    change: (now) => {
-      query.matches = now
-      for (const run of listeners) {
-        run({ matches: now })
-      }
-    },
-  }
+export function media(matches: boolean): void {
+  vi.stubGlobal('matchMedia', () => ({ matches }))
 }
 
-/** Runs animation frames at once, and tells every ResizeObserver when `resize` is called. */
-export function frames(): { resize: () => void } {
+/** Tells every ResizeObserver when what it returns is called. */
+export function resizer(): () => void {
   const watching: (() => void)[] = []
-  vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
-    run()
-    return 0
-  })
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -42,22 +18,29 @@ export function frames(): { resize: () => void } {
       }
     },
   )
-  return {
-    resize: () => {
-      for (const report of watching) {
-        report()
-      }
-    },
+  return () => {
+    for (const report of watching) {
+      report()
+    }
   }
 }
 
 /** The element of a selector; a test without it is wrong. */
-export function get(selector: string): HTMLElement {
-  const el = document.querySelector<HTMLElement>(selector)
+export function get(selector: string, root: ParentNode = document): HTMLElement {
+  const el = root.querySelector<HTMLElement>(selector)
   if (el === null) {
     throw new Error(`No ${selector}`)
   }
   return el
+}
+
+/** Gives elements a size, which happy-dom has none of. */
+export function size(selector: string, width: number): void {
+  for (const el of document.querySelectorAll(selector)) {
+    for (const name of ['offsetWidth', 'clientWidth']) {
+      Object.defineProperty(el, name, { value: width, configurable: true })
+    }
+  }
 }
 
 let listeners = new AbortController()
@@ -82,6 +65,7 @@ export function forget(): void {
   listeners.abort()
   listeners = new AbortController()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   localStorage.clear()
   sessionStorage.clear()
   document.documentElement.className = ''

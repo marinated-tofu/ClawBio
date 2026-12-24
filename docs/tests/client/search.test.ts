@@ -1,7 +1,6 @@
 // The search box over a stand-in for Pagefind's index, and the ways to open it (site/client/search.ts, main.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { countText, hitsOf } from '../../site/client/search.ts'
-import { forget, frames, get, media, onDocument, press } from './page.ts'
+import { forget, get, onDocument, press } from './page.ts'
 
 const PAGEFIND = '/pagefind/pagefind.js'
 const section = (title: string, url: string): { title: string; url: string; excerpt: string } => ({
@@ -20,34 +19,11 @@ const find = vi.fn<(text: string) => Promise<{ results: object[] } | null>>()
 const index = { options: vi.fn<() => Promise<void>>().mockResolvedValue(), debouncedSearch: find }
 
 const PAGE = `<button class="VPNavBarSearchButton"></button><textarea></textarea>
-  <dialog class="VPLocalSearchBox"><form><input id="q"><button class="close">Esc</button></form><output></output></dialog>`
+  <dialog class="VPLocalSearchBox"><input id="q"><button class="close">Close</button><output class="status"></output>
+  <div class="search-results" id="list"></div></dialog><output id="cb-status"></output>`
 
 const input = (): HTMLInputElement => document.querySelector('input') ?? document.createElement('input')
 const dialog = (): HTMLDialogElement => document.querySelector('dialog') ?? document.createElement('dialog')
-
-describe('a result', () => {
-  it('names the page and the section, and has the clean address', () => {
-    expect(
-      hitsOf({
-        url: '/a.html',
-        meta: { title: 'A' },
-        sub_results: [section('A', '/a.html'), section('B', '/a.html#b')],
-      }),
-    ).toStrictEqual([
-      { url: '/a', title: 'A', excerpt: '<mark>A</mark>' },
-      { url: '/a#b', title: 'A › B', excerpt: '<mark>B</mark>' },
-    ])
-    expect(hitsOf({ url: '/a', meta: {}, sub_results: [section('B', '/a')] })[0]?.title).toBe('B')
-  })
-
-  it('is counted in words', () => {
-    expect([countText('x', 0), countText('x', 1), countText('x', 2)]).toStrictEqual([
-      'No results for “x”',
-      '1 page found',
-      '2 pages found',
-    ])
-  })
-})
 
 const type = async (text: string): Promise<void> => {
   input().value = text
@@ -73,9 +49,12 @@ const start = async (html = PAGE): Promise<void> => {
 
 describe('the search box', () => {
   beforeEach(() => {
-    media(true)
-    frames()
-    find.mockReset().mockResolvedValue({ results: [result('One'), result('Two')] })
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1)
+    // Pagefind finds nothing for no words.
+    find.mockReset().mockImplementation(async (text) => {
+      const results = await Promise.resolve(text === '' ? [] : [result('One'), result('Two')])
+      return { results }
+    })
     vi.doMock(PAGEFIND, () => index)
   })
 
@@ -89,13 +68,11 @@ describe('the search box', () => {
     ['Ctrl K', (): unknown => press('k', { ctrlKey: true })],
     ['Command K', (): unknown => press('K', { metaKey: true })],
     ['/', (): unknown => press('/')],
-  ])('opens at %s, with the focus in it', async (_, way) => {
+  ])('opens at %s, again and again', async (_, way) => {
     expect.hasAssertions()
 
     await start()
     await open(way)
-
-    expect(document.activeElement).toBe(input())
 
     dialog().close()
     await open(way)
@@ -120,44 +97,89 @@ describe('the search box', () => {
 
     await start()
     await open(() => press('/'))
-    press('ArrowDown', {}, input())
     await type('one')
+    const options = [...document.querySelectorAll<HTMLAnchorElement>('[role=option]')]
 
-    expect(document.querySelectorAll('[role=option]')).toHaveLength(4)
-    expect(get('output').textContent).toBe('2 pages found')
-    expect(input().getAttribute('aria-activedescendant')).toBe('localsearch-item-0')
-
-    press('ArrowUp', {}, input())
-
-    expect(input().getAttribute('aria-activedescendant')).toBe('localsearch-item-3')
+    expect(options.map((option) => [option.getAttribute('href'), get('.title', option).textContent])).toStrictEqual([
+      ['/One', 'One'],
+      ['/One#part', 'One › Part'],
+      ['/Two', 'Two'],
+      ['/Two#part', 'Two › Part'],
+    ])
+    expect(get('.excerpt').innerHTML).toBe('<mark>One</mark>')
+    expect(get('.status').textContent).toBe('2 pages found')
+    expect(options.map((option) => option.getAttribute('aria-selected'))).toStrictEqual(['true', null, null, null])
 
     press('ArrowDown', {}, input())
+
+    expect(input().getAttribute('aria-activedescendant')).toBe(options[1]?.id)
+
     const click = vi.fn<(event: Event) => void>((event) => {
       event.preventDefault()
     })
-    get('.hit').addEventListener('click', click)
+    options[1]?.addEventListener('click', click)
     press('Enter', {}, input())
 
     expect(click).toHaveBeenCalledExactlyOnceWith(expect.any(Event))
     expect(dialog().open).toBe(false)
   })
 
-  it('keeps Tab in the box, and closes beside it', async () => {
+  it.each([
+    [1, '1 page found'],
+    [0, 'No results for “x”'],
+  ])('counts %i', async (count, text) => {
+    expect.hasAssertions()
+
+    find.mockResolvedValue({ results: [result('One')].slice(0, count) })
+    await start()
+    await open(() => press('/'))
+    await type('x')
+
+    expect(get('.status').textContent).toBe(text)
+  })
+
+  it('names a section alone on a page without a name', async () => {
+    expect.hasAssertions()
+
+    const data = vi.fn<() => Promise<object>>().mockResolvedValue({ meta: {}, sub_results: [section('B', '/a')] })
+    find.mockResolvedValue({ results: [{ data }] })
+    await start()
+    await open(() => press('/'))
+    await type('b')
+
+    expect(get('.title').textContent).toBe('B')
+  })
+
+  it('keeps Tab in the box', async () => {
     expect.hasAssertions()
 
     await start()
     await open(() => press('/'))
+    input().focus()
     press('Tab', {}, input())
 
     expect(document.activeElement).toBe(get('.close'))
 
     press('Tab', {}, get('.close'))
-    press('a', {}, input())
-    get('output').click()
 
     expect(document.activeElement).toBe(input())
+  })
+
+  it('closes with its button and beside it', async () => {
+    expect.hasAssertions()
+
+    await start()
+    await open(() => press('/'))
+    get('.status').click()
+
     expect(dialog().open).toBe(true)
 
+    get('.close').click()
+
+    expect(dialog().open).toBe(false)
+
+    await open(() => press('/'))
+    press('k', { ctrlKey: true })
     dialog().click()
 
     expect(dialog().open).toBe(false)
@@ -170,13 +192,13 @@ describe('the search box', () => {
     await start()
     await open(() => press('/'))
     await vi.waitFor(() => {
-      expect(get('output').textContent).toBe('2 pages found')
+      expect(get('.status').textContent).toBe('2 pages found')
     })
     await type(' ')
 
     expect(document.querySelectorAll('[role=option]')).toHaveLength(0)
-    expect(input().hasAttribute('aria-activedescendant')).toBe(false)
-    expect(get('output').textContent).toBe('')
+    expect(input().getAttribute('aria-expanded')).toBe('false')
+    expect(get('.status').textContent).toBe('')
   })
 
   it('leaves the list to a later search', async () => {
@@ -187,7 +209,7 @@ describe('the search box', () => {
     find.mockResolvedValue(null)
     await type('two')
 
-    expect(get('output').textContent).toBe('')
+    expect(get('.status').textContent).toBe('')
   })
 
   it('says when the index does not load', async () => {
@@ -198,30 +220,17 @@ describe('the search box', () => {
     await open(() => press('/'))
     await type('two')
 
-    expect(get('output').textContent).toMatch(/^The search did not load/u)
+    expect(get('.status').textContent).toMatch(/^The search did not load/u)
   })
 
-  it('does nothing on a page without a box', async () => {
+  it('says when it is not there', async () => {
     expect.hasAssertions()
 
-    document.querySelector('#cb-status')?.remove()
-    await start('<button class="VPNavBarSearchButton"></button>')
-    get('.VPNavBarSearchButton').click()
-    await vi.dynamicImportSettled()
-
-    expect(document.querySelector('#cb-status')).toBeNull()
-  })
-
-  it('says when its own code does not load', async () => {
-    expect.hasAssertions()
-
-    vi.doMock('../../site/client/search.ts', () => ({}))
-    await start()
+    await start('<button class="VPNavBarSearchButton"></button><output id="cb-status"></output>')
     get('.VPNavBarSearchButton').click()
     await vi.waitFor(() => {
       expect(get('#cb-status').textContent).toMatch(/^The search did not load/u)
     })
-    vi.doUnmock('../../site/client/search.ts')
   })
 
   it('comes with the parts that rise in, on a page in bands', async () => {

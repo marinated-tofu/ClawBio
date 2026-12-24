@@ -81,8 +81,8 @@ Search ClawBio skills by name, scientific task or keyword. Each card links to it
 
 <DataList client:load :items="items" :labels="labels" :view="view">
 
-<template #above="list">
-<SkillGraph :skills="graph" :themes="skillGraph.themes" :labels="graphLabels" :list="list" />
+<template #above>
+<SkillGraph client:load :skills="graph" :themes="skillGraph.themes" :labels="graphLabels" />
 </template>
 
 <template #empty>

@@ -36,6 +36,7 @@ head:
   - - link
     - rel: canonical
       href: 'https://clawbio.ai/definitions/'
+italic: true
 ---
 
 <Badge type="tip" text="Reference definition" />

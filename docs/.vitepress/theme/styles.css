@@ -135,8 +135,19 @@
 }
 
 /* The parts of the page that wait for their button (site/client/). */
-#app [hidden] {
+#app [hidden],
+.overflow-items:not(:has(> :not([hidden]))) {
   display: none;
+}
+
+/* Behind an open menu or search box the page stays where it is, also when its scrollbar goes. */
+:root:has(.hamburger.open, .VPLocalNav .open, .VPLocalSearchBox[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.aside-container {
+  scroll-behavior: smooth;
 }
 
 /* What closes the open sidebar: all that is left of the page beside it. */
@@ -153,17 +164,13 @@
 }
 
 /* The search's results, which site/client/search.ts makes. */
-.search-results {
+.search-results:not(:empty) {
   display: grid;
   gap: var(--cb-space-8);
   margin-top: var(--cb-space-12);
 }
 
-.search-results:empty {
-  display: none;
-}
-
-.search-results .hit {
+.hit {
   display: block;
   padding: var(--cb-space-8) var(--cb-space-12);
   border: var(--cb-border-width) solid var(--cb-border);
@@ -171,21 +178,21 @@
   scroll-margin: var(--cb-space-16);
 }
 
-.search-results [aria-selected='true'] .hit {
+.hit[aria-selected='true'] {
   border-color: var(--cb-accent);
 }
 
-.search-results .title {
+.hit .title {
   font-weight: var(--cb-weight-title);
 }
 
-.search-results .excerpt {
+.hit .excerpt {
   margin-top: var(--cb-space-4);
   font-size: var(--cb-font-size-13);
   color: var(--cb-text-body);
 }
 
-.search-results mark {
+.hit mark {
   background: var(--vp-local-search-highlight-bg);
   color: var(--vp-local-search-highlight-text);
 }

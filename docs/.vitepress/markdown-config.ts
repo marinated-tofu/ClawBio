@@ -120,6 +120,8 @@ export const siteMarkdown = (): Promise<MarkdownRenderer> =>
           },
         },
       ],
+      // The headings that the lists "On this page" show.
+      headers: { level: [2, 3] },
       config: configure,
     },
     base,

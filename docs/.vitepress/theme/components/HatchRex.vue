@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // Hatch a rex: a name, a species and a colour, and the egg cracks open. The page puts the hatched
-// rex in its herd (`hatched`), and the browser remembers it. The default slot is what comes next,
+// rex in its herd (guest.ts), and the browser remembers it. The default slot is what comes next,
 // shown once it has hatched. All words come from the page's Markdown.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PixelRex from './PixelRex.vue'
 import { DINOS } from './community/dinos.ts'
 import { EGG, SHELL, SPOTS, standing } from './community/egg.ts'
-import { INKS } from './community/guest.ts'
+import { INKS, visitor } from './community/guest.ts'
 import type { Guest, Ink } from './community/guest.ts'
 
 const { labels } = defineProps<{
@@ -26,9 +26,11 @@ const { labels } = defineProps<{
     someone: string
     egg: string
     shell: string
+    /** The message's first two lines. */
+    hello: string
+    hatched: string
   }
 }>()
-const emit = defineEmits<{ hatched: [guest: Guest | undefined] }>()
 defineSlots<{ default?: () => unknown }>()
 const STORE = 'cb-rex'
 /** How long the egg shakes before it opens (ms). */
@@ -44,6 +46,14 @@ const guest = computed((): Guest => ({ name: name.value.trim() || labels.someone
 const say = (text: string): string => text.replace('{name}', guest.value.name).replace('{kind}', guest.value.dino.name)
 let timer: ReturnType<typeof setTimeout> | undefined
 
+/** Puts the rex in the herd, and its name in the first message for Slack that the page suggests. */
+function join(): void {
+  visitor.value = guest.value
+  const lines = document.querySelectorAll('.cb-call pre .line')
+  for (const [i, text] of [labels.hello, labels.hatched].entries()) {
+    lines[i]?.replaceChildren(say(text))
+  }
+}
 function save(): void {
   try {
     localStorage.setItem(
@@ -65,7 +75,7 @@ function pick(change: () => void): void {
 function open(): void {
   state.value = 'out'
   save()
-  emit('hatched', guest.value)
+  join()
 }
 function hatch(): void {
   if (state.value !== 'cracking') {
@@ -84,7 +94,7 @@ onMounted(() => {
       ink.value = colour
       if (kept['out'] === true) {
         state.value = 'out'
-        emit('hatched', guest.value)
+        join()
       }
     }
   } catch {

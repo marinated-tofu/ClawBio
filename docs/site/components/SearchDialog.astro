@@ -1,7 +1,7 @@
 {/* The search box: in every page, closed. site/client/search.ts opens it and lists what Pagefind finds. */}
 
 <dialog aria-label="Search" aria-modal="true" class="VPLocalSearchBox">
-  <form class="bar" method="dialog">
+  <div class="bar">
     <label for="localsearch-input">
       <span aria-hidden="true" class="vpi-search icon"></span>
       <span class="beside">Search</span>
@@ -11,16 +11,16 @@
       autocomplete="off"
       enterkeyhint="go"
       id="localsearch-input"
-      maxlength="64"
       placeholder="Search"
       spellcheck="false"
       type="text"
     />
-    <button aria-label="Close search" class="close" type="submit">
+    <button aria-label="Close search" class="close" type="button">
       Close
     </button>
-  </form>
+  </div>
   <output class="status"></output>
+  <div class="search-results" id="localsearch-list"></div>
 </dialog>
 
 <style>
@@ -68,14 +68,10 @@
     color: var(--cb-text-muted);
   }
 
-  .status {
+  .status:not(:empty) {
     display: block;
     margin: var(--cb-space-12) var(--cb-space-4) 0;
     font-size: var(--cb-font-size-13);
     color: var(--cb-text-muted);
-  }
-
-  .status:empty {
-    display: none;
   }
 </style>

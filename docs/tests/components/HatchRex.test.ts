@@ -4,6 +4,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import HatchRex from '../../.vitepress/theme/components/HatchRex.vue'
 import { DINOS } from '../../.vitepress/theme/components/community/dinos.ts'
+import { visitor } from '../../.vitepress/theme/components/community/guest.ts'
 import { browser, violations } from './browser.ts'
 
 const labels = {
@@ -21,6 +22,8 @@ const labels = {
   someone: 'Someone',
   egg: 'An egg',
   shell: 'A {kind}',
+  hello: 'Hi, I am {name}',
+  hatched: 'I hatched a {kind}',
 }
 const hatchery = (): VueWrapper =>
   mount(HatchRex, { props: { labels }, slots: { default: 'What next' }, attachTo: document.body })
@@ -30,6 +33,7 @@ describe('hatch a rex', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     localStorage.clear()
+    visitor.value = undefined
   })
 
   afterEach(() => {
@@ -43,6 +47,7 @@ describe('hatch a rex', () => {
     expect.hasAssertions()
 
     browser()
+    document.body.innerHTML = '<div class="cb-call"><pre><i class="line">Hi</i><i class="line">I</i></pre></div>'
     const w = hatchery()
 
     expect(says(w)).toBe('Waiting')
@@ -61,7 +66,11 @@ describe('hatch a rex', () => {
 
     expect(says(w)).toBe('Ada the Brachiosaurus is here. See')
     expect(w.text()).toContain('What next')
-    expect(w.emitted('hatched')).toStrictEqual([[{ name: 'Ada', dino: DINOS[2], ink: 'blue' }]])
+    expect(visitor.value).toStrictEqual({ name: 'Ada', dino: DINOS[2], ink: 'blue' })
+    expect([...document.querySelectorAll('.line')].map((line) => line.textContent)).toStrictEqual([
+      'Hi, I am Ada',
+      'I hatched a Brachiosaurus',
+    ])
     expect(w.get('.nest svg').attributes('aria-label')).toBe('A Brachiosaurus')
   })
 
@@ -77,7 +86,7 @@ describe('hatch a rex', () => {
     await w.vm.$nextTick()
 
     expect(says(w)).toBe('Someone the Triceratops is here. See')
-    expect(w.emitted('hatched')).toHaveLength(1)
+    expect(visitor.value?.name).toBe('Someone')
 
     await w.findAll('.colour')[1]?.trigger('click')
 

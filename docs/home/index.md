@@ -155,8 +155,6 @@ import InstallBar from '../.vitepress/theme/components/InstallBar.vue'
 import HelixHero from '../.vitepress/theme/components/HelixHero.vue'
 import ContributorHerd from '../.vitepress/theme/components/ContributorHerd.vue'
 import ContributorRace from '../.vitepress/theme/components/ContributorRace.vue'
-import DrugRule from '../.vitepress/theme/components/DrugRule.vue'
-import NotebookField from '../.vitepress/theme/components/NotebookField.vue'
 import PixelCards from '../.vitepress/theme/components/PixelCards.vue'
 import SameAnswer from '../.vitepress/theme/components/SameAnswer.vue'
 import ScrollScene from '../.vitepress/theme/components/ScrollScene.vue'
@@ -226,9 +224,7 @@ Try one immediately, without your own files.
 
 Researchers re-ran the code behind published biomedical papers. Only 4 in 100 gave the same results.
 
-<ScrollScene client:visible="{ rootMargin: '600px' }" :steps="$frontmatter.broken.steps" v-slot="{ step }">
-<NotebookField :left="$frontmatter.broken.left" :step="step" :labels="$frontmatter.broken.labels" />
-</ScrollScene>
+<ScrollScene client:visible="{ rootMargin: '600px' }" :steps="$frontmatter.broken.steps" :picture="{ left: $frontmatter.broken.left, labels: $frontmatter.broken.labels }" />
 
 Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigascience/giad113). It tested 22,578 Jupyter notebooks from biomedical papers, shown here per 100 and rounded.
 
@@ -244,9 +240,7 @@ Tested with [PharmGx Reporter](/docs/skills/pharmgx-reporter) on 23 Dec 2026, us
 
 ClawBio skills are domain experts' proven pipelines.
 
-<ScrollScene client:visible="{ rootMargin: '600px' }" :steps="$frontmatter.rule.steps" v-slot="{ step }">
-<DrugRule :rule="$frontmatter.rule" :step="step" />
-</ScrollScene>
+<ScrollScene client:visible="{ rootMargin: '600px' }" :steps="$frontmatter.rule.steps" :picture="$frontmatter.rule" />
 
 Source: [CPIC guideline for CYP2C19 and clopidogrel, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9287492/).
 

@@ -1,129 +1,48 @@
-// The top bar: what fits in it, its "More options" menu, its line and the skip link (site/client/top-bar.ts).
+// The top bar: what fits in it, its line, and the bar under it (site/client/top-bar.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fit, skipLink, topBar, topOfPage } from '../../site/client/top-bar.ts'
-import { forget, frames, get, media, onDocument, press } from './page.ts'
+import { topBar } from '../../site/client/top-bar.ts'
+import { forget, get, media, resizer, size } from './page.ts'
 
-const size = (selector: string, width: number): void => {
-  for (const el of document.querySelectorAll(selector)) {
-    Object.defineProperty(el, 'offsetWidth', { value: width, configurable: true })
-    Object.defineProperty(el, 'clientWidth', { value: width, configurable: true })
-  }
-}
-
-const point = (type: string, on: HTMLElement, pointerType = 'mouse'): void => {
-  on.dispatchEvent(new PointerEvent(type, { pointerType, bubbles: true }))
-}
-
-describe('what fits', () => {
-  const bar = { items: [100, 100, 100], appearance: 50, social: 50, more: 40 }
-
-  it.each([
-    ['everything, without the menu', 400, { items: 3, appearance: true, social: true }],
-    ['all but the GitHub link', 395, { items: 3, appearance: true, social: false }],
-    ['only the sections', 345, { items: 3, appearance: false, social: false }],
-    ['the first sections', 245, { items: 2, appearance: false, social: false }],
-    ['nothing', 60, { items: 0, appearance: false, social: false }],
-  ])('%s', (_, room, result) => {
-    expect(fit({ ...bar, room })).toStrictEqual(result)
-  })
-})
+const hidden = (selector: string): unknown[] =>
+  [...document.querySelectorAll<HTMLElement>(selector)].map((el) => el.hidden)
 
 describe('the bar', () => {
-  let sizes: { resize: () => void }
+  let resize = resizer()
 
   beforeEach(() => {
-    sizes = frames()
-    document.body.innerHTML = `<div class="VPNavBar"><div class="content-body"><div class="search"></div>
-      <nav class="VPNavBarMenu"><ul><li>A</li><li>B</li></ul></nav><div class="VPNavBarAppearance"></div>
-      <div class="VPNavBarSocialLinks"></div><div class="VPNavBarExtra" hidden><button aria-expanded="false"></button>
-      <div class="group"><p class="VPMenuLink">A</p><p class="VPMenuLink">B</p></div><div class="group"></div><div class="group"></div></div></div></div>
-      <a class="VPSkipLink" href="#VPContent"></a><main id="VPContent"></main>`
-    size('.VPNavBarMenu li, .VPNavBarAppearance, .VPNavBarSocialLinks, .search', 50)
-    size('.content-body', 400)
+    resize = resizer()
+    vi.stubGlobal('scrollY', 0)
+    Object.defineProperty(document, 'fonts', { value: new EventTarget(), configurable: true })
+    document.body.innerHTML = `<div class="VPNavBar"><nav class="VPNavBarMenu"><div class="list"><ul><li>A</li><li>B</li></ul>
+      <div class="VPNavBarAppearance"></div></div></nav><div class="VPNavBarExtra" hidden>
+      <p class="VPMenuLink">A</p><p class="VPMenuLink">B</p><div class="group"><i class="VPSwitch"></i></div></div></div>
+      <div class="VPLocalNav empty fixed" hidden><div class="VPLocalNavOutlineDropdown"><button></button></div></div>`
+    // Each part is 50 wide.
+    Object.defineProperty(get('.list'), 'offsetWidth', {
+      get: () => document.querySelectorAll('.VPNavBarMenu :is(li, .VPNavBarAppearance):not([hidden])').length * 50,
+    })
   })
 
   afterEach(forget)
 
-  it('moves what it has no room for into its menu', async () => {
-    expect.hasAssertions()
+  it.each([
+    ['everything', 150, [false, false, false], [true, true, true], true],
+    ['all but the switch', 120, [false, false, true], [true, true, false], false],
+    ['the first section', 60, [false, true, true], [true, false, false], false],
+    ['nothing', 10, [true, true, true], [false, false, false], false],
+  ])('has %s, and the rest in its menu', (_, room, own, copies, noMenu) => {
+    size('.VPNavBarMenu', room)
+    topBar()
+    resize()
 
-    media(true)
-    await onDocument(topBar)
-    sizes.resize()
-
-    expect(get('.VPNavBarExtra').hidden).toBe(true)
-
-    size('.content-body', 210)
-    sizes.resize()
-
-    expect(get('.VPNavBarExtra').hidden).toBe(false)
-    expect([...document.querySelectorAll('li')].map((li) => li.className)).toStrictEqual(['', 'collapsed'])
-    expect([...document.querySelectorAll<HTMLElement>('.VPMenuLink')].map((p) => p.hidden)).toStrictEqual([true, false])
-    expect(get('.VPNavBarSocialLinks').classList.contains('collapsed')).toBe(true)
+    expect(hidden('.VPNavBarMenu li, .VPNavBarAppearance')).toStrictEqual(own)
+    expect(hidden('.VPMenuLink, .group')).toStrictEqual(copies)
+    expect(get('.VPNavBarExtra').hidden).toBe(noMenu)
   })
 
-  it('leaves everything in place on a phone', async () => {
-    expect.hasAssertions()
-
-    media(false)
-    await onDocument(topBar)
-    size('.content-body', 10)
-    sizes.resize()
-
-    expect(get('.VPNavBarExtra').hidden).toBe(true)
-  })
-
-  it('opens the menu at a click or under the mouse, and closes it outside or with Escape', async () => {
-    expect.hasAssertions()
-
-    media(true)
-    await onDocument(topBar)
-    const button = get('.VPNavBarExtra button')
-    const isOpen = (): boolean => button.getAttribute('aria-expanded') === 'true'
-    button.click()
-
-    expect(isOpen()).toBe(true)
-
-    button.click()
-
-    expect(isOpen()).toBe(false)
-
-    point('pointerenter', button, 'touch')
-
-    expect(isOpen()).toBe(false)
-
-    point('pointerenter', button)
-    button.click()
-
-    expect(isOpen()).toBe(true)
-
-    point('pointerleave', get('.VPNavBarExtra'), 'touch')
-    point('pointerdown', get('.VPMenuLink'))
-
-    expect(isOpen()).toBe(true)
-
-    point('pointerleave', get('.VPNavBarExtra'))
-
-    expect(isOpen()).toBe(false)
-
-    button.click()
-    button.focus()
-    press('Escape')
-    press('Escape')
-
-    expect(document.activeElement).toBe(button)
-    expect(isOpen()).toBe(false)
-
-    button.click()
-    get('.VPSkipLink').focus()
-    press('Escape')
-
-    expect(isOpen()).toBe(false)
-  })
-
-  it('has a line under it once the page has scrolled', () => {
-    vi.stubGlobal('scrollY', 0)
-    topOfPage()
+  it('has a line under it, and the way back to the top, once the page has scrolled', () => {
+    Object.defineProperty(get('.VPNavBar'), 'offsetHeight', { value: 64 })
+    topBar()
 
     expect(get('.VPNavBar').classList.contains('top')).toBe(true)
 
@@ -131,14 +50,6 @@ describe('the bar', () => {
     dispatchEvent(new Event('scroll'))
 
     expect(get('.VPNavBar').classList.contains('top')).toBe(false)
-  })
-
-  it('shows a bar with only "Return to top" once the page has scrolled past the top bar', () => {
-    document.body.insertAdjacentHTML('beforeend', '<div class="VPLocalNav empty fixed" hidden></div>')
-    Object.defineProperty(get('.VPNavBar'), 'offsetHeight', { value: 64 })
-    vi.stubGlobal('scrollY', 63)
-    topOfPage()
-
     expect(get('.VPLocalNav').hidden).toBe(true)
 
     vi.stubGlobal('scrollY', 64)
@@ -147,22 +58,17 @@ describe('the bar', () => {
     expect(get('.VPLocalNav').hidden).toBe(false)
   })
 
-  it('moves the focus with the skip link', () => {
-    skipLink()
-    get('.VPSkipLink').click()
+  it.each([
+    ['smooth', false],
+    ['auto', true],
+  ])('goes back to the top: %s', (behavior, isStill) => {
+    media(isStill)
+    const to = vi.fn<() => void>()
+    vi.stubGlobal('scrollTo', to)
+    document.querySelector('.VPNavBar')?.remove()
+    topBar()
+    get('.VPLocalNav button').click()
 
-    expect(document.activeElement).toBe(get('#VPContent'))
-
-    get('#VPContent').blur()
-
-    expect(get('#VPContent').hasAttribute('tabindex')).toBe(false)
-
-    get('#VPContent').remove()
-    get('.VPSkipLink').click()
-    get('.VPNavBar').remove()
-
-    expect(() => {
-      topBar()
-    }).not.toThrow()
+    expect(to).toHaveBeenCalledExactlyOnceWith({ top: 0, behavior })
   })
 })

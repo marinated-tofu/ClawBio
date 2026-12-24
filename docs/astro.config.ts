@@ -10,6 +10,7 @@ export default defineConfig({
   base,
   srcDir: './site',
   outDir: './.vitepress/dist',
+  scopedStyleStrategy: 'class',
   // Folder home/public/ is the site's public folder; the docs' public/ is copied to docs/ (integration.ts).
   publicDir: './home/public',
   // Files docs/usage.html and docs/skills/index.html: the addresses the site has always had.

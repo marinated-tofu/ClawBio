@@ -12,13 +12,9 @@ import { startHerd } from './home/herd.ts'
 import { PauseButton, paused } from './home/motion.ts'
 import type { Herd } from './home/herd.ts'
 import type { Person } from './home/people.ts'
-import type { Guest } from './community/guest.ts'
+import { visitor as guest } from './community/guest.ts'
 
-const {
-  people,
-  labels,
-  guest = null,
-} = defineProps<{
+const { people, labels } = defineProps<{
   /** Who has a rex, and their commits. */
   people: Person[]
   /** `rex`: "{name}, {count} commits"; `profile`: "View on GitHub"; `eaten`: "Eaten by"; `meet`, `feed`: the buttons; `burst`: said when the herd grows; `guest`: "{name} the {kind}, hatched by you". */
@@ -35,8 +31,6 @@ const {
     pause?: string
     play?: string
   }
-  /** The rex the visitor hatched, last in the herd. */
-  guest?: Guest | null | undefined
 }>()
 
 const slots = defineSlots<{ default?: () => unknown }>()
@@ -61,8 +55,8 @@ const feast = ref(false)
 const evolved = ref(new Set<number>())
 const met = computed(() => people[chosen.value])
 const greeting = computed(() =>
-  guest && chosen.value === people.length
-    ? (labels.guest ?? '').replace('{name}', guest.name).replace('{kind}', guest.dino.name)
+  guest.value && chosen.value === people.length
+    ? (labels.guest ?? '').replace('{name}', guest.value.name).replace('{kind}', guest.value.dino.name)
     : undefined,
 )
 let herd: Herd | undefined
@@ -81,13 +75,10 @@ const join = (): void => {
     herd?.join({ element: visitor.value, body: visitor.value.firstElementChild as HTMLElement })
   }
 }
-watch(
-  () => guest,
-  async () => {
-    await nextTick()
-    join()
-  },
-)
+watch(guest, async () => {
+  await nextTick()
+  join()
+})
 onMounted(() => {
   if (pen.value && snack.value && gene.value && canvas.value && rexes.value) {
     herd = startHerd({

@@ -1,11 +1,9 @@
 <script setup lang="ts">
-// One slide of a SlideDeck, shown when it is the deck's current slide (`n`, from 0). `kind` picks
-// the deck's two set slides: `title` (the ClawBio Workshop badge, the title in the default slot, the
+// One slide of a SlideDeck, shown when it is the deck's current slide (SlideDeck.vue); the first (`n` is
+// 0) is shown from the start. `kind` picks the deck's two set slides: `title` (the ClawBio Workshop badge, the title in the default slot, the
 // subtitle and the byline) and `part` ("Part N" over the part's title, one heading; what follows the title goes
 // in the `after` slot). Left out, the slide holds its default slot.
-import { inject, ref } from 'vue'
 import { withBase } from '../with-base.ts'
-import { CURRENT_SLIDE } from './slide-deck.ts'
 
 const {
   n,
@@ -23,7 +21,6 @@ const {
   part?: number
 }>()
 defineSlots<{ default: () => unknown; after?: () => unknown }>()
-const current = inject(CURRENT_SLIDE, ref(0))
 const KIND_CLASS = { '': '', title: 'title-slide center', part: 'section-slide center' } as const
 </script>
 
@@ -33,7 +30,7 @@ const KIND_CLASS = { '': '', title: 'title-slide center', part: 'section-slide c
     class="slide"
     :aria-label="`Slide ${n + 1}`"
     data-scroller=""
-    :class="[{ active: current === n }, KIND_CLASS[kind]]"
+    :class="[{ active: n === 0 }, KIND_CLASS[kind]]"
   >
     <div class="slide-inner">
       <template v-if="kind === 'title'">

@@ -47,5 +47,5 @@
     "*.ts",
     "*.mts"
   ],
-  "exclude": ["node_modules", ".vitepress/dist", ".vitepress/cache", "site/generated", "site/pages"]
+  "exclude": ["node_modules", ".vitepress/dist", ".vitepress/cache", "site/pages"]
 }

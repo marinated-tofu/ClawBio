@@ -5,7 +5,7 @@ import type { Mock } from 'vitest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import ContributorHerd from '../../.vitepress/theme/components/ContributorHerd.vue'
-import type { Guest } from '../../.vitepress/theme/components/community/guest.ts'
+import { visitor } from '../../.vitepress/theme/components/community/guest.ts'
 import { DINOS } from '../../.vitepress/theme/components/community/dinos.ts'
 import { browser, violations } from './browser.ts'
 
@@ -23,7 +23,10 @@ const labels = {
   meet: 'Meet a rex',
   burst: 'Every rex evolved',
 }
-const guest = (name: string): { guest: Guest } => ({ guest: { name, dino: DINOS[0], ink: 'rose' } })
+const hatch = async (name: string): Promise<void> => {
+  visitor.value = { name, dino: DINOS[0], ink: 'rose' }
+  await nextTick()
+}
 const herd = (): VueWrapper => mount(ContributorHerd, { props: { people, labels }, attachTo: document.body })
 const drop = async (w: VueWrapper, times = 1): Promise<void> => {
   for (let i = 0; i < times; i += 1) {
@@ -53,6 +56,7 @@ const size = (): void => {
 const clean = (): void => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  visitor.value = undefined
   document.body.innerHTML = ''
 }
 
@@ -166,9 +170,9 @@ describe('contributor herd', () => {
     expect(w.classes()).toContain('tall')
     expect(w.get('.words').text()).toBe('Every rex is a person')
 
-    await w.setProps(guest('Mo'))
+    await hatch('Mo')
     await nextTick()
-    await w.setProps(guest('Bo'))
+    await hatch('Bo')
     await nextTick()
     await w.get('.ink-rose').trigger('click')
 

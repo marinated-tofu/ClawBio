@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
+import { listState } from '../../.vitepress/theme/components/data-list.ts'
 import SkillGraph from '../../.vitepress/theme/components/SkillGraph.vue'
 import { browser, violations } from './browser.ts'
 
@@ -25,11 +26,10 @@ const labels = {
   works: 'Works with',
   open: 'Open',
 }
-const list = { shown: ['a', 'b', 'c'], reading: '' }
 // Rendered in place: the dialog is part of the same page.
 const graph = (): VueWrapper =>
   mount(SkillGraph, {
-    props: { skills, themes, labels, list },
+    props: { skills, themes, labels },
     attachTo: document.body,
     global: { stubs: { teleport: true } },
   })
@@ -42,6 +42,7 @@ const near = (w: VueWrapper): number[] => places(w).map((x) => Math.round(Number
 
 describe('skill graph', () => {
   afterEach(() => {
+    listState.value = undefined
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
     document.body.innerHTML = ''
@@ -101,7 +102,8 @@ describe('skill graph', () => {
 
     expect(w.findAll('.off')).toHaveLength(0)
 
-    await w.setProps({ list: { shown: ['a'], reading: 'a' } })
+    listState.value = { shown: ['a'], reading: 'a' }
+    await nextTick()
 
     expect(w.findAll('circle').map((c) => c.classes('off'))).toStrictEqual([false, true, true])
     expect(w.get('line').classes('off')).toBe(true)

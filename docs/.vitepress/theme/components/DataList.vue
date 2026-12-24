@@ -2,11 +2,11 @@
 // The site's one searchable list: a search box, select filters, a live count and either cards (DataCards,
 // the skill catalog) or a table with sortable columns (DataTable, the benchmark leaderboard). The items and every
 // word (labels, column names) come from the page's Markdown; this file holds no prose.
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch, watchEffect } from 'vue'
 import DataCards from './DataCards.vue'
 import DataTable from './DataTable.vue'
-import { facetValues, fill, filterOptions, sortItems } from './data-list.ts'
-import type { ListColumn, ListItem, ListLabels, ListSort, ListState, ListView } from './data-list.ts'
+import { facetValues, fill, filterOptions, listState, sortItems } from './data-list.ts'
+import type { ListColumn, ListItem, ListLabels, ListSort, ListView } from './data-list.ts'
 
 const { items, labels, view } = defineProps<{
   /** Everything there is to find. */
@@ -16,7 +16,7 @@ const { items, labels, view } = defineProps<{
   /** Its filters, and its columns when it is a table. */
   view: ListView
 }>()
-defineSlots<{ above?: (state: ListState) => unknown; empty: () => unknown }>()
+defineSlots<{ above?: () => unknown; empty: () => unknown }>()
 
 const filters = computed(() => view.filters ?? [])
 const columns = computed(() => view.columns ?? [])
@@ -62,9 +62,13 @@ const results = computed(() => {
   return column ? sortItems(shown, column, sort.value.ascending) : shown
 })
 
-/** The card being read, and what the slot above the list hears of it. */
+/** The card being read. */
 const reading = ref('')
-const state = computed(() => ({ shown: results.value.map((i) => i.id), reading: reading.value }))
+onMounted(() => {
+  watchEffect(() => {
+    listState.value = { shown: results.value.map((i) => i.id), reading: reading.value }
+  })
+})
 
 function reset(): void {
   query.value = ''
@@ -106,7 +110,7 @@ function reset(): void {
       <p :id="`${view.id}-count`" class="count" role="status" aria-live="polite">
         {{ fill(labels.count, { shown: results.length, total: items.length }) }}
       </p>
-      <slot name="above" v-bind="state" />
+      <slot name="above" />
     </div>
 
     <DataTable

@@ -1,137 +1,82 @@
-// The phone menu, the sidebar as a drawer and its sections, and the "On this page" list of a narrow
-// window: buttons that show and hide a part of the page (WAI-ARIA disclosure pattern).
-import { isHidden, lockScroll, onEscape, scrollBehavior } from './dom.ts'
+// The phone menu, the sidebar as a drawer and its sections, the "On this page" list of a narrow window
+// and "More options": buttons that show and hide a part of the page (WAI-ARIA disclosure pattern).
 
-/** From this width the top bar shows its links, and the phone menu closes. */
-const TABLET = '(min-width: 48rem)'
-/** What the open phone menu covers, and what the open sidebar does. */
-const UNDER_MENU = '.VPSkipLink, .VPLocalNav, .VPSidebar, .VPContent, .VPFooter'
-const UNDER_SIDEBAR = '.VPSkipLink, .VPNav, .VPLocalNav, .VPContent, .VPFooter'
+/** Each menu: its button, the part of the page that holds it, and what is hidden until it opens. */
+const MENUS = [
+  ['.VPNavBarHamburger', '.VPNav', '#VPNavScreen'],
+  ['.VPLocalNav .menu', '.VPSidebar', '.VPBackdrop'],
+  ['.VPLocalNavOutlineDropdown button', '.VPLocalNavOutlineDropdown', '.VPLocalNavOutlineDropdown .items'],
+  ['.VPNavBarExtra button', '.VPNavBarExtra', '.VPNavBarExtra .menu'],
+]
+/** The first two cover the page: its other parts are then out of reach. */
+const COVERING = '.VPNav, .VPSidebar'
+const PARTS = '.VPSkipLink, .VPNav, .VPLocalNav, .VPSidebar, .VPContent, .VPFooter'
+/** The theme's names for an open menu, its button and its bar. */
+const OPEN = ['active', 'open', 'screen-open']
 
-/** What is covered is out of reach, also of the keyboard and of screen readers. */
-function cover(selector: string, isCovered: boolean): void {
-  for (const part of document.querySelectorAll<HTMLElement>(selector)) {
-    part.inert = isCovered
-  }
-}
-
-export function phoneMenu(): void {
-  const button = document.querySelector<HTMLElement>('.VPNavBarHamburger')
-  const menu = document.querySelector<HTMLElement>('#VPNavScreen')
-  if (button === null || menu === null) {
-    return
-  }
+function listen(button: HTMLElement, root: HTMLElement, panel: HTMLElement): void {
+  const covered = root.matches(COVERING) ? document.querySelectorAll<HTMLElement>(PARTS) : []
+  const isInside = (node: EventTarget | null): boolean =>
+    node instanceof Node && (root.contains(node) || button.contains(node))
+  const isOpen = (): boolean => button.getAttribute('aria-expanded') === 'true'
   const show = (open: boolean): void => {
-    menu.hidden = !open
-    button.classList.toggle('active', open)
+    const hadFocus = isInside(document.activeElement) || panel.contains(document.activeElement)
     button.setAttribute('aria-expanded', String(open))
-    // Only while it is open: closed, the menu is not on the page.
-    button.toggleAttribute('aria-controls', open)
-    if (open) {
-      button.setAttribute('aria-controls', menu.id)
+    panel.hidden = !open
+    for (const part of [button, root, ...root.children]) {
+      part.classList[open ? 'add' : 'remove'](...OPEN)
     }
-    document.querySelector('.VPNavBar')?.classList.toggle('screen-open', open)
-    cover(UNDER_MENU, open)
-    lockScroll(open)
-  }
-  button.addEventListener('click', () => {
-    show(isHidden(menu))
-  })
-  onEscape(() => {
-    if (!isHidden(menu)) {
-      show(false)
+    for (const part of covered) {
+      part.inert = open && part !== root
+    }
+    if (open) {
+      root.querySelector<HTMLElement>('#VPSidebarNav')?.focus()
+    } else if (hadFocus) {
       button.focus()
     }
-  })
-  matchMedia(TABLET).addEventListener('change', ({ matches }) => {
-    if (matches && !isHidden(menu)) {
+  }
+  const close = (): void => {
+    if (isOpen()) {
       show(false)
     }
-  })
-}
-
-export function sidebarDrawer(): void {
-  const button = document.querySelector<HTMLElement>('.VPLocalNav .menu')
-  const sidebar = document.querySelector('.VPSidebar')
-  const backdrop = document.querySelector<HTMLElement>('.VPBackdrop')
-  if (button === null || sidebar === null || backdrop === null) {
-    return
-  }
-  const show = (open: boolean): void => {
-    sidebar.classList.toggle('open', open)
-    backdrop.hidden = !open
-    cover(UNDER_SIDEBAR, open)
-    button.setAttribute('aria-expanded', String(open))
-    lockScroll(open)
   }
   button.addEventListener('click', () => {
-    show(true)
-    sidebar.querySelector<HTMLElement>('#VPSidebarNav')?.focus()
+    show(!isOpen())
   })
-  const close = (): void => {
-    show(false)
-    button.focus()
+  for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, ({ target }) => {
+      if (!isInside(target) || (target instanceof Element && target.closest('.items a') && type === 'click')) {
+        close()
+      }
+    })
   }
-  backdrop.addEventListener('click', close)
-  onEscape(() => {
-    if (!isHidden(backdrop)) {
+  document.addEventListener('keydown', ({ key }) => {
+    if (key === 'Escape') {
+      close()
+    }
+  })
+  // A wider window has other menus.
+  addEventListener('resize', () => {
+    if (button.offsetParent === null) {
       close()
     }
   })
 }
 
-/** The sidebar's sections open and close: at the arrow, and at the name of one that is not a link. */
-export function sidebarSections(): void {
-  document.querySelector('.VPSidebar')?.addEventListener('click', ({ target }) => {
-    const item = target instanceof Element ? target.closest('.VPSidebarItem.collapsible > .item') : null
-    const caret = item?.querySelector('.caret')
-    if (!(target instanceof Element) || !item || !caret) {
-      return
+export function menus(): void {
+  for (const names of MENUS) {
+    const [button, root, panel] = names.map((name) => document.querySelector<HTMLElement>(name))
+    if (button && root && panel) {
+      listen(button, root, panel)
     }
-    if (target.closest('a') === null) {
-      const collapsed = item.parentElement?.classList.toggle('collapsed') === true
-      caret.setAttribute('aria-expanded', String(!collapsed))
-    }
-  })
-}
-
-function toTop(): void {
-  scrollTo({ top: 0, left: 0, behavior: scrollBehavior() })
-}
-
-export function outlineMenu(): void {
-  const root = document.querySelector<HTMLElement>('.VPLocalNavOutlineDropdown')
-  const button = root?.querySelector('button')
-  const list = root?.querySelector<HTMLElement>('.items')
-  if (!root || !button) {
-    return
   }
-  if (!list) {
-    // A page without headings: its button goes back to the top.
-    button.addEventListener('click', toTop)
-    return
+  // The sidebar's sections open and close at the arrow, and at the name of one that is not a link.
+  for (const item of document.querySelectorAll('.VPSidebarItem.collapsible > .item')) {
+    item.addEventListener('click', ({ target }) => {
+      if (target instanceof Element && !target.closest('a')) {
+        const isClosed = item.parentElement?.classList.toggle('collapsed') === true
+        item.querySelector('.caret')?.setAttribute('aria-expanded', String(!isClosed))
+      }
+    })
   }
-  const show = (open: boolean): void => {
-    list.hidden = !open
-    button.classList.toggle('open', open)
-    button.setAttribute('aria-expanded', String(open))
-    lockScroll(open)
-  }
-  button.addEventListener('click', () => {
-    // The list ends above the window's lower edge, also while the bar is still below the top bar.
-    root.style.setProperty('--vp-vh', `${String(innerHeight + Math.min(scrollY - button.offsetHeight, 0))}px`)
-    show(isHidden(list))
-  })
-  document.addEventListener('click', ({ target }) => {
-    const chosen = target instanceof Element && target.closest('.items a') !== null
-    if (!isHidden(list) && (chosen || !(target instanceof Node && root.contains(target)))) {
-      show(false)
-    }
-  })
-  onEscape(() => {
-    if (!isHidden(list)) {
-      show(false)
-      button.focus()
-    }
-  })
 }
