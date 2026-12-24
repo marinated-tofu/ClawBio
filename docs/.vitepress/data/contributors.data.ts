@@ -70,8 +70,7 @@ async function fetchAll(): Promise<ContributorData> {
   return { contributors, source: 'GitHub API at build time' }
 }
 
-declare const data: ContributorData
-export { data }
+export declare const data: ContributorData
 
 export default defineLoader({
   async load(): Promise<ContributorData> {

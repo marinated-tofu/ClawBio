@@ -49,13 +49,6 @@
       "reason": "These skills' own files state a lower minimum (3.9 to 3.11, or 3.13+ for just-prs-mcp's upstream server). No skill has its own pyproject; the ClawBio package requires 3.12 (pyproject.toml). Left as the skills state it."
     },
     {
-      "rule": "spelling",
-      "page": "^index\\.html$",
-      "detail": "^optimized -> optimised",
-      "owner": "rule",
-      "reason": "vitepress-plugin-llms' hidden note for language models on the landing page (\"Are you an LLM? View /llms.txt for optimized Markdown documentation\"): the plugin's text, never shown."
-    },
-    {
       "rule": "dates",
       "page": "^benchmarks/index\\.html$",
       "detail": "^(?:2026-04-05|2026-05-03|2026-07-26)$",

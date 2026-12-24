@@ -3,15 +3,18 @@
   // Not part of the site's code: build output, generated pages and data, and decks and
   // assets copied as published.
   "ignorePatterns": [".output/**", ".vitepress/dist/**", ".vitepress/cache/**", ".vitepress/generated/**", "public/**"],
-  // Run by path rather than imported: VitePress' config, node scripts and checks, the
+  // Run by path rather than imported: Astro's config, node scripts and checks, the
   // tests, and the linters', formatter's and test runner's config files.
   "entry": [
-    ".vitepress/config.ts",
+    // Named by path: Astro's Vue integration loads app.ts, scripts/site/theme.ts imports keys.ts into the
+    // theme, and every page that scripts/site/template.ts writes uses the layout.
+    "site/theme/app.ts",
+    "site/layouts/Page.astro",
     ".vitepress/scripts/*.{mts,mjs}",
     "checks/*.mts",
     // The one site build (npm run build).
     "scripts/build.mts",
-    // VitePress data loaders: VitePress runs their default export at build time.
+    // Data loaders: scripts/site/vite.ts runs their default export at build time.
     ".vitepress/data/*.data.ts",
     // The root pages' numbers, imported from Markdown (home/index.md, community/index.md).
     ".vitepress/data/home-facts.ts",
@@ -40,7 +43,7 @@
     "@double-great/stylelint-a11y",
   ],
   "rules": {
-    // Exception: this is a static site. `vitepress build` bundles every package into
+    // Exception: this is a static site. `astro build` bundles every package into
     // .vitepress/dist, nothing installs production dependencies, so all packages are build
     // tools and belong in devDependencies.
     "dev-dependency-in-production": "off",

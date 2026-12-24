@@ -2,7 +2,7 @@ name: Deploy site
 
 # Publishes the site to GitHub Pages (clawbio.ai). The repo's Pages source is already "GitHub Actions".
 # One command builds everything: `npm run build` in docs/ (docs/scripts/build.mts) writes
-# docs/.output with the one VitePress site: the root pages (docs/home/*.md, their live numbers read
+# docs/.output with the one Astro site: the root pages (docs/home/*.md, their live numbers read
 # from skills/catalog.json, bench_runs/leaderboard.json and the GitHub API at build time) and the
 # docs at docs/ (base /docs/). The daily schedule keeps stars, forks, contributors and the Events page
 # (from Luma, with the LUMA_API_KEY secret) current. The repo's own docs/*.md sources are not served: the docs site renders them.
@@ -48,7 +48,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: docs
 
-      # The one build (docs/scripts/build.mts): docs pages, VitePress at /docs/, the root pages
+      # The one build (docs/scripts/build.mts): the docs at /docs/ and the root pages
       # (with live GitHub numbers; GH_TOKEN reads them), agent files, the docs.clawbio.ai redirect
       # bundle, all staged with the repository files. Output: docs/.output.
       - name: Build the site

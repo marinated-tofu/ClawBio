@@ -6,7 +6,7 @@ import { nextTick } from 'vue'
 import StepVideo from '../../.vitepress/theme/components/StepVideo.vue'
 import { browser, violations } from './browser.ts'
 
-vi.mock('vitepress', () => ({ withBase: (p: string) => p }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => p }))
 
 const slot = '<ol><li><p>Open Terminal</p></li><li><p>Install</p></li><li><p>Read the report</p></li></ol>'
 const page = (): VueWrapper =>

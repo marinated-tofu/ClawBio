@@ -23,11 +23,7 @@
     },
     {
       "pattern": "^root/llms-full\\.txt$",
-      "reason": "The whole docs as one text file for language models (vitepress-plugin-llms); never loaded by a page."
-    },
-    {
-      "pattern": "^root/assets/chunks/@localSearchIndexroot\\.[^/]+\\.js$",
-      "reason": "The local search index: loaded only when search opens (test:size budgets it)."
+      "reason": "The whole docs as one text file for language models; never loaded by a page."
     },
     {
       "pattern": "^docs/(assets/images/(github-education-join|single_cell_viewer|journal_club_slide|cell-genomics-101449-graphical-abstract|github-copilot-coding-agent|iris_scatter_plot|github-copilot-partner-agents)\\.png|hackathon/img/(hackathon-cover|img3|img5|img7)\\.jpg)$",

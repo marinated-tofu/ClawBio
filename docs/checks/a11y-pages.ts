@@ -15,12 +15,31 @@ export const VIEWS = [
 ] as const
 export type View = (typeof VIEWS)[number]
 
+/** The menus and boxes that are closed in every page: what opens each, and where it is there: `text` is the size of the text, in %. */
+const CLOSED: Readonly<
+  Record<string, { views: string; width?: number; text?: number; button: string; opened: string }>
+> = {
+  menu: { views: 'phone', button: '.VPNavBarHamburger', opened: '#VPNavScreen' },
+  sidebar: { views: 'phone', button: '.VPLocalNav .menu', opened: '.VPSidebar.open' },
+  outline: { views: 'phone', button: '.VPLocalNavOutlineDropdown button', opened: '.VPLocalNavOutlineDropdown .items' },
+  more: { views: 'desktop', width: 800, text: 150, button: '.VPNavBarExtra > button', opened: '.VPNavBarExtra .menu' },
+  search: { views: '', button: '.VPNavBarSearchButton', opened: '.VPLocalSearchBox' },
+}
+/** A page with one of them open is an address of its own: `/docs/usage?open=menu`. */
+const openedIn = (path: string): (typeof CLOSED)[string] | undefined => CLOSED[path.split('?open=')[1] ?? '']
+
 const NOT_FOUND = new Set([`${BASE}this-page-does-not-exist`, `${HOME_BASE}this-page-does-not-exist.html`])
 
-/** Every hand-written page, every skill page, every root page and both 404 pages. */
+/** Every hand-written page, every skill page, every root page, both 404 pages, and a page with each menu open. */
 export function everyPage(): string[] {
   const { handWritten, skills } = pageSets()
-  const all = [...handWritten, ...skills, ...homePages(), ...NOT_FOUND]
+  const all = [
+    ...handWritten,
+    ...skills,
+    ...homePages(),
+    ...NOT_FOUND,
+    ...Object.keys(CLOSED).map((name) => `${BASE}usage?open=${name}`),
+  ]
   const [part = 1, parts = 1] = (process.env['A11Y_SHARD'] ?? '1/1').split('/').map(Number)
   const only = new RegExp(process.env['A11Y_ONLY'] ?? '', 'u')
   return all.filter((p, i) => i % parts === part - 1 && only.test(p))
@@ -41,23 +60,37 @@ async function open(browser: Browser, origin: string, view: View): Promise<Page>
   return context.newPage()
 }
 
+const sizeFor = (path: string, view: View): { width: number; height: number } => ({
+  width: openedIn(path)?.width ?? view.width,
+  height: view.height,
+})
+
+/** Opens the menu or the search box that the address names. */
+async function openPart(page: Page, path: string): Promise<void> {
+  const closed = openedIn(path)
+  if (closed) {
+    await page.evaluate((text) => {
+      document.documentElement.style.fontSize = `${String(text)}%`
+    }, closed.text ?? 100)
+    await page.click(closed.button)
+    await page.waitForSelector(closed.opened, { state: 'visible' })
+  }
+}
+
 async function load(page: Page, origin: string, path: string): Promise<void> {
   const res = await page.goto(origin + path, { waitUntil: 'load' })
   const status = res?.status() ?? 0
   if (status !== (NOT_FOUND.has(path) ? 404 : 200)) {
     throw new Error(`HTTP ${String(status)}`)
   }
-  // The page's own scripts have run: they put a stop on what scrolls, and take it off what does not.
-  await page.waitForFunction(() => {
-    const app = document.querySelector('#app')
-    return app === null || '__vue_app__' in app
-  })
   await page.evaluate(async () => {
     await document.fonts.ready
+    // The page's script puts a stop on what scrolls, and takes it off what does not.
     await new Promise((resolve) => {
       setTimeout(resolve, 100)
     })
   })
+  await openPart(page, path)
 }
 
 /** Runs `scan` on every page in every view; a page that throws is reported by `onError`. */
@@ -68,11 +101,14 @@ export async function scanPages(
 ): Promise<void> {
   const { origin, server } = await serve()
   const browser = await chromium.launch(launchOptions())
-  const queue = VIEWS.flatMap((view) => pages.map((path) => ({ path, view })))
+  const queue = VIEWS.flatMap((view) =>
+    pages.filter((path) => view.name.startsWith(openedIn(path)?.views ?? '')).map((path) => ({ path, view })),
+  )
   // Chromium's own processes take the rest of the CPUs.
   const workers = Number(process.env['A11Y_JOBS'] ?? os.availableParallelism() + 1)
   const one = async (page: Page, path: string, view: View): Promise<void> => {
     try {
+      await page.setViewportSize(sizeFor(path, view))
       await load(page, origin, path)
       await scan(page, path, view)
     } catch (error) {

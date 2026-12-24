@@ -1,4 +1,4 @@
-// Runs html-validate on every built VitePress page: the docs (not the legacy decks copied as-is from
+// Runs html-validate on every built page: the docs (not the legacy decks copied as-is from
 // public/) and the root pages of clawbio.ai. Every rule of html-validate's recommended, a11y (WCAG
 // techniques H30, H32, H36, H37, H63, H67, H71) and document presets is on; the options and the
 // rules switched off below each carry a reason. No finding is waived: VitePress' and its plugins'
@@ -42,7 +42,7 @@ const config: ConfigData = {
 }
 
 const SITE = join(import.meta.dirname, '..')
-/** The built pages: docs pages that VitePress rendered, and the root pages (not redirect stubs). */
+/** The built pages: docs pages, and the root pages (not redirect stubs). */
 function pages(): string[] {
   const docs = walk(DIST)
     .filter((f) => f.endsWith('.html'))

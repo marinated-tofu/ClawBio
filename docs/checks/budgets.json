@@ -1,77 +1,65 @@
 {
-  "$comment": "Bundle budgets for .vitepress/dist, the one site (root pages and docs, one set of assets); 'initial' is the docs home (docs/index.html) and 'home.initial' the landing page, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under dist/assets matches the pattern (first match wins); 'initial' is the sum of the CSS, scripts and modulepreloads the home page loads up front. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout. One site: every page, the landing page included, loads VitePress' theme and the one stylesheet, so the landing page's initial load is the docs'. The design system's samples and charts (docs/design-system/) added 1.4 KB to the stylesheet; the rules that close the accessibility findings (slides and tables that scroll, words for screen readers) 0.4 KB.",
+  "$comment": "Bundle budgets for .vitepress/dist, the one site (root pages and docs, one set of assets); 'initial' is the docs home (docs/index.html) and 'home.initial' the landing page, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under dist/assets matches the pattern (first match wins); 'initial' is the most that the page loads until its end: its stylesheet, its script, its live parts (most load only once they are on the screen) and everything these import. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout.",
   "files": [
     {
-      "name": "app entry",
-      "pattern": "^app\\.[^/]+\\.js$",
-      "gzip": 2000,
-      "brotli": 1800
+      "name": "framework (Vue runtime, only on pages with live parts)",
+      "pattern": "^(?:runtime-(?:core|dom)\\.esm-bundler|client)\\.[^/]+\\.js$",
+      "gzip": 32000,
+      "brotli": 29500
     },
     {
-      "name": "framework (Vue runtime)",
-      "pattern": "^chunks/framework\\.[^/]+\\.js$",
-      "gzip": 48000,
-      "brotli": 44000
-    },
-    {
-      "name": "theme",
-      "pattern": "^chunks/theme\\.[^/]+\\.js$",
-      "gzip": 24000,
-      "brotli": 21000
-    },
-    {
-      "name": "local search index",
-      "pattern": "^chunks/@localSearchIndex[^/]+\\.js$",
-      "gzip": 960000,
-      "brotli": 650000
+      "name": "every page's script",
+      "pattern": "^page\\.[^/]+\\.js$",
+      "gzip": 5100,
+      "brotli": 4600
     },
     {
       "name": "search box",
-      "pattern": "^chunks/VPLocalSearchBox\\.[^/]+\\.js$",
-      "gzip": 23000,
-      "brotli": 20500
+      "pattern": "^search\\.[^/]+\\.js$",
+      "gzip": 1700,
+      "brotli": 1500
     },
     {
       "name": "stylesheet",
       "pattern": "^style\\.[^/]+\\.css$",
-      "gzip": 41900,
-      "brotli": 34600
+      "gzip": 41400,
+      "brotli": 34400
     },
     {
-      "name": "page chunk",
-      "pattern": "\\.md\\.[^/]+\\.js$",
-      "gzip": 34000,
-      "brotli": 29000
+      "name": "skill library, with its data (skills page only)",
+      "pattern": "^docs-skills-index-[^/]+\\.js$",
+      "gzip": 26500,
+      "brotli": 22600
+    },
+    {
+      "name": "live part of one page",
+      "pattern": "^(?:docs-|workshop-|index-)[^/]*\\.js$",
+      "gzip": 11400,
+      "brotli": 10000
     },
     {
       "name": "searchable list (skill catalog and leaderboard pages only)",
-      "pattern": "^chunks/DataList\\.[^/]+\\.js$",
-      "gzip": 4000,
-      "brotli": 3500
-    },
-    {
-      "name": "site data (every page's sidebar, chunks/metadata)",
-      "pattern": "^chunks/metadata\\.[^/]+\\.js$",
-      "gzip": 17000,
-      "brotli": 15000
+      "pattern": "^DataList\\.[^/]+\\.js$",
+      "gzip": 2950,
+      "brotli": 2700
     },
     {
       "name": "any other script",
       "pattern": "\\.js$",
-      "gzip": 16000,
-      "brotli": 14000
+      "gzip": 10500,
+      "brotli": 9500
     }
   ],
   "initial": {
     "page": "docs/index.html",
-    "gzip": 132000,
-    "brotli": 115500
+    "gzip": 91000,
+    "brotli": 79500
   },
   "home": {
     "initial": {
       "page": "index.html",
-      "gzip": 137400,
-      "brotli": 119600
+      "gzip": 110500,
+      "brotli": 97500
     }
   },
   "images": {

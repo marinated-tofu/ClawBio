@@ -86,7 +86,7 @@ video {
 
 /* Every step has the same place, so the page under the video never moves; one is shown at a time. The list is a
    grid (styles.css). */
-.steps :deep(> ol > li) {
+.steps :deep(ol > li) {
   display: grid;
   visibility: hidden;
   grid-area: 1 / 1;
@@ -96,8 +96,8 @@ video {
   margin: 0;
 }
 
-.steps :deep(> ol > li.on),
-.steps :deep(> ol > li:first-child:not(:has(~ .on))) {
+.steps :deep(ol > li.on),
+.steps :deep(ol > li:first-child:not(:has(~ .on))) {
   visibility: visible;
 }
 
@@ -155,11 +155,11 @@ video {
     grid-template-columns: minmax(0, 1fr) var(--cb-steps-list);
   }
 
-  .steps :deep(> ol > li > p:first-child) {
+  .steps :deep(ol > li > p:first-child) {
     display: none;
   }
 
-  .steps :deep(> ol > li:has(> div)) {
+  .steps :deep(ol > li:has(> div)) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }

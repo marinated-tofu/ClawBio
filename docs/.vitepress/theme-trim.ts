@@ -10,7 +10,7 @@ import type { Plugin } from 'vite'
 const THEME = `${path.sep}vitepress${path.sep}dist${path.sep}client${path.sep}theme-default${path.sep}`
 
 /** Default-theme components no docs page uses. */
-export const UNUSED = [
+const UNUSED = [
   'VPDocAsideSponsors',
   'VPHomeSponsors',
   'VPSponsors',

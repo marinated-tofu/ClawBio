@@ -60,7 +60,8 @@ const { copied, copy } = useCopy(1400)
   display: inline-block;
 }
 
-.token:not(:last-child) {
+.token:not(:last-child),
+astro-island:not(:last-child) > .token {
   margin-inline-end: var(--cb-space-12);
 }
 

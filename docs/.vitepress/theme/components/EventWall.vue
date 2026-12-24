@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The wall of past events: a poster for each (a photo, or a word and a dinosaur), filtered by kind.
 // The events and every word come from the page's front matter.
-import { withBase } from 'vitepress'
+import { withBase } from './with-base.ts'
 import { computed, ref } from 'vue'
 import { DINOS } from './events/dinos.ts'
 import type { DinoName } from './events/dinos.ts'

@@ -8,7 +8,7 @@ import type { Stop } from '../../.vitepress/theme/components/EventTrail.vue'
 import { CITIES, along, roads } from '../../.vitepress/theme/components/community/map.ts'
 import { browser, violations } from './browser.ts'
 
-vi.mock('vitepress', () => ({ withBase: (path: string) => `/base${path}` }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (path: string) => `/base${path}` }))
 
 const stops: [Stop, ...Stop[]] = [
   {

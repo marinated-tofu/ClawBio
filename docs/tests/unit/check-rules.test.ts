@@ -2,7 +2,7 @@
 // (test:consistency) and checks/html-findings.ts (test:html).
 import { describe, expect, it } from 'vitest'
 import { startTag } from '../../checks/html-findings.ts'
-import { key, literalText, markdownText, sentences, verbatim, visibleText } from '../../checks/old-text.ts'
+import { key, markdownText, sentences, verbatim, visibleText } from '../../checks/old-text.ts'
 import { americanWords, capitalWords } from '../../checks/prose.ts'
 
 describe('the words of an old page', () => {
@@ -11,11 +11,8 @@ describe('the words of an old page', () => {
     expect(markdownText('__Two__ _ways_ to [write][a] it.').trim()).toBe('Two ways to write it.')
   })
 
-  it('leaves out the words for screen readers only, in a page and in its script', () => {
+  it('leaves out the words for screen readers only, in a page', () => {
     expect(visibleText('<a href="/x">Luma<span class="visually-hidden"> (opens in a new tab)</span></a>.')).toBe(
-      'Luma.',
-    )
-    expect(literalText('o(`a`,l,[c(`Luma`),o(`span`,{class:`visually-hidden`},` (opens in a new tab)`)]),c(`.`)')).toBe(
       'Luma.',
     )
   })
@@ -54,11 +51,16 @@ describe('the words of an old page', () => {
     ])
   })
 
-  it('reads HTML and built JavaScript as their visible text', () => {
+  it('reads each way that Markdown has for a link and for emphasis', () => {
+    const line = '[one][1] and __bold__ and _leaning_ and **both _of_ them**'
+
+    expect(markdownText(line).trim()).toBe('one and bold and leaning and both of them')
+  })
+
+  it('reads HTML as its visible text', () => {
     expect(visibleText('<p>a &amp; b&#33;</p><script>x</script><p>c &nope; &#x41;</p>').trim()).toMatch(
       /^a & b!\s+c {3}A$/u,
     )
-    expect(literalText('o("p",{class:"line"},"Hello "),o(`code`,null,`wor\\u006cd\\n`)')).toBe('Hello world ')
   })
 
   it('compares sentences by letters, or as written', () => {

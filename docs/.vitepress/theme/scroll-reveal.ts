@@ -22,7 +22,9 @@ const MOST = 8
 /** The things that come in on their own: a list's items, else the part itself. */
 function pieces(root: ParentNode): Element[] {
   const found: Element[] = []
-  for (const part of root.querySelectorAll(PARTS)) {
+  for (const child of root.querySelectorAll(PARTS)) {
+    // Astro wraps a component in an element without a box of its own.
+    const part = child.matches('astro-island') ? (child.firstElementChild ?? child) : child
     if (part.matches(LISTS)) {
       found.push(...part.querySelectorAll(ITEMS))
     } else if (!part.matches(OWN)) {

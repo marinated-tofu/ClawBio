@@ -4,14 +4,14 @@
 //   - a link to a slide deck (a static deck in public/presentations/, its PDF, or one of the two
 //     workshop slide pages) opens the deck full screen in a new tab, with the external-link arrow;
 //   - every other link within the site stays in the same tab;
-//   - a `[text](url){.md-button}` link renders as VitePress' VPButton (`.md-button--primary` is
+//   - a `[text](url){.md-button}` link renders as a button (`.md-button--primary` is
 //     the brand button, the rest are alt), and a run of button-only paragraphs becomes one row of
 //     buttons with a gap between them (`.cb-actions`).
 import { existsSync } from 'node:fs'
 import { join, posix, relative } from 'node:path'
 import type { MarkdownRenderer } from 'vitepress'
 import { NEW_TAB } from './a11y-theme.ts'
-import { PUBLIC, base, intoDocs, isDocsPage, onLinkOpen, repoLink } from './one-site.ts'
+import { PUBLIC, intoDocs, isDocsPage, onLinkOpen, repoLink } from './one-site.ts'
 
 /** Said after the text of a link that opens a new tab. */
 export const NEW_TAB_WORDS = `<span class="visually-hidden"> ${NEW_TAB}</span>`
@@ -102,16 +102,15 @@ function linkText(kids: Token[], open: Token): string {
   return text.trim()
 }
 
-/** A VPButton for a md-button link. */
+/** A button for a md-button link: VitePress' VPButton as plain HTML (its look is in theme/styles.css). */
 function button(open: Token, text: string, env: unknown): string {
   const raw = String(open.attrGet('href') ?? '')
+  // The base is added to it like to any other HTML link (markdown-config.ts).
   const url = siteUrl(repoLink(raw), env)
-  // VPButton adds the site's base to pages, not to files such as a deck's PDF.
-  const href = !isExternal(url) && /\.pdf(?:[?#]|$)/u.test(url) ? base + url.slice(1) : url
   const theme = /\bmd-button--primary\b/u.test(String(open.attrGet('class') ?? '')) ? 'brand' : 'alt'
   const newTab = isExternal(url) || isDeck(url)
   const tab = newTab ? ' target="_blank" rel="noopener"' : ''
-  return `<VPButton tag="a" size="medium" theme="${theme}" href="${escape(href)}"${tab} text="${escape(text)}" />`
+  return `<a class="VPButton no-icon medium ${theme}" href="${escape(url)}"${tab}>${escape(text)}</a>`
 }
 
 /** Puts target="_blank" rel="noopener" on raw HTML links to other websites and to decks. */
@@ -181,12 +180,12 @@ export function linkRules(md: MarkdownRenderer): void {
     (newTab ? NEW_TAB_WORDS : '') + self.renderToken(tokens, idx, opts)
   md.core.ruler.push('clawbio_links', (state) => {
     const { tokens, env } = state
-    // Buttons: runs of button-only paragraphs become one row of VPButtons.
+    // Buttons: runs of button-only paragraphs become one row.
     for (let i = 0; i < tokens.length; i += 1) {
       const { buttons, end } = buttonRun(tokens, i, env)
       if (buttons.length > 0) {
         const html = new state.Token('html_block', '', 0)
-        html.content = `<div class="cb-actions">\n${buttons.join('\n')}\n</div>\n`
+        html.content = `<div class="cb-actions">\n${buttons.join(' ')}\n</div>\n`
         tokens.splice(i, end - i, html)
       }
     }

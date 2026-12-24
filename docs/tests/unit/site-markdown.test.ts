@@ -1,16 +1,13 @@
-// A page's Markdown through the site's own configuration (.vitepress/config.ts): where links go and
+// A page's Markdown through the site's own renderer (.vitepress/markdown-config.ts): where links go and
 // open, buttons, facts, images, tables and code blocks, on a docs page and on a root page.
 import { join } from 'node:path'
-import { createMarkdownRenderer } from 'vitepress'
-import type { TransformContext, TransformPageContext, UserConfig } from 'vitepress'
 import { describe, expect, it } from 'vitest'
-import siteConfig from '../../.vitepress/config.ts'
-import { base, docsPublic, facts, firstParagraph, rootPageHead } from '../../.vitepress/one-site.ts'
+import { siteMarkdown } from '../../.vitepress/markdown-config.ts'
+import { base, docsPublic, facts } from '../../.vitepress/one-site.ts'
 
 const SITE = join(import.meta.dirname, '../..')
 const REPO = 'https://github.com/ClawBio/ClawBio'
-const config: UserConfig = siteConfig
-const md = await createMarkdownRenderer(SITE, config.markdown, base)
+const md = await siteMarkdown()
 
 /** A page's HTML, by its source file under docs/. */
 const render = (source: string, file = 'usage.md', frontmatter: object = {}): string =>
@@ -24,13 +21,6 @@ const render = (source: string, file = 'usage.md', frontmatter: object = {}): st
 /** The href of the first link of a page's HTML. */
 const href = (source: string, file?: string, frontmatter?: object): string | undefined =>
   /href="([^"]*)"/u.exec(render(source, file, frontmatter))?.[1]
-
-/** What the configuration makes of a page's data. */
-function dataOf(relativePath: string, frontmatter: Record<string, unknown> = {}): object {
-  const page = { relativePath, filePath: relativePath.replace(/^docs\//u, ''), frontmatter, description: '' }
-  config.transformPageData?.(page as never, {} as TransformPageContext)
-  return page
-}
 
 describe('links to the repository and to the old sites', () => {
   it.each([
@@ -98,9 +88,11 @@ describe('buttons', () => {
     )
 
     expect(html.match(/class="cb-actions"/gu)).toHaveLength(1)
-    expect(html).toContain('theme="brand" href="/docs/usage" text="One"')
-    expect(html).toContain('theme="alt" href="https://example.org" target="_blank" rel="noopener" text="Two"')
-    expect(html).toContain('href="/docs/usage" text="Three"')
+    expect(html).toContain('medium brand" href="/docs/usage">One</a>')
+    expect(html).toContain(
+      'medium alt" href="https://example.org" target="_blank" rel="noopener">Two<span class="visually-hidden"> (opens in a new tab)</span></a>',
+    )
+    expect(html).toContain('href="/docs/usage">Three</a>')
   })
 
   it('leaves a button inside a sentence, and an ordinary link, as links', () => {
@@ -109,7 +101,7 @@ describe('buttons', () => {
   })
 })
 
-describe('what the configuration adds to a page', () => {
+describe('what the renderer adds to a page', () => {
   it('fills in the facts, and refuses one it does not know', () => {
     expect(render('Python {{ facts.pythonMin }} and `{{ facts.skillCount }}` skills')).toContain(facts.pythonMin)
     expect(() => render('{{ facts.nope }}')).toThrow('Unknown fact "nope"')
@@ -135,40 +127,6 @@ describe('what the configuration adds to a page', () => {
     expect(html).toContain('<th scope="row"')
     expect(html).toContain('<th scope="col"')
     expect(render('| Name | A |\n| --- | --- |\n| Row | 1 |')).not.toContain('scope=')
-  })
-})
-
-describe('page data', () => {
-  it('describes a docs page by its first paragraph', () => {
-    expect(dataOf('docs/usage.md')).toMatchObject({ description: firstParagraph(join(SITE, 'usage.md')) })
-  })
-
-  it('gives root pages their class and layout, and a page in bands no sidebar', () => {
-    expect(dataOf('releases/v0.7.0/index.md', { pageClass: 'cb-wide' })).toMatchObject({
-      titleTemplate: ':title',
-      frontmatter: { pageClass: 'cb-root-page cb-wide', layout: 'doc', editLink: false },
-    })
-    expect(dataOf('index.md', { sections: true })).toMatchObject({
-      frontmatter: { pageClass: 'cb-root-page cb-home', sidebar: false, aside: false, outline: false },
-    })
-  })
-
-  it("puts the page's language on <html>", () => {
-    const html = '<html lang="en-GB" dir="ltr">'
-    const langOf = (frontmatter: object): unknown =>
-      config.transformHtml?.(html, '', { pageData: { frontmatter } } as TransformContext)
-
-    expect(langOf({ lang: 'es' })).toBe('<html lang="es" dir="ltr">')
-    expect(langOf({})).toBe(html)
-  })
-
-  it('loads the fonts of the first screen first, and dates the benchmarks', () => {
-    const fonts = ['/assets/geist-latin-wght-normal.a.woff2', '/assets/inter-latin-wght-italic.b.woff2']
-    const hrefs = (page: string): unknown[] => rootPageHead(fonts, page).map(([, attrs]) => attrs['href'])
-
-    expect(hrefs('index.md')).toStrictEqual([fonts[0]])
-    expect(hrefs('definitions/index.md')).toStrictEqual(fonts)
-    expect(JSON.stringify(rootPageHead([], 'benchmarks/index.md'))).toContain('dateModified')
   })
 })
 

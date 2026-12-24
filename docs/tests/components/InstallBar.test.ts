@@ -46,6 +46,8 @@ describe('install bar', () => {
 
     await w.findAll('.ways button')[1]?.trigger('click')
 
+    expect(w.findAll('.line p').map((p) => (p.element as HTMLElement).style.display)).toStrictEqual(['none', ''])
+
     expect(w.get('.copy').text()).toBe('Copy')
 
     await w.get('.copy').trigger('click')

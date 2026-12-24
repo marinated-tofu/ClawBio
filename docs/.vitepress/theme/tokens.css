@@ -339,6 +339,9 @@
   --cb-nav-bg: var(--cb-bg);
   --cb-input-border: var(--cb-palette-gray-600);
 
+  /* on the dark veil over the page beside the open sidebar, in both modes */
+  --cb-on-backdrop: var(--cb-bg-2);
+
   /* what is switched off or not chosen: a shape's fill, and how strong it is */
   --cb-idle: var(--cb-border-strong);
   --cb-dim: 0.75;
@@ -428,6 +431,7 @@
   --cb-focus: var(--cb-accent);
   --cb-nav-bg: var(--cb-bg);
   --cb-input-border: var(--cb-palette-gray-500);
+  --cb-on-backdrop: var(--cb-text);
 
   /* what is switched off or not chosen */
   --cb-idle: var(--cb-border-strong);

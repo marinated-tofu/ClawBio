@@ -28,6 +28,10 @@
     ".vitepress/dist/**",
     ".vitepress/cache/**",
     ".vitepress/generated/**",
+    // Astro pages written from the Markdown by the build (scripts/site/), and Astro's own type files.
+    "site/generated/**",
+    "site/pages/**",
+    ".astro/**",
     ".output/**",
     "redirects-dist/**",
     "node_modules/**",
@@ -179,8 +183,9 @@
       }
     },
     {
-      // Exception: VitePress, its data loaders and the tools' configurations are read as default exports.
-      "files": [".vitepress/{config,theme/index}.ts", ".vitepress/data/*.data.ts", "**/*.config.{ts,mts}"],
+      // Exception: the data loaders, what Astro does with each Vue app and the tools' configurations are
+      // read as default exports.
+      "files": ["site/theme/app.ts", ".vitepress/data/*.data.ts", "**/*.config.{ts,mts}"],
       "rules": { "import/no-default-export": "off" }
     },
     {

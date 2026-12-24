@@ -3,16 +3,16 @@
 // slides (default slot, a Slide each) and the Prev and Next buttons, all in the page's <main>
 // (named by the page's title), so the deck's controls sit in a landmark.
 import { provide } from 'vue'
-import { useData } from 'vitepress'
 import { CURRENT_SLIDE, useSlideDeck } from './slide-deck.ts'
 import './deck.css'
 
-const { total } = defineProps<{
+const { title, total } = defineProps<{
+  /** The deck's name. */
+  title: string
   /** How many slides the deck has. */
   total: number
 }>()
 defineSlots<{ default: () => unknown }>()
-const { title } = useData()
 const deck = useSlideDeck(total)
 provide(CURRENT_SLIDE, deck.current)
 </script>

@@ -3,11 +3,10 @@
 // dinosaurs along the ground, and under it the next event: its ticket when one is open for
 // registration, else what to do meanwhile. All words come from the page.
 import { onBeforeUnmount } from 'vue'
-import { withBase } from 'vitepress'
-import { VPButton } from 'vitepress/theme-without-fonts'
+import { withBase } from './with-base.ts'
 import { DINOS } from './events/dinos.ts'
 import { PauseButton, paused } from './home/motion.ts'
-import { linkTo } from './links.ts'
+import { linkTo, newTab } from './links.ts'
 import type { NextEvent, Photo } from './events/types.ts'
 
 const { photo, next, labels } = defineProps<{
@@ -65,15 +64,14 @@ onBeforeUnmount(() => {
       </ul>
     </div>
     <div class="cb-actions">
-      <VPButton
+      <a
         v-for="(l, i) in next.links"
         :key="l.href"
-        tag="a"
-        size="medium"
-        :theme="i === 0 ? 'brand' : 'alt'"
-        :text="l.text"
+        class="medium no-icon VPButton"
+        :class="i === 0 ? 'brand' : 'alt'"
         v-bind="linkTo(l.href)"
-      />
+        >{{ l.text }}<span v-if="newTab(l.href)" class="visually-hidden">{{ newTab(l.href) }}</span></a
+      >
     </div>
   </section>
 </template>
@@ -114,14 +112,14 @@ onBeforeUnmount(() => {
   z-index: var(--cb-z-1);
 }
 
-.words :slotted(h1) {
+.words :deep(h1) {
   max-width: var(--cb-measure-hero);
   margin: 0;
   font-size: var(--cb-font-size-hero);
   line-height: var(--cb-leading-hero);
 }
 
-.words :slotted(p) {
+.words :deep(p) {
   max-width: var(--cb-measure-event);
   margin: var(--cb-space-20) 0 var(--cb-space-32);
   font-size: var(--cb-font-size-18);

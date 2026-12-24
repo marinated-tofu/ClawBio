@@ -1,6 +1,6 @@
 // One navigation (site rule): every page of the site shows the sidebar, except the landing and
 // Events pages (the top bar only), the two workshop slide decks (full window, opened in a new tab) and the 404
-// page. Reads the build: a VitePress page (one with its #app root) must render .VPSidebar.
+// page. Reads the build: a page of the site (one with its #app root) must render .VPSidebar.
 //   npm run build && npm run test:sidebar
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -14,7 +14,7 @@ const NO_SIDEBAR: Record<string, string> = {
   'benchmarks/index.html': 'the Benchmarks page: full-width bands, the top bar only',
   'workshop-slides/index.html': 'a slide deck: the full window, opened in a new tab',
   'workshop-gwas-slides/index.html': 'a slide deck: the full window, opened in a new tab',
-  '404.html': "VitePress' page not found",
+  '404.html': 'The page not found',
   'docs/community/index.html': 'the community page: full-width bands, the top bar only',
 }
 

@@ -137,14 +137,14 @@ cards_steps:
 ---
 
 <script setup lang="ts">
-import { VPButton, VPFeatures } from 'vitepress/theme-without-fonts'
+import { VPFeatures } from 'vitepress/theme-without-fonts'
 import EventHero from '../../.vitepress/theme/components/EventHero.vue'
 import EventWall from '../../.vitepress/theme/components/EventWall.vue'
 import { nextEvent, wallEvents } from '../../.vitepress/theme/components/events/from-luma.ts'
 import { data as luma } from '../../.vitepress/data/luma-events.data.ts'
 </script>
 
-<EventHero :photo="$frontmatter.photo" :next="nextEvent(luma, $frontmatter.next, $frontmatter.ticket)" :labels="$frontmatter.motion">
+<EventHero client:load :photo="$frontmatter.photo" :next="nextEvent(luma, $frontmatter.next, $frontmatter.ticket)" :labels="$frontmatter.motion">
 
 # Build agentic bioinformatics with us
 

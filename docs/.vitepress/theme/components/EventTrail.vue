@@ -5,7 +5,7 @@
 // walks from one part of the city to another. At an event without a place, which was online, it
 // paces up and down. All words come from the page's Markdown.
 import { computed, useTemplateRef } from 'vue'
-import { withBase } from 'vitepress'
+import { withBase } from './with-base.ts'
 import PixelRex from './PixelRex.vue'
 import TrailMap from './TrailMap.vue'
 import { linkTo, newTab } from './links.ts'

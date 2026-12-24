@@ -399,7 +399,7 @@ uv run python tests/benchmark/mock_api_server.py &
 ## Homepage (clawbio.ai landing page) — STRICT
 
 The root pages of clawbio.ai (landing, skills, benchmarks, marketplace, workshops,
-definitions, release notes) are Markdown pages built by VitePress: `docs/home/` holds the pages, and
+definitions, release notes) are Markdown pages built by Astro: `docs/home/` holds the pages, and
 the Vue components they use are in `docs/.vitepress/theme/`. Live numbers on the
 landing page (stars, forks, contributors, skills, demo, CLI and test counts, "+ N more
 skills") come from the build-time data loader `docs/.vitepress/data/site-facts.data.ts`;

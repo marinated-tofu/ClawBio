@@ -4,7 +4,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import EventWall from '../../.vitepress/theme/components/EventWall.vue'
 
-vi.mock('vitepress', () => ({ withBase: (p: string) => `/preview${p}` }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => `/preview${p}` }))
 
 const labels = {
   show: 'Show',

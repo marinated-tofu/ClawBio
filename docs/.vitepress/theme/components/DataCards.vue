@@ -33,7 +33,8 @@ const hasFacts = (item: ListItem): boolean => item.badge !== undefined || (item.
       <div class="about">
         <h2 class="name">{{ i.title }}</h2>
         <span v-if="hasFacts(i)" class="meta">
-          {{ i.meta?.[0] }}<Badge v-if="i.badge" :type="i.badge.type" :text="i.badge.text" />
+          {{ i.meta?.[0]
+          }}<span v-if="i.badge" class="VPBadge" :class="i.badge.type" dir="auto">{{ i.badge.text }}</span>
         </span>
         <span v-for="m in i.meta?.slice(1)" :key="m" class="meta">{{ m }}</span>
         <span v-if="i.description" class="description"><QuotedText :text="i.description" /></span>

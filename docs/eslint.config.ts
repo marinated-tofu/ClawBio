@@ -3,6 +3,7 @@
 // runs (from .oxlintrc.json) is switched off at the end via eslint-plugin-oxlint.
 // `npm run lint:design` runs the design-token rules in eslint.design.config.ts.
 import js from '@eslint/js'
+import { configs as astroConfigs, rules as astroRules } from 'eslint-plugin-astro'
 import oxlint from 'eslint-plugin-oxlint'
 import pluginVue from 'eslint-plugin-vue'
 import vueA11y from 'eslint-plugin-vuejs-accessibility'
@@ -73,6 +74,10 @@ export const ignores = [
   '.vitepress/dist/**',
   '.vitepress/cache/**',
   '.vitepress/generated/**',
+  // Astro pages written from the Markdown by the build (scripts/site/), and Astro's own type files.
+  'site/generated/**',
+  'site/pages/**',
+  '.astro/**',
   'node_modules/**',
   'coverage/**',
   'test-results/**',
@@ -101,6 +106,21 @@ export default defineConfig(
   vueA11y.configs['flat/recommended'],
   // Every vuejs-accessibility rule as an error, not only the recommended set.
   { rules: Object.fromEntries(Object.keys(vueA11y.rules).map((r) => [`vuejs-accessibility/${r}`, 'error'])) },
+  // Astro: every rule of its plugin, and every accessibility rule, as errors (at the end of this list).
+  astroConfigs['flat/all'],
+  astroConfigs['flat/jsx-a11y-strict'],
+  {
+    files: ['**/*.astro'],
+    rules: {
+      ...Object.fromEntries(
+        Object.entries(astroRules)
+          .filter(([, rule]) => rule.meta?.deprecated === undefined)
+          .map(([name]) => [`astro/${name}`, 'error']),
+      ),
+      // As Prettier writes the code.
+      'astro/semi': ['error', 'never'],
+    },
+  },
   // Every uncategorised eslint-plugin-vue rule (see vueStrict above).
   { files: ['**/*.vue'], rules: vueStrict },
   {
@@ -110,7 +130,7 @@ export default defineConfig(
         parser: tseslint.parser,
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
-        extraFileExtensions: ['.vue'],
+        extraFileExtensions: ['.vue', '.astro'],
       },
     },
     rules: {

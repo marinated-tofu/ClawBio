@@ -2,7 +2,7 @@
 // page is scrolled, an event is chosen, or the year plays by itself.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
-import { withBase } from 'vitepress'
+import { withBase } from '../with-base.ts'
 import type { SpotName } from './london.ts'
 import type { CityName } from './map.ts'
 import { pose } from './walk.ts'

@@ -3,7 +3,7 @@
 // linking to a skill that reads it. They stop while the pointer is on them, and stand still,
 // wrapped, while the keyboard's focus is in them and under reduced motion. The names and texts come from the page's Markdown.
 import { computed } from 'vue'
-import { withBase } from 'vitepress'
+import { withBase } from './with-base.ts'
 import { paused } from './home/motion.ts'
 import { pixelPath } from './home/pixel-art.ts'
 import type { PixelArt } from './home/pixel-art.ts'

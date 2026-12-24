@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import PixelCards from '../../.vitepress/theme/components/PixelCards.vue'
 import { DINOS } from '../../.vitepress/theme/components/community/dinos.ts'
 
-vi.mock('vitepress', () => ({ withBase: (path: string) => `/base${path}` }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (path: string) => `/base${path}` }))
 
 describe('pixel cards', () => {
   const cards = [

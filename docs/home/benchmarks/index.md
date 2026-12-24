@@ -105,7 +105,7 @@ const view = {
 }
 </script>
 
-<BenchHero :rows="tests" :first="first" :date="siteDate(bench.date)" :labels="testLabels">
+<BenchHero client:load :rows="tests" :first="first" :date="siteDate(bench.date)" :labels="testLabels">
 
 <Badge type="tip" text="Public Scientific Correctness Leaderboard" />
 
@@ -121,7 +121,7 @@ Skills are tested by an [independent benchmark suite](https://github.com/biostoc
 
 <VPFeatures :features="meta" />
 
-<DataList :items="items" :labels="labels" :view="view" />
+<DataList client:visible="{ rootMargin: '600px' }" :items="items" :labels="labels" :view="view" />
 
 {{ bench.note }}
 

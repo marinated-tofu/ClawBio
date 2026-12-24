@@ -3,10 +3,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import EventHero from '../../.vitepress/theme/components/EventHero.vue'
 
-vi.mock('vitepress', () => ({ withBase: (p: string) => `/preview${p}` }))
-vi.mock('vitepress/theme-without-fonts', () => ({
-  VPButton: { props: ['text', 'theme'], template: '<a :class="theme">{{ text }}</a>' },
-}))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => `/preview${p}` }))
 
 const photo = { src: '/a.jpg', alt: 'A full room', width: 4, height: 3 }
 const labels = { pause: 'Pause', play: 'Play' }
@@ -54,7 +51,7 @@ describe('event hero', () => {
 
     expect(w.get('.ticket .date').text()).toBe('5–6 December 2026 Saturday and Sunday')
     expect(w.findAll('.next li').map((li) => li.text())).toStrictEqual(['09:00 to 17:00', 'Free'])
-    expect(w.findAll('.next a').map((a) => a.classes()[0])).toStrictEqual(['brand', 'alt'])
+    expect(w.findAll('.next a').map((a) => a.classes('brand'))).toStrictEqual([true, false])
     expect(w.findAll('.next a')[1]?.attributes('href')).toBe('/preview/docs/hackathon/')
   })
 })

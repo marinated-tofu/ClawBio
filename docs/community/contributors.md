@@ -39,13 +39,13 @@ const members = data.contributors.map((c) => ({
 ClawBio is built by **{{ live.contributors }} people** with
 **{{ total.toLocaleString('en-GB') }} commits** between them.
 
-<ContributorHerd :people="people" :labels="$frontmatter.herd" />
+<ContributorHerd client:load :people="people" :labels="$frontmatter.herd" />
 
 ## The commit race
 
 The top ten contributors. Crowns mark the people who run the project.
 
-<ContributorRace :people="people.slice(0, 10)" :labels="$frontmatter.race" />
+<ContributorRace client:visible :people="people.slice(0, 10)" :labels="$frontmatter.race" />
 
 ## Everyone
 

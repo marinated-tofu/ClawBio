@@ -48,7 +48,7 @@ const config: Config = {
   reportInvalidScopeDisables: true,
   reportNeedlessDisables: true,
   reportUnscopedDisables: true,
-  extends: ['stylelint-config-standard', 'stylelint-config-recommended-vue'],
+  extends: ['stylelint-config-standard', 'stylelint-config-recommended-vue', 'stylelint-config-html/astro'],
   plugins: [
     'stylelint-declaration-strict-value',
     'stylelint-no-unsupported-browser-features',

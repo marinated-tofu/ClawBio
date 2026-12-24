@@ -5,7 +5,11 @@ const config: Config = {
   semi: false,
   printWidth: 120,
   trailingComma: 'all',
-  overrides: [{ files: '*.md', options: { proseWrap: 'preserve' } }],
+  plugins: ['prettier-plugin-astro'],
+  overrides: [
+    { files: '*.md', options: { proseWrap: 'preserve' } },
+    { files: '*.astro', options: { parser: 'astro' } },
+  ],
 }
 
 export default config

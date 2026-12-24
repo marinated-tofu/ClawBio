@@ -198,27 +198,3 @@ export function markdownText(md: string): string {
   flush()
   return visibleText(blocks.map((b) => inline(b)).join('\n'))
 }
-
-/**
- * The text in a built JavaScript chunk's string literals, in order: a paragraph's text nodes and its
- * inline <code> are separate literals, so they are joined with nothing between them. Element names
- * (o(`code`, ...)), attribute names and values ({class:`line`}) are literals too: a literal is text
- * unless it is a call's first argument followed by more, or a property.
- */
-export function literalText(source: string): string {
-  // Words for screen readers only are not on the screen
-  const shown = source.replaceAll(/class:(["`])visually-hidden\1\},(["`])[^"`]*\2/gu, '')
-  const isText = (m: RegExpExecArray): boolean => {
-    const before = shown.slice(Math.max(0, m.index - 40), m.index)
-    const after = shown.charAt(m.index + m[0].length)
-    return after !== ':' && !/:\s*$/u.test(before) && !(after === ',' && /[\w$]\(\s*$/u.test(before))
-  }
-  const js = [...shown.matchAll(/"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/gu)]
-    .filter((m) => isText(m))
-    .map((m) => m[0].slice(1, -1))
-    .join('')
-    .replaceAll(/\\u([\da-f]{4})/giu, (_, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)))
-    .replaceAll(/\\([nt])/gu, ' ')
-    .replaceAll(/\\(.)/gu, '$1')
-  return visibleText(js)
-}

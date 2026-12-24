@@ -1,7 +1,7 @@
 // DataList.vue's types and pure helpers: what an item, a column and a filter are, and how the list
 // fills its labels, reads an item's filter values, builds filter options and sorts.
 
-import { withBase } from 'vitepress'
+import { withBase } from './with-base.ts'
 
 type BadgeType = 'tip' | 'info' | 'warning' | 'danger'
 

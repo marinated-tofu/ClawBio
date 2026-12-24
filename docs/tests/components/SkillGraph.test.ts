@@ -6,7 +6,7 @@ import { nextTick } from 'vue'
 import SkillGraph from '../../.vitepress/theme/components/SkillGraph.vue'
 import { browser, violations } from './browser.ts'
 
-vi.mock('vitepress', () => ({ withBase: (p: string) => `/preview${p}` }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => `/preview${p}` }))
 
 const skills = [
   { name: 'a', title: 'Skill A', theme: 'medicines', description: 'Does A', links: ['b', 'gone'] },

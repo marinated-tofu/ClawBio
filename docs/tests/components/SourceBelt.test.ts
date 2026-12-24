@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import SourceBelt from '../../.vitepress/theme/components/SourceBelt.vue'
 
-vi.mock('vitepress', () => ({ withBase: (p: string) => `/preview${p}` }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => `/preview${p}` }))
 
 const sources = ['CPIC', 'ClinVar', 'gnomAD'].map((name) => ({
   name,

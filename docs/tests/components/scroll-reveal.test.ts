@@ -77,6 +77,14 @@ describe('scroll reveal', () => {
     ])
   })
 
+  it('moves the part in the element that Astro puts around a component', () => {
+    document.body.innerHTML = `<section class="cb-section"><astro-island><h2>Title</h2></astro-island>
+      <astro-island></astro-island><astro-island><div class="cards"><a>1</a></div></astro-island></section>`
+    revealOnScroll(document)
+
+    expect(watched).toStrictEqual(all('h2, astro-island:empty, .cards > a'))
+  })
+
   it('never hides what is on the screen already', () => {
     revealOnScroll(document)
     report(0, all('h2'), 100)

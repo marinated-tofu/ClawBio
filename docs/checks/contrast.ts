@@ -10,7 +10,7 @@
 import process from 'node:process'
 import type { ElementHandle, Page } from 'playwright-core'
 import { everyPage, scanPages } from './a11y-pages.ts'
-import { revealAll } from './a11y-verify.ts'
+import { revealAll, startAll } from './a11y-verify.ts'
 import { writeReport } from './lib.ts'
 
 const TEXT = 7
@@ -141,10 +141,14 @@ function readText([small, large]: readonly [number, number]): Run[] {
       },
     ]
   }
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  // What an open menu or dialog covers is out of use.
+  const modal = document.querySelector('dialog:modal') ?? document.body
+  const walker = document.createTreeWalker(modal, NodeFilter.SHOW_TEXT)
   const nodes: Node[] = []
   while (walker.nextNode()) {
-    nodes.push(walker.currentNode)
+    if (!walker.currentNode.parentElement?.closest('[inert]')) {
+      nodes.push(walker.currentNode)
+    }
   }
   return nodes
     .filter((node) => node.textContent?.trim() !== '')
@@ -449,6 +453,7 @@ if (process.argv[1] === import.meta.filename) {
   await scanPages(
     pages,
     async (page, path, view) => {
+      await startAll(page)
       for (const f of await focusContrast(page)) {
         problems.push(
           `${path} ${view.name}: focus on ${f.selector} changes ${String(f.pixels)} px < ${String(f.needed)} px`,

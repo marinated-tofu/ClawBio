@@ -2,7 +2,7 @@
 // One line to install ClawBio, with a button that copies it: a terminal command, or the prompt that
 // asks an AI agent to do it (the code block in .vitepress/parts/install-prompt.md, which the landing
 // page's #mcp section shows whole). If the browser refuses the clipboard, it goes to that section.
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import part from '../../parts/install-prompt.md?raw'
 import { useCopy } from './use-copy.ts'
 
@@ -22,14 +22,13 @@ const {
 const prompt = /```text\n(?<text>[\s\S]*?)\n```/u.exec(part)?.groups?.['text'] ?? ''
 const at = ref(0)
 const { copied, copy: copyText } = useCopy(4000)
-const command = computed(() => ways[at.value]?.command)
 
 function show(i: number): void {
   at.value = i
   copied.value = false
 }
 async function copy(): Promise<void> {
-  if (!(await copyText(command.value ?? prompt))) {
+  if (!(await copyText(ways[at.value]?.command ?? prompt))) {
     location.hash = 'mcp'
   }
 }
@@ -49,7 +48,10 @@ async function copy(): Promise<void> {
       </button>
     </div>
     <div class="line">
-      <p :class="{ command }">{{ command ?? prompt }}</p>
+      <!-- Every way is in the page's text, for search engines and for people without scripts. -->
+      <p v-for="(w, i) in ways" v-show="i === at" :key="w.name" :class="{ command: w.command }">
+        <code>{{ w.command ?? prompt }}</code>
+      </p>
       <button type="button" class="copy" @click="copy">{{ copied ? labels.copied : labels.copy }}</button>
     </div>
     <span class="visually-hidden" role="status">{{ copied ? labels.copied : '' }}</span>
@@ -107,6 +109,13 @@ async function copy(): Promise<void> {
   font-size: var(--cb-font-size-14);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.vp-doc .line code {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
 }
 
 .vp-doc .line .command {

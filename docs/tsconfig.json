@@ -4,7 +4,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "lib": ["ES2023", "ES2024.Collection", "DOM", "DOM.Iterable"],
-    "types": ["node"],
+    "types": ["node", "vite/client", "astro/client"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -40,9 +40,12 @@
     "tests/**/*.ts",
     "checks/**/*.mts",
     "scripts/**/*.mts",
+    "scripts/**/*.ts",
+    "site/**/*.ts",
+    "site/**/*.astro",
     "checks/**/*.ts",
     "*.ts",
     "*.mts"
   ],
-  "exclude": ["node_modules", ".vitepress/dist", ".vitepress/cache"]
+  "exclude": ["node_modules", ".vitepress/dist", ".vitepress/cache", "site/generated", "site/pages"]
 }

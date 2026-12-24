@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import DataCell from '../../.vitepress/theme/components/DataCell.vue'
 
-vi.mock('vitepress', () => ({ withBase: (path: string) => `/base${path}` }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (path: string) => `/base${path}` }))
 
 describe('data cell', () => {
   it('is the row’s heading for the title, with or without a link', () => {

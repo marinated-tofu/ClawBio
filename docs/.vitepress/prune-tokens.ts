@@ -3,7 +3,6 @@
 // declaration that no stylesheet or script of the site reads, directly or through another
 // token, so a site ships only its own tokens. Computed styles are unchanged: an unread custom
 // property has no effect.
-import type { Plugin } from 'vite'
 
 /** A --cb-* declaration in a stylesheet (minified or not): name, value and its semicolon. */
 const DECLARATION = /(?<=^|[{;\s])(?<name>--cb-[\w-]+)\s*:(?<value>[^;{}]*);?/gu
@@ -28,26 +27,4 @@ export function prune(stylesheets: readonly string[], scripts: readonly string[]
     css.replaceAll(DECLARATION, (whole, name: string) => (read.has(name) ? whole : '')),
   )
   return next.every((css, i) => css === stylesheets[i]) ? next : prune(next, scripts)
-}
-
-export function pruneTokens(): Plugin {
-  return {
-    name: 'clawbio:prune-tokens',
-    apply: 'build',
-    enforce: 'post',
-    generateBundle(_options, bundle) {
-      const files = Object.values(bundle)
-      const css = files.filter((f) => f.type === 'asset' && f.fileName.endsWith('.css'))
-      const scripts = files.map((f) => (f.type === 'chunk' ? f.code : '')).filter(Boolean)
-      const pruned = prune(
-        css.map((f) => (f.type === 'asset' ? String(f.source) : '')),
-        scripts,
-      )
-      for (const [i, f] of css.entries()) {
-        if (f.type === 'asset') {
-          f.source = pruned[i] ?? f.source
-        }
-      }
-    },
-  }
 }

@@ -75,7 +75,7 @@ test.describe('skip links', () => {
 
     await page.keyboard.press('Enter')
 
-    // VitePress moves the focus after the click has been handled.
+    // The skip link moves the focus after the click has been handled.
     await expect(page.locator('#VPContent')).toBeFocused()
 
     await page.keyboard.press('Tab')

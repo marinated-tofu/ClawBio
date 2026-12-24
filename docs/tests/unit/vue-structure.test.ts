@@ -3,7 +3,7 @@
 //     shared components (.vitepress/theme/components/, with one grouping folder: deck/ for the two
 //     workshop slide decks); no page components, no per-page component folders;
 //   - every file is PascalCase.vue;
-//   - every shared component is registered in theme/index.ts or imported by a Markdown page, and has
+//   - every shared component is used by the build (scripts/site/live.ts), the theme or a Markdown page, and has
 //     a component test in tests/components/ (the deck's parts are tested together in Decks.test.ts);
 //   - no per-page stylesheets: the theme's CSS is styles.css, tokens.css and the shared components'
 //     own (theme/components/), and none of it sets a font or a colour except through a design token
@@ -12,7 +12,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const SKIP = /(^|\/)(node_modules|dist|cache|\.output|test-results|redirects-dist)(\/|$)/u
+const SKIP = /(^|\/)(node_modules|dist|cache|\.output|test-results|redirects-dist|site\/generated)(\/|$)/u
 
 function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -31,7 +31,7 @@ const markdown = files
   .filter((f) => f.endsWith('.md'))
   .map((f) => readFileSync(f, 'utf8'))
   .join('\n')
-const themeIndex = readFileSync('.vitepress/theme/index.ts', 'utf8')
+const build = readFileSync('scripts/site/live.ts', 'utf8')
 const themeSources = files
   .filter((f) => f.startsWith('.vitepress/theme/') && /\.(vue|ts)$/u.test(f))
   .map((f) => readFileSync(f, 'utf8'))
@@ -41,7 +41,7 @@ const tested = new Set(readdirSync('tests/components').map((f) => f.replace(/\.t
 /** Shared components that no theme file or Markdown page imports or registers. */
 const unusedShared = shared.filter((f) => {
   const name = basename(f)
-  return !themeIndex.includes(`/${name}`) && !markdown.includes(`/${name}'`) && !themeSources.includes(`/${name}'`)
+  return !build.includes(`/${name}`) && !markdown.includes(`/${name}'`) && !themeSources.includes(`/${name}'`)
 })
 /** Shared components (the deck's parts, tested together, aside) with no test. */
 const untestedShared = shared

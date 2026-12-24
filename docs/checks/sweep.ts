@@ -1,4 +1,4 @@
-// Loads every built page (VitePress pages, the HTML decks copied from public/ and the root pages of
+// Loads every built page (docs pages, the HTML decks copied from public/ and the root pages of
 // clawbio.ai) in headless Chromium
 // and lists console errors, uncaught page errors and 4xx/5xx responses from this site.
 // Requests to other hosts are aborted (they are not ours to test, and CI has no stable network to them),

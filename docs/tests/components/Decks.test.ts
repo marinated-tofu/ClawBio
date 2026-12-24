@@ -7,19 +7,12 @@ import { defineComponent, h, nextTick } from 'vue'
 import Slide from '../../.vitepress/theme/components/deck/Slide.vue'
 import SlideDeck from '../../.vitepress/theme/components/deck/SlideDeck.vue'
 
-vi.mock('vitepress', async () => {
-  const { defineComponent: define, h: render } = await import('vue')
-  return {
-    withBase: (path: string) => `/preview${path}`,
-    useData: () => ({ title: { value: 'Deck' } }),
-    Content: define({ render: () => render('p', 'Markdown') }),
-  }
-})
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (path: string) => `/preview${path}` }))
 
 /** A five-slide deck: a title slide, a part slide and three plain ones. */
 const Deck = defineComponent({
   render: () =>
-    h(SlideDeck, { total: 5 }, () => [
+    h(SlideDeck, { title: 'Deck', total: 5 }, () => [
       h(Slide, { n: 0, kind: 'title', subtitle: 'Subtitle' }, () => 'Title'),
       h(Slide, { n: 1 }, () => h('h2', 'One')),
       h(Slide, { n: 2, kind: 'part', part: 1 }, { default: () => 'Part', after: () => h('p', 'After') }),

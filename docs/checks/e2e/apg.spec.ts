@@ -205,7 +205,7 @@ test.describe('dialog: local search (VPLocalSearchBox)', () => {
   })
 })
 
-test.describe('tabs: vitepress-plugin-tabs (:::tabs)', () => {
+test.describe('tabs (:::tabs)', () => {
   test('tablist, tabs and labelled tabpanel; arrows move focus and selection; roving tabindex', async ({ page }) => {
     await page.goto(SINK)
     await settle(page)
@@ -251,7 +251,7 @@ test.describe('tabs: vitepress-plugin-tabs (:::tabs)', () => {
   })
 })
 
-test.describe('code group (VitePress ::: code-group)', () => {
+test.describe('code group (::: code-group)', () => {
   test('radio inputs named by their labels; arrows switch the visible block', async ({ page }) => {
     await page.goto(SINK)
     await settle(page)

@@ -13,18 +13,33 @@ declare global {
   var a11yAnswers: Record<string, Answer>
 }
 
+/** Starts every live part, which gets its script when it comes near the screen. */
+export async function startAll(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    for (const part of document.querySelectorAll('astro-island[ssr]')) {
+      while (part.hasAttribute('ssr') && part.firstElementChild?.checkVisibility() === true) {
+        part.firstElementChild.scrollIntoView()
+        await new Promise((resolve) => {
+          setTimeout(resolve, 20)
+        })
+      }
+    }
+    scrollTo(0, 0)
+  })
+}
+
 /** Show what a page keeps for later, so it is scanned too: closed details, a code group's other versions, a video's other steps, a deck's other slides, and what is off screen. */
 export async function revealAll(page: Page): Promise<void> {
   await page.addStyleTag({
     content: `* { content-visibility: visible !important }
-      .vp-code-group .blocks > div[class*='language-'], .step-video .steps > ol > li, .lang, .VPFooter, .replay,
+      .vp-code-group .blocks > div[class*='language-'], .step-video .steps ol > li, .install .line p, .lang, .VPFooter, .replay,
       #skill-empty, [data-nosnippet], #skill-graph-full, button.copy .word,
       [data-pause], .VPDocAsideOutline { display: block !important; visibility: visible !important }
       .vp-code-group .blocks > div[class*='language-'] { position: relative !important }
       /* the room the box keeps for its wide copy button, here in each of its versions */
       .cb-editor .vp-code-group:has(+ p) .blocks > div[class*='language-'] { padding-bottom: 64px !important }
       #skill-graph-full { position: static !important }
-      .step-video .steps > ol > li { grid-area: auto !important; visibility: visible !important }
+      .step-video .steps ol > li { grid-area: auto !important; visibility: visible !important }
       :root:has(.cb-deck), :root:has(.cb-deck) :is(body, #app, .vp-raw, .cb-deck, .deck, div:has(> .cb-deck, > div > .cb-deck))
       { height: auto !important; overflow: visible !important }
       @media (width >= 60rem) { .VPSocialLinks { display: flex !important } }
@@ -35,11 +50,12 @@ export async function revealAll(page: Page): Promise<void> {
       details.open = true
     }
     // The theme hides these with a rule in a layer, which no style above can undo.
-    for (const el of document.querySelectorAll<HTMLElement>('[data-nosnippet][hidden]')) {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-nosnippet][hidden], [role="tabpanel"][hidden]')) {
       el.hidden = false
     }
   })
-  // What scrolled and now fits leaves the tab order (theme/a11y/widgets.ts) when the page is drawn again.
+  await startAll(page)
+  // What scrolled and now fits leaves the tab order (site/client/scrollers.ts) when the page is drawn again.
   await page.waitForTimeout(200)
 }
 
@@ -80,8 +96,14 @@ export async function installAnswers(page: Page): Promise<void> {
       el.contains(hit) || hit.contains(el) || hit.closest('label')?.control === el
 
     // WCAG 2.4.11 and 2.4.12: nothing covers the focused element's middle or its edges.
-    const uncovered: Answer = (el) => {
+    const uncovered: Answer = async (el) => {
       focus(el)
+      // A menu closes when the focus leaves it.
+      await Promise.all(
+        document.getAnimations().map(async (animation) => {
+          await animation.finished
+        }),
+      )
       if (document.activeElement !== el) {
         return notReached(el)
       }
@@ -160,7 +182,8 @@ export async function installAnswers(page: Page): Promise<void> {
       return moved || all.length === 1 ? '' : 'does not move with the arrow keys'
     }
     const arrows: Answer = async (el) => {
-      const said = await (el.role === 'radiogroup' ? radios(el) : tabs(el))
+      const answers: Record<string, Answer> = { ...globalThis.a11yAnswers, radiogroup: radios }
+      const said = await (answers[el.role ?? ''] ?? tabs)(el)
       return said
     }
 
@@ -201,7 +224,11 @@ export async function installAnswers(page: Page): Promise<void> {
       return enter && taken.join(' ') === 'false' ? '' : 'does not open with the Enter key'
     }
 
+    // What an open menu covers is out of use until it closes: no key reaches it, and nothing is read out.
+    const outOfUse: Answer = (el) => (el.closest('[inert]') ? '' : 'has no way to reach it with the Tab key')
+
     globalThis.a11yAnswers = {
+      widget_tabbable_exists: outOfUse,
       img_alt_background: background,
       download_keyboard_controllable: download,
       style_focus_visible: ring,
@@ -210,6 +237,39 @@ export async function installAnswers(page: Page): Promise<void> {
       media_keyboard_controllable: playable,
       aria_keyboard_handler_exists: arrows,
       text_sensory_misuse: instruction,
+    }
+  })
+}
+
+/** Puts the answer for a search field on the page: the arrow keys move through what it finds. */
+export async function installSearchAnswer(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const nextFrame = async (): Promise<void> => {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          resolve()
+        })
+      })
+    }
+    globalThis.a11yAnswers['combobox'] = async (el) => {
+      const field = el as HTMLInputElement
+      const options = (): Element[] => [...document.querySelectorAll('[role="option"]')]
+      const chosen = (): number => options().findIndex((o) => o.id === el.getAttribute('aria-activedescendant'))
+      const search = async (words: string, done: () => boolean): Promise<void> => {
+        field.value = words
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+        for (let frame = 0; frame < 300 && !done(); frame += 1) {
+          await nextFrame()
+        }
+      }
+      await search('skill', () => options().length > 1)
+      const before = chosen()
+      field.focus()
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+      await nextFrame()
+      const moved = chosen() > before
+      await search('', () => options().length === 0)
+      return moved ? '' : 'does not move through its results with the arrow keys'
     }
   })
 }
@@ -283,9 +343,14 @@ async function iconKind(control: ElementHandle<Element>): Promise<string> {
   const kind = await control.evaluate((el) => {
     const words = (x: Element): boolean =>
       x.getBoundingClientRect().width > 2 && [...x.childNodes].some((n) => n instanceof Text && n.data.trim() !== '')
+    // Too small, hidden, or under an open menu
     const outOfSight = (): boolean => {
       const r = el.getBoundingClientRect()
-      return Math.min(r.width, r.height) < 4 || !el.checkVisibility({ opacityProperty: false })
+      return (
+        Math.min(r.width, r.height) < 4 ||
+        el.closest('[inert]') !== null ||
+        !el.checkVisibility({ visibilityProperty: true })
+      )
     }
     if ([el, ...el.querySelectorAll('*')].some((x) => words(x)) || outOfSight()) {
       return ''

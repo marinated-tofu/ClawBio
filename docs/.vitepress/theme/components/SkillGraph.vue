@@ -4,7 +4,7 @@
 // sits in: skills the filters leave out fade, and the card being read has a ring round its dot. The
 // list holds the same skills for keyboard and screen reader.
 import { computed, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
-import { withBase } from 'vitepress'
+import { withBase } from './with-base.ts'
 import type { ListState } from './data-list.ts'
 import { layoutOf } from './skills/graph-data.ts'
 import type { GraphSkill, GraphTheme } from './skills/graph-data.ts'

@@ -14,7 +14,7 @@ import { basename, join, relative } from 'node:path'
 import process from 'node:process'
 
 const SITE = join(import.meta.dirname, '..')
-const SKIP = /(^|\/)(node_modules|dist|cache|\.output|test-results|redirects-dist|public)(\/|$)/u
+const SKIP = /(^|\/)(node_modules|dist|cache|\.output|test-results|redirects-dist|public|site\/generated)(\/|$)/u
 
 function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

@@ -1,5 +1,5 @@
 // Shared helpers for the browser and output audits in this folder.
-// Every check serves the built site as clawbio.ai lays it out: the one VitePress build
+// Every check serves the built site as clawbio.ai lays it out: the one Astro build
 // (.vitepress/dist) with the docs (its docs/ folder) under DOCS_BASE, the same base the build used,
 // and the root pages under the base without docs/, beside the repository files the deploy stages
 // with them (img/, skills/...).
@@ -154,7 +154,7 @@ export function homePages(): string[] {
     .toSorted()
 }
 
-/** True when a built page is a file copied as-is from public/ (legacy HTML decks and slides), not a VitePress page. */
+/** True when a built page is a file copied as-is from public/ (legacy HTML decks and slides), not a page of the site. */
 export function fromPublic(path: string): boolean {
   const rel = path.slice(BASE.length)
   return [rel, `${rel}.html`, `${rel}index.html`, `${rel}/index.html`].some(
@@ -165,7 +165,7 @@ export function fromPublic(path: string): boolean {
 /** A URL path relative to BASE. */
 const relToBase = (p: string): string => p.slice(BASE.length)
 
-/** VitePress pages written by hand, and the generated skill pages (public/'s own pages are in neither). */
+/** Pages written by hand, and the generated skill pages (public/'s own pages are in neither). */
 export function pageSets(): { handWritten: string[]; skills: string[] } {
   const all = builtPages()
   const skills = all.filter((p) => /^skills\/[^/]+$/u.test(relToBase(p)))

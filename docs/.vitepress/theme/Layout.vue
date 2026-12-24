@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import DefaultTheme from 'vitepress/theme-without-fonts'
 // The theme's 404 page (not among the theme's exports; ./dist/* is in VitePress' package exports).
-import { onContentUpdated, useData } from 'vitepress'
+import { useData } from 'vitepress'
 import { computed } from 'vue'
 import { data as facts } from '../data/site-facts.data.ts'
 import SkillNeighbours from './components/SkillNeighbours.vue'
 import type { GraphSkill } from './components/skills/graph-data.ts'
 import NotFound from 'vitepress/dist/client/theme-default/NotFound.vue'
 import { NEW_TAB } from './components/links.ts'
-import { focusScrollers, nameCodeGroups } from './a11y/widgets.ts'
 
 /**
  * The site's one layout, as vite.dev and vitest.dev do it: VitePress' own layout,
@@ -25,25 +24,6 @@ const starsLabel = `${github} ${stars} stars${NEW_TAB}`
 const graph = computed(
   () => frontmatter.value['graph'] as { title: string; skill: GraphSkill; neighbours: GraphSkill[] } | undefined,
 )
-// A page's code groups get their name. Where a page has sections (the landing-style pages), they come
-// in as it scrolls; that is loaded once the page is idle.
-let settle: (() => void) | undefined
-onContentUpdated(() => {
-  nameCodeGroups()
-  focusScrollers()
-  settle?.()
-  settle = undefined
-  if (frontmatter.value['sections'] === true) {
-    const path = location.pathname
-    setTimeout(async () => {
-      const { revealOnScroll } = await import('./scroll-reveal.ts')
-      if (path === location.pathname) {
-        settle?.()
-        settle = revealOnScroll(document)
-      }
-    }, 1000)
-  }
-})
 </script>
 
 <template>

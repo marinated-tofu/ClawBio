@@ -161,7 +161,7 @@ function check(page: Page, rawAttrs: string, inner: string): Found {
   return out
 }
 
-/** Built pages whose links are checked: VitePress pages and root pages (decks from public/ are only targets). */
+/** Built pages whose links are checked: docs pages and root pages (decks from public/ are only targets). */
 const sources = [
   ...walk(DIST)
     .filter((f) => f.endsWith('.html'))
@@ -179,7 +179,7 @@ const pages = sources.flatMap((file) => {
   return page === null || isRedirectStub(page) ? [] : [page]
 })
 for (const page of pages) {
-  // Only the page's own markup: VitePress inlines its route table in a <script>, which has no links.
+  // Only the page's own markup: not its scripts, which have no links.
   const body = page.html.replaceAll(/<script[\s\S]*?<\/script>/giu, '')
   for (const m of body.matchAll(LINK)) {
     links += 1

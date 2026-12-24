@@ -79,7 +79,7 @@ Search ClawBio skills by name, scientific task or keyword. Each card links to it
 
 **Core** skills have a runnable demo and tests. **Extended** skills are the rest of the library: each page says how far its skill is, and whether it has tests and a demo ([skill lifecycle](../skill-lifecycle)).
 
-<DataList :items="items" :labels="labels" :view="view">
+<DataList client:load :items="items" :labels="labels" :view="view">
 
 <template #above="list">
 <SkillGraph :skills="graph" :themes="skillGraph.themes" :labels="graphLabels" :list="list" />

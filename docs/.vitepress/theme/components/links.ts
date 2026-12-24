@@ -1,6 +1,6 @@
 // A link in a component opens where the same link in Markdown would (.vitepress/md-links.ts):
 // another website and a slide deck in a new tab, a page of the site in the same one.
-import { withBase } from 'vitepress'
+import { withBase } from './with-base.ts'
 
 /** Said after the text of a link that opens a new tab. */
 export const NEW_TAB = ' (opens in a new tab)'

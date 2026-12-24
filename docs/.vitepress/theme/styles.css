@@ -74,6 +74,122 @@
   --vp-local-search-highlight-text: var(--cb-text);
 }
 
+/* ---------- the icon in the top bar's GitHub link, :::tabs and the search's results ---------- */
+.vpi-simple-icons-github {
+  --icon: url('./github.svg');
+}
+
+.plugin-tabs {
+  margin: var(--cb-space-16) 0;
+  border-radius: var(--cb-radius-sm);
+  background: var(--cb-bg-2);
+}
+
+.plugin-tabs--tab-list {
+  overflow: auto hidden;
+  padding: 0 var(--cb-space-12);
+  background: linear-gradient(var(--cb-border), var(--cb-border)) bottom / 100% var(--cb-border-width-2) no-repeat;
+}
+
+.plugin-tabs--tab {
+  position: relative;
+  height: calc(var(--cb-space-48) + var(--cb-border-width-2));
+  padding: 0 var(--cb-space-12) var(--cb-border-width-2);
+  font-size: var(--cb-font-size-14);
+  font-weight: var(--cb-weight-title);
+  white-space: nowrap;
+  color: var(--vp-c-text-2);
+}
+
+.plugin-tabs--tab:hover,
+.plugin-tabs--tab[aria-selected='true'] {
+  color: var(--cb-text);
+}
+
+.plugin-tabs--tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--cb-space-8) 0;
+  height: var(--cb-border-width-2);
+  background: var(--cb-accent);
+}
+
+.plugin-tabs--content {
+  padding: var(--cb-space-16);
+}
+
+.plugin-tabs--content > div[class*='language-'] {
+  margin: var(--cb-space-16) 0;
+}
+
+.vp-doc .plugin-tabs--content > :first-child {
+  margin-top: 0;
+}
+
+.vp-doc .plugin-tabs--content > :last-child {
+  margin-bottom: 0;
+}
+
+:root:not(.dark) .plugin-tabs--content {
+  --vp-code-block-bg: var(--cb-bg);
+}
+
+/* The parts of the page that wait for their button (site/client/). */
+#app [hidden] {
+  display: none;
+}
+
+/* What closes the open sidebar: all that is left of the page beside it. */
+.VPBackdrop button {
+  --cb-focus: var(--cb-on-backdrop);
+
+  position: absolute;
+  inset: 0 0 0 min(100% - var(--cb-space-64), var(--cb-space-64) * 5);
+}
+
+/* The open "On this page" list starts under its button, not over the button's focus ring. */
+.VPLocalNavOutlineDropdown .items.items {
+  top: 100%;
+}
+
+/* The search's results, which site/client/search.ts makes. */
+.search-results {
+  display: grid;
+  gap: var(--cb-space-8);
+  margin-top: var(--cb-space-12);
+}
+
+.search-results:empty {
+  display: none;
+}
+
+.search-results .hit {
+  display: block;
+  padding: var(--cb-space-8) var(--cb-space-12);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-md);
+  scroll-margin: var(--cb-space-16);
+}
+
+.search-results [aria-selected='true'] .hit {
+  border-color: var(--cb-accent);
+}
+
+.search-results .title {
+  font-weight: var(--cb-weight-title);
+}
+
+.search-results .excerpt {
+  margin-top: var(--cb-space-4);
+  font-size: var(--cb-font-size-13);
+  color: var(--cb-text-body);
+}
+
+.search-results mark {
+  background: var(--vp-local-search-highlight-bg);
+  color: var(--vp-local-search-highlight-text);
+}
+
 /* ---------- top bar: rex and name, search beside it, the sections in the middle, theme and stars ---------- */
 .VPNav .VPNavBar .divider-line {
   background-color: var(--cb-border);
@@ -460,12 +576,46 @@ q {
   color: var(--cb-link);
 }
 
-/* ---------- buttons: VitePress' VPButton (Markdown `{.md-button}`, .vitepress/md-links.ts) ---------- */
-.vp-doc .VPButton.medium,
-.VPButton.VPButton.medium,
-.VPButton.VPButton.big {
+/* ---------- buttons: VitePress' VPButton as a plain link (Markdown `{.md-button}`, .vitepress/md-links.ts) ---------- */
+.VPButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--cb-space-20) * 2);
+  padding: 0 var(--cb-space-20);
+  border: var(--cb-border-width) solid transparent;
   border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-14);
   font-weight: var(--cb-weight-title);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition-duration: var(--cb-duration-280);
+  transition-property: color, border-color, background-color;
+}
+
+.VPButton.brand {
+  border-color: var(--vp-button-brand-border);
+  color: var(--vp-button-brand-text);
+  background-color: var(--vp-button-brand-bg);
+}
+
+.VPButton.brand:hover {
+  border-color: var(--vp-button-brand-hover-border);
+  color: var(--vp-button-brand-hover-text);
+  background-color: var(--vp-button-brand-hover-bg);
+}
+
+.VPButton.alt {
+  border-color: var(--vp-button-alt-border);
+  color: var(--vp-button-alt-text);
+  background-color: var(--vp-button-alt-bg);
+}
+
+.VPButton.alt:hover {
+  border-color: var(--vp-button-alt-hover-border);
+  color: var(--vp-button-alt-hover-text);
+  background-color: var(--vp-button-alt-hover-bg);
 }
 
 .VPBadge {
@@ -539,7 +689,7 @@ q {
 
 .vp-code-group .tabs input:focus-visible + label,
 /* drawn inside, where a ring outside would be cut off: 3px, so it is as large as 2px outside (2.4.13) */
-:is(.VPNavBar .title, .VPNavBarMenuLink, .VPNavBarSearchButton, .hamburger, .VPLocalNav button, .plugin-tabs--tab, .outline-link, pre, table, ul):focus-visible {
+:is(.VPBackdrop button, .VPFlyout > button, .VPNavBar .title, .VPNavBarMenuLink, .VPNavBarSearchButton, .hamburger, .VPLocalNav :is(button, a), .plugin-tabs--tab, .outline-link, pre, table, ul):focus-visible {
   outline: var(--cb-border-width-3) solid var(--cb-focus);
   outline-offset: calc(-1 * var(--cb-border-width-3));
 }
@@ -632,6 +782,10 @@ q {
 .vp-doc a.VPFeature {
   text-decoration: none;
   color: inherit;
+}
+
+.vp-doc a.VPButton {
+  text-decoration: none;
 }
 
 .vp-doc a.VPFeature .title {
@@ -776,7 +930,7 @@ q {
     display: table;
   }
 
-  .vp-doc .cb-section > .data-list > table {
+  .vp-doc .cb-section .data-list > table {
     display: table;
     width: 100%;
   }
@@ -830,7 +984,7 @@ q {
 
 /* ---------- the community page (community/index.md): its numbers, photographs and Slack band ---------- */
 .vp-doc :is(.cb-numbers, .cb-photos, .cb-wins),
-.vp-doc .step-video .steps > ol {
+.vp-doc .step-video .steps ol {
   display: grid;
   margin: 0;
   padding: 0;
@@ -954,12 +1108,12 @@ q {
   }
 
   /* the install line stands alone: the buttons go under the words */
-  .vp-doc.vp-doc .cb-call > h2 + p + .install {
-    grid-row: 1 / span 3;
+  .vp-doc.vp-doc .cb-call .install {
+    grid-area: 1 / 2 / span 3;
     align-self: center;
   }
 
-  .vp-doc .cb-call > .install ~ .cb-actions {
+  .vp-doc .cb-call:has(.install) > .cb-actions {
     grid-column: 1;
   }
 }
@@ -1396,4 +1550,11 @@ button.VPSwitch.VPSwitchAppearance .check {
   .VPNavBarHamburger .container > span {
     background-color: currentcolor;
   }
+}
+
+/* The elements that Astro puts around a live part have no box of their own. */
+astro-island,
+astro-slot,
+astro-static-slot {
+  display: contents;
 }

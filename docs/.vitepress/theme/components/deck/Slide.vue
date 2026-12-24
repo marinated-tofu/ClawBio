@@ -4,7 +4,7 @@
 // subtitle and the byline) and `part` ("Part N" over the part's title, one heading; what follows the title goes
 // in the `after` slot). Left out, the slide holds its default slot.
 import { inject, ref } from 'vue'
-import { withBase } from 'vitepress'
+import { withBase } from '../with-base.ts'
 import { CURRENT_SLIDE } from './slide-deck.ts'
 
 const {

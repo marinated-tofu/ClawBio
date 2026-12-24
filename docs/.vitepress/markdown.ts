@@ -10,8 +10,6 @@ import { quotes } from './md-quotes.ts'
 import { sections } from './md-sections.ts'
 import { mermaidFigures } from './mermaid.ts'
 
-export { NEW_TAB_WORDS } from './md-links.ts'
-
 /** A copy button's words: read out, and shown on the landing page's wide ones (styles.css). */
 function copyWords(md: MarkdownRenderer): void {
   const { fence } = md.renderer.rules

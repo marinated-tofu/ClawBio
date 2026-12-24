@@ -54,13 +54,15 @@ async function parts(page: Page, path: string, targets: string[]): Promise<void>
       }
       return names.join('>')
     }
-    const frame = (el: Element): string => el.closest('.VPNav, .VPLocalNav, .VPSidebar, .VPFooter')?.classList[0] ?? ''
+    const frame = (el: Element): string =>
+      el.closest('.VPNav, .VPLocalNav, .VPSidebar, .VPFooter, .VPBackdrop, .VPLocalSearchBox')?.classList[0] ?? ''
     // Nothing in it is read out or reached: there is nothing for a rule to look at.
     const silent = (el: Element): boolean =>
       (el.closest('[aria-hidden="true"]') !== null &&
         el.querySelector(':is(a, button, input):not([tabindex="-1"]), [tabindex="0"]') === null) ||
       (el.textContent.trim() === '' && el.querySelector('img, svg, video, a, button, input') === null)
-    const name = (el: Element): string => (frame(el) ? `${frame(el)} ${el.localName}.${el.className}` : nameOf(el))
+    const name = (el: Element): string =>
+      frame(el) ? `${frame(el)} ${el.localName}.${el.classList[0] ?? ''}` : nameOf(el)
     return {
       shown: [...document.querySelectorAll('body *')]
         .filter((el) => el.checkVisibility())
@@ -71,7 +73,8 @@ async function parts(page: Page, path: string, targets: string[]): Promise<void>
       }),
     }
   }, targets)
-  const key = ([frame = '', name = '']: string[]): string => (frame === '' ? `${path} ${name}` : name)
+  const key = ([frame = '', name = '']: string[]): string =>
+    frame === '' ? `${path.replace(/\?.*$/u, '')} ${name}` : name
   for (const el of found.shown) {
     shown.add(key(el))
   }

@@ -3,9 +3,8 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import DataCards from '../../.vitepress/theme/components/DataCards.vue'
 
-vi.mock('vitepress', () => ({ withBase: (path: string) => `/base${path}` }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (path: string) => `/base${path}` }))
 
-const Badge = { props: ['text', 'type'], template: '<span class="badge">{{ text }}</span>' }
 const labels = {
   filter: '',
   search: '',
@@ -22,7 +21,7 @@ const items = [
   { id: 'c', title: 'C' },
 ]
 const cards = (): ReturnType<typeof mount<typeof DataCards>> =>
-  mount(DataCards, { props: { items, labels, reading: '' }, global: { components: { Badge } } })
+  mount(DataCards, { props: { items, labels, reading: '' } })
 
 describe('data cards', () => {
   it('shows what an item has, and nothing in place of what it has not', () => {

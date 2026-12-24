@@ -1,0 +1,5 @@
+{
+  // What `astro check` reads: the .astro files. The rest is vue-tsc's (tsconfig.json), which knows Vue's types.
+  "extends": "./tsconfig.json",
+  "include": [".vitepress/env.d.ts", "site/**/*.astro"]
+}

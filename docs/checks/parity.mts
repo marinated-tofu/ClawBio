@@ -10,11 +10,11 @@
 //     from pyproject.toml...), with the text the site shows instead and the reason.
 //   node checks/parity.mts          (after `npm run build`; reads ClawBio/docs from GitHub)
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
 import { HOME_DIST } from './lib.ts'
-import { key, literalText, markdownText, sentences, verbatim, visibleText } from './old-text.ts'
+import { key, markdownText, sentences, verbatim, visibleText } from './old-text.ts'
 
 interface Page {
   /** The old page, a path in the upstream repository. */
@@ -47,20 +47,6 @@ const config = JSON.parse(readFileSync(join(import.meta.dirname, 'parity.json'),
 /** The approved exceptions: old sentences the site may show in other words, each with its reason. */
 const { exceptions } = JSON.parse(readFileSync(join(import.meta.dirname, 'parity-exceptions.json'), 'utf8')) as {
   exceptions: Exception[]
-}
-
-/**
- * The text of a built page's JavaScript chunk: the panels of a tab group other than the first are
- * rendered in the browser, so their text is only there.
- */
-function chunkText(built: string): string {
-  const name = `${built.replace(/\.html$/u, '').replaceAll('/', '_')}.md.`
-  const assets = join(HOME_DIST, 'assets')
-  const chunk = readdirSync(assets).find((f) => f.startsWith(name) && f.endsWith('.js') && !f.endsWith('.lean.js'))
-  if (chunk === undefined) {
-    return ''
-  }
-  return literalText(readFileSync(join(assets, chunk), 'utf8'))
 }
 
 /** Whether the page shows an exception's text; `#` in it stands for any number (a live count). */
@@ -106,7 +92,7 @@ for (const [source, pages] of [
     failed = true
   }
   for (const page of pages.filter((p) => existsSync(join(HOME_DIST, p.built)))) {
-    const builtText = `${visibleText(readFileSync(join(HOME_DIST, page.built), 'utf8'))}\n${chunkText(page.built)}`
+    const builtText = visibleText(readFileSync(join(HOME_DIST, page.built), 'utf8'))
     const built = key(builtText)
     const builtExact = verbatim(builtText)
     const dropped = page.dropped ?? {}

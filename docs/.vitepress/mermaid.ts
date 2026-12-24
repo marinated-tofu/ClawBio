@@ -281,7 +281,7 @@ function pruneUnused(sources: readonly string[]): void {
   }
 }
 
-/** Render diagrams that have no SVG yet and delete SVGs no page uses. Called from the VitePress config. */
+/** Render diagrams that have no SVG yet and delete SVGs no page uses. Called before the pages are written (scripts/site/write-pages.ts). */
 export async function prerenderDiagrams(siteRoot: string): Promise<void> {
   const sources = [...new Set(markdownFiles(siteRoot).flatMap((f) => mermaidBlocks(readFileSync(f, 'utf8'))))]
   mkdirSync(DIR, { recursive: true })

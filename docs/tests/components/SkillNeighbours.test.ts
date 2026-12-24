@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import SkillNeighbours from '../../.vitepress/theme/components/SkillNeighbours.vue'
 
-vi.mock('vitepress', () => ({ withBase: (p: string) => `/preview${p}` }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => `/preview${p}` }))
 
 describe('skill neighbours', () => {
   it('links every skill this one works with', () => {

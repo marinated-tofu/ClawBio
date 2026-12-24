@@ -18,7 +18,7 @@ const { item, column } = defineProps<{
     <template v-else>{{ item.title }}</template>
   </th>
   <td v-else-if="column.key === 'badge'">
-    <Badge v-if="item.badge" :type="item.badge.type" :text="item.badge.text" />
+    <span v-if="item.badge" class="VPBadge" :class="item.badge.type" dir="auto">{{ item.badge.text }}</span>
   </td>
   <td v-else-if="column.key === 'tags'"><TagList :tags="item.tags" /></td>
   <td v-else :class="{ num: column.numeric }">{{ item.cells?.[column.key] }}</td>

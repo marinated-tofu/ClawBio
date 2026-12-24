@@ -1,7 +1,8 @@
 // Unit tests for checks/tokens.mts: the real tokens.css passes, and each rule catches a
 // minimal broken example.
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
 import { checkTokens, normaliseHex, parseBreakpoints, parseDeclarations, themeSources } from '../../checks/tokens.mts'
 
 const FILE = 'tokens.css'
@@ -113,5 +114,22 @@ describe('helpers', () => {
     expect(parseBreakpoints('')).toStrictEqual([])
     expect(normaliseHex('#ABC')).toBe('#aabbcc')
     expect(normaliseHex('#A0B1C2')).toBe('#a0b1c2')
+  })
+})
+
+describe('npm run check:tokens', () => {
+  it('says that the tokens are in order', async () => {
+    expect.hasAssertions()
+
+    const write = vi.spyOn(process.stdout, 'write').mockReturnValue(true)
+    const { argv } = process
+    process.argv = ['node', join(import.meta.dirname, '../../checks/tokens.mts')]
+    vi.resetModules()
+    await import('../../checks/tokens.mts')
+    process.argv = argv
+
+    expect(write).toHaveBeenCalledExactlyOnceWith('tokens: palette, roles, usage and breakpoints OK\n')
+
+    write.mockRestore()
   })
 })

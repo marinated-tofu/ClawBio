@@ -1,6 +1,6 @@
 # ClawBio docs site
 
-The ClawBio documentation: a VitePress 2 site, written in TypeScript, served at
+The ClawBio documentation: an Astro site, written in TypeScript, served at
 [clawbio.ai/docs/](https://clawbio.ai/docs/). It replaces docs.clawbio.ai (ClawBio/docs,
 MkDocs Material). The site is this folder: a Markdown file's path is its address.
 
@@ -23,7 +23,7 @@ deployable site, in this order:
 
 ```text
 generate      .vitepress/scripts/generate.mts   one page per skill, from skills/*/SKILL.md
-vitepress     every page: the root pages (home/) and the docs, then the redirects  -> .vitepress/dist
+astro         every page: the root pages (home/) and the docs, then the redirects  -> .vitepress/dist
 agent-files   robots.txt, agent-skills index    -> .vitepress/dist
 redirects     docs.clawbio.ai redirect bundle   -> redirects-dist/
 accessibility every axe rule (WCAG 2.2, AAA included) and the end-to-end tests, light and dark; a failure stops the build
@@ -66,7 +66,9 @@ in any page, code blocks included, and an unknown key fails the build.
 
 ## Look
 
-The theme is VitePress' own with ClawBio's colours, type and components. Dark is the default; light is
+The theme is VitePress' own with ClawBio's colours, type and components: the build draws it to HTML
+(`site/theme/`, `scripts/site/`), and none of its code goes to the browser. `site/client/` works the
+controls, and a Vue component loads its code only on the pages, and at the moment, that need it. Dark is the default; light is
 black on white with one green.
 
 The design system's own pages are in `design-system/`: the colours, the spacing and the corners they

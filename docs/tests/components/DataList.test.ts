@@ -5,9 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import DataList from '../../.vitepress/theme/components/DataList.vue'
 import type { ListItem } from '../../.vitepress/theme/components/data-list.ts'
 
-vi.mock('vitepress', () => ({ withBase: (p: string) => p }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => p }))
 
-const Badge = { props: ['text', 'type'], template: '<span class="badge">{{ text }}</span>' }
 const labels = {
   filter: 'Filter skills',
   search: 'Search skills',
@@ -67,7 +66,6 @@ function cards(): ReturnType<typeof mount<typeof DataList>> {
   return mount(DataList, {
     props: { items, labels, view: { id: 'skill', filters } },
     slots: { empty: 'No matching skills.' },
-    global: { components: { Badge } },
     attachTo: document.body,
   })
 }
@@ -97,7 +95,7 @@ describe('dataList', () => {
     expect(first.get('a').text()).toBe('Read the pharmgx-reporter documentation')
     expect(first.text()).toContain('v0.2.0')
     expect(first.text()).toContain('Licence: MIT')
-    expect(first.get('.badge').text()).toBe('MVP')
+    expect(first.get('.VPBadge').text()).toBe('MVP')
     expect(w.get('#proteomics-qc').find('a').exists()).toBe(false)
 
     w.unmount()
@@ -157,7 +155,6 @@ describe('dataList', () => {
     const w = mount(DataList, {
       props: { items, labels, view: { id: 'skill', filters } },
       slots: { above: `<template #above="s"><i>{{ s.shown.join() }}:{{ s.reading }}</i></template>` },
-      global: { components: { Badge } },
     })
     await w.get('#skill-status').setValue('planned')
 
@@ -195,7 +192,6 @@ describe('dataList', () => {
           ],
         },
       },
-      global: { components: { Badge } },
     })
     const rows = (): string[] => w.findAll('tbody th').map((th) => th.text())
 

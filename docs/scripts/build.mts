@@ -3,10 +3,10 @@
 // uploads to GitHub Pages.
 //
 //   1. generate      .vitepress/scripts/generate.mts: writes a page for each skill.
-//   2. vitepress     the one VitePress site (.vitepress/config.ts) to .vitepress/dist: the root
-//                    pages (home/*.md: landing, benchmarks, slide decks,
-//                    definitions, release notes) at the root and the docs at docs/, as one site with
-//                    one top bar, then the redirects (data/root-urls.json, redirects/*.json).
+//   2. astro         the one site (astro.config.ts) to .vitepress/dist: the root pages (home/*.md:
+//                    landing, benchmarks, slide decks, definitions, release notes) at the root and
+//                    the docs at docs/, as one site with one top bar, with its search index, sitemap
+//                    and llms.txt, then the redirects (data/root-urls.json, redirects/*.json).
 //                    The root pages' data loaders read skills/catalog.json, skills/directory.json,
 //                    bench_runs/leaderboard.json and the GitHub API (.vitepress/data/).
 //   3. agent files   robots.txt and the agent-skills index in dist.
@@ -92,8 +92,8 @@ const STEPS: Record<string, () => void> = {
   generate: () => {
     step('generate', node, ['.vitepress/scripts/generate.mts'])
   },
-  vitepress: () => {
-    step('vitepress', node, [path.join(SITE, 'node_modules', 'vitepress', 'bin', 'vitepress.js'), 'build'])
+  astro: () => {
+    step('astro', node, [path.join(SITE, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build'])
     step('site redirects', node, ['.vitepress/scripts/root-redirects.mts'])
   },
   'agent-files': () => {

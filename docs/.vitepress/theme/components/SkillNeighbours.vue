@@ -2,7 +2,7 @@
 // Beside a skill's page: the skill and the ones it works with, each a link to its page. A small,
 // still picture (the whole graph is on the catalogue, SkillGraph.vue).
 import { computed } from 'vue'
-import { withBase } from 'vitepress'
+import { withBase } from './with-base.ts'
 import type { GraphSkill } from './skills/graph-data.ts'
 
 const { skill, neighbours, title } = defineProps<{

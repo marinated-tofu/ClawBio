@@ -3,9 +3,8 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import DataTable from '../../.vitepress/theme/components/DataTable.vue'
 
-vi.mock('vitepress', () => ({ withBase: (path: string) => `/base${path}` }))
+vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (path: string) => `/base${path}` }))
 
-const Badge = { props: ['text', 'type'], template: '<span class="badge">{{ text }}</span>' }
 const columns = [
   { key: 'title', label: 'Skill' },
   { key: 'pass', label: 'Pass', numeric: true },
@@ -17,7 +16,7 @@ const items = [
   { id: 'b', title: 'B', badge: { text: 'Clear', type: 'tip' as const } },
 ]
 const table = (sort: { key: string; ascending: boolean }): ReturnType<typeof mount<typeof DataTable>> =>
-  mount(DataTable, { props: { items, columns, caption: 'Results', sort }, global: { components: { Badge } } })
+  mount(DataTable, { props: { items, columns, caption: 'Results', sort } })
 
 describe('data table', () => {
   it('draws each column of an item, and leaves out what the item does not have', () => {
@@ -27,7 +26,7 @@ describe('data table', () => {
     expect(a?.get('.num').text()).toBe('9 / 13')
     expect(a?.findAll('.chip').map((chip) => chip.text())).toStrictEqual(['slow', 'odd'])
     expect(b?.find('a').exists()).toBe(false)
-    expect(b?.get('.badge').text()).toBe('Clear')
+    expect(b?.get('.VPBadge').text()).toBe('Clear')
   })
 
   it('marks the sorted column, and asks for another', async () => {

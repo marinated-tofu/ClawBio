@@ -30,7 +30,7 @@ const FONTS = `*:not(pre, code, pre *, code *) { font-family: 'DejaVu Sans', 'No
 
 test.beforeEach(async ({ context, baseURL }, testInfo) => {
   const scheme = testInfo.project.use.colorScheme ?? 'light'
-  // VitePress keeps the scheme in localStorage; match it to the project so the toggle agrees.
+  // The site keeps the scheme in localStorage; match it to the project so the toggle agrees.
   await context.addInitScript((s) => {
     localStorage.setItem('vitepress-theme-appearance', s)
   }, scheme)

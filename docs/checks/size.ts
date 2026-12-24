@@ -4,7 +4,7 @@
 // Also flags (in the report, without failing) images over images.maxBytes and <img> tags in built pages without width and height.
 //   npm run build && npm run test:size
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import { DIST, HOME_BASE, HOME_DIST, walk, writeReport } from './lib.ts'
 
@@ -76,7 +76,18 @@ function assets(dist: string, rules: readonly Rule[], label: string): Entries {
   return entries
 }
 
-/** What a front page loads up front: its stylesheets, module scripts and modulepreloads. */
+/** A script and every script that it imports. */
+function withImports(dist: string, file: string, seen = new Set<string>()): string[] {
+  if (seen.has(file)) {
+    return []
+  }
+  seen.add(file)
+  const text = file.endsWith('.js') ? readFileSync(join(dist, file), 'utf8') : ''
+  const imports = [...text.matchAll(/(?:from|import)\s*["'`]\.\/([^"'`]+\.js)["'`]/gu)].flatMap((m) => m.slice(1, 2))
+  return [file, ...imports.flatMap((name) => withImports(dist, posix.join(posix.dirname(file), name), seen))]
+}
+
+/** What a front page loads at most until its end: its stylesheets, its scripts and those of its live parts, with their imports. */
 function initialLoad(
   dist: string,
   base: string,
@@ -84,11 +95,11 @@ function initialLoad(
   label: string,
 ): { files: string[]; gzip: number; brotli: number } {
   const page = readFileSync(join(dist, limit.page), 'utf8')
-  const urls = [...page.matchAll(/<(?:link|script)\b[^>]*?(?:href|src)="([^"]+\.(?:js|css))"/gu)]
+  const urls = [...page.matchAll(/\s(?:href|src|component-url|renderer-url)="([^"]+\.(?:js|css))"/gu)]
     .flatMap((m) => m.slice(1, 2))
     .filter((u) => u.startsWith(base))
     .map((u) => u.slice(base.length))
-  const initial = { files: [...new Set(urls)], gzip: 0, brotli: 0 }
+  const initial = { files: [...new Set(urls.flatMap((file) => withImports(dist, file)))], gzip: 0, brotli: 0 }
   for (const f of initial.files) {
     const s = measure(join(dist, f))
     initial.gzip += s.gzip

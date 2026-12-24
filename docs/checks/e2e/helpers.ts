@@ -87,9 +87,10 @@ export async function overflows(page: Page): Promise<boolean> {
   return wide
 }
 
-/** Wait for web fonts, so layout is final. */
+/** Wait for web fonts, so layout is final, and for the parts that start with the page, so they take a click. */
 export async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready
   })
+  await page.waitForFunction(() => document.querySelector('astro-island[ssr][client="load"]') === null)
 }

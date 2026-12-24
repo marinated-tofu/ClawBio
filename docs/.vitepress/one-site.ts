@@ -1,6 +1,6 @@
 // One site, as vite.dev is one: the clawbio.ai root pages (home/*.md) at the site's root and the
 // docs (every other page) under docs/, from one srcDir, one config (config.ts) and one
-// `vitepress build`. This module holds what that needs: the generated data the config reads, the
+// `astro build`. This module holds what that needs: the generated data the config reads, the
 // URL rewrite, the docs' links moved under docs/, the docs' public/ folder served at docs/, and the
 // root pages' extra head tags.
 import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -10,8 +10,6 @@ import type { DefaultTheme, HeadConfig, MarkdownRenderer } from 'vitepress'
 import type { BenchData } from './data/leaderboard.ts'
 import { navTree, sideBar, topBar } from './nav.ts'
 import type { Facts } from './types.ts'
-
-export { tidyHtml } from './html.ts'
 
 // The facts and the skill index come from .vitepress/scripts/generate.mts, which runs first.
 const read = (p: string): unknown => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
@@ -135,24 +133,9 @@ function benchmarksJsonLd(bench: Pick<BenchData, 'date'>): HeadConfig {
   return ['script', { type: 'application/ld+json' }, JSON.stringify(dataset, null, 2)]
 }
 
-/** Root pages whose first screen sets italic text (the landing and release titles, the definition's citation). */
-const ITALIC_FIRST = new Set(['definitions/index.md', 'releases/v0.7.0/index.md'])
-
-/** The root pages' own head tags: their fonts, and the benchmarks' Dataset. */
-export function rootPageHead(assets: readonly string[], relativePath: string): HeadConfig[] {
+/** The root pages' own head tags: the benchmarks' Dataset. */
+export function rootPageHead(relativePath: string): HeadConfig[] {
   const head: HeadConfig[] = []
-  // The headings' and the text's font, before the first paint: text drawn in a fallback font first
-  // rewraps when its own font arrives (layout shift). Italic text only where the first screen has it.
-  const fonts = ['geist-latin-wght-normal', 'inter-latin-wght-normal']
-  if (ITALIC_FIRST.has(relativePath)) {
-    fonts.push('inter-latin-wght-italic')
-  }
-  for (const font of fonts) {
-    const href = assets.find((file) => file.includes(`/${font}.`))
-    if (href !== undefined) {
-      head.push(['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }])
-    }
-  }
   if (relativePath === 'benchmarks/index.md') {
     head.push(benchmarksJsonLd(JSON.parse(readFileSync(leaderboard, 'utf8')) as BenchData))
   }
@@ -269,7 +252,7 @@ export function pageOf(path: string): string | undefined {
 
 /**
  * A page's relative link to a file of the repository, as that file's GitHub address: '' when the
- * repository has no such file. Any other link is as written, and VitePress fails the build on a dead one.
+ * repository has no such file. Any other link is as written, and the build fails on a dead one.
  */
 function fromFile(href: string, env: unknown): string {
   const { realPath, path, frontmatter } = env as { realPath?: string; path?: string; frontmatter?: { source?: string } }

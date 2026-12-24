@@ -1,0 +1,81 @@
+{/* The search box: in every page, closed. site/client/search.ts opens it and lists what Pagefind finds. */}
+
+<dialog aria-label="Search" aria-modal="true" class="VPLocalSearchBox">
+  <form class="bar" method="dialog">
+    <label for="localsearch-input">
+      <span aria-hidden="true" class="vpi-search icon"></span>
+      <span class="beside">Search</span>
+    </label>
+    <input
+      autocapitalize="off"
+      autocomplete="off"
+      enterkeyhint="go"
+      id="localsearch-input"
+      maxlength="64"
+      placeholder="Search"
+      spellcheck="false"
+      type="text"
+    />
+    <button aria-label="Close search" class="close" type="submit">
+      Close
+    </button>
+  </form>
+  <output class="status"></output>
+</dialog>
+
+<style>
+  .VPLocalSearchBox {
+    width: min(100% - 2 * var(--cb-space-16), var(--cb-measure-video));
+    max-height: calc(var(--cb-viewport-height) - 2 * var(--cb-space-64));
+    margin: var(--cb-space-64) auto;
+    padding: var(--cb-space-12);
+    border: var(--cb-border-width) solid var(--cb-border);
+    border-radius: var(--cb-radius-2xl);
+    background: var(--cb-bg);
+    color: var(--cb-text);
+  }
+
+  .VPLocalSearchBox::backdrop {
+    background: var(--vp-backdrop-bg-color);
+  }
+
+  .bar {
+    display: flex;
+    gap: var(--cb-space-8);
+    align-items: center;
+    padding: 0 var(--cb-space-12);
+    border: var(--cb-border-width) solid var(--cb-border-strong);
+    border-radius: var(--cb-radius-md);
+  }
+
+  .bar:focus-within {
+    border-color: var(--cb-accent);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: var(--cb-control-height);
+    font-size: var(--cb-font-size-16);
+  }
+
+  .close {
+    min-height: var(--cb-target-min);
+    padding: 0 var(--cb-space-8);
+    border: var(--cb-border-width) solid var(--cb-border);
+    border-radius: var(--cb-radius-md);
+    font-size: var(--cb-font-size-12);
+    color: var(--cb-text-muted);
+  }
+
+  .status {
+    display: block;
+    margin: var(--cb-space-12) var(--cb-space-4) 0;
+    font-size: var(--cb-font-size-13);
+    color: var(--cb-text-muted);
+  }
+
+  .status:empty {
+    display: none;
+  }
+</style>

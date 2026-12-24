@@ -16,7 +16,7 @@ import { join, relative } from 'node:path'
 import type { Page } from 'playwright-core'
 import { VIEWS, everyPage, scanPages } from './a11y-pages.ts'
 import type { View } from './a11y-pages.ts'
-import { forcedColours, installAnswers, revealAll, zoomedText } from './a11y-verify.ts'
+import { forcedColours, installAnswers, installSearchAnswer, revealAll, zoomedText } from './a11y-verify.ts'
 import { installColourAnswer } from './a11y-colour.ts'
 import { contrastWords, textContrast } from './contrast.ts'
 import { BASE, HOME_BASE, writeReport } from './lib.ts'
@@ -69,6 +69,7 @@ const PAGE_TESTS: Record<string, (page: Page, view: View) => Promise<string>> = 
 async function ibm(page: Page): Promise<Finding[]> {
   await page.addScriptTag({ path: ACE })
   await installAnswers(page)
+  await installSearchAnswer(page)
   await installColourAnswer(page)
   return page.evaluate(async () => {
     interface Issue {

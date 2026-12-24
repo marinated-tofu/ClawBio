@@ -10,7 +10,7 @@ import Slide from '../../.vitepress/theme/components/deck/Slide.vue'
 import SlideDeck from '../../.vitepress/theme/components/deck/SlideDeck.vue'
 </script>
 
-<SlideDeck :total="20">
+<SlideDeck :title="$frontmatter.title" :total="20">
 
 <Slide :n="0" kind="title" subtitle="From a raw genome file to clinical findings">Variant <em>Interpretation</em></Slide>
 

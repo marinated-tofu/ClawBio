@@ -151,29 +151,23 @@ race:
 ---
 
 <script setup lang="ts">
-import { defineAsyncComponent, hydrateOnVisible } from 'vue'
-import { withBase } from 'vitepress'
-import { VPButton } from 'vitepress/theme-without-fonts'
 import InstallBar from '../.vitepress/theme/components/InstallBar.vue'
 import HelixHero from '../.vitepress/theme/components/HelixHero.vue'
-import type { Card } from '../.vitepress/theme/components/community/cards.ts'
+import ContributorHerd from '../.vitepress/theme/components/ContributorHerd.vue'
+import ContributorRace from '../.vitepress/theme/components/ContributorRace.vue'
+import DrugRule from '../.vitepress/theme/components/DrugRule.vue'
+import NotebookField from '../.vitepress/theme/components/NotebookField.vue'
+import PixelCards from '../.vitepress/theme/components/PixelCards.vue'
+import SameAnswer from '../.vitepress/theme/components/SameAnswer.vue'
 import ScrollScene from '../.vitepress/theme/components/ScrollScene.vue'
+import SkillSkyline from '../.vitepress/theme/components/SkillSkyline.vue'
+import SourceBelt from '../.vitepress/theme/components/SourceBelt.vue'
+import type { Card } from '../.vitepress/theme/components/community/cards.ts'
 import { benchDate, benchRows, n, passing } from '../.vitepress/data/home-facts.ts'
 import { people, source } from '../.vitepress/data/people.ts'
 import { data as projects } from '../.vitepress/data/related-projects.data.ts'
 import replay from '../.vitepress/data/replay.json'
 import { data as towers } from '../.vitepress/data/skill-themes.data.ts'
-
-// Below the first screen: their code loads when they come near the window. Their HTML is there from the start.
-const hydrate = hydrateOnVisible({ rootMargin: '600px' })
-const ContributorHerd = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/ContributorHerd.vue') })
-const ContributorRace = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/ContributorRace.vue') })
-const SameAnswer = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/SameAnswer.vue') })
-const SkillSkyline = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/SkillSkyline.vue') })
-const PixelCards = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/PixelCards.vue') })
-const NotebookField = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/NotebookField.vue') })
-const DrugRule = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/DrugRule.vue') })
-const SourceBelt = defineAsyncComponent({ hydrate, loader: () => import('../.vitepress/theme/components/SourceBelt.vue') })
 
 const count = (v: number | undefined): string => (v === undefined ? '?' : v.toLocaleString('en-GB'))
 const stars = (repo: string): string => count(projects.numbers[repo]?.stars)
@@ -198,14 +192,14 @@ const showcase = [
 const library = `${n.skills} skills in ${towers.length} themes: ${towers.map((t) => `${t.name} ${t.skills}`).join(', ')}.`
 </script>
 
-<HelixHero :examples="$frontmatter.examples" :agents="$frontmatter.agents" :labels="$frontmatter.prompt">
+<HelixHero client:load :examples="$frontmatter.examples" :agents="$frontmatter.agents" :labels="$frontmatter.prompt">
 
 # The first _bioinformatics-native_ AI agent skill library
 
 ClawBio is where biological AI gets its skills: a curated, reproducible, open repository any agent can call.
 
 <template #copy>
-<InstallBar :button="$frontmatter.install.labels.prompt" :ways="$frontmatter.install.ways.slice(-1)" :labels="$frontmatter.install.labels" />
+<InstallBar client:load :button="$frontmatter.install.labels.prompt" :ways="$frontmatter.install.ways.slice(-1)" :labels="$frontmatter.install.labels" />
 </template>
 <template #actions>
 
@@ -218,13 +212,13 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 **Skills draw on {{ $frontmatter.sources.length }} open evidence sources.** Pick one to see a skill that uses it.
 
-<SourceBelt :sources="$frontmatter.sources" label="Evidence sources" />
+<SourceBelt client:visible="{ rootMargin: '600px' }" :sources="$frontmatter.sources" label="Evidence sources" />
 
 ## {{ n.skills }} skills, {{ n.demo }} with runnable demo data {#skills .cb-lead}
 
 Try one immediately, without your own files.
 
-<SkillSkyline :towers="towers" :examples="$frontmatter.examples" :labels="{ ...$frontmatter.skyline, summary: library }" />
+<SkillSkyline client:visible="{ rootMargin: '600px' }" :towers="towers" :examples="$frontmatter.examples" :labels="{ ...$frontmatter.skyline, summary: library }" />
 
 <PixelCards :cards="showcase" layout="row" />
 
@@ -232,7 +226,7 @@ Try one immediately, without your own files.
 
 Researchers re-ran the code behind published biomedical papers. Only 4 in 100 gave the same results.
 
-<ScrollScene :steps="$frontmatter.broken.steps" v-slot="{ step }">
+<ScrollScene client:visible="{ rootMargin: '600px' }" :steps="$frontmatter.broken.steps" v-slot="{ step }">
 <NotebookField :left="$frontmatter.broken.left" :step="step" :labels="$frontmatter.broken.labels" />
 </ScrollScene>
 
@@ -250,7 +244,7 @@ Tested with [PharmGx Reporter](/docs/skills/pharmgx-reporter) on 23 Dec 2026, us
 
 ClawBio skills are domain experts' proven pipelines.
 
-<ScrollScene :steps="$frontmatter.rule.steps" v-slot="{ step }">
+<ScrollScene client:visible="{ rootMargin: '600px' }" :steps="$frontmatter.rule.steps" v-slot="{ step }">
 <DrugRule :rule="$frontmatter.rule" :step="step" />
 </ScrollScene>
 
@@ -312,13 +306,13 @@ Other editors: copy or symlink the skill folders you need into `~/.agents/skills
 
 More than {{ n.contributors }} contributors from labs around the world have shipped skills, fixes, and benchmarks.
 
-<ContributorHerd :people="people" :labels="$frontmatter.herd" />
+<ContributorHerd client:visible="{ rootMargin: '600px' }" :people="people" :labels="$frontmatter.herd" />
 
 ### The commit race
 
 The top ten contributors. Crowns mark the people who run the project.
 
-<ContributorRace :people="people.slice(0, 10)" :labels="$frontmatter.race" />
+<ContributorRace client:visible="{ rootMargin: '600px' }" :people="people.slice(0, 10)" :labels="$frontmatter.race" />
 
 Commits on the main branch, as GitHub counts them ({{ source }}). Bots are left out.
 
@@ -375,7 +369,7 @@ Follow the official calendar to join hackathons, workshops and meetups.
 
 <video width="1280" height="640" controls poster="https://raw.githubusercontent.com/ClawBio/ClawBio/main/img/clawbio-social-preview.png" preload="metadata">
 <source src="https://github.com/ClawBio/ClawBio/releases/download/v0.2.0/david-nutrigx-demo.mp4" type="video/mp4" />
-<track kind="captions" srclang="en" label="English" :src="withBase('/captions/nutrigx-demo.vtt')" />
+<track kind="captions" srclang="en" label="English" src="/captions/nutrigx-demo.vtt" />
 </video>
 
 NutriGx Advisor, a community-contributed skill, running locally on raw genetic data
@@ -384,7 +378,7 @@ NutriGx Advisor, a community-contributed skill, running locally on raw genetic d
 
 Install with pip or through your AI agent.
 
-<InstallBar :ways="$frontmatter.install.ways.filter((w) => w.name !== 'conda')" :labels="$frontmatter.install.labels" />
+<InstallBar client:load :ways="$frontmatter.install.ways.filter((w) => w.name !== 'conda')" :labels="$frontmatter.install.labels" />
 
 [Read the docs](/docs/){.md-button .md-button--primary}
 [Star on GitHub](https://github.com/ClawBio/ClawBio){.md-button}

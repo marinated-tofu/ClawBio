@@ -3,7 +3,7 @@
 // is playing is underneath, with what to copy. The steps are the numbered list in the slot (Markdown), so
 // the words and the code blocks stay on the page; `starts` says when each one begins, in seconds.
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { withBase } from 'vitepress'
+import { withBase } from './with-base.ts'
 
 const { name, starts } = defineProps<{
   /** The video's file name in public/assets/videos/, without its extension. */
@@ -88,7 +88,7 @@ async function restart(): Promise<void> {
   held = false
   await play()
 }
-const items = (): Element[] => [...(steps.value?.querySelectorAll(':scope > ol > li') ?? [])]
+const items = (): Element[] => [...(steps.value?.querySelector('ol')?.children ?? [])]
 function showStep(): void {
   for (const [i, li] of items().entries()) {
     li.classList.toggle('on', i === step.value)

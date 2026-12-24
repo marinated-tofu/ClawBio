@@ -242,7 +242,7 @@ jobs:
         run: npm run lint:design
       - name: Design token structure (palette, roles, usage, breakpoints)
         run: npm run check:tokens
-      - name: Typecheck (vue-tsc)
+      - name: Typecheck (vue-tsc, astro check)
         run: npm run typecheck
       - name: Tests with coverage floors (Vitest)
         run: npm run test
@@ -288,7 +288,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # Modern Web Guidance legacy-scan over the theme, config and published decks.
+  # Modern Web Guidance legacy-scan over the theme, the site's scripts and the published decks.
   # Fails on findings not in docs/checks/web-guidance-baseline.json.
   static-web-guidance:
     runs-on: ubuntu-latest
