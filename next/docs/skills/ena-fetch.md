@@ -1,15 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/ena-fetch.md
-description: >-
-  Query metadata and download sequencing data from the European Nucleotide
-  Archive (ENA) via the Portal and Browser APIs. Works with ENA/SRA accessions
-  (PRJEB/PRJNA studies, ERR/SRR/DRR runs, ERX/SRX experiments, SAMEA/SAMN
-  samples), listing runs and FASTQ links, building custom file reports, running
-  advanced metadata searches, and emitting a standardised metadata.tsv plus a
-  pipeline-ready nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv.
+description: "Query metadata and download sequencing data from the European Nucleotide Archive (ENA) via the Portal and Browser APIs. Works with ENA/SRA accessions (PRJEB/PRJNA studies, ERR/SRR/DRR runs, ERX/SRX experiments, SAMEA/SAMN samples), listing runs and FASTQ links, building custom file reports, running advanced metadata searches, and emitting a standardised metadata.tsv plus a pipeline-ready nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv."
 ---
-
-# ENA Fetch&#x20;
+# ENA Fetch 
 
 > Query metadata and download sequencing data from the European Nucleotide Archive (ENA) via the Portal and Browser APIs. Works with ENA/SRA accessions (PRJEB/PRJNA studies, ERR/SRR/DRR runs, ERX/SRX experiments, SAMEA/SAMN samples), listing runs and FASTQ links, building custom file reports, running advanced metadata searches, and emitting a standardised metadata.tsv plus a pipeline-ready nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv.
 
@@ -35,36 +28,34 @@ a standardised sample table, or a samplesheet a pipeline can consume directly.
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "ENA", "European Nucleotide Archive"
-* "PRJEB12345", "ERR1234567", "ERX...", "SAMEA...", "ERZ..."
-* "get the FASTQ links for this project"
-* "build a samplesheet for nf-core/rnaseq from this accession"
-* "what runs are in this study"
-* "search ENA for paired-end RNA-seq in \<organism>"
+- "ENA", "European Nucleotide Archive"
+- "PRJEB12345", "ERR1234567", "ERX...", "SAMEA...", "ERZ..."
+- "get the FASTQ links for this project"
+- "build a samplesheet for nf-core/rnaseq from this accession"
+- "what runs are in this study"
+- "search ENA for paired-end RNA-seq in &lt;organism>"
 
 **Do NOT fire when:**
-
-* The accession is `GSE`/`GSM` (GEO), `PXD` (PRIDE), `E-MTAB` (ArrayExpress) or
+- The accession is `GSE`/`GSM` (GEO), `PXD` (PRIDE), `E-MTAB` (ArrayExpress) or
   `S-BSST` (BioStudies) — route to the matching skill. `geo-fetch` resolves GEO
   to ENA internally, so start there for a GSE.
-* The user has a DOI or PubMed ID rather than an accession — route to
+- The user has a DOI or PubMed ID rather than an accession — route to
   `article-data-fetcher`.
-* The data is controlled-access (EGA/dbGaP). This skill only reaches public ENA
+- The data is controlled-access (EGA/dbGaP). This skill only reaches public ENA
   records and has no credential path.
 
 ## Why This Exists
 
-* **Without it**: you hand-build Portal API query strings, work out which
+- **Without it**: you hand-build Portal API query strings, work out which
   `fields` exist, then reshape the TSV into whatever column names your pipeline
   expects — differently for every project.
-* **With it**: one command returns a **standardised `metadata.tsv`** whose core
+- **With it**: one command returns a **standardised `metadata.tsv`** whose core
   columns are identical across every ClawBio archive skill, and a
   **pipeline-ready `samplesheet.csv`** that already matches the nf-core/rnaseq
   or nf-core/scrnaseq column contract — so the output can be handed straight to
   a pipeline instead of needing a bespoke parsing step each time. It can also
   emit a runnable download script for the FASTQs it just listed.
-* **Why ClawBio**: the read-pairing rules, the field mapping and the null
+- **Why ClawBio**: the read-pairing rules, the field mapping and the null
   handling are fixed and inspectable, not re-derived per study by a model. That
   is what makes a samplesheet safe to run a pipeline on.
 
@@ -166,7 +157,7 @@ bundled PRJEB56029 fixture, entirely offline, and writes the full output tree.
    library_strategy, library_layout, read_count, base_count, fastq_ftp,
    fastq_bytes, fastq_md5, submitted_ftp`.
 3. **Sample attributes**: `GET /ena/browser/api/xml/{sample}`, parsing
-   `<TAG>`/`<VALUE>` pairs and `<SCIENTIFIC_NAME>`. Tags beginning `ENA-` are
+   ``/`` pairs and ``. Tags beginning `ENA-` are
    archive bookkeeping and are dropped.
 4. **Harmonisation**: synonyms map onto the core columns; `NA`, `n/a`, `none`,
    `unknown`, `not applicable`, `--` and friends become empty; every unmapped
@@ -176,11 +167,10 @@ bundled PRJEB56029 fixture, entirely offline, and writes the full output tree.
    runs unless `--read-map` overrides it.
 
 **Key parameters**
-
-* Core columns: `sample, replicate, species, sex, age, condition, genotype, treatment, tissue`
-* Missing value token: `NA`
-* Samplesheet columns: `sample,fastq_1,fastq_2` (scrna) plus `strandedness` (bulk)
-* Default strandedness: `auto` — leave it there unless the record states the
+- Core columns: `sample, replicate, species, sex, age, condition, genotype, treatment, tissue`
+- Missing value token: `NA`
+- Samplesheet columns: `sample,fastq_1,fastq_2` (scrna) plus `strandedness` (bulk)
+- Default strandedness: `auto` — leave it there unless the record states the
   library chemistry. dUTP second-strand marking (TruSeq Stranded mRNA) is
   `reverse`; Lexogen QuantSeq 3′ FWD is `forward`; non-directional kits are
   `unstranded`. "Stranded" alone does not give the direction, and a wrong
@@ -188,10 +178,10 @@ bundled PRJEB56029 fixture, entirely offline, and writes the full output tree.
 
 ## Example Queries
 
-* "List the runs and FASTQ links for PRJEB56029"
-* "Build an nf-core/rnaseq samplesheet for this ENA project"
-* "Make me a download script for these FASTQs"
-* "Search ENA for paired-end Arabidopsis RNA-seq"
+- "List the runs and FASTQ links for PRJEB56029"
+- "Build an nf-core/rnaseq samplesheet for this ENA project"
+- "Make me a download script for these FASTQs"
+- "Search ENA for paired-end Arabidopsis RNA-seq"
 
 ## Example Output
 
@@ -234,41 +224,35 @@ download script; `sbatch` if it is submitted rather than run.
 
 ## Gotchas
 
-* **Gotcha 1**: You will want to trust the `_1`/`_2` filename heuristic for a
+- **Gotcha 1**: You will want to trust the `_1`/`_2` filename heuristic for a
   10x run. Do not. When the technical reads are separate files the heuristic
   silently picks the barcode read and **drops the cDNA read**, and the pipeline
   then quantifies nothing. Pass `--read-map` explicitly: 3 files (single index)
   → `2,3`; 4 files (dual index) → `3,4`.
-
-* **Gotcha 2**: You will read the `age` column as an age. It is the mapped
+- **Gotcha 2**: You will read the `age` column as an age. It is the mapped
   target for `developmental stage` too, so for the demo study it holds
   "mature non-fertilized ovule". The core columns are a *harmonisation*, not a
   schema the source guarantees — check the promoted extra columns before
   drawing conclusions.
-
-* **Gotcha 3**: `--read-map` validates positions 1–9, not 1–4. A typo like
+- **Gotcha 3**: `--read-map` validates positions 1–9, not 1–4. A typo like
   `1,9` passes validation and fails much later with a missing-file error. Check
   the run's actual file count in `runs` output first.
-
-* **Gotcha 4**: An empty result is normal, not an error. Controlled-access
+- **Gotcha 4**: An empty result is normal, not an error. Controlled-access
   studies and runs not mirrored to ENA return no `fastq_ftp`, and the skill
   says so rather than inventing links. Those runs are still reachable from SRA
   with sra-tools (`prefetch` + `fasterq-dump`), which is an external tool, not
   a ClawBio skill — do not promise a skill that does not exist.
-
-* **Gotcha 5**: `download-script` **writes a script and downloads nothing**.
+- **Gotcha 5**: `download-script` **writes a script and downloads nothing**.
   Never run or submit it without telling the user the file count and total size
   first, and never treat one approval as covering a later run. The script
   checks every file against ENA's `fastq_md5` (from `fastq_md5.tsv`, written
   by `samplesheet`) and stops on a mismatch. You will want to re-run it to
   "resume" past that error. Do not. A resumed transfer of a corrupt file is
   still corrupt: delete the named file first.
-
-* **Gotcha 6**: Upstream's `--out` defaults were relative to the working
+- **Gotcha 6**: Upstream's `--out` defaults were relative to the working
   directory. Here every path resolves under `--output`; a relative `--out` is
   anchored there, and only an absolute `--out` escapes.
-
-* **Gotcha 7**: If `metadata`/`runs` work but `download` hangs or fails with a
+- **Gotcha 7**: If `metadata`/`runs` work but `download` hangs or fails with a
   connection timeout, suspect a **firewall, not a bug** — but check the
   `[download]` line first. `download` prints the file count and total size
   before it blocks, then produces **no further output until it finishes** — a
@@ -286,7 +270,7 @@ download script; `sbatch` if it is submitted rather than run.
   `download-script` run on a compute node, which often has stricter egress than
   the login node it was written on.
 
-* **Gotcha 8**: `--limit` means different things per command, so it has **no
+- **Gotcha 8**: `--limit` means different things per command, so it has **no
   global default**. On `search` it caps hits (20 when omitted). On `report` it
   caps **data rows**, and omitting it means *all* rows — passing a default here
   once truncated a 95-run study to 20 with `status: ok`, which is
@@ -297,17 +281,17 @@ download script; `sbatch` if it is submitted rather than run.
 
 ## Safety
 
-* **Local-first**: no user genetic data is ever transmitted. This skill sends a
+- **Local-first**: no user genetic data is ever transmitted. This skill sends a
   public accession or the query you typed to `www.ebi.ac.uk` and receives
   public archive data. Nothing of yours leaves the machine, which satisfies
   ClawBio Safety Rule 1 by construction rather than by promise. See
   [docs/data-handling.md](../../docs/data-handling.md).
-* **Credentials**: none. ENA's public Portal needs no key.
-* **Execution is opt-in**: `download-script` only writes a file. `--run` and
+- **Credentials**: none. ENA's public Portal needs no key.
+- **Execution is opt-in**: `download-script` only writes a file. `--run` and
   `--submit` are off by default and must be confirmed by the user each time.
-* **Disclaimer**: every report carries the ClawBio medical disclaimer.
-* **Overwrite**: the skill warns on stderr before overwriting an output directory.
-* **Audit trail**: every run writes `reproducibility/`.
+- **Disclaimer**: every report carries the ClawBio medical disclaimer.
+- **Overwrite**: the skill warns on stderr before overwriting an output directory.
+- **Audit trail**: every run writes `reproducibility/`.
 
 ## Agent Boundary
 
@@ -322,14 +306,13 @@ or submit a generated script without explicit confirmation.
 (`PRJEB`, `ERR`, `ERX`, `SAMEA`, `ERZ`) or an explicit mention of ENA.
 
 **Chaining partners**:
-
-* **sra-tools** (external, not a ClawBio skill): the route for 10x/Chromium
+- **sra-tools** (external, not a ClawBio skill): the route for 10x/Chromium
   reads, where only `fasterq-dump` exposes the read structure faithfully, and
   for runs not mirrored to ENA.
-* `geo-fetch`: GEO resolves to ENA for its FASTQ links, so the two agree.
-* `nfcore-rnaseq-wrapper` / `nfcore-scrnaseq-wrapper`: the natural consumers of
+- `geo-fetch`: GEO resolves to ENA for its FASTQ links, so the two agree.
+- `nfcore-rnaseq-wrapper` / `nfcore-scrnaseq-wrapper`: the natural consumers of
   the `samplesheet.csv` this skill writes.
-* `article-data-fetcher`: **upstream producer.** It resolves a DOI or PMID to
+- `article-data-fetcher`: **upstream producer.** It resolves a DOI or PMID to
   the repository accessions a paper deposited, ENA among them. When the user
   starts from a paper rather than an accession, run it first and hand the
   accessions here. It downloads files and writes a `manifest.json`, but it
@@ -339,32 +322,32 @@ or submit a generated script without explicit confirmation.
 
 ## Maintenance
 
-* **Update trigger**: when an archive host changes an endpoint this skill calls.
+- **Update trigger**: when an archive host changes an endpoint this skill calls.
   Not on a calendar — a fixed cadence either fires when nothing has changed or
   misses a break the week after it lands. The staleness signals below are the
   trigger.
-* **How a break surfaces**: from a live call, not from CI. The demo and the tests
+- **How a break surfaces**: from a live call, not from CI. The demo and the tests
   run offline from committed fixtures, so they stay green after an endpoint
   changes. Treat an unexpected HTTP error or an empty result on a real accession
   as the signal, then re-check the fixtures against the live API.
-* **Staleness signals**: `DEFAULT_RUN_FIELDS` names a field the Portal drops;
+- **Staleness signals**: `DEFAULT_RUN_FIELDS` names a field the Portal drops;
   the Browser XML schema changing `SAMPLE_ATTRIBUTES`; nf-core changing its
   samplesheet column contract.
-* **Known debt**: the harmonisation and read-pairing helpers are duplicated
+- **Known debt**: the harmonisation and read-pairing helpers are duplicated
   across the archive skills rather than shared, deliberately, so each stays
   easy to re-sync with upstream. Factor them out only if upstream does.
-* **Deprecation**: if ENA ships an official Python client covering these
+- **Deprecation**: if ENA ships an official Python client covering these
   commands, wrap it instead of the REST API.
 
 ## Citations
 
-* [ENA Portal API](https://www.ebi.ac.uk/ena/portal/api/) and
+- [ENA Portal API](https://www.ebi.ac.uk/ena/portal/api/) and
   [ENA Browser API](https://www.ebi.ac.uk/ena/browser/api/); the endpoints used.
-* [nf-core/rnaseq](https://nf-co.re/rnaseq) and
+- [nf-core/rnaseq](https://nf-co.re/rnaseq) and
   [nf-core/scrnaseq](https://nf-co.re/scrnaseq); the samplesheet contracts.
-* Demo fixture: [PRJEB56029](https://www.ebi.ac.uk/ena/browser/view/PRJEB56029),
+- Demo fixture: [PRJEB56029](https://www.ebi.ac.uk/ena/browser/view/PRJEB56029),
   Arabidopsis thaliana RNA-seq; ENA records are open data.
-* Ported from
+- Ported from
   [UKDRI/informatics_data_skills](https://github.com/UKDRI/informatics_data_skills)
   @ `7cc3e6e` (`ena/`, plus `fastq-download-script/` folded in as
   `download-script`), © 2026 UK Dementia Research Institute, MIT.

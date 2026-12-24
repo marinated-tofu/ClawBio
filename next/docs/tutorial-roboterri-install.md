@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorial-roboterri-install.md
+description: "This compact Telegram walkthrough builds a small teaching bot rather than the current production adapters. It preserves the original request/response pattern in the smallest useful form."
 ---
 # Minimal Telegram Adapter Tutorial
 
@@ -14,7 +15,7 @@ and is more operationally involved.
 
 **Time**: ~20 minutes | **Difficulty**: Intermediate | **Prerequisites**: Python 3.12+, Telegram for this walkthrough
 
-***
+---
 
 ## Table of Contents
 
@@ -31,7 +32,7 @@ and is more operationally involved.
 11. [Next Steps](#11-next-steps)
 12. [Troubleshooting](#12-troubleshooting)
 
-***
+---
 
 ## 1. Overview
 
@@ -50,24 +51,24 @@ ClawBio skills (local)                               │
 
 The bot you'll build:
 
-* accepts commands and genetic data files in Telegram
-* routes to ClawBio by command or file extension
-* runs the analysis **locally** — no genetic data leaves your machine
-* sends reports and figures back to Telegram, where you decide the next step
+- accepts commands and genetic data files in Telegram
+- routes to ClawBio by command or file extension
+- runs the analysis **locally** — no genetic data leaves your machine
+- sends reports and figures back to Telegram, where you decide the next step
 
 ### Common Confusions
 
-* **LLM integration**: this toy bot does not use an LLM. It maps `/demo` and file
+- **LLM integration**: this toy bot does not use an LLM. It maps `/demo` and file
   extensions directly to `python3 clawbio.py run ...`. The maintained adapters in
   [`bot/`](../bot/) add the LLM as a planning layer: it chooses a candidate local
   tool call from tool descriptions, argument schemas, and the user's wording.
   The adapter still validates and executes `clawbio.py` locally.
-* **Slash commands**: `/start`, `/list`, and `/demo` are Telegram bot commands
+- **Slash commands**: `/start`, `/list`, and `/demo` are Telegram bot commands
   handled by `python-telegram-bot`'s `CommandHandler`. They are separate from the
   repository's [`commands/`](../commands/) directory, which contains
   agent-facing slash-command workflows such as `/analyse` and `/run-demo`.
 
-***
+---
 
 ## 2. Prerequisites
 
@@ -90,7 +91,7 @@ brew install python@3.12
 sudo apt update && sudo apt install python3.12 python3.12-venv python3-pip
 ```
 
-***
+---
 
 ## 3. Clone and Install ClawBio
 
@@ -115,7 +116,7 @@ Install the two Python packages used by the teaching bot:
 pip3 install "python-telegram-bot[job-queue]>=21.0" python-dotenv
 ```
 
-***
+---
 
 ## 4. Create a Telegram Bot
 
@@ -137,7 +138,7 @@ list - List ClawBio skills
 demo - Run a ClawBio demo skill
 ```
 
-***
+---
 
 ## 5. Get Your Telegram Chat ID
 
@@ -155,7 +156,7 @@ https://api.telegram.org/botYOUR_BOT_TOKEN/getUpdates
 
 Alternatively, search for **@userinfobot** on Telegram and send `/start`.
 
-***
+---
 
 ## 6. Configure Environment
 
@@ -175,13 +176,13 @@ Add `.env` to your `.gitignore` so it never gets committed:
 echo ".env" >> .gitignore
 ```
 
-***
+---
 
 ## 7. Build the Bot
 
 Create a file called `telegram_bot.py` in the ClawBio directory:
 
-````python
+```python
 #!/usr/bin/env python3
 """Minimal Telegram bot that runs ClawBio skills."""
 
@@ -207,11 +208,9 @@ BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 ALLOWED_CHAT_ID = int(os.environ["TELEGRAM_CHAT_ID"])
 CLAWBIO = Path(__file__).parent / "clawbio.py"
 
-
 def is_authorised(update: Update) -> bool:
     # Keep the demo private; remove this check only for a public bot.
     return update.effective_chat.id == ALLOWED_CHAT_ID
-
 
 async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if not is_authorised(update):
@@ -224,7 +223,6 @@ async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         "Or send a genetic data file (.txt, .csv, .vcf) to analyse it."
     )
 
-
 async def list_skills(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if not is_authorised(update):
         return
@@ -233,7 +231,6 @@ async def list_skills(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         capture_output=True, text=True, timeout=30,
     )
     await update.message.reply_text(f"```\n{result.stdout}\n```", parse_mode="Markdown")
-
 
 async def demo(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if not is_authorised(update):
@@ -261,7 +258,6 @@ async def demo(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             await update.message.reply_document(document=open(md_file, "rb"))
         for img_file in sorted(output.rglob("*.png")):
             await update.message.reply_photo(photo=open(img_file, "rb"))
-
 
 async def handle_file(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     """Auto-detect genetic file and run the appropriate skill."""
@@ -307,7 +303,6 @@ async def handle_file(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         for img_file in sorted(out_dir.rglob("*.png")):
             await update.message.reply_photo(photo=open(img_file, "rb"))
 
-
 def main():
     app = Application.builder().token(BOT_TOKEN).build()
     # Telegram slash commands are wired to plain Python functions here.
@@ -319,19 +314,17 @@ def main():
     print("Bot is running. Press Ctrl+C to stop.")
     app.run_polling()
 
-
 if __name__ == "__main__":
     main()
-````
+```
 
 This is a self-contained bot (~100 lines) that:
+- Restricts access to your chat ID only
+- Runs `/demo pharmgx`, `/demo equity`, `/demo compare` etc.
+- Auto-detects genetic file types when you send a document
+- Sends back reports and figures
 
-* Restricts access to your chat ID only
-* Runs `/demo pharmgx`, `/demo equity`, `/demo compare` etc.
-* Auto-detects genetic file types when you send a document
-* Sends back reports and figures
-
-***
+---
 
 ## 8. Run It
 
@@ -348,22 +341,19 @@ Bot is running. Press Ctrl+C to stop.
 ### Run in the background (optional)
 
 Using nohup
-
 ```bash
 nohup python3 telegram_bot.py > bot.log 2>&1 &
 ```
 
 Or using [screen](https://www.gnu.org/software/screen/):
-
 ```bash
 screen -S clawbio-bot
 python3 telegram_bot.py
 ```
-
 To detach use Ctrl+A followed by 'D'.
 To reattach from the command line: screen -r clawbio-bot
 
-***
+---
 
 ## 9. Test It
 
@@ -402,7 +392,7 @@ Bot: Received 23andMe_raw_data.txt. Analysing...
      ...
 ```
 
-***
+---
 
 ## 10. What the Maintained Adapters Add
 
@@ -426,17 +416,17 @@ loop; the maintained adapters keep that local runner and add planning, state,
 platform handling, and structured follow-up menus around it. The structured
 follow-up fields are described in the [Skill Action Contract](skill-action-contract.md).
 
-***
+---
 
 ## 11. Next Steps
 
-* **Add more skills**: Extend `handle_file()` to route `.fastq` to metagenomics, or add keyword detection
-* **Use a maintained adapter**: See the comparison above and the setup notes in [`bot/README.md`](../bot/README.md)
-* **Build your own skill**: See [CONTRIBUTING.md](../CONTRIBUTING.md) and the [skill template](../templates/SKILL-TEMPLATE.md)
-* **Explore the architecture**: See [docs/architecture.md](architecture.md)
-* **Watch the demo**: [ClawBio at UK AI Agent Hack](https://www.youtube.com/watch?v=eEEA71qSOmU)
+- **Add more skills**: Extend `handle_file()` to route `.fastq` to metagenomics, or add keyword detection
+- **Use a maintained adapter**: See the comparison above and the setup notes in [`bot/README.md`](../bot/README.md)
+- **Build your own skill**: See [CONTRIBUTING.md](../CONTRIBUTING.md) and the [skill template](../templates/SKILL-TEMPLATE.md)
+- **Explore the architecture**: See [docs/architecture.md](architecture.md)
+- **Watch the demo**: [ClawBio at UK AI Agent Hack](https://www.youtube.com/watch?v=eEEA71qSOmU)
 
-***
+---
 
 ## 12. Troubleshooting
 
@@ -452,9 +442,9 @@ pip3 install "python-telegram-bot[job-queue]"
 
 ### Bot doesn't respond
 
-* Verify your chat ID matches what's in `.env`
-* Check the bot token is correct (no extra spaces or quotes)
-* Send `/start` to your bot first
+- Verify your chat ID matches what's in `.env`
+- Check the bot token is correct (no extra spaces or quotes)
+- Send `/start` to your bot first
 
 ### ClawBio skill fails
 
@@ -472,6 +462,6 @@ Make sure `clawbio.py` is executable or invoke it via `python3`:
 python3 clawbio.py run pharmgx --demo
 ```
 
-***
+---
 
 *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*

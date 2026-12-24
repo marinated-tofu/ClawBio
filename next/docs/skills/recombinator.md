@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/recombinator.md
-description: >-
-  Produce offspring genomes from parent pairs via meiotic recombination,
-  mutation, and clinical evaluation
+description: "Produce offspring genomes from parent pairs via meiotic recombination, mutation, and clinical evaluation"
 ---
-
-# Recombinator&#x20;
+# Recombinator 
 
 > Produce offspring genomes from parent pairs via meiotic recombination, mutation, and clinical evaluation
 
@@ -45,18 +42,18 @@ and clinical evaluation against a disease registry.
 
 ## Input
 
-* Two parent `.genome.json` files (one Male, one Female)
-* `GENOMEBOOK/DATA/trait_registry.json`
-* `GENOMEBOOK/DATA/disease_registry.json`
+- Two parent `.genome.json` files (one Male, one Female)
+- `GENOMEBOOK/DATA/trait_registry.json`
+- `GENOMEBOOK/DATA/disease_registry.json`
 
 ## Output
 
-* Offspring `.genome.json` with:
-  * Inherited loci and alleles
-  * Mutation log
-  * Inferred trait scores
-  * Clinical history
-  * Health score (0.0 to 1.0)
+- Offspring `.genome.json` with:
+  - Inherited loci and alleles
+  - Mutation log
+  - Inferred trait scores
+  - Clinical history
+  - Health score (0.0 to 1.0)
 
 ## CLI Usage
 

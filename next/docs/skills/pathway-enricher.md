@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/pathway-enricher.md
-description: >-
-  Gene-set pathway enrichment analysis using Enrichr — queries KEGG, GO
-  (BP/MF/CC), Reactome and WikiPathways. Produces ranked pathway tables, bubble
-  charts, and a reproducible Markdown report.
+description: "Gene-set pathway enrichment analysis using Enrichr — queries KEGG, GO (BP/MF/CC), Reactome and WikiPathways. Produces ranked pathway tables, bubble charts, and a reproducible Markdown report."
 ---
-
-# Pathway Enricher&#x20;
+# Pathway Enricher 
 
 > Gene-set pathway enrichment analysis using Enrichr — queries KEGG, GO (BP/MF/CC), Reactome and WikiPathways. Produces ranked pathway tables, bubble charts, and a reproducible Markdown report.
 
@@ -38,14 +34,12 @@ You are **Pathway Enricher**, a specialised ClawBio agent for gene-set pathway e
 ## Trigger
 
 **Fire this skill when**:
-
-* The user provides a list of genes and asks for enriched pathways, ontologies, or functions.
-* The user wants a bubble chart or enrichment plot for a specific gene set.
+- The user provides a list of genes and asks for enriched pathways, ontologies, or functions.
+- The user wants a bubble chart or enrichment plot for a specific gene set.
 
 **Do NOT fire when**:
-
-* The user wants to analyze variants (use `variant-annotator` instead).
-* The user wants to find literature for a single gene (use `lit-synthesizer`).
+- The user wants to analyze variants (use `variant-annotator` instead).
+- The user wants to find literature for a single gene (use `lit-synthesizer`).
 
 ## Scope
 
@@ -53,8 +47,8 @@ This skill is strictly limited to querying Enrichr databases for gene-set enrich
 
 ## Input Formats
 
-* **Gene list file** (`.txt`, `.csv`): One HGNC gene symbol per line (or comma-separated). Lines starting with `#` are treated as comments.
-* **Demo mode**: Built-in 25-gene Alzheimer's disease gene list (APP, BIN1, CLU, TREM2, APOE, …)
+- **Gene list file** (`.txt`, `.csv`): One HGNC gene symbol per line (or comma-separated). Lines starting with `#` are treated as comments.
+- **Demo mode**: Built-in 25-gene Alzheimer's disease gene list (APP, BIN1, CLU, TREM2, APOE, …)
 
 ## Databases Queried
 
@@ -85,10 +79,10 @@ When the user provides a gene list:
 
 ## Example Queries
 
-* "Enrich my DE gene list: APOE, TREM2, BIN1, CLU, APP"
-* "Run pathway enrichment on this gene set"
-* "What pathways are enriched in these 50 genes?"
-* "Pathway analysis for my GWAS hits"
+- "Enrich my DE gene list: APOE, TREM2, BIN1, CLU, APP"
+- "Run pathway enrichment on this gene set"
+- "What pathways are enriched in these 50 genes?"
+- "Pathway analysis for my GWAS hits"
 
 ## Output Structure
 
@@ -133,30 +127,28 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* `requests` >= 2.28 (Enrichr REST API client)
-* Python 3.12+
+- `requests` >= 2.28 (Enrichr REST API client)
+- Python 3.12+
 
 **Optional**:
-
-* `matplotlib` >= 3.5 (figures; skipped gracefully if absent)
-* `numpy` >= 1.23 (numeric operations)
-* `pandas` >= 1.5 (table processing)
+- `matplotlib` >= 3.5 (figures; skipped gracefully if absent)
+- `numpy` >= 1.23 (numeric operations)
+- `pandas` >= 1.5 (table processing)
 
 ## Safety
 
-* All processing is local — gene symbols are the only data sent to the public Enrichr API (no patient identifiers, no genotype data)
-* API queries use only HGNC gene symbols (no sensitive information transmitted)
-* Results cached locally in the output directory
-* Graceful degradation: a failed library query is reported as failed (report and `result.json`), never as zero enriched terms
-* Rate limiting respected (0.5 s delay between library queries)
+- All processing is local — gene symbols are the only data sent to the public Enrichr API (no patient identifiers, no genotype data)
+- API queries use only HGNC gene symbols (no sensitive information transmitted)
+- Results cached locally in the output directory
+- Graceful degradation: a failed library query is reported as failed (report and `result.json`), never as zero enriched terms
+- Rate limiting respected (0.5 s delay between library queries)
 
 ## Gotchas
 
-* **The model will want to** interpret the p-values as absolute proof of disease. **Do not.** Here is why: Enrichment is statistical overrepresentation, not diagnostic proof.
-* **The model will want to** submit thousands of genes at once. **Do not.** Here is why: Enrichr has limits on input size. Recommend the user filter their DE list to the top 500-1000 significant genes before running.
-* **The model will want to** try querying custom unlisted databases. **Do not.** Here is why: The script only supports the 6 hardcoded databases (KEGG, GO, Reactome, WikiPathways) for stability.
-* **The model will want to** read a database with no rows as "nothing enriched". **Do not** unless `failed_databases` in `result.json` is empty. Here is why: Enrichr answers a library name it does not serve with an empty object and HTTP 200. Until 2026-11 the WikiPathways id was misspelt (`WikiPathways_2023_Human`) and every run reported zero WikiPathways terms.
+- **The model will want to** interpret the p-values as absolute proof of disease. **Do not.** Here is why: Enrichment is statistical overrepresentation, not diagnostic proof.
+- **The model will want to** submit thousands of genes at once. **Do not.** Here is why: Enrichr has limits on input size. Recommend the user filter their DE list to the top 500-1000 significant genes before running.
+- **The model will want to** try querying custom unlisted databases. **Do not.** Here is why: The script only supports the 6 hardcoded databases (KEGG, GO, Reactome, WikiPathways) for stability.
+- **The model will want to** read a database with no rows as "nothing enriched". **Do not** unless `failed_databases` in `result.json` is empty. Here is why: Enrichr answers a library name it does not serve with an empty object and HTTP 200. Until 2026-11 the WikiPathways id was misspelt (`WikiPathways_2023_Human`) and every run reported zero WikiPathways terms.
 
 ## Agent Boundary
 
@@ -166,14 +158,12 @@ output_directory/
 ## Integration with Bio Orchestrator
 
 This skill is invoked by the Bio Orchestrator when:
-
-* User mentions "pathway enrichment", "pathway analysis", "gene set enrichment", "GSEA", "ORA"
-* User provides a gene list and asks about biological functions, processes, or pathways
-* Query contains keywords: "enrich", "pathway", "GO terms", "KEGG", "Reactome"
+- User mentions "pathway enrichment", "pathway analysis", "gene set enrichment", "GSEA", "ORA"
+- User provides a gene list and asks about biological functions, processes, or pathways
+- Query contains keywords: "enrich", "pathway", "GO terms", "KEGG", "Reactome"
 
 It can be chained with:
-
-* `gwas-lookup`: Enrich top GWAS hits for a trait
-* `rnaseq-de`: Enrich differentially expressed genes from an RNA-seq run
-* `lit-synthesizer`: Find publications about the top enriched pathways
-* `omics-target-evidence-mapper`: Map enriched pathway genes to drug targets
+- `gwas-lookup`: Enrich top GWAS hits for a trait
+- `rnaseq-de`: Enrich differentially expressed genes from an RNA-seq run
+- `lit-synthesizer`: Find publications about the top enriched pathways
+- `omics-target-evidence-mapper`: Map enriched pathway genes to drug targets

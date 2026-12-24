@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skill-intents.md
+description: "ClawBio chat adapters use clawbio.skill_intents.plan_skill_intent() to map natural-language requests into deterministic clawbio.py run ... plans. A skill can publish optional routing metadata beside…"
 ---
 # Skill Intent Descriptors
 
@@ -16,8 +17,8 @@ adding chat-platform-specific code.
 
 Place one JSON file in the skill directory:
 
-* `skills/<skill>/INTENTS.json` preferred
-* `skills/<skill>/skill_intents.json` supported alias
+- `skills/<skill>/INTENTS.json` preferred
+- `skills/<skill>/skill_intents.json` supported alias
 
 RoboTerri and the Discord bot discover descriptors both for registered skills
 and by scanning `skills/*/INTENTS.json`, so descriptor-only symlinked or copied
@@ -64,37 +65,37 @@ skill directory are rejected.
 
 Required top-level fields:
 
-* `schema`: must be `clawbio.skill_intents.v1`
-* `skill`: ClawBio skill name used with `python clawbio.py run <skill>`
-* `routes`: list of intent routes
+- `schema`: must be `clawbio.skill_intents.v1`
+- `skill`: ClawBio skill name used with `python clawbio.py run <skill>`
+- `routes`: list of intent routes
 
 Optional top-level fields:
 
-* `aliases`: skill names or terms users may type
-* `entrypoint` or `script`: local Python skill script, resolved relative to the skill directory
-* `execution.entrypoint`: nested form of `entrypoint`
+- `aliases`: skill names or terms users may type
+- `entrypoint` or `script`: local Python skill script, resolved relative to the skill directory
+- `execution.entrypoint`: nested form of `entrypoint`
 
 Route fields:
 
-* `intent_id`: stable machine-readable route identifier
-* `description`: human-readable explanation for logs and review
-* `trigger_terms`: words or phrases matched deterministically against raw user text
-* `aliases`: extra route trigger terms
-* `demo_policy`: use `never_unless_explicit` by default; use `only_when_explicit` for routes that should only match demo requests
-* `requires_confirmation`: optional route-level confirmation gate
-* `plan`: one or more execution steps
+- `intent_id`: stable machine-readable route identifier
+- `description`: human-readable explanation for logs and review
+- `trigger_terms`: words or phrases matched deterministically against raw user text
+- `aliases`: extra route trigger terms
+- `demo_policy`: use `never_unless_explicit` by default; use `only_when_explicit` for routes that should only match demo requests
+- `requires_confirmation`: optional route-level confirmation gate
+- `plan`: one or more execution steps
 
 Plan step fields:
 
-* `kind`: currently only `skill_run`
-* `skill`: optional override; defaults to the descriptor `skill`
-* `input`: optional request JSON or data file path, resolved relative to the skill directory
-* `input_template`: optional request JSON object filled from extracted slots and materialized as a temporary input file
-* `slots`: optional slot extraction specs for `input_template`; supported fields include `pattern`, `choices`, `aliases`, `default`, and `required`
-* `demo`: optional boolean; `true` only becomes `--demo` when the user explicitly asks for demo/example/synthetic/sample data
-* `args`: optional array of literal CLI arguments; no shell is used
-* `output`: optional path, resolved relative to the skill directory
-* `confirmation`: optional object, for example `{"required": true, "reason": "Writes cached backend state."}`
+- `kind`: currently only `skill_run`
+- `skill`: optional override; defaults to the descriptor `skill`
+- `input`: optional request JSON or data file path, resolved relative to the skill directory
+- `input_template`: optional request JSON object filled from extracted slots and materialized as a temporary input file
+- `slots`: optional slot extraction specs for `input_template`; supported fields include `pattern`, `choices`, `aliases`, `default`, and `required`
+- `demo`: optional boolean; `true` only becomes `--demo` when the user explicitly asks for demo/example/synthetic/sample data
+- `args`: optional array of literal CLI arguments; no shell is used
+- `output`: optional path, resolved relative to the skill directory
+- `confirmation`: optional object, for example `{"required": true, "reason": "Writes cached backend state."}`
 
 The descriptor is data only. The planner never runs arbitrary code, invokes a
 shell, or calls chat-platform APIs from metadata. A descriptor may still create
@@ -105,12 +106,12 @@ validates and interprets those fields itself.
 
 Descriptors are validated before use:
 
-* `schema` must equal `clawbio.skill_intents.v1`
-* `skill`, `intent_id`, step `skill`, and slot names must match conservative identifier patterns
-* `routes`, `plan`, `aliases`, `trigger_terms`, and `args` have item and length caps
-* slot regexes must compile and must stay short
-* `input`, `output`, `entrypoint`, and `script` must stay within the skill directory
-* descriptor prompt text is sanitized as untrusted labels and capped before entering Roboterri's system prompt
+- `schema` must equal `clawbio.skill_intents.v1`
+- `skill`, `intent_id`, step `skill`, and slot names must match conservative identifier patterns
+- `routes`, `plan`, `aliases`, `trigger_terms`, and `args` have item and length caps
+- slot regexes must compile and must stay short
+- `input`, `output`, `entrypoint`, and `script` must stay within the skill directory
+- descriptor prompt text is sanitized as untrusted labels and capped before entering Roboterri's system prompt
 
 Plan-step `args` are deliberately narrow. Descriptor metadata cannot grant
 itself new CLI privileges. Extra args are emitted only when the target skill is
@@ -159,11 +160,11 @@ Parameterized request example:
 
 `plan_skill_intent(...)` returns a structured `SkillExecutionPlan` with:
 
-* `status`: `planned`, `needs_input`, `needs_confirmation`, or `needs_registration`
-* `raw_user_text` and `raw_user_text_sha256`
-* `skill`, `intent_id`, `confidence`, and `reason`
-* `matched_route`: route id, matched terms, score, and demo policy
-* `executions`: command argv arrays and output/input paths
+- `status`: `planned`, `needs_input`, `needs_confirmation`, or `needs_registration`
+- `raw_user_text` and `raw_user_text_sha256`
+- `skill`, `intent_id`, `confidence`, and `reason`
+- `matched_route`: route id, matched terms, score, and demo policy
+- `executions`: command argv arrays and output/input paths
 
 Adapters log the raw text hash or preview, selected skill, selected intent,
 matched route, final command(s), and output bundle path(s).

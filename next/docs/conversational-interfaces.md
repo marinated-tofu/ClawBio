@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/conversational-interfaces.md
+description: "The OpenClaw gateway is the direct, self-hosted browser/webchat interface for ClawBio. It places a chat client directly in front of a local gateway that orchestrates ClawBio skill calls on your…"
 ---
 # Conversational interfaces
 

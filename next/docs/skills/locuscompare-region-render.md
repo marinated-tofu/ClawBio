@@ -1,24 +1,16 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render.md
-description: |-
-  Render a 4-panel regional LocusCompare diagnostic for one (lead variant,
-  exposure study, outcome study) tuple - overlays GWAS Manhattan, QTL Manhattan,
-  GENCODE gene track, and cross-trait scatter colored by LD r². Use when an
-  agent needs visual confirmation that two GWAS / QTL signals share the same
-  causal variant (the Liu 2019 LocusCompare convention). Inputs: lead variant +
-  two pre-fetched harmonised sumstats slices (or eQTL Catalogue / GWAS Catalog
-  identifiers for bundled fetch). Output: PNG + JSON manifest.
+description: "Render a 4-panel regional LocusCompare diagnostic for one (lead variant,\nexposure study, outcome study) tuple - overlays GWAS Manhattan, QTL Manhattan,\nGENCODE gene track, and cross-trait scatter colored by LD r². Use when an\nagent needs visual confirmation that two GWAS / QTL signals share the same\ncausal variant (the Liu 2019 LocusCompare convention). Inputs: lead variant +\ntwo pre-fetched harmonised sumstats slices (or eQTL Catalogue / GWAS Catalog\nidentifiers for bundled fetch). Output: PNG + JSON manifest."
 ---
-
-# LocusCompare Regional Diagnostic&#x20;
+# LocusCompare Regional Diagnostic 
 
 > Render a 4-panel regional LocusCompare diagnostic for one (lead variant,
-> exposure study, outcome study) tuple - overlays GWAS Manhattan, QTL Manhattan,
-> GENCODE gene track, and cross-trait scatter colored by LD r². Use when an
-> agent needs visual confirmation that two GWAS / QTL signals share the same
-> causal variant (the Liu 2019 LocusCompare convention). Inputs: lead variant +
-> two pre-fetched harmonised sumstats slices (or eQTL Catalogue / GWAS Catalog
-> identifiers for bundled fetch). Output: PNG + JSON manifest.
+exposure study, outcome study) tuple - overlays GWAS Manhattan, QTL Manhattan,
+GENCODE gene track, and cross-trait scatter colored by LD r². Use when an
+agent needs visual confirmation that two GWAS / QTL signals share the same
+causal variant (the Liu 2019 LocusCompare convention). Inputs: lead variant +
+two pre-fetched harmonised sumstats slices (or eQTL Catalogue / GWAS Catalog
+identifiers for bundled fetch). Output: PNG + JSON manifest.
 
 | Field | Value |
 | --- | --- |
@@ -48,24 +40,24 @@ The skill is independent of the source you discovered the candidate locus from. 
 
 **Fire when** the user (or upstream agent step) wants:
 
-* A regional 4-panel LocusCompare visualisation for a colocalisation result, given (exposure studyId, outcome studyId, lead variant, optional window).
-* A diagnostic plot supporting or refuting an OT coloc PP-H4 result for a target-validation analysis.
-* Visual confirmation of colocalization between a GWAS signal and an eQTL signal at a specific locus, before recommending follow-up.
-* The visual companion to a `mendelian-randomisation` IVW run.
-* A joint regional view for two traits with already-fine-mapped credible sets.
+- A regional 4-panel LocusCompare visualisation for a colocalisation result, given (exposure studyId, outcome studyId, lead variant, optional window).
+- A diagnostic plot supporting or refuting an OT coloc PP-H4 result for a target-validation analysis.
+- Visual confirmation of colocalization between a GWAS signal and an eQTL signal at a specific locus, before recommending follow-up.
+- The visual companion to a `mendelian-randomisation` IVW run.
+- A joint regional view for two traits with already-fine-mapped credible sets.
 
 **Do NOT fire when** the user wants:
 
-* **Single-variant LocusCompare** - the visual is regional; one variant has no LocusCompare meaning. Use a 2-variant association lookup instead.
-* **Cross-trait LocusCompare without an upstream coloc analysis or candidate lead.** This skill assumes a (lead, exposure studyId, outcome studyId) tuple is provided. Without a lead, chain to `gwas-lookup` first; do not invent one.
-* **LocusCompare for credible sets with fewer than 5 variants** - the visual is uninterpretable below 5 (sparse points, no diagonal pattern). The skill flags and refuses to render the scatter; the orchestrator can fall back to credible-set-only display.
-* **LocusCompare on trans-eQTL signals** - the cis-window mismatch (trans-eQTL is at variants distant from the QTL gene, not in the window) makes the regional view meaningless.
-* **Single-trait regional Manhattans** - use `fine-mapping` or another regional Manhattan tool.
-* **Numeric coloc statistics only** - use `coloc.abf`, SuSiE-coloc, SharePro, or take H4 from Open Targets.
-* **Causal-effect estimation** - use `mendelian-randomisation` for IVW / MR-Egger / sensitivity panels. This skill's effect-size scatter is the visual companion to MR's IVW slope; it labels the slope but does not test instrument-validity assumptions.
-* **Federated rsID lookup** - use `gwas-lookup` to discover what studies a variant matters in.
-* **Run a new GWAS** - use `gwas-pipeline` to run PLINK2 / REGENIE.
-* **Decide GO/NO-GO on a target** - locuscompare informs that decision but does not synthesize it. See `target-validation-scorer` for that.
+- **Single-variant LocusCompare** - the visual is regional; one variant has no LocusCompare meaning. Use a 2-variant association lookup instead.
+- **Cross-trait LocusCompare without an upstream coloc analysis or candidate lead.** This skill assumes a (lead, exposure studyId, outcome studyId) tuple is provided. Without a lead, chain to `gwas-lookup` first; do not invent one.
+- **LocusCompare for credible sets with fewer than 5 variants** - the visual is uninterpretable below 5 (sparse points, no diagonal pattern). The skill flags and refuses to render the scatter; the orchestrator can fall back to credible-set-only display.
+- **LocusCompare on trans-eQTL signals** - the cis-window mismatch (trans-eQTL is at variants distant from the QTL gene, not in the window) makes the regional view meaningless.
+- **Single-trait regional Manhattans** - use `fine-mapping` or another regional Manhattan tool.
+- **Numeric coloc statistics only** - use `coloc.abf`, SuSiE-coloc, SharePro, or take H4 from Open Targets.
+- **Causal-effect estimation** - use `mendelian-randomisation` for IVW / MR-Egger / sensitivity panels. This skill's effect-size scatter is the visual companion to MR's IVW slope; it labels the slope but does not test instrument-validity assumptions.
+- **Federated rsID lookup** - use `gwas-lookup` to discover what studies a variant matters in.
+- **Run a new GWAS** - use `gwas-pipeline` to run PLINK2 / REGENIE.
+- **Decide GO/NO-GO on a target** - locuscompare informs that decision but does not synthesize it. See `target-validation-scorer` for that.
 
 ## Scope
 
@@ -145,17 +137,17 @@ Mix-and-match (one side pre-fetched, other side via fetcher) is supported. See `
 
 Optional `lead.rs_id: "rsXXXXXX"` (string) propagates into the emitted manifest + report alongside the canonical `variant_id`. Upstream agents (e.g. a colocalisation workflow) resolve and populate this automatically from OT / dbSNP; manual configs may set it for human readability. The orchestrator joins on `variant_id` (chr_pos_ref_alt), not rs_id; the rs_id is human-readability metadata only. An optional lead.candidates list of credible-set members ({variant_id, pip}, written by ot_credible_set.py) lets the render fall back, when the configured lead is missing from either dataset or from the LD panel, is strand-ambiguous, or lies more than a tenth of the window from its centre, to the first usable of the configured lead and then the members by PIP, preferring presence in both datasets over presence in the LD panel; the drawn lead then carries the diamond, the labels and the Wald-ratio slope and is the manifest's lead_variant_id, while the x-range stays on the window fetched around the requested lead; the request, the reason and one status row per candidate are recorded beside it, the swap is printed as a caveat, the plot file keeps the requested lead's name, and the rs_id, which names the requested lead, is left out of the manifest on a swap.
 
-Bundled examples in `examples/` (each runnable via `--demo <NAME>` once any required upstream data is in place):
+Bundled examples in `examples/` (each runnable via `--demo ` once any required upstream data is in place):
 
-* `01_synthetic_demo/` - offline 200-variant synthetic locus; no network required
-* `02_eqtl_catalogue_x_gwas_catalog/` - SORT1 × cholesterol-VLDL canonical demo (Musunuru 2010)
-* `03_open_targets_followup/` - entry from an OT coloc row
-* `04_gwas_lookup_followup/` - entry from a `gwas-lookup` rsID hit
-* `05_sqtl_sort1_liver_txrev/` - SORT1 sQTL in GTEx liver (txrev quant method)
-* `06_sceqtl_sort1_onek1k_cd14_mono/` - SORT1 sceQTL in OneK1K CD14+ monocytes
-* `07_pqtl_sort1_ukbppp_eur/` - SORT1 plasma sortilin via UKB-PPP (pQTL dispatch path)
-* `08_open_targets_credible_set/` - IL23R plasma protein × IBD, starting from an Open Targets credible-set page
-* `09_open_targets_credible_set_many_qtls/` - PCSK9 lung expression × hypercholesterolemia, from a page listing ten QTLs whose GWAS file is unreadable
+- `01_synthetic_demo/` - offline 200-variant synthetic locus; no network required
+- `02_eqtl_catalogue_x_gwas_catalog/` - SORT1 × cholesterol-VLDL canonical demo (Musunuru 2010)
+- `03_open_targets_followup/` - entry from an OT coloc row
+- `04_gwas_lookup_followup/` - entry from a `gwas-lookup` rsID hit
+- `05_sqtl_sort1_liver_txrev/` - SORT1 sQTL in GTEx liver (txrev quant method)
+- `06_sceqtl_sort1_onek1k_cd14_mono/` - SORT1 sceQTL in OneK1K CD14+ monocytes
+- `07_pqtl_sort1_ukbppp_eur/` - SORT1 plasma sortilin via UKB-PPP (pQTL dispatch path)
+- `08_open_targets_credible_set/` - IL23R plasma protein × IBD, starting from an Open Targets credible-set page
+- `09_open_targets_credible_set_many_qtls/` - PCSK9 lung expression × hypercholesterolemia, from a page listing ten QTLs whose GWAS file is unreadable
 
 Starting from an Open Targets page, an rsID or your own files: `references/entry_points.md` maps each starting point to the config, and `references/from_open_targets.md` walks the Open Targets route, where `ot_credible_set.py` lists the choices, recommends a pair with its reasons and writes the config. By default it also checks that each candidate GWAS file can be read; `--no-probe` skips that check.
 
@@ -252,7 +244,7 @@ Output directory layout:
 
 10. **An outcome that publishes odds ratios is plotted as log odds.** A case-control GWAS Catalog study may publish an odds ratio and its 95% CI with no beta. The composer converts each such outcome row to β = ln(OR), with the SE from the CI (or from the p-value when there is no CI), before the allele flip, so a swapped-allele row negates the derived β like a reported one. The CI bounds come from `gwas-catalog-region-fetch` 0.2.0 or later, which carries them on each variant; from 0.2.1 its `variants.tsv` also carries `odds_ratio`, `ci_lower` and `ci_upper`, so an outcome passed back in as a pre-fetched TSV converts the same way. The conversion lives in `_region_harmonise.py`, a standard-library-only module that is kept byte-identical wherever it is copied, so it gives the same numbers in every copy. The effect-size axis then reads "log odds ratio, derived from the reported odds ratio"; a window in which some rows report a β and others only an odds ratio is labelled "mixed scales", because the reported β's scale is unknown; a FinnGen case-control endpoint (an outcome whose upstream study id starts `FINNGEN_` and does not end `_IRN`) is labelled "log odds ratio, as reported by FinnGen". Any other reported β is left as a plain β. The manifest block records `outcome_beta_source` (`native`, `or_derived`, `mixed`, or null when the window has no outcome effect size), its label, and `outcome_effect_scale_label`.
 
-11. **An empty effect-size panel says why.** When no joined, non-palindromic variant has a β on both sides, the panel reads "No effect sizes to plot: \<reason>" instead of drawing bare axes, and the reason names the side: the exposure publishes no per-variant effect sizes, the outcome publishes p-values only, the outcome's odds ratios admit no standard error (no CI, and no usable p-value or an odds ratio of exactly 1), or every joined variant is palindromic. The same sentence is written to `effect_size_panel_unavailable_reason` in the manifest block and to the notes.
+11. **An empty effect-size panel says why.** When no joined, non-palindromic variant has a β on both sides, the panel reads "No effect sizes to plot: &lt;reason>" instead of drawing bare axes, and the reason names the side: the exposure publishes no per-variant effect sizes, the outcome publishes p-values only, the outcome's odds ratios admit no standard error (no CI, and no usable p-value or an odds ratio of exactly 1), or every joined variant is palindromic. The same sentence is written to `effect_size_panel_unavailable_reason` in the manifest block and to the notes.
 
 ## Safety
 
@@ -268,22 +260,22 @@ Output directory layout:
 
 The skill renders a 4-panel LocusCompare visualisation for a colocalisation result. The agent should:
 
-* **Use the rendered figure to support or refute the formal coloc PP-H4 result.** Visual confirmation strengthens a high PP-H4 claim; a visual two-cluster pattern weakens it.
-* **NOT replace formal coloc analysis with the visual alone.** PP-H4 and the supporting checks are the canonical decision criteria; the visual is an interpretation aid.
-* **Surface the H3 vs H4 ambiguity when the visual is two-cluster.** Even with PP-H4 > 0.8, a two-cluster visual pattern indicates likely distinct causal variants in LD; flag for human review.
-* **NOT cherry-pick variants outside the rendered window for downstream interpretation.** The visual establishes context for the rendered window only.
-* **Cite the rendered window, LD reference + super-pop, OT release (when applicable), exposure / outcome study ids, and lead variant** in the user-facing reply. Per the user-friendly enum-expansion rule (`AGENTS.md`): `STRN × heart failure (FINNGEN_R12_I9_HEARTFAIL); window ±500 kb of lead chr2:36910110:C>T; LD = 1000G Phase 3 EUR; OT release 26.03`.
-* **Surface the manifest's caveats list** (palindromic exclusions, lead fallback, ancestry mismatches, missing LD or gene track) verbatim in the user-facing reply.
-* **Name the scale of the outcome effect sizes** when `outcome_effect_scale_label` is set (log odds derived from an odds ratio, log odds as reported by FinnGen, or mixed scales), and quote `effect_size_panel_unavailable_reason` when the effect-size panel is empty, rather than reading an empty panel as "no effect".
-* **NOT decide GO/NO-GO on a target** based on the visual alone. Chain to `target-validation-scorer` for synthesis; this skill is one input among many.
-* **NOT silently swap super-populations.** If the upstream cohort's ancestry does not match the requested LD super-pop, surface explicitly and ask the user to confirm before proceeding.
+- **Use the rendered figure to support or refute the formal coloc PP-H4 result.** Visual confirmation strengthens a high PP-H4 claim; a visual two-cluster pattern weakens it.
+- **NOT replace formal coloc analysis with the visual alone.** PP-H4 and the supporting checks are the canonical decision criteria; the visual is an interpretation aid.
+- **Surface the H3 vs H4 ambiguity when the visual is two-cluster.** Even with PP-H4 > 0.8, a two-cluster visual pattern indicates likely distinct causal variants in LD; flag for human review.
+- **NOT cherry-pick variants outside the rendered window for downstream interpretation.** The visual establishes context for the rendered window only.
+- **Cite the rendered window, LD reference + super-pop, OT release (when applicable), exposure / outcome study ids, and lead variant** in the user-facing reply. Per the user-friendly enum-expansion rule (`AGENTS.md`): `STRN × heart failure (FINNGEN_R12_I9_HEARTFAIL); window ±500 kb of lead chr2:36910110:C>T; LD = 1000G Phase 3 EUR; OT release 26.03`.
+- **Surface the manifest's caveats list** (palindromic exclusions, lead fallback, ancestry mismatches, missing LD or gene track) verbatim in the user-facing reply.
+- **Name the scale of the outcome effect sizes** when `outcome_effect_scale_label` is set (log odds derived from an odds ratio, log odds as reported by FinnGen, or mixed scales), and quote `effect_size_panel_unavailable_reason` when the effect-size panel is empty, rather than reading an empty panel as "no effect".
+- **NOT decide GO/NO-GO on a target** based on the visual alone. Chain to `target-validation-scorer` for synthesis; this skill is one input among many.
+- **NOT silently swap super-populations.** If the upstream cohort's ancestry does not match the requested LD super-pop, surface explicitly and ask the user to confirm before proceeding.
 
 ## Citations
 
-* Liu et al. (2019). *Abundant associations with gene expression complicate GWAS follow-up.* Nat Methods 16, 749-755. doi:10.1038/s41592-019-0431-x - LocusCompare convention.
-* Hemani et al. (2018). *The MR-Base platform supports systematic causal inference across the human phenome.* eLife 7:e34408. doi:10.7554/eLife.34408 - palindromic-exclusion in MR/coloc.
-* Kerimov et al. (2021). *A compendium of uniformly processed human gene expression and splicing quantitative trait loci.* Nat Genet 53, 1290-1299. doi:10.1038/s41588-021-00924-w - eQTL Catalogue.
-* Sollis et al. (2023). *The NHGRI-EBI GWAS Catalog: knowledgebase and deposition resource.* Nucleic Acids Res 51, D977-D985. doi:10.1093/nar/gkac1010 - GWAS Catalog.
-* 1000 Genomes Project Consortium (2015). *A global reference for human genetic variation.* Nature 526, 68-74. doi:10.1038/nature15393 - 1000G Phase 3 reference.
-* Frankish et al. (2021). *GENCODE 2021.* Nucleic Acids Res 49, D916-D923. doi:10.1093/nar/gkaa1087 - GENCODE.
-* Wang et al. (2020). *A simple new approach to variable selection in regression, with application to genetic fine mapping.* JRSS-B 82, 1273-1300. doi:10.1111/rssb.12388 - SuSiE (chained-skill: `fine-mapping`).
+- Liu et al. (2019). *Abundant associations with gene expression complicate GWAS follow-up.* Nat Methods 16, 749-755. doi:10.1038/s41592-019-0431-x - LocusCompare convention.
+- Hemani et al. (2018). *The MR-Base platform supports systematic causal inference across the human phenome.* eLife 7:e34408. doi:10.7554/eLife.34408 - palindromic-exclusion in MR/coloc.
+- Kerimov et al. (2021). *A compendium of uniformly processed human gene expression and splicing quantitative trait loci.* Nat Genet 53, 1290-1299. doi:10.1038/s41588-021-00924-w - eQTL Catalogue.
+- Sollis et al. (2023). *The NHGRI-EBI GWAS Catalog: knowledgebase and deposition resource.* Nucleic Acids Res 51, D977-D985. doi:10.1093/nar/gkac1010 - GWAS Catalog.
+- 1000 Genomes Project Consortium (2015). *A global reference for human genetic variation.* Nature 526, 68-74. doi:10.1038/nature15393 - 1000G Phase 3 reference.
+- Frankish et al. (2021). *GENCODE 2021.* Nucleic Acids Res 49, D916-D923. doi:10.1093/nar/gkaa1087 - GENCODE.
+- Wang et al. (2020). *A simple new approach to variable selection in regression, with application to genetic fine mapping.* JRSS-B 82, 1273-1300. doi:10.1111/rssb.12388 - SuSiE (chained-skill: `fine-mapping`).

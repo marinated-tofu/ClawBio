@@ -1,14 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/clinical-variant-prioritizer.md
-description: >-
-  Screen a genotype set (array or WGS-derived) against OMIM-morbid, ACMG-SF and
-  Hereditary-Cancer gene panels and prioritise carried variants by ClinVar
-  significance, gnomAD frequency, inheritance model and zygosity, following the
-  pathogenicity-screening method of Corpas et al. 2021 (Whole Genome
-  Interpretation for a Family of Five).
+description: "Screen a genotype set (array or WGS-derived) against OMIM-morbid, ACMG-SF and Hereditary-Cancer gene panels and prioritise carried variants by ClinVar significance, gnomAD frequency, inheritance model and zygosity, following the pathogenicity-screening method of Corpas et al. 2021 (Whole Genome Interpretation for a Family of Five)."
 ---
-
-# clinical-variant-prioritizer&#x20;
+# clinical-variant-prioritizer 
 
 > Screen a genotype set (array or WGS-derived) against OMIM-morbid, ACMG-SF and Hereditary-Cancer gene panels and prioritise carried variants by ClinVar significance, gnomAD frequency, inheritance model and zygosity, following the pathogenicity-screening method of Corpas et al. 2021 (Whole Genome Interpretation for a Family of Five).
 
@@ -67,14 +61,14 @@ result = run(
 
 `run()` returns:
 
-* `summary`: `panel_size`, `loci_tested`, `loci_carried`, `reference`,
+- `summary`: `panel_size`, `loci_tested`, `loci_carried`, `reference`,
   `not_tested`, and per-category counts (`actionable`, `affected`, `carriers`,
   `uncertain`, `benign`).
-* `findings`: ranked list (highest priority first); each carries gene, HGVS,
+- `findings`: ranked list (highest priority first); each carries gene, HGVS,
   consequence, genotype, zygosity, ClinVar significance + review status, gnomAD
   frequency, condition, inheritance, panel membership, category and a
   plain-language `rationale`.
-* `headline`, `method`, `disclaimer`.
+- `headline`, `method`, `disclaimer`.
 
 ## Panel
 

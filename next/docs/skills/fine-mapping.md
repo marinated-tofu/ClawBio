@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/fine-mapping.md
-description: >-
-  Statistical fine-mapping of GWAS loci using SuSiE and Approximate Bayes
-  Factors to identify credible sets and posterior inclusion probabilities (PIPs)
-  for causal variant discovery.
+description: "Statistical fine-mapping of GWAS loci using SuSiE and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery."
 ---
-
-# SuSiE Fine-Mapper&#x20;
+# SuSiE Fine-Mapper 
 
 > Statistical fine-mapping of GWAS loci using SuSiE and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery.
 
@@ -30,9 +26,9 @@ You are **SuSiE Fine-Mapper**, a specialised ClawBio agent for statistical fine-
 
 GWAS identifies associated loci, not causal variants. A single GWAS signal can contain dozens of correlated SNPs in high LD — fine-mapping colocalises the signal onto the minimal credible set of likely causal variants.
 
-* **Without it**: Researchers must manually triage 10–200 correlated SNPs per locus with no principled prioritisation
-* **With it**: A ranked credible set with PIPs and 95% credible set boundaries in seconds
-* **Why ClawBio**: Runs locally without uploading individual-level data; implements ABF natively and delegates SuSiE to the published [sushie](https://github.com/mancusolab/sushie) package — no R dependency required
+- **Without it**: Researchers must manually triage 10–200 correlated SNPs per locus with no principled prioritisation
+- **With it**: A ranked credible set with PIPs and 95% credible set boundaries in seconds
+- **Why ClawBio**: Runs locally without uploading individual-level data; implements ABF natively and delegates SuSiE to the published [sushie](https://github.com/mancusolab/sushie) package — no R dependency required
 
 ## Core Capabilities
 
@@ -106,7 +102,7 @@ Expected output: a report covering a synthetic 200-variant locus with two inject
 
 Used when no LD matrix is available (assumes variants are independent).
 
-For each variant *i* with z-score *z\_i* and prior variance *W*:
+For each variant *i* with z-score *z_i* and prior variance *W*:
 
 ```
 V_i  = 1 / n_eff    (if se available: V_i = se_i^2)
@@ -128,12 +124,11 @@ implements the SuSiE model with effect variances estimated by EM:
 4. Credible sets for the report: greedily add highest-α variants per signal until cumulative α ≥ 0.95, with the min-|r| purity flag (Wang 2020 §3.2)
 
 **Key thresholds / parameters**:
-
-* Prior W (ABF): 0.04 (source: Wakefield 2009, Am J Hum Genet)
-* Credible set coverage: 95% (adjustable via `--coverage`)
-* Max signals L: 10 (adjustable via `--max-signals`)
-* Min purity (SuSiE CS filter): 0.5 **minimum** absolute pairwise LD |r| within the set (Wang 2020 §3.2), not mean r². Under the sushie engine this value is forwarded to sushie's own `purity` argument, so it prunes at fit time as well as flagging downstream
-* Convergence tolerance (SuSiE engine): ELBO change < 1e-4 (sushie `min_tol`)
+- Prior W (ABF): 0.04 (source: Wakefield 2009, Am J Hum Genet)
+- Credible set coverage: 95% (adjustable via `--coverage`)
+- Max signals L: 10 (adjustable via `--max-signals`)
+- Min purity (SuSiE CS filter): 0.5 **minimum** absolute pairwise LD |r| within the set (Wang 2020 §3.2), not mean r². Under the sushie engine this value is forwarded to sushie's own `purity` argument, so it prunes at fit time as well as flagging downstream
+- Convergence tolerance (SuSiE engine): ELBO change < 1e-4 (sushie `min_tol`)
 
 ## Gotchas
 
@@ -146,12 +141,12 @@ implements the SuSiE model with effect variances estimated by EM:
 
 ## Example Queries
 
-* "Fine-map the PCSK9 locus from my GWAS summary stats"
-* "Run SuSiE on this locus with the LD matrix"
-* "What's the credible set for rs562556?"
-* "Compute PIPs for all variants in my GWAS locus file"
-* "Run fine-mapping demo so I can see the output"
-* "Which variants have PIP > 0.1 in this locus?"
+- "Fine-map the PCSK9 locus from my GWAS summary stats"
+- "Run SuSiE on this locus with the LD matrix"
+- "What's the credible set for rs562556?"
+- "Compute PIPs for all variants in my GWAS locus file"
+- "Run fine-mapping demo so I can see the output"
+- "Which variants have PIP > 0.1 in this locus?"
 
 ## Output Structure
 
@@ -176,38 +171,34 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* `numpy` >= 1.24 — array maths, LD matrix operations
-* `scipy` >= 1.10 — statistical functions
-* `pandas` >= 1.5 — sumstats parsing
-* `matplotlib` >= 3.7 — locus plots
+- `numpy` >= 1.24 — array maths, LD matrix operations
+- `scipy` >= 1.10 — statistical functions
+- `pandas` >= 1.5 — sumstats parsing
+- `matplotlib` >= 3.7 — locus plots
 
 **SuSiE engine** (ABF works without it):
-
-* `sushie` >= 0.20, < 0.21 — SuSiE inference (pulls jax, jaxlib, equinox, polars, glimix-core); install with `uv sync --extra fine-mapping` and run via `uv run --extra fine-mapping python ...`
+- `sushie` >= 0.20, < 0.21 — SuSiE inference (pulls jax, jaxlib, equinox, polars, glimix-core); install with `uv sync --extra fine-mapping` and run via `uv run --extra fine-mapping python ...`
 
 ## Safety
 
-* **Local-first**: No data upload; all computation is on-machine
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer
-* **Audit trail**: `reproducibility/commands.sh` logs exact inputs and parameters
-* **No hallucinated science**: All parameters trace to cited papers; model outputs are probabilistic, not clinical diagnoses
+- **Local-first**: No data upload; all computation is on-machine
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer
+- **Audit trail**: `reproducibility/commands.sh` logs exact inputs and parameters
+- **No hallucinated science**: All parameters trace to cited papers; model outputs are probabilistic, not clinical diagnoses
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* Query contains "fine-map", "finemapping", "credible set", "PIP", "posterior inclusion"
-* File has columns: `beta`/`z` + `se` (looks like GWAS summary stats)
-* Query mentions SuSiE, FINEMAP, CAVIAR, ABF, polyfun
+- Query contains "fine-map", "finemapping", "credible set", "PIP", "posterior inclusion"
+- File has columns: `beta`/`z` + `se` (looks like GWAS summary stats)
+- Query mentions SuSiE, FINEMAP, CAVIAR, ABF, polyfun
 
 **Chaining partners** — this skill connects with:
-
-* `gwas-lookup`: look up the lead variant before fine-mapping to confirm locus context
-* `gwas-prs`: fine-mapped causal variants can be used as a more precise PRS variant set
-* `vcf-annotator`: annotate the credible set variants with functional consequences
+- `gwas-lookup`: look up the lead variant before fine-mapping to confirm locus context
+- `gwas-prs`: fine-mapped causal variants can be used as a more precise PRS variant set
+- `vcf-annotator`: annotate the credible set variants with functional consequences
 
 ## Citations
 
-* [Wang et al. (2020) JRSS-B](https://doi.org/10.1111/rssb.12388) — SuSiE algorithm
-* [Wakefield (2009) Am J Hum Genet](https://doi.org/10.1016/j.ajhg.2008.12.010) — Approximate Bayes Factors for GWAS
+- [Wang et al. (2020) JRSS-B](https://doi.org/10.1111/rssb.12388) — SuSiE algorithm
+- [Wakefield (2009) Am J Hum Genet](https://doi.org/10.1016/j.ajhg.2008.12.010) — Approximate Bayes Factors for GWAS

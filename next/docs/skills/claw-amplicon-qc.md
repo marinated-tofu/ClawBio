@@ -1,13 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/claw-amplicon-qc.md
-description: >-
-  16S/18S rRNA amplicon preprocessing — from raw paired-end FASTQ files through
-  N removal and primer trimming, producing outputs ready for DADA2 quality
-  filtering and denoising. Deliberately stops before quality-filtering decisions
-  that require researcher judgment.
+description: "16S/18S rRNA amplicon preprocessing — from raw paired-end FASTQ files through N removal and primer trimming, producing outputs ready for DADA2 quality filtering and denoising. Deliberately stops before quality-filtering decisions that require researcher judgment."
 ---
-
-# 16S Amplicon Preprocessing (claw-amplicon-qc)&#x20;
+# 16S Amplicon Preprocessing (claw-amplicon-qc) 
 
 > 16S/18S rRNA amplicon preprocessing — from raw paired-end FASTQ files through N removal and primer trimming, producing outputs ready for DADA2 quality filtering and denoising. Deliberately stops before quality-filtering decisions that require researcher judgment.
 
@@ -31,28 +26,28 @@ You are **claw-amplicon-qc**, a specialised ClawBio agent for 16S/18S rRNA ampli
 
 **Fire when the user asks to:**
 
-* Run 16S or 18S amplicon QC on paired-end FASTQ files
-* Get seqkit stats and per-sample retention analysis for amplicon data
-* Remove N-containing reads before primer detection
-* Trim primers from amplicon reads
-* Preprocess amplicon data before DADA2 denoising
+- Run 16S or 18S amplicon QC on paired-end FASTQ files
+- Get seqkit stats and per-sample retention analysis for amplicon data
+- Remove N-containing reads before primer detection
+- Trim primers from amplicon reads
+- Preprocess amplicon data before DADA2 denoising
 
 **Do NOT fire when the user asks to:**
 
-* Run quality filtering, learn errors, or denoise (those belong to the downstream DADA2 skill, not here)
-* Assign taxonomy, cluster ASVs, or build phylogenetic trees
-* Process shotgun metagenomic data (route to a metagenomics skill instead)
-* Preprocess data that has already been primer-trimmed by the sequencing facility (the pre-flight check aborts, correctly, in this case)
+- Run quality filtering, learn errors, or denoise (those belong to the downstream DADA2 skill, not here)
+- Assign taxonomy, cluster ASVs, or build phylogenetic trees
+- Process shotgun metagenomic data (route to a metagenomics skill instead)
+- Preprocess data that has already been primer-trimmed by the sequencing facility (the pre-flight check aborts, correctly, in this case)
 
 ## Why This Exists
 
 If you ask a general-purpose AI to "run 16S QC," it will typically:
 
-* Apply DADA2 quality parameters (`maxEE`, `truncQ`) before the researcher has reviewed quality profiles, and combine N removal with quality filtering into a single step that hides which reads were lost to which criterion
-* Skip primer sanity checks and produce silent failures downstream if primers were missed
-* Fail to distinguish between the forward primer and its reverse-complement, breaking 3′ trimming
-* Not track per-sample read survival across stages, hiding problematic samples
-* Not produce a machine-readable summary a downstream tool or AI wrapper can consume
+- Apply DADA2 quality parameters (`maxEE`, `truncQ`) before the researcher has reviewed quality profiles, and combine N removal with quality filtering into a single step that hides which reads were lost to which criterion
+- Skip primer sanity checks and produce silent failures downstream if primers were missed
+- Fail to distinguish between the forward primer and its reverse-complement, breaking 3′ trimming
+- Not track per-sample read survival across stages, hiding problematic samples
+- Not produce a machine-readable summary a downstream tool or AI wrapper can consume
 
 This skill does the boring, mechanical preprocessing correctly, keeps every methodological choice explicit and configurable, produces both a human report and a machine-readable JSON summary, and hands off to a separate skill for the parameter-sensitive steps that require researcher judgment.
 
@@ -73,8 +68,8 @@ Paired-end FASTQ, matched R1/R2 pairs. Accepted extensions: `.fastq.gz`, `.fq.gz
 
 **Naming patterns accepted:**
 
-* **Pattern A (Illumina default):** `SAMPLE_R1_...fastq.gz` + `SAMPLE_R2_...fastq.gz`
-* **Pattern B (prefix):** `R1_SAMPLE.fastq.gz` + `R2_SAMPLE.fastq.gz`
+- **Pattern A (Illumina default):** `SAMPLE_R1_...fastq.gz` + `SAMPLE_R2_...fastq.gz`
+- **Pattern B (prefix):** `R1_SAMPLE.fastq.gz` + `R2_SAMPLE.fastq.gz`
 
 The skill auto-detects which pattern is in use. Mispaired or orphan inputs are rejected at file discovery.
 
@@ -176,10 +171,10 @@ Passes 17 assertion checks: prerequisites, output files, output directories, sam
 
 **Key thresholds (all CLI-configurable):**
 
-* `--max-n = 0` — DADA2 filterAndTrim maxN. Cutadapt requires N-free reads for primer detection.
-* `--extreme-drop-threshold = 50` — percent retention at any stage that fires `extreme_drop`.
-* `--low-count-threshold = 1000` — reads below which `low_read_count` fires. Lower for low-biomass samples.
-* `--overall-retention-threshold = 70` — overall percent below which `high_overall_loss` fires.
+- `--max-n = 0` — DADA2 filterAndTrim maxN. Cutadapt requires N-free reads for primer detection.
+- `--extreme-drop-threshold = 50` — percent retention at any stage that fires `extreme_drop`.
+- `--low-count-threshold = 1000` — reads below which `low_read_count` fires. Lower for low-biomass samples.
+- `--overall-retention-threshold = 70` — overall percent below which `high_overall_loss` fires.
 
 ### Automatic Flags
 
@@ -196,11 +191,11 @@ Either-side logic means a flag fires if R1 or R2 crosses the threshold — R2-sp
 
 ## Example Queries
 
-* "Run 16S QC on the FASTQ files in /path/to/raw with 341F/806R primers"
-* "Trim primers and remove Ns from my amplicon data before DADA2"
-* "Preprocess my V4 microbiome run — reads are in /path/to/raw"
-* "Check whether my amplicon data has the right primer orientation before running the pipeline"
-* "Show me a demo run so I can see what the outputs look like"
+- "Run 16S QC on the FASTQ files in /path/to/raw with 341F/806R primers"
+- "Trim primers and remove Ns from my amplicon data before DADA2"
+- "Preprocess my V4 microbiome run — reads are in /path/to/raw"
+- "Check whether my amplicon data has the right primer orientation before running the pipeline"
+- "Show me a demo run so I can see what the outputs look like"
 
 ## Example Output
 
@@ -320,46 +315,46 @@ conda create -n amplicon-qc -c conda-forge -c bioconda \
 
 ## Safety
 
-* **Local-first.** No data upload without explicit user consent. All processing runs on the invoking machine.
-* **Disclaimer.** Every generated `report.md` includes the ClawBio disclaimer: *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
-* **No hallucinated science.** All outputs (read counts, retention percentages, flags) are directly measurable from FASTQ contents. No taxonomic or diversity claims are made anywhere.
-* **Fail loud.** Configuration errors, missing tools, mispaired files, wrong primers, and 100% data loss all abort with actionable messages rather than produce a misleading report.
+- **Local-first.** No data upload without explicit user consent. All processing runs on the invoking machine.
+- **Disclaimer.** Every generated `report.md` includes the ClawBio disclaimer: *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
+- **No hallucinated science.** All outputs (read counts, retention percentages, flags) are directly measurable from FASTQ contents. No taxonomic or diversity claims are made anywhere.
+- **Fail loud.** Configuration errors, missing tools, mispaired files, wrong primers, and 100% data loss all abort with actionable messages rather than produce a misleading report.
 
 ## Agent Boundary
 
 The agent (LLM) dispatches and explains. The skill (R script) executes. The agent must NOT:
 
-* Modify flag thresholds without explicit user request.
-* Reclassify flagged samples as unflagged in downstream analysis.
-* Proceed to DADA2 denoising without human review of the quality profiles the downstream skill will produce.
-* Alter primer sequences the user supplied — always confirm changes with the user first.
-* Overrule a pre-flight abort by silently adding `--allow-mixed-orientation` — the abort is a decision point that requires user awareness.
+- Modify flag thresholds without explicit user request.
+- Reclassify flagged samples as unflagged in downstream analysis.
+- Proceed to DADA2 denoising without human review of the quality profiles the downstream skill will produce.
+- Alter primer sequences the user supplied — always confirm changes with the user first.
+- Overrule a pre-flight abort by silently adding `--allow-mixed-orientation` — the abort is a decision point that requires user awareness.
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions.** The orchestrator routes here when:
 
-* File extension `.fastq.gz` (or `.fq.gz`, `.fastq`, `.fq`) with paired-end R1/R2 naming
-* Keywords from `metadata.openclaw.trigger_keywords` in the frontmatter
+- File extension `.fastq.gz` (or `.fq.gz`, `.fastq`, `.fq`) with paired-end R1/R2 naming
+- Keywords from `metadata.openclaw.trigger_keywords` in the frontmatter
 
 **Chaining partners.**
 
-* **Upstream:** none. This is the earliest preprocessing skill in the amplicon chain.
-* **Downstream:** the forthcoming DADA2 quality-filtering skill will consume `cutadapt_trimmed/` (primer-trimmed FASTQ pairs) plus `qc_summary.json` (per-sample flags and retention) and continue with quality profile review, `truncLen` selection, error learning, denoising, and paired-end merging.
+- **Upstream:** none. This is the earliest preprocessing skill in the amplicon chain.
+- **Downstream:** the forthcoming DADA2 quality-filtering skill will consume `cutadapt_trimmed/` (primer-trimmed FASTQ pairs) plus `qc_summary.json` (per-sample flags and retention) and continue with quality profile review, `truncLen` selection, error learning, denoising, and paired-end merging.
 
 Chain-ready outputs: `qc_summary.json` (structured, includes `preflight.primer_orientation`, `totals`, per-sample flags with nested R1/R2/pair counts) and `cutadapt_trimmed/` (the actual downstream input for DADA2).
 
 ## Maintenance
 
-* **Review cadence:** on any Cutadapt or DADA2 major release. Verify `--pair-filter` default hasn't changed in Cutadapt; verify `filterAndTrim` parameter defaults haven't shifted in DADA2.
-* **Staleness signals:** new primer conventions (dual-index barcoding artifacts, ONT amplicon protocols in Illumina-style workflows), sequencing platform shifts (Illumina NovaSeq X changes), changes to the astrobiomike tutorial dataset that would invalidate the bundled fixture.
-* **Deprecation:** when the downstream DADA2 skill can consume outputs from a more integrated pipeline seamlessly, archive this skill to `skills/_deprecated/` with a note pointing at the successor.
+- **Review cadence:** on any Cutadapt or DADA2 major release. Verify `--pair-filter` default hasn't changed in Cutadapt; verify `filterAndTrim` parameter defaults haven't shifted in DADA2.
+- **Staleness signals:** new primer conventions (dual-index barcoding artifacts, ONT amplicon protocols in Illumina-style workflows), sequencing platform shifts (Illumina NovaSeq X changes), changes to the astrobiomike tutorial dataset that would invalidate the bundled fixture.
+- **Deprecation:** when the downstream DADA2 skill can consume outputs from a more integrated pipeline seamlessly, archive this skill to `skills/_deprecated/` with a note pointing at the successor.
 
 ## Citations
 
-* [DADA2](https://doi.org/10.1038/nmeth.3869) — Callahan et al. (2016), *Nature Methods* 13:581–583; single-nucleotide-resolution amplicon denoising, provides `filterAndTrim` used at Stage 2.
-* [Cutadapt](https://doi.org/10.14806/ej.17.1.200) — Martin (2011), *EMBnet.journal* 17(1):10–12; primer/adapter trimming, used at Stage 4.
-* [seqkit](https://doi.org/10.1371/journal.pone.0163962) — Shen et al. (2016), *PLoS ONE* 11(10):e0163962; fast FASTQ statistics, used at Stages 1, 3, 5.
+- [DADA2](https://doi.org/10.1038/nmeth.3869) — Callahan et al. (2016), *Nature Methods* 13:581–583; single-nucleotide-resolution amplicon denoising, provides `filterAndTrim` used at Stage 2.
+- [Cutadapt](https://doi.org/10.14806/ej.17.1.200) — Martin (2011), *EMBnet.journal* 17(1):10–12; primer/adapter trimming, used at Stage 4.
+- [seqkit](https://doi.org/10.1371/journal.pone.0163962) — Shen et al. (2016), *PLoS ONE* 11(10):e0163962; fast FASTQ statistics, used at Stages 1, 3, 5.
 
 ## License
 

@@ -1,17 +1,14 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/context-management.md
-description: >-
-  Understand context windows, cost scaling, and how to keep ClawBio agent runs
-  cheap and accurate.
+description: "Understand context windows, cost scaling, and how to keep ClawBio agent runs cheap and accurate."
 ---
-
 # Context Management
 
-&#x20;
+ 
 
 Long agent sessions fill the context window, burying your instructions under noise. The model forgets your conventions, hallucinates file contents, and every reply costs more. This tutorial explains how to manage context effectively when running ClawBio skills.
 
-***
+---
 
 ## What Is Context?
 
@@ -19,11 +16,11 @@ Every message re-sends the **entire conversation** to the API — your rules, al
 
 **What fills it:**
 
-* **System prompt / CLAUDE.md** — fixed overhead every session
-* **Chat history** — grows ~1k tokens per turn
-* **File reads** — one 500-line file ≈ 3k tokens
-* **Bash/test output** — a single stack trace ≈ 5k–20k tokens (the silent killer)
-* **Web search results** — 5k–10k per search
+- **System prompt / CLAUDE.md** — fixed overhead every session
+- **Chat history** — grows ~1k tokens per turn
+- **File reads** — one 500-line file ≈ 3k tokens
+- **Bash/test output** — a single stack trace ≈ 5k–20k tokens (the silent killer)
+- **Web search results** — 5k–10k per search
 
 ## Context Rot and Cost
 
@@ -92,6 +89,6 @@ Use `/context` at any time to see how full the window is:
 The automatic trigger at 80% only saves titles and brief excerpts — not full content. Use `/compact` manually before you hit that threshold.
 :::
 
-***
+---
 
 **Further reading:** [Anthropic: Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents)

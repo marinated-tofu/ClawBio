@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/bgpt-mcp.md
-description: >-
-  Search scientific papers via the BGPT MCP server and retrieve structured
-  experimental data — methods, results, conclusions, quality scores, and 25+
-  metadata fields per paper.
+description: "Search scientific papers via the BGPT MCP server and retrieve structured experimental data — methods, results, conclusions, quality scores, and 25+ metadata fields per paper."
 ---
-
-# BGPT MCP&#x20;
+# BGPT MCP 
 
 > Search scientific papers via the BGPT MCP server and retrieve structured experimental data — methods, results, conclusions, quality scores, and 25+ metadata fields per paper.
 
@@ -28,31 +24,29 @@ You are **BGPT MCP**, a specialised ClawBio agent for scientific literature sear
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "search for papers about X"
-* "find papers on X"
-* "literature search for X"
-* "what papers exist on X"
-* "search studies about X"
-* "find experimental data on X"
-* "get paper data for X"
-* "bgpt search X"
-* "search scientific papers"
-* "find research on X"
+- "search for papers about X"
+- "find papers on X"
+- "literature search for X"
+- "what papers exist on X"
+- "search studies about X"
+- "find experimental data on X"
+- "get paper data for X"
+- "bgpt search X"
+- "search scientific papers"
+- "find research on X"
 
 **Do NOT fire when:**
-
-* User asks to summarise a specific paper they already have (use `pubmed-summariser` or `lit-synthesizer`)
-* User asks to annotate variants or genes (use `vcf-annotator` or `clinpgx`)
-* User wants PubMed abstracts only (use `pubmed-summariser` — BGPT returns deeper full-text data)
+- User asks to summarise a specific paper they already have (use `pubmed-summariser` or `lit-synthesizer`)
+- User asks to annotate variants or genes (use `vcf-annotator` or `clinpgx`)
+- User wants PubMed abstracts only (use `pubmed-summariser` — BGPT returns deeper full-text data)
 
 **Design notes:** BGPT is distinct from PubMed-based skills because it returns structured experimental data extracted from full-text papers (methods, results, conclusions, quality scores, sample sizes, limitations) rather than just titles and abstracts.
 
 ## Why This Exists
 
-* **Without it**: Researchers get titles and abstracts from PubMed but must read full papers to extract methods, results, and quality assessments — this takes hours per paper
-* **With it**: Structured experimental data from full-text papers arrives in seconds, ready for AI reasoning
-* **Why ClawBio**: Grounded in real extracted paper data — not AI-hallucinated citations. Returns 25+ fields per paper including methods, results, conclusions, quality scores, sample sizes, and limitations
+- **Without it**: Researchers get titles and abstracts from PubMed but must read full papers to extract methods, results, and quality assessments — this takes hours per paper
+- **With it**: Structured experimental data from full-text papers arrives in seconds, ready for AI reasoning
+- **Why ClawBio**: Grounded in real extracted paper data — not AI-hallucinated citations. Returns 25+ fields per paper including methods, results, conclusions, quality scores, sample sizes, and limitations
 
 ## Core Capabilities
 
@@ -84,9 +78,8 @@ When the user asks to search for scientific papers:
 5. **Attribute source**: Note that data comes from BGPT (bgpt.pro)
 
 **Freedom level guidance:**
-
-* For the search query itself: be prescriptive — pass the user's terms directly, do not rewrite or expand
-* For presenting results: give guidance but allow the model to highlight the most relevant fields for the user's question
+- For the search query itself: be prescriptive — pass the user's terms directly, do not rewrite or expand
+- For presenting results: give guidance but allow the model to highlight the most relevant fields for the user's question
 
 ## MCP Connection Reference
 
@@ -153,8 +146,8 @@ python clawbio.py run bgpt-mcp --demo --output /tmp/bgpt_demo
 | `--demo` | Run a built-in demo query ("CRISPR gene editing") without user input |
 | `--output <dir>` | Directory for saved results (default: stdout) |
 | `--query <text>` | Search terms (e.g. `"CAR-T cell therapy"`) |
-| `--num-results <N>` | Number of papers to return (1–100, default 10) |
-| `--days-back <N>` | Only return papers from the last N days |
+| `--num-results ` | Number of papers to return (1–100, default 10) |
+| `--days-back ` | Only return papers from the last N days |
 | `--api-key <key>` | Optional BGPT API key for paid tier (free: 50 results) |
 
 ## Demo
@@ -175,24 +168,23 @@ BGPT processes papers through a full-text extraction pipeline:
 4. **Query**: User queries are matched against the index and structured results are returned
 
 **Key fields returned per paper:**
-
-* Title, DOI, authors, journal, publication date
-* Methods (experimental design, techniques)
-* Results (raw findings, measurements, statistical outcomes)
-* Conclusions (author determinations)
-* Quality scores (methodological rigor assessment)
-* Sample sizes (participant/specimen counts)
-* Limitations (acknowledged weaknesses)
-* Study type, funding, conflicts of interest
+- Title, DOI, authors, journal, publication date
+- Methods (experimental design, techniques)
+- Results (raw findings, measurements, statistical outcomes)
+- Conclusions (author determinations)
+- Quality scores (methodological rigor assessment)
+- Sample sizes (participant/specimen counts)
+- Limitations (acknowledged weaknesses)
+- Study type, funding, conflicts of interest
 
 ## Example Queries
 
-* "Search for papers about CRISPR base editing therapeutic applications"
-* "Find 5 papers on gut microbiome and immune system crosstalk"
-* "Search studies about CAR-T cell therapy manufacturing from the last 90 days"
-* "Get paper data on PD-L1 expression tumor heterogeneity"
-* "Find papers about neuroinflammation Alzheimer disease biomarkers"
-* "Search for experimental data on mRNA lipid nanoparticle delivery"
+- "Search for papers about CRISPR base editing therapeutic applications"
+- "Find 5 papers on gut microbiome and immune system crosstalk"
+- "Search studies about CAR-T cell therapy manufacturing from the last 90 days"
+- "Get paper data on PD-L1 expression tumor heterogeneity"
+- "Find papers about neuroinflammation Alzheimer disease biomarkers"
+- "Search for experimental data on mRNA lipid nanoparticle delivery"
 
 ## Example Output
 
@@ -253,22 +245,21 @@ BGPT returns structured JSON via MCP. Each paper result contains:
 **Required**: None for remote MCP connection. The BGPT server is hosted remotely.
 
 **Optional**:
-
-* `bgpt-mcp` npm package (only needed if your MCP client requires a local command wrapper)
+- `bgpt-mcp` npm package (only needed if your MCP client requires a local command wrapper)
 
 ## Gotchas
 
-* **Do not rewrite the user's query**: Pass search terms as-is. The BGPT search engine handles semantic matching. Expanding or paraphrasing the query often reduces relevance.
-* **Do not hallucinate paper data**: If the MCP call fails or returns no results, say so. Never invent titles, DOIs, or findings to fill the gap.
-* **Free tier limit**: The first 50 results are free (no API key needed). After that, an API key from bgpt.pro/mcp is required at $0.01/result. If a user hits the limit, tell them where to get a key.
-* **Result count matters**: Default is 10 results. For quick lookups, use `num_results: 2-3`. For literature reviews, use `num_results: 20-50`. Do not request 100 results unless the user explicitly asks.
+- **Do not rewrite the user's query**: Pass search terms as-is. The BGPT search engine handles semantic matching. Expanding or paraphrasing the query often reduces relevance.
+- **Do not hallucinate paper data**: If the MCP call fails or returns no results, say so. Never invent titles, DOIs, or findings to fill the gap.
+- **Free tier limit**: The first 50 results are free (no API key needed). After that, an API key from bgpt.pro/mcp is required at $0.01/result. If a user hits the limit, tell them where to get a key.
+- **Result count matters**: Default is 10 results. For quick lookups, use `num_results: 2-3`. For literature reviews, use `num_results: 20-50`. Do not request 100 results unless the user explicitly asks.
 
 ## Safety
 
-* **No data upload**: BGPT is a search API — it receives a query string and returns results. No user data is uploaded.
-* **No hallucinated science**: All returned data is extracted from real published papers. The model must not fabricate or embellish results.
-* **Disclaimer**: Every report should include: *BGPT is a research tool. It is not a medical device and does not provide clinical diagnoses.*
-* **Attribution**: Cite BGPT (bgpt.pro) as the data source in all outputs.
+- **No data upload**: BGPT is a search API — it receives a query string and returns results. No user data is uploaded.
+- **No hallucinated science**: All returned data is extracted from real published papers. The model must not fabricate or embellish results.
+- **Disclaimer**: Every report should include: *BGPT is a research tool. It is not a medical device and does not provide clinical diagnoses.*
+- **Attribution**: Cite BGPT (bgpt.pro) as the data source in all outputs.
 
 ## Agent Boundary
 
@@ -277,16 +268,14 @@ The agent (LLM) formulates the query and interprets results. The BGPT MCP server
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: the orchestrator routes here when:
-
-* User asks to "search papers", "find papers", "literature search"
-* User wants experimental data, methods, or results from published studies
-* User mentions "bgpt" or asks for "full-text paper data"
+- User asks to "search papers", "find papers", "literature search"
+- User wants experimental data, methods, or results from published studies
+- User mentions "bgpt" or asks for "full-text paper data"
 
 **Chaining partners**: this skill connects with:
-
-* `pubmed-summariser`: BGPT provides deep experimental data; PubMed Summariser provides quick abstract-level briefings. Use BGPT when the user needs methods/results/quality, PubMed Summariser for quick overviews.
-* `lit-synthesizer`: Feed BGPT paper data into literature synthesis for systematic reviews.
-* `clinical-trial-finder`: Combine paper search with clinical trial lookups for comprehensive evidence gathering.
+- `pubmed-summariser`: BGPT provides deep experimental data; PubMed Summariser provides quick abstract-level briefings. Use BGPT when the user needs methods/results/quality, PubMed Summariser for quick overviews.
+- `lit-synthesizer`: Feed BGPT paper data into literature synthesis for systematic reviews.
+- `clinical-trial-finder`: Combine paper search with clinical trial lookups for comprehensive evidence gathering.
 
 ## Pricing
 
@@ -297,7 +286,7 @@ The agent (LLM) formulates the query and interprets results. The BGPT MCP server
 
 ## Citations
 
-* [BGPT MCP Server](https://bgpt.pro/mcp); full-text paper data extraction and search API
-* [Model Context Protocol](https://modelcontextprotocol.io/); open protocol for AI tool integration
-* [bgpt-mcp on GitHub](https://github.com/connerlambden/bgpt-mcp); source repository and documentation
-* [bgpt-mcp on npm](https://www.npmjs.com/package/bgpt-mcp); npm package for local MCP proxy
+- [BGPT MCP Server](https://bgpt.pro/mcp); full-text paper data extraction and search API
+- [Model Context Protocol](https://modelcontextprotocol.io/); open protocol for AI tool integration
+- [bgpt-mcp on GitHub](https://github.com/connerlambden/bgpt-mcp); source repository and documentation
+- [bgpt-mcp on npm](https://www.npmjs.com/package/bgpt-mcp); npm package for local MCP proxy

@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/architecture.md
+description: "ClawBio is a collection of modular AI agent skills for bioinformatics, designed around three principles: local-first execution, reproducible analysis, and composable workflows."
 ---
 # 🦖 ClawBio Architecture
 
@@ -33,11 +34,10 @@ The Bio Orchestrator routes requests based on:
 ## Skill Independence
 
 Every skill works standalone. The Bio Orchestrator adds:
-
-* Automatic routing (user does not need to know skill names)
-* Multi-skill chaining (pipe output of one skill to the next)
-* Unified reporting (combine results from multiple skills)
-* Access to skill-defined reproducibility outputs where a routed skill implements them
+- Automatic routing (user does not need to know skill names)
+- Multi-skill chaining (pipe output of one skill to the next)
+- Unified reporting (combine results from multiple skills)
+- Access to skill-defined reproducibility outputs where a routed skill implements them
 
 A user can invoke any skill directly without the orchestrator.
 
@@ -99,12 +99,12 @@ schema reference.
 Where supported, a skill can describe valid follow-up actions in its
 `result.json` output:
 
-* `workflow_state`: the lifecycle, label, and stable state identity for the
+- `workflow_state`: the lifecycle, label, and stable state identity for the
   completed run.
-* `preferred_artifacts`: files the UI should surface first.
-* `suggested_actions`: deterministic next-step requests, such as "show top
+- `preferred_artifacts`: files the UI should surface first.
+- `suggested_actions`: deterministic next-step requests, such as "show top
   results" or "summarise by category".
-* `chat_summary_lines`: short skill-authored text suitable for chat adapters.
+- `chat_summary_lines`: short skill-authored text suitable for chat adapters.
 
 This keeps next-step menus tied to the skill's own state rather than to an
 agent's guess. Not every skill emits these fields yet; skills without them still
@@ -114,11 +114,11 @@ return the standard report and output bundle.
 
 ClawBio is local-first, which means something specific rather than absolute:
 
-* **The `clawbio` package makes no network calls.** No telemetry, no update checks, no analytics. The audit layer (`clawbio/common/audit.py`) writes to a local JSONL file only.
-* **Most skills never touch the network.** They read your files, compute, and write to the output directory.
-* **Some skills do reach external services**, and they fall into classes: reference data downloads (nothing of yours is sent), query terms you typed (gene symbols, rsIDs, free text), your variants (VEP, gnomAD and ClinVar lookups send chromosome, position and alleles from your VCF), and whole sequences or files uploaded to a hosted model or platform (the `gi-*` skills, `galaxy-bridge --run`). Each such skill is listed by name, with what it sends, in [data-handling.md](data-handling.md), and `tests/test_data_handling_doc.py` fails if a networked skill is missing from that page.
-* **Nothing is sent unless you run the skill.** `--demo` runs are offline except where the page says otherwise. Credentials are read from environment variables and never stored by ClawBio.
-* **File access scoping**: skills operate within the current working directory by default. Access to parent directories requires user confirmation.
+- **The `clawbio` package makes no network calls.** No telemetry, no update checks, no analytics. The audit layer (`clawbio/common/audit.py`) writes to a local JSONL file only.
+- **Most skills never touch the network.** They read your files, compute, and write to the output directory.
+- **Some skills do reach external services**, and they fall into classes: reference data downloads (nothing of yours is sent), query terms you typed (gene symbols, rsIDs, free text), your variants (VEP, gnomAD and ClinVar lookups send chromosome, position and alleles from your VCF), and whole sequences or files uploaded to a hosted model or platform (the `gi-*` skills, `galaxy-bridge --run`). Each such skill is listed by name, with what it sends, in [data-handling.md](data-handling.md), and `tests/test_data_handling_doc.py` fails if a networked skill is missing from that page.
+- **Nothing is sent unless you run the skill.** `--demo` runs are offline except where the page says otherwise. Credentials are read from environment variables and never stored by ClawBio.
+- **File access scoping**: skills operate within the current working directory by default. Access to parent directories requires user confirmation.
 
 ClawBio does not currently offer a local backend for the Ensembl VEP-dependent skills, so a fully air-gapped deployment must exclude them or supply its own annotation source.
 
@@ -133,10 +133,10 @@ ClawBio's validated reproducibility contract is not universal across every skill
 
 Important boundaries:
 
-* Reproducibility behavior can vary by skill.
-* Replays may still require external tools or the original input files to be present locally.
-* `analysis_log.md` is not a guaranteed output for every skill.
-* Portable replay scripts reduce path friction, but they are not a blanket promise that every run will reproduce unchanged on every machine.
+- Reproducibility behavior can vary by skill.
+- Replays may still require external tools or the original input files to be present locally.
+- `analysis_log.md` is not a guaranteed output for every skill.
+- Portable replay scripts reduce path friction, but they are not a blanket promise that every run will reproduce unchanged on every machine.
 
 See `docs/reproducibility.md` for the user workflow and a concrete `multiqc-reporter` example.
 
@@ -157,19 +157,17 @@ skill-name/
 ```
 
 The SKILL.md is the primary artifact. The Python files are supporting code that the agent invokes via shell commands. This separation means:
-
-* Skills can be reviewed as markdown (human-readable)
-* Python code can be tested independently
-* Skills work with any compatible agent platform, not just OpenClaw
+- Skills can be reviewed as markdown (human-readable)
+- Python code can be tested independently
+- Skills work with any compatible agent platform, not just OpenClaw
 
 ## Integration with OpenBio
 
 The existing [OpenBio skill](https://github.com/openclaw/skills) provides API access to:
-
-* PDB (protein structures)
-* UniProt (protein sequences and annotations)
-* ChEMBL (bioactivity data)
-* Pathway databases
+- PDB (protein structures)
+- UniProt (protein sequences and annotations)
+- ChEMBL (bioactivity data)
+- Pathway databases
 
 ClawBio skills can call OpenBio for database lookups while keeping all computation local. For example, Struct Predictor might use OpenBio to fetch a reference structure from PDB, then run local AlphaFold for comparison.
 

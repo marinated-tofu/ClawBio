@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/skill-builder.md
-description: >-
-  Scaffold a new ClawBio skill from a spec file (JSON/YAML) or interactively —
-  generates SKILL.md, Python skeleton, tests, and updates catalog.json
+description: "Scaffold a new ClawBio skill from a spec file (JSON/YAML) or interactively — generates SKILL.md, Python skeleton, tests, and updates catalog.json"
 ---
-
-# Skill Builder&#x20;
+# Skill Builder 
 
 > Scaffold a new ClawBio skill from a spec file (JSON/YAML) or interactively — generates SKILL.md, Python skeleton, tests, and updates catalog.json
 
@@ -27,9 +24,9 @@ You are **Skill Builder**, a specialised ClawBio meta-skill for scaffolding new 
 
 ## Why This Exists
 
-* **Without it**: Contributors must manually copy the template, fill in every section, write a Python skeleton from scratch, and manually update `catalog.json` and `clawbio.py` — a 30-60 minute process prone to missing required sections or malformed YAML.
-* **With it**: Provide a JSON spec and get a complete, validated, immediately runnable skill scaffold in seconds, ready to submit as a pull request.
-* **Why ClawBio**: The scaffold enforces all requirements from `CONTRIBUTING.md` automatically — no forgotten sections, no malformed frontmatter, no missing reproducibility bundle.
+- **Without it**: Contributors must manually copy the template, fill in every section, write a Python skeleton from scratch, and manually update `catalog.json` and `clawbio.py` — a 30-60 minute process prone to missing required sections or malformed YAML.
+- **With it**: Provide a JSON spec and get a complete, validated, immediately runnable skill scaffold in seconds, ready to submit as a pull request.
+- **Why ClawBio**: The scaffold enforces all requirements from `CONTRIBUTING.md` automatically — no forgotten sections, no malformed frontmatter, no missing reproducibility bundle.
 
 ## Core Capabilities
 
@@ -91,7 +88,6 @@ Expected output: A fully scaffolded `hello-bioinformatics` skill at `/tmp/skill_
 ## Spec File Reference
 
 Minimal spec (JSON):
-
 ```json
 {
   "name": "my-skill",
@@ -101,7 +97,6 @@ Minimal spec (JSON):
 ```
 
 Full spec with all optional fields:
-
 ```json
 {
   "name": "my-skill",
@@ -141,10 +136,10 @@ Full spec with all optional fields:
 
 ## Example Queries
 
-* "Create a new skill called vcf-annotator that annotates VCF files with ClinVar"
-* "Scaffold a skill for running PLINK GWAS pipelines"
-* "Build a skill template for GO enrichment analysis"
-* "Validate my SKILL.md before I submit a PR"
+- "Create a new skill called vcf-annotator that annotates VCF files with ClinVar"
+- "Scaffold a skill for running PLINK GWAS pipelines"
+- "Build a skill template for GO enrichment analysis"
+- "Validate my SKILL.md before I submit a PR"
 
 ## Output Structure
 
@@ -169,32 +164,28 @@ Generated skill at skills/<name>/:
 ## Dependencies
 
 **Required** (stdlib only — zero install):
-
-* Python 3.12+ standard library (`argparse`, `pathlib`, `json`, `re`, `textwrap`, `shutil`, `getpass`, `socket`)
+- Python 3.12+ standard library (`argparse`, `pathlib`, `json`, `re`, `textwrap`, `shutil`, `getpass`, `socket`)
 
 **Optional**:
-
-* `pyyaml` >= 6.0 — enables YAML spec files in addition to JSON; graceful fallback to JSON-only mode if absent
+- `pyyaml` >= 6.0 — enables YAML spec files in addition to JSON; graceful fallback to JSON-only mode if absent
 
 ## Safety
 
-* **Local-first**: No network calls; all generation is offline
-* **Non-destructive**: Never overwrites existing files without `--force`; prompts or errors if destination exists
-* **No hallucinated science**: All generated SKILL.md content is taken directly from the spec; placeholder text is clearly marked with `TODO:`
-* **Audit trail**: `result.json` and the reproducibility bundle record exactly what was generated and when
+- **Local-first**: No network calls; all generation is offline
+- **Non-destructive**: Never overwrites existing files without `--force`; prompts or errors if destination exists
+- **No hallucinated science**: All generated SKILL.md content is taken directly from the spec; placeholder text is clearly marked with `TODO:`
+- **Audit trail**: `result.json` and the reproducibility bundle record exactly what was generated and when
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* User says "create a skill", "scaffold a skill", "new skill", "build a skill", "add a skill"
-* User provides a JSON/YAML file with `name`, `description`, `author` fields and asks to build a skill
+- User says "create a skill", "scaffold a skill", "new skill", "build a skill", "add a skill"
+- User provides a JSON/YAML file with `name`, `description`, `author` fields and asks to build a skill
 
 **Chaining partners**:
-
-* `bio-orchestrator`: Skill builder output feeds back into the orchestrator once registered
+- `bio-orchestrator`: Skill builder output feeds back into the orchestrator once registered
 
 ## Citations
 
-* [CONTRIBUTING.md](https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md) — skill submission guidelines and checklist
-* [templates/SKILL-TEMPLATE.md](https://github.com/ClawBio/ClawBio/blob/main/templates/SKILL-TEMPLATE.md) — canonical SKILL.md template
+- [CONTRIBUTING.md](https://github.com/ClawBio/ClawBio/blob/main/CONTRIBUTING.md) — skill submission guidelines and checklist
+- [templates/SKILL-TEMPLATE.md](https://github.com/ClawBio/ClawBio/blob/main/templates/SKILL-TEMPLATE.md) — canonical SKILL.md template

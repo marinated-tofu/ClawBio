@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/rare-disease-rnaseq.md
-description: >-
-  Blood RNA-seq expression-outlier detection for rare-disease diagnostics. Cases
-  scored against a control reference panel; outliers ranked and filtered by a
-  haploinsufficient disease-gene panel.
+description: "Blood RNA-seq expression-outlier detection for rare-disease diagnostics. Cases scored against a control reference panel; outliers ranked and filtered by a haploinsufficient disease-gene panel."
 ---
-
-# Rare-Disease Blood RNA-seq Outlier Detection&#x20;
+# Rare-Disease Blood RNA-seq Outlier Detection 
 
 > Blood RNA-seq expression-outlier detection for rare-disease diagnostics. Cases scored against a control reference panel; outliers ranked and filtered by a haploinsufficient disease-gene panel.
 
@@ -28,9 +24,9 @@ Reproduces the diagnostic principle of the Genomics England NGRL paper (Blood-ba
 
 ## When To Use
 
-* A WGS-negative or WGS-VUS rare-disease patient with a paired blood RNA-seq sample
-* A clinical bioinformatician triaging candidate diagnoses before MDT review
-* A population-biobank team building an ancestry-matched control reference for outlier calling (e.g. Qatar Biobank for Sidra paediatric cases)
+- A WGS-negative or WGS-VUS rare-disease patient with a paired blood RNA-seq sample
+- A clinical bioinformatician triaging candidate diagnoses before MDT review
+- A population-biobank team building an ancestry-matched control reference for outlier calling (e.g. Qatar Biobank for Sidra paediatric cases)
 
 ## Method
 
@@ -46,10 +42,10 @@ This implements the **diagnostic principle** of OUTRIDER (per-gene outlier vs co
 
 ## Input Contract
 
-* Counts matrix (`.csv` or `.tsv`): rows = genes (HGNC symbol), columns = sample IDs
-* Cases file (`.txt`): one case sample ID per line
-* Controls file (`.txt`): one control sample ID per line (typically n ≥ 50)
-* Disease panel (optional, `.csv` with `gene` and `mechanism` columns): defaults to a built-in 50-gene haploinsufficient panel
+- Counts matrix (`.csv` or `.tsv`): rows = genes (HGNC symbol), columns = sample IDs
+- Cases file (`.txt`): one case sample ID per line
+- Controls file (`.txt`): one control sample ID per line (typically n ≥ 50)
+- Disease panel (optional, `.csv` with `gene` and `mechanism` columns): defaults to a built-in 50-gene haploinsufficient panel
 
 ## Output Structure
 
@@ -91,9 +87,9 @@ Generates 100 synthetic Gulf-ancestry control samples + 2 cases with injected ou
 
 ## Safety
 
-* Local-only processing, no network calls in core pipeline
-* Compatible with secure research environments (Genomics England RE pattern; Sidra clinical genomics environment)
-* Disclaimer required on every report
+- Local-only processing, no network calls in core pipeline
+- Compatible with secure research environments (Genomics England RE pattern; Sidra clinical genomics environment)
+- Disclaimer required on every report
 
 ## Disclaimer
 

@@ -1,15 +1,14 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/rules.md
-description: Create rule files and memory to customise AI agent behaviour across sessions.
+description: "Create rule files and memory to customise AI agent behaviour across sessions."
 ---
-
 # Creating Rules and Memory
 
-&#x20;
+ 
 
 Your AI coding agent can use markdown files to save information between sessions. You can also supply your own files to provide rules and guidance to customise its behaviour.
 
-***
+---
 
 ## Making a Rule File
 

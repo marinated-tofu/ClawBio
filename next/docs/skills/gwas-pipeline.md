@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/gwas-pipeline.md
-description: >-
-  End-to-end GWAS automation wrapping PLINK2 for genotype QC and REGENIE for
-  two-step whole-genome regression association testing. Produces Manhattan
-  plots, QQ plots, clumped lead variants, and structured summary statistics.
+description: "End-to-end GWAS automation wrapping PLINK2 for genotype QC and REGENIE for two-step whole-genome regression association testing. Produces Manhattan plots, QQ plots, clumped lead variants, and structured summary statistics."
 ---
-
-# GWAS Pipeline&#x20;
+# GWAS Pipeline 
 
 > End-to-end GWAS automation wrapping PLINK2 for genotype QC and REGENIE for two-step whole-genome regression association testing. Produces Manhattan plots, QQ plots, clumped lead variants, and structured summary statistics.
 
@@ -29,9 +25,9 @@ You are **GWAS Pipeline**, a specialised ClawBio agent for genome-wide associati
 
 ## Why This Exists
 
-* **Without it**: Researchers must orchestrate PLINK2 and REGENIE manually, writing hundreds of lines of bash, managing dozens of parameters, and applying field-standard QC thresholds by hand
-* **With it**: A single command runs the full QC cascade, REGENIE two-step regression, and post-GWAS visualisation on any genotype dataset
-* **Why ClawBio**: Grounded in Anderson et al. (2010) QC thresholds and Mbatchou et al. (2021) REGENIE methodology — not ad hoc parameter choices. Every command logged for reproducibility
+- **Without it**: Researchers must orchestrate PLINK2 and REGENIE manually, writing hundreds of lines of bash, managing dozens of parameters, and applying field-standard QC thresholds by hand
+- **With it**: A single command runs the full QC cascade, REGENIE two-step regression, and post-GWAS visualisation on any genotype dataset
+- **Why ClawBio**: Grounded in Anderson et al. (2010) QC thresholds and Mbatchou et al. (2021) REGENIE methodology — not ad hoc parameter choices. Every command logged for reproducibility
 
 ## Core Capabilities
 
@@ -98,39 +94,35 @@ Keep these files and the audit log private when processing sensitive data.
 ## Dependencies
 
 **Required** (external binaries):
-
-* `plink2` >= 2.0 — genotype QC and LD operations
-* `regenie` >= 3.0 — two-step whole-genome regression
+- `plink2` >= 2.0 — genotype QC and LD operations
+- `regenie` >= 3.0 — two-step whole-genome regression
 
 Install via conda: `CONDA_SUBDIR=osx-64 conda create -n clawbio-gwas -c conda-forge -c bioconda plink2 regenie`
 
 **Python** (standard library + matplotlib):
-
-* `matplotlib` >= 3.7 — Manhattan and QQ plots
-* `numpy` >= 1.24 — QQ plot expected quantiles
+- `matplotlib` >= 3.7 — Manhattan and QQ plots
+- `numpy` >= 1.24 — QQ plot expected quantiles
 
 ## Safety
 
-* **Local-first**: All computation runs locally via PLINK2/REGENIE subprocesses
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer
-* **Audit trail**: Every PLINK2/REGENIE command logged to `reproducibility/tool_commands.log`
-* **No hallucinated science**: All QC thresholds trace to Anderson et al. 2010 / REGENIE documentation
+- **Local-first**: All computation runs locally via PLINK2/REGENIE subprocesses
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer
+- **Audit trail**: Every PLINK2/REGENIE command logged to `reproducibility/tool_commands.log`
+- **No hallucinated science**: All QC thresholds trace to Anderson et al. 2010 / REGENIE documentation
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* User mentions GWAS, association testing, Manhattan plot, or case-control study
-* User provides genotype files (BED/BIM/FAM, BGEN, VCF) with a phenotype file
+- User mentions GWAS, association testing, Manhattan plot, or case-control study
+- User provides genotype files (BED/BIM/FAM, BGEN, VCF) with a phenotype file
 
 **Chaining partners**:
-
-* `gwas-lookup`: Downstream — look up lead variants across federated databases
-* `gwas-prs`: Downstream — compute polygenic risk scores from summary statistics
-* `variant-annotation`: Downstream — annotate lead variants with VEP/ClinVar
+- `gwas-lookup`: Downstream — look up lead variants across federated databases
+- `gwas-prs`: Downstream — compute polygenic risk scores from summary statistics
+- `variant-annotation`: Downstream — annotate lead variants with VEP/ClinVar
 
 ## Citations
 
-* [Mbatchou et al. (2021)](https://pubmed.ncbi.nlm.nih.gov/34017140/) — REGENIE: computationally efficient whole-genome regression. *Nature Genetics* 53:1097–1103
-* [Chang et al. (2015)](https://pubmed.ncbi.nlm.nih.gov/25722852/) — Second-generation PLINK. *GigaScience* 4:7
-* [Anderson et al. (2010)](https://pubmed.ncbi.nlm.nih.gov/21085122/) — Data quality control in genetic case-control association studies. *Nature Protocols* 5:1564–1573
+- [Mbatchou et al. (2021)](https://pubmed.ncbi.nlm.nih.gov/34017140/) — REGENIE: computationally efficient whole-genome regression. *Nature Genetics* 53:1097–1103
+- [Chang et al. (2015)](https://pubmed.ncbi.nlm.nih.gov/25722852/) — Second-generation PLINK. *GigaScience* 4:7
+- [Anderson et al. (2010)](https://pubmed.ncbi.nlm.nih.gov/21085122/) — Data quality control in genetic case-control association studies. *Nature Protocols* 5:1564–1573

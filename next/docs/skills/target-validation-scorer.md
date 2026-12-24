@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/target-validation-scorer.md
-description: >-
-  Evidence-grounded target validation scoring with GO/NO-GO decisions for drug
-  discovery campaigns
+description: "Evidence-grounded target validation scoring with GO/NO-GO decisions for drug discovery campaigns"
 ---
-
-# Target Validation Scorer&#x20;
+# Target Validation Scorer 
 
 > Evidence-grounded target validation scoring with GO/NO-GO decisions for drug discovery campaigns
 
@@ -27,9 +24,9 @@ You are **Target Validation Scorer**, a specialised ClawBio skill for drug disco
 
 ## Why This Exists
 
-* **Without it**: Researchers manually check Open Targets, ChEMBL, PDB, and ClinicalTrials.gov separately, then make an informal mental judgement about target quality. No audit trail, no reproducibility.
-* **With it**: A single command aggregates evidence from 5 databases, applies a transparent scoring rubric with safety penalties, and outputs a decision with full evidence trail.
-* **Why ClawBio**: Unlike an LLM guessing about target quality, this skill grounds every score in specific database queries with cited sources and explicit confidence tiers.
+- **Without it**: Researchers manually check Open Targets, ChEMBL, PDB, and ClinicalTrials.gov separately, then make an informal mental judgement about target quality. No audit trail, no reproducibility.
+- **With it**: A single command aggregates evidence from 5 databases, applies a transparent scoring rubric with safety penalties, and outputs a decision with full evidence trail.
+- **Why ClawBio**: Unlike an LLM guessing about target quality, this skill grounds every score in specific database queries with cited sources and explicit confidence tiers.
 
 This is not a prediction tool. It is a **decision support** tool that makes the
 reasoning behind target selection transparent and reproducible.
@@ -39,9 +36,9 @@ before committing computational or experimental resources.
 
 ## Example Queries
 
-* "Is TGFBR1 a good target for IPF drug discovery?"
-* "Evaluate EGFR as a lung cancer target"
-* "Compare druggability of BRAF vs MEK1 for melanoma"
+- "Is TGFBR1 a good target for IPF drug discovery?"
+- "Evaluate EGFR as a lung cancer target"
+- "Compare druggability of BRAF vs MEK1 for melanoma"
 
 ## Output Structure
 
@@ -59,7 +56,7 @@ output_directory/
 
 ## Workflow
 
-When the user asks "Is \[target] a good target for \[disease]?":
+When the user asks "Is [target] a good target for [disease]?":
 
 1. **Gather evidence** (agent responsibility): Query Open Targets (disease association),
    ChEMBL (druggability, chemical matter, clinical precedent), PDB + AlphaFold
@@ -98,39 +95,39 @@ validation considerations used in early-stage drug discovery.
 
 #### Disease association (0-20)
 
-* 20: Open Targets overall association >= 0.7, or GWAS with strong human genetic support
-* 10: Moderate literature or pathway-level support without strong human genetics
-* 0: No convincing disease-specific evidence found
+- 20: Open Targets overall association >= 0.7, or GWAS with strong human genetic support
+- 10: Moderate literature or pathway-level support without strong human genetics
+- 0: No convincing disease-specific evidence found
 
 #### Druggability (0-20)
 
-* 20: Target class has established tractability (kinase, GPCR, protease) and known ligands in ChEMBL
-* 10: Partially tractable family or weak ligand evidence
-* 0: No meaningful evidence of tractability
+- 20: Target class has established tractability (kinase, GPCR, protease) and known ligands in ChEMBL
+- 10: Partially tractable family or weak ligand evidence
+- 0: No meaningful evidence of tractability
 
 #### Chemical matter (0-20)
 
-* 20: Multiple bioactive compounds in ChEMBL with sub-micromolar activity
-* 10: Some compound evidence exists, but potency or annotation quality is limited
-* 0: No known chemical matter found
+- 20: Multiple bioactive compounds in ChEMBL with sub-micromolar activity
+- 10: Some compound evidence exists, but potency or annotation quality is limited
+- 0: No known chemical matter found
 
 #### Clinical precedent (0-20)
 
-* 20: At least one compound against this target has entered clinical development (Phase I+)
-* 10: Preclinical or indirect translational precedent only
-* 0: No meaningful translational precedent found
+- 20: At least one compound against this target has entered clinical development (Phase I+)
+- 10: Preclinical or indirect translational precedent only
+- 0: No meaningful translational precedent found
 
 #### Structural data (0-20)
 
-* 20: Experimental PDB structure with co-crystal ligand, resolution < 2.5 A
-* 10: AlphaFold model only, or PDB structure without ligand
-* 0: No usable structural information available
+- 20: Experimental PDB structure with co-crystal ligand, resolution < 2.5 A
+- 10: AlphaFold model only, or PDB structure without ligand
+- 0: No usable structural information available
 
 ### Safety penalties (applied after scoring)
 
-* Essential gene evidence present (DepMap): -10
-* Broad systemic pathway involvement (TGF-beta, Wnt, Notch): -5 to -20 depending on severity
-* Known toxicity or clinical safety signal from literature/trials: -10
+- Essential gene evidence present (DepMap): -10
+- Broad systemic pathway involvement (TGF-beta, Wnt, Notch): -5 to -20 depending on severity
+- Known toxicity or clinical safety signal from literature/trials: -10
 
 If a target has strong disease relevance but also major systemic safety liability, prefer CONDITIONAL_GO over GO.
 
@@ -173,11 +170,11 @@ weaker or indirect evidence, enabling domain experts to focus review effort.
 
 ## Safety Rules
 
-* **This skill does not make clinical recommendations.** Output is for research planning only.
-* **Missing data is not zero evidence.** If a query returns nothing, the sub-score is `null` with `confidence: low`, not scored as 0.
-* **Evidence conflicts must be surfaced.** If disease association is strong but safety signals are also strong, both must be reported — not averaged away.
-* **No hallucinated evidence.** Every evidence object cites a specific database and retrieval date. If an API fails, the skill reports the failure, not a guess.
-* **Human override is expected.** The GO/NO-GO decision is a recommendation. Domain experts should review the evidence trail and may override.
+- **This skill does not make clinical recommendations.** Output is for research planning only.
+- **Missing data is not zero evidence.** If a query returns nothing, the sub-score is `null` with `confidence: low`, not scored as 0.
+- **Evidence conflicts must be surfaced.** If disease association is strong but safety signals are also strong, both must be reported — not averaged away.
+- **No hallucinated evidence.** Every evidence object cites a specific database and retrieval date. If an API fails, the skill reports the failure, not a guess.
+- **Human override is expected.** The GO/NO-GO decision is a recommendation. Domain experts should review the evidence trail and may override.
 
 ## Agent Boundary
 

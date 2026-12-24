@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/reference-genome.md
+description: "ClawBio's reference genome is a real, fully open personal genome: the 30x whole-genome sequence of Manuel Corpas, published under CC0. It serves as the default dataset for demos, tutorials, and…"
 ---
 # Reference Genome -- Corpas 30x WGS
 
@@ -44,9 +45,8 @@ Load the variant calls and get an instant quality overview: variant counts by ty
 **Skills:** VCF parsing, QC metric computation, profile-report
 
 **Try it:**
-
-* "Show me the quality metrics for the reference genome"
-* "Is the Ti/Tv ratio within expected range for a 30x WGS?"
+- "Show me the quality metrics for the reference genome"
+- "Is the Ti/Tv ratio within expected range for a 30x WGS?"
 
 ### 2. Pharmacogenomics Deep Dive
 
@@ -55,9 +55,8 @@ Run the full PharmGx pipeline on a real genome instead of a demo snippet. Star-a
 **Skills:** pharmgx-reporter, clinpgx, drug-photo, profile-report
 
 **Try it:**
-
-* `clawbio pharmgx --vcf corpas-30x/subsets/pgx_loci.vcf.gz`
-* "What pharmacogenomic variants does the reference genome carry?"
+- `clawbio pharmgx --vcf corpas-30x/subsets/pgx_loci.vcf.gz`
+- "What pharmacogenomic variants does the reference genome carry?"
 
 ### 3. Structural Variant Exploration
 
@@ -66,9 +65,8 @@ Explore DEL, DUP, INV, BND, and INS calls from a real genome. Filter by type and
 **Skills:** variant-annotation, gwas-lookup, VCF parsing
 
 **Try it:**
-
-* "Show me all structural variants larger than 10kb"
-* "Which genes are disrupted by deletions in this genome?"
+- "Show me all structural variants larger than 10kb"
+- "Which genes are disrupted by deletions in this genome?"
 
 ### 4. Ancestry and Population Context
 
@@ -77,9 +75,8 @@ Run PCA against the SGDP reference panel to see where this European individual c
 **Skills:** claw-ancestry-pca, equity-scorer, genome-compare
 
 **Try it:**
-
-* "Where does the reference genome cluster relative to global populations?"
-* "Compare the Corpas genome against George Church's"
+- "Where does the reference genome cluster relative to global populations?"
+- "Compare the Corpas genome against George Church's"
 
 ### 5. Nutrigenomics and Wellness Report
 
@@ -88,16 +85,14 @@ Generate a complete nutrigenomics profile covering 40 SNPs across 13 dietary dom
 **Skills:** nutrigx, profile-report
 
 **Try it:**
-
-* "What does this genome say about caffeine metabolism?"
-* "Generate the full wellness report for the reference genome"
+- "What does this genome say about caffeine metabolism?"
+- "Generate the full wellness report for the reference genome"
 
 ### 6. End-to-End Pipeline Regression Test
 
 A single command that runs QC, PharmGx, NutriGx, ancestry, SV summary, and variant annotation, then compares outputs against frozen baselines. The CI integration point.
 
 **Try it:**
-
 ```bash
 python -m pytest tests/benchmark/test_reference_genome.py -v
 ```
@@ -154,9 +149,9 @@ ClawBio has used the Corpasome 23andMe SNP chip (~600,000 variants) as demo data
 
 The 30x WGS extends this in several ways:
 
-* **Coverage:** ~4 million SNPs and ~600K indels versus ~600K SNP chip positions
-* **Variant types:** structural variants and CNVs, not available from SNP arrays
-* **Resolution:** every base of the genome sequenced, not just pre-selected positions
-* **Gene regions:** full coverage of pharmacogene haplotypes (CYP2D6, HLA), which arrays often miss
+- **Coverage:** ~4 million SNPs and ~600K indels versus ~600K SNP chip positions
+- **Variant types:** structural variants and CNVs, not available from SNP arrays
+- **Resolution:** every base of the genome sequenced, not just pre-selected positions
+- **Gene regions:** full coverage of pharmacogene haplotypes (CYP2D6, HLA), which arrays often miss
 
 Both datasets come from the same individual (Manuel Corpas) and are CC0 licensed. The 23andMe data remains the quickest way to demo the pharmgx-reporter and nutrigx skills. The WGS data adds depth for variant annotation, structural variant exploration, and comprehensive benchmarking.

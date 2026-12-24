@@ -1,13 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/struct-predictor.md
-description: >-
-  Protein structure prediction with Boltz-2 (default) or OpenFold3. Accepts YAML
-  inputs (single protein or multi-chain complex), runs the chosen backend
-  offline, extracts per-residue pLDDT and PAE confidence, and writes a markdown
-  report with figures.
+description: "Protein structure prediction with Boltz-2 (default) or OpenFold3. Accepts YAML inputs (single protein or multi-chain complex), runs the chosen backend offline, extracts per-residue pLDDT and PAE confidence, and writes a markdown report with figures."
 ---
-
-# Struct Predictor&#x20;
+# Struct Predictor 
 
 > Protein structure prediction with Boltz-2 (default) or OpenFold3. Accepts YAML inputs (single protein or multi-chain complex), runs the chosen backend offline, extracts per-residue pLDDT and PAE confidence, and writes a markdown report with figures.
 
@@ -55,21 +50,15 @@ Both backends run offline (no MSA server, no templates). The input is the Boltz-
 
 Predict the structure of a single protein from a YAML file:
 
-```
-python skills/struct-predictor/struct_predictor.py --input my_protein.yaml --output /tmp/struct_out
-```
+    python skills/struct-predictor/struct_predictor.py --input my_protein.yaml --output /tmp/struct_out
 
 Run the built-in Trp-cage demo (no input file needed):
 
-```
-python skills/struct-predictor/struct_predictor.py --demo --output /tmp/struct_demo
-```
+    python skills/struct-predictor/struct_predictor.py --demo --output /tmp/struct_demo
 
 Predict a two-chain complex:
 
-```
-python skills/struct-predictor/struct_predictor.py --input complex_ab.yaml --output /tmp/complex_out
-```
+    python skills/struct-predictor/struct_predictor.py --input complex_ab.yaml --output /tmp/complex_out
 
 ## Output Structure
 
@@ -148,10 +137,10 @@ The `msa` field is ignored by the OpenFold3 backend, which always runs with `use
 
 ## Gotchas
 
-* The model will want to `pip install openfold3` and run it. Do not assume that works on a GPU host: pip can pull a CUDA 13 torch that fails with "NVIDIA driver on your system is too old (found version 12080)" on CUDA 12.8 drivers. Check `nvidia-smi`, then pin a matching build, e.g. `pip install "torch==2.11.0+cu128" --index-url https://download.pytorch.org/whl/cu128 --extra-index-url https://pypi.org/simple`.
-* The model will want to call `run_openfold predict` directly. Do not. Its `--use-msa-server` default is not guaranteed offline, so the skill always passes `--use-msa-server=false --use-templates=false`. Dropping those flags can send sequences to the ColabFold server.
-* The model will want to say OpenFold3 works anywhere. Do not. It needs a CUDA GPU and a one-time `setup_openfold` weight download; without them stay on the Boltz-2 default.
-* The model will want to treat both engines as equally licensed. Do not. Boltz code and weights are MIT. OpenFold3 code is Apache-2.0, but no licence for its model weights is stated in its README or parameters docs; confirm with the OpenFold team before commercial use.
+- The model will want to `pip install openfold3` and run it. Do not assume that works on a GPU host: pip can pull a CUDA 13 torch that fails with "NVIDIA driver on your system is too old (found version 12080)" on CUDA 12.8 drivers. Check `nvidia-smi`, then pin a matching build, e.g. `pip install "torch==2.11.0+cu128" --index-url https://download.pytorch.org/whl/cu128 --extra-index-url https://pypi.org/simple`.
+- The model will want to call `run_openfold predict` directly. Do not. Its `--use-msa-server` default is not guaranteed offline, so the skill always passes `--use-msa-server=false --use-templates=false`. Dropping those flags can send sequences to the ColabFold server.
+- The model will want to say OpenFold3 works anywhere. Do not. It needs a CUDA GPU and a one-time `setup_openfold` weight download; without them stay on the Boltz-2 default.
+- The model will want to treat both engines as equally licensed. Do not. Boltz code and weights are MIT. OpenFold3 code is Apache-2.0, but no licence for its model weights is stated in its README or parameters docs; confirm with the OpenFold team before commercial use.
 
 ## Dependencies
 
@@ -165,8 +154,8 @@ uv pip install numpy matplotlib pyyaml
 
 ## Citations
 
-* Passaro S et al. (2025) *Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction*. bioRxiv. doi:10.1101/2025.06.14.659707. PMID: 40667369; PMCID: PMC12262699.
-* Wohlwend J et al. (2024) *Boltz-1: Democratizing Biomolecular Interaction Modeling*. bioRxiv. doi:10.1101/2024.11.19.624167
-* OpenFold Consortium. *OpenFold3*. https://github.com/aqlaboratory/openfold-3
-* Abramson J et al. (2024) *Accurate structure prediction of biomolecular interactions with AlphaFold 3*. Nature. doi:10.1038/s41586-024-07487-w
-* Jumper J et al. (2021) *AlphaFold2 pLDDT definition*. Nature. doi:10.1038/s41586-021-03819-2
+- Passaro S et al. (2025) *Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction*. bioRxiv. doi:10.1101/2025.06.14.659707. PMID: 40667369; PMCID: PMC12262699.
+- Wohlwend J et al. (2024) *Boltz-1: Democratizing Biomolecular Interaction Modeling*. bioRxiv. doi:10.1101/2024.11.19.624167
+- OpenFold Consortium. *OpenFold3*. https://github.com/aqlaboratory/openfold-3
+- Abramson J et al. (2024) *Accurate structure prediction of biomolecular interactions with AlphaFold 3*. Nature. doi:10.1038/s41586-024-07487-w
+- Jumper J et al. (2021) *AlphaFold2 pLDDT definition*. Nature. doi:10.1038/s41586-021-03819-2

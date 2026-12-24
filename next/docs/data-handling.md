@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/data-handling.md
+description: "ClawBio is local-first. This page says exactly what that means, skill by skill, so that an institution can decide which skills it may run on data it is responsible for. It was written against main on…"
 ---
 # Data handling: what leaves your machine
 
@@ -12,11 +13,11 @@ so the list cannot silently fall behind the code.
 
 ## The short version
 
-* The `clawbio` package (CLI, runner, shared helpers) makes no network calls
+- The `clawbio` package (CLI, runner, shared helpers) makes no network calls
   of its own. There is no telemetry, no update check, no analytics, and the
   audit layer in `clawbio/common/audit.py` writes a local JSONL file. It has
   one opt-in exception, described next.
-* **Audit spans can be exported, if you ask for it.** Setting
+- **Audit spans can be exported, if you ask for it.** Setting
   `CLAWBIO_OTLP_ENDPOINT` sends every audit span to that collector over OTLP,
   in addition to the local JSONL. There is no default endpoint, and with the
   variable unset nothing is sent and the exporter package is not even
@@ -38,12 +39,12 @@ so the list cannot silently fall behind the code.
   them, so an agent that runs ClawBio can file the spans under its own project.
   `CLAWBIO_AUDIT_LOG` moves the local JSONL file, which carries the same
   paths and identifiers, so point it somewhere you would keep them.
-* Most skills never touch the network. They read your files, compute, and write
+- Most skills never touch the network. They read your files, compute, and write
   to the output directory you name.
-* The skills that do reach the network are all listed below, in five classes,
+- The skills that do reach the network are all listed below, in five classes,
   from least to most sensitive. Nothing is sent unless you run the skill, and a
   `--demo` run is offline unless the table says otherwise.
-* Credentials are read from the environment variables named below. ClawBio
+- Credentials are read from the environment variables named below. ClawBio
   never stores them, and reproducibility bundles do not contain them.
 
 ## The classes
@@ -213,15 +214,15 @@ comments and citation links), and `drug-photo` (no code).
 
 ## Running ClawBio with egress blocked
 
-* Everything not in classes 2 to 5 works with outbound network blocked once
+- Everything not in classes 2 to 5 works with outbound network blocked once
   class 1 assets are cached.
-* Class 3 skills need Ensembl VEP, gnomAD or ClinVar. Until a local backend
+- Class 3 skills need Ensembl VEP, gnomAD or ClinVar. Until a local backend
   exists, exclude them or route their hosts through an internal mirror you
   control.
-* Never put an API key in a skill's input file or output directory.
+- Never put an API key in a skill's input file or output directory.
   Reproducibility bundles record commands and file paths, so review them
   before sharing.
-* ClawBio is a research tool, not a medical device. This page is a factual
+- ClawBio is a research tool, not a medical device. This page is a factual
   description of network behaviour, not a compliance statement under GDPR,
   HIPAA or any other regime. Your institution's own review still applies.
 

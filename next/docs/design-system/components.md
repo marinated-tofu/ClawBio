@@ -1,10 +1,7 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/design-system/components.md
-description: >-
-  ClawBio's button, tag, input, switch and checkbox, card and keyboard key, live
-  on the page, with when and how to use each.
+description: "ClawBio's button, tag, input, switch and checkbox, card and keyboard key, live on the page, with when and how to use each."
 ---
-
 # Components
 
 Each component is live and follows the site's theme: use the page's "Dark mode" switch to see it in dark and in light. Names and numbers in the samples are made up.
@@ -21,13 +18,13 @@ Triggers an action. Labels are in sentence case, one to three words, verb first 
 | Ghost     | None, and `bg/hover` on hover               | Cancel and other quiet actions             |
 | Danger    | `status/danger/bg`, with `status/danger/fg` | Destructive actions, always with a confirm |
 
-A small button is 28px tall and a medium one 36px. A press scales it to 0.97 over 80ms with smooth-out. In a page's Markdown, `{.md-button .md-button--primary}` after a link gives the site's own button.
+A small button is 28px tall and a medium one 36px. A press scales it to 0.97 over 80ms with smooth-out. In a page's Markdown, `` after a link gives the site's own button.
 
 ## Tag
 
 A square label for a status, a category or a version: a flat box, never a pill. Text only, with no status dot, in one or two words.
 
-&#x20; &#x20;
+   
 
 | Run            | Status                                 |
 | -------------- | -------------------------------------- |
@@ -60,5 +57,5 @@ Shows a keyboard shortcut. Keep shortcuts visible next to the action they trigge
 
 | Action          | Keys                         |
 | --------------- | ---------------------------- |
-| Open the search | Ctrl K |
-| Search samples  | /                 |
+| Open the search | <kbd>Ctrl</kbd> <kbd>K</kbd> |
+| Search samples  | <kbd>/</kbd>                 |

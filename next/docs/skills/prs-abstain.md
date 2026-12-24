@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/prs-abstain.md
-description: >-
-  Gates polygenic risk score percentiles on trait applicability, score integrity
-  and ancestry transferability, withholding the percentile when it would be
-  uninterpretable and attributing the error to individual SNPs.
+description: "Gates polygenic risk score percentiles on trait applicability, score integrity and ancestry transferability, withholding the percentile when it would be uninterpretable and attributing the error to individual SNPs."
 ---
-
-# PRS Abstain&#x20;
+# PRS Abstain 
 
 > Gates polygenic risk score percentiles on trait applicability, score integrity and ancestry transferability, withholding the percentile when it would be uninterpretable and attributing the error to individual SNPs.
 
@@ -33,30 +29,28 @@ refuse to report it when it is not.
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "should this PRS be reported for this person"
-* "is this polygenic score valid for a non-European genome"
-* "refuse to report the percentile when ancestry does not match"
-* "PRS ancestry transferability check"
-* "gate the polygenic score on ancestry"
-* "polygenic score abstention"
+- "should this PRS be reported for this person"
+- "is this polygenic score valid for a non-European genome"
+- "refuse to report the percentile when ancestry does not match"
+- "PRS ancestry transferability check"
+- "gate the polygenic score on ancestry"
+- "polygenic score abstention"
 
 **Do NOT fire when:**
-
-* The user wants a polygenic score computed → `gwas-prs` or `just-prs-mcp`
-* The user wants ancestry inferred from a genotype file → `ancestry-risk-profiler`
-* The user wants PCA coordinates produced from a VCF → `claw-ancestry-pca`
-* The user wants dataset-level equity metrics (FST, HEIM) → `equity-scorer`
+- The user wants a polygenic score computed → `gwas-prs` or `just-prs-mcp`
+- The user wants ancestry inferred from a genotype file → `ancestry-risk-profiler`
+- The user wants PCA coordinates produced from a VCF → `claw-ancestry-pca`
+- The user wants dataset-level equity metrics (FST, HEIM) → `equity-scorer`
 
 ## Why This Exists
 
-* **Without it**: A PRS tool returns a confident percentile for every genome handed to it.
+- **Without it**: A PRS tool returns a confident percentile for every genome handed to it.
   The percentile is a z-score against a reference distribution that is almost always European,
   so for a non-European individual the arithmetic completes and the output is meaningless.
   Disclosure of the reference population does not stop the number being read as a risk estimate.
-* **With it**: The percentile is withheld with a stated reason, a stated threshold, and a
+- **With it**: The percentile is withheld with a stated reason, a stated threshold, and a
   stated remedy, while the raw score is retained.
-* **Why ClawBio**: The threshold is calibrated from a reference panel the user supplies and
+- **Why ClawBio**: The threshold is calibrated from a reference panel the user supplies and
   the provenance is written into every report, rather than asserted by a language model.
 
 ## Core Capabilities
@@ -91,13 +85,13 @@ since an allele-frequency-estimated reference has no cohort distribution to gate
 
 1. **Validate**: confirm the reference panel carries the requested population and required PC columns.
 2. **Calibrate**: compute the reference centroid, the within-population distance mean and sd, and
-   set threshold = mean + k\*sd. Prescriptive; do not adjust k to obtain a desired verdict.
+   set threshold = mean + k*sd. Prescriptive; do not adjust k to obtain a desired verdict.
 3. **Check applicability**: refuse sex-specific traits when the recorded sex does not match
    or is absent.
 4. **Audit the score**: compute weight coverage, effective number of contributions, and
    strand-ambiguous fraction. Refuse when weight coverage falls below `--min-weight-coverage`.
 5. **Quantify the shift**: when a population allele-frequency table is supplied, compute
-   Sum(2\*(AF_pop - AF_ref)\*w) / sd and attribute it per variant.
+   Sum(2*(AF_pop - AF_ref)*w) / sd and attribute it per variant.
 6. **Check markers**: if shared markers < `--min-markers`, return `REFUSE_UNDETERMINABLE` and stop.
 7. **Check placeability**: if PC coordinates are absent, return `REFUSE_UNDETERMINABLE`. Never
    impute missing coordinates.
@@ -165,7 +159,7 @@ percentile is withheld on provenance and score integrity even where the ancestry
 
 1. **Centroid**: arithmetic mean of PC1–PC4 across reference-population members.
 2. **Spread**: Euclidean distance from each reference member to the centroid; take mean and sd.
-3. **Threshold**: mean + k\*sd, k configurable, default 3.0.
+3. **Threshold**: mean + k*sd, k configurable, default 3.0.
 4. **Distance**: Euclidean distance from the individual to the centroid in the same PC space.
 5. **Order**: marker sufficiency, then placeability, then distance. Never reordered.
 
@@ -176,21 +170,20 @@ European allele-frequency calculation, so re-centring on another population move
 SNP by SNP rather than stopping at a distance threshold.
 
 **Key thresholds / parameters**:
-
-* Minimum shared markers: 30, set above the 24-AIM subset validated in Kosoy et al. 2009
+- Minimum shared markers: 30, set above the 24-AIM subset validated in Kosoy et al. 2009
   (Hum Mutat 30:69-78); the same bound used by `ancestry-risk-profiler`
-* k: 3.0 sd (policy choice; on the bundled demo panel this yields 3.47, which sits inside an
+- k: 3.0 sd (policy choice; on the bundled demo panel this yields 3.47, which sits inside an
   empirically empty gap between 3.14 and 7.38)
-* Minimum weight coverage: 0.90 of total |effect weight| genotyped (policy choice)
-* Effective-n warning: below 10 independent contributions (inverse Herfindahl of |weight|)
-* LD proximity window: 250 kb (physical-distance proxy for correlation; configurable)
-* PCs used: PC1–PC4 (the scree plot of the demo panel flattens after PC3)
+- Minimum weight coverage: 0.90 of total |effect weight| genotyped (policy choice)
+- Effective-n warning: below 10 independent contributions (inverse Herfindahl of |weight|)
+- LD proximity window: 250 kb (physical-distance proxy for correlation; configurable)
+- PCs used: PC1–PC4 (the scree plot of the demo panel flattens after PC3)
 
 ## Example Queries
 
-* "Should we report this polygenic score percentile for a Yoruba genome?"
-* "Gate these six PRS results on ancestry and show me what you refused."
-* "What threshold would make this PRS report defensible?"
+- "Should we report this polygenic score percentile for a Yoruba genome?"
+- "Gate these six PRS results on ancestry and show me what you refused."
+- "What threshold would make this PRS report defensible?"
 
 ## Example Output
 
@@ -237,66 +230,64 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* Python >= 3.10; standard library only for the decision logic
+- Python >= 3.10; standard library only for the decision logic
 
 **Optional**:
-
-* `matplotlib` >= 3.5; figures. Without it the skill still runs and writes all text outputs.
-* `reportlab` >= 4.0 and `pillow`; PDF rendering of both reports. Without them the markdown
+- `matplotlib` >= 3.5; figures. Without it the skill still runs and writes all text outputs.
+- `reportlab` >= 4.0 and `pillow`; PDF rendering of both reports. Without them the markdown
   reports are still written and the run still succeeds.
 
 ## Gotchas
 
-* **The model will want to treat a missing PC coordinate as 0.0. Do not.** The origin is near
+- **The model will want to treat a missing PC coordinate as 0.0. Do not.** The origin is near
   the centre of the PC space, so an unplaceable individual would be scored as maximally
   European and silently pass the gate. Missing coordinates return `REFUSE_UNDETERMINABLE`.
-* **The model will want to check distance first because it is the interesting number. Do not.**
+- **The model will want to check distance first because it is the interesting number. Do not.**
   Marker sufficiency comes first. A distance computed from too few markers is precise and wrong,
   and reporting it implies a placement that was never justified.
-* **The model will want to raise k until the individual passes. Do not.** k is set before the
+- **The model will want to raise k until the individual passes. Do not.** k is set before the
   individual is seen. Tuning the threshold per person converts an abstention rule into a
   rubber stamp.
-* **The model will want to describe a withheld percentile as reassuring or "low risk". Do not.**
+- **The model will want to describe a withheld percentile as reassuring or "low risk". Do not.**
   Every refusal in the report carries an explicit statement that abstention is not evidence
   of low risk.
-* **The model will want to report a sex-specific score without checking sex. Do not.** The
+- **The model will want to report a sex-specific score without checking sex. Do not.** The
   bundled demo returns both a breast cancer and a prostate cancer percentile for the same
   individual. At least one of those is inapplicable, and disclosure of the trait name is not
   a substitute for refusing to show it.
-* **The model will want to treat missing score variants as zero dose. Do not.** Absent
+- **The model will want to treat missing score variants as zero dose. Do not.** Absent
   genotypes remove weight from the sum, so the raw score is biased downward rather than noisy,
   and the individual looks lower risk than they are. Report weight coverage, not variant count.
-* **The model will want to treat equal allele frequencies as equal transferability. Do not.**
+- **The model will want to treat equal allele frequencies as equal transferability. Do not.**
   Most GWAS variants are tags, not causal alleles, and a tag predicts the causal allele only
   through the correlation between them. LD blocks are shorter in African-ancestry genomes, so a
   tag chosen in a European cohort commonly tags the causal variant more weakly elsewhere and the
   transferred weight overstates the true effect. Identical frequencies do not rescue this.
-* **The model will want to quote `effective_n` as if the variants were independent. Do not.**
+- **The model will want to quote `effective_n` as if the variants were independent. Do not.**
   Use the LD-grouped figure. On the bundled scores the two differ sharply: CLAWBIO-PC-147 falls from
   122.5 to 35.9 once variants within 250 kb are grouped, and CLAWBIO-T2D-8's top two weights are one
   locus (TCF7L2) carrying 48% of the score.
-* **The model will want to report physical clustering as if it measured LD. Do not.** Proximity
+- **The model will want to report physical clustering as if it measured LD. Do not.** Proximity
   is a lower bound on correlation: it catches correlated variants that sit close together and
   misses correlated variants that do not. Real r-squared needs a haplotype panel.
-* **The model will want to read the dashed circle as the whole decision. Do not.** The
+- **The model will want to read the dashed circle as the whole decision. Do not.** The
   threshold is a radius in PC1-PC4, drawn on a PC1/PC2 plane. An individual can appear inside
   the circle and still be refused, because the distance is computed in four dimensions. Quote
   the number in `decisions.csv`, not the position of the star in the figure.
-* **The model will want to claim the empty separation gap generalises. Do not.** The bundled
+- **The model will want to claim the empty separation gap generalises. Do not.** The bundled
   demo panel has discrete population labels and no admixed individuals. Real cohorts populate
   the gap, and admixed individuals are this rule's unhandled case.
 
 ## Safety
 
-* **Local-first**: no network calls, no data upload.
-* **Disclaimer**: every report ends with the ClawBio medical disclaimer: *"ClawBio is a research
+- **Local-first**: no network calls, no data upload.
+- **Disclaimer**: every report ends with the ClawBio medical disclaimer: *"ClawBio is a research
   and educational tool. It is not a medical device and does not provide clinical diagnoses.
   Consult a healthcare professional before making any medical decisions."*
-* **Audit trail**: calibration inputs, threshold, k, and minimum markers are written to
+- **Audit trail**: calibration inputs, threshold, k, and minimum markers are written to
   `result.json` and `reproducibility/commands.sh`.
-* **Warn before overwriting**: a non-empty output directory triggers a warning on stderr.
-* **No hallucinated science**: the marker minimum cites Kosoy et al. 2009; the distance
+- **Warn before overwriting**: a non-empty output directory triggers a warning on stderr.
+- **No hallucinated science**: the marker minimum cites Kosoy et al. 2009; the distance
   threshold is computed from the supplied panel, never assumed.
 
 ## Domain Decisions
@@ -309,8 +300,8 @@ number is a policy choice rather than a published value, it says so.
 | Minimum ancestry-informative markers | 30 | Set above the 24-AIM subset validated in Kosoy et al. 2009 (PMID 18683858); the same bound `ancestry-risk-profiler` uses | Too low, we place people we cannot place; too high, we refuse people we could serve |
 | Ancestry distance metric | Euclidean over PC1–PC4 | Scree plot of the reference panel flattens after PC3; PC1–PC4 captures the continental axes | Mahalanobis is correct for an elongated cluster; Euclidean over-refuses on the narrow axis |
 | Abstention threshold | mean + 3 sd of within-reference distance | Policy choice, placed inside an empirically empty gap (reference max 3.14, nearest other 7.38) | Widening it admits other populations; the skill refuses to run under overreach unless `--allow-threshold-overreach` is passed, and then prints THRESHOLD OVERREACH on every surface |
-| Minimum weight coverage | 0.90 of total |effect weight| | Policy choice. Missing variants remove weight from the sum, so the bias is downward and systematic, not noise | Below this the raw score understates risk by an unknown amount |
-| Effective-n warning | < 10 independent contributions | Inverse Herfindahl of |weight|; below ~10 a single allele-frequency difference moves the score materially | Concentrated scores are the ones that fail first across ancestries |
+| Minimum weight coverage | 0.90 of total \|effect weight\| | Policy choice. Missing variants remove weight from the sum, so the bias is downward and systematic, not noise | Below this the raw score understates risk by an unknown amount |
+| Effective-n warning | < 10 independent contributions | Inverse Herfindahl of \|weight\|; below ~10 a single allele-frequency difference moves the score materially | Concentrated scores are the ones that fail first across ancestries |
 | LD proximity window | 250 kb | Physical-distance proxy for correlation. Real r² needs a haplotype panel this skill does not bundle | Proximity is a lower bound: it misses correlated variants that sit far apart, so effective_n stays an overestimate |
 | Sex-specific traits | breast, ovarian, cervical, endometrial, uterine (female); prostate, testicular (male) | Trait applicability; these scores are derived in single-sex cohorts | Reporting them for the wrong sex produces a confident, meaningless percentile |
 | Duplicate genomic positions | Block the score | Two scored variants at one coordinate is a lift-over error or a locus counted twice; both corrupt the sum | This is a defect in the input file, not a property of the person, so it blocks rather than warns |
@@ -356,10 +347,10 @@ raw score.
 
 ## Chaining Partners
 
-* `claw-ancestry-pca` → produces `tables/pc_coordinates.csv`, the reference panel input here.
-* `ancestry-risk-profiler` → alternative ancestry source; supplies posterior and marker counts.
-* `gwas-prs` → produces `prs_results.json`, the scores gated here.
-* `equity-scorer` → supplies FST context to justify the choice of reference population.
+- `claw-ancestry-pca` → produces `tables/pc_coordinates.csv`, the reference panel input here.
+- `ancestry-risk-profiler` → alternative ancestry source; supplies posterior and marker counts.
+- `gwas-prs` → produces `prs_results.json`, the scores gated here.
+- `equity-scorer` → supplies FST context to justify the choice of reference population.
 
 Typical chain: `claw-ancestry-pca` + `gwas-prs` → `prs-abstain` → report.
 
@@ -370,19 +361,19 @@ are both present, or when the user questions whether a percentile should be repo
 
 ## Maintenance
 
-* **Review cadence**: monthly, or when PGS Catalog adds non-European reference distributions.
-* **Staleness signals**: PGS Catalog publishing ancestry-matched reference distributions;
+- **Review cadence**: monthly, or when PGS Catalog adds non-European reference distributions.
+- **Staleness signals**: PGS Catalog publishing ancestry-matched reference distributions;
   publication of a validated transferability threshold; new AISNP panel guidance superseding
   Kosoy et al. 2009.
-* **Deprecation**: archive to `skills/_deprecated/` if PGS Catalog scores begin shipping
+- **Deprecation**: archive to `skills/_deprecated/` if PGS Catalog scores begin shipping
   per-ancestry reference distributions that make external gating unnecessary.
 
 ## Citations
 
-* [Kosoy et al. 2009, Hum Mutat 30:69-78](https://pubmed.ncbi.nlm.nih.gov/18683858/); validated
+- [Kosoy et al. 2009, Hum Mutat 30:69-78](https://pubmed.ncbi.nlm.nih.gov/18683858/); validated
   continental assignment with AIM subsets down to 24. The skill's floor of 30 sits above it.
-* [Martin et al. 2019, Nat Genet 51:584-591](https://pubmed.ncbi.nlm.nih.gov/30926966/);
+- [Martin et al. 2019, Nat Genet 51:584-591](https://pubmed.ncbi.nlm.nih.gov/30926966/);
   polygenic score transferability collapses outside the discovery population.
-* [PGS Catalog](https://www.pgscatalog.org/); source of the scores and their reference populations.
-* [Duncan et al. 2019, Nat Commun 10:3328](https://pubmed.ncbi.nlm.nih.gov/31346163/);
+- [PGS Catalog](https://www.pgscatalog.org/); source of the scores and their reference populations.
+- [Duncan et al. 2019, Nat Commun 10:3328](https://pubmed.ncbi.nlm.nih.gov/31346163/);
   analysis of polygenic score portability across ancestries.

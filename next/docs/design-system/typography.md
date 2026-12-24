@@ -1,10 +1,7 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/design-system/typography.md
-description: >-
-  ClawBio's two type families, the 15 styles of the type scale shown at their
-  real size, and the rules for using them.
+description: "ClawBio's two type families, the 15 styles of the type scale shown at their real size, and the rules for using them."
 ---
-
 # Typography
 
 Two families, both free and open source (SIL Open Font License). Geist is for display and headings, with tight negative tracking. Inter is for body and interface text at 13 to 15px. Labels, IDs and numbers use heavier Geist weights. On this site, code and commands are set in Geist Mono.
@@ -49,8 +46,8 @@ Each line is drawn at its real size, except where a phone is too narrow for it. 
 
 ## Rules
 
-* Sentence case everywhere except Label/Eyebrow, which is upper case.
-* One display style per page. Headings step down one level at a time.
-* Body text is never below 13px. Captions, at 11px, are only for metadata.
-* Numbers, IDs and coordinates use the data styles with tabular numerals, so columns line up.
-* Tighten tracking as size grows: 0% at 12px, about −2.5% at 36px, −5% at 72px.
+- Sentence case everywhere except Label/Eyebrow, which is upper case.
+- One display style per page. Headings step down one level at a time.
+- Body text is never below 13px. Captions, at 11px, are only for metadata.
+- Numbers, IDs and coordinates use the data styles with tabular numerals, so columns line up.
+- Tighten tracking as size grows: 0% at 12px, about −2.5% at 36px, −5% at 72px.

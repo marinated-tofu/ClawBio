@@ -1,20 +1,14 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/ld-1000g-region-compute.md
-description: |-
-  Compute pairwise r² between a lead variant and every variant in a window
-  using the 1000 Genomes Phase 3 GRCh38 reference panel, ancestry-stratified.
-  Use when an agent needs LD coloring for a regional plot or LD pruning
-  around a candidate causal variant. Single client (on-demand region fetch
-  from EBI 1000G FTP); no multi-GB cold-start.
+description: "Compute pairwise r² between a lead variant and every variant in a window\nusing the 1000 Genomes Phase 3 GRCh38 reference panel, ancestry-stratified.\nUse when an agent needs LD coloring for a regional plot or LD pruning\naround a candidate causal variant. Single client (on-demand region fetch\nfrom EBI 1000G FTP); no multi-GB cold-start."
 ---
-
-# LD 1000G Region Compute&#x20;
+# LD 1000G Region Compute 
 
 > Compute pairwise r² between a lead variant and every variant in a window
-> using the 1000 Genomes Phase 3 GRCh38 reference panel, ancestry-stratified.
-> Use when an agent needs LD coloring for a regional plot or LD pruning
-> around a candidate causal variant. Single client (on-demand region fetch
-> from EBI 1000G FTP); no multi-GB cold-start.
+using the 1000 Genomes Phase 3 GRCh38 reference panel, ancestry-stratified.
+Use when an agent needs LD coloring for a regional plot or LD pruning
+around a candidate causal variant. Single client (on-demand region fetch
+from EBI 1000G FTP); no multi-GB cold-start.
 
 | Field | Value |
 | --- | --- |
@@ -44,20 +38,20 @@ The skill targets **plink 1.9** as the supported binary (ubiquitous across `brew
 
 **Fire when** the user (or upstream agent step) wants:
 
-* Pairwise r² between a lead variant and all variants (or a specified partner set) in a chromosomal window, in a specified 1000G super-population.
-* LD coloring input for regional plotting (LocusCompare, LocusZoom-style Manhattans).
-* LD-pruning input for Mendelian randomisation instrument selection.
-* A sanity check that two GWAS hits at nearby positions tag the same underlying signal (high r²) vs separate signals (low r²).
-* Ancestry-matched LD reference for coloc / fine-mapping inputs.
+- Pairwise r² between a lead variant and all variants (or a specified partner set) in a chromosomal window, in a specified 1000G super-population.
+- LD coloring input for regional plotting (LocusCompare, LocusZoom-style Manhattans).
+- LD-pruning input for Mendelian randomisation instrument selection.
+- A sanity check that two GWAS hits at nearby positions tag the same underlying signal (high r²) vs separate signals (low r²).
+- Ancestry-matched LD reference for coloc / fine-mapping inputs.
 
 **Do NOT fire when** the user wants:
 
-* **r² between two specific variants only**: a 2-variant lookup is overkill via this skill; query plink directly with `--ld <var1> <var2>` for that case.
-* **LD across multiple populations simultaneously**: multi-population LD requires meta-analysis or a per-population result; out of scope. Call this skill once per super-population if needed.
-* **LD on UK Biobank, gnomAD, TOPMed, HRC, or other proprietary genotype data**: 1000G Phase 3 only. Other panels require different licensing and ingest paths.
-* **Pre-computed full-genome LD matrices**: this is on-demand region compute. Pre-computed matrices are gigabyte-scale artifacts; different distribution path.
-* **Phased haplotype-block estimation**: different operation, not pairwise r².
-* **Trans-population LD comparisons**: use a dedicated tool (LDLink, LDpair).
+- **r² between two specific variants only**: a 2-variant lookup is overkill via this skill; query plink directly with `--ld <var1> <var2>` for that case.
+- **LD across multiple populations simultaneously**: multi-population LD requires meta-analysis or a per-population result; out of scope. Call this skill once per super-population if needed.
+- **LD on UK Biobank, gnomAD, TOPMed, HRC, or other proprietary genotype data**: 1000G Phase 3 only. Other panels require different licensing and ingest paths.
+- **Pre-computed full-genome LD matrices**: this is on-demand region compute. Pre-computed matrices are gigabyte-scale artifacts; different distribution path.
+- **Phased haplotype-block estimation**: different operation, not pairwise r².
+- **Trans-population LD comparisons**: use a dedicated tool (LDLink, LDpair).
 
 ## Scope
 
@@ -173,7 +167,7 @@ partner_variant_id     r2
 
 1. **r² requires ancestry-matched reference panel.** Using EUR LD against an East-Asian GWAS produces wrong LD blocks and misleading visualisations. The skill takes `super_pop` as a required input (or defaults to EUR with a manifest caveat) and emits the choice in every manifest. Match `super_pop` to the upstream cohort's ancestry. For Finnish-EUR (FinnGen) on a 1000G EUR panel, expect ~0.05 r² average divergence on common variants per Locke 2019; surface as a caveat in the rendered output. See `references/ancestry_matching.md`.
 
-2. **Lead variant absent from 1000G.** Rare or array-only variants may not be in the 1000G panel; in that case the client returns no pairs, with the note `lead variant ... (or every partner) not in 1000G <POP> panel; returning empty pairs`, and locuscompare draws every point hollow (no LD value) with a caveat saying why. Workaround: pick a different (more common) lead in the locus that IS in 1000G via `--lead <variant_id>`, or accept hollow (no LD value) points in the regional plot.
+2. **Lead variant absent from 1000G.** Rare or array-only variants may not be in the 1000G panel; in that case the client returns no pairs, with the note `lead variant ... (or every partner) not in 1000G  panel; returning empty pairs`, and locuscompare draws every point hollow (no LD value) with a caveat saying why. Workaround: pick a different (more common) lead in the locus that IS in 1000G via `--lead <variant_id>`, or accept hollow (no LD value) points in the regional plot.
 
 3. **Variant-id format collision in 1000G VCFs.** The 1000G GRCh38 VCFs use `.` (missing) in the ID column rather than `chr:pos:ref:alt`. The on-demand client passes `plink --set-missing-var-ids '@:#:$1:$2'` to rewrite IDs before LD compute (`@` = chromosome, `#` = bp). In plink 1.9, `$1` / `$2` are the two alleles in alphabetical order, not REF / ALT: the 1000G row `1 67240275 . G A` (rs11209026) becomes `1:67240275:A:G`. The client therefore sorts the alleles of every id it passes to `--ld-snp` / `--extract` and maps the results back to the caller's `chr_pos_ref_alt` ids; a lead passed as a plain `_` -> `:` swap is not found whenever its ALT sorts before its REF. A lead that is not in the panel at all returns no pairs, with a note, instead of an error. Tri-allelic loci that have been split into multiple lines may still produce duplicate IDs; deduplicate the source VCF or `bcftools norm -m -any` upstream if you hit that case.
 
@@ -195,16 +189,16 @@ partner_variant_id     r2
 
 The skill computes pairwise r² between a lead variant and partner variants in a chromosomal window, using a 1000 Genomes Phase 3 GRCh38 super-population reference panel. The agent should:
 
-* **Use r² output for visualisation** (LocusCompare, LocusZoom-style regional plots) and for instrument-set LD-pruning in Mendelian randomisation.
-* **Surface the chosen super-population in the user-facing reply.** Per the user-friendly enum-expansion rule (`AGENTS.md`), expand the field: `LD = 1000G Phase 3 EUR (n=503 samples)`, never just `EUR`.
-* **NOT claim "in LD" without an explicit r² threshold.** The standard publication thresholds are r² > 0.6 (high LD), r² > 0.2 (any LD); the agent must cite the threshold when making a claim.
-* **NOT use 1000G-derived LD for ancestry-mismatched studies without flagging the mismatch.** When the GWAS / eQTL ancestry does not match the chosen super-pop, the agent must surface this as a caveat in the user-facing reply.
-* **NOT compute LD on rare variants (MAF < 0.01).** The skill drops them; the agent must NOT manually re-include them by lowering the threshold.
-* **Cite the panel version and plink version** in any output. The manifest carries both; the agent quotes them as part of the methods statement.
+- **Use r² output for visualisation** (LocusCompare, LocusZoom-style regional plots) and for instrument-set LD-pruning in Mendelian randomisation.
+- **Surface the chosen super-population in the user-facing reply.** Per the user-friendly enum-expansion rule (`AGENTS.md`), expand the field: `LD = 1000G Phase 3 EUR (n=503 samples)`, never just `EUR`.
+- **NOT claim "in LD" without an explicit r² threshold.** The standard publication thresholds are r² > 0.6 (high LD), r² > 0.2 (any LD); the agent must cite the threshold when making a claim.
+- **NOT use 1000G-derived LD for ancestry-mismatched studies without flagging the mismatch.** When the GWAS / eQTL ancestry does not match the chosen super-pop, the agent must surface this as a caveat in the user-facing reply.
+- **NOT compute LD on rare variants (MAF < 0.01).** The skill drops them; the agent must NOT manually re-include them by lowering the threshold.
+- **Cite the panel version and plink version** in any output. The manifest carries both; the agent quotes them as part of the methods statement.
 
 ## Citations
 
-* 1000 Genomes Project Consortium (2015). *A global reference for human genetic variation.* Nature 526, 68-74. doi:10.1038/nature15393
-* Clarke et al. (2017). *The international Genome Sample Resource (IGSR): A worldwide collection of genome variation incorporating the 1000 Genomes Project data.* Nucleic Acids Res 45, D854-D859. doi:10.1093/nar/gkw829
-* Chang et al. (2015). *Second-generation PLINK: rising to the challenge of larger and richer datasets.* GigaScience 4. doi:10.1186/s13742-015-0047-8
-* Locke et al. (2019). *Exome sequencing of Finnish isolates enhances rare-variant association power.* Nature 572, 323-328. doi:10.1038/s41586-019-1457-z (Finnish-EUR vs 1000G EUR LD divergence at common variants.)
+- 1000 Genomes Project Consortium (2015). *A global reference for human genetic variation.* Nature 526, 68-74. doi:10.1038/nature15393
+- Clarke et al. (2017). *The international Genome Sample Resource (IGSR): A worldwide collection of genome variation incorporating the 1000 Genomes Project data.* Nucleic Acids Res 45, D854-D859. doi:10.1093/nar/gkw829
+- Chang et al. (2015). *Second-generation PLINK: rising to the challenge of larger and richer datasets.* GigaScience 4. doi:10.1186/s13742-015-0047-8
+- Locke et al. (2019). *Exome sequencing of Finnish isolates enhances rare-variant association power.* Nature 572, 323-328. doi:10.1038/s41586-019-1457-z (Finnish-EUR vs 1000G EUR LD divergence at common variants.)

@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/gi-enhancer.md
-description: >-
-  Predict enhancer activity in DNA sequences using the Genomic Intelligence G0
-  DeepSTARR model, via the hosted /v1/tasks/enhancer/predict API. Returns
-  per-window activity scores.
+description: "Predict enhancer activity in DNA sequences using the Genomic Intelligence G0 DeepSTARR model, via the hosted /v1/tasks/enhancer/predict API. Returns per-window activity scores."
 ---
-
-# gi-enhancer&#x20;
+# gi-enhancer 
 
 > Predict enhancer activity in DNA sequences using the Genomic Intelligence G0 DeepSTARR model, via the hosted /v1/tasks/enhancer/predict API. Returns per-window activity scores.
 
@@ -31,24 +27,22 @@ You are **gi-enhancer**, a ClawBio agent that calls the **Genomic Intelligence**
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "predict enhancer activity"
-* "score this for enhancer / CRE / regulatory function"
-* "is this an enhancer?"
-* "DeepSTARR prediction", "STARR-seq prediction"
-* "gi-enhancer"
-* "predict cis-regulatory activity"
+- "predict enhancer activity"
+- "score this for enhancer / CRE / regulatory function"
+- "is this an enhancer?"
+- "DeepSTARR prediction", "STARR-seq prediction"
+- "gi-enhancer"
+- "predict cis-regulatory activity"
 
 **Do NOT fire when:**
-
-* The user asks for promoter activity → `gi-promoter`
-* The user asks for chromatin state / accessibility → `gi-chromatin`
+- The user asks for promoter activity → `gi-promoter`
+- The user asks for chromatin state / accessibility → `gi-chromatin`
 
 ## Why This Exists
 
-* **Without it**: DeepSTARR-style local inference requires Keras + GPU + tokenization knowhow.
-* **With it**: One CLI call → per-window activity scores in ~1 s.
-* **Why ClawBio**: Hosted G0 DeepSTARR plus ClawBio reproducibility + orchestrator routing.
+- **Without it**: DeepSTARR-style local inference requires Keras + GPU + tokenization knowhow.
+- **With it**: One CLI call → per-window activity scores in ~1 s.
+- **Why ClawBio**: Hosted G0 DeepSTARR plus ClawBio reproducibility + orchestrator routing.
 
 ## API Backed
 
@@ -106,11 +100,11 @@ Bundled fixture is the Drosophila *eve* (even-skipped) locus (chr2R:9972000-9982
 
 ## Gotchas
 
-* **DeepSTARR was trained on Drosophila S2 cells.** Activity scores for mammalian sequences are still informative as a relative ranking, but the absolute scale is calibrated for fly chromatin.
-* **Length bounds are 50–500,000 bp**, published as `minLength` / `maxLength` on `EnhancerPredictRequest` and counted after whitespace is stripped. Both ends are a `422 validation_failed` (over-max is *not* a 413 — 413 is the separate 16 MiB raw-body cap). The skill rejects either locally before spending a request.
-* **50 bp is admission control, not a meaningful enhancer size.** It is the strictest floor any enhancer model needs; some models accept less. The models' context window is 249 bp, so 50–248 bp is accepted and scored — against a window padded out to 249 bp. Compare your length against `bio_spec.context_window_bp` (`GET /v1/tasks/enhancer/models`) to know whether the model saw real sequence; the skill warns when you are under it.
-* **Pre-windowing is unnecessary** — the API windows and strides internally.
-* **Hackathon key is shared** — `GI_API_KEY` for heavier use.
+- **DeepSTARR was trained on Drosophila S2 cells.** Activity scores for mammalian sequences are still informative as a relative ranking, but the absolute scale is calibrated for fly chromatin.
+- **Length bounds are 50–500,000 bp**, published as `minLength` / `maxLength` on `EnhancerPredictRequest` and counted after whitespace is stripped. Both ends are a `422 validation_failed` (over-max is *not* a 413 — 413 is the separate 16 MiB raw-body cap). The skill rejects either locally before spending a request.
+- **50 bp is admission control, not a meaningful enhancer size.** It is the strictest floor any enhancer model needs; some models accept less. The models' context window is 249 bp, so 50–248 bp is accepted and scored — against a window padded out to 249 bp. Compare your length against `bio_spec.context_window_bp` (`GET /v1/tasks/enhancer/models`) to know whether the model saw real sequence; the skill warns when you are under it.
+- **Pre-windowing is unnecessary** — the API windows and strides internally.
+- **Hackathon key is shared** — `GI_API_KEY` for heavier use.
 
 ## Output Structure
 

@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/archaic-introgression.md
-description: >-
-  Detect Neanderthal and Denisovan introgression segments from modern human
-  genomes
+description: "Detect Neanderthal and Denisovan introgression segments from modern human genomes"
 ---
-
-# Archaic Introgression Detector&#x20;
+# Archaic Introgression Detector 
 
 > Detect Neanderthal and Denisovan introgression segments from modern human genomes
 
@@ -26,17 +23,15 @@ description: >-
 ## Trigger
 
 **Fire when:**
-
-* User asks about Neanderthal or Denisovan DNA in modern humans
-* User wants to detect archaic introgression segments
-* User mentions IBDmix, Sprime, or hmmix methods
-* User has modern + archaic VCF files and wants to compare them
+- User asks about Neanderthal or Denisovan DNA in modern humans
+- User wants to detect archaic introgression segments
+- User mentions IBDmix, Sprime, or hmmix methods
+- User has modern + archaic VCF files and wants to compare them
 
 **Do NOT fire when:**
-
-* User asks about general ancestry or population structure (use claw-ancestry-pca)
-* User asks about pharmacogenomics or clinical variants
-* User wants admixture proportions without segment-level detail
+- User asks about general ancestry or population structure (use claw-ancestry-pca)
+- User asks about pharmacogenomics or clinical variants
+- User wants admixture proportions without segment-level detail
 
 ## Why This Exists
 
@@ -64,9 +59,9 @@ vcf-annotator for that).
 
 ## Input Formats
 
-* **Modern genotypes**: VCF (uncompressed or .vcf.gz with .tbi index)
-* **Archaic genotypes**: VCF (Neanderthal/Denisovan reference panel)
-* **EIGENSTRAT**: .ind + .snp + .geno files (text or binary packed format)
+- **Modern genotypes**: VCF (uncompressed or .vcf.gz with .tbi index)
+- **Archaic genotypes**: VCF (Neanderthal/Denisovan reference panel)
+- **EIGENSTRAT**: .ind + .snp + .geno files (text or binary packed format)
 
 ## Workflow
 
@@ -111,11 +106,11 @@ Runs on bundled `examples/demo_modern.vcf` (3 samples, 10 SNPs on chr22) and
 
 ## Example Queries
 
-* "How much Neanderthal DNA do I have?"
-* "Detect archaic introgression in my VCF"
-* "Run IBDmix on my genotype data"
-* "Show me introgressed segments from Denisova"
-* "Compare my genome against the Vindija Neanderthal"
+- "How much Neanderthal DNA do I have?"
+- "Detect archaic introgression in my VCF"
+- "Run IBDmix on my genotype data"
+- "Show me introgressed segments from Denisova"
+- "Compare my genome against the Vindija Neanderthal"
 
 ## Output Structure
 
@@ -162,10 +157,10 @@ output_dir/
 
 ## Dependencies
 
-* Python 3.12+
-* numpy
-* Optional: IBDmix binary, Sprime JAR, hmmix binary
-* Optional: bcftools (for indexed VCF extraction)
+- Python 3.12+
+- numpy
+- Optional: IBDmix binary, Sprime JAR, hmmix binary
+- Optional: bcftools (for indexed VCF extraction)
 
 ## Gotchas
 
@@ -189,18 +184,18 @@ LOD scoring outside this module.
 
 ## Chaining Partners
 
-* **vcf-annotator**: annotate introgressed variants with ClinVar/gnomAD significance
-* **equity-scorer**: assess representation of archaic ancestry detection across populations
-* **claw-ancestry-pca**: combine with PCA to contextualise introgression within population structure
+- **vcf-annotator**: annotate introgressed variants with ClinVar/gnomAD significance
+- **equity-scorer**: assess representation of archaic ancestry detection across populations
+- **claw-ancestry-pca**: combine with PCA to contextualise introgression within population structure
 
 ## Maintenance
 
-* Review quarterly against new archaic genome releases
-* Update when new IBDmix/Sprime/hmmix versions change output formats
-* Deprecate if a unified tool supersedes all three methods
+- Review quarterly against new archaic genome releases
+- Update when new IBDmix/Sprime/hmmix versions change output formats
+- Deprecate if a unified tool supersedes all three methods
 
 ## Citations
 
-* Chen L, Wolf AB, Fu W, Li L, Akey JM. Identifying and interpreting apparent Neanderthal ancestry in African individuals. Cell. 2020;180(4):677-687. (IBDmix)
-* Browning SR, Browning BL, Zhou Y, et al. Analysis of human sequence data reveals two pulses of archaic Denisovan admixture. Cell. 2018;173(1):53-61. (Sprime)
-* Skov L, Hui R, Shchur V, et al. Detecting archaic introgression using an unadmixed outgroup. PLoS Genet. 2018;14(9):e1007641. (hmmix)
+- Chen L, Wolf AB, Fu W, Li L, Akey JM. Identifying and interpreting apparent Neanderthal ancestry in African individuals. Cell. 2020;180(4):677-687. (IBDmix)
+- Browning SR, Browning BL, Zhou Y, et al. Analysis of human sequence data reveals two pulses of archaic Denisovan admixture. Cell. 2018;173(1):53-61. (Sprime)
+- Skov L, Hui R, Shchur V, et al. Detecting archaic introgression using an unadmixed outgroup. PLoS Genet. 2018;14(9):e1007641. (hmmix)

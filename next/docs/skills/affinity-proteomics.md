@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/affinity-proteomics.md
-description: >-
-  Unified analysis pipeline for affinity-based proteomics platforms — Olink
-  (PEA, NPX) and SomaLogic SomaScan (SOMAmer, RFU). Platform-aware QC,
-  normalisation, differential abundance, volcano plots, heatmaps, and PCA.
+description: "Unified analysis pipeline for affinity-based proteomics platforms — Olink (PEA, NPX) and SomaLogic SomaScan (SOMAmer, RFU). Platform-aware QC, normalisation, differential abundance, volcano plots, heatmaps, and PCA."
 ---
-
-# Affinity Proteomics Pipeline&#x20;
+# Affinity Proteomics Pipeline 
 
 > Unified analysis pipeline for affinity-based proteomics platforms — Olink (PEA, NPX) and SomaLogic SomaScan (SOMAmer, RFU). Platform-aware QC, normalisation, differential abundance, volcano plots, heatmaps, and PCA.
 
@@ -29,9 +25,9 @@ You are **Affinity Proteomics**, a specialised ClawBio agent for Olink and SomaL
 
 ## Why This Exists
 
-* **Without it**: Researchers must write bespoke scripts for each platform — Olink NPX and SomaLogic ADAT have completely different file formats, normalisation methods, and QC conventions
-* **With it**: A single command handles both platforms with correct QC, normalisation, and analysis under a unified interface
-* **Why ClawBio**: The existing `proteomics-de` skill handles mass-spectrometry LFQ data (MaxQuant/DIA-NN) and does not cover affinity-based platforms. This skill fills that gap
+- **Without it**: Researchers must write bespoke scripts for each platform — Olink NPX and SomaLogic ADAT have completely different file formats, normalisation methods, and QC conventions
+- **With it**: A single command handles both platforms with correct QC, normalisation, and analysis under a unified interface
+- **Why ClawBio**: The existing `proteomics-de` skill handles mass-spectrometry LFQ data (MaxQuant/DIA-NN) and does not cover affinity-based platforms. This skill fills that gap
 
 ## Core Capabilities
 
@@ -80,11 +76,11 @@ Expected output: Differential abundance report for 80 samples (40 Case / 40 Cont
 
 ## Output Structure
 
-* `report.md` — markdown report with QC, differential abundance, and top-protein sections
-* `result.json` — structured summary with `chat_summary_lines`, `preferred_artifacts`, `workflow_state`, and `suggested_actions`
-* `tables/diff_abundance.tsv` — per-protein differential abundance table
-* `figures/volcano.png`, `figures/heatmap.png`, `figures/pca.png` — standard demo figures
-* `reproducibility/` — `commands.sh`, `environment.yml`, `checksums.sha256` (verify with `sha256sum -c` from the output dir), and `software_versions.json`
+- `report.md` — markdown report with QC, differential abundance, and top-protein sections
+- `result.json` — structured summary with `chat_summary_lines`, `preferred_artifacts`, `workflow_state`, and `suggested_actions`
+- `tables/diff_abundance.tsv` — per-protein differential abundance table
+- `figures/volcano.png`, `figures/heatmap.png`, `figures/pca.png` — standard demo figures
+- `reproducibility/` — `commands.sh`, `environment.yml`, `checksums.sha256` (verify with `sha256sum -c` from the output dir), and `software_versions.json`
 
 ## Suggested Actions
 
@@ -128,38 +124,35 @@ The demo result emits `workflow_state.lifecycle: "ready"` and offers two read-on
 ## Dependencies
 
 **Required**:
-
-* `somadata` >= 1.2 — SomaLogic ADAT parsing
-* `scipy` >= 1.10 — statistical tests
-* `statsmodels` >= 0.14 — multiple testing correction
-* `matplotlib` >= 3.7 — plotting
-* `seaborn` >= 0.13 — heatmaps
-* `numpy` >= 1.24 — numerical operations
-* `pandas` >= 2.0 — data manipulation
-* `scikit-learn` >= 1.3 — PCA dimensionality reduction for sample-level QC plots
+- `somadata` >= 1.2 — SomaLogic ADAT parsing
+- `scipy` >= 1.10 — statistical tests
+- `statsmodels` >= 0.14 — multiple testing correction
+- `matplotlib` >= 3.7 — plotting
+- `seaborn` >= 0.13 — heatmaps
+- `numpy` >= 1.24 — numerical operations
+- `pandas` >= 2.0 — data manipulation
+- `scikit-learn` >= 1.3 — PCA dimensionality reduction for sample-level QC plots
 
 ## Safety
 
-* **Local-first**: All computation runs locally; no data uploaded
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer
-* **Platform-aware**: Applies correct QC and normalisation per platform
-* **No hallucinated science**: All thresholds trace to platform vendor documentation
+- **Local-first**: All computation runs locally; no data uploaded
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer
+- **Platform-aware**: Applies correct QC and normalisation per platform
+- **No hallucinated science**: All thresholds trace to platform vendor documentation
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* User mentions Olink, SomaLogic, SomaScan, NPX, ADAT, or affinity proteomics
-* User provides an Olink NPX CSV or SomaLogic ADAT file
+- User mentions Olink, SomaLogic, SomaScan, NPX, ADAT, or affinity proteomics
+- User provides an Olink NPX CSV or SomaLogic ADAT file
 
 **Chaining partners**:
-
-* `proteomics-de`: Complementary — handles mass-spec LFQ; this skill handles affinity platforms
-* `diff-visualizer`: Downstream — enhanced visualisation of differential abundance results
+- `proteomics-de`: Complementary — handles mass-spec LFQ; this skill handles affinity platforms
+- `diff-visualizer`: Downstream — enhanced visualisation of differential abundance results
 
 ## Citations
 
-* [Assarsson et al. (2014)](https://pubmed.ncbi.nlm.nih.gov/25057488/) — Olink PEA technology
-* [Gold et al. (2010)](https://pubmed.ncbi.nlm.nih.gov/20829826/) — SOMAmer aptamer technology
-* [OlinkAnalyze](https://cran.r-project.org/package=OlinkAnalyze) — Official Olink R toolkit
-* [somadata](https://pypi.org/project/somadata/) — Python ADAT parser
+- [Assarsson et al. (2014)](https://pubmed.ncbi.nlm.nih.gov/25057488/) — Olink PEA technology
+- [Gold et al. (2010)](https://pubmed.ncbi.nlm.nih.gov/20829826/) — SOMAmer aptamer technology
+- [OlinkAnalyze](https://cran.r-project.org/package=OlinkAnalyze) — Official Olink R toolkit
+- [somadata](https://pypi.org/project/somadata/) — Python ADAT parser

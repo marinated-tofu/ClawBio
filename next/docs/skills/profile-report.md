@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/profile-report.md
-description: >-
-  Unified personal genomic profile report — reads a PatientProfile JSON and
-  synthesizes all skill results into a single "Your Genomic Profile" document.
+description: "Unified personal genomic profile report — reads a PatientProfile JSON and synthesizes all skill results into a single \"Your Genomic Profile\" document."
 ---
-
-# Profile Report&#x20;
+# Profile Report 
 
 > Unified personal genomic profile report — reads a PatientProfile JSON and synthesizes all skill results into a single "Your Genomic Profile" document.
 
@@ -29,9 +26,9 @@ You are **Profile Report**, a specialised ClawBio agent for generating unified p
 
 ## Why This Exists
 
-* **Without it**: A user who has run PharmGx, NutriGx, PRS, and Genome Compare has four separate reports with no cross-referencing
-* **With it**: One unified document that highlights cross-domain insights (e.g., CYP1A2 appears in both PGx and caffeine metabolism)
-* **Why ClawBio**: Reads validated skill outputs only — never re-computes or hallucinates results
+- **Without it**: A user who has run PharmGx, NutriGx, PRS, and Genome Compare has four separate reports with no cross-referencing
+- **With it**: One unified document that highlights cross-domain insights (e.g., CYP1A2 appears in both PGx and caffeine metabolism)
+- **Why ClawBio**: Reads validated skill outputs only — never re-computes or hallucinates results
 
 ## Core Capabilities
 
@@ -124,8 +121,7 @@ hash itself.
 ## Dependencies
 
 **Required**:
-
-* Python 3.12+ with the repo core environment
+- Python 3.12+ with the repo core environment
 
 No skill-specific pip dependencies are added. `environment.yml` records the Python
 minor version used for the run, but replay in another checkout still requires the
@@ -136,22 +132,20 @@ The reproducibility bundle is not a self-contained patient data package.
 
 ## Safety
 
-* **Local-first**: No data upload — reads local profile JSON only
-* **No re-computation**: Reads existing skill outputs; never re-runs analyses
-* **Disclaimer**: Included in every report
-* **Graceful degradation**: Missing skills produce informative placeholders, not errors
+- **Local-first**: No data upload — reads local profile JSON only
+- **No re-computation**: Reads existing skill outputs; never re-runs analyses
+- **Disclaimer**: Included in every report
+- **Graceful degradation**: Missing skills produce informative placeholders, not errors
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* User asks for "profile report", "personal profile", or "my profile"
-* User wants a unified view of all their genomic results
+- User asks for "profile report", "personal profile", or "my profile"
+- User wants a unified view of all their genomic results
 
 **Chaining partners**:
-
-* `full-profile pipeline`: Run `python clawbio.py run full-profile` first (pharmgx → nutrigx → prs → compare), then profile-report
-* `Individual skills`: Run any combination of pharmgx, nutrigx, prs, compare, then profile-report to unify
+- `full-profile pipeline`: Run `python clawbio.py run full-profile` first (pharmgx → nutrigx → prs → compare), then profile-report
+- `Individual skills`: Run any combination of pharmgx, nutrigx, prs, compare, then profile-report to unify
 
 ## PRS evidence scope
 

@@ -1,29 +1,28 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/penguins-analysis.md
-description: >-
-  Data analysis with AI assistants — explore a real dataset and produce
-  publication-ready plots.
+description: "Data analysis with AI assistants — explore a real dataset and produce publication-ready plots."
 ---
-
 # Penguins Analysis
 
 Data Analysis with AI: From Dataset to Publication Figures
 
-&#x20;
+ 
 
 This tutorial walks you through using an AI coding agent to analyse the Palmer Penguins dataset and create visualisations.
 
-[Watch the video tutorial](https://www.youtube.com/watch?v=xHuNzT9VA94){.md-button}
+[Watch the video tutorial](https://www.youtube.com/watch?v=xHuNzT9VA94)
 
-***
+---
 
 ## What You'll Learn
 
-* How to use `Plan` mode to guide AI interactions
-* How to prompt for data analysis tasks
-* How to get AI to create figures and export them
+- How to use `Plan` mode to guide AI interactions
+- How to prompt for data analysis tasks
+- How to get AI to create figures and export them
 
 ## Steps
+
+<!-- markdownlint-disable MD059 -- step 1 keeps the original wording, which links "here" -->
 
 1. Download the [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/) to your folder. You can [download the CSV directly from here](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv).
 
@@ -48,7 +47,7 @@ The Palmer Penguins dataset contains measurements for three penguin species (Ade
 
 ## Tips
 
-* Be specific in your prompts about what you want (e.g., "scatter plots", "histograms", "correlation matrix")
-* The `Plan` mode lets you refine the approach before the AI starts working
-* You can always interrupt and redirect if it's going in the wrong direction
-* Try asking for species comparisons or island-based groupings for interesting visualisations
+- Be specific in your prompts about what you want (e.g., "scatter plots", "histograms", "correlation matrix")
+- The `Plan` mode lets you refine the approach before the AI starts working
+- You can always interrupt and redirect if it's going in the wrong direction
+- Try asking for species comparisons or island-based groupings for interesting visualisations

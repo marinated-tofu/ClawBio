@@ -1,10 +1,7 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/design-system/charts.md
-description: >-
-  ClawBio's chart style: four series colours, an area chart, columns, a headline
-  number and sparklines, live on sample data.
+description: "ClawBio's chart style: four series colours, an area chart, columns, a headline number and sparklines, live on sample data."
 ---
-
 # Charts
 
 Thin, calm charts for run counts, coverage and timings. Lines are 2px, grids are hairlines, markers are squares and there are no circles. Point at a chart to read a value.
@@ -21,8 +18,6 @@ Four series in a fixed order. Series 1 is always first, and a single series alwa
 | `chart/2` | `--cb-chart-2` |  |  | Series 2                        |
 | `chart/3` | `--cb-chart-3` |  |  | Series 3                        |
 | `chart/4` | `--cb-chart-4` |  |  | Series 4                        |
-
-{.cb-tokens}
 
 ## Area chart
 
@@ -49,8 +44,8 @@ A trend beside each row: a 2px line in series 1, with a square on the last point
 
 ## Rules
 
-* **One axis.** Never two y-scales. Two measures make two charts.
-* **Legend from two series up.** Name up to four series directly as well, so colour is never the only cue.
-* **Text stays in text colours.** Values and labels use text tokens, never the series colour.
-* **Few labels.** Label the last point and the reference line, not every point.
-* **Always a table.** Every chart has a table view, for screen readers and for copying numbers.
+- **One axis.** Never two y-scales. Two measures make two charts.
+- **Legend from two series up.** Name up to four series directly as well, so colour is never the only cue.
+- **Text stays in text colours.** Values and labels use text tokens, never the series colour.
+- **Few labels.** Label the last point and the reference line, not every point.
+- **Always a table.** Every chart has a table view, for screen readers and for copying numbers.

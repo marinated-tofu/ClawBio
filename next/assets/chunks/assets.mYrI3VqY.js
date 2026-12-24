@@ -1,1 +1,0 @@
-var e=`/ClawBio/next/assets/clawbio-logo.EH1AykMc.jpeg`,t=`/ClawBio/next/events/brachio-ink.svg`,n=`/ClawBio/next/assets/clawbio-release-v070.BPXjllU4.png`;export{t as n,e as r,n as t};

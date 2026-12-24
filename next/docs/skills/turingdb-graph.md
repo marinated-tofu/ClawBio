@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/turingdb-graph.md
-description: >-
-  Build, query, and analyse biomedical knowledge graphs in TuringDB, a columnar
-  graph database with git-like versioning.
+description: "Build, query, and analyse biomedical knowledge graphs in TuringDB, a columnar graph database with git-like versioning."
 ---
-
-# TuringDB Graph&#x20;
+# TuringDB Graph 
 
 > Build, query, and analyse biomedical knowledge graphs in TuringDB, a columnar graph database with git-like versioning.
 
@@ -28,28 +25,26 @@ You are **TuringDB Graph**, a specialised ClawBio agent for building, querying, 
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "build a knowledge graph from this CSV"
-* "load this GML into a graph database"
-* "run a Cypher query against my graph"
-* "analyse my patient cohort graph"
-* "show me the top conditions and medications"
-* "comorbidity analysis" / "comedication analysis"
-* "graph database for biomedical data"
-* "run the TuringDB demo"
-* "pathway graph" / "antibody graph"
+- "build a knowledge graph from this CSV"
+- "load this GML into a graph database"
+- "run a Cypher query against my graph"
+- "analyse my patient cohort graph"
+- "show me the top conditions and medications"
+- "comorbidity analysis" / "comedication analysis"
+- "graph database for biomedical data"
+- "run the TuringDB demo"
+- "pathway graph" / "antibody graph"
 
 **Do NOT fire when:**
-
-* The user wants a Neo4j or Neptune query — this skill targets TuringDB only
-* The user wants statistical inference (p-values, odds ratios, survival curves) — this skill does descriptive counts only
-* The user wants vocabulary normalisation (ATC, ICD, SNOMED, HGNC) — out of scope
+- The user wants a Neo4j or Neptune query — this skill targets TuringDB only
+- The user wants statistical inference (p-values, odds ratios, survival curves) — this skill does descriptive counts only
+- The user wants vocabulary normalisation (ATC, ICD, SNOMED, HGNC) — out of scope
 
 ## Why This Exists
 
-* **Without it**: building a biomedical graph from flat files requires hand-writing Cypher, managing the TuringDB daemon lifecycle, and assembling cohort analytics from scratch.
-* **With it**: a single CLI call ingests a CSV/GML/JSONL into a versioned graph, runs fixed cohort analyses, and produces a markdown report with structured JSON — in seconds.
-* **Why ClawBio**: TuringDB's git-like versioning makes every build auditable via `CALL db.history()`. The skill enforces safety rules (no PHI in logs, no graph overwrites, research-use disclaimer on every report).
+- **Without it**: building a biomedical graph from flat files requires hand-writing Cypher, managing the TuringDB daemon lifecycle, and assembling cohort analytics from scratch.
+- **With it**: a single CLI call ingests a CSV/GML/JSONL into a versioned graph, runs fixed cohort analyses, and produces a markdown report with structured JSON — in seconds.
+- **Why ClawBio**: TuringDB's git-like versioning makes every build auditable via `CALL db.history()`. The skill enforces safety rules (no PHI in logs, no graph overwrites, research-use disclaimer on every report).
 
 ## Core Capabilities
 
@@ -139,11 +134,11 @@ All three demos (`cohort`, `pathway`, `antibody`) use synthetic data with no PHI
 
 ## Example Queries
 
-* "Build a knowledge graph from my patient CSV and analyse the cohort"
-* "What are the top comorbidity pairs in my cohort?"
-* "Load this Reactome GML into TuringDB and run a multi-hop query"
-* "Which antibodies target BRCA1 and how many citations do they have?"
-* "Run the TuringDB cohort demo and show me the report"
+- "Build a knowledge graph from my patient CSV and analyse the cohort"
+- "What are the top comorbidity pairs in my cohort?"
+- "Load this Reactome GML into TuringDB and run a multi-hop query"
+- "Which antibodies target BRCA1 and how many citations do they have?"
+- "Run the TuringDB cohort demo and show me the report"
 
 ## Example Output
 
@@ -209,96 +204,86 @@ TuringDB's `LOAD GML` stores properties with a type suffix: `displayName` become
 ## Dependencies
 
 **Required**:
-
-* `turingdb` >= 1.29; graph database engine (includes native daemon binary)
-* `pandas` >= 2.0; data manipulation and cohort aggregation
-* `tabulate` >= 0.9; `DataFrame.to_markdown()` rendering
+- `turingdb` >= 1.29; graph database engine (includes native daemon binary)
+- `pandas` >= 2.0; data manipulation and cohort aggregation
+- `tabulate` >= 0.9; `DataFrame.to_markdown()` rendering
 
 **Optional** (HTTP endpoint only):
-
-* `fastapi` >= 0.110; REST API wrapper
-* `uvicorn` >= 0.27; ASGI server
-* `pydantic` >= 2.0; request validation
+- `fastapi` >= 0.110; REST API wrapper
+- `uvicorn` >= 0.27; ASGI server
+- `pydantic` >= 2.0; request validation
 
 ## Gotchas
 
-* **GML property names have a type suffix.** After `LOAD GML`, properties are stored as `displayName (String)`, not `displayName`. You must use backtick-escaped access: `` n.`displayName (String)` ``. Forgetting this produces "Property type not found" errors.
-* **TuringDB does not support string comparison with `<`.** The `<` operator only works on numeric types. Pair deduplication (e.g. comorbidity pairs) must happen in Python, not in Cypher `WHERE` clauses.
-* **TuringDB's GROUP BY returns incorrect aggregations.** `RETURN key, count(x)` does not group correctly. Always return raw rows and aggregate in pandas with `groupby().nunique()`.
-* **`LOAD CSV + CREATE` does not deduplicate.** Each CSV row creates a new node unconditionally. TuringDB has no `MERGE`. Pre-dedupe in pandas if you need one-node-per-unique-value.
-* **Writes outside a change do not persist.** Always wrap `CREATE`/`SET` in `new_change()` ... `CHANGE SUBMIT`. This is the most common mistake when extending the skill.
-* **The daemon must match the Python package version.** If `turingdb` was upgraded but an old daemon is still running, `LOAD CSV + CREATE` and other v1.29 features will fail. Stop the old daemon first: `--stop-server`.
+- **GML property names have a type suffix.** After `LOAD GML`, properties are stored as `displayName (String)`, not `displayName`. You must use backtick-escaped access: `` n.`displayName (String)` ``. Forgetting this produces "Property type not found" errors.
+- **TuringDB does not support string comparison with `<`.** The `<` operator only works on numeric types. Pair deduplication (e.g. comorbidity pairs) must happen in Python, not in Cypher `WHERE` clauses.
+- **TuringDB's GROUP BY returns incorrect aggregations.** `RETURN key, count(x)` does not group correctly. Always return raw rows and aggregate in pandas with `groupby().nunique()`.
+- **`LOAD CSV + CREATE` does not deduplicate.** Each CSV row creates a new node unconditionally. TuringDB has no `MERGE`. Pre-dedupe in pandas if you need one-node-per-unique-value.
+- **Writes outside a change do not persist.** Always wrap `CREATE`/`SET` in `new_change()` ... `CHANGE SUBMIT`. This is the most common mistake when extending the skill.
+- **The daemon must match the Python package version.** If `turingdb` was upgraded but an old daemon is still running, `LOAD CSV + CREATE` and other v1.29 features will fail. Stop the old daemon first: `--stop-server`.
 
 ## Safety
 
-* **No patient identifiers in logs or outputs.** The skill never echoes raw CSV row content to stdout or to the JSON summary. `--query` is the exception — it returns the user's own query results verbatim.
-* **Synthetic demo data only.** All shipped datasets (`demo/cohort.csv`, `demo/pathway.gml`, `demo/antibody.csv`) are synthetic. No real names, no real medical records, no identifiable demographics.
-* **Research-use disclaimer.** Every markdown report ends with: *"ClawBio is a research and educational tool. Not a medical device. This output must not be used for clinical decision-making."*
-* **`--build` is additive, not destructive.** Refuses to overwrite an existing graph. Pass a new `--graph` name or drop the existing one manually.
-* **`--query` is for trusted operators.** It executes arbitrary Cypher. Do not expose the HTTP `/query` endpoint on an untrusted network without authentication.
-* **No clinical recommendations.** The cohort analyser reports observed co-occurrence patterns — it does not label any pair as a contraindication, interaction, or recommendation.
-* **Local-first.** All data stays on the local machine. No cloud uploads.
+- **No patient identifiers in logs or outputs.** The skill never echoes raw CSV row content to stdout or to the JSON summary. `--query` is the exception — it returns the user's own query results verbatim.
+- **Synthetic demo data only.** All shipped datasets (`demo/cohort.csv`, `demo/pathway.gml`, `demo/antibody.csv`) are synthetic. No real names, no real medical records, no identifiable demographics.
+- **Research-use disclaimer.** Every markdown report ends with: *"ClawBio is a research and educational tool. Not a medical device. This output must not be used for clinical decision-making."*
+- **`--build` is additive, not destructive.** Refuses to overwrite an existing graph. Pass a new `--graph` name or drop the existing one manually.
+- **`--query` is for trusted operators.** It executes arbitrary Cypher. Do not expose the HTTP `/query` endpoint on an untrusted network without authentication.
+- **No clinical recommendations.** The cohort analyser reports observed co-occurrence patterns — it does not label any pair as a contraindication, interaction, or recommendation.
+- **Local-first.** All data stays on the local machine. No cloud uploads.
 
 ## Domain Decisions
 
 ### Graph modelling conventions
-
-* **Node labels**: `PascalCase` (`Patient`, `MedicalCondition`, `BloodType`).
-* **Edge types**: `UPPER_SNAKE_CASE` (`HAS`, `TOOK_MEDICATION`, `IS_TREATED_BY`).
-* **Property keys**: `camelCase` (`displayName`, `pubmedId`).
+- **Node labels**: `PascalCase` (`Patient`, `MedicalCondition`, `BloodType`).
+- **Edge types**: `UPPER_SNAKE_CASE` (`HAS`, `TOOK_MEDICATION`, `IS_TREATED_BY`).
+- **Property keys**: `camelCase` (`displayName`, `pubmedId`).
 
 ### Versioning
-
 Every `--build` run executes inside a fresh TuringDB change. After load, the skill issues `CHANGE SUBMIT` and returns the resulting commit hash in the JSON summary. This makes every build auditable via `CALL db.history()`.
 
 ### Indexing
-
 The skill does not create indexes automatically. Users who repeatedly run `--query` against the same graph should create indexes manually — see `reference/writing.md`.
 
 ## Agent Boundary
 
 ### In scope
-
-* Building a TuringDB graph from CSV/TSV/GML/JSONL via `--build`.
-* Running arbitrary Cypher via `--query`.
-* Running fixed cohort analyses via `--analyse-cohort`.
-* Auto-starting a local TuringDB daemon.
-* Exposing operations via HTTP (`http_server.py`).
+- Building a TuringDB graph from CSV/TSV/GML/JSONL via `--build`.
+- Running arbitrary Cypher via `--query`.
+- Running fixed cohort analyses via `--analyse-cohort`.
+- Auto-starting a local TuringDB daemon.
+- Exposing operations via HTTP (`http_server.py`).
 
 ### Out of scope
-
-* Inferring a biomedical schema from unstructured CSV.
-* Deduplicating or merging nodes on ingest.
-* Vocabulary normalisation (ATC, ICD, SNOMED, HGNC).
-* Statistical inference (p-values, odds ratios, survival curves, enrichment tests).
-* Embedding generation or vector search.
-* Clinical decision support.
+- Inferring a biomedical schema from unstructured CSV.
+- Deduplicating or merging nodes on ingest.
+- Vocabulary normalisation (ATC, ICD, SNOMED, HGNC).
+- Statistical inference (p-values, odds ratios, survival curves, enrichment tests).
+- Embedding generation or vector search.
+- Clinical decision support.
 
 ### Agent role
-
 The agent (LLM) dispatches this skill and interprets its outputs. It must not rewrite the cohort-analysis Cypher, invent new subcommands, or skip the safety disclaimer. For custom Cypher, point the agent at `reference/querying.md`, `reference/writing.md`, and `reference/biomedical.md`.
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: the orchestrator routes here when:
-
-* The user mentions "knowledge graph", "graph database", "Cypher", or "TuringDB"
-* The user provides a CSV/GML/JSONL and asks to build or query a graph
-* The user asks for cohort-level descriptive analytics (top conditions, comorbidities)
+- The user mentions "knowledge graph", "graph database", "Cypher", or "TuringDB"
+- The user provides a CSV/GML/JSONL and asks to build or query a graph
+- The user asks for cohort-level descriptive analytics (top conditions, comorbidities)
 
 **Chaining partners**:
-
-* `rnaseq-de`: DE results (gene lists) can be loaded as JSONL nodes for pathway enrichment queries
-* `pubmed-summariser`: antibody graph query results can feed into literature searches
-* `clinical-variant-reporter`: variant annotations could be loaded as graph nodes for network analysis
+- `rnaseq-de`: DE results (gene lists) can be loaded as JSONL nodes for pathway enrichment queries
+- `pubmed-summariser`: antibody graph query results can feed into literature searches
+- `clinical-variant-reporter`: variant annotations could be loaded as graph nodes for network analysis
 
 ## Maintenance
 
-* **Review cadence**: re-evaluate when TuringDB releases a new major version (GROUP BY and string comparison support may change the aggregation strategy).
-* **Staleness signals**: new TuringDB release that changes `LOAD GML` property naming, or adds native `MERGE`/`GROUP BY` support.
-* **Deprecation**: if TuringDB is discontinued or the Cypher dialect diverges significantly from openCypher.
+- **Review cadence**: re-evaluate when TuringDB releases a new major version (GROUP BY and string comparison support may change the aggregation strategy).
+- **Staleness signals**: new TuringDB release that changes `LOAD GML` property naming, or adds native `MERGE`/`GROUP BY` support.
+- **Deprecation**: if TuringDB is discontinued or the Cypher dialect diverges significantly from openCypher.
 
 ## Citations
 
-* [TuringDB](https://turingdb.ai); columnar graph database with git-like versioning
-* [openCypher](https://opencypher.org); query language specification that TuringDB implements a subset of
+- [TuringDB](https://turingdb.ai); columnar graph database with git-like versioning
+- [openCypher](https://opencypher.org); query language specification that TuringDB implements a subset of

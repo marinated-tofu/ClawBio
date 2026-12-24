@@ -1,8 +1,7 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/reference/skillmd-spec.md
-description: Formal specification of the SKILL.md declarative contract
+description: "Formal specification of the SKILL.md declarative contract"
 ---
-
 # SKILL.md Specification
 
 SKILL.md is a declarative contract that encodes a domain expert's analytical decisions in a format any agent framework can read, validate, and execute. This page documents the formal specification.
@@ -82,10 +81,10 @@ license: MIT
 
 The core of a SKILL.md. Documents every analytical decision the skill encodes:
 
-* Classification thresholds (e.g., "Poor Metaboliser if activity score < 1.0")
-* Allele-to-phenotype mappings
-* Statistical parameters (e.g., p-value thresholds, effect size cutoffs)
-* Reference datasets and their versions
+- Classification thresholds (e.g., "Poor Metaboliser if activity score < 1.0")
+- Allele-to-phenotype mappings
+- Statistical parameters (e.g., p-value thresholds, effect size cutoffs)
+- Reference datasets and their versions
 
 ```markdown
 ## Domain Decisions
@@ -147,6 +146,6 @@ Use `clawbio validate` to check a SKILL.md against this schema locally.
 
 SKILL.md follows semantic versioning:
 
-* **Major**: breaking changes to inputs, outputs, or domain decisions
-* **Minor**: new optional fields, expanded coverage, non-breaking enhancements
-* **Patch**: bug fixes, typo corrections, documentation updates
+- **Major**: breaking changes to inputs, outputs, or domain decisions
+- **Minor**: new optional fields, expanded coverage, non-breaking enhancements
+- **Patch**: bug fixes, typo corrections, documentation updates

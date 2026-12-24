@@ -1,13 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/polars-bio.md
-description: >-
-  Fast genomic interval operations (overlap, nearest, merge, coverage, cluster,
-  complement, subtract, count-overlaps), multi-format bioinformatics I/O,
-  DataFusion SQL, and pileup on Polars DataFrames via polars-bio. A scalable
-  bioframe/bedtools alternative.
+description: "Fast genomic interval operations (overlap, nearest, merge, coverage, cluster, complement, subtract, count-overlaps), multi-format bioinformatics I/O, DataFusion SQL, and pileup on Polars DataFrames via polars-bio. A scalable bioframe/bedtools alternative."
 ---
-
-# polars-bio&#x20;
+# polars-bio 
 
 > Fast genomic interval operations (overlap, nearest, merge, coverage, cluster, complement, subtract, count-overlaps), multi-format bioinformatics I/O, DataFusion SQL, and pileup on Polars DataFrames via polars-bio. A scalable bioframe/bedtools alternative.
 
@@ -32,33 +27,31 @@ bioinformatics file I/O on Polars DataFrames. You dispatch the
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "find overlapping intervals", "intersect these BED files", "overlap a.bed b.bed"
-* "nearest interval / nearest feature", "merge overlapping intervals", "cluster intervals"
-* "interval coverage", "complement / gaps between intervals", "subtract intervals", "count overlaps"
-* "bioframe alternative", "faster than bedtools/pyranges", "interval arithmetic"
-* "read/scan a BED/VCF/GFF/GTF/FASTA/FASTQ/BAM/BigWig/BigBed", "inspect file schema"
-* "run SQL on a VCF/BED", "DataFusion SQL on genomic files"
-* "per-base depth / pileup from a BAM", "polars-bio"
+- "find overlapping intervals", "intersect these BED files", "overlap a.bed b.bed"
+- "nearest interval / nearest feature", "merge overlapping intervals", "cluster intervals"
+- "interval coverage", "complement / gaps between intervals", "subtract intervals", "count overlaps"
+- "bioframe alternative", "faster than bedtools/pyranges", "interval arithmetic"
+- "read/scan a BED/VCF/GFF/GTF/FASTA/FASTQ/BAM/BigWig/BigBed", "inspect file schema"
+- "run SQL on a VCF/BED", "DataFusion SQL on genomic files"
+- "per-base depth / pileup from a BAM", "polars-bio"
 
 **Do NOT fire when:**
-
-* The user wants **variant annotation / pathogenicity** → `variant-annotation`, `vcf-annotator`,
+- The user wants **variant annotation / pathogenicity** → `variant-annotation`, `vcf-annotator`,
   `clinical-variant-reporter`.
-* The user wants a **phylogenetic tree / distance matrix** → `fastreer`, `phylogenetics-builder`.
-* The user wants **multi-sample QC aggregation** → `multiqc-reporter`.
-* The user wants **variant calling from FASTQ/BAM** → `nfcore-sarek-wrapper`.
+- The user wants a **phylogenetic tree / distance matrix** → `fastreer`, `phylogenetics-builder`.
+- The user wants **multi-sample QC aggregation** → `multiqc-reporter`.
+- The user wants **variant calling from FASTQ/BAM** → `nfcore-sarek-wrapper`.
 
 ## Why This Exists
 
 ClawBio has variant/VCF skills and a phylogenetics tool, but **no fast,
 DataFrame-native interval-operations engine**.
 
-* **Without it**: users hand-roll overlaps in pandas/bioframe or shell out to
+- **Without it**: users hand-roll overlaps in pandas/bioframe or shell out to
   bedtools, with no reproducible ClawBio report.
-* **With it**: the full interval-op set plus multi-format I/O and SQL, streaming and
+- **With it**: the full interval-op set plus multi-format I/O and SQL, streaming and
   cloud-native, with a report + JSON + figure bundle.
-* **Why ClawBio**: grounded in a peer-reviewed, benchmarked library — not guesswork.
+- **Why ClawBio**: grounded in a peer-reviewed, benchmarked library — not guesswork.
 
 **Performance (attributed to the polars-bio docs/paper, not invented):** 6–38× faster
 than bioframe on interval benchmarks; streaming throughput ~20–28M rows/s; substantially
@@ -184,7 +177,6 @@ uv run --no-project --isolated --python 3.12 --with polars-bio,matplotlib,pyyaml
 `report.md`, `result.json`, `figure.png`, and `result.csv`.
 
 `result.json` (actual):
-
 ```json
 {
   "skill": "polars-bio",
@@ -202,7 +194,6 @@ uv run --no-project --isolated --python 3.12 --with polars-bio,matplotlib,pyyaml
 ```
 
 `report.md` (excerpt):
-
 ```markdown
 # polars-bio — overlap
 
@@ -230,7 +221,7 @@ uv run --no-project --isolated --python 3.12 --with polars-bio,matplotlib,pyyaml
    (no hardcoded version anywhere).
 3. **`complement` needs contig bounds.** Without `--genome`, trailing gaps span to
    `i64::MAX` (not genomically meaningful); the runner emits a caveat in `report.md`
-   and stderr. Pass `--genome <chrom-sizes>` (chrom\<TAB>size per line) for bounded gaps.
+   and stderr. Pass `--genome <chrom-sizes>` (chrom&lt;TAB&gt;size per line) for bounded gaps.
 4. **Operations return LazyFrames.** The CLI requests eager output
    (`output_type="polars.DataFrame"`); if you call the library directly, remember
    `.collect()`.
@@ -261,17 +252,17 @@ and `references/`.
 
 ## Chaining Partners
 
-* **`vcf-annotator` / `variant-annotation`**: annotate variants that interval ops select.
-* **`multiqc-reporter`**: aggregate QC alongside coverage/pileup outputs.
-* **`fastreer` / `phylogenetics-builder`**: downstream phylogenetics on selected regions.
-* **`nfcore-sarek-wrapper`**: upstream calling that produces the VCFs/BAMs analyzed here.
+- **`vcf-annotator` / `variant-annotation`**: annotate variants that interval ops select.
+- **`multiqc-reporter`**: aggregate QC alongside coverage/pileup outputs.
+- **`fastreer` / `phylogenetics-builder`**: downstream phylogenetics on selected regions.
+- **`nfcore-sarek-wrapper`**: upstream calling that produces the VCFs/BAMs analyzed here.
 
 ## Maintenance
 
-* **Review cadence**: per polars-bio minor release.
-* **Staleness signals**: a new polars-bio release changing the interval-op set, reader
+- **Review cadence**: per polars-bio minor release.
+- **Staleness signals**: a new polars-bio release changing the interval-op set, reader
   formats, or coordinate behavior; a new `describe_*`/`register_*` function.
-* **Deprecation**: retire if polars-bio is abandoned or superseded in ClawBio.
+- **Deprecation**: retire if polars-bio is abandoned or superseded in ClawBio.
 
 ## Citation
 

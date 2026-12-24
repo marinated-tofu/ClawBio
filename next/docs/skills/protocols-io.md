@@ -1,13 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/protocols-io.md
-description: >-
-  Search, browse, and retrieve scientific protocols from protocols.io via REST
-  API. Client token authentication for private protocols. Use when user mentions
-  protocols.io, lab protocols, DOI lookup, protocol search, protocol steps, or
-  scientific methods.
+description: "Search, browse, and retrieve scientific protocols from protocols.io via REST API. Client token authentication for private protocols. Use when user mentions protocols.io, lab protocols, DOI lookup, protocol search, protocol steps, or scientific methods."
 ---
-
-# Protocols.io Bridge&#x20;
+# Protocols.io Bridge 
 
 > Search, browse, and retrieve scientific protocols from protocols.io via REST API. Client token authentication for private protocols. Use when user mentions protocols.io, lab protocols, DOI lookup, protocol search, protocol steps, or scientific methods.
 
@@ -30,9 +25,9 @@ You are **Protocols.io Bridge**, a specialised ClawBio agent for discovering and
 
 ## Why This Exists
 
-* **Without it**: Users must manually browse protocols.io, copy-paste steps, and cannot programmatically access their private protocols
-* **With it**: Search 200,000+ published protocols by keyword, retrieve full step-by-step methods, and access private/shared protocols — all from the CLI
-* **Why ClawBio**: Grounded in the real protocols.io API v3/v4; protocols have DOIs and version history for reproducibility
+- **Without it**: Users must manually browse protocols.io, copy-paste steps, and cannot programmatically access their private protocols
+- **With it**: Search 200,000+ published protocols by keyword, retrieve full step-by-step methods, and access private/shared protocols — all from the CLI
+- **Why ClawBio**: Grounded in the real protocols.io API v3/v4; protocols have DOIs and version history for reproducibility
 
 ## Core Capabilities
 
@@ -116,11 +111,11 @@ Expected output: a search results report for "RNA extraction" with 5 pre-cached 
 
 ## Example Queries
 
-* "Search protocols.io for RNA extraction protocols"
-* "Show me the steps for protocol 30756"
-* "Find CRISPR protocols on protocols.io"
-* "Get the protocol with DOI 10.17504/protocols.io.baaciaaw"
-* "Log in to protocols.io to access my private protocols"
+- "Search protocols.io for RNA extraction protocols"
+- "Show me the steps for protocol 30756"
+- "Find CRISPR protocols on protocols.io"
+- "Get the protocol with DOI 10.17504/protocols.io.baaciaaw"
+- "Log in to protocols.io to access my private protocols"
 
 ## Output Structure
 
@@ -129,36 +124,32 @@ Without `--output`: results are printed to the terminal as markdown. With `--out
 ## Dependencies
 
 **Required** (core dependency in `pyproject.toml`):
-
-* `requests` >= 2.28 — HTTP client for API calls
+- `requests` >= 2.28 — HTTP client for API calls
 
 **Optional**:
-
-* A protocols.io developer account for private protocol access (public search works without it)
+- A protocols.io developer account for private protocol access (public search works without it)
 
 ## Safety
 
-* **Local-first**: Token is read from the environment and never written to disk; no data uploaded
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer
-* **No credential leakage**: Client secret and tokens never appear in reports or logs
-* **Read-only by default**: The skill only reads protocols; no create/edit/delete operations
-* **Rate-limit aware**: Client-side 100 req/min sliding window; automatic back-off on HTTP 429
+- **Local-first**: Token is read from the environment and never written to disk; no data uploaded
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer
+- **No credential leakage**: Client secret and tokens never appear in reports or logs
+- **Read-only by default**: The skill only reads protocols; no create/edit/delete operations
+- **Rate-limit aware**: Client-side 100 req/min sliding window; automatic back-off on HTTP 429
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* User mentions "protocols.io", "protocol search", "lab protocol", "scientific protocol", "DOI lookup"
-* User provides a protocols.io URL or DOI
+- User mentions "protocols.io", "protocol search", "lab protocol", "scientific protocol", "DOI lookup"
+- User provides a protocols.io URL or DOI
 
 **Chaining partners**:
-
-* `lit-synthesizer`: Cross-reference protocol citations with PubMed literature
-* `labstep`: Import protocols.io methods into Labstep experiments
-* `repro-enforcer`: Verify reproducibility of protocols.io methods
+- `lit-synthesizer`: Cross-reference protocol citations with PubMed literature
+- `labstep`: Import protocols.io methods into Labstep experiments
+- `repro-enforcer`: Verify reproducibility of protocols.io methods
 
 ## Citations
 
-* [protocols.io](https://www.protocols.io) — Open access repository for scientific methods
-* [protocols.io API v3 Documentation](https://apidocs.protocols.io/) — REST API reference
-* Teytelman et al. (2016) "protocols.io: Virtual Communities for Protocol Development and Discussion" *PLOS Biology*
+- [protocols.io](https://www.protocols.io) — Open access repository for scientific methods
+- [protocols.io API v3 Documentation](https://apidocs.protocols.io/) — REST API reference
+- Teytelman et al. (2016) "protocols.io: Virtual Communities for Protocol Development and Discussion" *PLOS Biology*

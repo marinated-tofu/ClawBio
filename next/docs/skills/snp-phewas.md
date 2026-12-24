@@ -1,15 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/snp-phewas.md
-description: >-
-  Variant PheWAS across three curated biobanks, Pan-UK Biobank, FinnGen R12 and
-  the Million Veteran Program: one variant in, beta / SE / p / allele frequency
-  for every outcome each biobank tested (nulls included), on one effect allele,
-  every untested or unreadable outcome kept as a row with a reason, outcomes
-  harmonized across the biobanks, and a replication verdict per shared outcome
-  for every biobank pair and across all three.
+description: "Variant PheWAS across three curated biobanks, Pan-UK Biobank, FinnGen R12 and the Million Veteran Program: one variant in, beta / SE / p / allele frequency for every outcome each biobank tested (nulls included), on one effect allele, every untested or unreadable outcome kept as a row with a reason, outcomes harmonized across the biobanks, and a replication verdict per shared outcome for every biobank pair and across all three."
 ---
-
-# SNP PheWAS (Pan-UK Biobank + FinnGen + Million Veteran Program)&#x20;
+# SNP PheWAS (Pan-UK Biobank + FinnGen + Million Veteran Program) 
 
 > Variant PheWAS across three curated biobanks, Pan-UK Biobank, FinnGen R12 and the Million Veteran Program: one variant in, beta / SE / p / allele frequency for every outcome each biobank tested (nulls included), on one effect allele, every untested or unreadable outcome kept as a row with a reason, outcomes harmonized across the biobanks, and a replication verdict per shared outcome for every biobank pair and across all three.
 
@@ -35,37 +28,35 @@ put them on one effect allele and one outcome key, and say which associations re
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "PheWAS for rs12740374 across UK Biobank, FinnGen and the Million Veteran Program"
-* "Does rs12740374 replicate in FinnGen?", "Does it replicate in MVP?"
-* "every phenotype this variant was tested for", "all outcomes for this SNP, including nulls"
-* "Pan-UKBB PheWAS", "FinnGen PheWAS", "MVP PheWAS", "phenome-wide scan of a variant in biobanks"
-* "is this association seen in all three biobanks?", "the same PheWAS in African ancestry"
+- "PheWAS for rs12740374 across UK Biobank, FinnGen and the Million Veteran Program"
+- "Does rs12740374 replicate in FinnGen?", "Does it replicate in MVP?"
+- "every phenotype this variant was tested for", "all outcomes for this SNP, including nulls"
+- "Pan-UKBB PheWAS", "FinnGen PheWAS", "MVP PheWAS", "phenome-wide scan of a variant in biobanks"
+- "is this association seen in all three biobanks?", "the same PheWAS in African ancestry"
 
 **Do NOT fire when:**
-
-* The user wants reported associations across the GWAS Catalog / Open Targets credible
+- The user wants reported associations across the GWAS Catalog / Open Targets credible
   sets, eQTLs (GTEx), or BioBank Japan / UKB-TOPMed PheWeb: route to `gwas-lookup`.
-* The user wants summary statistics for a REGION (many variants) from one study: route to
+- The user wants summary statistics for a REGION (many variants) from one study: route to
   `gwas-catalog-region-fetch` or `eqtl-catalogue-region-fetch`.
-* The user gives a gene, a disease or a trait rather than a variant: this skill takes one
+- The user gives a gene, a disease or a trait rather than a variant: this skill takes one
   variant; resolve the variant first.
-* The user wants colocalization or Mendelian randomization: route to `mr-region-run` /
+- The user wants colocalization or Mendelian randomization: route to `mr-region-run` /
   `locuscompare-region-render`.
 
 ## Why This Exists
 
-* **Without it**: a PheWAS lookup is a list of reported associations (significance-selected,
+- **Without it**: a PheWAS lookup is a list of reported associations (significance-selected,
   from mixed studies), or one biobank's web page at a time. Nulls are invisible, each source
   uses its own effect allele, a FinnGen endpoint, a UK Biobank outcome and an MVP phecode for
   the same disease cannot be lined up, and an outage looks like "no association".
-* **With it**: every outcome of each biobank is a row (tested or not, with the reason), on
+- **With it**: every outcome of each biobank is a row (tested or not, with the reason), on
   the Open Targets alternative allele, with FinnGen endpoints, Pan-UK Biobank outcomes and MVP
   studies on one join key and a verdict per shared outcome for every pair of biobanks and
   across all three. The default three-biobank read took 159 s and 613 s in two runs with an
   empty index cache, and 57 s and 66 s with the indexes cached (measured 2026-10-19 on a Mac
   mini, 16 workers per biobank; the cold spread is the GWAS Catalog's download speed).
-* **Why ClawBio**: values are read from the biobanks' own files; nothing is estimated. The
+- **Why ClawBio**: values are read from the biobanks' own files; nothing is estimated. The
   skill `gwas-lookup` calls the same FinnGen web endpoint for its FinnGen leg. This skill
   differs in five ways: it reads Pan-UK Biobank and the Million Veteran Program (not in
   `gwas-lookup`); it reads FinnGen's files where the web API hides values (the API reports
@@ -207,18 +198,18 @@ acknowledgments in `demo/README.md`).
 
 In brief (detail in `references/`):
 
-* **Datasets**: `pan_ukbb_eur`, `finngen_r12` and `mvp_eur` by default; the other Pan-UK
+- **Datasets**: `pan_ukbb_eur`, `finngen_r12` and `mvp_eur` by default; the other Pan-UK
   Biobank and MVP groups and the MVP meta-analysis on request (`--list-datasets`).
-* **Status**: every catalog outcome is exactly one row; `ok` and `low_confidence` carry
+- **Status**: every catalog outcome is exactly one row; `ok` and `low_confidence` carry
   values, and every other status says why there is none.
-* **Effect allele**: allele order decides orientation; a swapped record has its beta negated
+- **Effect allele**: allele order decides orientation; a swapped record has its beta negated
   and EAF flipped, and a swapped strand-ambiguous record keeps its p and SE with its
   direction withheld.
-* **Replication**: a pair replicates when both p < 0.05 / (outcomes the pair shares) with
+- **Replication**: a pair replicates when both p < 0.05 / (outcomes the pair shares) with
   the same sign; two datasets that share participants are never compared. An MVP group and
   the MVP meta-analysis that both replicate against a third biobank are one piece of
   evidence, not two (the group's participants are in both).
-* **Exit status**: when no source answered for any outcome, the run is still written,
+- **Exit status**: when no source answered for any outcome, the run is still written,
   `result.json` has status `error`, and the script exits 3. A null FinnGen API answer or a
   variant absent from a dataset is an answer and exits 0.
 
@@ -230,11 +221,11 @@ cross-ancestry pair.
 
 ## Example Queries
 
-* "PheWAS for rs12740374 across UK Biobank, FinnGen and the Million Veteran Program"
-* "Which diseases is rs7412 associated with in FinnGen, Pan-UKBB and MVP, and do they replicate?"
-* "Show every Pan-UKBB outcome rs12740374 was tested for, including nulls"
-* "The same PheWAS for rs7903146 in African ancestry"
-* "Quick FinnGen PheWAS for 19_44908822_C_T"
+- "PheWAS for rs12740374 across UK Biobank, FinnGen and the Million Veteran Program"
+- "Which diseases is rs7412 associated with in FinnGen, Pan-UKBB and MVP, and do they replicate?"
+- "Show every Pan-UKBB outcome rs12740374 was tested for, including nulls"
+- "The same PheWAS for rs7903146 in African ancestry"
+- "Quick FinnGen PheWAS for 19_44908822_C_T"
 
 ## Example Output
 
@@ -302,39 +293,39 @@ writes neither.
 
 ## Gotchas
 
-* **You will want to use `pysam` / `tabix` for the Pan-UK Biobank reads. Do not.** An
+- **You will want to use `pysam` / `tabix` for the Pan-UK Biobank reads. Do not.** An
   exact-position htslib query on these files misses records: measured 2026-10-17, it
   returned nothing for rs12740374 in 32 of 32 randomly sampled European-ancestry outcome
   files, and for 16 of 250 sampled positions in the LDL file. The index offsets point into
   an empty bgzip block; this skill's reader decompresses the stream as one concatenation,
   in which that block contributes nothing. Against a +/-500 kb htslib fetch as truth it
   agreed on all 32 files and on every sampled position (250 + 62 in the LDL file).
-* **You will want to call a FinnGen API result with no value "not associated". Do not.**
+- **You will want to call a FinnGen API result with no value "not associated". Do not.**
   The API fills beta / SE / p only where p < 0.05 (measured 2026-10-17 on four variants:
   154 to 249 of 2,470 results carry values, the largest p 0.0499). `--quick` labels the rest
   `above_api_reporting_threshold`; the default route reads them from the files.
-* **You will want to report a missing value as a null. Do not.** `dataset_unreachable`,
+- **You will want to report a missing value as a null. Do not.** `dataset_unreachable`,
   `source_file_missing`, `record_unparsable`, `not_queried` and `source_file_not_readable`
   are reads that failed or did not happen; the replication view calls them "not read",
   never "both null".
-* **You will want to count an MVP study the GWAS Catalog has not harmonized. Do not.** 849
+- **You will want to count an MVP study the GWAS Catalog has not harmonized. Do not.** 849
   of the 2,070 European-ancestry studies have no readable file on the 2026-10-19 snapshot;
   they are rows with their reason and sit outside every significance denominator.
-* **You will want to read an MVP odds ratio's SE from its interval. Do not.** The interval
+- **You will want to read an MVP odds ratio's SE from its interval. Do not.** The interval
   is rounded; the SE that reproduces the file's own p is used (see
   `references/methodology.md`).
-* **You will want to say "no association" for an outcome outside the default scope. Do
+- **You will want to say "no association" for an outcome outside the default scope. Do
   not.** Without `--all-outcomes`, 6,004 Pan-UK Biobank, 1,847 FinnGen and 494 readable MVP
   outcomes are not read; say so and offer the full run.
-* **You will want to report the first pair alone. Do not.** With three biobanks there are
+- **You will want to report the first pair alone. Do not.** With three biobanks there are
   three pairs and an all-three class; the report and stdout print them all.
-* **You will want to equate an ICD-10 or phecode match with the same disease definition.
+- **You will want to equate an ICD-10 or phecode match with the same disease definition.
   Do not.** FinnGen endpoints add register sources and control exclusions; phecodes exclude
   related codes from controls; MVP phecodes come from VA health records.
   `icd10_broad_only` and `measurement_near_equivalent` pairs are deliberately not compared.
-* **You will want to flip a palindromic (A/T, C/G) variant whose alleles are swapped.
+- **You will want to flip a palindromic (A/T, C/G) variant whose alleles are swapped.
   Do not.** The skill withholds its direction; report the p-value only.
-* **You will want to read the first allele the rsID search lists. Do not.** The search
+- **You will want to read the first allele the rsID search lists. Do not.** The search
   lists rs7903146's rare C>G (no GWAS credible set) before its common C>T (888); reading the
   first made every outcome an allele mismatch.
 
@@ -351,12 +342,12 @@ and MVP deposited no license text.
 
 ## Safety
 
-* **Local-first**: no user data is uploaded. The variant you query (an rsID or a position)
+- **Local-first**: no user data is uploaded. The variant you query (an rsID or a position)
   is sent to Open Targets, Ensembl and FinnGen; see `docs/data-handling.md`.
-* **Disclaimer**: every report ends with the ClawBio medical disclaimer.
-* **Audit trail**: `reproducibility/` records the command, the environment and a checksum of
+- **Disclaimer**: every report ends with the ClawBio medical disclaimer.
+- **Audit trail**: `reproducibility/` records the command, the environment and a checksum of
   every output; `result.json` records the dataset releases read.
-* **No hallucinated science**: every value is read from the source file or API; thresholds
+- **No hallucinated science**: every value is read from the source file or API; thresholds
   are stated with their basis.
 
 ## Agent Boundary
@@ -374,11 +365,11 @@ default matched scope as the whole of a biobank.
 
 ## Chaining Partners
 
-* `gwas-lookup`: run first for a fast federated overview (GWAS Catalog, Open Targets, GTEx,
+- `gwas-lookup`: run first for a fast federated overview (GWAS Catalog, Open Targets, GTEx,
   three PheWebs); then this skill for the full, null-complete read of three biobanks.
-* `mr-region-run` / `locuscompare-region-render`: the variant usually arrives as a
+- `mr-region-run` / `locuscompare-region-render`: the variant usually arrives as a
   colocalization lead; this skill shows what else the lead is associated with.
-* `ld-1000g-region-compute`: check whether two associations share a signal before reading
+- `ld-1000g-region-compute`: check whether two associations share a signal before reading
   them as pleiotropy.
 
 ## Maintenance

@@ -1,18 +1,15 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/design-system/motion.md
-description: >-
-  ClawBio's durations, easing curves you can play, transition recipes, and how
-  the animated imagery moves.
+description: "ClawBio's durations, easing curves you can play, transition recipes, and how the animated imagery moves."
 ---
-
 # Motion
 
 Quiet, quick and purposeful. Motion explains what changed: where a menu came from, that a number updated, that a run finished. One curve does most of the work, `cubic-bezier(0.22, 1, 0.36, 1)`: a fast start with a long soft landing. Keep almost everything between 150 and 400ms.
 
-* **Fast in, soft out.** Enter with smooth-out. Exit faster than you enter: open in 250ms, close in 150ms.
-* **Small distances.** Move 4 to 12px, and scale from 0.96 or 0.97. Big travel is only for sheets and pages.
-* **Blur hides swaps.** Swap text and numbers with a 2px blur and a 4px rise, so changes feel continuous.
-* **Respect reduced motion.** With reduced motion on, keep opacity fades and drop all movement and scale.
+- **Fast in, soft out.** Enter with smooth-out. Exit faster than you enter: open in 250ms, close in 150ms.
+- **Small distances.** Move 4 to 12px, and scale from 0.96 or 0.97. Big travel is only for sheets and pages.
+- **Blur hides swaps.** Swap text and numbers with a 2px blur and a 4px rise, so changes feel continuous.
+- **Respect reduced motion.** With reduced motion on, keep opacity fades and drop all movement and scale.
 
 ## Duration
 
@@ -25,8 +22,6 @@ Quiet, quick and purposeful. Motion explains what changed: where a menu came fro
 | `motion/duration/medium`    | 350ms | Dialogs, sheets, card resize     |
 | `motion/duration/slow`      | 400ms | Reveals, text swap with blur     |
 | `motion/duration/very-slow` | 600ms | Page-level moves and drag return |
-
-{.cb-tokens}
 
 The site's own animations use `--cb-duration-300`, `--cb-duration-400` and `--cb-duration-500`.
 

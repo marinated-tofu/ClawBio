@@ -1,15 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/pride-fetch.md
-description: >-
-  Query metadata and download data from the PRIDE Archive, EMBL-EBI's proteomics
-  identifications database, via the PRIDE Archive REST API v3. Works with
-  PRIDE/ProteomeXchange accessions (PXD, PRD) to fetch project metadata, list
-  and download files (RAW, mzIdentML, mzML, mzTab, MGF, SDRF), search projects,
-  emit a standardised metadata.tsv, write a quantms-ready minimal SDRF sample
-  sheet, and generate a bash + SLURM download script.
+description: "Query metadata and download data from the PRIDE Archive, EMBL-EBI's proteomics identifications database, via the PRIDE Archive REST API v3. Works with PRIDE/ProteomeXchange accessions (PXD, PRD) to fetch project metadata, list and download files (RAW, mzIdentML, mzML, mzTab, MGF, SDRF), search projects, emit a standardised metadata.tsv, write a quantms-ready minimal SDRF sample sheet, and generate a bash + SLURM download script."
 ---
-
-# PRIDE Fetch&#x20;
+# PRIDE Fetch 
 
 > Query metadata and download data from the PRIDE Archive, EMBL-EBI's proteomics identifications database, via the PRIDE Archive REST API v3. Works with PRIDE/ProteomeXchange accessions (PXD, PRD) to fetch project metadata, list and download files (RAW, mzIdentML, mzML, mzTab, MGF, SDRF), search projects, emit a standardised metadata.tsv, write a quantms-ready minimal SDRF sample sheet, and generate a bash + SLURM download script.
 
@@ -36,37 +29,35 @@ pipeline can consume directly.
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "PRIDE", "ProteomeXchange"
-* "PXD084218", "PRD000123"
-* "what RAW files are in this proteomics project"
-* "build an SDRF for quantms from this accession"
-* "search PRIDE for \<topic>"
-* "download the mzML files for this project"
+- "PRIDE", "ProteomeXchange"
+- "PXD084218", "PRD000123"
+- "what RAW files are in this proteomics project"
+- "build an SDRF for quantms from this accession"
+- "search PRIDE for &lt;topic>"
+- "download the mzML files for this project"
 
 **Do NOT fire when:**
-
-* The accession is a nucleotide archive identifier — `PRJEB`/`ERR` (ENA),
+- The accession is a nucleotide archive identifier — `PRJEB`/`ERR` (ENA),
   `SRR` (SRA), `GSE` (GEO), `E-MTAB` (ArrayExpress), `S-BSST` (BioStudies).
   Route to the matching skill.
-* The user wants to *analyse* proteomics quantities rather than fetch them —
+- The user wants to *analyse* proteomics quantities rather than fetch them —
   route to `proteomics-de` for differential expression, or `proteomics-clock`
   for organ ageing.
-* The user has a DOI or PubMed ID rather than an accession — route to
+- The user has a DOI or PubMed ID rather than an accession — route to
   `article-data-fetcher`.
 
 ## Why This Exists
 
-* **Without it**: you read the PRIDE web UI, copy file names by hand, and then
+- **Without it**: you read the PRIDE web UI, copy file names by hand, and then
   hand-author the 19-column minimal SDRF that quantms demands — per project,
   and getting the extension wrong makes the pipeline reject it outright.
-* **With it**: one command returns a **standardised `metadata.tsv`** whose core
+- **With it**: one command returns a **standardised `metadata.tsv`** whose core
   columns match every other ClawBio archive skill, and a **pipeline-ready
   `.sdrf.tsv`** already conforming to the quantms minimal-SDRF contract — so
   the output can be handed to a pipeline instead of needing a bespoke parsing
   or authoring step each time. It also emits a runnable download script for the
   project's acquisitions.
-* **Why ClawBio**: the minimal-SDRF column set, the placeholder defaults and
+- **Why ClawBio**: the minimal-SDRF column set, the placeholder defaults and
   the file-type classification are fixed and inspectable, not re-derived per
   project by a model.
 
@@ -174,18 +165,17 @@ submitter SDRF, so the demo exercises the *generate* path.
    technical/biological replicate the replicate.
 
 **Key parameters**
-
-* Core columns: `sample, replicate, species, sex, age, condition, genotype, treatment, tissue`
-* Minimal SDRF: 19 columns (quantms/quantmsdiann contract)
-* Acquisition method: `not available` unless `--acquisition dia|dda` is given
-* Missing value token: `NA`
+- Core columns: `sample, replicate, species, sex, age, condition, genotype, treatment, tissue`
+- Minimal SDRF: 19 columns (quantms/quantmsdiann contract)
+- Acquisition method: `not available` unless `--acquisition dia|dda` is given
+- Missing value token: `NA`
 
 ## Example Queries
 
-* "What files are in PXD084218?"
-* "Build a quantms SDRF for this PRIDE project"
-* "Give me a download script for the RAW files"
-* "Search PRIDE for Arabidopsis proteomics"
+- "What files are in PXD084218?"
+- "Build a quantms SDRF for this PRIDE project"
+- "Give me a download script for the RAW files"
+- "Search PRIDE for Arabidopsis proteomics"
 
 ## Example Output
 
@@ -227,10 +217,10 @@ depends on the accession, so it is not listed as a fixed path above.
 
 ## Gotchas
 
-* **Gotcha 1**: You will want to name the sample sheet `something.tsv` or
+- **Gotcha 1**: You will want to name the sample sheet `something.tsv` or
   `.sdrf`. Do not. quantms rejects anything but **`.sdrf.tsv`**, so the skill
   rewrites the extension and prints a note. Do not "fix" the name afterwards.
-* **Gotcha 2**: A generated minimal SDRF is a **scaffold, not an answer**. The
+- **Gotcha 2**: A generated minimal SDRF is a **scaffold, not an answer**. The
   acquisition method, disease, instrument, tolerances, enzyme, modifications,
   organism part and factor value are placeholders. Tell the user to review them
   before running quantms; the skill prints the same warning. You will want to
@@ -240,17 +230,17 @@ depends on the accession, so it is not listed as a fixed path above.
   set the value per sample. Likewise, pass `--acquisition` only when the user
   knows it. Otherwise it stays `not available`, including in the columns
   added to a submitter SDRF.
-* **Gotcha 3**: You will assume every project has a submitter SDRF. Many do
+- **Gotcha 3**: You will assume every project has a submitter SDRF. Many do
   not — the demo project is one. `--from auto` silently falls through to
   generating one, so check which path was taken before treating the columns as
   author-curated.
-* **Gotcha 4**: File bytes and submitter SDRFs live on `ftp.pride.ebi.ac.uk`,
+- **Gotcha 4**: File bytes and submitter SDRFs live on `ftp.pride.ebi.ac.uk`,
   not on `www.ebi.ac.uk` where the API is. A network that allows the API can
   still block downloads. If `download` fails while `metadata` works, that is
   the cause, not a bad accession. Both hosts need allowlisting on TCP/443;
   the `ftp.` name is historical and no FTP port is used. See
   [docs/data-handling.md](../../docs/data-handling.md#allowlisting-for-the-public-archive-skills).
-* **Gotcha 5**: `download-script` **writes a script and downloads nothing**.
+- **Gotcha 5**: `download-script` **writes a script and downloads nothing**.
   Proteomics RAW files are routinely tens of gigabytes; never run or submit it
   without telling the user the file count and total size first. It emits only
   `https://` locations (`ftp://` is rewritten first). Aspera and other
@@ -259,21 +249,21 @@ depends on the accession, so it is not listed as a fixed path above.
   curl/wget as an option. `download` likewise refuses non-http(s) URLs. If
   every file is skipped, the project has no https location. Report that rather
   than working around it.
-* **Gotcha 6**: Upstream's `--out` defaults were relative to the working
+- **Gotcha 6**: Upstream's `--out` defaults were relative to the working
   directory. Here every path resolves under `--output`.
 
 ## Safety
 
-* **Local-first**: no user data is ever transmitted. This skill sends a public
+- **Local-first**: no user data is ever transmitted. This skill sends a public
   accession or the keyword you typed to `www.ebi.ac.uk` and receives public
   archive data. Nothing of yours leaves the machine, satisfying ClawBio Safety
   Rule 1 by construction. See
   [docs/data-handling.md](../../docs/data-handling.md).
-* **Credentials**: none. PRIDE's public API needs no key.
-* **Execution is opt-in**: `download-script` only writes a file.
-* **Disclaimer**: every report carries the ClawBio medical disclaimer.
-* **Overwrite**: the skill warns on stderr before overwriting an output directory.
-* **Audit trail**: every run writes `reproducibility/`.
+- **Credentials**: none. PRIDE's public API needs no key.
+- **Execution is opt-in**: `download-script` only writes a file.
+- **Disclaimer**: every report carries the ClawBio medical disclaimer.
+- **Overwrite**: the skill warns on stderr before overwriting an output directory.
+- **Audit trail**: every run writes `reproducibility/`.
 
 ## Agent Boundary
 
@@ -288,12 +278,11 @@ submit a download script without explicit confirmation.
 accession or an explicit mention of PRIDE or ProteomeXchange.
 
 **Chaining partners**:
-
-* `proteomics-de`: differential expression once the quantities exist.
-* `proteomics-clock`: organ ageing from Olink NPX, a different input but the
+- `proteomics-de`: differential expression once the quantities exist.
+- `proteomics-clock`: organ ageing from Olink NPX, a different input but the
   same domain.
-* `biostudies-fetch`: PRIDE projects are cross-referenced from BioStudies.
-* `article-data-fetcher`: **upstream producer.** It resolves a DOI or PMID to
+- `biostudies-fetch`: PRIDE projects are cross-referenced from BioStudies.
+- `article-data-fetcher`: **upstream producer.** It resolves a DOI or PMID to
   the repository accessions a paper deposited. When the user starts from a
   paper rather than an accession, run it first and hand the accessions here.
   It downloads files and writes a `manifest.json`, but it does **not**
@@ -302,32 +291,32 @@ accession or an explicit mention of PRIDE or ProteomeXchange.
 
 ## Maintenance
 
-* **Update trigger**: when an archive host changes an endpoint this skill calls.
+- **Update trigger**: when an archive host changes an endpoint this skill calls.
   Not on a calendar — a fixed cadence either fires when nothing has changed or
   misses a break the week after it lands. The staleness signals below are the
   trigger.
-* **How a break surfaces**: from a live call, not from CI. The demo and the tests
+- **How a break surfaces**: from a live call, not from CI. The demo and the tests
   run offline from committed fixtures, so they stay green after an endpoint
   changes. Treat an unexpected HTTP error or an empty result on a real accession
   as the signal, then re-check the fixtures against the live API.
-* **Staleness signals**: the API moving past `v3`; the quantms minimal-SDRF
+- **Staleness signals**: the API moving past `v3`; the quantms minimal-SDRF
   column set changing; `publicFileLocations` dropping the FTP protocol entry.
-* **Known debt**: the harmonisation helpers are duplicated across the archive
+- **Known debt**: the harmonisation helpers are duplicated across the archive
   skills rather than shared, deliberately, so each stays easy to re-sync with
   upstream. PRIDE also keeps its own `download-script` rather than the shared
   samplesheet-driven emitter, because it is driven by the project file list and
   supports unzip.
-* **Deprecation**: if PRIDE ships an official Python client covering these
+- **Deprecation**: if PRIDE ships an official Python client covering these
   commands, wrap it instead of the REST API.
 
 ## Citations
 
-* [PRIDE Archive](https://www.ebi.ac.uk/pride/archive/) and its
+- [PRIDE Archive](https://www.ebi.ac.uk/pride/archive/) and its
   [REST API v3](https://www.ebi.ac.uk/pride/ws/archive/v3/webjars/swagger-ui/index.html).
-* [quantms minimal SDRF](https://github.com/bigbio/quantmsdiann/blob/main/docs/usage.md#minimal-valid-metadata-example);
+- [quantms minimal SDRF](https://github.com/bigbio/quantmsdiann/blob/main/docs/usage.md#minimal-valid-metadata-example);
   the 19-column contract this skill targets.
-* Demo fixture: [PXD084218](https://www.ebi.ac.uk/pride/archive/projects/PXD084218),
+- Demo fixture: [PXD084218](https://www.ebi.ac.uk/pride/archive/projects/PXD084218),
   Arabidopsis thaliana proteomics, licensed CC0.
-* Ported from
+- Ported from
   [UKDRI/informatics_data_skills](https://github.com/UKDRI/informatics_data_skills)
   @ `7cc3e6e` (`pride/`), © 2026 UK Dementia Research Institute, MIT.

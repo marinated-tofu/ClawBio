@@ -1,8 +1,7 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/contributing/author-journey.md
-description: Step-by-step guide to creating a new ClawBio skill from scratch
+description: "Step-by-step guide to creating a new ClawBio skill from scratch"
 ---
-
 # Author a Skill
 
 This guide walks you through creating a new bioinformatics skill for ClawBio, from initial idea to submitted pull request.
@@ -31,10 +30,10 @@ This creates `skills/my-skill-name/` with template files.
 
 The SKILL.md is the most important file. It encodes the domain decisions a trained scientist would make. Fill in:
 
-* **Frontmatter**: name, version, inputs, outputs, domain tags
-* **Domain Decisions**: thresholds, classification rules, guideline references with DOIs
-* **Safety Rules**: what the skill must never do, when to defer to a human
-* **Agent Boundary**: what the skill does and does not cover
+- **Frontmatter**: name, version, inputs, outputs, domain tags
+- **Domain Decisions**: thresholds, classification rules, guideline references with DOIs
+- **Safety Rules**: what the skill must never do, when to defer to a human
+- **Agent Boundary**: what the skill does and does not cover
 
 See the [SKILL.md specification](/reference/skillmd-spec) for the full schema.
 
@@ -42,9 +41,9 @@ See the [SKILL.md specification](/reference/skillmd-spec) for the full schema.
 
 Create synthetic or public-domain test data in `demo/`. Requirements:
 
-* Must not contain real patient data
-* Should be small enough to run in under 30 seconds
-* Should exercise all major code paths
+- Must not contain real patient data
+- Should be small enough to run in under 30 seconds
+- Should exercise all major code paths
 
 ## Step 4 — Implement
 
@@ -90,7 +89,7 @@ Then open a pull request at [github.com/ClawBio/ClawBio](https://github.com/Claw
 
 ## Tips
 
-* Start with SKILL.md — the domain decisions are harder and more valuable than the code
-* Reference authoritative guidelines (CPIC, ACMG, EDAM) with DOIs where possible
-* Keep demo data small and deterministic
-* Look at [PharmGx Reporter](/skills/pharmgx-reporter) as a reference implementation
+- Start with SKILL.md — the domain decisions are harder and more valuable than the code
+- Reference authoritative guidelines (CPIC, ACMG, EDAM) with DOIs where possible
+- Keep demo data small and deterministic
+- Look at [PharmGx Reporter](/skills/pharmgx-reporter) as a reference implementation

@@ -1,15 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/geo-fetch.md
-description: >-
-  Query metadata and download data from the NCBI Gene Expression Omnibus (GEO).
-  Works with GEO accessions (GSE series, GSM samples, GPL platforms, GDS
-  datasets) to search GEO DataSets, fetch series and sample metadata, list and
-  download series matrix / SOFT / MINiML / supplementary files, fetch the SRA
-  Run Selector files, and emit a standardised metadata.tsv plus a pipeline-ready
-  nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv.
+description: "Query metadata and download data from the NCBI Gene Expression Omnibus (GEO). Works with GEO accessions (GSE series, GSM samples, GPL platforms, GDS datasets) to search GEO DataSets, fetch series and sample metadata, list and download series matrix / SOFT / MINiML / supplementary files, fetch the SRA Run Selector files, and emit a standardised metadata.tsv plus a pipeline-ready nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv."
 ---
-
-# GEO Fetch&#x20;
+# GEO Fetch 
 
 > Query metadata and download data from the NCBI Gene Expression Omnibus (GEO). Works with GEO accessions (GSE series, GSM samples, GPL platforms, GDS datasets) to search GEO DataSets, fetch series and sample metadata, list and download series matrix / SOFT / MINiML / supplementary files, fetch the SRA Run Selector files, and emit a standardised metadata.tsv plus a pipeline-ready nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv.
 
@@ -36,37 +29,35 @@ pipeline can consume directly.
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "GEO", "Gene Expression Omnibus"
-* "GSE30720", "GSM762080", "GPL11221", "GDS..."
-* "get the series matrix for this accession"
-* "what samples are in this GEO series"
-* "build a samplesheet for nf-core/rnaseq from this GSE"
-* "give me the SraRunTable / SRR_Acc_List for this series"
-* "search GEO for \<topic>"
+- "GEO", "Gene Expression Omnibus"
+- "GSE30720", "GSM762080", "GPL11221", "GDS..."
+- "get the series matrix for this accession"
+- "what samples are in this GEO series"
+- "build a samplesheet for nf-core/rnaseq from this GSE"
+- "give me the SraRunTable / SRR_Acc_List for this series"
+- "search GEO for &lt;topic>"
 
 **Do NOT fire when:**
-
-* The accession is `E-GEOD-*`. That is ArrayExpress's mirror of a GEO series —
+- The accession is `E-GEOD-*`. That is ArrayExpress's mirror of a GEO series —
   route to `arrayexpress-fetch` if the MAGE-TAB view is wanted, or translate to
   the `GSE` and use this skill.
-* The accession belongs to ENA (`PRJEB`, `ERR`), PRIDE (`PXD`) or BioStudies
+- The accession belongs to ENA (`PRJEB`, `ERR`), PRIDE (`PXD`) or BioStudies
   (`S-BSST`) — route to the matching skill.
-* The user has a DOI or PubMed ID rather than an accession — route to
+- The user has a DOI or PubMed ID rather than an accession — route to
   `article-data-fetcher`.
 
 ## Why This Exists
 
-* **Without it**: you click through GEO, hand-copy GSM ids, chase the series to
+- **Without it**: you click through GEO, hand-copy GSM ids, chase the series to
   its SRA project, then reshape the sample characteristics into whatever column
   names your pipeline expects — differently for every series.
-* **With it**: one command returns a **standardised `metadata.tsv`** whose core
+- **With it**: one command returns a **standardised `metadata.tsv`** whose core
   columns are identical across every ClawBio archive skill, and a
   **pipeline-ready `samplesheet.csv`** already matching the nf-core/rnaseq or
   nf-core/scrnaseq column contract — so the output can be handed straight to a
   pipeline rather than needing a bespoke parsing step each time. It also emits a
   runnable download script for the FASTQs it resolved.
-* **Why ClawBio**: GEO sample characteristics are free text with no schema. The
+- **Why ClawBio**: GEO sample characteristics are free text with no schema. The
   mapping rules, the null markers and the read-pairing logic are fixed and
   inspectable, not re-derived per series by a model. That is what makes a
   samplesheet safe to run a pipeline on.
@@ -184,23 +175,22 @@ producing a 42-sample metadata table and samplesheet.
    its own column so nothing is lost.
 
 **Key parameters**
-
-* Core columns: `sample, replicate, species, sex, age, condition, genotype, treatment, tissue`
-* Missing value token: `NA`
-* Samplesheet columns: `sample,fastq_1,fastq_2` (scrna) plus `strandedness` (bulk)
-* Default strandedness: `auto` — leave it there unless the record states the
+- Core columns: `sample, replicate, species, sex, age, condition, genotype, treatment, tissue`
+- Missing value token: `NA`
+- Samplesheet columns: `sample,fastq_1,fastq_2` (scrna) plus `strandedness` (bulk)
+- Default strandedness: `auto` — leave it there unless the record states the
   library chemistry. dUTP second-strand marking (TruSeq Stranded mRNA) is
   `reverse`; Lexogen QuantSeq 3′ FWD is `forward`; non-directional kits are
   `unstranded`. "Stranded" alone does not give the direction, and a wrong
   explicit value is worse than `auto`.
-* Credentials: `NCBI_EMAIL`, `NCBI_API_KEY` — only with `--use-ncbi-credentials`
+- Credentials: `NCBI_EMAIL`, `NCBI_API_KEY` — only with `--use-ncbi-credentials`
 
 ## Example Queries
 
-* "Get the metadata for GSE30720"
-* "Build an nf-core/rnaseq samplesheet for this GEO series"
-* "List the supplementary files for this series"
-* "Give me the SRR accession list for this GSE"
+- "Get the metadata for GSE30720"
+- "Build an nf-core/rnaseq samplesheet for this GEO series"
+- "List the supplementary files for this series"
+- "Give me the SRR accession list for this GSE"
 
 ## Example Output
 
@@ -244,7 +234,7 @@ download script; `sbatch` if it is submitted.
 
 ## Gotchas
 
-* **Gotcha 1**: You will want to trust the `_1`/`_2` filename heuristic for a
+- **Gotcha 1**: You will want to trust the `_1`/`_2` filename heuristic for a
   10x run. Do not. When the technical reads are separate files it silently
   picks the barcode read and **drops the cDNA read**. Pass `--read-map`: 3 files
   (single index) → `2,3`; 4 files (dual index) → `3,4`. This skill has no
@@ -257,29 +247,29 @@ download script; `sbatch` if it is submitted.
   for it yet, so do not promise one: use `--command runtable` here to write
   `SRR_Acc_List.txt`, then run sra-tools directly —
   `prefetch --option-file SRR_Acc_List.txt` followed by
-  `fasterq-dump --split-files <SRR>`.
-* **Gotcha 2**: Not every GEO series is mirrored to ENA. Recent submissions
+  `fasterq-dump --split-files `.
+- **Gotcha 2**: Not every GEO series is mirrored to ENA. Recent submissions
   frequently are not, and `samplesheet` then fails with "No public FASTQ found"
   even though the series exists and `metadata` works. That is accurate, not a
   bug. Do not invent links. Use `--command runtable` to get `SRR_Acc_List.txt`
   and fetch from SRA with sra-tools (`prefetch` + `fasterq-dump`).
-* **Gotcha 3**: You will want to set `NCBI_EMAIL` and `NCBI_API_KEY` and expect
+- **Gotcha 3**: You will want to set `NCBI_EMAIL` and `NCBI_API_KEY` and expect
   higher rate limits. They are **read but never sent** unless
   `--use-ncbi-credentials` is passed. Presence of an environment variable is
   not consent. Without the flag, stay under ~3 requests/second.
-* **Gotcha 4**: `metadata-table` fetches **one SOFT record per sample**, so a
+- **Gotcha 4**: `metadata-table` fetches **one SOFT record per sample**, so a
   700-sample series is 700 requests. Check `n_samples` from `metadata` first
   and warn the user before running it on a large series.
-* **Gotcha 5**: Upstream's `runtable --out` defaulted to `.`, the working
+- **Gotcha 5**: Upstream's `runtable --out` defaulted to `.`, the working
   directory. Here it resolves under `--output`, into `runtable/`. Do not
   reintroduce the cwd default.
-* **Gotcha 6**: `download-script` **writes a script and downloads nothing**.
+- **Gotcha 6**: `download-script` **writes a script and downloads nothing**.
   Never run or submit it without telling the user the file count and total size
   first. Note the FASTQ URLs it writes point at `ftp.sra.ebi.ac.uk`, not at
   NCBI — this skill reads run metadata from ENA. So the script can fail on a
   network where this skill itself worked fine, because the hosts differ. If it
   does, check that host is allowlisted before assuming a bad accession.
-* **Gotcha 7**: You will want to call a finished `download` "integrity-checked"
+- **Gotcha 7**: You will want to call a finished `download` "integrity-checked"
   or "MD5-verified". Do not. GEO publishes **no checksums**: no md5 files, and
   no ETag or Content-MD5 headers. What `download` verifies is **size**: every
   file against its `Content-Length`, and `GSE…_RAW.tar` against the size in
@@ -290,17 +280,17 @@ download script; `sbatch` if it is submitted.
 
 ## Safety
 
-* **Local-first**: no user genetic data is ever transmitted. This skill sends a
+- **Local-first**: no user genetic data is ever transmitted. This skill sends a
   public accession or the search phrase you typed to `eutils.ncbi.nlm.nih.gov`,
   `www.ncbi.nlm.nih.gov`, `ftp.ncbi.nlm.nih.gov` and `www.ebi.ac.uk`, and receives public archive data.
   Nothing of yours leaves the machine, satisfying ClawBio Safety Rule 1 by
   construction. See [docs/data-handling.md](../../docs/data-handling.md).
-* **Credentials**: `NCBI_EMAIL` and `NCBI_API_KEY` are sent **only** with
+- **Credentials**: `NCBI_EMAIL` and `NCBI_API_KEY` are sent **only** with
   `--use-ncbi-credentials`, and `result.json` records whether they were.
-* **Execution is opt-in**: `download-script` only writes a file.
-* **Disclaimer**: every report carries the ClawBio medical disclaimer.
-* **Overwrite**: the skill warns on stderr before overwriting an output directory.
-* **Audit trail**: every run writes `reproducibility/`.
+- **Execution is opt-in**: `download-script` only writes a file.
+- **Disclaimer**: every report carries the ClawBio medical disclaimer.
+- **Overwrite**: the skill warns on stderr before overwriting an output directory.
+- **Audit trail**: every run writes `reproducibility/`.
 
 ## Agent Boundary
 
@@ -316,15 +306,14 @@ submit a generated script without explicit confirmation.
 `GSM`, `GPL`, `GDS`) or an explicit mention of GEO.
 
 **Chaining partners**:
-
-* **sra-tools** (external, not a ClawBio skill): `--command runtable` writes
+- **sra-tools** (external, not a ClawBio skill): `--command runtable` writes
   the `SRR_Acc_List.txt` that `prefetch` and `fasterq-dump` consume. This is
   the route for 10x/Chromium reads and for series not mirrored to ENA.
-* `ena-fetch`: this skill queries ENA for FASTQ links, so the two agree.
-* `nfcore-rnaseq-wrapper` / `nfcore-scrnaseq-wrapper`: the natural consumers of
+- `ena-fetch`: this skill queries ENA for FASTQ links, so the two agree.
+- `nfcore-rnaseq-wrapper` / `nfcore-scrnaseq-wrapper`: the natural consumers of
   the `samplesheet.csv` this skill writes.
-* `rnaseq-de`: downstream differential expression once counts exist.
-* `article-data-fetcher`: **upstream producer.** It resolves a DOI or PMID to
+- `rnaseq-de`: downstream differential expression once counts exist.
+- `article-data-fetcher`: **upstream producer.** It resolves a DOI or PMID to
   the repository accessions a paper deposited, GEO among them. When the user
   starts from a paper rather than an accession, run it first and hand the
   accessions here. It downloads files and writes a `manifest.json`, but it
@@ -334,33 +323,33 @@ submit a generated script without explicit confirmation.
 
 ## Maintenance
 
-* **Update trigger**: when an archive host changes an endpoint this skill calls.
+- **Update trigger**: when an archive host changes an endpoint this skill calls.
   Not on a calendar — a fixed cadence either fires when nothing has changed or
   misses a break the week after it lands. The staleness signals below are the
   trigger.
-* **How a break surfaces**: from a live call, not from CI. The demo and the tests
+- **How a break surfaces**: from a live call, not from CI. The demo and the tests
   run offline from committed fixtures, so they stay green after an endpoint
   changes. Treat an unexpected HTTP error or an empty result on a real accession
   as the signal, then re-check the fixtures against the live API.
-* **Staleness signals**: `esummary` field names changing; the GEO FTP sharding
+- **Staleness signals**: `esummary` field names changing; the GEO FTP sharding
   scheme changing; NCBI tightening unauthenticated rate limits; nf-core
   changing its samplesheet column contract.
-* **Known debt**: the harmonisation and read-pairing helpers are duplicated
+- **Known debt**: the harmonisation and read-pairing helpers are duplicated
   across the archive skills rather than shared, deliberately, so each stays
   easy to re-sync with upstream. Factor them out only if upstream does.
-* **Deprecation**: if NCBI ships an official GEO client covering these
+- **Deprecation**: if NCBI ships an official GEO client covering these
   commands, wrap it instead of E-utilities.
 
 ## Citations
 
-* [NCBI GEO](https://www.ncbi.nlm.nih.gov/geo/) and
+- [NCBI GEO](https://www.ncbi.nlm.nih.gov/geo/) and
   [E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/); the endpoints used.
-* [ENA Portal API](https://www.ebi.ac.uk/ena/portal/api/); FASTQ link resolution.
-* [nf-core/rnaseq](https://nf-co.re/rnaseq) and
+- [ENA Portal API](https://www.ebi.ac.uk/ena/portal/api/); FASTQ link resolution.
+- [nf-core/rnaseq](https://nf-co.re/rnaseq) and
   [nf-core/scrnaseq](https://nf-co.re/scrnaseq); the samplesheet contracts.
-* Demo fixture: [GSE30720](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE30720),
+- Demo fixture: [GSE30720](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE30720),
   Arabidopsis thaliana seedling RNA-seq; GEO records are public domain.
-* Ported from
+- Ported from
   [UKDRI/informatics_data_skills](https://github.com/UKDRI/informatics_data_skills)
   @ `7cc3e6e` (`geo/`, plus `fastq-download-script/` folded in as
   `download-script`), © 2026 UK Dementia Research Institute, MIT.

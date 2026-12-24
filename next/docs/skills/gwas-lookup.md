@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/gwas-lookup.md
-description: >-
-  Federated variant lookup across 8 genomic databases — GWAS Catalog, Open
-  Targets, PheWeb (UKB, FinnGen, BBJ), GTEx, and more.
+description: "Federated variant lookup across 8 genomic databases — GWAS Catalog, Open Targets, PheWeb (UKB, FinnGen, BBJ), GTEx, and more."
 ---
-
-# GWAS Lookup&#x20;
+# GWAS Lookup 
 
 > Federated variant lookup across 8 genomic databases — GWAS Catalog, Open Targets, PheWeb (UKB, FinnGen, BBJ), GTEx, and more.
 
@@ -22,53 +19,7 @@ description: >-
 | Has tests / demo | yes / yes |
 | Chains with | [clinpgx](/skills/clinpgx), [gwas-prs](/skills/gwas-prs), [lit-synthesizer](/skills/lit-synthesizer) |
 
-## Guide
-
-Query a variant by rsID across nine genomic databases in a single call: GWAS Catalog, ClinVar, gnomAD, GTEx, Open Targets, PheWAS, Biobank Japan, FinnGen, and UK Biobank. Returns unified trait associations, allele frequencies, eQTL data, and clinical significance.
-
-### Quick Demo
-
-```bash
-python3 skills/gwas-lookup/gwas_lookup.py \
-  --demo \
-  --output /tmp/gwas_lookup_demo
-```
-
-### CLI Reference
-
-```bash
-# Look up a single variant
-python3 skills/gwas-lookup/gwas_lookup.py \
-  --rsid rs3798220 \
-  --output <report_dir>
-
-# Skip specific databases
-python3 skills/gwas-lookup/gwas_lookup.py \
-  --rsid rs3798220 \
-  --skip gtex,bbj \
-  --output <report_dir>
-
-# Demo mode (pre-fetched rs3798220)
-python3 skills/gwas-lookup/gwas_lookup.py \
-  --demo \
-  --output /tmp/gwas_lookup_demo
-```
-
-| Argument   | Required | Description                                  |
-| ---------- | -------- | -------------------------------------------- |
-| `--rsid`   | Yes\*     | Variant rsID to query                        |
-| `--output` | Yes      | Output directory for report and tables       |
-| `--skip`   | No       | Comma-separated list of databases to skip    |
-| `--demo`   | No       | Run with pre-fetched demo data for rs3798220 |
-
-\*Not required when using `--demo`.
-
-### Output
-
-* `report.md` -- Unified variant report with cross-database findings
-* `tables/` -- Per-database association tables (CSV)
-* `commands.sh` -- Reproducibility script
-* `checksums.sha256` -- Output verification
+<!--@include: @/.vitepress/parts/skills/gwas-lookup.md-->
 
 ## Skill specification
 
@@ -87,7 +38,7 @@ Inspired by [Sasha Gusev's GWAS Lookup](https://sashagusev.github.io/gwas_lookup
 
 ## Input Formats
 
-* **rsID**: Any valid dbSNP rsID (e.g., rs3798220, rs429358, rs7903146)
+- **rsID**: Any valid dbSNP rsID (e.g., rs3798220, rs429358, rs7903146)
 
 ## Databases Queried
 
@@ -113,10 +64,10 @@ When the user asks to look up a variant:
 
 ## Example Queries
 
-* "Look up rs3798220"
-* "What are the GWAS associations for rs429358?"
-* "Search all databases for variant rs7903146"
-* "GWAS lookup for the LPA missense variant"
+- "Look up rs3798220"
+- "What are the GWAS associations for rs429358?"
+- "Search all databases for variant rs7903146"
+- "GWAS lookup for the LPA missense variant"
 
 ## Output Structure
 
@@ -145,32 +96,28 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* `requests` >= 2.28 (HTTP client)
-* Python 3.10+
+- `requests` >= 2.28 (HTTP client)
+- Python 3.10+
 
 **Optional**:
-
-* `matplotlib` >= 3.5 (figures; skipped gracefully if absent)
+- `matplotlib` >= 3.5 (figures; skipped gracefully if absent)
 
 ## Safety
 
-* All processing is local — genetic data never leaves this machine
-* API queries use only public rsIDs (no patient data transmitted)
-* 24-hour local file cache to reduce API load
-* Graceful degradation: failed APIs produce warnings, not crashes
-* Rate limiting per API to respect server policies
+- All processing is local — genetic data never leaves this machine
+- API queries use only public rsIDs (no patient data transmitted)
+- 24-hour local file cache to reduce API load
+- Graceful degradation: failed APIs produce warnings, not crashes
+- Rate limiting per API to respect server policies
 
 ## Integration with Bio Orchestrator
 
 This skill is invoked by the Bio Orchestrator when:
-
-* User mentions "GWAS lookup", "variant lookup", "rsID search"
-* User provides an rsID and asks about associations, PheWAS, or eQTLs
-* Query contains keywords: "gwas lookup", "variant search", "rs lookup"
+- User mentions "GWAS lookup", "variant lookup", "rsID search"
+- User provides an rsID and asks about associations, PheWAS, or eQTLs
+- Query contains keywords: "gwas lookup", "variant search", "rs lookup"
 
 It can be chained with:
-
-* `clinpgx`: Look up pharmacogenomic data for genes near the variant
-* `gwas-prs`: If the variant is part of a polygenic score, calculate PRS
-* `lit-synthesizer`: Find publications about the variant's associated traits
+- `clinpgx`: Look up pharmacogenomic data for genes near the variant
+- `gwas-prs`: If the variant is part of a polygenic score, calculate PRS
+- `lit-synthesizer`: Find publications about the variant's associated traits

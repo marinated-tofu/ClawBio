@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/multiqc-reporter.md
-description: >-
-  Aggregates QC reports from any bioinformatics tool outputs (FastQC, fastp,
-  STAR, Picard, samtools, etc.) into a single MultiQC HTML report plus a ClawBio
-  markdown summary with per-sample QC metrics.
+description: "Aggregates QC reports from any bioinformatics tool outputs (FastQC, fastp, STAR, Picard, samtools, etc.) into a single MultiQC HTML report plus a ClawBio markdown summary with per-sample QC metrics."
 ---
-
-# MultiQC&#x20;
+# MultiQC 
 
 > Aggregates QC reports from any bioinformatics tool outputs (FastQC, fastp, STAR, Picard, samtools, etc.) into a single MultiQC HTML report plus a ClawBio markdown summary with per-sample QC metrics.
 
@@ -30,27 +26,25 @@ bioinformatics QC reports across samples and tools into a single summary.
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "run multiqc on these outputs"
-* "aggregate my QC reports"
-* "combine FastQC results across samples"
-* "generate a multi-sample QC report"
-* "run multiqc"
-* "QC summary across samples"
-* "multiqc report"
-* "show me QC for all my samples"
+- "run multiqc on these outputs"
+- "aggregate my QC reports"
+- "combine FastQC results across samples"
+- "generate a multi-sample QC report"
+- "run multiqc"
+- "QC summary across samples"
+- "multiqc report"
+- "show me QC for all my samples"
 
 **Do NOT fire when:**
-
-* The user wants to run FastQC, fastp, or STAR themselves — route to `seq-wrangler`
-* The user wants differential expression QC — route to `rnaseq-de`
-* The user wants single-cell QC — route to `scrna-orchestrator`
+- The user wants to run FastQC, fastp, or STAR themselves — route to `seq-wrangler`
+- The user wants differential expression QC — route to `rnaseq-de`
+- The user wants single-cell QC — route to `scrna-orchestrator`
 
 ## Why This Exists
 
-* **Without it**: Users must manually inspect per-tool, per-sample QC outputs across many files, missing cross-sample patterns
-* **With it**: One command aggregates all tool outputs into a single interactive HTML report and a `report.md` table of per-sample metrics
-* **Why ClawBio**: Adds a structured `report.md` extracted from MultiQC's JSON data, chainable with other skills
+- **Without it**: Users must manually inspect per-tool, per-sample QC outputs across many files, missing cross-sample patterns
+- **With it**: One command aggregates all tool outputs into a single interactive HTML report and a `report.md` table of per-sample metrics
+- **Why ClawBio**: Adds a structured `report.md` extracted from MultiQC's JSON data, chainable with other skills
 
 ## Core Capabilities
 
@@ -101,10 +95,10 @@ python skills/multiqc-reporter/multiqc_reporter.py --demo --output /tmp/multiqc_
 
 ## Example Queries
 
-* "Run MultiQC on my FastQC output directory"
-* "Aggregate QC for all samples in /data/qc_outputs/"
-* "Give me a multi-sample QC report"
-* "Show me a demo of the MultiQC skill"
+- "Run MultiQC on my FastQC output directory"
+- "Aggregate QC for all samples in /data/qc_outputs/"
+- "Give me a multi-sample QC report"
+- "Show me a demo of the MultiQC skill"
 
 ## Example Output
 
@@ -156,27 +150,25 @@ output_dir/
 ## Dependencies
 
 **External binary** (not a Python package import):
-
-* `multiqc >= 1.20`; install with `pip install multiqc`
+- `multiqc >= 1.20`; install with `pip install multiqc`
 
 **Python** (repo-local `clawbio` package for reproducibility helpers):
-
-* `subprocess`, `json`, `shutil`, `argparse`, `tempfile`, `math`
-* `clawbio.common.reproducibility` — `commands.sh`, `environment.yml`, `checksums.sha256`
+- `subprocess`, `json`, `shutil`, `argparse`, `tempfile`, `math`
+- `clawbio.common.reproducibility` — `commands.sh`, `environment.yml`, `checksums.sha256`
 
 ## Gotchas
 
-* **You will want to parse tool-specific files directly.** Do not. MultiQC's auto-detection handles this; let it do its job. Parsing FastQC text yourself will miss 99 other supported tools.
-* **`report_general_stats_data` metric keys are already short** (e.g. `percent_duplicates`, `percent_gc`) — no further processing needed. If the table looks empty, check that `multiqc_data/multiqc_data.json` exists and that `report_general_stats_data` is non-empty.
-* **`--demo` creates files in a `tempfile.TemporaryDirectory` that is deleted after `run_multiqc` returns.** MultiQC has already written its outputs to `--output` by then, so nothing is lost. Don't move the `with` block boundary.
-* **MultiQC exits 0 even if it found no recognised files** — it just produces an empty report. The skill does not treat this as an error; the user will see an empty table in `report.md` and an HTML report noting no modules were found.
-* **Static PNG/SVG/PDF plots are not produced by this skill** — it never passes MultiQC `--export`. Interactive plots remain in `multiqc_report.html`; for slide decks, run `multiqc` yourself with `--export` or export figures from the browser.
+- **You will want to parse tool-specific files directly.** Do not. MultiQC's auto-detection handles this; let it do its job. Parsing FastQC text yourself will miss 99 other supported tools.
+- **`report_general_stats_data` metric keys are already short** (e.g. `percent_duplicates`, `percent_gc`) — no further processing needed. If the table looks empty, check that `multiqc_data/multiqc_data.json` exists and that `report_general_stats_data` is non-empty.
+- **`--demo` creates files in a `tempfile.TemporaryDirectory` that is deleted after `run_multiqc` returns.** MultiQC has already written its outputs to `--output` by then, so nothing is lost. Don't move the `with` block boundary.
+- **MultiQC exits 0 even if it found no recognised files** — it just produces an empty report. The skill does not treat this as an error; the user will see an empty table in `report.md` and an HTML report noting no modules were found.
+- **Static PNG/SVG/PDF plots are not produced by this skill** — it never passes MultiQC `--export`. Interactive plots remain in `multiqc_report.html`; for slide decks, run `multiqc` yourself with `--export` or export figures from the browser.
 
 ## Safety
 
-* **Local-first**: All processing is local; no data is uploaded
-* **Disclaimer**: Every `report.md` includes the ClawBio medical disclaimer
-* **No hallucinated metrics**: All values in the table come directly from `multiqc_data/multiqc_data.json`
+- **Local-first**: All processing is local; no data is uploaded
+- **Disclaimer**: Every `report.md` includes the ClawBio medical disclaimer
+- **No hallucinated metrics**: All values in the table come directly from `multiqc_data/multiqc_data.json`
 
 ## Agent Boundary
 
@@ -186,23 +178,21 @@ The agent must NOT invent QC thresholds or interpret pass/warn/fail beyond what 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: the orchestrator routes here when:
-
-* User mentions "multiqc", "aggregate QC", "multi-sample QC report"
-* Output directory from seq-wrangler, rnaseq-de, or scrna-orchestrator is provided alongside a request to summarise QC
+- User mentions "multiqc", "aggregate QC", "multi-sample QC report"
+- Output directory from seq-wrangler, rnaseq-de, or scrna-orchestrator is provided alongside a request to summarise QC
 
 **Chaining partners**:
-
-* `seq-wrangler`: produces FastQC/fastp/BAM stats directories → feed into multiqc
-* `rnaseq-de`: STAR/HISAT2 alignment logs → feed into multiqc for alignment QC
-* `scrna-orchestrator`: STARsolo per-sample QC dirs → feed into multiqc
-* `repro-enforcer`: folds the `reproducibility/` trio into pipeline-wide bundles
+- `seq-wrangler`: produces FastQC/fastp/BAM stats directories → feed into multiqc
+- `rnaseq-de`: STAR/HISAT2 alignment logs → feed into multiqc for alignment QC
+- `scrna-orchestrator`: STARsolo per-sample QC dirs → feed into multiqc
+- `repro-enforcer`: folds the `reproducibility/` trio into pipeline-wide bundles
 
 ## Maintenance
 
-* **Review cadence**: Re-evaluate when MultiQC releases a major version (check `multiqc --version`)
-* **Staleness signals**: If per-sample tables are empty after a MultiQC upgrade, check whether `report_general_stats_data` still exists in `multiqc_data.json`
-* **Deprecation**: Archive to `skills/_deprecated/` if MultiQC adds a native ClawBio integration
+- **Review cadence**: Re-evaluate when MultiQC releases a major version (check `multiqc --version`)
+- **Staleness signals**: If per-sample tables are empty after a MultiQC upgrade, check whether `report_general_stats_data` still exists in `multiqc_data.json`
+- **Deprecation**: Archive to `skills/_deprecated/` if MultiQC adds a native ClawBio integration
 
 ## Citations
 
-* Ewels P, Magnusson M, Lundin S, Käller M. MultiQC: Summarize analysis results for multiple tools and samples in a single report. *Bioinformatics* (2016). https://doi.org/10.1093/bioinformatics/btw354
+- Ewels P, Magnusson M, Lundin S, Käller M. MultiQC: Summarize analysis results for multiple tools and samples in a single report. *Bioinformatics* (2016). https://doi.org/10.1093/bioinformatics/btw354

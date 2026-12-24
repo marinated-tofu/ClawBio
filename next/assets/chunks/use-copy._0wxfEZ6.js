@@ -1,1 +1,0 @@
-import{Ct as e,qt as t}from"./framework.BRJokBdC.js";function n(n){let r=t(!1),i;return e(()=>{clearTimeout(i)}),{copied:r,copy:async function(e){try{await navigator.clipboard.writeText(e)}catch{return!1}return r.value=!0,clearTimeout(i),i=setTimeout(()=>{r.value=!1},n),!0}}}export{n as t};

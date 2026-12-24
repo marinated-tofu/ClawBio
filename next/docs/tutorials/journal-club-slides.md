@@ -1,27 +1,24 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/journal-club-slides.md
-description: >-
-  Create presentations from papers — feed a PDF to an agent and get a slide
-  deck.
+description: "Create presentations from papers — feed a PDF to an agent and get a slide deck."
 ---
-
 # Journal Club Slides
 
 Automated Presentations: From Papers to PowerPoint
 
-&#x20;
+ 
 
 This tutorial shows how to use an AI coding agent to create a PowerPoint presentation from a scientific paper.
 
-[Watch the video tutorial](https://www.youtube.com/watch?v=V6p3ArpIOQo){.md-button}
+[Watch the video tutorial](https://www.youtube.com/watch?v=V6p3ArpIOQo)
 
-***
+---
 
 ## What You'll Learn
 
-* How to summarise scientific papers into presentations
-* How to include figures and key takeaways
-* How to format slides for journal club
+- How to summarise scientific papers into presentations
+- How to include figures and key takeaways
+- How to format slides for journal club
 
 ## Steps
 
@@ -51,13 +48,13 @@ What changes in the prompt or in `Plan` mode would you add to make a better outp
 
 Some ideas:
 
-* Ask for specific slide templates or layouts
-* Request speaker notes for each slide
-* Specify the audience level (beginner, advanced, etc.)
-* Ask for a consistent colour scheme or theme
-* Request more detailed figure annotations
+- Ask for specific slide templates or layouts
+- Request speaker notes for each slide
+- Specify the audience level (beginner, advanced, etc.)
+- Ask for a consistent colour scheme or theme
+- Request more detailed figure annotations
 
-***
+---
 
 ## Advanced: Getting Skills with APM
 

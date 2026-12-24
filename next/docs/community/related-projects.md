@@ -1,17 +1,14 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/community/related-projects.md
-description: >-
-  Biology and biomedical AI agent skill projects across GitHub, beside ClawBio,
-  with their readiness for OpenClaw.
+description: "Biology and biomedical AI agent skill projects across GitHub, beside ClawBio, with their readiness for OpenClaw."
 ---
-
 # Related projects
 
 Curated biology & biomedical AI agent skills from across GitHub. ClawBio's own skills are in the [skill catalogue](/skills/).
 
 Readiness for the OpenClaw ecosystem:  SKILL.md + OpenClaw frontmatter ·  SKILL.md but missing metadata ·  Needs adaptation
 
-## Repositories {#repositories}
+## Repositories
 
 | Repository                                                                                                      | Description                                                                                                                                                  | Skills |                                                      Stars |                                                      Forks | OpenClaw ready                          | Domain                                      |
 | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -----: | ---------------------------------------------------------: | ---------------------------------------------------------: | --------------------------------------- | ------------------------------------------- |
@@ -22,62 +19,62 @@ Readiness for the OpenClaw ecosystem:  SKILL.md + OpenClaw frontmatter ·  SKILL
 | [BioClaw](https://github.com/Runchuan-BU/BioClaw) · Stanford / Princeton                                        | AI-powered bioinformatics assistant from Stanford/Princeton. NanoClaw architecture with BLAST, BWA, PyMOL, FastQC. Accessible via WhatsApp.                  |      8 |                         {{ stars('Runchuan-BU/BioClaw') }} |                         {{ forks('Runchuan-BU/BioClaw') }} |  | BLAST, BWA, PyMOL, FastQC                   |
 | [Biomni](https://github.com/snap-stanford/Biomni) · Stanford SNAP                                               | General-purpose biomedical AI agent from Stanford SNAP. 105 software tools + 150 specialized bio tools + 59 databases. CRISPR, GWAS, rare disease diagnosis. |    314 |                        {{ stars('snap-stanford/Biomni') }} |                        {{ forks('snap-stanford/Biomni') }} |   | CRISPR, GWAS, ADMET, rare disease           |
 
-## Readiness checklists {#checklists}
+## Readiness checklists
 
 Each project's readiness checklist: ✓ has it, ~ in part, — missing.
 
-### bioSkills&#x20;
+### bioSkills 
 
-* ✓ SKILL.md with methodology
-* ✓ Structured for AI agents
-* ✓ Code patterns & best practices
-* \~ OpenClaw frontmatter (varies)
-* — No Python CLI scripts
-* — No test suites
+- ✓ SKILL.md with methodology
+- ✓ Structured for AI agents
+- ✓ Code patterns & best practices
+- ~ OpenClaw frontmatter (varies)
+- — No Python CLI scripts
+- — No test suites
 
-### OpenClaw-Medical-Skills&#x20;
+### OpenClaw-Medical-Skills 
 
-* ✓ SKILL.md format
-* ✓ OpenClaw-compatible
-* ✓ Categorized skill directory
-* \~ Quality varies (869 entries)
-* — Methodology-only (no scripts)
+- ✓ SKILL.md format
+- ✓ OpenClaw-compatible
+- ✓ Categorized skill directory
+- ~ Quality varies (869 entries)
+- — Methodology-only (no scripts)
 
-### LabClaw&#x20;
+### LabClaw 
 
-* ✓ SKILL.md structured format
-* ✓ OpenClaw-compatible metadata
-* ✓ Modular skill directory
-* ✓ When/how/output guidance
-* — No CLI scripts (methodology-only)
+- ✓ SKILL.md structured format
+- ✓ OpenClaw-compatible metadata
+- ✓ Modular skill directory
+- ✓ When/how/output guidance
+- — No CLI scripts (methodology-only)
 
-### claude-scientific-skills&#x20;
+### claude-scientific-skills 
 
-* ✓ SKILL.md files present
-* \~ Custom format (not full OpenClaw)
-* ✓ Database API patterns
-* ✓ MCP server integration
-* — Missing openclaw.metadata block
-* — No trigger_keywords
+- ✓ SKILL.md files present
+- ~ Custom format (not full OpenClaw)
+- ✓ Database API patterns
+- ✓ MCP server integration
+- — Missing openclaw.metadata block
+- — No trigger_keywords
 
-### BioClaw&#x20;
+### BioClaw 
 
-* ✓ Built on OpenClaw ecosystem
-* \~ Container-based skills
-* — Not standard SKILL.md format
-* — No OpenClaw metadata block
-* — WhatsApp-only interface
+- ✓ Built on OpenClaw ecosystem
+- ~ Container-based skills
+- — Not standard SKILL.md format
+- — No OpenClaw metadata block
+- — WhatsApp-only interface
 
-### Biomni&#x20;
+### Biomni 
 
-* ✓ Comprehensive tool library
-* ✓ Research-grade evaluation
-* — Custom Python framework
-* — No SKILL.md files
-* — No OpenClaw integration
-* — Needs full adaptation
+- ✓ Comprehensive tool library
+- ✓ Research-grade evaluation
+- — Custom Python framework
+- — No SKILL.md files
+- — No OpenClaw integration
+- — Needs full adaptation
 
-***
+---
 
 Data sourced from GitHub · March 2026 · descriptions, skill counts and checklists. Stars and forks: {{ data.source }}. Sources: [ClawHub Registry](https://github.com/openclaw/clawhub).
 

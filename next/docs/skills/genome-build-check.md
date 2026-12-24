@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/genome-build-check.md
-description: >-
-  Tell whether a human VCF is on GRCh37 or GRCh38 from its contig lengths,
-  positions and header text, show the evidence, and refuse to guess when it is
-  missing or contradictory.
+description: "Tell whether a human VCF is on GRCh37 or GRCh38 from its contig lengths, positions and header text, show the evidence, and refuse to guess when it is missing or contradictory."
 ---
-
-# Genome Build Check&#x20;
+# Genome Build Check 
 
 > Tell whether a human VCF is on GRCh37 or GRCh38 from its contig lengths, positions and header text, show the evidence, and refuse to guess when it is missing or contradictory.
 
@@ -30,15 +26,13 @@ You are **Genome Build Check**, a ClawBio agent that reports which human referen
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "which genome build is this VCF?"
-* "is this GRCh37 or GRCh38?" / "hg19 or hg38?"
-* "check the reference build before annotating"
+- "which genome build is this VCF?"
+- "is this GRCh37 or GRCh38?" / "hg19 or hg38?"
+- "check the reference build before annotating"
 
 **Do NOT fire when:**
-
-* The user wants coordinates converted (liftover). This skill converts nothing.
-* The input is not a human VCF.
+- The user wants coordinates converted (liftover). This skill converts nothing.
+- The input is not a human VCF.
 
 ## Why This Exists
 
@@ -66,9 +60,9 @@ One task: name the build of a human VCF, or say it cannot.
 | Lengths match one build but a position is past its chromosome end, or header text names the other | `conflicting` |
 | No length matches either build (including no `##contig` lines) | `indeterminate` |
 
-* A position past a chromosome end (more than length + 1) rules that build out. It never proves the other one.
-* Header text is supporting evidence only; it never produces a call by itself.
-* Mitochondrial contigs and scaffolds are ignored.
+- A position past a chromosome end (more than length + 1) rules that build out. It never proves the other one.
+- Header text is supporting evidence only; it never produces a call by itself.
+- Mitochondrial contigs and scaffolds are ignored.
 
 ## CLI Reference
 
@@ -102,18 +96,18 @@ output_directory/
 
 ## Gotchas
 
-* You will want to call a build from `##reference=...GRCh37.fa`. Do not: header text is often stale after
+- You will want to call a build from `##reference=...GRCh37.fa`. Do not: header text is often stale after
   re-processing. Without matching lengths the answer is `indeterminate`.
-* You will want to call GRCh37 because a position rules out GRCh38. Do not: other assemblies exist.
-* You will want to read a `GRCh37`/`GRCh38` verdict as proof the variants are correct. It is not: REF alleles
+- You will want to call GRCh37 because a position rules out GRCh38. Do not: other assemblies exist.
+- You will want to read a `GRCh37`/`GRCh38` verdict as proof the variants are correct. It is not: REF alleles
   are not checked against a FASTA, so a file lifted over with an old header can pass.
-* Many sites-only or hand-made VCFs have no `##contig` lines and will be `indeterminate`. That is intended.
+- Many sites-only or hand-made VCFs have no `##contig` lines and will be `indeterminate`. That is intended.
 
 ## Safety
 
-* Local only: no network access, nothing uploaded.
-* Every report carries the ClawBio disclaimer: a research tool, not a medical device.
-* Use public or synthetic data for demos.
+- Local only: no network access, nothing uploaded.
+- Every report carries the ClawBio disclaimer: a research tool, not a medical device.
+- Use public or synthetic data for demos.
 
 ## Agent Boundary
 
@@ -131,6 +125,6 @@ Re-check if a new human assembly comes into common use (for example T2T-CHM13, c
 
 ## Citations
 
-* [UCSC hg19 chrom.sizes](https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes), downloaded 2026-12-06
-* [UCSC hg38 chrom.sizes](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes), downloaded 2026-12-06
-* [VCF 4.2 specification](https://samtools.github.io/hts-specs/VCFv4.2.pdf): telomeric positions
+- [UCSC hg19 chrom.sizes](https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes), downloaded 2026-12-06
+- [UCSC hg38 chrom.sizes](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes), downloaded 2026-12-06
+- [VCF 4.2 specification](https://samtools.github.io/hts-specs/VCFv4.2.pdf): telomeric positions

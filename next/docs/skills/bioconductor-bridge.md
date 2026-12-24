@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/bioconductor-bridge.md
-description: >-
-  Bioconductor package discovery, workflow recommendation, setup inspection, and
-  starter code generation grounded in official Bioconductor containers and
-  BiocManager.
+description: "Bioconductor package discovery, workflow recommendation, setup inspection, and starter code generation grounded in official Bioconductor containers and BiocManager."
 ---
-
-# Bioconductor Bridge&#x20;
+# Bioconductor Bridge 
 
 > Bioconductor package discovery, workflow recommendation, setup inspection, and starter code generation grounded in official Bioconductor containers and BiocManager.
 
@@ -32,9 +28,9 @@ You are **Bioconductor Bridge**, a specialised ClawBio agent for navigating offi
 
 Bioconductor is one of the most important bioinformatics software ecosystems, but it is difficult to approach if the user knows the assay or biological task and not the exact package names, object classes, or installation path.
 
-* **Without it**: Users guess at packages, mix incompatible object systems, or lose time on BiocManager and version compatibility issues.
-* **With it**: ClawBio can recommend packages, suggest a fixed workflow, verify local setup, and emit starter R scripts grounded in official Bioconductor conventions.
-* **Why ClawBio**: The bridge is deterministic at the workflow level, but it searches current Bioconductor metadata live and can rerank candidate packages against live package documentation instead of relying on stale bundled package data.
+- **Without it**: Users guess at packages, mix incompatible object systems, or lose time on BiocManager and version compatibility issues.
+- **With it**: ClawBio can recommend packages, suggest a fixed workflow, verify local setup, and emit starter R scripts grounded in official Bioconductor conventions.
+- **Why ClawBio**: The bridge is deterministic at the workflow level, but it searches current Bioconductor metadata live and can rerank candidate packages against live package documentation instead of relying on stale bundled package data.
 
 ## Core Capabilities
 
@@ -111,49 +107,47 @@ python clawbio.py run bioc --demo
 ```
 
 Expected output:
-
-* `report.md` with a bulk RNA-seq recommendation walkthrough
-* `result.json` containing structured recommendations and setup status
-* reproducibility bundle including `install_packages.R`, `starter_workflow.R`, and `sessionInfo.txt`
+- `report.md` with a bulk RNA-seq recommendation walkthrough
+- `result.json` containing structured recommendations and setup status
+- reproducibility bundle including `install_packages.R`, `starter_workflow.R`, and `sessionInfo.txt`
 
 ## Algorithm / Methodology
 
 1. **Live metadata first**: Use `BiocManager` plus the official Bioconductor `VIEWS` indexes at runtime rather than a committed local package catalog.
 2. **Infer domain**: Match query and file hints against supported domains:
-   * bulk RNA-seq
-   * single-cell
-   * genomic ranges
-   * variant annotation
-   * enrichment
-   * methylation
-   * resource hubs
-   * visualization
+   - bulk RNA-seq
+   - single-cell
+   - genomic ranges
+   - variant annotation
+   - enrichment
+   - methylation
+   - resource hubs
+   - visualization
 3. **Score packages**:
-   * exact query phrase match
-   * exact package or alias match
-   * specific query-token overlap in title / description / BiocViews
-   * domain, container, modality, and input-format fit as secondary context
-   * package-page documentation and vignette-title overlap for top candidates
-   * curated workflow role only as a tie-breaker after real query evidence
+   - exact query phrase match
+   - exact package or alias match
+   - specific query-token overlap in title / description / BiocViews
+   - domain, container, modality, and input-format fit as secondary context
+   - package-page documentation and vignette-title overlap for top candidates
+   - curated workflow role only as a tie-breaker after real query evidence
 4. **Select workflow**: Map the detected domain to a fixed workflow template.
 5. **Inspect setup**: Check R, BiocManager, local package installation state, and warn if R is a devel build.
 
 **Key Bioconductor conventions**:
-
-* Installation and version management should use `BiocManager`.
-* Container-first recommendations should prefer official Bioconductor object models such as `SummarizedExperiment`, `SingleCellExperiment`, `GRanges`, and `VCF`.
-* Live package discovery and documentation-aware reranking require internet access to Bioconductor.
+- Installation and version management should use `BiocManager`.
+- Container-first recommendations should prefer official Bioconductor object models such as `SummarizedExperiment`, `SingleCellExperiment`, `GRanges`, and `VCF`.
+- Live package discovery and documentation-aware reranking require internet access to Bioconductor.
 
 ## Example Queries
 
-* "Which Bioconductor package should I use for bulk RNA-seq differential expression?"
-* "Set up Bioconductor for single-cell RNA-seq on this machine"
-* "How do I work with genomic intervals in Bioconductor?"
-* "Recommend packages for VCF annotation"
-* "Search Bioconductor docs for ATAC analysis packages"
-* "What does AnnotationHub do?"
-* "Show me the docs for MotifPeeker"
-* "Suggest a Bioconductor enrichment workflow after DE analysis"
+- "Which Bioconductor package should I use for bulk RNA-seq differential expression?"
+- "Set up Bioconductor for single-cell RNA-seq on this machine"
+- "How do I work with genomic intervals in Bioconductor?"
+- "Recommend packages for VCF annotation"
+- "Search Bioconductor docs for ATAC analysis packages"
+- "What does AnnotationHub do?"
+- "Show me the docs for MotifPeeker"
+- "Suggest a Bioconductor enrichment workflow after DE analysis"
 
 ## Output Structure
 
@@ -175,42 +169,38 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* Python 3.10+
-* `Rscript`
+- Python 3.10+
+- `Rscript`
 
 **Optional**:
-
-* `BiocManager` for setup inspection and explicit installs
+- `BiocManager` for setup inspection and explicit installs
 
 ## Safety
 
-* **Live metadata and docs**: Package discovery and documentation-aware reranking depend on current Bioconductor pages and therefore require internet connectivity.
-* **Opt-in installs only**: The environment is only mutated when the user explicitly passes `--install`.
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer.
-* **Auditability**: Every run writes commands, scripts, and session information to the reproducibility bundle.
-* **No hallucinated methods**: Recommendations are constrained to live Bioconductor metadata and official Bioconductor concepts.
+- **Live metadata and docs**: Package discovery and documentation-aware reranking depend on current Bioconductor pages and therefore require internet connectivity.
+- **Opt-in installs only**: The environment is only mutated when the user explicitly passes `--install`.
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer.
+- **Auditability**: Every run writes commands, scripts, and session information to the reproducibility bundle.
+- **No hallucinated methods**: Recommendations are constrained to live Bioconductor metadata and official Bioconductor concepts.
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* the user asks which Bioconductor package or workflow to use
-* the user mentions `BiocManager`, `SummarizedExperiment`, `SingleCellExperiment`, `GenomicRanges`, `VariantAnnotation`, `AnnotationHub`, or `ExperimentHub`
-* the user asks to set up Bioconductor locally
+- the user asks which Bioconductor package or workflow to use
+- the user mentions `BiocManager`, `SummarizedExperiment`, `SingleCellExperiment`, `GenomicRanges`, `VariantAnnotation`, `AnnotationHub`, or `ExperimentHub`
+- the user asks to set up Bioconductor locally
 
 **Chaining partners** — this skill connects with:
-
-* `rnaseq-de`: translate bulk RNA-seq tasks into Bioconductor-native package choices
-* `scrna-orchestrator`: map Scanpy-style single-cell requests to Bioconductor equivalents
-* `diff-visualizer`: suggest Bioconductor visualization/reporting packages
-* `bio-orchestrator`: route package-selection and setup questions here first
+- `rnaseq-de`: translate bulk RNA-seq tasks into Bioconductor-native package choices
+- `scrna-orchestrator`: map Scanpy-style single-cell requests to Bioconductor equivalents
+- `diff-visualizer`: suggest Bioconductor visualization/reporting packages
+- `bio-orchestrator`: route package-selection and setup questions here first
 
 ## Citations
 
-* [Bioconductor](https://www.bioconductor.org/) — official project and package ecosystem
-* [BiocManager](https://bioconductor.org/install/) — official installation and version-management guidance
-* [SummarizedExperiment](https://bioconductor.org/packages/release/bioc/html/SummarizedExperiment.html) — canonical assay container
-* [SingleCellExperiment](https://bioconductor.org/packages/release/bioc/html/SingleCellExperiment.html) — canonical single-cell container
-* [GenomicRanges](https://bioconductor.org/packages/release/bioc/html/GenomicRanges.html) — canonical interval container
-* [VariantAnnotation](https://bioconductor.org/packages/release/bioc/html/VariantAnnotation.html) — canonical VCF and variant annotation package
+- [Bioconductor](https://www.bioconductor.org/) — official project and package ecosystem
+- [BiocManager](https://bioconductor.org/install/) — official installation and version-management guidance
+- [SummarizedExperiment](https://bioconductor.org/packages/release/bioc/html/SummarizedExperiment.html) — canonical assay container
+- [SingleCellExperiment](https://bioconductor.org/packages/release/bioc/html/SingleCellExperiment.html) — canonical single-cell container
+- [GenomicRanges](https://bioconductor.org/packages/release/bioc/html/GenomicRanges.html) — canonical interval container
+- [VariantAnnotation](https://bioconductor.org/packages/release/bioc/html/VariantAnnotation.html) — canonical VCF and variant annotation package

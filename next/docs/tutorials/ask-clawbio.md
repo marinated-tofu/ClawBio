@@ -1,17 +1,14 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/ask-clawbio.md
-description: >-
-  Type a request. Watch an AI agent use a ClawBio skill. Inspect the evidence.
-  Ask a follow-up.
+description: "Type a request. Watch an AI agent use a ClawBio skill. Inspect the evidence. Ask a follow-up."
 ---
-
 # Ask ClawBio in your browser
 
 **Type a request. Watch an AI agent use a ClawBio skill. Inspect the evidence. Ask a follow-up.**
 
 This prototype demonstrates agentic skill execution in a terminal-style Google Colab notebook. Colab provides the sandbox, its keyless Gemini integration supplies the model, and ClawBio supplies the scientific skill and analysis tools.
 
-[Open the agent prototype in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/1e3df6c/docs/tutorial-agent.ipynb){.md-button}
+[Open the agent prototype in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/1e3df6c/docs/tutorial-agent.ipynb)
 
 **Prototype status:** local tool-loop tests pass. Keyless Gemini selected and read the skill in Colab. Google then returned HTTP 429 (heavy load), so a complete live agent conversation remains unverified. The link targets a fixed prototype revision.
 

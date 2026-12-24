@@ -1,10 +1,7 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/reference/kitchen-sink.md
-description: >-
-  A test page that uses every Markdown feature and docs component once, for the
-  accessibility, overflow and component tests.
+description: "A test page that uses every Markdown feature and docs component once, for the accessibility, overflow and component tests."
 ---
-
 # Kitchen sink
 
 This page exists for the end-to-end tests (`npm run test:e2e`): it uses every Markdown feature and
@@ -13,7 +10,7 @@ scans see each of them on one page. It is not linked from the navigation.
 
 ## Text
 
-Plain text with **bold**, *italic*, `inline code`, Ctrl + K, a
+Plain text with **bold**, _italic_, `inline code`, <kbd>Ctrl</kbd> + <kbd>K</kbd>, a
 [relative link](./cli), an [external link](https://github.com/ClawBio/ClawBio) and an
 [in-page link](#tables). A long unbroken word that must wrap rather than scroll the page sideways:
 Pneumonoultramicroscopicsilicovolcanoconiosis_and_a_very_long_identifier_without_spaces_0123456789.
@@ -23,11 +20,11 @@ A long URL: <https://github.com/ClawBio/ClawBio/blob/main/skills/pharmgx-reporte
 
 1. An ordered list
 2. With a nested list:
-   * nested item
-   * another nested item
+   - nested item
+   - another nested item
 
-* \[x] A task list item, done
-* \[ ] A task list item, not done
+- [x] A task list item, done
+- [ ] A task list item, not done
 
 ## Tables
 
@@ -66,11 +63,11 @@ yarn install
 :::
 
 :::tabs
-\== macOS
+== macOS
 Install with Homebrew.
-\== Linux
+== Linux
 Install with your package manager.
-\== Windows
+== Windows
 Install with winget.
 :::
 
@@ -98,7 +95,7 @@ Hidden content.
 
 ## Site components
 
-Skill status badges: &#x20;
+Skill status badges:  
 
 ## Headings
 

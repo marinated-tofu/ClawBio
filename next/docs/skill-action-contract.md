@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skill-action-contract.md
+description: "ClawBio skills usually end by writing a report. The structured action contract lets a skill also say what can sensibly happen next."
 ---
 # Skill Action Contract
 
@@ -33,16 +34,16 @@ This contract deliberately avoids becoming a general workflow engine.
 
 It is not:
 
-* a database of global workflow sessions,
-* a per-user or per-channel state store,
-* hidden process memory for a skill,
-* an adapter-owned resource cache,
-* a scheduler for long-running jobs,
-* a heartbeat or polling mechanism,
-* a natural-language planner,
-* a permission system,
-* a way to execute shell snippets suggested by a skill,
-* a replacement for a skill's own validation logic.
+- a database of global workflow sessions,
+- a per-user or per-channel state store,
+- hidden process memory for a skill,
+- an adapter-owned resource cache,
+- a scheduler for long-running jobs,
+- a heartbeat or polling mechanism,
+- a natural-language planner,
+- a permission system,
+- a way to execute shell snippets suggested by a skill,
+- a replacement for a skill's own validation logic.
 
 The adapter stores a pending action bundle briefly so a user can select one of
 the offered choices. The skill owns its domain state, resources, validation,
@@ -306,8 +307,8 @@ aid debugging, place them in `evidence` only after sanitisation.
 
 Each `remedies[]` item carries a required `label` and exactly one of:
 
-* `skill`: a suggested ClawBio skill alias to switch to,
-* `action`: a non-executed hint/action identifier.
+- `skill`: a suggested ClawBio skill alias to switch to,
+- `action`: a non-executed hint/action identifier.
 
 Other remedy fields are reserved for future use. In v1, remedies are displayed
 as hints only; the action-offer machinery does not execute them.
@@ -357,8 +358,8 @@ JSONL. This is not telemetry and is never uploaded by this contract.
 
 Preferred locations:
 
-* `<output_dir>/contract_alerts.jsonl` when a run output directory exists,
-* `output/contract_alerts.jsonl` for planner or pre-run alerts where no run
+- `<output_dir>/contract_alerts.jsonl` when a run output directory exists,
+- `output/contract_alerts.jsonl` for planner or pre-run alerts where no run
   directory exists.
 
 Each line wraps one alert:
@@ -437,14 +438,14 @@ that has already been downloaded and indexed.
 Those resources should live in the skill's own durable storage, cache, or
 manifest, not in the chat adapter. The action contract can point to them:
 
-* `workflow_state` can report that the resource is `ready`, `waiting`,
+- `workflow_state` can report that the resource is `ready`, `waiting`,
   `expired`, or `error`.
-* `state_label` can name the resource state, for example
+- `state_label` can name the resource state, for example
   `reference-genome-ready` or `genome-index-missing`.
-* `state_id` can be derived from a resource manifest: genome build, source URL,
+- `state_id` can be derived from a resource manifest: genome build, source URL,
   local index path, index parameters, and checksums.
-* `preferred_artifacts` can point to the manifest or log files.
-* `suggested_actions` can offer resource-aware next steps such as `Run
+- `preferred_artifacts` can point to the manifest or log files.
+- `suggested_actions` can offer resource-aware next steps such as `Run
   Alignment`, `Annotate Variants`, `Download Genome`, `Build Index`, `Check
   Status`, or `Rebuild Index`.
 
@@ -515,13 +516,13 @@ Do not quote unsanitised user input through `chat_summary_lines` or
 
 For a concrete implementation, see:
 
-* `skills/affinity-proteomics/affinity_proteomics.py` for state computation,
+- `skills/affinity-proteomics/affinity_proteomics.py` for state computation,
   action request generation, and stale-request handling.
-* `skills/affinity-proteomics/SKILL.md` for the skill-level documentation
+- `skills/affinity-proteomics/SKILL.md` for the skill-level documentation
   pattern, including how `state_id` is derived.
-* `skills/affinity-proteomics/tests/test_affinity_proteomics.py` for emission,
+- `skills/affinity-proteomics/tests/test_affinity_proteomics.py` for emission,
   valid-action, and stale-rejection tests.
-* `tests/test_clawbio_runner_actions.py` for runner-promotion tests.
+- `tests/test_clawbio_runner_actions.py` for runner-promotion tests.
 
 ## Flow
 
@@ -584,5 +585,5 @@ into "enter a skill, inspect where you are, and choose the next valid step."
 
 ## References
 
-* PR #240 — initial `suggested_actions` contract.
-* PR #251 — `workflow_state`, lifecycle vocabulary, and stale-request handling.
+- PR #240 — initial `suggested_actions` contract.
+- PR #251 — `workflow_state`, lifecycle vocabulary, and stale-request handling.

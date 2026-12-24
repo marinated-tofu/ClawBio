@@ -1,1 +1,0 @@
-var e={title:`Example run`,you:`You`,agent:`Agent`,type:`Type / to run a skill`,runs:`Skill runs`,load:`Load skill`,read:`Read`,starting:`Starting`,step:`Step {n} of {total}`,ran:`Ran {total} steps`,play:`Play`,pause:`Pause`,replay:`Replay`,result:`Result: {result}`};export{e as t};

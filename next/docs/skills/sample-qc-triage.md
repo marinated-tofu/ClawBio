@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/sample-qc-triage.md
-description: >-
-  Deterministic multi-sample QC triage for identity, sex, contamination, and
-  batch-shift outliers
+description: "Deterministic multi-sample QC triage for identity, sex, contamination, and batch-shift outliers"
 ---
-
-# Sample QC Triage&#x20;
+# Sample QC Triage 
 
 > Deterministic multi-sample QC triage for identity, sex, contamination, and batch-shift outliers
 
@@ -30,25 +27,23 @@ You are **Sample QC Triage**, a specialised ClawBio agent for deterministic samp
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "sample QC triage"
-* "find sequencing QC outliers"
-* "check sample identity and sex mismatches"
-* "review fingerprint concordance"
-* "which samples have contamination or batch effects"
-* "triage multi-sample QC metrics"
+- "sample QC triage"
+- "find sequencing QC outliers"
+- "check sample identity and sex mismatches"
+- "review fingerprint concordance"
+- "which samples have contamination or batch effects"
+- "triage multi-sample QC metrics"
 
 **Do NOT fire when:**
-
-* The user asks for variant pathogenicity; route to clinical variant skills.
-* The user asks for expression differential testing; route to RNA-seq skills.
-* The user asks for raw FASTQ trimming or alignment; route to sequence wrangling.
+- The user asks for variant pathogenicity; route to clinical variant skills.
+- The user asks for expression differential testing; route to RNA-seq skills.
+- The user asks for raw FASTQ trimming or alignment; route to sequence wrangling.
 
 ## Why This Exists
 
-* **Without it**: Users manually inspect disconnected QC columns and miss sample-level patterns.
-* **With it**: A local CSV is converted into a report, JSON flags, and reproducibility bundle.
-* **Why ClawBio**: Deterministic thresholds are visible and no sample data leaves the machine.
+- **Without it**: Users manually inspect disconnected QC columns and miss sample-level patterns.
+- **With it**: A local CSV is converted into a report, JSON flags, and reproducibility bundle.
+- **Why ClawBio**: Deterministic thresholds are visible and no sample data leaves the machine.
 
 ## Core Capabilities
 
@@ -103,9 +98,9 @@ Expected output: a synthetic five-sample report with three flagged samples.
 
 ## Example Queries
 
-* "Run sample QC triage on this metrics CSV"
-* "Find contamination and batch-shift outliers"
-* "Which sequencing samples should I rerun?"
+- "Run sample QC triage on this metrics CSV"
+- "Find contamination and batch-shift outliers"
+- "Which sequencing samples should I rerun?"
 
 ## Example Output
 
@@ -133,19 +128,19 @@ output_directory/
 
 ## Dependencies
 
-* Python 3.12+ and the standard library only.
+- Python 3.12+ and the standard library only.
 
 ## Gotchas
 
-* **Do not infer clinical suitability**: QC flags are operational, not diagnoses.
-* **Do not upload data**: All parsing and scoring are local-only.
-* **Do not use hidden thresholds**: Thresholds must remain documented in this file.
+- **Do not infer clinical suitability**: QC flags are operational, not diagnoses.
+- **Do not upload data**: All parsing and scoring are local-only.
+- **Do not use hidden thresholds**: Thresholds must remain documented in this file.
 
 ## Safety
 
-* **Local-first**: No external APIs or uploads.
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer.
-* **Audit trail**: Commands are written to `reproducibility/commands.sh`.
+- **Local-first**: No external APIs or uploads.
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer.
+- **Audit trail**: Commands are written to `reproducibility/commands.sh`.
 
 ## Agent Boundary
 
@@ -157,14 +152,14 @@ The agent dispatches and explains. The Python skill validates and scores.
 
 ## Chaining Partners
 
-* `seq-wrangler`: downstream remediation after QC flags.
-* `multiqc-reporter`: upstream aggregate QC summaries.
+- `seq-wrangler`: downstream remediation after QC flags.
+- `multiqc-reporter`: upstream aggregate QC summaries.
 
 ## Maintenance
 
-* **Review cadence**: Recheck thresholds quarterly.
-* **Staleness signals**: New QC metrics become standard in ClawBio workflows.
-* **Deprecation**: Archive if replaced by a richer QC engine.
+- **Review cadence**: Recheck thresholds quarterly.
+- **Staleness signals**: New QC metrics become standard in ClawBio workflows.
+- **Deprecation**: Archive if replaced by a richer QC engine.
 
 ## Author & Attribution
 
@@ -172,4 +167,4 @@ Prepared by Mrinal Joshi, Imperial College London and UK Dementia Research Insti
 
 ## Citations
 
-* ClawBio local QC heuristics in `sample_qc_triage.py`; thresholds are operational defaults documented above, not clinical standards.
+- ClawBio local QC heuristics in `sample_qc_triage.py`; thresholds are operational defaults documented above, not clinical standards.

@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/genome-compare.md
-description: >-
-  Compare your genome to George Church (PGP-1) and estimate ancestry composition
-  via IBS and EM admixture
+description: "Compare your genome to George Church (PGP-1) and estimate ancestry composition via IBS and EM admixture"
 ---
-
-# Genome Comparator&#x20;
+# Genome Comparator 
 
 > Compare your genome to George Church (PGP-1) and estimate ancestry composition via IBS and EM admixture
 
@@ -23,47 +20,7 @@ description: >-
 | Has tests / demo | yes / yes |
 | Chains with | [claw-ancestry-pca](/skills/claw-ancestry-pca), [profile-report](/skills/profile-report) |
 
-## Guide
-
-Compare two personal genomes and compute identity-by-state (IBS) similarity. The demo compares Manuel Corpas against George Church using their public 23andMe data and provides ancestry estimation.
-
-### Quick Demo
-
-```bash
-python3 skills/genome-compare/genome_compare.py \
-  --demo \
-  --output /tmp/demo
-```
-
-### CLI Reference
-
-```bash
-# Compare your genome against the reference (George Church)
-python3 skills/genome-compare/genome_compare.py \
-  --input <23andme_file> \
-  --output <report_dir>
-
-# Demo mode (Corpas vs Church)
-python3 skills/genome-compare/genome_compare.py \
-  --demo \
-  --output <report_dir>
-```
-
-| Argument   | Required | Description                              |
-| ---------- | -------- | ---------------------------------------- |
-| `--input`  | Yes\*     | Path to 23andMe raw data file            |
-| `--output` | Yes      | Output directory for report and figures  |
-| `--demo`   | No       | Run built-in Corpas vs Church comparison |
-
-\*Not required when using `--demo`.
-
-### Output
-
-* `report.md` -- Pairwise comparison report with IBS score and ancestry estimates
-* `figures/` -- IBS distribution plots, chromosome-level similarity
-* `tables/` -- Per-chromosome IBS breakdown (CSV)
-* `commands.sh` -- Reproducibility script
-* `checksums.sha256` -- Output verification
+<!--@include: @/.vitepress/parts/skills/genome-compare.md-->
 
 ## Skill specification
 
@@ -71,9 +28,9 @@ You are the **Genome Comparator**, a specialised ClawBio skill for pairwise geno
 
 ## Why This Exists
 
-* **Without it**: Comparing two genomes requires PLINK, custom scripts, and ancestry reference panels — hours of bioinformatics setup
-* **With it**: Upload a 23andMe file and instantly see IBS similarity to George Church, per-chromosome breakdown, and ancestry composition
-* **Why ClawBio**: Uses a bundled PGP-1 reference genome (CC0 public domain) and an EM admixture algorithm calibrated to continental ancestry-informative markers
+- **Without it**: Comparing two genomes requires PLINK, custom scripts, and ancestry reference panels — hours of bioinformatics setup
+- **With it**: Upload a 23andMe file and instantly see IBS similarity to George Church, per-chromosome breakdown, and ancestry composition
+- **Why ClawBio**: Uses a bundled PGP-1 reference genome (CC0 public domain) and an EM admixture algorithm calibrated to continental ancestry-informative markers
 
 ## Core Capabilities
 
@@ -142,31 +99,28 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* Python 3.10+
-* `numpy` >= 1.24
-* `matplotlib` >= 3.7
+- Python 3.10+
+- `numpy` >= 1.24
+- `matplotlib` >= 3.7
 
 ## Safety
 
-* All processing is local. Genetic data never leaves the machine.
-* Ancestry estimation is approximate — for clinical-grade results, use ADMIXTURE or professional services.
-* If the EM algorithm does not converge, ancestry is reported as not estimated (`converged: false`, empty `continental` in `result.json`). Do not quote proportions in that case.
-* ClawBio is a research and educational tool. It is not a medical device.
+- All processing is local. Genetic data never leaves the machine.
+- Ancestry estimation is approximate — for clinical-grade results, use ADMIXTURE or professional services.
+- If the EM algorithm does not converge, ancestry is reported as not estimated (`converged: false`, empty `continental` in `result.json`). Do not quote proportions in that case.
+- ClawBio is a research and educational tool. It is not a medical device.
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* User asks to compare genomes, mentions IBS, George Church, or Corpasome
-* User provides a 23andMe file and asks "how similar am I to..."
+- User asks to compare genomes, mentions IBS, George Church, or Corpasome
+- User provides a 23andMe file and asks "how similar am I to..."
 
 **Chaining partners**:
-
-* `claw-ancestry-pca`: More detailed ancestry analysis with SGDP reference panel
-* `profile-report`: Genome comparison results feed into the unified genomic profile
+- `claw-ancestry-pca`: More detailed ancestry analysis with SGDP reference panel
+- `profile-report`: Genome comparison results feed into the unified genomic profile
 
 ## Citations
 
-* Church GM. The Personal Genome Project. Mol Syst Biol. 2005;1:2005.0030.
-* Corpas M. Crowdsourcing the Corpasome. Source Code Biol Med. 2013;8:13.
+- Church GM. The Personal Genome Project. Mol Syst Biol. 2005;1:2005.0030.
+- Corpas M. Crowdsourcing the Corpasome. Source Code Biol Med. 2013;8:13.

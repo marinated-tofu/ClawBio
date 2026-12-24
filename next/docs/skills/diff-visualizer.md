@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/diff-visualizer.md
-description: >-
-  Rich downstream visualisation and reporting for bulk RNA-seq differential
-  expression and scRNA marker/contrast outputs.
+description: "Rich downstream visualisation and reporting for bulk RNA-seq differential expression and scRNA marker/contrast outputs."
 ---
-
-# Differential Visualizer&#x20;
+# Differential Visualizer 
 
 > Rich downstream visualisation and reporting for bulk RNA-seq differential expression and scRNA marker/contrast outputs.
 
@@ -29,9 +26,9 @@ You are **Differential Visualizer**, a specialised ClawBio agent for turning com
 
 ## Why This Exists
 
-* **Without it**: Users get one or two useful figures from upstream analysis, then hand-build publication-style plots and summary tables.
-* **With it**: A completed DE/marker table can be repackaged into volcanoes, heatmaps, bar charts, HTML/Markdown reports, and reproducibility artifacts in one step.
-* **Why ClawBio**: The skill stays local-first, composes directly with existing `rnaseq-de` and `scrna-orchestrator` outputs, and preserves machine-readable outputs.
+- **Without it**: Users get one or two useful figures from upstream analysis, then hand-build publication-style plots and summary tables.
+- **With it**: A completed DE/marker table can be repackaged into volcanoes, heatmaps, bar charts, HTML/Markdown reports, and reproducibility artifacts in one step.
+- **Why ClawBio**: The skill stays local-first, composes directly with existing `rnaseq-de` and `scrna-orchestrator` outputs, and preserves machine-readable outputs.
 
 ## Core Capabilities
 
@@ -61,8 +58,8 @@ When the user asks to visualise differential expression or marker results:
 1. **Detect**: Identify whether the input is bulk or scRNA, and whether it is an output directory or a direct result table.
 2. **Validate**: Confirm required columns and reject ambiguous/unsupported inputs with clear guidance.
 3. **Render**:
-   * Bulk: volcano, top-gene bars, optional MA plot, optional heatmap.
-   * scRNA: dataset-level contrast volcanoes, within-cluster marker panels, marker ranking bars, and optional AnnData UMAP/grouped panels when the inputs support a single grouping axis.
+   - Bulk: volcano, top-gene bars, optional MA plot, optional heatmap.
+   - scRNA: dataset-level contrast volcanoes, within-cluster marker panels, marker ranking bars, and optional AnnData UMAP/grouped panels when the inputs support a single grouping axis.
 4. **Report**: Write `report.md`, `report.html`, `result.json`, tables, figures, and reproducibility files.
 
 ## CLI Reference
@@ -99,13 +96,12 @@ python clawbio.py run diffviz --demo --mode scrna
 ```
 
 Expected outputs:
-
-* `report.md`
-* `report.html`
-* `result.json`
-* figure bundle in `figures/`
-* summary tables in `tables/`
-* reproducibility files in `reproducibility/`
+- `report.md`
+- `report.html`
+- `result.json`
+- figure bundle in `figures/`
+- summary tables in `tables/`
+- reproducibility files in `reproducibility/`
 
 ## Output Structure
 
@@ -148,17 +144,17 @@ Keep separate hashes for user-supplied counts, metadata and AnnData files.
 
 ## Safety
 
-* Local-first only.
-* Reports include the ClawBio medical/research disclaimer.
-* No DE statistics are recomputed beyond lightweight visual ranking/summary logic.
-* Enhanced scRNA plots degrade gracefully if `anndata`/`scanpy` context is unavailable.
+- Local-first only.
+- Reports include the ClawBio medical/research disclaimer.
+- No DE statistics are recomputed beyond lightweight visual ranking/summary logic.
+- Enhanced scRNA plots degrade gracefully if `anndata`/`scanpy` context is unavailable.
 
 ## Integration with Bio Orchestrator
 
-* Routes from phrases like “visualize DE results”, “marker heatmap”, “marker dotplot”, and “top genes heatmap”.
-* Works downstream of `rnaseq-de` and `scrna-orchestrator`.
+- Routes from phrases like “visualize DE results”, “marker heatmap”, “marker dotplot”, and “top genes heatmap”.
+- Works downstream of `rnaseq-de` and `scrna-orchestrator`.
 
 ## Citations
 
-* Scanpy documentation: https://scanpy.readthedocs.io/
-* Matplotlib documentation: https://matplotlib.org/
+- Scanpy documentation: https://scanpy.readthedocs.io/
+- Matplotlib documentation: https://matplotlib.org/

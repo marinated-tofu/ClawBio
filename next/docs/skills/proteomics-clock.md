@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/proteomics-clock.md
-description: >-
-  Compute organ-specific biological age from Olink proteomic data using Goeminne
-  et al. (2025) elastic net aging clocks.
+description: "Compute organ-specific biological age from Olink proteomic data using Goeminne et al. (2025) elastic net aging clocks."
 ---
-
-# Proteomics Clock&#x20;
+# Proteomics Clock 
 
 > Compute organ-specific biological age from Olink proteomic data using Goeminne et al. (2025) elastic net aging clocks.
 
@@ -28,26 +25,24 @@ You are **Proteomics Clock**, a specialised ClawBio agent for computing organ-sp
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "organ aging from proteomics"
-* "proteomic clock" or "proteomics clock"
-* "olink aging" or "olink clock"
-* "Goeminne aging models"
-* "plasma protein aging clocks"
-* "organ-specific biological age"
-* "predict organ age from Olink"
+- "organ aging from proteomics"
+- "proteomic clock" or "proteomics clock"
+- "olink aging" or "olink clock"
+- "Goeminne aging models"
+- "plasma protein aging clocks"
+- "organ-specific biological age"
+- "predict organ age from Olink"
 
 **Do NOT fire when:**
-
-* User asks about methylation/epigenetic clocks → route to `methylation-clock`
-* User asks about Olink differential abundance → route to future `affinity-proteomics` skill
-* User asks about general protein structure → route to `struct-predictor`
+- User asks about methylation/epigenetic clocks → route to `methylation-clock`
+- User asks about Olink differential abundance → route to future `affinity-proteomics` skill
+- User asks about general protein structure → route to `struct-predictor`
 
 ## Why This Exists
 
-* **Without it**: Researchers must manually download coefficients from the organAging GitHub repo, write R/Python scripts to multiply NPX values by weights, handle missing proteins, and convert mortality hazards to years
-* **With it**: One command produces organ-specific biological age predictions, coverage reports, figures, and reproducibility bundles
-* **Why ClawBio**: All coefficients come directly from the published organAging repo; no hallucinated parameters
+- **Without it**: Researchers must manually download coefficients from the organAging GitHub repo, write R/Python scripts to multiply NPX values by weights, handle missing proteins, and convert mortality hazards to years
+- **With it**: One command produces organ-specific biological age predictions, coverage reports, figures, and reproducibility bundles
+- **Why ClawBio**: All coefficients come directly from the published organAging repo; no hallucinated parameters
 
 ## Core Capabilities
 
@@ -75,7 +70,7 @@ Optional: `age` column for residual calculation, `sex` column.
 
 1. **Load** input Olink NPX data (CSV/TSV)
 2. **Download** elastic net coefficients from organAging GitHub (cached after first run)
-3. **Predict** for each organ: gen1 age = intercept + sum(NPX \* coef); gen2 hazard = sum(NPX \* coef)
+3. **Predict** for each organ: gen1 age = intercept + sum(NPX * coef); gen2 hazard = sum(NPX * coef)
 4. **Convert** gen2 log-hazards to years via Gompertz transform (optional)
 5. **Report** missing proteins per organ, prediction summary, figures, reproducibility bundle
 
@@ -115,10 +110,9 @@ Expected output: Predictions for 20 synthetic samples across heart, brain, kidne
 5. **Missing proteins**: Ignored (coefficients for absent proteins set to 0). Coverage reported per organ.
 
 **Key constants (from organAging repo):**
-
-* Gompertz intercept: -9.946
-* Gompertz slope: 0.0898
-* Average relative log-mortality hazard: -4.802
+- Gompertz intercept: -9.946
+- Gompertz slope: 0.0898
+- Average relative log-mortality hazard: -4.802
 
 ## Example Output
 
@@ -183,13 +177,13 @@ does not calculate age residuals.
 
 ## Gotchas
 
-* **Bladder has 0 proteins**: The Bladder organ clock exists in the data but has no assigned proteins. It is excluded by default. Do not attempt to predict for it.
-* **Olink NPX is already log2-scale**: Do NOT log-transform the input data. The models expect raw NPX values.
-* **Gen2 is NOT age in years by default**: The raw output is a relative log-mortality hazard. The Gompertz conversion to years is applied by default but uses population-level UK Biobank constants that may not generalise to all cohorts.
-* **Missing proteins silently degrade accuracy**: With many missing proteins, predictions become unreliable. Always check `missing_proteins.csv` and the coverage report.
-* **Non-Olink data needs rescaling**: If using SomaLogic or mass-spec data, you must standardise and rescale using the standard deviations from Table S3 of the paper. This skill currently assumes Olink NPX input.
-* **An empty coefficient fold is an error, not a missing organ**: If the selected fold of a coefficient file has no numeric protein coefficients, the run stops with an error naming the file instead of reporting NaN for that organ. Do not switch `--fold` or drop the organ to get past it; that reports a different model or none. Delete the named file from the cache (see Network Calls) and rerun to download it again.
-* **Read the text outputs as UTF-8**: `report.md`, `result.json`, `tables/clock_metadata.json` and the `reproducibility/` files are written as UTF-8 with LF line endings on every OS. Read these files with an explicit UTF-8 encoding, especially for paths containing non-ASCII characters.
+- **Bladder has 0 proteins**: The Bladder organ clock exists in the data but has no assigned proteins. It is excluded by default. Do not attempt to predict for it.
+- **Olink NPX is already log2-scale**: Do NOT log-transform the input data. The models expect raw NPX values.
+- **Gen2 is NOT age in years by default**: The raw output is a relative log-mortality hazard. The Gompertz conversion to years is applied by default but uses population-level UK Biobank constants that may not generalise to all cohorts.
+- **Missing proteins silently degrade accuracy**: With many missing proteins, predictions become unreliable. Always check `missing_proteins.csv` and the coverage report.
+- **Non-Olink data needs rescaling**: If using SomaLogic or mass-spec data, you must standardise and rescale using the standard deviations from Table S3 of the paper. This skill currently assumes Olink NPX input.
+- **An empty coefficient fold is an error, not a missing organ**: If the selected fold of a coefficient file has no numeric protein coefficients, the run stops with an error naming the file instead of reporting NaN for that organ. Do not switch `--fold` or drop the organ to get past it; that reports a different model or none. Delete the named file from the cache (see Network Calls) and rerun to download it again.
+- **Read the text outputs as UTF-8**: `report.md`, `result.json`, `tables/clock_metadata.json` and the `reproducibility/` files are written as UTF-8 with LF line endings on every OS. Read these files with an explicit UTF-8 encoding, especially for paths containing non-ASCII characters.
 
 ## Network Calls
 
@@ -201,17 +195,17 @@ This skill fetches model coefficients on first run and caches them locally.
 | Gen1 coefficients (per organ) | `.../instance_0/chronological_models/{organ}_coefs_GTEx_4x_FC.csv` | Yes |
 | Gen2 coefficients (per organ) | `.../instance_0/mortality_based_models/{organ}_mortality_coefs_GTEx_4x_FC.csv` | Yes |
 
-* **Cache location**: `$CLAWBIO_CACHE/proteomics-clock/` if set, otherwise `~/.cache/clawbio/proteomics-clock/`
-* **Local integrity check**: downloaded coefficient files are cached with SHA-256 sidecar files and verified against the cached hash on reuse
-* **Pinned commit**: All URLs are pinned to organAging commit `5147b03` for reproducibility. Update `ORGANAGING_COMMIT` in the script and clear the cache to use newer coefficients.
-* **Offline mode**: After first run, the skill works fully offline from cache. No `--offline` flag needed.
+- **Cache location**: `$CLAWBIO_CACHE/proteomics-clock/` if set, otherwise `~/.cache/clawbio/proteomics-clock/`
+- **Local integrity check**: downloaded coefficient files are cached with SHA-256 sidecar files and verified against the cached hash on reuse
+- **Pinned commit**: All URLs are pinned to organAging commit `5147b03` for reproducibility. Update `ORGANAGING_COMMIT` in the script and clear the cache to use newer coefficients.
+- **Offline mode**: After first run, the skill works fully offline from cache. No `--offline` flag needed.
 
 ## Safety
 
-* **Local-first**: Olink data never leaves the machine; only coefficient downloads go to GitHub
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer
-* **Audit trail**: Full reproducibility bundle with commands, environment, and checksums
-* **No hallucinated science**: All coefficients trace directly to the published organAging GitHub repository (pinned commit SHA)
+- **Local-first**: Olink data never leaves the machine; only coefficient downloads go to GitHub
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer
+- **Audit trail**: Full reproducibility bundle with commands, environment, and checksums
+- **No hallucinated science**: All coefficients trace directly to the published organAging GitHub repository (pinned commit SHA)
 
 ## Agent Boundary
 
@@ -231,24 +225,22 @@ This skill computes organ ages for a single timepoint. For longitudinal or treat
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: the orchestrator routes here when:
-
-* Query mentions "organ aging", "proteomic clock", "Olink clock", or "Goeminne"
-* Input file appears to be Olink NPX format
+- Query mentions "organ aging", "proteomic clock", "Olink clock", or "Goeminne"
+- Input file appears to be Olink NPX format
 
 **Chaining partners**:
-
-* `methylation-clock`: Compare epigenetic vs proteomic biological age for same cohort
-* `profile-report`: Include organ aging results in unified genomic profile
-* `affinity-proteomics` (future): QC and normalise Olink data before feeding to this skill
+- `methylation-clock`: Compare epigenetic vs proteomic biological age for same cohort
+- `profile-report`: Include organ aging results in unified genomic profile
+- `affinity-proteomics` (future): QC and normalise Olink data before feeding to this skill
 
 ## Maintenance
 
-* **Review cadence**: When organAging repo updates coefficients or adds new organs
-* **Staleness signals**: New paper version, new organ models, API URL changes
-* **Deprecation**: If Goeminne et al. release an official Python package, consider wrapping that instead
+- **Review cadence**: When organAging repo updates coefficients or adds new organs
+- **Staleness signals**: New paper version, new organ models, API URL changes
+- **Deprecation**: If Goeminne et al. release an official Python package, consider wrapping that instead
 
 ## Citations
 
-* [Goeminne et al. (2025)](https://doi.org/10.1016/j.cmet.2024.10.005) Cell Metabolism 37(1):205-222.e6 — organ-specific proteomic aging clocks
-* [organAging GitHub](https://github.com/ludgergoeminne/organAging) — model coefficients and example scripts
-* [Olink Proteomics](https://olink.com) — Proximity Extension Assay platform
+- [Goeminne et al. (2025)](https://doi.org/10.1016/j.cmet.2024.10.005) Cell Metabolism 37(1):205-222.e6 — organ-specific proteomic aging clocks
+- [organAging GitHub](https://github.com/ludgergoeminne/organAging) — model coefficients and example scripts
+- [Olink Proteomics](https://olink.com) — Proximity Extension Assay platform

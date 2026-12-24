@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/clawbio-brief.md
+description: "Use this brief to explain ClawBio to collaborators, researchers, workshop organisers, and funders. It can also serve as a quick orientation document for AI agents working from the repository docs."
 ---
 # ClawBio Brief
 
@@ -7,14 +8,14 @@ url: https://clawbio.ai/ClawBio/next/docs/clawbio-brief.md
 
 **Use this brief to explain ClawBio to collaborators, researchers, workshop organisers, and funders. It can also serve as a quick orientation document for AI agents working from the repository docs.**
 
-***
+---
 
 ## What is ClawBio?
 
 ClawBio is a bioinformatics skill library for local, reproducible genomic analysis. It gives AI agents two things they otherwise lack in computational biology:
 
-* **Skill wrapping**: a consistent way to interact with specialist tools and workflows through documented inputs, outputs, commands, safety constraints, and reproducibility artifacts.
-* **Routing**: a way to decide which specialist skill or agent should handle a request, and what information needs to be retrieved or forwarded between steps.
+- **Skill wrapping**: a consistent way to interact with specialist tools and workflows through documented inputs, outputs, commands, safety constraints, and reproducibility artifacts.
+- **Routing**: a way to decide which specialist skill or agent should handle a request, and what information needs to be retrieved or forwarded between steps.
 
 Both are designed for local execution: biological data does not leave the researcher's machine unless a workflow explicitly uses an external source.
 
@@ -39,10 +40,10 @@ ClawBio addresses this by combining local execution, versioned skill specificati
 Figures change with every release, so this brief points to where they live
 rather than copying them:
 
-* **Version**: `__version__` in `clawbio/__init__.py`, and the current release
+- **Version**: `__version__` in `clawbio/__init__.py`, and the current release
   in `README.md` and `CHANGELOG.md`
-* **Skill count**: `skill_count` in `skills/catalog.json`
-* **Galaxy tools, tests, benchmark results**: the headline in `README.md` and the
+- **Skill count**: `skill_count` in `skills/catalog.json`
+- **Galaxy tools, tests, benchmark results**: the headline in `README.md` and the
   live leaderboard at [clawbio.ai/benchmarks.html](https://clawbio.ai/benchmarks.html)
 
 Throughout, ClawBio is a local-first bioinformatics stack with privacy and
@@ -127,54 +128,54 @@ The current public skill inventory in `README.md` spans personal genomics, popul
 
 ### v0.3.0 — Imperial College AI Agent Hack
 
-* public project introduction at the UK AI Agent Hack, Imperial College London
-* security audit with 32 fixes for silent degradation across 4 production skills
-* major README overhaul with demo video, provenance section, and architecture framing
+- public project introduction at the UK AI Agent Hack, Imperial College London
+- security audit with 32 fixes for silent degradation across 4 production skills
+- major README overhaul with demo video, provenance section, and architecture framing
 
 ### v0.3.1 — Agent-Friendly Release
 
-* introduced `llms.txt`, `AGENTS.md`, and machine-readable `skills/catalog.json`
-* standardised SKILL.md files and upgraded the skill template
-* added project metadata and documentation that make the repository easier to navigate and extend
+- introduced `llms.txt`, `AGENTS.md`, and machine-readable `skills/catalog.json`
+- standardised SKILL.md files and upgraded the skill template
+- added project metadata and documentation that make the repository easier to navigate and extend
 
 ### v0.4.0 — Galaxy Integration
 
-* added Galaxy Bridge for natural-language discovery and execution across 8,000+ Galaxy bioinformatics tools
-* shipped bundled Galaxy catalog data and curated tool profiles
-* broadened the project's scope by connecting ClawBio skills to external bioinformatics tooling through Galaxy
+- added Galaxy Bridge for natural-language discovery and execution across 8,000+ Galaxy bioinformatics tools
+- shipped bundled Galaxy catalog data and curated tool profiles
+- broadened the project's scope by connecting ClawBio skills to external bioinformatics tooling through Galaxy
 
 ### v0.5.0 — Validation & Benchmark Infrastructure
 
-* added the **AD Ground Truth Benchmark Set**
-* added a **mock API server** for deterministic offline testing
-* added a **benchmark scorer** and **nightly demo sweep benchmark integration**
-* introduced a **swappable fine-mapping benchmark** comparing ABF and SuSiE
-* documented **74 benchmark tests** as part of the release
+- added the **AD Ground Truth Benchmark Set**
+- added a **mock API server** for deterministic offline testing
+- added a **benchmark scorer** and **nightly demo sweep benchmark integration**
+- introduced a **swappable fine-mapping benchmark** comparing ABF and SuSiE
+- documented **74 benchmark tests** as part of the release
 
 ### Additional Strategic Milestones
 
-* **Corpas 30x WGS reference genome** added as a project resource for demos, tutorials, and benchmarking
-* **External audit** by Sergey Kornilov / Biostochastics documented in `REMEDIATION-PLAN.md`
-* **UK AI Agent Hackathon 2026 Winner**
-* **Bioinformatics Application Note submitted**
-* as of **29 April 2026**, the repository showed **767 GitHub stars** and **154 forks**
+- **Corpas 30x WGS reference genome** added as a project resource for demos, tutorials, and benchmarking
+- **External audit** by Sergey Kornilov / Biostochastics documented in `REMEDIATION-PLAN.md`
+- **UK AI Agent Hackathon 2026 Winner**
+- **Bioinformatics Application Note submitted**
+- as of **29 April 2026**, the repository showed **767 GitHub stars** and **154 forks**
 
 ## Why ClawBio Is Different
 
 ClawBio differs from ad hoc LLM-assisted bioinformatics workflows in a few practical ways:
 
-* **Local execution**: data stays on the researcher's machine unless a workflow explicitly uses an external source.
-* **Documented methods**: domain logic is recorded in `SKILL.md`, together with implementation details and operating constraints.
-* **Reproducible outputs**: analyses produce reusable artifacts, not just chat responses.
-* **Modular structure**: skills can be developed, tested, and improved independently.
-* **Readable project metadata**: the repository includes documentation and machine-readable indexes that help both contributors and software agents navigate the project.
+- **Local execution**: data stays on the researcher's machine unless a workflow explicitly uses an external source.
+- **Documented methods**: domain logic is recorded in `SKILL.md`, together with implementation details and operating constraints.
+- **Reproducible outputs**: analyses produce reusable artifacts, not just chat responses.
+- **Modular structure**: skills can be developed, tested, and improved independently.
+- **Readable project metadata**: the repository includes documentation and machine-readable indexes that help both contributors and software agents navigate the project.
 
 ## Who This Is For
 
-* **Researchers** who want local, inspectable analyses instead of opaque cloud workflows
-* **Tool builders** who want to package methods as reusable skills
-* **Collaborators and funders** who need a concise picture of project maturity and trajectory
-* **AI agents and automation tools** that need explicit project structure, capabilities, and execution guidance
+- **Researchers** who want local, inspectable analyses instead of opaque cloud workflows
+- **Tool builders** who want to package methods as reusable skills
+- **Collaborators and funders** who need a concise picture of project maturity and trajectory
+- **AI agents and automation tools** that need explicit project structure, capabilities, and execution guidance
 
 ## Historical Notes
 
@@ -182,13 +183,13 @@ The original February 2026 meetup context that launched this brief has been arch
 
 ## Links
 
-* **Main README**: [README.md](../README.md)
-* **Changelog**: [CHANGELOG.md](../CHANGELOG.md)
-* **Remediation Plan**: [REMEDIATION-PLAN.md](../REMEDIATION-PLAN.md)
-* **Slides**: [clawbio.github.io/ClawBio/slides/](https://clawbio.github.io/ClawBio/slides/)
-* **Reference Genome**: [docs/reference-genome.md](reference-genome.md)
-* **OpenClaw**: [github.com/openclaw/openclaw](https://github.com/openclaw/openclaw)
-* **ClawHub**: [clawhub.ai](https://clawhub.ai)
+- **Main README**: [README.md](../README.md)
+- **Changelog**: [CHANGELOG.md](../CHANGELOG.md)
+- **Remediation Plan**: [REMEDIATION-PLAN.md](../REMEDIATION-PLAN.md)
+- **Slides**: [clawbio.github.io/ClawBio/slides/](https://clawbio.github.io/ClawBio/slides/)
+- **Reference Genome**: [docs/reference-genome.md](reference-genome.md)
+- **OpenClaw**: [github.com/openclaw/openclaw](https://github.com/openclaw/openclaw)
+- **ClawHub**: [clawhub.ai](https://clawhub.ai)
 
 ## License
 

@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/vcf-annotator.md
-description: >-
-  Annotate VCF variants with Ensembl VEP, ClinVar, and gnomAD. Ranks variants by
-  impact (HIGH/MODERATE/LOW/MODIFIER) and generates a reproducible report.
+description: "Annotate VCF variants with Ensembl VEP, ClinVar, and gnomAD. Ranks variants by impact (HIGH/MODERATE/LOW/MODIFIER) and generates a reproducible report."
 ---
-
-# VCF Annotator&#x20;
+# VCF Annotator 
 
 > Annotate VCF variants with Ensembl VEP, ClinVar, and gnomAD. Ranks variants by impact (HIGH/MODERATE/LOW/MODIFIER) and generates a reproducible report.
 
@@ -32,21 +29,21 @@ and generate a structured reproducible report.
 
 **Fire this skill when the user says any of:**
 
-* "annotate my VCF file"
-* "annotate variants in X"
-* "what variants are pathogenic"
-* "look up ClinVar significance"
-* "get gnomAD frequencies"
-* "run VEP on my VCF"
-* "variant annotation"
-* "which variants are HIGH impact"
-* "rank my variants by impact"
+- "annotate my VCF file"
+- "annotate variants in X"
+- "what variants are pathogenic"
+- "look up ClinVar significance"
+- "get gnomAD frequencies"
+- "run VEP on my VCF"
+- "variant annotation"
+- "which variants are HIGH impact"
+- "rank my variants by impact"
 
 **Do NOT fire when:**
 
-* The user wants pharmacogenomic drug recommendations (route to `pharmgx-reporter`)
-* The user wants population PCA (route to `ancestry-pca`)
-* The user wants literature search (route to `lit-synthesizer`)
+- The user wants pharmacogenomic drug recommendations (route to `pharmgx-reporter`)
+- The user wants population PCA (route to `ancestry-pca`)
+- The user wants literature search (route to `lit-synthesizer`)
 
 ## Why This Exists
 
@@ -144,16 +141,16 @@ CFTR, APOE, MTHFR) with ClinVar classifications and gnomAD frequencies.
 
 **Key thresholds**:
 
-* gnomAD AF < 0.01 = rare variant
-* gnomAD AF > 0.05 = common variant (less likely causal for rare disease)
-* ClinVar "Pathogenic" or "Likely pathogenic" = flag for review
+- gnomAD AF < 0.01 = rare variant
+- gnomAD AF > 0.05 = common variant (less likely causal for rare disease)
+- ClinVar "Pathogenic" or "Likely pathogenic" = flag for review
 
 ## Example Queries
 
-* "Annotate the variants in my_sample.vcf"
-* "Which variants in this VCF are pathogenic?"
-* "Get ClinVar and gnomAD annotations for these variants"
-* "Run VEP on variants.vcf and rank by impact"
+- "Annotate the variants in my_sample.vcf"
+- "Which variants in this VCF are pathogenic?"
+- "Get ClinVar and gnomAD annotations for these variants"
+- "Run VEP on variants.vcf and rank by impact"
 
 ## Example Output
 
@@ -195,36 +192,36 @@ output_directory/
 
 **Optional**:
 
-* `ensembl-vep` (local install) — for offline annotation without API rate limits
-* `cyvcf2` — for faster VCF parsing on large files
+- `ensembl-vep` (local install) — for offline annotation without API rate limits
+- `cyvcf2` — for faster VCF parsing on large files
 
 ## Gotchas
 
-* **Ensembl VEP API rate limit**: Free tier allows ~15 requests/second.
+- **Ensembl VEP API rate limit**: Free tier allows ~15 requests/second.
   The skill enforces a 0.1s sleep. For large VCFs (>1000 variants), consider
   the batch endpoint or local VEP install.
 
-* **gnomAD v4 variant ID format**: Must be `{chrom}-{pos}-{ref}-{alt}` without
+- **gnomAD v4 variant ID format**: Must be `{chrom}-{pos}-{ref}-{alt}` without
   `chr` prefix. The skill strips `chr` automatically from VCF CHROM field.
 
-* **ClinVar returns IDs not classifications**: The E-utilities search only
+- **ClinVar returns IDs not classifications**: The E-utilities search only
   confirms presence in ClinVar. For full classification, the skill uses demo
   data; live queries return presence/absence only.
 
-* **Indels in VEP**: HGVS notation for indels differs from SNVs. The skill
+- **Indels in VEP**: HGVS notation for indels differs from SNVs. The skill
   handles SNVs fully; complex indels may return limited VEP results.
 
-* **GRCh37 vs GRCh38**: The skill defaults to GRCh38 (hg38). If your VCF
+- **GRCh37 vs GRCh38**: The skill defaults to GRCh38 (hg38). If your VCF
   uses GRCh37 coordinates, VEP results may be incorrect.
 
 ## Safety
 
-* **Local-first**: No VCF data is uploaded to third-party servers beyond
+- **Local-first**: No VCF data is uploaded to third-party servers beyond
   public database APIs (Ensembl, NCBI, gnomAD — all accept variant queries)
-* **Disclaimer**: Every report includes the ClawBio research disclaimer
-* **Not a diagnostic tool**: ClinVar classifications are research annotations,
+- **Disclaimer**: Every report includes the ClawBio research disclaimer
+- **Not a diagnostic tool**: ClinVar classifications are research annotations,
   not clinical diagnoses
-* **Audit trail**: All operations logged to reproducibility bundle
+- **Audit trail**: All operations logged to reproducibility bundle
 
 ## Agent Boundary
 
@@ -236,24 +233,24 @@ The agent must NOT invent ClinVar classifications or gnomAD frequencies.
 
 **Trigger conditions**: route here when:
 
-* File type is `.vcf`
-* Keywords: `annotate`, `variants`, `pathogenic`, `clinvar`, `gnomad`, `vep`
+- File type is `.vcf`
+- Keywords: `annotate`, `variants`, `pathogenic`, `clinvar`, `gnomad`, `vep`
 
 **Chaining partners**:
 
-* `pharmgx-reporter`: VCF annotation can precede pharmacogenomic reporting
-* `equity-scorer`: Annotated VCF feeds into population equity analysis
-* `lit-synthesizer`: Gene names from annotation can seed literature search
+- `pharmgx-reporter`: VCF annotation can precede pharmacogenomic reporting
+- `equity-scorer`: Annotated VCF feeds into population equity analysis
+- `lit-synthesizer`: Gene names from annotation can seed literature search
 
 ## Maintenance
 
-* **Review cadence**: Monthly — gnomAD and ClinVar update regularly
-* **Staleness signals**: gnomAD API endpoint changes; ClinVar reclassifications
-* **Deprecation**: Archive if Ensembl VEP REST API is discontinued
+- **Review cadence**: Monthly — gnomAD and ClinVar update regularly
+- **Staleness signals**: gnomAD API endpoint changes; ClinVar reclassifications
+- **Deprecation**: Archive if Ensembl VEP REST API is discontinued
 
 ## Citations
 
-* [Ensembl VEP](https://www.ensembl.org/vep); variant effect prediction
-* [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/); clinical variant classification
-* [gnomAD](https://gnomad.broadinstitute.org/); population allele frequencies
-* [McLaren et al. 2016](https://doi.org/10.1186/s13059-016-0974-4); VEP paper
+- [Ensembl VEP](https://www.ensembl.org/vep); variant effect prediction
+- [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/); clinical variant classification
+- [gnomAD](https://gnomad.broadinstitute.org/); population allele frequencies
+- [McLaren et al. 2016](https://doi.org/10.1186/s13059-016-0974-4); VEP paper

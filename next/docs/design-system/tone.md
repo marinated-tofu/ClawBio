@@ -1,10 +1,7 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/design-system/tone.md
-description: >-
-  How ClawBio sounds on the site, in the docs and in pull requests, with five
-  rules, examples and the required disclaimer.
+description: "How ClawBio sounds on the site, in the docs and in pull requests, with five rules, examples and the required disclaimer."
 ---
-
 # Tone
 
 How ClawBio sounds on the site, in the docs and in pull requests.

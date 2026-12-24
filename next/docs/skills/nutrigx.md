@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/nutrigx.md
-description: >-
-  Personalised nutrition report from consumer genetic data (23andMe,
-  AncestryDNA, VCF) — interrogates nutritionally-relevant SNPs and generates
-  actionable dietary guidance, all computed locally.
+description: "Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant SNPs and generates actionable dietary guidance, all computed locally."
 ---
-
-# NutriGx Advisor — Personalised Nutrition from Genetic Data&#x20;
+# NutriGx Advisor — Personalised Nutrition from Genetic Data 
 
 > Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant SNPs and generates actionable dietary guidance, all computed locally.
 
@@ -24,46 +20,15 @@ description: >-
 | Has tests / demo | yes / yes |
 | Chains with | [profile-report](/skills/profile-report), [pharmgx-reporter](/skills/pharmgx-reporter) |
 
-## Guide
-
-Generate personalised nutrigenomics recommendations from 23andMe or AncestryDNA data. Maps genotypes for MTHFR, lactose tolerance, caffeine metabolism, vitamin D, omega-3, and other diet-relevant variants to actionable dietary guidance.
-
-### Quick Demo
-
-```bash
-python3 skills/nutrigx_advisor/nutrigx_advisor.py \
-  --input skills/nutrigx_advisor/synthetic_patient.txt \
-  --output /tmp/nutrigx_demo
-```
-
-### CLI Reference
-
-```bash
-python3 skills/nutrigx_advisor/nutrigx_advisor.py \
-  --input <patient_file> \
-  --output <report_dir>
-```
-
-| Argument   | Required | Description                                  |
-| ---------- | -------- | -------------------------------------------- |
-| `--input`  | Yes      | Path to 23andMe or AncestryDNA raw data file |
-| `--output` | Yes      | Output directory for report and figures      |
-
-### Output
-
-* `report.md` -- Personalised nutrigenomics report with dietary recommendations
-* `figures/` -- Nutrient metabolism charts
-* `tables/` -- Genotype-to-nutrient mappings (CSV)
-* `commands.sh` -- Reproducibility script
-* `environment.yml` -- Pinned dependencies
-* `checksums.sha256` -- Output verification
+<!--@include: @/.vitepress/parts/skills/nutrigx.md-->
 
 ## Skill specification
+
 
 **Author**: David de Lorenzo (ClawBio Community)
 **Requires**: Python 3.11+, pandas, numpy, matplotlib, seaborn, reportlab (optional)
 
-***
+---
 
 ## What This Skill Does
 
@@ -74,26 +39,25 @@ peer-reviewed nutrigenomics literature, then translates genotype calls into
 actionable dietary and supplementation guidance — all computed locally.
 
 **Key outputs**
+- Markdown nutrition report with risk scores and recommendations
+- Radar chart of nutrient risk profile
+- Gene × nutrient heatmap
+- Reproducibility bundle (`commands.sh`, `environment.yml`, SHA-256 checksums)
 
-* Markdown nutrition report with risk scores and recommendations
-* Radar chart of nutrient risk profile
-* Gene × nutrient heatmap
-* Reproducibility bundle (`commands.sh`, `environment.yml`, SHA-256 checksums)
-
-***
+---
 
 ## Trigger Phrases
 
 The Bio Orchestrator should route to this skill when the user says anything like:
 
-* "personalised nutrition", "nutrigenomics", "diet genetics"
-* "what should I eat based on my DNA"
-* "nutrient metabolism", "vitamin absorption genetics"
-* "MTHFR", "APOE", "FTO", "BCMO1", "VDR", "FADS1/2"
-* "folate", "omega-3", "vitamin D", "caffeine metabolism", "lactose", "gluten"
-* Input files: `.txt` or `.csv` (23andMe), `.csv` (AncestryDNA), `.vcf`
+- "personalised nutrition", "nutrigenomics", "diet genetics"
+- "what should I eat based on my DNA"
+- "nutrient metabolism", "vitamin absorption genetics"
+- "MTHFR", "APOE", "FTO", "BCMO1", "VDR", "FADS1/2"
+- "folate", "omega-3", "vitamin D", "caffeine metabolism", "lactose", "gluten"
+- Input files: `.txt` or `.csv` (23andMe), `.csv` (AncestryDNA), `.vcf`
 
-***
+---
 
 ## Curated SNP Panel
 
@@ -158,17 +122,16 @@ The Bio Orchestrator should route to this skill when the user says anything like
 | NQO1    | rs1800566  | Coenzyme Q10         | ↓ CoQ10 regeneration            |
 | COMT    | rs4680     | Catechol / B vitamins | Met/Val → methylation load     |
 
-***
+---
 
 ## Algorithm
 
 ### 1. Input Parsing (`parse_input.py`)
 
 Accepts:
-
-* 23andMe `.txt` or `.csv` (tab-separated: rsid, chromosome, position, genotype)
-* AncestryDNA `.csv`
-* Standard VCF (extracts GT field)
+- 23andMe `.txt` or `.csv` (tab-separated: rsid, chromosome, position, genotype)
+- AncestryDNA `.csv`
+- Standard VCF (extracts GT field)
 
 Auto-detects format from header lines. Normalises alleles to forward strand using
 a hard-coded reference table (avoids requiring external databases).
@@ -176,7 +139,6 @@ a hard-coded reference table (avoids requiring external databases).
 ### 2. Genotype Extraction (`extract_genotypes.py`)
 
 For each SNP in the panel:
-
 1. Look up rsid in parsed data
 2. Return genotype string (e.g. `"AT"`, `"TT"`, `"AA"`)
 3. Flag as `"NOT_TESTED"` if absent (common for chip-to-chip variation)
@@ -186,10 +148,9 @@ For each SNP in the panel:
 ### 3. Risk Scoring (`score_variants.py`)
 
 Each SNP is scored on a **0 / 0.5 / 1.0** scale by default:
-
-* `0.0` — homozygous reference (lowest risk)
-* `0.5` — heterozygous
-* `1.0` — homozygous risk allele
+- `0.0` — homozygous reference (lowest risk)
+- `0.5` — heterozygous
+- `1.0` — homozygous risk allele
 
 Lactose (`rs4988235`) uses `inheritance: dominant_protective`. One copy of the
 persistence allele is enough, so AA and AG score as persistent (0.0) and only
@@ -200,10 +161,9 @@ summing weighted SNP scores. Weights are derived from reported effect sizes
 (beta coefficients or OR) in the primary literature.
 
 Risk categories:
-
-* **0–3**: Low risk — standard dietary advice applies
-* **3–6**: Moderate risk — dietary optimisation recommended
-* **6–10**: Elevated risk — consider testing and targeted supplementation
+- **0–3**: Low risk — standard dietary advice applies
+- **3–6**: Moderate risk — dietary optimisation recommended
+- **6–10**: Elevated risk — consider testing and targeted supplementation
 
 > **Important caveat**: These are polygenic risk indicators based on common
 > variants. They are not diagnostic. Rare pathogenic variants (e.g. MTHFR
@@ -212,30 +172,28 @@ Risk categories:
 ### 4. Report Generation (`generate_report.py`)
 
 Outputs a structured Markdown report with:
-
-* Executive summary (top 3 personalised findings)
-* Per-nutrient sections: genotype table → interpretation → recommendation
-* Radar chart (matplotlib) of nutrient risk scores
-* Gene × nutrient heatmap (seaborn)
-* Supplement interactions table
-* Disclaimer section
-* Reproducibility block
+- Executive summary (top 3 personalised findings)
+- Per-nutrient sections: genotype table → interpretation → recommendation
+- Radar chart (matplotlib) of nutrient risk scores
+- Gene × nutrient heatmap (seaborn)
+- Supplement interactions table
+- Disclaimer section
+- Reproducibility block
 
 ### 5. Reproducibility Bundle (`nutrigx_repro_bundle.py`)
 
 Delegates to the shared `clawbio.common.reproducibility` layer and exports to
 `<output_dir>/reproducibility/` (not committed to the repo):
-
-* `commands.sh` — full CLI to reproduce analysis
-* `environment.yml` — pinned conda environment
-* `checksums.sha256` — SHA-256 checksums of output files, labelled relative to
+- `commands.sh` — full CLI to reproduce analysis
+- `environment.yml` — pinned conda environment
+- `checksums.sha256` — SHA-256 checksums of output files, labelled relative to
   the output directory (verify with `cd &lt;output_dir> && sha256sum -c
   reproducibility/checksums.sha256`); files that fail to generate abort the
   bundle rather than being silently omitted
-* `provenance.json` — timestamp, ClawBio version tag, and SHA-256 checksums of
+- `provenance.json` — timestamp, ClawBio version tag, and SHA-256 checksums of
   the input file and SNP panel
 
-***
+---
 
 ## Usage
 
@@ -253,7 +211,7 @@ openclaw "What does my APOE status mean for my saturated fat intake?"
 python examples/generate_patient.py --run
 ```
 
-***
+---
 
 ## File Structure
 
@@ -286,7 +244,7 @@ skills/nutrigx/
 > excluded from version control via `.gitignore`. Only the pre-rendered demo
 > report in `examples/output/` is committed.
 
-***
+---
 
 ## Privacy
 
@@ -297,7 +255,7 @@ The outputs are not genotype-free: `nutrigx_report.md` prints a per-SNP genotype
 column and `result.json` stores the genotype call for every SNP alongside the risk
 scores. Treat both files as genetic data when you share them.
 
-***
+---
 
 ## Limitations & Disclaimer
 
@@ -317,36 +275,36 @@ scores. Treat both files as genetic data when you share them.
    may not reflect individual trajectories (see Corpas 2025, *Nutrigenomics and
    the Ecological Fallacy*).
 
-***
+---
 
 ## Roadmap
 
-* \[ ] **v0.2**: Microbiome × genotype interaction module (16S rRNA input)
-* \[ ] **v0.3**: Longitudinal tracking — compare reports across time
-* \[ ] **v0.4**: HLA typing for immune-mediated food reactions (coeliac, gluten sensitivity)
-* \[ ] **v0.5**: Integration with NeoTree neonatal data for maternal nutrition risk scoring
-* \[ ] **v1.0**: Multi-omics integration (metabolomics + genomics + dietary recall)
+- [ ] **v0.2**: Microbiome × genotype interaction module (16S rRNA input)
+- [ ] **v0.3**: Longitudinal tracking — compare reports across time
+- [ ] **v0.4**: HLA typing for immune-mediated food reactions (coeliac, gluten sensitivity)
+- [ ] **v0.5**: Integration with NeoTree neonatal data for maternal nutrition risk scoring
+- [ ] **v1.0**: Multi-omics integration (metabolomics + genomics + dietary recall)
 
-***
+---
 
 ## References
 
 Key literature underpinning the SNP panel and scoring algorithm:
 
-* Corbin JM & Ruczinski I (2023). Nutrigenomics: current state and future directions. *Annu Rev Nutr*.
-* Fenech M et al. (2011). Nutrigenetics and nutrigenomics: viewpoints on the current status. *J Nutrigenet Nutrigenomics*.
-* Stover PJ (2006). Influence of human genetic variation on nutritional requirements. *Am J Clin Nutr*.
-* Phillips CM (2013). Nutrigenetics and metabolic disease: current status and implications for personalised nutrition. *Nutrients*.
-* Minihane AM et al. (2015). APOE genotype, cardiovascular risk and responsiveness to dietary fat manipulation. *Proc Nutr Soc*.
-* Frayling TM et al. (2007). A common variant in the FTO gene is associated with body mass index. *Science*.
-* Pare G et al. (2010). MTHFR variants and cardiovascular risk. *Hum Genet*.
-* Lecerf JM & de Lorgeril M (2011). Dietary cholesterol: from physiology to cardiovascular risk. *Br J Nutr*.
-* Tanaka T et al. (2009). Genome-wide association study of plasma polyunsaturated fatty acids in the InCHIANTI Study. *PLoS Genet* (FADS1/2; ELOVL2 `rs953413`, minor A allele with lower DHA). PMID 19148276.
-* rs953413 regulates polyunsaturated fatty acid metabolism by modulating ELOVL2 expression (2020). *iScience* (G allele gives higher ELOVL2 enhancer activity than A). PMID 31928966.
-* Cornelis MC et al. (2006). Coffee, CYP1A2 genotype, and risk of myocardial infarction. *JAMA*.
-* Enattah NS et al. (2002). Identification of a variant associated with adult-type hypolactasia. *Nat Genet* 30:233–237. PMID 11788828.
+- Corbin JM & Ruczinski I (2023). Nutrigenomics: current state and future directions. *Annu Rev Nutr*.
+- Fenech M et al. (2011). Nutrigenetics and nutrigenomics: viewpoints on the current status. *J Nutrigenet Nutrigenomics*.
+- Stover PJ (2006). Influence of human genetic variation on nutritional requirements. *Am J Clin Nutr*.
+- Phillips CM (2013). Nutrigenetics and metabolic disease: current status and implications for personalised nutrition. *Nutrients*.
+- Minihane AM et al. (2015). APOE genotype, cardiovascular risk and responsiveness to dietary fat manipulation. *Proc Nutr Soc*.
+- Frayling TM et al. (2007). A common variant in the FTO gene is associated with body mass index. *Science*.
+- Pare G et al. (2010). MTHFR variants and cardiovascular risk. *Hum Genet*.
+- Lecerf JM & de Lorgeril M (2011). Dietary cholesterol: from physiology to cardiovascular risk. *Br J Nutr*.
+- Tanaka T et al. (2009). Genome-wide association study of plasma polyunsaturated fatty acids in the InCHIANTI Study. *PLoS Genet* (FADS1/2; ELOVL2 `rs953413`, minor A allele with lower DHA). PMID 19148276.
+- rs953413 regulates polyunsaturated fatty acid metabolism by modulating ELOVL2 expression (2020). *iScience* (G allele gives higher ELOVL2 enhancer activity than A). PMID 31928966.
+- Cornelis MC et al. (2006). Coffee, CYP1A2 genotype, and risk of myocardial infarction. *JAMA*.
+- Enattah NS et al. (2002). Identification of a variant associated with adult-type hypolactasia. *Nat Genet* 30:233–237. PMID 11788828.
 
-***
+---
 
 ## Contributing to the SNP panel
 

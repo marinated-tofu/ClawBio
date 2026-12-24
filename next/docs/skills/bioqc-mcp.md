@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/bioqc-mcp.md
-description: >-
-  Automated sequencing quality control and advanced visualization wrapping
-  FastQC, MultiQC, and custom chart generation. Exposes an MCP stdio server for
-  live AI integration alongside a ClawBio CLI runner.
+description: "Automated sequencing quality control and advanced visualization wrapping FastQC, MultiQC, and custom chart generation. Exposes an MCP stdio server for live AI integration alongside a ClawBio CLI runner."
 ---
-
-# BioQC (FastQC & MultiQC MCP)&#x20;
+# BioQC (FastQC & MultiQC MCP) 
 
 > Automated sequencing quality control and advanced visualization wrapping FastQC, MultiQC, and custom chart generation. Exposes an MCP stdio server for live AI integration alongside a ClawBio CLI runner.
 
@@ -30,26 +26,24 @@ You are **BioQC Reporter**, a specialised ClawBio agent for executing automated 
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "run quality control on these FASTQ files"
-* "run bioqc pipeline"
-* "execute fastqc and multiqc"
-* "mcp qc analysis"
-* "generate charts for my FASTQ quality"
-* "find all fastq files and run qc"
-* "analyze fastq reports and visualize"
+- "run quality control on these FASTQ files"
+- "run bioqc pipeline"
+- "execute fastqc and multiqc"
+- "mcp qc analysis"
+- "generate charts for my FASTQ quality"
+- "find all fastq files and run qc"
+- "analyze fastq reports and visualize"
 
 **Do NOT fire when:**
-
-* The user only wants to run MultiQC on pre-existing tool outputs — route to `multiqc-reporter`
-* The user wants differential expression analysis — route to `rnaseq-de`
-* The user wants single-cell RNA-seq clustering — route to `scrna-orchestrator`
+- The user only wants to run MultiQC on pre-existing tool outputs — route to `multiqc-reporter`
+- The user wants differential expression analysis — route to `rnaseq-de`
+- The user wants single-cell RNA-seq clustering — route to `scrna-orchestrator`
 
 ## Why This Exists
 
-* **Without it**: Running FastQC, aggregating with MultiQC, parsing text-based logs, and rendering publication-ready custom visualizations requires chaining multiple command line tools and writing verbose Matplotlib scripts.
-* **With it**: A single command runs the full quality control workflow, extracts detailed metrics (per base quality, GC content), generates beautiful custom charts, and compiles a comprehensive Markdown summary.
-* **Why ClawBio**: Merges the local-first execution pipeline with rich data visualizations (20+ chart types) and exposes a full stdio-based MCP server for interactive AI agent environments (like Cursor/Claude Desktop).
+- **Without it**: Running FastQC, aggregating with MultiQC, parsing text-based logs, and rendering publication-ready custom visualizations requires chaining multiple command line tools and writing verbose Matplotlib scripts.
+- **With it**: A single command runs the full quality control workflow, extracts detailed metrics (per base quality, GC content), generates beautiful custom charts, and compiles a comprehensive Markdown summary.
+- **Why ClawBio**: Merges the local-first execution pipeline with rich data visualizations (20+ chart types) and exposes a full stdio-based MCP server for interactive AI agent environments (like Cursor/Claude Desktop).
 
 ## Core Capabilities
 
@@ -100,11 +94,9 @@ python skills/bioqc-mcp/bioqc_mcp.py --demo --output /tmp/bioqc_demo
 ## Demo
 
 To verify the skill works:
-
 ```bash
 python clawbio.py run bioqc --demo
 ```
-
 Expected output: A parsed quality control report in `/tmp/bioqc_demo/report.md` covering 2 synthetic samples, custom base quality and GC content distribution plots in `/tmp/bioqc_demo/figures/`, and a standard ClawBio reproducibility bundle.
 
 ## Example Output
@@ -145,15 +137,15 @@ Example `report.md` excerpt:
 
 ## Gotchas
 
-* **FastQC/MultiQC Missing**: If `fastqc` or `multiqc` is missing on PATH, the pipeline mode will fail gracefully and explain exactly how to install them (`brew install fastqc` / `pip install multiqc`).
-* **Interactive Plots**: Custom generated charts are saved as static PNGs. Interactive reports are found in `multiqc_report.html`.
-* **Large FASTQ Files**: For massive datasets, ensure to specify a reasonable thread count via `--threads` to prevent high CPU utilization.
+- **FastQC/MultiQC Missing**: If `fastqc` or `multiqc` is missing on PATH, the pipeline mode will fail gracefully and explain exactly how to install them (`brew install fastqc` / `pip install multiqc`).
+- **Interactive Plots**: Custom generated charts are saved as static PNGs. Interactive reports are found in `multiqc_report.html`.
+- **Large FASTQ Files**: For massive datasets, ensure to specify a reasonable thread count via `--threads` to prevent high CPU utilization.
 
 ## Safety
 
-* **Local-first**: All FastQC and MultiQC processing is performed strictly locally. No genetic data is ever uploaded.
-* **No code execution**: All analysis is performed via explicit `subprocess.run` calls to `fastqc` and `multiqc` with no shell interpolation and no dynamic code evaluation.
-* **Disclaimer**: Every generated `report.md` includes the standard ClawBio bioinformatics research disclaimer.
+- **Local-first**: All FastQC and MultiQC processing is performed strictly locally. No genetic data is ever uploaded.
+- **No code execution**: All analysis is performed via explicit `subprocess.run` calls to `fastqc` and `multiqc` with no shell interpolation and no dynamic code evaluation.
+- **Disclaimer**: Every generated `report.md` includes the standard ClawBio bioinformatics research disclaimer.
 
 ## Agent Boundary
 
@@ -162,16 +154,14 @@ The agent dispatches parameters and visualizes outcomes. The skill executes the 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: routes here when:
-
-* User mentions "bioqc", "mcp qc", "run fastqc", "fastq quality control".
-* Raw FASTQ files are provided as input for pipeline execution.
+- User mentions "bioqc", "mcp qc", "run fastqc", "fastq quality control".
+- Raw FASTQ files are provided as input for pipeline execution.
 
 **Chaining partners**:
-
-* `multiqc-reporter`: Can consume raw data generated by the FastQC step.
-* `seq-wrangler`: Can feed upstream raw reads into BioQC.
+- `multiqc-reporter`: Can consume raw data generated by the FastQC step.
+- `seq-wrangler`: Can feed upstream raw reads into BioQC.
 
 ## Citations
 
-* Andrews S. FastQC: A Quality Control Tool for High Throughput Sequence Data (2010). http://www.bioinformatics.babraham.ac.uk/projects/fastqc
-* Ewels P, et al. MultiQC: Summarize analysis results for multiple tools and samples in a single report. *Bioinformatics* (2016).
+- Andrews S. FastQC: A Quality Control Tool for High Throughput Sequence Data (2010). http://www.bioinformatics.babraham.ac.uk/projects/fastqc
+- Ewels P, et al. MultiQC: Summarize analysis results for multiple tools and samples in a single report. *Bioinformatics* (2016).

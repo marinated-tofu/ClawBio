@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/phylogenetics-builder.md
-description: >-
-  End-to-end ML phylogenetic tree inference — MSA, trimming, ModelFinder,
-  IQ-TREE2/RAxML-NG.
+description: "End-to-end ML phylogenetic tree inference — MSA, trimming, ModelFinder, IQ-TREE2/RAxML-NG."
 ---
-
-# Phylogenetics Builder&#x20;
+# Phylogenetics Builder 
 
 > End-to-end ML phylogenetic tree inference — MSA, trimming, ModelFinder, IQ-TREE2/RAxML-NG.
 
@@ -34,22 +31,20 @@ Maximum-likelihood phylogenetics requires correctly chaining at least five exter
 ## Trigger
 
 **Fire when the user says:**
-
-* "build a phylogenetic tree from these sequences"
-* "run phylogeny analysis" / "infer evolutionary tree"
-* "run IQ-TREE on my FASTA" / "use RAxML"
-* "what substitution model should I use?" (with a FASTA file present)
-* "align and build a tree" / "MSA then tree"
-* "bootstrap support values" / "UFBoot replicates"
-* "midpoint root the tree" / "root with outgroup"
-* "maximum likelihood tree from my sequences"
+- "build a phylogenetic tree from these sequences"
+- "run phylogeny analysis" / "infer evolutionary tree"
+- "run IQ-TREE on my FASTA" / "use RAxML"
+- "what substitution model should I use?" (with a FASTA file present)
+- "align and build a tree" / "MSA then tree"
+- "bootstrap support values" / "UFBoot replicates"
+- "midpoint root the tree" / "root with outgroup"
+- "maximum likelihood tree from my sequences"
 
 **Do NOT fire when:**
-
-* The user wants k-mer/distance trees only → use `fastreer` instead
-* The user wants variant-based trees from VCF → use `fastreer` instead
-* The user wants protein structure prediction → use `struct-predictor`
-* The user needs alignment only (no tree) → recommend mafft/muscle standalone
+- The user wants k-mer/distance trees only → use `fastreer` instead
+- The user wants variant-based trees from VCF → use `fastreer` instead
+- The user wants protein structure prediction → use `struct-predictor`
+- The user needs alignment only (no tree) → recommend mafft/muscle standalone
 
 ## Scope
 
@@ -57,15 +52,15 @@ Maximum-likelihood phylogenetics requires correctly chaining at least five exter
 
 Supported pipeline stages:
 
-* **6 MSA algorithms**: mafft (default), muscle, clustalw, kalign, tcoffee, prank
-* **Alignment trimming**: trimAl `-automated1` (removes gapped columns)
-* **Automatic model selection**: IQ-TREE2 ModelFinder (`-m MFP`), BIC-selected
-* **Two inference engines**: IQ-TREE2 (default) and RAxML-NG
-* **Three bootstrap modes**: UFBoot (1 000 reps, threshold ≥ 95), standard Felsenstein (100 reps, threshold ≥ 70), triple support (UFBoot + aLRT + aBayes)
-* **Post-inference rooting**: outgroup or midpoint (ETE3 primary, Bio.Phylo `root_at_midpoint` fallback)
-* **Visualisation**: proportional phylogram via Bio.Phylo + matplotlib
-* **Reproducibility bundle**: exact CLI command, Conda environment definition, SHA-256 checksums
-* **Offline demo**: pre-computed 12-taxon primate tree — never refuses when binaries are absent
+- **6 MSA algorithms**: mafft (default), muscle, clustalw, kalign, tcoffee, prank
+- **Alignment trimming**: trimAl `-automated1` (removes gapped columns)
+- **Automatic model selection**: IQ-TREE2 ModelFinder (`-m MFP`), BIC-selected
+- **Two inference engines**: IQ-TREE2 (default) and RAxML-NG
+- **Three bootstrap modes**: UFBoot (1 000 reps, threshold ≥ 95), standard Felsenstein (100 reps, threshold ≥ 70), triple support (UFBoot + aLRT + aBayes)
+- **Post-inference rooting**: outgroup or midpoint (ETE3 primary, Bio.Phylo `root_at_midpoint` fallback)
+- **Visualisation**: proportional phylogram via Bio.Phylo + matplotlib
+- **Reproducibility bundle**: exact CLI command, Conda environment definition, SHA-256 checksums
+- **Offline demo**: pre-computed 12-taxon primate tree — never refuses when binaries are absent
 
 ## Workflow
 
@@ -74,20 +69,19 @@ Supported pipeline stages:
 3. **Trim** (skip with `--no-trim`) — run `trimal -automated1`. This removes gapped columns that add noise without information. Skip for protein alignments where all columns are informative.
 4. **Model selection** (skip if `--model` provided) — run `iqtree2 -m MFP`. Parse `Best-fit model according to BIC:` from the `.iqtree` log. The selected model is passed directly to tree inference.
 5. **Tree inference** — choose engine:
-   * **IQ-TREE2** (default): `iqtree2 -s aln.fa -m MODEL --prefix prefix [-bb 1000] [-b 100] [-bb 1000 -alrt 1000 -abayes]`
-   * **RAxML-NG**: first `raxml-ng --check` (validates input), then `raxml-ng --all --msa aln.fa --model MODEL --bs-trees N`
+   - **IQ-TREE2** (default): `iqtree2 -s aln.fa -m MODEL --prefix prefix [-bb 1000] [-b 100] [-bb 1000 -alrt 1000 -abayes]`
+   - **RAxML-NG**: first `raxml-ng --check` (validates input), then `raxml-ng --all --msa aln.fa --model MODEL --bs-trees N`
 6. **Rooting** (optional):
-   * Outgroup: pass `--outgroup TAXON` to tree builder (`-o` in IQ-TREE, `--outgroup` in RAxML-NG)
-   * Midpoint: use ETE3 `t.get_midpoint_outgroup(); t.set_outgroup(midpoint)` post-inference
+   - Outgroup: pass `--outgroup TAXON` to tree builder (`-o` in IQ-TREE, `--outgroup` in RAxML-NG)
+   - Midpoint: use ETE3 `t.get_midpoint_outgroup(); t.set_outgroup(midpoint)` post-inference
 7. **Parse & render** — extract branch lengths and support values from Newick; draw proportional phylogram with Bio.Phylo + matplotlib.
 8. **Report** — write `report.md`, `result.json` (ClawBio contract), `phylo_tree.nwk`, `alignment/aligned.fasta` and `alignment/trimmed.fasta` when those stages ran and the destination is not this run's own input, `figures/phylogram.png`, `tables/branch_support.csv`, `reproducibility/`.
 
 **Demo fallback (MANDATORY):** If no binaries are installed, skip to pre-computed tree from `examples/demo_tree.nwk`. Always show a result, never refuse.
 
 **Freedom level per step:**
-
-* Steps 1–6 are prescriptive (exact CLI flags matter).
-* Report narrative can be written flexibly by the agent.
+- Steps 1–6 are prescriptive (exact CLI flags matter).
+- Report narrative can be written flexibly by the agent.
 
 ## CLI Reference
 
@@ -173,7 +167,7 @@ python skills/phylogenetics-builder/phylogenetics_builder.py \
 | tcoffee | slow | very slow | Most accurate; use for ≤20 sequences |
 | prank | slow | very slow | Codon-aware; use with `-codon` for coding DNA |
 
-*Benchmarks on SUP35 gene dataset from NGS Handbook.*
+_Benchmarks on SUP35 gene dataset from NGS Handbook._
 
 ## Bootstrap Guide
 
@@ -237,20 +231,20 @@ output_directory/
 
 ## Gotchas
 
-* **Prank writes to `{prefix}.best.fas`, not `{prefix}`**. If using prank as aligner, the skill auto-renames this file. If you call prank manually, remember to look for the `.best.fas` suffix.
-* **ModelFinder adds `+F` to models; RAxML-NG rejects it**. `TIM3+F+G4` from IQ-TREE ModelFinder must be stripped to `TIM3+G4` for RAxML-NG. The skill handles this automatically via `adapt_model_for_engine()`. If you pass `--model` manually with `--engine raxml-ng`, omit the `+F`.
-* **UFBoot threshold is 95, not 70**. A common mistake is applying the standard bootstrap threshold (70) to UFBoot values. UFBoot support of 70 is NOT reliable. Use ≥ 95 as the cutoff for UFBoot.
-* **Triple support labels contain `/`**. With `--bootstrap all`, node labels encode `alrt/abayes/ufb` (e.g. `80.5/0.85/97`). Standard Newick readers interpret the whole string as a confidence value. Use `strsplit(label, "/")` in R or split by `/` in Python.
-* **trimAl on protein alignments may over-trim**. For small protein alignments (<20 sequences, >200 aa), use `--no-trim` or use `-nogaps` strategy instead of `-automated1`, which can remove too many columns.
-* **IQ-TREE `-T AUTO` can block tests**. Always specify explicit thread count (`-T 2`) in automated/test contexts to avoid IQ-TREE hanging on thread detection.
-* **Pre-aligned input still needs equal-length sequences**. If you use `--aligned`, the skill validates that all sequences are the same length. Gaps (`-`) are allowed; just ensure no sequences were accidentally truncated.
+- **Prank writes to `{prefix}.best.fas`, not `{prefix}`**. If using prank as aligner, the skill auto-renames this file. If you call prank manually, remember to look for the `.best.fas` suffix.
+- **ModelFinder adds `+F` to models; RAxML-NG rejects it**. `TIM3+F+G4` from IQ-TREE ModelFinder must be stripped to `TIM3+G4` for RAxML-NG. The skill handles this automatically via `adapt_model_for_engine()`. If you pass `--model` manually with `--engine raxml-ng`, omit the `+F`.
+- **UFBoot threshold is 95, not 70**. A common mistake is applying the standard bootstrap threshold (70) to UFBoot values. UFBoot support of 70 is NOT reliable. Use ≥ 95 as the cutoff for UFBoot.
+- **Triple support labels contain `/`**. With `--bootstrap all`, node labels encode `alrt/abayes/ufb` (e.g. `80.5/0.85/97`). Standard Newick readers interpret the whole string as a confidence value. Use `strsplit(label, "/")` in R or split by `/` in Python.
+- **trimAl on protein alignments may over-trim**. For small protein alignments (<20 sequences, >200 aa), use `--no-trim` or use `-nogaps` strategy instead of `-automated1`, which can remove too many columns.
+- **IQ-TREE `-T AUTO` can block tests**. Always specify explicit thread count (`-T 2`) in automated/test contexts to avoid IQ-TREE hanging on thread detection.
+- **Pre-aligned input still needs equal-length sequences**. If you use `--aligned`, the skill validates that all sequences are the same length. Gaps (`-`) are allowed; just ensure no sequences were accidentally truncated.
 
 ## Safety
 
-* **All processing is local** — sequences never leave the machine.
-* **Disclaimer**: every report includes the ClawBio medical disclaimer.
-* **No hallucinated models or distances** — model and bootstrap values come directly from tool output.
-* **Warn before overwriting** — script warns if output directory is non-empty.
+- **All processing is local** — sequences never leave the machine.
+- **Disclaimer**: every report includes the ClawBio medical disclaimer.
+- **No hallucinated models or distances** — model and bootstrap values come directly from tool output.
+- **Warn before overwriting** — script warns if output directory is non-empty.
 
 ## Agent Boundary
 
@@ -261,11 +255,10 @@ The agent (LLM) dispatches to this skill and explains the results. The skill (Py
 Route to this skill when the query matches any `trigger_keywords` or the intent is maximum-likelihood tree inference. The orchestrator passes the FASTA path and any user-specified flags; the skill owns all tool decisions internally.
 
 After the run, read `result.json`:
-
-* `chat_summary_lines` — surface to the user verbatim.
-* `preferred_artifacts` — open the figure and tree file for the user.
-* `run_mode == "demo-fallback"` — surface `contract_alerts[0]` to prompt IQ-TREE2 installation.
-* `workflow_state == "completed"` — no retry needed.
+- `chat_summary_lines` — surface to the user verbatim.
+- `preferred_artifacts` — open the figure and tree file for the user.
+- `run_mode == "demo-fallback"` — surface `contract_alerts[0]` to prompt IQ-TREE2 installation.
+- `workflow_state == "completed"` — no retry needed.
 
 Do **not** pass raw tool flags from the user directly to the CLI without validation; use the documented `--flag` surface only.
 
@@ -299,28 +292,27 @@ Do **not** pass raw tool flags from the user directly to the CLI without validat
 | prank | any | optional | Codon-aware MSA |
 
 Install all bioinformatics binaries:
-
 ```bash
 conda install -c bioconda iqtree raxml-ng mafft muscle trimal clustalw kalign3 t_coffee prank
 ```
 
 ## Maintenance
 
-* **Review cadence**: bi-annually, or when IQ-TREE2 / RAxML-NG release major versions.
-* **Staleness signals**: IQ-TREE2 `-m MFP` syntax changes; RAxML-NG `--all` flag renamed.
-* **Deprecation criteria**: superseded by a unified tree inference + annotation tool.
+- **Review cadence**: bi-annually, or when IQ-TREE2 / RAxML-NG release major versions.
+- **Staleness signals**: IQ-TREE2 `-m MFP` syntax changes; RAxML-NG `--all` flag renamed.
+- **Deprecation criteria**: superseded by a unified tree inference + annotation tool.
 
 ## Citations
 
-* [IQ-TREE 2](https://doi.org/10.1093/molbev/msaa015) — Minh et al., 2020
-* [RAxML-NG](https://doi.org/10.1093/bioinformatics/btz305) — Kozlov et al., 2019
-* [ModelTest-NG](https://doi.org/10.1093/molbev/msz189) — Darriba et al., 2020
-* [trimAl](https://doi.org/10.1093/bioinformatics/btp348) — Capella-Gutiérrez et al., 2009
-* [MAFFT](https://doi.org/10.1093/molbev/mst010) — Katoh & Standley, 2013
-* [MUSCLE v5](https://doi.org/10.1101/2021.06.20.449169) — Edgar, 2021 (bioRxiv); [MUSCLE v3](https://doi.org/10.1093/nar/gkh340) — Edgar, 2004
-* [T-Coffee](https://doi.org/10.1006/jmbi.2000.4042) — Notredame et al., 2000
-* [ClustalW](https://doi.org/10.1093/nar/22.22.4673) — Thompson et al., 1994
-* [KAlign](https://doi.org/10.1186/1471-2105-6-298) — Lassmann & Sonnhammer, 2005
-* [PRANK](https://doi.org/10.1126/science.1158395) — Löytynoja & Goldman, 2008
-* [ETE3](https://doi.org/10.1093/molbev/msw046) — Huerta-Cepas et al., 2016
-* [Bio.Phylo](https://doi.org/10.1186/1471-2105-13-209) — Talevich et al., 2012
+- [IQ-TREE 2](https://doi.org/10.1093/molbev/msaa015) — Minh et al., 2020
+- [RAxML-NG](https://doi.org/10.1093/bioinformatics/btz305) — Kozlov et al., 2019
+- [ModelTest-NG](https://doi.org/10.1093/molbev/msz189) — Darriba et al., 2020
+- [trimAl](https://doi.org/10.1093/bioinformatics/btp348) — Capella-Gutiérrez et al., 2009
+- [MAFFT](https://doi.org/10.1093/molbev/mst010) — Katoh & Standley, 2013
+- [MUSCLE v5](https://doi.org/10.1101/2021.06.20.449169) — Edgar, 2021 (bioRxiv); [MUSCLE v3](https://doi.org/10.1093/nar/gkh340) — Edgar, 2004
+- [T-Coffee](https://doi.org/10.1006/jmbi.2000.4042) — Notredame et al., 2000
+- [ClustalW](https://doi.org/10.1093/nar/22.22.4673) — Thompson et al., 1994
+- [KAlign](https://doi.org/10.1186/1471-2105-6-298) — Lassmann & Sonnhammer, 2005
+- [PRANK](https://doi.org/10.1126/science.1158395) — Löytynoja & Goldman, 2008
+- [ETE3](https://doi.org/10.1093/molbev/msw046) — Huerta-Cepas et al., 2016
+- [Bio.Phylo](https://doi.org/10.1186/1471-2105-13-209) — Talevich et al., 2012

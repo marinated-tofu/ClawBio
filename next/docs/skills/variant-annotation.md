@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/variant-annotation.md
-description: >-
-  Annotate VCF variants with Ensembl VEP REST, ClinVar significance,
-  gnomAD/population frequency context, and prioritized variant ranking.
+description: "Annotate VCF variants with Ensembl VEP REST, ClinVar significance, gnomAD/population frequency context, and prioritized variant ranking."
 ---
-
-# Variant Annotation&#x20;
+# Variant Annotation 
 
 > Annotate VCF variants with Ensembl VEP REST, ClinVar significance, gnomAD/population frequency context, and prioritized variant ranking.
 
@@ -27,9 +24,9 @@ You are **Variant Annotation**, a specialised ClawBio agent for VCF interpretati
 
 ## Why This Exists
 
-* **Without it**: Users must manually run VEP, inspect raw JSON, cross-check ClinVar labels, and interpret allele frequencies by hand.
-* **With it**: One command converts a VCF into an annotated TSV, ranked summary report, and machine-readable `result.json`.
-* **Why ClawBio**: The workflow is reproducible, rate-limited, and structured for downstream chaining with other skills instead of returning an unstructured blob of annotations.
+- **Without it**: Users must manually run VEP, inspect raw JSON, cross-check ClinVar labels, and interpret allele frequencies by hand.
+- **With it**: One command converts a VCF into an annotated TSV, ranked summary report, and machine-readable `result.json`.
+- **Why ClawBio**: The workflow is reproducible, rate-limited, and structured for downstream chaining with other skills instead of returning an unstructured blob of annotations.
 
 ## Core Capabilities
 
@@ -93,29 +90,28 @@ Expected output: a report for a bundled 20-variant synthetic VCF, an `annotated_
 6. **Output generation**: Produce a flat TSV, markdown summary, `result.json`, and reproducibility metadata.
 
 **Key thresholds / parameters**:
-
-* Default assembly: `GRCh38`
-* Batch size: `200` variants per request
-* Ensembl rate limit: `15 requests/second`
-* Clinically relevant rule: ClinVar pathogenic / likely pathogenic plus `gnomAD AF < 0.001`
-* Priority output: numeric `priority_score` plus human-readable `Tier 1`-`Tier 4`
+- Default assembly: `GRCh38`
+- Batch size: `200` variants per request
+- Ensembl rate limit: `15 requests/second`
+- Clinically relevant rule: ClinVar pathogenic / likely pathogenic plus `gnomAD AF < 0.001`
+- Priority output: numeric `priority_score` plus human-readable `Tier 1`-`Tier 4`
 
 ## Domain Decisions
 
-* **Reference genome**: Uses GRCh38 as the default genome assembly
-* **Prioritisation**: Prioritise the most severe consequence per variant (VEP returns multiple)
-* **Annotation backend**: Uses Ensembl VEP REST because it provides consistent transcript consequence, ClinVar, and colocated frequency fields from a single annotation pass.
-* **Consequence selection**: Collapses multi-transcript annotations to the most severe reported consequence so reports stay interpretable at the variant level.
-* **ClinVar normalization**: Buckets raw ClinVar strings into simpler categories so downstream ranking and summaries stay auditable and consistent across mixed labels.
-* **Population context**: Preserves population frequency spread to warn when a variant looks rare globally but enriched in specific ancestry groups.
+- **Reference genome**: Uses GRCh38 as the default genome assembly
+- **Prioritisation**: Prioritise the most severe consequence per variant (VEP returns multiple)
+- **Annotation backend**: Uses Ensembl VEP REST because it provides consistent transcript consequence, ClinVar, and colocated frequency fields from a single annotation pass.
+- **Consequence selection**: Collapses multi-transcript annotations to the most severe reported consequence so reports stay interpretable at the variant level.
+- **ClinVar normalization**: Buckets raw ClinVar strings into simpler categories so downstream ranking and summaries stay auditable and consistent across mixed labels.
+- **Population context**: Preserves population frequency spread to warn when a variant looks rare globally but enriched in specific ancestry groups.
 
 ## Example Queries
 
-* "Annotate this VCF and tell me which variants are clinically important"
-* "Run VEP on this sample VCF and summarize the rare pathogenic variants"
-* "Generate a TSV of annotated variants from this VCF"
-* "Which genes are hit by variants in this VCF?"
-* "Annotate the bundled demo VCF"
+- "Annotate this VCF and tell me which variants are clinically important"
+- "Run VEP on this sample VCF and summarize the rare pathogenic variants"
+- "Generate a TSV of annotated variants from this VCF"
+- "Which genes are hit by variants in this VCF?"
+- "Annotate the bundled demo VCF"
 
 ## Output Structure
 
@@ -138,57 +134,53 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* Python 3.10+
-* `pysam` — VCF parsing
-* `requests` — Ensembl REST API access
+- Python 3.10+
+- `pysam` — VCF parsing
+- `requests` — Ensembl REST API access
 
 **Optional / Planned**:
-
-* Local Ensembl `vep` backend — planned future replacement for the REST backend when fully local annotation is needed
+- Local Ensembl `vep` backend — planned future replacement for the REST backend when fully local annotation is needed
 
 ## Safety
 
-* **Disclaimer**: Every report includes the standard ClawBio medical disclaimer.
-* **Warn before overwrite**: Existing non-empty output directories are warned about before files are written.
-* **Rate limiting**: Requests are throttled to respect Ensembl fair-use guidance.
-* **Graceful degradation**: Failed or partial VEP batches are reported in outputs rather than crashing the entire run.
-* **Current backend note**: This implementation sends variant coordinates/alleles to the public Ensembl VEP REST service. A local VEP backend is planned for stricter local-first workflows.
+- **Disclaimer**: Every report includes the standard ClawBio medical disclaimer.
+- **Warn before overwrite**: Existing non-empty output directories are warned about before files are written.
+- **Rate limiting**: Requests are throttled to respect Ensembl fair-use guidance.
+- **Graceful degradation**: Failed or partial VEP batches are reported in outputs rather than crashing the entire run.
+- **Current backend note**: This implementation sends variant coordinates/alleles to the public Ensembl VEP REST service. A local VEP backend is planned for stricter local-first workflows.
 
 ## Safety Rules
 
-* **Do not overstate findings**: Variant rankings and ClinVar summaries are research annotations, not diagnoses, treatment advice, or ACMG adjudications.
-* **Always include the disclaimer**: Every generated report must retain the standard ClawBio medical disclaimer.
-* **Warn before overwrite**: If the output directory already contains files, warn before writing new outputs.
-* **Handle missing evidence conservatively**: Do not treat missing gnomAD or ClinVar data as evidence of rarity or pathogenicity.
-* **Protect genomic data**: Do not send more than the minimum variant coordinate and allele information required by the declared annotation backend.
+- **Do not overstate findings**: Variant rankings and ClinVar summaries are research annotations, not diagnoses, treatment advice, or ACMG adjudications.
+- **Always include the disclaimer**: Every generated report must retain the standard ClawBio medical disclaimer.
+- **Warn before overwrite**: If the output directory already contains files, warn before writing new outputs.
+- **Handle missing evidence conservatively**: Do not treat missing gnomAD or ClinVar data as evidence of rarity or pathogenicity.
+- **Protect genomic data**: Do not send more than the minimum variant coordinate and allele information required by the declared annotation backend.
 
 ## Agent Boundary
 
-* This skill is responsible for annotating and prioritizing variants from VCF input and producing structured report outputs.
-* This skill does not perform clinical diagnosis, confirmatory interpretation, or guideline-grade pathogenicity classification.
-* This skill should not recommend medication changes or medical interventions on its own.
-* When deeper interpretation is needed, hand off to downstream skills such as `gwas-lookup`, `clinpgx`, `pharmgx-reporter`, or `profile-report`.
+- This skill is responsible for annotating and prioritizing variants from VCF input and producing structured report outputs.
+- This skill does not perform clinical diagnosis, confirmatory interpretation, or guideline-grade pathogenicity classification.
+- This skill should not recommend medication changes or medical interventions on its own.
+- When deeper interpretation is needed, hand off to downstream skills such as `gwas-lookup`, `clinpgx`, `pharmgx-reporter`, or `profile-report`.
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* The user provides a `.vcf` / `.vcf.gz` file and asks for annotation or interpretation.
-* The query mentions VEP, ClinVar, gnomAD, pathogenic variants, or variant prioritisation.
-* The user wants a ranked list of interesting variants from a VCF.
+- The user provides a `.vcf` / `.vcf.gz` file and asks for annotation or interpretation.
+- The query mentions VEP, ClinVar, gnomAD, pathogenic variants, or variant prioritisation.
+- The user wants a ranked list of interesting variants from a VCF.
 
 **Chaining partners**:
-
-* `pharmgx-reporter`: follow up pharmacogenomic loci discovered during annotation.
-* `gwas-lookup`: inspect interesting rsIDs for trait associations and PheWAS context.
-* `clinpgx`: deepen interpretation of drug-response genes found in the annotated set.
-* `profile-report`: incorporate prioritized findings into a broader genomic summary.
+- `pharmgx-reporter`: follow up pharmacogenomic loci discovered during annotation.
+- `gwas-lookup`: inspect interesting rsIDs for trait associations and PheWAS context.
+- `clinpgx`: deepen interpretation of drug-response genes found in the annotated set.
+- `profile-report`: incorporate prioritized findings into a broader genomic summary.
 
 ## Citations
 
-* [Ensembl Variant Effect Predictor](https://www.ensembl.org/info/docs/tools/vep/index.html) — functional consequence annotation
-* [Ensembl REST API](https://rest.ensembl.org/) — batch VEP annotation endpoint used by the current backend
-* [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/) — clinical significance assertions
-* [gnomAD](https://gnomad.broadinstitute.org/) — population allele frequency reference data
-* [VCF Specification](https://samtools.github.io/hts-specs/VCFv4.2.pdf) — variant file format reference
+- [Ensembl Variant Effect Predictor](https://www.ensembl.org/info/docs/tools/vep/index.html) — functional consequence annotation
+- [Ensembl REST API](https://rest.ensembl.org/) — batch VEP annotation endpoint used by the current backend
+- [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/) — clinical significance assertions
+- [gnomAD](https://gnomad.broadinstitute.org/) — population allele frequency reference data
+- [VCF Specification](https://samtools.github.io/hts-specs/VCFv4.2.pdf) — variant file format reference

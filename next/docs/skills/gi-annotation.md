@@ -1,13 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/gi-annotation.md
-description: >-
-  Predict gene and transcript structure (intervals, exons, strand) from a DNA
-  sequence using the Genomic Intelligence DNA Annotation model, via the hosted
-  /v1/tasks/annotation/predict API. Submitted asynchronously — the pipeline
-  takes ~20 s for ~20 kbp.
+description: "Predict gene and transcript structure (intervals, exons, strand) from a DNA sequence using the Genomic Intelligence DNA Annotation model, via the hosted /v1/tasks/annotation/predict API. Submitted asynchronously — the pipeline takes ~20 s for ~20 kbp."
 ---
-
-# gi-annotation&#x20;
+# gi-annotation 
 
 > Predict gene and transcript structure (intervals, exons, strand) from a DNA sequence using the Genomic Intelligence DNA Annotation model, via the hosted /v1/tasks/annotation/predict API. Submitted asynchronously — the pipeline takes ~20 s for ~20 kbp.
 
@@ -32,23 +27,21 @@ You are **gi-annotation**, a ClawBio agent that calls the **Genomic Intelligence
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "annotate this DNA sequence"
-* "predict genes / transcripts in this region"
-* "what genes are encoded here?" (from sequence, not coordinates)
-* "de novo gene prediction"
-* "gi-annotation"
+- "annotate this DNA sequence"
+- "predict genes / transcripts in this region"
+- "what genes are encoded here?" (from sequence, not coordinates)
+- "de novo gene prediction"
+- "gi-annotation"
 
 **Do NOT fire when:**
-
-* The user has a VCF and wants variant consequences → `variant-annotation` (VEP)
-* The user wants known gene records by coordinate → external NCBI / Ensembl lookup
+- The user has a VCF and wants variant consequences → `variant-annotation` (VEP)
+- The user wants known gene records by coordinate → external NCBI / Ensembl lookup
 
 ## Why This Exists
 
-* **Without it**: Running AUGUSTUS / Helixer locally requires species models + dependency setup.
-* **With it**: One CLI call → predicted transcript structures, in ~20 s for ~20 kbp.
-* **Why ClawBio**: Hosted private weights (ModernBERT-based) plus ClawBio's reproducibility bundle and progress streaming for long jobs.
+- **Without it**: Running AUGUSTUS / Helixer locally requires species models + dependency setup.
+- **With it**: One CLI call → predicted transcript structures, in ~20 s for ~20 kbp.
+- **Why ClawBio**: Hosted private weights (ModernBERT-based) plus ClawBio's reproducibility bundle and progress streaming for long jobs.
 
 ## API Backed
 
@@ -112,12 +105,12 @@ Bundled fixture is the TP53 locus (19 kbp). Expect several transcripts — TP53 
 
 ## Gotchas
 
-* **Always submitted async.** This skill sends `Prefer: respond-async` and polls, so it never returns a synchronous response — though the API itself serves annotation synchronously when the header is omitted. Delivery mode is a per-request choice, not a property of the task.
-* **Length bounds are 1,000–500,000 bp**, published as `minLength` / `maxLength` on `AnnotationPredictRequest` and counted after whitespace is stripped. Both ends are a `422 validation_failed` (over-max is *not* a 413 — 413 is the separate 16 MiB raw-body cap). The skill rejects either locally before spending a request. The 1,000 bp floor is the highest of the six tasks: the gene finder needs a region, not a single exon.
-* **Long input is normal.** The model handles tens-to-hundreds of kbp up to the 500 kbp cap; longer regions take proportionally more time. Annotation reports `bio_spec.context_window_bp: null` — there is no sliding-window regime caveat here, unlike promoter / splice / enhancer / chromatin.
-* **First-call cold-start.** The annotation pipeline is the heaviest GI model — first request after a cold service takes ~30+ s; subsequent calls are warm.
-* **The model is trained on human + a few other vertebrates.** Bacterial / fungal / plant predictions are out of distribution.
-* **Hackathon key is shared.** Async jobs count toward concurrent caps too — under heavy hackathon load, you may queue.
+- **Always submitted async.** This skill sends `Prefer: respond-async` and polls, so it never returns a synchronous response — though the API itself serves annotation synchronously when the header is omitted. Delivery mode is a per-request choice, not a property of the task.
+- **Length bounds are 1,000–500,000 bp**, published as `minLength` / `maxLength` on `AnnotationPredictRequest` and counted after whitespace is stripped. Both ends are a `422 validation_failed` (over-max is *not* a 413 — 413 is the separate 16 MiB raw-body cap). The skill rejects either locally before spending a request. The 1,000 bp floor is the highest of the six tasks: the gene finder needs a region, not a single exon.
+- **Long input is normal.** The model handles tens-to-hundreds of kbp up to the 500 kbp cap; longer regions take proportionally more time. Annotation reports `bio_spec.context_window_bp: null` — there is no sliding-window regime caveat here, unlike promoter / splice / enhancer / chromatin.
+- **First-call cold-start.** The annotation pipeline is the heaviest GI model — first request after a cold service takes ~30+ s; subsequent calls are warm.
+- **The model is trained on human + a few other vertebrates.** Bacterial / fungal / plant predictions are out of distribution.
+- **Hackathon key is shared.** Async jobs count toward concurrent caps too — under heavy hackathon load, you may queue.
 
 ## Output Structure
 

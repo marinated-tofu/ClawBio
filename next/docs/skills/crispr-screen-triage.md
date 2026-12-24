@@ -1,9 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/crispr-screen-triage.md
-description: Deterministic CRISPR screen hit ranking from local guide-level count tables
+description: "Deterministic CRISPR screen hit ranking from local guide-level count tables"
 ---
-
-# CRISPR Screen Triage&#x20;
+# CRISPR Screen Triage 
 
 > Deterministic CRISPR screen hit ranking from local guide-level count tables
 
@@ -28,24 +27,22 @@ You are **CRISPR Screen Triage**, a specialised ClawBio agent for ranking gene-l
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "triage CRISPR screen hits"
-* "rank guide-level CRISPR counts"
-* "rank depleted CRISPR genes"
-* "score genes from a knockout screen"
-* "which CRISPR hits should I follow up"
+- "triage CRISPR screen hits"
+- "rank guide-level CRISPR counts"
+- "rank depleted CRISPR genes"
+- "score genes from a knockout screen"
+- "which CRISPR hits should I follow up"
 
 **Do NOT fire when:**
-
-* The user asks for variant interpretation.
-* The user asks for single-cell clustering.
-* The user asks for clinical actionability.
+- The user asks for variant interpretation.
+- The user asks for single-cell clustering.
+- The user asks for clinical actionability.
 
 ## Why This Exists
 
-* **Without it**: Users sort fold changes manually and ignore follow-up feasibility.
-* **With it**: Depletion, essentiality, and druggability are combined deterministically.
-* **Why ClawBio**: The score is transparent, local, and reproducible.
+- **Without it**: Users sort fold changes manually and ignore follow-up feasibility.
+- **With it**: Depletion, essentiality, and druggability are combined deterministically.
+- **Why ClawBio**: The score is transparent, local, and reproducible.
 
 ## Core Capabilities
 
@@ -102,9 +99,9 @@ Expected output: a synthetic twelve-guide, six-gene ranked report with BRCA1 as 
 
 ## Example Queries
 
-* "Rank these CRISPR hits"
-* "Triage depleted genes from this screen"
-* "Which knockout hits are most follow-up ready?"
+- "Rank these CRISPR hits"
+- "Triage depleted genes from this screen"
+- "Which knockout hits are most follow-up ready?"
 
 ## Example Output
 
@@ -133,19 +130,19 @@ output_directory/
 
 ## Dependencies
 
-* Python 3.12+ and the standard library only.
+- Python 3.12+ and the standard library only.
 
 ## Gotchas
 
-* **Do not treat the priority score as validation**: It is a triage score only.
-* **Do not call external databases**: Demo and tests must remain deterministic.
-* **Do not mix guide-level and gene-level semantics**: Input uses guide-level counts plus user-supplied gene annotations.
+- **Do not treat the priority score as validation**: It is a triage score only.
+- **Do not call external databases**: Demo and tests must remain deterministic.
+- **Do not mix guide-level and gene-level semantics**: Input uses guide-level counts plus user-supplied gene annotations.
 
 ## Safety
 
-* **Local-first**: No external APIs or uploads.
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer.
-* **Audit trail**: Commands are written to `reproducibility/commands.sh`.
+- **Local-first**: No external APIs or uploads.
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer.
+- **Audit trail**: Commands are written to `reproducibility/commands.sh`.
 
 ## Agent Boundary
 
@@ -157,14 +154,14 @@ The agent dispatches and explains. The Python skill scores and writes outputs.
 
 ## Chaining Partners
 
-* `target-validation-scorer`: downstream target evidence synthesis.
-* `omics-target-evidence-mapper`: cross-omics support for top hits.
+- `target-validation-scorer`: downstream target evidence synthesis.
+- `omics-target-evidence-mapper`: cross-omics support for top hits.
 
 ## Maintenance
 
-* **Review cadence**: Re-evaluate weights quarterly.
-* **Staleness signals**: Repo adds guide-level statistical screen-calling support.
-* **Deprecation**: Archive if replaced by a full screen-analysis workflow.
+- **Review cadence**: Re-evaluate weights quarterly.
+- **Staleness signals**: Repo adds guide-level statistical screen-calling support.
+- **Deprecation**: Archive if replaced by a full screen-analysis workflow.
 
 ## Author & Attribution
 
@@ -172,4 +169,4 @@ Prepared by Mrinal Joshi, Imperial College London and UK Dementia Research Insti
 
 ## Citations
 
-* ClawBio local deterministic triage rules in `crispr_screen_triage.py`; this skill does not claim a method-paper implementation.
+- ClawBio local deterministic triage rules in `crispr_screen_triage.py`; this skill does not claim a method-paper implementation.

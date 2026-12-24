@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/genome-match.md
-description: >-
-  Score genetic compatibility across all male-female pairings in a Genomebook
-  generation
+description: "Score genetic compatibility across all male-female pairings in a Genomebook generation"
 ---
-
-# GenomeMatch&#x20;
+# GenomeMatch 
 
 > Score genetic compatibility across all male-female pairings in a Genomebook generation
 
@@ -33,11 +30,11 @@ and trait complementarity to rank optimal mating pairs for the next generation.
 
 1. **Load genomes** for a target generation from `GENOMEBOOK/DATA/GENOMES/`.
 2. **Compute pairwise compatibility** for every M × F combination:
-   * **Heterozygosity score (40%)**: fraction of loci where offspring would be
+   - **Heterozygosity score (40%)**: fraction of loci where offspring would be
      heterozygous (genetic diversity advantage).
-   * **Trait complementarity (40%)**: reward balanced trait combinations and high
+   - **Trait complementarity (40%)**: reward balanced trait combinations and high
      average trait values across the pair.
-   * **Disease risk penalty (20%)**: flag pairs where both parents carry recessive
+   - **Disease risk penalty (20%)**: flag pairs where both parents carry recessive
      disease alleles (25% affected offspring risk per flagged condition).
 3. **Rank all pairings** by composite score (0.0 to 1.0).
 4. **Select non-overlapping mating pairs** via greedy selection from the top of
@@ -45,13 +42,13 @@ and trait complementarity to rank optimal mating pairs for the next generation.
 
 ## Input
 
-* `GENOMEBOOK/DATA/GENOMES/*.genome.json`
-* `GENOMEBOOK/DATA/disease_registry.json`
+- `GENOMEBOOK/DATA/GENOMES/*.genome.json`
+- `GENOMEBOOK/DATA/disease_registry.json`
 
 ## Output
 
-* Ranked compatibility table (all M × F pairings)
-* Selected mating pairs for the next generation
+- Ranked compatibility table (all M × F pairings)
+- Selected mating pairs for the next generation
 
 ## CLI Usage
 

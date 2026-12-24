@@ -1,13 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/igv-validator.md
-description: >-
-  Read-level validation of variant calls from any VCF, tumor/normal or
-  tumor-only: counts read support in the BAMs (SNVs, indels, SV breakpoints),
-  compares it with the caller's reported counts, flags artifact patterns, takes
-  one IGV screenshot per variant and writes a report.
+description: "Read-level validation of variant calls from any VCF, tumor/normal or tumor-only: counts read support in the BAMs (SNVs, indels, SV breakpoints), compares it with the caller's reported counts, flags artifact patterns, takes one IGV screenshot per variant and writes a report."
 ---
-
-# IGV Validator&#x20;
+# IGV Validator 
 
 > Read-level validation of variant calls from any VCF, tumor/normal or tumor-only: counts read support in the BAMs (SNVs, indels, SV breakpoints), compares it with the caller's reported counts, flags artifact patterns, takes one IGV screenshot per variant and writes a report.
 
@@ -31,28 +26,25 @@ You are **IGV Validator**, a specialised ClawBio agent for somatic variant valid
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "validate these mutations in IGV" / "IGV validation"
-* "check my variant calls in IGV" / "look at this variant in IGV"
-* "is this mutation real or an artifact?"
-* "how many reads support this variant in tumor and normal?"
-* "take IGV screenshots of my variants"
-* "validate somatic calls against the BAM" / "manual review of calls"
-* "check KRAS / \<gene> mutations in the reads"
-* "do my caller's calls agree with IGV?" / "tumor-only validation"
+- "validate these mutations in IGV" / "IGV validation"
+- "check my variant calls in IGV" / "look at this variant in IGV"
+- "is this mutation real or an artifact?"
+- "how many reads support this variant in tumor and normal?"
+- "take IGV screenshots of my variants"
+- "validate somatic calls against the BAM" / "manual review of calls"
+- "check KRAS / &lt;gene> mutations in the reads"
+- "do my caller's calls agree with IGV?" / "tumor-only validation"
 
 **Do NOT fire when:**
-
-* The user wants variants *called* from FASTQ/BAM: route to `nfcore-sarek-wrapper`
-* The user wants functional annotation (VEP, ClinVar, gnomAD): route to `variant-annotation` or `vcf-annotator`
-* The user wants ACMG pathogenicity classification: route to `clinical-variant-reporter` / `cnv-acmg-classifier`
-* The user wants sequencing QC (FastQC, coverage summaries): route to `multiqc-reporter` / `seq-wrangler`
-* Germline variant review in a single normal sample: the flags assume a tumor sample
+- The user wants variants *called* from FASTQ/BAM: route to `nfcore-sarek-wrapper`
+- The user wants functional annotation (VEP, ClinVar, gnomAD): route to `variant-annotation` or `vcf-annotator`
+- The user wants ACMG pathogenicity classification: route to `clinical-variant-reporter` / `cnv-acmg-classifier`
+- The user wants sequencing QC (FastQC, coverage summaries): route to `multiqc-reporter` / `seq-wrangler`
+- Germline variant review in a single normal sample: the flags assume a tumor sample
 
 ## Why This Exists
 
 **Two uses:**
-
 1. **Faster review and reporting.** Instead of opening IGV, loading BAMs and navigating to each gene for every
    sample, one run gives a page covering all samples and genes: IGV screenshots, depth plots, zoomable interactive
    views and a plain sentence per call. It is reproducible, and a PI or collaborator can review it without IGV.
@@ -67,10 +59,10 @@ You are **IGV Validator**, a specialised ClawBio agent for somatic variant valid
 tumor-only data cannot separate inherited from somatic variants, and every verdict is a first pass. The images,
 depth plots and interactive views are the evidence: judge each result there before reporting it.
 
-* **Without it**: reviewers open IGV by hand, type each locus, eyeball reads and guess counts from pictures
-* **With it**: every call gets exact read counts from the BAM, artifact flags, the caller's own counts next to
+- **Without it**: reviewers open IGV by hand, type each locus, eyeball reads and guess counts from pictures
+- **With it**: every call gets exact read counts from the BAM, artifact flags, the caller's own counts next to
   them, and standard images, in minutes
-* **Why ClawBio**: counts come from pysam with fixed filters and were cross-checked against samtools and caller
+- **Why ClawBio**: counts come from pysam with fixed filters and were cross-checked against samtools and caller
   `AD`; the screenshot shows the evidence, it is never the source of numbers
 
 ## Core Capabilities
@@ -103,7 +95,7 @@ depth plots and interactive views are the evidence: judge each result there befo
 
 1. **Validate** (prescriptive): VCF, both BAMs and their indexes exist; contig names in the VCF are in the BAM headers; reference (if given) has a `.fai`. Stop with a clear message otherwise.
 2. **Select** (prescriptive): apply `--variants` / `--regions` / `--genes` (combined with AND) and `--pass-only`; cap at `--max-variants` (default 50) and say how many were skipped.
-3. **Classify** (prescriptive): SNV, insertion, deletion, BND (bracket notation, or symbolic `<TRA>`/`<BND>` with `CHR2`/`END` as SURVIVOR and Delly write) or symbolic `<DEL>/<DUP>/<INV>` of at least 1 kb. Other records (MNVs, small symbolic SVs, CNV-only records) are listed as "not evaluable", never counted. Deletions and insertions written out as sequence (as Manta and SURVIVOR often do) are counted like indels, and from 50 bp they count as SVs in the summary and the curated comparison.
+3. **Classify** (prescriptive): SNV, insertion, deletion, BND (bracket notation, or symbolic ``/`` with `CHR2`/`END` as SURVIVOR and Delly write) or symbolic `//` of at least 1 kb. Other records (MNVs, small symbolic SVs, CNV-only records) are listed as "not evaluable", never counted. Deletions and insertions written out as sequence (as Manta and SURVIVOR often do) are counted like indels, and from 50 bp they count as SVs in the summary and the curated comparison.
 4. **Count** (prescriptive): run the counters with MAPQ >= 20, base quality >= 20, no duplicate/secondary/supplementary/QC-fail reads.
 5. **Flag** (prescriptive): apply the rules in [`references/methodology.md`](references/methodology.md); derive the automatic status.
 6. **Screenshot** (prescriptive): unless `--no-igv` or IGV is not found, start the isolated IGV, take one image per variant (two for SVs), check each image rendered, caption it, close IGV.
@@ -152,20 +144,19 @@ command runs the whole-project workflow on synthetic data and shows a planted wr
 SNVs are counted from the pileup, indels from CIGAR matches within ±5 bp plus soft-clip rescue, SV breakpoints from split reads and discordant pairs looked up from both ends; each molecule counts once. Flags (`normal_support`, `low_support`, `low_vaf`, `strand_bias`, `read_end`, `low_depth`, `germline_site`, `high_depth`, `caller_disagrees`) set the status: `supported`, `flagged`, `insufficient` or `no_coverage`. Copy-number mode compares gene depth with the sample-wide depth and with the gene's flanks. The exact rules for every step, flag, status and copy-number check are in [`references/methodology.md`](references/methodology.md); read it before explaining a flag or status to a user.
 
 **Key thresholds / parameters**:
-
-* MAPQ >= 20 and base quality >= 20: common somatic-caller defaults (GATK Mutect2 uses MQ 20 / BQ 10-20)
-* Minimum 3 supporting reads, 5% VAF: conventional manual-review floors (Barnell et al. 2019 SOP)
-* Indel window ±5 bp; SV windows 500 bp (split) / 1 kb (pairs): validated on the osteosarcoma test set (see Maintenance)
+- MAPQ >= 20 and base quality >= 20: common somatic-caller defaults (GATK Mutect2 uses MQ 20 / BQ 10-20)
+- Minimum 3 supporting reads, 5% VAF: conventional manual-review floors (Barnell et al. 2019 SOP)
+- Indel window ±5 bp; SV windows 500 bp (split) / 1 kb (pairs): validated on the osteosarcoma test set (see Maintenance)
 
 ## Example Queries
 
-* "Validate the KRAS and BRAF calls from my Mutect2 VCF in IGV"
-* "Use igv-validator on samples S1 and S2 for KRAS, BRAF and PTEN; compare with my curated calls in curated.csv"
-* "Does the GATK deletion in PTEN for sample S1 hold up in the reads?"
-* "Make interactive IGV pages for these genes so my PI can zoom in"
-* "Is the ODF1 G>T call real? Check tumor and normal reads"
-* "Take IGV screenshots of these 10 variants for my PI"
-* "Count read support for my PASS variants, no screenshots, I'm on the cluster"
+- "Validate the KRAS and BRAF calls from my Mutect2 VCF in IGV"
+- "Use igv-validator on samples S1 and S2 for KRAS, BRAF and PTEN; compare with my curated calls in curated.csv"
+- "Does the GATK deletion in PTEN for sample S1 hold up in the reads?"
+- "Make interactive IGV pages for these genes so my PI can zoom in"
+- "Is the ODF1 G>T call real? Check tumor and normal reads"
+- "Take IGV screenshots of these 10 variants for my PI"
+- "Count read support for my PASS variants, no screenshots, I'm on the cluster"
 
 ## Example Output
 
@@ -229,15 +220,13 @@ summary_folder/
 ## Dependencies
 
 **Required**:
-
-* `pysam` >= 0.22; BAM/VCF/FASTA access and read counting
-* `Pillow` >= 10.1; screenshot captions and render checks
+- `pysam` >= 0.22; BAM/VCF/FASTA access and read counting
+- `Pillow` >= 10.1; screenshot captions and render checks
 
 **Optional**:
-
-* IGV desktop >= 2.16 (macOS app, or a Linux `igv.sh` / `igv` command such as an HPC module); screenshots. Tested with 2.16.2 and 2.19.7; IGV <= 2.16 has no `currentGenomePath` command, so the skill watches IGV's log for the genome load instead. `--igv-timeout` (default 300 s) covers slow network file systems. Found automatically, or pass `--igv-path` (a path or a command name). Without it the skill writes counts and the report only.
-* `igv-reports` >= 1.17 (`pip install igv-reports`); `--interactive` browser pages built on igv.js. Tested with 1.17.0.
-* `matplotlib`; depth plots in copy-number mode.
+- IGV desktop >= 2.16 (macOS app, or a Linux `igv.sh` / `igv` command such as an HPC module); screenshots. Tested with 2.16.2 and 2.19.7; IGV <= 2.16 has no `currentGenomePath` command, so the skill watches IGV's log for the genome load instead. `--igv-timeout` (default 300 s) covers slow network file systems. Found automatically, or pass `--igv-path` (a path or a command name). Without it the skill writes counts and the report only.
+- `igv-reports` >= 1.17 (`pip install igv-reports`); `--interactive` browser pages built on igv.js. Tested with 1.17.0.
+- `matplotlib`; depth plots in copy-number mode.
 
 ## Step by step: validating a whole project
 
@@ -260,37 +249,37 @@ order the review, and every row is checked on its image before it is reported. D
 
 ## Gotchas
 
-* **Indels without `--reference`**: an insertion a few bases off the call counts if its bases are a rotation of the call's, and a deletion a few bases off counts on its length alone, even outside a repeat. Pass `--reference` (the `--samplesheet` workflow requires it) so shifted indels count only when they give the same sequence.
-* **Counting from the picture**: the model will want to count coloured reads in a screenshot. Do not. IGV downsamples and truncates tall panels; numbers must come from `support_counts.tsv`.
-* **Status is not a verdict**: the model will want to call `supported` variants "true" and `flagged` ones "false". Do not. The status is a rule-based summary; a germline SNP at the same site, a paralog or a complex allele needs a reviewer. Label any judgement as the agent's reading of the screenshot.
-* **Wrong genome**: IGV with a reference other than the BAMs' build shows every read as mismatched. Always pass the same FASTA the BAMs were aligned to; never fall back to a default genome.
-* **IGV left running or reused**: never send commands to an IGV the user already has open (it wipes their session). The skill starts its own IGV on a free port and closes it; do not bypass this.
-* **Missing ruler / half-drawn images**: IGV can save before it finishes drawing. The skill checks each image and retakes it; do not remove the pause before `snapshot`.
-* **Indels undercounted**: reads ending inside a deletion are soft-clipped by aligners. Without `--reference`, clip rescue is off and support is conservative; say so.
-* **Restricted data**: with dbGaP or clinical data, do not copy BAMs elsewhere; use `--no-igv` on the cluster where the data lives.
-* **IGV start-up failures keep the log**: if IGV does not come up, the report says why and `reproducibility/igv.log` holds IGV's own log; send that, not a guess.
-* **HPC screenshots**: IGV needs a display. On a cluster use a remote desktop session (e.g. Open OnDemand "Desktop", not the VS Code app, which has no display), check `igv --version` is at least 2.16, and run the demo there first. On a plain compute node use `--no-igv`.
-* **Caller counts differ**: the model will want to treat a mismatch with the caller's `AD` as a bug. Callers realign, cap depth and filter differently (DRAGEN reported 104 reads at a chr4 repeat where 543 MAPQ>=20 reads map). Small SNV differences are normal; large ones usually mean a repeat, which `high_depth` flags.
-* **One-sided breakends**: Manta and others write each translocation twice. Never count only the first record's side; the skill merges both ends.
-* **Tumor-only cannot see germline**: without a normal, an inherited heterozygous variant looks exactly like a somatic call (about 50% of reads, both strands). Never call a tumor-only `supported` variant somatic; say that a normal (or a population database) is needed to tell.
-* **Caller disagreement is a question, not a verdict**: `caller_disagrees` often means the caller capped depth, realigned, or used different filters (a chr4 repeat: DRAGEN 32/104 vs 33/470 MAPQ>=20 reads). Look at `high_depth` and the screenshot before deciding which is right.
-* **SV VCFs have no gene names**: SURVIVOR, Manta and Delly write coordinates only, so `--genes` finds nothing there. Use `--regions` with a BED of the genes: an SV matches if a breakpoint is inside a gene or, for deletions/duplications/inversions, if its span covers the gene (as AnnotSV assigns genes). A run where nothing matches writes a report saying so.
-* **Copy-number ratios are relative**: the ratio compares the gene with its own flanks, so tumor purity, ploidy (whole-genome doubling makes a one-copy loss look like 0.75) and an altered flank all shift it. Read `cnv_disagrees` as "look again", and report ploidy with the result.
-* **Check how the BAMs were aligned**: `samtools view -H tumor.bam | grep '^@PG'` shows the aligner command. With a GRCh38 reference that includes alt contigs (e.g. the Broad `Homo_sapiens_assembly38.fasta`), BWA is alt-aware only when `<index>.alt` sits next to the index; without it, reads in duplicated regions get MAPQ 0 and MAPQ-filtering callers report false losses there. The fix is upstream (alt-aware alignment or a no-alt reference), not in this skill
-* **Losses called from MAPQ-filtered depth can be mapping artifacts**: do not trust a deep deletion just because the caller, the MAPQ >= 20 depth and a downstream curated table all agree on it. Check `ambiguous_mapping` first. In regions duplicated on GRCh38 `_alt` contigs, reads get MAPQ 0 with XA hits on the alternate haplotypes, so every MAPQ-filtering tool sees a "homozygous deletion" while IGV shows full coverage (hollow MAPQ-0 reads).
-* **Deep deletions in PDX tumors**: reads left inside a homozygous deletion are often mouse or mismapped reads; `low_mapq_remaining` points at that. Do not count them as evidence against the deletion.
-* **Whole-VCF runs**: the model will want to run on an entire VCF. With no `--genes`/`--variants`, only the first `--max-variants` (50) records in file order are checked, which are rarely the interesting ones. Ask the user which genes or variants they care about first.
-* **No reads is not weak evidence**: `no_coverage` means the BAM has no reads there (a sliced BAM, another sample, another build). Do not report it as "not supported".
-* **Swapped samples**: if the report warns that the normal carries most of the support, stop and check the `--tumor`/`--normal` order before interpreting anything.
-* **Known gap, clustered mismatches**: alt reads that also carry several other mismatches (misaligned reads; the osteosarcoma ODF1 artifact) are not flagged yet. Look for this in the screenshot and say so.
-* **Hallucinated context**: do not add gene-disease claims or VAF interpretations (clonality, purity) that the counts do not show.
+- **Indels without `--reference`**: an insertion a few bases off the call counts if its bases are a rotation of the call's, and a deletion a few bases off counts on its length alone, even outside a repeat. Pass `--reference` (the `--samplesheet` workflow requires it) so shifted indels count only when they give the same sequence.
+- **Counting from the picture**: the model will want to count coloured reads in a screenshot. Do not. IGV downsamples and truncates tall panels; numbers must come from `support_counts.tsv`.
+- **Status is not a verdict**: the model will want to call `supported` variants "true" and `flagged` ones "false". Do not. The status is a rule-based summary; a germline SNP at the same site, a paralog or a complex allele needs a reviewer. Label any judgement as the agent's reading of the screenshot.
+- **Wrong genome**: IGV with a reference other than the BAMs' build shows every read as mismatched. Always pass the same FASTA the BAMs were aligned to; never fall back to a default genome.
+- **IGV left running or reused**: never send commands to an IGV the user already has open (it wipes their session). The skill starts its own IGV on a free port and closes it; do not bypass this.
+- **Missing ruler / half-drawn images**: IGV can save before it finishes drawing. The skill checks each image and retakes it; do not remove the pause before `snapshot`.
+- **Indels undercounted**: reads ending inside a deletion are soft-clipped by aligners. Without `--reference`, clip rescue is off and support is conservative; say so.
+- **Restricted data**: with dbGaP or clinical data, do not copy BAMs elsewhere; use `--no-igv` on the cluster where the data lives.
+- **IGV start-up failures keep the log**: if IGV does not come up, the report says why and `reproducibility/igv.log` holds IGV's own log; send that, not a guess.
+- **HPC screenshots**: IGV needs a display. On a cluster use a remote desktop session (e.g. Open OnDemand "Desktop", not the VS Code app, which has no display), check `igv --version` is at least 2.16, and run the demo there first. On a plain compute node use `--no-igv`.
+- **Caller counts differ**: the model will want to treat a mismatch with the caller's `AD` as a bug. Callers realign, cap depth and filter differently (DRAGEN reported 104 reads at a chr4 repeat where 543 MAPQ>=20 reads map). Small SNV differences are normal; large ones usually mean a repeat, which `high_depth` flags.
+- **One-sided breakends**: Manta and others write each translocation twice. Never count only the first record's side; the skill merges both ends.
+- **Tumor-only cannot see germline**: without a normal, an inherited heterozygous variant looks exactly like a somatic call (about 50% of reads, both strands). Never call a tumor-only `supported` variant somatic; say that a normal (or a population database) is needed to tell.
+- **Caller disagreement is a question, not a verdict**: `caller_disagrees` often means the caller capped depth, realigned, or used different filters (a chr4 repeat: DRAGEN 32/104 vs 33/470 MAPQ>=20 reads). Look at `high_depth` and the screenshot before deciding which is right.
+- **SV VCFs have no gene names**: SURVIVOR, Manta and Delly write coordinates only, so `--genes` finds nothing there. Use `--regions` with a BED of the genes: an SV matches if a breakpoint is inside a gene or, for deletions/duplications/inversions, if its span covers the gene (as AnnotSV assigns genes). A run where nothing matches writes a report saying so.
+- **Copy-number ratios are relative**: the ratio compares the gene with its own flanks, so tumor purity, ploidy (whole-genome doubling makes a one-copy loss look like 0.75) and an altered flank all shift it. Read `cnv_disagrees` as "look again", and report ploidy with the result.
+- **Check how the BAMs were aligned**: `samtools view -H tumor.bam | grep '^@PG'` shows the aligner command. With a GRCh38 reference that includes alt contigs (e.g. the Broad `Homo_sapiens_assembly38.fasta`), BWA is alt-aware only when `<index>.alt` sits next to the index; without it, reads in duplicated regions get MAPQ 0 and MAPQ-filtering callers report false losses there. The fix is upstream (alt-aware alignment or a no-alt reference), not in this skill
+- **Losses called from MAPQ-filtered depth can be mapping artifacts**: do not trust a deep deletion just because the caller, the MAPQ >= 20 depth and a downstream curated table all agree on it. Check `ambiguous_mapping` first. In regions duplicated on GRCh38 `_alt` contigs, reads get MAPQ 0 with XA hits on the alternate haplotypes, so every MAPQ-filtering tool sees a "homozygous deletion" while IGV shows full coverage (hollow MAPQ-0 reads).
+- **Deep deletions in PDX tumors**: reads left inside a homozygous deletion are often mouse or mismapped reads; `low_mapq_remaining` points at that. Do not count them as evidence against the deletion.
+- **Whole-VCF runs**: the model will want to run on an entire VCF. With no `--genes`/`--variants`, only the first `--max-variants` (50) records in file order are checked, which are rarely the interesting ones. Ask the user which genes or variants they care about first.
+- **No reads is not weak evidence**: `no_coverage` means the BAM has no reads there (a sliced BAM, another sample, another build). Do not report it as "not supported".
+- **Swapped samples**: if the report warns that the normal carries most of the support, stop and check the `--tumor`/`--normal` order before interpreting anything.
+- **Known gap, clustered mismatches**: alt reads that also carry several other mismatches (misaligned reads; the osteosarcoma ODF1 artifact) are not flagged yet. Look for this in the screenshot and say so.
+- **Hallucinated context**: do not add gene-disease claims or VAF interpretations (clonality, purity) that the counts do not show.
 
 ## Safety
 
-* **Local-first**: BAMs, VCFs and screenshots stay on the machine; nothing is uploaded
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer
-* **Audit trail**: command, environment and output checksums in `reproducibility/`
-* **No hallucinated science**: thresholds are fixed in code and listed above
+- **Local-first**: BAMs, VCFs and screenshots stay on the machine; nothing is uploaded
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer
+- **Audit trail**: command, environment and output checksums in `reproducibility/`
+- **No hallucinated science**: thresholds are fixed in code and listed above
 
 ## Agent Boundary
 
@@ -300,26 +289,24 @@ The agent picks the variants with the user, runs the skill, and explains the cou
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: the orchestrator routes here when:
-
-* The request mentions IGV, read support, manual review, or "is this variant real"
-* The inputs are a VCF plus a tumor/normal BAM pair
+- The request mentions IGV, read support, manual review, or "is this variant real"
+- The inputs are a VCF plus a tumor/normal BAM pair
 
 **Chaining partners**: this skill connects with:
-
-* `nfcore-sarek-wrapper`: its somatic VCFs and recalibrated BAMs are direct inputs here
-* `variant-annotation` / `vcf-annotator`: annotate first, then validate the prioritised variants here
-* `clinical-variant-reporter`: pass only calls with `supported` status and reviewer agreement
+- `nfcore-sarek-wrapper`: its somatic VCFs and recalibrated BAMs are direct inputs here
+- `variant-annotation` / `vcf-annotator`: annotate first, then validate the prioritised variants here
+- `clinical-variant-reporter`: pass only calls with `supported` status and reviewer agreement
 
 ## Maintenance
 
-* **Review cadence**: monthly, and on every IGV desktop release
-* **Staleness signals**: IGV batch-command or CLI option changes (`--port`, `--igvDirectory`); pysam API changes; new caller VCF conventions for SVs
-* **Validation record**: on a public osteosarcoma WGS dataset (osteosarc.com): 50/50 alt counts identical to `samtools mpileup`; 12/12 tumor/normal counts identical to an earlier validated pipeline using real PURPLE and Manta VCFs; 8 previously unseen DRAGEN calls agreed with DRAGEN `AD` (7 within 1 read); positive/negative controls as expected. Screenshots validated on the demo (3/3 runs) and on real data with the Broad hg38 reference (T0, T1, T2 and two SV callers). Stress-tested on 10 inputs: Mutect2, Strelka, PURPLE, DRAGEN, Manta and ESVEE VCFs; a different sequencing lab; tumor vs another time point's normal; gene selection through VEP `CSQ`; a 34k-record whole-VCF run; wrong reference, missing `chr` prefix and swapped samples; and a run while the user's own IGV was open (it received no commands).
-* **Deprecation**: if the skill no longer serves users, archive it to `skills/_deprecated/` with a note explaining why
+- **Review cadence**: monthly, and on every IGV desktop release
+- **Staleness signals**: IGV batch-command or CLI option changes (`--port`, `--igvDirectory`); pysam API changes; new caller VCF conventions for SVs
+- **Validation record**: on a public osteosarcoma WGS dataset (osteosarc.com): 50/50 alt counts identical to `samtools mpileup`; 12/12 tumor/normal counts identical to an earlier validated pipeline using real PURPLE and Manta VCFs; 8 previously unseen DRAGEN calls agreed with DRAGEN `AD` (7 within 1 read); positive/negative controls as expected. Screenshots validated on the demo (3/3 runs) and on real data with the Broad hg38 reference (T0, T1, T2 and two SV callers). Stress-tested on 10 inputs: Mutect2, Strelka, PURPLE, DRAGEN, Manta and ESVEE VCFs; a different sequencing lab; tumor vs another time point's normal; gene selection through VEP `CSQ`; a 34k-record whole-VCF run; wrong reference, missing `chr` prefix and swapped samples; and a run while the user's own IGV was open (it received no commands).
+- **Deprecation**: if the skill no longer serves users, archive it to `skills/_deprecated/` with a note explaining why
 
 ## Citations
 
-* [IGV desktop](https://igv.org/doc/desktop/); Robinson et al., *Nat Biotechnol* 2011: viewer and batch commands
-* [pysam](https://github.com/pysam-developers/pysam): htslib bindings used for counting
-* Barnell et al., *Genet Med* 2019, "Standard operating procedure for somatic variant refinement": manual review criteria
-* [VCF 4.3 specification](https://samtools.github.io/hts-specs/VCFv4.3.pdf): BND and symbolic SV notation
+- [IGV desktop](https://igv.org/doc/desktop/); Robinson et al., *Nat Biotechnol* 2011: viewer and batch commands
+- [pysam](https://github.com/pysam-developers/pysam): htslib bindings used for counting
+- Barnell et al., *Genet Med* 2019, "Standard operating procedure for somatic variant refinement": manual review criteria
+- [VCF 4.3 specification](https://samtools.github.io/hts-specs/VCFv4.3.pdf): BND and symbolic SV notation

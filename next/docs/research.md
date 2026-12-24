@@ -1,15 +1,14 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/research.md
-description: Active research projects built on ClawBio infrastructure and skills.
+description: "Active research projects built on ClawBio infrastructure and skills."
 ---
-
 # Research Projects
 
 ClawBio is not just a skill library. It is the foundation for active research in computational genomics, health equity, and AI-driven biology. This section documents ongoing projects, their methods, data, and outputs.
 
 ## Active Projects
 
-***
+---
 
 ## Publications
 

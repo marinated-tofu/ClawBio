@@ -1,15 +1,12 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/conversational-genome.md
-description: >-
-  Ask questions about Manuel Corpas’s public genome in a hosted chat. No Colab
-  runtime, installation or visitor API key is needed.
+description: "Ask questions about Manuel Corpas’s public genome in a hosted chat. No Colab runtime, installation or visitor API key is needed."
 ---
-
 # Try Conversational Genome
 
 **Ask questions about Manuel Corpas’s public genome in a hosted chat. No Colab runtime, installation or visitor API key is needed.**
 
-[Open Conversational Genome](https://conversational.clawbio.ai){.md-button}
+[Open Conversational Genome](https://conversational.clawbio.ai)
 
 ## Start with a question
 

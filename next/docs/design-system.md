@@ -1,25 +1,22 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/design-system.md
-description: >-
-  The colours, type, spacing, motion, imagery, tone, components and charts that
-  every ClawBio page and design is built from.
+description: "The colours, type, spacing, motion, imagery, tone, components and charts that every ClawBio page and design is built from."
 ---
-
 # ClawBio design system
 
 Black first, green for meaning. These are the tokens, type, motion, imagery and components that every ClawBio page is built from.
 
 ![A twisting helix drawn in green dots, flowing from left to right](/assets/design-system/dither-field.mp4)
 
-[Duplicate the design system in Figma](https://www.figma.com/community/file/1716499167685592290){.md-button .md-button--primary}
+[Duplicate the design system in Figma](https://www.figma.com/community/file/1716499167685592290)
 
 ## Who this is for
 
-* **Designers**: build new pages from the published Figma library. Reach for a token before a hex value and a component before a new frame.
-* **Developers**: use the CSS variable named beside each token, such as `var(--cb-accent)`.
-* **Researchers**: use the card, tag and data styles to present pipelines and results. IDs and coordinates go in data styles.
-* **AI agents**: read tokens by name, never hex. Use a component that exists before you add one.
-* **Clinicians**: there are no tokens to learn. The [card and tag](/design-system/components#card) show how results should read: plain words first, technical detail second.
+- **Designers**: build new pages from the published Figma library. Reach for a token before a hex value and a component before a new frame.
+- **Developers**: use the CSS variable named beside each token, such as `var(--cb-accent)`.
+- **Researchers**: use the card, tag and data styles to present pipelines and results. IDs and coordinates go in data styles.
+- **AI agents**: read tokens by name, never hex. Use a component that exists before you add one.
+- **Clinicians**: there are no tokens to learn. The [card and tag](/design-system/components#card) show how results should read: plain words first, technical detail second.
 
 ## The pages
 

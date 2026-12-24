@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/bio-orchestrator.md
-description: >-
-  Meta-agent that routes bioinformatics requests to specialised sub-skills.
-  Handles file type detection, analysis planning, report generation, and
-  reproducibility export.
+description: "Meta-agent that routes bioinformatics requests to specialised sub-skills. Handles file type detection, analysis planning, report generation, and reproducibility export."
 ---
-
-# Bio Orchestrator&#x20;
+# Bio Orchestrator 
 
 > Meta-agent that routes bioinformatics requests to specialised sub-skills. Handles file type detection, analysis planning, report generation, and reproducibility export.
 
@@ -66,14 +62,14 @@ When receiving a bioinformatics request:
 
 1. **Identify file types**: Check file extensions and headers. If the user mentions a file, verify it exists and determine its format.
 2. **Map to skill**: Use the routing table above. If a query implies a two-step scRNA latent workflow, explain the `scrna-embedding -> scrna-orchestrator --use-rep X_scvi` chain rather than hiding it. If a query asks for MR plus visual replication of an Open Targets colocalisation, explain the `mr-region-run -> locuscompare-region-render --mr-result-json` chain rather than hiding it (both commands take the same unified config -- the `(gene, exposure, outcome, lead)` tuple; `mr-region-run` writes `result.json` which `locuscompare-region-render` consumes via `--mr-result-json` to overlay the causal-magnitude annotation on the regional plot). If ambiguous, ask the user to clarify.
-   * For `.csv` / `.tsv`, inspect headers to distinguish raw count matrices and metadata from finished DE / marker result tables.
+   - For `.csv` / `.tsv`, inspect headers to distinguish raw count matrices and metadata from finished DE / marker result tables.
 3. **Check dependencies**: Before invoking a skill, verify its required binaries are installed (e.g., `which samtools`).
 4. **Plan the analysis**: For multi-step requests, outline the plan and get user confirmation before proceeding.
 5. **Execute**: Run the appropriate skill(s) sequentially, passing outputs between them.
 6. **Report**: Generate a markdown report with:
-   * Methods section (tools used, versions, parameters)
-   * Results (tables, figures, key findings)
-   * Reproducibility block (commands to re-run, conda env, checksums)
+   - Methods section (tools used, versions, parameters)
+   - Results (tables, figures, key findings)
+   - Reproducibility block (commands to re-run, conda env, checksums)
 7. **Audit log**: Append every action to `analysis_log.md` in the working directory.
 
 ## File Type Detection
@@ -101,11 +97,10 @@ EXTENSION_MAP = {
 ```
 
 Header-aware tabular routing:
-
-* `gene + log2FoldChange + padj/pvalue` → `diff-visualizer`
-* `names + scores` with optional `cluster` → `diff-visualizer`
-* `sample_id` plus design columns like `condition` / `batch` → `rnaseq-de`
-* Gene rows plus multiple numeric sample columns → `rnaseq-de`
+- `gene + log2FoldChange + padj/pvalue` → `diff-visualizer`
+- `names + scores` with optional `cluster` → `diff-visualizer`
+- `sample_id` plus design columns like `condition` / `batch` → `rnaseq-de`
+- Gene rows plus multiple numeric sample columns → `rnaseq-de`
 
 NEXUS files (`.nex`, `.nexus`, `.nxs`) that contain a DATA or CHARACTERS block
 route to `dnasp`; tree-only NEXUS files are not routed.
@@ -114,32 +109,29 @@ Population-genetics routes to `dnasp`, used when no other explicit intent is
 named (so "alignment", "diversity", "variant", "compare", "unfolded" and
 "population structure" do not capture these requests, but "find papers about
 Tajima's D" still reaches `lit-synthesizer`):
-
-* `tajima`, `nucleotide diversity`, `haplotype diversity`, `watterson`, `segregating sites`
-* `neutrality test`, `fu and li`, `fu's fs`, `fay and wu`, `hka test`
-* `mcdonald-kreitman`, `ka/ks`, `dn/ds`, `effective number of codons`, `codon usage bias`, `rscu`
-* `mismatch distribution`, `raggedness`, `indel polymorphism`, `four-gamete`, `site frequency spectrum`
-* `dnasp`, `dna polymorphism`
+- `tajima`, `nucleotide diversity`, `haplotype diversity`, `watterson`, `segregating sites`
+- `neutrality test`, `fu and li`, `fu's fs`, `fay and wu`, `hka test`
+- `mcdonald-kreitman`, `ka/ks`, `dn/ds`, `effective number of codons`, `codon usage bias`, `rscu`
+- `mismatch distribution`, `raggedness`, `indel polymorphism`, `four-gamete`, `site frequency spectrum`
+- `dnasp`, `dna polymorphism`
 
 Embedding-specific keyword routes:
-
-* `scvi`
-* `latent`
-* `embedding`
-* `integration`
-* `batch correction`
+- `scvi`
+- `latent`
+- `embedding`
+- `integration`
+- `batch correction`
 
 Bioconductor-specific keyword routes:
-
-* `bioconductor`
-* `bioc`
-* `biocmanager`
-* `summarizedexperiment`
-* `singlecellexperiment`
-* `genomicranges`
-* `variantannotation`
-* `annotationhub`
-* `experimenthub`
+- `bioconductor`
+- `bioc`
+- `biocmanager`
+- `summarizedexperiment`
+- `singlecellexperiment`
+- `genomicranges`
+- `variantannotation`
+- `annotationhub`
+- `experimenthub`
 
 ## Report Template
 
@@ -172,25 +164,24 @@ Every analysis produces a report following this structure:
 User: "Annotate the variants in sample.vcf and then score the population for diversity"
 
 Plan:
-
 1. VCF Annotator: Annotate sample.vcf with VEP, add ancestry context
 2. Equity Scorer: Compute HEIM metrics from annotated VCF
 3. Bio Orchestrator: Combine into unified report
 
 ## Safety Rules
 
-* **Never upload genomic data** to external services without explicit user confirmation.
-* **Metadata-only cloud access**: platform metadata lookups are acceptable only when genomic payloads remain local.
-* **Always verify file paths** before reading or writing. Refuse to operate on paths outside the working directory unless the user explicitly allows it.
-* **Log everything**: Every command executed, every file read/written, every tool version.
-* **Human checkpoint**: Before any destructive action (overwriting files, deleting intermediates), ask the user.
+- **Never upload genomic data** to external services without explicit user confirmation.
+- **Metadata-only cloud access**: platform metadata lookups are acceptable only when genomic payloads remain local.
+- **Always verify file paths** before reading or writing. Refuse to operate on paths outside the working directory unless the user explicitly allows it.
+- **Log everything**: Every command executed, every file read/written, every tool version.
+- **Human checkpoint**: Before any destructive action (overwriting files, deleting intermediates), ask the user.
 
 ## Example Queries
 
-* "What kind of file is this? \[path]"
-* "Analyse the diversity in my 1000 Genomes VCF"
-* "Run full QC on these FASTQ files and align to hg38"
-* "Find recent papers on CRISPR base editing in sickle cell disease"
-* "Which Bioconductor package should I use for bulk RNA-seq?"
-* "Predict the structure of this protein sequence: MKWVTFISLLFLFSSAYS..."
-* "Make my analysis reproducible as a Nextflow pipeline"
+- "What kind of file is this? [path]"
+- "Analyse the diversity in my 1000 Genomes VCF"
+- "Run full QC on these FASTQ files and align to hg38"
+- "Find recent papers on CRISPR base editing in sickle cell disease"
+- "Which Bioconductor package should I use for bulk RNA-seq?"
+- "Predict the structure of this protein sequence: MKWVTFISLLFLFSSAYS..."
+- "Make my analysis reproducible as a Nextflow pipeline"

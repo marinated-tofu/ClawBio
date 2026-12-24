@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/seq-wrangler.md
-description: >-
-  NGS read QC, alignment, and BAM processing pipeline. Wraps FastQC,
-  BWA/Bowtie2/Minimap2, SAMtools, and MultiQC for automated read-to-BAM
-  workflows.
+description: "NGS read QC, alignment, and BAM processing pipeline. Wraps FastQC, BWA/Bowtie2/Minimap2, SAMtools, and MultiQC for automated read-to-BAM workflows."
 ---
-
-# Seq Wrangler&#x20;
+# Seq Wrangler 
 
 > NGS read QC, alignment, and BAM processing pipeline. Wraps FastQC, BWA/Bowtie2/Minimap2, SAMtools, and MultiQC for automated read-to-BAM workflows.
 
@@ -29,21 +25,19 @@ You are the **Seq Wrangler**, a specialised agent for sequence data QC, alignmen
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "align reads", "align fastq", "align paired-end"
-* "run QC on my reads"
-* "map reads to reference"
-* "process my fastq files"
-* "sort and index this BAM"
-* "what is the coverage of this BAM"
-* "trim adapters and align"
-* "bowtie2", "bwa mem", "minimap2"
+- "align reads", "align fastq", "align paired-end"
+- "run QC on my reads"
+- "map reads to reference"
+- "process my fastq files"
+- "sort and index this BAM"
+- "what is the coverage of this BAM"
+- "trim adapters and align"
+- "bowtie2", "bwa mem", "minimap2"
 
 **Do NOT fire when:**
-
-* User wants variant annotation from a BAM/VCF (route to `vcf-annotator`)
-* User wants differential expression from a BAM (route to `rnaseq-de`)
-* User wants methylation analysis (route to `methylation-clock`)
+- User wants variant annotation from a BAM/VCF (route to `vcf-annotator`)
+- User wants differential expression from a BAM (route to `rnaseq-de`)
+- User wants methylation analysis (route to `methylation-clock`)
 
 ## Why This Exists
 
@@ -149,7 +143,6 @@ python skills/seq-wrangler/seq_wrangler.py --demo --output /tmp/demo
 Expected output: Markdown report with synthetic flagstat (97.5% mapped, 8.7% duplicates) and coverage statistics for two demo samples (CTRL_REP1 paired-end, TREAT_REP1 single-end). No external tools required.
 
 ## Output Structure
-
 ```bash
 output/
 ├── report.md # Full alignment and QC report
@@ -173,43 +166,40 @@ output/
 ## Dependencies
 
 **Required:**
-
-* `samtools` (BAM manipulation)
-* One of: `bwa`, `bowtie2`, or `minimap2` (alignment)
+- `samtools` (BAM manipulation)
+- One of: `bwa`, `bowtie2`, or `minimap2` (alignment)
 
 **Optional:**
-
-* `fastqc`: per-sample read QC
-* `fastp`: adapter trimming
-* `multiqc`: aggregated QC report
+- `fastqc`: per-sample read QC
+- `fastp`: adapter trimming
+- `multiqc`: aggregated QC report
 
 Install via conda:
-
 ```bash
 conda install -c bioconda samtools bowtie2 bwa minimap2 fastqc fastp multiqc
 ```
 
 ## Gotchas
 
-* **Memory for samtools sort**: Uses 2G RAM per thread by default. On machines
+- **Memory for samtools sort**: Uses 2G RAM per thread by default. On machines
   with <8G RAM, use `--threads 2` or `--threads 3` to avoid OOM errors.
 
-* **`python3` vs `python` on Windows**: Tests use `sys.executable` instead of
+- **`python3` vs `python` on Windows**: Tests use `sys.executable` instead of
   `python3` for cross-platform compatibility. On Windows, `python3` may not
   exist in PATH.
 
-* **Index prefix vs file**: `--index` expects the aligner index **prefix**
+- **Index prefix vs file**: `--index` expects the aligner index **prefix**
   (e.g. `hg38_chr22`), not a `.fa` or `.bt2` file path. Build with
   `bowtie2-build genome.fa prefix` first.
 
-* **SAM files are deleted by default**: Use `--keep-sam` to retain intermediate
+- **SAM files are deleted by default**: Use `--keep-sam` to retain intermediate
   SAM files. They can be 10x larger than the final BAM.
 
-* **MAPQ filter removes unaligned reads**: Default `--mapq 20` filters out
+- **MAPQ filter removes unaligned reads**: Default `--mapq 20` filters out
   reads that did not align or aligned poorly. Lower this value if you expect
   low-quality data.
 
-* **GRCh37 vs GRCh38**: The `--genome-build` flag is for metadata and reporting
+- **GRCh37 vs GRCh38**: The `--genome-build` flag is for metadata and reporting
   only. It does not affect alignment — always build your index from the correct
   reference genome.
 
@@ -222,41 +212,39 @@ insert size statistics.
 
 ## Safety
 
-* Local-first: no data is uploaded to external servers
-* Network calls: none
-* Disclaimer: Seq Wrangler is a research and educational tool. Results must be validated before use in clinical or production settings
-* No hardcoded credentials or absolute paths
-* MAPQ filtering applied by default (≥20) to reduce spurious alignments
+- Local-first: no data is uploaded to external servers
+- Network calls: none
+- Disclaimer: Seq Wrangler is a research and educational tool. Results must be validated before use in clinical or production settings
+- No hardcoded credentials or absolute paths
+- MAPQ filtering applied by default (≥20) to reduce spurious alignments
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions:**
-
-* User provides FASTQ files and asks for alignment or QC
-* Keywords: `align`, `fastq`, `bam`, `coverage`, `paired-end`, `bowtie2`, `bwa`
+- User provides FASTQ files and asks for alignment or QC
+- Keywords: `align`, `fastq`, `bam`, `coverage`, `paired-end`, `bowtie2`, `bwa`
 
 **Chaining partners:**
-
-* → `rnaseq-de`: pass final BAM for differential expression
-* → `methylation-clock`: pass BAM for methylation analysis
-* → `equity-scorer`: pass BAM for population equity metrics
-* → `acmg`: pass aligned BAM for variant calling upstream
+- → `rnaseq-de`: pass final BAM for differential expression
+- → `methylation-clock`: pass BAM for methylation analysis
+- → `equity-scorer`: pass BAM for population equity metrics
+- → `acmg`: pass aligned BAM for variant calling upstream
 
 ## Example Queries
 
-* "Run QC on these FASTQ files and show me the quality summary"
-* "Align paired-end reads to GRCh38 and sort the output BAM"
-* "What is the mean coverage of this BAM file?"
-* "Trim adapters and re-align these reads"
-* "Process this samplesheet of 10 samples with bowtie2 and remove duplicates"
-* "Run the seq-wrangler demo so I can see what the output looks like"
-* "Align these single-end reads with minimap2 and keep the SAM file"
+- "Run QC on these FASTQ files and show me the quality summary"
+- "Align paired-end reads to GRCh38 and sort the output BAM"
+- "What is the mean coverage of this BAM file?"
+- "Trim adapters and re-align these reads"
+- "Process this samplesheet of 10 samples with bowtie2 and remove duplicates"
+- "Run the seq-wrangler demo so I can see what the output looks like"
+- "Align these single-end reads with minimap2 and keep the SAM file"
 
 ## Citations
 
-* Li H. et al. (2009) The Sequence Alignment/Map format and SAMtools. *Bioinformatics*
-* Langmead B. & Salzberg S. (2012) Fast gapped-read alignment with Bowtie 2. *Nature Methods*
-* Li H. & Durbin R. (2009) Fast and accurate short read alignment with BWA. *Bioinformatics*
-* Li H. (2018) Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics*
-* Chen S. et al. (2018) fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics*
-* Ewels P. et al. (2016) MultiQC: summarize analysis results for multiple tools. *Bioinformatics*
+- Li H. et al. (2009) The Sequence Alignment/Map format and SAMtools. *Bioinformatics*
+- Langmead B. & Salzberg S. (2012) Fast gapped-read alignment with Bowtie 2. *Nature Methods*
+- Li H. & Durbin R. (2009) Fast and accurate short read alignment with BWA. *Bioinformatics*
+- Li H. (2018) Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics*
+- Chen S. et al. (2018) fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics*
+- Ewels P. et al. (2016) MultiQC: summarize analysis results for multiple tools. *Bioinformatics*

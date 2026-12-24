@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/rare-high-impact-variants.md
-description: >-
-  Count rare, high-impact loss-of-function variants carried in a VCF, annotated
-  with molecular consequence and population allele frequency
+description: "Count rare, high-impact loss-of-function variants carried in a VCF, annotated with molecular consequence and population allele frequency"
 ---
-
-# Rare High Impact Variants&#x20;
+# Rare High Impact Variants 
 
 > Count rare, high-impact loss-of-function variants carried in a VCF, annotated with molecular consequence and population allele frequency
 
@@ -28,25 +25,23 @@ You are **Rare High Impact Variants**, a specialised ClawBio agent for genomics.
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency"
-* "run rare-high-impact-variants"
-* "count rare,"
-* "analyze count"
+- "count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency"
+- "run rare-high-impact-variants"
+- "count rare,"
+- "analyze count"
 
 **Do NOT fire when:**
-
-* The user asks for general variant annotation (use vcf-annotator)
-* The user asks for pharmacogenomics (use pharmgx-reporter)
+- The user asks for general variant annotation (use vcf-annotator)
+- The user asks for pharmacogenomics (use pharmgx-reporter)
 
 **Design notes:** The trigger must be loud, not subtle. Models skip subdued
 descriptions. Use exact phrases, domain-specific terms, and multiple synonyms.
 
 ## Why This Exists
 
-* **Without it**: Users must manually count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency using command-line tools and custom scripts
-* **With it**: Automated analysis in seconds with a structured, reproducible report
-* **Why ClawBio**: Grounded in real databases and algorithms, not LLM guessing
+- **Without it**: Users must manually count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency using command-line tools and custom scripts
+- **With it**: Automated analysis in seconds with a structured, reproducible report
+- **Why ClawBio**: Grounded in real databases and algorithms, not LLM guessing
 
 ## Core Capabilities
 
@@ -76,9 +71,8 @@ When the user asks for rare high impact variants:
 5. **Report**: Write report.md with findings, tables, and disclaimer
 
 **Freedom level guidance:**
-
-* For database lookups and variant classification: be prescriptive. Every step must be exact.
-* For report narrative and interpretation: give guidance but leave room for reasoning.
+- For database lookups and variant classification: be prescriptive. Every step must be exact.
+- For report narrative and interpretation: give guidance but leave room for reasoning.
 
 ## CLI Reference
 
@@ -114,15 +108,14 @@ Expected output: a report covering synthetic input data with structured results.
 5. **Report**: headline count is documented-rare only; common and frequency-unknown are reported separately.
 
 **Key thresholds / parameters**:
-
-* `--max-af` rarity threshold, default `0.01` (1 per cent); ultra-rare band at AF < `0.001`.
-* High-impact consequence set: Sequence Ontology loss-of-function terms (nonsense, frameshift, splice_donor, splice_acceptor, start_lost/initiator_codon, stop_lost).
+- `--max-af` rarity threshold, default `0.01` (1 per cent); ultra-rare band at AF < `0.001`.
+- High-impact consequence set: Sequence Ontology loss-of-function terms (nonsense, frameshift, splice_donor, splice_acceptor, start_lost/initiator_codon, stop_lost).
 
 ## Example Queries
 
-* "count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency"
-* "run rare-high-impact-variants on my VCF"
-* "analyze my sample with rare-high-impact-variants"
+- "count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency"
+- "run rare-high-impact-variants on my VCF"
+- "analyze my sample with rare-high-impact-variants"
 
 ## Example Output
 
@@ -166,27 +159,25 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* Python >=3.12; pure standard library, no third-party runtime dependencies.
+- Python >=3.12; pure standard library, no third-party runtime dependencies.
 
 **Optional (for producing an annotated input VCF, upstream of this skill)**:
-
-* `bcftools`; intersect a genome with ClinVar and transfer `MC` / `AF_*` annotations.
-* VEP, SnpEff, or `bcftools csq` plus gnomAD; for genome-wide novel loss-of-function calling (the v1 upgrade path, out of scope for v0).
+- `bcftools`; intersect a genome with ClinVar and transfer `MC` / `AF_*` annotations.
+- VEP, SnpEff, or `bcftools csq` plus gnomAD; for genome-wide novel loss-of-function calling (the v1 upgrade path, out of scope for v0).
 
 ## Gotchas
 
-* **Gotcha 1 (the big one)**: absence of a population frequency is NOT evidence of rarity. A loss-of-function variant with no `AF` in the source is often a common LoF polymorphism (frequently ClinVar-benign, e.g. CASP12 nonsense). This skill reports such variants in a separate "frequency unknown" bucket and never counts them as rare. Counting "absent AF" as "rare" inflates the headline by an order of magnitude.
-* **Gotcha 2 (scope)**: the count is only as complete as the annotation. With a ClinVar-annotated VCF this counts catalogued high-impact variants, not every loss-of-function call in the genome. Genome-wide novel LoF needs a consequence predictor (VEP / SnpEff / bcftools csq) and a complete frequency reference (gnomAD); that is the v1 path, not v0.
-* **Gotcha 3**: the input must carry consequence and frequency annotations. A raw caller VCF whose `AF` is the sample genotype frequency (0.5 / 1.0), not a population frequency, will produce meaningless rarity calls. Annotate first (e.g. with bcftools against ClinVar or gnomAD).
-* **Gotcha 4**: split multi-allelic records before annotation (`bcftools norm -m-any`) so each ALT gets the correct per-allele consequence and frequency.
+- **Gotcha 1 (the big one)**: absence of a population frequency is NOT evidence of rarity. A loss-of-function variant with no `AF` in the source is often a common LoF polymorphism (frequently ClinVar-benign, e.g. CASP12 nonsense). This skill reports such variants in a separate "frequency unknown" bucket and never counts them as rare. Counting "absent AF" as "rare" inflates the headline by an order of magnitude.
+- **Gotcha 2 (scope)**: the count is only as complete as the annotation. With a ClinVar-annotated VCF this counts catalogued high-impact variants, not every loss-of-function call in the genome. Genome-wide novel LoF needs a consequence predictor (VEP / SnpEff / bcftools csq) and a complete frequency reference (gnomAD); that is the v1 path, not v0.
+- **Gotcha 3**: the input must carry consequence and frequency annotations. A raw caller VCF whose `AF` is the sample genotype frequency (0.5 / 1.0), not a population frequency, will produce meaningless rarity calls. Annotate first (e.g. with bcftools against ClinVar or gnomAD).
+- **Gotcha 4**: split multi-allelic records before annotation (`bcftools norm -m-any`) so each ALT gets the correct per-allele consequence and frequency.
 
 ## Safety
 
-* **Local-first**: No data upload without explicit consent
-* **Disclaimer**: Every report includes: *"ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."*
-* **Audit trail**: Log all operations to reproducibility bundle
-* **No hallucinated science**: All parameters trace to cited databases
+- **Local-first**: No data upload without explicit consent
+- **Disclaimer**: Every report includes: *"ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."*
+- **Audit trail**: Log all operations to reproducibility bundle
+- **No hallucinated science**: All parameters trace to cited databases
 
 ## Agent Boundary
 
@@ -196,21 +187,19 @@ The agent must NOT override thresholds or invent associations.
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: the orchestrator routes here when:
-
-* User mentions count or rare-high-impact-variants
-* Input file contains relevant loci
+- User mentions count or rare-high-impact-variants
+- Input file contains relevant loci
 
 **Chaining partners**: this skill connects with:
-
-* `pharmgx-reporter`: downstream pharmacogenomic implications
-* `profile-report`: feeds into unified patient profile
+- `pharmgx-reporter`: downstream pharmacogenomic implications
+- `profile-report`: feeds into unified patient profile
 
 ## Maintenance
 
-* **Review cadence**: Re-evaluate monthly or when upstream databases update
-* **Staleness signals**: new reference database release, API endpoint change
-* **Deprecation**: If superseded by a more comprehensive skill, archive to `skills/_deprecated/`
+- **Review cadence**: Re-evaluate monthly or when upstream databases update
+- **Staleness signals**: new reference database release, API endpoint change
+- **Deprecation**: If superseded by a more comprehensive skill, archive to `skills/_deprecated/`
 
 ## Citations
 
-* TODO: Add relevant database and paper citations
+- TODO: Add relevant database and paper citations

@@ -1,25 +1,24 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/making-agents.md
-description: Create specialised AI agents with custom instructions, temperature, and tools.
+description: "Create specialised AI agents with custom instructions, temperature, and tools."
 ---
-
 # Building Custom Agents
 
 Building Specialised AI Agents for Your Workflow
 
-&#x20;
+ 
 
 AI coding tools allow you to create custom agents (called "skills") that specialise in specific tasks. This tutorial shows you how to build your own.
 
-***
+---
 
 ## What Are Custom Agents?
 
 Custom agents are specialised AI personas you can invoke for specific tasks. They have:
 
-* **Custom instructions** (how they should behave)
-* **Custom temperature** (creativity vs consistency)
-* **Custom tools** (what they can access)
+- **Custom instructions** (how they should behave)
+- **Custom temperature** (creativity vs consistency)
+- **Custom tools** (what they can access)
 
 ## Where to Store Agents
 
@@ -128,10 +127,10 @@ system_prompt: |
 
 ## Temperature Guide
 
-* **0.0-0.3**: Precise, factual, consistent (good for code review, documentation)
-* **0.4-0.6**: Balanced (good for general coding tasks)
-* **0.7-0.9**: Creative, exploratory, varied (good for research, brainstorming, design)
-* **1.0+**: Very creative but potentially unfocused
+- **0.0-0.3**: Precise, factual, consistent (good for code review, documentation)
+- **0.4-0.6**: Balanced (good for general coding tasks)
+- **0.7-0.9**: Creative, exploratory, varied (good for research, brainstorming, design)
+- **1.0+**: Very creative but potentially unfocused
 
 ## Tips for Creating Agents
 
@@ -171,7 +170,7 @@ tools:
 
 Try creating:
 
-* A **documentation writer** agent (low temperature, focuses on clarity)
-* A **test writer** agent (generates comprehensive test cases)
-* A **data validator** agent (checks data quality and integrity)
-* A **refactoring specialist** (improves code structure)
+- A **documentation writer** agent (low temperature, focuses on clarity)
+- A **test writer** agent (generates comprehensive test cases)
+- A **data validator** agent (checks data quality and integrity)
+- A **refactoring specialist** (improves code structure)

@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/xena-tcga-gene-query.md
-description: >-
-  Query TCGA tumor biology through the ucscxenatoolspy API. Supports
-  tumor-vs-normal differential expression, gene-gene correlation, survival
-  association, and cancer catalogue browsing across 30+ TCGA cancer types.
+description: "Query TCGA tumor biology through the ucscxenatoolspy API. Supports tumor-vs-normal differential expression, gene-gene correlation, survival association, and cancer catalogue browsing across 30+ TCGA cancer types."
 ---
-
-# xena-tcga-gene-query&#x20;
+# xena-tcga-gene-query 
 
 > Query TCGA tumor biology through the ucscxenatoolspy API. Supports tumor-vs-normal differential expression, gene-gene correlation, survival association, and cancer catalogue browsing across 30+ TCGA cancer types.
 
@@ -29,34 +25,32 @@ You are **xena-tcga-gene-query**, a specialised ClawBio agent for TCGA tumor bio
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "Is TP53 upregulated in LUAD?"
-* "Are EGFR and KRAS co-expressed in lung cancer?"
-* "Does HER2 expression affect breast cancer survival?"
-* "What cancers have normal tissue controls?"
-* "Show me correlation between TP53 and MDM2 in GBM"
-* "Is there a survival difference for high vs low PD-L1 in melanoma?"
-* "TP53在肺癌中的作用"
-* "EGFR和肺癌有什么关系"
-* "HER2在乳腺癌预后如何"
-* "KRAS和TP53在胰腺癌中是否共表达?"
-* "列出所有可以做差异表达分析的癌症"
-* "PD-L1高表达是否影响黑色素瘤患者生存?"
-* "肝癌中MET和EGFR的相关性如何?"
-* Any question about a gene's expression, correlation, or survival association in a specific TCGA cancer type
+- "Is TP53 upregulated in LUAD?"
+- "Are EGFR and KRAS co-expressed in lung cancer?"
+- "Does HER2 expression affect breast cancer survival?"
+- "What cancers have normal tissue controls?"
+- "Show me correlation between TP53 and MDM2 in GBM"
+- "Is there a survival difference for high vs low PD-L1 in melanoma?"
+- "TP53在肺癌中的作用"
+- "EGFR和肺癌有什么关系"
+- "HER2在乳腺癌预后如何"
+- "KRAS和TP53在胰腺癌中是否共表达?"
+- "列出所有可以做差异表达分析的癌症"
+- "PD-L1高表达是否影响黑色素瘤患者生存?"
+- "肝癌中MET和EGFR的相关性如何?"
+- Any question about a gene's expression, correlation, or survival association in a specific TCGA cancer type
 
 **Do NOT fire when:**
-
-* The user asks about general gene function or pathway biology without a cancer context — this is for TCGA data queries, not literature review.
-* The user wants variant-level annotation — route to `variant-annotation` or `clinical-variant-reporter`.
-* The user asks for drug-gene interactions — route to `pharmgx-reporter` or `clinpgx`.
-* The user has their own expression data to analyse — route to `rnaseq-de` for bulk RNA-seq differential expression.
+- The user asks about general gene function or pathway biology without a cancer context — this is for TCGA data queries, not literature review.
+- The user wants variant-level annotation — route to `variant-annotation` or `clinical-variant-reporter`.
+- The user asks for drug-gene interactions — route to `pharmgx-reporter` or `clinpgx`.
+- The user has their own expression data to analyse — route to `rnaseq-de` for bulk RNA-seq differential expression.
 
 ## Why This Exists
 
-* **Without it**: Users must navigate the UCSC Xena browser manually, write custom API calls, and interpret raw JSON. Multi-step queries (diff-expr + survival + correlation for one gene) compound the friction.
-* **With it**: One natural-language question routes to the correct API endpoints, normalises cancer names to TCGA codes, resolves gene aliases, and returns a synthesised report with proper statistical framing.
-* **Why ClawBio**: The API returns structured JSON suitable for chaining; the skill enforces cautious interpretation of p-values, sample sizes, and exploratory cutoffs that raw API consumers often misreport.
+- **Without it**: Users must navigate the UCSC Xena browser manually, write custom API calls, and interpret raw JSON. Multi-step queries (diff-expr + survival + correlation for one gene) compound the friction.
+- **With it**: One natural-language question routes to the correct API endpoints, normalises cancer names to TCGA codes, resolves gene aliases, and returns a synthesised report with proper statistical framing.
+- **Why ClawBio**: The API returns structured JSON suitable for chaining; the skill enforces cautious interpretation of p-values, sample sizes, and exploratory cutoffs that raw API consumers often misreport.
 
 ## Core Capabilities
 
@@ -87,9 +81,8 @@ When the user asks a gene-cancer question:
 5. **Report** (prescriptive for numbers, flexible for narrative): state sample sizes before effect sizes, p-values as associations not causality, mention alias resolution if any. For survival, distinguish median cutoff from exploratory optimal cutoff.
 
 **Freedom level guidance:**
-
-* For API endpoints, parameter names, cancer code mapping, and statistical framing: be prescriptive. Every step must be exact.
-* For narrative synthesis across endpoints and biological contextualisation: give guidance but leave room for the model to reason and compose.
+- For API endpoints, parameter names, cancer code mapping, and statistical framing: be prescriptive. Every step must be exact.
+- For narrative synthesis across endpoints and biological contextualisation: give guidance but leave room for the model to reason and compose.
 
 ## CLI Reference
 
@@ -146,20 +139,19 @@ So an LLM agent can apply the same logic without the script:
 6. **Survival**: log-rank test with median-split and minimum-p optimal cutoffs across OS/DSS/DFI/PFI. Frame optimal-cutoff p-values as exploratory (not adjusted for multiple cutoff testing).
 
 **Key thresholds / parameters**:
-
-* Minimum normal samples: 3 (API returns 400 if insufficient; source: API design choice for statistical reliability).
-* Expression scale: log2(TPM + 0.001) (source: UCSC Xena / Toil recompute).
-* Survival endpoints: OS, DSS, DFI, PFI (source: TCGA clinical annotations).
-* Optimal cutoff: minimum-p scan (source: exploratory; NOT multiple-testing corrected).
+- Minimum normal samples: 3 (API returns 400 if insufficient; source: API design choice for statistical reliability).
+- Expression scale: log2(TPM + 0.001) (source: UCSC Xena / Toil recompute).
+- Survival endpoints: OS, DSS, DFI, PFI (source: TCGA clinical annotations).
+- Optimal cutoff: minimum-p scan (source: exploratory; NOT multiple-testing corrected).
 
 ## Example Queries
 
-* "Is TP53 upregulated in LUAD?"
-* "Are EGFR and KRAS co-expressed in lung cancer?"
-* "Does HER2 expression affect breast cancer survival?"
-* "What cancers have normal tissue controls?"
-* "TP53在肺癌中的作用是什么?"
-* "列出所有可以做差异表达分析的癌症"
+- "Is TP53 upregulated in LUAD?"
+- "Are EGFR and KRAS co-expressed in lung cancer?"
+- "Does HER2 expression affect breast cancer survival?"
+- "What cancers have normal tissue controls?"
+- "TP53在肺癌中的作用是什么?"
+- "列出所有可以做差异表达分析的癌症"
 
 ## Example Output
 
@@ -259,27 +251,25 @@ Verify a bundle with `cd <output_dir> && sha256sum -c reproducibility/checksums.
 ## Dependencies
 
 **Required**:
-
-* Python >= 3.10 (stdlib only; no external packages required).
+- Python >= 3.10 (stdlib only; no external packages required).
 
 **Optional**:
-
-* None. The helper script uses only `urllib` from stdlib for maximum portability.
+- None. The helper script uses only `urllib` from stdlib for maximum portability.
 
 ## Gotchas
 
-* **The model will want to answer gene-cancer questions from training data instead of calling the API.** Do not. This skill exists precisely because training-data answers are often outdated, lack sample sizes, and miss alias resolution. Always call the API and report what the data shows — even if it contradicts "common knowledge."
-* **The model will treat p-values as proof of biological importance.** Do not. A small p-value with a tiny effect size (e.g. log2FC = 0.1 with n = 500) is a precise estimate of a negligible difference, not a "significant finding." Always report sample sizes and effect sizes alongside p-values.
-* **The model will report optimal-cutoff survival p-values without caveats.** Do not. The optimal cutoff is a minimum-p scan across candidate thresholds — p-values are not adjusted for multiple cutoff testing. Frame them as exploratory and hypothesis-generating only.
-* **The model will map broad cancer names to a single TCGA code without checking.** "Lung cancer" should map to both LUAD and LUSC unless the user specifies a subtype. "Kidney cancer" maps to KIRC, KIRP, and KICH. When in doubt, query multiple codes and explain the heterogeneity.
-* **The model will skip the health check and go straight to queries.** Do not. Always run the health check first in the order: biotree (primary, fast) → render.com (fallback, cold-start) → localhost (last resort). Remember which URL worked and use it for all subsequent queries.
+- **The model will want to answer gene-cancer questions from training data instead of calling the API.** Do not. This skill exists precisely because training-data answers are often outdated, lack sample sizes, and miss alias resolution. Always call the API and report what the data shows — even if it contradicts "common knowledge."
+- **The model will treat p-values as proof of biological importance.** Do not. A small p-value with a tiny effect size (e.g. log2FC = 0.1 with n = 500) is a precise estimate of a negligible difference, not a "significant finding." Always report sample sizes and effect sizes alongside p-values.
+- **The model will report optimal-cutoff survival p-values without caveats.** Do not. The optimal cutoff is a minimum-p scan across candidate thresholds — p-values are not adjusted for multiple cutoff testing. Frame them as exploratory and hypothesis-generating only.
+- **The model will map broad cancer names to a single TCGA code without checking.** "Lung cancer" should map to both LUAD and LUSC unless the user specifies a subtype. "Kidney cancer" maps to KIRC, KIRP, and KICH. When in doubt, query multiple codes and explain the heterogeneity.
+- **The model will skip the health check and go straight to queries.** Do not. Always run the health check first in the order: biotree (primary, fast) → render.com (fallback, cold-start) → localhost (last resort). Remember which URL worked and use it for all subsequent queries.
 
 ## Safety
 
-* **Author-hosted API service**: This skill sends gene symbols and cancer type codes to an author-hosted UCSCXenaToolsPy API endpoint (default: `http://biotree.top:38123/ucscxena/`, fallback: `https://ucscxenatoolspy.onrender.com`). The service queries public TCGA/UCSC Xena-derived datasets and computes summary statistics (fold change, p-values, survival associations) server-side. No patient-level input data are uploaded by the user, but returned numerical results depend on the hosted service implementation and dataset version.
-* **Disclaimer**: every `report.md` includes the standard ClawBio research-tool disclaimer.
-* **Audit trail**: every run writes `reproducibility/commands.sh` with the exact curl commands and `reproducibility/run.json` with metadata including the mode (demo vs live).
-* **No hallucinated science**: all gene-cancer associations come from the API response, not from the model's training data. P-value thresholds and effect-size framing follow this SKILL.md.
+- **Author-hosted API service**: This skill sends gene symbols and cancer type codes to an author-hosted UCSCXenaToolsPy API endpoint (default: `http://biotree.top:38123/ucscxena/`, fallback: `https://ucscxenatoolspy.onrender.com`). The service queries public TCGA/UCSC Xena-derived datasets and computes summary statistics (fold change, p-values, survival associations) server-side. No patient-level input data are uploaded by the user, but returned numerical results depend on the hosted service implementation and dataset version.
+- **Disclaimer**: every `report.md` includes the standard ClawBio research-tool disclaimer.
+- **Audit trail**: every run writes `reproducibility/commands.sh` with the exact curl commands and `reproducibility/run.json` with metadata including the mode (demo vs live).
+- **No hallucinated science**: all gene-cancer associations come from the API response, not from the model's training data. P-value thresholds and effect-size framing follow this SKILL.md.
 
 ## Agent Boundary
 
@@ -290,18 +280,17 @@ The agent (LLM) maps user intent to API endpoints, normalises cancer names to TC
 **Trigger conditions**: the orchestrator routes here when the query mentions a gene symbol alongside a cancer type or TCGA keyword, or when the user asks about tumor-vs-normal expression, gene-gene correlation in cancer, or survival/prognosis.
 
 **Chaining partners**:
-
-* `pubmed-summariser`: take gene + cancer pair from this skill's output and find recent literature for biological context.
-* `rnaseq-de`: if the user has their own expression data, route there instead for local differential expression.
-* `variant-annotation`: if the user asks about specific mutations in the queried gene, chain to variant annotation for ClinVar/gnomAD data.
+- `pubmed-summariser`: take gene + cancer pair from this skill's output and find recent literature for biological context.
+- `rnaseq-de`: if the user has their own expression data, route there instead for local differential expression.
+- `variant-annotation`: if the user asks about specific mutations in the queried gene, chain to variant annotation for ClinVar/gnomAD data.
 
 > Output is JSON with stable keys (`gene`, `cancer`, `log2_fold_change`, `p_value`, etc.), so it composes cleanly into pipelines.
 
 ## Maintenance
 
-* **Review cadence**: re-evaluate quarterly or when the upstream API (`ucscxenatoolspy`) releases a new version.
-* **Staleness signals**: API endpoint URLs change, new TCGA cancer types are added, or the expression data is recomputed against a newer reference.
-* **Deprecation**: archive to `skills/_deprecated/xena-tcga-gene-query/` if the ucscxenatoolspy API is shut down or a more comprehensive TCGA query skill replaces it.
+- **Review cadence**: re-evaluate quarterly or when the upstream API (`ucscxenatoolspy`) releases a new version.
+- **Staleness signals**: API endpoint URLs change, new TCGA cancer types are added, or the expression data is recomputed against a newer reference.
+- **Deprecation**: archive to `skills/_deprecated/xena-tcga-gene-query/` if the ucscxenatoolspy API is shut down or a more comprehensive TCGA query skill replaces it.
 
 ## Natural Language Cancer Mapping
 
@@ -329,7 +318,7 @@ For complete TCGA abbreviations, read `references/tcga_codes.md` when the cancer
 
 ## Citations
 
-* [UCSC Xena](https://xena.ucsc.edu/) — TCGA expression data and clinical annotations.
-* [ucscxenatoolspy](https://github.com/lishensuo/UCSCXenaToolsPy) — Python toolkit and API for UCSC Xena data access.
-* [Toil recompute](https://toil.xenahubs.net/) — uniformly reprocessed TCGA/TARGET/GTEx expression compendium.
-* [TCGA](https://www.cancer.gov/tcga) — The Cancer Genome Atlas, source of the underlying data.
+- [UCSC Xena](https://xena.ucsc.edu/) — TCGA expression data and clinical annotations.
+- [ucscxenatoolspy](https://github.com/lishensuo/UCSCXenaToolsPy) — Python toolkit and API for UCSC Xena data access.
+- [Toil recompute](https://toil.xenahubs.net/) — uniformly reprocessed TCGA/TARGET/GTEx expression compendium.
+- [TCGA](https://www.cancer.gov/tcga) — The Cancer Genome Atlas, source of the underlying data.

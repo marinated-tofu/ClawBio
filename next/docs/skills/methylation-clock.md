@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/methylation-clock.md
-description: >-
-  Compute epigenetic age from DNA methylation arrays using PyAging clocks from
-  GEO accessions or local files.
+description: "Compute epigenetic age from DNA methylation arrays using PyAging clocks from GEO accessions or local files."
 ---
-
-# Methylation Clock&#x20;
+# Methylation Clock 
 
 > Compute epigenetic age from DNA methylation arrays using PyAging clocks from GEO accessions or local files.
 
@@ -37,14 +34,14 @@ This skill standardizes a PyAging-first pipeline from ingestion to report genera
 
 ### Input Contract
 
-* Exactly one input source:
-  * GEO accession with `--geo-id` (example: `GSE139307`)
-  * Local file with `--input` (`.pkl`, `.pickle`, `.csv`, `.tsv`, `.csv.gz`, `.tsv.gz`)
-* One row per sample and numeric methylation beta values in `[0, 1]` under `cg`, `ch`, `rs`, or `nv` probe IDs. Missing probe values are allowed and passed to PyAging's selected imputer. Illumina defines beta values on `[0, 1]`; if your export reports methylation percentages on `[0, 100]`, divide the probe values by 100 before running this skill. Do not divide age or other metadata. The skill never guesses the input scale.
-* An optional `sample_id` column in CSV/TSV files becomes the sample index and must be present, nonblank, and unique. Otherwise CSV/TSV rows receive numeric IDs. Pickle files retain their DataFrame index, which must also have present, nonblank, unique identifiers.
-* Known metadata columns are `gender`, `sex`, `tissue_type`, and `dataset`. List any other nonnumeric columns with `--metadata-cols`; do not list a probe column as metadata. For PCGrimAge or GrimAge2, supply numeric `age` in years and known `gender`/`sex` (`F`/`M`, `Female`/`Male`) or a numeric `female` column (1/0). Numeric `gender`/`sex` codes are rejected because their meaning is ambiguous. Do not list `age` or `female` in `--metadata-cols`: PyAging needs them as model features. The skill rejects missing inputs for those two clocks rather than imputing demographic covariates.
-* Required output directory via `--output`
-* Optional clock list via `--clocks`
+- Exactly one input source:
+  - GEO accession with `--geo-id` (example: `GSE139307`)
+  - Local file with `--input` (`.pkl`, `.pickle`, `.csv`, `.tsv`, `.csv.gz`, `.tsv.gz`)
+- One row per sample and numeric methylation beta values in `[0, 1]` under `cg`, `ch`, `rs`, or `nv` probe IDs. Missing probe values are allowed and passed to PyAging's selected imputer. Illumina defines beta values on `[0, 1]`; if your export reports methylation percentages on `[0, 100]`, divide the probe values by 100 before running this skill. Do not divide age or other metadata. The skill never guesses the input scale.
+- An optional `sample_id` column in CSV/TSV files becomes the sample index and must be present, nonblank, and unique. Otherwise CSV/TSV rows receive numeric IDs. Pickle files retain their DataFrame index, which must also have present, nonblank, unique identifiers.
+- Known metadata columns are `gender`, `sex`, `tissue_type`, and `dataset`. List any other nonnumeric columns with `--metadata-cols`; do not list a probe column as metadata. For PCGrimAge or GrimAge2, supply numeric `age` in years and known `gender`/`sex` (`F`/`M`, `Female`/`Male`) or a numeric `female` column (1/0). Numeric `gender`/`sex` codes are rejected because their meaning is ambiguous. Do not list `age` or `female` in `--metadata-cols`: PyAging needs them as model features. The skill rejects missing inputs for those two clocks rather than imputing demographic covariates.
+- Required output directory via `--output`
+- Optional clock list via `--clocks`
 
 ### Demo And Usage
 
@@ -91,9 +88,9 @@ The targets, tissues, and units come from the [PyAging clock catalogue](https://
 
 ## Gotchas
 
-* **GEO metadata**: You may expect every GEO pickle column to be recognized automatically. Inspect nonnumeric columns and list any fields beyond `gender`, `sex`, `tissue_type`, and `dataset` in `--metadata-cols`; input QC rejects undeclared nonnumeric fields.
-* **Clock covariates**: You may use the default clock list without age and sex. PCGrimAge and GrimAge2 require age and a known sex value; otherwise choose clocks whose required inputs you have.
-* **Input scale and demo meaning**: You may pass percentage beta values, M-values, or interpret the bundled predictions biologically. Supply beta values in `[0, 1]`; convert percentages or M-values first, and treat demo predictions as a software check only.
+- **GEO metadata**: You may expect every GEO pickle column to be recognized automatically. Inspect nonnumeric columns and list any fields beyond `gender`, `sex`, `tissue_type`, and `dataset` in `--metadata-cols`; input QC rejects undeclared nonnumeric fields.
+- **Clock covariates**: You may use the default clock list without age and sex. PCGrimAge and GrimAge2 require age and a known sex value; otherwise choose clocks whose required inputs you have.
+- **Input scale and demo meaning**: You may pass percentage beta values, M-values, or interpret the bundled predictions biologically. Supply beta values in `[0, 1]`; convert percentages or M-values first, and treat demo predictions as a software check only.
 
 ### Output Structure
 

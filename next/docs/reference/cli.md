@@ -1,8 +1,7 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/reference/cli.md
-description: Complete command-line reference for all ClawBio skills
+description: "Complete command-line reference for all ClawBio skills"
 ---
-
 # CLI Reference
 
 Every ClawBio skill with a Python implementation is invocable via the command line. All skills follow a consistent argument pattern: `--input`, `--output`, and `--demo`.

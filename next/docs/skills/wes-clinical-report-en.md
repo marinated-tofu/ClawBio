@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/wes-clinical-report-en.md
-description: >-
-  Generates professional clinical PDF reports in English from WES (Whole Exome
-  Sequencing) data with clinical interpretation summary, pharmacogenomic alerts,
-  and follow-up recommendations.
+description: "Generates professional clinical PDF reports in English from WES (Whole Exome Sequencing) data with clinical interpretation summary, pharmacogenomic alerts, and follow-up recommendations."
 ---
-
-# WES Clinical Report (English)&#x20;
+# WES Clinical Report (English) 
 
 > Generates professional clinical PDF reports in English from WES (Whole Exome Sequencing) data with clinical interpretation summary, pharmacogenomic alerts, and follow-up recommendations.
 
@@ -32,19 +28,17 @@ equivalent annotations.
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "generate WES clinical report in English"
-* "English exome PDF report"
-* "WES report PDF"
-* "clinical report from exome data"
-* "Novogene report English"
-* "exome clinical PDF"
+- "generate WES clinical report in English"
+- "English exome PDF report"
+- "WES report PDF"
+- "clinical report from exome data"
+- "Novogene report English"
+- "exome clinical PDF"
 
 **Do NOT fire when:**
-
-* User asks for a Spanish report (use `wes-clinical-report-es`)
-* User asks for variant annotation only (use `variant-annotation`)
-* User asks for ACMG classification only (use `clinical-variant-reporter`)
+- User asks for a Spanish report (use `wes-clinical-report-es`)
+- User asks for variant annotation only (use `variant-annotation`)
+- User asks for ACMG classification only (use `clinical-variant-reporter`)
 
 ## Scope
 
@@ -186,22 +180,22 @@ through CLI flags.
 
 ## Chaining Partners
 
-* `variant-annotation`: upstream VCF annotation feeding markdown reports
-* `clinical-variant-reporter`: ACMG classification for deeper analysis
-* `wes-clinical-report-es`: Spanish language version of the same report
+- `variant-annotation`: upstream VCF annotation feeding markdown reports
+- `clinical-variant-reporter`: ACMG classification for deeper analysis
+- `wes-clinical-report-es`: Spanish language version of the same report
 
 ## Maintenance
 
-* Review cadence: quarterly (aligned with ClinVar release cycle)
-* Staleness signals: ClinVar version drift, CPIC guideline updates
-* Deprecation: if WES is superseded by WGS-only clinical pipelines
+- Review cadence: quarterly (aligned with ClinVar release cycle)
+- Staleness signals: ClinVar version drift, CPIC guideline updates
+- Deprecation: if WES is superseded by WGS-only clinical pipelines
 
 ## Requirements
 
-* Python 3.9+
-* reportlab >= 4.0
-* WES markdown reports (see input format above)
-* Institutional logos in JPG/PNG (optional)
+- Python 3.9+
+- reportlab >= 4.0
+- WES markdown reports (see input format above)
+- Institutional logos in JPG/PNG (optional)
 
 ## Privacy
 
@@ -211,7 +205,7 @@ publicly.
 
 ## References
 
-* Corpas et al. (2021) "Whole Genome Interpretation for a Family of Five"
+- Corpas et al. (2021) "Whole Genome Interpretation for a Family of Five"
   *Frontiers in Genetics* 12:535123
-* CPIC guidelines for pharmacogenomics
-* ClinVar / gnomAD / OMIM / COSMIC / KEGG for variant annotation
+- CPIC guidelines for pharmacogenomics
+- ClinVar / gnomAD / OMIM / COSMIC / KEGG for variant annotation

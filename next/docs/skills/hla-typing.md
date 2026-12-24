@@ -1,9 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/hla-typing.md
-description: HLA allele typing from WGS/WES VCF data
+description: "HLA allele typing from WGS/WES VCF data"
 ---
-
-# Hla Typing&#x20;
+# Hla Typing 
 
 > HLA allele typing from WGS/WES VCF data
 
@@ -26,26 +25,24 @@ You are **Hla Typing**, a specialised ClawBio agent for genomics. Your role is t
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "HLA allele genotyping from WGS/WES VCF data"
-* "run hla-typing"
-* "allele typing"
-* "HLA haplotype"
-* "determine HLA genotype"
+- "HLA allele genotyping from WGS/WES VCF data"
+- "run hla-typing"
+- "allele typing"
+- "HLA haplotype"
+- "determine HLA genotype"
 
 **Do NOT fire when:**
-
-* The user asks for general variant annotation (use vcf-annotator)
-* The user asks for pharmacogenomics (use pharmgx-reporter)
+- The user asks for general variant annotation (use vcf-annotator)
+- The user asks for pharmacogenomics (use pharmgx-reporter)
 
 **Design notes:** The trigger must be loud, not subtle. Models skip subdued
 descriptions. Use exact phrases, domain-specific terms, and multiple synonyms.
 
 ## Why This Exists
 
-* **Without it**: Users must manually perform HLA allele genotyping from WGS/WES VCF data using command-line tools and custom scripts
-* **With it**: Automated analysis in seconds with a structured, reproducible report
-* **Why ClawBio**: Grounded in real databases and algorithms, not LLM guessing
+- **Without it**: Users must manually perform HLA allele genotyping from WGS/WES VCF data using command-line tools and custom scripts
+- **With it**: Automated analysis in seconds with a structured, reproducible report
+- **Why ClawBio**: Grounded in real databases and algorithms, not LLM guessing
 
 ## Core Capabilities
 
@@ -75,9 +72,8 @@ When the user asks for HLA typing:
 5. **Report**: Write report.md with findings, tables, and disclaimer
 
 **Freedom level guidance:**
-
-* For database lookups and variant classification: be prescriptive. Every step must be exact.
-* For report narrative and interpretation: give guidance but leave room for reasoning.
+- For database lookups and variant classification: be prescriptive. Every step must be exact.
+- For report narrative and interpretation: give guidance but leave room for reasoning.
 
 ## CLI Reference
 
@@ -112,14 +108,13 @@ Expected output: a report covering synthetic input data with structured results.
 4. **Report**: Generate structured output
 
 **Key thresholds / parameters**:
-
-* TODO: define thresholds with citations
+- TODO: define thresholds with citations
 
 ## Example Queries
 
-* "HLA allele typing from WGS/WES VCF data"
-* "run hla-typing on my VCF"
-* "analyze my sample with hla-typing"
+- "HLA allele typing from WGS/WES VCF data"
+- "run hla-typing on my VCF"
+- "analyze my sample with hla-typing"
 
 ## Example Output
 
@@ -157,25 +152,23 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* `pandas` >= 2.0; data manipulation
+- `pandas` >= 2.0; data manipulation
 
 **Optional**:
-
-* `biopython`; sequence handling (graceful degradation without it)
+- `biopython`; sequence handling (graceful degradation without it)
 
 ## Gotchas
 
-* **Gotcha 1**: The model tends to infer results from gene names alone. Instead, always require actual genotype data from the input file. Why: inferred results are unreliable and clinically dangerous.
-* **Gotcha 2**: When input contains multi-allelic sites, the model will attempt to split them. The correct approach is to process them as-is and flag complexity in the report.
-* **Gotcha 3**: Empty or malformed VCF lines cause silent failures. Always validate each record before processing and log skipped lines to stderr.
+- **Gotcha 1**: The model tends to infer results from gene names alone. Instead, always require actual genotype data from the input file. Why: inferred results are unreliable and clinically dangerous.
+- **Gotcha 2**: When input contains multi-allelic sites, the model will attempt to split them. The correct approach is to process them as-is and flag complexity in the report.
+- **Gotcha 3**: Empty or malformed VCF lines cause silent failures. Always validate each record before processing and log skipped lines to stderr.
 
 ## Safety
 
-* **Local-first**: No data upload without explicit consent
-* **Disclaimer**: Every report includes: *"ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."*
-* **Audit trail**: Log all operations to reproducibility bundle
-* **No hallucinated science**: All parameters trace to cited databases
+- **Local-first**: No data upload without explicit consent
+- **Disclaimer**: Every report includes: *"ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."*
+- **Audit trail**: Log all operations to reproducibility bundle
+- **No hallucinated science**: All parameters trace to cited databases
 
 ## Agent Boundary
 
@@ -185,21 +178,19 @@ The agent must NOT override thresholds or invent associations.
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: the orchestrator routes here when:
-
-* User mentions allele or hla-typing
-* Input file contains relevant loci
+- User mentions allele or hla-typing
+- Input file contains relevant loci
 
 **Chaining partners**: this skill connects with:
-
-* `pharmgx-reporter`: downstream pharmacogenomic implications
-* `profile-report`: feeds into unified patient profile
+- `pharmgx-reporter`: downstream pharmacogenomic implications
+- `profile-report`: feeds into unified patient profile
 
 ## Maintenance
 
-* **Review cadence**: Re-evaluate monthly or when upstream databases update
-* **Staleness signals**: new reference database release, API endpoint change
-* **Deprecation**: If superseded by a more comprehensive skill, archive to `skills/_deprecated/`
+- **Review cadence**: Re-evaluate monthly or when upstream databases update
+- **Staleness signals**: new reference database release, API endpoint change
+- **Deprecation**: If superseded by a more comprehensive skill, archive to `skills/_deprecated/`
 
 ## Citations
 
-* TODO: Add relevant database and paper citations
+- TODO: Add relevant database and paper citations

@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/flow-bio.md
-description: >-
-  Flow.bio API bridge — authenticate, browse pipelines/samples/projects, search,
-  upload data, launch pipeline executions, and check run status on any Flow
-  instance.
+description: "Flow.bio API bridge — authenticate, browse pipelines/samples/projects, search, upload data, launch pipeline executions, and check run status on any Flow instance."
 ---
-
-# Flow Bio Bridge&#x20;
+# Flow Bio Bridge 
 
 > Flow.bio API bridge — authenticate, browse pipelines/samples/projects, search, upload data, launch pipeline executions, and check run status on any Flow instance.
 
@@ -33,9 +29,9 @@ Flow.bio is a bioinformatics platform hosting curated Nextflow pipelines with ma
 
 Flow Bio Bridge makes the platform **agent-accessible**: authenticate once, then list pipelines, upload samples, launch executions, and poll for results — all from the CLI or via the ClawBio orchestrator.
 
-* **Without it**: Users must switch between web UI and local analysis, manually track execution IDs, and write one-off upload scripts
-* **With it**: A single CLI covers discovery, upload, execution, and status checking across any Flow instance
-* **Why ClawBio**: Chain Flow pipeline outputs with local ClawBio skills (e.g. Flow RNA-seq → ClawBio diffviz)
+- **Without it**: Users must switch between web UI and local analysis, manually track execution IDs, and write one-off upload scripts
+- **With it**: A single CLI covers discovery, upload, execution, and status checking across any Flow instance
+- **Why ClawBio**: Chain Flow pipeline outputs with local ClawBio skills (e.g. Flow RNA-seq → ClawBio diffviz)
 
 ## Core Capabilities
 
@@ -142,19 +138,18 @@ and executions if authenticated.
 5. **Execution polling**: GET `/executions/<id>` until status reaches terminal state
 
 **Key parameters**:
-
-* Base URL: `https://app.flow.bio/api` (configurable via `FLOW_URL`)
-* Chunk size: 1 MB (configurable)
-* Rate limits: 1000 req/hr API, 100/hr uploads, 500/hr downloads
+- Base URL: `https://app.flow.bio/api` (configurable via `FLOW_URL`)
+- Chunk size: 1 MB (configurable)
+- Rate limits: 1000 req/hr API, 100/hr uploads, 500/hr downloads
 
 ## Example Queries
 
-* "What pipelines are available on Flow?"
-* "List my samples on Flow.bio"
-* "Upload these FASTQ files to Flow"
-* "Run the RNA-seq pipeline on my sample"
-* "What's the status of my Flow execution?"
-* "Search Flow for breast cancer samples"
+- "What pipelines are available on Flow?"
+- "List my samples on Flow.bio"
+- "Upload these FASTQ files to Flow"
+- "Run the RNA-seq pipeline on my sample"
+- "What's the status of my Flow execution?"
+- "Search Flow for breast cancer samples"
 
 ## Output Structure
 
@@ -171,32 +166,29 @@ output_dir/
 ## Dependencies
 
 **Required:**
-
-* `requests` >= 2.28 — HTTP client for REST API calls
+- `requests` >= 2.28 — HTTP client for REST API calls
 
 ## Safety
 
-* **Credentials never stored on disk** — tokens held in memory or via environment variables only
-* **No destructive defaults** — delete/transfer operations are not exposed in v0.1
-* **Audit trail**: Every API interaction logged to reproducibility bundle
-* **Disclaimer**: ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
+- **Credentials never stored on disk** — tokens held in memory or via environment variables only
+- **No destructive defaults** — delete/transfer operations are not exposed in v0.1
+- **Audit trail**: Every API interaction logged to reproducibility bundle
+- **Disclaimer**: ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* User mentions "flow", "flow.bio", "flow pipeline", "run on flow"
-* User wants to upload samples to a cloud platform
-* User asks about pipeline execution status on Flow
+- User mentions "flow", "flow.bio", "flow pipeline", "run on flow"
+- User wants to upload samples to a cloud platform
+- User asks about pipeline execution status on Flow
 
 **Chaining partners**:
-
-* `rnaseq-de` — Flow RNA-seq pipeline output → ClawBio differential expression
-* `diffviz` — Flow DE results → ClawBio visualization
-* `scrna-orchestrator` — Flow Cell Ranger output → ClawBio scRNA analysis
-* `illumina-bridge` — Illumina DRAGEN → Flow upload → pipeline execution
+- `rnaseq-de` — Flow RNA-seq pipeline output → ClawBio differential expression
+- `diffviz` — Flow DE results → ClawBio visualization
+- `scrna-orchestrator` — Flow Cell Ranger output → ClawBio scRNA analysis
+- `illumina-bridge` — Illumina DRAGEN → Flow upload → pipeline execution
 
 ## Citations
 
-* [Flow.bio](https://flow.bio) — Bioinformatics platform
-* [Nextflow](https://nextflow.io/) — Workflow engine powering Flow pipelines
+- [Flow.bio](https://flow.bio) — Bioinformatics platform
+- [Nextflow](https://nextflow.io/) — Workflow engine powering Flow pipelines

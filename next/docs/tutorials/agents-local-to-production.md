@@ -1,16 +1,12 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/agents-local-to-production.md
-description: >-
-  Build an AI agent on a local open model, inspect every step, move its tools
-  into an MCP server, and test how its behaviour changes when you swap the
-  model.
+description: "Build an AI agent on a local open model, inspect every step, move its tools into an MCP server, and test how its behaviour changes when you swap the model."
 ---
-
 # Agents: Local to Production
 
 Build an AI Agent Locally, Then Test It Like You Mean It
 
-&#x20;
+ 
 
 Build a pharmacogene agent on a local open model, watch every step of its loop, move its tools into a separate server, and find out what changes when you swap the model underneath it.
 
@@ -84,9 +80,9 @@ The test is the part worth copying. It passes only if the tool was called **and*
 
 **What happens when you break it.** These results are from a real run on 31 October 2026.
 
-* The docstring line does nothing when Python runs the function. It is still the only description of the tool the model receives. You can print exactly what the model sees with `FunctionTool(fn)._get_declaration()`.
-* Deleting the docstring did not break it. Replacing it with a lie ("Return the weather for a city") and removing the hint from the instruction did not break it either. The model weighs the name, the parameters and the description together, and `lookup_gene_code(gene: str)` was a strong enough signal on its own. The dangerous case is the reverse: a vague name like `run` or `query`, a misleading description, and twenty tools to choose between. A lying docstring passed this test, which means a test like this would never catch one.
-* Three runs gave three answer formats: the bare code, a sentence, and once the model's own reasoning followed by the code. The instruction said "reply with the code only". Small models follow format instructions loosely. If the format matters, enforce it in code.
+- The docstring line does nothing when Python runs the function. It is still the only description of the tool the model receives. You can print exactly what the model sees with `FunctionTool(fn)._get_declaration()`.
+- Deleting the docstring did not break it. Replacing it with a lie ("Return the weather for a city") and removing the hint from the instruction did not break it either. The model weighs the name, the parameters and the description together, and `lookup_gene_code(gene: str)` was a strong enough signal on its own. The dangerous case is the reverse: a vague name like `run` or `query`, a misleading description, and twenty tools to choose between. A lying docstring passed this test, which means a test like this would never catch one.
+- Three runs gave three answer formats: the bare code, a sentence, and once the model's own reasoning followed by the code. The instruction said "reply with the code only". Small models follow format instructions loosely. If the format matters, enforce it in code.
 
 ## 3. Watch the loop in the ADK web UI
 
@@ -103,9 +99,9 @@ cd lesson2 && adk web --port 8000
 
 Give the agent two tools over three pharmacogenes (CYP2D6, CYP2C19, DPYD), so the model has to choose. Three findings from the reference run:
 
-* **Session memory changes the path.** Asked about BRCA1 after an earlier "which genes do you know?", the model answered correctly without calling any tool, because the gene list was already in the conversation.
-* **The stated reasoning is not a record of the action.** In that same turn, its thought said "I should first try to see if BRCA1 is in my known gene list". It never called the tool. Audit the event log, not the narration.
-* **A structured negative makes honesty easy.** In a fresh session it called `lookup_gene("BRCA1")`, received `{"status": "not_found"}` and said it did not know. Design every tool to say no explicitly.
+- **Session memory changes the path.** Asked about BRCA1 after an earlier "which genes do you know?", the model answered correctly without calling any tool, because the gene list was already in the conversation.
+- **The stated reasoning is not a record of the action.** In that same turn, its thought said "I should first try to see if BRCA1 is in my known gene list". It never called the tool. Audit the event log, not the narration.
+- **A structured negative makes honesty easy.** In a fresh session it called `lookup_gene("BRCA1")`, received `{"status": "not_found"}` and said it did not know. Design every tool to say no explicitly.
 
 One hidden detail: the thought quoted "You are an agent. Your internal name is 'gene_agent'. The description about you is...". ADK builds that sentence from the agent's `name` and `description` and adds it to the system prompt. Those fields are prompt text, not labels.
 

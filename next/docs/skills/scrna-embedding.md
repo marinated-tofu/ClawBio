@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/scrna-embedding.md
-description: >-
-  Local scVI/scANVI-based single-cell latent embedding and batch-aware
-  integration from raw-count .h5ad or 10x Matrix Market input, with stable
-  integrated AnnData export for downstream latent analysis.
+description: "Local scVI/scANVI-based single-cell latent embedding and batch-aware integration from raw-count .h5ad or 10x Matrix Market input, with stable integrated AnnData export for downstream latent analysis."
 ---
-
-# scRNA Embedding&#x20;
+# scRNA Embedding 
 
 > Local scVI/scANVI-based single-cell latent embedding and batch-aware integration from raw-count .h5ad or 10x Matrix Market input, with stable integrated AnnData export for downstream latent analysis.
 
@@ -32,9 +28,9 @@ You are **scRNA Embedding**, a specialised ClawBio agent for local single-cell l
 
 Single-cell datasets often need a model-based latent representation instead of a purely Scanpy-native PCA workflow.
 
-* **Without it**: Users manually wire together scvi-tools training, latent export, downstream handoff, and report generation.
-* **With it**: One command trains scVI/scANVI locally, writes `X_scvi`, saves a stable `integrated.h5ad`, and hands off cleanly to `scrna-orchestrator` for downstream clustering, annotation, and contrastive markers.
-* **Why ClawBio**: The workflow stays local-first, preserves reproducibility outputs, and keeps the standard `report.md` / `result.json` contract.
+- **Without it**: Users manually wire together scvi-tools training, latent export, downstream handoff, and report generation.
+- **With it**: One command trains scVI/scANVI locally, writes `X_scvi`, saves a stable `integrated.h5ad`, and hands off cleanly to `scrna-orchestrator` for downstream clustering, annotation, and contrastive markers.
+- **Why ClawBio**: The workflow stays local-first, preserves reproducibility outputs, and keeps the standard `report.md` / `result.json` contract.
 
 ## Core Capabilities
 
@@ -43,7 +39,7 @@ Single-cell datasets often need a model-based latent representation instead of a
 3. **Latent Output Generation**: Run neighbors and UMAP from `X_scvi`, and export latent coordinates.
 4. **Integration Diagnostics**: Export lightweight batch-mixing metrics when `--batch-key` is provided.
 5. **Integrated Export**: Save `integrated.h5ad` with `obsm["X_scvi"]`, log-normalized `X`, and raw counts in `layers["counts"]`.
-6. **Reproducibility Bundle**: Emit `commands.sh`, `environment.yml`, and checksums.
+5. **Reproducibility Bundle**: Emit `commands.sh`, `environment.yml`, and checksums.
 
 ## Input Formats
 
@@ -101,53 +97,43 @@ python clawbio.py run scrna-embedding --demo --batch-key demo_batch
 ```
 
 Expected output:
-
-* `report.md` with scVI/scANVI-specific embedding and integration summary
-* `integrated.h5ad` containing `obsm["X_scvi"]`, log-normalized `X`, and `layers["counts"]`
-* figure files (`umap_scvi_latent.png`)
-* optional batch figure (`umap_scvi_batch.png`) when `--batch-key` is set
-* batch diagnostics table (`batch_mixing_metrics.csv`) when `--batch-key` is set
-* latent export table (`latent_embeddings.csv`)
-* reproducibility bundle
-* downstream command for `scrna-orchestrator --use-rep X_scvi`
+- `report.md` with scVI/scANVI-specific embedding and integration summary
+- `integrated.h5ad` containing `obsm["X_scvi"]`, log-normalized `X`, and `layers["counts"]`
+- figure files (`umap_scvi_latent.png`)
+- optional batch figure (`umap_scvi_batch.png`) when `--batch-key` is set
+- batch diagnostics table (`batch_mixing_metrics.csv`) when `--batch-key` is set
+- latent export table (`latent_embeddings.csv`)
+- reproducibility bundle
+- downstream command for `scrna-orchestrator --use-rep X_scvi`
 
 ## Algorithm / Methodology
 
 1. **QC**:
-
-* Compute `n_genes_by_counts`, `total_counts`, `pct_counts_mt`
-* Filter by `min_genes`, `min_cells`, `max_mt_pct`
-
+- Compute `n_genes_by_counts`, `total_counts`, `pct_counts_mt`
+- Filter by `min_genes`, `min_cells`, `max_mt_pct`
 2. **Feature selection**:
-
-* Normalize + `log1p` on the full-gene branch
-* Select HVGs (`flavor="seurat"`) for scVI training
-
+- Normalize + `log1p` on the full-gene branch
+- Select HVGs (`flavor="seurat"`) for scVI training
 3. **Latent model**:
-
-* Train `scvi.model.SCVI` on raw-count HVGs
-* Optionally refine with `scvi.model.SCANVI` when `--method scanvi`, `--labels-key`, and `--unlabeled-category` are provided
-* Include batch covariate when `--batch-key` is provided
-
+- Train `scvi.model.SCVI` on raw-count HVGs
+- Optionally refine with `scvi.model.SCANVI` when `--method scanvi`, `--labels-key`, and `--unlabeled-category` are provided
+- Include batch covariate when `--batch-key` is provided
 4. **Latent downstream analysis**:
-
-* Save `obsm["X_scvi"]`
-* Run neighbors with `use_rep="X_scvi"`
-* Compute UMAP
-* Export per-cell latent coordinates to CSV
-
+- Save `obsm["X_scvi"]`
+- Run neighbors with `use_rep="X_scvi"`
+- Compute UMAP
+- Export per-cell latent coordinates to CSV
 5. **Batch diagnostics**:
-
-* Compute lightweight mixing diagnostics from the neighbor graph and batch labels
-* Report cross-batch neighbor fraction, neighbor entropy, and batch silhouette
+- Compute lightweight mixing diagnostics from the neighbor graph and batch labels
+- Report cross-batch neighbor fraction, neighbor entropy, and batch silhouette
 
 ## Example Queries
 
-* "Run scVI on my h5ad file"
-* "Run scANVI on my labeled h5ad file"
-* "Integrate my batches with scvi-tools"
-* "Build a latent embedding for this 10x matrix"
-* "Export an integrated h5ad with X_scvi"
+- "Run scVI on my h5ad file"
+- "Run scANVI on my labeled h5ad file"
+- "Integrate my batches with scvi-tools"
+- "Build a latent embedding for this 10x matrix"
+- "Export an integrated h5ad with X_scvi"
 
 ## Output Structure
 
@@ -171,41 +157,37 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* `scanpy` >= 1.10
-* `anndata` >= 0.12
-* `torch`
-* `scvi-tools`
+- `scanpy` >= 1.10
+- `anndata` >= 0.12
+- `torch`
+- `scvi-tools`
 
 **Out of scope (v1)**:
-
-* `totalVI`
-* multimodal integration
-* condition-level DE
-* remote model downloads
+- `totalVI`
+- multimodal integration
+- condition-level DE
+- remote model downloads
 
 ## Safety
 
-* **Local-first**: No patient data upload.
-* **Disclaimer**: Reports include the ClawBio medical disclaimer.
-* **Input guardrails**: Rejects processed-like matrices to reduce invalid biological inferences.
-* **No remote model fetches**: v1 uses only local code and local data.
-* **Reproducibility**: Writes command/environment/checksum bundle.
+- **Local-first**: No patient data upload.
+- **Disclaimer**: Reports include the ClawBio medical disclaimer.
+- **Input guardrails**: Rejects processed-like matrices to reduce invalid biological inferences.
+- **No remote model fetches**: v1 uses only local code and local data.
+- **Reproducibility**: Writes command/environment/checksum bundle.
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**:
-
-* User explicitly asks for `scvi`, latent embedding, batch integration, or batch correction
-* Input is single-cell data and the request is specifically model-based embedding rather than generic Scanpy clustering
+- User explicitly asks for `scvi`, latent embedding, batch integration, or batch correction
+- Input is single-cell data and the request is specifically model-based embedding rather than generic Scanpy clustering
 
 **Routing note**:
-
-* Generic single-cell clustering / marker requests still belong to `scrna-orchestrator`
-* `scrna-embedding` is the advanced entry point for scVI-style latent integration and export
+- Generic single-cell clustering / marker requests still belong to `scrna-orchestrator`
+- `scrna-embedding` is the advanced entry point for scVI-style latent integration and export
 
 ## Citations
 
-* [scvi-tools documentation](https://docs.scvi-tools.org/) — model API and training interface.
-* [Scanpy documentation](https://scanpy.readthedocs.io/) — downstream AnnData analysis utilities.
-* [AnnData documentation](https://anndata.readthedocs.io/) — single-cell data model.
+- [scvi-tools documentation](https://docs.scvi-tools.org/) — model API and training interface.
+- [Scanpy documentation](https://scanpy.readthedocs.io/) — downstream AnnData analysis utilities.
+- [AnnData documentation](https://anndata.readthedocs.io/) — single-cell data model.

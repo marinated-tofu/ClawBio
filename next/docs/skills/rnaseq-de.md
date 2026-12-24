@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/rnaseq-de.md
-description: >-
-  Differential expression analysis for bulk RNA-seq and pseudo-bulk count
-  matrices with QC, PCA, and contrast testing.
+description: "Differential expression analysis for bulk RNA-seq and pseudo-bulk count matrices with QC, PCA, and contrast testing."
 ---
-
-# RNA-seq Differential Expression&#x20;
+# RNA-seq Differential Expression 
 
 > Differential expression analysis for bulk RNA-seq and pseudo-bulk count matrices with QC, PCA, and contrast testing.
 
@@ -22,53 +19,7 @@ description: >-
 | Has tests / demo | yes / yes |
 | Chains with | [diff-visualizer](/skills/diff-visualizer) |
 
-## Guide
-
-Run differential expression analysis on bulk or pseudo-bulk RNA-seq count matrices using PyDESeq2. Specify a design formula and contrast to identify differentially expressed genes, generate volcano plots, and export ranked gene lists.
-
-### Quick Demo
-
-```bash
-python3 skills/rnaseq-de/rnaseq_de.py \
-  --demo \
-  --output /tmp/rnaseq_de_demo
-```
-
-### CLI Reference
-
-```bash
-# Standard DE analysis
-python3 skills/rnaseq-de/rnaseq_de.py \
-  --counts <counts.csv> \
-  --metadata <metadata.csv> \
-  --formula "~ batch + condition" \
-  --contrast "condition,treated,control" \
-  --output <report_dir>
-
-# Demo mode
-python3 skills/rnaseq-de/rnaseq_de.py \
-  --demo \
-  --output /tmp/rnaseq_de_demo
-```
-
-| Argument     | Required | Description                                              |
-| ------------ | -------- | -------------------------------------------------------- |
-| `--counts`   | Yes\*     | Path to gene count matrix (CSV or TSV, genes as rows)    |
-| `--metadata` | Yes\*     | Path to sample metadata (CSV or TSV)                     |
-| `--formula`  | Yes\*     | DESeq2-style design formula (e.g. `~ batch + condition`) |
-| `--contrast` | Yes\*     | Contrast specification: `factor,level,reference`         |
-| `--output`   | Yes      | Output directory for report and figures                  |
-| `--demo`     | No       | Run with built-in synthetic dataset                      |
-
-\*Not required when using `--demo`.
-
-### Output
-
-* `report.md` -- DE analysis report with summary statistics
-* `figures/` -- Volcano plot, MA plot, PCA of samples
-* `tables/` -- Full DE results table, significant genes list (CSV)
-* `commands.sh` -- Reproducibility script
-* `checksums.sha256` -- Output verification
+<!--@include: @/.vitepress/parts/skills/rnaseq-de.md-->
 
 ## Skill specification
 
@@ -85,10 +36,10 @@ This skill performs differential expression on bulk RNA-seq or pseudo-bulk count
 
 ## Input Contract
 
-* Count matrix (`.csv` or `.tsv`): rows are genes, columns are samples, first column is gene identifier
-* Metadata table (`.csv` or `.tsv`): one row per sample, must include `sample_id`
-* Formula: e.g. `~ condition` or `~ batch + condition`
-* Contrast: `factor,numerator,denominator` (e.g. `condition,treated,control`)
+- Count matrix (`.csv` or `.tsv`): rows are genes, columns are samples, first column is gene identifier
+- Metadata table (`.csv` or `.tsv`): one row per sample, must include `sample_id`
+- Formula: e.g. `~ condition` or `~ batch + condition`
+- Contrast: `factor,numerator,denominator` (e.g. `condition,treated,control`)
 
 ## Output Structure
 
@@ -123,6 +74,6 @@ python rnaseq_de.py \
 
 ## Safety
 
-* Local-only processing
-* Warn before overwriting existing output
-* Report-level disclaimer required
+- Local-only processing
+- Warn before overwriting existing output
+- Report-level disclaimer required

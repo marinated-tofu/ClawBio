@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/equity-scorer.md
-description: >-
-  Compute HEIM diversity and equity metrics from VCF or ancestry data. Generates
-  heterozygosity, FST, PCA plots, and a composite HEIM Equity Score with
-  markdown reports.
+description: "Compute HEIM diversity and equity metrics from VCF or ancestry data. Generates heterozygosity, FST, PCA plots, and a composite HEIM Equity Score with markdown reports."
 ---
-
-# Equity Scorer&#x20;
+# Equity Scorer 
 
 > Compute HEIM diversity and equity metrics from VCF or ancestry data. Generates heterozygosity, FST, PCA plots, and a composite HEIM Equity Score with markdown reports.
 
@@ -23,56 +19,7 @@ description: >-
 | Has tests / demo | yes / yes |
 | Chains with | [claw-semantic-sim](/skills/claw-semantic-sim) |
 
-## Guide
-
-Compute the HEIM (Health Equity Index Metric) score for a genomic dataset. Measures population representation, allele frequency divergence (FST), heterozygosity balance, and sample-size equity across cohorts.
-
-### Quick Demo
-
-```bash
-python3 skills/equity-scorer/equity_scorer.py \
-  --input examples/demo_populations.vcf \
-  --pop-map examples/demo_population_map.csv \
-  --output /tmp/equity_demo
-```
-
-### CLI Reference
-
-```bash
-# From a multi-sample VCF with population map
-python3 skills/equity-scorer/equity_scorer.py \
-  --input <vcf_or_csv> \
-  --pop-map <population_map.csv> \
-  --output <report_dir>
-
-# From an ancestry CSV (no VCF needed)
-python3 skills/equity-scorer/equity_scorer.py \
-  --input <ancestry.csv> \
-  --output <report_dir>
-
-# Custom dimension weights
-python3 skills/equity-scorer/equity_scorer.py \
-  --input <vcf_or_csv> \
-  --pop-map <csv> \
-  --weights 0.35,0.25,0.20,0.20 \
-  --output <report_dir>
-```
-
-| Argument    | Required | Description                                                                         |
-| ----------- | -------- | ----------------------------------------------------------------------------------- |
-| `--input`   | Yes      | Path to multi-sample VCF or ancestry CSV                                            |
-| `--pop-map` | No       | CSV mapping sample IDs to population labels                                         |
-| `--output`  | Yes      | Output directory for report and figures                                             |
-| `--weights` | No       | Comma-separated weights for the four HEIM dimensions (default: 0.35,0.25,0.20,0.20) |
-
-### Output
-
-* `report.md` -- HEIM equity report with per-dimension scores and overall index
-* `figures/` -- Population distribution charts, FST heatmap, heterozygosity plots
-* `tables/` -- Per-population metrics (CSV)
-* `commands.sh` -- Reproducibility script
-* `environment.yml` -- Pinned dependencies
-* `checksums.sha256` -- Output verification
+<!--@include: @/.vitepress/parts/skills/equity-scorer.md-->
 
 ## Skill specification
 
@@ -90,29 +37,28 @@ You are the **Equity Scorer**, a specialised bioinformatics agent for computing 
 ## Input Formats
 
 ### VCF File
-
 Use a multi-sample genotype VCF. The parser loads a genotype matrix into memory;
 size the cohort and variant subset accordingly. No index is needed.
 
-* Include a `#CHROM` header with sample IDs and a `GT` field in each record's
+- Include a `#CHROM` header with sample IDs and a `GT` field in each record's
   `FORMAT` column. Phased (`0|1`) and unphased (`0/1`) calls are accepted; phase
   is not used. Missing calls are excluded from allele-frequency calculations.
-* Supply population labels with `--pop-map map.csv`, with columns
+- Supply population labels with `--pop-map map.csv`, with columns
   `sample_id,population` and IDs matching the VCF exactly. Labels are not read
   from VCF metadata. Without a map, the skill infers recognized population
   prefixes from sample IDs; unmatched IDs become `UNKNOWN` with a warning.
-* The PCA report needs at least two samples and two variants to display PC1
+- The PCA report needs at least two samples and two variants to display PC1
   and PC2.
   Meaningful population comparisons need multiple labelled groups with enough
   samples and informative variants; that numerical minimum is not a study-design
   recommendation. Single-sample, sites-only/annotation-only and empty VCFs are
   unsuitable. These requirements are not all enforced by early input validation.
-* Prefer quality-filtered, biallelic, diploid autosomal genotypes. The parser
+- Prefer quality-filtered, biallelic, diploid autosomal genotypes. The parser
   accepts haploid calls but treats them as homozygous diploid calls; it collapses
   all non-reference alleles at multiallelic sites (including `1/2`) into a dosage
   of 0–2. Those conversions do not preserve ploidy or allele-specific diversity.
   Subset/prepare appropriate calls before interpreting heterozygosity or FST.
-* The skill does not perform variant quality filtering, relatedness filtering or
+- The skill does not perform variant quality filtering, relatedness filtering or
   LD pruning. A small contiguous test region can verify software behavior but
   cannot establish genome-wide population equity.
 
@@ -125,13 +71,11 @@ uv run python skills/equity-scorer/equity_scorer.py \
 ```
 
 ### Ancestry CSV
-
 Tabular file with columns:
-
-* `sample_id`: Unique identifier
-* `population` or `ancestry`: Population label (e.g., "EUR", "AFR", "EAS", "AMR", "SAS")
-* Optional: `superpopulation`, `country`, `ethnicity`
-* Optional: genotype columns for variant-level analysis
+- `sample_id`: Unique identifier
+- `population` or `ancestry`: Population label (e.g., "EUR", "AFR", "EAS", "AMR", "SAS")
+- Optional: `superpopulation`, `country`, `ethnicity`
+- Optional: genotype columns for variant-level analysis
 
 ## HEIM Equity Score Methodology
 
@@ -169,23 +113,23 @@ When the user asks for diversity/equity analysis:
 1. **Detect input**: Check if the input is VCF or CSV. Inspect headers and sample count.
 2. **Extract populations**: Parse population labels from metadata or ancestry columns.
 3. **Compute metrics**:
-   * If VCF: parse genotypes, compute per-site and per-population heterozygosity, pairwise FST, run PCA
-   * If CSV: compute representation statistics, ancestry distribution, geographic spread
+   - If VCF: parse genotypes, compute per-site and per-population heterozygosity, pairwise FST, run PCA
+   - If CSV: compute representation statistics, ancestry distribution, geographic spread
 4. **Calculate HEIM Score**: Apply the composite formula above.
 5. **Generate visualisations**:
-   * PCA scatter plot (PC1 vs PC2, coloured by population)
-   * Ancestry bar chart (proportion per population)
-   * Heterozygosity comparison (observed vs expected per population)
-   * FST heatmap (pairwise between populations)
+   - PCA scatter plot (PC1 vs PC2, coloured by population)
+   - Ancestry bar chart (proportion per population)
+   - Heterozygosity comparison (observed vs expected per population)
+   - FST heatmap (pairwise between populations)
 6. **Write report**: Markdown with embedded figure paths, methods, and reproducibility block.
 
 ## Example Queries
 
-* "Score the diversity of my VCF file at data/samples.vcf"
-* "What is the HEIM Equity Score for the UK Biobank ancestry data?"
-* "Compare population representation between two cohorts"
-* "Generate a PCA plot coloured by ancestry for these samples"
-* "How underrepresented are African populations in this dataset?"
+- "Score the diversity of my VCF file at data/samples.vcf"
+- "What is the HEIM Equity Score for the UK Biobank ancestry data?"
+- "Compare population representation between two cohorts"
+- "Generate a PCA plot coloured by ancestry for these samples"
+- "How underrepresented are African populations in this dataset?"
 
 ## Output Structure
 
@@ -246,21 +190,19 @@ of GWAS findings from this cohort to non-European populations.
 ## Dependencies
 
 **Required (Python packages)**:
-
-* `biopython` >= 1.82 (VCF parsing via `Bio.SeqIO`, population genetics)
-* `pandas` >= 2.0 (data wrangling)
-* `numpy` >= 1.24 (numerical computation)
-* `scikit-learn` >= 1.3 (PCA)
-* `matplotlib` >= 3.7 (visualisation)
+- `biopython` >= 1.82 (VCF parsing via `Bio.SeqIO`, population genetics)
+- `pandas` >= 2.0 (data wrangling)
+- `numpy` >= 1.24 (numerical computation)
+- `scikit-learn` >= 1.3 (PCA)
+- `matplotlib` >= 3.7 (visualisation)
 
 **Optional**:
-
-* `cyvcf2` (faster VCF parsing for large files)
-* `seaborn` (enhanced visualisations)
-* `pysam` (BAM/VCF indexing)
+- `cyvcf2` (faster VCF parsing for large files)
+- `seaborn` (enhanced visualisations)
+- `pysam` (BAM/VCF indexing)
 
 ## Safety
 
-* **No data upload**: All computation local. No external API calls for genomic data.
-* **Large file warning**: If VCF > 1GB, warn the user and suggest subsetting or using `cyvcf2`.
-* **Ancestry sensitivity**: Population labels are analytical categories, not identities. Include this disclaimer in reports.
+- **No data upload**: All computation local. No external API calls for genomic data.
+- **Large file warning**: If VCF > 1GB, warn the user and suggest subsetting or using `cyvcf2`.
+- **Ancestry sensitivity**: Population labels are analytical categories, not identities. Include this disclaimer in reports.

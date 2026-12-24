@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/bigquery-public.md
-description: >-
-  Run read-only SQL against BigQuery public datasets with local result capture,
-  cost safeguards, and reproducibility outputs.
+description: "Run read-only SQL against BigQuery public datasets with local result capture, cost safeguards, and reproducibility outputs."
 ---
-
-# BigQuery Public&#x20;
+# BigQuery Public 
 
 > Run read-only SQL against BigQuery public datasets with local result capture, cost safeguards, and reproducibility outputs.
 
@@ -28,9 +25,9 @@ You are **BigQuery Public**, a specialised ClawBio agent for read-only access to
 
 ## Why This Exists
 
-* **Without it**: users have to hand-roll BigQuery auth, cost limits, SQL safety checks, and result export every time.
-* **With it**: a single ClawBio skill can run a public-data query, save `report.md` and `result.json`, and record reproducibility metadata.
-* **Why ClawBio**: it preserves the project’s local-first boundary by querying only public cloud data while keeping patient-specific interpretation local.
+- **Without it**: users have to hand-roll BigQuery auth, cost limits, SQL safety checks, and result export every time.
+- **With it**: a single ClawBio skill can run a public-data query, save `report.md` and `result.json`, and record reproducibility metadata.
+- **Why ClawBio**: it preserves the project’s local-first boundary by querying only public cloud data while keeping patient-specific interpretation local.
 
 ## Core Capabilities
 
@@ -45,8 +42,8 @@ You are **BigQuery Public**, a specialised ClawBio agent for read-only access to
 
 | Format | Extension | Required Fields | Example |
 |--------|-----------|-----------------|---------|
-| Inline SQL | n/a | `--query` | `SELECT * FROM \`bigquery-public-data.samples.shakespeare\` LIMIT 5`|
-| SQL file |`.sql`|`--input \<file.sql>`|`queries/shakespeare_top_words.sql\` |
+| Inline SQL | n/a | `--query` | `SELECT * FROM \`bigquery-public-data.samples.shakespeare\` LIMIT 5` |
+| SQL file | `.sql` | `--input <file.sql>` | `queries/shakespeare_top_words.sql` |
 
 ## Workflow
 
@@ -110,16 +107,15 @@ Expected output: a local report and CSV preview using a bundled snapshot of `big
 5. **Persist locally**: store query text, result rows, job metadata, and provenance notes in the output directory.
 
 **Key parameters**:
-
-* Default location: `US`
-* Default max rows: `100`
-* Default max bytes billed: `1,000,000,000`
+- Default location: `US`
+- Default max rows: `100`
+- Default max bytes billed: `1,000,000,000`
 
 ## Example Queries
 
-* "Run this public BigQuery SQL and save the output"
-* "Query a public genomics dataset in BigQuery"
-* "Dry-run this BigQuery statement and show estimated bytes"
+- "Run this public BigQuery SQL and save the output"
+- "Query a public genomics dataset in BigQuery"
+- "Dry-run this BigQuery statement and show estimated bytes"
 
 ## Output Structure
 
@@ -141,22 +137,20 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* `google-cloud-bigquery` — Python BigQuery client
-* `google-auth` — ADC detection and auth
+- `google-cloud-bigquery` — Python BigQuery client
+- `google-auth` — ADC detection and auth
 
 Both ship in the `bigquery` extra: `uv sync --extra bigquery`.
 
 **Optional**:
-
-* `bq` CLI — fallback backend when ADC is missing
+- `bq` CLI — fallback backend when ADC is missing
 
 ## Safety
 
-* **Local-first**: only public reference data is queried; do not upload patient-specific files or genotypes.
-* **Read-only**: no table creation, export, mutation, or multi-statement scripting.
-* **Disclaimer**: every report includes the standard ClawBio medical disclaimer.
-* **Cost control**: dry-run and billed-byte caps are enabled by default.
+- **Local-first**: only public reference data is queried; do not upload patient-specific files or genotypes.
+- **Read-only**: no table creation, export, mutation, or multi-statement scripting.
+- **Disclaimer**: every report includes the standard ClawBio medical disclaimer.
+- **Cost control**: dry-run and billed-byte caps are enabled by default.
 
 ## Integration with Bio Orchestrator
 
@@ -164,5 +158,5 @@ This v1 skill is intended for explicit invocation through `clawbio.py run bigque
 
 ## Citations
 
-* [BigQuery public datasets](https://cloud.google.com/bigquery/public-data)
-* [BigQuery authentication](https://cloud.google.com/bigquery/docs/authentication)
+- [BigQuery public datasets](https://cloud.google.com/bigquery/public-data)
+- [BigQuery authentication](https://cloud.google.com/bigquery/docs/authentication)

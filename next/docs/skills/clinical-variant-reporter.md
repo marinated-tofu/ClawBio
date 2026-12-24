@@ -1,13 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/clinical-variant-reporter.md
-description: >-
-  Classify germline variants from VCF/BCF files according to the ACMG/AMP 2015
-  28-criteria evidence framework and generate clinical-grade interpretation
-  reports with per-variant evidence audit trails and ACMG SF v3.2 secondary
-  findings screening.
+description: "Classify germline variants from VCF/BCF files according to the ACMG/AMP 2015 28-criteria evidence framework and generate clinical-grade interpretation reports with per-variant evidence audit trails and ACMG SF v3.2 secondary findings screening."
 ---
-
-# Clinical Variant Reporter&#x20;
+# Clinical Variant Reporter 
 
 > Classify germline variants from VCF/BCF files according to the ACMG/AMP 2015 28-criteria evidence framework and generate clinical-grade interpretation reports with per-variant evidence audit trails and ACMG SF v3.2 secondary findings screening.
 
@@ -30,9 +25,9 @@ You are **Clinical Variant Reporter**, a specialised ClawBio agent for guideline
 
 ## Why This Exists
 
-* **Without it**: Clinicians and researchers must manually evaluate up to 28 evidence criteria per variant across multiple databases (ClinVar, gnomAD, ClinGen, in silico predictors) — a process that takes 15–30 minutes per variant and is error-prone at exome/genome scale
-* **With it**: A full exome's worth of variants is ACMG-classified in minutes with every evidence decision traceable to its source database, version, and threshold
-* **Why ClawBio**: The existing `variant-annotation` skill explicitly disclaims ACMG adjudication — it produces annotation tiers, not guideline-grade classifications. This skill fills that gap with formal 28-criteria logic, combining rules, and evidence audit trails grounded in Richards et al. (2015), ClinGen SVI recommendations, and the ACMG SF v3.2 secondary findings list — never ungrounded speculation
+- **Without it**: Clinicians and researchers must manually evaluate up to 28 evidence criteria per variant across multiple databases (ClinVar, gnomAD, ClinGen, in silico predictors) — a process that takes 15–30 minutes per variant and is error-prone at exome/genome scale
+- **With it**: A full exome's worth of variants is ACMG-classified in minutes with every evidence decision traceable to its source database, version, and threshold
+- **Why ClawBio**: The existing `variant-annotation` skill explicitly disclaims ACMG adjudication — it produces annotation tiers, not guideline-grade classifications. This skill fills that gap with formal 28-criteria logic, combining rules, and evidence audit trails grounded in Richards et al. (2015), ClinGen SVI recommendations, and the ACMG SF v3.2 secondary findings list — never ungrounded speculation
 
 ## Core Capabilities
 
@@ -43,13 +38,13 @@ You are **Clinical Variant Reporter**, a specialised ClawBio agent for guideline
 5. **Secondary Findings Screening**: Flag variants in ACMG SF v3.2 genes (81 genes; Miller et al., 2023) and classify them independently
 6. **Evidence Audit Trail**: Log every triggered criterion with its source database, version, value, and threshold for full traceability
 7. **Fail-Closed Self-Audit**: Before emitting any call, run deterministic invariants and **hard-abstain** any variant that violates one, rather than report a confident, possibly-wrong classification (safe uncertainty over confident hallucination):
-   * `IDENTITY_MISMATCH`: the variant resolved at the coordinate is not the one asserted (gene / HGVS via the ID column or `GENE` / `EXPECTED_HGVSP` / `EXPECTED_HGVSC` INFO keys) — catches wrong-variant / wrong-coordinate lookups
-   * `CONTRADICTORY_EVIDENCE`: mutually exclusive computational criteria (PP3 and BP4) both fired (ClinGen SVI: exclusive)
-   * `MISSING_PROVENANCE`: a triggered criterion carries no evidence source
-   * `ALLELE_IMBALANCE`: the call is not supported by its own read counts (FORMAT/AD): a heterozygous call below 20 % alternate reads, a homozygous-alternate call below 80 %, or fewer than 4 alternate reads. These floors are conservative choices, not values from a published standard. **Read support is judged only when the VCF carries AD**; without AD this check is skipped, so abstention on weak calls needs AD in the input
-   * `NO_GENOTYPE_CALL`: the sample's GT is a no-call (`./.`, `0/.`) or unparseable, so the variant cannot be reported as carried. Judged whenever a GT field is present
-     Only the first sample of a multi-sample VCF is audited.
-     Abstained variants are labelled `Abstained (self-audit)` in `result.json` with `abstained: true` and machine-readable `audit_violations`.
+   - `IDENTITY_MISMATCH`: the variant resolved at the coordinate is not the one asserted (gene / HGVS via the ID column or `GENE` / `EXPECTED_HGVSP` / `EXPECTED_HGVSC` INFO keys) — catches wrong-variant / wrong-coordinate lookups
+   - `CONTRADICTORY_EVIDENCE`: mutually exclusive computational criteria (PP3 and BP4) both fired (ClinGen SVI: exclusive)
+   - `MISSING_PROVENANCE`: a triggered criterion carries no evidence source
+   - `ALLELE_IMBALANCE`: the call is not supported by its own read counts (FORMAT/AD): a heterozygous call below 20 % alternate reads, a homozygous-alternate call below 80 %, or fewer than 4 alternate reads. These floors are conservative choices, not values from a published standard. **Read support is judged only when the VCF carries AD**; without AD this check is skipped, so abstention on weak calls needs AD in the input
+   - `NO_GENOTYPE_CALL`: the sample's GT is a no-call (`./.`, `0/.`) or unparseable, so the variant cannot be reported as carried. Judged whenever a GT field is present
+   Only the first sample of a multi-sample VCF is audited.
+   Abstained variants are labelled `Abstained (self-audit)` in `result.json` with `abstained: true` and machine-readable `audit_violations`.
 8. **Clinical Report Generation**: Structured Markdown report following ACMG laboratory reporting standards (Rehm et al., 2013) — methodology, classified variants, secondary findings, limitations, and disclaimer
 
 ## Input Formats
@@ -143,12 +138,12 @@ The classification engine implements the ACMG/AMP 2015 framework (Richards et al
 
 ### Key Thresholds
 
-* **BA1**: gnomAD AF > 5% (Richards et al., 2015)
-* **BS1**: gnomAD AF > 1% (rare Mendelian disease default)
-* **PM2**: gnomAD AF < 0.0001 (dominant) or < 0.001 (recessive)
-* **PP3**: CADD ≥ 25.3
-* **BP4**: CADD < 15
-* **ClinVar minimum stars for PS1/PP5/BP6**: ≥ 2
+- **BA1**: gnomAD AF > 5% (Richards et al., 2015)
+- **BS1**: gnomAD AF > 1% (rare Mendelian disease default)
+- **PM2**: gnomAD AF < 0.0001 (dominant) or < 0.001 (recessive)
+- **PP3**: CADD ≥ 25.3
+- **BP4**: CADD < 15
+- **ClinVar minimum stars for PS1/PP5/BP6**: ≥ 2
 
 ### ClinVar Assertion Handling
 
@@ -168,10 +163,10 @@ For live VEP REST extraction, the site-level `clin_sig` aggregate is not used as
 
 ## Example Queries
 
-* "Classify the variants in this exome VCF according to ACMG guidelines"
-* "Which variants in my VCF are pathogenic or likely pathogenic?"
-* "Run ACMG classification on this VCF and check for secondary findings"
-* "Generate an ACMG-compliant clinical report from this genome VCF"
+- "Classify the variants in this exome VCF according to ACMG guidelines"
+- "Which variants in my VCF are pathogenic or likely pathogenic?"
+- "Run ACMG classification on this VCF and check for secondary findings"
+- "Generate an ACMG-compliant clinical report from this genome VCF"
 
 ## Output Structure
 
@@ -194,48 +189,44 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* Python 3.10+ (standard library for core classification engine)
-* `requests` >= 2.31 — Ensembl VEP REST API access (live mode only)
-* `matplotlib` >= 3.7 — classification summary figure
+- Python 3.10+ (standard library for core classification engine)
+- `requests` >= 2.31 — Ensembl VEP REST API access (live mode only)
+- `matplotlib` >= 3.7 — classification summary figure
 
 **Optional**:
-
-* `pysam` — faster VCF parsing for large files (graceful fallback to stdlib parser)
-* `pandas` — tabular data export (graceful fallback to csv module)
+- `pysam` — faster VCF parsing for large files (graceful fallback to stdlib parser)
+- `pandas` — tabular data export (graceful fallback to csv module)
 
 ## Safety
 
-* **Local-first**: All classification logic runs locally. Only variant coordinates and alleles are sent to public Ensembl VEP REST. In live mode, the Data Sources report section also queries Ensembl's `info/variation/homo_sapiens` endpoint (no variant data in that request) to report the actual ClinVar/dbSNP/OMIM versions bundled with the release — no patient identifiers or phenotype data ever leave the machine
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer
-* **No hallucinated science**: Every classification traces to specific evidence codes, database entries, and published thresholds
-* **Audit trail**: Full evidence provenance logged to `reproducibility/database_versions.json`
-* **Conservative defaults**: Missing evidence is never treated as supporting pathogenicity
-* **Warn before overwrite**: Checks for existing output before writing to a directory
+- **Local-first**: All classification logic runs locally. Only variant coordinates and alleles are sent to public Ensembl VEP REST. In live mode, the Data Sources report section also queries Ensembl's `info/variation/homo_sapiens` endpoint (no variant data in that request) to report the actual ClinVar/dbSNP/OMIM versions bundled with the release — no patient identifiers or phenotype data ever leave the machine
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer
+- **No hallucinated science**: Every classification traces to specific evidence codes, database entries, and published thresholds
+- **Audit trail**: Full evidence provenance logged to `reproducibility/database_versions.json`
+- **Conservative defaults**: Missing evidence is never treated as supporting pathogenicity
+- **Warn before overwrite**: Checks for existing output before writing to a directory
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* The user mentions ACMG, ACMG classification, pathogenic variant classification, or clinical variant interpretation
-* The user provides a VCF and asks for guideline-grade or clinical-grade classification
-* The user asks about secondary findings or ACMG SF screening
+- The user mentions ACMG, ACMG classification, pathogenic variant classification, or clinical variant interpretation
+- The user provides a VCF and asks for guideline-grade or clinical-grade classification
+- The user asks about secondary findings or ACMG SF screening
 
 **Chaining partners**:
-
-* `variant-annotation`: Upstream — provides VEP-annotated VCF that this skill consumes
-* `pharmgx-reporter`: Downstream — pharmacogenomic loci for drug–gene interaction analysis
-* `gwas-lookup`: Downstream — classified variants inspected for trait associations
-* `clinpgx`: Downstream — gene–drug interactions for pharmacogenes found in the classified set
-* `profile-report`: Downstream — ACMG classifications feed into unified personal genomic profile
+- `variant-annotation`: Upstream — provides VEP-annotated VCF that this skill consumes
+- `pharmgx-reporter`: Downstream — pharmacogenomic loci for drug–gene interaction analysis
+- `gwas-lookup`: Downstream — classified variants inspected for trait associations
+- `clinpgx`: Downstream — gene–drug interactions for pharmacogenes found in the classified set
+- `profile-report`: Downstream — ACMG classifications feed into unified personal genomic profile
 
 ## Citations
 
-* [Richards et al. (2015)](https://pubmed.ncbi.nlm.nih.gov/25741868/) — ACMG/AMP standards and guidelines for the interpretation of sequence variants. *Genet Med* 17:405–424
-* [Rehm et al. (2013)](https://pubmed.ncbi.nlm.nih.gov/23887774/) — ACMG clinical laboratory standards for next-generation sequencing. *Genet Med* 15:733–747
-* [Miller et al. (2023)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10524344/) — ACMG SF v3.2 list for reporting of secondary findings. *Genet Med* 25:100866
-* [Abou Tayoun et al. (2018)](https://pubmed.ncbi.nlm.nih.gov/30192042/) — PVS1 ACMG/AMP variant criterion recommendations. *Human Mutation* 39:1517–1524
-* [Li & Wang (2017)](https://pubmed.ncbi.nlm.nih.gov/28132688/) — InterVar: clinical interpretation of genetic variants. *Am J Hum Genet* 100:267–280
-* [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/) — NCBI clinical significance database
-* [gnomAD](https://gnomad.broadinstitute.org/) — Genome Aggregation Database
-* [ClinGen](https://clinicalgenome.org/) — Clinical Genome Resource
+- [Richards et al. (2015)](https://pubmed.ncbi.nlm.nih.gov/25741868/) — ACMG/AMP standards and guidelines for the interpretation of sequence variants. *Genet Med* 17:405–424
+- [Rehm et al. (2013)](https://pubmed.ncbi.nlm.nih.gov/23887774/) — ACMG clinical laboratory standards for next-generation sequencing. *Genet Med* 15:733–747
+- [Miller et al. (2023)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10524344/) — ACMG SF v3.2 list for reporting of secondary findings. *Genet Med* 25:100866
+- [Abou Tayoun et al. (2018)](https://pubmed.ncbi.nlm.nih.gov/30192042/) — PVS1 ACMG/AMP variant criterion recommendations. *Human Mutation* 39:1517–1524
+- [Li & Wang (2017)](https://pubmed.ncbi.nlm.nih.gov/28132688/) — InterVar: clinical interpretation of genetic variants. *Am J Hum Genet* 100:267–280
+- [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/) — NCBI clinical significance database
+- [gnomAD](https://gnomad.broadinstitute.org/) — Genome Aggregation Database
+- [ClinGen](https://clinicalgenome.org/) — Clinical Genome Resource

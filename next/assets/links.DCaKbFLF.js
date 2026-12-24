@@ -1,0 +1,1 @@
+import{t as e}from"./with-base.DhCmxdnt.js";var t=` (opens in a new tab)`;function n(t){let n=/^https?:/u.test(t),r=n||t.startsWith(`#`)?t:e(t);return n||/^\/docs\/presentations\/.+\.(?:html|pdf)$/u.test(t)?{href:r,target:`_blank`,rel:`noopener`}:{href:r}}var r=e=>n(e).target===`_blank`?t:``;export{n,r,t};

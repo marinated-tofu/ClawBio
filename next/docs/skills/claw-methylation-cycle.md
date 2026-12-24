@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/claw-methylation-cycle.md
-description: >-
-  Methylation cycle analysis — enzymatic activity profiles, Net Methylation
-  Capacity, BH4 axis estimates, compound heterozygosity detection from SNP
-  genotype data.
+description: "Methylation cycle analysis — enzymatic activity profiles, Net Methylation Capacity, BH4 axis estimates, compound heterozygosity detection from SNP genotype data."
 ---
-
-# claw-methylation-cycle&#x20;
+# claw-methylation-cycle 
 
 > Methylation cycle analysis — enzymatic activity profiles, Net Methylation Capacity, BH4 axis estimates, compound heterozygosity detection from SNP genotype data.
 
@@ -29,36 +25,36 @@ profiles, Net Methylation Capacity (NMC), BH4 axis estimates, compound
 heterozygosity detection, and clinician-review genotype findings from raw
 SNP genotype data.
 
-***
+---
 
 ## Trigger
 
 **Fire this skill when:**
 
-* The user asks about methylation, MTHFR variants, folate cycle, or
+- The user asks about methylation, MTHFR variants, folate cycle, or
   homocysteine risk from a genotype file.
-* A raw SNP file (23andMe / ADNTRO / Ancestry format) is provided and the
+- A raw SNP file (23andMe / ADNTRO / Ancestry format) is provided and the
   clinical question involves methylation, BH4, dopamine/serotonin synthesis
   capacity, or neurodevelopmental contexts (ADHD, depression, anxiety).
-* The upstream workflow (PharmGx Reporter, NutriGx Advisor) has flagged
+- The upstream workflow (PharmGx Reporter, NutriGx Advisor) has flagged
   MTHFR or MTRR and the clinician needs the full methylation panel.
-* Keywords present: `methylation`, `MTHFR`, `BH4`, `folate cycle`,
+- Keywords present: `methylation`, `MTHFR`, `BH4`, `folate cycle`,
   `metilación`, `ciclo de metilación`, `homocysteine`, `5-MTHF`,
   `methylcobalamin`, `neurotransmitter synthesis`, `dopamine upstream`.
 
 **Do NOT fire this skill when:**
 
-* The question is purely about folic acid supplementation without a genotype file.
-* The user is asking about MTHFR in the context of thrombophilia/clotting
+- The question is purely about folic acid supplementation without a genotype file.
+- The user is asking about MTHFR in the context of thrombophilia/clotting
   only — use PharmGx Reporter for warfarin/anticoagulation questions.
-* Only N-GENE polygenic risk data is available (no raw SNP file) — this skill
+- Only N-GENE polygenic risk data is available (no raw SNP file) — this skill
   requires genotype-level input; PRS percentiles are not sufficient.
-* The SNP file format is VCF, FASTQ, BAM, or PLINK binary — these require
+- The SNP file format is VCF, FASTQ, BAM, or PLINK binary — these require
   preprocessing before this skill can run.
-* The clinical question is exclusively pharmacogenomic (CYP enzymes) — use
+- The clinical question is exclusively pharmacogenomic (CYP enzymes) — use
   PharmGx Reporter instead.
 
-***
+---
 
 ## Workflow
 
@@ -81,7 +77,7 @@ SNP genotype data.
    (~15% of normal — more severe than either variant alone).
 
 5. **Net Methylation Capacity (NMC)** — Compute the weighted average of all
-   enzyme activities. Clamp to \[0, 100]. Expose `coverage_pct` and
+   enzyme activities. Clamp to [0, 100]. Expose `coverage_pct` and
    `snps_missing`; flag NMC as partial if key SNPs are absent.
 
 6. **BH4 axis capacity** — Derive BH4 from MTHFR activity and MTRR modifier.
@@ -95,7 +91,7 @@ SNP genotype data.
 8. **Output** — Write `report.md` (human-readable) and `result.json`
    (structured, for downstream integration).
 
-***
+---
 
 ## Example Output
 
@@ -152,7 +148,7 @@ Where clinically relevant, a clinician may evaluate whether neurodevelopmental
 symptoms correlate with BH4 capacity for potential non-pharmacological support.
 ```
 
-***
+---
 
 ## Gotchas
 
@@ -183,7 +179,7 @@ symptoms correlate with BH4 capacity for potential non-pharmacological support.
 6. **This skill does not cover pharmacogenomics.** SLCO1B1, CYP enzymes, and
    statin/warfarin risk belong to PharmGx Reporter, not this skill.
 
-***
+---
 
 ## Domain Decisions
 
@@ -215,13 +211,13 @@ functional studies — they are NOT direct enzyme assays.
 
 Gene-specific estimates (homozygous risk):
 
-* MTHFR C677T homozygous: ~30% of normal
-* MTHFR A1298C homozygous: ~60% of normal
-* MTHFR compound heterozygous (C677T + A1298C): ~15% of normal
-* MTRR A66G homozygous: ~60% of normal
-* BHMT R239Q homozygous: ~40% of normal
-* COMT Val158Met homozygous (Met/Met): ~25% of normal
-* SHMT1 C1420T homozygous: ~60% of normal
+- MTHFR C677T homozygous: ~30% of normal
+- MTHFR A1298C homozygous: ~60% of normal
+- MTHFR compound heterozygous (C677T + A1298C): ~15% of normal
+- MTRR A66G homozygous: ~60% of normal
+- BHMT R239Q homozygous: ~40% of normal
+- COMT Val158Met homozygous (Met/Met): ~25% of normal
+- SHMT1 C1420T homozygous: ~60% of normal
 
 Source: Nazki FH et al. (2014) Gene 533(1):11-20; Ledford AW et al. (2021) Nutrients 13(3):768.
 
@@ -229,14 +225,14 @@ Source: Nazki FH et al. (2014) Gene 533(1):11-20; Ledford AW et al. (2021) Nutri
 
 NMC is a composite index (0–100) derived from weighted enzymatic activities:
 
-* MTHFR: weight 0.35 (primary rate-limiting enzyme)
-* MTRR: weight 0.15
-* BHMT: weight 0.15
-* COMT: weight 0.10
-* MTR: weight 0.10
-* CBS: weight 0.05 (inverse — upregulation diverts homocysteine)
-* SHMT1: weight 0.05
-* AHCY: weight 0.05
+- MTHFR: weight 0.35 (primary rate-limiting enzyme)
+- MTRR: weight 0.15
+- BHMT: weight 0.15
+- COMT: weight 0.10
+- MTR: weight 0.10
+- CBS: weight 0.05 (inverse — upregulation diverts homocysteine)
+- SHMT1: weight 0.05
+- AHCY: weight 0.05
 
 NMC < 40: Severely reduced
 NMC 40–60: Moderately reduced
@@ -254,14 +250,13 @@ BH4 (tetrahydrobiopterin) is an essential cofactor for tyrosine hydroxylase
 (dopamine) and tryptophan hydroxylase (serotonin). MTHFR activity directly
 constrains BH4 regeneration via the folate cycle.
 
-* Base BH4 capacity = MTHFR_activity × MTRR_modifier
-* MTRR_modifier: homozygous risk = 0.75; heterozygous = 0.88; WT = 1.0
+- Base BH4 capacity = MTHFR_activity × MTRR_modifier
+- MTRR_modifier: homozygous risk = 0.75; heterozygous = 0.88; WT = 1.0
 
 BH4 thresholds:
-
-* < 40%: Severely reduced — neurotransmitter synthesis substantially constrained
-* 40–65%: Moderately reduced — may be clinically relevant; clinician to contextualise
-* > 65%: Within normal range
+- < 40%: Severely reduced — neurotransmitter synthesis substantially constrained
+- 40–65%: Moderately reduced — may be clinically relevant; clinician to contextualise
+- > 65%: Within normal range
 
 ### Compound Heterozygosity
 
@@ -287,7 +282,7 @@ ACMG for assessment of thrombosis risk, neural tube defect risk, or psychiatric
 phenotypes. Genotype findings from this tool should be interpreted in the context
 of the individual patient's clinical history by a qualified clinician.
 
-***
+---
 
 ## Safety Rules
 
@@ -302,30 +297,30 @@ of the individual patient's clinical history by a qualified clinician.
 7. All supplementation suggestions are Priority-ranked guidance for a clinician,
    not direct patient instructions.
 
-***
+---
 
 ## Agent Boundary
 
 ### In Scope
 
-* Genotype extraction for 9 methylation-cycle genes from raw DTC files
-* Enzymatic activity estimation (percentage of normal function)
-* Net Methylation Capacity (NMC) composite index calculation
-* BH4 axis capacity estimation and neurotransmitter synthesis impact
-* MTHFR compound heterozygosity detection and flagging
-* Prioritised clinical recommendations for clinician review
-* JSON output for integration with downstream clinical decision-support systems
+- Genotype extraction for 9 methylation-cycle genes from raw DTC files
+- Enzymatic activity estimation (percentage of normal function)
+- Net Methylation Capacity (NMC) composite index calculation
+- BH4 axis capacity estimation and neurotransmitter synthesis impact
+- MTHFR compound heterozygosity detection and flagging
+- Prioritised clinical recommendations for clinician review
+- JSON output for integration with downstream clinical decision-support systems
 
 ### Out of Scope
 
-* Dosing recommendations (requires clinical context and prescribing authority)
-* Diagnosis of methylation disorders or neurodevelopmental conditions
-* Drug-drug interaction analysis (see PharmGx Reporter)
-* Epigenetic state (methylation is a phenotype; this skill assesses genotype only)
-* Whole-genome or whole-exome sequencing data (SNP array input only)
-* Direct patient communication (output is for qualified clinician use)
+- Dosing recommendations (requires clinical context and prescribing authority)
+- Diagnosis of methylation disorders or neurodevelopmental conditions
+- Drug-drug interaction analysis (see PharmGx Reporter)
+- Epigenetic state (methylation is a phenotype; this skill assesses genotype only)
+- Whole-genome or whole-exome sequencing data (SNP array input only)
+- Direct patient communication (output is for qualified clinician use)
 
-***
+---
 
 ## Usage
 
@@ -335,7 +330,7 @@ python skills/claw-methylation-cycle/methylation_cycle.py \
   --output results/
 ```
 
-***
+---
 
 ## Output Structure
 
@@ -349,23 +344,23 @@ python skills/claw-methylation-cycle/methylation_cycle.py \
     └── checksums.sha256
 ```
 
-***
+---
 
 ## References
 
-* Nazki FH et al. (2014). Folate: metabolism, genes, polymorphisms. *Gene*, 533(1), 11-20.
-* Ledford AW et al. (2021). MTHFR and BH4 pathway in neuropsychiatric disorders. *Nutrients*, 13(3):768.
-* Stover PJ (2009). One-carbon metabolism-genome interactions. *J Nutr*, 139(12), 2402-5.
-* Lamers Y et al. (2004). Supplementation with \[6S]-5-methyltetrahydrofolate or folic acid equally reduces plasma total homocysteine. *Am J Clin Nutr*, 80(5):1234-41.
-* McNulty H et al. (2017). Riboflavin lowers homocysteine in children and adults with common MTHFR polymorphism. *Am J Clin Nutr*, 106(1):128-36.
-* Olteanu H et al. (2002). Differences in the efficiency of reductive methylation of cob(II)alamin. *Biochemistry*, 41(45):13378-85.
-* Slow S et al. (2004). Plasma betaine and homocysteine. *Clin Chim Acta*, 340(1-2):57-67.
-* Esteller M. (2014). Introduccion a la epigenetica. *SEBBM*, 179:4-6.
-* Spuch C, Agis-Balboa RC. (2014). Epigenetica en neurociencias. *SEBBM*, 179:18-21.
-* Green RC et al. (2013). ACMG recommendations for reporting of incidental findings in clinical exome and genome sequencing. *Genet Med*, 15(7):565-74.
-* ClawBio (2026). https://github.com/ClawBio/ClawBio
+- Nazki FH et al. (2014). Folate: metabolism, genes, polymorphisms. *Gene*, 533(1), 11-20.
+- Ledford AW et al. (2021). MTHFR and BH4 pathway in neuropsychiatric disorders. *Nutrients*, 13(3):768.
+- Stover PJ (2009). One-carbon metabolism-genome interactions. *J Nutr*, 139(12), 2402-5.
+- Lamers Y et al. (2004). Supplementation with [6S]-5-methyltetrahydrofolate or folic acid equally reduces plasma total homocysteine. *Am J Clin Nutr*, 80(5):1234-41.
+- McNulty H et al. (2017). Riboflavin lowers homocysteine in children and adults with common MTHFR polymorphism. *Am J Clin Nutr*, 106(1):128-36.
+- Olteanu H et al. (2002). Differences in the efficiency of reductive methylation of cob(II)alamin. *Biochemistry*, 41(45):13378-85.
+- Slow S et al. (2004). Plasma betaine and homocysteine. *Clin Chim Acta*, 340(1-2):57-67.
+- Esteller M. (2014). Introduccion a la epigenetica. *SEBBM*, 179:4-6.
+- Spuch C, Agis-Balboa RC. (2014). Epigenetica en neurociencias. *SEBBM*, 179:18-21.
+- Green RC et al. (2013). ACMG recommendations for reporting of incidental findings in clinical exome and genome sequencing. *Genet Med*, 15(7):565-74.
+- ClawBio (2026). https://github.com/ClawBio/ClawBio
 
-***
+---
 
 ## Changelog
 

@@ -1,14 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/gi-expression.md
-description: >-
-  Predict tissue / cell-type expression (log TPM + TPM) from 9,198–500,000 bp of
-  DNA around a TSS, at least 4,599 bp each side (anything but exactly 9,198 bp
-  needs --tss-index) using the Genomic Intelligence G0 Expression model, via the
-  hosted /v1/tasks/expression/predict API. The model is conditioned on a
-  free-text cell-type / assay description.
+description: "Predict tissue / cell-type expression (log TPM + TPM) from 9,198–500,000 bp of DNA around a TSS, at least 4,599 bp each side (anything but exactly 9,198 bp needs --tss-index) using the Genomic Intelligence G0 Expression model, via the hosted /v1/tasks/expression/predict API. The model is conditioned on a free-text cell-type / assay description."
 ---
-
-# gi-expression&#x20;
+# gi-expression 
 
 > Predict tissue / cell-type expression (log TPM + TPM) from 9,198–500,000 bp of DNA around a TSS, at least 4,599 bp each side (anything but exactly 9,198 bp needs --tss-index) using the Genomic Intelligence G0 Expression model, via the hosted /v1/tasks/expression/predict API. The model is conditioned on a free-text cell-type / assay description.
 
@@ -33,23 +27,21 @@ You are **gi-expression**, a ClawBio agent that calls the **Genomic Intelligence
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "predict expression for this gene / sequence"
-* "what's the expression of this region in \[cell type]?"
-* "sequence-to-expression prediction"
-* "TPM prediction", "log TPM prediction"
-* "gi-expression", "G0 expression"
+- "predict expression for this gene / sequence"
+- "what's the expression of this region in [cell type]?"
+- "sequence-to-expression prediction"
+- "TPM prediction", "log TPM prediction"
+- "gi-expression", "G0 expression"
 
 **Do NOT fire when:**
-
-* The user has counts / RNA-seq output and wants differential expression → `rnaseq-de`
-* The user wants tissue annotation / GTEx lookup → use external resources
+- The user has counts / RNA-seq output and wants differential expression → `rnaseq-de`
+- The user wants tissue annotation / GTEx lookup → use external resources
 
 ## Why This Exists
 
-* **Without it**: Sequence-to-expression models (Enformer / Borzoi / G0 Expression) need GPU + private weights + careful TSS-centred windowing.
-* **With it**: One CLI call → expression prediction conditioned on free-text cell-type description, in <1 s.
-* **Why ClawBio**: Private weights, hosted. ClawBio's reproducibility bundle + chaining (`gi-promoter` → `gi-expression` → `rnaseq-de` interpretation).
+- **Without it**: Sequence-to-expression models (Enformer / Borzoi / G0 Expression) need GPU + private weights + careful TSS-centred windowing.
+- **With it**: One CLI call → expression prediction conditioned on free-text cell-type description, in <1 s.
+- **Why ClawBio**: Private weights, hosted. ClawBio's reproducibility bundle + chaining (`gi-promoter` → `gi-expression` → `rnaseq-de` interpretation).
 
 ## API Backed
 
@@ -92,7 +84,7 @@ How much sequence to send is read from the model list at run time, never from th
 
 1. **Read the list.** `GET https://api.genomicintelligence.ai/v1/tasks/expression/models` is public (no key). Use the model the user named, else `default_model`, and pass it as `--model` so every call in a run uses the same one.
 2. **Pick F**, the flank on each side of the TSS: the largest `bio_spec.recommended_flank_bp` among the listed models, each capped so 2F fits that model's `bio_spec.request_max_bp`, and never below 4,599. One fetch then serves every listed model; a model ignores flank beyond what it reads.
-3. **Find the TSS** from the gene's canonical transcript (Ensembl `GET /lookup/symbol/homo_sapiens/<SYMBOL>?expand=1`, then the transcript with `is_canonical`). Plus strand: TSS = transcript `start`. Minus strand: TSS = transcript `end`. Do not fall back to the gene's own start or end; refuse if there is no canonical transcript.
+3. **Find the TSS** from the gene's canonical transcript (Ensembl `GET /lookup/symbol/homo_sapiens/?expand=1`, then the transcript with `is_canonical`). Plus strand: TSS = transcript `start`. Minus strand: TSS = transcript `end`. Do not fall back to the gene's own start or end; refuse if there is no canonical transcript.
 4. **Fetch gene-sense.** Plus strand: genomic `[TSS - F, TSS + F)`, i.e. 1-based `TSS-F .. TSS+F-1`. Minus strand: `(TSS - F, TSS + F]`, i.e. 1-based `TSS-F+1 .. TSS+F`, then reverse-complement it (Ensembl `GET /sequence/region/human/<chr>:<start>..<end>:-1` does both). Either way the sequence is 2F long with the TSS at offset F.
 5. **Run** with `--tss-index F`. Near a chromosome end, use the largest symmetric F that fits, down to 4,599, and say so.
 
@@ -149,14 +141,14 @@ Bundled fixture is HBB centred on its canonical TSS, RC'd to gene-sense, scored 
 
 ## Gotchas
 
-* **9,198 bp is a floor, not a fixed size.** The endpoint accepts 9,198–500,000 bp (`minLength` / `maxLength` on `ExpressionPredictRequest`, counted after whitespace is stripped) with the TSS at least 4,599 bp from each end. How far a model reads is its own and can be far more than 9,198 bp: `bio_spec.recommended_flank_bp` on `GET /v1/tasks/expression/models` is how much each model wants on each side of the TSS, so size the input as in [Building the input from a gene](#building-the-input-from-a-gene) and pass `--tss-index`. The response reports the part it used as `scored_window`. An exact 9,198 bp TSS-centred sequence is still accepted without `--tss-index`, but a longer-context model then sees only that much. Anything shorter than 9,198 bp, longer than 500,000 bp, or missing `--tss-index` on a non-9,198 bp sequence is a `422 validation_failed` — the skill catches all of those locally first. Over-max is a 422, *not* a 413; 413 is the separate 16 MiB raw-body cap. A TSS closer than 4,599 bp to either end is rejected rather than padded, and there is no opt-out flag.
-* **A `tss_index` error reports at `loc: ["body"]`, never `body.tss_index`.** Both TSS checks are a whole-body validator, so any client branching on the error `loc` will silently never match. Match on `error.code` (`validation_failed`) and use `message` for display only — and read `error.details` defensively: for a validation failure it is the declared `{errors: [{loc, msg, type}, …]}` object.
-* **A wrong `--tss-index` does not error — it lies.** Any offset in `[4599, len-4599]` is legal, so an offset computed against file characters (line-wrapped FASTA newlines) or against a chromosome coordinate instead of an offset into *this* sequence returns a confident number for the wrong window. Always check the "Scored window" line in `report.md`. The response reports the applied window as `meta.task_specific_counts.scored_window`; older responses also echoed it as `data.input.scored_window`, and this skill falls back to that echo only for them. The submitted length is a separate field, not part of the window: it is `meta.sequence_length`. Offsets are counted on the whitespace-stripped nucleotide string, so compute the offset against that rather than against the raw file. The parser refuses any base outside `ACGTN`, so the two differ only by whitespace.
-* **Gene-sense is mandatory.** Minus-strand genes need reverse-complementing. On the bundled HBB fixture the genomic strand scores about an order of magnitude below gene-sense, though the absolute values move with the checkpoint. The wrong strand returns a well-formed low number, not an error.
-* **`description` wording changes the answer.** It is a free-text conditioning input, not an enum, so paraphrases are not equivalent: on the same fixture and the same sequence, `"K562"`, `"K562 cells"` and the canonical assay-format string give three different predictions, spanning roughly a factor of two in TPM. Pick one phrasing and keep it fixed across anything you intend to compare, and prefer the canonical `"assay term name is … biosample summary is …"` format the model was trained on.
-* **`description` is required** — in the published schema as well as at runtime, and it is the *only* key accepted inside expression `options`. The model is conditioned on it; "assay term name is polyA plus RNA-seq. biosample summary is Homo sapiens \[tissue]." is the canonical format.
-* **TPM scale is not absolute** across tissues — useful as a relative ranking within a cell type, not as a precise count prediction.
-* **Hackathon key is shared** — `GI_API_KEY` for heavier use.
+- **9,198 bp is a floor, not a fixed size.** The endpoint accepts 9,198–500,000 bp (`minLength` / `maxLength` on `ExpressionPredictRequest`, counted after whitespace is stripped) with the TSS at least 4,599 bp from each end. How far a model reads is its own and can be far more than 9,198 bp: `bio_spec.recommended_flank_bp` on `GET /v1/tasks/expression/models` is how much each model wants on each side of the TSS, so size the input as in [Building the input from a gene](#building-the-input-from-a-gene) and pass `--tss-index`. The response reports the part it used as `scored_window`. An exact 9,198 bp TSS-centred sequence is still accepted without `--tss-index`, but a longer-context model then sees only that much. Anything shorter than 9,198 bp, longer than 500,000 bp, or missing `--tss-index` on a non-9,198 bp sequence is a `422 validation_failed` — the skill catches all of those locally first. Over-max is a 422, *not* a 413; 413 is the separate 16 MiB raw-body cap. A TSS closer than 4,599 bp to either end is rejected rather than padded, and there is no opt-out flag.
+- **A `tss_index` error reports at `loc: ["body"]`, never `body.tss_index`.** Both TSS checks are a whole-body validator, so any client branching on the error `loc` will silently never match. Match on `error.code` (`validation_failed`) and use `message` for display only — and read `error.details` defensively: for a validation failure it is the declared `{errors: [{loc, msg, type}, …]}` object.
+- **A wrong `--tss-index` does not error — it lies.** Any offset in `[4599, len-4599]` is legal, so an offset computed against file characters (line-wrapped FASTA newlines) or against a chromosome coordinate instead of an offset into *this* sequence returns a confident number for the wrong window. Always check the "Scored window" line in `report.md`. The response reports the applied window as `meta.task_specific_counts.scored_window`; older responses also echoed it as `data.input.scored_window`, and this skill falls back to that echo only for them. The submitted length is a separate field, not part of the window: it is `meta.sequence_length`. Offsets are counted on the whitespace-stripped nucleotide string, so compute the offset against that rather than against the raw file. The parser refuses any base outside `ACGTN`, so the two differ only by whitespace.
+- **Gene-sense is mandatory.** Minus-strand genes need reverse-complementing. On the bundled HBB fixture the genomic strand scores about an order of magnitude below gene-sense, though the absolute values move with the checkpoint. The wrong strand returns a well-formed low number, not an error.
+- **`description` wording changes the answer.** It is a free-text conditioning input, not an enum, so paraphrases are not equivalent: on the same fixture and the same sequence, `"K562"`, `"K562 cells"` and the canonical assay-format string give three different predictions, spanning roughly a factor of two in TPM. Pick one phrasing and keep it fixed across anything you intend to compare, and prefer the canonical `"assay term name is … biosample summary is …"` format the model was trained on.
+- **`description` is required** — in the published schema as well as at runtime, and it is the *only* key accepted inside expression `options`. The model is conditioned on it; "assay term name is polyA plus RNA-seq. biosample summary is Homo sapiens [tissue]." is the canonical format.
+- **TPM scale is not absolute** across tissues — useful as a relative ranking within a cell type, not as a precise count prediction.
+- **Hackathon key is shared** — `GI_API_KEY` for heavier use.
 
 ## Output Structure
 

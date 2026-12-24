@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/galaxy-bridge.md
-description: >-
-  Galaxy tool discovery, intelligent recommendation, and execution — 8,000+
-  bioinformatics tools from usegalaxy.org with multi-signal scoring and workflow
-  suggestions
+description: "Galaxy tool discovery, intelligent recommendation, and execution — 8,000+ bioinformatics tools from usegalaxy.org with multi-signal scoring and workflow suggestions"
 ---
-
-# Galaxy Bridge&#x20;
+# Galaxy Bridge 
 
 > Galaxy tool discovery, intelligent recommendation, and execution — 8,000+ bioinformatics tools from usegalaxy.org with multi-signal scoring and workflow suggestions
 
@@ -24,57 +20,7 @@ description: >-
 | Has tests / demo | yes / yes |
 | Chains with | [pharmgx-reporter](/skills/pharmgx-reporter), [claw-metagenomics](/skills/claw-metagenomics), [equity-scorer](/skills/equity-scorer), [vcf-annotator](/skills/vcf-annotator) |
 
-## Guide
-
-Search, inspect, and run tools on a Galaxy server (usegalaxy.org) from the ClawBio CLI. Browse tool categories, view tool details, and execute NGS workflows without leaving your terminal.
-
-### Quick Demo
-
-```bash
-python3 skills/galaxy-bridge/galaxy_bridge.py --demo
-```
-
-### CLI Reference
-
-```bash
-# Search for tools
-python3 skills/galaxy-bridge/galaxy_bridge.py \
-  --search "metagenomics profiling"
-
-# List tool categories
-python3 skills/galaxy-bridge/galaxy_bridge.py \
-  --list-categories
-
-# Get tool details
-python3 skills/galaxy-bridge/galaxy_bridge.py \
-  --tool-details <tool_id>
-
-# Run a tool
-python3 skills/galaxy-bridge/galaxy_bridge.py \
-  --run <tool_id> \
-  --input <file> \
-  --output <dir>
-
-# Demo mode (offline FastQC example)
-python3 skills/galaxy-bridge/galaxy_bridge.py --demo
-```
-
-| Argument            | Required | Description                        |
-| ------------------- | -------- | ---------------------------------- |
-| `--search`          | No       | Search Galaxy toolshed by keyword  |
-| `--list-categories` | No       | List all available tool categories |
-| `--tool-details`    | No       | Show full details for a tool ID    |
-| `--run`             | No       | Execute a Galaxy tool by ID        |
-| `--input`           | No       | Input file for tool execution      |
-| `--output`          | No       | Output directory for results       |
-| `--demo`            | No       | Run offline FastQC demo            |
-
-### Output
-
-* Search results with tool IDs, descriptions, and versions
-* Tool detail pages with parameter schemas
-* Execution results downloaded to the output directory
-* Demo mode outputs a pre-cached FastQC report
+<!--@include: @/.vitepress/parts/skills/galaxy-bridge.md-->
 
 ## Skill specification
 
@@ -194,18 +140,18 @@ Reproducibility bundle written to demo/reproducibility/
 
 The bridge indexes tools across all 56 Galaxy ToolShed categories, including:
 
-* **Sequence Analysis** (~30 tools): FastQC, Trimmomatic, Cutadapt, fastp
-* **Metagenomics** (~25 tools): Kraken2, MetaPhlAn, HUMAnN, QIIME2
-* **Variant Analysis** (~25 tools): VEP, SnpSift, BCFtools, FreeBayes
-* **RNA** (~20 tools): HISAT2, StringTie, featureCounts, DESeq2
-* **Proteomics** (~15 tools): MaxQuant, SearchGUI, PeptideShaker
-* **Phylogenetics** (~15 tools): IQ-TREE, RAxML, MAFFT, MUSCLE
-* **Genome Annotation** (~15 tools): Prokka, Augustus, MAKER
-* **Assembly** (~15 tools): SPAdes, Flye, Unicycler, MEGAHIT
-* **Single Cell** (~10 tools): Scanpy, CellRanger, Seurat
-* **ChIP-seq/Epigenetics** (~10 tools): MACS2, deepTools, DiffBind
-* **GWAS** (~10 tools): PLINK, REGENIE, BOLT-LMM
-* **Nanopore** (~10 tools): NanoPlot, Medaka, minimap2
+- **Sequence Analysis** (~30 tools): FastQC, Trimmomatic, Cutadapt, fastp
+- **Metagenomics** (~25 tools): Kraken2, MetaPhlAn, HUMAnN, QIIME2
+- **Variant Analysis** (~25 tools): VEP, SnpSift, BCFtools, FreeBayes
+- **RNA** (~20 tools): HISAT2, StringTie, featureCounts, DESeq2
+- **Proteomics** (~15 tools): MaxQuant, SearchGUI, PeptideShaker
+- **Phylogenetics** (~15 tools): IQ-TREE, RAxML, MAFFT, MUSCLE
+- **Genome Annotation** (~15 tools): Prokka, Augustus, MAKER
+- **Assembly** (~15 tools): SPAdes, Flye, Unicycler, MEGAHIT
+- **Single Cell** (~10 tools): Scanpy, CellRanger, Seurat
+- **ChIP-seq/Epigenetics** (~10 tools): MACS2, deepTools, DiffBind
+- **GWAS** (~10 tools): PLINK, REGENIE, BOLT-LMM
+- **Nanopore** (~10 tools): NanoPlot, Medaka, minimap2
 
 ## Output Structure
 
@@ -225,37 +171,34 @@ output_dir/
 ## Dependencies
 
 **Required:**
-
-* Python 3.9+
-* bioblend (Galaxy Python SDK)
+- Python 3.9+
+- bioblend (Galaxy Python SDK)
 
 **Optional (for execution):**
-
-* `GALAXY_URL` environment variable (default: `https://usegalaxy.org`)
-* `GALAXY_API_KEY` environment variable (register at usegalaxy.org)
+- `GALAXY_URL` environment variable (default: `https://usegalaxy.org`)
+- `GALAXY_API_KEY` environment variable (register at usegalaxy.org)
 
 ## Safety
 
-* **Local-first search**: Tool discovery uses the bundled `galaxy_catalog.json` — no API calls needed
-* **API key optional**: Demo mode and search work without credentials
-* **No data retention**: Uploaded files are deleted from Galaxy after output retrieval
-* **Reproducibility**: Every execution generates a full provenance bundle
-* **Disclaimer**: ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
+- **Local-first search**: Tool discovery uses the bundled `galaxy_catalog.json` — no API calls needed
+- **API key optional**: Demo mode and search work without credentials
+- **No data retention**: Uploaded files are deleted from Galaxy after output retrieval
+- **Reproducibility**: Every execution generates a full provenance bundle
+- **Disclaimer**: ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 
 ## Integration with Bio Orchestrator
 
 **Triggers when**: User mentions "galaxy", "usegalaxy", "tool shed", "run on galaxy", "NGS pipeline", or references a Galaxy tool ID.
 
 **Chaining partners**:
-
-* `pharmgx-reporter` — Galaxy VEP annotates variants → PharmGx generates dosage report
-* `claw-metagenomics` — Galaxy Kraken2 → ClawBio metagenomics profiling
-* `equity-scorer` — Galaxy VCF processing → HEIM equity scoring
-* `vcf-annotator` — Galaxy VEP/SnpSift ↔ ClawBio annotation
+- `pharmgx-reporter` — Galaxy VEP annotates variants → PharmGx generates dosage report
+- `claw-metagenomics` — Galaxy Kraken2 → ClawBio metagenomics profiling
+- `equity-scorer` — Galaxy VCF processing → HEIM equity scoring
+- `vcf-annotator` — Galaxy VEP/SnpSift ↔ ClawBio annotation
 
 ## Citations
 
-* [Galaxy Project](https://galaxyproject.org/) — Afgan et al. (2018) Nucleic Acids Research
-* [BioBlend](https://bioblend.readthedocs.io/) — Sloggett et al. (2013) Bioinformatics
-* [usegalaxy.org](https://usegalaxy.org/) — Main Galaxy public server
-* [Galaxy ToolShed](https://toolshed.g2.bx.psu.edu/) — Community tool repository
+- [Galaxy Project](https://galaxyproject.org/) — Afgan et al. (2018) Nucleic Acids Research
+- [BioBlend](https://bioblend.readthedocs.io/) — Sloggett et al. (2013) Bioinformatics
+- [usegalaxy.org](https://usegalaxy.org/) — Main Galaxy public server
+- [Galaxy ToolShed](https://toolshed.g2.bx.psu.edu/) — Community tool repository

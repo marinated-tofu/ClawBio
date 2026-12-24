@@ -1,13 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/cnv-acmg-classifier.md
-description: >-
-  Classify structural variants / copy-number variants (deletions and
-  duplications) using the ClinGen / ACMG 2019 (Riggs et al. 2020) point
-  framework and return a five-tier classification with a per-section evidence
-  trail. Germline CNV interpretation, not SNV/indel.
+description: "Classify structural variants / copy-number variants (deletions and duplications) using the ClinGen / ACMG 2019 (Riggs et al. 2020) point framework and return a five-tier classification with a per-section evidence trail. Germline CNV interpretation, not SNV/indel."
 ---
-
-# CNV ACMG Classifier&#x20;
+# CNV ACMG Classifier 
 
 > Classify structural variants / copy-number variants (deletions and duplications) using the ClinGen / ACMG 2019 (Riggs et al. 2020) point framework and return a five-tier classification with a per-section evidence trail. Germline CNV interpretation, not SNV/indel.
 
@@ -31,27 +26,25 @@ You are **CNV ACMG Classifier**, a specialised ClawBio agent for clinical genomi
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "classify this CNV" / "classify this copy-number variant"
-* "is this deletion / duplication pathogenic?"
-* "ACMG classification for a structural variant / CNV"
-* "ClinGen dosage sensitivity scoring"
-* "score my CNV / SV calls" (deletions or duplications)
-* "interpret the CNVs / SVs from my sarek / CNV-caller output"
+- "classify this CNV" / "classify this copy-number variant"
+- "is this deletion / duplication pathogenic?"
+- "ACMG classification for a structural variant / CNV"
+- "ClinGen dosage sensitivity scoring"
+- "score my CNV / SV calls" (deletions or duplications)
+- "interpret the CNVs / SVs from my sarek / CNV-caller output"
 
 **Do NOT fire when:**
-
-* The user wants SNV/indel ACMG classification → route to `clinical-variant-reporter`.
-* The user wants to *call* CNVs/SVs from reads → route to `nfcore-sarek-wrapper`.
-* The user wants generic VCF annotation of small variants → route to `variant-annotation` / `vcf-annotator`.
+- The user wants SNV/indel ACMG classification → route to `clinical-variant-reporter`.
+- The user wants to *call* CNVs/SVs from reads → route to `nfcore-sarek-wrapper`.
+- The user wants generic VCF annotation of small variants → route to `variant-annotation` / `vcf-annotator`.
 
 **Design notes:** The disambiguator is "copy-number / structural" (whole-gene dosage) versus single-nucleotide ACMG. If the variant is a DEL/DUP spanning genes, it belongs here.
 
 ## Why This Exists
 
-* **Without it**: Analysts hand-score CNVs against the 19-category ClinGen rubric in a spreadsheet — slow, error-prone, inconsistent between reviewers.
-* **With it**: Deterministic, reproducible point scoring with a full evidence trail in seconds.
-* **Why ClawBio**: Points and thresholds trace to the published ClinGen/ACMG standard, not to a model's guess. The agent never invents dosage sensitivity.
+- **Without it**: Analysts hand-score CNVs against the 19-category ClinGen rubric in a spreadsheet — slow, error-prone, inconsistent between reviewers.
+- **With it**: Deterministic, reproducible point scoring with a full evidence trail in seconds.
+- **Why ClawBio**: Points and thresholds trace to the published ClinGen/ACMG standard, not to a model's guess. The agent never invents dosage sensitivity.
 
 ## Core Capabilities
 
@@ -112,20 +105,19 @@ The five sections are **additive** — every applicable section contributes poin
 
 1. **Section 1 — content**: 1A (contains protein-coding/functional element) = 0.00; 1B (no functional content) = −0.60 (nothing further to score).
 2. **Section 2 — dosage**: 2A complete overlap of an established (score 3) HI region/gene (loss) or TS region/gene (gain) = +1.00; 2F complete containment in an established benign region = −1.00. Partial overlaps of an established HI **gene** are derived from **breakpoint geometry** (gene strand + coding boundaries), not a free-text flag: 2C-1 (+0.90) 5′ end deleted with coding sequence involved; 2C-2 (0.00) 5′ end, 5′UTR only; 2D-4 (+0.90) 3′ end deleted with coding exon(s) involved; 2D-1 (0.00) 3′ end, 3′UTR only; 2E intragenic (+0.90 if coding involved, else 0.00). Region-level partial overlaps and all gain partials = 2B (0.00, uncertain).
-3. **Section 3 — gene number** (per the ClinGen note, omitted **only when a *complete* established call — 2A or 2F — is made**; a 0-scoring partial such as 2B/2C-2/2D-1 still earns it, so a deletion that merely clips an established region but spans many genes is scored on size): loss → 0–24 (0.00) / 25–34 (+0.45) / ≥35 (+0.90); gain → 0–34 (0.00) / 35–49 (+0.45) / ≥50 (+0.90).
+3. **Section 3 — gene number** (per the ClinGen note, omitted **only when a _complete_ established call — 2A or 2F — is made**; a 0-scoring partial such as 2B/2C-2/2D-1 still earns it, so a deletion that merely clips an established region but spans many genes is scored on size): loss → 0–24 (0.00) / 25–34 (+0.45) / ≥35 (+0.90); gain → 0–34 (0.00) / 35–49 (+0.45) / ≥50 (+0.90).
 4. **Section 4 — case/literature**: analyst-supplied aggregate points, clamped to ±0.90, always summed.
 5. **Section 5 — inheritance**: de novo (both parents tested) = +0.45; inherited from an unaffected parent = −0.30; always summed.
 
 **Key thresholds** (source: ClinGen/ACMG 2019, Riggs 2020) — symmetric about zero:
-
-* Pathogenic ≥ +0.99; Likely pathogenic +0.90 to +0.98; VUS −0.89 to +0.89; Likely benign −0.90 to −0.98; Benign ≤ −0.99.
-* "Established" dosage sensitivity = ClinGen score 3 (sufficient evidence).
+- Pathogenic ≥ +0.99; Likely pathogenic +0.90 to +0.98; VUS −0.89 to +0.89; Likely benign −0.90 to −0.98; Benign ≤ −0.99.
+- "Established" dosage sensitivity = ClinGen score 3 (sufficient evidence).
 
 ## Example Queries
 
-* "Classify the deletions in this VCF with ACMG."
-* "Is a duplication spanning the 22q11.2 region pathogenic?"
-* "Score these CNV calls against ClinGen dosage sensitivity."
+- "Classify the deletions in this VCF with ACMG."
+- "Is a duplication spanning the 22q11.2 region pathogenic?"
+- "Score these CNV calls against ClinGen dosage sensitivity."
 
 ## Example Output
 
@@ -163,21 +155,21 @@ output_directory/
 
 ## Gotchas
 
-* **The model will want to treat the bundled dosage/gene files as authoritative for real cases. Do not.** They are a small curated demonstration subset. For clinical work, pass `--dosage-map` (full ClinGen Dosage Sensitivity Map) and `--gene-model` (Gencode/RefSeq). Why: a missing dosage gene silently downgrades a true Pathogenic CNV.
-* **The model will want to auto-mine Section 4/5 evidence. Do not.** Case-level and inheritance evidence cannot be derived from coordinates; they must come from the input columns. The skill leaves them at 0 / unknown when absent and says so.
-* **2C-1 (+0.90) is derived from breakpoint geometry, not a flag.** A partial deletion earns +0.90 only when geometry shows the 5′ end of an established HI gene is removed with coding sequence involved (or 3′ coding exons, or an intragenic coding deletion). A 5′UTR-only clip is 2C-2 (0.00) and a region-level partial is 2B (0.00). This avoids the over-call of crediting any coordinate overlap.
-* **Scoring is additive — there is no terminal section.** All applicable sections sum (Riggs 2020). A complete 2A deletion inherited from an unaffected parent is 1.00 + (−0.30) = 0.70 = VUS; a de novo 2A gain is 1.45 = Pathogenic. The model must not "lock in" a Pathogenic call at 2A and drop Sections 4/5.
-* **Section 3 gene-count is omitted only on a *complete* established call (2A / 2F).** A 0-scoring partial (2B / 2C-2 / 2D-1) still earns gene-count, so a deletion that merely clips an established region but spans ≥35 genes is scored Likely pathogenic rather than forced to VUS.
-* **Coordinates must share a genome build with the dosage map and gene model (GRCh38 by default).** Mixing GRCh37 calls with GRCh38 references produces silently wrong overlaps. Lift over first.
-* **CN-notation on sex chromosomes is ambiguous.** `CN1` on chrX/chrY is the normal hemizygous male state, so the skill refuses to auto-call it a loss and asks for an explicit DEL/DUP. `CN0`→loss and `CN3+`→gain are unambiguous.
-* **Gains are scored conservatively**: a partial overlap of a triplosensitive element is not given positive points without breakpoint evidence, by design.
+- **The model will want to treat the bundled dosage/gene files as authoritative for real cases. Do not.** They are a small curated demonstration subset. For clinical work, pass `--dosage-map` (full ClinGen Dosage Sensitivity Map) and `--gene-model` (Gencode/RefSeq). Why: a missing dosage gene silently downgrades a true Pathogenic CNV.
+- **The model will want to auto-mine Section 4/5 evidence. Do not.** Case-level and inheritance evidence cannot be derived from coordinates; they must come from the input columns. The skill leaves them at 0 / unknown when absent and says so.
+- **2C-1 (+0.90) is derived from breakpoint geometry, not a flag.** A partial deletion earns +0.90 only when geometry shows the 5′ end of an established HI gene is removed with coding sequence involved (or 3′ coding exons, or an intragenic coding deletion). A 5′UTR-only clip is 2C-2 (0.00) and a region-level partial is 2B (0.00). This avoids the over-call of crediting any coordinate overlap.
+- **Scoring is additive — there is no terminal section.** All applicable sections sum (Riggs 2020). A complete 2A deletion inherited from an unaffected parent is 1.00 + (−0.30) = 0.70 = VUS; a de novo 2A gain is 1.45 = Pathogenic. The model must not "lock in" a Pathogenic call at 2A and drop Sections 4/5.
+- **Section 3 gene-count is omitted only on a _complete_ established call (2A / 2F).** A 0-scoring partial (2B / 2C-2 / 2D-1) still earns gene-count, so a deletion that merely clips an established region but spans ≥35 genes is scored Likely pathogenic rather than forced to VUS.
+- **Coordinates must share a genome build with the dosage map and gene model (GRCh38 by default).** Mixing GRCh37 calls with GRCh38 references produces silently wrong overlaps. Lift over first.
+- **CN-notation on sex chromosomes is ambiguous.** `CN1` on chrX/chrY is the normal hemizygous male state, so the skill refuses to auto-call it a loss and asks for an explicit DEL/DUP. `CN0`→loss and `CN3+`→gain are unambiguous.
+- **Gains are scored conservatively**: a partial overlap of a triplosensitive element is not given positive points without breakpoint evidence, by design.
 
 ## Safety
 
-* **Local-first**: No data upload; all processing is on-machine, stdlib-only, no network.
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer.
-* **Audit trail**: A reproducibility bundle records the exact command.
-* **No hallucinated science**: All points and thresholds trace to the ClinGen/ACMG 2019 standard; the agent must not invent dosage sensitivity.
+- **Local-first**: No data upload; all processing is on-machine, stdlib-only, no network.
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer.
+- **Audit trail**: A reproducibility bundle records the exact command.
+- **No hallucinated science**: All points and thresholds trace to the ClinGen/ACMG 2019 standard; the agent must not invent dosage sensitivity.
 
 ## Agent Boundary
 
@@ -188,21 +180,20 @@ The agent (LLM) dispatches the skill and explains the verdict. The skill (Python
 **Trigger conditions**: the orchestrator routes here when input is a CNV/SV call set (DEL/DUP) and the user asks for ACMG/ClinGen classification.
 
 **Chaining partners**:
-
-* `nfcore-sarek-wrapper`: SV/CNV VCFs from Sarek feed directly into this skill.
-* `clinical-variant-reporter`: SNV/indel sibling; pair the two for a complete germline report.
-* `profile-report`: structured `result.json` can roll up into a unified profile.
+- `nfcore-sarek-wrapper`: SV/CNV VCFs from Sarek feed directly into this skill.
+- `clinical-variant-reporter`: SNV/indel sibling; pair the two for a complete germline report.
+- `profile-report`: structured `result.json` can roll up into a unified profile.
 
 ## Maintenance
 
-* **Review cadence**: Re-evaluate when ClinGen releases a new Dosage Sensitivity Map or when ACMG updates the CNV standard.
-* **Staleness signals**: ClinGen score reassignments; a new build of the gene model; ACMG threshold revisions.
-* **Deprecation**: If superseded by an official ClinGen API wrapper, archive to `skills/_deprecated/` with a pointer.
+- **Review cadence**: Re-evaluate when ClinGen releases a new Dosage Sensitivity Map or when ACMG updates the CNV standard.
+- **Staleness signals**: ClinGen score reassignments; a new build of the gene model; ACMG threshold revisions.
+- **Deprecation**: If superseded by an official ClinGen API wrapper, archive to `skills/_deprecated/` with a pointer.
 
 ## Citations
 
-* [Riggs ER et al., Genet Med 2020 (ClinGen/ACMG technical standards for CNV interpretation)](https://pubmed.ncbi.nlm.nih.gov/31690835/); the point framework and thresholds.
-* [ClinGen Dosage Sensitivity Map](https://dosage.clinicalgenome.org/); established haploinsufficiency / triplosensitivity calls.
+- [Riggs ER et al., Genet Med 2020 (ClinGen/ACMG technical standards for CNV interpretation)](https://pubmed.ncbi.nlm.nih.gov/31690835/); the point framework and thresholds.
+- [ClinGen Dosage Sensitivity Map](https://dosage.clinicalgenome.org/); established haploinsufficiency / triplosensitivity calls.
 
 ## Self-Audit (SKILL.md Conformance Checklist)
 

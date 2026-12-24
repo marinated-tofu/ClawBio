@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/illumina-bridge.md
-description: >-
-  Import DRAGEN-exported Illumina result bundles into ClawBio for local tertiary
-  analysis and downstream routing.
+description: "Import DRAGEN-exported Illumina result bundles into ClawBio for local tertiary analysis and downstream routing."
 ---
-
-# Illumina Bridge&#x20;
+# Illumina Bridge 
 
 > Import DRAGEN-exported Illumina result bundles into ClawBio for local tertiary analysis and downstream routing.
 
@@ -22,43 +19,7 @@ description: >-
 | Technical keywords | `illumina` `dragen` `ica` `tertiary-analysis` `vcf` `genomics` |
 | Has tests / demo | yes / yes |
 
-## Guide
-
-Connect ClawBio to the Illumina Connected Analytics (ICA) platform. List projects, browse pipeline runs, and pull analysis outputs into your local environment for downstream processing.
-
-### Quick Demo
-
-```bash
-python3 skills/illumina-bridge/illumina_bridge.py --demo
-```
-
-### CLI Reference
-
-```bash
-# List ICA projects
-python3 skills/illumina-bridge/illumina_bridge.py \
-  --list-projects
-
-# List pipeline runs in a project
-python3 skills/illumina-bridge/illumina_bridge.py \
-  --project <project_id> --list-runs
-
-# Pull output from a pipeline run
-python3 skills/illumina-bridge/illumina_bridge.py \
-  --project <project_id> --run <run_id> --output /tmp/demo
-```
-
-### Requirements
-
-* An Illumina Connected Analytics account
-* An ICA API key (set via `ICA_API_KEY` environment variable)
-* `requests` Python package
-
-### Domain Decisions
-
-* Pipeline outputs are downloaded as-is without transformation
-* File integrity is verified via checksums provided by ICA
-* Large files (>1 GB) are streamed to avoid memory issues
+<!--@include: @/.vitepress/parts/skills/illumina-bridge.md-->
 
 ## Skill specification
 
@@ -68,9 +29,9 @@ You are **Illumina Bridge**, a specialised ClawBio agent for importing Illumina/
 
 Illumina platforms and DRAGEN generate strong secondary-analysis outputs, but teams still need a clean handoff into tertiary interpretation, reporting, and reproducible local workflows.
 
-* **Without it**: users manually gather VCFs, SampleSheets, and QC files, then explain downstream steps by hand.
-* **With it**: ClawBio imports the bundle, normalizes local metadata, optionally adds ICA v3 project/analysis context, writes a local report, and suggests the next skill to run.
-* **Why ClawBio**: the adapter keeps genomic payloads local while making Illumina exports immediately useful to downstream agent workflows.
+- **Without it**: users manually gather VCFs, SampleSheets, and QC files, then explain downstream steps by hand.
+- **With it**: ClawBio imports the bundle, normalizes local metadata, optionally adds ICA v3 project/analysis context, writes a local report, and suggests the next skill to run.
+- **Why ClawBio**: the adapter keeps genomic payloads local while making Illumina exports immediately useful to downstream agent workflows.
 
 ## Core Capabilities
 
@@ -166,8 +127,8 @@ python clawbio.py run illumina \
 2. **SampleSheet parsing**: Read and merge sample rows from `[Data]`, `[BCLConvert_Data]`, and `[Cloud_TSO500S_Data]` when present, normalizing `Sample_ID`, `Sample_Name`, `Sample_Project`, `Sample_Type`, `Lane`, `index`, and `index2`.
 3. **QC normalization**: Accept JSON, CSV, or DRAGEN `MetricsOutput.tsv` files and map common Illumina/DRAGEN metric aliases into stable report keys such as `run_id`, `analysis_software`, `workflow_version`, `yield_gb`, and `percent_q30`.
 4. **Metadata-only enrichment**: If ICA is enabled and key/IDs are present, send two v3 `GET` requests with `X-API-Key` auth and `Accept: application/vnd.illumina.v3+json`:
-   * `GET /api/projects/{projectId}`
-   * `GET /api/projects/{projectId}/analyses/{analysisId}`
+   - `GET /api/projects/{projectId}`
+   - `GET /api/projects/{projectId}/analyses/{analysisId}`
 5. **No sample matching**: ICA v3 analysis responses do not provide sample-level metadata. A successful v3 lookup returns `samples: []`; the manifest's `ica_sample_id`, `ica_analysis_status`, `ica_cohort`, and `ica_notes` columns stay empty. Do not infer samples by name, do not call sample search endpoints, and do not perform extra lookups for this PR.
 6. **Output contract**: Emit report, manifest, and reproducibility artifacts without launching downstream skills automatically.
 
@@ -193,19 +154,19 @@ Reports must show the analysis status. A non-`SUCCEEDED` analysis still counts a
 
 The local import must finish whenever possible. ICA failures should be warnings, not hard failures.
 
-* Missing `ILLUMINA_ICA_API_KEY`, `--ica-project-id`, or `--ica-run-id`: do not send an HTTP request.
-* 401: check the API key.
-* 403: check permissions for the tenant/project/analysis.
-* 404: check the project ID, analysis ID, and project access.
-* 429/5xx: warn and suggest retrying later; keep the local import output. This adapter does not retry automatically.
-* Timeout, DNS, TLS, or network failure: check `ILLUMINA_ICA_BASE_URL` and network access.
-* Unreadable JSON or unexpected response body: warn with the failed stage (`project` or `analysis`) and keep the local import output.
+- Missing `ILLUMINA_ICA_API_KEY`, `--ica-project-id`, or `--ica-run-id`: do not send an HTTP request.
+- 401: check the API key.
+- 403: check permissions for the tenant/project/analysis.
+- 404: check the project ID, analysis ID, and project access.
+- 429/5xx: warn and suggest retrying later; keep the local import output. This adapter does not retry automatically.
+- Timeout, DNS, TLS, or network failure: check `ILLUMINA_ICA_BASE_URL` and network access.
+- Unreadable JSON or unexpected response body: warn with the failed stage (`project` or `analysis`) and keep the local import output.
 
 ## Example Queries
 
-* "Import this DRAGEN export from Illumina and tell me what I can do next"
-* "Read this SampleSheet and VCF bundle from DRAGEN"
-* "Add ICA project metadata to this Illumina bundle"
+- "Import this DRAGEN export from Illumina and tell me what I can do next"
+- "Read this SampleSheet and VCF bundle from DRAGEN"
+- "Add ICA project metadata to this Illumina bundle"
 
 ## Output Structure
 
@@ -241,28 +202,26 @@ and the mock metadata hash when used.
 ## Dependencies
 
 **Required**:
-
-* `PyYAML` — skill metadata
+- `PyYAML` — skill metadata
 
 **Optional**:
-
-* `requests` — ICA metadata lookup
-* `ILLUMINA_ICA_API_KEY` — enables metadata-only ICA enrichment
-* `ILLUMINA_ICA_BASE_URL` — override the ICA API root with a trusted `https://*.illumina.com` endpoint if needed
+- `requests` — ICA metadata lookup
+- `ILLUMINA_ICA_API_KEY` — enables metadata-only ICA enrichment
+- `ILLUMINA_ICA_BASE_URL` — override the ICA API root with a trusted `https://*.illumina.com` endpoint if needed
 
 ## Safety
 
-* **Local-first**: genomic files are read locally; the skill never uploads VCF payloads
-* **Metadata-only cloud access**: ICA enrichment is opt-in and limited to project/analysis metadata
-* **No command-line secrets**: `ILLUMINA_ICA_API_KEY` belongs in the environment, not in CLI flags or logs
-* **Disclaimer**: every report includes the ClawBio medical disclaimer
-* **Reproducibility**: commands, environment context, and checksums are always written
+- **Local-first**: genomic files are read locally; the skill never uploads VCF payloads
+- **Metadata-only cloud access**: ICA enrichment is opt-in and limited to project/analysis metadata
+- **No command-line secrets**: `ILLUMINA_ICA_API_KEY` belongs in the environment, not in CLI flags or logs
+- **Disclaimer**: every report includes the ClawBio medical disclaimer
+- **Reproducibility**: commands, environment context, and checksums are always written
 
 ## Known Limits
 
-* Issue #74's 2026-09-28 comment reports a contributor's live check against a scratch ICA environment and a small non-DRAGEN analysis. That check covered auth, v3 project lookup, v3 analysis lookup, no-upload behavior, and error shape. Do not present this PR as a full tenant validation: it did not validate a real DRAGEN export, a `SUCCEEDED` analysis, sample matching, sample search, or a production workflow.
-* The 2026-09-29 maintainer confirmation keeps this PR scoped to v3 project/analysis metadata, no sample-name matching, `project.active` plus compatible `project.status`, and `--ica-run-id` as an analysis ID.
-* This PR documents and implements the metadata contract needed to keep local DRAGEN imports useful while avoiding unsupported sample enrichment.
+- Issue #74's 2026-09-28 comment reports a contributor's live check against a scratch ICA environment and a small non-DRAGEN analysis. That check covered auth, v3 project lookup, v3 analysis lookup, no-upload behavior, and error shape. Do not present this PR as a full tenant validation: it did not validate a real DRAGEN export, a `SUCCEEDED` analysis, sample matching, sample search, or a production workflow.
+- The 2026-09-29 maintainer confirmation keeps this PR scoped to v3 project/analysis metadata, no sample-name matching, `project.active` plus compatible `project.status`, and `--ica-run-id` as an analysis ID.
+- This PR documents and implements the metadata contract needed to keep local DRAGEN imports useful while avoiding unsupported sample enrichment.
 
 ## Testing
 
@@ -297,21 +256,19 @@ Use placeholder IDs in docs and logs. Do not publish tenant IDs, project IDs, an
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**:
-
-* queries mentioning Illumina, DRAGEN, ICA, BaseSpace, SampleSheet, or sample sheet
-* directories that contain a recognizable Illumina bundle (`SampleSheet + VCF`)
+- queries mentioning Illumina, DRAGEN, ICA, BaseSpace, SampleSheet, or sample sheet
+- directories that contain a recognizable Illumina bundle (`SampleSheet + VCF`)
 
 **Chaining partners**:
-
-* `equity-scorer`: cohort-level follow-up on imported VCFs
-* `clinpgx`: targeted gene-drug follow-up after DRAGEN review
-* `gwas-lookup`: per-variant external lookup from imported findings
+- `equity-scorer`: cohort-level follow-up on imported VCFs
+- `clinpgx`: targeted gene-drug follow-up after DRAGEN review
+- `gwas-lookup`: per-variant external lookup from imported findings
 
 ## Citations
 
-* [DRAGEN secondary analysis](https://www.illumina.com/products/by-type/informatics-products/dragen-secondary-analysis.html)
-* [Illumina Connected Analytics](https://www.illumina.com/products/by-type/informatics-products/connected-analytics.html)
-* [BCL Convert Sample Sheet](https://support-docs.illumina.com/SW/BCL_Convert/Content/SW/BCLConvert/SampleSheets_swBCL.htm)
-* [ICA public OpenAPI v3 spec](https://ica.illumina.com/ica/api/swagger/openapi_public.yaml) (`info.version: "3"`, server path `/ica/rest`)
-* [Issue #74 live ICA validation comment, 2026-09-28](https://github.com/ClawBio/ClawBio/issues/74#issuecomment-5876103282)
-* [Issue #74 maintainer confirmation, 2026-09-29](https://github.com/ClawBio/ClawBio/issues/74#issuecomment-5885465867)
+- [DRAGEN secondary analysis](https://www.illumina.com/products/by-type/informatics-products/dragen-secondary-analysis.html)
+- [Illumina Connected Analytics](https://www.illumina.com/products/by-type/informatics-products/connected-analytics.html)
+- [BCL Convert Sample Sheet](https://support-docs.illumina.com/SW/BCL_Convert/Content/SW/BCLConvert/SampleSheets_swBCL.htm)
+- [ICA public OpenAPI v3 spec](https://ica.illumina.com/ica/api/swagger/openapi_public.yaml) (`info.version: "3"`, server path `/ica/rest`)
+- [Issue #74 live ICA validation comment, 2026-09-28](https://github.com/ClawBio/ClawBio/issues/74#issuecomment-5876103282)
+- [Issue #74 maintainer confirmation, 2026-09-29](https://github.com/ClawBio/ClawBio/issues/74#issuecomment-5885465867)

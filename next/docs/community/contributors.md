@@ -1,10 +1,7 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/community/contributors.md
-description: >-
-  Everyone who has committed to ClawBio on GitHub, with their contribution
-  counts.
+description: "Everyone who has committed to ClawBio on GitHub, with their contribution counts."
 ---
-
 # Contributors
 
 ClawBio is built by **{{ live.contributors }} people** with

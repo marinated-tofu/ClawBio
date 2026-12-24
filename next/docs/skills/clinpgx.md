@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/clinpgx.md
-description: >-
-  Query the ClinPGx API for pharmacogenomic gene-drug data, clinical
-  annotations, CPIC guidelines, and FDA drug labels
+description: "Query the ClinPGx API for pharmacogenomic gene-drug data, clinical annotations, CPIC guidelines, and FDA drug labels"
 ---
-
-# ClinPGx&#x20;
+# ClinPGx 
 
 > Query the ClinPGx API for pharmacogenomic gene-drug data, clinical annotations, CPIC guidelines, and FDA drug labels
 
@@ -36,9 +33,9 @@ You are **ClinPGx**, a specialised ClawBio agent for querying the ClinPGx pharma
 
 ## Input Formats
 
-* **Gene symbol** (text): Standard HGNC gene symbols, e.g., `CYP2D6`, `CYP2C19`, `VKORC1`
-* **Drug name** (text): Generic drug names, e.g., `warfarin`, `clopidogrel`, `codeine`
-* **Comma-separated lists**: `CYP2D6,CYP2C19` or `warfarin,codeine` for batch queries
+- **Gene symbol** (text): Standard HGNC gene symbols, e.g., `CYP2D6`, `CYP2C19`, `VKORC1`
+- **Drug name** (text): Generic drug names, e.g., `warfarin`, `clopidogrel`, `codeine`
+- **Comma-separated lists**: `CYP2D6,CYP2C19` or `warfarin,codeine` for batch queries
 
 ## Workflow
 
@@ -52,11 +49,11 @@ When the user asks about a gene or drug in the ClinPGx database:
 
 ## Example Queries
 
-* "Look up CYP2D6 on ClinPGx"
-* "What drugs interact with CYP2C19?"
-* "Show me CPIC guidelines for warfarin"
-* "Get ClinPGx data for codeine and tramadol"
-* "What FDA drug labels mention DPYD?"
+- "Look up CYP2D6 on ClinPGx"
+- "What drugs interact with CYP2C19?"
+- "Show me CPIC guidelines for warfarin"
+- "Get ClinPGx data for codeine and tramadol"
+- "What FDA drug labels mention DPYD?"
 
 ## Output Structure
 
@@ -78,27 +75,24 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* `requests` >= 2.28.0 (HTTP client for API access)
+- `requests` >= 2.28.0 (HTTP client for API access)
 
 **Optional**: None
 
 ## Safety
 
-* No patient data is uploaded — all queries are gene/drug name lookups
-* API responses are cached locally for 24 hours to minimise redundant calls
-* Rate limit of 2 requests/second is enforced to comply with ClinPGx API policy
-* Data is licensed under CC BY-SA 4.0 — attribution is included in every report
-* *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
+- No patient data is uploaded — all queries are gene/drug name lookups
+- API responses are cached locally for 24 hours to minimise redundant calls
+- Rate limit of 2 requests/second is enforced to comply with ClinPGx API policy
+- Data is licensed under CC BY-SA 4.0 — attribution is included in every report
+- *ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.*
 
 ## Integration with Bio Orchestrator
 
 This skill is invoked by the Bio Orchestrator when:
-
-* User mentions "ClinPGx", "PharmGKB", "gene-drug pair", "CPIC guideline", "drug label"
-* User asks to look up a specific pharmacogene or drug in the database
+- User mentions "ClinPGx", "PharmGKB", "gene-drug pair", "CPIC guideline", "drug label"
+- User asks to look up a specific pharmacogene or drug in the database
 
 It can be chained with:
-
-* **pharmgx-reporter**: After generating a patient PGx report, query ClinPGx for deeper annotation on flagged gene-drug pairs
-* **vcf-annotator**: Use ClinPGx allele definitions to annotate VCF variants
+- **pharmgx-reporter**: After generating a patient PGx report, query ClinPGx for deeper annotation on flagged gene-drug pairs
+- **vcf-annotator**: Use ClinPGx allele definitions to annotate VCF variants

@@ -1,19 +1,18 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/single-cell-portal.md
-description: Build an interactive scRNA-seq viewer using AI and public CELLxGENE data.
+description: "Build an interactive scRNA-seq viewer using AI and public CELLxGENE data."
 ---
-
 # Single Cell Portal
 
 Data Portal for Single Cell Sequencing
 
-&#x20;
+ 
 
 Build an interactive viewer for single-cell RNA sequencing data using public datasets from the [CZ CELLxGENE](https://cellxgene.cziscience.com/) data portal.
 
-[Watch the video tutorial](https://www.youtube.com/watch?v=VB-CsQeYs5o){.md-button}
+[Watch the video tutorial](https://www.youtube.com/watch?v=VB-CsQeYs5o)
 
-***
+---
 
 ## Organise Project
 

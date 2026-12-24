@@ -1,13 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/analyze-fasta.md
-description: >-
-  Analyze a single FASTA file (nucleotide or protein), compute sequence-level
-  metrics (GC, ORFs, MW, pI, GRAVY, secondary-structure fractions) with
-  Biopython, and write a Markdown report plus structured JSON for downstream
-  chaining.
+description: "Analyze a single FASTA file (nucleotide or protein), compute sequence-level metrics (GC, ORFs, MW, pI, GRAVY, secondary-structure fractions) with Biopython, and write a Markdown report plus structured JSON for downstream chaining."
 ---
-
-# analyze-fasta&#x20;
+# analyze-fasta 
 
 > Analyze a single FASTA file (nucleotide or protein), compute sequence-level metrics (GC, ORFs, MW, pI, GRAVY, secondary-structure fractions) with Biopython, and write a Markdown report plus structured JSON for downstream chaining.
 
@@ -32,29 +27,27 @@ You are **analyze-fasta**, a specialised ClawBio agent for single-FASTA inspecti
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "analyze this fasta"
-* "analiza este fasta"
-* "what's the GC content of this sequence"
-* "find ORFs in this sequence"
-* "compute pI / isoelectric point of this protein"
-* "GRAVY index"
-* "protein properties from this fasta"
-* "summarise this fasta"
-* "describe this sequence"
+- "analyze this fasta"
+- "analiza este fasta"
+- "what's the GC content of this sequence"
+- "find ORFs in this sequence"
+- "compute pI / isoelectric point of this protein"
+- "GRAVY index"
+- "protein properties from this fasta"
+- "summarise this fasta"
+- "describe this sequence"
 
 **Do NOT fire when:**
-
-* The user has FASTQ reads — route to `seq-wrangler` (alignment QC).
-* The user has a VCF — route to `variant-annotation` or `clinical-variant-reporter`.
-* The user wants comparison between two FASTA — route to `genome-compare`.
-* The user wants 3D structure prediction — route to `struct-predictor`.
+- The user has FASTQ reads — route to `seq-wrangler` (alignment QC).
+- The user has a VCF — route to `variant-annotation` or `clinical-variant-reporter`.
+- The user wants comparison between two FASTA — route to `genome-compare`.
+- The user wants 3D structure prediction — route to `struct-predictor`.
 
 ## Why This Exists
 
-* **Without it**: Users open Biopython interactively, copy boilerplate to compute GC / ProtParam metrics, and hand-format a report. Common values get computed inconsistently across notebooks.
-* **With it**: One command turns a FASTA into a Markdown report + JSON suitable for orchestration. Detection of nucleotide vs protein is automatic. ORFs, GC%, MW, pI, GRAVY, secondary-structure fractions, dinucleotide counts, and N50 all come out at once.
-* **Why ClawBio**: Output is structured (`result.json`) so the bio-orchestrator can chain analyze-fasta → variant-annotation, struct-predictor, or pubmed-summariser without reparsing prose.
+- **Without it**: Users open Biopython interactively, copy boilerplate to compute GC / ProtParam metrics, and hand-format a report. Common values get computed inconsistently across notebooks.
+- **With it**: One command turns a FASTA into a Markdown report + JSON suitable for orchestration. Detection of nucleotide vs protein is automatic. ORFs, GC%, MW, pI, GRAVY, secondary-structure fractions, dinucleotide counts, and N50 all come out at once.
+- **Why ClawBio**: Output is structured (`result.json`) so the bio-orchestrator can chain analyze-fasta → variant-annotation, struct-predictor, or pubmed-summariser without reparsing prose.
 
 ## Core Capabilities
 
@@ -122,18 +115,17 @@ So an LLM agent can apply the same logic without the script:
 6. **Secondary-structure fractions**: ProtParam `secondary_structure_fraction()` → (helix, turn, sheet); convert to percent.
 
 **Key thresholds**:
-
-* Min sequence length: 10 chars (source: arbitrary lower bound to reject empty/garbage input).
-* Max N ratio: 50% (source: arbitrary; below this Biopython metrics become unreliable).
-* ORF min length: 300 bp / 100 aa (source: standard convention for naive ORF finders, avoids spurious short ORFs).
-* Sequence-type detection threshold: 85% (source: heuristic that handles common ambiguity codes without misclassifying short proteins).
+- Min sequence length: 10 chars (source: arbitrary lower bound to reject empty/garbage input).
+- Max N ratio: 50% (source: arbitrary; below this Biopython metrics become unreliable).
+- ORF min length: 300 bp / 100 aa (source: standard convention for naive ORF finders, avoids spurious short ORFs).
+- Sequence-type detection threshold: 85% (source: heuristic that handles common ambiguity codes without misclassifying short proteins).
 
 ## Example Queries
 
-* "Analyze sample.fasta"
-* "Analiza este FASTA, decime el GC y los ORFs"
-* "What's the molecular weight of this protein?"
-* "Compute pI of the FASTA in /tmp/x.fa"
+- "Analyze sample.fasta"
+- "Analiza este FASTA, decime el GC y los ORFs"
+- "What's the molecular weight of this protein?"
+- "Compute pI of the FASTA in /tmp/x.fa"
 
 ## Example Output
 
@@ -190,27 +182,25 @@ _ClawBio is a research and educational tool. It is not a medical device and does
 ## Dependencies
 
 **Required**:
-
-* `biopython` >= 1.80; sequence parsing, ProtParam, gc_fraction, molecular_weight.
+- `biopython` >= 1.80; sequence parsing, ProtParam, gc_fraction, molecular_weight.
 
 **Optional**:
-
-* None beyond Biopython. The skill is intentionally lean; stdlib + Biopython.
+- None beyond Biopython. The skill is intentionally lean; stdlib + Biopython.
 
 ## Gotchas
 
-* **The model will want to claim "this is gene X / from organism Y" from GC content alone.** Do not. GC is a weak signal — many taxa overlap. State GC as a number; if the user asks for a guess, frame it explicitly as "consistent with" rather than "this is".
-* **The model will treat ORFs >100 aa as proof of coding.** Do not. The ORF finder is naive: forward strand only, no reading-frame validation against known annotations, no Kozak / Shine-Dalgarno check. Frame ORFs as candidates, never confirmed.
-* **The model will silently re-interpret a sequence with many Ns as a real result.** Do not. The script aborts with `>50% Ns`; the agent must not bypass that with a "best-effort" fallback. Surface the failure to the user.
-* **The model will mix nucleotide and protein metrics if a multi-record FASTA mixes types.** The skill detects type from the first record only. If the FASTA mixes nucleotides and proteins, ask the user to split the file rather than reporting hybrid metrics.
-* **The model will use the script's HTML output as the primary deliverable.** Use `report.md` for chaining; the HTML is a courtesy for human inspection only.
+- **The model will want to claim "this is gene X / from organism Y" from GC content alone.** Do not. GC is a weak signal — many taxa overlap. State GC as a number; if the user asks for a guess, frame it explicitly as "consistent with" rather than "this is".
+- **The model will treat ORFs >100 aa as proof of coding.** Do not. The ORF finder is naive: forward strand only, no reading-frame validation against known annotations, no Kozak / Shine-Dalgarno check. Frame ORFs as candidates, never confirmed.
+- **The model will silently re-interpret a sequence with many Ns as a real result.** Do not. The script aborts with `>50% Ns`; the agent must not bypass that with a "best-effort" fallback. Surface the failure to the user.
+- **The model will mix nucleotide and protein metrics if a multi-record FASTA mixes types.** The skill detects type from the first record only. If the FASTA mixes nucleotides and proteins, ask the user to split the file rather than reporting hybrid metrics.
+- **The model will use the script's HTML output as the primary deliverable.** Use `report.md` for chaining; the HTML is a courtesy for human inspection only.
 
 ## Safety
 
-* **Local-first**: no network calls; everything runs against the local file.
-* **Disclaimer**: every `report.md` includes the standard ClawBio research-tool disclaimer.
-* **Audit trail**: every run writes `reproducibility/run.json` with timestamps, Python and Biopython versions, and input file size.
-* **No hallucinated science**: thresholds (GC, ORF, N ratio) are documented in this SKILL.md; the agent must not invent new ones.
+- **Local-first**: no network calls; everything runs against the local file.
+- **Disclaimer**: every `report.md` includes the standard ClawBio research-tool disclaimer.
+- **Audit trail**: every run writes `reproducibility/run.json` with timestamps, Python and Biopython versions, and input file size.
+- **No hallucinated science**: thresholds (GC, ORF, N ratio) are documented in this SKILL.md; the agent must not invent new ones.
 
 ## Agent Boundary
 
@@ -221,21 +211,20 @@ The agent (LLM) decides whether to fire this skill, may add a short biological-c
 **Trigger conditions**: the orchestrator routes here when the input is a single `.fasta`/`.fa`/`.fna`/`.faa` file or the query mentions `gc content`, `orfs`, `pi`, `gravy`, or `protein properties`.
 
 **Chaining partners**:
-
-* `struct-predictor`: take a single protein record from the input FASTA and predict structure.
-* `variant-annotation`: out of scope here, but the user often asks for variant context after sequence inspection.
-* `pubmed-summariser`: useful when the FASTA header contains a gene/organism name that the user wants literature for.
+- `struct-predictor`: take a single protein record from the input FASTA and predict structure.
+- `variant-annotation`: out of scope here, but the user often asks for variant context after sequence inspection.
+- `pubmed-summariser`: useful when the FASTA header contains a gene/organism name that the user wants literature for.
 
 > Output is JSON + Markdown with stable keys, so it composes cleanly into pipelines.
 
 ## Maintenance
 
-* **Review cadence**: re-evaluate quarterly or when Biopython releases a major version.
-* **Staleness signals**: Biopython API breaks (`ProteinAnalysis` signature changes), or ORF heuristics receive a community-standard upgrade (e.g., GeneMark-style probabilistic finders).
-* **Deprecation**: archive to `skills/_deprecated/analyze-fasta/` only if a more capable single-FASTA skill (e.g., one wrapping `seqkit stats`) replaces it across the catalog.
+- **Review cadence**: re-evaluate quarterly or when Biopython releases a major version.
+- **Staleness signals**: Biopython API breaks (`ProteinAnalysis` signature changes), or ORF heuristics receive a community-standard upgrade (e.g., GeneMark-style probabilistic finders).
+- **Deprecation**: archive to `skills/_deprecated/analyze-fasta/` only if a more capable single-FASTA skill (e.g., one wrapping `seqkit stats`) replaces it across the catalog.
 
 ## Citations
 
-* [Biopython](https://biopython.org/) — sequence parsing, GC, molecular weight, ProtParam.
-* [Cock et al. 2009, Bioinformatics 25(11):1422](https://doi.org/10.1093/bioinformatics/btp163) — Biopython reference.
-* [Kyte & Doolittle 1982, J Mol Biol 157:105](https://doi.org/10.1016/0022-2836\(82\)90515-0) — GRAVY index definition.
+- [Biopython](https://biopython.org/) — sequence parsing, GC, molecular weight, ProtParam.
+- [Cock et al. 2009, Bioinformatics 25(11):1422](https://doi.org/10.1093/bioinformatics/btp163) — Biopython reference.
+- [Kyte & Doolittle 1982, J Mol Biol 157:105](https://doi.org/10.1016/0022-2836\(82\)90515-0) — GRAVY index definition.

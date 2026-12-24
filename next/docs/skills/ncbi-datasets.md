@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/ncbi-datasets.md
-description: >-
-  Download genomes, genes, virus sequences, and taxonomy data from NCBI using
-  the datasets and dataformat CLI tools.
+description: "Download genomes, genes, virus sequences, and taxonomy data from NCBI using the datasets and dataformat CLI tools."
 ---
-
-# Ncbi datasets&#x20;
+# Ncbi datasets 
 
 > Download genomes, genes, virus sequences, and taxonomy data from NCBI using the datasets and dataformat CLI tools.
 
@@ -123,9 +120,8 @@ datasets summary genome taxon 'saccharomyces cerevisiae' \
   --fields accession,organism-name,assminfo-level,assminfo-release-date
 ```
 
-**Expected output**: one header row followed by one TSV data row per reference assembly; columns match the `--fields` values in order.
+**Expected output**: one header row followed by one TSV data row per reference assembly; columns match the `--fields` values in order. 
 Look like this:
-
 ```
 Assembly Accession	Organism Name	Assembly Level	Assembly Release Date
 GCF_000146045.2	Saccharomyces cerevisiae S288C	Complete Genome	2014-12-17
@@ -156,9 +152,8 @@ For gene packages the layout is analogous, with `gene.fna`, `rna.fna`, `protein.
 ## Dependencies
 
 **Required:**
-
-* `datasets` CLI v16+ (NCBI Datasets command-line tool)
-* `dataformat` CLI v16+ (NCBI JSON Lines → TSV/Excel converter)
+- `datasets` CLI v16+ (NCBI Datasets command-line tool)
+- `dataformat` CLI v16+ (NCBI JSON Lines → TSV/Excel converter)
 
 **Install via conda (recommended — works on macOS, Linux, Windows):**
 
@@ -167,33 +162,30 @@ conda install -c conda-forge ncbi-datasets-cli
 ```
 
 **Install via direct download (macOS / Linux / Windows):**
-
 > See [`references/ncbi-datasets.md § Installation`](references/ncbi-datasets.md#installation) for curl commands, or visit the [official NCBI install guide](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/).
 
 **Optional:**
-
-* `unzip` / `7z` — for extracting downloaded zip archives
+- `unzip` / `7z` — for extracting downloaded zip archives
 
 ## Error handling
-
-* Attempt to use --help to retrieve command usage and parameter descriptions
-* Refer to the [NCBI Datasets documentation](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/) for further troubleshooting and guidance
+- Attempt to use --help to retrieve command usage and parameter descriptions
+- Refer to the [NCBI Datasets documentation](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/) for further troubleshooting and guidance
 
 ## Safety
 
-* **Local-first**: All data is downloaded directly from NCBI public servers to the local filesystem; no third-party intermediary stores your queries or results
-* **Public databases only**: This skill makes network calls exclusively to `api.ncbi.nlm.nih.gov` and `ftp.ncbi.nlm.nih.gov` — both are unauthenticated public endpoints (API key is optional, not required)
-* **No hardcoded paths**: All output paths use user-supplied `--filename` or relative defaults; no absolute paths are embedded
-* **No hallucination**: Accession numbers, gene IDs, organism names, and field values are fetched live from NCBI — this skill never invents identifiers or fabricates metadata
-* **Preview before large transfers**: Always use `--preview` before downloading multi-GB packages to confirm scope
-* **Disclaimer**: ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a qualified professional before making any clinical or regulatory decisions based on downloaded data.
+- **Local-first**: All data is downloaded directly from NCBI public servers to the local filesystem; no third-party intermediary stores your queries or results
+- **Public databases only**: This skill makes network calls exclusively to `api.ncbi.nlm.nih.gov` and `ftp.ncbi.nlm.nih.gov` — both are unauthenticated public endpoints (API key is optional, not required)
+- **No hardcoded paths**: All output paths use user-supplied `--filename` or relative defaults; no absolute paths are embedded
+- **No hallucination**: Accession numbers, gene IDs, organism names, and field values are fetched live from NCBI — this skill never invents identifiers or fabricates metadata
+- **Preview before large transfers**: Always use `--preview` before downloading multi-GB packages to confirm scope
+- **Disclaimer**: ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a qualified professional before making any clinical or regulatory decisions based on downloaded data.
 
 ## Citations
 
-* **NCBI Datasets CLI** — Sayers et al. (2022) "Database resources of the National Center for Biotechnology Information." *Nucleic Acids Research*, 50(D1): D20–D26. https://doi.org/10.1093/nar/gkab1112
-* **NCBI Genome Database** — https://www.ncbi.nlm.nih.gov/genome/
-* **NCBI Datasets Documentation** - https://www.ncbi.nlm.nih.gov/datasets/docs/v2/
-* **RefSeq** — O'Leary et al. (2016) "Reference sequence (RefSeq) database at NCBI: current status, taxonomic expansion, and functional annotation." *Nucleic Acids Research*, 44(D1): D733–D745. https://doi.org/10.1093/nar/gkv1189
-* **NCBI Gene** — https://www.ncbi.nlm.nih.gov/gene/
-* **NCBI Taxonomy** — Schoch et al. (2020) "NCBI Taxonomy: a comprehensive update on curation, resources and tools." *Database*, 2020: baaa062. https://doi.org/10.1093/database/baaa062
-* **NCBI Virus** — Hatcher et al. (2017) "Virus Variation Resource – improved response to emergent viral outbreaks." *Nucleic Acids Research*, 45(D1): D482–D490. https://doi.org/10.1093/nar/gkw1065
+- **NCBI Datasets CLI** — Sayers et al. (2022) "Database resources of the National Center for Biotechnology Information." *Nucleic Acids Research*, 50(D1): D20–D26. https://doi.org/10.1093/nar/gkab1112
+- **NCBI Genome Database** — https://www.ncbi.nlm.nih.gov/genome/
+- **NCBI Datasets Documentation** - https://www.ncbi.nlm.nih.gov/datasets/docs/v2/
+- **RefSeq** — O'Leary et al. (2016) "Reference sequence (RefSeq) database at NCBI: current status, taxonomic expansion, and functional annotation." *Nucleic Acids Research*, 44(D1): D733–D745. https://doi.org/10.1093/nar/gkv1189
+- **NCBI Gene** — https://www.ncbi.nlm.nih.gov/gene/
+- **NCBI Taxonomy** — Schoch et al. (2020) "NCBI Taxonomy: a comprehensive update on curation, resources and tools." *Database*, 2020: baaa062. https://doi.org/10.1093/database/baaa062
+- **NCBI Virus** — Hatcher et al. (2017) "Virus Variation Resource – improved response to emergent viral outbreaks." *Nucleic Acids Research*, 45(D1): D482–D490. https://doi.org/10.1093/nar/gkw1065

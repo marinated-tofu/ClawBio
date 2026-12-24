@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/demo-genome.md
+description: "ClawBio's demo data comes from a real human genome: the 23andMe genotype of Manuel Corpas, published under a CC0 (public domain) license as part of the Corpasome — one of the first personal genomes…"
 ---
 # Demo Genome — The Corpasome
 
@@ -83,18 +84,18 @@ fi
 
 ### Troubleshooting paths and missing reports
 
-* **Use either an absolute path or a path relative to your home directory.**
+- **Use either an absolute path or a path relative to your home directory.**
   `INPUT_FILE="/path/to/my_genotype.txt"` is absolute;
   `INPUT_FILE="$HOME/genomes/my_genotype.txt"` is home-relative. Do not prepend
   `$HOME` to an already absolute path: `"$HOME/Users/example/genomes/file.txt"`
   joins two paths rather than referring to `/Users/example/genomes/file.txt`.
-* **Quote paths.** Quoting `"$INPUT_FILE"` and `"$REPORT_DIR"` preserves spaces
+- **Quote paths.** Quoting `"$INPUT_FILE"` and `"$REPORT_DIR"` preserves spaces
   in filenames. Use `$HOME`, not a quoted literal `"~/genomes/file.txt"`,
   because a quoted tilde does not expand to your home directory.
-* **Check the analysis status before opening a report.** A failed run may
+- **Check the analysis status before opening a report.** A failed run may
   leave an empty output directory. An HTML report that does not exist is not
   evidence of a browser problem; resolve the analysis error first.
-* **Keep personal outputs private.** `output/` is ignored by Git in this
+- **Keep personal outputs private.** `output/` is ignored by Git in this
   repository. Do not force-add genotype files, generated reports, or archives
   to a public commit or pull request.
 

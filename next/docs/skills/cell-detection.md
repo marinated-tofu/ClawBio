@@ -1,13 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/cell-detection.md
-description: >-
-  Cell segmentation in fluorescence microscopy images. Supports Cellpose/cpsam
-  (Cellpose 4.0) with additional backends planned. Produces segmentation masks,
-  per-cell morphology metrics (area, diameter, centroid, eccentricity), overlay
-  figures, and a report.md.
+description: "Cell segmentation in fluorescence microscopy images. Supports Cellpose/cpsam (Cellpose 4.0) with additional backends planned. Produces segmentation masks, per-cell morphology metrics (area, diameter, centroid, eccentricity), overlay figures, and a report.md."
 ---
-
-# Cell Segmentation&#x20;
+# Cell Segmentation 
 
 > Cell segmentation in fluorescence microscopy images. Supports Cellpose/cpsam (Cellpose 4.0) with additional backends planned. Produces segmentation masks, per-cell morphology metrics (area, diameter, centroid, eccentricity), overlay figures, and a report.md.
 
@@ -33,9 +28,9 @@ segmentation in fluorescence microscopy images. The default backend is `cpsam`
 
 Manual cell counting and segmentation are slow, inconsistent, and hard to reproduce.
 
-* **Without it**: Users open ImageJ, draw ROIs by hand, export CSVs with no provenance.
-* **With it**: One command segments cells, extracts morphology metrics, saves an overlay figure, and writes a reproducible `report.md`.
-* **Why ClawBio**: Fully local, no data upload, structured outputs ready for downstream analysis.
+- **Without it**: Users open ImageJ, draw ROIs by hand, export CSVs with no provenance.
+- **With it**: One command segments cells, extracts morphology metrics, saves an overlay figure, and writes a reproducible `report.md`.
+- **Why ClawBio**: Fully local, no data upload, structured outputs ready for downstream analysis.
 
 ## Core Capabilities
 
@@ -50,7 +45,7 @@ Manual cell counting and segmentation are slow, inconsistent, and hard to reprod
 |--------|-----------|-------|
 | Greyscale TIFF | `.tif`, `.tiff` | H×W — passed directly |
 | 2-channel TIFF | `.tif`, `.tiff` | H×W×2 — cytoplasm + nuclear, any order |
-| 3-channel TIFF | `.tif`, `.tiff` | H×W×3 — H\&E or fluorescence, any order |
+| 3-channel TIFF | `.tif`, `.tiff` | H×W×3 — H&E or fluorescence, any order |
 | >3-channel TIFF | `.tif`, `.tiff` | First 3 channels used; remainder truncated with warning |
 | Zeiss microscopy | `.czi` | Reads CZI via `czifile` and uses CZI axis metadata (`CziFile.axes`) to map C/Z/Y/X deterministically |
 | Nikon microscopy | `.nd2` | Reads ND2 via `nd2` and uses ND2 named dimensions (`ND2File.sizes`) for deterministic C/Z/Y/X mapping |
@@ -62,12 +57,12 @@ Manual cell counting and segmentation are slow, inconsistent, and hard to reprod
 
 1. **Load** image; detect greyscale vs multi-channel
 2. **Prepare**
-   * 2D mode: pass 1–3 channels through unchanged; truncate >3 to first 3 with a warning
-   * 3D mode (`--do_3D` + `--z_projection none`): keep 4D volume as `Z×C×Y×X`
+   - 2D mode: pass 1–3 channels through unchanged; truncate >3 to first 3 with a warning
+   - 3D mode (`--do_3D` + `--z_projection none`): keep 4D volume as `Z×C×Y×X`
 3. **Segment** with `CellposeModel()`
-   * 2D mode: no explicit channel mapping needed
-   * 3D multichannel mode: call with `z_axis=0`, `channel_axis=1`
-   * Device mode: defaults to GPU-auto; `--use_cpu` forces CPU
+   - 2D mode: no explicit channel mapping needed
+   - 3D multichannel mode: call with `z_axis=0`, `channel_axis=1`
+   - Device mode: defaults to GPU-auto; `--use_cpu` forces CPU
 4. **Metrics** via `skimage.measure.regionprops`
 5. **Figures** — overlay + size distribution histogram
 6. **Report** — `report.md` + `{stem}_measurements.csv` + reproducibility bundle (`commands.sh`, `environment.yml`, `checksums.sha256`)
@@ -107,40 +102,39 @@ Expected output: report.md with ~67 cells detected from a synthetic 512×512 blo
 
 1. Load image with `tifffile` (TIFF), `czifile` (CZI), `nd2` (ND2), or `PIL` (PNG/JPG); use CZI/ND2 metadata axes to assign C/Z/Y/X
 2. Channel preparation:
-   * 2D mode: if >3 channels, truncate to first 3 with a warning
-   * 3D mode with `--z_projection none`: preserve 4D volume as `Z×C×Y×X`
+   - 2D mode: if >3 channels, truncate to first 3 with a warning
+   - 3D mode with `--z_projection none`: preserve 4D volume as `Z×C×Y×X`
 3. Instantiate `CellposeModel(gpu=<flag>)`
 4. Call `model.eval(img, diameter=<arg_or_None>)`
-   * 2D: no `channels`/`channel_axis` needed (cpsam is channel-order invariant)
-   * 3D `Z×C×Y×X`: pass `z_axis=0`, `channel_axis=1`
+   - 2D: no `channels`/`channel_axis` needed (cpsam is channel-order invariant)
+   - 3D `Z×C×Y×X`: pass `z_axis=0`, `channel_axis=1`
 5. Extract per-cell stats from `masks` via `skimage.measure.regionprops`
 6. Save `{stem}_measurements.csv`, figures, `report.md`
 
 **Key parameters**:
-
-* Model: `cpsam` (Cellpose 4.0 unified model — channel-order invariant)
-* Channels:
-  * 2D: channel-order invariant; first 3 channels are used when input has >3 channels
-  * 3D with `--z_projection none`: multichannel 4D stacks are kept as `Z×C×Y×X`
-* Diameter: `None` triggers Cellpose auto-estimation
-* 4D stack policy:
-  * `--z_projection max` (default): max-project over Z while preserving channels for 2D segmentation (`H×W×C`)
-  * `--z_projection none`: preserve Z; 4D stacks remain volumetric (`Z×C×Y×X`) for 3D segmentation
-* 3D guardrails:
-  * `--do_3D` requires volumetric input (`Z×Y×X` or `Z×C×Y×X`)
-  * non-volumetric input with `--do_3D` falls back to 2D mode when safe, otherwise errors
+- Model: `cpsam` (Cellpose 4.0 unified model — channel-order invariant)
+- Channels:
+  - 2D: channel-order invariant; first 3 channels are used when input has >3 channels
+  - 3D with `--z_projection none`: multichannel 4D stacks are kept as `Z×C×Y×X`
+- Diameter: `None` triggers Cellpose auto-estimation
+- 4D stack policy:
+  - `--z_projection max` (default): max-project over Z while preserving channels for 2D segmentation (`H×W×C`)
+  - `--z_projection none`: preserve Z; 4D stacks remain volumetric (`Z×C×Y×X`) for 3D segmentation
+- 3D guardrails:
+  - `--do_3D` requires volumetric input (`Z×Y×X` or `Z×C×Y×X`)
+  - non-volumetric input with `--do_3D` falls back to 2D mode when safe, otherwise errors
 
 ## Notes
 
-* Measurements are reported in pixel units (px, px²). Physical calibration metadata (um/pixel) is not currently propagated into per-cell metrics.
-* For volumetric segmentation outputs, outlines PNG is replaced with a note file (`{stem}_cp_outlines_unavailable.txt`) because Cellpose does not emit 3D outlines PNGs.
+- Measurements are reported in pixel units (px, px²). Physical calibration metadata (um/pixel) is not currently propagated into per-cell metrics.
+- For volumetric segmentation outputs, outlines PNG is replaced with a note file (`{stem}_cp_outlines_unavailable.txt`) because Cellpose does not emit 3D outlines PNGs.
 
 ## Example Queries
 
-* "Segment the cells in my DAPI image"
-* "How many cells are in this microscopy image?"
-* "Run cellpose on my TIFF and give me a cell count"
-* "Segment my fluorescence image and export morphology metrics"
+- "Segment the cells in my DAPI image"
+- "How many cells are in this microscopy image?"
+- "Run cellpose on my TIFF and give me a cell count"
+- "Segment my fluorescence image and export morphology metrics"
 
 ## Output Structure
 
@@ -161,32 +155,30 @@ output_dir/
 
 ## Dependencies
 
-* `cellpose>=4.0` — cpsam model
-* `tifffile` — TIFF I/O
-* `czifile>=2019.7.2.2` — Zeiss CZI I/O (manually verified with 2019.7.2.2)
-* `nd2>=0.11.1` — Nikon ND2 I/O (manually verified with 0.11.1)
-* `Pillow` — PNG/JPG loading
-* `numpy` — array ops
-* `matplotlib` — figures
-* `scikit-image` — regionprops metrics
+- `cellpose>=4.0` — cpsam model
+- `tifffile` — TIFF I/O
+- `czifile>=2019.7.2.2` — Zeiss CZI I/O (manually verified with 2019.7.2.2)
+- `nd2>=0.11.1` — Nikon ND2 I/O (manually verified with 0.11.1)
+- `Pillow` — PNG/JPG loading
+- `numpy` — array ops
+- `matplotlib` — figures
+- `scikit-image` — regionprops metrics
 
 ## Safety
 
-* Local-first: no image data leaves the machine
-* Every report includes the ClawBio medical disclaimer
-* Reproducibility bundle (`commands.sh`, `environment.yml`, `checksums.sha256`) records the exact invocation, dependencies, and output integrity
+- Local-first: no image data leaves the machine
+- Every report includes the ClawBio medical disclaimer
+- Reproducibility bundle (`commands.sh`, `environment.yml`, `checksums.sha256`) records the exact invocation, dependencies, and output integrity
 
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**:
-
-* Input is a TIFF/PNG/JPG microscopy image
-* User mentions "cellpose", "segment", "cell counting", "microscopy"
+- Input is a TIFF/PNG/JPG microscopy image
+- User mentions "cellpose", "segment", "cell counting", "microscopy"
 
 **Chaining partners**:
-
-* Future: export ROI centroids to spatial transcriptomics workflows
+- Future: export ROI centroids to spatial transcriptomics workflows
 
 ## Citations
 
-* [Pachitariu, Rariden & Stringer (2025) *Cellpose-SAM: superhuman generalization for cellular segmentation*. bioRxiv 2025.04.28.651001](https://doi.org/10.1101/2025.04.28.651001) — CellposeSAM / cpsam model
+- [Pachitariu, Rariden & Stringer (2025) *Cellpose-SAM: superhuman generalization for cellular segmentation*. bioRxiv 2025.04.28.651001](https://doi.org/10.1101/2025.04.28.651001) — CellposeSAM / cpsam model

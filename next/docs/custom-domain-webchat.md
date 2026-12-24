@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/custom-domain-webchat.md
+description: "An OpenClaw gateway is the self-hosted conversational layer that sits between a browser chat client and your local ClawBio runtime. The browser sends a natural-language request to the gateway, the…"
 ---
 # Pointing a Custom Domain at an OpenClaw Webchat
 
@@ -9,9 +10,9 @@ This is the plain-language alternative to Telegram or Discord adapters. You migh
 
 ## What you need
 
-* A domain you own (e.g. `yourdomain.com`)
-* An OpenClaw gateway running with Tailscale Funnel enabled
-* Your Tailscale Funnel URL (looks like `https://<machine-name>.<tailnet>.ts.net`)
+- A domain you own (e.g. `yourdomain.com`)
+- An OpenClaw gateway running with Tailscale Funnel enabled
+- Your Tailscale Funnel URL (looks like `https://<machine-name>.<tailnet>.ts.net`)
 
 ## Option A: Cloudflare Proxy (Recommended)
 
@@ -80,7 +81,7 @@ sudo systemctl restart openclaw-gateway
 
 Visit `https://chat.yourdomain.com` — you should see the OpenClaw Control UI or your webchat page.
 
-***
+---
 
 ## Option B: Registrar Redirect (No Cloudflare)
 
@@ -88,13 +89,13 @@ If you don't want to move DNS, most registrars support subdomain forwarding:
 
 1. Go to your registrar's DNS or Forwarding settings
 2. Add a subdomain forward:
-   * **Subdomain**: `chat`
-   * **Forward to**: `https://<your-tailscale-hostname>.ts.net/`
-   * **Type**: Temporary (302) or Permanent (301)
+   - **Subdomain**: `chat`
+   - **Forward to**: `https://<your-tailscale-hostname>.ts.net/`
+   - **Type**: Temporary (302) or Permanent (301)
 
 This works but the URL bar will change to the `.ts.net` address after redirect.
 
-***
+---
 
 ## Option C: Static-hosted webchat with custom domain
 
@@ -112,15 +113,15 @@ const GATEWAY_URL = 'wss://<your-tailscale-hostname>.ts.net';
 
 Follow your hosting provider's docs to point `chat.yourdomain.com` at the deployment:
 
-* **GitHub Pages**: Add a `CNAME` file containing `chat.yourdomain.com`, then add a CNAME DNS record pointing `chat` to `<username>.github.io`
-* **Vercel**: Add the domain in project settings, then add a CNAME DNS record pointing `chat` to `cname.vercel-dns.com`
-* **Netlify**: Add the domain in site settings, then add a CNAME DNS record
+- **GitHub Pages**: Add a `CNAME` file containing `chat.yourdomain.com`, then add a CNAME DNS record pointing `chat` to `<username>.github.io`
+- **Vercel**: Add the domain in project settings, then add a CNAME DNS record pointing `chat` to `cname.vercel-dns.com`
+- **Netlify**: Add the domain in site settings, then add a CNAME DNS record
 
 ### 3. Update OpenClaw allowed origins
 
 Same as Option A step 5 — add `https://chat.yourdomain.com` to `controlUi.allowedOrigins`.
 
-***
+---
 
 ## Troubleshooting
 

@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/repro-enforcer.md
-description: >-
-  Export any bioinformatics analysis as a reproducible bundle with Conda
-  environment, Singularity container definition, and Nextflow pipeline.
+description: "Export any bioinformatics analysis as a reproducible bundle with Conda environment, Singularity container definition, and Nextflow pipeline."
 ---
-
-# Repro Enforcer&#x20;
+# Repro Enforcer 
 
 > Export any bioinformatics analysis as a reproducible bundle with Conda environment, Singularity container definition, and Nextflow pipeline.
 
@@ -34,15 +31,15 @@ You are the **Repro Enforcer**, a specialised agent for making bioinformatics an
 
 ## Dependencies
 
-* `pyyaml` (YAML generation)
-* Optional: `conda` (environment capture), `singularity` (container build), `nextflow` (pipeline validation)
+- `pyyaml` (YAML generation)
+- Optional: `conda` (environment capture), `singularity` (container build), `nextflow` (pipeline validation)
 
 ## Example Queries
 
-* "Make this analysis reproducible as a Nextflow pipeline"
-* "Export my current conda environment with pinned versions"
-* "Generate a Singularity container for this workflow"
-* "Create a checksums file for all input and output data"
+- "Make this analysis reproducible as a Nextflow pipeline"
+- "Export my current conda environment with pinned versions"
+- "Generate a Singularity container for this workflow"
+- "Create a checksums file for all input and output data"
 
 ## Status
 

@@ -1,9 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/marker-dominance-mapper.md
-description: Deterministic marker-dominance region mapping from local spot-count CSVs
+description: "Deterministic marker-dominance region mapping from local spot-count CSVs"
 ---
-
-# Marker Dominance Mapper&#x20;
+# Marker Dominance Mapper 
 
 > Deterministic marker-dominance region mapping from local spot-count CSVs
 
@@ -28,24 +27,22 @@ You are **Marker Dominance Mapper**, a specialised ClawBio agent for assigning m
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "map marker-dominance spots"
-* "assign tissue regions from marker counts"
-* "draw an SVG map of marker spots"
-* "find tumor core and immune edge regions"
-* "marker dominance mapping"
+- "map marker-dominance spots"
+- "assign tissue regions from marker counts"
+- "draw an SVG map of marker spots"
+- "find tumor core and immune edge regions"
+- "marker dominance mapping"
 
 **Do NOT fire when:**
-
-* The user asks for single-cell clustering in AnnData.
-* The user asks for bulk RNA-seq differential expression.
-* The user asks for image segmentation.
+- The user asks for single-cell clustering in AnnData.
+- The user asks for bulk RNA-seq differential expression.
+- The user asks for image segmentation.
 
 ## Why This Exists
 
-* **Without it**: Users manually inspect marker columns spot by spot.
-* **With it**: A local spot-count table becomes a deterministic map and report.
-* **Why ClawBio**: All assignments trace to documented marker rules.
+- **Without it**: Users manually inspect marker columns spot by spot.
+- **With it**: A local spot-count table becomes a deterministic map and report.
+- **Why ClawBio**: All assignments trace to documented marker rules.
 
 ## Core Capabilities
 
@@ -99,9 +96,9 @@ Expected output: a synthetic six-spot marker map with immune_edge, tumor_core, a
 
 ## Example Queries
 
-* "Map these marker-count spots"
-* "Assign regions from EPCAM/PTPRC/COL1A1/MKI67 counts"
-* "Find tumor-core hotspots in this spot table"
+- "Map these marker-count spots"
+- "Assign regions from EPCAM/PTPRC/COL1A1/MKI67 counts"
+- "Find tumor-core hotspots in this spot table"
 
 ## Example Output
 
@@ -132,19 +129,19 @@ output_directory/
 
 ## Dependencies
 
-* Python 3.12+ and the standard library only.
+- Python 3.12+ and the standard library only.
 
 ## Gotchas
 
-* **Do not claim histopathology**: Marker regions are computational labels only.
-* **Do not upload spot data**: All processing is local.
-* **Do not infer unmeasured cell types**: Only documented markers drive assignments.
+- **Do not claim histopathology**: Marker regions are computational labels only.
+- **Do not upload spot data**: All processing is local.
+- **Do not infer unmeasured cell types**: Only documented markers drive assignments.
 
 ## Safety
 
-* **Local-first**: No external APIs or uploads.
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer.
-* **Audit trail**: Commands are written to `reproducibility/commands.sh`.
+- **Local-first**: No external APIs or uploads.
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer.
+- **Audit trail**: Commands are written to `reproducibility/commands.sh`.
 
 ## Agent Boundary
 
@@ -156,14 +153,14 @@ The agent dispatches and explains. The Python skill maps and writes outputs.
 
 ## Chaining Partners
 
-* `scrna-orchestrator`: upstream marker discovery.
-* `diff-visualizer`: downstream figure/report integration.
+- `scrna-orchestrator`: upstream marker discovery.
+- `diff-visualizer`: downstream figure/report integration.
 
 ## Maintenance
 
-* **Review cadence**: Review marker rules quarterly.
-* **Staleness signals**: New marker panels are adopted in repo demos.
-* **Deprecation**: Archive if replaced by a full spatial analysis workflow.
+- **Review cadence**: Review marker rules quarterly.
+- **Staleness signals**: New marker panels are adopted in repo demos.
+- **Deprecation**: Archive if replaced by a full spatial analysis workflow.
 
 ## Author & Attribution
 
@@ -171,4 +168,4 @@ Prepared by Mrinal Joshi, Imperial College London and UK Dementia Research Insti
 
 ## Citations
 
-* ClawBio local marker-dominance rules in `marker_dominance_mapper.py`; region labels are deterministic computational labels, not pathology calls.
+- ClawBio local marker-dominance rules in `marker_dominance_mapper.py`; region labels are deterministic computational labels, not pathology calls.

@@ -1,9 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/claw-ancestry-pca.md
-description: Ancestry decomposition PCA against the Simons Genome Diversity Project
+description: "Ancestry decomposition PCA against the Simons Genome Diversity Project"
 ---
-
-# Ancestry Decomposition PCA&#x20;
+# Ancestry Decomposition PCA 
 
 > Ancestry decomposition PCA against the Simons Genome Diversity Project
 
@@ -32,39 +31,36 @@ Place your study cohort in global genetic context by computing a joint PCA again
 4. Separates your cohort from SGDP reference samples
 5. Matches SGDP samples to their population labels (164 populations)
 6. Generates a publication-quality multi-panel figure:
-   * **Panel A**: PC1 vs PC2 — main population structure of your cohort
-   * **Panel B**: PC3 vs PC2 with regional groupings and confidence ellipses
-   * **Panel C**: PC3 vs PC1 with language/cultural groupings
-   * **Panel D**: Global context — your samples (circles) vs SGDP (triangles)
+   - **Panel A**: PC1 vs PC2 — main population structure of your cohort
+   - **Panel B**: PC3 vs PC2 with regional groupings and confidence ellipses
+   - **Panel C**: PC3 vs PC1 with language/cultural groupings
+   - **Panel D**: Global context — your samples (circles) vs SGDP (triangles)
 7. Produces a markdown report with variance explained, population assignments, and reproducibility bundle
 
 ## Why this exists
 
 If you ask ChatGPT to "run a PCA against a global reference panel," it will:
-
-* Not know which reference panel to use
-* Hallucinate PLINK flags for merging datasets with different variant sets
-* Skip IBD removal (related individuals distort PCA)
-* Not normalise contig names between your VCF and the reference
-* Produce a single scatter plot with no population labels
+- Not know which reference panel to use
+- Hallucinate PLINK flags for merging datasets with different variant sets
+- Skip IBD removal (related individuals distort PCA)
+- Not normalise contig names between your VCF and the reference
+- Produce a single scatter plot with no population labels
 
 This skill encodes the correct methodological decisions:
-
-* Uses SGDP (the gold-standard reference for global diversity)
-* Handles contig normalisation (chr1 vs 1)
-* Filters to common biallelic SNPs shared between datasets
-* Removes related individuals via IBD checks
-* Produces publication-quality multi-panel figures with confidence ellipses
-* Differentiates your samples (circles) from reference (triangles)
+- Uses SGDP (the gold-standard reference for global diversity)
+- Handles contig normalisation (chr1 vs 1)
+- Filters to common biallelic SNPs shared between datasets
+- Removes related individuals via IBD checks
+- Produces publication-quality multi-panel figures with confidence ellipses
+- Differentiates your samples (circles) from reference (triangles)
 
 ## Reference Panel
 
 The skill bundles the SGDP v4 dataset (Mallick et al., 2016, Nature):
-
-* 345 samples from 164 populations
-* Whole-genome sequencing at high coverage
-* MAF > 0.1% filter applied
-* Populations span: Africa, Americas, Central/South Asia, East Asia, Europe, Middle East, Oceania
+- 345 samples from 164 populations
+- Whole-genome sequencing at high coverage
+- MAF > 0.1% filter applied
+- Populations span: Africa, Americas, Central/South Asia, East Asia, Europe, Middle East, Oceania
 
 ## Usage
 
@@ -127,15 +123,15 @@ Reproducibility:
 
 ## Interpretation Guide
 
-* **PC1** typically captures the largest axis of global differentiation (often Africa vs non-Africa)
-* **PC2** separates major continental groups (Europe, East Asia, Americas)
-* **PC3** often reveals finer substructure within continental groups
-* Confidence ellipses show 2.5 standard deviations around each population cluster
-* Your samples shown as **circles**, SGDP reference as **triangles**
+- **PC1** typically captures the largest axis of global differentiation (often Africa vs non-Africa)
+- **PC2** separates major continental groups (Europe, East Asia, Americas)
+- **PC3** often reveals finer substructure within continental groups
+- Confidence ellipses show 2.5 standard deviations around each population cluster
+- Your samples shown as **circles**, SGDP reference as **triangles**
 
 ## Citation
 
 If you use this skill in a publication, please cite:
 
-* Mallick, S. et al. (2016). The Simons Genome Diversity Project. Nature, 538, 201-206.
-* Corpas, M. (2026). ClawBio. https://github.com/ClawBio/ClawBio
+- Mallick, S. et al. (2016). The Simons Genome Diversity Project. Nature, 538, 201-206.
+- Corpas, M. (2026). ClawBio. https://github.com/ClawBio/ClawBio

@@ -1,14 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/gwas-sumstats-harmonize.md
-description: >-
-  Harmonize GWAS summary statistics from any common format (GWAS-Catalog SSF,
-  PLINK 1.9/2, REGENIE, METAL, BOLT, SAIGE) to one canonical table (SNP CHR BP
-  EA NEA EAF BETA SE P N): column detection, BETA/SE/P derivation, QC with drop
-  reasons, and allele alignment to a reference panel, run as a Snakemake
-  workflow.
+description: "Harmonize GWAS summary statistics from any common format (GWAS-Catalog SSF, PLINK 1.9/2, REGENIE, METAL, BOLT, SAIGE) to one canonical table (SNP CHR BP EA NEA EAF BETA SE P N): column detection, BETA/SE/P derivation, QC with drop reasons, and allele alignment to a reference panel, run as a Snakemake workflow."
 ---
-
-# GWAS Summary Statistics Harmonizer&#x20;
+# GWAS Summary Statistics Harmonizer 
 
 > Harmonize GWAS summary statistics from any common format (GWAS-Catalog SSF, PLINK 1.9/2, REGENIE, METAL, BOLT, SAIGE) to one canonical table (SNP CHR BP EA NEA EAF BETA SE P N): column detection, BETA/SE/P derivation, QC with drop reasons, and allele alignment to a reference panel, run as a Snakemake workflow.
 
@@ -32,26 +26,24 @@ You are **GWAS Sumstats Harmonizer**, a specialised ClawBio agent for statistica
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "harmonize / harmonise / standardize these summary statistics"
-* "my sumstats have different column names, make them consistent"
-* "align alleles to the reference", "fix strand flips", "remove palindromic SNPs"
-* "prepare these GWAS results for meta-analysis / LDSC / MR / colocalization / fine-mapping"
-* "convert PLINK2 / REGENIE / METAL output to a standard format"
-* "my file only has odds ratios, I need beta and SE"
+- "harmonize / harmonise / standardize these summary statistics"
+- "my sumstats have different column names, make them consistent"
+- "align alleles to the reference", "fix strand flips", "remove palindromic SNPs"
+- "prepare these GWAS results for meta-analysis / LDSC / MR / colocalization / fine-mapping"
+- "convert PLINK2 / REGENIE / METAL output to a standard format"
+- "my file only has odds ratios, I need beta and SE"
 
 **Do NOT fire when:**
-
-* The user wants to *run* a GWAS from genotypes (route to `gwas-pipeline`)
-* The user wants to look up known associations for a variant (route to `gwas-lookup`)
-* The user needs a genome-build liftover: not done here; liftover first, then harmonize
-* The user wants the meta-analysis itself (harmonize first, then hand off)
+- The user wants to *run* a GWAS from genotypes (route to `gwas-pipeline`)
+- The user wants to look up known associations for a variant (route to `gwas-lookup`)
+- The user needs a genome-build liftover: not done here; liftover first, then harmonize
+- The user wants the meta-analysis itself (harmonize first, then hand off)
 
 ## Why This Exists
 
-* **Without it**: every downstream tool needs hand-written column renaming; swapped alleles silently flip the sign of effects in a meta-analysis; MAF columns get used as effect-allele frequencies; PLINK2's A1 is assumed to be ALT; p-values below 1e-308 become 0 and are dropped.
-* **With it**: one command gives a canonical table per dataset plus a report that counts every derivation and every dropped variant by reason.
-* **Why ClawBio**: deterministic, documented rules (no guessing which allele is the effect allele), and every precaution below comes from real multi-cohort GWAS harmonization failures.
+- **Without it**: every downstream tool needs hand-written column renaming; swapped alleles silently flip the sign of effects in a meta-analysis; MAF columns get used as effect-allele frequencies; PLINK2's A1 is assumed to be ALT; p-values below 1e-308 become 0 and are dropped.
+- **With it**: one command gives a canonical table per dataset plus a report that counts every derivation and every dropped variant by reason.
+- **Why ClawBio**: deterministic, documented rules (no guessing which allele is the effect allele), and every precaution below comes from real multi-cohort GWAS harmonization failures.
 
 ## Core Capabilities
 
@@ -121,9 +113,9 @@ Expected output: five harmonized tables (194-196 variants each) whose aligned BE
 
 ## Example Queries
 
-* "Harmonize these three cohorts' summary statistics before I run METAL"
-* "This REGENIE output needs to go into LDSC, can you standardize it?"
-* "Align my PLINK2 results to the 1000G reference alleles"
+- "Harmonize these three cohorts' summary statistics before I run METAL"
+- "This REGENIE output needs to go into LDSC, can you standardize it?"
+- "Align my PLINK2 results to the 1000G reference alleles"
 
 ## Example Output
 
@@ -166,32 +158,30 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* `pyyaml` >= 6.0; config files (stage scripts are standard-library only)
+- `pyyaml` >= 6.0; config files (stage scripts are standard-library only)
 
 **Optional**:
-
-* `snakemake` >= 8; workflow engine (without it, `--engine auto` runs the same scripts with Python)
+- `snakemake` >= 8; workflow engine (without it, `--engine auto` runs the same scripts with Python)
 
 ## Gotchas
 
-* **MAF is not EAF.** You will want to map a `MAF` column to EAF. Do not: MAF is not tied to the effect allele, so for half the variants it is 1 − EAF. The skill leaves EAF empty and notes it; fill it from a reference instead.
-* **SAIGE's effect allele is Allele2.** You will want to read `Allele1` as the effect allele, as in METAL and BOLT. Do not: SAIGE reports BETA and `AF_Allele2` for Allele2, so that mapping reverses every sign and no reference step can undo it. Detection keys on `AF_Allele2`/`AC_Allele2`; if a SAIGE file has neither, pass `--columns`.
-* **Palindromic SNVs need frequencies, not alleles.** You will want to align A/T and C/G variants like any other. Do not: reverse-strand A/T looks exactly like a forward-strand swap, so allele matching negates BETA. Only EAF vs the reference AF resolves strand; a reference without `AF` drops every palindrome at alignment.
-* **PLINK covariate rows look like variants.** You will want to keep every row of a PLINK `--glm` file. Do not: covariate rows (`TEST` = SEX, PC1, ...) share the variant's CHR:BP and often have a tiny P, so deduplication would keep the covariate. Only `TEST == ADD` is kept.
-* **PLINK2's A1 is not always ALT.** You will want to treat `ALT` as the effect allele. Do not: in PLINK2 `--glm` output the tested allele is `A1`, which can be REF. Swapping on the wrong allele silently reverses the effect direction for those variants.
-* **Filling EAF from a reference must be allele-matched.** You will want to copy the reference AF into missing EAF. Only do it after alignment, when EA is the reference ALT; otherwise the frequency belongs to the other allele for swapped variants.
-* **Same genome build or nothing.** A GRCh37 file against a GRCh38 reference matches almost nothing by position, and every unmatched variant is dropped (or kept unaligned with `--keep-unmatched`). The script warns when over half are unmatched. Pass `--build` to record the build; it is checked against build-labelled columns (`BP_hg19`, `pos_b38`). Confirm the build (for example via a few rsIDs) before trusting alignment, and lift over first if needed.
-* **Tiny p-values.** You will want to `float()` p-values. Values below about 1e-308 become 0 and are then dropped as invalid. The skill keeps them as exact strings; keep that behaviour in any downstream parsing.
-* **Cross-cohort sample overlap is invisible here.** Harmonized files from cohorts that share participants will double-count evidence in a meta-analysis. Check overlap before combining.
-* **λGC on a few hundred variants is not genome-wide inflation.** Report it as a sanity check only; use LDSC for confounding vs polygenicity.
+- **MAF is not EAF.** You will want to map a `MAF` column to EAF. Do not: MAF is not tied to the effect allele, so for half the variants it is 1 − EAF. The skill leaves EAF empty and notes it; fill it from a reference instead.
+- **SAIGE's effect allele is Allele2.** You will want to read `Allele1` as the effect allele, as in METAL and BOLT. Do not: SAIGE reports BETA and `AF_Allele2` for Allele2, so that mapping reverses every sign and no reference step can undo it. Detection keys on `AF_Allele2`/`AC_Allele2`; if a SAIGE file has neither, pass `--columns`.
+- **Palindromic SNVs need frequencies, not alleles.** You will want to align A/T and C/G variants like any other. Do not: reverse-strand A/T looks exactly like a forward-strand swap, so allele matching negates BETA. Only EAF vs the reference AF resolves strand; a reference without `AF` drops every palindrome at alignment.
+- **PLINK covariate rows look like variants.** You will want to keep every row of a PLINK `--glm` file. Do not: covariate rows (`TEST` = SEX, PC1, ...) share the variant's CHR:BP and often have a tiny P, so deduplication would keep the covariate. Only `TEST == ADD` is kept.
+- **PLINK2's A1 is not always ALT.** You will want to treat `ALT` as the effect allele. Do not: in PLINK2 `--glm` output the tested allele is `A1`, which can be REF. Swapping on the wrong allele silently reverses the effect direction for those variants.
+- **Filling EAF from a reference must be allele-matched.** You will want to copy the reference AF into missing EAF. Only do it after alignment, when EA is the reference ALT; otherwise the frequency belongs to the other allele for swapped variants.
+- **Same genome build or nothing.** A GRCh37 file against a GRCh38 reference matches almost nothing by position, and every unmatched variant is dropped (or kept unaligned with `--keep-unmatched`). The script warns when over half are unmatched. Pass `--build` to record the build; it is checked against build-labelled columns (`BP_hg19`, `pos_b38`). Confirm the build (for example via a few rsIDs) before trusting alignment, and lift over first if needed.
+- **Tiny p-values.** You will want to `float()` p-values. Values below about 1e-308 become 0 and are then dropped as invalid. The skill keeps them as exact strings; keep that behaviour in any downstream parsing.
+- **Cross-cohort sample overlap is invisible here.** Harmonized files from cohorts that share participants will double-count evidence in a meta-analysis. Check overlap before combining.
+- **λGC on a few hundred variants is not genome-wide inflation.** Report it as a sanity check only; use LDSC for confounding vs polygenicity.
 
 ## Safety
 
-* **Local-first**: all processing is local; no data leaves the machine.
-* **Disclaimer**: every report includes the ClawBio medical disclaimer.
-* **Audit trail**: config, per-stage logs and summaries, the exact per-stage commands and checksums are kept with every run.
-* **No silent data loss**: every dropped variant is counted under a named reason.
+- **Local-first**: all processing is local; no data leaves the machine.
+- **Disclaimer**: every report includes the ClawBio medical disclaimer.
+- **Audit trail**: config, per-stage logs and summaries, the exact per-stage commands and checksums are kept with every run.
+- **No silent data loss**: every dropped variant is counted under a named reason.
 
 ## Agent Boundary
 
@@ -200,25 +190,23 @@ The agent (LLM) collects files, the reference and any explicit column map, dispa
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: the orchestrator routes here when:
-
-* the input looks like summary statistics (BETA/OR + P columns) and the user wants them combined, cleaned or reformatted
-* a downstream skill needs canonical summary statistics
+- the input looks like summary statistics (BETA/OR + P columns) and the user wants them combined, cleaned or reformatted
+- a downstream skill needs canonical summary statistics
 
 **Chaining partners**:
-
-* `gwas-pipeline`: its REGENIE output is a harmonization input.
-* `mendelian-randomisation`, `fine-mapping`: consume harmonized, allele-aligned tables.
-* `snakemake-bio-scaffold`: the workflow here follows the same config-by-concern layout.
+- `gwas-pipeline`: its REGENIE output is a harmonization input.
+- `mendelian-randomisation`, `fine-mapping`: consume harmonized, allele-aligned tables.
+- `snakemake-bio-scaffold`: the workflow here follows the same config-by-concern layout.
 
 ## Maintenance
 
-* **Review cadence**: quarterly, or when a major GWAS tool changes its output header.
-* **Staleness signals**: new GWAS-Catalog SSF version; a common tool's header not detected (add it to `ALIASES`, with a test).
-* **Deprecation**: archive to `skills/_deprecated/` if superseded by a maintained harmonizer with the same audit trail.
+- **Review cadence**: quarterly, or when a major GWAS tool changes its output header.
+- **Staleness signals**: new GWAS-Catalog SSF version; a common tool's header not detected (add it to `ALIASES`, with a test).
+- **Deprecation**: archive to `skills/_deprecated/` if superseded by a maintained harmonizer with the same audit trail.
 
 ## Citations
 
-* [Hayhurst et al. 2022, GWAS-SSF summary statistics format](https://doi.org/10.1101/2022.07.15.500230); canonical column conventions
-* [Winkler et al. 2014, Quality control and conduct of genome-wide association meta-analyses](https://doi.org/10.1038/nprot.2014.071); allele alignment and QC practice
-* [Hemani et al. 2018, MR-Base / TwoSampleMR harmonisation](https://doi.org/10.7554/eLife.34408); palindromic-SNP handling
-* [Mölder et al. 2021, Sustainable data analysis with Snakemake](https://doi.org/10.12688/f1000research.29032.2); workflow engine
+- [Hayhurst et al. 2022, GWAS-SSF summary statistics format](https://doi.org/10.1101/2022.07.15.500230); canonical column conventions
+- [Winkler et al. 2014, Quality control and conduct of genome-wide association meta-analyses](https://doi.org/10.1038/nprot.2014.071); allele alignment and QC practice
+- [Hemani et al. 2018, MR-Base / TwoSampleMR harmonisation](https://doi.org/10.7554/eLife.34408); palindromic-SNP handling
+- [Mölder et al. 2021, Sustainable data analysis with Snakemake](https://doi.org/10.12688/f1000research.29032.2); workflow engine

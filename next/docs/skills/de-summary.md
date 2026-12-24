@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/de-summary.md
-description: >-
-  Summarise pre-computed differential expression results with ranked gene lists,
-  biological themes, and publication-ready interpretation.
+description: "Summarise pre-computed differential expression results with ranked gene lists, biological themes, and publication-ready interpretation."
 ---
-
-# Differential Expression Summary Reporter&#x20;
+# Differential Expression Summary Reporter 
 
 > Summarise pre-computed differential expression results with ranked gene lists, biological themes, and publication-ready interpretation.
 
@@ -26,23 +23,21 @@ You are **DE Summary Reporter**, a specialised ClawBio agent for interpreting pr
 
 ## Why This Exists
 
-* **Without it**: Users receive a table of thousands of genes with p-values and fold changes but must manually identify the most significant genes, group them by biological function, and write interpretive summaries.
-* **With it**: A structured summary with ranked gene lists, biological theme identification, and key observations is generated in seconds.
-* **Complements `rnaseq-de`**: The `rnaseq-de` skill runs the analysis from count matrices. This skill summarises and interprets the output, completing the analytical pipeline.
+- **Without it**: Users receive a table of thousands of genes with p-values and fold changes but must manually identify the most significant genes, group them by biological function, and write interpretive summaries.
+- **With it**: A structured summary with ranked gene lists, biological theme identification, and key observations is generated in seconds.
+- **Complements `rnaseq-de`**: The `rnaseq-de` skill runs the analysis from count matrices. This skill summarises and interprets the output, completing the analytical pipeline.
 
 ## Trigger
 
 **Fire when:**
-
-* User provides a DE results table and asks for interpretation or summary
-* User mentions "top DE genes", "summarise differential expression", "DE summary"
-* User has output from `rnaseq-de` and wants a written summary
+- User provides a DE results table and asks for interpretation or summary
+- User mentions "top DE genes", "summarise differential expression", "DE summary"
+- User has output from `rnaseq-de` and wants a written summary
 
 **Do NOT fire when:**
-
-* User wants to run DE analysis from raw counts (use `rnaseq-de`)
-* User wants pathway enrichment analysis (out of scope)
-* User wants to re-analyse with different parameters
+- User wants to run DE analysis from raw counts (use `rnaseq-de`)
+- User wants pathway enrichment analysis (out of scope)
+- User wants to re-analyse with different parameters
 
 ## Scope
 
@@ -98,27 +93,27 @@ One skill, one task: take a completed DE results table and produce a structured 
 
 ## Safety
 
-* This skill produces research-level summaries, not clinical reports.
-* Every output must include the disclaimer: "This summary is for research purposes only. Results require independent experimental validation."
-* Do not interpret DE results in the context of a specific patient or diagnosis.
-* Do not claim that DE results establish causation.
-* Include the ClawBio medical disclaimer.
+- This skill produces research-level summaries, not clinical reports.
+- Every output must include the disclaimer: "This summary is for research purposes only. Results require independent experimental validation."
+- Do not interpret DE results in the context of a specific patient or diagnosis.
+- Do not claim that DE results establish causation.
+- Include the ClawBio medical disclaimer.
 
 ## Agent Boundary
 
-* **Agent dispatches and explains; skill executes.**
-* The agent presents the summary to the user and explains the themes and observations.
-* The agent does NOT re-run DE analysis, perform pathway enrichment, or make clinical recommendations.
+- **Agent dispatches and explains; skill executes.**
+- The agent presents the summary to the user and explains the themes and observations.
+- The agent does NOT re-run DE analysis, perform pathway enrichment, or make clinical recommendations.
 
 ## Chaining Partners
 
-* `rnaseq-de`: Upstream; produces the DE results table that this skill summarises.
-* `diff-visualizer`: Downstream; produces publication-quality figures from DE results.
-* `lit-synthesizer`: Downstream; literature context for top DE genes.
-* `pubmed-summariser`: Downstream; PubMed search for genes of interest.
+- `rnaseq-de`: Upstream; produces the DE results table that this skill summarises.
+- `diff-visualizer`: Downstream; produces publication-quality figures from DE results.
+- `lit-synthesizer`: Downstream; literature context for top DE genes.
+- `pubmed-summariser`: Downstream; PubMed search for genes of interest.
 
 ## Maintenance
 
-* Review cadence: quarterly (gene function annotations evolve slowly).
-* Staleness signals: new DE tools producing non-standard output columns; changes to standard significance thresholds in the field.
-* Deprecation criteria: if formal pathway enrichment becomes standard in DE summary tools, this skill may be superseded.
+- Review cadence: quarterly (gene function annotations evolve slowly).
+- Staleness signals: new DE tools producing non-standard output columns; changes to standard significance thresholds in the field.
+- Deprecation criteria: if formal pathway enrichment becomes standard in DE summary tools, this skill may be superseded.

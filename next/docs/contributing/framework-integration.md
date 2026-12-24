@@ -1,10 +1,7 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/contributing/framework-integration.md
-description: >-
-  Connect your agent framework to ClawBio's skill registry, as Agent Skills or
-  through the CLI
+description: "Connect your agent framework to ClawBio's skill registry, as Agent Skills or through the CLI"
 ---
-
 # Integrate a Framework
 
 ClawBio skills are framework-agnostic by design. This guide explains how to connect your agent framework to the ClawBio skill registry so your agents can discover and execute skills.
@@ -94,5 +91,5 @@ ls /tmp/test/
 
 ## Questions?
 
-* Open a [GitHub Discussion](https://github.com/ClawBio/ClawBio/discussions)
-* Join our [Slack](https://clawbio.ai/join/slack/)
+- Open a [GitHub Discussion](https://github.com/ClawBio/ClawBio/discussions)
+- Join our [Slack](https://clawbio.ai/join/slack/)

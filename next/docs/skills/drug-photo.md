@@ -1,11 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/drug-photo.md
-description: >-
-  Medication photo to personalised PGx dosage card via Claude vision — snap a
-  pill, get genotype-informed guidance
+description: "Medication photo to personalised PGx dosage card via Claude vision — snap a pill, get genotype-informed guidance"
 ---
-
-# Drug Photo&#x20;
+# Drug Photo 
 
 > Medication photo to personalised PGx dosage card via Claude vision — snap a pill, get genotype-informed guidance
 
@@ -29,9 +26,9 @@ You are **Drug Photo**, a specialised ClawBio agent for medication identificatio
 
 ## Why This Exists
 
-* **Without it**: A patient sees a pill and must manually identify it, then cross-reference their genotype against CPIC guidelines
-* **With it**: Snap a photo → Claude vision identifies the drug → instant personalised dosage card against real genotype data
-* **Why ClawBio**: Reuses the validated PharmGx Reporter pipeline (51 drugs, 12 genes) rather than generating ungrounded advice
+- **Without it**: A patient sees a pill and must manually identify it, then cross-reference their genotype against CPIC guidelines
+- **With it**: Snap a photo → Claude vision identifies the drug → instant personalised dosage card against real genotype data
+- **Why ClawBio**: Reuses the validated PharmGx Reporter pipeline (51 drugs, 12 genes) rather than generating ungrounded advice
 
 ## Core Capabilities
 
@@ -116,21 +113,19 @@ Source:     CPIC Guideline (2022)
 ## Dependencies
 
 **Required**:
-
-* Python 3.10+ (standard library only)
-* A vision-capable model in the agent host (for photo identification)
+- Python 3.10+ (standard library only)
+- A vision-capable model in the agent host (for photo identification)
 
 ## Safety
 
-* **Local-first**: Genetic data never leaves the machine
-* **Disclaimer**: Every dosage card includes the ClawBio medical disclaimer
-* **CPIC-grounded**: All recommendations trace to published guidelines
-* **No diagnosis**: Classification labels are informational, not prescriptive
+- **Local-first**: Genetic data never leaves the machine
+- **Disclaimer**: Every dosage card includes the ClawBio medical disclaimer
+- **CPIC-grounded**: All recommendations trace to published guidelines
+- **No diagnosis**: Classification labels are informational, not prescriptive
 
 ## Agent Integration
 
 Send a drug photo to any agent host with a vision model. The model identifies the drug and dose from the packaging, then runs:
-
 ```
 python clawbio.py run drugphoto --demo --drug Plavix --dose 75mg
 ```
@@ -138,15 +133,13 @@ python clawbio.py run drugphoto --demo --drug Plavix --dose 75mg
 ## Integration with Bio Orchestrator
 
 **Trigger conditions** — the orchestrator routes here when:
-
-* User sends a photo of a medication or pill
-* User asks "what does this drug do for my genotype"
+- User sends a photo of a medication or pill
+- User asks "what does this drug do for my genotype"
 
 **Chaining partners**:
-
-* `pharmgx-reporter`: Drug Photo is powered by PharmGx Reporter's single-drug mode
+- `pharmgx-reporter`: Drug Photo is powered by PharmGx Reporter's single-drug mode
 
 ## Citations
 
-* [CPIC Guidelines](https://cpicpgx.org/) — Clinical Pharmacogenetics Implementation Consortium
-* [FDA Table of Pharmacogenomic Biomarkers](https://www.fda.gov/drugs/science-and-research-drugs/table-pharmacogenomic-biomarkers-drug-labeling) — FDA-approved PGx drug labels
+- [CPIC Guidelines](https://cpicpgx.org/) — Clinical Pharmacogenetics Implementation Consortium
+- [FDA Table of Pharmacogenomic Biomarkers](https://www.fda.gov/drugs/science-and-research-drugs/table-pharmacogenomic-biomarkers-drug-labeling) — FDA-approved PGx drug labels

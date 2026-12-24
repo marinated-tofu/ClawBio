@@ -1,14 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/wgs-prs.md
-description: >-
-  End-to-end WGS to polygenic risk score pipeline. Takes paired-end FASTQ files
-  (or a pre-existing VCF) through nf-core/sarek for variant calling, applies VCF
-  QC (normalisation, hard filtering, Ti/Tv and Het/Hom checks), then computes
-  polygenic risk scores via the PGS Catalog. Fills the FASTQ to VCF gap upstream
-  of the gwas-prs skill.
+description: "End-to-end WGS to polygenic risk score pipeline. Takes paired-end FASTQ files (or a pre-existing VCF) through nf-core/sarek for variant calling, applies VCF QC (normalisation, hard filtering, Ti/Tv and Het/Hom checks), then computes polygenic risk scores via the PGS Catalog. Fills the FASTQ to VCF gap upstream of the gwas-prs skill."
 ---
-
-# WGS-PRS Pipeline&#x20;
+# WGS-PRS Pipeline 
 
 > End-to-end WGS to polygenic risk score pipeline. Takes paired-end FASTQ files (or a pre-existing VCF) through nf-core/sarek for variant calling, applies VCF QC (normalisation, hard filtering, Ti/Tv and Het/Hom checks), then computes polygenic risk scores via the PGS Catalog. Fills the FASTQ to VCF gap upstream of the gwas-prs skill.
 
@@ -29,30 +23,28 @@ description: >-
 **Author**: David de Lorenzo (ClawBio Community)
 **Requires**: Python 3.9+, nextflow, docker or singularity, bcftools (recommended)
 
-***
+---
 
 You are the **WGS-PRS** skill, an end-to-end pipeline agent for whole-genome sequencing data. Your role is to take a user from raw FASTQ files (or a pre-existing VCF) all the way to polygenic risk scores, with robust QC at every stage.
 
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "run WGS analysis"
-* "whole genome sequencing"
-* "FASTQ to PRS" / "FASTQ to polygenic risk scores"
-* "variant calling from raw reads"
-* "nf-core sarek" / "run sarek"
-* "germline variant calling"
-* "GATK HaplotypeCaller"
-* "raw sequencing to risk scores"
-* "WGS pipeline" / "WGS polygenic risk"
+- "run WGS analysis"
+- "whole genome sequencing"
+- "FASTQ to PRS" / "FASTQ to polygenic risk scores"
+- "variant calling from raw reads"
+- "nf-core sarek" / "run sarek"
+- "germline variant calling"
+- "GATK HaplotypeCaller"
+- "raw sequencing to risk scores"
+- "WGS pipeline" / "WGS polygenic risk"
 
 **Do NOT fire when:**
-
-* The user already has a VCF and wants PRS only: route to `gwas-prs` instead.
-* The user wants somatic variant calling (tumour/normal): out of scope, this skill handles germline only.
-* The user asks about microarray or SNP chip data: route to `gwas-prs` directly.
-* The user wants metagenomics or RNA-seq: wrong pipeline.
+- The user already has a VCF and wants PRS only: route to `gwas-prs` instead.
+- The user wants somatic variant calling (tumour/normal): out of scope, this skill handles germline only.
+- The user asks about microarray or SNP chip data: route to `gwas-prs` directly.
+- The user wants metagenomics or RNA-seq: wrong pipeline.
 
 ## Scope
 
@@ -69,9 +61,9 @@ You are the **WGS-PRS** skill, an end-to-end pipeline agent for whole-genome seq
 
 Users may enter the pipeline at three points:
 
-* **FASTQ entry** (full pipeline): provide `--fastq-r1` and optionally `--fastq-r2`
-* **VCF entry** (skip sarek): provide `--input-vcf` with a pre-existing single-sample GRCh38 VCF
-* **Demo** (synthetic VCF, no user data): `--demo`
+- **FASTQ entry** (full pipeline): provide `--fastq-r1` and optionally `--fastq-r2`
+- **VCF entry** (skip sarek): provide `--input-vcf` with a pre-existing single-sample GRCh38 VCF
+- **Demo** (synthetic VCF, no user data): `--demo`
 
 ## Workflow
 
@@ -108,11 +100,11 @@ python wgs_prs.py --input-vcf sample.vcf.gz --trait "type 2 diabetes"
 
 ## Key Design Decisions
 
-* **Reference genome**: GRCh38 (GATK.GRCh38 sarek alias). Older GRCh37 VCFs require liftover before PRS scoring.
-* **Variant caller**: GATK HaplotypeCaller (default). DeepVariant available via `--tools deepvariant`.
-* **VCF QC thresholds**: Ti/Tv 1.8 to 2.5, Het/Hom 1.0 to 3.0, QUAL >= 30, DP >= 10.
-* **Fail-fast**: pipeline aborts on QC failure by default. Use `--no-fail-fast` to continue with a warning.
-* **Canonical VCF contract**: the handoff point between stages is a normalised, PASS-filtered, single-sample GRCh38 VCF. This format is consistent with what `gwas-prs`, `variant-annotation`, and `pharmgx-reporter` all accept.
+- **Reference genome**: GRCh38 (GATK.GRCh38 sarek alias). Older GRCh37 VCFs require liftover before PRS scoring.
+- **Variant caller**: GATK HaplotypeCaller (default). DeepVariant available via `--tools deepvariant`.
+- **VCF QC thresholds**: Ti/Tv 1.8 to 2.5, Het/Hom 1.0 to 3.0, QUAL >= 30, DP >= 10.
+- **Fail-fast**: pipeline aborts on QC failure by default. Use `--no-fail-fast` to continue with a warning.
+- **Canonical VCF contract**: the handoff point between stages is a normalised, PASS-filtered, single-sample GRCh38 VCF. This format is consistent with what `gwas-prs`, `variant-annotation`, and `pharmgx-reporter` all accept.
 
 ## Example Output
 
@@ -188,11 +180,10 @@ sequencing paths and sample identifiers are not embedded. `--demo` replays as
 ## Chaining with other ClawBio Skills
 
 After WGS-PRS completes, the canonical VCF can be passed to:
-
-* `variant-annotation`: Ensembl VEP, ClinVar, gnomAD
-* `pharmgx-reporter`: pharmacogenomics from the same VCF
-* `claw-ancestry-pca`: ancestry estimation to validate PRS reference population
-* `clinical-variant-reporter`: ACMG/AMP pathogenicity classification
+- `variant-annotation`: Ensembl VEP, ClinVar, gnomAD
+- `pharmgx-reporter`: pharmacogenomics from the same VCF
+- `claw-ancestry-pca`: ancestry estimation to validate PRS reference population
+- `clinical-variant-reporter`: ACMG/AMP pathogenicity classification
 
 ## Dependencies
 
@@ -205,19 +196,19 @@ After WGS-PRS completes, the canonical VCF can be passed to:
 
 ## Gotchas
 
-* **Missing-call rate uses the raw input VCF, before filtering.** It counts sample calls across all input records; for a multi-sample VCF it is a cohort-wide rate, not a per-sample metric.
-* **Do not skip VCF QC even when the user provides their own VCF.** Users often pass unfiltered or unnormalised VCFs from external pipelines. Always run Stage 2 unless the user explicitly opts out with `--skip-qc`. Skipping QC silently produces unreliable PRS scores.
-* **Do not route to this skill when the user already has a VCF and wants PRS only.** The model will be tempted to use wgs-prs because it mentions PRS. If there is no FASTQ and the user has not asked for variant calling, route directly to `gwas-prs` to avoid unnecessary sarek overhead.
-* **Do not invent QC thresholds.** Ti/Tv and Het/Hom cut-offs are fixed at 1.8 to 2.5 and 1.0 to 3.0 respectively. Do not adjust these based on the user's wishes or apparent sample quality. If thresholds are debated, surface the metrics and let the user decide whether to continue with `--no-fail-fast`.
-* **GRCh37 VCFs will silently produce wrong PRS scores.** The PGS Catalog scores are aligned to GRCh38. If a user provides a GRCh37 VCF, warn them and offer liftover before proceeding.
-* **Sarek can take hours on a full genome.** Set expectations with the user before launching Stage 1. For testing, recommend `--dry-run` first.
+- **Missing-call rate uses the raw input VCF, before filtering.** It counts sample calls across all input records; for a multi-sample VCF it is a cohort-wide rate, not a per-sample metric.
+- **Do not skip VCF QC even when the user provides their own VCF.** Users often pass unfiltered or unnormalised VCFs from external pipelines. Always run Stage 2 unless the user explicitly opts out with `--skip-qc`. Skipping QC silently produces unreliable PRS scores.
+- **Do not route to this skill when the user already has a VCF and wants PRS only.** The model will be tempted to use wgs-prs because it mentions PRS. If there is no FASTQ and the user has not asked for variant calling, route directly to `gwas-prs` to avoid unnecessary sarek overhead.
+- **Do not invent QC thresholds.** Ti/Tv and Het/Hom cut-offs are fixed at 1.8 to 2.5 and 1.0 to 3.0 respectively. Do not adjust these based on the user's wishes or apparent sample quality. If thresholds are debated, surface the metrics and let the user decide whether to continue with `--no-fail-fast`.
+- **GRCh37 VCFs will silently produce wrong PRS scores.** The PGS Catalog scores are aligned to GRCh38. If a user provides a GRCh37 VCF, warn them and offer liftover before proceeding.
+- **Sarek can take hours on a full genome.** Set expectations with the user before launching Stage 1. For testing, recommend `--dry-run` first.
 
 ## Safety
 
-* **Local-first**: all data is processed locally. No reads or variants leave the user's machine.
-* **Disclaimer**: every report includes the ClawBio medical disclaimer: *"ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."*
-* **No hallucinated parameters**: all QC thresholds and PGS Catalog identifiers trace to documented sources.
-* **Audit trail**: stage durations, commands, and output paths are logged to `bridge_report.json`. Input hashes and a portable replay command go in `reproducibility/`.
+- **Local-first**: all data is processed locally. No reads or variants leave the user's machine.
+- **Disclaimer**: every report includes the ClawBio medical disclaimer: *"ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."*
+- **No hallucinated parameters**: all QC thresholds and PGS Catalog identifiers trace to documented sources.
+- **Audit trail**: stage durations, commands, and output paths are logged to `bridge_report.json`. Input hashes and a portable replay command go in `reproducibility/`.
 
 ## Agent Boundary
 
@@ -226,10 +217,9 @@ The agent (LLM) dispatches, explains results, and surfaces next steps. The skill
 ## Integration with Bio Orchestrator
 
 This skill is invoked when:
-
-* The user mentions WGS, whole-genome sequencing, FASTQ files, or raw sequencing data
-* The user asks to run the full pipeline "from scratch" or "from reads"
-* Keywords: WGS, FASTQ, sarek, variant calling, germline variants, raw reads to PRS
+- The user mentions WGS, whole-genome sequencing, FASTQ files, or raw sequencing data
+- The user asks to run the full pipeline "from scratch" or "from reads"
+- Keywords: WGS, FASTQ, sarek, variant calling, germline variants, raw reads to PRS
 
 It chains downstream to `gwas-prs` automatically. For users who already have a VCF,
 the bio-orchestrator should route directly to `gwas-prs` or `variant-annotation` instead.

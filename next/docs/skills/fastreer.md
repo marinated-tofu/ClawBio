@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/fastreer.md
-description: >-
-  Phylogenetic distance matrices and trees from VCF or FASTA data using the
-  fastreeR hybrid Java/Python toolkit (VCF2TREE, VCF2DIST, DIST2TREE,
-  FASTA2DIST).
+description: "Phylogenetic distance matrices and trees from VCF or FASTA data using the fastreeR hybrid Java/Python toolkit (VCF2TREE, VCF2DIST, DIST2TREE, FASTA2DIST)."
 ---
-
-# fastreeR&#x20;
+# fastreeR 
 
 > Phylogenetic distance matrices and trees from VCF or FASTA data using the fastreeR hybrid Java/Python toolkit (VCF2TREE, VCF2DIST, DIST2TREE, FASTA2DIST).
 
@@ -32,34 +28,32 @@ distance matrices and trees from genomic VCF or FASTA data using the
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "build a phylogenetic tree from my VCF"
-* "compute a distance matrix from variants"
-* "VCF2TREE", "VCF2DIST", "DIST2TREE", "FASTA2DIST"
-* "fastreer" or "fastreeR"
-* "how similar are my samples genetically"
-* "genomic distance between samples"
-* "population tree from VCF"
-* "k-mer distance from FASTA"
-* "hierarchical clustering of samples"
-* "cosine distance from genotypes"
-* "sample distance matrix"
+- "build a phylogenetic tree from my VCF"
+- "compute a distance matrix from variants"
+- "VCF2TREE", "VCF2DIST", "DIST2TREE", "FASTA2DIST"
+- "fastreer" or "fastreeR"
+- "how similar are my samples genetically"
+- "genomic distance between samples"
+- "population tree from VCF"
+- "k-mer distance from FASTA"
+- "hierarchical clustering of samples"
+- "cosine distance from genotypes"
+- "sample distance matrix"
 
 **Do NOT fire when:**
-
-* The user wants population genetics statistics (π, Tajima's D, Fst) → route to `dnasp`
-* The user wants protein structure prediction → route to `struct-predictor`
-* The user wants alignment (not tree building) → use `seq-wrangler`
-* The user wants ancestry/PCA decomposition → route to `claw-ancestry-pca`
-* The user wants variant annotation → route to `variant-annotation`
+- The user wants population genetics statistics (π, Tajima's D, Fst) → route to `dnasp`
+- The user wants protein structure prediction → route to `struct-predictor`
+- The user wants alignment (not tree building) → use `seq-wrangler`
+- The user wants ancestry/PCA decomposition → route to `claw-ancestry-pca`
+- The user wants variant annotation → route to `variant-annotation`
 
 ## Why This Exists
 
-* **Without it**: Building phylogenetic trees from VCF requires awkward conversion steps
+- **Without it**: Building phylogenetic trees from VCF requires awkward conversion steps
   (VCF → PLINK → distance matrix → external tree software) with no unified output.
-* **With it**: One command converts a VCF or FASTA directly to a Newick tree or
+- **With it**: One command converts a VCF or FASTA directly to a Newick tree or
   PHYLIP distance matrix, with optional bootstrap support and windowed analysis.
-* **Why ClawBio**: fastreeR is purpose-built for large population VCFs; it streams
+- **Why ClawBio**: fastreeR is purpose-built for large population VCFs; it streams
   data in O(n_samples²) RAM rather than loading everything into memory.
 
 ## Core Capabilities
@@ -91,19 +85,18 @@ When the user provides a VCF or FASTA:
 
 1. **Validate**: Confirm input file exists; detect format from extension; check Java 11+ is installed
 2. **Select command**:
-   * VCF + want tree → `VCF2TREE`
-   * VCF + want distances only → `VCF2DIST`
-   * Distance matrix + want tree → `DIST2TREE`
-   * FASTA + want k-mer distances → `FASTA2DIST`
+   - VCF + want tree → `VCF2TREE`
+   - VCF + want distances only → `VCF2DIST`
+   - Distance matrix + want tree → `DIST2TREE`
+   - FASTA + want k-mer distances → `FASTA2DIST`
 3. **Run fastreeR**: Invoke via `fastreer.py` with appropriate flags (threads, mem, bootstrap)
 4. **Generate outputs**: Write `tree.nwk` or `distances.dist`, `report.md`, `result.json`,
    and reproducibility bundle
 5. **Explain**: Summarise the tree topology or distance range; note any bootstrap support
 
 **Freedom levels:**
-
-* Steps 1–3 (execution): prescriptive; exact flags must be used
-* Step 5 (interpretation): flexible; reason from the Newick or distance values
+- Steps 1–3 (execution): prescriptive; exact flags must be used
+- Step 5 (interpretation): flexible; reason from the Newick or distance values
 
 ## CLI Reference
 
@@ -169,19 +162,18 @@ is generated to illustrate the expected format.
 3. Emit PHYLIP matrix.
 
 **Key parameters**:
-
-* `--threads`: parallelism for distance computation (default: 1)
-* `--mem`: JVM heap in MB (default: 256; increase for >500 samples)
-* `--bootstrap`: streaming bootstrap replicates from VCF (VCF2TREE only)
-* `--kmer`: k-mer size for FASTA2DIST (default: 4; range 3–8 typical)
+- `--threads`: parallelism for distance computation (default: 1)
+- `--mem`: JVM heap in MB (default: 256; increase for >500 samples)
+- `--bootstrap`: streaming bootstrap replicates from VCF (VCF2TREE only)
+- `--kmer`: k-mer size for FASTA2DIST (default: 4; range 3–8 typical)
 
 ## Example Queries
 
-* "Build a phylogenetic tree from my population VCF"
-* "Compute a distance matrix between my 200 samples using VCF2DIST"
-* "Run fastreer on sequences.fasta with k=5"
-* "Show me how similar my samples are genetically"
-* "Use DIST2TREE to convert my distance matrix to a Newick tree"
+- "Build a phylogenetic tree from my population VCF"
+- "Compute a distance matrix between my 200 samples using VCF2DIST"
+- "Run fastreer on sequences.fasta with k=5"
+- "Show me how similar my samples are genetically"
+- "Use DIST2TREE to convert my distance matrix to a Newick tree"
 
 ## Example Output
 
@@ -230,47 +222,45 @@ output_directory/
 ## Dependencies
 
 **Required**:
-
-* `fastreer >= 2.2.0` (install with `pip install fastreer`)
-* **Java 11+**: the Python package wraps a Java backend; install via
+- `fastreer >= 2.2.0` (install with `pip install fastreer`)
+- **Java 11+**: the Python package wraps a Java backend; install via
   `sudo apt install default-jre` (Linux) or `brew install openjdk@17` (macOS)
 
 **Optional**:
-
-* `matplotlib`, for tree/heatmap visualisation in future versions
+- `matplotlib`, for tree/heatmap visualisation in future versions
 
 ## Gotchas
 
-* **Java version check**: The model may assume Python alone is sufficient. It is not.
+- **Java version check**: The model may assume Python alone is sufficient. It is not.
   fastreeR's core is a Java application. Always check Java 11+ is present before
   running; emit a clear error if missing, not a cryptic JVM crash.
 
-* **VCF must have sample columns**: Variant-only VCFs (no FORMAT/GT fields, no sample
+- **VCF must have sample columns**: Variant-only VCFs (no FORMAT/GT fields, no sample
   columns) will silently fail or produce empty output. Validate that `#CHROM` line
   has columns beyond FORMAT (i.e., at least one sample name).
 
-* **JVM heap for large datasets**: The default `--mem 256` is insufficient for >500
+- **JVM heap for large datasets**: The default `--mem 256` is insufficient for >500
   samples. Rule of thumb: `4 × n_samples² × n_threads / 1e6` MB. For 1000 samples
   with 8 threads: ~32 GB. Document this prominently or auto-compute a suggested value.
 
-* **Windowed output is multi-block**: `--window-bp` produces a single file containing
+- **Windowed output is multi-block**: `--window-bp` produces a single file containing
   multiple concatenated PHYLIP matrices or Newick trees separated by comment lines.
   Do not attempt to parse it as a single matrix.
 
-* **VCF2EMB is not included**: The embedding command requires downloading a 500MB
+- **VCF2EMB is not included**: The embedding command requires downloading a 500MB
   BioFM language model. It is intentionally excluded from v0.1.0. If the user asks
   for variant embeddings, explain the requirement and the manual install steps.
 
-* **Compressed VCF via stdin**: Piping `zcat input.vcf.gz | fastreer VCF2TREE -i -`
+- **Compressed VCF via stdin**: Piping `zcat input.vcf.gz | fastreer VCF2TREE -i -`
   works but the `-` stdin mode requires fastreeR ≥ 2.1.0 and may not stream on
   Windows. Use `-i input.vcf.gz` directly for portability.
 
 ## Safety
 
-* **Local-first**: All computation is local. No genomic data is sent externally.
-* **Disclaimer**: Every report includes the ClawBio medical disclaimer.
-* **Audit trail**: `reproducibility/commands.sh` records the exact command run.
-* **No hallucinated science**: All distance formulas trace to fastreeR source and cited papers.
+- **Local-first**: All computation is local. No genomic data is sent externally.
+- **Disclaimer**: Every report includes the ClawBio medical disclaimer.
+- **Audit trail**: `reproducibility/commands.sh` records the exact command run.
+- **No hallucinated science**: All distance formulas trace to fastreeR source and cited papers.
 
 ## Agent Boundary
 
@@ -281,17 +271,15 @@ distance values, or bootstrap support figures; all must come from fastreeR outpu
 ## Integration with Bio Orchestrator
 
 **Trigger conditions**: the orchestrator routes here when:
-
-* User provides a VCF and asks for tree/distance/phylogenetics
-* User mentions `fastreer`, `fastreeR`, `VCF2TREE`, `VCF2DIST`, `FASTA2DIST`
-* User asks "how similar are my samples" with a VCF or FASTA
+- User provides a VCF and asks for tree/distance/phylogenetics
+- User mentions `fastreer`, `fastreeR`, `VCF2TREE`, `VCF2DIST`, `FASTA2DIST`
+- User asks "how similar are my samples" with a VCF or FASTA
 
 **Chaining partners**:
-
-* `dnasp`: Run DnaSP population statistics on the same VCF, then fastreeR for tree
-* `variant-annotation`: Annotate variants first, then build a tree to visualise population structure
-* `claw-ancestry-pca`: use PCA for admixture and fastreeR for hierarchical clustering; the two provide complementary views of population structure
-* `seq-wrangler`: Align sequences first (seq-wrangler), then compute FASTA2DIST tree
+- `dnasp`: Run DnaSP population statistics on the same VCF, then fastreeR for tree
+- `variant-annotation`: Annotate variants first, then build a tree to visualise population structure
+- `claw-ancestry-pca`: use PCA for admixture and fastreeR for hierarchical clustering; the two provide complementary views of population structure
+- `seq-wrangler`: Align sequences first (seq-wrangler), then compute FASTA2DIST tree
 
 **Licence (GPL-3.0)**: chaining is aggregation, not a combined work. The CLI
 runs `fastreer.py` as a separate process, it runs the `fastreeR` binary the same
@@ -301,14 +289,14 @@ excluded from the MIT wheel (`hatch_build.py`).
 
 ## Maintenance
 
-* **Review cadence**: Check for new fastreeR releases quarterly (PyPI: `pip index versions fastreer`)
-* **Staleness signals**: New fastreeR CLI flags not exposed; VCF2EMB added to scope
-* **Deprecation**: Archive to `skills/_deprecated/` if fastreeR is superseded or unmaintained
+- **Review cadence**: Check for new fastreeR releases quarterly (PyPI: `pip index versions fastreer`)
+- **Staleness signals**: New fastreeR CLI flags not exposed; VCF2EMB added to scope
+- **Deprecation**: Archive to `skills/_deprecated/` if fastreeR is superseded or unmaintained
 
 ## Citations
 
-* [fastreeR GitHub](https://github.com/gkanogiannis/fastreeR): source code, documentation, and Docker image
-* [fastreeR PyPI](https://pypi.org/project/fastreer/): Python package
-* [fastreeR Bioconductor](https://bioconductor.org/packages/fastreeR/): R/Bioconductor package
-* Gkanogiannis A (2016) A scalable assembly-free variable selection algorithm for biomarker discovery from metagenomes. *BMC Bioinformatics* 17, 311. https://doi.org/10.1186/s12859-016-1186-3
-* Reinert G et al. (2009) Alignment-free sequence comparison (I): statistics and power. *J Comput Biol* 16(12):1615-34. D2S k-mer statistic used in FASTA2DIST.
+- [fastreeR GitHub](https://github.com/gkanogiannis/fastreeR): source code, documentation, and Docker image
+- [fastreeR PyPI](https://pypi.org/project/fastreer/): Python package
+- [fastreeR Bioconductor](https://bioconductor.org/packages/fastreeR/): R/Bioconductor package
+- Gkanogiannis A (2016) A scalable assembly-free variable selection algorithm for biomarker discovery from metagenomes. *BMC Bioinformatics* 17, 311. https://doi.org/10.1186/s12859-016-1186-3
+- Reinert G et al. (2009) Alignment-free sequence comparison (I): statistics and power. *J Comput Biol* 16(12):1615-34. D2S k-mer statistic used in FASTA2DIST.

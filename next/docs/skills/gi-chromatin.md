@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/gi-chromatin.md
-description: >-
-  Predict chromatin state — histone marks, DNase, TF binding — across 919 tracks
-  (DeepSEA-style) for DNA sequences, via the hosted Genomic Intelligence
-  /v1/tasks/chromatin/predict API.
+description: "Predict chromatin state — histone marks, DNase, TF binding — across 919 tracks (DeepSEA-style) for DNA sequences, via the hosted Genomic Intelligence /v1/tasks/chromatin/predict API."
 ---
-
-# gi-chromatin&#x20;
+# gi-chromatin 
 
 > Predict chromatin state — histone marks, DNase, TF binding — across 919 tracks (DeepSEA-style) for DNA sequences, via the hosted Genomic Intelligence /v1/tasks/chromatin/predict API.
 
@@ -31,24 +27,22 @@ You are **gi-chromatin**, a ClawBio agent that calls the **Genomic Intelligence*
 ## Trigger
 
 **Fire this skill when the user says any of:**
-
-* "predict chromatin state for this sequence"
-* "histone mark prediction", "DNase prediction", "ATAC prediction"
-* "TF binding prediction"
-* "DeepSEA"
-* "gi-chromatin", "predict epigenome"
-* "is this region accessible?"
+- "predict chromatin state for this sequence"
+- "histone mark prediction", "DNase prediction", "ATAC prediction"
+- "TF binding prediction"
+- "DeepSEA"
+- "gi-chromatin", "predict epigenome"
+- "is this region accessible?"
 
 **Do NOT fire when:**
-
-* The user asks specifically about enhancer activity → `gi-enhancer`
-* The user asks for promoter prediction → `gi-promoter`
+- The user asks specifically about enhancer activity → `gi-enhancer`
+- The user asks for promoter prediction → `gi-promoter`
 
 ## Why This Exists
 
-* **Without it**: Running DeepSEA / similar locally needs custom torch envs + weight wrangling.
-* **With it**: One CLI call → 919 track predictions per window, in seconds.
-* **Why ClawBio**: Hosted G0 DeepSEA inference plus ClawBio reproducibility and chaining.
+- **Without it**: Running DeepSEA / similar locally needs custom torch envs + weight wrangling.
+- **With it**: One CLI call → 919 track predictions per window, in seconds.
+- **Why ClawBio**: Hosted G0 DeepSEA inference plus ClawBio reproducibility and chaining.
 
 ## API Backed
 
@@ -106,12 +100,12 @@ Bundled fixture is an active-promoter region from chr19. Expect dense annotation
 
 ## Gotchas
 
-* **Big response.** 919 tracks × N windows → multi-MB `result.json`. The report.md summarizes; mine `result.json` programmatically for specific tracks.
-* **Track labels are in the response.** Do not hardcode track indices — read the names from `data.tracks`.
-* **Length bounds are 200–500,000 bp**, published as `minLength` / `maxLength` on `ChromatinPredictRequest` and counted after whitespace is stripped. Both ends are a `422 validation_failed` (over-max is *not* a 413 — 413 is the separate 16 MiB raw-body cap). The skill rejects either locally before spending a request.
-* **200 bp is admission control, not regime.** The model's context window is 1,000 bp (`bio_spec.context_window_bp` on `GET /v1/tasks/chromatin/models`), so 200–999 bp is accepted and scored — against a window padded out to 1,000 bp. The skill warns when you are under it.
-* **Pre-windowing is unnecessary** — the API windows and strides internally.
-* **Hackathon key is shared** — `GI_API_KEY` for heavier use.
+- **Big response.** 919 tracks × N windows → multi-MB `result.json`. The report.md summarizes; mine `result.json` programmatically for specific tracks.
+- **Track labels are in the response.** Do not hardcode track indices — read the names from `data.tracks`.
+- **Length bounds are 200–500,000 bp**, published as `minLength` / `maxLength` on `ChromatinPredictRequest` and counted after whitespace is stripped. Both ends are a `422 validation_failed` (over-max is *not* a 413 — 413 is the separate 16 MiB raw-body cap). The skill rejects either locally before spending a request.
+- **200 bp is admission control, not regime.** The model's context window is 1,000 bp (`bio_spec.context_window_bp` on `GET /v1/tasks/chromatin/models`), so 200–999 bp is accepted and scored — against a window padded out to 1,000 bp. The skill warns when you are under it.
+- **Pre-windowing is unnecessary** — the API windows and strides internally.
+- **Hackathon key is shared** — `GI_API_KEY` for heavier use.
 
 ## Output Structure
 

@@ -1,30 +1,27 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/apm.md
-description: >-
-  Dependency manager for AI context — declare, version, and inject context
-  modules automatically.
+description: "Dependency manager for AI context — declare, version, and inject context modules automatically."
 ---
-
 # Agent Package Manager (APM)
 
-&#x20;
+ 
 
 APM is a dependency manager for AI agent context, built by Microsoft. Think **npm or pip, but for prompts, instructions, and agent configurations**.
 
-***
+---
 
 ## The Problem
 
 Without APM, teams end up with:
 
-* **Ad-hoc prompting** — everyone writes their own system prompts, results vary wildly
-* **Manual sharing** — "copy this YAML into `~/.opencode/skills/`" doesn't scale
-* **Vendor lock-in** — a set of rules written for Claude Code won't work in Copilot or Cursor
-* **No versioning** — when a shared prompt improves, everyone has to re-copy it
+- **Ad-hoc prompting** — everyone writes their own system prompts, results vary wildly
+- **Manual sharing** — "copy this YAML into `~/.opencode/skills/`" doesn't scale
+- **Vendor lock-in** — a set of rules written for Claude Code won't work in Copilot or Cursor
+- **No versioning** — when a shared prompt improves, everyone has to re-copy it
 
 APM solves this with a single manifest file (`apm.yml`) that declares what context your project depends on, and a compile step that generates the right config files for whichever AI tool you use.
 
-***
+---
 
 ## How It Works
 
@@ -39,12 +36,12 @@ AGENTS.md + CLAUDE.md    <- auto-generated config for each AI tool
 1. **`apm.yml`** — your manifest. Lists packages (prompts, skills, instructions) your project needs.
 2. **`apm install`** — pulls packages from GitHub into `apm_modules/`.
 3. **`apm compile`** — scans your project and installed packages, then generates optimised context files:
-   * `AGENTS.md` for GitHub Copilot, Cursor, Codex, Gemini
-   * `CLAUDE.md` for Claude Code
+   - `AGENTS.md` for GitHub Copilot, Cursor, Codex, Gemini
+   - `CLAUDE.md` for Claude Code
 
 The compile step deduplicates, orders by proximity, and strips irrelevant context so you're not wasting tokens.
 
-***
+---
 
 ## Install APM
 
@@ -65,7 +62,7 @@ Verify:
 apm --version
 ```
 
-***
+---
 
 ## Initialise a Project
 
@@ -76,11 +73,11 @@ apm init
 
 This creates:
 
-* `apm.yml` — your manifest
-* `SKILL.md` — describes your package if you want to share it
-* `.apm/` — directory for instructions, prompts, and agent definitions
+- `apm.yml` — your manifest
+- `SKILL.md` — describes your package if you want to share it
+- `.apm/` — directory for instructions, prompts, and agent definitions
 
-***
+---
 
 ## The `apm.yml` Manifest
 
@@ -119,7 +116,7 @@ dependencies:
     - microsoft/azure-devops-mcp # MCP server from GitHub registry
 ```
 
-***
+---
 
 ## Compile and Use
 
@@ -137,7 +134,7 @@ Auto-detection logic: if your project has a `.claude/` folder, it generates `CLA
 
 After compiling, your AI tool picks up the generated file automatically — Claude Code reads `CLAUDE.md` on every session start, Copilot reads `AGENTS.md`.
 
-***
+---
 
 ## Writing Reusable Prompts
 
@@ -168,7 +165,7 @@ Run it:
 apm run deseq --param dataset_path="counts.csv" --param condition_column="treatment"
 ```
 
-***
+---
 
 ## Writing Instructions
 
@@ -188,7 +185,7 @@ Instructions are project-wide rules that get compiled into your context files. S
 
 These get folded into `CLAUDE.md` / `AGENTS.md` at compile time, so every AI tool in your project sees the same rules.
 
-***
+---
 
 ## Useful Commands
 
@@ -201,16 +198,16 @@ apm mcp search "genomics"  # search MCP server registry
 apm preview prompt.md      # render a prompt without executing
 ```
 
-***
+---
 
 ## Making Your Project APM-Compatible
 
 Any Git repo becomes an APM package by adding one of:
 
-* `apm.yml` — full APM package
-* `SKILL.md` — lightweight skill package (no `apm.yml` needed)
+- `apm.yml` — full APM package
+- `SKILL.md` — lightweight skill package (no `apm.yml` needed)
 
-***
+---
 
 ## APM + What You Already Know
 
@@ -221,13 +218,13 @@ Any Git repo becomes an APM package by adding one of:
 | Sharing agents via "copy this file" | Publish as Git repo, `apm install owner/repo`    |
 | `PLAN.md` session handoff           | Still manual — APM handles context, not workflow |
 
-APM doesn't replace your workflow — it manages the **context** that feeds into it. Your `PLAN.md` and `/compact` habits all still apply. APM just makes the *rules, skills, and instructions* portable and versioned.
+APM doesn't replace your workflow — it manages the **context** that feeds into it. Your `PLAN.md` and `/compact` habits all still apply. APM just makes the _rules, skills, and instructions_ portable and versioned.
 
-***
+---
 
 ## Further Reading
 
-* [microsoft/apm on GitHub](https://github.com/microsoft/apm) — source and full documentation
-* [APM Manifesto](https://github.com/microsoft/apm/blob/main/MANIFESTO.md) — design philosophy
-* [awesome-copilot](https://github.com/github/awesome-copilot) — community prompts and skills
-* [Making Agents](/tutorials/making-agents) — custom agent configs guide
+- [microsoft/apm on GitHub](https://github.com/microsoft/apm) — source and full documentation
+- [APM Manifesto](https://github.com/microsoft/apm/blob/main/MANIFESTO.md) — design philosophy
+- [awesome-copilot](https://github.com/github/awesome-copilot) — community prompts and skills
+- [Making Agents](/tutorials/making-agents) — custom agent configs guide

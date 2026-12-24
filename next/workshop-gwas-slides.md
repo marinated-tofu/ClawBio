@@ -1,9 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/workshop-gwas-slides.md
-description: Slides for the ClawBio agentic GWAS workshop.
+description: "Slides for the ClawBio agentic GWAS workshop."
 ---
-
-Agentic GWAS
+Agentic <em>GWAS</em>
 
 ## Where we are
 
@@ -11,22 +10,38 @@ In the previous session you annotated a single genome and found clinically relev
 
 **Now we scale up.** GWAS looks across thousands of genomes to find variants associated with disease at the population level.
 
+<div class="callout">
+
 **This session:** ~10 min slides, then ~20 min hands-on in Google Colab. By the end you will have queried nine GWAS databases, computed a polygenic risk score, and fine-mapped a locus to identify causal variants.
+
+</div>
 
 ## Learning objectives
 
-1. Explain what a **GWAS** is and what summary statistics contain
-2. Query **nine federated databases** for variant associations in seconds
-3. Calculate **polygenic risk scores** from published PGS Catalog scores
-4. Apply **SuSiE fine-mapping** to identify credible sets of causal variants
-5. Recognise **cross-ancestry gaps** in GWAS representation
-6. Run all three analyses in **Google Colab** with zero infrastructure
+1.  Explain what a **GWAS** is and what summary statistics contain
+2.  Query **nine federated databases** for variant associations in seconds
+3.  Calculate **polygenic risk scores** from published PGS Catalog scores
+4.  Apply **SuSiE fine-mapping** to identify credible sets of causal variants
+5.  Recognise **cross-ancestry gaps** in GWAS representation
+6.  Run all three analyses in **Google Colab** with zero infrastructure
 
-What is a GWAS?
+What is a <em>GWAS</em>?
 
 ## GWAS in one slide
 
-Test every variant in the genome for association with a trait across thousands of people. {.big .bright}
+Test every variant in the genome for association with a trait across thousands of people.
+
+<div class="stats u-mt-1p5rem">
+
+<div class="stat"><span class="num">6,000+</span><span class="label">published GWAS</span></div>
+
+<div class="stat"><span class="num">500M+</span><span class="label">participants (cumulative)</span></div>
+
+<div class="stat"><span class="num">90,000+</span><span class="label">trait associations</span></div>
+
+<div class="stat"><span class="num u-c-danger">86%</span><span class="label">European ancestry</span></div>
+
+</div>
 
 The last number is the problem. Most GWAS findings may not transfer to non-European populations.
 
@@ -39,26 +54,56 @@ Published GWAS release **summary statistics**: per-variant results without indiv
 | `rsid` | Variant identifier                   | rs7903146              |
 | `beta` | Effect size (log-odds or per-allele) | 0.31                   |
 | `se`   | Standard error of beta               | 0.02                   |
-| `p`    | P-value for association              | 5.2 x 10-38 |
+| `p`    | P-value for association              | 5.2 x 10<sup>-38</sup> |
 | `MAF`  | Minor allele frequency               | 0.28                   |
+
+<div class="callout">
 
 **Key insight:** Summary statistics are public, free, and enough to run PRS, meta-analysis, and fine-mapping. No HPC. No data access agreements. No individual-level data.
 
-Three skills, one pipeline
+</div>
+
+Three skills, <em>one pipeline</em>
 
 ## The GWAS pipeline
+
+<div class="pipeline">
+
+<div class="pipeline-step active-step">GWAS Lookup</div>
+
+<div class="pipeline-step active-step">PRS Calculator</div>
+
+<div class="pipeline-step active-step">Fine-Mapping</div>
+
+</div>
+
+<div class="card-grid three u-mt-1p5rem">
+
+<div class="card">
 
 ### GWAS Lookup
 
 Query 9 databases in parallel for a single variant: GWAS Catalog, Open Targets, UKB, FinnGen, Biobank Japan, GTEx, eQTL Catalogue.
 
+</div>
+
+<div class="card">
+
 ### PRS Calculator
 
 Compute polygenic risk scores from 23andMe or AncestryDNA data using 3,000+ published scores from the PGS Catalog.
 
+</div>
+
+<div class="card">
+
 ### Fine-Mapping
 
 Apply SuSiE to identify credible sets of likely causal variants from summary statistics. No individual-level data needed.
+
+</div>
+
+</div>
 
 ## Skill 1: GWAS Lookup
 
@@ -78,27 +123,43 @@ One command: `python gwas_lookup.py --rsid rs7903146`
 
 ## Cross-ancestry: why it matters
 
-### The problem {.red}
+<div class="compare">
 
-* 86% of GWAS participants are of European ancestry
-* Effect sizes and allele frequencies differ between populations
-* PRS trained on Europeans perform poorly in African and South Asian populations
-* Risk of widening health disparities
+<div class="compare-col old">
 
-### What ClawBio does {.green}
+### The problem
 
-* Queries UKB, FinnGen, **and Biobank Japan** in one call
-* Flags allele frequency differences across populations
-* MVP (Million Veteran Program) is the most diverse GWAS cohort: 33% non-European
-* Uganda Genome Resource: 6,407 samples, African ancestry GWAS
+- 86% of GWAS participants are of European ancestry
+- Effect sizes and allele frequencies differ between populations
+- PRS trained on Europeans perform poorly in African and South Asian populations
+- Risk of widening health disparities
+
+</div>
+
+<div class="compare-col new">
+
+### What ClawBio does
+
+- Queries UKB, FinnGen, **and Biobank Japan** in one call
+- Flags allele frequency differences across populations
+- MVP (Million Veteran Program) is the most diverse GWAS cohort: 33% non-European
+- Uganda Genome Resource: 6,407 samples, African ancestry GWAS
+
+</div>
+
+</div>
 
 ## Skill 2: Polygenic Risk Scores
 
 A PRS sums the effects of many variants into a single risk estimate.
 
-**Formula:** PRS = ∑ (dosagei × effect_weighti) across all matched variants
+<div class="callout">
 
-ClawBio ships with **6 curated scores** for instant demos: {.u-mt-1rem}
+**Formula:** PRS = ∑ (dosage<sub>i</sub> × effect_weight<sub>i</sub>) across all matched variants
+
+</div>
+
+ClawBio ships with **6 curated scores** for instant demos:
 
 | Trait                   | ClawBio Panel ID | Variants |
 | ----------------------- | ---------------- | -------- |
@@ -109,48 +170,86 @@ ClawBio ships with **6 curated scores** for instant demos: {.u-mt-1rem}
 | Atrial fibrillation     | CLAWBIO-AF-12    | 12       |
 | BMI                     | CLAWBIO-BMI-97   | 97       |
 
-Risk categories: Low (<20th) · Average (20-80th) · Elevated (80-95th) · High (>95th)
+Risk categories: <span class="green">Low (\<20th)</span> · Average (20-80th) · <span class="yellow">Elevated (80-95th)</span> · <span class="red">High (\>95th)</span>
 
 ## Skill 3: SuSiE Fine-Mapping
 
 GWAS finds associated regions. Fine-mapping finds the **causal variants** within them.
 
-### Without fine-mapping {.red}
+<div class="compare">
 
-* A GWAS hit spans 10-200 correlated SNPs in LD
-* Which one is causal? All look equally significant
-* Manual triage: slow, subjective, error-prone
+<div class="compare-col old">
 
-### With SuSiE {.green}
+### Without fine-mapping
 
-* **Credible sets**: minimal set of SNPs capturing 95% of causal probability
-* **PIPs**: posterior inclusion probability per variant
-* Handles **multiple causal signals** per locus
-* Works from summary statistics alone
+- A GWAS hit spans 10-200 correlated SNPs in LD
+- Which one is causal? All look equally significant
+- Manual triage: slow, subjective, error-prone
+
+</div>
+
+<div class="compare-col new">
+
+### With SuSiE
+
+- **Credible sets**: minimal set of SNPs capturing 95% of causal probability
+- **PIPs**: posterior inclusion probability per variant
+- Handles **multiple causal signals** per locus
+- Works from summary statistics alone
+
+</div>
+
+</div>
 
 ## Democratising GWAS
 
-The infrastructure barrier is gone. {.big .bright}
+The infrastructure barrier is gone.
+
+<div class="card-grid">
+
+<div class="card">
 
 ### No HPC
 
 Summary statistics are small. Everything runs in Google Colab on a free tier.
 
+</div>
+
+<div class="card">
+
 ### No data access agreements
 
 Summary statistics are publicly released. No application, no waiting, no ethics board.
+
+</div>
+
+<div class="card">
 
 ### No bioinformatics team
 
 ClawBio wraps the full pipeline. One command per analysis.
 
+</div>
+
+<div class="card">
+
 ### No cost
 
 Google Colab is free. ClawBio is MIT-licensed. PGS Catalog is open. All databases are public APIs.
 
+</div>
+
+</div>
+
+<div class="callout">
+
 **Implication for the Global South:** A researcher in Lima, Kampala, or Dhaka can run the same GWAS analyses as one at the Broad Institute. Today.
 
-Open Google Colab now. {.big}
+</div>
+
+Hands-on <em>Practical</em>
+
+Open Google Colab now.
 
 ## What you will do
 
@@ -162,7 +261,11 @@ Open Google Colab now. {.big}
 | **4** | PRS: compute polygenic risk scores for 6 traits using the Corpasome | 5 min |
 | **5** | Fine-mapping: run SuSiE on a demo locus with 2 causal signals       | 5 min |
 
+<div class="callout">
+
 **Requirements:** Same as before. A Google account and a web browser. Nothing to install.
+
+</div>
 
 ## Variants we will explore
 
@@ -175,21 +278,21 @@ Open Google Colab now. {.big}
 
 ## Take-home messages
 
-1. **GWAS summary statistics are free and public.** You do not need individual-level data to do meaningful research.
-2. **Three ClawBio skills cover the full GWAS workflow:** lookup, PRS, and fine-mapping.
-3. **Cross-ancestry analysis is not optional.** Most GWAS are European-biased. Query multiple biobanks to check transferability.
-4. **Fine-mapping narrows GWAS hits to causal variants.** SuSiE credible sets are the state of the art.
-5. **Infrastructure is no longer a barrier.** Google Colab + ClawBio = publication-quality GWAS analysis for free.
+1.  **GWAS summary statistics are free and public.** You do not need individual-level data to do meaningful research.
+2.  **Three ClawBio skills cover the full GWAS workflow:** lookup, PRS, and fine-mapping.
+3.  **Cross-ancestry analysis is not optional.** Most GWAS are European-biased. Query multiple biobanks to check transferability.
+4.  **Fine-mapping narrows GWAS hits to causal variants.** SuSiE credible sets are the state of the art.
+5.  **Infrastructure is no longer a barrier.** Google Colab + ClawBio = publication-quality GWAS analysis for free.
 
 ## Resources
 
 | Resource                        | Link                                                                                                                                             |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ClawBio GitHub                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio){.u-c-accent2}                                                                   |
-| Variant Interpretation Workshop | [Previous workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb){.u-c-accent2} |
-| GWAS Catalog                    | [ebi.ac.uk/gwas](https://www.ebi.ac.uk/gwas/){.u-c-accent2}                                                                                      |
-| PGS Catalog                     | [pgscatalog.org](https://www.pgscatalog.org){.u-c-accent2}                                                                                       |
-| Open Targets                    | [genetics.opentargets.org](https://genetics.opentargets.org){.u-c-accent2}                                                                       |
-| Corpasome (Zenodo)              | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389){.u-c-accent2}                                                             |
-| Ensembl VEP                     | [ensembl.org/vep](https://ensembl.org/vep){.u-c-accent2}                                                                                         |
-| gnomAD                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org){.u-c-accent2}                                                                     |
+| ClawBio GitHub                  | [github.com/ClawBio/ClawBio](https://github.com/ClawBio/ClawBio)                                                                   |
+| Variant Interpretation Workshop | [Previous workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) |
+| GWAS Catalog                    | [ebi.ac.uk/gwas](https://www.ebi.ac.uk/gwas/)                                                                                      |
+| PGS Catalog                     | [pgscatalog.org](https://www.pgscatalog.org)                                                                                       |
+| Open Targets                    | [genetics.opentargets.org](https://genetics.opentargets.org)                                                                       |
+| Corpasome (Zenodo)              | [doi:10.5281/zenodo.19297389](https://doi.org/10.5281/zenodo.19297389)                                                             |
+| Ensembl VEP                     | [ensembl.org/vep](https://ensembl.org/vep)                                                                                         |
+| gnomAD                          | [gnomad.broadinstitute.org](https://gnomad.broadinstitute.org)                                                                     |

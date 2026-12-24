@@ -1,12 +1,8 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skills/lit-synthesizer.md
-description: >-
-  Search PubMed and bioRxiv for bioinformatics literature, synthesise results
-  into a structured report, and build a citation graph — all locally, with a
-  reproducibility bundle.
+description: "Search PubMed and bioRxiv for bioinformatics literature, synthesise results into a structured report, and build a citation graph — all locally, with a reproducibility bundle."
 ---
-
-# Lit Synthesizer&#x20;
+# Lit Synthesizer 
 
 > Search PubMed and bioRxiv for bioinformatics literature, synthesise results into a structured report, and build a citation graph — all locally, with a reproducibility bundle.
 
@@ -32,22 +28,22 @@ retrieved papers, and build a citation graph — all locally with a reproducibil
 
 **Fire this skill when the user says any of:**
 
-* "search pubmed for X"
-* "find papers on X"
-* "literature review on X"
-* "search biorxiv for X"
-* "find recent articles about X"
-* "build a citation graph for X"
-* "synthesize the literature on X"
-* "what papers exist on X"
-* "find research on X"
-* "summarise the literature on X"
+- "search pubmed for X"
+- "find papers on X"
+- "literature review on X"
+- "search biorxiv for X"
+- "find recent articles about X"
+- "build a citation graph for X"
+- "synthesize the literature on X"
+- "what papers exist on X"
+- "find research on X"
+- "summarise the literature on X"
 
 **Do NOT fire when:**
 
-* The user wants to annotate a VCF file (route to `vcf-annotator`)
-* The user wants pharmacogenomic drug recommendations (route to `pharmgx-reporter`)
-* The user is asking a general biology question without a search intent
+- The user wants to annotate a VCF file (route to `vcf-annotator`)
+- The user wants pharmacogenomic drug recommendations (route to `pharmgx-reporter`)
+- The user is asking a general biology question without a search intent
 
 ## Why This Exists
 
@@ -140,16 +136,16 @@ field against those sources.
 
 **Key parameters**:
 
-* Max results (PubMed): 10 (configurable via `--max`)
-* Max results (bioRxiv): 5 (hardcoded conservative default)
-* NCBI rate limit: 3 requests/second (tool respects this automatically)
+- Max results (PubMed): 10 (configurable via `--max`)
+- Max results (bioRxiv): 5 (hardcoded conservative default)
+- NCBI rate limit: 3 requests/second (tool respects this automatically)
 
 ## Example Queries
 
-* "Search PubMed for CRISPR off-target effects"
-* "Find recent papers on single cell RNA sequencing"
-* "Literature review on BRCA1 breast cancer variants"
-* "What preprints exist on AlphaFold protein structure prediction?"
+- "Search PubMed for CRISPR off-target effects"
+- "Find recent papers on single cell RNA sequencing"
+- "Literature review on BRCA1 breast cancer variants"
+- "What preprints exist on AlphaFold protein structure prediction?"
 
 ## Example Output
 
@@ -199,42 +195,42 @@ output_directory/
 
 **Required**:
 
-* `biopython >= 1.83` — Entrez utilities wrapper (optional; skill also works with pure `urllib`)
-* Python standard library only for core functionality: `urllib`, `xml.etree`, `json`, `csv`, `hashlib`
+- `biopython >= 1.83` — Entrez utilities wrapper (optional; skill also works with pure `urllib`)
+- Python standard library only for core functionality: `urllib`, `xml.etree`, `json`, `csv`, `hashlib`
 
 **Optional**:
 
-* `matplotlib` — for future citation graph visualisation
-* `networkx` — for advanced graph analysis
+- `matplotlib` — for future citation graph visualisation
+- `networkx` — for advanced graph analysis
 
 ## Gotchas
 
-* **bioRxiv API returns date-ordered results, not keyword-ranked**: The skill
+- **bioRxiv API returns date-ordered results, not keyword-ranked**: The skill
   filters by keyword locally after fetching. For very broad queries this may
   return zero bioRxiv results. Use a specific query to improve recall.
 
-* **NCBI E-utilities rate limit**: Without an API key you are limited to 3
+- **NCBI E-utilities rate limit**: Without an API key you are limited to 3
   requests/second. The skill enforces a 0.34 s sleep. Do NOT remove this sleep
   or you will receive HTTP 429 errors.
 
-* **Abstract truncation in report**: Abstracts are capped at 400 characters in
+- **Abstract truncation in report**: Abstracts are capped at 400 characters in
   the report for readability. Full text is in `results.json`.
 
-* **Citation graph only covers internal cross-references**: The graph only shows
+- **Citation graph only covers internal cross-references**: The graph only shows
   edges between papers that were *also retrieved* in the same search. It is not
   a global citation network.
 
-* **Live searches do not yet fill the citation graph**: PubMed and bioRxiv
+- **Live searches do not yet fill the citation graph**: PubMed and bioRxiv
   results are returned with an empty `citations` list, so a live run reports
   nodes and 0 edges. Only the demo carries edges, taken from PubMed's reference
   lists for its three papers.
 
 ## Safety
 
-* **Local-first**: No user data is uploaded. Only the search query leaves the machine.
-* **Disclaimer**: Every report includes the ClawBio research disclaimer.
-* **Audit trail**: All operations logged to reproducibility bundle.
-* **No hallucinated citations**: Every paper comes from a PubMed or bioRxiv API response.
+- **Local-first**: No user data is uploaded. Only the search query leaves the machine.
+- **Disclaimer**: Every report includes the ClawBio research disclaimer.
+- **Audit trail**: All operations logged to reproducibility bundle.
+- **No hallucinated citations**: Every paper comes from a PubMed or bioRxiv API response.
   The demo papers are saved responses, checked field by field in `tests/test_demo_provenance.py`.
 
 ## Agent Boundary
@@ -247,22 +243,22 @@ The agent must NOT invent paper titles, authors, or DOIs.
 
 **Trigger conditions**: route here when the user mentions:
 
-* `pubmed`, `biorxiv`, `literature`, `papers`, `articles`, `citations`, `review`
-* File type: none required (query-only input)
+- `pubmed`, `biorxiv`, `literature`, `papers`, `articles`, `citations`, `review`
+- File type: none required (query-only input)
 
 **Chaining partners**:
 
-* `pharmgx-reporter`: A lit search on a drug gene (e.g. CYP2D6) can precede a PharmGx report
-* `semantic-sim`: Lit Synthesizer output can feed into the Semantic Similarity Index for topic clustering
+- `pharmgx-reporter`: A lit search on a drug gene (e.g. CYP2D6) can precede a PharmGx report
+- `semantic-sim`: Lit Synthesizer output can feed into the Semantic Similarity Index for topic clustering
 
 ## Maintenance
 
-* **Review cadence**: Monthly — NCBI and bioRxiv APIs are stable but endpoints may change
-* **Staleness signals**: HTTP 400/404 from NCBI endpoints; empty bioRxiv results for known queries
-* **Deprecation**: Archive to `skills/_deprecated/` if NCBI discontinues E-utilities free tier
+- **Review cadence**: Monthly — NCBI and bioRxiv APIs are stable but endpoints may change
+- **Staleness signals**: HTTP 400/404 from NCBI endpoints; empty bioRxiv results for known queries
+- **Deprecation**: Archive to `skills/_deprecated/` if NCBI discontinues E-utilities free tier
 
 ## Citations
 
-* [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25499/); PubMed programmatic search API
-* [bioRxiv API](https://api.biorxiv.org/); preprint search and metadata
-* [Biopython Entrez module](https://biopython.org/docs/latest/api/Bio.Entrez.html); Python wrapper for E-utilities
+- [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25499/); PubMed programmatic search API
+- [bioRxiv API](https://api.biorxiv.org/); preprint search and metadata
+- [Biopython Entrez module](https://biopython.org/docs/latest/api/Bio.Entrez.html); Python wrapper for E-utilities

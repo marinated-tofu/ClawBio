@@ -1,5 +1,6 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/skill-lifecycle.md
+description: "How a skill enters ClawBio, how it is re-measured as models improve, and how it leaves. Version 1.0, 2026-09-17. This page is the editorial process; GOVERNANCE.md says who decides."
 ---
 # Skill lifecycle
 
@@ -21,15 +22,15 @@ a designed outcome here, not a failure.
 Every skill is classified by what would be lost if it were deleted and a frontier model with
 tool access did the task instead.
 
-* **D1, knowledge-encoding.** The value is a mapping or threshold that already exists publicly
+- **D1, knowledge-encoding.** The value is a mapping or threshold that already exists publicly
   and authoritatively elsewhere. Depreciates fastest.
-* **D2a, local orchestration.** Drives local scientific binaries or cluster pipelines (nextflow,
+- **D2a, local orchestration.** Drives local scientific binaries or cluster pipelines (nextflow,
   PLINK, samtools). Absorbed only when a harness reaches that infrastructure.
-* **D2b, hosted orchestration.** Calls hosted services or imports libraries. Absorbed first by
+- **D2b, hosted orchestration.** Calls hosted services or imports libraries. Absorbed first by
   harnesses with built-in connectors.
-* **D3, contract and policy.** Input validation, abstention, provenance, determinism, local
+- **D3, contract and policy.** Input validation, abstention, provenance, determinism, local
   governance. Survives the model getting smarter.
-* **D0, too thin to judge.** A candidate for retirement or completion, not for shipping.
+- **D0, too thin to judge.** A candidate for retirement or completion, not for shipping.
 
 Modifiers: `verifiability` (ground-truth, partial, none), `consequence` (clinical, research,
 exploratory), `locality` (portable, local-required). Clinical-consequence skills are hardened by
@@ -41,10 +42,10 @@ Tiers follow the maintainers' decision of 2026-08-07: **research**, **benchmarke
 **clinical** (deferred until a regulator's decision exists). A skill is admitted at the tier its
 evidence supports, never at the tier its author hopes for.
 
-* **research**: a `SKILL.md` that validates, a script, tests, a demo, a declared code licence.
-* **benchmarked**: everything above plus a ClawBench card with a DOI that an outsider can
+- **research**: a `SKILL.md` that validates, a script, tests, a demo, a declared code licence.
+- **benchmarked**: everything above plus a ClawBench card with a DOI that an outsider can
   recompute in one command, and `benchmark_validated: true` in the catalogue set by that card.
-* **clinical**: not available. The word is reserved.
+- **clinical**: not available. The word is reserved.
 
 ## Re-measurement
 
@@ -52,10 +53,10 @@ On each frontier model release, and at least twice a year, the benchmarked skill
 against a no-skill agent on the same cases, with three replicates and hashed case identifiers.
 The endpoints are not accuracy alone:
 
-* accuracy on well-formed inputs
-* over-answer rate on ill-formed inputs (missing data, unreported locus, negation, contradiction)
-* abstention stability across identical runs
-* provenance completeness and re-runnability from inputs alone
+- accuracy on well-formed inputs
+- over-answer rate on ill-formed inputs (missing data, unreported locus, negation, contradiction)
+- abstention stability across identical runs
+- provenance completeness and re-runnability from inputs alone
 
 Half of every perturbation suite is held back unpublished, so the next model cannot have read it.
 

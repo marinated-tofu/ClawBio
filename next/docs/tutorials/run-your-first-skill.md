@@ -1,15 +1,12 @@
 ---
 url: https://clawbio.ai/ClawBio/next/docs/tutorials/run-your-first-skill.md
-description: >-
-  Run a guided PharmGx demo on synthetic teaching data, inspect the evidence,
-  and download your results. No AI account or API key required.
+description: "Run a guided PharmGx demo on synthetic teaching data, inspect the evidence, and download your results. No AI account or API key required."
 ---
-
 # Try ClawBio in Google Colab
 
 Run a pharmacogenomics analysis in your browser, inspect its results, and test what happens when evidence is missing.
 
-[Open the ClawBio demo in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/0c93203d74932a70cd36b8f1ad331e357d3b26e0/docs/tutorial-first-skill.ipynb){.md-button}
+[Open the ClawBio demo in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/0c93203d74932a70cd36b8f1ad331e357d3b26e0/docs/tutorial-first-skill.ipynb)
 
 **You need a Google account. No AI account, API key, GPU or paid Colab plan is required for this exercise.** Colab's free computing resources are subject to availability. The notebook downloads its code and dependencies during setup, then runs the analysis using bundled rules with online evidence enrichment disabled.
 
@@ -44,9 +41,9 @@ Compare the two outputs. CYP2C19 should now be `NOT_TESTED`. The notebook also c
 
 The final cell downloads a ZIP containing:
 
-* Both generated reports and structured results.
-* The modified teaching input.
-* A tutorial provenance record with the code revision, exact commands and file checksums.
+- Both generated reports and structured results.
+- The modified teaching input.
+- A tutorial provenance record with the code revision, exact commands and file checksums.
 
 Colab runtimes are temporary. Download results you want to retain before leaving.
 
