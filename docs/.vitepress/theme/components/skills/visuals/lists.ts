@@ -100,7 +100,7 @@ const flow: Visual<{ nodes: string[] }> = (p, { nodes }) => {
       ...(i > 0 ? [line(x - 14, 170, x, 170, on ? 'line-accent' : 'line', 2)] : []),
       box(x, 140, width, 60, on ? 'accent' : 'surface', on ? 0.2 : 1),
       box(x, 196, width * clamp(p * n - i), 4, 'accent'),
-      text(x + width / 2, 175, words, on ? 'ink' : 'ink-muted', 'middle', 12),
+      text(x + width / 2, 175, words, on ? 'ink' : 'ink-muted', 'middle', words.length > 12 ? 10 : 12),
     ]
   })
 }
@@ -154,7 +154,7 @@ const rank: Visual<{ items: string[]; hl?: number }> = (p, { items, hl }) =>
     const y = 16 + i * 50
     const shapes = [
       box(10, y, 580, 40, i === hl ? 'accent' : 'surface', i === hl ? 0.2 : 1),
-      text(28, y + 26, String(i + 1), 'ink-muted', 'start', 14),
+      text(28, y + 26, String(i + 1), i === hl ? 'ink' : 'ink-muted', 'start', 14),
       text(60, y + 26, words, 'ink', 'start', 15),
       box(380, y + 15, (200 - i * 28) * k, 10, 'accent-dim'),
     ]

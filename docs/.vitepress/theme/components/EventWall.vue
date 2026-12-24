@@ -144,12 +144,12 @@ svg {
 }
 
 .poster.pale {
-  color: var(--cb-accent-line);
+  color: var(--cb-accent-soft);
   background: var(--cb-rex-pale);
 }
 
 .poster.deep {
-  color: var(--cb-rex-pale);
+  color: var(--cb-helix-5);
   background: var(--cb-accent-line);
 }
 

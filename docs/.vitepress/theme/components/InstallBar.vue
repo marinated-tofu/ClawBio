@@ -59,6 +59,8 @@ async function copy(): Promise<void> {
 <style scoped>
 /* fallow-ignore-file css-dead-surface -- .vp-doc is VitePress' content wrapper, an ancestor outside this component */
 .install {
+  --cb-focus: var(--cb-accent);
+
   width: 100%;
   max-width: var(--cb-measure-prompt);
   border: var(--cb-border-width) solid var(--cb-border);

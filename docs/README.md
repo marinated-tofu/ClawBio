@@ -95,8 +95,8 @@ aliases of other roles. Three checks keep it that way:
 ### Accessibility
 
 The site is held to WCAG 2.2 AA in light and in dark. `npm run build` stops when a page or an end-to-end
-test fails; `npm run test:cvd` checks the contrast of the colour roles, also as seen with colour
-blindness, and `npm run test:a11y-visual` adds IBM's checker with annotated pictures. On a pull request
+test fails; `npm run test:cvd` checks the contrast of the colour roles (7:1 for text, as in AAA), also as
+seen with colour blindness, `npm run test:contrast` measures the painted pages, and `npm run test:a11y-visual` adds IBM's checker with annotated pictures. On a pull request
 `docs.yml` scans every page.
 
 ## Deployment

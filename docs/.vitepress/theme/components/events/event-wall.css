@@ -32,6 +32,8 @@
 }
 
 .event-wall .more {
+  --cb-focus: var(--cb-accent-soft);
+
   border-color: var(--cb-accent);
   background: var(--cb-accent);
 }
@@ -48,6 +50,12 @@
   line-height: var(--cb-leading-tight);
   text-decoration: none;
   color: var(--cb-accent-soft);
+}
+
+/* inside the card, which cuts off a ring around it */
+.event-wall li a:focus-visible {
+  outline-width: var(--cb-border-width-3);
+  outline-offset: calc(-1 * var(--cb-border-width-3));
 }
 
 .more svg {

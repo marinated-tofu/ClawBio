@@ -54,6 +54,7 @@ const OUTPUT = [
   'test:http',
   'guard',
   'test:cvd',
+  'test:contrast',
   'test:repo-links',
   'test:consistency',
   'test:parity',

@@ -58,7 +58,6 @@ figcaption i {
 }
 
 .dim .squares i {
-  color: color-mix(in srgb, var(--theme) var(--cb-dim-hue), var(--cb-idle));
   opacity: var(--cb-dim);
 }
 
@@ -91,13 +90,13 @@ figcaption {
   color: var(--cb-text-muted);
 }
 
-/* the skill whose turn it is, its name in its tower's colour */
+/* the skill whose turn it is, its name in full strength */
 .turn {
   margin-inline-start: auto;
 }
 
 .turn b {
-  color: var(--theme);
+  color: var(--cb-text);
 }
 
 .turn b::after {

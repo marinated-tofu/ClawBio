@@ -150,7 +150,7 @@ const volcano: Visual<{ up: string; down: string }> = (p, { up, down }, random) 
     dot(540, 46, 5, 'danger'),
     text(530, 40, up, 'ink', 'end'),
     dot(90, 58, 5, 'info'),
-    text(100, 52, down),
+    text(100, 52, down, 'ink', 'start'),
   ]),
 ]
 

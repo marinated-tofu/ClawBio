@@ -80,7 +80,9 @@ The site's main button and its green bands have their own token, `--cb-action`, 
 
 {.cb-tokens}
 
-`status/success` is the accent: `--cb-accent` on `--cb-accent-soft`.
+`status/success` is `--cb-tip` on `--cb-accent-soft`: the accent in the dark, and a deeper green in the light, so it stays apart from the warning for people who see red and green alike.
+
+Large text may use `--cb-accent-large`, which is brighter than the accent in the light.
 
 ## Palette
 
@@ -92,4 +94,5 @@ Raw values. Only the role tokens read them, as `--cb-palette-*`.
 
 - **One green job at a time.** Green marks a live state, a pass or the thing to do. Never use it for decoration.
 - **Status colours carry words.** A coloured tag always says what it means ("Passed", "Review"), so the meaning survives colour blindness and print.
+- **Contrast is WCAG 2.2 AAA.** Text is at least 7:1 on its ground, and 4.5:1 from 24px up. Icons, the edges of fields, chart marks and the focus ring are at least 3:1. `npm run test:cvd` checks the tokens and `npm run test:contrast` checks the pages.
 - **Read tokens, never hex.** The copied hex values are for tools that cannot read a variable, such as a slide deck.

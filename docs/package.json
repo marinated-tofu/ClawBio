@@ -37,6 +37,7 @@
     "test:http": "node checks/http.ts",
     "guard": "node checks/guard.ts",
     "test:cvd": "node checks/cvd.mts",
+    "test:contrast": "node checks/contrast.ts",
     "test:repo-links": "node checks/repo-links.mts",
     "test:live": "node checks/live.mts",
     "test:no-html": "node checks/no-html.mts",

@@ -95,6 +95,11 @@ text {
   paint-order: stroke;
 }
 
+/* other labels may cover some of the ring */
+a:focus-visible {
+  outline-width: var(--cb-border-width-3);
+}
+
 a:hover text {
   fill: var(--cb-accent);
 }

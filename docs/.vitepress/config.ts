@@ -127,6 +127,17 @@ export default defineConfig({
     copyDocsPublic(siteConfig.outDir)
   },
   markdown: {
+    // GitHub's own high-contrast colours: 7:1 or more on the code block (WCAG 2.2 1.4.6), once
+    // its light comments, at 5:1, take the site's quiet text colour.
+    theme: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
+    codeTransformers: [
+      {
+        name: 'clawbio:comment-colour',
+        preprocess(_code, options) {
+          options.colorReplacements = { 'github-light-high-contrast': { '#66707b': '#484848' } }
+        },
+      },
+    ],
     config(md) {
       md.use(groupIconMdPlugin)
       md.use(tabsMarkdownPlugin)

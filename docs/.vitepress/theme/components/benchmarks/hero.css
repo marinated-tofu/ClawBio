@@ -68,7 +68,7 @@ rect.untested {
 }
 
 .faint {
-  opacity: 0.18;
+  opacity: var(--cb-dim);
 }
 
 figcaption {

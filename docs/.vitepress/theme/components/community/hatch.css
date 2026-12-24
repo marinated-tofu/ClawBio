@@ -103,6 +103,12 @@ fieldset button[aria-pressed='true'] {
   outline-offset: var(--cb-focus-offset);
 }
 
+/* the chosen one has a ring already, so the focus's stands further out */
+fieldset button[aria-pressed='true']:focus-visible {
+  outline: var(--cb-focus-width) solid var(--cb-focus);
+  outline-offset: var(--cb-space-6);
+}
+
 .species[aria-pressed='true'] {
   color: var(--cb-accent);
 }

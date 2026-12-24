@@ -34,10 +34,10 @@
   --cb-palette-gray-200: #e7e7e7;
   --cb-palette-gray-250: #d4d4d4;
   --cb-palette-gray-300: #cacaca;
-  --cb-palette-gray-400: #a3a3a3;
+  --cb-palette-gray-400: #aaa;
   --cb-palette-gray-500: #7f7f7f;
-  --cb-palette-gray-600: #585858;
-  --cb-palette-gray-650: #4d4d4d;
+  --cb-palette-gray-600: #6b6b6b;
+  --cb-palette-gray-650: #484848;
   --cb-palette-gray-800: #2b2b2b;
   --cb-palette-gray-850: #1f1f1f;
   --cb-palette-gray-900: #141414;
@@ -45,7 +45,7 @@
   --cb-palette-gray-950: #0a0a0a;
   --cb-palette-gray-975: #060606;
 
-  /* the green of the rex: accent on dark (400), on light (750), and their soft grounds */
+  /* the green of the rex: accent on dark (400), on light (900), and their soft grounds */
   --cb-palette-green-50: #e8fbeb;
   --cb-palette-green-100: #d0f7d6;
   --cb-palette-green-200: #abeeb8;
@@ -55,21 +55,22 @@
   --cb-palette-green-600: #139948;
   --cb-palette-green-700: #137738;
   --cb-palette-green-900: #115629;
+  --cb-palette-green-925: #114527;
   --cb-palette-green-950: #06210d;
 
   /* status hues: amber (warning, intermediate), rose (danger, advanced), blue (info) */
   --cb-palette-amber-100: #fdf0d2;
-  --cb-palette-amber-400: #f2bd68;
+  --cb-palette-amber-400: #daa618;
   --cb-palette-amber-600: #b87300;
-  --cb-palette-amber-700: #7d4d00;
+  --cb-palette-amber-700: #6f4506;
   --cb-palette-amber-950: #2a1d05;
   --cb-palette-rose-100: #fde8ed;
-  --cb-palette-rose-400: #f0738f;
-  --cb-palette-rose-700: #a81f47;
+  --cb-palette-rose-400: #ff759f;
+  --cb-palette-rose-700: #9e0042;
   --cb-palette-rose-950: #2c0b14;
   --cb-palette-blue-100: #e2f1fb;
   --cb-palette-blue-400: #7cc4f0;
-  --cb-palette-blue-700: #0b5a86;
+  --cb-palette-blue-700: #065379;
   --cb-palette-blue-950: #06202f;
 
   /* the skill themes' other hues (400 on dark, 700 on light), and a tissue stain's two pinks */
@@ -251,6 +252,7 @@
   /* lines and effects */
   --cb-border-width: 1px;
   --cb-border-width-2: 2px;
+  --cb-border-width-3: 3px;
   --cb-border-width-4: 4px;
   --cb-underline-offset: 3px;
   --cb-icon-external: 0.6875rem;
@@ -319,8 +321,9 @@
   --cb-text: var(--cb-palette-gray-950);
   --cb-text-body: var(--cb-palette-gray-800);
   --cb-text-muted: var(--cb-palette-gray-650);
-  --cb-accent: var(--cb-palette-green-700);
-  --cb-accent-hover: var(--cb-palette-green-900);
+  --cb-accent: var(--cb-palette-green-900);
+  --cb-accent-large: var(--cb-palette-green-700); /* large text, which needs less contrast */
+  --cb-accent-hover: var(--cb-palette-green-925);
   --cb-accent-soft: var(--cb-palette-green-100);
   --cb-accent-line: var(--cb-border-strong);
   --cb-on-accent: var(--cb-bg-2);
@@ -335,12 +338,12 @@
   --cb-nav-bg: var(--cb-bg);
   --cb-input-border: var(--cb-palette-gray-600);
 
-  /* what is switched off or not chosen: a shape's fill, how strong it is, and how much of its own colour it keeps */
+  /* what is switched off or not chosen: a shape's fill, and how strong it is */
   --cb-idle: var(--cb-border-strong);
-  --cb-dim: 0.7;
-  --cb-dim-hue: 100%;
+  --cb-dim: 0.75;
 
   /* status (alerts, benchmark pills) */
+  --cb-tip: var(--cb-accent-hover);
   --cb-warn: var(--cb-palette-amber-700);
   --cb-warn-soft: var(--cb-palette-amber-100);
   --cb-danger: var(--cb-palette-rose-700);
@@ -361,6 +364,7 @@
   --cb-rex-deep: var(--cb-on-action);
   --cb-rex-pale: var(--cb-palette-green-550);
   --cb-crown: var(--cb-palette-amber-600);
+  --cb-land: var(--cb-accent-line); /* a map's dots */
   --cb-pupil: var(--cb-bg);
   --cb-eye: var(--cb-text);
 
@@ -408,6 +412,7 @@
   --cb-text-body: var(--cb-palette-gray-300);
   --cb-text-muted: var(--cb-palette-gray-400);
   --cb-accent: var(--cb-palette-green-400);
+  --cb-accent-large: var(--cb-accent); /* large text, which needs less contrast */
   --cb-accent-hover: var(--cb-palette-green-300);
   --cb-accent-soft: var(--cb-palette-green-950);
   --cb-accent-line: var(--cb-palette-green-900);
@@ -424,11 +429,11 @@
   --cb-input-border: var(--cb-palette-gray-500);
 
   /* what is switched off or not chosen */
-  --cb-idle: var(--cb-bg-3);
-  --cb-dim: 0.2;
-  --cb-dim-hue: 100%;
+  --cb-idle: var(--cb-border-strong);
+  --cb-dim: 0.65;
 
   /* status */
+  --cb-tip: var(--cb-accent);
   --cb-warn: var(--cb-palette-amber-400);
   --cb-warn-soft: var(--cb-palette-amber-950);
   --cb-danger: var(--cb-palette-rose-400);
@@ -449,6 +454,7 @@
   --cb-rex-deep: var(--cb-helix-2);
   --cb-rex-pale: var(--cb-helix-4);
   --cb-crown: var(--cb-warn);
+  --cb-land: var(--cb-helix-2);
   --cb-pupil: var(--cb-bg);
   --cb-eye: var(--cb-text);
 
@@ -464,7 +470,7 @@
   --cb-theme-activity: var(--cb-palette-pink-400);
   --cb-theme-microbes: var(--cb-palette-lime-400);
   --cb-theme-sequence: var(--cb-palette-indigo-400);
-  --cb-theme-lab: var(--cb-input-border);
+  --cb-theme-lab: var(--cb-text-muted);
 
   /* the demos' pictures (SkillDemo.vue): a dimmer green, a sheet of paper, a stained tissue */
   --cb-accent-dim: var(--cb-helix-2);
