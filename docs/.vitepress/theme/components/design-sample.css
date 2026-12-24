@@ -63,9 +63,12 @@
 }
 
 .field,
-.choice {
-  flex-direction: column;
-  align-items: flex-start;
+.choice fieldset {
+  display: grid;
+  justify-items: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .field {

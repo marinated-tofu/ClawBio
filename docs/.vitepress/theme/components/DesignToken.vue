@@ -41,7 +41,7 @@ const { copied, copy } = useCopy(1400)
       <span class="visually-hidden">{{ WORDS.copy }}</span>
       <svg viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" :fill="value" /></svg>
       <span v-if="label">{{ name.replace('palette-', '') }}</span>
-      <code>{{ value }}</code>
+      <span class="value">{{ value }}</span>
     </button>
     <span class="said" :class="[{ on: copied }]" role="status">{{ copied ? WORDS.copied : '' }}</span>
   </span>
@@ -83,12 +83,8 @@ const { copied, copy } = useCopy(1400)
   outline: var(--cb-border-width) solid var(--cb-border-strong);
 }
 
-.vp-doc .token code {
-  padding: 0;
-  border: 0;
-  font-size: inherit;
-  color: inherit;
-  background: none;
+.value {
+  font-family: var(--cb-font-mono);
 }
 
 .said {

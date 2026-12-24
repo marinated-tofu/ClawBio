@@ -4,6 +4,7 @@
 // their finish. All words come from the page's Markdown.
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import PixelRex from './PixelRex.vue'
+import { NEW_TAB } from './links.ts'
 import type { Person } from './home/people.ts'
 
 const { people, labels } = defineProps<{
@@ -63,7 +64,8 @@ onBeforeUnmount(() => {
       <li v-for="(p, i) in people" :key="p.login">
         <span class="place" aria-hidden="true">{{ i + 1 }}</span>
         <a :href="p.url" class="no-icon" target="_blank" rel="noopener"
-          >{{ p.login }}<small v-if="p.role">{{ p.role }}</small></a
+          >{{ p.login }}<small v-if="p.role">{{ p.role }}</small
+          ><span class="visually-hidden">{{ NEW_TAB }}</span></a
         >
         <span class="track">
           <span ref="runners" class="runner"><PixelRex :crown="p.role !== undefined" /></span>
@@ -128,8 +130,15 @@ small {
 .track {
   position: relative;
   height: 100%;
+}
+
+/* The dots are a layer of their own, behind the runner. */
+.track::before {
+  position: absolute;
+  inset: 0;
   background: radial-gradient(circle, var(--cb-accent-line) 14%, transparent 18%) 0 100% / var(--cb-space-9-6)
     var(--cb-space-9-6) repeat-x;
+  content: '';
 }
 
 .runner {

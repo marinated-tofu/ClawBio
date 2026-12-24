@@ -17,7 +17,7 @@ import type { MarkdownRenderer } from 'vitepress'
 
 const MERMAID_VERSION = '11.17.2'
 /** Bump when the post-processing below changes, so every diagram is rendered again. */
-const RENDER_REVISION = 4
+const RENDER_REVISION = 5
 const DIR = join(import.meta.dirname, 'diagrams')
 const FENCE = /^(`{3,}|~{3,})mermaid[ \t]*\n([\s\S]*?)\n\1[ \t]*$/gmu
 
@@ -80,8 +80,10 @@ function figure(source: string): string {
   if (!existsSync(file)) {
     throw new Error(`Mermaid diagram not rendered (${file}). Run \`npm run build\` where Chromium is available.`)
   }
+  const svg = readFileSync(file, 'utf8').trim()
+  const name = /<title[^>]*>([^<]+)<\/title>/u.exec(svg)?.[1] ?? 'Diagram'
   return (
-    `<figure class="diagram">${readFileSync(file, 'utf8').trim()}` +
+    `<figure class="diagram" aria-label="${name.replaceAll('"', '&quot;')}">${svg}` +
     `<details><summary>Diagram source (Mermaid)</summary><pre><code>${escapeHtml(source.trim())}</code></pre></details></figure>\n`
   )
 }
@@ -206,10 +208,10 @@ async function renderInPage(args: {
   }
   const size = (diagram: Element): void => {
     const width = /max-width:\s*([\d.]+)px/u.exec(diagram.getAttribute('style') ?? '')?.[1] ?? '800'
-    diagram.setAttribute(
-      'style',
-      `max-width:${String(Math.ceil(Number(width)))}px;height:auto;font-family:var(--cb-font);font-size:16px`,
-    )
+    // As wide as it was drawn, and never wider than the page (styles.css, .diagram).
+    diagram.removeAttribute('style')
+    diagram.setAttribute('width', String(Math.ceil(Number(width))))
+    diagram.setAttribute('font-size', '16')
     diagram.removeAttribute('height')
   }
   const label = (diagram: Element): void => {

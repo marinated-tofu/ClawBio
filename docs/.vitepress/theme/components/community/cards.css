@@ -208,6 +208,11 @@
   color: inherit;
 }
 
+/* The word is a drawing here: the card's title says it. */
+.word::before {
+  content: attr(data-word);
+}
+
 .mosaic .word {
   margin: 0;
   font-family: var(--cb-font-heading);

@@ -18,9 +18,9 @@
     {
       "rule": "headings",
       "page": "^workshop-(?:gwas-)?slides/index\\.html$",
-      "detail": "^(?:\\d+ H1s|title case: )",
+      "detail": "^title case: ",
       "owner": "root-pages",
-      "reason": "The two workshop slide decks keep their slides as they were written: each title or part slide is an <h1>, and the slide headings keep their own case."
+      "reason": "The two workshop slide decks keep their slides as they were written: the slide headings keep their own case."
     },
     {
       "rule": "counts",

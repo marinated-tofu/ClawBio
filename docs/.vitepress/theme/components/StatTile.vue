@@ -29,8 +29,9 @@ const ticks = computed(() =>
 
 <template>
   <div class="tile">
-    <p>{{ title }}</p>
-    <p class="total">{{ format(total) }}</p>
+    <p>
+      {{ title }} <b class="total">{{ format(total) }}</b>
+    </p>
     <svg class="meter" :viewBox="`0 0 ${TICKS * STEP} 16`" preserveAspectRatio="none" aria-hidden="true">
       <rect v-for="(part, i) in ticks" :key="i" :class="`ink-${part + 1}`" :x="i * STEP" width="2" height="16" />
     </svg>
@@ -60,6 +61,7 @@ const ticks = computed(() =>
 }
 
 .vp-doc .total {
+  display: block;
   font-family: var(--cb-font-heading);
   font-size: var(--cb-font-size-40);
   color: var(--cb-text);

@@ -4,7 +4,7 @@
 // `portrait` (above them, for people) and `mosaic` (tiles of three sizes and grounds). All words come from the page's Markdown.
 import CardArt from './CardArt.vue'
 import type { Card } from './community/cards.ts'
-import { linkTo } from './links.ts'
+import { linkTo, newTab } from './links.ts'
 
 const { cards, layout } = defineProps<{
   /** The cards, in order. */
@@ -22,15 +22,17 @@ const { cards, layout } = defineProps<{
       </div>
       <div class="words">
         <h3>
-          <a v-if="c.link" v-bind="linkTo(c.link)">{{ c.title }}</a>
+          <a v-if="c.link" v-bind="linkTo(c.link)"
+            >{{ c.title }}<span class="visually-hidden">{{ newTab(c.link) }}</span></a
+          >
           <template v-else>{{ c.title }}</template>
         </h3>
         <p v-if="c.text">{{ c.text }}</p>
         <p v-if="c.note" class="note">{{ c.note }}</p>
         <p v-if="c.links?.length" class="links">
-          <a v-for="l in c.links" :key="l.href" v-bind="linkTo(l.href)" :class="{ main: l.main, 'no-icon': l.main }">{{
-            l.text
-          }}</a>
+          <a v-for="l in c.links" :key="l.href" v-bind="linkTo(l.href)" :class="{ main: l.main, 'no-icon': l.main }"
+            >{{ l.text }}<span class="visually-hidden">: {{ c.title }}{{ newTab(l.href) }}</span></a
+          >
         </p>
       </div>
     </article>

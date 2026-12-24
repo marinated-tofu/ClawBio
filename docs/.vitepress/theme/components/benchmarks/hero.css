@@ -138,7 +138,8 @@ strong {
   color: var(--cb-text);
 }
 
-.skills strong {
+.skills .score {
+  color: var(--cb-text);
   font-family: var(--cb-font-heading);
   font-size: var(--cb-font-size-24);
   font-weight: var(--cb-weight-title);

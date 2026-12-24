@@ -133,7 +133,10 @@ onBeforeUnmount(() => {
       @play="playing = true"
       @pause="playing = false"
       @ended="held = true"
-    ></video>
+    >
+      <!-- The videos have no sound: the captions say so, and the steps beside them are the words. -->
+      <track kind="captions" srclang="en" label="English" :src="withBase('/docs/assets/silent.vtt')" />
+    </video>
     <div class="side">
       <ol class="list">
         <li v-for="(start, i) in starts" :key="start">

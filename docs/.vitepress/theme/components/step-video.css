@@ -53,6 +53,15 @@ video {
   background: var(--cb-bg-3);
 }
 
+/* a bar beside it too: colour alone would not show which step this is (WCAG 1.4.1) */
+.list button[aria-current]::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--cb-border-width-2);
+  background: var(--cb-accent);
+  content: '';
+}
+
 /* How much of the step has played: a line under the step that is playing. */
 .list svg {
   position: absolute;
@@ -128,13 +137,13 @@ video {
 }
 
 /* Why this step: a small note on one or two lines. */
-.vp-doc .steps :deep(blockquote) {
+.vp-doc .steps :deep(.cb-note) {
   grid-column: 1 / -1;
   margin: 0;
   padding-inline-start: var(--cb-space-12);
 }
 
-.vp-doc .steps :deep(blockquote p) {
+.vp-doc .steps :deep(.cb-note p) {
   display: inline;
   margin-inline-end: var(--cb-space-4);
   font-size: var(--cb-font-size-13);

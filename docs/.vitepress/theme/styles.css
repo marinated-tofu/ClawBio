@@ -211,8 +211,9 @@
   color: var(--cb-text);
 }
 
+/* bolder than its neighbours: colour alone would not show which page this is (WCAG 1.4.1) */
 .VPSidebarItem.is-active > .item .link > .text {
-  font-weight: var(--cb-weight-semibold);
+  font-weight: var(--cb-weight-bold);
   color: var(--cb-accent);
 }
 
@@ -313,6 +314,28 @@
   color: var(--cb-text-muted);
 }
 
+/* The Markdown's own quotation marks are in the text. */
+q {
+  quotes: none;
+}
+
+.vp-doc .cb-note {
+  margin: var(--cb-space-16) 0;
+  padding-inline-start: var(--cb-space-16);
+  border-inline-start: var(--cb-border-width-2) solid var(--cb-accent);
+  color: var(--cb-text-muted);
+}
+
+.vp-doc .cb-note > p {
+  margin: 0;
+  font-size: var(--cb-font-size-16);
+  color: var(--cb-text-muted);
+}
+
+.vp-doc cite {
+  font-style: normal;
+}
+
 .vp-doc kbd {
   padding: 0 var(--cb-space-6);
   border: var(--cb-border-width) solid var(--cb-border);
@@ -327,8 +350,13 @@
   margin-bottom: var(--cb-space-16);
 }
 
+.vp-doc .diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
 .vp-doc .svg-light-bg,
-.dark .vp-doc img[src$='.svg'] {
+.dark .vp-doc img[src$='.svg']:not(.peek) {
   padding: var(--cb-space-16);
   border-radius: var(--cb-radius-lg);
   background: var(--cb-svg-bg);
@@ -356,6 +384,8 @@
 
 /* tables */
 .vp-doc table {
+  /* What it hides for a screen reader scrolls with it, and so cannot widen the page. */
+  position: relative;
   border: var(--cb-border-width) solid var(--cb-border);
 }
 
@@ -509,7 +539,7 @@
 
 .vp-code-group .tabs input:focus-visible + label,
 /* drawn inside, where a ring outside would be cut off: 3px, so it is as large as 2px outside (2.4.13) */
-:is(.VPNavBar .title, .VPNavBarMenuLink, .plugin-tabs--tab, .outline-link, pre, table, ul):focus-visible {
+:is(.VPNavBar .title, .VPNavBarMenuLink, .VPNavBarSearchButton, .hamburger, .VPLocalNav button, .plugin-tabs--tab, .outline-link, pre, table, ul):focus-visible {
   outline: var(--cb-border-width-3) solid var(--cb-focus);
   outline-offset: calc(-1 * var(--cb-border-width-3));
 }
@@ -989,6 +1019,17 @@
   padding-bottom: var(--cb-space-64);
 }
 
+/* The copy button's picture is drawn in its text colour, which a forced-colours mode keeps. */
+.vp-doc [class*='language-'] > button.copy,
+.vp-doc [class*='language-'] > button.copy.copied {
+  background-image: none;
+}
+
+/* 3px, as a code block cuts off part of a ring outside its button (2.4.13) */
+.vp-doc [class*='language-'] > button.copy:focus-visible {
+  outline-width: var(--cb-border-width-3);
+}
+
 .vp-doc .cb-editor .vp-code-group:has(+ p) button.copy {
   inset: auto var(--cb-space-12) var(--cb-space-12);
   width: auto;
@@ -1011,12 +1052,26 @@
   content: none;
 }
 
-.vp-doc .cb-editor .vp-code-group:has(+ p) button.copy::after {
-  content: 'Copy';
+/* its word is hidden on the page's other copy buttons, which show a picture */
+.vp-doc button.copy:not(.cb-editor .vp-code-group:has(+ p) *) .word,
+.vp-doc .cb-editor .vp-code-group:has(+ p) button.copy.copied .word {
+  display: none;
 }
 
 .vp-doc .cb-editor .vp-code-group:has(+ p) button.copy.copied::after {
-  content: 'Copied';
+  content: 'Copied' / '';
+}
+
+.vp-doc [class*='language-'] > button.copy:not(.cb-editor .vp-code-group:has(+ p) *)::after {
+  position: absolute;
+  inset: 0;
+  mask: var(--vp-icon-copy) 50% / var(--cb-space-20) no-repeat;
+  background: currentcolor;
+  content: '';
+}
+
+.vp-doc [class*='language-'] > button.copy.copied:not(.cb-editor .vp-code-group:has(+ p) *)::after {
+  mask-image: var(--vp-icon-copied);
 }
 
 .vp-doc .cb-editor .vp-code-group:has(+ p) .blocks > :first-child code {
@@ -1247,7 +1302,25 @@
 
 /* the invitation: green in both schemes, a dinosaur looking in from the right */
 .cb-section.cb-host {
-  background: var(--cb-accent) url('/events/brachio-ink.svg') no-repeat right 12% bottom / auto 88%;
+  position: relative;
+  background: var(--cb-accent);
+}
+
+.vp-doc .cb-host .peek {
+  position: absolute;
+  right: 12%;
+  bottom: 0;
+  width: auto;
+  height: 88%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.vp-doc .cb-host > :not(p:has(.peek)) {
+  position: relative;
+  z-index: var(--cb-z-1);
 }
 
 .vp-doc .cb-host > h2 {
@@ -1264,7 +1337,63 @@
 @media (width <= 768px) {
   .cb-section.cb-host {
     padding-bottom: calc(var(--cb-space-96) + var(--cb-space-96));
-    background-position: right var(--cb-gutter) bottom;
-    background-size: auto 45%;
+  }
+
+  .vp-doc .cb-host .peek {
+    right: var(--cb-gutter);
+    height: 45%;
+  }
+}
+
+/* What the accessibility fixes need to look as before (.vitepress/a11y-theme.ts), and
+   the site in a forced-colours mode such as Windows' high contrast. */
+
+/* Closed, the phone's sidebar is off the screen, and its links stayed in the tab order. */
+@media (width < 960px) {
+  .VPSidebar:not(.open) {
+    transition:
+      opacity var(--cb-duration-400),
+      transform var(--cb-duration-280) ease,
+      visibility var(--cb-duration-280);
+    visibility: hidden;
+  }
+}
+
+/* Beside the page, for a screen reader: IBM's rule for a group's legend takes a clipped one for hidden. */
+.beside {
+  position: absolute;
+  inset-inline-start: var(--cb-off-screen);
+}
+
+/* 24 px is the smallest target WCAG 2.5.8 allows; the switch was 22. */
+button.VPSwitch.VPSwitchAppearance {
+  height: var(--cb-target-min);
+}
+
+button.VPSwitch.VPSwitchAppearance .check {
+  top: var(--cb-border-width-2);
+}
+
+/* A picture drawn as a mask over a background vanishes when the browser replaces backgrounds. */
+@media (forced-colors: active) {
+  [class*='vpi-'],
+  .VPSocialLink > span,
+  .vp-doc a::after,
+  .VPLink::after,
+  .vp-doc [class*='language-'] > button.copy:not(.cb-editor .vp-code-group:has(+ p) *)::after {
+    background-color: canvastext;
+    forced-color-adjust: none;
+  }
+
+  /* These controls are nothing but their colour. */
+  .hatch .colour,
+  .sample :is(.switch, .checkbox),
+  .VPNavBarHamburger .container > span,
+  .VPSwitch .check {
+    forced-color-adjust: none;
+  }
+
+  .VPNavBarHamburger .container > span {
+    background-color: currentcolor;
   }
 }

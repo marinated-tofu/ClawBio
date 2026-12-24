@@ -87,13 +87,18 @@ function reset(): void {
           autocomplete="off"
         />
       </label>
-      <label v-for="(f, n) in filters" :key="f.key">
-        {{ f.label }}
-        <select :id="`${view.id}-${f.key}`" v-model="chosen[f.key]">
-          <option :value="undefined">{{ f.all }}</option>
-          <option v-for="o in options[n]" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-      </label>
+      <fieldset v-if="filters.length">
+        <legend class="beside">{{ labels.filter }}</legend>
+        <label v-for="(f, n) in filters" :key="f.key">
+          {{ f.label }}
+          <select :id="`${view.id}-${f.key}`" v-model="chosen[f.key]">
+            <option :value="undefined">{{ f.all }}</option>
+            <optgroup :label="f.label">
+              <option v-for="o in options[n]" :key="o.value" :value="o.value">{{ o.label }}</option>
+            </optgroup>
+          </select>
+        </label>
+      </fieldset>
       <button type="button" class="reset" @click="reset">{{ labels.reset }}</button>
     </div>
 
@@ -128,6 +133,11 @@ function reset(): void {
 
 .search {
   flex: 1 1 var(--cb-field-min);
+}
+
+/* A group for screen readers; its menus stand in the row with the others. */
+fieldset {
+  display: contents;
 }
 
 label {

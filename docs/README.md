@@ -26,7 +26,7 @@ generate      .vitepress/scripts/generate.mts   one page per skill, from skills/
 vitepress     every page: the root pages (home/) and the docs, then the redirects  -> .vitepress/dist
 agent-files   robots.txt, agent-skills index    -> .vitepress/dist
 redirects     docs.clawbio.ai redirect bundle   -> redirects-dist/
-accessibility WCAG 2.2 AA and the end-to-end tests, light and dark; a failure stops the build
+accessibility every axe rule (WCAG 2.2, AAA included) and the end-to-end tests, light and dark; a failure stops the build
 stage         the build, with the repository's img/ and CNAME  -> .output/
 ```
 
@@ -94,10 +94,17 @@ aliases of other roles. Three checks keep it that way:
 
 ### Accessibility
 
-The site is held to WCAG 2.2 AA in light and in dark. `npm run build` stops when a page or an end-to-end
-test fails; `npm run test:cvd` checks the contrast of the colour roles (7:1 for text, as in AAA), also as
-seen with colour blindness, `npm run test:contrast` measures the painted pages, and `npm run test:a11y-visual` adds IBM's checker with annotated pictures. On a pull request
-`docs.yml` scans every page.
+The site is held to WCAG 2.2 AA, and to every AAA rule the checkers have, in light and in dark, on a phone
+and on a desktop. `npm run build` stops when a page or an end-to-end test fails.
+
+- `npm run test:a11y` runs every rule axe has on every page, and `npm run test:a11y-visual` does the same with
+  IBM's checker and draws each finding on a picture of the page.
+- `npm run test:contrast` measures the text and the focus rings of the painted pages, and `npm run test:cvd`
+  the colour roles (7:1 for text, as in AAA), also as seen with colour blindness.
+
+None has a list of exceptions: a suggestion fails like a violation, and what a checker asks a person to look at
+is tested on that very element (`checks/a11y-verify.ts`). While fixing one page, set
+`A11Y_ONLY=<regular expression>`.
 
 ## Deployment
 

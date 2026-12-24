@@ -141,11 +141,11 @@ onBeforeUnmount(() => {
           :key="d.name"
           type="button"
           class="species"
-          :aria-label="d.name"
           :title="d.name"
           :aria-pressed="i === kind"
           @click="pick(() => (kind = i))"
         >
+          <span class="visually-hidden">{{ d.name }}</span>
           <PixelRex :dino="d" />
         </button>
       </fieldset>
@@ -157,11 +157,12 @@ onBeforeUnmount(() => {
           type="button"
           class="colour"
           :class="`ink-${c}`"
-          :aria-label="labels.colours[c]"
           :title="labels.colours[c]"
           :aria-pressed="c === ink"
           @click="pick(() => (ink = c))"
-        ></button>
+        >
+          <span class="visually-hidden">{{ labels.colours[c] }}</span>
+        </button>
       </fieldset>
       <button type="submit" class="submit">{{ labels.hatch }}</button>
     </form>

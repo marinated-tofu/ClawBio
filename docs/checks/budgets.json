@@ -1,5 +1,5 @@
 {
-  "$comment": "Bundle budgets for .vitepress/dist, the one site (root pages and docs, one set of assets); 'initial' is the docs home (docs/index.html) and 'home.initial' the landing page, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under dist/assets matches the pattern (first match wins); 'initial' is the sum of the CSS, scripts and modulepreloads the home page loads up front. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout. One site: every page, the landing page included, loads VitePress' theme and the one stylesheet, so the landing page's initial load is the docs'. The design system's samples and charts (docs/design-system/) added 1.4 KB to the stylesheet.",
+  "$comment": "Bundle budgets for .vitepress/dist, the one site (root pages and docs, one set of assets); 'initial' is the docs home (docs/index.html) and 'home.initial' the landing page, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under dist/assets matches the pattern (first match wins); 'initial' is the sum of the CSS, scripts and modulepreloads the home page loads up front. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout. One site: every page, the landing page included, loads VitePress' theme and the one stylesheet, so the landing page's initial load is the docs'. The design system's samples and charts (docs/design-system/) added 1.4 KB to the stylesheet; the rules that close the accessibility findings (slides and tables that scroll, words for screen readers) 0.4 KB.",
   "files": [
     {
       "name": "app entry",
@@ -34,8 +34,8 @@
     {
       "name": "stylesheet",
       "pattern": "^style\\.[^/]+\\.css$",
-      "gzip": 41400,
-      "brotli": 34200
+      "gzip": 41900,
+      "brotli": 34600
     },
     {
       "name": "page chunk",
@@ -70,8 +70,8 @@
   "home": {
     "initial": {
       "page": "index.html",
-      "gzip": 136300,
-      "brotli": 118600
+      "gzip": 137400,
+      "brotli": 119600
     }
   },
   "images": {

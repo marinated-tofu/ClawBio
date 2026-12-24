@@ -51,6 +51,8 @@ The definition below is quoted from Corpas, Guio and Fatumo, _Agentic genomics: 
 ## The definition {#definition}
 
 > Agentic genomics is the use of autonomous AI agents, powered by large language models (LLMs) and operating within domain-constrained skill libraries, to discover, plan, execute, and iteratively refine multi-step genomic analyses, where the agent exercises runtime decision-making over tool selection, parameterization, error handling, and output evaluation.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 ## The four necessary conditions {#conditions}
 
@@ -59,18 +61,26 @@ The article states that these four conditions are _jointly_ necessary. A system 
 ### Condition 1: Autonomy {#c1-autonomy}
 
 > The agent must make decisions during execution, not merely follow a static workflow specification.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 ### Condition 2: Domain constraint {#c2-domain-constraint}
 
 > The agent must operate within a structured library of validated operations (skills), not generate code _ad hoc_ from a general-purpose model.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 ### Condition 3: Iterative refinement {#c3-iterative-refinement}
 
 > The agent must be capable of evaluating intermediate results and modifying its approach accordingly, including error diagnosis and self-repair.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 ### Condition 4: Natural-language mediation {#c4-natural-language}
 
 > The interface between the researcher and the analysis must be natural language, enabling researchers without programming expertise to direct complex analyses.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 ::: info On the word "skill".
 The article is explicit that this is not a claim to own a term. It notes that different ecosystems use convergent but non-identical vocabulary, "tools" in the Anthropic and OpenAI function-calling literatures, "actions" in some autonomous-agent frameworks, and "skills" in ClawBio and several adjacent projects, and states that "skill" is used throughout "for definiteness, not to assert a universal standard; the structural argument applies equally to any unit that encapsulates a validated, semantically discoverable, agent-invokable operation." Condition 2 is a requirement for validated, discoverable, invokable units. It is not a requirement to use any particular library, including this one.
@@ -81,6 +91,8 @@ The article is explicit that this is not a claim to own a term. It notes that di
 The conditions are meant to be checkable rather than argued about. The article gives one empirical test:
 
 > A system fails to qualify if, when presented with identical input under perturbed intermediate outputs (e.g., a tool returning an unexpected error or an anomalous result), it does not alter its execution strategy.
+>
+> — Corpas, Guio and Fatumo (2026)
 
 Two points about applying it honestly. The perturbation must be to an _intermediate_ output during a running analysis, not to the input, because perturbing the input tests a different property. And the published criterion is binary: a system that halts safely without changing strategy fails it, exactly as a system that continues silently does. Those are different failures in practice, and separating them requires an extension to the published criterion rather than a reinterpretation of it. Any such extension should be declared as a change.
 

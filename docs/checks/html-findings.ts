@@ -1,17 +1,5 @@
-// What checks/html-validate.ts knows about a finding: the waiver that covers it, and its element.
+// What checks/html-validate.ts knows about a finding, and the start tag of its element.
 
-export interface Waiver {
-  rule: string
-  /** Regular expression on the finding's CSS selector. */
-  selector?: string
-  /** Regular expression on the finding's message. */
-  message?: string
-  /** Regular expression on the page's file, relative to docs/. */
-  file?: string
-  /** Regular expression on the element's start tag as written in the page. */
-  element?: string
-  reason: string
-}
 export interface Finding {
   file: string
   line: number
@@ -19,22 +7,6 @@ export interface Finding {
   message: string
   selector: string
   element: string
-}
-
-/** True when there is no pattern, or the text has it. */
-const fits = (pattern: string | undefined, text: string): boolean =>
-  pattern === undefined || new RegExp(pattern, 'u').test(text)
-
-/** True when a waiver covers a finding: the same rule, and each of its patterns matches. */
-export function matches(w: Waiver, f: Finding): boolean {
-  const { selector, message, file, element } = w
-  return (
-    w.rule === f.rule &&
-    fits(selector, f.selector) &&
-    fits(message, f.message) &&
-    fits(file, f.file) &&
-    fits(element, f.element)
-  )
 }
 
 /** Where the element that the end tag at `end` closes starts (the end tag itself when nothing opens it). */

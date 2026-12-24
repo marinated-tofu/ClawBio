@@ -1,12 +1,25 @@
 // The rules of the output checks that read text: checks/old-text.ts (test:parity), checks/prose.ts
 // (test:consistency) and checks/html-findings.ts (test:html).
 import { describe, expect, it } from 'vitest'
-import { matches, startTag } from '../../checks/html-findings.ts'
-import type { Finding } from '../../checks/html-findings.ts'
+import { startTag } from '../../checks/html-findings.ts'
 import { key, literalText, markdownText, sentences, verbatim, visibleText } from '../../checks/old-text.ts'
 import { americanWords, capitalWords } from '../../checks/prose.ts'
 
 describe('the words of an old page', () => {
+  it('reads both ways to write bold, italics and a link', () => {
+    expect(markdownText('**Two** *ways* to [write](/a) it.').trim()).toBe('Two ways to write it.')
+    expect(markdownText('__Two__ _ways_ to [write][a] it.').trim()).toBe('Two ways to write it.')
+  })
+
+  it('leaves out the words for screen readers only, in a page and in its script', () => {
+    expect(visibleText('<a href="/x">Luma<span class="visually-hidden"> (opens in a new tab)</span></a>.')).toBe(
+      'Luma.',
+    )
+    expect(literalText('o(`a`,l,[c(`Luma`),o(`span`,{class:`visually-hidden`},` (opens in a new tab)`)]),c(`.`)')).toBe(
+      'Luma.',
+    )
+  })
+
   it('reads an old Markdown page as its visible text, one block per line', () => {
     const page = [
       '---\ntitle: x\n---\n# A `code` title {#id}\n',
@@ -76,24 +89,6 @@ describe('the wording rules', () => {
 })
 
 describe('html-validate findings', () => {
-  const finding: Finding = {
-    file: 'a.html',
-    line: 1,
-    rule: 'r',
-    message: 'Bad id',
-    selector: 'p > a',
-    element: '<a id="1">',
-  }
-
-  it('are waived by the rule and every pattern given', () => {
-    expect(matches({ rule: 'r', reason: '' }, finding)).toBe(true)
-    expect(
-      matches({ rule: 'r', selector: '> a$', message: '^Bad', file: 'a', element: 'id=', reason: '' }, finding),
-    ).toBe(true)
-    expect(matches({ rule: 'r', selector: 'div', reason: '' }, finding)).toBe(false)
-    expect(matches({ rule: 'other', reason: '' }, finding)).toBe(false)
-  })
-
   it('are shown with the start tag of their element', () => {
     const html = '<div id="a"><div>x</div></div>'
 

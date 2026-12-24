@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // DataList's cards: an item's name, badge, description and tags, and the link to its page.
 import TagList from './TagList.vue'
+import { QuotedText } from './quotes.ts'
 import { fill, link } from './data-list.ts'
 import type { ListItem, ListLabels } from './data-list.ts'
 
@@ -35,7 +36,7 @@ const hasFacts = (item: ListItem): boolean => item.badge !== undefined || (item.
           {{ i.meta?.[0] }}<Badge v-if="i.badge" :type="i.badge.type" :text="i.badge.text" />
         </span>
         <span v-for="m in i.meta?.slice(1)" :key="m" class="meta">{{ m }}</span>
-        <span v-if="i.description" class="description">{{ i.description }}</span>
+        <span v-if="i.description" class="description"><QuotedText :text="i.description" /></span>
         <span v-if="i.tags?.length" class="chips">
           <span class="sr-only">{{ labels.tags }} </span>
           <TagList :tags="i.tags" />

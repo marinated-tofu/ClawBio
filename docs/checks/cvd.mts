@@ -139,6 +139,22 @@ function groupDistances(group: string, shown: readonly { label: string; colour: 
 const shapePairs = (scheme: string): typeof SHAPE_PAIRS =>
   scheme === 'light' ? [...SHAPE_PAIRS, ...LIGHT_SHAPE_PAIRS] : SHAPE_PAIRS
 
+/** A theme that is not chosen, drawn at --cb-dim on the picture's ground. */
+function dimmed(vars: ReadonlyMap<string, string>, ground: Rgba): CvdResult['contrasts'] {
+  return [...vars.keys()]
+    .filter((name) => name.startsWith('--cb-theme-'))
+    .map((theme) => {
+      const dim = over({ ...resolveColour(theme, vars), a: Number(vars.get('--cb-dim')) }, ground)
+      return {
+        fg: `${theme} at --cb-dim`,
+        bg: '--cb-panel',
+        ratio: contrast(dim, ground),
+        min: MIN_SHAPE_CONTRAST,
+        colours: [toHex(dim), toHex(ground)],
+      }
+    })
+}
+
 /** Every measurement for one scheme; translucent colours are painted over --cb-bg first. */
 function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   const page = over(resolveColour('--cb-bg', vars), { r: 1, g: 1, b: 1, a: 1 })
@@ -163,18 +179,7 @@ function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   for (const [fg, bg] of shapePairs(scheme)) {
     pair(fg, bg, MIN_SHAPE_CONTRAST)
   }
-  // A theme that is not chosen is drawn at --cb-dim on the picture's ground.
-  const ground = solid('--cb-panel')
-  for (const theme of [...vars.keys()].filter((name) => name.startsWith('--cb-theme-'))) {
-    const dim = over({ ...resolveColour(theme, vars), a: Number(vars.get('--cb-dim')) }, ground)
-    contrasts.push({
-      fg: `${theme} at --cb-dim`,
-      bg: '--cb-panel',
-      ratio: contrast(dim, ground),
-      min: MIN_SHAPE_CONTRAST,
-      colours: [toHex(dim), toHex(ground)],
-    })
-  }
+  contrasts.push(...dimmed(vars, solid('--cb-panel')))
   return { scheme, distances, contrasts }
 }
 

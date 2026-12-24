@@ -12,6 +12,5 @@
   "play": "Play",
   "pause": "Pause",
   "replay": "Replay",
-  "scrub": "Position in the example run",
   "result": "Result: {result}"
 }

@@ -10,19 +10,8 @@ import { basename, dirname, join, relative } from 'node:path'
 import { BASE, DIST, HOME_BASE, HOME_DIST, fileFor, fromPublic, walk, walkRoot, writeReport } from './lib.ts'
 
 /** Link text that does not say where a link goes (WCAG 2.4.4, G91). */
-const VAGUE = /^(click here|here|click|read more|more|link|this|this page|this link|go|details)$/iu
-
-/**
- * Open content findings, by page and href: each waived link must still exist (a waiver that matches
- * nothing fails the run).
- */
-const WAIVED = new Map<string, string>([
-  [
-    '/docs/tutorials/penguins-analysis.html -> https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv',
-    'Verbatim. The original docs.clawbio.ai sentence, restored word for word: "You can download the CSV directly from here."',
-  ],
-])
-const waivedSeen = new Set<string>()
+const VAGUE =
+  /^(click here|here|click|read more|more|link|this|this page|this link|go|details)(?: \(opens in a new tab\))?$/iu
 
 interface Page {
   file: string
@@ -195,20 +184,8 @@ for (const page of pages) {
   for (const m of body.matchAll(LINK)) {
     links += 1
     const r = check(page, m[1] ?? '', m[2] ?? '')
-    for (const e of r.errors) {
-      const key = `${e.page} -> ${e.href}`
-      if (WAIVED.has(key)) {
-        waivedSeen.add(key)
-      } else {
-        errors.push(e)
-      }
-    }
+    errors.push(...r.errors)
     warnings.push(...r.warnings)
-  }
-}
-for (const key of WAIVED.keys()) {
-  if (!waivedSeen.has(key)) {
-    errors.push({ page: key, href: '', kind: 'stale waiver', detail: 'the waived link is gone; remove it from WAIVED' })
   }
 }
 const summarise = (list: Problem[]): Record<string, number> =>
@@ -224,11 +201,10 @@ const report = writeReport('links.json', {
   links,
   errors: summarise(errors),
   warnings: summarise(warnings),
-  waived: [...WAIVED].map(([link, reason]) => ({ link, reason })),
   errorList: errors,
   warningList: warnings,
 })
 console.log(
-  `links: ${sources.length} pages, ${links} links, ${errors.length} errors ${JSON.stringify(summarise(errors))}, ${waivedSeen.size} waived, ${warnings.length} warnings ${JSON.stringify(summarise(warnings))}. Report: ${report}`,
+  `links: ${sources.length} pages, ${links} links, ${errors.length} errors ${JSON.stringify(summarise(errors))}, ${warnings.length} warnings ${JSON.stringify(summarise(warnings))}. Report: ${report}`,
 )
 process.exit(errors.length > 0 ? 1 : 0)

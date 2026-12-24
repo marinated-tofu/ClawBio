@@ -7,7 +7,8 @@ import { data as facts } from '../data/site-facts.data.ts'
 import SkillNeighbours from './components/SkillNeighbours.vue'
 import type { GraphSkill } from './components/skills/graph-data.ts'
 import NotFound from 'vitepress/dist/client/theme-default/NotFound.vue'
-import { nameCodeGroups } from './a11y/widgets.ts'
+import { NEW_TAB } from './components/links.ts'
+import { focusScrollers, nameCodeGroups } from './a11y/widgets.ts'
 
 /**
  * The site's one layout, as vite.dev and vitest.dev do it: VitePress' own layout,
@@ -19,7 +20,7 @@ import { nameCodeGroups } from './a11y/widgets.ts'
 const { theme, frontmatter } = useData()
 const stars = facts.stars.toLocaleString('en-GB')
 const github = 'GitHub'
-const starsLabel = `${github} ${stars} stars`
+const starsLabel = `${github} ${stars} stars${NEW_TAB}`
 /** A skill page's own skill and neighbours (front matter written by scripts/generate.mts). */
 const graph = computed(
   () => frontmatter.value['graph'] as { title: string; skill: GraphSkill; neighbours: GraphSkill[] } | undefined,
@@ -29,6 +30,7 @@ const graph = computed(
 let settle: (() => void) | undefined
 onContentUpdated(() => {
   nameCodeGroups()
+  focusScrollers()
   settle?.()
   settle = undefined
   if (frontmatter.value['sections'] === true) {

@@ -2,6 +2,9 @@
 // another website and a slide deck in a new tab, a page of the site in the same one.
 import { withBase } from 'vitepress'
 
+/** Said after the text of a link that opens a new tab. */
+export const NEW_TAB = ' (opens in a new tab)'
+
 export interface Link {
   readonly text: string
   /** A full address, or a site path without the base (/docs/...). */
@@ -17,3 +20,6 @@ export function linkTo(href: string): { href: string; target?: string; rel?: str
     ? { href: url, target: '_blank', rel: 'noopener' }
     : { href: url }
 }
+
+/** What such a link says after its text: nothing for a page of the site. */
+export const newTab = (href: string): string => (linkTo(href).target === '_blank' ? NEW_TAB : '')

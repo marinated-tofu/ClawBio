@@ -11,7 +11,7 @@
 //                    bench_runs/leaderboard.json and the GitHub API (.vitepress/data/).
 //   3. agent files   robots.txt and the agent-skills index in dist.
 //   4. redirects     the docs.clawbio.ai -> clawbio.ai/docs/ bundle in redirects-dist/.
-//   5. accessibility every hand-written page and a sample of skill pages against WCAG 2.2 AA (axe),
+//   5. accessibility every page, skill pages included, against every rule axe has (WCAG 2.2, AAA included),
 //                    then the end-to-end tests (keyboard, screen reader names, zoom, what each
 //                    control does), in light and in dark. A failure stops the build, so nothing is
 //                    staged or deployed. Needs Playwright's Chromium (npx playwright install chromium).
@@ -103,7 +103,7 @@ const STEPS: Record<string, () => void> = {
     step('redirects', node, ['.vitepress/scripts/redirects.mts'])
   },
   accessibility: () => {
-    step('accessibility: WCAG 2.2 AA', node, ['checks/a11y.ts'])
+    step('accessibility: every axe rule, WCAG 2.2 AAA included', node, ['checks/a11y.ts'])
     step('accessibility: end-to-end tests', node, [
       path.join(SITE, 'node_modules', '@playwright', 'test', 'cli.js'),
       'test',

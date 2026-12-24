@@ -71,7 +71,7 @@ describe('helix hero', () => {
     await nextTick()
 
     expect(w.get('.typed').text()).toBe('Is')
-    expect(w.get('.cb-pause').attributes('aria-label')).toBe('Play')
+    expect(w.get('.cb-pause').attributes('title')).toBe('Play')
     expect(paused.value).toBe(true)
 
     await w.get('.cb-pause').trigger('click')

@@ -228,6 +228,7 @@
   /* stacking on the root pages: sticky nav and deck controls (100), skip link (10), layers (1, 2) */
   --cb-z-1: 1;
   --cb-z-100: 100;
+  --cb-off-screen: -9999px; /* where text for screen readers only is put */
 
   /* the marketplace badge's pulse fades to this ring */
 

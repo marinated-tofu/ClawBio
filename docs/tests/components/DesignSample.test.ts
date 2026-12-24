@@ -47,6 +47,7 @@ describe('design sample', () => {
 
     const w = sample({
       kind: 'choice',
+      name: 'Run settings',
       items: [
         { text: 'Auto-run', look: 'switch', on: true },
         { text: 'VCF', look: 'checkbox', on: false },

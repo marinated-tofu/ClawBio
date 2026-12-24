@@ -1,106 +1,138 @@
-// Axe-core (WCAG 2.0/2.1/2.2 A and AA) on every hand-written VitePress page, every root page of clawbio.ai
-// (landing, benchmarks, decks, definitions, release notes) and an even sample of the generated skill
-// pages, at 390 and 1440px wide in light and dark. Fails on any violation or sideways scroll.
-//   npm run build && npm run test:a11y          (A11Y_SKILLS=n changes the sample size, default 12)
+// Every rule axe-core has (WCAG 2.2 A, AA and AAA, best practice and experimental; only the ones axe
+// has retired are left out) on every page of the site, skill pages included, at a phone's and a
+// desktop's width in light and dark. Fails on any violation, on sideways scroll, and on anything axe
+// says to check yourself that is not checked here:
+//   - text whose colours axe cannot work out (over a picture or a gradient) is measured on the screen;
+//   - what is hidden in one view has to be shown, and so scanned, in another.
+//   npm run build && npm run test:a11y          (A11Y_ONLY and A11Y_SHARD: see a11y-pages.ts)
+/* oxlint-disable unicorn/consistent-function-scoping -- page.evaluate ships only the source of the function it is given, so its helpers stay inside */
 import { AxeBuilder } from '@axe-core/playwright'
-import { chromium } from 'playwright-core'
+import axe from 'axe-core'
 import type { Page } from 'playwright-core'
-import { BASE, HOME_BASE, homePages, launchOptions, localOnly, pageSets, sample, serve, writeReport } from './lib.ts'
+import { VIEWS, everyPage, scanPages } from './a11y-pages.ts'
+import type { View } from './a11y-pages.ts'
+import { revealAll } from './a11y-verify.ts'
+import { contrastWords, textContrast } from './contrast.ts'
+import { writeReport } from './lib.ts'
 
-// 'experimental' adds rules axe has not yet made default, such as label-content-name-mismatch (WCAG 2.5.3).
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'experimental']
-const { handWritten, skills } = pageSets()
-const NOT_FOUND = `${BASE}this-page-does-not-exist`
-const ROOT_NOT_FOUND = `${HOME_BASE}this-page-does-not-exist.html`
-const notFound = new Set([NOT_FOUND, ROOT_NOT_FOUND])
-const skillSample = sample(skills, Number(process.env['A11Y_SKILLS'] ?? 12))
-const home = homePages()
-const pages = [...handWritten, ...home, ...skillSample, NOT_FOUND, ROOT_NOT_FOUND]
-const { origin, server } = await serve()
-const browser = await chromium.launch(launchOptions())
+const RULES = axe
+  .getRules()
+  .filter((r) => !r.tags.includes('deprecated'))
+  .map((r) => r.ruleId)
+const CONTRAST = new Set(['color-contrast', 'color-contrast-enhanced'])
+const HIDDEN = 'hidden-content'
 
-interface Result {
+interface Finding {
   page: string
-  width: number
-  scheme: string
-  violations: { id: string; impact: string | null; targets: string[] }[]
-  overflow: boolean
-  error?: string
+  view: string
+  rule: string
+  message: string
+  target: string
 }
-const results: Result[] = []
-const failed = (r: Result): boolean => Boolean(r.error ?? (r.overflow || r.violations.length > 0))
-const describe = (r: Result): string =>
-  [r.error, r.overflow ? 'overflow' : '', ...r.violations.map((v) => `${v.id}(${v.targets.length}) ${v.targets[0]}`)]
-    .filter(Boolean)
-    .join('; ')
+const findings: Finding[] = []
+type AxeNode = Awaited<ReturnType<AxeBuilder['analyze']>>['violations'][number]['nodes'][number]
+const targetOf = (n: AxeNode): string => n.target.join(' ')
+const why = (n: AxeNode): string => n.failureSummary?.split('\n').slice(1, 3).join(' ').trim() ?? ''
 
-/** Load one page, run axe on it and check for sideways scroll; fills in r. */
-async function scan(page: Page, r: Result): Promise<void> {
-  const res = await page.goto(origin + r.page, { waitUntil: 'load' })
-  const status = res?.status() ?? 0
-  if (status !== (notFound.has(r.page) ? 404 : 200)) {
-    throw new Error(`HTTP ${status}`)
-  }
-  await page.evaluate(async () => {
-    await document.fonts.ready
-  })
-  // Render the sections the browser would skip until they are scrolled to, so axe can measure them.
-  await page.addStyleTag({ content: '* { content-visibility: visible !important }' })
-  const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze()
-  r.violations = axe.violations.map((v) => ({
-    id: v.id,
-    impact: v.impact ?? null,
-    targets: v.nodes.slice(0, 5).map((n) => n.target.join(' ')),
-  }))
-  r.overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+interface Part {
+  key: string
+  page: string
+  target: string
 }
-try {
-  // The four width x scheme passes run side by side, one browser context each.
-  const combos = [390, 1440].flatMap((width) => (['light', 'dark'] as const).map((scheme) => [width, scheme] as const))
-  await Promise.all(
-    combos.map(async ([width, scheme]) => {
-      const context = await browser.newContext({
-        viewport: { width, height: 900 },
-        deviceScaleFactor: 1,
-        reducedMotion: 'reduce',
-        colorScheme: scheme,
-      })
-      // VitePress keeps the chosen scheme in localStorage; set it so the toggle state matches.
-      await context.addInitScript((s) => {
-        localStorage.setItem('vitepress-theme-appearance', s)
-      }, scheme)
-      await localOnly(context, origin)
-      const page = await context.newPage()
-      for (const path of pages) {
-        const r: Result = { page: path, width, scheme, violations: [], overflow: false }
-        await scan(page, r).catch((error: unknown) => {
-          r.error = error instanceof Error ? error.message : String(error)
-        })
-        results.push(r)
-        if (failed(r)) {
-          console.log(`FAIL ${path} ${width}px ${scheme}: ${describe(r)}`)
-        }
+const hidden = new Map<string, Part>()
+const shown = new Set<string>()
+
+/** Which of the page's elements are shown, and which are not, by a name that is the same in every view. */
+async function parts(page: Page, path: string, targets: string[]): Promise<void> {
+  const found = await page.evaluate((selectors) => {
+    const beside = (e: Element): Element[] => [...(e.parentElement?.children ?? [])]
+    const nameOf = (el: Element): string => {
+      const names: string[] = []
+      for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
+        const same = beside(e).filter((x) => x.localName === e.localName)
+        names.unshift(`${e.localName}:${String(same.indexOf(e))}`)
       }
-      await context.close()
-    }),
-  )
-} finally {
-  await browser.close()
-  server.close()
+      return names.join('>')
+    }
+    const frame = (el: Element): string => el.closest('.VPNav, .VPLocalNav, .VPSidebar, .VPFooter')?.classList[0] ?? ''
+    // Nothing in it is read out or reached: there is nothing for a rule to look at.
+    const silent = (el: Element): boolean =>
+      (el.closest('[aria-hidden="true"]') !== null &&
+        el.querySelector(':is(a, button, input):not([tabindex="-1"]), [tabindex="0"]') === null) ||
+      (el.textContent.trim() === '' && el.querySelector('img, svg, video, a, button, input') === null)
+    const name = (el: Element): string => (frame(el) ? `${frame(el)} ${el.localName}.${el.className}` : nameOf(el))
+    return {
+      shown: [...document.querySelectorAll('body *')]
+        .filter((el) => el.checkVisibility())
+        .map((el) => [frame(el), name(el)]),
+      hidden: selectors.flatMap((s) => {
+        const el = document.querySelector(s)
+        return el && !silent(el) ? [[frame(el), name(el), s]] : []
+      }),
+    }
+  }, targets)
+  const key = ([frame = '', name = '']: string[]): string => (frame === '' ? `${path} ${name}` : name)
+  for (const el of found.shown) {
+    shown.add(key(el))
+  }
+  for (const el of found.hidden) {
+    hidden.set(key(el), { key: key(el), page: path, target: el[2] ?? '' })
+  }
 }
-const failing = results.filter((r) => failed(r))
-const file = writeReport('a11y.json', {
-  tags: TAGS,
-  pages: pages.length,
-  handWritten: handWritten.length,
-  rootPages: home.length,
-  skillSample: skillSample.length,
-  notFoundPages: notFound.size,
-  runs: results.length,
-  failing: failing.length,
-  results: failing,
+
+async function scan(page: Page, path: string, view: View): Promise<void> {
+  await revealAll(page)
+  const report = await new AxeBuilder({ page }).options({ runOnly: { type: 'rule', values: RULES } }).analyze()
+  const add = (rule: string, target: string, message: string): void => {
+    findings.push({ page: path, view: view.name, rule, target, message })
+  }
+  const addAll = (rules: typeof report.violations, say: (n: AxeNode) => string): void => {
+    for (const { id, node } of rules.flatMap((v) => v.nodes.map((n) => ({ id: v.id, node: n })))) {
+      add(id, targetOf(node), say(node))
+    }
+  }
+  const contrastAsked = report.incomplete.some((v) => CONTRAST.has(v.id))
+  const unseen = report.incomplete.filter((v) => v.id === HIDDEN)
+  addAll(report.violations, why)
+  addAll(
+    report.incomplete.filter((v) => !CONTRAST.has(v.id) && v.id !== HIDDEN),
+    (n) => `not checked: ${why(n)}`,
+  )
+  await parts(
+    page,
+    path,
+    unseen.flatMap((v) => v.nodes.map((n) => targetOf(n))),
+  )
+  for (const f of contrastAsked ? await textContrast(page) : []) {
+    add('contrast on screen', f.selector, contrastWords(f))
+  }
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) {
+    add('sideways scroll', 'html', 'the page is wider than the window')
+  }
+}
+
+const pages = everyPage()
+await scanPages(pages, scan, (page, view, message) => {
+  findings.push({ page, view: view.name, rule: 'error', target: '', message })
 })
+for (const part of [...hidden.values()].filter((p) => !shown.has(p.key))) {
+  findings.push({
+    page: part.page,
+    view: 'every view',
+    rule: HIDDEN,
+    target: part.target,
+    message: 'never shown, so never scanned: show it in revealAll (a11y-verify.ts)',
+  })
+}
+const file = writeReport('a11y.json', { rules: RULES, pages: pages.length, views: VIEWS.length, findings })
+const byRule = Map.groupBy(findings, (f) => f.rule)
+for (const [rule, list] of byRule) {
+  console.log(`FAIL ${rule} (${String(list.length)})`)
+  for (const f of list.slice(0, 10)) {
+    console.log(`  ${f.page} ${f.view} ${f.target}: ${f.message}`)
+  }
+}
 console.log(
-  `a11y: ${pages.length} pages (${handWritten.length} hand-written, ${home.length} root, ${skillSample.length} skills, 2 404s) x 4 = ${results.length} scans, ${failing.length} failing. Report: ${file}`,
+  `a11y: ${String(RULES.length)} axe rules on ${String(pages.length)} pages x ${String(VIEWS.length)} views, ${String(findings.length)} findings. Report: ${file}`,
 )
-process.exit(failing.length > 0 ? 1 : 0)
+process.exit(findings.length > 0 ? 1 : 0)

@@ -41,7 +41,7 @@ describe('event wall', () => {
     expect(w.findAll('h3').map((h) => h.text())).toStrictEqual(['First', 'Second'])
     expect(w.findAll('.big')).toHaveLength(1)
     expect(w.get('.big').text()).toContain('1,240 guests')
-    expect(w.findAll('.cards > li').at(-1)?.text()).toBe('See the calendar')
+    expect(w.findAll('.cards > li').at(-1)?.text()).toBe('See the calendar (opens in a new tab)')
     expect(w.get('.big svg').attributes('viewBox')).toBe('0 0 144 112')
     expect(w.get('img').attributes('src')).toBe('/preview/b.webp')
   })

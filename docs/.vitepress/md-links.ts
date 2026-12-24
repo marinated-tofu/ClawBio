@@ -10,7 +10,11 @@
 import { existsSync } from 'node:fs'
 import { join, posix, relative } from 'node:path'
 import type { MarkdownRenderer } from 'vitepress'
+import { NEW_TAB } from './a11y-theme.ts'
 import { PUBLIC, base, intoDocs, isDocsPage, onLinkOpen, repoLink } from './one-site.ts'
+
+/** Said after the text of a link that opens a new tab. */
+export const NEW_TAB_WORDS = `<span class="visually-hidden"> ${NEW_TAB}</span>`
 
 type Token = ReturnType<MarkdownRenderer['parse']>[number]
 
@@ -124,6 +128,21 @@ const newTabLinks = (html: string, env: unknown): string =>
     return `<a${pre}href="${href}"${post} target="_blank" rel="noopener">`
   })
 
+/** Raw HTML split at its links' closing tags: a new-tab link says so just before it. `open`: whether one is open. */
+function sayNewTab(html: string, open: boolean): { html: string; open: boolean } {
+  let inNewTab = open
+  const out = html.replaceAll(/<a\b[^>]*>|<\/a>/gu, (tag) => {
+    if (tag !== '</a>') {
+      inNewTab = tag.includes('target="_blank"')
+      return tag
+    }
+    const words = inNewTab ? NEW_TAB_WORDS : ''
+    inNewTab = false
+    return words + tag
+  })
+  return { html: out, open: inNewTab }
+}
+
 /** The run of button-only paragraphs that starts at token `from`: its buttons, and the token after it. */
 function buttonRun(tokens: readonly Token[], from: number, env: unknown): { buttons: string[]; end: number } {
   const buttons: string[] = []
@@ -150,6 +169,16 @@ export function linkRules(md: MarkdownRenderer): void {
       link.attrSet('rel', 'noopener')
     }
   })
+  // Whether the link being rendered opens a new tab is known from its final target.
+  const { link_open: openRule } = md.renderer.rules
+  let newTab = false
+  md.renderer.rules['link_open'] = (tokens, idx, opts, env, self) => {
+    const html = openRule ? openRule(tokens, idx, opts, env, self) : self.renderToken(tokens, idx, opts)
+    newTab = html.includes('target="_blank"')
+    return html
+  }
+  md.renderer.rules['link_close'] = (tokens, idx, opts, _env, self) =>
+    (newTab ? NEW_TAB_WORDS : '') + self.renderToken(tokens, idx, opts)
   md.core.ruler.push('clawbio_links', (state) => {
     const { tokens, env } = state
     // Buttons: runs of button-only paragraphs become one row of VPButtons.
@@ -162,9 +191,12 @@ export function linkRules(md: MarkdownRenderer): void {
       }
     }
     // Raw HTML links to other websites and to decks open in a new tab.
+    let open = false
     for (const token of [...tokens, ...tokens.flatMap((t) => t.children ?? [])]) {
       if (token.type === 'html_block' || token.type === 'html_inline') {
-        token.content = newTabLinks(token.content, env)
+        const said = sayNewTab(newTabLinks(token.content, env), open)
+        token.content = said.html
+        ;({ open } = said)
       }
     }
   })

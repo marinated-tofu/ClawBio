@@ -29,6 +29,7 @@ const field = {
 } as const
 const choices = {
   kind: 'choice',
+  name: 'Run settings',
   items: [
     { text: 'Auto-run QC on upload', look: 'switch', on: true },
     { text: 'Email me when a run fails', look: 'switch', on: false },
@@ -58,7 +59,7 @@ const cards = {
 
 # Components
 
-Each component is live and follows the site's theme: use the switch at the top of the page to see it in dark and in light. Names and numbers in the samples are made up.
+Each component is live and follows the site's theme: use the page's "Dark mode" switch to see it in dark and in light. Names and numbers in the samples are made up.
 
 ## Button
 

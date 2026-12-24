@@ -11,6 +11,8 @@ import type { BenchData } from './data/leaderboard.ts'
 import { navTree, sideBar, topBar } from './nav.ts'
 import type { Facts } from './types.ts'
 
+export { tidyHtml } from './html.ts'
+
 // The facts and the skill index come from .vitepress/scripts/generate.mts, which runs first.
 const read = (p: string): unknown => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 export const facts = read('./generated/facts.json') as Facts

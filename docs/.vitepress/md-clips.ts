@@ -21,9 +21,10 @@ export function clips(roots: { repo: string; site: string }): (md: MarkdownRende
       if (!size) {
         throw new Error(`${src}: a clip needs a poster, ${poster}`)
       }
+      const captions = `<track kind="captions" srclang="en" label="English" src="${src.slice(0, src.indexOf('/assets/'))}/assets/silent.vtt">`
       const attrs = { src, poster, width: size.width, height: size.height, 'aria-label': token.content }
       const text = Object.entries(attrs).map(([k, v]) => `${k}="${md.utils.escapeHtml(String(v))}"`)
-      return `<video ${text.join(' ')} preload="none" controls loop muted playsinline></video>`
+      return `<video ${text.join(' ')} preload="none" controls loop muted playsinline>${captions}</video>`
     }
   }
 }

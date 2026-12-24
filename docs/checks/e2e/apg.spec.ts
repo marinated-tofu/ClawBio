@@ -42,11 +42,11 @@ test.describe('disclosure: docs phone menu (VPNavBarHamburger)', () => {
             - link "Events"
           - listitem:
             - link "Community"
-      - paragraph: Appearance
-      - switch "Appearance"
+      - paragraph: Dark mode
+      - switch "Dark mode"
       - list:
         - listitem:
-          - link "github"
+          - link /GitHub/
     `)
 
     await page.keyboard.press('Escape')
@@ -126,7 +126,7 @@ test.describe('switch: appearance (VPSwitchAppearance)', () => {
     const toggle = page.locator('.VPNavBarAppearance .VPSwitchAppearance')
 
     await expect(toggle).toHaveRole('switch')
-    await expect(toggle).toHaveAccessibleName('Appearance')
+    await expect(toggle).toHaveAccessibleName('Dark mode')
 
     // The page is built in dark: wait for the switch to take up the visitor's own choice.
     const chosen = await page.evaluate(() => document.documentElement.classList.contains('dark'))
@@ -291,15 +291,19 @@ test.describe('skill catalog filters (DataList.vue)', () => {
       - search "Filter skills":
         - text: Search skills
         - searchbox "Search skills"
-        - text: Status
-        - combobox "Status":
-          - option "All statuses" [selected]
-          - option "Core"
-          - option "Extended"
-        - text: Tag
-        - combobox "Tag"
+        - group "Filter skills":
+          - text: Filter skills Status
+          - combobox "Status"
+          - text: Tag
+          - combobox "Tag"
         - button "Reset"
     `)
+    // Playwright's snapshot leaves out what is in an <optgroup>
+    await expect(form.getByRole('combobox', { name: 'Status' }).locator('option')).toHaveText([
+      'All statuses',
+      'Core',
+      'Extended',
+    ])
 
     const count = page.getByRole('status')
     const all = await count.textContent()

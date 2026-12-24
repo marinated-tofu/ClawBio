@@ -5,7 +5,7 @@ import { withBase } from 'vitepress'
 import { computed, ref } from 'vue'
 import { DINOS } from './events/dinos.ts'
 import type { DinoName } from './events/dinos.ts'
-import { linkTo } from './links.ts'
+import { linkTo, newTab } from './links.ts'
 import type { PastEvent, WallLabels } from './events/types.ts'
 
 const { events, labels } = defineProps<{
@@ -63,14 +63,14 @@ const guests = (n: number): string => labels.guests.replace('{count}', n.toLocal
           <p v-if="e.guests">{{ guests(e.guests) }}</p>
           <p class="links">
             <a v-for="l in e.links" :key="l.href" v-bind="linkTo(l.href)" class="no-icon"
-              >{{ l.text }}<span class="sr-only">: {{ e.title }}</span></a
+              >{{ l.text }}<span class="sr-only">: {{ e.title }}{{ newTab(l.href) }}</span></a
             >
           </p>
         </div>
       </li>
       <li v-if="chosen === ''" class="dark more">
         <a v-bind="linkTo(labels.more.href)" class="no-icon">
-          {{ labels.more.text }}
+          {{ labels.more.text }}<span class="visually-hidden">{{ newTab(labels.more.href) }}</span>
           <svg v-bind="drawing('dilo42')" aria-hidden="true"><path :d="DINOS.dilo42.path" fill-rule="evenodd" /></svg>
         </a>
       </li>

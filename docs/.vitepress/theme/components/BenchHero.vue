@@ -146,7 +146,7 @@ onBeforeUnmount(() => {
       @pointerleave="pointed = ''"
       @click="choose(s.name)"
     >
-      {{ s.name }} <strong>{{ s.pass }} / {{ s.total }}</strong>
+      {{ s.name }} <span class="score">{{ s.pass }} / {{ s.total }}</span>
       <span class="row" aria-hidden="true"><i v-for="n in s.total" :key="n" :class="{ failed: n > s.pass }"></i></span>
     </button>
   </div>

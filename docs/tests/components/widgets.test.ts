@@ -1,7 +1,7 @@
 // What the site adds to VitePress' menu button, tabs and code groups.
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { completeWidgets, nameCodeGroups } from '../../.vitepress/theme/a11y/widgets.ts'
+import { completeWidgets, focusScrollers, nameCodeGroups } from '../../.vitepress/theme/a11y/widgets.ts'
 
 const TABS = `<div class="plugin-tabs--tab-list" role="tablist">
   <button role="tab">macOS</button><button role="tab">Linux</button><button role="tab">Windows</button></div>`
@@ -59,5 +59,41 @@ describe('nameCodeGroups', () => {
 
     expect(choices?.getAttribute('role')).toBe('radiogroup')
     expect(choices?.getAttribute('aria-label')).toBe('Versions of this code')
+  })
+})
+
+describe('focusScrollers', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+    vi.unstubAllGlobals()
+  })
+
+  it('takes a code block into the tab order only while there is something to scroll', () => {
+    expect.assertions(2)
+
+    const calls: ((entries: { target: Element }[]) => void)[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      vi.fn(function observer(this: object, changed: (typeof calls)[number]) {
+        calls.push(changed)
+        Object.assign(this, { observe: vi.fn<() => void>(), disconnect: vi.fn<() => void>() })
+      }),
+    )
+    const measure = (width: number): void => {
+      for (const target of document.querySelectorAll('pre')) {
+        Object.defineProperty(target, 'scrollWidth', { value: width, configurable: true })
+        calls[0]?.([{ target }])
+      }
+    }
+    document.body.innerHTML =
+      '<div class="vp-doc"><div class="language-sh"><pre style="overflow: auto"><code>ls</code></pre></div></div>'
+    focusScrollers()
+    measure(900)
+
+    expect(document.querySelector('pre')?.getAttribute('tabindex')).toBe('0')
+
+    measure(0)
+
+    expect(document.querySelector('pre')?.hasAttribute('tabindex')).toBe(false)
   })
 })

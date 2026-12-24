@@ -27,6 +27,7 @@ const tokenProps = [
 
 /** Values that are not design decisions: resets, keywords and whole-box percentages. */
 const neutralValues = [
+  'canvastext',
   '0',
   'auto',
   'none',

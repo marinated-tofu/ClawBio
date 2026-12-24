@@ -99,11 +99,7 @@ Published GWAS release **summary statistics**: per-variant results without indiv
 
 <div class="pipeline-step active-step">GWAS Lookup</div>
 
-<div class="pipeline-arrow">→</div>
-
 <div class="pipeline-step active-step">PRS Calculator</div>
-
-<div class="pipeline-arrow">→</div>
 
 <div class="pipeline-step active-step">Fine-Mapping</div>
 
@@ -305,7 +301,7 @@ Google Colab is free. ClawBio is MIT-licensed. PGS Catalog is open. All database
 Hands-on <em>Practical</em>
 <template #after>
 
-Open Google Colab now {.big}
+Open Google Colab now. {.big}
 
 </template>
 </Slide>

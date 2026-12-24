@@ -42,6 +42,8 @@ export function visibleText(html: string): string {
   return (
     html
       .replaceAll(/<(script|style|svg|noscript|template|head)\b[\s\S]*?<\/\1>/giu, ' ')
+      // Words for screen readers only, such as "(opens in a new tab)" in a link, are not on the screen.
+      .replaceAll(/<span class="visually-hidden"[^>]*>[^<]*<\/span>/gu, '')
       .replaceAll(/<!--[\s\S]*?-->/gu, ' ')
       .replaceAll(BLOCK, '\n')
       .replaceAll(/<[^>]+>/gu, '')
@@ -204,12 +206,14 @@ export function markdownText(md: string): string {
  * unless it is a call's first argument followed by more, or a property.
  */
 export function literalText(source: string): string {
+  // Words for screen readers only are not on the screen
+  const shown = source.replaceAll(/class:(["`])visually-hidden\1\},(["`])[^"`]*\2/gu, '')
   const isText = (m: RegExpExecArray): boolean => {
-    const before = source.slice(Math.max(0, m.index - 40), m.index)
-    const after = source.charAt(m.index + m[0].length)
+    const before = shown.slice(Math.max(0, m.index - 40), m.index)
+    const after = shown.charAt(m.index + m[0].length)
     return after !== ':' && !/:\s*$/u.test(before) && !(after === ',' && /[\w$]\(\s*$/u.test(before))
   }
-  const js = [...source.matchAll(/"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/gu)]
+  const js = [...shown.matchAll(/"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/gu)]
     .filter((m) => isText(m))
     .map((m) => m[0].slice(1, -1))
     .join('')

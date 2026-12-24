@@ -6,7 +6,7 @@ import { onBeforeUnmount } from 'vue'
 import { withBase } from 'vitepress'
 import { VPButton } from 'vitepress/theme-without-fonts'
 import { DINOS } from './events/dinos.ts'
-import { icon, pauseButton, paused } from './home/motion.ts'
+import { PauseButton, paused } from './home/motion.ts'
 import { linkTo } from './links.ts'
 import type { NextEvent, Photo } from './events/types.ts'
 
@@ -51,9 +51,7 @@ onBeforeUnmount(() => {
         <path :d="DINOS[id].path" fill-rule="evenodd" />
       </svg>
     </div>
-    <button type="button" class="cb-pause" v-bind="pauseButton(labels)">
-      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path :d="icon" /></svg>
-    </button>
+    <PauseButton class="cb-pause" :pause="labels.pause" :play="labels.play" />
   </div>
   <section class="next" :class="{ ticket: next.date }" aria-labelledby="next">
     <p v-if="next.date" class="date">

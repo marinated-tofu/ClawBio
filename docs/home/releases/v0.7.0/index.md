@@ -186,4 +186,4 @@ Six external contributors landed code between 0.6.1 and 0.7.0. Reproducibility b
 [Star on GitHub](https://github.com/ClawBio/ClawBio){.md-button .md-button--primary}
 [Read the docs](/docs/){.md-button}
 
-ClawBio is MIT licensed and local-first. Nothing here sends genomic data anywhere. Written by [Manuel Corpas](https://manuelcorpas.com), 3 September 2026.
+ClawBio is MIT licensed and local-first. Nothing here sends genomic data anywhere. Written by Manuel Corpas ([manuelcorpas.com](https://manuelcorpas.com)), 3 September 2026.

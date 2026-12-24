@@ -185,7 +185,7 @@ function isTitleCase(heading: string): boolean {
 /** A heading's own text, without its permalink. */
 function headingText(h: El): string {
   const c = h.cloneNode(true)
-  for (const a of c.querySelectorAll('.header-anchor, .visually-hidden, .VPBadge, .status-badge, .sr-only')) {
+  for (const a of c.querySelectorAll('.header-anchor, .big, .visually-hidden, .VPBadge, .status-badge, .sr-only')) {
     a.remove()
   }
   return norm(c.textContent)

@@ -13,7 +13,7 @@ Corpas M, Iacoangeli A, Bourdenx M, Aldraimli M, Jabalameli MR, Skene N, Guio H,
 [ClawBio on GitHub](https://github.com/ClawBio/ClawBio){.md-button}
 [Write-up](https://manuelcorpas.com/2026/12/10/cell-genomics-trust-is-engineered-agentic-genomics/){.md-button}
 
-![Graphical abstract: generation with and without authored rules, and execution of authored rules as deterministic code that returns a recommendation or abstains](/assets/images/cell-genomics-101449-graphical-abstract.png){width="600" height="600"}
+![Graphical abstract: text generated with and without rules, next to rules run as code that recommends or abstains](/assets/images/cell-genomics-101449-graphical-abstract.png){width="600" height="600"}
 
 ---
 

@@ -25,7 +25,7 @@ describe('benchmark hero', () => {
 
     expect(w.findAll('rect')).toHaveLength(6)
     expect(w.findAll('rect.failed')).toHaveLength(3)
-    expect(w.findAll('.skills strong').map((c) => c.text())).toStrictEqual(['3 / 4', '0 / 2'])
+    expect(w.findAll('.skills .score').map((c) => c.text())).toStrictEqual(['3 / 4', '0 / 2'])
     expect(w.get('[role=img]').attributes('aria-label')).toBe('3 of 6 tests pass')
   })
 

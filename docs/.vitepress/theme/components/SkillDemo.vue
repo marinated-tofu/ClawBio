@@ -2,7 +2,7 @@
 // A skill's example run as a chat with an agent: someone calls the skill, its steps run, and its
 // result draws itself (skills/visuals/). It plays, pauses and moves to any point. The run comes from
 // the page's front matter, its words from demo-words.json.
-import { computed, useTemplateRef } from 'vue'
+import { computed, useId, useTemplateRef } from 'vue'
 import type { VNode } from 'vue'
 import { fill } from './data-list.ts'
 import { HEIGHT, WIDTH } from './skills/draw.ts'
@@ -27,7 +27,6 @@ const { demo, name, words } = defineProps<{
     | 'replay'
     | 'result'
     | 'runs'
-    | 'scrub'
     | 'starting'
     | 'step'
     | 'title'
@@ -36,6 +35,8 @@ const { demo, name, words } = defineProps<{
   >
 }>()
 
+/** The slider goes by the title above the run. */
+const titleId = useId()
 const stage = useTemplateRef<HTMLElement>('stage')
 const steps = computed(() => [`${words.load} ${name}`, `${words.read} ${demo.file}`, ...demo.steps])
 const total = computed(() => lengthOf(steps.value.length))
@@ -63,7 +64,7 @@ const picture = (): VNode[] => drawVisual(demo.visual, now.value.drawn, demo.set
   <section class="home" :aria-label="words.title">
     <div ref="stage" class="demo">
       <div class="top">
-        {{ words.title }}<span class="command">{{ `/${name}` }}</span>
+        <span :id="titleId">{{ words.title }}</span><span class="command">{{ `/${name}` }}</span>
       </div>
       <div class="log">
         <div class="user" :class="{ on: now.sent }">
@@ -100,7 +101,7 @@ const picture = (): VNode[] => drawVisual(demo.visual, now.value.drawn, demo.set
         <button type="button" class="small-control" @click="playing = !playing">
           {{ playing ? words.pause : words.play }}
         </button>
-        <input v-model.number="time" type="range" min="0" :max="total" step="0.1" :aria-label="words.scrub" />
+        <input v-model.number="time" type="range" min="0" :max="total" step="0.1" :aria-labelledby="titleId" />
         <button type="button" class="small-control" @click="replay">{{ words.replay }}</button>
         <span class="note">{{ demo.note }}</span>
       </div>

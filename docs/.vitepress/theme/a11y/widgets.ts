@@ -43,3 +43,34 @@ export function nameCodeGroups(doc: Document = document): void {
     choices.setAttribute('aria-label', 'Versions of this code')
   }
 }
+
+/** Code blocks and tables that the pages make focusable, for scrolling sideways with the keyboard. */
+const SCROLLERS = '.vp-doc :is(pre, table)[tabindex], .cb-deck :is(pre, table), [data-scroller]'
+let watching: ResizeObserver | undefined
+
+/**
+ * Keeps a code block or table in the tab order only while it has something to scroll to: one that fits
+ * its box has nothing to do there, and a stop on it is one key press more for everyone who uses Tab.
+ */
+export function focusScrollers(doc: Document = document): void {
+  watching?.disconnect()
+  watching = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const target = entry.target.closest('[data-scroller]') ?? entry.target
+      const more = target.scrollWidth > target.clientWidth || target.scrollHeight > target.clientHeight
+      if (more && getComputedStyle(target).overflowX !== 'visible') {
+        target.setAttribute('tabindex', '0')
+      } else {
+        target.removeAttribute('tabindex')
+      }
+    }
+  })
+  for (const scroller of doc.querySelectorAll<HTMLElement>(SCROLLERS)) {
+    scroller.dataset['scroller'] = ''
+    watching.observe(scroller)
+    // What is in it can grow when its box does not: when the fonts load, or a list is filtered.
+    for (const inner of scroller.children) {
+      watching.observe(inner)
+    }
+  }
+}

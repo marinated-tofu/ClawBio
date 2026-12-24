@@ -35,7 +35,7 @@ describe('event hero', () => {
     await w.get('.cb-pause').trigger('click')
 
     expect(w.get('.herd').classes()).not.toContain('hopping')
-    expect(w.get('.cb-pause').attributes('aria-label')).toBe('Play')
+    expect(w.get('.cb-pause').attributes('title')).toBe('Play')
 
     w.unmount()
 

@@ -20,7 +20,10 @@ describe('commit race', () => {
     browser()
     const w = mount(ContributorRace, { props: { people, labels } })
 
-    expect(w.findAll('li a').map((a) => a.text())).toStrictEqual(['adaLead maintainer', 'grace'])
+    expect(w.findAll('li a').map((a) => a.text())).toStrictEqual([
+      'adaLead maintainer (opens in a new tab)',
+      'grace (opens in a new tab)',
+    ])
     expect(w.findAll('.sr-only').map((s) => s.text())).toStrictEqual(['commits: 1,200', 'commits: 300'])
 
     w.unmount()

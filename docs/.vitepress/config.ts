@@ -4,7 +4,7 @@ import { defineConfig } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import llmstxt from 'vitepress-plugin-llms'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
-import { sitePlugins } from './markdown.ts'
+import { NEW_TAB_WORDS, sitePlugins } from './markdown.ts'
 import { prerenderDiagrams } from './mermaid.ts'
 import { docsPlugins } from './vite-plugins.ts'
 import {
@@ -26,6 +26,7 @@ import {
   rootPageHead,
   sidebar,
   slackInvite,
+  tidyHtml,
 } from './one-site.ts'
 
 // ```mermaid fences become committed, pre-rendered SVGs (.vitepress/mermaid.ts); new ones render here.
@@ -115,12 +116,7 @@ export default defineConfig({
     }
     pageData.frontmatter['editLink'] = false
   },
-  // A page in another language (`lang: es` front matter) says so on <html>; VitePress only takes the
-  // site's or a locale's lang.
-  transformHtml: (code, _id, { pageData }) => {
-    const lang = pageData.frontmatter['lang'] as unknown
-    return typeof lang === 'string' ? code.replace(/<html lang="[^"]*"/u, `<html lang="${lang}"`) : code
-  },
+  transformHtml: (code, _id, { pageData }) => tidyHtml(code, pageData.frontmatter['lang']),
   transformHead: ({ assets, pageData }) => rootPageHead(assets, pageData.relativePath),
   // The docs' public/ folder is served at docs/ (home/public/ is the site's own, at the root).
   buildEnd: (siteConfig) => {
@@ -210,21 +206,9 @@ export default defineConfig({
     publicDir: 'home/public',
     // Font files stay files (the default inlines those under 4 KB into the stylesheet, as base64).
     build: { assetsInlineLimit: (file: string) => (/\.woff2?$/u.test(file) ? false : undefined) },
-    // Plugin vitepress-plugin-tabs builds element ids from tab labels, so "Claude Code" yields
-    // aria-controls="panel-Claude Code-…", which ARIA reads as two ids (axe aria-valid-attr-value).
+    // The tabs plugin's markup is fixed at build time (a11y-theme.ts), so the server build bundles it.
     ssr: { noExternal: ['vitepress-plugin-tabs'] },
     plugins: [
-      {
-        name: 'clawbio:tab-ids',
-        enforce: 'pre',
-        transform(code, id) {
-          if (!id.includes('vitepress-plugin-tabs/dist/client')) {
-            return null
-          }
-          // oxlint-disable-next-line no-template-curly-in-string -- the replacement is JavaScript template-literal source
-          return code.replaceAll(/`(tab|panel)-\$\{(tabLabel|__props\.label)\}-/gu, "`$1-${$2.replace(/\\s+/g, '-')}-")
-        },
-      },
       docsPublic(),
       groupIconVitePlugin(),
       ...docsPlugins(),
@@ -244,7 +228,8 @@ export default defineConfig({
     externalLinkIcon: true,
     nav,
     sidebar,
-    socialLinks: [{ icon: 'github', link: GITHUB }],
+    darkModeSwitchLabel: 'Dark mode',
+    socialLinks: [{ icon: 'github', link: GITHUB, ariaLabel: 'GitHub (opens in a new tab)' }],
     // "Edit this page on GitHub", at the foot of a docs page: a page built from a repository file
     // (front matter `source`) opens that file, any other its own Markdown. The function is
     // serialised into the client bundle, so it must be self-contained.
@@ -271,12 +256,11 @@ export default defineConfig({
         // Links to other websites open a new tab, as everywhere on the site.
         .map(([href = '', text = '']) =>
           /^https?:/u.test(href)
-            ? `<a href="${href}" target="_blank" rel="noopener">${text}</a>`
+            ? `<a href="${href}" target="_blank" rel="noopener">${text}${NEW_TAB_WORDS}</a>`
             : `<a href="${href}">${text}</a>`,
         )
         .join(''),
-      copyright:
-        'ClawBio — MIT License · Built by <a href="https://www.linkedin.com/in/manuelcorpas" target="_blank" rel="noopener">Manuel Corpas</a> and the community. Research and educational tool. Not a medical device.',
+      copyright: `ClawBio — MIT License · Built by <a href="https://www.linkedin.com/in/manuelcorpas" target="_blank" rel="noopener">Manuel Corpas${NEW_TAB_WORDS}</a> and the community. Research and educational tool. Not a medical device.`,
     },
   },
 })

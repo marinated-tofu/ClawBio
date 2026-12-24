@@ -11,7 +11,7 @@ const { card } = defineProps<{
 </script>
 
 <template>
-  <p v-if="card.word" class="word" aria-hidden="true">{{ card.word }}</p>
+  <p v-if="card.word" class="word" :data-word="card.word" aria-hidden="true"></p>
   <pre v-else-if="card.code"><code v-for="line in card.code" :key="line">{{ line }}</code></pre>
   <div v-else-if="card.tests" class="tests" aria-hidden="true">
     <i v-for="n in card.tests.total" :key="n" :class="{ failed: n > card.tests.pass }"></i>

@@ -278,7 +278,7 @@ One of the most over-interpreted variants in consumer genomics. Heterozygotes ty
 Hands-on <em>Practical</em>
 <template #after>
 
-Open Google Colab now {.big}
+Open Google Colab now. {.big}
 
 </template>
 </Slide>
@@ -313,7 +313,7 @@ Open Google Colab now {.big}
           <tr>
             <th>Exercise</th>
             <th>Task</th>
-            <th aria-label="Status"></th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody>

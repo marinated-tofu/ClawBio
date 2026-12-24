@@ -6,7 +6,7 @@ import { computed, ref, useId } from 'vue'
 export type Sample =
   | { kind: 'button'; items: readonly { text: string; look: string; small?: boolean; disabled?: boolean }[] }
   | { kind: 'field'; label: string; hint: string; fix: string; value: string; pattern: string }
-  | { kind: 'choice'; items: readonly { text: string; look: 'switch' | 'checkbox'; on: boolean }[] }
+  | { kind: 'choice'; name: string; items: readonly { text: string; look: 'switch' | 'checkbox'; on: boolean }[] }
   | { kind: 'card'; items: readonly { type: string; name: string; text: string; status: string; chosen?: boolean }[] }
 
 const { sample } = defineProps<{
@@ -49,12 +49,13 @@ const wrong = computed(
       />
       <small :id="`${id}-help`" :class="{ wrong }">{{ wrong ? sample.fix : sample.hint }}</small>
     </template>
-    <template v-else-if="sample.kind === 'choice'">
+    <fieldset v-else-if="sample.kind === 'choice'">
+      <legend>{{ sample.name }}</legend>
       <label v-for="c in sample.items" :key="c.text">
         <input type="checkbox" :class="c.look" :role="c.look === 'switch' ? 'switch' : undefined" :checked="c.on" />
         {{ c.text }}
       </label>
-    </template>
+    </fieldset>
     <template v-else>
       <div v-for="c in sample.items" :key="c.name" class="tile" :class="[{ chosen: c.chosen }]">
         <span>{{ c.type }}</span>

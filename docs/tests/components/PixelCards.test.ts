@@ -42,7 +42,7 @@ describe('pixel cards', () => {
       '.card',
     )
 
-    expect(licence?.get('.word').text()).toBe('MIT')
+    expect(licence?.get('.word').attributes('data-word')).toBe('MIT')
     expect(licence?.findAll('.words p')).toHaveLength(0)
     expect(plugin?.classes()).toContain('wide')
     expect(plugin?.findAll('code').map((c) => c.text())).toStrictEqual(['one', 'two'])

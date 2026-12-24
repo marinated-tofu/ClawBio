@@ -4,7 +4,7 @@
 // illustration, not a form: its one button, from the page, copies the prompt that sets ClawBio up.
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { startHelix } from './home/helix.ts'
-import { icon, pauseButton, paused } from './home/motion.ts'
+import { PauseButton, paused } from './home/motion.ts'
 import { useTyping } from './home/use-typing.ts'
 import type { Example } from './home/use-typing.ts'
 
@@ -60,11 +60,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="actions"><slot name="actions" /></div>
     </div>
-    <button type="button" class="cb-pause" v-bind="pauseButton(labels)">
-      <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true">
-        <path :d="icon" />
-      </svg>
-    </button>
+    <PauseButton class="cb-pause" :pause="labels.pause" :play="labels.play" />
   </div>
 </template>
 

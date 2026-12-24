@@ -172,16 +172,6 @@ export function pageSets(): { handWritten: string[]; skills: string[] } {
   return { handWritten: all.filter((p) => !skills.includes(p) && !fromPublic(p)), skills }
 }
 
-/** An even sample of n items, always including the first and last. */
-export function sample<T>(items: T[], n: number): T[] {
-  if (items.length <= n) {
-    return items
-  }
-  return Array.from({ length: n }, (_, i) => Math.round((i * (items.length - 1)) / (n - 1))).flatMap((i) =>
-    items.slice(i, i + 1),
-  )
-}
-
 export function writeReport(name: string, data: unknown): string {
   mkdirSync(RESULTS, { recursive: true })
   const file = join(RESULTS, name)

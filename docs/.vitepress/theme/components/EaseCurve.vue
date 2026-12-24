@@ -46,7 +46,7 @@ function play(): void {
     </svg>
     <span class="words">
       <b>{{ name }}</b>
-      <code>{{ css }}</code>
+      <span class="value">{{ css }}</span>
       <span class="track"><i ref="mark" /></span>
     </span>
   </button>
@@ -90,6 +90,11 @@ path {
   flex: 1;
   gap: var(--cb-space-8);
   justify-items: start;
+}
+
+.value {
+  font-family: var(--cb-font-mono);
+  font-size: var(--cb-font-size-13);
 }
 
 .track {

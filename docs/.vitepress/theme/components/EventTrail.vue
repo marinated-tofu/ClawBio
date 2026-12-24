@@ -8,7 +8,7 @@ import { computed, useTemplateRef } from 'vue'
 import { withBase } from 'vitepress'
 import PixelRex from './PixelRex.vue'
 import TrailMap from './TrailMap.vue'
-import { linkTo } from './links.ts'
+import { linkTo, newTab } from './links.ts'
 import type { Link } from './links.ts'
 import type { SpotName } from './community/london.ts'
 import type { CityName } from './community/map.ts'
@@ -69,7 +69,13 @@ const where = computed(() => ({ city: stop.value.place, spot: stop.value.spot })
             <p>{{ stop.venue }}. {{ stop.text }}</p>
             <p v-if="stop.figure" class="figure">{{ stop.figure }}</p>
             <p class="links">
-              <a v-for="l in stop.links" :key="l.href" v-bind="linkTo(l.href)">{{ l.text }}</a>
+              <a
+                v-for="l in stop.links"
+                :key="l.href"
+                v-bind="linkTo(l.href)"
+                :aria-label="`${l.text}: ${stop.title}${newTab(l.href)}`"
+                >{{ l.text }}</a
+              >
             </p>
           </div>
         </article>
