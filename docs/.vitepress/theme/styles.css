@@ -36,7 +36,7 @@
   --vp-c-brand-3: var(--cb-accent);
   --vp-c-brand-soft: var(--cb-accent-soft);
   --vp-c-default-soft: var(--cb-bg-3);
-  --vp-c-tip-1: var(--cb-accent);
+  --vp-c-tip-1: var(--cb-tip);
   --vp-c-tip-soft: var(--cb-accent-soft);
   --vp-c-warning-1: var(--cb-warn);
   --vp-c-warning-soft: var(--cb-warn-soft);
@@ -67,8 +67,9 @@
   --vp-button-alt-hover-bg: transparent;
   --vp-button-alt-hover-text: var(--cb-text);
   --vp-button-alt-hover-border: var(--cb-border-strong);
+  --vp-input-border-color: var(--cb-input-border);
   --vp-badge-info-bg: var(--cb-bg-3);
-  --vp-badge-info-text: var(--cb-text-body);
+  --vp-badge-info-text: var(--cb-text);
   --vp-local-search-highlight-bg: var(--cb-accent-soft);
   --vp-local-search-highlight-text: var(--cb-text);
 }
@@ -249,7 +250,7 @@
 
 .vp-doc :is(h1, h2) em {
   font-style: normal;
-  color: var(--cb-accent);
+  color: var(--cb-accent-large);
 }
 
 .vp-doc {
@@ -506,9 +507,11 @@
   position: absolute;
 }
 
-.vp-code-group .tabs input:focus-visible + label {
-  outline: var(--cb-focus-width) solid var(--cb-focus);
-  outline-offset: calc(-1 * var(--cb-focus-width));
+.vp-code-group .tabs input:focus-visible + label,
+/* drawn inside, where a ring outside would be cut off: 3px, so it is as large as 2px outside (2.4.13) */
+:is(.VPNavBar .title, .VPNavBarMenuLink, .plugin-tabs--tab, .outline-link, pre, table, ul):focus-visible {
+  outline: var(--cb-border-width-3) solid var(--cb-focus);
+  outline-offset: calc(-1 * var(--cb-border-width-3));
 }
 
 .sr-only {
@@ -873,6 +876,7 @@
   --vp-button-alt-border: var(--cb-on-action);
   --vp-button-alt-hover-text: var(--cb-on-action);
   --vp-button-alt-hover-border: var(--cb-on-action);
+  --cb-focus: var(--cb-on-action);
 
   color: var(--cb-on-action);
   background: var(--cb-action);
@@ -883,8 +887,15 @@
   color: inherit;
 }
 
+/* its code has the page's ground again, so the page's focus ring too */
+.cb-call [class*='language-'] {
+  --cb-focus: var(--cb-accent);
+}
+
 /* the proof: the same ground, one column */
 .cb-section.cb-proof {
+  --cb-focus: var(--cb-on-action);
+
   color: var(--cb-on-action);
   background: var(--cb-action);
 }

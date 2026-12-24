@@ -23,7 +23,6 @@ svg {
 
 line {
   stroke: var(--cb-border-strong);
-  opacity: 0.6;
 }
 
 circle {
@@ -51,8 +50,12 @@ text {
   transition: opacity var(--cb-duration-300);
 }
 
-.dim :is(line, circle, text) {
-  opacity: 0.15;
+.dim circle {
+  opacity: var(--cb-dim);
+}
+
+.dim :is(line, text) {
+  opacity: 0;
 }
 
 .dim .lit {
@@ -64,7 +67,7 @@ text {
 }
 
 .off {
-  opacity: 0.08;
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -109,7 +112,7 @@ circle.ring {
 
 .vp-doc .card .theme {
   margin-inline-end: var(--cb-space-32);
-  color: var(--theme);
+  color: var(--cb-text-muted);
 }
 
 .vp-doc .card .title {

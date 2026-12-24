@@ -3,12 +3,12 @@
 //   - two status colours that must be told apart (difficulty, skill status, alerts) are closer than
 //     CIEDE2000 ΔE 10 with normal vision or simulated protanopia, deuteranopia or tritanopia
 //     (Machado et al. 2009, full severity);
-//   - a text colour drops below 4.5:1 (WCAG 2.2 AA) on the background it is drawn on;
-//   - a shape that must be seen (the rexes, the helix, a field's edge) drops below 3:1 on its background;
+//   - a text colour drops below 7:1 (WCAG 2.2 AAA, 1.4.6) on the background it is drawn on;
+//   - a shape that must be seen (the rexes, the helix, a field's edge, a dimmed theme, the focus ring) drops below 3:1
+//     on its background (1.4.11, 2.4.13);
 //   - a badge in the built site (.vitepress/dist and the root pages, when built) carries no text, so its colour
 //     would be its only meaning.
-// Known failures waiting for a palette change are listed in checks/cvd-waivers.json, each with a reason;
-// a waiver that no longer matches a failure fails the check too, so the list only shrinks.
+// There are no exceptions: a colour that fails is changed.
 // Uses node: builtins only, so the CI output job runs it without `npm ci`.
 //   npm run test:cvd                 (after `npm run build` to include the badge scan)
 import { existsSync, readFileSync } from 'node:fs'
@@ -29,7 +29,7 @@ import type { Deficiency, Rgba } from './colour.ts'
 import { DIST, HOME_DIST, walk, walkRoot, writeReport } from './lib.ts'
 
 const MIN_DELTA_E = 10
-const MIN_CONTRAST = 4.5
+const MIN_CONTRAST = 7
 const MIN_SHAPE_CONTRAST = 3
 const VISIONS: (Deficiency | 'normal')[] = ['normal', 'protanopia', 'deuteranopia', 'tritanopia']
 
@@ -40,10 +40,10 @@ const GROUPS: { name: string; members: [label: string, fg: string, bg: string][]
     // leaderboard status (clear tip, watch warning, P1 info, P0 danger) and tutorial levels.
     name: 'badges',
     members: [
-      ['tip', '--cb-accent', '--cb-accent-soft'],
+      ['tip', '--cb-tip', '--cb-accent-soft'],
       ['warning', '--cb-warn', '--cb-warn-soft'],
       ['danger', '--cb-danger', '--cb-danger-soft'],
-      ['info', '--cb-text-muted', '--cb-bg-3'],
+      ['info', '--cb-text', '--cb-bg-3'],
     ],
   },
   {
@@ -56,7 +56,7 @@ const GROUPS: { name: string; members: [label: string, fg: string, bg: string][]
   },
 ]
 
-/** Further text-on-background pairs that must keep 4.5:1. */
+/** Further text-on-background pairs that must keep 7:1. */
 const TEXT_PAIRS: [fg: string, bg: string][] = [
   ['--cb-text', '--cb-bg'],
   ['--cb-text', '--cb-bg-2'],
@@ -74,12 +74,27 @@ const TEXT_PAIRS: [fg: string, bg: string][] = [
   ['--cb-on-accent', '--cb-accent'],
   ['--cb-on-action', '--cb-action'],
   ['--cb-on-action', '--cb-action-hover'],
-  ['--cb-theme-lab', '--cb-bg'],
+  ['--cb-text-muted', '--cb-bg-3'],
+  ['--cb-link', '--cb-accent-soft'],
+  ['--cb-link-hover', '--cb-bg-alt'],
+  ['--cb-warn', '--cb-bg-alt'],
+  ['--cb-danger', '--cb-bg-alt'],
+  ['--cb-warn', '--cb-bg-2'],
+  ['--cb-danger', '--cb-bg-2'],
+  ['--cb-info', '--cb-bg-2'],
 ]
 
 /** Shapes that carry a picture, a control or a line of the art: 3:1 (WCAG 2.2, non-text contrast). */
 const SHAPE_PAIRS: [fg: string, bg: string][] = [
   ['--cb-input-border', '--cb-bg'],
+  ['--cb-border-strong', '--cb-bg'],
+  ['--cb-border-strong', '--cb-bg-2'],
+  ['--cb-idle', '--cb-panel'],
+  ['--cb-land', '--cb-bg-alt'],
+  ['--cb-focus', '--cb-bg'],
+  ['--cb-focus', '--cb-bg-2'],
+  ['--cb-focus', '--cb-bg-3'],
+  ['--cb-on-action', '--cb-action'],
   ['--cb-rex-deep', '--cb-bg-2'],
   ['--cb-rex-pale', '--cb-bg-2'],
   ['--cb-crown', '--cb-bg-2'],
@@ -148,6 +163,18 @@ function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   for (const [fg, bg] of shapePairs(scheme)) {
     pair(fg, bg, MIN_SHAPE_CONTRAST)
   }
+  // A theme that is not chosen is drawn at --cb-dim on the picture's ground.
+  const ground = solid('--cb-panel')
+  for (const theme of [...vars.keys()].filter((name) => name.startsWith('--cb-theme-'))) {
+    const dim = over({ ...resolveColour(theme, vars), a: Number(vars.get('--cb-dim')) }, ground)
+    contrasts.push({
+      fg: `${theme} at --cb-dim`,
+      bg: '--cb-panel',
+      ratio: contrast(dim, ground),
+      min: MIN_SHAPE_CONTRAST,
+      colours: [toHex(dim), toHex(ground)],
+    })
+  }
   return { scheme, distances, contrasts }
 }
 
@@ -155,31 +182,18 @@ if (process.argv[1] === import.meta.filename) {
   const css = readFileSync(join(import.meta.dirname, '../.vitepress/theme/tokens.css'), 'utf8')
   const { light, dark } = schemeVars(css)
   const results = [measure('light', light), measure('dark', dark)]
-  const { waivers } = JSON.parse(readFileSync(join(import.meta.dirname, 'cvd-waivers.json'), 'utf8')) as {
-    waivers: { pair: string; reason: string }[]
-  }
-  const usedWaivers = new Set<string>()
   const problems: string[] = []
-  const waived: string[] = []
   for (const r of results) {
     for (const d of r.distances.filter((x) => x.deltaE < MIN_DELTA_E)) {
-      const key = `${r.scheme}:${d.a}/${d.b}`
-      const line = `${r.scheme}: ${d.group} ${d.a} vs ${d.b} under ${d.vision}: ΔE2000 ${d.deltaE.toFixed(1)} < ${String(MIN_DELTA_E)}`
-      if (waivers.some((w) => w.pair === key)) {
-        usedWaivers.add(key)
-        waived.push(line)
-      } else {
-        problems.push(line)
-      }
+      problems.push(
+        `${r.scheme}: ${d.group} ${d.a} vs ${d.b} under ${d.vision}: ΔE2000 ${d.deltaE.toFixed(1)} < ${String(MIN_DELTA_E)}`,
+      )
     }
     for (const c of r.contrasts.filter((x) => x.ratio < x.min)) {
       problems.push(
         `${r.scheme}: ${c.fg} on ${c.bg} (${c.colours.join(' on ')}) is ${c.ratio.toFixed(2)}:1 < ${String(c.min)}:1`,
       )
     }
-  }
-  for (const w of waivers.filter((x) => !usedWaivers.has(x.pair))) {
-    problems.push(`waiver ${w.pair} no longer needed: remove it from checks/cvd-waivers.json`)
   }
   const badges: { file: string; badge: string }[] = []
   if (existsSync(DIST)) {
@@ -204,17 +218,13 @@ if (process.argv[1] === import.meta.filename) {
     minContrast: MIN_CONTRAST,
     results,
     badges,
-    waived,
     problems,
   })
   console.log(
-    `cvd: ${String(worst.length)} colour pairs x vision, ${String(results.reduce((n, r) => n + r.contrasts.length, 0))} contrast pairs, ${String(badges.length)} text-less badges, ${String(waived.length)} waived, ${String(problems.length)} problems. Report: ${file}`,
+    `cvd: ${String(worst.length)} colour pairs x vision, ${String(results.reduce((n, r) => n + r.contrasts.length, 0))} contrast pairs, ${String(badges.length)} text-less badges, ${String(problems.length)} problems. Report: ${file}`,
   )
   for (const w of worst.slice(0, 5)) {
     console.log(`  closest: ${w.scheme} ${w.group} ${w.a}/${w.b} ${w.vision} ΔE ${w.deltaE.toFixed(1)}`)
-  }
-  for (const p of waived) {
-    console.log(`  waived: ${p}`)
   }
   for (const p of problems) {
     console.log(`  ${p}`)

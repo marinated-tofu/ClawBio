@@ -1,6 +1,16 @@
 /* The colours of a demo's picture (visuals/, drawn by draw.ts): each shape's class names what it means. */
+
+/* every label has the picture's ground around its letters, whatever they lie on */
 svg :deep(text) {
+  stroke: var(--cb-bg-2);
+  stroke-width: var(--cb-border-width-3);
+  paint-order: stroke;
   font-family: var(--cb-font);
+}
+
+/* save on their own coloured ground */
+svg :deep(:is(.on-accent, .on-paper, .on-paper-strong)) {
+  stroke: none;
 }
 
 svg :deep(.ink) {
@@ -18,7 +28,7 @@ svg :deep(.ink-muted) {
 
 svg :deep(.ink-accent) {
   font-weight: var(--cb-weight-bold);
-  fill: var(--cb-accent);
+  fill: var(--cb-accent-hover);
 }
 
 svg :deep(.ink-warn) {

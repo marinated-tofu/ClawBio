@@ -290,8 +290,8 @@
   }
 
   .cb-deck .badge-t3 {
-    background: color-mix(in srgb, var(--cb-link) var(--cb-tint-15), transparent);
-    color: var(--cb-link);
+    background: var(--cb-accent-soft);
+    color: var(--cb-tip);
   }
 
   /* Comparison columns */
@@ -308,7 +308,7 @@
   }
 
   .cb-deck .compare-col.old {
-    background: color-mix(in srgb, var(--cb-danger) var(--cb-tint-6), transparent);
+    background: var(--cb-danger-soft);
     border: var(--cb-border-width) solid color-mix(in srgb, var(--cb-danger) var(--cb-tint-20), transparent);
   }
 
@@ -477,7 +477,7 @@
 
 .cb-deck .u-bg-tint-c-muted {
   background: color-mix(in srgb, var(--cb-text-muted) var(--cb-tint-15), transparent);
-  color: var(--cb-text-muted);
+  color: var(--cb-text);
 }
 
 .cb-deck .u-bg-tint-bordercolor-tint {
