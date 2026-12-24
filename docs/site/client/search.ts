@@ -66,6 +66,7 @@ export function searchBox(): () => void {
     box.stop()
     status.textContent = text
     list.replaceChildren(...options)
+    list.hidden = options.length === 0
     if (options.length > 0) {
       box.start()
     }

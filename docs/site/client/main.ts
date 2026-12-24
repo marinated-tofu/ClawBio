@@ -11,6 +11,8 @@ import { topBar } from './top-bar.ts'
 for (const work of [appearance, topBar, menus, outline, codeBlocks, scrollers, tabs]) {
   work()
 }
+// A live part writes the text in it anew when its JavaScript arrives.
+document.addEventListener('astro:hydrate', scrollers, true)
 
 let openSearch: (() => void) | undefined
 async function search(): Promise<void> {

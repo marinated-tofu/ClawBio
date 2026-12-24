@@ -4,7 +4,7 @@ import { appearance } from '../../site/client/appearance.ts'
 import { codeBlocks, codeText } from '../../site/client/code.ts'
 import { outline } from '../../site/client/outline.ts'
 import { tabs } from '../../site/client/tabs.ts'
-import { forget, get, press } from './page.ts'
+import { forget, get, onDocument, press } from './page.ts'
 
 const block = (lines: string, language = 'bash'): string =>
   `<div class="language-${language}"><button class="copy"></button><pre><code>${lines}</code></pre></div>`
@@ -78,7 +78,7 @@ describe('code blocks', () => {
     const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue()
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     document.body.innerHTML = `${block('ls')}<output id="cb-status"></output>`
-    codeBlocks()
+    await onDocument(codeBlocks)
     get('.copy').click()
     await vi.advanceTimersByTimeAsync(10)
 
@@ -98,10 +98,12 @@ describe('code blocks', () => {
     expect(get('#cb-status').textContent).toBe('The browser did not allow the copy')
   })
 
-  it('show the chosen version of a group', () => {
+  it('show the chosen version of a group', async () => {
+    expect.hasAssertions()
+
     document.body.innerHTML = `<div class="vp-code-group"><div class="tabs"><input type="radio"><input type="radio" id="two"></div>
       <div class="blocks"><div class="active">1</div><div id="b">2</div></div></div>`
-    codeBlocks()
+    await onDocument(codeBlocks)
     get('#two').dispatchEvent(new Event('change', { bubbles: true }))
 
     expect([...document.querySelectorAll('.blocks > .active')].map((el) => el.id)).toStrictEqual(['b'])

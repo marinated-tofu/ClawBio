@@ -15,32 +15,33 @@ export function codeText(block: Element): string {
   return isShell ? text.replaceAll(/^ *[$>] /gmu, '').trim() : text
 }
 
+async function copy(button: Element): Promise<void> {
+  const show = (isCopied: boolean, text: string): void => {
+    button.classList.toggle('copied', isCopied)
+    announce(text)
+  }
+  try {
+    await navigator.clipboard.writeText(codeText(button.parentElement ?? button))
+    show(true, 'Copied')
+  } catch {
+    show(false, 'The browser did not allow the copy')
+  }
+  setTimeout(show, COPIED_MS, false, '')
+}
+
+/** Listens on the page, because a live part writes its code blocks anew when its JavaScript arrives. */
 export function codeBlocks(): void {
-  for (const button of document.querySelectorAll('div[class*="language-"] > button.copy')) {
-    const show = (isCopied: boolean, text: string): void => {
-      button.classList.toggle('copied', isCopied)
-      announce(text)
+  document.addEventListener('click', ({ target }) => {
+    const button = target instanceof Element ? target.closest('div[class*="language-"] > button.copy') : null
+    if (button) {
+      start(() => copy(button))
     }
-    const copy = async (): Promise<void> => {
-      try {
-        await navigator.clipboard.writeText(codeText(button.parentElement ?? button))
-        show(true, 'Copied')
-      } catch {
-        show(false, 'The browser did not allow the copy')
-      }
-      setTimeout(show, COPIED_MS, false, '')
+  })
+  document.addEventListener('change', ({ target }) => {
+    const group = target instanceof Element ? target.closest('.vp-code-group') : null
+    const inputs = [...(group?.querySelectorAll('.tabs input') ?? [])]
+    for (const [i, block] of [...(group?.querySelectorAll('.blocks > *') ?? [])].entries()) {
+      block.classList.toggle('active', inputs[i] === target)
     }
-    button.addEventListener('click', () => {
-      start(copy)
-    })
-  }
-  for (const group of document.querySelectorAll('.vp-code-group')) {
-    const blocks = [...group.querySelectorAll('.blocks > *')]
-    const inputs = [...group.querySelectorAll('.tabs input')]
-    group.addEventListener('change', ({ target }) => {
-      for (const [i, block] of blocks.entries()) {
-        block.classList.toggle('active', inputs[i] === target)
-      }
-    })
-  }
+  })
 }

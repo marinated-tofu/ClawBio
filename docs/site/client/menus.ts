@@ -8,14 +8,13 @@ const MENUS = [
   ['.VPLocalNavOutlineDropdown button', '.VPLocalNavOutlineDropdown', '.VPLocalNavOutlineDropdown .items'],
   ['.VPNavBarExtra button', '.VPNavBarExtra', '.VPNavBarExtra .menu'],
 ]
-/** The first two cover the page: its other parts are then out of reach. */
-const COVERING = '.VPNav, .VPSidebar'
+/** The first two menus cover the page: these other parts are then out of reach. */
 const PARTS = '.VPSkipLink, .VPNav, .VPLocalNav, .VPSidebar, .VPContent, .VPFooter'
 /** The theme's names for an open menu, its button and its bar. */
 const OPEN = ['active', 'open', 'screen-open']
 
 function listen(button: HTMLElement, root: HTMLElement, panel: HTMLElement): void {
-  const covered = root.matches(COVERING) ? document.querySelectorAll<HTMLElement>(PARTS) : []
+  const covered = root.matches('.VPNav, .VPSidebar') ? document.querySelectorAll<HTMLElement>(PARTS) : []
   const isInside = (node: EventTarget | null): boolean =>
     node instanceof Node && (root.contains(node) || button.contains(node))
   const isOpen = (): boolean => button.getAttribute('aria-expanded') === 'true'

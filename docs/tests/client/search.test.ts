@@ -1,6 +1,6 @@
 // The search box over a stand-in for Pagefind's index, and the ways to open it (site/client/search.ts, main.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { forget, get, onDocument, press } from './page.ts'
+import { forget, get, onDocument, press, resizer } from './page.ts'
 
 const PAGEFIND = '/pagefind/pagefind.js'
 const section = (title: string, url: string): { title: string; url: string; excerpt: string } => ({
@@ -231,6 +231,18 @@ describe('the search box', () => {
     await vi.waitFor(() => {
       expect(get('#cb-status').textContent).toMatch(/^The search did not load/u)
     })
+  })
+
+  it('takes the scrollers of a live part from what it writes anew', async () => {
+    expect.hasAssertions()
+
+    const resize = resizer()
+    await start('<div class="cb-deck"><astro-island></astro-island></div>')
+    get('astro-island').innerHTML = '<table tabindex="0"></table>'
+    get('astro-island').dispatchEvent(new Event('astro:hydrate'))
+    resize()
+
+    expect(get('table').hasAttribute('tabindex')).toBe(false)
   })
 
   it('comes with the parts that rise in, on a page in bands', async () => {

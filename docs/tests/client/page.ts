@@ -51,9 +51,9 @@ export async function onDocument(listen: () => unknown): Promise<void> {
   const { signal } = listeners
   const spy = vi
     .spyOn(document, 'addEventListener')
-    .mockImplementation((type: string, run: EventListenerOrEventListenerObject | null) => {
+    .mockImplementation((type: string, run: EventListenerOrEventListenerObject | null, options) => {
       if (run !== null) {
-        add(type, run, { signal })
+        add(type, run, { signal, capture: options === true })
       }
     })
   await listen()
