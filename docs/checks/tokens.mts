@@ -13,7 +13,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 const root = path.join(import.meta.dirname, '..')
-const themeDir = path.join(root, '.vitepress', 'theme')
+const src = path.join(root, 'src')
 const LIGHT = ':root:not(.dark)'
 const DARK = '.dark'
 const PALETTE_PREFIX = '--cb-palette-'
@@ -206,13 +206,13 @@ export function checkTokens(tokensFile: string, tokensCss: string, sources: read
 
 export function themeSources(dir: string): Source[] {
   return readdirSync(dir, { recursive: true, encoding: 'utf8' })
-    .filter((f) => /\.(?:css|vue|ts)$/u.test(f) && !f.endsWith('tokens.css'))
-    .map((f) => ({ file: path.join('.vitepress/theme', f), text: readFileSync(path.join(dir, f), 'utf8') }))
+    .filter((f) => /\.(?:css|vue|astro|ts)$/u.test(f) && !f.endsWith('tokens.css'))
+    .map((f) => ({ file: path.relative(root, path.join(dir, f)), text: readFileSync(path.join(dir, f), 'utf8') }))
 }
 
 if (process.argv[1] === import.meta.filename) {
-  const tokensFile = '.vitepress/theme/tokens.css'
-  const errors = checkTokens(tokensFile, readFileSync(path.join(root, tokensFile), 'utf8'), themeSources(themeDir))
+  const tokensFile = 'src/styles/tokens.css'
+  const errors = checkTokens(tokensFile, readFileSync(path.join(root, tokensFile), 'utf8'), themeSources(src))
   for (const e of errors) {
     process.stderr.write(`tokens: ${e}\n`)
   }

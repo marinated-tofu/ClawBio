@@ -1,10 +1,8 @@
 // Component test for EventWall: the Events page's past events and their filter.
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
-import EventWall from '../../.vitepress/theme/components/EventWall.vue'
-
-vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => `/preview${p}` }))
+import { describe, expect, it } from 'vitest'
+import EventWall from '../../src/components/EventWall.vue'
 
 const labels = {
   show: 'Show',

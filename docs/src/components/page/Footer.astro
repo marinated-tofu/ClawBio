@@ -1,0 +1,71 @@
+---
+// The foot of a page without a sidebar.
+import { GITHUB } from '../../site.ts'
+import { moved } from '../../redirects.ts'
+import { linkTo, newTab } from '../links.ts'
+
+const LINKS = {
+  GitHub: GITHUB,
+  'Events Calendar': 'https://luma.com/clawbio',
+  Slack: moved['/join/slack/'] ?? '',
+  Docs: '/docs/',
+  Benchmarks: '/benchmarks/',
+  Research: '/docs/research/',
+  Contributing: '/docs/contributing/',
+  'MIT License': `${GITHUB}/blob/main/LICENSE`,
+  Contact: 'mailto:mc@manuelcorpas.com',
+}
+const author = 'https://www.linkedin.com/in/manuelcorpas'
+---
+
+<footer aria-label="Site">
+  <ul>
+    {Object.entries(LINKS).map(([text, href]) => (
+      <li>
+        <a {...linkTo(href)}>
+          {text}
+          <span class="sr-only">{newTab(href)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p>
+    ClawBio — MIT License · Built by{' '}
+    <a {...linkTo(author)}>
+      Manuel Corpas<span class="sr-only">{newTab(author)}</span>
+    </a>{' '}
+    and the community. Research and educational tool. Not a medical device.
+  </p>
+</footer>
+
+<style>
+  footer {
+    padding: var(--cb-space-32) var(--cb-space-24);
+    border-top: var(--cb-border-width) solid var(--cb-bg-3);
+    font-size: var(--cb-font-size-14);
+    font-weight: var(--cb-weight-semibold);
+    line-height: var(--cb-target-min);
+    text-align: center;
+    color: var(--cb-text-body);
+    background: var(--cb-bg);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cb-space-4) var(--cb-space-24);
+    justify-content: center;
+    margin-bottom: var(--cb-space-16);
+  }
+
+  a {
+    display: inline-block;
+    min-height: var(--cb-target-min);
+    color: var(--cb-text-muted);
+    transition: color var(--cb-duration-280);
+  }
+
+  a:hover {
+    color: var(--cb-text);
+  }
+</style>

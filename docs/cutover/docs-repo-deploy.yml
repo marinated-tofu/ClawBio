@@ -1,7 +1,7 @@
 # Copy over ClawBio/docs/.github/workflows/deploy.yml at cutover (it replaces `mkdocs gh-deploy`).
 # docs.clawbio.ai then serves only redirects: one page per old MkDocs URL to the matching page
 # under clawbio.ai/docs/, and a 404.html that forwards any other path. The bundle is built by
-# the redirect step of ClawBio/ClawBio's single site build (docs/scripts/build.mts --only redirects)
+# docs/scripts/redirects.mts of ClawBio/ClawBio
 # and published to this repository's gh-pages branch with CNAME docs.clawbio.ai.
 name: Deploy docs.clawbio.ai redirects
 
@@ -31,11 +31,10 @@ jobs:
         with:
           node-version: 22
 
-      # Only the redirect step: it reads docs/.vitepress/data/legacy-urls.json and needs no
-      # dependencies beyond Node itself.
+      # Needs nothing beyond Node itself.
       - name: Build the redirect bundle
         working-directory: docs
-        run: node scripts/build.mts --only redirects
+        run: node scripts/redirects.mts
 
       - name: Publish to gh-pages
         env:

@@ -34,18 +34,15 @@
     "dataAttributes": ["data-*"]
   },
   "include": [
-    ".vitepress/**/*.ts",
-    ".vitepress/**/*.mts",
-    ".vitepress/**/*.vue",
+    ".astro/types.d.ts",
+    "src/**/*",
+    "src/pages/docs/.well-known/**/*",
     "tests/**/*.ts",
+    "checks/**/*.ts",
     "checks/**/*.mts",
     "scripts/**/*.mts",
-    "scripts/**/*.ts",
-    "site/**/*.ts",
-    "site/**/*.astro",
-    "checks/**/*.ts",
     "*.ts",
     "*.mts"
   ],
-  "exclude": ["node_modules", ".vitepress/dist", ".vitepress/cache", "site/pages"]
+  "exclude": ["node_modules", ".output"]
 }

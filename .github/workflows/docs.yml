@@ -47,18 +47,16 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
       - run: npm ci
-      # The committed GitHub numbers (.vitepress/data/github-stats.json), so the root pages, and their
+      # The committed GitHub numbers (src/data/github-stats.json), so the root pages, and their
       # screenshots, do not change with every new star; pages.yml builds the deploy with live ones.
-      # Without its accessibility step: the browser and a11y-e2e jobs below run those checks.
+      # Without its accessibility checks: the browser and a11y-e2e jobs below run them.
       - run: npm run build:quick
         env:
           SITE_LIVE_NUMBERS: "0"
-      # The one build: the root pages and the docs (at docs/) in .vitepress/dist.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-dist
-          path: |
-            docs/.vitepress/dist
+          path: docs/.output
           include-hidden-files: true # .well-known/agent-skills
           retention-days: 7
 
@@ -82,11 +80,10 @@ jobs:
           cache-dependency-path: docs/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run generate # the page lists come from the generated manifest
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: docs-dist
-          path: docs/.vitepress/dist
+          path: docs/.output
       - name: Accessibility (axe-core)
         run: npm run test:a11y
       - name: Console, page errors and 4xx/5xx sweep
@@ -131,8 +128,8 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: docs-dist
-          path: docs/.vitepress/dist
-      - run: npm run test:visual:update
+          path: docs/.output
+      - run: npm run test:visual -- --update-snapshots
         env:
           CI: "true"
       - name: Commit new baselines
@@ -165,7 +162,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: docs-dist
-          path: docs/.vitepress/dist
+          path: docs/.output
       - name: Chrome DevTools audit
         run: npm run test:devtools
       - if: always()
@@ -184,7 +181,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [test:http, test:size, guard, test:cvd]
+        check: [test:http, test:size, test:guard, test:cvd]
     defaults:
       run:
         working-directory: docs
@@ -198,12 +195,12 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: docs-dist
-          path: docs/.vitepress/dist
+          path: docs/.output
       - run: npm run ${{ matrix.check }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: output-${{ matrix.check == 'guard' && 'guard' || matrix.check == 'test:http' && 'http' || matrix.check == 'test:cvd' && 'cvd' || 'size' }}
+          name: output-${{ matrix.check == 'test:guard' && 'guard' || matrix.check == 'test:http' && 'http' || matrix.check == 'test:cvd' && 'cvd' || 'size' }}
           include-hidden-files: true
           path: docs/.cache/test-results
           retention-days: 14
@@ -236,13 +233,11 @@ jobs:
       - run: npm ci
       - name: Formatting (Prettier)
         run: npm run format:check
-      - name: Lint (generate, oxlint, ESLint, Stylelint, markdownlint)
+      - name: Lint (oxlint, ESLint, design tokens, Stylelint, markdownlint, cspell)
         run: npm run lint
-      - name: Design tokens (ESLint design config)
-        run: npm run lint:design
       - name: Design token structure (palette, roles, usage, breakpoints)
         run: npm run check:tokens
-      - name: Typecheck (vue-tsc, astro check)
+      - name: Typecheck (astro check, vue-tsc)
         run: npm run typecheck
       - name: Tests with coverage floors (Vitest)
         run: npm run test
@@ -276,7 +271,11 @@ jobs:
           cache-dependency-path: docs/package-lock.json
       - run: npm ci --ignore-scripts
       - name: npm audit (production deps)
-        run: npm run audit:deps
+        run: |
+          mkdir -p test-results
+          npm audit --json > test-results/npm-audit-all.json || true
+          npm audit --omit=dev --json > test-results/npm-audit-prod.json || true
+          npm run audit:deps
       - name: Upload audit reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -288,7 +287,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # Modern Web Guidance legacy-scan over the theme, the site's scripts and the published decks.
+  # Modern Web Guidance legacy-scan over the site's own code and the published decks.
   # Fails on findings not in docs/checks/web-guidance-baseline.json.
   static-web-guidance:
     runs-on: ubuntu-latest
@@ -336,8 +335,6 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
       - run: npm ci --ignore-scripts
-      - name: Generate pages (fallow resolves imports of generated data)
-        run: npm run generate
       - name: Measure test coverage
         run: npm run test
       - name: fallow audit
@@ -388,11 +385,10 @@ jobs:
           cache-dependency-path: docs/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run generate
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: docs-dist
-          path: docs/.vitepress/dist
+          path: docs/.output
       - name: HTML validation (html-validate, a11y and WCAG rules)
         run: npm run test:html
       - name: Internal links, anchors, letter case and link purpose
@@ -440,7 +436,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: docs-dist
-          path: docs/.vitepress/dist
+          path: docs/.output
       - name: Restore lychee cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
@@ -454,7 +450,7 @@ jobs:
             --config docs/lychee.toml
             --cache --max-cache-age 1d
             --no-progress
-            'docs/.vitepress/dist/**/*.html'
+            'docs/.output/**/*.html'
           output: lychee-report.md
           fail: true
           jobSummary: true

@@ -1,8 +1,8 @@
 // Component test for BenchHero: the benchmark run as a rex of one square per test.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import BenchHero from '../../.vitepress/theme/components/BenchHero.vue'
-import { firstStates, rexCells } from '../../.vitepress/theme/components/benchmarks/rex-cells.ts'
+import BenchHero from '../../src/components/BenchHero.vue'
+import { firstStates, rexCells } from '../../src/components/benchmarks/rex-cells.ts'
 import { violations } from './browser.ts'
 
 const rows = [

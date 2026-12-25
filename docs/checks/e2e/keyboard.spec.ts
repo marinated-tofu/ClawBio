@@ -76,30 +76,22 @@ test.describe('skip links', () => {
     await page.keyboard.press('Enter')
 
     // The skip link moves the focus after the click has been handled.
-    await expect(page.locator('#VPContent')).toBeFocused()
+    await expect(page.locator('#content')).toBeFocused()
 
     await page.keyboard.press('Tab')
 
-    await expect(page.locator('#VPContent :focus')).toHaveCount(1)
-    await expect(page.locator('.VPNav :focus, .VPSidebar :focus')).toHaveCount(0)
+    await expect(page.locator('#content :focus')).toHaveCount(1)
+    await expect(page.locator('.top :focus, .sidebar :focus')).toHaveCount(0)
   })
 
-  // The root pages are in the site's one layout: VitePress' skip link, past the shared top bar and
-  // the sidebar.
-  const rootPages: [string, string][] = [
-    [ROOT, '#VPContent'],
-    [`${ROOT}benchmarks/`, '#VPContent'],
-    [`${ROOT}definitions/`, '#VPContent'],
-    [`${ROOT}releases/v0.7.0/`, '#VPContent'],
-  ]
-  for (const [path, target] of rootPages) {
-    test(`${path} has a skip link to ${target} that moves past the navigation`, async ({ page }) => {
+  for (const path of [ROOT, `${ROOT}benchmarks/`, `${ROOT}definitions/`, `${ROOT}releases/v0.7.0/`]) {
+    test(`${path} has a skip link that moves past the navigation`, async ({ page }) => {
       await page.goto(path)
       await settle(page)
       await page.keyboard.press('Tab')
       const skip = page.locator(':focus')
 
-      await expect(skip).toHaveAttribute('href', target)
+      await expect(skip).toHaveAttribute('href', '#content')
       await expect(skip).toBeInViewport()
       await expect(skip).toHaveText(/^Skip to /u)
 
@@ -107,7 +99,7 @@ test.describe('skip links', () => {
       await page.keyboard.press('Tab')
 
       // Past the top bar and the sidebar; the page's own "On this page" outline may come first.
-      await expect(page.locator('.VPNav :focus, .VPSidebar :focus, .VPLocalNav :focus')).toHaveCount(0)
+      await expect(page.locator('.top :focus, .sidebar :focus, .page-bar :focus')).toHaveCount(0)
       await expect(page.locator(':focus')).toHaveCount(1)
     })
   }

@@ -1,5 +1,5 @@
 ---
-title: 'SKILL.md Specification'
+title: SKILL.md specification
 description: Formal specification of the SKILL.md declarative contract
 ---
 

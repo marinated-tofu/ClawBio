@@ -1,3 +1,7 @@
+---
+title: Demo genome — The Corpasome
+---
+
 # Demo Genome — The Corpasome
 
 ClawBio's demo data comes from a **real human genome**: the 23andMe genotype of Manuel Corpas, published under a CC0 (public domain) license as part of the [Corpasome](https://link.springer.com/article/10.1186/1751-0473-8-13) — one of the first personal genomes to be made fully open for research.

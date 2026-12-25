@@ -2,9 +2,9 @@
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import HatchRex from '../../.vitepress/theme/components/HatchRex.vue'
-import { DINOS } from '../../.vitepress/theme/components/community/dinos.ts'
-import { visitor } from '../../.vitepress/theme/components/community/guest.ts'
+import HatchRex from '../../src/components/HatchRex.vue'
+import { DINOS } from '../../src/components/community/dinos.ts'
+import { visitor } from '../../src/components/community/guest.ts'
 import { browser, violations } from './browser.ts'
 
 const labels = {

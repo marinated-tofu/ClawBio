@@ -1,0 +1,158 @@
+---
+// One DNA file checked twice by the same skill: some of its medicines, with the answer each run gave
+// and whether the two agree. The runs are real (data/replay.json).
+interface Props {
+  /** A medicine, what it is for, and the answer of each run. */
+  medicines: readonly { name: string; use: string; first: string; second: string }[]
+  /** `medicine`, `first`, `second`, `match`: the columns; `same`, `differs`: the last one's words. */
+  labels: Record<'differs' | 'first' | 'match' | 'medicine' | 'same' | 'second', string>
+  /** What the skill's answers are called here. */
+  answers: Record<string, string>
+  /** The result over every medicine, not only those shown. */
+  total: string
+}
+const { medicines, labels, answers, total } = Astro.props
+---
+
+<figure class="same-answer">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{labels.medicine}</th>
+        <th scope="col">{labels.first}</th>
+        <th scope="col">{labels.second}</th>
+        <th class="match" scope="col">
+          {labels.match}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {medicines.map(({ name, use, first, second }) => (
+        <tr>
+          <th scope="row">
+            {name}
+            <small class="small-line">{use}</small>
+          </th>
+          {[first, second].map((answer) => (
+            <td>
+              <span class:list={['answer', answer]}>{answers[answer]}</span>
+            </td>
+          ))}
+          <td class="match">
+            <span class:list={{ yes: first === second, no: first !== second }}>
+              {first === second ? labels.same : labels.differs}
+            </span>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <figcaption>{total}</figcaption>
+</figure>
+
+<style>
+  /* fallow-ignore-file css-dead-surface -- .prose is the page's text, around this component */
+  .same-answer {
+    margin: var(--cb-space-32) 0;
+    color: var(--cb-text);
+    background: var(--cb-panel);
+  }
+
+  :global(.prose) table {
+    display: table;
+    width: 100%;
+    margin: 0;
+  }
+
+  :global(.prose) tr {
+    border-top: var(--cb-border-width) solid var(--cb-border);
+    background: none;
+  }
+
+  :global(.prose) .same-answer :is(th, td) {
+    text-align: start;
+    color: var(--cb-text);
+    background: none;
+  }
+
+  :global(.prose) .same-answer thead th {
+    font-size: var(--cb-font-size-14);
+    font-weight: var(--cb-weight-regular);
+    color: var(--cb-text-muted);
+  }
+
+  :global(.prose) .same-answer tbody th {
+    font-size: var(--cb-font-size-17-6);
+    font-weight: var(--cb-weight-title);
+  }
+
+  .answer {
+    display: flex;
+    gap: var(--cb-space-4);
+    align-items: center;
+  }
+
+  .answer::before {
+    content: '';
+    flex: none;
+    width: var(--cb-space-12);
+    height: var(--cb-space-12);
+    background: var(--cb-text-muted);
+  }
+
+  .avoid::before {
+    background: var(--cb-danger);
+  }
+
+  .caution::before {
+    background: var(--cb-warn);
+  }
+
+  .standard::before {
+    background: var(--cb-art);
+  }
+
+  .yes {
+    color: var(--cb-accent);
+  }
+
+  .yes::before {
+    content: '✓ ' / '';
+  }
+
+  .no {
+    color: var(--cb-danger);
+  }
+
+  figcaption {
+    padding: var(--cb-space-20) var(--cb-space-24);
+    border-top: var(--cb-border-width) solid var(--cb-border);
+    font-family: var(--cb-font-heading);
+    font-size: var(--cb-font-size-20-8);
+    letter-spacing: var(--cb-tracking-heading);
+  }
+
+  @media (width <= 768px) {
+    :global(.prose) table {
+      table-layout: fixed;
+    }
+
+    :global(.prose) .same-answer tr :is(th, td) {
+      padding: var(--cb-space-12) var(--cb-space-8);
+      font-size: var(--cb-font-size-13);
+    }
+
+    :global(.prose) th:first-child {
+      width: 40%;
+    }
+
+    /* the ticks say it without the words */
+    .match {
+      display: none;
+    }
+
+    figcaption {
+      padding-inline: var(--cb-space-8);
+    }
+  }
+</style>

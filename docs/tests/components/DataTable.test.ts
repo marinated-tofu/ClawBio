@@ -1,9 +1,7 @@
 // Component test for DataTable: DataList's table, on its own.
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
-import DataTable from '../../.vitepress/theme/components/DataTable.vue'
-
-vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (path: string) => `/base${path}` }))
+import { describe, expect, it } from 'vitest'
+import DataTable from '../../src/components/DataTable.vue'
 
 const columns = [
   { key: 'title', label: 'Skill' },
@@ -22,11 +20,11 @@ describe('data table', () => {
   it('draws each column of an item, and leaves out what the item does not have', () => {
     const [a, b] = table({ key: '', ascending: true }).findAll('tbody tr')
 
-    expect(a?.get('th a').attributes('href')).toBe('/base/docs/a')
+    expect(a?.get('th a').attributes('href')).toBe('/preview/docs/a')
     expect(a?.get('.num').text()).toBe('9 / 13')
     expect(a?.findAll('.chip').map((chip) => chip.text())).toStrictEqual(['slow', 'odd'])
     expect(b?.find('a').exists()).toBe(false)
-    expect(b?.get('.VPBadge').text()).toBe('Clear')
+    expect(b?.get('.badge').text()).toBe('Clear')
   })
 
   it('marks the sorted column, and asks for another', async () => {

@@ -61,7 +61,7 @@ jobs:
           node-version: 22
 
       # bench_runs/leaderboard.json feeds clawbio.ai/benchmarks.html, the landing page's pass count
-      # and the docs' benchmarks page at build time (docs/.vitepress/data/leaderboard.ts).
+      # and the docs' benchmarks page at build time (docs/src/data/leaderboard.ts).
       - name: Regenerate the leaderboard data
         run: node docs/scripts/leaderboard.mts bench_runs/latest/aggregate_report.json bench_runs/leaderboard.json
 

@@ -1,7 +1,7 @@
 // Component test for PixelRex: the pixel dinosaur of the herd and the race.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import PixelRex from '../../.vitepress/theme/components/PixelRex.vue'
+import PixelRex from '../../src/components/PixelRex.vue'
 
 describe('pixel rex', () => {
   it('is a picture for the eye only, with a crown for the people who run the project', () => {

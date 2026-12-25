@@ -2,11 +2,9 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { listState } from '../../.vitepress/theme/components/data-list.ts'
-import DataList from '../../.vitepress/theme/components/DataList.vue'
-import type { ListItem } from '../../.vitepress/theme/components/data-list.ts'
-
-vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => p }))
+import { listState } from '../../src/components/data-list.ts'
+import DataList from '../../src/components/DataList.vue'
+import type { ListItem } from '../../src/components/data-list.ts'
 
 const labels = {
   filter: 'Filter skills',
@@ -92,11 +90,11 @@ describe('dataList', () => {
 
     const first = w.get('#pharmgx-reporter')
 
-    expect(first.get('a').attributes('href')).toBe('/docs/skills/pharmgx-reporter')
+    expect(first.get('a').attributes('href')).toBe('/preview/docs/skills/pharmgx-reporter')
     expect(first.get('a').text()).toBe('Read the pharmgx-reporter documentation')
     expect(first.text()).toContain('v0.2.0')
     expect(first.text()).toContain('Licence: MIT')
-    expect(first.get('.VPBadge').text()).toBe('MVP')
+    expect(first.get('.badge').text()).toBe('MVP')
     expect(w.get('#proteomics-qc').find('a').exists()).toBe(false)
 
     w.unmount()
@@ -197,7 +195,7 @@ describe('dataList', () => {
 
     expect(w.findAll('thead th').map((th) => th.text())).toStrictEqual(['Skill', 'Rate', 'Worst findings', 'Status'])
     expect(rows()).toStrictEqual(['pharmgx-reporter', 'rnaseq-de', 'proteomics-qc'])
-    expect(w.get('tbody th a').attributes('href')).toBe('/docs/skills/pharmgx-reporter')
+    expect(w.get('tbody th a').attributes('href')).toBe('/preview/docs/skills/pharmgx-reporter')
 
     const [, rate] = w.findAll('thead th')
     await rate?.get('button').trigger('click')

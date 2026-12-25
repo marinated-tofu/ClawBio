@@ -1,0 +1,114 @@
+---
+// The search box: in every page, closed. scripts/search.ts opens it and lists what Pagefind finds.
+import Search from '../../icons/search.svg'
+---
+
+<dialog aria-label="Search" id="search">
+  <div class="bar">
+    <label for="search-words">
+      <Search aria-hidden="true" class="glyph" />
+      <span class="off-screen">Search</span>
+    </label>
+    <input
+      autocapitalize="off"
+      autocomplete="off"
+      enterkeyhint="go"
+      id="search-words"
+      placeholder="Search"
+      spellcheck="false"
+      type="text"
+    />
+    <button aria-label="Close search" data-closes type="button">
+      Close
+    </button>
+  </div>
+  <output aria-label="Results found"></output>
+  <div hidden id="search-results"></div>
+</dialog>
+
+<style>
+  dialog {
+    width: min(100% - 2 * var(--cb-space-16), var(--cb-measure-video));
+    max-height: calc(var(--cb-viewport-height) - 2 * var(--cb-space-64));
+    margin: var(--cb-space-64) auto;
+    padding: var(--cb-space-12);
+    border: var(--cb-border-width) solid var(--cb-border);
+    border-radius: var(--cb-radius-2xl);
+    background: var(--cb-bg);
+    color: var(--cb-text);
+  }
+
+  dialog::backdrop {
+    background: var(--cb-backdrop);
+  }
+
+  .bar {
+    display: flex;
+    gap: var(--cb-space-8);
+    align-items: center;
+    padding: 0 var(--cb-space-12);
+    border: var(--cb-border-width) solid var(--cb-border-strong);
+    border-radius: var(--cb-radius-md);
+  }
+
+  .bar:focus-within {
+    border-color: var(--cb-accent);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: var(--cb-control-height);
+    font-size: var(--cb-font-size-16);
+  }
+
+  button {
+    min-height: var(--cb-target-min);
+    padding: 0 var(--cb-space-8);
+    border: var(--cb-border-width) solid var(--cb-border);
+    border-radius: var(--cb-radius-md);
+    font-size: var(--cb-font-size-12);
+    color: var(--cb-text-muted);
+  }
+
+  output:not(:empty) {
+    display: block;
+    margin: var(--cb-space-12) var(--cb-space-4) 0;
+    font-size: var(--cb-font-size-13);
+    color: var(--cb-text-muted);
+  }
+
+  /* what scripts/search.ts puts in */
+  #search-results:not(:empty) {
+    display: grid;
+    gap: var(--cb-space-8);
+    margin-top: var(--cb-space-12);
+  }
+
+  :global(.hit) {
+    display: block;
+    padding: var(--cb-space-8) var(--cb-space-12);
+    border: var(--cb-border-width) solid var(--cb-border);
+    border-radius: var(--cb-radius-md);
+    scroll-margin: var(--cb-space-16);
+  }
+
+  :global(.hit[aria-selected='true']) {
+    border-color: var(--cb-accent);
+  }
+
+  :global(.hit .title) {
+    font-weight: var(--cb-weight-title);
+  }
+
+  :global(.hit .excerpt) {
+    margin-top: var(--cb-space-4);
+    font-size: var(--cb-font-size-13);
+    color: var(--cb-text-body);
+  }
+
+  :global(.hit mark) {
+    background: var(--cb-accent-soft);
+    color: var(--cb-text);
+  }
+</style>

@@ -1,7 +1,7 @@
 // The list's helpers (data-list.ts): a filter's options, a cell's text and the order of the rows.
 import { describe, expect, it } from 'vitest'
-import { cellText, facetValues, fill, filterOptions, sortItems } from '../../.vitepress/theme/components/data-list.ts'
-import type { ListItem } from '../../.vitepress/theme/components/data-list.ts'
+import { cellText, facetValues, fill, filterOptions, sortItems } from '../../src/components/data-list.ts'
+import type { ListItem } from '../../src/components/data-list.ts'
 
 const items: ListItem[] = [
   { id: 'a', title: 'Beta', cells: { score: '9 / 44' }, facets: { area: ['genes', 'drugs'] } },

@@ -1,8 +1,5 @@
-// Shared helpers for the browser and output audits in this folder.
-// Every check serves the built site as clawbio.ai lays it out: the one Astro build
-// (.vitepress/dist) with the docs (its docs/ folder) under DOCS_BASE, the same base the build used,
-// and the root pages under the base without docs/, beside the repository files the deploy stages
-// with them (img/, skills/...).
+// Shared helpers for the browser and output audits in this folder. Every check serves the built site
+// (.output) as GitHub Pages does, under SITE_BASE, the same base the build used.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
@@ -11,15 +8,10 @@ import { gzipSync } from 'node:zlib'
 import type { BrowserContext, LaunchOptions } from 'playwright-core'
 
 const SITE = resolve(import.meta.dirname, '..')
-export const DIST = join(SITE, '.vitepress/dist/docs')
+/** The built site: the root pages, and the docs in its docs/ folder. */
+export const DIST = join(SITE, '.output')
+export const BASE = (process.env['SITE_BASE'] ?? '/').replace(/\/?$/u, '/')
 const RESULTS = join(SITE, '.cache/test-results')
-export const BASE = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
-/** The root pages: landing, benchmarks, slide decks, definitions, release notes. */
-export const HOME_DIST = join(SITE, '.vitepress/dist')
-export const HOME_BASE = BASE.replace(/docs\/$/u, '')
-const REPO = join(SITE, '..')
-/** Repository folders the deploy stages at the root beside the build (docs/scripts/build.mts). */
-const STAGED = new Set(['img'])
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -42,34 +34,18 @@ const TYPES: Record<string, string> = {
   '.pdf': 'application/pdf',
 }
 
-/** Files that may serve a path relative to BASE: a folder's index, or the file, its .html or its index. */
-const candidatesFor = (rel: string): string[] =>
-  rel === '' || rel.endsWith('/') ? [`${rel}index.html`] : [rel, `${rel}.html`, `${rel}/index.html`]
-
-const isFile = (f: string, dir = DIST): boolean => f.startsWith(dir) && existsSync(f) && statSync(f).isFile()
-
-/** The first candidate for rel that is a file under dir. */
-const findIn = (dir: string, rel: string): string | null =>
-  candidatesFor(rel)
-    .map((c) => join(dir, c))
-    .find((f) => isFile(f, dir)) ?? null
-
-/** A root path from the root pages' build, else from the repository files staged beside them. */
-function homeFile(rel: string): string | null {
-  const staged = STAGED.has(rel.replace(/\/.*/su, ''))
-  return findIn(HOME_DIST, rel) ?? (staged && rel !== '' ? findIn(REPO, rel) : null)
-}
-
-/** Resolve a URL path to a file, the way GitHub Pages does with clean URLs. */
+/** The file for a URL path, the way GitHub Pages finds it: a folder's index, or the file, its .html or its index. */
 export function fileFor(pathname: string): string | null {
-  if (pathname.startsWith(BASE)) {
-    return findIn(DIST, decodeURIComponent(pathname.slice(BASE.length)))
+  if (!pathname.startsWith(BASE)) {
+    return null
   }
-  return pathname.startsWith(HOME_BASE) ? homeFile(decodeURIComponent(pathname.slice(HOME_BASE.length))) : null
+  const path = join(DIST, decodeURIComponent(pathname.slice(BASE.length)))
+  const candidates = pathname.endsWith('/')
+    ? [join(path, 'index.html')]
+    : [path, `${path}.html`, join(path, 'index.html')]
+  return candidates.find((f) => f.startsWith(DIST) && existsSync(f) && statSync(f).isFile()) ?? null
 }
 
-/** GitHub Pages answers every missing path with the root 404 page; the docs' own is checked under BASE. */
-const NOT_FOUND = join(HOME_DIST, '404.html')
 const typeOf = (file: string): string => TYPES[extname(file)] ?? 'application/octet-stream'
 const cacheFor = (file: string): string =>
   file.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache'
@@ -91,17 +67,10 @@ function send(req: IncomingMessage, res: ServerResponse, status: number, file: s
   res.writeHead(status, { ...headers, 'content-encoding': 'gzip', vary: 'Accept-Encoding' }).end(gzipSync(body))
 }
 
-const pathOf = (req: IncomingMessage): string => new URL(req.url ?? '/', 'http://x').pathname
-
-/** One request: BASE without its slash redirects; a page or file, else 404.html. */
+/** One request: a page or file, else 404.html. */
 function handle(req: IncomingMessage, res: ServerResponse): void {
-  const pathname = pathOf(req)
-  if (pathname === BASE.slice(0, -1)) {
-    res.writeHead(301, { location: BASE }).end()
-    return
-  }
-  const file = fileFor(pathname)
-  send(req, res, file ? 200 : 404, file ?? NOT_FOUND)
+  const file = fileFor(new URL(req.url ?? '/', 'http://x').pathname)
+  send(req, res, file === null ? 404 : 200, file ?? join(DIST, '404.html'))
 }
 
 const portOf = (server: Server): number => {
@@ -109,12 +78,10 @@ const portOf = (server: Server): number => {
   return typeof addr === 'object' && addr ? addr.port : 0
 }
 
-/** Serve both builds on 127.0.0.1 (a random port by default). */
+/** Serves the build on 127.0.0.1 (a random port by default). */
 export async function serve(port = Number(process.env['PORT'] ?? 0)): Promise<{ origin: string; server: Server }> {
-  for (const dist of [DIST, HOME_DIST]) {
-    if (!existsSync(join(dist, 'index.html'))) {
-      throw new Error(`No build in ${dist}; run npm run build first`)
-    }
+  if (!existsSync(join(DIST, 'index.html'))) {
+    throw new Error(`No build in ${DIST}; run npm run build first`)
   }
   const server = createServer(handle)
   await new Promise<void>((_resolve) => {
@@ -130,47 +97,22 @@ export function walk(dir: string): string[] {
   )
 }
 
-/** Files of the build outside the docs' folder: the root pages and the shared assets. */
-export const walkRoot = (): string[] => walk(HOME_DIST).filter((f) => !f.startsWith('docs/'))
+/** Whether a file of the build is a copy from public/, such as the slide decks: not a page that the site made. */
+export const fromPublic = (file: string): boolean => existsSync(join(SITE, 'public', file))
 
-/** Every built HTML page as a URL path under BASE (clean URLs, no 404 page, no redirect stub). */
-export function builtPages(): string[] {
-  return walk(DIST)
-    .filter((f) => f.endsWith('.html') && f !== '404.html')
-    .filter((f) => !readFileSync(join(DIST, f), 'utf8').includes('http-equiv="refresh"'))
-    .map((f) => BASE + f.replace(/(^|\/)index\.html$/u, '$1').replace(/\.html$/u, ''))
+const isRedirect = (file: string): boolean => readFileSync(join(DIST, file), 'utf8').includes('http-equiv="refresh"')
+
+/** Every page of the build and the HTML decks, as files in it, without the redirects and the 404 page. */
+export const builtHtml = (): string[] =>
+  walk(DIST)
+    .filter((f) => f.endsWith('.html') && f !== '404.html' && !isRedirect(f))
     .toSorted()
-}
 
-/**
- * Every root page as a URL path under HOME_BASE (their .html names, folders for index pages),
- * leaving out the 404 page and the redirect stubs (join/slack/), which leave the site at once.
- */
-export function homePages(): string[] {
-  return walkRoot()
-    .filter((f) => f.endsWith('.html') && f !== '404.html')
-    .filter((f) => !readFileSync(join(HOME_DIST, f), 'utf8').includes('http-equiv="refresh"'))
-    .map((f) => HOME_BASE + f.replace(/(^|\/)index\.html$/u, '$1'))
-    .toSorted()
-}
+/** Every page that the site made. */
+export const builtPages = (): string[] => builtHtml().filter((f) => !fromPublic(f))
 
-/** True when a built page is a file copied as-is from public/ (legacy HTML decks and slides), not a page of the site. */
-export function fromPublic(path: string): boolean {
-  const rel = path.slice(BASE.length)
-  return [rel, `${rel}.html`, `${rel}index.html`, `${rel}/index.html`].some(
-    (f) => f !== '' && existsSync(join(SITE, 'public', f)) && statSync(join(SITE, 'public', f)).isFile(),
-  )
-}
-
-/** A URL path relative to BASE. */
-const relToBase = (p: string): string => p.slice(BASE.length)
-
-/** Pages written by hand, and the generated skill pages (public/'s own pages are in neither). */
-export function pageSets(): { handWritten: string[]; skills: string[] } {
-  const all = builtPages()
-  const skills = all.filter((p) => /^skills\/[^/]+$/u.test(relToBase(p)))
-  return { handWritten: all.filter((p) => !skills.includes(p) && !fromPublic(p)), skills }
-}
+/** The address a built page is served at, without .html and index.html. */
+export const urlOf = (file: string): string => BASE + file.replace(/(^|\/)index\.html$/u, '$1').replace(/\.html$/u, '')
 
 export function writeReport(name: string, data: unknown): string {
   mkdirSync(RESULTS, { recursive: true })

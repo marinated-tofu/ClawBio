@@ -1,8 +1,8 @@
 // Component test for NotebookField: a hundred notebooks shared out over a study's steps.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import NotebookField from '../../.vitepress/theme/components/NotebookField.vue'
-import { groupsOf, pathsOf } from '../../.vitepress/theme/components/story/field.ts'
+import NotebookField from '../../src/components/NotebookField.vue'
+import { groupsOf, pathsOf } from '../../src/components/story/field.ts'
 
 const left = [100, 70, 46, 5, 4]
 const labels = { going: 'Going', lost: 'Lost' }

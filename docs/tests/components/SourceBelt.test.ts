@@ -1,9 +1,7 @@
 // Component test for SourceBelt: the landing page's two drifting rows of evidence sources.
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
-import SourceBelt from '../../.vitepress/theme/components/SourceBelt.vue'
-
-vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => `/preview${p}` }))
+import { describe, expect, it } from 'vitest'
+import SourceBelt from '../../src/components/SourceBelt.vue'
 
 const sources = ['CPIC', 'ClinVar', 'gnomAD'].map((name) => ({
   name,

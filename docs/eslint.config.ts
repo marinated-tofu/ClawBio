@@ -71,11 +71,6 @@ const vueStrict = Object.fromEntries(
 // ---- Vue component structure. End block. ------------------------------------------------------
 
 export const ignores = [
-  '.vitepress/dist/**',
-  '.vitepress/cache/**',
-  '.vitepress/generated/**',
-  // Astro pages written from the Markdown by the build (scripts/site/), and Astro's own type files.
-  'site/pages/**',
   '.astro/**',
   'node_modules/**',
   'coverage/**',
@@ -87,9 +82,9 @@ export const ignores = [
   'redirects-dist/**',
   // Decks and assets copied as published, except the slide viewers' own code (checked at the end).
   'public/**/*',
-  '!public/presentations/',
-  '!public/presentations/*/',
-  '!public/presentations/*/*.mjs',
+  '!public/docs/presentations/',
+  '!public/docs/presentations/*/',
+  '!public/docs/presentations/*/*.mjs',
 ]
 
 export default defineConfig(
@@ -133,8 +128,6 @@ export default defineConfig(
       },
     },
     rules: {
-      // Exception: Layout is VitePress' name for it, and Slide is one slide of SlideDeck.
-      'vue/multi-word-component-names': ['error', { ignores: ['Layout', 'Slide'] }],
       'vue/no-template-target-blank': ['error', { allowReferrer: true }],
       // Exception: layout and whitespace are Prettier's job (`npm run format:check`).
       'vue/max-attributes-per-line': 'off',
@@ -151,8 +144,7 @@ export default defineConfig(
       'vue/no-ref-object-reactivity-loss': 'error',
       'vue/prefer-use-template-ref': 'error',
       'vue/require-explicit-emits': 'error',
-      // Content, ClientOnly and Badge come from VitePress.
-      'vue/no-undef-components': ['error', { ignorePatterns: ['^(Content|ClientOnly|Badge)$'] }],
+      'vue/no-undef-components': 'error',
       'vue/component-api-style': ['error', ['script-setup']],
       'vue/block-lang': ['error', { script: { lang: 'ts' } }],
       'vue/no-v-html': 'error',
@@ -195,7 +187,7 @@ export default defineConfig(
   },
   {
     // Reusable components (used from Markdown): shallow templates and short blocks.
-    files: ['.vitepress/theme/components/**/*.vue'],
+    files: ['src/components/**/*.vue'],
     rules: {
       'vue/max-template-depth': ['error', { maxDepth: 7 }],
       'vue/max-lines-per-block': ['error', { template: 120, script: 120, style: 170 }],
@@ -204,13 +196,8 @@ export default defineConfig(
   {
     // Site rule 3: all words are in the Markdown; a shared component renders data and the words its
     // page passes it. The decks (deck/) stay as they are.
-    files: ['.vitepress/theme/components/*.vue', '.vitepress/theme/Layout.vue'],
+    files: ['src/components/*.vue'],
     rules: { 'vue/no-bare-strings-in-template': 'error' },
-  },
-  {
-    // Exception: a deck's slide count is fixed for its page, so SlideDeck reads its `total` prop once.
-    files: ['.vitepress/theme/components/deck/SlideDeck.vue'],
-    rules: { 'vue/no-setup-props-reactivity-loss': 'off' },
   },
   {
     // Plain JS files are not in tsconfig.json, so no type information there.

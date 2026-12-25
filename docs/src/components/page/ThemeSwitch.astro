@@ -1,0 +1,57 @@
+---
+// Dark or light: remembered in the browser, and set before the first paint by layouts/Page.astro.
+import Moon from '../../icons/moon.svg'
+import Sun from '../../icons/sun.svg'
+
+const { class: className } = Astro.props
+---
+
+<button aria-checked="true" class:list={['theme', className]} role="switch" type="button">
+  <span class="off-screen">Dark mode</span>
+  <span class="knob">
+    <Sun aria-hidden="true" class="light-only" />
+    <Moon aria-hidden="true" class="dark-only" />
+  </span>
+</button>
+
+<style>
+  .theme {
+    flex: none;
+    width: calc(var(--cb-space-20) * 2);
+    height: var(--cb-target-min);
+    padding: 0 var(--cb-border-width);
+    border: var(--cb-border-width) solid var(--cb-input-border);
+    border-radius: var(--cb-radius-full);
+    background: var(--cb-bg-3);
+  }
+
+  .theme:hover {
+    border-color: var(--cb-accent);
+  }
+
+  .knob {
+    display: grid;
+    place-content: center;
+    width: var(--cb-font-size-18);
+    height: var(--cb-font-size-18);
+    border-radius: var(--cb-radius-full);
+    color: var(--cb-text);
+    background: var(--cb-bg);
+    transition: translate var(--cb-duration-280);
+  }
+
+  .knob :global(svg) {
+    width: var(--cb-space-12);
+    height: var(--cb-space-12);
+  }
+
+  :global(.dark) .knob {
+    translate: 100%;
+  }
+
+  @media (forced-colors: active) {
+    .knob {
+      forced-color-adjust: none;
+    }
+  }
+</style>

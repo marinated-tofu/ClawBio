@@ -6,7 +6,11 @@ description: 'Ask questions about Manuel Corpas’s public genome in a hosted ch
 
 **Ask questions about Manuel Corpas’s public genome in a hosted chat. No Colab runtime, installation or visitor API key is needed.**
 
-[Open Conversational Genome](https://conversational.clawbio.ai){.md-button}
+:::actions
+
+[Open Conversational Genome](https://conversational.clawbio.ai)
+
+:::
 
 ## Start with a question
 
@@ -28,8 +32,8 @@ Genome-wide findings and panel-based analyses use different inputs. Do not inter
 
 ## Inspect execution yourself
 
-[Explore the Colab agent prototype](/tutorials/ask-clawbio) for an inspectable tool loop, commands and downloadable evidence. It requires one explicit launch step and currently has model-availability and input-coordinate limitations.
+[Explore the Colab agent prototype](/docs/tutorials/ask-clawbio) for an inspectable tool loop, commands and downloadable evidence. It requires one explicit launch step and currently has model-availability and input-coordinate limitations.
 
-[Run the guided PharmGx tutorial](/tutorials/run-your-first-skill) for a deterministic walkthrough without model access.
+[Run the guided PharmGx tutorial](/docs/tutorials/run-your-first-skill) for a deterministic walkthrough without model access.
 
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.

@@ -1,5 +1,5 @@
 ---
-title: 'tmux Sessions'
+title: tmux sessions
 description: Run multiple AI coding sessions side-by-side with tmux.
 ---
 
@@ -7,7 +7,7 @@ description: Run multiple AI coding sessions side-by-side with tmux.
 
 Running Multiple Sessions with tmux
 
-<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~10 min" />
+:badge[Intermediate]{.tip} :badge[~10 min]{.info}
 
 tmux lets you run multiple AI coding sessions side-by-side, each in its own terminal. This is useful when working on different parts of a project at the same time (e.g. frontend and backend).
 

@@ -1,5 +1,5 @@
 // Design-token rules for the theme (`npm run lint:design`). Colours come from the tokens in
-// .vitepress/theme/tokens.css (checked for CSS by stylelint.config.mts); components and
+// src/styles/tokens.css (checked for CSS by stylelint.config.mts); components and
 // scripts reference them by class or var(--cb-*), never by raw value or inline style.
 import pluginVue from 'eslint-plugin-vue'
 import { defineConfig } from 'eslint/config'
@@ -13,10 +13,9 @@ const message = 'Use a design token (a theme class or var(--cb-*)) instead of a 
 export default defineConfig(
   { ignores },
   {
-    // Theme components and scripts, and the pages' own scripts. Not .vitepress/site-data.ts: its
-    // <meta name="theme-color"> is read by the browser UI, which can't resolve CSS variables, so it
-    // repeats --cb-bg as a hex value.
-    files: ['.vitepress/theme/**/*.{ts,vue}', 'site/{client,theme}/**/*.ts'],
+    // Not layouts/Page.astro: its <meta name="theme-color"> is read by the browser UI, which can't resolve
+    // CSS variables, so it repeats --cb-bg as a hex value.
+    files: ['src/{components,scripts}/**/*.{ts,vue}'],
     plugins: { vue: pluginVue },
     languageOptions: {
       parser: pluginVue.configs['flat/base'][1]?.languageOptions?.['parser'],

@@ -1,9 +1,7 @@
 // Component test for DataCell: what a cell of the table holds, by its column.
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
-import DataCell from '../../.vitepress/theme/components/DataCell.vue'
-
-vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (path: string) => `/base${path}` }))
+import { describe, expect, it } from 'vitest'
+import DataCell from '../../src/components/DataCell.vue'
 
 describe('data cell', () => {
   it('is the row’s heading for the title, with or without a link', () => {

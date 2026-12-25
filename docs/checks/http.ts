@@ -1,13 +1,13 @@
-// HTTP smoke test of the built site: key routes, the 404 pages, every old root URL of clawbio.ai
-// (.vitepress/data/root-urls.json: each root page, and the redirect stubs such as /join/slack/),
-// crawler and agent files, every URL in sitemap.xml, and the agent-skills index (each SKILL.md
+// HTTP smoke test of the built site: key routes, the 404 page, every old address of clawbio.ai and where it sends
+// its reader (redirects/*.json), crawler and agent files, every URL in sitemap.xml, and the agent-skills index (each SKILL.md
 // must match its sha256 digest).
 //   npm run build && npm run test:http          (TEST_BASE_URL=http://localhost:4173 to test another server)
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import type { LegacyUrl } from '../.vitepress/types.ts'
-import { BASE, HOME_BASE, serve, writeReport } from './lib.ts'
+import { moved } from '../src/redirects.ts'
+import { BASE, serve, writeReport } from './lib.ts'
+
+const DOCS = `${BASE}docs/`
 
 const local = process.env['TEST_BASE_URL'] === undefined ? await serve() : null
 const origin = (process.env['TEST_BASE_URL'] ?? local?.origin ?? '').replace(/\/$/u, '')
@@ -58,40 +58,28 @@ for (const p of [
   'benchmarks/',
   'community/',
 ]) {
-  await get(BASE + p, 200, html)
+  await get(DOCS + p, 200, html)
 }
 await get(`${BASE}this-page-does-not-exist`, 404, html)
-await get(`${HOME_BASE}this-page-does-not-exist.html`, 404, html)
 
-// The root pages keep every URL they had: a page where there was a page, a redirect stub where
-// there was one (its target in a meta refresh).
-const rootUrls = JSON.parse(
-  readFileSync(new URL('../.vitepress/data/root-urls.json', import.meta.url), 'utf8'),
-) as LegacyUrl[]
-const escapeRegExp = (s: string): string => s.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
-for (const [from, to, source] of rootUrls) {
-  const path = HOME_BASE + from.slice(1)
-  // A redirect stub must point at its target in a meta refresh.
-  const body =
-    source === 'redirect' ? new RegExp(`http-equiv="refresh" content="0; url=${escapeRegExp(to)}"`, 'u') : undefined
-  await get(path, 200, html, body)
+for (const [from, to] of Object.entries(moved)) {
+  const target = to.startsWith('/') ? BASE + to.slice(1) : to
+  const text = await get(BASE + from.slice(1), 200, html)
+  if (!text.includes(`http-equiv="refresh" content="0; url=${target}"`)) {
+    failures.push(`${from} does not send its reader to ${target}`)
+  }
 }
 // One site: robots.txt, the sitemap and llms.txt are the site's, at its root.
-await get(
-  `${HOME_BASE}robots.txt`,
-  200,
-  /text\/plain/u,
-  new RegExp(`Sitemap: https://clawbio\\.ai${HOME_BASE}sitemap\\.xml`, 'u'),
-)
-await get(`${HOME_BASE}llms.txt`, 200, /text\/plain/u, /^# ClawBio/mu)
-await get(`${HOME_BASE}llms-full.txt`, 200, /text\/plain/u, /SKILL|skill/u)
-const sitemap = await get(`${HOME_BASE}sitemap.xml`, 200, /xml/u, /<urlset/u)
+await get(`${BASE}robots.txt`, 200, /text\/plain/u, /^Sitemap: https:\/\/clawbio\.ai\/sitemap\.xml$/mu)
+await get(`${BASE}llms.txt`, 200, /text\/plain/u, /^# ClawBio/mu)
+await get(`${BASE}llms-full.txt`, 200, /text\/plain/u, /SKILL|skill/u)
+const sitemap = await get(`${BASE}sitemap.xml`, 200, /xml/u, /<urlset/u)
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((m) => new URL(m[1] ?? '').pathname)
 if (locs.length < 50) {
   failures.push(`sitemap.xml lists only ${locs.length} URLs`)
 }
-if (!locs.some((l) => l.startsWith(BASE))) {
-  failures.push(`sitemap.xml lists no docs page under ${BASE}`)
+if (!locs.some((l) => l.startsWith('/docs/'))) {
+  failures.push(`sitemap.xml lists no docs page`)
 }
 let sitemapOk = 0
 for (const l of locs) {
@@ -102,7 +90,7 @@ for (const l of locs) {
     failures.push(`sitemap ${l}: HTTP ${res.status}`)
   }
 }
-const index = JSON.parse(await get(`${BASE}.well-known/agent-skills/index.json`, 200, /json/u)) as {
+const index = JSON.parse(await get(`${DOCS}.well-known/agent-skills/index.json`, 200, /json/u)) as {
   skills: { name: string; url: string; digest: string }[]
 }
 if (index.skills.length < 50) {

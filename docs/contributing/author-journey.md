@@ -1,5 +1,5 @@
 ---
-title: 'Author a Skill'
+title: Author a skill
 description: Step-by-step guide to creating a new ClawBio skill from scratch
 ---
 
@@ -36,7 +36,7 @@ The SKILL.md is the most important file. It encodes the domain decisions a train
 - **Safety Rules**: what the skill must never do, when to defer to a human
 - **Agent Boundary**: what the skill does and does not cover
 
-See the [SKILL.md specification](/reference/skillmd-spec) for the full schema.
+See the [SKILL.md specification](/docs/reference/skillmd-spec) for the full schema.
 
 ## Step 3 — Add Demo Data
 
@@ -93,4 +93,4 @@ Then open a pull request at [github.com/ClawBio/ClawBio](https://github.com/Claw
 - Start with SKILL.md — the domain decisions are harder and more valuable than the code
 - Reference authoritative guidelines (CPIC, ACMG, EDAM) with DOIs where possible
 - Keep demo data small and deterministic
-- Look at [PharmGx Reporter](/skills/pharmgx-reporter) as a reference implementation
+- Look at [PharmGx Reporter](/docs/skills/pharmgx-reporter) as a reference implementation

@@ -1,43 +1,13 @@
-// As few components as possible, each reusable (site rule). Pages are built from VitePress' own
-// parts (VPButton, Badge, VPFeatures, VPTeamMembers, containers, tabs) and Markdown; the site has at
-// most MAX components of its own, the finished design's animated parts included:
-//   - every .vue file is the theme's Layout (.vitepress/theme/Layout.vue) or lives in
-//     .vitepress/theme/components/ (deck/ holds the workshop slide decks' SlideDeck and Slide);
-//   - there are at most MAX of them, the Layout included: one more fails;
-//   - every one but the Layout is used by at least two pages or components (a page counts once
-//     however often it uses it), unless ONE_PLACE says why it has just one;
-//   - no page has its own stylesheet: no .css outside the theme's styles.css, tokens.css and the
-//     shared components' CSS, and no <style> block in a Markdown page.
-//   node checks/components.mts          (npm run check:components; part of npm run verify)
-import { readFileSync, readdirSync } from 'node:fs'
-import { basename, join, relative } from 'node:path'
+// As few components as possible, each reusable (site rule 5):
+//   - every component is in src/components/ or is a layout;
+//   - there are at most MAX of them, beside the parts of the page's own frame (src/components/page/);
+//   - each is used by at least two pages or components, unless ONE_PLACE says why it has just one;
+//   - no page has styles of its own: no stylesheet beside the shared ones, and no <style> in a Markdown page.
+//   npm run check:components          (part of npm run verify)
+import { globSync, readFileSync } from 'node:fs'
+import { basename, extname } from 'node:path'
 import process from 'node:process'
 
-const SITE = join(import.meta.dirname, '..')
-const SKIP = /(^|\/)(node_modules|dist|cache|\.output|test-results|redirects-dist|public|site\/generated)(\/|$)/u
-
-function walk(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const p = join(dir, e.name)
-    if (SKIP.test(p)) {
-      return []
-    }
-    return e.isDirectory() ? walk(p) : [relative(SITE, p)]
-  })
-}
-
-const files = walk(SITE)
-const vue = files.filter((f) => f.endsWith('.vue'))
-const pages = files.filter((f) => f.endsWith('.md') && !f.startsWith('tests/'))
-const text = new Map([...vue, ...pages].map((f) => [f, readFileSync(join(SITE, f), 'utf8')]))
-const errors: string[] = []
-
-/** The most components the site may have, its Layout included: Layout, DataList with its DataTable, DataCell, DataCards and TagList, SlideDeck, Slide; the landing
- * page's HelixHero, InstallBar, SourceBelt, ScrollScene, NotebookField, SameAnswer, DrugRule, SkillSkyline, PixelRex, ContributorHerd and ContributorRace; the skill pages'
- * SkillDemo, SkillGraph and SkillNeighbours; the benchmarks page's BenchHero; the Events page's EventHero and
- * EventWall; the community page's EventTrail with its TrailMap, HatchRex, PixelCards with its CardArt, and RexCrowd; the setup
- * pages' StepVideo; the design system pages' DesignToken, TypeSample, EaseCurve, DesignSample, SampleChart,
- * SparkLine and StatTile. */
 const MAX = 39
 /** Components with one place, each with its reason. */
 const ONE_PLACE: Readonly<Record<string, string>> = {
@@ -68,55 +38,40 @@ const ONE_PLACE: Readonly<Record<string, string>> = {
   SampleChart: "the design system's charts",
   SparkLine: "the design system's trends in a table",
   StatTile: "the design system's headline number",
-  SkillNeighbours: 'every skill page, through the Layout',
-}
-if (vue.length > MAX) {
-  errors.push(`${String(vue.length)} components (${vue.join(', ')}); the site may have at most ${String(MAX)}`)
+  SkillDemo: 'every skill page',
+  SkillNeighbours: 'every skill page',
 }
 
-const PLACE = /^\.vitepress\/theme\/(Layout\.vue|components\/(deck\/)?[A-Z][A-Za-z0-9]*\.vue)$/u
-for (const f of vue.filter((v) => !PLACE.test(v))) {
-  errors.push(`${f}: a component outside .vitepress/theme/components/ (only the theme Layout may be)`)
-}
+const find = (...globs: string[]): string[] =>
+  globSync(globs, { exclude: ['node_modules/**', '.output/**', 'public/**', 'redirects-dist/**', 'test-results/**'] })
+const all = find('**/*.{vue,astro}').filter((file) => !file.startsWith('src/pages/'))
+const components = all.filter((file) => !/^src\/(?:layouts|components\/page)\//u.test(file))
+const pages = find('**/*.{md,mdx}', 'src/pages/**/*.astro')
+const text = new Map([...new Set([...all, ...pages])].map((file) => [file, readFileSync(file, 'utf8')]))
 
-/** Pages and components that use a component: by its tag (<Name, <name-kebab) or an import of its file. */
-export function users(name: string, sources: ReadonlyMap<string, string>, self: string): string[] {
-  const kebab = name.replaceAll(/(?<!^)([A-Z])/gu, '-$1').toLowerCase()
-  const used = new RegExp(String.raw`<(?:${name}|${kebab})[\s/>]|/${name}\.vue['"]`, 'u')
-  return [...sources.entries()].filter(([f, t]) => f !== self && used.test(t)).map(([f]) => f)
-}
+const usersOf = (file: string): string[] =>
+  [...text].filter(([user, source]) => user !== file && source.includes(`/${basename(file)}'`)).map(([user]) => user)
 
-const shared = vue.filter((f) => f.startsWith('.vitepress/theme/components/'))
-const report: string[] = []
-for (const f of shared) {
-  const name = basename(f, '.vue')
-  const by = users(name, text, f)
-  report.push(`${name}: ${String(by.length)} (${by.slice(0, 4).join(', ')}${by.length > 4 ? ', ...' : ''})`)
-  if (by.length < 2 && !(by.length === 1 && name in ONE_PLACE)) {
-    errors.push(
-      `${f}: used by ${String(by.length)} page or component (${by.join(', ') || 'none'}); a component must be used in at least two places`,
-    )
-  }
+const errors = [
+  ...all
+    .filter((file) => !/^src\/(?:components|layouts)\//u.test(file))
+    .map((file) => `${file}: a component outside src/components/`),
+  ...components
+    .map((file) => ({ file, name: basename(file, extname(file)), users: usersOf(file) }))
+    .filter(({ name, users }) => users.length < (name in ONE_PLACE ? 1 : 2))
+    .map(({ file, users }) => `${file}: used by ${users.join(', ') || 'nothing'}; a component has two places or more`),
+  ...find('**/*.css')
+    .filter((file) => !/^src\/(?:styles|components)\//u.test(file))
+    .map((file) => `${file}: a stylesheet that is not in src/styles/ or beside its component`),
+  ...pages
+    .filter((file) => !file.endsWith('.astro') && /^<style\b/mu.test(text.get(file) ?? ''))
+    .map((file) => `${file}: a page with a <style> of its own`),
+]
+if (components.length > MAX) {
+  errors.push(`${components.length} components; the site may have at most ${MAX}`)
 }
-
-const CSS = /^\.vitepress\/theme\/(styles\.css|tokens\.css|components\/.+\.css)$/u
-for (const f of files.filter((c) => c.endsWith('.css') && !CSS.test(c))) {
-  errors.push(`${f}: a page's own stylesheet; style pages with the theme (styles.css) and shared components`)
+for (const error of errors) {
+  console.error(`✗ ${error}`)
 }
-for (const f of pages.filter((p) => /^<style\b/mu.test(text.get(p) ?? ''))) {
-  errors.push(`${f}: a <style> block in a page`)
-}
-
-for (const line of report) {
-  console.log(`  ${line}`)
-}
-if (errors.length > 0) {
-  for (const e of errors) {
-    console.error(`✗ ${e}`)
-  }
-  process.exitCode = 1
-} else {
-  console.log(
-    `components: ${String(vue.length)} of at most ${String(MAX)} (the Layout and ${String(shared.length)} shared, each used in two or more places or with its reason); no page stylesheets`,
-  )
-}
+console.log(`components: ${components.length} of at most ${MAX}, ${errors.length} errors`)
+process.exitCode = errors.length > 0 ? 1 : 0

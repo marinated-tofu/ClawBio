@@ -3,11 +3,9 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { listState } from '../../.vitepress/theme/components/data-list.ts'
-import SkillGraph from '../../.vitepress/theme/components/SkillGraph.vue'
+import { listState } from '../../src/components/data-list.ts'
+import SkillGraph from '../../src/components/SkillGraph.vue'
 import { browser, violations } from './browser.ts'
-
-vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => `/preview${p}` }))
 
 const skills = [
   { name: 'a', title: 'Skill A', theme: 'medicines', description: 'Does A', links: ['b', 'gone'] },

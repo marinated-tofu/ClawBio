@@ -1,9 +1,7 @@
 // Component test for DataCards: DataList's cards, on their own.
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
-import DataCards from '../../.vitepress/theme/components/DataCards.vue'
-
-vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (path: string) => `/base${path}` }))
+import { describe, expect, it } from 'vitest'
+import DataCards from '../../src/components/DataCards.vue'
 
 const labels = {
   filter: '',
@@ -29,7 +27,7 @@ describe('data cards', () => {
 
     expect(a?.findAll('.meta').map((m) => m.text())).toStrictEqual(['v1', 'MIT'])
     expect(a?.get('.detail a').text()).toBe('Read A')
-    expect(a?.get('.detail a').attributes('href')).toBe('/base/docs/a')
+    expect(a?.get('.detail a').attributes('href')).toBe('/preview/docs/a')
     expect(a?.get('.chips').text()).toBe('Tags:pgx')
     expect(b?.get('.meta').text()).toBe('MVP')
     expect(c?.findAll('span, p')).toHaveLength(0)

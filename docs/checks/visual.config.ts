@@ -2,7 +2,7 @@
 // page, related projects) and every root page of clawbio.ai at phone (390) and desktop (1280) width,
 // light and dark (the two slide decks dark only), against baselines committed under checks/visual/__screenshots__/<project>-linux/. Baselines are Linux-only: fonts differ on macOS.
 //   npm run build && npm run test:visual          (compare)
-//   npm run test:visual:update                     (write new baselines after an intended change)
+//   npm run test:visual -- --update-snapshots      (write new baselines after an intended change)
 import { defineConfig } from '@playwright/test'
 import { launchOptions } from './lib.ts'
 
@@ -43,7 +43,7 @@ export default defineConfig({
     command: `node checks/serve.ts`,
     cwd: '..',
     env: { PORT: String(port) },
-    url: `http://127.0.0.1:${port}${(process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')}`,
+    url: `http://127.0.0.1:${port}${(process.env['SITE_BASE'] ?? '/').replace(/\/?$/u, '/')}`,
     reuseExistingServer: !process.env['CI'],
   },
 })

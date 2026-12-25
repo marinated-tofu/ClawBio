@@ -1,10 +1,5 @@
-// The parts of a built page that site/client/ works, as the theme draws them, and what happy-dom lacks.
+// Runs the scripts of src/scripts/ on a small page, and stands in for what happy-dom lacks.
 import { vi } from 'vitest'
-
-/** Stands in for matchMedia; every query answers the same. */
-export function media(matches: boolean): void {
-  vi.stubGlobal('matchMedia', () => ({ matches }))
-}
 
 /** Tells every ResizeObserver when what it returns is called. */
 export function resizer(): () => void {
@@ -34,19 +29,15 @@ export function get(selector: string, root: ParentNode = document): HTMLElement 
   return el
 }
 
-/** Gives elements a size, which happy-dom has none of. */
-export function size(selector: string, width: number): void {
-  for (const el of document.querySelectorAll(selector)) {
-    for (const name of ['offsetWidth', 'clientWidth']) {
-      Object.defineProperty(el, name, { value: width, configurable: true })
-    }
-  }
-}
-
 let listeners = new AbortController()
 
-/** Notes the listeners that `listen` adds to `document`, which every test shares; `forget` takes them off. */
-export async function onDocument(listen: () => unknown): Promise<void> {
+/**
+ * Runs a page's own script, or another, on a page that has just loaded. `forget` takes off the listeners that it
+ * adds to `document`, which every test shares.
+ */
+export async function load(html: string, script = 'page'): Promise<void> {
+  document.body.innerHTML = `${html}<output id="said"></output>`
+  vi.resetModules()
   const add = document.addEventListener.bind(document)
   const { signal } = listeners
   const spy = vi
@@ -56,7 +47,7 @@ export async function onDocument(listen: () => unknown): Promise<void> {
         add(type, run, { signal, capture: options === true })
       }
     })
-  await listen()
+  await import(`../../src/scripts/${script}.ts`)
   spy.mockRestore()
 }
 

@@ -1,3 +1,7 @@
+---
+title: Skill intent descriptors
+---
+
 # Skill Intent Descriptors
 
 > **Note:** RoboTerri, the Telegram, Discord and WhatsApp bot this page describes as the chat

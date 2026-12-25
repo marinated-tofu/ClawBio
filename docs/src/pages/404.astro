@@ -1,0 +1,60 @@
+---
+// GitHub Pages serves it for an address that has no page.
+import { withBase } from '../components/links.ts'
+import Page from '../layouts/Page.astro'
+
+const page = {
+  address: '/404',
+  markdown: '',
+  title: '404',
+  description: 'There is no page at this address.',
+  source: '',
+  body: '',
+  search: false,
+}
+---
+
+<Page frame="wide" page={page}>
+  <div class="missing">
+    <h1>
+      <span class="code">404</span> PAGE NOT FOUND
+    </h1>
+    <p>But if you don't change your direction, and if you keep looking, you may end up where you are heading.</p>
+    <a class="button" href={withBase('/')}>
+      Take me home
+    </a>
+  </div>
+</Page>
+
+<style>
+  .missing {
+    padding: var(--cb-space-48) 0 0;
+    font-size: var(--cb-font-size-14);
+    font-weight: var(--cb-weight-title);
+    text-align: center;
+  }
+
+  h1 {
+    font-size: var(--cb-font-size-20-8);
+    font-weight: var(--cb-weight-bold);
+    letter-spacing: var(--cb-tracking-meta);
+  }
+
+  .code {
+    display: block;
+    margin-bottom: var(--cb-space-12);
+    font-size: var(--cb-font-size-hero);
+    letter-spacing: normal;
+  }
+
+  p {
+    max-width: var(--cb-field-min);
+    margin: var(--cb-space-24) auto;
+    line-height: var(--cb-leading-normal);
+  }
+
+  .button {
+    border-color: var(--cb-accent);
+    color: var(--cb-accent);
+  }
+</style>

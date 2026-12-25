@@ -21,12 +21,12 @@ const PAGES = [
 
 /** The top bar's parts, by what they are. */
 const PARTS = {
-  logo: '.VPNavBarTitle a',
-  search: '.VPNavBarSearch button',
-  menu: '.VPNavBarMenu > *',
-  appearance: '.VPNavBarAppearance button',
-  social: '.VPNavBarSocialLinks a',
-  hamburger: '.VPNavBarHamburger',
+  logo: '.top .logo',
+  search: '.top .search',
+  menu: '.top nav a',
+  appearance: '.top .theme',
+  github: '.top .stars',
+  burger: '.top .burger',
 }
 
 /** Each visible part's box (rounded to a pixel), with its text, in document order. */

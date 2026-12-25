@@ -1,6 +1,6 @@
-// The design tokens as values (.vitepress/data/design-tokens.ts).
+// The design tokens as values (src/data/design-tokens.ts).
 import { describe, expect, it } from 'vitest'
-import { designTokens } from '../../.vitepress/data/design-tokens.ts'
+import { designTokens } from '../../src/data/design-tokens.ts'
 
 const css = `
 :root { --cb-palette-ink: #0a0a0a; --cb-palette-paper: #fff; --cb-space-8: 0.5rem; }

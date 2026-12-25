@@ -1,0 +1,117 @@
+---
+// Under a page: where to edit it, and the pages before and after it in the sidebar.
+import Edit from '../../icons/edit.svg'
+import { pageAt } from '../../data/pages.ts'
+import type { PageInfo } from '../../data/pages.ts'
+import { around } from '../../nav.ts'
+import { GITHUB } from '../../site.ts'
+import { NEW_TAB, withBase } from '../links.ts'
+
+interface Props {
+  page: PageInfo
+}
+const { address, source } = Astro.props.page
+const { before, after } = around(address)
+const sides = [
+  { className: 'before', word: 'Previous page', to: before },
+  { className: 'after', word: 'Next page', to: after },
+]
+const isDocs = address.startsWith('/docs/')
+---
+
+{(isDocs || before || after) && (
+  <footer class="page-end">
+    {isDocs && (
+      <a class="edit" href={`${GITHUB}/edit/main/${source}`} rel="noopener" target="_blank">
+        <Edit aria-hidden="true" class="glyph" />
+        Edit this page on GitHub
+        <span class="sr-only">{NEW_TAB}</span>
+      </a>
+    )}
+    {(before || after) && (
+      <nav aria-label="Pager">
+        {sides.map(
+          ({ className, word, to }) =>
+            to && (
+              <a class:list={['inset-focus', className]} href={withBase(to)}>
+                <span>{word}</span>
+                {pageAt(to).title}
+              </a>
+            ),
+        )}
+      </nav>
+    )}
+  </footer>
+)}
+
+<style>
+  footer {
+    max-width: var(--cb-measure-text);
+    margin: var(--cb-space-64) auto 0;
+    font-size: var(--cb-font-size-14);
+    font-weight: var(--cb-weight-semibold);
+    color: var(--cb-accent);
+  }
+
+  :global(.wide) footer {
+    max-width: none;
+  }
+
+  /* in line with the sections above it */
+  :global(.bands) footer {
+    max-width: none;
+    padding-inline: max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));
+  }
+
+  .edit {
+    display: flex;
+    gap: var(--cb-space-8);
+    align-items: center;
+    width: fit-content;
+    padding-bottom: var(--cb-space-16);
+    line-height: var(--cb-leading-row);
+  }
+
+  nav {
+    display: grid;
+    gap: var(--cb-space-8) var(--cb-space-16);
+    padding-top: var(--cb-space-24);
+    border-top: var(--cb-border-width) solid var(--cb-border);
+  }
+
+  nav a {
+    padding: var(--cb-space-12) var(--cb-space-16);
+    line-height: var(--cb-space-20);
+    border: var(--cb-border-width) solid var(--cb-border);
+    border-radius: var(--cb-radius-sm);
+    transition: border-color var(--cb-duration-280);
+  }
+
+  a:hover {
+    color: var(--cb-accent-hover);
+  }
+
+  nav a:hover {
+    border-color: var(--cb-accent);
+  }
+
+  nav span {
+    display: block;
+    font-size: var(--cb-font-size-12);
+    color: var(--cb-text-body);
+  }
+
+  .after {
+    text-align: end;
+  }
+
+  @media (width >= 680px) {
+    nav {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .after {
+      grid-column: 2;
+    }
+  }
+</style>

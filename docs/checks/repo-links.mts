@@ -1,12 +1,12 @@
 // Repository-link check (`npm run test:repo-links`). Fails on a link in the built site
-// (.vitepress/dist) to a file on GitHub that has a page here, or to clawbio.ai or docs.clawbio.ai
+// to a file on GitHub that has a page here, or to clawbio.ai or docs.clawbio.ai
 // by its full address. "Edit this page on GitHub" is meant to leave the site. Reports every remaining github.com link by kind.
 //   npm run test:repo-links          (after `npm run build`)
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
-import { pageOf } from '../.vitepress/one-site.ts'
-import { HOME_DIST, walk, writeReport } from './lib.ts'
+import { pageOf } from '../src/site.ts'
+import { DIST, builtPages, writeReport } from './lib.ts'
 
 const REPO_FILE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/(?:blob|tree|raw)\/[^/]+\/([^?#]*)/u
 const OWN_SITE = /^https:\/\/(?:www\.|docs\.)?clawbio\.ai(?:[/?#]|$)/u
@@ -28,11 +28,9 @@ function kind(url: string): string {
 
 const failures: { page: string; href: string }[] = []
 const kinds = new Map<string, number>()
-// The presentation decks served as static HTML from public/ stay as they are.
-const isStaticDeck = (page: string): boolean =>
-  page.startsWith('docs/') && existsSync(join(import.meta.dirname, '../public', page.slice('docs/'.length)))
-for (const page of walk(HOME_DIST).filter((f) => f.endsWith('.html') && !isStaticDeck(f))) {
-  const html = readFileSync(join(HOME_DIST, page), 'utf8')
+// The presentation decks, copied from public/, stay as they are.
+for (const page of builtPages()) {
+  const html = readFileSync(join(DIST, page), 'utf8')
   for (const [, href = ''] of html.matchAll(HREF)) {
     const url = href.replaceAll('&amp;', '&')
     kinds.set(kind(url), (kinds.get(kind(url)) ?? 0) + 1)

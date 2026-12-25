@@ -1,7 +1,7 @@
 // Component test for TagList: tags as chips.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import TagList from '../../.vitepress/theme/components/TagList.vue'
+import TagList from '../../src/components/TagList.vue'
 
 describe('tag list', () => {
   it('draws a chip for each tag, and none without tags', () => {

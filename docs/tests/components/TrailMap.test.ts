@@ -1,11 +1,11 @@
 // Component test for TrailMap: the year's map, from the whole of it to London close up, and the walk across it.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import TrailMap from '../../.vitepress/theme/components/TrailMap.vue'
-import { SPOTS } from '../../.vitepress/theme/components/community/london.ts'
-import { CITIES } from '../../.vitepress/theme/components/community/map.ts'
-import { layers, pose } from '../../.vitepress/theme/components/community/walk.ts'
-import type { Place } from '../../.vitepress/theme/components/community/walk.ts'
+import TrailMap from '../../src/components/TrailMap.vue'
+import { SPOTS } from '../../src/components/community/london.ts'
+import { CITIES } from '../../src/components/community/map.ts'
+import { layers, pose } from '../../src/components/community/walk.ts'
+import type { Place } from '../../src/components/community/walk.ts'
 import { violations } from './browser.ts'
 
 const map = (at: Place): ReturnType<typeof mount> =>

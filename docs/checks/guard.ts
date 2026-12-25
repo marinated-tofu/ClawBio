@@ -1,11 +1,11 @@
 // Fails when the built site carries a secret, an internal host or IP, a path from someone's machine,
 // or what looks like real patient data (ClawBio docs use the demo genome and synthetic fixtures only).
-// Scans every text file in .vitepress/dist: the docs (docs/) and the root pages, reported as root/.... Documented exceptions (a tutorial that tells readers to open
+// Scans every text file of the build. Documented exceptions (a tutorial that tells readers to open
 // http://localhost:8501 on their own machine) live in checks/guard-allow.json with a reason each.
-//   npm run build && npm run guard
+//   npm run build && npm run test:guard
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { DIST, HOME_DIST, walk, walkRoot, writeReport } from './lib.ts'
+import { DIST, walk, writeReport } from './lib.ts'
 
 const RULES: [string, RegExp][] = [
   ['private key', /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/u],
@@ -54,13 +54,9 @@ const { allow } = JSON.parse(readFileSync(new URL('guard-allow.json', import.met
 const used = new Set<Allow>()
 const hits: { file: string; line: number; rule: string; match: string }[] = []
 const TEXT = /\.(html|js|mjs|css|json|txt|md|xml|svg|map)$/u
-/** Every text file of both builds: [path as reported and allow-listed, file on disk]. */
-const files = [
-  ...walk(DIST).map((f) => [f, join(DIST, f)] as const),
-  ...walkRoot().map((f) => [`root/${f}`, join(HOME_DIST, f)] as const),
-].filter(([f]) => TEXT.test(f))
-for (const [f, path] of files) {
-  for (const [i, line] of readFileSync(path, 'utf8').split('\n').entries()) {
+const files = walk(DIST).filter((f) => TEXT.test(f))
+for (const f of files) {
+  for (const [i, line] of readFileSync(join(DIST, f), 'utf8').split('\n').entries()) {
     const found = RULES.flatMap(([rule, re]) =>
       [...line.matchAll(new RegExp(re.source, `${re.flags}g`))].map((m) => ({ rule, match: m[0] })),
     )

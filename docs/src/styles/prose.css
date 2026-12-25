@@ -1,0 +1,568 @@
+/* The text of a page, as Markdown writes it: headings, lists, tables, code, notes, buttons. */
+
+/* fallow-ignore-file css-dead-surface -- the Markdown processor writes this markup, not a component */
+.prose {
+  font-size: var(--cb-font-size-15);
+  line-height: var(--cb-leading-relaxed);
+  color: var(--cb-text-body);
+}
+
+/* The space over a page's text is the page's own. */
+.prose > :first-child {
+  margin-top: 0;
+}
+
+/* A heading reached by a link stops clear of the bars above the page (`--bars`, layouts/Page.astro). */
+.prose [id] {
+  scroll-margin-top: calc(var(--bars) + var(--cb-space-24));
+}
+
+/* ---------- headings: Geist, medium weight, set tight ---------- */
+.prose :is(h1, h2, h3, h4) {
+  position: relative;
+  font-family: var(--cb-font-heading);
+  font-weight: var(--cb-weight-title);
+  line-height: var(--cb-leading-title);
+  letter-spacing: var(--cb-tracking-heading);
+  color: var(--cb-text);
+  text-wrap: balance;
+}
+
+.prose :is(h1, h2) em {
+  font-style: normal;
+  color: var(--cb-accent-large);
+}
+
+.prose h1 {
+  margin-bottom: var(--cb-space-24);
+  font-size: var(--cb-font-size-fluid-32-4vw-40);
+  line-height: var(--cb-leading-tight);
+}
+
+/* A title in three lines: the highlighted sentence has its own (`:::lines`). */
+.prose .lines h1 em {
+  display: block;
+}
+
+.prose h2 {
+  margin: var(--cb-space-48) 0 var(--cb-space-16);
+  padding-top: var(--cb-space-24);
+  border-top: var(--cb-border-width) solid var(--cb-border);
+  font-size: var(--cb-font-size-24);
+}
+
+/* its padding is the space above it */
+.prose h2[id] {
+  scroll-margin-top: var(--bars);
+}
+
+.prose h3 {
+  margin-top: var(--cb-flow-h3);
+  font-size: var(--cb-font-size-18);
+}
+
+.prose h4 {
+  margin-top: var(--cb-space-24);
+  font-size: var(--cb-font-size-18);
+}
+
+.prose :is(h1, h2, h3) > .badge {
+  vertical-align: middle;
+}
+
+.prose .anchor {
+  position: absolute;
+  inset-inline-start: 0;
+  margin-inline-start: var(--cb-anchor-gap);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity var(--cb-duration-280);
+}
+
+.prose .anchor::before {
+  content: '#' / '';
+}
+
+.prose :hover > .anchor,
+.prose .anchor:focus {
+  opacity: 1;
+}
+
+/* ---------- paragraphs and what is in them ---------- */
+.prose p {
+  margin: var(--cb-space-16) 0 var(--cb-flow-paragraph);
+}
+
+.prose a {
+  font-weight: var(--cb-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--cb-underline-offset);
+  color: var(--cb-link);
+  transition: color var(--cb-duration-280);
+}
+
+.prose a:hover {
+  color: var(--cb-link-hover);
+}
+
+/* A link in the text that opens a new tab shows an arrow; one of a component has a class. */
+.prose a[target='_blank']:not([class], :has(img, svg))::after {
+  content: '\2060' / '';
+  margin-inline-start: var(--cb-space-4);
+  padding-inline-start: var(--cb-icon-external);
+}
+
+.prose a[target='_blank']:is(.button, :not([class], :has(img, svg)))::after {
+  background: currentcolor;
+  mask: url('../icons/external.svg') center / 100% 100% no-repeat;
+}
+
+.prose hr {
+  margin: var(--cb-space-48) 0;
+  border-top: var(--cb-border-width) solid var(--cb-bg-3);
+}
+
+/* The Markdown's own quotation marks are in the text. */
+q {
+  quotes: none;
+}
+
+.prose :is(blockquote, .remark) {
+  margin: var(--cb-space-16) 0;
+  padding-inline-start: var(--cb-space-16);
+  border-inline-start: var(--cb-border-width-2) solid var(--cb-accent);
+}
+
+.prose :is(blockquote, .remark) > p {
+  margin: 0;
+  font-size: var(--cb-font-size-16);
+  color: var(--cb-text-muted);
+}
+
+.prose cite {
+  font-style: normal;
+}
+
+.prose kbd {
+  padding: 0 var(--cb-space-6);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-kbd);
+  color: var(--cb-text);
+  background: var(--cb-bg-3);
+}
+
+.prose img {
+  margin: var(--cb-space-16) 0;
+}
+
+.prose .diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* a drawing in dark lines keeps a light ground */
+.dark .prose img[src$='.svg'] {
+  padding: var(--cb-space-16);
+  border-radius: var(--cb-radius-lg);
+  background: var(--cb-svg-bg);
+}
+
+/* ---------- lists ---------- */
+.prose :is(ul, ol) {
+  margin: var(--cb-space-16) 0;
+  padding-inline-start: var(--cb-space-20);
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin-bottom: var(--cb-space-8);
+}
+
+.prose li + li {
+  margin-top: var(--cb-space-8);
+}
+
+.prose li > ul {
+  margin: var(--cb-space-8) 0 0;
+}
+
+.prose li > strong:first-child {
+  color: var(--cb-text);
+}
+
+.prose .task-list-item {
+  list-style: none;
+}
+
+.prose .task-list-item > input {
+  margin: 0 var(--cb-space-4) var(--cb-space-2) calc(-1 * var(--cb-space-20));
+  vertical-align: middle;
+  accent-color: var(--cb-accent);
+}
+
+/* ---------- tables ---------- */
+.prose table {
+  /* What it hides for a screen reader scrolls with it, and so cannot widen the page. */
+  position: relative;
+  display: block;
+  overflow-x: auto;
+  margin: var(--cb-space-20) 0;
+  border: var(--cb-border-width) solid var(--cb-border);
+}
+
+.prose tr {
+  border-top: var(--cb-border-width) solid var(--cb-border);
+  background: var(--cb-bg);
+}
+
+.prose :is(th, td) {
+  padding: var(--cb-flow-cell-y) var(--cb-flow-cell-x);
+  border-bottom: var(--cb-border-width) solid var(--cb-bg-3);
+  font-size: var(--cb-font-size-14);
+}
+
+.prose th {
+  border-color: var(--cb-border);
+  font-weight: var(--cb-weight-bold);
+  text-align: start;
+  color: var(--cb-text);
+  background: var(--cb-bg-2);
+}
+
+.prose tbody tr:hover td {
+  background: var(--cb-accent-soft);
+}
+
+/* the design system's tables: a token's names stay on one line */
+.prose .tokens :is(th, td) {
+  padding-inline: var(--cb-space-8);
+}
+
+/* ---------- code ---------- */
+.prose :not(pre) > code {
+  padding: var(--cb-space-3) var(--cb-space-6);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-code);
+  color: var(--cb-text);
+  background: var(--cb-bg-2);
+}
+
+.prose :is(h2, h3, h4) > code {
+  font-size: var(--cb-font-size-em-90);
+}
+
+.prose a > code {
+  color: inherit;
+}
+
+.prose .tokens code {
+  white-space: nowrap;
+}
+
+/* One indented in the source is a bare <pre>: it wraps, so that it never widens the page. */
+.prose pre:not(.astro-code) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.prose .code-block {
+  position: relative;
+  overflow-x: auto;
+  margin: var(--cb-space-16) calc(-1 * var(--cb-space-24));
+  border: var(--cb-border-width) solid var(--cb-border);
+  background: var(--code-ground, var(--cb-bg-code));
+}
+
+.prose .code-block pre {
+  overflow-x: auto;
+  padding: var(--cb-space-20) 0;
+}
+
+.prose .code-block code {
+  display: block;
+  width: fit-content;
+  min-width: 100%;
+  padding: 0 var(--cb-space-24);
+  font-size: var(--cb-font-size-code);
+  tab-size: 4;
+}
+
+/* Shiki writes both schemes' colours on each word. */
+.astro-code :is(code, span) {
+  font-weight: var(--shiki-light-font-weight, inherit);
+  color: var(--shiki-light, inherit);
+}
+
+.dark .astro-code :is(code, span) {
+  color: var(--shiki-dark, inherit);
+}
+
+.prose .code-block .lang {
+  position: absolute;
+  top: var(--cb-space-2);
+  inset-inline-end: var(--cb-space-8);
+  z-index: var(--cb-z-1);
+  font-size: var(--cb-font-size-12);
+  font-weight: var(--cb-weight-semibold);
+  color: var(--cb-text-body);
+  user-select: none;
+  transition: opacity var(--cb-duration-400);
+}
+
+.prose .code-block > .copy {
+  position: absolute;
+  top: var(--cb-space-12);
+  inset-inline-end: var(--cb-space-12);
+  z-index: var(--cb-z-2);
+  width: calc(var(--cb-space-20) * 2);
+  height: calc(var(--cb-space-20) * 2);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-sm);
+  background: var(--cb-bg-3);
+  opacity: 0;
+  transition: opacity var(--cb-duration-280);
+}
+
+.prose .code-block > .copy:hover {
+  background: var(--cb-bg);
+}
+
+.prose .code-block:hover > .copy,
+.prose .code-block > .copy:focus {
+  opacity: 1;
+}
+
+.prose .code-block:hover > .lang,
+.prose .code-block > .copy:focus + .lang {
+  opacity: 0;
+}
+
+/* The picture is drawn in the button's text colour, which a forced-colours mode keeps. */
+.prose .code-block > .copy::after {
+  position: absolute;
+  inset: 0;
+  mask: url('../icons/copy.svg') center / var(--cb-space-20) no-repeat;
+  background: currentcolor;
+  content: '';
+}
+
+.prose .code-block > .copy.copied::after {
+  mask-image: url('../icons/copied.svg');
+}
+
+@media (width >= 768px) {
+  .prose .code-block {
+    margin-inline: 0;
+    border-radius: var(--cb-radius-xl);
+  }
+}
+
+/* ---------- tabs: `::::tabs` around a `:::tab[Name]` for each, `{.code}` when each holds one code block ---------- */
+.prose .tabs {
+  margin: var(--cb-space-16) 0;
+  border-radius: var(--cb-radius-sm);
+  background: var(--cb-bg-2);
+}
+
+.tabs [role='tablist'] {
+  display: flex;
+  overflow: auto hidden;
+  padding: 0 var(--cb-space-12);
+  box-shadow: var(--cb-rule-inside);
+}
+
+.tabs:not(.code) [role='tablist'] {
+  flex-wrap: wrap;
+  background: linear-gradient(var(--cb-border), var(--cb-border)) bottom / 100% var(--cb-border-width-2) no-repeat;
+  box-shadow: none;
+}
+
+.tabs [role='tab'] {
+  position: relative;
+  padding: 0 var(--cb-space-12) var(--cb-border-width);
+  font-size: var(--cb-font-size-14);
+  font-weight: var(--cb-weight-title);
+  line-height: var(--cb-space-48);
+  text-align: start;
+  white-space: nowrap;
+  color: var(--cb-text-body);
+}
+
+.tabs [role='tab']:is(:hover, [aria-selected='true']) {
+  color: var(--cb-text);
+}
+
+.tabs [role='tab'][aria-selected='true']::after {
+  position: absolute;
+  inset: auto var(--cb-space-8) 0;
+  height: var(--cb-border-width-2);
+  background: var(--cb-accent);
+  content: '';
+}
+
+/* the file's own icon, for a tab named after one */
+.tabs [data-file]::before {
+  display: inline-block;
+  width: var(--cb-glyph);
+  height: var(--cb-glyph);
+  margin: 0 var(--cb-glyph-gap) var(--cb-glyph-drop) 0;
+  background: var(--icon) center / contain no-repeat;
+  content: '';
+}
+
+.tabs [data-file='json'] {
+  --icon: url('../icons/files/json.svg');
+}
+
+.tabs [data-file='md'] {
+  --icon: url('../icons/files/md.svg');
+}
+
+.tabs [data-file='py'] {
+  --icon: url('../icons/files/py.svg');
+}
+
+.tabs [role='tabpanel'] {
+  padding: var(--cb-space-16);
+}
+
+.prose .tabs [role='tabpanel'] > :first-child {
+  margin-top: 0;
+}
+
+.prose .tabs [role='tabpanel'] > :last-child {
+  margin-bottom: 0;
+}
+
+.tabs .code-block {
+  margin-inline: 0;
+}
+
+.prose .code-block + .code-block {
+  margin-top: calc(-1 * var(--cb-space-8));
+}
+
+:root:not(.dark) .tabs .code-block {
+  --code-ground: var(--cb-bg);
+}
+
+.tabs.code [role='tabpanel'] {
+  padding: 0;
+}
+
+/* ---------- notes: `:::tip[Title]`, info, warning, danger and details ---------- */
+.prose summary {
+  margin: var(--cb-space-16) 0;
+  list-style: inside disclosure-closed;
+}
+
+.prose [open] > summary {
+  list-style-type: disclosure-open;
+}
+
+.prose .notice {
+  margin: var(--cb-flow-block) 0;
+  padding: var(--cb-space-16) var(--cb-space-16) var(--cb-space-8);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-inline-start: var(--cb-border-width-2) solid var(--note, var(--cb-border));
+  border-radius: var(--cb-radius-sm);
+  font-size: var(--cb-font-size-14);
+  background: var(--cb-bg-2);
+}
+
+.prose .notice.info {
+  --note: var(--cb-info);
+  --note-code: var(--cb-info);
+  --note-ground: var(--cb-info-soft);
+}
+
+.prose .notice.tip {
+  --note: var(--cb-accent);
+}
+
+.prose .notice.warning {
+  --note: var(--cb-warn);
+  --note-code: var(--cb-warn);
+  --note-ground: var(--cb-warn-soft);
+}
+
+.prose .notice.danger {
+  --note: var(--cb-danger);
+  --note-code: var(--cb-danger);
+  --note-ground: var(--cb-danger-soft);
+}
+
+.prose .notice > p {
+  margin: var(--cb-space-8) 0;
+}
+
+.prose li > p:first-child {
+  margin-top: 0;
+}
+
+.prose li > p:last-child {
+  margin-bottom: 0;
+}
+
+.prose .notice > :is(.title, summary) {
+  margin: 0 0 var(--cb-space-8);
+  font-weight: var(--cb-weight-bold);
+  color: var(--cb-text);
+}
+
+.prose .notice a {
+  font-weight: var(--cb-weight-bold);
+}
+
+.prose .notice :not(pre) > code {
+  color: var(--note-code, var(--cb-accent));
+  background: var(--note-ground, var(--cb-bg-3));
+}
+
+/* ---------- a row of buttons: `:::actions`, with `{.primary}` when the first link is the one to press ---------- */
+.prose .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-12);
+  margin: var(--cb-space-16) 0;
+}
+
+.prose .button {
+  text-decoration: none;
+  color: var(--button-text, var(--cb-text));
+}
+
+.prose .button[target='_blank']::after {
+  content: '';
+  width: var(--cb-icon-external);
+  height: var(--cb-icon-external);
+  margin-inline-start: var(--cb-space-8);
+}
+
+/* ---------- a video takes the column's width at its own proportions, so nothing moves when it arrives ---------- */
+.prose video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* A label over the title. */
+.prose p:has(> .badge:only-child):has(+ :is(h1, .lines)) {
+  margin: 0;
+}
+
+/* A picture drawn as a mask over a background vanishes when the browser replaces backgrounds. */
+@media (forced-colors: active) {
+  .prose :is(a, .code-block > .copy)::after {
+    background-color: canvastext;
+    forced-color-adjust: none;
+  }
+}

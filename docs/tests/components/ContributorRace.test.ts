@@ -1,7 +1,7 @@
 // Component test for ContributorRace: the top contributors' race, each stopping at their commits.
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import ContributorRace from '../../.vitepress/theme/components/ContributorRace.vue'
+import ContributorRace from '../../src/components/ContributorRace.vue'
 import { browser } from './browser.ts'
 
 const people = [
@@ -24,7 +24,7 @@ describe('commit race', () => {
       'adaLead maintainer (opens in a new tab)',
       'grace (opens in a new tab)',
     ])
-    expect(w.findAll('.sr-only').map((s) => s.text())).toStrictEqual(['commits: 1,200', 'commits: 300'])
+    expect(w.findAll('li > .sr-only').map((s) => s.text())).toStrictEqual(['commits: 1,200', 'commits: 300'])
 
     w.unmount()
   })

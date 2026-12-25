@@ -3,12 +3,10 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import EventTrail from '../../.vitepress/theme/components/EventTrail.vue'
-import type { Stop } from '../../.vitepress/theme/components/EventTrail.vue'
-import { CITIES, along, roads } from '../../.vitepress/theme/components/community/map.ts'
+import EventTrail from '../../src/components/EventTrail.vue'
+import type { Stop } from '../../src/components/EventTrail.vue'
+import { CITIES, along, roads } from '../../src/components/community/map.ts'
 import { browser, violations } from './browser.ts'
-
-vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (path: string) => `/base${path}` }))
 
 const stops: [Stop, ...Stop[]] = [
   {
@@ -75,12 +73,12 @@ describe('event trail', () => {
     const [slides, recap] = w.findAll('.links a')
 
     expect(w.get('.stop h3').text()).toBe('The first')
-    expect(w.get('.stop img').attributes('src')).toBe('/base/docs/a.webp')
+    expect(w.get('.stop img').attributes('src')).toBe('/preview/docs/a.webp')
     expect(w.get('.figure').text()).toBe('70 people')
     expect(w.get('.city.on').text()).toBe('London')
     expect(w.get('.trek').attributes('transform')).toBe(at('London'))
     expect(slides?.attributes()).toMatchObject({ target: '_blank', rel: 'noopener' })
-    expect(recap?.attributes()).toStrictEqual(expect.objectContaining({ href: '/base/docs/recap' }))
+    expect(recap?.attributes()).toStrictEqual(expect.objectContaining({ href: '/preview/docs/recap' }))
     expect(recap?.attributes('target')).toBeUndefined()
   })
 

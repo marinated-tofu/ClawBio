@@ -1,45 +1,38 @@
 // Consistency check (`npm run test:consistency`, after `npm run build`). One rule per kind of
-// thing, across every built page of the one site (.vitepress/dist: root pages and docs). Each rule
+// thing, across every built page of the one site (.output: root pages and docs). Each rule
 // below names what it enforces; checks/consistency-waivers.json lists the findings a rule may still
 // have, each with its owner and reason (a waiver that matches nothing fails, so waivers cannot go
-// stale). The static decks (public/presentations/**) are not pages and are not
+// stale). The static decks (public/docs/presentations/**) are not pages and are not
 // checked, beyond the links to them.
 //
 //   links          a link to another website opens in a new tab (target=_blank, rel noopener or
 //                  noreferrer); a link within the site stays in the same tab, except a slide deck,
 //                  which always opens full screen in a new tab.
 //   chat           one chat link: the Slack invite the shared footer uses; no Discord invites.
-//   headings       one H1 per page; the <title> is "<H1> | ClawBio"; no skipped heading levels;
-//                  no emoji in headings except the 🦖 mark; headings in sentence case.
+//   headings       one H1 per page; the <title> is "<H1> | ClawBio"; no emoji in headings except the 🦖 mark; headings in sentence case.
 //   dates          one date format in prose: "26 Jul 2026".
 //   spelling       British spelling in prose (colour, analyse, licence, catalogue...); code,
 //                  identifiers and file names are not prose and are never checked.
-//   names          product names keep their casing: ClawBio, OpenClaw, VitePress, GitHub.
-//   counts         the skill count in prose is the generated one (facts.skillCount).
+//   names          product names keep their casing: ClawBio, OpenClaw, GitHub.
+//   counts         the skill count in prose is the catalogue's.
 //   python         a "Python 3.x or newer" requirement in prose matches pyproject.toml.
-//   buttons        buttons are VitePress' VPButton only (Markdown `{.md-button}` renders one).
 //   images         every content image has alt text, a width and a height.
 //   emoji          no emoji in menus, the footer or buttons, except the 🦖 mark.
-//   chrome         every page but the landing page, the Events and Benchmarks pages and the decks has the sidebar; no
-//                  breadcrumbs; root pages use the shared footer only.
-//   code           every code block names its language.
+//   chrome         every page but the landing page, the Events and Benchmarks pages and the decks has the sidebar;
+//                  root pages use the shared footer only.
 //   lang           a page whose prose is Spanish says so (<html lang="es">).
 //   descriptions   every page has its own meta description.
 //   nav-labels     a sidebar label is the title (H1) of the page it opens.
-import { existsSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import process from 'node:process'
 import { Window } from 'happy-dom'
-import { isDeck } from '../.vitepress/md-links.ts'
-import { HOME_DIST, walk, writeReport } from './lib.ts'
+import { skills } from '../src/data/skills.ts'
+import { REPO } from '../src/site.ts'
+import { DIST, builtPages, writeReport } from './lib.ts'
 import { BRITISH, americanWords, capitalWords } from './prose.ts'
 
-const SITE = join(import.meta.dirname, '..')
-const PUBLIC = join(SITE, 'public')
-const facts = JSON.parse(readFileSync(join(SITE, '.vitepress/generated/facts.json'), 'utf8')) as {
-  skillCount: number
-  pythonMin: string
-}
+const [, PYTHON = ''] = /requires-python = ">=([\d.]+)/u.exec(readFileSync(join(REPO, 'pyproject.toml'), 'utf8')) ?? []
 
 interface Finding {
   readonly rule: string
@@ -74,7 +67,6 @@ const waivers = (
 const NAMES: readonly [RegExp, string][] = [
   [/\b(?:CLAWBIO|Clawbio|clawBio|ClawBIO)\b(?![-_])/gu, 'ClawBio'],
   [/\b(?:OPENCLAW|Openclaw|openClaw)\b/gu, 'OpenClaw'],
-  [/\b(?:Vitepress|vitePress|VITEPRESS)\b/gu, 'VitePress'],
   [/\b(?:Github|GITHUB)\b/gu, 'GitHub'],
 ]
 
@@ -96,7 +88,7 @@ const EMOJI = /(?!🦖)\p{Extended_Pictographic}/gu
  * two capitals or a digit is kept anyway), languages, places, products and databases.
  */
 const PROPER = new Set(
-  `ClawBio OpenClaw VitePress GitHub Claude Code Codex Cursor Gemini OpenAI Anthropic Python R Docker
+  `ClawBio OpenClaw GitHub Claude Code Codex Cursor Gemini OpenAI Anthropic Python R Docker
   Google Colab Slack Discord Telegram WhatsApp Linux Windows Mac Ubuntu Conda Bioconda Jupyter
   Nextflow Snakemake Galaxy PubMed ClinVar Ensembl gnomAD PharmGKB CPIC Biobank UK London Berlin Madrid
   Doha Glasgow Salerno Shanghai Imperial King's College University Crick Sidra Nebius Westminster
@@ -115,9 +107,7 @@ const PROPER = new Set(
 /** Names of several words that keep their capitals (products, institutions, standards). */
 const PHRASES: readonly string[] = [
   // Skill names are the skills' own names.
-  ...(JSON.parse(readFileSync(join(SITE, '.vitepress/generated/skills.json'), 'utf8')) as { title: string }[])
-    .map((s) => s.title)
-    .filter((t) => t.includes(' ')),
+  ...skills.map((s) => s.title).filter((t) => t.includes(' ')),
   'Agent Package Manager',
   'BioNeMo Research Agent',
   'Agent Skills',
@@ -185,7 +175,7 @@ function isTitleCase(heading: string): boolean {
 /** A heading's own text, without its permalink. */
 function headingText(h: El): string {
   const c = h.cloneNode(true)
-  for (const a of c.querySelectorAll('.header-anchor, .big, .visually-hidden, .VPBadge, .status-badge, .sr-only')) {
+  for (const a of c.querySelectorAll('.anchor, .badge, .big, .sr-only')) {
     a.remove()
   }
   return norm(c.textContent)
@@ -193,7 +183,7 @@ function headingText(h: El): string {
 /** Prose text of an element: code, keyboard keys, scripts and SVG left out. */
 function prose(root: El): string {
   const c = root.cloneNode(true)
-  for (const x of c.querySelectorAll('pre, code, kbd, script, style, svg, .header-anchor, [class*="language-"]')) {
+  for (const x of c.querySelectorAll('code, kbd, script, style, svg, .anchor, .code-block')) {
     x.remove()
   }
   // Table cells, list items and blocks are separate words: join the text nodes with spaces.
@@ -211,15 +201,7 @@ function prose(root: El): string {
   return norm(parts.join(' ').replaceAll(/\S+\.(?:json|md|py|yaml|yml|ts|mts|csv|tsv|html)\b/gu, ' '))
 }
 
-const isStaticDeckFile = (page: string): boolean =>
-  page.startsWith('docs/') && existsSync(join(PUBLIC, page.slice('docs/'.length)))
-
-// ---------------------------------------------------------------- the pages
-
-const pages = walk(HOME_DIST)
-  .filter((f) => f.endsWith('.html') && !isStaticDeckFile(f) && !/(?:^|\/)404\.html$/u.test(f))
-  .map((page) => ({ page, html: readFileSync(join(HOME_DIST, page), 'utf8') }))
-  .filter(({ html }) => !html.includes('http-equiv="refresh"'))
+const pages = builtPages().map((page) => ({ page, html: readFileSync(join(DIST, page), 'utf8') }))
 
 const findings: Finding[] = []
 const chromeSeen = new Set<string>()
@@ -228,13 +210,15 @@ const add = (rule: string, page: string, detail: string): void => {
 }
 /** The top bar, sidebar, phone menu and footer are the same on every page: each finding once. */
 // The previous/next links under a page follow the sidebar, so they count as shared too.
-const CHROME = '.VPNav, .VPNavBar, .VPNavScreen, .VPSidebar, .VPLocalNav, .VPFooter, .VPDocFooter .pager'
+const CHROME = 'header.top, #menu, .sidebar, #sections, .page-bar, footer[aria-label="Site"], nav[aria-label="Pager"]'
 const addChrome = (rule: string, detail: string): void => {
   if (!chromeSeen.has(rule + detail)) {
     chromeSeen.add(rule + detail)
     add(rule, '(shared top bar, sidebar or footer)', detail)
   }
 }
+/** The slide decks: each opens full screen in a new tab. */
+const DECK = /^\/(?:workshop-(?:gwas-)?slides|docs\/presentations)\//u
 /** The one Slack link: the workspace invite the shared footer uses. */
 const SLACK = 'https://join.slack.com/t/clawbioworkspace/shared_invite/'
 const descriptions = new Map<string, string[]>()
@@ -248,7 +232,7 @@ const urlOf = (page: string): string =>
 for (const { page, html } of pages) {
   const doc = await parse(html)
   const isDocs = page.startsWith('docs/')
-  const content = doc.querySelector(isDocs ? '.vp-doc' : '.cb-root-main') ?? doc.querySelector('main')
+  const content = doc.querySelector('main')
   // A skill's pages render its own files (SKILL.md, references, examples): text written for agents,
   // kept as the skill's authors wrote it (the tone guide does not apply to skills).
   const isSkillPage = page.startsWith('docs/skills/') && page !== 'docs/skills/index.html'
@@ -278,7 +262,7 @@ for (const { page, html } of pages) {
       if (target !== '_blank' || !/\bno(?:opener|referrer)\b/u.test(rel)) {
         report('links', `external link not in a new tab: ${label}`)
       }
-    } else if (isDeck(path)) {
+    } else if (DECK.test(path)) {
       if (target !== '_blank') {
         report('links', `deck link not in a new tab: ${label}`)
       }
@@ -286,7 +270,7 @@ for (const { page, html } of pages) {
       report('links', `internal link in a new tab: ${label}`)
     }
   }
-  for (const a of doc.querySelectorAll('.VPSidebar a[href]')) {
+  for (const a of doc.querySelectorAll('#section-pages a[href]')) {
     const text = norm(a.textContent)
     const url = (a.getAttribute('href') ?? '').replace(/#.*$/u, '')
     const key = `${text}\u0000${url}`
@@ -296,7 +280,7 @@ for (const { page, html } of pages) {
   }
 
   // Headings
-  const h1s = [...doc.querySelectorAll('h1')].filter((h) => !h.closest('.VPNav, .VPNavBar, .VPLocalNav'))
+  const h1s = [...doc.querySelectorAll('h1')]
   const title = norm(doc.querySelector('title')?.textContent ?? '')
   if (h1s.length !== 1) {
     add('headings', page, `${String(h1s.length)} H1s`)
@@ -307,14 +291,8 @@ for (const { page, html } of pages) {
     add('headings', page, `<title> "${title}" is not "<H1> | ClawBio" (H1 "${h1}")`)
   }
   if (content !== null) {
-    let last = 1
     for (const h of content.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-      const level = Number(h.tagName.slice(1))
       const text = headingText(h)
-      if (level > last + 1) {
-        add('headings', page, `skipped level h${String(last)} -> h${String(level)}: "${text}"`)
-      }
-      last = level
       const emoji = text.match(EMOJI)
       if (emoji !== null) {
         add('headings', page, `emoji in heading: "${text}"`)
@@ -325,13 +303,13 @@ for (const { page, html } of pages) {
     }
   }
   // UI text (menus, footer, buttons) carries no emoji but the 🦖 mark.
-  for (const el of doc.querySelectorAll(`.VPSidebar .text, .VPNavBarMenu .text, .VPFooter a, .VPFooter p`)) {
+  for (const el of doc.querySelectorAll(CHROME)) {
     const emoji = el.textContent.match(EMOJI)
     if (emoji !== null) {
       addChrome('emoji', `${emoji.join('')} in "${norm(el.textContent).slice(0, 60)}"`)
     }
   }
-  for (const el of content?.querySelectorAll('.VPButton, a[class*="btn"], a[class*="button"]') ?? []) {
+  for (const el of content?.querySelectorAll('.button') ?? []) {
     const emoji = el.textContent.match(EMOJI)
     if (emoji !== null) {
       add('emoji', page, `${emoji.join('')} in the button "${norm(el.textContent).slice(0, 60)}"`)
@@ -361,15 +339,15 @@ for (const { page, html } of pages) {
       ? []
       : text.matchAll(/\b(\d{2,3})\+?\s+(?:ClawBio\s+|bioinformatics\s+|AI\s+)?skills\b/gu)) {
       const n = Number(m[1])
-      if (n >= 100 && n !== facts.skillCount) {
-        add('counts', page, `"${m[0]}" (the generated count is ${String(facts.skillCount)})`)
+      if (n >= 100 && n !== skills.length) {
+        add('counts', page, `"${m[0]}" (the catalogue has ${String(skills.length)})`)
       }
     }
     for (const m of text.matchAll(
       /Python\s*(?:>=|≥)?\s*3\.(\d+)\s*(?:\+|or (?:newer|later|higher|above)|and (?:above|newer|later))/gu,
     )) {
-      if (`3.${m[1] ?? ''}` !== facts.pythonMin) {
-        add('python', page, `"${m[0]}" (pyproject.toml requires ${facts.pythonMin}+)`)
+      if (`3.${m[1] ?? ''}` !== PYTHON) {
+        add('python', page, `"${m[0]}" (pyproject.toml requires ${PYTHON}+)`)
       }
     }
     const lower = ` ${text.toLowerCase()} `
@@ -381,16 +359,6 @@ for (const { page, html } of pages) {
       add('lang', page, `Spanish prose but lang="${lang}"`)
     }
 
-    // Buttons
-    for (const b of content.querySelectorAll('a[class], button[class]')) {
-      const cls = b.getAttribute('class') ?? ''
-      if (
-        /\b(?:btn|button|md-button|nav-btn|link-btn|submit-button)\b|-btn\b|btn-/u.test(cls) &&
-        !/\bVPButton\b/u.test(cls)
-      ) {
-        add('buttons', page, `"${cls}": ${norm(b.textContent).slice(0, 40)}`)
-      }
-    }
     // Images
     for (const img of content.querySelectorAll('img')) {
       const src = img.getAttribute('src') ?? ''
@@ -401,25 +369,17 @@ for (const { page, html } of pages) {
         add('images', page, `no width/height: ${src}`)
       }
     }
-    // Code blocks
-    const bare = content.querySelectorAll('div[class="language-"], div.language-').length
-    if (bare > 0) {
-      add('code', page, `${String(bare)} code block(s) with no language`)
-    }
     // Own footer on a root page
-    if (!isDocs && content.querySelector('footer') !== null) {
+    if (!isDocs && content.querySelector('footer:not(.page-end)') !== null) {
       add('chrome', page, 'the page has its own footer (use the shared one)')
     }
   }
   // Every page has the sidebar, except the landing page, the Events and Benchmarks pages and the two workshop decks (full-screen slides).
   if (
     !/^(?:index|(?:benchmarks|events)\/index|workshop-(?:gwas-)?slides\/index)\.html$/u.test(page) &&
-    doc.querySelector('.VPSidebar') === null
+    doc.querySelector('.sidebar') === null
   ) {
     add('chrome', page, 'no sidebar')
-  }
-  if (doc.querySelector('[aria-label*="readcrumb" i], .breadcrumb, .breadcrumbs') !== null) {
-    add('chrome', page, 'breadcrumbs')
   }
   const description = doc.querySelector('meta[name="description"]')?.getAttribute('content') ?? ''
   descriptions.set(description, [...(descriptions.get(description) ?? []), page])
@@ -486,5 +446,5 @@ for (const f of open.slice(0, Number(process.env['SHOW'] ?? 40))) {
 for (const w of stale) {
   console.error(`  STALE waiver ${w.rule} ${w.page} ${w.detail ?? ''}`)
 }
-console.log(`report: ${relative(process.cwd(), join(SITE, report))}`)
+console.log(`report: ${report}`)
 process.exitCode = open.length > 0 || stale.length > 0 ? 1 : 0

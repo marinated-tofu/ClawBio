@@ -1,5 +1,5 @@
 {
-  "$comment": "Findings checks/consistency.mts may still have. Each names its owner and why. A waiver that matches nothing fails the check, so remove one as soon as its fix lands. 'root-pages' is the root pages (docs/home/**, theme/home/**); 'main' is the shared shell (nav.ts, config.ts). 'verbatim' is original wording restored word for word (checks/parity.mts compares it with the original): the rules for case, dates and spelling apply only to text that is not from a source.",
+  "$comment": "Findings checks/consistency.mts may still have. Each names its owner and why. A waiver that matches nothing fails the check, so remove one as soon as its fix lands. 'root-pages' is the root pages (docs/home/**, src/components/**); 'main' is the shared shell (src/nav.ts, src/components/page/**). 'verbatim' is original wording restored word for word (checks/parity.mts compares it with the original): the rules for case, dates and spelling apply only to text that is not from a source.",
   "waivers": [
     {
       "rule": "spelling",
@@ -323,13 +323,6 @@
     },
     {
       "rule": "nav-labels",
-      "page": "^definitions/index\\.html$",
-      "detail": "^(?:\"Genomics skills, in your editor\\. No bridge required\" opens \"Genomics skills, in your editor\\. No bridge required\\.\" \\(/releases/v0\\.7\\.0/\\))$",
-      "owner": "verbatim",
-      "reason": "The page title is restored word for word from the original; the menu label in nav.ts (owner: main) keeps its own wording."
-    },
-    {
-      "rule": "nav-labels",
       "page": ".",
       "detail": "^(?:\"Rules and memory\" opens \"Creating Rules and Memory\" \\(/docs/tutorials/rules\\))$",
       "owner": "verbatim",
@@ -382,7 +375,7 @@
       "page": "^docs/clawbio-brief\\.html$",
       "detail": "^29 April 2026$",
       "owner": "verbatim",
-      "reason": "docs/CLAWBIO-BRIEF.md's own date, in the format it was written."
+      "reason": "docs/CLAWBIO-BRIEF.mdx's own date, in the format it was written."
     },
     {
       "rule": "python",

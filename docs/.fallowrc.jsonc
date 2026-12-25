@@ -1,35 +1,18 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/v3.59.1/schema.json",
-  // Not part of the site's code: build output, generated pages and data, and decks and
-  // assets copied as published.
-  "ignorePatterns": [".output/**", ".vitepress/dist/**", ".vitepress/cache/**", ".vitepress/generated/**", "public/**"],
-  // Run by path rather than imported: Astro's config, node scripts and checks, the
-  // tests, and the linters', formatter's and test runner's config files.
+  // Not part of the site's code: build output, and decks and assets copied as published.
+  "ignorePatterns": [".output/**", "public/**"],
+  // Run by path rather than imported; fallow finds Astro's own folders and the configuration files itself.
   "entry": [
-    // Named by path: Astro's Vue integration loads app.ts, scripts/site/theme.ts imports keys.ts into the
-    // theme, and every page that scripts/site/compile.ts writes uses the layout.
-    "site/theme/app.ts",
-    "site/layouts/Page.astro",
-    ".vitepress/scripts/*.{mts,mjs}",
-    "checks/*.mts",
-    // The one site build (npm run build).
-    "scripts/build.mts",
-    // Data loaders: scripts/site/vite.ts runs their default export at build time.
-    ".vitepress/data/*.data.ts",
-    // The root pages' numbers, imported from Markdown (home/index.md, community/index.md).
-    ".vitepress/data/home-facts.ts",
-    // Turns a benchmark run into bench_runs/leaderboard.json (bench-leaderboard.yml).
-    "scripts/leaderboard.mts",
-    // Browser and output audits (npm run test:a11y, test:sweep, ...); checks/lib.ts is shared by them.
-    "checks/{a11y,sweep,devtools,size,http,guard,serve}.ts",
-    "checks/visual.config.ts",
-    "checks/visual/*.spec.ts",
-    // Accessibility linters and end-to-end checks (npm run test:html, test:links, test:a11y-visual, test:e2e).
-    "checks/{html-validate,links,a11y-visual}.ts",
-    "checks/e2e.config.ts",
-    "checks/e2e/*.spec.ts",
+    // The pages (src/content.config.ts), and html-validate's configuration.
+    "**/*.mdx",
+    "html-validate.config.mts",
+    // Turns a benchmark run into bench_runs/leaderboard.json (bench-leaderboard.yml), and writes the redirects.
+    "scripts/*.mts",
+    // The programs of `npm run test:*` and `npm run check:*`, and Playwright's tests.
+    "checks/*.{ts,mts}",
+    "checks/{visual,e2e}/*.spec.ts",
     "tests/**/*.test.ts",
-    "*.config.{ts,mts}",
   ],
   // Peer dependency that stylelint-config-recommended-vue loads to parse <style> in .vue files.
   "ignoreDependencies": [
@@ -43,10 +26,6 @@
     "@double-great/stylelint-a11y",
   ],
   "rules": {
-    // Exception: this is a static site. `astro build` bundles every package into
-    // .vitepress/dist, nothing installs production dependencies, so all packages are build
-    // tools and belong in devDependencies.
-    "dev-dependency-in-production": "off",
     // On as errors although fallow only warns about them, or leaves them off, unless told otherwise.
     "unused-dev-dependencies": "error",
     "unused-optional-dependencies": "error",
@@ -77,8 +56,8 @@
     // Off, each with its reason:
     // - private-type-leaks wants every type a function mentions exported; unused-types then reports them.
     // - test-only-exports reports small functions that are exported to be tested on their own.
-    // - css-selector-complexity (at its default, a warning): most of styles.css overrides VitePress'
-    //   own selectors, and an override has to be at least as specific as what it overrides.
+    // - css-selector-complexity (at its default, a warning): the styles of a page's text start at .prose, and
+    //   one part of it has to be at least as specific as the rule for all of it.
     // - low-signal-tests reports two waits in checks/e2e/: one paces the scrolling, one gives an animation time to start.
     // Design tokens: raw styling values and unused CSS fail the audit (tokens.css holds the values).
     "css-token-drift": "error",

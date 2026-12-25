@@ -1,135 +1,110 @@
 // Each interactive component against the WAI-ARIA Authoring Practices Guide (APG) pattern it
-// implements: roles, states, keyboard and focus, with its accessibility tree locked by
-// toMatchAriaSnapshot. Where VitePress or a plugin leaves something out of the pattern, the site adds it
-// (theme/a11y/, md-code-groups.ts) and a test named "APG ..." holds it.
+// implements: roles, states, keyboard and focus, with its accessibility tree locked by toMatchAriaSnapshot.
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
 import { DOCS, ROOT, settle } from './helpers.ts'
 
 const SINK = `${DOCS}reference/kitchen-sink`
 const PHONE = { width: 390, height: 844 }
 
-const isFocused = async (page: Page, selector: string): Promise<boolean> => {
-  const yes = await page.evaluate((s) => document.activeElement?.matches(s) ?? false, selector)
-  return yes
-}
-
-test.describe('disclosure: docs phone menu (VPNavBarHamburger)', () => {
+test.describe('dialog: the phone menu', () => {
   test.use({ viewport: PHONE })
 
-  test('button toggles aria-expanded and the menu; Escape closes it and focus returns to the button', async ({
-    page,
-  }) => {
-    await page.goto(SINK)
-    await settle(page)
-    const button = page.getByRole('button', { name: 'Menu', exact: true }).first()
+  for (const path of [SINK, ROOT]) {
+    test(`${path}: opens from its button; Escape closes it and the focus returns to the button`, async ({ page }) => {
+      await page.goto(path)
+      await settle(page)
+      const button = page.locator('.top').getByRole('button', { name: 'Menu' })
+      const menu = page.getByRole('dialog', { name: 'Menu' })
+      await button.focus()
+      await page.keyboard.press('Enter')
 
-    await expect(button).toHaveAttribute('aria-expanded', 'false')
-
-    await button.focus()
-    await page.keyboard.press('Enter')
-
-    await expect(button).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.locator('#VPNavScreen')).toBeVisible()
-    await expect(page.locator('#VPNavScreen')).toMatchAriaSnapshot(`
-      - navigation "Main Navigation":
-        - list:
-          - listitem:
-            - link "Docs"
-          - listitem:
-            - link "Skills"
-          - listitem:
-            - link "Events"
-          - listitem:
-            - link "Community"
-      - paragraph: Dark mode
-      - switch "Dark mode"
-      - list:
-        - listitem:
+      await expect(menu).toMatchAriaSnapshot(`
+        - dialog "Menu":
+          - button "Close the menu"
+          - navigation "All sections":
+            - list:
+              - listitem:
+                - link "Docs"
+              - listitem:
+                - link "Skills"
+              - listitem:
+                - link "Events"
+              - listitem:
+                - link "Community"
+          - paragraph:
+            - text: Dark mode
+            - switch "Dark mode"
           - link /GitHub/
-    `)
+      `)
 
-    await page.keyboard.press('Escape')
+      await page.keyboard.press('Escape')
 
-    await expect(button).toHaveAttribute('aria-expanded', 'false')
-    await expect(page.locator('#VPNavScreen')).toBeHidden()
-    expect(await isFocused(page, '.VPNavBarHamburger')).toBe(true)
-  })
-
-  test('APG disclosure: the button names the panel it controls (aria-controls)', async ({ page }) => {
-    await page.goto(SINK)
-    await settle(page)
-    await page.locator('.VPNavBarHamburger').click()
-
-    await expect(page.locator('.VPNavBarHamburger')).toHaveAttribute('aria-controls', 'VPNavScreen')
-  })
+      await expect(menu).toBeHidden()
+      await expect(button).toBeFocused()
+    })
+  }
 })
 
-test.describe('disclosure: the same phone menu on a root page (one site, one top bar)', () => {
+test.describe('dialog: the pages of a section, on a phone', () => {
   test.use({ viewport: PHONE })
 
-  test('the landing page has the docs menu button: it toggles the menu; Escape closes it and returns focus', async ({
-    page,
-  }) => {
-    await page.goto(ROOT)
+  test('has the sidebar while it is open; Escape puts it back and returns the focus', async ({ page }) => {
+    await page.goto(`${DOCS}usage`)
     await settle(page)
-    const button = page.getByRole('button', { name: 'Menu', exact: true }).first()
-
-    await expect(button).toHaveAttribute('aria-expanded', 'false')
-
+    const button = page.locator('.page-bar').getByRole('button', { name: 'Menu' })
+    const dialog = page.getByRole('dialog', { name: 'Docs pages' })
     await button.focus()
     await page.keyboard.press('Enter')
 
-    await expect(button).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.locator('#VPNavScreen')).toBeVisible()
+    await expect(dialog.getByRole('link', { name: 'Using ClawBio' })).toHaveAttribute('aria-current', 'page')
 
     await page.keyboard.press('Escape')
 
-    await expect(button).toHaveAttribute('aria-expanded', 'false')
-    expect(await isFocused(page, '.VPNavBarHamburger')).toBe(true)
+    await expect(dialog).toBeHidden()
+    await expect(button).toBeFocused()
+    await expect(page.locator('.sidebar > #section-pages')).toHaveCount(1)
   })
 })
 
-test.describe('disclosure: docs "More options" flyout (VPFlyout)', () => {
-  // The flyout only appears when the top bar's items do not all fit. The four sections fit at every width
-  // that shows them, so the text is enlarged, as a reader's own setting does.
-  test.use({ viewport: { width: 800, height: 800 } })
+test.describe('disclosure: "On this page", on a phone', () => {
+  test.use({ viewport: PHONE })
 
-  test('button reports aria-expanded and controls its menu; Escape closes it', async ({ page }) => {
+  test('opens with the keyboard; Escape and a link in it close it', async ({ page }) => {
     await page.goto(SINK)
-    await page.addStyleTag({ content: '.VPNavBar * { font-size: 24px !important }' })
     await settle(page)
-    const button = page.getByRole('button', { name: 'More options' })
-
-    await expect(button).toHaveAttribute('aria-expanded', 'false')
-
-    const menu = page.locator(`#${(await button.getAttribute('aria-controls')) ?? 'missing'}`)
-    await button.focus()
+    const summary = page.locator('.page-bar summary')
+    const link = page.locator('.page-bar').getByRole('link', { name: 'Tables' })
+    await summary.focus()
     await page.keyboard.press('Enter')
 
-    await expect(button).toHaveAttribute('aria-expanded', 'true')
-    await expect(menu).toBeVisible()
+    await expect(link).toBeVisible()
 
     await page.keyboard.press('Escape')
 
-    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    await expect(link).toBeHidden()
+
+    await summary.click()
+    await link.click()
+
+    await expect(link).toBeHidden()
+    await expect(page.getByRole('heading', { name: 'Tables' })).toBeInViewport()
   })
 })
 
-test.describe('switch: appearance (VPSwitchAppearance)', () => {
-  // The navbar shows the switch from 1280 px; narrower, it moves into "More options".
-  test.use({ viewport: { width: 1440, height: 900 } })
-
+test.describe('switch: dark mode', () => {
   test('role switch; Space toggles aria-checked and the dark class', async ({ page }) => {
     await page.goto(SINK)
     await settle(page)
-    const toggle = page.locator('.VPNavBarAppearance .VPSwitchAppearance')
+    const toggle = page.locator('.top .theme')
+    const isDark = async (): Promise<boolean> => {
+      const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'))
+      return dark
+    }
 
     await expect(toggle).toHaveRole('switch')
     await expect(toggle).toHaveAccessibleName('Dark mode')
 
-    // The page is built in dark: wait for the switch to take up the visitor's own choice.
-    const chosen = await page.evaluate(() => document.documentElement.classList.contains('dark'))
+    const chosen = await isDark()
 
     await expect(toggle).toHaveAttribute('aria-checked', String(chosen))
 
@@ -137,79 +112,77 @@ test.describe('switch: appearance (VPSwitchAppearance)', () => {
     await page.keyboard.press('Space')
 
     await expect(toggle).toHaveAttribute('aria-checked', String(!chosen))
+    expect(await isDark()).toBe(!chosen)
 
-    const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'))
+    await page.reload()
 
-    await expect(toggle).toHaveAttribute('aria-checked', String(dark))
+    expect(await isDark(), 'after a reload').toBe(!chosen)
   })
 })
 
-test.describe('dialog: local search (VPLocalSearchBox)', () => {
+test.describe('dialog: search', () => {
   test('opens from its button as a modal dialog; focus moves in, stays in, and returns to the button', async ({
     page,
   }) => {
     await page.goto(SINK)
     await settle(page)
-    const trigger = page.locator('.VPNavBarSearchButton')
+    const trigger = page.locator('.top .search')
 
-    await expect(trigger).toHaveAttribute('aria-keyshortcuts', /control\+k/u)
+    await expect(trigger).toHaveAttribute('aria-keyshortcuts', /Control\+K/u)
 
     await trigger.focus()
     await page.keyboard.press('Enter')
     const dialog = page.getByRole('dialog', { name: 'Search' })
 
     await expect(dialog).toBeVisible()
-    await expect(dialog).toHaveAttribute('aria-modal', 'true')
-    expect(await isFocused(page, '#localsearch-input')).toBe(true)
+    await expect(page.locator('#search-words')).toBeFocused()
+    await expect(page.locator('dialog:modal')).toHaveCount(1)
 
-    // Focus is contained: ten Tabs never leave the dialog.
+    // Ten Tabs never reach the page behind it (the browser's own bar may take one).
     for (let i = 0; i < 10; i += 1) {
       await page.keyboard.press('Tab')
 
-      expect(await isFocused(page, '.VPLocalSearchBox *')).toBe(true)
+      await expect(page.locator(':focus:not(body, dialog *)')).toHaveCount(0)
     }
     await page.keyboard.press('Escape')
 
     await expect(dialog).toBeHidden()
-    expect(await isFocused(page, '.VPNavBarSearchButton')).toBe(true)
+    await expect(trigger).toBeFocused()
   })
 
-  test('results are a listbox; arrow keys move the selected option', async ({ page }) => {
+  test('APG combobox: the arrow keys move the active option of a listbox', async ({ page }) => {
     await page.goto(SINK)
     await settle(page)
-    await page.locator('.VPNavBarSearchButton').click()
+    await page.keyboard.press('Control+k')
+    const input = page.locator('#search-words')
 
-    // The search box loads on the first click.
-    await expect(page.locator('#localsearch-input')).toBeFocused()
+    await expect(input).toBeFocused()
 
     await page.keyboard.type('vcf')
-    const listbox = page.getByRole('listbox')
+    const options = page.getByRole('listbox', { name: 'Search results' }).getByRole('option')
 
-    await expect(listbox.getByRole('option').first()).toHaveAttribute('aria-selected', 'true')
+    await expect(input).toHaveRole('combobox')
+    await expect(input).toHaveAttribute('aria-expanded', 'true')
+    await expect(options.first()).toHaveAttribute('aria-selected', 'true')
 
     await page.keyboard.press('ArrowDown')
 
-    await expect(listbox.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true')
-    await expect(listbox.getByRole('option').first()).not.toHaveAttribute('aria-selected', 'true')
-  })
+    await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true')
+    await expect(options.first()).not.toHaveAttribute('aria-selected', 'true')
+    await expect(input).toHaveAttribute('aria-activedescendant', (await options.nth(1).getAttribute('id')) ?? '')
 
-  test('APG combobox: the input is a combobox that points at the listbox and the active option', async ({ page }) => {
-    await page.goto(SINK)
-    await settle(page)
-    await page.locator('.VPNavBarSearchButton').click()
-    await page.locator('#localsearch-input').fill('vcf')
-
-    await expect(page.locator('#localsearch-input')).toHaveRole('combobox')
-    await expect(page.locator('#localsearch-input')).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.locator('#localsearch-input')).toHaveAttribute('aria-activedescendant', /.+/u)
+    const address = (await options.nth(1).getAttribute('href')) ?? ''
+    await page.keyboard.press('Enter')
+    await page.waitForURL((url) => url.href.endsWith(address))
   })
 })
 
 test.describe('tabs (:::tabs)', () => {
-  test('tablist, tabs and labelled tabpanel; arrows move focus and selection; roving tabindex', async ({ page }) => {
+  test('tablist, tabs and labelled tabpanel; arrows, Home and End move the focus and the choice', async ({ page }) => {
     await page.goto(SINK)
     await settle(page)
-    const tabs = page.locator('.plugin-tabs').first()
+    const tabs = page.locator('.tabs:not(.code)')
+    const tab = (name: string): ReturnType<typeof tabs.getByRole> => tabs.getByRole('tab', { name })
 
     await expect(tabs).toMatchAriaSnapshot(`
       - tablist:
@@ -220,64 +193,43 @@ test.describe('tabs (:::tabs)', () => {
         - paragraph: Install with Homebrew.
     `)
 
-    await tabs.getByRole('tab', { name: 'macOS' }).focus()
+    await tab('macOS').focus()
     await page.keyboard.press('ArrowRight')
 
-    await expect(tabs.getByRole('tab', { name: 'Linux' })).toBeFocused()
-    await expect(tabs.getByRole('tab', { name: 'Linux' })).toHaveAttribute('aria-selected', 'true')
+    await expect(tab('Linux')).toBeFocused()
+    await expect(tab('Linux')).toHaveAttribute('aria-selected', 'true')
     await expect(tabs.getByRole('tabpanel', { name: 'Linux' })).toBeVisible()
     // Roving tabindex: only the selected tab is in the tab order.
     await expect(tabs.locator('[role=tab][tabindex="0"]')).toHaveCount(1)
 
-    await page.keyboard.press('ArrowRight')
-    await page.keyboard.press('ArrowRight')
-
-    await expect(tabs.getByRole('tab', { name: 'macOS' })).toBeFocused()
-  })
-
-  test('APG tabs: Home and End move to the first and last tab', async ({ page }) => {
-    await page.goto(SINK)
-    await settle(page)
-    const tabs = page.locator('.plugin-tabs').first()
-    await tabs.getByRole('tab', { name: 'macOS' }).focus()
     await page.keyboard.press('End')
 
-    await expect(tabs.getByRole('tab', { name: 'Windows' })).toBeFocused()
-    await expect(tabs.getByRole('tabpanel', { name: 'Windows' })).toBeVisible()
+    await expect(tab('Windows')).toBeFocused()
 
-    await page.keyboard.press('Home')
-
-    await expect(tabs.getByRole('tab', { name: 'macOS' })).toBeFocused()
-  })
-})
-
-test.describe('code group (::: code-group)', () => {
-  test('radio inputs named by their labels; arrows switch the visible block', async ({ page }) => {
-    await page.goto(SINK)
-    await settle(page)
-    const group = page.locator('.vp-code-group').first()
-
-    await expect(group.locator('.tabs')).toMatchAriaSnapshot(`
-      - radiogroup "Versions of this code":
-        - radio "npm" [checked]
-        - text: npm
-        - radio "pnpm"
-        - text: pnpm
-        - radio "yarn"
-        - text: yarn
-    `)
-
-    await group.getByRole('radio', { name: 'npm', exact: true }).focus()
     await page.keyboard.press('ArrowRight')
 
-    await expect(group.getByRole('radio', { name: 'pnpm', exact: true })).toBeChecked()
-    await expect(group.locator('div[class*="language-"].active')).toContainText('pnpm install')
+    await expect(tab('macOS')).toBeFocused()
+
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('Home')
+
+    await expect(tab('macOS')).toBeFocused()
+    await expect(tabs.getByRole('tabpanel', { name: 'macOS' })).toBeVisible()
   })
 
-  test('APG tabs or radio group: the choices are grouped and named', async ({ page }) => {
+  test('the versions of a block of code are tabs too, and its button copies the one that shows', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto(SINK)
+    await settle(page)
+    const group = page.locator('.tabs.code')
+    await group.getByRole('tab', { name: 'pnpm' }).click()
+    await group.getByRole('button', { name: 'Copy code' }).click()
 
-    await expect(page.locator('.vp-code-group .tabs').first()).toHaveAttribute('role', /^(radiogroup|tablist)$/u)
+    await expect(page.locator('#said')).toHaveText('Copied')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm install')
   })
 })
 
@@ -360,11 +312,11 @@ test.describe('benchmark table (the benchmarks page, /benchmarks/; DataList.vue)
   })
 })
 
-test.describe('contributors (VitePress feature cards)', () => {
+test.describe('contributors (Features.astro)', () => {
   test('one card per contributor, each with its GitHub link', async ({ page }) => {
     await page.goto(`${DOCS}community/contributors`)
     await settle(page)
-    const members = page.locator('.VPFeatures .item')
+    const members = page.locator('.features > li')
 
     expect(await members.count()).toBeGreaterThan(3)
     await expect(members.first().getByRole('link')).toHaveAttribute('href', /^https:\/\/github\.com\//u)

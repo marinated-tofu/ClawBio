@@ -1,5 +1,5 @@
 ---
-title: 'Penguins Analysis'
+title: Penguins analysis
 description: Data analysis with AI assistants — explore a real dataset and produce publication-ready plots.
 ---
 
@@ -7,11 +7,15 @@ description: Data analysis with AI assistants — explore a real dataset and pro
 
 Data Analysis with AI: From Dataset to Publication Figures
 
-<Badge type="tip" text="Beginner" /> <Badge type="info" text="~30 min" />
+:badge[Beginner]{.tip} :badge[~30 min]{.info}
 
 This tutorial walks you through using an AI coding agent to analyse the Palmer Penguins dataset and create visualisations.
 
-[Watch the video tutorial](https://www.youtube.com/watch?v=xHuNzT9VA94){.md-button}
+:::actions
+
+[Watch the video tutorial](https://www.youtube.com/watch?v=xHuNzT9VA94)
+
+:::
 
 ---
 

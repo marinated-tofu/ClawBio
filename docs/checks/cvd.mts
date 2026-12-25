@@ -1,4 +1,4 @@
-// Colour-vision check (`npm run test:cvd`). Reads the colour roles from .vitepress/theme/tokens.css in both
+// Colour-vision check (`npm run test:cvd`). Reads the colour roles from src/styles/tokens.css in both
 // schemes and fails when:
 //   - two status colours that must be told apart (difficulty, skill status, alerts) are closer than
 //     CIEDE2000 ΔE 10 with normal vision or simulated protanopia, deuteranopia or tritanopia
@@ -6,7 +6,7 @@
 //   - a text colour drops below 7:1 (WCAG 2.2 AAA, 1.4.6) on the background it is drawn on;
 //   - a shape that must be seen (the rexes, the helix, a field's edge, a card's border, a dimmed theme, the focus ring) drops below 3:1
 //     on its background (1.4.11, 2.4.13);
-//   - a badge in the built site (.vitepress/dist and the root pages, when built) carries no text, so its colour
+//   - a badge in the built site (when there is one) carries no text, so its colour
 //     would be its only meaning.
 // There are no exceptions: a colour that fails is changed.
 // Uses node: builtins only, so the CI output job runs it without `npm ci`.
@@ -26,7 +26,7 @@ import {
   toLab,
 } from './colour.ts'
 import type { Deficiency, Rgba } from './colour.ts'
-import { DIST, HOME_DIST, walk, walkRoot, writeReport } from './lib.ts'
+import { DIST, builtHtml, writeReport } from './lib.ts'
 
 const MIN_DELTA_E = 10
 const MIN_CONTRAST = 7
@@ -36,7 +36,7 @@ const VISIONS: (Deficiency | 'normal')[] = ['normal', 'protanopia', 'deuteranopi
 /** Colours that carry a meaning a reader must tell apart, each with the background it sits on. */
 const GROUPS: { name: string; members: [label: string, fg: string, bg: string][] }[] = [
   {
-    // VitePress' Badge (theme/styles.css maps its colours): skill status (MVP tip, planned info),
+    // .badge (styles/base.css): skill status (MVP tip, planned info),
     // leaderboard status (clear tip, watch warning, P1 info, P0 danger) and tutorial levels.
     name: 'badges',
     members: [
@@ -179,7 +179,7 @@ function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
 }
 
 if (process.argv[1] === import.meta.filename) {
-  const css = readFileSync(join(import.meta.dirname, '../.vitepress/theme/tokens.css'), 'utf8')
+  const css = readFileSync(join(import.meta.dirname, '../src/styles/tokens.css'), 'utf8')
   const { light, dark } = schemeVars(css)
   const results = [measure('light', light), measure('dark', dark)]
   const problems: string[] = []
@@ -197,18 +197,14 @@ if (process.argv[1] === import.meta.filename) {
   }
   const badges: { file: string; badge: string }[] = []
   if (existsSync(DIST)) {
-    const pages = [
-      ...walk(DIST).map((f) => [f, join(DIST, f)] as const),
-      ...(existsSync(HOME_DIST) ? walkRoot().map((f) => [`root/${f}`, join(HOME_DIST, f)] as const) : []),
-    ].filter(([f]) => f.endsWith('.html'))
-    for (const [f, path] of pages) {
-      for (const badge of textlessBadges(readFileSync(path, 'utf8'))) {
+    for (const f of builtHtml()) {
+      for (const badge of textlessBadges(readFileSync(join(DIST, f), 'utf8'))) {
         badges.push({ file: f, badge })
         problems.push(`${f}: badge with no text, colour is its only meaning: ${badge}`)
       }
     }
   } else {
-    console.log('cvd: no .vitepress/dist, badge scan skipped (run npm run build first)')
+    console.log('cvd: no build, badge scan skipped (run npm run build first)')
   }
   const worst = results
     .flatMap((r) => r.distances.map((d) => ({ ...d, scheme: r.scheme })))

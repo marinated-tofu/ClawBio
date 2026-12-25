@@ -1,14 +1,12 @@
-// Loads every built page (docs pages, the HTML decks copied from public/ and the root pages of
-// clawbio.ai) in headless Chromium
-// and lists console errors, uncaught page errors and 4xx/5xx responses from this site.
+// Loads every built page and the HTML decks copied from public/ in headless Chromium and lists console errors, uncaught page errors and 4xx/5xx responses from this site.
 // Requests to other hosts are aborted (they are not ours to test, and CI has no stable network to them),
 // so console noise caused by those aborts is ignored; everything served from dist must load cleanly.
 //   npm run build && npm run test:sweep
 import { chromium } from 'playwright-core'
 import type { Page } from 'playwright-core'
-import { builtPages, homePages, launchOptions, serve, writeReport } from './lib.ts'
+import { builtHtml, launchOptions, serve, urlOf, writeReport } from './lib.ts'
 
-const pages = [...homePages(), ...builtPages()]
+const pages = builtHtml().map((f) => urlOf(f))
 const { origin, server } = await serve()
 const browser = await chromium.launch(launchOptions())
 const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1 })

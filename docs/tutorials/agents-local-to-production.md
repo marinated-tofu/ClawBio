@@ -1,5 +1,5 @@
 ---
-title: 'Agents: Local to Production'
+title: 'Agents: local to production'
 description: Build an AI agent on a local open model, inspect every step, move its tools into an MCP server, and test how its behaviour changes when you swap the model.
 ---
 
@@ -7,7 +7,7 @@ description: Build an AI agent on a local open model, inspect every step, move i
 
 Build an AI Agent Locally, Then Test It Like You Mean It
 
-<Badge type="tip" text="Intermediate" /> <Badge type="info" text="~2 hours" />
+:badge[Intermediate]{.tip} :badge[~2 hours]{.info}
 
 Build a pharmacogene agent on a local open model, watch every step of its loop, move its tools into a separate server, and find out what changes when you swap the model underneath it.
 

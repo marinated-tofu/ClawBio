@@ -1,5 +1,5 @@
 ---
-title: 'CLI Reference'
+title: CLI reference
 description: Complete command-line reference for all ClawBio skills
 ---
 

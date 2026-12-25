@@ -9,7 +9,7 @@
 - [commands/](commands/): Reusable slash-command workflows for analysis, skill scaffolding, skill listing, and demos
 - [CHANGELOG.md](CHANGELOG.md): Release milestones through `v0.7.1`
 - [REMEDIATION-PLAN.md](REMEDIATION-PLAN.md): External audit findings and remediation roadmap
-- [docs/CLAWBIO-BRIEF.md](docs/CLAWBIO-BRIEF.md): Evergreen project brief for collaborators, investors, and agents
+- [docs/CLAWBIO-BRIEF.mdx](docs/CLAWBIO-BRIEF.mdx): Evergreen project brief for collaborators, investors, and agents
 - [docs/reference-genome.md](docs/reference-genome.md): Corpas 30x WGS reference genome used across demos, tutorials, and benchmarking
 - [CONTRIBUTING.md](CONTRIBUTING.md): Contribution workflow, naming conventions, code standards
 - [SECURITY.md](SECURITY.md): How to report a vulnerability privately, response commitments, scope, supported versions

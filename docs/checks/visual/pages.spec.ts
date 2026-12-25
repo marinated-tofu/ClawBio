@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-const base = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
-const rootBase = base.replace(/docs\/$/u, '')
+const rootBase = (process.env['SITE_BASE'] ?? '/').replace(/\/?$/u, '/')
+const base = `${rootBase}docs/`
 const pages = {
   home: base,
   catalog: `${base}skills/`,
@@ -32,7 +32,7 @@ test.beforeEach(async ({ context, baseURL }, testInfo) => {
   const scheme = testInfo.project.use.colorScheme ?? 'light'
   // The site keeps the scheme in localStorage; match it to the project so the toggle agrees.
   await context.addInitScript((s) => {
-    localStorage.setItem('vitepress-theme-appearance', s)
+    localStorage.setItem('theme', s)
   }, scheme)
   // Before the page's own scripts: the homepage draws its letters once, in the font it finds then.
   await context.addInitScript((css) => {

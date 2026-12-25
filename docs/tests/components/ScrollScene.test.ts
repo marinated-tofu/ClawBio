@@ -2,9 +2,9 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import ScrollScene from '../../.vitepress/theme/components/ScrollScene.vue'
-import DrugRule from '../../.vitepress/theme/components/DrugRule.vue'
-import NotebookField from '../../.vitepress/theme/components/NotebookField.vue'
+import ScrollScene from '../../src/components/ScrollScene.vue'
+import DrugRule from '../../src/components/DrugRule.vue'
+import NotebookField from '../../src/components/NotebookField.vue'
 import { violations } from './browser.ts'
 
 type Report = (entries: { isIntersecting: boolean; target: Element }[]) => void

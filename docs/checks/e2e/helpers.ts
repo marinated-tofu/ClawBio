@@ -1,9 +1,10 @@
 // Shared helpers for the end-to-end accessibility specs.
 /* oxlint-disable unicorn/consistent-function-scoping -- page.evaluate ships only the source of the function it is given, so its helpers stay inside */
 import type { Page } from '@playwright/test'
+import { BASE } from '../lib.ts'
 
-export const DOCS = (process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')
-export const ROOT = DOCS.replace(/docs\/$/u, '')
+export { BASE as ROOT } from '../lib.ts'
+export const DOCS = `${BASE}docs/`
 
 /** What the focused element looks like to a keyboard user. */
 interface FocusStop {
@@ -38,11 +39,6 @@ export async function tab(page: Page, key: 'Tab' | 'Shift+Tab' = 'Tab'): Promise
       }
       requestAnimationFrame(frame)
     })
-    // VitePress code groups are radio inputs hidden under their labels; the label shows the focus.
-    const shownBy = (active: Element): Element => {
-      const isRadio = active.matches('input[type="radio"][id]')
-      return (isRadio ? document.querySelector(`label[for="${CSS.escape(active.id)}"]`) : null) ?? active
-    }
     // Media elements with controls: focus goes to the browser's own controls, which draw their ring.
     const hasRing = (el: Element): boolean => {
       const s = getComputedStyle(el)
@@ -59,11 +55,10 @@ export async function tab(page: Page, key: 'Tab' | 'Shift+Tab' = 'Tab'): Promise
       const name = el.id ? `#${el.id}` : `.${[...el.classList].slice(0, 2).join('.')}`
       return `${el.tagName.toLowerCase()}${name} "${text}"`
     }
-    const active = document.activeElement
-    if (!active || active === document.body) {
+    const el = document.activeElement
+    if (!el || el === document.body) {
       return { label: 'body', indicator: false, unobscured: false, rendered: false, body: true }
     }
-    const el = shownBy(active)
     const r = el.getBoundingClientRect()
     const points = [
       [r.left + r.width / 2, r.top + r.height / 2],

@@ -1,0 +1,61 @@
+---
+// What a page's <head> says of it to browsers, search engines and the sites that it is shared on.
+import headings from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+import italics from '@fontsource-variable/inter/files/inter-latin-wght-italic.woff2?url'
+import text from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
+import type { PageInfo, PageLook } from '../../data/pages.ts'
+import { beforePaint } from '../../scripts/before-paint.ts'
+import { SITE } from '../../site.ts'
+import '../../styles/site.css'
+import { withBase } from '../links.ts'
+import { markup } from '../markup.ts'
+
+interface Props {
+  page: PageInfo
+  /** The page's name, as HTML. */
+  heading: string
+  social: PageLook['social']
+  /** Whether the text starts with words in italics. */
+  italic: boolean
+}
+const { page, heading, social, italic } = Astro.props
+const { address, description, markdown, search } = page
+// The first screen's fonts, before the first paint: text drawn in a fallback font first rewraps when its own
+// font arrives (layout shift).
+const fonts = [headings, text, ...(italic ? [italics] : [])]
+const shared = { title: social?.title, description: social?.description, image: social?.image }
+// The menus fold only with JavaScript, and the reader's colours (dark unless they chose light) and the names of
+// their keys (Cmd on a Mac) are there before the first paint.
+const script = `<script>(${beforePaint.toString()})()</script>`
+---
+
+<meta charset="utf-8" />
+<meta content="width=device-width,initial-scale=1" name="viewport" />
+<title>{markup(address === '/' ? heading : `${heading} | ClawBio`)}</title>
+<meta content={description} name="description" />
+<meta content={Astro.generator} name="generator" />
+{markup(script)}
+<link href={withBase('/docs/assets/favicon.ico')} rel="icon" />
+<link href={withBase('/brand/rex-head.svg')} rel="icon" type="image/svg+xml" />
+<link href={withBase('/docs/assets/favicon-32.png')} rel="icon" sizes="32x32" type="image/png" />
+<meta content="#0a0a0a" name="theme-color" />
+{fonts.map((href) => (
+  <link as="font" crossorigin href={href} rel="preload" type="font/woff2" />
+))}
+{!search && <meta content="noindex" name="robots" />}
+<meta content={social?.type ?? 'website'} property="og:type" />
+<meta content="ClawBio" property="og:site_name" />
+<meta content="summary_large_image" name="twitter:card" />
+{social && <meta content={`${SITE}${address}`} property="og:url" />}
+{social && <meta content="@manuelcorpas" name="twitter:site" />}
+{Object.entries(shared).map(
+  ([name, content]) =>
+    content && (
+      <>
+        <meta content={content} property={`og:${name}`} />
+        <meta content={content} name={`twitter:${name}`} />
+      </>
+    ),
+)}
+{markdown && <link href={withBase(markdown)} rel="alternate" type="text/markdown" />}
+<link href={withBase('/llms.txt')} rel="describedby" />

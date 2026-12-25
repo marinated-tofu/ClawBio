@@ -1,13 +1,11 @@
-// Every link in every built page (the docs, the root pages, and the legacy decks copied from public/
-// as link targets): internal links must resolve to a page or file, in the right letter case, and
+// Every link in every built page (the decks copied from public/ are only targets): internal links must resolve to a page or file, in the right letter case, and
 // fragments (#id) must name an element on the target page; every link needs an accessible name
 // that says where it goes (WCAG 2.4.4: no empty names, no "click here"). Links that land on a
-// redirect stub, or on the docs base without its slash (a 301), are reported as warnings, as MDN's
-// "flaws" do. External links are checked by lychee in CI (docs.yml, links job).
+// redirect are reported as warnings, as MDN's "flaws" do. External links are checked by lychee in CI (docs.yml, links job).
 //   npm run build && npm run test:links
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
-import { BASE, DIST, HOME_BASE, HOME_DIST, fileFor, fromPublic, walk, walkRoot, writeReport } from './lib.ts'
+import { BASE, DIST, builtPages, fileFor, urlOf, writeReport } from './lib.ts'
 
 /** Link text that does not say where a link goes (WCAG 2.4.4, G91). */
 const VAGUE =
@@ -26,14 +24,6 @@ interface Problem {
   detail?: string
 }
 
-/** The URL path a built HTML file is served at. */
-function urlOf(file: string): string {
-  if (file.startsWith(DIST)) {
-    return BASE + relative(DIST, file).replace(/(^|\/)index\.html$/u, '$1')
-  }
-  return HOME_BASE + relative(HOME_DIST, file).replace(/(^|\/)index\.html$/u, '$1')
-}
-
 const ID = /\s(?:id|name)="([^"]+)"/gu
 const decodeEntities = (s: string): string =>
   s
@@ -46,7 +36,12 @@ const decodeEntities = (s: string): string =>
 
 function load(file: string): Page {
   const html = readFileSync(file, 'utf8')
-  return { file, url: urlOf(file), html, ids: new Set([...html.matchAll(ID)].map((m) => decodeEntities(m[1] ?? ''))) }
+  return {
+    file,
+    url: urlOf(relative(DIST, file)),
+    html,
+    ids: new Set([...html.matchAll(ID)].map((m) => decodeEntities(m[1] ?? ''))),
+  }
 }
 
 const pageCache = new Map<string, Page | null>()
@@ -57,20 +52,13 @@ function pageAt(file: string): Page | null {
   return pageCache.get(file) ?? null
 }
 
-/** The built folder and the path inside it for a site pathname. */
-function splitPath(pathname: string): { dir: string; rel: string } {
-  return pathname.startsWith(BASE)
-    ? { dir: DIST, rel: pathname.slice(BASE.length) }
-    : { dir: HOME_DIST, rel: pathname.slice(HOME_BASE.length) }
-}
-
 /** True when a path exists only in another letter case (GitHub Pages is case-sensitive). */
 function caseMismatch(pathname: string): boolean {
   if (pathname.toLowerCase() === pathname) {
     return false
   }
-  const { dir, rel } = splitPath(pathname)
-  const parent = join(dir, dirname(rel))
+  const rel = pathname.slice(BASE.length)
+  const parent = join(DIST, dirname(rel))
   const want = basename(rel).toLowerCase()
   return existsSync(parent) && readdirSync(parent).some((n) => [want, `${want}.html`].includes(n.toLowerCase()))
 }
@@ -138,10 +126,6 @@ function landing(page: Page, href: string, landed: Page | null, fragment: string
 function target(page: Page, href: string, out: Found): void {
   const url = new URL(href, `http://site${page.url}`)
   const pathname = decodeURIComponent(url.pathname)
-  if (pathname === BASE.slice(0, -1)) {
-    out.warnings.push({ page: page.url, href, kind: 'redirect', detail: `${pathname} redirects to ${BASE}` })
-    return
-  }
   const file = fileFor(url.pathname)
   if (file === null) {
     out.errors.push({ page: page.url, href, kind: caseMismatch(pathname) ? 'wrong letter case' : 'broken link' })
@@ -161,23 +145,10 @@ function check(page: Page, rawAttrs: string, inner: string): Found {
   return out
 }
 
-/** Built pages whose links are checked: docs pages and root pages (decks from public/ are only targets). */
-const sources = [
-  ...walk(DIST)
-    .filter((f) => f.endsWith('.html'))
-    .filter((f) => !fromPublic(BASE + f.replace(/(^|\/)index\.html$/u, '$1')))
-    .map((f) => join(DIST, f)),
-  ...walkRoot()
-    .filter((f) => f.endsWith('.html'))
-    .map((f) => join(HOME_DIST, f)),
-]
 const errors: Problem[] = []
 const warnings: Problem[] = []
 let links = 0
-const pages = sources.flatMap((file) => {
-  const page = pageAt(file)
-  return page === null || isRedirectStub(page) ? [] : [page]
-})
+const pages = [...builtPages(), '404.html'].map((file) => load(join(DIST, file)))
 for (const page of pages) {
   // Only the page's own markup: not its scripts, which have no links.
   const body = page.html.replaceAll(/<script[\s\S]*?<\/script>/giu, '')
@@ -197,7 +168,7 @@ for (const p of warnings.slice(0, 20)) {
   console.log(`WARN ${p.kind}: ${p.page} -> ${p.href}${p.detail ? ` (${p.detail})` : ''}`)
 }
 const report = writeReport('links.json', {
-  pages: sources.length,
+  pages: pages.length,
   links,
   errors: summarise(errors),
   warnings: summarise(warnings),
@@ -205,6 +176,6 @@ const report = writeReport('links.json', {
   warningList: warnings,
 })
 console.log(
-  `links: ${sources.length} pages, ${links} links, ${errors.length} errors ${JSON.stringify(summarise(errors))}, ${warnings.length} warnings ${JSON.stringify(summarise(warnings))}. Report: ${report}`,
+  `links: ${pages.length} pages, ${links} links, ${errors.length} errors ${JSON.stringify(summarise(errors))}, ${warnings.length} warnings ${JSON.stringify(summarise(warnings))}. Report: ${report}`,
 )
 process.exit(errors.length > 0 ? 1 : 0)

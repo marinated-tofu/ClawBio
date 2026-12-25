@@ -28,35 +28,33 @@ export async function startAll(page: Page): Promise<void> {
   })
 }
 
-/** Show what a page keeps for later, so it is scanned too: closed details, a code group's other versions, a video's other steps, a deck's other slides, and what is off screen. */
+/** Show what a page keeps for later, so it is scanned too: closed details, tabs, a video's other steps, a deck's other slides, and what is off screen. */
 export async function revealAll(page: Page): Promise<void> {
   // The language's name in a tutorial video's steps is hidden, as its copy button is in that corner: here it gets its own line.
   await page.addStyleTag({
     content: `* { content-visibility: visible !important }
-      .vp-code-group .blocks > div[class*='language-'], .step-video .steps ol > li, .install .line p, .lang, .VPFooter, .replay,
+      .step-video .steps ol > li, .install .line p, .lang, .replay,
       #skill-empty, [data-nosnippet], #skill-graph-full, button.copy .word,
-      [data-pause], .VPDocAsideOutline { display: block !important; visibility: visible !important }
-      .vp-code-group .blocks > div[class*='language-'] { position: relative !important }
-      /* the room the box keeps for its wide copy button, here in each of its versions */
-      .cb-editor .vp-code-group:has(+ p) .blocks > div[class*='language-'] { padding-bottom: 64px !important }
+      [data-pause] { display: block !important; visibility: visible !important }
+      /* a box of code keeps its copy button in its corner, here in each of its files */
+      .cb-editor [role='tabpanel'] { position: relative !important; padding-bottom: 64px !important }
       #skill-graph-full, .step-video .steps .lang { position: static !important }
       .step-video .steps ol > li { grid-area: auto !important; visibility: visible !important }
-      :root:has(.cb-deck), :root:has(.cb-deck) :is(body, #app, .vp-raw, .cb-deck, .deck, div:has(> .cb-deck, > div > .cb-deck))
+      :root:has(.cb-deck), :root:has(.cb-deck) :is(body, main, .cb-deck, .deck, div:has(> .cb-deck, > div > .cb-deck))
       { height: auto !important; overflow: visible !important }
-      @media (width >= 60rem) { .VPSocialLinks { display: flex !important } }
       .cb-deck .slide { position: static !important; opacity: 1 !important; visibility: visible !important }`,
   })
   await page.evaluate(() => {
-    for (const details of document.querySelectorAll('details')) {
+    // The phone's outline would lie over the page: it is scanned open as a page of its own (a11y-pages.ts).
+    for (const details of document.querySelectorAll<HTMLDetailsElement>('details:not(.page-bar *)')) {
       details.open = true
     }
-    // The theme hides these with a rule in a layer, which no style above can undo.
     for (const el of document.querySelectorAll<HTMLElement>('[data-nosnippet][hidden], [role="tabpanel"][hidden]')) {
       el.hidden = false
     }
   })
   await startAll(page)
-  // What scrolled and now fits leaves the tab order (site/client/scrollers.ts) when the page is drawn again.
+  // What scrolled and now fits leaves the tab order (src/scripts/) when the page is drawn again.
   await page.waitForTimeout(200)
 }
 
@@ -64,6 +62,8 @@ export async function revealAll(page: Page): Promise<void> {
 export async function installAnswers(page: Page): Promise<void> {
   await page.evaluate(() => {
     const focus = (el: Element): void => {
+      // One that has the focus already keeps the look of how it got it.
+      ;(document.activeElement as HTMLElement | null)?.blur()
       ;(el as HTMLElement).focus({ focusVisible: true })
     }
     // What does not take focus is no stop for the Tab key, so there is nothing to see; it must be there, though.
@@ -100,11 +100,7 @@ export async function installAnswers(page: Page): Promise<void> {
     const uncovered: Answer = async (el) => {
       focus(el)
       // A menu closes when the focus leaves it.
-      await Promise.all(
-        document.getAnimations().map(async (animation) => {
-          await animation.finished
-        }),
-      )
+      await Promise.allSettled(document.getAnimations().map((animation) => animation.finished))
       if (document.activeElement !== el) {
         return notReached(el)
       }
@@ -356,7 +352,7 @@ async function iconKind(control: ElementHandle<Element>): Promise<string> {
     if ([el, ...el.querySelectorAll('*')].some((x) => words(x)) || outOfSight()) {
       return ''
     }
-    const [first] = el.querySelectorAll(':scope > :not(.visually-hidden)')
+    const [first] = el.querySelectorAll(':scope > :not(.sr-only)')
     return `${el.localName}.${[...el.classList].join('.')} > ${first ? [...first.classList].join('.') : ''}`
   })
   return kind

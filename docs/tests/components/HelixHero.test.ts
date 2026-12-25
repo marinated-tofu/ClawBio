@@ -2,8 +2,8 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import HelixHero from '../../.vitepress/theme/components/HelixHero.vue'
-import { paused } from '../../.vitepress/theme/components/home/motion.ts'
+import HelixHero from '../../src/components/HelixHero.vue'
+import { paused } from '../../src/components/home/motion.ts'
 import { browser, violations } from './browser.ts'
 
 const examples = [

@@ -1,11 +1,11 @@
 ---
-title: 'Context Management'
+title: Context management
 description: Understand context windows, cost scaling, and how to keep ClawBio agent runs cheap and accurate.
 ---
 
 # Context Management
 
-<Badge type="tip" text="Advanced" /> <Badge type="info" text="~20 min" />
+:badge[Advanced]{.tip} :badge[~20 min]{.info}
 
 Long agent sessions fill the context window, burying your instructions under noise. The model forgets your conventions, hallucinates file contents, and every reply costs more. This tutorial explains how to manage context effectively when running ClawBio skills.
 
@@ -86,7 +86,7 @@ Use `/context` at any time to see how full the window is:
 4. **Start fresh for unrelated tasks** — `/clear` is free and instant
 5. **Watch for hallucinations** — if the agent starts inventing gene names or mixing up variant data, it's probably context rot
 
-::: warning Auto-compact is not reliable
+:::warning[Auto-compact is not reliable]
 The automatic trigger at 80% only saves titles and brief excerpts — not full content. Use `/compact` manually before you hit that threshold.
 :::
 

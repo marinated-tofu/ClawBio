@@ -8,7 +8,11 @@ description: 'Type a request. Watch an AI agent use a ClawBio skill. Inspect the
 
 This prototype demonstrates agentic skill execution in a terminal-style Google Colab notebook. Colab provides the sandbox, its keyless Gemini integration supplies the model, and ClawBio supplies the scientific skill and analysis tools.
 
-[Open the agent prototype in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/1e3df6c/docs/tutorial-agent.ipynb){.md-button}
+:::actions
+
+[Open the agent prototype in Colab](https://colab.research.google.com/github/ClawBio/ClawBio/blob/1e3df6c/docs/tutorial-agent.ipynb)
+
+:::
 
 **Prototype status:** local tool-loop tests pass. Keyless Gemini selected and read the skill in Colab. Google then returned HTTP 429 (heavy load), so a complete live agent conversation remains unverified. The link targets a fixed prototype revision.
 
@@ -36,7 +40,7 @@ The missing-CYP2C19 exercise deliberately removes markers from a copy. That edit
 
 Prompts, skill instructions and analysis summaries are sent to Google. Do not enter any additional private, confidential or patient information.
 
-Prefer a deterministic walkthrough? [Run the guided PharmGx tutorial](/tutorials/run-your-first-skill), which does not need model access.
+Prefer a deterministic walkthrough? [Run the guided PharmGx tutorial](/docs/tutorials/run-your-first-skill), which does not need model access.
 
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 

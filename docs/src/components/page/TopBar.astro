@@ -1,0 +1,351 @@
+---
+// The top bar: the logo, the search, the sections, dark or light, GitHub and the phone's menu.
+import GitHub from '../../icons/github.svg'
+import Menu from '../../icons/menu.svg'
+import Search from '../../icons/search.svg'
+import { github } from '../../data/site-facts.ts'
+import { sectionOf, sections } from '../../nav.ts'
+import { GITHUB } from '../../site.ts'
+import { NEW_TAB, withBase } from '../links.ts'
+import SearchDialog from './SearchDialog.astro'
+import ThemeSwitch from './ThemeSwitch.astro'
+
+const { address } = Astro.props
+const here = sectionOf(address)
+const stars = github.stars.toLocaleString('en-GB')
+---
+
+<header class="top">
+  <div class="bar">
+    <a class="logo inset-focus" href={withBase('/')}>
+      <img alt="" class="light-only" height="28" src={withBase('/brand/rex-ink.svg')} width="36" />
+      <img alt="" class="dark-only" height="28" src={withBase('/brand/rex-green.svg')} width="36" />
+      ClawBio
+    </a>
+    <button aria-keyshortcuts="/ Control+K Meta+K" class="search inset-focus" type="button">
+      <Search aria-hidden="true" class="glyph" />
+      <span class="word">Search</span>
+      <span aria-hidden="true" class="keys">
+        <kbd class="modifier"></kbd> <kbd>K</kbd>
+      </span>
+    </button>
+    <nav aria-label="Main">
+      <ul>
+        {sections.map((section) => (
+          <li>
+            <a class:list={['inset-focus', { here: section === here }]} href={withBase(section.link)}>
+              {section.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <ThemeSwitch class="switch" />
+    <a class="stars" href={GITHUB} rel="noopener" target="_blank">
+      GitHub{' '}
+      <span class="count">
+        {stars}
+        <span class="sr-only">{` stars${NEW_TAB}`}</span>
+      </span>
+    </a>
+    <button class="burger inset-focus" data-opens="menu" type="button">
+      <Menu aria-hidden="true" class="glyph" />
+      <span class="sr-only">Menu</span>
+    </button>
+  </div>
+</header>
+
+<dialog aria-label="Menu" id="menu">
+  <button class="close inset-focus" data-closes type="button">
+    <span aria-hidden="true">×</span>
+    <span class="sr-only">Close the menu</span>
+  </button>
+  <nav aria-label="All sections">
+    <ul>
+      {sections.map((section) => (
+        <li>
+          <a class:list={['inset-focus', { here: section === here }]} href={withBase(section.link)}>
+            {section.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <p class="row">
+    Dark mode <ThemeSwitch />
+  </p>
+  <a class="github" href={GITHUB} rel="noopener" target="_blank">
+    <GitHub aria-hidden="true" class="glyph" />
+    <span class="sr-only">{`GitHub${NEW_TAB}`}</span>
+  </a>
+</dialog>
+
+<SearchDialog />
+
+<style>
+  .top {
+    z-index: var(--cb-z-100);
+    height: var(--cb-nav-height);
+    border-bottom: var(--cb-border-width) solid var(--cb-bg-3);
+    background: var(--cb-nav-bg);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    max-width: var(--cb-page-max);
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 var(--cb-space-8) 0 var(--cb-space-24);
+    white-space: nowrap;
+  }
+
+  .logo {
+    display: flex;
+    gap: var(--cb-space-8);
+    align-items: center;
+    height: 100%;
+    font-family: var(--cb-font-heading);
+    font-size: var(--cb-font-size-18);
+    font-weight: var(--cb-weight-title);
+    letter-spacing: var(--cb-tracking-heading);
+    color: var(--cb-text);
+  }
+
+  .logo img {
+    max-width: none;
+    image-rendering: pixelated;
+  }
+
+  .search {
+    display: flex;
+    gap: var(--cb-space-8);
+    align-items: center;
+    margin-inline-start: auto;
+    padding: var(--cb-space-8) var(--cb-space-12);
+    font-size: var(--cb-font-size-20-8);
+    color: var(--cb-text-body);
+  }
+
+  .keys,
+  .bar nav,
+  .bar :global(.switch),
+  .bar .stars {
+    display: none;
+  }
+
+  /* the button's name, where there is room for the picture alone */
+  .word {
+    position: absolute;
+    overflow: hidden;
+    width: var(--cb-border-width);
+    clip-path: inset(50%);
+  }
+
+  .burger {
+    display: grid;
+    place-content: center;
+    width: var(--cb-space-48);
+    height: 100%;
+    font-size: var(--cb-font-size-20-8);
+  }
+
+  .here {
+    color: var(--cb-accent);
+  }
+
+  /* under the bar, whose logo stays in sight */
+  dialog {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    inset: var(--cb-nav-height) 0 0;
+    padding: var(--cb-space-24) var(--cb-space-32) var(--cb-space-96);
+    color: var(--cb-text);
+    background: var(--cb-nav-bg);
+  }
+
+  dialog > * {
+    max-width: var(--cb-menu-width);
+    margin-inline: auto;
+  }
+
+  dialog nav a {
+    display: block;
+    padding: var(--cb-space-12) 0;
+    border-bottom: var(--cb-border-width) solid var(--cb-border);
+    font-size: var(--cb-font-size-14);
+    font-weight: var(--cb-weight-semibold);
+    line-height: var(--cb-leading-relaxed);
+  }
+
+  .close {
+    position: fixed;
+    inset: 0 var(--cb-space-8) auto auto;
+    width: var(--cb-space-48);
+    height: calc(var(--cb-nav-height) - var(--cb-border-width));
+    font-size: var(--cb-font-size-24);
+    background: var(--cb-nav-bg);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--cb-space-24);
+    padding: var(--cb-space-12) var(--cb-space-16);
+    border-radius: var(--cb-radius-search);
+    font-size: var(--cb-font-size-12);
+    font-weight: var(--cb-weight-semibold);
+    line-height: var(--cb-target-min);
+    color: var(--cb-text-body);
+    background: var(--cb-bg-2);
+  }
+
+  .github {
+    display: block;
+    width: fit-content;
+    margin-top: var(--cb-space-16);
+    padding: var(--cb-space-8);
+    font-size: var(--cb-font-size-20-8);
+    color: var(--cb-text-body);
+  }
+
+  @media (width >= 768px) {
+    .bar {
+      padding: 0 var(--cb-space-32);
+    }
+
+    .search {
+      margin-inline: var(--cb-space-24) 0;
+      padding: var(--cb-space-8) var(--cb-space-12);
+      border: var(--cb-border-width) solid var(--cb-border);
+      border-radius: var(--cb-radius-search);
+      font-size: var(--cb-font-size-14);
+      background: var(--cb-bg-alt);
+    }
+
+    .search:hover {
+      border-color: var(--cb-border-strong);
+    }
+
+    .bar nav {
+      display: block;
+      flex: 1;
+    }
+
+    .bar ul {
+      display: flex;
+      justify-content: center;
+    }
+
+    .bar li a {
+      display: flex;
+      align-items: center;
+      height: calc(var(--cb-nav-height) - var(--cb-border-width));
+      padding: 0 var(--cb-space-12);
+      font-size: var(--cb-font-size-14);
+      font-weight: var(--cb-weight-title);
+      color: var(--cb-text-body);
+    }
+
+    .bar li .here {
+      text-decoration: underline;
+      text-decoration-color: var(--cb-accent);
+      text-decoration-thickness: var(--cb-border-width-2);
+      text-underline-offset: var(--cb-space-6);
+    }
+
+    .bar li a:hover,
+    .bar li .here {
+      color: var(--cb-text);
+    }
+
+    .bar :global(.switch) {
+      display: block;
+    }
+
+    .bar .stars {
+      display: flex;
+      gap: var(--cb-space-6);
+      align-items: center;
+      height: var(--cb-space-36);
+      margin-inline-start: var(--cb-space-12);
+      padding: 0 var(--cb-space-12);
+      border: var(--cb-border-width) solid var(--cb-border);
+      border-radius: var(--cb-radius-sm);
+      font-size: var(--cb-font-size-14);
+      font-weight: var(--cb-weight-title);
+      font-variant-numeric: tabular-nums;
+      color: var(--cb-text);
+    }
+
+    .stars:hover {
+      border-color: var(--cb-border-strong);
+    }
+
+    .count {
+      display: flex;
+      gap: var(--cb-space-6);
+      align-items: center;
+    }
+
+    .count::before {
+      width: var(--cb-space-12);
+      height: var(--cb-space-12);
+      background: var(--cb-accent);
+      content: '';
+      clip-path: polygon(50% 0, 62% 36%, 100% 36%, 69% 59%, 81% 96%, 50% 73%, 19% 96%, 31% 59%, 0 36%, 38% 36%);
+    }
+
+    .burger {
+      display: none;
+    }
+  }
+
+  @media (width >= 960px) {
+    .top {
+      position: sticky;
+      top: 0;
+    }
+
+    .search {
+      margin-inline-start: var(--cb-space-32);
+    }
+  }
+
+  @media (width > 1100px) {
+    .word {
+      position: static;
+      width: auto;
+      min-width: var(--cb-search-min);
+      clip-path: none;
+      font-size: var(--cb-font-size-13);
+      text-align: start;
+    }
+
+    .keys {
+      display: block;
+      padding: var(--cb-space-4) var(--cb-space-6);
+      border: var(--cb-border-width) solid var(--cb-border);
+      border-radius: var(--cb-radius-2xl);
+      font-size: var(--cb-font-size-12);
+      font-weight: var(--cb-weight-semibold);
+      line-height: var(--cb-space-12);
+    }
+
+    kbd {
+      font-family: var(--cb-font);
+    }
+
+    .modifier::before {
+      content: 'Ctrl';
+    }
+
+    :global(.mac) .modifier::before {
+      content: '⌘';
+    }
+  }
+</style>

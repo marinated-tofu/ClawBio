@@ -1,5 +1,5 @@
 {
-  "$comment": "Bundle budgets for .vitepress/dist, the one site (root pages and docs, one set of assets); 'initial' is the docs home (docs/index.html) and 'home.initial' the landing page, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under dist/assets matches the pattern (first match wins); 'initial' is the most that the page loads until its end: its stylesheet, its script, its live parts (most load only once they are on the screen) and everything these import. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout.",
+  "$comment": "Bundle budgets for .output; 'initial' is the docs home (docs/index.html) and 'home.initial' the landing page, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under .output/assets matches the pattern (first match wins); 'initial' is the most that the page loads until its end: its stylesheet, its script, its live parts (most load only once they are on the screen) and everything these import. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout.",
   "files": [
     {
       "name": "framework (Vue runtime, only on pages with live parts)",
@@ -9,33 +9,21 @@
     },
     {
       "name": "every page's script",
+      "pattern": "^Page\\.astro_[^/]+\\.js$",
+      "gzip": 3050,
+      "brotli": 2700
+    },
+    {
+      "name": "links that load ahead (Astro's prefetch)",
       "pattern": "^page\\.[^/]+\\.js$",
-      "gzip": 5100,
-      "brotli": 4600
+      "gzip": 1200,
+      "brotli": 1050
     },
     {
       "name": "search box",
       "pattern": "^search\\.[^/]+\\.js$",
       "gzip": 2600,
       "brotli": 2300
-    },
-    {
-      "name": "stylesheet",
-      "pattern": "^style\\.[^/]+\\.css$",
-      "gzip": 41400,
-      "brotli": 34400
-    },
-    {
-      "name": "skill library, with its data (skills page only)",
-      "pattern": "^docs-skills-index-[^/]+\\.js$",
-      "gzip": 26500,
-      "brotli": 22600
-    },
-    {
-      "name": "live part of one page",
-      "pattern": "^(?:docs-|workshop-|index-)[^/]*\\.js$",
-      "gzip": 11400,
-      "brotli": 10000
     },
     {
       "name": "searchable list (skill catalog and leaderboard pages only)",
@@ -48,18 +36,30 @@
       "pattern": "\\.js$",
       "gzip": 10500,
       "brotli": 9500
+    },
+    {
+      "name": "every page's stylesheet",
+      "pattern": "^Page\\.[^/]+\\.css$",
+      "gzip": 14100,
+      "brotli": 12500
+    },
+    {
+      "name": "stylesheet of one page or part",
+      "pattern": "\\.css$",
+      "gzip": 3600,
+      "brotli": 3200
     }
   ],
   "initial": {
     "page": "docs/index.html",
-    "gzip": 91000,
-    "brotli": 79500
+    "gzip": 58000,
+    "brotli": 52500
   },
   "home": {
     "initial": {
       "page": "index.html",
-      "gzip": 110500,
-      "brotli": 97500
+      "gzip": 83300,
+      "brotli": 75000
     }
   },
   "images": {

@@ -1,0 +1,118 @@
+---
+// A row of cards: an icon or a picture, a title, a line of text, and a link that is the whole card.
+import { linkTo, newTab } from './links.ts'
+
+interface Props {
+  items: readonly { title: string; details?: string; link?: string; icon?: string; image?: string }[]
+}
+const { items } = Astro.props
+const { length } = items
+const columns = ['', 'one', 'two', 'three'][length] ?? (length % 3 === 0 ? 'six' : 'four')
+---
+
+<ul class:list={['features', columns]}>
+  {items.map(({ title, details, link, icon, image }) => {
+    const Card = link === undefined ? 'div' : 'a'
+    return (
+      <li>
+        <Card class="feature" {...(link === undefined ? {} : linkTo(link))}>
+          {icon && (
+            <span aria-hidden="true" class="symbol">
+              {icon}
+            </span>
+          )}
+          {image && <img alt="" height="48" loading="lazy" src={image} width="48" />}
+          <h2>{title}</h2>
+          {details && <p>{details}</p>}
+          <span class="sr-only">{link && newTab(link)}</span>
+        </Card>
+      </li>
+    )
+  })}
+</ul>
+
+<style>
+  .features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cb-space-16);
+    margin: var(--cb-space-16) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .features li {
+    width: 100%;
+    margin: 0;
+  }
+
+  .feature {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--cb-space-24);
+    border: var(--cb-border-width) solid var(--cb-border);
+    border-radius: var(--cb-radius-sm);
+    font-size: var(--cb-font-size-14);
+    font-weight: var(--cb-weight-regular);
+    text-decoration: none;
+    color: var(--cb-text-body);
+    background: var(--cb-bg-2);
+    transition: border-color var(--cb-duration-280);
+  }
+
+  .feature:is(:global(a)):hover {
+    border-color: var(--cb-accent);
+  }
+
+  .symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--cb-space-48);
+    height: var(--cb-space-48);
+    margin-bottom: var(--cb-space-20);
+    border-radius: var(--cb-radius-sm);
+    font-size: var(--cb-font-size-24);
+    font-weight: var(--cb-weight-title);
+    background: var(--cb-bg-3);
+  }
+
+  img {
+    margin: var(--cb-space-16) 0 var(--cb-space-20);
+  }
+
+  h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: var(--cb-font-size-16);
+    line-height: var(--cb-leading-text);
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    padding-top: var(--cb-space-8);
+    font-size: inherit;
+    line-height: var(--cb-leading-relaxed);
+  }
+
+  @media (width >= 680px) {
+    :is(.two, .four, .six) li {
+      width: calc(50% - var(--cb-space-8));
+    }
+  }
+
+  @media (width >= 768px) {
+    :is(.three, .six) li {
+      width: calc((100% - 2 * var(--cb-space-16)) / 3);
+    }
+  }
+
+  @media (width >= 960px) {
+    .four li {
+      width: calc((100% - 3 * var(--cb-space-16)) / 4);
+    }
+  }
+</style>

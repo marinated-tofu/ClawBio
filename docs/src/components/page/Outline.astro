@@ -1,0 +1,76 @@
+---
+// "On this page", beside the text: scripts/page.ts marks the heading that the reader is at.
+import OutlineList from './OutlineList.astro'
+
+const { outline } = Astro.props
+---
+
+<aside aria-labelledby="outline-title" class="outline">
+  <div class="scroll">
+    <slot />
+    <nav aria-labelledby="outline-title">
+      <span class="marker"></span>
+      <h2 id="outline-title">On this page</h2>
+      <OutlineList outline={outline} />
+    </nav>
+  </div>
+</aside>
+
+<style>
+  .outline {
+    display: none;
+  }
+
+  .scroll {
+    position: sticky;
+    top: var(--cb-nav-height);
+    overflow: hidden auto;
+    max-height: calc(var(--cb-viewport-height) - var(--cb-nav-height));
+    padding: var(--cb-space-48) var(--cb-space-32) var(--cb-space-32);
+    overscroll-behavior: contain;
+  }
+
+  nav {
+    position: relative;
+    padding-inline-start: var(--cb-space-16);
+    border-inline-start: var(--cb-border-width) solid var(--cb-border);
+  }
+
+  nav :global(ul) {
+    padding: 0;
+  }
+
+  nav :global(a) {
+    padding-inline-end: 0;
+  }
+
+  h2 {
+    font-size: var(--cb-font-size-14);
+    font-weight: var(--cb-weight-bold);
+    line-height: var(--cb-leading-row);
+  }
+
+  .marker {
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--cb-border-width));
+    width: var(--cb-border-width-2);
+    height: var(--cb-font-size-18);
+    background: var(--cb-accent);
+    opacity: 0;
+    transition:
+      top var(--cb-duration-280) var(--cb-ease-standard),
+      opacity var(--cb-duration-280);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (width >= 1280px) {
+    .outline {
+      display: block;
+    }
+  }
+</style>

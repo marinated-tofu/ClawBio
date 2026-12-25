@@ -1,0 +1,158 @@
+---
+// The pages of the section that the page is in. In a narrow window scripts/page.ts shows them in the dialog.
+import Chevron from '../../icons/chevron.svg'
+import { pageAt } from '../../data/pages.ts'
+import { skills } from '../../data/skills.ts'
+import type { Section } from '../../nav.ts'
+import { withBase } from '../links.ts'
+
+interface Props {
+  address: string
+  section: Section
+}
+const { address, section } = Astro.props
+const label = (page: string): string =>
+  page === '/docs/skills/' ? `${pageAt(page).title} (${String(skills.length)})` : pageAt(page).title
+const current = (page: string): 'page' | undefined => (page === address ? 'page' : undefined)
+const alone = section.groups.filter(
+  ({ pages: [only = ''], text, pages }) => pages.length === 1 && pageAt(only).title === text,
+)
+---
+
+<div class="sidebar">
+  <nav aria-label={`${section.text} pages`} id="section-pages">
+    <p>{section.text}</p>
+    <ul>
+      {section.groups.map((group) => (
+        <li>
+          {alone.includes(group) ? (
+            <a aria-current={current(group.pages[0] ?? '')} class="group" href={withBase(group.pages[0] ?? '')}>
+              {group.text}
+            </a>
+          ) : (
+            <details open={!group.closed || group.pages.includes(address)}>
+              <summary class="group">
+                {group.text}
+                <Chevron aria-hidden="true" class="glyph" />
+              </summary>
+              <ul class="pages">
+                {group.pages.map((page) => (
+                  <li>
+                    <a aria-current={current(page)} href={withBase(page)}>
+                      {label(page)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<dialog aria-label={`${section.text} pages`} id="sections">
+  <button class="small-control" data-closes type="button">
+    Close
+  </button>
+</dialog>
+
+<style>
+  .sidebar {
+    border-inline-end: var(--cb-border-width) solid var(--cb-border);
+  }
+
+  nav {
+    padding: var(--cb-space-10) var(--cb-space-32) var(--cb-space-96);
+    font-size: var(--cb-font-size-13);
+    font-weight: var(--cb-weight-semibold);
+    line-height: var(--cb-leading-relaxed);
+    color: var(--cb-text-body);
+  }
+
+  p {
+    padding: var(--cb-space-4) 0;
+    font-family: var(--cb-font-heading);
+    font-size: var(--cb-font-size-15-2);
+    color: var(--cb-text);
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--cb-space-4) 0;
+    color: var(--cb-text);
+  }
+
+  .group :global(.glyph) {
+    font-size: var(--cb-font-size-18);
+    color: var(--cb-text-muted);
+    transition: rotate var(--cb-duration-280);
+  }
+
+  [open] > .group :global(.glyph) {
+    rotate: 90deg;
+  }
+
+  .pages {
+    padding-inline-start: var(--cb-space-16);
+    border-inline-start: var(--cb-border-width) solid var(--cb-border);
+  }
+
+  .pages a {
+    position: relative;
+    display: block;
+    padding: var(--cb-space-4) 0;
+    transition: color var(--cb-duration-280);
+  }
+
+  a:hover {
+    color: var(--cb-text);
+  }
+
+  /* bolder than its neighbours: colour alone would not show which page this is (WCAG 1.4.1) */
+  a[aria-current] {
+    font-weight: var(--cb-weight-bold);
+    color: var(--cb-accent);
+  }
+
+  .pages a[aria-current]::before {
+    position: absolute;
+    inset: var(--cb-space-6) auto var(--cb-space-6) calc(-1 * var(--cb-space-16) - var(--cb-border-width));
+    width: var(--cb-border-width-2);
+    background: var(--cb-accent);
+    content: '';
+  }
+
+  dialog {
+    width: calc(100% - var(--cb-space-64));
+    max-width: var(--cb-graph-card);
+    height: 100%;
+    max-height: none;
+    border-inline-end: var(--cb-border-width) solid var(--cb-border);
+    background: var(--cb-bg);
+  }
+
+  .small-control {
+    position: absolute;
+    inset: var(--cb-space-12) var(--cb-space-12) auto auto;
+  }
+
+  @media (width < 960px) {
+    :global(.js) .sidebar {
+      display: none;
+    }
+  }
+
+  @media (width >= 960px) {
+    .sidebar nav {
+      position: sticky;
+      top: var(--cb-nav-height);
+      overflow: hidden auto;
+      max-height: calc(var(--cb-viewport-height) - var(--cb-nav-height));
+      overscroll-behavior: contain;
+    }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+// One slide of a SlideDeck. `kind` picks the deck's two set slides: `title` (the ClawBio Workshop badge, the title
+// in the default slot, the subtitle and the byline) and `part` ("Part N" over the part's title, one heading; what
+// follows the title goes in the `after` slot). Left out, the slide holds its default slot.
+import { withBase } from '../links.ts'
+
+interface Props {
+  /** Its place in the deck, from 0: the first is shown until the deck's script moves on. */
+  n: number
+  kind?: 'title' | 'part'
+  /** The title slide's second line. */
+  subtitle?: string
+  /** The part slide's number. */
+  part?: number
+}
+const { n, kind, subtitle, part } = Astro.props
+---
+
+<!-- A slide taller than the screen takes the focus, to scroll with the keys, so it has a role and a name. -->
+<section
+  aria-label={`Slide ${String(n + 1)}`}
+  class:list={[
+    'slide',
+    { active: n === 0, center: kind },
+    kind === 'title' && 'title-slide',
+    kind === 'part' && 'section-slide',
+  ]}
+  data-scroller
+>
+  <div class="slide-inner">
+    {kind === 'title' && (
+      <>
+        <div class="title-badge">
+          <img alt="ClawBio logo" height="22" src={withBase('/img/clawbio-logo.jpeg')} width="22" />
+          ClawBio Workshop
+        </div>
+        <h1>
+          <slot /> <span class="big">{subtitle}</span>
+        </h1>
+        <p>Dr Manuel Corpas &middot; University of Westminster &middot; 2026</p>
+      </>
+    )}
+    {kind === 'part' && (
+      <>
+        <h2>
+          <span class="big u-c-accent2">Part {part}</span> <slot />
+        </h2>
+        <slot name="after" />
+      </>
+    )}
+    {!kind && <slot />}
+  </div>
+</section>

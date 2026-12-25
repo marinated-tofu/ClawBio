@@ -1,0 +1,30 @@
+---
+// A workshop slide deck (home/workshop-*, `frame: bare`): progress bar, slide counter, the slides (default slot,
+// a Slide each) and the Prev and Next buttons, which scripts/slide-deck.ts works.
+import './deck.css'
+
+interface Props {
+  /** How many slides the deck has. */
+  total: number
+  class?: string
+}
+const { total, class: className } = Astro.props
+---
+
+<div class:list={['cb-deck', className]}>
+  <svg aria-hidden="true" class="progress">
+    <rect height="100%" width={`${String(100 / total)}%`}></rect>
+  </svg>
+  <div class="counter">1 / {total}</div>
+  <div class="deck">
+    <slot />
+  </div>
+  <div class="controls">
+    <button disabled type="button">
+      &larr; Prev
+    </button>
+    <button type="button">Next &rarr;</button>
+  </div>
+</div>
+
+<script src="../../scripts/slide-deck.ts"></script>

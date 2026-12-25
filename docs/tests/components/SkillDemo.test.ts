@@ -3,10 +3,10 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import demos from '../../.vitepress/data/skill-demos.json' with { type: 'json' }
-import words from '../../.vitepress/data/demo-words.json' with { type: 'json' }
-import SkillDemo from '../../.vitepress/theme/components/SkillDemo.vue'
-import { drawVisual } from '../../.vitepress/theme/components/skills/visuals/index.ts'
+import demos from '../../src/data/skill-demos.json' with { type: 'json' }
+import words from '../../src/data/demo-words.json' with { type: 'json' }
+import SkillDemo from '../../src/components/SkillDemo.vue'
+import { drawVisual } from '../../src/components/skills/visuals/index.ts'
 import { browser, violations } from './browser.ts'
 
 const name = 'pharmgx-reporter'

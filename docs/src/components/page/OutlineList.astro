@@ -1,0 +1,46 @@
+---
+import { markup } from '../markup.ts'
+
+// The headings of a page, those of the third level a step in. A name is HTML, as in the heading.
+interface Props {
+  outline: readonly { id: string; name: string; inner: boolean }[]
+}
+const { outline } = Astro.props
+---
+
+<ul>
+  {outline.map(({ id, name, inner }) => (
+    <li>
+      <a class:list={{ inner }} href={`#${id}`}>
+        {markup(name)}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  a {
+    overflow: hidden;
+    display: block;
+    padding-inline-end: var(--cb-space-16);
+    font-size: var(--cb-font-size-14);
+    font-weight: var(--cb-weight-regular);
+    line-height: var(--cb-leading-row);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--cb-text-body);
+    transition: color var(--cb-duration-280);
+  }
+
+  :is(a:hover, .active) {
+    color: var(--cb-text);
+  }
+
+  ul {
+    padding: var(--cb-space-8) var(--cb-space-16);
+  }
+
+  .inner {
+    padding-inline-start: var(--cb-space-16);
+  }
+</style>

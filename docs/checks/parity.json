@@ -174,7 +174,7 @@
     }
   ],
   "docs": {
-    "$comment": "The old docs.clawbio.ai pages, by their Markdown in ClawBio/docs. Not compared here: the pages of past events that stay in the repository and are not built (UNBUILT in .vitepress/one-site.ts), docs/tutorials/30x-wgs-workshop.md and docs/tutorials/variant-interpretation-workshop.md (the site's workshop pages are the clawbio.ai workshop pages, compared above), docs/skills/index.md (the skill catalog is the clawbio.ai skills page, compared above), and the pages the site does not have (deployment/docker, private-cloud, railway, tutorials/telegram-bot, the Madrid talk script and a figures README).",
+    "$comment": "The old docs.clawbio.ai pages, by their Markdown in ClawBio/docs. Not compared here: the pages of past events that stay in the repository and are not built (PAGES in src/site.ts), docs/tutorials/30x-wgs-workshop.md and docs/tutorials/variant-interpretation-workshop.md (the site's workshop pages are the clawbio.ai workshop pages, compared above), docs/skills/index.md (the skill catalog is the clawbio.ai skills page, compared above), and the pages the site does not have (deployment/docker, private-cloud, railway, tutorials/telegram-bot, the Madrid talk script and a figures README).",
     "repo": "ClawBio/docs",
     "commit": "109a0e90af7462bf8836da0649dfe2d129fc38ed",
     "pages": [

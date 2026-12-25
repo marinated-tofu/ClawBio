@@ -1,0 +1,132 @@
+---
+// The bar over a page whose sidebar and outline have no room beside the text: a button for each.
+import Chevron from '../../icons/chevron.svg'
+import Menu from '../../icons/menu.svg'
+import OutlineList from './OutlineList.astro'
+
+const { outline } = Astro.props
+---
+
+<nav aria-label="Page menus" class="page-bar">
+  <button class="menu inset-focus" data-opens="sections" type="button">
+    <Menu aria-hidden="true" class="glyph" />
+    Menu
+  </button>
+  {outline.length === 0 ? (
+    <a class="return inset-focus" href="#content">
+      Return to top
+    </a>
+  ) : (
+    <details name="outline">
+      <summary class="inset-focus">
+        On this page
+        <Chevron aria-hidden="true" class="glyph" />
+      </summary>
+      <div class="list">
+        <a class="top inset-focus" href="#content">
+          Return to top
+        </a>
+        <OutlineList outline={outline} />
+      </div>
+    </details>
+  )}
+</nav>
+
+<style>
+  .page-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--cb-z-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--cb-space-48);
+    border-bottom: var(--cb-border-width) solid var(--cb-bg-3);
+    font-size: var(--cb-font-size-12);
+    font-weight: var(--cb-weight-semibold);
+    color: var(--cb-text-body);
+    background: var(--cb-nav-bg);
+  }
+
+  :is(.menu, .return, summary) {
+    display: flex;
+    gap: var(--cb-space-8);
+    align-items: center;
+    height: 100%;
+    padding: 0 var(--cb-space-24);
+  }
+
+  :is(.menu, .return, summary):hover {
+    color: var(--cb-text);
+  }
+
+  details {
+    height: 100%;
+    margin-inline-start: auto;
+  }
+
+  summary :global(.glyph) {
+    font-size: var(--cb-font-size-14);
+    transition: rotate var(--cb-duration-280);
+  }
+
+  :global([open]) > summary :global(.glyph) {
+    rotate: 90deg;
+  }
+
+  .list {
+    position: absolute;
+    inset: 100% var(--cb-space-16) auto;
+    overflow: hidden auto;
+    max-height: calc(var(--cb-viewport-height) - var(--cb-nav-height) - var(--cb-space-64));
+    border: var(--cb-border-width) solid var(--cb-border);
+    border-radius: var(--cb-radius-search);
+    background: var(--cb-bg-2);
+    overscroll-behavior: contain;
+  }
+
+  .top {
+    display: block;
+    padding: 0 var(--cb-space-16);
+    border-bottom: var(--cb-border-width) solid var(--cb-bg-3);
+    font-size: var(--cb-font-size-14);
+    line-height: var(--cb-space-48);
+    color: var(--cb-accent);
+  }
+
+  @media (width >= 768px) {
+    :is(.menu, .return, summary) {
+      padding: 0 var(--cb-space-32);
+    }
+  }
+
+  @media (width >= 960px) {
+    .page-bar {
+      top: calc(var(--cb-nav-height) + var(--cb-border-width));
+    }
+
+    .menu,
+    .page-bar:has(.return) {
+      display: none;
+    }
+
+    details {
+      margin-inline-start: var(--cb-sidebar-width);
+    }
+
+    summary {
+      font-size: var(--cb-font-size-14);
+    }
+
+    .list {
+      inset-inline: calc(var(--cb-sidebar-width) + var(--cb-space-32)) auto;
+      width: var(--cb-graph-card);
+    }
+  }
+
+  @media (width >= 1280px) {
+    .page-bar {
+      display: none;
+    }
+  }
+</style>

@@ -2,7 +2,7 @@
 import type { Config } from 'stylelint'
 
 /**
- * Properties that must read a design token (var(--cb-*) or VitePress' var(--vp-*)). Raw values
+ * Properties that must read a design token (var(--cb-*)). Raw values
  * live only in tokens.css (override below). Shorthands are expanded, so `margin: 1rem 0` and
  * `border-color` inside `border` are checked too; color-no-hex, color-named and
  * function-disallowed-list also catch raw colours anywhere else in a value.
@@ -77,22 +77,14 @@ const config: Config = {
     'a11y/no-text-align-justify': true,
     // Off, each with its reason:
     // - selector-pseudo-class-focus wants every :hover rule repeated for :focus. Focus has its own
-    //   global ring (:focus-visible in styles.css), checked on every tab stop by checks/e2e/keyboard.spec.ts.
+    //   global ring (:focus-visible in base.css), checked on every tab stop by checks/e2e/keyboard.spec.ts.
     // - media-prefers-reduced-motion flags every transition; hover and colour transitions are state
-    //   changes, not motion. Animations are stopped under reduced motion (home/styles/base.css),
+    //   changes, not motion. Animations are stopped under reduced motion (styles/base.css),
     //   checked by checks/e2e/layout.spec.ts.
     // - no-display-none flags every display: none, which is how closed menus and the phone layout hide.
     // - content-property-no-static-value: its one finding is the workshop slide number (attr(data-num)), meant to be read.
     // - media-prefers-color-scheme: crashes on the theme's .dark selectors (plugin bug, 3.8.4).
     'import-notation': 'string',
-    // Brand palette uses VitePress' --vp-* naming next to our --cb-* tokens.
-    'custom-property-pattern': null,
-    // Exception: VitePress' own components are PascalCase (.VPNavBar, .VPFooter) and the
-    // ported clawbio.ai cards use BEM (.hero__title, .difficulty-badge--advanced).
-    'selector-class-pattern': [
-      '^(VP[A-Za-z]+|[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?)$',
-      { message: 'Use kebab-case or BEM (block__element--modifier); VP* is reserved for VitePress.' },
-    ],
     // `line-clamp` fallback needs the -webkit- box model.
     'property-no-vendor-prefix': [true, { ignoreProperties: ['box-orient', 'line-clamp'] }],
     'value-no-vendor-prefix': [true, { ignoreValues: ['box'] }],
@@ -165,12 +157,17 @@ const config: Config = {
   overrides: [
     {
       // A component's stylesheet in its own file (`<style scoped src>`) uses Vue's :deep() too.
-      files: ['.vitepress/theme/components/**/*.css'],
+      files: ['src/components/**/*.css'],
       rules: { 'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['deep'] }] },
     },
     {
+      // Astro's :global(), for what a component's children draw.
+      files: ['src/**/*.astro'],
+      rules: { 'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }] },
+    },
+    {
       // The one file that defines the palette.
-      files: ['.vitepress/theme/tokens.css'],
+      files: ['src/styles/tokens.css'],
       rules: {
         'color-no-hex': null,
         'color-named': null,

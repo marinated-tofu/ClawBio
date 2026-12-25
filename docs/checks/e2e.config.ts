@@ -18,9 +18,7 @@ const scheme = (name: 'dark' | 'light'): Project => ({
     colorScheme: name,
     storageState: {
       cookies: [],
-      origins: [
-        { origin: `http://127.0.0.1:${port}`, localStorage: [{ name: 'vitepress-theme-appearance', value: name }] },
-      ],
+      origins: [{ origin: `http://127.0.0.1:${port}`, localStorage: [{ name: 'theme', value: name }] }],
     },
   },
 })
@@ -54,7 +52,7 @@ export default defineConfig({
     command: `node checks/serve.ts`,
     cwd: '..',
     env: { PORT: String(port) },
-    url: `http://127.0.0.1:${port}${(process.env['DOCS_BASE'] ?? '/docs/').replace(/\/?$/u, '/')}`,
+    url: `http://127.0.0.1:${port}${(process.env['SITE_BASE'] ?? '/').replace(/\/?$/u, '/')}`,
     // Never reuse: another checkout's server on the same port would be tested instead of this build.
     reuseExistingServer: false,
   },

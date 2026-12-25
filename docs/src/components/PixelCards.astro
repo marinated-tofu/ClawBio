@@ -1,0 +1,49 @@
+---
+// Cards with a pixel drawing, a title, a line of text and any number of links, in one of four
+// layouts: `poster` (the drawing on a coloured ground above the words), `row` (beside them),
+// `portrait` (above them, for people) and `mosaic` (tiles of three sizes and grounds).
+import CardArt from './CardArt.astro'
+import type { Card } from './community/cards.ts'
+import './community/cards.css'
+import { linkTo, newTab } from './links.ts'
+
+interface Props {
+  cards: readonly Card[]
+  layout: 'mosaic' | 'poster' | 'row' | 'portrait'
+}
+const { cards, layout } = Astro.props
+---
+
+<div class:list={['cards', layout]}>
+  {cards.map((card, i) => (
+    <article class:list={['card', `shade-${String(i % 4)}`, card.size, { open: card.open }]}>
+      <div class="art">
+        <CardArt card={card} />
+      </div>
+      <div class="words">
+        <h3>
+          {card.link ? (
+            <a {...linkTo(card.link)}>
+              {card.title}
+              <span class="sr-only">{newTab(card.link)}</span>
+            </a>
+          ) : (
+            card.title
+          )}
+        </h3>
+        {card.text && <p>{card.text}</p>}
+        {card.note && <p class="note">{card.note}</p>}
+        {card.links && card.links.length > 0 && (
+          <p class="links">
+            {card.links.map(({ text, href, main }) => (
+              <a {...linkTo(href)} class:list={{ main, 'no-icon': main }}>
+                {text}
+                <span class="sr-only">{`: ${card.title}${newTab(href)}`}</span>
+              </a>
+            ))}
+          </p>
+        )}
+      </div>
+    </article>
+  ))}
+</div>

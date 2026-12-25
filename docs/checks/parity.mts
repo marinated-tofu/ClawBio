@@ -13,13 +13,13 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
-import { HOME_DIST } from './lib.ts'
+import { DIST } from './lib.ts'
 import { key, markdownText, sentences, verbatim, visibleText } from './old-text.ts'
 
 interface Page {
   /** The old page, a path in the upstream repository. */
   readonly old: string
-  /** The built page, a path under .vitepress/dist. */
+  /** The built page, a path under .output. */
   readonly built: string
   /** Sentences of the old page that were left out on purpose, with the reason. */
   readonly dropped?: Readonly<Record<string, string>>
@@ -87,12 +87,12 @@ for (const [source, pages] of [
   [config, config.pages],
   [config.docs, config.docs.pages],
 ] as const) {
-  for (const page of pages.filter((p) => !existsSync(join(HOME_DIST, p.built)))) {
+  for (const page of pages.filter((p) => !existsSync(join(DIST, p.built)))) {
     console.error(`✗ ${page.old}: ${page.built} is not built (run npm run build)`)
     failed = true
   }
-  for (const page of pages.filter((p) => existsSync(join(HOME_DIST, p.built)))) {
-    const builtText = visibleText(readFileSync(join(HOME_DIST, page.built), 'utf8'))
+  for (const page of pages.filter((p) => existsSync(join(DIST, p.built)))) {
+    const builtText = visibleText(readFileSync(join(DIST, page.built), 'utf8'))
     const built = key(builtText)
     const builtExact = verbatim(builtText)
     const dropped = page.dropped ?? {}

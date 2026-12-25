@@ -54,8 +54,8 @@ async function parts(page: Page, path: string, targets: string[]): Promise<void>
       }
       return names.join('>')
     }
-    const frame = (el: Element): string =>
-      el.closest('.VPNav, .VPLocalNav, .VPSidebar, .VPFooter, .VPBackdrop, .VPLocalSearchBox')?.classList[0] ?? ''
+    const frames = ['header.top', '#menu', '.page-bar', '.sidebar', '#sections', '#search', 'footer[aria-label="Site"]']
+    const frame = (el: Element): string => frames.find((selector) => el.closest(selector)) ?? ''
     // Nothing in it is read out or reached: there is nothing for a rule to look at.
     const silent = (el: Element): boolean =>
       (el.closest('[aria-hidden="true"]') !== null &&

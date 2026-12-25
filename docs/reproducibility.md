@@ -1,3 +1,7 @@
+---
+title: Reproducibility guide
+---
+
 # Reproducibility Guide
 
 ClawBio's reproducibility support is designed to let someone replay a completed skill run without needing the original agent session. The exact files can vary by skill, but the current shared pattern centers on a `reproducibility/` directory written inside the chosen output directory.

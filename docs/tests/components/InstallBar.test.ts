@@ -1,7 +1,7 @@
 // Component test for InstallBar: each way to install, what it copies, and what it does when it may not copy.
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import InstallBar from '../../.vitepress/theme/components/InstallBar.vue'
+import InstallBar from '../../src/components/InstallBar.vue'
 
 const props = {
   ways: [{ name: 'pip', command: 'pip install clawbio' }, { name: 'AI agent' }],
@@ -46,7 +46,7 @@ describe('install bar', () => {
 
     await w.findAll('.ways button')[1]?.trigger('click')
 
-    expect(w.findAll('.line p').map((p) => (p.element as HTMLElement).style.display)).toStrictEqual(['none', ''])
+    expect(w.findAll('.line p').map((p) => 'hidden' in p.attributes())).toStrictEqual([true, false])
 
     expect(w.get('.copy').text()).toBe('Copy')
 

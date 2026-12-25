@@ -1,12 +1,11 @@
-// Bundle budgets over .vitepress/dist (the one site: root pages and docs): every JS
-// and CSS file compressed with gzip -9 and brotli q11, checked against the per-entry limits in
-// checks/budgets.json, plus the total each site's front page loads.
-// Also flags (in the report, without failing) images over images.maxBytes and <img> tags in built pages without width and height.
+// Bundle budgets over .output: every script and stylesheet, compressed with gzip -9 and brotli q11, against
+// the limits in budgets.json (a limit that no file has fails too), and what the two front pages load.
+// Also flags (in the report, without failing) images over images.maxBytes and <img> tags without width and height.
 //   npm run build && npm run test:size
 import { readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
-import { DIST, HOME_BASE, HOME_DIST, walk, writeReport } from './lib.ts'
+import { BASE, DIST, walk, writeReport } from './lib.ts'
 
 interface Rule {
   name: string
@@ -73,6 +72,9 @@ function assets(dist: string, rules: readonly Rule[], label: string): Entries {
       check(rule, f, s, label)
     }
   }
+  problems.push(
+    ...rules.filter(({ name }) => !(name in entries)).map(({ name }) => `${label} has no file for "${name}"`),
+  )
   return entries
 }
 
@@ -114,10 +116,9 @@ function initialLoad(
   return initial
 }
 
-// One site: one set of assets (dist/assets) for the root pages and the docs.
-const entries = assets(HOME_DIST, budgets.files, 'site')
-const initial = initialLoad(HOME_DIST, HOME_BASE, budgets.initial, 'docs home page')
-const homeInitial = initialLoad(HOME_DIST, HOME_BASE, budgets.home.initial, 'landing page')
+const entries = assets(DIST, budgets.files, 'site')
+const initial = initialLoad(DIST, BASE, budgets.initial, 'docs home page')
+const homeInitial = initialLoad(DIST, BASE, budgets.home.initial, 'landing page')
 
 // Images: heavy files, and <img> without intrinsic size (layout shift).
 const images = walk(DIST).filter((f) => /\.(png|jpe?g|gif|webp|avif|svg)$/iu.test(f))

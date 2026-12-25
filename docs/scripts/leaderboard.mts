@@ -6,8 +6,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { fromAggregate, totals } from '../.vitepress/data/leaderboard.ts'
-import type { AggregateReport, BenchData } from '../.vitepress/data/leaderboard.ts'
+import { fromAggregate, totals } from '../src/data/leaderboard.ts'
+import type { AggregateReport, BenchData } from '../src/data/leaderboard.ts'
 
 const REPO = path.join(import.meta.dirname, '..', '..')
 const aggregate = path.resolve(process.argv[2] ?? path.join(REPO, 'bench_runs/latest/aggregate_report.json'))

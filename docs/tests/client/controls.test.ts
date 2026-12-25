@@ -1,209 +1,284 @@
-// The theme switch, the code blocks' controls, the tabs, the outline and the small helpers.
+// The controls that src/scripts/page.ts works on every page, on small copies of what the build writes.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { appearance } from '../../site/client/appearance.ts'
-import { codeBlocks, codeText } from '../../site/client/code.ts'
-import { outline } from '../../site/client/outline.ts'
-import { tabs } from '../../site/client/tabs.ts'
-import { forget, get, onDocument, press } from './page.ts'
+import { forget, get, load, press, resizer } from './page.ts'
+import { beforePaint } from '../../src/scripts/before-paint.ts'
 
-const block = (lines: string, language = 'bash'): string =>
-  `<div class="language-${language}"><button class="copy"></button><pre><code>${lines}</code></pre></div>`
-const group = (id: string, key: string): string => `<div class="plugin-tabs" ${key}><div role="tablist">
-  ${['A', 'B', 'C'].map((name, i) => `<button role="tab" id="${id}${name}" aria-controls="${id}${name}-panel" aria-selected="${String(i === 0)}">${name}</button>`).join('')}</div>
-  ${['A', 'B', 'C'].map((name, i) => `<div role="tabpanel" id="${id}${name}-panel" ${i === 0 ? '' : 'hidden'}></div>`).join('')}</div>`
+const block = (code: string, language: string): string =>
+  `<div class="code-block" data-lang="${language}"><button class="copy"><i></i></button><pre>${code}</pre></div>`
+const TABS = `<div class="tabs"><div role="tablist">${['A', 'B', 'C']
+  .map(
+    (name, i) =>
+      `<button role="tab" id="${name}" aria-controls="p${name}" aria-selected="${String(i === 0)}"></button>`,
+  )
+  .join('')}</div>${['A', 'B', 'C'].map((name) => `<div role="tabpanel" id="p${name}"></div>`).join('')}</div>`
+const said = (): string => get('#said').textContent
+const isDark = (): boolean => document.documentElement.classList.contains('dark')
+
 const open = (): string[] => [...document.querySelectorAll('[aria-selected=true]')].map((tab) => tab.id)
+
+describe('the first paint', () => {
+  afterEach(forget)
+
+  it.each([
+    [null, 'Win32', 'js dark'],
+    ['light', 'MacIntel', 'js mac'],
+  ])('has the colours that the reader chose (%s) and the keys of their %s', (theme, platform, classes) => {
+    localStorage.setItem('theme', String(theme))
+    vi.stubGlobal('navigator', { platform })
+    beforePaint()
+
+    expect(document.documentElement.className).toBe(classes)
+  })
+
+  it('is dark where the browser keeps nothing', () => {
+    vi.stubGlobal('localStorage', null)
+    beforePaint()
+
+    expect(isDark()).toBe(true)
+  })
+})
 
 describe('the theme switch', () => {
   afterEach(forget)
 
-  it('changes the colours, says which are on, and remembers', () => {
+  it('changes the colours, says which are on, and remembers', async () => {
+    expect.hasAssertions()
+
     document.documentElement.className = 'dark'
-    document.body.innerHTML = '<button class="VPSwitchAppearance"></button><button class="VPSwitchAppearance"></button>'
-    appearance()
+    await load('<button class="theme"></button><button class="theme"></button>')
 
-    expect(get('button').getAttribute('aria-checked')).toBe('true')
+    expect(get('.theme').getAttribute('aria-checked')).toBe('true')
 
-    get('button').click()
+    get('.theme').click()
 
-    expect(document.documentElement.classList.contains('dark')).toBe(false)
-    expect(localStorage.getItem('vitepress-theme-appearance')).toBe('light')
-    expect([...document.querySelectorAll('button')].map((b) => b.getAttribute('aria-checked'))).toStrictEqual([
+    expect(isDark()).toBe(false)
+    expect(localStorage.getItem('theme')).toBe('light')
+    expect([...document.querySelectorAll('.theme')].map((b) => b.getAttribute('aria-checked'))).toStrictEqual([
       'false',
       'false',
     ])
     expect(document.head.querySelector('style')).toBeNull()
 
-    get('button').click()
+    get('.theme').click()
 
-    expect(localStorage.getItem('vitepress-theme-appearance')).toBe('dark')
+    expect(localStorage.getItem('theme')).toBe('dark')
   })
-})
 
-describe('a browser that stores nothing', () => {
-  afterEach(forget)
+  it('works in a browser that stores nothing', async () => {
+    expect.hasAssertions()
 
-  it('still changes the colours and the tabs', () => {
     vi.stubGlobal('localStorage', null)
-    document.body.innerHTML = `<button class="VPSwitchAppearance"></button>${group('x', 'data-key="agent"')}`
-    appearance()
-    tabs()
-    get('.VPSwitchAppearance').click()
-    get('#xB').click()
+    await load('<button class="theme"></button>')
+    get('.theme').click()
 
-    expect(document.documentElement.classList.contains('dark')).toBe(true)
-    expect(document.head.querySelector('style')).toBeNull()
-    expect(open()).toStrictEqual(['xB'])
+    expect(isDark()).toBe(true)
   })
 })
 
-describe('code blocks', () => {
-  beforeEach(() => {
-    document.body.innerHTML = ''
-  })
-
+describe('a dialog', () => {
   afterEach(forget)
 
-  it('copy the lines that a reader wants', () => {
-    document.body.innerHTML = `${block('<span>$ npm i</span>\n\n<span class="diff remove">old</span>\n> two')}${block('$ stays', 'text')}<div class="empty"></div>`
+  const PAGE = `<button data-opens="sections"></button><aside><nav id="section-pages"><a href="#a">A</a></nav></aside>
+    <dialog id="sections"><p></p><button data-closes></button></dialog>`
 
-    expect(codeText(get('.language-bash'))).toBe('npm i\ntwo')
-    expect(codeText(get('.language-text'))).toBe('$ stays')
-    expect(codeText(get('.empty'))).toBe('')
+  it('borrows the list of pages from beside the text, and gives it back', async () => {
+    expect.hasAssertions()
+
+    await load(PAGE)
+    get('[data-opens]').click()
+
+    expect(get('dialog').hasAttribute('open')).toBe(true)
+    expect(document.querySelector('dialog #section-pages')).not.toBeNull()
+
+    get('dialog p').click()
+
+    expect(get('dialog').hasAttribute('open')).toBe(true)
+
+    get('dialog a').click()
+
+    expect(get('dialog').hasAttribute('open')).toBe(false)
+    expect(document.querySelector('aside #section-pages')).not.toBeNull()
   })
 
-  it('say that they were copied, or that the browser refused', async () => {
+  it.each(['[data-closes]', 'dialog'])('closes at a click on %s', async (where) => {
+    expect.hasAssertions()
+
+    await load(PAGE)
+    get('[data-opens]').click()
+    get(where).click()
+
+    expect(get('dialog').hasAttribute('open')).toBe(false)
+  })
+})
+
+describe('a code block', () => {
+  afterEach(forget)
+
+  it.each([
+    ['bash', '$ npm i\n> two', 'npm i\ntwo'],
+    ['text', '$ stays', '$ stays'],
+  ])('in %s copies what a reader wants of it', async (language, code, copied) => {
     expect.hasAssertions()
 
     vi.useFakeTimers()
     const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue()
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    document.body.innerHTML = `${block('ls')}<output id="cb-status"></output>`
-    await onDocument(codeBlocks)
+    await load(block(code.replace('>', '&gt;'), language))
     get('.copy').click()
     await vi.advanceTimersByTimeAsync(10)
 
-    expect(writeText).toHaveBeenCalledExactlyOnceWith('ls')
-    expect(get('.copy').classList.contains('copied')).toBe(true)
-    expect(get('#cb-status').textContent).toBe('Copied')
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(copied)
+    expect([get('.copy').className, said()]).toStrictEqual(['copy copied', 'Copied'])
 
     await vi.advanceTimersByTimeAsync(2000)
 
-    expect(get('.copy').classList.contains('copied')).toBe(false)
-    expect(get('#cb-status').textContent).toBe('')
-
-    writeText.mockRejectedValue(new Error('no'))
-    get('.copy').click()
-    await vi.advanceTimersByTimeAsync(10)
-
-    expect(get('#cb-status').textContent).toBe('The browser did not allow the copy')
+    expect([get('.copy').className, said()]).toStrictEqual(['copy', ''])
   })
 
-  it('show the chosen version of a group', async () => {
+  it('says when the browser refuses', async () => {
     expect.hasAssertions()
 
-    document.body.innerHTML = `<div class="vp-code-group"><div class="tabs"><input type="radio"><input type="radio" id="two"></div>
-      <div class="blocks"><div class="active">1</div><div id="b">2</div></div></div>`
-    await onDocument(codeBlocks)
-    get('#two').dispatchEvent(new Event('change', { bubbles: true }))
-
-    expect([...document.querySelectorAll('.blocks > .active')].map((el) => el.id)).toStrictEqual(['b'])
+    vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.reject(new Error('no')) } })
+    await load(block('ls', 'bash'))
+    get('.copy').click()
+    await vi.waitFor(() => {
+      expect(said()).toBe('The browser did not allow the copy')
+    })
   })
 })
 
 describe('tabs', () => {
-  beforeEach(() => {
-    document.body.innerHTML = group('x', 'data-key="agent"') + group('y', 'data-key="agent"') + group('z', '')
-  })
-
   afterEach(forget)
 
-  it('with one key open together, and stay chosen on the next page', () => {
-    vi.stubGlobal('scrollBy', vi.fn<() => void>())
-    tabs()
-    get('#xB').click()
+  it('show the panel of the chosen one', async () => {
+    expect.hasAssertions()
 
-    expect(open()).toStrictEqual(['xB', 'yB', 'zA'])
-    expect(get('#xB-panel').hidden).toBe(false)
-    expect(get('#xA').tabIndex).toBe(-1)
+    await load(TABS)
+    get('#B').click()
 
-    get('#xA').click()
-    get('#xC').click()
-    document.body.innerHTML = group('n', 'data-key="agent"')
-    tabs()
-
-    expect(open()).toStrictEqual(['nC'])
+    expect(open()).toStrictEqual(['B'])
+    expect([get('#pA').hidden, get('#pB').hidden]).toStrictEqual([true, false])
+    expect([get('#A').tabIndex, get('#B').tabIndex]).toStrictEqual([-1, 0])
   })
 
-  it('move with the arrows, Home and End', () => {
-    tabs()
-    get('#zA').focus()
-    press('ArrowLeft', {}, get('#zA'))
+  it.each([
+    ['A', 'ArrowLeft', 'C'],
+    ['C', 'ArrowRight', 'A'],
+    ['B', 'Home', 'A'],
+    ['A', 'End', 'C'],
+    ['A', 'x', 'A'],
+  ])('go from %s with %s to %s', async (from, key, to) => {
+    expect.hasAssertions()
 
-    expect(open()).toContain('zC')
-    expect(document.activeElement).toBe(get('#zC'))
+    await load(TABS)
+    get(`#${from}`).click()
+    press(key, {}, get(`#${from}`))
 
-    press('Home', {}, get('#zC'))
-    press('x', {}, get('#zA'))
-
-    expect(open()).toStrictEqual(['xA', 'yA', 'zA'])
-
-    press('End', {}, get('#zA'))
-
-    expect(open()).toContain('zC')
-
-    press('ArrowRight', {}, get('#zC'))
-
-    expect(open()).toContain('zA')
-  })
-
-  it('open the first one when what the browser remembers is of no use', () => {
-    localStorage.setItem('clawbio:tabs:agent', 'Gone')
-    tabs()
-
-    expect(open()).toStrictEqual(['xA', 'yA', 'zA'])
+    expect(open()).toStrictEqual([to])
+    expect(document.activeElement?.id).toBe(to)
   })
 })
 
-/** The marked entry of the list; scrolls so far, with the second heading that far under the window's edge. */
-const active = (): Element | null => document.querySelector('.outline-link.active')
-const at = (y: number, below: number): void => {
-  vi.stubGlobal('scrollY', y)
-  get('#c').getBoundingClientRect = () => new DOMRect(0, below)
-  dispatchEvent(new Event('scroll'))
-}
-
-describe('the list of headings', () => {
+describe('the list of headings in a narrow window', () => {
   afterEach(forget)
 
-  it('marks the heading that the reader is at, and follows it', () => {
-    document.body.innerHTML = `<div class="aside-container"><div class="VPDocAsideOutline"><div class="outline-marker"></div>
-      <a class="outline-link" href="#a">A</a><a class="outline-link" href="#gone">B</a><a class="outline-link" href="#c">C</a></div></div>
-      <h2 id="a">A</h2><h2 id="c">C</h2>`
-    const [first, , last] = document.querySelectorAll('.outline-link')
+  it.each([
+    ['a choice in it', (): unknown => get('.list a').dispatchEvent(new MouseEvent('click', { bubbles: true }))],
+    ['a click beside it', (): unknown => get('main').dispatchEvent(new MouseEvent('click', { bubbles: true }))],
+    ['Escape', (): unknown => press('Escape')],
+  ])('closes at %s', async (_, close) => {
+    expect.hasAssertions()
+
+    await load(
+      '<div class="page-bar"><details open><summary></summary><div class="list"><p></p><a href="#a">A</a></div></details></div><main></main>',
+    )
+    get('.list p').click()
+
+    expect(get('details').hasAttribute('open')).toBe(true)
+
+    close()
+
+    expect(get('details').hasAttribute('open')).toBe(false)
+  })
+})
+
+describe('what scrolls sideways', () => {
+  afterEach(forget)
+
+  it('takes the focus only while there is something to scroll, also in a part that comes alive later', async () => {
+    expect.hasAssertions()
+
+    const resize = resizer()
+    await load('<div class="prose"><pre style="overflow: auto"><code></code></pre><astro-island></astro-island></div>')
+    resize()
+
+    expect(get('pre').hasAttribute('tabindex')).toBe(false)
+
+    Object.defineProperty(get('pre'), 'scrollWidth', { value: 900 })
+    get('astro-island').innerHTML = '<table></table>'
+    get('astro-island').dispatchEvent(new Event('astro:hydrate'))
+    resize()
+
+    expect(get('pre').getAttribute('tabindex')).toBe('0')
+    expect(get('table').hasAttribute('tabindex')).toBe(false)
+  })
+})
+
+describe('the parts of a page in bands', () => {
+  const revealOnScroll = vi.fn<(root: Document) => void>()
+
+  beforeEach(() => {
+    vi.doMock('../../src/scripts/scroll-reveal.ts', () => ({ revealOnScroll }))
+  })
+
+  afterEach(forget)
+
+  it('rise in as it scrolls', async () => {
+    expect.hasAssertions()
+
+    await load('<section class="cb-section"></section>')
+    await vi.waitFor(() => {
+      expect(revealOnScroll).toHaveBeenCalledExactlyOnceWith(document)
+    })
+    vi.doUnmock('../../src/scripts/scroll-reveal.ts')
+  })
+})
+
+describe('"On this page"', () => {
+  afterEach(forget)
+
+  let below = 500
+  /** Where a heading is: the second one is further down. */
+  function place(this: Element): DOMRect {
+    return new DOMRect(0, this.id === 'c' ? below : 0)
+  }
+  const scroll = (y: number, distance: number): string | undefined => {
+    below = distance
+    vi.stubGlobal('scrollY', y)
+    dispatchEvent(new Event('scroll'))
+    return document.querySelector('.outline .active')?.textContent
+  }
+
+  it('marks the heading that the reader is at, and follows it', async () => {
+    expect.hasAssertions()
+
     vi.stubGlobal('scrollY', 0)
     vi.stubGlobal('innerHeight', 100)
     Object.defineProperty(document.documentElement, 'scrollHeight', { value: 1000, configurable: true })
     HTMLElement.prototype.checkVisibility = () => true
-    const seen = vi.spyOn(Element.prototype, 'scrollIntoView')
-    outline()
-    at(5, 500)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(place)
+    const follow = vi.spyOn(Element.prototype, 'scrollIntoView')
+    await load(`<nav class="outline"><p></p><i class="marker"></i><ul>
+      <li><a href="#a">A</a></li><li><a href="#gone">B</a></li><li><a href="#c">C</a></li></ul></nav>
+      <h2 id="a"></h2><h2 id="c" style="scroll-margin-top: 0px"></h2>`)
 
-    expect(active()).toBe(first)
-    expect(get('.outline-marker').style.opacity).toBe('1')
-    expect(seen).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' })
-
-    at(50, 4)
-
-    expect(active()).toBe(last)
-
-    at(5, 500)
-    at(900, 500)
-
-    expect(active()).toBe(last)
-
-    at(0, 500)
-
-    expect(active()).toBeNull()
-    expect(get('.outline-marker').style.opacity).toBe('0')
+    expect(scroll(5, 500)).toBe('A')
+    expect(get('.marker').style.opacity).toBe('1')
+    expect(follow).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' })
+    expect(scroll(50, 4)).toBe('C')
+    expect(scroll(5, 500)).toBe('A')
+    expect(scroll(900, 500)).toBe('C')
+    expect(scroll(0, 500)).toBeUndefined()
+    expect(get('.marker').style.opacity).toBe('0')
   })
 })

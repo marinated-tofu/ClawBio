@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import DrugRule from '../../.vitepress/theme/components/DrugRule.vue'
+import DrugRule from '../../src/components/DrugRule.vue'
 
 const people = [
   { gene: 'Works', result: 'On', works: true },

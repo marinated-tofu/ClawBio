@@ -15,25 +15,25 @@
     },
     {
       "rule": "local path",
-      "file": "^(deployment/index\\.html$|deployment\\.md$|root/llms-full\\.txt$)",
+      "file": "^(docs/deployment(/index\\.html|\\.md)$|llms-full\\.txt$)",
       "match": "/root/",
       "reason": "Path inside the Ollama container image (/root/.ollama), not a host path."
     },
     {
       "rule": "local path",
-      "file": "^(demo-genome\\.(html|md)$|root/llms-full\\.txt$)",
+      "file": "^(docs/demo-genome\\.(html|md)$|llms-full\\.txt$)",
       "match": "/Users/example/",
       "reason": "Placeholder home folder in an example."
     },
     {
       "rule": "local path",
-      "file": "^(tutorials/build-a-skill\\.(html|md)$|root/llms-full\\.txt$)",
+      "file": "^(docs/tutorials/build-a-skill\\.(html|md)$|llms-full\\.txt$)",
       "match": "/Users/yourname/",
       "reason": "Placeholder home folder in an example."
     },
     {
       "rule": "local path",
-      "file": "^presentations/top-1-percent-ai-user/",
+      "file": "^docs/presentations/top-1-percent-ai-user/",
       "match": "/home/jsmith/",
       "reason": "Made-up example path on a slide about writing prompts."
     }

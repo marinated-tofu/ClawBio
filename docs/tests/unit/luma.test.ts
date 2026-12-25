@@ -1,13 +1,13 @@
 // The Events page's events: Luma's API (data/luma.ts) and the page's additions (events/from-luma.ts).
 import { readFileSync } from 'node:fs'
-import matter from 'gray-matter'
+import { getEntry } from 'astro:content'
 import { describe, expect, it, vi } from 'vitest'
-import { lumaData, lumaEntries, lumaOrSample, lumaSlug, overlay } from '../../.vitepress/data/luma.ts'
-import type { LumaEntry, LumaPage } from '../../.vitepress/data/luma.ts'
-import { nextEvent, wallEvents } from '../../.vitepress/theme/components/events/from-luma.ts'
+import { lumaData, lumaEntries, lumaOrSample, lumaSlug, overlay } from '../../src/data/luma.ts'
+import type { LumaEntry, LumaPage } from '../../src/data/luma.ts'
+import { nextEvent, wallEvents } from '../../src/components/events/from-luma.ts'
 
 const sample = (
-  JSON.parse(readFileSync(new URL('../../.vitepress/data/luma-events.json', import.meta.url), 'utf8')) as LumaPage
+  JSON.parse(readFileSync(new URL('../../src/data/luma-events.json', import.meta.url), 'utf8')) as LumaPage
 ).entries
 const after = new Date('2026-12-22T00:00:00Z')
 const during = new Date('2026-12-05T12:00:00Z')
@@ -46,6 +46,12 @@ const labels = {
 /** The date shown for an event from `start` to `end`. */
 const date = (start: string, end: string): string | undefined =>
   lumaData([event({ start_at: start, end_at: end })], new Date('2030-01-01')).past[0]?.date
+
+/** The events of the Events page that Luma has too. */
+async function slugsOnEvents(): Promise<string[]> {
+  const page = await getEntry('pages', 'events/index')
+  return (page?.data.events ?? []).flatMap(({ luma }) => luma ?? [])
+}
 
 describe('luma api', () => {
   it('follows the pages with the key in its header, and refuses redirects', async () => {
@@ -242,11 +248,10 @@ describe('past events', () => {
     expect(wallEvents([{ luma: 'evening' }], lumaData(hidden, later), labels)).toStrictEqual([])
   })
 
-  it('lists only slugs that the sample knows', () => {
-    const page = matter(readFileSync(new URL('../../home/events/index.md', import.meta.url), 'utf8'))
-    const listed = (page.data as { events: { luma?: string }[] }).events
-      .map((e) => e.luma)
-      .filter((slug) => slug !== undefined)
+  it('lists only slugs that the sample knows', async () => {
+    expect.hasAssertions()
+
+    const listed = await slugsOnEvents()
     const known = new Set(sample.map((e) => lumaSlug(e.url)))
 
     expect(listed.length).toBeGreaterThan(0)

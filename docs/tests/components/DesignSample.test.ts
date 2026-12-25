@@ -1,8 +1,8 @@
 // Component test for DesignSample: the buttons, the checked field, the switches and the cards.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import DesignSample from '../../.vitepress/theme/components/DesignSample.vue'
-import type { Sample } from '../../.vitepress/theme/components/DesignSample.vue'
+import DesignSample from '../../src/components/DesignSample.vue'
+import type { Sample } from '../../src/components/DesignSample.vue'
 import { violations } from './browser.ts'
 
 const sample = (s: Sample): ReturnType<typeof mount> =>
@@ -11,7 +11,7 @@ const sample = (s: Sample): ReturnType<typeof mount> =>
 describe('design sample', () => {
   it('shows buttons in their looks', () => {
     const w = sample({
-      kind: 'button',
+      kind: 'buttons',
       items: [
         { text: 'Run', look: 'primary', small: true },
         { text: 'Stop', look: 'danger', disabled: true },

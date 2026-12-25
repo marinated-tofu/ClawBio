@@ -2,16 +2,8 @@
 // clawbio_bench aggregate report.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import {
-  STATUS_LABEL,
-  fromAggregate,
-  percent,
-  rowView,
-  summaryText,
-  tone,
-  totals,
-} from '../../.vitepress/data/leaderboard.ts'
-import type { BenchData, BenchRow } from '../../.vitepress/data/leaderboard.ts'
+import { fromAggregate, percent, totals } from '../../src/data/leaderboard.ts'
+import type { BenchData, BenchRow } from '../../src/data/leaderboard.ts'
 
 const row = (over: Partial<BenchRow>): BenchRow => ({
   skill: 's',
@@ -39,39 +31,8 @@ describe('leaderboard figures', () => {
     expect(percent(0, 0)).toBe('0.0')
   })
 
-  it('colours a rate by its band, and a harness error as muted', () => {
-    expect(tone(row({ pass: 3, evaluated: 4 }))).toBe('accent')
-    expect(tone(row({ pass: 1, evaluated: 2 }))).toBe('warn')
-    expect(tone(row({ pass: 1, evaluated: 4 }))).toBe('danger')
-    expect(tone(row({ evaluated: 0 }))).toBe('danger')
-    expect(tone(row({ evaluated: 0, harnessErrors: 2 }))).toBe('muted')
-  })
-
-  it('shows a row as text, bar width and findings', () => {
-    expect(rowView(row({ pass: 9, evaluated: 10, findings: ['x (2)'] }))).toStrictEqual({
-      passText: '9 / 10',
-      rateText: '90.0%',
-      width: 90,
-      tone: 'accent',
-      findings: ['x (2)'],
-    })
-    expect(rowView(row({ evaluated: 0, harnessErrors: 3 }))).toMatchObject({
-      passText: '0 / 0 (3 infra)',
-      rateText: 'infra',
-      width: 0,
-      findings: ['none'],
-    })
-  })
-
-  it('sums the rows and writes the summary sentence with the live skill count', () => {
+  it('sums the rows', () => {
     expect(totals(data)).toStrictEqual({ pass: 10, total: 14, rate: '71.4' })
-    expect(summaryText(data, 111)).toBe(
-      '2 of our 111 skills have been audited so far. They pass 71.4% of their tests, up from 57.1% at the first audit on 5 Apr 2026.',
-    )
-  })
-
-  it('labels every status', () => {
-    expect(Object.values(STATUS_LABEL)).toStrictEqual(['Clear', 'Watch', 'P1', 'P0', 'Infra', 'Regressed'])
   })
 
   it('keeps the committed leaderboard consistent with its rows', () => {
@@ -83,7 +44,7 @@ describe('leaderboard figures', () => {
 
     for (const r of committed.rows) {
       expect(r.pass).toBeLessThanOrEqual(r.evaluated)
-      expect(Object.keys(STATUS_LABEL)).toContain(r.status)
+      expect(['clear', 'watch', 'p1', 'p0', 'infra', 'regressed']).toContain(r.status)
     }
   })
 })
@@ -104,7 +65,8 @@ describe('fromAggregate', () => {
             fail_categories: ['a', 'b', 'c', 'd'],
             categories: { a: 1, b: 3, c: 2, d: 5, ok: 9 },
           },
-          'gwas-prs': { evaluated: 10, pass_count: 3, pass_rate: 30 },
+          'gwas-prs': { evaluated: 10, pass_count: 3, pass_rate: 30, fail_categories: ['a'], categories: { a: 1 } },
+          'equity-scorer': { evaluated: 20, pass_count: 6, pass_rate: 30 },
           'nutrigx-advisor': { evaluated: 10, pass_count: 1, pass_rate: 10 },
           broken: { evaluated: 0, harness_errors: 4 },
         },
@@ -123,12 +85,14 @@ describe('fromAggregate', () => {
     expect(next.rows.map((r) => [r.skill, r.folder, r.status])).toStrictEqual([
       ['fine-mapping', 'fine-mapping', 'clear'],
       ['cvr-acmg-correctness', 'clinical-variant-reporter', 'watch'],
+      ['equity-scorer', 'equity-scorer', 'p1'],
       ['gwas-prs', 'gwas-prs', 'p1'],
       ['nutrigx-advisor', 'nutrigx-advisor', 'p0'],
       ['broken', 'broken', 'infra'],
     ])
     expect(next.rows[1]?.findings).toStrictEqual(['d (5)', 'b (3)', 'c (2)'])
-    expect(next.rows[4]?.findings).toStrictEqual(['harness_error (4)'])
+    expect(next.rows[3]?.findings).toStrictEqual(['a'])
+    expect(next.rows[5]?.findings).toStrictEqual(['harness_error (4)'])
   })
 
   it('fills unknown fields with placeholders', () => {

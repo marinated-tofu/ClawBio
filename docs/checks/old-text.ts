@@ -43,7 +43,7 @@ export function visibleText(html: string): string {
     html
       .replaceAll(/<(script|style|svg|noscript|template|head)\b[\s\S]*?<\/\1>/giu, ' ')
       // Words for screen readers only, such as "(opens in a new tab)" in a link, are not on the screen.
-      .replaceAll(/<span class="visually-hidden"[^>]*>[^<]*<\/span>/gu, '')
+      .replaceAll(/<span class="sr-only\b[^>]*>[^<]*<\/span>/gu, '')
       .replaceAll(/<!--[\s\S]*?-->/gu, ' ')
       .replaceAll(BLOCK, '\n')
       .replaceAll(/<[^>]+>/gu, '')
@@ -93,11 +93,11 @@ export function key(text: string): string {
     .replaceAll(/[^a-z0]/gu, '')
 }
 
-/** A sentence as written: whitespace collapsed, nothing else changed (case, punctuation, numbers and dates count). */
+/** A sentence as written: whitespace collapsed and Markdown's code marks left out, nothing else changed (case, punctuation, numbers and dates count). */
 export function verbatim(text: string): string {
   return text
     .normalize('NFKC')
-    .replaceAll(/[\u00AD\u200B-\u200D\uFEFF]/gu, '')
+    .replaceAll(/[`\u00AD\u200B-\u200D\uFEFF]/gu, '')
     .replaceAll(/\s+/gu, ' ')
     .replaceAll(/ (?=[,.;:!?)\]])|(?<=[([]) /gu, '')
     .trim()

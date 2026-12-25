@@ -21,10 +21,10 @@ const valid = roles(
 
 describe('checkTokens', () => {
   it('accepts the theme tokens', () => {
-    const sources = themeSources('.vitepress/theme')
+    const sources = themeSources('src')
 
-    expect(sources.map((x) => x.file)).toContain('.vitepress/theme/styles.css')
-    expect(checkTokens(FILE, readFileSync('.vitepress/theme/tokens.css', 'utf8'), sources)).toStrictEqual([])
+    expect(sources.map((x) => x.file)).toContain('src/styles/base.css')
+    expect(checkTokens(FILE, readFileSync('src/styles/tokens.css', 'utf8'), sources)).toStrictEqual([])
   })
 
   it('accepts a minimal valid file', () => {

@@ -1,15 +1,13 @@
-// File check on the build output, after MDN's filecheck: every file in the docs and root-page builds
-// stays under a size cap (images 200 KB, anything else 500 KiB), and every SVG is safe (no script,
-// no event handler attributes, no external references) and, unless it is a published copy from
-// public/, already svgo-clean (svgo saves under 5%). Exceptions, each with its reason, are in
-// file-exceptions.json; an exception that matches nothing fails the check.
+// File check on the build output, after MDN's filecheck: every file stays under a size cap (images 200 KB,
+// anything else 500 KiB), and every SVG is safe (no script, no event handler attributes, no external
+// references) and, unless it is a published copy from public/, already svgo-clean (svgo saves under 5%).
+// Exceptions, each with its reason, are in file-exceptions.json; an exception that matches nothing fails the check.
 //   npm run build && npm run test:files
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { optimize } from 'svgo'
-import { DIST, HOME_DIST, walk, walkRoot, writeReport } from './lib.ts'
+import { DIST, fromPublic, walk, writeReport } from './lib.ts'
 
-const SITE = join(import.meta.dirname, '..')
 const IMAGE = /\.(png|jpe?g|gif|webp|avif)$/iu
 const IMAGE_CAP = 200 * 1024
 const FILE_CAP = 500 * 1024
@@ -24,33 +22,31 @@ const { exceptions } = JSON.parse(readFileSync(join(import.meta.dirname, 'file-e
 }
 const used = new Map<Exception, number>(exceptions.map((e) => [e, 0]))
 
-const files = [
-  ...walk(DIST).map((f) => ({ rel: `docs/${f}`, path: join(DIST, f), published: existsSync(join(SITE, 'public', f)) })),
-  ...walkRoot().map((f) => ({ rel: `root/${f}`, path: join(HOME_DIST, f), published: false })),
-]
+// The repository's img/ folder is on the site as it is, for the README and posts that link to it.
+const files = walk(DIST).filter((f) => !f.startsWith('img/'))
 const problems: string[] = []
 const svgNotes: string[] = []
 let oversized = 0
 for (const f of files) {
-  const { size } = statSync(f.path)
-  const cap = IMAGE.test(f.rel) ? IMAGE_CAP : FILE_CAP
+  const { size } = statSync(join(DIST, f))
+  const cap = IMAGE.test(f) ? IMAGE_CAP : FILE_CAP
   if (size > cap) {
     oversized += 1
-    const e = exceptions.find((x) => new RegExp(x.pattern, 'u').test(f.rel))
+    const e = exceptions.find((x) => new RegExp(x.pattern, 'u').test(f))
     if (e) {
       used.set(e, (used.get(e) ?? 0) + 1)
     } else {
-      problems.push(`${f.rel}: ${Math.round(size / 1024)} KB, over the ${cap / 1024} KB cap`)
+      problems.push(`${f}: ${Math.round(size / 1024)} KB, over the ${cap / 1024} KB cap`)
     }
   }
-  if (f.rel.endsWith('.svg')) {
-    const svg = readFileSync(f.path, 'utf8')
+  if (f.endsWith('.svg')) {
+    const svg = readFileSync(join(DIST, f), 'utf8')
     if (/<script|\son[a-z]+\s*=|<foreignObject|(?:xlink:)?href="(?:https?:)?\/\//iu.test(svg)) {
-      problems.push(`${f.rel}: SVG has a script, an event handler, foreignObject or an external reference`)
+      problems.push(`${f}: SVG has a script, an event handler, foreignObject or an external reference`)
     }
     const saving = 1 - optimize(svg, { multipass: true }).data.length / svg.length
-    const note = `${f.rel}: svgo would save ${Math.round(saving * 100)}%`
-    if (saving > SVGO_SLACK && !f.published) {
+    const note = `${f}: svgo would save ${Math.round(saving * 100)}%`
+    if (saving > SVGO_SLACK && !fromPublic(f)) {
       problems.push(`${note}; run svgo on its source`)
     } else if (saving > SVGO_SLACK) {
       svgNotes.push(`${note} (published copy from public/, not rewritten)`)

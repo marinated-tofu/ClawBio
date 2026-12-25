@@ -345,9 +345,9 @@ async function edgesOf(
   page: Page,
   id: string,
 ): Promise<Record<'x' | 'y' | 'width' | 'height' | 'edges', number> | null> {
-  const box = await page.evaluate((n) => {
+  const box = await page.evaluate(async (n) => {
     const release = (): void => {
-      if (document.activeElement instanceof HTMLElement) {
+      if (document.activeElement instanceof HTMLElement || document.activeElement instanceof SVGElement) {
         document.activeElement.blur()
       }
     }
@@ -368,12 +368,26 @@ async function edgesOf(
     if (!el) {
       return null
     }
-    el.scrollIntoView({ block: 'center' })
+    const settle = async (block: ScrollLogicalPosition): Promise<DOMRect> => {
+      el.scrollIntoView({ block })
+      await new Promise((resolve) => {
+        requestAnimationFrame(resolve)
+      })
+      return el.getBoundingClientRect()
+    }
+    // What stays beside the text is measured at the top of the page: further down, "On this page" scrolls
+    // its list after the page, which takes the parts above it out of view.
+    scrollTo(0, 0)
+    await settle('nearest')
+    const { top, bottom } = await settle('nearest')
+    if (top < 100 || bottom > innerHeight - 10) {
+      await settle('center')
+      await settle('center')
+    }
     release()
-    const field = document.querySelector(`.vp-code-group input[data-focus-kind="${n}"] + *`) ?? el
-    const { x, y, width, height } = field.getBoundingClientRect()
+    const { x, y, width, height } = el.getBoundingClientRect()
     let total = 0
-    for (const length of [...field.getClientRects()].map((line, i, lines) => edges(line, i, lines))) {
+    for (const length of [...el.getClientRects()].map((line, i, lines) => edges(line, i, lines))) {
       total += length
     }
     return { x, y, width, height, edges: total }
@@ -444,6 +458,10 @@ export async function focusContrast(page: Page): Promise<{ selector: string; pix
     }
   }
   await drop(still)
+  await page.evaluate(() => {
+    // The last ring would lie over the text beside it.
+    ;(document.activeElement as HTMLElement | null)?.blur()
+  })
   return out
 }
 

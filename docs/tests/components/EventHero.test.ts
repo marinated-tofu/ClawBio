@@ -1,9 +1,7 @@
 // Component test for EventHero: the Events page's first screen and its "next event" band.
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
-import EventHero from '../../.vitepress/theme/components/EventHero.vue'
-
-vi.mock('../../.vitepress/theme/components/with-base.ts', () => ({ withBase: (p: string) => `/preview${p}` }))
+import { describe, expect, it } from 'vitest'
+import EventHero from '../../src/components/EventHero.vue'
 
 const photo = { src: '/a.jpg', alt: 'A full room', width: 4, height: 3 }
 const labels = { pause: 'Pause', play: 'Play' }

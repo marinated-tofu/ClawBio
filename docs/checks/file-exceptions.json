@@ -1,9 +1,9 @@
 {
-  "$comment": "Files in the build output allowed over checks/files.mts' caps, each with its reason. A pattern is a regular expression on the path relative to the build (docs/ for the docs in .vitepress/dist/docs, root/ for the rest of .vitepress/dist). An exception that matches no oversized file fails the check, so it is removed once the file is optimised.",
+  "$comment": "Files in the build output allowed over checks/files.mts' caps, each with its reason. A pattern is a regular expression on the path relative to the build. An exception that matches no oversized file fails the check, so it is removed once the file is optimised.",
   "exceptions": [
     {
       "pattern": "^docs/presentations/[^/]+/(slides|figures)(/[^/]+)*/[^/]+\\.(png|jpe?g)$",
-      "reason": "Slide and figure images of published decks, copied byte for byte from docs.clawbio.ai (public/presentations); the decks are full-screen and their images are their content."
+      "reason": "Slide and figure images of published decks, copied byte for byte from docs.clawbio.ai (public/docs/presentations); the decks are full-screen and their images are their content."
     },
     {
       "pattern": "^docs/presentations/rnaseq-de-workshop/clawbio-logo-white\\.png$",
@@ -22,7 +22,7 @@
       "reason": "The setup walkthroughs (StepVideo): a reader pauses on a step and reads the screen, and at 500 KB its small text smears. Loaded only when a video plays."
     },
     {
-      "pattern": "^root/llms-full\\.txt$",
+      "pattern": "^llms-full\\.txt$",
       "reason": "The whole docs as one text file for language models; never loaded by a page."
     },
     {

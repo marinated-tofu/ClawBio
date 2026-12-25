@@ -30,7 +30,7 @@ interface ScanReport {
 const run = promisify(execFile)
 const out = process.argv[2] ?? 'test-results/web-guidance.json'
 const version = '1.0.5'
-const targets = ['.vitepress/theme', 'site', 'public']
+const targets = ['src', 'public']
 const { accepted } = JSON.parse(await readFile('checks/web-guidance-baseline.json', 'utf8')) as { accepted: Accepted[] }
 const key = (f: { guide: string; file: string }): string => `${f.guide} ${f.file}`
 const known = new Set(accepted.map((f) => key(f)))

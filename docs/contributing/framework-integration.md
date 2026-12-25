@@ -1,5 +1,5 @@
 ---
-title: 'Integrate a Framework'
+title: Integrate a framework
 description: Connect your agent framework to ClawBio's skill registry, as Agent Skills or through the CLI
 ---
 
@@ -37,7 +37,7 @@ nothing to integrate.
 
 ClawBio 0.6.0 added an MCP server (`clawbio mcp`) exposing skills as tools. It is
 deprecated as of 0.7.0 and will be removed in 0.8.0; see the
-[MCP page](/reference/mcp) for why and how to migrate. Do not build a new
+[MCP page](/docs/reference/mcp) for why and how to migrate. Do not build a new
 integration on it.
 
 ## Direct Integration

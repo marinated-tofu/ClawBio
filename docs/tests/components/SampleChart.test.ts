@@ -1,7 +1,7 @@
 // Component test for SampleChart: the area and the columns, and what the pointer does.
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import SampleChart from '../../.vitepress/theme/components/SampleChart.vue'
+import SampleChart from '../../src/components/SampleChart.vue'
 import { browser, violations } from './browser.ts'
 import type { Browser } from './browser.ts'
 

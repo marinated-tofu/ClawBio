@@ -2,10 +2,6 @@
 title: Kitchen sink
 description: A test page that uses every Markdown feature and docs component once, for the accessibility, overflow and component tests.
 search: false
-head:
-  - - meta
-    - name: robots
-      content: noindex
 ---
 
 # Kitchen sink
@@ -52,56 +48,79 @@ def very_long_function_name(argument_one, argument_two, argument_three, argument
     return argument_one + argument_two + argument_three + argument_four + argument_five
 ```
 
-::: code-group
+::::tabs{.code}
 
-```sh [npm]
+:::tab[npm]
+
+```sh
 npm install
 ```
 
-```sh [pnpm]
+:::
+
+:::tab[pnpm]
+
+```sh
 pnpm install
 ```
 
-```sh [yarn]
+:::
+
+:::tab[yarn]
+
+```sh
 yarn install
 ```
 
 :::
 
-:::tabs
-== macOS
+::::
+
+::::tabs
+:::tab[macOS]
+
 Install with Homebrew.
-== Linux
-Install with your package manager.
-== Windows
-Install with winget.
+
 :::
+
+:::tab[Linux]
+
+Install with your package manager.
+
+:::
+
+:::tab[Windows]
+
+Install with winget.
+
+:::
+::::
 
 ## Containers
 
-::: info
+:::info
 An info container.
 :::
 
-::: tip
+:::tip
 A tip container.
 :::
 
-::: warning
+:::warning
 A warning container.
 :::
 
-::: danger
+:::danger
 A danger container.
 :::
 
-::: details A details container
+:::details[A details container]
 Hidden content.
 :::
 
 ## Site components
 
-Skill status badges: <Badge type="tip" text="Core" /> <Badge type="info" text="Extended" />
+Skill status badges: :badge[Core]{.tip} :badge[Extended]{.info}
 
 ## Headings
 

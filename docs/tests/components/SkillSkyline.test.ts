@@ -1,12 +1,9 @@
 // Component test for SkillSkyline: a tower for each theme, a square for each skill, and the example
 // skills that light a tower.
-import { readFileSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
-import matter from 'gray-matter'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import graph from '../../.vitepress/data/skill-graph.json' with { type: 'json' }
-import SkillSkyline from '../../.vitepress/theme/components/SkillSkyline.vue'
+import SkillSkyline from '../../src/components/SkillSkyline.vue'
 import { browser, violations } from './browser.ts'
 
 const towers = [
@@ -64,12 +61,6 @@ describe('skill skyline', () => {
     expect(w.get('.tower.risk').find('.rex-seat').exists()).toBe(true)
 
     w.unmount()
-  })
-
-  it('gives turns to skills that are in the library', () => {
-    const page = matter(readFileSync('home/index.md', 'utf8')).data as { examples: { skill: string }[] }
-
-    expect(page.examples.filter((e) => !(e.skill in graph.skills))).toStrictEqual([])
   })
 
   it('has no accessibility violations', async () => {

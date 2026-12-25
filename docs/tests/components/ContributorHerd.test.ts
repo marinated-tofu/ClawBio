@@ -4,9 +4,9 @@ import type { VueWrapper } from '@vue/test-utils'
 import type { Mock } from 'vitest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import ContributorHerd from '../../.vitepress/theme/components/ContributorHerd.vue'
-import { visitor } from '../../.vitepress/theme/components/community/guest.ts'
-import { DINOS } from '../../.vitepress/theme/components/community/dinos.ts'
+import ContributorHerd from '../../src/components/ContributorHerd.vue'
+import { visitor } from '../../src/components/community/guest.ts'
+import { DINOS } from '../../src/components/community/dinos.ts'
 import { browser, violations } from './browser.ts'
 
 const people = [

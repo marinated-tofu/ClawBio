@@ -6,14 +6,14 @@
 // TBT < 200 ms, no sideways scroll, no console errors. SEO is reported only. Waivers, each with a
 // reason, live in checks/devtools-waivers.json (accessibility findings cannot be waived).
 //   npm run build && npm run test:devtools        (DEVTOOLS_PAGES=all audits every sitemap URL;
-//   DEVTOOLS_PAGES=skills/,tutorials/ audits those paths under the base)
+//   DEVTOOLS_PAGES=docs/skills/,docs/tutorials/ audits those paths under the base)
 // CHROME_DEVTOOLS / LIGHTHOUSE override the commands; CHROME_PATH points both at a Chrome binary.
 import { execFile } from 'node:child_process'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { BASE, HOME_BASE, chromePath, serve, writeReport } from './lib.ts'
+import { BASE, chromePath, serve, writeReport } from './lib.ts'
 
 // oxlint-disable-next-line typescript/strict-void-return -- promisify ignores the ChildProcess that execFile returns
 const run = promisify(execFile)
@@ -28,28 +28,24 @@ const chrome = chromePath()
 const LIMITS = { performance: 98, lcp: 1500, cls: 0.01, tbt: 200 }
 const DEFAULT_PAGES = [
   '',
-  'usage',
-  'data-handling',
-  'tutorials/',
-  'tutorials/setup',
-  'skills/',
-  'skills/pharmgx-reporter',
-  'skills/struct-predictor',
-  'reference/skillmd-spec',
-  'reference/mcp',
-  'benchmarks/',
-  'community/',
-  'contributing/',
-]
-/** Every root page of clawbio.ai, under the base without docs/. */
-const ROOT_PAGES = [
-  '',
   'benchmarks/',
   'workshop-slides/',
   'workshop-gwas-slides/',
   'definitions/',
   'events/',
   'releases/v0.7.0/',
+  'docs/',
+  'docs/usage',
+  'docs/data-handling',
+  'docs/tutorials/',
+  'docs/tutorials/setup',
+  'docs/skills/',
+  'docs/skills/pharmgx-reporter',
+  'docs/skills/struct-predictor',
+  'docs/reference/skillmd-spec',
+  'docs/reference/mcp',
+  'docs/community/',
+  'docs/contributing/',
 ]
 interface Waiver {
   page: string
@@ -65,10 +61,7 @@ if (waivers.some((w) => w.check.startsWith('accessibility'))) {
 
 const { origin, server } = await serve(Number(process.env['PORT'] ?? 4175))
 const only = process.env['DEVTOOLS_PAGES']?.split(',').filter((p) => p !== 'all')
-let paths =
-  only !== undefined && only.length > 0
-    ? only.map((p) => BASE + p)
-    : [...ROOT_PAGES.map((p) => HOME_BASE + p), ...DEFAULT_PAGES.map((p) => BASE + p)]
+let paths = only !== undefined && only.length > 0 ? only.map((p) => BASE + p) : DEFAULT_PAGES.map((p) => BASE + p)
 if (process.env['DEVTOOLS_PAGES'] === 'all') {
   const response = await fetch(`${origin}${BASE}sitemap.xml`)
   const sitemap = await response.text()

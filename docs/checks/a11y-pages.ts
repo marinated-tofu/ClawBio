@@ -5,7 +5,7 @@
 import os from 'node:os'
 import { chromium } from 'playwright-core'
 import type { Browser, Page } from 'playwright-core'
-import { BASE, HOME_BASE, homePages, launchOptions, localOnly, pageSets, serve } from './lib.ts'
+import { BASE, builtPages, launchOptions, localOnly, serve, urlOf } from './lib.ts'
 
 export const VIEWS = [
   { name: 'desktop-light', width: 1280, height: 800, scheme: 'light' },
@@ -15,30 +15,24 @@ export const VIEWS = [
 ] as const
 export type View = (typeof VIEWS)[number]
 
-/** The menus and boxes that are closed in every page: what opens each, and where it is there: `text` is the size of the text, in %. */
-const CLOSED: Readonly<
-  Record<string, { views: string; width?: number; text?: number; button: string; opened: string }>
-> = {
-  menu: { views: 'phone', button: '.VPNavBarHamburger', opened: '#VPNavScreen' },
-  sidebar: { views: 'phone', button: '.VPLocalNav .menu', opened: '.VPSidebar.open' },
-  outline: { views: 'phone', button: '.VPLocalNavOutlineDropdown button', opened: '.VPLocalNavOutlineDropdown .items' },
-  more: { views: 'desktop', width: 800, text: 150, button: '.VPNavBarExtra > button', opened: '.VPNavBarExtra .menu' },
-  search: { views: '', button: '.VPNavBarSearchButton', opened: '.VPLocalSearchBox' },
+/** The menus and boxes that are closed in every page: what opens each, and in which views. */
+const CLOSED: Readonly<Record<string, { views: string; button: string; opened: string }>> = {
+  menu: { views: 'phone', button: '.top .burger', opened: '#menu' },
+  sidebar: { views: 'phone', button: '.page-bar .menu', opened: '#sections' },
+  outline: { views: 'phone', button: '.page-bar summary', opened: '.page-bar .list' },
+  search: { views: '', button: '.top .search', opened: '#search' },
 }
 /** A page with one of them open is an address of its own: `/docs/usage?open=menu`. */
 const openedIn = (path: string): (typeof CLOSED)[string] | undefined => CLOSED[path.split('?open=')[1] ?? '']
 
-const NOT_FOUND = new Set([`${BASE}this-page-does-not-exist`, `${HOME_BASE}this-page-does-not-exist.html`])
+const NOT_FOUND = `${BASE}this-page-does-not-exist`
 
-/** Every hand-written page, every skill page, every root page, both 404 pages, and a page with each menu open. */
+/** Every page, the 404 page, and a page with each menu open. */
 export function everyPage(): string[] {
-  const { handWritten, skills } = pageSets()
   const all = [
-    ...handWritten,
-    ...skills,
-    ...homePages(),
-    ...NOT_FOUND,
-    ...Object.keys(CLOSED).map((name) => `${BASE}usage?open=${name}`),
+    ...builtPages().map((f) => urlOf(f)),
+    NOT_FOUND,
+    ...Object.keys(CLOSED).map((name) => `${BASE}docs/usage?open=${name}`),
   ]
   const [part = 1, parts = 1] = (process.env['A11Y_SHARD'] ?? '1/1').split('/').map(Number)
   const only = new RegExp(process.env['A11Y_ONLY'] ?? '', 'u')
@@ -52,26 +46,18 @@ async function open(browser: Browser, origin: string, view: View): Promise<Page>
     reducedMotion: 'reduce',
     colorScheme: view.scheme,
   })
-  // VitePress keeps the chosen scheme in localStorage; set it so the toggle state matches.
+  // The site opens in dark unless its reader chose.
   await context.addInitScript((s) => {
-    localStorage.setItem('vitepress-theme-appearance', s)
+    localStorage.setItem('theme', s)
   }, view.scheme)
   await localOnly(context, origin)
   return context.newPage()
 }
 
-const sizeFor = (path: string, view: View): { width: number; height: number } => ({
-  width: openedIn(path)?.width ?? view.width,
-  height: view.height,
-})
-
 /** Opens the menu or the search box that the address names. */
 async function openPart(page: Page, path: string): Promise<void> {
   const closed = openedIn(path)
   if (closed) {
-    await page.evaluate((text) => {
-      document.documentElement.style.fontSize = `${String(text)}%`
-    }, closed.text ?? 100)
     await page.click(closed.button)
     await page.waitForSelector(closed.opened, { state: 'visible' })
   }
@@ -80,7 +66,7 @@ async function openPart(page: Page, path: string): Promise<void> {
 async function load(page: Page, origin: string, path: string): Promise<void> {
   const res = await page.goto(origin + path, { waitUntil: 'load' })
   const status = res?.status() ?? 0
-  if (status !== (NOT_FOUND.has(path) ? 404 : 200)) {
+  if (status !== (path === NOT_FOUND ? 404 : 200)) {
     throw new Error(`HTTP ${String(status)}`)
   }
   await page.evaluate(async () => {
@@ -108,7 +94,6 @@ export async function scanPages(
   const workers = Number(process.env['A11Y_JOBS'] ?? os.availableParallelism() + 1)
   const one = async (page: Page, path: string, view: View): Promise<void> => {
     try {
-      await page.setViewportSize(sizeFor(path, view))
       await load(page, origin, path)
       await scan(page, path, view)
     } catch (error) {

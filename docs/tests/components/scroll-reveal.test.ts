@@ -1,6 +1,6 @@
 // The landing-style pages' scroll animation: what it moves, when, and that it never leaves a part hidden.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { revealOnScroll } from '../../.vitepress/theme/scroll-reveal.ts'
+import { revealOnScroll } from '../../src/scripts/scroll-reveal.ts'
 
 type Report = (entries: Partial<IntersectionObserverEntry>[]) => void
 

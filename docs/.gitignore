@@ -1,17 +1,10 @@
 node_modules/
-# What the build writes: the skill pages and their data (.vitepress/scripts/generate.mts), and the site.
-skills/*.md
-!skills/index.md
-.vitepress/generated/
-.vitepress/dist/
-.vitepress/cache/
-redirects-dist/
+# What the build writes: the site, Astro's own types, and the redirects of docs.clawbio.ai.
 .output/
+.astro/
+redirects-dist/
 # Check and test reports.
 test-results/
 .cache/
 # The repository ignores every data/ folder; these are committed.
-!.vitepress/data/
-# The Astro pages made from the Markdown (scripts/site/integration.ts).
-site/pages/
-.astro/
+!src/data/

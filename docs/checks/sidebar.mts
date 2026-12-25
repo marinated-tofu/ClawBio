@@ -1,11 +1,10 @@
 // One navigation (site rule): every page of the site shows the sidebar, except the landing and
-// Events pages (the top bar only), the two workshop slide decks (full window, opened in a new tab) and the 404
-// page. Reads the build: a page of the site (one with its #app root) must render .VPSidebar.
+// Events pages (the top bar only) and the two workshop slide decks (full window, opened in a new tab). Reads the build.
 //   npm run build && npm run test:sidebar
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
-import { HOME_DIST, walk } from './lib.ts'
+import { DIST, builtPages } from './lib.ts'
 
 /** The pages without a sidebar, each with its reason. */
 const NO_SIDEBAR: Record<string, string> = {
@@ -14,15 +13,12 @@ const NO_SIDEBAR: Record<string, string> = {
   'benchmarks/index.html': 'the Benchmarks page: full-width bands, the top bar only',
   'workshop-slides/index.html': 'a slide deck: the full window, opened in a new tab',
   'workshop-gwas-slides/index.html': 'a slide deck: the full window, opened in a new tab',
-  '404.html': 'The page not found',
   'docs/community/index.html': 'the community page: full-width bands, the top bar only',
 }
 
-const pages = walk(HOME_DIST).filter(
-  (f) => f.endsWith('.html') && readFileSync(join(HOME_DIST, f), 'utf8').includes('<div id="app">'),
-)
+const pages = builtPages()
 const missing = pages.filter(
-  (f) => !(f in NO_SIDEBAR) && !readFileSync(join(HOME_DIST, f), 'utf8').includes('class="VPSidebar'),
+  (f) => !(f in NO_SIDEBAR) && !readFileSync(join(DIST, f), 'utf8').includes('id="section-pages"'),
 )
 const stale = Object.keys(NO_SIDEBAR).filter((f) => !pages.includes(f))
 

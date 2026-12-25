@@ -19,13 +19,13 @@ import type { View } from './a11y-pages.ts'
 import { forcedColours, installAnswers, installSearchAnswer, revealAll, zoomedText } from './a11y-verify.ts'
 import { installColourAnswer } from './a11y-colour.ts'
 import { contrastWords, textContrast } from './contrast.ts'
-import { BASE, HOME_BASE, writeReport } from './lib.ts'
+import { BASE, writeReport } from './lib.ts'
 
 const SITE = join(import.meta.dirname, '..')
 const OUT = join(SITE, '.cache/test-results/a11y-visual')
 const ACE = join(SITE, 'node_modules/accessibility-checker-engine/ace.js')
 /** Pages that also get tab-order and landmark screenshots. */
-const SHOWCASE = new Set([HOME_BASE, BASE, `${BASE}skills/`, `${BASE}tutorials/setup`])
+const SHOWCASE = new Set([BASE, `${BASE}docs/`, `${BASE}docs/skills/`, `${BASE}docs/tutorials/setup`])
 /** Full-page screenshots are cut at this height (px): a few long pages run to 30,000 px. */
 const MAX_SHOT = 12_000
 

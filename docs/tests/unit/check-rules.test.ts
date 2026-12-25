@@ -1,7 +1,6 @@
-// The rules of the output checks that read text: checks/old-text.ts (test:parity), checks/prose.ts
-// (test:consistency) and checks/html-findings.ts (test:html).
+// The rules of the output checks that read text: checks/old-text.ts (test:parity) and checks/prose.ts
+// (test:consistency).
 import { describe, expect, it } from 'vitest'
-import { startTag } from '../../checks/html-findings.ts'
 import { key, markdownText, sentences, verbatim, visibleText } from '../../checks/old-text.ts'
 import { americanWords, capitalWords } from '../../checks/prose.ts'
 
@@ -12,9 +11,7 @@ describe('the words of an old page', () => {
   })
 
   it('leaves out the words for screen readers only, in a page', () => {
-    expect(visibleText('<a href="/x">Luma<span class="visually-hidden"> (opens in a new tab)</span></a>.')).toBe(
-      'Luma.',
-    )
+    expect(visibleText('<a href="/x">Luma<span class="sr-only"> (opens in a new tab)</span></a>.')).toBe('Luma.')
   })
 
   it('reads an old Markdown page as its visible text, one block per line', () => {
@@ -87,15 +84,5 @@ describe('the wording rules', () => {
 
     expect(capitalWords('Getting Started With Python', proper)).toStrictEqual(['Started', 'With'])
     expect(capitalWords('Step one: Install Python', proper)).toStrictEqual([])
-  })
-})
-
-describe('html-validate findings', () => {
-  it('are shown with the start tag of their element', () => {
-    const html = '<div id="a"><div>x</div></div>'
-
-    expect(startTag(html, 14)).toBe('<div>')
-    expect(startTag(html, html.length - 3)).toBe('<div id="a">')
-    expect(startTag('x</p>', 3)).toBe('</p>')
   })
 })
