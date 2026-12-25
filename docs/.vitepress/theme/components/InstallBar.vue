@@ -113,6 +113,7 @@ async function copy(): Promise<void> {
 
 .vp-doc .line code {
   padding: 0;
+  border: 0;
   font: inherit;
   color: inherit;
   background: none;

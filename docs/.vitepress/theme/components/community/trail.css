@@ -126,10 +126,10 @@
   border-color: var(--cb-accent);
 }
 
-/* a bar under it too: in light mode its green is not dark enough beside white to show it alone (WCAG 1.4.1) */
+/* a dark edge and a bar under it: in light mode its green is not dark enough beside white to show it alone (WCAG 1.4.1) */
 .stops button[aria-pressed='true'] {
-  border-color: var(--cb-action);
-  border-block-end: var(--cb-border-width-3) solid var(--cb-on-action);
+  border-color: var(--cb-on-action);
+  border-block-end-width: var(--cb-border-width-3);
   padding-block-end: calc(var(--cb-space-8) - var(--cb-border-width-2));
   color: var(--cb-on-action);
   background: var(--cb-action);

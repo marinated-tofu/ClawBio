@@ -58,6 +58,7 @@ const { medicines } = defineProps<{
   display: table;
   width: 100%;
   margin: 0;
+  border: 0;
 }
 
 .vp-doc tr {
@@ -65,7 +66,7 @@ const { medicines } = defineProps<{
   background: none;
 }
 
-.vp-doc :is(th, td) {
+.same-answer :is(th, td) {
   padding: var(--cb-space-12) var(--cb-space-24);
   border: 0;
   text-align: start;

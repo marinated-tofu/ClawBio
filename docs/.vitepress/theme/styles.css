@@ -1068,10 +1068,19 @@ q {
   --vp-button-alt-border: var(--cb-on-action);
   --vp-button-alt-hover-text: var(--cb-on-action);
   --vp-button-alt-hover-border: var(--cb-on-action);
+}
+
+/* the proof is on the same ground, in one column */
+.cb-section:is(.cb-call, .cb-proof) {
   --cb-focus: var(--cb-on-action);
 
   color: var(--cb-on-action);
   background: var(--cb-action);
+}
+
+/* a grey edge is too close to the green */
+.vp-doc.vp-doc :is(.cb-call, .cb-proof) :is(.install, .same-answer, [class*='language-']) {
+  border: var(--cb-border-width) solid var(--cb-on-action);
 }
 
 .vp-doc .cb-call > h2 {
@@ -1082,14 +1091,6 @@ q {
 /* its code has the page's ground again, so the page's focus ring too */
 .cb-call [class*='language-'] {
   --cb-focus: var(--cb-accent);
-}
-
-/* the proof: the same ground, one column */
-.cb-section.cb-proof {
-  --cb-focus: var(--cb-on-action);
-
-  color: var(--cb-on-action);
-  background: var(--cb-action);
 }
 
 .vp-doc .cb-proof :is(h2, a, a:hover) {
@@ -1185,11 +1186,6 @@ q {
 .vp-doc [class*='language-'] > button.copy,
 .vp-doc [class*='language-'] > button.copy.copied {
   background-image: none;
-}
-
-/* 3px, as a code block cuts off part of a ring outside its button (2.4.13) */
-.vp-doc [class*='language-'] > button.copy:focus-visible {
-  outline-width: var(--cb-border-width-3);
 }
 
 .vp-doc .cb-editor .vp-code-group:has(+ p) button.copy {
