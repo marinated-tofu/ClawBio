@@ -87,8 +87,19 @@ async function clip(src: string, url: string, label: string): Promise<HastConten
   }
 }
 
+/** A heading's id as the site has always written it (VitePress' rules), so that links to it keep working. */
+const idOf = (words: string): string =>
+  words
+    .normalize('NFKD')
+    .replaceAll(/[\u0300-\u036F]/gu, '')
+    .replaceAll(/[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/]+/gu, '-')
+    .replaceAll(/^-|-$/gu, '')
+    .replace(/^\d/u, '_$&')
+    .toLowerCase()
+
 export const elementsOf = (): HastPluginDefinition => {
   let pictures = 0
+  const ids = new Set<string>()
   const element: HastFilteredVisitor<Extract<HastNode, { type: 'element' }>>[] = [
     {
       filter: ['a'],
@@ -97,7 +108,9 @@ export const elementsOf = (): HastPluginDefinition => {
         if (typeof href !== 'string') {
           return
         }
-        const to = resolve(href, fileOf(ctx.fileURL))
+        const link = resolve(href, fileOf(ctx.fileURL))
+        // A link written for GitHub, whose ids for headings differ a little, works here too.
+        const to = /^[#/]/u.test(link) ? link.replace(/(?<=#).+/u, idOf) : link
         ctx.setProperty(node, 'href', to.startsWith('/') ? BASE + to.slice(1) : to || null)
         if (isNewTab(to)) {
           ctx.setProperty(node, 'target', '_blank')
@@ -136,10 +149,16 @@ export const elementsOf = (): HastPluginDefinition => {
       },
     },
     {
-      filter: ['h1', 'h2', 'h3', 'h4'],
+      filter: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
       visit(node, ctx) {
-        const { id } = node.properties
-        if (typeof id === 'string' && !fileOf(ctx.fileURL).startsWith('docs/home/')) {
+        const first = node.properties.id ?? idOf(ctx.textContent(node))
+        let id = first
+        for (let i = 1; ids.has(id); i += 1) {
+          id = `${first}-${i}`
+        }
+        ids.add(id)
+        ctx.setProperty(node, 'id', id)
+        if (/[1-4]/u.test(node.tagName) && !fileOf(ctx.fileURL).startsWith('docs/home/')) {
           const name = `Permalink to “${ctx.textContent(node)}”`
           ctx.appendChild(node, {
             type: 'element',

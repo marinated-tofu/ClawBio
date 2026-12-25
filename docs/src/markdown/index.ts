@@ -1,5 +1,5 @@
 // The site's Markdown: what Astro does itself, the plugins of this folder, and the copy button of a code block.
-import { satteri, satteriHeadingIdsPlugin } from '@astrojs/markdown-satteri'
+import { satteri } from '@astrojs/markdown-satteri'
 import type { AstroUserConfig } from 'astro'
 import { blocks } from './blocks.ts'
 import { elementsOf } from './links.ts'
@@ -12,8 +12,7 @@ export const markdown: NonNullable<AstroUserConfig['markdown']> = {
   processor: satteri({
     features: { attributes: true, directive: true, smartPunctuation: false },
     mdastPlugins: [shownFiles, lists, blocks, prose],
-    // The ids come first, for the headings' own links.
-    hastPlugins: [satteriHeadingIdsPlugin(), elementsOf],
+    hastPlugins: [elementsOf],
   }),
   shikiConfig: {
     // GitHub's own high-contrast colours: 7:1 or more on the code block (WCAG 2.2 1.4.6), once its light

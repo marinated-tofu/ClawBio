@@ -119,6 +119,35 @@ describe('text', () => {
     expect(attributes(await html('## A part', 'docs/home/index.mdx'), 'a', 'href')).toStrictEqual([])
   })
 
+  it('gives a heading the id that links to it have always used', async () => {
+    expect.hasAssertions()
+
+    const root = await html(
+      "## 6. Test it\n\n## Step 2 — What you'll `run()`\n\n## Café\n\n## Café\n\n##### Café {#own}",
+    )
+
+    expect(attributes(root, 'h2, h5', 'id')).toStrictEqual([
+      '_6-test-it',
+      'step-2-—-what-you-ll-run',
+      'cafe',
+      'cafe-1',
+      'own',
+    ])
+  })
+
+  it('takes a link to a heading as GitHub writes it', async () => {
+    expect.hasAssertions()
+
+    const root = await html('[1](#6-test-it) [2](#_6-test-it) [3](usage.md#a--b) [4](https://a.org/#6-c)')
+
+    expect(attributes(root, 'a', 'href')).toStrictEqual([
+      '#_6-test-it',
+      '#_6-test-it',
+      '/preview/docs/usage#a-b',
+      'https://a.org/#6-c',
+    ])
+  })
+
   it('of a file outside docs/ leaves the page its own heading', async () => {
     expect.hasAssertions()
 
