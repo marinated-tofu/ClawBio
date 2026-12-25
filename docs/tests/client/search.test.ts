@@ -18,7 +18,7 @@ const result = (name: string): { data: () => Promise<object> } => ({
 const find = vi.fn<(text: string) => Promise<{ results: object[] } | null>>()
 const index = { options: vi.fn<() => Promise<void>>().mockResolvedValue(), debouncedSearch: find }
 
-const PAGE = `<header class="top"><button class="search"></button></header><textarea></textarea>
+const PAGE = `<header class="top"><button class="search"></button></header>
   <dialog id="search"><input id="q"><button class="close" data-closes>Close</button><output class="status"></output>
   <div id="search-results"></div></dialog>`
 
@@ -76,12 +76,6 @@ describe('the search box', () => {
         press('K', { metaKey: true })
       },
     ],
-    [
-      '/',
-      (): void => {
-        press('/')
-      },
-    ],
   ])('opens at %s, again and again', async (_, way) => {
     expect.hasAssertions()
 
@@ -94,12 +88,12 @@ describe('the search box', () => {
     expect(dialog().open).toBe(true)
   })
 
-  it('stays closed at other keys, and at / while writing', async () => {
+  it('stays closed at a key alone: one key by itself must not do anything (WCAG 2.1.4)', async () => {
     expect.hasAssertions()
 
     await load(PAGE)
     press('k')
-    press('/', {}, get('textarea'))
+    press('/')
     press('x')
     await vi.dynamicImportSettled()
 
@@ -110,7 +104,7 @@ describe('the search box', () => {
     expect.hasAssertions()
 
     await load(PAGE)
-    await open(() => press('/'))
+    await open(() => press('k', { ctrlKey: true }))
     await type('one')
     const options = [...document.querySelectorAll<HTMLAnchorElement>('[role=option]')]
 
@@ -146,7 +140,7 @@ describe('the search box', () => {
 
     find.mockResolvedValue({ results: [result('One')].slice(0, count) })
     await load(PAGE)
-    await open(() => press('/'))
+    await open(() => press('k', { ctrlKey: true }))
     await type('x')
 
     expect(get('.status').textContent).toBe(text)
@@ -158,7 +152,7 @@ describe('the search box', () => {
     const data = vi.fn<() => Promise<object>>().mockResolvedValue({ meta: {}, sub_results: [section('B', '/a')] })
     find.mockResolvedValue({ results: [{ data }] })
     await load(PAGE)
-    await open(() => press('/'))
+    await open(() => press('k', { ctrlKey: true }))
     await type('b')
 
     expect(get('.title').textContent).toBe('B')
@@ -168,7 +162,7 @@ describe('the search box', () => {
     expect.hasAssertions()
 
     await load(PAGE)
-    await open(() => press('/'))
+    await open(() => press('k', { ctrlKey: true }))
     get('.status').click()
 
     expect(dialog().open).toBe(true)
@@ -177,7 +171,7 @@ describe('the search box', () => {
 
     expect(dialog().open).toBe(false)
 
-    await open(() => press('/'))
+    await open(() => press('k', { ctrlKey: true }))
     press('k', { ctrlKey: true })
     dialog().click()
 
@@ -189,7 +183,7 @@ describe('the search box', () => {
 
     sessionStorage.setItem('clawbio:search', 'last')
     await load(PAGE)
-    await open(() => press('/'))
+    await open(() => press('k', { ctrlKey: true }))
     await vi.waitFor(() => {
       expect(get('.status').textContent).toBe('2 pages found')
     })
@@ -204,7 +198,7 @@ describe('the search box', () => {
     expect.hasAssertions()
 
     await load(PAGE)
-    await open(() => press('/'))
+    await open(() => press('k', { ctrlKey: true }))
     find.mockResolvedValue(null)
     await type('two')
 
@@ -216,7 +210,7 @@ describe('the search box', () => {
 
     vi.doMock(PAGEFIND, () => ({ default: 1 }))
     await load(PAGE)
-    await open(() => press('/'))
+    await open(() => press('k', { ctrlKey: true }))
     await type('two')
 
     expect(get('.status').textContent).toMatch(/^The search did not load/u)

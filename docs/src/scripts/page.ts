@@ -116,9 +116,7 @@ function onClick(event: Event): void {
 function onKey(event: KeyboardEvent): void {
   const { key } = event
   const tab = around(event, '.tabs [role=tab]')
-  // A key pressed while writing is part of the text.
-  const isWriting = around(event, 'input, select, textarea, [contenteditable]') !== null
-  if (key.toLowerCase() === 'k' ? event.ctrlKey || event.metaKey : key === '/' && !isWriting) {
+  if (key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey)) {
     event.preventDefault()
     start(search)
   } else if (key === 'Escape') {
