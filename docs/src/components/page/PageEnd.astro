@@ -9,17 +9,21 @@ import { NEW_TAB, withBase } from '../links.ts'
 
 interface Props {
   page: PageInfo
+  /** Whether to show the pages before and after it: a page without the sidebar is not read in order. */
+  pager: boolean
 }
-const { address, source } = Astro.props.page
+const { page, pager } = Astro.props
+const { address, source } = page
 const { before, after } = around(address)
 const sides = [
   { className: 'before', word: 'Previous page', to: before },
   { className: 'after', word: 'Next page', to: after },
 ]
 const isDocs = address.startsWith('/docs/')
+const hasPager = pager && Boolean(before ?? after)
 ---
 
-{(isDocs || before || after) && (
+{(isDocs || hasPager) && (
   <footer class="page-end">
     {isDocs && (
       <a class="edit" href={`${GITHUB}/edit/main/${source}`} rel="noopener" target="_blank">
@@ -28,7 +32,7 @@ const isDocs = address.startsWith('/docs/')
         <span class="sr-only">{NEW_TAB}</span>
       </a>
     )}
-    {(before || after) && (
+    {hasPager && (
       <nav aria-label="Pager">
         {sides.map(
           ({ className, word, to }) =>

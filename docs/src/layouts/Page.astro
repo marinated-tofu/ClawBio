@@ -54,7 +54,7 @@ const heading = (section && named.find(({ level }) => level === 1)?.name) ?? tit
         <div class:list={['text', { prose: frame !== 'bare' }]} data-pagefind-body={search ? '' : undefined}>
           {markup(html)}
         </div>
-        {frame !== 'bare' && <PageEnd page={page} />}
+        {frame !== 'bare' && <PageEnd page={page} pager={section !== undefined} />}
       </main>
       {frame === 'doc' && outline.length > 0 && (
         <Outline outline={outline}>

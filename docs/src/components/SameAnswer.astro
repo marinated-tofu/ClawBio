@@ -62,6 +62,7 @@ const { medicines, labels, answers, total } = Astro.props
     display: table;
     width: 100%;
     margin: 0;
+    border: 0;
   }
 
   :global(.prose) tr {
@@ -70,6 +71,8 @@ const { medicines, labels, answers, total } = Astro.props
   }
 
   :global(.prose) .same-answer :is(th, td) {
+    padding: var(--cb-space-12) var(--cb-space-24);
+    border: 0;
     text-align: start;
     color: var(--cb-text);
     background: none;
