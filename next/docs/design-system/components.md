@@ -39,7 +39,7 @@ If the column header already says "Status", coloured text without the box is usu
 
 Collects short text. Always pair it with a visible label, and use the help text to explain the format before an error happens. Write an error as a fix, not a fault: "Sample IDs start with CB-" rather than "Invalid input". Change the sample ID to see the check.
 
-36px tall, `radius/md`, filled with `bg/muted`. Focus draws a 2px `focus/ring`.
+36px tall, `radius/md`, filled with `bg/muted`. Focus draws a 3px `focus/ring`.
 
 ## Switch and checkbox
 

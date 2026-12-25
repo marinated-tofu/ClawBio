@@ -1580,7 +1580,7 @@ The site's main button and its green bands have their own token, `--cb-action`, 
 | `status/danger/bg`  | `--cb-danger-soft` |  |  | Error background            |
 | `status/info/fg`    | `--cb-info`        |         |         | Information text and icons  |
 | `status/info/bg`    | `--cb-info-soft`   |    |    | Information background      |
-| `focus/ring`        | `--cb-focus`       |        |        | Focus outline, 2px          |
+| `focus/ring`        | `--cb-focus`       |        |        | Focus outline, 3px          |
 
 `status/success` is `--cb-tip` on `--cb-accent-soft`: the accent in the dark, and a deeper green in the light, so it stays apart from the warning for people who see red and green alike.
 
@@ -1594,7 +1594,7 @@ Raw values. Only the role tokens read them, as `--cb-palette-*`.
 
 - **One green job at a time.** Green marks a live state, a pass or the thing to do. Never use it for decoration.
 - **Status colours carry words.** A coloured tag always says what it means ("Passed", "Review"), so the meaning survives colour blindness and print.
-- **Contrast is WCAG 2.2 AAA.** Text is at least 7:1 on its ground, and 4.5:1 from 24px up. Icons, the edges of fields, chart marks and the focus ring are at least 3:1. `npm run test:cvd` checks the tokens and `npm run test:contrast` checks the pages.
+- **Contrast is WCAG 2.2 AAA.** Text is at least 7:1 on its ground, and 4.5:1 from 24px up. Icons, the edges of cards and fields, chart marks and the focus ring are at least 3:1, so a card shows on every ground. `npm run test:cvd` checks the tokens and `npm run test:contrast` checks the pages.
 - **Read tokens, never hex.** The copied hex values are for tools that cannot read a variable, such as a slide deck.
 
 ---
@@ -1638,7 +1638,7 @@ If the column header already says "Status", coloured text without the box is usu
 
 Collects short text. Always pair it with a visible label, and use the help text to explain the format before an error happens. Write an error as a fix, not a fault: "Sample IDs start with CB-" rather than "Invalid input". Change the sample ID to see the check.
 
-36px tall, `radius/md`, filled with `bg/muted`. Focus draws a 2px `focus/ring`.
+36px tall, `radius/md`, filled with `bg/muted`. Focus draws a 3px `focus/ring`.
 
 ## Switch and checkbox
 
