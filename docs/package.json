@@ -41,7 +41,6 @@
     "test:sweep": "node checks/sweep.ts",
     "test:consistency": "node checks/consistency.mts",
     "test:parity": "node checks/parity.mts",
-    "test:sidebar": "node checks/sidebar.mts",
     "test:files": "node checks/files.mts",
     "test:size": "node checks/size.ts",
     "test:guard": "node checks/guard.ts",
@@ -50,7 +49,7 @@
     "verify": "run-s -c verify:quick lint:eslint test",
     "verify:quick": "astro sync && run-p -lc format:check lint:oxlint lint:design lint:style lint:md lint:spell \"check:*\" typecheck",
     "check-all": "run-s -c verify build:quick test:output test:devtools",
-    "test:output": "run-p -lc --max-parallel 2 test:a11y test:a11y-visual test:contrast test:cvd test:e2e test:visual test:html test:links test:repo-links test:http test:sweep test:consistency test:parity test:sidebar test:files test:size test:guard"
+    "test:output": "run-p -lc --max-parallel 2 test:a11y test:a11y-visual test:contrast test:cvd test:e2e test:visual test:html test:links test:repo-links test:http test:sweep test:consistency test:parity test:files test:size test:guard"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",

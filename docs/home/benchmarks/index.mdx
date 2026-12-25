@@ -19,6 +19,7 @@ import {
   benchLabels,
   benchView,
   meta,
+  note,
   testLabels,
   tests,
 } from '../../src/data/benchmarks.ts'
@@ -50,7 +51,7 @@ Skills are tested by an [independent benchmark suite](https://github.com/biostoc
 
 <DataList client:visible={{ rootMargin: '600px' }} items={benchItems} labels={benchLabels} view={benchView} />
 
-{bench.note.replace(/\.$/u, '')}.
+{note}.
 
 Status legend: :badge[Clear]{.tip} at or above 75%, :badge[Watch]{.warning} active remediation, :badge[P1]{.info} medium priority fix, :badge[Infra]{.danger} harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench).
 

@@ -3,7 +3,7 @@
 import GitHub from '../../icons/github.svg'
 import Menu from '../../icons/menu.svg'
 import Search from '../../icons/search.svg'
-import { github } from '../../data/site-facts.ts'
+import { n } from '../../data/site-facts.ts'
 import { sectionOf, sections } from '../../nav.ts'
 import { GITHUB } from '../../site.ts'
 import { NEW_TAB, withBase } from '../links.ts'
@@ -12,7 +12,6 @@ import ThemeSwitch from './ThemeSwitch.astro'
 
 const { address } = Astro.props
 const here = sectionOf(address)
-const stars = github.stars.toLocaleString('en-GB')
 ---
 
 <header class="top">
@@ -44,7 +43,7 @@ const stars = github.stars.toLocaleString('en-GB')
     <a class="stars" href={GITHUB} rel="noopener" target="_blank">
       GitHub{' '}
       <span class="count">
-        {stars}
+        {n.stars}
         <span class="sr-only">{` stars${NEW_TAB}`}</span>
       </span>
     </a>

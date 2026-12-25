@@ -21,3 +21,6 @@ export function stored(store: 'localStorage' | 'sessionStorage', key: string, va
     return null
   }
 }
+
+/** Whether the reader asked for less motion. */
+export const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches

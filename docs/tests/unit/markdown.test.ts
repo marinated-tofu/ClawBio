@@ -138,13 +138,16 @@ describe('text', () => {
   it('takes a link to a heading as GitHub writes it', async () => {
     expect.hasAssertions()
 
-    const root = await html('[1](#6-test-it) [2](#_6-test-it) [3](usage.md#a--b) [4](https://a.org/#6-c)')
+    const root = await html(
+      '[1](#6-test-it) [2](#_6-test-it) [3](usage.md#a--b) [4](https://a.org/#6-c) [5](/a.pdf#page=2)',
+    )
 
     expect(attributes(root, 'a', 'href')).toStrictEqual([
       '#_6-test-it',
       '#_6-test-it',
       '/preview/docs/usage#a-b',
       'https://a.org/#6-c',
+      '/preview/a.pdf#page=2',
     ])
   })
 

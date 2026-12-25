@@ -30,10 +30,8 @@ describe('cards', () => {
       { title: 'A workshop', art: 'dna', note: '2026', text: 'Words.', links: [{ text: 'Go', href: '/docs/a' }] },
       { title: 'A skill', dino: DINOS[2], text: 'Words.', link: '/docs/skills/a' },
       { title: 'A person', crown: true, text: 'Words.', links: [{ text: 'In', href: 'https://a.org', main: true }] },
-      { title: 'You', open: true, text: 'Words.' },
     ]
     const root = await render(PixelCards, { cards, layout: 'portrait' })
-    const you = root.querySelector('.card:last-child')
 
     expect(texts(root, '.note')).toStrictEqual(['2026'])
     expect(attributes(root, 'h3 a, .links a', 'href')).toStrictEqual([
@@ -43,7 +41,6 @@ describe('cards', () => {
     ])
     expect(root.querySelectorAll('.crown')).toHaveLength(1)
     expect(root.querySelector('.main')?.getAttribute('target')).toBe('_blank')
-    expect(you?.classList.contains('open')).toBe(true)
   })
 
   it('show the lines of a command, or a row of tests with the failed ones last', async () => {

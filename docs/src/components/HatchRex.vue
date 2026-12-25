@@ -6,8 +6,10 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PixelRex from './PixelRex.vue'
 import { DINOS } from './community/dinos.ts'
 import { EGG, SHELL, SPOTS, standing } from './community/egg.ts'
+import { calm, stored } from '../scripts/dom.ts'
 import { INKS, visitor } from './community/guest.ts'
 import type { Guest, Ink } from './community/guest.ts'
+import { fill } from './links.ts'
 import './community/inks.css'
 
 const { labels } = defineProps<{
@@ -44,7 +46,7 @@ const state = ref<'egg' | 'cracking' | 'out'>('egg')
 const dino = computed(() => DINOS[kind.value] ?? DINOS[0])
 const box = computed(() => standing(dino.value.width, dino.value.height))
 const guest = computed((): Guest => ({ name: name.value.trim() || labels.someone, dino: dino.value, ink: ink.value }))
-const say = (text: string): string => text.replace('{name}', guest.value.name).replace('{kind}', guest.value.dino.name)
+const say = (text: string): string => fill(text, { name: guest.value.name, kind: guest.value.dino.name })
 let timer: ReturnType<typeof setTimeout> | undefined
 
 /** Puts the rex in the herd, and its name in the first message for Slack that the page suggests. */
@@ -56,14 +58,8 @@ function join(): void {
   }
 }
 function save(): void {
-  try {
-    localStorage.setItem(
-      STORE,
-      JSON.stringify({ name: name.value, kind: dino.value.name, ink: ink.value, out: state.value === 'out' }),
-    )
-  } catch {
-    // Storage is off: the rex lasts as long as the page.
-  }
+  const rex = { name: name.value, kind: dino.value.name, ink: ink.value, out: state.value === 'out' }
+  stored('localStorage', STORE, JSON.stringify(rex))
 }
 /** Another species or colour is another egg. */
 function pick(change: () => void): void {
@@ -81,12 +77,12 @@ function open(): void {
 function hatch(): void {
   if (state.value !== 'cracking') {
     state.value = 'cracking'
-    timer = setTimeout(open, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : CRACK)
+    timer = setTimeout(open, calm() ? 0 : CRACK)
   }
 }
 onMounted(() => {
   try {
-    const kept = JSON.parse(localStorage.getItem(STORE) ?? '{}') as Record<string, unknown>
+    const kept = JSON.parse(stored('localStorage', STORE) ?? '{}') as Record<string, unknown>
     const species = DINOS.findIndex((d) => d.name === kept['kind'])
     const colour = INKS.find((i) => i === kept['ink'])
     if (species !== -1 && colour !== undefined) {

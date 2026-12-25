@@ -5,7 +5,8 @@
 import { computed, onMounted, ref, watch, watchEffect } from 'vue'
 import DataCards from './DataCards.vue'
 import DataTable from './DataTable.vue'
-import { facetValues, fill, filterOptions, listState, sortItems } from './data-list.ts'
+import { facetValues, filterOptions, listState, sortItems } from './data-list.ts'
+import { fill } from './links.ts'
 import type { ListColumn, ListItem, ListLabels, ListSort, ListView } from './data-list.ts'
 
 const { items, labels, view } = defineProps<{

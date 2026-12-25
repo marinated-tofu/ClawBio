@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // A cell of DataList's table: the item's name as the row's heading, its badge, its tags or its text.
 import TagList from './TagList.vue'
-import { link } from './data-list.ts'
+import { withBase } from './links.ts'
 import type { ListColumn, ListItem } from './data-list.ts'
 
 const { item, column } = defineProps<{
@@ -14,7 +14,7 @@ const { item, column } = defineProps<{
 
 <template>
   <th v-if="column.key === 'title'" scope="row">
-    <a v-if="item.link" :href="link(item.link)">{{ item.title }}</a>
+    <a v-if="item.link" :href="withBase(item.link)">{{ item.title }}</a>
     <template v-else>{{ item.title }}</template>
   </th>
   <td v-else-if="column.key === 'badge'">

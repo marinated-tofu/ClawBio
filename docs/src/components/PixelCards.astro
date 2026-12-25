@@ -16,7 +16,7 @@ const { cards, layout } = Astro.props
 
 <div class:list={['cards', layout]}>
   {cards.map((card, i) => (
-    <article class:list={['card', `shade-${String(i % 4)}`, card.size, { open: card.open }]}>
+    <article class:list={['card', `shade-${String(i % 4)}`, card.size]}>
       <div class="art">
         <CardArt card={card} />
       </div>

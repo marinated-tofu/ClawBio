@@ -4,9 +4,11 @@
 // squares, its failures turn red, then fixes turn them green, up to today's run, where the tests that
 // still fail stay red. Under it each skill has its own row of squares: point at one, or choose it, to
 // find its tests in the rex. All words come from the page.
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { firstStates, rexCells } from './benchmarks/rex-cells.ts'
 import type { State } from './benchmarks/rex-cells.ts'
+import { calm } from '../scripts/dom.ts'
+import { onFirstSight } from './first-sight.ts'
 
 const { rows, first, date, labels } = defineProps<{
   /** A skill of the run: its tests, and how many passed. */
@@ -48,7 +50,6 @@ const run = computed(() =>
   early.value ? first : { date, pass: tests.value.filter((t) => !t.failed).length, total: tests.value.length },
 )
 let timer: ReturnType<typeof setTimeout> | undefined
-let observer: IntersectionObserver | undefined
 
 function stop(): void {
   clearTimeout(timer)
@@ -87,23 +88,17 @@ function choose(name: string): void {
 }
 
 const picture = useTemplateRef<HTMLElement>('picture')
-onMounted(() => {
-  if (picture.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          observer?.disconnect()
-          play()
-        }
-      },
-      { threshold: 0.5 },
-    )
-    observer.observe(picture.value)
-  }
-})
+onFirstSight(
+  picture,
+  () => {
+    if (!calm()) {
+      play()
+    }
+  },
+  0.5,
+)
 onBeforeUnmount(() => {
   clearTimeout(timer)
-  observer?.disconnect()
 })
 </script>
 

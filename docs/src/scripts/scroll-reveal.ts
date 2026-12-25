@@ -6,6 +6,8 @@
 // what is on the screen at the start, a page without scripts and everything further down stay visible.
 // Under reduced motion nothing happens at all.
 
+import { calm } from './dom.ts'
+
 const PARTS = '.cb-section > *'
 /** Lists of items that come in one by one. */
 const LISTS = '.cards, .same-answer, ul:not(.crowd), .features'
@@ -34,13 +36,12 @@ function pieces(root: ParentNode): Element[] {
   return found
 }
 
-/** Starts the reveals under `root`; returns what stops them and shows everything (nothing, under reduced motion). */
-export function revealOnScroll(root: ParentNode): (() => void) | undefined {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return undefined
+/** Starts the reveals under `root` (none, under reduced motion). */
+export function revealOnScroll(root: ParentNode): void {
+  if (calm()) {
+    return
   }
   const waiting = new Map<Element, Animation>()
-  const stop = new AbortController()
 
   const showing = new IntersectionObserver(
     (entries) => {
@@ -72,34 +73,23 @@ export function revealOnScroll(root: ParentNode): (() => void) | undefined {
     },
     { rootMargin: '0px 0px 50%' },
   )
-  const showAll = (): void => {
+  // The keyboard can reach a part at the window's very edge, and paper has no scrolling.
+  document.addEventListener('focusin', ({ target }) => {
+    for (const [part, run] of waiting) {
+      if (target instanceof Node && part.contains(target)) {
+        run.cancel()
+        waiting.delete(part)
+      }
+    }
+  })
+  addEventListener('beforeprint', () => {
     for (const run of waiting.values()) {
       run.cancel()
     }
     waiting.clear()
-  }
-  // The keyboard can reach a part at the window's very edge, and paper has no scrolling.
-  document.addEventListener(
-    'focusin',
-    ({ target }) => {
-      for (const [part, run] of waiting) {
-        if (target instanceof Node && part.contains(target)) {
-          run.cancel()
-          waiting.delete(part)
-        }
-      }
-    },
-    { signal: stop.signal },
-  )
-  addEventListener('beforeprint', showAll, { signal: stop.signal })
+  })
 
   for (const piece of pieces(root)) {
     near.observe(piece)
-  }
-  return () => {
-    stop.abort()
-    near.disconnect()
-    showing.disconnect()
-    showAll()
   }
 }

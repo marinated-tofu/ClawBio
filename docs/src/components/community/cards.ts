@@ -1,4 +1,4 @@
-// What a card of PixelCards.vue holds.
+// What a card of PixelCards.astro holds.
 import type { Dino } from './dinos.ts'
 import type { Link } from '../links.ts'
 import type { PixelArt } from '../home/pixel-art.ts'
@@ -21,6 +21,4 @@ export interface Card {
   tests?: { pass: number; total: number }
   /** A mosaic tile's size: twice as wide, or twice as wide and high. */
   size?: 'big' | 'wide'
-  /** A place still open: drawn as an outline. */
-  open?: boolean
 }

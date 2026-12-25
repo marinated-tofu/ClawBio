@@ -208,7 +208,8 @@ describe('what scrolls sideways', () => {
   it('takes the focus only while there is something to scroll, also in a part that comes alive later', async () => {
     expect.hasAssertions()
 
-    const resize = resizer()
+    const watched: Element[] = []
+    const resize = resizer(watched)
     await load('<div class="prose"><pre style="overflow: auto"><code></code></pre><astro-island></astro-island></div>')
     resize()
 
@@ -221,6 +222,8 @@ describe('what scrolls sideways', () => {
 
     expect(get('pre').getAttribute('tabindex')).toBe('0')
     expect(get('table').hasAttribute('tabindex')).toBe(false)
+    // The page's own code is watched once: itself and what is in it.
+    expect(watched.filter((el) => el === get('pre'))).toHaveLength(1)
   })
 })
 

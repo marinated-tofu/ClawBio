@@ -4,7 +4,7 @@
 import { computed, ref } from 'vue'
 import { DINOS } from './events/dinos.ts'
 import type { DinoName } from './events/dinos.ts'
-import { linkTo, newTab, withBase } from './links.ts'
+import { fill, linkTo, newTab, withBase } from './links.ts'
 import type { PastEvent, WallLabels } from './events/types.ts'
 
 const { events, labels } = defineProps<{
@@ -30,7 +30,7 @@ const drawing = (id: DinoName): { viewBox: string; preserveAspectRatio: string }
   viewBox: `0 0 ${String(DINOS[id].width)} ${String(DINOS[id].height)}`,
   preserveAspectRatio: 'xMaxYMax meet',
 })
-const guests = (n: number): string => labels.guests.replace('{count}', n.toLocaleString('en-GB'))
+const guests = (n: number): string => fill(labels.guests, { count: n.toLocaleString('en-GB') })
 </script>
 
 <template>

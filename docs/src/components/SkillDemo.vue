@@ -4,7 +4,7 @@
 // the page's front matter, its words from demo-words.json.
 import { computed, useId, useTemplateRef } from 'vue'
 import type { VNode } from 'vue'
-import { fill } from './data-list.ts'
+import { fill } from './links.ts'
 import { HEIGHT, WIDTH } from './skills/draw.ts'
 import { lengthOf, momentAt } from './skills/timeline.ts'
 import type { Demo } from './skills/timeline.ts'

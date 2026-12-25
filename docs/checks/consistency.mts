@@ -18,7 +18,7 @@
 //   python         a "Python 3.x or newer" requirement in prose matches pyproject.toml.
 //   images         every content image has alt text, a width and a height.
 //   emoji          no emoji in menus, the footer or buttons, except the 🦖 mark.
-//   chrome         every page but the landing page, the Events and Benchmarks pages and the decks has the sidebar;
+//   chrome         every page but the landing page, the Events, Benchmarks and community pages and the decks has the sidebar;
 //                  root pages use the shared footer only.
 //   lang           a page whose prose is Spanish says so (<html lang="es">).
 //   descriptions   every page has its own meta description.
@@ -374,9 +374,9 @@ for (const { page, html } of pages) {
       add('chrome', page, 'the page has its own footer (use the shared one)')
     }
   }
-  // Every page has the sidebar, except the landing page, the Events and Benchmarks pages and the two workshop decks (full-screen slides).
+  // Every page has the sidebar, except the Events, Benchmarks and community pages (full-width bands), the landing page and the two workshop decks (full-screen slides).
   if (
-    !/^(?:index|(?:benchmarks|events)\/index|workshop-(?:gwas-)?slides\/index)\.html$/u.test(page) &&
+    !/^(?:index|(?:benchmarks|events|docs\/community)\/index|workshop-(?:gwas-)?slides\/index)\.html$/u.test(page) &&
     doc.querySelector('.sidebar') === null
   ) {
     add('chrome', page, 'no sidebar')

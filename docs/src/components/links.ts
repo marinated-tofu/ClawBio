@@ -1,4 +1,5 @@
 // Where a link opens: another website and a slide deck in a new tab, a page of the site in the same one.
+// And the words of a label.
 
 /** An address on this site ("/docs/usage"), under the folder that the site is served from; any other as it is. */
 export const withBase = (url: string): string =>
@@ -26,3 +27,7 @@ export const linkTo = (href: string): { href: string; target?: string; rel?: str
 
 /** What such a link says after its text: nothing for a page of the site. */
 export const newTab = (href: string): string => (isNewTab(href) ? NEW_TAB : '')
+
+/** `text` with each {key} replaced by its value. */
+export const fill = (text: string, values: Record<string, string | number>): string =>
+  text.replaceAll(/\{(\w+)\}/gu, (m, k: string) => String(values[k] ?? m))

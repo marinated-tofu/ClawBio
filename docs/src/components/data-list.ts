@@ -1,8 +1,7 @@
 // DataList.vue's types and pure helpers: what an item, a column and a filter are, and how the list
-// fills its labels, reads an item's filter values, builds filter options and sorts.
+// reads an item's filter values, builds filter options and sorts.
 
 import { shallowRef } from 'vue'
-import { withBase } from './links.ts'
 
 type BadgeType = 'tip' | 'info' | 'warning' | 'danger'
 
@@ -85,13 +84,6 @@ export interface ListView {
   filters?: ListFilter[]
   columns?: ListColumn[]
 }
-
-/** An item's address: a site path with the site's base, or a full URL as it is. */
-export const link = (to: string): string => (/^https?:/u.test(to) ? to : withBase(to))
-
-/** `text` with each {key} replaced by its value. */
-export const fill = (text: string, values: Record<string, string | number>): string =>
-  text.replaceAll(/\{(\w+)\}/gu, (m, k: string) => String(values[k] ?? m))
 
 /** An item's values for one filter (none, one or several). */
 export function facetValues(item: ListItem, key: string): string[] {

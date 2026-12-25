@@ -2,6 +2,7 @@
 // with the run's end on show; under reduced motion it stays there until the reader moves it.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
+import { calm } from '../../scripts/dom.ts'
 
 interface Player {
   time: Ref<number>
@@ -27,7 +28,7 @@ export function usePlayer(length: () => number, stage: Readonly<Ref<HTMLElement 
     last = now
   }
   onMounted(() => {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!calm()) {
       replay()
     }
     seen = new IntersectionObserver((entries) => {

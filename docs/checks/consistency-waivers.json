@@ -350,13 +350,6 @@
       "reason": "The events' own names, as Luma lists them."
     },
     {
-      "rule": "chrome",
-      "page": "^docs/community/index\\.html$",
-      "detail": "^no sidebar$",
-      "owner": "main",
-      "reason": "The community landing page is laid out in full-width bands with the top bar only, as the landing page is (checks/sidebar.mts lists it)."
-    },
-    {
       "rule": "headings",
       "page": "^docs/community/index\\.html$",
       "detail": "^(?:<title> \"Community \\| ClawBio\" is not |title case: \"Clinical Trial Finder\")",

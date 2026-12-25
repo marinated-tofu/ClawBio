@@ -2,9 +2,11 @@
 // The commit race: the top contributors run side by side, all at one speed, and each stops where
 // their commits run out. It starts when it scrolls into view. Under reduced motion they stand at
 // their finish. All words come from the page's Markdown.
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { useTemplateRef } from 'vue'
 import PixelRex from './PixelRex.vue'
-import { NEW_TAB } from './links.ts'
+import { calm } from '../scripts/dom.ts'
+import { onFirstSight } from './first-sight.ts'
+import { NEW_TAB, fill } from './links.ts'
 import type { Person } from './home/people.ts'
 
 const { people, labels } = defineProps<{
@@ -16,13 +18,12 @@ const { people, labels } = defineProps<{
 
 const list = useTemplateRef<HTMLElement>('list')
 const runners = useTemplateRef<HTMLElement[]>('runners')
-let seen: IntersectionObserver | undefined
 
 const count = (p: Person): string => p.commits.toLocaleString('en-GB')
 
 function race(): void {
   const most = people[0]?.commits ?? 1
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const still = calm()
   for (const [i, el] of (runners.value ?? []).entries()) {
     const share = (people[i]?.commits ?? 0) / most
     const finish = `calc(${String(share * 100)}% - ${String(share * el.offsetWidth)}px)`
@@ -39,23 +40,7 @@ function race(): void {
     }
   }
 }
-onMounted(() => {
-  seen = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        seen?.disconnect()
-        race()
-      }
-    },
-    { threshold: 0.4 },
-  )
-  if (list.value) {
-    seen.observe(list.value)
-  }
-})
-onBeforeUnmount(() => {
-  seen?.disconnect()
-})
+onFirstSight(list, race, 0.4)
 </script>
 
 <template>
@@ -71,7 +56,7 @@ onBeforeUnmount(() => {
           <span ref="runners" class="runner"><PixelRex :crown="p.role !== undefined" /></span>
         </span>
         <span class="count" aria-hidden="true">{{ count(p) }}</span>
-        <span class="sr-only">{{ labels.commits.replace('{count}', count(p)) }}</span>
+        <span class="sr-only">{{ fill(labels.commits, { count: count(p) }) }}</span>
       </li>
     </ol>
     <button type="button" @click="race">{{ labels.again }}</button>

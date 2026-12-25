@@ -2,6 +2,7 @@
 // page is scrolled, an event is chosen, or the year plays by itself.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
+import { calm } from '../../scripts/dom.ts'
 import { withBase } from '../links.ts'
 import type { SpotName } from './london.ts'
 import type { CityName } from './map.ts'
@@ -43,14 +44,10 @@ const WAY = 0.7
 /** How long after the last scroll the rex stops stepping (ms). */
 const SETTLE = 180
 
-const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches
-
 export function useYear(events: () => readonly Event[], { trail, stage, buttons }: Parts): Year {
   const at = ref(0)
   const playing = ref(false)
-  /** The rex is stepping. */
   const moving = ref(false)
-  /** The event was reached by scrolling, which a screen reader should not read out. */
   const scrolled = ref(false)
 
   /** Where the rex is during an event: at an online one, still at the last place it went to. */
@@ -64,7 +61,6 @@ export function useYear(events: () => readonly Event[], { trail, stage, buttons 
   const start: Place = { city: placeOf(0).city }
   let here = start
   const rex = ref(pose(start, start, 0))
-  /** How much of the year has passed, 0 to 1. */
   const passed = ref(0)
   let frame = 0
   let drawing = 0

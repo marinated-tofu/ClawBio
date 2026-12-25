@@ -1,4 +1,4 @@
-// A skill as the graphs show it (SkillGraph.vue, SkillNeighbours.vue), and where the big graph
+// A skill as the graphs show it (SkillGraph.vue, SkillNeighbours.astro), and where the big graph
 // draws each one toward.
 import type { Size } from './force.ts'
 

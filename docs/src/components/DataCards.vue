@@ -2,7 +2,7 @@
 // DataList's cards: an item's name, badge, description and tags, and the link to its page.
 import TagList from './TagList.vue'
 import { QuotedText } from './quotes.ts'
-import { fill, link } from './data-list.ts'
+import { fill, withBase } from './links.ts'
 import type { ListItem, ListLabels } from './data-list.ts'
 
 const { items, labels } = defineProps<{
@@ -43,7 +43,7 @@ const hasFacts = (item: ListItem): boolean => item.badge !== undefined || (item.
         </span>
       </div>
       <p v-if="i.link && labels.read" class="detail">
-        <a :href="link(i.link)">{{ fill(labels.read, { name: i.title }) }}</a>
+        <a :href="withBase(i.link)">{{ fill(labels.read, { name: i.title }) }}</a>
       </p>
     </li>
   </ul>

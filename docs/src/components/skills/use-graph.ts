@@ -1,6 +1,8 @@
 // The skill graph's moving parts: where every dot is, dragging one, and playing the layout again.
-import { onBeforeUnmount, onMounted, shallowRef, triggerRef, watch } from 'vue'
+import { onBeforeUnmount, shallowRef, triggerRef, watch } from 'vue'
 import type { Ref, ShallowRef } from 'vue'
+import { calm } from '../../scripts/dom.ts'
+import { onFirstSight } from '../first-sight.ts'
 import { bodyAt, step } from './force.ts'
 import type { Body, Size } from './force.ts'
 import type { Layout } from './graph-data.ts'
@@ -42,7 +44,6 @@ export function useGraph(
   let heat = 0
   let held: Body | undefined
   let frame = 0
-  let seen: IntersectionObserver | undefined
 
   const tick = (): void => {
     if (heat > SETTLED || held) {
@@ -58,7 +59,7 @@ export function useGraph(
     frame = requestAnimationFrame(tick)
   }
   const replay = (): void => {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!calm()) {
       bodies.value = start(layout(size.value).places, size.value)
       warm(1)
     }
@@ -93,20 +94,9 @@ export function useGraph(
     heat = 0
     bodies.value = settle(layout(to), to)
   })
-  onMounted(() => {
-    seen = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        seen?.disconnect()
-        replay()
-      }
-    })
-    if (svg.value) {
-      seen.observe(svg.value)
-    }
-  })
+  onFirstSight(svg, replay)
   onBeforeUnmount(() => {
     cancelAnimationFrame(frame)
-    seen?.disconnect()
   })
   return { links, near, bodies, replay, grab }
 }

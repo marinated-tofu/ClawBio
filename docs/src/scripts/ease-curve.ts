@@ -1,4 +1,4 @@
-import { start } from './dom.ts'
+import { calm, start } from './dom.ts'
 
 const PLAY_MS = 600
 
@@ -11,7 +11,7 @@ function playCurves(): void {
       button.querySelector('i')?.animate(
         { insetInlineStart: isAcross ? ['0%', '70%'] : ['70%', '0%'] },
         {
-          duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : PLAY_MS,
+          duration: calm() ? 0 : PLAY_MS,
           easing: button.value,
           fill: 'forwards',
         },

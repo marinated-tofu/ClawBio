@@ -3,6 +3,7 @@
 // box that types out what someone might ask and names the skill that answers. The box is an
 // illustration, not a form: its one button, from the page, copies the prompt that sets ClawBio up.
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { fill } from './links.ts'
 import { startHelix } from './home/helix.ts'
 import { PauseButton, paused } from './home/motion.ts'
 import { useTyping } from './home/use-typing.ts'
@@ -21,7 +22,7 @@ defineSlots<{ default: () => unknown; copy: () => unknown; actions: () => unknow
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const stage = useTemplateRef<HTMLElement>('stage')
 const { example, typed, answered, turn } = useTyping(() => examples)
-const where = computed(() => labels.where.replace('{agent}', agents[turn.value % agents.length] ?? ''))
+const where = computed(() => fill(labels.where, { agent: agents[turn.value % agents.length] ?? '' }))
 let stop: (() => void) | null = null
 let timer: ReturnType<typeof setTimeout> | undefined
 onMounted(() => {

@@ -3,6 +3,7 @@
 // is playing is underneath, with what to copy. The steps are the numbered list in the slot (Markdown), so
 // the words and the code blocks stay on the page; `starts` says when each one begins, in seconds.
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { calm } from '../scripts/dom.ts'
 import { withBase } from './links.ts'
 
 const { name, starts } = defineProps<{
@@ -100,7 +101,7 @@ onMounted(() => {
   headings.value = items().map((li) => li.firstElementChild?.textContent ?? '')
   showStep()
   canFill.value = document.fullscreenEnabled
-  held = matchMedia('(prefers-reduced-motion: reduce)').matches
+  held = calm()
   seen = new IntersectionObserver(async (entries) => {
     if (!entries.some((e) => e.isIntersecting)) {
       video.value?.pause()

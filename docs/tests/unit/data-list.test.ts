@@ -1,6 +1,7 @@
 // The list's helpers (data-list.ts): a filter's options, a cell's text and the order of the rows.
 import { describe, expect, it } from 'vitest'
-import { cellText, facetValues, fill, filterOptions, sortItems } from '../../src/components/data-list.ts'
+import { cellText, facetValues, filterOptions, sortItems } from '../../src/components/data-list.ts'
+import { fill } from '../../src/components/links.ts'
 import type { ListItem } from '../../src/components/data-list.ts'
 
 const items: ListItem[] = [
@@ -15,6 +16,7 @@ const ids = (list: ListItem[]): string => list.map((i) => i.id).join('')
 describe('data list', () => {
   it('fills the labels, and leaves a key it does not know', () => {
     expect(fill('{shown} of {total}', { shown: 2 })).toBe('2 of {total}')
+    expect(fill('{name}, {count}', { name: '$& {count}', count: 2 })).toBe('$& {count}, 2')
   })
 
   it("reads an item's values for a filter: none, one or several", () => {

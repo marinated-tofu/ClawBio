@@ -7,7 +7,8 @@
 // can join as the `guest`. All words come from the page's Markdown.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import PixelRex from './PixelRex.vue'
-import { NEW_TAB } from './links.ts'
+import { calm } from '../scripts/dom.ts'
+import { NEW_TAB, fill } from './links.ts'
 import { startHerd } from './home/herd.ts'
 import { PauseButton, paused } from './home/motion.ts'
 import type { Herd } from './home/herd.ts'
@@ -39,8 +40,7 @@ const slots = defineSlots<{ default?: () => unknown }>()
 /** The smallest rex starts at one commit; each size after it at this many. */
 const SIZES = [2, 6, 21, 51, 501]
 const sizeOf = (commits: number): string => `size-${String(SIZES.filter((s) => commits >= s).length)}`
-const say = (p: Person): string =>
-  labels.rex.replace('{name}', p.login).replace('{count}', p.commits.toLocaleString('en-GB'))
+const say = (p: Person): string => fill(labels.rex, { name: p.login, count: p.commits.toLocaleString('en-GB') })
 
 const pen = useTemplateRef<HTMLElement>('pen')
 const snack = useTemplateRef<SVGSVGElement>('snack')
@@ -57,7 +57,7 @@ const evolved = ref(new Set<number>())
 const met = computed(() => people[chosen.value])
 const greeting = computed(() =>
   guest.value && chosen.value === people.length
-    ? (labels.guest ?? '').replace('{name}', guest.value.name).replace('{kind}', guest.value.dino.name)
+    ? fill(labels.guest ?? '', { name: guest.value.name, kind: guest.value.dino.name })
     : undefined,
 )
 let herd: Herd | undefined
@@ -67,7 +67,7 @@ function meet(index: number, eating = false): void {
   feast.value = false
   ate.value = eating
   const body = (rexes.value?.[index] ?? visitor.value)?.firstElementChild
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!calm()) {
     body?.animate([{ translate: '0 0' }, { translate: '0 -34%' }, { translate: '0 0' }], { duration: 420 })
   }
 }

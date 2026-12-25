@@ -11,6 +11,8 @@ export const { baseline } = bench
 export const first = { date: siteDate(baseline.date), pass: baseline.pass, total: baseline.total }
 
 export const headline = `${String(passing.pass)} / ${String(passing.total)} tests passing (${passing.rate}%)`
+/** What changed since the run before, without its full stop. A new run has no such note until someone writes it. */
+export const note = bench.note === '' ? 'Every skill of this run is in the list' : bench.note.replace(/\.$/u, '')
 /** The run's facts, as cards. */
 export const meta = [
   { title: bench.date, details: 'Last Run' },

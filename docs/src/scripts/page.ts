@@ -136,8 +136,8 @@ function onKey(event: KeyboardEvent): void {
 }
 
 /** Code and tables that scroll sideways are a stop of the Tab key only while they have something to scroll to. */
-function scrollers(): void {
-  for (const scroller of document.querySelectorAll(':is(.prose, .cb-deck) :is(pre, table), [data-scroller]')) {
+function scrollers(root: ParentNode): void {
+  for (const scroller of root.querySelectorAll(':is(.prose, .cb-deck) :is(pre, table), [data-scroller]')) {
     const sizes = new ResizeObserver(() => {
       const isLarger = scroller.scrollWidth > scroller.clientWidth || scroller.scrollHeight > scroller.clientHeight
       const canScroll = isLarger && getComputedStyle(scroller).overflowX !== 'visible'
@@ -154,8 +154,17 @@ document.addEventListener('click', onClick)
 document.addEventListener('keydown', onKey)
 markTheme()
 outline()
-scrollers()
-document.addEventListener('astro:hydrate', scrollers, true)
+scrollers(document)
+// A live part writes its own anew.
+document.addEventListener(
+  'astro:hydrate',
+  ({ target }) => {
+    if (target instanceof Element) {
+      scrollers(target)
+    }
+  },
+  true,
+)
 
 // The landing-style pages' parts rise in as the page scrolls.
 if (document.querySelector('.cb-section')) {

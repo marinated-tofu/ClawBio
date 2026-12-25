@@ -1,13 +1,16 @@
 // Runs the scripts of src/scripts/ on a small page, and stands in for what happy-dom lacks.
 import { vi } from 'vitest'
 
-/** Tells every ResizeObserver when what it returns is called. */
-export function resizer(): () => void {
+/** Tells every ResizeObserver when what it returns is called; `watched` gets what they watch. */
+export function resizer(watched: Element[] = []): () => void {
   const watching: (() => void)[] = []
+  const observe = (el: Element): void => {
+    watched.push(el)
+  }
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      public observe = vi.fn<() => void>()
+      public observe = observe
       public constructor(report: () => void) {
         watching.push(report)
       }

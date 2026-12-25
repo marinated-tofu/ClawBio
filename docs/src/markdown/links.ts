@@ -109,8 +109,8 @@ export const elementsOf = (): HastPluginDefinition => {
           return
         }
         const link = resolve(href, fileOf(ctx.fileURL))
-        // A link written for GitHub, whose ids for headings differ a little, works here too.
-        const to = /^[#/]/u.test(link) ? link.replace(/(?<=#).+/u, idOf) : link
+        // A link written for GitHub, whose ids for headings differ a little, works here too (`#page=2` of a PDF is no heading).
+        const to = /^[#/]/u.test(link) ? link.replace(/(?<=#)[^=]+$/u, idOf) : link
         ctx.setProperty(node, 'href', to.startsWith('/') ? BASE + to.slice(1) : to || null)
         if (isNewTab(to)) {
           ctx.setProperty(node, 'target', '_blank')

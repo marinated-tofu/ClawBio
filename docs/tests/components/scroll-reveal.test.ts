@@ -92,8 +92,8 @@ describe('scroll reveal', () => {
     expect(runs.size).toBe(0)
   })
 
-  it('shows a waiting part when the keyboard reaches it, and all of them for paper or at the end', () => {
-    const stop = revealOnScroll(document)
+  it('shows a waiting part when the keyboard reaches it, and all of them for paper', () => {
+    revealOnScroll(document)
     report(0, all('h2, section > p, .cards > a'))
     document.querySelector('a')?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
 
@@ -102,17 +102,13 @@ describe('scroll reveal', () => {
     dispatchEvent(new Event('beforeprint'))
 
     expect([...runs.values()].every((r) => r.state === 'cancelled')).toBe(true)
-
-    report(0, all('h2'))
-    stop?.()
-
-    expect(runs.get(document.querySelector('h2') as Element)?.state).toBe('cancelled')
   })
 
   it('does nothing under reduced motion', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
 
-    expect(revealOnScroll(document)).toBeUndefined()
+    revealOnScroll(document)
+
     expect(watched).toHaveLength(0)
   })
 })

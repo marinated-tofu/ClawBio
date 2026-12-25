@@ -98,15 +98,6 @@
   color: var(--cb-rex-deep);
 }
 
-.cards .card.open {
-  border: var(--cb-border-width-2) dashed var(--cb-accent);
-  background: var(--cb-accent-soft);
-}
-
-.cards .card.open .art {
-  color: var(--cb-accent-line);
-}
-
 .cards.poster .card:nth-child(3n + 2) .art {
   color: var(--cb-on-action);
   background: var(--cb-action);

@@ -1,7 +1,12 @@
 // The cards of the landing page (home/index.mdx), and its library in one sentence.
 import type { Card } from '../components/community/cards.ts'
-import { benchDate, benchRows, formatCount, n, passing } from './site-facts.ts'
+import { bench, benchDate, benchRows, formatCount, n, passing } from './site-facts.ts'
 import { skills, towers } from './skills.ts'
+
+/** What a run's data cannot say by itself, for as long as its row says so: a new run has no such status. */
+const regressed = bench.rows.some(({ skill, status }) => skill === 'nutrigx-advisor' && status === 'regressed')
+  ? ' nutrigx-advisor regressed from 10/10 to 0/10.'
+  : ''
 
 export const open = [
   {
@@ -14,7 +19,7 @@ export const open = [
   { title: 'Modular', text: 'Each skill is a self-contained directory.', art: 'folder' },
   {
     title: `${String(passing.pass)} of ${String(passing.total)} public tests pass`,
-    text: `${benchDate}, ${String(benchRows)} of ${n.skills} skills. nutrigx-advisor regressed from 10/10 to 0/10.`,
+    text: `${benchDate}, ${String(benchRows)} of ${n.skills} skills.${regressed}`,
     tests: passing,
     size: 'wide',
     links: [{ text: 'View leaderboard', href: '/benchmarks/' }],
