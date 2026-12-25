@@ -98,7 +98,7 @@ Collects short text. Always pair it with a visible label, and use the help text 
 
 <DesignSample :sample="field" />
 
-36px tall, `radius/md`, filled with `bg/muted`. Focus draws a 2px `focus/ring`.
+36px tall, `radius/md`, filled with `bg/muted`. Focus draws a 3px `focus/ring`.
 
 ## Switch and checkbox
 

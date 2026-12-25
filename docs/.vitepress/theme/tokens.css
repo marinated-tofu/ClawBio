@@ -12,7 +12,8 @@
  *    another role (var(--cb-role)) where two roles share a colour on purpose.
  *
  * The look is the 2026 redesign: near-black and white grounds, one green, square corners (2px),
- * Geist for headings, Inter for text and Geist Mono for code. Each colour pair meets WCAG 2.2 AA.
+ * Geist for headings, Inter for text and Geist Mono for code. Text meets WCAG 2.2 AAA (7:1, large text 4.5:1).
+ * Borders and pictures reach 3:1 on every ground, though the rules exempt most of them.
  *
  * Every page, the ported clawbio.ai pages included, reads the same roles in both schemes.
  *
@@ -30,18 +31,17 @@
   --cb-palette-white: #fff;
   --cb-palette-gray-50: #f8f8f8;
   --cb-palette-gray-75: #f7f7f7;
-  --cb-palette-gray-100: #eee;
-  --cb-palette-gray-200: #e7e7e7;
-  --cb-palette-gray-250: #d4d4d4;
+  --cb-palette-gray-100: #e6e6e6;
+  --cb-palette-gray-200: #dcdcdc;
+  --cb-palette-gray-250: #bdbdbd;
   --cb-palette-gray-300: #cacaca;
-  --cb-palette-gray-400: #aaa;
-  --cb-palette-gray-500: #7f7f7f;
-  --cb-palette-gray-600: #6b6b6b;
-  --cb-palette-gray-650: #484848;
+  --cb-palette-gray-400: #8a8a8a;
+  --cb-palette-gray-500: #828282;
+  --cb-palette-gray-600: #6d6d6d;
+  --cb-palette-gray-650: #404040;
   --cb-palette-gray-800: #2b2b2b;
   --cb-palette-gray-850: #1f1f1f;
-  --cb-palette-gray-900: #141414;
-  --cb-palette-gray-925: #0f0f0f;
+  --cb-palette-gray-900: #161616;
   --cb-palette-gray-950: #0a0a0a;
   --cb-palette-gray-975: #060606;
 
@@ -52,25 +52,25 @@
   --cb-palette-green-300: #78e292;
   --cb-palette-green-400: #48d373;
   --cb-palette-green-550: #22a853;
-  --cb-palette-green-600: #139948;
+  --cb-palette-green-600: #0f8f41;
   --cb-palette-green-700: #137738;
-  --cb-palette-green-900: #115629;
-  --cb-palette-green-925: #114527;
+  --cb-palette-green-900: #0f4e25;
+  --cb-palette-green-925: #06371f;
   --cb-palette-green-950: #06210d;
 
   /* status hues: amber (warning, intermediate), rose (danger, advanced), blue (info) */
   --cb-palette-amber-100: #fdf0d2;
-  --cb-palette-amber-400: #daa618;
+  --cb-palette-amber-400: #ffd433;
   --cb-palette-amber-600: #b87300;
-  --cb-palette-amber-700: #6f4506;
+  --cb-palette-amber-700: #614100;
   --cb-palette-amber-950: #2a1d05;
   --cb-palette-rose-100: #fde8ed;
-  --cb-palette-rose-400: #ff759f;
-  --cb-palette-rose-700: #9e0042;
+  --cb-palette-rose-400: #ff85a3;
+  --cb-palette-rose-700: #910841;
   --cb-palette-rose-950: #2c0b14;
   --cb-palette-blue-100: #e2f1fb;
   --cb-palette-blue-400: #7cc4f0;
-  --cb-palette-blue-700: #065379;
+  --cb-palette-blue-700: #064674;
   --cb-palette-blue-950: #06202f;
 
   /* the skill themes' other hues (400 on dark, 700 on light), and a tissue stain's two pinks */
@@ -238,7 +238,7 @@
   --cb-search-min: 8rem; /* the search box's label, so the box reads as a field */
   --cb-target-min: 24px; /* WCAG 2.2 target size (minimum) */
   --cb-control-height: 44px;
-  --cb-focus-width: 2px;
+  --cb-focus-width: 3px; /* 2px is the least (2.4.13), and a ring may cross a border */
   --cb-focus-offset: 2px;
   --cb-page-max: 1440px;
   --cb-viewport-height: 100dvh;
@@ -316,8 +316,8 @@
   --cb-bg-3: var(--cb-palette-gray-200);
   --cb-panel: var(--cb-bg-2);
   --cb-bg-code: var(--cb-bg-2);
-  --cb-border: var(--cb-palette-gray-250);
-  --cb-border-strong: var(--cb-palette-gray-500);
+  --cb-border: var(--cb-palette-gray-500);
+  --cb-border-strong: var(--cb-palette-gray-600);
   --cb-svg-bg: var(--cb-bg-2);
   --cb-text: var(--cb-palette-gray-950);
   --cb-text-body: var(--cb-palette-gray-800);
@@ -337,14 +337,14 @@
   --cb-link-hover: var(--cb-accent-hover);
   --cb-focus: var(--cb-accent);
   --cb-nav-bg: var(--cb-bg);
-  --cb-input-border: var(--cb-palette-gray-600);
+  --cb-input-border: var(--cb-border-strong);
 
   /* on the dark veil over the page beside the open sidebar, in both modes */
   --cb-on-backdrop: var(--cb-bg-2);
 
   /* what is switched off or not chosen: a shape's fill, and how strong it is */
   --cb-idle: var(--cb-border-strong);
-  --cb-dim: 0.75;
+  --cb-dim: 0.9;
 
   /* status (alerts, benchmark pills) */
   --cb-tip: var(--cb-accent-hover);
@@ -404,22 +404,22 @@
 /* ---------- 3. roles: dark (the default) ---------- */
 .dark {
   --cb-bg: var(--cb-palette-gray-950);
-  --cb-bg-alt: var(--cb-palette-gray-925);
-  --cb-bg-2: var(--cb-palette-gray-900);
-  --cb-bg-3: var(--cb-palette-gray-850);
+  --cb-bg-alt: var(--cb-palette-gray-900);
+  --cb-bg-2: var(--cb-palette-gray-850);
+  --cb-bg-3: var(--cb-palette-gray-800);
   --cb-panel: var(--cb-bg);
   --cb-bg-code: var(--cb-palette-gray-975);
-  --cb-border: var(--cb-palette-gray-800);
-  --cb-border-strong: var(--cb-palette-gray-600);
+  --cb-border: var(--cb-palette-gray-600);
+  --cb-border-strong: var(--cb-palette-gray-400);
   --cb-svg-bg: var(--cb-palette-gray-50);
   --cb-text: var(--cb-svg-bg);
   --cb-text-body: var(--cb-palette-gray-300);
-  --cb-text-muted: var(--cb-palette-gray-400);
+  --cb-text-muted: var(--cb-palette-gray-250);
   --cb-accent: var(--cb-palette-green-400);
   --cb-accent-large: var(--cb-accent); /* large text, which needs less contrast */
   --cb-accent-hover: var(--cb-palette-green-300);
   --cb-accent-soft: var(--cb-palette-green-950);
-  --cb-accent-line: var(--cb-palette-green-900);
+  --cb-accent-line: var(--cb-palette-green-700);
   --cb-on-accent: var(--cb-bg-code);
 
   /* what to press, and the bands that ask for it */
@@ -430,12 +430,12 @@
   --cb-link-hover: var(--cb-accent-hover);
   --cb-focus: var(--cb-accent);
   --cb-nav-bg: var(--cb-bg);
-  --cb-input-border: var(--cb-palette-gray-500);
+  --cb-input-border: var(--cb-border-strong);
   --cb-on-backdrop: var(--cb-text);
 
   /* what is switched off or not chosen */
   --cb-idle: var(--cb-border-strong);
-  --cb-dim: 0.65;
+  --cb-dim: 0.85;
 
   /* status */
   --cb-tip: var(--cb-accent);
@@ -452,7 +452,7 @@
 
   /* the pictures' green (rexes, icons, squares), the helix's inks from faint to strong, and the other rexes */
   --cb-helix-1: var(--cb-accent-line);
-  --cb-helix-2: var(--cb-palette-green-700);
+  --cb-helix-2: var(--cb-palette-green-600);
   --cb-art: var(--cb-accent);
   --cb-helix-4: var(--cb-palette-green-200);
   --cb-helix-5: var(--cb-palette-green-50);

@@ -695,10 +695,11 @@ q {
 }
 
 .vp-code-group .tabs input:focus-visible + label,
-/* drawn inside, where a ring outside would be cut off: 3px, so it is as large as 2px outside (2.4.13) */
-:is(.VPBackdrop button, .VPFlyout > button, .VPNavBar .title, .VPNavBarMenuLink, .VPNavBarSearchButton, .hamburger, .VPLocalNav :is(button, a), .plugin-tabs--tab, .outline-link, pre, table, ul):focus-visible {
+/* drawn inside, where a ring outside would be cut off: 3px, so it is as large as 2px outside (2.4.13), and
+   clear of a 1px border */
+:is(.VPBackdrop button, .VPFlyout > button, .VPNavBar .title, .VPNavBarMenuLink, .VPNavBarSearchButton, .hamburger, .VPLocalNav :is(button, a), .plugin-tabs--tab, .outline-link, .belt a, pre, table, ul):focus-visible {
   outline: var(--cb-border-width-3) solid var(--cb-focus);
-  outline-offset: calc(-1 * var(--cb-border-width-3));
+  outline-offset: calc(-1 * var(--cb-border-width-4));
 }
 
 .sr-only {

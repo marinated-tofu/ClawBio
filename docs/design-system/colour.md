@@ -76,7 +76,7 @@ The site's main button and its green bands have their own token, `--cb-action`, 
 | `status/danger/bg`  | `--cb-danger-soft` | <DesignToken name="danger-soft" scheme="dark" /> | <DesignToken name="danger-soft" /> | Error background            |
 | `status/info/fg`    | `--cb-info`        | <DesignToken name="info" scheme="dark" />        | <DesignToken name="info" />        | Information text and icons  |
 | `status/info/bg`    | `--cb-info-soft`   | <DesignToken name="info-soft" scheme="dark" />   | <DesignToken name="info-soft" />   | Information background      |
-| `focus/ring`        | `--cb-focus`       | <DesignToken name="focus" scheme="dark" />       | <DesignToken name="focus" />       | Focus outline, 2px          |
+| `focus/ring`        | `--cb-focus`       | <DesignToken name="focus" scheme="dark" />       | <DesignToken name="focus" />       | Focus outline, 3px          |
 
 {.cb-tokens}
 
@@ -94,5 +94,5 @@ Raw values. Only the role tokens read them, as `--cb-palette-*`.
 
 - **One green job at a time.** Green marks a live state, a pass or the thing to do. Never use it for decoration.
 - **Status colours carry words.** A coloured tag always says what it means ("Passed", "Review"), so the meaning survives colour blindness and print.
-- **Contrast is WCAG 2.2 AAA.** Text is at least 7:1 on its ground, and 4.5:1 from 24px up. Icons, the edges of fields, chart marks and the focus ring are at least 3:1. `npm run test:cvd` checks the tokens and `npm run test:contrast` checks the pages.
+- **Contrast is WCAG 2.2 AAA.** Text is at least 7:1 on its ground, and 4.5:1 from 24px up. Icons, the edges of cards and fields, chart marks and the focus ring are at least 3:1, so a card shows on every ground. `npm run test:cvd` checks the tokens and `npm run test:contrast` checks the pages.
 - **Read tokens, never hex.** The copied hex values are for tools that cannot read a variable, such as a slide deck.

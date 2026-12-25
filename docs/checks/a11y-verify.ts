@@ -30,6 +30,7 @@ export async function startAll(page: Page): Promise<void> {
 
 /** Show what a page keeps for later, so it is scanned too: closed details, a code group's other versions, a video's other steps, a deck's other slides, and what is off screen. */
 export async function revealAll(page: Page): Promise<void> {
+  // The language's name in a tutorial video's steps is hidden, as its copy button is in that corner: here it gets its own line.
   await page.addStyleTag({
     content: `* { content-visibility: visible !important }
       .vp-code-group .blocks > div[class*='language-'], .step-video .steps ol > li, .install .line p, .lang, .VPFooter, .replay,
@@ -38,7 +39,7 @@ export async function revealAll(page: Page): Promise<void> {
       .vp-code-group .blocks > div[class*='language-'] { position: relative !important }
       /* the room the box keeps for its wide copy button, here in each of its versions */
       .cb-editor .vp-code-group:has(+ p) .blocks > div[class*='language-'] { padding-bottom: 64px !important }
-      #skill-graph-full { position: static !important }
+      #skill-graph-full, .step-video .steps .lang { position: static !important }
       .step-video .steps ol > li { grid-area: auto !important; visibility: visible !important }
       :root:has(.cb-deck), :root:has(.cb-deck) :is(body, #app, .vp-raw, .cb-deck, .deck, div:has(> .cb-deck, > div > .cb-deck))
       { height: auto !important; overflow: visible !important }

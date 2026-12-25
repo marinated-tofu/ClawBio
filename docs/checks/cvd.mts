@@ -4,7 +4,7 @@
 //     CIEDE2000 ΔE 10 with normal vision or simulated protanopia, deuteranopia or tritanopia
 //     (Machado et al. 2009, full severity);
 //   - a text colour drops below 7:1 (WCAG 2.2 AAA, 1.4.6) on the background it is drawn on;
-//   - a shape that must be seen (the rexes, the helix, a field's edge, a dimmed theme, the focus ring) drops below 3:1
+//   - a shape that must be seen (the rexes, the helix, a field's edge, a card's border, a dimmed theme, the focus ring) drops below 3:1
 //     on its background (1.4.11, 2.4.13);
 //   - a badge in the built site (.vitepress/dist and the root pages, when built) carries no text, so its colour
 //     would be its only meaning.
@@ -102,13 +102,12 @@ const SHAPE_PAIRS: [fg: string, bg: string][] = [
   ['--cb-art', '--cb-bg'],
   ['--cb-art', '--cb-bg-alt'],
   ['--cb-art', '--cb-accent-soft'],
-]
-
-/** Light mode only: in the dark these are quiet texture behind something brighter. */
-const LIGHT_SHAPE_PAIRS: [fg: string, bg: string][] = [
   ['--cb-helix-1', '--cb-bg'],
   ['--cb-accent-line', '--cb-bg-alt'],
   ['--cb-idle', '--cb-bg-alt'],
+  ['--cb-border', '--cb-bg'],
+  ['--cb-border', '--cb-bg-alt'],
+  ['--cb-border', '--cb-bg-2'],
 ]
 
 interface CvdResult {
@@ -134,10 +133,6 @@ function groupDistances(group: string, shown: readonly { label: string; colour: 
   }
   return out
 }
-
-/** The colour pairs of shapes and lines in one scheme. */
-const shapePairs = (scheme: string): typeof SHAPE_PAIRS =>
-  scheme === 'light' ? [...SHAPE_PAIRS, ...LIGHT_SHAPE_PAIRS] : SHAPE_PAIRS
 
 /** A theme that is not chosen, drawn at --cb-dim on the picture's ground. */
 function dimmed(vars: ReadonlyMap<string, string>, ground: Rgba): CvdResult['contrasts'] {
@@ -176,7 +171,7 @@ function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   for (const [fg, bg] of TEXT_PAIRS) {
     pair(fg, bg)
   }
-  for (const [fg, bg] of shapePairs(scheme)) {
+  for (const [fg, bg] of SHAPE_PAIRS) {
     pair(fg, bg, MIN_SHAPE_CONTRAST)
   }
   contrasts.push(...dimmed(vars, solid('--cb-panel')))

@@ -150,7 +150,7 @@ svg {
 
 .poster.deep {
   color: var(--cb-helix-5);
-  background: var(--cb-accent-line);
+  background: color-mix(in srgb, var(--cb-accent-line) 65%, var(--cb-bg));
 }
 
 .poster.plain {

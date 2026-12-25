@@ -166,8 +166,12 @@ path {
   stroke-width: var(--cb-border-width);
 }
 
+/* The ground is drawn around the letters, so a line behind them stops short of them. */
 text {
   font-size: var(--cb-font-size-graph);
+  stroke: var(--cb-bg-2);
+  stroke-width: var(--cb-border-width-4);
+  paint-order: stroke;
   fill: var(--cb-text-muted);
 }
 
