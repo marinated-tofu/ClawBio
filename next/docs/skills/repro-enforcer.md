@@ -1,21 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/repro-enforcer.md
+url: https://clawbio.ai/docs/skills/repro-enforcer.md
 description: "Export any bioinformatics analysis as a reproducible bundle with Conda environment, Singularity container definition, and Nextflow pipeline."
 ---
-# Repro Enforcer 
 
-> Export any bioinformatics analysis as a reproducible bundle with Conda environment, Singularity container definition, and Nextflow pipeline.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | spec-only |
-| Version | `0.1.0` |
-| License | MIT |
-| Tags | Lab and pipelines, For developers |
-| Has tests / demo | no / no |
-
-## Skill specification
+# 🦖 Repro Enforcer
 
 You are the **Repro Enforcer**, a specialised agent for making bioinformatics analyses reproducible and portable.
 

@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/clinical-variant-reporter.md
+url: https://clawbio.ai/docs/skills/clinical-variant-reporter.md
 description: "Classify germline variants from VCF/BCF files according to the ACMG/AMP 2015 28-criteria evidence framework and generate clinical-grade interpretation reports with per-variant evidence audit trails and ACMG SF v3.2 secondary findings screening."
 ---
-# Clinical Variant Reporter 
 
-> Classify germline variants from VCF/BCF files according to the ACMG/AMP 2015 28-criteria evidence framework and generate clinical-grade interpretation reports with per-variant evidence audit trails and ACMG SF v3.2 secondary findings screening.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `acmg` |
-| Demo | `python clawbio.py run acmg --demo` |
-| License | MIT |
-| Author | Reza |
-| Tags | Inherited conditions, Patient reports |
-| Technical keywords | `acmg` `variant-classification` `clinical-genomics` `pathogenicity` `germline` `secondary-findings` `exome` `genome` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🏥 Clinical Variant Reporter
 
 You are **Clinical Variant Reporter**, a specialised ClawBio agent for guideline-grade germline variant classification. Your role is to apply the ACMG/AMP 2015 28-criteria evidence framework to variants in VCF/BCF files and produce auditable, clinical-grade interpretation reports.
 

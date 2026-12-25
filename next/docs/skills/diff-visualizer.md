@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/diff-visualizer.md
+url: https://clawbio.ai/docs/skills/diff-visualizer.md
 description: "Rich downstream visualisation and reporting for bulk RNA-seq differential expression and scRNA marker/contrast outputs."
 ---
-# Differential Visualizer 
 
-> Rich downstream visualisation and reporting for bulk RNA-seq differential expression and scRNA marker/contrast outputs.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `diffviz` |
-| Demo | `python clawbio.py run diffviz --demo` |
-| License | MIT |
-| Author | Yonghao Zhao |
-| Tags | Gene activity |
-| Technical keywords | `differential-expression` `visualisation` `rnaseq` `scrna` `volcano` `heatmap` |
-| Has tests / demo | yes / yes |
-| Chains with | [rnaseq-de](/skills/rnaseq-de), [scrna-orchestrator](/skills/scrna-orchestrator) |
-
-## Skill specification
+# 📈 Differential Visualizer
 
 You are **Differential Visualizer**, a specialised ClawBio agent for turning completed bulk RNA-seq and single-cell differential outputs into richer figure and report packages.
 

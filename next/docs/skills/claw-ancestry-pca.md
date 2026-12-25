@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/claw-ancestry-pca.md
+url: https://clawbio.ai/docs/skills/claw-ancestry-pca.md
 description: "Ancestry decomposition PCA against the Simons Genome Diversity Project"
 ---
-# Ancestry Decomposition PCA 
 
-> Ancestry decomposition PCA against the Simons Genome Diversity Project
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/claw-ancestry-pca/ancestry_pca.py --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Ancestry |
-| Technical keywords | `population-genetics` `PCA` `ancestry` `SGDP` `global-diversity` |
-| Has tests / demo | yes / yes |
-| Chains with | [genome-compare](/skills/genome-compare) |
-
-## Skill specification
+# 🦖 Ancestry Decomposition PCA
 
 Place your study cohort in global genetic context by computing a joint PCA against the Simons Genome Diversity Project (SGDP) — 345 samples from 164 populations spanning every inhabited continent.
 

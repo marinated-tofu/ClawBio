@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skill-lifecycle.md
+url: https://clawbio.ai/docs/skill-lifecycle.md
 description: "How a skill enters ClawBio, how it is re-measured as models improve, and how it leaves. Version 1.0, 2026-09-17. This page is the editorial process; GOVERNANCE.md says who decides."
 ---
+
 # Skill lifecycle
 
 How a skill enters ClawBio, how it is re-measured as models improve, and how it leaves. Version

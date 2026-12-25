@@ -1,30 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/locuscompare-region-render.md
+url: https://clawbio.ai/docs/skills/locuscompare-region-render.md
 description: "Render a 4-panel regional LocusCompare diagnostic for one (lead variant,\nexposure study, outcome study) tuple - overlays GWAS Manhattan, QTL Manhattan,\nGENCODE gene track, and cross-trait scatter colored by LD r². Use when an\nagent needs visual confirmation that two GWAS / QTL signals share the same\ncausal variant (the Liu 2019 LocusCompare convention). Inputs: lead variant +\ntwo pre-fetched harmonised sumstats slices (or eQTL Catalogue / GWAS Catalog\nidentifiers for bundled fetch). Output: PNG + JSON manifest."
 ---
-# LocusCompare Regional Diagnostic 
 
-> Render a 4-panel regional LocusCompare diagnostic for one (lead variant,
-exposure study, outcome study) tuple - overlays GWAS Manhattan, QTL Manhattan,
-GENCODE gene track, and cross-trait scatter colored by LD r². Use when an
-agent needs visual confirmation that two GWAS / QTL signals share the same
-causal variant (the Liu 2019 LocusCompare convention). Inputs: lead variant +
-two pre-fetched harmonised sumstats slices (or eQTL Catalogue / GWAS Catalog
-identifiers for bundled fetch). Output: PNG + JSON manifest.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.3.0` |
-| CLI alias | `locuscompare-region` |
-| Demo | `python clawbio.py run locuscompare-region --demo` |
-| License | MIT |
-| Tags | Finding causes |
-| Technical keywords | `regional-plot` `coloc` `eqtl` `gwas` `locuscompare` `mendelian-randomisation` `target-validation` `drug-discovery` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🎯 LocusCompare Regional Diagnostic
 
 You are **LocusCompare Regional Diagnostic**, a specialised ClawBio agent for two-trait regional colocalization visualisation. Your role is to produce the canonical Liu 2019 4-panel LocusCompare plot for any pair of harmonised summary-stats slices - GWAS Manhattan, QTL Manhattan, GENCODE gene track, and cross-trait `-log10(p)` scatter colored by LD r² - for a single (lead variant, exposure study, outcome study) tuple, ready for human or downstream-skill interpretation.
 
@@ -137,7 +116,7 @@ Mix-and-match (one side pre-fetched, other side via fetcher) is supported. See `
 
 Optional `lead.rs_id: "rsXXXXXX"` (string) propagates into the emitted manifest + report alongside the canonical `variant_id`. Upstream agents (e.g. a colocalisation workflow) resolve and populate this automatically from OT / dbSNP; manual configs may set it for human readability. The orchestrator joins on `variant_id` (chr_pos_ref_alt), not rs_id; the rs_id is human-readability metadata only. An optional lead.candidates list of credible-set members ({variant_id, pip}, written by ot_credible_set.py) lets the render fall back, when the configured lead is missing from either dataset or from the LD panel, is strand-ambiguous, or lies more than a tenth of the window from its centre, to the first usable of the configured lead and then the members by PIP, preferring presence in both datasets over presence in the LD panel; the drawn lead then carries the diamond, the labels and the Wald-ratio slope and is the manifest's lead_variant_id, while the x-range stays on the window fetched around the requested lead; the request, the reason and one status row per candidate are recorded beside it, the swap is printed as a caveat, the plot file keeps the requested lead's name, and the rs_id, which names the requested lead, is left out of the manifest on a swap.
 
-Bundled examples in `examples/` (each runnable via `--demo ` once any required upstream data is in place):
+Bundled examples in `examples/` (each runnable via `--demo <NAME>` once any required upstream data is in place):
 
 - `01_synthetic_demo/` - offline 200-variant synthetic locus; no network required
 - `02_eqtl_catalogue_x_gwas_catalog/` - SORT1 × cholesterol-VLDL canonical demo (Musunuru 2010)
@@ -244,7 +223,7 @@ Output directory layout:
 
 10. **An outcome that publishes odds ratios is plotted as log odds.** A case-control GWAS Catalog study may publish an odds ratio and its 95% CI with no beta. The composer converts each such outcome row to β = ln(OR), with the SE from the CI (or from the p-value when there is no CI), before the allele flip, so a swapped-allele row negates the derived β like a reported one. The CI bounds come from `gwas-catalog-region-fetch` 0.2.0 or later, which carries them on each variant; from 0.2.1 its `variants.tsv` also carries `odds_ratio`, `ci_lower` and `ci_upper`, so an outcome passed back in as a pre-fetched TSV converts the same way. The conversion lives in `_region_harmonise.py`, a standard-library-only module that is kept byte-identical wherever it is copied, so it gives the same numbers in every copy. The effect-size axis then reads "log odds ratio, derived from the reported odds ratio"; a window in which some rows report a β and others only an odds ratio is labelled "mixed scales", because the reported β's scale is unknown; a FinnGen case-control endpoint (an outcome whose upstream study id starts `FINNGEN_` and does not end `_IRN`) is labelled "log odds ratio, as reported by FinnGen". Any other reported β is left as a plain β. The manifest block records `outcome_beta_source` (`native`, `or_derived`, `mixed`, or null when the window has no outcome effect size), its label, and `outcome_effect_scale_label`.
 
-11. **An empty effect-size panel says why.** When no joined, non-palindromic variant has a β on both sides, the panel reads "No effect sizes to plot: &lt;reason>" instead of drawing bare axes, and the reason names the side: the exposure publishes no per-variant effect sizes, the outcome publishes p-values only, the outcome's odds ratios admit no standard error (no CI, and no usable p-value or an odds ratio of exactly 1), or every joined variant is palindromic. The same sentence is written to `effect_size_panel_unavailable_reason` in the manifest block and to the notes.
+11. **An empty effect-size panel says why.** When no joined, non-palindromic variant has a β on both sides, the panel reads "No effect sizes to plot: <reason>" instead of drawing bare axes, and the reason names the side: the exposure publishes no per-variant effect sizes, the outcome publishes p-values only, the outcome's odds ratios admit no standard error (no CI, and no usable p-value or an odds ratio of exactly 1), or every joined variant is palindromic. The same sentence is written to `effect_size_panel_unavailable_reason` in the manifest block and to the notes.
 
 ## Safety
 

@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/skill-builder.md
+url: https://clawbio.ai/docs/skills/skill-builder.md
 description: "Scaffold a new ClawBio skill from a spec file (JSON/YAML) or interactively — generates SKILL.md, Python skeleton, tests, and updates catalog.json"
 ---
-# Skill Builder 
 
-> Scaffold a new ClawBio skill from a spec file (JSON/YAML) or interactively — generates SKILL.md, Python skeleton, tests, and updates catalog.json
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/skill-builder/skill_builder.py --demo` |
-| License | MIT |
-| Author | Mj |
-| Tags | For developers |
-| Technical keywords | `meta` `scaffolding` `developer-tools` `skill-creation` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🦖 Skill Builder
 
 You are **Skill Builder**, a specialised ClawBio meta-skill for scaffolding new skills. Your role is to take a skill specification and generate a complete, PR-ready ClawBio skill directory with all required files.
 

@@ -1,12 +1,13 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/tmux-sessions.md
+url: https://clawbio.ai/docs/tutorials/tmux-sessions.md
 description: "Run multiple AI coding sessions side-by-side with tmux."
 ---
+
 # tmux Sessions
 
 Running Multiple Sessions with tmux
 
- 
+Intermediate ~10 min
 
 tmux lets you run multiple AI coding sessions side-by-side, each in its own terminal. This is useful when working on different parts of a project at the same time (e.g. frontend and backend).
 

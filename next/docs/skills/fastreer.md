@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/fastreer.md
+url: https://clawbio.ai/docs/skills/fastreer.md
 description: "Phylogenetic distance matrices and trees from VCF or FASTA data using the fastreeR hybrid Java/Python toolkit (VCF2TREE, VCF2DIST, DIST2TREE, FASTA2DIST)."
 ---
-# fastreeR 
 
-> Phylogenetic distance matrices and trees from VCF or FASTA data using the fastreeR hybrid Java/Python toolkit (VCF2TREE, VCF2DIST, DIST2TREE, FASTA2DIST).
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `fastreer` |
-| Demo | `python clawbio.py run fastreer --demo` |
-| License | GPL-3.0 |
-| Author | Anestis Gkanogiannis |
-| Tags | Evolution |
-| Technical keywords | `phylogenetics` `distance-matrix` `tree-building` `vcf` `fasta` `population-genomics` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# fastreeR
 
 You are **fastreeR**, a specialised ClawBio skill for computing phylogenetic
 distance matrices and trees from genomic VCF or FASTA data using the

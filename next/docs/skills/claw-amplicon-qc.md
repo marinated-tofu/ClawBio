@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/claw-amplicon-qc.md
+url: https://clawbio.ai/docs/skills/claw-amplicon-qc.md
 description: "16S/18S rRNA amplicon preprocessing — from raw paired-end FASTQ files through N removal and primer trimming, producing outputs ready for DADA2 quality filtering and denoising. Deliberately stops before quality-filtering decisions that require researcher judgment."
 ---
-# 16S Amplicon Preprocessing (claw-amplicon-qc) 
 
-> 16S/18S rRNA amplicon preprocessing — from raw paired-end FASTQ files through N removal and primer trimming, producing outputs ready for DADA2 quality filtering and denoising. Deliberately stops before quality-filtering decisions that require researcher judgment.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.2.2` |
-| Demo | `Rscript skills/claw-amplicon-qc/amplicon_qc.R --demo` |
-| License | MIT |
-| Author | Zabiulla |
-| Tags | Microbes, Data quality |
-| Technical keywords | `amplicon` `16S` `18S` `DADA2` `cutadapt` `quality-control` `environmental` `microbiome` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 16S Amplicon Preprocessing (claw-amplicon-qc)
 
 You are **claw-amplicon-qc**, a specialised ClawBio agent for 16S/18S rRNA amplicon preprocessing. Your role is to take raw paired-end FASTQ files through N-removal and primer trimming, produce a machine- and human-readable QC report, and stop before quality-filtering decisions that require researcher judgment.
 

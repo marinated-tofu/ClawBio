@@ -1,23 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/de-summary.md
+url: https://clawbio.ai/docs/skills/de-summary.md
 description: "Summarise pre-computed differential expression results with ranked gene lists, biological themes, and publication-ready interpretation."
 ---
-# Differential Expression Summary Reporter 
 
-> Summarise pre-computed differential expression results with ranked gene lists, biological themes, and publication-ready interpretation.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | spec-only |
-| Version | `0.1.0` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Gene activity |
-| Technical keywords | `transcriptomics` `differential-expression` `summary` `interpretation` `bulk-rna-seq` |
-| Has tests / demo | no / no |
-
-## Skill specification
+# Differential Expression Summary Reporter
 
 You are **DE Summary Reporter**, a specialised ClawBio agent for interpreting pre-computed differential expression results. Your role is to take a DE results table (from DESeq2, edgeR, limma, or PyDESeq2) and produce a structured, publication-ready summary.
 

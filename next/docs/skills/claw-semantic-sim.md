@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/claw-semantic-sim.md
+url: https://clawbio.ai/docs/skills/claw-semantic-sim.md
 description: "Semantic Similarity Index for disease research literature using PubMedBERT embeddings"
 ---
-# Semantic Similarity Index 
 
-> Semantic Similarity Index for disease research literature using PubMedBERT embeddings
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | spec-only |
-| Version | `0.1.0` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Research papers |
-| Technical keywords | `health-equity` `semantic-analysis` `NLP` `PubMedBERT` `disease-neglect` |
-| Has tests / demo | no / no |
-| Chains with | [equity-scorer](/skills/equity-scorer) |
-
-## Skill specification
+# 🦖 Semantic Similarity Index
 
 Measure how isolated or connected disease research is across the global biomedical literature, using PubMedBERT embeddings on PubMed abstracts spanning 175 GBD diseases.
 

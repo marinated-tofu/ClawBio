@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/gi-expression.md
+url: https://clawbio.ai/docs/skills/gi-expression.md
 description: "Predict tissue / cell-type expression (log TPM + TPM) from 9,198–500,000 bp of DNA around a TSS, at least 4,599 bp each side (anything but exactly 9,198 bp needs --tss-index) using the Genomic Intelligence G0 Expression model, via the hosted /v1/tasks/expression/predict API. The model is conditioned on a free-text cell-type / assay description."
 ---
-# gi-expression 
 
-> Predict tissue / cell-type expression (log TPM + TPM) from 9,198–500,000 bp of DNA around a TSS, at least 4,599 bp each side (anything but exactly 9,198 bp needs --tss-index) using the Genomic Intelligence G0 Expression model, via the hosted /v1/tasks/expression/predict API. The model is conditioned on a free-text cell-type / assay description.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/gi-expression/gi_expression.py --demo` |
-| License | MIT |
-| Author | ClawBio + Genomic Intelligence |
-| Tags | Gene activity |
-| Technical keywords | `genomics` `expression` `RNA-seq` `TPM` `sequence-to-expression` `dna-lm` `gi-api` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧪 gi-expression
 
 You are **gi-expression**, a ClawBio agent that calls the **Genomic Intelligence** sequence-to-expression model. Given at least 9,198 bp around a TSS (`--tss-index` unless it is exactly 9,198 bp) and a cell-type description, it returns predicted expression (log TPM + TPM).
 
@@ -84,7 +69,7 @@ How much sequence to send is read from the model list at run time, never from th
 
 1. **Read the list.** `GET https://api.genomicintelligence.ai/v1/tasks/expression/models` is public (no key). Use the model the user named, else `default_model`, and pass it as `--model` so every call in a run uses the same one.
 2. **Pick F**, the flank on each side of the TSS: the largest `bio_spec.recommended_flank_bp` among the listed models, each capped so 2F fits that model's `bio_spec.request_max_bp`, and never below 4,599. One fetch then serves every listed model; a model ignores flank beyond what it reads.
-3. **Find the TSS** from the gene's canonical transcript (Ensembl `GET /lookup/symbol/homo_sapiens/?expand=1`, then the transcript with `is_canonical`). Plus strand: TSS = transcript `start`. Minus strand: TSS = transcript `end`. Do not fall back to the gene's own start or end; refuse if there is no canonical transcript.
+3. **Find the TSS** from the gene's canonical transcript (Ensembl `GET /lookup/symbol/homo_sapiens/<SYMBOL>?expand=1`, then the transcript with `is_canonical`). Plus strand: TSS = transcript `start`. Minus strand: TSS = transcript `end`. Do not fall back to the gene's own start or end; refuse if there is no canonical transcript.
 4. **Fetch gene-sense.** Plus strand: genomic `[TSS - F, TSS + F)`, i.e. 1-based `TSS-F .. TSS+F-1`. Minus strand: `(TSS - F, TSS + F]`, i.e. 1-based `TSS-F+1 .. TSS+F`, then reverse-complement it (Ensembl `GET /sequence/region/human/<chr>:<start>..<end>:-1` does both). Either way the sequence is 2F long with the TSS at offset F.
 5. **Run** with `--tss-index F`. Near a chromosome end, use the largest symmetric F that fits, down to 4,599, and say so.
 

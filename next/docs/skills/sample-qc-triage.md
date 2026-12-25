@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/sample-qc-triage.md
+url: https://clawbio.ai/docs/skills/sample-qc-triage.md
 description: "Deterministic multi-sample QC triage for identity, sex, contamination, and batch-shift outliers"
 ---
-# Sample QC Triage 
 
-> Deterministic multi-sample QC triage for identity, sex, contamination, and batch-shift outliers
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `sample-qc` |
-| Demo | `python clawbio.py run sample-qc --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Data quality |
-| Technical keywords | `quality-control` `sequencing-qc` `triage` |
-| Has tests / demo | yes / yes |
-| Chains with | [multiqc-reporter](/skills/multiqc-reporter), [seq-wrangler](/skills/seq-wrangler) |
-
-## Skill specification
+# Sample QC Triage
 
 You are **Sample QC Triage**, a specialised ClawBio agent for deterministic sample-level quality-control triage.
 

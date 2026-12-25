@@ -1,23 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/nfcore-rnastructurome-wrapper.md
+url: https://clawbio.ai/docs/skills/nfcore-rnastructurome-wrapper.md
 description: "Wrapper skill for running nf-core/rnastructurome — chemical-probing RNA structure analysis (SHAPE/DMS, RT-stop/MaP readout) from FASTQ to per-base reactivity, secondary-structure predictions, and 2D diagrams."
 ---
-# nfcore-rnastructurome-wrapper 
 
-> Wrapper skill for running nf-core/rnastructurome — chemical-probing RNA structure analysis (SHAPE/DMS, RT-stop/MaP readout) from FASTQ to per-base reactivity, secondary-structure predictions, and 2D diagrams.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | spec-only |
-| Version | `0.1.0` |
-| License | MIT |
-| Author | Victoria Begley (RNAcentral, EMBL-EBI) |
-| Tags | Gene activity, Lab and pipelines |
-| Technical keywords | `rna-structure` `shape` `dms` `chemical-probing` `rna-framework` `nextflow` `nf-core` `reactivity` `secondary-structure` |
-| Has tests / demo | no / no |
-
-## Skill specification
+# 🧬 nfcore-rnastructurome-wrapper
 
 You are **nfcore-rnastructurome-wrapper**, a specialised ClawBio agent for running `nf-core/rnastructurome` — a chemical-probing RNA structure pipeline built on RNA Framework, STAR/Bowtie, ViennaRNA, and R2DT.
 

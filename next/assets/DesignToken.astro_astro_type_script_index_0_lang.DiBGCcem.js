@@ -1,0 +1,1 @@
+import{r as e}from"./dom.B-1mLbHh.js";var t=1400;async function n(e){try{await navigator.clipboard.writeText(e.value)}catch{return}let n=e.nextElementSibling;n?.replaceChildren(`Copied`),setTimeout(()=>n?.replaceChildren(),t)}e(function(){for(let t of document.querySelectorAll(`[data-copies]`))t.addEventListener(`click`,()=>{e(()=>n(t))})});

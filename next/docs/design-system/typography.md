@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/design-system/typography.md
+url: https://clawbio.ai/docs/design-system/typography.md
 description: "ClawBio's two type families, the 15 styles of the type scale shown at their real size, and the rules for using them."
 ---
+
 # Typography
 
 Two families, both free and open source (SIL Open Font License). Geist is for display and headings, with tight negative tracking. Inter is for body and interface text at 13 to 15px. Labels, IDs and numbers use heavier Geist weights. On this site, code and commands are set in Geist Mono.
@@ -39,6 +40,8 @@ Each line is drawn at its real size, except where a phone is too narrow for it. 
 **Caption**: Inter Regular, 11 / 140%, 0%.
 
 **Data/MD**: Geist Medium, 13 / 150%, 0%.
+
+A" type={{ face: 'heading', size: 13, weight: 500, tracking: 0 }} />
 
 **Data/SM**: Geist Medium, 11 / 145%, 0%.
 

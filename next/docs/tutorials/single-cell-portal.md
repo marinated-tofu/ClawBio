@@ -1,12 +1,13 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/single-cell-portal.md
+url: https://clawbio.ai/docs/tutorials/single-cell-portal.md
 description: "Build an interactive scRNA-seq viewer using AI and public CELLxGENE data."
 ---
+
 # Single Cell Portal
 
 Data Portal for Single Cell Sequencing
 
- 
+Intermediate ~30 min
 
 Build an interactive viewer for single-cell RNA sequencing data using public datasets from the [CZ CELLxGENE](https://cellxgene.cziscience.com/) data portal.
 
@@ -35,7 +36,7 @@ Build an interactive viewer for my single-cell RNA data. The file is at [path/to
 
 ## Result
 
-![Single Cell Viewer](/assets/images/single_cell_viewer.png)
+![Single Cell Viewer](/docs/assets/images/single_cell_viewer.png)
 
 ## Publish to GitHub
 
@@ -62,4 +63,4 @@ Create a new private GitHub repository called [your-repo-name], then push my cod
 
 ### Keep your context clean while working
 
-Long sessions building and debugging your app will fill the context window quickly. Before pushing to GitHub, read the [Managing Context](/tutorials/context-management) tutorial to learn how to use `/compact`, maintain a `PLAN.md`, and avoid hallucinations on longer projects.
+Long sessions building and debugging your app will fill the context window quickly. Before pushing to GitHub, read the [Managing Context](/docs/tutorials/context-management) tutorial to learn how to use `/compact`, maintain a `PLAN.md`, and avoid hallucinations on longer projects.

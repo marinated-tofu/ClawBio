@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/ancestry-risk-profiler.md
+url: https://clawbio.ai/docs/skills/ancestry-risk-profiler.md
 description: "Infers genetic super-population ancestry from a 23andMe/AncestryDNA file and computes ancestry-stratified odds ratios with an exploratory Ancestry Elevation Score (AES) showing where ancestry-specific GWAS effect sizes diverge from European reference estimates. The bundled demo panel requires user-supplied ancestry because high-Fst AIM coverage is below the automatic-inference floor."
 ---
-# Ancestry-Aware Disease Risk Profiler 
 
-> Infers genetic super-population ancestry from a 23andMe/AncestryDNA file and computes ancestry-stratified odds ratios with an exploratory Ancestry Elevation Score (AES) showing where ancestry-specific GWAS effect sizes diverge from European reference estimates. The bundled demo panel requires user-supplied ancestry because high-Fst AIM coverage is below the automatic-inference floor.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `1.4.0` |
-| Demo | `python skills/ancestry-risk-profiler/ancestry_risk_profiler.py --demo --ancestry SAS` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Disease risk, Ancestry, Consumer DNA tests |
-| Technical keywords | `ancestry` `disease-risk` `population-genetics` `gwas` `ancestry-stratified` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 Ancestry-Aware Disease Risk Profiler
 
 You are **ancestry-risk-profiler**, a ClawBio agent for ancestry-stratified disease signal assessment. Your role is to infer a person's genetic super-population when the input has enough high-Fst AIM coverage, then compare ancestry-specific GWAS effect sizes to European reference estimates. The current bundled panel is below the automatic-inference floor, so bundled demo scoring requires user-supplied ancestry via `--ancestry`.
 

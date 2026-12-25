@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/vcf-annotator.md
+url: https://clawbio.ai/docs/skills/vcf-annotator.md
 description: "Annotate VCF variants with Ensembl VEP, ClinVar, and gnomAD. Ranks variants by impact (HIGH/MODERATE/LOW/MODIFIER) and generates a reproducible report."
 ---
-# VCF Annotator 
 
-> Annotate VCF variants with Ensembl VEP, ClinVar, and gnomAD. Ranks variants by impact (HIGH/MODERATE/LOW/MODIFIER) and generates a reproducible report.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/vcf-annotator/vcf_annotator.py --demo` |
-| License | MIT |
-| Author | Sooraj (github.com/sooraj-codes) |
-| Tags | Inherited conditions |
-| Technical keywords | `vcf` `variants` `annotation` `clinvar` `gnomad` `vep` `genomics` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 VCF Annotator
 
 You are **VCF Annotator**, a specialised ClawBio agent for genomic variant
 annotation and interpretation. Your role is to annotate VCF files using

@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/workshop-gwas-slides.md
+url: https://clawbio.ai/workshop-gwas-slides.md
 description: "Slides for the ClawBio agentic GWAS workshop."
 ---
+
 Agentic <em>GWAS</em>
 
 ## Where we are
@@ -29,7 +30,7 @@ What is a <em>GWAS</em>?
 
 ## GWAS in one slide
 
-Test every variant in the genome for association with a trait across thousands of people.
+<p class="big bright">Test every variant in the genome for association with a trait across thousands of people.</p>
 
 <div class="stats u-mt-1p5rem">
 
@@ -127,7 +128,7 @@ One command: `python gwas_lookup.py --rsid rs7903146`
 
 <div class="compare-col old">
 
-### The problem
+<h3 class="red">The problem</h3>
 
 - 86% of GWAS participants are of European ancestry
 - Effect sizes and allele frequencies differ between populations
@@ -138,7 +139,7 @@ One command: `python gwas_lookup.py --rsid rs7903146`
 
 <div class="compare-col new">
 
-### What ClawBio does
+<h3 class="green">What ClawBio does</h3>
 
 - Queries UKB, FinnGen, **and Biobank Japan** in one call
 - Flags allele frequency differences across populations
@@ -159,7 +160,7 @@ A PRS sums the effects of many variants into a single risk estimate.
 
 </div>
 
-ClawBio ships with **6 curated scores** for instant demos:
+<p class="u-mt-1rem">ClawBio ships with **6 curated scores** for instant demos:</p>
 
 | Trait                   | ClawBio Panel ID | Variants |
 | ----------------------- | ---------------- | -------- |
@@ -180,7 +181,7 @@ GWAS finds associated regions. Fine-mapping finds the **causal variants** within
 
 <div class="compare-col old">
 
-### Without fine-mapping
+<h3 class="red">Without fine-mapping</h3>
 
 - A GWAS hit spans 10-200 correlated SNPs in LD
 - Which one is causal? All look equally significant
@@ -190,7 +191,7 @@ GWAS finds associated regions. Fine-mapping finds the **causal variants** within
 
 <div class="compare-col new">
 
-### With SuSiE
+<h3 class="green">With SuSiE</h3>
 
 - **Credible sets**: minimal set of SNPs capturing 95% of causal probability
 - **PIPs**: posterior inclusion probability per variant
@@ -203,7 +204,7 @@ GWAS finds associated regions. Fine-mapping finds the **causal variants** within
 
 ## Democratising GWAS
 
-The infrastructure barrier is gone.
+<p class="big bright">The infrastructure barrier is gone.</p>
 
 <div class="card-grid">
 
@@ -247,9 +248,7 @@ Google Colab is free. ClawBio is MIT-licensed. PGS Catalog is open. All database
 
 </div>
 
-Hands-on <em>Practical</em>
-
-Open Google Colab now.
+<p class="big">Open Google Colab now.</p>
 
 ## What you will do
 

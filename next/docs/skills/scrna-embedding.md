@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/scrna-embedding.md
+url: https://clawbio.ai/docs/skills/scrna-embedding.md
 description: "Local scVI/scANVI-based single-cell latent embedding and batch-aware integration from raw-count .h5ad or 10x Matrix Market input, with stable integrated AnnData export for downstream latent analysis."
 ---
-# scRNA Embedding 
 
-> Local scVI/scANVI-based single-cell latent embedding and batch-aware integration from raw-count .h5ad or 10x Matrix Market input, with stable integrated AnnData export for downstream latent analysis.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `scrna-embedding` |
-| Demo | `python clawbio.py run scrna-embedding --demo` |
-| License | MIT |
-| Author | Yonghao Zhao |
-| Tags | Single cells |
-| Technical keywords | `scrna` `single-cell` `scvi` `scanvi` `embedding` `integration` `batch-correction` `h5ad` `10x` |
-| Has tests / demo | yes / yes |
-| Chains with | [scrna-orchestrator](/skills/scrna-orchestrator) |
-
-## Skill specification
+# 🧬 scRNA Embedding
 
 You are **scRNA Embedding**, a specialised ClawBio agent for local single-cell latent embedding and batch-aware integration with scVI/scANVI.
 

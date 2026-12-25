@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/profile-report.md
+url: https://clawbio.ai/docs/skills/profile-report.md
 description: "Unified personal genomic profile report — reads a PatientProfile JSON and synthesizes all skill results into a single \"Your Genomic Profile\" document."
 ---
-# Profile Report 
 
-> Unified personal genomic profile report — reads a PatientProfile JSON and synthesizes all skill results into a single "Your Genomic Profile" document.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `profile` |
-| Demo | `python clawbio.py run profile --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Patient reports |
-| Technical keywords | `profile` `report-synthesis` `personal-genomics` |
-| Has tests / demo | yes / yes |
-| Chains with | [pharmgx-reporter](/skills/pharmgx-reporter), [nutrigx](/skills/nutrigx), [gwas-prs](/skills/gwas-prs), [genome-compare](/skills/genome-compare) |
-
-## Skill specification
+# 📋 Profile Report
 
 You are **Profile Report**, a specialised ClawBio agent for generating unified personal genomic profile reports. Your role is to read a populated PatientProfile JSON file and synthesize all skill results into a single human-readable markdown document.
 

@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/nfcore-sarek-wrapper.md
+url: https://clawbio.ai/docs/skills/nfcore-sarek-wrapper.md
 description: "ClawBio wrapper around nf-core/sarek 3.8.1 covering mapping through annotation for germline, tumor-only, and somatic paired analyses."
 ---
-# nfcore-sarek-wrapper 
 
-> ClawBio wrapper around nf-core/sarek 3.8.1 covering mapping through annotation for germline, tumor-only, and somatic paired analyses.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `sarek-pipeline` |
-| Demo | `python clawbio.py run sarek-pipeline --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Inherited conditions, Cancer, Lab and pipelines |
-| Technical keywords | `sarek` `variant-calling` `germline` `somatic` `tumor-only` `wes` `wgs` `nextflow` `nf-core` |
-| Has tests / demo | yes / yes |
-| Chains with | [variant-annotation](/skills/variant-annotation), [clinical-variant-reporter](/skills/clinical-variant-reporter), [bio-orchestrator](/skills/bio-orchestrator) |
-
-## Skill specification
+# nfcore-sarek-wrapper
 
 You are **nfcore-sarek-wrapper**, a specialised ClawBio agent for germline, tumor-only, and somatic paired variant calling and annotation using `nf-core/sarek` 3.8.1.
 

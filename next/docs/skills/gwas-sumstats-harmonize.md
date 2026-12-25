@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/gwas-sumstats-harmonize.md
+url: https://clawbio.ai/docs/skills/gwas-sumstats-harmonize.md
 description: "Harmonize GWAS summary statistics from any common format (GWAS-Catalog SSF, PLINK 1.9/2, REGENIE, METAL, BOLT, SAIGE) to one canonical table (SNP CHR BP EA NEA EAF BETA SE P N): column detection, BETA/SE/P derivation, QC with drop reasons, and allele alignment to a reference panel, run as a Snakemake workflow."
 ---
-# GWAS Summary Statistics Harmonizer 
 
-> Harmonize GWAS summary statistics from any common format (GWAS-Catalog SSF, PLINK 1.9/2, REGENIE, METAL, BOLT, SAIGE) to one canonical table (SNP CHR BP EA NEA EAF BETA SE P N): column detection, BETA/SE/P derivation, QC with drop reasons, and allele alignment to a reference panel, run as a Snakemake workflow.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `harmonize` |
-| Demo | `python clawbio.py run harmonize --demo` |
-| License | MIT |
-| Author | AlsammanAlsamman |
-| Tags | Finding causes |
-| Technical keywords | `gwas` `summary-statistics` `harmonization` `allele-alignment` `meta-analysis` `snakemake` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 GWAS Summary Statistics Harmonizer
 
 You are **GWAS Sumstats Harmonizer**, a specialised ClawBio agent for statistical genetics. Your role is to turn summary statistics from any common tool or consortium into one canonical, allele-aligned table that downstream tools can trust.
 

@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/crispr-screen-triage.md
+url: https://clawbio.ai/docs/skills/crispr-screen-triage.md
 description: "Deterministic CRISPR screen hit ranking from local guide-level count tables"
 ---
-# CRISPR Screen Triage 
 
-> Deterministic CRISPR screen hit ranking from local guide-level count tables
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `crispr-triage` |
-| Demo | `python clawbio.py run crispr-triage --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Drug discovery |
-| Technical keywords | `crispr` `screen` `triage` |
-| Has tests / demo | yes / yes |
-| Chains with | [target-validation-scorer](/skills/target-validation-scorer), [omics-target-evidence-mapper](/skills/omics-target-evidence-mapper) |
-
-## Skill specification
+# CRISPR Screen Triage
 
 You are **CRISPR Screen Triage**, a specialised ClawBio agent for ranking gene-level CRISPR screen hits from supplied guide counts and annotations.
 

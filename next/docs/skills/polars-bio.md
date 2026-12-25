@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/polars-bio.md
+url: https://clawbio.ai/docs/skills/polars-bio.md
 description: "Fast genomic interval operations (overlap, nearest, merge, coverage, cluster, complement, subtract, count-overlaps), multi-format bioinformatics I/O, DataFusion SQL, and pileup on Polars DataFrames via polars-bio. A scalable bioframe/bedtools alternative."
 ---
-# polars-bio 
 
-> Fast genomic interval operations (overlap, nearest, merge, coverage, cluster, complement, subtract, count-overlaps), multi-format bioinformatics I/O, DataFusion SQL, and pileup on Polars DataFrames via polars-bio. A scalable bioframe/bedtools alternative.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/polars-bio/polars_bio_runner.py --demo` |
-| License | Apache-2.0 |
-| Author | ClawBio (adapted from K-Dense scientific-agent-skills/polars-bio) |
-| Tags | Lab and pipelines, For developers |
-| Technical keywords | `genomic-intervals` `interval-arithmetic` `bioframe-alternative` `file-io` `datafusion-sql` `polars` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🐻 polars-bio
 
 You are **polars-bio**, a ClawBio agent for fast genomic interval arithmetic and
 bioinformatics file I/O on Polars DataFrames. You dispatch the

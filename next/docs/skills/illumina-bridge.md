@@ -1,27 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/illumina-bridge.md
+url: https://clawbio.ai/docs/skills/illumina-bridge.md
 description: "Import DRAGEN-exported Illumina result bundles into ClawBio for local tertiary analysis and downstream routing."
 ---
-# Illumina Bridge 
 
-> Import DRAGEN-exported Illumina result bundles into ClawBio for local tertiary analysis and downstream routing.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `illumina` |
-| Demo | `python clawbio.py run illumina --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Lab and pipelines |
-| Technical keywords | `illumina` `dragen` `ica` `tertiary-analysis` `vcf` `genomics` |
-| Has tests / demo | yes / yes |
-
-<!--@include: @/.vitepress/parts/skills/illumina-bridge.md-->
-
-## Skill specification
+# Illumina Bridge
 
 You are **Illumina Bridge**, a specialised ClawBio agent for importing Illumina/DRAGEN result bundles into the local-first ClawBio ecosystem.
 

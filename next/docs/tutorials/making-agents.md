@@ -1,12 +1,13 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/making-agents.md
+url: https://clawbio.ai/docs/tutorials/making-agents.md
 description: "Create specialised AI agents with custom instructions, temperature, and tools."
 ---
+
 # Building Custom Agents
 
 Building Specialised AI Agents for Your Workflow
 
- 
+Intermediate ~20 min
 
 AI coding tools allow you to create custom agents (called "skills") that specialise in specific tasks. This tutorial shows you how to build your own.
 

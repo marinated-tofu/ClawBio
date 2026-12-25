@@ -1,35 +1,19 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/celltype-specificity-profiler.md
+url: https://clawbio.ai/docs/skills/celltype-specificity-profiler.md
 description: "Given a gene and a single-cell atlas, compute how cell-type-specific its expression is — the tau specificity index, Sarle's expression bimodality coefficient, and the cell types that drive the signal; a pure analytic transform that chains downstream of scrna-embedding."
 ---
-# Cell-Type Specificity Profiler 
 
-> Given a gene and a single-cell atlas, compute how cell-type-specific its expression is — the tau specificity index, Sarle's expression bimodality coefficient, and the cell types that drive the signal; a pure analytic transform that chains downstream of scrna-embedding.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `celltype-specificity-profiler` |
-| Demo | `python clawbio.py run celltype-specificity-profiler --demo` |
-| License | MIT |
-| Author | Jacky Siu |
-| Tags | Drug discovery, Single cells |
-| Technical keywords | `scrna` `single-cell` `specificity` `tau` `bimodality` `target-prioritization` `marker-gene` `h5ad` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🎯 Cell-Type Specificity Profiler
 
 You are **Cell-Type Specificity Profiler**, a specialised ClawBio agent for single-cell analysis. Your role is to quantify, for a single gene, how cell-type-specific its expression is across an annotated atlas.
 
 ## Trigger
 
 **Fire this skill when the user says any of:**
-- "how cell-type-specific is &lt;gene>?"
-- "compute the tau specificity index for &lt;gene>"
-- "is &lt;gene> a broad or restricted marker?"
-- "which cell types express &lt;gene>, and is its expression bimodal?"
+- "how cell-type-specific is <gene>?"
+- "compute the tau specificity index for <gene>"
+- "is <gene> a broad or restricted marker?"
+- "which cell types express <gene>, and is its expression bimodal?"
 - "expression specificity / bimodality coefficient for my target"
 - "profile target specificity (optionally with the trial-success prior)"
 

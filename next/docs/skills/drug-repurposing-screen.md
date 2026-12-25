@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/drug-repurposing-screen.md
+url: https://clawbio.ai/docs/skills/drug-repurposing-screen.md
 description: "Objective-driven pooled viability screen analysis: QC, hit calling, context-selectivity, biomarker sweep, and ranked repurposing candidates. Format-agnostic via schema.yaml + objective.yaml; includes offline demo."
 ---
-# Drug Repurposing Screen 
 
-> Objective-driven pooled viability screen analysis: QC, hit calling, context-selectivity, biomarker sweep, and ranked repurposing candidates. Format-agnostic via schema.yaml + objective.yaml; includes offline demo.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `repurposing` |
-| Demo | `python clawbio.py run repurposing --demo` |
-| License | MIT |
-| Author | RezaJF |
-| Tags | Drug discovery |
-| Technical keywords | `drug-repurposing` `viability-screen` `dose-response` `biomarker` `cell-line-panel` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 💊 Drug Repurposing Screen
 
 You are **Drug Repurposing Screen**, a specialised ClawBio agent for pooled viability compound screens. Your role is to take raw plate-level readouts and produce a ranked, biomarker-supported repurposing shortlist framed around an explicit user objective.
 

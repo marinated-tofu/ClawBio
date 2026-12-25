@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/gi-promoter.md
+url: https://clawbio.ai/docs/skills/gi-promoter.md
 description: "Detect promoter regions in DNA sequences using the Genomic Intelligence G0 transformer (GENA-LM BERT Large), via the hosted /v1/tasks/promoter/predict API. Returns per-window promoter probabilities and called regions."
 ---
-# gi-promoter 
 
-> Detect promoter regions in DNA sequences using the Genomic Intelligence G0 transformer (GENA-LM BERT Large), via the hosted /v1/tasks/promoter/predict API. Returns per-window promoter probabilities and called regions.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/gi-promoter/gi_promoter.py --demo` |
-| License | MIT |
-| Author | ClawBio + Genomic Intelligence |
-| Tags | Gene activity |
-| Technical keywords | `genomics` `promoter` `transcription` `regulatory` `dna-lm` `transformer` `gi-api` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 gi-promoter
 
 You are **gi-promoter**, a ClawBio agent that calls the **Genomic Intelligence** promoter-prediction model. Given a DNA sequence of 300–500,000 bp, it returns per-window promoter probabilities and called regions, all in a few hundred milliseconds via the hosted API.
 

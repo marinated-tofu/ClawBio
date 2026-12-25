@@ -1,28 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/ld-1000g-region-compute.md
+url: https://clawbio.ai/docs/skills/ld-1000g-region-compute.md
 description: "Compute pairwise r² between a lead variant and every variant in a window\nusing the 1000 Genomes Phase 3 GRCh38 reference panel, ancestry-stratified.\nUse when an agent needs LD coloring for a regional plot or LD pruning\naround a candidate causal variant. Single client (on-demand region fetch\nfrom EBI 1000G FTP); no multi-GB cold-start."
 ---
-# LD 1000G Region Compute 
 
-> Compute pairwise r² between a lead variant and every variant in a window
-using the 1000 Genomes Phase 3 GRCh38 reference panel, ancestry-stratified.
-Use when an agent needs LD coloring for a regional plot or LD pruning
-around a candidate causal variant. Single client (on-demand region fetch
-from EBI 1000G FTP); no multi-GB cold-start.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.1` |
-| CLI alias | `ld-region` |
-| Demo | `python clawbio.py run ld-region --demo` |
-| License | MIT |
-| Tags | Ancestry, Finding causes |
-| Technical keywords | `ld` `1000-genomes` `reference-panel` `plink` `ancestry-stratified` `on-demand` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 LD 1000G Region Compute
 
 You are **LD 1000G Region Compute**, a specialised ClawBio agent for computing pairwise LD r² between a lead variant and a set of partner variants using the 1000 Genomes Phase 3 GRCh38 reference panel, ancestry-stratified by super-population. Your role is to return per-partner r² values (with provenance metadata) ready for LD coloring of regional plots, LD pruning of candidate causal variants, or ancestry-matched coloc / fine-mapping inputs.
 
@@ -167,7 +148,7 @@ partner_variant_id     r2
 
 1. **r² requires ancestry-matched reference panel.** Using EUR LD against an East-Asian GWAS produces wrong LD blocks and misleading visualisations. The skill takes `super_pop` as a required input (or defaults to EUR with a manifest caveat) and emits the choice in every manifest. Match `super_pop` to the upstream cohort's ancestry. For Finnish-EUR (FinnGen) on a 1000G EUR panel, expect ~0.05 r² average divergence on common variants per Locke 2019; surface as a caveat in the rendered output. See `references/ancestry_matching.md`.
 
-2. **Lead variant absent from 1000G.** Rare or array-only variants may not be in the 1000G panel; in that case the client returns no pairs, with the note `lead variant ... (or every partner) not in 1000G  panel; returning empty pairs`, and locuscompare draws every point hollow (no LD value) with a caveat saying why. Workaround: pick a different (more common) lead in the locus that IS in 1000G via `--lead <variant_id>`, or accept hollow (no LD value) points in the regional plot.
+2. **Lead variant absent from 1000G.** Rare or array-only variants may not be in the 1000G panel; in that case the client returns no pairs, with the note `lead variant ... (or every partner) not in 1000G <POP> panel; returning empty pairs`, and locuscompare draws every point hollow (no LD value) with a caveat saying why. Workaround: pick a different (more common) lead in the locus that IS in 1000G via `--lead <variant_id>`, or accept hollow (no LD value) points in the regional plot.
 
 3. **Variant-id format collision in 1000G VCFs.** The 1000G GRCh38 VCFs use `.` (missing) in the ID column rather than `chr:pos:ref:alt`. The on-demand client passes `plink --set-missing-var-ids '@:#:$1:$2'` to rewrite IDs before LD compute (`@` = chromosome, `#` = bp). In plink 1.9, `$1` / `$2` are the two alleles in alphabetical order, not REF / ALT: the 1000G row `1 67240275 . G A` (rs11209026) becomes `1:67240275:A:G`. The client therefore sorts the alleles of every id it passes to `--ld-snp` / `--extract` and maps the results back to the caller's `chr_pos_ref_alt` ids; a lead passed as a plain `_` -> `:` swap is not found whenever its ALT sorts before its REF. A lead that is not in the panel at all returns no pairs, with a note, instead of an error. Tri-allelic loci that have been split into multiple lines may still produce duplicate IDs; deduplicate the source VCF or `bcftools norm -m -any` upstream if you hit that case.
 

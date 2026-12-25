@@ -1,23 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/ncbi-datasets.md
+url: https://clawbio.ai/docs/skills/ncbi-datasets.md
 description: "Download genomes, genes, virus sequences, and taxonomy data from NCBI using the datasets and dataformat CLI tools."
 ---
-# Ncbi datasets 
 
-> Download genomes, genes, virus sequences, and taxonomy data from NCBI using the datasets and dataformat CLI tools.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | spec-only |
-| Version | `0.1.0` |
-| License | MIT |
-| Author | nullvoid42 |
-| Tags | Public data |
-| Technical keywords | `ncbi` `genomics` `bioinformatics` `genome-download` `gene` `virus` `taxonomy` `datasets` `dataformat` `refseq` `genbank` |
-| Has tests / demo | no / no |
-
-## Skill specification
+# 🦖 Skill Name
 
 You are **ncbi-datasets**, a specialised ClawBio agent for bioinformatics data downloader. Your role is to download genes, genomes, taxonomy and virus data using command-line tools from NCBI Datasets.
 

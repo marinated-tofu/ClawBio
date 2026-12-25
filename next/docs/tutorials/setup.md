@@ -1,12 +1,13 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/setup.md
+url: https://clawbio.ai/docs/tutorials/setup.md
 description: "Choose an AI agent, install it, sign in, and install ClawBio. Written for biologists who have never used a terminal."
 ---
+
 # Set Up an AI Coding Agent
 
- 
+Beginner ~15 min
 
-An AI agent is the fastest way into ClawBio if you do not code. You describe what you want in English; the agent installs the software, runs the analysis and reads the output back to you. This page explains what an agent is, helps you pick one, and gets it installed and signed in. The [landing page](/#start-here) has the five-step short version; this is the full one.
+An AI agent is the fastest way into ClawBio if you do not code. You describe what you want in English; the agent installs the software, runs the analysis and reads the output back to you. This page explains what an agent is, helps you pick one, and gets it installed and signed in. The [landing page](/docs/#start-here) has the five-step short version; this is the full one.
 
 ---
 
@@ -14,7 +15,7 @@ An AI agent is the fastest way into ClawBio if you do not code. You describe wha
 
 A chatbot answers questions. An agent also acts on your computer: it can read and write files in a folder, run programs, and check what they produced. Under the hood there are three layers.
 
-![Agent, Provider, Model](/assets/images/stack-of-agents.svg)
+![Agent, Provider, Model](/docs/assets/images/stack-of-agents.svg)
 
 - **Agent**: the program on your machine that reads files and runs commands. Claude Code, Codex, GitHub Copilot and OpenCode are agents.
 - **Provider**: the company serving the model. Anthropic, OpenAI, GitHub, OpenRouter.
@@ -22,15 +23,123 @@ A chatbot answers questions. An agent also acts on your computer: it can read an
 
 Most people pick the agent from the company they already pay, and never think about the other two layers. That is fine.
 
-::: info Privacy
 Your prompts and any file the agent reads go to the provider. Paid consumer plans from Anthropic and OpenAI state that they do not train on your data by default; check the current policy before uploading anything sensitive. Free models on OpenRouter may train on your interactions. Never give an agent a genome you are not allowed to share; the ClawBio demos ship with public data for exactly this reason.
-:::
 
 ---
 
 ## Tutorial video
 
-<!--@include: @/.vitepress/parts/setup-videos.md-->
+1. **Download the Claude app**
+
+   Go to [claude.com/download](https://claude.com/download) and download the app for your computer. It needs a paid Claude plan: Pro, Max, Team or Enterprise.
+
+2. **Open it and sign in**
+
+   Open Claude from Applications (Mac) or the Start menu (Windows), then sign in with your Claude account.
+
+3. **Click Code**
+
+   In the sidebar, click **Code**. This is Claude Code, the agent, with buttons instead of a terminal.
+
+4. **Choose a folder**
+
+   Under the prompt box, pick Local, then Open folder… and make a new empty folder called `clawbio-lab`. Claude works inside this one folder.
+
+5. **Paste the prompt**
+
+   Copy the prompt below, paste it into the box and press <kbd>Enter</kbd>.
+
+   ```text
+   Install ClawBio with: pip install clawbio
+   ```
+
+6. **Approve the install**
+
+   Claude asks before it installs anything. Read it, then click Allow. When it finishes, ClawBio is ready to use.
+
+1. **Open Terminal**
+
+   Press <kbd>Cmd</kbd>+<kbd>Space</kbd>, type **Terminal** and press <kbd>Enter</kbd>.
+
+2. **Install Claude Code**
+
+   Copy the line below, paste it into Terminal with <kbd>Cmd</kbd>+<kbd>V</kbd>, and press <kbd>Enter</kbd>. Wait for it to finish.
+
+   ```bash
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+3. **Check it worked**
+
+   Close Terminal, open a new one, then type `claude --version`. You should see a version number.
+
+   ```bash
+   claude --version
+   ```
+
+4. **Make a folder and start Claude**
+
+   Make an empty folder for your work, go into it and start Claude. The first time, your browser opens to sign in. Say yes.
+
+   ```bash
+   mkdir clawbio-lab
+   cd clawbio-lab
+   claude
+   ```
+
+5. **Paste the prompt**
+
+   Copy the prompt below, paste it and press <kbd>Enter</kbd>.
+
+   ```text
+   Install ClawBio with: pip install clawbio
+   ```
+
+6. **Approve the install**
+
+   Claude asks before it installs anything. Press <kbd>1</kbd> (Yes). When it finishes, ClawBio is ready to use.
+
+1. **Open PowerShell**
+
+   Press the Windows key, type **PowerShell** and press <kbd>Enter</kbd>.
+
+2. **Install Claude Code**
+
+   Copy the line below, paste it into PowerShell with a right click or <kbd>Ctrl</kbd>+<kbd>V</kbd>, and press <kbd>Enter</kbd>.
+
+   ```powershell
+   irm https://claude.ai/install.ps1 | iex
+   ```
+
+3. **Check it worked**
+
+   Close PowerShell, open a new one, then type `claude --version`. You should see a version number.
+
+   ```powershell
+   claude --version
+   ```
+
+4. **Make a folder and start Claude**
+
+   Make an empty folder, go into it and start Claude. The first time, your browser opens to sign in. Say yes.
+
+   ```powershell
+   mkdir clawbio-lab
+   cd clawbio-lab
+   claude
+   ```
+
+5. **Paste the prompt**
+
+   Copy the prompt below, paste it and press <kbd>Enter</kbd>.
+
+   ```text
+   Install ClawBio with: pip install clawbio
+   ```
+
+6. **Approve the install**
+
+   Claude asks before it installs anything. Press <kbd>1</kbd> (Yes). When it finishes, ClawBio is ready to use.
 
 ---
 
@@ -43,16 +152,13 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
 | **GitHub Copilot** | GitHub      | A GitHub account; free for students via [GitHub Education](https://education.github.com) | Students. Runs inside VS Code with a graphical chat panel.          |
 | **OpenCode**       | Open source | Any provider key, including [OpenRouter](https://openrouter.ai)                          | Open-weight or free models, or no vendor lock-in.                   |
 
-Free Claude and free ChatGPT plans do not include the agent. If you are a student, Copilot is the zero-cost option and the [GitHub Education guide](/tutorials/github-education) walks through the sign-up with screenshots.
+Free Claude and free ChatGPT plans do not include the agent. If you are a student, Copilot is the zero-cost option and the [GitHub Education guide](/docs/tutorials/github-education) walks through the sign-up with screenshots.
 
 ---
 
 ## Install
 
 You need a terminal for one or two commands. On a Mac press <kbd>Cmd</kbd>+<kbd>Space</kbd>, type **Terminal**, press <kbd>Enter</kbd>. On Windows press the Windows key, type **PowerShell**, press <kbd>Enter</kbd> (your prompt starts with `PS C:\`). On Linux press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>.
-
-:::tabs
-== Claude Code
 
 On **Mac, Linux or WSL**:
 
@@ -78,8 +184,6 @@ Prefer not to use a terminal at all? The [Claude Code desktop app](https://claud
 
 Requirements: macOS 13+, Windows 10 or later, or Ubuntu 20.04+; 4 GB RAM; an internet connection. Official docs: [code.claude.com/docs](https://code.claude.com/docs/en/setup).
 
-== Codex
-
 On **Mac, Linux or WSL**:
 
 ```bash
@@ -100,9 +204,7 @@ codex --version
 
 Official docs: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs/codex/cli).
 
-== GitHub Copilot
-
-1. If you are a student, get Copilot Pro free through [GitHub Education](https://education.github.com); the [step-by-step guide](/tutorials/github-education) covers it.
+1. If you are a student, get Copilot Pro free through [GitHub Education](https://education.github.com); the [step-by-step guide](/docs/tutorials/github-education) covers it.
 2. Install [VS Code](https://code.visualstudio.com/).
 3. In VS Code open **Extensions** (left sidebar), search **GitHub Copilot**, click **Install**.
 4. Sign in with your GitHub account when asked.
@@ -111,11 +213,7 @@ Official docs: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs
 
 There is no terminal command to install; the extension is the agent.
 
-== OpenCode
-
 Download the app from [opencode.ai](https://opencode.ai/), then add a provider. OpenRouter gives one key for many models, including free ones. Follow the app's own setup screen; the rest of this page applies unchanged.
-
-:::
 
 ---
 
@@ -123,16 +221,11 @@ Download the app from [opencode.ai](https://opencode.ai/), then add a provider. 
 
 Agents work inside one folder at a time. Make an empty one and start the agent in it. The first start opens your browser to sign in.
 
-:::tabs
-== Claude Code
-
 ```bash
 mkdir clawbio-lab
 cd clawbio-lab
 claude
 ```
-
-== Codex
 
 ```bash
 mkdir clawbio-lab
@@ -140,11 +233,7 @@ cd clawbio-lab
 codex
 ```
 
-== Copilot
-
 In VS Code choose **File, Open Folder**, create a folder called `clawbio-lab`, open it, then open the Copilot Chat panel.
-
-:::
 
 To install ClawBio, paste this into the agent. It asks before it installs anything, so read what it says before you say yes.
 
@@ -163,10 +252,7 @@ Once ClawBio is installed, any agent can run every skill through the `clawbio` c
 
 ## Use it day to day
 
-Work inside **Claude Code** with plain-English requests, or on the **command line** and in Python. [Using ClawBio](/usage) has every command.
-
-:::tabs
-== In Claude Code
+Work inside **Claude Code** with plain-English requests, or on the **command line** and in Python. [Using ClawBio](/docs/usage) has every command.
 
 1. **Install the plugin**
 
@@ -217,8 +303,6 @@ Work inside **Claude Code** with plain-English requests, or on the **command lin
    >
    > Reports are for research and education. Treat them as a starting point for a conversation with a clinician or pharmacist, not as a diagnosis.
 
-== Command line
-
 1. **Try more demos**
 
    Every skill has a `--demo` mode. Run a few to see what they make.
@@ -257,8 +341,6 @@ Work inside **Claude Code** with plain-English requests, or on the **command lin
    >
    > Handy when ClawBio is one step in a bigger analysis: the result comes back as data you can plot, filter or join with your other tables.
 
-:::
-
 ---
 
 ## If something goes wrong
@@ -273,6 +355,6 @@ Work inside **Claude Code** with plain-English requests, or on the **command lin
 
 ## Next steps
 
-- [Run Your First Skill](/tutorials/run-your-first-skill): the ClawBio tutorial series starts here.
+- [Run Your First Skill](/docs/tutorials/run-your-first-skill): the ClawBio tutorial series starts here.
 - [Variant Interpretation Workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb): a real human genome in Google Colab, no install at all.
-- [Skill Library](/skills/): every skill with its demo command.
+- [Skill Library](/docs/skills/): every skill with its demo command.

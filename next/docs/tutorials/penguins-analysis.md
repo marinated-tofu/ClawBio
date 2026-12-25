@@ -1,12 +1,13 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/penguins-analysis.md
+url: https://clawbio.ai/docs/tutorials/penguins-analysis.md
 description: "Data analysis with AI assistants — explore a real dataset and produce publication-ready plots."
 ---
+
 # Penguins Analysis
 
 Data Analysis with AI: From Dataset to Publication Figures
 
- 
+Beginner ~30 min
 
 This tutorial walks you through using an AI coding agent to analyse the Palmer Penguins dataset and create visualisations.
 

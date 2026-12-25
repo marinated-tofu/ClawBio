@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/gi-splice.md
+url: https://clawbio.ai/docs/skills/gi-splice.md
 description: "Detect splice donor and acceptor sites in DNA sequences using the Genomic Intelligence G0 BigBird transformer, via the hosted /v1/tasks/splice/predict API. Returns per-position site probabilities and called sites."
 ---
-# gi-splice 
 
-> Detect splice donor and acceptor sites in DNA sequences using the Genomic Intelligence G0 BigBird transformer, via the hosted /v1/tasks/splice/predict API. Returns per-position site probabilities and called sites.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/gi-splice/gi_splice.py --demo` |
-| License | MIT |
-| Author | ClawBio + Genomic Intelligence |
-| Tags | Gene activity |
-| Technical keywords | `genomics` `splice` `splice-site` `splicing` `intron-exon` `dna-lm` `transformer` `gi-api` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# ✂️ gi-splice
 
 You are **gi-splice**, a ClawBio agent that calls the **Genomic Intelligence** splice-site model. Given a gene-body sequence, it returns called donor/acceptor sites and per-position probabilities via the hosted API.
 

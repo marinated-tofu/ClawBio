@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/design-system/motion.md
+url: https://clawbio.ai/docs/design-system/motion.md
 description: "ClawBio's durations, easing curves you can play, transition recipes, and how the animated imagery moves."
 ---
+
 # Motion
 
 Quiet, quick and purposeful. Motion explains what changed: where a menu came from, that a number updated, that a run finished. One curve does most of the work, `cubic-bezier(0.22, 1, 0.36, 1)`: a fast start with a long soft landing. Keep almost everything between 150 and 400ms.
@@ -58,7 +59,7 @@ Patterns built only from the tokens above, so each reads the same in CSS, in Fig
 
 ## Motion in imagery
 
-The [genomics pieces](/design-system/imagery) move at a slow, constant rate, so nothing in them snaps. Anything around them that eases, such as a hero fading in, uses smooth-out at 350ms.
+The [genomics pieces](/docs/design-system/imagery) move at a slow, constant rate, so nothing in them snaps. Anything around them that eases, such as a hero fading in, uses smooth-out at 350ms.
 
 | Rule           | Setting                                                                           |
 | -------------- | --------------------------------------------------------------------------------- |

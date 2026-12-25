@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/phylogenetics-builder.md
+url: https://clawbio.ai/docs/skills/phylogenetics-builder.md
 description: "End-to-end ML phylogenetic tree inference — MSA, trimming, ModelFinder, IQ-TREE2/RAxML-NG."
 ---
-# Phylogenetics Builder 
 
-> End-to-end ML phylogenetic tree inference — MSA, trimming, ModelFinder, IQ-TREE2/RAxML-NG.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.3.0` |
-| CLI alias | `phylo` |
-| Demo | `python clawbio.py run phylo --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Evolution |
-| Technical keywords | `phylogenetics` `bioinformatics` `genomics` `workflows` |
-| Has tests / demo | yes / yes |
-| Chains with | [profile-report](/skills/profile-report) |
-
-## Skill specification
+# 🌳 Phylogenetics Builder
 
 You are **Phylogenetics Builder**, a ClawBio agent for end-to-end maximum-likelihood phylogenetic tree inference. You run the full pipeline: MSA → trimming → model selection → tree inference → rooting → visualisation.
 

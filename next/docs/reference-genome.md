@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/reference-genome.md
+url: https://clawbio.ai/docs/reference-genome.md
 description: "ClawBio's reference genome is a real, fully open personal genome: the 30x whole-genome sequence of Manuel Corpas, published under CC0. It serves as the default dataset for demos, tutorials, and…"
 ---
+
 # Reference Genome -- Corpas 30x WGS
 
 ClawBio's reference genome is a real, fully open personal genome: the 30x whole-genome sequence of Manuel Corpas, published under CC0. It serves as the default dataset for demos, tutorials, and regression testing across all ClawBio skills.

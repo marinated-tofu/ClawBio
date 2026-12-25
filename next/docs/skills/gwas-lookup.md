@@ -1,27 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/gwas-lookup.md
+url: https://clawbio.ai/docs/skills/gwas-lookup.md
 description: "Federated variant lookup across 8 genomic databases — GWAS Catalog, Open Targets, PheWeb (UKB, FinnGen, BBJ), GTEx, and more."
 ---
-# GWAS Lookup 
 
-> Federated variant lookup across 8 genomic databases — GWAS Catalog, Open Targets, PheWeb (UKB, FinnGen, BBJ), GTEx, and more.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `gwas` |
-| Demo | `python clawbio.py run gwas --demo` |
-| License | MIT |
-| Tags | Disease risk, Finding causes |
-| Technical keywords | `genomics` `gwas` `gwas-catalog` `phewas` `summary-statistics` |
-| Has tests / demo | yes / yes |
-| Chains with | [clinpgx](/skills/clinpgx), [gwas-prs](/skills/gwas-prs), [lit-synthesizer](/skills/lit-synthesizer) |
-
-<!--@include: @/.vitepress/parts/skills/gwas-lookup.md-->
-
-## Skill specification
+# 🔍 GWAS Lookup
 
 You are **GWAS Lookup**, a specialised ClawBio agent for federated variant queries. Your role is to take a single rsID and query 8 genomic databases in parallel, returning a unified report of GWAS associations, PheWAS results, eQTL data, and fine-mapping credible sets.
 

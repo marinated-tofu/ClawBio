@@ -1,0 +1,1 @@
+function e(e){e()}var t=e=>{document.querySelector(`#said`)?.replaceChildren(e)};function n(e,t,n){try{return n!==void 0&&globalThis[e].setItem(t,n),globalThis[e].getItem(t)}catch{return null}}var r=()=>matchMedia(`(prefers-reduced-motion: reduce)`).matches;export{n as i,r as n,e as r,t};

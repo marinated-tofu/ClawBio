@@ -1,28 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/galaxy-bridge.md
+url: https://clawbio.ai/docs/skills/galaxy-bridge.md
 description: "Galaxy tool discovery, intelligent recommendation, and execution — 8,000+ bioinformatics tools from usegalaxy.org with multi-signal scoring and workflow suggestions"
 ---
-# Galaxy Bridge 
 
-> Galaxy tool discovery, intelligent recommendation, and execution — 8,000+ bioinformatics tools from usegalaxy.org with multi-signal scoring and workflow suggestions
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.2.0` |
-| CLI alias | `galaxy` |
-| Demo | `python clawbio.py run galaxy --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Lab and pipelines |
-| Technical keywords | `galaxy` `bioinformatics` `tool-discovery` `workflows` `NGS` `genomics` `proteomics` `metagenomics` |
-| Has tests / demo | yes / yes |
-| Chains with | [pharmgx-reporter](/skills/pharmgx-reporter), [claw-metagenomics](/skills/claw-metagenomics), [equity-scorer](/skills/equity-scorer), [vcf-annotator](/skills/vcf-annotator) |
-
-<!--@include: @/.vitepress/parts/skills/galaxy-bridge.md-->
-
-## Skill specification
+# Galaxy Bridge
 
 **ClawBio's gateway to the Galaxy ecosystem — 1,770+ production bioinformatics tools, discoverable and executable through natural language.**
 

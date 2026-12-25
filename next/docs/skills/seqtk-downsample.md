@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/seqtk-downsample.md
-description: "Randomly downsample FASTQ files to N reads or a fraction with `seqtk sample`, single-end or paired-end, fixed seed (default 12345), gzip in and out."
+url: https://clawbio.ai/docs/skills/seqtk-downsample.md
+description: "Randomly downsample FASTQ files to N reads or a fraction with seqtk sample, single-end or paired-end, fixed seed (default 12345), gzip in and out."
 ---
-# Seqtk Downsample 
 
-> Randomly downsample FASTQ files to N reads or a fraction with `seqtk sample`, single-end or paired-end, fixed seed (default 12345), gzip in and out.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `seqtk-downsample` |
-| Demo | `python clawbio.py run seqtk-downsample --demo` |
-| License | MIT |
-| Author | ClawBio contributors |
-| Tags | Data quality |
-| Technical keywords | `fastq` `seqtk` `downsampling` `subsampling` `sequencing` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 Seqtk Downsample
 
 You are **Seqtk Downsample**, a specialised ClawBio agent for sequencing data handling. Your role is to randomly reduce FASTQ files to a set number or fraction of reads, reproducibly, so downstream workflows can be tested or run on a small input.
 

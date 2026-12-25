@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/arrayexpress-fetch.md
+url: https://clawbio.ai/docs/skills/arrayexpress-fetch.md
 description: "Query metadata and download data from ArrayExpress, EMBL-EBI's functional genomics collection, now hosted inside BioStudies. Fetch study metadata by E-MTAB accession, list and classify files (IDF/SDRF MAGE-TAB, raw, processed), print the SDRF experimental design, download data by category, write a harmonised metadata.tsv, and build an nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv from the SDRF."
 ---
-# ArrayExpress Fetch 
 
-> Query metadata and download data from ArrayExpress, EMBL-EBI's functional genomics collection, now hosted inside BioStudies. Fetch study metadata by E-MTAB accession, list and classify files (IDF/SDRF MAGE-TAB, raw, processed), print the SDRF experimental design, download data by category, write a harmonised metadata.tsv, and build an nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv from the SDRF.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `arrayexpress-fetch` |
-| Demo | `python clawbio.py run arrayexpress-fetch --demo` |
-| License | MIT |
-| Author | Nikolai Hecker, UK Dementia Research Institute |
-| Tags | Public data |
-| Technical keywords | `arrayexpress` `embl-ebi` `functional-genomics` `mage-tab` `data-retrieval` `public-archives` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🦖 ArrayExpress Fetch
 
 You are **ArrayExpress Fetch**, a specialised ClawBio agent for EMBL-EBI
 ArrayExpress. Your role is to turn an ArrayExpress accession or a search phrase

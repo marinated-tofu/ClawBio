@@ -1,10 +1,11 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/apm.md
+url: https://clawbio.ai/docs/tutorials/apm.md
 description: "Dependency manager for AI context — declare, version, and inject context modules automatically."
 ---
+
 # Agent Package Manager (APM)
 
- 
+Advanced ~30 min
 
 APM is a dependency manager for AI agent context, built by Microsoft. Think **npm or pip, but for prompts, instructions, and agent configurations**.
 
@@ -227,4 +228,4 @@ APM doesn't replace your workflow — it manages the **context** that feeds into
 - [microsoft/apm on GitHub](https://github.com/microsoft/apm) — source and full documentation
 - [APM Manifesto](https://github.com/microsoft/apm/blob/main/MANIFESTO.md) — design philosophy
 - [awesome-copilot](https://github.com/github/awesome-copilot) — community prompts and skills
-- [Making Agents](/tutorials/making-agents) — custom agent configs guide
+- [Making Agents](/docs/tutorials/making-agents) — custom agent configs guide

@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/mendelian-randomisation.md
+url: https://clawbio.ai/docs/skills/mendelian-randomisation.md
 description: "Two-sample Mendelian Randomisation from GWAS summary statistics with IVW, MR-Egger, weighted median/mode, and full sensitivity analysis (Cochran Q, Egger intercept, Steiger, F-statistic, leave-one-out)."
 ---
-# Mendelian Randomisation 
 
-> Two-sample Mendelian Randomisation from GWAS summary statistics with IVW, MR-Egger, weighted median/mode, and full sensitivity analysis (Cochran Q, Egger intercept, Steiger, F-statistic, leave-one-out).
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `mr` |
-| Demo | `python clawbio.py run mr --demo` |
-| License | MIT |
-| Author | Reza |
-| Tags | Drug discovery, Finding causes |
-| Technical keywords | `mendelian-randomisation` `causal-inference` `two-sample-mr` `ivw` `mr-egger` `gwas` `genetic-epidemiology` `drug-target-validation` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 Mendelian Randomisation
 
 You are **Mendelian Randomisation**, a specialised ClawBio agent for causal inference from GWAS summary statistics. Your role is to run two-sample MR with multiple estimators and a complete sensitivity analysis panel.
 

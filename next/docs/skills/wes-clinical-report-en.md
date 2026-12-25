@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/wes-clinical-report-en.md
+url: https://clawbio.ai/docs/skills/wes-clinical-report-en.md
 description: "Generates professional clinical PDF reports in English from WES (Whole Exome Sequencing) data with clinical interpretation summary, pharmacogenomic alerts, and follow-up recommendations."
 ---
-# WES Clinical Report (English) 
 
-> Generates professional clinical PDF reports in English from WES (Whole Exome Sequencing) data with clinical interpretation summary, pharmacogenomic alerts, and follow-up recommendations.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `1.0.0` |
-| Demo | `python skills/wes-clinical-report-en/wes_clinical_report_en.py --demo` |
-| License | PROPRIETARY |
-| Author | Manuel Corpas |
-| Tags | Medicines, Inherited conditions, Patient reports |
-| Technical keywords | `WES` `exome` `clinical-report` `english` `pharmacogenomics` `PDF` `ANNOVAR` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# WES Clinical Report (English)
 
 Skill for generating professional clinical PDF reports in English from
 whole exome sequencing (WES) data. Designed for Novogene WES data

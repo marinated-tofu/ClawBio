@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/dnasp.md
+url: https://clawbio.ai/docs/skills/dnasp.md
 description: "Population genetics of pre-aligned DNA sequences or multi-sample VCFs using selected DnaSP 6 methods. Use for diversity, neutrality statistics, linkage disequilibrium, InDel polymorphism, divergence, MK, Ka/Ks and codon usage; not alignment, phasing or clinical interpretation."
 ---
-# DnaSP 
 
-> Population genetics of pre-aligned DNA sequences or multi-sample VCFs using selected DnaSP 6 methods. Use for diversity, neutrality statistics, linkage disequilibrium, InDel polymorphism, divergence, MK, Ka/Ks and codon usage; not alignment, phasing or clinical interpretation.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.6.1` |
-| CLI alias | `dnasp` |
-| Demo | `python clawbio.py run dnasp --demo` |
-| License | MIT |
-| Author | David De Lorenzo |
-| Tags | Evolution |
-| Technical keywords | `population-genetics` `molecular-evolution` `DNA-polymorphism` `neutrality-tests` `linkage-disequilibrium` `recombination` `divergence` `sequence-analysis` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# DnaSP
 
 ## Trigger
 

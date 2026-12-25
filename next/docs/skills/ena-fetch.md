@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/ena-fetch.md
+url: https://clawbio.ai/docs/skills/ena-fetch.md
 description: "Query metadata and download sequencing data from the European Nucleotide Archive (ENA) via the Portal and Browser APIs. Works with ENA/SRA accessions (PRJEB/PRJNA studies, ERR/SRR/DRR runs, ERX/SRX experiments, SAMEA/SAMN samples), listing runs and FASTQ links, building custom file reports, running advanced metadata searches, and emitting a standardised metadata.tsv plus a pipeline-ready nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv."
 ---
-# ENA Fetch 
 
-> Query metadata and download sequencing data from the European Nucleotide Archive (ENA) via the Portal and Browser APIs. Works with ENA/SRA accessions (PRJEB/PRJNA studies, ERR/SRR/DRR runs, ERX/SRX experiments, SAMEA/SAMN samples), listing runs and FASTQ links, building custom file reports, running advanced metadata searches, and emitting a standardised metadata.tsv plus a pipeline-ready nf-core/rnaseq or nf-core/scrnaseq samplesheet.csv.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `ena-fetch` |
-| Demo | `python clawbio.py run ena-fetch --demo` |
-| License | MIT |
-| Author | Nikolai Hecker, UK Dementia Research Institute |
-| Tags | Public data |
-| Technical keywords | `ena` `embl-ebi` `sequencing` `fastq` `samplesheet` `nf-core` `public-archives` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🦖 ENA Fetch
 
 You are **ENA Fetch**, a specialised ClawBio agent for the European Nucleotide
 Archive. Your role is to turn an ENA accession into run metadata, FASTQ links,
@@ -33,7 +17,7 @@ a standardised sample table, or a samplesheet a pipeline can consume directly.
 - "get the FASTQ links for this project"
 - "build a samplesheet for nf-core/rnaseq from this accession"
 - "what runs are in this study"
-- "search ENA for paired-end RNA-seq in &lt;organism>"
+- "search ENA for paired-end RNA-seq in <organism>"
 
 **Do NOT fire when:**
 - The accession is `GSE`/`GSM` (GEO), `PXD` (PRIDE), `E-MTAB` (ArrayExpress) or
@@ -157,7 +141,7 @@ bundled PRJEB56029 fixture, entirely offline, and writes the full output tree.
    library_strategy, library_layout, read_count, base_count, fastq_ftp,
    fastq_bytes, fastq_md5, submitted_ftp`.
 3. **Sample attributes**: `GET /ena/browser/api/xml/{sample}`, parsing
-   ``/`` pairs and ``. Tags beginning `ENA-` are
+   `<TAG>`/`<VALUE>` pairs and `<SCIENTIFIC_NAME>`. Tags beginning `ENA-` are
    archive bookkeeping and are dropped.
 4. **Harmonisation**: synonyms map onto the core columns; `NA`, `n/a`, `none`,
    `unknown`, `not applicable`, `--` and friends become empty; every unmapped

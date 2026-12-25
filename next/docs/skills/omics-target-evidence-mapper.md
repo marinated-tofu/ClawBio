@@ -1,29 +1,15 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/omics-target-evidence-mapper.md
+url: https://clawbio.ai/docs/skills/omics-target-evidence-mapper.md
 description: "Aggregate public target-level evidence across omics and translational sources for research triage."
 ---
-# Omics target evidence mapper 
 
-> Aggregate public target-level evidence across omics and translational sources for research triage.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/omics-target-evidence-mapper/omics_target_evidence_mapper.py --demo` |
-| License | MIT |
-| Tags | Clinical trials, Drug discovery |
-| Technical keywords | `omics` `targets` `translational-research` `literature` `trials` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# Why This Exists
 
 Researchers often need a quick first-pass view of whether a gene or protein target has evidence across multiple public sources. In practice, this usually means checking several websites manually and informally combining results. This skill makes that process reproducible by retrieving and organising public evidence into one structured output.
 
 This skill is for research triage only. It does not infer causality, rank therapeutic value, or make clinical recommendations.
 
-## Core Capabilities
+# Core Capabilities
 
 1. Accept a gene or protein target and an optional disease term.
 2. Retrieve canonical target information from UniProt.
@@ -32,7 +18,7 @@ This skill is for research triage only. It does not infer causality, rank therap
 5. Optionally retrieve trial records relevant to the target and disease.
 6. Produce a machine-readable JSON file and a human-readable Markdown report.
 
-## Input Formats
+# Input Formats
 
 | Argument | Required | Example | Notes |
 |---|---|---|---|
@@ -43,7 +29,7 @@ This skill is for research triage only. It does not infer causality, rank therap
 | `--max-trials` | No | `5` | Number of trial records to include |
 | `--demo` | No | `--demo` | Runs the built-in demo query |
 
-## Workflow
+# Workflow
 
 1. Validate CLI inputs.
 2. Resolve the query from either user input or demo mode.
@@ -72,7 +58,7 @@ This skill is for research triage only. It does not infer causality, rank therap
 
 Verify with `cd <output_dir> && sha256sum -c reproducibility/checksums.sha256`.
 
-## CLI Reference
+# CLI Reference
 
 ## Demo mode
 

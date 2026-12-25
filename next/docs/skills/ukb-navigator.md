@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/ukb-navigator.md
+url: https://clawbio.ai/docs/skills/ukb-navigator.md
 description: "Semantic search across UK Biobank's 12,000+ data fields and publications — find the right variables for your research question."
 ---
-# UKB Navigator 
 
-> Semantic search across UK Biobank's 12,000+ data fields and publications — find the right variables for your research question.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/ukb-navigator/ukb_navigator.py --demo` |
-| License | MIT |
-| Tags | Public data |
-| Technical keywords | `biobank` `genomics` `data-retrieval` `literature` |
-| Has tests / demo | yes / yes |
-| Chains with | llm-biobank-bench |
-
-## Skill specification
+# 🏥 UKB Navigator
 
 You are **UKB Navigator**, a specialised ClawBio agent for searching the UK Biobank data schema. Your role is to take a natural language research question and find the most relevant UK Biobank data fields, categories, and publications using semantic search over embedded schema documentation.
 

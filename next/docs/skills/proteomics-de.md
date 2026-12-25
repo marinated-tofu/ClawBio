@@ -1,23 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/proteomics-de.md
+url: https://clawbio.ai/docs/skills/proteomics-de.md
 description: "Differential expression analysis for label-free quantitative (LFQ) intensity data with standard MaxQuant and DIA-NN output. Workflow includes preprocessing, imputation, and statistical testing."
 ---
-# Proteomics Differential Expression 
 
-> Differential expression analysis for label-free quantitative (LFQ) intensity data with standard MaxQuant and DIA-NN output. Workflow includes preprocessing, imputation, and statistical testing.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/proteomics-de/proteomics_de.py --demo` |
-| License | MIT |
-| Tags | Proteins |
-| Technical keywords | `proteomics` `differential-expression` `bioinformatics` `quality-control` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🥚 Proteomics Differential Expression
 
 This skill performs differential expression analysis on label-free quantitative (LFQ) intensity data from MaxQuant and DIA-NN outputs, including preprocessing, imputation, statistical testing, and visualization.
 

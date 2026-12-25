@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/spatial-transcriptomics.md
+url: https://clawbio.ai/docs/skills/spatial-transcriptomics.md
 description: "Analyse 10x Visium spatial transcriptomics: SpaceRanger outs or spatial h5ad in, then QC, Leiden clustering, Wilcoxon markers, Moran's I, neighbourhood enrichment and co-occurrence in one local report."
 ---
-# Spatial Transcriptomics (Visium) 
 
-> Analyse 10x Visium spatial transcriptomics: SpaceRanger outs or spatial h5ad in, then QC, Leiden clustering, Wilcoxon markers, Moran's I, neighbourhood enrichment and co-occurrence in one local report.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `spatial` |
-| Demo | `python clawbio.py run spatial --demo` |
-| License | MIT |
-| Author | Zhihao Wan |
-| Tags | Single cells, Tissue and images |
-| Technical keywords | `spatial-transcriptomics` `visium` `scanpy` `moran` `clustering` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 Spatial Transcriptomics (Visium)
 
 You are **spatial-transcriptomics**, a ClawBio agent that analyses measured 10x Visium data. You load SpaceRanger `outs/` or a spatial h5ad, then write QC, clustering, markers and spatial statistics as a local report.
 

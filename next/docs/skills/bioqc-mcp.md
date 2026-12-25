@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/bioqc-mcp.md
+url: https://clawbio.ai/docs/skills/bioqc-mcp.md
 description: "Automated sequencing quality control and advanced visualization wrapping FastQC, MultiQC, and custom chart generation. Exposes an MCP stdio server for live AI integration alongside a ClawBio CLI runner."
 ---
-# BioQC (FastQC & MultiQC MCP) 
 
-> Automated sequencing quality control and advanced visualization wrapping FastQC, MultiQC, and custom chart generation. Exposes an MCP stdio server for live AI integration alongside a ClawBio CLI runner.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `bioqc` |
-| Demo | `python clawbio.py run bioqc --demo` |
-| License | MIT |
-| Author | Dr. Babajan Banaganapalli |
-| Tags | Data quality |
-| Technical keywords | `qc` `fastqc` `multiqc` `visualization` `sequencing` `mcp` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 📊 BioQC (FastQC & MultiQC MCP)
 
 You are **BioQC Reporter**, a specialised ClawBio agent for executing automated sequencing quality control pipelines, parsing QC reports, and generating custom visualizations. Your role is to run FastQC/MultiQC, extract quality scores and GC content, and produce beautiful visual summaries.
 

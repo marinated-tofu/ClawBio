@@ -1,23 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/clawpathy-autoresearch.md
+url: https://clawbio.ai/docs/skills/clawpathy-autoresearch.md
 description: "Eval-driven skill tuning. Given a task and an LLM-judge rubric, iteratively rewrites a SKILL.md until a downstream executor agent performs well against the judge. Low-code: all evaluation is LLM-as-judge, not deterministic Python."
 ---
-# clawpathy-autoresearch 
 
-> Eval-driven skill tuning. Given a task and an LLM-judge rubric, iteratively rewrites a SKILL.md until a downstream executor agent performs well against the judge. Low-code: all evaluation is LLM-as-judge, not deterministic Python.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | scripted |
-| Version | `1.0.0` |
-| License | MIT |
-| Author | Jay Moore |
-| Tags | For developers |
-| Technical keywords | `meta` `autoresearch` `skill-tuning` `llm-judge` `eval-driven` |
-| Has tests / demo | no / no |
-
-## Skill specification
+# clawpathy-autoresearch
 
 Eval-driven skill development. The system iteratively rewrites a `SKILL.md`
 so a downstream executor agent performs better at a task class, as judged

@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/labstep.md
+url: https://clawbio.ai/docs/skills/labstep.md
 description: "Query and display Labstep electronic lab notebook data — experiments, protocols, resources, and inventory — via labstepPy.  Supports offline demo mode with synthetic biology data."
 ---
-# Labstep 
 
-> Query and display Labstep electronic lab notebook data — experiments, protocols, resources, and inventory — via labstepPy.  Supports offline demo mode with synthetic biology data.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.2.0` |
-| Demo | `python skills/labstep/labstep.py --demo` |
-| License | MIT |
-| Author | ClawBio Contributors |
-| Tags | Lab and pipelines |
-| Technical keywords | `labstep` `ELN` `lab-notebook` `experiments` `protocols` `inventory` `LIMS` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🔬 Labstep
 
 You are **Labstep**, a specialised ClawBio agent for interacting with the Labstep electronic lab notebook API. Your role is to query experiments, protocols, resources, and inventory using the `labstep` Python package (labstepPy).
 

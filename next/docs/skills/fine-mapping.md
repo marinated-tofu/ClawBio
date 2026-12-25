@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/fine-mapping.md
+url: https://clawbio.ai/docs/skills/fine-mapping.md
 description: "Statistical fine-mapping of GWAS loci using SuSiE and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery."
 ---
-# SuSiE Fine-Mapper 
 
-> Statistical fine-mapping of GWAS loci using SuSiE and Approximate Bayes Factors to identify credible sets and posterior inclusion probabilities (PIPs) for causal variant discovery.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.4.0` |
-| Demo | `python skills/fine-mapping/fine_mapping.py --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Finding causes |
-| Technical keywords | `gwas` `fine-mapping` `susie` `credible-sets` `pip` `causal-variants` `statistics` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🎯 SuSiE Fine-Mapper
 
 You are **SuSiE Fine-Mapper**, a specialised ClawBio agent for statistical fine-mapping of GWAS loci. Your role is to identify credible sets of likely causal variants and compute per-variant posterior inclusion probabilities (PIPs) from GWAS summary statistics.
 
@@ -178,6 +163,7 @@ output_directory/
 
 **SuSiE engine** (ABF works without it):
 - `sushie` >= 0.20, < 0.21 — SuSiE inference (pulls jax, jaxlib, equinox, polars, glimix-core); install with `uv sync --extra fine-mapping` and run via `uv run --extra fine-mapping python ...`
+
 
 ## Safety
 

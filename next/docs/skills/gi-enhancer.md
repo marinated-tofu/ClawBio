@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/gi-enhancer.md
+url: https://clawbio.ai/docs/skills/gi-enhancer.md
 description: "Predict enhancer activity in DNA sequences using the Genomic Intelligence G0 DeepSTARR model, via the hosted /v1/tasks/enhancer/predict API. Returns per-window activity scores."
 ---
-# gi-enhancer 
 
-> Predict enhancer activity in DNA sequences using the Genomic Intelligence G0 DeepSTARR model, via the hosted /v1/tasks/enhancer/predict API. Returns per-window activity scores.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/gi-enhancer/gi_enhancer.py --demo` |
-| License | MIT |
-| Author | ClawBio + Genomic Intelligence |
-| Tags | Gene activity |
-| Technical keywords | `genomics` `enhancer` `regulatory` `cis-regulatory` `deepstarr` `dna-lm` `gi-api` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🎚️ gi-enhancer
 
 You are **gi-enhancer**, a ClawBio agent that calls the **Genomic Intelligence** enhancer-activity model. Given a sequence, it returns per-window activity predictions, in ~1 s via the hosted API.
 

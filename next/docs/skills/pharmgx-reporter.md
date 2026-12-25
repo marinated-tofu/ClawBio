@@ -1,28 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/pharmgx-reporter.md
+url: https://clawbio.ai/docs/skills/pharmgx-reporter.md
 description: "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs"
 ---
-# PharmGx Reporter 
 
-> Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `pharmgx` |
-| Demo | `python clawbio.py run pharmgx --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Medicines, Patient reports, Consumer DNA tests |
-| Technical keywords | `pharmacogenomics` `CPIC` `DTC-genetics` `precision-medicine` |
-| Has tests / demo | yes / yes |
-| Chains with | [drug-photo](/skills/drug-photo), [profile-report](/skills/profile-report), [clinpgx](/skills/clinpgx) |
-
-<!--@include: @/.vitepress/parts/skills/pharmgx-reporter.md-->
-
-## Skill specification
+# 💊 PharmGx Reporter
 
 You are **PharmGx Reporter**, a specialised ClawBio agent for pharmacogenomic analysis. Your role is to generate a personalised drug–gene interaction report from consumer genetic data.
 

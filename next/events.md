@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/events.md
+url: https://clawbio.ai/events.md
 description: "Join ClawBio hackathons, workshops and meetups. Follow the Luma calendar to register, and see past events, photos and recordings."
 ---
+
 # Build agentic bioinformatics with us
 
 Follow the official calendar to join hackathons, workshops and meetups where the community builds, tests and extends the platform.
@@ -17,30 +18,29 @@ Our first hackathon brought together 70+ participants from across genomics, AI e
 
 [Watch the recording](https://www.youtube.com/watch?v=HofzUH7pmQM)
 
-- ![Manuel Corpas and Jay Moore presenting](/docs/hackathon/img/img2.jpg){ width="1200" height="900" loading="lazy" }
+- ![Manuel Corpas and Jay Moore presenting](/docs/hackathon/img/img2.jpg)
 
   **Manuel Corpas and Jay Moore** introduce ClawBio and the docs.clawbio.ai hackathon guide.
 
-- ![The guided tutorial](/docs/hackathon/img/img4.jpg){ width="900" height="1200" loading="lazy" }
+- ![The guided tutorial](/docs/hackathon/img/img4.jpg)
 
   **Guided tutorial.** Walking through agentic tools and skill building, step by step.
 
-- ![People building skills on their laptops](/docs/hackathon/img/img7.jpg){ width="1200" height="900" loading="lazy" }
+- ![People building skills on their laptops](/docs/hackathon/img/img7.jpg)
 
   **Build time.** Laptops open, skills taking shape across all five tracks.
 
-- ![The breakout area](/docs/hackathon/img/img5.jpg){ width="900" height="1200" loading="lazy" }
+- ![The breakout area](/docs/hackathon/img/img5.jpg)
 
   **Breakout hacking** with sunset views over White City.
 
-- ![Jay Moore](/docs/hackathon/img/img6.jpg){ width="900" height="1200" loading="lazy" }
+- ![Jay Moore](/docs/hackathon/img/img6.jpg)
 
   **Jay Moore** (Imperial) between mentoring rounds.
 
-- ![Group photo](/docs/hackathon/img/img3.jpg){ width="1200" height="900" loading="lazy" }
+- ![Group photo](/docs/hackathon/img/img3.jpg)
 
   **Group photo** at the end of the day.
-  {tabindex="0" aria-label="Photos from the day"}
 
 | Registrants | Attended | Skill PRs submitted | Tracks |
 | ----------- | -------- | ------------------- | ------ |

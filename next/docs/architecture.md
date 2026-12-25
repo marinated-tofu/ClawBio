@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/architecture.md
+url: https://clawbio.ai/docs/architecture.md
 description: "ClawBio is a collection of modular AI agent skills for bioinformatics, designed around three principles: local-first execution, reproducible analysis, and composable workflows."
 ---
+
 # 🦖 ClawBio Architecture
 
 ## Overview
@@ -91,7 +92,7 @@ The same run may also expose UI-facing fields from `result.json`, including
 `suggested_actions`, and `contract_alerts`. These fields let chat or GUI
 frontends render compact summaries, offer deterministic next steps, and surface
 contract/path mismatches without inventing follow-up commands. See
-[docs/skill-action-contract.md](skill-action-contract.md) for the canonical
+[docs/skill-action-contract.mdx](skill-action-contract.md) for the canonical
 schema reference.
 
 ## Structured Next Steps

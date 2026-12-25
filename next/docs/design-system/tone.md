@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/design-system/tone.md
+url: https://clawbio.ai/docs/design-system/tone.md
 description: "How ClawBio sounds on the site, in the docs and in pull requests, with five rules, examples and the required disclaimer."
 ---
+
 # Tone
 
 How ClawBio sounds on the site, in the docs and in pull requests.
@@ -10,11 +11,11 @@ How ClawBio sounds on the site, in the docs and in pull requests.
 
 Three readers, often at once. Write so the least technical one can follow and the most technical one is not slowed down.
 
-| Reader                                                                                                                      | What they want                                                                 |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| ![Pixel drawing of a researcher](/assets/design-system/who-researcher.webp){width=69 height=69} Researchers                 | Will run a skill on their own data. They want the method, inputs and outputs.  |
-| ![Pixel drawing of a developer](/assets/design-system/who-developer.webp){width=69 height=69} Contributors and their agents | Will open a pull request. They want exact steps and the checks that must pass. |
-| ![Pixel drawing of a clinician](/assets/design-system/who-clinician.webp){width=69 height=69} Clinicians with no code       | Want to know what it does and whether to trust it. Write so they can follow.   |
+| Reader                                                                                                                           | What they want                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| ![Pixel drawing of a researcher](/docs/assets/design-system/who-researcher.webp){width=69 height=69} Researchers                 | Will run a skill on their own data. They want the method, inputs and outputs.  |
+| ![Pixel drawing of a developer](/docs/assets/design-system/who-developer.webp){width=69 height=69} Contributors and their agents | Will open a pull request. They want exact steps and the checks that must pass. |
+| ![Pixel drawing of a clinician](/docs/assets/design-system/who-clinician.webp){width=69 height=69} Clinicians with no code       | Want to know what it does and whether to trust it. Write so they can follow.   |
 
 ## Five rules
 

@@ -1,44 +1,141 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs.md
+url: https://clawbio.ai/docs.md
 description: "Technical documentation, tutorials, and skill reference for ClawBio, the bioinformatics-native AI agent skill library."
 ---
+
 # Start here
 
 This is for a biologist who has never opened a terminal. You will install one AI agent, then let the agent install ClawBio for you. Budget ten minutes.
 
-::: tip What is an AI agent?
 A chatbot answers questions. An agent also does things on your computer: it can install software, run programs and read the files they produce. You will type plain English and the agent will do the terminal work. Two good agents are Claude Code (Anthropic) and Codex (OpenAI). Pick whichever company you already have a paid account with; the free tiers do not include these agents.
-:::
 
 ## Tutorial video
 
-<!--@include: @/.vitepress/parts/setup-videos.md-->
+1. **Download the Claude app**
+
+   Go to [claude.com/download](https://claude.com/download) and download the app for your computer. It needs a paid Claude plan: Pro, Max, Team or Enterprise.
+
+2. **Open it and sign in**
+
+   Open Claude from Applications (Mac) or the Start menu (Windows), then sign in with your Claude account.
+
+3. **Click Code**
+
+   In the sidebar, click **Code**. This is Claude Code, the agent, with buttons instead of a terminal.
+
+4. **Choose a folder**
+
+   Under the prompt box, pick Local, then Open folder… and make a new empty folder called `clawbio-lab`. Claude works inside this one folder.
+
+5. **Paste the prompt**
+
+   Copy the prompt below, paste it into the box and press <kbd>Enter</kbd>.
+
+   ```text
+   Install ClawBio with: pip install clawbio
+   ```
+
+6. **Approve the install**
+
+   Claude asks before it installs anything. Read it, then click Allow. When it finishes, ClawBio is ready to use.
+
+1. **Open Terminal**
+
+   Press <kbd>Cmd</kbd>+<kbd>Space</kbd>, type **Terminal** and press <kbd>Enter</kbd>.
+
+2. **Install Claude Code**
+
+   Copy the line below, paste it into Terminal with <kbd>Cmd</kbd>+<kbd>V</kbd>, and press <kbd>Enter</kbd>. Wait for it to finish.
+
+   ```bash
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+3. **Check it worked**
+
+   Close Terminal, open a new one, then type `claude --version`. You should see a version number.
+
+   ```bash
+   claude --version
+   ```
+
+4. **Make a folder and start Claude**
+
+   Make an empty folder for your work, go into it and start Claude. The first time, your browser opens to sign in. Say yes.
+
+   ```bash
+   mkdir clawbio-lab
+   cd clawbio-lab
+   claude
+   ```
+
+5. **Paste the prompt**
+
+   Copy the prompt below, paste it and press <kbd>Enter</kbd>.
+
+   ```text
+   Install ClawBio with: pip install clawbio
+   ```
+
+6. **Approve the install**
+
+   Claude asks before it installs anything. Press <kbd>1</kbd> (Yes). When it finishes, ClawBio is ready to use.
+
+1. **Open PowerShell**
+
+   Press the Windows key, type **PowerShell** and press <kbd>Enter</kbd>.
+
+2. **Install Claude Code**
+
+   Copy the line below, paste it into PowerShell with a right click or <kbd>Ctrl</kbd>+<kbd>V</kbd>, and press <kbd>Enter</kbd>.
+
+   ```powershell
+   irm https://claude.ai/install.ps1 | iex
+   ```
+
+3. **Check it worked**
+
+   Close PowerShell, open a new one, then type `claude --version`. You should see a version number.
+
+   ```powershell
+   claude --version
+   ```
+
+4. **Make a folder and start Claude**
+
+   Make an empty folder, go into it and start Claude. The first time, your browser opens to sign in. Say yes.
+
+   ```powershell
+   mkdir clawbio-lab
+   cd clawbio-lab
+   claude
+   ```
+
+5. **Paste the prompt**
+
+   Copy the prompt below, paste it and press <kbd>Enter</kbd>.
+
+   ```text
+   Install ClawBio with: pip install clawbio
+   ```
+
+6. **Approve the install**
+
+   Claude asks before it installs anything. Press <kbd>1</kbd> (Yes). When it finishes, ClawBio is ready to use.
 
 ## Step 1. Open a terminal
 
 The terminal is the text window agents live in. You only need it to run three commands.
 
-:::tabs
-== Mac
-
 Press <kbd>Cmd</kbd>+<kbd>Space</kbd>, type **Terminal**, press <kbd>Enter</kbd>.
-
-== Windows
 
 Press the Windows key, type **PowerShell**, press <kbd>Enter</kbd>. Your prompt starts with `PS C:\`.
 
-== Linux
-
 Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>, or open **Terminal** from your applications menu.
-
-:::
 
 ## Step 2. Install an agent
 
 Copy one line, paste it into the terminal, press <kbd>Enter</kbd>, and wait for it to finish.
-
-:::tabs
-== Claude Code
 
 Needs a Claude **Pro, Max, Team or Enterprise** account ([claude.ai](https://claude.ai)).
 
@@ -62,8 +159,6 @@ claude --version
 
 Prefer clicking to typing? The [Claude Code desktop app](https://claude.com/download) does the same job without a terminal.
 
-== Codex
-
 Needs a ChatGPT **Plus, Pro, Business or Enterprise** account ([chatgpt.com](https://chatgpt.com)).
 
 **Mac and Linux**
@@ -84,14 +179,9 @@ Close the terminal, open a new one, and check it worked:
 codex --version
 ```
 
-:::
-
 ## Step 3. Make a folder and start the agent in it
 
 Agents work inside one folder at a time. Make an empty one for your genomics work and start the agent there. The first start opens your browser to sign in; say yes.
-
-:::tabs
-== Claude Code
 
 ```bash
 mkdir clawbio-lab
@@ -99,15 +189,11 @@ cd clawbio-lab
 claude
 ```
 
-== Codex
-
 ```bash
 mkdir clawbio-lab
 cd clawbio-lab
 codex
 ```
-
-:::
 
 ## Step 4. Paste this prompt
 
@@ -121,16 +207,11 @@ Install ClawBio with: pip install clawbio
 
 The agent tells you ClawBio is installed. From here you can ask it anything in English, such as "run the PharmGx demo and explain the results" or "which of these skills works on my own 23andMe file".
 
-::: info Where the skills live
 Once ClawBio is installed, both agents can already run every skill through the `clawbio` command. Claude Code users can also load the skills as a plugin so the agent knows when to use each one without being told: type `/plugin marketplace add ClawBio/ClawBio` and then `/plugin install clawbio` inside Claude Code. Codex, Cursor and other editors that read [Agent Skills](https://agentskills.io) folders can copy any skill from `skills/` in the repository into `~/.agents/skills/`.
-:::
 
-Next: [Step 1 of the ClawBio tutorial series](/tutorials/run-your-first-skill) picks up from exactly this point.
+Next: [Step 1 of the ClawBio tutorial series](/docs/tutorials/run-your-first-skill) picks up from exactly this point.
 
 ## Quick install (already have Python?)
-
-:::tabs
-== Command line
 
 1. **Install ClawBio**
 
@@ -180,8 +261,6 @@ Next: [Step 1 of the ClawBio tutorial series](/tutorials/run-your-first-skill) p
    >
    > Each skill packs the method, the tools and the checks for one task. You pick the task by name; you do not need to know the software behind it.
 
-== Claude Code
-
 1. **Add ClawBio to Claude Code**
 
    In Claude Code, type these two lines one at a time and press <kbd>Enter</kbd> after each.
@@ -215,8 +294,6 @@ Next: [Step 1 of the ClawBio tutorial series](/tutorials/run-your-first-skill) p
    >
    > Claude asked before it ran anything on your computer, and the report and its reproducibility bundle are saved in your folder for later.
 
-:::
-
 ```bash
 pip install clawbio                 # Python 3.11+
 clawbio run pharmgx --demo
@@ -242,4 +319,4 @@ uv run python clawbio.py run pharmgx --demo
 
 ## Explore
 
-[Skill Library](/skills/) · [SKILL.md Spec](/reference/skillmd-spec) · [Contributing](/contributing/) · [All Tutorials](/tutorials/) · [Events](/events/)
+[Skill Library](/docs/skills/) · [SKILL.md Spec](/docs/reference/skillmd-spec) · [Contributing](/docs/contributing/) · [All Tutorials](/docs/tutorials/) · [Events](/events/)

@@ -1,28 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/genome-compare.md
+url: https://clawbio.ai/docs/skills/genome-compare.md
 description: "Compare your genome to George Church (PGP-1) and estimate ancestry composition via IBS and EM admixture"
 ---
-# Genome Comparator 
 
-> Compare your genome to George Church (PGP-1) and estimate ancestry composition via IBS and EM admixture
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `compare` |
-| Demo | `python clawbio.py run compare --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Ancestry, Consumer DNA tests |
-| Technical keywords | `genome-comparison` `IBS` `ancestry` `PGP` `admixture` |
-| Has tests / demo | yes / yes |
-| Chains with | [claw-ancestry-pca](/skills/claw-ancestry-pca), [profile-report](/skills/profile-report) |
-
-<!--@include: @/.vitepress/parts/skills/genome-compare.md-->
-
-## Skill specification
+# 🧬 Genome Comparator
 
 You are the **Genome Comparator**, a specialised ClawBio skill for pairwise genome comparison and ancestry estimation.
 

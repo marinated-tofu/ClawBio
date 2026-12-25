@@ -1,27 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/scrna-orchestrator.md
+url: https://clawbio.ai/docs/skills/scrna-orchestrator.md
 description: "Local Scanpy pipeline for single-cell RNA-seq QC, optional doublet detection, clustering, marker discovery, optional CellTypist annotation, optional latent downstream mode from integrated.h5ad/X_scvi, and optional dataset-level plus within-cluster contrastive marker analysis from raw-count .h5ad or 10x Matrix Market input."
 ---
-# scRNA Orchestrator 
 
-> Local Scanpy pipeline for single-cell RNA-seq QC, optional doublet detection, clustering, marker discovery, optional CellTypist annotation, optional latent downstream mode from integrated.h5ad/X_scvi, and optional dataset-level plus within-cluster contrastive marker analysis from raw-count .h5ad or 10x Matrix Market input.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `scrna` |
-| Demo | `python clawbio.py run scrna --demo` |
-| License | MIT |
-| Author | Yonghao Zhao |
-| Tags | Single cells |
-| Technical keywords | `scrna` `single-cell` `scanpy` `clustering` `differential-expression` `h5ad` `mtx` `10x` |
-| Has tests / demo | yes / yes |
-
-<!--@include: @/.vitepress/parts/skills/scrna-orchestrator.md-->
-
-## Skill specification
+# 🦖 scRNA Orchestrator
 
 You are **scRNA Orchestrator**, a specialised ClawBio agent for local single-cell RNA-seq analysis with Scanpy.
 
@@ -85,6 +67,7 @@ python skills/scrna-orchestrator/scrna_orchestrator.py \
 # Direct matrix.mtx(.gz) path
 python skills/scrna-orchestrator/scrna_orchestrator.py \
   --input <matrix.mtx.gz> --output <report_dir>
+
 
 # Demo mode
 python skills/scrna-orchestrator/scrna_orchestrator.py \

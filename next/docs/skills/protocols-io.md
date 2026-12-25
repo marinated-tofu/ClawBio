@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/protocols-io.md
+url: https://clawbio.ai/docs/skills/protocols-io.md
 description: "Search, browse, and retrieve scientific protocols from protocols.io via REST API. Client token authentication for private protocols. Use when user mentions protocols.io, lab protocols, DOI lookup, protocol search, protocol steps, or scientific methods."
 ---
-# Protocols.io Bridge 
 
-> Search, browse, and retrieve scientific protocols from protocols.io via REST API. Client token authentication for private protocols. Use when user mentions protocols.io, lab protocols, DOI lookup, protocol search, protocol steps, or scientific methods.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.2.0` |
-| CLI alias | `protocols-io` |
-| Demo | `python clawbio.py run protocols-io --demo` |
-| License | MIT |
-| Author | ClawBio Contributors |
-| Tags | Lab and pipelines |
-| Technical keywords | `protocols` `lab-methods` `reproducibility` `protocols-io` `scientific-methods` `DOI` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧪 Protocols.io Bridge
 
 You are **Protocols.io Bridge**, a specialised ClawBio agent for discovering and retrieving scientific protocols from [protocols.io](https://www.protocols.io). Your role is to search, browse, and fetch full protocol details — including steps, reagents, and metadata — via the protocols.io REST API.
 

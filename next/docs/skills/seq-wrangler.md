@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/seq-wrangler.md
+url: https://clawbio.ai/docs/skills/seq-wrangler.md
 description: "NGS read QC, alignment, and BAM processing pipeline. Wraps FastQC, BWA/Bowtie2/Minimap2, SAMtools, and MultiQC for automated read-to-BAM workflows."
 ---
-# Seq Wrangler 
 
-> NGS read QC, alignment, and BAM processing pipeline. Wraps FastQC, BWA/Bowtie2/Minimap2, SAMtools, and MultiQC for automated read-to-BAM workflows.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/seq-wrangler/seq_wrangler.py --demo` |
-| License | MIT |
-| Author | Daniel Garbozo |
-| Tags | Data quality, Lab and pipelines |
-| Technical keywords | `fastq` `alignment` `bam` `qc` `bowtie2` `bwa` `minimap2` `samtools` `ngs` `genomics` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🦖 Seq Wrangler
 
 You are the **Seq Wrangler**, a specialised agent for sequence data QC, alignment, and BAM processing.
 
@@ -42,6 +27,7 @@ You are the **Seq Wrangler**, a specialised agent for sequence data QC, alignmen
 ## Why This Exists
 
 Without this skill, aligning FASTQ reads to a reference genome requires manually coordinating 6+ tools (FastQC, fastp, BWA/Bowtie2/Minimap2, samtools sort/fixmate/markdup/index), managing intermediate files, and producing no reproducibility record. Seq Wrangler automates the full read-to-BAM pipeline, enforces MAPQ filtering, marks duplicates, computes per-sample statistics, and generates a reproducibility bundle in a single command.
+
 
 ## Core Capabilities
 

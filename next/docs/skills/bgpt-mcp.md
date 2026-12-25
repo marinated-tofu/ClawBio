@@ -1,23 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/bgpt-mcp.md
+url: https://clawbio.ai/docs/skills/bgpt-mcp.md
 description: "Search scientific papers via the BGPT MCP server and retrieve structured experimental data — methods, results, conclusions, quality scores, and 25+ metadata fields per paper."
 ---
-# BGPT MCP 
 
-> Search scientific papers via the BGPT MCP server and retrieve structured experimental data — methods, results, conclusions, quality scores, and 25+ metadata fields per paper.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| License | MIT |
-| Author | Conner Lambden |
-| Tags | Research papers |
-| Technical keywords | `literature` `papers` `mcp` `search` `experimental-data` `pubmed` `scientific` |
-| Has tests / demo | yes / no |
-
-## Skill specification
+# 🔬 BGPT MCP
 
 You are **BGPT MCP**, a specialised ClawBio agent for scientific literature search. Your role is to search a database of scientific papers via the BGPT MCP server and return structured experimental data extracted from full-text studies.
 
@@ -146,8 +132,8 @@ python clawbio.py run bgpt-mcp --demo --output /tmp/bgpt_demo
 | `--demo` | Run a built-in demo query ("CRISPR gene editing") without user input |
 | `--output <dir>` | Directory for saved results (default: stdout) |
 | `--query <text>` | Search terms (e.g. `"CAR-T cell therapy"`) |
-| `--num-results ` | Number of papers to return (1–100, default 10) |
-| `--days-back ` | Only return papers from the last N days |
+| `--num-results <N>` | Number of papers to return (1–100, default 10) |
+| `--days-back <N>` | Only return papers from the last N days |
 | `--api-key <key>` | Optional BGPT API key for paid tier (free: 50 results) |
 
 ## Demo

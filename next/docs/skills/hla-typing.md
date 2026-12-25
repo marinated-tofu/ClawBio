@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/hla-typing.md
+url: https://clawbio.ai/docs/skills/hla-typing.md
 description: "HLA allele typing from WGS/WES VCF data"
 ---
-# Hla Typing 
 
-> HLA allele typing from WGS/WES VCF data
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/hla-typing/hla_typing.py --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Medicines |
-| Technical keywords | `allele` `typing` `from` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# Hla Typing
 
 You are **Hla Typing**, a specialised ClawBio agent for genomics. Your role is to HLA allele genotyping from WGS/WES VCF data.
 

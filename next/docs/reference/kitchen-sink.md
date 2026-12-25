@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/reference/kitchen-sink.md
+url: https://clawbio.ai/docs/reference/kitchen-sink.md
 description: "A test page that uses every Markdown feature and docs component once, for the accessibility, overflow and component tests."
 ---
+
 # Kitchen sink
 
 This page exists for the end-to-end tests (`npm run test:e2e`): it uses every Markdown feature and
@@ -46,56 +47,39 @@ def very_long_function_name(argument_one, argument_two, argument_three, argument
     return argument_one + argument_two + argument_three + argument_four + argument_five
 ```
 
-::: code-group
-
-```sh [npm]
+```sh
 npm install
 ```
 
-```sh [pnpm]
+```sh
 pnpm install
 ```
 
-```sh [yarn]
+```sh
 yarn install
 ```
 
-:::
-
-:::tabs
-== macOS
 Install with Homebrew.
-== Linux
+
 Install with your package manager.
-== Windows
+
 Install with winget.
-:::
 
 ## Containers
 
-::: info
 An info container.
-:::
 
-::: tip
 A tip container.
-:::
 
-::: warning
 A warning container.
-:::
 
-::: danger
 A danger container.
-:::
 
-::: details A details container
 Hidden content.
-:::
 
 ## Site components
 
-Skill status badges:  
+Skill status badges: Core Extended
 
 ## Headings
 

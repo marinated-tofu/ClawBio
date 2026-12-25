@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/usage.md
+url: https://clawbio.ai/docs/usage.md
 description: "The README covers install. This page covers everything else: the Python library, Claude Code, slash commands, every demo, your own data, tests and dependencies."
 ---
+
 # Using ClawBio
 
 The README covers install. This page covers everything else: the Python library, Claude Code, slash commands, every demo, your own data, tests and dependencies.

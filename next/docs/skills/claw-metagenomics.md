@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/claw-metagenomics.md
+url: https://clawbio.ai/docs/skills/claw-metagenomics.md
 description: "Shotgun metagenomics profiling — taxonomy, resistome, and functional pathways"
 ---
-# Shotgun Metagenomics Profiler 
 
-> Shotgun metagenomics profiling — taxonomy, resistome, and functional pathways
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `metagenomics` |
-| Demo | `python clawbio.py run metagenomics --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Microbes |
-| Technical keywords | `metagenomics` `antimicrobial-resistance` `taxonomy` `functional-profiling` `environmental` `WHO-critical-ARGs` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# Shotgun Metagenomics Profiler
 
 Comprehensive shotgun metagenomics analysis combining taxonomic classification, antimicrobial resistance gene detection, and functional pathway profiling from paired-end FASTQ files.
 

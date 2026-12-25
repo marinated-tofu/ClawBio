@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skill-intents.md
+url: https://clawbio.ai/docs/skill-intents.md
 description: "ClawBio chat adapters use clawbio.skill_intents.plan_skill_intent() to map natural-language requests into deterministic clawbio.py run ... plans. A skill can publish optional routing metadata beside…"
 ---
+
 # Skill Intent Descriptors
 
 > **Note:** RoboTerri, the Telegram, Discord and WhatsApp bot this page describes as the chat

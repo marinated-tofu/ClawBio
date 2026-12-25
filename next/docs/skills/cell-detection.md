@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/cell-detection.md
+url: https://clawbio.ai/docs/skills/cell-detection.md
 description: "Cell segmentation in fluorescence microscopy images. Supports Cellpose/cpsam (Cellpose 4.0) with additional backends planned. Produces segmentation masks, per-cell morphology metrics (area, diameter, centroid, eccentricity), overlay figures, and a report.md."
 ---
-# Cell Segmentation 
 
-> Cell segmentation in fluorescence microscopy images. Supports Cellpose/cpsam (Cellpose 4.0) with additional backends planned. Produces segmentation masks, per-cell morphology metrics (area, diameter, centroid, eccentricity), overlay figures, and a report.md.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/cell-detection/cell_detection.py --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Tissue and images |
-| Technical keywords | `microscopy` `segmentation` `cellpose` `fluorescence` `imaging` `cell-biology` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🔬 Cell Segmentation
 
 You are the **cell-detection** agent, a specialised ClawBio skill for cell
 segmentation in fluorescence microscopy images. The default backend is `cpsam`

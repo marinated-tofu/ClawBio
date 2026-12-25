@@ -1,7 +1,15 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/design-system/charts.md
+url: https://clawbio.ai/docs/design-system/charts.md
 description: "ClawBio's chart style: four series colours, an area chart, columns, a headline number and sparklines, live on sample data."
 ---
+
+export const week = [
+  { name: 'Pharmacogenomics', value: 1284 },
+  { name: 'Ancestry', value: 846 },
+  { name: 'Variant annotation', value: 612 },
+  { name: 'Other', value: 301 },
+]
+
 # Charts
 
 Thin, calm charts for run counts, coverage and timings. Lines are 2px, grids are hairlines, markers are squares and there are no circles. Point at a chart to read a value.
@@ -35,8 +43,8 @@ One number, and a meter that splits it into parts: 2px ticks every 5px, coloured
 
 A trend beside each row: a 2px line in series 1, with a square on the last point and the change next to it.
 
-| Skill          | Runs, last 14 days | Trend                                                                               | Change |
-| -------------- | ------------------ | ----------------------------------------------------------------------------------- | ------ |
+| Skill          | Runs, last 14 days | Trend                                                                              | Change |
+| -------------- | ------------------ | ---------------------------------------------------------------------------------- | ------ |
 | `pharmgx`      | 424                |            | +73%   |
 | `ancestry`     | 266                |         | -33%   |
 | `vcf-annotate` | 188                |  | +60%   |

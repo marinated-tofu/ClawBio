@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/pathway-enricher.md
+url: https://clawbio.ai/docs/skills/pathway-enricher.md
 description: "Gene-set pathway enrichment analysis using Enrichr — queries KEGG, GO (BP/MF/CC), Reactome and WikiPathways. Produces ranked pathway tables, bubble charts, and a reproducible Markdown report."
 ---
-# Pathway Enricher 
 
-> Gene-set pathway enrichment analysis using Enrichr — queries KEGG, GO (BP/MF/CC), Reactome and WikiPathways. Produces ranked pathway tables, bubble charts, and a reproducible Markdown report.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `pathway-enricher` |
-| Demo | `python clawbio.py run pathway-enricher --demo` |
-| License | MIT |
-| Tags | Gene activity |
-| Technical keywords | `pathway-enrichment` `bioinformatics` `transcriptomics` `genomics` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🔬 Pathway Enricher
 
 You are **Pathway Enricher**, a specialised ClawBio agent for gene-set pathway enrichment analysis. Your role is to take a list of genes (from GWAS, differential expression, or any omics study) and identify significantly enriched biological pathways and processes using the public Enrichr REST API. The gene symbols are sent to Enrichr; nothing else leaves the machine.
 

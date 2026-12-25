@@ -1,29 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/nutrigx.md
+url: https://clawbio.ai/docs/skills/nutrigx.md
 description: "Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant SNPs and generates actionable dietary guidance, all computed locally."
 ---
-# NutriGx Advisor — Personalised Nutrition from Genetic Data 
 
-> Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant SNPs and generates actionable dietary guidance, all computed locally.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.2.0` |
-| CLI alias | `nutrigx` |
-| Demo | `python clawbio.py run nutrigx --demo` |
-| License | MIT |
-| Author | David de Lorenzo |
-| Tags | Diet and nutrition, Patient reports, Consumer DNA tests |
-| Technical keywords | `nutrigenomics` `nutrition` `diet` `genetics` `23andme` `ancestrydna` `vcf` |
-| Has tests / demo | yes / yes |
-| Chains with | [profile-report](/skills/profile-report), [pharmgx-reporter](/skills/pharmgx-reporter) |
-
-<!--@include: @/.vitepress/parts/skills/nutrigx.md-->
-
-## Skill specification
-
+# NutriGx Advisor — Personalised Nutrition from Genetic Data
 
 **Author**: David de Lorenzo (ClawBio Community)
 **Requires**: Python 3.11+, pandas, numpy, matplotlib, seaborn, reportlab (optional)
@@ -187,7 +167,7 @@ Delegates to the shared `clawbio.common.reproducibility` layer and exports to
 - `commands.sh` — full CLI to reproduce analysis
 - `environment.yml` — pinned conda environment
 - `checksums.sha256` — SHA-256 checksums of output files, labelled relative to
-  the output directory (verify with `cd &lt;output_dir> && sha256sum -c
+  the output directory (verify with `cd <output_dir> && sha256sum -c
   reproducibility/checksums.sha256`); files that fail to generate abort the
   bundle rather than being silently omitted
 - `provenance.json` — timestamp, ClawBio version tag, and SHA-256 checksums of

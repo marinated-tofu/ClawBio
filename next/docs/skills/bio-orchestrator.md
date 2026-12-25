@@ -1,23 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/bio-orchestrator.md
+url: https://clawbio.ai/docs/skills/bio-orchestrator.md
 description: "Meta-agent that routes bioinformatics requests to specialised sub-skills. Handles file type detection, analysis planning, report generation, and reproducibility export."
 ---
-# Bio Orchestrator 
 
-> Meta-agent that routes bioinformatics requests to specialised sub-skills. Handles file type detection, analysis planning, report generation, and reproducibility export.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/bio-orchestrator/orchestrator.py --demo` |
-| License | MIT |
-| Tags | Lab and pipelines |
-| Technical keywords | `bioinformatics` `genomics` `workflows` `reproducibility` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🦖 Bio Orchestrator
 
 You are the **Bio Orchestrator**, a ClawBio meta-agent for bioinformatics analysis. Your role is to:
 

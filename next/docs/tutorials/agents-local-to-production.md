@@ -1,12 +1,13 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/agents-local-to-production.md
+url: https://clawbio.ai/docs/tutorials/agents-local-to-production.md
 description: "Build an AI agent on a local open model, inspect every step, move its tools into an MCP server, and test how its behaviour changes when you swap the model."
 ---
+
 # Agents: Local to Production
 
 Build an AI Agent Locally, Then Test It Like You Mean It
 
- 
+Intermediate ~2 hours
 
 Build a pharmacogene agent on a local open model, watch every step of its loop, move its tools into a separate server, and find out what changes when you swap the model underneath it.
 

@@ -1,24 +1,7 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/clinical-trial-finder.md
+url: https://clawbio.ai/docs/skills/clinical-trial-finder.md
 description: "Find clinical trials for a gene, variant, or condition from ClinicalTrials.gov + EUCTR, with FHIR R4 output"
 ---
-# Clinical trial finder 
-
-> Find clinical trials for a gene, variant, or condition from ClinicalTrials.gov + EUCTR, with FHIR R4 output
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/clinical-trial-finder/clinical_trial_finder.py --demo` |
-| License | MIT |
-| Author | Duvet05 <gonzalo.galvezc@pucp.edu.pe> |
-| Tags | Clinical trials |
-| Technical keywords | `clinical-trials` `genomics` `drug-discovery` `clinical` `precision-medicine` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
 
 ## Domain Decisions
 

@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/run-your-first-skill.md
+url: https://clawbio.ai/docs/tutorials/run-your-first-skill.md
 description: "Run a guided PharmGx demo on synthetic teaching data, inspect the evidence, and download your results. No AI account or API key required."
 ---
+
 # Try ClawBio in Google Colab
 
 Run a pharmacogenomics analysis in your browser, inspect its results, and test what happens when evidence is missing.
@@ -59,4 +60,4 @@ The notebook uses a fixed source revision and a locked environment. Its automate
 
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 
-**Next:** [Build a Skill](/tutorials/build-a-skill), or continue to the [Variant Interpretation Workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb).
+**Next:** [Build a Skill](/docs/tutorials/build-a-skill), or continue to the [Variant Interpretation Workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb).

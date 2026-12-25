@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/data-handling.md
+url: https://clawbio.ai/docs/data-handling.md
 description: "ClawBio is local-first. This page says exactly what that means, skill by skill, so that an institution can decide which skills it may run on data it is responsible for. It was written against main on…"
 ---
+
 # Data handling: what leaves your machine
 
 ClawBio is local-first. This page says exactly what that means, skill by skill,

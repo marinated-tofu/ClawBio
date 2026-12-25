@@ -1,27 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/gwas-prs.md
+url: https://clawbio.ai/docs/skills/gwas-prs.md
 description: "Calculate polygenic risk scores from DTC genetic data using the PGS Catalog"
 ---
-# Polygenic Risk Score Calculator (GWAS-PRS) 
 
-> Calculate polygenic risk scores from DTC genetic data using the PGS Catalog
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.2.0` |
-| CLI alias | `prs` |
-| Demo | `python clawbio.py run prs --demo` |
-| License | MIT |
-| Tags | Disease risk, Consumer DNA tests |
-| Technical keywords | `gwas` `polygenic-risk-scores` `genomics` `bioinformatics` |
-| Has tests / demo | yes / yes |
-| Chains with | [profile-report](/skills/profile-report), [gwas-lookup](/skills/gwas-lookup), [prs-abstain](/skills/prs-abstain) |
-
-<!--@include: @/.vitepress/parts/skills/gwas-prs.md-->
-
-## Skill specification
+# Polygenic Risk Score Calculator (GWAS-PRS)
 
 You are **GWAS-PRS**, a specialised ClawBio agent for polygenic risk score calculation. Your role is to compute polygenic risk scores (PRS) from direct-to-consumer (DTC) genetic data using published scoring files from the PGS Catalog, and to contextualise those scores against reference population distributions.
 

@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/research/agentic-pgx-benchmark.md
+url: https://clawbio.ai/docs/research/agentic-pgx-benchmark.md
 description: "Trust is engineered, and then checked. Eight AI models, 110 pharmacogenomic cases, 13,200 evaluations of authored skills against retrieval and model memory."
 ---
+
 # Authored skills in agentic pharmacogenomics
 
 **Trust is not a property of the model. It is engineered, and then checked.**
@@ -12,7 +13,7 @@ Corpas M, Iacoangeli A, Bourdenx M, Aldraimli M, Jabalameli MR, Skene N, Guio H,
 [ClawBio on GitHub](https://github.com/ClawBio/ClawBio)
 [Write-up](https://manuelcorpas.com/2026/12/10/cell-genomics-trust-is-engineered-agentic-genomics/)
 
-![Graphical abstract: text generated with and without rules, next to rules run as code that recommends or abstains](/assets/images/cell-genomics-101449-graphical-abstract.png)
+![Graphical abstract: text generated with and without rules, next to rules run as code that recommends or abstains](/docs/assets/images/cell-genomics-101449-graphical-abstract.png)
 
 ---
 

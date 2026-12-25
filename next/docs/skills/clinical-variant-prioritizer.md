@@ -1,23 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/clinical-variant-prioritizer.md
+url: https://clawbio.ai/docs/skills/clinical-variant-prioritizer.md
 description: "Screen a genotype set (array or WGS-derived) against OMIM-morbid, ACMG-SF and Hereditary-Cancer gene panels and prioritise carried variants by ClinVar significance, gnomAD frequency, inheritance model and zygosity, following the pathogenicity-screening method of Corpas et al. 2021 (Whole Genome Interpretation for a Family of Five)."
 ---
-# clinical-variant-prioritizer 
 
-> Screen a genotype set (array or WGS-derived) against OMIM-morbid, ACMG-SF and Hereditary-Cancer gene panels and prioritise carried variants by ClinVar significance, gnomAD frequency, inheritance model and zygosity, following the pathogenicity-screening method of Corpas et al. 2021 (Whole Genome Interpretation for a Family of Five).
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Inherited conditions |
-| Technical keywords | `clinical-genomics` `variant-prioritisation` `clinvar` `acmg` `pathogenicity` `carrier-screening` |
-| Has tests / demo | yes / no |
-
-## Skill specification
+# clinical-variant-prioritizer
 
 Turn a genotype set into a prioritised list of clinically relevant variants, the
 way a clinical genome analyst would: screen catalogued disease-gene panels,

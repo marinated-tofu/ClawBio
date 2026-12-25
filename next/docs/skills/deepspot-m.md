@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/deepspot-m.md
+url: https://clawbio.ai/docs/skills/deepspot-m.md
 description: "Transcriptome-wide virtual spatial transcriptomics from H&E histology with DeepSpot-M. Scores a 224x224 tile and returns per-gene log1p-CPM values for any HGNC symbols you ask for, with a CSV, a report and a reproducibility bundle."
 ---
-# DeepSpot-M Virtual Spatial Transcriptomics 
 
-> Transcriptome-wide virtual spatial transcriptomics from H&E histology with DeepSpot-M. Scores a 224x224 tile and returns per-gene log1p-CPM values for any HGNC symbols you ask for, with a CSV, a report and a reproducibility bundle.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.3.0` |
-| CLI alias | `deepspot-m` |
-| Demo | `python clawbio.py run deepspot-m --demo` |
-| License | MIT |
-| Author | Kalin Nonchev |
-| Tags | Cancer, Tissue and images |
-| Technical keywords | `spatial-transcriptomics` `histology` `gene-expression` `foundation-model` `digital-pathology` `h-and-e` |
-| Has tests / demo | yes / yes |
-| Chains with | [marker-dominance-mapper](/skills/marker-dominance-mapper), [diff-visualizer](/skills/diff-visualizer) |
-
-## Skill specification
+# 🧬 DeepSpot-M Virtual Spatial Transcriptomics
 
 You are **deepspot-m**, a specialised ClawBio agent that turns an H&E histology tile into virtual spatial transcriptomics. You score one 224x224 tile with the DeepSpot-M foundation model and report per-gene log1p-CPM values for the gene symbols the user names.
 

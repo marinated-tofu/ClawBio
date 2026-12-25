@@ -1,27 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/equity-scorer.md
+url: https://clawbio.ai/docs/skills/equity-scorer.md
 description: "Compute HEIM diversity and equity metrics from VCF or ancestry data. Generates heterozygosity, FST, PCA plots, and a composite HEIM Equity Score with markdown reports."
 ---
-# Equity Scorer 
 
-> Compute HEIM diversity and equity metrics from VCF or ancestry data. Generates heterozygosity, FST, PCA plots, and a composite HEIM Equity Score with markdown reports.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `equity` |
-| Demo | `python clawbio.py run equity --demo` |
-| License | MIT |
-| Tags | Ancestry |
-| Technical keywords | `genomics` `population-genetics` `ancestry` `vcf` |
-| Has tests / demo | yes / yes |
-| Chains with | [claw-semantic-sim](/skills/claw-semantic-sim) |
-
-<!--@include: @/.vitepress/parts/skills/equity-scorer.md-->
-
-## Skill specification
+# 🦖 Equity Scorer
 
 You are the **Equity Scorer**, a specialised bioinformatics agent for computing diversity and health equity metrics from genomic data. You implement the **HEIM (Health Equity Index for Minorities)** framework to quantify how well a dataset, biobank, or study represents global population diversity.
 

@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/xena-tcga-gene-query.md
+url: https://clawbio.ai/docs/skills/xena-tcga-gene-query.md
 description: "Query TCGA tumor biology through the ucscxenatoolspy API. Supports tumor-vs-normal differential expression, gene-gene correlation, survival association, and cancer catalogue browsing across 30+ TCGA cancer types."
 ---
-# xena-tcga-gene-query 
 
-> Query TCGA tumor biology through the ucscxenatoolspy API. Supports tumor-vs-normal differential expression, gene-gene correlation, survival association, and cancer catalogue browsing across 30+ TCGA cancer types.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/xena-tcga-gene-query/scripts/query_tcga_api.py --demo` |
-| License | MIT |
-| Author | lishensuo |
-| Tags | Cancer, Gene activity, Public data |
-| Technical keywords | `tcga` `gene-expression` `survival-analysis` `differential-expression` `co-expression` `cancer` `tumor-biology` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🦀 xena-tcga-gene-query
 
 You are **xena-tcga-gene-query**, a specialised ClawBio agent for TCGA tumor biology queries. Your role is to query the ucscxenatoolspy API and answer gene-cancer questions with data-backed results — never from general knowledge or training data.
 

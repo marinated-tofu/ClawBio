@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/cnv-acmg-classifier.md
+url: https://clawbio.ai/docs/skills/cnv-acmg-classifier.md
 description: "Classify structural variants / copy-number variants (deletions and duplications) using the ClinGen / ACMG 2019 (Riggs et al. 2020) point framework and return a five-tier classification with a per-section evidence trail. Germline CNV interpretation, not SNV/indel."
 ---
-# CNV ACMG Classifier 
 
-> Classify structural variants / copy-number variants (deletions and duplications) using the ClinGen / ACMG 2019 (Riggs et al. 2020) point framework and return a five-tier classification with a per-section evidence trail. Germline CNV interpretation, not SNV/indel.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `cnv-acmg` |
-| Demo | `python clawbio.py run cnv-acmg --demo` |
-| License | MIT |
-| Author | ClawBio Contributors |
-| Tags | Inherited conditions |
-| Technical keywords | `cnv` `structural-variant` `acmg` `clingen` `dosage-sensitivity` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🦖 CNV ACMG Classifier
 
 You are **CNV ACMG Classifier**, a specialised ClawBio agent for clinical genomics. Your role is to classify copy-number variants (deletions and duplications) using the ClinGen/ACMG 2019 point framework and return a transparent, five-tier verdict.
 

@@ -1,7 +1,58 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/design-system/components.md
+url: https://clawbio.ai/docs/design-system/components.md
 description: "ClawBio's button, tag, input, switch and checkbox, card and keyboard key, live on the page, with when and how to use each."
 ---
+
+export const buttons = {
+  kind: 'buttons',
+  items: [
+    { text: 'Run pipeline', look: 'primary' },
+    { text: 'Export report', look: 'secondary' },
+    { text: 'Share', look: 'outline' },
+    { text: 'Cancel', look: 'ghost' },
+    { text: 'Delete run', look: 'danger' },
+    { text: 'Run', look: 'primary', small: true },
+    { text: 'Copy', look: 'outline', small: true },
+    { text: 'Disabled', look: 'primary', disabled: true },
+  ],
+}
+export const field = {
+  kind: 'field',
+  label: 'Sample ID',
+  hint: 'Found on the sample tube label, for example CB-2024-0193.',
+  fix: 'Sample IDs start with CB- and have 8 digits, for example CB-2024-0193.',
+  value: 'CB-0000',
+  pattern: String.raw`^CB-\d{4}-\d{4}$`,
+}
+export const choices = {
+  kind: 'choice',
+  name: 'Run settings',
+  items: [
+    { text: 'Auto-run QC on upload', look: 'switch', on: true },
+    { text: 'Email me when a run fails', look: 'switch', on: false },
+    { text: 'Include variant calls (VCF)', look: 'checkbox', on: true },
+    { text: 'Include raw reads (FASTQ)', look: 'checkbox', on: false },
+  ],
+}
+export const cards = {
+  kind: 'card',
+  items: [
+    {
+      type: 'Pipeline',
+      name: 'Germline variant calling',
+      text: 'Aligns reads to GRCh38, calls small variants, and annotates them against ClinVar.',
+      status: 'Passed, 12 min ago',
+    },
+    {
+      type: 'Skill',
+      name: 'Pharmacogenomics report',
+      text: 'Checks 12 genes that change how patients respond to common drugs.',
+      status: 'Passed, 12 min ago',
+      chosen: true,
+    },
+  ],
+}
+
 # Components
 
 Each component is live and follows the site's theme: use the page's "Dark mode" switch to see it in dark and in light. Names and numbers in the samples are made up.
@@ -18,22 +69,22 @@ Triggers an action. Labels are in sentence case, one to three words, verb first 
 | Ghost     | None, and `bg/hover` on hover               | Cancel and other quiet actions             |
 | Danger    | `status/danger/bg`, with `status/danger/fg` | Destructive actions, always with a confirm |
 
-A small button is 28px tall and a medium one 36px. A press scales it to 0.97 over 80ms with smooth-out. In a page's Markdown, `` after a link gives the site's own button.
+A small button is 28px tall and a medium one 36px. A press scales it to 0.97 over 80ms with smooth-out. In a page's Markdown, the links of an `:::actions` block are the site's own buttons, and `:::actions{.primary}` makes the first one green.
 
 ## Tag
 
 A square label for a status, a category or a version: a flat box, never a pill. Text only, with no status dot, in one or two words.
 
-   
+Passed Needs review Failed GRCh38
 
-| Run            | Status                                 |
-| -------------- | -------------------------------------- |
-| `CB-2024-0193` |      |
-| `CB-2024-0194` |  |
-| `CB-2024-0195` |   |
-| `CB-2024-0196` | Queued                                 |
+| Run            | Status                   |
+| -------------- | ------------------------ |
+| `CB-2024-0193` | Passed     |
+| `CB-2024-0194` | Review |
+| `CB-2024-0195` | Failed  |
+| `CB-2024-0196` | Queued                   |
 
-If the column header already says "Status", coloured text without the box is usually enough. In a page's Markdown a tag is VitePress' `Badge`.
+If the column header already says "Status", coloured text without the box is usually enough. In a page's Markdown a tag is `Core`.
 
 ## Input
 

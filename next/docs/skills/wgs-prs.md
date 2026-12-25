@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/wgs-prs.md
+url: https://clawbio.ai/docs/skills/wgs-prs.md
 description: "End-to-end WGS to polygenic risk score pipeline. Takes paired-end FASTQ files (or a pre-existing VCF) through nf-core/sarek for variant calling, applies VCF QC (normalisation, hard filtering, Ti/Tv and Het/Hom checks), then computes polygenic risk scores via the PGS Catalog. Fills the FASTQ to VCF gap upstream of the gwas-prs skill."
 ---
-# WGS-PRS Pipeline 
 
-> End-to-end WGS to polygenic risk score pipeline. Takes paired-end FASTQ files (or a pre-existing VCF) through nf-core/sarek for variant calling, applies VCF QC (normalisation, hard filtering, Ti/Tv and Het/Hom checks), then computes polygenic risk scores via the PGS Catalog. Fills the FASTQ to VCF gap upstream of the gwas-prs skill.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.2.0` |
-| Demo | `python skills/wgs-prs/wgs_prs.py --demo` |
-| License | MIT |
-| Author | David de Lorenzo |
-| Tags | Disease risk, Lab and pipelines |
-| Technical keywords | `wgs` `whole-genome-sequencing` `polygenic-risk-scores` `prs` `sarek` `nf-core` `nextflow` `variant-calling` `vcf-qc` `gatk` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 WGS-PRS Pipeline
 
 **Author**: David de Lorenzo (ClawBio Community)
 **Requires**: Python 3.9+, nextflow, docker or singularity, bcftools (recommended)

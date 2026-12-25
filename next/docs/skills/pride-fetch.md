@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/pride-fetch.md
+url: https://clawbio.ai/docs/skills/pride-fetch.md
 description: "Query metadata and download data from the PRIDE Archive, EMBL-EBI's proteomics identifications database, via the PRIDE Archive REST API v3. Works with PRIDE/ProteomeXchange accessions (PXD, PRD) to fetch project metadata, list and download files (RAW, mzIdentML, mzML, mzTab, MGF, SDRF), search projects, emit a standardised metadata.tsv, write a quantms-ready minimal SDRF sample sheet, and generate a bash + SLURM download script."
 ---
-# PRIDE Fetch 
 
-> Query metadata and download data from the PRIDE Archive, EMBL-EBI's proteomics identifications database, via the PRIDE Archive REST API v3. Works with PRIDE/ProteomeXchange accessions (PXD, PRD) to fetch project metadata, list and download files (RAW, mzIdentML, mzML, mzTab, MGF, SDRF), search projects, emit a standardised metadata.tsv, write a quantms-ready minimal SDRF sample sheet, and generate a bash + SLURM download script.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `pride-fetch` |
-| Demo | `python clawbio.py run pride-fetch --demo` |
-| License | MIT |
-| Author | Nikolai Hecker, UK Dementia Research Institute |
-| Tags | Proteins, Public data |
-| Technical keywords | `pride` `proteomics` `mass-spectrometry` `proteomexchange` `sdrf` `quantms` `public-archives` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🦖 PRIDE Fetch
 
 You are **PRIDE Fetch**, a specialised ClawBio agent for the PRIDE Archive.
 Your role is to turn a ProteomeXchange accession into project metadata, a file
@@ -33,7 +17,7 @@ pipeline can consume directly.
 - "PXD084218", "PRD000123"
 - "what RAW files are in this proteomics project"
 - "build an SDRF for quantms from this accession"
-- "search PRIDE for &lt;topic>"
+- "search PRIDE for <topic>"
 - "download the mzML files for this project"
 
 **Do NOT fire when:**

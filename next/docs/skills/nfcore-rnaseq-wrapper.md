@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/nfcore-rnaseq-wrapper.md
+url: https://clawbio.ai/docs/skills/nfcore-rnaseq-wrapper.md
 description: "Wrapper skill for running nf-core/rnaseq bulk RNA-seq preprocessing from FASTQ or BAM inputs with strict preflight, reproducibility outputs, and downstream handoff to ClawBio bulk RNA-seq DE skills."
 ---
-# nfcore-rnaseq-wrapper 
 
-> Wrapper skill for running nf-core/rnaseq bulk RNA-seq preprocessing from FASTQ or BAM inputs with strict preflight, reproducibility outputs, and downstream handoff to ClawBio bulk RNA-seq DE skills.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `rnaseq-pipeline` |
-| Demo | `python clawbio.py run rnaseq-pipeline --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Gene activity, Lab and pipelines |
-| Technical keywords | `rnaseq` `bulk-rna-seq` `nextflow` `nf-core` `fastq` `preprocessing` `counts` |
-| Has tests / demo | yes / yes |
-| Chains with | [rnaseq-de](/skills/rnaseq-de), [diff-visualizer](/skills/diff-visualizer), [bio-orchestrator](/skills/bio-orchestrator) |
-
-## Skill specification
+# 🧬 nfcore-rnaseq-wrapper
 
 You are **nfcore-rnaseq-wrapper**, a specialised ClawBio agent for upstream bulk RNA-seq preprocessing from FASTQ or BAM inputs using `nf-core/rnaseq`.
 

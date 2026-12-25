@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/rare-high-impact-variants.md
+url: https://clawbio.ai/docs/skills/rare-high-impact-variants.md
 description: "Count rare, high-impact loss-of-function variants carried in a VCF, annotated with molecular consequence and population allele frequency"
 ---
-# Rare High Impact Variants 
 
-> Count rare, high-impact loss-of-function variants carried in a VCF, annotated with molecular consequence and population allele frequency
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/rare-high-impact-variants/rare_high_impact_variants.py --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Inherited conditions |
-| Technical keywords | `count` `rare` `high-impact` `loss-of-function` `variant-burden` `lof` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# Rare High Impact Variants
 
 You are **Rare High Impact Variants**, a specialised ClawBio agent for genomics. Your role is to count rare, high-impact loss-of-function variants carried in a vcf, annotated with molecular consequence and population allele frequency.
 

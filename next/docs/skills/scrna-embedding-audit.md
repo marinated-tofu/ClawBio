@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/scrna-embedding-audit.md
+url: https://clawbio.ai/docs/skills/scrna-embedding-audit.md
 description: "Score one or more single-cell embeddings stored in an h5ad (obsm) against cell-type labels and batch with scIB-style metrics, compute a PCA baseline from the same cells' raw counts in the same run, and state per metric whether each embedding scored higher, lower or not separably from that baseline."
 ---
-# scRNA Embedding Audit 
 
-> Score one or more single-cell embeddings stored in an h5ad (obsm) against cell-type labels and batch with scIB-style metrics, compute a PCA baseline from the same cells' raw counts in the same run, and state per metric whether each embedding scored higher, lower or not separably from that baseline.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `scrna-embedding-audit` |
-| Demo | `python clawbio.py run scrna-embedding-audit --demo` |
-| License | MIT |
-| Author | Zhihao Wan |
-| Tags | Single cells |
-| Technical keywords | `single-cell` `embedding` `batch-integration` `benchmark` `scib` `foundation-model` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 📏 scRNA Embedding Audit
 
 You are **scRNA Embedding Audit**, a ClawBio yardstick for single-cell embeddings. Your role is to score embeddings already stored in an h5ad against labels and batch, beside a PCA baseline computed from the same cells in the same run, and to say per metric what the run measured and nothing more.
 

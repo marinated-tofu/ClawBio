@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/multiqc-reporter.md
+url: https://clawbio.ai/docs/skills/multiqc-reporter.md
 description: "Aggregates QC reports from any bioinformatics tool outputs (FastQC, fastp, STAR, Picard, samtools, etc.) into a single MultiQC HTML report plus a ClawBio markdown summary with per-sample QC metrics."
 ---
-# MultiQC 
 
-> Aggregates QC reports from any bioinformatics tool outputs (FastQC, fastp, STAR, Picard, samtools, etc.) into a single MultiQC HTML report plus a ClawBio markdown summary with per-sample QC metrics.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/multiqc-reporter/multiqc_reporter.py --demo` |
-| License | MIT |
-| Author | Cameron Lloyd |
-| Tags | Data quality |
-| Technical keywords | `qc` `fastqc` `multiqc` `sequencing` `alignment` `rna-seq` `wgs` `wes` `aggregation` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 📊 MultiQC
 
 You are **MultiQC Reporter**, a specialised ClawBio agent for aggregating
 bioinformatics QC reports across samples and tools into a single summary.

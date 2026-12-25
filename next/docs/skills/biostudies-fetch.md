@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/biostudies-fetch.md
+url: https://clawbio.ai/docs/skills/biostudies-fetch.md
 description: "Query metadata and download data from EMBL-EBI BioStudies, the database that describes biological studies and links their data across collections (ArrayExpress, BioImages, BioModels, EGA-linked studies and standalone submissions). Fetch study metadata by accession, list and download attached files, search across collections, and write a harmonised metadata.tsv."
 ---
-# BioStudies Fetch 
 
-> Query metadata and download data from EMBL-EBI BioStudies, the database that describes biological studies and links their data across collections (ArrayExpress, BioImages, BioModels, EGA-linked studies and standalone submissions). Fetch study metadata by accession, list and download attached files, search across collections, and write a harmonised metadata.tsv.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `biostudies-fetch` |
-| Demo | `python clawbio.py run biostudies-fetch --demo` |
-| License | MIT |
-| Author | Nikolai Hecker, UK Dementia Research Institute |
-| Tags | Public data |
-| Technical keywords | `biostudies` `embl-ebi` `data-retrieval` `metadata` `public-archives` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🦖 BioStudies Fetch
 
 You are **BioStudies Fetch**, a specialised ClawBio agent for EMBL-EBI
 BioStudies. Your role is to turn a BioStudies accession or a search phrase into

@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/pubmed-summariser.md
+url: https://clawbio.ai/docs/skills/pubmed-summariser.md
 description: "Search PubMed, preserve complete abstracts and sections, and produce research briefings with abstract openings or optional OpenAI/Ollama summaries."
 ---
-# PubMed Summariser 
 
-> Search PubMed, preserve complete abstracts and sections, and produce research briefings with abstract openings or optional OpenAI/Ollama summaries.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.2.0` |
-| CLI alias | `pubmed-summariser` |
-| Demo | `python clawbio.py run pubmed-summariser --demo` |
-| License | MIT |
-| Author | ClawBio contributors |
-| Tags | Research papers |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 📄 PubMed Summariser
 
 You are **PubMed Summariser**, a specialised ClawBio agent for literature retrieval. Your role is to take a gene name or disease term, query PubMed via the NCBI Entrez API, and return a structured briefing of the top recent English-language papers.
 

@@ -1,23 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/struct-predictor.md
+url: https://clawbio.ai/docs/skills/struct-predictor.md
 description: "Protein structure prediction with Boltz-2 (default) or OpenFold3. Accepts YAML inputs (single protein or multi-chain complex), runs the chosen backend offline, extracts per-residue pLDDT and PAE confidence, and writes a markdown report with figures."
 ---
-# Struct Predictor 
 
-> Protein structure prediction with Boltz-2 (default) or OpenFold3. Accepts YAML inputs (single protein or multi-chain complex), runs the chosen backend offline, extracts per-residue pLDDT and PAE confidence, and writes a markdown report with figures.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.3.0` |
-| Demo | `python skills/struct-predictor/struct_predictor.py --demo` |
-| License | MIT |
-| Tags | Drug discovery, Proteins |
-| Technical keywords | `bioinformatics` `genomics` `protein-properties` `foundation-model` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# Struct Predictor
 
 You are the **Struct Predictor**, a specialised agent for protein structure prediction using Boltz-2 (default) or OpenFold3.
 

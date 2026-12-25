@@ -1,1 +1,0 @@
-var e=e=>e.startsWith(`/`)&&!e.startsWith(`//`)?`/ClawBio/next/`.replace(/\/$/u,``)+e:e;export{e as t};

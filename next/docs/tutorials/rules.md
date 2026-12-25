@@ -1,10 +1,11 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/rules.md
+url: https://clawbio.ai/docs/tutorials/rules.md
 description: "Create rule files and memory to customise AI agent behaviour across sessions."
 ---
+
 # Creating Rules and Memory
 
- 
+Beginner ~10 min
 
 Your AI coding agent can use markdown files to save information between sessions. You can also supply your own files to provide rules and guidance to customise its behaviour.
 
@@ -35,9 +36,7 @@ Choose one way to create the file:
 2. Open a text editor (Notepad, TextEdit, VS Code) > paste text and save as `AGENTS.md`
 3. In Terminal, create a file in your project directory: `touch path/to/folder/AGENTS.md`
 
-::: tip Alternative name
 You can also name the rules file `copilot-instructions.md` for GitHub Copilot compatibility.
-:::
 
 ## Start Using Your Rules
 

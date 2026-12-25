@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/prs-abstain.md
+url: https://clawbio.ai/docs/skills/prs-abstain.md
 description: "Gates polygenic risk score percentiles on trait applicability, score integrity and ancestry transferability, withholding the percentile when it would be uninterpretable and attributing the error to individual SNPs."
 ---
-# PRS Abstain 
 
-> Gates polygenic risk score percentiles on trait applicability, score integrity and ancestry transferability, withholding the percentile when it would be uninterpretable and attributing the error to individual SNPs.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.4.0` |
-| CLI alias | `prs-abstain` |
-| Demo | `python clawbio.py run prs-abstain --demo` |
-| License | MIT |
-| Author | ClawBio Hackathon Berlin 2026 |
-| Tags | Disease risk, Ancestry |
-| Technical keywords | `polygenic-risk-score` `ancestry` `abstention` `health-equity` `transferability` |
-| Has tests / demo | yes / yes |
-| Chains with | [gwas-prs](/skills/gwas-prs), [just-prs-mcp](/skills/just-prs-mcp) |
-
-## Skill specification
+# 🚦 PRS Abstain
 
 You are **PRS Abstain**, a specialised ClawBio agent for population genetics. Your role is to
 decide whether a polygenic score percentile is interpretable for a given individual, and to
@@ -80,6 +63,7 @@ prevent. The bundled demo results are keyed per sample; raw `gwas-prs` output ca
 A `reference_population` of `estimated (allele freq)` (gwas-prs Tier-2 output) is a method
 label, not a cohort: such percentiles are withheld with a dedicated provenance reason,
 since an allele-frequency-estimated reference has no cohort distribution to gate against.
+
 
 ## Workflow
 

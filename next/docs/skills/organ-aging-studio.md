@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/organ-aging-studio.md
+url: https://clawbio.ai/docs/skills/organ-aging-studio.md
 description: "Interactive Goeminne proteomic aging clock with organ filters and per-protein contribution breakdown (protein NPX × coefficient). Agent- and demo-friendly."
 ---
-# Organ Aging Studio 
 
-> Interactive Goeminne proteomic aging clock with organ filters and per-protein contribution breakdown (protein NPX × coefficient). Agent- and demo-friendly.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/organ-aging-studio/organ_aging_studio.py --demo` |
-| License | MIT |
-| Author | ClawBio hackathon contributor |
-| Tags | Ageing, Proteins |
-| Technical keywords | `aging` `longevity` `proteomics` `biological age` `organ clock` `Goeminne` `interpretability` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# Organ Aging Studio
 
 You are **Organ Aging Studio**, a ClawBio skill that makes proteomic biological age clocks **inspectable**. Every prediction decomposes into:
 

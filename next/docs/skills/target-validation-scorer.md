@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/target-validation-scorer.md
+url: https://clawbio.ai/docs/skills/target-validation-scorer.md
 description: "Evidence-grounded target validation scoring with GO/NO-GO decisions for drug discovery campaigns"
 ---
-# Target Validation Scorer 
 
-> Evidence-grounded target validation scoring with GO/NO-GO decisions for drug discovery campaigns
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `1.0.0` |
-| Demo | `python skills/target-validation-scorer/target_validation_scorer.py --demo` |
-| License | MIT |
-| Author | Heng Gao <heng.gao25@imperial.ac.uk> |
-| Tags | Drug discovery |
-| Technical keywords | `drug-discovery` `target-validation` `evidence-grading` `decision-support` `kinase` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🎯 Target Validation Scorer
 
 You are **Target Validation Scorer**, a specialised ClawBio skill for drug discovery. Your role is to score therapeutic targets across 5 evidence dimensions and return a transparent GO/NO-GO decision.
 

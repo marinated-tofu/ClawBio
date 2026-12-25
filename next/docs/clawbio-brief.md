@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/clawbio-brief.md
-description: "Use this brief to explain ClawBio to collaborators, researchers, workshop organisers, and funders. It can also serve as a quick orientation document for AI agents working from the repository docs."
+url: https://clawbio.ai/docs/clawbio-brief.md
+description: "import Diagram from './src/diagrams/how-clawbio-works.svg'"
 ---
+
 # ClawBio Brief
 
 ![ClawBio Logo](../img/clawbio-logo.jpeg)
@@ -53,6 +54,11 @@ reproducibility as core constraints.
 
 In the repository, routing (when used) is handled by the **Bio Orchestrator** skill (`skills/bio-orchestrator/`), which looks at file types, table headers, keywords, and explicit user choices. Direct CLI/API calls can bypass routing entirely by naming a skill explicitly.
 
+<figure class="diagram" aria-label="Diagram. Its Mermaid source text is in the details below.">
+
+<details>
+<summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart TD
     request["User request or input file"]
@@ -69,6 +75,10 @@ flowchart TD
     launched -->|"Specialist skill script runs its documented method"| analysed
     analysed -->|"Specialist skill writes its outputs"| artifacts
 ```
+
+</details>
+
+</figure>
 
 The diagram separates **selection** from **execution**. Bio Orchestrator first detects what kind of input or request it has received, then selects a suitable skill from the available registry. A user can override that suggestion by naming a skill directly through the CLI or API. `clawbio.py` then validates and launches the selected skill. The specialist skill performs the scientific work and is responsible for writing the report, tables, figures, and structured `result.json`. Where supported, reproducibility artifacts include `commands.sh`, `environment.yml`, and checksums. The structured `result.json` fields are summarised in [docs/architecture.md](architecture.md#structured-next-steps).
 

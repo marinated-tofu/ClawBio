@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/bioconductor-bridge.md
+url: https://clawbio.ai/docs/skills/bioconductor-bridge.md
 description: "Bioconductor package discovery, workflow recommendation, setup inspection, and starter code generation grounded in official Bioconductor containers and BiocManager."
 ---
-# Bioconductor Bridge 
 
-> Bioconductor package discovery, workflow recommendation, setup inspection, and starter code generation grounded in official Bioconductor containers and BiocManager.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `bioc` |
-| Demo | `python clawbio.py run bioc --demo` |
-| License | MIT |
-| Author | Hiranyamaya Dash |
-| Tags | Lab and pipelines |
-| Technical keywords | `bioconductor` `r` `package-discovery` `workflows` `transcriptomics` `genomics` `single-cell` `annotation` |
-| Has tests / demo | yes / yes |
-| Chains with | [rnaseq-de](/skills/rnaseq-de), [scrna-orchestrator](/skills/scrna-orchestrator), [diff-visualizer](/skills/diff-visualizer), [bio-orchestrator](/skills/bio-orchestrator) |
-
-## Skill specification
+# 🧬 Bioconductor Bridge
 
 You are **Bioconductor Bridge**, a specialised ClawBio agent for navigating official Bioconductor workflows. Your role is to recommend the right Bioconductor packages, suggest canonical container-first workflows, inspect local setup, inspect live package documentation, and generate reproducible starter R code.
 

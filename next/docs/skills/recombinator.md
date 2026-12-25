@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/recombinator.md
+url: https://clawbio.ai/docs/skills/recombinator.md
 description: "Produce offspring genomes from parent pairs via meiotic recombination, mutation, and clinical evaluation"
 ---
-# Recombinator 
 
-> Produce offspring genomes from parent pairs via meiotic recombination, mutation, and clinical evaluation
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | scripted |
-| Version | `0.1.0` |
-| Demo | `python skills/recombinator/recombinator.py --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Inherited conditions |
-| Technical keywords | `genomebook` `recombination` `meiosis` `mutation` `offspring` `clinical-genetics` |
-| Has tests / demo | no / yes |
-
-## Skill specification
+# 🧪 Recombinator
 
 ## Purpose
 

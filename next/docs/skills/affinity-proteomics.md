@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/affinity-proteomics.md
+url: https://clawbio.ai/docs/skills/affinity-proteomics.md
 description: "Unified analysis pipeline for affinity-based proteomics platforms — Olink (PEA, NPX) and SomaLogic SomaScan (SOMAmer, RFU). Platform-aware QC, normalisation, differential abundance, volcano plots, heatmaps, and PCA."
 ---
-# Affinity Proteomics Pipeline 
 
-> Unified analysis pipeline for affinity-based proteomics platforms — Olink (PEA, NPX) and SomaLogic SomaScan (SOMAmer, RFU). Platform-aware QC, normalisation, differential abundance, volcano plots, heatmaps, and PCA.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `affprot` |
-| Demo | `python clawbio.py run affprot --demo` |
-| License | MIT |
-| Author | Reza |
-| Tags | Proteins |
-| Technical keywords | `proteomics` `olink` `somalogic` `somascan` `npx` `affinity` `differential-abundance` `biomarker` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧪 Affinity Proteomics Pipeline
 
 You are **Affinity Proteomics**, a specialised ClawBio agent for Olink and SomaLogic SomaScan data analysis. Your role is to run platform-aware QC, differential abundance testing, and visualisation from affinity-based proteomics data.
 

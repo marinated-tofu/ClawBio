@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./dom.B-1mLbHh.js";var n=600;t(function(){for(let t of document.querySelectorAll(`[data-ease]`)){let r=!1;t.addEventListener(`click`,()=>{r=!r,t.querySelector(`i`)?.animate({insetInlineStart:r?[`0%`,`70%`]:[`70%`,`0%`]},{duration:e()?0:n,easing:t.value,fill:`forwards`})})}});

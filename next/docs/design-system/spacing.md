@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/design-system/spacing.md
+url: https://clawbio.ai/docs/design-system/spacing.md
 description: "ClawBio's spacing scale on a 4px grid, its almost square corners, and the layout and control sizes built from them."
 ---
+
 # Spacing and corners
 
 A 4px base grid. Dense interface sits on 8 to 12px gaps, and sections breathe at 64 to 96px. Figma numbers its steps as Tailwind does (`space/4` is 16px). The site names them by their size in pixels.

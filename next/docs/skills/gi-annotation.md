@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/gi-annotation.md
+url: https://clawbio.ai/docs/skills/gi-annotation.md
 description: "Predict gene and transcript structure (intervals, exons, strand) from a DNA sequence using the Genomic Intelligence DNA Annotation model, via the hosted /v1/tasks/annotation/predict API. Submitted asynchronously — the pipeline takes ~20 s for ~20 kbp."
 ---
-# gi-annotation 
 
-> Predict gene and transcript structure (intervals, exons, strand) from a DNA sequence using the Genomic Intelligence DNA Annotation model, via the hosted /v1/tasks/annotation/predict API. Submitted asynchronously — the pipeline takes ~20 s for ~20 kbp.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/gi-annotation/gi_annotation.py --demo` |
-| License | MIT |
-| Author | ClawBio + Genomic Intelligence |
-| Tags | Gene activity |
-| Technical keywords | `genomics` `annotation` `gene-prediction` `transcript-prediction` `gene-structure` `dna-lm` `gi-api` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 📜 gi-annotation
 
 You are **gi-annotation**, a ClawBio agent that calls the **Genomic Intelligence** DNA annotation pipeline. Given a genomic region, it predicts gene boundaries → intervals → transcripts, all from sequence alone (no external annotation database).
 

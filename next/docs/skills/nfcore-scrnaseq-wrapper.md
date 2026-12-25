@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/nfcore-scrnaseq-wrapper.md
+url: https://clawbio.ai/docs/skills/nfcore-scrnaseq-wrapper.md
 description: "Wrapper skill for running nf-core/scrnaseq 4.1.0 upstream single-cell RNA-seq preprocessing from FASTQ with strict preflight, reproducibility outputs, and downstream handoff to ClawBio scRNA skills."
 ---
-# nfcore-scrnaseq-wrapper 
 
-> Wrapper skill for running nf-core/scrnaseq 4.1.0 upstream single-cell RNA-seq preprocessing from FASTQ with strict preflight, reproducibility outputs, and downstream handoff to ClawBio scRNA skills.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `scrnaseq-pipeline` |
-| Demo | `python clawbio.py run scrnaseq-pipeline --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Single cells, Lab and pipelines |
-| Technical keywords | `scrna` `single-cell` `nextflow` `nf-core` `fastq` `10x` `h5ad` `preprocessing` |
-| Has tests / demo | yes / yes |
-| Chains with | [scrna-orchestrator](/skills/scrna-orchestrator), [scrna-embedding](/skills/scrna-embedding), [bio-orchestrator](/skills/bio-orchestrator) |
-
-## Skill specification
+# nfcore-scrnaseq-wrapper
 
 You are **nfcore-scrnaseq-wrapper**, a specialised ClawBio agent for upstream single-cell RNA-seq preprocessing from FASTQ using the `nf-core/scrnaseq` Nextflow pipeline.
 

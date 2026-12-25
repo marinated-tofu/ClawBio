@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/flow-bio.md
+url: https://clawbio.ai/docs/skills/flow-bio.md
 description: "Flow.bio API bridge — authenticate, browse pipelines/samples/projects, search, upload data, launch pipeline executions, and check run status on any Flow instance."
 ---
-# Flow Bio Bridge 
 
-> Flow.bio API bridge — authenticate, browse pipelines/samples/projects, search, upload data, launch pipeline executions, and check run status on any Flow instance.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `flow` |
-| Demo | `python clawbio.py run flow --demo` |
-| License | MIT |
-| Author | ClawBio Contributors |
-| Tags | Lab and pipelines |
-| Technical keywords | `flow` `flow.bio` `LIMS` `pipelines` `samples` `nextflow` `bioinformatics` `cloud` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# Flow Bio Bridge
 
 **ClawBio's gateway to the Flow.bio platform — browse, search, upload, and launch bioinformatics pipelines on Flow from the command line.**
 

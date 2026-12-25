@@ -1,10 +1,15 @@
 ---
-url: https://clawbio.ai/ClawBio/next/definitions.md
+url: https://clawbio.ai/definitions.md
 description: "The four necessary conditions for agentic genomics, the perturbation test that operationalises them, and the three validation tiers, as published in Cell Genomics."
 ---
+
+Reference definition
+
 # Agentic genomics
 
 Four necessary conditions, one empirical test that operationalises them, and three validation tiers. This page is the citable reference for the definition published in _Cell Genomics_.
+
+Page v1.0 · 27 Jul 2026
 
 The definition below is quoted from Corpas, Guio and Fatumo, _Agentic genomics: From pipeline automation to autonomous validation_, _Cell Genomics_ 6, 101305 (2026), [doi:10.1016/j.xgen.2026.101305](https://doi.org/10.1016/j.xgen.2026.101305). The article is open access under CC BY-NC-ND. Short quotations are reproduced here with attribution; for the full text, the tables and the figures, read the article.
 
@@ -42,9 +47,7 @@ The article states that these four conditions are _jointly_ necessary. A system 
 >
 > — Corpas, Guio and Fatumo (2026)
 
-::: info On the word "skill".
 The article is explicit that this is not a claim to own a term. It notes that different ecosystems use convergent but non-identical vocabulary, "tools" in the Anthropic and OpenAI function-calling literatures, "actions" in some autonomous-agent frameworks, and "skills" in ClawBio and several adjacent projects, and states that "skill" is used throughout "for definiteness, not to assert a universal standard; the structural argument applies equally to any unit that encapsulates a validated, semantically discoverable, agent-invokable operation." Condition 2 is a requirement for validated, discoverable, invokable units. It is not a requirement to use any particular library, including this one.
-:::
 
 ## The perturbation test
 
@@ -79,9 +82,7 @@ The article proposes a tiered validation framework rather than a single pass or 
 | **Benchmarked**    | Performance characterised against reference datasets by a party independent of the system's authors.              |
 | **Clinical-grade** | Validated to the standards required for clinical use, which are set by regulators and accredited laboratories.    |
 
-::: info This is not regulatory conformity assessment.
 Assessing a system against this definition says whether it fits a published academic definition. It confers no approval, no accreditation and no certification, and it does not indicate fitness for clinical use. Fitness for clinical use is determined by regulators and accredited laboratories. The article carries the same disclaimer.
-:::
 
 ## Testing a system against this definition
 

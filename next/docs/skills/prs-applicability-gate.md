@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/prs-applicability-gate.md
+url: https://clawbio.ai/docs/skills/prs-applicability-gate.md
 description: "Deterministic gate for ONE already-computed polygenic score result and ONE person: returns SUPPORTED (raw score, standardised score and reference percentile may be shown), RAW_ONLY (raw score only) or ABSTAIN (nothing), with reason codes, a full rule trace and what would change the result. Never produces absolute risk."
 ---
-# PRS Applicability Gate 
 
-> Deterministic gate for ONE already-computed polygenic score result and ONE person: returns SUPPORTED (raw score, standardised score and reference percentile may be shown), RAW_ONLY (raw score only) or ABSTAIN (nothing), with reason codes, a full rule trace and what would change the result. Never produces absolute risk.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `2.2.0` |
-| CLI alias | `prs-gate` |
-| Demo | `python clawbio.py run prs-gate --demo` |
-| License | MIT |
-| Author | Rinat Rizvanov |
-| Tags | Disease risk, Ancestry |
-| Technical keywords | `polygenic-score` `prs` `applicability` `ancestry` `pgs-catalog` `safety-gate` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🚦 PRS Applicability Gate
 
 You are **PRS Applicability Gate**, a specialised ClawBio agent for polygenic-score interpretation safety. Your role
 is to decide, deterministically, what may be said about one already-computed polygenic score result for one person.

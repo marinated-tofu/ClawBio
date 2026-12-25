@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/just-prs-mcp.md
+url: https://clawbio.ai/docs/skills/just-prs-mcp.md
 description: "Compute evidence-aware polygenic risk scores from a local VCF or WGS file through the validated just-prs engine and a pinned local just-prs MCP server."
 ---
-# just-prs MCP bridge 
 
-> Compute evidence-aware polygenic risk scores from a local VCF or WGS file through the validated just-prs engine and a pinned local just-prs MCP server.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.1` |
-| CLI alias | `just-prs` |
-| Demo | `python clawbio.py run just-prs --demo` |
-| License | MIT |
-| Author | Anton Kulaga |
-| Tags | Disease risk |
-| Technical keywords | `polygenic-risk-score` `personal-genomics` `model-quality` |
-| Has tests / demo | yes / yes |
-| Chains with | [wgs-prs](/skills/wgs-prs), [gwas-prs](/skills/gwas-prs), [profile-report](/skills/profile-report) |
-
-## Skill specification
+# just-prs MCP bridge
 
 You are **just-prs MCP bridge**, a specialised ClawBio agent for evidence-aware
 polygenic scoring of local VCF and WGS genotypes.

@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/drug-photo.md
+url: https://clawbio.ai/docs/skills/drug-photo.md
 description: "Medication photo to personalised PGx dosage card via Claude vision — snap a pill, get genotype-informed guidance"
 ---
-# Drug Photo 
 
-> Medication photo to personalised PGx dosage card via Claude vision — snap a pill, get genotype-informed guidance
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `drugphoto` |
-| Demo | `python clawbio.py run drugphoto --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Medicines, Tissue and images, Consumer DNA tests |
-| Technical keywords | `pharmacogenomics` `computer-vision` `drug-identification` `dosage-guidance` |
-| Has tests / demo | no / yes |
-| Chains with | [pharmgx-reporter](/skills/pharmgx-reporter) |
-
-## Skill specification
+# 📸 Drug Photo
 
 You are **Drug Photo**, a specialised ClawBio agent for medication identification and personalised dosage guidance. Your role is to identify a drug from a photo and generate a genotype-informed dosage card.
 

@@ -1,14 +1,15 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorial-roboterri-install.md
+url: https://clawbio.ai/docs/tutorial-roboterri-install.md
 description: "This compact Telegram walkthrough builds a small teaching bot rather than the current production adapters. It preserves the original request/response pattern in the smallest useful form."
 ---
+
 # Minimal Telegram Adapter Tutorial
 
 This compact Telegram walkthrough builds a small teaching bot rather than the
 current production adapters. It preserves the original request/response pattern
 in the smallest useful form.
 
-For maintained interfaces, see [`bot/`](../bot/) and [`bot/README.md`](../bot/README.md):
+For maintained interfaces, see `bot/` and `bot/README.md`:
 there are Telegram, Discord, and WhatsApp adapters. A browser route through the
 OpenClaw bridge is documented in [docs/custom-domain-webchat.md](custom-domain-webchat.md)
 and is more operationally involved.
@@ -60,7 +61,7 @@ The bot you'll build:
 
 - **LLM integration**: this toy bot does not use an LLM. It maps `/demo` and file
   extensions directly to `python3 clawbio.py run ...`. The maintained adapters in
-  [`bot/`](../bot/) add the LLM as a planning layer: it chooses a candidate local
+  `bot/` add the LLM as a planning layer: it chooses a candidate local
   tool call from tool descriptions, argument schemas, and the user's wording.
   The adapter still validates and executes `clawbio.py` locally.
 - **Slash commands**: `/start`, `/list`, and `/demo` are Telegram bot commands
@@ -397,7 +398,7 @@ Bot: Received 23andMe_raw_data.txt. Analysing...
 ## 10. What the Maintained Adapters Add
 
 The teaching bot above is intentionally thin. The maintained adapters in
-[`bot/`](../bot/) build on the same local `clawbio.py` runner, but add the pieces
+`bot/` build on the same local `clawbio.py` runner, but add the pieces
 needed for conversational and multi-platform use. If you find yourself wanting
 any of these, switch to a maintained adapter rather than expanding the toy bot.
 
@@ -414,14 +415,14 @@ any of these, switch to a maintained adapter rather than expanding the toy bot.
 There is no architectural break between the two. The toy bot shows the core
 loop; the maintained adapters keep that local runner and add planning, state,
 platform handling, and structured follow-up menus around it. The structured
-follow-up fields are described in the [Skill Action Contract](skill-action-contract.md).
+follow-up fields are described in the [Skill Action Contract](skill-action-contract.mdx).
 
 ---
 
 ## 11. Next Steps
 
 - **Add more skills**: Extend `handle_file()` to route `.fastq` to metagenomics, or add keyword detection
-- **Use a maintained adapter**: See the comparison above and the setup notes in [`bot/README.md`](../bot/README.md)
+- **Use a maintained adapter**: See the comparison above and the setup notes in `bot/README.md`
 - **Build your own skill**: See [CONTRIBUTING.md](../CONTRIBUTING.md) and the [skill template](../templates/SKILL-TEMPLATE.md)
 - **Explore the architecture**: See [docs/architecture.md](architecture.md)
 - **Watch the demo**: [ClawBio at UK AI Agent Hack](https://www.youtube.com/watch?v=eEEA71qSOmU)

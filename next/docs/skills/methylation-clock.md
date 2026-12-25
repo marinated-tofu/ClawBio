@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/methylation-clock.md
+url: https://clawbio.ai/docs/skills/methylation-clock.md
 description: "Compute epigenetic age from DNA methylation arrays using PyAging clocks from GEO accessions or local files."
 ---
-# Methylation Clock 
 
-> Compute epigenetic age from DNA methylation arrays using PyAging clocks from GEO accessions or local files.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `methylation` |
-| Demo | `python clawbio.py run methylation --demo` |
-| License | MIT |
-| Tags | Ageing, Gene activity |
-| Technical keywords | `epigenetics` `methylation` `aging` `clock` `pyaging` `GEO` `illlumina-450k` `EPIC` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# Methylation Clock
 
 ## Domain Decisions
 

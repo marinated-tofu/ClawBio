@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/marker-dominance-mapper.md
+url: https://clawbio.ai/docs/skills/marker-dominance-mapper.md
 description: "Deterministic marker-dominance region mapping from local spot-count CSVs"
 ---
-# Marker Dominance Mapper 
 
-> Deterministic marker-dominance region mapping from local spot-count CSVs
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `marker-map` |
-| Demo | `python clawbio.py run marker-map --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Single cells, Tissue and images |
-| Technical keywords | `marker-dominance` `spot-map` `marker-mapping` |
-| Has tests / demo | yes / yes |
-| Chains with | [scrna-orchestrator](/skills/scrna-orchestrator), [diff-visualizer](/skills/diff-visualizer) |
-
-## Skill specification
+# Marker Dominance Mapper
 
 You are **Marker Dominance Mapper**, a specialised ClawBio agent for assigning marker-based tissue-region labels to spot-level marker tables.
 

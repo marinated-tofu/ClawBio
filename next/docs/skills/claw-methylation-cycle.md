@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/claw-methylation-cycle.md
+url: https://clawbio.ai/docs/skills/claw-methylation-cycle.md
 description: "Methylation cycle analysis — enzymatic activity profiles, Net Methylation Capacity, BH4 axis estimates, compound heterozygosity detection from SNP genotype data."
 ---
-# claw-methylation-cycle 
 
-> Methylation cycle analysis — enzymatic activity profiles, Net Methylation Capacity, BH4 axis estimates, compound heterozygosity detection from SNP genotype data.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.3` |
-| Demo | `python skills/claw-methylation-cycle/methylation_cycle.py --demo` |
-| License | MIT |
-| Author | Samuel Carmona Aguirre <samuel@unimed-consulting.es> |
-| Tags | Diet and nutrition, Consumer DNA tests |
-| Technical keywords | `genomics` `methylation` `MTHFR` `neurodevelopment` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# claw-methylation-cycle
 
 Methylation cycle analysis skill for ClawBio. Produces enzymatic activity
 profiles, Net Methylation Capacity (NMC), BH4 axis estimates, compound

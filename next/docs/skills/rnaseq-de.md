@@ -1,27 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/rnaseq-de.md
+url: https://clawbio.ai/docs/skills/rnaseq-de.md
 description: "Differential expression analysis for bulk RNA-seq and pseudo-bulk count matrices with QC, PCA, and contrast testing."
 ---
-# RNA-seq Differential Expression 
 
-> Differential expression analysis for bulk RNA-seq and pseudo-bulk count matrices with QC, PCA, and contrast testing.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `rnaseq` |
-| Demo | `python clawbio.py run rnaseq --demo` |
-| License | MIT |
-| Tags | Gene activity |
-| Technical keywords | `rna-seq` `differential expression` `bulk` `pseudo-bulk` `transcriptomics` `DESeq2` `PyDESeq2` `QC` `PCA` |
-| Has tests / demo | yes / yes |
-| Chains with | [diff-visualizer](/skills/diff-visualizer) |
-
-<!--@include: @/.vitepress/parts/skills/rnaseq-de.md-->
-
-## Skill specification
+# 🧬 RNA-seq Differential Expression
 
 This skill performs differential expression on bulk RNA-seq or pseudo-bulk count matrices.
 

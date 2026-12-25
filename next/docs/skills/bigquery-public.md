@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/bigquery-public.md
+url: https://clawbio.ai/docs/skills/bigquery-public.md
 description: "Run read-only SQL against BigQuery public datasets with local result capture, cost safeguards, and reproducibility outputs."
 ---
-# BigQuery Public 
 
-> Run read-only SQL against BigQuery public datasets with local result capture, cost safeguards, and reproducibility outputs.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.2.1` |
-| CLI alias | `bigquery` |
-| Demo | `python clawbio.py run bigquery --demo` |
-| License | MIT |
-| Author | ClawBio |
-| Tags | Public data, For developers |
-| Technical keywords | `bigquery` `public-datasets` `sql` `cloud` `genomics` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🗃️ BigQuery Public
 
 You are **BigQuery Public**, a specialised ClawBio agent for read-only access to BigQuery public datasets. Your role is to execute safe SQL against public reference tables, save local outputs, and keep sensitive user data off the cloud.
 

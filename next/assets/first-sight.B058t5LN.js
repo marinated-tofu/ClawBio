@@ -1,0 +1,1 @@
+import{b as e,x as t}from"./runtime-core.esm-bundler.AF-zosTl.js";function n(n,r,i=0){let a;t(()=>{a=new IntersectionObserver(e=>{e.some(e=>e.isIntersecting)&&(a?.disconnect(),r())},{threshold:i}),n.value&&a.observe(n.value)}),e(()=>{a?.disconnect()})}export{n as t};

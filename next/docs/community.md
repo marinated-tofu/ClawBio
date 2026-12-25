@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/community.md
+url: https://clawbio.ai/docs/community.md
 description: "ClawBio is an open project. Start here to contribute, report a vulnerability or follow releases."
 ---
+
 # Every rex here is a person
 
 Together they built ClawBio. Say hello on Slack, meet us at a hackathon, or hatch your own and commit to join them.
@@ -12,8 +13,8 @@ Together they built ClawBio. Say hello on Slack, meet us at a hackathon, or hatc
 - **12** events in 2026
 - **8** of them hackathons
 - **5** cities
-- **{{ n.contributors }}** contributors
-- **{{ n.skills }}** skills in the library
+- **{n.contributors}** contributors
+- **{n.skills}** skills in the library
 
 ## One year, twelve events, five cities
 
@@ -28,14 +29,14 @@ No event is listed right now. New ones appear on the Luma calendar first.
 
 232 people registered to be in the room in Doha. Here they are, one small rex each, grouped by job title. You don't have to be a programmer.
 
-Doha hackathon registrations on Luma, 4 Dec 2026, from [the opening talk](/presentations/doha-hackathon-2026/index.html). Another 95 registered online.
+Doha hackathon registrations on Luma, 4 Dec 2026, from [the opening talk](/docs/presentations/doha-hackathon-2026/index.html). Another 95 registered online.
 
 **At the first hackathon, people came from** Imperial College London, King's College London, The Crick Institute, UCL, QMUL, University of Westminster, Brunel University, PUCP Peru, FinalDose.ai, Canos.ai, Vivid-Dx, Flow.bio, FLock.io, Valink Tx and Inforcer.
 
-- ![A large group standing in front of a wall of screens at the Boston hackathon](/assets/images/community/boston.webp) Boston, September 2026
-- ![A group photo in front of a wood-panelled wall, with one person lying across the floor](/assets/images/community/london.webp) London, 2026
-- ![People with laptops by tall windows at sunset](/assets/images/community/breakout.webp) Breakout hacking over White City
-- ![A circle of people working on laptops](/assets/images/community/build.webp) Build time at Imperial
+- ![A large group standing in front of a wall of screens at the Boston hackathon](/docs/assets/images/community/boston.webp) Boston, September 2026
+- ![A group photo in front of a wood-panelled wall, with one person lying across the floor](/docs/assets/images/community/london.webp) London, 2026
+- ![People with laptops by tall windows at sunset](/docs/assets/images/community/breakout.webp) Breakout hacking over White City
+- ![A circle of people working on laptops](/docs/assets/images/community/build.webp) Build time at Imperial
 
 ## Previous workshops you can still take
 
@@ -53,7 +54,7 @@ A hackathon project can end up in the library, where any agent can call it. Thes
 
 Crowns mark the three who run the project. The others here have a skill in the library with their name on it.
 
-The herd at the top is GitHub's list of contributors ({{ source }}), with the AI accounts left out.
+The herd at the top is GitHub's list of contributors ({source}), with the AI accounts left out.
 
 ## Hatch your rex
 
@@ -61,9 +62,9 @@ Give it a name, pick a species and a colour, and it joins the herd in your brows
 
 [Commit on GitHub to join for real](https://github.com/ClawBio/ClawBio)
 
-To be part of it for everyone, make your first commit on GitHub: the [contributing guide](/contributing/) shows how. Once your pull request is merged, a rex with your GitHub name joins the herd.
+To be part of it for everyone, make your first commit on GitHub: the [contributing guide](/docs/contributing/) shows how. Once your pull request is merged, a rex with your GitHub name joins the herd.
 
-The docs also cover how ClawBio is run: [governance](./governance), [maintainers](./maintainers), the [security policy](/reference/security) and the [changelog](https://github.com/ClawBio/ClawBio/blob/main/CHANGELOG.md).
+The docs also cover how ClawBio is run: [governance](./governance), [maintainers](./maintainers), the [security policy](/docs/reference/security) and the [changelog](https://github.com/ClawBio/ClawBio/blob/main/CHANGELOG.md).
 
 ## Come and say hello
 

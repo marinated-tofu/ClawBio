@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/archaic-introgression.md
+url: https://clawbio.ai/docs/skills/archaic-introgression.md
 description: "Detect Neanderthal and Denisovan introgression segments from modern human genomes"
 ---
-# Archaic Introgression Detector 
 
-> Detect Neanderthal and Denisovan introgression segments from modern human genomes
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/archaic-introgression/archaic_introgression.py --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Ancestry, Evolution |
-| Technical keywords | `genomics` `population-genetics` `ancestry` `vcf` `introgression` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# Archaic Introgression Detector
 
 ## Trigger
 

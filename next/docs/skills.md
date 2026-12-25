@@ -1,7 +1,10 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills.md
+url: https://clawbio.ai/docs/skills.md
 description: "Search ClawBio skills by name, scientific task or keyword. Each card links to its documentation, generated from the skill's SKILL.md."
 ---
+
+The ClawBio library
+
 # Skill Library
 
 Search ClawBio skills by name, scientific task or keyword. Each card links to its documentation.
@@ -10,7 +13,7 @@ Search ClawBio skills by name, scientific task or keyword. Each card links to it
 
 No matching skills. Try a broader search or clear the search box.
 
-[Skill metadata (JSON)](/.well-known/agent-skills/index.json)
+[Skill metadata (JSON)](/docs/.well-known/agent-skills/index.json)
 
 ---
 

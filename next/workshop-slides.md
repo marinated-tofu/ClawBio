@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/workshop-slides.md
+url: https://clawbio.ai/workshop-slides.md
 description: "Slides for the ClawBio agentic variant interpretation workshop."
 ---
+
 Variant <em>Interpretation</em>
 
 ## Where we are
@@ -82,7 +83,7 @@ BRCA1, TP53
 
 </div>
 
-Each variant is converted to VCF format and sent to the **Ensembl VEP REST API** (free, public, no key required).
+<p class="u-mt-1rem">Each variant is converted to VCF format and sent to the **Ensembl VEP REST API** (free, public, no key required).</p>
 
 What the pipeline <em>returns</em>
 
@@ -92,10 +93,10 @@ ClawBio assigns every annotated variant to a tier based on clinical evidence and
 
 | Tier                                                | Definition                                                              | Example                             |
 | --------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------- |
-| <span class="badge badge-t1">Tier 1</span>          | Pathogenic/likely pathogenic, rare (\<0.1%), highest clinical relevance | CFTR deltaF508 (CF carrier)         |
-| <span class="badge badge-t2">Tier 2</span>          | Drug response or established risk factor, actionable under CPIC         | VKORC1 warfarin sensitivity         |
-| <span class="badge badge-t3">Tier 3</span>          | VUS: insufficient evidence for classification                           | Rare missense without ClinVar entry |
-| <span class="badge u-bg-tint-c-muted">Tier 4</span> | Benign/likely benign, common (\>1%)                                     | MTHFR A1298C                        |
+| <span class="tier t1">Tier 1</span>          | Pathogenic/likely pathogenic, rare (\<0.1%), highest clinical relevance | CFTR deltaF508 (CF carrier)         |
+| <span class="tier t2">Tier 2</span>          | Drug response or established risk factor, actionable under CPIC         | VKORC1 warfarin sensitivity         |
+| <span class="tier t3">Tier 3</span>          | VUS: insufficient evidence for classification                           | Rare missense without ClinVar entry |
+| <span class="tier u-bg-tint-c-muted">Tier 4</span> | Benign/likely benign, common (\>1%)                                     | MTHFR A1298C                        |
 
 ## Reading the output table
 
@@ -112,7 +113,7 @@ The annotation report includes one row per variant with these columns:
 
 Six key <em>findings</em>
 
-## Factor V Leiden <span class="badge badge-t1">Tier 1</span>
+## Factor V Leiden <span class="tier t1">Tier 1</span>
 
 **rs6025** in gene **F5**. Heterozygous carrier.
 
@@ -142,7 +143,7 @@ Makes blood clotting factor V resistant to inactivation. Blood clots more easily
 
 </div>
 
-## Warfarin sensitivity <span class="badge badge-t2">Tier 2</span>
+## Warfarin sensitivity <span class="tier t2">Tier 2</span>
 
 Two genes, one dangerous interaction:
 
@@ -150,7 +151,7 @@ Two genes, one dangerous interaction:
 
 <div class="compare-col old u-bg-tint-bordercolor-tint">
 
-### VKORC1 (rs9923231)
+<h3 class="blue">VKORC1 (rs9923231)</h3>
 
 **TT homozygous.** Warfarin's target. TT genotype = high sensitivity. The drug works too well.
 
@@ -158,7 +159,7 @@ Two genes, one dangerous interaction:
 
 <div class="compare-col new u-bg-tint-bordercolor-tint">
 
-### CYP2C9\*2 (rs1799853)
+<h3 class="blue">CYP2C9\*2 (rs1799853)</h3>
 
 **Heterozygous carrier.** Slows warfarin metabolism. The drug stays in the body longer.
 
@@ -172,7 +173,7 @@ Two genes, one dangerous interaction:
 
 </div>
 
-## Carrier findings <span class="badge badge-t1">Tier 1</span>
+## Carrier findings <span class="tier t1">Tier 1</span>
 
 <div class="card-grid u-mt-1rem">
 
@@ -182,7 +183,7 @@ Two genes, one dangerous interaction:
 
 **Heterozygous carrier.** Cystic fibrosis requires two copies. ~1 in 25 Europeans carry one mutation.
 
-**Action:** Partner testing recommended. If both parents carry a mutation, 25% chance of affected child.
+<p class="u-mt-0p5rem">**Action:** Partner testing recommended. If both parents carry a mutation, 25% chance of affected child.</p>
 
 </div>
 
@@ -192,7 +193,7 @@ Two genes, one dangerous interaction:
 
 **Heterozygous carrier.** Elevated iron absorption. Homozygotes develop hereditary haemochromatosis.
 
-**Action:** Serum ferritin monitoring. Carriers virtually never develop disease. Homozygotes: blood donation regimen.
+<p class="u-mt-0p5rem">**Action:** Serum ferritin monitoring. Carriers virtually never develop disease. Homozygotes: blood donation regimen.</p>
 
 </div>
 
@@ -208,25 +209,23 @@ Two genes, one dangerous interaction:
 
 **~3-fold increased** late-onset Alzheimer's risk vs e3/e3. Two copies (e4/e4) = ~12-fold.
 
-Probabilistic risk factor, not a diagnosis. Many carriers remain unaffected. Requires genetic counselling due to psychological impact.
+<p class="u-mt-0p5rem">Probabilistic risk factor, not a diagnosis. Many carriers remain unaffected. Requires genetic counselling due to psychological impact.</p>
 
 </div>
 
 <div class="card">
 
-### MTHFR C677T (rs1801133) <span class="badge badge-t2">Tier 2</span>
+### MTHFR C677T (rs1801133) <span class="tier t2">Tier 2</span>
 
 Heterozygous. ~65% enzyme activity. **30-40% of Europeans carry this.**
 
-One of the most over-interpreted variants in consumer genomics. Heterozygotes typically need no intervention. Homozygotes may benefit from methylfolate in pregnancy.
+<p class="u-mt-0p5rem">One of the most over-interpreted variants in consumer genomics. Heterozygotes typically need no intervention. Homozygotes may benefit from methylfolate in pregnancy.</p>
 
 </div>
 
 </div>
 
-Hands-on <em>Practical</em>
-
-Open Google Colab now.
+<p class="big">Open Google Colab now.</p>
 
 ## What you will do
 
@@ -247,38 +246,11 @@ Open Google Colab now.
 
 ## Exercises
 
-<table>
-        <thead>
-          <tr>
-            <th>Exercise</th>
-            <th>Task</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>5a</strong></td>
-            <td>
-              Rerun the pipeline on 20 synthetic variants using the <code>--demo</code> flag. Compare your output to the
-              expected results.
-            </td>
-            <td><span class="green">Required</span></td>
-          </tr>
-          <tr>
-            <td><strong>5b</strong></td>
-            <td>Upload your own 23andMe or AncestryDNA file (if you have one) and run the pipeline on your data.</td>
-            <td><span class="yellow">Optional</span></td>
-          </tr>
-          <tr>
-            <td><strong>5c</strong></td>
-            <td>
-              Pick one gene from the output. Research: what is its ACMG classification? How common is it? Would you
-              report it?
-            </td>
-            <td><span class="green">Required</span></td>
-          </tr>
-        </tbody>
-      </table>
+| Exercise | Task | Status |
+| --- | --- | --- |
+| **5a** | Rerun the pipeline on 20 synthetic variants using the `--demo` flag. Compare your output to the expected results. | <span class="green">Required</span> |
+| **5b** | Upload your own 23andMe or AncestryDNA file (if you have one) and run the pipeline on your data. | <span class="yellow">Optional</span> |
+| **5c** | Pick one gene from the output. Research: what is its ACMG classification? How common is it? Would you report it? | <span class="green">Required</span> |
 
 ## What SNP arrays miss
 
@@ -288,7 +260,7 @@ Consumer genotyping arrays test ~600,000 positions out of 3 billion in the genom
 
 <div class="compare-col old">
 
-### Not detected
+<h3 class="red">Not detected</h3>
 
 - Structural variants (deletions, duplications, inversions)
 - Most rare variants (private to individual or family)
@@ -299,7 +271,7 @@ Consumer genotyping arrays test ~600,000 positions out of 3 billion in the genom
 
 <div class="compare-col new">
 
-### Detected
+<h3 class="green">Detected</h3>
 
 - Common SNPs at pre-selected positions
 - Well-studied pharmacogenomic variants

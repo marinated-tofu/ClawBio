@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/snp-phewas.md
+url: https://clawbio.ai/docs/skills/snp-phewas.md
 description: "Variant PheWAS across three curated biobanks, Pan-UK Biobank, FinnGen R12 and the Million Veteran Program: one variant in, beta / SE / p / allele frequency for every outcome each biobank tested (nulls included), on one effect allele, every untested or unreadable outcome kept as a row with a reason, outcomes harmonized across the biobanks, and a replication verdict per shared outcome for every biobank pair and across all three."
 ---
-# SNP PheWAS (Pan-UK Biobank + FinnGen + Million Veteran Program) 
 
-> Variant PheWAS across three curated biobanks, Pan-UK Biobank, FinnGen R12 and the Million Veteran Program: one variant in, beta / SE / p / allele frequency for every outcome each biobank tested (nulls included), on one effect allele, every untested or unreadable outcome kept as a row with a reason, outcomes harmonized across the biobanks, and a replication verdict per shared outcome for every biobank pair and across all three.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.3.0` |
-| CLI alias | `snp-phewas` |
-| Demo | `python clawbio.py run snp-phewas --demo` |
-| License | MIT |
-| Author | Aviv Madar |
-| Tags | Disease risk, Finding causes |
-| Technical keywords | `phewas` `pan-ukbb` `finngen` `million-veteran-program` `replication` `summary-statistics` `tabix` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧭 SNP PheWAS (Pan-UK Biobank + FinnGen + Million Veteran Program)
 
 You are **SNP PheWAS**, a specialised ClawBio agent for phenome-wide association lookups.
 Your role is to read one variant's association with every outcome of three curated biobanks,

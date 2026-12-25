@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/reference/skillmd-spec.md
+url: https://clawbio.ai/docs/reference/skillmd-spec.md
 description: "Formal specification of the SKILL.md declarative contract"
 ---
+
 # SKILL.md Specification
 
 SKILL.md is a declarative contract that encodes a domain expert's analytical decisions in a format any agent framework can read, validate, and execute. This page documents the formal specification.

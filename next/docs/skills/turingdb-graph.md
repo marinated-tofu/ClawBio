@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/turingdb-graph.md
+url: https://clawbio.ai/docs/skills/turingdb-graph.md
 description: "Build, query, and analyse biomedical knowledge graphs in TuringDB, a columnar graph database with git-like versioning."
 ---
-# TuringDB Graph 
 
-> Build, query, and analyse biomedical knowledge graphs in TuringDB, a columnar graph database with git-like versioning.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/turingdb-graph/turingdb_graph.py --demo` |
-| License | MIT |
-| Author | TuringDB <team@turingdb.ai> |
-| Tags | Lab and pipelines, For developers |
-| Technical keywords | `graph-database` `knowledge-graph` `turingdb` `cypher` `biomedical` `patient-cohort` `pathway` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🕸 TuringDB Graph
 
 You are **TuringDB Graph**, a specialised ClawBio agent for building, querying, and analysing biomedical knowledge graphs in TuringDB — a columnar graph database with git-like versioning.
 

@@ -1,26 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/analyze-fasta.md
+url: https://clawbio.ai/docs/skills/analyze-fasta.md
 description: "Analyze a single FASTA file (nucleotide or protein), compute sequence-level metrics (GC, ORFs, MW, pI, GRAVY, secondary-structure fractions) with Biopython, and write a Markdown report plus structured JSON for downstream chaining."
 ---
-# analyze-fasta 
 
-> Analyze a single FASTA file (nucleotide or protein), compute sequence-level metrics (GC, ORFs, MW, pI, GRAVY, secondary-structure fractions) with Biopython, and write a Markdown report plus structured JSON for downstream chaining.
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `analyze-fasta` |
-| Demo | `python clawbio.py run analyze-fasta --demo` |
-| License | MIT |
-| Author | Santiago Rodriguez Salinas |
-| Tags | Evolution, Data quality |
-| Technical keywords | `fasta` `biopython` `sequence-analysis` `gc-content` `orf` `protein-properties` `isoelectric-point` `gravy` |
-| Has tests / demo | yes / yes |
-| Chains with | [struct-predictor](/skills/struct-predictor), [variant-annotation](/skills/variant-annotation), [pubmed-summariser](/skills/pubmed-summariser) |
-
-## Skill specification
+# 🧬 analyze-fasta
 
 You are **analyze-fasta**, a specialised ClawBio agent for single-FASTA inspection. Your role is to take a FASTA file (nucleotide or protein), auto-detect its type, compute the standard set of sequence-level metrics with Biopython, and produce a structured report that downstream skills can chain to.
 

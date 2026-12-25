@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials.md
+url: https://clawbio.ai/docs/tutorials.md
 description: "Step-by-step guides — from AI tool setup to advanced context management and ClawBio skills."
 ---
+
 # Tutorials
 
 Hands-on guides to get productive with AI coding tools and ClawBio. Each tutorial includes difficulty ratings and time estimates.
@@ -29,7 +30,7 @@ All tutorials assume you have:
 - A **GitHub account**
 - A terminal / command line
 
-The beginner tutorials cover setup from scratch. Intermediate and advanced tutorials assume you've completed the setup tutorial or the [Hackathon Setup](/tutorials/build-a-skill#hackathon-setup).
+The beginner tutorials cover setup from scratch. Intermediate and advanced tutorials assume you've completed the setup tutorial or the [Hackathon Setup](/docs/tutorials/build-a-skill#hackathon-setup).
 
 ## Extra Resources
 

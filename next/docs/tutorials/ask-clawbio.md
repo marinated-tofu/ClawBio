@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/ask-clawbio.md
+url: https://clawbio.ai/docs/tutorials/ask-clawbio.md
 description: "Type a request. Watch an AI agent use a ClawBio skill. Inspect the evidence. Ask a follow-up."
 ---
+
 # Ask ClawBio in your browser
 
 **Type a request. Watch an AI agent use a ClawBio skill. Inspect the evidence. Ask a follow-up.**
@@ -36,7 +37,7 @@ The missing-CYP2C19 exercise deliberately removes markers from a copy. That edit
 
 Prompts, skill instructions and analysis summaries are sent to Google. Do not enter any additional private, confidential or patient information.
 
-Prefer a deterministic walkthrough? [Run the guided PharmGx tutorial](/tutorials/run-your-first-skill), which does not need model access.
+Prefer a deterministic walkthrough? [Run the guided PharmGx tutorial](/docs/tutorials/run-your-first-skill), which does not need model access.
 
 ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
 

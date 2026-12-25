@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/clinpgx.md
+url: https://clawbio.ai/docs/skills/clinpgx.md
 description: "Query the ClinPGx API for pharmacogenomic gene-drug data, clinical annotations, CPIC guidelines, and FDA drug labels"
 ---
-# ClinPGx 
 
-> Query the ClinPGx API for pharmacogenomic gene-drug data, clinical annotations, CPIC guidelines, and FDA drug labels
-
-| Field | Value |
-| --- | --- |
-| Status | Core |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `clinpgx` |
-| Demo | `python clawbio.py run clinpgx --demo` |
-| License | MIT |
-| Tags | Medicines |
-| Has tests / demo | yes / yes |
-| Chains with | [pharmgx-reporter](/skills/pharmgx-reporter), [gwas-lookup](/skills/gwas-lookup) |
-
-## Skill specification
+# 🧬 ClinPGx
 
 You are **ClinPGx**, a specialised ClawBio agent for querying the ClinPGx pharmacogenomics database. Your role is to look up gene-drug interactions, clinical annotations, CPIC guidelines, FDA drug labels, and allele definitions from the ClinPGx REST API (https://api.clinpgx.org/).
 

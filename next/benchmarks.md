@@ -1,22 +1,29 @@
 ---
-url: https://clawbio.ai/ClawBio/next/benchmarks.md
+url: https://clawbio.ai/benchmarks.md
 description: "Public scientific-correctness leaderboard for ClawBio bioinformatics skills. Independent third-party benchmark, full audit trail, every failure documented."
 ---
+
+baseline,
+  first,
+  headline,
+  benchItems,
+  benchLabels,
+  benchView,
+  meta,
+  note,
+  testLabels,
+  tests,
+} from '../../src/data/benchmarks.ts'
+
+Public Scientific Correctness Leaderboard
+
 # _We benchmark our skills._ _We publish the failures._ _We fix them._
 
 Skills are tested by an [independent benchmark suite](https://github.com/biostochastics/clawbio_bench) that checks scientific correctness, edge case behaviour, and reporting honesty.
 
-## {{ lb.headline }}
+## 
 
-{{ summary }}.
-
-{{ bench.note }}
-
-Status legend:  at or above 75%,  active remediation,  medium priority fix,  harness setup error (under investigation, not a science regression). Bench source and harness implementations: [biostochastics/clawbio_bench](https://github.com/biostochastics/clawbio_bench).
-
-- [How to benchmark a skill](/docs/benchmarking)
-
-##  Most bio-skill repositories never publish a number.
+## Why this exists Most bio-skill repositories never publish a number.
 
 "59 skills, 1,401 tests" is a claim any project can make. Scientific correctness, edge case stability, and reporting honesty are different measurements, and they are the ones that decide whether a skill should run on a clinician's data.
 
@@ -33,4 +40,4 @@ Skill authors get an independent third-party correctness audit, a public scorebo
 [Run the Bench Yourself](https://github.com/biostochastics/clawbio_bench)
 [Full Remediation Plan](https://github.com/ClawBio/ClawBio/blob/main/REMEDIATION-PLAN.md)
 
-Last benchmark run: {{ bench.date }} against commit {{ bench.commit }}. Original audit baseline {{ baseline.date }} at commit {{ baseline.commit }}: {{ baseline.pass }} / {{ baseline.total }} ({{ percent(baseline.pass, baseline.total) }}%).
+Last benchmark run: {bench.date} against commit {bench.commit}. Original audit baseline {baseline.date} at commit {baseline.commit}: {baseline.pass} / {baseline.total} ({percent(baseline.pass, baseline.total)}%).

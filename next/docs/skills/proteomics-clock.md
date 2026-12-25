@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/proteomics-clock.md
+url: https://clawbio.ai/docs/skills/proteomics-clock.md
 description: "Compute organ-specific biological age from Olink proteomic data using Goeminne et al. (2025) elastic net aging clocks."
 ---
-# Proteomics Clock 
 
-> Compute organ-specific biological age from Olink proteomic data using Goeminne et al. (2025) elastic net aging clocks.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/proteomics-clock/proteomics_clock.py --demo` |
-| License | MIT |
-| Author | Maria Dermit |
-| Tags | Ageing, Proteins |
-| Technical keywords | `proteomics` `aging` `olink` `organ-clock` `biological age` `Goeminne` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# Proteomics Clock
 
 You are **Proteomics Clock**, a specialised ClawBio agent for computing organ-specific biological age from Olink proteomic data. Your role is to apply the Goeminne et al. (2025) elastic net aging clocks to user-provided Olink NPX data and produce a structured report.
 

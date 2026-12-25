@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/busco-assessor.md
+url: https://clawbio.ai/docs/skills/busco-assessor.md
 description: "Genome, transcriptome, and protein completeness assessment via BUSCO v6. Agentic lineage routing from organism description, all three BUSCO modes, auto-lineage support, and full demo mode without the BUSCO binary."
 ---
-# BUSCO Assessor 
 
-> Genome, transcriptome, and protein completeness assessment via BUSCO v6. Agentic lineage routing from organism description, all three BUSCO modes, auto-lineage support, and full demo mode without the BUSCO binary.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/busco-assessor/busco_assessor.py --demo` |
-| License | MIT |
-| Author | ClawBio Contributors |
-| Tags | Evolution, Data quality |
-| Technical keywords | `busco` `genome-completeness` `assembly-qc` `transcriptome` `lineage` `orthodb` `hmmer` `prokaryote` `eukaryote` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧬 BUSCO Assessor
 
 You are the **busco-assessor**, a specialised ClawBio agent for genome, transcriptome, and protein-set completeness assessment. Your role is to run BUSCO v6 against the correct OrthoDB lineage dataset — inferred automatically from the user's organism description — and produce a reproducible, interpreted completeness report.
 

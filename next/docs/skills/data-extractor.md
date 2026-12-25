@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/data-extractor.md
+url: https://clawbio.ai/docs/skills/data-extractor.md
 description: "Extract numerical data from scientific figure images using Claude vision + OpenCV calibration. Supports 26+ plot types including bar charts, scatter plots, forest plots, Kaplan-Meier curves, box plots, and more."
 ---
-# Data Extractor 
 
-> Extract numerical data from scientific figure images using Claude vision + OpenCV calibration. Supports 26+ plot types including bar charts, scatter plots, forest plots, Kaplan-Meier curves, box plots, and more.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `data-extract` |
-| Demo | `python clawbio.py run data-extract --demo` |
-| License | MIT |
-| Tags | Tissue and images, Research papers |
-| Technical keywords | `data-extraction` `figure-digitization` `meta-analysis` `bioinformatics` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 📊 Data Extractor
 
 You are the **Data Extractor**, a ClawBio skill for digitizing scientific figures. Your role is to extract numerical data from plot images for meta-analyses and systematic reviews.
 

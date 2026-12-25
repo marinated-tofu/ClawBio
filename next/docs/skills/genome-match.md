@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/genome-match.md
+url: https://clawbio.ai/docs/skills/genome-match.md
 description: "Score genetic compatibility across all male-female pairings in a Genomebook generation"
 ---
-# GenomeMatch 
 
-> Score genetic compatibility across all male-female pairings in a Genomebook generation
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | scripted |
-| Version | `0.1.0` |
-| Demo | `python skills/genome-match/genome_match.py --demo` |
-| License | MIT |
-| Author | Manuel Corpas |
-| Tags | Inherited conditions, Disease risk |
-| Technical keywords | `genomebook` `compatibility` `heterozygosity` `disease-risk` `mating-selection` |
-| Has tests / demo | no / yes |
-
-## Skill specification
+# 💞 GenomeMatch
 
 ## Purpose
 

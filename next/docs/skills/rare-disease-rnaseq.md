@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/rare-disease-rnaseq.md
+url: https://clawbio.ai/docs/skills/rare-disease-rnaseq.md
 description: "Blood RNA-seq expression-outlier detection for rare-disease diagnostics. Cases scored against a control reference panel; outliers ranked and filtered by a haploinsufficient disease-gene panel."
 ---
-# Rare-Disease Blood RNA-seq Outlier Detection 
 
-> Blood RNA-seq expression-outlier detection for rare-disease diagnostics. Cases scored against a control reference panel; outliers ranked and filtered by a haploinsufficient disease-gene panel.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `rdoutlier` |
-| Demo | `python clawbio.py run rdoutlier --demo` |
-| License | MIT |
-| Tags | Inherited conditions, Gene activity |
-| Technical keywords | `rna-seq` `rare-disease` `outlier-detection` `OUTRIDER` `FRASER` `diagnostic` `blood` `transcriptomics` `haploinsufficiency` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🩸 Rare-Disease Blood RNA-seq Outlier Detection
 
 Reproduces the diagnostic principle of the Genomics England NGRL paper (Blood-based RNA-Seq of 5,412 individuals, medRxiv 2026.03.19.26348811). For each case sample, scores per-gene expression against a control reference panel and flags candidates falling in a curated dosage-sensitive disease-gene panel.
 

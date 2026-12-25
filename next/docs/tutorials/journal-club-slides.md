@@ -1,12 +1,13 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/tutorials/journal-club-slides.md
+url: https://clawbio.ai/docs/tutorials/journal-club-slides.md
 description: "Create presentations from papers — feed a PDF to an agent and get a slide deck."
 ---
+
 # Journal Club Slides
 
 Automated Presentations: From Papers to PowerPoint
 
- 
+Intermediate ~25 min
 
 This tutorial shows how to use an AI coding agent to create a PowerPoint presentation from a scientific paper.
 
@@ -36,7 +37,7 @@ Make me 5-10 slide presentation for Journal club for this paper: https://www.nat
 
 Example slide:
 
-![Journal club presentation slide](/assets/images/journal_club_slide.png)
+![Journal club presentation slide](/docs/assets/images/journal_club_slide.png)
 
 ## Observations
 
@@ -77,7 +78,7 @@ Skills cut cost, reduce errors, and produce better output with less effort.
 
 Anthropic maintain a library of official skills at [github.com/anthropics/skills](https://github.com/anthropics/skills), including a [`pptx` skill](https://github.com/anthropics/skills/tree/main/skills/pptx) that generates polished PowerPoint files directly.
 
-Instead of manually downloading skills, you can use the **Agentic Package Manager (APM)** to install them in one command. APM is a dependency manager for AI agent context — think npm or pip, but for prompts, instructions, and skills. See the [APM tutorial](/tutorials/apm) for the full guide.
+Instead of manually downloading skills, you can use the **Agentic Package Manager (APM)** to install them in one command. APM is a dependency manager for AI agent context — think npm or pip, but for prompts, instructions, and skills. See the [APM tutorial](/docs/tutorials/apm) for the full guide.
 
 ### Install APM
 

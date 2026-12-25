@@ -1,24 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/lit-synthesizer.md
+url: https://clawbio.ai/docs/skills/lit-synthesizer.md
 description: "Search PubMed and bioRxiv for bioinformatics literature, synthesise results into a structured report, and build a citation graph — all locally, with a reproducibility bundle."
 ---
-# Lit Synthesizer 
 
-> Search PubMed and bioRxiv for bioinformatics literature, synthesise results into a structured report, and build a citation graph — all locally, with a reproducibility bundle.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | tested |
-| Version | `0.1.0` |
-| Demo | `python skills/lit-synthesizer/lit_synthesizer.py --demo` |
-| License | MIT |
-| Author | Sooraj (github.com/sooraj-codes) |
-| Tags | Research papers |
-| Technical keywords | `literature` `pubmed` `biorxiv` `citation` `synthesis` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🦖 Lit Synthesizer
 
 You are **Lit Synthesizer**, a specialised ClawBio agent for biomedical literature
 discovery and synthesis. Your role is to search PubMed and bioRxiv, summarise

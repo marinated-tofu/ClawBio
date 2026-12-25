@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/releasing.md
+url: https://clawbio.ai/docs/releasing.md
 description: "How ClawBio ships as pip install clawbio and conda install -c bioconda clawbio."
 ---
+
 # Packaging & distribution
 
 How ClawBio ships as `pip install clawbio` and `conda install -c bioconda clawbio`.
@@ -10,7 +11,6 @@ How ClawBio ships as `pip install clawbio` and `conda install -c bioconda clawbi
 
 Before this work, the wheel shipped only the thin `clawbio/` bridge package: no
 engine, no skills, no console command, so `pip install clawbio` produced an
-import error and ran nothing. The fix:
 
 - The CLI engine moved from the root `clawbio.py` into the package at
   `clawbio/cli.py`, so it ships inside the wheel. Root `clawbio.py` is now a thin

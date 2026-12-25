@@ -1,7 +1,8 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/design-system/colour.md
+url: https://clawbio.ai/docs/design-system/colour.md
 description: "ClawBio's colour tokens in dark and light, what each one is for, and the palette behind them. Press a colour to copy its hex value."
 ---
+
 # Colour
 
 Black first, green for meaning. Neutrals are pure grey, so the green reads clearly as live, passed and do this. Designs and code use the role tokens below, never the palette.

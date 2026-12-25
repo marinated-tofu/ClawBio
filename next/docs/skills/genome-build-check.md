@@ -1,25 +1,9 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/skills/genome-build-check.md
+url: https://clawbio.ai/docs/skills/genome-build-check.md
 description: "Tell whether a human VCF is on GRCh37 or GRCh38 from its contig lengths, positions and header text, show the evidence, and refuse to guess when it is missing or contradictory."
 ---
-# Genome Build Check 
 
-> Tell whether a human VCF is on GRCh37 or GRCh38 from its contig lengths, positions and header text, show the evidence, and refuse to guess when it is missing or contradictory.
-
-| Field | Value |
-| --- | --- |
-| Status | Extended |
-| Maturity tier | cli-registered |
-| Version | `0.1.0` |
-| CLI alias | `genome-build-check` |
-| Demo | `python clawbio.py run genome-build-check --demo` |
-| License | MIT |
-| Author | Mohamed Cherif |
-| Tags | Data quality |
-| Technical keywords | `vcf` `genome-build` `grch37` `grch38` `qc` |
-| Has tests / demo | yes / yes |
-
-## Skill specification
+# 🧭 Genome Build Check
 
 You are **Genome Build Check**, a ClawBio agent that reports which human reference build a VCF is on.
 

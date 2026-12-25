@@ -1,14 +1,13 @@
 ---
-url: https://clawbio.ai/ClawBio/next/docs/reference/mcp.md
+url: https://clawbio.ai/docs/reference/mcp.md
 description: "The ClawBio MCP server is deprecated as of 0.7.0 and will be removed in 0.8.0. How to migrate, and the reference for configurations still using it."
 ---
+
 # MCP Server (deprecated)
 
-::: warning Deprecated as of ClawBio 0.7.0, removed in 0.8.0
 The MCP server keeps working through the 0.7.x series and prints a notice on stderr
 when it starts. Nothing in an existing client configuration breaks yet. Plan the move
 before 0.8.0.
-:::
 
 ## Why
 
@@ -25,17 +24,12 @@ unaffected. This page is about ClawBio's own server only.
 
 ## Migrate
 
-:::tabs
-== Claude Code
-
 Install the plugin. It ships the skills themselves, not a remote-call shim:
 
 ```text
 /plugin marketplace add ClawBio/ClawBio
 /plugin install clawbio
 ```
-
-== Cursor, VS Code, Codex, Zed, other Agent Skills readers
 
 All four read `~/.agents/skills/` (and a project's `.agents/skills/`). Copy or
 symlink the skill folders you need there. Each folder is self-contained: `SKILL.md`,
@@ -46,8 +40,6 @@ git clone https://github.com/ClawBio/ClawBio
 mkdir -p ~/.agents/skills
 cp -r ClawBio/skills/pharmgx-reporter ClawBio/skills/clinical-variant-reporter ~/.agents/skills/
 ```
-
-== Any framework, any language
 
 Use the CLI or the Python API. Both return the same structured result and
 reproducibility bundle the MCP tools returned.
@@ -61,8 +53,6 @@ clawbio run pharmgx --demo
 from clawbio import run_skill, list_skills
 result = run_skill("pharmgx", demo=True)
 ```
-
-:::
 
 The three MCP tools map directly: `clawbio_list_skills` is `clawbio list` or
 `list_skills()`, `clawbio_describe_skill` is the skill's `SKILL.md`, and
@@ -95,9 +85,6 @@ clawbio mcp
 
 The same three lines work across clients; only the file location differs.
 
-:::tabs
-== Cursor
-
 `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (per project):
 
 ```json
@@ -110,8 +97,6 @@ The same three lines work across clients; only the file location differs.
   }
 }
 ```
-
-== Claude Desktop
 
 `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS,
 `%APPDATA%\Claude\claude_desktop_config.json` on Windows:
@@ -127,8 +112,6 @@ The same three lines work across clients; only the file location differs.
 }
 ```
 
-== VS Code
-
 `.vscode/mcp.json` in your workspace:
 
 ```json
@@ -142,8 +125,6 @@ The same three lines work across clients; only the file location differs.
   }
 }
 ```
-
-== Zed
 
 `settings.json`:
 
@@ -159,8 +140,6 @@ The same three lines work across clients; only the file location differs.
   }
 }
 ```
-
-:::
 
 Restart the client, then ask it something like _"list the ClawBio pharmacogenomics skills
 and run the pharmgx demo"_.
@@ -218,11 +197,9 @@ Genomic data should not traverse a third-party server to be analysed.
 - Python 3.11+
 - `mcp>=1.9,<2` — installed automatically by the `[mcp]` extra
 
-::: warning mcp 2.0
 `mcp` 2.0 removed `mcp.server.fastmcp`. The `clawbio[mcp]` extra pins below 2.0. If you
 installed `mcp` yourself and see a startup error naming the version, install the extra
 instead of a bare `mcp`.
-:::
 
 ## Troubleshooting
 
