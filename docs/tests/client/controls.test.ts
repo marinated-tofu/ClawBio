@@ -145,6 +145,20 @@ describe('a code block', () => {
       expect(said()).toBe('The browser did not allow the copy')
     })
   })
+
+  it('copies code of no named language as it is', async () => {
+    expect.hasAssertions()
+
+    const writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve())
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    await load('<div class="code-block"><button class="copy"></button><pre>$ ls</pre></div>')
+    get('.copy').click()
+    await vi.waitFor(() => {
+      expect(said()).toBe('Copied')
+    })
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('$ ls')
+  })
 })
 
 describe('tabs', () => {

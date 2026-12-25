@@ -86,6 +86,22 @@ describe('a row of the leaderboard', () => {
   })
 })
 
+describe('a new benchmark run', () => {
+  it('takes nothing over from what was said about the last one', async () => {
+    expect.hasAssertions()
+
+    const { bench } = await import('../../src/data/site-facts.ts')
+    vi.resetModules()
+    vi.doMock('../../../bench_runs/leaderboard.json', () => ({ default: { ...bench, note: '', rows: [] } }))
+    const { note } = await import('../../src/data/benchmarks.ts')
+    const { open: cards } = await import('../../src/data/home.ts')
+    vi.doUnmock('../../../bench_runs/leaderboard.json')
+
+    expect(note).toBe('Every skill of this run is in the list')
+    expect(JSON.stringify(cards)).not.toContain('regressed')
+  })
+})
+
 describe('the numbers of the related projects', () => {
   it('are the snapshot’s, or GitHub’s', async () => {
     expect.hasAssertions()
