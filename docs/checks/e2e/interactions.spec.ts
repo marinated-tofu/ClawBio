@@ -180,6 +180,22 @@ test.describe('events map (EventTrail)', () => {
   })
 })
 
+test.describe('skill graph (SkillGraph)', () => {
+  test('waits on a phone until it is on the screen, then draws itself for that screen', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.goto(`${DOCS}skills/`)
+    await settle(page)
+    await page.waitForTimeout(1000)
+    const drawing = page.getByRole('img', { name: 'Graph of every skill' })
+
+    await expect(drawing).toHaveAttribute('viewBox', '0 0 1000 400')
+
+    await drawing.scrollIntoViewIfNeeded()
+
+    await expect(drawing).toHaveAttribute('viewBox', '0 0 600 640')
+  })
+})
+
 test.describe('DNA snacks (ContributorHerd)', () => {
   const snacks = '.pen > .snack:not([hidden])'
 

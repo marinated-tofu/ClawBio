@@ -2,7 +2,8 @@
 // Every skill as a dot, coloured by theme, with a line between skills that work together. Choosing
 // a dot shows what the skill does and its neighbours; a dot can be dragged. It follows the list it
 // sits in: skills the filters leave out fade, and the card being read has a ring round its dot. The
-// list holds the same skills for keyboard and screen reader.
+// list holds the same skills for keyboard and screen reader. Its parts have no wrapper: client:visible
+// watches them, and never sees a wrapper with display: contents.
 import { computed, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { withBase } from './links.ts'
 import { listState } from './data-list.ts'
@@ -70,68 +71,66 @@ onMounted(fit)
 </script>
 
 <template>
-  <div class="graph">
-    <div class="bar">
-      <button type="button" class="full small-control" @click="openFull">{{ labels.full }}</button>
-      <button type="button" class="replay small-control" @click="replay">{{ labels.replay }}</button>
-    </div>
-    <dialog id="skill-graph-full" ref="dialog" :aria-label="labels.graph" @close="closed">
-      <button type="button" class="shut small-control" @click="dialog?.close()">{{ labels.close }}</button>
-    </dialog>
-    <Teleport to="#skill-graph-full" :disabled="!full" defer>
-      <div class="stage">
-        <svg
-          ref="svg"
-          :viewBox="`0 0 ${size.width} ${size.height}`"
-          role="img"
-          :aria-label="labels.graph"
-          :class="{ dim: card }"
-        >
-          <line
-            v-for="([a, b], n) in links"
-            :key="n"
-            :x1="round(bodies[a]?.x)"
-            :y1="round(bodies[a]?.y)"
-            :x2="round(bodies[b]?.x)"
-            :y2="round(bodies[b]?.y)"
-            :class="{ lit: a === chosen || b === chosen, off: off(a, b) }"
-          />
-          <circle
-            v-for="(s, i) in skills"
-            :key="s.name"
-            :cx="round(bodies[i]?.x)"
-            :cy="round(bodies[i]?.y)"
-            :r="round(4 + Math.sqrt(near[i]?.size ?? 0) * 1.8)"
-            :class="[
-              s.theme,
-              {
-                lit: i === chosen || neighbours.includes(i),
-                ring: i === chosen || s.name === reading,
-                off: off(i),
-              },
-            ]"
-            @pointerdown="grab($event, i, () => pick(i))"
-          >
-            <title>{{ s.title }}</title>
-          </circle>
-          <text v-for="t in names" :key="t.id" :x="t.x" :y="t.y">{{ t.name }}</text>
-        </svg>
-        <div v-if="card" class="card" aria-live="polite">
-          <button type="button" class="close" :aria-label="labels.close" @click="pick(chosen)"></button>
-          <p class="theme" :class="card.theme">{{ themeName }}</p>
-          <p class="title">{{ card.title }}</p>
-          <p>{{ card.description }}</p>
-          <p v-if="neighbours.length" class="near">
-            {{ labels.works }}
-            <button v-for="i in neighbours" :key="i" type="button" class="small-control" @click="pick(i)">
-              {{ skills[i]?.title }}
-            </button>
-          </p>
-          <a :href="withBase(`/docs/skills/${card.name}`)">{{ labels.open }}</a>
-        </div>
-      </div>
-    </Teleport>
+  <div class="bar">
+    <button type="button" class="full small-control" @click="openFull">{{ labels.full }}</button>
+    <button type="button" class="replay small-control" @click="replay">{{ labels.replay }}</button>
   </div>
+  <dialog id="skill-graph-full" ref="dialog" :aria-label="labels.graph" @close="closed">
+    <button type="button" class="shut small-control" @click="dialog?.close()">{{ labels.close }}</button>
+  </dialog>
+  <Teleport to="#skill-graph-full" :disabled="!full" defer>
+    <div class="stage">
+      <svg
+        ref="svg"
+        :viewBox="`0 0 ${size.width} ${size.height}`"
+        role="img"
+        :aria-label="labels.graph"
+        :class="{ dim: card }"
+      >
+        <line
+          v-for="([a, b], n) in links"
+          :key="n"
+          :x1="round(bodies[a]?.x)"
+          :y1="round(bodies[a]?.y)"
+          :x2="round(bodies[b]?.x)"
+          :y2="round(bodies[b]?.y)"
+          :class="{ lit: a === chosen || b === chosen, off: off(a, b) }"
+        />
+        <circle
+          v-for="(s, i) in skills"
+          :key="s.name"
+          :cx="round(bodies[i]?.x)"
+          :cy="round(bodies[i]?.y)"
+          :r="round(4 + Math.sqrt(near[i]?.size ?? 0) * 1.8)"
+          :class="[
+            s.theme,
+            {
+              lit: i === chosen || neighbours.includes(i),
+              ring: i === chosen || s.name === reading,
+              off: off(i),
+            },
+          ]"
+          @pointerdown="grab($event, i, () => pick(i))"
+        >
+          <title>{{ s.title }}</title>
+        </circle>
+        <text v-for="t in names" :key="t.id" :x="t.x" :y="t.y">{{ t.name }}</text>
+      </svg>
+      <div v-if="card" class="card" aria-live="polite">
+        <button type="button" class="close" :aria-label="labels.close" @click="pick(chosen)"></button>
+        <p class="theme" :class="card.theme">{{ themeName }}</p>
+        <p class="title">{{ card.title }}</p>
+        <p>{{ card.description }}</p>
+        <p v-if="neighbours.length" class="near">
+          {{ labels.works }}
+          <button v-for="i in neighbours" :key="i" type="button" class="small-control" @click="pick(i)">
+            {{ skills[i]?.title }}
+          </button>
+        </p>
+        <a :href="withBase(`/docs/skills/${card.name}`)">{{ labels.open }}</a>
+      </div>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped src="./skills/graph.css"></style>
