@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { imageMetadata } from 'astro/assets/utils'
 import { defineHastPlugin } from 'satteri'
-import type { HastContent, HastFilteredVisitor, HastNode, HastPluginDefinition } from 'satteri'
+import type { HastFilteredVisitor, HastNode, HastPluginDefinition } from 'satteri'
 import { NEW_TAB, isNewTab } from '../components/links.ts'
 import { moved } from '../redirects.ts'
 import { BASE, DOCS, GITHUB, REPO, pageOf } from '../site.ts'
@@ -59,34 +59,6 @@ async function sizeOf(src: string): Promise<{ width: number; height: number } | 
   return { width, height }
 }
 
-/** `![What it shows](/docs/assets/clip.mp4)`: a silent clip that waits for its reader, with its poster (.webp) beside it. */
-async function clip(src: string, url: string, label: string): Promise<HastContent> {
-  const size = await sizeOf(src.replace(/mp4$/u, 'webp'))
-  return {
-    type: 'element',
-    tagName: 'video',
-    properties: {
-      src: url,
-      poster: url.replace(/mp4$/u, 'webp'),
-      ...size,
-      'aria-label': label,
-      preload: 'none',
-      controls: true,
-      loop: true,
-      muted: true,
-      playsinline: true,
-    },
-    children: [
-      {
-        type: 'element',
-        tagName: 'track',
-        properties: { kind: 'captions', srclang: 'en', label: 'English', src: `${BASE}docs/assets/silent.vtt` },
-        children: [],
-      },
-    ],
-  }
-}
-
 /** A heading's id as the site has always written it (VitePress' rules), so that links to it keep working. */
 const idOf = (words: string): string =>
   words
@@ -122,17 +94,13 @@ export const elementsOf = (): HastPluginDefinition => {
     {
       filter: ['img'],
       async visit(node, ctx) {
-        const { src, alt, width } = node.properties
+        const { src, width } = node.properties
         pictures += 1
         const isFirst = pictures === 1
         if (typeof src !== 'string') {
           return
         }
         const url = src.startsWith('/') ? BASE + src.slice(1) : src
-        if (src.endsWith('.mp4')) {
-          ctx.replaceNode(node, await clip(src, url, String(alt)))
-          return
-        }
         const size = width === undefined ? await sizeOf(src) : {}
         // The first may be the largest thing on the first screen.
         const loading = isFirst ? {} : { loading: 'lazy' }

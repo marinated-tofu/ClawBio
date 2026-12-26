@@ -1,4 +1,4 @@
-// The scripts that come with one component: the slide decks, a colour to copy and an easing curve.
+// The scripts that come with one component: the slide decks and a colour to copy.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { forget, get, load, press } from './page.ts'
 
@@ -74,7 +74,7 @@ describe('a slide deck', () => {
   })
 })
 
-describe('a colour of the design system', () => {
+describe('a colour of the branding page', () => {
   afterEach(forget)
 
   const COLOUR = '<button data-copies value="#000"></button><output></output>'
@@ -109,29 +109,5 @@ describe('a colour of the design system', () => {
     })
 
     expect(get('output').textContent).toBe('')
-  })
-})
-
-describe('an easing curve', () => {
-  afterEach(forget)
-
-  it.each([
-    [false, 600],
-    [true, 0],
-  ])('sends its square across and back (reduced motion: %s)', async (matches, duration) => {
-    expect.hasAssertions()
-
-    vi.stubGlobal('matchMedia', () => ({ matches }))
-    const animate = vi.fn<Element['animate']>()
-    Element.prototype.animate = animate
-    await load('<button data-ease value="ease-in"><i></i></button>', 'ease-curve')
-    get('button').click()
-    get('button').click()
-
-    expect(animate.mock.calls.map(([frames]) => frames)).toStrictEqual([
-      { insetInlineStart: ['0%', '70%'] },
-      { insetInlineStart: ['70%', '0%'] },
-    ])
-    expect(animate.mock.calls[0]?.[1]).toMatchObject({ duration, easing: 'ease-in' })
   })
 })

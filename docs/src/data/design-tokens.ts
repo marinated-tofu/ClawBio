@@ -1,4 +1,4 @@
-// The design tokens of tokens.css as values, for the design system pages: every colour as its hex
+// The design tokens of tokens.css as values, for the branding page: every colour as its hex
 // value in each scheme, and the scales as written.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

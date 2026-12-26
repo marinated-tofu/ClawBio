@@ -13,7 +13,7 @@ async function copy(button: HTMLButtonElement): Promise<void> {
   setTimeout(() => said?.replaceChildren(), SAID_MS)
 }
 
-/** A press on a colour of the design system (components/DesignToken.astro) copies its value. */
+/** A press on a colour of the branding page (components/DesignToken.astro) copies its value. */
 function copyTokens(): void {
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copies]')) {
     button.addEventListener('click', () => {

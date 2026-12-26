@@ -169,10 +169,6 @@
   margin-top: var(--cb-space-32);
 }
 
-.prose .photos > ul video {
-  margin-bottom: var(--cb-space-8);
-}
-
 .prose .wins > ul {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--cb-space-16);
@@ -611,12 +607,7 @@
   }
 }
 
-/* photos, or two clips, side by side and in the reel: after the rules of the other lists, which are weaker */
-.prose .photos:has(video) > ul {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--cb-space-20);
-}
-
+/* photos side by side and in the reel: after the rules of the other lists, which are weaker */
 .prose .photos > ul img {
   width: 100%;
   aspect-ratio: 4 / 5;

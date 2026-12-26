@@ -61,12 +61,8 @@ not react to the reader is an `.astro` component, in the page as HTML. What does
 only on the pages, and at the moment, that need it; `src/scripts/` works the menus, the search and the tabs. Dark is
 the default; light is black on white with one green.
 
-The design system's own pages are in `design-system/`: the colours, the spacing and the corners they
-show are read from `tokens.css` at build time (`src/data/design-tokens.ts`),
-and a page that names a token `tokens.css` does not have fails the build.
-
-A short silent clip is written as an image, `![What it shows](/docs/assets/clip.mp4)`, with a `.webp` poster of the
-same name beside it.
+The brand's colours, type and voice are on one page, `contributing/design-guidelines.mdx`. Its colours are read from
+`tokens.css` at build time (`src/data/design-tokens.ts`), and one that `tokens.css` does not have fails the build.
 
 ### Design tokens
 

@@ -1,29 +1,16 @@
-// The Astro components of the design system and the decks: what each writes for what it is given.
+// The Astro components of the branding page and the decks: what each writes for what it is given.
 import { describe, expect, it } from 'vitest'
 import { attributes, render, texts } from './render.ts'
 import Slide from '../../src/components/deck/Slide.astro'
 import DesignToken from '../../src/components/DesignToken.astro'
-import SparkLine from '../../src/components/SparkLine.astro'
-import StatTile from '../../src/components/StatTile.astro'
-import TypeSample from '../../src/components/TypeSample.astro'
 
 describe('a design token', () => {
-  it.each([
-    ['space-8', 'width', '8'],
-    ['radius-sm', 'rx', '2'],
-    ['radius-full', 'rx', '16'],
-  ])('%s is drawn at its size', async (name, attribute, size) => {
-    expect.hasAssertions()
-
-    expect(attributes(await render(DesignToken, { name }), 'rect', attribute)).toStrictEqual([size])
-  })
-
   it('of a colour has its value to copy', async () => {
     expect.hasAssertions()
 
-    const root = await render(DesignToken, { name: 'palette-white', label: true })
+    const root = await render(DesignToken, { name: 'palette-white' })
 
-    expect(texts(root, 'button span')).toStrictEqual(['Copy', 'white', '#fff'])
+    expect(texts(root, 'button span')).toStrictEqual(['Copy', '#fff'])
     expect(attributes(root, 'button', 'value')).toStrictEqual(['#fff'])
   })
 
@@ -47,39 +34,5 @@ describe('a slide', () => {
     expect(texts(part, 'h2 + p')).toStrictEqual(['After'])
     expect(texts(plain, '.slide-inner > *')).toStrictEqual(['Plain'])
     expect(attributes(plain, 'section', 'aria-label')).toStrictEqual(['Slide 3'])
-  })
-})
-
-describe('small drawings', () => {
-  it('are a trend, with a square on the last value', async () => {
-    expect.hasAssertions()
-
-    const root = await render(SparkLine, { title: 'Runs, rising', values: [10, 1234, 600] })
-
-    expect(attributes(root, 'path', 'd')).toStrictEqual(['M4.0 20.0L48.0 4.0L92.0 12.3'])
-    expect(attributes(root, 'rect', 'x')).toStrictEqual(['88'])
-  })
-
-  it('are a total whose meter is shared out between its parts', async () => {
-    expect.hasAssertions()
-
-    const parts = [
-      { name: 'A', value: 900 },
-      { name: 'B', value: 300 },
-    ]
-    const root = await render(StatTile, { title: 'Runs', parts })
-
-    expect(texts(root, '.total')).toStrictEqual(['1,200'])
-    expect(root.querySelectorAll('.meter .ink-1')).toHaveLength(45)
-    expect(root.querySelectorAll('.meter .ink-2')).toHaveLength(15)
-  })
-
-  it('are a line of text in a style of the type scale', async () => {
-    expect.hasAssertions()
-
-    const type = { face: 'heading', size: 40, weight: 500, tracking: -0.05 }
-    const root = await render(TypeSample, { text: 'Aa', type })
-
-    expect(attributes(root, '.heading text', 'letter-spacing')).toStrictEqual(['-2'])
   })
 })

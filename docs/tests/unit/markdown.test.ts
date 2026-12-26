@@ -194,16 +194,6 @@ describe('pictures', () => {
     expect(attributes(root, 'img', 'loading')).toStrictEqual([null, 'lazy', 'lazy'])
     expect(attributes(root, 'img', 'height').map((size) => size !== null)).toStrictEqual([true, false, false])
   })
-
-  it('that move are a silent clip with its poster', async () => {
-    expect.hasAssertions()
-
-    const root = await html('![What it shows](/docs/assets/design-system/chromatin.mp4)')
-
-    expect(attributes(root, 'video', 'aria-label')).toStrictEqual(['What it shows'])
-    expect(attributes(root, 'video', 'poster')).toStrictEqual(['/preview/docs/assets/design-system/chromatin.webp'])
-    expect(root.querySelectorAll('video[controls][muted] > track[kind=captions]')).toHaveLength(1)
-  })
 })
 
 describe('links', () => {

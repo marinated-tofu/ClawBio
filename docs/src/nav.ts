@@ -82,20 +82,6 @@ export const sections: readonly Section[] = [
       },
       { text: 'Deployment', pages: ['/docs/deployment/'] },
       { text: 'Reference', pages: ['/docs/reference/skillmd-spec', '/docs/reference/cli', '/docs/reference/mcp'] },
-      {
-        text: 'Design system',
-        pages: [
-          '/docs/design-system/',
-          '/docs/design-system/colour',
-          '/docs/design-system/typography',
-          '/docs/design-system/spacing',
-          '/docs/design-system/motion',
-          '/docs/design-system/imagery',
-          '/docs/design-system/tone',
-          '/docs/design-system/components',
-          '/docs/design-system/charts',
-        ],
-      },
     ],
     // Every element of a page, for the browser tests; pages.yml does not publish it.
     also: ['/docs/reference/kitchen-sink'],

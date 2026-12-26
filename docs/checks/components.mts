@@ -8,7 +8,7 @@ import { globSync, readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import process from 'node:process'
 
-const MAX = 39
+const MAX = 33
 /** Components with one place, each with its reason. */
 const ONE_PLACE: Readonly<Record<string, string>> = {
   HelixHero: "the landing page's first screen",
@@ -32,12 +32,7 @@ const ONE_PLACE: Readonly<Record<string, string>> = {
   HatchRex: "the community page's egg",
   PixelCards: 'the community page, for its workshops, its skills and its people',
   RexCrowd: 'the community page, for the people who came',
-  TypeSample: "the design system's type scale",
-  EaseCurve: "the design system's easing curves",
-  DesignSample: "the design system's live controls",
-  SampleChart: "the design system's charts",
-  SparkLine: "the design system's trends in a table",
-  StatTile: "the design system's headline number",
+  DesignToken: "the branding page's colours",
   SkillDemo: 'every skill page',
   SkillNeighbours: 'every skill page',
 }

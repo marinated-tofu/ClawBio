@@ -89,15 +89,6 @@
   --cb-palette-stain-200: #e9c9dc;
   --cb-palette-stain-700: #6b3f8f;
 
-  /* the four chart series, in order: 500 on dark, 600 on light */
-  --cb-palette-chart-green-500: #28bc5e;
-  --cb-palette-chart-blue-500: #3b82f6;
-  --cb-palette-chart-blue-600: #2563eb;
-  --cb-palette-chart-pink-500: #de6c9e;
-  --cb-palette-chart-pink-600: #c2477f;
-  --cb-palette-chart-violet-500: #a16cf0;
-  --cb-palette-chart-violet-600: #7c4ddb;
-
   /* ---------- 2. scales ---------- */
   --cb-font: 'Inter Variable', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --cb-font-heading: 'Geist Variable', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -243,7 +234,6 @@
 
   /* sizes */
   --cb-nav-height: 64px;
-  --cb-logo-height: 28px;
   --cb-search-min: 8rem; /* the search box's label, so the box reads as a field */
   --cb-target-min: 24px; /* WCAG 2.2 target size (minimum) */
   --cb-control-height: 44px;
@@ -412,12 +402,6 @@
   --cb-paper-mark: var(--cb-border-strong);
   --cb-stain: var(--cb-palette-stain-200);
   --cb-nucleus: var(--cb-palette-stain-700);
-
-  /* charts: the series colours, always in this order (design-system/charts.md) */
-  --cb-chart-1: var(--cb-art);
-  --cb-chart-2: var(--cb-palette-chart-blue-600);
-  --cb-chart-3: var(--cb-palette-chart-pink-600);
-  --cb-chart-4: var(--cb-palette-chart-violet-600);
 }
 
 /* ---------- 3. roles: dark (the default) ---------- */
@@ -503,12 +487,6 @@
   --cb-paper-mark: var(--cb-text-body);
   --cb-stain: var(--cb-palette-stain-200);
   --cb-nucleus: var(--cb-palette-stain-700);
-
-  /* charts: the series colours, always in this order (design-system/charts.md) */
-  --cb-chart-1: var(--cb-palette-chart-green-500);
-  --cb-chart-2: var(--cb-palette-chart-blue-500);
-  --cb-chart-3: var(--cb-palette-chart-pink-500);
-  --cb-chart-4: var(--cb-palette-chart-violet-500);
 }
 
 /* What stands in until the site's fonts arrive (styles.css): Arial (or its twin on Linux), scaled to their widths and

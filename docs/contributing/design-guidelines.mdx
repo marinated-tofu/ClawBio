@@ -1,0 +1,75 @@
+---
+title: Branding and design
+description: ClawBio's colours, type and voice on one page, with the design rules for skill reports, figures and docs.
+---
+
+import DesignToken from '../src/components/DesignToken.astro'
+
+# Branding and design
+
+What a contribution needs to look and sound like ClawBio, whether it is a skill report, a figure or a page of this site.
+
+:::actions{.primary}
+
+[Open the Figma library](https://www.figma.com/community/file/1716499167685592290)
+
+:::
+
+## Colour
+
+Black first, green for meaning: a live state, a pass or the main thing to do. Press a colour to copy its hex value. In code, use the token, such as `var(--cb-accent)`, never the hex.
+
+:::tokens
+
+| Token            | Dark                                           | Light                            | Use for                         |
+| ---------------- | ---------------------------------------------- | -------------------------------- | ------------------------------- |
+| `--cb-bg`        | <DesignToken name="bg" scheme="dark" />        | <DesignToken name="bg" />        | Page background                 |
+| `--cb-bg-2`      | <DesignToken name="bg-2" scheme="dark" />      | <DesignToken name="bg-2" />      | Cards, menus and inputs         |
+| `--cb-border`    | <DesignToken name="border" scheme="dark" />    | <DesignToken name="border" />    | Borders                         |
+| `--cb-text`      | <DesignToken name="text" scheme="dark" />      | <DesignToken name="text" />      | Headings                        |
+| `--cb-text-body` | <DesignToken name="text-body" scheme="dark" /> | <DesignToken name="text-body" /> | Body text                       |
+| `--cb-accent`    | <DesignToken name="accent" scheme="dark" />    | <DesignToken name="accent" />    | ClawBio green: links and passes |
+| `--cb-warn`      | <DesignToken name="warn" scheme="dark" />      | <DesignToken name="warn" />      | Warnings                        |
+| `--cb-danger`    | <DesignToken name="danger" scheme="dark" />    | <DesignToken name="danger" />    | Errors                          |
+
+:::
+
+Every token, with spacing, corners and motion, is in [`tokens.css`](https://github.com/ClawBio/ClawBio/blob/main/docs/src/styles/tokens.css).
+
+## Type and shape
+
+- **Headings** are in Geist, **body text** in Inter and **code** in Geist Mono. All three are free and open source.
+- Use sentence case for headings, buttons and labels. Body text is never below 13px.
+- Corners are almost square (2px). Structure comes from 1px borders, not shadows.
+- A tag is a flat box with a word in it, never a pill or a coloured dot.
+- Motion is short, 150 to 400ms, and stops when the reader asks for reduced motion.
+
+## Voice
+
+- **Say what it does, then why it matters.** Write for a scientist outside your field, in short sentences, and define an acronym once.
+- **Show the evidence, with its date and scope**: "161 of 182 tests passing, as of 26 Jul 2026", not "88.5% accuracy!".
+- **Be honest about limits.** Say what does not work yet, and never imply clinical use.
+- **Stay calm.** No "revolutionary" or "seamless", no exclamation marks and no em dashes.
+- Use British spelling, and links that say where they go: "Download the report", not "Click here".
+
+A page that shows results, or a skill close to clinical use, carries this word for word:
+
+> ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
+
+## Reports and figures
+
+- **Lead with the answer.** Open with the finding and its confidence, then the method. Say what the skill did not check and which reference build it used.
+- **One idea per figure.** Label the axes with units, keep the legend next to the data, and write a caption that says what to look at.
+- **Never use colour alone.** A status says its meaning in words, and a chart line has a label or a marker. In a figure, use a colour-blind-safe palette such as Okabe-Ito, and avoid red against green.
+- **Use synthetic data only**, in docs, tests, demos and screenshots: never real patient data. Start from the [demo genome](/docs/demo-genome) or a skill's `--demo` data.
+- **Make it repeatable.** Pin data and tool versions, as the [reproducibility guide](/docs/reproducibility) shows, and say what leaves the machine, as [data handling](/docs/data-handling) does.
+
+## Accessibility
+
+Meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA, and these stricter rules:
+
+- Text has a contrast of at least 7:1, or 4.5:1 when it is large. Icons, chart marks and the focus ring have at least 3:1.
+- Everything works from the keyboard, with a visible focus ring. Targets are at least 24 by 24px.
+- A page has one `h1` and headings in order, and an image has `alt` text that says what it shows.
+
+`npm run check-all` in `docs/` tests these on every page, with the colours, for colour-blind readers too. Reviewers read for voice and clarity.

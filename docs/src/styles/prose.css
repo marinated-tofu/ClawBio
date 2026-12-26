@@ -241,7 +241,7 @@ q {
   background: var(--cb-accent-soft);
 }
 
-/* the design system's tables: a token's names stay on one line */
+/* the branding page's table: a token's names stay on one line */
 .prose .tokens :is(th, td) {
   padding-inline: var(--cb-space-8);
 }

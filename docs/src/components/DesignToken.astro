@@ -1,7 +1,6 @@
 ---
-// One design token as it looks, read from tokens.css: a colour (press it to copy its hex value), a
-// spacing (a bar of that length) or a corner. A name tokens.css does not have fails the build, so the
-// design system pages cannot fall behind the site.
+// One colour of tokens.css (press it to copy its hex value). A name tokens.css does not have fails the
+// build, so the branding page cannot fall behind the site.
 import { tokens } from '../data/design-tokens.ts'
 
 interface Props {
@@ -9,52 +8,32 @@ interface Props {
   name: string
   /** Which mode's value to show. */
   scheme?: 'light' | 'dark'
-  /** Shows the token's name too. */
-  label?: boolean
 }
-const { name, scheme = 'light', label = false } = Astro.props
+const { name, scheme = 'light' } = Astro.props
 
-const CORNER = { width: 64, height: 32 }
 const value = tokens[scheme][name]
 if (value === undefined) {
   throw new Error(`tokens.css has no --cb-${name}`)
 }
-const px = Number(value.replace(/rem|px/u, '')) * (value.endsWith('rem') ? 16 : 1)
 ---
 
-{name.startsWith('space') ? (
-  <svg aria-hidden="true" class="drawn" height="12" width={px}>
-    <rect height="12" width={px} />
-  </svg>
-) : name.startsWith('radius') ? (
-  <svg {...CORNER} aria-hidden="true" class="drawn">
-    <rect {...CORNER} rx={Math.min(px, CORNER.height / 2)} />
-  </svg>
-) : (
-  <span class="token">
-    <button data-copies type="button" value={value}>
-      <span class="sr-only">Copy</span>
-      <svg aria-hidden="true" viewBox="0 0 20 20">
-        <rect fill={value} height="20" width="20" />
-      </svg>
-      {label && <span>{name.replace('palette-', '')}</span>}
-      <span class="value">{value}</span>
-    </button>
-    <output aria-label="Copied value" class="said"></output>
-  </span>
-)}
+<span class="token">
+  <button data-copies type="button" value={value}>
+    <span class="sr-only">Copy</span>
+    <svg aria-hidden="true" viewBox="0 0 20 20">
+      <rect fill={value} height="20" width="20" />
+    </svg>
+    <span class="value">{value}</span>
+  </button>
+  <output aria-label="Copied value" class="said"></output>
+</span>
 
 <script src="../scripts/design-token.ts"></script>
 
 <style>
-  /* fallow-ignore-file css-dead-surface -- .prose is the page's text, around this component */
   .token {
     position: relative;
     display: inline-block;
-  }
-
-  .token:has(~ :global(.token)) {
-    margin-inline-end: var(--cb-space-12);
   }
 
   .token button {
@@ -91,9 +70,5 @@ const px = Number(value.replace(/rem|px/u, '')) * (value.endsWith('rem') ? 16 : 
     font-size: var(--cb-font-size-12);
     color: var(--cb-on-action);
     background: var(--cb-action);
-  }
-
-  .drawn {
-    fill: var(--cb-accent);
   }
 </style>
