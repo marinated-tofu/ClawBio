@@ -8,11 +8,13 @@
 //     reason; it must stay missing.
 //   - parity-exceptions.json: an approved change of wording (a live count, the Python version read
 //     from pyproject.toml...), with the text the site shows instead and the reason.
+//   - parity.json "run": it reports one benchmark run, so it holds for as long as the site shows that run.
 //   node checks/parity.mts          (after `npm run build`; reads ClawBio/docs from GitHub)
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
+import bench from '../../bench_runs/leaderboard.json' with { type: 'json' }
 import { DIST } from './lib.ts'
 import { key, markdownText, sentences, verbatim, visibleText } from './old-text.ts'
 
@@ -23,6 +25,8 @@ interface Page {
   readonly built: string
   /** Sentences of the old page that were left out on purpose, with the reason. */
   readonly dropped?: Readonly<Record<string, string>>
+  /** Sentences that report one benchmark run, and the commit that run tested. */
+  readonly run?: { readonly commit: string; readonly sentences: readonly string[] }
 }
 interface Source {
   readonly repo: string
@@ -96,9 +100,13 @@ for (const [source, pages] of [
     const built = key(builtText)
     const builtExact = verbatim(builtText)
     const dropped = page.dropped ?? {}
+    const past = page.run === undefined || page.run.commit === bench.commit ? [] : page.run.sentences
+    for (const e of exceptions.filter((x) => x.page === page.old && past.includes(x.sentence))) {
+      usedExceptions.add(e)
+    }
     const old = await fetchOld(source, page.old)
     const all = sentences(page.old.endsWith('.md') ? markdownText(old) : visibleText(old))
-    const counted = all.filter((s) => !(s in dropped))
+    const counted = all.filter((s) => !(s in dropped) && !past.includes(s))
     const missing: string[] = []
     let excepted = 0
     for (const s of counted.filter((sentence) => !builtExact.includes(verbatim(sentence)))) {

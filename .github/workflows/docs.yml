@@ -365,8 +365,9 @@ jobs:
   # =========================================================================== #
 
   # html-validate (recommended + a11y + document) on every built page, internal links and
-  # anchors with link purpose, the build output file caps and SVG hygiene, IBM Equal Access
-  # on every page with annotated screenshots, and the Playwright keyboard, APG and layout specs.
+  # anchors with link purpose, the site's own rules for wording, the old site's text, the build
+  # output file caps and SVG hygiene, IBM Equal Access on every page with annotated screenshots,
+  # and the Playwright keyboard, APG and layout specs.
   a11y-e2e:
     needs: build
     runs-on: ubuntu-latest
@@ -397,6 +398,12 @@ jobs:
       - name: No page sends readers to GitHub for content the site renders
         if: success() || failure()
         run: npm run test:repo-links
+      - name: One style for dates, spelling, names, counts and links on every page
+        if: success() || failure()
+        run: npm run test:consistency
+      - name: The text of the old site is still there, word for word
+        if: success() || failure()
+        run: npm run test:parity
       - name: Build output file sizes and SVG hygiene
         if: success() || failure()
         run: npm run test:files

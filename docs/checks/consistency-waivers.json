@@ -51,9 +51,9 @@
     {
       "rule": "dates",
       "page": "^benchmarks/index\\.html$",
-      "detail": "^(?:2026-04-05|2026-05-03|2026-07-26)$",
+      "detail": "^20\\d\\d-\\d\\d-\\d\\d$",
       "owner": "verbatim",
-      "reason": "Dates restored word for word from the original page (upstream ClawBio or docs.clawbio.ai), in the format the original wrote them. checks/parity.mts holds them to the original."
+      "reason": "The dates of the benchmark runs, in the format of bench_runs/leaderboard.json and of the original page. Each new run brings its own."
     },
     {
       "rule": "headings",

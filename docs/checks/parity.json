@@ -1,6 +1,6 @@
 {
   "repo": "ClawBio/ClawBio",
-  "commit": "42b83cf",
+  "commit": "42b83cff1476e39794f4ee3eb4fe61a49ed5a5c0",
   "pages": [
     {
       "old": "index.html",
@@ -99,6 +99,13 @@
         "Numbers below are regenerated from clawbio_bench against the latest ClawBio commit, not from a static report.": "The introduction is kept short; the run's date, bench version and commit are in the tiles under the results' heading.",
         "The suite reports an overall FAIL.": "Read as every skill having failed; the page shows each failing test instead.",
         "The full scorecard, the bench commit, and every open remediation task are public.": "The introduction is kept to one sentence; the scorecard, the commit and the remediation plan are on the page itself."
+      },
+      "run": {
+        "commit": "7820473",
+        "sentences": [
+          "Last benchmark run: 2026-07-26 against commit 7820473.",
+          "Up from 80 / 140 (57.1%) at the original 2026-04-05 audit, but down from 168 / 182 (92.3%) on 2026-05-03: nutrigx-advisor regressed from 10 / 10 to 0 / 10 and cvr-variant-identity improved from 3 / 6 to 6 / 6."
+        ]
       }
     },
     {
