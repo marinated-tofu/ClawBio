@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /ClawBio/vitepress/
+
+Sitemap: https://clawbio.ai/ClawBio/vitepress/sitemap.xml

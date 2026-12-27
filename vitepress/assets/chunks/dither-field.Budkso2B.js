@@ -1,0 +1,1 @@
+var e=`/ClawBio/vitepress/docs/assets/design-system/dither-field.mp4`,t=`/ClawBio/vitepress/docs/assets/design-system/dither-field.webp`;export{e as n,t};
