@@ -1,121 +1,191 @@
 # ClawBio docs site
 
-The ClawBio documentation: an Astro site, written in TypeScript, served at
-[clawbio.ai/docs/](https://clawbio.ai/docs/). It replaces docs.clawbio.ai (ClawBio/docs,
-MkDocs Material). The site is this folder: a Markdown file's path is its address.
+This folder holds the source of [clawbio.ai](https://clawbio.ai), the website of ClawBio. ClawBio is an open-source
+library of bioinformatics "skills": instructions and Python code that let an AI agent run a genomics analysis on your
+own computer. The [README of the repository](../README.md) introduces the project itself. This one is for people who
+want to change the website: fix a sentence, add a page, or work on its design or code.
 
-## Commands
+The website has the home page, the documentation (under `/docs/`), a page for every skill, and pages for events,
+benchmarks and the community. Most of it is written in Markdown. [Astro](https://astro.build), a website builder, turns
+the Markdown into plain HTML pages.
+
+## See the site on your computer
+
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22.18 or newer, which includes the `npm` command.
+In a terminal:
 
 ```sh
-npm ci
-npm run dev              # dev server (http://localhost:4321/docs/)
-npm run build            # the whole site, accessibility tests included: see "One build" below
-npm run build:quick      # the same without the accessibility tests (under a minute)
-npm run verify           # the static gates in parallel: format, lint, design tokens, typecheck, tests
-npm run check-all        # every gate: the static ones, the build, then the browser and output gates
+git clone https://github.com/ClawBio/ClawBio.git
+cd ClawBio/docs
+npm ci          # downloads the tools that the site uses
+npm run dev     # starts the site on your computer
 ```
 
-## One build
+Open <http://localhost:4321>. When you save a file, the page in the browser changes with it. Stop the server with
+<kbd>Ctrl</kbd>+<kbd>C</kbd>. The search box only finds pages in a finished build (see "Build the whole site").
 
-`npm run build` writes `docs/.output/`, the whole deployable site:
+All commands on this page run in the `docs` folder.
 
-1. `astro build`: every page (`src/pages/`), the root pages (`home/`) and the docs; the sitemap, `llms.txt` and the
-   agent skills index; and a page at each old address that sends its reader on (`redirects/`).
-2. `pagefind`: the search index.
-3. `scripts/redirects.mts`: the docs.clawbio.ai redirect bundle, in `redirects-dist/`.
-4. Every axe rule (WCAG 2.2, AAA included) and the end-to-end tests, in light and in dark. A failure stops the build.
+`npm ci` also sets up a Git hook: when you commit, it checks the format and the code of the site files you changed.
 
-`SITE_BASE=/<folder>/` builds a site that is served from a folder. `SITE_LIVE_NUMBERS=0` makes the root pages use the
-committed GitHub numbers (`src/data/github-stats.json`) instead of the GitHub API, for reproducible audits.
-`LUMA_API_KEY` makes the Events page read its events from the ClawBio calendar on Luma. Without it the
-page uses the sample in `src/data/luma-events.json`, which has the format of Luma's answer. To turn
-it on for the deployed site, create a key in Luma (the calendar's Settings, Developer; it needs Luma Plus)
-and save it as the repository secret `LUMA_API_KEY`; `pages.yml` passes it to the build, every day and on
-each push to main.
-The Slack invite is the `/join/slack/` line of `redirects/content.json`: rotate it there.
+## Change or add a page
 
-## Where content comes from
+Find the file behind the address of the page:
 
-| Page                                                             | Source                                                                                  |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `/docs/<path>`                                                   | `docs/<path>.md` or `.mdx`                                                              |
-| `/<path>/` (the landing page, benchmarks, events, releases)      | `docs/home/<path>/index.mdx`                                                            |
-| `/docs/skills/<name>`                                            | `skills/<name>/SKILL.md`, its catalogue entry and `src/parts/skills/<name>.md`          |
-| `/docs/contributing/`, the security, governance and maintainers' | the file of that name at the top of the repository, imported by the page here           |
-| `/docs/presentations/`, `/docs/assets/` and other files          | `docs/public/`, served as they are                                                      |
+| Address on clawbio.ai                                       | File to edit                                                                                 |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `/docs/usage` (and other pages under `/docs/`)              | `docs/usage.md`: the path is the same as the address. Some files end in `.mdx`               |
+| `/` (the home page), `/benchmarks/`, `/events/`             | `docs/home/index.mdx`, `docs/home/benchmarks/index.mdx`, `docs/home/events/index.mdx`        |
+| `/docs/skills/<name>`                                       | `skills/<name>/SKILL.md`, and the guide in `docs/src/parts/skills/<name>.md` if it has one   |
+| `/docs/contributing/`, the security and governance pages    | `CONTRIBUTING.md`, `SECURITY.md`, `GOVERNANCE.md` and `MAINTAINERS.md`, next to `docs/`      |
+| `/docs/assets/…`, `/docs/presentations/…`                   | the file in `docs/public/docs/`, which is published as it is                                 |
 
-To add a page, add a Markdown file here and a line to `src/nav.ts`: the unit tests fail on a page that is in no
-section, and the build stops at a line with no page. Its front matter is checked against `src/front-matter.ts`. The Markdown here
-that is not on the site is left out by `PAGES` in `src/site.ts`. A page that moves or goes gets a line in
-`redirects/docs.json`.
+An `.mdx` file is Markdown that can also hold components, such as a chart, or a number that is read when the site is
+built, such as the count of skills.
 
-Links are written as they work on GitHub (`architecture.md`, `../skills/gwas-prs/SKILL.md`): one to a
-file with a page here goes to that page, any other to the file on GitHub (`src/markdown/links.ts`).
+**To add a page**, create a Markdown file here that starts with a heading, for example `my-page.md`:
 
-A page with a component, or with a number that changes (the skills, the stars), is an `.mdx` file that imports it.
+```md
+---
+description: One sentence for search engines, of 20 to 200 characters.
+---
 
-## Look
+# My page
 
-Astro's own parts: a layout (`src/layouts/`), components (`src/components/`) and plain CSS (`src/styles/`). What does
-not react to the reader is an `.astro` component, in the page as HTML. What does is a Vue component, whose code loads
-only on the pages, and at the moment, that need it; `src/scripts/` works the menus, the search and the tabs. Dark is
-the default; light is black on white with one green.
+The text of the page.
+```
 
-The design system is one page, `contributing/design-guidelines.mdx`: the colours, the spacing and the corners they
-show are read from `tokens.css` at build time (`src/data/design-tokens.ts`),
-and one that `tokens.css` does not have fails the build.
+Then add its address, `/docs/my-page`, to the menu in `src/nav.ts`. The tests fail if a page is in no menu, and the
+build stops if the menu names a page that does not exist. The part between the `---` marks is optional. `src/front-matter.ts` lists what
+can be in it.
 
-A short silent clip is written as an image, `![What it shows](/docs/assets/clip.mp4)`, with a `.webp` poster of the
-same name beside it.
+**To move or remove a page**, add its old address to `redirects/docs.json`, so that old links still work.
 
-### Design tokens
+**To link to another page**, write the path of its file, as you would for GitHub: `architecture.md` or
+`../skills/gwas-prs/SKILL.md`. The build turns it into the address of the page, or into a link to GitHub if the site has
+no page for that file.
 
-`src/styles/tokens.css` holds every raw value, in three layers: a palette
-(`--cb-palette-*`, each colour once), scales (spacing on a 2px grid, font sizes, line heights,
-weights, tracking, radius, motion, sizes, breakpoints) and colour roles (`--cb-bg`,
-`--cb-accent`, ...) set per scheme from the palette, as tints of it (`color-mix()`), or as
-aliases of other roles. Three checks keep it that way:
+**To show a short silent video**, write it as an image, `![What it shows](/docs/assets/clip.mp4)`, and put a still
+picture with the same name, ending in `.webp`, beside it.
 
-- Stylelint (`stylelint-declaration-strict-value`): colour, spacing, type, radius, shadow,
-  z-index and motion properties must read `var()` everywhere except tokens.css.
-- `npm run check:tokens` (`checks/tokens.mts`): no duplicate palette values, roles read only the
-  palette or other roles, no two roles of a scheme share a value unless one aliases the other,
-  every token is used, every `var(--cb-*)` is defined, and `@media` widths are the listed breakpoints.
-- `npm run lint:design` (ESLint): no raw colours or inline styles in components and scripts.
-  `src/styles/tokens.css` is the only file with raw colours.
+**To change the invitation link of the Slack chat**, edit the `/join/slack/` line in `redirects/content.json`.
+
+A few Markdown files here are notes for the people who work on the site, and are not published, like this one. `PAGES`
+in `src/site.ts` lists them.
+
+## Check your change
+
+The browser tests need a copy of Chromium. Download it once:
+
+```sh
+npx playwright install chromium
+```
+
+| Command               | What it does                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `npm run format`      | Puts your files in the standard format                                                                  |
+| `npm run verify`      | Checks the format, spelling, code and types, and runs the unit tests. Run it before each pull request   |
+| `npm run build:quick` | Builds the whole site, without the browser tests                                                        |
+| `npm run preview`     | Serves the site that you built, at <http://127.0.0.1:4173>                                              |
+| `npm run build`       | Builds the site, then runs the accessibility and browser tests on it                                    |
+| `npm run check-all`   | Runs every check there is, on a new build                                                               |
+
+[SITE-RULES.md](SITE-RULES.md) lists the rules of the site and the check behind each one. GitHub runs the checks again
+on every pull request.
+
+## Where things are
+
+| Folder or file              | What is in it                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------ |
+| `*.md`, `*.mdx` and folders | The documentation: `tutorials/`, `reference/`, `community/`, `deployment/` and others      |
+| `home/`                     | The pages outside `/docs/`: the home page, benchmarks, events, releases and slides         |
+| `public/`                   | Images, videos and other files that are published as they are                              |
+| `redirects/`                | Old addresses, and where each one leads now                                                |
+| `src/nav.ts`                | The menus                                                                                  |
+| `src/components/`           | The building blocks of the pages                                                           |
+| `src/layouts/`              | The frame around every page                                                                |
+| `src/styles/`               | The styles. `tokens.css` holds every colour, size and space                                |
+| `src/scripts/`              | The code that runs the menus, the search and the tabs in the browser                       |
+| `src/data/`                 | The code that reads the skills, the GitHub numbers and the events                          |
+| `tests/`, `checks/`         | Unit tests, and the checks that run on the built site                                      |
+
+## Work on the design
+
+A part of a page that never changes is an Astro component (`.astro`), which becomes plain HTML. A part that reacts to
+the reader, such as a list with filters, is a [Vue](https://vuejs.org) component (`.vue`). Its code is loaded only on
+the pages that use it.
+
+The site is dark by default and has a light theme. The page
+[Branding and design](contributing/design-guidelines.mdx) shows the colours, the spacing and the components.
+
+### Colours, sizes and spaces
+
+Each colour, size and space has a name, called a design token, such as `--cb-accent` for the green of the links. They
+are all in `src/styles/tokens.css`, the only file where a colour may be written as a value. Everywhere else, use the
+name: `color: var(--cb-accent)`.
+
+The file has three parts: the palette (each colour once), the scales (spaces, font sizes, corners, animation times) and
+the roles (what a colour is for, such as the background or a warning, in each theme). `npm run verify` stops at a value
+that is written by hand, at a name that does not exist, and at one that is never used.
 
 ### Accessibility
 
-The site is held to WCAG 2.2 AA, and to every AAA rule the checkers have, in light and in dark, on a phone
-and on a desktop. `npm run build` stops when a page or an end-to-end test fails.
+Everyone should be able to use the site, with a screen reader, with only a keyboard, or with colour blindness. It
+follows WCAG, the international standard for this, at level AA, and at the stricter level AAA wherever the test tools
+have a rule for it. The tests look at every page in both themes, on a phone and on a desktop:
 
-- `npm run test:a11y` runs every rule axe has on every page, and `npm run test:a11y-visual` does the same with
-  IBM's checker and draws each finding on a picture of the page.
-- `npm run test:contrast` measures the text and the focus rings of the painted pages, and `npm run test:cvd`
-  the colour roles (7:1 for text, as in AAA), also as seen with colour blindness.
+- `npm run test:a11y` checks every page with axe, a tool that finds accessibility mistakes.
+- `npm run test:a11y-visual` does the same with IBM's tool, and draws each mistake on a picture of the page.
+- `npm run test:contrast` measures whether text and focus outlines stand out enough from their background.
+- `npm run test:cvd` checks the colours as people with colour blindness see them.
 
-None has a list of exceptions: a suggestion fails like a violation, and what a checker asks a person to look at
-is tested on that very element (`checks/a11y-verify.ts`). While fixing one page, set
-`A11Y_ONLY=<regular expression>`.
+They read the site that you built last, so run `npm run build:quick` first. There is no list of exceptions: every
+finding has to be fixed. To test only some pages, set `A11Y_ONLY` to a part of their address, for example
+`A11Y_ONLY=usage npm run test:a11y`.
 
-## Deployment
+## Build the whole site
 
-- **clawbio.ai** (`.github/workflows/pages.yml`): every push to main, and daily. It runs
-  `npm run build` with live GitHub numbers, and deploys `docs/.output` with
-  GitHub Pages ("GitHub Actions" source). `docs.yml` runs the site's checks on pull requests. The
-  redirect bundle is uploaded as the `docs-clawbio-ai-redirects` artifact.
-- **Previews on a fork**: `SITE_BASE=/<repo>/ npm run build:quick`, then push
-  `.output/` to the fork's gh-pages.
+`npm run build` writes the finished site to the folder `.output/`. In order, it:
 
-### Cutover
+1. builds every page with Astro, and with them the site map for search engines, `llms.txt` (a list of the pages for AI
+   tools) and a small page at each old address that sends the reader to the new one;
+2. builds the search with [Pagefind](https://pagefind.app);
+3. writes the redirects for docs.clawbio.ai to `redirects-dist/` (see "The old documentation site");
+4. runs the accessibility and browser tests, and fails if one of them fails.
 
-docs.clawbio.ai becomes a redirect to clawbio.ai/docs/: one `index.html` per old MkDocs URL
-(meta refresh, `rel=canonical`, `location.replace`), a `404.html` that sends any other path to
-the same path under clawbio.ai/docs/, `CNAME` (`docs.clawbio.ai`) and `.nojekyll`.
+You can change the build with these environment variables:
 
-1. Merge this pull request.
-2. In ClawBio/ClawBio, Settings -> Pages -> Source: **GitHub Actions** (if not already).
-3. Copy `docs/cutover/docs-repo-deploy.yml` over `ClawBio/docs/.github/workflows/deploy.yml`
-   (replaces `mkdocs gh-deploy`). It checks out ClawBio/ClawBio, runs
-   `node scripts/redirects.mts` and publishes the bundle to ClawBio/docs's gh-pages.
-4. Optionally archive ClawBio/docs.
+| Variable                | What it does                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `SITE_BASE=/folder/`    | Builds a site that is served from a folder instead of from the top of a domain                                |
+| `SITE_LIVE_NUMBERS=0`   | Uses the numbers saved in `src/data/github-stats.json` (stars, forks) and does not ask GitHub for new ones    |
+| `LUMA_API_KEY=<key>`    | Reads the events from the ClawBio calendar on [Luma](https://luma.com/clawbio), an events website             |
+
+Without `LUMA_API_KEY`, the Events page shows the events saved in `src/data/luma-events.json`. A key needs a paid Luma
+Plus plan, and is made in the settings of the calendar, under Developer. To use it on clawbio.ai, save it in the GitHub
+repository as a secret with the name `LUMA_API_KEY`.
+
+## How the site goes online
+
+GitHub Actions, which runs jobs for a repository on GitHub's computers, does this by itself. The jobs are in
+`.github/workflows/`, at the top of the repository:
+
+- `pages.yml` builds the site and publishes it on clawbio.ai with GitHub Pages, after each change to the `main` branch
+  and once a day. If a test fails, the site that is online stays as it is.
+- `docs.yml` runs the checks on each pull request.
+
+To show a change to others before it is merged, publish it from your own copy (fork) of the repository. Build with the
+name of your fork as the folder, `SITE_BASE=/ClawBio/ npm run build:quick`, put the contents of `.output/` on a branch
+called `gh-pages`, and choose that branch in the fork's Settings, under Pages.
+
+### The old documentation site
+
+The documentation used to be a separate site, docs.clawbio.ai, in the repository
+[ClawBio/docs](https://github.com/ClawBio/docs). This site replaces it. The build makes a page for each old address that
+sends the reader to the same page on clawbio.ai. A maintainer of both repositories turns this on once:
+
+1. Check that this site is online at [clawbio.ai/docs/](https://clawbio.ai/docs/). In the settings of ClawBio/ClawBio,
+   under Pages, the source must be "GitHub Actions".
+2. Copy `cutover/docs-repo-deploy.yml` from this folder over `.github/workflows/deploy.yml` in ClawBio/docs. From then
+   on, that repository publishes only the redirects.
+3. Archive ClawBio/docs, if nothing else needs it.
