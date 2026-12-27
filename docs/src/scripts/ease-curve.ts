@@ -1,22 +1,18 @@
-import { calm, start } from './dom.ts'
+import { around, calm } from './dom.ts'
 
 const PLAY_MS = 600
 
-function playCurves(): void {
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-ease]')) {
-    let isAcross = false
-    button.addEventListener('click', () => {
-      isAcross = !isAcross
-      button.querySelector('i')?.animate(
-        { insetInlineStart: isAcross ? ['0%', '70%'] : ['70%', '0%'] },
-        {
-          duration: calm() ? 0 : PLAY_MS,
-          easing: button.value,
-          fill: 'forwards',
-        },
-      )
-    })
+document.addEventListener('click', (event) => {
+  const button = around(event, '[data-ease]')
+  if (button instanceof HTMLButtonElement) {
+    const isAcross = button.classList.toggle('across')
+    button.querySelector('i')?.animate(
+      { insetInlineStart: isAcross ? ['0%', '70%'] : ['70%', '0%'] },
+      {
+        duration: calm() ? 0 : PLAY_MS,
+        easing: button.value,
+        fill: 'forwards',
+      },
+    )
   }
-}
-
-start(playCurves)
+})

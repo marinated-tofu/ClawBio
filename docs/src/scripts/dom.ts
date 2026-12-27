@@ -2,6 +2,10 @@ export function start(work: () => unknown): void {
   work()
 }
 
+/** What was clicked: the nearest element around the event's target that fits. */
+export const around = ({ target }: Event, selector: string): HTMLElement | null =>
+  target instanceof Element ? target.closest<HTMLElement>(selector) : null
+
 export const announce = (text: string): void => {
   document.querySelector('#said')?.replaceChildren(text)
 }

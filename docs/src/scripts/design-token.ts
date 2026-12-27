@@ -1,4 +1,4 @@
-import { start } from './dom.ts'
+import { around, start } from './dom.ts'
 
 const SAID_MS = 1400
 
@@ -13,12 +13,9 @@ async function copy(button: HTMLButtonElement): Promise<void> {
   setTimeout(() => said?.replaceChildren(), SAID_MS)
 }
 
-function copyTokens(): void {
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copies]')) {
-    button.addEventListener('click', () => {
-      start(() => copy(button))
-    })
+document.addEventListener('click', (event) => {
+  const button = around(event, '[data-copies]')
+  if (button instanceof HTMLButtonElement) {
+    start(() => copy(button))
   }
-}
-
-start(copyTokens)
+})

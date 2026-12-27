@@ -10,14 +10,20 @@
     {
       "name": "every page's script",
       "pattern": "^Page\\.astro_[^/]+\\.js$",
-      "gzip": 3050,
-      "brotli": 2700
+      "gzip": 3550,
+      "brotli": 3150
     },
     {
       "name": "links that load ahead (Astro's prefetch)",
       "pattern": "^page\\.[^/]+\\.js$",
-      "gzip": 1200,
-      "brotli": 1050
+      "gzip": 100,
+      "brotli": 100
+    },
+    {
+      "name": "pages that change without a load (Astro's router)",
+      "pattern": "^ClientRouter\\.[^/]+\\.js$",
+      "gzip": 5700,
+      "brotli": 5000
     },
     {
       "name": "search box",

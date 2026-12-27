@@ -253,7 +253,7 @@ describe('the parts of a page in bands', () => {
 
     await load('<section class="cb-section"></section>')
     await vi.waitFor(() => {
-      expect(revealOnScroll).toHaveBeenCalledExactlyOnceWith(document)
+      expect(revealOnScroll).toHaveBeenCalledExactlyOnceWith(document, expect.any(AbortSignal))
     })
     vi.doUnmock('../../src/scripts/scroll-reveal.ts')
   })

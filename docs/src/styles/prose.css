@@ -200,6 +200,8 @@ q {
   position: relative;
   display: block;
   overflow-x: auto;
+  width: fit-content;
+  max-width: 100%;
   margin: var(--cb-space-20) 0;
   border: var(--cb-border-width) solid var(--cb-border);
 }

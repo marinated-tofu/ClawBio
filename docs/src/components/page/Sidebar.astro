@@ -22,7 +22,7 @@ const script = `<script>(${restoreSidebar.toString()})()</script>`
 ---
 
 <div class="sidebar">
-  <nav aria-label={`${section.text} pages`} id="section-pages">
+  <nav aria-label={`${section.text} pages`} id="section-pages" transition:persist={section.text}>
     <p>{section.text}</p>
     <ul>
       {section.groups.map((group) => (

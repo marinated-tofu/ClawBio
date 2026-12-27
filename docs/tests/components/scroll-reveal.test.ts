@@ -57,7 +57,7 @@ describe('scroll reveal', () => {
   })
 
   it('brings in headings, text and each card, one after another, and leaves scenes alone', () => {
-    revealOnScroll(document)
+    revealOnScroll(document, new AbortController().signal)
 
     expect(watched).toStrictEqual(all('h2, section > p, .cards > a'))
 
@@ -76,20 +76,20 @@ describe('scroll reveal', () => {
   it('moves the part in the element that Astro puts around a component', () => {
     document.body.innerHTML = `<section class="cb-section"><astro-island><h2>Title</h2></astro-island>
       <astro-island></astro-island><astro-island><div class="cards"><a>1</a></div></astro-island></section>`
-    revealOnScroll(document)
+    revealOnScroll(document, new AbortController().signal)
 
     expect(watched).toStrictEqual(all('h2, astro-island:empty, .cards > a'))
   })
 
   it('never hides what is on the screen already', () => {
-    revealOnScroll(document)
+    revealOnScroll(document, new AbortController().signal)
     report(0, all('h2'), 100)
 
     expect(runs.size).toBe(0)
   })
 
   it('shows a waiting part when the keyboard reaches it, and all of them for paper', () => {
-    revealOnScroll(document)
+    revealOnScroll(document, new AbortController().signal)
     report(0, all('h2, section > p, .cards > a'))
     document.querySelector('a')?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
 
@@ -103,7 +103,7 @@ describe('scroll reveal', () => {
   it('does nothing under reduced motion', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
 
-    revealOnScroll(document)
+    revealOnScroll(document, new AbortController().signal)
 
     expect(watched).toHaveLength(0)
   })

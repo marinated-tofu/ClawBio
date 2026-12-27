@@ -13,7 +13,7 @@ import ThemeSwitch from './ThemeSwitch.astro'
 const { address } = Astro.props
 ---
 
-<header class="top">
+<header class="top" transition:persist="top">
   <div class="bar">
     <a class="logo inset-focus" href={withBase('/')}>
       <Rex aria-hidden="true" class="rex" height="28" width="36" />

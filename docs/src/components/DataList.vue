@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
 import DataCards from './DataCards.vue'
 import DataTable from './DataTable.vue'
 import { facetValues, filterOptions, listState, sortItems } from './data-list.ts'
@@ -62,6 +62,10 @@ onMounted(() => {
   watchEffect(() => {
     listState.value = { shown: results.value.map((i) => i.id), reading: reading.value }
   })
+})
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  listState.value = undefined
 })
 
 function reset(): void {

@@ -21,6 +21,7 @@ const open = (): boolean[] => [...document.querySelectorAll('details')].map((gro
 
 describe('the sidebar from page to page', () => {
   beforeEach(() => {
+    vi.unstubAllGlobals()
     sessionStorage.clear()
   })
 
@@ -58,8 +59,11 @@ describe('the sidebar from page to page', () => {
   })
 
   it('works without storage, and on a page without a sidebar', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('blocked')
+    vi.stubGlobal('sessionStorage', {
+      getItem: () => {
+        throw new Error('blocked')
+      },
+      clear: () => null,
     })
     const list = sidebar('Docs pages', 900)
     restoreSidebar()

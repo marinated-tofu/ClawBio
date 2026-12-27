@@ -1,9 +1,7 @@
-import { announce, start, stored } from './dom.ts'
+import { announce, around, start, stored } from './dom.ts'
+import { onEachPage } from './navigation.ts'
 import { outline } from './outline.ts'
 import { rememberSidebar } from './sidebar.ts'
-
-const around = ({ target }: Event, selector: string): HTMLElement | null =>
-  target instanceof Element ? target.closest<HTMLElement>(selector) : null
 
 async function search(): Promise<void> {
   try {
@@ -144,9 +142,6 @@ function scrollers(root: ParentNode): void {
 document.addEventListener('click', onClick)
 document.addEventListener('keydown', onKey)
 addEventListener('pagehide', rememberSidebar)
-markTheme()
-outline()
-scrollers(document)
 document.addEventListener(
   'astro:hydrate',
   ({ target }) => {
@@ -157,9 +152,14 @@ document.addEventListener(
   true,
 )
 
-if (document.querySelector('.cb-section')) {
-  start(async () => {
-    const { revealOnScroll } = await import('./scroll-reveal.ts')
-    revealOnScroll(document)
-  })
-}
+onEachPage((signal) => {
+  markTheme()
+  outline(signal)
+  scrollers(document)
+  if (document.querySelector('.cb-section')) {
+    start(async () => {
+      const { revealOnScroll } = await import('./scroll-reveal.ts')
+      revealOnScroll(document, signal)
+    })
+  }
+})

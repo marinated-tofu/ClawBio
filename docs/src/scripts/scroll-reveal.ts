@@ -23,7 +23,7 @@ function pieces(root: ParentNode): Element[] {
   return found
 }
 
-export function revealOnScroll(root: ParentNode): void {
+export function revealOnScroll(root: ParentNode, signal: AbortSignal): void {
   if (calm()) {
     return
   }
@@ -58,20 +58,28 @@ export function revealOnScroll(root: ParentNode): void {
     },
     { rootMargin: '0px 0px 50%' },
   )
-  document.addEventListener('focusin', ({ target }) => {
-    for (const [part, run] of waiting) {
-      if (target instanceof Node && part.contains(target)) {
-        run.cancel()
-        waiting.delete(part)
+  document.addEventListener(
+    'focusin',
+    ({ target }) => {
+      for (const [part, run] of waiting) {
+        if (target instanceof Node && part.contains(target)) {
+          run.cancel()
+          waiting.delete(part)
+        }
       }
-    }
-  })
-  addEventListener('beforeprint', () => {
-    for (const run of waiting.values()) {
-      run.cancel()
-    }
-    waiting.clear()
-  })
+    },
+    { signal },
+  )
+  addEventListener(
+    'beforeprint',
+    () => {
+      for (const run of waiting.values()) {
+        run.cancel()
+      }
+      waiting.clear()
+    },
+    { signal },
+  )
 
   for (const piece of pieces(root)) {
     near.observe(piece)

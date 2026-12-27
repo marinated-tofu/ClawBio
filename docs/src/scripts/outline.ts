@@ -1,7 +1,7 @@
 const isPast = (heading: Element): boolean =>
   heading.getBoundingClientRect().top <= Number(getComputedStyle(heading).scrollMarginTop.replace('px', '')) + 4
 
-export function outline(): void {
+export function outline(signal: AbortSignal): void {
   const list = document.querySelector('.outline')
   const marker = list?.querySelector<HTMLElement>('.marker')
   if (!list || !marker) {
@@ -31,6 +31,6 @@ export function outline(): void {
     }
   }
   update()
-  addEventListener('scroll', update, { passive: true })
-  addEventListener('resize', update)
+  addEventListener('scroll', update, { passive: true, signal })
+  addEventListener('resize', update, { signal })
 }

@@ -14,7 +14,7 @@ describe('a slide deck', () => {
   afterEach(forget)
 
   const DECK = `<div class="cb-deck"><svg class="progress"><rect></rect></svg><div class="counter"></div>
-    ${'<section class="slide"></section>'.repeat(5)}
+    <section class="slide active"></section>${'<section class="slide"></section>'.repeat(4)}
     <div class="controls"><button disabled></button><button></button></div></div>`
 
   it('moves with its buttons, the keys and a swipe, and stays within the deck', async () => {

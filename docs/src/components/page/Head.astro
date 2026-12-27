@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions'
 import headings from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import italics from '@fontsource-variable/inter/files/inter-latin-wght-italic.woff2?url'
 import text from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
@@ -32,6 +33,7 @@ const script = `<script>(${beforePaint.toString()})()</script>`
 <link href={withBase('/brand/rex-head.svg')} rel="icon" type="image/svg+xml" />
 <link href={withBase('/docs/assets/favicon-32.png')} rel="icon" sizes="32x32" type="image/png" />
 <meta content="#0a0a0a" name="theme-color" />
+<ClientRouter fallback="swap" />
 {fonts.map((href) => (
   <link as="font" crossorigin href={href} rel="preload" type="font/woff2" />
 ))}

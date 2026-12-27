@@ -104,11 +104,7 @@
   }
 }
 
-/* The browser keeps the old page on the screen until the new one is ready, and then swaps them at once. */
-@view-transition {
-  navigation: auto;
-}
-
+/* The new page takes the place of the old one at once, without a fade. */
 ::view-transition-group(*),
 ::view-transition-new(*) {
   animation: none;
