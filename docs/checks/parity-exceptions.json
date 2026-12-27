@@ -1,5 +1,5 @@
 {
-  "$comment": "Approved exceptions to word-for-word parity (checks/parity.mts). Each is an old sentence the site shows in other words, with the text it shows instead ('now'; '#' is any number) and the reason. An exception whose sentence is back on the page, or whose 'now' text is gone, fails the check. Kinds: a = no primacy claim (tests/test_public_claims.py); c = live count read at build time; d = Discord invite replaced by the Slack invite (consistency rule 'chat'); e = the site's design shows it without the emoji or arrow, or in another place.",
+  "$comment": "Approved exceptions to word-for-word parity (checks/parity.mts). Each is an old sentence the site shows in other words, with the text it shows instead ('now'; '#' is any number) and the reason. An exception whose sentence is back on the page, or whose 'now' text is gone, fails the check. Kinds: a = no primacy claim (tests/test_public_claims.py); c = live count read at build time; d = Discord invite replaced by the Slack invite (consistency rule 'chat'); n = corrected to what the skill's code has; e = the site's design shows it without the emoji or arrow, or in another place.",
   "exceptions": [
     {
       "kind": "e",
@@ -72,11 +72,18 @@
       "reason": "Plainer tags: the site's own (src/data/skill-tags.json)."
     },
     {
-      "kind": "d",
+      "kind": "n",
       "page": "skills.html",
       "sentence": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs",
       "now": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 13 genes, 33 SNPs, 59 drugs",
       "reason": "The skill's own code has 13 genes, 33 SNPs and 59 drugs; the old description was out of date."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "All drug-gene mappings traced to CPIC guideline version (declared in SKILL.md)",
+      "now": "Drug-gene mappings traced to CPIC guideline version (declared in SKILL.md), except CYP1A2 and MTHFR, which have none",
+      "reason": "The skill's own code covers CYP1A2 and MTHFR, which have no CPIC guideline."
     }
   ]
 }
