@@ -1,37 +1,38 @@
 ## Guide
 
-Connect ClawBio to the Illumina Connected Analytics (ICA) platform. List projects, browse pipeline runs, and pull analysis outputs into your local environment for downstream processing.
+Import a DRAGEN result folder from an Illumina sequencer into ClawBio. The skill finds the VCF, SampleSheet and QC metrics, writes a sample manifest, and suggests which skill to run next. It can also add project and analysis metadata from Illumina Connected Analytics (ICA).
 
 ### Quick Demo
 
 ```bash
-python3 skills/illumina-bridge/illumina_bridge.py --demo
+python3 skills/illumina-bridge/illumina_bridge.py --demo --output /tmp/illumina_demo
 ```
 
 ### CLI Reference {#cli}
 
 ```bash
-# List ICA projects
+# Import a DRAGEN export folder
 python3 skills/illumina-bridge/illumina_bridge.py \
-  --list-projects
+  --input <bundle_dir> \
+  --output <report_dir>
 
-# List pipeline runs in a project
+# Add metadata from ICA
 python3 skills/illumina-bridge/illumina_bridge.py \
-  --project <project_id> --list-runs
-
-# Pull output from a pipeline run
-python3 skills/illumina-bridge/illumina_bridge.py \
-  --project <project_id> --run <run_id> --output /tmp/demo
+  --input <bundle_dir> \
+  --metadata-provider ica \
+  --ica-project-id <project_id> \
+  --ica-run-id <analysis_id> \
+  --output <report_dir>
 ```
+
+### Output
+
+- `report.md` -- Import report with the QC summary and the suggested next skill
+- `tables/sample_manifest.csv` -- One row per sample
+- `result.json` -- The same results as data
+- `reproducibility/` -- `commands.sh`, `environment.yml` and `checksums.sha256`
 
 ### Requirements
 
-- An Illumina Connected Analytics account
-- An ICA API key (set via `ICA_API_KEY` environment variable)
-- `requests` Python package
-
-### Domain Decisions
-
-- Pipeline outputs are downloaded as-is without transformation
-- File integrity is verified via checksums provided by ICA
-- Large files (>1 GB) are streamed to avoid memory issues
+- Nothing extra for a local import
+- For ICA metadata: an ICA API key in the `ILLUMINA_ICA_API_KEY` environment variable and the `requests` Python package

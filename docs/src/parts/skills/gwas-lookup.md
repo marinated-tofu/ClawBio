@@ -1,6 +1,6 @@
 ## Guide
 
-Query a variant by rsID across nine genomic databases in a single call: GWAS Catalog, ClinVar, gnomAD, GTEx, Open Targets, PheWAS, Biobank Japan, FinnGen, and UK Biobank. Returns unified trait associations, allele frequencies, eQTL data, and clinical significance.
+Query a variant by rsID across eight genomic databases in a single call: Ensembl, GWAS Catalog, Open Targets, UK Biobank, FinnGen, Biobank Japan, GTEx, and LocusZoom. Returns unified trait associations, allele frequencies, eQTL data, and clinical significance.
 
 ### Quick Demo
 
@@ -43,5 +43,5 @@ python3 skills/gwas-lookup/gwas_lookup.py \
 
 - `report.md` -- Unified variant report with cross-database findings
 - `tables/` -- Per-database association tables (CSV)
-- `commands.sh` -- Reproducibility script
-- `checksums.sha256` -- Output verification
+- `figures/` -- GWAS trait plot and allele frequencies by population
+- `reproducibility/` -- `commands.sh`, `environment.yml` and `checksums.sha256`

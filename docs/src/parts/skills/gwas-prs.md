@@ -43,8 +43,7 @@ python3 skills/gwas-prs/gwas_prs.py \
 
 ### Output
 
-- `report.md` -- PRS report with risk percentiles and population context
-- `figures/` -- Risk distribution plots per trait
-- `tables/` -- Per-SNP effect allele contributions (CSV)
-- `commands.sh` -- Reproducibility script
-- `checksums.sha256` -- Output verification
+- `prs_report.md` -- PRS report with risk percentiles and population context
+- `prs_variants.csv` -- Per-SNP effect allele contributions
+- `prs_results.json` -- Scores as data
+- `reproducibility/` -- `commands.sh`, `environment.yml` and `checksums.sha256`

@@ -1,6 +1,6 @@
 ## Guide
 
-Generate a personalised pharmacogenomics report from 23andMe, AncestryDNA, or VCF data. Maps genotypes to drug-gene interactions using CPIC clinical guidelines.
+Generate a personalised pharmacogenomics report from 23andMe or AncestryDNA data. Maps genotypes to drug-gene interactions using CPIC clinical guidelines.
 
 ### Quick Demo
 
@@ -12,7 +12,7 @@ python3 skills/pharmgx-reporter/pharmgx_reporter.py \
 
 ### What It Does
 
-1. Parses consumer genetic data (23andMe v5, AncestryDNA v2, VCF)
+1. Parses consumer genetic data (23andMe, AncestryDNA)
 2. Extracts pharmacogenomically relevant SNPs (CYP2D6, CYP2C19, CYP2C9, DPYD, SLCO1B1, VKORC1, etc.)
 3. Calls star alleles and maps to metaboliser phenotypes
 4. Looks up CPIC drug-gene interactions
@@ -26,10 +26,10 @@ python3 skills/pharmgx-reporter/pharmgx_reporter.py \
   --output <report_dir>
 ```
 
-| Argument   | Required | Description                               |
-| ---------- | -------- | ----------------------------------------- |
-| `--input`  | Yes      | Path to 23andMe, AncestryDNA, or VCF file |
-| `--output` | Yes      | Output directory for report and figures   |
+| Argument   | Required | Description                                  |
+| ---------- | -------- | -------------------------------------------- |
+| `--input`  | Yes      | Path to 23andMe or AncestryDNA file          |
+| `--output` | No       | Output directory (default: `pharmgx_report`) |
 
 ### Safety Rules
 
@@ -40,8 +40,6 @@ python3 skills/pharmgx-reporter/pharmgx_reporter.py \
 ### Output
 
 - `report.md` — Full pharmacogenomics report
-- `figures/` — Metaboliser phenotype charts
-- `tables/` — Drug interaction tables (CSV)
-- `commands.sh` — Reproducibility script
-- `environment.yml` — Pinned dependencies
-- `checksums.sha256` — Output verification
+- `report.html` — The same report as a web page
+- `result.json` — The same results as data
+- `reproducibility/` — `commands.sh`, `environment.yml` and `checksums.sha256`

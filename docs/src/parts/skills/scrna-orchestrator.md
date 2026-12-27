@@ -20,12 +20,12 @@ python3 skills/scrna-orchestrator/scrna_orchestrator.py \
   --demo --doublet-method scrublet --output /tmp/scrna_doublet_demo
 ```
 
-| Argument           | Required | Description                         |
-| ------------------ | -------- | ----------------------------------- |
-| `--input`          | Yes*     | Path to AnnData (.h5ad) file        |
-| `--output`         | Yes      | Output directory                    |
-| `--demo`           | No       | Use built-in PBMC3k demo data       |
-| `--doublet-method` | No       | Doublet detection method (scrublet) |
+| Argument           | Required | Description                                                       |
+| ------------------ | -------- | ----------------------------------------------------------------- |
+| `--input`          | Yes*     | Path to AnnData (.h5ad) file                                      |
+| `--output`         | Yes      | Output directory                                                  |
+| `--demo`           | No       | Use PBMC3k demo data, or synthetic data if it can't be downloaded |
+| `--doublet-method` | No       | Doublet detection method (scrublet)                               |
 
 ### Pipeline Steps
 
@@ -43,5 +43,5 @@ python3 skills/scrna-orchestrator/scrna_orchestrator.py \
 
 - `report.md` — Analysis report with QC stats and cluster annotations
 - `figures/` — UMAP plots, QC violin plots, marker gene dotplots
-- `processed.h5ad` — Processed AnnData object
-- Reproducibility bundle
+- `tables/` — Cluster summary and top marker genes (CSV)
+- `reproducibility/` — `commands.sh`, `environment.yml` and `checksums.sha256`

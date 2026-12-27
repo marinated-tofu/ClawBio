@@ -106,7 +106,7 @@ onMounted(fit)
               off: off(i),
             },
           ]"
-          @pointerdown="grab($event, i, () => pick(i))"
+          @pointerdown.left="grab($event, i, () => pick(i))"
         >
           <title>{{ s.title }}</title>
         </circle>

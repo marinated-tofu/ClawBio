@@ -412,9 +412,8 @@ deliberate:
 - **The skills grid shows exactly 5 cards.** It is a sample, not a directory; do not
   add cards. Browsing the full set is what `skills/` and the marketplace are for.
 - **"Latest from the community" shows at most 10 cards**, newest first.
-- **Benchmark scores are hand-typed** from the most recent `bench-leaderboard` run, not
-  from `bench_runs/latest/` (stale since the job could not open PRs) and not from
-  whatever the page currently says.
+- **Benchmark scores come from `bench_runs/leaderboard.json`**, which the
+  `bench-leaderboard` workflow updates with a pull request. Never type one into a page.
 - **Never publish a benchmark figure without its date and scope.** The suite is a
   `--smoke` run over a subset of skills; a pass rate shown alone reads as a success
   headline and goes stale silently.

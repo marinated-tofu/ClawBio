@@ -84,6 +84,230 @@
       "sentence": "All drug-gene mappings traced to CPIC guideline version (declared in SKILL.md)",
       "now": "Drug-gene mappings traced to CPIC guideline version (declared in SKILL.md), except CYP1A2 and MTHFR, which have none",
       "reason": "The skill's own code covers CYP1A2 and MTHFR, which have no CPIC guideline."
+    },
+    {
+      "kind": "n",
+      "page": "docs/reference/cli.md",
+      "sentence": "Pharmacogenomics report from 23andMe, AncestryDNA, or VCF data.",
+      "now": "Pharmacogenomics report from 23andMe or AncestryDNA data.",
+      "reason": "The reporter reads 23andMe and AncestryDNA files; it has no VCF parser."
+    },
+    {
+      "kind": "n",
+      "page": "docs/reference/cli.md",
+      "sentence": "CPIC guideline-backed drug-gene interactions.",
+      "now": "Drug-gene interactions from CPIC guidelines where they exist.",
+      "reason": "The skill's own code covers CYP1A2 and MTHFR, which have no CPIC guideline."
+    },
+    {
+      "kind": "n",
+      "page": "docs/reference/cli.md",
+      "sentence": "Health Equity Impact Metric for genomic datasets.",
+      "now": "Health Equity Index for Minorities, computed for genomic datasets.",
+      "reason": "The name HEIM stands for in the skill."
+    },
+    {
+      "kind": "n",
+      "page": "docs/reference/cli.md",
+      "sentence": "Federated variant query across 9 genomic databases.",
+      "now": "Federated variant query across 8 genomic databases.",
+      "reason": "The skill queries 8 databases (its SKILL.md and report list them)."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/equity-scorer.md",
+      "sentence": "Compute the HEIM (Health Equity Index Metric) score for a genomic dataset.",
+      "now": "Compute the HEIM (Health Equity Index for Minorities) score for a genomic dataset.",
+      "reason": "The name HEIM stands for in the skill."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/equity-scorer.md",
+      "sentence": "figures/ -- Population distribution charts, FST heatmap, heterozygosity plots",
+      "now": "figures/ -- Ancestry bar chart and HEIM gauge, plus FST heatmap, heterozygosity and PCA plots for a VCF",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/genome-compare.md",
+      "sentence": "figures/ -- IBS distribution plots, chromosome-level similarity",
+      "now": "figures/ -- IBS in context, IBS per chromosome, ancestry estimates",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/genome-compare.md",
+      "sentence": "tables/ -- Per-chromosome IBS breakdown (CSV)",
+      "now": "result.json -- The same results as data",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/gwas-lookup.md",
+      "sentence": "Query a variant by rsID across nine genomic databases in a single call: GWAS Catalog, ClinVar, gnomAD, GTEx, Open Targets, PheWAS, Biobank Japan, FinnGen, and UK Biobank.",
+      "now": "Query a variant by rsID across eight genomic databases in a single call: Ensembl, GWAS Catalog, Open Targets, UK Biobank, FinnGen, Biobank Japan, GTEx, and LocusZoom.",
+      "reason": "The skill queries 8 databases (its SKILL.md and report list them)."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/gwas-prs.md",
+      "sentence": "figures/ -- Risk distribution plots per trait",
+      "now": "prs_results.json -- Scores as data",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/gwas-prs.md",
+      "sentence": "tables/ -- Per-SNP effect allele contributions (CSV)",
+      "now": "prs_variants.csv -- Per-SNP effect allele contributions",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "Connect ClawBio to the Illumina Connected Analytics (ICA) platform.",
+      "now": "Import a DRAGEN result folder from an Illumina sequencer into ClawBio.",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "List projects, browse pipeline runs, and pull analysis outputs into your local environment for downstream processing.",
+      "now": "The skill finds the VCF, SampleSheet and QC metrics, writes a sample manifest, and suggests which skill to run next.",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "An Illumina Connected Analytics account",
+      "now": "Nothing extra for a local import",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "An ICA API key (set via ICA_API_KEY environment variable)",
+      "now": "For ICA metadata: an ICA API key in the ILLUMINA_ICA_API_KEY environment variable and the requests Python package",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "Pipeline outputs are downloaded as-is without transformation",
+      "now": "It can also add project and analysis metadata from Illumina Connected Analytics (ICA).",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "File integrity is verified via checksums provided by ICA",
+      "now": "It can also add project and analysis metadata from Illumina Connected Analytics (ICA).",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "Large files (>1 GB) are streamed to avoid memory issues",
+      "now": "It can also add project and analysis metadata from Illumina Connected Analytics (ICA).",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/nutrigx-advisor.md",
+      "sentence": "Generate personalised nutrigenomics recommendations from 23andMe or AncestryDNA data.",
+      "now": "Generate personalised nutrigenomics recommendations from 23andMe, AncestryDNA, MyHeritage or VCF data.",
+      "reason": "Corrected to the skill's own code: the formats it reads and the files it writes."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/nutrigx-advisor.md",
+      "sentence": "Path to 23andMe or AncestryDNA raw data file",
+      "now": "Path to a 23andMe, AncestryDNA, MyHeritage or VCF file",
+      "reason": "Corrected to the skill's own code: the formats it reads and the files it writes."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/nutrigx-advisor.md",
+      "sentence": "figures/ -- Nutrient metabolism charts",
+      "now": "nutrigx_radar.png and nutrigx_heatmap.png -- Nutrient scores and gene-by-nutrient chart",
+      "reason": "Corrected to the skill's own code: the formats it reads and the files it writes."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/nutrigx-advisor.md",
+      "sentence": "tables/ -- Genotype-to-nutrient mappings (CSV)",
+      "now": "result.json -- The same results as data",
+      "reason": "Corrected to the skill's own code: the formats it reads and the files it writes."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "Generate a personalised pharmacogenomics report from 23andMe, AncestryDNA, or VCF data.",
+      "now": "Generate a personalised pharmacogenomics report from 23andMe or AncestryDNA data.",
+      "reason": "The reporter reads 23andMe and AncestryDNA files; it has no VCF parser."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "Parses consumer genetic data (23andMe v5, AncestryDNA v2, VCF)",
+      "now": "Parses consumer genetic data (23andMe, AncestryDNA)",
+      "reason": "The reporter reads 23andMe and AncestryDNA files; it has no VCF parser."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "Path to 23andMe, AncestryDNA, or VCF file",
+      "now": "Path to 23andMe or AncestryDNA file",
+      "reason": "The reporter reads 23andMe and AncestryDNA files; it has no VCF parser."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "Output directory for report and figures",
+      "now": "Output directory (default: pharmgx_report)",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "figures/ — Metaboliser phenotype charts",
+      "now": "report.html — The same report as a web page",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "tables/ — Drug interaction tables (CSV)",
+      "now": "result.json — The same results as data",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/rnaseq-de.md",
+      "sentence": "tables/ -- Full DE results table, significant genes list (CSV)",
+      "now": "tables/ -- Full DE results, normalised counts and QC summary (CSV)",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/scrna-orchestrator.md",
+      "sentence": "Use built-in PBMC3k demo data",
+      "now": "Use PBMC3k demo data, or synthetic data if it can't be downloaded",
+      "reason": "The demo downloads PBMC3k and falls back to synthetic data."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/scrna-orchestrator.md",
+      "sentence": "processed.h5ad — Processed AnnData object",
+      "now": "tables/ — Cluster summary and top marker genes (CSV)",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/tutorials/index.md",
+      "sentence": "GWAS variant lookup across 9 databases, polygenic risk scores, and SuSiE fine-mapping.",
+      "now": "GWAS variant lookup across 8 databases, polygenic risk scores, and SuSiE fine-mapping.",
+      "reason": "The skill queries 8 databases (its SKILL.md and report list them)."
     }
   ]
 }

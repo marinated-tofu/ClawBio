@@ -42,6 +42,5 @@ python3 skills/rnaseq-de/rnaseq_de.py \
 
 - `report.md` -- DE analysis report with summary statistics
 - `figures/` -- Volcano plot, MA plot, PCA of samples
-- `tables/` -- Full DE results table, significant genes list (CSV)
-- `commands.sh` -- Reproducibility script
-- `checksums.sha256` -- Output verification
+- `tables/` -- Full DE results, normalised counts and QC summary (CSV)
+- `reproducibility/` -- `commands.sh`, `environment.yml` and `checksums.sha256`

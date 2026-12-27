@@ -17,7 +17,7 @@ const shown = [
   },
   {
     title: 'GWAS Lookup',
-    text: 'Federated variant lookup across 9 genomic databases.',
+    text: 'Federated variant lookup across 8 genomic databases.',
     art: 'peaks',
     link: '/docs/skills/gwas-lookup',
   },

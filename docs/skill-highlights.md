@@ -16,7 +16,7 @@ Generates a pharmacogenomic report from consumer genetic data (23andMe, Ancestry
 python pharmgx_reporter.py --input demo_patient.txt --output report
 ```
 
-**Demo result**: CYP2D6 \*4/\*4 (Poor Metabolizer) → **10 drugs AVOID** (codeine, tramadol, 7 TCAs, tamoxifen), 20 caution, 21 standard.
+**Demo result**: **warfarin AVOID** (CYP2C9 and VKORC1), 10 drugs caution, 31 standard, 17 with insufficient data.
 
 > ~7% of people are CYP2D6 Poor Metabolizers — codeine gives them zero pain relief. ~0.5% carry DPYD variants where standard 5-FU dose can be lethal. This skill catches both.
 
@@ -37,19 +37,18 @@ python pharmgx_reporter.py --drug warfarin --dose "5mg" --input my_23andme.txt -
 
 ## GWAS Lookup — *Population Scale*
 
-Federated variant query across nine genomic databases in a single command:
+Federated variant query across eight genomic databases in a single command:
 
 | Database | What you get |
 |----------|-------------|
+| Ensembl | Variant coordinates and functional annotation |
 | GWAS Catalog | Genome-wide significant associations |
-| gnomAD | Allele frequencies across 125,748 exomes |
-| ClinVar | Clinical significance and condition links |
-| Open Targets | Disease-gene evidence scores |
-| Ensembl | Functional annotation, regulatory impact |
+| Open Targets | GWAS credible sets |
+| UKB-TOPMed PheWeb | Phenome-wide associations in UK Biobank |
+| FinnGen | Phenome-wide associations in Finland |
+| Biobank Japan | Phenome-wide associations in Japan |
 | GTEx | eQTL data, tissue-specific expression effects |
-| LDlink | Linkage disequilibrium across 26 populations |
-| UK Biobank PheWAS | Phenome-wide associations across 4,000+ traits |
-| LOVD | Variant pathogenicity database |
+| LocusZoom PortalDev | Variant position, when Ensembl has none |
 
 ```bash
 python gwas_lookup.py --rsid rs3798220 --output report
@@ -66,7 +65,7 @@ python ukb_navigator.py --field 21001              --output report   # BMI
 python ukb_navigator.py --demo                     --output /tmp/ukb_demo
 ```
 
-Built on a ChromaDB embedding of the full UKB Data Showcase (22,000+ fields).
+Built on a ChromaDB embedding of the full UKB Data Showcase (12,000+ fields).
 
 ## Ancestry PCA — *Population Scale*
 

@@ -35,7 +35,6 @@ python3 skills/genome-compare/genome_compare.py \
 ### Output
 
 - `report.md` -- Pairwise comparison report with IBS score and ancestry estimates
-- `figures/` -- IBS distribution plots, chromosome-level similarity
-- `tables/` -- Per-chromosome IBS breakdown (CSV)
-- `commands.sh` -- Reproducibility script
-- `checksums.sha256` -- Output verification
+- `figures/` -- IBS in context, IBS per chromosome, ancestry estimates
+- `result.json` -- The same results as data
+- `reproducibility/` -- `commands.sh`, `environment.yml` and `checksums.sha256`

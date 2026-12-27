@@ -103,6 +103,7 @@ dnasp
 DNMT
 dotplot
 DPYD
+DRAGEN
 drdaviddelorenzo
 efetch
 elink

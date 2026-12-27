@@ -731,7 +731,7 @@
     "visual": "network",
     "settings": {
       "centre": "rs429358",
-      "nodes": ["GWAS Catalog", "Open Targets", "UKB PheWeb", "FinnGen", "BBJ", "GTEx", "dbSNP", "Ensembl"]
+      "nodes": ["GWAS Catalog", "Open Targets", "UKB PheWeb", "FinnGen", "BBJ", "GTEx", "LocusZoom", "Ensembl"]
     },
     "result": "A unified association report: Alzheimer's, LDL and more, with sources."
   },

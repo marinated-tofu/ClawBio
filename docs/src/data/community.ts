@@ -186,7 +186,7 @@ export const workshops = [
     art: 'peaks',
     title: 'GWAS',
     note: '2 Apr 2026, about 30 min',
-    text: 'Look up a variant across 9 databases, score polygenic risk and fine-map a region.',
+    text: 'Look up a variant across 8 databases, score polygenic risk and fine-map a region.',
     links: [{ text: 'Open in Colab', href: colab('tutorial-gwas-workshop') }],
   },
   {

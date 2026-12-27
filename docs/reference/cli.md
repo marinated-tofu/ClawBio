@@ -24,7 +24,7 @@ clawbio publish skills/<skill-name>/
 
 ### PharmGx Reporter
 
-Pharmacogenomics report from 23andMe, AncestryDNA, or VCF data. CPIC guideline-backed drug-gene interactions.
+Pharmacogenomics report from 23andMe or AncestryDNA data. Drug-gene interactions from CPIC guidelines where they exist.
 
 ```bash
 python3 skills/pharmgx-reporter/pharmgx_reporter.py \
@@ -37,7 +37,7 @@ python3 skills/pharmgx-reporter/pharmgx_reporter.py \
 
 ### Equity Scorer (HEIM)
 
-Health Equity Impact Metric for genomic datasets.
+Health Equity Index for Minorities, computed for genomic datasets.
 
 ```bash
 python3 skills/equity-scorer/equity_scorer.py \
@@ -56,15 +56,15 @@ python3 skills/equity-scorer/equity_scorer.py \
 
 ### NutriGx Advisor
 
-Personalised nutrition report from genetic data. 40+ nutritionally-relevant SNPs.
+Personalised nutrition report from genetic data. 28 nutritionally-relevant SNPs.
 
 ```bash
-python3 skills/nutrigx_advisor/nutrigx_advisor.py \
+python3 skills/nutrigx/nutrigx.py \
   --input <patient_file> --output <report_dir>
 
 # Demo
-python3 skills/nutrigx_advisor/nutrigx_advisor.py \
-  --input skills/nutrigx_advisor/synthetic_patient.txt --output /tmp/nutrigx_demo
+python3 skills/nutrigx/nutrigx.py \
+  --input skills/nutrigx/tests/synthetic_patient.csv --output /tmp/nutrigx_demo
 ```
 
 ### scRNA Orchestrator
@@ -129,7 +129,7 @@ python3 skills/gwas-prs/gwas_prs.py --demo --output /tmp/prs_demo
 
 ### GWAS Lookup
 
-Federated variant query across 9 genomic databases.
+Federated variant query across 8 genomic databases.
 
 ```bash
 python3 skills/gwas-lookup/gwas_lookup.py \
