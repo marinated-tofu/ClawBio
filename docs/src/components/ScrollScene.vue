@@ -1,17 +1,12 @@
 <script setup lang="ts">
-// A picture that stays put while its story scrolls past: each step has its words and, if it wants,
-// a number, and the picture is told which step is being read. The steps say everything
-// the picture shows, so a screen reader hears only them. All words come from the page's Markdown.
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import DrugRule from './DrugRule.vue'
 import NotebookField from './NotebookField.vue'
 import type { Rule } from './DrugRule.vue'
 
 interface Step {
-  /** A large number or a few words. */
   figure: string
   text: string
-  /** A small line of its own. */
   note?: string
 }
 
@@ -27,7 +22,6 @@ const step = ref(0)
 let watching: IntersectionObserver | undefined
 
 onMounted(() => {
-  // A step is being read while it crosses a line two thirds of the way down the window.
   watching = new IntersectionObserver(
     (entries) => {
       for (const { isIntersecting, target } of entries) {
@@ -55,7 +49,6 @@ onBeforeUnmount(() => {
     </div>
     <ol>
       <li v-for="(s, i) in steps" :key="s.figure" ref="items" :class="{ on: i === step }">
-        <!-- A number begins its sentence; words are a heading over theirs. -->
         <p v-if="/^\d/u.test(s.figure)">
           <span class="figure number">{{ s.figure }}</span> {{ s.text }}
         </p>
@@ -137,9 +130,7 @@ onBeforeUnmount(() => {
   color: var(--cb-text-muted);
 }
 
-/* On a phone, where the top bar scrolls away, the picture stays at the top and the words pass below it. */
 @media (width <= 768px) {
-  /* the picture stands on its band's own colour */
   .scene,
   .stage,
   .stage::after {
@@ -158,7 +149,6 @@ onBeforeUnmount(() => {
     padding-block: var(--cb-space-16);
   }
 
-  /* The words fade out under the picture instead of being cut off. */
   .stage::after {
     content: '';
     position: absolute;

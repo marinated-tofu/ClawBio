@@ -1,28 +1,3 @@
-// Consistency check (`npm run test:consistency`, after `npm run build`). One rule per kind of
-// thing, across every built page of the one site (.output: root pages and docs). Each rule
-// below names what it enforces; checks/consistency-waivers.json lists the findings a rule may still
-// have, each with its owner and reason (a waiver that matches nothing fails, so waivers cannot go
-// stale). The static decks (public/docs/presentations/**) are not pages and are not
-// checked, beyond the links to them.
-//
-//   links          a link to another website opens in a new tab (target=_blank, rel noopener or
-//                  noreferrer); a link within the site stays in the same tab, except a slide deck,
-//                  which always opens full screen in a new tab.
-//   chat           one chat link: the Slack invite the shared footer uses; no Discord invites.
-//   headings       one H1 per page; the <title> is "<H1> | ClawBio"; no emoji in headings except the 🦖 mark; headings in sentence case.
-//   dates          one date format in prose: "26 Jul 2026".
-//   spelling       British spelling in prose (colour, analyse, licence, catalogue...); code,
-//                  identifiers and file names are not prose and are never checked.
-//   names          product names keep their casing: ClawBio, OpenClaw, GitHub.
-//   counts         the skill count in prose is the catalogue's.
-//   python         a "Python 3.x or newer" requirement in prose matches pyproject.toml.
-//   images         every content image has alt text, a width and a height.
-//   emoji          no emoji in menus, the footer or buttons, except the 🦖 mark.
-//   chrome         every page but the landing page, the Events, Benchmarks and community pages and the decks has the sidebar;
-//                  root pages use the shared footer only.
-//   lang           a page whose prose is Spanish says so (<html lang="es">).
-//   descriptions   every page has its own meta description.
-//   nav-labels     a sidebar label is the title (H1) of the page it opens.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -40,11 +15,8 @@ interface Finding {
   readonly detail: string
 }
 interface Waiver {
-  /** The rule, or several as an alternation (links|buttons). */
   readonly rule: string
-  /** A regular expression over the page path (relative to the build). */
   readonly page: string
-  /** A regular expression over the finding's detail; omitted, every finding of the rule on the page. */
   readonly detail?: string
   readonly owner: string
   readonly reason: string
@@ -61,9 +33,6 @@ const waivers = (
   }),
 )
 
-// ---------------------------------------------------------------- word lists
-
-/** Product names and their one casing. */
 const NAMES: readonly [RegExp, string][] = [
   [/\b(?:CLAWBIO|Clawbio|clawBio|ClawBIO)\b(?![-_])/gu, 'ClawBio'],
   [/\b(?:OPENCLAW|Openclaw|openClaw)\b/gu, 'OpenClaw'],
@@ -72,7 +41,6 @@ const NAMES: readonly [RegExp, string][] = [
 
 const MONTHS =
   'January|February|March|April|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec'
-/** Date formats other than "26 Jul 2026" (full month names, US order, ISO dates in prose). */
 const OTHER_DATES: readonly RegExp[] = [
   /\b\d{1,2}(?:st|nd|rd|th)? (?:January|February|March|April|June|July|August|September|October|November|December) \d{4}\b/gu,
   new RegExp(String.raw`\b(?:${MONTHS})\.? \d{1,2}(?:st|nd|rd|th)?,? \d{4}\b`, 'gu'),
@@ -80,13 +48,8 @@ const OTHER_DATES: readonly RegExp[] = [
   /\b\d{1,2}(?:st|nd|rd|th) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/gu,
 ]
 
-/** Emoji other than the 🦖 mark. */
 const EMOJI = /(?!🦖)\p{Extended_Pictographic}/gu
 
-/**
- * Words that keep their capital in a sentence-case heading: proper nouns, acronyms (any word with
- * two capitals or a digit is kept anyway), languages, places, products and databases.
- */
 const PROPER = new Set(
   `ClawBio OpenClaw GitHub Claude Code Codex Cursor Gemini OpenAI Anthropic Python R Docker
   Google Colab Slack Discord Telegram WhatsApp Linux Windows Mac Ubuntu Conda Bioconda Jupyter
@@ -104,9 +67,7 @@ const PROPER = new Set(
   Haiju Yingcai Londonomics Ideathon Away Day SCGG SGDP DRI QMUL PHURI QBB WCPG IDEA INFLAMomx`.split(/\s+/u),
 )
 
-/** Names of several words that keep their capitals (products, institutions, standards). */
 const PHRASES: readonly string[] = [
-  // Skill names are the skills' own names.
   ...skills.map((s) => s.title).filter((t) => t.includes(' ')),
   'Agent Package Manager',
   'BioNeMo Research Agent',
@@ -138,8 +99,6 @@ const PHRASES: readonly string[] = [
   'scRNA Orchestrator',
 ]
 
-// ---------------------------------------------------------------- page helpers
-
 // A fresh window every few pages keeps memory flat (a window holds on to the documents it parsed):
 // at 25 pages a window the check came within a few MB of its 1 GB heap.
 const PAGES_PER_WINDOW = 10
@@ -163,7 +122,6 @@ const norm = (s: string): string =>
     .replaceAll(/[\u200B\u2060]/gu, '')
     .replaceAll(/\s+/gu, ' ')
     .trim()
-/** Two or more capitalised common words after the first. */
 function isTitleCase(heading: string): boolean {
   let plain = heading.replaceAll(EMOJI, '')
   for (const phrase of [...PHRASES].toSorted((a, b) => b.length - a.length)) {
@@ -172,7 +130,6 @@ function isTitleCase(heading: string): boolean {
   return capitalWords(plain, PROPER).length >= 2
 }
 
-/** A heading's own text, without its permalink. */
 function headingText(h: El): string {
   const c = h.cloneNode(true)
   for (const a of c.querySelectorAll('.anchor, .badge, .big, .sr-only')) {
@@ -180,13 +137,11 @@ function headingText(h: El): string {
   }
   return norm(c.textContent)
 }
-/** Prose text of an element: code, keyboard keys, scripts and SVG left out. */
 function prose(root: El): string {
   const c = root.cloneNode(true)
   for (const x of c.querySelectorAll('code, kbd, script, style, svg, .anchor, .code-block')) {
     x.remove()
   }
-  // Table cells, list items and blocks are separate words: join the text nodes with spaces.
   const parts: string[] = []
   const textOf = (n: Node): void => {
     if (n.nodeType === 3) {
@@ -197,7 +152,6 @@ function prose(root: El): string {
     }
   }
   textOf(c as unknown as Node)
-  // Link targets and file names are not prose either.
   return norm(parts.join(' ').replaceAll(/\S+\.(?:json|md|py|yaml|yml|ts|mts|csv|tsv|html)\b/gu, ' '))
 }
 
@@ -208,8 +162,6 @@ const chromeSeen = new Set<string>()
 const add = (rule: string, page: string, detail: string): void => {
   findings.push({ rule, page, detail })
 }
-/** The top bar, sidebar, phone menu and footer are the same on every page: each finding once. */
-// The previous/next links under a page follow the sidebar, so they count as shared too.
 const CHROME = 'header.top, #menu, .sidebar, #sections, .page-bar, footer[aria-label="Site"], nav[aria-label="Pager"]'
 const addChrome = (rule: string, detail: string): void => {
   if (!chromeSeen.has(rule + detail)) {
@@ -217,13 +169,10 @@ const addChrome = (rule: string, detail: string): void => {
     add(rule, '(shared top bar, sidebar or footer)', detail)
   }
 }
-/** The slide decks: each opens full screen in a new tab. */
 const DECK = /^\/(?:workshop-(?:gwas-)?slides|docs\/presentations)\//u
-/** The one Slack link: the workspace invite the shared footer uses. */
 const SLACK = 'https://join.slack.com/t/clawbioworkspace/shared_invite/'
 const descriptions = new Map<string, string[]>()
 const h1ByUrl = new Map<string, string>()
-/** Each sidebar link once (by label and URL), with the first page it was seen on: every docs page repeats its sidebar. */
 const sidebarLinks = new Map<string, { page: string; text: string; url: string }>()
 
 const urlOf = (page: string): string =>
@@ -233,11 +182,8 @@ for (const { page, html } of pages) {
   const doc = await parse(html)
   const isDocs = page.startsWith('docs/')
   const content = doc.querySelector('main')
-  // A skill's pages render its own files (SKILL.md, references, examples): text written for agents,
-  // kept as the skill's authors wrote it (the tone guide does not apply to skills).
   const isSkillPage = page.startsWith('docs/skills/') && page !== 'docs/skills/index.html'
 
-  // Links
   const links = [...doc.querySelectorAll('a[href]')]
   for (const a of links.filter((l) => !/^(?:mailto|tel|javascript):|^#/u.test(l.getAttribute('href') ?? ''))) {
     const href = a.getAttribute('href') ?? ''
@@ -279,7 +225,6 @@ for (const { page, html } of pages) {
     }
   }
 
-  // Headings
   const h1s = [...doc.querySelectorAll('h1')]
   const title = norm(doc.querySelector('title')?.textContent ?? '')
   if (h1s.length !== 1) {
@@ -302,7 +247,6 @@ for (const { page, html } of pages) {
       }
     }
   }
-  // UI text (menus, footer, buttons) carries no emoji but the 🦖 mark.
   for (const el of doc.querySelectorAll(CHROME)) {
     const emoji = el.textContent.match(EMOJI)
     if (emoji !== null) {
@@ -316,7 +260,6 @@ for (const { page, html } of pages) {
     }
   }
 
-  // Prose: dates, spelling, names, counts, Python, language
   if (content !== null) {
     const text = prose(content)
     const historical = /^docs\/(?:presentations|reports|community\/changelog|releases)|^releases\//u.test(page)
@@ -359,7 +302,6 @@ for (const { page, html } of pages) {
       add('lang', page, `Spanish prose but lang="${lang}"`)
     }
 
-    // Images
     for (const img of content.querySelectorAll('img')) {
       const src = img.getAttribute('src') ?? ''
       if (!img.hasAttribute('alt')) {
@@ -369,12 +311,10 @@ for (const { page, html } of pages) {
         add('images', page, `no width/height: ${src}`)
       }
     }
-    // Own footer on a root page
     if (!isDocs && content.querySelector('footer:not(.page-end)') !== null) {
       add('chrome', page, 'the page has its own footer (use the shared one)')
     }
   }
-  // Every page has the sidebar, except the Events, Benchmarks and community pages (full-width bands), the landing page and the two workshop decks (full-screen slides).
   if (
     !/^(?:index|(?:benchmarks|events|docs\/community)\/index|workshop-(?:gwas-)?slides\/index)\.html$/u.test(page) &&
     doc.querySelector('.sidebar') === null
@@ -394,7 +334,6 @@ for (const [description, list] of descriptions) {
 }
 for (const { page, text, url } of sidebarLinks.values()) {
   const h1 = h1ByUrl.get(url.replace(/\.html$/u, '')) ?? h1ByUrl.get(`${url.replace(/\/$/u, '')}/`)
-  // A label may add the page's count, as "Skill Library (112)".
   if (
     h1 !== undefined &&
     !/^https?:/u.test(url) &&
@@ -403,8 +342,6 @@ for (const { page, text, url } of sidebarLinks.values()) {
     add('nav-labels', page, `"${text}" opens "${h1}" (${url})`)
   }
 }
-
-// ---------------------------------------------------------------- waivers and report
 
 const open: Finding[] = []
 for (const f of findings) {
@@ -432,7 +369,6 @@ const report = writeReport('consistency.json', {
   pages: pages.length,
   rules: Object.fromEntries(byRule),
   open,
-  // Every finding, waived or not, so each owner has the full list of theirs.
   findings,
   waived: waivers.map(({ rule, page, detail, owner, reason, used }) => ({ rule, page, detail, owner, reason, used })),
 })

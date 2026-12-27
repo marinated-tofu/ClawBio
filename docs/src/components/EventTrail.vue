@@ -1,9 +1,4 @@
 <script setup lang="ts">
-// A year of events as a walk: a rex crosses a dotted map from one city to the next, with a card
-// for the event it stands at. The map stays on the screen while the page scrolls through the year;
-// or choose an event, or play the year from its start. In London the map moves close, and the rex
-// walks from one part of the city to another. At an event without a place, which was online, it
-// paces up and down. All words come from the page's Markdown.
 import { computed, useTemplateRef } from 'vue'
 import PixelRex from './PixelRex.vue'
 import TrailMap from './TrailMap.vue'
@@ -14,19 +9,14 @@ import type { CityName } from './community/map.ts'
 import { useYear } from './community/use-year.ts'
 
 export interface Stop {
-  /** "19 Mar" */
   date: string
-  /** The event's name on its button. */
   short: string
   title: string
   venue: string
   text: string
   place?: CityName
-  /** Which part of London. */
   spot?: SpotName
-  /** A number worth its own line. */
   figure?: string
-  /** A site path, 800 by 450. */
   image?: string
   links: readonly Link[]
 }
@@ -95,7 +85,6 @@ const where = computed(() => ({ city: stop.value.place, spot: stop.value.spot })
         <rect :width="passed * 100" height="1" />
       </svg>
     </div>
-    <!-- The scrolling each event takes while the map stays put. -->
     <div v-for="s in stops" :key="s.short" class="share" aria-hidden="true" />
   </div>
 </template>

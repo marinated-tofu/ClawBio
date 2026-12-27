@@ -1,5 +1,3 @@
-// Joins the events from Luma (data/luma-events.ts) with what the Events page's front matter
-// adds to them: a poster, guests, slides and recordings.
 import type { LumaData, LumaEvent } from '../../data/luma.ts'
 import { DINOS } from './dinos.ts'
 import type { DinoName } from './dinos.ts'
@@ -8,7 +6,6 @@ import type { EventLink, ListedEvent, NextEvent, PastEvent, TicketLabels, WallLa
 const INKS = ['bright', 'pale', 'deep', 'plain'] as const
 const slugOf = (l: EventLink): string => l.href.replace(/^https:\/\/luma\.com\//u, '')
 
-/** The card of an event nobody has written about yet: its city and a dinosaur, the same at every build. */
 function plainCard(e: LumaEvent, labels: WallLabels): PastEvent {
   const names = Object.keys(DINOS).filter((name): name is DinoName => name in DINOS)
   const pick = Array.from(e.slug, (c) => c.codePointAt(0) ?? 0).reduce((a, b) => a + b, 0)
@@ -28,7 +25,6 @@ function plainCard(e: LumaEvent, labels: WallLabels): PastEvent {
   }
 }
 
-/** The past events, newest first: Luma's, with the page's additions, and the page's own. */
 export function wallEvents(listed: readonly ListedEvent[], luma: LumaData, labels: WallLabels): PastEvent[] {
   const past = new Map(luma.past.map((e) => [e.slug, e]))
   const written = listed.flatMap(({ luma: slug, starts, ...own }) => {
@@ -36,7 +32,6 @@ export function wallEvents(listed: readonly ListedEvent[], luma: LumaData, label
       return [{ starts: starts ?? '', card: { kind: '', date: '', title: '', poster: {}, links: [], ...own } }]
     }
     const e = past.get(slug)
-    // Still to come, or made private on Luma: no card. tests/unit/luma.test.ts catches a mistyped slug.
     return e === undefined
       ? []
       : [
@@ -50,7 +45,6 @@ export function wallEvents(listed: readonly ListedEvent[], luma: LumaData, label
           },
         ]
   })
-  // A second Luma page of a listed event (its online stream) is one of its links, not a card.
   const covered = new Set(listed.flatMap((e) => [e.luma, ...(e.links ?? []).map((l) => slugOf(l))]))
   const fresh = luma.past
     .filter((e) => !covered.has(e.slug))
@@ -58,7 +52,6 @@ export function wallEvents(listed: readonly ListedEvent[], luma: LumaData, label
   return [...written, ...fresh].toSorted((a, b) => Date.parse(b.starts) - Date.parse(a.starts)).map(({ card }) => card)
 }
 
-/** The band under the first screen: the next event's ticket, or `closed` when none is coming. */
 export function nextEvent(luma: LumaData, closed: NextEvent, labels: TicketLabels): NextEvent {
   const [e] = luma.upcoming
   if (e === undefined) {

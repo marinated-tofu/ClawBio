@@ -1,4 +1,3 @@
-// Shared helpers for the end-to-end accessibility specs.
 /* oxlint-disable unicorn/consistent-function-scoping -- page.evaluate ships only the source of the function it is given, so its helpers stay inside */
 import type { Page } from '@playwright/test'
 import { BASE } from '../lib.ts'
@@ -6,25 +5,17 @@ import { BASE } from '../lib.ts'
 export { BASE as ROOT } from '../lib.ts'
 export const DOCS = `${BASE}docs/`
 
-/** What the focused element looks like to a keyboard user. */
 interface FocusStop {
-  /** A short description: tag, id or class, and accessible text. */
   label: string
-  /** Shows a focus indicator: an outline, a box-shadow ring or a border/background change. */
   indicator: boolean
-  /** At least one of its centre and corners is the topmost element (WCAG 2.4.11, not entirely obscured). */
   unobscured: boolean
-  /** Has a non-zero rendered size. */
   rendered: boolean
-  /** Is the <body> (focus left the page's controls). */
   body: boolean
 }
 
-/** Press Tab and describe the newly focused element. */
 export async function tab(page: Page, key: 'Tab' | 'Shift+Tab' = 'Tab'): Promise<FocusStop> {
   await page.keyboard.press(key)
   const stop = await page.evaluate(async () => {
-    // Let a smooth scroll to the focused element finish: three frames without movement.
     await new Promise<void>((resolve) => {
       let last = Number.NaN
       let still = 0
@@ -39,11 +30,11 @@ export async function tab(page: Page, key: 'Tab' | 'Shift+Tab' = 'Tab'): Promise
       }
       requestAnimationFrame(frame)
     })
-    // Media elements with controls: focus goes to the browser's own controls, which draw their ring.
+    const focusIsOnABrowserControlIn = (el: Element): boolean => el.matches('video[controls]:not(:focus)')
     const hasRing = (el: Element): boolean => {
       const s = getComputedStyle(el)
       return [
-        el.matches('video[controls], audio[controls]'),
+        focusIsOnABrowserControlIn(el),
         s.outlineStyle !== 'none' && s.outlineWidth !== '0px',
         s.boxShadow !== 'none' && s.boxShadow !== '',
         s.textDecorationLine.includes('underline'),
@@ -76,13 +67,11 @@ export async function tab(page: Page, key: 'Tab' | 'Shift+Tab' = 'Tab'): Promise
   return stop
 }
 
-/** True when the document scrolls sideways at the current viewport width. */
 export async function overflows(page: Page): Promise<boolean> {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
   return wide
 }
 
-/** Wait for web fonts, so layout is final, and for the parts that start with the page, so they take a click. */
 export async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready

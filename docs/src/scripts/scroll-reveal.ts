@@ -1,31 +1,18 @@
-// The landing-style pages' scroll animation: each heading, paragraph, card and row rises into place
-// as the reader reaches it. The design system's motion rules set the numbers: 400 ms for a reveal, at
-// most 12 px of movement, 40 ms between items and one easing curve (--cb-ease-standard).
-//
-// The page is complete without it. A part is hidden only while it waits just below the window, so
-// what is on the screen at the start, a page without scripts and everything further down stay visible.
-// Under reduced motion nothing happens at all.
-
 import { calm } from './dom.ts'
 
 const PARTS = '.cb-section > *'
-/** Lists of items that come in one by one. */
 const LISTS = '.cards, .same-answer, ul:not(.crowd), .features'
 const ITEMS = '.cards > *, .same-answer tr, ul > li, .features > *'
-/** Parts that move on their own as the page scrolls, or stay put while it does. */
 const OWN = '.scene, .trail, .herd, .race, .hatch, .crowd, .data-list'
 
 const RISE = { opacity: [0, 1], translate: ['0 12px', '0 0'] }
 const TIMING = { duration: 400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' } as const
 const STAGGER_MS = 40
-/** The longest wait of a group's last item, in items. */
 const MOST = 8
 
-/** The things that come in on their own: a list's items, else the part itself. */
 function pieces(root: ParentNode): Element[] {
   const found: Element[] = []
   for (const child of root.querySelectorAll(PARTS)) {
-    // Astro wraps a component in an element without a box of its own.
     const part = child.matches('astro-island') ? (child.firstElementChild ?? child) : child
     if (part.matches(LISTS)) {
       found.push(...part.querySelectorAll(ITEMS))
@@ -36,7 +23,6 @@ function pieces(root: ParentNode): Element[] {
   return found
 }
 
-/** Starts the reveals under `root` (none, under reduced motion). */
 export function revealOnScroll(root: ParentNode): void {
   if (calm()) {
     return
@@ -61,7 +47,6 @@ export function revealOnScroll(root: ParentNode): void {
       for (const { isIntersecting, boundingClientRect, target } of entries) {
         if (isIntersecting) {
           near.unobserve(target)
-          // Already on the screen, or passed: it stays as it is.
           if (boundingClientRect.top >= innerHeight) {
             const run = target.animate(RISE, TIMING)
             run.pause()
@@ -73,7 +58,6 @@ export function revealOnScroll(root: ParentNode): void {
     },
     { rootMargin: '0px 0px 50%' },
   )
-  // The keyboard can reach a part at the window's very edge, and paper has no scrolling.
   document.addEventListener('focusin', ({ target }) => {
     for (const [part, run] of waiting) {
       if (target instanceof Node && part.contains(target)) {

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// A cell of DataList's table: the item's name as the row's heading, its badge, its tags or its text.
 import TagList from './TagList.vue'
 import { withBase } from './links.ts'
 import type { ListColumn, ListItem } from './data-list.ts'

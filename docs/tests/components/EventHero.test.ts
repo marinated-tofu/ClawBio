@@ -1,4 +1,3 @@
-// Component test for EventHero: the Events page's first screen and its "next event" band.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import EventHero from '../../src/components/EventHero.vue'

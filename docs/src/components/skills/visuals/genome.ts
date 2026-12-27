@@ -1,4 +1,3 @@
-// The demos' pictures of genomes, tissues, cells and proteins.
 import type { VNode } from 'vue'
 import { h } from 'vue'
 import { appear, axes, box, clamp, dot, ease, group, line, stagger, text, times, upright } from '../draw.ts'
@@ -104,7 +103,6 @@ const mr: Visual<object> = (p, _settings, random) => {
   ]
 }
 
-/** The usual colours of linkage with the lead variant, strongest first. */
 function linkage(r2: number): string {
   const steps: readonly (readonly [number, string])[] = [
     [0.8, 'danger'],
@@ -132,7 +130,6 @@ const ld: Visual<object> = (p, _settings, random) => [
   ]),
 ]
 
-/** One of the two signals beside each other: `words`, `y` down, its peak `tall`. */
 const locusPanel = (p: number, random: () => number, y: number, words: string, tall: number): VNode[] => [
   box(360, y, 230, 130, 'surface'),
   text(370, y + 20, words, 'ink-muted', 'start', 11),
@@ -159,7 +156,6 @@ const locus: Visual<object> = (p, _settings, random) => [
 
 const stretchTone = (kind: string): string => (kind === 'd' || kind === 'b' ? 'warn' : 'accent')
 
-/** Stretches of a genome: `[from, to, kind]`, on a line `len` long. */
 const tracks: Visual<{
   len: number
   feats: [number, number, string][]

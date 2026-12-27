@@ -1,4 +1,3 @@
-// Component test for DataTable: DataList's table, on its own.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import DataTable from '../../src/components/DataTable.vue'

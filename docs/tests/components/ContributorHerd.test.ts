@@ -1,4 +1,3 @@
-// Component test for ContributorHerd: the pen of pixel rexes, one per contributor.
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import type { Mock } from 'vitest'
@@ -34,9 +33,7 @@ const drop = async (w: VueWrapper, times = 1): Promise<void> => {
     await w.findAll('.buttons button')[1]?.trigger('click')
   }
 }
-/** The snacks in the pen: all but the two drawings they are copied from. */
 const snacks = (w: VueWrapper): Element[] => [...(w.element as Element).querySelectorAll('.snack:not([hidden])')]
-/** A stand-in for the canvas's brush, which happy-dom lacks: its fillRect. */
 const canvas = (): Mock => {
   const fillRect = vi.fn<() => void>()
   const brush = {
@@ -134,7 +131,6 @@ describe('contributor herd', () => {
     await drop(w)
     const [snack] = snacks(w)
 
-    // Above the pen's top edge, then on its way down.
     expect(snack?.getAttribute('style')).toMatch(/, -\d/u)
 
     const start = snack?.getAttribute('style')
@@ -208,7 +204,6 @@ describe('dna snacks', () => {
     await w.get('.ground').trigger('click', { clientX: 500, clientY: 350 })
 
     expect(snacks(w)).toHaveLength(7)
-    // A snack laid on the ground stays where it was clicked.
     expect(snacks(w)[5]?.getAttribute('style')).toContain('translate(290.5px, 65.0px)')
 
     page.run(150)
@@ -231,12 +226,10 @@ describe('dna snacks', () => {
     page.show(true)
     await drop(w, 13)
 
-    // More snacks than drops: the rain gets heavier.
     expect(snacks(w).length).toBeGreaterThan(13)
 
     page.run(50)
 
-    // Not yet hot enough for the helix.
     expect(drawn).not.toHaveBeenCalled()
 
     await drop(w, 20)
@@ -244,7 +237,6 @@ describe('dna snacks', () => {
 
     expect(drawn.mock.calls.length).toBeGreaterThan(0)
 
-    // It fades if the visitor stops.
     page.run(200_000)
     drawn.mockClear()
     page.run(500)
@@ -255,7 +247,6 @@ describe('dna snacks', () => {
     await drop(w, 40)
     page.run(1000)
     page.resize()
-    // Nothing drops while it coils and beats; then there is a piece for every rex.
     await drop(w)
     page.run(1450)
     await nextTick()

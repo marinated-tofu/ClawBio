@@ -1,4 +1,3 @@
-// Component test for ContributorRace: the top contributors' race, each stopping at their commits.
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ContributorRace from '../../src/components/ContributorRace.vue'

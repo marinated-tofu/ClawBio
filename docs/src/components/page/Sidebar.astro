@@ -1,5 +1,4 @@
 ---
-// The pages of the section that the page is in. In a narrow window scripts/page.ts shows them in the dialog.
 import Chevron from '../../icons/chevron.svg'
 import { pageAt } from '../../data/pages.ts'
 import { skills } from '../../data/skills.ts'
@@ -112,7 +111,6 @@ const alone = section.groups.filter(
     color: var(--cb-text);
   }
 
-  /* bolder than its neighbours: colour alone would not show which page this is (WCAG 1.4.1) */
   a[aria-current] {
     font-weight: var(--cb-weight-bold);
     color: var(--cb-accent);

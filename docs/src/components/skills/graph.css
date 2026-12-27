@@ -1,5 +1,3 @@
-/* The skill graph (SkillGraph.vue): its buttons beside the list's count, the dots under them and the
-   chosen skill's card. The list's grid places the parts. */
 .bar {
   display: flex;
   gap: var(--cb-space-8);

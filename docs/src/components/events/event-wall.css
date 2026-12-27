@@ -1,4 +1,3 @@
-/* EventWall.vue's two special cards (the newest event, the calendar) and its smaller screens. */
 .event-wall .big {
   grid-row: span 2;
   grid-column: span 2;
@@ -52,7 +51,6 @@
   color: var(--cb-accent-soft);
 }
 
-/* inside the card, which cuts off a ring around it */
 .event-wall li a:focus-visible {
   outline-offset: calc(-1 * var(--cb-border-width-3));
 }

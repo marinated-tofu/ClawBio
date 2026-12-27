@@ -1,4 +1,3 @@
-// Component test for DataList: the site's one searchable list (skill catalog cards, leaderboard table).
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

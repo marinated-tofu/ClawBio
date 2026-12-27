@@ -1,24 +1,17 @@
-// What the skill demos' pictures (visuals/) are drawn with: SVG shapes as Vue nodes on a 600 by 340
-// sheet. Each picture is a function of its progress (0 to 1), so a demo can play, pause and jump.
-// A shape's class names its colour; SkillDemo.vue's styles give the classes their tokens.
 import { h } from 'vue'
 import type { VNode } from 'vue'
 
 export const HEIGHT = 340
 export const WIDTH = 600
 
-/** A visual: its progress, its settings (skill-demos.json) and repeatable random numbers. */
 export type Visual<Settings> = (progress: number, settings: Settings, random: () => number) => VNode[]
 
 export const clamp = (x: number): number => Math.max(0, Math.min(1, x))
-/** Fast at first, then settling: 0 to 1. */
 export const ease = (x: number): number => 1 - (1 - clamp(x)) ** 3
 
-/** Item `i` of `n`'s own progress when they come in one after another, each taking `span` of the whole. */
 export const stagger = (progress: number, i: number, n: number, span = 0.6): number =>
   ease((progress - (i / n) * (1 - span)) / span)
 
-/** Repeatable random numbers from a word (the skill's name), so a picture is the same on every frame. */
 export function randomFrom(word: string): () => number {
   let s = word.split('').reduce((sum, c) => (sum * 31 + (c.codePointAt(0) ?? 0)) % 2_147_483_647, 7) || 7
   return () => {
@@ -44,12 +37,9 @@ export const line = (x1: number, y1: number, x2: number, y2: number, tone = 'lin
 export const path = (d: string, tone: string, width = 2.5): VNode =>
   h('path', { d, class: tone, 'stroke-width': width, fill: 'none' })
 
-/** Shapes that appear together, coming from `shift` px to the side. They never fade: text halfway
- * through a fade is too faint to read. */
 export const appear = (shown: number, shapes: VNode[], shift = 0): VNode =>
   h('g', { opacity: shown > 0 ? 1 : 0, transform: `translate(${String((1 - shown) * shift)},0)` }, shapes)
 
-/** A label along the vertical axis. */
 export const upright = (words: string): VNode =>
   h(
     'text',
@@ -59,14 +49,11 @@ export const upright = (words: string): VNode =>
 
 export const axes = (x0 = 40, y0 = 300, x1 = 590, y1 = 20): VNode[] => [line(x0, y0, x1, y0), line(x0, y0, x0, y1)]
 
-/** `n` shapes or groups of shapes, one after another. */
 export const times = (n: number, shapes: (i: number) => VNode | VNode[]): VNode[] =>
   Array.from({ length: n }, (_, i) => shapes(i)).flat()
 
-/** One colour a group, in the legend's order. */
 export const group = (i: number): string => `group-${String(i % 6)}`
 
-/** What a verdict's words mean: danger, a warning, or fine. */
 export function verdict(words: string): 'danger' | 'warn' | 'accent' {
   if (/AVOID|ACTIONABLE|FAIL|NO-GO|ABSTAIN|not met|never/iu.test(words)) {
     return 'danger'

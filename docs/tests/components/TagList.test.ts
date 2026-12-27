@@ -1,4 +1,3 @@
-// Component test for TagList: tags as chips.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import TagList from '../../src/components/TagList.vue'

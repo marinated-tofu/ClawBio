@@ -9,7 +9,6 @@ const pages = defineCollection({
   schema: frontMatter,
 })
 
-/** The skills' own files, in the repository's skills/ folder. */
 const skills = defineCollection({
   loader: glob({ base: '../skills', pattern: '*/SKILL.md', generateId: ({ entry }) => entry.replace('/SKILL.md', '') }),
   schema: z.looseObject({ metadata: z.looseObject({ author: z.string().optional() }).optional() }),

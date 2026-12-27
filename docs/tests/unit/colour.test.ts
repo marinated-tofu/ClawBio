@@ -1,4 +1,3 @@
-// Colour maths behind checks/cvd.mts.
 import { describe, expect, it } from 'vitest'
 import {
   contrast,
@@ -14,8 +13,7 @@ import {
   toLab,
 } from '../../checks/colour.ts'
 
-describe('cIEDE2000', () => {
-  // Sharma, Wu & Dalal (2005), table 1.
+describe('cIEDE2000, for the pairs of Sharma, Wu and Dalal (2005), table 1', () => {
   it.each([
     [[50, 2.6772, -79.7751], [50, 0, -82.7485], 2.0425],
     [[50, 0, 0], [50, -1, 2], 2.3669],

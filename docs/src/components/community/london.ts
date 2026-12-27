@@ -1,5 +1,3 @@
-// London close up, for the events held there (EventTrail.vue): the city as dots with the Thames left
-// out, on the world map's grid (map.ts), 62 to a kilometre, and the places ClawBio has met at.
 import { dotted } from './map.ts'
 import type { City } from './map.ts'
 
@@ -57,7 +55,6 @@ export const londonPath = dotted(LAND)
 
 export type SpotName = 'Imperial' | 'Westminster' | "King's" | 'UCL'
 
-/** UCL stands half a kilometre too far east, so that the rex at Westminster does not cover it. */
 export const SPOTS: Readonly<Record<SpotName, City>> = {
   Imperial: { x: 200, y: 121, dx: 0, dy: 36, anchor: 'middle' },
   Westminster: { x: 562, y: 92, dx: -14, dy: 14, anchor: 'end' },

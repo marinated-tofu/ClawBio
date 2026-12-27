@@ -1,5 +1,3 @@
-// The rules of the output checks that read text: checks/old-text.ts (test:parity) and checks/prose.ts
-// (test:consistency).
 import { describe, expect, it } from 'vitest'
 import { key, markdownText, sentences, verbatim, visibleText } from '../../checks/old-text.ts'
 import { americanWords, capitalWords } from '../../checks/prose.ts'

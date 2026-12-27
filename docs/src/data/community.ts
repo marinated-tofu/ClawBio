@@ -1,5 +1,3 @@
-// The words and links of the community page's drawings (community/index.mdx): the year's events, the crowd in Doha,
-// workshops, what people built, the people, and the egg.
 import { DINOS } from '../components/community/dinos.ts'
 
 const deck = (name: string): string => `/docs/presentations/${name}/index.html`

@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// A skill's example run as a chat with an agent: someone calls the skill, its steps run, and its
-// result draws itself (skills/visuals/). It plays, pauses and moves to any point. The run comes from
-// the page's front matter, its words from demo-words.json.
 import { computed, useId, useTemplateRef } from 'vue'
 import type { VNode } from 'vue'
 import { fill } from './links.ts'
@@ -35,7 +32,6 @@ const { demo, name, words } = defineProps<{
   >
 }>()
 
-/** The slider goes by the title above the run. */
 const titleId = useId()
 const stage = useTemplateRef<HTMLElement>('stage')
 const steps = computed(() => [`${words.load} ${name}`, `${words.read} ${demo.file}`, ...demo.steps])

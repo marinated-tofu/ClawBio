@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// The landing page's first screen: its Markdown (the headline and the links) over the helix, with a
-// box that types out what someone might ask and names the skill that answers. The box is an
-// illustration, not a form: its one button, from the page, copies the prompt that sets ClawBio up.
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { fill } from './links.ts'
 import { startHelix } from './home/helix.ts'
@@ -25,13 +22,13 @@ const { example, typed, answered, turn } = useTyping(() => examples)
 const where = computed(() => fill(labels.where, { agent: agents[turn.value % agents.length] ?? '' }))
 let stop: (() => void) | null = null
 let timer: ReturnType<typeof setTimeout> | undefined
+const afterStart = (run: () => void): ReturnType<typeof setTimeout> => setTimeout(run, 0)
 onMounted(() => {
-  // After the page has started, not as part of it: a slow phone answers a tap sooner.
-  timer = setTimeout(() => {
+  timer = afterStart(() => {
     if (canvas.value && stage.value) {
       stop = startHelix(canvas.value, stage.value)
     }
-  }, 0)
+  })
 })
 onBeforeUnmount(() => {
   clearTimeout(timer)
@@ -98,7 +95,6 @@ canvas {
   text-align: center;
 }
 
-/* the links: one row, and a line of text under it */
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -182,7 +178,6 @@ canvas {
   }
 }
 
-/* room for two lines each, so nothing below moves */
 @media (width <= 768px) {
   .ask .typed {
     min-height: calc(5 * var(--cb-space-16));

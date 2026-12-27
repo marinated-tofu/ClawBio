@@ -1,4 +1,3 @@
-// The Astro components of the design system and the decks: what each writes for what it is given.
 import { describe, expect, it } from 'vitest'
 import { attributes, render, texts } from './render.ts'
 import Slide from '../../src/components/deck/Slide.astro'

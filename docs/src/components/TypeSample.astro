@@ -1,14 +1,10 @@
 ---
-// A line of text in one style of the type scale. It is drawn (SVG), so it can take any size, and it
-// shrinks to fit a phone instead of wrapping.
 interface Props {
   text: string
-  /** Its style; `tracking` is the letter spacing in em. */
   type: { face: 'heading' | 'body'; size: number; weight: number; tracking: number }
 }
 const { text, type } = Astro.props
 
-/** How wide a letter is and how high a line is, against its size. */
 const LETTER = 0.62
 const LINE = 1.3
 const width = Math.ceil(text.length * type.size * (LETTER + type.tracking))

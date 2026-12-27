@@ -1,8 +1,6 @@
-// The scripts that come with one component: the slide decks, a colour to copy and an easing curve.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { forget, get, load, press } from './page.ts'
 
-/** The slide that is shown, as the counter and the slides have it. */
 const at = (): string => {
   const shown = [...document.querySelectorAll('.slide')].findIndex((slide) => slide.classList.contains('active'))
   return `${String(shown + 1)}, ${get('.counter').textContent}`

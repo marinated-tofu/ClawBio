@@ -1,4 +1,3 @@
-// The dinosaurs the Events page draws, as pixel paths on a 4-pixel grid (rex is the logo's).
 interface Dino {
   width: number
   height: number

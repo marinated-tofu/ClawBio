@@ -1,4 +1,3 @@
-// The list's helpers (data-list.ts): a filter's options, a cell's text and the order of the rows.
 import { describe, expect, it } from 'vitest'
 import { cellText, facetValues, filterOptions, sortItems } from '../../src/components/data-list.ts'
 import { fill } from '../../src/components/links.ts'

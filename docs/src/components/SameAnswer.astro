@@ -1,14 +1,8 @@
 ---
-// One DNA file checked twice by the same skill: some of its medicines, with the answer each run gave
-// and whether the two agree. The runs are real (data/replay.json).
 interface Props {
-  /** A medicine, what it is for, and the answer of each run. */
   medicines: readonly { name: string; use: string; first: string; second: string }[]
-  /** `medicine`, `first`, `second`, `match`: the columns; `same`, `differs`: the last one's words. */
   labels: Record<'differs' | 'first' | 'match' | 'medicine' | 'same' | 'second', string>
-  /** What the skill's answers are called here. */
   answers: Record<string, string>
-  /** The result over every medicine, not only those shown. */
   total: string
 }
 const { medicines, labels, answers, total } = Astro.props
@@ -149,7 +143,6 @@ const { medicines, labels, answers, total } = Astro.props
       width: 40%;
     }
 
-    /* the ticks say it without the words */
     .match {
       display: none;
     }

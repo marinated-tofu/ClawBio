@@ -1,16 +1,12 @@
 <script setup lang="ts">
-// How one medicine's rule becomes the same answer from every agent, in three parts that appear one
-// by one: what a gene does to the medicine, the skill's code for it, and what each agent says.
 import { pixelPath } from './home/pixel-art.ts'
 
 export interface Rule {
   medicine: string
-  /** What happens to the medicine: with the gene working, and without. */
   people: readonly { gene: string; result: string; works: boolean }[]
   file: string
   code: readonly string[]
   agents: readonly string[]
-  /** What every agent answers. */
   answer: string
 }
 
@@ -69,7 +65,6 @@ const { rule, step } = defineProps<{
   gap: var(--cb-space-12);
 }
 
-/* the medicine, the gene it meets and what comes of it, left to right */
 .person {
   --ink: var(--cb-danger);
 

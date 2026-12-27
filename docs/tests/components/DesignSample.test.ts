@@ -1,4 +1,3 @@
-// Component test for DesignSample: the buttons, the checked field, the switches and the cards.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import DesignSample from '../../src/components/DesignSample.vue'

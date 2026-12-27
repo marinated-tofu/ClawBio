@@ -1,4 +1,3 @@
-// Component test for HatchRex: an egg, its form, and what the browser remembers.
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

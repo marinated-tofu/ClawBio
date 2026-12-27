@@ -1,4 +1,3 @@
-/* The egg and its form (HatchRex.vue). */
 .hatch {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -103,7 +102,6 @@ fieldset button[aria-pressed='true'] {
   outline-offset: var(--cb-focus-offset);
 }
 
-/* the chosen one has a ring already, so the focus's stands further out */
 fieldset button[aria-pressed='true']:focus-visible {
   outline: var(--cb-focus-width) solid var(--cb-focus);
   outline-offset: var(--cb-space-6);

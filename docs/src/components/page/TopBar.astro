@@ -1,17 +1,15 @@
 ---
-// The top bar: the logo, the search, the sections, dark or light, GitHub and the phone's menu.
 import GitHub from '../../icons/github.svg'
 import Menu from '../../icons/menu.svg'
 import Search from '../../icons/search.svg'
 import { n } from '../../data/site-facts.ts'
-import { sectionOf, sections } from '../../nav.ts'
 import { GITHUB } from '../../site.ts'
 import { NEW_TAB, withBase } from '../links.ts'
 import SearchDialog from './SearchDialog.astro'
+import SectionLinks from './SectionLinks.astro'
 import ThemeSwitch from './ThemeSwitch.astro'
 
 const { address } = Astro.props
-const here = sectionOf(address)
 ---
 
 <header class="top">
@@ -29,15 +27,7 @@ const here = sectionOf(address)
       </span>
     </button>
     <nav aria-label="Main">
-      <ul>
-        {sections.map((section) => (
-          <li>
-            <a class:list={['inset-focus', { here: section === here }]} href={withBase(section.link)}>
-              {section.text}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <SectionLinks address={address} />
     </nav>
     <ThemeSwitch class="switch" />
     <a class="stars" href={GITHUB} rel="noopener" target="_blank">
@@ -60,15 +50,7 @@ const here = sectionOf(address)
     <span class="sr-only">Close the menu</span>
   </button>
   <nav aria-label="All sections">
-    <ul>
-      {sections.map((section) => (
-        <li>
-          <a class:list={['inset-focus', { here: section === here }]} href={withBase(section.link)}>
-            {section.text}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <SectionLinks address={address} />
   </nav>
   <p class="row">
     Dark mode <ThemeSwitch />
@@ -133,7 +115,6 @@ const here = sectionOf(address)
     display: none;
   }
 
-  /* the button's name, where there is room for the picture alone */
   .word {
     position: absolute;
     overflow: hidden;
@@ -149,11 +130,6 @@ const here = sectionOf(address)
     font-size: var(--cb-font-size-20-8);
   }
 
-  .here {
-    color: var(--cb-accent);
-  }
-
-  /* under the bar, whose logo stays in sight */
   dialog {
     width: 100%;
     max-width: none;
@@ -171,7 +147,7 @@ const here = sectionOf(address)
     margin-inline: auto;
   }
 
-  dialog nav a {
+  dialog nav :global(a) {
     display: block;
     padding: var(--cb-space-12) 0;
     border-bottom: var(--cb-border-width) solid var(--cb-border);
@@ -235,12 +211,12 @@ const here = sectionOf(address)
       flex: 1;
     }
 
-    .bar ul {
+    .bar :global(ul) {
       display: flex;
       justify-content: center;
     }
 
-    .bar li a {
+    .bar :global(li a) {
       display: flex;
       align-items: center;
       height: calc(var(--cb-nav-height) - var(--cb-border-width));
@@ -250,15 +226,15 @@ const here = sectionOf(address)
       color: var(--cb-text-body);
     }
 
-    .bar li .here {
+    .bar :global(li .here) {
       text-decoration: underline;
       text-decoration-color: var(--cb-accent);
       text-decoration-thickness: var(--cb-border-width-2);
       text-underline-offset: var(--cb-space-6);
     }
 
-    .bar li a:hover,
-    .bar li .here {
+    .bar :global(li a:hover),
+    .bar :global(li .here) {
       color: var(--cb-text);
     }
 

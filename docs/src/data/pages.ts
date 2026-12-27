@@ -1,5 +1,3 @@
-// Every page of the site with what others say about it: its title in the menus, its description, its
-// Markdown for an agent, and whether a search engine may list it.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { getCollection } from 'astro:content'
@@ -8,21 +6,17 @@ import { DOCS, SITE, addressOf } from '../site.ts'
 import { skills } from './skills.ts'
 
 export interface PageInfo {
-  /** Its address without the base, and the file of its Markdown (/docs/usage.md). */
   readonly address: string
   readonly markdown: string
   readonly title: string
   readonly description: string
-  /** The file that it is written in, in the repository. */
   readonly source: string
   readonly body: string
   readonly search: boolean
 }
 
-/** How the layout shows a page (front-matter.ts). */
 export type PageLook = Partial<Pick<CollectionEntry<'pages'>['data'], 'frame' | 'italic' | 'social'>>
 
-/** The first paragraph as plain text, for a page whose front matter has no description. */
 export function firstParagraph(markdown: string): string {
   const text = markdown.replaceAll(/^(?:```|~~~)[\s\S]*?^(?:```|~~~)/gmu, '')
   const first = text.split(/\n\s*\n/u).find((block) => /^[\p{L}`[*]{1,2}\p{L}/u.test(block)) ?? ''
@@ -30,7 +24,6 @@ export function firstParagraph(markdown: string): string {
   return plain.length > 200 ? `${plain.slice(0, 200).replace(/\s\S*$/u, '')}…` : plain
 }
 
-/** An MDX page as plain Markdown: the files that it shows are put in, and its imports and components go. */
 export function plainMarkdown(body: string, file: string): string {
   const shown = new Map(
     [...body.matchAll(/^import (\w+) from '(.+\.mdx?)'$/gmu)].map(([, name, path = '']) => [
@@ -54,7 +47,6 @@ export function plainMarkdown(body: string, file: string): string {
     .trim()
 }
 
-/** A page as an agent reads it (/docs/usage.md), and as it goes into llms-full.txt. */
 export const markdownOf = ({ markdown, description, body }: PageInfo): string =>
   `---\nurl: ${SITE}${markdown}\ndescription: ${JSON.stringify(description)}\n---\n\n${body}\n`
 
@@ -88,7 +80,6 @@ export const pages: readonly PageInfo[] = [
 
 const byAddress = new Map(pages.map((page) => [page.address, page]))
 
-/** The page at an address; the menus name no other. */
 export function pageAt(address: string): PageInfo {
   const page = byAddress.get(address)
   if (page === undefined) {

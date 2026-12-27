@@ -1,12 +1,7 @@
-// WCAG 1.4.1, asked of every page by IBM Equal Access (rule style_color_misuse): is colour ever the
-// only sign? A link in a sentence is underlined; the chosen one of a set (a tab, the page the reader is
-// on, a pressed button) has a line, a weight, a shape or a mark that the others lack, or is lighter or
-// darker than they are by 3:1 (technique G183).
 /* oxlint-disable unicorn/consistent-function-scoping -- page.evaluate ships only the source of the function it is given, so its helpers stay inside */
 import type { Page } from 'playwright-core'
 import type { Answer } from './a11y-verify.ts'
 
-/** Puts the answer on the page, beside those of a11y-verify.ts. */
 export async function installColourAnswer(page: Page): Promise<void> {
   await page.evaluate(() => {
     const pixel = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })
@@ -34,7 +29,6 @@ export async function installColourAnswer(page: Page): Promise<void> {
         ? ''
         : [st.content, st.width, st.height, st.maskImage, lines(st), clear(st.backgroundColor)].join(' ')
     }
-    /** How an element looks, its colours left out. */
     const looks = (el: Element): string =>
       [el, ...el.querySelectorAll('*')]
         .map((x) => {
@@ -77,7 +71,6 @@ export async function installColourAnswer(page: Page): Promise<void> {
     const plainLink = (a: Element): boolean =>
       seen(a) && inSentence(a) && a.textContent.trim() !== '' && ![a, ...a.querySelectorAll('*')].some((x) => lined(x))
 
-    /** Another one of its set, which is not chosen. */
     const peerOf = (el: Element): Element | undefined => {
       const isPeer = (x: Element): boolean => x.role === el.role && x.classList[0] === el.classList[0]
       let peer: Element | undefined

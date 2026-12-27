@@ -1,4 +1,3 @@
-// Component test for PixelRex: the pixel dinosaur of the herd and the race.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import PixelRex from '../../src/components/PixelRex.vue'

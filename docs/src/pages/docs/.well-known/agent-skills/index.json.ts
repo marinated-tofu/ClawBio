@@ -1,4 +1,3 @@
-// Where agents find the skills (https://agentskills.io): each SKILL.md with its checksum.
 import { createHash } from 'node:crypto'
 import type { APIRoute } from 'astro'
 import { skillFile, skills } from '../../../../data/skills.ts'

@@ -1,5 +1,3 @@
-// Each interactive component against the WAI-ARIA Authoring Practices Guide (APG) pattern it
-// implements: roles, states, keyboard and focus, with its accessibility tree locked by toMatchAriaSnapshot.
 import { expect, test } from '@playwright/test'
 import { DOCS, ROOT, settle } from './helpers.ts'
 
@@ -138,7 +136,6 @@ test.describe('dialog: search', () => {
     await expect(page.locator('#search-words')).toBeFocused()
     await expect(page.locator('dialog:modal')).toHaveCount(1)
 
-    // Ten Tabs never reach the page behind it (the browser's own bar may take one).
     for (let i = 0; i < 10; i += 1) {
       await page.keyboard.press('Tab')
 
@@ -199,7 +196,6 @@ test.describe('tabs (:::tabs)', () => {
     await expect(tab('Linux')).toBeFocused()
     await expect(tab('Linux')).toHaveAttribute('aria-selected', 'true')
     await expect(tabs.getByRole('tabpanel', { name: 'Linux' })).toBeVisible()
-    // Roving tabindex: only the selected tab is in the tab order.
     await expect(tabs.locator('[role=tab][tabindex="0"]')).toHaveCount(1)
 
     await page.keyboard.press('End')
@@ -274,7 +270,6 @@ test.describe('skill catalog filters (DataList.vue)', () => {
 
 test.describe('benchmark table (the benchmarks page, /benchmarks/; DataList.vue)', () => {
   test('a captioned table with sortable column headers and row headers', async ({ page }) => {
-    // /docs/benchmarks/ redirects here: the leaderboard is the root benchmarks page's.
     await page.goto(`${ROOT}benchmarks/`)
     await settle(page)
     const table = page.getByRole('table', { name: 'Benchmark results per skill' })

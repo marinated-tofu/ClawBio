@@ -1,4 +1,3 @@
-// Component test for DataCards: DataList's cards, on their own.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import DataCards from '../../src/components/DataCards.vue'

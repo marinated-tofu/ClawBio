@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// The design system's controls, live: buttons, a text field that checks what is typed, switches and
-// checkboxes, and cards. Their words come from the page. It takes one kind at a time.
 import { computed, ref, useId } from 'vue'
 
 export type Sample =
@@ -15,7 +13,6 @@ const { sample } = defineProps<{
 }>()
 
 const id = useId()
-/** What the reader typed into the field, once they have. */
 const typed = ref<string>()
 const text = computed(() => typed.value ?? (sample.kind === 'field' ? sample.value : ''))
 const wrong = computed(

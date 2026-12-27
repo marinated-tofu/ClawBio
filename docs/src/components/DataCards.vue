@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// DataList's cards: an item's name, badge, description and tags, and the link to its page.
 import TagList from './TagList.vue'
 import { QuotedText } from './quotes.ts'
 import { fill, withBase } from './links.ts'
@@ -11,10 +10,8 @@ const { items, labels } = defineProps<{
   /** The list's words, from the page. */
   labels: ListLabels
 }>()
-/** The card under the pointer or holding the focus, by id; '' for none. */
 const reading = defineModel<string>('reading', { required: true })
 
-/** Whether an item has a first line to show: its version, or its badge. */
 const hasFacts = (item: ListItem): boolean => item.badge !== undefined || (item.meta ?? []).length > 0
 </script>
 
@@ -62,7 +59,6 @@ const hasFacts = (item: ListItem): boolean => item.badge !== undefined || (item.
 }
 
 .card {
-  /* Off-screen cards skip layout and paint; the intrinsic size keeps the scrollbar steady. */
   content-visibility: auto;
   contain-intrinsic-size: auto var(--cb-card-estimate);
   display: flex;

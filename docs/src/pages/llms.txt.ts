@@ -1,4 +1,3 @@
-// The site's contents for an agent (https://llmstxt.org), in the order of its navigation.
 import type { APIRoute } from 'astro'
 import { pageAt, pages } from '../data/pages.ts'
 import type { PageInfo } from '../data/pages.ts'

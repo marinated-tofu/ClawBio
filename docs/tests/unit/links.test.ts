@@ -1,4 +1,3 @@
-// Where the site's links go and open (src/components/links.ts).
 import { describe, expect, it } from 'vitest'
 import { linkTo, newTab, withBase } from '../../src/components/links.ts'
 

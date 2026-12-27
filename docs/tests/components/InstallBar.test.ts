@@ -1,4 +1,3 @@
-// Component test for InstallBar: each way to install, what it copies, and what it does when it may not copy.
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import InstallBar from '../../src/components/InstallBar.vue'

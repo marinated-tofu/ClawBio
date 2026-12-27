@@ -1,15 +1,11 @@
 ---
-// An easing curve: its graph, and a square that travels by it when pressed and comes back when pressed
-// again. Under reduced motion the square changes sides without travelling.
 interface Props {
   name: string
-  /** Its two control points, as in cubic-bezier(). */
   curve: readonly [number, number, number, number]
 }
 const { name, curve } = Astro.props
 
 const SIZE = 100
-/** The graph's room above, for curves that overshoot, and below. */
 const ABOVE = 105
 const BELOW = 5
 const css = `cubic-bezier(${curve.join(', ')})`

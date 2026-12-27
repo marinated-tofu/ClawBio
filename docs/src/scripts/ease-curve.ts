@@ -2,7 +2,6 @@ import { calm, start } from './dom.ts'
 
 const PLAY_MS = 600
 
-/** The square of an easing curve (components/EaseCurve.astro) crosses its track, or comes back, at a press. */
 function playCurves(): void {
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-ease]')) {
     let isAcross = false

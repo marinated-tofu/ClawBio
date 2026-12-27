@@ -1,7 +1,6 @@
 ---
-import { markup } from '../markup.ts'
+import { trustedHtml } from '../markup.ts'
 
-// The headings of a page, those of the third level a step in. A name is HTML, as in the heading.
 interface Props {
   outline: readonly { id: string; name: string; inner: boolean }[]
 }
@@ -12,7 +11,7 @@ const { outline } = Astro.props
   {outline.map(({ id, name, inner }) => (
     <li>
       <a class:list={{ inner }} href={`#${id}`}>
-        {markup(name)}
+        {trustedHtml(name)}
       </a>
     </li>
   ))}

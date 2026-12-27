@@ -1,10 +1,3 @@
-// Every rule axe-core has (WCAG 2.2 A, AA and AAA, best practice and experimental; only the ones axe
-// has retired are left out) on every page of the site, skill pages included, at a phone's and a
-// desktop's width in light and dark. Fails on any violation, on sideways scroll, and on anything axe
-// says to check yourself that is not checked here:
-//   - text whose colours axe cannot work out (over a picture or a gradient) is measured on the screen;
-//   - what is hidden in one view has to be shown, and so scanned, in another.
-//   npm run build && npm run test:a11y          (A11Y_ONLY and A11Y_SHARD: see a11y-pages.ts)
 /* oxlint-disable unicorn/consistent-function-scoping -- page.evaluate ships only the source of the function it is given, so its helpers stay inside */
 import { AxeBuilder } from '@axe-core/playwright'
 import axe from 'axe-core'
@@ -42,7 +35,6 @@ interface Part {
 const hidden = new Map<string, Part>()
 const shown = new Set<string>()
 
-/** Which of the page's elements are shown, and which are not, by a name that is the same in every view. */
 async function parts(page: Page, path: string, targets: string[]): Promise<void> {
   const found = await page.evaluate((selectors) => {
     const beside = (e: Element): Element[] => [...(e.parentElement?.children ?? [])]
@@ -56,7 +48,6 @@ async function parts(page: Page, path: string, targets: string[]): Promise<void>
     }
     const frames = ['header.top', '#menu', '.page-bar', '.sidebar', '#sections', '#search', 'footer[aria-label="Site"]']
     const frame = (el: Element): string => frames.find((selector) => el.closest(selector)) ?? ''
-    // Nothing in it is read out or reached: there is nothing for a rule to look at.
     const silent = (el: Element): boolean =>
       (el.closest('[aria-hidden="true"]') !== null &&
         el.querySelector(':is(a, button, input):not([tabindex="-1"]), [tabindex="0"]') === null) ||

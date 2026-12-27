@@ -1,7 +1,3 @@
-// Bundle budgets over .output: every script and stylesheet, compressed with gzip -9 and brotli q11, against
-// the limits in budgets.json (a limit that no file has fails too), and what the two front pages load.
-// Also flags (in the report, without failing) images over images.maxBytes and <img> tags without width and height.
-//   npm run build && npm run test:size
 import { readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
@@ -37,7 +33,6 @@ type Entries = Record<
 
 type Size = ReturnType<typeof measure>
 
-/** Adds one asset's sizes to its rule's entry. */
 function add(entries: Entries, name: string, f: string, s: Size): void {
   const e = entries[name] ?? { files: 0, raw: 0, gzip: 0, brotli: 0, largest: '', largestGzip: 0 }
   entries[name] = e
@@ -50,7 +45,6 @@ function add(entries: Entries, name: string, f: string, s: Size): void {
   }
 }
 
-/** One asset against its rule's gzip and brotli limits. */
 function check(rule: Rule, f: string, s: Size, label: string): void {
   if (s.gzip > rule.gzip) {
     problems.push(`${label} ${f} (${rule.name}): gzip ${s.gzip} > ${rule.gzip}`)
@@ -60,7 +54,6 @@ function check(rule: Rule, f: string, s: Size, label: string): void {
   }
 }
 
-/** Each asset of one build against its rules; the sizes per rule. */
 function assets(dist: string, rules: readonly Rule[], label: string): Entries {
   const entries: Entries = {}
   const dir = join(dist, 'assets')
@@ -78,7 +71,6 @@ function assets(dist: string, rules: readonly Rule[], label: string): Entries {
   return entries
 }
 
-/** A script and every script that it imports. */
 function withImports(dist: string, file: string, seen = new Set<string>()): string[] {
   if (seen.has(file)) {
     return []
@@ -89,7 +81,6 @@ function withImports(dist: string, file: string, seen = new Set<string>()): stri
   return [file, ...imports.flatMap((name) => withImports(dist, posix.join(posix.dirname(file), name), seen))]
 }
 
-/** What a front page loads at most until its end: its stylesheets, its scripts and those of its live parts, with their imports. */
 function initialLoad(
   dist: string,
   base: string,
@@ -120,7 +111,6 @@ const entries = assets(DIST, budgets.files, 'site')
 const initial = initialLoad(DIST, BASE, budgets.initial, 'docs home page')
 const homeInitial = initialLoad(DIST, BASE, budgets.home.initial, 'landing page')
 
-// Images: heavy files, and <img> without intrinsic size (layout shift).
 const images = walk(DIST).filter((f) => /\.(png|jpe?g|gif|webp|avif|svg)$/iu.test(f))
 const heavyImages = images
   .map((f) => ({ file: f, bytes: readFileSync(join(DIST, f)).length }))

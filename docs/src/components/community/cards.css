@@ -1,4 +1,3 @@
-/* The card layouts of PixelCards.astro. */
 .cards {
   content-visibility: auto;
   contain-intrinsic-size: auto var(--cb-pen-tall);

@@ -1,5 +1,3 @@
-// A page at each old address that sends its reader to the new one. Astro's own `redirects` can't write these
-// beside each other: under `format: 'preserve'` /benchmarks.html and /benchmarks/ are one route to it.
 import type { APIRoute, GetStaticPaths } from 'astro'
 import { moved, redirectPage } from '../redirects.ts'
 import { BASE } from '../site.ts'

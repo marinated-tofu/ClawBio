@@ -1,4 +1,3 @@
-// The search box over a stand-in for Pagefind's index, and the ways to open it (src/scripts/search.ts, page.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { forget, get, load, press } from './page.ts'
 
@@ -33,7 +32,6 @@ const type = async (text: string): Promise<void> => {
     setTimeout(resolve, 0)
   })
 }
-/** Opens it the way a reader does. */
 const open = async (how: () => unknown): Promise<void> => {
   how()
   await vi.waitFor(() => {
@@ -44,7 +42,6 @@ const open = async (how: () => unknown): Promise<void> => {
 describe('the search box', () => {
   beforeEach(() => {
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1)
-    // Pagefind finds nothing for no words.
     find.mockReset().mockImplementation(async (text) => {
       const results = await Promise.resolve(text === '' ? [] : [result('One'), result('Two')])
       return { results }

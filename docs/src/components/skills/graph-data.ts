@@ -1,14 +1,10 @@
-// A skill as the graphs show it (SkillGraph.vue, SkillNeighbours.astro), and where the big graph
-// draws each one toward.
 import type { Size } from './force.ts'
 
 export interface GraphSkill {
   name: string
   title: string
-  /** One of the twelve themes (data/skill-graph.json). */
   theme: string
   description?: string
-  /** The skills it works with, by name. */
   links?: string[]
 }
 
@@ -18,11 +14,8 @@ export interface GraphTheme {
 }
 
 export interface Layout {
-  /** Pairs of skills that work together, by their place in the list. */
   links: (readonly [number, number])[]
-  /** Each skill's neighbours. */
   near: Set<number>[]
-  /** Each skill's theme's place on a ring round the middle. */
   places: (readonly [number, number])[]
 }
 

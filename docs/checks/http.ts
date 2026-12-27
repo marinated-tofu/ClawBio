@@ -1,7 +1,3 @@
-// HTTP smoke test of the built site: key routes, the 404 page, every old address of clawbio.ai and where it sends
-// its reader (redirects/*.json), crawler and agent files, every URL in sitemap.xml, and the agent-skills index (each SKILL.md
-// must match its sha256 digest).
-//   npm run build && npm run test:http          (TEST_BASE_URL=http://localhost:4173 to test another server)
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { moved } from '../src/redirects.ts'
@@ -14,7 +10,6 @@ const origin = (process.env['TEST_BASE_URL'] ?? local?.origin ?? '').replace(/\/
 const checks: { path: string; status: number; type: string; ms: number }[] = []
 const failures: string[] = []
 
-/** Content type, a <title> on HTML pages, and an expected body pattern. */
 function checkBody(
   path: string,
   ct: string,
@@ -69,7 +64,6 @@ for (const [from, to] of Object.entries(moved)) {
     failures.push(`${from} does not send its reader to ${target}`)
   }
 }
-// One site: robots.txt, the sitemap and llms.txt are the site's, at its root.
 await get(`${BASE}robots.txt`, 200, /text\/plain/u, /^Sitemap: https:\/\/clawbio\.ai\/sitemap\.xml$/mu)
 await get(`${BASE}llms.txt`, 200, /text\/plain/u, /^# ClawBio/mu)
 await get(`${BASE}llms-full.txt`, 200, /text\/plain/u, /SKILL|skill/u)

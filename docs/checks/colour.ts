@@ -1,8 +1,3 @@
-// Colour maths for checks/cvd.mts: token resolution, WCAG contrast, colour-vision-deficiency
-// simulation (Machado, Oliveira & Fernandes 2009, severity 1.0) and CIEDE2000 colour difference.
-// Pure functions, unit-tested in tests/unit/colour.test.ts.
-
-/** sRGB channels 0-1 and alpha 0-1. */
 export interface Rgba {
   r: number
   g: number
@@ -13,7 +8,6 @@ export interface Rgba {
 export type Deficiency = 'protanopia' | 'deuteranopia' | 'tritanopia'
 type Matrix = readonly [readonly number[], readonly number[], readonly number[]]
 
-/** Machado et al. 2009, severity 1.0, applied to linear RGB. */
 const MACHADO: Record<Deficiency, Matrix> = {
   protanopia: [
     [0.152286, 1.052583, -0.204868],
@@ -55,7 +49,6 @@ export const toHex = ({ r, g, b }: Rgba): string =>
 
 const NAMED: Record<string, string> = { white: '#ffffff', black: '#000000' }
 
-/** CSS color-mix in srgb: premultiplied interpolation, p is the weight of a. */
 export function mixSrgb(a: Rgba, b: Rgba, p: number): Rgba {
   const alpha = a.a * p + b.a * (1 - p)
   if (alpha === 0) {
@@ -77,7 +70,6 @@ function parseVar(name: string, vars: ReadonlyMap<string, string>, seen: readonl
   return parseValue(value.trim(), vars, [...seen, name])
 }
 
-/** Transparent, #hex or a named colour; undefined for anything else. */
 function parseLiteral(v: string): Rgba | undefined {
   if (v === 'transparent') {
     return { r: 0, g: 0, b: 0, a: 0 }
@@ -103,15 +95,10 @@ function parseValue(v: string, vars: ReadonlyMap<string, string>, seen: readonly
   throw new Error(`Unsupported colour value "${v}" (${seen.join(' -> ')})`)
 }
 
-/**
- * Resolves a custom property to a colour. Understands hex, white/black, transparent, var() chains and
- * color-mix(in srgb, A p%, B) (B may be transparent), which is everything tokens.css uses for colour.
- */
 export function resolveColour(name: string, vars: ReadonlyMap<string, string>): Rgba {
   return parseValue(`var(${name})`, vars, [])
 }
 
-/** A translucent colour painted over an opaque one. */
 export function over(top: Rgba, bottom: Rgba): Rgba {
   const ch = (x: number, y: number): number => x * top.a + y * (1 - top.a)
   return { r: ch(top.r, bottom.r), g: ch(top.g, bottom.g), b: ch(top.b, bottom.b), a: 1 }
@@ -124,13 +111,11 @@ function luminance({ r, g, b }: Rgba): number {
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b)
 }
 
-/** WCAG 2.x contrast ratio of two opaque colours. */
 export function contrast(a: Rgba, b: Rgba): number {
   const [hi, lo] = [luminance(a), luminance(b)].toSorted((x, y) => y - x) as [number, number]
   return (hi + 0.05) / (lo + 0.05)
 }
 
-/** How an opaque colour looks with the given colour-vision deficiency. */
 export function simulate(c: Rgba, deficiency: Deficiency): Rgba {
   const m = MACHADO[deficiency]
   const lin = [toLinear(c.r), toLinear(c.g), toLinear(c.b)]
@@ -141,10 +126,8 @@ export function simulate(c: Rgba, deficiency: Deficiency): Rgba {
   return { r: row(0), g: row(1), b: row(2), a: c.a }
 }
 
-/** CIE L*a*b*'s lightness curve. */
 const labF = (t: number): number => (t > 216 / 24_389 ? Math.cbrt(t) : ((24_389 / 27) * t + 16) / 116)
 
-/** CIE L*a*b* (D65) of an opaque sRGB colour. */
 export function toLab(c: Rgba): [number, number, number] {
   const [r, g, b] = [toLinear(c.r), toLinear(c.g), toLinear(c.b)]
   const x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047
@@ -153,7 +136,6 @@ export function toLab(c: Rgba): [number, number, number] {
   return [116 * labF(y) - 16, 500 * (labF(x) - labF(y)), 200 * (labF(y) - labF(z))]
 }
 
-/** CIEDE2000 colour difference (Sharma, Wu & Dalal 2005), kL = kC = kH = 1. */
 export function deltaE2000(lab1: readonly number[], lab2: readonly number[]): number {
   const [L1 = 0, a1 = 0, b1 = 0] = lab1
   const [L2 = 0, a2 = 0, b2 = 0] = lab2
@@ -210,7 +192,6 @@ export function deltaE2000(lab1: readonly number[], lab2: readonly number[]): nu
 const isDark = (s: string): boolean => /\.dark\b/u.test(s) && !/not\(\s*\.dark\s*\)/u.test(s)
 const isRoot = (s: string): boolean => s === ':root' || s === 'html'
 
-/** Custom properties per scheme from a flat stylesheet: `:root` first, then the scheme's own block. */
 export function schemeVars(css: string): { light: Map<string, string>; dark: Map<string, string> } {
   const light = new Map<string, string>()
   const dark = new Map<string, string>()
@@ -221,7 +202,6 @@ export function schemeVars(css: string): { light: Map<string, string>; dark: Map
       (d[2] ?? '').trim(),
     ]),
   }))
-  // Unscoped first so scheme blocks override them, whatever order the file uses.
   for (const b of blocks.filter((x) => isRoot(x.selector))) {
     for (const [k, v] of b.decls) {
       light.set(k ?? '', v ?? '')
@@ -236,12 +216,10 @@ export function schemeVars(css: string): { light: Map<string, string>; dark: Map
   return { light, dark }
 }
 
-/** Badge elements (a class containing "badge") in an HTML text that show no text and have no aria-label. */
 export function textlessBadges(html: string): string[] {
   const found = new Set<string>()
   for (const m of html.matchAll(/<(span|div|a|strong|em|mark)\b([^>]*\bclass="[^"]*badge[^"]*"[^>]*)>/giu)) {
     const tag = (m[1] ?? '').toLowerCase()
-    // Inner HTML up to the matching close tag, counting nested tags of the same name.
     const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'giu')
     const start = m.index + m[0].length
     re.lastIndex = start

@@ -1,4 +1,3 @@
-// The Astro components that show cards and comparisons: what each writes for what it is given.
 import { describe, expect, it } from 'vitest'
 import { attributes, render, texts } from './render.ts'
 import CardArt from '../../src/components/CardArt.astro'

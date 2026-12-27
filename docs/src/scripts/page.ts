@@ -1,8 +1,6 @@
-// What works the controls of every page. The search and the reveals load when they are used.
 import { announce, start, stored } from './dom.ts'
 import { outline } from './outline.ts'
 
-/** The nearest element of a selector around an event's target. */
 const around = ({ target }: Event, selector: string): HTMLElement | null =>
   target instanceof Element ? target.closest<HTMLElement>(selector) : null
 
@@ -21,7 +19,7 @@ function markTheme(): void {
   }
 }
 function changeTheme(): void {
-  // No transitions while the colours change. Reading a style applies the new ones.
+  // Reading a style applies the new ones.
   const style = document.createElement('style')
   style.textContent = '*,*::before,*::after{transition:none!important}'
   document.head.append(style)
@@ -31,7 +29,6 @@ function changeTheme(): void {
   style.remove()
 }
 
-/** Opens a dialog; the one for the sidebar borrows its list from beside the text. */
 function openDialog(id: string): void {
   const dialog = document.querySelector<HTMLDialogElement>(`#${id}`)
   const pages = id === 'sections' ? document.querySelector('#section-pages') : null
@@ -62,7 +59,6 @@ function closeDialog(event: Event): void {
 async function copyCode(button: HTMLElement): Promise<void> {
   const block = button.closest<HTMLElement>('.code-block')
   const code = block?.querySelector('pre')?.textContent ?? ''
-  // The prompts of a shell session are not part of its commands.
   const isShell = /^(?:shellscript|shell|bash|sh|zsh|console)$/u.test(block?.dataset['lang'] ?? '')
   try {
     await navigator.clipboard.writeText(isShell ? code.replaceAll(/^ *[$>] /gmu, '').trim() : code)
@@ -77,7 +73,6 @@ async function copyCode(button: HTMLElement): Promise<void> {
   }, 2000)
 }
 
-/** Shows a tab's panel (WAI-ARIA tabs pattern). */
 function openTab(chosen: HTMLElement): void {
   for (const tab of chosen.parentElement?.children ?? []) {
     const isChosen = tab === chosen
@@ -88,7 +83,6 @@ function openTab(chosen: HTMLElement): void {
   chosen.focus()
 }
 
-/** One listener for all, because a live part writes the text in it anew when its JavaScript arrives. */
 function onClick(event: Event): void {
   const copy = around(event, '.code-block > .copy')
   const tab = around(event, '.tabs [role=tab]')
@@ -106,7 +100,6 @@ function onClick(event: Event): void {
   } else {
     closeDialog(event)
   }
-  // The "On this page" list of a narrow window closes at a link in it, and at a click beside it.
   const list = document.querySelector('.page-bar details')
   if (!around(event, '.page-bar summary, .page-bar .list') || around(event, '.page-bar .list a')) {
     list?.removeAttribute('open')
@@ -133,7 +126,6 @@ function onKey(event: KeyboardEvent): void {
   }
 }
 
-/** Code and tables that scroll sideways are a stop of the Tab key only while they have something to scroll to. */
 function scrollers(root: ParentNode): void {
   for (const scroller of root.querySelectorAll(':is(.prose, .cb-deck) :is(pre, table), [data-scroller]')) {
     const sizes = new ResizeObserver(() => {
@@ -153,7 +145,6 @@ document.addEventListener('keydown', onKey)
 markTheme()
 outline()
 scrollers(document)
-// A live part writes its own anew.
 document.addEventListener(
   'astro:hydrate',
   ({ target }) => {
@@ -164,7 +155,6 @@ document.addEventListener(
   true,
 )
 
-// The landing-style pages' parts rise in as the page scrolls.
 if (document.querySelector('.cb-section')) {
   start(async () => {
     const { revealOnScroll } = await import('./scroll-reveal.ts')

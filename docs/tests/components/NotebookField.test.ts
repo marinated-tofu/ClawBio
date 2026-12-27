@@ -1,4 +1,3 @@
-// Component test for NotebookField: a hundred notebooks shared out over a study's steps.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import NotebookField from '../../src/components/NotebookField.vue'

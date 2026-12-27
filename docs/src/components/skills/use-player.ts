@@ -1,5 +1,3 @@
-// Plays a run of `length()` seconds, round and round, while it is on the screen. The page is built
-// with the run's end on show; under reduced motion it stays there until the reader moves it.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import { calm } from '../../scripts/dom.ts'

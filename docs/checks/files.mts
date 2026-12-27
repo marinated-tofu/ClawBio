@@ -1,8 +1,3 @@
-// File check on the build output, after MDN's filecheck: every file stays under a size cap (images 200 KB,
-// anything else 500 KiB), and every SVG is safe (no script, no event handler attributes, no external
-// references) and, unless it is a published copy from public/, already svgo-clean (svgo saves under 5%).
-// Exceptions, each with its reason, are in file-exceptions.json; an exception that matches nothing fails the check.
-//   npm run build && npm run test:files
 import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { optimize } from 'svgo'
@@ -22,7 +17,6 @@ const { exceptions } = JSON.parse(readFileSync(join(import.meta.dirname, 'file-e
 }
 const used = new Map<Exception, number>(exceptions.map((e) => [e, 0]))
 
-// The repository's img/ folder is on the site as it is, for the README and posts that link to it.
 const files = walk(DIST).filter((f) => !f.startsWith('img/'))
 const problems: string[] = []
 const svgNotes: string[] = []

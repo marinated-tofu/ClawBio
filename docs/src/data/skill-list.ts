@@ -1,7 +1,5 @@
-// The skill library's page (skills/index.mdx): its list, and its graph.
 import { graphSkill, skills } from './skills.ts'
 
-// The catalog's words (its controls and counts), with the page's other text.
 export const labels = {
   filter: 'Filter skills',
   search: 'Search skills',
@@ -28,7 +26,6 @@ export const view = {
   ],
 }
 
-// The graph's words, then its skills.
 export const graphLabels = {
   graph: 'Graph of every skill, grouped by theme. The list below has the same skills.',
   full: 'Full screen',

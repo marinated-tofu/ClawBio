@@ -1,11 +1,5 @@
-// How a rex of the herd (herd.ts) grows after a piece of the chromosome, and shrinks back: in quick
-// steps from one size to the other, as a hero does in an old video game. Once it is big it hops and
-// lands with its weight. The size it stays at is in herd.css.
-
-/** Seconds the growing takes, in which the rex stands still. */
 export const GROWS = 1.25
 
-/** Holds a size until the next one, with nothing between them. */
 const held = (scale: number, offset: number): Keyframe => ({ scale, offset, easing: 'steps(1)' })
 
 export function grow(body: HTMLElement): void {

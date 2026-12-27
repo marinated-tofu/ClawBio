@@ -1,16 +1,3 @@
-// Colour-vision check (`npm run test:cvd`). Reads the colour roles from src/styles/tokens.css in both
-// schemes and fails when:
-//   - two status colours that must be told apart (difficulty, skill status, alerts) are closer than
-//     CIEDE2000 ΔE 10 with normal vision or simulated protanopia, deuteranopia or tritanopia
-//     (Machado et al. 2009, full severity);
-//   - a text colour drops below 7:1 (WCAG 2.2 AAA, 1.4.6) on the background it is drawn on;
-//   - a shape that must be seen (the rexes, the helix, a field's edge, a card's border, a dimmed theme, the focus ring) drops below 3:1
-//     on its background (1.4.11, 2.4.13);
-//   - a badge in the built site (when there is one) carries no text, so its colour
-//     would be its only meaning.
-// There are no exceptions: a colour that fails is changed.
-// Uses node: builtins only, so the CI output job runs it without `npm ci`.
-//   npm run test:cvd                 (after `npm run build` to include the badge scan)
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -33,11 +20,8 @@ const MIN_CONTRAST = 7
 const MIN_SHAPE_CONTRAST = 3
 const VISIONS: (Deficiency | 'normal')[] = ['normal', 'protanopia', 'deuteranopia', 'tritanopia']
 
-/** Colours that carry a meaning a reader must tell apart, each with the background it sits on. */
 const GROUPS: { name: string; members: [label: string, fg: string, bg: string][] }[] = [
   {
-    // .badge (styles/base.css): skill status (MVP tip, planned info),
-    // leaderboard status (clear tip, watch warning, P1 info, P0 danger) and tutorial levels.
     name: 'badges',
     members: [
       ['tip', '--cb-tip', '--cb-accent-soft'],
@@ -56,7 +40,6 @@ const GROUPS: { name: string; members: [label: string, fg: string, bg: string][]
   },
 ]
 
-/** Further text-on-background pairs that must keep 7:1. */
 const TEXT_PAIRS: [fg: string, bg: string][] = [
   ['--cb-text', '--cb-bg'],
   ['--cb-text', '--cb-bg-2'],
@@ -84,7 +67,6 @@ const TEXT_PAIRS: [fg: string, bg: string][] = [
   ['--cb-info', '--cb-bg-2'],
 ]
 
-/** Shapes that carry a picture, a control or a line of the art: 3:1 (WCAG 2.2, non-text contrast). */
 const SHAPE_PAIRS: [fg: string, bg: string][] = [
   ['--cb-input-border', '--cb-bg'],
   ['--cb-border-strong', '--cb-bg'],
@@ -120,7 +102,6 @@ function seenAs(c: Rgba, vision: (typeof VISIONS)[number]): Rgba {
   return vision === 'normal' ? c : simulate(c, vision)
 }
 
-/** Colour difference of every pair in a group, under each kind of vision. */
 function groupDistances(group: string, shown: readonly { label: string; colour: Rgba }[]): CvdResult['distances'] {
   const out: CvdResult['distances'] = []
   for (const [i, a] of shown.entries()) {
@@ -134,7 +115,6 @@ function groupDistances(group: string, shown: readonly { label: string; colour: 
   return out
 }
 
-/** A theme that is not chosen, drawn at --cb-dim on the picture's ground. */
 function dimmed(vars: ReadonlyMap<string, string>, ground: Rgba): CvdResult['contrasts'] {
   return [...vars.keys()]
     .filter((name) => name.startsWith('--cb-theme-'))
@@ -150,7 +130,6 @@ function dimmed(vars: ReadonlyMap<string, string>, ground: Rgba): CvdResult['con
     })
 }
 
-/** Every measurement for one scheme; translucent colours are painted over --cb-bg first. */
 function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
   const page = over(resolveColour('--cb-bg', vars), { r: 1, g: 1, b: 1, a: 1 })
   const solid = (token: string, under: Rgba = page): Rgba => over(resolveColour(token, vars), under)

@@ -1,6 +1,3 @@
-// The map the community page's rex walks: the world's land as dots, the cities ClawBio has met in,
-// and the arcs between them (EventTrail.vue; walk.ts moves the rex, london.ts is London close up). Land: Natural Earth (public domain), 1:50m, on a
-// grid of 106 by 47 squares of 10; each row lists its runs of land as start+length.
 const LAND = [
   '4+5 26+4 65+9 77+29',
   '4+6 13+1 28+1 65+10 77+3 83+23',
@@ -51,7 +48,6 @@ const LAND = [
   '49+42 93+6',
 ]
 
-/** Rows of land as rectangles, to be filled with a pattern of dots. */
 export const dotted = (rows: readonly string[]): string =>
   rows
     .flatMap((row, y) =>
@@ -67,11 +63,9 @@ export const dotted = (rows: readonly string[]): string =>
 
 export const landPath = dotted(LAND)
 
-/** A square on a map, and its name beside it. */
 export interface City {
   readonly x: number
   readonly y: number
-  /** Where its name goes, from the city's square. */
   readonly dx: number
   readonly dy: number
   readonly anchor: 'start' | 'middle' | 'end'
@@ -92,7 +86,6 @@ export interface Point {
   readonly y: number
 }
 
-/** The top of the arc between two cities: higher the further apart they are. */
 function bend(from: Point, to: Point, high = 0.3): Point {
   const rise = Math.min(120, Math.hypot(to.x - from.x, to.y - from.y) * high)
   return { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - rise }
@@ -104,7 +97,6 @@ const arc = (a: CityName, b: CityName): string => {
   return `M${String(from.x)} ${String(from.y)}Q${String(top.x)} ${top.y.toFixed(1)} ${String(to.x)} ${String(to.y)}`
 }
 
-/** One arc for each pair of cities visited one after the other, whichever way. */
 export function roads(route: readonly CityName[]): string[] {
   const pairs = new Map<string, string>()
   for (const [i, b] of route.entries()) {
@@ -116,10 +108,8 @@ export function roads(route: readonly CityName[]): string[] {
   return [...pairs.values()]
 }
 
-/** `part` (0 to 1), slow at both ends. */
 export const ease = (part: number): number => (part < 0.5 ? 2 * part * part : 1 - (2 - 2 * part) ** 2 / 2)
 
-/** The point `part` (0 to 1) of the way along the arc between two points, slow at both ends; `high` is how much it bends. */
 export function along(from: Point, to: Point, part: number, high?: number): Point {
   const top = bend(from, to, high)
   const t = ease(part)

@@ -1,4 +1,3 @@
-// What the build knows of the pages, and the small files that it writes itself.
 import { describe, expect, it } from 'vitest'
 import { parse } from './render.ts'
 import { frontMatter } from '../../src/front-matter.ts'
@@ -8,7 +7,6 @@ import { neighboursOf, skills, titleOf, towers } from '../../src/data/skills.ts'
 import { moved, redirectPage } from '../../src/redirects.ts'
 import { addressOf, pageOf, pathOf } from '../../src/site.ts'
 
-/** What the middleware makes of an answer. */
 const pass = async (body: string, type: string): Promise<string> => {
   const answer = await onRequest({} as never, () =>
     Promise.resolve(new Response(body, { headers: { 'content-type': type } })),

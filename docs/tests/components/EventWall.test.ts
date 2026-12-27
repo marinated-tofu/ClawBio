@@ -1,4 +1,3 @@
-// Component test for EventWall: the Events page's past events and their filter.
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'

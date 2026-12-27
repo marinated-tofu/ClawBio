@@ -1,4 +1,3 @@
-// What the benchmarks page (home/benchmarks/index.mdx) shows of the public benchmark's last run.
 import { siteDate } from './dates.ts'
 import { percent } from './leaderboard.ts'
 import type { BenchRow } from './leaderboard.ts'
@@ -7,13 +6,10 @@ import type { ListItem } from '../components/data-list.ts'
 import { SITE } from '../site.ts'
 
 export const { baseline } = bench
-/** The first audit, which the rex starts from. */
 export const first = { date: siteDate(baseline.date), pass: baseline.pass, total: baseline.total }
 
 export const headline = `${String(passing.pass)} / ${String(passing.total)} tests passing (${passing.rate}%)`
-/** What changed since the run before, without its full stop. A new run has no such note until someone writes it. */
 export const note = bench.note === '' ? 'Every skill of this run is in the list' : bench.note.replace(/\.$/u, '')
-/** The run's facts, as cards. */
 export const meta = [
   { title: bench.date, details: 'Last Run' },
   {
@@ -29,7 +25,6 @@ export const meta = [
   },
 ]
 
-/** A status as a badge. */
 const BADGE: Record<BenchRow['status'], NonNullable<ListItem['badge']>> = {
   clear: { text: 'Clear', type: 'tip' },
   watch: { text: 'Watch', type: 'warning' },
@@ -39,11 +34,11 @@ const BADGE: Record<BenchRow['status'], NonNullable<ListItem['badge']>> = {
   regressed: { text: 'Regressed', type: 'warning' },
 }
 
-/** The run's rows as the list has them. A skill has a row for each of its harnesses, and its page's name is the id of the first. */
+const PAGE_OF: Readonly<Record<string, string>> = { 'nutrigx-advisor': 'nutrigx' }
+
 export const itemsOf = (rows: readonly BenchRow[]): ListItem[] =>
   rows.map(({ folder, skill, pass, evaluated, harnessErrors, findings, status }, n) => {
-    // Its folder's name was changed after the run.
-    const page = folder === 'nutrigx-advisor' ? 'nutrigx' : folder
+    const page = PAGE_OF[folder] ?? folder
     const badge = BADGE[status]
     return {
       id: rows.findIndex((row) => row.folder === folder) === n ? page : `${page}-${String(n)}`,
@@ -60,7 +55,6 @@ export const itemsOf = (rows: readonly BenchRow[]): ListItem[] =>
   })
 export const benchItems = itemsOf(bench.rows)
 
-/** The same run as a picture, a square for each test. */
 export const tests = bench.rows.map(({ skill, pass, evaluated }) => ({ name: skill, pass, total: evaluated }))
 
 const columns = [
@@ -95,7 +89,6 @@ export const benchView = {
   ],
 }
 
-/** The benchmark for search engines (schema.org), dated by the run it shows. */
 export const dataset = {
   '@context': 'https://schema.org',
   '@type': 'Dataset',

@@ -1,5 +1,4 @@
 ---
-// Under a page: where to edit it, and the pages before and after it in the sidebar.
 import Edit from '../../icons/edit.svg'
 import { pageAt } from '../../data/pages.ts'
 import type { PageInfo } from '../../data/pages.ts'
@@ -9,7 +8,6 @@ import { NEW_TAB, withBase } from '../links.ts'
 
 interface Props {
   page: PageInfo
-  /** Whether to show the pages before and after it: a page without the sidebar is not read in order. */
   pager: boolean
 }
 const { page, pager } = Astro.props
@@ -61,7 +59,6 @@ const hasPager = pager && Boolean(before ?? after)
     max-width: none;
   }
 
-  /* in line with the sections above it */
   :global(.bands) footer {
     max-width: none;
     padding-inline: max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));

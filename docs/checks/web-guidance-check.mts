@@ -1,15 +1,7 @@
 #!/usr/bin/env node
-// Usage: node checks/web-guidance-check.mts [report.json]
-//
-// Runs Modern Web Guidance's legacy-scan (Chrome, Edge, Firefox and MDN's guides) over the
-// site's code and the published decks, and fails on any finding that is not in
-// checks/web-guidance-baseline.json. The baseline holds findings we checked and chose to
-// keep, each with the reason; matching is by guide and file, so moving a line doesn't break
-// it. Remove an entry once its code is fixed.
-import { execFile } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { promisify } from 'node:util'
+import { run } from './lib.ts'
 
 interface Accepted {
   guide: string
@@ -26,8 +18,6 @@ interface ScanReport {
   guides?: { guideId: string; rules?: { findings?: { file: string; line: number; message: string }[] }[] }[]
 }
 
-// oxlint-disable-next-line typescript/strict-void-return -- promisify ignores the ChildProcess that execFile returns
-const run = promisify(execFile)
 const out = process.argv[2] ?? 'test-results/web-guidance.json'
 const version = '1.0.5'
 const targets = ['src', 'public']
@@ -35,7 +25,7 @@ const { accepted } = JSON.parse(await readFile('checks/web-guidance-baseline.jso
 const key = (f: { guide: string; file: string }): string => `${f.guide} ${f.file}`
 const known = new Set(accepted.map((f) => key(f)))
 
-const { stdout } = await run(
+const stdout = await run(
   'npx',
   ['--yes', `modern-web-guidance@${version}`, 'legacy-scan', ...targets, '--json', '--telemetry=false'],
   { maxBuffer: 32 * 1024 * 1024 },

@@ -1,4 +1,3 @@
-// The Markdown of each page beside it, for agents: /docs/usage.md
 import type { APIRoute, GetStaticPaths } from 'astro'
 import { markdownOf, pages } from '../data/pages.ts'
 import type { PageInfo } from '../data/pages.ts'

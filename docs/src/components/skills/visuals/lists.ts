@@ -1,4 +1,3 @@
-// The demos' lists, tables, documents and diagrams.
 import type { VNode } from 'vue'
 import {
   HEIGHT,
@@ -284,7 +283,6 @@ const curveOf = (height: (t: number) => number, until: number): string =>
     return `${i === 0 ? 'M' : 'L'}${String(50 + 530 * t)} ${String(300 - 260 * height(t))}`
   }).join(' ')
 
-/** A survival, dose or learning curve, or where a score falls among other people's. */
 const curve: Visual<{
   kind: 'dist' | 'km' | 'learn' | 'dose'
   mark?: number

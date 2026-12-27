@@ -1,4 +1,3 @@
-// The landing-style pages' scroll animation: what it moves, when, and that it never leaves a part hidden.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { revealOnScroll } from '../../src/scripts/scroll-reveal.ts'
 
@@ -12,14 +11,11 @@ const observe = (e: Element): void => {
 }
 const runs = new Map<Element, { delay: number; state: string }>()
 
-/** Tells the observer (0: below the window, 1: on the screen) about elements at `top`. */
 function report(which: 0 | 1, elements: Element[], top = innerHeight + 50): void {
-  // The code makes the observer of what shows first.
   reports[1 - which]?.(
     elements.map((target) => ({ target, isIntersecting: true, boundingClientRect: new DOMRect(0, top, 100, 50) })),
   )
 }
-/** Element.animate, noting what becomes of each animation in `runs`. */
 function animate(this: Element): Animation {
   const run = { delay: 0, state: 'running' }
   runs.set(this, run)

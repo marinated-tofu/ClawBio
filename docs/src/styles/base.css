@@ -1,6 +1,3 @@
-/* What every page starts from: the typefaces, a reset of the browser's own styles, and what any part may use.
-   Every value reads a token from tokens.css. */
-
 /* the site's typefaces, served with it (SIL Open Font Licence): headings, text, italic text, code */
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/inter';
@@ -8,7 +5,6 @@
 @import '@fontsource-variable/geist-mono';
 @import './tokens.css';
 
-/* Lowest first: this reset, and a slide deck's own reset and rules (components/deck/deck.css). */
 @layer reset, deck-reset, deck;
 
 @layer reset {
@@ -25,12 +21,6 @@
   html {
     font-family: var(--cb-font);
     line-height: var(--cb-leading-text);
-  }
-
-  /* Behind an open menu or search the page stays where it is, also when its scrollbar goes. */
-  html:has(dialog:modal) {
-    overflow: hidden;
-    scrollbar-gutter: stable;
   }
 
   .dark {
@@ -104,7 +94,6 @@
     border-collapse: collapse;
   }
 
-  /* An author's display would show it again. */
   [hidden] {
     display: none;
   }
@@ -116,7 +105,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* what every transition takes */
   :root {
     --cb-duration-280: 0s;
     --cb-duration-300: 0s;
@@ -125,30 +113,25 @@
   }
 }
 
-/* Behind an open menu or the search box the page stays where it is. */
 :root:has(dialog[open]) {
   overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
-/* The elements that Astro puts around a live part have no box of their own. */
 :is(astro-island, astro-slot, astro-static-slot) {
   display: contents;
 }
 
-/* keyboard focus */
 :focus-visible {
   outline: var(--cb-focus-width) solid var(--cb-focus);
   outline-offset: var(--cb-focus-offset);
 }
 
-/* drawn inside, where a ring outside would be cut off: 3px, so it is as large as 2px outside (2.4.13), and
-   clear of a 1px border */
 :is(.inset-focus, [role='tab'], .belt a, pre, table, ul, .reel):focus-visible {
   outline: var(--cb-border-width-3) solid var(--cb-focus);
   outline-offset: calc(-1 * var(--cb-border-width-4));
 }
 
-/* For a screen reader only. */
 .sr-only {
   position: absolute;
   overflow: hidden;
@@ -164,20 +147,17 @@
   inset-inline-start: var(--cb-off-screen);
 }
 
-/* A picture for one colour scheme. */
 .dark .light-only,
 :root:not(.dark) .dark-only {
   display: none;
 }
 
-/* An icon as large as the text beside it (src/icons/). */
 .glyph {
   flex: none;
   width: var(--cb-glyph);
   height: var(--cb-glyph);
 }
 
-/* A link's or a button's look, for both (`:::actions` in Markdown). */
 .button {
   display: inline-flex;
   align-items: center;
@@ -239,7 +219,6 @@
   background: var(--cb-danger-soft);
 }
 
-/* A line of its own beside or under a name (SameAnswer.astro, EventTrail.vue). */
 .small-line {
   display: block;
   font-size: var(--cb-font-size-13);
@@ -247,7 +226,6 @@
   color: var(--cb-text-muted);
 }
 
-/* A control of a picture: play, replay, close (SkillDemo.vue, SkillGraph.vue). */
 .small-control {
   min-height: var(--cb-space-32);
   padding: 0 var(--cb-space-12);
@@ -261,7 +239,6 @@
   border-color: var(--cb-border-strong);
 }
 
-/* stops a first screen's moving parts (components/home/motion.ts) */
 .cb-pause {
   position: absolute;
   inset: auto var(--cb-space-12) var(--cb-space-12) auto;
@@ -276,7 +253,6 @@
   }
 }
 
-/* In a forced-colours mode such as Windows' high contrast, these controls are nothing but their colour. */
 @media (forced-colors: active) {
   .hatch .colour,
   .sample :is(.switch, .checkbox) {

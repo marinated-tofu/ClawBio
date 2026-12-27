@@ -1,15 +1,3 @@
-// Site rule 6: the pages ported from the old clawbio.ai and the old docs.clawbio.ai keep their
-// words, word for word. For each old page this reads the upstream HTML (ClawBio/ClawBio) or the old
-// MkDocs Markdown (ClawBio/docs) at the pinned commit (parity.json), splits its visible text into
-// sentences and fails unless every one of them appears in the built page as written: case,
-// spelling, punctuation, dates and numbers count; only spacing and Markdown/HTML formatting are
-// ignored. The only other ways a sentence may be missing:
-//   - parity.json "dropped": left out on purpose (a removed duplicate, a dead repository), with the
-//     reason; it must stay missing.
-//   - parity-exceptions.json: an approved change of wording (a live count, the Python version read
-//     from pyproject.toml...), with the text the site shows instead and the reason.
-//   - parity.json "run": it reports one benchmark run, so it holds for as long as the site shows that run.
-//   node checks/parity.mts          (after `npm run build`; reads ClawBio/docs from GitHub)
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -19,13 +7,9 @@ import { DIST } from './lib.ts'
 import { key, markdownText, sentences, verbatim, visibleText } from './old-text.ts'
 
 interface Page {
-  /** The old page, a path in the upstream repository. */
   readonly old: string
-  /** The built page, a path under .output. */
   readonly built: string
-  /** Sentences of the old page that were left out on purpose, with the reason. */
   readonly dropped?: Readonly<Record<string, string>>
-  /** Sentences that report one benchmark run, and the commit that run tested. */
   readonly run?: { readonly commit: string; readonly sentences: readonly string[] }
 }
 interface Source {
@@ -34,26 +18,20 @@ interface Source {
   readonly pages: readonly Page[]
 }
 interface Config extends Source {
-  /** The old docs.clawbio.ai (MkDocs): each page's Markdown at its pinned commit. */
   readonly docs: Source
 }
 interface Exception {
-  /** The old page, as in parity.json. */
   readonly page: string
-  /** The old sentence, as this check prints it. */
   readonly sentence: string
-  /** What the site shows instead; `#` stands for any number (a count read at build time). */
   readonly now: string
   readonly reason: string
 }
 
 const config = JSON.parse(readFileSync(join(import.meta.dirname, 'parity.json'), 'utf8')) as Config
-/** The approved exceptions: old sentences the site may show in other words, each with its reason. */
 const { exceptions } = JSON.parse(readFileSync(join(import.meta.dirname, 'parity-exceptions.json'), 'utf8')) as {
   exceptions: Exception[]
 }
 
-/** Whether the page shows an exception's text; `#` in it stands for any number (a live count). */
 function shows(builtExact: string, now: string): boolean {
   const pattern = verbatim(now)
     .split('#')

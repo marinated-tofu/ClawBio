@@ -1,14 +1,8 @@
-// The landing page's double helix, drawn in letters on a canvas: a strand in real perspective, small
-// and far on the left, large and near on the right. It leaves the page by the sides only, steps back
-// from the words, and opens up around the pointer. Under reduced motion it is one still picture.
-
 import { paused } from './motion.ts'
 
 const TAU = Math.PI * 2
-/** Light to dense: a cell's letter when it is not part of a base pair. */
 const RAMP = ['.', ':', '-', '=', '+', '*', '#', '%', '@']
 const PAIRS = ['AT', 'CG', 'TA', 'GC']
-/** The still picture's moment, in seconds. */
 const STILL = 2
 const FRAME_MS = 33
 
@@ -18,7 +12,6 @@ interface End {
   readonly r: number
 }
 
-/** A fixed set of small offsets, so the strand looks the same on every visit. */
 const NOISE = Array.from({ length: 997 }, (_, i) => {
   const x = Math.sin(i * 127.1 + 3) * 43_758.5453
   return x - Math.floor(x) - 0.5
@@ -26,7 +19,6 @@ const NOISE = Array.from({ length: 997 }, (_, i) => {
 const noise = (i: number): number => NOISE[i % NOISE.length] ?? 0
 const clamp = (x: number): number => Math.max(0, Math.min(1, x))
 
-/** How much of the strand shows at a distance (px) from the words: none beside them, all of it further off. */
 const calmAt = (distance: number): number => clamp((distance - 14) / 50)
 
 class Helix {
@@ -50,7 +42,6 @@ class Helix {
     this.context = context
   }
 
-  /** Fits the grid of letters to the stage, and works out where the words are; false if it fitted already. */
   public fit(): boolean {
     const box = this.stage.getBoundingClientRect()
     if (box.width === this.width && box.height === this.height) {
@@ -92,7 +83,6 @@ class Helix {
     this.pointer.over = false
   }
 
-  /** Draws the strand as it is `seconds` in. */
   public draw(seconds: number): void {
     const { pointer } = this
     pointer.pull += ((pointer.over ? 1 : 0) - pointer.pull) * 0.12
@@ -108,7 +98,6 @@ class Helix {
     this.paint()
   }
 
-  /** The strand's far end (left) and near end (right), off both sides of the stage. */
   private ends(phone: boolean): readonly [End, End] {
     const { width: w, height: h } = this
     if (phone) {
@@ -124,7 +113,6 @@ class Helix {
     ]
   }
 
-  /** One point of the strand: `s` along it, `off` across it and `deep` toward the reader (-1 to 1). */
   private put(far: End, close: End, s: number, off: number, deep: number, strength: number, letter = ''): void {
     const dx = close.x - far.x
     const dy = close.y - far.y
@@ -132,7 +120,6 @@ class Helix {
     const zFar = 1 / far.r
     const zClose = 1 / close.r
     const z = zFar + (zClose - zFar) * s
-    // How far along the line it is on the screen: the near end stretches out, as through a lens.
     const along = (s * zClose) / z
     const across = (off / z) * (1 + deep * 0.16)
     let x = far.x + dx * along - (dy / length) * across
@@ -201,7 +188,6 @@ class Helix {
     }
   }
 
-  /** The letters, in five inks from dim to bright (HelixHero.vue sets them from the tokens). */
   private paint(): void {
     const { context, cell, cols } = this
     const style = getComputedStyle(this.canvas)
@@ -222,7 +208,6 @@ class Helix {
   }
 }
 
-/** Starts the helix on `canvas` behind the words of `stage`; returns what stops it. */
 export function startHelix(canvas: HTMLCanvasElement, stage: HTMLElement): (() => void) | null {
   const context = canvas.getContext('2d')
   if (context === null) {
@@ -234,7 +219,6 @@ export function startHelix(canvas: HTMLCanvasElement, stage: HTMLElement): (() =
   const { signal } = stop
   let frame = 0
   let last = 0
-  /** How far the strand has turned, in seconds: it stops while paused. */
   let clock = 0
   let seen = true
   const loop = (now: number): void => {

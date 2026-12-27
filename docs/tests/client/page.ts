@@ -1,7 +1,5 @@
-// Runs the scripts of src/scripts/ on a small page, and stands in for what happy-dom lacks.
 import { vi } from 'vitest'
 
-/** Tells every ResizeObserver when what it returns is called; `watched` gets what they watch. */
 export function resizer(watched: Element[] = []): () => void {
   const watching: (() => void)[] = []
   const observe = (el: Element): void => {
@@ -23,7 +21,6 @@ export function resizer(watched: Element[] = []): () => void {
   }
 }
 
-/** The element of a selector; a test without it is wrong. */
 export function get(selector: string, root: ParentNode = document): HTMLElement {
   const el = root.querySelector<HTMLElement>(selector)
   if (el === null) {
@@ -34,10 +31,6 @@ export function get(selector: string, root: ParentNode = document): HTMLElement 
 
 let listeners = new AbortController()
 
-/**
- * Runs a page's own script, or another, on a page that has just loaded. `forget` takes off the listeners that it
- * adds to `document`, which every test shares.
- */
 export async function load(html: string, script = 'page'): Promise<void> {
   document.body.innerHTML = `${html}<output id="said"></output>`
   vi.resetModules()
@@ -54,7 +47,6 @@ export async function load(html: string, script = 'page'): Promise<void> {
   spy.mockRestore()
 }
 
-/** Leaves nothing of one test for the next. */
 export function forget(): void {
   listeners.abort()
   listeners = new AbortController()

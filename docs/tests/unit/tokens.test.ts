@@ -1,5 +1,3 @@
-// Unit tests for checks/tokens.mts: the real tokens.css passes, and each rule catches a
-// minimal broken example.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -7,7 +5,6 @@ import { checkTokens, normaliseHex, parseBreakpoints, parseDeclarations, themeSo
 
 const FILE = 'tokens.css'
 
-/** A valid tokens file plus a stylesheet that reads every token, with `extra` appended. */
 function check(tokens: string, uses = 'a { color: var(--cb-a); background: var(--cb-b); }'): string[] {
   return checkTokens(FILE, tokens, [{ file: 'styles.css', text: uses }])
 }

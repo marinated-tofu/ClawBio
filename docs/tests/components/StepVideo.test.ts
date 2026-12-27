@@ -1,4 +1,3 @@
-// Component test for StepVideo: a walkthrough video and the steps under it.
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,7 +13,6 @@ const page = (): VueWrapper =>
     attachTo: document.body,
   })
 const film = (w: VueWrapper): HTMLVideoElement => w.get('video').element
-/** The steps on show: one. */
 const shown = (w: VueWrapper): string[] => w.findAll('li.on').map((li) => li.text())
 const playTo = async (w: VueWrapper, seconds: number): Promise<void> => {
   film(w).currentTime = seconds

@@ -1,21 +1,15 @@
-// The notebooks of NotebookField.vue: a hundred of them, and where each one stands.
-
-/** Notebooks in a row, and the grid each one stands on. */
 const ROW = 10
 const WIDTH = 12
 const HEIGHT = 14
 export const VIEW = `0 0 ${String(ROW * WIDTH)} ${String(ROW * HEIGHT)}`
 
-/** A page with a folded corner and three lines of writing, cut out of it. */
 const PAGE = 'h6v2h2v9h-8z'
 const LINES = 'm2 4v1h4v-1zm0 2v1h4v-1zm0 2v1h2v-1z'
 
-/** How many each step loses, and last how many are left: `left` falls from step to step. */
 export function groupsOf(left: readonly number[]): number[] {
   return left.map((n, i) => n - (left[i + 1] ?? 0))
 }
 
-/** 0 to `n` - 1 in a mixed order that is the same on every visit. */
 function mixed(n: number): number[] {
   const order = Array.from({ length: n }, (_, i) => i)
   let seed = 11
@@ -29,7 +23,6 @@ function mixed(n: number): number[] {
   return order
 }
 
-/** One SVG path to a group, with a notebook for each of its own. */
 export function pathsOf(left: readonly number[]): string[] {
   const order = mixed(left[0] ?? 0)
   let from = 0

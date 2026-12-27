@@ -1,4 +1,3 @@
-/* A skill's example run (SkillDemo.vue): the chat, the field under it and the player's controls. */
 .home {
   margin: var(--cb-space-24) 0;
 }
@@ -35,7 +34,6 @@
   color: var(--cb-accent);
 }
 
-/* the newest message stays at the bottom, as in any chat */
 .log {
   overflow: hidden;
   display: flex;
@@ -53,8 +51,6 @@
   transform: translateY(var(--cb-space-16));
 }
 
-/* Only in, not out: a new round starts from an empty chat at once. A message slides in without
-   fading, so its text has its full contrast from the start. */
 .on {
   transition: transform var(--cb-duration-500) var(--cb-ease-standard);
   opacity: 1;

@@ -1,16 +1,9 @@
-// Layout under the user settings WCAG asks pages to survive: no sideways scroll at any width from
-// 320 to 1440 px, or at 200% and 400% zoom (1.4.10 reflow: 640 and 320 CSS px; page zoom also
-// covers 1.4.4 resize text, as browsers zoom text with the page); no running animation when the user asks for reduced motion (2.3.3); and forced colors
-// (Windows high contrast), where the focus ring must still show. Forced-colors screenshots are
-// attached to the report for review.
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { DOCS, ROOT, overflows, settle } from './helpers.ts'
 
 const SINK = `${DOCS}reference/kitchen-sink`
-/** Swept at every width from 320 to 1440 px, as MDN sweeps its kitchen-sink page. */
 const EVERY_WIDTH = [SINK, DOCS, ROOT]
-/** Swept every 16 px. */
 const STEPPED = [
   `${DOCS}skills/`,
   `${DOCS}benchmarks/`,
@@ -18,10 +11,8 @@ const STEPPED = [
   `${ROOT}benchmarks/`,
   `${ROOT}events/`,
 ]
-/** Pages checked at 200% and 400% zoom. */
 const REFLOW = [...EVERY_WIDTH, ...STEPPED, `${DOCS}community/contributors`, `${ROOT}definitions/`]
 
-/** Widths in [320, 1440] at which the page scrolls sideways. */
 async function sweep(page: Page, step: number): Promise<number[]> {
   const bad: number[] = []
   for (let width = 320; width <= 1440; width += step) {
@@ -59,7 +50,6 @@ test.describe('reflow at 200% and 400% zoom', () => {
     test(path, async ({ page }) => {
       await page.goto(path)
       await settle(page)
-      // 1280 px at 400% zoom is 320 CSS px; at 200%, 640.
       await page.setViewportSize({ width: 320, height: 640 })
 
       expect(await overflows(page), '400% zoom (320 CSS px)').toBe(false)

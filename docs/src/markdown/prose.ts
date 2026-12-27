@@ -1,4 +1,3 @@
-// What Markdown writes, marked up for a screen reader: quotations, notes, tasks and tables; and code from a file.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineMdastPlugin } from 'satteri'
@@ -8,7 +7,6 @@ import { element, text } from './nodes.ts'
 
 export const prose = defineMdastPlugin({
   name: 'prose',
-  // Words of three or more in quotation marks are a <q>, which a screen reader can announce.
   text(node, ctx) {
     const parts = splitQuotes(node.value)
     if (parts.length > 1) {
@@ -25,7 +23,6 @@ export const prose = defineMdastPlugin({
       ctx.replaceNode(node, name)
     }
   },
-  // A `>` block whose last paragraph is "— its source" is a quotation; any other is a note.
   blockquote(node, ctx) {
     const last = node.children.at(-1)
     const source = last?.type === 'paragraph' ? last.children[0] : undefined
@@ -40,7 +37,6 @@ export const prose = defineMdastPlugin({
       ctx.wrapNode(node, element('div', { role: 'group', 'aria-label': 'Tasks' }, []) as never)
     }
   },
-  // An empty first heading cell: the first column has the names of the rows.
   table({ children: [head, ...rows] }, ctx) {
     if (head?.children[0]?.children.length !== 0) {
       return
@@ -55,7 +51,6 @@ export const prose = defineMdastPlugin({
       }
     }
   },
-  // As in ```py file=skills/x/y.py lines=16: the first lines of a file of the repository
   code(node, ctx) {
     const [, file, lines] = /\bfile=(\S+) lines=(\d+)/u.exec(node.meta ?? '') ?? []
     if (file !== undefined) {

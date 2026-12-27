@@ -1,12 +1,8 @@
-// The skill graph's layout: dots push each other apart, links pull them together, and each is drawn
-// toward its theme's place on a ring. It gives the same layout every time, on the server too.
-
 export interface Body {
   x: number
   y: number
   vx: number
   vy: number
-  /** The place it is drawn toward. */
   readonly toX: number
   readonly toY: number
 }
@@ -19,7 +15,6 @@ export interface Size {
 const REPEL = 70
 const PULL = 0.05
 const SPRING = 0.006
-/** Dots further apart than this (squared) leave each other alone. */
 const REACH = 2400
 const MARGIN = 16
 
@@ -58,7 +53,6 @@ function attract(bodies: readonly Body[], links: readonly (readonly [number, num
 
 const within = (v: number, size: number): number => Math.max(MARGIN, Math.min(size - MARGIN, v))
 
-/** One step of the layout; `heat` falls from 1 to 0 as it settles. `held` stays where it is. */
 export function step(
   bodies: readonly Body[],
   links: readonly (readonly [number, number])[],

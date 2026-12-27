@@ -1,8 +1,5 @@
-/* The pages in full-width bands: the landing page, Events, Community and Benchmarks (`:::section` in their Markdown). */
-
 /* fallow-ignore-file css-dead-surface -- the classes are named in the pages' Markdown (`:::section{.cb-proof}`) */
 
-/* the evidence sources' line, between the first screen and the first band */
 .bands .prose > p {
   margin: 0;
   padding: var(--cb-space-48) var(--cb-gutter) var(--cb-space-32);
@@ -38,7 +35,6 @@
   font-size: var(--cb-font-size-17-6);
 }
 
-/* the introduction runs the whole band's width */
 .prose .cb-lead > h2 + p {
   max-width: none;
 }
@@ -55,7 +51,6 @@
   display: none;
 }
 
-/* a label above a band's heading */
 .prose .cb-section > h2 > .badge {
   display: table;
   margin: 0 0 var(--cb-space-16);
@@ -63,7 +58,6 @@
 }
 
 @media (width >= 960px) {
-  /* a table beside the words */
   .cb-beside {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -92,7 +86,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* the first screen's words (HelixHero.vue) */
 .prose .hero h1 {
   max-width: var(--cb-measure-h1);
   margin: 0;
@@ -114,7 +107,6 @@
   margin: 0;
 }
 
-/* ---------- the community page (community/index.md): its numbers, photographs and Slack band ---------- */
 .prose :is(.numbers, .photos, .wins) > ul,
 .prose .step-video .steps ol {
   display: grid;
@@ -170,14 +162,12 @@
   color: var(--cb-warn);
 }
 
-/* a band to act on: the action's green */
 .cb-section.cb-call {
   --button-border: var(--cb-on-action);
   --button-text: var(--cb-on-action);
   --button-ground: var(--cb-on-action);
 }
 
-/* the proof is on the same ground, in one column */
 .cb-section:is(.cb-call, .cb-proof) {
   --cb-focus: var(--cb-on-action);
 
@@ -185,7 +175,6 @@
   background: var(--cb-action);
 }
 
-/* a grey edge is too close to the green */
 .prose.prose :is(.cb-call, .cb-proof) :is(.install, .same-answer, .code-block) {
   border: var(--cb-border-width) solid var(--cb-on-action);
 }
@@ -199,7 +188,6 @@
   --button-text: var(--cb-svg-bg);
 }
 
-/* its code has the page's ground again, so the page's focus ring too */
 .cb-call .code-block {
   --cb-focus: var(--cb-accent);
 }
@@ -215,7 +203,6 @@
 }
 
 @media (width >= 960px) {
-  /* the words beside what to do */
   .cb-call {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -233,7 +220,6 @@
     margin-top: 0;
   }
 
-  /* the install line stands alone: the buttons go under the words */
   .prose.prose .cb-call .install {
     grid-area: 1 / 2 / span 3;
     align-self: center;
@@ -262,10 +248,6 @@
   }
 }
 
-/* ---------- the landing page's editor section (.cb-editor) ---------- */
-
-/* the ways to install beside the words, then a skill's folder with
-   its files listed down the side, then the facts in a row */
 .prose .cb-editor .tabs {
   position: relative;
   overflow: hidden;
@@ -294,7 +276,6 @@
   height: var(--cb-editor-height);
 }
 
-/* the install box: its copy button is wide and says so; the prompt is prose, so it wraps */
 .prose .cb-editor .tabs:has(+ p) {
   padding-bottom: var(--cb-space-64);
 }
@@ -321,7 +302,6 @@
   content: none;
 }
 
-/* it says so in words: the page's other copy buttons show a picture */
 .prose .cb-editor .tabs:has(+ p) .copy::after {
   content: 'Copy' / '';
   position: static;
@@ -434,9 +414,6 @@
   }
 }
 
-/* ---------- the Events page's bands ---------- */
-
-/* a list beside the words: one ruled row to an item, its link first */
 .prose .cb-beside > ul {
   padding: 0;
   list-style: none;
@@ -460,7 +437,6 @@
   letter-spacing: var(--cb-tracking-heading);
 }
 
-/* photos that scroll sideways across the whole band, and a one-row table of big numbers */
 .cb-reel {
   --band-edge: max(var(--cb-gutter), calc((100% - var(--cb-measure-page)) / 2));
 
@@ -498,7 +474,6 @@
   font-size: var(--cb-font-size-14);
 }
 
-/* the caption wraps at its photo's width */
 .prose.prose .cb-reel li p:last-child {
   width: 0;
   min-width: 100%;
@@ -538,7 +513,6 @@
   color: var(--cb-text);
 }
 
-/* steps: feature cards headed by how long each takes */
 .prose .cb-steps .feature {
   border-width: var(--cb-border-width-4) 0 0;
   border-color: var(--cb-accent);
@@ -556,7 +530,6 @@
   background: none;
 }
 
-/* the invitation: green in both schemes, a dinosaur looking in from the right */
 .cb-section.cb-host {
   position: relative;
   background: var(--cb-accent);
@@ -601,7 +574,6 @@
   }
 }
 
-/* photos, or two clips, side by side and in the reel: after the rules of the other lists, which are weaker */
 .prose .photos:has(video) > ul {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--cb-space-20);

@@ -1,4 +1,3 @@
-// Component test for TrailMap: the year's map, from the whole of it to London close up, and the walk across it.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import TrailMap from '../../src/components/TrailMap.vue'

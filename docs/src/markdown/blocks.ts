@@ -1,11 +1,9 @@
-// Notes, rows of buttons, tabs and sections, written as `:::name[Title]{#id .class}`.
 import { posix } from 'node:path'
 import { defineMdastPlugin } from 'satteri'
 import type { MdastContent, MdastNode, MdastPluginDefinition } from 'satteri'
 import { element, fileOf, text } from './nodes.ts'
 import type { Attributes } from './nodes.ts'
 
-/** The blocks that are more than a <div> with their name as its class. */
 const BLOCKS: Record<string, { tag: string; className: string; title?: string; role?: string }> = {
   info: { tag: 'div', className: 'notice info', title: 'INFO', role: 'note' },
   tip: { tag: 'div', className: 'notice tip', title: 'TIP', role: 'note' },
@@ -22,7 +20,6 @@ interface Block {
   readonly children: readonly MdastNode[]
 }
 
-/** A block's title, when it has one, and what is in it. */
 function partsOf({ children }: Block): { label: readonly MdastNode[] | undefined; inner: readonly MdastNode[] } {
   const [first, ...rest] = children
   return first?.type === 'paragraph' && first.data?.directiveLabel === true
@@ -30,7 +27,6 @@ function partsOf({ children }: Block): { label: readonly MdastNode[] | undefined
     : { label: undefined, inner: children }
 }
 
-/** `:::actions`: its links as a row of buttons, `{.primary}` when the first is the one to press. */
 function actions({ attributes, children }: Block): MdastContent {
   const links = children.flatMap((child) => (child.type === 'paragraph' ? child.children : []))
   const buttons = links
@@ -38,7 +34,6 @@ function actions({ attributes, children }: Block): MdastContent {
     .map(({ url: href, children: name }, i) =>
       element('a', { href, class: i === 0 && attributes?.['class'] === 'primary' ? 'button brand' : 'button' }, name),
     )
-  // The spaces are for what reads the text alone, such as the search.
   return element(
     'div',
     { class: 'actions' },
@@ -58,7 +53,6 @@ function block(node: Block): MdastContent {
   )
 }
 
-/** `::::tabs` around a `:::tab[Name]` for each: the WAI-ARIA tabs pattern, worked by scripts/page.ts. */
 function tabs(node: Block, id: string): MdastContent {
   const all = node.children.filter((child) => child.type === 'containerDirective').map((tab) => partsOf(tab))
   const buttons = all.map(({ label = [] }, i) =>
@@ -106,7 +100,6 @@ export const blocks = (): MdastPluginDefinition => {
         ctx.replaceNode(node, block(node))
       }
     },
-    // `:badge[Core]{.tip}`, an element of that class
     textDirective(node, ctx) {
       if (node.name === 'badge') {
         const { class: own } = node.attributes ?? {}

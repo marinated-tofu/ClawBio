@@ -1,15 +1,3 @@
-// A second rule engine and a visual report. IBM Equal Access (accessibility-checker-engine: its
-// "IBM_Accessibility" and "IBM_Accessibility_next" rule sets and WCAG 2.2) runs on every page of the
-// site, skill pages included, at a desktop's and a phone's width, in light and dark. Every finding is
-// outlined on a full-page screenshot, numbered, and listed in an HTML report:
-//   .cache/test-results/a11y-visual/index.html  (+ one PNG per page and view with findings)
-// Showcase pages also get a tab-order screenshot (each tab stop numbered, in order) and a
-// landmarks-and-headings screenshot, the overlays tools such as Accessibility Insights draw.
-//
-// Gate: every result that is not a pass fails the run, IBM's recommendations included, and there is no
-// list of exceptions. What IBM asks a person to check ("potential", "manual") is checked here, by a
-// test of that very element (a11y-verify.ts); it fails when the test does, or when there is none.
-//   npm run build && npm run test:a11y-visual          (A11Y_ONLY and A11Y_SHARD: see a11y-pages.ts)
 /* oxlint-disable unicorn/consistent-function-scoping -- page.evaluate ships only the source of the function it is given, so its helpers stay inside */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -24,9 +12,7 @@ import { BASE, writeReport } from './lib.ts'
 const SITE = join(import.meta.dirname, '..')
 const OUT = join(SITE, '.cache/test-results/a11y-visual')
 const ACE = join(SITE, 'node_modules/accessibility-checker-engine/ace.js')
-/** Pages that also get tab-order and landmark screenshots. */
 const SHOWCASE = new Set([BASE, `${BASE}docs/`, `${BASE}docs/skills/`, `${BASE}docs/tutorials/setup`])
-/** Full-page screenshots are cut at this height (px): a few long pages run to 30,000 px. */
 const MAX_SHOT = 12_000
 
 type Level = 'violation' | 'review' | 'recommendation'
@@ -42,7 +28,6 @@ interface Finding {
   message: string
   snippet: string
   box: Box | null
-  /** For a question: what the test of the element found wrong. */
   answer?: string
 }
 interface PageResult {
@@ -54,9 +39,7 @@ interface PageResult {
   error?: string
 }
 
-/** Questions about colour: answered by measuring every text on the screen (contrast.ts). */
 const CONTRAST = 'text_contrast_sufficient'
-/** Questions about the whole page, each with its test. */
 const PAGE_TESTS: Record<string, (page: Page, view: View) => Promise<string>> = {
   style_viewport_resizable: zoomedText,
   style_highcontrast_visible: async (page, view) => {
@@ -65,7 +48,6 @@ const PAGE_TESTS: Record<string, (page: Page, view: View) => Promise<string>> = 
   },
 }
 
-/** IBM Equal Access on the loaded page: every result that is not a pass and that the page's own tests do not settle. */
 async function ibm(page: Page): Promise<Finding[]> {
   await page.addScriptTag({ path: ACE })
   await installAnswers(page)
@@ -91,7 +73,6 @@ async function ibm(page: Page): Promise<Finding[]> {
       const shown = rect.width + rect.height > 0
       return shown ? { x: rect.left + scrollX, y: rect.top + scrollY, w: rect.width, h: rect.height } : null
     }
-    /** What the test of an element says to a question; nothing to add to a result that is not one. */
     const answerTo = async (r: Issue, el: Element): Promise<string | undefined> => {
       if (!['POTENTIAL', 'MANUAL'].includes(r.value[1])) {
         return undefined
@@ -106,11 +87,10 @@ async function ibm(page: Page): Promise<Finding[]> {
       return confidence === 'FAIL' ? 'violation' : 'review'
     }
     const out = []
-    // Choosing a tab replaces what is under it, so tab lists are tested last.
-    const last = (r: Issue): number => Number(r.ruleId === 'aria_keyboard_handler_exists')
+    const tabListsLast = (r: Issue): number => Number(r.ruleId === 'aria_keyboard_handler_exists')
     const open = report.results
       .filter((x) => x.value[1] !== 'PASS' && x.value[0] !== 'INFORMATION')
-      .toSorted((a, b) => last(a) - last(b))
+      .toSorted((a, b) => tabListsLast(a) - tabListsLast(b))
     for (const r of open) {
       const el = elementOf(r.node)
       const answer = await answerTo(r, el)
@@ -130,7 +110,6 @@ async function ibm(page: Page): Promise<Finding[]> {
   })
 }
 
-/** The questions that need the browser itself: the window's size, forced colours, a picture of the screen. */
 async function settle(page: Page, view: View, findings: Finding[]): Promise<Finding[]> {
   const asked = findings.filter((f) => f.rule === CONTRAST && f.answer !== undefined)
   const low = asked.length > 0 ? await textContrast(page) : []
@@ -160,7 +139,6 @@ async function settle(page: Page, view: View, findings: Finding[]): Promise<Find
 
 const COLOURS: Record<Level, string> = { violation: '#d0021b', review: '#b45309', recommendation: '#1d4ed8' }
 
-/** Draw a numbered outline around each finding's box. */
 async function annotate(page: Page, findings: Finding[]): Promise<void> {
   const marks = findings.flatMap((f, i) => (f.box ? [{ ...f.box, n: i + 1, colour: COLOURS[f.level] }] : []))
   await page.evaluate((list) => {
@@ -203,7 +181,6 @@ async function shoot(page: Page, name: string): Promise<string> {
   return name
 }
 
-/** Press Tab through the page and number each focused element, in order (at most 80 stops). */
 async function tabOrder(page: Page): Promise<Box[]> {
   await page.evaluate(() => {
     ;(document.activeElement as HTMLElement | null)?.blur()
@@ -228,7 +205,6 @@ async function tabOrder(page: Page): Promise<Box[]> {
   return stops
 }
 
-/** Outline landmarks (purple) and headings (green, with their level). */
 async function landmarksAndHeadings(page: Page): Promise<void> {
   await page.evaluate(() => {
     const layer = document.createElement('div')
@@ -293,7 +269,6 @@ async function showcase(page: Page, r: PageResult): Promise<void> {
 
 const results: PageResult[] = []
 
-/** Scan one page, then take the annotated and (for the showcase) overlay screenshots. */
 async function scan(page: Page, path: string, view: View): Promise<void> {
   const r: PageResult = { page: path, view: view.name, findings: [], extra: [] }
   results.push(r)
@@ -312,7 +287,6 @@ async function scan(page: Page, path: string, view: View): Promise<void> {
 const esc = (s: string): string =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-/** One section per page and view: the annotated screenshot and the numbered findings. */
 function section(r: PageResult): string {
   const rows = r.findings
     .map(

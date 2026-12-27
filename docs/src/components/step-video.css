@@ -1,4 +1,3 @@
-/* A tutorial video, its steps beside it and the step that is playing underneath (StepVideo.vue). */
 .step-video {
   display: grid;
   gap: var(--cb-space-12) var(--cb-space-16);
@@ -53,7 +52,6 @@ video {
   background: var(--cb-bg-3);
 }
 
-/* a bar beside it too: colour alone would not show which step this is (WCAG 1.4.1) */
 .list button[aria-current]::before {
   position: absolute;
   inset: 0 auto 0 0;
@@ -62,7 +60,6 @@ video {
   content: '';
 }
 
-/* How much of the step has played: a line under the step that is playing. */
 .list svg {
   position: absolute;
   inset: auto 0 0;
@@ -84,8 +81,6 @@ video {
   grid-column: 1 / -1;
 }
 
-/* Every step has the same place, so the page under the video never moves; one is shown at a time. The list is a
-   grid (styles.css). */
 .steps :deep(ol > li) {
   display: grid;
   visibility: hidden;
@@ -107,7 +102,6 @@ video {
   line-height: var(--cb-leading-normal);
 }
 
-/* What to copy: its button always on show, and a long prompt scrolls in its box. */
 .prose .steps :deep(.code-block) {
   margin: 0;
   border-radius: var(--cb-radius-sm);
@@ -136,7 +130,6 @@ video {
   display: none;
 }
 
-/* Why this step: a small note on one or two lines. */
 .prose .steps :deep(.remark) {
   grid-column: 1 / -1;
   margin: 0;
@@ -149,7 +142,6 @@ video {
   font-size: var(--cb-font-size-13);
 }
 
-/* Beside the video the list names the step; under it, what to do and what to copy share a row. */
 @media (width > 768px) {
   .step-video {
     grid-template-columns: minmax(0, 1fr) var(--cb-steps-list);
@@ -164,7 +156,6 @@ video {
   }
 }
 
-/* On a phone the video has the full width and the list is a row of step numbers under it. */
 @media (width <= 768px) {
   .prose .list {
     display: flex;

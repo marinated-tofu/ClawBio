@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// The site's one searchable list: a search box, select filters, a live count and either cards (DataCards,
-// the skill catalog) or a table with sortable columns (DataTable, the benchmark leaderboard). The items and every
-// word (labels, column names) come from the page's Markdown; this file holds no prose.
 import { computed, onMounted, ref, watch, watchEffect } from 'vue'
 import DataCards from './DataCards.vue'
 import DataTable from './DataTable.vue'
@@ -22,7 +19,6 @@ defineSlots<{ above?: () => unknown; empty: () => unknown }>()
 const filters = computed(() => view.filters ?? [])
 const columns = computed(() => view.columns ?? [])
 const options = computed(() => filters.value.map((f) => filterOptions(f, items)))
-// Lower-cased search text per item, built once per item list.
 const haystack = computed(
   () =>
     new Map(
@@ -34,14 +30,12 @@ const haystack = computed(
 )
 
 const query = ref('')
-// Filter on a debounced copy so typing stays responsive across 100+ items.
 const search = ref('')
 let timer: ReturnType<typeof setTimeout> | undefined
 watch(query, (q) => {
   clearTimeout(timer)
   timer = setTimeout(() => (search.value = q), 120)
 })
-/** Each filter's chosen value; a filter not in here is off ("all"). */
 const chosen = ref<Record<string, string>>({})
 const sort = ref<ListSort>({ key: '', ascending: true })
 
@@ -63,7 +57,6 @@ const results = computed(() => {
   return column ? sortItems(shown, column, sort.value.ascending) : shown
 })
 
-/** The card being read. */
 const reading = ref('')
 onMounted(() => {
   watchEffect(() => {
@@ -140,7 +133,6 @@ function reset(): void {
   flex: 1 1 var(--cb-field-min);
 }
 
-/* A group for screen readers; its menus stand in the row with the others. */
 fieldset {
   display: contents;
 }

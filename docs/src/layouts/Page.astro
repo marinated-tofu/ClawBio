@@ -1,5 +1,4 @@
 ---
-// Every page of the site: the top bar, the menus, and the text in the middle.
 import Footer from '../components/page/Footer.astro'
 import Head from '../components/page/Head.astro'
 import Outline from '../components/page/Outline.astro'
@@ -7,7 +6,7 @@ import PageBar from '../components/page/PageBar.astro'
 import PageEnd from '../components/page/PageEnd.astro'
 import Sidebar from '../components/page/Sidebar.astro'
 import TopBar from '../components/page/TopBar.astro'
-import { markup } from '../components/markup.ts'
+import { trustedHtml } from '../components/markup.ts'
 import type { PageInfo, PageLook } from '../data/pages.ts'
 import { sectionOf } from '../nav.ts'
 
@@ -31,7 +30,6 @@ const outline = section
       .filter(({ level, id }) => level > 1 && id !== '')
       .map(({ id, name, level }) => ({ id, name, inner: level === 3 }))
   : []
-// A page of text is named by its heading; a landing page or a deck, whose heading is a greeting or a picture, by its title.
 const heading = (section && named.find(({ level }) => level === 1)?.name) ?? title
 ---
 
@@ -52,7 +50,7 @@ const heading = (section && named.find(({ level }) => level === 1)?.name) ?? tit
       {section && <Sidebar address={address} section={section} />}
       <main id="content" tabindex="-1">
         <div class:list={['text', { prose: frame !== 'bare' }]} data-pagefind-body={search ? '' : undefined}>
-          {markup(html)}
+          {trustedHtml(html)}
         </div>
         {frame !== 'bare' && <PageEnd page={page} pager={section !== undefined} />}
       </main>
@@ -69,7 +67,6 @@ const heading = (section && named.find(({ level }) => level === 1)?.name) ?? tit
 
 <style>
   body {
-    /* the height of the bars above the page */
     --bars: calc(0 * var(--cb-space-8));
   }
 

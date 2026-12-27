@@ -1,11 +1,8 @@
-// The herd's other species, in the pixels of 4 the rex is drawn in. A dino without a path is the
-// rex itself (PixelRex.vue).
 export interface Dino {
   readonly name: string
   readonly width: number
   readonly height: number
   readonly path?: string
-  /** Drawn facing left: turned round, so that every species faces right as the rex does. */
   readonly turned?: boolean
 }
 

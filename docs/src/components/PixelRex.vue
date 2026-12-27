@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// The ClawBio rex in pixels, in the colour of the text around it, with a crown for the people who
-// run the project. Its legs step while an ancestor has the class `running`. With a `dino` of
-// another species (community/dinos.ts) it draws that one instead, which hops along.
 import type { Dino } from './community/dinos.ts'
 import { REX } from './home/rex-path.ts'
 
@@ -55,15 +52,15 @@ const { crown, dino = null } = defineProps<{
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .running .left {
+  :global(.running .rex .left) {
     animation: step var(--cb-duration-280) steps(1) infinite;
   }
 
-  .running .right {
+  :global(.running .rex .right) {
     animation: step var(--cb-duration-280) steps(1) infinite reverse;
   }
 
-  .running .whole {
+  :global(.running .rex .whole) {
     animation: bob var(--cb-duration-280) steps(1) infinite;
   }
 }

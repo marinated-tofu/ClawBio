@@ -1,11 +1,6 @@
 <script setup lang="ts">
-// The Benchmarks page's first screen: its Markdown (the headline) beside a rex made of the run's own
-// tests, one square each. It acts out the headline's three lines once: the first audit tests the
-// squares, its failures turn red, then fixes turn them green, up to today's run, where the tests that
-// still fail stay red. Under it each skill has its own row of squares: point at one, or choose it, to
-// find its tests in the rex. All words come from the page.
 import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
-import { firstStates, rexCells } from './benchmarks/rex-cells.ts'
+import { guessFirstStates, rexCells } from './benchmarks/rex-cells.ts'
 import type { State } from './benchmarks/rex-cells.ts'
 import { calm } from '../scripts/dom.ts'
 import { onFirstSight } from './first-sight.ts'
@@ -22,22 +17,19 @@ const { rows, first, date, labels } = defineProps<{
 }>()
 defineSlots<{ default: () => unknown }>()
 
-/** The skills with the most tests first. */
 const skills = computed(() => rows.toSorted((a, b) => b.total - a.total))
 const tests = computed(() =>
   skills.value.flatMap((s) => Array.from({ length: s.total }, (_, i) => ({ skill: s.name, failed: i >= s.pass }))),
 )
 const rex = computed(() => rexCells(tests.value.length))
 const before = computed(() =>
-  firstStates(
+  guessFirstStates(
     tests.value.map((t) => t.failed),
     first,
   ),
 )
 
-/** Where the story is: `clear` empties the rex, then a step to each line of the headline; `rest` is today's run. */
 type Step = 'clear' | 'fix' | 'publish' | 'rest' | 'test'
-/** The steps in order, and how long each takes (ms): under five seconds in all. */
 const STORY: readonly (readonly [Step, number])[] = [
   ['clear', 350],
   ['test', 1400],
@@ -66,7 +58,6 @@ function play(at = 0): void {
   }
 }
 
-/** How a square looks at this step. */
 function look(i: number): State {
   const was = before.value[i] ?? 'untested'
   if (!early.value) {
@@ -75,10 +66,8 @@ function look(i: number): State {
   return step.value === 'publish' || (step.value === 'test' && was === 'passed') ? was : 'untested'
 }
 
-/** Which tenth of the rex a square is in, tail to nose: when a step reaches it (hero.css). */
 const wave = (i: number): string => `at-${String(Math.floor((10 * (rex.value.cells[i]?.x ?? 0)) / rex.value.width))}`
 
-/** The skill chosen, and the one under the pointer: its tests stand out. '' for none. */
 const chosen = ref('')
 const pointed = ref('')
 const shown = computed(() => (step.value === 'rest' ? pointed.value || chosen.value : ''))

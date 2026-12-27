@@ -1,13 +1,3 @@
-// Design-token structure check (`npm run check:tokens`, part of `npm run verify`).
-// Stylelint keeps raw values out of every stylesheet but tokens.css; this checks tokens.css
-// itself and how the theme uses it. It fails when:
-//   - two palette colours have the same value, or a palette entry is not a raw colour;
-//   - a role holds a raw colour, or reads anything but the palette and other roles;
-//   - two roles of one scheme resolve to the same value without one being an alias
-//     (`--cb-a: var(--cb-b)`) of the other, or a role is missing from one scheme;
-//   - a token is never read, or a var(--cb-*) anywhere in the theme is never defined;
-//   - the palette is read outside tokens.css;
-//   - an @media width is not one of the breakpoints listed in tokens.css (`@breakpoints`).
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -37,7 +27,6 @@ function stripComments(css: string): string {
   return css.replaceAll(/\/\*[\s\S]*?\*\//gu, '')
 }
 
-/** Every custom-property declaration of a flat stylesheet (no nesting), comments removed. */
 export function parseDeclarations(css: string): Declaration[] {
   const out: Declaration[] = []
   for (const block of stripComments(css).matchAll(/(?<selector>[^{}]+)\{(?<body>[^{}]*)\}/gu)) {
@@ -50,13 +39,11 @@ export function parseDeclarations(css: string): Declaration[] {
   return out
 }
 
-/** The widths listed after `@breakpoints` in a comment. */
 export function parseBreakpoints(css: string): string[] {
   const line = /@breakpoints(?<list>[^\n]*)/u.exec(css)?.groups?.['list'] ?? ''
   return line.split(/\s+/u).filter((w) => w.endsWith('px'))
 }
 
-/** Lower-case six-digit form of a hex colour, so #fff and #ffffff compare equal. */
 export function normaliseHex(hex: string): string {
   const digits = hex.slice(1).toLowerCase()
   return digits.length === 3 ? `#${digits.replaceAll(/(?<d>[\da-f])/gu, '$<d>$<d>')}` : `#${digits}`
@@ -80,7 +67,6 @@ function checkPalette(palette: readonly Declaration[], errors: string[]): void {
   }
 }
 
-/** A role's own errors: a raw colour, or a var() that names neither a palette entry nor a role. */
 function valueErrors(label: string, value: string, names: ReadonlySet<string>): string[] {
   const raw = RAW_COLOUR.test(value.replaceAll(VAR_REF, 'var('))
   return [
@@ -92,7 +78,6 @@ function valueErrors(label: string, value: string, names: ReadonlySet<string>): 
   ]
 }
 
-/** True for a role that is another role's alias (var(--cb-text)), not a palette entry's. */
 function isAlias(value: string): boolean {
   const alias = ALIAS.exec(value)?.[1]
   return alias !== undefined && !alias.startsWith(PALETTE_PREFIX)
@@ -184,7 +169,6 @@ function checkBreakpoints(breakpoints: readonly string[], sources: readonly Sour
   }
 }
 
-/** All problems with the tokens file and the theme sources that read it. */
 export function checkTokens(tokensFile: string, tokensCss: string, sources: readonly Source[]): string[] {
   const errors: string[] = []
   const declarations = parseDeclarations(tokensCss)

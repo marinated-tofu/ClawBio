@@ -1,4 +1,3 @@
-// Component test for ScrollScene: the picture follows the step that is being read.
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
@@ -19,7 +18,6 @@ const rule = { medicine: 'Pill', people, file: 'a.py', code: ['x'], agents: ['On
 const scene = (picture: InstanceType<typeof ScrollScene>['$props']['picture']): ReturnType<typeof mount> =>
   mount(ScrollScene, { props: { steps, picture }, attachTo: document.body })
 
-/** Stands in for IntersectionObserver; returns what reports to it. */
 function observer(): { report: Report; stopped: () => boolean } {
   const own: { report?: Report } = {}
   const disconnect = vi.fn<() => void>()

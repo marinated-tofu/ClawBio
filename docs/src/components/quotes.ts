@@ -1,12 +1,9 @@
-// Finds the quotations in a text: words of three or more in quotation marks, which the site marks up
-// as <q> (in Markdown by markdown/index.ts, in the lists by DataCards.vue).
 import { h } from 'vue'
 import type { FunctionalComponent } from 'vue'
 
 const QUOTED = /"[^"]+"|(?<![\p{L}\p{N}])'[^']+'(?![\p{L}\p{N}])/gu
 const wordCount = (text: string): number => text.trim().split(/\s+/u).length
 
-/** A text split at its quotations: every odd part is one. */
 export function splitQuotes(text: string): string[] {
   const parts = ['']
   let from = 0
@@ -21,7 +18,6 @@ export function splitQuotes(text: string): string[] {
   return parts
 }
 
-/** A text with its quotations marked up. */
 export const QuotedText: FunctionalComponent<{ text: string }> = ({ text }) =>
   splitQuotes(text).map((part, n) => (n % 2 === 1 ? h('q', part) : part))
 QuotedText.props = ['text']

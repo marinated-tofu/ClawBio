@@ -1,4 +1,3 @@
-// The site's Markdown (src/markdown/): what each way to write something becomes.
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -10,7 +9,6 @@ import { REPO } from '../../src/site.ts'
 const { processor, shikiConfig } = markdown
 const renderer = await processor?.createRenderer({ syntaxHighlight: 'shiki', ...(shikiConfig && { shikiConfig }) })
 
-/** A piece of Markdown as the page of a file in the repository has it. */
 async function html(text: string, file = 'docs/usage.md'): Promise<Element> {
   const answer = await renderer?.render(text, { fileURL: pathToFileURL(join(REPO, file)) })
   return parse(answer?.code ?? '')
@@ -248,7 +246,6 @@ describe('links', () => {
   })
 })
 
-/** How many elements are in each step of each numbered list. */
 const lists = async (words: string): Promise<string[]> => {
   const root = await html(words)
   return [...root.querySelectorAll('ol')].map((list) =>

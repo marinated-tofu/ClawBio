@@ -1,13 +1,7 @@
-// Every link in every built page (the decks copied from public/ are only targets): internal links must resolve to a page or file, in the right letter case, and
-// fragments (#id) must name an element on the target page; every link needs an accessible name
-// that says where it goes (WCAG 2.4.4: no empty names, no "click here"). Links that land on a
-// redirect are reported as warnings, as MDN's "flaws" do. External links are checked by lychee in CI (docs.yml, links job).
-//   npm run build && npm run test:links
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
 import { BASE, DIST, builtPages, fileFor, urlOf, writeReport } from './lib.ts'
 
-/** Link text that does not say where a link goes (WCAG 2.4.4, G91). */
 const VAGUE =
   /^(click here|here|click|read more|more|link|this|this page|this link|go|details)(?: \(opens in a new tab\))?$/iu
 
@@ -65,7 +59,6 @@ function caseMismatch(pathname: string): boolean {
 
 const attr = (attrs: string, key: string): string | undefined => new RegExp(`\\s${key}="([^"]*)"`, 'u').exec(attrs)?.[1]
 
-/** The text a link's inner HTML reads as (text, image alt; aria-hidden parts and SVG left out). */
 function innerText(inner: string): string {
   const visible = inner
     .replaceAll(/<([a-z0-9]+)[^>]*\saria-hidden="true"[^>]*>[\s\S]*?<\/\1>/giu, ' ')
@@ -75,7 +68,6 @@ function innerText(inner: string): string {
   return decodeEntities(visible).replaceAll(/\s+/gu, ' ').trim()
 }
 
-/** The accessible name of a link: aria-label, else its text, else its title. */
 function nameOf(attrs: string, inner: string): string {
   const names = [attr(attrs, 'aria-label') ?? '', innerText(inner), attr(attrs, 'title') ?? '']
   return names.map((n) => decodeEntities(n).trim()).find((n) => n !== '') ?? ''
@@ -91,7 +83,6 @@ interface Found {
 
 const focusable = (attrs: string): boolean => attr(attrs, 'href') !== undefined && attr(attrs, 'aria-hidden') !== 'true'
 
-/** Link-purpose problems: an empty or vague accessible name on a focusable link. */
 function namePurpose(page: Page, attrs: string, inner: string, href: string): Problem[] {
   if (!focusable(attrs)) {
     return []
@@ -109,7 +100,6 @@ const isExternal = (href: string): boolean =>
 const missingAnchor = (landed: Page, fragment: string): boolean =>
   !['', 'top'].includes(fragment) && !landed.ids.has(fragment)
 
-/** Problems with the built page a link lands on: a redirect stub, or no element with the fragment's id. */
 function landing(page: Page, href: string, landed: Page | null, fragment: string, out: Found): void {
   if (landed === null) {
     return
@@ -122,7 +112,6 @@ function landing(page: Page, href: string, landed: Page | null, fragment: string
   }
 }
 
-/** Problems with the page a link lands on: missing, redirecting, or lacking the fragment. */
 function target(page: Page, href: string, out: Found): void {
   const url = new URL(href, `http://site${page.url}`)
   const pathname = decodeURIComponent(url.pathname)
@@ -134,7 +123,6 @@ function target(page: Page, href: string, out: Found): void {
   landing(page, href, pageAt(file), decodeURIComponent(url.hash.slice(1)), out)
 }
 
-/** Check one link; returns its problems (errors) and warnings. */
 function check(page: Page, rawAttrs: string, inner: string): Found {
   const attrs = ` ${rawAttrs}`
   const href = decodeEntities(attr(attrs, 'href') ?? '')
@@ -150,7 +138,6 @@ const warnings: Problem[] = []
 let links = 0
 const pages = [...builtPages(), '404.html'].map((file) => load(join(DIST, file)))
 for (const page of pages) {
-  // Only the page's own markup: not its scripts, which have no links.
   const body = page.html.replaceAll(/<script[\s\S]*?<\/script>/giu, '')
   for (const m of body.matchAll(LINK)) {
     links += 1

@@ -1,7 +1,3 @@
-// What the two accessibility scans share (a11y.ts: axe-core; a11y-visual.ts: IBM Equal Access): every
-// page of the site, in light and dark, at a phone's and a desktop's width, a few pages at a time.
-//   A11Y_SHARD=1/3 scans the first third of the pages, to split a run over machines.
-//   A11Y_ONLY=<regular expression> scans only the pages whose address matches, while fixing one.
 import os from 'node:os'
 import { chromium } from 'playwright-core'
 import type { Browser, Page } from 'playwright-core'
@@ -15,19 +11,16 @@ export const VIEWS = [
 ] as const
 export type View = (typeof VIEWS)[number]
 
-/** The menus and boxes that are closed in every page: what opens each, and in which views. */
 const CLOSED: Readonly<Record<string, { views: string; button: string; opened: string }>> = {
   menu: { views: 'phone', button: '.top .burger', opened: '#menu' },
   sidebar: { views: 'phone', button: '.page-bar .menu', opened: '#sections' },
   outline: { views: 'phone', button: '.page-bar summary', opened: '.page-bar .list' },
   search: { views: '', button: '.top .search', opened: '#search' },
 }
-/** A page with one of them open is an address of its own: `/docs/usage?open=menu`. */
 const openedIn = (path: string): (typeof CLOSED)[string] | undefined => CLOSED[path.split('?open=')[1] ?? '']
 
 const NOT_FOUND = `${BASE}this-page-does-not-exist`
 
-/** Every page, the 404 page, and a page with each menu open. */
 export function everyPage(): string[] {
   const all = [
     ...builtPages().map((f) => urlOf(f)),
@@ -46,7 +39,6 @@ async function open(browser: Browser, origin: string, view: View): Promise<Page>
     reducedMotion: 'reduce',
     colorScheme: view.scheme,
   })
-  // The site opens in dark unless its reader chose.
   await context.addInitScript((s) => {
     localStorage.setItem('theme', s)
   }, view.scheme)
@@ -54,7 +46,6 @@ async function open(browser: Browser, origin: string, view: View): Promise<Page>
   return context.newPage()
 }
 
-/** Opens the menu or the search box that the address names. */
 async function openPart(page: Page, path: string): Promise<void> {
   const closed = openedIn(path)
   if (closed) {
@@ -62,6 +53,8 @@ async function openPart(page: Page, path: string): Promise<void> {
     await page.waitForSelector(closed.opened, { state: 'visible' })
   }
 }
+
+const PAGE_SCRIPT_MS = 100
 
 async function load(page: Page, origin: string, path: string): Promise<void> {
   const res = await page.goto(origin + path, { waitUntil: 'load' })
@@ -71,15 +64,11 @@ async function load(page: Page, origin: string, path: string): Promise<void> {
   }
   await page.evaluate(async () => {
     await document.fonts.ready
-    // The page's script puts a stop on what scrolls, and takes it off what does not.
-    await new Promise((resolve) => {
-      setTimeout(resolve, 100)
-    })
   })
+  await page.waitForTimeout(PAGE_SCRIPT_MS)
   await openPart(page, path)
 }
 
-/** Runs `scan` on every page in every view; a page that throws is reported by `onError`. */
 export async function scanPages(
   pages: readonly string[],
   scan: (page: Page, path: string, view: View) => Promise<void>,
@@ -90,7 +79,6 @@ export async function scanPages(
   const queue = VIEWS.flatMap((view) =>
     pages.filter((path) => view.name.startsWith(openedIn(path)?.views ?? '')).map((path) => ({ path, view })),
   )
-  // Chromium's own processes take the rest of the CPUs.
   const workers = Number(process.env['A11Y_JOBS'] ?? os.availableParallelism() + 1)
   const one = async (page: Page, path: string, view: View): Promise<void> => {
     try {

@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// The library as a skyline: a column for each theme and a square for each of its skills, an outline
-// when the skill has no demo data. Example skills take turns: the rex hops to the skill's theme, the
-// others dim and the line under the picture says what the skill hands back. The picture's text is
-// one sentence.
 import { computed, ref, watch } from 'vue'
 import PixelRex from './PixelRex.vue'
 import { useTyping } from './home/use-typing.ts'
@@ -10,12 +6,10 @@ import type { Example } from './home/use-typing.ts'
 import './skills/themes.css'
 
 interface Tower {
-  /** The theme's class in skills/themes.css. */
   id: string
   name: string
   skills: number
   demo: number
-  /** The skills' folder names. */
   names: readonly string[]
 }
 
@@ -30,7 +24,6 @@ const { towers, examples, labels } = defineProps<{
 
 const { example, answered } = useTyping(() => examples)
 
-/** The tallest in the middle, falling away to both sides. */
 const skyline = computed(() => {
   const [left, right]: [Tower[], Tower[]] = [[], []]
   for (const [i, t] of towers.toSorted((a, b) => b.skills - a.skills).entries()) {
@@ -43,9 +36,7 @@ const skyline = computed(() => {
   return [...left, ...right]
 })
 const tallest = computed(() => towers.toSorted((a, b) => b.skills - a.skills)[0]?.id)
-/** The theme of the skill that answered, while its answer shows. */
 const lit = computed(() => (answered.value ? towers.find((t) => t.names.includes(example.value.skill))?.id : undefined))
-/** The rex stays where the last answer was until the next one. */
 const seat = ref<string>()
 watch(lit, (id) => {
   seat.value = id ?? seat.value

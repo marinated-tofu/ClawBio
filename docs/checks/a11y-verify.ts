@@ -1,19 +1,12 @@
-// Answers the questions the accessibility checkers ask. IBM Equal Access and axe-core report some
-// things as "check this yourself": is the focus ring visible, can the video be used from the keyboard?
-// Nothing is waived: each such question is either gone from the page's markup or answered here, by a
-// test of that very element. A question with no test here, or whose test fails, fails the run
-// (checks/a11y.ts, checks/a11y-visual.ts).
 /* oxlint-disable unicorn/consistent-function-scoping -- page.evaluate ships only the source of the function it is given, so its helpers stay inside */
 import type { ElementHandle, Page } from 'playwright-core'
 
-/** Asks one rule's question of one element: '' when the page is right, else what is wrong. */
 export type Answer = (el: Element) => string | Promise<string>
 
 declare global {
   var a11yAnswers: Record<string, Answer>
 }
 
-/** Starts every live part, which gets its script when it comes near the screen. */
 export async function startAll(page: Page): Promise<void> {
   await page.evaluate(async () => {
     for (const part of document.querySelectorAll('astro-island[ssr]')) {
@@ -28,9 +21,9 @@ export async function startAll(page: Page): Promise<void> {
   })
 }
 
-/** Show what a page keeps for later, so it is scanned too: closed details, tabs, a video's other steps, a deck's other slides, and what is off screen. */
+const TAB_STOPS_UPDATE_MS = 200
+
 export async function revealAll(page: Page): Promise<void> {
-  // The language's name in a tutorial video's steps is hidden, as its copy button is in that corner: here it gets its own line.
   await page.addStyleTag({
     content: `* { content-visibility: visible !important }
       .step-video .steps ol > li, .install .line p, .lang, .replay,
@@ -45,7 +38,6 @@ export async function revealAll(page: Page): Promise<void> {
       .cb-deck .slide { position: static !important; opacity: 1 !important; visibility: visible !important }`,
   })
   await page.evaluate(() => {
-    // The phone's outline would lie over the page: it is scanned open as a page of its own (a11y-pages.ts).
     for (const details of document.querySelectorAll<HTMLDetailsElement>('details:not(.page-bar *)')) {
       details.open = true
     }
@@ -54,11 +46,9 @@ export async function revealAll(page: Page): Promise<void> {
     }
   })
   await startAll(page)
-  // What scrolled and now fits leaves the tab order (src/scripts/) when the page is drawn again.
-  await page.waitForTimeout(200)
+  await page.waitForTimeout(TAB_STOPS_UPDATE_MS)
 }
 
-/** Puts the answers on the page, as globalThis.a11yAnswers, by IBM rule. */
 export async function installAnswers(page: Page): Promise<void> {
   await page.evaluate(() => {
     const focus = (el: Element): void => {
@@ -66,7 +56,6 @@ export async function installAnswers(page: Page): Promise<void> {
       ;(document.activeElement as HTMLElement | null)?.blur()
       ;(el as HTMLElement).focus({ focusVisible: true })
     }
-    // What does not take focus is no stop for the Tab key, so there is nothing to see; it must be there, though.
     const notReached = (el: Element): string => (el.isConnected ? '' : 'left the page before it was tested')
     const nextFrame = async (): Promise<void> => {
       await new Promise<void>((resolve) => {
@@ -80,7 +69,6 @@ export async function installAnswers(page: Page): Promise<void> {
 
     const inPx = (length: string): number => Number(length.replace(/px$/u, ''))
 
-    // WCAG 2.4.7: the focused element (or the label drawn in its place) has an outline of 2 px or more.
     const ring: Answer = (el) => {
       focus(el)
       if (document.activeElement !== el) {
@@ -96,11 +84,13 @@ export async function installAnswers(page: Page): Promise<void> {
     const partOf = (hit: Element, el: Element): boolean =>
       el.contains(hit) || hit.contains(el) || hit.closest('label')?.control === el
 
-    // WCAG 2.4.11 and 2.4.12: nothing covers the focused element's middle or its edges.
+    const menusClosed = async (): Promise<void> => {
+      await Promise.allSettled(document.getAnimations().map((animation) => animation.finished))
+    }
+
     const uncovered: Answer = async (el) => {
       focus(el)
-      // A menu closes when the focus leaves it.
-      await Promise.allSettled(document.getAnimations().map((animation) => animation.finished))
+      await menusClosed()
       if (document.activeElement !== el) {
         return notReached(el)
       }
@@ -130,7 +120,6 @@ export async function installAnswers(page: Page): Promise<void> {
       return onScreen(el.getBoundingClientRect()) ? '' : 'is not visible when it has focus'
     }
 
-    // WCAG 2.1.1: the browser's own controls, or a button beside the video that plays or pauses it.
     const playButtons = (el: Element): HTMLButtonElement[] =>
       [...(el.closest('section')?.querySelectorAll('button') ?? [])].filter(
         (b) => b.tabIndex >= 0 && /^(?:play|pause)$/iu.test(b.textContent.trim()),
@@ -156,7 +145,6 @@ export async function installAnswers(page: Page): Promise<void> {
       return calls.length > 0 ? '' : 'has no controls and no button that plays or pauses it'
     }
 
-    // WAI-ARIA: the arrow keys move through tabs and radio buttons. The browser does it for radio buttons of one name.
     const radios: Answer = (el) => {
       const names = new Set([...el.querySelectorAll<HTMLInputElement>('input[type="radio"]')].map((r) => r.name))
       return names.size === 1 && !names.has('')
@@ -184,8 +172,6 @@ export async function installAnswers(page: Page): Promise<void> {
       return said
     }
 
-    // WCAG 1.3.3 is about instructions: a sentence that tells the reader to use something must not
-    // find it by place, shape or size alone.
     const instruction: Answer = (el) => {
       const own = [...el.childNodes].map((n) => (n.nodeType === Node.TEXT_NODE ? n.textContent : ' ')).join('')
       const tells = /\b(?:click|press|tap|select|choose|pick|drag|swipe|scroll|open|use|see|find|go to|look at)\b/iu
@@ -199,11 +185,9 @@ export async function installAnswers(page: Page): Promise<void> {
         : `tells the reader where or what shape something is: "${found.trim().slice(0, 160)}"`
     }
 
-    // WCAG 1.1.1: a background may be a wash of colour, which says nothing. A picture is an <img> with its words.
     const background: Answer = (el) =>
       getComputedStyle(el).backgroundImage.includes('url(') ? 'has a picture as its background: make it an image' : ''
 
-    // WCAG 2.1.1: the browser's own link, which Enter follows; no script takes the key or the click over.
     const download: Answer = (el) => {
       focus(el)
       if (document.activeElement !== el) {
@@ -221,7 +205,6 @@ export async function installAnswers(page: Page): Promise<void> {
       return enter && taken.join(' ') === 'false' ? '' : 'does not open with the Enter key'
     }
 
-    // What an open menu covers is out of use until it closes: no key reaches it, and nothing is read out.
     const outOfUse: Answer = (el) => (el.closest('[inert]') ? '' : 'has no way to reach it with the Tab key')
 
     globalThis.a11yAnswers = {
@@ -238,7 +221,6 @@ export async function installAnswers(page: Page): Promise<void> {
   })
 }
 
-/** Puts the answer for a search field on the page: the arrow keys move through what it finds. */
 export async function installSearchAnswer(page: Page): Promise<void> {
   await page.evaluate(() => {
     const nextFrame = async (): Promise<void> => {
@@ -271,7 +253,6 @@ export async function installSearchAnswer(page: Page): Promise<void> {
   })
 }
 
-/** WCAG 1.4.4: text sized by the window's width still doubles when the page is zoomed (to 400%). */
 export async function zoomedText(page: Page): Promise<string> {
   const view = page.viewportSize() ?? { width: 1280, height: 800 }
   const sizes = async (): Promise<Record<string, number>> => {
@@ -297,10 +278,6 @@ export async function zoomedText(page: Page): Promise<string> {
   return small ? `text does not double when zoomed to 400%: ${small[0]}` : ''
 }
 
-/**
- * Whether a control's picture shows inside its edge (5 px, for a border and the focus ring): it has two
- * clearly different colours, or one that is not the page's own (a colour to choose is one flat colour).
- */
 async function drawn(page: Page, png: Buffer): Promise<boolean> {
   if (png.length === 0) {
     return false
@@ -316,13 +293,11 @@ async function drawn(page: Page, png: Buffer): Promise<boolean> {
     const EDGE = 5
     const w = Math.max(1, image.width - 2 * EDGE)
     const h = Math.max(1, image.height - 2 * EDGE)
-    /** The colours of a part of the picture, in steps of 64. */
     const colours = (x: number, y: number, width: number, height: number): Set<string> => {
       const px = [...ctx.getImageData(x, y, width, height).data].map((c) => Math.round(c / 64))
       return new Set(Array.from({ length: px.length / 4 }, (_, i) => px.slice(i * 4, i * 4 + 3).join(',')))
     }
     const seen = colours(EDGE, EDGE, w, h)
-    // What the page behind it is painted in: Canvas, as the browser resolves it.
     ctx.clearRect(0, 0, 1, 1)
     ctx.fillStyle = getComputedStyle(document.body).backgroundColor
     ctx.fillRect(0, 0, 1, 1)
@@ -332,15 +307,12 @@ async function drawn(page: Page, png: Buffer): Promise<boolean> {
   return shows
 }
 
-/** Kinds of icon already seen in each scheme: the same class is drawn the same way on every page. */
 const seenIcons = new Set<string>()
 
-/** What kind of picture a control is, by its classes; '' for one with words, or out of sight. */
 async function iconKind(control: ElementHandle<Element>): Promise<string> {
   const kind = await control.evaluate((el) => {
     const words = (x: Element): boolean =>
       x.getBoundingClientRect().width > 2 && [...x.childNodes].some((n) => n instanceof Text && n.data.trim() !== '')
-    // Too small, hidden, or under an open menu
     const outOfSight = (): boolean => {
       const r = el.getBoundingClientRect()
       return (
@@ -358,30 +330,22 @@ async function iconKind(control: ElementHandle<Element>): Promise<string> {
   return kind
 }
 
-/** The kind of a control that loses its picture; '' for one that keeps it, or whose kind was tested before. */
 async function lostIcon(page: Page, control: ElementHandle<Element>, scheme: string): Promise<string> {
   const kind = await iconKind(control)
   if (kind === '' || seenIcons.has(scheme + kind)) {
     return ''
   }
   seenIcons.add(scheme + kind)
-  // A copy button is see-through until it is pointed at or has focus.
   await control.focus()
   const shot = await control.screenshot({ animations: 'disabled' }).catch(() => Buffer.of())
   const shows = await drawn(page, shot)
   return shows ? '' : kind
 }
 
-/**
- * WCAG 1.4.1 and 1.4.11 in a forced-colours mode (Windows' high contrast): every control that is only
- * a picture still shows it. Each kind of control is photographed once per scheme; one that comes out
- * as a single flat colour has lost its picture.
- */
 export async function forcedColours(page: Page, scheme: string): Promise<string> {
   await page.emulateMedia({ forcedColors: 'active' })
   const kinds: string[] = []
   for (const control of await page.$$('a[href], button, [role="switch"], [role="button"]')) {
-    // One at a time: only one control of a page holds the focus
     const kind = await lostIcon(page, control, scheme)
     kinds.push(kind)
   }

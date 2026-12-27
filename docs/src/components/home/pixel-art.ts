@@ -1,4 +1,3 @@
-// The landing page's icons, the evidence sources' first: 9 by 9 pixels, one string a row, '#' for a filled pixel.
 const ART = {
   pill: [
     '.....###.',
@@ -92,7 +91,6 @@ const ART = {
 
 export type PixelArt = keyof typeof ART
 
-/** An icon as an SVG path, one square a filled pixel. */
 export function pixelPath(name: PixelArt): string {
   return ART[name]
     .flatMap((row, y) => row.split('').map((c, x) => (c === '#' ? `M${String(x)} ${String(y)}h1v1h-1z` : '')))

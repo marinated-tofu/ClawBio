@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// The map of the community page's year (EventTrail.vue): the cities and the roads between them, or
-// London close up, and the rex. One map grows out of the other as the rex comes into London.
 import { computed } from 'vue'
 import PixelRex from './PixelRex.vue'
 import { SPOTS, londonPath } from './community/london.ts'

@@ -1,4 +1,3 @@
-// Component test for SkillGraph: the catalogue's map of skills, its card, the list's filters, the full screen and dragging.
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -24,7 +23,6 @@ const labels = {
   works: 'Works with',
   open: 'Open',
 }
-// Rendered in place: the dialog is part of the same page.
 const graph = (): VueWrapper =>
   mount(SkillGraph, {
     props: { skills, themes, labels },
@@ -35,7 +33,6 @@ const point = (type: string, x: number, y = 0): void => {
   dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y }))
 }
 const places = (w: VueWrapper): (string | undefined)[] => w.findAll('circle').map((c) => c.attributes('cx'))
-/** To the nearest whole unit. */
 const near = (w: VueWrapper): number[] => places(w).map((x) => Math.round(Number(x)))
 
 describe('skill graph', () => {

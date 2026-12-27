@@ -1,8 +1,3 @@
-// Visual regression of representative docs pages (home, skill catalog, one skill page, one guide
-// page, related projects) and every root page of clawbio.ai at phone (390) and desktop (1280) width,
-// light and dark (the two slide decks dark only), against baselines committed under checks/visual/__screenshots__/<project>-linux/. Baselines are Linux-only: fonts differ on macOS.
-//   npm run build && npm run test:visual          (compare)
-//   npm run test:visual -- --update-snapshots      (write new baselines after an intended change)
 import { defineConfig } from '@playwright/test'
 import { launchOptions } from './lib.ts'
 

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// A hundred notebooks that stand for all those a study collected. At each step the ones that fail
-// turn red, then fade, until only those that gave the same result are green.
 import { computed } from 'vue'
 import { VIEW, pathsOf } from './story/field.ts'
 

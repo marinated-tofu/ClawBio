@@ -1,8 +1,5 @@
 <script setup lang="ts">
-// Every skill as a dot, coloured by theme, with a line between skills that work together. Choosing
-// a dot shows what the skill does and its neighbours; a dot can be dragged. It follows the list it
-// sits in: skills the filters leave out fade, and the card being read has a ring round its dot. The
-// list holds the same skills for keyboard and screen reader. Its parts have no wrapper: client:visible
+// Its parts have no wrapper: client:visible
 // watches them, and never sees a wrapper with display: contents.
 import { computed, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { withBase } from './links.ts'
@@ -49,7 +46,6 @@ function pick(i: number): void {
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const full = ref(false)
-/** Draws for the room there is: a phone's is tall, and the full screen's is its window's shape. */
 function fit(): void {
   if (full.value) {
     const width = Math.max(600, Math.min(innerWidth, 1200))

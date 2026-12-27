@@ -1,14 +1,11 @@
 ---
-// A small line for a table's row, in the design system's chart style: a trend, with a square on the last point.
 interface Props {
-  /** What it shows and which way it goes, for screen readers. */
   title: string
   values: readonly number[]
 }
 const { title, values } = Astro.props
 
 const SIZE = { width: 96, height: 24 }
-/** The room round the line, for the square. */
 const EDGE = 4
 const low = Math.min(...values)
 const span = Math.max(...values) - low

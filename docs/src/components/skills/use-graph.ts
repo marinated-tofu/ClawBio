@@ -1,4 +1,3 @@
-// The skill graph's moving parts: where every dot is, dragging one, and playing the layout again.
 import { onBeforeUnmount, shallowRef, triggerRef, watch } from 'vue'
 import type { Ref, ShallowRef } from 'vue'
 import { calm } from '../../scripts/dom.ts'
@@ -13,18 +12,15 @@ const SETTLED = 0.012
 interface Graph extends Pick<Layout, 'links' | 'near'> {
   bodies: ShallowRef<Body[]>
   replay: () => void
-  /** Starts dragging dot `i`; `onTap` runs if it is let go without moving. */
   grab: (event: PointerEvent, i: number, onTap: () => void) => void
 }
 
-/** Every dot near the middle, a little apart (a sunflower's spiral). */
 const start = (places: Layout['places'], { width, height }: Size): Body[] =>
   places.map(([x, y], i) => {
     const r = 3 * Math.sqrt(i)
     return bodyAt(width / 2 + r * Math.cos(i * 2.4), height / 2 + r * Math.sin(i * 2.4), x, y)
   })
 
-/** Every dot where the layout comes to rest. */
 function settle({ links, places }: Layout, size: Size): Body[] {
   const bodies = start(places, size)
   for (let heat = 1; heat > SETTLED; heat *= COOL) {
@@ -33,7 +29,6 @@ function settle({ links, places }: Layout, size: Size): Body[] {
   return bodies
 }
 
-/** The skills are the page's own data, set at the build; the drawing's size changes with the room it has. */
 export function useGraph(
   layout: (size: Size) => Layout,
   size: Readonly<Ref<Size>>,

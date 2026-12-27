@@ -1,0 +1,23 @@
+---
+import { sectionOf, sections } from '../../nav.ts'
+import { withBase } from '../links.ts'
+
+const { address } = Astro.props
+const here = sectionOf(address)
+---
+
+<ul>
+  {sections.map((section) => (
+    <li>
+      <a class:list={['inset-focus', { here: section === here }]} href={withBase(section.link)}>
+        {section.text}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .here {
+    color: var(--cb-accent);
+  }
+</style>

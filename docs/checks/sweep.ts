@@ -1,7 +1,3 @@
-// Loads every built page and the HTML decks copied from public/ in headless Chromium and lists console errors, uncaught page errors and 4xx/5xx responses from this site.
-// Requests to other hosts are aborted (they are not ours to test, and CI has no stable network to them),
-// so console noise caused by those aborts is ignored; everything served from dist must load cleanly.
-//   npm run build && npm run test:sweep
 import { chromium } from 'playwright-core'
 import type { Page } from 'playwright-core'
 import { builtHtml, launchOptions, serve, urlOf, writeReport } from './lib.ts'
@@ -20,9 +16,7 @@ await context.route(
 )
 const bad: Record<string, string[]> = {}
 const queue = [...pages]
-/** Record console errors, page errors and failed same-origin responses of one page. */
 function listen(page: Page, errs: string[]): void {
-  // Aborted third-party requests (embeds, analytics) log ERR_BLOCKED_BY_CLIENT; not a site error.
   page.on('console', (m) => {
     if (m.type() === 'error' && !m.text().includes('ERR_BLOCKED_BY_CLIENT')) {
       errs.push(m.text().slice(0, 200))
@@ -36,7 +30,6 @@ function listen(page: Page, errs: string[]): void {
   })
 }
 
-/** Load one page and return what went wrong on it. */
 async function visit(p: string): Promise<string[]> {
   const page = await context.newPage()
   const errs: string[] = []

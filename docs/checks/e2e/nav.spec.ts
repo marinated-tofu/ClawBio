@@ -1,8 +1,3 @@
-// The one top bar sits in the same place on every kind of page: the logo, each top-bar entry, the
-// search button, the appearance switch, the GitHub link and the phone menu button have the same box
-// on the landing page, the docs home, a docs page, a skill page, the benchmarks, marketplace and
-// slide-deck root pages and the 404, at desktop and phone width. A page's own styles leaking into
-// the bar (the docs home once shifted it 32px left) fail here, where a 1% screenshot diff did not.
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { DOCS, ROOT, settle } from './helpers.ts'
@@ -19,7 +14,6 @@ const PAGES = [
   `${ROOT}no-such-page`,
 ]
 
-/** The top bar's parts, by what they are. */
 const PARTS = {
   logo: '.top .logo',
   search: '.top .search',
@@ -29,7 +23,6 @@ const PARTS = {
   burger: '.top .burger',
 }
 
-/** Each visible part's box (rounded to a pixel), with its text, in document order. */
 async function bar(page: Page): Promise<string[]> {
   const boxes: string[] = []
   for (const [name, selector] of Object.entries(PARTS)) {

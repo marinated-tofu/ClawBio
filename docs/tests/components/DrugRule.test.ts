@@ -1,5 +1,3 @@
-// Component test for DrugRule: the medicine, the code and the agents, one after another, and that
-// the code it shows is the skill's own.
 import { readFileSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'

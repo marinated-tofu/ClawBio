@@ -1,5 +1,3 @@
-// What the site's own interactions do, with a mouse and with the keyboard: copying the install line on
-// the landing page, the events map that moves as the page scrolls, and the herd's DNA snacks.
 import { expect, test } from '@playwright/test'
 import { DOCS, ROOT, settle } from './helpers.ts'
 
@@ -170,7 +168,6 @@ test.describe('events map (EventTrail)', () => {
     const before = (await trail.locator('h3').textContent()) ?? ''
     await last.focus()
 
-    // Until the map's script has arrived, a press does nothing.
     await expect(async () => {
       await page.keyboard.press('Enter')
 
@@ -206,7 +203,6 @@ test.describe('DNA snacks (ContributorHerd)', () => {
       const herd = page.locator('.herd')
       await herd.getByRole('button', { name: 'Drop a DNA snack' }).focus()
 
-      // Until the herd's script has arrived, a press does nothing.
       await expect(async () => {
         await page.keyboard.press('Enter')
 

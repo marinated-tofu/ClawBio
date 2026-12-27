@@ -1,4 +1,3 @@
-// Which build this is: checks/live.mts waits for its id on the live site after a deploy.
 import { execFileSync } from 'node:child_process'
 import type { APIRoute } from 'astro'
 

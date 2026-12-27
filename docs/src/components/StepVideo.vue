@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// A tutorial video that fits on one laptop screen: its steps are beside it, to jump to, and the step that
-// is playing is underneath, with what to copy. The steps are the numbered list in the slot (Markdown), so
-// the words and the code blocks stay on the page; `starts` says when each one begins, in seconds.
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { calm } from '../scripts/dom.ts'
 import { withBase } from './links.ts'
@@ -17,7 +14,6 @@ const { name, starts } = defineProps<{
 defineSlots<{ default: () => unknown }>()
 
 const WORDS = { pause: 'Pause', play: 'Play', restart: 'Restart', full: 'Full screen' }
-/** A browser may land this many seconds before the point it was sent to. */
 const SEEK_ERROR = 0.05
 
 const video = useTemplateRef<HTMLVideoElement>('video')
@@ -25,11 +21,8 @@ const steps = useTemplateRef<HTMLElement>('steps')
 const time = ref(0)
 const length = ref(0)
 const playing = ref(false)
-/** Each step's heading, read from the list, for the steps beside the video. */
 const headings = ref<string[]>([])
-/** An iPhone has no full screen for a page's own button. */
 const canFill = ref(false)
-/** Set when the reader pauses, so scrolling back to the video does not start it again. */
 let held = false
 let seen: IntersectionObserver | undefined
 
@@ -39,7 +32,6 @@ const step = computed(() =>
     starts.findLastIndex((s) => s <= time.value + SEEK_ERROR),
   ),
 )
-/** How much of step `i` has played, from 0 to 1. */
 const played = (i: number): number => {
   const start = starts[i] ?? 0
   const end = starts[i + 1] ?? length.value
@@ -74,7 +66,6 @@ function goTo(i: number): void {
     time.value = start
   }
 }
-/** The video has loaded: it starts from the step the reader picked before that, if they did. */
 function ready(): void {
   if (video.value) {
     length.value = video.value.duration
@@ -135,7 +126,6 @@ onBeforeUnmount(() => {
       @pause="playing = false"
       @ended="held = true"
     >
-      <!-- The videos have no sound: the captions say so, and the steps beside them are the words. -->
       <track kind="captions" srclang="en" label="English" :src="withBase('/docs/assets/silent.vtt')" />
     </video>
     <div class="side">
@@ -160,7 +150,6 @@ onBeforeUnmount(() => {
         <button v-if="canFill" type="button" @click="fullScreen">{{ WORDS.full }}</button>
       </div>
     </div>
-    <!-- Using a step (selecting its text, pressing its copy button) pauses the video on that step. -->
     <div ref="steps" class="steps" :aria-live="playing ? 'off' : 'polite'" @pointerdown="hold" @focusin="hold">
       <slot></slot>
     </div>

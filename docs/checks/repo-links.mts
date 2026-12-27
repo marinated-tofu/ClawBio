@@ -1,7 +1,3 @@
-// Repository-link check (`npm run test:repo-links`). Fails on a link in the built site
-// to a file on GitHub that has a page here, or to clawbio.ai or docs.clawbio.ai
-// by its full address. "Edit this page on GitHub" is meant to leave the site. Reports every remaining github.com link by kind.
-//   npm run test:repo-links          (after `npm run build`)
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -10,14 +6,12 @@ import { DIST, builtPages, writeReport } from './lib.ts'
 
 const REPO_FILE = /^https:\/\/github\.com\/ClawBio\/ClawBio\/(?:blob|tree|raw)\/[^/]+\/([^?#]*)/u
 const OWN_SITE = /^https:\/\/(?:www\.|docs\.)?clawbio\.ai(?:[/?#]|$)/u
-/** A link that leaves the site for something the site has. */
 const hasPage = (url: string): boolean => {
   const file = REPO_FILE.exec(url)?.[1]?.replace(/\/$/u, '')
   return OWN_SITE.test(url) || (file !== undefined && pageOf(decodeURI(file)) !== undefined)
 }
 const HREF = /<a\b[^>]*?\shref="(https:\/\/(?:github\.com|(?:www\.|docs\.)?clawbio\.ai)[^"]*)"/gu
 
-/** The kind of a github.com link, for the report. */
 function kind(url: string): string {
   const m = /^https:\/\/github\.com\/ClawBio\/ClawBio\/?([^/?#]*)/u.exec(url)
   if (m === null) {
@@ -28,7 +22,6 @@ function kind(url: string): string {
 
 const failures: { page: string; href: string }[] = []
 const kinds = new Map<string, number>()
-// The presentation decks, copied from public/, stay as they are.
 for (const page of builtPages()) {
   const html = readFileSync(join(DIST, page), 'utf8')
   for (const [, href = ''] of html.matchAll(HREF)) {

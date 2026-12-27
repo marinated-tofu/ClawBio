@@ -9,7 +9,6 @@ const pages = {
   guide: `${base}usage`,
   'related-projects': `${base}community/related-projects`,
 }
-/** The root pages of clawbio.ai, in both schemes like every other page. */
 const rootPages = {
   'root-landing': rootBase,
   'root-benchmarks': `${rootBase}benchmarks/`,
@@ -17,30 +16,24 @@ const rootPages = {
   'root-definitions': `${rootBase}definitions/`,
   'root-release-v0.7.0': `${rootBase}releases/v0.7.0/`,
 }
-/** The two workshop slide decks, kept as they were: dark only, so the dark projects only. */
 const decks = {
   'root-workshop-slides': `${rootBase}workshop-slides/`,
   'root-workshop-gwas-slides': `${rootBase}workshop-gwas-slides/`,
 }
 
-// The site uses the system font stack, which differs between machines; pin the fonts that Playwright's
-// --with-deps installs everywhere so the Linux baselines hold on any runner.
 const FONTS = `*:not(pre, code, pre *, code *) { font-family: 'DejaVu Sans', 'Noto Color Emoji', sans-serif !important; }
   pre, code, pre *, code * { font-family: 'DejaVu Sans Mono', monospace !important; }`
 
 test.beforeEach(async ({ context, baseURL }, testInfo) => {
   const scheme = testInfo.project.use.colorScheme ?? 'light'
-  // The site keeps the scheme in localStorage; match it to the project so the toggle agrees.
   await context.addInitScript((s) => {
     localStorage.setItem('theme', s)
   }, scheme)
-  // Before the page's own scripts: the homepage draws its letters once, in the font it finds then.
   await context.addInitScript((css) => {
     const sheet = new CSSStyleSheet()
     sheet.replaceSync(css)
     document.adoptedStyleSheets = [sheet]
   }, FONTS)
-  // Only this site: third-party embeds and badges would make screenshots flaky.
   await context.route(
     (u) => u.origin !== new URL(baseURL ?? '').origin,
     async (r) => {

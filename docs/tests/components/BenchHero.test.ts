@@ -1,8 +1,7 @@
-// Component test for BenchHero: the benchmark run as a rex of one square per test.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import BenchHero from '../../src/components/BenchHero.vue'
-import { firstStates, rexCells } from '../../src/components/benchmarks/rex-cells.ts'
+import { guessFirstStates, rexCells } from '../../src/components/benchmarks/rex-cells.ts'
 import { violations } from './browser.ts'
 
 const rows = [
@@ -86,7 +85,7 @@ describe('benchmark hero', () => {
 
   it("keeps the first audit's own counts, whatever today's run has", () => {
     const now = Array.from({ length: 182 }, (_, i) => i % 9 === 0)
-    const states = firstStates(now, { pass: 80, total: 140 })
+    const states = guessFirstStates(now, { pass: 80, total: 140 })
 
     expect(['passed', 'failed', 'untested'].map((s) => states.filter((v) => v === s).length)).toStrictEqual([
       80, 60, 42,

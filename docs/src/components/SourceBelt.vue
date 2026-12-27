@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// Two rows of links that drift past each other: the open evidence sources the skills read, each
-// linking to a skill that reads it. They stop while the pointer is on them, and stand still,
-// wrapped, while the keyboard's focus is in them and under reduced motion. The names and texts come from the page's Markdown.
 import { computed } from 'vue'
 import { withBase } from './links.ts'
 import { paused } from './home/motion.ts'
@@ -31,7 +28,6 @@ const rows = computed(() => {
 <template>
   <div class="belts" :class="{ off: paused }">
     <div v-for="(row, n) in rows" :key="n" class="belt">
-      <!-- The second list repeats the first, so the drift has no end; only the first is read out. -->
       <!-- eslint-disable-next-line vuejs-accessibility/no-aria-hidden-on-focusable -- the repeat's links are out of the tab order too (tabindex below) -->
       <ul v-for="copy in 2" :key="copy" :class="{ copy: copy === 2 }" :aria-label="label" :aria-hidden="copy === 2">
         <li v-for="s in row" :key="s.name">
@@ -125,7 +121,6 @@ b {
   }
 }
 
-/* With the keyboard's focus in them, all the sources stand in view, as under reduced motion below. */
 .belts:has(a:focus-visible) {
   mask: none;
 }

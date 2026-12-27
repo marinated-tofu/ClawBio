@@ -1,15 +1,9 @@
 ---
-// One design token as it looks, read from tokens.css: a colour (press it to copy its hex value), a
-// spacing (a bar of that length) or a corner. A name tokens.css does not have fails the build, so the
-// design system pages cannot fall behind the site.
 import { tokens } from '../data/design-tokens.ts'
 
 interface Props {
-  /** The token without its --cb- prefix. */
   name: string
-  /** Which mode's value to show. */
   scheme?: 'light' | 'dark'
-  /** Shows the token's name too. */
   label?: boolean
 }
 const { name, scheme = 'light', label = false } = Astro.props

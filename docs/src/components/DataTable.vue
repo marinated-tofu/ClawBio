@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// DataList's table: a row for each item, a column for each of the view's, and a button in every
-// heading that asks the list to sort by it.
 import DataCell from './DataCell.vue'
 import type { ListColumn, ListItem, ListSort } from './data-list.ts'
 

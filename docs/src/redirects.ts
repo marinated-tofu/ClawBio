@@ -1,9 +1,7 @@
-// The site's old addresses, and where each goes now (redirects/*.json).
 import content from '../redirects/content.json' with { type: 'json' }
 import docs from '../redirects/docs.json' with { type: 'json' }
 import skillFiles from '../redirects/skill-files.json' with { type: 'json' }
 
-/** From one address to another, both without the base. */
 export const moved: Readonly<Record<string, string>> = { ...skillFiles, ...docs, ...content }
 
 const escape = (text: string): string => text.replaceAll(/[&<>"']/gu, (c) => `&#${c.codePointAt(0)};`)

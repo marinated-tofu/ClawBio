@@ -1,4 +1,3 @@
-// The controls that src/scripts/page.ts works on every page, on small copies of what the build writes.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { forget, get, load, press, resizer } from './page.ts'
 import { beforePaint } from '../../src/scripts/before-paint.ts'
@@ -236,16 +235,15 @@ describe('what scrolls sideways', () => {
 
     expect(get('pre').getAttribute('tabindex')).toBe('0')
     expect(get('table').hasAttribute('tabindex')).toBe(false)
-    // The page's own code is watched once: itself and what is in it.
     expect(watched.filter((el) => el === get('pre'))).toHaveLength(1)
   })
 })
 
 describe('the parts of a page in bands', () => {
-  const revealOnScroll = vi.fn<(root: Document) => void>()
+  const revealOnScroll = vi.fn<(root: ParentNode) => void>()
 
   beforeEach(() => {
-    vi.doMock('../../src/scripts/scroll-reveal.ts', () => ({ revealOnScroll }))
+    vi.doMock(import('../../src/scripts/scroll-reveal.ts'), () => ({ revealOnScroll }))
   })
 
   afterEach(forget)
@@ -265,7 +263,6 @@ describe('"On this page"', () => {
   afterEach(forget)
 
   let below = 500
-  /** Where a heading is: the second one is further down. */
   function place(this: Element): DOMRect {
     return new DOMRect(0, this.id === 'c' ? below : 0)
   }

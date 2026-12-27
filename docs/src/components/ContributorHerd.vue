@@ -1,10 +1,4 @@
 <script setup lang="ts">
-// One pixel rex per contributor, wandering a pen: the more commits, the bigger the rex. Pointing at
-// one shows who it is, choosing it (or the first button) shows their commits and profile, and a
-// click on the ground lays a DNA snack there for the nearest one to eat. The second button drops one
-// from the sky; pressed fast, it builds a chromosome that bursts and makes the whole herd big for
-// a few seconds. Words put inside it lie over a taller pen, and a visitor's own rex (HatchRex.vue)
-// can join as the `guest`. All words come from the page's Markdown.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import PixelRex from './PixelRex.vue'
 import { calm } from '../scripts/dom.ts'
@@ -29,7 +23,6 @@ const { people, labels } = defineProps<{
     meet: string
     burst?: string
     guest?: string
-    /** The pause button's two names, on a page whose first screen has no such button. */
     pause?: string
     play?: string
   }
@@ -37,7 +30,6 @@ const { people, labels } = defineProps<{
 
 const slots = defineSlots<{ default?: () => unknown }>()
 
-/** The smallest rex starts at one commit; each size after it at this many. */
 const SIZES = [2, 6, 21, 51, 501]
 const sizeOf = (commits: number): string => `size-${String(SIZES.filter((s) => commits >= s).length)}`
 const say = (p: Person): string => fill(labels.rex, { name: p.login, count: p.commits.toLocaleString('en-GB') })
@@ -52,7 +44,6 @@ const words = useTemplateRef<HTMLElement>('words')
 const chosen = ref(-1)
 const ate = ref(false)
 const feast = ref(false)
-/** The rexes that ate a piece of the chromosome and are big for a while. */
 const evolved = ref(new Set<number>())
 const met = computed(() => people[chosen.value])
 const greeting = computed(() =>
@@ -113,7 +104,6 @@ onBeforeUnmount(() => {
 <template>
   <div class="herd" :class="{ tall: slots.default }">
     <div v-if="slots.default" ref="words" class="words"><slot></slot></div>
-    <!-- For the pointer only: the buttons under it do the same for the keyboard and a screen reader. -->
     <div ref="pen" class="pen" aria-hidden="true">
       <div class="ground"></div>
       <span

@@ -1,5 +1,3 @@
-// Component test for SkillSkyline: a tower for each theme, a square for each skill, and the example
-// skills that light a tower.
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'

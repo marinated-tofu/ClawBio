@@ -1,4 +1,3 @@
-// The numbers from GitHub (src/data/github.ts) and what the site makes of them.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -8,7 +7,6 @@ import { formatCount, n } from '../../src/data/site-facts.ts'
 import { REPO } from '../../src/site.ts'
 
 type Fetch = (url: string, init: RequestInit) => Promise<Response>
-/** Stands in for GitHub, which answers these one after another. */
 function answers(...bodies: object[]): ReturnType<typeof vi.fn<Fetch>> {
   const fake = vi.fn<Fetch>(() => Promise.resolve(Response.json(bodies.shift())))
   vi.stubGlobal('fetch', fake)

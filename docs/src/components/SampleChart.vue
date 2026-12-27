@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// A chart in the design system's style: an area over time, or columns to compare. The
-// pointer picks a point, which is read out above the chart; its numbers are under it as a table.
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 
 interface Point {
@@ -24,9 +22,7 @@ const {
 }>()
 
 const WORDS = { target: 'Target', table: 'Show as table' }
-/** The widest a column gets. */
 const COLUMN = 24
-/** The room a column's name needs. */
 const NAME = 90
 const GRID = [0, 0.5, 1]
 
@@ -44,7 +40,6 @@ const high = computed(() => {
   const step = 10 ** Math.floor(Math.log10(most))
   return Math.ceil(most / step) * step
 })
-/** A column has a slot of its own; a line runs from edge to edge. */
 const slot = computed(
   () => (box.value.width - 2 * box.value.side) / (kind === 'column' ? points.length : points.length - 1),
 )
@@ -54,9 +49,7 @@ const y = (value: number): number => {
   return height - bottom - (value / high.value) * (height - top - bottom)
 }
 const line = computed(() => `M${values.value.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}`)
-/** Columns' names take turns on two lines where they are close together. */
 const labelY = (i: number): number => box.value.height - (slot.value < NAME && i % 2 === 1 ? 6 : 20)
-/** The points drawn as columns. */
 const columns = computed(() => (kind === 'column' ? points : []))
 const last = computed(() => points.length - 1)
 const at = computed(() => picked.value ?? last.value)
@@ -166,7 +159,6 @@ path {
   stroke-width: var(--cb-border-width);
 }
 
-/* The ground is drawn around the letters, so a line behind them stops short of them. */
 text {
   font-size: var(--cb-font-size-graph);
   stroke: var(--cb-bg-2);

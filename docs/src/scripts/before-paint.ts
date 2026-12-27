@@ -1,4 +1,3 @@
-/** What the first paint needs. Its text goes into the page (components/page/Head.astro), so it can use nothing else here. */
 export function beforePaint(): void {
   const { classList } = document.documentElement
   let chosen: string | null

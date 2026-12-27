@@ -1,9 +1,7 @@
-// The demos' charts: bars, scores, scatter plots and tracks.
 import type { VNode } from 'vue'
 import { appear, axes, box, clamp, dot, ease, group, line, path, stagger, text, times, upright } from '../draw.ts'
 import type { Visual } from '../draw.ts'
 
-/** A label under the horizontal axis. */
 const under = (words: string, x = 300): VNode => text(x, 330, words, 'ink-muted', 'middle', 11)
 
 const bars: Visual<{ items: [string, number][]; unit?: string; hl?: number }> = (p, { items, unit = '', hl }) => {

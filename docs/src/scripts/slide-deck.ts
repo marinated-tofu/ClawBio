@@ -1,12 +1,7 @@
 import { start } from './dom.ts'
 
-// The workshop slide decks (components/deck/SlideDeck.astro): one slide at a time, moved by the Prev and Next
-// buttons, the arrow keys and Space, Home and End, or a swipe.
-
-/** A swipe moves a slide when the finger travels further than this, in CSS pixels. */
 const SWIPE = 50
 
-/** A key the browser or a control acts on itself: a shortcut (Alt+Left goes back), any in the search or the menu, or Space on a button. */
 const isTaken = ({ altKey, ctrlKey, metaKey, key, target }: KeyboardEvent): boolean =>
   altKey ||
   ctrlKey ||

@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// The Events page's first screen: its Markdown (the headline and buttons) beside a photo, a herd of
-// dinosaurs along the ground, and under it the next event: its ticket when one is open for
-// registration, else what to do meanwhile. All words come from the page.
 import { onBeforeUnmount } from 'vue'
 import { DINOS } from './events/dinos.ts'
 import { PauseButton, paused } from './home/motion.ts'
@@ -18,7 +15,6 @@ const { photo, next, labels } = defineProps<{
 }>()
 defineSlots<{ default: () => unknown }>()
 
-/** The herd, left to right, at one scale. */
 const HERD = ['brachio34', 'trike29', 'raptor22', 'spino26', 'para36', 'rex'] as const
 const SCALE = 0.45
 

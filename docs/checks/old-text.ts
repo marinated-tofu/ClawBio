@@ -1,6 +1,3 @@
-// The words of an old page and of a built one, as checks/parity.mts compares them.
-
-/** The named entities the old pages use, as characters. */
 const ENTITIES: Readonly<Record<string, string>> = {
   amp: '&',
   lt: '<',
@@ -34,30 +31,22 @@ const ENTITIES: Readonly<Record<string, string>> = {
   micro: '\u00B5',
 }
 
-/** Every tag but the inline text ones ends a block: a sentence never spans a badge, cell or chip. */
 const BLOCK = /<\/?(?!(?:a|strong|em|b|i|code|sup|sub|abbr|small|mark|kbd|q|cite|dfn|var|s|u)\b)[a-z][^>]*>/giu
 
-/** The visible text of an HTML document, one block per line. */
 export function visibleText(html: string): string {
-  return (
-    html
-      .replaceAll(/<(script|style|svg|noscript|template|head)\b[\s\S]*?<\/\1>/giu, ' ')
-      // Words for screen readers only, such as "(opens in a new tab)" in a link, are not on the screen.
-      .replaceAll(/<span class="sr-only\b[^>]*>[^<]*<\/span>/gu, '')
-      .replaceAll(/<!--[\s\S]*?-->/gu, ' ')
-      .replaceAll(BLOCK, '\n')
-      .replaceAll(/<[^>]+>/gu, '')
-      .replaceAll(/&#x([\da-f]+);/giu, (_, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)))
-      .replaceAll(/&#(\d+);/gu, (_, dec: string) => String.fromCodePoint(Number(dec)))
-      // Named entities are written out (&ldquo; -> “); one this table does not know becomes a space.
-      .replaceAll(/&([a-z]+);/giu, (_, name: string) => ENTITIES[name] ?? ' ')
-  )
+  return html
+    .replaceAll(/<(script|style|svg|noscript|template|head)\b[\s\S]*?<\/\1>/giu, ' ')
+    .replaceAll(/<span class="sr-only\b[^>]*>[^<]*<\/span>/gu, '')
+    .replaceAll(/<!--[\s\S]*?-->/gu, ' ')
+    .replaceAll(BLOCK, '\n')
+    .replaceAll(/<[^>]+>/gu, '')
+    .replaceAll(/&#x([\da-f]+);/giu, (_, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replaceAll(/&#(\d+);/gu, (_, dec: string) => String.fromCodePoint(Number(dec)))
+    .replaceAll(/&([a-z]+);/giu, (_, name: string) => ENTITIES[name] ?? ' ')
 }
 
-/** The fewest words (with a letter) a text needs to count as a sentence. */
 const MIN_WORDS = 4
 
-/** Sentences of at least MIN_WORDS words, from text with one block per line. */
 export function sentences(text: string): string[] {
   const out = new Set<string>()
   for (const line of text.split('\n')) {
@@ -73,13 +62,6 @@ export function sentences(text: string): string[] {
   return [...out]
 }
 
-/**
- * Letters only, lower case, each number as `0`: what a sentence is compared by. Numbers are left
- * out because the new pages read counts (skills, stars, tests, benchmark scores) live at build time,
- * so they differ from the old page's copy by design; the words around them must not. A month is
- * compared by its first three letters, and a whole date ("26 Jul 2026", 2026-07-26) as a number,
- * as the site writes every date "26 Jul 2026".
- */
 export function key(text: string): string {
   return text
     .normalize('NFKD')
@@ -93,7 +75,6 @@ export function key(text: string): string {
     .replaceAll(/[^a-z0]/gu, '')
 }
 
-/** A sentence as written: whitespace collapsed and Markdown's code marks left out, nothing else changed (case, punctuation, numbers and dates count). */
 export function verbatim(text: string): string {
   return text
     .normalize('NFKC')
@@ -103,7 +84,6 @@ export function verbatim(text: string): string {
     .trim()
 }
 
-/** Keyboard keys as MkDocs (pymdownx.keys) and the site write them: ++ctrl+alt+t++ is "Ctrl+Alt+T". */
 function keys(spec: string): string {
   return spec
     .split('+')
@@ -111,7 +91,6 @@ function keys(spec: string): string {
     .join('+')
 }
 
-/** A Markdown block's text: a link as its text, no images, icons, attribute lists or emphasis marks. */
 function inline(block: string): string {
   return block
     .replaceAll(/!\[[^\]]*\]\([^)]*\)/gu, ' ')
@@ -136,14 +115,10 @@ function inline(block: string): string {
     .trim()
 }
 
-/** A line that is no text: blank, an abbreviation or link definition, a rule, or a table's divider. */
 const NO_TEXT = /^(?:$|\*\[[^\]]*\]:|\[\^?[^\]]*\]:\s|-{3,}$|\|?\s*:?-{3,})/u
-/** An admonition (`!!! note "Title"`) or a tab (`=== "Title"`): its title. */
 const ADMONITION = /^(?:!!!|\?\?\?\+?)\s*[\w-]+(?:\s+[\w-]+)*(?:\s+"([^"]*)")?\s*$/u
 const TAB = /^===\+?\s+"([^"]*)"\s*$/u
-/** A line that starts a block of its own: a heading, a list item, a quote or a table row. */
 const BLOCK_START = /^(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\|)/u
-/** A line that ends its paragraph's line: two spaces or a <br>. */
 const HARD_BREAK = / {2}$|<br\s*\/?>$/u
 
 const withoutMark = (line: string): string =>
@@ -152,7 +127,6 @@ const withoutMark = (line: string): string =>
     .replace(/^(?:>\s*)+/u, '')
     .replace(/^(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/u, '')
 
-/** The blocks a line is by itself (a title, a row's cells), or null for a line of running text. */
 function ownBlocks(line: string): string[] | null {
   const title = ADMONITION.exec(line) ?? TAB.exec(line)
   if (title !== null) {
@@ -162,11 +136,6 @@ function ownBlocks(line: string): string[] | null {
   return text.startsWith('|') ? text.split('|') : null
 }
 
-/**
- * The visible text of an old MkDocs page, one block per line: front matter, code, icons, attribute
- * lists and Markdown syntax removed, a link as its text, an admonition or tab as its title, the
- * lines of a paragraph joined.
- */
 export function markdownText(md: string): string {
   const body = md
     .replace(/^---\n[\s\S]*?\n---\n/u, '')

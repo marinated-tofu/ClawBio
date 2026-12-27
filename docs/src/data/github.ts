@@ -1,10 +1,7 @@
-// Numbers from GitHub, read when the site is built. A committed snapshot stands in when GitHub does not
-// answer, or when SITE_LIVE_NUMBERS=0 asks for a build that is the same each time (CI's audits and screenshots).
 import { siteDate } from './dates.ts'
 
 const PER_PAGE = 100
 
-/** What GitHub's REST API answers for a path (GH_TOKEN raises its rate limit). */
 export async function fromGitHub<T>(path: string): Promise<T> {
   const token = process.env['GH_TOKEN'] ?? process.env['GITHUB_TOKEN']
   const answer = await fetch(`https://api.github.com/repos/${path}`, {
@@ -17,7 +14,6 @@ export async function fromGitHub<T>(path: string): Promise<T> {
   return (await answer.json()) as T
 }
 
-/** A whole list, page after page until a short one. */
 export async function listFromGitHub<T>(path: string, page = 1): Promise<T[]> {
   const items = await fromGitHub<T[]>(
     `${path}${path.includes('?') ? '&' : '?'}per_page=${String(PER_PAGE)}&page=${String(page)}`,
@@ -25,7 +21,6 @@ export async function listFromGitHub<T>(path: string, page = 1): Promise<T[]> {
   return items.length < PER_PAGE ? items : [...items, ...(await listFromGitHub<T>(path, page + 1))]
 }
 
-/** What `read` gets from GitHub, or the snapshot; with the day it is from, and where it came from in words. */
 export async function liveOr<T extends object>(
   snapshot: T & { readonly fetched: string },
   read: () => Promise<T>,

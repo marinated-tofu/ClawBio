@@ -1,4 +1,3 @@
-// Component test for DataCell: what a cell of the table holds, by its column.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import DataCell from '../../src/components/DataCell.vue'

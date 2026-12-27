@@ -1,9 +1,6 @@
-// The search (components/page/SearchDialog.astro) over Pagefind's index of the built pages. The box is a
-// WAI-ARIA combobox: the focus stays in it, and the arrow keys move the chosen result.
 import Combobox from '@github/combobox-nav'
 import { start, stored } from './dom.ts'
 
-/** What this file uses of Pagefind (https://pagefind.app/docs/api/). */
 interface Pagefind {
   readonly options: (options: { baseUrl: string; excerptLength: number }) => Promise<void>
   /** Null when a later search has taken over. */
@@ -15,7 +12,6 @@ interface PageResult {
   readonly sub_results: readonly Record<'title' | 'url' | 'excerpt', string>[]
 }
 
-/** How many pages the list has, and sections of each. */
 const [PAGES, SECTIONS] = [8, 2]
 const LAST = 'clawbio:search'
 
@@ -35,7 +31,6 @@ async function load(): Promise<Pagefind> {
   return pagefind
 }
 
-/** A page's best sections, a link each; the page itself has no section name. */
 const optionsOf = ({ meta, sub_results: sections }: PageResult): HTMLElement[] =>
   sections.slice(0, SECTIONS).map(({ title, url, excerpt }) => {
     const option = document.createElement('a')
@@ -48,7 +43,6 @@ const optionsOf = ({ meta, sub_results: sections }: PageResult): HTMLElement[] =
     return option
   })
 
-/** Sets up the search box; what it returns opens it, with the words of the last search. */
 function searchBox(): () => void {
   const dialog = document.querySelector<HTMLDialogElement>('#search')
   const [input, status, list] = ['input', 'output', '#search-results'].map((part) =>
@@ -58,7 +52,6 @@ function searchBox(): () => void {
     throw new Error('The search box lacks a part')
   }
   const pagefind = load()
-  // Only here: without this script the element is no list box.
   Object.assign(list, { role: 'listbox', ariaLabel: 'Search results' })
   const box = new Combobox(input, list, { tabInsertsSuggestions: false, firstOptionSelectionMode: 'selected' })
 

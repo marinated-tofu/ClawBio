@@ -1,11 +1,9 @@
 ---
-// People as small rexes, one each, in labelled groups. The numbers and names come from the page's Markdown.
 import type { Ink } from './community/guest.ts'
 import './community/inks.css'
 import { REX } from './home/rex-path.ts'
 
 interface Props {
-  /** Each group: its name, how many rexes, and their colour. */
   groups: { label: string; count: number; ink?: Ink }[]
 }
 const { groups } = Astro.props
@@ -18,7 +16,6 @@ const { groups } = Astro.props
         <b>{count}</b> {label}
       </p>
       <div aria-hidden="true" class:list={['rexes', ink && `ink-${ink}`]}>
-        {/* The first rex is drawn, the others repeat it. */}
         {Array.from({ length: count }, (_, k) => (
           <svg shape-rendering="crispEdges" viewBox="0 0 144 112">
             {i === 0 && k === 0 ? (

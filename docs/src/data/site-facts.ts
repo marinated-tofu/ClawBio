@@ -1,5 +1,3 @@
-// The live numbers that the root pages show, each from its one source. img/build_stats_hero.py counts the
-// same way in Python (scripts/build_site.py).
 import { execFileSync } from 'node:child_process'
 import benchmarks from '../../../bench_runs/leaderboard.json' with { type: 'json' }
 import { everyone } from './contributors.ts'
@@ -29,13 +27,11 @@ export const github = await liveOr<{ stars: number; forks: number; contributors:
   }
 })
 
-/** The pytest test functions in the repository, one to a line. */
 const tests = execFileSync('git', ['grep', '-hE', String.raw`^\s*def test_`, '--', '*.py'], {
   cwd: REPO,
   encoding: 'utf8',
 })
 
-/** 1,234 */
 export const formatCount = (value: number): string => value.toLocaleString('en-US')
 
 export const n = {
@@ -48,7 +44,6 @@ export const n = {
   tests: formatCount(tests.trim().split('\n').length),
 }
 
-/** The public benchmark (bench_runs/leaderboard.json). */
 export const bench = benchmarks as BenchData
 export const passing = totals(bench)
 export const benchRows = bench.rows.length

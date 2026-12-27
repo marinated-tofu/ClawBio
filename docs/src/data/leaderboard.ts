@@ -1,17 +1,11 @@
-// The public benchmark's results: bench_runs/leaderboard.json, and how a clawbio_bench aggregate_report.json becomes
-// it in scripts/leaderboard.mts. data/benchmarks.ts shows them.
-
 type Status = 'clear' | 'watch' | 'p1' | 'p0' | 'infra' | 'regressed'
 
 export interface BenchRow {
-  /** Bench name as shown (clawbio-finemapping is shown as fine-mapping). */
   skill: string
-  /** Folder under skills/ that the row links to. */
   folder: string
   pass: number
   evaluated: number
   harnessErrors: number
-  /** Up to three worst failing categories, "name (count)" when count > 1. */
   findings: string[]
   status: Status
 }
@@ -22,12 +16,10 @@ export interface BenchData {
   author: string
   commit: string
   baseline: { date: string; commit: string; pass: number; total: number }
-  /** What changed since the run before, in plain words, under the results; empty when nothing needs saying. */
   note: string
   rows: BenchRow[]
 }
 
-/** One decimal, as clawbio_bench reports pass rates. */
 export const percent = (pass: number, total: number): string =>
   total === 0 ? '0.0' : ((100 * pass) / total).toFixed(1)
 
@@ -36,8 +28,6 @@ export function totals(data: Pick<BenchData, 'rows'>): { pass: number; total: nu
   const total = data.rows.reduce((n, r) => n + r.evaluated, 0)
   return { pass, total, rate: percent(pass, total) }
 }
-
-// ---------- from a clawbio_bench aggregate_report.json ----------
 
 interface AggregateHarness {
   evaluated?: number
@@ -55,7 +45,6 @@ export interface AggregateReport {
   harnesses: Record<string, AggregateHarness>
 }
 
-/** Bench names whose skill folder differs from the name. */
 const BENCH_FOLDER: Record<string, string> = {
   'clawbio-finemapping': 'fine-mapping',
   'cvr-variant-identity': 'clinical-variant-reporter',
@@ -85,7 +74,6 @@ function findings(h: AggregateHarness): string[] {
     .map(([c, n]) => (n > 1 ? `${c} (${String(n)})` : c))
 }
 
-/** The leaderboard of one bench run: rows by pass rate (harness errors last), then name. */
 export function fromAggregate(report: AggregateReport, previous: BenchData): BenchData {
   const rows = Object.entries(report.harnesses).map(([name, h]): BenchRow & { rate: number } => {
     const evaluated = h.evaluated ?? 0

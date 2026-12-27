@@ -1,6 +1,3 @@
-// The redirects of docs.clawbio.ai, the documentation's address before it moved to clawbio.ai/docs/, into
-// redirects-dist/: a page for each old address and a 404.html that keeps any other path. ClawBio/docs publishes
-// the folder (cutover/docs-repo-deploy.yml, which has Node and nothing else installed).
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import moved from '../redirects/docs-site.json' with { type: 'json' }

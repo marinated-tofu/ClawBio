@@ -1,9 +1,7 @@
-// The skills that the landing page (home/index.mdx) shows, and its library in one sentence.
 import type { Card } from '../components/community/cards.ts'
 import { formatCount, n } from './site-facts.ts'
 import { skills, towers } from './skills.ts'
 
-/** The skills that the page shows as cards, before one for all the others. */
 const shown = [
   {
     title: 'PharmGx Reporter',

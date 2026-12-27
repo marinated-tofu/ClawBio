@@ -1,9 +1,6 @@
-// Keyboard: tab order with a visible, unobscured focus indicator on every stop; no keyboard traps;
-// skip links that move past the navigation. Desktop width; the phone menus are in apg.spec.ts.
 import { expect, test } from '@playwright/test'
 import { DOCS, ROOT, settle, tab } from './helpers.ts'
 
-/** Pages walked from top to bottom with Tab: the docs' busiest layouts and every root page with navigation. */
 const WALK = [
   DOCS,
   `${DOCS}reference/kitchen-sink`,
@@ -15,7 +12,6 @@ const WALK = [
   `${DOCS}community/related-projects`,
   `${ROOT}definitions/`,
 ]
-/** Upper bound on tab stops per page; the walk stops when focus leaves the page. */
 const MAX_STOPS = 400
 
 test.describe('tab order and visible focus', () => {
@@ -31,7 +27,6 @@ test.describe('tab order and visible focus', () => {
           break
         }
         seen.push(stop.label)
-        // A trap: the last four stops already came, in the same order, earlier in the walk.
         const run = seen.slice(-4).join('|')
         if (seen.length > 8 && seen.slice(0, -4).join('|').includes(run)) {
           problems.push(`trap: focus cycles back to ${seen.slice(-4).join(' -> ')}`)
@@ -75,7 +70,6 @@ test.describe('skip links', () => {
 
     await page.keyboard.press('Enter')
 
-    // The skip link moves the focus after the click has been handled.
     await expect(page.locator('#content')).toBeFocused()
 
     await page.keyboard.press('Tab')
@@ -98,7 +92,6 @@ test.describe('skip links', () => {
       await page.keyboard.press('Enter')
       await page.keyboard.press('Tab')
 
-      // Past the top bar and the sidebar; the page's own "On this page" outline may come first.
       await expect(page.locator('.top :focus, .sidebar :focus, .page-bar :focus')).toHaveCount(0)
       await expect(page.locator(':focus')).toHaveCount(1)
     })

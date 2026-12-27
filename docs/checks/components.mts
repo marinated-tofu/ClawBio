@@ -1,15 +1,8 @@
-// As few components as possible, each reusable (site rule 5):
-//   - every component is in src/components/ or is a layout;
-//   - there are at most MAX of them, beside the parts of the page's own frame (src/components/page/);
-//   - each is used by at least two pages or components, unless ONE_PLACE says why it has just one;
-//   - no page has styles of its own: no stylesheet beside the shared ones, and no <style> in a Markdown page.
-//   npm run check:components          (part of npm run verify)
 import { globSync, readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import process from 'node:process'
 
 const MAX = 39
-/** Components with one place, each with its reason. */
 const ONE_PLACE: Readonly<Record<string, string>> = {
   HelixHero: "the landing page's first screen",
   InstallBar: "the landing page's install command, first and last on the page",

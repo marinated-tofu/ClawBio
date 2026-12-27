@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// One line to install ClawBio, with a button that copies it: a terminal command, or the prompt that
-// asks an AI agent to do it (parts/install-prompt.txt, which the landing page's #mcp section shows whole).
-// If the browser refuses the clipboard, it goes to that section.
 import { ref } from 'vue'
 import promptFile from '../parts/install-prompt.txt?raw'
 import { useCopy } from './use-copy.ts'
@@ -48,7 +45,6 @@ async function copy(): Promise<void> {
       </button>
     </div>
     <div class="line">
-      <!-- Every way is in the page's text, for search engines and for people without scripts. -->
       <p v-for="(w, i) in ways" :key="w.name" :hidden="i !== at" :class="{ command: w.command }">
         <code>{{ w.command ?? prompt }}</code>
       </p>
@@ -138,7 +134,6 @@ async function copy(): Promise<void> {
   background: var(--cb-action);
 }
 
-/* both words take the same place, so the button keeps its size */
 .one {
   display: grid;
   border-radius: var(--cb-radius-sm);

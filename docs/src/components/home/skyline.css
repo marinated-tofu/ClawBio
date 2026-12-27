@@ -1,6 +1,3 @@
-/* SkillSkyline.vue */
-
-/* the picture and its key in one frame */
 figure {
   margin: var(--cb-space-32) 0 var(--cb-space-48);
   border: var(--cb-border-width) solid var(--cb-border);
@@ -30,7 +27,6 @@ figure {
   color: var(--cb-text-body);
 }
 
-/* three squares to a floor, from the ground up */
 .squares {
   position: relative;
   display: flex;
@@ -90,7 +86,6 @@ figcaption {
   color: var(--cb-text-muted);
 }
 
-/* the skill whose turn it is, its name in full strength */
 .turn {
   margin-inline-start: auto;
 }
@@ -103,13 +98,11 @@ figcaption {
   content: ' · ';
 }
 
-/* On a phone the towers lie down: a row to a theme. */
 @media (width <= 768px) {
   figcaption {
     padding: var(--cb-space-16);
   }
 
-  /* room for two lines, so nothing below moves */
   .turn {
     flex-basis: 100%;
     min-height: var(--cb-space-48);

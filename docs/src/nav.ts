@@ -1,12 +1,7 @@
-// The site's one navigation, a tree of sections. The top bar and the phone menu link to each section, and the
-// sidebar of a page shows its section's groups. A page is named by its address, and shows by its own title.
-// Every page is in one section, but the landing page (the logo's) and the benchmarks (the footer's):
-// tests/unit/nav.test.ts holds the tree to that.
 import { skills } from './data/skills.ts'
 
 interface Group {
   readonly text: string
-  /** Whether it waits for a click, unless the page is in it. */
   readonly closed?: boolean
   readonly pages: readonly string[]
 }
@@ -15,7 +10,6 @@ export interface Section {
   readonly text: string
   readonly link: string
   readonly groups: readonly Group[]
-  /** Pages that belong to the section and that its sidebar leaves out. */
   readonly also?: readonly string[]
 }
 
@@ -83,7 +77,6 @@ export const sections: readonly Section[] = [
       { text: 'Deployment', pages: ['/docs/deployment/'] },
       { text: 'Reference', pages: ['/docs/reference/skillmd-spec', '/docs/reference/cli', '/docs/reference/mcp'] },
     ],
-    // Every element of a page, for the browser tests; pages.yml does not publish it.
     also: ['/docs/reference/kitchen-sink'],
   },
   {
@@ -121,11 +114,9 @@ export const sections: readonly Section[] = [
 
 const pagesOf = ({ groups }: Section): string[] => groups.flatMap(({ pages }) => pages)
 
-/** The section that a page is in. */
 export const sectionOf = (address: string): Section | undefined =>
   sections.find((section) => [...pagesOf(section), ...(section.also ?? [])].includes(address))
 
-/** The pages before and after one, in its section's order. */
 export function around(address: string): { before: string | undefined; after: string | undefined } {
   const section = sectionOf(address)
   const pages = section ? pagesOf(section) : []

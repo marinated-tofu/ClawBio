@@ -1,4 +1,3 @@
-// Component test for HelixHero: the landing page's first screen, its typed examples and its helix.
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
@@ -103,7 +102,6 @@ describe('helix hero', () => {
     const fillText = vi.fn<() => void>()
     const pen = { fillText, clearRect: vi.fn<() => void>(), setTransform: vi.fn<() => void>() }
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(pen as never)
-    // The stage fills the window; the words take a corner of it, which the helix leaves calm.
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 60, 20))
     vi.spyOn(HTMLDivElement.prototype, 'getBoundingClientRect')
       .mockReturnValueOnce(new DOMRect(0, 0, 900, 700))

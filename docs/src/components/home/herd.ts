@@ -1,7 +1,3 @@
-// The herd's motion: every rex wanders its pen (pen.ts) and goes to eat the snacks in it (meals.ts). A
-// snack dropped from the sky lands in front of one of them. Dropping them fast builds a chromosome,
-// which bursts into a piece for every rex (finale.ts), and a rex that eats one is big for a few
-// seconds (power-up.ts). The component (ContributorHerd.vue) draws the rexes; this moves them.
 import { startFinale } from './finale.ts'
 import type { Finale } from './finale.ts'
 import { aim, call, eat, lay, send } from './meals.ts'
@@ -11,26 +7,20 @@ import type { Pen, Rex, Setting, Walker } from './pen.ts'
 import { shrink } from './power-up.ts'
 
 export interface Herd {
-  /** Drops a snack from the sky, in front of a rex. */
   drop: () => void
-  /** One more rex, after the others in the list; a second call replaces it. */
   join: (rex: Rex) => void
   stop: () => void
 }
 
-/** The rain gets heavier: one more snack a drop for each of this much heat, up to `POUR` at once. */
 const HEAVIER = 6
 const POUR = 6
-/** The longest step in seconds. On a slow screen the herd skips ahead rather than slow down. */
 const LONGEST = 0.25
 
-/** The rex under the pointer, -1 for none. */
 const under = (event: Event): number => {
   const rex = event.target instanceof Element ? event.target.closest<HTMLElement>('.walker') : null
   return Number(rex?.dataset['index'] ?? -1)
 }
 
-/** One walker's step of `dt` seconds. */
 function move(pen: Pen, w: Walker, dt: number): void {
   const dx = w.toX - w.x
   const dy = w.toY - w.y
@@ -49,7 +39,6 @@ function move(pen: Pen, w: Walker, dt: number): void {
   }
 }
 
-/** Brings an evolved rex `dt` seconds nearer to its usual size. */
 function age(pen: Pen, w: Walker, index: number, dt: number): void {
   if (w.evolved > 0) {
     w.evolved -= dt
@@ -60,7 +49,6 @@ function age(pen: Pen, w: Walker, index: number, dt: number): void {
   }
 }
 
-/** What a rex does for `dt` seconds: it watches its snack come down, rests or walks. */
 function live(pen: Pen, w: Walker, index: number, dt: number): void {
   if (w.snack?.flight) {
     return
@@ -77,7 +65,6 @@ function live(pen: Pen, w: Walker, index: number, dt: number): void {
   }
 }
 
-/** The rex under the pointer stands still, in front of the others; -1 for none. */
 function hold(pen: Pen, index: number): void {
   const before = pen.walkers[pen.held]
   if (before) {
@@ -91,7 +78,6 @@ function hold(pen: Pen, index: number): void {
   }
 }
 
-/** Answers the visitor's pointer. */
 function listen(pen: Pen): void {
   const { pen: ground } = pen
   ground.addEventListener('click', (event) => {
@@ -111,7 +97,6 @@ function listen(pen: Pen): void {
   })
 }
 
-/** Moves the herd while the pen is on the screen; returns what ends it. */
 function run(pen: Pen, finale: Finale): () => void {
   let frame = 0
   let last = 0
@@ -135,7 +120,6 @@ function run(pen: Pen, finale: Finale): () => void {
       }
     }
   })
-  // The herd rests while it is off the screen.
   const shown = new IntersectionObserver((entries) => {
     cancelAnimationFrame(frame)
     if (entries.some((e) => e.isIntersecting) && !pen.still.matches) {

@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// The commit race: the top contributors run side by side, all at one speed, and each stops where
-// their commits run out. It starts when it scrolls into view. Under reduced motion they stand at
-// their finish. All words come from the page's Markdown.
 import { useTemplateRef } from 'vue'
 import PixelRex from './PixelRex.vue'
 import { calm } from '../scripts/dom.ts'
@@ -117,7 +114,6 @@ small {
   height: 100%;
 }
 
-/* The dots are a layer of their own, behind the runner. */
 .track::before {
   position: absolute;
   inset: 0;

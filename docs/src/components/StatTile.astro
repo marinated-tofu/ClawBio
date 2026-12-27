@@ -1,8 +1,5 @@
 ---
-// One headline number and the parts it is made of: a meter of ticks in the chart colours, then what
-// each colour stands for.
 interface Props {
-  /** What the number counts. */
   title: string
   parts: readonly { name: string; value: number }[]
 }
@@ -12,7 +9,6 @@ const TICKS = 60
 const STEP = 5
 const format = (n: number): string => n.toLocaleString('en-GB')
 const total = parts.reduce((sum, { value }) => sum + value, 0)
-/** The part each tick belongs to, in the parts' order. */
 const ticks = Array.from({ length: TICKS }, (_, tick) => {
   const reached = ((tick + 0.5) / TICKS) * total
   let sum = 0

@@ -1,4 +1,3 @@
-// Component test for SourceBelt: the landing page's two drifting rows of evidence sources.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import SourceBelt from '../../src/components/SourceBelt.vue'

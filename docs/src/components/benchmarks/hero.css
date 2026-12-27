@@ -1,4 +1,3 @@
-/* The Benchmarks page's first screen (BenchHero.vue). */
 .bench-hero,
 .skills {
   display: grid;
@@ -54,7 +53,6 @@ rect.untested {
   stroke: var(--cb-border);
 }
 
-/* the headline is the picture's key: the failures' line in their colour, the fixes' in theirs */
 .words :deep(h1 em) {
   color: var(--cb-text);
 }
@@ -115,7 +113,6 @@ i.failed {
   background: var(--cb-bg-2);
 }
 
-/* the words line up with the page; the ground under the pointer reaches past them */
 .skills button {
   display: flex;
   flex-direction: column;
@@ -172,7 +169,6 @@ strong {
   }
 }
 
-/* the story: each step crosses the rex from its tail to its nose, in time with its line of the headline */
 .at-0 {
   --at: 0;
 }

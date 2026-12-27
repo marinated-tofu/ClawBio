@@ -1,4 +1,3 @@
-// The data behind the pages' cards and lists, and the files that the build writes for machines.
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import type { GetStaticPaths, GetStaticPathsItem } from 'astro'
@@ -11,20 +10,17 @@ import { items as library } from '../../src/data/skill-list.ts'
 import { moved } from '../../src/redirects.ts'
 
 const addresses = new Set(pages.map(({ address }) => address))
-/** The addresses of this site in some data that lead to no page and no file of public/. */
 const dead = (data: unknown): string[] =>
   [...JSON.stringify(data).matchAll(/"(?:href|link|image)":"(\/[^"#]*)/gu)]
     .map(([, address = '']) => address)
     .filter((address) => !addresses.has(address) && !existsSync(`public${address}`))
 
-/** What an endpoint of src/pages answers. */
 async function answer(page: { GET: unknown }, props: object = {}): Promise<string> {
   const endpoint = page.GET as (context: { props: object }) => Promise<Response> | Response
   const response = await endpoint({ props })
   return response.text()
 }
 
-/** The pages that an endpoint writes. */
 async function pathsOf({ getStaticPaths }: { getStaticPaths: GetStaticPaths }): Promise<GetStaticPathsItem[]> {
   const paths = await getStaticPaths({ paginate: () => [], routePattern: '' })
   return paths.flat()
@@ -90,9 +86,11 @@ describe('a new benchmark run', () => {
   it('takes nothing over from what was said about the last one', async () => {
     expect.hasAssertions()
 
-    const { bench } = await import('../../src/data/site-facts.ts')
     vi.resetModules()
-    vi.doMock('../../../bench_runs/leaderboard.json', () => ({ default: { ...bench, note: '', rows: [] } }))
+    vi.doMock(import('../../../bench_runs/leaderboard.json'), async (original) => {
+      const { default: bench } = await original()
+      return { default: { ...bench, note: '', rows: [] } }
+    })
     const { note } = await import('../../src/data/benchmarks.ts')
     vi.doUnmock('../../../bench_runs/leaderboard.json')
 

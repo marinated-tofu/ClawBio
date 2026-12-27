@@ -1,4 +1,3 @@
-// Component test for EventTrail: a year of events, walked by a rex on a map.
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -38,7 +37,6 @@ const labels = { play: 'Play', pause: 'Pause', online: 'Online', map: 'A map', l
 const trail = (): VueWrapper => mount(EventTrail, { props: { stops, labels }, attachTo: document.body })
 const at = (city: keyof typeof CITIES): string => `translate(${String(CITIES[city].x)} ${String(CITIES[city].y)})`
 
-/** Lays the page out so that it scrolls 1000 px past the map; the result scrolls to a point of the year. */
 function pinned(): (year: number) => void {
   let y = 0
   vi.stubGlobal('scrollTo', ({ top }: { top: number }) => {
@@ -168,7 +166,6 @@ describe('event trail', () => {
     await expect(read(2.9)).resolves.toBe('The third')
     expect(w.get('.trek').attributes('transform')).toBe(`${at('Cambridge')} scale(-1 1)`)
 
-    // Backwards, the rex turns round.
     await expect(read(2.4)).resolves.toBe('The third')
     expect(w.get('.trek').attributes('transform')).not.toContain('scale')
     await expect(read(1.2)).resolves.toBe('The first')

@@ -1,8 +1,7 @@
-// The Events page's events: Luma's API (data/luma.ts) and the page's additions (events/from-luma.ts).
 import { readFileSync } from 'node:fs'
 import { getEntry } from 'astro:content'
 import { describe, expect, it, vi } from 'vitest'
-import { lumaData, lumaEntries, lumaOrSample, lumaSlug, overlay } from '../../src/data/luma.ts'
+import { lumaData, lumaEntries, lumaOrSample, lumaSlug, withDelistedPast } from '../../src/data/luma.ts'
 import type { LumaEntry, LumaPage } from '../../src/data/luma.ts'
 import { nextEvent, wallEvents } from '../../src/components/events/from-luma.ts'
 
@@ -12,7 +11,6 @@ const sample = (
 const after = new Date('2026-12-22T00:00:00Z')
 const during = new Date('2026-12-05T12:00:00Z')
 
-/** An event as Luma's API sends it, with private fields the site must not publish. */
 const event = (over: Partial<LumaEntry> = {}): LumaEntry =>
   ({
     platform: 'luma',
@@ -43,11 +41,9 @@ const labels = {
   more: { text: 'More', href: 'https://luma.com/clawbio' },
 }
 
-/** The date shown for an event from `start` to `end`. */
 const date = (start: string, end: string): string | undefined =>
   lumaData([event({ start_at: start, end_at: end })], new Date('2030-01-01')).past[0]?.date
 
-/** The events of the Events page that Luma has too. */
 async function slugsOnEvents(): Promise<string[]> {
   const page = await getEntry('pages', 'events/index')
   return (page?.data.events ?? []).flatMap(({ luma }) => luma ?? [])
@@ -111,17 +107,16 @@ describe('luma events', () => {
 
   it('keeps a past event Luma no longer lists, and takes the live version of the others', () => {
     const gone = event({ url: 'https://luma.com/gone' })
-    const merged = overlay([event(), gone], [event({ name: 'Renamed' })], new Date('2027-02-01'))
+    const merged = withDelistedPast([event(), gone], [event({ name: 'Renamed' })], new Date('2027-02-01'))
 
     expect(merged.map((e) => e.name)).toStrictEqual(['Renamed', 'An evening'])
   })
 
   it('drops an event still to come that Luma no longer lists: it was cancelled', () => {
-    expect(overlay([event()], [], after)).toStrictEqual([])
+    expect(withDelistedPast([event()], [], after)).toStrictEqual([])
   })
 })
 
-/** The events still to come, as the page gets them. */
 const upcoming = (...events: LumaEntry[]): ReturnType<typeof lumaData>['upcoming'] => lumaData(events, after).upcoming
 
 describe('coming events', () => {
@@ -242,7 +237,7 @@ describe('past events', () => {
   })
 
   it('leaves out one that is still to come, or that Luma has made private', () => {
-    const hidden = overlay([event()], [event({ visibility: 'private' })], later)
+    const hidden = withDelistedPast([event()], [event({ visibility: 'private' })], later)
 
     expect(wallEvents([{ luma: 'evening' }], lumaData([event()], after), labels)).toStrictEqual([])
     expect(wallEvents([{ luma: 'evening' }], lumaData(hidden, later), labels)).toStrictEqual([])

@@ -1,4 +1,3 @@
-// The one navigation (src/nav.ts): every page of the site is in exactly one section.
 import { describe, expect, it } from 'vitest'
 import { pages } from '../../src/data/pages.ts'
 import { around, sectionOf, sections } from '../../src/nav.ts'

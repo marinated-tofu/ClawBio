@@ -1,18 +1,14 @@
 ---
-// Beside a skill's page: the skill and the ones it works with, each a link to its page. A small,
-// still picture (the whole graph is on the catalogue, SkillGraph.vue).
 import { withBase } from './links.ts'
 import type { GraphSkill } from './skills/graph-data.ts'
 import './skills/themes.css'
 
 interface Props {
-  /** The skill whose page this is, and the ones it works with. */
   skill: GraphSkill
   neighbours: readonly GraphSkill[]
 }
 const { skill, neighbours } = Astro.props
 
-/** A title cut to the room it has, after a whole word and outside brackets (its link's name must hold the words shown). */
 const short = (name: string): string =>
   name.length > 20
     ? `${(/^.{0,20}(?![a-z\d])(?<=[a-z\d])/iu.exec(name)?.[0] ?? name.slice(0, 20)).replace(/ \([^)]*$/u, '')}…`

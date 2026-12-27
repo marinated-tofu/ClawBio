@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// An item's tags as chips, in DataList's cards and in its table.
 const { tags = [] } = defineProps<{
   /** The words, a chip each. */
   tags?: string[] | undefined

@@ -1,4 +1,3 @@
-// Component test for SampleChart: the area and the columns, and what the pointer does.
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SampleChart from '../../src/components/SampleChart.vue'

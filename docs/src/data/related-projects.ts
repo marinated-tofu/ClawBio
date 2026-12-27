@@ -1,4 +1,3 @@
-// The stars and forks of the projects on /docs/community/related-projects; the words are in the page.
 import { fromGitHub, liveOr } from './github.ts'
 import snapshot from './related-projects.json' with { type: 'json' }
 

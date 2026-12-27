@@ -1,4 +1,3 @@
-// The design tokens as values (src/data/design-tokens.ts).
 import { describe, expect, it } from 'vitest'
 import { designTokens } from '../../src/data/design-tokens.ts'
 

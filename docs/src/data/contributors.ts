@@ -1,4 +1,3 @@
-// ClawBio's contributors on GitHub, without the bots.
 import contributors from './contributors.json' with { type: 'json' }
 import { listFromGitHub, liveOr } from './github.ts'
 import type { Person } from '../components/home/people.ts'
@@ -10,7 +9,6 @@ interface Contributor {
   readonly contributions: number
 }
 
-/** Who runs the project, from MAINTAINERS.md (tests/unit/github.test.ts checks each is named there). */
 export const ROLES: Readonly<Record<string, string>> = {
   manuelcorpas: 'Lead maintainer',
   camlloyd: 'Second maintainer',
@@ -28,7 +26,6 @@ export const { contributors: everyone, source } = await liveOr<{ contributors: C
   },
 )
 
-/** The contributors as the herd and the race show them (ContributorHerd.vue, ContributorRace.vue). */
 export const people: Person[] = everyone
   .filter(({ login }) => !AGENTS.has(login))
   .map(({ login, html_url: url, contributions: commits }) => ({

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// The wall of past events: a poster for each (a photo, or a word and a dinosaur), filtered by kind.
-// The events and every word come from the page's front matter.
 import { computed, ref } from 'vue'
 import { DINOS } from './events/dinos.ts'
 import type { DinoName } from './events/dinos.ts'
@@ -14,7 +12,6 @@ const { events, labels } = defineProps<{
   labels: WallLabels
 }>()
 
-/** The kind shown; '' is every kind. */
 const chosen = ref('')
 const filters = computed(() => [
   { kind: '', text: labels.all, count: events.length },
@@ -25,7 +22,6 @@ const filters = computed(() => [
   })),
 ])
 const shown = computed(() => events.filter((e) => chosen.value === '' || e.kind === chosen.value))
-/** A dinosaur's drawing, standing in the bottom right corner of its box. */
 const drawing = (id: DinoName): { viewBox: string; preserveAspectRatio: string } => ({
   viewBox: `0 0 ${String(DINOS[id].width)} ${String(DINOS[id].height)}`,
   preserveAspectRatio: 'xMaxYMax meet',

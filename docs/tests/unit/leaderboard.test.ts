@@ -1,5 +1,3 @@
-// The benchmark leaderboard data (bench_runs/leaderboard.json) and its conversion from a
-// clawbio_bench aggregate report.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { fromAggregate, percent, totals } from '../../src/data/leaderboard.ts'

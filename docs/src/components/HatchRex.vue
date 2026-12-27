@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// Hatch a rex: a name, a species and a colour, and the egg cracks open. The page puts the hatched
-// rex in its herd (guest.ts), and the browser remembers it. The default slot is what comes next,
-// shown once it has hatched. All words come from the page's Markdown.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PixelRex from './PixelRex.vue'
 import { DINOS } from './community/dinos.ts'
@@ -29,14 +26,12 @@ const { labels } = defineProps<{
     someone: string
     egg: string
     shell: string
-    /** The message's first two lines. */
     hello: string
     hatched: string
   }
 }>()
 defineSlots<{ default?: () => unknown }>()
 const STORE = 'cb-rex'
-/** How long the egg shakes before it opens (ms). */
 const CRACK = 1300
 
 const name = ref('')
@@ -49,7 +44,6 @@ const guest = computed((): Guest => ({ name: name.value.trim() || labels.someone
 const say = (text: string): string => fill(text, { name: guest.value.name, kind: guest.value.dino.name })
 let timer: ReturnType<typeof setTimeout> | undefined
 
-/** Puts the rex in the herd, and its name in the first message for Slack that the page suggests. */
 function join(): void {
   visitor.value = guest.value
   const lines = document.querySelectorAll('.cb-call pre .line')
@@ -61,7 +55,6 @@ function save(): void {
   const rex = { name: name.value, kind: dino.value.name, ink: ink.value, out: state.value === 'out' }
   stored('localStorage', STORE, JSON.stringify(rex))
 }
-/** Another species or colour is another egg. */
 function pick(change: () => void): void {
   if (state.value !== 'cracking') {
     change()
@@ -80,22 +73,25 @@ function hatch(): void {
     timer = setTimeout(open, calm() ? 0 : CRACK)
   }
 }
-onMounted(() => {
+function saved(): Record<string, unknown> {
   try {
-    const kept = JSON.parse(stored('localStorage', STORE) ?? '{}') as Record<string, unknown>
-    const species = DINOS.findIndex((d) => d.name === kept['kind'])
-    const colour = INKS.find((i) => i === kept['ink'])
-    if (species !== -1 && colour !== undefined) {
-      name.value = typeof kept['name'] === 'string' ? kept['name'].slice(0, 20) : ''
-      kind.value = species
-      ink.value = colour
-      if (kept['out'] === true) {
-        state.value = 'out'
-        join()
-      }
-    }
+    return JSON.parse(stored('localStorage', STORE) ?? '{}') as Record<string, unknown>
   } catch {
-    // Nothing readable is kept: a new egg.
+    return {}
+  }
+}
+onMounted(() => {
+  const kept = saved()
+  const species = DINOS.findIndex((d) => d.name === kept['kind'])
+  const colour = INKS.find((i) => i === kept['ink'])
+  if (species !== -1 && colour !== undefined) {
+    name.value = typeof kept['name'] === 'string' ? kept['name'].slice(0, 20) : ''
+    kind.value = species
+    ink.value = colour
+    if (kept['out'] === true) {
+      state.value = 'out'
+      join()
+    }
   }
 })
 onBeforeUnmount(() => {

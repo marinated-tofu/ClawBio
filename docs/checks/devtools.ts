@@ -1,23 +1,8 @@
-// Chrome DevTools audit of the built site, after roboticscool-website's scripts/devtools-audit.mjs:
-// for each audited page, Chrome DevTools for agents (chrome-devtools-mcp's CLI) checks 375, 768 and
-// 1440px for sideways scrolling, lists console errors, and runs its Lighthouse audit (Accessibility,
-// Best Practices, SEO); the Lighthouse CLI then measures Performance on a throttled phone (median of 3).
-// Gates: Accessibility 100, Best Practices 100, Performance >= 98 (phone), LCP < 1.5 s, CLS < 0.01,
-// TBT < 200 ms, no sideways scroll, no console errors. SEO is reported only. Waivers, each with a
-// reason, live in checks/devtools-waivers.json (accessibility findings cannot be waived).
-//   npm run build && npm run test:devtools        (DEVTOOLS_PAGES=all audits every sitemap URL;
-//   DEVTOOLS_PAGES=docs/skills/,docs/tutorials/ audits those paths under the base)
-// CHROME_DEVTOOLS / LIGHTHOUSE override the commands; CHROME_PATH points both at a Chrome binary.
-import { execFile } from 'node:child_process'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { promisify } from 'node:util'
-import { BASE, chromePath, serve, writeReport } from './lib.ts'
+import { BASE, chromePath, run, serve, writeReport } from './lib.ts'
 
-// oxlint-disable-next-line typescript/strict-void-return -- promisify ignores the ChildProcess that execFile returns
-const run = promisify(execFile)
-/** A command line split into the program and its arguments. */
 function command(line: string): [string, string[]] {
   const [program = '', ...args] = line.split(' ')
   return [program, args]
@@ -69,10 +54,9 @@ if (process.env['DEVTOOLS_PAGES'] === 'all') {
 }
 
 async function cli(...args: string[]): Promise<Record<string, unknown>> {
-  const { stdout } = await run(cmd, [...pre, ...args, '--output-format', 'json'], { maxBuffer: 32 * 1024 * 1024 })
+  const stdout = await run(cmd, [...pre, ...args, '--output-format', 'json'], { maxBuffer: 32 * 1024 * 1024 })
   return stdout.trim() ? (JSON.parse(stdout) as Record<string, unknown>) : {}
 }
-/** DevTools wraps the value in a markdown message. */
 const scriptValue = (reply: Record<string, unknown>): { vw: number; scrollWidth: number; wide: string[] } | null => {
   const match = /```json\n([\s\S]*?)\n```/u.exec(typeof reply['message'] === 'string' ? reply['message'] : '')
   return match?.[1] === undefined ? null : (JSON.parse(match[1]) as { vw: number; scrollWidth: number; wide: string[] })
@@ -84,7 +68,6 @@ const probe = `() => {
     .slice(0, 5).map((el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''))
   return { vw, scrollWidth: document.documentElement.scrollWidth, wide }
 }`
-/** Weighted audits of a Lighthouse category that did not pass. */
 function failingAudits(
   report: {
     categories: Record<string, { auditRefs?: { id: string; weight: number }[] }>
@@ -152,7 +135,6 @@ try {
       flag('console', `${errors.length} console error(s): ${JSON.stringify(errors).slice(0, 200)}`)
     }
 
-    // Lighthouse via DevTools for agents: accessibility, best practices, SEO (phone).
     const dir = path.join(tmp, String(pages.length))
     interface Report {
       categories: Record<string, { score: number | null; auditRefs?: { id: string; weight: number }[] }>
@@ -198,8 +180,6 @@ try {
   await cli('stop').catch(() => null)
 }
 
-// Performance via the Lighthouse CLI, after the DevTools browser has closed so the two never share the CPU:
-// default mobile emulation (simulated slow 4G, 4x CPU slowdown), the median of DEVTOOLS_RUNS runs (default 3).
 const RUNS = Number(process.env['DEVTOOLS_RUNS'] ?? 3)
 try {
   for (const [i, page] of pages.entries()) {
