@@ -199,7 +199,7 @@ test.describe('skill graph (SkillGraph)', () => {
 test.describe('DNA snacks (ContributorHerd)', () => {
   const snacks = '.pen > .snack:not([hidden])'
 
-  for (const path of [ROOT, COMMUNITY]) {
+  for (const path of [COMMUNITY, `${COMMUNITY}contributors`]) {
     test(`${path}: a dropped snack falls and is eaten`, async ({ page }) => {
       await page.goto(path)
       await settle(page)

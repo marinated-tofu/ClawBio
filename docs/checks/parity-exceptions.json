@@ -32,13 +32,6 @@
     {
       "kind": "e",
       "page": "index.html",
-      "sentence": "📅 Follow ClawBio on Luma",
-      "now": "Follow ClawBio on Luma",
-      "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
-    },
-    {
-      "kind": "e",
-      "page": "index.html",
       "sentence": "🔒 Demo data included, your files only when you pass them",
       "now": "Demo data included, your files only when you pass them",
       "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
@@ -48,13 +41,6 @@
       "page": "index.html",
       "sentence": "🚀 What is new in v0.7.0",
       "now": "What is new in v0.7.0",
-      "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
-    },
-    {
-      "kind": "e",
-      "page": "index.html",
-      "sentence": "View all merged pull requests on GitHub →",
-      "now": "View all merged pull requests on GitHub",
       "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
     },
     {

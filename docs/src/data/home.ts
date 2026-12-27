@@ -1,42 +1,8 @@
-// The cards of the landing page (home/index.mdx), and its library in one sentence.
+// The skills that the landing page (home/index.mdx) shows, and its library in one sentence.
 import type { Card } from '../components/community/cards.ts'
-import { bench, benchDate, benchRows, formatCount, n, passing } from './site-facts.ts'
+import { formatCount, n } from './site-facts.ts'
 import { skills, towers } from './skills.ts'
 
-/** What a run's data cannot say by itself, for as long as its row says so: a new run has no such status. */
-const regressed = bench.rows.some(({ skill, status }) => skill === 'nutrigx-advisor' && status === 'regressed')
-  ? ' nutrigx-advisor regressed from 10/10 to 0/10.'
-  : ''
-
-export const open = [
-  {
-    title: 'Local-first by default',
-    text: 'Your genome is analysed on your machine. Skills that transmit data to external services are clearly labelled and run only when you invoke them.',
-    art: 'lock',
-    size: 'big',
-  },
-  { title: 'Open-source, free, community-driven', text: '', word: 'MIT' },
-  { title: 'Modular', text: 'Each skill is a self-contained directory.', art: 'folder' },
-  {
-    title: `${String(passing.pass)} of ${String(passing.total)} public tests pass`,
-    text: `${benchDate}, ${String(benchRows)} of ${n.skills} skills.${regressed}`,
-    tests: passing,
-    size: 'wide',
-    links: [{ text: 'View leaderboard', href: '/benchmarks/' }],
-  },
-  {
-    title: 'Built on OpenClaw',
-    text: 'The bioinformatics catalogue any OpenClaw-compatible agent can call.',
-    art: 'claw',
-  },
-  { title: 'Equity-aware', text: 'Built-in support for underrepresented populations.', art: 'crowd' },
-  {
-    title: 'Claude Code plugin',
-    text: 'Install with two commands.',
-    code: ['/plugin marketplace add ClawBio/ClawBio', '/plugin install clawbio'],
-    size: 'wide',
-  },
-] satisfies Card[]
 /** The skills that the page shows as cards, before one for all the others. */
 const shown = [
   {

@@ -98,13 +98,17 @@ canvas {
   text-align: center;
 }
 
-/* the links: one row */
+/* the links: one row, and a line of text under it */
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: var(--cb-space-12);
   justify-content: center;
   margin-top: var(--cb-space-24);
+}
+
+.links :deep(p) {
+  flex-basis: 100%;
 }
 
 .ask {

@@ -3,7 +3,6 @@
 import { execFileSync } from 'node:child_process'
 import benchmarks from '../../../bench_runs/leaderboard.json' with { type: 'json' }
 import { everyone } from './contributors.ts'
-import { siteDate } from './dates.ts'
 import snapshot from './github-stats.json' with { type: 'json' }
 import { fromGitHub, listFromGitHub, liveOr } from './github.ts'
 import { totals } from './leaderboard.ts'
@@ -53,5 +52,3 @@ export const n = {
 export const bench = benchmarks as BenchData
 export const passing = totals(bench)
 export const benchRows = bench.rows.length
-/** "26 Jul 2026" */
-export const benchDate = siteDate(bench.date)

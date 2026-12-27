@@ -62,26 +62,6 @@
   letter-spacing: normal;
 }
 
-/* one column, centred */
-.cb-centre {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.cb-centre video {
-  width: 100%;
-  max-width: var(--cb-measure-video);
-  margin-top: var(--cb-space-20);
-  border: var(--cb-border-width) solid var(--cb-border);
-}
-
-.prose .cb-centre video + p {
-  font-size: var(--cb-font-size-13);
-  color: var(--cb-text-muted);
-}
-
 @media (width >= 960px) {
   /* a table beside the words */
   .cb-beside {
@@ -228,6 +208,12 @@
   color: inherit;
 }
 
+.prose .cb-section.cb-call > video {
+  width: 100%;
+  margin-top: var(--cb-space-48);
+  border: var(--cb-border-width) solid var(--cb-on-action);
+}
+
 @media (width >= 960px) {
   /* the words beside what to do */
   .cb-call {
@@ -255,6 +241,10 @@
 
   .prose .cb-call:has(.install) > .actions {
     grid-column: 1;
+  }
+
+  .prose .cb-call :is(video, video + p) {
+    grid-column: 1 / -1;
   }
 }
 

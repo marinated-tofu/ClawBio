@@ -15,10 +15,4 @@ export interface Card {
   /** Where the title links to. */
   link?: string
   links?: readonly Link[]
-  /** A large word, the lines of a command or a row of tests instead of a drawing. */
-  word?: string
-  code?: readonly string[]
-  tests?: { pass: number; total: number }
-  /** A mosaic tile's size: twice as wide, or twice as wide and high. */
-  size?: 'big' | 'wide'
 }

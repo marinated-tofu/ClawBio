@@ -10,9 +10,6 @@ import { DINOS } from '../../src/components/community/dinos.ts'
 
 describe('cards', () => {
   it.each([
-    [{ word: 'MIT' }, 'p'],
-    [{ code: ['one'] }, 'pre'],
-    [{ tests: { pass: 1, total: 2 } }, 'div'],
     [{ art: 'dna' }, 'svg'],
     [{}, 'svg'],
   ])('draw %o as one picture', async (art, tag) => {
@@ -41,23 +38,6 @@ describe('cards', () => {
     ])
     expect(root.querySelectorAll('.crown')).toHaveLength(1)
     expect(root.querySelector('.main')?.getAttribute('target')).toBe('_blank')
-  })
-
-  it('show the lines of a command, or a row of tests with the failed ones last', async () => {
-    expect.hasAssertions()
-
-    const cards = [
-      { title: 'A plugin', text: 'Words.', code: ['one', 'two'], size: 'wide' },
-      { title: 'A benchmark', text: 'Words.', tests: { pass: 2, total: 3 } },
-    ]
-    const root = await render(PixelCards, { cards, layout: 'mosaic' })
-
-    expect(texts(root, '.wide code')).toStrictEqual(['one', 'two'])
-    expect([...root.querySelectorAll('.tests i')].map((i) => i.classList.contains('failed'))).toStrictEqual([
-      false,
-      false,
-      true,
-    ])
   })
 })
 

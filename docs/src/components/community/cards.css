@@ -61,29 +61,10 @@
   padding-top: var(--cb-space-4);
 }
 
-.cards.mosaic .art {
-  display: grid;
-  flex: 1;
-  place-items: center start;
-  padding: var(--cb-space-20) var(--cb-space-20) 0;
-}
-
-.cards.mosaic .art svg {
-  width: var(--cb-rex-4);
-}
-
-.cards.mosaic .big .art svg {
-  width: 50%;
-}
-
 .cards.portrait .art {
   width: var(--cb-rex-5);
   max-width: 100%;
   margin: var(--cb-space-36) auto 0;
-}
-
-.cards.mosaic .big .art {
-  place-items: center;
 }
 
 .cards.portrait .shade-1 .art {
@@ -165,60 +146,6 @@
   background: var(--cb-action-hover);
 }
 
-/* tiles of three sizes that fill four columns, the drawing over the words */
-.cards.mosaic {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: minmax(var(--cb-tile-height), auto);
-  gap: var(--cb-space-12);
-}
-
-.cards.mosaic .words {
-  flex: none;
-}
-
-.cards.mosaic .wide {
-  grid-column: span 2;
-}
-
-.cards.mosaic .big {
-  grid-row: span 2;
-  grid-column: span 2;
-  background: var(--cb-accent-soft);
-}
-
-.cards.mosaic .big h3 {
-  font-size: var(--cb-font-size-fluid-22-3vw-32);
-}
-
-.cards.mosaic .card:has(.word) {
-  color: var(--cb-on-action);
-  background: var(--cb-action);
-}
-
-.cards.mosaic .card:has(.word) :is(h3, .art, .word) {
-  color: inherit;
-}
-
-/* The word is a drawing here: the card's title says it. */
-.cards .word::before {
-  content: attr(data-word);
-}
-
-.cards.mosaic .word {
-  margin: 0;
-  font-family: var(--cb-font-heading);
-  font-size: var(--cb-font-size-poster);
-  font-weight: var(--cb-weight-title);
-  line-height: var(--cb-leading-hero);
-  letter-spacing: var(--cb-tracking-heading);
-}
-
-.cards.mosaic pre {
-  width: 100%;
-  margin: 0;
-  white-space: pre-wrap;
-}
-
 @media (width <= 1100px) {
   .cards.portrait {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -227,8 +154,7 @@
 
 @media (width <= 960px) {
   .cards.poster,
-  .cards.portrait,
-  .cards.mosaic {
+  .cards.portrait {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -243,7 +169,6 @@
     gap: var(--cb-space-12);
   }
 
-  .cards.mosaic .words,
   .cards.portrait .words {
     padding: var(--cb-space-12);
   }

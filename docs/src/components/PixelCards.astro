@@ -1,7 +1,7 @@
 ---
-// Cards with a pixel drawing, a title, a line of text and any number of links, in one of four
-// layouts: `poster` (the drawing on a coloured ground above the words), `row` (beside them),
-// `portrait` (above them, for people) and `mosaic` (tiles of three sizes and grounds).
+// Cards with a pixel drawing, a title, a line of text and any number of links, in one of three
+// layouts: `poster` (the drawing on a coloured ground above the words), `row` (beside them)
+// and `portrait` (above them, for people).
 import CardArt from './CardArt.astro'
 import type { Card } from './community/cards.ts'
 import './community/cards.css'
@@ -9,14 +9,14 @@ import { linkTo, newTab } from './links.ts'
 
 interface Props {
   cards: readonly Card[]
-  layout: 'mosaic' | 'poster' | 'row' | 'portrait'
+  layout: 'poster' | 'row' | 'portrait'
 }
 const { cards, layout } = Astro.props
 ---
 
 <div class:list={['cards', layout]}>
   {cards.map((card, i) => (
-    <article class:list={['card', `shade-${String(i % 4)}`, card.size]}>
+    <article class:list={['card', `shade-${String(i % 4)}`]}>
       <div class="art">
         <CardArt card={card} />
       </div>

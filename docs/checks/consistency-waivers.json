@@ -30,13 +30,6 @@
       "reason": "Another project's size (FreedomIntelligence/OpenClaw-Medical-Skills has 869 skills), not ClawBio's skill count."
     },
     {
-      "rule": "counts",
-      "page": "^index\\.html$",
-      "detail": "^\"100\\+ skills\"",
-      "owner": "root-pages",
-      "reason": "Part of \"2,100+ skills across 9 repositories\", the ecosystem's size, not ClawBio's skill count (the rule reads the number after the comma)."
-    },
-    {
       "rule": "spelling",
       "page": "^docs/skills/index\\.html$",
       "owner": "rule",

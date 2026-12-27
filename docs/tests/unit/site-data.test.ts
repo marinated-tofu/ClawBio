@@ -5,7 +5,7 @@ import type { GetStaticPaths, GetStaticPathsItem } from 'astro'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { baseline, benchItems, itemsOf, meta, tests } from '../../src/data/benchmarks.ts'
 import { built, crowd, events, faces, hatchery, trail, workshops } from '../../src/data/community.ts'
-import { open, showcase } from '../../src/data/home.ts'
+import { showcase } from '../../src/data/home.ts'
 import { pages } from '../../src/data/pages.ts'
 import { items as library } from '../../src/data/skill-list.ts'
 import { moved } from '../../src/redirects.ts'
@@ -33,7 +33,7 @@ async function pathsOf({ getStaticPaths }: { getStaticPaths: GetStaticPaths }): 
 describe('the cards and lists', () => {
   it('link only what there is', () => {
     expect(
-      dead([trail, events, crowd, workshops, built, faces, hatchery, open, showcase, benchItems, meta, library]),
+      dead([trail, events, crowd, workshops, built, faces, hatchery, showcase, benchItems, meta, library]),
     ).toStrictEqual([])
   })
 
@@ -94,11 +94,9 @@ describe('a new benchmark run', () => {
     vi.resetModules()
     vi.doMock('../../../bench_runs/leaderboard.json', () => ({ default: { ...bench, note: '', rows: [] } }))
     const { note } = await import('../../src/data/benchmarks.ts')
-    const { open: cards } = await import('../../src/data/home.ts')
     vi.doUnmock('../../../bench_runs/leaderboard.json')
 
     expect(note).toBe('Every skill of this run is in the list')
-    expect(JSON.stringify(cards)).not.toContain('regressed')
   })
 })
 

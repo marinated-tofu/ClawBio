@@ -30,6 +30,7 @@ const ONE_PLACE: Readonly<Record<string, string>> = {
   DataCards: "DataList's cards",
   CardArt: "PixelCards' pictures",
   HatchRex: "the community page's egg",
+  ContributorRace: "the contributors page's commit race",
   PixelCards: 'the community page, for its workshops, its skills and its people',
   RexCrowd: 'the community page, for the people who came',
   TypeSample: "the design system's type scale",

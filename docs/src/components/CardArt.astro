@@ -1,5 +1,5 @@
 ---
-// The picture of a PixelCards card: a large word, the lines of a command, a row of tests, a drawing, or a dino.
+// The picture of a PixelCards card: a drawing or a dino.
 import type { Card } from './community/cards.ts'
 import { pixelPath } from './home/pixel-art.ts'
 import PixelRex from './PixelRex.vue'
@@ -7,52 +7,12 @@ import PixelRex from './PixelRex.vue'
 interface Props {
   card: Card
 }
-const { word, code, tests, art, dino, crown = false } = Astro.props.card
+const { art, dino, crown = false } = Astro.props.card
 ---
 
-{word && <p aria-hidden="true" class="word" data-word={word} />}
-{code && <pre>{code.map((line) => <code>{line}</code>)}</pre>}
-{tests && (
-  <div aria-hidden="true" class="tests">
-    {Array.from({ length: tests.total }, (_, i) => (
-      <i class:list={{ failed: i >= tests.pass }} />
-    ))}
-  </div>
-)}
 {art && (
   <svg aria-hidden="true" shape-rendering="crispEdges" viewBox="0 0 9 9">
     <path d={pixelPath(art)} />
   </svg>
 )}
-{!word && !code && !tests && !art && <PixelRex crown={crown} dino={dino} />}
-
-<style>
-  pre code {
-    display: block;
-    padding: 0;
-    border: 0;
-    font-family: var(--cb-font-mono);
-    font-size: var(--cb-font-size-15);
-    line-height: var(--cb-leading-relaxed);
-    color: var(--cb-accent);
-    background: none;
-  }
-
-  .tests {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--cb-space-4);
-  }
-
-  .tests i {
-    width: var(--cb-space-12);
-    height: var(--cb-space-12);
-    border: var(--cb-border-width-2) solid var(--cb-art);
-    background: var(--cb-art);
-  }
-
-  .tests .failed {
-    border-color: var(--cb-danger);
-    background: none;
-  }
-</style>
+{!art && <PixelRex crown={crown} dino={dino} />}
