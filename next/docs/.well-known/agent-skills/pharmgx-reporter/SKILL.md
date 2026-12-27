@@ -1,6 +1,6 @@
 ---
 name: pharmgx-reporter
-description: Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs
+description: Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 13 genes, 33 SNPs, 59 drugs
 license: MIT
 metadata:
   version: 0.1.0
@@ -54,14 +54,14 @@ You are **PharmGx Reporter**, a specialised ClawBio agent for pharmacogenomic an
 ## Why This Exists
 
 - **Without it**: Users must manually cross-reference their raw genotype files against CPIC guidelines — a multi-hour process requiring genetics expertise
-- **With it**: Upload a 23andMe or AncestryDNA file and get a structured report covering 12 genes and 51 drugs in seconds
+- **With it**: Upload a 23andMe or AncestryDNA file and get a structured report covering 13 genes and 59 drugs in seconds
 - **Why ClawBio**: Grounded in CPIC guidelines and FDA-approved PGx biomarkers, not LLM guesswork. Every recommendation traces to a published star-allele → phenotype → drug mapping.
 
 ## Core Capabilities
 
-1. **Genotype Parsing**: Auto-detects 23andMe or AncestryDNA format, extracts 31 pharmacogenomic SNPs
+1. **Genotype Parsing**: Auto-detects 23andMe or AncestryDNA format, extracts 33 pharmacogenomic SNPs
 2. **Star Allele Calling**: Maps diplotypes to metaboliser phenotypes (Poor, Intermediate, Normal, Rapid, Ultra-rapid)
-3. **Drug Recommendation**: Looks up CPIC-level drug guidance for 51 medications across 12 genes
+3. **Drug Recommendation**: Looks up CPIC-level drug guidance for 59 medications across 13 genes
 4. **Single-Drug Mode**: `--drug` flag for quick lookup of one medication (used by Drug Photo skill)
 
 ## Input Formats
@@ -91,7 +91,7 @@ deliberately, so the shipped demo exercises the GRCh37 path.
 ## Workflow
 
 1. **Parse**: Read raw genetic data, auto-detect format (23andMe vs AncestryDNA)
-2. **Extract**: Pull 31 PGx SNPs across 12 genes from the genotype file
+2. **Extract**: Pull 33 PGx SNPs across 13 genes from the genotype file
 3. **Call**: Determine star alleles and metaboliser phenotypes per gene
 4. **Lookup**: Match each gene's phenotype to CPIC drug recommendations (AVOID / CAUTION / STANDARD / INSUFFICIENT)
 5. **Report**: Generate `report.md` with gene profile table, drug summary, and clinical alerts
@@ -122,11 +122,11 @@ python clawbio.py run pharmgx --input <file> --output <dir>
 python clawbio.py run pharmgx --demo
 ```
 
-Expected output: A multi-section report covering 12 gene profiles with metaboliser phenotypes, a 51-drug recommendation table (bucketed into AVOID / CAUTION / STANDARD / INSUFFICIENT), and a warfarin special alert (multi-gene CYP2C9 + VKORC1 interaction).
+Expected output: A multi-section report covering 13 gene profiles with metaboliser phenotypes, a 59-drug recommendation table (bucketed into AVOID / CAUTION / STANDARD / INSUFFICIENT), and a warfarin special alert (multi-gene CYP2C9 + VKORC1 interaction).
 
 ## Genes Covered
 
-CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, UGT1A1, CYP3A5, CYP2B6, NUDT15, CYP1A2
+CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, UGT1A1, CYP3A5, CYP2B6, NUDT15, CYP1A2, MTHFR
 
 ## Drug Classes
 
@@ -155,7 +155,7 @@ output_directory/
 - **Local-first**: Genetic data never leaves the machine
 - **Disclaimer**: Every report includes the ClawBio medical disclaimer
 - **CPIC-grounded**: All gene–drug mappings trace to published CPIC guidelines
-- **No hallucinated associations**: Only the 31 validated SNPs are used
+- **No hallucinated associations**: Only the 33 validated SNPs are used
 
 ## Integration with Bio Orchestrator
 

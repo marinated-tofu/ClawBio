@@ -92,7 +92,7 @@ The same run may also expose UI-facing fields from `result.json`, including
 `suggested_actions`, and `contract_alerts`. These fields let chat or GUI
 frontends render compact summaries, offer deterministic next steps, and surface
 contract/path mismatches without inventing follow-up commands. See
-[docs/skill-action-contract.mdx](skill-action-contract.md) for the canonical
+[docs/skill-action-contract.mdx](skill-action-contract.mdx) for the canonical
 schema reference.
 
 ## Structured Next Steps
