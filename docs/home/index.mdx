@@ -116,9 +116,10 @@ import ScrollScene from '../src/components/ScrollScene.vue'
 import SkillSkyline from '../src/components/SkillSkyline.vue'
 import SourceBelt from '../src/components/SourceBelt.vue'
 import { withBase } from '../src/components/links.ts'
+import { siteDate } from '../src/data/dates.ts'
 import { library, showcase } from '../src/data/home.ts'
 import replay from '../src/data/replay.json'
-import { benchRows, n, passing } from '../src/data/site-facts.ts'
+import { bench, benchRows, n, passing } from '../src/data/site-facts.ts'
 import { towers } from '../src/data/skills.ts'
 import PharmgxFiles from '../src/parts/pharmgx-files.md'
 
@@ -138,7 +139,7 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 
 :::
 
-**{passing.pass} of {passing.total}** independent tests pass, across {benchRows} of our {n.skills} skills. [See the results](/benchmarks/)
+**{passing.pass} of {passing.total}** independent tests pass, across {benchRows} of our {n.skills} skills, on {siteDate(bench.date)}. [See the results](/benchmarks/)
 
 </Fragment>
 
