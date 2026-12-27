@@ -3,7 +3,9 @@ import Chevron from '../../icons/chevron.svg'
 import { pageAt } from '../../data/pages.ts'
 import { skills } from '../../data/skills.ts'
 import type { Section } from '../../nav.ts'
+import { restoreSidebar } from '../../scripts/sidebar.ts'
 import { withBase } from '../links.ts'
+import { trustedHtml } from '../markup.ts'
 
 interface Props {
   address: string
@@ -16,6 +18,7 @@ const current = (page: string): 'page' | undefined => (page === address ? 'page'
 const alone = section.groups.filter(
   ({ pages: [only = ''], text, pages }) => pages.length === 1 && pageAt(only).title === text,
 )
+const script = `<script>(${restoreSidebar.toString()})()</script>`
 ---
 
 <div class="sidebar">
@@ -49,6 +52,7 @@ const alone = section.groups.filter(
       ))}
     </ul>
   </nav>
+  {trustedHtml(script)}
 </div>
 
 <dialog aria-label={`${section.text} pages`} id="sections">
@@ -147,9 +151,9 @@ const alone = section.groups.filter(
   @media (width >= 960px) {
     .sidebar nav {
       position: sticky;
-      top: var(--cb-nav-height);
+      top: var(--bars);
       overflow: hidden auto;
-      max-height: calc(var(--cb-viewport-height) - var(--cb-nav-height));
+      max-height: calc(var(--cb-viewport-height) - var(--bars));
       overscroll-behavior: contain;
     }
   }

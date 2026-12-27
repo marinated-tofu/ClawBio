@@ -1,5 +1,6 @@
 import { announce, start, stored } from './dom.ts'
 import { outline } from './outline.ts'
+import { rememberSidebar } from './sidebar.ts'
 
 const around = ({ target }: Event, selector: string): HTMLElement | null =>
   target instanceof Element ? target.closest<HTMLElement>(selector) : null
@@ -142,6 +143,7 @@ function scrollers(root: ParentNode): void {
 
 document.addEventListener('click', onClick)
 document.addEventListener('keydown', onKey)
+addEventListener('pagehide', rememberSidebar)
 markTheme()
 outline()
 scrollers(document)

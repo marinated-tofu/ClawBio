@@ -124,6 +124,10 @@ const heading = (section && named.find(({ level }) => level === 1)?.name) ?? tit
       --bars: calc(var(--cb-nav-height) + var(--cb-space-48));
     }
 
+    .sided:has(:global(.return)) {
+      --bars: var(--cb-nav-height);
+    }
+
     .sided .frame {
       display: grid;
       grid-template-columns: var(--cb-sidebar-width) minmax(0, 1fr);

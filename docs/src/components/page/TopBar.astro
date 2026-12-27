@@ -1,6 +1,7 @@
 ---
 import GitHub from '../../icons/github.svg'
 import Menu from '../../icons/menu.svg'
+import Rex from '../../icons/rex.svg'
 import Search from '../../icons/search.svg'
 import { n } from '../../data/site-facts.ts'
 import { GITHUB } from '../../site.ts'
@@ -15,8 +16,7 @@ const { address } = Astro.props
 <header class="top">
   <div class="bar">
     <a class="logo inset-focus" href={withBase('/')}>
-      <img alt="" class="light-only" height="28" src={withBase('/brand/rex-ink.svg')} width="36" />
-      <img alt="" class="dark-only" height="28" src={withBase('/brand/rex-green.svg')} width="36" />
+      <Rex aria-hidden="true" class="rex" height="28" width="36" />
       ClawBio
     </a>
     <button aria-keyshortcuts="Control+K Meta+K" class="search inset-focus" type="button">
@@ -93,9 +93,8 @@ const { address } = Astro.props
     color: var(--cb-text);
   }
 
-  .logo img {
-    max-width: none;
-    image-rendering: pixelated;
+  :global(.dark) .logo :global(.rex) {
+    color: var(--cb-accent);
   }
 
   .search {

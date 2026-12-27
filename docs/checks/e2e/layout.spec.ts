@@ -113,3 +113,26 @@ test.describe('forced colors (high contrast)', () => {
     })
   }
 })
+
+test.describe('bars at the top', () => {
+  for (const zoom of [100, 110, 150]) {
+    test(`meet without a gap at ${String(zoom)}% zoom`, async ({ browser }) => {
+      const page = await browser.newPage({ viewport: { width: 1100, height: 700 }, deviceScaleFactor: zoom / 100 })
+      await page.goto(`${DOCS}usage`)
+      await page.evaluate(() => {
+        scrollTo({ top: 600, behavior: 'instant' })
+      })
+      const edges = await page.evaluate(() => [
+        document.querySelector('.top')?.getBoundingClientRect().bottom,
+        document.querySelector('.page-bar')?.getBoundingClientRect().top,
+        document.querySelector('.page-bar')?.getBoundingClientRect().bottom,
+        document.querySelector('#section-pages')?.getBoundingClientRect().top,
+      ])
+      await page.close()
+
+      expect(edges[0]).toBeGreaterThan(0)
+      expect(edges[1]).toBe(edges[0])
+      expect(edges[3]).toBe(edges[2])
+    })
+  }
+})

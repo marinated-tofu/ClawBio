@@ -242,3 +242,22 @@ test.describe('DNA snacks (ContributorHerd)', () => {
     await expect(herd.locator('.bar p')).toContainText('Eaten by')
   })
 })
+
+test.describe('sidebar (sidebar.ts)', () => {
+  test('stays where it was scrolled to when a link in it is followed', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto(`${DOCS}usage`)
+    const sidebar = page.locator('#section-pages')
+    const place = (): Promise<number> => sidebar.evaluate((list) => list.scrollTop)
+    await sidebar.getByRole('link', { name: 'Packaging & distribution' }).scrollIntoViewIfNeeded()
+    const before = await place()
+
+    expect(before).toBeGreaterThan(0)
+
+    await sidebar.getByRole('link', { name: 'Packaging & distribution' }).click()
+    await page.waitForURL(`**${DOCS}releasing`)
+
+    await expect(sidebar.locator('[aria-current]')).toBeInViewport()
+    expect(await place()).toBe(before)
+  })
+})

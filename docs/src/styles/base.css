@@ -104,6 +104,20 @@
   }
 }
 
+/* The browser keeps the old page on the screen until the new one is ready, and then swaps them at once. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(*),
+::view-transition-new(*) {
+  animation: none;
+}
+
+::view-transition-old(*) {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --cb-duration-280: 0s;
