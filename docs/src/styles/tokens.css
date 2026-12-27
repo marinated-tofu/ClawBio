@@ -244,6 +244,7 @@
   /* sizes */
   --cb-nav-height: 64px;
   --cb-logo-height: 28px;
+  --cb-person-size: 69px; /* a pixel person in a table: 23 pixels, 3px each */
   --cb-search-min: 8rem; /* the search box's label, so the box reads as a field */
   --cb-target-min: 24px; /* WCAG 2.2 target size (minimum) */
   --cb-control-height: 44px;
@@ -413,7 +414,7 @@
   --cb-stain: var(--cb-palette-stain-200);
   --cb-nucleus: var(--cb-palette-stain-700);
 
-  /* charts: the series colours, always in this order (design-system/charts.md) */
+  /* charts: the series colours, always in this order (contributing/design-guidelines.mdx) */
   --cb-chart-1: var(--cb-art);
   --cb-chart-2: var(--cb-palette-chart-blue-600);
   --cb-chart-3: var(--cb-palette-chart-pink-600);
@@ -504,7 +505,7 @@
   --cb-stain: var(--cb-palette-stain-200);
   --cb-nucleus: var(--cb-palette-stain-700);
 
-  /* charts: the series colours, always in this order (design-system/charts.md) */
+  /* charts: the series colours, always in this order (contributing/design-guidelines.mdx) */
   --cb-chart-1: var(--cb-palette-chart-green-500);
   --cb-chart-2: var(--cb-palette-chart-blue-500);
   --cb-chart-3: var(--cb-palette-chart-pink-500);

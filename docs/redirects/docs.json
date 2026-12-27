@@ -345,5 +345,14 @@
   "/docs/reference/commands/analyse": "/docs/reference/cli",
   "/docs/reference/commands/list-skills": "/docs/reference/cli",
   "/docs/reference/commands/new-skill": "/docs/reference/cli",
-  "/docs/reference/commands/run-demo": "/docs/reference/cli"
+  "/docs/reference/commands/run-demo": "/docs/reference/cli",
+  "/docs/design-system/": "/docs/contributing/design-guidelines",
+  "/docs/design-system/colour": "/docs/contributing/design-guidelines#colour",
+  "/docs/design-system/typography": "/docs/contributing/design-guidelines#typography",
+  "/docs/design-system/spacing": "/docs/contributing/design-guidelines#spacing-and-corners",
+  "/docs/design-system/motion": "/docs/contributing/design-guidelines#motion",
+  "/docs/design-system/imagery": "/docs/contributing/design-guidelines#imagery",
+  "/docs/design-system/tone": "/docs/contributing/design-guidelines#tone",
+  "/docs/design-system/components": "/docs/contributing/design-guidelines#components",
+  "/docs/design-system/charts": "/docs/contributing/design-guidelines#charts"
 }

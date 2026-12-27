@@ -19,7 +19,7 @@ export function redirectPage(to: string, says: string): string {
 <link rel="canonical" href="${url}">
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url=${url}">
-<script>location.replace(${JSON.stringify(to)} + location.hash)</script>
+<script>location.replace(location.hash ? ${JSON.stringify(to.replace(/#.*/u, ''))} + location.hash : ${JSON.stringify(to)})</script>
 </head>
 <body>
 <p>${escape(says)} <a href="${url}">${url}</a>.</p>
