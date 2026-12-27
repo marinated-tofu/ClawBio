@@ -328,7 +328,7 @@ GENE_DEFS = {
 }
 
 # ---------------------------------------------------------------------------
-# 3. CPIC drug guidelines (from cpic-lookup.js, all 51 drugs)
+# 3. CPIC drug guidelines (from cpic-lookup.js)
 # ---------------------------------------------------------------------------
 
 # Phenotype key mapping for lookup
@@ -1887,10 +1887,11 @@ def generate_report(input_path, fmt, total_snps, pgx_snps, profiles, drug_result
     lines.append("## Methods")
     lines.append("")
     lines.append("- **Tool**: ClawBio PharmGx Reporter v0.2.0")
-    lines.append("- **SNP panel**: 31 pharmacogenomic variants across 12 genes")
+    lines.append(f"- **SNP panel**: {len(PGX_SNPS)} pharmacogenomic variants across {len(GENE_DEFS)} genes")
     lines.append("- **Star allele calling**: Simplified DTC-compatible algorithm (single-SNP per allele)")
     lines.append("- **Phenotype assignment**: CPIC-based diplotype-to-phenotype mapping")
-    lines.append("- **Drug guidelines**: 51 drugs from CPIC (cpicpgx.org), simplified for DTC context")
+    lines.append(f"- **Drug guidelines**: {len(GUIDELINES)} drugs, from CPIC (cpicpgx.org) except those for "
+                 "CYP1A2 and MTHFR, which have no CPIC guideline; simplified for DTC context")
     lines.append("")
 
     # Reproducibility
