@@ -70,6 +70,13 @@
       "sentence": "Names, descriptions, versions, licences and tags come from each skill’s frontmatter.",
       "now": "Names, descriptions, versions and licences come from each skill’s frontmatter.",
       "reason": "Plainer tags: the site's own (src/data/skill-tags.json)."
+    },
+    {
+      "kind": "d",
+      "page": "skills.html",
+      "sentence": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs",
+      "now": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 13 genes, 33 SNPs, 59 drugs",
+      "reason": "The skill's own code has 13 genes, 33 SNPs and 59 drugs; the old description was out of date."
     }
   ]
 }

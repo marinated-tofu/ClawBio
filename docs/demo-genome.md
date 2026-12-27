@@ -51,7 +51,7 @@ Out of the ~600,000 SNPs in a typical 23andMe file, ClawBio's PharmGx reporter f
 python clawbio.py run pharmgx --demo
 ```
 
-This runs the PharmGx reporter against the 21 PGx SNPs extracted from the Corpasome. The output includes a warfarin AVOID alert, gene profile table, and drug summary for 51 medications across 12 pharmacogenes.
+This runs the PharmGx reporter against the 21 PGx SNPs extracted from the Corpasome. The output includes a warfarin AVOID alert, gene profile table, and drug summary for 59 medications across 13 pharmacogenes.
 
 ## Run PharmGx with your own genotype file
 

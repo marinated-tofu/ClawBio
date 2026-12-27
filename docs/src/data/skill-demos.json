@@ -1042,10 +1042,10 @@
     "ask": "Which of my medicines might my genes affect?",
     "file": "my_23andme.txt",
     "steps": [
-      "Read 31 drug-related SNPs",
-      "Call star alleles in 12 genes",
+      "Read 33 drug-related SNPs",
+      "Call star alleles in 13 genes",
       "Map to metaboliser status",
-      "Match 51 drugs to CPIC guidance"
+      "Match 59 drugs to CPIC guidance"
     ],
     "visual": "cards",
     "settings": {

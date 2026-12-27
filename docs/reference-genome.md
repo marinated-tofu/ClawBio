@@ -50,7 +50,7 @@ Load the variant calls and get an instant quality overview: variant counts by ty
 
 ### 2. Pharmacogenomics Deep Dive
 
-Run the full PharmGx pipeline on a real genome instead of a demo snippet. Star-allele calls across 12 genes, drug interaction cards for 51 medications, and a personalised prescribing report.
+Run the full PharmGx pipeline on a real genome instead of a demo snippet. Star-allele calls across 13 genes, drug interaction cards for 59 medications, and a personalised prescribing report.
 
 **Skills:** pharmgx-reporter, clinpgx, drug-photo, profile-report
 

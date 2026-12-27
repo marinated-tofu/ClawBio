@@ -7,9 +7,9 @@ Longer write-ups of a few skills. Each skill's own `SKILL.md` is the authoritati
 Generates a pharmacogenomic report from consumer genetic data (23andMe, AncestryDNA):
 
 - Parses raw genetic data (auto-detects format, including gzip)
-- Extracts **31 pharmacogenomic SNPs** across **12 genes** (CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, UGT1A1, CYP3A5, CYP2B6, NUDT15, CYP1A2)
+- Extracts **33 pharmacogenomic SNPs** across **13 genes** (CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, UGT1A1, CYP3A5, CYP2B6, NUDT15, CYP1A2, MTHFR)
 - Calls star alleles and determines metabolizer phenotypes
-- Looks up **CPIC drug recommendations** for **51 medications**
+- Looks up **CPIC drug recommendations** for **59 medications**
 - Zero dependencies. Runs in **< 1 second**.
 
 ```bash
@@ -25,7 +25,7 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
 Send a photo of any medication to an agent with a vision model. ClawBio identifies the drug from the packaging and returns a personalised dosage card against your own genotype.
 
 - The agent's vision model extracts drug name and visible dose from the photo
-- Cross-references your 23andMe genotype against 31 PGx SNPs
+- Cross-references your 23andMe genotype against 33 PGx SNPs
 - Four-tier classification: **STANDARD DOSING / USE WITH CAUTION / AVOID / INSUFFICIENT DATA**
 - Correct VKORC1 complement-strand handling (23andMe reports minus strand for rs9923231)
 - Works for warfarin, clopidogrel, codeine, simvastatin, tamoxifen, sertraline, and 20+ others
