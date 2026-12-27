@@ -68,6 +68,11 @@
   color: var(--cb-art);
 }
 
+/* Until the script gives it a place. */
+.walker:not([style]) {
+  visibility: hidden;
+}
+
 .pen .size-0 {
   width: var(--cb-rex-0);
 }

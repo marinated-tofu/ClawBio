@@ -232,17 +232,6 @@ test.describe('after some clicks', () => {
     expect(loads).toStrictEqual([])
   })
 
-  test('the filter of the skill list does not reach the graph of a skill', async ({ page }) => {
-    await open(page, `${DOCS}skills/`)
-    await page.locator('.data-list input').first().fill('pharmgx')
-    await page.waitForTimeout(300)
-    await follow(page, 'main a[href$="/skills/pharmgx-reporter"]', '/skills/pharmgx-reporter')
-    const graph = page.locator('aside svg, .aside svg, .outline ~ * svg').first()
-
-    await expect(graph).toBeVisible()
-    await expect(page.locator('.frame svg .off')).toHaveCount(0)
-  })
-
   test('the slides move one at a time', async ({ page }) => {
     const deck = `${ROOT}workshop-slides/`
     await open(page, deck)

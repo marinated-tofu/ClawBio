@@ -170,6 +170,10 @@ describe('dataList', () => {
     await card.trigger('focusout')
 
     expect(listState.value).toStrictEqual({ shown: ['proteomics-qc'], reading: '' })
+
+    w.unmount()
+
+    expect(listState.value).toBeUndefined()
   })
 
   it('renders a table with row headers when given columns, and sorts by a column both ways', async () => {
