@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /ClawBio/before-rewrite/
+
+Sitemap: https://clawbio.ai/ClawBio/before-rewrite/sitemap.xml

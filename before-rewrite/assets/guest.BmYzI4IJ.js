@@ -1,0 +1,1 @@
+import{P as e}from"./runtime-core.esm-bundler.E4VJGjko.js";var t=[`green`,`amber`,`rose`,`blue`,`violet`,`orange`],n=e();export{n,t};
