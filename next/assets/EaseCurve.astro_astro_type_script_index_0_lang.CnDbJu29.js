@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./dom.qRgwsoZs.js";var n=600;document.addEventListener(`click`,r=>{let i=e(r,`[data-ease]`);if(i instanceof HTMLButtonElement){let e=i.classList.toggle(`across`);i.querySelector(`i`)?.animate({insetInlineStart:e?[`0%`,`70%`]:[`70%`,`0%`]},{duration:t()?0:n,easing:i.value,fill:`forwards`})}});
