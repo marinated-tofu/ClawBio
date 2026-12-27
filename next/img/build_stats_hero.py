@@ -8,8 +8,8 @@ refreshed whenever the figures go stale.
     python3 build_stats_hero.py          # live numbers via gh
     python3 build_stats_hero.py --check  # print the numbers, render nothing
 
-Stars, forks, contributors and skills come from scripts/build_site.py, the same
-counting rules as the homepage.
+Stars, forks, contributors and skills follow the homepage's counting rules
+(docs/src/data/site-facts.ts).
 """
 import argparse
 import base64
@@ -46,18 +46,21 @@ def gh(*args: str) -> str:
 
 
 def live_stats() -> dict:
-    # The homepage's numbers and counting rules (scripts/build_site.py). github_facts()
-    # runs outside site_facts() so a gh failure stops the render instead of falling back.
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
-    from build_site import github_facts, site_facts
+    from generate_catalog import build_catalog
 
-    facts = site_facts(github=dict) | github_facts()
+    repo = json.loads(gh("api", f"repos/{REPO}"))
+    # The contributors API misses anyone without an attributed commit, so union it
+    # with merged-PR authors (the rule settled in b52ac21a).
+    committers = gh("api", f"repos/{REPO}/contributors", "--paginate", "-q", ".[].login")
+    authors = gh("pr", "list", "--repo", REPO, "--state", "merged", "--limit", "10000",
+                 "--json", "author", "-q", ".[].author.login")
     clones = json.loads(gh("api", f"repos/{REPO}/traffic/clones"))
     return {
-        "stars": facts["stars"],
-        "forks": facts["forks"],
-        "contributors": facts["contributors"],
-        "skills": facts["skills"],
+        "stars": repo["stargazers_count"],
+        "forks": repo["forks_count"],
+        "contributors": len({*committers.split(), *authors.split()}),
+        "skills": len(build_catalog()),
         "clones": clones["count"],
         "cloners": clones["uniques"],
     }

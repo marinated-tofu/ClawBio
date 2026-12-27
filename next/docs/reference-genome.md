@@ -81,7 +81,7 @@ Run PCA against the SGDP reference panel to see where this European individual c
 
 ### 5. Nutrigenomics and Wellness Report
 
-Generate a complete nutrigenomics profile covering 40 SNPs across 13 dietary domains: caffeine metabolism, lactose tolerance, vitamin needs, fat metabolism, and more.
+Generate a complete nutrigenomics profile covering 28 SNPs across 12 dietary domains: caffeine metabolism, lactose tolerance, vitamin needs, fat metabolism, and more.
 
 **Skills:** nutrigx, profile-report
 

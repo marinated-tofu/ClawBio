@@ -466,12 +466,12 @@ The current public skill inventory in `README.md` spans personal genomics, popul
 | PharmGx Reporter | **MVP** | 13 genes and 59 drugs from consumer genetic data, with CPIC guidelines where they exist |
 | Drug Photo | **MVP** | Snap a medication photo to a personalised dosage card from genotype |
 | ClinPGx | **MVP** | Gene-drug lookup from ClinPGx, PharmGKB, CPIC, and FDA drug labels |
-| GWAS Lookup | **MVP** | Federated variant query across 9 genomic databases |
+| GWAS Lookup | **MVP** | Federated variant query across 8 genomic databases |
 | GWAS PRS | **MVP** | Polygenic risk scores from the PGS Catalog for 6+ traits |
 | Profile Report | **MVP** | Unified personal genomic report: PGx + ancestry + PRS + nutrigenomics |
 | UKB Navigator | **MVP** | Semantic search across the UK Biobank schema |
 | Equity Scorer | **MVP** | HEIM diversity metrics from VCF or ancestry CSV |
-| NutriGx Advisor | **MVP** | Personalised nutrigenomics across 13 dietary domains |
+| NutriGx Advisor | **MVP** | Personalised nutrigenomics across 12 dietary domains |
 | Metagenomics Profiler | **MVP** | Kraken2 / RGI / HUMAnN3 taxonomy, resistome, and functional profiles |
 | Ancestry PCA | **MVP** | PCA vs SGDP with confidence ellipses |
 | Semantic Similarity | **MVP** | Semantic Isolation Index from 13.1M PubMed abstracts |
@@ -2606,7 +2606,7 @@ rs9923231   16  31107689    TT
 
 Each row is one **SNP** (single nucleotide polymorphism) — a position in the genome where people commonly differ by a single DNA letter. You inherit one copy from each parent, so the genotype column always shows two letters: `AG` means you got an A from one parent and a G from the other (heterozygous — two different copies), while `TT` means both parents passed on the same T variant (homozygous — two identical copies).
 
-Out of the ~600,000 SNPs in a typical 23andMe file, ClawBio's PharmGx reporter focuses on 21 that sit inside genes encoding drug-metabolising enzymes. It translates each genotype into a **star allele** — a standardised label like CYP2C9 \*2 that geneticists use to describe a known functional variant. It then combines the two star alleles you carry (one per chromosome) into a **diplotype** (e.g. \*1/\*2), which determines how fast or slow your body processes a given drug. Finally, it looks up that diplotype in the [CPIC guidelines](https://cpicpgx.org/) — peer-reviewed, evidence-based rules that map each gene–drug pair to a dosing recommendation: standard dose, use with caution, or avoid.
+Out of the ~600,000 SNPs in a typical 23andMe file, ClawBio's PharmGx reporter focuses on 33 that sit inside genes encoding drug-metabolising enzymes. It translates each genotype into a **star allele** — a standardised label like CYP2C9 \*2 that geneticists use to describe a known functional variant. It then combines the two star alleles you carry (one per chromosome) into a **diplotype** (e.g. \*1/\*2), which determines how fast or slow your body processes a given drug. Finally, it looks up that diplotype in the [CPIC guidelines](https://cpicpgx.org/) — peer-reviewed, evidence-based rules that map each gene–drug pair to a dosing recommendation: standard dose, use with caution, or avoid.
 
 ## Try it
 
@@ -3530,7 +3530,7 @@ Run PCA against the SGDP reference panel to see where this European individual c
 
 ### 5. Nutrigenomics and Wellness Report
 
-Generate a complete nutrigenomics profile covering 40 SNPs across 13 dietary domains: caffeine metabolism, lactose tolerance, vitamin needs, fat metabolism, and more.
+Generate a complete nutrigenomics profile covering 28 SNPs across 12 dietary domains: caffeine metabolism, lactose tolerance, vitamin needs, fat metabolism, and more.
 
 **Skills:** nutrigx, profile-report
 
@@ -3632,7 +3632,7 @@ clawbio publish skills/<skill-name>/
 
 ### PharmGx Reporter
 
-Pharmacogenomics report from 23andMe, AncestryDNA, or VCF data. CPIC guideline-backed drug-gene interactions.
+Pharmacogenomics report from 23andMe or AncestryDNA data. Drug-gene interactions from CPIC guidelines where they exist.
 
 ```bash
 python3 skills/pharmgx-reporter/pharmgx_reporter.py \
@@ -3645,7 +3645,7 @@ python3 skills/pharmgx-reporter/pharmgx_reporter.py \
 
 ### Equity Scorer (HEIM)
 
-Health Equity Impact Metric for genomic datasets.
+Health Equity Index for Minorities, computed for genomic datasets.
 
 ```bash
 python3 skills/equity-scorer/equity_scorer.py \
@@ -3664,15 +3664,15 @@ python3 skills/equity-scorer/equity_scorer.py \
 
 ### NutriGx Advisor
 
-Personalised nutrition report from genetic data. 40+ nutritionally-relevant SNPs.
+Personalised nutrition report from genetic data. 28 nutritionally-relevant SNPs.
 
 ```bash
-python3 skills/nutrigx_advisor/nutrigx_advisor.py \
+python3 skills/nutrigx/nutrigx.py \
   --input <patient_file> --output <report_dir>
 
 # Demo
-python3 skills/nutrigx_advisor/nutrigx_advisor.py \
-  --input skills/nutrigx_advisor/synthetic_patient.txt --output /tmp/nutrigx_demo
+python3 skills/nutrigx/nutrigx.py \
+  --input skills/nutrigx/tests/synthetic_patient.csv --output /tmp/nutrigx_demo
 ```
 
 ### scRNA Orchestrator
@@ -3737,7 +3737,7 @@ python3 skills/gwas-prs/gwas_prs.py --demo --output /tmp/prs_demo
 
 ### GWAS Lookup
 
-Federated variant query across 9 genomic databases.
+Federated variant query across 8 genomic databases.
 
 ```bash
 python3 skills/gwas-lookup/gwas_lookup.py \
@@ -8568,7 +8568,7 @@ python clawbio.py run scrna --demo               # scRNA clustering + marker det
 python clawbio.py run scrna --demo --doublet-method scrublet
                                                  # Optional doublet detection before clustering
 python clawbio.py run compare --demo             # Manuel Corpas vs George Church (10s)
-python clawbio.py run gwas-lookup --demo         # rs3798220 across 9 databases (5s)
+python clawbio.py run gwas-lookup --demo         # rs3798220 across 8 databases (5s)
 python clawbio.py run prs --demo                 # Polygenic risk scores (10s)
 python clawbio.py run ukb-navigator --demo       # UK Biobank schema search (5s)
 python clawbio.py run profile --demo             # Unified genomic profile (30s)
