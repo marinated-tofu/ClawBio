@@ -246,6 +246,11 @@ q {
   padding-inline: var(--cb-space-8);
 }
 
+.prose .people img {
+  width: var(--cb-person-size);
+  height: auto;
+}
+
 /* ---------- code ---------- */
 .prose :not(pre) > code {
   padding: var(--cb-space-3) var(--cb-space-6);

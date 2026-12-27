@@ -22,7 +22,7 @@ describe('the address of a file', () => {
     ['home/events/index.mdx', '/events/'],
     ['index.md', '/docs/'],
     ['Usage.md', '/docs/usage'],
-    ['design-system/index.md', '/docs/design-system/'],
+    ['contributing/index.md', '/docs/contributing/'],
   ])('%s is %s', (file, address) => {
     expect(addressOf(pathOf(file))).toBe(address)
   })

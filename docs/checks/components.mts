@@ -33,6 +33,7 @@ const ONE_PLACE: Readonly<Record<string, string>> = {
   ContributorRace: "the contributors page's commit race",
   PixelCards: 'the community page, for its workshops, its skills and its people',
   RexCrowd: 'the community page, for the people who came',
+  DesignToken: "the design system's colours, spacing and corners",
   TypeSample: "the design system's type scale",
   EaseCurve: "the design system's easing curves",
   DesignSample: "the design system's live controls",
