@@ -91,7 +91,7 @@ The current public skill inventory in `README.md` spans personal genomics, popul
 | Skill | Status | Description |
 |-------|--------|-------------|
 | Bio Orchestrator | **MVP** | Routes requests to the right skill automatically |
-| PharmGx Reporter | **MVP** | 13 genes, 59 drugs, CPIC guidelines from consumer genetic data |
+| PharmGx Reporter | **MVP** | 13 genes and 59 drugs from consumer genetic data, with CPIC guidelines where they exist |
 | Drug Photo | **MVP** | Snap a medication photo to a personalised dosage card from genotype |
 | ClinPGx | **MVP** | Gene-drug lookup from ClinPGx, PharmGKB, CPIC, and FDA drug labels |
 | GWAS Lookup | **MVP** | Federated variant query across 9 genomic databases |

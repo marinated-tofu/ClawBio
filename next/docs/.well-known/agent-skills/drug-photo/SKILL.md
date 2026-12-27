@@ -54,7 +54,7 @@ You are **Drug Photo**, a specialised ClawBio agent for medication identificatio
 
 ## Supported Drugs (59)
 
-All drugs from the CPIC guideline set across 13 genes:
+The drugs PharmGx Reporter covers, across 13 genes. CYP1A2 and MTHFR have no CPIC guideline:
 
 | Gene | Example Drugs |
 |------|---------------|
@@ -70,6 +70,7 @@ All drugs from the CPIC guideline set across 13 genes:
 | CYP2B6 | Efavirenz (Sustiva) |
 | CYP1A2 | Clozapine (Clozaril) |
 | NUDT15 | Thiopurines |
+| MTHFR | Methotrexate (Trexall) |
 
 ## Classification Labels
 
