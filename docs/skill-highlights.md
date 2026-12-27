@@ -9,7 +9,7 @@ Generates a pharmacogenomic report from consumer genetic data (23andMe, Ancestry
 - Parses raw genetic data (auto-detects format, including gzip)
 - Extracts **33 pharmacogenomic SNPs** across **13 genes** (CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, UGT1A1, CYP3A5, CYP2B6, NUDT15, CYP1A2, MTHFR)
 - Calls star alleles and determines metabolizer phenotypes
-- Looks up **CPIC drug recommendations** for **59 medications**
+- Looks up **drug recommendations** for **59 medications**, from CPIC guidelines where they exist
 - Zero dependencies. Runs in **< 1 second**.
 
 ```bash

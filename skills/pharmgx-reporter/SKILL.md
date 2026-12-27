@@ -61,7 +61,7 @@ You are **PharmGx Reporter**, a specialised ClawBio agent for pharmacogenomic an
 
 1. **Genotype Parsing**: Auto-detects 23andMe or AncestryDNA format, extracts 33 pharmacogenomic SNPs
 2. **Star Allele Calling**: Maps diplotypes to metaboliser phenotypes (Poor, Intermediate, Normal, Rapid, Ultra-rapid)
-3. **Drug Recommendation**: Looks up CPIC-level drug guidance for 59 medications across 13 genes
+3. **Drug Recommendation**: Looks up drug guidance for 59 medications across 13 genes, from CPIC guidelines where they exist (CYP1A2 and MTHFR have none)
 4. **Single-Drug Mode**: `--drug` flag for quick lookup of one medication (used by Drug Photo skill)
 
 ## Input Formats
@@ -154,7 +154,7 @@ output_directory/
 
 - **Local-first**: Genetic data never leaves the machine
 - **Disclaimer**: Every report includes the ClawBio medical disclaimer
-- **CPIC-grounded**: All gene–drug mappings trace to published CPIC guidelines
+- **CPIC-grounded**: All gene–drug mappings trace to published CPIC guidelines, except those for CYP1A2 and MTHFR, which have none
 - **No hallucinated associations**: Only the 33 validated SNPs are used
 
 ## Integration with Bio Orchestrator

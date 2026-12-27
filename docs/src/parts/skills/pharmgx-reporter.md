@@ -34,7 +34,7 @@ python3 skills/pharmgx-reporter/pharmgx_reporter.py \
 ### Safety Rules
 
 - If DPYD*2A detected and fluorouracil in drug list: report MUST include lethal-dose warning
-- All drug-gene mappings traced to CPIC guideline version (declared in SKILL.md)
+- Drug-gene mappings traced to CPIC guideline version (declared in SKILL.md), except CYP1A2 and MTHFR, which have none
 - Guideline version monitored; skill flagged when CPIC publishes updates
 
 ### Output

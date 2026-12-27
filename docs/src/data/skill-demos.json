@@ -1045,7 +1045,7 @@
       "Read 33 drug-related SNPs",
       "Call star alleles in 13 genes",
       "Map to metaboliser status",
-      "Match 59 drugs to CPIC guidance"
+      "Look up guidance for 59 drugs"
     ],
     "visual": "cards",
     "settings": {
@@ -1057,7 +1057,7 @@
         ["Omeprazole", "STANDARD", "CYP2C19 guidance applied"]
       ]
     },
-    "result": "A drug-by-drug card: standard, caution or avoid, each tied to a CPIC guideline."
+    "result": "A drug-by-drug card: standard, caution or avoid, from CPIC guidelines where they exist."
   },
   "phylogenetics-builder": {
     "ask": "Build a tree from these sequences.",
