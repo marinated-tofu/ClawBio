@@ -1,6 +1,6 @@
 ---
+import Burger from '../../icons/burger.svg'
 import GitHub from '../../icons/github.svg'
-import Menu from '../../icons/menu.svg'
 import Rex from '../../icons/rex.svg'
 import Search from '../../icons/search.svg'
 import { n } from '../../data/site-facts.ts'
@@ -38,7 +38,7 @@ const { address } = Astro.props
       </span>
     </a>
     <button class="burger inset-focus" data-opens="menu" type="button">
-      <Menu aria-hidden="true" class="glyph" />
+      <Burger aria-hidden="true" height="14" width="16" />
       <span class="sr-only">Menu</span>
     </button>
   </div>
@@ -46,7 +46,9 @@ const { address } = Astro.props
 
 <dialog aria-label="Menu" id="menu">
   <button class="close inset-focus" data-closes type="button">
-    <span aria-hidden="true">×</span>
+    <svg aria-hidden="true" height="16" stroke="currentColor" stroke-width="2" viewBox="0 0 16 16" width="16">
+      <path d="m2.34 2.34 11.32 11.32m0-11.32L2.34 13.66" />
+    </svg>
     <span class="sr-only">Close the menu</span>
   </button>
   <nav aria-label="All sections">
@@ -65,10 +67,18 @@ const { address } = Astro.props
 
 <style>
   .top {
+    position: relative;
     z-index: var(--cb-z-100);
     height: var(--cb-nav-height);
-    border-bottom: var(--cb-border-width) solid var(--cb-bg-3);
     background: var(--cb-nav-bg);
+  }
+
+  /* Over the page under the bar, which so keeps its whole height. */
+  .top::after {
+    position: absolute;
+    inset: 100% 0 auto;
+    border-bottom: var(--cb-border-width) solid var(--cb-bg-3);
+    content: '';
   }
 
   .bar {
@@ -126,7 +136,6 @@ const { address } = Astro.props
     place-content: center;
     width: var(--cb-space-48);
     height: 100%;
-    font-size: var(--cb-font-size-20-8);
   }
 
   dialog {
@@ -137,8 +146,13 @@ const { address } = Astro.props
     margin: 0;
     inset: var(--cb-nav-height) 0 0;
     padding: var(--cb-space-24) var(--cb-space-32) var(--cb-space-96);
+    border-top: var(--cb-border-width) solid var(--cb-border);
     color: var(--cb-text);
     background: var(--cb-nav-bg);
+  }
+
+  dialog::backdrop {
+    background: none;
   }
 
   dialog > * {
@@ -148,19 +162,20 @@ const { address } = Astro.props
 
   dialog nav :global(a) {
     display: block;
-    padding: var(--cb-space-12) 0;
+    padding: var(--cb-space-12) 0 calc(var(--cb-space-12) - var(--cb-border-width));
     border-bottom: var(--cb-border-width) solid var(--cb-border);
     font-size: var(--cb-font-size-14);
     font-weight: var(--cb-weight-semibold);
-    line-height: var(--cb-leading-relaxed);
+    line-height: var(--cb-leading-small);
   }
 
   .close {
+    display: grid;
+    place-content: center;
     position: fixed;
     inset: 0 var(--cb-space-8) auto auto;
     width: var(--cb-space-48);
-    height: calc(var(--cb-nav-height) - var(--cb-border-width));
-    font-size: var(--cb-font-size-24);
+    height: var(--cb-nav-height);
     background: var(--cb-nav-bg);
   }
 
@@ -169,7 +184,7 @@ const { address } = Astro.props
     align-items: center;
     justify-content: space-between;
     margin-top: var(--cb-space-24);
-    padding: var(--cb-space-12) var(--cb-space-16);
+    padding: var(--cb-space-12) var(--cb-flow-cell-x) var(--cb-space-12) var(--cb-space-16);
     border-radius: var(--cb-radius-search);
     font-size: var(--cb-font-size-12);
     font-weight: var(--cb-weight-semibold);
@@ -198,6 +213,7 @@ const { address } = Astro.props
       border: var(--cb-border-width) solid var(--cb-border);
       border-radius: var(--cb-radius-search);
       font-size: var(--cb-font-size-14);
+      line-height: var(--cb-leading-none);
       background: var(--cb-bg-alt);
     }
 
@@ -218,7 +234,7 @@ const { address } = Astro.props
     .bar :global(li a) {
       display: flex;
       align-items: center;
-      height: calc(var(--cb-nav-height) - var(--cb-border-width));
+      height: var(--cb-nav-height);
       padding: 0 var(--cb-space-12);
       font-size: var(--cb-font-size-14);
       font-weight: var(--cb-weight-title);

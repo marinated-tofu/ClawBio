@@ -35,11 +35,11 @@ const { outline } = Astro.props
   .page-bar {
     position: sticky;
     top: 0;
-    z-index: var(--cb-z-100);
+    z-index: var(--cb-z-50);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: var(--cb-space-48);
+    height: var(--cb-bar-height);
     border-bottom: var(--cb-border-width) solid var(--cb-bg-3);
     font-size: var(--cb-font-size-12);
     font-weight: var(--cb-weight-semibold);
@@ -49,7 +49,7 @@ const { outline } = Astro.props
 
   :is(.menu, .return, summary) {
     display: flex;
-    gap: var(--cb-space-8);
+    gap: var(--gap, var(--cb-space-8));
     align-items: center;
     height: 100%;
     padding: 0 var(--cb-space-24);
@@ -60,12 +60,17 @@ const { outline } = Astro.props
   }
 
   details {
+    --gap: var(--cb-space-2);
+
     height: 100%;
     margin-inline-start: auto;
   }
 
-  summary :global(.glyph) {
+  .page-bar :global(.glyph) {
     font-size: var(--cb-font-size-14);
+  }
+
+  summary :global(.glyph) {
     transition: rotate var(--cb-duration-280);
   }
 
@@ -81,6 +86,7 @@ const { outline } = Astro.props
     border: var(--cb-border-width) solid var(--cb-border);
     border-radius: var(--cb-radius-search);
     background: var(--cb-bg-2);
+    box-shadow: var(--cb-shadow-menu);
     overscroll-behavior: contain;
   }
 
@@ -102,6 +108,7 @@ const { outline } = Astro.props
   @media (width >= 960px) {
     .page-bar {
       top: var(--cb-nav-height);
+      height: var(--cb-bar-height-wide);
     }
 
     .menu,
@@ -115,6 +122,10 @@ const { outline } = Astro.props
 
     summary {
       font-size: var(--cb-font-size-14);
+    }
+
+    .page-bar summary :global(.glyph) {
+      font-size: var(--cb-font-size-16);
     }
 
     .list {

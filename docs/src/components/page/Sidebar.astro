@@ -56,8 +56,8 @@ const script = `<script>(${restoreSidebar.toString()})()</script>`
 </div>
 
 <dialog aria-label={`${section.text} pages`} id="sections">
-  <button class="small-control" data-closes type="button">
-    Close
+  <button class="close inset-focus" data-closes type="button">
+    <span class="sr-only">Close</span>
   </button>
 </dialog>
 
@@ -70,7 +70,7 @@ const script = `<script>(${restoreSidebar.toString()})()</script>`
     padding: var(--cb-space-10) var(--cb-space-32) var(--cb-space-96);
     font-size: var(--cb-font-size-13);
     font-weight: var(--cb-weight-semibold);
-    line-height: var(--cb-leading-relaxed);
+    line-height: var(--cb-leading-small);
     color: var(--cb-text-body);
   }
 
@@ -85,7 +85,7 @@ const script = `<script>(${restoreSidebar.toString()})()</script>`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--cb-space-4) 0;
+    min-height: var(--cb-space-32);
     color: var(--cb-text);
   }
 
@@ -129,17 +129,30 @@ const script = `<script>(${restoreSidebar.toString()})()</script>`
   }
 
   dialog {
-    width: calc(100% - var(--cb-space-64));
-    max-width: var(--cb-graph-card);
+    --drawer: min(100% - var(--cb-space-64), var(--cb-graph-card));
+
+    width: var(--drawer);
+    max-width: none;
     height: 100%;
     max-height: none;
     border-inline-end: var(--cb-border-width) solid var(--cb-border);
     background: var(--cb-bg);
   }
 
-  .small-control {
-    position: absolute;
-    inset: var(--cb-space-12) var(--cb-space-12) auto auto;
+  dialog::backdrop {
+    background: var(--cb-backdrop);
+  }
+
+  dialog :global(nav) {
+    padding-top: var(--cb-space-32);
+  }
+
+  /* All that is left of the page beside the links. */
+  .close {
+    --cb-focus: var(--cb-focus-on-backdrop);
+
+    position: fixed;
+    inset: 0 0 0 var(--drawer);
   }
 
   @media (width < 960px) {

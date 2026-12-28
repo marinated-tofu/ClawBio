@@ -17,7 +17,7 @@
   position: relative;
   font-family: var(--cb-font-heading);
   font-weight: var(--cb-weight-title);
-  line-height: var(--cb-leading-title);
+  line-height: var(--cb-leading-h2);
   letter-spacing: var(--cb-tracking-heading);
   color: var(--cb-text);
   text-wrap: balance;
@@ -52,6 +52,7 @@
 .prose h3 {
   margin-top: var(--cb-flow-h3);
   font-size: var(--cb-font-size-18);
+  line-height: var(--cb-leading-h3);
 }
 
 .prose h4 {
@@ -151,7 +152,8 @@ q {
   height: auto;
 }
 
-.dark .prose img[src$='.svg'] {
+.prose img[src$='stack-of-agents.svg'],
+.dark .prose img[src$='.svg']:not(.cb-host img) {
   padding: var(--cb-space-16);
   border-radius: var(--cb-radius-lg);
   background: var(--cb-svg-bg);
@@ -200,8 +202,6 @@ q {
   position: relative;
   display: block;
   overflow-x: auto;
-  width: fit-content;
-  max-width: 100%;
   margin: var(--cb-space-20) 0;
   border: var(--cb-border-width) solid var(--cb-border);
 }
@@ -239,9 +239,10 @@ q {
 }
 
 .prose :not(pre) > code {
+  text-autospace: no-autospace;
   padding: var(--cb-space-3) var(--cb-space-6);
   border: var(--cb-border-width) solid var(--cb-border);
-  border-radius: var(--cb-radius-sm);
+  border-radius: var(--cb-radius-2xl);
   font-size: var(--cb-font-size-code);
   color: var(--cb-text);
   background: var(--cb-bg-2);
@@ -269,6 +270,7 @@ q {
   overflow-x: auto;
   margin: var(--cb-space-16) calc(-1 * var(--cb-space-24));
   border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-xl);
   background: var(--code-ground, var(--cb-bg-code));
 }
 
@@ -315,7 +317,7 @@ q {
   width: calc(var(--cb-space-20) * 2);
   height: calc(var(--cb-space-20) * 2);
   border: var(--cb-border-width) solid var(--cb-border);
-  border-radius: var(--cb-radius-sm);
+  border-radius: var(--cb-radius-2xl);
   background: var(--cb-bg-3);
   opacity: 0;
   transition: opacity var(--cb-duration-280);
@@ -343,14 +345,42 @@ q {
   content: '';
 }
 
+.prose .code-block > .copy.copied {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  background: var(--cb-bg);
+}
+
+.prose .code-block > .copy.copied::before {
+  position: absolute;
+  inset: calc(-1 * var(--cb-border-width)) calc(100% + var(--cb-border-width)) auto auto;
+  display: grid;
+  align-items: center;
+  height: calc(var(--cb-space-20) * 2);
+  padding: 0 var(--cb-space-10);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-inline-end: 0;
+  border-radius: var(--cb-radius-2xl) 0 0 var(--cb-radius-2xl);
+  font-size: var(--cb-font-size-12);
+  font-weight: var(--cb-weight-semibold);
+  color: var(--cb-text-body);
+  background: var(--cb-bg);
+  content: 'Copied' / '';
+}
+
 .prose .code-block > .copy.copied::after {
   mask-image: url('../icons/copied.svg');
 }
 
-@media (width >= 768px) {
+@media (width < 680px) {
+  .prose li .code-block {
+    border-radius: var(--cb-radius-search) 0 0 var(--cb-radius-search);
+  }
+}
+
+@media (width >= 680px) {
   .prose .code-block {
     margin-inline: 0;
-    border-radius: var(--cb-radius-xl);
   }
 }
 
@@ -375,7 +405,7 @@ q {
 
 .tabs [role='tab'] {
   position: relative;
-  padding: 0 var(--cb-space-12) var(--cb-border-width);
+  padding: 0 var(--cb-space-12) var(--cb-border-width-2);
   font-size: var(--cb-font-size-14);
   font-weight: var(--cb-weight-title);
   line-height: var(--cb-space-48);
@@ -441,8 +471,30 @@ q {
   --code-ground: var(--cb-bg);
 }
 
+.prose .tabs.code {
+  background: none;
+}
+
+.tabs.code [role='tablist'] {
+  border-radius: var(--cb-radius-search) var(--cb-radius-search) 0 0;
+  background: var(--cb-bg-code);
+  box-shadow: var(--cb-rule-inside-soft);
+}
+
+.tabs.code [role='tab'] {
+  padding-bottom: var(--cb-border-width);
+}
+
 .tabs.code [role='tabpanel'] {
   padding: 0;
+}
+
+.prose .tabs.code .code-block {
+  --code-ground: var(--cb-bg-code);
+
+  margin-top: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
 }
 
 .prose summary {
@@ -461,13 +513,12 @@ q {
   border-inline-start: var(--cb-border-width-2) solid var(--note, var(--cb-border));
   border-radius: var(--cb-radius-sm);
   font-size: var(--cb-font-size-14);
+  line-height: var(--cb-leading-small);
   background: var(--cb-bg-2);
 }
 
 .prose .notice.info {
   --note: var(--cb-info);
-  --note-code: var(--cb-info);
-  --note-ground: var(--cb-info-soft);
 }
 
 .prose .notice.tip {
@@ -500,12 +551,23 @@ q {
 
 .prose .notice > :is(.title, summary) {
   margin: 0 0 var(--cb-space-8);
+}
+
+.prose .notice > .title {
   font-weight: var(--cb-weight-bold);
   color: var(--cb-text);
 }
 
+.prose .notice > summary {
+  font-weight: var(--cb-weight-heavy);
+}
+
 .prose .notice a {
-  font-weight: var(--cb-weight-bold);
+  transition-property: color, opacity;
+}
+
+.prose .notice a:hover {
+  opacity: 0.75;
 }
 
 .prose .notice :not(pre) > code {

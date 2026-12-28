@@ -2,11 +2,13 @@
 import { linkTo, newTab } from './links.ts'
 
 interface Props {
+  /* The number of cards sets the columns. Cards with long texts can ask for fewer. */
+  columns?: 'six'
   items: readonly { title: string; details?: string; link?: string; icon?: string; image?: string }[]
 }
 const { items } = Astro.props
 const { length } = items
-const columns = ['', 'one', 'two', 'three'][length] ?? (length % 3 === 0 ? 'six' : 'four')
+const { columns = ['', 'one', 'two', 'three'][length] ?? (length % 3 === 0 ? 'six' : 'four') } = Astro.props
 ---
 
 <ul class:list={['features', columns]}>
@@ -38,7 +40,6 @@ const columns = ['', 'one', 'two', 'three'][length] ?? (length % 3 === 0 ? 'six'
     margin: var(--cb-space-16) 0;
     padding: 0;
     list-style: none;
-    container-type: inline-size;
   }
 
   .features li {
@@ -72,7 +73,7 @@ const columns = ['', 'one', 'two', 'three'][length] ?? (length % 3 === 0 ? 'six'
     width: var(--cb-space-48);
     height: var(--cb-space-48);
     margin-bottom: var(--cb-space-20);
-    border-radius: var(--cb-radius-sm);
+    border-radius: var(--cb-radius-symbol);
     font-size: var(--cb-font-size-24);
     font-weight: var(--cb-weight-title);
     background: var(--cb-bg-3);
@@ -95,23 +96,22 @@ const columns = ['', 'one', 'two', 'three'][length] ?? (length % 3 === 0 ? 'six'
     margin: 0;
     padding-top: var(--cb-space-8);
     font-size: inherit;
-    line-height: var(--cb-leading-relaxed);
+    line-height: var(--cb-leading-small);
   }
 
-  /* By the room that the cards have, not the window: a sidebar can take a third of it. */
-  @container (width >= 480px) {
+  @media (width >= 680px) {
     :is(.two, .four, .six) li {
       width: calc(50% - var(--cb-space-8));
     }
   }
 
-  @container (width >= 600px) {
+  @media (width >= 768px) {
     :is(.three, .six) li {
       width: calc((100% - 2 * var(--cb-space-16)) / 3);
     }
   }
 
-  @container (width >= 880px) {
+  @media (width >= 960px) {
     .four li {
       width: calc((100% - 3 * var(--cb-space-16)) / 4);
     }

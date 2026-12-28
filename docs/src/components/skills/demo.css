@@ -87,6 +87,7 @@
 
 .prose .bot p {
   margin: 0;
+  line-height: var(--cb-leading-relaxed);
 }
 
 .bot > * + * {

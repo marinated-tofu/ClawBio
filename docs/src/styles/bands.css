@@ -196,6 +196,10 @@
   color: inherit;
 }
 
+.prose .cb-call > video + p {
+  font-size: var(--cb-font-size-13);
+}
+
 .prose .cb-section.cb-call > video {
   width: 100%;
   margin-top: var(--cb-space-48);
@@ -257,8 +261,10 @@
   background: var(--cb-bg-code);
 }
 
-.cb-editor .tabs [role='tablist'] {
+.prose .cb-editor .tabs [role='tablist'] {
+  border-radius: 0;
   background: var(--cb-bg-2);
+  box-shadow: var(--cb-rule-inside);
 }
 
 .prose .cb-editor .tabs [role='tab'] {
@@ -535,16 +541,16 @@
   background: var(--cb-accent);
 }
 
+.cb-section:is(#start, .cb-host):last-child {
+  margin-bottom: var(--cb-space-64);
+}
+
 .prose .cb-host img {
   position: absolute;
   right: 12%;
   bottom: 0;
   width: auto;
   height: 88%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
 }
 
 .prose .cb-host > :not(p:has(img)) {

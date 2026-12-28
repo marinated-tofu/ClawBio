@@ -35,7 +35,7 @@ const GROUPS: { name: string; members: [label: string, fg: string, bg: string][]
     members: [
       ['warn', '--cb-warn', '--cb-warn-soft'],
       ['danger', '--cb-danger', '--cb-danger-soft'],
-      ['info', '--cb-info', '--cb-info-soft'],
+      ['info', '--cb-info', '--cb-bg-3'],
     ],
   },
 ]

@@ -2,6 +2,7 @@
 
 :root {
   --cb-palette-white: #fff;
+  --cb-palette-black: #000;
   --cb-palette-gray-50: #f8f8f8;
   --cb-palette-gray-75: #f7f7f7;
   --cb-palette-gray-100: #e6e6e6;
@@ -26,6 +27,7 @@
   --cb-palette-green-600: #0f8f41;
   --cb-palette-green-700: #137738;
   --cb-palette-green-900: #0f4e25;
+  --cb-palette-green-850: #105128;
   --cb-palette-green-925: #06371f;
   --cb-palette-green-950: #06210d;
   --cb-palette-amber-100: #fdf0d2;
@@ -37,10 +39,8 @@
   --cb-palette-rose-400: #ff85a3;
   --cb-palette-rose-700: #910841;
   --cb-palette-rose-950: #2c0b14;
-  --cb-palette-blue-100: #e2f1fb;
   --cb-palette-blue-400: #7cc4f0;
   --cb-palette-blue-700: #064674;
-  --cb-palette-blue-950: #06202f;
   --cb-palette-violet-400: #c9a3f0;
   --cb-palette-violet-700: #7a45b5;
   --cb-palette-orange-400: #ff8a5c;
@@ -121,10 +121,14 @@
   --cb-font-size-fluid-32-4vw-40: clamp(2rem, 4.4vw, 2.5rem);
   --cb-font-size-poster: clamp(4rem, 9vw, 7.5rem);
   --cb-font-size-hero: clamp(2.25rem, min(7vh, 9vw), 4.25rem);
+  --cb-leading-none: 1;
   --cb-leading-hero: 1.06;
   --cb-leading-tight: 1.15;
   --cb-leading-title: 1.35;
   --cb-leading-text: 1.5;
+  --cb-leading-h2: 1.3333;
+  --cb-leading-h3: 1.4;
+  --cb-leading-small: 1.7143;
   --cb-leading-normal: 1.6;
   --cb-leading-relaxed: 1.7;
   --cb-leading-badge: 1.8333;
@@ -135,15 +139,18 @@
   --cb-weight-title: 500;
   --cb-weight-bold: 600;
   --cb-weight-extrabold: 600;
+  --cb-weight-heavy: 700;
   --cb-tracking-heading: -0.03em;
   --cb-tracking-step: 0.04em;
   --cb-tracking-label: 0.05em;
   --cb-tracking-meta: 0.08em;
+  --cb-tracking-wide: 0.1em;
   --cb-radius-sm: 2px;
   --cb-radius-md: 2px;
   --cb-radius-lg: 2px;
   --cb-radius-xl: 2px;
   --cb-radius-2xl: 4px;
+  --cb-radius-symbol: 6px;
   --cb-radius-search: 8px;
   --cb-radius-full: 999px;
   --cb-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
@@ -160,9 +167,12 @@
   --cb-tint-20: 20%;
   --cb-z-1: 1;
   --cb-z-2: 2;
+  --cb-z-50: 50;
   --cb-z-100: 100;
   --cb-off-screen: -9999px;
   --cb-nav-height: 64px;
+  --cb-bar-height: 48px;
+  --cb-bar-height-wide: 52px;
   --cb-logo-height: 28px;
   --cb-person-size: 69px;
   --cb-search-min: 8rem;
@@ -189,7 +199,11 @@
   --cb-border-width-4: 4px;
   --cb-underline-offset: 3px;
   --cb-icon-external: 0.6875rem;
+  --cb-shadow-knob: 0 1px 2px rgb(0 0 0 / 4%), 0 1px 2px rgb(0 0 0 / 6%);
+  --cb-shadow-menu: 0 12px 32px rgb(0 0 0 / 10%), 0 2px 6px rgb(0 0 0 / 8%);
   --cb-rule-inside: inset 0 -1px var(--cb-border);
+  --cb-rule-inside-soft: inset 0 -1px var(--cb-bg-3);
+  --cb-focus-on-backdrop: var(--cb-palette-white);
   --cb-glyph: 1em;
   --cb-glyph-gap: 0.5em;
   --cb-glyph-drop: -0.2em;
@@ -272,7 +286,6 @@
   --cb-danger: var(--cb-palette-rose-700);
   --cb-danger-soft: var(--cb-palette-rose-100);
   --cb-info: var(--cb-palette-blue-700);
-  --cb-info-soft: var(--cb-palette-blue-100);
   --cb-intermediate-bg: var(--cb-warn-soft);
   --cb-advanced-bg: var(--cb-danger-soft);
   --cb-helix-1: var(--cb-art);
@@ -285,6 +298,7 @@
   --cb-rex-pale: var(--cb-palette-green-550);
   --cb-crown: var(--cb-palette-amber-600);
   --cb-land: var(--cb-accent-line);
+  --cb-knob: var(--cb-bg-2);
   --cb-pupil: var(--cb-bg);
   --cb-eye: var(--cb-text);
   --cb-theme-medicines: var(--cb-accent);
@@ -346,7 +360,6 @@
   --cb-danger: var(--cb-palette-rose-400);
   --cb-danger-soft: var(--cb-palette-rose-950);
   --cb-info: var(--cb-palette-blue-400);
-  --cb-info-soft: var(--cb-palette-blue-950);
   --cb-intermediate-bg: var(--cb-warn-soft);
   --cb-advanced-bg: var(--cb-danger-soft);
   --cb-helix-1: var(--cb-accent-line);
@@ -354,11 +367,12 @@
   --cb-art: var(--cb-accent);
   --cb-helix-4: var(--cb-palette-green-200);
   --cb-helix-5: var(--cb-palette-green-50);
-  --cb-poster-deep: var(--cb-palette-green-900);
+  --cb-poster-deep: var(--cb-palette-green-850);
   --cb-rex-deep: var(--cb-helix-2);
   --cb-rex-pale: var(--cb-helix-4);
   --cb-crown: var(--cb-warn);
   --cb-land: var(--cb-helix-2);
+  --cb-knob: var(--cb-palette-black);
   --cb-pupil: var(--cb-bg);
   --cb-eye: var(--cb-text);
   --cb-theme-medicines: var(--cb-accent);

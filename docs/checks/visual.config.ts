@@ -2,7 +2,11 @@ import { defineConfig } from '@playwright/test'
 import { launchOptions } from './lib.ts'
 
 const port = Number(process.env['VISUAL_PORT'] ?? 4174)
-const viewports = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 800 } }
+const viewports = {
+  phone: { width: 390, height: 844 },
+  laptop: { width: 1100, height: 800 },
+  desktop: { width: 1280, height: 800 },
+}
 
 export default defineConfig({
   testDir: 'visual',
@@ -28,7 +32,7 @@ export default defineConfig({
     deviceScaleFactor: 1,
     launchOptions: launchOptions(),
   },
-  projects: (['phone', 'desktop'] as const).flatMap((size) =>
+  projects: (['phone', 'laptop', 'desktop'] as const).flatMap((size) =>
     (['light', 'dark'] as const).map((colorScheme) => ({
       name: `${size}-${colorScheme}`,
       use: { viewport: viewports[size], colorScheme, isMobile: size === 'phone', hasTouch: size === 'phone' },

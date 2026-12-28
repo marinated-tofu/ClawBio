@@ -21,6 +21,8 @@
   html {
     font-family: var(--cb-font);
     line-height: var(--cb-leading-text);
+    tab-size: 4;
+    text-autospace: normal;
   }
 
   .dark {
