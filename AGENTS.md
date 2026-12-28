@@ -396,20 +396,24 @@ uv run python tests/benchmark/mock_api_server.py &
 - Include demo output in the PR description so reviewers can verify
 - When opening a PR, use `.github/PULL_REQUEST_TEMPLATE.md` as the body — fill in every section, do not leave placeholders
 
-## Homepage (index.html) — STRICT
+## Homepage (clawbio.ai landing page) — STRICT
 
-Live numbers on `index.html` (stars, forks, contributors, skills, demo, CLI and test
-counts, "+ N more skills") are filled at every deploy by `scripts/build_site.py` from
-their sources. Each sits in a `<span data-stat="KEY">`; never hand-edit the number
-inside one, and mark any new live number the same way (`tests/test_build_site.py`
-rejects unknown keys). These constraints are deliberate:
+The root pages of clawbio.ai (landing, skills, benchmarks, marketplace, workshops,
+definitions, release notes) are Markdown pages built by Astro: `docs/home/` holds the pages, and
+the components they use are in `docs/src/components/`. Live numbers on the
+landing page (stars, forks, contributors, skills, demo, CLI and test counts, "+ N more
+skills") come from `docs/src/data/site-facts.ts`, which reads them as the site is built;
+never type one of them into a page. A new live number goes into that file
+(tested in `docs/tests/unit/github.test.ts`).
+The benchmarks page reads `bench_runs/leaderboard.json`. Old URLs are kept in
+`docs/redirects/`, which `npm run test:http` checks. These constraints are
+deliberate:
 
 - **The skills grid shows exactly 5 cards.** It is a sample, not a directory; do not
   add cards. Browsing the full set is what `skills/` and the marketplace are for.
 - **"Latest from the community" shows at most 10 cards**, newest first.
-- **Benchmark scores are hand-typed** from the most recent `bench-leaderboard` run, not
-  from `bench_runs/latest/` (stale since the job could not open PRs) and not from
-  whatever the page currently says.
+- **Benchmark scores come from `bench_runs/leaderboard.json`**, which the
+  `bench-leaderboard` workflow updates with a pull request. Never type one into a page.
 - **Never publish a benchmark figure without its date and scope.** The suite is a
   `--smoke` run over a subset of skills; a pass rate shown alone reads as a success
   headline and goes stale silently.
