@@ -1,0 +1,48 @@
+{
+  "runs": [
+    { "label": "21 Nov", "value": 186 },
+    { "label": "22 Nov", "value": 241 },
+    { "label": "23 Nov", "value": 338 },
+    { "label": "24 Nov", "value": 337 },
+    { "label": "25 Nov", "value": 390 },
+    { "label": "26 Nov", "value": 378 },
+    { "label": "27 Nov", "value": 366 },
+    { "label": "28 Nov", "value": 254 },
+    { "label": "29 Nov", "value": 258 },
+    { "label": "30 Nov", "value": 403 },
+    { "label": "1 Dec", "value": 422 },
+    { "label": "2 Dec", "value": 423 },
+    { "label": "3 Dec", "value": 446 },
+    { "label": "4 Dec", "value": 400 },
+    { "label": "5 Dec", "value": 259 },
+    { "label": "6 Dec", "value": 281 },
+    { "label": "7 Dec", "value": 459 },
+    { "label": "8 Dec", "value": 407 },
+    { "label": "9 Dec", "value": 470 },
+    { "label": "10 Dec", "value": 456 },
+    { "label": "11 Dec", "value": 503 },
+    { "label": "12 Dec", "value": 309 },
+    { "label": "13 Dec", "value": 275 },
+    { "label": "14 Dec", "value": 484 },
+    { "label": "15 Dec", "value": 527 },
+    { "label": "16 Dec", "value": 512 },
+    { "label": "17 Dec", "value": 514 },
+    { "label": "18 Dec", "value": 514 },
+    { "label": "19 Dec", "value": 341 },
+    { "label": "20 Dec", "value": 345 }
+  ],
+  "times": [
+    { "label": "pharmgx", "value": 4.2 },
+    { "label": "ancestry", "value": 11.8 },
+    { "label": "vcf-annotate", "value": 27.5 },
+    { "label": "equity-scorer", "value": 8.1 },
+    { "label": "scrna-qc", "value": 19.3 },
+    { "label": "gwas-lookup", "value": 6.6 }
+  ],
+  "trends": {
+    "pharmgx": [22, 25, 24, 28, 30, 27, 31, 33, 29, 34, 32, 36, 35, 38],
+    "ancestry": [24, 22, 21, 23, 20, 19, 18, 20, 17, 16, 18, 15, 17, 16],
+    "vcf-annotate": [10, 12, 11, 13, 12, 14, 13, 15, 14, 13, 15, 16, 14, 16],
+    "scrna-qc": [6, 7, 5, 8, 7, 6, 7, 8, 7, 6, 8, 7, 6, 7]
+  }
+}
