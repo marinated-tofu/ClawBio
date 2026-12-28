@@ -227,7 +227,7 @@ Follow the official calendar to join hackathons, workshops and meetups.
 
 [Follow ClawBio on Luma](https://luma.com/clawbio)
 
-<video width="1280" height="640" controls poster={frontmatter.social.image} preload="none">
+<video width="1280" height="640" controls poster={frontmatter.social.image} preload="metadata">
   <source src="https://github.com/ClawBio/ClawBio/releases/download/v0.2.0/david-nutrigx-demo.mp4" type="video/mp4" />
   <track kind="captions" srclang="en" label="English" src={withBase('/captions/nutrigx-demo.vtt')} />
 </video>
