@@ -1,1 +1,0 @@
-import{i as e,n as t}from"./dom.qRgwsoZs.js";var n=1400;async function r(e){try{await navigator.clipboard.writeText(e.value)}catch{return}let t=e.nextElementSibling;t?.replaceChildren(`Copied`),setTimeout(()=>t?.replaceChildren(),n)}document.addEventListener(`click`,n=>{let i=t(n,`[data-copies]`);i instanceof HTMLButtonElement&&e(()=>r(i))});

@@ -3,6 +3,8 @@ url: https://clawbio.ai/docs/contributing/design-guidelines.md
 description: "ClawBio's whole design system on one page, with the colours, type, motion, imagery, tone, components and charts, and the rules for skills, reports and docs."
 ---
 
+export const dark = (name) => token('dark', name)
+export const light = (name) => token('light', name)
 export const buttons = {
   kind: 'buttons',
   items: [
@@ -121,8 +123,8 @@ Each token has a dark value, which is the default, and a light one. Press any co
 
 ### Background
 
-| Figma        | On this site  | Dark                                        | Light                         | Use for                           |
-| ------------ | ------------- | ------------------------------------------- | ----------------------------- | --------------------------------- |
+| Figma        | On this site  | Dark                                               | Light                                               | Use for                           |
+| ------------ | ------------- | -------------------------------------------------- | --------------------------------------------------- | --------------------------------- |
 | `bg/canvas`  | `--cb-bg`     |      |      | Page background                   |
 | `bg/surface` | `--cb-bg-alt` |  |  | Sidebars, panels, sections        |
 | `bg/raised`  | `--cb-bg-2`   |    |    | Cards, popovers, menus, inputs    |
@@ -130,8 +132,8 @@ Each token has a dark value, which is the default, and a light one. Press any co
 
 ### Text
 
-| Figma            | On this site      | Dark                                            | Light                             | Use for                          |
-| ---------------- | ----------------- | ----------------------------------------------- | --------------------------------- | -------------------------------- |
+| Figma            | On this site      | Dark                                                   | Light                                                   | Use for                          |
+| ---------------- | ----------------- | ------------------------------------------------------ | ------------------------------------------------------- | -------------------------------- |
 | `text/primary`   | `--cb-text`       |        |        | Headings and strong text         |
 | `text/secondary` | `--cb-text-body`  |   |   | Body and supporting copy         |
 | `text/muted`     | `--cb-text-muted` |  |  | Captions, placeholders, metadata |
@@ -141,8 +143,8 @@ Each token has a dark value, which is the default, and a light one. Press any co
 
 ### Border
 
-| Figma            | On this site         | Dark                                               | Light                                | Use for                      |
-| ---------------- | -------------------- | -------------------------------------------------- | ------------------------------------ | ---------------------------- |
+| Figma            | On this site         | Dark                                                      | Light                                                      | Use for                      |
+| ---------------- | -------------------- | --------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------- |
 | `border/default` | `--cb-border`        |         |         | Default 1px borders          |
 | `border/strong`  | `--cb-border-strong` |  |  | Hover and emphasised borders |
 
@@ -150,8 +152,8 @@ Each token has a dark value, which is the default, and a light one. Press any co
 
 ### Accent
 
-| Figma            | On this site        | Dark                                              | Light                               | Use for                                    |
-| ---------------- | ------------------- | ------------------------------------------------- | ----------------------------------- | ------------------------------------------ |
+| Figma            | On this site        | Dark                                                     | Light                                                     | Use for                                    |
+| ---------------- | ------------------- | -------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------ |
 | `accent/default` | `--cb-accent`       |        |        | ClawBio green: live states, links, passes  |
 | `accent/hover`   | `--cb-accent-hover` |  |  | Hover on green                             |
 | `accent/subtle`  | `--cb-accent-soft`  |   |   | Tinted backgrounds for passed and selected |
@@ -163,8 +165,8 @@ The site's main button and its green bands have their own token, `--cb-action`, 
 
 ### Status
 
-| Figma               | On this site       | Dark                                             | Light                              | Use for                     |
-| ------------------- | ------------------ | ------------------------------------------------ | ---------------------------------- | --------------------------- |
+| Figma               | On this site       | Dark                                                    | Light                                                    | Use for                     |
+| ------------------- | ------------------ | ------------------------------------------------------- | -------------------------------------------------------- | --------------------------- |
 | `status/warning/fg` | `--cb-warn`        |         |         | Warning text and icons      |
 | `status/warning/bg` | `--cb-warn-soft`   |    |    | Warning background          |
 | `status/danger/fg`  | `--cb-danger`      |       |       | Errors, destructive actions |
@@ -246,8 +248,8 @@ A 4px base grid. Dense interface sits on 8 to 12px gaps, and sections breathe at
 
 ### Spacing
 
-| Figma       | On this site    | Size | Length                          |
-| ----------- | --------------- | ---- | ------------------------------- |
+| Figma       | On this site    | Size | Length                                 |
+| ----------- | --------------- | ---- | -------------------------------------- |
 | `space/0-5` | `--cb-space-2`  | 2px  |   |
 | `space/1`   | `--cb-space-4`  | 4px  |   |
 | `space/1-5` | `--cb-space-6`  | 6px  |   |
@@ -267,8 +269,8 @@ Figma also has `space/10` (40px) and `space/20` (80px), which the site does not 
 
 Almost square: enough to soften an edge without reading as rounded. The site uses two sizes and keeps the full radius for avatars and pills.
 
-| Figma         | On this site       | Shape                              | Use for                                 |
-| ------------- | ------------------ | ---------------------------------- | --------------------------------------- |
+| Figma         | On this site       | Shape                                     | Use for                                 |
+| ------------- | ------------------ | ----------------------------------------- | --------------------------------------- |
 | `radius/sm`   | `--cb-radius-sm`   |    | The default: buttons, tags, cards, keys |
 | `radius/md`   | `--cb-radius-md`   |    | Inputs and larger controls              |
 | `radius/lg`   | `--cb-radius-lg`   |    | Panels                                  |
@@ -521,8 +523,8 @@ All numbers in these charts are sample data, for illustration.
 
 Four series in a fixed order. Series 1 is always first, and a single series always uses it, with no legend. Never cycle them, and never use the status colours as series. Press a colour to copy it. In Figma the names start with `color/`.
 
-| Figma     | On this site   | Dark                                         | Light                          | Use for                         |
-| --------- | -------------- | -------------------------------------------- | ------------------------------ | ------------------------------- |
+| Figma     | On this site   | Dark                                                | Light                                                | Use for                         |
+| --------- | -------------- | --------------------------------------------------- | ---------------------------------------------------- | ------------------------------- |
 | `chart/1` | `--cb-chart-1` |  |  | Series 1, and any single series |
 | `chart/2` | `--cb-chart-2` |  |  | Series 2                        |
 | `chart/3` | `--cb-chart-3` |  |  | Series 3                        |

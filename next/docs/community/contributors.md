@@ -23,7 +23,7 @@ GitHub counts them.
     title: login,
     details: `${contributions.toLocaleString('en-GB')} ${contributions === 1 ? 'commit' : 'commits'}`,
     link: html_url,
-    image: `${avatar_url}?s=96`,
+    icon: { src: `${avatar_url}?s=96`, alt: '', loading: 'lazy' },
   }))}
 />
 

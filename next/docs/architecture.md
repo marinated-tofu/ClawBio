@@ -164,7 +164,7 @@ The SKILL.md is the primary artifact. The Python files are supporting code that 
 
 ## Integration with OpenBio
 
-The existing [OpenBio skill](https://github.com/openclaw/skills) provides API access to:
+The existing [OpenBio skill](https://clawhub.ai/ravishar313/openbio) provides API access to:
 - PDB (protein structures)
 - UniProt (protein sequences and annotations)
 - ChEMBL (bioactivity data)

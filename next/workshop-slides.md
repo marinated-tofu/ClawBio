@@ -93,10 +93,10 @@ ClawBio assigns every annotated variant to a tier based on clinical evidence and
 
 | Tier                                                | Definition                                                              | Example                             |
 | --------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------- |
-| <span class="tier t1">Tier 1</span>          | Pathogenic/likely pathogenic, rare (\<0.1%), highest clinical relevance | CFTR deltaF508 (CF carrier)         |
-| <span class="tier t2">Tier 2</span>          | Drug response or established risk factor, actionable under CPIC         | VKORC1 warfarin sensitivity         |
-| <span class="tier t3">Tier 3</span>          | VUS: insufficient evidence for classification                           | Rare missense without ClinVar entry |
-| <span class="tier u-bg-tint-c-muted">Tier 4</span> | Benign/likely benign, common (\>1%)                                     | MTHFR A1298C                        |
+| <span class="badge badge-t1">Tier 1</span>          | Pathogenic/likely pathogenic, rare (\<0.1%), highest clinical relevance | CFTR deltaF508 (CF carrier)         |
+| <span class="badge badge-t2">Tier 2</span>          | Drug response or established risk factor, actionable under CPIC         | VKORC1 warfarin sensitivity         |
+| <span class="badge badge-t3">Tier 3</span>          | VUS: insufficient evidence for classification                           | Rare missense without ClinVar entry |
+| <span class="badge u-bg-tint-c-muted">Tier 4</span> | Benign/likely benign, common (\>1%)                                     | MTHFR A1298C                        |
 
 ## Reading the output table
 
@@ -113,7 +113,7 @@ The annotation report includes one row per variant with these columns:
 
 Six key <em>findings</em>
 
-## Factor V Leiden <span class="tier t1">Tier 1</span>
+## Factor V Leiden <span class="badge badge-t1">Tier 1</span>
 
 **rs6025** in gene **F5**. Heterozygous carrier.
 
@@ -143,7 +143,7 @@ Makes blood clotting factor V resistant to inactivation. Blood clots more easily
 
 </div>
 
-## Warfarin sensitivity <span class="tier t2">Tier 2</span>
+## Warfarin sensitivity <span class="badge badge-t2">Tier 2</span>
 
 Two genes, one dangerous interaction:
 
@@ -173,7 +173,7 @@ Two genes, one dangerous interaction:
 
 </div>
 
-## Carrier findings <span class="tier t1">Tier 1</span>
+## Carrier findings <span class="badge badge-t1">Tier 1</span>
 
 <div class="card-grid u-mt-1rem">
 
@@ -215,7 +215,7 @@ Two genes, one dangerous interaction:
 
 <div class="card">
 
-### MTHFR C677T (rs1801133) <span class="tier t2">Tier 2</span>
+### MTHFR C677T (rs1801133) <span class="badge badge-t2">Tier 2</span>
 
 Heterozygous. ~65% enzyme activity. **30-40% of Europeans carry this.**
 
