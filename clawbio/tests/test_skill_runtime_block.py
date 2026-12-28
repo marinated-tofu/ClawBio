@@ -39,7 +39,7 @@ def test_pharmgx_entry_matches_the_dict_entry_it_replaced():
     assert cli.SKILLS["pharmgx"] == {
         "script": SCRIPT,
         "demo_args": ["--demo"],
-        "description": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs",
+        "description": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 13 genes, 33 SNPs, 59 drugs",
         "allowed_extra_flags": set(),
         "api_module": "skills.pharmgx-reporter.api",
         "accepts_genotypes": True,

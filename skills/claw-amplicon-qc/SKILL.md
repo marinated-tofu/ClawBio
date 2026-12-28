@@ -183,7 +183,7 @@ If you ask a general-purpose AI to "run 16S QC," it will typically:
 
 - Apply DADA2 quality parameters (`maxEE`, `truncQ`) before the researcher has reviewed quality profiles, and combine N removal with quality filtering into a single step that hides which reads were lost to which criterion
 - Skip primer sanity checks and produce silent failures downstream if primers were missed
-- Fail to distinguish between the forward primer and its reverse-complement, breaking 3' trimming
+- Fail to distinguish between the forward primer and its reverse-complement, breaking 3′ trimming
 - Not track per-sample read survival across stages, hiding problematic samples
 - Not produce a machine-readable summary a downstream tool or AI wrapper can consume
 
@@ -192,7 +192,7 @@ This skill does the boring, mechanical preprocessing correctly, keeps every meth
 ## Core Capabilities
 
 1. **N-first preprocessing**: Remove reads with ambiguous (N) bases before primer detection. Cutadapt cannot detect primers in reads with Ns, so this is a prerequisite, not an optimisation.
-2. **Anchored, four-position primer trimming**: Trim primers from all four positions — 5' and 3' on both R1 and R2 — with anchored 5' primers via Cutadapt. Prevents mid-read primer motifs from truncating real biology.
+2. **Anchored, four-position primer trimming**: Trim primers from all four positions — 5′ and 3′ on both R1 and R2 — with anchored 5′ primers via Cutadapt. Prevents mid-read primer motifs from truncating real biology.
 3. **Per-sample retention analysis with R1/R2 accounting**: Track read survival across stages independently for R1 and R2. Flag samples with anomalous drops, low read counts, or high overall loss using either-side threshold logic.
 4. **Structured + human-readable outputs**: Emit `qc_summary.json` (nested per-sample R1/R2/pair counts, flags, orientation preflight) for downstream skills, plus `report.md` with the ClawBio disclaimer for humans.
 
@@ -220,7 +220,7 @@ When the user asks for 16S/18S amplicon preprocessing:
 3. **Stage 1**: Baseline seqkit statistics on raw reads.
 4. **Stage 2**: DADA2 `filterAndTrim` with `maxN=0`, `truncQ=0`, `minLen=0`, `rm.phix=TRUE` — removes any read containing an N, plus PhiX contamination.
 5. **Stage 3**: seqkit statistics on N-filtered reads.
-6. **Stage 4**: Cutadapt per-sample primer trimming with all four positions (5' and 3' on both R1 and R2), anchored 5' primers, `--discard-untrimmed`, `--pair-filter=any`.
+6. **Stage 4**: Cutadapt per-sample primer trimming with all four positions (5′ and 3′ on both R1 and R2), anchored 5′ primers, `--discard-untrimmed`, `--pair-filter=any`.
 7. **Stage 5**: seqkit statistics on primer-trimmed reads.
 8. **Report**: Retention analysis, either-side flag evaluation, human + machine outputs. Aborts if overall retention falls below 1% (100%-data-loss backstop for configuration errors).
 
@@ -295,13 +295,13 @@ Passes 17 assertion checks: prerequisites, output files, output directories, sam
 
 **Quality filtering is deferred to a later skill.** `truncQ`, `maxEE`, `truncLen` depend on quality profiles the researcher has not yet reviewed. Defaults would be either too lenient or too aggressive; deferring keeps the human in the loop.
 
-**All four primer positions are trimmed explicitly.** Each paired-end read may contain primer sequence at both ends — the primer at 5', and the reverse-complement of the opposite primer at 3' if the read reads through the amplicon. Trimming only 5' leaves artificial 3' sequence that corrupts DADA2 error learning and paired-end merging.
+**All four primer positions are trimmed explicitly.** Each paired-end read may contain primer sequence at both ends — the primer at 5′, and the reverse-complement of the opposite primer at 3′ if the read reads through the amplicon. Trimming only 5′ leaves artificial 3′ sequence that corrupts DADA2 error learning and paired-end merging.
 
-**5' primers are anchored (`-g ^FWD`, `-G ^REV`).** Without anchoring, cutadapt can match a partial primer motif mid-read and truncate real biology, especially for degenerate primers.
+**5′ primers are anchored (`-g ^FWD`, `-G ^REV`).** Without anchoring, cutadapt can match a partial primer motif mid-read and truncate real biology, especially for degenerate primers.
 
 **Cutadapt runs in strict mode: `--discard-untrimmed` + `--pair-filter=any`.** Reads where cutadapt couldn't find a primer are dropped rather than passed through untouched (they would poison DADA2's error learning). A pair is discarded if either mate failed primer detection. `--pair-filter=any` matches cutadapt's current default but is explicit here to guard against future upstream changes.
 
-**`--nextseq-trim` is opt-in, not default.** A two-colour chemistry setting (NextSeq/NovaSeq) that aggressively trims 3' Gs assuming they are dark-cycle artifacts. Scientifically wrong for MiSeq four-colour chemistry, where Gs are real. Default: flag omitted entirely.
+**`--nextseq-trim` is opt-in, not default.** A two-colour chemistry setting (NextSeq/NovaSeq) that aggressively trims 3′ Gs assuming they are dark-cycle artifacts. Scientifically wrong for MiSeq four-colour chemistry, where Gs are real. Default: flag omitted entirely.
 
 **`filterAndTrim` at Stage 2 is N-removal-only.** DADA2's defaults for `truncQ` and `minLen` are explicitly overridden to 0. `rm.phix` remains on by default (standard practice) but is configurable via `--no-phix-removal`.
 
@@ -325,7 +325,7 @@ The skill sets these flags in `qc_summary.json` and `report.md`:
 | `low_read_count` | Sample retains fewer than the threshold on either R1 or R2 after primer trimming | Consider excluding — insufficient depth for reliable ASV inference. |
 | `high_overall_loss` | Sample retains less than the threshold overall on either R1 or R2 | Investigate — cumulative quality issues. |
 
-Either-side logic means a flag fires if R1 or R2 crosses the threshold — R2-specific problems (common at the 3' end on MiSeq 2×300) are visible even when the pair total looks fine. Individual-sample flags are informational; the 100%-data-loss backstop is separate and aborts only on run-level configuration errors.
+Either-side logic means a flag fires if R1 or R2 crosses the threshold — R2-specific problems (common at the 3′ end on MiSeq 2×300) are visible even when the pair total looks fine. Individual-sample flags are informational; the 100%-data-loss backstop is separate and aborts only on run-level configuration errors.
 
 ## Example Queries
 
