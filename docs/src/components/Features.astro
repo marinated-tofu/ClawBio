@@ -106,8 +106,18 @@ const { columns = ['', 'one', 'two', 'three'][length] ?? (length % 3 === 0 ? 'si
   }
 
   @media (width >= 768px) {
-    :is(.three, .six) li {
+    .three li {
       width: calc((100% - 2 * var(--cb-space-16)) / 3);
+    }
+
+    /* Thirds, and a little more for a column whose longest word needs it. */
+    .six {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .six li {
+      width: auto;
     }
   }
 

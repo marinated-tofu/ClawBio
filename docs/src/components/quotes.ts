@@ -1,5 +1,5 @@
 import { h } from 'vue'
-import type { FunctionalComponent } from 'vue'
+import type { FunctionalComponent, VNode } from 'vue'
 
 const QUOTED = /"[^"]+"|(?<![\p{L}\p{N}])'[^']+'(?![\p{L}\p{N}])/gu
 const wordCount = (text: string): number => text.trim().split(/\s+/u).length
@@ -18,6 +18,14 @@ export function splitQuotes(text: string): string[] {
   return parts
 }
 
+/* Words joined by slashes can be longer than a line: let them break after a slash, not inside a word. */
+const breakable = (text: string): (string | VNode)[] =>
+  text
+    .split(/(\S{24,})/u)
+    .flatMap((run, n) =>
+      n % 2 === 0 ? [run] : run.split(/(?<=\/)/u).flatMap((word, at) => (at === 0 ? [word] : [h('wbr'), word])),
+    )
+
 export const QuotedText: FunctionalComponent<{ text: string }> = ({ text }) =>
-  splitQuotes(text).map((part, n) => (n % 2 === 1 ? h('q', part) : part))
+  splitQuotes(text).flatMap((part, n) => (n % 2 === 1 ? h('q', part) : breakable(part)))
 QuotedText.props = ['text']
