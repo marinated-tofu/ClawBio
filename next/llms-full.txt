@@ -1290,7 +1290,7 @@ The site's main button and its green bands have their own token, `--cb-action`, 
 | `status/danger/fg`  | `--cb-danger`      |       |       | Errors, destructive actions |
 | `status/danger/bg`  | `--cb-danger-soft` |  |  | Error background            |
 | `status/info/fg`    | `--cb-info`        |         |         | Information text and icons  |
-| `status/info/bg`    | `--cb-info-soft`   |    |    | Information background      |
+| `status/info/bg`    | `--cb-bg-3`        |         |         | Information background      |
 | `focus/ring`        | `--cb-focus`       |        |        | Focus outline, 3px          |
 
 `status/success` is `--cb-tip` on `--cb-accent-soft`: the accent in the dark, and a deeper green in the light, so it stays apart from the warning for people who see red and green alike.
