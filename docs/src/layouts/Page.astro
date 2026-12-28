@@ -1,0 +1,57 @@
+---
+import type { DefaultTheme } from 'vitepress'
+import type { Neighbourhood } from '../components/skills/graph-data.ts'
+import type { PageInfo, PageLook } from '../data/pages.ts'
+import { sectionOf } from '../nav.ts'
+import { Frame } from '../theme/frame.ts'
+import Head from './Head.astro'
+import SearchDialog from './SearchDialog.astro'
+
+interface Props extends PageLook {
+  page: PageInfo
+  graph?: Neighbourhood | undefined
+}
+const { page, frame = 'doc', social, italic = false, graph } = Astro.props
+const { address, title } = page
+
+const written = Astro.slots.has('default') ? await Astro.slots.render('default') : ''
+const text = written.replaceAll(/(<input\b[^>]*)\/>/gu, '$1>')
+const named = [...text.matchAll(/<h([1-3])\b[^>]*?(?:\bid="([^"]+)"[^>]*)?>([\s\S]*?)<\/h\1>/gu)].map(
+  ([, level, id = '', name = '']) => ({
+    link: `#${id}`,
+    title: name
+      .replaceAll(/<span class="VPBadge[^>]*>[^<]*<\/span>|\s*<a[^>]*header-anchor[\s\S]*?<\/a>|<[^>]+>/gu, '')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&amp;', '&')
+      .trim(),
+    level: Number(level),
+  }),
+)
+const section = sectionOf(address)
+const headers: (DefaultTheme.OutlineItem & { children: DefaultTheme.OutlineItem[] })[] = []
+if (frame === 'doc') {
+  for (const heading of named.filter(({ level, link }) => level > 1 && link !== '#')) {
+    const parent = heading.level === 3 ? headers.at(-1)?.children : undefined
+    ;(parent ?? headers).push({ ...heading, children: [] } as never)
+  }
+}
+const isText = frame === 'doc' || frame === 'wide'
+const heading = (isText && section ? named.find(({ level }) => level === 1)?.title : undefined) ?? title
+---
+
+<!doctype html>
+<html dir="ltr" lang="en-GB">
+  <head>
+    <Head heading={heading} italic={italic} page={page} social={social} />
+    <slot name="head" />
+  </head>
+  <body>
+    <div aria-live="polite" class="visually-hidden" id="cb-status"></div>
+    <div id="app">
+      <Frame frame={frame} graph={graph} headers={headers} page={page} section={section} text={text} />
+    </div>
+    <SearchDialog />
+    <script src="../scripts/page.ts"></script>
+  </body>
+</html>

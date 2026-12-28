@@ -1,0 +1,10 @@
+---
+import DesignToken from './DesignToken.vue'
+import { token, tokens } from '../data/design-tokens.ts'
+
+const palette = Object.keys(tokens.light).filter((name) => name.startsWith('palette-'))
+---
+
+{palette.map((name) => (
+  <DesignToken client:visible {...token('light', name)} label />
+))}

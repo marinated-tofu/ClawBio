@@ -1,0 +1,23 @@
+.ink-green {
+  color: var(--cb-art);
+}
+
+.ink-amber {
+  color: var(--cb-warn);
+}
+
+.ink-rose {
+  color: var(--cb-danger);
+}
+
+.ink-blue {
+  color: var(--cb-info);
+}
+
+.ink-violet {
+  color: var(--cb-theme-lifestyle);
+}
+
+.ink-orange {
+  color: var(--cb-theme-cancer);
+}
