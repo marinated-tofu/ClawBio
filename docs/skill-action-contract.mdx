@@ -1,3 +1,9 @@
+---
+title: Skill action contract
+---
+
+import Diagram from './src/diagrams/skill-actions.svg'
+
 # Skill Action Contract
 
 > **Note:** RoboTerri, the Telegram, Discord and WhatsApp bot this page describes as the chat
@@ -522,6 +528,12 @@ For a concrete implementation, see:
 
 ## Flow
 
+<figure class="diagram" aria-label="Diagram. Its Mermaid source text is in the details below.">
+<Diagram />
+
+<details>
+<summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
     A["Skill run"] --> B["result.json"]
@@ -534,6 +546,10 @@ flowchart LR
     H -->|valid| I["Follow-up result"]
     H -->|stale or mismatched| J["Expired result"]
 ```
+
+</details>
+
+</figure>
 
 ## Authoring Checklist
 

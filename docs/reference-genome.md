@@ -1,3 +1,7 @@
+---
+title: 'Reference genome -- Corpas 30x WGS'
+---
+
 # Reference Genome -- Corpas 30x WGS
 
 ClawBio's reference genome is a real, fully open personal genome: the 30x whole-genome sequence of Manuel Corpas, published under CC0. It serves as the default dataset for demos, tutorials, and regression testing across all ClawBio skills.
@@ -46,7 +50,7 @@ Load the variant calls and get an instant quality overview: variant counts by ty
 
 ### 2. Pharmacogenomics Deep Dive
 
-Run the full PharmGx pipeline on a real genome instead of a demo snippet. Star-allele calls across 12 genes, drug interaction cards for 51 medications, and a personalised prescribing report.
+Run the full PharmGx pipeline on a real genome instead of a demo snippet. Star-allele calls across 13 genes, drug interaction cards for 59 medications, and a personalised prescribing report.
 
 **Skills:** pharmgx-reporter, clinpgx, drug-photo, profile-report
 
@@ -76,7 +80,7 @@ Run PCA against the SGDP reference panel to see where this European individual c
 
 ### 5. Nutrigenomics and Wellness Report
 
-Generate a complete nutrigenomics profile covering 40 SNPs across 13 dietary domains: caffeine metabolism, lactose tolerance, vitamin needs, fat metabolism, and more.
+Generate a complete nutrigenomics profile covering 28 SNPs across 12 dietary domains: caffeine metabolism, lactose tolerance, vitamin needs, fat metabolism, and more.
 
 **Skills:** nutrigx, profile-report
 

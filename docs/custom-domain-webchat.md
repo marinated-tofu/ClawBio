@@ -1,3 +1,7 @@
+---
+title: Pointing a custom domain at an OpenClaw webchat
+---
+
 # Pointing a Custom Domain at an OpenClaw Webchat
 
 An **OpenClaw gateway** is the self-hosted conversational layer that sits between a browser chat client and your local ClawBio runtime. The browser sends a natural-language request to the gateway, the gateway asks an external LLM to interpret it, and that LLM translates the request into local ClawBio CLI or Python calls.

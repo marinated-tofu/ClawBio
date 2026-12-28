@@ -7,16 +7,16 @@ Longer write-ups of a few skills. Each skill's own `SKILL.md` is the authoritati
 Generates a pharmacogenomic report from consumer genetic data (23andMe, AncestryDNA):
 
 - Parses raw genetic data (auto-detects format, including gzip)
-- Extracts **31 pharmacogenomic SNPs** across **12 genes** (CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, UGT1A1, CYP3A5, CYP2B6, NUDT15, CYP1A2)
+- Extracts **33 pharmacogenomic SNPs** across **13 genes** (CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, UGT1A1, CYP3A5, CYP2B6, NUDT15, CYP1A2, MTHFR)
 - Calls star alleles and determines metabolizer phenotypes
-- Looks up **CPIC drug recommendations** for **51 medications**
+- Looks up **drug recommendations** for **59 medications**, from CPIC guidelines where they exist
 - Zero dependencies. Runs in **< 1 second**.
 
 ```bash
 python pharmgx_reporter.py --input demo_patient.txt --output report
 ```
 
-**Demo result**: CYP2D6 \*4/\*4 (Poor Metabolizer) → **10 drugs AVOID** (codeine, tramadol, 7 TCAs, tamoxifen), 20 caution, 21 standard.
+**Demo result**: **warfarin AVOID** (CYP2C9 and VKORC1), 10 drugs caution, 31 standard, 17 with insufficient data.
 
 > ~7% of people are CYP2D6 Poor Metabolizers — codeine gives them zero pain relief. ~0.5% carry DPYD variants where standard 5-FU dose can be lethal. This skill catches both.
 
@@ -25,7 +25,7 @@ python pharmgx_reporter.py --input demo_patient.txt --output report
 Send a photo of any medication to an agent with a vision model. ClawBio identifies the drug from the packaging and returns a personalised dosage card against your own genotype.
 
 - The agent's vision model extracts drug name and visible dose from the photo
-- Cross-references your 23andMe genotype against 31 PGx SNPs
+- Cross-references your 23andMe genotype against 33 PGx SNPs
 - Four-tier classification: **STANDARD DOSING / USE WITH CAUTION / AVOID / INSUFFICIENT DATA**
 - Correct VKORC1 complement-strand handling (23andMe reports minus strand for rs9923231)
 - Works for warfarin, clopidogrel, codeine, simvastatin, tamoxifen, sertraline, and 20+ others
@@ -37,19 +37,18 @@ python pharmgx_reporter.py --drug warfarin --dose "5mg" --input my_23andme.txt -
 
 ## GWAS Lookup — *Population Scale*
 
-Federated variant query across nine genomic databases in a single command:
+Federated variant query across eight genomic databases in a single command:
 
 | Database | What you get |
 |----------|-------------|
+| Ensembl | Variant coordinates and functional annotation |
 | GWAS Catalog | Genome-wide significant associations |
-| gnomAD | Allele frequencies across 125,748 exomes |
-| ClinVar | Clinical significance and condition links |
-| Open Targets | Disease-gene evidence scores |
-| Ensembl | Functional annotation, regulatory impact |
+| Open Targets | GWAS credible sets |
+| UKB-TOPMed PheWeb | Phenome-wide associations in UK Biobank |
+| FinnGen | Phenome-wide associations in Finland |
+| Biobank Japan | Phenome-wide associations in Japan |
 | GTEx | eQTL data, tissue-specific expression effects |
-| LDlink | Linkage disequilibrium across 26 populations |
-| UK Biobank PheWAS | Phenome-wide associations across 4,000+ traits |
-| LOVD | Variant pathogenicity database |
+| LocusZoom PortalDev | Variant position, when Ensembl has none |
 
 ```bash
 python gwas_lookup.py --rsid rs3798220 --output report
@@ -66,7 +65,7 @@ python ukb_navigator.py --field 21001              --output report   # BMI
 python ukb_navigator.py --demo                     --output /tmp/ukb_demo
 ```
 
-Built on a ChromaDB embedding of the full UKB Data Showcase (22,000+ fields).
+Built on a ChromaDB embedding of the full UKB Data Showcase (12,000+ fields).
 
 ## Ancestry PCA — *Population Scale*
 
