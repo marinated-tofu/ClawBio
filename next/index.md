@@ -10,8 +10,6 @@ ClawBio is where biological AI gets its skills: a curated, reproducible, open re
 [Read the docs](/docs/)
 [Browse skills](/docs/skills/)
 
-**{passing.pass} of {passing.total}** independent tests pass, across {benchRows} of our {n.skills} skills, on {siteDate(bench.date)}. [See the results](/benchmarks/)
-
 **Skills draw on {frontmatter.sources.length} open evidence sources.** Pick one to see a skill that uses it.
 
 ##  skills, {n.demo} with runnable demo data
@@ -35,6 +33,8 @@ Tested with [PharmGx Reporter](/docs/skills/pharmgx-reporter) on 23 Dec 2026, us
 ClawBio skills are domain experts' proven pipelines.
 
 Source: [CPIC guideline for CYP2C19 and clopidogrel, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9287492/).
+
+## Open, local and tested
 
 ## Genomics skills, in your editor
 
@@ -160,11 +160,79 @@ fi
 
 - **{n.skills} skills**, {n.cli} with a deterministic CLI entry point
 - **Demo data included**, your files only when you pass them
-- **Local-first**. No server, no hosted endpoint, by design. Skills that transmit data to external services are clearly labelled and run only when you invoke them.
+- **Local-first**. No server, no hosted endpoint, by design
 - **New in [v0.7.0](/releases/v0.7.0/)**: installs as a Claude Code plugin
 
 [What is new in v0.7.0](/releases/v0.7.0/)
 [Release notes](https://github.com/ClawBio/ClawBio/releases/tag/v0.7.0)
+
+## Built in the open by a global community
+
+More than {n.contributors} contributors from labs around the world have shipped skills, fixes, and benchmarks.
+
+### The commit race
+
+The top ten contributors. Crowns mark the people who run the project.
+
+Commits on the main branch, as GitHub counts them ({source}). Bots are left out.
+
+[Add your skill](/docs/contributing/)
+[Join the Slack](/join/slack/)
+[See all contributors](https://github.com/ClawBio/ClawBio/graphs/contributors)
+
+## Latest from the community
+
+Merged in December 2026.
+
+[View all merged pull requests on GitHub](https://github.com/ClawBio/ClawBio/pulls?q=is%3Apr+is%3Amerged)
+
+- [LocusCompare keeps single-cell eQTL study labels](https://github.com/ClawBio/ClawBio/pull/1190)
+
+  @camlloyd, 17 Dec 2026
+
+- [Five archive fetchers get replay tests](https://github.com/ClawBio/ClawBio/pull/1200)
+
+  @camlloyd, 13 Dec 2026
+
+- [BUSCO Assessor replays from any folder](https://github.com/ClawBio/ClawBio/pull/1203)
+
+  @camlloyd, 13 Dec 2026
+
+- [NutriGx checksums every output](https://github.com/ClawBio/ClawBio/pull/1147)
+
+  @Imad2702, 12 Dec 2026
+
+- [Affinity Proteomics uses the FDR threshold you ask for](https://github.com/ClawBio/ClawBio/pull/1186)
+
+  @camlloyd, 12 Dec 2026
+
+## 2,100+ skills across 9 repositories
+
+From Stanford, Imperial, and the community.
+
+[See the related projects](/docs/community/related-projects)
+
+| Repository                                                                                | OpenClaw |                                                  Stars |                                                  Forks |     Skills |
+| ----------------------------------------------------------------------------------------- | -------- | -----------------------------------------------------: | -----------------------------------------------------: | ---------: |
+| [ClawBio](https://github.com/ClawBio/ClawBio)                                             | Yes      |                                              {n.stars} |                                              {n.forks} | {n.skills} |
+| [OpenClaw-Medical-Skills](https://github.com/FreedomIntelligence/OpenClaw-Medical-Skills) | Yes      | {stars('FreedomIntelligence/OpenClaw-Medical-Skills')} | {forks('FreedomIntelligence/OpenClaw-Medical-Skills')} |        869 |
+| [bioSkills](https://github.com/GPTomics/bioSkills)                                        | Yes      |                          {stars('GPTomics/bioSkills')} |                          {forks('GPTomics/bioSkills')} |        425 |
+| [Biomni](https://github.com/snap-stanford/Biomni)                                         | No       |                        {stars('snap-stanford/Biomni')} |                        {forks('snap-stanford/Biomni')} |        314 |
+| [claude-scientific-skills](https://github.com/K-Dense-AI/claude-scientific-skills)        | Partly   |         {stars('K-Dense-AI/claude-scientific-skills')} |         {forks('K-Dense-AI/claude-scientific-skills')} |        250 |
+| [LabClaw](https://github.com/wu-yc/LabClaw)                                               | Yes      |                               {stars('wu-yc/LabClaw')} |                               {forks('wu-yc/LabClaw')} |        211 |
+
+## Build agentic bioinformatics with us
+
+Follow the official calendar to join hackathons, workshops and meetups.
+
+[Follow ClawBio on Luma](https://luma.com/clawbio)
+
+<video width="1280" height="640" controls poster={frontmatter.social.image} preload="none">
+  <source src="https://github.com/ClawBio/ClawBio/releases/download/v0.2.0/david-nutrigx-demo.mp4" type="video/mp4" />
+  <track kind="captions" srclang="en" label="English" src={withBase('/captions/nutrigx-demo.vtt')} />
+</video>
+
+NutriGx Advisor, a community-contributed skill, running locally on raw genetic data
 
 ## Get started in 30 seconds
 
@@ -176,10 +244,3 @@ Install with pip or through your AI agent.
 
 [Read the docs](/docs/)
 [Star on GitHub](https://github.com/ClawBio/ClawBio)
-
-<video width="1280" height="640" controls poster={frontmatter.social.image} preload="none">
-  <source src="https://github.com/ClawBio/ClawBio/releases/download/v0.2.0/david-nutrigx-demo.mp4" type="video/mp4" />
-  <track kind="captions" srclang="en" label="English" src={withBase('/captions/nutrigx-demo.vtt')} />
-</video>
-
-NutriGx Advisor, a community-contributed skill, running locally on raw genetic data

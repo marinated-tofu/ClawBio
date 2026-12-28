@@ -56,34 +56,6 @@ Crowns mark the three who run the project. The others here have a skill in the l
 
 The herd at the top is GitHub's list of contributors ({source}), with the AI accounts left out.
 
-## Latest from the community
-
-Merged in December 2026.
-
-[View all merged pull requests on GitHub](https://github.com/ClawBio/ClawBio/pulls?q=is%3Apr+is%3Amerged)
-[Watch the commit race](./contributors#the-commit-race)
-[See the related projects](./related-projects)
-
-- [LocusCompare keeps single-cell eQTL study labels](https://github.com/ClawBio/ClawBio/pull/1190)
-
-  @camlloyd, 17 Dec 2026
-
-- [Five archive fetchers get replay tests](https://github.com/ClawBio/ClawBio/pull/1200)
-
-  @camlloyd, 13 Dec 2026
-
-- [BUSCO Assessor replays from any folder](https://github.com/ClawBio/ClawBio/pull/1203)
-
-  @camlloyd, 13 Dec 2026
-
-- [NutriGx checksums every output](https://github.com/ClawBio/ClawBio/pull/1147)
-
-  @Imad2702, 12 Dec 2026
-
-- [Affinity Proteomics uses the FDR threshold you ask for](https://github.com/ClawBio/ClawBio/pull/1186)
-
-  @camlloyd, 12 Dec 2026
-
 ## Hatch your rex
 
 Give it a name, pick a species and a colour, and it joins the herd in your browser.
