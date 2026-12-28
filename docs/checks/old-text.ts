@@ -31,7 +31,7 @@ const ENTITIES: Readonly<Record<string, string>> = {
   micro: '\u00B5',
 }
 
-const BLOCK = /<\/?(?!(?:a|strong|em|b|i|code|sup|sub|abbr|small|mark|kbd|q|cite|dfn|var|s|u)\b)[a-z][^>]*>/giu
+const BLOCK = /<\/?(?!(?:a|strong|em|b|i|code|sup|sub|abbr|small|mark|kbd|q|cite|dfn|var|s|u|wbr)\b)[a-z][^>]*>/giu
 
 export function visibleText(html: string): string {
   return html
