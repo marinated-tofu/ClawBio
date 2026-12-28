@@ -1,0 +1,74 @@
+{
+  "$comment": "Bundle budgets for .output; 'initial' is the docs home (docs/index.html) and 'home.initial' the landing page, checked by checks/size.ts (fails when exceeded). Limits are bytes after gzip -9 / brotli q11, set about 10% above the December 2026 build so growth is a deliberate change. 'files' rules apply to each file whose path under .output/assets matches the pattern (first match wins); 'initial' is the most that the page loads until its end: its stylesheet, its script, its live parts (most load only once they are on the screen) and everything these import. Images over images.maxBytes and <img> tags without width and height are flagged in the report (not failing); Lighthouse CLS gates their effect on layout.",
+  "files": [
+    {
+      "name": "framework (Vue runtime, only on pages with live parts)",
+      "pattern": "^(?:runtime-(?:core|dom)\\.esm-bundler|client)\\.[^/]+\\.js$",
+      "gzip": 32000,
+      "brotli": 29500
+    },
+    {
+      "name": "every page's script",
+      "pattern": "^Page\\.astro_[^/]+\\.js$",
+      "gzip": 3550,
+      "brotli": 3150
+    },
+    {
+      "name": "links that load ahead (Astro's prefetch)",
+      "pattern": "^page\\.[^/]+\\.js$",
+      "gzip": 100,
+      "brotli": 100
+    },
+    {
+      "name": "pages that change without a load (Astro's router)",
+      "pattern": "^ClientRouter\\.[^/]+\\.js$",
+      "gzip": 5700,
+      "brotli": 5000
+    },
+    {
+      "name": "search box",
+      "pattern": "^search\\.[^/]+\\.js$",
+      "gzip": 2600,
+      "brotli": 2300
+    },
+    {
+      "name": "searchable list (skill catalog and leaderboard pages only)",
+      "pattern": "^DataList\\.[^/]+\\.js$",
+      "gzip": 2950,
+      "brotli": 2700
+    },
+    {
+      "name": "any other script",
+      "pattern": "\\.js$",
+      "gzip": 10500,
+      "brotli": 9500
+    },
+    {
+      "name": "every page's stylesheet (VitePress' theme and the site's changes to it)",
+      "pattern": "^frame\\.[^/]+\\.css$",
+      "gzip": 30000,
+      "brotli": 25700
+    },
+    {
+      "name": "stylesheet of one page or part",
+      "pattern": "\\.css$",
+      "gzip": 3600,
+      "brotli": 3200
+    }
+  ],
+  "initial": {
+    "page": "docs/index.html",
+    "gzip": 79500,
+    "brotli": 70500
+  },
+  "home": {
+    "initial": {
+      "page": "index.html",
+      "gzip": 98000,
+      "brotli": 87500
+    }
+  },
+  "images": {
+    "maxBytes": 204800
+  }
+}

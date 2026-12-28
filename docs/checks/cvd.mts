@@ -1,0 +1,208 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import process from 'node:process'
+import {
+  contrast,
+  deltaE2000,
+  over,
+  resolveColour,
+  schemeVars,
+  simulate,
+  textlessBadges,
+  toHex,
+  toLab,
+} from './colour.ts'
+import type { Deficiency, Rgba } from './colour.ts'
+import { DIST, builtHtml, writeReport } from './lib.ts'
+
+const MIN_DELTA_E = 10
+const MIN_CONTRAST = 7
+const MIN_SHAPE_CONTRAST = 3
+const VISIONS: (Deficiency | 'normal')[] = ['normal', 'protanopia', 'deuteranopia', 'tritanopia']
+
+const GROUPS: { name: string; members: [label: string, fg: string, bg: string][] }[] = [
+  {
+    name: 'badges',
+    members: [
+      ['tip', '--cb-tip', '--cb-accent-soft'],
+      ['warning', '--cb-warn', '--cb-warn-soft'],
+      ['danger', '--cb-danger', '--cb-danger-soft'],
+      ['info', '--cb-text', '--cb-bg-3'],
+    ],
+  },
+  {
+    name: 'alerts',
+    members: [
+      ['warn', '--cb-warn', '--cb-warn-soft'],
+      ['danger', '--cb-danger', '--cb-danger-soft'],
+      ['info', '--cb-info', '--cb-bg-3'],
+    ],
+  },
+]
+
+const TEXT_PAIRS: [fg: string, bg: string][] = [
+  ['--cb-text', '--cb-bg'],
+  ['--cb-text', '--cb-bg-2'],
+  ['--cb-text-muted', '--cb-bg'],
+  ['--cb-text-muted', '--cb-bg-2'],
+  ['--cb-link', '--cb-bg'],
+  ['--cb-warn', '--cb-bg'],
+  ['--cb-danger', '--cb-bg'],
+  ['--cb-info', '--cb-bg'],
+  ['--cb-text-muted', '--cb-bg-alt'],
+  ['--cb-link', '--cb-bg-alt'],
+  ['--cb-link', '--cb-bg-3'],
+  ['--cb-link', '--cb-bg-2'],
+  ['--cb-accent', '--cb-accent-soft'],
+  ['--cb-on-accent', '--cb-accent'],
+  ['--cb-on-action', '--cb-action'],
+  ['--cb-on-action', '--cb-action-hover'],
+  ['--cb-text-muted', '--cb-bg-3'],
+  ['--cb-link', '--cb-accent-soft'],
+  ['--cb-link-hover', '--cb-bg-alt'],
+  ['--cb-warn', '--cb-bg-alt'],
+  ['--cb-danger', '--cb-bg-alt'],
+  ['--cb-warn', '--cb-bg-2'],
+  ['--cb-danger', '--cb-bg-2'],
+  ['--cb-info', '--cb-bg-2'],
+]
+
+const SHAPE_PAIRS: [fg: string, bg: string][] = [
+  ['--cb-input-border', '--cb-bg'],
+  ['--cb-border-strong', '--cb-bg'],
+  ['--cb-border-strong', '--cb-bg-2'],
+  ['--cb-idle', '--cb-panel'],
+  ['--cb-land', '--cb-bg-alt'],
+  ['--cb-focus', '--cb-bg'],
+  ['--cb-focus', '--cb-bg-2'],
+  ['--cb-focus', '--cb-bg-3'],
+  ['--cb-on-action', '--cb-action'],
+  ['--cb-rex-deep', '--cb-bg-2'],
+  ['--cb-rex-pale', '--cb-bg-2'],
+  ['--cb-crown', '--cb-bg-2'],
+  ['--cb-helix-2', '--cb-bg'],
+  ['--cb-art', '--cb-bg'],
+  ['--cb-art', '--cb-bg-alt'],
+  ['--cb-art', '--cb-accent-soft'],
+  ['--cb-helix-1', '--cb-bg'],
+  ['--cb-accent-line', '--cb-bg-alt'],
+  ['--cb-idle', '--cb-bg-alt'],
+  ['--cb-border', '--cb-bg'],
+  ['--cb-border', '--cb-bg-alt'],
+  ['--cb-border', '--cb-bg-2'],
+]
+
+interface CvdResult {
+  scheme: string
+  distances: { group: string; a: string; b: string; vision: string; deltaE: number }[]
+  contrasts: { fg: string; bg: string; ratio: number; min: number; colours: [string, string] }[]
+}
+
+function seenAs(c: Rgba, vision: (typeof VISIONS)[number]): Rgba {
+  return vision === 'normal' ? c : simulate(c, vision)
+}
+
+function groupDistances(group: string, shown: readonly { label: string; colour: Rgba }[]): CvdResult['distances'] {
+  const out: CvdResult['distances'] = []
+  for (const [i, a] of shown.entries()) {
+    for (const b of shown.slice(i + 1)) {
+      for (const vision of VISIONS) {
+        const deltaE = deltaE2000(toLab(seenAs(a.colour, vision)), toLab(seenAs(b.colour, vision)))
+        out.push({ group, a: a.label, b: b.label, vision, deltaE })
+      }
+    }
+  }
+  return out
+}
+
+function dimmed(vars: ReadonlyMap<string, string>, ground: Rgba): CvdResult['contrasts'] {
+  return [...vars.keys()]
+    .filter((name) => name.startsWith('--cb-theme-'))
+    .map((theme) => {
+      const dim = over({ ...resolveColour(theme, vars), a: Number(vars.get('--cb-dim')) }, ground)
+      return {
+        fg: `${theme} at --cb-dim`,
+        bg: '--cb-panel',
+        ratio: contrast(dim, ground),
+        min: MIN_SHAPE_CONTRAST,
+        colours: [toHex(dim), toHex(ground)],
+      }
+    })
+}
+
+function measure(scheme: string, vars: ReadonlyMap<string, string>): CvdResult {
+  const page = over(resolveColour('--cb-bg', vars), { r: 1, g: 1, b: 1, a: 1 })
+  const solid = (token: string, under: Rgba = page): Rgba => over(resolveColour(token, vars), under)
+  const distances: CvdResult['distances'] = []
+  const contrasts: CvdResult['contrasts'] = []
+  const pair = (fg: string, bg: string, min = MIN_CONTRAST): void => {
+    const b = solid(bg)
+    const f = solid(fg, b)
+    contrasts.push({ fg, bg, ratio: contrast(f, b), min, colours: [toHex(f), toHex(b)] })
+  }
+  for (const g of GROUPS) {
+    const shown = g.members.map(([label, fg, bg]) => {
+      pair(fg, bg)
+      return { label, colour: solid(fg, solid(bg)) }
+    })
+    distances.push(...groupDistances(g.name, shown))
+  }
+  for (const [fg, bg] of TEXT_PAIRS) {
+    pair(fg, bg)
+  }
+  for (const [fg, bg] of SHAPE_PAIRS) {
+    pair(fg, bg, MIN_SHAPE_CONTRAST)
+  }
+  contrasts.push(...dimmed(vars, solid('--cb-panel')))
+  return { scheme, distances, contrasts }
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const css = readFileSync(join(import.meta.dirname, '../src/styles/tokens.css'), 'utf8')
+  const { light, dark } = schemeVars(css)
+  const results = [measure('light', light), measure('dark', dark)]
+  const problems: string[] = []
+  for (const r of results) {
+    for (const d of r.distances.filter((x) => x.deltaE < MIN_DELTA_E)) {
+      problems.push(
+        `${r.scheme}: ${d.group} ${d.a} vs ${d.b} under ${d.vision}: ΔE2000 ${d.deltaE.toFixed(1)} < ${String(MIN_DELTA_E)}`,
+      )
+    }
+    for (const c of r.contrasts.filter((x) => x.ratio < x.min)) {
+      problems.push(
+        `${r.scheme}: ${c.fg} on ${c.bg} (${c.colours.join(' on ')}) is ${c.ratio.toFixed(2)}:1 < ${String(c.min)}:1`,
+      )
+    }
+  }
+  const badges: { file: string; badge: string }[] = []
+  if (existsSync(DIST)) {
+    for (const f of builtHtml()) {
+      for (const badge of textlessBadges(readFileSync(join(DIST, f), 'utf8'))) {
+        badges.push({ file: f, badge })
+        problems.push(`${f}: badge with no text, colour is its only meaning: ${badge}`)
+      }
+    }
+  } else {
+    console.log('cvd: no build, badge scan skipped (run npm run build first)')
+  }
+  const worst = results
+    .flatMap((r) => r.distances.map((d) => ({ ...d, scheme: r.scheme })))
+    .toSorted((a, b) => a.deltaE - b.deltaE)
+  const file = writeReport('cvd.json', {
+    minDeltaE: MIN_DELTA_E,
+    minContrast: MIN_CONTRAST,
+    results,
+    badges,
+    problems,
+  })
+  console.log(
+    `cvd: ${String(worst.length)} colour pairs x vision, ${String(results.reduce((n, r) => n + r.contrasts.length, 0))} contrast pairs, ${String(badges.length)} text-less badges, ${String(problems.length)} problems. Report: ${file}`,
+  )
+  for (const w of worst.slice(0, 5)) {
+    console.log(`  closest: ${w.scheme} ${w.group} ${w.a}/${w.b} ${w.vision} ΔE ${w.deltaE.toFixed(1)}`)
+  }
+  for (const p of problems) {
+    console.log(`  ${p}`)
+  }
+  process.exit(problems.length > 0 ? 1 : 0)
+}

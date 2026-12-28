@@ -1,0 +1,85 @@
+import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import ScrollScene from '../../src/components/ScrollScene.vue'
+import DrugRule from '../../src/components/DrugRule.vue'
+import NotebookField from '../../src/components/NotebookField.vue'
+import { violations } from './browser.ts'
+
+type Report = (entries: { isIntersecting: boolean; target: Element }[]) => void
+
+const steps = [
+  { figure: '100', text: 'began' },
+  { figure: 'Two left', text: 'ended', note: 'a source' },
+]
+const notebooks = { left: [100, 4], labels: { going: 'Going', lost: 'Lost' } }
+const people = [{ gene: 'Works', result: 'On', works: true }]
+const rule = { medicine: 'Pill', people, file: 'a.py', code: ['x'], agents: ['One'], answer: 'avoid' }
+const scene = (picture: InstanceType<typeof ScrollScene>['$props']['picture']): ReturnType<typeof mount> =>
+  mount(ScrollScene, { props: { steps, picture }, attachTo: document.body })
+
+function observer(): { report: Report; stopped: () => boolean } {
+  const own: { report?: Report } = {}
+  const disconnect = vi.fn<() => void>()
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      public observe = vi.fn<() => void>()
+      public disconnect = disconnect
+      public constructor(report: Report) {
+        own.report = report
+      }
+    },
+  )
+  return {
+    report: (entries) => {
+      own.report?.(entries)
+    },
+    stopped: () => disconnect.mock.calls.length > 0,
+  }
+}
+
+describe('scrolling scene', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('shows the picture of the step on screen, and keeps it when that step leaves', async () => {
+    expect.hasAssertions()
+
+    const { report, stopped } = observer()
+    const w = scene(rule)
+    const step = (): unknown => w.getComponent(DrugRule).props('step')
+
+    expect(step()).toBe(0)
+
+    const target = w.findAll('li')[1]?.element as Element
+    report([{ isIntersecting: true, target }])
+    await nextTick()
+
+    expect(step()).toBe(1)
+    expect(w.get('li.on').text()).toContain('a source')
+
+    report([{ isIntersecting: false, target }])
+    await nextTick()
+
+    expect(step()).toBe(1)
+
+    w.unmount()
+
+    expect(stopped()).toBe(true)
+  })
+
+  it('says every step in its text and has no accessibility violations', async () => {
+    expect.hasAssertions()
+
+    observer()
+    const w = scene(notebooks)
+
+    expect(w.getComponent(NotebookField).props('left')).toStrictEqual([100, 4])
+    expect(w.findAll('li').map((li) => li.get('.figure').text())).toStrictEqual(['100', 'Two left'])
+    await expect(violations(w)).resolves.toStrictEqual([])
+
+    w.unmount()
+  })
+})

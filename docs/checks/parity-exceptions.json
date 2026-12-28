@@ -1,0 +1,327 @@
+{
+  "$comment": "Approved exceptions to word-for-word parity (checks/parity.mts). Each is an old sentence the site shows in other words, with the text it shows instead ('now'; '#' is any number) and the reason. An exception whose sentence is back on the page, or whose 'now' text is gone, fails the check. Kinds: a = no primacy claim (tests/test_public_claims.py); c = live count read at build time; d = Discord invite replaced by the Slack invite (consistency rule 'chat'); n = corrected to what the skill's code has; e = the site's design shows it without the emoji or arrow, or in another place.",
+  "exceptions": [
+    {
+      "kind": "e",
+      "page": "benchmarks.html",
+      "sentence": "Every ClawBio skill is tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty.",
+      "now": "Skills are tested by an independent benchmark suite that checks scientific correctness, edge case behaviour, and reporting honesty.",
+      "reason": "The page's introductions are kept short, in words a newcomer can follow; not every skill is benchmarked yet."
+    },
+    {
+      "kind": "e",
+      "page": "benchmarks.html",
+      "sentence": "10 of 95 skills audited across 3 dimensions: safety, correctness, honesty.",
+      "now": "10 of our # skills have been audited so far.",
+      "reason": "The page's introductions are kept short, in words a newcomer can follow. The skill count is the live one from skills/catalog.json."
+    },
+    {
+      "kind": "e",
+      "page": "benchmarks.html",
+      "sentence": "Up from 80 / 140 (57.1%) at the original 2026-04-05 audit, but down from 168 / 182 (92.3%) on 2026-05-03: nutrigx-advisor regressed from 10 / 10 to 0 / 10 and cvr-variant-identity improved from 3 / 6 to 6 / 6.",
+      "now": "Since May, nutrigx-advisor went from passing all 10 of its tests to failing all 10, and cvr-variant-identity went from 3 / 6 to 6 / 6.",
+      "reason": "The page's introductions are kept short, in words a newcomer can follow; the drop since May is under the results."
+    },
+    {
+      "kind": "d",
+      "page": "docs/hackathon/submit.md",
+      "sentence": "If you get stuck, ask in GitHub Discussions or Discord.",
+      "now": "If you get stuck, ask in GitHub Discussions or Slack.",
+      "reason": "The Discord invite no longer works; ClawBio's chat is the Slack workspace."
+    },
+    {
+      "kind": "e",
+      "page": "index.html",
+      "sentence": "📅 Follow ClawBio on Luma",
+      "now": "Follow ClawBio on Luma",
+      "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
+    },
+    {
+      "kind": "e",
+      "page": "index.html",
+      "sentence": "🔒 Demo data included, your files only when you pass them",
+      "now": "Demo data included, your files only when you pass them",
+      "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
+    },
+    {
+      "kind": "e",
+      "page": "index.html",
+      "sentence": "🚀 What is new in v0.7.0",
+      "now": "What is new in v0.7.0",
+      "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
+    },
+    {
+      "kind": "e",
+      "page": "index.html",
+      "sentence": "View all merged pull requests on GitHub →",
+      "now": "View all merged pull requests on GitHub",
+      "reason": "The finished landing page has no emoji or arrows in its text and buttons; the words are the same."
+    },
+    {
+      "kind": "e",
+      "page": "index.html",
+      "sentence": "Then /plugin install clawbio.",
+      "now": "/plugin install clawbio",
+      "reason": "The finished landing page shows both commands in one code block."
+    },
+    {
+      "kind": "e",
+      "page": "index.html",
+      "sentence": "with runnable demo data ·",
+      "now": "with runnable demo data",
+      "reason": "The finished landing page has a shorter heading; the counts are in the line under it."
+    },
+    {
+      "kind": "e",
+      "page": "index.html",
+      "sentence": "🦖 ClawBio — MIT License · Built by Manuel Corpas and the community",
+      "now": "ClawBio — MIT License · Built by Manuel Corpas and the community",
+      "reason": "The finished design has no emoji in its text and buttons; the words are the same."
+    },
+    {
+      "kind": "e",
+      "page": "skills.html",
+      "sentence": "Names, descriptions, versions, licences and tags come from each skill’s frontmatter.",
+      "now": "Names, descriptions, versions and licences come from each skill’s frontmatter.",
+      "reason": "Plainer tags: the site's own (src/data/skill-tags.json)."
+    },
+    {
+      "kind": "n",
+      "page": "skills.html",
+      "sentence": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs",
+      "now": "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 13 genes, 33 SNPs, 59 drugs",
+      "reason": "The skill's own code has 13 genes, 33 SNPs and 59 drugs; the old description was out of date."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "All drug-gene mappings traced to CPIC guideline version (declared in SKILL.md)",
+      "now": "Drug-gene mappings traced to CPIC guideline version (declared in SKILL.md), except CYP1A2 and MTHFR, which have none",
+      "reason": "The skill's own code covers CYP1A2 and MTHFR, which have no CPIC guideline."
+    },
+    {
+      "kind": "n",
+      "page": "docs/reference/cli.md",
+      "sentence": "Pharmacogenomics report from 23andMe, AncestryDNA, or VCF data.",
+      "now": "Pharmacogenomics report from 23andMe or AncestryDNA data.",
+      "reason": "The reporter reads 23andMe and AncestryDNA files; it has no VCF parser."
+    },
+    {
+      "kind": "n",
+      "page": "docs/reference/cli.md",
+      "sentence": "CPIC guideline-backed drug-gene interactions.",
+      "now": "Drug-gene interactions from CPIC guidelines where they exist.",
+      "reason": "The skill's own code covers CYP1A2 and MTHFR, which have no CPIC guideline."
+    },
+    {
+      "kind": "n",
+      "page": "docs/reference/cli.md",
+      "sentence": "Health Equity Impact Metric for genomic datasets.",
+      "now": "Health Equity Index for Minorities, computed for genomic datasets.",
+      "reason": "The name HEIM stands for in the skill."
+    },
+    {
+      "kind": "n",
+      "page": "docs/reference/cli.md",
+      "sentence": "Federated variant query across 9 genomic databases.",
+      "now": "Federated variant query across 8 genomic databases.",
+      "reason": "The skill queries 8 databases (its SKILL.md and report list them)."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/equity-scorer.md",
+      "sentence": "Compute the HEIM (Health Equity Index Metric) score for a genomic dataset.",
+      "now": "Compute the HEIM (Health Equity Index for Minorities) score for a genomic dataset.",
+      "reason": "The name HEIM stands for in the skill."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/equity-scorer.md",
+      "sentence": "figures/ -- Population distribution charts, FST heatmap, heterozygosity plots",
+      "now": "figures/ -- Ancestry bar chart and HEIM gauge, plus FST heatmap, heterozygosity and PCA plots for a VCF",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/genome-compare.md",
+      "sentence": "figures/ -- IBS distribution plots, chromosome-level similarity",
+      "now": "figures/ -- IBS in context, IBS per chromosome, ancestry estimates",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/genome-compare.md",
+      "sentence": "tables/ -- Per-chromosome IBS breakdown (CSV)",
+      "now": "result.json -- The same results as data",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/gwas-lookup.md",
+      "sentence": "Query a variant by rsID across nine genomic databases in a single call: GWAS Catalog, ClinVar, gnomAD, GTEx, Open Targets, PheWAS, Biobank Japan, FinnGen, and UK Biobank.",
+      "now": "Query a variant by rsID across eight genomic databases in a single call: Ensembl, GWAS Catalog, Open Targets, UK Biobank, FinnGen, Biobank Japan, GTEx, and LocusZoom.",
+      "reason": "The skill queries 8 databases (its SKILL.md and report list them)."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/gwas-prs.md",
+      "sentence": "figures/ -- Risk distribution plots per trait",
+      "now": "prs_results.json -- Scores as data",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/gwas-prs.md",
+      "sentence": "tables/ -- Per-SNP effect allele contributions (CSV)",
+      "now": "prs_variants.csv -- Per-SNP effect allele contributions",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "Connect ClawBio to the Illumina Connected Analytics (ICA) platform.",
+      "now": "Import a DRAGEN result folder from an Illumina sequencer into ClawBio.",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "List projects, browse pipeline runs, and pull analysis outputs into your local environment for downstream processing.",
+      "now": "The skill finds the VCF, SampleSheet and QC metrics, writes a sample manifest, and suggests which skill to run next.",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "An Illumina Connected Analytics account",
+      "now": "Nothing extra for a local import",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "An ICA API key (set via ICA_API_KEY environment variable)",
+      "now": "For ICA metadata: an ICA API key in the ILLUMINA_ICA_API_KEY environment variable and the requests Python package",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "Pipeline outputs are downloaded as-is without transformation",
+      "now": "It can also add project and analysis metadata from Illumina Connected Analytics (ICA).",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "File integrity is verified via checksums provided by ICA",
+      "now": "It can also add project and analysis metadata from Illumina Connected Analytics (ICA).",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/illumina-bridge.md",
+      "sentence": "Large files (>1 GB) are streamed to avoid memory issues",
+      "now": "It can also add project and analysis metadata from Illumina Connected Analytics (ICA).",
+      "reason": "The script has none of the options the old guide described; the guide now follows the script and its SKILL.md."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/nutrigx-advisor.md",
+      "sentence": "Generate personalised nutrigenomics recommendations from 23andMe or AncestryDNA data.",
+      "now": "Generate personalised nutrigenomics recommendations from 23andMe, AncestryDNA, MyHeritage or VCF data.",
+      "reason": "Corrected to the skill's own code: the formats it reads and the files it writes."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/nutrigx-advisor.md",
+      "sentence": "Path to 23andMe or AncestryDNA raw data file",
+      "now": "Path to a 23andMe, AncestryDNA, MyHeritage or VCF file",
+      "reason": "Corrected to the skill's own code: the formats it reads and the files it writes."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/nutrigx-advisor.md",
+      "sentence": "figures/ -- Nutrient metabolism charts",
+      "now": "nutrigx_radar.png and nutrigx_heatmap.png -- Nutrient scores and gene-by-nutrient chart",
+      "reason": "Corrected to the skill's own code: the formats it reads and the files it writes."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/nutrigx-advisor.md",
+      "sentence": "tables/ -- Genotype-to-nutrient mappings (CSV)",
+      "now": "result.json -- The same results as data",
+      "reason": "Corrected to the skill's own code: the formats it reads and the files it writes."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "Generate a personalised pharmacogenomics report from 23andMe, AncestryDNA, or VCF data.",
+      "now": "Generate a personalised pharmacogenomics report from 23andMe or AncestryDNA data.",
+      "reason": "The reporter reads 23andMe and AncestryDNA files; it has no VCF parser."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "Parses consumer genetic data (23andMe v5, AncestryDNA v2, VCF)",
+      "now": "Parses consumer genetic data (23andMe, AncestryDNA)",
+      "reason": "The reporter reads 23andMe and AncestryDNA files; it has no VCF parser."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "Path to 23andMe, AncestryDNA, or VCF file",
+      "now": "Path to 23andMe or AncestryDNA file",
+      "reason": "The reporter reads 23andMe and AncestryDNA files; it has no VCF parser."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "Output directory for report and figures",
+      "now": "Output directory (default: pharmgx_report)",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "figures/ — Metaboliser phenotype charts",
+      "now": "report.html — The same report as a web page",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/pharmgx-reporter.md",
+      "sentence": "tables/ — Drug interaction tables (CSV)",
+      "now": "result.json — The same results as data",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/rnaseq-de.md",
+      "sentence": "tables/ -- Full DE results table, significant genes list (CSV)",
+      "now": "tables/ -- Full DE results, normalised counts and QC summary (CSV)",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/scrna-orchestrator.md",
+      "sentence": "Use built-in PBMC3k demo data",
+      "now": "Use PBMC3k demo data, or synthetic data if it can't be downloaded",
+      "reason": "The demo downloads PBMC3k and falls back to synthetic data."
+    },
+    {
+      "kind": "n",
+      "page": "docs/skills/scrna-orchestrator.md",
+      "sentence": "processed.h5ad — Processed AnnData object",
+      "now": "tables/ — Cluster summary and top marker genes (CSV)",
+      "reason": "Corrected to the files that the skill writes when it is run."
+    },
+    {
+      "kind": "n",
+      "page": "docs/tutorials/index.md",
+      "sentence": "GWAS variant lookup across 9 databases, polygenic risk scores, and SuSiE fine-mapping.",
+      "now": "GWAS variant lookup across 8 databases, polygenic risk scores, and SuSiE fine-mapping.",
+      "reason": "The skill queries 8 databases (its SKILL.md and report list them)."
+    }
+  ]
+}
