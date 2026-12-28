@@ -1,0 +1,10 @@
+node_modules/
+# What the build writes: the site, Astro's own types, and the redirects of docs.clawbio.ai.
+.output/
+.astro/
+redirects-dist/
+# Check and test reports.
+test-results/
+.cache/
+# The repository ignores every data/ folder; these are committed.
+!src/data/

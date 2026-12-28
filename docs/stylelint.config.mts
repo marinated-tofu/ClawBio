@@ -1,0 +1,151 @@
+import type { Config } from 'stylelint'
+
+const tokenProps = [
+  '/color$/',
+  'fill',
+  'stroke',
+  '/^(margin|padding|inset|scroll-margin)(-|$)/',
+  '/^(row-|column-)?gap$/',
+  'font-family',
+  'font-size',
+  'line-height',
+  'font-weight',
+  'letter-spacing',
+  '/^border(-[a-z]+)*-radius$/',
+  'box-shadow',
+  'z-index',
+  'transition-duration',
+  'transition-timing-function',
+]
+
+const neutralValues = [
+  'canvastext',
+  '0',
+  'auto',
+  'none',
+  'normal',
+  'inherit',
+  'initial',
+  'unset',
+  'transparent',
+  'currentcolor',
+  'currentColor',
+  '100%',
+  '50%',
+]
+
+const config: Config = {
+  reportDescriptionlessDisables: true,
+  reportInvalidScopeDisables: true,
+  reportNeedlessDisables: true,
+  reportUnscopedDisables: true,
+  extends: ['stylelint-config-standard', 'stylelint-config-recommended-vue', 'stylelint-config-html/astro'],
+  plugins: [
+    'stylelint-declaration-strict-value',
+    'stylelint-no-unsupported-browser-features',
+    '@double-great/stylelint-a11y',
+  ],
+  rules: {
+    'declaration-no-important': true,
+    'max-nesting-depth': 1,
+    'no-unknown-animations': true,
+    'no-unknown-custom-media': true,
+    'no-descending-specificity': true,
+    'selector-max-attribute': 2,
+    'selector-max-id': 1,
+    'selector-max-universal': 2,
+    'font-weight-notation': 'numeric',
+    'time-min-milliseconds': 10,
+    'a11y/no-outline-none': true,
+    'a11y/font-size-is-readable': true,
+    'a11y/line-height-is-vertical-rhythmed': true,
+    'a11y/no-obsolete-attribute': true,
+    'a11y/no-obsolete-element': true,
+    'a11y/no-spread-text': true,
+    'a11y/no-text-align-justify': true,
+    'import-notation': 'string',
+    'selector-class-pattern': [
+      '^(VP[A-Za-z]+|[a-z][a-z0-9]*(-[a-z0-9]+)*(--[a-z0-9]+(-[a-z0-9]+)*)?)$',
+      { message: "Use kebab-case, with -- before a variant; VP* are VitePress' own names." },
+    ],
+    'property-no-vendor-prefix': true,
+    'value-no-vendor-prefix': true,
+    'color-no-hex': true,
+    'color-named': 'never',
+    'function-disallowed-list': ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch'],
+    'scale-unlimited/declaration-strict-value': [
+      tokenProps,
+      { ignoreValues: neutralValues, expandShorthand: true, recurseLonghand: true, disableFix: true },
+    ],
+    'unit-disallowed-list': [
+      [
+        'px',
+        'rem',
+        'em',
+        'ch',
+        'ex',
+        'vh',
+        'vw',
+        'dvh',
+        'svh',
+        'lvh',
+        'vmin',
+        'vmax',
+        'pt',
+        'pc',
+        'cm',
+        'mm',
+        'in',
+        'q',
+      ],
+      { ignoreMediaFeatureNames: { px: ['min-width', 'max-width', 'width', 'height'] } },
+    ],
+    'declaration-property-value-disallowed-list': { '/^(transition|animation)$/': [String.raw`/\b\d*\.?\d+m?s\b/`] },
+    'declaration-property-unit-allowed-list': {
+      'font-size': ['rem', 'em', '%'],
+      'letter-spacing': ['em'],
+      'line-height': ['px'],
+    },
+    'plugin/no-unsupported-browser-features': [
+      true,
+      {
+        severity: 'error',
+        // Exception: content-visibility is a rendering optimisation for the catalog cards;
+        // Safari 17 ignores it and simply renders every card.
+        ignore: [
+          'css-content-visibility',
+          'css-touch-action',
+          'text-decoration',
+          'css-clip-path',
+          'css-display-contents',
+          'multicolumn',
+          'intrinsic-width',
+        ],
+        ignorePartialSupport: false,
+      },
+    ],
+  },
+  overrides: [
+    {
+      files: ['src/components/**/*.css'],
+      rules: { 'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['deep'] }] },
+    },
+    {
+      files: ['src/**/*.astro'],
+      rules: { 'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }] },
+    },
+    {
+      files: ['src/styles/tokens.css'],
+      rules: {
+        'color-no-hex': null,
+        'color-named': null,
+        'function-disallowed-list': null,
+        'scale-unlimited/declaration-strict-value': null,
+        'declaration-property-value-disallowed-list': null,
+        'unit-disallowed-list': null,
+      },
+    },
+  ],
+}
+
+export default config

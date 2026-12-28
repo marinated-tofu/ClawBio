@@ -1,0 +1,18 @@
+# ClawBio's own documents and notebooks: read on GitHub too, edited there.
+/*.md
+/*.mdx
+!/index.mdx
+/*.ipynb
+# The two slide decks stay as they were written: in MDX, a line of its own is a paragraph.
+/home/workshop-slides
+/home/workshop-gwas-slides
+talks
+archive
+node_modules
+package-lock.json
+redirects-dist
+.output
+# Slide decks, data and images ported as-is from docs.clawbio.ai: served, not edited.
+public
+# Browser-audit reports and screenshots (checks/*.ts).
+.cache
