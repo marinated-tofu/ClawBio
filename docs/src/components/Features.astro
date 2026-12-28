@@ -38,6 +38,7 @@ const columns = ['', 'one', 'two', 'three'][length] ?? (length % 3 === 0 ? 'six'
     margin: var(--cb-space-16) 0;
     padding: 0;
     list-style: none;
+    container-type: inline-size;
   }
 
   .features li {
@@ -97,19 +98,20 @@ const columns = ['', 'one', 'two', 'three'][length] ?? (length % 3 === 0 ? 'six'
     line-height: var(--cb-leading-relaxed);
   }
 
-  @media (width >= 680px) {
+  /* By the room that the cards have, not the window: a sidebar can take a third of it. */
+  @container (width >= 480px) {
     :is(.two, .four, .six) li {
       width: calc(50% - var(--cb-space-8));
     }
   }
 
-  @media (width >= 768px) {
+  @container (width >= 600px) {
     :is(.three, .six) li {
       width: calc((100% - 2 * var(--cb-space-16)) / 3);
     }
   }
 
-  @media (width >= 960px) {
+  @container (width >= 880px) {
     .four li {
       width: calc((100% - 3 * var(--cb-space-16)) / 4);
     }

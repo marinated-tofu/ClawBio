@@ -45,8 +45,8 @@ const heading = (section && named.find(({ level }) => level === 1)?.name) ?? tit
       Skip to content
     </a>
     <TopBar address={address} />
-    {section && <PageBar outline={outline} />}
     <div class="frame">
+      {section && <PageBar outline={outline} />}
       {section && <Sidebar address={address} section={section} />}
       <main id="content" tabindex="-1">
         <div class:list={['text', { prose: frame !== 'bare' }]} data-pagefind-body={search ? '' : undefined}>
@@ -131,8 +131,21 @@ const heading = (section && named.find(({ level }) => level === 1)?.name) ?? tit
     .sided .frame {
       display: grid;
       grid-template-columns: var(--cb-sidebar-width) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
       max-width: var(--cb-page-max);
       margin: 0 auto;
+    }
+
+    .sided .frame > :global(*) {
+      grid-row: 2;
+    }
+
+    .sided .frame > :global(.page-bar) {
+      grid-area: 1 / 2 / auto / -1;
+    }
+
+    .sided .frame > :global(.sidebar) {
+      grid-area: 1 / 1 / span 2;
     }
 
     .sided main {

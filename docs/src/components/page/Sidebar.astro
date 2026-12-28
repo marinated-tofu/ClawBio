@@ -151,9 +151,9 @@ const script = `<script>(${restoreSidebar.toString()})()</script>`
   @media (width >= 960px) {
     .sidebar nav {
       position: sticky;
-      top: var(--bars);
+      top: var(--cb-nav-height);
       overflow: hidden auto;
-      max-height: calc(var(--cb-viewport-height) - var(--bars));
+      max-height: calc(var(--cb-viewport-height) - var(--cb-nav-height));
       overscroll-behavior: contain;
     }
   }

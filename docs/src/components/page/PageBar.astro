@@ -110,7 +110,7 @@ const { outline } = Astro.props
     }
 
     details {
-      margin-inline-start: var(--cb-sidebar-width);
+      margin-inline-start: 0;
     }
 
     summary {
@@ -118,7 +118,7 @@ const { outline } = Astro.props
     }
 
     .list {
-      inset-inline: calc(var(--cb-sidebar-width) + var(--cb-space-32)) auto;
+      inset-inline: var(--cb-space-32) auto;
       width: var(--cb-graph-card);
     }
   }
