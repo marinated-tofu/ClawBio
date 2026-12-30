@@ -18,11 +18,11 @@ Try one immediately, without your own files.
 
 ## Reproducing bioinformatics analyses is broken
 
-Researchers re-ran the code behind published biomedical papers. Only 4 in 100 gave the same results.
+Researchers tried to re-run the code behind published biomedical papers. Only 6 in 100 notebooks gave the same results.
 
-Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigascience/giad113). It tested 22,578 Jupyter notebooks from biomedical papers, shown here per 100 and rounded.
+Source: [Samuel and Mietchen, GigaScience, 2024](https://doi.org/10.1093/gigascience/giad113). It tried to re-run the 15,817 Python notebooks that listed the software they need, shown here per 100 and rounded.
 
-## With ClawBio, results are reproducible
+## Run PharmGx Reporter twice, get the same answers
 
 A drug warning should be the same every time. We checked one person's DNA against {replay.total} drugs, twice. All {replay.same} matched.
 

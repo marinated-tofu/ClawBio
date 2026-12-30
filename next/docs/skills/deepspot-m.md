@@ -247,7 +247,7 @@ from a `--demo` run has to be able to say that no model was ever loaded.
 
 **Licensing and access**, stated plainly because it decides whether you may use this:
 - This skill's own wrapper code is MIT. That grants nothing over the weights; the fields below are the ones that restrict you.
-- Upstream code is [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Non-commercial use only. You install `deepspotm` yourself and accept that directly; nothing from upstream is vendored here.
+- Upstream code is [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/). Non-commercial use only. You install `deepspotm` yourself and accept that directly; nothing from upstream is vendored here.
 - Model weights are CC-BY-NC-SA-4.0. Non-commercial, ShareAlike, with attribution.
 - **The NonCommercial term covers the outputs too.** Upstream's `WEIGHTS_LICENSE.md` applies it to "the weights or their outputs", so the numbers this skill writes are themselves non-commercial and require attribution. Real runs stamp that on `report.md` and `result.json`; demo runs do not, because fixture values never touched the weights.
 - ShareAlike bites if you fine-tune: derived weights must be redistributed under CC-BY-NC-SA-4.0. This skill only runs inference, so it does not trigger that.

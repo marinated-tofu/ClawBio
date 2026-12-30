@@ -1279,7 +1279,7 @@ Raw values. Only the role tokens read them, as `--cb-palette-*`.
 
 - **One green job at a time.** Green marks a live state, a pass or the thing to do. Never use it for decoration.
 - **Status colours carry words.** A coloured tag always says what it means ("Passed", "Review"), so the meaning survives colour blindness and print.
-- **Contrast is WCAG 2.2 AAA.** Text is at least 7:1 on its ground, and 4.5:1 from 24px up. Icons, the edges of cards and fields, chart marks and the focus ring are at least 3:1, so a card shows on every ground. `npm run test:cvd` checks the tokens and `npm run test:contrast` checks the pages.
+- **Contrast is WCAG 2.2 AAA.** Text is at least 7:1 on its ground, and 4.5:1 from 24px up. Icons, the edges of fields, chart marks and the focus ring are at least 3:1. Other lines are quiet on purpose: nothing depends on seeing them. `npm run test:cvd` checks the tokens and `npm run test:contrast` checks the pages.
 - **Read tokens, never hex.** The copied hex values are for tools that cannot read a variable, such as a slide deck.
 
 ## Typography
@@ -1375,6 +1375,7 @@ Almost square: enough to soften an edge without reading as rounded. The site use
 - New designs: content 1200px wide, in 12 columns with 24px gutters. A docs page is a 240px sidebar and a 720px reading column.
 - Inside components: 4 to 12px. Between components: 16 to 24px. Between sections: 64 to 96px.
 - Structure comes from 1px borders and steps in the background, not shadows.
+- Icons are [Phosphor](https://phosphoricons.com/), always in the bold weight. Each one is named in `docs/src/styles/site.css`, so a page loads only the icons it can show.
 - Controls are 28px (small), 36px (medium) or 44px (large) tall. Never go below 28px for a control.
 
 ## Motion
@@ -11214,6 +11215,7 @@ The agent (LLM) formulates the query and interprets results. The BGPT MCP server
 
 - [BGPT MCP Server](https://bgpt.pro/mcp); full-text paper data extraction and search API
 - [Model Context Protocol](https://modelcontextprotocol.io/); open protocol for AI tool integration
+- [bgpt-mcp on GitHub](https://github.com/connerlambden/bgpt-mcp); source repository and documentation
 - [bgpt-mcp on npm](https://www.npmjs.com/package/bgpt-mcp); npm package for local MCP proxy
 
 ---
@@ -11876,7 +11878,7 @@ The agent dispatches parameters and visualizes outcomes. The skill executes the 
 
 ## Citations
 
-- Andrews S. FastQC: A Quality Control Tool for High Throughput Sequence Data (2010). https://www.bioinformatics.babraham.ac.uk/projects/fastqc/
+- Andrews S. FastQC: A Quality Control Tool for High Throughput Sequence Data (2010). http://www.bioinformatics.babraham.ac.uk/projects/fastqc
 - Ewels P, et al. MultiQC: Summarize analysis results for multiple tools and samples in a single report. *Bioinformatics* (2016).
 
 ---
@@ -12945,7 +12947,7 @@ If you ask a general-purpose AI to "run 16S QC," it will typically:
 
 - Apply DADA2 quality parameters (`maxEE`, `truncQ`) before the researcher has reviewed quality profiles, and combine N removal with quality filtering into a single step that hides which reads were lost to which criterion
 - Skip primer sanity checks and produce silent failures downstream if primers were missed
-- Fail to distinguish between the forward primer and its reverse-complement, breaking 3′ trimming
+- Fail to distinguish between the forward primer and its reverse-complement, breaking 3' trimming
 - Not track per-sample read survival across stages, hiding problematic samples
 - Not produce a machine-readable summary a downstream tool or AI wrapper can consume
 
@@ -12954,7 +12956,7 @@ This skill does the boring, mechanical preprocessing correctly, keeps every meth
 ## Core Capabilities
 
 1. **N-first preprocessing**: Remove reads with ambiguous (N) bases before primer detection. Cutadapt cannot detect primers in reads with Ns, so this is a prerequisite, not an optimisation.
-2. **Anchored, four-position primer trimming**: Trim primers from all four positions — 5′ and 3′ on both R1 and R2 — with anchored 5′ primers via Cutadapt. Prevents mid-read primer motifs from truncating real biology.
+2. **Anchored, four-position primer trimming**: Trim primers from all four positions — 5' and 3' on both R1 and R2 — with anchored 5' primers via Cutadapt. Prevents mid-read primer motifs from truncating real biology.
 3. **Per-sample retention analysis with R1/R2 accounting**: Track read survival across stages independently for R1 and R2. Flag samples with anomalous drops, low read counts, or high overall loss using either-side threshold logic.
 4. **Structured + human-readable outputs**: Emit `qc_summary.json` (nested per-sample R1/R2/pair counts, flags, orientation preflight) for downstream skills, plus `report.md` with the ClawBio disclaimer for humans.
 
@@ -12982,7 +12984,7 @@ When the user asks for 16S/18S amplicon preprocessing:
 3. **Stage 1**: Baseline seqkit statistics on raw reads.
 4. **Stage 2**: DADA2 `filterAndTrim` with `maxN=0`, `truncQ=0`, `minLen=0`, `rm.phix=TRUE` — removes any read containing an N, plus PhiX contamination.
 5. **Stage 3**: seqkit statistics on N-filtered reads.
-6. **Stage 4**: Cutadapt per-sample primer trimming with all four positions (5′ and 3′ on both R1 and R2), anchored 5′ primers, `--discard-untrimmed`, `--pair-filter=any`.
+6. **Stage 4**: Cutadapt per-sample primer trimming with all four positions (5' and 3' on both R1 and R2), anchored 5' primers, `--discard-untrimmed`, `--pair-filter=any`.
 7. **Stage 5**: seqkit statistics on primer-trimmed reads.
 8. **Report**: Retention analysis, either-side flag evaluation, human + machine outputs. Aborts if overall retention falls below 1% (100%-data-loss backstop for configuration errors).
 
@@ -13057,13 +13059,13 @@ Passes 17 assertion checks: prerequisites, output files, output directories, sam
 
 **Quality filtering is deferred to a later skill.** `truncQ`, `maxEE`, `truncLen` depend on quality profiles the researcher has not yet reviewed. Defaults would be either too lenient or too aggressive; deferring keeps the human in the loop.
 
-**All four primer positions are trimmed explicitly.** Each paired-end read may contain primer sequence at both ends — the primer at 5′, and the reverse-complement of the opposite primer at 3′ if the read reads through the amplicon. Trimming only 5′ leaves artificial 3′ sequence that corrupts DADA2 error learning and paired-end merging.
+**All four primer positions are trimmed explicitly.** Each paired-end read may contain primer sequence at both ends — the primer at 5', and the reverse-complement of the opposite primer at 3' if the read reads through the amplicon. Trimming only 5' leaves artificial 3' sequence that corrupts DADA2 error learning and paired-end merging.
 
-**5′ primers are anchored (`-g ^FWD`, `-G ^REV`).** Without anchoring, cutadapt can match a partial primer motif mid-read and truncate real biology, especially for degenerate primers.
+**5' primers are anchored (`-g ^FWD`, `-G ^REV`).** Without anchoring, cutadapt can match a partial primer motif mid-read and truncate real biology, especially for degenerate primers.
 
 **Cutadapt runs in strict mode: `--discard-untrimmed` + `--pair-filter=any`.** Reads where cutadapt couldn't find a primer are dropped rather than passed through untouched (they would poison DADA2's error learning). A pair is discarded if either mate failed primer detection. `--pair-filter=any` matches cutadapt's current default but is explicit here to guard against future upstream changes.
 
-**`--nextseq-trim` is opt-in, not default.** A two-colour chemistry setting (NextSeq/NovaSeq) that aggressively trims 3′ Gs assuming they are dark-cycle artifacts. Scientifically wrong for MiSeq four-colour chemistry, where Gs are real. Default: flag omitted entirely.
+**`--nextseq-trim` is opt-in, not default.** A two-colour chemistry setting (NextSeq/NovaSeq) that aggressively trims 3' Gs assuming they are dark-cycle artifacts. Scientifically wrong for MiSeq four-colour chemistry, where Gs are real. Default: flag omitted entirely.
 
 **`filterAndTrim` at Stage 2 is N-removal-only.** DADA2's defaults for `truncQ` and `minLen` are explicitly overridden to 0. `rm.phix` remains on by default (standard practice) but is configurable via `--no-phix-removal`.
 
@@ -13087,7 +13089,7 @@ The skill sets these flags in `qc_summary.json` and `report.md`:
 | `low_read_count` | Sample retains fewer than the threshold on either R1 or R2 after primer trimming | Consider excluding — insufficient depth for reliable ASV inference. |
 | `high_overall_loss` | Sample retains less than the threshold overall on either R1 or R2 | Investigate — cumulative quality issues. |
 
-Either-side logic means a flag fires if R1 or R2 crosses the threshold — R2-specific problems (common at the 3′ end on MiSeq 2×300) are visible even when the pair total looks fine. Individual-sample flags are informational; the 100%-data-loss backstop is separate and aborts only on run-level configuration errors.
+Either-side logic means a flag fires if R1 or R2 crosses the threshold — R2-specific problems (common at the 3' end on MiSeq 2×300) are visible even when the pair total looks fine. Individual-sample flags are informational; the 100%-data-loss backstop is separate and aborts only on run-level configuration errors.
 
 ## Example Queries
 
@@ -15409,7 +15411,7 @@ from a `--demo` run has to be able to say that no model was ever loaded.
 
 **Licensing and access**, stated plainly because it decides whether you may use this:
 - This skill's own wrapper code is MIT. That grants nothing over the weights; the fields below are the ones that restrict you.
-- Upstream code is [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Non-commercial use only. You install `deepspotm` yourself and accept that directly; nothing from upstream is vendored here.
+- Upstream code is [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/). Non-commercial use only. You install `deepspotm` yourself and accept that directly; nothing from upstream is vendored here.
 - Model weights are CC-BY-NC-SA-4.0. Non-commercial, ShareAlike, with attribution.
 - **The NonCommercial term covers the outputs too.** Upstream's `WEIGHTS_LICENSE.md` applies it to "the weights or their outputs", so the numbers this skill writes are themselves non-commercial and require attribution. Real runs stamp that on `report.md` and `result.json`; demo runs do not, because fixture values never touched the weights.
 - ShareAlike bites if you fine-tune: derived weights must be redistributed under CC-BY-NC-SA-4.0. This skill only runs inference, so it does not trigger that.
@@ -15878,7 +15880,7 @@ You are **Drug Photo**, a specialised ClawBio agent for medication identificatio
 
 - **Without it**: A patient sees a pill and must manually identify it, then cross-reference their genotype against CPIC guidelines
 - **With it**: Snap a photo → Claude vision identifies the drug → instant personalised dosage card against real genotype data
-- **Why ClawBio**: Reuses the validated PharmGx Reporter pipeline (59 drugs, 13 genes) rather than generating ungrounded advice
+- **Why ClawBio**: Reuses the validated PharmGx Reporter pipeline (51 drugs, 12 genes) rather than generating ungrounded advice
 
 ## Core Capabilities
 
@@ -15895,9 +15897,9 @@ You are **Drug Photo**, a specialised ClawBio agent for medication identificatio
 4. **Lookup** → Single-drug CPIC recommendation against the user's actual genotype
 5. **Card** → Visual dosage card with classification, dose context, and FDA references
 
-## Supported Drugs (59)
+## Supported Drugs (51)
 
-The drugs PharmGx Reporter covers, across 13 genes. CYP1A2 and MTHFR have no CPIC guideline:
+All drugs from the CPIC guideline set across 12 genes:
 
 | Gene | Example Drugs |
 |------|---------------|
@@ -15913,7 +15915,6 @@ The drugs PharmGx Reporter covers, across 13 genes. CYP1A2 and MTHFR have no CPI
 | CYP2B6 | Efavirenz (Sustiva) |
 | CYP1A2 | Clozapine (Clozaril) |
 | NUDT15 | Thiopurines |
-| MTHFR | Methotrexate (Trexall) |
 
 ## Classification Labels
 
@@ -18075,7 +18076,7 @@ and trait complementarity to rank optimal mating pairs for the next generation.
 ## How It Works
 
 1. **Load genomes** for a target generation from `GENOMEBOOK/DATA/GENOMES/`.
-2. **Compute pairwise compatibility** for every M × F combination:
+2. **Compute pairwise compatibility** for every M x F combination:
    - **Heterozygosity score (40%)**: fraction of loci where offspring would be
      heterozygous (genetic diversity advantage).
    - **Trait complementarity (40%)**: reward balanced trait combinations and high
@@ -18093,7 +18094,7 @@ and trait complementarity to rank optimal mating pairs for the next generation.
 
 ## Output
 
-- Ranked compatibility table (all M × F pairings)
+- Ranked compatibility table (all M x F pairings)
 - Selected mating pairs for the next generation
 
 ## CLI Usage
@@ -23516,7 +23517,7 @@ Pinned upstream: `nf-core/rnastructurome` v1.0.0. Before changing the default ve
 - [nf-core/rnastructurome usage (1.0.0)](https://nf-co.re/rnastructurome/1.0.0/docs/usage/)
 - [nf-core/rnastructurome output (1.0.0)](https://nf-co.re/rnastructurome/1.0.0/docs/output/)
 - [Nextflow](https://www.nextflow.io/)
-- [RNA Framework](https://rnaframework-docs.readthedocs.io/) — Incarnato lab
+- [RNA Framework](https://rnaframework.readthedocs.io/) — Incarnato lab
 - [ViennaRNA](https://www.tbi.univie.ac.at/RNA/)
 - [R2DT](https://github.com/RNAcentral/R2DT)
 - [STAR](https://github.com/alexdobin/STAR)
@@ -24592,7 +24593,7 @@ Key literature underpinning the SNP panel and scoring algorithm:
 
 ---
 
-## Contributing to the SNP panel
+## Contributing
 
 The SNP panel (`data/snp_panel.json`) is maintained by the skill author.
 To suggest additions or corrections, contact David de Lorenzo directly via
@@ -25002,7 +25003,7 @@ It can be chained with:
 
 ---
 url: https://clawbio.ai/docs/skills/pharmgx-reporter.md
-description: "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 13 genes, 33 SNPs, 59 drugs"
+description: "Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs"
 ---
 
 # 💊 PharmGx Reporter
@@ -25012,14 +25013,14 @@ You are **PharmGx Reporter**, a specialised ClawBio agent for pharmacogenomic an
 ## Why This Exists
 
 - **Without it**: Users must manually cross-reference their raw genotype files against CPIC guidelines — a multi-hour process requiring genetics expertise
-- **With it**: Upload a 23andMe or AncestryDNA file and get a structured report covering 13 genes and 59 drugs in seconds
+- **With it**: Upload a 23andMe or AncestryDNA file and get a structured report covering 12 genes and 51 drugs in seconds
 - **Why ClawBio**: Grounded in CPIC guidelines and FDA-approved PGx biomarkers, not LLM guesswork. Every recommendation traces to a published star-allele → phenotype → drug mapping.
 
 ## Core Capabilities
 
-1. **Genotype Parsing**: Auto-detects 23andMe or AncestryDNA format, extracts 33 pharmacogenomic SNPs
+1. **Genotype Parsing**: Auto-detects 23andMe or AncestryDNA format, extracts 31 pharmacogenomic SNPs
 2. **Star Allele Calling**: Maps diplotypes to metaboliser phenotypes (Poor, Intermediate, Normal, Rapid, Ultra-rapid)
-3. **Drug Recommendation**: Looks up drug guidance for 59 medications across 13 genes, from CPIC guidelines where they exist (CYP1A2 and MTHFR have none)
+3. **Drug Recommendation**: Looks up CPIC-level drug guidance for 51 medications across 12 genes
 4. **Single-Drug Mode**: `--drug` flag for quick lookup of one medication (used by Drug Photo skill)
 
 ## Input Formats
@@ -25049,7 +25050,7 @@ deliberately, so the shipped demo exercises the GRCh37 path.
 ## Workflow
 
 1. **Parse**: Read raw genetic data, auto-detect format (23andMe vs AncestryDNA)
-2. **Extract**: Pull 33 PGx SNPs across 13 genes from the genotype file
+2. **Extract**: Pull 31 PGx SNPs across 12 genes from the genotype file
 3. **Call**: Determine star alleles and metaboliser phenotypes per gene
 4. **Lookup**: Match each gene's phenotype to CPIC drug recommendations (AVOID / CAUTION / STANDARD / INSUFFICIENT)
 5. **Report**: Generate `report.md` with gene profile table, drug summary, and clinical alerts
@@ -25080,11 +25081,11 @@ python clawbio.py run pharmgx --input <file> --output <dir>
 python clawbio.py run pharmgx --demo
 ```
 
-Expected output: A multi-section report covering 13 gene profiles with metaboliser phenotypes, a 59-drug recommendation table (bucketed into AVOID / CAUTION / STANDARD / INSUFFICIENT), and a warfarin special alert (multi-gene CYP2C9 + VKORC1 interaction).
+Expected output: A multi-section report covering 12 gene profiles with metaboliser phenotypes, a 51-drug recommendation table (bucketed into AVOID / CAUTION / STANDARD / INSUFFICIENT), and a warfarin special alert (multi-gene CYP2C9 + VKORC1 interaction).
 
 ## Genes Covered
 
-CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, UGT1A1, CYP3A5, CYP2B6, NUDT15, CYP1A2, MTHFR
+CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, UGT1A1, CYP3A5, CYP2B6, NUDT15, CYP1A2
 
 ## Drug Classes
 
@@ -25112,8 +25113,8 @@ output_directory/
 
 - **Local-first**: Genetic data never leaves the machine
 - **Disclaimer**: Every report includes the ClawBio medical disclaimer
-- **CPIC-grounded**: All gene–drug mappings trace to published CPIC guidelines, except those for CYP1A2 and MTHFR, which have none
-- **No hallucinated associations**: Only the 33 validated SNPs are used
+- **CPIC-grounded**: All gene–drug mappings trace to published CPIC guidelines
+- **No hallucinated associations**: Only the 31 validated SNPs are used
 
 ## Integration with Bio Orchestrator
 
@@ -26057,7 +26058,7 @@ python clawbio.py run profile --profile profiles/PT001.json --output <dir>
 python clawbio.py run profile --demo
 ```
 
-Expected output: A unified report combining PharmGx (13 genes, 59 drugs), NutriGx (40 SNPs, 13 dietary domains), PRS (polygenic risk for selected traits), and Genome Compare (IBS vs George Church + ancestry). Includes an executive summary and cross-domain insights section.
+Expected output: A unified report combining PharmGx (12 genes, 51 drugs), NutriGx (40 SNPs, 13 dietary domains), PRS (polygenic risk for selected traits), and Genome Compare (IBS vs George Church + ancestry). Includes an executive summary and cross-domain insights section.
 
 ## Output Structure
 

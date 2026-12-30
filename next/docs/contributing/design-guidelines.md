@@ -187,7 +187,7 @@ Raw values. Only the role tokens read them, as `--cb-palette-*`.
 
 - **One green job at a time.** Green marks a live state, a pass or the thing to do. Never use it for decoration.
 - **Status colours carry words.** A coloured tag always says what it means ("Passed", "Review"), so the meaning survives colour blindness and print.
-- **Contrast is WCAG 2.2 AAA.** Text is at least 7:1 on its ground, and 4.5:1 from 24px up. Icons, the edges of cards and fields, chart marks and the focus ring are at least 3:1, so a card shows on every ground. `npm run test:cvd` checks the tokens and `npm run test:contrast` checks the pages.
+- **Contrast is WCAG 2.2 AAA.** Text is at least 7:1 on its ground, and 4.5:1 from 24px up. Icons, the edges of fields, chart marks and the focus ring are at least 3:1. Other lines are quiet on purpose: nothing depends on seeing them. `npm run test:cvd` checks the tokens and `npm run test:contrast` checks the pages.
 - **Read tokens, never hex.** The copied hex values are for tools that cannot read a variable, such as a slide deck.
 
 ## Typography
@@ -283,6 +283,7 @@ Almost square: enough to soften an edge without reading as rounded. The site use
 - New designs: content 1200px wide, in 12 columns with 24px gutters. A docs page is a 240px sidebar and a 720px reading column.
 - Inside components: 4 to 12px. Between components: 16 to 24px. Between sections: 64 to 96px.
 - Structure comes from 1px borders and steps in the background, not shadows.
+- Icons are [Phosphor](https://phosphoricons.com/), always in the bold weight. Each one is named in `docs/src/styles/site.css`, so a page loads only the icons it can show.
 - Controls are 28px (small), 36px (medium) or 44px (large) tall. Never go below 28px for a control.
 
 ## Motion

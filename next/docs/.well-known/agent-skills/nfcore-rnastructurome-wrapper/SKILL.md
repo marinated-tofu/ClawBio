@@ -330,7 +330,7 @@ Pinned upstream: `nf-core/rnastructurome` v1.0.0. Before changing the default ve
 - [nf-core/rnastructurome usage (1.0.0)](https://nf-co.re/rnastructurome/1.0.0/docs/usage/)
 - [nf-core/rnastructurome output (1.0.0)](https://nf-co.re/rnastructurome/1.0.0/docs/output/)
 - [Nextflow](https://www.nextflow.io/)
-- [RNA Framework](https://rnaframework-docs.readthedocs.io/) — Incarnato lab
+- [RNA Framework](https://rnaframework.readthedocs.io/) — Incarnato lab
 - [ViennaRNA](https://www.tbi.univie.ac.at/RNA/)
 - [R2DT](https://github.com/RNAcentral/R2DT)
 - [STAR](https://github.com/alexdobin/STAR)

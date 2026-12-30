@@ -274,4 +274,5 @@ The agent (LLM) formulates the query and interprets results. The BGPT MCP server
 
 - [BGPT MCP Server](https://bgpt.pro/mcp); full-text paper data extraction and search API
 - [Model Context Protocol](https://modelcontextprotocol.io/); open protocol for AI tool integration
+- [bgpt-mcp on GitHub](https://github.com/connerlambden/bgpt-mcp); source repository and documentation
 - [bgpt-mcp on npm](https://www.npmjs.com/package/bgpt-mcp); npm package for local MCP proxy

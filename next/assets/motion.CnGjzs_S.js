@@ -1,0 +1,1 @@
+import{P as e,g as t}from"./runtime-core.esm-bundler.AF-zosTl.js";var n=e(!1),r=({pause:e,play:r})=>{let i=(n.value?r:e)??``;return t(`button`,{type:`button`,"data-pause":``,title:i,onClick:()=>{n.value=!n.value}},[t(`span`,{class:`visually-hidden`},i),t(`span`,{class:n.value?`vpi-play`:`vpi-pause`,"aria-hidden":`true`})])};r.props=[`pause`,`play`];export{n,r as t};

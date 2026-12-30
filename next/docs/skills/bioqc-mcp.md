@@ -147,5 +147,5 @@ The agent dispatches parameters and visualizes outcomes. The skill executes the 
 
 ## Citations
 
-- Andrews S. FastQC: A Quality Control Tool for High Throughput Sequence Data (2010). https://www.bioinformatics.babraham.ac.uk/projects/fastqc/
+- Andrews S. FastQC: A Quality Control Tool for High Throughput Sequence Data (2010). http://www.bioinformatics.babraham.ac.uk/projects/fastqc
 - Ewels P, et al. MultiQC: Summarize analysis results for multiple tools and samples in a single report. *Bioinformatics* (2016).
