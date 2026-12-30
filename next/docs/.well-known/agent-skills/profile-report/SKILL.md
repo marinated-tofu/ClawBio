@@ -113,7 +113,7 @@ python clawbio.py run profile --profile profiles/PT001.json --output <dir>
 python clawbio.py run profile --demo
 ```
 
-Expected output: A unified report combining PharmGx (12 genes, 51 drugs), NutriGx (40 SNPs, 13 dietary domains), PRS (polygenic risk for selected traits), and Genome Compare (IBS vs George Church + ancestry). Includes an executive summary and cross-domain insights section.
+Expected output: A unified report combining PharmGx (13 genes, 59 drugs), NutriGx (40 SNPs, 13 dietary domains), PRS (polygenic risk for selected traits), and Genome Compare (IBS vs George Church + ancestry). Includes an executive summary and cross-domain insights section.
 
 ## Output Structure
 
