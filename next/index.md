@@ -72,10 +72,10 @@ Other editors: copy or symlink the skill folders you need into `~/.agents/skills
 
 <!-- markdownlint-disable MD041 -- included under the page's own heading -->
 
-<!-- The opening lines of one skill's files, read from skills/pharmgx-reporter/ at build time, and of what
+<!-- Some lines of one skill's files, read from skills/pharmgx-reporter/ at build time, and of what
 `clawbio run pharmgx --demo` wrote on 22 December 2026 (the bundled demo data, no patient). -->
 
-```yaml file=skills/pharmgx-reporter/SKILL.md lines=16
+```md file=skills/pharmgx-reporter/SKILL.md lines=16 from="## Input Formats"
 
 ```
 

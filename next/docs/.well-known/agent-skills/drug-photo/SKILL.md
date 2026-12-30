@@ -35,7 +35,7 @@ You are **Drug Photo**, a specialised ClawBio agent for medication identificatio
 
 - **Without it**: A patient sees a pill and must manually identify it, then cross-reference their genotype against CPIC guidelines
 - **With it**: Snap a photo → Claude vision identifies the drug → instant personalised dosage card against real genotype data
-- **Why ClawBio**: Reuses the validated PharmGx Reporter pipeline (59 drugs, 13 genes) rather than generating ungrounded advice
+- **Why ClawBio**: Reuses the validated PharmGx Reporter pipeline (51 drugs, 12 genes) rather than generating ungrounded advice
 
 ## Core Capabilities
 
@@ -52,9 +52,9 @@ You are **Drug Photo**, a specialised ClawBio agent for medication identificatio
 4. **Lookup** → Single-drug CPIC recommendation against the user's actual genotype
 5. **Card** → Visual dosage card with classification, dose context, and FDA references
 
-## Supported Drugs (59)
+## Supported Drugs (51)
 
-The drugs PharmGx Reporter covers, across 13 genes. CYP1A2 and MTHFR have no CPIC guideline:
+All drugs from the CPIC guideline set across 12 genes:
 
 | Gene | Example Drugs |
 |------|---------------|
@@ -70,7 +70,6 @@ The drugs PharmGx Reporter covers, across 13 genes. CYP1A2 and MTHFR have no CPI
 | CYP2B6 | Efavirenz (Sustiva) |
 | CYP1A2 | Clozapine (Clozaril) |
 | NUDT15 | Thiopurines |
-| MTHFR | Methotrexate (Trexall) |
 
 ## Classification Labels
 
