@@ -24,12 +24,16 @@ unaffected. This page is about ClawBio's own server only.
 
 ## Migrate
 
+**Claude Code**
+
 Install the plugin. It ships the skills themselves, not a remote-call shim:
 
 ```text
 /plugin marketplace add ClawBio/ClawBio
 /plugin install clawbio
 ```
+
+**Cursor, VS Code, Codex, Zed, other Agent Skills readers**
 
 All four read `~/.agents/skills/` (and a project's `.agents/skills/`). Copy or
 symlink the skill folders you need there. Each folder is self-contained: `SKILL.md`,
@@ -40,6 +44,8 @@ git clone https://github.com/ClawBio/ClawBio
 mkdir -p ~/.agents/skills
 cp -r ClawBio/skills/pharmgx-reporter ClawBio/skills/clinical-variant-reporter ~/.agents/skills/
 ```
+
+**Any framework, any language**
 
 Use the CLI or the Python API. Both return the same structured result and
 reproducibility bundle the MCP tools returned.
@@ -85,6 +91,8 @@ clawbio mcp
 
 The same three lines work across clients; only the file location differs.
 
+**Cursor**
+
 `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (per project):
 
 ```json
@@ -97,6 +105,8 @@ The same three lines work across clients; only the file location differs.
   }
 }
 ```
+
+**Claude Desktop**
 
 `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS,
 `%APPDATA%\Claude\claude_desktop_config.json` on Windows:
@@ -112,6 +122,8 @@ The same three lines work across clients; only the file location differs.
 }
 ```
 
+**VS Code**
+
 `.vscode/mcp.json` in your workspace:
 
 ```json
@@ -125,6 +137,8 @@ The same three lines work across clients; only the file location differs.
   }
 }
 ```
+
+**Zed**
 
 `settings.json`:
 

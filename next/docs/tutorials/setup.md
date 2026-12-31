@@ -29,6 +29,8 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
 
 ## Tutorial video
 
+**Desktop app**
+
 1. **Download the Claude app**
 
    Go to [claude.com/download](https://claude.com/download) and download the app for your computer. It needs a paid Claude plan: Pro, Max, Team or Enterprise.
@@ -56,6 +58,8 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
 6. **Approve the install**
 
    Claude asks before it installs anything. Read it, then click Allow. When it finishes, ClawBio is ready to use.
+
+**Mac terminal**
 
 1. **Open Terminal**
 
@@ -98,6 +102,8 @@ Your prompts and any file the agent reads go to the provider. Paid consumer plan
 6. **Approve the install**
 
    Claude asks before it installs anything. Press <kbd>1</kbd> (Yes). When it finishes, ClawBio is ready to use.
+
+**Windows terminal**
 
 1. **Open PowerShell**
 
@@ -160,6 +166,8 @@ Free Claude and free ChatGPT plans do not include the agent. If you are a studen
 
 You need a terminal for one or two commands. On a Mac press <kbd>Cmd</kbd>+<kbd>Space</kbd>, type **Terminal**, press <kbd>Enter</kbd>. On Windows press the Windows key, type **PowerShell**, press <kbd>Enter</kbd> (your prompt starts with `PS C:\`). On Linux press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>.
 
+**Claude Code**
+
 On **Mac, Linux or WSL**:
 
 ```bash
@@ -184,6 +192,8 @@ Prefer not to use a terminal at all? The [Claude Code desktop app](https://claud
 
 Requirements: macOS 13+, Windows 10 or later, or Ubuntu 20.04+; 4 GB RAM; an internet connection. Official docs: [code.claude.com/docs](https://code.claude.com/docs/en/setup).
 
+**Codex**
+
 On **Mac, Linux or WSL**:
 
 ```bash
@@ -204,6 +214,8 @@ codex --version
 
 Official docs: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs/codex/cli).
 
+**GitHub Copilot**
+
 1. If you are a student, get Copilot Pro free through [GitHub Education](https://education.github.com); the [step-by-step guide](/docs/tutorials/github-education) covers it.
 2. Install [VS Code](https://code.visualstudio.com/).
 3. In VS Code open **Extensions** (left sidebar), search **GitHub Copilot**, click **Install**.
@@ -213,6 +225,8 @@ Official docs: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs
 
 There is no terminal command to install; the extension is the agent.
 
+**OpenCode**
+
 Download the app from [opencode.ai](https://opencode.ai/), then add a provider. OpenRouter gives one key for many models, including free ones. Follow the app's own setup screen; the rest of this page applies unchanged.
 
 ---
@@ -221,17 +235,23 @@ Download the app from [opencode.ai](https://opencode.ai/), then add a provider. 
 
 Agents work inside one folder at a time. Make an empty one and start the agent in it. The first start opens your browser to sign in.
 
+**Claude Code**
+
 ```bash
 mkdir clawbio-lab
 cd clawbio-lab
 claude
 ```
 
+**Codex**
+
 ```bash
 mkdir clawbio-lab
 cd clawbio-lab
 codex
 ```
+
+**Copilot**
 
 In VS Code choose **File, Open Folder**, create a folder called `clawbio-lab`, open it, then open the Copilot Chat panel.
 
@@ -253,6 +273,8 @@ Once ClawBio is installed, any agent can run every skill through the `clawbio` c
 ## Use it day to day
 
 Work inside **Claude Code** with plain-English requests, or on the **command line** and in Python. [Using ClawBio](/docs/usage) has every command.
+
+**In Claude Code**
 
 1. **Install the plugin**
 
@@ -302,6 +324,8 @@ Work inside **Claude Code** with plain-English requests, or on the **command lin
    > **Why this step**
    >
    > Reports are for research and education. Treat them as a starting point for a conversation with a clinician or pharmacist, not as a diagnosis.
+
+**Command line**
 
 1. **Try more demos**
 

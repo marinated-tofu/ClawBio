@@ -1,0 +1,1 @@
+var e=e=>e.startsWith(`/`)&&!e.startsWith(`//`)?`/ClawBio/next/`.replace(/\/$/u,``)+e:e,t=` (opens in a new tab)`,n=e=>/^https?:|^\/workshop-(?:gwas-)?slides\//u.test(e),r=t=>({href:e(t),...n(t)?{target:`_blank`,rel:`noopener`}:{}}),i=e=>n(e)?t:``;export{e as i,r as n,i as r,t};
