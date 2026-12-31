@@ -1,1 +1,0 @@
-import{F as e}from"./runtime-core.esm-bundler.AF-zosTl.js";var t=[`green`,`amber`,`rose`,`blue`,`violet`,`orange`],n=e();export{n,t};

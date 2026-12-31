@@ -46,12 +46,11 @@ Integrate directly with the CLI:
 
 ```python
 import subprocess
-import json
 
 def run_skill(skill_name, input_path, output_dir):
     """Execute a ClawBio skill and return the output path."""
     result = subprocess.run(
-        ["python", f"skills/{skill_name}/{skill_name}.py",
+        ["clawbio", "run", skill_name,
          "--input", input_path,
          "--output", output_dir],
         capture_output=True, text=True
@@ -61,20 +60,18 @@ def run_skill(skill_name, input_path, output_dir):
     return output_dir
 ```
 
-## Registry API
+## Skill catalogue
 
-The skill registry provides metadata for discovery:
+`skills/catalog.json` lists every skill with its description, tags and demo command:
 
 ```python
-from clawbio import registry
+import json
+from pathlib import Path
 
-# List all available skills
-skills = registry.list_skills()
+catalog = json.loads(Path("skills/catalog.json").read_text())
 
-# Get skill metadata (parsed from SKILL.md frontmatter)
-meta = registry.get_skill("pharmgx-reporter")
-print(meta["inputs"])   # Expected input formats
-print(meta["outputs"])  # What the skill produces
+for skill in catalog["skills"]:
+    print(skill["name"], skill["description"])
 ```
 
 ## Testing Your Integration

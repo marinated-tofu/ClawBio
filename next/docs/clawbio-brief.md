@@ -1,6 +1,6 @@
 ---
 url: https://clawbio.ai/docs/clawbio-brief.md
-description: "import Diagram from './src/diagrams/how-clawbio-works.svg'"
+description: "Use this brief to explain ClawBio to collaborators, researchers, workshop organisers, and funders. It can also serve as a quick orientation document for AI agents working from the repository docs."
 ---
 
 # ClawBio Brief
@@ -54,11 +54,6 @@ reproducibility as core constraints.
 
 In the repository, routing (when used) is handled by the **Bio Orchestrator** skill (`skills/bio-orchestrator/`), which looks at file types, table headers, keywords, and explicit user choices. Direct CLI/API calls can bypass routing entirely by naming a skill explicitly.
 
-<figure class="diagram" aria-label="Diagram. Its Mermaid source text is in the details below.">
-
-<details>
-<summary>Diagram source (Mermaid)</summary>
-
 ```mermaid
 flowchart TD
     request["User request or input file"]
@@ -76,10 +71,6 @@ flowchart TD
     analysed -->|"Specialist skill writes its outputs"| artifacts
 ```
 
-</details>
-
-</figure>
-
 The diagram separates **selection** from **execution**. Bio Orchestrator first detects what kind of input or request it has received, then selects a suitable skill from the available registry. A user can override that suggestion by naming a skill directly through the CLI or API. `clawbio.py` then validates and launches the selected skill. The specialist skill performs the scientific work and is responsible for writing the report, tables, figures, and structured `result.json`. Where supported, reproducibility artifacts include `commands.sh`, `environment.yml`, and checksums. The structured `result.json` fields are summarised in [docs/architecture.md](architecture.md#structured-next-steps).
 
 Some skills use shared helper code for standardised metadata, disclaimers, checksums, or replay commands, but that is an implementation detail for developers rather than a separate agent role.
@@ -91,15 +82,15 @@ The current public skill inventory in `README.md` spans personal genomics, popul
 | Skill | Status | Description |
 |-------|--------|-------------|
 | Bio Orchestrator | **MVP** | Routes requests to the right skill automatically |
-| PharmGx Reporter | **MVP** | 13 genes and 59 drugs from consumer genetic data, with CPIC guidelines where they exist |
+| PharmGx Reporter | **MVP** | 12 genes, 51 drugs, CPIC guidelines from consumer genetic data |
 | Drug Photo | **MVP** | Snap a medication photo to a personalised dosage card from genotype |
 | ClinPGx | **MVP** | Gene-drug lookup from ClinPGx, PharmGKB, CPIC, and FDA drug labels |
-| GWAS Lookup | **MVP** | Federated variant query across 8 genomic databases |
+| GWAS Lookup | **MVP** | Federated variant query across 9 genomic databases |
 | GWAS PRS | **MVP** | Polygenic risk scores from the PGS Catalog for 6+ traits |
 | Profile Report | **MVP** | Unified personal genomic report: PGx + ancestry + PRS + nutrigenomics |
 | UKB Navigator | **MVP** | Semantic search across the UK Biobank schema |
 | Equity Scorer | **MVP** | HEIM diversity metrics from VCF or ancestry CSV |
-| NutriGx Advisor | **MVP** | Personalised nutrigenomics across 12 dietary domains |
+| NutriGx Advisor | **MVP** | Personalised nutrigenomics across 13 dietary domains |
 | Metagenomics Profiler | **MVP** | Kraken2 / RGI / HUMAnN3 taxonomy, resistome, and functional profiles |
 | Ancestry PCA | **MVP** | PCA vs SGDP with confidence ellipses |
 | Semantic Similarity | **MVP** | Semantic Isolation Index from 13.1M PubMed abstracts |

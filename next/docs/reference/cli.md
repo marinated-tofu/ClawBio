@@ -10,15 +10,18 @@ Every ClawBio skill with a Python implementation is invocable via the command li
 ## ClawBio CLI Tools
 
 ```bash
-# Scaffold a new skill
-clawbio init <skill-name>
+# List the skills
+clawbio list
 
-# Validate a skill against the SKILL.md schema
-clawbio validate skills/<skill-name>/
+# Run a skill, with its demo data or your own file
+clawbio run pharmgx --demo
+clawbio run pharmgx --input <patient_file> --output <report_dir>
 
-# Publish a skill to the registry
-clawbio publish skills/<skill-name>/
+# Create a patient profile from genetic data
+clawbio upload --input <patient_file>
 ```
+
+To write a skill of your own, see [Author a skill](/docs/contributing/author-journey).
 
 ## Skill Commands
 

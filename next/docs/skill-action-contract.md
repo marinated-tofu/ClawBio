@@ -1,6 +1,6 @@
 ---
 url: https://clawbio.ai/docs/skill-action-contract.md
-description: "import Diagram from './src/diagrams/skill-actions.svg'"
+description: "ClawBio skills usually end by writing a report. The structured action contract lets a skill also say what can sensibly happen next."
 ---
 
 # Skill Action Contract
@@ -527,11 +527,6 @@ For a concrete implementation, see:
 
 ## Flow
 
-<figure class="diagram" aria-label="Diagram. Its Mermaid source text is in the details below.">
-
-<details>
-<summary>Diagram source (Mermaid)</summary>
-
 ```mermaid
 flowchart LR
     A["Skill run"] --> B["result.json"]
@@ -544,10 +539,6 @@ flowchart LR
     H -->|valid| I["Follow-up result"]
     H -->|stale or mismatched| J["Expired result"]
 ```
-
-</details>
-
-</figure>
 
 ## Authoring Checklist
 

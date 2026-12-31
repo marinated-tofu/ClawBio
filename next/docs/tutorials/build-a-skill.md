@@ -37,39 +37,42 @@ Pick a name for your skill. Skill names are lowercase with hyphens:
 %%writefile skills/my-awesome-skill/SKILL.md
 ---
 name: my-awesome-skill
-version: 0.1.0
-author: Your Name <you@example.com>
-domain: genomics
 description: One-line description of what this skill does
 license: MIT
-
-inputs:
-  - name: input_file
-    type: file
-    format: [vcf, csv, tsv, txt]
-    description: Input data file
-    required: true
-
-outputs:
-  - name: report
-    type: file
-    format: md
-    description: Analysis report
-
-dependencies:
-  python: ">=3.11"
-  packages:
-    - pandas>=2.0
-    - numpy>=1.24
-
-tags: [genomics, variants, your-tags-here]
-
-demo_data:
-  - path: demo_input.txt
-    description: Synthetic test data with 50 variants
-
-endpoints:
-  cli: python skills/my-awesome-skill/my_skill.py --input {input_file} --output {output_dir}
+metadata:
+  version: 0.1.0
+  author: Your Name <you@example.com>
+  domain: genomics
+  tags:
+    - genomics
+    - variants
+    - your-tags-here
+  inputs:
+    - name: input_file
+      type: file
+      format:
+        - vcf
+        - csv
+        - tsv
+        - txt
+      description: Input data file
+      required: true
+  outputs:
+    - name: report
+      type: file
+      format:
+        - md
+      description: Analysis report
+  dependencies:
+    python: ">=3.12"
+    packages:
+      - pandas>=2.0
+      - numpy>=1.24
+  demo_data:
+    - path: demo_input.txt
+      description: Synthetic test data with 3 variants
+  endpoints:
+    cli: python skills/my-awesome-skill/my_skill.py --input {input_file} --output {output_dir}
 ---
 
 ## Domain Decisions
@@ -102,10 +105,10 @@ Create a small synthetic dataset so anyone can test your skill:
 %%writefile skills/my-awesome-skill/demo_input.txt
 # Synthetic demo data for my-awesome-skill
 # This is NOT real patient data
-rsid chromosome position genotype
-rs1234567 1 12345678 AG
-rs2345678 2 23456789 CC
-rs3456789 3 34567890 TT
+rsid	chromosome	position	genotype
+rs1234567	1	12345678	AG
+rs2345678	2	23456789	CC
+rs3456789	3	34567890	TT
 ```
 
 Never commit real patient data. Generate synthetic variants that exercise
@@ -173,23 +176,11 @@ Check the output:
 
 ## 7. Validate Your SKILL.md
 
-Check that the SKILL.md parses correctly:
+Check that the SKILL.md follows the [Agent Skills](https://agentskills.io) format, as the checks on a pull request do:
 
 ```python
-import yaml
-from pathlib import Path
-
-skill_path = Path('skills/my-awesome-skill/SKILL.md')
-text = skill_path.read_text()
-front = text.split('---')[1]
-meta = yaml.safe_load(front)
-
-required = ['name', 'version', 'author', 'domain', 'description', 'inputs', 'outputs']
-missing = [f for f in required if f not in meta]
-if missing:
-    print(f'Missing fields: {missing}')
-else:
-    print(f'SKILL.md valid: {meta["name"]} v{meta["version"]}')
+!pip install -q skills-ref
+!agentskills validate skills/my-awesome-skill
 ```
 
 ## 8. Submit Your Skill
@@ -311,39 +302,42 @@ Fill in the metadata block at the top:
 ```yaml
 ---
 name: my-awesome-skill
-version: 0.1.0
-author: Your Name <you@example.com>
-domain: genomics # or: pharmacogenomics, clinical, population-genetics, multi-omics
 description: One-line description of what this skill does
 license: MIT
-
-inputs:
-  - name: input_file
-    type: file
-    format: [vcf, csv, tsv, txt]
-    description: Input data file
-    required: true
-
-outputs:
-  - name: report
-    type: file
-    format: md
-    description: Analysis report
-
-dependencies:
-  python: '>=3.11'
-  packages:
-    - pandas>=2.0
-    - numpy>=1.24
-
-tags: [genomics, variants, your-tags-here]
-
-demo_data:
-  - path: demo_input.txt
-    description: Synthetic test data with 50 variants
-
-endpoints:
-  cli: python skills/my-awesome-skill/my_skill.py --input {input_file} --output {output_dir}
+metadata:
+  version: 0.1.0
+  author: Your Name <you@example.com>
+  domain: genomics
+  tags:
+    - genomics
+    - variants
+    - your-tags-here
+  inputs:
+    - name: input_file
+      type: file
+      format:
+        - vcf
+        - csv
+        - tsv
+        - txt
+      description: Input data file
+      required: true
+  outputs:
+    - name: report
+      type: file
+      format:
+        - md
+      description: Analysis report
+  dependencies:
+    python: '>=3.12'
+    packages:
+      - pandas>=2.0
+      - numpy>=1.24
+  demo_data:
+    - path: demo_input.txt
+      description: Synthetic test data with 3 variants
+  endpoints:
+    cli: python skills/my-awesome-skill/my_skill.py --input {input_file} --output {output_dir}
 ---
 ```
 
@@ -383,10 +377,10 @@ Create a small synthetic dataset so anyone can test your skill without real pati
 cat > skills/my-awesome-skill/demo_input.txt << 'EOF'
 # Synthetic demo data for my-awesome-skill
 # This is NOT real patient data
-rsid chromosome position genotype
-rs1234567 1 12345678 AG
-rs2345678 2 23456789 CC
-rs3456789 3 34567890 TT
+rsid	chromosome	position	genotype
+rs1234567	1	12345678	AG
+rs2345678	2	23456789	CC
+rs3456789	3	34567890	TT
 EOF
 ```
 
@@ -395,25 +389,11 @@ your skill's logic without containing identifiable information.
 
 ### 5. Validate Your SKILL.md
 
-Check that your SKILL.md is well-formed:
+Check that your SKILL.md follows the [Agent Skills](https://agentskills.io) format, as the checks on your pull request do:
 
 ```bash
-python3 -c "
-import yaml
-from pathlib import Path
-
-skill_path = Path('skills/my-awesome-skill/SKILL.md')
-text = skill_path.read_text()
-front = text.split('---')[1]
-meta = yaml.safe_load(front)
-
-required = ['name', 'version', 'author', 'domain', 'description', 'inputs', 'outputs']
-missing = [f for f in required if f not in meta]
-if missing:
-    print(f'Missing fields: {missing}')
-else:
-    print(f'SKILL.md valid: {meta[\"name\"]} v{meta[\"version\"]}')
-"
+pip3 install skills-ref
+agentskills validate skills/my-awesome-skill
 ```
 
 ---
@@ -603,41 +583,13 @@ Validate your skill, run demo mode, and submit a pull request to ClawBio.
 
 ### 1. Run the Validation Check
 
-Make sure your SKILL.md and Python script are correct:
+Make sure your SKILL.md follows the format:
 
 ```bash
-# Validate SKILL.md structure
-python3 -c "
-import yaml
-from pathlib import Path
-
-skill = Path('skills/my-awesome-skill/SKILL.md').read_text()
-front = skill.split('---')[1]
-meta = yaml.safe_load(front)
-
-checks = []
-checks.append(('name' in meta, 'name field'))
-checks.append(('version' in meta, 'version field'))
-checks.append(('author' in meta, 'author field'))
-checks.append(('domain' in meta, 'domain field'))
-checks.append(('inputs' in meta, 'inputs field'))
-checks.append(('outputs' in meta, 'outputs field'))
-checks.append(('demo_data' in meta, 'demo_data field'))
-checks.append(('## Domain Decisions' in skill, 'Domain Decisions section'))
-checks.append(('## Safety Rules' in skill, 'Safety Rules section'))
-checks.append(('## Agent Boundary' in skill, 'Agent Boundary section'))
-
-for ok, label in checks:
-    status = 'PASS' if ok else 'FAIL'
-    print(f'  [{status}] {label}')
-
-failed = [label for ok, label in checks if not ok]
-if failed:
-    print(f'\n{len(failed)} check(s) failed. Fix these before submitting.')
-else:
-    print('\nAll checks passed!')
-"
+agentskills validate skills/my-awesome-skill
 ```
+
+Then read it once more and check that it has the sections **Domain Decisions**, **Safety Rules** and **Agent Boundary**.
 
 ### 2. Test Demo Mode
 
@@ -673,9 +625,8 @@ Two options. Use whichever you are more comfortable with.
 #### Option A: Terminal (if you have `gh` installed)
 
 ```bash
-# Fork and clone
-gh repo fork ClawBio/ClawBio --clone
-cd ClawBio
+# In your ClawBio folder, make a fork and connect the folder to it
+gh repo fork --remote
 
 # Create a branch
 git checkout -b skill/my-awesome-skill

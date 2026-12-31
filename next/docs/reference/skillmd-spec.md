@@ -16,63 +16,58 @@ Every SKILL.md file consists of two parts:
 
 ## YAML Frontmatter Fields
 
-### Required Fields
+The frontmatter follows the [Agent Skills](https://agentskills.io) format, which allows only these fields at the top level:
 
-| Field     | Type   | Description                                                      |
-| --------- | ------ | ---------------------------------------------------------------- |
-| `name`    | string | Unique skill identifier (lowercase, hyphens)                     |
-| `version` | string | Semantic version (e.g., `1.0.0`)                                 |
-| `author`  | string | Skill author name                                                |
-| `domain`  | string | Primary domain (e.g., `pharmacogenomics`, `population-genetics`) |
-| `inputs`  | list   | Input file types and descriptions                                |
-| `outputs` | list   | Output file types and descriptions                               |
+| Field           | Required | Description                                                          |
+| --------------- | -------- | -------------------------------------------------------------------- |
+| `name`          | yes      | Unique skill identifier, the same as its folder (lowercase, hyphens) |
+| `description`   | yes      | One line that tells people and agents what the skill does            |
+| `license`       | no       | SPDX license identifier (`MIT`)                                      |
+| `compatibility` | no       | What the skill needs, such as the hosts it fetches from              |
+| `metadata`      | no       | The fields of ClawBio, listed below                                  |
 
-### Optional Fields
+### Fields in `metadata`
 
-| Field                 | Type   | Description                                         |
-| --------------------- | ------ | --------------------------------------------------- |
-| `guideline_authority` | string | Governing body (e.g., `CPIC`, `ACMG`, `EDAM`)       |
-| `guideline_version`   | string | Version of the referenced guideline                 |
-| `guideline_doi`       | string | DOI of the referenced guideline                     |
-| `endpoints`           | list   | Supported invocation methods (`cli`, `mcp`, `http`) |
-| `dependencies`        | list   | Python packages or system requirements              |
-| `demo_data`           | string | Path to demo input files                            |
-| `tags`                | list   | Searchable keywords                                 |
-| `license`             | string | SPDX license identifier (default: `MIT`)            |
-| `validation_tier`     | string | One of `community`, `verified`, `clinical`          |
+| Field          | Type   | Description                                                      |
+| -------------- | ------ | ---------------------------------------------------------------- |
+| `version`      | string | Semantic version (e.g., `1.0.0`)                                 |
+| `author`       | string | Skill author name                                                |
+| `domain`       | string | Primary domain (e.g., `pharmacogenomics`, `population-genetics`) |
+| `tags`         | list   | Searchable keywords                                              |
+| `inputs`       | list   | Input file types and descriptions                                |
+| `outputs`      | list   | Output file types and descriptions                               |
+| `dependencies` | map    | Python version and packages                                      |
+| `demo_data`    | list   | Paths of the demo input files                                    |
+| `endpoints`    | map    | How to run the skill                                             |
+| `openclaw`     | map    | What the skill needs in OpenClaw, and its trigger keywords       |
 
 ### Example Frontmatter
 
 ```yaml
 ---
 name: pharmgx-reporter
-version: 2.1.0
-author: Manuel Corpas
-domain: pharmacogenomics
-guideline_authority: CPIC
-guideline_version: '2024-01'
-guideline_doi: '10.1002/cpt.2350'
-inputs:
-  - type: txt
-    description: '23andMe or AncestryDNA raw genotype file'
-  - type: vcf
-    description: 'VCF file with pharmacogenomic variants'
-outputs:
-  - type: json
-    description: 'Structured pharmacogenomics report'
-  - type: html
-    description: 'Human-readable report with drug-gene interaction table'
-endpoints:
-  - cli
-  - mcp
-  - http
-tags:
-  - pharmacogenomics
-  - drug-gene
-  - CPIC
-  - 23andMe
-validation_tier: verified
+description: Pharmacogenomic report from consumer genetic data (23andMe or AncestryDNA)
 license: MIT
+metadata:
+  version: '0.1.0'
+  author: Manuel Corpas
+  domain: pharmacogenomics
+  tags:
+    - pharmacogenomics
+    - CPIC
+  inputs:
+    - name: input_file
+      type: file
+      format:
+        - txt
+      description: 23andMe or AncestryDNA raw genotype file
+      required: true
+  outputs:
+    - name: report
+      type: file
+      format:
+        - md
+      description: Report with a drug-gene interaction table
 ---
 ```
 
@@ -133,15 +128,13 @@ Defines the scope of the skill -- what questions it can and cannot answer:
 - Diagnosis of genetic conditions
 ```
 
-## JSON Schema
+## Validation
 
-The formal JSON schema for SKILL.md frontmatter validation is available at:
+Check the frontmatter of a skill, as the checks on a pull request do:
 
-```text
-https://clawbio.ai/schemas/skillmd-v2.0.json
+```bash
+uv run agentskills validate skills/<skill-name>
 ```
-
-Use `clawbio validate` to check a SKILL.md against this schema locally.
 
 ## Versioning
 

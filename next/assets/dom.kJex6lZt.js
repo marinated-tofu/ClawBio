@@ -1,0 +1,1 @@
+function e(e){e()}var t=e=>{document.querySelector(`#cb-status`)?.replaceChildren(e)};function n(e){try{return e()}catch{return null}}var r=(e,t)=>n(()=>globalThis[e].getItem(t)),i=(e,t,r)=>{n(()=>{globalThis[e].setItem(t,r)})},a=()=>matchMedia(`(prefers-reduced-motion: reduce)`).matches;export{r as a,i,a as n,e as r,t};

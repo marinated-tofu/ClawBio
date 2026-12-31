@@ -29,7 +29,7 @@ Run ClawBio in a container for reproducible, isolated deployments. This guide co
 A typical Dockerfile for ClawBio:
 
 ```dockerfile
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
@@ -38,18 +38,24 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git curl && \
     rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install Python deps
-COPY pyproject.toml uv.lock ./
-RUN pip install --no-cache-dir .
-
-# Copy the full ClawBio repo
+# Copy the ClawBio repo and install it
 COPY . .
+RUN pip install --no-cache-dir -e .
 
-# Default: run the bot
-CMD ["python3", "bot/roboterri.py"]
+# Default: list the skills
+CMD ["clawbio", "list"]
 ```
 
 This Dockerfile is an example pattern — it is not committed to the ClawBio repository. Adapt it to your needs.
+
+`COPY . .` copies every file in the folder into the image. Keep your keys and data out of it with a `.dockerignore` file next to the Dockerfile:
+
+```text
+.env
+.git
+data
+results
+```
 
 ### docker-compose for multi-skill setups
 
@@ -65,9 +71,6 @@ services:
     volumes:
       - ./data:/app/data # Genomic input data
       - ./results:/app/results # Skill output
-    ports:
-      - '8080:8080'
-    restart: unless-stopped
 
   # Optional: local LLM with Ollama
   ollama:
@@ -144,16 +147,19 @@ services:
 # Build
 docker build -t clawbio .
 
-# Run interactively
-docker run -it --env-file .env clawbio
+# List the skills
+docker run --env-file .env clawbio
 
 # Run a specific skill
-docker run --env-file .env clawbio \
+docker run --env-file .env \
+  -v $(pwd)/data:/app/data \
+  -v $(pwd)/results:/app/results \
+  clawbio \
   python skills/pharmgx-reporter/pharmgx_reporter.py \
   --input data/patient.txt --output results/
 
-# Run in background
-docker compose up -d
+# Run a specific skill with docker compose
+docker compose run clawbio clawbio run pharmgx --demo --output results/
 ```
 
 ### Health checks
@@ -173,13 +179,15 @@ HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
 
 [Railway](https://railway.app) provides managed cloud hosting with GitHub integration. Deploy ClawBio with a few clicks — no Dockerfile required.
 
+The start commands on this page run the Telegram and Discord bots in `bot/`, which ClawBio has removed from `main`. Deploy a fork that still has [the `bot/` folder](https://github.com/ClawBio/ClawBio/tree/ba4f25b402de19d4ed6f769dd3c42cfad3b80e80/bot).
+
 ---
 
 ### 1. Connect your repository
 
 1. Sign up at [railway.app](https://railway.app) and link your GitHub account
 2. Click **New Project → Deploy from GitHub Repo**
-3. Select your ClawBio fork or the `ClawBio/ClawBio` repository
+3. Select your ClawBio fork
 
 Railway auto-detects Python projects and installs dependencies from `pyproject.toml`.
 

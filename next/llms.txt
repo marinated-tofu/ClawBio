@@ -8,20 +8,20 @@
 
 #### Getting started
 
-- [Start here](https://clawbio.ai/docs.md): Technical documentation, tutorials, and skill reference for ClawBio, the bioinformatics-native AI agent skill library.
+- [Start here](https://clawbio.ai/docs/): Technical documentation, tutorials, and skill reference for ClawBio, the bioinformatics-native AI agent skill library.
 - [Using ClawBio](https://clawbio.ai/docs/usage.md): The README covers install. This page covers everything else: the Python library, Claude Code, slash commands, every demo, your own data, tests and dependencies.
-- [Demo genome — The Corpasome](https://clawbio.ai/docs/demo-genome.md): ClawBio's demo data comes from a real human genome: the 23andMe genotype of Manuel Corpas, published under a CC0 (public domain) license as part of the Corpasome — one of the first personal genomes…
+- [Demo Genome — The Corpasome](https://clawbio.ai/docs/demo-genome.md): ClawBio's demo data comes from a real human genome: the 23andMe genotype of Manuel Corpas, published under a CC0 (public domain) license as part of the Corpasome — one of the first personal genomes…
 
 #### Concepts
 
-- [ClawBio architecture](https://clawbio.ai/docs/architecture.md): ClawBio is a collection of modular AI agent skills for bioinformatics, designed around three principles: local-first execution, reproducible analysis, and composable workflows.
+- [🦖 ClawBio Architecture](https://clawbio.ai/docs/architecture.md): ClawBio is a collection of modular AI agent skills for bioinformatics, designed around three principles: local-first execution, reproducible analysis, and composable workflows.
 - [Skill lifecycle](https://clawbio.ai/docs/skill-lifecycle.md): How a skill enters ClawBio, how it is re-measured as models improve, and how it leaves. Version 1.0, 2026-09-17. This page is the editorial process; GOVERNANCE.md says who decides.
-- [Skill action contract](https://clawbio.ai/docs/skill-action-contract.md): import Diagram from './src/diagrams/skill-actions.svg'
-- [Skill intent descriptors](https://clawbio.ai/docs/skill-intents.md): ClawBio chat adapters use clawbio.skill_intents.plan_skill_intent() to map natural-language requests into deterministic clawbio.py run ... plans. A skill can publish optional routing metadata beside…
+- [Skill Action Contract](https://clawbio.ai/docs/skill-action-contract.md): ClawBio skills usually end by writing a report. The structured action contract lets a skill also say what can sensibly happen next.
+- [Skill Intent Descriptors](https://clawbio.ai/docs/skill-intents.md): ClawBio chat adapters use clawbio.skill_intents.plan_skill_intent() to map natural-language requests into deterministic clawbio.py run ... plans. A skill can publish optional routing metadata beside…
 - [Data handling: what leaves your machine](https://clawbio.ai/docs/data-handling.md): ClawBio is local-first. This page says exactly what that means, skill by skill, so that an institution can decide which skills it may run on data it is responsible for. It was written against main on…
-- [Reproducibility guide](https://clawbio.ai/docs/reproducibility.md): ClawBio's reproducibility support is designed to let someone replay a completed skill run without needing the original agent session. The exact files can vary by skill, but the current shared pattern…
+- [Reproducibility Guide](https://clawbio.ai/docs/reproducibility.md): ClawBio's reproducibility support is designed to let someone replay a completed skill run without needing the original agent session. The exact files can vary by skill, but the current shared pattern…
 - [Validation and benchmarking](https://clawbio.ai/docs/benchmarking.md): ClawBio v0.5.0 introduces the platform's first systematic validation infrastructure. Skills are scored against curated ground truth with objective metrics.
-- [Reference genome -- Corpas 30x WGS](https://clawbio.ai/docs/reference-genome.md): ClawBio's reference genome is a real, fully open personal genome: the 30x whole-genome sequence of Manuel Corpas, published under CC0. It serves as the default dataset for demos, tutorials, and…
+- [Reference Genome -- Corpas 30x WGS](https://clawbio.ai/docs/reference-genome.md): ClawBio's reference genome is a real, fully open personal genome: the 30x whole-genome sequence of Manuel Corpas, published under CC0. It serves as the default dataset for demos, tutorials, and…
 
 #### Contributing and project
 
@@ -29,15 +29,15 @@
 - [Build a skill](https://clawbio.ai/docs/tutorials/build-a-skill.md): Create a complete ClawBio skill from scratch in Google Colab — SKILL.md, Python, demo data, and validation.
 - [Author a skill](https://clawbio.ai/docs/contributing/author-journey.md): Step-by-step guide to creating a new ClawBio skill from scratch
 - [Integrate a framework](https://clawbio.ai/docs/contributing/framework-integration.md): Connect your agent framework to ClawBio's skill registry, as Agent Skills or through the CLI
-- [Branding and design](https://clawbio.ai/docs/contributing/design-guidelines.md): ClawBio's whole design system on one page, with the colours, type, motion, imagery, tone, components and charts, and the rules for skills, reports and docs.
+- [Branding and design](https://clawbio.ai/docs/contributing/design-guidelines): ClawBio's whole design system on one page, with the colours, type, motion, imagery, tone, components and charts, and the rules for skills, reports and docs.
 - [Governance](https://clawbio.ai/docs/community/governance.md): How ClawBio is run, who decides, and how that changes.
 - [Maintainers](https://clawbio.ai/docs/community/maintainers.md): Who holds which right on ClawBio.
 - [Security policy](https://clawbio.ai/docs/reference/security.md): Security principles and best practices for ClawBio skills
-- [ClawBio brief](https://clawbio.ai/docs/clawbio-brief.md): import Diagram from './src/diagrams/how-clawbio-works.svg'
+- [ClawBio Brief](https://clawbio.ai/docs/clawbio-brief.md): Use this brief to explain ClawBio to collaborators, researchers, workshop organisers, and funders. It can also serve as a quick orientation document for AI agents working from the repository docs.
 
 #### Tutorials
 
-- [Tutorials](https://clawbio.ai/docs/tutorials.md): Step-by-step guides — from AI tool setup to advanced context management and ClawBio skills.
+- [Tutorials](https://clawbio.ai/docs/tutorials/): Step-by-step guides — from AI tool setup to advanced context management and ClawBio skills.
 - [Try Conversational Genome](https://clawbio.ai/docs/tutorials/conversational-genome.md): Ask questions about Manuel Corpas’s public genome in a hosted chat. No Colab runtime, installation or visitor API key is needed.
 - [Ask ClawBio in your browser](https://clawbio.ai/docs/tutorials/ask-clawbio.md): Type a request. Watch an AI agent use a ClawBio skill. Inspect the evidence. Ask a follow-up.
 - [Try ClawBio in Google Colab](https://clawbio.ai/docs/tutorials/run-your-first-skill.md): Run a guided PharmGx demo on synthetic teaching data, inspect the evidence, and download your results. No AI account or API key required.
@@ -52,13 +52,13 @@
 - [Building custom agents](https://clawbio.ai/docs/tutorials/making-agents.md): Create specialised AI agents with custom instructions, temperature, and tools.
 - [Agents: local to production](https://clawbio.ai/docs/tutorials/agents-local-to-production.md): Build an AI agent on a local open model, inspect every step, move its tools into an MCP server, and test how its behaviour changes when you swap the model.
 - [tmux sessions](https://clawbio.ai/docs/tutorials/tmux-sessions.md): Run multiple AI coding sessions side-by-side with tmux.
-- [Minimal Telegram adapter tutorial](https://clawbio.ai/docs/tutorial-roboterri-install.md): This compact Telegram walkthrough builds a small teaching bot rather than the current production adapters. It preserves the original request/response pattern in the smallest useful form.
+- [Minimal Telegram Adapter Tutorial](https://clawbio.ai/docs/tutorial-roboterri-install.md): This compact Telegram walkthrough builds a small teaching bot rather than the current production adapters. It preserves the original request/response pattern in the smallest useful form.
 
 #### How-to guides
 
-- [Pointing a custom domain at an OpenClaw webchat](https://clawbio.ai/docs/custom-domain-webchat.md): An OpenClaw gateway is the self-hosted conversational layer that sits between a browser chat client and your local ClawBio runtime. The browser sends a natural-language request to the gateway, the…
+- [Pointing a Custom Domain at an OpenClaw Webchat](https://clawbio.ai/docs/custom-domain-webchat.md): An OpenClaw gateway is the self-hosted conversational layer that sits between a browser chat client and your local ClawBio runtime. The browser sends a natural-language request to the gateway, the…
 - [Conversational interfaces](https://clawbio.ai/docs/conversational-interfaces.md): The OpenClaw gateway is the direct, self-hosted browser/webchat interface for ClawBio. It places a chat client directly in front of a local gateway that orchestrates ClawBio skill calls on your…
-- [Packaging & distribution](https://clawbio.ai/docs/releasing.md): How ClawBio ships as pip install clawbio and conda install -c bioconda clawbio.
+- [Packaging & distribution](https://clawbio.ai/docs/releasing): How ClawBio ships as pip install clawbio and conda install -c bioconda clawbio.
 
 #### Deployment
 
@@ -74,7 +74,7 @@
 
 #### Skills
 
-- [Skill Library](https://clawbio.ai/docs/skills.md): Search ClawBio skills by name, scientific task or keyword. Each card links to its documentation, generated from the skill's SKILL.md.
+- [Skill Library](https://clawbio.ai/docs/skills/): Search ClawBio skills by name, scientific task or keyword. Each card links to its documentation, generated from the skill's SKILL.md.
 
 #### Core
 
@@ -227,16 +227,16 @@ TSV slice + manifest + human-readable report.
 
 #### All events
 
-- [Build agentic bioinformatics with us](https://clawbio.ai/events.md): Join ClawBio hackathons, workshops and meetups. Follow the Luma calendar to register, and see past events, photos and recordings.
+- [Build agentic bioinformatics with us](https://clawbio.ai/events/): Join ClawBio hackathons, workshops and meetups. Follow the Luma calendar to register, and see past events, photos and recordings.
 
 ### Community
 
 #### Community
 
-- [Community](https://clawbio.ai/docs/community.md): ClawBio is an open project. Start here to contribute, report a vulnerability or follow releases.
-- [Contributors](https://clawbio.ai/docs/community/contributors.md): Everyone who has committed to ClawBio on GitHub, with their contribution counts.
+- [Community](https://clawbio.ai/docs/community/): ClawBio is an open project. Start here to contribute, report a vulnerability or follow releases.
+- [Contributors](https://clawbio.ai/docs/community/contributors): Everyone who has committed to ClawBio on GitHub, with their contribution counts.
 - [Genomics skills, in your editor. No bridge required.](https://clawbio.ai/releases/v0.7.0.md): ClawBio 0.7.0: every skill is a plain Agent Skills folder that Claude Code, Cursor, VS Code, Codex and Zed read directly. The MCP server is deprecated, and 41 pull requests of hardening ship with it.
-- [Related projects](https://clawbio.ai/docs/community/related-projects.md): Biology and biomedical AI agent skill projects across GitHub, beside ClawBio, with their readiness for OpenClaw.
+- [Related projects](https://clawbio.ai/docs/community/related-projects): Biology and biomedical AI agent skill projects across GitHub, beside ClawBio, with their readiness for OpenClaw.
 
 #### Research
 
@@ -246,6 +246,6 @@ TSV slice + manifest + human-readable report.
 
 ### Other
 
-- [We benchmark our skills. We publish the failures. We fix them.](https://clawbio.ai/benchmarks.md): Public scientific-correctness leaderboard for ClawBio bioinformatics skills. Independent third-party benchmark, full audit trail, every failure documented.
-- [Agentic GWAS](https://clawbio.ai/workshop-gwas-slides.md): Slides for the ClawBio agentic GWAS workshop.
-- [Variant Interpretation](https://clawbio.ai/workshop-slides.md): Slides for the ClawBio agentic variant interpretation workshop.
+- [We benchmark our skills. We publish the failures. We fix them.](https://clawbio.ai/benchmarks/): Public scientific-correctness leaderboard for ClawBio bioinformatics skills. Independent third-party benchmark, full audit trail, every failure documented.
+- [Agentic GWAS](https://clawbio.ai/workshop-gwas-slides/): Slides for the ClawBio agentic GWAS workshop.
+- [Variant Interpretation](https://clawbio.ai/workshop-slides/): Slides for the ClawBio agentic variant interpretation workshop.

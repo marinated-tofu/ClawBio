@@ -51,12 +51,11 @@ Load the variant calls and get an instant quality overview: variant counts by ty
 
 ### 2. Pharmacogenomics Deep Dive
 
-Run the full PharmGx pipeline on a real genome instead of a demo snippet. Star-allele calls across 13 genes, drug interaction cards for 59 medications, and a personalised prescribing report.
+Run the full PharmGx pipeline on a real genome instead of a demo snippet. Star-allele calls across 12 genes, drug interaction cards for 51 medications, and a personalised prescribing report.
 
 **Skills:** pharmgx-reporter, clinpgx, drug-photo, profile-report
 
 **Try it:**
-- `clawbio pharmgx --vcf corpas-30x/subsets/pgx_loci.vcf.gz`
 - "What pharmacogenomic variants does the reference genome carry?"
 
 ### 3. Structural Variant Exploration
@@ -81,7 +80,7 @@ Run PCA against the SGDP reference panel to see where this European individual c
 
 ### 5. Nutrigenomics and Wellness Report
 
-Generate a complete nutrigenomics profile covering 28 SNPs across 12 dietary domains: caffeine metabolism, lactose tolerance, vitamin needs, fat metabolism, and more.
+Generate a complete nutrigenomics profile covering 40 SNPs across 13 dietary domains: caffeine metabolism, lactose tolerance, vitamin needs, fat metabolism, and more.
 
 **Skills:** nutrigx, profile-report
 

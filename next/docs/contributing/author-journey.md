@@ -22,10 +22,11 @@ You do not need all of these to start. A SKILL.md-only contribution is valuable 
 
 ```bash
 cd ClawBio
-clawbio init my-skill-name
+mkdir -p skills/my-skill-name
+cp templates/SKILL-TEMPLATE.md skills/my-skill-name/SKILL.md
 ```
 
-This creates `skills/my-skill-name/` with template files.
+This creates `skills/my-skill-name/` with the template to fill in.
 
 ## Step 2 — Write SKILL.md
 
@@ -74,7 +75,7 @@ if __name__ == "__main__":
 
 ```bash
 # Validate your skill structure
-clawbio validate skills/my-skill-name/
+uv run agentskills validate skills/my-skill-name
 
 # Run demo mode
 python3 skills/my-skill-name/my_skill_name.py --demo --output /tmp/demo
