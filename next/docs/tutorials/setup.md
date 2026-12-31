@@ -289,21 +289,21 @@ Work inside **Claude Code** with plain-English requests, or on the **command lin
    >
    > Installing it as a plugin means every ClawBio skill is ready whenever you open Claude Code, in any folder. A skill already holds the full instructions and the code it runs, so a short request is enough.
 
-2. **Use a slash command**
+2. **Try a skill on sample data**
 
-   Type `/` to see shortcuts. `/run-demo` runs any skill on its built-in sample data.
+   Most skills have a demo with built-in sample data. Ask for one in plain English.
 
    ```text
-   /run-demo nutrigx
+   Run the nutrigx demo
    ```
 
    > **Why this step**
    >
-   > Slash commands are saved shortcuts. `/analyse` looks at a file and picks the right skill, `/list-skills` shows them all and `/run-demo` tries one safely on sample data.
+   > The demo shows what a skill's report looks like before you use your own file.
 
 3. **Analyse your own file**
 
-   Point Claude at your file and say what you want. It asks before it runs anything.
+   Type `/analyse` and the path of your file. It is a saved shortcut that looks at the file and picks the right skill. Claude asks before it runs anything.
 
    ```text
    /analyse ~/Downloads/my_23andme.txt
