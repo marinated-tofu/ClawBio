@@ -1,0 +1,1 @@
+var e={green:`yWqFs`,amber:`euxCSd`,rose:`hHafmc`,blue:`exyJDJ`,violet:`dykTTG`,orange:`fTSUyD`};export{e as t};

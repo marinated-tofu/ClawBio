@@ -1,1 +1,0 @@
-import{L as e,b as t}from"./runtime-core.esm-bundler.hj8QEELo.js";function n(n){let r=e(!1),i,a=()=>{clearTimeout(i),r.value=!1};return t(a),{copied:r,copy:async function(e){try{await navigator.clipboard.writeText(e)}catch{return!1}return r.value=!0,clearTimeout(i),i=setTimeout(a,n),!0},clear:a}}export{n as t};
