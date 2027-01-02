@@ -80,10 +80,17 @@ product of the listed value sets. Narrowing a space to make a rule pass breaks
 
 ## Regenerating
 
-The mirrors read the real tables, exported from Python, so an allele, SNP or
+Most mirrors read the real tables, exported from Python, so an allele, SNP or
 weight added to a skill reaches the models without being retyped. Several
 export scripts read the shipped code by running it or by parsing its AST, so a
-rename cannot leave a stale table behind:
+rename cannot leave a stale table behind.
+
+cnv-acmg-classifier is the exception: its point values and thresholds are
+typed into `Cnv/Combine.lean` by hand from the ClinGen/ACMG metric, because
+they live in the Python as literals in a scoring function rather than in a
+table a script can read. A change to one of those literals does not reach the
+model on its own; what catches it is the conformance test, whose rows sit on
+the boundaries those values set.
 
 ```shell
 uv run python formal/scripts/export_pharmgx.py          # tables -> Lean
@@ -148,7 +155,7 @@ sample.
 - *(all inputs)* the tier is monotone in the total, so monotonicity still holds
   if a future section or point value makes new totals reachable
 
-### marker-dominance-mapper — 37 theorems, 1,296 inputs
+### marker-dominance-mapper — 35 theorems, 1,296 inputs
 
 Not genotypes: this is a spatial-transcriptomics tool that turns four marker
 counts per spot into a tissue region by `argmax`. Levels are modelled on `Int`,
@@ -295,7 +302,7 @@ Infinity, an out-of-range heterozygosity and a negative count have no `Int`
 counterpart, so those rules are carried by Hypothesis against the real Python
 alone.
 
-### sample-qc-triage — 31 theorems, 31,104 inputs
+### sample-qc-triage — 32 theorems, 31,104 inputs
 
 Every metric in hundredths of its natural unit, the read-depth score in tenths.
 The space is each of the eight thresholds' exact value plus one step either

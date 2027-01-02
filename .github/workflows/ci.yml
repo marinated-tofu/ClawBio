@@ -264,18 +264,22 @@ jobs:
       # anything, so regeneration is checked rather than trusted.
       - name: Check the generated tables are current
         run: |
-          for s in pharmgx cnv_acmg crispr equity marker nutrigx prs sample_qc; do
-            script="formal/scripts/export_${s}.py"
-            if [ -f "$script" ]; then uv run python "$script" --check; fi
-          done
+          # Globbed, not listed: a list can name a script that does not exist
+          # and, guarded by `if [ -f ]`, pass in silence. cnv-acmg's table is
+          # written by `lake exe tables` below rather than by a script.
+          shopt -s nullglob
+          scripts=(formal/scripts/export_*.py)
+          if [ ${#scripts[@]} -eq 0 ]; then echo "no export scripts found"; exit 1; fi
+          for script in "${scripts[@]}"; do uv run python "$script" --check; done
           cd formal/lean
           lake exe tables --check
-          lake env lean --run ../scripts/marker_table.lean --check
-          lake env lean --run ../scripts/nutrigx_table.lean --check
-          lake env lean --run ../scripts/crispr_table.lean --check
-          lake env lean --run ../scripts/equity_rows.lean --check
-          lake env lean --run ../scripts/prs_tables.lean --check
-          lake env lean --run ../scripts/sample_qc_table.lean --check
+          # Every generator in formal/scripts/ except the axiom auditor, which
+          # is not a generator. Globbed so a new model's table cannot be added
+          # without CI checking that its committed output is current.
+          for gen in ../scripts/*.lean; do
+            case "$gen" in */audit_axioms.lean) continue ;; esac
+            lake env lean --run "$gen" --check
+          done
 
       - name: Build the proofs
         run: |

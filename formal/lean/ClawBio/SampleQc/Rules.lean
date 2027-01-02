@@ -18,8 +18,11 @@ Three things keep that from being a hollow guarantee:
 * `inputCount` and `inputsComplete` pin the input space down, and
   `enumerationIsReal` refutes a claim that is false in exactly one corner of
   it, so a passing run cannot come from an enumeration that never ran.
-* `Findings.lean` records the two rules the code does not keep, as theorems
-  that exhibit the counterexample rather than as prose.
+* The rule the code once broke -- `mapping_drop` was guarded by
+  `if not issues`, so worsening any other metric deleted it from the report --
+  is now proved of the corrected code rather than kept as a finding:
+  `mappingDropIsAlwaysReported` over the enumerated inputs, and
+  `worseningNeverRemovesAnIssue` in section 6 for every `Int`.
 
 Out of scope: CSV parsing, the cohort summary, `read_depth_delta_pct`, the
 markdown and CSV writers, and the reproducibility bundle. The model works on
@@ -71,8 +74,11 @@ comparable with a present one, so those pairs are excluded rather than
 assumed.
 
 A stronger form of this rule -- *worsening a metric never removes an issue
-from the list* -- was stated first and does not hold. `Findings.lean` proves
-its negation; it is not weakened here, it is recorded there.
+from the list* -- was false when it was first stated, because `mapping_drop`
+was guarded by `if not issues`. The Python has been fixed, so
+`worseningNeverRemovesAnIssue` in section 6 below proves the stronger form
+for every `Int` rather than only the enumerated inputs. These eight theorems
+are its enumerated special cases, kept because each names its own metric.
 
 Each metric gets its own theorem, because one theorem over all eight at once
 exhausts the memory of a 16 GB machine; together they are the single rule
