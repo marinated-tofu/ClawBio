@@ -56,6 +56,20 @@ CLINVAR_PATHOGENIC_TERMS = {
     "likely_pathogenic/pathogenic",
 }
 
+# The benign-family terms, read the same term-by-term way as the pathogenic
+# ones. A record carrying both families is a record whose submitters disagree,
+# whether or not ClinVar spelled the disagreement out: VEP aggregates every
+# ClinVar record at a site into one clin_sig list and extract_clinvar_fields
+# joins it with ";", so "Benign;Pathogenic" arrives with no conflicting token.
+# skills/clinical-variant-reporter/acmg_engine.py treats exactly these two
+# shapes as conflicting (ClinVarAssertion.is_conflicting).
+CLINVAR_BENIGN_TERMS = {
+    "benign",
+    "likely_benign",
+    "benign/likely_benign",
+    "likely_benign/benign",
+}
+
 SEVERITY_RANKING = [
     "transcript_ablation",
     "splice_acceptor_variant",
@@ -516,9 +530,16 @@ def extract_frequency_fields(entry: dict[str, Any], alt: str) -> dict[str, Any]:
 
     return {
         "gnomad_af": gnomad_af,
-        "global_af": population_freqs.get("gnomad")
-        or population_freqs.get("af")
-        or population_freqs.get("gnomad_af"),
+        # `or` would skip a genuine 0.0, which is a measurement and not a
+        # missing value, and fill the column from whichever label came next.
+        "global_af": next(
+            (
+                population_freqs[label]
+                for label in ("gnomad", "af", "gnomad_af")
+                if population_freqs.get(label) is not None
+            ),
+            None,
+        ),
         "max_af": max(all_values) if all_values else None,
         "min_af": min_af,
         "highest_frequency_population": highest_population,
@@ -555,15 +576,30 @@ def to_float(value: Any) -> float | None:
         return None
 
 
-def has_pathogenic_clinvar(significance: str) -> bool:
+def clinvar_terms(significance: str) -> set[str]:
     if not significance:
-        return False
-    parts = {
+        return set()
+    return {
         part.strip().lower()
         for part in significance.replace(";", "/").split("/")
         if part.strip()
     }
-    return bool(parts & CLINVAR_PATHOGENIC_TERMS)
+
+
+def has_pathogenic_clinvar(significance: str) -> bool:
+    return bool(clinvar_terms(significance) & CLINVAR_PATHOGENIC_TERMS)
+
+
+def has_benign_clinvar(significance: str) -> bool:
+    return bool(clinvar_terms(significance) & CLINVAR_BENIGN_TERMS)
+
+
+def has_conflicting_clinvar(significance: str) -> bool:
+    """True when the submitters disagree: ClinVar's own conflicting token, or
+    pathogenic-family and benign-family terms present together."""
+    if "conflict" in (significance or "").lower():
+        return True
+    return has_pathogenic_clinvar(significance) and has_benign_clinvar(significance)
 
 
 def classify_clinvar_bucket(significance: str) -> str:
@@ -571,7 +607,7 @@ def classify_clinvar_bucket(significance: str) -> str:
         return "other_or_uncertain"
 
     lowered = significance.lower()
-    if "conflict" in lowered:
+    if has_conflicting_clinvar(significance):
         return "conflicting"
     if has_pathogenic_clinvar(significance):
         return "pathogenic_or_likely_pathogenic"
@@ -640,7 +676,13 @@ def compute_priority(annotation: dict[str, Any]) -> tuple[int, str, list[str]]:
     elif annotation.get("clinvar_bucket") in {
         "risk_factor",
         "drug_response",
-    } or annotation.get("impact_tier") in {"LOW", "MODERATE"}:
+    } or annotation.get("impact_tier") in {"LOW", "MODERATE", "HIGH"}:
+        # HIGH belongs in this set as well as in the Tier 2 test above. Without
+        # it a variant that reached neither Tier 1 nor Tier 2 -- a common one,
+        # say, whose ClinVar record is benign -- fell past Tier 3 to Tier 4 at
+        # HIGH impact while the same variant at MODERATE impact stopped at
+        # Tier 3, so the row with the higher priority_score carried the lower
+        # tier. The table is sorted by the score and labelled with the tier.
         bucket = "Tier 3"
     else:
         bucket = "Tier 4"
@@ -649,11 +691,22 @@ def compute_priority(annotation: dict[str, Any]) -> tuple[int, str, list[str]]:
 
 
 def is_clinically_relevant(annotation: dict[str, Any]) -> bool:
+    """Rare, and pathogenic in ClinVar without dispute.
+
+    The pathogenic reading has to come from classify_clinvar_bucket rather
+    than from has_pathogenic_clinvar: the bucket's ordered match puts
+    "conflicting" first, and reading the raw term presence instead let a
+    record ClinVar flags as conflicting be published as Tier 1 with the review
+    reason rare_pathogenic_clinvar, on the same row whose clinvar_bucket said
+    conflicting.
+    """
     gnomad_af = annotation.get("gnomad_af")
     if gnomad_af is None:
         return False
-    return gnomad_af < 0.001 and has_pathogenic_clinvar(
-        annotation.get("clinvar_significance", "")
+    significance = annotation.get("clinvar_significance", "")
+    return (
+        gnomad_af < 0.001
+        and classify_clinvar_bucket(significance) == "pathogenic_or_likely_pathogenic"
     )
 
 

@@ -1,0 +1,114 @@
+[
+  {
+    "id": "cvr-01",
+    "rule": "Adding a pathogenic criterion never moves the call toward benign.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:classify",
+    "status": "proved",
+    "scope": "every tally of the seven ACMG evidence strengths, not only the enumerated ones: the proof abstracts the tally to the seven Booleans classify branches on and decides monotonicity over all 2^10 combinations of those, so a 29th criterion or a changed Table 5 threshold cannot quietly break it. The concrete consequence is checked on all 2,160 enumerated tallies as well.",
+    "evidence": "ClawBio.Acmg.morePathogenicEvidenceNeverWeakens, ClawBio.Acmg.singleCriterionStepsEnumerated, ClawBio.Acmg.flagsPathMono, tests/formal/test_clinical_variant_reporter_conformance.py::test_combining_rules_match_the_model_on_every_tally"
+  },
+  {
+    "id": "cvr-02",
+    "rule": "Adding a benign criterion never moves the call toward pathogenic.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:classify",
+    "status": "proved",
+    "scope": "every tally, by the same abstraction, over all 2^11 combinations of the branch flags; plus all 2,160 enumerated tallies one criterion at a time.",
+    "evidence": "ClawBio.Acmg.moreBenignEvidenceNeverStrengthens, ClawBio.Acmg.singleCriterionStepsEnumerated, ClawBio.Acmg.flagsBenignMono"
+  },
+  {
+    "id": "cvr-03",
+    "rule": "BA1 overrides everything beneath it: one stand-alone benign criterion makes the call Benign, whatever pathogenic evidence stands beside it.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:classify",
+    "status": "proved",
+    "scope": "every tally for the general statement; 2,400 of the 16,800 enumerated evidence inputs fire BA1, and at least one fires it alongside PVS1, so the hypothesis is not empty.",
+    "evidence": "ClawBio.Acmg.ba1OverridesEverything, ClawBio.Acmg.ba1OverridesEverythingEnumerated, ClawBio.Acmg.ba1BeatsPathogenicEvidence"
+  },
+  {
+    "id": "cvr-04",
+    "rule": "A ClinVar record whose submitters disagree fires no ClinVar-backed criterion: not PS1, not PP5, not BP6.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:interpret_clinvar_significance",
+    "status": "proved",
+    "scope": "every ClinVarState for the general statement; 4,200 of the 16,800 enumerated inputs carry a conflicting record, in both shapes that occur - ClinVar's own conflicting token and VEP's aggregated list carrying both directions with no token.",
+    "evidence": "ClawBio.Acmg.conflictingClinVarSupportsNothing, ClawBio.Acmg.conflictingClinVarChangesNothing"
+  },
+  {
+    "id": "cvr-05",
+    "rule": "Conflicting ClinVar interpretations land in Uncertain Significance: an otherwise unremarkable variant whose only ClinVar record conflicts is neither Pathogenic nor Benign.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:classify",
+    "status": "proved",
+    "scope": "24 of the 16,800 enumerated inputs have exactly that shape (conflicting record, no loss of function, no in-silico support, a frequency between the PM2 and BS1 cutoffs); all 4,200 conflicting inputs are proved to classify as if the record were absent.",
+    "evidence": "ClawBio.Acmg.conflictingClinVarAloneIsUncertain, ClawBio.Acmg.conflictingClinVarChangesNothing"
+  },
+  {
+    "id": "cvr-06",
+    "rule": "Every criteria tally maps to one of the five classes; nothing falls through, and the fall-through is Uncertain Significance rather than silence.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:classify",
+    "status": "proved",
+    "scope": "every tally for the general statement. All five classes are reached by the enumerated evidence - 2,400 Benign, 978 Likely Benign, 12,504 Uncertain Significance, 783 Likely Pathogenic, 135 Pathogenic - so no branch is dead code.",
+    "evidence": "ClawBio.Acmg.everyTallyIsClassified, ClawBio.Acmg.noEvidenceIsUncertain, ClawBio.Acmg.everyClassIsReached"
+  },
+  {
+    "id": "cvr-07",
+    "rule": "Two strong benign criteria are Benign, which is Table 5's only route to Benign that is not BA1.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:classify",
+    "status": "proved",
+    "scope": "every tally; 720 of the 2,160 enumerated tallies satisfy the hypothesis.",
+    "evidence": "ClawBio.Acmg.strongBenignPairIsBenign"
+  },
+  {
+    "id": "cvr-08",
+    "rule": "A commoner variant is never called more pathogenic: BA1 and BS1 can only switch on as the gnomAD frequency rises, PM2 can only switch off, and all three move the call the same way.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:evaluate_criteria",
+    "status": "proved",
+    "scope": "every pair of Int frequencies, by composing the two monotonicity rules with three one-line facts about the frequency criteria. The enumerated companion classifies each of the 16,800 inputs at its own frequency and at the next one up; 14,400 of them have a frequency at all, so the step is a real comparison.",
+    "evidence": "ClawBio.Acmg.commonerVariantIsNeverMorePathogenic, ClawBio.Acmg.commonerStepsEnumerated, ClawBio.Acmg.nextAfWalksTheSpace"
+  },
+  {
+    "id": "cvr-09",
+    "rule": "The gnomAD allele frequency is read off the queried ALT, never off a neighbouring allele at the same site, and is withheld rather than borrowed when VEP reports none for that ALT.",
+    "where": "skills/clinical-variant-reporter/clinical_variant_reporter.py:_gnomad_af_for_alt",
+    "status": "tested",
+    "scope": "finding 1 of formal/audits/clinical-variant-skills.md. The parser is outside the Lean model (it is string and dict work the kernel cannot reduce); the corrected engine behaviour on that same variant - PVS1 + PM2, Likely Pathogenic at 4e-06, and Benign at the borrowed 0.12 - is a theorem.",
+    "evidence": "ClawBio.Acmg.auditFinding1BrcaStopGained, ClawBio.Acmg.auditFinding1BorrowedFrequencyWasBenign, tests/formal/test_clinical_variant_reporter_conformance.py::test_gnomad_af_is_read_off_the_queried_allele, tests/formal/test_clinical_variant_reporter_conformance.py::test_the_corrected_frequency_is_likely_pathogenic"
+  },
+  {
+    "id": "cvr-10",
+    "rule": "Each criterion keeps the evidence strength and direction the combining rules assume for it, and evaluate_criteria returns all twelve exactly once in order.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:evaluate_criteria",
+    "status": "tested",
+    "scope": "the Lean model reads the tally off a fixed code-to-strength table, so a criterion re-declared at another strength would silently change which Table 5 row fires without breaking any theorem. The table is pinned against the real engine instead.",
+    "evidence": "tests/formal/test_clinical_variant_reporter_conformance.py::test_criteria_strengths_match_the_model"
+  },
+  {
+    "id": "cvr-11",
+    "rule": "The criteria do not depend on which shape ClinVar's significance arrives in: VEP's list of lower-case terms and ClinVar's own joined scalar give identical results.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:normalize_clinvar_terms",
+    "status": "tested",
+    "scope": "all 16,800 enumerated inputs replayed twice, once per shape. The parser itself is string work the kernel cannot reduce, so the model carries the meaning of a record rather than its spelling and this test carries the spelling.",
+    "evidence": "tests/formal/test_clinical_variant_reporter_conformance.py::test_python_matches_model"
+  },
+  {
+    "id": "cvr-12",
+    "rule": "PM2 is weighted at the strength its own audit trail claims for it.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:_eval_pm2",
+    "status": "broken",
+    "scope": "_eval_pm2 returns strength='moderate' while its detail text, which is printed in the report's evidence trail, says 'applied conservatively as supporting'. The difference decides the call: a stop_gained absent from gnomAD fires PVS1 + PM2 and Table 5's 'PVS1 + 1 moderate' row makes it Likely Pathogenic, where PM2 at supporting strength would leave it Uncertain Significance. Reproduce with: uv run --no-sync python -c \"import importlib.util,sys; s=importlib.util.spec_from_file_location('e','skills/clinical-variant-reporter/acmg_engine.py'); e=importlib.util.module_from_spec(s); sys.modules['e']=e; s.loader.exec_module(e); ev=e.VariantEvidence(chrom='1',pos=1,ref='C',alt='T',consequence='stop_gained',is_lof=True,gnomad_af=None); cs=e.evaluate_criteria(ev); print([(c.code,c.strength,c.detail) for c in cs if c.code=='PM2'], e.classify(cs))\" - it prints moderate, the 'applied conservatively as supporting' detail, and Likely Pathogenic. Not patched: which is right is a clinical policy choice between Richards 2015's PM2 and ClinGen SVI's PM2_Supporting recommendation, and finding 1 of formal/audits/clinical-variant-skills.md records Likely Pathogenic as the wanted answer for exactly this variant, so changing the weight would contradict the audit. The maintainer picks; the model mirrors the code as it stands.",
+    "evidence": "ClawBio.Acmg.auditFinding1BrcaStopGained"
+  },
+  {
+    "id": "cvr-13",
+    "rule": "Every ACMG criterion the 2015 framework defines is evaluated.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:evaluate_criteria",
+    "status": "unchecked",
+    "scope": "only twelve of the 28 criteria are automatable and evaluated; PS2, PS3, PS4, PM3, PM5, PM6, PP1, PP2, PP4, BS2, BS3, BS4, BP1, BP2, BP3 and BP5 need segregation, functional or case-level data the skill does not have, and are never counted. The combining rules are nonetheless written for the full framework, which is why the Lean tally space is wider than the twelve criteria can reach. Nothing here establishes that the missing criteria would not change a call.",
+    "evidence": "the enumerated tally space is deliberately wider than the twelve criteria can produce; no theorem and no test claims the twelve are sufficient"
+  },
+  {
+    "id": "cvr-14",
+    "rule": "Every frequency field collected is either used or not collected.",
+    "where": "skills/clinical-variant-reporter/acmg_engine.py:VariantEvidence",
+    "status": "unchecked",
+    "scope": "gnomad_af_popmax is parsed, stored and rendered in the report but read by no criterion: BA1, BS1 and PM2 all read gnomad_af. ACMG's own BA1/BS1 guidance is usually applied to the popmax (filtering) frequency, so a variant common in one ancestry group and rare overall is not flagged. Not reproduced as a defect, because nothing in this repository says which frequency the skill intends to band on; recorded so the gap is not mistaken for coverage.",
+    "evidence": "no criterion in evaluate_criteria reads gnomad_af_popmax; grep the module to confirm"
+  }
+]

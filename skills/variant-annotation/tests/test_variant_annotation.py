@@ -580,3 +580,172 @@ def test_subpopulation_frequencies_never_replace_the_global_one(
         block[f"gnomade_{pop}"] = af
     entry = {"colocated_variants": [{"frequencies": {"C": block}}]}
     assert va.extract_frequency_fields(entry, "C")["gnomad_af"] == global_af
+
+
+# ---------------------------------------------------------------------------
+# A ClinVar record whose submitters disagree must not reach Tier 1.
+#
+# classify_clinvar_bucket's ordered match puts "conflict" first, so a record
+# that carries the token buckets as `conflicting`. is_clinically_relevant read
+# has_pathogenic_clinvar instead of the bucket, so the same row came out
+# `clinvar_bucket=conflicting` and `priority_bucket=Tier 1` with review reason
+# `rare_pathogenic_clinvar` at the same time: the headline was taken from the
+# reading ClinVar itself disowns. The sibling engine in
+# skills/clinical-variant-reporter/acmg_engine.py withholds PS1/PP5/BP6 on
+# exactly these two shapes (ClinVarAssertion.is_conflicting), and this skill
+# now agrees with it.
+#
+# Proved over the whole enumerated space in
+# formal/lean/ClawBio/VariantAnn/Rules.lean.
+# ---------------------------------------------------------------------------
+CONFLICTING_SIGNIFICANCES = [
+    "Conflicting_interpretations_of_pathogenicity;Pathogenic",
+    "Conflicting_classifications_of_pathogenicity;Likely_pathogenic",
+    # VEP aggregates every ClinVar record at the site into one clin_sig list
+    # and extract_clinvar_fields joins it with ";", so both directions can
+    # arrive with no conflicting token at all.
+    "Benign;Pathogenic",
+    "benign/pathogenic",
+]
+
+
+@pytest.mark.parametrize("significance", CONFLICTING_SIGNIFICANCES)
+def test_conflicting_clinvar_is_never_bucketed_pathogenic(significance):
+    assert va.classify_clinvar_bucket(significance) == "conflicting"
+
+
+@pytest.mark.parametrize("significance", CONFLICTING_SIGNIFICANCES)
+def test_conflicting_clinvar_is_never_clinically_relevant(significance):
+    annotation = {"gnomad_af": 4e-06, "clinvar_significance": significance}
+    assert va.is_clinically_relevant(annotation) is False
+
+
+@pytest.mark.parametrize("significance", CONFLICTING_SIGNIFICANCES)
+def test_conflicting_clinvar_never_reaches_tier_1(significance):
+    annotation = {
+        "impact_tier": "HIGH",
+        "clinvar_significance": significance,
+        "clinvar_bucket": va.classify_clinvar_bucket(significance),
+        "gnomad_af": 4e-06,
+        "is_rare": True,
+        "population_outlier_flag": False,
+        "consequence_severity_rank": 3,
+    }
+    annotation["clinically_relevant"] = va.is_clinically_relevant(annotation)
+    _score, bucket, reasons = va.compute_priority(annotation)
+    assert bucket != "Tier 1"
+    assert "rare_pathogenic_clinvar" not in reasons
+    assert "conflicting" in reasons
+
+
+def test_an_undisputed_pathogenic_record_still_reaches_tier_1():
+    """The guard is not blanket caution: a clean record is unaffected."""
+    annotation = {
+        "impact_tier": "HIGH",
+        "clinvar_significance": "Pathogenic/Likely_pathogenic",
+        "clinvar_bucket": va.classify_clinvar_bucket("Pathogenic/Likely_pathogenic"),
+        "gnomad_af": 4e-06,
+        "is_rare": True,
+        "population_outlier_flag": False,
+        "consequence_severity_rank": 3,
+    }
+    annotation["clinically_relevant"] = va.is_clinically_relevant(annotation)
+    assert annotation["clinvar_bucket"] == "pathogenic_or_likely_pathogenic"
+    _score, bucket, reasons = va.compute_priority(annotation)
+    assert bucket == "Tier 1"
+    assert "rare_pathogenic_clinvar" in reasons
+
+
+# ---------------------------------------------------------------------------
+# A worse consequence must not be triaged below a milder one.
+#
+# compute_priority's Tier 2 test reads impact_tier in {"HIGH", "MODERATE"} and
+# its Tier 3 test read impact_tier in {"LOW", "MODERATE"}. HIGH was in the
+# first set and not the second, so a variant that qualified for neither Tier 1
+# nor Tier 2 fell past Tier 3 to Tier 4 at HIGH impact while the same variant
+# at MODERATE impact stopped at Tier 3 -- even though the HIGH row carries the
+# higher priority_score, which is what the report sorts on. One row therefore
+# scored 77 and was labelled Tier 4 beside a row that scored 67 and was
+# labelled Tier 3.
+#
+# Proved over the whole enumerated space in
+# formal/lean/ClawBio/VariantAnn/Rules.lean
+# (tierRankIsMonotoneInImpact, tierAgreesWithTheScoreOrder).
+# ---------------------------------------------------------------------------
+IMPACT_ORDER = ["UNKNOWN", "MODIFIER", "LOW", "MODERATE", "HIGH"]
+TIER_RANK = {"Tier 4": 0, "Tier 3": 1, "Tier 2": 2, "Tier 1": 3}
+
+
+def _priority_for(impact: str, significance: str, gnomad_af: float | None):
+    annotation = {
+        "impact_tier": impact,
+        "clinvar_significance": significance,
+        "clinvar_bucket": va.classify_clinvar_bucket(significance),
+        "gnomad_af": gnomad_af,
+        "is_rare": va.is_rare_variant(gnomad_af),
+        "population_outlier_flag": False,
+        "consequence_severity_rank": 3,
+    }
+    annotation["clinically_relevant"] = va.is_clinically_relevant(annotation)
+    return va.compute_priority(annotation)
+
+
+@pytest.mark.parametrize(
+    "significance", ["Benign", "Likely_benign", "Pathogenic", "risk_factor", ""]
+)
+@pytest.mark.parametrize("gnomad_af", [None, 4e-06, 0.15])
+def test_a_worse_impact_is_never_triaged_lower(significance, gnomad_af):
+    tiers = [
+        TIER_RANK[_priority_for(impact, significance, gnomad_af)[1]]
+        for impact in IMPACT_ORDER
+    ]
+    assert tiers == sorted(tiers), dict(zip(IMPACT_ORDER, tiers))
+
+
+def test_a_higher_score_is_never_put_in_a_lower_tier():
+    """Among variants that differ only in impact, the number and the label agree.
+
+    An earlier version of this test compared every row with every other row.
+    That statement is wrong and was corrected rather than patched around: the
+    score carries a +20 rarity bonus that the tier reads only in combination
+    with the impact, so a rare MODIFIER variant scores 67 and is Tier 4 beside
+    a common LOW variant that scores 57 and is Tier 3. Those are two different
+    variants and the tier was never a function of the score. What the tier
+    must not do is disagree with the score about *the same variant seen at a
+    worse impact*, which is what it did.
+    """
+    bad = []
+    for significance in ["Benign", "Likely_benign", "Pathogenic", "risk_factor", ""]:
+        for af in [None, 4e-06, 0.15]:
+            rows = [
+                (impact,) + _priority_for(impact, significance, af)[:2]
+                for impact in IMPACT_ORDER
+            ]
+            for a in rows:
+                for b in rows:
+                    if a[1] > b[1] and TIER_RANK[a[2]] < TIER_RANK[b[2]]:
+                        bad.append((significance, af, a, b))
+    assert bad == [], bad[:5]
+
+
+def test_a_genuine_zero_global_frequency_is_not_replaced():
+    """`global_af` 0.0 is a measurement, not a missing value.
+
+    `global_af` was built with `population_freqs.get("gnomad") or
+    population_freqs.get("af") or population_freqs.get("gnomad_af")`. 0.0 is
+    falsy, so a variant gnomAD genuinely reports at frequency zero had its
+    global_af column filled from whichever label came next -- 0.42 here, which
+    belongs to a different dataset. Same defect class as finding 2 of
+    formal/audits/clinical-variant-skills.md: one frequency read off another.
+    """
+    entry = {"colocated_variants": [{"frequencies": {"T": {"gnomad": 0.0, "af": 0.42}}}]}
+    freqs = va.extract_frequency_fields(entry, "T")
+    assert freqs["gnomad_af"] == 0.0
+    assert freqs["global_af"] == 0.0
+
+
+def test_global_af_still_falls_back_when_gnomad_is_absent():
+    """The guard is not blanket caution: a genuinely absent label still falls
+    through to the next one."""
+    entry = {"colocated_variants": [{"frequencies": {"T": {"af": 0.42}}}]}
+    assert va.extract_frequency_fields(entry, "T")["global_af"] == pytest.approx(0.42)

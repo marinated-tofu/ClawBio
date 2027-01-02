@@ -1,0 +1,114 @@
+[
+  {
+    "id": "va-01",
+    "rule": "A ClinVar record whose submitters disagree never reaches the pathogenic_or_likely_pathogenic bucket.",
+    "where": "skills/variant-annotation/variant_annotation.py:classify_clinvar_bucket",
+    "status": "proved",
+    "scope": "every significance value for the general statement, because the conflicting test comes before the pathogenic one in the ordered first match; 1,080 of the 4,320 enumerated inputs carry a conflicting record, in all three shapes the model enumerates.",
+    "evidence": "ClawBio.VariantAnn.conflictingNeverBucketsPathogenic, ClawBio.VariantAnn.bothShapesOfDisagreementAreConflicting, tests/formal/test_variant_annotation_conformance.py::test_python_matches_model"
+  },
+  {
+    "id": "va-02",
+    "rule": "A conflicting ClinVar record is never clinically relevant and never reaches Tier 1.",
+    "where": "skills/variant-annotation/variant_annotation.py:is_clinically_relevant",
+    "status": "proved",
+    "scope": "all 4,320 enumerated inputs, 1,080 of which carry a conflicting record. This rule was false and the Python was corrected, not the rule: is_clinically_relevant read has_pathogenic_clinvar on the raw string instead of the bucket, and classify_clinvar_bucket recognised only ClinVar's own conflicting token, not a record carrying both directions. 240 of the 4,320 rows therefore reached Tier 1 on a conflicting record - 120 of them labelled clinvar_bucket=conflicting at the same time. Reproduce on the pre-fix code by replacing the bucket test in is_clinically_relevant with has_pathogenic_clinvar and the has_conflicting_clinvar call in classify_clinvar_bucket with `\"conflict\" in lowered`, then running the cited pytest.",
+    "evidence": "ClawBio.VariantAnn.conflictingNeverReachesTier1, ClawBio.VariantAnn.conflictingWithPathogenicTermIsNotTier1, skills/variant-annotation/tests/test_variant_annotation.py::test_conflicting_clinvar_never_reaches_tier_1, tests/formal/test_variant_annotation_conformance.py::test_a_conflicting_record_is_not_published_as_rare_pathogenic"
+  },
+  {
+    "id": "va-03",
+    "rule": "The review reasons never contradict each other: rare_pathogenic_clinvar and conflicting cannot appear on one row.",
+    "where": "skills/variant-annotation/variant_annotation.py:review_reasons_for",
+    "status": "proved",
+    "scope": "all 4,320 enumerated inputs. Before the fix 120 of them produced both reasons, and a further 120 - the Benign;Pathogenic shape, which carries no conflicting token - were bucketed pathogenic_or_likely_pathogenic and reached Tier 1 with no conflicting reason beside them at all.",
+    "evidence": "ClawBio.VariantAnn.rarePathogenicReasonNeverSitsBesideConflicting"
+  },
+  {
+    "id": "va-04",
+    "rule": "Tier 1 is reachable only through is_clinically_relevant, and therefore means rare and undisputedly pathogenic.",
+    "where": "skills/variant-annotation/variant_annotation.py:compute_priority",
+    "status": "proved",
+    "scope": "every annotation for the general statement; 360 of the 4,320 enumerated inputs are Tier 1, so the hypothesis is not empty.",
+    "evidence": "ClawBio.VariantAnn.tier1OnlyThroughClinicalRelevance, ClawBio.VariantAnn.tier1MeansRareAndPathogenic, ClawBio.VariantAnn.everyTierIsReached"
+  },
+  {
+    "id": "va-05",
+    "rule": "A globally common variant is never called rare, and neither is one with no frequency at all.",
+    "where": "skills/variant-annotation/variant_annotation.py:is_rare_variant",
+    "status": "proved",
+    "scope": "every Int frequency for the general statement, so a new value in the enumerated space cannot break it; 2,160 of the 4,320 enumerated inputs carry a frequency at or above the cutoff and 720 carry none. The consequence - a common variant is never Tier 1 - is checked on all 4,320.",
+    "evidence": "ClawBio.VariantAnn.globallyCommonIsNeverRare, ClawBio.VariantAnn.absentFrequencyIsNotRare, ClawBio.VariantAnn.commonVariantIsNeverTier1"
+  },
+  {
+    "id": "va-06",
+    "rule": "A worse consequence is never triaged lower: raising the VEP impact never lowers the tier, and never makes the tier disagree with the priority score about the same variant.",
+    "where": "skills/variant-annotation/variant_annotation.py:compute_priority",
+    "status": "proved",
+    "scope": "all 4,320 enumerated inputs, each against all five impact levels. This rule was false and the Python was corrected, not the rule: the Tier 2 test read {HIGH, MODERATE} and the Tier 3 test read {LOW, MODERATE}, so a common variant with a benign ClinVar record fell past Tier 3 to Tier 4 at HIGH impact - score 77, Tier 4 - while the same variant at MODERATE impact stopped at Tier 3 with score 67, and the report sorts by the score. Reproduce on the pre-fix code by removing 'HIGH' from the Tier 3 impact set and running the cited pytest.",
+    "evidence": "ClawBio.VariantAnn.tierRankIsMonotoneInImpact, ClawBio.VariantAnn.tierAgreesWithTheScoreOrder, skills/variant-annotation/tests/test_variant_annotation.py::test_a_worse_impact_is_never_triaged_lower"
+  },
+  {
+    "id": "va-07",
+    "rule": "The priority score is monotone in the evidence: a higher impact, a more severe consequence and rarity never lower it, and rarity adds exactly its documented bonus.",
+    "where": "skills/variant-annotation/variant_annotation.py:compute_priority",
+    "status": "proved",
+    "scope": "the severity half for every Nat rank; the impact and rarity halves over all 4,320 enumerated inputs, 1,440 of which are rare. The unrestricted 'a higher score is never put in a lower tier' is deliberately NOT claimed and is false: the score carries a rarity bonus the tier reads only together with the impact, so a rare MODIFIER variant scores 67 at Tier 4 beside a common LOW variant scoring 57 at Tier 3. Those are two different variants; the tier was never a function of the score.",
+    "evidence": "ClawBio.VariantAnn.scoreIsMonotoneInImpact, ClawBio.VariantAnn.scoreIsMonotoneInSeverity, ClawBio.VariantAnn.rarityOnlyAddsToTheScore, ClawBio.VariantAnn.bucketScoresAreOrdered"
+  },
+  {
+    "id": "va-08",
+    "rule": "Nothing falls through: every annotation gets one of the four tiers and every significance value one of the six buckets, with other_or_uncertain as the fall-through rather than an empty string.",
+    "where": "skills/variant-annotation/variant_annotation.py:compute_priority",
+    "status": "proved",
+    "scope": "every annotation for the general statement. All four tiers (360 / 912 / 1,752 / 1,296) and all six buckets are reached by the enumerated space, so no branch is dead code.",
+    "evidence": "ClawBio.VariantAnn.everyAnnotationIsTiered, ClawBio.VariantAnn.emptySignificanceIsOtherOrUncertain, ClawBio.VariantAnn.everyTierIsReached, ClawBio.VariantAnn.everyBucketIsReached"
+  },
+  {
+    "id": "va-09",
+    "rule": "The variant's gnomAD allele frequency is the whole-dataset frequency, never an ancestry group's.",
+    "where": "skills/variant-annotation/variant_annotation.py:extract_frequency_fields",
+    "status": "tested",
+    "scope": "finding 2 of formal/audits/clinical-variant-skills.md: APOE rs429358 at global AF 0.15 was reported gnomad_af 0.0008, is_rare true, Tier 1, because the first gnomAD-looking label won. The extraction is dict and string work the kernel cannot reduce and is outside the Lean model; what the model adds is that the corrected frequency then cannot be called rare when it is common (va-05).",
+    "evidence": "skills/variant-annotation/tests/test_variant_annotation.py::test_subpopulation_frequencies_never_replace_the_global_one, tests/formal/test_variant_annotation_conformance.py::test_a_subpopulation_frequency_is_not_the_variants_gnomad_af"
+  },
+  {
+    "id": "va-10",
+    "rule": "A frequency of exactly zero is a measurement, not a missing value.",
+    "where": "skills/variant-annotation/variant_annotation.py:extract_frequency_fields",
+    "status": "tested",
+    "scope": "global_af was built with an `or` chain, and 0.0 is falsy, so a variant gnomAD genuinely reports at frequency zero had its global_af column filled from whichever label came next - 0.42 from a different dataset in the reproduction. The same defect class as va-09, one frequency read off another, in a published column rather than in the decision: gnomad_af was already correct. Reproduce on the pre-fix code by restoring the `or` chain and running the cited pytest.",
+    "evidence": "skills/variant-annotation/tests/test_variant_annotation.py::test_a_genuine_zero_global_frequency_is_not_replaced, skills/variant-annotation/tests/test_variant_annotation.py::test_global_af_still_falls_back_when_gnomad_is_absent"
+  },
+  {
+    "id": "va-11",
+    "rule": "The five impact values the model enumerates are the five impact_tier can return, and the six buckets are the six classify_clinvar_bucket can return.",
+    "where": "skills/variant-annotation/variant_annotation.py:impact_tier",
+    "status": "tested",
+    "scope": "a model that enumerated fewer values than the code can produce would prove its rules over a space the code leaves; the two value sets are pinned against IMPACT_SCORES and CLINVAR_BUCKET_SCORES in the real module.",
+    "evidence": "tests/formal/test_variant_annotation_conformance.py::test_impact_tier_normalisation_matches_the_model, tests/formal/test_variant_annotation_conformance.py::test_the_model_covers_every_bucket_the_code_can_return"
+  },
+  {
+    "id": "va-12",
+    "rule": "The annotation the priority layer reads is the annotation normalize_annotation builds from a VEP entry.",
+    "where": "skills/variant-annotation/variant_annotation.py:normalize_annotation",
+    "status": "tested",
+    "scope": "every 17th row of the space - 255 of 4,320, covering all six buckets - assembled into a VEP-shaped entry and run through the real normalize_annotation, so the bucket, the rarity flag and the relevance flag are checked through the assembly as well as through compute_priority alone.",
+    "evidence": "tests/formal/test_variant_annotation_conformance.py::test_normalize_annotation_agrees_end_to_end"
+  },
+  {
+    "id": "va-13",
+    "rule": "The consequence and impact the priority layer scores are the ones of the transcript a clinician would look at.",
+    "where": "skills/variant-annotation/variant_annotation.py:choose_best_annotation",
+    "status": "unchecked",
+    "scope": "choose_best_annotation picks one transcript consequence out of VEP's list, and everything the Lean model reasons about starts from its answer. The pick order - canonical flag, MANE, biotype, severity rank - is not modelled and not covered by a property here; a wrong pick would feed correct rules the wrong row. The skill's own tests cover the fall-back to the top-level most_severe_consequence and one pick_order warning, which is less than the rule needs.",
+    "evidence": "no theorem and no property covers the pick order; skills/variant-annotation/tests/test_variant_annotation.py exercises only the fall-back"
+  },
+  {
+    "id": "va-14",
+    "rule": "A population_frequency_spread computed over a mixture of datasets means what population_outlier_flag claims it means.",
+    "where": "skills/variant-annotation/variant_annotation.py:extract_frequency_fields",
+    "status": "unchecked",
+    "scope": "population_freqs collects every label containing 'af' from both the allele's frequency block and the colocated record's own keys, so the spread can be the difference between a gnomAD exome frequency and a 1000 Genomes one rather than between two ancestry groups, and population_outlier_flag fires at 0.05 of that. The flag feeds the priority score (+10) and a review reason. Not reproduced as a defect on real VEP output, because the services are network-blocked here; recorded so the gap is not mistaken for coverage.",
+    "evidence": "the outlier flag enters the Lean model as a free Boolean input, deliberately: nothing here establishes what it measures"
+  }
+]
