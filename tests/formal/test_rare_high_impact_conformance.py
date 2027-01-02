@@ -36,7 +36,6 @@ MODULE_PATH = (
 EXPECTED = ROOT / "formal" / "rare-high-impact-variants" / "expected.generated.json"
 SCALE = 1_000_000
 
-#: result.json key for each count field of the model's `Summary`.
 FIELDS = {
     "processed": "variants_processed",
     "carried": "carried_variants",
@@ -121,9 +120,6 @@ def test_the_exported_cutoffs_are_the_shipped_ones():
     assert 0 < MODULE.ULTRA_RARE_AF < MODULE.DEFAULT_MAX_AF
 
 
-# --------------------------------------------------------------------------- #
-# 1. Banding one record
-# --------------------------------------------------------------------------- #
 
 
 def band_from_summary(result: dict) -> str:
@@ -229,9 +225,6 @@ def test_a_low_impact_splice_term_is_never_counted():
             "carried_not_high_impact", row
 
 
-# --------------------------------------------------------------------------- #
-# 2. The figures, and the refusal
-# --------------------------------------------------------------------------- #
 
 
 def test_python_matches_model_on_every_input_file():

@@ -455,12 +455,6 @@ def test_duplicate_spot_ids_are_kept_rather_than_merged(tmp_path):
     assert result["summary"]["spot_count"] == 2
 
 
-# --- 12. Two markers that are equal to within rounding error are a tie -----
-# The SKILL.md accepts normalised expression as well as raw counts, and the
-# Lean model is integer-only, so neither it nor the integer strategies above
-# can reach this. Red before the fix on `[0.1 + 0.2, 0.3, 0, 0]`, where EPCAM
-# beat PTPRC by 5.6e-17 and the spot came out a confident `tumor_core`
-# hotspot with no reason given.
 
 near_ties = st.floats(min_value=1e-6, max_value=1e6, allow_nan=False, allow_infinity=False)
 
@@ -473,10 +467,6 @@ def test_markers_equal_to_within_rounding_error_are_not_a_winner(level, first, s
     if first == second:
         return
     levels = [0.0] * len(MARKERS)
-    # One unit in the last place apart: the smallest difference two floats can
-    # have, and far below anything an instrument could resolve. Building it
-    # with nextafter rather than with arithmetic that might round back keeps
-    # every draw and both pins a real near-tie.
     levels[first] = math.nextafter(level, math.inf)
     levels[second] = level
     assert levels[first] != levels[second]

@@ -75,16 +75,6 @@ IBS_REFERENCE = [
 
 CHROMOSOMES = [str(c) for c in range(1, 23)] + ["X", "Y", "MT"]
 
-# Fewest overlapping comparable sites that may carry a relationship claim.
-#
-# The finest distinction IBS_REFERENCE draws is 0.010 IBS, between "European vs
-# South Asian" (0.720) and "European vs East Asian" (0.710). The allele-sharing
-# fraction is a mean over 2N alleles, so its standard error is at most
-# sqrt(0.25 / (2N)) = sqrt(1 / (8N)). Requiring one standard error to fit inside
-# half that gap -- sqrt(1 / (8N)) <= 0.005 -- gives N >= 5,000. Below that the
-# table's rows are closer together than the measurement error, so naming a row
-# is naming noise. This is an abstention threshold, not a new claim about
-# relatedness: above it the skill says exactly what it said before.
 MIN_SITES_FOR_RELATIONSHIP = 5_000
 
 # --------------------------------------------------------------------------- #
@@ -122,9 +112,6 @@ def _ibs_at_site(geno_a: str, geno_b: str) -> Optional[int]:
     """
     if len(geno_a) == 1 and len(geno_b) == 1:
         return 2 if geno_a == geno_b else 0
-    # A call with more than two bases is not diploid, so it is dropped rather
-    # than sliced: `ACG` against `AC` used to score 2, a perfect match read
-    # off the first two bases of a call that is not a genotype.
     if len(geno_a) != 2 or len(geno_b) != 2:
         return None
 
@@ -162,9 +149,6 @@ def compute_ibs(
     shared = set(geno_a.keys()) & set(geno_b.keys())
 
     if not shared:
-        # No shared site at all: there is no IBS to report. Returning 0.0 here
-        # read downstream as "no alleles shared", which `_interpret_ibs` then
-        # placed at the bottom of the reference table.
         return None, 0, 0, {}
 
     # Per-chromosome accumulators
@@ -627,9 +611,6 @@ def generate_report(
     lines.append("")
     lines.append("| Relationship | Typical IBS |")
     lines.append("|---|---|")
-    # The marker is a relationship claim in one character, so it is gated on
-    # exactly what _interpret_ibs is gated on. Marking a row under a refusal
-    # to name one had the table contradict the sentence above it.
     names_a_relationship = ibs_score is not None and n_overlap >= MIN_SITES_FOR_RELATIONSHIP
     for ref in IBS_REFERENCE:
         near = names_a_relationship and abs(ref["ibs"] - ibs_score) < 0.015
@@ -874,10 +855,6 @@ def run_comparison(
             plot_ancestry_pie(user_ancestry["continental"], fig_dir / "ancestry_pie.png")
             figures["ancestry_pie"] = "ancestry_pie.png"
 
-            # plot_ibs_context draws nothing when there is no score, so the
-            # figure is claimed on whether this run wrote it, not on whether
-            # the file is there: reusing --output would otherwise pull a
-            # previous run's chart into a report that refuses to name a score.
             drawn = plot_ibs_context(ibs_score, fig_dir / "ibs_context.png")
             if drawn:
                 figures["ibs_context"] = "ibs_context.png"
@@ -990,9 +967,6 @@ def run_summary(
         user_geno, ref_geno, user_pos
     )
 
-    # Relationship context. One interpretation function, shared with the report:
-    # this loop used to walk the table itself, skipping the i == 0 row and
-    # applying no minimum site count, so the two paths could disagree.
     context = _interpret_ibs(ibs_score, n_overlap)
 
     # Load Manuel's verified ancestry

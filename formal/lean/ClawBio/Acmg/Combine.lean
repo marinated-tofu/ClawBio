@@ -112,12 +112,6 @@ def classify (t : Tally) : AcmgClass :=
 /-- The class of a tally, as a number. -/
 def tierOf (t : Tally) : Nat := rank (classify t)
 
--- The enumerated tally space. Each strength runs from zero to one past the
--- largest value any Table 5 row reads, so every threshold in `classify` has a
--- value on each side of it. The twelve automatable criteria cannot produce
--- more than `pvs ≤ 1, ps ≤ 1, pm ≤ 3, pp ≤ 2, ba ≤ 1, bs ≤ 1, bp ≤ 3`; the
--- space is wider than that because `classify` is written for the whole
--- 28-criteria framework and a hand-curated criterion can raise any of them.
 
 def pvsValues : List Nat := [0, 1]
 def psValues : List Nat := [0, 1, 2]

@@ -99,8 +99,6 @@ def summaryRows : List String :=
         ++ toString (hiOf mcands) ++ "]",
       "\"bh4_axis_range\":[" ++ toString (loOf cands) ++ ","
         ++ toString (hiOf cands) ++ "]",
-      -- The exact capacity is `num / den`; the test checks that the skill's own
-      -- Fraction arithmetic lands on the same rounding.
       "\"num\":" ++ toString (loopNumerator asm + (match r.mthfr with
                                                    | some act => act * rs1801133.weight
                                                    | none => 0)),

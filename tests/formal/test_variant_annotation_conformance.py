@@ -192,9 +192,6 @@ def test_normalize_annotation_agrees_end_to_end():
     assert mismatches == [], "\n".join(mismatches[:10])
 
 
-# ---------------------------------------------------------------------------
-# Finding 2 of formal/audits/clinical-variant-skills.md, end to end.
-# ---------------------------------------------------------------------------
 def test_a_subpopulation_frequency_is_not_the_variants_gnomad_af():
     """APOE rs429358 is not rare because one ancestry group is rare in it.
 

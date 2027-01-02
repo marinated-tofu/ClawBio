@@ -11,8 +11,8 @@
   },
   {
     "skill": "ancestry-risk-profiler",
-    "state": "audited",
-    "note": "read-only audit against the real code"
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
   },
   {
     "skill": "archaic-introgression",
@@ -271,8 +271,8 @@
   },
   {
     "skill": "gwas-sumstats-harmonize",
-    "state": "planned",
-    "note": "a decision worth modelling, not modelled yet"
+    "state": "ledgered",
+    "note": "invariant ledger in formal/invariants/"
   },
   {
     "skill": "hla-typing",
@@ -281,8 +281,8 @@
   },
   {
     "skill": "igv-validator",
-    "state": "planned",
-    "note": "a decision worth modelling, not modelled yet"
+    "state": "ledgered",
+    "note": "invariant ledger in formal/invariants/"
   },
   {
     "skill": "illumina-bridge",
@@ -496,8 +496,8 @@
   },
   {
     "skill": "snp-phewas",
-    "state": "planned",
-    "note": "a decision worth modelling, not modelled yet"
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
   },
   {
     "skill": "spatial-transcriptomics",
@@ -511,8 +511,8 @@
   },
   {
     "skill": "target-validation-scorer",
-    "state": "audited",
-    "note": "read-only audit against the real code"
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
   },
   {
     "skill": "turingdb-graph",

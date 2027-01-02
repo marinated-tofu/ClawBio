@@ -54,9 +54,6 @@ def _load():
     return module
 
 
-# The Lean constructor for each reason code. Every code of REASON_CODES must
-# appear here and vice versa: a code added to the Python without a Lean name
-# fails this script rather than quietly dropping out of the model.
 LEAN_NAMES = {
     "INVALID_GATE_INPUT": "invalidGateInput",
     "UNSUPPORTED_SCORE_FORMAT": "unsupportedScoreFormat",
@@ -81,8 +78,6 @@ LEAN_NAMES = {
     "REFERENCE_SENSITIVITY_UNVERIFIED": "referenceSensitivityUnverified",
 }
 
-# (Lean name, config path, scale, doc). `scale` is what the natural unit is
-# multiplied by to reach the integer Lean carries.
 CONFIG_PARAMS = [
     ("rMin", ("scoreability", "r_min"), 100,
      "G5 fails when scoreability.r is below this (`r < r_min`), in hundredths"),
@@ -168,11 +163,6 @@ def render_lean() -> str:
     return "\n".join(lines) + "\n"
 
 
-# ---------------------------------------------------------------------------
-# The input space and the expected decision: a transcription of
-# formal/lean/ClawBio/PrsGate/Gates.lean. Keep the two in step; Table.lean's
-# --check mode enforces it.
-# ---------------------------------------------------------------------------
 
 PASS, FAIL, NA = "pass", "fail", "not_applicable"
 SUPPORTED, RAW_ONLY, ABSTAIN = "SUPPORTED", "RAW_ONLY", "ABSTAIN"
@@ -182,8 +172,6 @@ G2_VALUES = ["additive", "unsupported", "unreported", "unsupported_and_unreporte
 G3_VALUES = [True, False]
 G4_VALUES = ["none_located", "reconcilable", "too_many_mismatches"]
 G5_VALUES = ["unverified", "low_no_loss_reported", "low_with_variants_missing", "representative"]
-#: `candidate.sex_specific` against `person.sex`, which G10 reads again: the
-#: five reachable combinations. The last two have no `person.sex`.
 SEX_VALUES = ["not_sex_specific_sex_known", "not_sex_specific_sex_unknown", "sex_matches",
               "sex_mismatch", "sex_not_provided"]
 SEX_KNOWN = {"not_sex_specific_sex_known": True, "not_sex_specific_sex_unknown": False,
@@ -191,8 +179,6 @@ SEX_KNOWN = {"not_sex_specific_sex_known": True, "not_sex_specific_sex_unknown":
 G7_VALUES = ["resolved", "contradictory", "unavailable"]
 EVAL_VALUES = ["no_relevant_evaluation", "not_informative", "informative_sex_covered",
                "informative_sex_unverified"]
-#: Only reachable for a person whose sex is known: `gate_scores` needs a sex to
-#: call an evaluation "the other sex".
 EVAL_VALUES_SEX_KNOWN = EVAL_VALUES + ["informative_other_sex_only"]
 REF_VALUES = ["unavailable", "robust", "sensitive", "sensitivity_unreported"]
 
@@ -303,9 +289,6 @@ def decision_for(*state) -> dict:
 FIELDS = ["g2", "g3", "g4", "g5", "sex", "g7", "placement", "eval", "ref",
           "status", "primary_code", "primary_rule", "reason_codes", "allowed",
           "outcomes", "effects", "codes"]
-#: 25,344 rows by twelve trace rows each, so the repeated parts are encoded:
-#: outcomes and effects as one character per gate, and every reason code as its
-#: index into the `codes` legend the file carries.
 OUTCOME_CHAR = {PASS: "P", FAIL: "F", NA: "N"}
 EFFECT_CHAR = {ABSTAIN: "A", RAW_ONLY: "R", None: "-"}
 
@@ -335,9 +318,6 @@ def render_json() -> str:
             + ',\n"rows":[\n' + body + "]}\n")
 
 
-# ---------------------------------------------------------------------------
-# Non-vacuity counts, quoted in ClawBio/PrsGate/Rules.lean
-# ---------------------------------------------------------------------------
 
 def counts() -> dict[str, int]:
     rows = [(state, decision_for(*state)) for state in space()]

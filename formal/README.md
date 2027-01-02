@@ -524,6 +524,83 @@ ledger rather than covered by silence.
 
 This skill needed no fix either. Every rule proved as first stated.
 
+### target-validation-scorer — 40 theorems, 3,397 inputs
+
+The five integer step functions, the safety penalty and the four-band tier.
+Scored over 251 per-dimension inputs, 3,125 whole-evidence profiles (five levels
+in each of five dimensions) and 21 penalty lists.
+
+- a dimension that was not measured is never scored as zero evidence: 99 of the
+  251 dimension inputs are unscored, and the score is `none` rather than `0`
+- the tier is over the dimensions actually present, with that denominator
+  stated, or there is no tier: 2,882 of the 3,125 profiles withhold the tier,
+  2,640 of them with a raw score above zero and 4 with a raw score of 75 or more
+- more evidence in one dimension never lowers the score, for each of the five
+  step functions, over all `Int` inputs rather than only the grid
+- the safety penalty can only lower a score: 6 of the 21 penalty inputs are
+  refused outright, 9 lower it strictly and 3 clamp at zero
+
+Two defects, both reproduced by running the shipped code. A positive
+`safety_signals.penalty` was *added* to the score and pushed a 91-point target to
+116 and into GO; it is now refused by name. A reported resolution of exactly
+0.0 A was read as absent by `(resolution or 99)`, so a co-crystal structure at
+0.0 A scored 10 where the same structure at 1.0 A scored 20. A third finding is
+recorded as `broken` rather than patched: the reachable maximum raw score is 91,
+not the 100 the rubric's four bands assume, and which of the two is wrong is the
+owner's call.
+
+### snp-phewas — 42 theorems, 1,907 inputs
+
+`cell_signal`, `verdict`, `three_way`, `classify_pairs`, `orient`/`apply` and the
+block of `_row` that puts a source record on the Open Targets effect allele. Six
+spaces: 313 cells, 81 signal pairs, 729 signal triples, 256 allele quadruples,
+520 oriented rows and 8 sample-overlap patterns.
+
+- two results are compared only when the datasets are comparable: an overlapping
+  pair gets no verdict at all rather than a verdict of "no comparison"
+- a missing cell is never read as agreement, in the pair view (45 of 81) or the
+  three-way one (513 of 729), and the reason is never swapped for another
+- the verdict is symmetric in its two cells, for the whole type; the three-way
+  *class* is permutation-invariant but the pair it names follows the datasets,
+  and the theorem states which way round it goes
+- effect directions are compared on the same allele: an allele mismatch is never
+  compared (136 of 520), a swapped order flips the sign (8 of 520) and a swapped
+  strand-ambiguous pair withholds the direction rather than guessing (40 of 520)
+
+*(abstract units)* Significance is modelled as `neglog10_p > t` on `Int`
+hundredths for an abstract threshold, because `10 ** -p < alpha` has no exact
+fixed-unit counterpart; the Bonferroni arithmetic that produces `alpha` is
+outside the model and stays with the skill's own tests. No defect was found in
+this skill: every rule proved as first stated.
+
+### ancestry-risk-profiler — 28 theorems, 1,504 inputs
+
+The gating layer only: the coverage gate, the confidence band read off the gap
+between the top two likelihoods, and the abstention. 480 gate inputs and 1,024
+five-population log-likelihood tuples.
+
+- a confidence band is never published below the coverage gate: 120 of the 480
+  inputs are below it and refuse outright, and a maximal posterior one marker
+  short is still refused
+- a gap at exactly a band boundary lands on the documented side: 15 units is
+  medium and 50 units is medium, with one hundredth either side falling the
+  other way
+- two populations within the gap are never one confident call: 539 of the 1,024
+  tuples have a rival within 15 units, 534 of them an outright tie, and every
+  one is low confidence
+- a low-confidence call below a top posterior of 0.35 scores nothing at all (12
+  of 480), and nothing but a low-confidence call ever abstains
+
+One defect: `confidence_band` read `elif gap > 15`, so a gap of exactly 15 units
+was low confidence while SKILL.md documented low as `LL gap < 15 units` — and a
+low band is what sends a call into the posterior abstention. The band is now a
+named function with the documented boundary, and SKILL.md states both boundaries.
+
+*(abstract units)* A log-likelihood is a whole number of hundredths of a unit on
+`Int`; the per-marker Hardy-Weinberg likelihood, the softmax and the Wright Fst
+that picks informative markers are arithmetic the decision reads, not decisions,
+and are outside the model.
+
 ## What was found, and what was fixed
 
 Thirty-seven findings, every one reproduced by running the shipped code rather

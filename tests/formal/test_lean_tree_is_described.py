@@ -26,15 +26,9 @@ ROOT = Path(__file__).resolve().parents[2]
 LEAN_ROOT = ROOT / "formal" / "lean"
 README = ROOT / "formal" / "README.md"
 
-#: `theorem foo` at the start of a line, so prose saying "theorem" does not
-#: count. A `private theorem` is a helper lemma, not a claim about the skill,
-#: so it is not counted either.
 THEOREM_RE = re.compile(r"^theorem[ \t]+([A-Za-z_][\w'.]*)", re.MULTILINE)
-#: "### sample-qc-triage — 32 theorems, 31,104 inputs"
 HEADING_RE = re.compile(r"^### (\S+) — (\d+) theorems", re.MULTILINE)
 
-#: The README heading name for each directory under ClawBio/. A new model is
-#: added here, so that forgetting its README section fails rather than passing.
 SKILL_OF_MODULE = {
     "Pharmgx": "pharmgx-reporter",
     "Cnv": "cnv-acmg-classifier",
@@ -52,6 +46,9 @@ SKILL_OF_MODULE = {
     "VariantPrioritizer": "clinical-variant-prioritizer",
     "GenomeCompare": "genome-compare",
     "RareHighImpact": "rare-high-impact-variants",
+    "TargetValidation": "target-validation-scorer",
+    "Phewas": "snp-phewas",
+    "AncestryGate": "ancestry-risk-profiler",
 }
 
 

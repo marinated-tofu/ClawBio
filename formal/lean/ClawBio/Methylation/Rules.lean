@@ -494,12 +494,11 @@ theorem le_roundHalfEven (num den : Nat) : num / den ≤ roundHalfEven num den :
 theorem monoRoundHalfEven (den num num' : Nat) (h : num ≤ num') :
     roundHalfEven num den ≤ roundHalfEven num' den := by
   rcases Nat.lt_or_ge (num / den) (num' / den) with hq | hq
-  · -- A whole step up: the lower value is at most q+1 ≤ q', the upper at least q'.
+  ·
     have h1 := roundHalfEven_le_succ num den
     have h2 := le_roundHalfEven num' den
     omega
-  · -- The same whole part, so the remainders are ordered and every branch is
-    -- monotone in the remainder.
+  ·
     have hq' : num / den = num' / den := Nat.le_antisymm (Nat.div_le_div_right h) hq
     have e2 : den * (num' / den) + num' % den = num' := Nat.div_add_mod num' den
     have e1 : den * (num' / den) + num % den = num := by

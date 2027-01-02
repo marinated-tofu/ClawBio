@@ -40,7 +40,6 @@ EXPECTED = ROOT / "formal" / "clinical-variant-reporter" / "expected.generated.j
 def _load(name: str, path: Path):
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
-    # The engine uses @dataclass, which looks its own module up in sys.modules.
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
@@ -52,8 +51,6 @@ TABLE = json.loads(EXPECTED.read_text(encoding="utf-8"))
 EVIDENCE_ROWS = TABLE["evidence"]
 TALLY_ROWS = TABLE["tallies"]
 
-#: `evaluate_criteria`'s order, which is the order the model's `triggered`
-#: list is built in.
 CODE_ORDER = [
     "BA1",
     "BS1",
@@ -69,10 +66,6 @@ CODE_ORDER = [
     "BP7",
 ]
 
-#: Each criterion's declared strength and direction. The model reads the tally
-#: off these, so a criterion re-declared at another strength would silently
-#: change which Table 5 row fires; `test_criteria_strengths_match_the_model`
-#: pins them against the real engine.
 STRENGTHS = {
     "BA1": ("stand_alone", "benign"),
     "BS1": ("strong", "benign"),
@@ -241,8 +234,6 @@ def _criteria_for(tally: list[int]) -> list:
                     detail="one triggered criterion at this strength",
                 )
             )
-    # An untriggered criterion at every strength, so `classify` is also shown
-    # to ignore the ones that did not fire.
     for (direction, strength) in STRENGTH_SLOT:
         criteria.append(
             eng.EvidenceCriterion(
@@ -276,9 +267,6 @@ def test_combining_rules_match_the_model_on_every_tally():
     assert mismatches == [], "\n".join(mismatches[:10])
 
 
-# ---------------------------------------------------------------------------
-# Finding 1 of formal/audits/clinical-variant-skills.md, end to end.
-# ---------------------------------------------------------------------------
 def test_gnomad_af_is_read_off_the_queried_allele():
     """A frequency filed under another ALT is not this variant's evidence.
 
@@ -305,8 +293,6 @@ def test_gnomad_af_is_read_off_the_queried_allele():
     frequencies = {"G": {"gnomade": 0.12}, "T": {"gnomade": 4e-06}}
     assert reporter._gnomad_af_for_alt(frequencies, record) == pytest.approx(4e-06)
 
-    # And with no entry for the queried ALT the frequency is withheld rather
-    # than borrowed from the neighbour.
     assert reporter._gnomad_af_for_alt({"G": {"gnomade": 0.12}}, record) is None
 
 

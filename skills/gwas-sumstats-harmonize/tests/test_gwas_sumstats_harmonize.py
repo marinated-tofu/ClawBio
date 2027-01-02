@@ -118,7 +118,11 @@ class TestColumnDetection:
 
 
 class TestAlleleLogic:
-    @pytest.mark.parametrize("a, b, expected", [("A", "T", True), ("C", "G", True), ("A", "G", False), ("AT", "A", False)])
+    @pytest.mark.parametrize("a, b, expected", [
+        ("A", "T", True), ("C", "G", True), ("A", "G", False), ("AT", "A", False),
+        ("AG", "CT", True), ("CT", "AG", True), ("AC", "GT", True),
+        ("AG", "GA", False), ("AC", "AG", False), ("A", "", False), ("N", "N", False),
+    ])
     def test_palindromic(self, lib, a, b, expected):
         assert lib.is_palindromic(a, b) is expected
 
@@ -138,6 +142,9 @@ class TestAlleleLogic:
             # Indels: reverse complement, not plain complement.
             ("A", "AC", "AC", "A", "aligned"),
             ("GT", "T", "AC", "A", "strand_flipped_swapped"),
+            ("AG", "CT", "AG", "CT", "palindromic"),
+            ("AG", "CT", "CT", "AG", "palindromic"),
+            ("AG", "CT", "AG", "GA", "mismatch"),
         ],
     )
     def test_reference_alignment_cases(self, lib, ea, nea, ref, alt, expected):
@@ -421,6 +428,37 @@ class TestPalindromicStrand:
         al = json.loads((tmp_path / "s.json").read_text())["alignment"]
         assert al["palindromic_unresolved"] == 2
         assert al["strand_flipped"] == 1 and al["swapped"] == 1
+
+    def test_reverse_complement_mnv_is_resolved_by_frequency_not_by_complement(self, tmp_path):
+        """An AG/CT pair is its own reverse complement, so the alleles cannot decide it.
+
+        Against REF=AG ALT=CT the reported pair AG/CT is equally a forward-strand
+        swap (EA = REF, negate BETA) and a minus-strand aligned row (EA = ALT,
+        keep BETA). Classifying it by allele matching alone negated BETA and
+        rewrote EAF to 1 - EAF, which inverts the published association; the
+        frequency evidence (EAF 0.3, reference ALT AF 0.3, the same side of 0.5)
+        says the effect allele *is* the ALT. Only the frequency may decide, and
+        where it cannot the row is dropped as palindromic_unresolved.
+        """
+        ref = write_rows(tmp_path / "ref.tsv", REF_HEADER, [
+            ["1", "100", "AG", "CT", "0.3"],
+            ["1", "200", "AG", "CT", "0.5"],
+        ])
+        src = write_rows(tmp_path / "in.tsv", CANONICAL, [
+            ["mnv", "1", "100", "AG", "CT", "0.3", "0.25", "0.05", "1e-8", "10000"],
+            ["amb", "1", "200", "AG", "CT", "0.3", "0.25", "0.05", "1e-8", "10000"],
+        ])
+        out = tmp_path / "o.tsv"
+        r = run_stage("align_reference", ["--input", str(src), "--reference", str(ref), "--out", str(out),
+                                          "--summary-json", str(tmp_path / "s.json"), "--drop-unmatched", "true"])
+        assert r.returncode == 0, r.stderr
+        rows = {row["SNP"]: row for row in read_tsv(out)}
+        assert set(rows) == {"mnv"}
+        assert (rows["mnv"]["EA"], rows["mnv"]["NEA"]) == ("CT", "AG")
+        assert float(rows["mnv"]["BETA"]) == 0.25
+        assert math.isclose(float(rows["mnv"]["EAF"]), 0.3)
+        al = json.loads((tmp_path / "s.json").read_text())["alignment"]
+        assert al == {"palindromic_unresolved": 1, "strand_flipped": 1}
 
     def test_demo_contains_reverse_strand_palindrome(self):
         ref = reference()

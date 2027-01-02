@@ -70,15 +70,10 @@ def render_lean() -> str:
     ]) + "\n"
 
 
-# ---------------------------------------------------------------------------
-# `decide`: a transcription of ClawBio/PrsAbstain/Decide.lean
-# ---------------------------------------------------------------------------
 
 MIN_MARKERS = [30, 5]
 MARKERS = [None, 0, 4, 5, 29, 30, 31, 480]
 MAX_CREDIBLE = [None, 29, 400, 480]
-#: Hundredths of a PC unit. `None` is `PcState.nonFinite`; `"absent"` is
-#: `PcState.absent`.
 DISTANCES = [0, 99, 100, 101, 249, 250, 251, 1000]
 PCS = ["absent", None] + DISTANCES
 THRESHOLDS = [100, 250]
@@ -105,9 +100,6 @@ def decide_space():
     return itertools.product(MIN_MARKERS, MARKERS, MAX_CREDIBLE, PCS, THRESHOLDS)
 
 
-# ---------------------------------------------------------------------------
-# `gate_scores`: a transcription of ClawBio/PrsAbstain/Gate.lean
-# ---------------------------------------------------------------------------
 
 APPLICABLE = [False, True]
 INTEGRITY = ["not_supplied", "unknown_id", "failed", "passed_clean", "passed_with_warning"]
@@ -162,9 +154,6 @@ def render_json() -> str:
             + ',\n"gate_rows":[\n' + ",\n".join(gate_rows) + "]}\n")
 
 
-# ---------------------------------------------------------------------------
-# Non-vacuity counts, quoted in ClawBio/PrsAbstain/Rules.lean
-# ---------------------------------------------------------------------------
 
 def counts() -> dict[str, int]:
     dec = list(decide_space())

@@ -305,7 +305,8 @@ BH4 (tetrahydrobiopterin) is an essential cofactor for tyrosine hydroxylase
 constrains BH4 regeneration via the folate cycle.
 
 - Base BH4 capacity = MTHFR_activity × MTRR_modifier
-- MTRR_modifier: homozygous risk = 0.75; heterozygous = 0.88; WT = 1.0
+- MTRR_modifier: homozygous risk = 0.75; heterozygous = 0.88; WT = 1.0, by
+  risk-allele count, from [Gaughan et al., QJM 2001](https://doi.org/10.1093/qjmed/94.11.609)
 
 BH4 thresholds:
 - < 40%: Severely reduced — neurotransmitter synthesis substantially constrained

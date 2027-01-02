@@ -39,7 +39,6 @@ JSON_OUT = ROOT / "formal" / "genome-compare" / "expected.generated.json"
 
 BASES = ("A", "C", "G", "T")
 COMPLEMENT = {"A": "T", "T": "A", "C": "G", "G": "C"}
-#: One unit of an IBS score in the model: a ten-thousandth.
 SCALE = 10_000
 
 
@@ -61,9 +60,6 @@ def lean_str(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-# --------------------------------------------------------------------------- #
-# The reference table, read out of the shipped module and cross-checked
-# --------------------------------------------------------------------------- #
 
 
 def reference_rows(module) -> list[tuple[str, int]]:
@@ -166,9 +162,6 @@ def render_lean(module) -> str:
     return "\n".join(lines)
 
 
-# --------------------------------------------------------------------------- #
-# The input spaces, and the decision expected for each input
-# --------------------------------------------------------------------------- #
 
 
 def all_genotypes() -> list[str]:
@@ -256,7 +249,6 @@ def expected_interpretation(
         return {"kind": "insufficient_sites"}
     previous: str | None = None
     for name, value in rows:
-        # `score >= value`, with the division taken out: total / (2n) >= value / 10000.
         if total * SCALE >= 2 * n * value:
             if previous is None:
                 return {"kind": "consistent_with", "relationship": name}

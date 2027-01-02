@@ -37,13 +37,8 @@ MODULE_PATH = (
 LEAN_OUT = ROOT / "formal" / "lean" / "ClawBio" / "RareHighImpact" / "Terms.lean"
 JSON_OUT = ROOT / "formal" / "rare-high-impact-variants" / "expected.generated.json"
 
-#: One unit of an allele frequency in the model: a millionth.
 SCALE = 1_000_000
 
-#: The genotype strings the model covers, with the Lean constructor for each.
-#: Chosen to exercise every branch of `_carries_alt` and `_zygosity`: reference,
-#: heterozygous, homozygous alternate, a hemizygous single-allele call on X, a
-#: whole no-call, a half no-call, a phased call, and a multi-allelic genotype.
 GENOTYPES: list[tuple[str, str]] = [
     ("homRef", "0/0"),
     ("het", "0/1"),
@@ -55,10 +50,6 @@ GENOTYPES: list[tuple[str, str]] = [
     ("multiAllelic", "1/2"),
 ]
 
-#: The consequence annotations the model covers, with the Lean constructor for
-#: each: none at all, a MODERATE term, the LOW-impact splice term whose name
-#: contains a loss-of-function term as a substring, a ClinVar MC loss-of-function
-#: term, and a VEP term list with loss of function beside a non-LoF term.
 ANNOTATIONS: list[tuple[str, str]] = [
     ("absent", ""),
     ("missense", "SO:0001583|missense_variant"),
@@ -228,17 +219,9 @@ def render_lean(module) -> str:
     return "\n".join(lines)
 
 
-# --------------------------------------------------------------------------- #
-# The input spaces, and the decision expected for each input
-# --------------------------------------------------------------------------- #
 
-#: Allele frequencies in millionths: absent, then each cutoff and one millionth
-#: either side, plus the ends of the range.
 AF_GRID: list[int | None] = [None, 0, 999, 1_000, 1_001, 9_999, 10_000, 10_001, 500_000, 1_000_000]
 
-#: A record that is annotated and not carried. Prefixed to the band space so the
-#: input is never the "nothing is annotated" refusal, and so the variant under
-#: test is the only thing the counts can come from.
 SENTINEL = ("homRef", "missense", None)
 
 

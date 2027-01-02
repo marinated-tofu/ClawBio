@@ -26,7 +26,6 @@ OUT = (
     ROOT / "formal" / "lean" / "ClawBio" / "VariantPrioritizer" / "Categories.lean"
 )
 
-#: The Lean constructor for each category the model knows.
 CONSTRUCTORS = {
     "affected": "Category.affected",
     "actionable": "Category.actionable",

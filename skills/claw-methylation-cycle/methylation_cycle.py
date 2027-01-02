@@ -311,8 +311,6 @@ def compute_mthfr_combined(rs1801133_n: int, rs1801131_n: int) -> int:
         return 100      # no risk alleles
 
 
-#: MTRR A66G modifier on the MTHFR -> BH4 axis, by risk-allele count.
-#: source: doi:10.1093/qjmed/94.11.609 (Gaughan et al., QJM 2001)
 MTRR_MODIFIER = {0: 1.0, 1: 0.88, 2: 0.75}
 
 #: Printed in place of a band the measured SNPs cannot settle.
@@ -366,9 +364,6 @@ def analyse(genotypes: dict[str, str]) -> dict:
             gt = genotypes[rsid]
             n_risk = count_risk_alleles(gt, snp_def["risk_allele"], snp_def)
             if n_risk is None:
-                # Present in the file but uninterpretable: a half or non-diploid
-                # call, or a genotype the site cannot produce on either strand.
-                # Safety Rule 6 — it is not measured, so it is not wildtype.
                 missing_rsids.append(rsid)
                 results[rsid] = {
                     "gene": snp_def["gene"],
@@ -412,17 +407,6 @@ def analyse(genotypes: dict[str, str]) -> dict:
                 "weight": PANEL[rsid]["weight"],
             }
 
-    # MTHFR combined activity.
-    #
-    # Safety Rule 6: an unassessed SNP is not wildtype. The combined activity
-    # depends on both MTHFR SNPs, so it is published only when every value the
-    # unassessed one could have had gives the same answer — which, for this
-    # table, means both were genotyped. Otherwise it is withheld, and
-    # `mthfr_range` records the window the measured SNPs leave open.
-    #
-    # This is not blanket caution: 677 wildtype still rules compound
-    # heterozygosity out with 1298 untyped, and `_resolved` below still names a
-    # band whenever every candidate value lands in the same one.
     rs677_opts = _candidate_counts(results["rs1801133"]["n_risk_alleles"])
     rs1298_opts = _candidate_counts(results["rs1801131"]["n_risk_alleles"])
     mthfr_candidates = sorted(
@@ -455,9 +439,6 @@ def analyse(genotypes: dict[str, str]) -> dict:
     # coverage_pct reports what fraction of the weighted panel was assessed.
     # MTHFR (rs1801133) is excluded from the main loop and handled separately
     # using its combined activity value.
-    # Exact rationals, not floats: the same five contributions summed in a
-    # different order came to 92.49999999999998 or 92.50000000000001, so the
-    # published NMC depended on the order PANEL happens to list its SNPs.
     nmc_numerator = Fraction(0)
     nmc_weight_assessed = Fraction(0)
 
@@ -477,10 +458,6 @@ def analyse(genotypes: dict[str, str]) -> dict:
         nmc_numerator += contribution
         nmc_weight_assessed += _weight(w)
 
-    # Add the MTHFR combined contribution only if it is determined by the SNPs
-    # that were actually genotyped. It used to be added whenever *either* MTHFR
-    # SNP was present, which credited rs1801133's 0.35 of panel weight to a SNP
-    # that had not been measured and presumed it wildtype.
     mthfr_w = PANEL["rs1801133"]["weight"]
     if mthfr_combined is not None:
         nmc_numerator += mthfr_combined * _weight(mthfr_w)
@@ -525,8 +502,6 @@ def analyse(genotypes: dict[str, str]) -> dict:
         },
         "gene_results": results,
         "missing_rsids": missing_rsids,
-        # Not in `summary`: the windows the measured SNPs leave open, which the
-        # report prints whenever a figure above is withheld.
         "ranges": {
             "mthfr_combined_range": list(mthfr_range),
             "bh4_axis_range": [bh4_candidates[0], bh4_candidates[-1]],

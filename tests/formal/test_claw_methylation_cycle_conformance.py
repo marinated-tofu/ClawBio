@@ -56,7 +56,6 @@ CALL_ROWS = TABLE["calls"]
 SUMMARY_ROWS = TABLE["summaries"]
 
 RSIDS = list(PANEL)
-#: The three SNPs that decide every published MTHFR and BH4 figure.
 AXIS = RSIDS[:3]
 
 
@@ -119,14 +118,11 @@ def test_table_covers_every_panel_snp():
     SNP without regenerating the table fails here.
     """
     assert {row["rsid"] for row in CALL_ROWS} == set(PANEL)
-    # 17 genotypes per SNP: the no-call plus every ordered pair of bases.
     assert len(CALL_ROWS) == 17 * len(PANEL)
 
     assert len(SUMMARY_ROWS) == 3328
     for row in SUMMARY_ROWS:
         assert len(row["counts"]) == len(PANEL)
-    # The axis SNPs are in full product: every one of the 64 combinations shows
-    # up, so the band rules really are exhaustive over them.
     assert len({tuple(row["counts"][:3]) for row in SUMMARY_ROWS}) == 64
 
 
@@ -229,7 +225,6 @@ def test_the_capacity_is_exact_integer_arithmetic():
         assert row["nmc_coverage_pct"] == den, row["counts"]
         if Fraction(num, den) * 2 % 2 == 1:
             halves += 1
-    # A rule that never fires proves nothing: the half cases have to be in here.
     assert halves > 0, "no exact half in the space, so the tie rule is untested"
 
 

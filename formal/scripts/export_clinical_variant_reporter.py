@@ -51,7 +51,6 @@ SKILL = ROOT / "skills" / "clinical-variant-reporter" / "acmg_engine.py"
 OUT = ROOT / "formal" / "lean" / "ClawBio" / "Acmg" / "Thresholds.lean"
 EXPECTED = ROOT / "formal" / "clinical-variant-reporter" / "expected.generated.json"
 
-#: The model's units, as Criteria.lean documents them.
 MILLIONTH = Fraction(1, 1_000_000)  # gnomAD allele frequencies
 TENTH = Fraction(1, 10)  # CADD PHRED
 HUNDREDTH = Fraction(1, 100)  # SpliceAI max delta
@@ -104,8 +103,6 @@ def _splice_cutoff() -> float:
                     "model in formal/lean/ClawBio/Acmg/ must be updated by hand."
                 )
             if isinstance(inner.ops[0], (ast.Is, ast.IsNot)):
-                # `ev.spliceai_max_delta is None`, the absent-value guard, which
-                # Criteria.lean mirrors as `Option.none`. Not a threshold.
                 continue
             if not isinstance(inner.ops[0], ast.Lt):
                 raise SystemExit(
@@ -190,9 +187,6 @@ def render() -> str:
     return "\n".join(lines) + "\n"
 
 
-# ---------------------------------------------------------------------------
-# --counts
-# ---------------------------------------------------------------------------
 def counts() -> int:
     if not EXPECTED.exists():
         raise SystemExit(
@@ -203,7 +197,6 @@ def counts() -> int:
     evidence = table["evidence"]
     tallies = table["tallies"]
 
-    #: The two shapes of ClinVar disagreement the model enumerates.
     CONFLICTING = ("Conflicting_interpretations_of_pathogenicity", "Benign/Pathogenic")
 
     def conflicting(row) -> bool:

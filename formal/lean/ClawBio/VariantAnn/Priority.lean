@@ -268,8 +268,6 @@ def tierRank : Tier → Nat
 
 def tierRankOf (a : Annotation) : Nat := tierRank (tier a)
 
--- Names, for the JSON the conformance test reads. Nothing is proved about
--- these.
 
 def impactName : ImpactTier → String
   | ImpactTier.high => "HIGH"
@@ -319,7 +317,6 @@ def sigText : Sig → String
   | Sig.riskFactor => "risk_factor"
   | Sig.drugResponse => "drug_response"
 
--- The enumerated input space.
 
 def impactValues : List ImpactTier :=
   [ImpactTier.high, ImpactTier.moderate, ImpactTier.low, ImpactTier.modifier,

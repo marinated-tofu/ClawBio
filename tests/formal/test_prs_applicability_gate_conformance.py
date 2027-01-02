@@ -44,7 +44,6 @@ CODES = _TABLE["codes"]
 ROWS = [dict(zip(_TABLE["fields"], row)) for row in _TABLE["rows"]]
 CONFIG = gate.load_config()
 
-#: The encoding `export_prs_applicability_gate.py` uses for the twelve rows.
 OUTCOME_OF = {"P": "pass", "F": "fail", "N": "not_applicable"}
 EFFECT_OF = {"A": "ABSTAIN", "R": "RAW_ONLY", "-": None}
 
@@ -83,8 +82,6 @@ def unit(metrics: list[dict], percent_male) -> dict:
     return u
 
 
-#: An odds ratio whose 95% CI lies entirely above the null, and one whose does
-#: not: the single test G9 applies (`evaluation.require_ci_excluding_null`).
 ASSOCIATED = [{"metric": "OR", "ci_lower": 1.21, "ci_upper": 1.44, "null": 1.0}]
 NOT_ASSOCIATED = [{"metric": "OR", "ci_lower": 0.88, "ci_upper": 1.22, "null": 1.0}]
 
@@ -93,24 +90,20 @@ def build(row: dict) -> dict:
     """The model's input state as a real `prs-applicability-gate.input.v2`."""
     gi = base_input()
 
-    # G2 -------------------------------------------------------------------
     if row["g2"] in ("unsupported", "unsupported_and_unreported"):
         gi["score_file"]["unsupported_features"] = ["haplotype terms"]
     if row["g2"] in ("unreported", "unsupported_and_unreported"):
         gi["score_file"]["ratio_weight_type"] = "unknown"   # not a boolean
 
-    # G3 -------------------------------------------------------------------
     if not row["g3"]:
         gi["genotype"]["build"] = "hg19"                    # an unnormalised alias
 
-    # G4 -------------------------------------------------------------------
     if row["g4"] == "none_located":
         gi["harmonisation"]["n_located"] = 0
         gi["harmonisation"]["allele_mismatch_fraction"] = None
     elif row["g4"] == "too_many_mismatches":
         gi["harmonisation"]["allele_mismatch_fraction"] = 0.2
 
-    # G5 -------------------------------------------------------------------
     if row["g5"] == "unverified":
         gi["scoreability"]["r"] = None
     elif row["g5"] == "low_no_loss_reported":
@@ -119,7 +112,6 @@ def build(row: dict) -> dict:
         gi["scoreability"]["r"] = 0.5
         gi["harmonisation"]["weight_loss_by_status"] = {"missing": 0.4, "no_call": 0.1}
 
-    # G6, and the person's sex that G10 reads again ------------------------
     if row["sex"] == "not_sex_specific_sex_unknown":
         gi["person"]["sex"] = None
     elif row["sex"] == "sex_matches":
@@ -130,21 +122,18 @@ def build(row: dict) -> dict:
         gi["candidate"]["sex_specific"] = "female"
         gi["person"]["sex"] = None
 
-    # G7 -------------------------------------------------------------------
     if row["g7"] == "contradictory":
         gi["catalog_metadata"] = {"status": "contradictory",
                                   "detail": "variant count disagrees with the scoring file"}
     elif row["g7"] == "unavailable":
         gi["catalog_metadata"] = {"status": "unavailable", "detail": "HTTP 503"}
 
-    # G8 -------------------------------------------------------------------
     if row["placement"] == "not_claimed":
         gi["placement"] = {"status": "INTERMEDIATE", "placement": None, "n_sites_used": 5000,
                            "placement_stability": 0.99, "detail": "between two clouds"}
     elif row["placement"] == "claimed_but_short":
         gi["placement"]["n_sites_used"] = 10          # below placement.min_sites
 
-    # G9 and G10 -----------------------------------------------------------
     units = {
         None: [],
         "no_relevant_evaluation": [unit([], 50.0)],
@@ -155,7 +144,6 @@ def build(row: dict) -> dict:
     }[row["eval"]]
     gi["evaluation"]["units"] = units
 
-    # G11 and G12 ----------------------------------------------------------
     if row["ref"] == "unavailable":
         gi["reference_distribution"] = {"available": False, "detail": "no panel for this group"}
     elif row["ref"] == "sensitive":
@@ -253,8 +241,6 @@ def test_every_gate_outcome_of_the_model_occurs_in_the_table():
     for position in range(12):
         seen = {row["outcomes"][position] for row in ROWS}
         assert seen, position
-        # G1 passes on every input of this space; the invalid path is tested
-        # separately below because it short-circuits the other eleven gates.
         assert seen == {"P"} if position == 0 else seen <= {"P", "F", "N"}
     assert {row["status"] for row in ROWS} == {"SUPPORTED", "RAW_ONLY", "ABSTAIN"}
 
@@ -304,7 +290,6 @@ def test_no_failed_rule_is_reported_without_a_code():
             if outcome == "F" and not row["codes"][position]:
                 offenders.append((row, position))
     assert offenders == []
-    # Spot-check against the real gate rather than the table alone.
     for row in ROWS[::997]:
         result = gate.evaluate(build(row), CONFIG)
         for rule in result["rule_trace"]:

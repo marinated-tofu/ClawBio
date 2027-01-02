@@ -47,7 +47,7 @@ def effectChar : Option Status → String
   | none => "-"
   | some Status.abstain => "A"
   | some Status.rawOnly => "R"
-  | some Status.supported => "S"   -- unreachable: no gate's effect is SUPPORTED
+  | some Status.supported => "S"
 
 def rowJson (i : Input) : String :=
   let rows := i.trace

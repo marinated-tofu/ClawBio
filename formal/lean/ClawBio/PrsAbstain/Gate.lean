@@ -156,7 +156,6 @@ in `Rules.lean` is about the model rather than about nothing. -/
 def rawRetained (_applicable : Bool) (_integ : Integrity) (_v : Verdict)
     (_curated : Bool) (_pop : PopKind) : Bool := true
 
--- ## The input space
 
 def applicableValues : List Bool := [false, true]
 

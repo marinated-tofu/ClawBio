@@ -191,7 +191,7 @@ def score_structural_data(ev):
         return _unmeasured("structural_data", "PDB + AlphaFold", ev, "best_resolution_A")
     has_pdb = n_pdb > 0
     has_cocrystal = ev.get("co_crystal_ligands", False)
-    good_res = (resolution or 99) < 2.5
+    good_res = resolution < 2.5
     has_af = ev.get("alphafold_available", False)
 
     if has_pdb and has_cocrystal and good_res:
@@ -214,6 +214,11 @@ def compute_safety_penalty(signals):
         if p is None:
             raise InputFieldError(
                 "evidence.safety_signals.penalty must be a finite number, got a non-finite value"
+            )
+        if p > 0:
+            raise InputFieldError(
+                f"evidence.safety_signals.penalty must be zero or negative, got {p!r} "
+                f"(a safety signal can only lower a score)"
             )
         total += p
         flags.append({

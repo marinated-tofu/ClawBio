@@ -582,28 +582,9 @@ def test_subpopulation_frequencies_never_replace_the_global_one(
     assert va.extract_frequency_fields(entry, "C")["gnomad_af"] == global_af
 
 
-# ---------------------------------------------------------------------------
-# A ClinVar record whose submitters disagree must not reach Tier 1.
-#
-# classify_clinvar_bucket's ordered match puts "conflict" first, so a record
-# that carries the token buckets as `conflicting`. is_clinically_relevant read
-# has_pathogenic_clinvar instead of the bucket, so the same row came out
-# `clinvar_bucket=conflicting` and `priority_bucket=Tier 1` with review reason
-# `rare_pathogenic_clinvar` at the same time: the headline was taken from the
-# reading ClinVar itself disowns. The sibling engine in
-# skills/clinical-variant-reporter/acmg_engine.py withholds PS1/PP5/BP6 on
-# exactly these two shapes (ClinVarAssertion.is_conflicting), and this skill
-# now agrees with it.
-#
-# Proved over the whole enumerated space in
-# formal/lean/ClawBio/VariantAnn/Rules.lean.
-# ---------------------------------------------------------------------------
 CONFLICTING_SIGNIFICANCES = [
     "Conflicting_interpretations_of_pathogenicity;Pathogenic",
     "Conflicting_classifications_of_pathogenicity;Likely_pathogenic",
-    # VEP aggregates every ClinVar record at the site into one clin_sig list
-    # and extract_clinvar_fields joins it with ";", so both directions can
-    # arrive with no conflicting token at all.
     "Benign;Pathogenic",
     "benign/pathogenic",
 ]
@@ -656,22 +637,6 @@ def test_an_undisputed_pathogenic_record_still_reaches_tier_1():
     assert "rare_pathogenic_clinvar" in reasons
 
 
-# ---------------------------------------------------------------------------
-# A worse consequence must not be triaged below a milder one.
-#
-# compute_priority's Tier 2 test reads impact_tier in {"HIGH", "MODERATE"} and
-# its Tier 3 test read impact_tier in {"LOW", "MODERATE"}. HIGH was in the
-# first set and not the second, so a variant that qualified for neither Tier 1
-# nor Tier 2 fell past Tier 3 to Tier 4 at HIGH impact while the same variant
-# at MODERATE impact stopped at Tier 3 -- even though the HIGH row carries the
-# higher priority_score, which is what the report sorts on. One row therefore
-# scored 77 and was labelled Tier 4 beside a row that scored 67 and was
-# labelled Tier 3.
-#
-# Proved over the whole enumerated space in
-# formal/lean/ClawBio/VariantAnn/Rules.lean
-# (tierRankIsMonotoneInImpact, tierAgreesWithTheScoreOrder).
-# ---------------------------------------------------------------------------
 IMPACT_ORDER = ["UNKNOWN", "MODIFIER", "LOW", "MODERATE", "HIGH"]
 TIER_RANK = {"Tier 4": 0, "Tier 3": 1, "Tier 2": 2, "Tier 1": 3}
 

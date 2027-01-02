@@ -82,7 +82,7 @@ FLAG_TEXT = {
     "low_depth": f"under {LOW_DEPTH} reads in tumor or normal",
     "germline_site": f"the normal carries another allele here (>= {GERMLINE_OTHER:g}% of reads)",
     "caller_disagrees": f"the caller's reported counts (VCF AD) differ from the BAM by over {CALLER_VAF_DIFF:g} VAF points",
-    "no_coverage": "no reads at this position in either BAM (region not in the BAM, or wrong BAM/contig)",
+    "no_coverage": "no reads at this position in the tumor BAM (region not in the BAM, or wrong BAM/contig)",
     "high_depth": f"depth over {HIGH_DEPTH_X:g}x the median of this run (possible repeat or mismapped reads)",
 }
 
@@ -634,7 +634,7 @@ def _pct(n, d):
 
 def flag_variant(v: Variant, t: dict, n: dict | None, caller: dict | None = None) -> tuple[list[str], str]:
     """Rule-based flags and status. `n` is None in tumor-only mode (normal-based checks are skipped)."""
-    if t["depth"] == 0 and (n is None or n["depth"] == 0):  # nothing to judge: not "weak evidence"
+    if t["depth"] == 0:
         return ["no_coverage"], "no_coverage"
     flags = []
     if n is not None and n["alt"] > 0:
@@ -1219,7 +1219,7 @@ def write_reports(out: Path, rows: list[dict], skipped: list[dict], meta: dict) 
     if meta.get("swap_warning"):
         md += [f"> **Warning:** {meta['swap_warning']}", ""]
     if counts["no_coverage"]:
-        md += [(f"> **Warning:** {counts['no_coverage']} variant(s) have no reads in either BAM. Check that the BAMs "
+        md += [(f"> **Warning:** {counts['no_coverage']} variant(s) have no reads in the tumor BAM. Check that the BAMs "
                 "cover these regions (a sliced BAM, a different sample, or a VCF from another reference build)."), ""]
     md += [
           shot_line, "",

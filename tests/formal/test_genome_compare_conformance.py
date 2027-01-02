@@ -76,9 +76,6 @@ def test_the_exported_reference_table_is_the_shipped_one():
     ]
 
 
-# --------------------------------------------------------------------------- #
-# 1. `_ibs_at_site`
-# --------------------------------------------------------------------------- #
 
 
 def test_python_matches_model_on_every_pair_of_calls():
@@ -142,9 +139,6 @@ def test_no_shared_rsid_gives_no_score():
     assert MODULE.compute_ibs({"rs1": "AA"}, {"rs2": "AA"}) == (None, 0, 0, {})
 
 
-# --------------------------------------------------------------------------- #
-# 2. `_count_alt_alleles`
-# --------------------------------------------------------------------------- #
 
 
 def test_python_matches_model_on_every_genotype_and_annotation():
@@ -219,14 +213,10 @@ def test_the_shipped_aims_panel_has_no_malformed_annotation():
     assert bad == [], bad
     pairs = {(m["ref"].upper(), m["alt"].upper()) for m in markers}
     assert all(r in "ACGT" and a in "ACGT" for r, a in pairs), sorted(pairs)
-    # The palindromic skip is live on this panel, not a dead branch.
     complement = {"A": "T", "T": "A", "C": "G", "G": "C"}
     assert any(complement[r] == a for r, a in pairs), sorted(pairs)
 
 
-# --------------------------------------------------------------------------- #
-# 3. `_interpret_ibs`
-# --------------------------------------------------------------------------- #
 
 _CONSISTENT = re.compile(r"is consistent with \*\*(?P<r>[^*]+)\*\*")
 _BETWEEN = re.compile(r"falls between \*\*(?P<lower>[^*]+)\*\* \([^)]*\) and \*\*(?P<upper>[^*]+)\*\*")

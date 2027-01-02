@@ -135,7 +135,6 @@ def verdictOf (minMarkers : Int) (markers maxCredible : Option Int) (pcs : PcSta
     (threshold : Int) : Verdict :=
   (decide minMarkers markers maxCredible pcs threshold).verdict
 
--- ## The input space
 
 /-- `DEFAULT_MIN_MARKERS` is 30; `minMarkers` is a CLI parameter, so the space
 carries the shipped default and one lower value, to keep the rules from

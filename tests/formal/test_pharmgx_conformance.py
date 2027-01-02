@@ -97,9 +97,6 @@ def test_python_matches_model(gene):
 
 
 # --- Properties the model checks, restated against the Python itself -------
-# These are the theorems of formal/lean/ClawBio/Pharmgx/Rules.lean. Lean
-# proves them over the mirror; these check them over the shipped code, so a
-# reader who does not run Lean still sees what is claimed.
 
 
 def fully_tested(row) -> bool:

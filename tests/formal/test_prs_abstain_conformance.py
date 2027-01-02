@@ -99,7 +99,6 @@ def test_the_distance_is_exactly_the_coordinate():
         if not isinstance(pcs, int):
             continue
         assert pa._distance(coordinates(pcs), CENTROID) == pcs / 100.0, pcs
-    # And the non-finite state really is non-finite.
     assert not math.isfinite(pa._distance(coordinates(None), CENTROID))
 
 
@@ -121,7 +120,6 @@ def test_decide_matches_the_model():
         mine = (got.verdict, got.cause, got.distance)
         if mine != want:
             mismatches.append(f"{row}: model {want} != code {mine}")
-        # The fields the model does not decide are still carried through.
         if (got.threshold, got.n_markers_shared) != (cal.threshold, row["markers"]):
             mismatches.append(f"{row}: carried fields differ ({got})")
         if not (got.reason and got.remedy):
@@ -143,14 +141,8 @@ def test_every_verdict_and_cause_of_the_model_occurs():
         None, "too_few_markers", "inflated_markers", "no_coordinates", "distance_not_finite"}
 
 
-# ---------------------------------------------------------------------------
-# gate_scores
-# ---------------------------------------------------------------------------
 
 PGS_ID = "PGS000123"
-#: Each model reason tag, and the prefix of the sentence `gate_scores` writes
-#: for it. The longest match wins, so the two "Reference provenance:" cases and
-#: the two "Score integrity:" cases stay apart.
 REASON_PREFIXES = [
     ("not_applicable", "Not applicable: "),
     ("integrity_unknown_id", "Score integrity: none of the supplied scoring files declares the id"),

@@ -95,7 +95,6 @@ structure RuleRow where
   codes : List Code
   deriving DecidableEq, Repr
 
--- ## Per-gate input states
 
 /-- G2. The weight scale and the feature list must both be *reported*: unknown
 is not evidence of a plain additive score, so it fails with its own code. -/
@@ -208,7 +207,7 @@ modelled as `invalidInputDecision` below rather than as a flag multiplying the
 space. -/
 structure Input where
   g2 : G2
-  g3 : Bool      -- the build is established as GRCh37 or GRCh38
+  g3 : Bool
   g4 : G4
   g5 : G5
   sex : SexCase
@@ -216,7 +215,6 @@ structure Input where
   placement : Placement
   deriving DecidableEq, Repr
 
--- ## The twelve rows
 
 def row (g : Gate) (o : Outcome) (e : Status) (cs : List Code) : RuleRow :=
   { gate := g, outcome := o, effect := if o == Outcome.fail then some e else none, codes := cs }
@@ -324,7 +322,6 @@ def traceOf (g2 : G2) (g3 : Bool) (g4 : G4) (g5 : G5) (sex : SexCase) (g7 : G7)
     :: g2Row g2 :: g3Row g3 :: g4Row g4 :: g5Row g5 :: g6Row sex :: g7Row g7
     :: placementRows pl
 
--- ## `_finish`
 
 def failedRowsOf (g2 : G2) (g3 : Bool) (g4 : G4) (g5 : G5) (sex : SexCase) (g7 : G7)
     (pl : Placement) : List RuleRow :=
@@ -390,7 +387,6 @@ is what makes this the gate's floor rather than an edge case. -/
 def invalidInputTrace : List RuleRow :=
   [row Gate.g1 Outcome.fail Status.abstain [Code.invalidGateInput]]
 
--- ## The input space
 
 def g2Values : List G2 := [G2.additive, G2.unsupported, G2.unreported, G2.unsupportedAndUnreported]
 def g3Values : List Bool := [true, false]
@@ -514,7 +510,6 @@ def allInputs : List Input :=
               (placementValuesFor (sexKnown e)).map fun pl =>
                 { g2 := a, g3 := b, g4 := c, g5 := d, sex := e, g7 := f, placement := pl }
 
--- Names, for the JSON the conformance test reads. Away from the proofs.
 
 def outcomeName : Outcome → String
   | Outcome.pass => "pass"

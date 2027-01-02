@@ -152,10 +152,6 @@ def classify (e : Entry) : Zygosity → Category
         if z == Zygosity.hom then Category.affected else Category.carrier
       else if e.inheritance.isDominantOrRisk then Category.actionable
       else
-        -- A pathogenic allele in a gene whose inheritance model the panel does
-        -- not give. The skill calls it actionable with a follow-up note, which
-        -- over-calls a recessive carrier; see Rules.lean rule 12 and the
-        -- ledger. Changing it is a clinical decision, not a code one.
         Category.actionable
     else Category.uncertain
 

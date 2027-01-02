@@ -56,15 +56,6 @@ CLINVAR_PATHOGENIC_TERMS = {
     "likely_pathogenic/pathogenic",
 }
 
-# The benign-family terms, read the same term-by-term way as the pathogenic
-# ones. A record carrying both families is a record whose submitters disagree,
-# whether or not ClinVar spelled the disagreement out: VEP aggregates every
-# ClinVar record at a site into one clin_sig list and extract_clinvar_fields
-# joins it with ";", so "Benign;Pathogenic" arrives with no conflicting token.
-# skills/clinical-variant-reporter/acmg_engine.py treats exactly these two
-# shapes as conflicting (ClinVarAssertion.is_conflicting).
-# Single terms only: clinvar_terms splits on "/" as well as ";", so a
-# composite like "benign/likely_benign" never reaches this set intact.
 CLINVAR_BENIGN_TERMS = {
     "benign",
     "likely_benign",
@@ -530,8 +521,6 @@ def extract_frequency_fields(entry: dict[str, Any], alt: str) -> dict[str, Any]:
 
     return {
         "gnomad_af": gnomad_af,
-        # `or` would skip a genuine 0.0, which is a measurement and not a
-        # missing value, and fill the column from whichever label came next.
         "global_af": next(
             (
                 population_freqs[label]
@@ -677,12 +666,6 @@ def compute_priority(annotation: dict[str, Any]) -> tuple[int, str, list[str]]:
         "risk_factor",
         "drug_response",
     } or annotation.get("impact_tier") in {"LOW", "MODERATE", "HIGH"}:
-        # HIGH belongs in this set as well as in the Tier 2 test above. Without
-        # it a variant that reached neither Tier 1 nor Tier 2 -- a common one,
-        # say, whose ClinVar record is benign -- fell past Tier 3 to Tier 4 at
-        # HIGH impact while the same variant at MODERATE impact stopped at
-        # Tier 3, so the row with the higher priority_score carried the lower
-        # tier. The table is sorted by the score and labelled with the tier.
         bucket = "Tier 3"
     else:
         bucket = "Tier 4"

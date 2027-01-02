@@ -156,8 +156,6 @@ def write_outputs(result: PipelineResult, output_dir: Path, objective: dict, arg
     (output_dir / "report.html").write_text(
         "<html><body><pre>" + (output_dir / "report.md").read_text() + "</pre></body></html>"
     )
-    # allow_nan=False refuses rather than writing a bare NaN, which no RFC 8259
-    # reader accepts; json_safe turns the non-finite cells into null first.
     (output_dir / "result.json").write_text(json.dumps(json_safe({
         "summary": result.summary,
         "priority_table": result.priority.head(20).to_dict(orient="records"),

@@ -18,7 +18,6 @@ Three input spaces:
   every zygosity, 480 rows.
 * `screen` — 2,592 findings lists, for the printed order and the counts.
 
-## Why these tests live here and not in the skill's own suite
 
 `skills/clinical-variant-prioritizer/data/clinical_panel.json` is gitignored and
 absent from the checkout, so `api.run()` raises `FileNotFoundError` and
@@ -91,7 +90,6 @@ def test_table_sizes_match_the_model():
     assert len(ZYGOSITY_ROWS) == 272
     assert len(CLASSIFY_ROWS) == 480
     assert len(SCREEN_ROWS) == 2592
-    # Every flag combination of the four substring tests, and every category.
     assert len({
         (r["pathogenic"], r["benign"], r["uncertain"], r["conflicting"])
         for r in CLASSIFY_ROWS
@@ -163,9 +161,6 @@ def test_classify_always_gives_a_rationale():
         assert rationale and rationale.strip() == rationale, row
 
 
-#: One panel entry per category, with the genotype that reaches it. The
-#: annotations are the ones `classify` reads; `ref_allele`/`alt_allele` and the
-#: genotype are what `call_zygosity` reads.
 _RECIPES: dict[str, dict] = {
     "affected": {
         "clinvar_significance": "Pathogenic",
@@ -290,8 +285,6 @@ def test_a_non_diploid_call_is_refused_not_truncated():
     assert call_zygosity("CCT", "C", "T") is None
     assert call_zygosity("CTT", "C", "T") is None
     assert call_zygosity("TTT", "T", "C") is None
-    # …and the guard against over-correcting: two-base calls still resolve, on
-    # either strand.
     assert call_zygosity("CC", "C", "T") == "ref"
     assert call_zygosity("CT", "C", "T") == "het"
     assert call_zygosity("TT", "C", "T") == "hom"

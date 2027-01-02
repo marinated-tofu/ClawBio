@@ -165,9 +165,6 @@ def test_compute_ibs_score_range(demo_patient, reference_genome):
     assert n_concordant >= 0
 
 
-# ------------------------------------------------------------------ #
-# Ploidy and overlap: a comparison that cannot be made is not a zero
-# ------------------------------------------------------------------ #
 
 
 def test_a_haploid_call_against_a_diploid_call_is_not_comparable():

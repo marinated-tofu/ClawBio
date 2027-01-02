@@ -705,13 +705,6 @@ All panel SNPs were found in the input file.
 """})
 
 
-# ---------------------------------------------------------------------------
-# Regression: a band is never published from SNPs that were not measured
-#
-# Found by the Lean model in formal/lean/ClawBio/Methylation/. Each test below
-# names the input that used to produce a confident answer from data the panel
-# did not contain; see formal/invariants/claw-methylation-cycle.json.
-# ---------------------------------------------------------------------------
 
 class TestWithholdingRatherThanGuessing:
     def test_empty_panel_has_no_bh4_capacity(self):

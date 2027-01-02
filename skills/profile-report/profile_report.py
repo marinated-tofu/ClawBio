@@ -526,8 +526,6 @@ def render_ancestry_section(profile: dict) -> str:
         n_overlap = compare.get("n_overlap", 0)
         n_concordant = compare.get("n_concordant", 0)
         if ibs_score is None:
-            # genome-compare withholds the score rather than answering 0.0
-            # when the two genotype files share too few sites to compare.
             lines.append("- **IBS score**: not compared")
         else:
             lines.append(f"- **IBS score**: {ibs_score:.4f}")

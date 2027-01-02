@@ -43,14 +43,8 @@ OUT = ROOT / "formal" / "coverage.generated.json"
 TRIAGE = ROOT / "formal" / "audits" / "what-is-worth-proving.md"
 DESCRIBED = ROOT / "tests" / "formal" / "test_lean_tree_is_described.py"
 
-#: A table row in the triage, split into its cells. The worth-modelling table
-#: numbers its rows, so the skill is the second cell there and the first in the
-#: float-statistic table; a row whose decision is shared names several skills
-#: in that cell, comma separated.
 ROW_RE = re.compile(r"^\|(.+)\|\s*$")
-#: "- **Wrappers around another tool** (22): a, b, c." in the triage.
 GROUP_RE = re.compile(r"^- \*\*(.+?)\*\* \(\d+\): (.*)")
-#: '    "Marker": "marker-dominance-mapper",' in the test that maps them.
 MODEL_RE = re.compile(r'^\s*"\w+": "([\w-]+)",')
 
 

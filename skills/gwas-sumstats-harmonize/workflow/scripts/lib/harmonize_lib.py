@@ -40,8 +40,6 @@ BUILD_HINTS = {
     "bp_hg19": "GRCh37", "bp_grch37": "GRCh37", "pos_b37": "GRCh37", "hg19chrc": "GRCh37",
     "bp_hg38": "GRCh38", "bp_grch38": "GRCh38", "pos_b38": "GRCh38",
 }
-# A palindromic SNV is only strand-resolvable when both the effect-allele and
-# the reference frequency are clearly away from 0.5.
 PALINDROMIC_BAND = (0.4, 0.6)
 MISSING_TOKENS = {"", "na", "nan", "none", "null", "."}
 COMPLEMENT = {"A": "T", "T": "A", "C": "G", "G": "C"}
@@ -225,7 +223,15 @@ def is_snv(allele):
 
 
 def is_palindromic(a, b):
-    return is_snv(a) and is_snv(b) and COMPLEMENT[a] == b
+    """True when (a, b) is its own reverse complement, so the strand is undecidable.
+
+    A/T and C/G are the familiar case, but the property is not about length: any
+    pair with revcomp(a) == b reads as (b, a) off the other strand, which is
+    indistinguishable from a forward-strand swap. AG/CT and AC/GT are MNV pairs
+    with exactly that symmetry, and classifying one by allele matching alone
+    negates BETA on no evidence. Only the frequency may decide (resolve_palindromic).
+    """
+    return bool(a) and all(base in COMPLEMENT for base in a + b) and complement(a) == b
 
 
 def complement(allele):
@@ -237,7 +243,8 @@ def classify_alignment(ea, nea, ref, alt):
     """How (EA, NEA) relates to a reference (REF, ALT), with EA expected to be ALT.
 
     Returns aligned | swapped | strand_flipped | strand_flipped_swapped |
-    palindromic | mismatch. A palindromic pair (A/T, C/G) matching the reference
+    palindromic | mismatch. A palindromic pair (A/T, C/G, or an MNV pair such as
+    AG/CT: see is_palindromic) matching the reference
     alleles is returned as "palindromic", never as aligned or swapped: reverse-
     strand A/T is indistinguishable from a forward-strand swap, so only the
     allele frequency can decide (see resolve_palindromic).

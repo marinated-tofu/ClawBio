@@ -123,10 +123,10 @@ BP4 fire together. The combinations are named so that the conformance test
 can feed the real triple for each. -/
 inductive InSilico where
   | absent
-  | caddBenignSide          -- CADD 14.9: under the BP4 cutoff
-  | caddBetween             -- CADD 15.0: neither rule
-  | caddJustUnderPathogenic -- CADD 25.2: neither rule
-  | caddPathogenicSide      -- CADD 25.3: the PP3 cutoff exactly
+  | caddBenignSide
+  | caddBetween
+  | caddJustUnderPathogenic
+  | caddPathogenicSide
   | siftDeleterious
   | siftTolerated
   | polyphenDamaging
@@ -260,7 +260,6 @@ def classOf (e : Evidence) : AcmgClass := classify (tallyOf e)
 
 def rankOf (e : Evidence) : Nat := rank (classOf e)
 
--- The enumerated evidence space.
 
 /-- gnomAD allele frequencies in millionths: absent, zero, and each side of
 the PM2, BS1 and BA1 thresholds. Every frequency test in the engine is one

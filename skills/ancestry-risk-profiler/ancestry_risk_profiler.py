@@ -82,6 +82,12 @@ _AES_DISPLAY_REDUCED = 0.77
 # signal) to reliably gate disease ORs on a single population label.
 LOW_POSTERIOR_ABSTAIN = 0.35
 
+# Log-likelihood gap between the top two super-populations at which the
+# confidence band changes. SKILL.md documents low confidence as a gap below 15
+# units, so 15 itself is medium; above 50 units the call is high confidence.
+CONFIDENCE_HIGH_GAP = 50
+CONFIDENCE_MEDIUM_GAP = 15
+
 
 # ---------------------------------------------------------------------------
 # Custom exceptions
@@ -182,6 +188,22 @@ def _genotype_dosage(genotype: str, allele: str) -> int:
     return genotype.count(allele)
 
 
+def confidence_band(gap: float) -> str:
+    """The confidence band for a log-likelihood gap between the top two populations.
+
+    SKILL.md documents low confidence as `LL gap < 15 units`, so a gap of exactly
+    15 is medium. The comparison used to be `elif gap > 15`, which put 15 itself
+    in the low band and contradicted the documented rule at the one value where
+    the two differ. The upper boundary stays strict — above 50 units, not at it —
+    and SKILL.md now says so too.
+    """
+    if gap > CONFIDENCE_HIGH_GAP:
+        return "high"
+    if gap >= CONFIDENCE_MEDIUM_GAP:
+        return "medium"
+    return "low"
+
+
 def infer_ancestry(
     genotypes: dict[str, str],
     panel: dict[str, dict],
@@ -252,12 +274,7 @@ def infer_ancestry(
     sorted_ll = sorted(log_likelihoods.values(), reverse=True)
     gap = sorted_ll[0] - sorted_ll[1]
 
-    if gap > 50:
-        confidence = "high"
-    elif gap > 15:
-        confidence = "medium"
-    else:
-        confidence = "low"
+    confidence = confidence_band(gap)
 
     # Numerically-stable softmax over log-likelihoods → posterior probability per population.
     # A hard best-match label is kept for downstream association lookup, but the posterior
