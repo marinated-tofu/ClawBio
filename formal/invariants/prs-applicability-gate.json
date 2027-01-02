@@ -1,0 +1,162 @@
+[
+  {
+    "id": "prs-gate-01",
+    "rule": "Anything that is not a usable gate input abstains with INVALID_GATE_INPUT, including an input that raises inside a later rule.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:evaluate",
+    "status": "proved",
+    "scope": "the invalid-input trace, which short-circuits the other eleven gates",
+    "evidence": "ClawBio.PrsGate.Scope.anInvalidGateInputAbstains, ClawBio.PrsGate.Scope.anInvalidGateInputNamesItsCode, ClawBio.PrsGate.Scope.anInvalidGateInputHasNoEmptyCodeList, tests/formal/test_prs_applicability_gate_conformance.py::test_an_unusable_gate_input_abstains_with_a_code, tests/formal/test_prs_applicability_gate_conformance.py::test_a_gate_input_that_breaks_a_rule_mid_flight_still_fails_closed"
+  },
+  {
+    "id": "prs-gate-02",
+    "rule": "A failing ABSTAIN gate can never be overridden by a gate that passes, wherever in the trace that pass falls.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_finish",
+    "status": "proved",
+    "scope": "28,896 of 29,376 enumerated inputs have a failing ABSTAIN gate; 28,360 of those have a later gate that passes",
+    "evidence": "ClawBio.PrsGate.Rules.aFailingAbstainGateIsNeverOverridden, ClawBio.PrsGate.Rules.abstainFailureWitnessIsReal"
+  },
+  {
+    "id": "prs-gate-03",
+    "rule": "The status is exactly the worst effect among the failed rules: no failed effect is worse than it, and some failed rule carries it.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_finish",
+    "status": "proved",
+    "scope": "29,376 enumerated inputs",
+    "evidence": "ClawBio.PrsGate.Rules.statusIsTheWorstFailedEffect, ClawBio.PrsGate.Rules.onlyRawOnlyFailuresGiveRawOnly, ClawBio.PrsGate.Rules.rawOnlyFailureWitnessIsReal"
+  },
+  {
+    "id": "prs-gate-04",
+    "rule": "allowed_claims.percentile is true only when every one of the twelve gates passed or was inapplicable.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_finish",
+    "status": "proved",
+    "scope": "6 of 29,376 enumerated inputs release a percentile; 29,370 withhold it",
+    "evidence": "ClawBio.PrsGate.Rules.thePercentileNeedsEveryGate, ClawBio.PrsGate.Rules.aPercentileIsReachable, ClawBio.PrsGate.Rules.aWithheldPercentileIsReachable"
+  },
+  {
+    "id": "prs-gate-05",
+    "rule": "The raw score is allowed exactly when the gate did not abstain, the standardised score travels with the percentile, and absolute risk is never allowed.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_finish",
+    "status": "proved",
+    "scope": "29,376 enumerated inputs, of which 480 allow the raw score",
+    "evidence": "ClawBio.PrsGate.Rules.allowedClaimsFollowTheStatus, ClawBio.PrsGate.Rules.bothSidesOfTheRawScoreRuleOccur"
+  },
+  {
+    "id": "prs-gate-06",
+    "rule": "No failed rule is ever reported with an empty codes list, so _finish's primary[\"codes\"][0] cannot raise IndexError inside the fail-closed path.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_finish",
+    "status": "proved",
+    "scope": "29,376 enumerated inputs, 29,370 of which have at least one failed rule",
+    "evidence": "ClawBio.PrsGate.Order.noFailedRuleHasAnEmptyCodeList, ClawBio.PrsGate.Order.thePrimaryReasonAlwaysNamesACode, ClawBio.PrsGate.Order.failingWitnessIsReal, tests/formal/test_prs_applicability_gate_conformance.py::test_no_failed_rule_is_reported_without_a_code"
+  },
+  {
+    "id": "prs-gate-07",
+    "rule": "The primary reason is the first failed rule carrying the deciding severity, not merely the first failure.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_finish",
+    "status": "proved",
+    "scope": "29,376 enumerated inputs",
+    "evidence": "ClawBio.PrsGate.Order.thePrimaryRuleIsTheFirstFailureOfTheDecidingSeverity, ClawBio.PrsGate.Order.thePrimaryReasonIsAlsoTheFirstFailure, ClawBio.PrsGate.Order.bothSeveritiesFailOnAWitness"
+  },
+  {
+    "id": "prs-gate-08",
+    "rule": "Five gates pass their reason code positionally on both branches, so a passing trace row can carry a code it did not raise; such a code never reaches reason_codes.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:Trace.add",
+    "status": "proved",
+    "scope": "28,656 of 29,376 enumerated inputs have a passing row carrying a code; the general statement is the contrapositive of everyReasonCodeIsCarriedByAFailedRule over the same 29,376 inputs, and the witness shows the situation is not vacuous",
+    "evidence": "ClawBio.PrsGate.ReasonCodes.aPassingRowCarryingACodeIsReachable, ClawBio.PrsGate.PassingCodes.aPassingRulesCodesAreNotReportedOnAnInputThatDoesReportCodes, ClawBio.PrsGate.ReasonCodes.everyReasonCodeIsCarriedByAFailedRule"
+  },
+  {
+    "id": "prs-gate-09",
+    "rule": "Every reported reason code is carried by a rule that failed, and every code a failed rule carries is reported.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_finish",
+    "status": "proved",
+    "scope": "29,376 enumerated inputs",
+    "evidence": "ClawBio.PrsGate.ReasonCodes.everyReasonCodeIsCarriedByAFailedRule, ClawBio.PrsGate.FailedCodes.everyFailedRulesCodesAreReported"
+  },
+  {
+    "id": "prs-gate-10",
+    "rule": "An unresolved reference placement silences G9 to G12 rather than letting them speak, and is itself always a failure.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_evaluate",
+    "status": "proved",
+    "scope": "2,880 of 29,376 enumerated inputs have an unresolved placement; 26,496 have a resolved one",
+    "evidence": "ClawBio.PrsGate.Scope.anUnresolvedPlacementSilencesTheLaterGates, ClawBio.PrsGate.Scope.anUnresolvedPlacementIsAlwaysAFailure, ClawBio.PrsGate.Scope.bothUnresolvedPlacementsAreReachable"
+  },
+  {
+    "id": "prs-gate-11",
+    "rule": "G10 speaks only when G9 passed and G12 only when G11 passed, so no sex-composition or sensitivity claim rests on evidence that was never read.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_evaluate",
+    "status": "proved",
+    "scope": "14,400 inputs leave G10 not_applicable and 9,504 leave G12 not_applicable",
+    "evidence": "ClawBio.PrsGate.Scope.aDependentGateSpeaksOnlyWhenItsParentPassed, ClawBio.PrsGate.Scope.theDependentGatesAreReachablyBothSilentAndSpeaking"
+  },
+  {
+    "id": "prs-gate-12",
+    "rule": "A person whose sex was not provided never produces G10's SEX_POPULATION_MISMATCH; the gate reports SEX_EVALUATION_UNVERIFIED instead.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_evaluate",
+    "status": "proved",
+    "scope": "10,368 of 29,376 enumerated inputs have no sex on record; 3,456 do reach the mismatch code",
+    "evidence": "ClawBio.PrsGate.Scope.anUnknownSexNeverBecomesASexMismatchAtG10, ClawBio.PrsGate.Scope.bothSidesOfTheSexRuleAreReachable"
+  },
+  {
+    "id": "prs-gate-13",
+    "rule": "The rule trace is always the twelve gates in order, and an effect is recorded on exactly the rows that failed.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:Trace.add",
+    "status": "proved",
+    "scope": "29,376 enumerated inputs",
+    "evidence": "ClawBio.PrsGate.Scope.theTraceIsTwelveRowsInGateOrder, ClawBio.PrsGate.Scope.onlyFailedRowsCarryAnEffect"
+  },
+  {
+    "id": "prs-gate-14",
+    "rule": "The twelve gates' outcomes, effects and codes are the ones the model mirrors, for every input of the enumerated space.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_evaluate",
+    "status": "tested",
+    "scope": "29,376 enumerated inputs, replayed through the shipped evaluate with the shipped calibration",
+    "evidence": "tests/formal/test_prs_applicability_gate_conformance.py::test_python_matches_model"
+  },
+  {
+    "id": "prs-gate-15",
+    "rule": "The gate refuses to run on a calibration whose parameters are missing or out of range, and labels a non-shipped calibration as non-canonical.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:load_config",
+    "status": "tested",
+    "scope": "sampled, plus the shipped calibration pinned against the generated Lean constants",
+    "evidence": "skills/prs-applicability-gate/tests/test_prs_applicability_gate.py, tests/formal/test_prs_applicability_gate_conformance.py::test_the_shipped_calibration_is_the_one_the_model_was_generated_from"
+  },
+  {
+    "id": "prs-gate-16",
+    "rule": "A gate input whose input_digest does not match its body is refused as modified after it was built.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:validate_input",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/prs-applicability-gate/tests/test_prs_applicability_gate.py"
+  },
+  {
+    "id": "prs-gate-17",
+    "rule": "Each gate reads its own evidence correctly: r against r_min, the mismatch fraction against max_mismatch_fraction, the site count and stability against their minima, and a metric's 95% CI against its null.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_evaluate",
+    "status": "tested",
+    "scope": "sampled; the Lean model abstracts each gate to the outcomes its comparisons can reach and so says nothing about the comparisons themselves",
+    "evidence": "skills/prs-applicability-gate/tests/test_prs_applicability_gate.py"
+  },
+  {
+    "id": "prs-gate-18",
+    "rule": "The detail and what_would_change sentences, evidence_used and evidence_missing describe the same evidence the outcome rests on.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:Trace.use",
+    "status": "unchecked",
+    "scope": "outside the Lean model (strings do not reduce in the kernel) and not covered field by field by the conformance test",
+    "evidence": ""
+  },
+  {
+    "id": "prs-gate-19",
+    "rule": "A float that is NaN or infinite in a numeric evidence field is refused rather than compared, so no threshold test is vacuously false.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:_finite_number",
+    "status": "tested",
+    "scope": "sampled; Int has no NaN, so the Lean model cannot carry this",
+    "evidence": "skills/prs-applicability-gate/tests/test_prs_applicability_gate.py"
+  },
+  {
+    "id": "prs-gate-20",
+    "rule": "The markdown report states the same status, codes and allowed claims as result.json.",
+    "where": "skills/prs-applicability-gate/prs_applicability_gate.py:render_report",
+    "status": "unchecked",
+    "scope": "the report renderer is outside the Lean model and outside the conformance test",
+    "evidence": ""
+  }
+]
