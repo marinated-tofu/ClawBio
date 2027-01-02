@@ -113,3 +113,39 @@ def test_the_triage_group_header_matches_its_own_groups():
         f"the header says {header.group(1)} skills with nothing to prove, but the "
         f"group bullets below it list {listed}."
     )
+
+
+PAGE = ROOT / "formal" / "explainer" / "scrutiny.html"
+
+
+def test_the_findings_page_lists_the_same_skills_as_the_generated_coverage():
+    """Section 04's table, against `coverage.generated.json`.
+
+    The page is written by hand and the coverage file is generated, so the two
+    drift silently: a skill that moves from audited to proved keeps its old row
+    on a page whose whole claim is that it accounts for every skill.
+    """
+    entries = json.loads(COVERAGE.read_text(encoding="utf-8"))
+    page = PAGE.read_text(encoding="utf-8")
+    listed: dict[str, set[str]] = {}
+    for state, names in re.findall(
+        r'chip[^>]*">(\w[\w-]*)</span></td>\s*\n\s*<td class="num">\d+</td>.*?'
+        r'<span class="skill">([^<]+)</span>',
+        page,
+        re.DOTALL,
+    ):
+        listed[state] = {name.strip() for name in names.split(",")}
+    assert listed, "section 04's coverage table is no longer parseable"
+    for state, names in listed.items():
+        generated = {e["skill"] for e in entries if e["state"] == state}
+        assert names == generated, (
+            f"the page's {state!r} row and coverage.generated.json disagree. "
+            f"Only on the page: {sorted(names - generated)}. "
+            f"Only in the generated file: {sorted(generated - names)}."
+        )
+    states_on_page = set(listed)
+    generated_states = {e["state"] for e in entries}
+    assert states_on_page == generated_states, (
+        f"the page shows states {sorted(states_on_page)} while the generated "
+        f"file holds {sorted(generated_states)}."
+    )
