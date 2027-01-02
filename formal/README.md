@@ -346,11 +346,11 @@ enumeration that refuted it. One statement was corrected rather than weakened:
 "one read short is already an outlier" was refuted by `decide` — one read is
 z = 1.0 — so it now reads "three reads short", with a comment saying why.
 
-## The second round: the refusal layer and seven more skills
+## The later rounds: the refusal layer and thirteen more skills
 
-The eight above are the skills that compute something. These eight are the ones
-that decide whether it may be said at all, plus the clinical callers a triage of
-the whole library put at the top of the risk order. Every space below is pinned
+The eight above are the skills that compute something. The thirteen that follow
+are the ones that decide whether it may be said at all, plus the clinical
+callers a triage of the whole library put at the top of the risk order. Every space below is pinned
 by `inputCount` and `inputsComplete`, and every conditional rule carries a
 witness theorem showing its hypothesis is satisfied by some input.
 
@@ -706,8 +706,10 @@ reads as evidence and is not.
 
 ### What was deliberately left
 
-Seven entries are `broken`: a real defect, reproduced, not patched, because
-patching it needs a decision this work cannot make.
+Some entries are `broken`: a real defect, reproduced, not patched, because
+patching it needs a decision this work cannot make. The count changes as skills
+are added, so it is not repeated here; `formal/invariants/` is the record, and
+the findings page's section 05 carries the current tally.
 
 - **sample-qc-triage.** A cohort of exactly two samples can never produce a
   read-depth outlier, however far apart the counts are: with two points the

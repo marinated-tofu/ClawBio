@@ -32,7 +32,7 @@ Wright Fst — is outside the model; see the Lean module header.
 
 from __future__ import annotations
 
-import importlib.util
+import importlib
 import json
 import sys
 from decimal import Decimal

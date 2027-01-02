@@ -25,7 +25,7 @@ that produces a real alpha is outside the model; see the module header.
 
 from __future__ import annotations
 
-import importlib.util
+import importlib
 import json
 import sys
 from decimal import Decimal
@@ -41,8 +41,6 @@ SIG_THRESHOLD = 130
 
 
 def load(name: str):
-    if str(SKILL_DIR) not in sys.path:
-        sys.path.insert(0, str(SKILL_DIR))
     if str(SKILL_DIR) not in sys.path:
         sys.path.insert(0, str(SKILL_DIR))
     return importlib.import_module(name)

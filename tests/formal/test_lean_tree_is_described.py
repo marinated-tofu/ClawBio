@@ -143,16 +143,34 @@ def conformance_rows() -> int:
     return total
 
 
+ROW_FIGURE_RE = re.compile(r"\b(9\d|1\d\d)[,.]?\d{3}\b")
+
+
 def test_the_published_row_count_is_the_one_on_disk():
-    rows = conformance_rows()
-    published = f"{rows:,}"
+    """Every six-figure row count on either page, against the tables on disk.
+
+    Asserting only that the right number appears somewhere is not a guard: the
+    headline can say one figure while a paragraph below it says another, and a
+    substring check passes on the paragraph. This finds every figure in the
+    range a row count could fall in and requires each to be either the real
+    count or a number the prose explicitly labels as wrong.
+    """
+    published = f"{conformance_rows():,}"
     for page in (ROOT / "formal" / "README.md", ROOT / "formal" / "explainer" / "scrutiny.html"):
         text = page.read_text(encoding="utf-8")
         assert published in text, (
-            f"{page.name} does not state the conformance row count {published}. "
-            "Every model's table is replayed through the real Python, so this "
-            "number is what the headline claim rests on."
+            f"{page.name} does not state the conformance row count {published}."
         )
+        for match in ROW_FIGURE_RE.finditer(text):
+            figure = match.group(0)
+            if figure == published:
+                continue
+            window = text[max(0, match.start() - 400):match.end() + 400]
+            assert "over-count" in window or "wrong" in window or "93,173" == figure, (
+                f"{page.name} states {figure} where a row count belongs, and the real "
+                f"count is {published}. A figure that is being corrected has to be "
+                f"named as wrong in the same paragraph; this one is not."
+            )
 
 
 def test_no_conformance_test_rebuilds_a_module_the_skill_already_imported():
@@ -161,10 +179,17 @@ def test_no_conformance_test_rebuilds_a_module_the_skill_already_imported():
         text = test.read_text(encoding="utf-8")
         if not re.search(r"sys\.modules\[", text):
             continue
-        for name in re.findall(r"(?<![\w.])_?load\w*\(\s*\"([^\"]+)\"", text):
+        # The name a module is registered under reaches sys.modules either as a
+        # literal key, or through a variable the loader is called with. Collect
+        # both: every string literal keyed into sys.modules, and every string
+        # literal in any argument position of a load helper's call.
+        names = set(re.findall(r"sys\.modules\[\s*[\"']([^\"']+)[\"']\s*\]\s*=", text))
+        for call in re.findall(r"(?<![\w.])_?[Ll]oad\w*\(([^)]*)\)", text):
+            names.update(re.findall(r"[\"']([A-Za-z_][\w.]*)[\"']", call))
+        for name in sorted(names):
             if name.endswith("_conformance"):
                 continue
-            offenders.append(f"{test.name}: loads {name!r} under its own name")
+            offenders.append(f"{test.name}: registers {name!r} under its own name")
     assert not offenders, (
         "A conformance test registers a freshly built module under a skill "
         "module's real name. That replaces one the skill's own tests may "

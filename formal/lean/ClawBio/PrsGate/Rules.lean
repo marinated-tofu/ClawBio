@@ -222,7 +222,7 @@ is the shared type and a partial match would not compile; this says that arm is
 never reached. -/
 theorem noGateEverReportsSupported :
     Inputs.all (fun vg2 vg3 vg4 vg5 vsex vg7 vpl =>
-      (failedRowsOf vg2 vg3 vg4 vg5 vsex vg7 vpl).all (fun r =>
+      (traceOf vg2 vg3 vg4 vg5 vsex vg7 vpl).all (fun r =>
         r.effect != some Status.supported)) = true := by
   decide +kernel
 
