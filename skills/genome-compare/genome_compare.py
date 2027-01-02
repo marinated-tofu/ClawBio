@@ -75,6 +75,18 @@ IBS_REFERENCE = [
 
 CHROMOSOMES = [str(c) for c in range(1, 23)] + ["X", "Y", "MT"]
 
+# Fewest overlapping comparable sites that may carry a relationship claim.
+#
+# The finest distinction IBS_REFERENCE draws is 0.010 IBS, between "European vs
+# South Asian" (0.720) and "European vs East Asian" (0.710). The allele-sharing
+# fraction is a mean over 2N alleles, so its standard error is at most
+# sqrt(0.25 / (2N)) = sqrt(1 / (8N)). Requiring one standard error to fit inside
+# half that gap -- sqrt(1 / (8N)) <= 0.005 -- gives N >= 5,000. Below that the
+# table's rows are closer together than the measurement error, so naming a row
+# is naming noise. This is an abstention threshold, not a new claim about
+# relatedness: above it the skill says exactly what it said before.
+MIN_SITES_FOR_RELATIONSHIP = 5_000
+
 # --------------------------------------------------------------------------- #
 # Parsing helpers (delegated to clawbio.common.parsers)
 # --------------------------------------------------------------------------- #
@@ -96,15 +108,22 @@ def _parse_genotype_file(filepath: str | Path) -> Tuple[dict, dict]:
 # --------------------------------------------------------------------------- #
 
 
-def _ibs_at_site(geno_a: str, geno_b: str) -> int:
-    """Compute IBS (0, 1, or 2) between two diploid genotype calls.
+def _ibs_at_site(geno_a: str, geno_b: str) -> Optional[int]:
+    """Compute IBS (0, 1, or 2) between two genotype calls, or None.
 
-    Handles haploid calls on X/Y/MT (single character).
+    Handles haploid calls on X/Y/MT (single character). Returns None when the
+    two calls cannot be compared at all: one haploid and one diploid, or a call
+    with no alleles. A haploid call carries one allele and a diploid call two,
+    so there is no number of shared alleles out of two to report; scoring such a
+    site 0 claims the two genomes share nothing at it, which is a mismatch read
+    off a ploidy disagreement rather than off the alleles. The 23andMe parser
+    strips `-`, so a half no-call (`A-`) reaches here as a one-character call
+    and can meet a diploid call at the same rsID.
     """
     if len(geno_a) == 1 and len(geno_b) == 1:
         return 2 if geno_a == geno_b else 0
     if len(geno_a) < 2 or len(geno_b) < 2:
-        return 0
+        return None
 
     a_alleles = list(geno_a[:2])
     b_alleles = list(geno_b[:2])
@@ -123,20 +142,27 @@ def compute_ibs(
     geno_a: dict,
     geno_b: dict,
     positions_a: Optional[dict] = None,
-) -> Tuple[float, int, int, dict]:
+) -> Tuple[Optional[float], int, int, dict]:
     """Compute Identity By State between two genotype dictionaries.
 
+    Only sites the two files can both be read at are compared: a shared rsID
+    where one call is haploid and the other diploid is dropped rather than
+    scored 0, and is not counted in ``n_overlap``.
+
     Returns:
-        ibs_score: float in [0, 1]
-        n_overlap: number of shared rsIDs
-        n_concordant: number of sites with IBS=2
+        ibs_score: float in [0, 1], or None when nothing could be compared
+        n_overlap: number of shared rsIDs that could be compared
+        n_concordant: number of compared sites with IBS=2
         per_chrom: {chrom: {"ibs": float, "n_overlap": int, "n_concordant": int}}
     """
     # Find overlapping rsIDs
     shared = set(geno_a.keys()) & set(geno_b.keys())
 
     if not shared:
-        return 0.0, 0, 0, {}
+        # No shared site at all: there is no IBS to report. Returning 0.0 here
+        # read downstream as "no alleles shared", which `_interpret_ibs` then
+        # placed at the bottom of the reference table.
+        return None, 0, 0, {}
 
     # Per-chromosome accumulators
     chrom_ibs_sum: Dict[str, int] = defaultdict(int)
@@ -146,8 +172,13 @@ def compute_ibs(
     total_ibs = 0
     n_concordant = 0
 
+    n_comparable = 0
+
     for rsid in shared:
         ibs = _ibs_at_site(geno_a[rsid], geno_b[rsid])
+        if ibs is None:
+            continue  # ploidy disagrees: no shared-allele count to add
+        n_comparable += 1
         total_ibs += ibs
         if ibs == 2:
             n_concordant += 1
@@ -161,7 +192,9 @@ def compute_ibs(
         if ibs == 2:
             chrom_concordant[chrom] += 1
 
-    n_overlap = len(shared)
+    n_overlap = n_comparable
+    if n_overlap == 0:
+        return None, 0, 0, {}
     ibs_score = total_ibs / (2 * n_overlap)
 
     # Per-chromosome breakdown
@@ -449,8 +482,10 @@ def plot_ancestry_pie(ancestry: dict, output_path: Path) -> None:
     plt.close(fig)
 
 
-def plot_ibs_context(ibs_score: float, output_path: Path) -> None:
+def plot_ibs_context(ibs_score: Optional[float], output_path: Path) -> None:
     """Horizontal gauge showing where IBS falls on relationship spectrum."""
+    if ibs_score is None:
+        return  # nothing to place on the spectrum
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -488,8 +523,23 @@ def plot_ibs_context(ibs_score: float, output_path: Path) -> None:
 # --------------------------------------------------------------------------- #
 
 
-def _interpret_ibs(score: float) -> str:
-    """Return a human-readable interpretation of the IBS score."""
+def _interpret_ibs(score: Optional[float], n_overlap: int) -> str:
+    """Return a human-readable interpretation of the IBS score.
+
+    Names no relationship when there is no score, or when fewer than
+    ``MIN_SITES_FOR_RELATIONSHIP`` sites could be compared: the reference table
+    is a list of population averages, and reading a row off a handful of sites
+    names the sampling error rather than a relationship. An IBS of 0.0 over no
+    overlap used to fall through the whole descending table and come out as
+    "suggesting distant or cross-continental ancestry".
+    """
+    if score is None or n_overlap < MIN_SITES_FOR_RELATIONSHIP:
+        return (
+            f"No relationship is named: {n_overlap:,} overlapping SNPs could be "
+            f"compared, below the {MIN_SITES_FOR_RELATIONSHIP:,} this skill "
+            f"requires before placing a score on the reference table. The table's "
+            f"finest distinction is 0.010 IBS, which fewer sites cannot resolve."
+        )
     for i, ref in enumerate(IBS_REFERENCE):
         if score >= ref["ibs"]:
             if i == 0:
@@ -508,10 +558,15 @@ def _interpret_ibs(score: float) -> str:
     )
 
 
+def _format_ibs(score: Optional[float], places: int = 4) -> str:
+    """The score as the report prints it, or `n/a` when there is no score."""
+    return "n/a" if score is None else f"{score:.{places}f}"
+
+
 def generate_report(
     input_path: Path,
     reference_path: Path,
-    ibs_score: float,
+    ibs_score: Optional[float],
     n_overlap: int,
     n_concordant: int,
     per_chrom: dict,
@@ -547,9 +602,10 @@ def generate_report(
     lines.append("")
     lines.append(f"| Metric | Value |")
     lines.append(f"|--------|-------|")
-    lines.append(f"| **IBS Score** | {ibs_score:.4f} |")
+    concordant_pct = "n/a" if n_overlap == 0 else f"{n_concordant / n_overlap * 100:.1f}%"
+    lines.append(f"| **IBS Score** | {_format_ibs(ibs_score)} |")
     lines.append(f"| **SNPs Overlapping** | {n_overlap:,} |")
-    lines.append(f"| **Genotypes Identical (IBS=2)** | {n_concordant:,} ({n_concordant/n_overlap*100:.1f}%) |")
+    lines.append(f"| **Genotypes Identical (IBS=2)** | {n_concordant:,} ({concordant_pct}) |")
     lines.append(f"| **Top Ancestry** | {top_pop} ({top_pct:.1f}%) |")
     lines.append(f"| **AIMs Used** | {user_ancestry.get('n_aims_used', 0)} / {user_ancestry.get('n_aims_total', 0)} |")
     lines.append("")
@@ -557,14 +613,15 @@ def generate_report(
     # IBS interpretation
     lines.append("## Identity By State Analysis")
     lines.append("")
-    lines.append(_interpret_ibs(ibs_score))
+    lines.append(_interpret_ibs(ibs_score, n_overlap))
     lines.append("")
     lines.append("### Population Context")
     lines.append("")
     lines.append("| Relationship | Typical IBS |")
     lines.append("|---|---|")
     for ref in IBS_REFERENCE:
-        marker = " **<--**" if abs(ref["ibs"] - ibs_score) < 0.015 else ""
+        near = ibs_score is not None and abs(ref["ibs"] - ibs_score) < 0.015
+        marker = " **<--**" if near else ""
         lines.append(f"| {ref['relationship']} | {ref['ibs']:.3f}{marker} |")
     lines.append("")
 
@@ -776,7 +833,7 @@ def run_comparison(
     ibs_score, n_overlap, n_concordant, per_chrom = compute_ibs(
         user_geno, ref_geno, user_pos
     )
-    print(f"    IBS = {ibs_score:.4f} across {n_overlap:,} shared SNPs")
+    print(f"    IBS = {_format_ibs(ibs_score)} across {n_overlap:,} comparable shared SNPs")
 
     # Estimate ancestry
     print("  Estimating ancestry...")
@@ -806,7 +863,8 @@ def run_comparison(
             figures["ancestry_pie"] = "ancestry_pie.png"
 
             plot_ibs_context(ibs_score, fig_dir / "ibs_context.png")
-            figures["ibs_context"] = "ibs_context.png"
+            if (fig_dir / "ibs_context.png").exists():
+                figures["ibs_context"] = "ibs_context.png"
 
             # Side-by-side: user vs Manuel's continental
             manuel_continental = {}
@@ -916,16 +974,10 @@ def run_summary(
         user_geno, ref_geno, user_pos
     )
 
-    # Relationship context
-    context = f"IBS = {ibs_score:.4f}"
-    for i, entry in enumerate(IBS_REFERENCE):
-        if i > 0 and ibs_score >= entry["ibs"]:
-            context = (
-                f"Your IBS ({ibs_score:.4f}) falls between "
-                f"{entry['relationship']} ({entry['ibs']:.3f}) and "
-                f"{IBS_REFERENCE[i-1]['relationship']} ({IBS_REFERENCE[i-1]['ibs']:.3f})"
-            )
-            break
+    # Relationship context. One interpretation function, shared with the report:
+    # this loop used to walk the table itself, skipping the i == 0 row and
+    # applying no minimum site count, so the two paths could disagree.
+    context = _interpret_ibs(ibs_score, n_overlap)
 
     # Load Manuel's verified ancestry
     manuel_ancestry = {}
@@ -946,9 +998,11 @@ def run_summary(
     lines.append("  professor of genetics at Harvard Medical School.")
     lines.append("")
     lines.append("== DNA SIMILARITY ==")
-    lines.append(f"IBS Score: {ibs_score:.4f} ({ibs_score*100:.1f}%)")
+    pct = "n/a" if ibs_score is None else f"{ibs_score * 100:.1f}%"
+    concordant_pct = "n/a" if n_overlap == 0 else f"{n_concordant / n_overlap * 100:.1f}%"
+    lines.append(f"IBS Score: {_format_ibs(ibs_score)} ({pct})")
     lines.append(f"SNPs compared: {n_overlap:,}")
-    lines.append(f"Identical genotypes: {n_concordant:,} ({n_concordant/n_overlap*100:.1f}%)")
+    lines.append(f"Identical genotypes: {n_concordant:,} ({concordant_pct})")
     lines.append(context)
     lines.append("")
 

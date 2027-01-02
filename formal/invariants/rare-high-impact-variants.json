@@ -1,0 +1,154 @@
+[
+  {
+    "id": "rare-high-impact-variants-01",
+    "rule": "Absence of a frequency annotation is never evidence of rarity: a carried loss-of-function record with no documented frequency goes in its own band and is not counted toward the headline. 40 of the 400 enumerated records have no frequency.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:run_analysis",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.RareHighImpact.absenceOfAFrequencyIsNotRarity, ClawBio.RareHighImpact.absentFrequencyIsItsOwnBand"
+  },
+  {
+    "id": "rare-high-impact-variants-02",
+    "rule": "Both rarity cutoffs are strict: a frequency exactly at the threshold is common not rare, a frequency exactly at the ultra-rare cutoff is rare not ultra-rare, and one millionth under each falls the other way. Holds for every --max-af, not only the default.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:run_analysis",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.RareHighImpact.cutoffsAreStrict, ClawBio.RareHighImpact.defaultCutoffsAreStrict"
+  },
+  {
+    "id": "rare-high-impact-variants-03",
+    "rule": "A record the sample does not carry is never counted. 100 of the 400 enumerated records are not carried.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:_carries_alt",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.RareHighImpact.notCarriedIsNeverCounted"
+  },
+  {
+    "id": "rare-high-impact-variants-04",
+    "rule": "A consequence that is not a whole loss-of-function Sequence Ontology term is never counted, so splice_donor_region_variant is not credited as splice_donor. 180 of the 400 enumerated records are carried and not loss of function.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:_is_high_impact",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.RareHighImpact.notHighImpactIsNeverCounted, ClawBio.RareHighImpact.headlineBandsAreTheDocumentedRareOnes"
+  },
+  {
+    "id": "rare-high-impact-variants-05",
+    "rule": "A record with no consequence annotation at all is never counted: a high-impact classification requires a term, so an unannotated record cannot reach a rarity band.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:_consequence_terms",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.RareHighImpact.unannotatedIsNeverHighImpact, ClawBio.RareHighImpact.unannotatedRecordIsNeverCounted"
+  },
+  {
+    "id": "rare-high-impact-variants-06",
+    "rule": "The headline count never exceeds the number of records that carried an annotation. 84 of the 450 enumerated inputs have a non-zero headline and 213 have a headline strictly below the annotated-carried count, so the bound is neither trivially tight nor trivially zero.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:run_analysis",
+    "status": "proved",
+    "scope": "every input file",
+    "evidence": "ClawBio.RareHighImpact.headlineNeverExceedsAnnotatedCarried, ClawBio.RareHighImpact.headlineIsSometimesNonZero, ClawBio.RareHighImpact.headlineIsSometimesStrictlyBelowTheAnnotatedCount"
+  },
+  {
+    "id": "rare-high-impact-variants-07",
+    "rule": "The annotated-carried count never exceeds the carried count, which never exceeds the records processed, and the processed count is the number of records read. The report prints the three side by side as a narrowing chain.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:write_report",
+    "status": "proved",
+    "scope": "every input file",
+    "evidence": "ClawBio.RareHighImpact.theCountsNarrow"
+  },
+  {
+    "id": "rare-high-impact-variants-08",
+    "rule": "The headline is exactly the ultra-rare and rare bands added up, so the breakdown accounts for the number in the report's own heading.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:run_analysis",
+    "status": "proved",
+    "scope": "every input file",
+    "evidence": "ClawBio.RareHighImpact.headlineIsTheRarityBands"
+  },
+  {
+    "id": "rare-high-impact-variants-09",
+    "rule": "Every carried loss-of-function record lands in exactly one of the four bands the report splits them into, so no such record falls out of the breakdown unaccounted for.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:run_analysis",
+    "status": "proved",
+    "scope": "every input file",
+    "evidence": "ClawBio.RareHighImpact.highImpactCarriedIsAccountedFor, ClawBio.RareHighImpact.everyBandIsReached"
+  },
+  {
+    "id": "rare-high-impact-variants-10",
+    "rule": "An input where no record carries a molecular consequence annotation is refused, not counted: '0 rare high-impact variants' would read as a negative clinical finding rather than as an unannotated file. 81 of the 450 enumerated inputs satisfy the hypothesis.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:run_analysis",
+    "status": "proved",
+    "scope": "every input file",
+    "evidence": "ClawBio.RareHighImpact.unannotatedInputIsRefused"
+  },
+  {
+    "id": "rare-high-impact-variants-11",
+    "rule": "The refusal is not blanket caution: an empty input reports nothing rather than erroring, one annotated record lifts the refusal even when nothing is counted, and 369 of the 450 enumerated inputs are reported.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:run_analysis",
+    "status": "proved",
+    "scope": "450 enumerated inputs",
+    "evidence": "ClawBio.RareHighImpact.anEmptyInputIsReportedAsNothing, ClawBio.RareHighImpact.oneAnnotatedRecordLiftsTheRefusal, ClawBio.RareHighImpact.mostInputsAreStillReported"
+  },
+  {
+    "id": "rare-high-impact-variants-12",
+    "rule": "The Lean mirror and the shipped code agree on every input of the two modelled spaces: 400 records and 450 input files, every count field compared.",
+    "where": "formal/rare-high-impact-variants/expected.generated.json",
+    "status": "tested",
+    "scope": "850 enumerated inputs",
+    "evidence": "tests/formal/test_rare_high_impact_conformance.py::test_python_matches_model_on_every_record, tests/formal/test_rare_high_impact_conformance.py::test_python_matches_model_on_every_input_file"
+  },
+  {
+    "id": "rare-high-impact-variants-13",
+    "rule": "The refusal reaches the user through a real VCF: validate_input and run_analysis agree about what is refusable, and the CLI exits non-zero with the message rather than printing a count.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:main",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "tests/formal/test_rare_high_impact_conformance.py::test_the_refusal_reaches_the_user_through_a_real_vcf, skills/rare-high-impact-variants/tests/test_logic.py::test_the_cli_refuses_an_unannotated_vcf_instead_of_reporting_zero"
+  },
+  {
+    "id": "rare-high-impact-variants-14",
+    "rule": "A non-finite population frequency (NaN, inf) is refused naming the variant and the INFO key, rather than falling through into the rare band and being written to result.json as a bare NaN token.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:_pop_af",
+    "status": "tested",
+    "scope": "sampled plus a Hypothesis property",
+    "evidence": "skills/rare-high-impact-variants/tests/test_logic.py::test_a_non_finite_frequency_is_refused_naming_the_variant_and_info_key, skills/rare-high-impact-variants/tests/test_logic.py::test_no_non_finite_frequency_is_ever_banded_rare"
+  },
+  {
+    "id": "rare-high-impact-variants-15",
+    "rule": "A non-finite frequency has no Int counterpart, so the refusal above rests on the real Python alone and on no proof. The model's `none` is an absent frequency, which is a different thing.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:_pop_af",
+    "status": "unchecked",
+    "scope": "out of the model by construction",
+    "evidence": "stated in the units note of formal/lean/ClawBio/RareHighImpact/Bands.lean"
+  },
+  {
+    "id": "rare-high-impact-variants-16",
+    "rule": "A sites-only VCF with no FORMAT/sample column is refused, because carriage and zygosity are undeterminable and assuming the ALT is carried turns a catalogue into a patient. ClinVar's own GRCh38 release VCF is sites-only.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:validate_input",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/rare-high-impact-variants/tests/test_logic.py::test_a_sites_only_vcf_is_refused_because_carriage_is_undeterminable, skills/rare-high-impact-variants/tests/test_logic.py::test_the_cli_refuses_a_sites_only_vcf_instead_of_calling_it_homozygous"
+  },
+  {
+    "id": "rare-high-impact-variants-17",
+    "rule": "VCF parsing, the findings sort order, report.md, tables/results.csv and the reproducibility bundle are outside the model: they carry no banding decision.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:write_report",
+    "status": "tested",
+    "scope": "the demo input",
+    "evidence": "skills/rare-high-impact-variants/tests/test_rare_high_impact_variants.py::TestOutputContract::test_documented_outputs_are_produced, skills/rare-high-impact-variants/tests/test_rare_high_impact_variants.py::TestReproducibilityBundle::test_demo_bundle_verifies"
+  },
+  {
+    "id": "rare-high-impact-variants-18",
+    "rule": "The zygosity printed beside each finding is het unless both alleles of a two-allele genotype are the same non-reference allele, so a hemizygous single-allele call is not reported as homozygous. 1/2 is reported het, which collapses a multi-allelic genotype's two distinct ALT alleles into one het call.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:_zygosity",
+    "status": "tested",
+    "scope": "8 enumerated genotypes, replayed over all 400 records",
+    "evidence": "tests/formal/test_rare_high_impact_conformance.py::test_zygosity_matches_the_model_on_every_record"
+  },
+  {
+    "id": "rare-high-impact-variants-19",
+    "rule": "The consequence annotations modelled are five representative strings, not every string a VEP or SnpEff run can emit. A term the model does not contain is classified by the shipped _is_high_impact alone.",
+    "where": "skills/rare-high-impact-variants/rare_high_impact_variants.py:HIGH_IMPACT_TERMS",
+    "status": "tested",
+    "scope": "sampled, plus a Hypothesis property over non-LoF term combinations",
+    "evidence": "skills/rare-high-impact-variants/tests/test_logic.py::test_high_impact_term_matching, skills/rare-high-impact-variants/tests/test_logic.py::test_no_combination_of_non_lof_terms_is_loss_of_function"
+  }
+]

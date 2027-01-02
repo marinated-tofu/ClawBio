@@ -26,6 +26,8 @@ from genome_compare import (
     MANUEL_ANCESTRY_FILE,
     IBS_REFERENCE,
     _ibs_at_site,
+    _interpret_ibs,
+    MIN_SITES_FOR_RELATIONSHIP,
     _count_alt_alleles,
     _parse_genotype_file as parse_23andme_extended,
     compute_ibs,
@@ -161,6 +163,84 @@ def test_compute_ibs_score_range(demo_patient, reference_genome):
     assert 0.0 <= score <= 1.0
     assert n_overlap > 0
     assert n_concordant >= 0
+
+
+# ------------------------------------------------------------------ #
+# Ploidy and overlap: a comparison that cannot be made is not a zero
+# ------------------------------------------------------------------ #
+
+
+def test_a_haploid_call_against_a_diploid_call_is_not_comparable():
+    """One haploid and one diploid call share no comparable allele count.
+
+    `A` against `AA` used to score 0 -- "no alleles shared" -- which is a
+    confident mismatch read off a site where the two files disagree about
+    ploidy. The 23andMe parser strips `-`, so a half no-call (`A-`) arrives
+    as a one-character call and meets a diploid call at the same rsID.
+    """
+    assert _ibs_at_site("A", "AA") is None
+    assert _ibs_at_site("AA", "A") is None
+    assert _ibs_at_site("A", "AG") is None
+
+
+def test_a_site_that_cannot_be_compared_is_left_out_of_the_overlap():
+    """An uncomparable site neither counts toward N nor drags the score down."""
+    score, n_overlap, n_concordant, _ = compute_ibs(
+        {"rs1": "AA", "rs2": "A"}, {"rs1": "AA", "rs2": "AG"}
+    )
+    assert n_overlap == 1
+    assert score == 1.0
+    assert n_concordant == 1
+
+
+def test_no_overlap_gives_no_score_rather_than_zero():
+    """Two genomes with no shared rsID have no IBS, not an IBS of 0.0."""
+    score, n_overlap, n_concordant, per_chrom = compute_ibs({"rs1": "AA"}, {"rs2": "AA"})
+    assert score is None
+    assert n_overlap == 0
+    assert n_concordant == 0
+    assert per_chrom == {}
+
+
+def test_no_overlap_names_no_relationship():
+    """IBS 0.0 over no sites used to read as cross-continental ancestry.
+
+    `_interpret_ibs(0.0)` fell through the descending reference table and
+    reported "below typical african vs east asian, suggesting distant or
+    cross-continental ancestry" -- a population claim from zero measurements.
+    """
+    text = _interpret_ibs(None, 0)
+    assert "cross-continental" not in text
+    assert "consistent with" not in text
+    assert "falls between" not in text
+    assert "0 overlapping SNPs" in text
+
+
+def test_a_relationship_is_never_named_below_the_minimum_site_count():
+    """One site short of the minimum names no relationship; the minimum does."""
+    just_under = _interpret_ibs(0.85, MIN_SITES_FOR_RELATIONSHIP - 1)
+    assert "parent-child" not in just_under.lower()
+    assert f"{MIN_SITES_FOR_RELATIONSHIP:,}" in just_under
+    at_minimum = _interpret_ibs(0.85, MIN_SITES_FOR_RELATIONSHIP)
+    assert "parent-child" in at_minimum.lower()
+
+
+def test_a_report_over_no_overlap_does_not_divide_by_zero(tmp_path):
+    """The report used to raise ZeroDivisionError on n_concordant/n_overlap."""
+    text = generate_report(
+        input_path=tmp_path / "absent.txt",
+        reference_path=tmp_path / "absent-ref.txt",
+        ibs_score=None,
+        n_overlap=0,
+        n_concordant=0,
+        per_chrom={},
+        user_ancestry={"continental": {}, "n_aims_used": 0, "n_aims_total": 0},
+        manuel_ancestry={},
+        figures={},
+        output_dir=tmp_path,
+        is_demo=False,
+    )
+    assert "n/a" in text
 
 
 def test_compute_ibs_self_gives_one(demo_patient):
