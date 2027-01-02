@@ -46,6 +46,10 @@ UNASSIGNED = "unassigned"
 # are not counts: they only place a spot in the SVG, so a user who centres them
 # on the tissue may legitimately pass negative values.
 COUNT_COLUMNS = ["total_counts", *MARKERS]
+# Relative gap below which two marker levels count as the same measurement.
+# SKILL.md accepts normalised expression as well as raw counts, and a
+# normalised level carries representation error of order 1e-16.
+LEVEL_TOLERANCE = 1e-9
 # Tie-break for the region summary when two regions hold the same number of
 # spots. Not a biological ordering; it only makes the output deterministic.
 # UNASSIGNED sorts last so a reader sees the assigned regions first.
@@ -114,7 +118,14 @@ def _region_for(row: dict[str, str | float]) -> tuple[str, str | None]:
         _check_level(where, marker, value)
         values[marker] = value
     top = max(values.values())
-    winners = [marker for marker, value in values.items() if value == top]
+    # Exact equality would call a 1e-16 gap between two normalised levels a
+    # clear winner. Raw counts are whole numbers, so two distinct ones differ
+    # by at least 1 and no relative tolerance this small can merge them.
+    winners = [
+        marker
+        for marker, value in values.items()
+        if value == top or math.isclose(value, top, rel_tol=LEVEL_TOLERANCE, abs_tol=0.0)
+    ]
     if len(winners) > 1:
         # Includes the all-zero spot: with no negative counts, a top of zero
         # means every marker is zero, so background and off-tissue spots land

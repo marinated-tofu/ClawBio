@@ -453,3 +453,37 @@ def test_duplicate_spot_ids_are_kept_rather_than_merged(tmp_path):
     result = MODULE.map_spots([spot([9, 1, 1, 1], "S1"), spot([1, 9, 1, 1], "S1")])
     assert [s["region"] for s in result["spots"]] == ["tumor_core", "immune_edge"]
     assert result["summary"]["spot_count"] == 2
+
+
+# --- 12. Two markers that are equal to within rounding error are a tie -----
+# The SKILL.md accepts normalised expression as well as raw counts, and the
+# Lean model is integer-only, so neither it nor the integer strategies above
+# can reach this. Red before the fix on `[0.1 + 0.2, 0.3, 0, 0]`, where EPCAM
+# beat PTPRC by 5.6e-17 and the spot came out a confident `tumor_core`
+# hotspot with no reason given.
+
+near_ties = st.floats(min_value=1e-6, max_value=1e6, allow_nan=False, allow_infinity=False)
+
+
+@given(near_ties, st.integers(0, 3), st.integers(0, 3))
+@settings(deadline=None)
+@example(0.3, 0, 1)
+@example(1.0, 0, 3)
+def test_markers_equal_to_within_rounding_error_are_not_a_winner(level, first, second):
+    if first == second:
+        return
+    levels = [0.0] * len(MARKERS)
+    # Two spellings of the same quantity: the sum carries representation error,
+    # so the two cells differ by an amount no instrument could resolve.
+    levels[first] = level / 3 + level / 3 + level / 3
+    levels[second] = level
+    if levels[first] == levels[second]:
+        return
+    result = mapped(levels)
+    assert result["region"] == UNASSIGNED, (
+        f"{levels[first]!r} beat {levels[second]!r} by "
+        f"{abs(levels[first] - levels[second]):g} and was called "
+        f"{result['region']}"
+    )
+    assert result["hotspot"] is False
+    assert result["region_reason"]
