@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the proofs hold up to</title>
+<meta name="claude:search" content="A scrutiny report on a formal verification effort over the ClawBio genomics skill library: sixteen skills mirrored in Lean 4, 1,312 machine-checked theorems, and an adversarial audit that tried to break the claims. Three columns say what holds up, what does not, and what the proofs do not reach, with each defect's reproducing input and each open question named. Reads like a technical audit memo with a ledger table and severity chips.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: a single measured column of prose, interrupted by full-width ledgers.
+   Palette: paper and ink with an inspector's blue, semantic colours held apart
+   from the accent so "holds up" and "does not" never read as decoration. */
+:root {
+  --paper: #fbfaf7;
+  --raised: #ffffff;
+  --ink: #1b1d21;
+  --muted: #5f646e;
+  --rule: #ddd9d0;
+  --accent: #1d4e89;
+  --accent-soft: #e8eef6;
+  --holds: #1f6b45;
+  --holds-soft: #e4f0e9;
+  --breaks: #a33a21;
+  --breaks-soft: #f8e8e2;
+  --open: #8a6320;
+  --open-soft: #f7efdd;
+  --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #15171b;
+    --raised: #1d2026;
+    --ink: #e8e6e1;
+    --muted: #9ba1ac;
+    --rule: #333841;
+    --accent: #7aa9e0;
+    --accent-soft: #1c2936;
+    --holds: #6cc093;
+    --holds-soft: #182b21;
+    --breaks: #e8937a;
+    --breaks-soft: #2e1d17;
+    --open: #ddb463;
+    --open-soft: #2c2415;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #15171b;
+  --raised: #1d2026;
+  --ink: #e8e6e1;
+  --muted: #9ba1ac;
+  --rule: #333841;
+  --accent: #7aa9e0;
+  --accent-soft: #1c2936;
+  --holds: #6cc093;
+  --holds-soft: #182b21;
+  --breaks: #e8937a;
+  --breaks-soft: #2e1d17;
+  --open: #ddb463;
+  --open-soft: #2c2415;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 96px; }
+.col { max-width: 660px; }
+a { color: var(--accent); }
+
+header { border-bottom: 1px solid var(--rule); padding: 56px 0 36px; margin-bottom: 40px; }
+.eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted); margin: 0 0 18px;
+}
+h1 {
+  font-family: var(--display); font-weight: 500; font-size: clamp(34px, 6vw, 54px);
+  line-height: 1.08; letter-spacing: -0.015em; margin: 0 0 18px; text-wrap: balance;
+}
+.standfirst {
+  font-family: var(--display); font-size: clamp(18px, 2.4vw, 21px);
+  line-height: 1.5; color: var(--muted); margin: 0; max-width: 620px;
+}
+
+.tiles {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px; background: var(--rule); border: 1px solid var(--rule);
+  margin: 36px 0 0;
+}
+.tile { background: var(--raised); padding: 18px 20px; }
+.tile b {
+  display: block; font-family: var(--display); font-weight: 600;
+  font-size: 30px; line-height: 1.1; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.tile span {
+  display: block; font-size: 12.5px; color: var(--muted); margin-top: 5px;
+  line-height: 1.35;
+}
+
+h2 {
+  font-family: var(--display); font-weight: 600; font-size: 28px;
+  letter-spacing: -0.01em; margin: 56px 0 6px; text-wrap: balance;
+}
+h2 .num {
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  color: var(--muted); display: block; letter-spacing: 0.1em; margin-bottom: 8px;
+}
+h3 {
+  font-family: var(--body); font-weight: 600; font-size: 16.5px;
+  margin: 32px 0 6px; letter-spacing: -0.005em;
+}
+p { margin: 0 0 16px; }
+.lede { color: var(--muted); margin-bottom: 28px; }
+code, .mono { font-family: var(--mono); font-size: 0.87em; }
+code { background: var(--accent-soft); padding: 0.1em 0.34em; border-radius: 3px; }
+
+.verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 28px 0 8px; }
+.verdict { border: 1px solid var(--rule); background: var(--raised); padding: 20px 22px 6px; border-top-width: 3px; }
+.verdict.ok { border-top-color: var(--holds); }
+.verdict.no { border-top-color: var(--breaks); }
+.verdict.gap { border-top-color: var(--open); }
+.verdict h3 { margin-top: 0; }
+.verdict ul { margin: 0 0 16px; padding-left: 18px; }
+.verdict li { margin-bottom: 9px; font-size: 14.5px; line-height: 1.5; }
+
+.chip {
+  display: inline-block; font-family: var(--mono); font-size: 10.5px;
+  letter-spacing: 0.07em; text-transform: uppercase; padding: 2px 7px;
+  border-radius: 3px; vertical-align: 2px; white-space: nowrap;
+}
+.chip.ok { background: var(--holds-soft); color: var(--holds); }
+.chip.no { background: var(--breaks-soft); color: var(--breaks); }
+.chip.gap { background: var(--open-soft); color: var(--open); }
+
+.tablewrap { overflow-x: auto; margin: 24px 0 8px; border: 1px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; background: var(--raised); }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 14px; }
+th {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted); font-weight: 500;
+  background: var(--paper); position: sticky; top: 0;
+}
+tbody tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 13px; }
+td .skill { font-family: var(--mono); font-size: 12.5px; }
+
+.defect { border-left: 3px solid var(--breaks); background: var(--raised); padding: 16px 20px; margin: 0 0 14px; }
+.defect.clean { border-left-color: var(--holds); }
+.defect .who { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+.defect p { margin: 0 0 10px; font-size: 14.5px; }
+.defect p:last-child { margin-bottom: 0; }
+.defect .says { color: var(--breaks); }
+.defect .now { color: var(--holds); }
+pre {
+  background: var(--paper); border: 1px solid var(--rule); padding: 12px 14px;
+  overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
+  margin: 0 0 10px;
+}
+pre b { font-weight: 500; color: var(--breaks); }
+pre i { font-style: normal; color: var(--holds); }
+
+.note { border: 1px solid var(--rule); background: var(--accent-soft); padding: 18px 22px; margin: 28px 0; }
+.note p:last-child { margin-bottom: 0; }
+.note strong { font-weight: 600; }
+
+footer { border-top: 1px solid var(--rule); margin-top: 64px; padding-top: 24px; color: var(--muted); font-size: 13.5px; }
+footer p { margin-bottom: 10px; }
+@media (max-width: 520px) { .wrap { padding: 0 16px 72px; } header { padding-top: 36px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="col">
+    <p class="eyebrow">ClawBio · formal verification · round two</p>
+    <h1>What the proofs hold up to</h1>
+    <p class="standfirst">Sixteen of the library's skills are now mirrored in Lean 4 and proved over every input they accept. Then an audit was run whose only job was to break those claims. This is what survived it, what did not, and what the proofs never reached in the first place.</p>
+  </div>
+  <div class="tiles">
+    <div class="tile"><b>16</b><span>skills mirrored in Lean</span></div>
+    <div class="tile"><b>1,312</b><span>machine-checked theorems</span></div>
+    <div class="tile"><b>103,160</b><span>inputs replayed through the real code</span></div>
+    <div class="tile"><b>0</b><span>theorems resting on anything but Lean's own axioms</span></div>
+    <div class="tile"><b>13</b><span>defects found this round</span></div>
+  </div>
+</header>
+
+<div class="col">
+<h2><span class="num">01</span>The short answer</h2>
+<p class="lede">An independent pass tried to prove the first eight models hollow. It mostly failed, and the places it succeeded were in the prose, not the proofs.</p>
+</div>
+
+<div class="verdicts">
+  <div class="verdict ok">
+    <h3>What holds up <span class="chip ok">verified</span></h3>
+    <ul>
+      <li>The proofs build from nothing. The tree was copied to a scratch directory, every cached artifact discarded, and rebuilt from zero: 92 targets, clean.</li>
+      <li>All 1,312 theorems rest on <code>propext</code>, <code>Quot.sound</code> and <code>Classical.choice</code> alone. No <code>sorry</code>, no <code>native_decide</code>, no private axiom.</li>
+      <li>Both guards were mutation-tested by hand. A <code>sorry</code> added to a scratch copy slips past <code>lake build</code> with a warning, and the axiom auditor catches it and exits 1.</li>
+      <li><strong>Not one theorem is vacuous.</strong> Every guarded hypothesis was counted by script over the model's own enumeration rather than eyeballed. Three are near-vacuous by count; two of those defensibly so.</li>
+      <li>All 37 findings from the first round reproduce as fixed in the shipped Python. Not one is a paper fix.</li>
+      <li>The fixes discriminate rather than withhold. A patient homozygous <code>*2</code> is still called a Poor Metabolizer on one CYP2C19 SNP of four, because nothing the other three could say lifts them out of that tier.</li>
+    </ul>
+  </div>
+  <div class="verdict no">
+    <h3>What did not <span class="chip no">corrected</span></h3>
+    <ul>
+      <li>Two conformance tests described a TypeScript and TLA+ toolchain and named four files that do not exist. The effort moved to Lean and the docstrings did not.</li>
+      <li><code>SampleQc/Rules.lean</code> said a rule does not hold and proved it holds fifty lines later, citing a module that had been deleted. Three skills cited a <code>Findings.lean</code> that was gone; one said its own was gone while it was there.</li>
+      <li>A theorem named <code>partialCoverageGetsNoPercentile</code> had a first conjunct proving that a percentile <em>is</em> produced.</li>
+      <li>Four numeric claims in the README were wrong: two theorem counts, a tally of broken ledger entries, and two group sizes in the triage.</li>
+      <li>CI listed an export script that does not exist and guarded the loop with <code>if [ -f ]</code>, so it passed in silence.</li>
+      <li>The audit documents opened with "a record, not a fix" while 23 of their 24 findings were already fixed.</li>
+    </ul>
+  </div>
+  <div class="verdict gap">
+    <h3>What the proofs do not cover <span class="chip gap">stated</span></h3>
+    <ul>
+      <li><strong>They stop where the clinical consequence starts.</strong> pharmgx proves the phenotype and says nothing about the dosing advice derived from it, including a prefix-matching lookup and the warfarin rule.</li>
+      <li>Three of pharmgx's thirteen genes, VKORC1 among them, are outside the model entirely.</li>
+      <li>cnv-acmg proves the total and says nothing about the ACMG evidence codes a curator actually reads.</li>
+      <li>Floats. Every model is integers in fixed units, so representation error, <code>erf</code>, <code>sqrt</code> and iterative estimation are reached only by property tests on the real code.</li>
+      <li>Parsing, rendering and all prose. Lean strings do not reduce in the kernel, so the models answer with inductive types and the conformance tests feed the real strings through the real parsers.</li>
+      <li>The headline input counts oversell. 80% of marker's 1,296 is refused before the logic runs; 92% of gwas-prs's 425 variants are unscorable.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="col">
+<div class="note">
+  <p><strong>One hole the audit found was not a scoped exclusion.</strong> marker-dominance-mapper accepts normalised expression as well as raw counts, and picked its top marker with exact float equality. A spot whose two leading markers differ by 5.6&times;10<sup>&minus;17</sup> &mdash; the same quantity written two ways &mdash; came out a confident <code>tumor_core</code> hotspot with no reason given. The integer model cannot see it and the property tests drew integers. That is the precise defect class this project was built to find, in the skill where it was first found, reintroduced one level down. It is fixed, with a float property that is red without the fix.</p>
+</div>
+
+<h2><span class="num">02</span>The thirteen defects</h2>
+<p class="lede">Every one was reproduced by running the shipped code, never inferred from reading it. Each fix landed behind a failing test, and each was reverted by hand afterwards to confirm the suite went red on exactly that test before being restored byte for byte.</p>
+
+<h3>A band published from a panel nobody read</h3>
+</div>
+
+<div class="col">
+<div class="defect">
+  <p class="who">claw-methylation-cycle · five defects</p>
+  <pre>analyse({})
+<b>&rarr; bh4_axis_capacity 100 · mthfr_combined_activity 100
+  dopamine "Within Normal Range" · status "NORMAL"</b>
+<i>&rarr; every figure null · "Indeterminate (incomplete MTHFR/MTRR coverage)"</i></pre>
+  <p>With one MTHFR SNP typed and the other not, the untyped one was presumed wildtype and credited with its 0.35 of the coverage weight, so a single A1298C call reported 100 of 100 at 35 per cent coverage. A genotype on neither strand reading scored as wildtype: <code>AC</code> at a C/T site counted zero risk copies and reported normal. <code>TTT</code> counted three copies. And the published figure depended on the panel's row order &mdash; one set of contributions summing to exactly 92.5 printed 93 on 48 of its 120 orderings and 92 on the other 72.</p>
+  <p class="now">Both figures are now computed over every value the untyped SNPs could take and published only if those agree; the capacity is accumulated exactly. A full panel still gets its band, so this is abstention where the data is missing, not blanket caution.</p>
+</div>
+
+<div class="defect">
+  <p class="who">genome-compare · two defects</p>
+  <pre>compute_ibs({"rs1": "AA"}, {"rs2": "AA"})
+<b>&rarr; 0.0 &rarr; "below typical african vs east asian (0.680),
+  suggesting distant or cross-continental ancestry"</b>
+<i>&rarr; None &rarr; "No relationship is named: 0 overlapping SNPs"</i></pre>
+  <p>Two genomes with no site in common were given a statement about their ancestry. <code>generate_report</code> then raised <code>ZeroDivisionError</code>. Separately, a haploid call against a diploid one scored as a mismatch, when what happened is that the two files disagree about ploidy.</p>
+  <p class="now">An empty overlap answers nothing, and a relationship is named only above a minimum derived from the skill's own table: its finest distinction is 0.010 IBS, the sharing fraction's standard error is at most <span class="mono">&radic;(1/8N)</span>, and fitting one standard error inside half that gap gives 5,000 sites. Mixed-ploidy sites are dropped rather than counted as difference. The shipped demo pair has 529,013 diploid-diploid sites and not one mixed, which is why no test caught it.</p>
+</div>
+
+<div class="defect">
+  <p class="who">variant-annotation · three defects</p>
+  <pre>clinvar "Conflicting_interpretations_of_pathogenicity;Pathogenic"
+<b>&rarr; (127, "Tier 1", ["rare_pathogenic_clinvar", "high_impact", "conflicting"])</b>
+<i>&rarr; (127, "Tier 2", ["high_impact", "conflicting"])</i></pre>
+  <p>A record whose submitters disagree was published as Tier 1, with <code>clinvar_bucket=conflicting</code> beside the reason <code>rare_pathogenic_clinvar</code> on the same row. The sibling ACMG engine in clinical-variant-reporter already refuses both shapes, so the two skills disagreed about the same record. A second defect inverted the triage: the Tier 2 test read HIGH or MODERATE and the Tier 3 test read LOW or MODERATE, so a HIGH-impact row fell past Tier 3 to Tier 4 while the same variant at MODERATE stopped at Tier 3 &mdash; score 77 at Tier 4 beside score 67 at Tier 3, in a table sorted by score with the tier printed next to it. A third replaced a genuine gnomAD frequency of 0.0 with another dataset's, because <code>or</code> treats zero as missing.</p>
+  <p class="now">An undisputed Pathogenic record still reaches Tier 1, so the first fix is not blanket caution.</p>
+</div>
+
+<div class="defect">
+  <p class="who">marker-dominance-mapper, clinical-variant-prioritizer, drug-repurposing-screen · three defects</p>
+  <p>The float near-tie above. <code>call_zygosity("CCT", "C", "T")</code> returned <code>"ref"</code>, dropping the third base in silence, because <code>len(g) &lt; 2</code> truncated where it should refuse. And <code>result.json</code>, the documented machine-readable output, carried 170 bare <code>NaN</code> tokens, which jq, <code>JSON.parse</code>, Go and serde all refuse: RFC 8259 has no NaN literal. The shared writer had mapped non-finite numbers to <code>null</code> since the last round; this skill wrote the file itself.</p>
+</div>
+
+<div class="defect clean">
+  <p class="who">prs-applicability-gate, prs-abstain, rare-high-impact-variants · no defect</p>
+  <p>The two PRS skills are the layer that decides whether anything may be said about a score at all, so they were modelled before the skills that compute one. The conformance tests agreed with the models on all 30,896 inputs on the first run. A negative result here is worth as much as a defect, because what it rules out is a silent failure in the part of the library whose job is to say nothing.</p>
+  <p class="now">What is now proved rather than assumed: a failing ABSTAIN gate is never overridden by one that passes, on the 28,360 inputs where a later gate does pass. The percentile is released on 6 inputs of 29,376. No failed rule is ever reported with an empty code list, which is what <code>primary["codes"][0]</code> indexes into. Marker sufficiency is checked before ancestry distance &mdash; on 288 inputs the distance is inside the threshold and would have been reported had the order been reversed. And a missing principal component is never the origin: on 48 inputs the origin <em>would</em> have been reported, so treating an absent coordinate as zero would have changed the answer.</p>
+</div>
+</div>
+
+<div class="col">
+<h2><span class="num">03</span>Five rules the proofs refuted</h2>
+<p class="lede">When a proof fails, either the code is wrong or the rule is. These five were the rule. Each was corrected rather than weakened, with the old statement and why it was wrong recorded beside it, so nobody re-derives it from scratch.</p>
+</div>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Skill</th><th>The rule as first stated</th><th>Why it is false</th><th>What is proved instead</th></tr></thead>
+<tbody>
+<tr>
+  <td><span class="skill">claw-methylation-cycle</span></td>
+  <td>More risk alleles never raise the MTHFR combined activity.</td>
+  <td>A compound heterozygote is 15 per cent and C677T het with A1298C homozygous is 20, both from van der Put 1998, as the function's own sources say.</td>
+  <td>Monotone on every pair but that one, and <code>theMthfrTableIsNotMonotoneInA1298c</code> proves it is the only non-monotone step. Whether the two are the right way round is a clinical question, filed open.</td>
+</tr>
+<tr>
+  <td><span class="skill">clinical-variant-prioritizer</span></td>
+  <td>A strand flip round-trips.</td>
+  <td><code>AA</code> at an A/T locus is reference and its complement <code>TT</code> is homozygous. A palindromic site cannot be strand-resolved from the genotype alone.</td>
+  <td>Round-trips at every non-palindromic site, and <code>aPalindromicSiteCannotBeStrandResolved</code> proves those eight inputs are the whole exception.</td>
+</tr>
+<tr>
+  <td><span class="skill">variant-annotation</span></td>
+  <td>A higher priority score is never put in a lower tier.</td>
+  <td>The score carries a rarity bonus the tier reads only together with the impact, so a rare MODIFIER variant scores 67 at Tier 4 beside a common LOW variant scoring 57 at Tier 3. The tier was never a function of the score across different variants.</td>
+  <td>The same variant differing only in impact is never triaged lower when the consequence is worse.</td>
+</tr>
+<tr>
+  <td><span class="skill">prs-abstain</span></td>
+  <td>A non-finite distance always refuses for the distance.</td>
+  <td>An input with too few markers <em>and</em> non-finite coordinates is refused for the markers, earlier &mdash; which is the gate order working as intended.</td>
+  <td>A non-finite distance never yields REPORT, on 128 inputs, and names its own gate on the 48 that reach it.</td>
+</tr>
+<tr>
+  <td><span class="skill">prs-applicability-gate</span></td>
+  <td>A passing rule's codes never reach the reported reason codes.</td>
+  <td>Not false, but redundant: it re-derives what another theorem already proves over the same 29,376 inputs, at 10&nbsp;GB of kernel memory for one declaration.</td>
+  <td>The derivation in prose, plus a witness that the situation is not vacuous.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="col">
+<h2><span class="num">04</span>Where the record lives</h2>
+<p class="lede">517 invariants across 26 ledgers, one entry per claim, each checked against the file it names by a test that fails if a cited theorem or test has been renamed away. A ledger that names a test that no longer exists is worse than no ledger, because it reads as evidence and is not.</p>
+</div>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Status</th><th class="num">Entries</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td><span class="chip ok">proved</span></td><td class="num">243</td><td>A Lean theorem carries it, checked by the kernel over the whole enumerated space or for every value of its type.</td></tr>
+<tr><td><span class="chip ok">tested</span></td><td class="num">214</td><td>A pytest or a Hypothesis property carries it on the real code. Where a claim involves floats, parsing or prose, this is the strongest available.</td></tr>
+<tr><td><span class="chip gap">unchecked</span></td><td class="num">39</td><td>Nothing in the repository establishes it. Usually an assumption about the input a skill cannot check from what it reads, such as which genome build a consumer file uses.</td></tr>
+<tr><td><span class="chip no">broken</span></td><td class="num">21</td><td>A real defect, reproduced, deliberately not patched, with the input named &mdash; because patching it needs a decision this work cannot make.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="col">
+<h3>What 91 skills will not get, and why that is on the record</h3>
+<p>Of the 112 skills, 16 are modelled. The other 96 were triaged one by one so that a missing proof is a decision rather than an oversight: 13 have a decision worth modelling, 24 have a real decision whose inputs are float statistics with no exact fixed-unit counterpart, and 67 are fetchers, wrappers, renderers, orchestrators or have no implementation at all. Two of those deserve a person rather than a proof. <code>hla-typing</code> ships a SKILL.md describing "HLA allele typing from WGS/WES VCF data" over a <code>run_analysis</code> that is a TODO returning <code>status: "skeleton"</code>. <code>claw-amplicon-qc</code> has no Python, so no conformance test can reach it.</p>
+
+<h2><span class="num">05</span>Nine questions this work could not answer</h2>
+<p class="lede">Each needs a clinical or scientific decision rather than a patch, and each is in a ledger with the input that exhibits it. They are listed here so they are asked, not so they look handled.</p>
+<ol>
+  <li><strong>What a relationship claim needs.</strong> genome-compare still publishes continental ancestry proportions from 47 of 65 markers with no interval, and with no flag that the same genome's own 23andMe report says European 97.7% against its 54.9%. This is the one audit finding of 24 still open.</li>
+  <li><strong>Whether PM2 is moderate or supporting.</strong> clinical-variant-reporter returns moderate while its own evidence text, which the report prints, says it is applied conservatively as supporting. For an absent <code>stop_gained</code> that difference is Likely Pathogenic against Uncertain Significance. It is a choice between Richards 2015 and ClinGen SVI.</li>
+  <li><strong>Which frequency BA1 and BS1 should read.</strong> <code>gnomad_af_popmax</code> is parsed, stored and rendered but read by no criterion, so a variant common in one ancestry group and rare overall is not flagged.</li>
+  <li><strong>What fraction of a panel a risk band needs.</strong> gwas-prs gates a percentile on three scored variants absolutely and on no fraction, so 8 of 77 still publishes a band. The population label discloses it; the band is published anyway.</li>
+  <li><strong>Whether the MTHFR 15%/20% pair is the right way round.</strong> Both trace to the same paper.</li>
+  <li><strong>Five reference alleles.</strong> Five SNPs in the methylation panel declare no plus-strand alleles, so strand cannot be resolved and a genotype the site cannot produce still scores as wildtype. Filling them in would be inventing science.</li>
+  <li><strong>What to do with a repeated rsID.</strong> Resolved last-wins in silence today. Refuse, keep-first, or treat a disagreement as a no-call are all defensible.</li>
+  <li><strong>Whether a pathogenic allele with no inheritance model stays actionable.</strong> Proved to happen on 8 inputs.</li>
+  <li><strong>Restoring <code>clinical_panel.json</code>.</strong> It is gitignored and absent, so clinical-variant-prioritizer cannot be tested end to end; the pure functions are proved and the screen is driven over a panel the test builds itself.</li>
+</ol>
+
+<h2><span class="num">06</span>What a reader should discount</h2>
+<p>The machine-checked core is worth what it claims: real kernel-checked theorems over pinned, non-vacuous spaces, against behaviour that is provably the shipped behaviour, with every claimed fix reproducing in the real Python. Discount it by the distance between the decision functions proved and the decisions a patient acts on, which is wider than a reader would guess &mdash; pharmgx's 26 theorems over 1,744 inputs invite you not to notice that the dosing card is not among them.</p>
+<p>Four of the surrounding documentation's numeric claims were wrong when this round began, which is why three of them now fail a test if they drift again: every module on disk must be inside the import closure the axiom auditor walks, every model must have a README section, and every section's theorem count must match the source. The fourth &mdash; a count of broken ledger entries &mdash; was removed rather than fixed, because it changes with every skill added.</p>
+<p>Nothing here is clinical validation, and no output of any of these skills is medical advice.</p>
+</div>
+
+<footer class="col">
+  <p>Lean 4.27.0, no Mathlib, kernel reduction only. Every theorem is checked by Lean's own kernel with <code>decide +kernel</code> or proved for every value of its type; <code>native_decide</code> is forbidden, and a script rejects any theorem resting on an axiom beyond <code>propext</code>, <code>Quot.sound</code> and <code>Classical.choice</code>.</p>
+  <p>Each model's whole input space is exported to JSON and replayed through the real Python by a test in <code>tests/formal/</code>, comparing every field of the decision. That is what stops a model drifting into a flattering idealisation of the code it mirrors.</p>
+</footer>
+
+</div>
+</body>
+</html>
