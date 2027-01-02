@@ -143,7 +143,7 @@ def _written_datasets(datasets: list[Dataset] | dict[str, str] | None) -> list |
     return [asdict(d) for d in normalise_datasets(datasets or [])]
 
 
-def _json_safe(value: Any) -> Any:
+def json_safe(value: Any) -> Any:
     """``value`` with every NaN/Infinity replaced by ``None``, containers walked.
 
     RFC 8259 has no NaN or Infinity literal. ``json.dumps`` writes them anyway
@@ -158,9 +158,9 @@ def _json_safe(value: Any) -> Any:
     if isinstance(value, float):
         return value if math.isfinite(value) else None
     if isinstance(value, dict):
-        return {k: _json_safe(v) for k, v in value.items()}
+        return {k: json_safe(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
-        return [_json_safe(v) for v in value]
+        return [json_safe(v) for v in value]
     return value
 
 
@@ -217,7 +217,7 @@ def write_result_json(
 
     result_path = output_dir / "result.json"
     # allow_nan=False would raise instead, which turns one skill's NaN into a
-    # crash after the report is already written; _json_safe keeps the envelope
+    # crash after the report is already written; json_safe keeps the envelope
     # readable and strict.
-    result_path.write_text(json.dumps(_json_safe(envelope), indent=2, default=str))
+    result_path.write_text(json.dumps(json_safe(envelope), indent=2, default=str))
     return result_path
