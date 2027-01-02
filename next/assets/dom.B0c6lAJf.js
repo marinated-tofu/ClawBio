@@ -1,1 +1,0 @@
-function e(e){e()}var t=e=>{document.querySelector(`#cb-status`)?.replaceChildren(e)},n=`clawbio:search`;function r(e){try{return e()}catch{return null}}var i=(e,t)=>r(()=>globalThis[e].getItem(t)),a=(e,t,n)=>{r(()=>{globalThis[e].setItem(t,n)})},o=()=>matchMedia(`(prefers-reduced-motion: reduce)`).matches;export{a,e as i,t as n,i as o,o as r,n as t};

@@ -29,7 +29,6 @@
 - [Build a skill](https://clawbio.ai/docs/tutorials/build-a-skill.md): Create a complete ClawBio skill from scratch in Google Colab — SKILL.md, Python, demo data, and validation.
 - [Author a skill](https://clawbio.ai/docs/contributing/author-journey.md): Step-by-step guide to creating a new ClawBio skill from scratch
 - [Integrate a framework](https://clawbio.ai/docs/contributing/framework-integration.md): Connect your agent framework to ClawBio's skill registry, as Agent Skills or through the CLI
-- [Branding and design](https://clawbio.ai/docs/contributing/design-guidelines): ClawBio's whole design system on one page, with the colours, type, motion, imagery, tone, components and charts, and the rules for skills, reports and docs.
 - [Governance](https://clawbio.ai/docs/community/governance.md): How ClawBio is run, who decides, and how that changes.
 - [Maintainers](https://clawbio.ai/docs/community/maintainers.md): Who holds which right on ClawBio.
 - [Security policy](https://clawbio.ai/docs/reference/security.md): Security principles and best practices for ClawBio skills

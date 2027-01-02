@@ -1,0 +1,1 @@
+var e=e=>Math.max(0,Math.min(1,e)),t=e=>e.toLocaleString(`en-GB`);export{e as n,t};

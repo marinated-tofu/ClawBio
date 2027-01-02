@@ -296,4 +296,4 @@ ClawBio follows the [Contributor Covenant](https://www.contributor-covenant.org/
 ## Questions?
 
 - Open a [GitHub Discussion](https://github.com/ClawBio/ClawBio/discussions)
-- Join our [Slack](https://clawbio.ai/join/slack/)
+- Join our [Slack](/join/slack/)

@@ -208,7 +208,7 @@ Genomic data should not traverse a third-party server to be analysed.
 
 ## Requirements
 
-- Python 3.11+
+- Python 3.12+
 - `mcp>=1.9,<2` — installed automatically by the `[mcp]` extra
 
 `mcp` 2.0 removed `mcp.server.fastmcp`. The `clawbio[mcp]` extra pins below 2.0. If you

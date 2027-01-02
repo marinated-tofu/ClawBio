@@ -668,10 +668,10 @@ If you get stuck on either route, ask a helper.
 
 ---
 
-Good luck! If you get stuck, ask in [GitHub Discussions](https://github.com/ClawBio/ClawBio/discussions) or [Slack](https://clawbio.ai/join/slack/).
+Good luck! If you get stuck, ask in [GitHub Discussions](https://github.com/ClawBio/ClawBio/discussions) or [Slack](/join/slack/).
 
 ---
 
 **Previous:** [Run Your First Skill](/docs/tutorials/run-your-first-skill) | **Next step:** [Variant Interpretation Workshop](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) — analyse a real genome hands-on.
 
-**Full workshop sequence:** [Run Your First Skill](/docs/tutorials/run-your-first-skill) Build a Skill [Variant Interpretation](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb) [GWAS](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb) [30x WGS](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb)
+**Full workshop sequence:** [Run Your First Skill](/docs/tutorials/run-your-first-skill), Build a Skill, [Variant Interpretation](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-variant-interpretation.ipynb), [GWAS](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/tutorial-gwas-workshop.ipynb), [30x WGS](https://colab.research.google.com/github/ClawBio/ClawBio/blob/main/docs/workshop-30x-wgs.ipynb)

@@ -371,7 +371,7 @@ Work inside **Claude Code** with plain-English requests, or on the **command lin
 
 - **`command not found` right after installing.** Close the terminal and open a new one; the installer changed a setting the old window has not read.
 - **On Windows the install line prints an error about `&&` or `irm`.** You are in the other shell. `PS C:\` means PowerShell, plain `C:\` means CMD. Use the PowerShell command above from PowerShell.
-- **The agent says Python is missing.** Let it install Python; that is what step 1 of the prompt is for. If it asks which version, say 3.12.
+- **The agent says Python is missing.** Let it install Python. If it asks which version, say 3.12.
 - **The browser sign-in never opens.** Copy the URL the agent prints into a browser yourself.
 - **You are asked for an API key.** You do not need one on a Claude or ChatGPT subscription. Press <kbd>Esc</kbd> and choose the sign-in-with-account option instead.
 
