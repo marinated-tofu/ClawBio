@@ -1,0 +1,16 @@
+{
+  "tags": ["Finding causes", "Public data"],
+  "theme": "causes",
+  "links": ["fine-mapping", "locuscompare-region-render"],
+  "demo": {
+    "ask": "Pull GWAS stats around APOE.",
+    "file": "GCST + chr19 window",
+    "steps": ["Tabix query on the FTP", "Harmonise columns", "Save the slice"],
+    "visual": "manhattan",
+    "settings": {
+      "peaks": [19],
+      "zoom": true
+    },
+    "result": "A harmonised summary-statistics slice for the window."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "tags": ["Evolution"],
+  "theme": "microbes",
+  "links": ["dnasp", "profile-report"],
+  "demo": {
+    "ask": "Build a tree from these sequences.",
+    "file": "sequences.fasta",
+    "steps": [
+      "Align with MAFFT",
+      "Trim and pick a model",
+      "Infer with IQ-TREE2"
+    ],
+    "visual": "tree",
+    "settings": {
+      "leaves": [
+        "SARS-CoV-2",
+        "RaTG13",
+        "Pangolin CoV",
+        "SARS-CoV",
+        "Bat SL-CoV",
+        "MERS-CoV"
+      ]
+    },
+    "result": "A maximum-likelihood tree with support values and a figure."
+  }
+}

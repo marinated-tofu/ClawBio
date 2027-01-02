@@ -1,0 +1,20 @@
+{
+  "tags": ["Gene activity"],
+  "theme": "sequence",
+  "links": ["gi-chromatin", "gi-promoter"],
+  "demo": {
+    "ask": "Is this an active enhancer?",
+    "file": "windows.fasta",
+    "steps": [
+      "Score each window with DeepSTARR",
+      "Developmental and housekeeping",
+      "Rank windows"
+    ],
+    "visual": "signal",
+    "settings": {
+      "label": "Enhancer activity",
+      "peaks": [0.45]
+    },
+    "result": "Enhancer activity per window."
+  }
+}

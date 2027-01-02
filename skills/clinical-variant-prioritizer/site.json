@@ -1,0 +1,24 @@
+{
+  "tags": ["Inherited conditions"],
+  "theme": "variants",
+  "links": [],
+  "demo": {
+    "ask": "Do I carry anything clinically actionable?",
+    "file": "wgs_genotypes.tsv",
+    "steps": [
+      "Screen against OMIM, ACMG-SF and cancer panels",
+      "Look up ClinVar status",
+      "Sort by inheritance and zygosity"
+    ],
+    "visual": "cards",
+    "settings": {
+      "items": [
+        ["BRCA2 c.5946del", "ACTIONABLE", "Heterozygous, pathogenic"],
+        ["CFTR F508del", "CARRIER", "Heterozygous, recessive"],
+        ["MYBPC3 R502W", "UNCERTAIN", "Conflicting reports"],
+        ["HFE C282Y", "CARRIER", "Heterozygous"]
+      ]
+    },
+    "result": "Findings sorted into actionable, affected, carrier, uncertain and benign, each with a plain reason."
+  }
+}

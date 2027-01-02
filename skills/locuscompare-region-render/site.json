@@ -1,0 +1,17 @@
+{
+  "tags": ["Finding causes"],
+  "theme": "causes",
+  "links": ["snp-phewas"],
+  "demo": {
+    "ask": "Do the GWAS and eQTL signals share a cause?",
+    "file": "two summary-stat slices",
+    "steps": [
+      "Align both studies",
+      "Colour by LD with the lead",
+      "Draw the 4-panel plot"
+    ],
+    "visual": "locus",
+    "settings": {},
+    "result": "A 4-panel LocusCompare plot: points on the diagonal suggest one shared variant."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "tags": ["Finding causes", "Public data"],
+  "theme": "causes",
+  "links": ["fine-mapping", "locuscompare-region-render"],
+  "demo": {
+    "ask": "Pull eQTL stats for SORT1 in liver.",
+    "file": "dataset + region",
+    "steps": [
+      "Tabix query on the eQTL Catalogue",
+      "Keep the window",
+      "Harmonise columns"
+    ],
+    "visual": "manhattan",
+    "settings": {
+      "peaks": [1],
+      "zoom": true
+    },
+    "result": "A cis-eQTL slice ready for colocalisation."
+  }
+}

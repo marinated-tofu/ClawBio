@@ -1,0 +1,23 @@
+{
+  "tags": ["Single cells"],
+  "theme": "activity",
+  "links": [
+    "celltype-specificity-profiler",
+    "diff-visualizer",
+    "marker-dominance-mapper"
+  ],
+  "demo": {
+    "ask": "Cluster and label the cells in this sample.",
+    "file": "pbmc.h5ad",
+    "steps": [
+      "QC and doublets",
+      "Cluster with Leiden",
+      "Find markers, label with CellTypist"
+    ],
+    "visual": "umap",
+    "settings": {
+      "clusters": ["CD4 T", "CD8 T", "B cells", "NK", "Monocytes", "Platelets"]
+    },
+    "result": "Clusters, markers and figures."
+  }
+}

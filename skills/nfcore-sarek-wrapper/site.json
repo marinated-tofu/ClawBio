@@ -1,0 +1,27 @@
+{
+  "tags": ["Inherited conditions", "Cancer", "Lab and pipelines"],
+  "theme": "lab",
+  "links": [
+    "clinical-trial-finder",
+    "clinical-variant-reporter",
+    "cnv-acmg-classifier",
+    "igv-validator",
+    "omics-target-evidence-mapper",
+    "polars-bio",
+    "wes-clinical-report-en"
+  ],
+  "demo": {
+    "ask": "Call variants from these exome reads.",
+    "file": "samplesheet.csv",
+    "steps": [
+      "Preflight checks",
+      "Map, mark duplicates, recalibrate",
+      "Call and annotate"
+    ],
+    "visual": "flow",
+    "settings": {
+      "nodes": ["FASTQ", "BWA-MEM", "Markdup", "BQSR", "HaplotypeCaller", "VEP"]
+    },
+    "result": "CRAMs and annotated VCFs ready for clinical skills."
+  }
+}

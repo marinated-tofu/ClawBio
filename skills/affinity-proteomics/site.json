@@ -1,0 +1,16 @@
+{
+  "tags": ["Proteins"],
+  "theme": "activity",
+  "links": ["diff-visualizer", "proteomics-clock"],
+  "demo": {
+    "ask": "Which proteins differ between cases and controls?",
+    "file": "olink_npx.csv",
+    "steps": ["Platform-aware QC", "Normalise", "Differential abundance"],
+    "visual": "volcano",
+    "settings": {
+      "up": "IL6",
+      "down": "LEP"
+    },
+    "result": "A DA table with volcano, heatmap and PCA."
+  }
+}

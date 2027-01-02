@@ -1,0 +1,25 @@
+{
+  "tags": ["Lab and pipelines", "For developers"],
+  "theme": "lab",
+  "links": [],
+  "demo": {
+    "ask": "Package this analysis so others can rerun it.",
+    "file": "finished analysis",
+    "steps": [
+      "Write a Conda environment",
+      "Write a Singularity definition",
+      "Write a Nextflow pipeline"
+    ],
+    "visual": "code",
+    "settings": {
+      "lines": [
+        "bundle/",
+        "  environment.yml",
+        "  container.def",
+        "  main.nf",
+        "  checksums.sha256"
+      ]
+    },
+    "result": "A reproducible bundle (instructions only today)."
+  }
+}

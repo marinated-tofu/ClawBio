@@ -1,0 +1,20 @@
+{
+  "tags": ["Gene activity"],
+  "theme": "activity",
+  "links": ["de-summary", "diff-visualizer", "pathway-enricher"],
+  "demo": {
+    "ask": "What changes between treated and control?",
+    "file": "counts.tsv + metadata.csv",
+    "steps": [
+      "QC and PCA",
+      "Fit your design formula",
+      "Contrast treated vs control"
+    ],
+    "visual": "volcano",
+    "settings": {
+      "up": "IL6",
+      "down": "SOX2"
+    },
+    "result": "A DE table with volcano, MA and PCA plots."
+  }
+}

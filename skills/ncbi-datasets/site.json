@@ -1,0 +1,19 @@
+{
+  "tags": ["Public data"],
+  "theme": "sequence",
+  "links": [],
+  "demo": {
+    "ask": "Download the human BRCA1 gene and the SARS-CoV-2 genome.",
+    "file": "gene + taxon",
+    "steps": ["datasets download", "Unzip", "dataformat to tables"],
+    "visual": "files",
+    "settings": {
+      "items": [
+        ["BRCA1 gene.fna", "82 KB"],
+        ["BRCA1 annotation.gff3", "15 KB"],
+        ["SARS-CoV-2.fna", "30 KB"]
+      ]
+    },
+    "result": "FASTA, GFF and reports (instructions only today)."
+  }
+}
