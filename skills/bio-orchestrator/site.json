@@ -1,0 +1,25 @@
+{
+  "tags": ["Lab and pipelines"],
+  "theme": "lab",
+  "links": [],
+  "demo": {
+    "ask": "Here is a VCF. What can you do with it?",
+    "file": "sample.vcf",
+    "steps": [
+      "Detect the file type",
+      "Pick the right skills",
+      "Plan the chain"
+    ],
+    "visual": "flow",
+    "settings": {
+      "nodes": [
+        "VCF",
+        "variant-annotation",
+        "clinical-variant-reporter",
+        "pharmgx-reporter",
+        "Report"
+      ]
+    },
+    "result": "A plan and one combined report."
+  }
+}

@@ -10,6 +10,7 @@ on:
     paths:
       - "docs/**"
       - "skills/*/SKILL.md"
+      - "skills/*/site.json"
       - "skills/catalog.json"
       - "skills/*/*.py"
       - "skills/nutrigx/tests/synthetic_patient.csv"

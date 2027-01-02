@@ -1,0 +1,19 @@
+{
+  "tags": ["Tissue and images", "Research papers"],
+  "theme": "evidence",
+  "links": [],
+  "demo": {
+    "ask": "Pull the numbers out of this figure.",
+    "file": "figure_3b.png",
+    "steps": ["Detect the plot type", "Calibrate the axes", "Read each point"],
+    "visual": "extract",
+    "settings": {
+      "words": {
+        "x": "x",
+        "y": "y",
+        "row": "Group"
+      }
+    },
+    "result": "A data table recovered from the image."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "tags": ["Clinical trials"],
+  "theme": "trials",
+  "links": [],
+  "demo": {
+    "ask": "Find recruiting trials for EGFR exon 19 lung cancer.",
+    "file": "condition + gene: NSCLC, EGFR",
+    "steps": [
+      "Search ClinicalTrials.gov",
+      "Search the EU register",
+      "Remove duplicates, export FHIR"
+    ],
+    "visual": "funnel",
+    "settings": {
+      "steps": [
+        ["Recruiting NSCLC + EGFR", 294],
+        ["Treatment trials", 256],
+        ["After a third-generation EGFR drug", 49],
+        ["With a UK site", 7]
+      ]
+    },
+    "result": "A de-duplicated trial list, CSV and a FHIR R4 bundle. Real counts, 20 Dec 2026.",
+    "note": "Real ClinicalTrials.gov counts"
+  }
+}

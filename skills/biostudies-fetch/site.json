@@ -1,0 +1,19 @@
+{
+  "tags": ["Public data"],
+  "theme": "lab",
+  "links": ["arrayexpress-fetch", "ena-fetch"],
+  "demo": {
+    "ask": "Get study S-BSST123.",
+    "file": "S-BSST123",
+    "steps": ["Read study metadata", "List attached files", "Download"],
+    "visual": "files",
+    "settings": {
+      "items": [
+        ["metadata.tsv", "6 KB"],
+        ["supplementary_table1.xlsx", "220 KB"],
+        ["images.zip", "48 MB"]
+      ]
+    },
+    "result": "Metadata and the attached files."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "tags": ["Gene activity"],
+  "theme": "activity",
+  "links": ["lit-synthesizer", "omics-target-evidence-mapper"],
+  "demo": {
+    "ask": "Which pathways are these genes in?",
+    "file": "gene_list.txt",
+    "steps": [
+      "Query Enrichr",
+      "KEGG, GO, Reactome, WikiPathways",
+      "Rank by adjusted p"
+    ],
+    "visual": "bubble",
+    "settings": {
+      "items": [
+        ["Interferon signalling", 9],
+        ["Cytokine-cytokine receptor", 7],
+        ["JAK-STAT", 6],
+        ["Antigen presentation", 5],
+        ["NF-kB signalling", 4]
+      ]
+    },
+    "result": "Ranked pathways and a bubble chart."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "tags": ["Inherited conditions", "Gene activity"],
+  "theme": "variants",
+  "links": [],
+  "demo": {
+    "ask": "Which genes are switched off in this child's blood?",
+    "file": "counts.tsv + controls",
+    "steps": [
+      "Normalise against the control panel",
+      "Score each gene's outlier z",
+      "Keep dosage-sensitive disease genes"
+    ],
+    "visual": "outlier",
+    "settings": {
+      "gene": "MECP2",
+      "z": -5.8
+    },
+    "result": "A ranked list of expression outliers in disease genes."
+  }
+}

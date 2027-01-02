@@ -1,0 +1,20 @@
+{
+  "tags": ["Data quality", "Lab and pipelines"],
+  "theme": "lab",
+  "links": [
+    "equity-scorer",
+    "methylation-clock",
+    "multiqc-reporter",
+    "rnaseq-de"
+  ],
+  "demo": {
+    "ask": "Align these reads.",
+    "file": "reads.fastq.gz",
+    "steps": ["FastQC", "Trim", "Align with BWA, mark duplicates"],
+    "visual": "flow",
+    "settings": {
+      "nodes": ["FASTQ", "FastQC", "Trim", "BWA", "Markdup", "BAM"]
+    },
+    "result": "BAMs, QC and alignment stats."
+  }
+}

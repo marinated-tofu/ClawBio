@@ -1,0 +1,24 @@
+{
+  "tags": ["Public data"],
+  "theme": "lab",
+  "links": [
+    "nfcore-rnaseq-wrapper",
+    "nfcore-scrnaseq-wrapper",
+    "rnaseq-de",
+    "scrna-orchestrator"
+  ],
+  "demo": {
+    "ask": "Get E-MTAB-5214.",
+    "file": "E-MTAB-5214",
+    "steps": ["Read the SDRF design", "List data files", "Write a samplesheet"],
+    "visual": "files",
+    "settings": {
+      "items": [
+        ["metadata.tsv", "20 KB"],
+        ["E-MTAB-5214.sdrf.txt", "35 KB"],
+        ["samplesheet.csv", "3 KB"]
+      ]
+    },
+    "result": "Study design and a samplesheet."
+  }
+}

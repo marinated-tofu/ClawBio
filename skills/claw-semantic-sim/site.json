@@ -1,0 +1,27 @@
+{
+  "tags": ["Research papers"],
+  "theme": "evidence",
+  "links": [],
+  "demo": {
+    "ask": "How isolated is research on each disease?",
+    "file": "disease list",
+    "steps": [
+      "Embed abstracts with PubMedBERT",
+      "Measure distances between diseases",
+      "Score isolation"
+    ],
+    "visual": "network",
+    "settings": {
+      "centre": "Disease",
+      "nodes": [
+        "Malaria",
+        "TB",
+        "Leishmaniasis",
+        "Diabetes",
+        "Asthma",
+        "Dengue"
+      ]
+    },
+    "result": "Isolation scores per disease (not yet implemented)."
+  }
+}

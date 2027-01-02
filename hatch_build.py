@@ -53,7 +53,8 @@ SKIP_DIR_NAMES = {
     ".codex",
     ".tessl-plugin",
 }
-SKIP_FILE_NAMES = {".DS_Store", ".gitignore", ".gitkeep"}
+# site.json is what the website shows of a skill; no skill reads it.
+SKIP_FILE_NAMES = {".DS_Store", ".gitignore", ".gitkeep", "site.json"}
 SKIP_SUFFIXES = {".pyc", ".pyo"}
 
 

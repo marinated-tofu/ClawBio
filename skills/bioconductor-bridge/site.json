@@ -1,0 +1,25 @@
+{
+  "tags": ["Lab and pipelines"],
+  "theme": "lab",
+  "links": [],
+  "demo": {
+    "ask": "Which Bioconductor packages should I use for ATAC-seq?",
+    "file": "task description",
+    "steps": [
+      "Search Bioconductor",
+      "Recommend packages",
+      "Write starter R code"
+    ],
+    "visual": "code",
+    "settings": {
+      "lines": [
+        "library(ATACseqQC)",
+        "library(ChIPseeker)",
+        "library(DiffBind)",
+        "peaks <- readPeakFile(\"peaks.bed\")",
+        "plotAnnoPie(annotatePeak(peaks))"
+      ]
+    },
+    "result": "Package picks and starter R scripts."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "tags": ["Ancestry", "Consumer DNA tests"],
+  "theme": "risk",
+  "links": ["claw-ancestry-pca", "profile-report"],
+  "demo": {
+    "ask": "How similar is my genome to George Church's?",
+    "file": "my_23andme.txt",
+    "steps": [
+      "Match shared SNPs with PGP-1",
+      "Compute identity by state",
+      "Estimate continental ancestry mix"
+    ],
+    "visual": "donut",
+    "settings": {
+      "items": [
+        ["European", 62],
+        ["East Asian", 18],
+        ["South Asian", 12],
+        ["African", 8]
+      ],
+      "centre": "IBS 0.71"
+    },
+    "result": "Genome similarity plus an ancestry composition chart."
+  }
+}

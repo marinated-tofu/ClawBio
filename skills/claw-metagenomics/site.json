@@ -1,0 +1,22 @@
+{
+  "tags": ["Microbes"],
+  "theme": "microbes",
+  "links": [],
+  "demo": {
+    "ask": "What microbes and resistance genes are in this sample?",
+    "file": "stool.fastq.gz",
+    "steps": ["Kraken2 and Bracken", "CARD resistome", "HUMAnN pathways"],
+    "visual": "donut",
+    "settings": {
+      "items": [
+        ["Bacteroides", 34],
+        ["Faecalibacterium", 18],
+        ["Prevotella", 14],
+        ["Bifidobacterium", 9],
+        ["Other", 25]
+      ],
+      "centre": "3 AMR genes"
+    },
+    "result": "Taxonomy, resistome and diversity report."
+  }
+}

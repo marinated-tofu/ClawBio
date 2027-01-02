@@ -1,0 +1,19 @@
+{
+  "tags": ["Single cells", "Tissue and images"],
+  "theme": "cancer",
+  "links": ["marker-dominance-mapper"],
+  "demo": {
+    "ask": "Analyse this Visium slide.",
+    "file": "spaceranger_outs/",
+    "steps": [
+      "QC spots",
+      "Cluster with Leiden",
+      "Moran's I and neighbourhoods"
+    ],
+    "visual": "tissue",
+    "settings": {
+      "labels": ["Cortex", "Medulla", "Capsule", "Vessel"]
+    },
+    "result": "Spatial clusters, markers and spatially variable genes."
+  }
+}

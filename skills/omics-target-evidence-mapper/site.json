@@ -1,0 +1,27 @@
+{
+  "tags": ["Clinical trials", "Drug discovery"],
+  "theme": "trials",
+  "links": ["celltype-specificity-profiler"],
+  "demo": {
+    "ask": "Gather the evidence on target PCSK9.",
+    "file": "gene: PCSK9",
+    "steps": [
+      "UniProt and Open Targets",
+      "PubMed and trials",
+      "Merge into one evidence file"
+    ],
+    "visual": "network",
+    "settings": {
+      "centre": "PCSK9",
+      "nodes": [
+        "UniProt",
+        "Open Targets",
+        "PubMed",
+        "Trials",
+        "GTEx",
+        "Tractability"
+      ]
+    },
+    "result": "One evidence JSON and a report for research triage."
+  }
+}

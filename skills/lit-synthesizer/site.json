@@ -1,0 +1,26 @@
+{
+  "tags": ["Research papers"],
+  "theme": "evidence",
+  "links": [],
+  "demo": {
+    "ask": "Synthesise the literature on long-read sequencing in rare disease.",
+    "file": "search query",
+    "steps": [
+      "Search PubMed and bioRxiv",
+      "Group into themes",
+      "Build the citation graph"
+    ],
+    "visual": "network",
+    "settings": {
+      "centre": "Review",
+      "nodes": [
+        "Diagnostic yield",
+        "Repeat expansions",
+        "Structural variants",
+        "Methylation",
+        "Cost"
+      ]
+    },
+    "result": "A structured report and a citation graph."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "tags": ["Research papers", "Public data"],
+  "theme": "evidence",
+  "links": [
+    "arrayexpress-fetch",
+    "biostudies-fetch",
+    "ena-fetch",
+    "geo-fetch",
+    "pride-fetch",
+    "rnaseq-de",
+    "scrna-orchestrator",
+    "vcf-annotator"
+  ],
+  "demo": {
+    "ask": "Get the data behind this paper.",
+    "file": "DOI: 10.1038/s41586-...",
+    "steps": [
+      "Read the data availability section",
+      "Find deposited accessions",
+      "Download and write a manifest"
+    ],
+    "visual": "files",
+    "settings": {
+      "items": [
+        ["GSE accession found", "GEO"],
+        ["PRJNA accession found", "SRA"],
+        ["supp_data.csv", "1.1 MB"],
+        ["manifest.json", "3 KB"]
+      ]
+    },
+    "result": "Downloaded files with a manifest."
+  }
+}
