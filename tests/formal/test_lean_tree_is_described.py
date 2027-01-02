@@ -46,6 +46,8 @@ SKILL_OF_MODULE = {
     "VariantPrioritizer": "clinical-variant-prioritizer",
     "GenomeCompare": "genome-compare",
     "RareHighImpact": "rare-high-impact-variants",
+    "GwasHarmonize": "gwas-sumstats-harmonize",
+    "Igv": "igv-validator",
     "TargetValidation": "target-validation-scorer",
     "Phewas": "snp-phewas",
     "AncestryGate": "ancestry-risk-profiler",

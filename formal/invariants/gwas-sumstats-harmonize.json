@@ -1,0 +1,146 @@
+[
+  {
+    "id": "gwas-sumstats-harmonize-01",
+    "rule": "A palindromic allele pair is never resolved by complement alone: a pair that is its own reverse complement matches the reference both ways round, so classify_alignment answers palindromic or mismatch and hands the decision to the frequency. 343 of the 2,401 enumerated quadruples satisfy the hypothesis.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/lib/harmonize_lib.py:classify_alignment",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.GwasHarmonize.aPalindromicPairIsNeverResolvedByComplementAlone, ClawBio.GwasHarmonize.anOperationImpliesThePairIsNotPalindromic, ClawBio.GwasHarmonize.palindromicPairHypothesisHolds"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-02",
+    "rule": "A multi-base pair that is its own reverse complement (AG/CT, AC/GT) is palindromic too. It used to be classified from the alleles alone: against REF=AG ALT=CT the reported pair AG/CT came out swapped, which negates BETA and rewrites EAF as 1 - EAF, on no frequency evidence and with EAF 0.3 against a reference ALT frequency of 0.3 saying the effect allele is the ALT. Fixed in is_palindromic; pinned here on the reproducing input.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/lib/harmonize_lib.py:is_palindromic",
+    "status": "proved",
+    "scope": "regression, on the input that exhibited it",
+    "evidence": "ClawBio.GwasHarmonize.anMnvPalindromeIsNotResolvedByComplement, ClawBio.GwasHarmonize.theMnvPalindromeKeepsItsSign, ClawBio.GwasHarmonize.theMnvPalindromeWithNoFrequencyIsDropped, skills/gwas-sumstats-harmonize/tests/test_gwas_sumstats_harmonize.py::TestPalindromicStrand::test_reverse_complement_mnv_is_resolved_by_frequency_not_by_complement"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-03",
+    "rule": "An allele quadruple is never resolved two ways at once: where the classifier names an operation, exactly one of the four allele relations holds, so the answer is the data's and not the order of the tests. The hypothesis is that EA and NEA differ, which qc_filter enforces as invalid_allele; 2,058 of 2,401 quadruples satisfy it and 144 of those get an operation. A mismatch satisfies no relation at all.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/lib/harmonize_lib.py:classify_alignment",
+    "status": "proved",
+    "scope": "2,401 enumerated quadruples",
+    "evidence": "ClawBio.GwasHarmonize.aDefiniteCaseIsTheOnlyRelationThatHolds, ClawBio.GwasHarmonize.aMismatchSatisfiesNoRelation, ClawBio.GwasHarmonize.distinctAlleleHypothesisHolds, ClawBio.GwasHarmonize.definiteCaseHypothesisHolds"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-04",
+    "rule": "The operation the classifier names actually aligns the row: applying it leaves EA equal to the reference ALT and NEA equal to the reference REF, which is what the canonical column header claims. 156 of the 2,401 quadruples get an operation.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/align_reference.py:align",
+    "status": "proved",
+    "scope": "2,401 enumerated quadruples",
+    "evidence": "ClawBio.GwasHarmonize.theOperationNamedActuallyAligns, ClawBio.GwasHarmonize.everyAlignedRowHasEaEqualToTheReferenceAlt"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-05",
+    "rule": "The effect size is negated exactly when the reported effect allele turns out to be the reference REF, read on the strand the case names; a strand flip alone never touches the sign or the frequency, and a swap takes 1 - EAF. This is the rule that decides whether a published association comes out the right way round. 72 of the 2,401 quadruples have a sign-flipping case.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/align_reference.py:align",
+    "status": "proved",
+    "scope": "2,401 enumerated quadruples, and all inputs for the two operation lemmas",
+    "evidence": "ClawBio.GwasHarmonize.theSignFlipsExactlyWhenTheEffectAlleleIsTheReferenceAllele, ClawBio.GwasHarmonize.aStrandFlipAloneNeverTouchesTheEffect, ClawBio.GwasHarmonize.aSwapTakesTheComplementaryFrequency, ClawBio.GwasHarmonize.onlyASwapNegatesTheEffect"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-06",
+    "rule": "A frequency used to break a palindrome must be far enough from one half to mean anything: inside PALINDROMIC_BAND, or missing on either side, the site is left unresolved rather than guessed at. 247 of the 1,300 enumerated resolutions are missing a frequency and 845 have one inside the band.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/lib/harmonize_lib.py:resolve_palindromic",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.GwasHarmonize.aMissingFrequencyCannotResolve, ClawBio.GwasHarmonize.aFrequencyInsideTheBandCannotResolve, ClawBio.GwasHarmonize.resolutionHypothesesHold"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-07",
+    "rule": "And the cutoff is strict: the band is closed at both edges, so a frequency of exactly 0.400 or 0.600 resolves nothing while 0.399 and 0.601 resolve the site.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/lib/harmonize_lib.py:PALINDROMIC_BAND",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.GwasHarmonize.theBandIsClosedAtBothEdges, ClawBio.GwasHarmonize.theShippedBandEdgesAreUnresolvable, ClawBio.GwasHarmonize.theBandIsStraddled"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-08",
+    "rule": "A frequency-based resolution is always one of the four operations, never another refusal, it aligns the row to the same contract as an allele-classified one, and it negates the effect size exactly when the two frequencies fall on opposite sides of one half. 208 of the 1,300 enumerated resolutions resolve and 104 negate the effect.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/lib/harmonize_lib.py:resolve_palindromic",
+    "status": "proved",
+    "scope": "all inputs for the first and third claims, 1,300 enumerated for the second",
+    "evidence": "ClawBio.GwasHarmonize.aResolutionIsAlwaysAnOperation, ClawBio.GwasHarmonize.theResolvedOperationAlignsTheRow, ClawBio.GwasHarmonize.theSignTurnsOverExactlyWhenTheFrequenciesDisagree, ClawBio.GwasHarmonize.resolutionSignFlipHypothesisHolds"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-09",
+    "rule": "A row that cannot be resolved is dropped with a reason rather than passed through: every outcome that is not kept names one of palindromic_unresolved, allele_mismatch or not_in_reference, and an unresolvable palindrome is filed as an unresolved palindrome rather than as a mismatch. 18 of the 160 enumerated alignment inputs are dropped as unresolved palindromes and 94 as mismatches.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/align_reference.py:align",
+    "status": "proved",
+    "scope": "all outcomes for the first claim, 160 enumerated inputs for the second",
+    "evidence": "ClawBio.GwasHarmonize.everyDroppedRowNamesAReason, ClawBio.GwasHarmonize.anUnresolvedPalindromeIsDroppedAsOne, ClawBio.GwasHarmonize.alignmentOutcomesAreAllReached"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-10",
+    "rule": "The only row that leaves the stage unaligned is one with no reference row at its position, and only under --keep-unmatched, which the report names beside the count. 20 of the 160 enumerated inputs have no reference row, 10 of them kept.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/align_reference.py:main",
+    "status": "proved",
+    "scope": "160 enumerated inputs",
+    "evidence": "ClawBio.GwasHarmonize.theOnlyUnalignedRowKeptIsOneWithNoReferencePosition, tests/formal/test_gwas_sumstats_harmonize_conformance.py::test_the_not_in_reference_branch_reaches_the_user"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-11",
+    "rule": "A missing EAF is filled from the reference only after the row is aligned, so the frequency written to the file is the frequency of that row's effect allele and not of whichever allele the reference called ALT. 6 of the 160 enumerated inputs fill it.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/align_reference.py:align",
+    "status": "proved",
+    "scope": "160 enumerated inputs",
+    "evidence": "ClawBio.GwasHarmonize.theEafIsFilledOnlyAfterAlignment, ClawBio.GwasHarmonize.eafFillHypothesisHolds"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-12",
+    "rule": "The Lean mirror and the shipped code agree on every input of the three modelled spaces: 2,401 allele quadruples, 1,300 palindromic resolutions and 160 row alignments, with every field of the decision compared -- the case, the resolution, the outcome, both output alleles, the output EAF, the output BETA and the EAF-filled flag.",
+    "where": "formal/gwas-sumstats-harmonize/expected.generated.json",
+    "status": "tested",
+    "scope": "3,861 enumerated inputs",
+    "evidence": "tests/formal/test_gwas_sumstats_harmonize_conformance.py::test_python_matches_model_on_every_allele_quadruple, tests/formal/test_gwas_sumstats_harmonize_conformance.py::test_python_matches_model_on_every_palindromic_resolution, tests/formal/test_gwas_sumstats_harmonize_conformance.py::test_python_matches_model_on_every_alignment_input"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-13",
+    "rule": "The modelled allele set is seven alleles closed under reverse complement: four bases, the self-complementary AT, and the AG/CT pair. An allele outside that set is classified by the shipped complement and is_palindromic alone; the export script refuses to emit an allele whose reverse complement leaves the set.",
+    "where": "formal/scripts/export_gwas_sumstats_harmonize.py",
+    "status": "tested",
+    "scope": "7 alleles, replayed over all 2,401 quadruples",
+    "evidence": "tests/formal/test_gwas_sumstats_harmonize_conformance.py::test_the_palindromic_test_is_reverse_complement_equality, skills/gwas-sumstats-harmonize/tests/test_gwas_sumstats_harmonize.py::TestAlleleLogic::test_palindromic"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-14",
+    "rule": "Palindromic QC before alignment (--palindromic ambiguous, the default) drops a palindromic row whose own EAF is missing or inside the band, so most unresolvable palindromes never reach the alignment stage; --palindromic none passes them on and the alignment drops them as palindromic_unresolved instead.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/qc_filter.py:drop_reason",
+    "status": "tested",
+    "scope": "the stage's own rows",
+    "evidence": "skills/gwas-sumstats-harmonize/tests/test_gwas_sumstats_harmonize.py::TestQcOptions::test_palindromic_all, skills/gwas-sumstats-harmonize/tests/test_gwas_sumstats_harmonize.py::TestQcOptions::test_palindromic_none"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-15",
+    "rule": "Without a reference, palindromic rows are passed through as reported and are not strand-checked at all. That is the documented behaviour, not an oversight, and the report says so; nothing in the model covers it because there is no reference allele to align to.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/align_reference.py:main",
+    "status": "tested",
+    "scope": "the no-reference path",
+    "evidence": "skills/gwas-sumstats-harmonize/tests/test_gwas_sumstats_harmonize.py::TestStageScripts::test_align_reference_without_reference_is_passthrough"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-16",
+    "rule": "A non-finite frequency (NaN, inf) has no Int counterpart: to_float turns it into None before the alignment sees it, so the model's none covers an absent frequency only. The refusal rests on the real Python and on no proof.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/lib/harmonize_lib.py:to_float",
+    "status": "unchecked",
+    "scope": "out of the model by construction",
+    "evidence": "stated in the units note of formal/lean/ClawBio/GwasHarmonize/Align.lean"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-17",
+    "rule": "Where a position carries several reference rows, the first candidate the row can be placed against wins, in the order load_reference read them. A reference that contradicts itself at one position (REF/ALT given both ways round) therefore resolves by file order; no such reference is in the enumerated space and nothing here rules it out.",
+    "where": "skills/gwas-sumstats-harmonize/workflow/scripts/align_reference.py:align",
+    "status": "unchecked",
+    "scope": "multi-allelic and self-contradicting reference positions",
+    "evidence": "the two-candidate probes in the alignment space cover a first candidate that does not match and a first candidate that is unresolvable, not two that match differently"
+  },
+  {
+    "id": "gwas-sumstats-harmonize-18",
+    "rule": "Column detection, the p-value and standard-error conversions, beta_se_from_z, lambda_gc, the CHR:BP index, the summary table and the reproducibility bundle are outside the model: they carry no alignment decision.",
+    "where": "skills/gwas-sumstats-harmonize/gwas_sumstats_harmonize.py",
+    "status": "tested",
+    "scope": "the demo input and the stage tests",
+    "evidence": "skills/gwas-sumstats-harmonize/tests/test_gwas_sumstats_harmonize.py::TestOutputContract, skills/gwas-sumstats-harmonize/tests/test_gwas_sumstats_harmonize.py::TestDemoEndToEnd"
+  }
+]

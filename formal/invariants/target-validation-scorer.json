@@ -1,0 +1,154 @@
+[
+  {
+    "id": "target-validation-scorer-01",
+    "rule": "A dimension with no evidence object at all is not scored: the sub-score is null with confidence low, never 0/20. 5 of the 251 enumerated dimension inputs satisfy the hypothesis, one per dimension.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:validate_target",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.anAbsentDimensionIsNeverScored"
+  },
+  {
+    "id": "target-validation-scorer-02",
+    "rule": "A deciding evidence field that is not finite leaves its dimension unscored and names itself in the `unmeasured` note, rather than being scored as zero evidence. 94 of the 251 enumerated dimension inputs satisfy one of the seven hypotheses.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:_number",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.aNonFiniteFieldIsNeverScoredZero, ClawBio.TargetValidation.unmeasuredHypothesisHolds"
+  },
+  {
+    "id": "target-validation-scorer-03",
+    "rule": "An unmeasured dimension is never counted as a measured one: the coverage count reaches five exactly when all five dimensions carry a score.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:coverage_of",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.scoredCountCountsOnlyScoredDimensions"
+  },
+  {
+    "id": "target-validation-scorer-04",
+    "rule": "A decision tier is given exactly when every dimension was scored; otherwise the verdict is INSUFFICIENT_EVIDENCE and no tier. 2,882 of the 3,125 enumerated profiles withhold and 243 publish, so the gate is neither inert nor blanket caution. This is finding 3 of formal/audits/scoring-and-statistics-skills.md: TGFBR1 printed `Raw score 20/100, Decision NO_GO` beside four dimensions shown as N/A.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:decide_with_coverage",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.aTierIsGivenExactlyWhenEveryDimensionWasScored, ClawBio.TargetValidation.theAuditFindingInputWithholdsTheTier, ClawBio.TargetValidation.everyDenominatorIsReached"
+  },
+  {
+    "id": "target-validation-scorer-05",
+    "rule": "The denominator the raw score is printed over is the dimensions actually scored times 20, never a fixed 100, and a denominator of 100 appears exactly when a tier is given.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:coverage_of",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.theDenominatorIsTheDimensionsScored, ClawBio.TargetValidation.aDenominatorOfOneHundredMeansATier"
+  },
+  {
+    "id": "target-validation-scorer-06",
+    "rule": "Withholding the tier is not a restatement of a low score: 2,640 of the 2,882 withholding profiles have a raw score above zero, and 4 have a raw score that would have been GO had the unqueried dimensions been scored as zeros against a denominator of 100.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:decide_with_coverage",
+    "status": "proved",
+    "scope": "3,125 enumerated profiles",
+    "evidence": "ClawBio.TargetValidation.theWithheldTierIsNotAboutALowScore"
+  },
+  {
+    "id": "target-validation-scorer-07",
+    "rule": "More evidence in one dimension never lowers that dimension's score: each of the five scorers is monotone in each of its evidence fields, and a more tractable target class never scores lower. Proved for every Int value of each field, not only the enumerated grid.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:score_druggability",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.diseasePointsAreMonotone, ClawBio.TargetValidation.ligandPointsAreMonotone, ClawBio.TargetValidation.compoundPointsAreMonotone, ClawBio.TargetValidation.potentPointsAreMonotone, ClawBio.TargetValidation.classPointsAreMonotone, ClawBio.TargetValidation.clinPointsAreMonotone, ClawBio.TargetValidation.structPointsAreMonotoneInEvidence"
+  },
+  {
+    "id": "target-validation-scorer-08",
+    "rule": "A better (smaller) structural resolution never lowers the structural score, nor the target's raw score. `good_res = (resolution or 99) < 2.5` read a reported 0.0 A as an absent resolution, so a co-crystal structure at 0.0 A scored 10 while the same structure at 0.01 A scored 20: more evidence, a lower score. Fixed by dropping the second default, since `_number` has already applied the 99 A one.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:score_structural_data",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.aBetterResolutionNeverLowersTheStructuralScore, ClawBio.TargetValidation.aBetterResolutionNeverLowersTheRawScore, ClawBio.TargetValidation.theZeroResolutionRegression"
+  },
+  {
+    "id": "target-validation-scorer-09",
+    "rule": "Monotonicity survives the per-dimension cap and the sum: more ligands never lower the druggability sub-score and never lower the target's raw score, whatever the other four dimensions say.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:validate_target",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.moreLigandsNeverLowerTheDruggabilityScore, ClawBio.TargetValidation.moreLigandsNeverLowerTheRawScore"
+  },
+  {
+    "id": "target-validation-scorer-10",
+    "rule": "The safety penalty can only lower a score, never raise it: the adjusted score is at most the raw score and at least zero. A positive `penalty` used to be summed, taking a 91-point target to 116 — above the top of the scale — and CONDITIONAL_GO to GO. It is now refused as a named input error with exit 2. 6 of the 21 enumerated penalty inputs are refused, 9 lower the score strictly and 3 reach the clamp at zero.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:compute_safety_penalty",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.theSafetyPenaltyNeverRaisesTheScore, ClawBio.TargetValidation.aPositiveSafetySignalIsRefused, ClawBio.TargetValidation.anAcceptedPenaltyIsNeverPositive, ClawBio.TargetValidation.thePositivePenaltyInputIsRefused, ClawBio.TargetValidation.thePenaltyHypothesesHold"
+  },
+  {
+    "id": "target-validation-scorer-11",
+    "rule": "The raw score is never negative, so the penalty is a real subtraction rather than a sign flip.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:validate_target",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.rawScoreIsNonNegative"
+  },
+  {
+    "id": "target-validation-scorer-12",
+    "rule": "A higher adjusted score never gets a worse tier, at every Int score, and each band boundary is inclusive at its lower edge as the SKILL.md table says: 75 is GO, 74 CONDITIONAL_GO, 50 CONDITIONAL_GO, 49 REVIEW, 25 REVIEW, 24 NO_GO.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:decide",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.TargetValidation.tierIsMonotone, ClawBio.TargetValidation.theTierBoundariesAreInclusive, ClawBio.TargetValidation.everyDecisionIsReached"
+  },
+  {
+    "id": "target-validation-scorer-13",
+    "rule": "The Lean mirror and the shipped code agree on every input of the three modelled spaces: 251 dimension inputs and 3,146 whole-target inputs, every field of every sub-score and of the decision compared.",
+    "where": "formal/target-validation-scorer/expected.generated.json",
+    "status": "tested",
+    "scope": "3,397 enumerated inputs",
+    "evidence": "tests/formal/test_target_validation_scorer_conformance.py::test_python_matches_model_on_every_dimension_input, tests/formal/test_target_validation_scorer_conformance.py::test_python_matches_model_on_every_target_input"
+  },
+  {
+    "id": "target-validation-scorer-14",
+    "rule": "Druggability can award at most 16 points and chemical matter at most 15, so the highest raw score any target can reach is 91, not the 100 the SKILL.md rubric and the four decision bands are written against. GO therefore asks for 75 of an achievable 91, and a target with the best evidence in every dimension (tractable class, 847 ligands, 847 bioactive compounds with 89 sub-100 nM, Phase III, a 1.8 A co-crystal) scores 91/100. Rescaling the component point values or the bands is a judgement about the method, so it is recorded rather than patched: the owner has to decide whether the rubric's 20s or the implementation's steps are right.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:score_druggability",
+    "status": "broken",
+    "scope": "every input; exhibited by skills/target-validation-scorer/demo_input.json with every dimension at its best",
+    "evidence": "ClawBio.TargetValidation.druggabilityNeverReachesItsDocumentedMaximum, ClawBio.TargetValidation.chemicalMatterNeverReachesItsDocumentedMaximum, ClawBio.TargetValidation.thePerDimensionMaximaAreReached, tests/formal/test_target_validation_scorer_conformance.py::test_druggability_and_chemical_matter_cannot_reach_their_documented_maxima"
+  },
+  {
+    "id": "target-validation-scorer-15",
+    "rule": "A numeric evidence field given as a string, a list or a bool is a named input error identifying `evidence.<dimension>.<field>` and the value, with exit code 2, rather than a coercion or a traceback.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:_number",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/target-validation-scorer/tests/test_target_validation_scorer.py::TestScoreDiseaseAssociation::test_a_numeric_field_given_as_a_string_names_the_field_and_the_value, skills/target-validation-scorer/tests/test_target_validation_scorer.py::TestCli::test_a_string_in_a_numeric_field_exits_with_a_named_error"
+  },
+  {
+    "id": "target-validation-scorer-16",
+    "rule": "`target_class` is matched by lower-cased string membership, so letter case and an unlisted family name are outside the model: the model carries the ordinal absent < other < tractable and the export script checks that all five documented tractable families score alike.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:score_druggability",
+    "status": "tested",
+    "scope": "the five tractable families plus one unlisted family and the empty string",
+    "evidence": "skills/target-validation-scorer/tests/test_target_validation_scorer.py::TestScoreDruggability::test_kinase_class, skills/target-validation-scorer/tests/test_target_validation_scorer.py::TestScoreDruggability::test_gpcr_class, skills/target-validation-scorer/tests/test_target_validation_scorer.py::TestScoreDruggability::test_unknown_class"
+  },
+  {
+    "id": "target-validation-scorer-17",
+    "rule": "`co_crystal_ligands` and `alphafold_available` are read with `ev.get(key, False)`, so any truthy value counts as the evidence; the model carries a Bool and says nothing about a string or a number in those fields.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:score_structural_data",
+    "status": "unchecked",
+    "scope": "out of the model by construction",
+    "evidence": "stated in the units note of formal/lean/ClawBio/TargetValidation/Score.lean"
+  },
+  {
+    "id": "target-validation-scorer-18",
+    "rule": "A non-finite value in a safety signal's `penalty` is refused as a named input error. Int has no NaN, so this rests on the shipped code's own test rather than on a proof.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:compute_safety_penalty",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/target-validation-scorer/tests/test_target_validation_scorer.py::TestComputeSafetyPenalty::test_a_penalty_of_zero_is_still_accepted"
+  },
+  {
+    "id": "target-validation-scorer-19",
+    "rule": "The rationale sentence, the evidence trail, report.md, figures/scoring_summary.png and the reproducibility bundle are outside the model: no scoring decision lives there. The figure draws an unscored dimension as a bar of zero (`score or 0`), which is a rendering choice the report's own N/A column contradicts and which nothing here proves safe.",
+    "where": "skills/target-validation-scorer/target_validation_scorer.py:plot_scoring_summary",
+    "status": "tested",
+    "scope": "the demo input",
+    "evidence": "skills/target-validation-scorer/tests/test_target_validation_scorer.py::TestGenerateReport::test_report_states_the_denominator_the_score_rests_on, skills/target-validation-scorer/tests/test_repro_bundle.py::test_demo_writes_bundle_that_verifies"
+  }
+]

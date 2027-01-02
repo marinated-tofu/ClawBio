@@ -524,6 +524,38 @@ ledger rather than covered by silence.
 
 This skill needed no fix either. Every rule proved as first stated.
 
+### gwas-sumstats-harmonize — 39 theorems, 3,861 inputs
+
+- a quadruple is never resolved two ways at once, on 156 definite cases
+- a palindromic site is never resolved by complement alone; 343 of 2,401
+  quadruples are reverse-complement pairs
+- the frequency band is strict and closed at both edges, and the shipped edges
+  are unresolvable, on 845 inputs inside the band
+- every dropped row names a reason, over 160 alignments
+- the effect's sign turns over exactly when the two frequencies disagree, on 104
+  inputs, and a strand flip alone never touches it
+
+**Found:** `is_palindromic` recognised only single-base palindromes, so a
+multi-base pair that is its own reverse complement — AG/CT, AC/GT — was
+classified by allele matching and had BETA negated on no frequency evidence.
+Reverting the fix fails six tests.
+
+### igv-validator — 44 theorems, 6,972 inputs
+
+- no coverage is never the answer that contradicted coverage gets; 156 of 2,184
+  base inputs have depth 0
+- one more clean supporting read never lowers the rank, and one more
+  contradicting read never raises it, over all 2,184 inputs
+- a supporting read that lands all on one strand lowers the rank on exactly 8
+  inputs, which is stated as the rule rather than waved away
+- a depth below the minimum is never `supported`, on 468 inputs
+- caller disagreement only ever adds a flag, on 336 caller inputs
+
+**Found:** zero tumour coverage returned `insufficient` with `low_support,
+low_depth` — the same verdict, rendered as weak evidence, as 50 reads where one
+supports the call. "We did not look" and "we looked and it is not there" are
+different answers.
+
 ### target-validation-scorer — 40 theorems, 3,397 inputs
 
 The five integer step functions, the safety penalty and the four-band tier.

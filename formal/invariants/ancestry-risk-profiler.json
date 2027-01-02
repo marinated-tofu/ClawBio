@@ -1,0 +1,106 @@
+[
+  {
+    "id": "ancestry-risk-profiler-01",
+    "rule": "A confidence band is never published below the coverage gate: with fewer than 30 ancestry-informative panel hits and no override, infer_ancestry refuses outright and the answer carries no band, no coverage figure and nothing scored. 120 of the 480 enumerated gate inputs are below the gate, and 120 publish a band.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:infer_ancestry",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.AncestryGate.aCallBelowTheGateIsRefused, ClawBio.AncestryGate.noBandIsPublishedBelowTheCoverageGate, ClawBio.AncestryGate.everyOutcomeIsReached"
+  },
+  {
+    "id": "ancestry-risk-profiler-02",
+    "rule": "A high posterior cannot bypass the coverage gate, which is what the docstring claims: the most decisive possible evidence one marker short of the gate is still refused.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:infer_ancestry",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.AncestryGate.aHighPosteriorCannotBypassTheGate, ClawBio.AncestryGate.moreCoverageNeverTurnsADecisionIntoARefusal"
+  },
+  {
+    "id": "ancestry-risk-profiler-03",
+    "rule": "The coverage a published answer reports is the informative-hit count that was measured, so a reader cannot be told the gate was cleared by more markers than matched. 120 of the 480 enumerated inputs clear the gate without an override.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:infer_ancestry",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.AncestryGate.theCoverageReportedIsTheCountMeasured"
+  },
+  {
+    "id": "ancestry-risk-profiler-04",
+    "rule": "A gap at exactly a band boundary lands on the documented side: 15 log-likelihood units is medium (SKILL.md documents low as `LL gap < 15`), 50 units is medium (high is strictly above 50), and one hundredth either side of each falls the other way. A wider gap is never a less confident band, for every pair of gaps on Int.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:confidence_band",
+    "status": "proved",
+    "scope": "all gaps on Int, in hundredths of a log-likelihood unit",
+    "evidence": "ClawBio.AncestryGate.theBandBoundariesLandOnTheDocumentedSide, ClawBio.AncestryGate.aWiderGapIsNeverALessConfidentBand, ClawBio.AncestryGate.theLowBandIsExactlyBelowTheGap, tests/formal/test_ancestry_risk_profiler_conformance.py::test_a_gap_at_each_boundary_lands_on_the_documented_side"
+  },
+  {
+    "id": "ancestry-risk-profiler-05",
+    "rule": "DEFECT, FIXED: the band's lower boundary used to read `elif gap > 15`, so a gap of exactly 15 units was reported as low confidence while SKILL.md documented low as `LL gap < 15 units`. The two disagreed at exactly that value, and a low band is not cosmetic: it is what sends the call into the posterior abstention. Reproduced by `arp.confidence_band(15.0)` returning 'low'; fixed by extracting `confidence_band` and comparing `gap >= CONFIDENCE_MEDIUM_GAP`, with the boundary and the strict upper one now written into SKILL.md.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:confidence_band",
+    "status": "proved",
+    "scope": "a log-likelihood gap of exactly 15 units between the top two populations",
+    "evidence": "ClawBio.AncestryGate.theBandBoundariesLandOnTheDocumentedSide, skills/ancestry-risk-profiler/tests/test_ancestry_risk_profiler.py::TestConfidenceBand::test_a_gap_of_exactly_fifteen_is_not_low_confidence"
+  },
+  {
+    "id": "ancestry-risk-profiler-06",
+    "rule": "Two populations whose likelihoods are within the gap are never reported as one confident call: the gap is the distance from the best population to its nearest rival, so a rival within 15 units forces the low band. 539 of the 1024 enumerated five-population tuples satisfy the hypothesis, and 534 of them are outright ties for the top.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:infer_ancestry",
+    "status": "proved",
+    "scope": "all log-likelihood tuples on Int, in hundredths",
+    "evidence": "ClawBio.AncestryGate.twoPopulationsWithinTheGapAreNeverConfident, ClawBio.AncestryGate.aTieBetweenTheTopTwoIsNeverConfident, ClawBio.AncestryGate.aConfidentCallHasAClearTop"
+  },
+  {
+    "id": "ancestry-risk-profiler-07",
+    "rule": "The gap really is between two different populations: at least two of the five sit at or above the second value, so it is never the top population measured against itself, and the fold that finds the top two agrees with the maximum of the tuple. Holds for all 1024 enumerated tuples.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:infer_ancestry",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.AncestryGate.theGapIsBetweenTwoPopulations, ClawBio.AncestryGate.theTopIsTheMaximum, ClawBio.AncestryGate.theSecondIsARivalBelowTheTop"
+  },
+  {
+    "id": "ancestry-risk-profiler-08",
+    "rule": "A low-confidence call whose top posterior is below 0.35 scores nothing at all and says so; at exactly 0.35 it scores with a caveat, which is the documented side of `top_posterior < LOW_POSTERIOR_ABSTAIN`. 12 of the 480 enumerated gate inputs abstain and 18 are scored with a caveat.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:_get_risks_with_confidence_gating",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.AncestryGate.aLowConfidenceCallBelowTheCutoffScoresNothing, ClawBio.AncestryGate.theAbstentionCutoffLandsOnTheDocumentedSide"
+  },
+  {
+    "id": "ancestry-risk-profiler-09",
+    "rule": "Nothing but a low-confidence call ever abstains, and a higher posterior never abstains where a lower one scored, so a medium or high call is never silently dropped and a stronger assignment is never treated worse than a weaker one.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:_get_risks_with_confidence_gating",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.AncestryGate.abstentionHappensOnlyInTheLowBand, ClawBio.AncestryGate.aHigherPosteriorNeverAbstains"
+  },
+  {
+    "id": "ancestry-risk-profiler-10",
+    "rule": "A caveat note rides with exactly the low-confidence answers and with nothing else, so a tentative ancestry assignment is never presented as a plain one. Holds for all 480 enumerated gate inputs.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:_get_risks_with_confidence_gating",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.AncestryGate.aCaveatRidesWithExactlyTheLowConfidenceAnswers"
+  },
+  {
+    "id": "ancestry-risk-profiler-11",
+    "rule": "A user-supplied ancestry is never published as a confidence band and never reports panel coverage: it bypasses the gate by design, so it is reported as `user-supplied` with a coverage of zero rather than as evidence the panel did not give. 240 of the 480 enumerated inputs are overrides.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:infer_ancestry",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.AncestryGate.anOverrideIsNeverABand, ClawBio.AncestryGate.anOverrideReportsNoCoverageAndNoCaveat"
+  },
+  {
+    "id": "ancestry-risk-profiler-12",
+    "rule": "The ancestry estimation itself — the per-marker Hardy-Weinberg likelihood, the log, the softmax that turns log-likelihoods into posteriors, and the Wright Fst that decides which panel rows are informative — is outside the Lean model, which takes the log-likelihoods, the informative-hit count and the top posterior as given. The skill's own tests carry it.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:infer_ancestry",
+    "status": "tested",
+    "scope": "the likelihood, softmax and Fst arithmetic",
+    "evidence": "skills/ancestry-risk-profiler/tests/test_ancestry_risk_profiler.py, skills/ancestry-risk-profiler/tests/test_ancestry_reproducibility.py"
+  },
+  {
+    "id": "ancestry-risk-profiler-13",
+    "rule": "Whether 30 ancestry-informative markers is enough to infer a super-population, and whether a Wright Fst floor of 0.3 picks the right markers, are scientific calls this repository does not make: the module's own comment says so. The proofs establish that the gate is applied without exception, not that the number is right. The shipped panel has five qualifying SNPs, so the shipped default always refuses without an --ancestry override.",
+    "where": "skills/ancestry-risk-profiler/ancestry_risk_profiler.py:MIN_AIM_COVERAGE",
+    "status": "unchecked",
+    "scope": "whether the gate's threshold is scientifically right",
+    "evidence": "nothing in this repository validates the threshold; the module comment records it as an abstention policy rather than evidence"
+  }
+]

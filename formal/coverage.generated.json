@@ -271,8 +271,8 @@
   },
   {
     "skill": "gwas-sumstats-harmonize",
-    "state": "ledgered",
-    "note": "invariant ledger in formal/invariants/"
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
   },
   {
     "skill": "hla-typing",
@@ -281,8 +281,8 @@
   },
   {
     "skill": "igv-validator",
-    "state": "ledgered",
-    "note": "invariant ledger in formal/invariants/"
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
   },
   {
     "skill": "illumina-bridge",

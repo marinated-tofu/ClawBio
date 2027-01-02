@@ -78,6 +78,31 @@ import ClawBio.GenomeCompare.Table
 import ClawBio.RareHighImpact.Rules
 import ClawBio.RareHighImpact.Table
 
+import ClawBio.GwasHarmonize.Alleles
+import ClawBio.GwasHarmonize.Align
+import ClawBio.GwasHarmonize.Rules
+import ClawBio.GwasHarmonize.Table
+
+import ClawBio.Igv.Thresholds
+import ClawBio.Igv.Verdict
+import ClawBio.Igv.Rules
+import ClawBio.Igv.Table
+
+import ClawBio.TargetValidation.Constants
+import ClawBio.TargetValidation.Score
+import ClawBio.TargetValidation.Rules
+import ClawBio.TargetValidation.Table
+
+import ClawBio.Phewas.Statuses
+import ClawBio.Phewas.Verdicts
+import ClawBio.Phewas.Rules
+import ClawBio.Phewas.Table
+
+import ClawBio.AncestryGate.Constants
+import ClawBio.AncestryGate.Gate
+import ClawBio.AncestryGate.Rules
+import ClawBio.AncestryGate.Table
+
 /-!
 Every proof module in this directory, so that `lake build` with no target
 checks all of them and `formal/scripts/audit_axioms.lean` sees every theorem.
