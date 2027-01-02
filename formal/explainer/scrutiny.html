@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What the proofs hold up to</title>
-<meta name="claude:search" content="A scrutiny report on a formal verification effort over the ClawBio genomics skill library: sixteen of its 112 skills mirrored in Lean 4, 1,312 machine-checked theorems, and an adversarial audit that tried to break the claims. Three columns say what holds up, what does not, and what the proofs do not reach; a table accounts for every skill in the library by what it got; and nine open questions are named. Reads like a technical audit memo with ledger tables and status chips.">
+<meta name="claude:search" content="A scrutiny report on a formal verification effort over the ClawBio genomics skill library: twenty-one of its 112 skills mirrored in Lean 4, 1,828 machine-checked theorems, and an adversarial audit that tried to break the claims. Three columns say what holds up, what does not, and what the proofs do not reach; a table accounts for every skill in the library by what it got; and nine open questions are named. Reads like a technical audit memo with ledger tables and status chips.">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Layout: a single measured column of prose, interrupted by full-width ledgers.
@@ -188,14 +188,14 @@ footer p { margin-bottom: 10px; }
   <div class="col">
     <p class="eyebrow">ClawBio · formal verification · round two</p>
     <h1>What the proofs hold up to</h1>
-    <p class="standfirst">Sixteen of the library's skills are now mirrored in Lean 4 and proved over every input they accept. Then an audit was run whose only job was to break those claims. This is what survived it, what did not, and what the proofs never reached in the first place.</p>
+    <p class="standfirst">Twenty-one of the library's skills &mdash; every one the triage found a decision worth proving in &mdash; are now mirrored in Lean 4 and proved over every input they accept. Then an audit was run whose only job was to break those claims. This is what survived it, what did not, and what the proofs never reached in the first place.</p>
   </div>
   <div class="tiles">
-    <div class="tile"><b>16</b><span>skills mirrored in Lean</span></div>
-    <div class="tile"><b>1,312</b><span>machine-checked theorems</span></div>
-    <div class="tile"><b>103,160</b><span>inputs replayed through the real code</span></div>
+    <div class="tile"><b>21</b><span>skills mirrored in Lean</span></div>
+    <div class="tile"><b>1,828</b><span>machine-checked theorems</span></div>
+    <div class="tile"><b>120,752</b><span>inputs replayed through the real code</span></div>
     <div class="tile"><b>0</b><span>theorems resting on anything but Lean's own axioms</span></div>
-    <div class="tile"><b>13</b><span>defects found this round</span></div>
+    <div class="tile"><b>18</b><span>defects found this round</span></div>
   </div>
 </header>
 
@@ -209,7 +209,7 @@ footer p { margin-bottom: 10px; }
     <h3>What holds up <span class="chip ok">verified</span></h3>
     <ul>
       <li>The proofs build from nothing. The tree was copied to a scratch directory, every cached artifact discarded, and rebuilt from zero: 92 targets, clean.</li>
-      <li>All 1,312 theorems rest on <code>propext</code>, <code>Quot.sound</code> and <code>Classical.choice</code> alone. No <code>sorry</code>, no <code>native_decide</code>, no private axiom.</li>
+      <li>All 1,828 theorems rest on <code>propext</code>, <code>Quot.sound</code> and <code>Classical.choice</code> alone. No <code>sorry</code>, no <code>native_decide</code>, no private axiom.</li>
       <li>Both guards were mutation-tested by hand. A <code>sorry</code> added to a scratch copy slips past <code>lake build</code> with a warning, and the axiom auditor catches it and exits 1.</li>
       <li><strong>Not one theorem is vacuous.</strong> Every guarded hypothesis was counted by script over the model's own enumeration rather than eyeballed. Three are near-vacuous by count; two of those defensibly so.</li>
       <li>All 37 findings from the first round reproduce as fixed in the shipped Python. Not one is a paper fix.</li>
@@ -245,7 +245,7 @@ footer p { margin-bottom: 10px; }
   <p><strong>One hole the audit found was not a scoped exclusion.</strong> marker-dominance-mapper accepts normalised expression as well as raw counts, and picked its top marker with exact float equality. A spot whose two leading markers differ by 5.6&times;10<sup>&minus;17</sup> &mdash; the same quantity written two ways &mdash; came out a confident <code>tumor_core</code> hotspot with no reason given. The integer model cannot see it and the property tests drew integers. That is the precise defect class this project was built to find, in the skill where it was first found, reintroduced one level down. It is fixed, with a float property that is red without the fix.</p>
 </div>
 
-<h2><span class="num">02</span>The thirteen defects</h2>
+<h2><span class="num">02</span>The eighteen defects</h2>
 <p class="lede">Every one was reproduced by running the shipped code, never inferred from reading it. Each fix landed behind a failing test, and each was reverted by hand afterwards to confirm the suite went red on exactly that test before being restored byte for byte.</p>
 
 <h3>A band published from a panel nobody read</h3>
@@ -290,6 +290,51 @@ footer p { margin-bottom: 10px; }
   <p class="who">prs-applicability-gate, prs-abstain, rare-high-impact-variants · no defect</p>
   <p>The two PRS skills are the layer that decides whether anything may be said about a score at all, so they were modelled before the skills that compute one. The conformance tests agreed with the models on all 30,896 inputs on the first run. A negative result here is worth as much as a defect, because what it rules out is a silent failure in the part of the library whose job is to say nothing.</p>
   <p class="now">What is now proved rather than assumed: a failing ABSTAIN gate is never overridden by one that passes, on the 28,360 inputs where a later gate does pass. The percentile is released on 6 inputs of 29,376. No failed rule is ever reported with an empty code list, which is what <code>primary["codes"][0]</code> indexes into. Marker sufficiency is checked before ancestry distance &mdash; on 288 inputs the distance is inside the threshold and would have been reported had the order been reversed. And a missing principal component is never the origin: on 48 inputs the origin <em>would</em> have been reported, so treating an absent coordinate as zero would have changed the answer.</p>
+</div>
+</div>
+
+<div class="col">
+<h3>Five more, from the last five skills</h3>
+</div>
+
+<div class="col">
+<div class="defect">
+  <p class="who">target-validation-scorer &middot; two defects</p>
+  <pre>compute_safety_penalty([{'risk': 'hERG', 'penalty': 25}])
+<b>&rarr; raw 91 &middot; penalty 25 &middot; <u>adjusted 116</u> &middot; decision GO</b>
+<i>&rarr; InputFieldError: penalty must be zero or negative, got 25
+   (a safety signal can only lower a score)</i></pre>
+  <p>A safety liability was <em>added</em> to the score, taking a target past the top of its own scale and into GO. The sign is now refused by name rather than guessed, because a penalty written either way round is a data-entry question the code cannot settle.</p>
+  <p class="now">The second: <code>(resolution or 99)</code> read a reported 0.0&nbsp;&Aring; crystal structure as no structure at all, because 0.0 is falsy. The best resolution obtainable scored 10; one angstrom scored 20.</p>
+</div>
+
+<div class="defect">
+  <p class="who">gwas-sumstats-harmonize &middot; one defect</p>
+  <pre>align(EA='AG', NEA='CT', ref=('AG','CT'), eaf=0.30, ref_af=0.25)
+<b>&rarr; swapped &middot; CT AG 0.70 <u>&minus;0.25</u></b>
+<i>&rarr; palindromic &rarr; resolved by frequency &rarr; CT AG 0.30 0.25</i></pre>
+  <p>A variant whose allele pair is its own reverse complement reads the same off either strand, so the alleles alone cannot say which. A/T and C/G are the familiar cases, but the property is the symmetry, not the length: <code>is_palindromic</code> recognised only single bases, so AG/CT and AC/GT had their effect size negated on no frequency evidence. Reverting the fix fails six tests.</p>
+</div>
+
+<div class="defect">
+  <p class="who">igv-validator &middot; one defect</p>
+  <pre>flag_variant(tumour depth 0, normal depth 40)
+<b>&rarr; ['low_support', 'low_depth'] &middot; insufficient</b>
+<i>&rarr; ['no_coverage'] &middot; no_coverage</i></pre>
+  <p>Zero tumour coverage returned the same verdict, rendered as weak evidence, as fifty reads of which one supported the call. "We did not look" and "we looked and it is not there" are different answers and a reviewer acts on them differently. The guard had required the normal to be empty too, though somatic support can only come from the tumour BAM.</p>
+</div>
+
+<div class="defect">
+  <p class="who">ancestry-risk-profiler &middot; one defect</p>
+  <pre>confidence_band(15.0)   # SKILL.md: low is a gap below 15
+<b>&rarr; 'low'</b>
+<i>&rarr; 'medium'</i></pre>
+  <p>The code said <code>gap &gt; 15</code> where the documentation said below 15: one value, at the boundary, where the two disagreed. It matters because a low band is what sends a call into the posterior abstention, so that single value decides whether an ancestry band is published at all. Both boundaries are now named constants and both are stated in SKILL.md.</p>
+</div>
+
+<div class="defect clean">
+  <p class="who">snp-phewas &middot; no defect</p>
+  <p>Forty-two theorems over 1,907 inputs and every rule held as first stated &mdash; the only one of the twenty-one models where nothing had to be corrected on either side. The rule worth stating carefully: the three-way replication class is permutation-invariant, but the <em>pair it names</em> is not, because the pair follows the datasets. Swapping datasets 0 and 1 of a <code>replicates_in_two</code> turns the named pair (0,2) into (1,2). Two theorems pin which way round, rather than a symmetry claim that would have been false.</p>
 </div>
 </div>
 
@@ -348,10 +393,10 @@ footer p { margin-bottom: 10px; }
 <tbody>
 <tr>
   <td><span class="chip ok">proved</span></td>
-  <td class="num">16</td>
+  <td class="num">21</td>
   <td>A Lean model, every input replayed through the real Python by a test that compares every field of the decision.</td>
 </tr>
-<tr class="names"><td colspan="3"><span class="skill">claw-methylation-cycle, clinical-variant-prioritizer, clinical-variant-reporter, cnv-acmg-classifier, crispr-screen-triage, equity-scorer, genome-compare, gwas-prs, marker-dominance-mapper, nutrigx, pharmgx-reporter, prs-abstain, prs-applicability-gate, rare-high-impact-variants, sample-qc-triage, variant-annotation</span></td></tr>
+<tr class="names"><td colspan="3"><span class="skill">ancestry-risk-profiler, claw-methylation-cycle, clinical-variant-prioritizer, clinical-variant-reporter, cnv-acmg-classifier, crispr-screen-triage, equity-scorer, genome-compare, gwas-prs, gwas-sumstats-harmonize, igv-validator, marker-dominance-mapper, nutrigx, pharmgx-reporter, prs-abstain, prs-applicability-gate, rare-high-impact-variants, sample-qc-triage, snp-phewas, target-validation-scorer, variant-annotation</span></td></tr>
 <tr>
   <td><span class="chip ok">ledgered</span></td>
   <td class="num">5</td>
@@ -360,28 +405,22 @@ footer p { margin-bottom: 10px; }
 <tr class="names"><td colspan="3"><span class="skill">analyze-fasta, celltype-specificity-profiler, polars-bio, scrna-embedding-audit, seqtk-downsample</span></td></tr>
 <tr>
   <td><span class="chip gap">audited</span></td>
-  <td class="num">19</td>
+  <td class="num">17</td>
   <td>A read-only audit ran the real code looking for the six recurring defect patterns. Findings are in <code>formal/audits/</code>.</td>
 </tr>
-<tr class="names"><td colspan="3"><span class="skill">ancestry-risk-profiler, archaic-introgression, busco-assessor, claw-amplicon-qc, claw-ancestry-pca, clinpgx, drug-photo, drug-repurposing-screen, fine-mapping, genome-match, hla-typing, mendelian-randomisation, methylation-clock, omics-target-evidence-mapper, organ-aging-studio, pathway-enricher, proteomics-clock, target-validation-scorer, vcf-annotator</span></td></tr>
+<tr class="names"><td colspan="3"><span class="skill">archaic-introgression, busco-assessor, claw-amplicon-qc, claw-ancestry-pca, clinpgx, drug-photo, drug-repurposing-screen, fine-mapping, genome-match, hla-typing, mendelian-randomisation, methylation-clock, omics-target-evidence-mapper, organ-aging-studio, pathway-enricher, proteomics-clock, vcf-annotator</span></td></tr>
 <tr>
   <td><span class="chip gap">thin</span></td>
-  <td class="num">13</td>
+  <td class="num">14</td>
   <td>A real decision whose inputs are float statistics with no exact fixed-unit counterpart, so a Lean model would be proving a different function. Hypothesis against the real code is the strongest available.</td>
 </tr>
-<tr class="names"><td colspan="3"><span class="skill">affinity-proteomics, claw-metagenomics, clinical-trial-finder, deepspot-m, dnasp, gwas-pipeline, just-prs-mcp, locuscompare-region-render, proteomics-de, rare-disease-rnaseq, rnaseq-de, spatial-transcriptomics, struct-predictor</span></td></tr>
-<tr>
-  <td><span class="chip gap">planned</span></td>
-  <td class="num">3</td>
-  <td>The triage found a decision worth modelling and the model is not written yet.</td>
-</tr>
-<tr class="names"><td colspan="3"><span class="skill">gwas-sumstats-harmonize, igv-validator, snp-phewas</span></td></tr>
+<tr class="names"><td colspan="3"><span class="skill">affinity-proteomics, claw-metagenomics, clinical-trial-finder, deepspot-m, dnasp, gwas-pipeline, just-prs-mcp, locuscompare-region-render, profile-report, proteomics-de, rare-disease-rnaseq, rnaseq-de, spatial-transcriptomics, struct-predictor</span></td></tr>
 <tr>
   <td><span class="chip">no-logic</span></td>
-  <td class="num">56</td>
+  <td class="num">55</td>
   <td>A fetcher, a wrapper around another tool, a renderer, an orchestrator, or no implementation at all. Nothing decides anything.</td>
 </tr>
-<tr class="names"><td colspan="3"><span class="skill">arrayexpress-fetch, article-data-fetcher, bgpt-mcp, bigquery-public, bio-orchestrator, bioconductor-bridge, bioqc-mcp, biostudies-fetch, cell-detection, claw-semantic-sim, clawpathy-autoresearch, data-extractor, de-summary, diff-visualizer, ena-fetch, eqtl-catalogue-region-fetch, fastreer, flow-bio, galaxy-bridge, geo-fetch, gi-annotation, gi-chromatin, gi-enhancer, gi-expression, gi-promoter, gi-splice, gwas-catalog-region-fetch, gwas-lookup, illumina-bridge, labstep, ld-1000g-region-compute, lit-synthesizer, multiqc-reporter, ncbi-datasets, nfcore-rnaseq-wrapper, nfcore-rnastructurome-wrapper, nfcore-sarek-wrapper, nfcore-scrnaseq-wrapper, phylogenetics-builder, pride-fetch, profile-report, protocols-io, pubmed-summariser, recombinator, repro-enforcer, scrna-embedding, scrna-orchestrator, seq-wrangler, skill-builder, turingdb-graph, ukb-navigator, ukb-ppp-region-fetch, wes-clinical-report-en, wes-clinical-report-es, wgs-prs, xena-tcga-gene-query</span></td></tr>
+<tr class="names"><td colspan="3"><span class="skill">arrayexpress-fetch, article-data-fetcher, bgpt-mcp, bigquery-public, bio-orchestrator, bioconductor-bridge, bioqc-mcp, biostudies-fetch, cell-detection, claw-semantic-sim, clawpathy-autoresearch, data-extractor, de-summary, diff-visualizer, ena-fetch, eqtl-catalogue-region-fetch, fastreer, flow-bio, galaxy-bridge, geo-fetch, gi-annotation, gi-chromatin, gi-enhancer, gi-expression, gi-promoter, gi-splice, gwas-catalog-region-fetch, gwas-lookup, illumina-bridge, labstep, ld-1000g-region-compute, lit-synthesizer, multiqc-reporter, ncbi-datasets, nfcore-rnaseq-wrapper, nfcore-rnastructurome-wrapper, nfcore-sarek-wrapper, nfcore-scrnaseq-wrapper, phylogenetics-builder, pride-fetch, protocols-io, pubmed-summariser, recombinator, repro-enforcer, scrna-embedding, scrna-orchestrator, seq-wrangler, skill-builder, turingdb-graph, ukb-navigator, ukb-ppp-region-fetch, wes-clinical-report-en, wes-clinical-report-es, wgs-prs, xena-tcga-gene-query</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -392,17 +431,17 @@ footer p { margin-bottom: 10px; }
 
 <div class="col">
 <h2><span class="num">05</span>Where the record lives</h2>
-<p class="lede">517 invariants across 26 ledgers, one entry per claim, each checked against the file it names by a test that fails if a cited theorem or test has been renamed away. A ledger that names a test that no longer exists is worse than no ledger, because it reads as evidence and is not.</p>
+<p class="lede">603 invariants across 31 ledgers, one entry per claim, each checked against the file it names by a test that fails if a cited theorem or test has been renamed away. A ledger that names a test that no longer exists is worse than no ledger, because it reads as evidence and is not.</p>
 </div>
 
 <div class="tablewrap">
 <table>
 <thead><tr><th>Status</th><th class="num">Entries</th><th>What it means</th></tr></thead>
 <tbody>
-<tr><td><span class="chip ok">proved</span></td><td class="num">243</td><td>A Lean theorem carries it, checked by the kernel over the whole enumerated space or for every value of its type.</td></tr>
-<tr><td><span class="chip ok">tested</span></td><td class="num">214</td><td>A pytest or a Hypothesis property carries it on the real code. Where a claim involves floats, parsing or prose, this is the strongest available.</td></tr>
-<tr><td><span class="chip gap">unchecked</span></td><td class="num">39</td><td>Nothing in the repository establishes it. Usually an assumption about the input a skill cannot check from what it reads, such as which genome build a consumer file uses.</td></tr>
-<tr><td><span class="chip no">broken</span></td><td class="num">21</td><td>A real defect, reproduced, deliberately not patched, with the input named &mdash; because patching it needs a decision this work cannot make.</td></tr>
+<tr><td><span class="chip ok">proved</span></td><td class="num">306</td><td>A Lean theorem carries it, checked by the kernel over the whole enumerated space or for every value of its type.</td></tr>
+<tr><td><span class="chip ok">tested</span></td><td class="num">231</td><td>A pytest or a Hypothesis property carries it on the real code. Where a claim involves floats, parsing or prose, this is the strongest available.</td></tr>
+<tr><td><span class="chip gap">unchecked</span></td><td class="num">44</td><td>Nothing in the repository establishes it. Usually an assumption about the input a skill cannot check from what it reads, such as which genome build a consumer file uses.</td></tr>
+<tr><td><span class="chip no">broken</span></td><td class="num">22</td><td>A real defect, reproduced, deliberately not patched, with the input named &mdash; because patching it needs a decision this work cannot make.</td></tr>
 </tbody>
 </table>
 </div>
@@ -410,7 +449,7 @@ footer p { margin-bottom: 10px; }
 <div class="col">
 
 
-<h2><span class="num">06</span>Nine questions this work could not answer</h2>
+<h2><span class="num">06</span>Eleven questions this work could not answer</h2>
 <p class="lede">Each needs a clinical or scientific decision rather than a patch, and each is in a ledger with the input that exhibits it. They are listed here so they are asked, not so they look handled.</p>
 <ol>
   <li><strong>What a relationship claim needs.</strong> genome-compare still publishes continental ancestry proportions from 47 of 65 markers with no interval, and with no flag that the same genome's own 23andMe report says European 97.7% against its 54.9%. This is the one audit finding of 24 still open.</li>
@@ -421,12 +460,15 @@ footer p { margin-bottom: 10px; }
   <li><strong>Five reference alleles.</strong> Five SNPs in the methylation panel declare no plus-strand alleles, so strand cannot be resolved and a genotype the site cannot produce still scores as wildtype. Filling them in would be inventing science.</li>
   <li><strong>What to do with a repeated rsID.</strong> Resolved last-wins in silence today. Refuse, keep-first, or treat a disagreement as a no-call are all defensible.</li>
   <li><strong>Whether a pathogenic allele with no inheritance model stays actionable.</strong> Proved to happen on 8 inputs.</li>
+  <li><strong>Whether target-validation-scorer's scale is meant to reach 100.</strong> Its five dimensions cap at 20, 16, 15, 20 and 20, so a flawless target scores 91 while the report prints the denominator as 100 and the rubric's GO band reads "75&ndash;100". Both short dimensions end in <code>min(20, &hellip;)</code> clamps that can never fire, which says the 20s were intended &mdash; but whether the rubric or the step values are wrong is a judgement about what each kind of evidence is worth.</li>
+  <li><strong>Whether 30 informative markers and an Fst floor of 0.3 are the right ancestry gate.</strong> Nothing in the repository validates either number. The proofs establish that the gate is applied without exception, not that it is set in the right place &mdash; and the shipped panel has only five qualifying SNPs, so the default always refuses unless ancestry is supplied directly.</li>
   <li><strong>Restoring <code>clinical_panel.json</code>.</strong> It is gitignored and absent, so clinical-variant-prioritizer cannot be tested end to end; the pure functions are proved and the screen is driven over a panel the test builds itself.</li>
 </ol>
 
 <h2><span class="num">07</span>What a reader should discount</h2>
 <p>The machine-checked core is worth what it claims: real kernel-checked theorems over pinned, non-vacuous spaces, against behaviour that is provably the shipped behaviour, with every claimed fix reproducing in the real Python. Discount it by the distance between the decision functions proved and the decisions a patient acts on, which is wider than a reader would guess &mdash; pharmgx's 26 theorems over 1,744 inputs invite you not to notice that the dosing card is not among them.</p>
 <p>Four of the surrounding documentation's numeric claims were wrong when this round began, which is why three of them now fail a test if they drift again: every module on disk must be inside the import closure the axiom auditor walks, every model must have a README section, and every section's theorem count must match the source. The fourth &mdash; a count of broken ledger entries &mdash; was removed rather than fixed, because it changes with every skill added.</p>
+<p>Two corrections to this page's own numbers. The input count published earlier, 103,160, was an undercount: the script that produced it read only the first input space of each model, and six models enumerate several. Counted properly the sixteen models of the first round held more than that figure, and the twenty-one hold 120,752. And the adversarial pass described in section 01 ran against the first eight models only. The last five were verified the same way every model here is &mdash; non-vacuity counted by script, each defect reproduced against the shipped code, each fix reverted by hand to confirm the suite goes red &mdash; but nothing has yet tried to prove <em>them</em> hollow.</p>
 <p>Nothing here is clinical validation, and no output of any of these skills is medical advice.</p>
 </div>
 
