@@ -522,10 +522,13 @@ def render_ancestry_section(profile: dict) -> str:
         # Format B: simple IBS score
         lines.append("### Identity-by-State (IBS) Comparison")
         lines.append("")
-        ibs_score = compare.get("ibs_score", 0)
+        ibs_score = compare.get("ibs_score")
         n_overlap = compare.get("n_overlap", 0)
         n_concordant = compare.get("n_concordant", 0)
-        lines.append(f"- **IBS score**: {ibs_score:.4f}")
+        if ibs_score is None:
+            lines.append("- **IBS score**: not compared")
+        else:
+            lines.append(f"- **IBS score**: {ibs_score:.4f}")
         lines.append(f"- **Overlapping SNPs**: {n_overlap:,}")
         lines.append(f"- **Concordant genotypes**: {n_concordant:,}")
         lines.append("")

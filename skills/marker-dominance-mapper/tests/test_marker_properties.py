@@ -453,3 +453,28 @@ def test_duplicate_spot_ids_are_kept_rather_than_merged(tmp_path):
     result = MODULE.map_spots([spot([9, 1, 1, 1], "S1"), spot([1, 9, 1, 1], "S1")])
     assert [s["region"] for s in result["spots"]] == ["tumor_core", "immune_edge"]
     assert result["summary"]["spot_count"] == 2
+
+
+
+near_ties = st.floats(min_value=1e-6, max_value=1e6, allow_nan=False, allow_infinity=False)
+
+
+@given(near_ties, st.integers(0, 3), st.integers(0, 3))
+@settings(deadline=None)
+@example(0.3, 0, 1)
+@example(1.0, 0, 3)
+def test_markers_equal_to_within_rounding_error_are_not_a_winner(level, first, second):
+    if first == second:
+        return
+    levels = [0.0] * len(MARKERS)
+    levels[first] = math.nextafter(level, math.inf)
+    levels[second] = level
+    assert levels[first] != levels[second]
+    result = mapped(levels)
+    assert result["region"] == UNASSIGNED, (
+        f"{levels[first]!r} beat {levels[second]!r} by "
+        f"{abs(levels[first] - levels[second]):g} and was called "
+        f"{result['region']}"
+    )
+    assert result["hotspot"] is False
+    assert result["region_reason"]

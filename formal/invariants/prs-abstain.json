@@ -1,0 +1,170 @@
+[
+  {
+    "id": "prs-abstain-01",
+    "rule": "Marker sufficiency is checked before distance, always: too few markers refuses as REFUSE_UNDETERMINABLE even when the coordinates would have been inside the threshold.",
+    "where": "skills/prs-abstain/prs_abstain.py:decide",
+    "status": "proved",
+    "scope": "640 of 1,280 enumerated inputs have an insufficient marker count; 288 of those have a distance inside the threshold",
+    "evidence": "ClawBio.PrsAbstain.Rules.markerSufficiencyIsCheckedBeforeDistance, ClawBio.PrsAbstain.Rules.insufficientMarkersWithAnInRangeDistance"
+  },
+  {
+    "id": "prs-abstain-02",
+    "rule": "A declared marker count above the number of valid calls in the genotype file is not credible and fails closed, before any coordinate is read.",
+    "where": "skills/prs-abstain/prs_abstain.py:decide",
+    "status": "proved",
+    "scope": "160 of 1,280 enumerated inputs are inflated past the cap; 72 of those have a distance inside the threshold",
+    "evidence": "ClawBio.PrsAbstain.Rules.inflatedMarkersFailClosedBeforeDistance, ClawBio.PrsAbstain.Rules.inflatedMarkersWithAnInRangeDistance"
+  },
+  {
+    "id": "prs-abstain-03",
+    "rule": "Missing PC coordinates are never treated as the origin: they refuse, while a distance of zero reports.",
+    "where": "skills/prs-abstain/prs_abstain.py:decide",
+    "status": "proved",
+    "scope": "128 of 1,280 enumerated inputs have no coordinates, 48 of them past the two marker gates",
+    "evidence": "ClawBio.PrsAbstain.Rules.missingCoordinatesAreNeverTheOrigin, ClawBio.PrsAbstain.Rules.theOriginWouldHaveBeenReported"
+  },
+  {
+    "id": "prs-abstain-04",
+    "rule": "A non-finite distance to the centroid is never inside the threshold: it refuses as unplaceable and names that gate.",
+    "where": "skills/prs-abstain/prs_abstain.py:decide",
+    "status": "proved",
+    "scope": "128 of 1,280 enumerated inputs have a non-finite distance, 48 of them past the two marker gates",
+    "evidence": "ClawBio.PrsAbstain.Rules.aNonFiniteDistanceIsNeverInsideTheThreshold, ClawBio.PrsAbstain.Rules.aNonFiniteDistanceNamesItsOwnGate"
+  },
+  {
+    "id": "prs-abstain-05",
+    "rule": "REPORT requires a sufficient and credible marker count and a finite distance at or below the threshold; the threshold itself is inclusive and one step past it refuses.",
+    "where": "skills/prs-abstain/prs_abstain.py:decide",
+    "status": "proved",
+    "scope": "216 of 1,280 enumerated inputs report and 168 refuse as distant; 48 sit exactly on the threshold past the marker gates",
+    "evidence": "ClawBio.PrsAbstain.Rules.reportRequiresADistanceWithinTheThreshold, ClawBio.PrsAbstain.Rules.theThresholdIsInclusive, ClawBio.PrsAbstain.Rules.oneStepPastTheThresholdIsRefused"
+  },
+  {
+    "id": "prs-abstain-06",
+    "rule": "A distance is reported only when it was computed, and every REFUSE_UNDETERMINABLE names which gate refused.",
+    "where": "skills/prs-abstain/prs_abstain.py:decide",
+    "status": "proved",
+    "scope": "384 of 1,280 enumerated inputs carry a distance",
+    "evidence": "ClawBio.PrsAbstain.Rules.aDistanceIsReportedOnlyWhenItWasComputed, ClawBio.PrsAbstain.Rules.everyUndeterminableVerdictNamesItsGate"
+  },
+  {
+    "id": "prs-abstain-07",
+    "rule": "Every verdict carries a reason and a remedy.",
+    "where": "skills/prs-abstain/prs_abstain.py:decide",
+    "status": "tested",
+    "scope": "1,280 enumerated inputs, replayed through the real decide",
+    "evidence": "tests/formal/test_prs_abstain_conformance.py::test_decide_matches_the_model, skills/prs-abstain/tests/test_prs_abstain.py::TestDecision::test_every_verdict_carries_a_reason_and_remedy"
+  },
+  {
+    "id": "prs-abstain-08",
+    "rule": "The percentile is released only when every tier passed: applicability, score integrity, the ancestry gate and reference provenance.",
+    "where": "skills/prs-abstain/prs_abstain.py:gate_scores",
+    "status": "proved",
+    "scope": "3 of 240 enumerated gating inputs release; 237 withhold",
+    "evidence": "ClawBio.PrsAbstain.Rules.releaseRequiresEveryTierToPass, ClawBio.PrsAbstain.Rules.releasingInputs"
+  },
+  {
+    "id": "prs-abstain-09",
+    "rule": "Each tier on its own withholds the percentile: an inapplicable score, a failed integrity verdict, a refused ancestry gate, a curated panel, an undeclared, estimated or mismatched reference population.",
+    "where": "skills/prs-abstain/prs_abstain.py:gate_scores",
+    "status": "proved",
+    "scope": "120, 48, 160, 120, 60, 60 and 60 of 240 enumerated inputs respectively",
+    "evidence": "ClawBio.PrsAbstain.Rules.anInapplicableScoreIsNeverReleased, ClawBio.PrsAbstain.Rules.aFailedIntegrityVerdictIsNeverReleased, ClawBio.PrsAbstain.Rules.aRefusedAncestryGateNeverReleasesAPercentile, ClawBio.PrsAbstain.Rules.aCuratedPanelIsNeverReleased, ClawBio.PrsAbstain.Rules.anUndeclaredReferencePopulationIsNeverReleased, ClawBio.PrsAbstain.Rules.anEstimatedReferenceIsNeverReleased, ClawBio.PrsAbstain.Rules.aReferenceOtherThanTheCalibratedOneIsNeverReleased"
+  },
+  {
+    "id": "prs-abstain-10",
+    "rule": "A curated demonstration panel is never released even when every other tier passes, because its reference distribution is an allele-frequency expectation and not a cohort.",
+    "where": "skills/prs-abstain/prs_abstain.py:gate_scores",
+    "status": "proved",
+    "scope": "3 of 240 enumerated inputs are a curated panel passing every other tier",
+    "evidence": "ClawBio.PrsAbstain.Rules.curatedPanelsThatPassEveryOtherTier, ClawBio.PrsAbstain.Rules.aCuratedPanelIsNeverReleased"
+  },
+  {
+    "id": "prs-abstain-11",
+    "rule": "A missing IntegrityVerdict is never a silent pass: a score whose id no supplied scoring file declares fails closed, and a run with no scoring files at all carries a caveat on every released score.",
+    "where": "skills/prs-abstain/prs_abstain.py:gate_scores",
+    "status": "proved",
+    "scope": "48 of 240 enumerated inputs have an unknown id and 48 have no scoring files supplied",
+    "evidence": "ClawBio.PrsAbstain.Rules.anUninspectableScoreFailsClosed, ClawBio.PrsAbstain.Rules.anUnverifiedIntegrityTierAlwaysCarriesACaveat"
+  },
+  {
+    "id": "prs-abstain-12",
+    "rule": "The withheld reasons are in the documented tier order and the first is the earliest failing tier, so the plain-language report names the actual cause.",
+    "where": "skills/prs-abstain/prs_abstain.py:gate_scores",
+    "status": "proved",
+    "scope": "237 of 240 enumerated inputs are withheld and 205 fail more than one tier",
+    "evidence": "ClawBio.PrsAbstain.Rules.reasonsAreInTierOrder, ClawBio.PrsAbstain.Rules.theFirstReasonIsTheEarliestFailingTier, ClawBio.PrsAbstain.Rules.multiReasonInputs"
+  },
+  {
+    "id": "prs-abstain-13",
+    "rule": "The raw score is retained on every path; the gate withholds the relative statement, never the measurement.",
+    "where": "skills/prs-abstain/prs_abstain.py:gate_scores",
+    "status": "proved",
+    "scope": "240 enumerated gating inputs",
+    "evidence": "ClawBio.PrsAbstain.Rules.theRawScoreIsAlwaysRetained, tests/formal/test_prs_abstain_conformance.py::test_gate_scores_matches_the_model"
+  },
+  {
+    "id": "prs-abstain-14",
+    "rule": "A withheld record repeats every withheld reason in its note, and a released one names the reference population its percentile is centred on.",
+    "where": "skills/prs-abstain/prs_abstain.py:gate_scores",
+    "status": "tested",
+    "scope": "sampled; the note text is outside the Lean model",
+    "evidence": "tests/formal/test_prs_abstain_conformance.py::test_a_released_note_names_the_reference_and_a_withheld_one_the_reasons"
+  },
+  {
+    "id": "prs-abstain-15",
+    "rule": "IntegrityVerdict.passed is exactly \"no blocking reasons\", which is what lets gate_scores read the reasons rather than the flag.",
+    "where": "skills/prs-abstain/prs_abstain.py:integrity_verdict",
+    "status": "tested",
+    "scope": "the three shapes integrity_verdict returns (no audit, failing audit, passing audit)",
+    "evidence": "tests/formal/test_prs_abstain_conformance.py::test_a_failing_integrity_verdict_always_carries_a_reason"
+  },
+  {
+    "id": "prs-abstain-16",
+    "rule": "The distance to the centroid is the Euclidean distance over the shared PCs and the threshold is mean + k_sd * sd of the within-reference spread.",
+    "where": "skills/prs-abstain/prs_abstain.py:calibrate",
+    "status": "tested",
+    "scope": "sampled; both are floats with no exact fixed-unit counterpart, so the Lean model carries them as abstract Ints and states so in Decide.lean's header",
+    "evidence": "skills/prs-abstain/tests/test_prs_abstain.py, tests/formal/test_prs_abstain_conformance.py::test_the_distance_is_exactly_the_coordinate"
+  },
+  {
+    "id": "prs-abstain-17",
+    "rule": "A reference population too small, absent from the panel, or yielding a non-finite threshold raises CalibrationError rather than admitting everyone.",
+    "where": "skills/prs-abstain/prs_abstain.py:calibrate",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/prs-abstain/tests/test_prs_abstain.py::TestCalibration::test_unknown_reference_population_raises, skills/prs-abstain/tests/test_prs_abstain.py::TestCalibration::test_too_few_reference_individuals_raises"
+  },
+  {
+    "id": "prs-abstain-18",
+    "rule": "check_applicability refuses a sex-specific score for the wrong or unstated sex, and fails closed on a trait it cannot read.",
+    "where": "skills/prs-abstain/prs_abstain.py:check_applicability",
+    "status": "tested",
+    "scope": "sampled; which traits are sex-specific is outside the Lean model, which carries only the applicable flag",
+    "evidence": "skills/prs-abstain/tests/test_prs_abstain.py, tests/formal/test_prs_abstain_conformance.py::test_the_applicability_states_are_the_real_ones"
+  },
+  {
+    "id": "prs-abstain-19",
+    "rule": "A threshold wide enough to admit non-reference individuals is recorded as overreach, and a panel with no non-reference individual records that the check did not run.",
+    "where": "skills/prs-abstain/prs_abstain.py:Calibration.threshold_exceeds_nearest_other",
+    "status": "tested",
+    "scope": "sampled",
+    "evidence": "skills/prs-abstain/tests/test_prs_abstain.py"
+  },
+  {
+    "id": "prs-abstain-20",
+    "rule": "A cohort of two reference individuals cannot produce a defensible spread, and k_sd is not validated against the number of reference individuals.",
+    "where": "skills/prs-abstain/prs_abstain.py:calibrate",
+    "status": "unchecked",
+    "scope": "min_reference_n is 10 by default but is a parameter; nothing here establishes what spread is defensible at a given n",
+    "evidence": ""
+  },
+  {
+    "id": "prs-abstain-21",
+    "rule": "The clinician, technical and PDF reports state the same verdict, reasons and withheld fields as result.json.",
+    "where": "skills/prs-abstain/prs_abstain.py:_write_clinician_report",
+    "status": "unchecked",
+    "scope": "the renderers are outside the Lean model and outside the conformance test",
+    "evidence": ""
+  }
+]

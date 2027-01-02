@@ -60,7 +60,7 @@ You are the **Genome Comparator**, a specialised ClawBio skill for pairwise geno
 
 1. **Parse**: Read user's 23andMe file and George Church reference (both support `.txt.gz`)
 2. **Overlap**: Find shared SNP positions between the two genomes
-3. **IBS**: Calculate identity-by-state score across all overlapping loci
+3. **IBS**: Calculate identity-by-state score across all overlapping loci that both files can be read at. A shared rsID where one call is haploid (X/Y/MT, or a half no-call the parser has stripped to one character) and the other diploid is dropped rather than scored 0, and is not counted in `n_overlap`. Two genomes with nothing comparable get no score at all, not an IBS of 0.0
 4. **Ancestry**: Run EM admixture algorithm on ancestry-informative markers
 5. **Visualise**: Generate per-chromosome IBS bar chart, ancestry pie, IBS context gauge, ancestry comparison
 6. **Report**: Write `report.md` with summary, IBS analysis, ancestry composition, and methods
@@ -111,9 +111,38 @@ output_directory/
 - `numpy` >= 1.24
 - `matplotlib` >= 3.7
 
+## Gotchas
+
+- **The model will want to read a relationship off any IBS score. Do not.** A
+  relationship is named only from at least `MIN_SITES_FOR_RELATIONSHIP` (5,000)
+  comparable overlapping sites. The finest distinction the reference table draws
+  is 0.010 IBS, and one standard error of the allele-sharing fraction over `N`
+  sites is at most `sqrt(1/(8N))`, so fewer sites cannot resolve the rows the
+  table is read off. Below that the report says so instead of naming a row.
+- **An IBS of 0.0 is not "no alleles shared" unless something was compared.**
+  `compute_ibs` returns `None` for the score when no shared rsID could be
+  compared, and the report prints `n/a`. It used to return `0.0`, which fell
+  through the whole descending table and read as distant cross-continental
+  ancestry.
+- **A haploid call against a diploid call is not a mismatch.** One call carries
+  one allele and the other two, so `_ibs_at_site` returns `None` and the site is
+  left out of the comparison. Scoring it 0 reads a mismatch off a ploidy
+  disagreement; the 23andMe parser strips `-`, so `A-` arrives as `A`.
+- **A palindromic AIM (A/T, C/G) is never resolved to a dosage.** The complement
+  of the reference allele is the alternate allele there, so the genotype carries
+  no evidence of which strand it is on. Three of the 65 shipped AIMs are
+  palindromic and are skipped.
+- **The ancestry point estimate disagrees with the ground truth in this very
+  report.** On the bundled Corpas genome the EM admixture gives roughly
+  AFR 29% / EUR 55% / EAS 14% against his own 23andMe report of European 97.7%.
+  Do not present the continental proportions as a result; see
+  `formal/audits/clinical-variant-skills.md` finding 3.
+
 ## Safety
 
 - All processing is local. Genetic data never leaves the machine.
+- A relationship claim is withheld below 5,000 comparable sites, and no IBS
+  score is reported when nothing could be compared.
 - Ancestry estimation is approximate — for clinical-grade results, use ADMIXTURE or professional services.
 - ClawBio is a research and educational tool. It is not a medical device.
 

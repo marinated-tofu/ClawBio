@@ -133,6 +133,43 @@ class TestAncestryInference:
         assert result["overridden"] is True
 
 
+
+
+class TestConfidenceBand:
+    """SKILL.md documents low confidence as `LL gap < 15 units` (Gotchas, and
+    Workflow step 4). The boundary must land on the documented side."""
+
+    def test_a_gap_of_exactly_fifteen_is_not_low_confidence(self):
+        """SKILL.md: low confidence is a gap *below* 15 units, so 15 is not low.
+
+        `elif gap > 15` put a gap of exactly 15 in the low band, contradicting
+        the documented rule at the one value where the two differ.
+        """
+        assert arp.confidence_band(15.0) == "medium"
+        assert arp.confidence_band(14.999) == "low"
+
+    def test_the_high_boundary_is_strict(self):
+        """A gap of exactly 50 is medium; above it is high."""
+        assert arp.confidence_band(50.0) == "medium"
+        assert arp.confidence_band(50.001) == "high"
+
+    def test_a_tie_between_the_top_two_is_low_confidence(self):
+        assert arp.confidence_band(0.0) == "low"
+
+    def test_the_band_never_improves_as_the_gap_narrows(self):
+        rank = {"low": 0, "medium": 1, "high": 2}
+        gaps = [0.0, 1.0, 14.0, 15.0, 20.0, 49.0, 50.0, 60.0, 1000.0]
+        ranks = [rank[arp.confidence_band(g)] for g in gaps]
+        assert ranks == sorted(ranks)
+
+    def test_infer_ancestry_uses_the_same_band(self, informative_panel):
+        """The band in `infer_ancestry` is this function, not a second copy."""
+        genotypes = {rsid: "GG" for rsid in informative_panel}
+        result = arp.infer_ancestry(genotypes, informative_panel)
+        gap = sorted(result["scores"].values(), reverse=True)
+        assert result["confidence"] == arp.confidence_band(gap[0] - gap[1])
+
+
 # ---------------------------------------------------------------------------
 # TestRiskScoring
 # ---------------------------------------------------------------------------

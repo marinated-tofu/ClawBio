@@ -1,0 +1,154 @@
+[
+  {
+    "id": "snp-phewas-01",
+    "rule": "Two results are compared only when the datasets are comparable: a pair whose datasets share participants is given no verdict at all, not a verdict of \"no comparison\" that would join the counts. 4 of the 8 enumerated overlap patterns exclude the first pair.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:classify_pairs",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.anExcludedPairHasNoVerdict, ClawBio.Phewas.aComparablePairIsCompared, ClawBio.Phewas.theComparabilityHypothesesHold"
+  },
+  {
+    "id": "snp-phewas-02",
+    "rule": "The compared and the excluded pairs partition every pair of the lookup's datasets, so a pair cannot vanish from both or be counted in both. Holds for all 8 overlap patterns.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:check_pair_partition",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.comparedAndExcludedPartitionEveryPair, tests/formal/test_snp_phewas_conformance.py::test_every_overlap_pattern_partitions_the_pairs_the_way_the_table_expects"
+  },
+  {
+    "id": "snp-phewas-03",
+    "rule": "With three datasets, the three-way summary is withheld exactly when some pair shares participants: 7 of the 8 enumerated overlap patterns withhold it, and exactly the one with no overlap does not.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:build_replication",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.theThreeWayIsWithheldExactlyWhenAPairSharesParticipants"
+  },
+  {
+    "id": "snp-phewas-04",
+    "rule": "A missing cell is never read as agreement: when either cell was not tested the verdict is a no-comparison one and never replicates, concordant_one_significant or both_null. 45 of the 81 enumerated signal pairs have a missing cell.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:verdict",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.aMissingCellIsNeverAgreement, ClawBio.Phewas.anUnusableCellIsNeverTested, ClawBio.Phewas.theMissingHypothesesHold"
+  },
+  {
+    "id": "snp-phewas-05",
+    "rule": "The reason a comparison could not be made is never lost or invented: the verdict carries one of the two cells' own no-comparison kinds, so \"not read\" is never reported as \"not tested\". Holds for every pair of signals; 6 of the 81 enumerated pairs have two different missing kinds.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:_missing_kind",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.theMissingReasonIsOneOfTheCells, ClawBio.Phewas.theWorstMissingKindWins"
+  },
+  {
+    "id": "snp-phewas-06",
+    "rule": "A cell with no counterpart read at all is not_tested_in_one, and a transient read failure is not_read_in_one: an outage is never reported as a null result. 120 of the 313 enumerated cells are not_read_in_one and 121 not_tested_in_one.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:_missing_kind",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.aCellWithNoCounterpartIsMissing, ClawBio.Phewas.everySignalIsReachedByACell"
+  },
+  {
+    "id": "snp-phewas-07",
+    "rule": "The verdict is symmetric in its two cells, for the whole type and not only over the enumeration, so which biobank is read first never changes it.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:verdict",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.verdictIsSymmetric"
+  },
+  {
+    "id": "snp-phewas-08",
+    "rule": "The three-way class is invariant under permuting the three datasets, but the pair it names is not: it follows the datasets, so swapping the first two datasets of a replicates_in_two turns the named (0, 2) into (1, 2). That is the one place the skill's answer is asymmetric and the theorem states which way round it goes. 18 of the 729 enumerated triples name a pair.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:three_way",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.theThreeWayClassIsPermutationInvariant, ClawBio.Phewas.theThreeWayPairFollowsTheDatasets, ClawBio.Phewas.theNamedPairMovesWithTheDatasets"
+  },
+  {
+    "id": "snp-phewas-09",
+    "rule": "The pair named beside replicates_in_two is always two significant datasets, in ascending index order, so \"replicates in these two\" never names a dataset that was null. Holds for all 729 enumerated triples.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:three_way",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.theNamedPairIsTwoSignificantDatasets, ClawBio.Phewas.theThreeWayHypothesesHold"
+  },
+  {
+    "id": "snp-phewas-10",
+    "rule": "A missing cell is never agreement in the three-way view either: 513 of the 729 enumerated triples have a missing cell and every one of them gets a no-comparison class.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:three_way",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.aMissingCellIsNeverAgreementInThreeWay"
+  },
+  {
+    "id": "snp-phewas-11",
+    "rule": "Effect directions are compared on the same allele: a source record whose alleles are a different variant at the position is never compared at all (it becomes allele_mismatch, which cell_signal refuses), and a record reported in swapped allele order has its sign flipped before any direction reaches a verdict. 136 of the 520 enumerated oriented rows are allele mismatches and 8 have the flip applied.",
+    "where": "skills/snp-phewas/snp_phewas_orient.py:orient",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.anAlleleMismatchIsNeverCompared, ClawBio.Phewas.aSwappedOrderFlipsTheSign, ClawBio.Phewas.aSignFlipRoundTrips, ClawBio.Phewas.theOrientedRowHypothesesHold"
+  },
+  {
+    "id": "snp-phewas-12",
+    "rule": "A strand-ambiguous allele pair reported in swapped order withholds the direction rather than guessing the strand: the row carries no effect size, so the verdict says \"direction unknown\" rather than naming one. 4 of the 256 enumerated allele quadruples withhold, and 40 of the 520 oriented rows.",
+    "where": "skills/snp-phewas/snp_phewas_orient.py:orient",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.aSwappedPalindromicPairWithholdsTheDirection, ClawBio.Phewas.aWithheldDirectionCarriesNoEffectSize, ClawBio.Phewas.theOrientationHypothesesHold"
+  },
+  {
+    "id": "snp-phewas-13",
+    "rule": "A direction the source itself could not orient stays withheld whatever the allele order says, and an untested status carries no numbers at all, so a row nobody answered for cannot contribute a direction by accident. Holds for every input.",
+    "where": "skills/snp-phewas/snp_phewas_lookup.py:_row",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.theSourcesOwnWithholdingIsKept, ClawBio.Phewas.anUntestedStatusCarriesNoNumbers"
+  },
+  {
+    "id": "snp-phewas-14",
+    "rule": "A p-value is not re-expressed on the target allele: orienting a record changes its effect size and never its -log10 p. Holds for every input.",
+    "where": "skills/snp-phewas/snp_phewas_lookup.py:_row",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.aPValueDoesNotDependOnOrientation"
+  },
+  {
+    "id": "snp-phewas-15",
+    "rule": "An effect size of exactly zero carries no direction, which is not the same as carrying the direction \"zero\": a cell with beta 0 is tested and significant but signless, so a pair of them is direction_unknown rather than replicates.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:cell_signal",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.aZeroEffectSizeCarriesNoDirection, ClawBio.Phewas.aMissingDirectionIsNeverAgreement"
+  },
+  {
+    "id": "snp-phewas-16",
+    "rule": "An API-censored value (\"p is at least 0.05\") is tested but never significant and carries no direction: it is an answer about the outcome, not a read that failed, so it joins a both_null verdict rather than a no-comparison one.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:cell_signal",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Phewas.anApiCensoredCellIsTestedButNeverSignificant"
+  },
+  {
+    "id": "snp-phewas-17",
+    "rule": "The significance comparison is strict and monotone: a -log10 p exactly at the threshold is not significant, one hundredth above it is, and a stronger association is never less significant than a weaker one. Proved over abstract Int hundredths of a -log10 unit; the equivalence with the shipped `10 ** -neglog10_p < alpha` is checked in the conformance test at the boundary.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:cell_signal",
+    "status": "proved",
+    "scope": "all -log10 p on Int, in hundredths",
+    "evidence": "ClawBio.Phewas.theSignificanceComparisonIsStrict, ClawBio.Phewas.aStrongerAssociationIsNeverLessSignificant, tests/formal/test_snp_phewas_conformance.py::test_the_threshold_alpha_puts_the_boundary_where_the_model_does"
+  },
+  {
+    "id": "snp-phewas-18",
+    "rule": "The Bonferroni arithmetic itself — alpha = 0.05 / n_shared, n_shared counted over the outcomes actually compared, and the rule that a source outage must not shrink the denominator and so loosen the threshold — is outside the Lean model, which carries an abstract threshold in -log10 units. The skill's own tests carry it.",
+    "where": "skills/snp-phewas/snp_phewas_replication.py:build_replication",
+    "status": "tested",
+    "scope": "the shipped alpha arithmetic",
+    "evidence": "skills/snp-phewas/tests/test_snp_phewas_replication.py"
+  },
+  {
+    "id": "snp-phewas-19",
+    "rule": "Which datasets share participants comes from datasets.yaml's `samples` groups, and which outcome of one biobank is the same outcome as another's comes from the crosswalk. The Lean model takes both as given — a Bool per pair, and a harmonized outcome id — and proves only what follows from them.",
+    "where": "skills/snp-phewas/datasets.yaml",
+    "status": "tested",
+    "scope": "the declared participant groups and the outcome crosswalk",
+    "evidence": "skills/snp-phewas/tests/test_snp_phewas_replication.py, skills/snp-phewas/tests/test_snp_phewas_properties.py"
+  }
+]

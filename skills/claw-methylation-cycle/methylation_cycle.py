@@ -19,6 +19,7 @@ import json
 import shlex
 import sys
 from datetime import datetime, timezone
+from fractions import Fraction
 from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -221,18 +222,39 @@ def parse_genotype_file(path: Path) -> dict[str, str]:
 # Analysis
 # ---------------------------------------------------------------------------
 
-def count_risk_alleles(genotype: str, risk_allele: str, snp_def: dict | None = None) -> int:
-    """Count risk alleles in a genotype string, on whichever strand it is written.
+COMPLEMENT = {"A": "T", "T": "A", "C": "G", "G": "C"}
+
+
+def count_risk_alleles(
+    genotype: str, risk_allele: str, snp_def: dict | None = None
+) -> int | None:
+    """Count risk alleles in a diploid genotype, on whichever strand it is written.
 
     The panel states risk alleles on the gene's coding strand (e.g. MTHFR C677T -> "T").
     Consumer files report the GRCh37 forward strand, so for genes on the minus strand
-    the same carrier reads "AG", not "CT". When every allele in the genotype belongs to
-    the forward-strand pair, the forward-strand risk allele is counted instead.
+    the same carrier reads "AG", not "CT". The strand is resolved by reading the whole
+    call on one strand or the other, never base by base: a call that mixes the two
+    readings carries a base the site does not have beside one it does, and is a data
+    error, not a genotype.
+
+    Returns ``None`` when the genotype cannot be resolved at all:
+
+    * it is not exactly two bases (a half call, or a non-diploid `1/1/1` join), or
+    * the site's allele pair is known and the call belongs to neither reading of it.
+
+    ``None`` means *not measured*, and `analyse` excludes it from the panel coverage
+    and from the Net Methylation Capacity, rather than reporting it as wildtype.
     """
+    if genotype is None or len(genotype) != 2:
+        return None
     if snp_def and "plus_strand_alleles" in snp_def:
         plus = set(snp_def["plus_strand_alleles"])
-        if genotype and set(genotype) <= plus:
+        coding = {COMPLEMENT[b] for b in plus}
+        if set(genotype) <= plus:
             return genotype.count(snp_def["plus_strand_risk_allele"])
+        if set(genotype) <= coding:
+            return genotype.count(risk_allele)
+        return None
     return genotype.count(risk_allele)
 
 
@@ -289,6 +311,46 @@ def compute_mthfr_combined(rs1801133_n: int, rs1801131_n: int) -> int:
         return 100      # no risk alleles
 
 
+MTRR_MODIFIER = {0: 1.0, 1: 0.88, 2: 0.75}
+
+INDETERMINATE = "Indeterminate (incomplete MTHFR/MTRR coverage)"
+
+
+def _weight(w: float) -> Fraction:
+    """A panel weight as the exact decimal it is written as.
+
+    `Fraction(0.35)` is the binary double nearest 0.35, which is not 7/20;
+    `Fraction("0.35")` is 7/20, so a sum of weights is exact rather than exact
+    about the wrong numbers.
+    """
+    return Fraction(str(w))
+
+
+def _candidate_counts(n_risk: int | None) -> list[int]:
+    """Every risk-allele count a SNP could have: the measured one, or all three.
+
+    Safety Rule 6: an unassessed SNP is not wildtype, so it stands for every
+    genotype it could have had until it is typed.
+    """
+    return [n_risk] if n_risk is not None else [0, 1, 2]
+
+
+def _resolved(candidates: list):
+    """The single value the candidates agree on, or None if they disagree."""
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def _resolved_band(candidates: list[int], band) -> str:
+    """The band every candidate value falls in, or INDETERMINATE.
+
+    Deliberately not blanket caution: an untyped MTRR leaves the BH4 capacity
+    undetermined, but if 1.0, 0.88 and 0.75 of the combined activity all land in
+    the same band, the band is still named.
+    """
+    bands = {band(v) for v in candidates}
+    return bands.pop() if len(bands) == 1 else INDETERMINATE
+
+
 def analyse(genotypes: dict[str, str]) -> dict:
     """Run methylation cycle analysis. Returns structured result dict."""
     results = {}
@@ -298,9 +360,22 @@ def analyse(genotypes: dict[str, str]) -> dict:
     # Resolve each SNP
     for rsid, snp_def in PANEL.items():
         if rsid in genotypes:
-            found_rsids.append(rsid)
             gt = genotypes[rsid]
             n_risk = count_risk_alleles(gt, snp_def["risk_allele"], snp_def)
+            if n_risk is None:
+                missing_rsids.append(rsid)
+                results[rsid] = {
+                    "gene": snp_def["gene"],
+                    "variant": snp_def["variant"],
+                    "genotype": gt,
+                    "n_risk_alleles": None,
+                    "status": "no_call" if len(gt) != 2 else "allele_mismatch",
+                    "activity_pct": None,
+                    "effect": snp_def["effect"],
+                    "weight": snp_def["weight"],
+                }
+                continue
+            found_rsids.append(rsid)
             activity = estimate_activity(snp_def, n_risk)
             status = (
                 "normal" if n_risk == 0
@@ -331,15 +406,16 @@ def analyse(genotypes: dict[str, str]) -> dict:
                 "weight": PANEL[rsid]["weight"],
             }
 
-    # MTHFR combined activity
-    # n_risk_alleles is None when SNP was not assessed; treat as 0 only for
-    # the purpose of compute_mthfr_combined, which handles missing as wildtype
-    # internally. The mthfr_assessed flag below controls whether the result
-    # enters the NMC calculation at all (Safety Rule 6 compliance).
-    rs677_n = results["rs1801133"]["n_risk_alleles"] or 0
-    rs1298_n = results["rs1801131"]["n_risk_alleles"] or 0
-    mthfr_combined = compute_mthfr_combined(rs677_n, rs1298_n)
-    compound_het = (rs677_n >= 1 and rs1298_n >= 1)
+    rs677_opts = _candidate_counts(results["rs1801133"]["n_risk_alleles"])
+    rs1298_opts = _candidate_counts(results["rs1801131"]["n_risk_alleles"])
+    mthfr_candidates = sorted(
+        {compute_mthfr_combined(a, b) for a in rs677_opts for b in rs1298_opts}
+    )
+    mthfr_combined = _resolved(mthfr_candidates)
+    mthfr_range = (mthfr_candidates[0], mthfr_candidates[-1])
+    compound_het = _resolved(
+        sorted({a >= 1 and b >= 1 for a in rs677_opts for b in rs1298_opts})
+    )
     results["rs1801133"]["mthfr_combined_activity"] = mthfr_combined
     results["rs1801133"]["compound_heterozygous"] = compound_het
 
@@ -347,17 +423,23 @@ def analyse(genotypes: dict[str, str]) -> dict:
     # MTRR A66G modifies the MTHFR -> BH4 axis efficiency.
     # Modifier values 0.88 (het) and 0.75 (hom) derived from:
     # source: doi:10.1093/qjmed/94.11.609 (Gaughan et al., QJM 2001)
-    mtrr_n = results["rs1801394"]["n_risk_alleles"] or 0
-    mtrr_modifier = 1.0 if mtrr_n == 0 else (0.88 if mtrr_n == 1 else 0.75)
-    bh4_capacity = round(mthfr_combined * mtrr_modifier)
+    mtrr_opts = _candidate_counts(results["rs1801394"]["n_risk_alleles"])
+    bh4_candidates = sorted(
+        {
+            round(act * MTRR_MODIFIER[k])
+            for act in mthfr_candidates
+            for k in mtrr_opts
+        }
+    )
+    bh4_capacity = _resolved(bh4_candidates)
 
     # Net Methylation Capacity (NMC)
     # Safety Rule 6: unassessed SNPs are excluded from the calculation entirely.
     # coverage_pct reports what fraction of the weighted panel was assessed.
     # MTHFR (rs1801133) is excluded from the main loop and handled separately
     # using its combined activity value.
-    nmc_numerator = 0.0
-    nmc_weight_assessed = 0.0
+    nmc_numerator = Fraction(0)
+    nmc_weight_assessed = Fraction(0)
 
     for rsid, r in results.items():
         w = r["weight"]
@@ -369,23 +451,20 @@ def analyse(genotypes: dict[str, str]) -> dict:
         snp_def = PANEL[rsid]
         if snp_def.get("inverse"):
             # CBS: higher activity diverts methyl groups - penalise NMC
-            contribution = max(0, 100 - (act - 100)) * w
+            contribution = max(0, 100 - (act - 100)) * _weight(w)
         else:
-            contribution = act * w
+            contribution = act * _weight(w)
         nmc_numerator += contribution
-        nmc_weight_assessed += w
+        nmc_weight_assessed += _weight(w)
 
-    # Add MTHFR combined contribution only if at least one MTHFR SNP was assessed
     mthfr_w = PANEL["rs1801133"]["weight"]
-    mthfr_assessed = (
-        results["rs1801133"]["activity_pct"] is not None
-        or results["rs1801131"]["activity_pct"] is not None
-    )
-    if mthfr_assessed:
-        nmc_numerator += mthfr_combined * mthfr_w
-        nmc_weight_assessed += mthfr_w
+    if mthfr_combined is not None:
+        nmc_numerator += mthfr_combined * _weight(mthfr_w)
+        nmc_weight_assessed += _weight(mthfr_w)
 
-    total_panel_weight = sum(v["weight"] for v in PANEL.values() if v["weight"] > 0)
+    total_panel_weight = sum(
+        _weight(v["weight"]) for v in PANEL.values() if v["weight"] > 0
+    )
     coverage_pct = (
         round(nmc_weight_assessed / total_panel_weight * 100)
         if total_panel_weight > 0 else 0
@@ -417,11 +496,16 @@ def analyse(genotypes: dict[str, str]) -> dict:
             # TPH2 has higher Km (~30-100 uM) than TH (~10-30 uM), so
             # serotonin synthesis is more sensitive to BH4 reduction.
             # source: doi:10.1042/BJ20031542 (Fitzpatrick, Biochem J 2004)
-            "dopamine_synthesis_impact": _dopamine_impact(bh4_capacity),
-            "serotonin_synthesis_impact": _serotonin_impact(bh4_capacity),
+            "dopamine_synthesis_impact": _resolved_band(bh4_candidates, _dopamine_impact),
+            "serotonin_synthesis_impact": _resolved_band(bh4_candidates, _serotonin_impact),
         },
         "gene_results": results,
         "missing_rsids": missing_rsids,
+        "ranges": {
+            "mthfr_combined_range": list(mthfr_range),
+            "bh4_axis_range": [bh4_candidates[0], bh4_candidates[-1]],
+            "bh4_status": _resolved_band(bh4_candidates, _bh4_status),
+        },
     }
 
 
@@ -467,13 +551,30 @@ def _nmc_status(nmc: int | None) -> str:
         return "NORMAL"
 
 
-def _bh4_status(bh4: int) -> str:
+def _bh4_status(bh4: int | None) -> str:
+    if bh4 is None:
+        return INDETERMINATE
     if bh4 < 40:
         return "CRITICAL - Severely Reduced"
     elif bh4 < 65:
         return "LOW - Moderately Reduced"
     else:
         return "NORMAL - Within Normal Range"
+
+
+def _figure(value: int | None, lo: int | None, hi: int | None) -> str:
+    """A withheld figure prints the window the measured SNPs leave open."""
+    if value is not None:
+        return str(value)
+    if lo is None or hi is None:
+        return "Not determined"
+    return f"Not determined ({lo}-{hi})"
+
+
+def _compound_het_note(compound_het: bool | None) -> str:
+    if compound_het is None:
+        return "Not determined - one MTHFR SNP not assessed"
+    return "COMPOUND HET DETECTED" if compound_het else "see gene table"
 
 
 def _activity_label(act: int | None) -> str:
@@ -502,6 +603,12 @@ def generate_report(result: dict) -> str:
     bh4 = s["bh4_axis_capacity"]
     compound_het = s["mthfr_compound_heterozygous"]
     coverage = s["nmc_coverage_pct"]
+    ranges = result.get("ranges", {})
+    bh4_lo, bh4_hi = ranges.get("bh4_axis_range", [bh4, bh4])
+    mthfr_lo, mthfr_hi = ranges.get(
+        "mthfr_combined_range",
+        [s["mthfr_combined_activity"], s["mthfr_combined_activity"]],
+    )
 
     lines = [
         "# ClawBio - Methylation Cycle Clinical Report",
@@ -518,10 +625,14 @@ def generate_report(result: dict) -> str:
         "",
         "| Metric | Value | Status |",
         "|--------|-------|--------|",
-        f"| Net Methylation Capacity | {nmc}/100 | {_nmc_status(nmc)} |",
+        f"| Net Methylation Capacity | {_figure(nmc, None, None)}/100 "
+        f"| {_nmc_status(nmc)} |",
         f"| NMC Panel Coverage | {coverage}% | {'FULL' if coverage == 100 else 'PARTIAL - interpret NMC with caution'} |",
-        f"| BH4 Axis Capacity | {bh4}/100 | {_bh4_status(bh4)} |",
-        f"| MTHFR Combined Activity | {s['mthfr_combined_activity']}% | {'COMPOUND HET DETECTED' if compound_het else 'see gene table'} |",
+        f"| BH4 Axis Capacity | {_figure(bh4, bh4_lo, bh4_hi)}/100 "
+        f"| {ranges.get('bh4_status', _bh4_status(bh4))} |",
+        f"| MTHFR Combined Activity | "
+        f"{_figure(s['mthfr_combined_activity'], mthfr_lo, mthfr_hi)}% "
+        f"| {_compound_het_note(compound_het)} |",
         f"| Dopamine Synthesis Impact | {s['dopamine_synthesis_impact']} | |",
         f"| Serotonin Synthesis Impact | {s['serotonin_synthesis_impact']} | |",
         "",
@@ -549,7 +660,8 @@ def generate_report(result: dict) -> str:
     compound_flag = " [COMPOUND HET]" if compound_het else ""
     lines.append(
         f"| **MTHFR** | Combined (677+1298) | -- | -- | "
-        f"{mthfr_combined}%{compound_flag} | {_activity_label(mthfr_combined)} |"
+        f"{_figure(mthfr_combined, mthfr_lo, mthfr_hi)}%{compound_flag} | "
+        f"{_activity_label(mthfr_combined) if mthfr_combined is not None else INDETERMINATE} |"
     )
 
     lines += [
@@ -565,7 +677,8 @@ def generate_report(result: dict) -> str:
         "sensitive to BH4 reduction at moderate deficiencies.",
         "source: doi:10.1042/BJ20031542 (Fitzpatrick, Biochem J 2004)",
         "",
-        f"**Estimated BH4 production capacity**: {bh4}% of normal",
+        f"**Estimated BH4 production capacity**: "
+        f"{_figure(bh4, bh4_lo, bh4_hi)}% of normal",
         f"- Dopamine synthesis pathway: **{s['dopamine_synthesis_impact']}**",
         f"- Serotonin synthesis pathway: **{s['serotonin_synthesis_impact']}**",
         "",
@@ -673,10 +786,10 @@ def _build_recommendations(summary: dict, genes: dict) -> list[str]:
     mthfr_act = summary["mthfr_combined_activity"]
     bh4 = summary["bh4_axis_capacity"]
     compound_het = summary["mthfr_compound_heterozygous"]
-    bhmt_act = genes["rs3733890"]["activity_pct"] or 100
-    mtrr_n = genes["rs1801394"]["n_risk_alleles"] or 0
+    bhmt_act = genes["rs3733890"]["activity_pct"]
+    mtrr_n = genes["rs1801394"]["n_risk_alleles"]
 
-    if compound_het or mthfr_act <= 30:
+    if compound_het or (mthfr_act is not None and mthfr_act <= 30):
         recs.append(
             "- **Genotype finding** -- MTHFR enzymatic reduction impairs folic acid conversion. "
             "Literature supports use of 5-MTHF (methylfolate) as the bioavailable form. "
@@ -689,7 +802,7 @@ def _build_recommendations(summary: dict, genes: dict) -> list[str]:
             "for this genotype profile. "
             "Ref: Ledford AW et al. (2021) Nutrients 13(3):768."
         )
-    if bh4 < 65:
+    if bh4 is not None and bh4 < 65:
         recs.append(
             f"- **Genotype finding** -- BH4 capacity estimated at {bh4}% of normal. "
             "Riboflavin (B2) is reported in the literature as an MTHFR cofactor "
@@ -697,7 +810,7 @@ def _build_recommendations(summary: dict, genes: dict) -> list[str]:
             "Dosing and indication require clinician assessment. "
             "Ref: McNulty H et al. (2017) Am J Clin Nutr 106(1):128-36."
         )
-    if bh4 < 40:
+    if bh4 is not None and bh4 < 40:
         # --- CHANGE 2: Association-based, not pre-pharma diagnostic directive ---
         recs.append(
             "- **Genotype finding** -- Dopamine and serotonin synthesis pathways may be affected "
@@ -706,14 +819,14 @@ def _build_recommendations(summary: dict, genes: dict) -> list[str]:
             "Where clinically relevant, a clinician may evaluate whether neurodevelopmental symptoms "
             "correlate with BH4 capacity for potential non-pharmacological support."
         )
-    if mtrr_n >= 1:
+    if mtrr_n is not None and mtrr_n >= 1:
         recs.append(
             "- **Genotype finding** -- MTRR A66G variant present. Literature reports methylcobalamin "
             "(B12 active form) as preferred over cyanocobalamin for this genotype. "
             "Hydroxocobalamin is an alternative. "
             "Ref: Olteanu H et al. (2002) Biochemistry 41(45):13378-85."
         )
-    if bhmt_act <= 60:
+    if bhmt_act is not None and bhmt_act <= 60:
         recs.append(
             "- **Genotype finding** -- BHMT R239Q variant with reduced activity. Literature reports "
             "betaine (trimethylglycine) and choline-rich foods (eggs, liver) as alternative "
@@ -774,9 +887,12 @@ def main() -> None:
     result = analyse(genotypes)
 
     s = result["summary"]
-    print(f"Net Methylation Capacity: {s['net_methylation_capacity']}/100 "
+    bh4_lo, bh4_hi = result["ranges"]["bh4_axis_range"]
+    print(f"Net Methylation Capacity: "
+          f"{_figure(s['net_methylation_capacity'], None, None)}/100 "
           f"(panel coverage: {s['nmc_coverage_pct']}%)")
-    print(f"BH4 Axis Capacity: {s['bh4_axis_capacity']}/100")
+    print(f"BH4 Axis Capacity: "
+          f"{_figure(s['bh4_axis_capacity'], bh4_lo, bh4_hi)}/100")
     if s["mthfr_compound_heterozygous"]:
         print("[COMPOUND HET] MTHFR Compound Heterozygous detected (C677T + A1298C)")
 

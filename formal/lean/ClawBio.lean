@@ -46,6 +46,63 @@ import ClawBio.Equity.Rows
 import ClawBio.SampleQc.Rules
 import ClawBio.SampleQc.Table
 
+import ClawBio.PrsGate.Rules
+import ClawBio.PrsGate.Order
+import ClawBio.PrsGate.ReasonCodes
+import ClawBio.PrsGate.FailedCodes
+import ClawBio.PrsGate.PassingCodes
+import ClawBio.PrsGate.Scope
+import ClawBio.PrsGate.Table
+
+import ClawBio.PrsAbstain.Rules
+import ClawBio.PrsAbstain.Table
+
+import ClawBio.Acmg.Rules
+import ClawBio.Acmg.Enumerated
+import ClawBio.Acmg.Frequency
+import ClawBio.Acmg.Table
+
+import ClawBio.VariantAnn.Rules
+import ClawBio.VariantAnn.Table
+
+import ClawBio.Methylation.Rules
+import ClawBio.Methylation.Table
+
+import ClawBio.VariantPrioritizer.Rules
+import ClawBio.VariantPrioritizer.Table
+
+import ClawBio.GenomeCompare.Rules
+import ClawBio.GenomeCompare.Findings
+import ClawBio.GenomeCompare.Table
+
+import ClawBio.RareHighImpact.Rules
+import ClawBio.RareHighImpact.Table
+
+import ClawBio.GwasHarmonize.Alleles
+import ClawBio.GwasHarmonize.Align
+import ClawBio.GwasHarmonize.Rules
+import ClawBio.GwasHarmonize.Table
+
+import ClawBio.Igv.Thresholds
+import ClawBio.Igv.Verdict
+import ClawBio.Igv.Rules
+import ClawBio.Igv.Table
+
+import ClawBio.TargetValidation.Constants
+import ClawBio.TargetValidation.Score
+import ClawBio.TargetValidation.Rules
+import ClawBio.TargetValidation.Table
+
+import ClawBio.Phewas.Statuses
+import ClawBio.Phewas.Verdicts
+import ClawBio.Phewas.Rules
+import ClawBio.Phewas.Table
+
+import ClawBio.AncestryGate.Constants
+import ClawBio.AncestryGate.Gate
+import ClawBio.AncestryGate.Rules
+import ClawBio.AncestryGate.Table
+
 /-!
 Every proof module in this directory, so that `lake build` with no target
 checks all of them and `formal/scripts/audit_axioms.lean` sees every theorem.

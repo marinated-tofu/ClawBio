@@ -318,5 +318,13 @@
     "status": "unchecked",
     "scope": "",
     "evidence": "no test or proof; the assumption is stated in SKILL.md's ancestry caveat and in the report's Limitations section, and cannot be checked from the inputs the skill reads"
+  },
+  {
+    "id": "gwas-prs-41",
+    "rule": "A risk band means something about the trait only if the scored variants carry enough of the panel's weight; the skill has no gate on what fraction of the panel scored, only an absolute floor of three variants.",
+    "where": "skills/gwas-prs/gwas_prs.py:estimate_percentile",
+    "status": "unchecked",
+    "scope": "",
+    "evidence": "with every scored variant carrying a frequency, 8 of a 77-variant panel scored gives method allele_frequency_estimate, percentile 100.0 and risk_category High; reference_population says 'estimated (allele freq, scored variants only)', so the partial coverage is disclosed but the band is still published. The tier-2 distribution is built over exactly the scored variants, so the percentile is internally consistent and the open question is what fraction of panel weight a band should need, which is a science decision"
   }
 ]

@@ -1,8 +1,17 @@
 # formal
 
 Machine-checked proofs for ClawBio's clinical decision logic, in
-[Lean 4](https://lean-lang.org/). Eight skills are covered, and the layout is
-meant for others to follow.
+[Lean 4](https://lean-lang.org/). Twenty-one skills are covered -- every one
+the triage in `audits/what-is-worth-proving.md` found a decision worth proving
+in -- over 120,736 decision rows, and the layout is meant for others to follow.
+`tests/formal/test_lean_tree_is_described.py` fails if that row count, or any
+model's theorem count, stops matching what is on disk.
+
+`explainer/scrutiny.html` is a standalone page for a reader who is not going to
+open any of this: what the proofs hold up to, the defects they found, what they
+do not cover, and the questions they could not answer. Open it in a browser.
+Two tests keep it honest -- `test_the_published_row_count_is_the_one_on_disk`
+and `test_the_findings_page_lists_the_same_skills_as_the_generated_coverage`.
 
 ClawBio is Python, and Lean cannot read Python, so each covered skill has three
 pieces:
@@ -80,10 +89,17 @@ product of the listed value sets. Narrowing a space to make a rule pass breaks
 
 ## Regenerating
 
-The mirrors read the real tables, exported from Python, so an allele, SNP or
+Most mirrors read the real tables, exported from Python, so an allele, SNP or
 weight added to a skill reaches the models without being retyped. Several
 export scripts read the shipped code by running it or by parsing its AST, so a
-rename cannot leave a stale table behind:
+rename cannot leave a stale table behind.
+
+cnv-acmg-classifier is the exception: its point values and thresholds are
+typed into `Cnv/Combine.lean` by hand from the ClinGen/ACMG metric, because
+they live in the Python as literals in a scoring function rather than in a
+table a script can read. A change to one of those literals does not reach the
+model on its own; what catches it is the conformance test, whose rows sit on
+the boundaries those values set.
 
 ```shell
 uv run python formal/scripts/export_pharmgx.py          # tables -> Lean
@@ -148,7 +164,7 @@ sample.
 - *(all inputs)* the tier is monotone in the total, so monotonicity still holds
   if a future section or point value makes new totals reachable
 
-### marker-dominance-mapper — 37 theorems, 1,296 inputs
+### marker-dominance-mapper — 35 theorems, 1,296 inputs
 
 Not genotypes: this is a spatial-transcriptomics tool that turns four marker
 counts per spot into a tissue region by `argmax`. Levels are modelled on `Int`,
@@ -295,7 +311,7 @@ Infinity, an out-of-range heterozygosity and a negative count have no `Int`
 counterpart, so those rules are carried by Hypothesis against the real Python
 alone.
 
-### sample-qc-triage — 31 theorems, 31,104 inputs
+### sample-qc-triage — 32 theorems, 31,104 inputs
 
 Every metric in hundredths of its natural unit, the read-depth score in tenths.
 The space is each of the eight thresholds' exact value plus one step either
@@ -336,6 +352,296 @@ enumeration that refuted it. One statement was corrected rather than weakened:
 "one read short is already an outlier" was refuted by `decide` — one read is
 z = 1.0 — so it now reads "three reads short", with a comment saying why.
 
+## The later rounds: the refusal layer and thirteen more skills
+
+The eight above are the skills that compute something. The thirteen that follow
+are the ones that decide whether it may be said at all, plus the clinical
+callers a triage of the whole library put at the top of the risk order. Every space below is pinned
+by `inputCount` and `inputsComplete`, and every conditional rule carries a
+witness theorem showing its hypothesis is satisfied by some input.
+
+### prs-applicability-gate — 37 theorems, 29,376 inputs
+
+Twelve gates, each pass, fail or not applicable, with an effect of ABSTAIN or
+RAW_ONLY, and the worst failed effect deciding the status. The safety property
+is the lattice, not any one gate.
+
+- a failing ABSTAIN gate is never overridden by a gate that passes, on the
+  28,360 inputs where a later gate does pass
+- the percentile is released only when every gate passed or was not
+  applicable: 6 inputs of 29,376 release it
+- no failed rule is ever reported with an empty code list, which is what
+  `primary["codes"][0]` indexes into; every reported code was carried by a rule
+  that failed, and every code a failed rule carries is reported
+- the primary reason is the first failure of the deciding severity, not the
+  first failure of any severity — 28,518 inputs mix the two
+- an unresolved genome build silences the four gates downstream of it and is
+  itself always a failure, rather than passing in silence
+- no sex on record never becomes a sex-population mismatch
+- the trace is always twelve rows in gate order, and only failed rows carry an
+  effect
+
+One combination the code cannot reach was found while modelling: with no sex on
+record, G10's other-sex-only branch is unreachable, because the branch tests
+`sex and not n_unknown`. The model encodes the dependency rather than
+enumerating states the code cannot enter, which is why the space is 29,376 and
+not 25,344.
+
+### prs-abstain — 55 theorems, 1,520 inputs
+
+`decide` returns REPORT, REFUSE_UNDETERMINABLE or REFUSE_DISTANT in a fixed
+gate order, and `gate_scores` applies four tiers, first failure deciding. The
+order is the property.
+
+- marker sufficiency is checked before ancestry distance: on 288 inputs the
+  distance is inside the threshold and would have been reported had the order
+  been the other way
+- a missing principal component is never the origin. On 48 inputs the origin
+  *would* have been reported, so treating an absent coordinate as zero would
+  have changed the answer
+- a non-finite distance is never inside the threshold, and names its own gate
+- the threshold is inclusive, and one step past it refuses
+- a distance is reported only when it was computed
+- a score is released only when every tier passed: 3 inputs of 240
+- the reasons are in tier order with the earliest failing tier first
+
+Euclidean distance and the `mean + k·sd` threshold are compared over abstract
+`Int` in hundredths of a PC unit; the real arithmetic is outside the model, as
+`Decide.lean`'s header says.
+
+Neither of these two skills needed a fix. The conformance tests agreed with the
+models on all 30,896 inputs on the first run. That is worth as much as a
+defect: it rules out a silent failure in the part of the library whose job is
+to say nothing.
+
+### clinical-variant-reporter — 36 theorems, 18,960 inputs
+
+`classify` turns the seven ACMG strength counts into one of five classes by
+Richards 2015 Table 5, over 2,160 tallies, with `evaluate_criteria` firing the
+twelve automatable criteria beneath it over 16,800 evidence inputs. gnomAD
+frequency in millionths, CADD in tenths, SpliceAI in hundredths.
+
+- *(all tallies)* adding a pathogenic criterion never moves the call toward
+  benign, and adding a benign one never moves it toward pathogenic. These are
+  the load-bearing claims and they hold for every tally, not only the
+  enumerated ones, by abstracting the tally to the seven Booleans `classify`
+  branches on and deciding monotonicity over every combination of those, under
+  four structural side-conditions that are themselves proved. Without the
+  side-conditions the flag-level claim is false, and the module says so
+- BA1 overrides everything beneath it, on 1,080 tallies
+- a ClinVar record whose submitters disagree fires no ClinVar-backed criterion,
+  and alone lands in Uncertain Significance
+- every tally maps to one of the five classes, and all five are reached
+- *(all `Int` frequencies)* a commoner variant is never called more pathogenic
+
+Two gaps are recorded rather than patched. `_eval_pm2` returns moderate
+strength while its own evidence text, which the report prints, says it is
+applied conservatively as supporting; that difference is Likely Pathogenic
+versus Uncertain Significance for an absent `stop_gained`, and it is a choice
+between Richards 2015 and ClinGen SVI. And `gnomad_af_popmax` is parsed, stored
+and rendered but read by no criterion, so a variant common in one ancestry
+group and rare overall is not flagged.
+
+### variant-annotation — 23 theorems, 4,320 inputs
+
+`compute_priority` scores a variant, tiers it 1 to 4 and lists review reasons;
+`classify_clinvar_bucket` is an ordered first match.
+
+- a conflicting ClinVar record never buckets as pathogenic and never reaches
+  Tier 1, and the review reasons never contradict each other
+- Tier 1 is reachable only through `is_clinically_relevant`, and Tier 1 implies
+  rare and pathogenic
+- *(all `Int` frequencies)* a globally common variant is never called rare, and
+  an absent frequency is not rarity
+- a worse consequence is never triaged lower, over all 4,320 inputs and five
+  impacts
+- nothing falls through: all four tiers and all six buckets are reached
+
+### claw-methylation-cycle — 42 theorems, 3,481 inputs
+
+Risk-allele counts to an MTHFR combined activity, a net methylation capacity
+and the band a person supplements on. All integer arithmetic: whole
+percentages, weights in hundredths.
+
+- a figure is published only when the SNPs behind it were measured, over the
+  1,924 inputs where some are not
+- nothing measured means no capacity, rather than 100
+- withholding is not blanket caution: on 624 inputs every value the untyped
+  SNPs could take agrees, and the band is published
+- a genotype is never credited with an allele the site does not carry, and a
+  call on neither strand reading is refused rather than counted as wildtype —
+  **for the four of nine panel SNPs that declare their plus-strand alleles.**
+  The other five declare none, so strand cannot be resolved for them and a
+  genotype the site cannot produce still scores as wildtype. The rule names
+  the 80 of 153 inputs it does not reach, and filling the five in would be
+  inventing science, so it is filed as broken rather than patched
+- non-diploid calls are refused
+- exact halves round to even, so the published figure does not depend on the
+  panel's row order
+
+*More risk alleles never raise the capacity* is false for one pair and true
+everywhere else. A compound heterozygote is 15 per cent and C677T het with
+A1298C homozygous is 20, both from van der Put 1998 as the function's own
+sources say. The monotone rule excludes that pair and
+`theMthfrTableIsNotMonotoneInA1298c` proves it is the only non-monotone step;
+whether the two are the right way round is a clinical question, filed as
+broken.
+
+### clinical-variant-prioritizer — 37 theorems, 3,344 inputs
+
+- a reference genotype is never actionable, and a benign allele never is
+- a heterozygote for a recessive condition is never affected
+- an uncertain label is never acted on, over 360 of 480 classifications
+- an unresolved genotype is never scored, and non-diploid calls are refused
+- the printed order is the ranked order, sorting keeps every finding, and
+  actionable findings come first
+
+*A strand flip round-trips* is false at a palindromic site: `AA` at an A/T
+locus is reference and its complement `TT` is homozygous.
+`aPalindromicSiteCannotBeStrandResolved` proves those eight inputs are the
+whole of it. `data/clinical_panel.json` is gitignored and absent, so `api.run()`
+cannot be tested end to end; the conformance test drives the pure functions and
+the screen over a panel it builds itself, and the gap is on the record.
+
+### genome-compare — 46 theorems, 1,084 inputs
+
+Allele sharing per site, an IBS fraction, and a *family relationship* read off a
+descending reference table — a claim a person acts on.
+
+- no overlap names no relationship, rather than the bottom of the table
+- allele sharing is symmetric in its two genotypes and never exceeds 2
+- a relationship is never named from fewer sites than the skill's own minimum,
+  and the minimum still names relationships on 55 inputs
+- a genotype is never credited with an allele the site does not carry, and a
+  palindromic site is never resolved by complement
+- mixed ploidy is not comparable, over 128 inputs
+- a reference value is inclusive, and one ten-thousandth under it moves the row
+
+The EM admixture estimate in `estimate_ancestry` is float and iterative, so it
+is outside the model; its own open defect stays recorded as broken in the
+ledger rather than covered by silence.
+
+### rare-high-impact-variants — 29 theorems, 850 inputs
+
+- absence of a frequency annotation is never evidence of rarity, on 40 inputs
+- *(all cutoffs)* both cutoffs are strict, and the grid straddles each
+- the headline count never exceeds the annotated, carried records, over all 450
+  variant lists
+- a record with no consequence annotation is never counted, and an input where
+  no record carries one is refused
+- the refusal is not the whole space: 369 of 450 inputs are still reported
+
+This skill needed no fix either. Every rule proved as first stated.
+
+### gwas-sumstats-harmonize — 39 theorems, 3,861 inputs
+
+- a quadruple is never resolved two ways at once, on 156 definite cases
+- a palindromic site is never resolved by complement alone; 343 of 2,401
+  quadruples are reverse-complement pairs
+- the frequency band is strict and closed at both edges, and the shipped edges
+  are unresolvable, on 845 inputs inside the band
+- every dropped row names a reason, over 160 alignments
+- the effect's sign turns over exactly when the two frequencies disagree, on 104
+  inputs, and a strand flip alone never touches it
+
+**Found:** `is_palindromic` recognised only single-base palindromes, so a
+multi-base pair that is its own reverse complement — AG/CT, AC/GT — was
+classified by allele matching and had BETA negated on no frequency evidence.
+Reverting the fix fails six tests.
+
+### igv-validator — 44 theorems, 6,972 inputs
+
+- no coverage is never the answer that contradicted coverage gets; 156 of 2,184
+  base inputs have depth 0
+- one more clean supporting read never lowers the rank, and one more
+  contradicting read never raises it, over all 2,184 inputs
+- a supporting read that lands all on one strand lowers the rank on exactly 8
+  inputs, which is stated as the rule rather than waved away
+- a depth below the minimum is never `supported`, on 468 inputs
+- caller disagreement only ever adds a flag, on 336 caller inputs
+
+**Found:** zero tumour coverage returned `insufficient` with `low_support,
+low_depth` — the same verdict, rendered as weak evidence, as 50 reads where one
+supports the call. "We did not look" and "we looked and it is not there" are
+different answers.
+
+### target-validation-scorer — 40 theorems, 3,397 inputs
+
+The five integer step functions, the safety penalty and the four-band tier.
+Scored over 251 per-dimension inputs, 3,125 whole-evidence profiles (five levels
+in each of five dimensions) and 21 penalty lists.
+
+- a dimension that was not measured is never scored as zero evidence: 99 of the
+  251 dimension inputs are unscored, and the score is `none` rather than `0`
+- the tier is over the dimensions actually present, with that denominator
+  stated, or there is no tier: 2,882 of the 3,125 profiles withhold the tier,
+  2,640 of them with a raw score above zero and 4 with a raw score of 75 or more
+- more evidence in one dimension never lowers the score, for each of the five
+  step functions, over all `Int` inputs rather than only the grid
+- the safety penalty can only lower a score: 6 of the 21 penalty inputs are
+  refused outright, 9 lower it strictly and 3 clamp at zero
+
+Two defects, both reproduced by running the shipped code. A positive
+`safety_signals.penalty` was *added* to the score and pushed a 91-point target to
+116 and into GO; it is now refused by name. A reported resolution of exactly
+0.0 A was read as absent by `(resolution or 99)`, so a co-crystal structure at
+0.0 A scored 10 where the same structure at 1.0 A scored 20. A third finding is
+recorded as `broken` rather than patched: the reachable maximum raw score is 91,
+not the 100 the rubric's four bands assume, and which of the two is wrong is the
+owner's call.
+
+### snp-phewas — 42 theorems, 1,907 inputs
+
+`cell_signal`, `verdict`, `three_way`, `classify_pairs`, `orient`/`apply` and the
+block of `_row` that puts a source record on the Open Targets effect allele. Six
+spaces: 313 cells, 81 signal pairs, 729 signal triples, 256 allele quadruples,
+520 oriented rows and 8 sample-overlap patterns.
+
+- two results are compared only when the datasets are comparable: an overlapping
+  pair gets no verdict at all rather than a verdict of "no comparison"
+- a missing cell is never read as agreement, in the pair view (45 of 81) or the
+  three-way one (513 of 729), and the reason is never swapped for another
+- the verdict is symmetric in its two cells, for the whole type; the three-way
+  *class* is permutation-invariant but the pair it names follows the datasets,
+  and the theorem states which way round it goes
+- effect directions are compared on the same allele: an allele mismatch is never
+  compared (136 of 520), a swapped order flips the sign (8 of 520) and a swapped
+  strand-ambiguous pair withholds the direction rather than guessing (40 of 520)
+
+*(abstract units)* Significance is modelled as `neglog10_p > t` on `Int`
+hundredths for an abstract threshold, because `10 ** -p < alpha` has no exact
+fixed-unit counterpart; the Bonferroni arithmetic that produces `alpha` is
+outside the model and stays with the skill's own tests. No defect was found in
+this skill: every rule proved as first stated.
+
+### ancestry-risk-profiler — 28 theorems, 1,504 inputs
+
+The gating layer only: the coverage gate, the confidence band read off the gap
+between the top two likelihoods, and the abstention. 480 gate inputs and 1,024
+five-population log-likelihood tuples.
+
+- a confidence band is never published below the coverage gate: 120 of the 480
+  inputs are below it and refuse outright, and a maximal posterior one marker
+  short is still refused
+- a gap at exactly a band boundary lands on the documented side: 15 units is
+  medium and 50 units is medium, with one hundredth either side falling the
+  other way
+- two populations within the gap are never one confident call: 539 of the 1,024
+  tuples have a rival within 15 units, 534 of them an outright tie, and every
+  one is low confidence
+- a low-confidence call below a top posterior of 0.35 scores nothing at all (12
+  of 480), and nothing but a low-confidence call ever abstains
+
+One defect: `confidence_band` read `elif gap > 15`, so a gap of exactly 15 units
+was low confidence while SKILL.md documented low as `LL gap < 15 units` — and a
+low band is what sends a call into the posterior abstention. The band is now a
+named function with the documented boundary, and SKILL.md states both boundaries.
+
+*(abstract units)* A log-likelihood is a whole number of hundredths of a unit on
+`Int`; the per-marker Hardy-Weinberg likelihood, the softmax and the Wright Fst
+that picks informative markers are arithmetic the decision reads, not decisions,
+and are outside the model.
+
 ## What was found, and what was fixed
 
 Thirty-seven findings, every one reproduced by running the shipped code rather
@@ -359,7 +665,8 @@ The findings fell into six patterns, and every skill showed at least three:
 
 Pattern 2 is the one worth dwelling on, because it is the one a test suite
 almost never catches: the code is correct on the data it has, and wrong about
-how much that data can tell you. Four of the eight skills published a tier, a
+how much that data can tell you. It is the commonest of the six patterns in
+this work: skill after skill published a tier, a
 band or a phenotype that the measurements they did not take could have
 reversed. The fix in each case is the same shape — try every value the missing
 data could have had, and publish an answer only if they all agree — and in each
@@ -367,9 +674,9 @@ case it is not blanket caution. A pharmgx patient homozygous `*2` at rs4244285
 is still called a Poor Metabolizer on one CYP2C19 SNP of four, because nothing
 the other three could say lifts them out of that tier.
 
-### Beyond the eight modelled skills
+### Beyond the modelled skills
 
-The eight skills above are modelled in Lean. The rest of the library is not,
+The skills above are modelled in Lean. The rest of the library is not,
 and a read-only audit was run over it instead: run the real code on real data
 where there is any, on hand-built input where there is not, and look for the
 same six patterns. Two sweeps are recorded, finding for finding, in
@@ -405,8 +712,10 @@ reads as evidence and is not.
 
 ### What was deliberately left
 
-Seven entries are `broken`: a real defect, reproduced, not patched, because
-patching it needs a decision this work cannot make.
+Some entries are `broken`: a real defect, reproduced, not patched, because
+patching it needs a decision this work cannot make. The count changes as skills
+are added, so it is not repeated here; `formal/invariants/` is the record, and
+the findings page's section 05 carries the current tally.
 
 - **sample-qc-triage.** A cohort of exactly two samples can never produce a
   read-depth outlier, however far apart the counts are: with two points the

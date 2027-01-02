@@ -507,6 +507,43 @@ def test_no_reads_is_reported_as_no_coverage(tmp_path):
     assert "no reads" in md.lower() and "NA%" not in md
 
 
+def _counts(depth, alt, *, fwd=None, near=0, other=None):
+    """A count dict in the shape `count_variant` returns, for the rule tests below."""
+    fwd = alt if fwd is None else fwd
+    return {"depth": depth, "alt": alt, "alt_fwd": fwd, "alt_rev": alt - fwd,
+            "alt_near_read_end": near, "alt_mean_mapq": 60, "other_allele_pct": other,
+            "split": None, "discordant": None}
+
+
+def test_no_tumor_reads_is_no_coverage_even_when_the_normal_is_covered():
+    """Zero tumor depth is "nothing to judge", not "weak evidence", whatever the normal has.
+
+    Somatic support can only come from the tumor BAM, so with no tumor reads at
+    the position there is nothing to support or contradict the call. Reporting
+    `insufficient` gives a position with no tumor reads the same answer as 50
+    tumor reads that all show the reference allele -- `CONCORDANCE` renders both
+    as "weak" -- which is the confident-result-from-no-data pattern the
+    no_coverage status exists to prevent.
+    """
+    probe = iv.Variant(id="p", chrom="demo1", pos=100, ref="C", alt="T", kind="snv")
+    covered_normal = _counts(50, 0, other=0.0)
+    assert iv.flag_variant(probe, _counts(0, 0), covered_normal) == (["no_coverage"], "no_coverage")
+    assert iv.flag_variant(probe, _counts(0, 0), _counts(0, 0)) == (["no_coverage"], "no_coverage")
+    assert iv.flag_variant(probe, _counts(0, 0), None) == (["no_coverage"], "no_coverage")
+    contradicted = iv.flag_variant(probe, _counts(50, 0), covered_normal)
+    assert contradicted[1] == "insufficient" and "no_coverage" not in contradicted[0]
+
+
+def test_a_depth_below_the_minimum_is_never_supported():
+    """LOW_DEPTH gates the call however favourable the ratio (SKILL.md thresholds)."""
+    probe = iv.Variant(id="p", chrom="demo1", pos=100, ref="C", alt="T", kind="snv")
+    for depth in range(1, iv.LOW_DEPTH):
+        t = _counts(depth, depth, fwd=depth // 2)          # 100% VAF, both strands
+        flags, status = iv.flag_variant(probe, t, _counts(50, 0, other=0.0))
+        assert status != "supported", (depth, flags)
+        assert "low_depth" in flags
+
+
 def test_records_without_id_get_short_readable_ids(tmp_path):
     lines = (DEMO / "demo_calls.vcf").read_text().splitlines()
     rows = []

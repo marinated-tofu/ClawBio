@@ -27,6 +27,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from clawbio.common.report import json_safe
 from clawbio.common.reproducibility import (
     ReproCommand,
     ReproPath,
@@ -155,11 +156,11 @@ def write_outputs(result: PipelineResult, output_dir: Path, objective: dict, arg
     (output_dir / "report.html").write_text(
         "<html><body><pre>" + (output_dir / "report.md").read_text() + "</pre></body></html>"
     )
-    (output_dir / "result.json").write_text(json.dumps({
+    (output_dir / "result.json").write_text(json.dumps(json_safe({
         "summary": result.summary,
         "priority_table": result.priority.head(20).to_dict(orient="records"),
         "objective": objective.get("name"),
-    }, indent=2))
+    }), indent=2, allow_nan=False))
     write_reproducibility(output_dir, args)
 
 

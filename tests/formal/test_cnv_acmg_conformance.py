@@ -1,15 +1,21 @@
-"""Check cnv-acmg-classifier against the tla-ts model of its combining rules.
+"""Check cnv-acmg-classifier against the Lean model of its combining rules.
 
-formal/cnv-acmg/ holds a TypeScript mirror of how Sections 1 to 5 of the
+formal/lean/ClawBio/Cnv/ holds a Lean 4 mirror of how Sections 1 to 5 of the
 ClinGen/ACMG CNV metric add up and how the total becomes a classification.
-tla-ts checks the monotonicity rules AGENTS.md asks for over every pair of
-inputs in that space, and formal/cnv-acmg/Monotone.tla proves them for every
-total rather than only the reachable ones.
+Its theorems cover the monotonicity rules AGENTS.md asks for over every pair
+of inputs in that space, and Monotone.lean proves the combining rules for
+every total rather than only the reachable ones.
 
 This test replays each of the model's inputs through the real score_cnv, with
 a CNV, gene model and dosage map built to drive score_cnv down the branch that
 input names. A mismatch means the model and the implementation have drifted.
 See formal/README.md.
+
+Two things this replay does not pin. It compares total_score and
+classification, not the ACMG evidence codes a curator reads. And the model
+collapses _partial_gene_call to two abstract outcomes, so the six sub-calls
+it derives from strand and CDS geometry are covered only by the skill's own
+tests.
 """
 
 from __future__ import annotations
@@ -167,7 +173,8 @@ def test_clingen_worked_example():
 def test_benign_region_is_never_pathogenic():
     """A CNV inside an established benign region stays a VUS at worst.
 
-    formal/cnv-acmg/Monotone.tla proves the ceiling: 2F is -1.00, it
+    benignRegionCeiling in formal/lean/ClawBio/Cnv/Monotone.lean proves the
+    ceiling for every total, not only the reachable ones: 2F is -1.00, it
     suppresses Section 3, and the most that can follow is 0.90 of case
     evidence plus 0.45 de novo, which is 0.35.
     """

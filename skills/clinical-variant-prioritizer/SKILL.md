@@ -97,6 +97,27 @@ clean screen is not a clean genome. Heterozygous calls do not establish phase.
 Confirm any finding with an accredited clinical assay. Research and educational
 use only; not a clinical diagnosis.
 
+`data/clinical_panel.json` is gitignored and is **not in the checkout**, so
+`api.run()` raises `FileNotFoundError` and `conftest.py` lists this skill's test
+directory in `BROKEN_TEST_DIRS`. `screen`, `classify` and `call_zygosity` take
+their panel as an argument and work without it; they are proved in
+`formal/lean/ClawBio/VariantPrioritizer/` and checked against those proofs by
+`tests/formal/test_clinical_variant_prioritizer_conformance.py`.
+
+`call_zygosity` requires a genotype of exactly two bases and refuses anything
+else, rather than truncating it: a three-allele field used to be cut to its
+first two characters, so `CCT` at a C/T locus came back `ref` with the `T`
+allele dropped in silence. It also resolves the strand by reading the whole call
+on one strand or the other, never base by base, so a call mixing the two
+readings is refused rather than credited with an allele the site does not carry.
+At a palindromic A/T or C/G locus the two readings are the same two bases, so a
+strand flip there cannot be detected from the genotype at all.
+
+A pathogenic allele in a gene whose panel entry carries no `inheritance` value
+is reported `actionable` with a follow-up note, which over-calls a heterozygous
+carrier of a recessive condition. Whether that should stay is a clinical
+decision; see `formal/invariants/clinical-variant-prioritizer.json`.
+
 ## Test
 
 ```bash

@@ -11,7 +11,8 @@ Reasons, checked in order (a row is counted once, under the first that applies):
   invalid_effect    BETA not numeric, or SE not a positive number
   invalid_allele    alleles not A/C/G/T strings, EA == NEA, or an indel with
                     --keep-indels false
-  palindromic       A/T or C/G SNV: with --palindromic all, always; with
+  palindromic       a pair that is its own reverse complement (A/T, C/G, AG/CT):
+                    with --palindromic all, always; with
                     ambiguous, when EAF is missing or within 0.4-0.6; never
                     with none
   low_maf           min(EAF, 1-EAF) < --min-maf (rows without EAF are kept)
@@ -60,7 +61,7 @@ def parse_args():
     p.add_argument("--out", required=True, help="Filtered, sorted canonical TSV")
     p.add_argument("--summary-json", required=True, help="Per-run summary JSON")
     p.add_argument("--palindromic", choices=["ambiguous", "all", "none"], required=True,
-                   help="Which palindromic A/T, C/G SNVs to drop")
+                   help="Which palindromic variants (A/T, C/G, AG/CT) to drop")
     p.add_argument("--min-maf", type=float, required=True, help="Minimum minor-allele frequency (0 = off)")
     p.add_argument("--keep-indels", type=str2bool, required=True, help="Keep multi-base alleles")
     return p.parse_args()

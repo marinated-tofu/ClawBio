@@ -1,15 +1,20 @@
-"""Check pharmgx-reporter against the tla-ts model of its genotype calls.
+"""Check pharmgx-reporter against the Lean model of its genotype calls.
 
-formal/pharmgx/ holds a TypeScript mirror of call_diplotype and
-call_phenotype. tla-ts model-checks that mirror over every alt-allele copy
-count for every star-allele and DPYD gene, and formal/scripts/pharmgx-table.ts
-writes the mirror's answer for each of those inputs to
+formal/lean/ClawBio/Pharmgx/ holds a Lean 4 mirror of call_diplotype and
+call_phenotype. Its theorems are proved over every alt-allele copy count for
+every star-allele and DPYD gene, and formal/scripts/export_pharmgx.py writes
+the mirror's answer for each of those inputs to
 formal/pharmgx/expected.generated.json.
 
-This test replays every row against the real Python. It needs no Node, so CI
-runs it on every PR; the model checker and the proofs run in their own job.
-A mismatch means the model and the implementation have drifted apart, and
-whichever is wrong, the pair can no longer be trusted. See formal/README.md.
+This test replays every row against the real Python. It needs no Lean, so CI
+runs it on every PR; the proofs run in their own job. A mismatch means the
+model and the implementation have drifted apart, and whichever is wrong, the
+pair can no longer be trusted. See formal/README.md.
+
+Only the star-allele and DPYD genes are modelled. VKORC1 and SLCO1B1 (gene
+type "genotype") and MTHFR (type "mthfr") are outside both the model and this
+replay, and so is everything downstream of the phenotype: phenotype_to_key,
+get_warfarin_rec, lookup_drugs and the dosage cards.
 """
 
 from __future__ import annotations
@@ -92,9 +97,6 @@ def test_python_matches_model(gene):
 
 
 # --- Properties the model checks, restated against the Python itself -------
-# These are the invariants from formal/pharmgx/pharmgx.tla.ts. The model
-# checks them over the mirror; these check them over the shipped code, so a
-# reader who doesn't run tla-ts still sees what is claimed.
 
 
 def fully_tested(row) -> bool:
@@ -130,9 +132,9 @@ def test_no_function_allele_is_never_normal_metabolizer():
 def test_dpyd_follows_cpic_activity_score():
     """DPYD matches CPIC's activity score with the two lowest-function alleles.
 
-    This is the rule PR #499 established. formal/pharmgx/DpydConservative.tla
-    proves, for any number of variant alleles, that taking the two
-    lowest-function ones can only over-call severity, never under-call it.
+    This is the rule PR #499 established. dpydFollowsCpic in
+    formal/lean/ClawBio/Pharmgx/Cpic.lean proves that taking the two
+    lowest-function alleles can only over-call severity, never under-call it.
     """
     for row in ROWS:
         if row["gene"] != "DPYD" or not fully_tested(row):

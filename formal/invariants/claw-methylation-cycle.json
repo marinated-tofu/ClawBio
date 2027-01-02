@@ -1,0 +1,226 @@
+[
+  {
+    "id": "methylation-01",
+    "rule": "A genotype that the site cannot produce on either strand is never scored: it is an allele_mismatch with no count and no activity, excluded from panel coverage and from the capacity.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:count_risk_alleles",
+    "status": "proved",
+    "scope": "153 enumerated call inputs, 32 of them satisfying the hypothesis",
+    "evidence": "ClawBio.Methylation.unresolvableGenotypesAreRefused, ClawBio.Methylation.unresolvableGenotypesAreRefusedCount"
+  },
+  {
+    "id": "methylation-02",
+    "rule": "Every genotype the site can produce on either strand is still scored, with the count it carries on the reading it is written in.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:count_risk_alleles",
+    "status": "proved",
+    "scope": "153 enumerated call inputs, 112 of them satisfying the hypothesis",
+    "evidence": "ClawBio.Methylation.resolvableGenotypesAreScored, ClawBio.Methylation.resolvableGenotypesAreScoredCount"
+  },
+  {
+    "id": "methylation-03",
+    "rule": "A genotype field that is not exactly two bases is a failed call for that SNP, never a count. A half call used to be counted as one risk allele and reported heterozygous.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:count_risk_alleles",
+    "status": "proved",
+    "scope": "153 enumerated call inputs",
+    "evidence": "ClawBio.Methylation.nonDiploidCallsAreRefused"
+  },
+  {
+    "id": "methylation-04",
+    "rule": "A risk count is 0, 1 or 2, which is the only range estimate_activity distinguishes.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:estimate_activity",
+    "status": "proved",
+    "scope": "153 enumerated call inputs",
+    "evidence": "ClawBio.Methylation.copiesAreDiploid"
+  },
+  {
+    "id": "methylation-05",
+    "rule": "A count is never read off an allele the site does not carry: where the count is positive, the reading it was scored on really contains that allele.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:count_risk_alleles",
+    "status": "proved",
+    "scope": "153 enumerated call inputs, 59 of them satisfying the hypothesis",
+    "evidence": "ClawBio.Methylation.neverCreditedWithAnAlleleTheSiteDoesNotCarry, ClawBio.Methylation.neverCreditedWithAnAlleleTheSiteDoesNotCarryCount"
+  },
+  {
+    "id": "methylation-06",
+    "rule": "A homozygous reference call carries no risk allele, on either strand, for every SNP whose allele pair the panel declares.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:count_risk_alleles",
+    "status": "proved",
+    "scope": "9 panel SNPs",
+    "evidence": "ClawBio.Methylation.homRefIsZeroCopies"
+  },
+  {
+    "id": "methylation-07",
+    "rule": "A chip reporting the plus strand and one reporting the coding strand give the same count for the same carrier.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:count_risk_alleles",
+    "status": "proved",
+    "scope": "9 panel SNPs, the 4 with a declared allele pair satisfying the hypothesis",
+    "evidence": "ClawBio.Methylation.bothStrandsAgree"
+  },
+  {
+    "id": "methylation-08",
+    "rule": "A figure is published only when the SNPs behind it were measured: the MTHFR combined activity only when both MTHFR SNPs were typed, the BH4 axis capacity only when those two and MTRR were.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "3328 enumerated assessments, 1924 of them with an axis SNP untyped",
+    "evidence": "ClawBio.Methylation.aFigureIsPublishedOnlyWhenTheSnpsBehindItWereMeasured, ClawBio.Methylation.aFigureIsPublishedOnlyWhenTheSnpsBehindItWereMeasuredCount"
+  },
+  {
+    "id": "methylation-09",
+    "rule": "A fully typed axis always gets its figures, so withholding is not bought by withholding everything.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "3328 enumerated assessments, 1404 of them with the axis fully typed",
+    "evidence": "ClawBio.Methylation.aFullyTypedAxisAlwaysGetsItsFigures"
+  },
+  {
+    "id": "methylation-10",
+    "rule": "The panel coverage credits exactly the weight that was measured: rs1801133's 0.35 is counted only when the MTHFR combined activity is determined, not whenever either MTHFR SNP is present.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "3328 enumerated assessments, unconditionally",
+    "evidence": "ClawBio.Methylation.coverageCreditsOnlyMeasuredWeight"
+  },
+  {
+    "id": "methylation-11",
+    "rule": "Nothing measured means no capacity rather than a default: the Net Methylation Capacity is withheld exactly when no weight was assessed.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "3328 enumerated assessments, 49 of them with no weight assessed",
+    "evidence": "ClawBio.Methylation.nothingMeasuredMeansNoCapacity, ClawBio.Methylation.nothingMeasuredMeansNoCapacityCount"
+  },
+  {
+    "id": "methylation-12",
+    "rule": "Neither the capacity, the coverage, the BH4 capacity nor the MTHFR combined activity leaves the 0-100 scale the report prints them on.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "3328 enumerated assessments",
+    "evidence": "ClawBio.Methylation.figuresStayOnTheScale"
+  },
+  {
+    "id": "methylation-13",
+    "rule": "A neurotransmitter band is named only when every value the untyped SNPs allow falls in it; otherwise the report says so rather than picking one.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "3328 enumerated assessments",
+    "evidence": "ClawBio.Methylation.aBandMeansTheUntypedSnpsCannotChangeIt"
+  },
+  {
+    "id": "methylation-14",
+    "rule": "Withholding is not blanket caution: a band is still named on 624 of the 3328 assessments where an axis SNP is untyped, and compound heterozygosity is still ruled out on 208 where rs1801131 is untyped.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "3328 enumerated assessments",
+    "evidence": "ClawBio.Methylation.withholdingIsNotBlanketCautionCount, ClawBio.Methylation.compoundHetIsRuledOutWhereItCanBeCount"
+  },
+  {
+    "id": "methylation-15",
+    "rule": "More copies of a risk allele never raise the methylation capacity, never raise the BH4 capacity and never soften a band, with the set of assessed SNPs held fixed.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "1344 single-SNP-increase pairs outside the MTHFR pair over 256 assessments",
+    "evidence": "ClawBio.Methylation.moreRiskNeverRaisesTheCapacity, ClawBio.Methylation.moreRiskNeverRaisesTheBh4Capacity, ClawBio.Methylation.moreRiskNeverSoftensABand, ClawBio.Methylation.moreRiskPairCount"
+  },
+  {
+    "id": "methylation-16",
+    "rule": "Raising a risk count never changes the panel coverage, so monotonicity is not bought by a scoring that quietly measures less.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "1344 single-SNP-increase pairs outside the MTHFR pair",
+    "evidence": "ClawBio.Methylation.moreRiskKeepsTheSameCoverage"
+  },
+  {
+    "id": "methylation-17",
+    "rule": "A SNP's contribution to the capacity never rises with its risk-allele count, CBS included, where the risk allele raises the enzyme's activity. Proved for every count, not only the enumerated ones.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Methylation.contributionIsAntitone, ClawBio.Methylation.monoRoundHalfEven"
+  },
+  {
+    "id": "methylation-18",
+    "rule": "The published capacity does not depend on the order PANEL lists its SNPs in: the weighted sum is exact, and an exact half rounds to even. Five contributions summing to exactly 92.5 published 93 on 48 of their 120 orderings before the fix.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "proved",
+    "scope": "the 92.5 witness, plus the order-independence test over every rotation of PANEL",
+    "evidence": "ClawBio.Methylation.exactHalvesRoundToEven, skills/claw-methylation-cycle/tests/test_methylation_cycle.py::TestTheScoreIsExact::test_the_score_does_not_depend_on_panel_order"
+  },
+  {
+    "id": "methylation-19",
+    "rule": "TPH2's higher Km makes serotonin the more BH4-sensitive pathway, so serotonin is never reported in a better band than dopamine at the same capacity.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:_serotonin_impact",
+    "status": "proved",
+    "scope": "every integer capacity 0 to 200",
+    "evidence": "ClawBio.Methylation.serotoninIsNeverLessAffectedThanDopamine"
+  },
+  {
+    "id": "methylation-20",
+    "rule": "The model and the shipped Python agree on every field of the summary for every enumerated input: capacity, coverage, BH4 capacity, MTHFR combined activity, compound-het verdict, both bands, the BH4 status and both withheld-value ranges.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "tested",
+    "scope": "153 call rows and 3328 summary rows",
+    "evidence": "tests/formal/test_claw_methylation_cycle_conformance.py::test_python_summary_matches_model"
+  },
+  {
+    "id": "methylation-21",
+    "rule": "No figure reaches result.json as NaN, Infinity or a Fraction, so result.json is valid strict JSON for every input in the space.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:main",
+    "status": "tested",
+    "scope": "3328 summary rows",
+    "evidence": "tests/formal/test_claw_methylation_cycle_conformance.py::test_every_published_summary_is_valid_json"
+  },
+  {
+    "id": "methylation-22",
+    "rule": "A no-call marker in the input file (--, 00, A-, 0G) is omitted by the parser, so the SNP is reported not_assessed rather than wildtype.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:parse_genotype_file",
+    "status": "tested",
+    "scope": "11 markers, as a Hypothesis property with two pinned examples",
+    "evidence": "skills/claw-methylation-cycle/tests/test_methylation_cycle.py::TestSafetyRule6MissingSNPs::test_nocall_property_never_yields_wildtype"
+  },
+  {
+    "id": "methylation-23",
+    "rule": "The AncestryDNA five-column and 23andMe four-column forms of the same call give the same risk count.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:parse_genotype_file",
+    "status": "tested",
+    "scope": "all 16 two-base calls at rs1801133, as a Hypothesis property",
+    "evidence": "skills/claw-methylation-cycle/tests/test_methylation_cycle.py::TestSafetyRule6MissingSNPs::test_ancestry_five_column_matches_23andme_four_column"
+  },
+  {
+    "id": "methylation-24",
+    "rule": "A genotype at one of the five SNPs with no declared allele pair cannot be checked against the site at all, so a complement-strand report of rs4680 (TT, the risk homozygote read on the other strand) is scored as wildtype, 100% activity, with no flag.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:count_risk_alleles",
+    "status": "broken",
+    "scope": "reproduced by `count_risk_alleles(\"TT\", \"A\", PANEL[\"rs4680\"])` returning 0, and by `analyse({\"rs4680\": \"TT\"})` reporting status normal at 100%; 80 of the 153 enumerated call inputs are at such a SNP and every two-base call among them is scored",
+    "evidence": "ClawBio.Methylation.snpsWithNoDeclaredPairAreNeverChecked, which states the current behaviour over the whole call space. Fixing it needs the reference alleles of rs1801394, rs1805087, rs3733890, rs4680 and rs819147, which the panel does not carry: R239Q, Val158Met and AHCY do not name their alleles the way A66G does, and AGENTS.md forbids inventing bioinformatics values. The owner supplies the five pairs, or declares the SNPs plus-strand-only."
+  },
+  {
+    "id": "methylation-25",
+    "rule": "What to report when one MTHFR SNP is typed and the other is not is a clinical decision. The code now withholds the combined activity and publishes the window instead, but whether a homozygous 677T patient with A1298C untyped should be given the worst case (12%), the best (30%), or nothing is not a code decision.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:analyse",
+    "status": "unchecked",
+    "scope": "the 1924 assessments with an axis SNP untyped",
+    "evidence": "Nothing in this repository establishes which of the three answers is right; the code withholds, which is the conservative reading of Safety Rule 6 and not an answer to the clinical question."
+  },
+  {
+    "id": "methylation-26",
+    "rule": "A repeated rsID in an input file is resolved last-wins in silence, as in nutrigx; multi-mapped probes do produce repeats.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:parse_genotype_file",
+    "status": "broken",
+    "scope": "reproduced by a two-line file listing rs1801133 twice, CC then TT: parse_genotype_file returns {'rs1801133': 'TT'} and the first call is dropped with no warning, so a disagreement between two probes is not reported",
+    "evidence": "`genotypes[rsid] = genotype` overwrites unconditionally. Refuse, keep-first, or treat a disagreement as a no-call are three defensible answers and the maintainer picks, exactly as for nutrigx; see formal/invariants/nutrigx.json."
+  },
+  {
+    "id": "methylation-27",
+    "rule": "The activity percentages and weights in PANEL trace to the cited literature rather than to this repository.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py",
+    "status": "unchecked",
+    "scope": "9 SNPs, 18 activity estimates and 8 non-zero weights",
+    "evidence": "Each entry carries a DOI in a comment beside it. Nothing here reads those papers, so the proofs say the arithmetic is right about these numbers, not that these are the right numbers."
+  },
+  {
+    "id": "methylation-28",
+    "rule": "More copies of a risk allele never raise the methylation capacity. False for the A1298C count: with C677T heterozygous, a second A1298C risk allele raises the MTHFR combined activity from 15% to 20%, and with it the NMC.",
+    "where": "skills/claw-methylation-cycle/methylation_cycle.py:compute_mthfr_combined",
+    "status": "broken",
+    "scope": "reproduced by `compute_mthfr_combined(1, 1) == 15` against `compute_mthfr_combined(1, 2) == 20`, and end to end by `analyse({'rs1801133': 'CT', 'rs1801131': 'AC'})` reporting NMC 15 against `analyse({'rs1801133': 'CT', 'rs1801131': 'CC'})` reporting NMC 20. It is the only non-monotone step in the 3 x 3 table",
+    "evidence": "ClawBio.Methylation.theMthfrTableIsNotMonotoneInA1298c, which exhibits it and proves it is the only non-monotone step in the table. Both values are the panel's own and both are cited to van der Put et al. 1998 (doi:10.1086/301927) -- compound heterozygous ~15%; C677T het with homozygous A1298C ~20% -- so the non-monotonicity is in the table rather than in the arithmetic. Whether those two numbers are the right way round is a question about that paper, not about this code, and the owner decides. ClawBio.Methylation.moreRiskNeverRaisesTheCapacity is stated over the SNPs whose activity enters the weighted sum, where it holds."
+  }
+]

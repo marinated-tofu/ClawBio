@@ -70,8 +70,16 @@ theorem aNonCallIsNotCoverage :
 
 /-- **Was findings 5 and 6.** A percentile from 3 of 77 frequencies, and one
 from a full-panel reference with 8 of 77 variants genotyped, were both
-reported as confident bands. Neither coverage produces a percentile now. -/
-theorem partialCoverageGetsNoPercentile :
+reported as confident bands.
+
+What changed is the frequency coverage, not the genotype coverage. The first
+conjunct below is deliberately `alleleFrequency`: every variant that scored
+has a frequency, which is what `alleleFrequencyNeedsEveryScoredVariant`
+requires, so that coverage still produces a percentile. The gate on how much
+of the panel scored at all is `nScored >= 3` and nothing else, which is a
+separate and still-open weakness, recorded in
+`formal/invariants/gwas-prs.json`. -/
+theorem partialFrequencyCoverageGetsNoPercentile :
     pctMethod { nTotal := 8, nScored := 3, nWithFreq := 3, hasCurated := true }
         = PctMethod.alleleFrequency ∧
       pctMethod { nTotal := 8, nScored := 3, nWithFreq := 1, hasCurated := true }

@@ -314,6 +314,27 @@ class TestRenderAncestry:
         result = pr.render_ancestry_section(empty_profile)
         assert "Not yet assessed" in result
 
+    def test_a_withheld_ibs_score_is_said_rather_than_formatted(self):
+        """genome-compare answers None when too few sites overlap to compare.
+
+        It used to answer 0.0, which this section printed as "IBS score:
+        0.0000" -- a number meaning "these two share nothing" where the truth
+        is that nothing was compared. Now that it withholds, the branch is
+        chosen on the key being present, so `f"{None:.4f}"` raised TypeError
+        and took the whole report down with it.
+        """
+        profile = {
+            "skill_results": {
+                "compare": {"data": {"data": {
+                    "ibs_score": None, "n_overlap": 0, "n_concordant": 0,
+                }}}
+            }
+        }
+        result = pr.render_ancestry_section(profile)
+        assert "0.0000" not in result
+        assert "not compared" in result.lower() or "no overlapping" in result.lower()
+        assert "Overlapping SNPs**: 0" in result
+
 
 # ---------------------------------------------------------------------------
 # Cross-domain insights

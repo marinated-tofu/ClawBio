@@ -58,7 +58,9 @@ def run(genotypes: dict[str, str], options: dict | None = None) -> dict:
 
     Returns:
         dict with keys: ``ibs_score``, ``n_overlap``, ``n_concordant``,
-        ``per_chrom``, ``ancestry``.
+        ``per_chrom``, ``ancestry``. ``ibs_score`` is ``None`` when no shared
+        rsID could be compared, and ``n_overlap`` counts only the shared rsIDs
+        where both calls have the same ploidy; see ``compute_ibs``.
     """
     options = options or {}
 

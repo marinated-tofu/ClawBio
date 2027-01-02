@@ -1,0 +1,562 @@
+[
+  {
+    "skill": "affinity-proteomics",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "analyze-fasta",
+    "state": "ledgered",
+    "note": "invariant ledger in formal/invariants/"
+  },
+  {
+    "skill": "ancestry-risk-profiler",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "archaic-introgression",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "arrayexpress-fetch",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "article-data-fetcher",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "bgpt-mcp",
+    "state": "no-logic",
+    "note": "no implementation"
+  },
+  {
+    "skill": "bigquery-public",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "bio-orchestrator",
+    "state": "no-logic",
+    "note": "orchestrators"
+  },
+  {
+    "skill": "bioconductor-bridge",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "bioqc-mcp",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "biostudies-fetch",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "busco-assessor",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "cell-detection",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "celltype-specificity-profiler",
+    "state": "ledgered",
+    "note": "invariant ledger in formal/invariants/"
+  },
+  {
+    "skill": "claw-amplicon-qc",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "claw-ancestry-pca",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "claw-metagenomics",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "claw-methylation-cycle",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "claw-semantic-sim",
+    "state": "no-logic",
+    "note": "no implementation"
+  },
+  {
+    "skill": "clawpathy-autoresearch",
+    "state": "no-logic",
+    "note": "orchestrators"
+  },
+  {
+    "skill": "clinical-trial-finder",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "clinical-variant-prioritizer",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "clinical-variant-reporter",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "clinpgx",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "cnv-acmg-classifier",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "crispr-screen-triage",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "data-extractor",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "de-summary",
+    "state": "no-logic",
+    "note": "no implementation"
+  },
+  {
+    "skill": "deepspot-m",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "diff-visualizer",
+    "state": "no-logic",
+    "note": "renderers"
+  },
+  {
+    "skill": "dnasp",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "drug-photo",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "drug-repurposing-screen",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "ena-fetch",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "eqtl-catalogue-region-fetch",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "equity-scorer",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "fastreer",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "fine-mapping",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "flow-bio",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "galaxy-bridge",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "genome-compare",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "genome-match",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "geo-fetch",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "gi-annotation",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "gi-chromatin",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "gi-enhancer",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "gi-expression",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "gi-promoter",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "gi-splice",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "gwas-catalog-region-fetch",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "gwas-lookup",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "gwas-pipeline",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "gwas-prs",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "gwas-sumstats-harmonize",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "hla-typing",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "igv-validator",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "illumina-bridge",
+    "state": "no-logic",
+    "note": "importers and generators"
+  },
+  {
+    "skill": "just-prs-mcp",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "labstep",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "ld-1000g-region-compute",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "lit-synthesizer",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "locuscompare-region-render",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "marker-dominance-mapper",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "mendelian-randomisation",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "methylation-clock",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "multiqc-reporter",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "ncbi-datasets",
+    "state": "no-logic",
+    "note": "no implementation"
+  },
+  {
+    "skill": "nfcore-rnaseq-wrapper",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "nfcore-rnastructurome-wrapper",
+    "state": "no-logic",
+    "note": "no implementation"
+  },
+  {
+    "skill": "nfcore-sarek-wrapper",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "nfcore-scrnaseq-wrapper",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "nutrigx",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "omics-target-evidence-mapper",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "organ-aging-studio",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "pathway-enricher",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "pharmgx-reporter",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "phylogenetics-builder",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "polars-bio",
+    "state": "ledgered",
+    "note": "invariant ledger in formal/invariants/"
+  },
+  {
+    "skill": "pride-fetch",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "profile-report",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "proteomics-clock",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "proteomics-de",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "protocols-io",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "prs-abstain",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "prs-applicability-gate",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "pubmed-summariser",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "rare-disease-rnaseq",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "rare-high-impact-variants",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "recombinator",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "repro-enforcer",
+    "state": "no-logic",
+    "note": "no implementation"
+  },
+  {
+    "skill": "rnaseq-de",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "sample-qc-triage",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "scrna-embedding",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "scrna-embedding-audit",
+    "state": "ledgered",
+    "note": "invariant ledger in formal/invariants/"
+  },
+  {
+    "skill": "scrna-orchestrator",
+    "state": "no-logic",
+    "note": "orchestrators"
+  },
+  {
+    "skill": "seq-wrangler",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "seqtk-downsample",
+    "state": "ledgered",
+    "note": "invariant ledger in formal/invariants/"
+  },
+  {
+    "skill": "skill-builder",
+    "state": "no-logic",
+    "note": "importers and generators"
+  },
+  {
+    "skill": "snp-phewas",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "spatial-transcriptomics",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "struct-predictor",
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
+  },
+  {
+    "skill": "target-validation-scorer",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "turingdb-graph",
+    "state": "no-logic",
+    "note": "wrappers around another tool"
+  },
+  {
+    "skill": "ukb-navigator",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "ukb-ppp-region-fetch",
+    "state": "no-logic",
+    "note": "fetchers"
+  },
+  {
+    "skill": "variant-annotation",
+    "state": "proved",
+    "note": "Lean model, every input replayed through the real code"
+  },
+  {
+    "skill": "vcf-annotator",
+    "state": "audited",
+    "note": "read-only audit against the real code"
+  },
+  {
+    "skill": "wes-clinical-report-en",
+    "state": "no-logic",
+    "note": "renderers"
+  },
+  {
+    "skill": "wes-clinical-report-es",
+    "state": "no-logic",
+    "note": "renderers"
+  },
+  {
+    "skill": "wgs-prs",
+    "state": "no-logic",
+    "note": "orchestrators"
+  },
+  {
+    "skill": "xena-tcga-gene-query",
+    "state": "no-logic",
+    "note": "fetchers"
+  }
+]

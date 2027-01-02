@@ -185,11 +185,16 @@ symptoms correlate with BH4 capacity for potential non-pharmacological support.
 
 ## Gotchas
 
-1. **Missing SNPs must never be silently normalised.** The current
-   implementation (line 471) defaults to assuming normal activity for SNPs
-   absent from the input. This produces an artificially high NMC. When key
-   SNPs are missing, always expose `coverage_pct` and `snps_missing` so
-   downstream consumers know the score is partial.
+1. **Missing SNPs must never be silently normalised.** `count_risk_alleles`
+   returns `None`, not 0, for a SNP it cannot resolve, and `analyse` excludes
+   it from both `nmc_coverage_pct` and the NMC. The MTHFR combined activity
+   and the BH4 axis capacity depend on more than one SNP, so they are published
+   only when every count the untyped SNPs could have had gives the same answer;
+   otherwise they are `null` and the report prints the window instead. This is
+   not blanket caution — a band is still named whenever every candidate value
+   falls in it, and 677 wildtype still rules compound heterozygosity out with
+   1298 untyped. Nothing assessed used to report a BH4 capacity of 100/100,
+   `Within Normal Range`.
 
 2. **Compound heterozygosity is synergistic, not additive.** C677T and A1298C
    affect different MTHFR domains. Their combined effect (~15% activity) is
@@ -211,6 +216,22 @@ symptoms correlate with BH4 capacity for potential non-pharmacological support.
 
 6. **This skill does not cover pharmacogenomics.** SLCO1B1, CYP enzymes, and
    statin/warfarin risk belong to PharmGx Reporter, not this skill.
+
+7. **A genotype the site cannot produce is a data error, not a wildtype call.**
+   The strand is resolved by reading the whole call on one strand or the other,
+   never base by base. `AC` at rs1801133 is neither a C/T nor a G/A reading of
+   the site, so it is reported `allele_mismatch` and excluded, where it used to
+   come back `normal`, 100%. A field that is not exactly two bases — a half call
+   or a non-diploid `1/1/1` join — is `no_call` for the same reason. The five
+   SNPs with no `plus_strand_alleles` entry cannot be checked this way at all,
+   because the panel gives their risk allele and no reference allele; see
+   `formal/invariants/claw-methylation-cycle.json`.
+
+8. **The NMC is exact, not floating point.** The weighted sum is accumulated as
+   a `Fraction` over whole hundredths and rounded with `round`, which rounds
+   halves to even. Summed in binary floating point, five contributions that come
+   to exactly 92.5 published 93 on 48 of their 120 orderings, so the last digit
+   depended on the order `PANEL` happened to list its SNPs in.
 
 ---
 
@@ -284,7 +305,8 @@ BH4 (tetrahydrobiopterin) is an essential cofactor for tyrosine hydroxylase
 constrains BH4 regeneration via the folate cycle.
 
 - Base BH4 capacity = MTHFR_activity × MTRR_modifier
-- MTRR_modifier: homozygous risk = 0.75; heterozygous = 0.88; WT = 1.0
+- MTRR_modifier: homozygous risk = 0.75; heterozygous = 0.88; WT = 1.0, by
+  risk-allele count, from [Gaughan et al., QJM 2001](https://doi.org/10.1093/qjmed/94.11.609)
 
 BH4 thresholds:
 - < 40%: Severely reduced — neurotransmitter synthesis substantially constrained

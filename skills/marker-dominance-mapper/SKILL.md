@@ -164,6 +164,15 @@ output_directory/
 
 ## Gotchas
 
+- **Two marker levels that differ only by rounding error are not a winner.**
+  This skill accepts normalised expression as well as raw counts, and a
+  normalised level carries representation error of order 1e-16, so exact
+  equality would read a 1e-16 gap as a clear dominant marker. A region is
+  assigned only when the top level leads every other by more than
+  `LEVEL_TOLERANCE` (1e-9) relative; otherwise the region is `unassigned`
+  with a reason. Raw counts are whole numbers, so two distinct ones differ by
+  at least 1 and no relative tolerance this small can merge them.
+
 - **Do not claim histopathology**: Marker regions are computational labels only.
 - **Do not upload spot data**: All processing is local.
 - **Do not infer unmeasured cell types**: Only documented markers drive assignments.

@@ -12,7 +12,8 @@ same genome build as the summary statistics. Per variant (matched on CHR:BP):
   strand_flipped_swapped  revcomp(EA/NEA) = REF/ALT        reverse-complement + swap
   mismatch                anything else                    dropped
   not_in_reference        no reference row at CHR:BP       dropped with --drop-unmatched true, else kept
-Palindromic SNVs (A/T, C/G) cannot be classified from alleles: reverse-strand
+Palindromic variants (A/T, C/G, and MNV pairs such as AG/CT, whose reverse
+complement is the pair itself) cannot be classified from alleles: reverse-strand
 A/T looks exactly like a forward swap. They are resolved by frequency (EAF and
 the reference ALT frequency on the same side of 0.5 -> EA is ALT) and dropped
 as palindromic_unresolved when EAF or AF is missing or within 0.4-0.6.

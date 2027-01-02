@@ -199,6 +199,20 @@ class TestScoreStructuralData:
         })
         assert r["score"] == 0
 
+    def test_a_better_resolution_never_lowers_the_structural_score(self):
+        """`good_res = (resolution or 99) < 2.5` read a resolution of 0.0 A as
+        absent, so a co-crystal structure reported at 0.0 A scored 10 while the
+        same structure at 1.0 A scored 20: more evidence, a lower score."""
+        ev = {"pdb_structures": 15, "co_crystal_ligands": True}
+        at_zero = score_structural_data({**ev, "best_resolution_A": 0.0})["score"]
+        at_one = score_structural_data({**ev, "best_resolution_A": 1.0})["score"]
+        assert at_zero == at_one == 20
+
+    def test_an_absent_resolution_is_still_not_a_good_resolution(self):
+        """The default of 99 A stands: no reported resolution is not < 2.5 A."""
+        r = score_structural_data({"pdb_structures": 15, "co_crystal_ligands": True})
+        assert r["score"] == 10
+
 
 # ---------------------------------------------------------------------------
 # compute_safety_penalty
@@ -228,6 +242,23 @@ class TestComputeSafetyPenalty:
             {"risk": "b", "penalty": -8},
         ])
         assert total == -13
+
+    def test_a_positive_penalty_is_refused_rather_than_added_to_the_score(self):
+        """SKILL.md: "Safety penalties reduce the final score". A positive value
+        in `penalty` is not a penalty, and adding it raised a 91-point target to
+        116 -- above the 100-point scale and into GO. It is named as an input
+        error, like any other malformed numeric field."""
+        with pytest.raises(InputFieldError) as exc:
+            compute_safety_penalty([{"risk": "a", "penalty": 25}])
+        assert "evidence.safety_signals.penalty" in str(exc.value)
+        assert "25" in str(exc.value)
+
+    def test_a_penalty_of_zero_is_still_accepted(self):
+        """The demo carries a 0-penalty signal: a flagged risk with no deduction
+        is evidence to surface, not an input error."""
+        total, flags = compute_safety_penalty([{"risk": "a", "penalty": 0}])
+        assert total == 0
+        assert len(flags) == 1
 
 
 # ---------------------------------------------------------------------------

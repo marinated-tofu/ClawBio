@@ -38,7 +38,10 @@ gene-free CNV is -0.60, a variant of uncertain significance, while the same
 CNV with 24 genes and -0.90 of curator evidence is -0.90, likely benign, so
 adding genes made the call more benign. The 1B penalty is dropped rather than
 superseded. Both sides are on the benign side of the thresholds, so nothing is
-misreported, and `Findings.lean` records it. -/
+misreported, so the rule is stated over `withContent` rather than weakened.
+This paragraph is the record of the exception; `Monotone.lean` proves
+`rankMonotone` for the totals themselves, which is the part that does hold
+unconditionally. -/
 def withContent (i : Input) : Bool := hasContent i
 
 /-- **1. More case evidence never makes the call less pathogenic.** -/

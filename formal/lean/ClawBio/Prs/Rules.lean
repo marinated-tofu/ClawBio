@@ -6,11 +6,11 @@ import ClawBio.Prs.Score
 Each rule below was written down before it was checked, and none was weakened
 to make a proof pass.
 
-Seven of them were false when they were first stated, and `Findings.lean`
-recorded each with its counterexample. The Python has since been fixed, so
-each is now a rule rather than a finding, and that file is gone. The rules
-that were findings are marked **(was a finding)**; if one is broken again, the
-proof fails rather than the record going quiet:
+Seven of them were false when they were first stated. The Python has since
+been fixed, so each is now a rule rather than a finding, and `Findings.lean`
+keeps the seven counterexamples as theorems about the corrected behaviour.
+The rules that were findings are marked **(was a finding)**; if one is broken
+again, the proof fails rather than the record going quiet:
 
 1. a dosage is 0, 1 or 2 -- `dosageInRange`, with `threeCopiesHaveNoDosage`
 2. only a call in the variant's own alleles is scored -- `onlyACallHasADosage`,

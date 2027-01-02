@@ -1,0 +1,138 @@
+[
+  {
+    "id": "igv-validator-01",
+    "rule": "No coverage is never the same answer as coverage that contradicts the call: a position with no tumor reads is no_coverage and a position with reads is not, so the two can never come out alike. 156 of the 2,184 enumerated base inputs have no tumor reads and 2,028 have some.",
+    "where": "skills/igv-validator/igv_validator.py:flag_variant",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Igv.noCoverageIsExactlyNoTumorReads, ClawBio.Igv.noCoverageIsNeverTheAnswerForReads, ClawBio.Igv.theNoCoverageFlagStandsAlone, ClawBio.Igv.coverageHypothesesHold"
+  },
+  {
+    "id": "igv-validator-02",
+    "rule": "flag_variant returned no_coverage only when the tumor and the normal were both empty, so a position with no tumor reads but a covered normal came out insufficient, flags low_support and low_depth -- the same verdict as 50 tumor reads that all show the reference allele, rendered 'weak' by CONCORDANCE either way. Somatic support can only come from the tumor. The guard is now on the tumor depth alone; pinned here on the reproducing input.",
+    "where": "skills/igv-validator/igv_validator.py:flag_variant",
+    "status": "proved",
+    "scope": "regression, on the input that exhibited it",
+    "evidence": "ClawBio.Igv.noTumorReadsIsNoCoverageEvenWithACoveredNormal, skills/igv-validator/tests/test_igv_validator.py::test_no_tumor_reads_is_no_coverage_even_when_the_normal_is_covered, tests/formal/test_igv_validator_conformance.py::test_no_coverage_is_never_the_same_answer_as_contradicting_coverage"
+  },
+  {
+    "id": "igv-validator-03",
+    "rule": "Coverage with no supporting reads is insufficient, which says what it means: reads were seen at the position and they do not support the call.",
+    "where": "skills/igv-validator/igv_validator.py:flag_variant",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Igv.contradictedCoverageIsInsufficient, ClawBio.Igv.tooFewSupportingReadsIsAlwaysInsufficient"
+  },
+  {
+    "id": "igv-validator-04",
+    "rule": "A depth below the minimum is never called supported, however favourable the supporting fraction, and that holds for the normal's depth as well as the tumor's. 468 of the 2,184 enumerated base inputs have a tumor depth below the minimum and above zero.",
+    "where": "skills/igv-validator/igv_validator.py:flag_variant",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Igv.aDepthBelowTheMinimumIsNeverSupported, ClawBio.Igv.aNormalDepthBelowTheMinimumIsNeverSupported"
+  },
+  {
+    "id": "igv-validator-05",
+    "rule": "More supporting reads never move the verdict toward flagged, for a read that carries no artifact signal: it goes on the strand with fewer supporting reads and not near a read end. Over all 2,184 base inputs; on 204 of them it raises the verdict, so the rule does not hold because nothing changes.",
+    "where": "skills/igv-validator/igv_validator.py:flag_variant",
+    "status": "proved",
+    "scope": "2,184 enumerated comparisons",
+    "evidence": "ClawBio.Igv.moreCleanSupportNeverMovesTheVerdictTowardFlagged, ClawBio.Igv.cleanSupportSometimesRaisesTheVerdict, tests/formal/test_igv_validator_conformance.py::test_more_supporting_reads_never_move_the_verdict_toward_flagged"
+  },
+  {
+    "id": "igv-validator-06",
+    "rule": "The one place a supporting read makes the verdict worse is the strand gate: a fourth supporting read on the strand the first three were already on turns supported into flagged, because the single-strand check only applies from STRAND_MIN reads. That is the documented intent -- three reads on one strand cannot show a bias -- and it is the only such step in the space, on 8 of the 2,184 base inputs. The rule is stated with that exception named rather than quietly excluded.",
+    "where": "skills/igv-validator/igv_validator.py:flag_variant",
+    "status": "proved",
+    "scope": "2,184 enumerated comparisons",
+    "evidence": "ClawBio.Igv.theOnlyWaySupportHurtsIsTheStrandGate, ClawBio.Igv.theStrandGateExceptionIsEightInputs, tests/formal/test_igv_validator_conformance.py::test_the_one_place_support_hurts_is_the_strand_gate"
+  },
+  {
+    "id": "igv-validator-07",
+    "rule": "More contradicting reads never move the verdict toward supported, where the depth already meets the minimum: 1,560 of the 2,184 base inputs satisfy the hypothesis and on 20 of them the verdict falls. The only way a contradicting read helps is by carrying the depth over LOW_DEPTH, which is what the depth floor is for, on 20 inputs, every one at LOW_DEPTH - 1.",
+    "where": "skills/igv-validator/igv_validator.py:flag_variant",
+    "status": "proved",
+    "scope": "2,184 enumerated comparisons",
+    "evidence": "ClawBio.Igv.moreContradictingReadsNeverMoveTheVerdictTowardSupported, ClawBio.Igv.contradictingReadsSometimesLowerTheVerdict, ClawBio.Igv.theOnlyWayAContradictingReadHelpsIsCrossingTheDepthFloor, tests/formal/test_igv_validator_conformance.py::test_more_contradicting_reads_never_move_the_verdict_toward_supported"
+  },
+  {
+    "id": "igv-validator-08",
+    "rule": "Every threshold is on the documented side of its boundary: MIN_SUPPORT, MIN_VAF and LOW_DEPTH are strict, so three supporting reads, exactly 5% of reads and exactly 10 reads raise nothing; the strand check applies from STRAND_MIN reads and not below; the read-end rule needs a strict majority, so exactly half is not flagged; GERMLINE_OTHER is inclusive, so exactly 20.0% of the normal is a germline site; and CALLER_VAF_DIFF is strict, so exactly 10.0 VAF points apart is not a disagreement.",
+    "where": "skills/igv-validator/references/methodology.md",
+    "status": "proved",
+    "scope": "the boundary values and one step either side of each",
+    "evidence": "ClawBio.Igv.theSupportThresholdIsStrict, ClawBio.Igv.theVafThresholdIsStrict, ClawBio.Igv.theDepthFloorIsStrict, ClawBio.Igv.theStrandCheckAppliesFromStrandMin, ClawBio.Igv.theReadEndTestIsAStrictMajority, ClawBio.Igv.theGermlineTestIsInclusive, ClawBio.Igv.theCallerThresholdIsStrict, ClawBio.Igv.theThresholdsAreStraddled"
+  },
+  {
+    "id": "igv-validator-09",
+    "rule": "A verdict of supported means no rule fired and a verdict of flagged names at least one that did, the flag list is the fixed rule order filtered so it can neither carry a flag that did not fire nor drop one that did, and the no_coverage flag never stands beside another.",
+    "where": "skills/igv-validator/igv_validator.py:flag_variant",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Igv.supportedMeansNoFlagRaised, ClawBio.Igv.aFlaggedVerdictNamesAFlag, ClawBio.Igv.everyFlagListedFires, ClawBio.Igv.everyFiringRuleIsListed, ClawBio.Igv.everyFlagIsRaisedSomewhere"
+  },
+  {
+    "id": "igv-validator-10",
+    "rule": "Too few supporting reads is insufficient whatever else is true: the flags cannot turn it into flagged and a clean pileup cannot turn it into supported, because the support count is tested before the flags are consulted.",
+    "where": "skills/igv-validator/igv_validator.py:flag_variant",
+    "status": "proved",
+    "scope": "all inputs",
+    "evidence": "ClawBio.Igv.tooFewSupportingReadsIsAlwaysInsufficient, ClawBio.Igv.statusIsInsufficientIff"
+  },
+  {
+    "id": "igv-validator-11",
+    "rule": "A disagreement with the caller's own counts only ever adds a flag: it never produces supported, and it never changes insufficient or no_coverage, which the supporting count decides. A caller that reported no depth is not a disagreement. 336 of the 420 enumerated caller inputs carry caller counts and 192 raise the flag.",
+    "where": "skills/igv-validator/igv_validator.py:caller_disagrees",
+    "status": "proved",
+    "scope": "420 enumerated caller inputs, and all inputs for the no-depth case",
+    "evidence": "ClawBio.Igv.callerDisagreementOnlyEverAddsAFlag, ClawBio.Igv.noCallerCountsIsNoDisagreement, ClawBio.Igv.theCallerHypothesisHolds"
+  },
+  {
+    "id": "igv-validator-12",
+    "rule": "The Lean mirror and the shipped code agree on every input of the two modelled spaces: 6,552 verdict inputs and 420 caller inputs, with the whole flag list in the order the rules fire and the status compared, not a subset.",
+    "where": "formal/igv-validator/expected.generated.json",
+    "status": "tested",
+    "scope": "6,972 enumerated inputs",
+    "evidence": "tests/formal/test_igv_validator_conformance.py::test_python_matches_model_on_every_verdict_input, tests/formal/test_igv_validator_conformance.py::test_python_matches_model_on_every_caller_input"
+  },
+  {
+    "id": "igv-validator-13",
+    "rule": "The read-end majority is a literal in the flag expression rather than a named constant, so the export script measures it: it asks the real flag_variant for the smallest near-end count that raises the flag, at six support counts, and refuses to emit anything if that is not the strict majority the model states or if the flag is not monotone in the count.",
+    "where": "formal/scripts/export_igv_validator.py",
+    "status": "tested",
+    "scope": "support counts 2, 3, 4, 5, 10 and 11",
+    "evidence": "formal/scripts/export_igv_validator.py, tests/formal/test_igv_validator_conformance.py::test_the_exported_thresholds_are_the_shipped_ones"
+  },
+  {
+    "id": "igv-validator-14",
+    "rule": "high_depth is raised by flag_depth_outliers, which compares one variant's depth with the median of the run and so is a decision about a set of variants rather than one. It is outside the per-variant model; it only ever turns supported into flagged, and it does nothing at all below three variants, where there is no meaningful median.",
+    "where": "skills/igv-validator/igv_validator.py:flag_depth_outliers",
+    "status": "tested",
+    "scope": "the run-level pass",
+    "evidence": "skills/igv-validator/tests/test_igv_validator.py::test_high_depth_flag_marks_repeat_like_outliers"
+  },
+  {
+    "id": "igv-validator-15",
+    "rule": "Every count the verdict reads -- the pileup, the CIGAR matching of indels, the soft-clip rescue, the split-read and discordant-pair lookups, and each molecule counted once -- comes from reading the BAMs and is outside the model. A miscount cannot be caught by a rule about counts.",
+    "where": "skills/igv-validator/igv_validator.py:count_variant",
+    "status": "tested",
+    "scope": "the demo BAMs, against demo/demo_truth.json",
+    "evidence": "skills/igv-validator/tests/test_igv_validator.py"
+  },
+  {
+    "id": "igv-validator-16",
+    "rule": "The copy-number verdict (supported, flagged, no_segment, no_coverage from gene depth against the sample-wide depth and the gene's flanks) is a second decision with its own statuses, and is not modelled here.",
+    "where": "skills/igv-validator/igv_validator.py",
+    "status": "unchecked",
+    "scope": "out of the model by construction; the model covers the read-level verdict only",
+    "evidence": "stated in the out-of-the-model note of formal/lean/ClawBio/Igv/Verdict.lean"
+  },
+  {
+    "id": "igv-validator-17",
+    "rule": "The modelled tumors are 14 depth and support pairs at and either side of each threshold, two strand patterns and three read-end patterns. A count outside that grid is judged by the shipped flag_variant alone, except where a rule is marked as holding for every Nat.",
+    "where": "formal/lean/ClawBio/Igv/Verdict.lean",
+    "status": "proved",
+    "scope": "the enumeration is pinned, so narrowing it to make a rule pass breaks a theorem first",
+    "evidence": "ClawBio.Igv.inputCount, ClawBio.Igv.inputsComplete, ClawBio.Igv.enumerationIsReal, ClawBio.Igv.callerEnumerationIsReal, ClawBio.Igv.theTableSpaceIsTheEnumeratedSpace"
+  }
+]
