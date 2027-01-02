@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What the proofs hold up to</title>
-<meta name="claude:search" content="A scrutiny report on a formal verification effort over the ClawBio genomics skill library: sixteen skills mirrored in Lean 4, 1,312 machine-checked theorems, and an adversarial audit that tried to break the claims. Three columns say what holds up, what does not, and what the proofs do not reach, with each defect's reproducing input and each open question named. Reads like a technical audit memo with a ledger table and severity chips.">
+<meta name="claude:search" content="A scrutiny report on a formal verification effort over the ClawBio genomics skill library: sixteen of its 112 skills mirrored in Lean 4, 1,312 machine-checked theorems, and an adversarial audit that tried to break the claims. Three columns say what holds up, what does not, and what the proofs do not reach; a table accounts for every skill in the library by what it got; and nine open questions are named. Reads like a technical audit memo with ledger tables and status chips.">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Layout: a single measured column of prose, interrupted by full-width ledgers.
@@ -153,6 +153,9 @@ th {
 tbody tr:last-child td { border-bottom: none; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 13px; }
 td .skill { font-family: var(--mono); font-size: 12.5px; }
+tr.names td { padding-top: 0; color: var(--muted); line-height: 1.75; }
+tr.names .skill { font-size: 11.5px; word-spacing: 0.1em; }
+.chip:not(.ok):not(.no):not(.gap) { background: var(--rule); color: var(--muted); }
 
 .defect { border-left: 3px solid var(--breaks); background: var(--raised); padding: 16px 20px; margin: 0 0 14px; }
 .defect.clean { border-left-color: var(--holds); }
@@ -333,8 +336,62 @@ footer p { margin-bottom: 10px; }
 </table>
 </div>
 
+
 <div class="col">
-<h2><span class="num">04</span>Where the record lives</h2>
+<h2><span class="num">04</span>Every skill, and what it got</h2>
+<p class="lede">"All skills" is a claim nobody can check by reading, so it is written down per skill in <code>formal/coverage.generated.json</code> and checked by a test that fails if a skill is listed twice, is missing, or is in a state the files do not support. 112 skills, each in exactly one row below.</p>
+</div>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>State</th><th class="num">Skills</th><th>What it means</th></tr></thead>
+<tbody>
+<tr>
+  <td><span class="chip ok">proved</span></td>
+  <td class="num">16</td>
+  <td>A Lean model, every input replayed through the real Python by a test that compares every field of the decision.</td>
+</tr>
+<tr class="names"><td colspan="3"><span class="skill">claw-methylation-cycle, clinical-variant-prioritizer, clinical-variant-reporter, cnv-acmg-classifier, crispr-screen-triage, equity-scorer, genome-compare, gwas-prs, marker-dominance-mapper, nutrigx, pharmgx-reporter, prs-abstain, prs-applicability-gate, rare-high-impact-variants, sample-qc-triage, variant-annotation</span></td></tr>
+<tr>
+  <td><span class="chip ok">ledgered</span></td>
+  <td class="num">5</td>
+  <td>No Lean model, but an invariant ledger naming what is proved, tested, broken or unchecked, each entry checked against the file it cites.</td>
+</tr>
+<tr class="names"><td colspan="3"><span class="skill">analyze-fasta, celltype-specificity-profiler, polars-bio, scrna-embedding-audit, seqtk-downsample</span></td></tr>
+<tr>
+  <td><span class="chip gap">audited</span></td>
+  <td class="num">19</td>
+  <td>A read-only audit ran the real code looking for the six recurring defect patterns. Findings are in <code>formal/audits/</code>.</td>
+</tr>
+<tr class="names"><td colspan="3"><span class="skill">ancestry-risk-profiler, archaic-introgression, busco-assessor, claw-amplicon-qc, claw-ancestry-pca, clinpgx, drug-photo, drug-repurposing-screen, fine-mapping, genome-match, hla-typing, mendelian-randomisation, methylation-clock, omics-target-evidence-mapper, organ-aging-studio, pathway-enricher, proteomics-clock, target-validation-scorer, vcf-annotator</span></td></tr>
+<tr>
+  <td><span class="chip gap">thin</span></td>
+  <td class="num">13</td>
+  <td>A real decision whose inputs are float statistics with no exact fixed-unit counterpart, so a Lean model would be proving a different function. Hypothesis against the real code is the strongest available.</td>
+</tr>
+<tr class="names"><td colspan="3"><span class="skill">affinity-proteomics, claw-metagenomics, clinical-trial-finder, deepspot-m, dnasp, gwas-pipeline, just-prs-mcp, locuscompare-region-render, proteomics-de, rare-disease-rnaseq, rnaseq-de, spatial-transcriptomics, struct-predictor</span></td></tr>
+<tr>
+  <td><span class="chip gap">planned</span></td>
+  <td class="num">3</td>
+  <td>The triage found a decision worth modelling and the model is not written yet.</td>
+</tr>
+<tr class="names"><td colspan="3"><span class="skill">gwas-sumstats-harmonize, igv-validator, snp-phewas</span></td></tr>
+<tr>
+  <td><span class="chip">no-logic</span></td>
+  <td class="num">56</td>
+  <td>A fetcher, a wrapper around another tool, a renderer, an orchestrator, or no implementation at all. Nothing decides anything.</td>
+</tr>
+<tr class="names"><td colspan="3"><span class="skill">arrayexpress-fetch, article-data-fetcher, bgpt-mcp, bigquery-public, bio-orchestrator, bioconductor-bridge, bioqc-mcp, biostudies-fetch, cell-detection, claw-semantic-sim, clawpathy-autoresearch, data-extractor, de-summary, diff-visualizer, ena-fetch, eqtl-catalogue-region-fetch, fastreer, flow-bio, galaxy-bridge, geo-fetch, gi-annotation, gi-chromatin, gi-enhancer, gi-expression, gi-promoter, gi-splice, gwas-catalog-region-fetch, gwas-lookup, illumina-bridge, labstep, ld-1000g-region-compute, lit-synthesizer, multiqc-reporter, ncbi-datasets, nfcore-rnaseq-wrapper, nfcore-rnastructurome-wrapper, nfcore-sarek-wrapper, nfcore-scrnaseq-wrapper, phylogenetics-builder, pride-fetch, profile-report, protocols-io, pubmed-summariser, recombinator, repro-enforcer, scrna-embedding, scrna-orchestrator, seq-wrangler, skill-builder, turingdb-graph, ukb-navigator, ukb-ppp-region-fetch, wes-clinical-report-en, wes-clinical-report-es, wgs-prs, xena-tcga-gene-query</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="col">
+<p>Two of the no-logic skills deserve a person rather than a proof. <code>hla-typing</code> ships a SKILL.md describing "HLA allele typing from WGS/WES VCF data" over a <code>run_analysis</code> that is a TODO returning <code>status: "skeleton"</code>, so an agent choosing skills by their descriptions would pick it and trust it. <code>claw-amplicon-qc</code> has no Python at all, so no conformance test in this repository can reach it.</p>
+</div>
+
+<div class="col">
+<h2><span class="num">05</span>Where the record lives</h2>
 <p class="lede">517 invariants across 26 ledgers, one entry per claim, each checked against the file it names by a test that fails if a cited theorem or test has been renamed away. A ledger that names a test that no longer exists is worse than no ledger, because it reads as evidence and is not.</p>
 </div>
 
@@ -351,10 +408,9 @@ footer p { margin-bottom: 10px; }
 </div>
 
 <div class="col">
-<h3>What 91 skills will not get, and why that is on the record</h3>
-<p>Of the 112 skills, 16 are modelled. The other 96 were triaged one by one so that a missing proof is a decision rather than an oversight: 13 have a decision worth modelling, 24 have a real decision whose inputs are float statistics with no exact fixed-unit counterpart, and 67 are fetchers, wrappers, renderers, orchestrators or have no implementation at all. Two of those deserve a person rather than a proof. <code>hla-typing</code> ships a SKILL.md describing "HLA allele typing from WGS/WES VCF data" over a <code>run_analysis</code> that is a TODO returning <code>status: "skeleton"</code>. <code>claw-amplicon-qc</code> has no Python, so no conformance test can reach it.</p>
 
-<h2><span class="num">05</span>Nine questions this work could not answer</h2>
+
+<h2><span class="num">06</span>Nine questions this work could not answer</h2>
 <p class="lede">Each needs a clinical or scientific decision rather than a patch, and each is in a ledger with the input that exhibits it. They are listed here so they are asked, not so they look handled.</p>
 <ol>
   <li><strong>What a relationship claim needs.</strong> genome-compare still publishes continental ancestry proportions from 47 of 65 markers with no interval, and with no flag that the same genome's own 23andMe report says European 97.7% against its 54.9%. This is the one audit finding of 24 still open.</li>
@@ -368,7 +424,7 @@ footer p { margin-bottom: 10px; }
   <li><strong>Restoring <code>clinical_panel.json</code>.</strong> It is gitignored and absent, so clinical-variant-prioritizer cannot be tested end to end; the pure functions are proved and the screen is driven over a panel the test builds itself.</li>
 </ol>
 
-<h2><span class="num">06</span>What a reader should discount</h2>
+<h2><span class="num">07</span>What a reader should discount</h2>
 <p>The machine-checked core is worth what it claims: real kernel-checked theorems over pinned, non-vacuous spaces, against behaviour that is provably the shipped behaviour, with every claimed fix reproducing in the real Python. Discount it by the distance between the decision functions proved and the decisions a patient acts on, which is wider than a reader would guess &mdash; pharmgx's 26 theorems over 1,744 inputs invite you not to notice that the dosing card is not among them.</p>
 <p>Four of the surrounding documentation's numeric claims were wrong when this round began, which is why three of them now fail a test if they drift again: every module on disk must be inside the import closure the axiom auditor walks, every model must have a README section, and every section's theorem count must match the source. The fourth &mdash; a count of broken ledger entries &mdash; was removed rather than fixed, because it changes with every skill added.</p>
 <p>Nothing here is clinical validation, and no output of any of these skills is medical advice.</p>
