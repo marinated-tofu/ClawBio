@@ -7,6 +7,12 @@ in -- over 120,736 decision rows, and the layout is meant for others to follow.
 `tests/formal/test_lean_tree_is_described.py` fails if that row count, or any
 model's theorem count, stops matching what is on disk.
 
+`explainer/scrutiny.html` is a standalone page for a reader who is not going to
+open any of this: what the proofs hold up to, the defects they found, what they
+do not cover, and the questions they could not answer. Open it in a browser.
+Two tests keep it honest -- `test_the_published_row_count_is_the_one_on_disk`
+and `test_the_findings_page_lists_the_same_skills_as_the_generated_coverage`.
+
 ClawBio is Python, and Lean cannot read Python, so each covered skill has three
 pieces:
 
