@@ -1,0 +1,170 @@
+[
+  {
+    "id": "prioritizer-01",
+    "rule": "A reference genotype is never actionable, nor affected, nor anything but reference: the variant allele is not carried, whatever ClinVar says about it.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:classify",
+    "status": "proved",
+    "scope": "480 enumerated classify inputs, 160 of them satisfying the hypothesis",
+    "evidence": "ClawBio.VariantPrioritizer.aReferenceGenotypeIsNeverActionable, ClawBio.VariantPrioritizer.aReferenceGenotypeIsNeverActionableCount"
+  },
+  {
+    "id": "prioritizer-02",
+    "rule": "A heterozygote for a recessive condition is never affected: one copy is a reproductive-risk finding, reported carrier.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:classify",
+    "status": "proved",
+    "scope": "480 enumerated classify inputs, 32 of them satisfying the hypothesis",
+    "evidence": "ClawBio.VariantPrioritizer.aHeterozygoteForARecessiveIsNeverAffected, ClawBio.VariantPrioritizer.aHeterozygoteForARecessiveIsNeverAffectedCount"
+  },
+  {
+    "id": "prioritizer-03",
+    "rule": "Only a homozygote for a recessive pathogenic allele is affected, so the category cannot be reached any other way. Four of the 480 inputs do reach it, so rule 2 is not bought by never saying affected.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:classify",
+    "status": "proved",
+    "scope": "480 enumerated classify inputs, 4 of them reaching affected",
+    "evidence": "ClawBio.VariantPrioritizer.onlyARecessiveHomozygoteIsAffected, ClawBio.VariantPrioritizer.affectedIsReachedCount"
+  },
+  {
+    "id": "prioritizer-04",
+    "rule": "A ClinVar label that says benign and does not say pathogenic is never actionable or affected, whatever the inheritance model and zygosity.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:classify",
+    "status": "proved",
+    "scope": "480 enumerated classify inputs, 120 of them satisfying the hypothesis",
+    "evidence": "ClawBio.VariantPrioritizer.aBenignAlleleIsNeverActionable, ClawBio.VariantPrioritizer.aBenignAlleleIsNeverActionableCount"
+  },
+  {
+    "id": "prioritizer-05",
+    "rule": "A conflicting or uncertain label is never acted on: it is flagged for future reclassification, or reported as a carrier of a recessive benign-spectrum trait.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:classify",
+    "status": "proved",
+    "scope": "480 enumerated classify inputs, 360 of them with a conflicting or uncertain label",
+    "evidence": "ClawBio.VariantPrioritizer.anUncertainLabelIsNeverActedOn"
+  },
+  {
+    "id": "prioritizer-06",
+    "rule": "Every carried variant gets a category and only an uncarried one gets reference: there is no input the classifier falls through.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:classify",
+    "status": "proved",
+    "scope": "480 enumerated classify inputs",
+    "evidence": "ClawBio.VariantPrioritizer.referenceIsExactlyTheUncarriedOnes"
+  },
+  {
+    "id": "prioritizer-07",
+    "rule": "A genotype that resolves on neither strand is never scored: call_zygosity returns None and screen counts the locus not_tested rather than guessing.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:call_zygosity",
+    "status": "proved",
+    "scope": "272 enumerated zygosity inputs, 184 of them unresolved",
+    "evidence": "ClawBio.VariantPrioritizer.unresolvedGenotypesAreNeverScored, ClawBio.VariantPrioritizer.unresolvedGenotypesAreNeverScoredCount"
+  },
+  {
+    "id": "prioritizer-08",
+    "rule": "Every genotype the site can produce on either strand is still scored, so rule 7 is not bought by refusing valid calls.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:call_zygosity",
+    "status": "proved",
+    "scope": "272 enumerated zygosity inputs, 88 of them resolvable",
+    "evidence": "ClawBio.VariantPrioritizer.resolvableGenotypesAreScored, ClawBio.VariantPrioritizer.resolvableGenotypesAreScoredCount"
+  },
+  {
+    "id": "prioritizer-09",
+    "rule": "A genotype is never credited with an allele the site does not carry: where the call is het or hom, the strand reading it was scored on really contains the alternate allele.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:call_zygosity",
+    "status": "proved",
+    "scope": "272 enumerated zygosity inputs, 68 of them satisfying the hypothesis",
+    "evidence": "ClawBio.VariantPrioritizer.neverCreditedWithAnAlleleTheSiteDoesNotCarry, ClawBio.VariantPrioritizer.neverCreditedWithAnAlleleTheSiteDoesNotCarryCount"
+  },
+  {
+    "id": "prioritizer-10",
+    "rule": "A genotype field that is not exactly two bases is refused, not truncated to its first two. `len(g) < 2` read \"CCT\" at a C/T locus as CC and reported it reference, dropping the T allele in silence.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:call_zygosity",
+    "status": "proved",
+    "scope": "272 enumerated zygosity inputs; the defect reproduced on CCT, CTT and TTT",
+    "evidence": "ClawBio.VariantPrioritizer.nonDiploidCallsAreRefused, tests/formal/test_clinical_variant_prioritizer_conformance.py::test_a_non_diploid_call_is_refused_not_truncated"
+  },
+  {
+    "id": "prioritizer-11",
+    "rule": "Complementing a reported genotype does not change the zygosity read off it, so a chip reporting the opposite strand gets the same answer.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:call_zygosity",
+    "status": "proved",
+    "scope": "272 enumerated zygosity inputs, 88 of them resolvable",
+    "evidence": "ClawBio.VariantPrioritizer.strandFlipRoundTrips"
+  },
+  {
+    "id": "prioritizer-12",
+    "rule": "The printed order is the ranked order: every findings list comes out sorted by (CATEGORY_RANK[category], gene), with affected and actionable ahead of everything else.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:screen",
+    "status": "proved",
+    "scope": "2592 enumerated findings lists",
+    "evidence": "ClawBio.VariantPrioritizer.theOrderIsTheRankedOrder, ClawBio.VariantPrioritizer.actionableFindingsComeFirst"
+  },
+  {
+    "id": "prioritizer-13",
+    "rule": "Sorting loses and invents nothing: the printed list has the same length and the same per-category counts as the findings behind it. Proved for every list length, not only the enumerated ones.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:screen",
+    "status": "proved",
+    "scope": "2592 enumerated lists, and all inputs for the length",
+    "evidence": "ClawBio.VariantPrioritizer.sortingKeepsEveryFinding, ClawBio.VariantPrioritizer.sortPreservesLength"
+  },
+  {
+    "id": "prioritizer-14",
+    "rule": "loci_tested is loci_carried plus the reference loci, so the headline cannot overstate or understate what was screened, and it says an actionable finding is present exactly when one is.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:build_headline",
+    "status": "proved",
+    "scope": "2592 enumerated findings lists",
+    "evidence": "ClawBio.VariantPrioritizer.theCountsAccountForEveryTestedLocus, ClawBio.VariantPrioritizer.theHeadlineMatchesTheFindings"
+  },
+  {
+    "id": "prioritizer-15",
+    "rule": "CATEGORY_RANK is a tie-free 0..5 over exactly six categories and rank is injective, so the printed order is total rather than arbitrary among equals.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:CATEGORY_RANK",
+    "status": "proved",
+    "scope": "6 categories, and all inputs for injectivity",
+    "evidence": "ClawBio.VariantPrioritizer.rankIsATieFreeZeroToFive, ClawBio.VariantPrioritizer.rankIsInjective"
+  },
+  {
+    "id": "prioritizer-16",
+    "rule": "The model and the shipped Python agree on every row of all three spaces: the zygosity, the category, its priority, the printed order, the summary counts and the headline's lead.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py",
+    "status": "tested",
+    "scope": "272 zygosity rows, 480 classify rows and 2592 screen rows",
+    "evidence": "tests/formal/test_clinical_variant_prioritizer_conformance.py::test_python_screen_matches_model"
+  },
+  {
+    "id": "prioritizer-17",
+    "rule": "A pathogenic allele in a gene whose inheritance model the panel does not give is reported actionable, with \"clinical follow-up warranted\". For a heterozygote in a gene that is in fact recessive that over-calls a carrier.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:classify",
+    "status": "broken",
+    "scope": "reproduced by `classify({'clinvar_significance': 'Pathogenic', 'inheritance': None}, 'het')` returning ('actionable', 'Pathogenic allele carried; clinical follow-up warranted.'), and by the same with inheritance 'xl'; 8 of the 480 enumerated classify inputs reach that branch",
+    "evidence": "ClawBio.VariantPrioritizer.pathogenicWithNoInheritanceModelIsActionable, which states the current behaviour over the whole space. Downgrading it to uncertain would suppress a real alert and leaving it keeps the over-call; which way it should go is a clinical decision, not a code one, and it is left to the owner."
+  },
+  {
+    "id": "prioritizer-18",
+    "rule": "api.run() screens a genotype set against the shipped clinical panel and reports the loci it covers.",
+    "where": "skills/clinical-variant-prioritizer/api.py:run",
+    "status": "broken",
+    "scope": "reproduced by `python -c \"import sys; sys.path.insert(0, 'skills/clinical-variant-prioritizer'); import api; api.run({'rs1800562': 'GG'})\"`, which raises FileNotFoundError: Clinical panel not found at skills/clinical-variant-prioritizer/data/clinical_panel.json. The directory does not exist in the checkout and the skill's own suite is listed in conftest.py's BROKEN_TEST_DIRS, so none of it is collected",
+    "evidence": "The panel is gitignored. Nothing here can say which loci the skill is meant to screen, and writing a fixture to stand in for it would assert a panel no source supports; the proofs and the conformance test cover the pure functions only. The owner restores data/clinical_panel.json, or the skill ships one."
+  },
+  {
+    "id": "prioritizer-19",
+    "rule": "A panel entry whose ref_allele and alt_allele are the same base reports every resolvable call as homozygous, because nothing in call_zygosity rejects such a row.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:call_zygosity",
+    "status": "proved",
+    "scope": "272 enumerated zygosity inputs, 68 of them on a degenerate pair",
+    "evidence": "ClawBio.VariantPrioritizer.aDegenerateAllelePairCallsEverythingHomozygous"
+  },
+  {
+    "id": "prioritizer-20",
+    "rule": "A strand flip at a palindromic A/T or C/G locus cannot be detected from the genotype alone, so the zygosity at such a locus is whatever the plus-strand reading gives.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:call_zygosity",
+    "status": "unchecked",
+    "scope": "the 4 of 16 allele pairs that are palindromic",
+    "evidence": "Nothing in the input distinguishes the two readings, as for gwas-prs; see formal/invariants/gwas-prs.json. The model's strand round-trip rule holds there trivially rather than informatively."
+  },
+  {
+    "id": "prioritizer-21",
+    "rule": "gnomAD frequency and the ClinVar review status are carried into the report but do not enter the category, despite the method description naming frequency as a prioritisation step.",
+    "where": "skills/clinical-variant-prioritizer/prioritize.py:classify",
+    "status": "unchecked",
+    "scope": "the gnomad_af and clinvar_review fields of every panel entry",
+    "evidence": "classify reads only clinvar_significance, inheritance and condition_severity; the two fields are copied through _FINDING_FIELDS. Whether the method intends frequency to filter is a question about Corpas et al. 2021, and nothing here settles it."
+  }
+]

@@ -39,9 +39,14 @@ def load_panel(path: str | Path) -> list[dict]:
 
 def call_zygosity(genotype: str, ref: str, alt: str) -> str | None:
     """Return 'ref' | 'het' | 'hom' for a diploid SNV call, or None if the
-    genotype does not resolve to the ref/alt alleles on either strand."""
+    genotype does not resolve to the ref/alt alleles on either strand.
+
+    A call that is not exactly two bases is refused rather than truncated to its
+    first two. `len(g) < 2` read "CCT" — a non-diploid or malformed field — as
+    `CC`, and reported it `ref`, dropping the T allele in silence.
+    """
     g = (genotype or "").strip().upper()
-    if len(g) < 2:
+    if len(g) != 2:
         return None
     bases = [g[0], g[1]]
     if set(bases) <= {ref, alt}:

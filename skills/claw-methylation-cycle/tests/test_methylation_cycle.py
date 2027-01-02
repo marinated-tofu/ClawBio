@@ -689,6 +689,176 @@ All panel SNPs were found in the input file.
       "weight": 0.05
     }
   },
-  "missing_rsids": []
+  "missing_rsids": [],
+  "ranges": {
+    "mthfr_combined_range": [
+      15,
+      15
+    ],
+    "bh4_axis_range": [
+      13,
+      13
+    ],
+    "bh4_status": "CRITICAL - Severely Reduced"
+  }
 }\
 """})
+
+
+# ---------------------------------------------------------------------------
+# Regression: a band is never published from SNPs that were not measured
+#
+# Found by the Lean model in formal/lean/ClawBio/Methylation/. Each test below
+# names the input that used to produce a confident answer from data the panel
+# did not contain; see formal/invariants/claw-methylation-cycle.json.
+# ---------------------------------------------------------------------------
+
+class TestWithholdingRatherThanGuessing:
+    def test_empty_panel_has_no_bh4_capacity(self):
+        """Nothing assessed used to report BH4 100/100, 'Within Normal Range'.
+
+        The NMC already withheld (None); the BH4 axis did not, because
+        `compute_mthfr_combined` treats a missing SNP as wildtype.
+        """
+        s = analyse({})["summary"]
+        assert s["bh4_axis_capacity"] is None
+        assert s["mthfr_combined_activity"] is None
+        assert s["dopamine_synthesis_impact"].startswith("Indeterminate")
+        assert s["serotonin_synthesis_impact"].startswith("Indeterminate")
+
+    def test_a1298c_alone_does_not_credit_c677t(self):
+        """rs1801131 alone used to report NMC 100/100 at 35% coverage.
+
+        The 0.35 of panel weight counted as assessed is rs1801133's, and
+        rs1801133 was never genotyped: `mthfr_assessed` was satisfied by either
+        MTHFR SNP, and the combined activity presumed the other wildtype.
+        """
+        s = analyse({"rs1801131": "AA"})["summary"]
+        assert s["mthfr_combined_activity"] is None
+        assert s["net_methylation_capacity"] is None
+        assert s["nmc_coverage_pct"] == 0
+
+    def test_c677t_alone_leaves_the_combined_activity_undetermined(self):
+        """Homozygous 677T with A1298C untyped spans 12% to 30%."""
+        s = analyse({"rs1801133": "TT"})["summary"]
+        assert s["mthfr_combined_activity"] is None
+        assert s["mthfr_compound_heterozygous"] is None
+        assert s["net_methylation_capacity"] is None
+
+    def test_a_ruled_out_compound_het_is_still_reported_false(self):
+        """Withholding is not blanket caution: 677 wildtype rules it out."""
+        s = analyse({"rs1801133": "CC"})["summary"]
+        assert s["mthfr_compound_heterozygous"] is False
+
+    def test_a_band_survives_an_untyped_mtrr_when_every_value_agrees(self):
+        """MTRR untyped but every modifier lands in the same band.
+
+        Combined activity 15% gives BH4 13, 13 or 11, all 'Severely Reduced',
+        so the band is still named. The capacity itself stays withheld.
+        """
+        s = analyse({"rs1801133": "CT", "rs1801131": "AC"})["summary"]
+        assert s["mthfr_combined_activity"] == 15
+        assert s["bh4_axis_capacity"] is None
+        assert s["dopamine_synthesis_impact"] == "Severely Reduced"
+        assert s["serotonin_synthesis_impact"] == "Severely Reduced"
+
+    def test_full_mthfr_and_mtrr_coverage_still_publishes_a_number(self):
+        s = analyse({"rs1801133": "CT", "rs1801131": "AC", "rs1801394": "AA"})["summary"]
+        assert s["mthfr_combined_activity"] == 15
+        assert s["bh4_axis_capacity"] == 15
+
+
+class TestUnresolvableGenotypesAreNotWildtype:
+    def test_mixed_strand_genotype_is_not_reported_normal(self):
+        """`AC` at rs1801133 is neither a C/T nor a G/A reading of the site.
+
+        It used to count zero copies of 677T and report 'normal', 100%.
+        """
+        r = analyse({"rs1801133": "AC"})["gene_results"]["rs1801133"]
+        assert r["n_risk_alleles"] is None
+        assert r["activity_pct"] is None
+        assert r["status"] == "allele_mismatch"
+
+    def test_mixed_strand_genotype_does_not_manufacture_a_copy(self):
+        """`AT` used to be read as one copy of 677T, 65% activity.
+
+        The A belongs to the plus-strand reading and the T to the coding-strand
+        one, so the count came from matching base by base across both.
+        """
+        r = analyse({"rs1801133": "AT"})["gene_results"]["rs1801133"]
+        assert r["n_risk_alleles"] is None
+        assert r["status"] == "allele_mismatch"
+
+    def test_half_call_is_not_a_heterozygote(self):
+        """A single-allele field parses, and used to count as one risk allele."""
+        genotypes = parse_genotype_file(write_temp("rs4680\t22\t19951271\tA\n"))
+        assert genotypes == {"rs4680": "A"}
+        r = analyse(genotypes)["gene_results"]["rs4680"]
+        assert r["n_risk_alleles"] is None
+        assert r["activity_pct"] is None
+        assert r["status"] == "no_call"
+
+    def test_non_diploid_call_is_refused(self):
+        """`TTT` used to count three risk alleles and report homozygous risk."""
+        assert count_risk_alleles("TTT", "T", PANEL["rs1801133"]) is None
+        r = analyse({"rs1801133": "TTT"})["gene_results"]["rs1801133"]
+        assert r["n_risk_alleles"] is None
+        assert r["status"] == "no_call"
+
+    def test_an_unresolvable_call_is_excluded_from_coverage(self):
+        """It is not assessed, so it cannot count towards panel coverage."""
+        s = analyse({"rs1979277": "AC"})["summary"]
+        assert s["nmc_coverage_pct"] == 0
+        assert s["net_methylation_capacity"] is None
+
+    def test_every_strand_reading_is_still_scored(self):
+        """The guard against over-correcting: both readings stay scored."""
+        for genotype, expected in (("CT", 1), ("TT", 2), ("CC", 0),
+                                   ("GA", 1), ("AA", 2), ("GG", 0)):
+            r = analyse({"rs1801133": genotype})["gene_results"]["rs1801133"]
+            assert r["n_risk_alleles"] == expected, genotype
+
+
+class TestTheScoreIsExact:
+    """The NMC must not depend on the order `PANEL` happens to list its SNPs.
+
+    Known answer from outside the code: CBS 100%, BHMT 100%, SHMT1 80%, COMT
+    100% and AHCY 60%, weighted 0.05, 0.15, 0.05, 0.10 and 0.05, is exactly
+
+        (100*5 + 100*15 + 80*5 + 100*10 + 60*5) / 40  =  3700/40  =  92.5
+
+    on the 0-100 scale, and `round(92.5)` is 92 — Python rounds halves to even.
+    Accumulated in binary floating point the same five contributions came to
+    92.49999999999998 or 92.50000000000001 depending on the order they were
+    added in: 48 of the 120 orderings published 93 and 72 published 92.
+    """
+
+    INPUT = {
+        "rs234706": "CC",    # CBS    100% (inverse: contributes 100)
+        "rs3733890": "GG",   # BHMT   100%
+        "rs1979277": "CT",   # SHMT1   80%
+        "rs4680": "GG",      # COMT   100%
+        "rs819147": "TT",    # AHCY    60%
+    }
+
+    def test_an_exact_half_rounds_to_even(self):
+        s = analyse(self.INPUT)["summary"]
+        assert s["net_methylation_capacity"] == 92
+
+    def test_the_score_does_not_depend_on_panel_order(self):
+        """Reordering PANEL must leave every published number alone."""
+        import methylation_cycle as mc
+
+        baseline = analyse(self.INPUT)["summary"]
+        original = mc.PANEL
+        try:
+            for rotation in range(1, len(original)):
+                items = list(original.items())
+                mc.PANEL = dict(items[rotation:] + items[:rotation])
+                assert analyse(self.INPUT)["summary"] == baseline, rotation
+        finally:
+            mc.PANEL = original
+
+    def test_coverage_is_exact(self):
+        s = analyse(self.INPUT)["summary"]
+        assert s["nmc_coverage_pct"] == 40
