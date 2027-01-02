@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What the proofs hold up to</title>
-<meta name="claude:search" content="A scrutiny report on a formal verification effort over the ClawBio genomics skill library: twenty-one of its 112 skills mirrored in Lean 4, 1,828 machine-checked theorems, and an adversarial audit that tried to break the claims. Three columns say what holds up, what does not, and what the proofs do not reach; a table accounts for every skill in the library by what it got; and nine open questions are named. Reads like a technical audit memo with ledger tables and status chips.">
+<meta name="claude:search" content="A scrutiny report on a formal verification effort over the ClawBio genomics skill library: twenty-one of its 112 skills mirrored in Lean 4, 1,829 machine-checked theorems, 120,736 decision rows replayed, and an adversarial audit that tried to break the claims. Three columns say what holds up, what does not, and what the proofs do not reach; a table accounts for every skill in the library by what it got; and nine open questions are named. Reads like a technical audit memo with ledger tables and status chips.">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Layout: a single measured column of prose, interrupted by full-width ledgers.
@@ -192,8 +192,8 @@ footer p { margin-bottom: 10px; }
   </div>
   <div class="tiles">
     <div class="tile"><b>21</b><span>skills mirrored in Lean</span></div>
-    <div class="tile"><b>1,828</b><span>machine-checked theorems</span></div>
-    <div class="tile"><b>120,752</b><span>inputs replayed through the real code</span></div>
+    <div class="tile"><b>1,829</b><span>machine-checked theorems</span></div>
+    <div class="tile"><b>120,736</b><span>decision rows replayed through the real code</span></div>
     <div class="tile"><b>0</b><span>theorems resting on anything but Lean's own axioms</span></div>
     <div class="tile"><b>18</b><span>defects found this round</span></div>
   </div>
@@ -209,7 +209,7 @@ footer p { margin-bottom: 10px; }
     <h3>What holds up <span class="chip ok">verified</span></h3>
     <ul>
       <li>The proofs build from nothing. The tree was copied to a scratch directory, every cached artifact discarded, and rebuilt from zero: 92 targets, clean.</li>
-      <li>All 1,828 theorems rest on <code>propext</code>, <code>Quot.sound</code> and <code>Classical.choice</code> alone. No <code>sorry</code>, no <code>native_decide</code>, no private axiom.</li>
+      <li>All 1,829 theorems rest on <code>propext</code>, <code>Quot.sound</code> and <code>Classical.choice</code> alone. No <code>sorry</code>, no <code>native_decide</code>, no private axiom.</li>
       <li>Both guards were mutation-tested by hand. A <code>sorry</code> added to a scratch copy slips past <code>lake build</code> with a warning, and the axiom auditor catches it and exits 1.</li>
       <li><strong>Not one theorem is vacuous.</strong> Every guarded hypothesis was counted by script over the model's own enumeration rather than eyeballed. Three are near-vacuous by count; two of those defensibly so.</li>
       <li>All 37 findings from the first round reproduce as fixed in the shipped Python. Not one is a paper fix.</li>
@@ -468,7 +468,8 @@ footer p { margin-bottom: 10px; }
 <h2><span class="num">07</span>What a reader should discount</h2>
 <p>The machine-checked core is worth what it claims: real kernel-checked theorems over pinned, non-vacuous spaces, against behaviour that is provably the shipped behaviour, with every claimed fix reproducing in the real Python. Discount it by the distance between the decision functions proved and the decisions a patient acts on, which is wider than a reader would guess &mdash; pharmgx's 26 theorems over 1,744 inputs invite you not to notice that the dosing card is not among them.</p>
 <p>Four of the surrounding documentation's numeric claims were wrong when this round began, which is why three of them now fail a test if they drift again: every module on disk must be inside the import closure the axiom auditor walks, every model must have a README section, and every section's theorem count must match the source. The fourth &mdash; a count of broken ledger entries &mdash; was removed rather than fixed, because it changes with every skill added.</p>
-<p>Two corrections to this page's own numbers. The input count published earlier, 103,160, was an undercount: the script that produced it read only the first input space of each model, and six models enumerate several. Counted properly the sixteen models of the first round held more than that figure, and the twenty-one hold 120,752. And the adversarial pass described in section 01 ran against the first eight models only. The last five were verified the same way every model here is &mdash; non-vacuity counted by script, each defect reproduced against the shipped code, each fix reverted by hand to confirm the suite goes red &mdash; but nothing has yet tried to prove <em>them</em> hollow.</p>
+<p><strong>This page has published a wrong number twice, and the second time was a wrong correction of the first.</strong> The figure given for the first round, 103,160, was an over-count: 103,095 decision rows plus all 65 legend entries &mdash; the column names and the reason codes the rows refer to by index, which are read but never replayed. The correction published next said the cause was a script that read only the first input space of each model, that the true figure was higher, and that the twenty-one models hold 120,752. All three were wrong: first-space-only gives 93,173, the first round held 103,095 which is <em>fewer</em> than what was claimed for it, and the real total here is <strong>120,736</strong>. A test now counts the rows on disk and fails if this page or the README states a different number, which is what should have been done instead of counting twice by hand.</p>
+<p>A second caveat rather than a correction: the adversarial pass described in section 01 ran against the first eight models only. The last five were verified the same way every model here is &mdash; non-vacuity counted by script, each defect reproduced against the shipped code, each fix reverted by hand to confirm the suite goes red &mdash; but nothing has yet tried to prove <em>them</em> hollow. A second review did go over the commits that added them, and found the number this paragraph corrects.</p>
 <p>Nothing here is clinical validation, and no output of any of these skills is medical advice.</p>
 </div>
 

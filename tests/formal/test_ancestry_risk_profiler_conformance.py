@@ -52,11 +52,16 @@ AIM_ROW = {"ref": "A", "alt": "G", "AFR": 0.9, "AMR": 0.1, "EAS": 0.1, "EUR": 0.
 
 
 def load():
-    spec = importlib.util.spec_from_file_location("ancestry_risk_profiler", MODULE_PATH)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["ancestry_risk_profiler"] = module
-    spec.loader.exec_module(module)
-    return module
+    """The skill's module, imported once per process under its own name.
+
+    Registering a freshly built module under the real name replaces one the
+    skill's own tests may already have bound, which leaves two live copies
+    and has them read constants from one while calling functions closed over
+    the other. That is what broke three of snp-phewas's tests.
+    """
+    if str(MODULE_PATH.parent) not in sys.path:
+        sys.path.insert(0, str(MODULE_PATH.parent))
+    return importlib.import_module("ancestry_risk_profiler")
 
 
 M = load()

@@ -218,10 +218,6 @@ def chr_sort_key(chrom, bp):
     return (CHR_ORDER.get(c, 99), c, pos)
 
 
-def is_snv(allele):
-    return len(allele) == 1 and allele in COMPLEMENT
-
-
 def is_palindromic(a, b):
     """True when (a, b) is its own reverse complement, so the strand is undecidable.
 

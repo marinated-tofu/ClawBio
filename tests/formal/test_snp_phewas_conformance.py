@@ -43,11 +43,9 @@ SIG_THRESHOLD = 130
 def load(name: str):
     if str(SKILL_DIR) not in sys.path:
         sys.path.insert(0, str(SKILL_DIR))
-    spec = importlib.util.spec_from_file_location(name, SKILL_DIR / f"{name}.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
+    if str(SKILL_DIR) not in sys.path:
+        sys.path.insert(0, str(SKILL_DIR))
+    return importlib.import_module(name)
 
 
 S = load("snp_phewas_schema")

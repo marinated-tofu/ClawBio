@@ -43,6 +43,12 @@ def outcomeChar : Outcome → String
   | Outcome.fail => "F"
   | Outcome.notApplicable => "N"
 
+/-- One character per gate outcome, for the conformance table.
+
+The `supported` arm is unreachable: no gate in this model has
+`Status.supported` as its effect, which `PrsGate.Rules` proves as
+`noGateEverReportsSupported`. It is written out because `Status` is the
+shared type and a partial match would not compile. -/
 def effectChar : Option Status → String
   | none => "-"
   | some Status.abstain => "A"

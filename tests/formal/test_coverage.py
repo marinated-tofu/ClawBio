@@ -11,6 +11,7 @@ Needs no Lean: the Lean side is checked by looking for the model directory.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +23,7 @@ from test_lean_tree_is_described import LEAN_ROOT, SKILL_OF_MODULE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 COVERAGE = ROOT / "formal" / "coverage.generated.json"
+TRIAGE = ROOT / "formal" / "audits" / "what-is-worth-proving.md"
 STATES = {"proved", "ledgered", "audited", "thin", "no-logic", "planned", "unclassified"}
 
 
@@ -94,3 +96,20 @@ def test_the_committed_file_is_current():
         text=True,
     )
     assert result.returncode == 0, result.stderr or result.stdout
+
+
+def test_the_triage_group_header_matches_its_own_groups():
+    """The 'Nothing to prove' count, against the group sizes below it.
+
+    coverage.py parses the group bullets and not this header, so nothing else
+    would notice the two drifting apart. They did: two skills moved out of the
+    groups and the header kept the old number.
+    """
+    text = TRIAGE.read_text(encoding="utf-8")
+    header = re.search(r"## Nothing to prove\s*\n\s*(\d+) skills\.", text)
+    assert header, "the 'Nothing to prove' section no longer states a skill count"
+    listed = sum(int(n) for n in re.findall(r"^- \*\*[^*]+\*\* \((\d+)\):", text, re.MULTILINE))
+    assert int(header.group(1)) == listed, (
+        f"the header says {header.group(1)} skills with nothing to prove, but the "
+        f"group bullets below it list {listed}."
+    )

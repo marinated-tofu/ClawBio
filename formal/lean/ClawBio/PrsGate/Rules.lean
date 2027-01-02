@@ -213,4 +213,17 @@ theorem bothSidesOfTheRawScoreRuleOccur :
       && !abstainFailureWitness.allowed.rawScore) = true := by
   decide
 
+/-- No gate ever carries `SUPPORTED` as its effect.
+
+`SUPPORTED` is the status when nothing failed, so it is not something a failed
+rule can ask for: every failed row's effect is `ABSTAIN` or `RAW_ONLY`. The
+renderer in `Table.lean` still writes the `supported` arm out, because `Status`
+is the shared type and a partial match would not compile; this says that arm is
+never reached. -/
+theorem noGateEverReportsSupported :
+    Inputs.all (fun vg2 vg3 vg4 vg5 vsex vg7 vpl =>
+      (failedRowsOf vg2 vg3 vg4 vg5 vsex vg7 vpl).all (fun r =>
+        r.effect != some Status.supported)) = true := by
+  decide +kernel
+
 end ClawBio.PrsGate

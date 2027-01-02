@@ -1,8 +1,11 @@
 # formal
 
 Machine-checked proofs for ClawBio's clinical decision logic, in
-[Lean 4](https://lean-lang.org/). Eight skills are covered, and the layout is
-meant for others to follow.
+[Lean 4](https://lean-lang.org/). Twenty-one skills are covered -- every one
+the triage in `audits/what-is-worth-proving.md` found a decision worth proving
+in -- over 120,736 decision rows, and the layout is meant for others to follow.
+`tests/formal/test_lean_tree_is_described.py` fails if that row count, or any
+model's theorem count, stops matching what is on disk.
 
 ClawBio is Python, and Lean cannot read Python, so each covered skill has three
 pieces:
@@ -351,7 +354,7 @@ the whole library put at the top of the risk order. Every space below is pinned
 by `inputCount` and `inputsComplete`, and every conditional rule carries a
 witness theorem showing its hypothesis is satisfied by some input.
 
-### prs-applicability-gate — 36 theorems, 29,376 inputs
+### prs-applicability-gate — 37 theorems, 29,376 inputs
 
 Twelve gates, each pass, fail or not applicable, with an effect of ABSTAIN or
 RAW_ONLY, and the worst failed effect deciding the status. The safety property
@@ -656,7 +659,8 @@ The findings fell into six patterns, and every skill showed at least three:
 
 Pattern 2 is the one worth dwelling on, because it is the one a test suite
 almost never catches: the code is correct on the data it has, and wrong about
-how much that data can tell you. Four of the eight skills published a tier, a
+how much that data can tell you. It is the commonest of the six patterns in
+this work: skill after skill published a tier, a
 band or a phenotype that the measurements they did not take could have
 reversed. The fix in each case is the same shape — try every value the missing
 data could have had, and publish an answer only if they all agree — and in each
@@ -664,9 +668,9 @@ case it is not blanket caution. A pharmgx patient homozygous `*2` at rs4244285
 is still called a Poor Metabolizer on one CYP2C19 SNP of four, because nothing
 the other three could say lifts them out of that tier.
 
-### Beyond the eight modelled skills
+### Beyond the modelled skills
 
-The eight skills above are modelled in Lean. The rest of the library is not,
+The skills above are modelled in Lean. The rest of the library is not,
 and a read-only audit was run over it instead: run the real code on real data
 where there is any, on hand-built input where there is not, and look for the
 same six patterns. Two sweeps are recorded, finding for finding, in

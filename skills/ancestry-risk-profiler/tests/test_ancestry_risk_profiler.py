@@ -133,9 +133,6 @@ class TestAncestryInference:
         assert result["overridden"] is True
 
 
-# ---------------------------------------------------------------------------
-# TestConfidenceBand — the band read off the gap between the top two likelihoods
-# ---------------------------------------------------------------------------
 
 
 class TestConfidenceBand:

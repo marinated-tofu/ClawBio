@@ -17,6 +17,7 @@ Needs no Lean: both checks read the sources.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -112,4 +113,63 @@ def test_the_readme_theorem_count_matches_the_source(directory: str):
     assert counts[skill] == actual, (
         f"formal/README.md says {skill} has {counts[skill]} theorems; "
         f"ClawBio/{directory}/ holds {actual}"
+    )
+
+
+CONFORMANCE_DIR = ROOT / "formal"
+
+
+def conformance_rows() -> int:
+    """Decision rows across every model's expected table.
+
+    A table is either a list of rows or a dict of named spaces. A space whose
+    entries are all plain strings is a legend -- the column names, or the
+    reason codes the rows refer to by index -- and is not a row that gets
+    replayed. Counting those legends is how the figure published earlier came
+    out 65 too high.
+    """
+    total = 0
+    for table in sorted(CONFORMANCE_DIR.glob("*/expected.generated.json")):
+        loaded = json.loads(table.read_text(encoding="utf-8"))
+        if isinstance(loaded, list):
+            total += len(loaded)
+            continue
+        for value in loaded.values():
+            if not isinstance(value, list):
+                continue
+            if value and all(isinstance(entry, str) for entry in value):
+                continue
+            total += len(value)
+    return total
+
+
+def test_the_published_row_count_is_the_one_on_disk():
+    rows = conformance_rows()
+    published = f"{rows:,}"
+    for page in (ROOT / "formal" / "README.md", ROOT / "formal" / "explainer" / "scrutiny.html"):
+        text = page.read_text(encoding="utf-8")
+        assert published in text, (
+            f"{page.name} does not state the conformance row count {published}. "
+            "Every model's table is replayed through the real Python, so this "
+            "number is what the headline claim rests on."
+        )
+
+
+def test_no_conformance_test_rebuilds_a_module_the_skill_already_imported():
+    offenders = []
+    for test in sorted((ROOT / "tests" / "formal").glob("test_*_conformance.py")):
+        text = test.read_text(encoding="utf-8")
+        if not re.search(r"sys\.modules\[", text):
+            continue
+        for name in re.findall(r"(?<![\w.])_?load\w*\(\s*\"([^\"]+)\"", text):
+            if name.endswith("_conformance"):
+                continue
+            offenders.append(f"{test.name}: loads {name!r} under its own name")
+    assert not offenders, (
+        "A conformance test registers a freshly built module under a skill "
+        "module's real name. That replaces one the skill's own tests may "
+        "already have bound, leaving two live copies: constants are read from "
+        "one while functions close over the other, and the failure only shows "
+        "when both directories are collected in one process. Import it with "
+        "importlib.import_module instead. Offenders: " + "; ".join(offenders)
     )

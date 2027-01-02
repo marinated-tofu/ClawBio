@@ -82,9 +82,6 @@ _AES_DISPLAY_REDUCED = 0.77
 # signal) to reliably gate disease ORs on a single population label.
 LOW_POSTERIOR_ABSTAIN = 0.35
 
-# Log-likelihood gap between the top two super-populations at which the
-# confidence band changes. SKILL.md documents low confidence as a gap below 15
-# units, so 15 itself is medium; above 50 units the call is high confidence.
 CONFIDENCE_HIGH_GAP = 50
 CONFIDENCE_MEDIUM_GAP = 15
 

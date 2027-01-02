@@ -313,7 +313,6 @@ def compute_mthfr_combined(rs1801133_n: int, rs1801131_n: int) -> int:
 
 MTRR_MODIFIER = {0: 1.0, 1: 0.88, 2: 0.75}
 
-#: Printed in place of a band the measured SNPs cannot settle.
 INDETERMINATE = "Indeterminate (incomplete MTHFR/MTRR coverage)"
 
 

@@ -84,7 +84,7 @@ reads the absence of a proof as an absence of risk.
 
 ## Nothing to prove
 
-67 skills. A Lean mirror would restate what another program returned.
+65 skills. A Lean mirror would restate what another program returned.
 
 - **Fetchers** (25): arrayexpress-fetch, article-data-fetcher, biostudies-fetch, clinpgx, ena-fetch, eqtl-catalogue-region-fetch, geo-fetch, gi-annotation, gi-chromatin, gi-enhancer, gi-expression, gi-promoter, gi-splice, gwas-catalog-region-fetch, gwas-lookup, lit-synthesizer, omics-target-evidence-mapper, pathway-enricher, pride-fetch, protocols-io, pubmed-summariser, ukb-navigator, ukb-ppp-region-fetch, xena-tcga-gene-query, labstep.
 - **Wrappers around another tool** (22): bigquery-public, bioconductor-bridge, bioqc-mcp, busco-assessor, cell-detection, data-extractor, fastreer, flow-bio, galaxy-bridge, genome-match, ld-1000g-region-compute, methylation-clock, multiqc-reporter, nfcore-rnaseq-wrapper, nfcore-sarek-wrapper, nfcore-scrnaseq-wrapper, phylogenetics-builder, polars-bio, recombinator, scrna-embedding, seq-wrangler, turingdb-graph.
