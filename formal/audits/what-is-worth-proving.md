@@ -22,7 +22,7 @@ restating the rule over `Int` would be modelling a different function. Those are
 marked `thin`, with the statistic named, and belong to Hypothesis and
 known-answer tests instead.
 
-**13 model · 24 thin · 67 no-logic.**
+**13 model · 26 thin · 65 no-logic.**
 
 ## Worth modelling
 
@@ -79,14 +79,16 @@ reads the absence of a proof as an absence of risk.
 | just-prs-mcp | Model agreement | One count gate; note the single-model branch reports a spread of 0.0, which reads as agreement |
 | locuscompare-region-render | Allele orientation, Wald ratio | The orientation is covered by entry 9; the rest is float |
 | seqtk-downsample | Input validation | Not a claim about a measurement |
+| vcf-annotator | `lookups_are_complete`, and whether a count may be published when a lookup service failed | A completeness fraction over counts, but the decision is about a network outcome the repository cannot reproduce |
+| profile-report | Which of two genome-compare formats a block is, and what to print when a skill withheld its answer | Not a statistic: branch selection on key presence across eleven upstream skills' output shapes, which no enumeration can pin |
 
 ## Nothing to prove
 
 67 skills. A Lean mirror would restate what another program returned.
 
-- **Fetchers** (26): arrayexpress-fetch, article-data-fetcher, biostudies-fetch, clinpgx, ena-fetch, eqtl-catalogue-region-fetch, geo-fetch, gi-annotation, gi-chromatin, gi-enhancer, gi-expression, gi-promoter, gi-splice, gwas-catalog-region-fetch, gwas-lookup, lit-synthesizer, omics-target-evidence-mapper, pathway-enricher, pride-fetch, protocols-io, pubmed-summariser, ukb-navigator, ukb-ppp-region-fetch, vcf-annotator, xena-tcga-gene-query, labstep.
+- **Fetchers** (25): arrayexpress-fetch, article-data-fetcher, biostudies-fetch, clinpgx, ena-fetch, eqtl-catalogue-region-fetch, geo-fetch, gi-annotation, gi-chromatin, gi-enhancer, gi-expression, gi-promoter, gi-splice, gwas-catalog-region-fetch, gwas-lookup, lit-synthesizer, omics-target-evidence-mapper, pathway-enricher, pride-fetch, protocols-io, pubmed-summariser, ukb-navigator, ukb-ppp-region-fetch, xena-tcga-gene-query, labstep.
 - **Wrappers around another tool** (22): bigquery-public, bioconductor-bridge, bioqc-mcp, busco-assessor, cell-detection, data-extractor, fastreer, flow-bio, galaxy-bridge, genome-match, ld-1000g-region-compute, methylation-clock, multiqc-reporter, nfcore-rnaseq-wrapper, nfcore-sarek-wrapper, nfcore-scrnaseq-wrapper, phylogenetics-builder, polars-bio, recombinator, scrna-embedding, seq-wrangler, turingdb-graph.
-- **Renderers** (4): diff-visualizer, profile-report, wes-clinical-report-en, wes-clinical-report-es.
+- **Renderers** (3): diff-visualizer, wes-clinical-report-en, wes-clinical-report-es.
 - **Orchestrators** (4): bio-orchestrator, clawpathy-autoresearch, scrna-orchestrator, wgs-prs.
 - **Importers and generators** (2): illumina-bridge, skill-builder.
 - **No implementation** (9): bgpt-mcp, claw-amplicon-qc (R only), claw-semantic-sim, de-summary, drug-photo, hla-typing (`run_analysis` is a TODO returning `status: "skeleton"`), ncbi-datasets, nfcore-rnastructurome-wrapper, repro-enforcer.

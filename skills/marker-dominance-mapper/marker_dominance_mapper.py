@@ -124,7 +124,7 @@ def _region_for(row: dict[str, str | float]) -> tuple[str, str | None]:
     winners = [
         marker
         for marker, value in values.items()
-        if value == top or math.isclose(value, top, rel_tol=LEVEL_TOLERANCE, abs_tol=0.0)
+        if math.isclose(value, top, rel_tol=LEVEL_TOLERANCE, abs_tol=0.0)
     ]
     if len(winners) > 1:
         # Includes the all-zero spot: with no negative counts, a top of zero

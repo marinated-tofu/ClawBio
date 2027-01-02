@@ -243,6 +243,60 @@ def test_a_report_over_no_overlap_does_not_divide_by_zero(tmp_path):
     assert "n/a" in text
 
 
+def test_a_call_with_more_than_two_bases_is_not_truncated():
+    """`ACG` against `AC` scored 2, a perfect match, on the first two bases.
+
+    Same truncation the prioritizer's `call_zygosity` had: slicing where it
+    should refuse. A genotype with more than two bases is not diploid, so it
+    is not comparable with a diploid call and the site is dropped rather than
+    scored on part of it.
+    """
+    assert _ibs_at_site("ACG", "AC") is None
+    assert _ibs_at_site("AC", "ACG") is None
+    assert _ibs_at_site("ACG", "ACG") is None
+    assert _ibs_at_site("AC", "AC") == 2
+
+
+def test_the_reference_table_marks_no_row_when_no_relationship_is_named(tmp_path):
+    """The prose and the table beneath it have to say the same thing.
+
+    Below the minimum site count the prose refuses to name a relationship,
+    but the Population Context table marked the nearest row anyway, so the
+    report read "No relationship is named: 100 overlapping SNPs..." and then
+    printed "| Parent-child | 0.850 <-- |" three lines down.
+    """
+    text = generate_report(
+        input_path=tmp_path / "a.txt",
+        reference_path=tmp_path / "b.txt",
+        ibs_score=0.85,
+        n_overlap=100,
+        n_concordant=85,
+        per_chrom={},
+        user_ancestry={"continental": {}, "n_aims_used": 0, "n_aims_total": 0},
+        manuel_ancestry={},
+        figures={},
+        output_dir=tmp_path,
+        is_demo=False,
+    )
+    assert "No relationship is named" in text
+    assert "**<--**" not in text
+
+    enough = generate_report(
+        input_path=tmp_path / "a.txt",
+        reference_path=tmp_path / "b.txt",
+        ibs_score=0.85,
+        n_overlap=MIN_SITES_FOR_RELATIONSHIP,
+        n_concordant=85,
+        per_chrom={},
+        user_ancestry={"continental": {}, "n_aims_used": 0, "n_aims_total": 0},
+        manuel_ancestry={},
+        figures={},
+        output_dir=tmp_path,
+        is_demo=False,
+    )
+    assert "**<--**" in enough
+
+
 def test_compute_ibs_self_gives_one(demo_patient):
     """Comparing a genome against itself gives IBS = 1.0."""
     geno, pos = demo_patient

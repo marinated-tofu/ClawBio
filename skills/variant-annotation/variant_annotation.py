@@ -63,11 +63,11 @@ CLINVAR_PATHOGENIC_TERMS = {
 # joins it with ";", so "Benign;Pathogenic" arrives with no conflicting token.
 # skills/clinical-variant-reporter/acmg_engine.py treats exactly these two
 # shapes as conflicting (ClinVarAssertion.is_conflicting).
+# Single terms only: clinvar_terms splits on "/" as well as ";", so a
+# composite like "benign/likely_benign" never reaches this set intact.
 CLINVAR_BENIGN_TERMS = {
     "benign",
     "likely_benign",
-    "benign/likely_benign",
-    "likely_benign/benign",
 }
 
 SEVERITY_RANKING = [
@@ -611,7 +611,7 @@ def classify_clinvar_bucket(significance: str) -> str:
         return "conflicting"
     if has_pathogenic_clinvar(significance):
         return "pathogenic_or_likely_pathogenic"
-    if "benign" in lowered:
+    if has_benign_clinvar(significance):
         return "benign_or_likely_benign"
     if "risk_factor" in lowered or "risk factor" in lowered:
         return "risk_factor"

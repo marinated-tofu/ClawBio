@@ -276,7 +276,9 @@ jobs:
           # Every generator in formal/scripts/ except the axiom auditor, which
           # is not a generator. Globbed so a new model's table cannot be added
           # without CI checking that its committed output is current.
-          for gen in ../scripts/*.lean; do
+          gens=(../scripts/*.lean)
+          if [ ${#gens[@]} -eq 0 ]; then echo "no Lean generators found"; exit 1; fi
+          for gen in "${gens[@]}"; do
             case "$gen" in */audit_axioms.lean) continue ;; esac
             lake env lean --run "$gen" --check
           done

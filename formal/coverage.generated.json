@@ -401,8 +401,8 @@
   },
   {
     "skill": "profile-report",
-    "state": "no-logic",
-    "note": "renderers"
+    "state": "thin",
+    "note": "real decision, float statistics in the way"
   },
   {
     "skill": "proteomics-clock",

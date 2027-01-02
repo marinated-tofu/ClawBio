@@ -122,11 +122,14 @@ def _ibs_at_site(geno_a: str, geno_b: str) -> Optional[int]:
     """
     if len(geno_a) == 1 and len(geno_b) == 1:
         return 2 if geno_a == geno_b else 0
-    if len(geno_a) < 2 or len(geno_b) < 2:
+    # A call with more than two bases is not diploid, so it is dropped rather
+    # than sliced: `ACG` against `AC` used to score 2, a perfect match read
+    # off the first two bases of a call that is not a genotype.
+    if len(geno_a) != 2 or len(geno_b) != 2:
         return None
 
-    a_alleles = list(geno_a[:2])
-    b_alleles = list(geno_b[:2])
+    a_alleles = list(geno_a)
+    b_alleles = list(geno_b)
 
     # Multiset matching: count shared alleles
     remaining = list(a_alleles)
@@ -482,16 +485,20 @@ def plot_ancestry_pie(ancestry: dict, output_path: Path) -> None:
     plt.close(fig)
 
 
-def plot_ibs_context(ibs_score: Optional[float], output_path: Path) -> None:
-    """Horizontal gauge showing where IBS falls on relationship spectrum."""
+def plot_ibs_context(ibs_score: Optional[float], output_path: Path) -> bool:
+    """Horizontal gauge showing where IBS falls on relationship spectrum.
+
+    Answers whether it drew anything, so a caller cannot claim a figure this
+    run did not write.
+    """
     if ibs_score is None:
-        return  # nothing to place on the spectrum
+        return False  # nothing to place on the spectrum
     try:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
     except ImportError:
-        return
+        return False
 
     fig, ax = plt.subplots(figsize=(12, 3))
 
@@ -516,6 +523,7 @@ def plot_ibs_context(ibs_score: Optional[float], output_path: Path) -> None:
     fig.tight_layout()
     fig.savefig(output_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
+    return True
 
 
 # --------------------------------------------------------------------------- #
@@ -619,8 +627,12 @@ def generate_report(
     lines.append("")
     lines.append("| Relationship | Typical IBS |")
     lines.append("|---|---|")
+    # The marker is a relationship claim in one character, so it is gated on
+    # exactly what _interpret_ibs is gated on. Marking a row under a refusal
+    # to name one had the table contradict the sentence above it.
+    names_a_relationship = ibs_score is not None and n_overlap >= MIN_SITES_FOR_RELATIONSHIP
     for ref in IBS_REFERENCE:
-        near = ibs_score is not None and abs(ref["ibs"] - ibs_score) < 0.015
+        near = names_a_relationship and abs(ref["ibs"] - ibs_score) < 0.015
         marker = " **<--**" if near else ""
         lines.append(f"| {ref['relationship']} | {ref['ibs']:.3f}{marker} |")
     lines.append("")
@@ -862,8 +874,12 @@ def run_comparison(
             plot_ancestry_pie(user_ancestry["continental"], fig_dir / "ancestry_pie.png")
             figures["ancestry_pie"] = "ancestry_pie.png"
 
-            plot_ibs_context(ibs_score, fig_dir / "ibs_context.png")
-            if (fig_dir / "ibs_context.png").exists():
+            # plot_ibs_context draws nothing when there is no score, so the
+            # figure is claimed on whether this run wrote it, not on whether
+            # the file is there: reusing --output would otherwise pull a
+            # previous run's chart into a report that refuses to name a score.
+            drawn = plot_ibs_context(ibs_score, fig_dir / "ibs_context.png")
+            if drawn:
                 figures["ibs_context"] = "ibs_context.png"
 
             # Side-by-side: user vs Manuel's continental

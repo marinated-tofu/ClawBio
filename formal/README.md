@@ -460,7 +460,12 @@ percentages, weights in hundredths.
 - withholding is not blanket caution: on 624 inputs every value the untyped
   SNPs could take agrees, and the band is published
 - a genotype is never credited with an allele the site does not carry, and a
-  call on neither strand reading is refused rather than counted as wildtype
+  call on neither strand reading is refused rather than counted as wildtype —
+  **for the four of nine panel SNPs that declare their plus-strand alleles.**
+  The other five declare none, so strand cannot be resolved for them and a
+  genotype the site cannot produce still scores as wildtype. The rule names
+  the 80 of 153 inputs it does not reach, and filling the five in would be
+  inventing science, so it is filed as broken rather than patched
 - non-diploid calls are refused
 - exact halves round to even, so the published figure does not depend on the
   panel's row order

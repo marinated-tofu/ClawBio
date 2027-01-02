@@ -473,12 +473,13 @@ def test_markers_equal_to_within_rounding_error_are_not_a_winner(level, first, s
     if first == second:
         return
     levels = [0.0] * len(MARKERS)
-    # Two spellings of the same quantity: the sum carries representation error,
-    # so the two cells differ by an amount no instrument could resolve.
-    levels[first] = level / 3 + level / 3 + level / 3
+    # One unit in the last place apart: the smallest difference two floats can
+    # have, and far below anything an instrument could resolve. Building it
+    # with nextafter rather than with arithmetic that might round back keeps
+    # every draw and both pins a real near-tie.
+    levels[first] = math.nextafter(level, math.inf)
     levels[second] = level
-    if levels[first] == levels[second]:
-        return
+    assert levels[first] != levels[second]
     result = mapped(levels)
     assert result["region"] == UNASSIGNED, (
         f"{levels[first]!r} beat {levels[second]!r} by "
